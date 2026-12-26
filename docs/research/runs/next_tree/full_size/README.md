@@ -1,5 +1,7 @@
 # The next tree at full size: the kit
 
+> **The reason to wake it up is there since 05:37 UTC, 26 December:** at equal card groups, as in this kit, `wide` is 1.26 ± 0.11 ahead among strangers (`../longer/PLAN.md`). Still parked: a test with finer cards runs until about 13:00 UTC, the question of big raises before the flop is open, and the owner's yes is needed.
+
 **RESULT (25 December, 18:00 UTC): not launched, $0 spent.** The lab read all four pairs of trainings and says no to both forms (`../README.md`, branch `claude/next-tree-1`). In bb/100, minus today's tree at equal time and memory:
 
 | | Strong tables | Weak tables |

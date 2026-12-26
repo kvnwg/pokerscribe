@@ -343,11 +343,20 @@ In code: `exam::table(Kind::Learned, seed, number)` gives the five players of a 
 **The players as an open book** (`exam::open_book`): the exact chances of each move with every hand, for the five who sit at a tuning table, for others of the
 same maker, and for a table of the loosest amateurs (no table of the exam). It is a measuring tool for `docs/research/runs/council/room/`. It opens no judging table, and nothing that uses it may sit an exam.
 
+**The forks** (`exam::forks`): what a bot that thinks wins more than its plain file, counted only where the two play differently, with the file playing on. It
+is on average exactly the difference in chips, and takes about 200 times fewer hands. For the bot alone at a table, one of the others alone among five of it,
+an attacker who knows it (LBR6), and bots that remember (the council). The idea, what it can't do and the trial are in
+`docs/research/runs/exam/thinker/README.md`. At weak tables it reads the open books, so it takes tuning seeds only.
+
+```bash
+cargo run --release -p exam --example forks -- --plain blueprint:A.bps --arms search6:A.bps?OPTIONS --table formula --seed N --hands 20 --count 50 --pairs 1000 --ways all
+```
+
 ## Tuning seeds used
 
 | Seed | Use |
 | --- | --- |
-| 1,316,601 | The pinned bot decisions (`tools/pin_simbots.py`) |
+| 1,316,601 | The pinned bot decisions (`tools/pin_simbots.py`), and the weak players of the forks' trial, with cards of its own |
 | 1,316,602 | A longer check of the same |
 | 1,316,603 | `exam tables`, while the ranges were chosen, and a test |
 | 1,316,604 to 1,316,606 | Tests |
