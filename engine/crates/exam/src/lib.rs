@@ -18,6 +18,7 @@ pub mod amateur;
 pub mod b0;
 pub mod cli;
 pub mod forks;
+pub mod holes;
 pub mod learn;
 pub mod open_book;
 pub mod people;

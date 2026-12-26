@@ -1,0 +1,77 @@
+# The hole finder: a perfect opponent at real spots
+
+Written by the reviewer of the thinker's exam (`../REVIEW.md`), 26 December 2026. $0, no gate is touched.
+
+## For a five-year-old
+
+Our thinking bot may have a secret weak spot. Nobody at our tables would find it, and so the exam wouldn't either. So we stop
+some real hands in the middle and call in a wizard. The wizard can ask the bot: "What would you do here, with every hand you could
+have?" Then he works out the very best way to beat precisely that. We do the same with the old bot at the same places. If the wizard
+wins more from the thinking bot than from the old one, it has a secret weak spot.
+
+## What is measured
+
+Hands are played with the plain file in five seats and, by a coin, the bot or the file in the sixth. Where a pot of two comes to
+the river (or the turn), the dealing stops. Up to there the opponent played as the file does, so he holds what the file would hold.
+From there on he knows the bot's whole play, but not its cards, and answers every hand of his own in the best way there is. That is worked out
+exactly, not trained and not sampled (`engine/crates/exam/src/holes.rs`, checked against `subgame::exploit` in `tests/holes.rs`).
+
+- **"Wins more in all"**, the figure that counts: what this opponent wins from the bot in a hundred hands, less what he wins from its file.
+  For a bot that plays as its file up to the street looked at, it is the plain difference. For one that plays otherwise before, it is
+  how much his perfect play brings him more against the bot than against the file, less what the bot wins from copies of its file
+  (measured apart, by the forks).
+- **His sizes**: the file's whole menu, and in his first bet or raise of the street also a third of the pot, 0.6, 1.25 and 2 pots, which are on
+  nobody's menu. Beside it stands what he wins with the file's sizes alone.
+- **What it can't see**: holes before the street looked at, and holes in pots of three or more. The thinker plays as its file before the
+  flop and in pots of three, so for it the flop is what is left. What he wins is a lower bound of what somebody perfect wins.
+
+## The instrument's own test, written before its figures were read
+
+On a lab file (6 million hands of training, ten card groups a street). What had been seen by then: 200 deals of the first bot below on seed 1,319,416,
+printed to learn the speed. They are not used.
+
+| Bot | What must come out |
+| --- | --- |
+| `cut2`: the file without its rare moves (under a tenth), after the flop in pots of two alone | **Found: more than 0 by three errors or more, on the river.** Else the instrument misses the very hole it was built for, and that is said at once |
+| `shy`: the file, but against sizes that aren't on its menu it folds half of its calls | Found with every size by three errors, and exactly 0 with the file's sizes |
+| `river search`: the file with search on the river, which should be harder to beat there | Not found: not above 0 by two errors |
+| the file itself | Exactly 0 |
+
+BR6 (the trained attacker of our exam) is trained against the file and against `cut2` in the same way, and stands beside it. It decides nothing.
+
+Deals: 100,000 a bot on the river (seed 1,319,412, table numbers 0 to 99 for all bots, so they are compared on the same deals); the turn afterwards, on table numbers
+from 1,000 on.
+
+## The limit for the thinker, written before anything of it was read
+
+On the river and on the turn, each by itself, with every size:
+
+- **No hole**: he wins no more in all from the thinker than from its file, two errors included (figure + 2 errors at or below 0).
+- **A hole**: figure - 2 errors above 0. The thinker isn't adopted before the reason is known.
+- **Between the two**: more deals, once, up to twice as many. If it is still between, the owner decides with the figure in front of him.
+
+## What the test gave
+
+The test is still playing (05:10 UTC).
+
+### Checks of the arithmetic
+
+- **Against the repo's exact solver** (`subgame::exploit`): on three rivers and one turn with all 48 rivers, each of his hands' best answer and what the file wins in his place
+  agree to nine digits (`tests/holes.rs`).
+- **How often a spot counts.** A made-up bot that plays quite otherwise before the river comes to the river as often as its share says, whoever played the deals: 24,000 deals.
+- **Places the bot hardly ever gets to** are played on by the file (under 0.2% of its hands). With none left out, or five times as many, the figure for `cut2` stays the same to two decimals
+  (20,000 deals). So a searcher may leave out 1%, which saves solves.
+- **All hands at once.** The file is asked for all hands in one go, 16 times faster than hand by hand, and gives the same figures to the last digit.
+
+## The plan for ten free machines
+
+Comes with the times that are being measured.
+
+## How to run it
+
+```
+MACHINE=3/10 SEED=... FILE=~/bots/big-tree/strategy.bps CARDS=~/bots/k200 bash docs/research/runs/exam/thinker/holes/run.sh river
+python3 docs/research/runs/exam/thinker/holes/read.py thinker docs/research/runs/exam/thinker/holes/rows/thinker-river-*.jsonl --gain MEAN SE
+```
+
+The searcher under judgement needs the program of `claude/exam-thinker-1` (its options `live` and `streets=flop`). The hole finder builds and runs there unchanged; tried at `adea43cc1`.
