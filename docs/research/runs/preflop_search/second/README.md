@@ -28,3 +28,7 @@ A first start at 12:23 UTC with 150 minutes was stopped after a minute and a hal
 If it would run past 17:30 UTC, a headline says so.
 
 12:53 UTC: the training step began at 12:40, and in its second six minutes it played 76 million rounds. This machine is faster than the first (about 100 minutes instead of 150), so it ends at **about 14:20 UTC**. The learners follow.
+
+14:07 UTC: **trained.** 1,221,288,141 rounds in 87 minutes (the first training: the same rounds in 150 minutes on its machine), 14,961,614 bytes, sha256 5af5076b... The file stays on this machine.
+
+**No word on "agrees" yet.** The manager put D's exam first (13:50 UTC), so the learner against this patch is played after it, or on another machine. The line above stays as it is.
