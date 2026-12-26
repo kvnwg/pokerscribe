@@ -12950,6 +12950,27 @@ bets that ordinary people make small are honest. The narrower `tiny-bets` is jud
 - **The re-raise of 2 pots is free:** `five` minus `rich` -0.13 ± 0.19 at weak tables, +0.17 ± 0.15 among strangers, wide-T wins 41 ± 6 less.
 - `five` against today's tree (shown, no rule): +0.48 ± 0.16 among strangers, +0.82 ± 0.20 at weak tables. It meets the bigger tree `wide` after 160 minutes next.
 
+## Thinking on the river in big pots, on `big-tree`: the ban's four points hold, but it wins nothing at weak tables, so no (26 Dec 2026, $0)
+
+**`runs/big_pots/README.md`.** May the bot also think when three or more came to the river? `big-tree` thinking on the river in every pot, minus thinking in pots of two, on the same cards, counted at the forks. Rule, sizes and seeds first, every row read once at full length. Nothing adopted, and the guard (`tools/multiway_guard.py`) stays. bb/100:
+
+| Point of the ban | Result | Bar |
+| --- | --- | --- |
+| 1. It thinks long enough | 0.7% of its rows learned fewer than 50 times | under 10% |
+| 2. It plays better than the file | gives up 1.0, 0.7, 1.3 and 0.7% of the pot; the file 2.4, 1.8, 7.1 and 1.9% (rivers of three at stations, among copies; of four at stations, among copies) | 2 errors less than the file, at most 5% |
+| 3. The old fault (-24) is gone | among five copies +0.18 ± 0.10 (lab file), +0.10 ± 0.06 (`big-tree`) | not under -2 |
+| 4. Attackers win no more | `fcpa6` -0.64 ± 0.37, `wide-t` +0.07 ± 0.08 (hardly ever in a big river, so he says little); both on the lab file | under 3.5 |
+
+| Worth, `all` minus `two` | formula | amateur | learned | **The three together** |
+| --- | --- | --- | --- | --- |
+| **The council in the seat** (decides, 120,000 hands each) | +0.60 ± 0.31 | -0.61 ± 0.34 | -0.24 ± 0.16 | **-0.08 ± 0.16**; at least +1 was asked |
+| The file alone (60,000 each) | -0.01 ± 0.32 | +0.06 ± 0.55 | +0.27 ± 0.13 | +0.11 ± 0.22 |
+
+- **It has to think 524,288 rounds,** 16 times the ban page's 32,768. With those it plays big rivers worse than the file at three of the four places. A solve takes 3 to 5 s on one thread.
+- **Among strangers +0.13 ± 0.05:** real, and tiny. The older +2.3 ± 1.0 was among five of R+.
+- **To ask again, one of these has to change:** a base file that plays big rivers worse than this one, tables where big pots are common, or thinking on the turn and flop in big pots, which needs values on the spot for three players.
+- The code (rivers of four in `search quality`, a faster judge) stays on `claude/big-pots-1`, commit 9c9e57b91. Seeds 1,319,321 to 1,319,360. The council's row among strangers was closed half played and unread.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
