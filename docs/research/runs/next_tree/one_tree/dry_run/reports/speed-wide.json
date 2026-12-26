@@ -1,0 +1,9 @@
+{
+ "first_half": 6368.10653386719,
+ "iterations_per_second": 5616.7147020301645,
+ "peak_bytes": 8067518464,
+ "reports": 10,
+ "seconds": 12.331205345,
+ "threads": 3,
+ "trained": 74003
+}

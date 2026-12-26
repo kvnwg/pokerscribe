@@ -1,0 +1,19 @@
+Traceback (most recent call last):
+  File "/root/nexttree/docs/research/runs/next_tree/one_tree/dry_run/rehearse.py", line 45, in <module>
+    sys.exit(rehearsal.main(Rehearsal, "one-tree-dry", os.path.join(HERE, "..", "cloud-one-tree-1.env.example")))
+             ~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/nexttree/tools/full_size/rehearsal.py", line 232, in main
+    return R.main()
+           ~~~~~~^^
+  File "/root/nexttree/docs/research/runs/big_tree/dry_run/rehearse.py", line 239, in main
+    r.run()
+    ~~~~~^^
+  File "/root/nexttree/tools/full_size/rehearsal.py", line 170, in run
+    R.wait_for(past_the_first_file, 3600, "machine 1 past the first file", poll=0.1)
+    ~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/root/nexttree/tools/cloud/local_test.py", line 106, in wait_for
+    v = cond()
+  File "/root/nexttree/tools/full_size/rehearsal.py", line 167, in past_the_first_file
+    assert not os.path.exists(speed) or json.load(open(speed))["trained"] < AT[0], "the speed test ran past the first file: longer --at"
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: the speed test ran past the first file: longer --at
