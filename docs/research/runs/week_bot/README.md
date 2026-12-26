@@ -11,7 +11,14 @@ unusable answer, no illegal move in 1,114,282 decisions.
 
 **Third (02:20 UTC): one week bot among five of ours with the council**: -1.84 ± 2.53 (150,000 hands). On the same cards it won
 -1.53 ± 2.52 from our file alone, so the council takes 0.30 ± 0.32 more from it: not a clear difference. No refused question, no unusable
-answer and no illegal move in 232,036 decisions. Still to come: the weak tables, the small bot, and the two long tests.
+answer and no illegal move in 232,036 decisions.
+
+**Fourth (02:40 UTC): at the learned weak players the week bot wins more than we do.** The same seat, the same cards, 300,000 hands each:
+the week bot +49.59 ± 2.32, our file with the council +43.74 ± 1.91, our file alone +35.56 ± 1.84. The week bot is ahead of our file
+alone by 14.03 ± 2.33, which is clear (6 errors), and ahead of our file with the council by 5.85 ± 2.36, which is just short of clear
+(2.48 errors, and 2.5 is the bar). Our two figures agree with the exam's (about +36 and +44.8), so our seats are set up as they
+should be. Nothing refused, unusable or illegal in 474,253 decisions. Still to come: the three other kinds of weak player, the small bot, and the
+two long tests.
 
 ## Part 1: how the week bot is made
 
