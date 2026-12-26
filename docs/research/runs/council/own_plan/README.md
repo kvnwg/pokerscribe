@@ -1,6 +1,6 @@
 # Two changes to the council, in one test: the fifth plan, and a new gate for raises
 
-**The answer: not played yet.** This page is the plan, written on 26 December 2026 before any counted hand. $0, offline, our own programs only. It adopts nothing, changes no gate of the exam, and no bot plays otherwise unless its name asks for it.
+**The answer: not read yet, but for the price.** By equal safety the fifth plan is judged at a price of **0.09** a hand, the new gate at **0.06**, as today's bot (section "1. The price"). The rest of this page is the plan, written on 26 December 2026 before any counted hand. $0, offline, our own programs only. It adopts nothing, changes no gate of the exam, and no bot plays otherwise unless its name asks for it.
 
 **Two forms are judged, each alone against today's council, on the same cards:**
 
@@ -152,7 +152,7 @@ The others: `PART=amateur`, `PART=learned`, `PART=folk`, `PART=strong`, `PART=tr
 
 **Most useful first:** `trick`, `formula`, `amateur`, then `folk`, `learned`, `strong`, and `live` last.
 
-**Who has what (26 December, 12:34 UTC):** `trick`: slots 0 to 8 on `claude/cheaper-safety-1`, whole and packed unread (`rows/trick/`); slots 9 to 15 on `claude/gifted-hypatia-gvgjrh`; the ways of paying on `claude/anchored-1`. `amateur` and `formula`: `claude/shared-tree-1`. `learned`: 0 to 199 and 320 to 399 on `claude/big-pots-1`, 200 to 319 on `claude/quick-bot-1`. `folk`: 0 to 199 on `claude/big-pots-1`, 200 to 399 on `claude/shared-tree-lines-4`. `strong`: 0 to 99 and 350 to 399 on `claude/search-road-1`, 100 to 199 on `claude/exam-four-1`, 200 to 299 on `claude/anchored-1`, 300 to 349 on `claude/better-reading-1`. The price is read once, from `trick`, before anything else; then the first look, when `trick`, `amateur` and `formula` are whole; then the whole answer.
+**Who has what (26 December, 12:51 UTC):** `trick`: slots 0 to 8 on `claude/cheaper-safety-1`, whole and packed unread (`rows/trick/`); slots 9 to 15 on `claude/gifted-hypatia-gvgjrh`; the ways of paying on `claude/anchored-1`. `amateur` and `formula`: `claude/shared-tree-1`. `learned`: 0 to 199 and 320 to 399 on `claude/big-pots-1`, 200 to 319 on `claude/quick-bot-1`. `folk`: 0 to 39 on `claude/big-pots-1`, 40 to 119 on `claude/search-road-1`, 120 to 199 on `claude/better-reading-1`, 200 to 399 on `claude/shared-tree-lines-4`. `strong`: 0 to 99 and 350 to 399 on `claude/search-road-1`, 100 to 199 on `claude/exam-four-1`, 200 to 299 on `claude/anchored-1`, 300 to 349 on `claude/better-reading-1`. The price is read once, from `trick`, before anything else; then the first look, when `trick`, `amateur` and `formula` are whole; then the whole answer.
 
 ## The rule, written before any counted hand
 
@@ -194,6 +194,31 @@ then the fifth plan is parked with this page. Otherwise everything goes on, and 
 - `live` plays that attacker against five live councils that remember (today's, the fifth plan and the new gate, all at 0.06). Its error is wide (about 4 at 40 sessions), so it decides nothing.
 
 **A known weakness of point 1:** the bounds are wide, because 16 sessions tell a strike only to about 0.07 blinds a hand. So "as safe" means "not shown to be less safe, with errors of the same size". And if two councils are truly equally safe, it is chance whether the price comes out at 0.06 or 0.09. `read.py price` also prints the strikes side by side on the same deals, which is much sharper. If a form loses clearly more there (2.5 errors, either attacker) and point 1 still says 0.06, that stands in the first lines of the page, and 0.06 is out: the price is the next one that is safe.
+
+## 1. The price, read once (26 December 2026, 12:57 UTC)
+
+From `trick` alone, whole: 16 slots of 300 deals, and 400 sessions of paying. No table was opened for it.
+
+An attacker who has read all our programs acts weak until five councils open up to him, and then turns on them. What he wins from five open councils more than from five plain files, in blinds a hand (the better of the two attackers, `trap6` for all three): today's bot +0.267 ± 0.087, the fifth plan +0.271 ± 0.090, the new gate +0.268 ± 0.086. On the same deals neither form loses clearly more than today's council:
+
+| Loses more than today's council, blinds an open hand | `fcpa6` | `trap6` |
+| --- | --- | --- |
+| The fifth plan | +0.004 ± 0.012 | +0.004 ± 0.011 |
+| The new gate | -0.003 ± 0.035 | +0.001 ± 0.009 |
+
+His best plan on paper over 300 hands, in bb/100, with the upper 95% bound that the rule looks at. The bar is today's bot at 0.06: +7.9, bound **13.92**.
+
+| Price | The fifth plan | Bound | | The new gate | Bound | |
+| --- | --- | --- | --- | --- | --- | --- |
+| 0.06 | +8.1 | 14.27 | not as safe | +8.0 | 13.85 | as safe |
+| 0.09 | +5.9 | 9.8 | **as safe** | +5.9 | 9.6 | as safe |
+| 0.13 | +4.4 | 7.6 | as safe | +4.4 | 7.4 | as safe |
+
+**So the fifth plan is judged at 0.09 and the new gate at 0.06.**
+
+Both are close calls at 0.06. The bounds lie 0.35 above and 0.07 under the bar, and that is far less than the test can tell apart: all three councils are about equally easy to fool. The rule was fixed before, so it decides, and the closeness is said here so that nobody reads "safer" or "less safe" into it. What the fifth plan's higher price costs it is in its figures at the tables, which are played at 0.09 too.
+
+(Two machines wrote the file of the councils' notes, `odds.txt`, with the same 40,000 lines in another order, because several threads write it. The reader makes the same of both.)
 
 ## What each choice may cost (safeguard 1)
 
