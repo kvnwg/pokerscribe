@@ -60,6 +60,10 @@ four (not planned beforehand): we are 6.4 ± 1.3 ahead. Our file alone stays beh
 
 **The week bot falls for it too, but less (by 10.1 ± 2.4), and it still wins.** Of the 2,000 sessions planned, 1,500 are still to come; the final figure will be all 2,000.
 
+**Ninth (07:46 UTC): the first long test. Ours is ahead among careful bots, by a little.** The week bot among five of our file alone wins **-1.74 ± 0.37 bb/100** over 7.2 million hands: a
+clear loss (4.7 errors). Our file in the same seat with the same cards: -0.38 ± 0.36, near 0 as it must be. The short match (-0.40 ± 1.17) was too small to see this; "level" above is out of date.
+All counts: `readings/a1-long.txt`.
+
 **Why we fold hands that the week bot wins with**: [why/README.md](why/README.md).
 
 ## Part 1: how the week bot is made
