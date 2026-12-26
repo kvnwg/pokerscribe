@@ -23,14 +23,15 @@ by = defaultdict(dict)
 for path in sys.argv[1:]:
     who, slot = re.search(r"(\w+)-(\d+)\.jsonl$", path).groups()
     by[who][int(slot)] = [json.loads(line) for line in open(path)]
-# One of the bot among five that think and have no council. The error is over the sessions.
+# The council among five that think and have none. The error is over the sessions.
 thinkers = [r for x in by.pop("thinkers", {}).values() for r in x]
 if thinkers:
     n = sum(r["hands"] for r in thinkers)
-    print(f"among five that think: {len(thinkers)} sessions, {n} hands, odd {sum(a['odd'] for r in thinkers for a in r['arms'])}")
-    for name, get in [("the bot with both, minus the searcher", lambda a: a[1]["ways"][2] - a[0]["ways"][2]), ("the council alone, minus the file", lambda a: a[2]["ways"][2])]:
-        m, e = mean([get(r["arms"]) / r["hands"] for r in thinkers])
-        print(f"  {name:44} {m:+6.2f} ± {e:4.2f} bb/100")
+    get = lambda key: sum(r["arms"][0][key] for r in thinkers)
+    print(f"the council among five that think: {len(thinkers)} sessions, {n} hands, {sum(r['seconds'] for r in thinkers) / n:.1f} core s a hand, odd {get('odd')}")
+    print(f"  {get('forks')} of its {get('decisions')} decisions would be others than the file's with some hand it could hold")
+    m, e = mean([r["arms"][0]["ways"][2] / r["hands"] for r in thinkers])
+    print(f"  what its own moves win there, if the file plays on: {m:+6.2f} ± {e:4.2f} bb/100")
 for who, slots in sorted(by.items(), reverse=True):
     rows = [r for x in slots.values() for r in x]
     n = sum(r["hands"] for r in rows)

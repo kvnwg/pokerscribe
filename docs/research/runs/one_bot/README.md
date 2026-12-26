@@ -81,7 +81,7 @@ KIND=amateur bash docs/research/runs/one_bot/rows.sh
 KIND=learned bash docs/research/runs/one_bot/rows.sh
 ```
 
-A machine with 4 cores, 15 GB of memory (it uses about 5; about 4 (E) on code from 04:00 UTC on, where the bot holds its file once instead of twice) and 8 GB of disk. The same command goes on after a stop and plays no session twice. It packs the rows unread into `rows/KIND/`: that folder gets committed.
+A machine with 4 cores, 15 GB of memory (it uses about 5, and less than 2 (E) on code from 04:20 UTC on, where all players in the program share one copy of the file) and 8 GB of disk. The same command goes on after a stop and plays no session twice. It packs the rows unread into `rows/KIND/`: that folder gets committed.
 
 ## Small pots, looked at less often: how to do it right for a bot with a memory
 
@@ -127,9 +127,9 @@ What is proven, in `engine/crates/exam/tests/forks.rs`:
 | S is above 0.30 by two errors | **The price is too low.** An open hand costs a faker 0.30, so paying again and again may pay, and then 8% is no upper limit. The page names the price that would cover it |
 | neither | **Open** |
 
-- **Among thinkers:** one of the bot among five that think and have no council, 8 sessions of 150 hands. Said, not judged: how much the council costs there. 1,200 hands show a leak of some bb/100, not one of 1.
+- **Among thinkers:** the council among five that think at full strength and have no council, 8 sessions of 150 hands. How often would it make another move than the file, and what do those moves win or lose? Said, not judged. It isn't exact: in the play-outs the five play on as the file, because letting them think there too takes hours for a few hands (tried at 04:07, stopped after 7 minutes without a result). For this reason the plan was changed here, before any counted hand: before, the bot with both and the searcher sat there too. 1,200 hands show a leak of some bb/100, not one of 1.
 - **What stays open whatever comes out:** a live attacker who plans the whole session against the bot with both; whether acting weak costs less against search than against the file; other ways of acting weak.
-- Practice (8 hands for each attacker, never counted): `odd` 0, 5 to 7 core seconds a hand. The part among thinkers hasn't been practised: beside the rows there wasn't enough memory for it.
+- Practice (8 hands for each attacker, 20 among thinkers, never counted): `odd` 0 in all three parts, 5 to 8 core seconds a hand, 1.2 GB of memory.
 
 **Start,** on this session's machine when its rows have ended (about 08:45 UTC), or earlier on any free machine with 4 cores:
 

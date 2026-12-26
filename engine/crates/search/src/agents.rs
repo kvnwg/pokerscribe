@@ -116,11 +116,7 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
             return Err(format!("{name}: read= is for table strategy files"));
         }
         if table {
-            let b: Table = Arc::new(
-                blueprint::TableBlueprint::open(path, tables, load)
-                    .map_err(|e| format!("{name}: {e}"))?
-                    .with_read_rules(read),
-            );
+            let b: Table = blueprint::TableBlueprint::shared(path, tables, load, read).map_err(|e| format!("{name}: {e}"))?;
             return Ok(Opened {
                 table: Some(b.clone()),
                 leaves: Some(b.clone()),
@@ -197,8 +193,8 @@ pub fn blueprint_agent(
         return Some(Err(format!("{name}: read= is for table strategy files")));
     }
     Some(if table {
-        blueprint::TableBlueprint::open(path, tables, load)
-            .map(|b| answering_strategy_agent(name, b.with_read_rules(read)))
+        blueprint::TableBlueprint::shared(path, tables, load, read)
+            .map(|b| shared_agent(name, b, true))
             .map_err(|e| format!("{name}: {e}"))
     } else {
         blueprint::Blueprint::open(path, tables, load)
@@ -226,17 +222,11 @@ pub fn think_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<
 /// one of our own files it takes that file's menu and its reading of moves. `None` for any other name.
 #[allow(clippy::type_complexity)]
 pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + Sync>>, Chips), String>> {
-    over_on(name, None)
-}
-
-/// [`over_reader`], on a strategy that is open already: what the name's own NAME asks for.
-#[allow(clippy::type_complexity)]
-fn over_on(name: &str, base: Option<Opened>) -> Option<Result<(Arc<Over<dyn Strategy + Send + Sync>>, Chips), String>> {
     let rest = name.strip_prefix(crate::over::PREFIX)?;
     let open = || {
         let named = crate::over::Named::parse(rest)?;
         let live = named.settings.live.is_some() || named.settings.live_turn.is_some();
-        let base = base.map_or_else(|| strategy(&named.base), Ok)?;
+        let base = strategy(&named.base)?;
         let menus = match (&named.menu, &base.table) {
             (None, Some(file)) => file.game().menus().clone(),
             (menu, _) => {
@@ -515,18 +505,6 @@ pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Bot
     let rest = name.strip_prefix(crate::both::PREFIX)?;
     let open = || {
         let (council, searcher) = crate::both::split(rest)?;
-        // One copy of our file in memory for both ([`crate::both::split`] has seen to it that they name the same one).
-        if let (Some(words), Some((_, base))) = (council.strip_prefix(council::agent::PREFIX), searcher.split_once("@blueprint:")) {
-            let base = strategy(&format!("blueprint:{base}"))?;
-            if let Some(file) = base.table.clone() {
-                check_ante(name, base.ante, ante)?;
-                let named = council::agent::Named::parse(words)?;
-                named.check_seats()?;
-                let council = named.open_on(file)?;
-                let (searcher, _) = over_on(searcher, Some(base)).ok_or("both:COUNCIL|SEARCHER, the second an over: name")??;
-                return crate::both::Both::new(Arc::new(council), searcher).map(Arc::new);
-            }
-        }
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
         let searcher = strategy(searcher)?;
         check_ante(name, searcher.ante, ante)?;

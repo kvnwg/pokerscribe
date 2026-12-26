@@ -45,6 +45,9 @@ pub enum Five {
     Weak(Kind),
     /// Copies of one strategy.
     Strong(Shared),
+    /// The same, for one that thinks for seconds: in the play-outs, hundreds for each fork, they play on as the plain file does. **Not exact:** a
+    /// fork is then worth what it is worth against the file from there on.
+    Thinkers(Shared),
     /// LBR6, who knows who he plays against. Only alone among five of the bot.
     Attacker(Arc<Lbr6Config>),
 }
@@ -557,7 +560,7 @@ impl Job {
     fn others_move(&self, state: &State, seat: usize, u: f64, seed: u64, players: &mut [Box<dyn Player>], attacker: Option<&mut Lbr6>, probs: &mut ActionProbs) -> Action {
         match &self.five {
             Five::Attacker(_) => self.attackers_move(attacker.expect("he sits there"), state, u, probs),
-            Five::Strong(s) => {
+            Five::Strong(s) | Five::Thinkers(s) => {
                 probs.clear();
                 s.action_probs(&PublicState::new(state), state.hole_cards(seat), probs);
                 probs.sample(u).expect("a play")
@@ -586,7 +589,7 @@ impl Job {
                 break;
             }
             let u = die(seed, seat, state.history().len());
-            let action = if self.measured(seat) {
+            let action = if self.measured(seat) || matches!(self.five, Five::Thinkers(_)) {
                 probs.clear();
                 self.plain.action_probs(&PublicState::new(&state), state.hole_cards(seat), probs);
                 probs.sample(u).expect("a play")
@@ -665,7 +668,7 @@ impl Job {
         for (before, m) in seen.before.iter().zip(state.history()).skip(seen.known[seat]).filter(|x| x.1.seat as usize == seat) {
             let strategy = match &self.five {
                 _ if self.measured(seat) => seen.bots[seat].as_ref().expect("its hand stays as it was dealt"),
-                Five::Strong(s) => s,
+                Five::Strong(s) | Five::Thinkers(s) => s,
                 Five::Attacker(_) => unreachable!("he keeps the hand he was dealt"),
                 Five::Weak(_) => {
                     // The size of a bet says nothing: in none of the three kinds does it depend on the hand.

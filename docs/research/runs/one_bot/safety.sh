@@ -1,9 +1,9 @@
 #!/bin/bash
-# Can somebody who fools the notes win more from the bot with both? (README.md, "Safety".) $0, 4 cores, 15 GB, about 2 hours (E).
+# Can somebody who fools the notes win more from the bot with both? (README.md, "Safety".) $0, 4 cores, 4 GB of memory, about 2 hours (E).
 #   bash docs/research/runs/one_bot/safety.sh          from the repository's root; the same command goes on after a stop and plays nothing twice
 # The bot's file has to stand at ~/bots/big-tree/strategy.bps, as for rows.sh. First somebody acts weak at five councils (3 minutes). Then the attacker who knows
-# everything strikes at five open bots, 16 sets of notes with 100 hands each: `trap6`, the strongest strike known, then `fcpa6`. Last, one of the bot among five that think
-# and have no council, 8 sessions of 150 hands: does the council take thinkers for weak players? Packs the rows UNREAD into safety/.
+# everything strikes at five open bots, 16 sets of notes with 100 hands each: `trap6`, the strongest strike known, then `fcpa6`. Last, the council among five that think
+# and have no council, 8 sessions of 150 hands: does it take thinkers for weak players? Packs the rows UNREAD into safety/.
 # PRACTICE=1: one set of notes, 8 hands for each, read at once, never counted.
 set -uo pipefail
 HERE=$PWD/docs/research/runs/one_bot; L=${L:-$HOME/one-bot}; T=${T:-4}; W=$L/safety; SEED=1319488 WARM=1319487 SLOTS=16 HANDS=25 SESSIONS=40 TABLES=8 LONG=150
@@ -30,7 +30,7 @@ for who in trap6 fcpa6; do while read -r slot session hands; do
 done < "$W/slots.txt"; done
 for first in $(seq 0 4 $((TABLES - 1))); do
   f=$W/rows/thinkers-$first.jsonl; [ -s "$f" ] && continue
-  "$BIN/examples/forks" --plain "blueprint:$FILE" --arms "$FULL,both:council:$FILE&$WORDS|$FULL,council:$FILE&$WORDS" --table "strong:$FULL" --seed $((SEED + 1)) --hands $LONG --first $first --count 4 \
+  "$BIN/examples/forks" --plain "blueprint:$FILE" --arms "council:$FILE&$WORDS" --table "think:$FULL" --seed $((SEED + 1)) --hands $LONG --first $first --count 4 \
     --pairs 300 --ways all --threads "$T" > "$f.part" 2>> "$W/err.txt" && mv "$f.part" "$f" && say "thinkers from $first" || { say "FAILED: thinkers $first"; tail -3 "$W/err.txt"; exit 1; }
 done
 if [ -n "${PRACTICE:-}" ]; then python3 "$HERE/read_safety.py" "$W"/rows/*.jsonl; exit; fi

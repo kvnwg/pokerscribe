@@ -500,3 +500,15 @@ fn skipping_small_pots_changes_the_noise_and_not_the_mean() {
     }
 }
 
+/// Five that think play the hand as they are, and as the file in the play-outs: the chips are those of a table with them, and if they play as the
+/// file does, so is everything else.
+#[test]
+fn five_that_think_play_the_hand_and_the_file_plays_it_on() {
+    let row = |five: Five| job(vec![arm(OTHER)], five, false).row(3).unwrap().arms.remove(0);
+    let (file, other) = (|| Arc::new(PLAIN) as Shared, || Arc::new(OTHER) as Shared);
+    let what = |s: &Sums| (s.chips, s.ways, s.noise, s.streets, s.decisions, s.forks, s.odd);
+    assert_eq!(what(&row(Five::Thinkers(file()))), what(&row(Five::Strong(file()))));
+    let (think, strong) = (row(Five::Thinkers(other())), row(Five::Strong(other())));
+    assert_eq!((think.chips, think.decisions, think.forks, think.odd), (strong.chips, strong.decisions, strong.forks, 0));
+    assert!(think.forks > 0 && think.ways != strong.ways, "the play-outs are another's");
+}

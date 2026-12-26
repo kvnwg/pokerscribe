@@ -40,11 +40,13 @@
 //! called is read as the menu's all-in, as a real all-in is. `multiway_raise_all_in` is a
 //! diagnostic, not a way to play.
 
+use std::fs;
 use std::io;
 use std::ops::Range;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::time::SystemTime;
 
 use abstract_game::{
     map_size, pot_fraction, table_root_with_ante, Bucketer, Limp, Mapping, TableGame, TableNext,
@@ -55,6 +57,7 @@ use nlhe::{Action, Card, Config, LegalActions, State, Street};
 
 use crate::buckets::Buckets;
 use crate::file::{decode, Layout, OpenFile, StrategyFile};
+use crate::held::Held;
 use crate::play::{action_code, mix, passive, MAX_READINGS};
 use crate::probs::{Load, Probs};
 use crate::spec::TableSpec;
@@ -1062,6 +1065,18 @@ impl TableBlueprint<Arc<Buckets>> {
         let (_, game, file) = open_table_file(path, tables, load)?;
         TableBlueprint::from_open(game, file)
             .map_err(|m| io::Error::new(io::ErrorKind::InvalidData, m))
+    }
+
+    /// [`TableBlueprint::open`], read by `rules`, in one copy for everybody in this program who asks for the same while somebody
+    /// holds it. Its counts ([`TableBlueprint::decisions`]) are everybody's together: whoever wants their own opens the file.
+    pub fn shared(path: &Path, tables: Option<&Path>, load: Load, rules: ReadRules) -> io::Result<Arc<TableBlueprint<Arc<Buckets>>>> {
+        /// The file, with its length and age: one that was written anew is another file.
+        type Key = (PathBuf, u64, SystemTime, Option<PathBuf>, Load, ReadRules);
+        static HELD: Held<Key, TableBlueprint<Arc<Buckets>>> = Held::new();
+        let about = fs::metadata(path)?;
+        let tables_at = tables.map(fs::canonicalize).transpose()?;
+        let key = (fs::canonicalize(path)?, about.len(), about.modified()?, tables_at, load, rules);
+        HELD.get(key, || Ok(TableBlueprint::open(path, tables, load)?.with_read_rules(rules)))
     }
 
     /// Another strategy file for the same game, for [`TableBlueprint::stored_by_group`].

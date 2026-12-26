@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
-//!       --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|trap6|wide-t
+//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|fcpa6|trap6|wide-t
 //!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M]
@@ -17,7 +17,8 @@
 //! council, and the searcher where the council would play as the file. `open:NOTES@SESSION@HANDS:NAME` is one of these two with its notes as they
 //! stood after somebody acted weak, for an attacker who knows them. `--side K`: K hands more beside each one of a session, which nobody remembers
 //! (`exam::forks::Job::side`); small pots are then skipped there alone. `--whole-from`: a hand with less in the pot at the flop is looked at less often
-//! and counts more. `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of the exam's). Read with
+//! and counts more. `think:NAME` seats five that take seconds for a move: in the play-outs they play on as the file does, so its figures are near the
+//! truth and not exact (`exam::forks::Five::Thinkers`). `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of the exam's). Read with
 //! `docs/research/runs/exam/thinker/read.py`.
 
 use std::collections::HashMap;
@@ -109,8 +110,10 @@ fn main() -> Result<(), String> {
         _ => None,
     };
     let lone = table.starts_with("lone:") || attacker.is_some();
+    let thinkers = table.strip_prefix("think:").map(&open).transpose()?;
     let five = match table.strip_prefix("strong:").or(table.strip_prefix("lone:")) {
         _ if attacker.is_some() => Five::Attacker(Arc::new(attacker.expect("he is"))),
+        _ if thinkers.is_some() => Five::Thinkers(thinkers.expect("they are")),
         Some("same") => Five::Strong(Arc::clone(&plain)),
         Some(name) => Five::Strong(open(name)?),
         None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
