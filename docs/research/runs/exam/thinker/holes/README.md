@@ -103,15 +103,15 @@ A perfect opponent who knows `big-tree`'s whole play wins this much more in a hu
 | --- | --- | --- | --- | --- |
 | The file's own sizes | 35.6 ± 0.4 | 35.6 ± 0.4 | 35.6 ± 0.4 | 0 |
 | These and one big blind | 42.8 ± 0.4 | 36.8 ± 0.4 | 36.8 ± 0.4 | **-5.94 ± 0.13** |
-| These and the least raise | 38.5 ± 0.4 | 37.2 ± 0.4 | 36.3 ± 0.4 | **-1.21 ± 0.02** |
-| Every size | 51.6 ± 0.5 | 47.4 ± 0.4 | 45.4 ± 0.4 | **-4.26 ± 0.09** |
+| These and the least raise | 38.5 ± 0.4 | 37.2 ± 0.4 | 36.5 ± 0.4 | **-1.21 ± 0.02** |
+| Every size | 51.6 ± 0.5 | 47.4 ± 0.4 | 45.6 ± 0.4 | **-4.26 ± 0.09** |
 
 - **The two rules take away what tiny bets bring, and they open nothing new.** With `tiny-check` alone the least raise brings as much as before.
 - **Most of the hole is something else.** With our own sizes a perfect opponent still gets 36. Nobody who plays finds that: a learner with ten million hands and our own sizes loses 16 (`../../../adapting/README.md`). On the lab file search on the river
   took away 27 of 32.
 - **The rules, in plain words.** `tiny-check`: a tiny first bet is answered as if he had checked. `tiny-bets`, the one that is judged now (`claude/people-kind-1` at 12ea6b3ba): that, and the file folds less to tiny bets and raises where it
-  can't be answered as a check. `small-bets`: the same against every bet or raise smaller than the file knows. **It is out,** because it costs 1.9 ± 0.3 against ordinary people, and stands here for comparison, in its form of 06:41 UTC, before the
-  formula for raises was mended.
+  can't be answered as a check. `small-bets`: the same against every bet or raise smaller than the file knows. **It is out,** because it costs 1.9 ± 0.3 against ordinary people (measured before the formula for raises was mended), and stands here for comparison,
+  with the mended formula like `tiny-bets`.
 - **The mended formula for raises** counts the call that a raiser risks. Against perfect play it is as good as the older one (-4.26 against -4.22 with every size), but it leaves the least raise a little money (next table; with the older formula
   -0.36 ± 0.14 instead of a fold and -0.11 ± 0.05 instead of a call).
 
@@ -122,14 +122,16 @@ A perfect opponent who knows `big-tree`'s whole play wins this much more in a hu
 | Habit on the river | From `big-tree` | with `tiny-bets` | with `small-bets` |
 | --- | --- | --- | --- |
 | One big blind instead of every check | **+6.51 ± 0.17** | -3.00 ± 0.10 | -3.01 ± 0.10 |
-| The least raise instead of every fold | **+2.21 ± 0.14** | **+0.76 ± 0.14** | -3.29 ± 0.14 |
-| The least raise instead of every call | **+1.19 ± 0.06** | **+0.46 ± 0.05** | -0.85 ± 0.04 |
-| The least raise instead of every larger raise | -0.15 ± 0.01 | -0.18 ± 0.01 | -0.10 ± 0.01 |
-| A raise of a third of the pot instead of every fold | **+1.64 ± 0.14** | **+1.64 ± 0.14** | -3.28 ± 0.14 |
+| The least raise instead of every fold | **+2.21 ± 0.14** | **+0.76 ± 0.14** | -0.54 ± 0.14 |
+| The least raise instead of every call | **+1.19 ± 0.06** | **+0.46 ± 0.05** | +0.12 ± 0.05 |
+| The least raise instead of every larger raise | -0.15 ± 0.01 | -0.18 ± 0.01 | -0.13 ± 0.01 |
+| A raise of a third of the pot instead of every fold | **+1.64 ± 0.14** | **+1.64 ± 0.14** | -0.79 ± 0.14 |
 | A quarter of the pot instead of every check | +0.22 ± 0.14 | +0.22 ± 0.14 | -1.23 ± 0.12 |
 | Half the pot instead of every check | -6.96 | -6.96 | -6.96 |
 | Two pots, two and a half, four instead of every check | -16, -20, -25 | the same | the same |
 | Two pots, two and a half, four instead of every other bet | -1.3, -1.9, -3.5 | the same | the same |
+
+What the least raise still wins from `tiny-bets` (0.76) comes from raises that are the least there is but don't count as tiny: with `small-bets`, which looks at those too, it wins nothing.
 
 **All of this is against the file.** Our whole best bot has the council beside it, which notices such habits after a while: a learner of 100,000 hands wins 281 from five of the file and 30 ± 16 from five of the best bot (`../../../adapting/README.md`).
 So nobody should read 43 below as what the best bot loses.
