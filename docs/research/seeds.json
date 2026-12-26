@@ -1325,6 +1325,14 @@
       "use": "Which finer cards the shared tree five should get at full size, tried on a small tree with the real card groups (claude/shared-tree-1, $0): 1,319,821 to 828 the trainings, 831 to 838 their games, 840 trials, never counted.",
       "registered_in": "docs/research/runs/shared_tree/FINER_FIVE.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "safe-river",
+      "milestone": "later",
+      "seeds": [1319853, 1319872],
+      "use": "Is a river search that gives no hand more than the file does worth anything (docs/research/runs/safe_river/README.md, $0)? 1,319,853 fresh cards for a form that passes the first test, which plays the hands of strong-guess (1,319,211) again. The rest held. Weak players come from the exam's tuning range (1,316,699).",
+      "registered_in": "docs/research/runs/safe_river/README.md",
+      "date": "2026-12-26"
     }
   ]
 }

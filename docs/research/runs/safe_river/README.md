@@ -1,0 +1,70 @@
+# SAFE RIVER: rule written. Most of it is built since 24 December, and among strangers it brought nothing
+
+**26 December 2026, 13:45 UTC, before any new figure.** $0, lab file only, one free machine. The answer to the rest is expected by 17:00 UTC.
+
+The order was: a river search that doesn't need the guess of the other player's hands. No hand of his may win more from our new play than from the file. **This is a reason against it, written before building, as the order asks. The part that is still open gets measured all the same.**
+
+## 1. It exists
+
+`safe=SHARE` in an `over:` name (`subgame/src/door.rs`, `Safe` in `search/src/solve.rs`), built on 24 December (`../search_next/river/better/`). It is the gadget of Burch, Johanson and Bowling, mixed with the guess:
+
+- For every hand he could hold, the most it can win against the file from the start of the river is worked out (one best answer, with the bets really made in the tree).
+- Beside the guessed hands, SHARE of all his hands are any hand. Each of those chooses at the start: take that value, or play on.
+- So where our new play gives a hand more than the file does, that hand comes in and we pay for it. The larger SHARE, the stricter. A test holds it to the last half percent of the pot, for both players, with a guess that leaves out two thirds of his hands (`nobody_wins_more_through_the_door_than_from_the_old_strategy_whatever_the_guess`).
+
+**Why not the pure gadget,** where the guessed hands choose too: then no hand can be pushed below the file's value, every safe play is worth the same to the solver, and the guess wins nothing. The guessed hands have to play on. That is the form that is built.
+
+## 2. Among strangers it was measured, and it brought nothing
+
+8,571 rivers, 22,500 hands a table, bb/100 against search with 20% "any hand" (`../search_next/river/better/RESULTS.md`):
+
+| Lab file, among | The wrong guess costs | `safe=0.3` | `safe=0.6` | `safe=0.9`, nearly strict |
+|---|---:|---:|---:|---:|
+| Five of the outside bot | 4.89 ± 0.38 | +0.13 ± 0.08 | +0.06 ± 0.11 | **-0.06 ± 0.14** |
+| Five of our own stranger | 3.56 ± 0.23 | +0.01 ± 0.08 | -0.09 ± 0.12 | -0.27 ± 0.15 |
+| Copies | 0.70 ± 0.06 | +0.13 ± 0.06 | -0.17 ± 0.12 | -0.62 ± 0.13 |
+
+So of the gap that the order wants to close, safety closes at most 0.3 of 4.89 at the outside bot's table. **It does not lie "somewhere between today's search and the real hands". It lies on today's search.**
+
+## 3. Why: two reasons
+
+1. **The gap is knowledge, not safety.** Search with the real hands wins more because it knows what he holds. A promise about the worst case tells us nothing about what he holds. He would have to be the player who punishes us, and a stranger's file isn't.
+2. **The promise is weak, because our file is easy to attack.** An attacker who knows everything about our play wins on the river (410 rivers, `../strong_guess/README.md`):
+
+| He plays against | bb/100 he wins outright |
+|---|---:|
+| Our plain file | 44.3 |
+| Search with `known=0.01`, 20% "any hand" | 32.4 |
+| **Today's search, 20% "any hand"** | **15.2** |
+
+"Not more than from the file" allows 44.3 in all. Today's unsafe search already gives him a third of that.
+
+## 4. What nobody has measured
+
+- `safe` at the three weak tables.
+- The attacker against `safe`.
+- `safe` together with `known=0.01`. A name can't say both yet; that is one line. `known=` takes rare moves out of a finished solve, so it can break the promise. The attacker's row will show how much.
+
+## 5. The test
+
+The hands of `strong_guess`: 9,000 a table, seed 1,319,211, five tables, a lab file of 20 card groups in the seat. The rows for the file, for `known=0.01` with 20%, and for the real hands must come out digit for digit as there. The attacker on the same 410 rivers.
+
+**Five forms:** `safe=0.05`, `safe=0.2`, `safe=0.9`, `safe=0.2&known=0.01`, `safe=0.9&known=0.01`. (SHARE takes the place of `blind=`, so 0.05 and 0.2 are the "5% instead of 20%" of the order.) Beside them today's search with 20%.
+
+**The rule** (the order's, made exact). A form goes on to big-tree if
+
+- at the outside bot's table it wins more than `known=0.01` with 20% by 2.5 errors, **and**
+- it is behind it at none of the other four tables by 2 errors, **and**
+- the attacker, with his real hands, doesn't win more from it by 2 errors.
+
+Five forms are tried on one seed, so a form that passes must do it again on fresh cards (seed 1,319,853) before it goes on. **Order:** the attacker and the outside bot's table first. The other four tables run whatever comes out there, because the order's guess about the weak tables is worth an answer.
+
+**What I expect:** no form passes.
+
+- Outside bot: every form within 0.5 of today's search, and ahead of `known=0.01` by less than 2.5 errors.
+- Weak tables: without `known`, 1 to 3 bb/100 behind it, like today's search. A weak player doesn't take what we offer him, so a promise about what he could take changes little.
+- Attacker: `safe=0.9` gives him more than today's 15.2, because it may give what the file gives. With `known=0.01`, about as much as `known=0.01` alone.
+
+**What would prove me wrong:** a form without `known` that is level with it at the weak tables. That would be worth more than the rest of this page.
+
+**What it can't show:** pots of three, the turn, big-tree itself.
