@@ -12709,7 +12709,7 @@ The rule was written before any figure and read once (`runs/next_tree/README.md`
 - Open: `wide` is still catching up (0.83 ± 0.21 behind after 20 minutes, 0.40 ± 0.15 after 40), and it had 42 card groups against 60. Two points can't say whether it would be ahead at full size.
 - Another reading of foreign sizes (`+nearest`) is worth 0.07 ± 0.10: nothing.
 
-## Learned answers to foreign raises before the flop, beside our best file: ahead among the outside bot, but only by a fifth of the hole (26 Dec 2026, $0)
+## Learned answers to foreign raises before the flop, beside our best file: ahead among the outside bot, behind at the weak tables: no (26 Dec 2026, $0)
 
 `runs/preflop_search/README.md`. bb/100 more than the plain file, priced at the forks, ± one error.
 
@@ -12718,7 +12718,10 @@ The rule was written before any figure and read once (`runs/next_tree/README.md`
 - **The search in the lab:** -0.08 ± 0.06 among a stranger of ours. No.
 - **The patch on `big-tree`** (48 minutes on 4 cores, 7.8 MB): **+0.22 ± 0.08 among the outside bot, and +0.27 ± 0.08 on fresh cards** (600,000 hands each, both seatings). It passes the rule written before (2.5 errors, twice).
 - **All of it is won in pots of two after a big re-raise (+0.42 ± 0.04).** In pots of three or more it loses 0.12 ± 0.03 at sizes near ours. New answers to small opens don't help: -0.16 ± 0.03.
-- Weak players, G and the attackers: being played. Nothing is adopted here.
+- **The patch cut down to that place** (pots of two after a big re-raise), on cards of its own: +0.27 ± 0.06 and +0.31 ± 0.06 among the outside bot.
+- **But both lose at the weak tables,** the full one 0.10 ± 0.03 and the cut one 0.05 ± 0.02 on average (0.22 ± 0.06 at the learned kind), and among another stranger of ours (0.14 ± 0.06). The right answer to a big re-raise depends on who makes it. By the rule neither goes on. Nothing is adopted here.
+- Next, on the same page: a patch for raises of 1.6 times ours and more, with which a learner who never saw our file wins 247 to 568 from five of it.
+
 ## A lab on the big machine: one job for every test that has a script (25 Dec 2026, $0)
 
 Until now every test on the rented 64-core machine needed a program of its own. Now a test needs its own shell script and a page of steps with minutes, a limit and what happens if one fails (`runs/lab_machine/README.md`). Nothing was launched.

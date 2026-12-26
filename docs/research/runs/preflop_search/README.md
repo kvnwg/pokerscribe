@@ -1,6 +1,6 @@
 # Does a search before the flop close the hole at foreign bet sizes? ($0)
 
-**Status (04:55 UTC, 26 December): the patch for the real best file, cut down to pots of two after a big re-raise, passes at the outside bot's tables twice: +0.27 ± 0.06 and +0.31 ± 0.06 bb/100, in both seatings. That is a quarter of what there is to win (1.26). The full patch passed there too, but loses 0.10 ± 0.03 at the weak tables, so it is out. G, F and the attackers are being played (part 6). The search itself doesn't close the hole in the lab (-0.08 ± 0.06).** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
+**Status (05:09 UTC, 26 December): both patches of learned answers win at the outside bot's tables and lose elsewhere, so by the rule neither goes on. The cut one: +0.29 ± 0.04 bb/100 among the outside bot, but -0.05 ± 0.02 at the weak tables and -0.14 ± 0.06 among F. The next one is made for something bigger: raises of 1.6 times ours and more, with which a learner who never saw our file wins 247 to 568 bb/100 from five of it (part 7). It is being trained. The search itself doesn't close the hole in the lab (-0.08 ± 0.06).** Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
@@ -297,6 +297,25 @@ Step 2 is new. The search's own tables deal one pair of hands and one board at a
 - **It changes one answer in 100 hands** (the full patch 7), and it is asked in 3.
 - **The full patch loses outside this place again,** 0.15 on these cards, mostly at small opens with three or more still in.
 
+### Questions 3 and 4 and the check: no (read 05:08 UTC)
+
+The same cards for both patches, bb/100 more than the plain `big-tree`:
+
+| Table | Hands | The cut patch | The full patch |
+| --- | --- | --- | --- |
+| Weak, formula | 300,000 | +0.08 ± 0.02 | -0.02 ± 0.04 |
+| Weak, amateur | 300,000 | -0.00 ± 0.02 | -0.04 ± 0.03 |
+| Weak, learned | 300,000 | **-0.22 ± 0.06** | -0.23 ± 0.08 |
+| **The weak kinds, on average** | 900,000 | **-0.05 ± 0.02** | **-0.10 ± 0.03** |
+| **Among F, both seatings** | 600,000 | **-0.14 ± 0.06** | **-0.28 ± 0.08** |
+| Among G, five of it | 300,000 | -0.13 ± 0.07 | -0.21 ± 0.09 |
+| Among copies | 40,000 | no fork | no fork |
+
+- **The cut patch fails question 4:** 3.7 errors behind at `learned` (3 are allowed), 2.3 on average (2 are allowed). It fails the check among F too (2.5 errors, 2 allowed). The losses are small, but the rule was written before.
+- **Where it loses is where it wins at the outside bot's tables: the answer to a big re-raise.** At `learned` that is -0.34 ± 0.05, at the third raise +0.12 ± 0.03. What the right answer is depends on who re-raises, and with what. The patch learned it against players who re-raise as well as they can. The outside bot does that, F, G and the learned weak players don't.
+- **So the 0.29 is mostly knowledge of one kind of player,** not a hole that a better file would have closed everywhere.
+- **Stopped at 05:09, because nothing could change the answer any more:** the second half of question 2 (one of G among ours, and G's fresh cards), question 5 (the attackers) and the second patch from another seed. If the council ever chooses between answers to big re-raises, these patches can be made again from their seeds.
+
 ### Under the thinker and the council (point 5)
 
 | Name | Before | Now |
@@ -308,6 +327,51 @@ Step 2 is new. The search's own tables deal one pair of hands and one board at a
 - **Tests:** `engine/crates/search/tests/patched.rs` (three: how moves are read; the river is solved against the hands that the patched answers leave, and a patch that says what the file says changes nothing; the council stands on it), `tests/council_name.rs` (by name), and in `for_one_bot.diff` one more for `both:`. In the trial merge its own four tests pass too.
 - **Tried with the real file:** `both:council:...|over:streets=river...@patched:...` opened and played 60 hands. It played the same hands as the searcher alone, as it should while the council has seen nobody pay.
 - **When the branches are merged:** both add a field to `search::agents::Opened` (`patched`, `leaves`); keep both, and let `patched_file` hand on the file's `leaves`. The flop search reads them, and the patch changes nothing after the flop.
+
+## Part 7. The big-raise patch
+
+**Why.** `../adapting/README.md` (26 December): somebody who never sees our file and only learns by playing against five of it wins **247 ± 19** bb/100 after 100,000 hands, **488 ± 9** after a million and 568 ± 10 after ten million, if they may bet any size. With our sizes they lose. They raise to 6 blinds in 48 of 100 hands, and to 5 to 8 times a raise that stands. Our file answers 6 as if it were 2.5. A patch can learn those answers. About half of what the learner wins is made after the flop (practice there: 298 ± 19 are left when their raises are cut to 3 blinds and 3 times). That half is not for this patch.
+
+**What it is.** The same trainer, other sizes, one new name:
+
+| | The first patch | The big-raise patch |
+| --- | --- | --- |
+| First raises of the others | 2 | **4, 6 or 9** blinds (one more a limper) |
+| Re-raises | 4.3 times | **6 or 9 times** |
+| Third raises | 3 times | **4.5 times** |
+| Always | all in | all in |
+| When it answers | after any foreign size, or `only=two-far` | `from=1.6`: only once somebody else has raised to at least 1.6 times our largest size there (4 blinds as a first raise, 4.8 times as a re-raise, 3.6 times as a third raise). The file answers everything else |
+| Hands with one stranger among five of ours, in training | half | two thirds, because a learner sits alone |
+
+- **Each practice hand has one size for the first raise, one for the second and one for the third,** the same for all strangers in it, and all of them are practised. So the patch holds six worlds where the first had one.
+- **`from` is a word of the name,** not of the training: one patch, any line. The helper of `../adapting` measures from which size it hurts.
+- **How it is made:** `big.sh`, one command, the same on any machine: which flops such pots begin with and how deep (5 minutes of practice), what 1,500 of them are worth (about 13 minutes, estimated from 5 for 600; they hold 99% of the questions), then 150 minutes of training. Six worlds instead of one, but most pots end sooner, so 150 minutes against the first patch's 48 is a guess. It is long enough if the patch of 96 minutes does as well.
+- **A second training from another seed** (1,319,017) on a second machine, so that the luck of one training is known at the first reading.
+
+**The rule, written before any of its hands was played (26 December 2026, 05:09 UTC; the manager's words of 04:25 and 04:46).** The candidate is the first training, `patched:FILE|big-1319016.patch?from=1.6`.
+
+| Question | Passes if | Seeds |
+| --- | --- | --- |
+| 1. Learners who start with nothing, against five of the **patched** file (`learn.sh`; the recipe of `../adapting`): many sizes everywhere, 100,000 hands (8 trainings) and a million (4) | They win less than from the plain file by 2.5 errors, at both budgets. Said beside it: what share of 247 and 488 is gone | The adapting block's own: trainings from 1,319,241, judged on 1,319,249 |
+| The same with many sizes **only before the flop**, a million hands (2) | Reported beside step K there: what is this patch's to win, and how much of it it wins | The same |
+| 2. LBR6-wide-T, 22,000 deals (338 from the plain file) | It doesn't win more by 2 errors | 1,319,028 |
+| 3. Weak tables (formula, amateur, learned), 300,000 hands each, the file alone and, if it can be done in time, under the council | At no kind is its gap less 2 errors under -2 | 1,319,024 |
+| 4. Among the outside bot, both seatings, 600,000 hands | Not behind by 2 errors | 1,319,019, then 1,319,020 |
+| 5. Among copies | No fork at all | 1,319,023 |
+
+- **An error of question 1** is, for each side, the larger of the one between trainings and the one by deal, as on that page; of the difference, the two together.
+- **A learner that is good against the plain file proves nothing here,** so every learner is trained anew against the patched one.
+- **If it is good against the learner and costs at the weak tables,** both figures are given, and the manager decides on the form (the council may choose there).
+- **What was seen before this was written:** the first patch's figures (parts 5 and 6). It lost at `learned` in its answers to big re-raises. The same can happen here: question 3 is where it would show.
+
+**What it may cost, and what would show it:**
+
+| Choice | What it may cost | What shows it |
+| --- | --- | --- |
+| Strangers have one size a raise in each practice hand | Our answer to 6 may lean on what a player holds who has only 6 | Question 1: the learner chooses freely |
+| 4.3 times isn't in it, and nothing is answered below 1.6 times | A learner may move to 3.9 blinds and 4.7 times | Question 1 with the learner's sizes (3.5 is one of them); a size between 3.5 and 4 isn't tested |
+| After the flop our file plays on, as if the pot had been made by its own sizes | The half after the flop stays open | The learner with many sizes only before the flop, beside the one with many everywhere |
+| 150 minutes for six worlds | Noise in rare lines | The second training |
 
 ## Seeds
 
@@ -322,9 +386,11 @@ Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, r
 | 1,319,009 and 1,319,010 | `big-tree`: the flop's worth, and its patch |
 | 1,319,011 and 1,319,012 | the census |
 | 1,319,013 and 1,319,014 | the cut patch among the outside bot, and again (part 6) |
+| 1,319,015, 1,319,016 and 1,319,017 | the big-raise patch (part 7): its flops' worth, its first training, its second |
+| 1,319,019 and 1,319,020 | the big-raise patch among the outside bot, and again |
 | 1,319,021 and 1,319,022 | the match among F, and again |
 | 1,319,023 | among copies |
-| 1,319,024 | the weak tables |
+| 1,319,024 | the weak tables, of every patch |
 | 1,319,025 and 1,319,026 | among G, and again |
 | 1,319,027 and 1,319,028 | the attackers |
 | 1,319,029 and 1,319,030 | the judge: among the outside bot, and again (`judge.sh`) |

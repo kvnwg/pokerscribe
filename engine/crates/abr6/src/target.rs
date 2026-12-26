@@ -46,6 +46,33 @@ impl Strategy for Plain {
 
 impl Target for Plain {}
 
+/// One of our files with a patch: before the flop it plays another answer in some spots, but the menu is the file's.
+struct WithPatch {
+    patched: Arc<search::patch::Patched>,
+    file: Arc<dyn Target>,
+}
+
+impl Strategy for WithPatch {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        self.patched.action_probs(public, hole, out)
+    }
+
+    fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        self.patched.action_prob_for_range(public, action, hands, out)
+    }
+}
+
+impl Target for WithPatch {
+    fn menu(&self, public: &PublicState<'_>) -> Option<Vec<Action>> {
+        self.file.menu(public)
+    }
+}
+
+/// `patched`, with the menu of the file under it.
+pub fn with_patch(patched: Arc<search::patch::Patched>, file: Arc<dyn Target>) -> SharedTarget {
+    Arc::new(WithPatch { patched, file })
+}
+
 /// A shared target.
 pub type SharedTarget = Arc<dyn Target>;
 
@@ -57,7 +84,7 @@ pub fn agent_target(agent: arena::Agent) -> SharedTarget {
 
 /// The target `spec` names, as the `lbr6` program names opponents: `blueprint:FILE` (a real
 /// table file with its bucket tables, or a lab file with its `lab.json`; `?read=` rules as
-/// there), or any other name `lbr6::opponent` knows (`fold`, `call`, `agent:tag`, ...), which
+/// there), `patched:FILE|PATCH` (that file with a patch, its bucket tables named in it), or any other name `lbr6::opponent` knows (`fold`, `call`, `agent:tag`, ...), which
 /// has no menu.
 pub fn target(spec: &str, tables: Option<&Path>, load: Load) -> Result<SharedTarget, String> {
     if let Some(rest) = spec.strip_prefix("blueprint:") {
@@ -78,6 +105,10 @@ pub fn target(spec: &str, tables: Option<&Path>, load: Load) -> Result<SharedTar
                     .with_read_rules(rules),
             )
         });
+    }
+    if spec.starts_with(search::patch::PREFIX) {
+        let (patched, file) = search::agents::strategy(spec)?.patched.ok_or(format!("{spec}: a patch on one of our files"))?;
+        return Ok(with_patch(patched, file));
     }
     let o = lbr6::opponent(spec, tables, load)?;
     Ok(Arc::new(Plain(o.strategy)))

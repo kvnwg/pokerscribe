@@ -16,9 +16,7 @@ lbr6 = { path = "../lbr6" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
-
-[dev-dependencies]
-# examples/moves.rs seats any agent by name (search::agents), the council too.
+# To open `patched:` names (src/target.rs); examples/moves.rs seats any agent by name with it, the council too.
 search = { path = "../search" }
 
 [[bin]]
