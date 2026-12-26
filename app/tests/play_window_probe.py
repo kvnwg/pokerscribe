@@ -1,6 +1,6 @@
 """Plays at the table's window with its own buttons and keys, in a process of its own (app/tests/test_play_table.py):
 
-    python app/tests/play_window_probe.py robot|layout|screen|no-engine|no-file|rule4 [--hands 300] [--font FAMILY]
+    python app/tests/play_window_probe.py robot|layout|screen|no-engine|old-engine|no-file|rule4 [--hands 300] [--font FAMILY]
     python app/tests/play_window_probe.py robot --bot FILE     our bot with the council, from this strategy file
 
 The engine refuses the table in a process that has loaded the app's screen reader, and pytest's has. Prints one line of
@@ -13,6 +13,7 @@ import random
 import sys
 import tempfile
 import time
+import types
 from pathlib import Path
 
 # Without a screen Qt finds none of Windows' letters, so there the window is a real one.
@@ -324,9 +325,14 @@ def no_file(_hands):
     return out
 
 
-def no_engine(_hands):
+def old_engine(hands):
+    """With a module from before 26 December 2026, which has a table but doesn't know every word in our bots' names."""
+    return no_engine(hands, types.SimpleNamespace(PlayTable=object))
+
+
+def no_engine(_hands, module=None):
     """Without the engine's module the window opens and says so."""
-    sys.modules["pokerscribe_engine"] = None
+    sys.modules["pokerscribe_engine"] = module
     app, w, _ = window("learned")
     app.processEvents()
     out = {"says": w.table.picture.message, "button": w.bar.big.isEnabled(), "game": w.game is None}
@@ -357,7 +363,7 @@ def rule4(_hands):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", choices=["robot", "layout", "screen", "no-file", "no-engine", "rule4"])
+    parser.add_argument("what", choices=["robot", "layout", "screen", "no-file", "no-engine", "old-engine", "rule4"])
     parser.add_argument("--hands", type=int, default=300)
     parser.add_argument("--bot", default="", help="robot: a strategy file for the five others, with the council on top")
     parser.add_argument("--picture", default="", help="robot: where to put a picture of the window after the last hand")

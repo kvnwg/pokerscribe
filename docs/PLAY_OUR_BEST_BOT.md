@@ -55,6 +55,8 @@ cd ~/pokerscribe && ./run_mac.sh --play --against council --bot ~/bots/big-tree/
 cd ~/pokerscribe && ./run_mac.sh --play
 ```
 
+**You set it up before 26 December 2026?** Since then our bot no longer folds good hands to tiny bets. Do steps 1 and 2 again, that's all: the bot's file stays the same. On a PC: steps 2 to 4 of the next part.
+
 ## On a PC with Windows
 
 First do step 3 on the Mac. Steps 1, 2 and 4 there aren't needed for the PC.
