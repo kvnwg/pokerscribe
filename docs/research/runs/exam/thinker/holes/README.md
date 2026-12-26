@@ -70,9 +70,10 @@ On the river and on the turn, each by itself, with every size:
   all 48. That holds for bot and file alike, and the difference came out the same here (+4.46 against +4.30 on the same deals).
 - **Smaller than planned:** `river search` got 40,000 deals and the turn 3,000. Both sizes were set for time before anything of those rows was read.
 - **How big this file's holes are:** a perfect opponent on the river wins 33 a hundred more from the lab file than the file itself would in his place, on the turn 48. It is a file of ten card groups a street and
-  short training. `big-tree` should be far better. Search on the river takes nearly all of it away (4.3 are left of 32.2).
+  short training. I wrote here that `big-tree` should be far better. **That was wrong:** 36 and more, see below. Search on the river takes nearly all of it away (4.3 are left of 32.2).
 
-**BR6 beside it** (it decides nothing): trained for 60 million hands against the lab file it still loses 7.5 a hundred, so it is nowhere near these holes. Against `cut2`, trained alike, it is still training here.
+**BR6 beside it** (it decides nothing): trained for 60 million hands against the lab file it still loses 7.5 a hundred, so it is nowhere near these holes. Against `cut2`, trained alike, **it didn't finish**: I had stopped it for the runs
+on `big-tree`, and it ran out of its two hours.
 
 ### Checks of the arithmetic
 
@@ -93,6 +94,75 @@ same bot as the cut file wherever the file's own sizes are played, up to roundin
 | His perfect play brings him more against `cut2` than against the file | +2.87 ± 0.14 | +3.16 ± 0.14 |
 | Less what `cut2` wins among copies of the file (200,000 hands) | 0.38 ± 0.03 | 0.38 ± 0.03 |
 | **Wins more in all** | **+2.49 ± 0.15** | **+2.78 ± 0.15** |
+
+### How big the holes are, on the river
+
+A perfect opponent who knows `big-tree`'s whole play wins this much more in a hundred hands than `big-tree` itself would in his place (seed 1,319,743, 200,000 deals, the same for all; `big-tree/*.txt`):
+
+| What he may bet | `big-tree` | with `tiny-bets` | with `small-bets` | `tiny-bets` less |
+| --- | --- | --- | --- | --- |
+| The file's own sizes | 35.6 ± 0.4 | 35.6 ± 0.4 | 35.6 ± 0.4 | 0 |
+| These and one big blind | 42.8 ± 0.4 | 36.8 ± 0.4 | 36.8 ± 0.4 | **-5.94 ± 0.13** |
+| These and the least raise | 38.5 ± 0.4 | 37.1 ± 0.4 | 36.3 ± 0.4 | **-1.38 ± 0.03** |
+| Every size | 51.6 ± 0.5 | 47.4 ± 0.4 | 45.4 ± 0.4 | **-4.22 ± 0.09** |
+
+- **The two rules take away what tiny bets bring, and they open nothing new.** With `tiny-check` alone the least raise brings as much as before.
+- **Most of the hole is something else.** With our own sizes a perfect opponent still gets 36. Nobody who plays finds that: a learner with ten million hands and our own sizes loses 16 (`../../../adapting/README.md`). On the lab file search on the river
+  took away 27 of 32.
+- `small-bets` was measured with a rule that I had written from its description before the real one was in this engine (`exam::tricks::Fair`). `tiny-bets` is the real rule, from `claude/people-kind-1` at 2241af47b. Where both
+  rules say the same (one blind instead of a check) the figures agree: -3.00 and -3.01.
+
+### Which habit wins, by itself
+
+**On the river, in pots of two, somebody plays as our file but for one habit**, the same deals, bb/100 more than our file would win in his place, ± at most 0.4:
+
+| Habit on the river | From `big-tree` | with `tiny-bets` | with `small-bets` |
+| --- | --- | --- | --- |
+| One big blind instead of every check | **+6.51 ± 0.17** | -3.00 ± 0.10 | -3.01 ± 0.10 |
+| The least raise instead of every fold | **+2.21 ± 0.14** | -0.36 ± 0.14 | -3.29 ± 0.14 |
+| The least raise instead of every call | **+1.19 ± 0.06** | -0.11 ± 0.05 | -0.85 ± 0.04 |
+| The least raise instead of every larger raise | -0.15 ± 0.01 | -0.20 ± 0.01 | -0.10 ± 0.01 |
+| A raise of a third of the pot instead of every fold | **+1.64 ± 0.14** | **+1.64 ± 0.14** | -3.28 ± 0.14 |
+| A quarter of the pot instead of every check | +0.22 ± 0.14 | +0.22 ± 0.14 | -1.23 ± 0.12 |
+| Half the pot instead of every check | -6.96 | -6.96 | -6.96 |
+| Two pots, two and a half, four instead of every check | -16, -20, -25 | the same | the same |
+| Two pots, two and a half, four instead of every other bet | -1.3, -1.9, -3.5 | the same | the same |
+
+**In the whole hand, before the flop and in pots of three too**, he sits among five of our file (forks, seed 1,319,744, 30,000 hands; `habits.sh`):
+
+| Habit | From five of `big-tree` |
+| --- | --- |
+| One big blind instead of every check after the flop | **+16.8 ± 0.7** |
+| A fifth of the pot instead of every check | **+9.4 ± 0.7** |
+| Re-raises before the flop to 5 times the bet, not 3 | **+2.93 ± 0.07** |
+| The least raise instead of every fold after the flop | +2.6 ± 1.4 |
+| A donk bet of one big blind (into whoever raised last) | **+1.95 ± 0.26** |
+| Opens to 6 big blinds | -2.89 ± 0.08 |
+| Limps where our file would open | -1.36 ± 0.11 |
+| Limps, and raises to 4 times whoever then raises | -9.3 ± 0.4 |
+| Two and a half pots instead of every other first bet; four pots | -9.1 ± 0.5; -11.7 ± 0.5 |
+| Two and a half pots instead of every check | -19 ± 2 |
+| **One blind, the least raise, opens to 6 and re-raises to 5 times, all together** | **+43.5 ± 1.4** |
+
+- **The habits help each other.** Opening to 6 costs him 2.9 by itself. But it makes the pots larger in which one blind then wins them.
+- He plays as our file otherwise, so he is a good player. What an ordinary person gets from the same sentence stands in `../../../adapting/README.md`.
+
+### Bets that nobody had made against us, the easiest first
+
+What our tests had bet before tonight: our own sizes, 0.2, 0.5, 1, 1.1 and 2 pots, the least there is, all in; opens to 2, 3.5, 5 and 6; whatever sizes the people of the exam bet. (3 pots, 0.35, 0.8 and 1.4 belong to the attacker that is held back for
+gates, `wide-h`. I didn't look at them, so he stays clean there, and took 2.5 and 4 pots instead of the 3 that were asked for. **His open to 6 blinds isn't clean any more:** the people's page used it tonight before me, and it stands above.
+Whoever builds a menu on that figure has to say so when he plays `wide-h`.)
+
+| | How easy for a person | Does it win? | Does `tiny-bets` stop it? |
+| --- | --- | --- | --- |
+| 1. One big blind instead of a check | One sentence, no cards needed | **Yes, by far the most** | Yes, on the river |
+| 2. Re-raise to 5 times before the flop | One sentence | **Yes, 2.9, with hands that re-raise anyway** | **No. It needs answers that the file doesn't have: training** |
+| 3. The least raise instead of a fold | One sentence, some courage | **Yes, on the river 2.2** | Nearly (-0.4) |
+| 4. The donk bet of one blind | One sentence | Yes, 2, it is a part of the first | Yes, on the river |
+| 5. A small raise, a third of the pot, instead of a fold | Needs a look at the pot | **Yes, on the river 1.6** | **No** |
+| 6. Over-bets of two pots and more as a habit | One sentence, expensive | No, it loses a lot | |
+| 7. Over-bets with the right hands | Only somebody very good | A perfect opponent gets 2 to 4 more from it on the river | No |
+| 8. Limp and re-raise | One sentence | No, it loses 9 | |
 
 ### `full` and D on `big-tree`: the plan, written before any counted deal
 
