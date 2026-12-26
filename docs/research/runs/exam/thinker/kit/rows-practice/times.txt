@@ -1,0 +1,28 @@
+copies-1              4 of      4 sessions    0.539 core seconds a hand     0.2 core hours
+small-1               0 of      4 sessions
+second-1              0 of      4 sessions
+bot-1                 0 of      4 sessions
+formula-1             4 of      4 sessions    0.528 core seconds a hand     0.2 core hours
+amateur-1             4 of      4 sessions    0.395 core seconds a hand     0.1 core hours
+learned-1             4 of      4 sessions    0.583 core seconds a hand     0.2 core hours
+alone-copies-1        4 of      4 sessions    0.736 core seconds a hand     0.2 core hours
+alone-small-1         0 of      4 sessions
+alone-second-1        0 of      4 sessions
+alone-bot-1           0 of      4 sessions
+copies-2              0 of      4 sessions
+small-2               0 of      4 sessions
+second-2              0 of      4 sessions
+bot-2                 0 of      4 sessions
+formula-2             0 of      4 sessions
+amateur-2             0 of      4 sessions
+learned-2             0 of      4 sessions
+alone-copies-2        0 of      4 sessions
+alone-small-2         0 of      4 sessions
+alone-second-2        0 of      4 sessions
+alone-bot-2           0 of      4 sessions
+fcpa6                 4 of      4 sessions    0.500 core seconds a hand     0.0 core hours
+wide-t                4 of      4 sessions    6.707 core seconds a hand     0.1 core hours
+check-bad             4 of      4 sessions    0.001 core seconds a hand     0.0 core hours
+check-strong          0 of      4 sessions
+check-weak            4 of      4 sessions    0.001 core seconds a hand     0.0 core hours
+in all 1.1 core hours
