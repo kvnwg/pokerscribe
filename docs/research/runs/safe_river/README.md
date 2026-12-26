@@ -116,7 +116,25 @@ bb/100 more than `known=0.01` with 20% "any hand", 9,000 hands, 777 rivers. Atta
 | `safe=0.9&known=0.01` | -0.90 ± 0.15 (-5.9) | -0.17 ± 0.31 (-0.6) | +0.34 ± 0.36 (+0.9) |
 
 - **The order's guess, that the safeguard holds the weak tables without `known`, is wrong.** Every form without `known=` loses 1.3 to 2.8 there, like today's search.
-- **`safe=0.2&known=0.01` still passes,** at the learned table only just: 0.10 behind is 1.9 errors, and the line is at 2. The table of copies is still running.
+- **`safe=0.2&known=0.01` still passes,** at the learned table only just: 0.10 behind is 1.9 errors, and the line is at 2. 
+**Copies (15:55 UTC), the last table: `safe=0.2&known=0.01` +0.36 ± 0.06 (+5.7 errors).** The other forms: today's search -0.32 ± 0.41, `safe=0.05` +0.63 ± 0.42, `safe=0.2` +0.14 ± 0.40, `safe=0.9` -1.43 ± 0.31, `safe=0.9&known=0.01` -0.66 ± 0.18.
+
+**So on the first seed `safe=0.2&known=0.01` passes the whole rule, the only form that does. I expected none to.** The repeat is running.
+
+**But is it the promise that wins, or only that fewer "any hand" are mixed in?** That question isn't in the rule. A smaller share of "any hand" beside `known=0.01` was already played on the same cards (`../strong_guess/`). Paired, `safe=0.2&known=0.01` against it:
+
+| | Against 0% | Against 5% | Against 10% |
+|---|---:|---:|---:|
+| Outside bot | -0.06 ± 0.05 | +0.04 ± 0.06 | +0.08 ± 0.08 |
+| Copies | -0.18 ± 0.06 | -0.03 ± 0.04 | +0.21 ± 0.05 |
+| Learned | -0.19 ± 0.05 | -0.18 ± 0.04 | +0.07 ± 0.05 |
+| Formula | +0.07 ± 0.15 | -0.03 ± 0.10 | +0.05 ± 0.16 |
+| Amateur | +0.07 ± 0.10 | +0.23 ± 0.11 | +0.39 ± 0.15 |
+| **The attacker wins more from it** | **-1.47 ± 0.31** | **-0.99 ± 0.20** | **-0.51 ± 0.18** |
+
+- **At the tables it is worth what 5% "any hand" is worth, no more.** The gain over 20% isn't new.
+- **What the promise buys is on the attacker's side:** the winnings of the small share for the holes of the large one. He gets 1.0 ± 0.2 less than from 5%. But of 32.4 that is little: the holes come from `known=0.01` itself, and the promise can't close them.
+- **A warning for big-tree:** there, under the council, 5% was 0.23 ± 0.04 behind 20% at the learned table (`../strong_guess/README.md`), and so 20% was kept. The learned table is also where this form does worst here.
 
 ## 8. The repeat, written before the four other tables are read (14:50 UTC)
 
