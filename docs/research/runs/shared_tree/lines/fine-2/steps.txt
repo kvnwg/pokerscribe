@@ -44,3 +44,4 @@ note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-26T15:30:32Z formula-known-1.jsonl done, 6 s
 2026-12-26T15:30:39Z amateur-known-1.jsonl done, 7 s
 2026-12-26T15:30:47Z learned-known-1.jsonl done, 8 s
+2026-12-26T15:30:51Z machine 2 finished, finer cards
