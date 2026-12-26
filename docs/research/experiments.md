@@ -13251,6 +13251,21 @@ The play table takes the mend by itself if it lies in the folder of the strategy
 - **Blunter than for `C`:** half the hands and a noisier bot. A tenth of a big blind a hand more could hide here.
 - **It is about `D` without the patch for big raises and with the council's old gate.** The new gate `raises=average` met attackers only without a thinker (`runs/council/own_plan/`, `trick`).
 
+## Our bot looks at real strong players: they stand between us and our weak players, and the outside bot is as far from us as Pluribus (26 Dec 2026, $0)
+
+**`runs/real_strong/README.md`.** The 10,000 hands that Pluribus played against five professionals, all cards known, seen through our own eyes, beside 10,000 hands each at five tables of ours. Pooled and nameless; observations, never labels; nothing was trained on them. Each question had its rule before its figures and was read once.
+
+| | Copies | The outside bot | **Pluribus** | **The five others** | Our weak kinds |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1. The council is open against them (cards turned up) | 0.04% | 4.2% | **4.3%** | **7.5%** | 52 to 73% |
+| 2. Bits our guess of the river hand brings, 20% / 35% "any hand" | 2.78 / 2.55 | 0.97 / 1.04 | **0.81 / 0.91** | **0.65 / 0.77** | -0.56 to -0.14 / -0.17 to 0.16 |
+| 3. Bits our file misses at a decision, foreseeing their moves | 0.00 | 0.55 | **0.59** | **0.76** | 1.8 to 2.1 |
+
+- **The council takes real strong players for weak ones now and then,** more than the 3% allowed, but could play another move at only 1 decision in 180.
+- **On the river 35% "any hand" guesses their cards better than today's 20%,** by 6 errors at Pluribus and 18 at the five. A better guess isn't more chips: that is `runs/real_strong/DOUBT.md`.
+- **The outside bot is the best copy of a real strong player that we have.** By the rule it is as far from our file as Pluribus on all counts. The professionals are further. If it plays one decision in ten as if it held other cards, all twelve figures of question 2 fall on theirs.
+- **What it can't say:** one robot of 2019 and one circle of professionals, and nothing in chips.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
