@@ -1,19 +1,18 @@
 # Can the council be kept safe at a lower cost? ($0, on the lab file)
 
-**Answer, 25 December 2026, 23:10 UTC: no, not by enough to show.** The best rule I found (F, `counts=now`) is as safe as the flat price and was played on fresh cards. **It is ahead by +1.4 ± 1.3 bb/100, 1.1 errors where 2.5 were asked. It doesn't pass.** The flat price stays. This page adopts nothing and changes no gate.
+**Answer, 26 December 2026, 00:05 UTC: no, not by enough to show.** Two rules that keep an attacker under the same bound as the flat price were built and played against it on fresh cards, 400 sessions each. **The better one (G) is ahead by +3.0 ± 1.6 bb/100, that is 1.9 errors where 2.5 were asked. The simpler one (F) by +1.4 ± 1.3, 1.1 errors.** Neither passes, so the flat price stays. This page adopts nothing and changes no gate.
 
 **In short:**
 
-- **F, the rule that was played:** the price stays, but what a player was charged early in a session is counted again as soon as we know who else at the table is no council. On paper it was worth +3.1 ± 1.1 (20 sessions a kind, chosen after looking at several rules), on fresh cards +1.4 ± 1.3 (80 sessions a kind, five kinds).
-  **What it is really worth, this can't tell:** anything from about -1 to +4 fits. It is behind clearly at no kind.
-- **The bigger fact is what it stood beside.** V2's words at a flat price as safe as today's bot win **+9.5 ± 1.9 bb/100 more than today's bot** in the mean of the five kinds (F +10.9 ± 2.0), but **they are behind at the amateurs: -6.7 ± 3.2** (F -4.9 ± 3.7). How to charge doesn't repair that.
+- **F** (`counts=now`): the price stays, but what a player was charged early in a session is counted again as soon as we know who else at the table is no council. Paper said +2.6 ± 1.1, fresh cards say +1.4 ± 1.3.
+- **G** (`counts=now&own=0.75`): F, and once everybody else is surely no council, the table's other gifts may pay a quarter of a player's price. Paper said +3.9 ± 1.3, fresh cards say +3.0 ± 1.6.
+- **What they are really worth, this can't tell.** For G anything from 0 to +6 fits, for F from -1 to +4. Neither is clearly behind at any kind. If somebody wants G: it needs a new test on fresh cards, about 250 sessions a kind for a true +3 (four times out of five). G's safety margin is thin (see "Rule G").
+- **The bigger fact is what it stood beside.** V2's words at a flat price as safe as today's bot win **+9.5 ± 1.9 bb/100 more than today's bot** in the mean of the five kinds (F +10.9 ± 2.0, G +12.5 ± 1.9), but **they are behind at the amateurs: -6.7 ± 3.2** (F -4.9 ± 3.7, G -3.9 ± 3.5). How to charge doesn't repair that.
 - **Charging only hands in which the council could act (B), or only changed moves (C): no.** About 19 and 16 bb/100 behind on paper. An attacker has *more* idle hands than a weak player, not fewer.
 - **A price by seat or street (A, D): the data can't tell.** No class stands out; the errors are half as big as the figures.
 - **A cheaper ticket for pots with several players in: no.** Cheap enough to pay, it isn't safe; safe, it brings nothing.
 - **The bill afterwards (E): no.** Right on average, far too loud. Calmed by a reserve, it shuts the council nearly always.
 - **By the way:** with F a smaller credit costs little on paper, and the credit is what somebody with ever new names lives on.
-
-**Not finished yet: rule G (23:35 UTC).** The condition that chooses its part X is now measured at all four kinds, and **it allows X = 0.75** (the attacker beside one of ours: upper bound +11.9, allowed +12.5). After two kinds it had looked like "none". So by the plan G is played on the same cards and read by the same rule. That can still change the answer.
 
 **An earlier version of this page said that F is worth +4.3 on paper. That was wrong:** the sum forgave accounts that had been miscounted, and an attacker could have used that. The rule as built doesn't forgive.
 
@@ -23,6 +22,8 @@ Our bot may play a trick only on somebody who has paid for it. At the start of a
 own brothers, and then the same trickster would be robbing five of us at once. So it asks for the fivefold price. After ten minutes it knows: these four are
 no brothers. From then on it asks for the single price. But it never gives back what it took too much in the first ten minutes. The new rule gives it back. A real
 trickster among five brothers gets nothing back, because there the others really are brothers.
+
+We tried it at 400 tables. It helped a little, but so little that it could have been luck. So we leave things as they are.
 
 **The question.** Is there a way of charging that is just as safe against somebody who plans a whole session around our council, and leaves more hands open at weak tables than the flat price a hand does?
 
@@ -79,7 +80,7 @@ after 10, 2.5% after 20, 2.4% after 40, 80 tables. With a second file `../two_fi
 | 2.5% of all looks wrong, in stretches of 10 hands | +6.3 (+12.6) | +7.0 (+13.4) |
 | 5% of all looks wrong, in stretches of 10 hands | +6.4 (+12.7) | +7.2 (+13.7) |
 
-**So it costs 0 to 0.1 as measured, and at most 1 bb/100 at twice the measured rate in the worst shape.** A surer line for giving back than for playing isn't needed. The live run at five councils (below) checks it once more.
+**So it costs 0 to 0.1 as measured, and at most 1 bb/100 at twice the measured rate in the worst shape.** A surer line for giving back than for playing isn't needed. The live run at five councils that was to check it once more wasn't played (step 2).
 
 ## Somebody who sits with one of ours among weak players
 
@@ -89,28 +90,30 @@ There only one of us is robbed, so the price is the single one, today as well. *
 | --- | --- | --- |
 | Among `formula` | +0.176 ± 0.062 | +0.215 ± 0.083 |
 | Among `folk` | +0.237 ± 0.102 | +0.084 ± 0.059 |
-| Among `amateur` and `gut` | being played | |
-| So far, the mean of the two ways | **+0.178 ± 0.044** | |
+| Among `amateur` | +0.213 ± 0.080 | +0.188 ± 0.108 |
+| Among `gut` | -0.128 ± 0.172 | +0.229 ± 0.064 |
+| All four | +0.124 ± 0.057 | +0.179 ± 0.040 |
+| **The mean of the two ways** | **+0.152 ± 0.036** | |
 
-That is more than a fifth of what five councils give (0.62 / 5 = 0.125).
+That is a little more than a fifth of what five councils give (0.62 / 5 = 0.125).
 
 **What that makes in bb/100** (`names.py`: middle, upper bound in brackets; too good for them, because acting weak costs nothing there). N hands, then a new name:
 
 | Middle (upper bound), bb/100 | 25 hands | 50 | 100 | 300 |
 | --- | --- | --- | --- | --- |
 | **All sit down together** | | | | |
-| Today's bot (0.06, credit 7.5) | +5.8 (+10.5) | +5.7 (+10.3) | +4.7 (+9.1) | +3.8 (+8.0) |
-| V2, flat 0.13, credit 5 | +7.5 (+12.8) | +4.8 (+9.3) | +4.4 (+8.7) | +4.4 (+8.7) |
-| V2 with F | +9.7 (+15.9) | +8.6 (+14.4) | +7.6 (+13.0) | +6.0 (+10.7) |
-| F with credit 2.5 at 0.119 | +6.5 (+11.4) | +5.9 (+10.6) | +5.8 (+10.5) | +5.5 (+10.1) |
-| F with credit 1 at 0.113 | +2.9 (+6.8) | +3.2 (+7.2) | +4.3 (+8.5) | +4.5 (+9.5) |
+| Today's bot (0.06, credit 7.5) | +4.8 (+9.2) | +4.7 (+9.0) | +3.9 (+8.0) | +3.2 (+7.1) |
+| V2, flat 0.13, credit 5 | +6.3 (+11.0) | +4.0 (+8.1) | +3.6 (+7.7) | +3.6 (+7.6) |
+| V2 with F | +8.2 (+13.6) | +7.3 (+12.4) | +6.4 (+11.2) | +5.0 (+9.3) |
+| F with credit 2.5 at 0.119 | +5.4 (+9.9) | +4.9 (+9.3) | +4.8 (+9.1) | +4.6 (+8.8) |
+| F with credit 1 at 0.113 | +2.4 (+6.1) | +2.6 (+6.5) | +3.5 (+7.5) | +4.2 (+8.3) |
 | **The others are known from before** | | | | |
-| Today's bot | +5.9 (+10.6) | +6.4 (+11.3) | +6.3 (+11.2) | +5.1 (+9.5) |
-| V2, flat and with F: the same | +12.9 (+20.4) | +12.2 (+19.3) | +8.9 (+14.7) | +6.4 (+11.3) |
-| F with credit 2.5 at 0.119 | +12.5 (+19.8) | +8.2 (+13.8) | +6.8 (+11.8) | +3.0 (+10.6) |
-| F with credit 1 at 0.113 | +6.2 (+11.0) | +4.5 (+8.9) | +5.0 (+9.5) | +2.6 (+10.1) |
+| Today's bot | +4.9 (+9.3) | +5.4 (+9.8) | +5.3 (+9.8) | +4.2 (+8.4) |
+| V2, flat and with F: the same | +10.9 (+17.4) | +10.3 (+16.5) | +7.5 (+12.6) | +5.3 (+9.8) |
+| F with credit 2.5 at 0.119 | +10.5 (+16.8) | +6.9 (+11.9) | +5.7 (+10.3) | +4.9 (+9.3) |
+| F with credit 1 at 0.113 | +5.2 (+9.6) | +3.8 (+7.8) | +4.2 (+8.3) | +4.5 (+8.8) |
 
-(Two kinds so far. Today's bot's strike in this seat isn't measured yet: it is V2's, scaled down as at five councils. Both are being played.)
+**Today's bot's rows are an estimate:** its strike in this seat was never measured. It is V2's, scaled down as at five councils (0.298 / 0.623). I stopped that run, because it couldn't change the answer. G isn't in this table: under G such a newcomer pays three quarters of the single price, so their rows would be worse than F's.
 
 **Read it like this:** F's account at the old price stays within today's bot's own bound at five councils (+12.5) over a whole session. **New names were the weak spot before and stay it:** the credit is a gift to every new name. F adds to it only where everybody sits down together. Where the others are known already, a newcomer
 pays the single price under both rules and F changes nothing. **What helps against names is a smaller credit, and with F it costs little,** because the early hands no longer eat it. On paper, at the same bound against five councils:
@@ -125,7 +128,14 @@ pays the single price under both rules and F changes nothing. **What helps again
 
 So F with a credit of 1 is still about as good as the flat price with 5, and leaves somebody with new names no more than today's bot does.
 
-**Rule G, dropped.** At a table of weak players four of five accounts run empty while the fifth overflows, so one could let the table pay for everybody (`own=X`: the part a player has to pay alone). On paper that was worth +4 to +10 bb/100. But the one who sits beside one of ours gains the most by it: with half (X = 0.5) their upper bound is +16.6, with three quarters +13.8, and +12.5 is allowed (two kinds so far). So G isn't played.
+**Rule G.** At a table of weak players four of five accounts run empty while the fifth overflows, so one could let the table pay for everybody (`own=X`: the part a player has to pay alone). The one who sits beside one of ours gains the most by it, so their bound chose X, not the weak tables (`read.py own`; +12.5 is today's bot's own bound at five councils):
+
+| The part X a player pays alone | 0 | 0.25 | 0.5 | **0.75** | 1 (that is F) |
+| --- | --- | --- | --- | --- | --- |
+| Their middle (upper bound), bb/100 | +12.6 (+19.7) | +10.8 (+17.3) | +8.6 (+14.2) | **+6.9 (+11.9)** | +5.6 (+10.2) |
+| At the weak tables on paper, over the flat price | | | +6.9 ± 1.7 | **+3.9 ± 1.3** | +2.6 ± 1.1 |
+
+**The margin is thin.** With the strike as it stood after two kinds (+0.178), the bound at 0.75 was +13.8, and no X was allowed. The kind that pulled it down is `gut`, where the attacker's real win on the same cards is -0.128 ± 0.172, so mostly noise. The bills alone (+0.179) would not have allowed it either.
 
 ## Pots with two or more players in
 
@@ -137,7 +147,7 @@ They hold more than half of all we win at the weak tables, and against five coun
 | Two attackers, four councils | +0.137 ± 0.031 | +0.155 ± 0.023 | +0.136 ± 0.023 | +0.018 ± 0.007 |
 
 Two together win no more for each blind charged than one alone. A ticket for pots would have to cost about 14% of the price, or 25% with two errors on it. **What it brings over F at the weak tables, on paper:** at 10% +2.3 ± 1.5, at 15% +0.9 ± 1.5, at 20% +0.3 ± 1.3, at 25% -1.5 ± 1.2 (it costs every hand, whether such a pot comes or not).
-And beside one of ours among weak players, pots with several in are worth as much to the attacker as the others (`read.py cheap`). **So: no second word.**
+And beside one of ours among weak players, pots with several in are worth more to the attacker than the others (+0.116 ± 0.037 an open hand against +0.063 ± 0.016, four kinds, `read.py cheap`): a ticket at 15% of the price gives them an upper bound of +14.3, one at 25% +12.7, and +12.5 is allowed. **So: no second word.**
 
 ## The bill
 
@@ -162,28 +172,33 @@ The bill has to be right five times over, from an account that starts at 5 blind
 
 **What would have to change for it to work:** many more hands a session, or a file whose council never closes a line (say 2% of the file's own chances kept everywhere), which costs play. Neither is cheap.
 
-## Step 2: the result (read once, 25 December, 23:05 UTC)
+## Step 2: the result
 
-400 sessions of 300 hands, the same cards for all, people whom no study had met. V2's words at 0.13 and credit 5. bb/100, `priced`; the plan is further below, the whole reading in `step2.txt`, the rows in `step2.tgz`.
+400 sessions of 300 hands, the same cards for all, people whom no study had met. V2's words at 0.13 and credit 5. bb/100, `priced`; the plan is further below, the whole reading in `step2.txt`, the rows in `step2.tgz`. V2, F and today's bot were read on 25 December at 23:05 UTC, G on 26 December at 00:02 UTC, each once.
 
 | | formula | amateur | learned | gut | folk | Mean of the kinds |
 | --- | --- | --- | --- | --- | --- | --- |
 | V2, flat price, more than the plain file | +33.5 ± 4.1 | +3.2 ± 2.7 | +4.9 ± 1.5 | +64.2 ± 6.8 | +30.1 ± 5.2 | +27.2 ± 2.0 |
 | F more than the plain file | +35.2 ± 4.3 | +5.0 ± 3.2 | +9.7 ± 1.9 | +61.0 ± 6.6 | +32.1 ± 5.1 | +28.6 ± 2.0 |
+| G more than the plain file | +38.1 ± 5.0 | +5.9 ± 3.1 | +9.8 ± 2.0 | +65.4 ± 6.4 | +31.7 ± 5.1 | +30.2 ± 2.1 |
 | Today's bot more than the plain file | +18.7 ± 2.4 | +9.9 ± 2.2 | +7.6 ± 1.4 | +34.2 ± 4.4 | +18.0 ± 2.5 | +17.7 ± 1.2 |
-| **F more than V2: the test** | +1.7 ± 2.6 | +1.8 ± 2.4 | +4.7 ± 1.4 | -3.2 ± 4.7 | +1.9 ± 2.6 | **+1.4 ± 1.3** |
+| **G more than V2: the test** | +4.5 ± 3.0 | +2.8 ± 2.9 | +4.9 ± 1.5 | +1.2 ± 5.8 | +1.6 ± 3.1 | **+3.0 ± 1.6** |
+| F more than V2 | +1.7 ± 2.6 | +1.8 ± 2.4 | +4.7 ± 1.4 | -3.2 ± 4.7 | +1.9 ± 2.6 | +1.4 ± 1.3 |
 | V2 more than today's bot | +14.8 ± 4.0 | **-6.7 ± 3.2** | -2.6 ± 1.7 | +30.0 ± 6.2 | +12.1 ± 5.1 | +9.5 ± 1.9 |
 | F more than today's bot | +16.5 ± 4.4 | **-4.9 ± 3.7** | +2.1 ± 2.1 | +26.8 ± 5.8 | +14.1 ± 5.1 | +10.9 ± 2.0 |
+| G more than today's bot | +19.3 ± 4.9 | **-3.9 ± 3.5** | +2.3 ± 2.1 | +31.2 ± 5.3 | +13.7 ± 4.9 | +12.5 ± 1.9 |
 
-- **F: 1.1 errors ahead, 2.5 asked. It doesn't pass.** In chips it is +1.8 ± 1.8. Learned alone would be 3.4 errors, but one of five kinds picked afterwards is no proof.
-- **It does what it was built for:** it leaves more hands open, so it changes more moves (9.8% against 8.1% at formula, 3.9 against 2.8 at learned, 10.6 against 9.6 at folk). They just don't win enough to be seen.
-- **Paper wasn't far off:** at 0.13 it said +2.6 ± 1.1 for F, and +28.1 for the flat price, where the fresh cards say +27.2.
-- **A test that could decide a true +2** (four times out of five) needs an error of 0.6, about 375 sessions a kind on fresh cards: two to three hours on a machine like this one. I haven't started that. More cards on top of these would be a second look at a rule that said "read once".
+- **G: 1.9 errors ahead, 2.5 asked. F: 1.1. Neither passes.** In chips G is +2.5 ± 2.0 and F +1.8 ± 1.8. Learned alone would be over 3 errors for both, but one of five kinds picked afterwards is no proof.
+- **They do what they were built for:** they leave more hands open, so they change more moves (formula 8.1% flat, 9.8% F, 11.5% G; learned 2.8, 3.9, 4.0; folk 9.6, 10.6, 11.4). Those moves just don't win enough to be seen.
+- **Paper wasn't far off:** at 0.13 it said +2.6 for F, +3.9 for G, and +28.1 for the flat price, where the fresh cards say +1.4, +3.0 and +27.2.
+- **G's plain rows are the first run's to the last digit** (400 sessions), so G really sat at the same tables.
+- **A test that could decide** (four times out of five): a true +3 for G needs about 250 sessions a kind on fresh cards, a true +2 for F about 375. That is two to three hours on a machine like this one. I haven't started one. More cards on top of these would be a second look at a rule that said "read once".
+- **Not played: the live run at five councils.** The plan had promised a count of hands in which F or G does something else than V2 there. It was stopped, because it can only hold against rules that have failed already. **Whoever takes F or G up again has to play it first** (`step2.sh live`). That F is the flat price at five councils rests until then on the proof and on `lost.py`.
 
 ## What I believe, and what not
 
-- **I believe:** B, C, the pots ticket and the bill are finished. F costs nothing at five councils, by proof and by count. V2's words are well ahead of today's bot at equal safety in the mean, and behind at the amateurs.
-- **I don't believe:** that F is worth the 3 the brief asked for. If it is worth 1 to 2, that is money for bookkeeping, but this data doesn't show it.
+- **I believe:** B, C, the pots ticket and the bill are finished. F costs nothing at five councils, by proof and by arithmetic (not by a live run). V2's words are well ahead of today's bot at equal safety in the mean, and behind at the amateurs.
+- **I don't believe:** that F is worth the 3 the brief asked for. G may be, but this data doesn't show it, and G is the one with the thin margin.
 - **Nobody has measured:** an attacker who makes one of ours look strange to another on purpose. The pairs above were attacked, but not with that aim.
 
 **What I would ask the planner's author:** (1) Your planner knows the notes at every hand. Does it look for hours in which a council has lost sight of another? That is where F gives something back. (2) Is a strike among weak players (one of ours) worth more to a planner than to `trap6`? (3) New names live on the credit. Would you rather have F with a credit of 1 or 2.5 than with 5?
@@ -255,6 +270,8 @@ behind. It doesn't change the rule for passing.
 
 **Added at 23:35 UTC, after F was read and before a hand of G was played:** `read.py own` over the four kinds gives a strike of +0.152 ± 0.036 and X = 0.75: upper bound +11.9 there, +14.2 at X = 0.5. It is close, and one kind pulls it down (`gut`: really -0.128 ± 0.172, by the bills +0.229 ± 0.064).
 The rule said "smallest X that isn't above", so X = 0.75 it is. G sits at the same 400 tables, on the same cards, and is read once by `read.py tables`: ahead of V2 by 2.5 errors in the mean, behind at no kind by 2.5. Nothing about the rule or the sizes is changed by what F did.
+
+**G, read on 26 December, 00:02 UTC:** +3.0 ± 1.6, 1.9 errors. It doesn't pass.
 
 **What it can't tell:** the lab file isn't our best file, and passing adopts nothing.
 

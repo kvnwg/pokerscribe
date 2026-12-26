@@ -12705,7 +12705,7 @@ On paper (20 sessions a kind, every rule on the same hands, equal upper bound fo
 | A cheaper ticket for pots with several players in | safe: 0 or less; paying: not safe |
 | A bill afterwards for what our being open really won | right on average, but one bill jumps by 20 to 30 blinds; with a reserve that makes it safe it hardly ever opens |
 
-**Fresh cards, 80 sessions of 300 hands at each of five weak kinds, read once: `counts=now` is ahead of the flat price by +1.4 ± 1.3 (2.5 errors asked). It doesn't pass,** and the flat price stays. The word is built, off by default, and safe by proof and by count.
+**Fresh cards, 80 sessions of 300 hands at each of five weak kinds, each rule read once: `counts=now` is ahead of the flat price by +1.4 ± 1.3, and `counts=now&own=0.75` (the table may pay a quarter of a player's price once everybody else is surely no council) by +3.0 ± 1.6. 2.5 errors were asked. Neither passes,** and the flat price stays. Both words are built and off by default. The first is safe by proof, the second keeps an attacker who sits with one of ours just within today's bot's own bound. The live run at five councils wasn't played, and has to be before anybody takes them up.
 **Beside it, on the same cards:** the plain average of the kinds of model at a price as safe as today's (`pays=0.13&credit=5&agree=off&bluffs=agree`) wins +9.5 ± 1.9 more than today's bot in the mean, but -6.7 ± 3.2 at the amateurs. Lab file, and nothing is adopted.
 
 ## Research notes (paraphrased, with sources)
