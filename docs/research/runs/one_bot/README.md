@@ -131,6 +131,16 @@ What is proven, in `engine/crates/exam/tests/forks.rs`:
 - **What stays open whatever comes out:** a live attacker who plans the whole session against the bot with both; whether acting weak costs less against search than against the file; other ways of acting weak.
 - Practice (8 hands for each attacker, 20 among thinkers, never counted): `odd` 0 in all three parts, 5 to 8 core seconds a hand, 1.2 GB of memory.
 
+#### The 26 odd ones: found and mended before any figure was read (26 December, 08:09 UTC)
+
+**In plain words.** The bot plays the right move. But when somebody asked it "what would you do here with every hand you could hold?", it forgot a few hands. So the check that both answers agree rang 26 times in 12,295 decisions, and that is what the check is for.
+
+- **What it was.** The council, read by itself, leaves out the hands that it would hardly have come here with, by its own earlier moves in the hand, and says the file's chances for them (`council::strategy::Readable`, `SELDOM`: under a thousandth). That is right for a council alone. Under the bot with both some of those earlier moves were the searcher's: a hand that the file never bets, but search does. The bot then holds a hand that the reading had left out, and it was read as playing the file where it plays its council. I replayed two table numbers with three odd ones each: all six are that.
+- **Where it sat:** only in the reading of a bot with both whose notes are laid open for an attacker (`open:NOTES:both:...` in `forks`). **The bot at the table was never wrong**: in all six cases its answer for the one hand was the council's.
+- **Does the exam's kit need the mend? No.** Its attackers know nobody's notes, so for them the bot is the searcher and the council isn't asked. Its weak tables ask the council about exactly the hands the bot may hold (`exam::minds`), with no shortcut. The weak rows of tonight go by that way too.
+- **The mend:** `search::both::Read::knowing` lets the council judge every hand. Test `all_its_hands_at_once_and_the_one_it_holds`: it finds the fault in the old way and none in the new one. It is twice as fast as well, because the left out hands had been asked about one by one.
+- **The rows.** On the same cards the old program gives the other machine's row again to the last digit, and the mended one has `odd` 0. So the middle bot of all 32 sets is played again here with the mended program (`safety_again.sh`), on the same cards and dice, and takes the place of the old one. The searcher alone and the council alone stay as they came. No average was looked at before this was decided. How much the fault had changed is told with the result.
+
 **Start:** another machine plays it on 26 December, about 05:15 to 07:15 UTC, and its rows are read at once: they have nothing to do with tonight's deciding test. **Only with the script of commit `0f725787d` or later.** The one before it would sit for hours in its last part.
 
 ```text
