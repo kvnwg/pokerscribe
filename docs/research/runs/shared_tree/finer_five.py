@@ -2,6 +2,7 @@
   finer_five.py look1 OUT OUT ...    the early look, once, as soon as 5 sets and one known step are in (OUT is finer_five.sh's folder of results)
   finer_five.py look2 N OUT OUT ...  the last reading, over all sets of all machines, once. N is how many sets look 1 had (0: there was none)
   finer_five.py early OUT OUT ...    after look 1: the same files after 7 million rounds, no rule, a warning light
+  finer_five.py turn OUT OUT ...     "Turn alone": 200 / 550 / 200 against flopturn and k200, once, with 5 sets, or from 17:00 UTC on with 4
   finer_five.py count OUT OUT ...    how many sets and known steps are complete, opens no figure
 Every figure is bb/100, the first file minus the second on the same cards, ± one error."""
 import glob, json, math, os, random, sys
@@ -19,7 +20,7 @@ def over(pairs):
 
 
 def rows(out, table, group, s, arm):
-    for g in (group, "late"):       # the known step's first file is a set's own
+    for g in (group, "early") if group.endswith("early") else (group, "late"):       # the known step's first file is a set's own
         path = f"{out}/{table}-{g}-{s}.jsonl"
         for line in open(path) if os.path.exists(path) else ():
             r = json.loads(line)
@@ -125,6 +126,32 @@ def read(outs, look, before=0):
 
 
 
+
+def both(o, s, a, b, group="turn"):
+    """The plain mean of a lead among strangers and at the weak tables, one set."""
+    x, y = gap(o, BOTH, group, s, a, b), weak(o, group, s, a, b)
+    return [(x[0] + y[0]) / 2, math.hypot(x[1], y[1]) / 2]
+
+
+def turn_rule(k_strong, k_weak, f_both, f_strong):
+    """FINER_FIVE.md, "Turn alone". turn minus k200 (strangers, weak tables), turn minus flopturn (the mean of the two leads, strangers)."""
+    return [("1. ahead of k200 among strangers by 2.5 errors, and not behind at the weak tables by 2", k_strong[0] >= 2.5 * k_strong[1] and k_weak[0] >= -2 * k_weak[1]),
+            ("2. the mean of its two leads over flopturn is above zero by one error", f_both[0] >= f_both[1] and f_both[0] > 0), ("3. among strangers not more than 0.25 behind flopturn", f_strong[0] >= -0.25)]
+
+
+def turn(outs):
+    have = sets(outs, "turn"); print(f"{len(have)} sets with the turn alone\n")
+    if len(have) < (1 if os.environ.get("TINY") else 4): sys.exit("fewer than 4 sets: not read")
+    pairs = [("turn", "k200"), ("turn", "flopturn"), ("flopturn", "k200")]; f = {p: {n: over(v) for n, v in lines(have, "turn", *p).items()} for p in pairs}; mix = over([both(o, s, "turn", "flopturn") for o, s in have])
+    print("| | " + " | ".join(f"{a} minus {b}" for a, b in pairs) + " |\n| --- |" + " --- |" * len(pairs))
+    for n in f[pairs[0]]: print(f"| {n.replace('  ', '&nbsp;&nbsp;')} | " + " | ".join(show(f[p][n]) for p in pairs) + " |")
+    print(f"| mean of strangers and weak tables | | {show(mix)} | |\n\nSet by set, among strangers, then the weak tables:")
+    for p in pairs: print(f"  {p[0]} minus {p[1]}: " + ", ".join(show(gap(o, BOTH, "turn", s, *p)) for o, s in have) + " | " + ", ".join(show(weak(o, "turn", s, *p)) for o, s in have))
+    said = turn_rule(f[pairs[0]]["among strangers"], f[pairs[0]]["weak tables"], mix, f[pairs[1]]["among strangers"]); print()
+    for what, ok in said: print(f"  {what}: {'yes' if ok else 'NO'}")
+    print("\nTURN ALONE: " + ("turn: `five` gets 200 / 550 / 200 groups on the flop, turn and river" if all(ok for _, ok in said) else "flopturn stays, 1,000 / 550 / 200"))
+
+
 def early(outs):
     """The files after a third of the training. The strangers and the weak tables stand on the sets that have them."""
     pairs = [(a, "k200") for a in ARMS] + [("flopturn", "flop")]; strong, mild = sets(outs, "early", "in-lean"), sets(outs, "early")
@@ -140,6 +167,7 @@ def early(outs):
 if __name__ == "__main__":
     if sys.argv[1] == "count": print(len(sets(sys.argv[2:])), len(sets(sys.argv[2:], "known")))
     elif sys.argv[1] == "early": early(sys.argv[2:])
+    elif sys.argv[1] == "turn": turn(sys.argv[2:])
     elif sys.argv[1] == "look1": read(sys.argv[2:], 1)
     elif sys.argv[1] == "look2": read(sys.argv[3:], 2, int(sys.argv[2]))
     else: sys.exit(__doc__)

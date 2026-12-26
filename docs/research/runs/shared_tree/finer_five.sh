@@ -60,6 +60,9 @@ build() {
     flopturn) build k200; cards flopturn --flop 1000 --turn 550 --streets turn,flop --over "$K/k200";;
     flopriver) cards flopriver --flop 1000 --turn 200 --river 300;;
     k60|k36) cards "$1" --buckets "${1#k}";;
+    turn) [ -s "$K/turn/done" ] || { build flopturn; log "card tables turn"; rm -rf "${K:?}/turn"; mkdir -p "$K/turn"      # flopturn's turn, and the flop and river of k200
+      cp -L "$K/k200/river.abs" "$K/k200/flop.abs" "$K/flopturn/turn.abs" "$K/turn/" && for x in river turn flop; do echo "sum turn $x $(sha256sum < "$K/turn/$x.abs" | cut -c1-16)"; done > "$K/turn/sums"
+      diff <(grep "^sum turn " "$SMALL") "$K/turn/sums" > "$W/sums.txt" || stop "card tables turn, the sums" "$W/sums.txt"; date -u > "$K/turn/done"; };;
   esac
 }
 for a in $ARMS; do build "$a"; done
@@ -86,6 +89,20 @@ train() { # arm, set
   "$TRAINER" "$F/$1.json" "$(seed "$2")" GR 0 $ROUNDS "early=$EARLY,late=$ROUNDS" 0 "$F/$1-$2" > "$W/train.part" 2> "$W/train.err" && [ -s "$F/$1-$2-late.bps" ] || stop "train $1, set $2" "$W/train.err"
   rm -f "$F/$1-$2"-*.marks; mv "$W/train.part" "$O/train-$1-$2.jsonl"
 }
+# FINER_FIVE.md, "Turn alone": TURN=1 trains and plays only the new row of each set in SETS, then the files after 7 million rounds of k200, flopturn and turn.
+if [ -n "${TURN:-}" ]; then
+  build turn
+  for s in $SETS; do
+    [ -s "$O/learned-turn-$s.jsonl" ] || { train turn "$s"; games "$s" turn late $DEALS $SESSIONS turn; rm -f "$F/turn-$s-late.bps"; }
+    save "turn alone, set $s played, unread"
+  done
+  for s in $SETS; do
+    [ -s "$O/learned-early-$s.jsonl" ] || games "$s" early early $CURVE $SESSIONS "k200 flopturn"
+    [ -s "$O/learned-turnearly-$s.jsonl" ] || games "$s" turnearly early $CURVE $SESSIONS turn
+    save "turn alone, set $s: the early files too, unread"
+  done
+  log "turn alone is through"; [ ! -s "$W/six-waits" ] || exec env -u TURN M="$M" LAB="$LAB" bash "$D/six_long.sh"; exit 0
+fi
 for s in $SETS; do
   if [ ! -s "$O/learned-late-$s.jsonl" ]; then
     for a in $ARMS; do train "$a" "$s"; done

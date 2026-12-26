@@ -15,7 +15,7 @@
 - **It pays on the turn.** The finer flop alone brings little. With the finer turn on top it is 0.33 ± 0.10 more.
 - **The small tree feels cards:** 60 groups beat 36 by 1.00 ± 0.17, as today's tree did (1.09 ± 0.10).
 - **What isn't good: the folk, players made of real people, win about 1.0 ± 0.3 back.** All three rows with a finer flop are clearly behind there. My rule asked only for the mean of the four weak kinds, so it lets this through. In the long test `five` was +0.24 ± 0.47 against today's tree at the folk. If the loss carries over in full, it would be about -0.8 there.
-- **After a third of the training** (7 million rounds, one set, no rule): +0.20 ± 0.27. That is the fairer look at rare spots, and one set can't say yet whether the lead holds there. **All sets play these files now,** at the weak tables too, and they are read together at 16:45 UTC at the latest (next).
+- **After a third of the training** (7 million rounds, one set, no rule): +0.20 ± 0.27. That is the fairer look at rare spots, and one set can't say yet whether the lead holds there. **More sets play these files behind the next test,** at the weak tables too.
 - **The figure can't be carried over to `five`,** as written below. It says which street pays, not how much.
 - **What the manager asked besides: what would a doubling of all groups bring?** By the curve through 36, 60 and 200 groups +0.07 (0.03 to 0.14), and four times the memory +0.10 (0.04 to 0.23). **I wouldn't trust that curve:** `flopturn` alone brought 0.46, much more than the curve gives to any number of groups. So the gain doesn't die down as fast as it says, or it hangs on the street more than on the number.
 - **What it costs:** 7,978,545,695 places instead of 5,496,955,745, about 116 GB instead of 80, on the same machine. The training's cap stays at $6.50. The check for holes afterwards needs a larger machine, cap $10.50 instead of $5.00 (the kit's page).
@@ -27,17 +27,38 @@
 - **What I suspect, not shown:** too little practice. With 1,000 groups each flop group gets a fifth of the rounds, and real people often take lines that the file rarely met in training. The formula players take the usual ones. **Written before the early files are read: if that is it, the loss at the folk is larger after 7 million rounds than after 20.** If it's the same or smaller, my suspicion is wrong.
 - **If it is practice, `five` at full size stands nearer to the files after 7 million rounds in rare spots.** So the folk's line there is the one to look at.
 
-**The next step on every machine (15:50 UTC, asked by the manager): no more second sets, the files after 7 million rounds instead.** No rule reads them. They are a warning light: if `flopturn` were clearly behind `k200` there, the manager stops and asks the owner. Pull first. A table that is there isn't played again, and since 15:50 the weak tables are in it (about 5 minutes more).
+## Turn alone: would 200 / 550 / 200 be better still? (rule written at 16:01 UTC, before a row or a counted training of it)
 
-| Machine | The command, after `git pull origin claude/shared-tree-1` |
+**Like you're five.** We gave the bot more drawers for three cards and for four cards, and it got better. But the drawers for three cards alone brought little and cost something against ordinary people. So maybe only the drawers for four cards are good. That was never tried. Now it is.
+
+**Why:** 1,000 groups on the flop bring +0.13 ± 0.10 among strangers and cost 1.57 ± 0.27 at the folk. The 550 on the turn, on top of them, bring +0.33 ± 0.10 and +0.23 ± 0.16 at the weak tables. (Asked by the manager, 16:00.)
+
+- **`turn` is `k200`'s flop and river with `flopturn`'s turn.** Nothing is built, only copied. The program takes them (tried with 100,000 rounds, seed 1,319,840, not counted). sha256: `river.abs` and `flop.abs` as `k200`, `turn.abs` as `flopturn` (table below).
+- **The same sets, training seeds, 20 million rounds, games and cards as look 1.** Only the new file is trained and played, the others' rows stand.
+- **Size:** 7,456,827,295 places in `five` (added up from the other rows), about 108 GB (estimated).
+
+**One look, when 5 sets are in, or at 17:00 UTC with at least 4. `turn` is taken instead of `flopturn` if all three hold:**
+
+1. It is ahead of `k200` among strangers by 2.5 errors, and not behind at the weak tables by 2 errors.
+2. The plain mean of its two leads over `flopturn` (among strangers, weak tables) is above zero by one error.
+3. Among strangers it isn't more than 0.25 behind `flopturn` (the figure itself, not less errors).
+
+**Otherwise `flopturn` stays.** The errors are look 1's. For point 2 the mean is taken set by set.
+
+- **I find no fault in the rule. What to know about it:** `k200`'s and `flopturn`'s rows were seen before. `flopturn`'s luck speaks against `turn` (it won on these rows), `k200`'s luck speaks for both. Point 2 asks for one error only, so between two rows that are truly alike `turn` is taken about one time in six. That costs nothing, it is the smaller one.
+- **`flopturn`'s flop was sorted by its finer turn, and `turn`'s flop wasn't.** So a part of what the finer turn seemed to bring may hang on that flop. That is one reason why `turn` may be weaker than the sum says.
+
+| Machine | The command, after `git pull origin claude/shared-tree-1`. It goes before everything else |
 | --- | --- |
-| 2 | `M=2 SETS=1 bash docs/research/runs/shared_tree/finer_five.sh` (only the weak tables are missing) |
-| 3 | `M=3 SETS=1 bash docs/research/runs/shared_tree/finer_five.sh`, once the one that runs has ended |
-| 4 | Stop set 2. Then `M=4 SETS=1 bash docs/research/runs/shared_tree/finer_five.sh` |
-| The fifth | Its own folders and words as before, `SETS=2`. Its second set may end first if its trainings are through |
-| The writer's | Set 1, behind the attacker's first figure (below) |
+| 2 | `M=2 SETS=1 TURN=1 bash docs/research/runs/shared_tree/finer_five.sh` |
+| 3 | `M=3 SETS=1 TURN=1 bash docs/research/runs/shared_tree/finer_five.sh` |
+| 4 | Stop set 2. Then `M=4 SETS=1 TURN=1 bash docs/research/runs/shared_tree/finer_five.sh` |
+| The fifth | In its folders and with its words as before, and `TURN=1`: first 1,319,824 (`M=2 SETS=2`), then 1,319,826 (`M=3 SETS=2`) |
+| The writer's | Set 1 |
 
-**Still open: the attacker** (the manager holds the launch if his figure speaks against the row). The kit's author has `flop` (fcpa6 wins 1.1 ± 0.9 less) and expects `flopturn` at about 17:00 UTC (`../next_tree/finer_attack/`). **Since 15:50 UTC my machine plays a second pair of trainings** (`finer_fcpa6.sh`: set 2's `k200` and `flopturn`, 100,000 deals of seed 1,319,839, first after 20 million rounds, then after 7 million), first figure at about 16:25 (estimated). Written before a hand of it: it is read as on that page. 5 or more by 2 errors speaks against the row, under 5 there is no objection. My own second set isn't needed any more, so it was stopped for this.
+It trains one file (13 to 18 minutes), plays it (about 7), pushes ("turn alone, set 1 played, unread"), and then goes on by itself with the files after 7 million rounds of `k200`, `flopturn` and `turn`, at the weak tables too. **No rule reads those.** They are a warning light: if the winner were clearly behind `k200` there, the manager stops and asks the owner. No other early files are played, and no more second sets.
+
+**Still open: the attacker** (the manager holds the launch if his figure speaks against the row). The kit's author has `flop` (fcpa6 wins 1.1 ± 0.9 less) and expects `flopturn` at about 17:00 UTC (`../next_tree/finer_attack/`). **Since 15:50 UTC my machine plays a second pair of trainings** (`finer_fcpa6.sh`: set 2's `k200` and `flopturn`, 100,000 deals of seed 1,319,839, first after 20 million rounds, then after 7 million), first figure at about 16:25 (estimated). Written before a hand of it: it is read as on that page. 5 or more by 2 errors speaks against the row, under 5 there is no objection. My own second set isn't needed any more, so it was stopped for this. **Since 16:01 UTC my set of `turn` goes first,** so this figure comes at about 16:50, behind the author's own.
 
 **The rule was written on 26 December 2026 at 11:55 UTC, before anything of this test was trained.** One thing was added at 13:30, before a hand of any set was played: an early look ("Two looks instead of one"). (One trial with 300,000 rounds and 6,000 deals ran at 12:10 to try the programs. It isn't counted.) $0. It changes nothing in `DECIDE.md`, `CHOICE.md` or `LAST_WORD.md`: those say whether a tree is bought and which. This page only says which cards `five` would get. If `five` loses its long test (about 13:20 UTC), nobody needs this answer. (It didn't.)
 
@@ -169,6 +190,7 @@ Steps 3 and 5 are being prepared by the kit's author (`claude/next-tree-1`) and 
 | `flop` | as `k200` | as `k200` | `290d46112ce4e6784971cc85a75c737d1d1e9b7d2a7fa55a594e4b31718aeb57` |
 | `flopturn` | as `k200` | `1c093a82c1292434bc9b9d042c8188e2970d9be6166c1a9e551b9eb33130d7e3` | `bdfcbdc2bd837cf3a97747e4e876e8a25e60a00c1527b8a06a92bba2557d1545` |
 | `flopriver` | `64d2929fc72d0cfaa7b42e07e8a27ff5bce888712b7a34fe194469ea490249c1` | `1cddce536083144b11d4c29bd8926fe3a0a7dd7e32ae0b6a0b8bf6d75f1c1e9f` | `b1d3a9c288276857050a61a4ada8841ea7b0a7c75b17636cc1aa7a8e04507ec9` |
+| `turn` | as `k200` | as `flopturn` | as `k200` |
 
 ## How long
 

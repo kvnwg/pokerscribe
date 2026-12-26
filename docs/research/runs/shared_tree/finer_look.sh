@@ -3,6 +3,7 @@
 #   bash finer_look.sh count      how many sets and known steps are in, opens no figure
 #   bash finer_look.sh look1      the early look: 5 sets and a known step at least
 #   bash finer_look.sh early      after look 1: the files after 7 million rounds (results/finer_early.txt)
+#   bash finer_look.sh turn       "Turn alone": 5 sets, or from 17:00 UTC on 4 (results/finer_turn.txt)
 #   bash finer_look.sh look2      the last reading: all 8 sets, or from 17:05 UTC on those that are complete
 set -euo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../.." && pwd); X=${X:-$HOME/finer-look}; R=${R:-$D/results}; MINE=${MINE:-$HOME/shared-lab/fine}; mkdir -p "$X" "$R"; cd "$ROOT"
@@ -17,6 +18,8 @@ case $1 in
   count) exit 0;;
   look1) said="$R/finer_look1.txt"; args=(look1);;
   early) said="$R/finer_early.txt"; args=(early);;
+  turn) said="$R/finer_turn.txt"; args=(turn); n=0; for o in "${outs[@]}"; do for f in "$o"/learned-turn-*.jsonl; do [ ! -s "$f" ] || n=$((n + 1)); done; done
+    [ "$n" -ge 5 ] || { [ "$n" = 4 ] && [ "$(date -u +%H%M)" -ge 1700 ]; } || { echo "$n sets with the turn alone: too early"; exit 1; };;
   look2) said="$R/finer_answer.txt"; [ "$sets" = 8 ] || [ "$(date -u +%H%M)" -ge 1705 ] || { echo "too early"; exit 1; }
     before=0; [ ! -s "$R/finer_look1.txt" ] || before=$(head -1 "$R/finer_look1.txt" | cut -d' ' -f1); args=(look2 "$before");;
 esac
