@@ -2,11 +2,12 @@
 
 ## For the owner, in very plain words
 
-**Yes, but only by a little, and against weak players only with its helper.**
+**Hardly. Among careful bots ours is at best a little ahead, and against weak players it is ahead only with its helper, and only after the house has taken its cut.**
 
 An AI that had seen nothing of how our bot plays built its own poker bot in two hours. Then the two played.
 
-- **Five careful bots at the table: ours is ahead, by a little.** The newcomer loses 1.7 blinds per 100 hands to five of ours. That is sure: we played 7 million hands.
+- **One newcomer among five of ours: ours is ahead, by a little.** The newcomer loses 1.7 blinds per 100 hands. That is sure: we played 7 million hands.
+- **One of ours among five newcomers: nobody is ahead.** Ours should win there if it were really better, and it doesn't (it stands at -0.7, which is too small to be sure of either way).
 - **Weak players at the table: our bare bot is behind.** The newcomer wins more than it at three kinds of weak players out of four. That is bad for us, and it is sure.
 - **Our bot with its helper (the "council", which spots weak players) wins more than the bare one, and that saves us.** Before the house takes its cut, it and the newcomer are about level: each is
   clearly better at one table. After the house's cut ours is ahead, by about 6 blinds per 100 hands on average, because the newcomer plays more hands and pays more. It is still behind at one table.
@@ -16,6 +17,7 @@ An AI that had seen nothing of how our bot plays built its own poker bot in two 
 | Who wins more, in blinds per 100 hands | Newcomer | Ours, bare | Ours with helper | Ahead |
 |---|---:|---:|---:|---|
 | Among five of our bare bot | -1.7 | 0 | not played | **ours**, a little |
+| One of ours among five newcomers | 0 | -0.7 | not played | nobody |
 | Weak players, average of four kinds | 38.5 | 26.0 | 40.5 | too close to call |
 | The same, after the house's cut | 25.4 | 17.8 | 31.8 | **ours with helper** |
 
@@ -34,11 +36,13 @@ Everything is in bb/100 (big blinds won per 100 hands) with one standard error. 
 | our file, the same cards (a check, must be near 0) | our file | -0.38 ± 0.36 | 7,200,000 | as it must be |
 | the week bot (first, short test) | our file | -0.40 ± 1.17 | 720,000 | too short to tell |
 | the week bot | our file with the council | -1.84 ± 2.53 | 150,000 | too short to tell |
-| our file | the week bot | +1.82 ± 2.35 | 180,000 | too short to tell |
+| **our file (long test, 5 of 6 parts, the last one is running)** | the week bot | **-0.74 ± 0.56** | 3,000,000 | nobody ahead |
+| our file (first, short test) | the week bot | +1.82 ± 2.35 | 180,000 | too short to tell |
 | our file with the council | the week bot | +2.32 ± 2.34 | 180,000 | too short to tell |
 | the play table's small bot | our file | -6.70 ± 1.07 | 720,000 | clear: much weaker |
 
-- The other long test (our file alone among five week bots, 3.6 million hands) is still running.
+- **The two long tests don't say the same.** Among five of ours the week bot clearly loses; among five week bots ours wins nothing (a truly better bot would be expected to win there too). At a table of six the
+  neighbours matter: a bot can do well among its own kind and gain nothing among others. So "ours is better" holds for a table full of ours, not in general.
 - On the same cards the week bot is 1.36 ± 0.36 behind our file (clear, 3.7 errors).
 - The council makes no clear difference here: it adds +0.49 ± 0.25 to our file among week bots, and takes 0.30 ± 0.32 more from the week bot.
 
