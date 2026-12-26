@@ -20,3 +20,5 @@ stopped after 2 turns (00:06:07): too slow, and the full solve at the searcher's
 00:46:51 full1
 00:55:28 full1 stopped without a row: after 100 rounds its answers were known to 3 to 7% of the pot only, too coarse. fall1 again, judge 490 instead of 980 for lack of time
 00:59:50 all counted runs done
+01:12:00 both (turn_both.jsonl): the six turns of turn2 again, with check A's question beside the strict one (review_turn --fixed 1). Its strict column repeats turn2's
+01:08:01 to 01:22:06 on_big_tree.sh tried on the lab file, seed 1,318,313, one spot a part: the small form and the ordinary form give the same rows

@@ -1,7 +1,7 @@
 SEARCH REVIEW 1: the new leaf values are right and nothing peeks. Four things throw away what search should win: the turn's shortcut, too few draws, the file's stacks after a foreign bet, and stops that are too loose. All four are cheap to mend before the first counted hand. Then the plan needs a reading rule and the attackers
 
-**News, 01:20 UTC, for whoever picks the turn's setting now:** the rule in `programs/settings_rule.md` ("at most 0.5% worse than the full solve on 20 turns, `search quality --checks a`") **can't see what the turn's shortcut costs.** That check plays every setting against one solved opponent who stays as he is. He can't use what a setting leaves open. On the
-first lab turn the finer shortcut is 0.1 behind the full solve there, and 1.4 behind when the opponent may answer. Even the old `48/16/c200` with the loose stop would just pass there (0.49). Section 8 has the table and what to do.
+**News, 01:30 UTC, for whoever picks the turn's setting now:** the rule in `programs/settings_rule.md` ("at most 0.5% worse than the full solve on 20 turns, `search quality --checks a`") **can't see what the turn's shortcut costs.** That check plays every setting against one solved opponent who stays as they are, and so never uses what a setting leaves
+open. On six lab turns the finer shortcut is 0.0 behind the full solve there, and 0.8 ± 0.2 behind when the opponent may answer. Section 8 has the table and what to do. (At 01:20 I wrote that even `48/16/c200` with the loose stop would pass. That was one turn. On six it fails.)
 
 **The full page, 00:59 UTC.** It replaces the warnings of 23:40 and 00:17.
 
@@ -153,12 +153,20 @@ State: `681bcdecf`, 01:05 UTC. All eight points of section 1 are taken or answer
 - **The turn's rule asks the wrong judge**, see the news at the top.
 - **Two rules on two pages.** `README.md`, section 3, still says that search must win at **both** strangers. `PLAN.md` says `outside` decides alone. Mend the page before a row is opened, or somebody can pick the rule afterwards.
 
-**The turn's two judges.** First of six lab turns, the rest follow here within the hour:
+**The turn's two judges.** The six lab turns of section 4 again, both questions on the same solves (`review_turn --fixed 1`, rows in `turn_both.jsonl`):
 
-| On the turn, behind the full solve at 2% | The opponent stays as he is (check A) | The opponent may answer |
+| On the turn, behind the full solve at 2% | The opponent stays as they are (check A) | The opponent may answer |
 | --- | --- | --- |
-| `48/400/s200`, stop at 0.4% | -0.1 | +0.7 |
-| `48/16/s60`, stop at 0.4% | +0.1 | +1.4 |
-| `48/16/s60`, stop at 2% | +0.4 | +1.9 |
-| `48/16/c200`, stop at 2% | +0.5 | +2.6 |
-| The file | +0.9 | +4.1 |
+| `48/400/s200`, stop at 0.4% | -0.0 ± 0.0 | +0.5 ± 0.2 |
+| `48/16/s60`, stop at 0.4% | +0.0 ± 0.0 | +0.8 ± 0.2 |
+| `48/16/s60`, stop at 2% | +0.5 ± 0.0 | +1.5 ± 0.3 |
+| `48/16/c200`, stop at 2% | +0.8 ± 0.2 | +2.1 ± 0.3 |
+| The file | +1.4 ± 0.2 | +8.3 ± 1.5 |
+
+- Under check A the shortcut passes even with the loose stop. Asked the hard way, only the finest form is near 0.5.
+- **Which one is right for strangers? Neither.** A stranger isn't a solver and doesn't adapt within a hand, so the hard question makes the loss too large. A stranger isn't solved play either, so the soft one can hide a loss. The truth lies between, and nobody has measured where.
+- **What I'd do tonight:** play the shortcut, because the full solve takes 14 to 31 s a turn on one core and `outside` needs tens of thousands of hands. But write "kept for the clock", not "as good as the full solve". If a second more a turn fits, take all partners and 200 classes (`48/all/s200`).
+- **What would settle it:** two arms of `full` on the same practice hands among the outside bot, one with the shortcut and one with the turn solved to its end, priced at the forks. That is the loss in bb/100 against a real stranger. They differ only on turns, so the error should be small. Reckoned, not measured: about one searched turn in ten hands, so 3,000 hands are some 300 full solves, half an hour on 4 cores for these alone.
+
+**The settings on the real file, asked the strict way.** `review/on_big_tree.sh FILE TABLES OUT` does it in one command on any machine that holds the file: six turns with both questions, six flops of reraised pots with every turn and river card, three flops of pots raised once, the plain file beside them. The small form of a file gives the same rows as
+the ordinary one. On the lab file, one turn and two flops took about seven minutes on 4 cores that had other work too. **It hasn't run on `big-tree` yet.** I expect no other order: the helper's 21 flops say the same as mine.
