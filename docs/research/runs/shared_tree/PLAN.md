@@ -64,7 +64,7 @@ Every figure is an arm minus `mwi`, on the same cards. **Error over several pair
 - I may look at pair 1 before that. That look decides nothing and changes no rule.
 - **There is no pair 5 in the rule any more.** My machine does the long pair instead:
 
-**The long pair (shown, no rule).** The weak spot of this lab is its length: a short training may flatter a shared tree. So after pair 1 my machine trains `mwi` and one richer tree for **120 minutes** each, on the seeds that were pair 5's, and plays them against pair 1's strangers and the weak tables. The richer tree is the one of the two that stands higher among strangers in pair 1. If its lead over `mwi` is smaller after 120 minutes than after 40, a full-size proposal has to answer that. One pair has an error of about 0.25, so only a large change can show.
+**The long pair (shown, no rule).** The weak spot of this lab is its length: a short training may flatter a shared tree. So after pair 1 my machine trains `mwi` and one richer tree for **120 minutes** each, on the seeds that were pair 5's, and plays them against pair 1's strangers and the weak tables (`long.sh`, no attackers). The richer tree is the one of the two that stands higher among strangers in pair 1. If its lead over `mwi` is smaller after 120 minutes than after 40, a full-size proposal has to answer that. One pair has an error of about 0.25, so only a large change can show.
 
 ## What each machine does
 
