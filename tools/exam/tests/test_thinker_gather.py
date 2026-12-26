@@ -46,6 +46,14 @@ def test_what_two_machines_packed_under_one_name_is_kept_twice_and_a_copy_once(m
     capsys.readouterr()
     G.count(str(tmp_path / "rows"), "D")
     said = capsys.readouterr().out
+    assert "The last page still lacks" in said
     assert "copies-2         whole" in said and "bot-1            missing 0-249\n" in said and "tiny             missing 0-333   (the first page doesn't need it)" in said and "The first page still lacks" in said
     with pytest.raises(SystemExit, match="isn't empty"):
         G.gather(str(tmp_path / "rows"), "D")
+    # C's rows lie in rows/, without a letter, and are counted by C's own settings.
+    G.gather(str(tmp_path / "of-C"), "C")
+    assert {n: (tmp_path / "of-C" / n).read_bytes() for n in os.listdir(tmp_path / "of-C")} == {"copies-2.from-0.tar.xz": b"another exam's"}
+    (tmp_path / "of-C" / "copies-2.from-0.tar.xz").write_bytes(packed(range(167), 1.0))
+    capsys.readouterr()
+    G.count(str(tmp_path / "of-C"), "C")
+    assert "copies-2         whole" in capsys.readouterr().out
