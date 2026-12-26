@@ -53,6 +53,23 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 - **What this rule lets through:** a tree that is truly 0.2 worse among strangers passes point 1 about 6 times in 10, one that is 0.5 worse 1 or 2 times in 100 (worked out for an error of 0.12).
 - The answer names the tree of a proposal. Money, the job and the exam each need their own yes.
 
+## The second main test: `five` after 160 minutes
+
+**Written on 26 December 2026 at 08:16 UTC, before a row of the quick test or of the long test of `six` was opened** (asked by the manager, 08:14). **Why:** knowing a first raise to 6 cost another bot 2.41 at one weak kind. If it costs `six` as much, the exam would refuse it 99 times in 100, whatever it wins among strong players (`../next_tree/one_tree/REVIEW.md`, branch `claude/next-tree-1`). `five` doesn't have that piece. So it gets its own long training now, not after everything else.
+
+- **What runs:** `five_long.sh`. The same machines 2, 3 and 4, the same 160 minutes, deals, strangers, people and attackers as `six`. It takes `six_long.sh`'s programs and its proof that they play the old hands.
+- **When:** as soon as the long test of `six` is through on a machine, **unless** by then `six` has been read, holds all five points, and has no weak kind under -1 against today's tree (its own figure, not less errors).
+- **Its rule is the one above, word for word, with `five` in place of `six`:** five points, against `wide`. Read once by `TREE=five decide.py read`, when all three machines are through.
+- **What the habits can show for `five`, said before any row:** it knows the re-raise of 2 pots and not the open to 6. To `five` an open to 6 is as foreign as to today's tree, and both read it alike. So `open=6+three=5` asks almost the same as `three=5` alone, and I expect about the same gap. **If `five` holds point 5, that speaks for the re-raise only.** It says nothing about what an answer to large opens would be worth: that hole stays as open as today, and `GAIN.md` measures it.
+
+**Which tree is proposed, in this order:**
+
+1. **`six`,** if it holds all five points, has no weak kind under -1 against today's tree, and the quick test doesn't take the 6 out.
+2. **`five`,** if it holds all five points, and the quick test doesn't put `rich` in its place.
+3. **`wide`.**
+
+`six-nearest` keeps its own narrow way in (below), and it needs a second run on fresh cards. Every further candidate is one more try for luck at a bar of "not worse". So whichever tree it is, the proposal says how many were tried: `six`, `six-nearest` and `five`.
+
 ## Beside it, the quick test: what does the first raise to 6 cost?
 
 `six.sh` on machines 1, 2 and 4 of `PLAN.md`: `six` and `five`, 40 minutes, 60 card groups, on the same deals as `mwi`, `rich` and the others there. `five` is there because the 6 is the doubtful piece at the weak tables.
@@ -62,7 +79,7 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 1. **`five` instead of `six`** if `six` is behind `five` by 2 errors at the weak tables on average, or among strangers.
 2. **`rich` instead of the one that is left** if that one is behind `rich` by 2 errors at the weak tables on average, or among strangers.
 
-- **The main test never trained `five` or `rich`.** If the quick test changes the tree, the proposal says that the chosen one was never held against `wide` after a long training, and asks for that first.
+- **`rich` never had a long training.** If the quick test ends at `rich`, the proposal says that it was never held against `wide` that way, and asks for that first. For `five` the second main test does it.
 - **Shown, no rule:** the five points of `PLAN.md` for both against `mwi`.
 - 40 minutes with 60 card groups are a young file. A bigger tree looks worse there than it will be. So this test may drop the 6 wrongly, but hardly keep it wrongly.
 
@@ -100,6 +117,14 @@ sleep 30; tail -3 ~/six-long.txt      # says "build", or what is missing
 - **It deletes nothing** and writes only into `~/next-tree-lab/longer/six`. If the disk has under 13 GB it leaves out the curve and goes on.
 - Its lines go to `claude/next-tree-lines-M`, folder `shared_tree/lines/long-M`.
 
+**The second main test,** on the same machines once `six_long.sh` has said "finished". About 3 hours and 20 minutes (estimated):
+
+```
+git pull --no-rebase --no-edit origin claude/shared-tree-1
+M=3 setsid nohup bash docs/research/runs/shared_tree/five_long.sh > ~/five-long.txt 2>&1 < /dev/null &
+sleep 30; tail -3 ~/five-long.txt     # says "train five", or what is missing
+```
+
 **The quick test,** on machines 2 and 4 of `PLAN.md` once `run.sh` has said "finished" (mine is number 1), from the checkout of `claude/shared-tree-lines-2` or `-4`. About 2 hours (estimated):
 
 ```
@@ -130,7 +155,7 @@ Both: nothing else may run beside them, the trainings go by the clock. The same 
 
 ## Seeds
 
-- **Main test:** the longer look's block. Machine M has S = 1,318,801 + 8 (M - 1): the training of `six` is its held S+6, everything else is what was played there.
+- **Main test:** the longer look's block. Machine M has S = 1,318,801 + 8 (M - 1): the training of `six` is its held S+6, the training of `five` its S+7, and everything else is what was played there.
 - **Quick test:** `PLAN.md`'s S = 1,319,041 + 12 (M - 1): trainings `six` S+10 and `five` S+11, both held until now. Cards as in `PLAN.md`.
 - **Readings:** the cards of the test they stand beside. If the run on fresh cards is needed, machine M (2 to 4) takes S = 1,319,092 + 4 (M - 2): deals S, weak tables S+1, fcpa6 S+2, wide-T S+3.
 - 1,319,089 to 1,319,091 are the learners' (`GAIN.md`), 1,319,104 to 1,319,110 held.

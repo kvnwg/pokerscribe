@@ -1,13 +1,15 @@
-"""Reads DECIDE.md's main test: the shared tree `six` against the plain bigger tree `wide`, both after 160 minutes with 36 card groups.
-  decide.py one OUT              one machine's figures (OUT is six_long.sh's folder of results)
-  decide.py read OUT OUT ...     the reading, over all machines, once
+"""Reads DECIDE.md's main tests: a shared tree against the plain bigger tree `wide`, both after 160 minutes with 36 card groups.
+  decide.py one OUT                      one machine's figures (OUT is six_long.sh's folder of results)
+  decide.py read OUT OUT ...             the reading of `six`, over all machines, once
+  TREE=five decide.py read OUT OUT ...   the reading of `five`, from five_long.sh's folders
 Every figure is bb/100, the first tree minus the second on the same cards, ± one error. The rule is in DECIDE.md, written before the training."""
 import json, math, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from read import BOTH, PEOPLE, STRONG, WEAK, attacker, mean, over, show        # `over`: the pairs together, with 0.2 for the luck of one pair's trainings
 
 MINUTES = ("40", "80", "160")
-PAIRS = [("six", "wide"), ("six", "mwi"), ("wide", "mwi")]
+TREE = os.environ.get("TREE", "six"); assert TREE in ("six", "five")
+PAIRS = [(TREE, "wide"), (TREE, "mwi"), ("wide", "mwi")] + ([("five", "six")] if TREE == "five" else [])
 
 
 def rows(out, table, group, minutes):
@@ -43,7 +45,7 @@ def against(out, x, y):
 
 
 def rule(f):
-    """The four points of DECIDE.md for `six` minus `wide`. None: not played."""
+    """The first four points of DECIDE.md for the shared tree minus `wide`. None: not played."""
     kinds = [f[f"  {t}"] for t in WEAK]; attackers = [f["fcpa6 wins more"], f["wide-T wins more"]]; among, mild = f["among strangers"], f["weak tables"]
     return {"1. among strangers not behind by 2 errors, and its gap less 2 errors is above -0.5": None if among is None else among[0] >= -2 * among[1] and among[0] - 2 * among[1] > -0.5,
             "2. weak tables: not behind by 2 errors on average": None if mild is None else mild[0] >= -2 * mild[1],
@@ -62,12 +64,16 @@ def main(what, outs):
     print(f"{len(outs)} machines\n\n| | " + " | ".join(f"{a} minus {b}" for a, b in PAIRS) + " |\n| --- |" + " --- |" * len(PAIRS))
     for k in names:
         if any(d[p][k] for p in PAIRS): print(f"| {k.replace('  ', '&nbsp;&nbsp;')} | " + " | ".join(show(d[p][k]) for p in PAIRS) + " |")
-    print("\nMillion rounds in 160 minutes: " + "; ".join(f"{os.path.basename(os.path.dirname(os.path.abspath(o)))}: " + ", ".join(f"{x} {last(o, x) or 0:.1f}" for x in ("mwi", "wide", "six")) for o in outs))
+    print("\nMillion rounds in 160 minutes: " + "; ".join(f"{os.path.basename(os.path.dirname(os.path.abspath(o)))}: " + ", ".join(f"{x} {last(o, x) or 0:.1f}" for x in ("mwi", "wide", "six", "five")[:3 + (TREE == "five")]) for o in outs))
     if what == "one": return
-    print("\nMachine by machine, six minus wide:"); [print(f"  {k}: " + ", ".join(show(e[PAIRS[0]][k]) for e in each)) for k in ("among strangers", "weak tables")]
+    print(f"\nMachine by machine, {TREE} minus wide:"); [print(f"  {k}: " + ", ".join(show(e[PAIRS[0]][k]) for e in each)) for k in ("among strangers", "weak tables")]
+    today = d[TREE, "mwi"]; print(f"\n{TREE} against today's tree at each weak kind (what the exam holds a file against; no point of the rule):")
+    for t in WEAK:
+        x = today[f"  {t}"]; print(f"  {t}: " + ("not played" if x is None else f"{show(x)}, less 2 errors {x[0] - 2 * x[1]:+.2f}{', UNDER -1' if x[0] < -1 else ''}   by machine " + ", ".join(show(e[TREE, 'mwi'][f'  {t}']) for e in each)))
     r = rule(d[PAIRS[0]]); print(); [print(f"  {k}: {'not played' if v is None else 'yes' if v else 'NO'}") for k, v in r.items()]
+    print("  5. the big raises are good for something: read from the habits' rows, not here")
     if len(outs) < 3 or None in r.values(): print("\nANSWER: none yet, the rule needs three complete machines"); return
-    print("\nANSWER: " + ("six may take wide's place in the proposal. The quick test (six.py) can still change it into five or rich" if all(r.values()) else "wide stays the tree of the proposal"))
+    print("\nANSWER to points 1 to 4: " + (f"{TREE} holds them all. Point 5 and the quick test (six.py) come on top" if all(r.values()) else f"{TREE} fails, so it can't take wide's place"))
 
 
 if __name__ == "__main__": main(sys.argv[1], sys.argv[2:])
