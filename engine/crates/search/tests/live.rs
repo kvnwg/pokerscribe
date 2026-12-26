@@ -221,9 +221,48 @@ fn a_name_says_how_and_a_wrong_one_is_refused() {
     assert_eq!(how.name(), "98/2/c200");
     assert_eq!(How::parse("48/16/file").unwrap().name(), "48/16/file");
     assert_eq!(How::parse("48/16/s60").unwrap().classes, Some((Alike::Spread, 60)));
+    assert_eq!(How::parse("98/all/s200").unwrap().partners, 0);
+    assert_eq!(How::parse("98/all/s200").unwrap().name(), "98/all/s200");
     for bad in ["98/2", "0/2/c200", "98/0/file", "98/2/200", "98/2/c0", "98/2/x9", "98/2/", "98/2/c200/1"] {
         assert!(How::parse(bad).is_err(), "{bad}");
     }
+}
+
+/// After a size the file doesn't know, the file's hand and the real one hold other chips. The leaf plays by the file and pays the real ones.
+#[test]
+fn a_leaf_after_a_foreign_size_pays_the_real_chips() {
+    let bp = blueprint();
+    // A raise to `to`, one call, and a bet on the flop that is called.
+    let line = |to: u32, bet: u32| {
+        [Action::RaiseTo(to), Action::Fold, Action::Fold, Action::Call, Action::Check, Action::RaiseTo(bet), Action::Call]
+    };
+    let real = |to: u32, bet: u32| at(&line(to, bet));
+    let versions = |rest: &Rest| (0..9).flat_map(|a| (0..9).map(move |b| (a, b))).flat_map(|(a, b)| (0..3).flat_map(move |r| rest.value((a, b), (b, a), r))).collect::<Vec<f32>>();
+    // The file's own sizes: nothing changes.
+    let known = real(300, 488);
+    let (node, abs, _) = bp.walk(&PublicState::new(&known));
+    let node = node.expect("the file follows");
+    assert_eq!((abs.pot(), known.pot()), (known.pot(), known.pot()), "300 and three quarters of 650 are the file's sizes");
+    let (a, b) = (Rest::new(&bp, node, &abs).unwrap(), Rest::with_real_chips(&bp, node, &abs, &known).unwrap());
+    assert_eq!(a.ends(), b.ends());
+    for (x, y) in versions(&a).iter().zip(versions(&b)) {
+        assert!((x - y).abs() < 1e-5, "{x} {y}");
+    }
+    // A foreign size that the file reads as one of its own: other chips, and never more than the real stacks allow.
+    let (foreign, node, abs) = [340, 350, 360, 370, 380].into_iter().find_map(|to| {
+        let hand = real(to, 600);
+        let (node, abs, _) = bp.walk(&PublicState::new(&hand));
+        Some((hand, node?, abs))
+    }).expect("the file follows one of them");
+    assert_ne!(abs.pot(), foreign.pot());
+    let rest = Rest::with_real_chips(&bp, node, &abs, &foreign).unwrap();
+    let seats = search::street::pot_seats(&foreign);
+    let behind = foreign.stacks()[seats[0]].min(foreign.stacks()[seats[1]]) as f32 / foreign.pot() as f32;
+    let all = versions(&rest);
+    let (low, high) = all.iter().fold((f32::MAX, f32::MIN), |(l, h), &x| (l.min(x), h.max(x)));
+    assert!(low >= -behind - 1e-5 && high <= 1.0 + behind + 1e-5, "{low} {high}, {behind} behind");
+    let other = versions(&Rest::new(&bp, node, &abs).unwrap());
+    assert!(all.iter().zip(&other).any(|(x, y)| (x - y).abs() > 1e-3), "the file's chips would pay something else");
 }
 
 #[test]

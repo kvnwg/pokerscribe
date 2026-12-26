@@ -18,6 +18,8 @@
 //! of the other one ([`Draw::partners`]), or all of them (0). The same cards serve every leaf, so
 //! the leaves differ by their betting and not by their luck.
 
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+
 use abstract_game::{winnings, Bucketer, TableNext};
 use blueprint::TableBlueprint;
 use cfr::Rng;
@@ -187,7 +189,7 @@ pub struct How {
 
 impl How {
     pub fn parse(text: &str) -> Result<How, String> {
-        let bad = || format!("{text}: CARDS/PARTNERS/CLASSES, such as 98/2/c200 (c by cards, s by spread, file: the file's own groups)");
+        let bad = || format!("{text}: CARDS/PARTNERS/CLASSES, such as 98/16/s60 or 98/all/s200 (c by cards, s by spread, file: the file's own groups)");
         let parts: Vec<&str> = text.split('/').collect();
         let [runouts, partners, classes] = parts[..] else { return Err(bad()) };
         let number = |s: &str| s.parse::<usize>().ok().filter(|&n| n > 0).ok_or_else(bad);
@@ -197,7 +199,9 @@ impl How {
             Some(("s", n)) => Some((Alike::Spread, number(n)?)),
             _ => return Err(bad()),
         };
-        Ok(How { runouts: number(runouts)?, partners: number(partners)?, classes })
+        // No partners asked for: every one.
+        let partners = if partners == "all" { 0 } else { number(partners)? };
+        Ok(How { runouts: number(runouts)?, partners, classes })
     }
 
     pub fn name(&self) -> String {
@@ -206,7 +210,8 @@ impl How {
             Some((Alike::Cards, n)) => format!("c{n}"),
             Some((Alike::Spread, n)) => format!("s{n}"),
         };
-        format!("{}/{}/{classes}", self.runouts, self.partners)
+        let partners = if self.partners == 0 { "all".into() } else { self.partners.to_string() };
+        format!("{}/{partners}/{classes}", self.runouts)
     }
 }
 
@@ -228,7 +233,7 @@ impl<B: Bucketer + Sync + Send> LeafWorker for TableBlueprint<B> {
     fn values(&self, how: &How, flop: &[Card], combos: [&[usize]; 2], ends: &[&State], choices: [usize; 2]) -> Values {
         values_by(self.game().bucketer(), how, flop, combos, ends, choices, |state| {
             let (node, at, _) = self.walk(&lbr::PublicState::new(state));
-            Rest::new(self, node?, &at)
+            Rest::with_real_chips(self, node?, &at, state)
         })
     }
 }
@@ -283,12 +288,23 @@ fn values_by<G: Bucketer + Sync>(
     });
     let sizes = [made[0].1, made[1].1];
     let classes = made.map(|m| m.0);
-    let tables = ends
+    let tables: Vec<_> = ends
         .par_iter()
         .enumerate()
         .map(|(i, state)| Some(pick(rest(state)?.table(&on, [&classes[0], &classes[1]], sizes, &draw, i as u64), choices)))
         .collect();
+    let lost = tables.iter().filter(|t| t.is_none()).count();
+    WORKED[0].fetch_add(tables.len() as u64, Relaxed);
+    WORKED[1].fetch_add(lost as u64, Relaxed);
     Values { classes, sizes, tables }
+}
+
+static WORKED: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
+
+/// How many ends of a round this program has worked out on the spot, and how many of them had betting the file can't follow
+/// (those are checked down).
+pub fn worked() -> [u64; 2] {
+    [0, 1].map(|i: usize| WORKED[i].load(Relaxed))
 }
 
 /// The pairs of versions that `choices` leaves of a table of all sixteen.
@@ -332,16 +348,50 @@ impl Rest {
         if (0..at.num_players()).filter(|&s| !at.is_folded(s)).count() != 2 {
             return None;
         }
-        let seats = pot_seats(at);
-        let (committed, pot) = (at.committed()[seats[0]] as f64, at.pot() as f64);
+        Some(Rest::from_ends(bp, |points, shares| {
+            let seats = pot_seats(at);
+            let (committed, pot) = (at.committed()[seats[0]] as f64, at.pot() as f64);
+            grow(bp, node, seats, points, &mut |net| {
+                shares.push(net.map(|x| ((x + committed) / pot) as f32));
+                shares.len() - 1
+            });
+        }))
+    }
+
+    /// [`Rest::new`] with the real hand's chips: the file's strategy as before, but every bet is the same share of the
+    /// real pot (all in stays all in), so the ends pay what the real pot and stacks pay. After a size the file doesn't know the
+    /// two differ. `real` is the real hand at the start of the same street.
+    pub fn with_real_chips<B: Bucketer + Sync>(bp: &TableBlueprint<B>, node: u32, at: &State, real: &State) -> Option<Rest> {
+        let street = at.street();
+        if bp.game().tree().node(node).street != street || real.street() != street || !matches!(street, Street::Turn | Street::River) {
+            return None;
+        }
+        let two = |s: &State| (0..s.num_players()).filter(|&x| !s.is_folded(x)).count() == 2;
+        if !two(at) || !two(real) {
+            return None;
+        }
+        Some(Rest::from_ends(bp, |points, shares| {
+            let seats = [pot_seats(at), pot_seats(real)];
+            let (start, pot) = (real.committed()[seats[1][0]] as f64, real.pot() as f64);
+            grow_real(bp, node, [at.clone(), real.clone()], seats, points, &mut |s| {
+                let (all, put) = (s.pot() as f64, s.committed()[seats[1][0]] as f64);
+                let share = |take: f64| ((take * all - put + start) / pot) as f32;
+                shares.push(match (s.is_folded(seats[1][0]), s.is_folded(seats[1][1])) {
+                    (true, _) => [share(0.0); 3],
+                    (_, true) => [share(1.0); 3],
+                    _ => [share(0.0), share(0.5), share(1.0)],
+                });
+                shares.len() - 1
+            });
+        }))
+    }
+
+    fn from_ends<B: Bucketer + Sync>(bp: &TableBlueprint<B>, ends: impl FnOnce(&mut Vec<Point>, &mut Vec<[f32; 3]>)) -> Rest {
         let mut points: Vec<Point> = Vec::new();
         let mut shares: Vec<[f32; 3]> = Vec::new();
-        grow(bp, node, seats, &mut points, &mut |net| {
-            shares.push(net.map(|x| ((x + committed) / pot) as f32));
-            shares.len() - 1
-        });
+        ends(&mut points, &mut shares);
         let groups = [bp.game().bucketer().num_buckets(Street::Turn), bp.game().bucketer().num_buckets(Street::River)];
-        Some(Rest::made(points, shares, groups, &|node, group, out| bp.strategy_into(node, group, out)))
+        Rest::made(points, shares, groups, &|node, group, out| bp.strategy_into(node, group, out))
     }
 
     /// The same for the outside bot's file, from the real hand at the start of the turn or the river.
@@ -639,6 +689,48 @@ impl Grown<'_> {
         }
         here
     }
+}
+
+/// [`grow`] along the real hand as well: `at` the file's hand and the real one. A real hand that is over ends the line there.
+fn grow_real<B: Bucketer + Sync>(
+    bp: &TableBlueprint<B>,
+    node: u32,
+    at: [State; 2],
+    seats: [[usize; 2]; 2],
+    points: &mut Vec<Point>,
+    end: &mut dyn FnMut(&State) -> usize,
+) -> usize {
+    let tree = bp.game().tree();
+    let n = *tree.node(node);
+    let here = points.len();
+    let [abs, real] = &at;
+    points.push(Point {
+        node,
+        player: usize::from(abs.current_player() != Some(seats[0][0])),
+        river: n.street == Street::River,
+        next: Vec::new(),
+    });
+    for (i, a) in tree.actions(node).collect::<Vec<_>>().into_iter().enumerate() {
+        let same = match a {
+            nlhe::Action::RaiseTo(x) => {
+                let seat = abs.current_player().expect("somebody acts");
+                let all_in = x >= abs.bets()[seat] + abs.stacks()[seat];
+                let over = |s: &State| (s.max_bet() as f64, (s.pot() + s.max_bet() - s.bets()[s.current_player().unwrap()]) as f64);
+                let ((bet, base), (real_bet, real_base)) = (over(abs), over(real));
+                nlhe::Action::RaiseTo(if all_in { u32::MAX } else { (real_bet + (x as f64 - bet) / base * real_base).round() as u32 })
+            }
+            a => a,
+        };
+        let (mut next, mut then) = (abs.clone(), real.clone());
+        next.apply(a).expect("the file's own move");
+        then.apply(crate::street::legalize(real, same)).expect("a legal move");
+        let to = match tree.next(node, i) {
+            TableNext::Node(c) if !then.is_terminal() => Ok(grow_real(bp, c, [next, then], seats, points, end)),
+            _ => Err(end(&then)),
+        };
+        points[here].next.push((kind(a), to));
+    }
+    here
 }
 
 /// One player's chances on one street with one group, by end and version.

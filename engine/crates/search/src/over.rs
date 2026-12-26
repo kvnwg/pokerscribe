@@ -23,6 +23,8 @@
 //! - `live=CARDS/PARTNERS/CLASSES`: how the ends of a searched flop get their values ([`crate::live`]), and `live-turn=` the same for a turn
 //!   that stops at the river card, as in a `search6:` name. Only on our own files and the outside bot's;
 //! - `iters=T/R`: the iteration caps of a turn and a river solve (default 300/1000);
+//! - `stop=SHARE`, `stop=FLOP/TURN`: the solves of the flop and the turn stop when a perfect opponent could win no more than this
+//!   share of the pot (default 0.01 and 0.02);
 //! - `blind=SHARE`: the blind share in the others' ranges (default none; the search page's choice is 0.2);
 //!   `blind=X/Y`: X for a player whose raises so far were all of sizes the strategy makes, Y after an odd one ([`oddness`]);
 //! - `odd=raise`: after an odd raise only that it was a raise is read, not how big ([`AnyRaise`]);
@@ -126,9 +128,13 @@ impl Named {
                     })
                 }
                 "iters" => {
-                    let caps = value.split_once('/').and_then(|(t, r)| Some((t.parse::<u32>().ok()?, r.parse::<u32>().ok()?)));
-                    (settings.turn_iterations, settings.river_iterations) =
-                        caps.filter(|&(t, r)| t > 0 && r > 0).ok_or_else(|| format!("iters={value}: two numbers, TURN/RIVER"))?;
+                    let caps: Option<Vec<u32>> = value.split('/').map(|n| n.parse().ok().filter(|&n| n > 0)).collect();
+                    let flop = settings.flop_iterations;
+                    (settings.flop_iterations, settings.turn_iterations, settings.river_iterations) = match caps.as_deref() {
+                        Some(&[t, r]) => (flop, t, r),
+                        Some(&[f, t, r]) => (f, t, r),
+                        _ => return Err(format!("iters={value}: TURN/RIVER or FLOP/TURN/RIVER, numbers of rounds")),
+                    };
                 }
                 "blind" => {
                     let (known, odd) = value.split_once('/').map_or((value, None), |(x, y)| (x, Some(y)));
@@ -145,9 +151,10 @@ impl Named {
                 }
                 "safe" => guess.safe = Some(value.parse().map_err(|_| format!("safe={value}: a share, such as 0.5"))?),
                 "menu" => menu = Some(value.to_string()),
+                "stop" => settings.read_stops(value)?,
                 "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
                 "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
-                _ => return Err(format!("{key}=: the options are streets, iters, blind, odd, safe, live, live-turn and menu")),
+                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, live, live-turn and menu")),
             }
         }
         let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
@@ -642,6 +649,10 @@ mod tests {
         assert_eq!((n.turn, n.menu.as_deref(), n.base.as_str()), (true, Some("six-lean"), "plcp:B?tables=D&x=1"));
         assert_eq!((n.settings.turn_iterations, n.settings.river_iterations, n.settings.blind), (100, 500, 0.2));
         let n = Named::parse("streets=river@call").unwrap();
+        let stops = |x: &str| Named::parse(&format!("streets=flop+turn+river&live=98/16/s60&{x}@call")).map(|n| (n.settings.flop_target, n.settings.turn_target, n.settings.flop_iterations, n.settings.turn_iterations));
+        assert_eq!(stops("stop=0.004&iters=500/600/700"), Ok((0.004, 0.004, 500, 600)));
+        assert_eq!(stops("stop=0.004/0.01"), Ok((0.004, 0.01, 400, 300)));
+        assert!(["stop=0", "stop=1", "stop=x", "stop=0.1/", "iters=1/2/3/4", "iters=0/2/3"].iter().all(|x| stops(x).is_err()));
         let gate = SixSettings::gate().two;
         assert_eq!((n.turn, n.menu, n.guess), (false, None, Guess::default()));
         assert_eq!((n.settings.turn_iterations, n.settings.river_iterations, n.settings.blind), (gate.turn_iterations, gate.river_iterations, 0.0));

@@ -38,11 +38,12 @@
 //!   pot of two ([`LeafChoice`]): both players (the gate's, as Pluribus; 16-lane tables) or
 //!   the searcher's opponent only (as Modicum; 7 lanes are enough, and 16-lane tables hold
 //!   those 7 bit for bit);
+//! - `stop=SHARE`, `stop=FLOP/TURN`: where the solves of the flop and the turn stop, in shares of the pot (default 0.01 and 0.02);
 //! - `live=CARDS/PARTNERS/CLASSES`: the flop's leaf values are worked out on the spot instead of read from
-//!   leaf tables ([`crate::live`]), such as `live=98/2/c200`: 98 turn and river cards, two partners a hand, 200 classes
+//!   leaf tables ([`crate::live`]), such as `live=98/16/s60`: 98 turn and river cards, 16 partners a hand (or `all`), 60 classes
 //!   of hands made for the flop (`file`: the file's own groups). It opens no leaf tables;
 //! - `live-turn=CARDS/PARTNERS/CLASSES`: the turn stops at the river card with leaf values worked out the same way,
-//!   such as `live-turn=48/16/c200` (48 are all river cards), instead of being solved to the end of the hand;
+//!   such as `live-turn=48/16/s60` (48 are all river cards), instead of being solved to the end of the hand;
 //! - `leaf-values=f32|f16`: how the leaf tables hold their values ([`LeafValues`]): as the
 //!   file holds them (the gate's) or rounded to 16-bit floats when read, half the memory;
 //! - `multi=off|average|final`: the pots of three or more ([`Multiway`]): Mark 3 plays them
@@ -245,6 +246,7 @@ impl Named {
                         two.river_iterations,
                     ) = (f, t, r);
                 }
+                "stop" => named.settings.two.read_stops(value)?,
                 "work" => {
                     named.settings.limit.work = streets(key, value, |s| match s {
                         "none" => Some(None),
@@ -329,7 +331,7 @@ impl Named {
                 _ => {
                     return Err(format!(
                         "{key}=: the options are tables, leaf, leaf-of, leaf-cells, read, map, iters, \
-                         work, min, flops, streets, cache, blind, leaf-choice, leaf-values, live, live-turn, multi, preflop, miters, mwork, \
+                         stop, work, min, flops, streets, cache, blind, leaf-choice, leaf-values, live, live-turn, multi, preflop, miters, mwork, \
                          mmin, mturn, mthreads, mcache, mfocus, mkeys, adapt (with book, env, \
                          l3, frozen, \
                          alias) and the preflop search's {}",
@@ -555,6 +557,9 @@ impl Named {
             ]
         {
             options.push(format!("iters={}/{}/{}", iters[0], iters[1], iters[2]));
+        }
+        if (two.flop_target, two.turn_target) != (gate.two.flop_target, gate.two.turn_target) {
+            options.push(format!("stop={}/{}", two.flop_target, two.turn_target));
         }
         let limit = &self.settings.limit;
         if limit.work != gate.limit.work {

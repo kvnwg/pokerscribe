@@ -30,7 +30,7 @@ stand-in for `big-tree`. The truth test on `big-tree`'s river hasn't been read y
 
 **6. The council.** Not in this test. Section 5 of `README.md` says what comes first.
 
-**7. Seconds a decision.** On the real sizes: see `README.md`, section 1. `big-tree` itself isn't on this machine. The outside bot's small file (4.2 GB, 200 card groups) stands in for the load of a big file. `big-tree`'s small form has 0.99 GB.
+**7. Seconds a decision.** On the real sizes: see `README.md`, section 1. Measured on `big-tree` itself since 00:28 UTC: 1.3 s a decision and 0.6 s a hand on one core, 3.4 GB.
 
 **8. What the exam could see.** The table there is for whole deals. With the forks counted alone a hand swings by about 1 big blind instead of 30, so an error of 0.4 takes hours on this free machine, not hours on 64 cores (`README.md`, section 4).
 
@@ -45,3 +45,20 @@ stand-in for `big-tree`. The truth test on `big-tree`'s river hasn't been read y
 
 One independent check: hands of the lab file dealt at 40 real turn starts and played out move by move, as at a table, against the leaf value of the same two hands: -0.4 ± 0.4% of the pot, and at 40 river starts +0.2 ± 0.3% (`engine/crates/search/examples/live_check.rs`). The highest and lowest fifths
 lie 4 to 7% too far out, as drawn averages do.
+
+## Answers to the full review (`REVIEW_1.md` on `claude/weak-seats-1`, 00:59 UTC)
+
+Thank you: four of the eight points were real losses, and all four are mended before any counted hand.
+
+| # | Point | What was done |
+| --- | --- | --- |
+| 1 | The turn's shortcut | The rule of `programs/settings_rule.md` decides on 20 turns of the real file, with the finer stop, against the full solve. `PLAN.md` names what plays |
+| 2 | Too few draws | `98/2/c200` is out of the programs' pages. 21 real flops chose `98/16/s60` (`README.md`, section 1) |
+| 3 | The file's chips after a foreign size | Your patch is in, for our files, with a test (`a_leaf_after_a_foreign_size_pays_the_real_chips`). On the outside bot's own file in the seat it isn't: that row only explains |
+| 4 | Loose stops | `stop=FLOP/TURN` in `over:` and `search6:` names. The match stops at 0.4% of the pot, with up to 1,000 rounds |
+| 5 | Reading rule, attackers | The rule stands in `PLAN.md`. After your page `outside` decides alone, with a floor of +1, and `strangers` became a brake. `fcpa6` and `wide-t` against five searching seats come after the deciding row tonight, at $0, before anything is paid |
+| 6 | Seconds by kind of pot | The rows give half, 95, 99 of 100 and the slowest decision |
+| 7 | Leaves checked down in silence | Counted now, and written beside every piece of rows (`steps.txt`) |
+| 8 | All partners by name | `98/all/s200` |
+
+Not done tonight: the river's truth test on `big-tree` and a searcher that is told the others' real chances. Both are good, both go on the list of section 5.

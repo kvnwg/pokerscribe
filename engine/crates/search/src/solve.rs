@@ -90,15 +90,25 @@ pub struct Settings {
     /// ([`crate::grow`], `blind=grow:START:WEIGHT`). `None` (the default): off, bit for bit.
     pub grow: Option<crate::grow::Grow>,
     /// The flop's leaf values are worked out on the spot instead of read from leaf tables
-    /// ([`crate::live`], `live=98/2/c200` in a `search6:` name): the solve asks [`Extras::live`]. `None` (the
+    /// ([`crate::live`], `live=98/16/s60` in a `search6:` name): the solve asks [`Extras::live`]. `None` (the
     /// default): off, bit for bit. A strategy change, off until judged. Read by [`crate::six`] alone.
     pub live: Option<crate::live::How>,
     /// The turn stops at the river card, with leaf values worked out on the spot, instead of going to the end of the
-    /// hand (`live-turn=48/16/c200`). `None` (the default): off, bit for bit. A strategy change, off until judged.
+    /// hand (`live-turn=48/16/s60`). `None` (the default): off, bit for bit. A strategy change, off until judged.
     pub live_turn: Option<crate::live::How>,
 }
 
 impl Settings {
+    /// Reads `stop=X` or `stop=FLOP/TURN`: where the solves of the flop and the turn stop, as shares of the pot
+    /// that a perfect opponent could still win ([`Settings::flop_target`], [`Settings::turn_target`]).
+    pub fn read_stops(&mut self, value: &str) -> Result<(), String> {
+        let bad = || format!("stop={value}: a share of the pot such as 0.004, or two, FLOP/TURN");
+        let share = |s: &str| s.parse::<f64>().ok().filter(|&x| x > 0.0 && x < 1.0).ok_or_else(bad);
+        let (flop, turn) = value.split_once('/').unwrap_or((value, value));
+        (self.flop_target, self.turn_target) = (share(flop)?, share(turn)?);
+        Ok(())
+    }
+
     /// A blind share is 0 (none) or a share strictly between 0 and 1.
     pub fn check_blind(&self) -> Result<(), String> {
         if self.blind == 0.0 || (self.blind > 0.0 && self.blind < 1.0) {

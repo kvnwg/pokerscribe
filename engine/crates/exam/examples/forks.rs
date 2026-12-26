@@ -90,7 +90,13 @@ fn main() -> Result<(), String> {
             let from = Instant::now();
             let row = job.row(n)?;
             println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": row.arms.iter().map(arm).collect::<Vec<_>>(), "each": row.each.iter().map(|x| x.iter().map(|h| h.map(short)).collect::<Vec<_>>()).collect::<Vec<_>>()}));
-            Ok(())
+            Ok::<(), String>(())
         })
-    })
+    })?;
+    // Leaf values on the spot: the ends whose betting the file can't follow are checked down.
+    let [ends, lost] = search::live::worked();
+    if ends > 0 {
+        eprintln!("leaves worked out on the spot: {ends}, checked down because the file can't follow: {lost}");
+    }
+    Ok(())
 }
