@@ -60,11 +60,14 @@ def last(out, x):
 
 def main(what, outs):
     each = [{p: against(o, *p) for p in PAIRS} for o in outs]; names = list(each[0][PAIRS[0]])
-    d = {p: {k: over([e[p][k] for e in each]) for k in names} for p in PAIRS}
+    # `six` was stopped on purpose on a machine or two: `five` minus `six` is over the machines that have it, and decides nothing.
+    have = lambda p, k: [e[p][k] for e in each if e[p][k] is not None or p != ("five", "six")]
+    d = {p: {k: over(have(p, k)) if have(p, k) else None for k in names} for p in PAIRS}
     print(f"{len(outs)} machines\n\n| | " + " | ".join(f"{a} minus {b}" for a, b in PAIRS) + " |\n| --- |" + " --- |" * len(PAIRS))
     for k in names:
         if any(d[p][k] for p in PAIRS): print(f"| {k.replace('  ', '&nbsp;&nbsp;')} | " + " | ".join(show(d[p][k]) for p in PAIRS) + " |")
-    print("\nMillion rounds in 160 minutes: " + "; ".join(f"{os.path.basename(os.path.dirname(os.path.abspath(o)))}: " + ", ".join(f"{x} {last(o, x) or 0:.1f}" for x in ("mwi", "wide", "six", "five")[:3 + (TREE == "five")]) for o in outs))
+    print("\nMillion rounds in 160 minutes: " + "; ".join(f"{os.path.basename(os.path.dirname(os.path.abspath(o)))}: " + ", ".join(f"{x} {last(o, x):.1f}" for x in ("mwi", "wide", "six", "five") if last(o, x)) for o in outs))
+    if TREE == "five": print(f"five minus six: over {sum(e['five', 'six']['among strangers'] is not None for e in each)} of the machines")
     if what == "one": return
     print(f"\nMachine by machine, {TREE} minus wide:"); [print(f"  {k}: " + ", ".join(show(e[PAIRS[0]][k]) for e in each)) for k in ("among strangers", "weak tables")]
     today = d[TREE, "mwi"]; print(f"\n{TREE} against today's tree at each weak kind (what the exam holds a file against; no point of the rule):")

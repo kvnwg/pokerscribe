@@ -62,6 +62,13 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 - **Its rule is the one above, word for word, with `five` in place of `six`:** five points, against `wide`. Read once by `TREE=five decide.py read`, when all three machines are through.
 - **What the habits can show for `five`, said before any row:** it knows the re-raise of 2 pots and not the open to 6. To `five` an open to 6 is as foreign as to today's tree, and both read it alike. So `open=6+three=5` asks almost the same as `three=5` alone, and I expect about the same gap. **If `five` holds point 5, that speaks for the re-raise only.** It says nothing about what an answer to large opens would be worth: that hole stays as open as today, and `GAIN.md` measures it.
 
+**Changed at 09:22 UTC on 26 December, after the quick test and before a row of either long test was opened: `five` goes first** (the manager, 09:17).
+
+- **Machine 4 stops `six`** (its training had begun again at 08:49 after a restart) and trains `five` at once. **Machines 2 and 3** finish training `six`. If the manager sends the second command, they train and play `five` next, and the games of `six` come after that.
+- **`five`'s rule doesn't change:** three machines, the same deals, one reading.
+- **`six` then has two machines, and its rule asks for three. So its long test gets no answer,** its figures are only shown. The quick test has already taken it out.
+- **`six-nearest` has two machines too.** If it holds the four points there, machine 4 trains `six` after all, and then come the fresh cards as written below. It can't step in on two.
+
 **Which tree is proposed, in this order:**
 
 1. **`six`,** if it holds all five points, has no weak kind under -1 against today's tree, and the quick test doesn't take the 6 out.
@@ -83,8 +90,8 @@ Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. T
 | wide-T wins more | **-64 ± 6** | **-41 ± 6** | -82 ± 7 |
 
 - **Step 1: `six` is 15 errors behind `five` at the weak tables. The 6 goes out.** Step 2: `five` isn't behind `rich`. **`five` stays.**
-- **So `six` as it stands can't be proposed any more, whatever its long test says.** `five_long.sh` starts on every machine as soon as `six_long.sh` is through there.
-- **The long test of `six` should still finish,** it has under 90 minutes left. `six-nearest` keeps its way in: if the 6 costs so much because ordinary raises to 3 or 4 are read as a 6, that reading may give most of it back. `readings.sh quick` says so in about 25 minutes.
+- **So `six` as it stands can't be proposed any more, whatever its long test says.** `five` goes first now (above).
+- **`six` still finishes its training on machines 2 and 3.** `six-nearest` keeps its way in: if the 6 costs so much because ordinary raises to 3 or 4 are read as a 6, that reading may give most of it back. `readings.sh quick` says so in about 25 minutes.
 - **What the 6 is good for is real too:** the attacker who holds the whole file and bets any size wins 64 ± 6 less when the file knows the 6. That is the price of leaving it out, and the hole for a large first raise stays open.
 - **The re-raise of 2 pots costs nothing that shows,** and wide-T wins 41 ± 6 less with it.
 - Shown, no rule: against today's tree `five` holds four of the first test's five points. It is ahead by 3.0 errors among strangers, but at `third` only by 1.1 (2 asked).
@@ -142,6 +149,10 @@ sleep 30; tail -3 ~/six-long.txt      # says "build", or what is missing
 ```
 git pull --no-rebase --no-edit origin claude/shared-tree-1
 M=3 setsid nohup bash docs/research/runs/shared_tree/five_long.sh > ~/five-long.txt 2>&1 < /dev/null &
+# machine 4, now: it stops six_long.sh by itself, whatever that does, and trains `five`
+STOP_SIX=now M=4 setsid nohup bash docs/research/runs/shared_tree/five_long.sh > ~/five-long.txt 2>&1 < /dev/null &
+# machines 2 and 3, may be started now: it waits for the end of six's training, stops six_long.sh before its games, trains and plays `five`, then lets six_long.sh play
+STOP_SIX=trained M=2 setsid nohup bash docs/research/runs/shared_tree/five_long.sh > ~/five-long.txt 2>&1 < /dev/null &
 sleep 30; tail -3 ~/five-long.txt     # says "train five", or what is missing
 ```
 

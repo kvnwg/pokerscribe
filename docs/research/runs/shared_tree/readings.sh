@@ -33,7 +33,7 @@ stop() { log "$1 FAILED: $(tail -c 300 "$2" 2>/dev/null)"; save "$1 failed"; exi
 no() { echo "$1"; exit 1; }
 { [ -s "$DONE" ] && grep -q "machine $M finished" "$STEPS"; } || [ -n "${TINY:-}" ] || no "the test itself isn't finished: $DONE, and 'machine $M finished' in $STEPS"
 for f in "$SIX" "$X/lean-1.bps" "$X/third-1.bps" "$K/done" "$BIN/search" "$BIN/examples/arms"; do [ -s "$f" ] || no "missing: $f"; done
-runs=$(pgrep -af '^([^ ]*/)?bash ([^ ]*/)?(run|six|six_long|longer|second_lab|learners)\.sh|^[^ ]*/(examples/(practise|arms|hands_lab|moves)|release/search|bin/search) ' | head -2 | cut -c1-150)
+runs=$(pgrep -af '^([^ ]*/)?bash ([^ ]*/)?(run|six|six_long|five_long|longer|second_lab|learners)\.sh|^[^ ]*/(examples/(practise|arms|hands_lab|moves)|release/search|bin/search) ' | head -2 | cut -c1-150)
 [ -z "$runs" ] || [ -n "${TINY:-}" ] || no "something else of a lab still runs here: $runs"
 ours() { echo "blueprint:$1?tables=$2&read=$PLAIN${3:-}&map=1"; }     # file, card tables, more rules
 LEAN=$(ours "$X/lean-1.bps" "$S60"); THIRD=$(ours "$X/third-1.bps" "$S60")

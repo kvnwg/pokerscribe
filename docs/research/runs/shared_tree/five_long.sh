@@ -2,6 +2,8 @@
 # The second main test of DECIDE.md: the shared tree `five` (`six` without the first raise to 6), 160 minutes with 36 card groups, against `wide` and today's tree.
 # It is six_long.sh for the other tree, on the same machines and the same deals. ONE training, then the games. $0, 4 cores, about 3 hours and 20 minutes.
 #   M=3 bash docs/research/runs/shared_tree/five_long.sh       as root, on machine 2, 3 or 4 once six_long.sh has said "finished", from the same checkout after a pull
+#   STOP_SIX=now M=4 bash ...      `six` isn't wanted on this machine any more: six_long.sh is stopped here, whatever it does, and `five` trains at once
+#   STOP_SIX=trained M=2 bash ...  waits until six_long.sh has trained `six`, stops it before its games, trains and plays `five`, and lets six_long.sh play its games at the end
 # It takes six_long.sh's programs and its proof that they play the old hands, so nothing is built and nothing is proved twice. It writes only into $LAB/longer/five.
 # Nothing else may run beside it: the training goes by the clock. The same command goes on after a stop (a training that was cut off starts again).
 # The lines go to the branch claude/next-tree-lines-$M, folder shared_tree/lines/five-$M. NOPUSH=1 keeps them here. M=0 with TINY=1 is a trial.
@@ -25,9 +27,26 @@ no() { echo "$2" > "$W/no.txt"; stop "$1" "$W/no.txt"; }
 
 # 1. Is everything here, and is there room?
 [ "$(id -u)" = 0 ] || no "the start" "run it as root"
+[ -s "$SIX/out/check.txt" ] || no "the start" "six_long.sh has no proof here: its programs, its proof and its old rows are needed"
+BIN="$SIX/target/release"
+six_runs() { pgrep -f '^([^ ]*/)?bash ([^ ]*/)?six_long\.sh'; }        # the script, and below its programs: they are the only ones in that folder
+six_works() { pgrep -f "^$BIN/(examples/(practise|arms)|search) "; }
+if grep -q "machine $M finished" "$SIX/steps.txt" 2> /dev/null || [ -s "$W/six-stopped" ]; then :; else
+  case ${STOP_SIX:-} in now|trained) ;; *) no "the start" "six_long.sh isn't finished here. STOP_SIX=now or STOP_SIX=trained says that it needn't be";; esac
+  if [ "$STOP_SIX" = trained ]; then
+    log "waits until six is trained"
+    until [ -s "$SIX/out/train-six.jsonl" ] && ! pgrep -f "^$BIN/examples/practise " > /dev/null; do
+      six_runs > /dev/null || [ -s "$SIX/out/train-six.jsonl" ] || no "the start" "six_long.sh doesn't run here and six isn't trained"; sleep 5; done
+    for i in $(seq 24); do six_works > /dev/null || ! six_runs > /dev/null || sleep 5; done       # it pushes its training first
+  fi
+  p=$(six_runs) && kill $p; sleep 1; p=$(six_works) && kill $p
+  for i in $(seq 60); do six_runs > /dev/null || six_works > /dev/null || break; sleep 1; done
+  ! six_runs > /dev/null && ! six_works > /dev/null || no "the start" "six_long.sh doesn't stop"
+  sleep 10      # its 12 GB come back
+  echo "$STOP_SIX" > "$W/six-stopped"; log "six_long.sh was stopped here on purpose, by the word STOP_SIX=$STOP_SIX: $([ -s "$SIX/out/train-six.jsonl" ] && echo "six is trained, its games come after five's" || echo "no file of six from this machine")"
+fi
 runs=$(pgrep -af '^([^ ]*/)?bash ([^ ]*/)?(second_lab|two_files|run|longer|learners|six|six_long|readings|habits|gain)\.sh|^[^ ]*/(examples/(practise|arms|room|strike|planner|lone|warm|hands_lab|moves|forks)|release/search) ' | grep -v "^$$ " | head -2 | cut -c1-150)
 [ -z "$runs" ] || [ -n "${TINY:-}" ] || no "the start" "something else of a lab still runs here: $runs"
-{ grep -q "machine $M finished" "$SIX/steps.txt" && [ -s "$SIX/out/check.txt" ]; } 2> /dev/null || no "the start" "six_long.sh isn't finished here: its programs, its proof and its rows are needed"
 TABLES="five-b in-b five-third in-third five-lean in-lean five-odd folk formula amateur learned"
 need="$LAB/files/lean-1.bps $LAB/files/third-1.bps $LAB/tables/k60s/done $LAB/b/B-small.plcp $LAB/b/buckets-200 $K/done $L/files/wide-160.bps $L/files/mwi-160.bps"
 for x in wide mwi; do for t in $TABLES; do need="$need $SIX/out/$t-final-$x.jsonl"; done; need="$need $SIX/out/fcpa6-$x.csv $SIX/out/wide-t-$x.csv $SIX/out/train-$x.jsonl"; done
@@ -35,6 +54,9 @@ for f in $need; do [ -s "$f" ] || no "the files it needs" "missing: $f"; done
 [ "$(cat "$K"/{flop,river,turn}.abs | sha256sum | cut -d" " -f1)" = "$(cat "$OLD/k36.sha256")" ] || no "the card tables" "$K isn't what the longer look trained with"
 space=$(df --output=avail -B1000000000 "$W" | tail -1 | tr -d ' ')
 if [ ! -s "$O/train-five.jsonl" ]; then
+  if [ "$space" -lt 13 ] && [ "$(cat "$W/six-stopped" 2> /dev/null)" = now ] && [ ! -s "$SIX/out/train-six.jsonl" ]; then      # what a training that was stopped left on the way
+    rm -f "${SIX:?}"/files/six-{40,80}.bps; space=$(df --output=avail -B1000000000 "$W" | tail -1 | tr -d ' '); log "the unfinished six's files on the way are deleted, $space GB of disk now"
+  fi
   [ "$space" -ge 6 ] || no "the disk" "$space GB free, 6 needed, 13 with the files on the way. Nothing reads these any more: $L/files/{mwi,wide}-{40,80}.bps"
   [ "$space" -ge 13 ] && export FILES_AT="40=$((LONG / 4)),80=$((LONG / 2))" || log "only $space GB of disk: no files on the way, so no curve"
   left=$(awk '/^MemAvailable/ {printf "%d", $2 / 976563}' /proc/meminfo); [ "$left" -ge 13 ] || [ -n "${TINY:-}" ] || no "the memory" "$left GB free, 13 needed: something else runs"
@@ -49,7 +71,6 @@ squeeze() { # as in longer.sh: pages that are nearly all zeros are squeezed, and
 squeeze > "$W/squeeze.txt" 2>&1 || stop "memory that squeezes" "$W/squeeze.txt"
 
 # 2. The programs are six_long.sh's, and nothing has changed since it proved that they play the longer look's hands.
-BIN="$SIX/target/release"
 for f in "$BIN/search" "$BIN/examples/arms" "$BIN/examples/practise" "$L/files/wide-160.bps" "$L/files/mwi-160.bps"; do [ "$f" -ot "$SIX/out/check.txt" ] || no "the proof" "$f is newer than six_long.sh's proof"; done
 ours() { echo "blueprint:$1?tables=$2&$R&map=1"; }
 B="plcp:$LAB/b/B-small.plcp?tables=$LAB/b/buckets-200"; LEAN=$(ours "$LAB/files/lean-1.bps" "$LAB/tables/k60s"); THIRD=$(ours "$LAB/files/third-1.bps" "$LAB/tables/k60s")
@@ -93,3 +114,4 @@ if [ -s "$F/five-40.bps" ] && [ ! -s "$O/learned-curve-five.jsonl" ]; then
   tables "$O" curve-five $CURVE 0 $SESSIONS 50000 "${arms#;}"
 fi
 log "machine $M finished, five long"; save "five long, the end"
+if [ "$(cat "$W/six-stopped" 2> /dev/null)" = trained ] && ! grep -q "machine $M finished" "$SIX/steps.txt"; then exec env M="$M" LAB="$LAB" bash "$D/six_long.sh"; fi      # the games of `six`
