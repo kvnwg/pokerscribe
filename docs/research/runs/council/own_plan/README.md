@@ -1,6 +1,6 @@
 # Two changes to the council, in one test: the fifth plan, and a new gate for raises
 
-**The answer: not read yet, but for the price.** By equal safety the fifth plan is judged at a price of **0.09** a hand, the new gate at **0.06**, as today's bot (section "1. The price"). The rest of this page is the plan, written on 26 December 2026 before any counted hand. $0, offline, our own programs only. It adopts nothing, changes no gate of the exam, and no bot plays otherwise unless its name asks for it.
+**The answer so far (26 December 2026, 13:20 UTC): the fifth plan stops here; the new gate isn't read yet.** By equal safety the fifth plan is judged at a price of 0.09 a hand, and there it loses **1.09 ± 0.46** bb/100 to today's bot (mean of `formula` and `amateur`; section "The first look"). The plan itself works at `formula`, but its higher price costs more than it brings. The new gate is judged at 0.06, today's price, when all tables are played. The rest of this page is the plan, written on 26 December 2026 before any counted hand. $0, offline, our own programs only. It adopts nothing, changes no gate of the exam, and no bot plays otherwise unless its name asks for it.
 
 **Two forms are judged, each alone against today's council, on the same cards:**
 
@@ -20,6 +20,8 @@ It does so only before the first three cards are on the table, because that is w
 The second change: when our book says "call" and we have a good hand, a raise is sometimes better. Today every single helper has to say yes to that. If one says no, we only call. In old rows we saw that many of those raises would have won. So now it's enough if the helpers say yes on average.
 
 Two questions, for each change: do we win more that way? And can somebody who knows all this fool us more easily?
+
+**What came out for the first change:** our own book in the picture does help a little. But a clever cheat could then fool us a tiny bit more, so our rule says the council must pay more for each hand it plays. Then it plays less often, and we win less than before. So we leave the first change out. The second one is still being played.
 
 ## Why
 
@@ -219,6 +221,31 @@ His best plan on paper over 300 hands, in bb/100, with the upper 95% bound that 
 Both are close calls at 0.06. The bounds lie 0.35 above and 0.07 under the bar, and that is far less than the test can tell apart: all three councils are about equally easy to fool. The rule was fixed before, so it decides, and the closeness is said here so that nobody reads "safer" or "less safe" into it. What the fifth plan's higher price costs it is in its figures at the tables, which are played at 0.09 too.
 
 (Two machines wrote the file of the councils' notes, `odds.txt`, with the same 40,000 lines in another order, because several threads write it. The reader makes the same of both.)
+
+## The first look, read once (26 December 2026, 13:20 UTC): the fifth plan stops here
+
+`formula` and `amateur`, 400 sessions of 300 hands each, all paired. The fifth plan at its price of 0.09 less today's bot at 0.06, priced, bb/100:
+
+| | `formula` | `amateur` | **Mean** | The rule |
+| --- | --- | --- | --- | --- |
+| **The fifth plan at 0.09** | -0.67 ± 0.55 | -1.52 ± 0.74 | **-1.09 ± 0.46** | below 0: **it stops here** |
+
+**It is parked with this page.** Nothing is said here about the new gate: it has no look, and the other tables are still played for it.
+
+**Why it loses: the price, not the plan** (looked at after the answer; it decides nothing). The same form at the other prices, less today's bot at 0.06:
+
+| | `formula` | `amateur` | Mean |
+| --- | --- | --- | --- |
+| at 0.06, today's price | +1.45 ± 0.41 | -0.10 ± 0.64 | +0.68 ± 0.38 |
+| at 0.09 | -0.67 ± 0.55 | -1.52 ± 0.74 | -1.09 ± 0.46 |
+| at 0.13 | -3.01 ± 0.67 | -1.80 ± 0.81 | -2.41 ± 0.52 |
+
+- **The plan does what it was built for.** At today's price it wins 1.45 ± 0.41 at `formula`, the table where the folded hands were found, and nothing at `amateur`. That is as the finding had said.
+- **But a dearer council plays less often,** and that costs 1.8 from 0.06 to 0.09, more than the plan brings.
+- **So its end hung on a close call.** At 0.06 the attacker's bound was 14.27 with the bar at 13.92 (section "1. The price"). At 0.06 it would have come past this look. It would not have been a pass: 1.8 errors on two tables, where 2.5 are asked on four.
+- **A price in between doesn't save it either.** On paper the bound is 14.19 at 0.065 and 12.22 at 0.07, so 0.07 would be as safe as today's bot. No hand was played at 0.07. On a straight line between the two prices that were, the plan would be about 0.1 ahead there: nothing.
+
+What would be a new question, and not this one: a safer way to pay for the fifth plan, or many more deals for the attackers' part. It would need its own rule and fresh cards. Nobody has started it.
 
 ## What each choice may cost (safeguard 1)
 
