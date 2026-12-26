@@ -1,5 +1,37 @@
 # The dry run of the one tree's training ($0, 26 December 2026, 06:51 to 07:46 UTC)
 
+**This page is `six`'s run, and `six` is out since 09:10 UTC** (`../README.md`, top). The runs with `wide` and with `five` are done on another machine since 10:45 UTC, so that the finer-cards test here goes on without a break:
+
+## The dry runs on another machine: the commands
+
+$0. 4 cores, 12 GB of free memory, 28 GB of free disk, Rust, git and python3 (no package). Nothing locked is needed: every file is made there. As the lab's machines, from a checkout with `claude/next-tree-1` in it (a fresh clone of the branch, or merged into your own), nothing changed under `engine` and `tools`:
+
+```
+git fetch -q origin claude/next-tree-1 && git merge --no-edit FETCH_HEAD
+setsid nohup bash docs/research/runs/next_tree/one_tree/dry_run/elsewhere.sh ~/one-tree-dry > ~/one-tree-dry.txt 2>&1 < /dev/null &
+tail -3 ~/one-tree-dry/reports/steps.txt
+```
+
+`elsewhere.sh` does it all in this order, and stops at the first fault with `FAILED` and the reason. The same command goes on where it stopped.
+
+| Step | What it runs | Passed if `reports/steps.txt` says | And the report says | Time, estimated |
+| --- | --- | --- | --- | --- |
+| 1 | Builds the trainer from the commit, card tables with 5 groups | `BUILT` | The script compares the tables with those of the runs before, by sha256 | 5 minutes |
+| 2 | `rehearse.py` with `wide`, a Spot stop, an empty disk, a last file that doesn't get through at first | `WIDE PASSED` | `report-wide.json`: `outcome.end` is `trained`, `points.at` is 160000, 300000, 440000, `share` is null, there is an `outage` | 35 |
+| 3 | `after.sh`: the small form, the exam's tables, BR6 | `AFTER PASSED` | `after-wide.txt` ends with `AFTER: PASSED` | 15 |
+| 4 | `start.py` with `five` on the real trainer | `FIVE-START PASSED` | `start-five.json`: `places` is 425336075, `resumed_at` 40000 | 5 |
+| 5 | `rehearse.py` with `five`, as step 2 | `FIVE PASSED`, then `THE END` | `report-five.json`: as `wide`'s, but `share` is `spr13` | 35 |
+
+**The first try stopped at step 1 (10:47 UTC), and that was the script's fault, not the kit's:** it asked `abstraction-build check` as well, which also tests how finely single hands are told apart. Tables with only 5 groups can't pass that (7 of 20 checks fail, here too). The tables themselves were the right ones. Mended at 10:49 UTC.
+
+**The second try stopped in step 2 (10:53 UTC), and that was the rehearsal's numbers, not the kit:** the other machine trains 5,617 rounds a second with these small tables, about three times as many as this one, so the 20 seconds in which the speed is read ended behind the first file (74,003 rounds, the file stood at 60,000). Now the three files stand at 160,000, 300,000 and 440,000, for `wide` and for `five`. The same report found that a rehearsal that fails left its trainer running. It now takes its programs with it, with a test. Mended at 10:57 UTC. **Step 1 isn't done again:** the same command goes on with step 2.
+
+**Step 4 has passed here at 10:49 UTC as well,** in 140 seconds: 425,336,075 places, gone on at round 40,000 in a folder with only the bucket's files (`start-five.json`). My first version of `start.py` gave the trainer an empty list of files to write, and it refused; that is mended too.
+
+**The kit closes after step 4.** Step 5 is the whole run that `LAUNCH.md` asks for before a launch with `five`. It was planned for the afternoon here; there it is done sooner.
+
+**Where the reports go:** the folder `~/one-tree-dry/reports` (small texts), into `docs/research/runs/next_tree/one_tree/dry_run/reports/` of your own branch, please once after step 4 and once at the end. After a `FAILED` right away. Then `~/one-tree-dry` can go.
+
 **Passed with `six`, from start to end, on the second try.** The first try found a real fault, which would have cost the whole training after a Spot stop (below). It is mended and tested.
 
 The whole job ran on the real engine (`claude/shared-tree-1`, commit 4354ad421) under the real cloud supervisor, in a container with 4 threads. The program was built from the very bytes that `tools/cloud` uploads, with its command.

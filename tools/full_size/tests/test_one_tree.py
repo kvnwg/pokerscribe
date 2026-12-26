@@ -7,6 +7,8 @@ import os
 import shutil
 import subprocess
 import sys
+import time
+from types import SimpleNamespace
 
 import pytest
 
@@ -18,8 +20,7 @@ from tools.full_size import one_tree as MC
 from tools.full_size.tests import test_weak_seats as W
 
 FOLDER = os.path.dirname(MC.FORM)
-SIX = {"form": "six", "reading": "a page"}
-FORMS = [{**SIX, "form": x} for x in ("six", "wide")]
+FIVE, SIX, WIDE = FORMS = [{"form": x, "reading": "a page"} for x in ("five", "six", "wide")]
 AT = N.LENGTH["short"]["at"]
 each = pytest.mark.parametrize("f", FORMS, ids=lambda f: f["form"])
 
@@ -41,7 +42,7 @@ def chosen(tmp_path, monkeypatch, f):
 
 @pytest.fixture
 def machine(tmp_path, monkeypatch):
-    chosen(tmp_path, monkeypatch, SIX)
+    chosen(tmp_path, monkeypatch, FIVE)
     return Machine(str(tmp_path))
 
 
@@ -49,7 +50,7 @@ def machine(tmp_path, monkeypatch):
 def trees(tmp_path, monkeypatch):
     """The lab's page, as it has to be."""
     path = tmp_path / "trees.txt"
-    path.write_text(f"mwi own six-mwi\nsix spr13 {MC.SIX}\nwide own {N.WIDE}\n")
+    path.write_text(f"mwi own six-mwi\nsix spr13 {MC.SIX}\nfive spr13 {MC.FIVE}\nwide own {N.WIDE}\n")
     monkeypatch.setattr(MC, "TREES", str(path))
     return path
 
@@ -67,7 +68,7 @@ def prepare():
 def test_it_is_the_next_trees_training_but_for_the_tree_and_what_hangs_on_it(f):
     x, new, old = MC.FORMS[f["form"]], MC.plan(f), N.plan({"form": "wide", "length": "short", "reading": "a page"})
     a, b = new["training"]["trainer"], old["training"]["trainer"]
-    assert a["spec"].pop("share", None) == {"six": "spr13", "wide": None}[f["form"]] and "share" not in b["spec"]
+    assert a["spec"].pop("share", None) == {"five": "spr13", "six": "spr13", "wide": None}[f["form"]] and "share" not in b["spec"]
     assert a["spec"].pop("menu") == "spec:" + x["menu"] and b["spec"].pop("menu") == "spec:" + N.WIDE
     assert a["spec"]["training"].pop("seed") == 1319721 and b["spec"]["training"].pop("seed")
     assert (a.pop("every_minutes"), b.pop("every_minutes")) == (x["every"], 50.0)
@@ -79,11 +80,11 @@ def test_it_is_the_next_trees_training_but_for_the_tree_and_what_hangs_on_it(f):
 
 def test_wide_is_the_next_trees_own_kit_again():
     """The last fallback: the same menu, places, machine, time and price as in ../full_size, which had its dry run and two readers."""
-    a, b = MC.plan(FORMS[1]), N.plan({"form": "wide", "length": "short", "reading": "a page"})
+    a, b = MC.plan(WIDE), N.plan({"form": "wide", "length": "short", "reading": "a page"})
     assert {k: v for k, v in a["training"].items() if k != "trainer"} == {k: v for k, v in b["training"].items() if k != "trainer"}
-    assert (a["memory"], a["match_threads"], a["slots"]) == (b["memory"], b["match_threads"], b["slots"]) and MC.cap(FORMS[1]) == N.LENGTH["short"]["cap"]
+    assert (a["memory"], a["match_threads"], a["slots"]) == (b["memory"], b["match_threads"], b["slots"]) and MC.cap(WIDE) == N.LENGTH["short"]["cap"]
     old = cloud.load(os.path.join(MC.K.RUNS, "next_tree", "full_size", "cloud-next-tree-1.env.example"), environ={}, require_file=True)
-    for k, v in MC.env(FORMS[1]).items():
+    for k, v in MC.env(WIDE).items():
         assert k in ("BUDGET_USD", "CHECKPOINT_GB") or str(old.values[k]) == str(type(old.values[k])(v)), k
 
 
@@ -93,6 +94,11 @@ def test_six_has_the_sizes_that_the_page_says():
     assert set(a) == {x.split("=")[0] for x in N.WIDE.split(" ")}
     assert a == {**a, "pre_hu": "2.5x+1.5l,6x+1.5l," + raises, "pre_mw": "2.5x+1.5l,6x+1.5l," + raises, "open_sb": "3x+1.5l,6x+1.5l,a", "limp": "merged",
                  "flop_hu": "0.33,0.5,0.75,1,1.5,a/0.75,a/a"}
+    # `five` is the same without the first raise to 6, and nothing else.
+    b = dict(x.split("=", 1) for x in MC.FIVE.split(" "))
+    assert b == {**a, "pre_hu": "2.5x+1.5l," + raises, "pre_mw": "2.5x+1.5l," + raises, "open_sb": "3x+1.5l,a"}
+    x, y = ({k: v for k, v in MC.FORMS[z].items() if k not in ("menu", "checkpoint", "files", "memory")} for z in ("five", "six"))
+    assert x == y       # and it has the limits, the machine and the cap that `six` had
 
 
 def test_the_places_are_the_engines_own_count():
@@ -100,9 +106,9 @@ def test_the_places_are_the_engines_own_count():
     with open(os.path.join(FOLDER, "counts.txt")) as x:
         said = {line.split(" ")[0]: json.loads(line[line.index("["):]) for line in x if "[" in line and not line.startswith("#")}
     assert {k: tuple(v) for k, v in said.items()} == MC.ACTIONS
-    want = {"six": 6012835315, "wide": 11379723991}
+    want = {"five": 5496955745, "six": 6012835315, "wide": 11379723991}
     assert {f["form"]: MC.plan(f)["training"]["places"] for f in FORMS} == want == {k: MC.places(k) for k in MC.FORMS}
-    assert {k: MC.places(k, 5) for k in MC.FORMS} == {"six": 604380640, "wide": 487469371}       # the dry runs' trees
+    assert {k: MC.places(k, 5) for k in MC.FORMS} == {"five": 425336075, "six": 604380640, "wide": 487469371}       # the dry runs' trees
 
 
 def test_the_committed_config_is_the_plan():
@@ -116,16 +122,16 @@ def test_no_launch_without_a_form_that_a_reading_chose_and_the_labs_own_tree(tre
     for f in ({"form": None, "reading": None}, {**SIX, "reading": None}):
         with pytest.raises(SystemExit, match="isn't chosen yet"):
             MC.launch(f)
-    with pytest.raises(SystemExit, match="a form out of six, wide"):
+    with pytest.raises(SystemExit, match="a form out of five, six, wide"):
         MC.launch({**SIX, "form": "lean"})
     whole = trees.read_text()
-    for wrong in (whole.replace("6x+1.5l", "5x+1.5l"), whole.replace("six spr13", "six own")):
+    for wrong in (whole.replace("five spr13 pre_hu=2.5x", "five spr13 pre_hu=2x"), whole.replace("five spr13", "five own"), whole.replace("six ", "seven ").replace("five ", "six ")):
         trees.write_text(wrong)
-        with pytest.raises(SystemExit, match="has no `six` with this kit's sharing and menu"):
-            MC.launch(SIX)
+        with pytest.raises(SystemExit, match="has no `five` with this kit's sharing and menu"):
+            MC.launch(FIVE)
     trees.unlink()
     with pytest.raises(SystemExit, match="the lab read another tree"):
-        MC.launch(SIX)
+        MC.launch(FIVE)
 
 
 def test_a_tree_that_stands_on_the_labs_page_is_this_kits():
@@ -168,9 +174,9 @@ def test_the_whole_run(tmp_path, monkeypatch, f):
 
 @each
 def test_a_trainer_with_another_tree_is_stopped_before_it_trains(tmp_path, monkeypatch, f):
-    """The other forms, big-tree's tree, and the same menu with a copy for every line: 13.2 billion places for `six`."""
+    """The other forms, big-tree's tree, and the same menu with a copy for every line: 13.2 billion places for `six`, 11.2 for `five` (12.1 as BR6 trains it)."""
     chosen(tmp_path, monkeypatch, f)
-    others = {MC.places(k) for k in MC.FORMS if k != f["form"]} | {8250834215} | {"six": {13210000000}, "wide": {5810000000}}[f["form"]]
+    others = {MC.places(k) for k in MC.FORMS if k != f["form"]} | {8250834215} | {"five": {11206732145, 12135781745}, "six": {13210000000}, "wide": {5810000000}}[f["form"]]
     for i, n in enumerate(sorted(others)):
         os.mkdir(tmp_path / str(i))
         machine = Machine(str(tmp_path / str(i)))
@@ -216,6 +222,69 @@ def test_the_form_goes_in_once_a_reading_is_named_and_the_settings_pass(steps, f
     assert "stop" in steps.STEPS.settings(steps.conf)       # never written over
 
 
+@pytest.fixture
+def made(steps, monkeypatch):
+    """Both trees' settings, made ahead. The bucket has what the config names, and nothing is changed in the checkout, whatever this one looks like."""
+    steps.dirty = ""
+    monkeypatch.setattr(steps.STEPS.b, "subprocess", SimpleNamespace(run=lambda *_, **__: SimpleNamespace(stdout=steps.dirty)))
+    monkeypatch.setattr(type(steps.STEPS), "holds", staticmethod(lambda env, run, file, size: size in (16501669795, 5881958700)))
+    said = steps.ahead(steps.conf)
+    assert said.count("sources match; the bucket has R4 and big-tree") == 2 and said.endswith("Nothing is chosen and nothing is launched")
+    assert "tree `five`" in said and "cap $6.50" in said and "tree `wide`" in said and "cap $7.50" in said
+    return steps
+
+
+@pytest.mark.parametrize("f", [FIVE, WIDE], ids=lambda f: f["form"])
+def test_both_are_made_ahead_and_one_word_chooses(made, f):
+    name, x, path = f["form"], MC.FORMS[f["form"]], os.path.join(made.conf, "cloud-one-tree-1.env")
+    assert not os.path.exists(path) and MC.form()["form"] is None        # the repo's own form stays as it is
+    assert made.ahead(made.conf)            # again, after a pull
+    assert made.choose(name, "a page", made.conf) == f"CHOSEN: {MC.say(f)}, cap ${x['cap']:.2f}, from a page"
+    s = cloud.load(path, environ={}, require_file=True)
+    assert s.problems(for_launch=False) == [] and (s.RUN_NAME, s.PROJECT, s.BUCKET, float(s.BUDGET_USD)) == ("one-tree-1", "p", "bucket-b", x["cap"])
+    assert {k: str(s.values[k]) for k in MC.env(f)} == {k: str(type(s.values[k])(v)) for k, v in MC.env(f).items()}
+    assert s.TRAINER_CONFIG == os.path.join(made.conf, "one-tree-1-launch.json") and json.load(open(s.TRAINER_CONFIG)) == MC.launch(f)
+    for again in (lambda: made.ahead(made.conf), lambda: made.choose("five", "a page", made.conf)):
+        with pytest.raises(SystemExit, match="Stop"):
+            again()
+    assert MC.FORM.endswith("form.json") and MC.form()["form"] is None and made.STEPS.b.PLAN == "one-tree-full.json"
+
+
+def test_choosing_stops_with_an_error_so_that_the_launch_behind_it_doesnt_run(made, monkeypatch):
+    path = os.path.join(made.conf, "one-tree-1-wide", "cloud-one-tree-1.env")
+    with open(path) as x:
+        good = x.read()
+    for word, page, match in (("six", "a page", "one of five, wide"), ("wide", " ", "one of five, wide")):
+        with pytest.raises(SystemExit, match=match):
+            made.choose(word, page, made.conf)
+    for a, b, match in (("BUDGET_USD=7.50", "BUDGET_USD=7.60", "another cap"), ("SPOT_PRICE_PER_HOUR=1.714176", "SPOT_PRICE_PER_HOUR=1.75", "more than .1.74"),
+                        ("DISK_SIZE_GB=500", "DISK_SIZE_GB=400", "another cap, machine or disk")):
+        assert good.count(a) == 1
+        with open(path, "w") as x:
+            x.write(good.replace(a, b))
+        with pytest.raises(SystemExit, match=match):
+            made.choose("wide", "a page", made.conf)
+    with open(path, "w") as x:
+        x.write(good.replace("SPOT_PRICE_PER_HOUR=1.714176", "SPOT_PRICE_PER_HOUR=1.73"))      # today's price, still under the limit
+    made.dirty = " M tools/full_size/job.py"
+    with pytest.raises(SystemExit, match="the code has changed"):
+        made.choose("wide", "a page", made.conf)
+    made.dirty = ""
+    with monkeypatch.context() as m, pytest.raises(SystemExit, match="the code has changed"):
+        m.setattr(MC.K.MC, "commit", lambda: "1" * 40)      # a pull after `ahead`
+        made.choose("wide", "a page", made.conf)
+    assert not os.path.exists(os.path.join(made.conf, "cloud-one-tree-1.env"))
+    assert made.choose("wide", "a page", made.conf).startswith("CHOSEN: the tree `wide`")
+
+
+def test_without_the_bucket_or_the_trees_nothing_is_ready(steps, monkeypatch):
+    with pytest.raises(SystemExit, match="`ahead` comes first"):
+        steps.choose("five", "a page", steps.conf)
+    monkeypatch.setattr(type(steps.STEPS), "holds", staticmethod(lambda *_: False))
+    with pytest.raises(SystemExit, match="five: NOT READY.*ISN'T IN THE BUCKET"):
+        steps.ahead(steps.conf)
+
+
 def test_a_line_that_the_settings_lack_is_no_quiet_loss(steps):
     path = os.path.join(steps.STEPS.b.HERE, "cloud-one-tree-1.env.example")
     with open(path) as x:
@@ -237,12 +306,12 @@ def settings(f, tmp_path):
 
 def test_the_committed_settings_are_the_first_forms(tmp_path):
     s = cloud.load(os.path.join(FOLDER, "cloud-one-tree-1.env.example"), environ={}, require_file=True)
-    assert s.values == {**settings(SIX, tmp_path).values} and MC.FIRST == "six"
+    assert s.values == {**settings(FIVE, tmp_path).values} and MC.FIRST == "five"
 
 
 def test_the_bucket_gets_everything_that_a_new_machine_needs(tmp_path):
     """The first dry run (26 December 2026): a shared tree's saved state is refused without the trainer's groups.json, and it wasn't uploaded."""
-    assert {"log.jsonl", "stages.jsonl", "groups.json", "one-tree-*.bps", "s1b-bp2-*"} == set(settings(SIX, tmp_path).artifact_patterns)
+    assert {"log.jsonl", "stages.jsonl", "groups.json", "one-tree-*.bps", "s1b-bp2-*"} == set(settings(FIVE, tmp_path).artifact_patterns)
 
 
 @each
@@ -260,11 +329,11 @@ def test_the_disk_and_the_memory_hold_it(tmp_path, f):
     assert c["memory"]["reserve_gb"] > 2 * places / 1e9 + fetched           # the three files, mapped
 
 
-# Of big-tree's rounds a second, one_tree/README.md, "Time and price". `wide` made 0.61 to 0.75 in the longer look's four pairs.
-SPEED = {"six": 0.69, "wide": 0.70}
+# Of big-tree's rounds a second, one_tree/README.md, "Time and price". `five` made 1.05 times `six`'s rounds on the same three machines. `wide` made 0.61 to 0.75 in the longer look's four pairs.
+SPEED = {"five": 0.72, "six": 0.69, "wide": 0.70}
 DEAREST = {"c4a-highcpu-64": 1.50, "c4a-standard-64": 1.74}         # what LAUNCH.md, step 4, lets through
 # Minutes before the last training is over: the build and the files, four starts of the trainer, two files with their matches and three files' attacks.
-BEFORE = {"six": 19 + 19 + 14 + 11, "wide": 19 + 27 + 9 + 7.5}
+BEFORE = {"five": 19 + 18 + 14 + 11, "six": 19 + 19 + 14 + 11, "wide": 19 + 27 + 9 + 7.5}
 
 
 @each
@@ -288,7 +357,7 @@ def test_the_time_and_the_price(tmp_path, f):
 @pytest.mark.parametrize("how, status", [("saves", 75), ("deaf", -9)])
 def test_a_trainer_that_hangs_is_ended_and_the_next_start_goes_on(machine, how, status):
     machine.cfg["training"]["quiet"] = 1
-    env = {"FAKE_PLACES": MC.places("six"), "FAKE_TIES": W.TIES, "FAKE_HANG": how}
+    env = {"FAKE_PLACES": MC.places("five"), "FAKE_TIES": W.TIES, "FAKE_HANG": how}
     r = machine.run(**env)
     assert r.returncode == 1 and f"the trainer exited with status {status}" in r.err and "SIGTERM" in r.err and ("SIGKILL" in r.err) == (how == "deaf")
     r = machine.run(**env)          # the supervisor's next start
@@ -300,7 +369,7 @@ def test_a_trainer_that_hangs_is_ended_and_the_next_start_goes_on(machine, how, 
 def test_a_trainer_that_waits_for_room_isnt_ended(machine):
     # It says so every minute (train.rs, wait_for_room), and an hour is the longest it waits: more than the quarter of an hour without a word.
     machine.cfg["training"]["quiet"] = 1
-    r = machine.run(FAKE_PLACES=MC.places("six"), FAKE_TIES=W.TIES, FAKE_HANG="waits")
+    r = machine.run(FAKE_PLACES=MC.places("five"), FAKE_TIES=W.TIES, FAKE_HANG="waits")
     assert r.returncode == 0 and "has said nothing" not in r.err, r.err
     assert machine.read("summary")["outcome"]["end"] == "trained"
 
@@ -334,3 +403,31 @@ def test_the_exams_chance_follows_the_lead_that_is_left_and_the_worst_weak_kind(
     monkeypatch.setattr(sys, "argv", ["chances.py", "strangers=+0.30±0.16", *wide[1:], "repeats=60"])
     C.main()
     assert "FAILS" in capsys.readouterr().out
+
+
+def test_a_rehearsal_that_fails_takes_its_programs_with_it():
+    """On 26 December 2026 the trainer of a failed dry run went on beside the next try, on a machine with room for one."""
+    code = """
+import subprocess, sys
+from tools.full_size import rehearsal
+r = rehearsal.Rehearsal.__new__(rehearsal.Rehearsal)
+r.started = [subprocess.Popen(["bash", "-c", "sleep 300 & echo $!; wait"], stdout=subprocess.PIPE, text=True)]
+print(r.started[0].stdout.readline().strip(), flush=True)
+def fault():
+    raise AssertionError("the speed test ran past the first file")
+r.steps = fault
+try:
+    r.run()
+except AssertionError:
+    r.started[0].wait(timeout=20)
+    sys.exit(0)
+sys.exit(1)
+"""
+    got = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, cwd=kit.ROOT, timeout=60)
+    assert got.returncode == 0, got.stderr
+    child = f"/proc/{int(got.stdout)}/stat"
+    for _ in range(100):        # gone, or a dead entry that nobody has collected yet
+        if not os.path.exists(child) or open(child).read().rsplit(")", 1)[1].split()[0] == "Z":
+            return
+        time.sleep(0.1)
+    raise AssertionError("the trainer's stand-in is still running")

@@ -60,6 +60,11 @@ mod pokerscribe_engine {
     #[pymodule_export]
     const MAX_PLAYERS: usize = nlhe::MAX_PLAYERS;
 
+    /// What the app's play table can count on (`app/play/game.py`, `tools/play`). It goes up by one when the table can't do with an
+    /// older module. 2: the reading rule `tiny-first`, which our best bot's name has since 26 December 2026.
+    #[pymodule_export]
+    const PLAY_TABLE: u32 = 2;
+
     /// The best possible hand rank (a royal flush). The worst is 1.
     #[pymodule_export]
     const MAX_RANK: u16 = eval::DISTINCT_RANKS;

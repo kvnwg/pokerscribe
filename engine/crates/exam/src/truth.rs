@@ -327,7 +327,7 @@ impl Job {
         let (mine, _) = said(start, HERO, &hands, file);
         // The hands that search is told and those it is scored on come from two sets of draws.
         let asked = |set: u64| Weak::new(agent.clone(), self.draws, mix(mix(self.seed, 0x7472_7574 + set), deal));
-        let (told, real) = (asked(0), asked(1));
+        let (first, real) = (asked(0), asked(1));
         let ((theirs_told, a), (theirs, b)) = match &self.five {
             Five::Strong(s) => {
                 let x = said(start, other, &hands, s);
@@ -335,7 +335,7 @@ impl Job {
             }
             Five::Weak(_) => {
                 let of = |w: &Weak| reach(start, other, &hands, &|before, action, now| w.chances(before, action, &hands.list, now));
-                (of(&told), of(&real))
+                (of(&first), of(&real))
             }
         };
         let mut given = TableRanges::uniform(start.num_players());
@@ -362,7 +362,7 @@ impl Job {
         if !self.reads.is_empty() {
             let own = |before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]| match &self.five {
                 Five::Strong(s) => s.action_prob_for_range(before, action, hands, out),
-                Five::Weak(_) => out.copy_from_slice(&told.chances(before, action, hands, &vec![1.0; hands.len()])),
+                Five::Weak(_) => out.copy_from_slice(&first.chances(before, action, hands, &vec![1.0; hands.len()])),
             };
             let mut theirs = reads::Moves::of(start, other, &self.over, &own, &self.library);
             if let Some(solver) = self.solver.as_ref().filter(|_| self.reads.iter().any(|r| r.needs(By::Solve))) {

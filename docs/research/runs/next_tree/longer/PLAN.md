@@ -38,7 +38,7 @@
 
 ## The test that is left: 60 card groups for both *(plan, 05:49 UTC, 26 December, before it started)*
 
-The same script on machine 1, the same seeds and cards, only `G=60`. $0, about 7 hours. **It runs since 07:49 UTC and is done at about 15:15 UTC** (more than two hours later than planned: the kit's dry run needed the same four cores, and this training goes by the clock. Between its two trainings the dry run with `wide` gets the machine for about 45 minutes). It has no rule and closes nothing. It says how far tonight's yes can be trusted at full size:
+The same script on machine 1, the same seeds and cards, only `G=60`. $0, about 7 hours. **It runs since 07:49 UTC and is done at about 14:40 UTC** (later than planned: the kit's first dry run needed the same four cores before it, and this training goes by the clock. The dry run with `wide` was to come between its two trainings. Another machine does that since 10:45). It has no rule and closes nothing. It says how far tonight's yes can be trusted at full size:
 
 | The lead among strangers at 60 groups | What it means |
 | --- | --- |
@@ -49,8 +49,39 @@ The same script on machine 1, the same seeds and cards, only `G=60`. $0, about 7
 - **Its error is about 0.22:** one pair, cards 0.10 and the trainings' luck 0.2. With three more machines it would be 0.11: `M=2 G=60 W=$LAB/longer-60 setsid nohup bash docs/research/runs/next_tree/longer/longer.sh > ~/night60.txt 2>&1 < /dev/null &` after a `git pull` (M = 2, 3 or 4, 38 GB of disk). **That is the manager's to decide.**
 - **It reads a little low for the bigger tree:** with 60 groups each group gets fewer rounds, and the bigger tree is the one that still gains at the end (+0.20 ± 0.12 from 80 to 160 minutes, today's +0.06 ± 0.12). It also needs about 17 GB, so some of its pages are squeezed.
 - **What I expect:** 0.9 to 1.2.
-- **It is a condition for the launch** (`../one_tree/README.md`, 4 and 5): under 0.5, no launch. It is read together with machine 3, which plays the same test (`claude/shared-tree-lines-3`), and the error stands beside the figure. My tests ran beside its first training from 08:01 to 08:07 and from 08:36 to 08:43 UTC and cost it at most 1.2 of about 95 million rounds. That speaks for `wide`, by about 1%.
+- **It is a condition for the launch** (`../one_tree/README.md`, 4 and 5): under 0.5, no launch. It is read together with machine 3, which plays the same test (`claude/shared-tree-lines-3`), and the error stands beside the figure. My tests ran beside its first training from 08:01 to 08:07 and from 08:36 to 08:43 UTC, and the count of `five` at 09:26 for a minute. Together that cost it at most 1.3 of about 95 million rounds, with the tries of the memory's repair 1.9. That speaks for `wide`, by about 2%.
 - **It also answers at equal memory:** today's tree with 60 groups against the bigger one with 36, both after 160 minutes, on the same cards. That figure is there at about 11:10 UTC.
+
+### The memory: machine 3's `wide` was killed after 30 minutes, and the repair *(09:52 UTC, 26 December)*
+
+**What happened** (`lines/60-3/wide-first-try-kernel.txt` on `claude/shared-tree-lines-3`). `wide` with 60 card groups is larger than its limit of 12 GB, as planned, and the rest goes into compressed swap. It stood at the limit for 7 minutes, and then the kernel killed it, with 1.2 of 28 GB of the swap in use. Every page counted as "just used" at that moment, four threads asked for room at once, and the kernel found nothing to move out and gave up. Huge pages have no part in it: there were none.
+
+**Seen again here in 4 seconds** with a small program that fills memory the same way (`hold_try.c`: 800 MB of limit, growing to 1.5 GB).
+
+**The repair is `hold.sh`,** a small program beside the training:
+
+- Once a second it looks how close the training is to its limit. From 98% on it moves pages out itself, down to 96%. So the training never stands at the limit.
+- If it does all the same, it waits for a second instead of being killed.
+- The limit is 13 GB instead of 12. The machine had 3.7 GB of room when it was killed.
+
+**Tried:** the same small program, twice, goes through to its end with it (40 and 30 seconds, 1.5 and 1.8 million pages brought back, every page checked). It had to wait 2 and 5 times: each of those would have been a kill. The program asks for pages 25 times as fast as the trainer did. It also took over my own running training for 9 seconds and left it alone.
+
+**Not tried:** `wide` itself for 160 minutes. I expect it to end at about 16 GB, 13 in memory and 3 squeezed into a good 1 GB, with about 1.4 GB of room left. The trainer writes its file early if less than 0.7 GB is left, and that shows in its line (`"full":true`).
+
+**Machine 3, now. Nothing has to be stopped, and the minutes since 09:45 count:**
+
+```
+cd YOUR/CHECKOUT && git fetch -q origin claude/next-tree-1 && git show FETCH_HEAD:docs/research/runs/next_tree/longer/hold.sh > ~/hold.sh
+setsid nohup bash ~/hold.sh > ~/hold.txt 2>&1 < /dev/null &
+sleep 8; cat ~/hold.txt        # "holds .../training at 13000000000 bytes"
+```
+
+If the training has died before that: start it again as before, and then the same lines. It waits for the training. Every five minutes `~/hold.txt` says how often it moved pages out and how often the training waited. Please push it with the lines.
+
+- **What doesn't change:** minutes, threads, seeds, cards, the reading rule. `mwi` never met its limit (10.9 GB at the end), so today's tree is as it was.
+- **Does squeezing slow `wide` down?** In the first try it didn't show: 10,600 rounds a second in the seven minutes at the limit, 10,000 in the ten before. If it does later, that is a handicap for `wide`, and its rounds will stand beside `mwi`'s here (with 36 groups it made 0.61 to 0.75 of them).
+- **50 card groups for both** would have been the way out if nothing held. It isn't needed, and it would have said less about 200.
+- **On this machine** `hold.sh` waits for `wide`'s training (about 11:00 UTC). My three tries took about 0.6 million rounds from `mwi` here (09:48 to 09:50), 1.9 of about 95 million with the earlier ones.
 
 ## How the look ran
 

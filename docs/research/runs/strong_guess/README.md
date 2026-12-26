@@ -14,6 +14,7 @@
 - **What I got wrong:** I expected about +0.5 at the amateurs' table again. That figure of the first seed was luck.
 - **The price:** an attacker who knows exactly how we play wins 0.8 ± 0.2 bb/100 more with 5% than with 20% from the hands the outside bot really has, and up to 2.9 ± 0.5 from hands our file hardly expects. `known=0.01` itself gives him 17 (the table of holes below).
 - **How far it carries:** a lab file with 20 card groups in the seat, not big-tree, and the river search alone, without the council. The size at the outside bot's table is small, and if 5% were no better, this seed alone would show 2.2 errors about once in 75 times.
+- **Afterwards, under the council on `big-tree` (the manager, 10:35 UTC): no.** There 5% is 0.23 ± 0.04 behind 20% at `learned`, and +0.09 ± 0.02 and +0.04 ± 0.03 at the other two (`../council_river/README.md`). The exam's bot plays with the council, so it keeps 20%.
 
 ## The split of `known=0.01`
 

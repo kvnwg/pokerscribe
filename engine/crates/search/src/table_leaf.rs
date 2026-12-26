@@ -56,6 +56,8 @@ use crate::leaf::{
     biased, kind, lane_bias, Deal, LeafGame, LeafGroups, LeafPlan, Representative, Start,
     MAX_EDGES, MAX_LANES,
 };
+use crate::preflop::CLASSES;
+use crate::shares::{Board, Ends, Row};
 use crate::street::pot_seats;
 
 /// An edge's target is an index into the ends, not a decision point.
@@ -349,6 +351,49 @@ impl<'a, B: Bucketer + Sync> TableLeaves<'a, B> {
             .binary_search_by_key(&node, |l| l.node)
             .unwrap_or_else(|_| panic!("node {node} is not a leaf of a pot of two"));
         &self.leaves[i]
+    }
+
+    pub(crate) fn blueprint_bucketer(&self) -> &B {
+        self.deal.blueprint
+    }
+
+    /// Every end of the betting from the leaf `node` on one board, with both players' chances to come there with each of their hands
+    /// ([`crate::shares`]), and what the first player takes home in pots of the leaf.
+    pub(crate) fn ends_on(&self, node: u32, board: &Board, out: &mut Ends) {
+        let all = [0, 1].map(|p: usize| board.ways[p].map(|w| if w > 0.0 { 1.0 } else { 0.0 }));
+        let leaf = self.leaf(node);
+        self.ends_from(leaf.root, board, &all, out);
+        for x in out.lost.iter_mut().chain(&mut out.won) {
+            *x = ((f64::from(*x) + leaf.committed) / leaf.pot) as f32;
+        }
+    }
+
+    fn ends_from(&self, local: u32, board: &Board, come: &[Row; 2], out: &mut Ends) {
+        let n = self.nodes[local as usize];
+        let (k, slot) = (n.len as usize, n.slot as usize);
+        let buckets = &board.buckets[n.street as usize][slot];
+        let mut chances = [[0f32; CLASSES]; MAX_EDGES];
+        let (mut probs, mut any) = ([0f64; MAX_EDGES], [false; MAX_EDGES]);
+        for class in (0..CLASSES).filter(|&c| come[slot][c] > 0.0) {
+            self.bp.strategy_into(n.node, buckets[class], &mut probs[..k]);
+            for (a, &p) in probs[..k].iter().enumerate().filter(|x| *x.1 > 0.0) {
+                chances[a][class] = come[slot][class] * p as f32;
+                any[a] = true;
+            }
+        }
+        for (a, e) in self.edges[n.first as usize..n.first as usize + k].iter().enumerate().filter(|x| any[x.0]) {
+            let mut next = *come;
+            next[slot] = chances[a];
+            if e.next & END == 0 {
+                self.ends_from(e.next, board, &next, out);
+                continue;
+            }
+            let [lost, _, won] = self.ends[(e.next & !END) as usize];
+            out.first.push(next[1]);
+            out.second.push(next[0]);
+            out.lost.push(lost as f32);
+            out.won.push(won as f32);
+        }
     }
 
     /// The out-of-position player's net chips over the hand, in each lane, from the subtree
