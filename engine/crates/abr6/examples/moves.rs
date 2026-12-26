@@ -2,7 +2,11 @@
 //!
 //! ```text
 //! moves --policy FILE --against 'blueprint:FILE?read=...' [--tables DIR] --seed N [--sessions 100] [--hands 1000] [--threads 4]
+//!       [--five NAME] [--out ROWS.csv]
 //! ```
+//!
+//! `--five`: the agent of `search::agents` that sits in the five other seats instead of the target, for example the file with a council. The target still says which
+//! sizes the `menu` grid has. `--out`: a row a session with what the learner won, bb/100.
 //!
 //! It plays as it learned (sampled) against five of the target. Two tables:
 //! - **by hand**: hands sorted by the learner's first bet or raise in them (none: what it did instead), how often, and what they brought, in big blinds for 100 of
@@ -53,7 +57,8 @@ fn main() -> Result<(), String> {
     let policy = Mlp::load(Path::new(&get("policy")?))?;
     let grid = Grid::named(&policy.grid.clone().ok_or("the policy names no grid")?, false)?;
     let against = target(&get("against")?, flags.get("tables").map(Path::new), Load::Read)?;
-    let five = vec![lbr6::strategy_agent("target", as_shared(&against)); 5];
+    let other = flags.get("five").map_or_else(|| Ok(lbr6::strategy_agent("target", as_shared(&against))), |name| search::agents::agent(name, 0, &nlhe::Rake::NONE))?;
+    let five = vec![other; 5];
     let learner = agent("ABR6", Arc::new(policy), grid, against, Pick::Sample);
     let config = SessionConfig {
         hands: num("hands", 1000)? as u32,
@@ -89,6 +94,10 @@ fn main() -> Result<(), String> {
         }
     };
     let rows = play_sessions(&config, &[learner], &|_| five.clone(), &seen).map_err(|e| e.to_string())?;
+    if let Some(out) = flags.get("out") {
+        let text: String = rows.iter().map(|r| format!("{},{:.4},{}\n", r.session, r.bb_per_100[0], r.illegal[0])).collect();
+        std::fs::write(out, format!("session,learner,illegal\n{text}")).map_err(|e| format!("{out}: {e}"))?;
+    }
     let hands = (config.sessions * u64::from(config.hands)) as f64;
     let mean = rows.iter().map(|r| r.bb_per_100[0]).sum::<f64>() / rows.len() as f64;
     let var = rows.iter().map(|r| (r.bb_per_100[0] - mean).powi(2)).sum::<f64>() / (rows.len().max(2) - 1) as f64;

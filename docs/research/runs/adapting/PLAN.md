@@ -16,6 +16,7 @@ ABR6, repaired (T3, `../s0/abr6/PREREG_FIX.md`), learns only by playing: it sees
 - **How it is judged:** its play is frozen and plays 50,000 deals from all six seats (300,000 hands), the same deals for every point. The two short budgets play the first 10,000 of them, because they are far from zero. All-in equity. It plays as it learned, with its mix of moves (sampled); the end of each run also with its likeliest move only (greedy).
 - **What learning costs:** what it won or lost in all hands of its training, the tries included. That is what our bot earns from such an opponent meanwhile.
 - **What is read:** the curve, the first of the four budgets at which the winnings are over 0 by 2.5 errors, and from which number of hands the learner has won back what it paid. The error is the larger of two: between trainings, or by deal.
+- **Added at 03:45 UTC, before it ran, step F: the same learners against the whole best bot.** The learner that had 100,000 hands and the one that had 10 million (many sizes, the first seed of each) sit against five of the best bot, council and all, and on the same cards against five of the file alone: 40 sessions of 1,000 hands each, new cards. Their play is frozen and was learned from the file, not from the bot with the council, so a loss of ours that gets smaller here may grow again if somebody learns from the whole bot. Read: what they win from each, and the difference, by session. Why it was added: their purses had shown by then that many sizes win a lot, and the question is about the bot that plays, not about its file.
 - **Settings of the short budgets:** how many hands an update takes is chosen on practice seeds against the lab file only. For 1 and 10 million it is T3's own (4,096). The rest is T3's.
   - **Chosen at 03:06 UTC, before any short run against `big-tree`:** 256 hands an update for the budget of 10,000, and 1,024 for 100,000, the best mean of the two sorts of bets. Practice, four trainings each, 5,000 deals, bb/100 from five of the lab file:
 
@@ -28,7 +29,7 @@ ABR6, repaired (T3, `../s0/abr6/PREREG_FIX.md`), learns only by playing: it sees
 
     4,096 is slow for 100,000 hands, so it may be slow for a million too. That stays as planned: the figures are floors.
 
-**What it can't tell.** The file alone sits there, without the council. The council only leaves the file against players who look weak and have paid for it, but what a trained learner wins from the whole bot is not measured by this. A figure is a floor: a better learner wins more. Nobody human starts from random moves, so the first thousands of hands say more about the program than about people.
+**What it can't tell.** Except in step F the file alone sits there, without the council. A figure is a floor: a better learner wins more. Nobody human starts from random moves, so the first thousands of hands say more about the program than about people.
 
 ## Part 2: ordinary people who learn
 
@@ -76,10 +77,10 @@ The folk (invented people made from 1,664 real ones, `engine/crates/folk`), with
 | Choice | What it may cost | What shows it |
 | --- | --- | --- |
 | Two trainings for 10 million hands | The error between trainings is itself unsure | Both values are printed |
-| Our file without the council in part 1 | The whole bot might lose a little more or less | Said on the page |
+| Our file without the council in part 1 | The whole bot might lose more or less | Step F, for learners that learned from the file |
 | Four habits, one way of learning | The loss from cleverer people is larger | Step E, part 1 and the attackers |
 | All five learn at once | One learner alone might get further | Not measured |
 
 ## Seeds
 
-The block 1,319,241 to 1,319,280, `adapting` in `seeds.json`: trainings 1,319,241 to 1,319,248, the evaluation's deals 1,319,249; cards of steps A and B 1,319,250 (A from session 0, its short sessions from 10,000, B from 100,000), C 1,319,251, D 1,319,252, E 1,319,253. What a learner does (`engine/crates/abr6/examples/moves.rs`, 100 sessions of 1,000 hands, a description that decides nothing, added at 03:10 UTC): 1,319,254. Practice, never counted: 1,319,276 to 1,319,280. People: the folk's tuning people of 1,317,857, for practice 1,317,858. The sealed people stay shut.
+The block 1,319,241 to 1,319,280, `adapting` in `seeds.json`: trainings 1,319,241 to 1,319,248, the evaluation's deals 1,319,249; cards of steps A and B 1,319,250 (A from session 0, its short sessions from 10,000, B from 100,000), C 1,319,251, D 1,319,252, E 1,319,253. What a learner does (`engine/crates/abr6/examples/moves.rs`, 100 sessions of 1,000 hands, a description that decides nothing, added at 03:10 UTC): 1,319,254. Step F: 1,319,255. Practice, never counted: 1,319,276 to 1,319,280. People: the folk's tuning people of 1,317,857, for practice 1,317,858. The sealed people stay shut.
