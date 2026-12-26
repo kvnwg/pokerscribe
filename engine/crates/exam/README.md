@@ -356,6 +356,10 @@ cargo run --release -p exam --example forks -- --plain blueprint:A.bps --arms se
 `--detail 1` adds a line with every fork by itself: where it was, and which moves the bot put in the place of which (`docs/research/runs/anchored/programs/where.py` reads it).
 The truth test (`exam::truth`, `examples/truth.rs`) takes searchers after `told`: they know the others' real chances of every hand, so a rule can be tried with a perfect guess.
 
+**Hands from somewhere else** (`exam::recorded`, `examples/real_strong.rs`): hands with every card known, seen through our own eyes. The council looks on behind each
+chair and never plays, our guess of a player's cards is scored against the real ones, and a file's chances against the moves really made. `deal` writes the same kind
+of hands from a table of ours, to compare. Rules, tables and how to run it: `docs/research/runs/real_strong/README.md`.
+
 ## The hole finder
 
 `src/holes.rs` and `examples/holes.rs`: what a perfect opponent wins from a bot, and from its file, at real rivers and turns of two players. For bots that think, against which BR6 can't be trained.

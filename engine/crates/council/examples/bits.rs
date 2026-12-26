@@ -490,7 +490,8 @@ fn main() {
             let moods = moods_of(&pasts, ids);
             (0..s.num_players()).for_each(|seat| reading.feel(seat, &moods[seat]));
             for seat in (0..s.num_players()).filter(|&p| p != us) {
-                notes[ids[seat] as usize - 1].add(&ours, &reading, s, us, seat);
+                let up = s.active_mask().count_ones() >= 2 && !s.is_folded(seat);
+                notes[ids[seat] as usize - 1].add(&ours, &reading, s, us, seat, up);
             }
             note(&others, &hands[n], &moods, us, &mut more);
             lived(&mut pasts, &hands[n]);

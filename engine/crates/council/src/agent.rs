@@ -983,23 +983,24 @@ impl Player for Seated {
                 let library = self.council.library();
                 let notes = self.notes.entry(id).or_insert_with(|| self.council.nothing_known());
                 let moods = notes.past.moods();
+                let up = view.shown(seat).is_some();
                 self.reading.feel(seat, &moods);
                 match self.council.options.loudest {
-                    Some(loudest) => notes.add_capped(library, &self.reading, &s, view.seat(), seat, loudest),
-                    None => notes.add(library, &self.reading, &s, view.seat(), seat),
+                    Some(loudest) => notes.add_capped(library, &self.reading, &s, view.seat(), seat, up, loudest),
+                    None => notes.add(library, &self.reading, &s, view.seat(), seat, up),
                 }
-                notes.add_second([&self.reading, &self.by_second], &s, view.seat(), seat);
+                notes.add_second([&self.reading, &self.by_second], &s, view.seat(), seat, up);
                 if self.council.asks_people() {
                     notes.lived(&s, seat);
                 }
                 notes.hands += self.council.counts_hands() as u32;
                 if let Some(way) = self.council.way() {
+                    assert!(up || s.is_folded(seat) || s.active_mask().count_ones() < 2, "models are fitted only where every showdown is seen");
                     notes.fit(library, &self.council.fitted, &way, &s, view.seat(), seat, &moods);
                 }
                 if let Some((costs, _)) = costs {
-                    let shown = view.shown(seat).is_some();
                     let salt = self.council.options.fixed.as_ref().map_or(0, |x| x.salt);
-                    let gave = if shown { paid(&s, seat, self.council.file(), salt) } else { 0.0 };
+                    let gave = if up { paid(&s, seat, self.council.file(), salt) } else { 0.0 };
                     let Trial { now, own, debts, .. } = self.council.trial;
                     if now {
                         // The price once, whichever file it was for: what it counts is settled at every look.

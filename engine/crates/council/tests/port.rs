@@ -107,7 +107,8 @@ fn replay(hand: &Hand, council: &Council, notes: &mut [Notes]) -> (usize, usize)
     if council.remembers() {
         reading.follow(&s, 0, council.file());
         for (k, notes) in notes.iter_mut().enumerate() {
-            notes.add(council.library(), &reading, &s, 0, k + 1);
+            let up = s.active_mask().count_ones() >= 2 && !s.is_folded(k + 1);
+            notes.add(council.library(), &reading, &s, 0, k + 1, up);
         }
     }
     (ours, changed)
