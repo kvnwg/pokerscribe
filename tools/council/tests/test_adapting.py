@@ -56,3 +56,14 @@ def test_the_whole_bot_and_the_file_are_compared_by_session(tmp_path):
     for name, won in (("best-1000", (100, 220)), ("file-1000", (130, 230))):
         (tmp_path / "whole" / f"{name}.csv").write_text("session,learner,illegal\n" + "".join(f"{s},{w},0\n" for s, w in enumerate(won)))
     assert read.whole(tmp_path) == {1000: [-30.0, -10.0]}
+
+
+def test_weak_tables_are_compared_on_the_same_cards(tmp_path, capsys):
+    rows = {"a": ([1, 2, 3, 4], [2, 3, 4, 5]), "b": ([5, 5, 5, 9], [3, 5, 1, 7])}
+    for kind, (plain, mended) in rows.items():
+        lines = [json.dumps({"arm": n, "illegal": 0, "rows": x}) for n, x in (("plain", plain), ("mended", mended))]
+        (tmp_path / f"{kind}.jsonl").write_text("\n".join(lines) + "\n")
+    more = read.weak(tmp_path)["mended"]
+    assert more["a"] == (1, 0) and more["b"][0] == -2
+    out = capsys.readouterr().out
+    assert "mean over a, b -0.50" in out and "behind by 2 errors at: b" in out
