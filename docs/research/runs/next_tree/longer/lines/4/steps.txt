@@ -3,3 +3,4 @@
 2026-12-25T22:55:31Z build, the players and the card tables' program
 2026-12-25T22:55:49Z card tables, 36 groups
 2026-12-25T22:57:46Z train wide
+2026-12-26T01:38:51Z wide trained: {"file":"/root/next-tree-lab/longer/files/wide-time","gb":10.93,"rounds":101536482,"seconds":9600.0,"visited":162216451,"without_average":82403349}
