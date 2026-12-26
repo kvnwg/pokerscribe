@@ -347,6 +347,31 @@ def test_a_counted_hand_is_played_by_the_named_commits_own_programs(cfg, tmp_pat
     assert K.page(whole, got).startswith("**No verdict. Nothing is read until this is right:**") and "different settings or engines" in K.page(whole, got)
 
 
+def test_a_late_machine_is_dealt_less_and_everything_is_still_played_once(two, tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    for n in (15, 16, 17):
+        plain = K.machines(two, n)
+        monkeypatch.setenv("LATE", f"{n}=0.5 {n - 1}=1")
+        monkeypatch.setenv("FETCH", "0")
+        out = K.machines(two, n)
+        monkeypatch.delenv("LATE")
+        monkeypatch.delenv("FETCH")
+        seen = {}
+        for _, jobs in out:
+            for name, share in jobs:
+                part = K.parts(two)[name]["sessions"]
+                a, b = (0, part - 1) if share == "1/1" else map(int, share.split("-"))
+                seen.setdefault(name, []).extend(range(a, b + 1))
+        assert {k: sorted(v) for k, v in seen.items()} == {k: list(range(p["sessions"])) for k, p in K.parts(two).items()}
+        ends = [h for h, _ in out]
+        assert max(ends) - min(ends) < 0.2 and max(ends) < max(h for h, _ in plain) + 0.1, "all end together, and hardly later"
+        assert K.begins(n, 0) == [K.SETUP] * n
+    for wrong in ("18=0.5", "0=1", "3=-1"):
+        monkeypatch.setenv("LATE", wrong)
+        with pytest.raises(SystemExit, match="LATE"):
+            K.machines(two, 17)
+
+
 def test_the_commit_stays_the_one_a_machine_began_with(tmp_path, monkeypatch):
     monkeypatch.setenv("W", str(tmp_path))
     now = K.git("rev-parse", "HEAD")
@@ -574,6 +599,7 @@ def test_the_attackers_are_counted_from_todays_best_with_its_patch(two):
     assert abs(figs["fcpa6"].mean - 1.0) < 0.5 and abs(figs["wide-t"].mean) < 0.5
     text = K.page(whole, got)
     assert "passes" in LINE(text) and "without the big-raise patch" in text and "Both bots have the big-raise patch" in text
+    assert "No bot here has the big-raise patch" in K.page(*rows({**two, "against": "council", "patch": None}, {"strong": 2.0}))
     # The same rows without the patch: there today's best is the plain file for him, and he wins 7 more.
     assert "fcpa6" in "".join(K.verdict({**two, "against": "council"}, K.measured(*(lambda c, g: (c, g, K.parts(c)))(*rows({**two, "against": "council"}, {"strong": 2.0, "fcpa6": 7.0})))[0])[1])
 

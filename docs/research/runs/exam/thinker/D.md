@@ -1,6 +1,6 @@
 # The next exam: `D`, the bot that thinks on every street but stays near its book
 
-**Status, 26 December 2026, 13:25 UTC: being prepared, no counted hand is played.** The practice is done; the review, one more look at an attacker's noise and the lab stranger's are open. The kit can start with the big-raise patch in every bot or in none. `C`'s exam (the river alone) plays now. $0.
+**Status, 26 December 2026, 13:33 UTC: being prepared, no counted hand is played.** The practice is done; the review and one more look at an attacker's noise are open. The kit can start with the big-raise patch in every bot or in none; as it looks, in none. `C`'s exam (the river alone) plays now. $0.
 
 In plain words: `D` thinks on the flop, the turn and the river. But if its book almost never makes a move with a hand, `D` doesn't make it either. Among five of the outside bot it won 3.50 ± 0.37 more than the plain file, about twice what `C` wins there (`runs/anchored/full/README.md`). It also holds at the weak tables with the council on top (read at 12:51 UTC, below), so it sits this exam.
 
@@ -23,10 +23,12 @@ Everything else is `C`'s exam: the same tables, checks, reading of the others' b
 
 **The gate is on** (the manager, 12:16 UTC), if it costs the whole exam at most about a tenth more (it costs 6 parts in 100, below) and the reviewer finds nothing against it.
 
-**The patch passed its last check at 13:10 UTC** (-0.51 ± 0.56, down to -1.64, where -2 was allowed), and the manager passed on the owner's yes, so today's best bot gets it. For this exam (the manager, 13:14 UTC) that means:
+**The patch is in our best bot since 13:25 UTC** (`runs/council/FROZEN_BIG_RAISES.md`; its last check: -0.51 ± 0.56, down to -1.64, where -2 was allowed). Its file still lies on one machine alone. That machine sends it only on the owner's own word in its chat (13:22 UTC). For this exam (the manager, 13:14 UTC) that means:
 
-- **Its file is on the machines when everything else is ready:** `"patch": "everybody"`, and the file's whole sha256 under `"files"`. Every bot has it: today's best, `D`, `C`, the one with the new gate, and `cut`. Without the sha256 the kit refuses to begin and says so. Without the file on a machine, that machine plays nothing.
-- **It isn't:** `"patch": null`. Nobody has it, and the exam doesn't wait.
+- **Its file isn't on the machines when everything else is ready,** which is how it looks: `"patch": null`. Nobody has it, the exam doesn't wait, and the page says so in its first lines.
+- **It is:** `"patch": "everybody"`. Every bot has it: today's best, `D`, `C`, the one with the new gate, and `cut`. The file's whole sha256 is in the settings. A machine without that very file plays nothing and says why.
+
+**What a yes without the patch is worth:** `D`'s thinking begins on the flop and the patch speaks before it, so they touch in one place only: the hands that the search believes the others hold after a very big raise. Among the exam's players such raises are rare (the patch moves nothing at `formula` and 0.1 to 0.25 at the other weak kinds, `runs/preflop_search`). So the verdict carries over to the pair with the patch, and a short look at the two together, thinking and patch, before it becomes the best bot closes the rest.
 
 The manager writes the last word before the first hand. After that it doesn't change.
 
@@ -66,13 +68,16 @@ The manager asked at 11:00 UTC: what does it cost if the strong tables and the w
 - **It makes nothing easier.** Every win and every limit is counted in the errors of its own table. A bot that is no better, or bad at one weak kind, gets through no more often than before. Fewer hands only make it harder for a good bot.
 - **The aim isn't loosened because `D` looks better than 1.** It won 1.9 more than `C` at one table, the outside bot's. Among the other three strong files nobody knows it yet.
 
-**The three sizes: 50,000 hands a table and test among strong players, 100,000 at the weak tables (`amateur` 200,000), 50,000 in the seating with one strong file among five of ours.** They come from the measured noise by the same two rules, before the first hand. The aim is 95 of 100 now instead of 90 (the manager, 11:19 UTC), because the faster search makes that cheap.
+**The three sizes: 75,000 hands a table and test among strong players, 100,000 at the weak tables (`amateur` 200,000), 50,000 in the seating with one strong file among five of ours.** They come from the measured noise by the same two rules, before the first hand. The aim is 95 of 100 now instead of 90 (the manager, 11:19 UTC), because the faster search makes that cheap.
+
+**The strong tables had 50,000 until 13:26 UTC.** That stood on 0.90 for our two strangers, and this page said: if the lab's own stranger comes out louder, the sizes are worked out again. He did, 1.16 over the council and 1.40 over `C`. With the larger one counted for both strangers, 50,000 would let a bot that is truly 1 better through 81 times in 100, and 75,000 is the cheapest that reaches 95. It costs 22 core hours, about 20 minutes on 16 machines.
 
 | Sizes (strong / weak / one among five) | 1 better, level at the weak tables | 1 better, 0.5 worse | 0.5 better at both | 1.9 better, 0.5 worse | No better | 3 better, 2 worse | Core hours at the tables |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 50,000 / 75,000 / 50,000, the cheapest for 90 | 93 | 74 | 27 | 75 | 0 | 0 | 238 |
-| **50,000 / 100,000 / 50,000, the cheapest for 95** | **97** | **86** | **28** | **87** | **0** | **0** | **269** |
-| 100,000 / 100,000 / 50,000 | 99 | 87 | 73 | 87 | 0 | 0 | 313 |
+| 50,000 / 100,000 / 50,000, until 13:26 | 81 | 71 | 12 | 87 | 0 | 0 | 269 |
+| 75,000 / 75,000 / 50,000, the cheapest for 90 | 91 | 73 | 21 | 75 | 0 | 0 | 260 |
+| **75,000 / 100,000 / 50,000, the cheapest for 95** | **96** | **84** | **23** | **87** | **0** | **0** | **291** |
+| 100,000 / 100,000 / 50,000 | 98 | 86 | 36 | 87 | 0 | 0 | 313 |
 
 (How many of 100 such bots pass, in 4,000 made-up exams, the attackers not counted.) **What the small size gives up:** a bot that is only half a point better is mostly missed. That is the aim of `PLAN.md`, and `D` was measured at more than that.
 
@@ -91,7 +96,7 @@ The manager asked at 11:00 UTC: what does it cost if the strong tables and the w
 - **The two machines gave the same figures to the last digit** in all 24 sessions that both played.
 - **Thinking takes a quarter to two fifths of the time it took,** not a sixth, with four sessions at once. The manager had said so.
 - **The new gate costs little:** 4 parts in 100 among copies, 8 to 10 in 100 at the weak tables, about 6 in 100 of the whole exam. That is inside the manager's tenth. `C` costs about as much, `cut` a little more.
-- **The strangers' tables haven't been played by `D` beside the council.** Among five of the outside bot, over the plain file, its noise was 0.74, and 0.78 over `C` (40,000 hands, `runs/anchored/full`). So 0.90 is counted there. In the other seating 1.4 is counted for all four, which was `full`'s. The lab's own stranger is being measured at both tables now. If it comes out louder than that, the sizes are worked out again before the first hand.
+- **The strangers' tables haven't been played by `D` beside the council on the real files.** Among five of the outside bot, over the plain file, its noise was 0.74, and 0.78 over `C` (40,000 hands, `runs/anchored/full`), so 0.90 is counted there. The lab's own stranger gave 1.16 over the council and 1.40 over `C` (3,600 hands), so 1.40 is counted for both of ours. In the other seating 1.4 is counted for all four, which was `full`'s; the lab's stranger gave 0.87 and 0.92 there (4,800 hands).
 - **The gate over `D`:** noise 2.3 at `formula`, 1.4 at `amateur`, 2.1 at `learned`. At these sizes the mean of the three has an error of 0.35 in one test. So the gate can only take `D`'s place if it is worth about 1 bb/100 or more at the weak tables. If it is worth less, `D` stays as it is.
 
 ### The attackers
@@ -107,15 +112,40 @@ SHARE=1/2 PART=wide-t bash docs/research/runs/exam/thinker/kit/kit.sh         # 
 
 ### The hours
 
-| Machines | Until all is there but our own two strangers' parts | Everything |
-| --- | ---: | ---: |
-| 13 | 5.4 h | 6.8 h |
-| 14 | 5.0 h | 6.3 h |
-| 15 | 4.7 h | 5.9 h |
+347 core hours in all, 40,000 hands of wide-T in them (each 40,000 more: 31 core hours, about 30 minutes on 16 machines).
 
-325 core hours in all, 40,000 hands of wide-T in them. A machine may begin the moment it is free: which sessions it plays hangs on its number alone.
+| Machines | Until all is there but our own two strangers' parts | Everything | The same with one machine half an hour late |
+| --- | ---: | ---: | ---: |
+| 14 | 5.0 h | 6.5 h | 6.5 h |
+| 15 | 4.7 h | 6.1 h | 6.1 h |
+| 16 | 4.4 h | 5.7 h | 5.8 h |
+| 17 | 4.2 h | 5.4 h | 5.4 h |
+
+- **Any number of machines will do,** as long as every machine is told the same one. The manager names it at the start.
+- **A machine may begin the moment it is free:** which sessions it plays hangs on its number alone.
+- **A machine that comes half an hour late** gives the same command with its own number when it comes. Nobody waits for it. If the manager knows it before the first hand, he writes `LATE="16=0.5"` into the block, the same on every machine. Then number 16 is dealt that much less and all end together. If nobody knew it, it ends half an hour after the others, and a machine that is done can take over the end of its last part (`PART=... SHARE=...`); a session that two machines played counts once and has to come out the same.
+- **`FETCH=0`** says that the first machines have the outside bot's file already, from `C`'s exam. Without it they are dealt 50 minutes less.
 
 **What `D-open` beside it would have cost** (asked at 11:19 UTC, no longer needed, since `D` alone sits): probably about as much time as the gate, because both think with the same searcher. That wasn't measured. The dearer price is the rule's: two equal candidates are two chances, so the chance that a bot which is no better slips in would double.
+
+## Start: one block for each machine
+
+**Not yet: the manager's word opens it.** The number, the late ones and the commit are the manager's to fill in.
+
+```text
+C=COMMIT; export M=3/16 LATE="" FETCH=0          # the commit, this machine's number of how many, who comes later by how many hours; the same C, LATE and FETCH on all
+export EXAM=D W=~/thinker-judge-D-rows
+git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/thinker-judge-D $C && cd ~/thinker-judge-D
+mkdir -p ~/thinker-exam/cards $W && ln -sfn ~/thinker-exam/cards $W/cards; [ -d ~/thinker-exam/B ] && ln -sfn ~/thinker-exam/B $W/B
+MACHINE=$M setsid nohup bash docs/research/runs/exam/thinker/kit/kit.sh > ~/thinker-judge-D.txt 2>&1 < /dev/null &
+sleep 60; tail -3 ~/thinker-judge-D.txt
+```
+
+- **Numbers 1 to 4 go to the machines that have the outside bot's file** from `C`'s exam (`~/thinker-exam/B`): search-road-1, exam-four-1, better-reading-1, anchored-1.
+- **It needs** what `C`'s exam needed: `big-tree`'s locked copy at `~/bots/big-tree/strategy.bps`, 4 cores, 15 GB of memory, 15 GB of disk. Nothing else runs beside it, `C`'s own last parts neither.
+- **After a stop:** the second line, `cd ~/thinker-judge-D`, and the last two lines again, all with the same words. It costs one piece, about ten minutes.
+- **The rows** are packed at the end, unread, in `docs/research/runs/exam/thinker/kit/rows-D/` there. `python3 docs/research/runs/exam/thinker/kit/kit.py pack` packs what is there at any time (with the second line's words). Copy that folder into the machine's own checkout, commit it on the machine's own branch, push. **Nobody opens a row.**
+- **Our own two strangers' parts** come last on every machine, as in `C`'s exam. Without a file the machine says "WAITS" and goes on.
 
 ## The engine
 
@@ -156,7 +186,7 @@ The fourth command ends with "machine 1/2: ALL DONE". Commit the folder `docs/re
 | What | How it is settled |
 | --- | --- |
 | Whether `D` sits at all | **Settled, 12:51 UTC: `D` itself sits, not `D-open`.** The manager read its test under the council once, every session there (95, 82 and 100): `D` less the council alone is +0.54 ± 0.49 at `formula`, +1.14 ± 0.96 at `amateur` and +3.34 ± 0.60 at `learned`. No kind is near the limit of -2, the error counted 2.5 times |
-| **The size** | Settled above, but for wide-T's hands and the lab stranger's noise |
+| **The size** | Settled above, but for wide-T's hands |
 | The faster search | **In the kit's engine** (`claude/weak-seats-1`, steps 1 to 3, e607d24be). Its answers are the same to the last digit: here at `formula` (11 sessions of 300 hands), `amateur` (4) and `learned` (4), at the manager's at `learned` under the council (4), and at the author's over 1,161 decisions. All 581 tests of the exam, the search and the council pass with it |
 | Seeds | **Settled, 11:00 UTC.** Deals: 1,319,791 to 1,319,820. Weak players: 1,316,727 and 1,316,728, kept for this exam alone. The people of the row `tiny`: 1,317,857 again, the folk's open ones. They stand under `"lent"` in `settings-D.json` and move into `"judging"` when the kit is closed |
 | `"against"` | After `C`'s page and the owner's word, before any row of `D` is opened |

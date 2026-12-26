@@ -13,7 +13,8 @@
 
 EXAM=D: another exam than C's, with settings-D.json and rows-D/ of its own (D's: ../README.md). Every command takes it.
 PRACTICE=1: a dry run on practice seeds, SMALL=4 sessions a part, whose page says so. W: the folder for files and rows (~/thinker-exam).
-SETTINGS: another settings.json (a dry run on lab files). T: threads.
+SETTINGS: another settings.json (a dry run on lab files). T: threads. LATE="15=0.5", FETCH=0: a machine that begins later, the outside bot's file is there already
+(before machine and machines, the same on every machine).
 """
 import glob
 import hashlib
@@ -727,7 +728,8 @@ def beside_rival(cfg):
     """Whom this exam holds the bot against, where there are two that it may be. And who has the patch."""
     has = {"candidate": ["This bot has the big-raise patch and today's best hasn't. So its thinking has to win by itself too: a clear win over the same bot without thinking, and no limit "
                          "broken against it.", ""],
-           "everybody": ["Both bots have the big-raise patch, so this exam judges the thinking alone.", ""]}.get(patched(cfg), [])
+           "everybody": ["Both bots have the big-raise patch, so this exam judges the thinking alone.", ""],
+           None: ["No bot here has the big-raise patch, which is in our best bot since 26 December 2026: its file wasn't on the machines. This exam judges the thinking alone.", ""] if "patch" in cfg else []}[patched(cfg)]
     if not cfg.get("rival"):
         return has
     return has + [f"Today's best is {'`' + cfg['rival'] + '`, the thinker that sat its exam before this one' if best_of(cfg) == 'rival' else 'the bot without search'}. That was written down before any row was opened.", ""]
@@ -842,6 +844,16 @@ def hours_of(cfg, p):
 SETUP, FETCH = 0.3, 0.9        # hours: the engine and the card tables; the outside bot's file
 
 
+def begins(n, few):
+    """When each of n machines can play its first hand, in hours. The first ``few`` need the outside bot's file; FETCH=0 where they have it already. LATE="15=0.5 16=1": these
+    machines begin so much later and are dealt less. Both words decide who plays what, so every machine has to be given the same ones."""
+    late = {int(i): float(h) for i, h in (x.split("=") for x in os.environ.get("LATE", "").split())}
+    if any(not 1 <= i <= n or h < 0 for i, h in late.items()):
+        sys.exit(f'LATE="{os.environ["LATE"]}": machines are numbered 1 to {n}, and the hours can\'t be negative')
+    fetch = float(os.environ.get("FETCH", FETCH))
+    return [SETUP + fetch * (i <= few) + late.get(i, 0) for i in range(1, n + 1)]
+
+
 def dealt(cfg, all_, n, start):
     """Lays the parts end to end and cuts the line into n equal lengths, at every fourth session. ``start``: each machine's hours so far. Each machine takes its share of what
     is still left, or what the rounding leaves over would all end on the last one."""
@@ -872,7 +884,7 @@ def machines(cfg, n, left_out=()):
     of_bot = {k: p for k, p in all_.items() if "bot" in needs(cfg, p)}
     first = {**of_bot, **{k: p for k, p in all_.items() if k not in ours}}
     for few in range(n + 1):
-        load, work_ = dealt(cfg, first, n, [SETUP + FETCH * (i < few) for i in range(n)])
+        load, work_ = dealt(cfg, first, n, begins(n, few))
         if sum(any(name in of_bot for name, _ in w) for w in work_) <= few:
             break
     load, last = dealt(cfg, dict(sorted(ours.items(), key=lambda x: x[1]["table"])), n, load)
