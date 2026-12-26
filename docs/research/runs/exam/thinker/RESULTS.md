@@ -20,9 +20,10 @@
 
 **What to know:**
 
-- **The bot plays without the mend for very big raises,** which came into our best bot at 13:25 UTC, after this exam had begun. Both bots here lack it, so the comparison is fair. The pair of mend and thinking hasn't been measured together.
+- **The bot plays without the mend for very big raises,** which came into our best bot at 13:25 UTC, after this exam had begun. Both bots here lack it, so the comparison is fair. The pair was tested with `D` on 26 December: the two do together what each does alone (`D.md`, "`D` with the patch").
 - **"Strong files" are two here, not four.** The win over copies of our own file is never called strength by itself. The outside bot's table alone is +1.71 ± 0.30, which is 5.7 errors.
 - **What the two missing strangers could still change:** they count in the strong average, in the strangers' own line and in the seating with one strong file among five. On a lab stranger `C` was +2.01 ± 0.18 without the council.
+- **One thing here isn't exact:** the council's notes come partly from hands in which nobody thinks, because small pots are looked at less often. Measured twice, it can't be seen, but a lean of up to 1.0 bb/100 at the weak tables isn't ruled out (`README.md`, rules 14 and 14b). With such a lean on top `C`'s worst weak table would stand at -1.5, and the limit is -2.
 - **If it passes, adopting it is the owner's own decision.**
 
 The whole page: `results/C/first-page.md`. Again, from a checkout of 0a654b59c with `kit/rows/`, `kit/settings.json` and `kit.py` of 1bc86c927 put in: `python3 kit.py read --strangers-missing`. The kit on this branch prints the same page, letter for letter. Rows: `kit/rows/`.
