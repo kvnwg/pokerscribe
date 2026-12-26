@@ -32,3 +32,5 @@ If it would run past 17:30 UTC, a headline says so.
 14:07 UTC: **trained.** 1,221,288,141 rounds in 87 minutes (the first training: the same rounds in 150 minutes on its machine), 14,961,614 bytes, sha256 5af5076b... The file stays on this machine.
 
 **No word on "agrees" yet.** The manager put D's exam first (13:50 UTC), so the learner against this patch is played after it, or on another machine. The line above stays as it is.
+
+26 Dec 2026, 19:07 UTC: D's exam is through on this machine, and nobody else had taken this job, so **the learners against the second patch are playing now** (`../learn.sh`, `from=1.6`, commit f4ad455db). The line above is unchanged.
