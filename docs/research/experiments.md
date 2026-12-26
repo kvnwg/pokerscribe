@@ -12699,6 +12699,18 @@ The rule was written before any figure and read once (`runs/next_tree/README.md`
 - Open: `wide` is still catching up (0.83 ± 0.21 behind after 20 minutes, 0.40 ± 0.15 after 40), and it had 42 card groups against 60. Two points can't say whether it would be ahead at full size.
 - Another reading of foreign sizes (`+nearest`) is worth 0.07 ± 0.10: nothing.
 
+### The same tree at equal card groups with four times the training: yes (26 Dec 2026, $0)
+
+36 card groups for both, 160 minutes each on 4 cores, four pairs on four free machines, the rule written before any file was trained and read once (`runs/next_tree/longer/PLAN.md`). bb/100, `wide` minus today's tree:
+
+| Among strangers | Weak tables | fcpa6 wins more | wide-T wins more |
+| --- | --- | --- | --- |
+| **+1.26 ± 0.11** | +0.31 ± 0.12 (amateurs -0.36 ± 0.19) | -0.0 ± 0.6 (38.3 outright) | -29 ± 4 (306.6 outright) |
+
+- **All four lines pass: a full-size training may be proposed to the owner.** At equal speed (one machine was slow for the second file) the answer is the same.
+- **Why the first look said no:** 42 card groups against 60. On the same cards today's tree loses 0.70 ± 0.21 when it goes from 60 groups to 36.
+- **So the yes holds at equal card groups, not at equal memory.** Whether the lead survives finer cards is tested with 60 groups for both (one pair, running).
+
 ## A lab on the big machine: one job for every test that has a script (25 Dec 2026, $0)
 
 Until now every test on the rented 64-core machine needed a program of its own. Now a test needs its own shell script and a page of steps with minutes, a limit and what happens if one fails (`runs/lab_machine/README.md`). Nothing was launched.

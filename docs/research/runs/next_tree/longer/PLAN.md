@@ -2,7 +2,7 @@
 
 **ANSWER: YES, the bigger tree passes all four lines.** (Read once with all four machines, 05:37 UTC, 26 December 2026.) Among strangers `wide` is **+1.26 ± 0.11** bb/100 ahead of today's tree at equal card groups, at the weak tables +0.31 ± 0.12, and neither attacker wins more from it. By the rule its full-size training may be proposed to the owner. All figures: [`results/reading.txt`](results/reading.txt)
 
-**That is four times what I expected (0 to +0.3), so I checked it. The figure stands, and it has a condition.** On the same cards, machine 1, against today's tree of the first look (60 card groups, 40 minutes):
+**That is four times what I expected (0 to +0.3), so I checked it. The figure stands, and it has a condition.** On the same cards, machine 1 alone, against today's tree of the first look (60 card groups, 40 minutes). ± is the luck of the cards; one training stands behind each row, and its luck is about 0.2 more:
 
 | | Card groups | Training | Among strangers | Weak tables |
 | --- | --- | --- | --- | --- |
@@ -11,9 +11,30 @@
 | The bigger tree | 36 | 40 minutes | -0.09 ± 0.23 | -0.34 ± 0.32 |
 | The bigger tree | 36 | 160 minutes | **+0.55 ± 0.22** | +1.63 ± 0.32 |
 
-- **Why the first look said no:** it gave the bigger tree 42 card groups against 60, so that both needed equal memory. Coarser cards cost today's tree 0.7. At equal groups the lead was there after 40 minutes already (+0.90 ± 0.14).
+- **Why the first look said no:** it gave the bigger tree 42 card groups against 60, so that both needed equal memory. Coarser cards cost today's tree about 0.7 here. At equal groups the lead was there after 40 minutes already (+0.90 ± 0.14).
 - **So the yes holds for equal card groups, and at full size both have 200.** It costs 1.4 times the memory and a bigger machine. **At equal memory it is no yes.**
 - **The doubt that is left:** does the lead shrink when the cards get finer? 36 groups are far from 200. That is being tested now (next).
+
+**All figures of the look** (four pairs; `results/reading.txt` has every machine):
+
+| `wide` minus `mwi`, both 36 groups, 160 minutes | bb/100 | The line | |
+| --- | --- | --- | --- |
+| **1. Among strangers** | **+1.26 ± 0.11** (+1.34, +1.14, +1.22, +1.32) | at least 0.3 and 2.5 errors | yes |
+| The outside bot, `third`, `lean` | +1.36, +1.07, +1.34 (± 0.12 each) | | |
+| **2. Weak tables, mean** | +0.31 ± 0.12 | not behind by 2 errors | yes |
+| **3.** Folk, formula, amateur, learned | +0.36 ± 0.28, +0.11 ± 0.15, **-0.36 ± 0.19**, +1.13 ± 0.17 | none under -2 with 2 errors | yes |
+| **4.** fcpa6 wins more | -0.0 ± 0.6 (38.3 outright from both) | not by 2 errors | yes |
+| wide-T wins more | **-29 ± 4** (306.6 outright, 335.7 from today's tree, ± 4) | not by 2 errors | yes |
+| Among strangers after 40, 80, 160 minutes | +0.90, +1.17, +1.31 (± 0.14) | no rule | |
+| `lean` with resized bets | +2.11 ± 0.19 | no rule | |
+| At equal speed (machine 1 was slow) | +1.26 ± 0.11, weak +0.36 ± 0.12 | no rule | the same answer |
+
+- **It wins everywhere, not only from the bot whose sizes it knows:** `third` bets sizes that neither tree knows, and `lean` only sizes that both know.
+- **The learners' hole stays open.** An attacker with many sizes still wins 307 outright. This tree also knows no raise to 6 blinds before the flop, where most of that comes from (`runs/adapting/` on `claude/people-kind-1`). **Before anybody pays for a full-size training: decide whether big raises go into the tree first.** Otherwise it may have to be paid twice.
+- **At the amateurs it is 1.9 errors behind.** In the first look it was 1.83 ± 0.30 behind there.
+- **What a full-size training costs:** about $6, and $12 to $13 with the exam and BR6 (`../full_size/README.md`, the kit is built and parked). It needs the owner's yes.
+- **For the waiting list:** the event `night-look-read` has happened. Marking it frees `card-groups-again` and `trainer-more-per-round`. I haven't marked it, because somebody has to be put on both in the same change, and that is the manager's. The 60-group test is a first step of `card-groups-again`.
+- **My own mistake, found and mended before this table was written:** I first played the check with the first look's 20-minute file instead of the 40-minute one. Playing the first look's own table again showed it: with the right file all rows are the same bit for bit.
 
 ## The test that is left: 60 card groups for both *(plan, 05:49 UTC, 26 December, before it starts)*
 

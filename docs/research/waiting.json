@@ -165,8 +165,8 @@
   {
    "name": "wider-tree",
    "worth": "big",
-   "what": "A file that knows more bet sizes, with four times the training",
-   "figure": "-0.40 ± 0.15 at equal short training; the outside bot's lead is 1.23 ± 0.10",
+   "what": "A file that knows more bet sizes: does its lead survive finer cards?",
+   "figure": "read at 05:37 UTC on 26 December, yes: +1.26 ± 0.11 among strangers at equal card groups (36), +0.31 ± 0.12 at weak tables, no attacker wins more. At equal memory (42 groups against 60) it was -0.40 ± 0.15. With 60 groups for both since 05:50 UTC, one pair, until about 13:00",
    "where": "docs/research/runs/next_tree/longer/PLAN.md",
    "state": "running",
    "waits_for": [],
