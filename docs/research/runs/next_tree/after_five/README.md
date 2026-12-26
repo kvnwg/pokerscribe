@@ -45,5 +45,6 @@ Trees: [`trees.txt`](trees.txt), counts: [`results/counts.txt`](results/counts.t
 - **What it would cost at full size:** 19% more places are about 78 GB in training instead of 66, and about a fifth more time for the same practice. The owner decides that, and only after `five`'s exam.
 - **Trade-offs:** none is new. The training goes by the clock, and `late` gives up no size that `five` has.
 - **It gives way:** if the manager needs this machine, it is stopped.
+- **It runs since 22:38 UTC, 26 December,** done at about 02:15 UTC. The trial went through before it: 13 tables of `five` again, the same hands digit for digit, then two minutes of training and every table.
 
 `LAB=/home/user/lab bash docs/research/runs/next_tree/after_five/late60.sh`, then `python3 late60.py OUT`. The training's seed is 1,319,718 (the trial's 1,319,730), and the deals are 1,318,803 to 1,318,806, as for `five`. The reading was tried with `wide`'s rows in `late`'s place and gave the figures known since 20:33 UTC with the sign turned.
