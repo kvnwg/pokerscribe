@@ -89,7 +89,7 @@ pub fn target(spec: &str, tables: Option<&Path>, load: Load) -> Result<SharedTar
 /// A target whose folds after the flop fit a bet smaller than any its menu has. A file reads such a bet as its smallest one and
 /// folds as often as against that. Here its folds are cut in the proportion in which the two bets should be folded to, x / (1 + x)
 /// against s / (1 + s) (x the bet, s the smallest of the menu, as shares of the pot), and what is cut is called. Everything
-/// else is the target's. A measuring instrument (`docs/research/runs/adapting/PLAN.md`, step L), not a way to play.
+/// else is the target's. Not right for raises, where the raiser risks the call too; `blueprint::ReadRules::small_folds` is. A measuring instrument (`docs/research/runs/adapting/PLAN.md`, step L), not a way to play.
 pub struct Small(pub SharedTarget);
 
 impl Small {

@@ -1051,3 +1051,48 @@ fn the_small_bet_rules_have_names() {
     assert_eq!(ReadRules::parse("tiny-check+tiny-folds").unwrap().name(), "tiny-bets");
     assert_eq!(ReadRules::parse("tiny-check+small-folds").unwrap().name(), "small-bets");
 }
+
+/// How much of the folds is left: what a bettor or raiser needs to break even against the menu's smallest, over what the least bet
+/// needs. A raiser risks the call too.
+#[test]
+fn the_folds_are_cut_to_what_the_price_of_the_bet_deserves() {
+    let solver = table_trained(2, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let (off, on) = (table_play(&solver), table_play(&solver).with_read_rules(ReadRules::parse("small-folds").unwrap()));
+    let mut rng = Rng::new(41);
+    let (mut bets, mut raises) = (0, 0);
+    for hand in 0..400 {
+        let cards = deal(&mut rng, 9);
+        let hole: Vec<[Card; 2]> = (0..2).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+        let mut real = real_table(4_000, hand % 2, &hole, cards[4..].try_into().unwrap());
+        for action in [Action::RaiseTo(500), Action::Call] {
+            real.apply(action).unwrap();
+        }
+        // The least bet, and over a bet of half the pot the least raise. What the bettor risks, and what lies there before it.
+        for (first, risk, there) in [(None, 100.0, 1_000.0), (Some(Action::RaiseTo(500)), 1_000.0, 1_500.0)] {
+            let mut before = real.clone();
+            first.map(|a| before.apply(a).unwrap());
+            let legal = before.legal_actions().raise.unwrap();
+            // The menu's smallest as a share of the pot in the tree; it may have none there. In this small tree the only raise is all in.
+            let (at, abs, _) = off.walk(&PublicState::new(&before));
+            // The hand may be over in the tree: a raise before the flop was read as all in.
+            let Some(at) = at else { continue };
+            let sizes = off.game().tree().actions(at).filter_map(|a| if let Action::RaiseTo(to) = a { Some(pot_fraction(&abs, to)) } else { None });
+            let smallest = sizes.fold(f64::INFINITY, f64::min);
+            assert_eq!(legal.min_to as f64, risk);
+            let mut then = before.clone();
+            then.apply(Action::RaiseTo(legal.min_to)).unwrap();
+            let hole = then.hole_cards(then.current_player().unwrap());
+            let (a, b) = (probs_of(&off, &then, hole).prob(Action::Fold), probs_of(&on, &then, hole).prob(Action::Fold));
+            if a == 0.0 || !smallest.is_finite() {
+                continue;
+            }
+            let even = |risk: f64| risk / (risk + there);
+            // What the bettor would risk with the menu's smallest: the call and that share of the pot after it.
+            let call = before.max_bet() as f64;
+            let left = even(risk) / even(call + smallest * (there + call));
+            assert!((b / a - left).abs() < 2e-3, "{first:?}: {} left, not {left}", b / a);
+            if first.is_some() { raises += 1 } else { bets += 1 }
+        }
+    }
+    assert!(bets > 50 && raises > 50, "{bets} {raises}");
+}

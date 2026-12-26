@@ -13,6 +13,7 @@
 //! `big:A:B:C:D`: the same, and whoever raises before the flop raises big, to [`BIG`] big blinds (one more for each limper), or to so many times a bet that stands.
 //! `tiny:A:B:C:D`: the same as `fixed`, and whoever would check after the flop bets one big blind instead; their other bets stay. `both:A:B:C:D`: big and tiny.
 //! `fifth:`, `quarter:`: as `tiny:`, but they bet a fifth or a quarter of the pot, one big blind at least.
+//! `least:`: whoever would fold after the flop raises the least instead, once a street. `tinyleast:`: tiny and least.
 //! `one-WHO`: only the first of the five is so, the other four are still.
 //!
 //! **What a habit is.** The chance of one thing against the other (play on or fold, raise or call, bet or check), with its odds multiplied by e^(turn x level), the
@@ -103,7 +104,7 @@ enum Sort {
     Coin,
     Fixed([f64; HABITS]),
     /// People who were told a trick, or two: raise big before the flop; after it bet this share of the pot, at least one big blind, instead of checking.
-    Told { levels: [f64; HABITS], big: bool, small: Option<f64> },
+    Told { levels: [f64; HABITS], big: bool, small: Option<f64>, least: bool },
 }
 
 impl Sort {
@@ -118,10 +119,11 @@ impl Sort {
         let levels: Option<Vec<f64>> = levels.split(':').map(|v| v.parse().ok().filter(|v: &f64| v.abs() <= 1.0)).collect();
         match (word, levels.and_then(|x| <[f64; HABITS]>::try_from(x).ok())) {
             ("fixed", Some(four)) => Ok(Sort::Fixed(four)),
-            ("big", Some(levels)) => Ok(Sort::Told { levels, big: true, small: None }),
-            ("tiny" | "both", Some(levels)) => Ok(Sort::Told { levels, big: word == "both", small: Some(0.0) }),
-            ("fifth" | "quarter", Some(levels)) => Ok(Sort::Told { levels, big: false, small: Some(if word == "fifth" { 0.2 } else { 0.25 }) }),
-            _ => Err(format!("{name}: still, learn, coin, or fixed, big, tiny, both, fifth, quarter with :A:B:C:D, each from -1 to 1")),
+            ("big", Some(levels)) => Ok(Sort::Told { levels, big: true, small: None, least: false }),
+            ("tiny" | "both", Some(levels)) => Ok(Sort::Told { levels, big: word == "both", small: Some(0.0), least: false }),
+            ("fifth" | "quarter", Some(levels)) => Ok(Sort::Told { levels, big: false, small: Some(if word == "fifth" { 0.2 } else { 0.25 }), least: false }),
+            ("least" | "tinyleast", Some(levels)) => Ok(Sort::Told { levels, big: false, small: (word != "least").then_some(0.0), least: true }),
+            _ => Err(format!("{name}: still, learn, coin, or fixed, big, tiny, both, fifth, quarter, least, tinyleast with :A:B:C:D, each from -1 to 1")),
         }
     }
 }
@@ -238,6 +240,13 @@ impl Player for Turning {
             view.check_or_call()
         } else if let (true, Sort::Told { small: Some(share), .. }) = (street > 0 && !faced, self.sort) {
             view.raise_to(view.big_blind().max((share * view.pot() as f64).round() as nlhe::Chips))
+        } else if street > 0 && faced && matches!(self.sort, Sort::Told { least: true, .. }) {
+            // Once a street, and not if it takes all their chips.
+            let raised = view.history().iter().any(|m| m.street == view.street() && m.seat as usize == view.seat() && matches!(m.action, Action::RaiseTo(_)));
+            match view.legal().raise {
+                Some(r) if !raised && r.min_to < r.max_to => Action::RaiseTo(r.min_to),
+                _ => view.check_or_fold(),
+            }
         } else {
             view.check_or_fold()
         }

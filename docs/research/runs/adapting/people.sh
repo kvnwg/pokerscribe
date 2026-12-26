@@ -32,6 +32,6 @@ case $STEP in
       still,tiny:0:0:0:0,both:0:0:0:0,one-tiny:0:0:0:0,fifth:0:0:0:0,quarter:0:0:0:0 1319256 1000 2000 1000 1000 ;;
   O) # step O: the narrower form, on fresh cards with other people
     plain="blueprint:$FILE?tables=$CARDS&read=never-all-in+near-all-in"
-    block o "file=$plain&map=1;tinybets=$plain+tiny-bets&map=1;check=$plain+tiny-check&map=1" still,tiny:0:0:0:0,both:0:0:0:0,one-tiny:0:0:0:0 1319259 5000 3000 1000 1000 ;;
+    block o "file=$plain&map=1;tinybets=$plain+tiny-bets&map=1;check=$plain+tiny-check&map=1" still,tiny:0:0:0:0,both:0:0:0:0,one-tiny:0:0:0:0,least:0:0:0:0,tinyleast:0:0:0:0 1319259 5000 3000 1000 1000 ;;
   *) echo "no step $STEP"; exit 1 ;;
 esac

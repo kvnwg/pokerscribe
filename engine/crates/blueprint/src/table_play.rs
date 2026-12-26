@@ -124,8 +124,9 @@ pub struct ReadRules {
     /// tree where the hand stays on it without the rule.
     pub tiny_check: bool,
     /// After the flop, against a bet or raise that is smaller than any the menu has there, the file folds less: its folds are cut in
-    /// the proportion in which the two should be folded to, x / (1 + x) against s / (1 + s) (x the bet, s the menu's smallest,
-    /// as shares of the pot), and what is cut is called. Not against an all-in, which is the menu's all-in. In play and in the
+    /// the proportion in which the two should be folded to, and what is cut is called. A bet of x should be folded to x / (1 + x) of the
+    /// time (x as a share of the pot, as [`pot_fraction`] counts). For a raise it is (c + x) / (1 + x), c the call in it as a share of the same
+    /// pot, because the raiser risks the call as well. Not against an all-in, which is the menu's all-in. In play and in the
     /// range questions ([`Strategy`], [`TableBlueprint::mapped_action_prob_for_range`]), not in what the file stores
     /// ([`TableBlueprint::stored_by_group`], [`TableBlueprint::mapped_readings_of`]).
     pub small_folds: bool,
@@ -808,7 +809,10 @@ impl<B: Bucketer> TableBlueprint<B> {
             return 1.0;
         }
         let tiny = map_size(&[0.0, s], x).nearest() == 0;
-        if self.rules.small_folds || tiny { x * (1.0 + s) / (s * (1.0 + x)) } else { 1.0 }
+        // The call that is in a raise, as a share of the pot after it; 0 for a first bet.
+        let to_call = real.max_bet() - real.current_player().map_or(0, |seat| real.bets()[seat]);
+        let call = to_call as f64 / (real.pot() + to_call) as f64;
+        if self.rules.small_folds || tiny { (call + x) * (1.0 + s) / ((call + s) * (1.0 + x)) } else { 1.0 }
     }
 
     /// With [`ReadRules::tiny_check`]: how move `i` of the hand is read if it is a tiny bet that may be read as a check, by all that has
