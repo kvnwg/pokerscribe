@@ -2,10 +2,10 @@
 # The judge of README.md, part 5, on a machine that has the outside bot's file: the patch against the plain file, five of the outside bot at the
 # table and one of it, priced at the forks. First cards 1,319,029, again on 1,319,030; the cut patch (part 6) 1,319,013 and 1,319,014 (SEED=1319013).
 #   OURS=.../strategy.bps TABLES=.../k200 B=OUTSIDE.plcp?tables=... PATCH=.../big-tree.patch X=engine/target/release/examples OUT=folder bash judge.sh
-# PATCH may name several, with a space between: each sits at the same tables. A table that is there is kept, so the same command goes on after a stop. PARTS="five lone" for the first cards only.
+# PATCH may name several, with a space between: each sits at the same tables. A table that is there is kept, so the same command goes on after a stop. PARTS="five lone" for the first cards only. READ: other reading rules of the file.
 set -uo pipefail
 OUT=${OUT:?}; X=${X:?}; T=${T:-$(nproc)}; mkdir -p "$OUT"
-O="blueprint:${OURS:?}?tables=${TABLES:?}&read=never-all-in+near-all-in&map=1"
+O="blueprint:${OURS:?}?tables=${TABLES:?}&read=${READ:-never-all-in+near-all-in}&map=1"
 S="plcp:${B:?}"; S=${S/plcp:plcp:/plcp:}
 ARMS=; for p in ${PATCH:?}; do ARMS+="${ARMS:+;}patched:$O|$p"; done; A=${SEED:-1319029}
 at() { # name, table, seed

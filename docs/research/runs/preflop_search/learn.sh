@@ -3,10 +3,10 @@
 # deals are ../adapting's (curve.sh there), so its figures for the plain file stand beside these. $0, offline.
 #   OURS=.../strategy.bps TABLES=.../k200 PATCH='.../big-1319016.patch?from=1.6' PY=python-with-torch-and-the-binding ABR6=.../abr6 OUT=folder bash learn.sh
 # NAME: what the runs are called (letters and digits). STEPS="short long before": 100,000 hands (8 trainings) and a million (4) with many sizes
-# everywhere, and a million (2) with many sizes only before the flop. "two": "long" with 2 trainings instead of 4. READ: other reading rules of the file under the patch. What is there isn't done again.
+# everywhere, and a million (2) with many sizes only before the flop. "two": "long" with 2 trainings instead of 4. READ: other reading rules of the file under the patch. PATCH=none: against the plain file. What is there isn't done again.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); C=$D/../adapting/curve.sh; OUT=${OUT:?}; NAME=${NAME:-big}; export PY ABR6
-A="patched:blueprint:${OURS:?}?tables=${TABLES:?}&read=${READ:-never-all-in+near-all-in}&map=1|${PATCH:?}"
+A="blueprint:${OURS:?}?tables=${TABLES:?}&read=${READ:-never-all-in+near-all-in}&map=1"; [ "${PATCH:?}" = none ] || A="patched:$A|$PATCH"
 for step in ${STEPS:-short long before}; do
   case $step in
     short) HANDS=100000 GRIDS=wide bash "$C" "$OUT" train "$NAME" "$A" "$TABLES"; ONLY=wide-100000 bash "$C" "$OUT" eval "$NAME" "$A" "$TABLES";;
