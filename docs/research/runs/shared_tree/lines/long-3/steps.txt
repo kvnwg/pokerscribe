@@ -40,3 +40,5 @@
 2026-12-26T16:11:15Z formula-final-six.jsonl done, 12 s
 2026-12-26T16:11:28Z amateur-final-six.jsonl done, 13 s
 2026-12-26T16:11:42Z learned-final-six.jsonl done, 14 s
+2026-12-26T16:50:09Z fcpa6-six.csv done
+2026-12-26T17:00:57Z wide-t-six.csv done
