@@ -7,6 +7,10 @@
 
 **NOT BOUGHT** (the manager, 25 December 2026, 23:27 UTC). V1 stood at -2.1 ± 2.1 at the amateurs and would have passed that limit about one time in four. V2 was behind there by 4.4 ± 1.3. The council with two files got a chance of 0.10 in this exam (`../../council/next_version/council_3/README.md`, "PARKED"). The kit waits for a version that passes the lab. The last code proof is made then.
 
+**THE NEXT LAUNCH: `five` ALONE, AND `five` WITH TODAY'S COUNCIL (26 December 2026).** The kit runs for a new file now, without a next council. What this page says about V1 doesn't sit there. What counts for it: "A new file of ours in the same exam", "Three steps" and "The small whole run with a new file and no next council", all below. The table of what really runs is on top of `LAUNCH.md`: `one-tree-....bps` with 200 / 200 / 200 card groups, read with `tiny-first` as `big-tree`, judging seeds 1,316,722 to 1,316,724, cap $4.50.
+
+**THE OWNER'S YES TO THE THREE STEPS: 26 December 2026, 19:30 UTC, "yes to all three", given in the manager's chat.** No judging hand had been played, and `five` was still in its training.
+
 **The question.** Our best bot is the file `big-tree` with today's council on top ("V0": the frozen page `../outside/council-pays-first.json`, option for option). Is the same file with the next council ("V1") better? To beat the plain file isn't
 enough: V0 does that by 12.77 ± 0.53 at the weak tables. So **V1's "today's best" is the bot with V0**, in the same seat, on the same cards, in the same sessions, at every table.
 
@@ -435,7 +439,7 @@ If Google takes the Spot machine back after 20:20, step 6 starts it again. That 
 - **What fits into 60 minutes is the sealed people alone:** about 27 minutes, $0.69, with the council's own reader (`tools/council/sealed.py`). This kit has no switch for them alone, because after a win its exam starts by itself.
 - **If time is short, my order is:** first the other seating with 300, then 1,200 at the weak kinds. The people, BR6 and the attackers stay.
 
-## A new file of ours in the same exam ("F"), off
+## A new file of ours in the same exam ("F"): `five` in the next launch, off until its page is filled
 
 **The manager has said that these two comparisons are the right ones** (25 December 2026, 10:45 UTC). F with V1 needs his word first.
 
@@ -490,7 +494,7 @@ A program with the councils took 3.5 GB of its own here, on small files in the t
 
 ### Three steps: F with today's council against today's best bot
 
-**Written on 26 December 2026, 15:42 UTC, before any judging hand of this exam and before `five` came out of its training.** The author of the thinker's exam found the gap (`../thinker/RENTED_FIVE.md` on the branch claude/exam-thinker-1), and the manager ordered this mend at 15:33 UTC. The cell for F in the table above
+**Written on 26 December 2026, 15:42 UTC, before any judging hand of this exam and before `five` came out of its training. The owner said yes on 26 December 2026, 19:30 UTC ("yes to all three", given in the manager's chat).** The author of the thinker's exam found the gap (`../thinker/RENTED_FIVE.md` on the branch claude/exam-thinker-1), and the manager ordered this mend at 15:33 UTC. The cell for F in the table above
 was empty until then.
 
 **In plain words.** Only F with today's council can change our best bot. The first kit held it against our best bot in one step, over the few sessions that a council can play. Two councils on the **same** file make nearly the same moves, so for V1 that is enough. Two different

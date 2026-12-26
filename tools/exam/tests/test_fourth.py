@@ -36,6 +36,9 @@ def write(kit, **change):
         json.dump({**WORDS, "council's code": kit.code(), **change}, f)
 
 
+NOBODY = {"sits": "no", **dict.fromkeys(("name", "file", "bytes", "sha256", "run", "owner on memory"), "")}
+
+
 @pytest.fixture
 def kit(monkeypatch, tmp_path):
     m = load("prepare")
@@ -43,6 +46,9 @@ def kit(monkeypatch, tmp_path):
     monkeypatch.setattr(MC, "ENGINE_WORDS", str(tmp_path / "agent.rs"))
     (tmp_path / "agent.rs").write_text('/// Words.\nconst WEIGHED: [&str; 7] = ["agree", "bluffs", "folds", "calls", "weak", "debts", "shy"];\n')
     write(m)
+    # Whoever sits there on the day of a launch: these tests are about the council, so the page of the new file says "no" here.
+    (tmp_path / "new_file.json").write_text(json.dumps(NOBODY))
+    monkeypatch.setattr(MC, "NEW_FILE", str(tmp_path / "new_file.json"))
     (tmp_path / "cloud-s1b-bp2-a0.env").write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s\nRUN_NAME=old\n")
     return m
 
@@ -283,13 +289,26 @@ FILE = {"sits": "yes", "name": "longer", "file": "longer.bps", "bytes": "5", "sh
 TOP = "longer-council"
 
 
-def test_the_new_file_is_off_and_changes_nothing(kit):
-    with open(MC.NEW_FILE, encoding="utf-8") as f:
+PAGE = MC.NEW_FILE        # the one in this checkout, whatever stands on it
+
+
+def test_the_page_of_the_new_file_as_it_stands_here_is_whole():
+    """On "no" it is empty. On "yes" it makes a config that the machine takes, alone and with today's council, in three steps."""
+    with open(PAGE, encoding="utf-8") as f:
         page = json.load(f)
-    assert set(page) == set(FILE)
     if page["sits"] == "no":
-        cfg = kit.config()
-        assert MC.new_file_settings() is None and set(cfg["agents"]) >= {NEW, TODAY} and J.BEST_FILE not in cfg and cfg == json.loads(json.dumps(MC.two_councils(made_up=json.load(open(MC.NEW_COUNCIL)))))
+        assert page == NOBODY and MC.new_file_settings(page) is None
+        return
+    assert set(page) - {"cards"} == set(FILE)
+    cfg = MC.two_councils(file=page)
+    J.check_config(cfg)
+    row = cfg["rows"][f"{page['name']}-council"]
+    assert cfg["files"][page["name"]]["file"] == page["file"] and row["three_steps"] == "big-tree" and row["seats"] == ["big-tree"]
+
+
+def test_the_new_file_is_off_and_changes_nothing(kit):
+    cfg = kit.config()
+    assert MC.new_file_settings() is None and set(cfg["agents"]) >= {NEW, TODAY} and J.BEST_FILE not in cfg and cfg == json.loads(json.dumps(MC.two_councils(made_up=json.load(open(MC.NEW_COUNCIL)))))
 
 
 @pytest.mark.parametrize("both", [False, True])
