@@ -34,7 +34,7 @@
  "weak": ["formula", "amateur", "learned"],
  "sessions": {"strong": 417, "weak": 417, "amateur": 834, "alone": 417, "fcpa6": 5000, "wide-t": 2000, "chips": 3334, "tiny": 417, "again": 16},
  "attack session": 20,
- "seconds": {"about": "Core seconds a hand, from the practice on big-tree of 26 December, 04:20 UTC (four sessions a part), rounded up, `cut` included", "strong": 0.6, "formula": 0.6, "amateur": 0.45, "learned": 0.65, "alone": 0.8, "fcpa6": 0.6, "wide-t": 7, "chips": 0.003, "beside": 0.7},
+ "seconds": {"about": "Core seconds a hand, from the practice on big-tree of 26 December, 04:20 UTC (four sessions a part), rounded up, `cut` included", "strong": 0.6, "formula": 0.6, "amateur": 0.45, "learned": 0.65, "alone": 0.8, "fcpa6": 0.6, "wide-t": 7, "chips": 0.003, "beside": 1.7},
  "limits": {"weak": -2.0, "strong": -0.75, "alone": 0.75, "fcpa6": 5.0, "wide-t": 20.0},
  "known": {
   "about": "Today's best against the fixed file R+, both tests of the exam of 25 December 2026 (docs/research/runs/exam/next/results/reading.txt, big-tree-council, the columns over the fixed file). wide-T's figure is big-tree's. fcpa6's isn't used: it was read at an early look and with another first round, so his limit stands against today's best (../PLAN.md, The attackers).",

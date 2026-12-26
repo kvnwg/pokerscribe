@@ -183,6 +183,9 @@ def test_people_who_bet_the_least_stand_beside_the_exam(cfg, tmp_path, monkeypat
     line = next(x for x in text[25.0].split("\n") if x.startswith("**People who bet the least"))
     assert "This bot wins +16.33 ± " in line and "today's best -8.67 ± 0.00, the plain file -9.00 ± 0.00" in line and "wins **+25.00 ± " in line
     assert text[25.0].split("\n")[0] == text[-25.0].split("\n")[0], "it decides nothing"
+    whole, got = rows(cfg, {"strong": 2.0})
+    got["tiny"][1].pop(3)
+    assert "passes" in K.page(whole, got) and "not played whole, so not read" in K.page(whole, got), "and nothing waits for it"
     said = K.command(cfg, K.parts(cfg)["tiny"], 0, 4, {"deals": 1000, "players": [1, 2], "people": 3}, "forks", 4)
     of = lambda key: said[said.index(key) + 1]
     assert (of("--table"), of("--players"), of("--ways")) == ("folk:tiny", "3", "own")
@@ -283,6 +286,7 @@ def test_the_machines_play_every_session_once(cfg):
         for name in cfg["again"] if n > 1 else []:
             of = lambda x: {i for i, (_, jobs) in enumerate(dealt) for part, share in jobs if part == x and (share == "1/1" or int(share.split("-")[0]) < cfg["sessions"]["again"])}
             assert not of(name) & of("again-" + name), "on another machine"
+        assert all("tiny" not in [name for name, _ in jobs[:-1]] for _, jobs in dealt), "what decides nothing comes last"
         assert len(dealt) == n and max(h for h, _ in dealt) < min(h for h, _ in dealt) + 0.5
 
 

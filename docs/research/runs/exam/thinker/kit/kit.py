@@ -328,6 +328,8 @@ def measured(cfg, got, all_):
         wrong.append("the rows were made with other settings than these")
     for name, part in all_.items():
         rows = got.get(name, ([], {}))[1]
+        if part["kind"] == "beside" and sorted(rows) != list(range(part["sessions"])):
+            continue        # It decides nothing, so nothing waits for it. The page says that it isn't whole.
         if sorted(rows) != list(range(part["sessions"])):
             wrong.append(f"{name}: {len(rows)} of {part['sessions']} sessions are here")
             continue
@@ -471,6 +473,8 @@ def beside(cfg, figs):
     fooled = cfg["somebody who fools the notes"]
     lines = ["**Not played yet: somebody who knows this bot and fools the council's notes** (`runs/one_bot/README.md`, \"Safety\"). It has to be played before this bot is adopted." if not fooled
              else f"**Somebody who knows this bot and fools the council's notes:** {fooled}", ""]
+    if "tiny" not in figs:
+        return lines + ["**People who bet the least, beside the exam: not played whole, so not read.** They decide nothing."]
     now, then, more, file = figs["tiny both whole"], figs["tiny council whole"], figs["tiny"], figs["tiny file"]
     return lines + [f"**People who bet the least, beside the exam; it decides nothing.** Five ordinary people who bet one big blind after the flop whenever they would have checked. This bot wins {now} from them, "
                     f"today's best {then}, the plain file {file}. On the same cards this bot wins **{more}** more than today's best"
@@ -546,10 +550,11 @@ SETUP, FETCH = 0.3, 0.9        # hours: the engine and the card tables; the outs
 
 
 def dealt(cfg, all_, n, start):
-    """Lays the parts end to end and cuts the line into n equal lengths, at every fourth session. ``start``: each machine's hours so far."""
+    """Lays the parts end to end and cuts the line into n equal lengths, at every fourth session. ``start``: each machine's hours so far. Each machine takes its share of what
+    is still left, or what the rounding leaves over would all end on the last one."""
     each = {name: hours_of(cfg, p) / p["sessions"] for name, p in all_.items()}
-    until = (sum(start) + sum(each[name] * p["sessions"] for name, p in all_.items())) / n
-    load, work_, i = list(start), [[] for _ in range(n)], 0
+    load, work_, i, left = list(start), [[] for _ in range(n)], 0, sum(each[name] * p["sessions"] for name, p in all_.items())
+    until = (sum(start) + left) / n
     for name, p in all_.items():
         first = 0
         while first < p["sessions"]:
@@ -558,15 +563,18 @@ def dealt(cfg, all_, n, start):
                 load[i] += fits * each[name]
                 work_[i].append((name, "1/1" if fits == p["sessions"] else f"{first}-{first + fits - 1}"))
                 first += fits
+                left -= fits * each[name]
             if first < p["sessions"]:
                 i += 1
+                until = (sum(start[i:]) + left) / (n - i)
     return load, work_
 
 
 def machines(cfg, n, left_out=()):
     """The parts dealt out to n machines so that all end together: for each its hours and its (part, share)s. The outside bot's parts sit on the first machines, because its
-    file takes long to fetch. What needs our own two strangers is dealt out by itself and comes last on each machine."""
+    file takes long to fetch. What needs our own two strangers is dealt out by itself and comes after that on each machine, and what decides nothing comes last."""
     all_ = {k: p for k, p in parts(cfg, small()).items() if not ("attackers" in left_out and p["kind"] == "attack") and not set(needs(cfg, p)) & set(left_out)}
+    beside_ = {k: all_.pop(k) for k in list(all_) if all_[k]["kind"] == "beside"}
     ours = {k: p for k, p in all_.items() if {"small", "second"} & set(needs(cfg, p))}
     of_bot = {k: p for k, p in all_.items() if "bot" in needs(cfg, p)}
     first = {**of_bot, **{k: p for k, p in all_.items() if k not in ours}}
@@ -575,7 +583,8 @@ def machines(cfg, n, left_out=()):
         if sum(any(name in of_bot for name, _ in w) for w in work_) <= few:
             break
     load, last = dealt(cfg, dict(sorted(ours.items(), key=lambda x: x[1]["table"])), n, load)
-    return list(zip(load, [a + b for a, b in zip(work_, last)]))
+    load, end = dealt(cfg, beside_, n, load)
+    return list(zip(load, [a + b + c for a, b, c in zip(work_, last, end)]))
 
 
 if __name__ == "__main__":
