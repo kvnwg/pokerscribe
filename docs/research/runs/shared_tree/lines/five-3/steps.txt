@@ -1,3 +1,5 @@
 2026-12-26T09:22:23Z waits until six is trained
 2026-12-26T10:02:55Z six_long.sh was stopped here on purpose, by the word STOP_SIX=trained: six is trained, its games come after five's
 2026-12-26T10:02:55Z six_long.sh's proof: 26 tables compared: the same hands, digit for digit
+2026-12-26T10:03:07Z train five
+2026-12-26T12:44:14Z five trained: {"file":"/root/next-tree-lab/longer/five/files/five-time","gb":7.77,"rounds":76917760,"seconds":9600.0,"visited":103679162,"without_average":61367075}
