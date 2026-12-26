@@ -9,6 +9,7 @@
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); TWO="$D/../../council/two_files/second_lab"; M=${M:?}; T=4
 LAB=${LAB:-$HOME/next-tree-lab}; W=${W:-$LAB/longer}; G=${G:-36}; K="$W/k$G"; F="$W/files"; O="$W/out"; mkdir -p "$F" "$O"
+KEPT="$D/lines/$M"; [ "$G" = 36 ] || KEPT="$D/lines/$M-g$G"     # the look itself has 36 card groups; every other number keeps its own lines
 [[ $M =~ ^[1-4]$ ]] || { [ "$M" = 0 ] && [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "M is 1 to 4 (0 with TINY=1 is the trial)"; exit 1; }
 S=$((1318801 + 8 * (M - 1))); [ "$M" != 0 ] || S=1318833
 if [ -n "${TINY:-}" ]; then LONG=120 CURVE=3000 FINAL=6000 ODD=3000 SESSIONS=40 MANY=80 FCPA=200 WIDE=20
@@ -20,8 +21,8 @@ TRAINER=f60baf5312abd57b288b9e362476cdb55b9756b2 PLAY_AT=e8d90935dba698ea09d573f
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 save() {
   [ -n "${NOPUSH:-}" ] && return
-  mkdir -p "$D/lines/$M" && cp "$W/steps.txt" "$D/lines/$M/" && tar cJf "$D/lines/$M/out.tar.xz" -C "$W" --exclude='*.part' out
-  (cd "$ROOT" && git add "$D/lines/$M" && { git diff --cached --quiet || git commit -qm "The next tree, longer, machine $M: $1" -m "Co-Authored-By: Claude <noreply@anthropic.com>"; } && git push -q origin "HEAD:claude/next-tree-lines-$M") 2>> "$W/push.log" || log "push failed, the lines are kept"
+  mkdir -p "$KEPT" && cp "$W/steps.txt" "$KEPT/" && tar cJf "$KEPT/out.tar.xz" -C "$W" --exclude='*.part' out
+  (cd "$ROOT" && git add "$KEPT" && { git diff --cached --quiet || git commit -qm "The next tree, longer, machine $M: $1" -m "Co-Authored-By: Claude <noreply@anthropic.com>"; } && git push -q origin "HEAD:claude/next-tree-lines-$M") 2>> "$W/push.log" || log "push failed, the lines are kept"
 }
 stop() { log "$1 FAILED: $(tail -c 300 "$2" 2>/dev/null)"; save "$1 failed"; exit 1; }
 no() { echo "$2" > "$W/no.txt"; stop "$1" "$W/no.txt"; }

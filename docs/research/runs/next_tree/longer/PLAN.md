@@ -2,7 +2,35 @@
 
 **ANSWER: YES, the bigger tree passes all four lines.** (Read once with all four machines, 05:37 UTC, 26 December 2026.) Among strangers `wide` is **+1.26 ± 0.11** bb/100 ahead of today's tree at equal card groups, at the weak tables +0.31 ± 0.12, and neither attacker wins more from it. By the rule its full-size training may be proposed to the owner. All figures: [`results/reading.txt`](results/reading.txt)
 
-**That is four times what I expected (0 to +0.3), so I'm checking it now** (05:44 UTC): what do the card groups do to today's tree?
+**That is four times what I expected (0 to +0.3), so I checked it. The figure stands, and it has a condition.** On the same cards, machine 1, against today's tree of the first look (60 card groups, 40 minutes):
+
+| | Card groups | Training | Among strangers | Weak tables |
+| --- | --- | --- | --- | --- |
+| Today's tree | 36 | 40 minutes | **-0.70 ± 0.21** | +0.24 ± 0.30 |
+| Today's tree | 36 | 160 minutes | -0.60 ± 0.22 | +1.35 ± 0.31 |
+| The bigger tree | 36 | 40 minutes | -0.09 ± 0.23 | -0.34 ± 0.32 |
+| The bigger tree | 36 | 160 minutes | **+0.55 ± 0.22** | +1.63 ± 0.32 |
+
+- **Why the first look said no:** it gave the bigger tree 42 card groups against 60, so that both needed equal memory. Coarser cards cost today's tree 0.7. At equal groups the lead was there after 40 minutes already (+0.90 ± 0.14).
+- **So the yes holds for equal card groups, and at full size both have 200.** It costs 1.4 times the memory and a bigger machine. **At equal memory it is no yes.**
+- **The doubt that is left:** does the lead shrink when the cards get finer? 36 groups are far from 200. That is being tested now (next).
+
+## The test that is left: 60 card groups for both *(plan, 05:49 UTC, 26 December, before it starts)*
+
+The same script on machine 1, the same seeds and cards, only `G=60`. $0, about 7 hours, done at about 13:00 UTC. It has no rule and closes nothing. It says how far tonight's yes can be trusted at full size:
+
+| The lead among strangers at 60 groups | What it means |
+| --- | --- |
+| 0.8 or more (it is +1.34 with 36 groups on this machine) | Finer cards don't eat it. The full-size training is a good bet |
+| 0.5 to 0.8 | Open: some of it goes with every step to finer cards |
+| under 0.5 | At 200 groups little may be left. I would not pay for it yet |
+
+- **Its error is about 0.22:** one pair, cards 0.10 and the trainings' luck 0.2. With three more machines it would be 0.11: `M=2 G=60 W=$LAB/longer-60 setsid nohup bash docs/research/runs/next_tree/longer/longer.sh > ~/night60.txt 2>&1 < /dev/null &` after a `git pull` (M = 2, 3 or 4, 38 GB of disk). **That is the manager's to decide.**
+- **It reads a little low for the bigger tree:** with 60 groups each group gets fewer rounds, and the bigger tree is the one that still gains at the end (+0.20 ± 0.12 from 80 to 160 minutes, today's +0.06 ± 0.12). It also needs about 17 GB, so some of its pages are squeezed.
+- **What I expect:** 0.9 to 1.2.
+- **It also answers at equal memory:** today's tree with 60 groups against the bigger one with 36, both after 160 minutes, on the same cards. That figure is there at about 09:00 UTC.
+
+## How the look ran
 
 | Machine | `mwi`, million rounds | `wide`, million rounds | `wide`'s share | |
 | --- | --- | --- | --- | --- |
