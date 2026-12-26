@@ -1,0 +1,10 @@
+2026-12-26T07:54:35Z building
+2026-12-26T07:54:35Z practice, never counted: outside, 4 table numbers
+practice: 80 hands, odd 0 and 0, 2.1 and 0.0 core seconds a hand, mark ce0ac6116b03
+2026-12-26T08:05:36Z outside:700:50 took 579 s; 9 pieces to go, about 86 minutes
+2026-12-26T08:17:02Z outside:750:50 took 686 s; 8 pieces to go, about 91 minutes
+2026-12-26T08:28:06Z outside:800:50 took 664 s; 7 pieces to go, about 77 minutes
+2026-12-26T08:39:57Z outside:850:50 took 711 s; 6 pieces to go, about 71 minutes
+2026-12-26T08:52:00Z outside:900:50 took 723 s; 5 pieces to go, about 60 minutes
+2026-12-26T09:04:09Z building
+practice: 80 hands, odd 0 and 0, 2.1 and 0.0 core seconds a hand, mark ce0ac6116b03
