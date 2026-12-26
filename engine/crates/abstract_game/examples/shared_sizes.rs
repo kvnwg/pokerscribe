@@ -6,8 +6,10 @@
 //! cargo run --release -p abstract_game --example shared_sizes -- FILE [CARD_GROUPS] [MOST_POINTS_M] [BANDS]
 //! ```
 //!
-//! BANDS is `spr13` (the default), `spr6` or the edges' doubles, `1+2+4`, as in a spec's `bands:1+2+4`. The shared tree is built, so it needs its memory; one of over
-//! MOST_POINTS_M million decision points is only counted.
+//! BANDS is `spr13` (the default), `spr6` or the edges' doubles, `1+2+4`, as in a spec's
+//! `bands:1+2+4`. The shared tree is built, so it needs its memory; one of over MOST_POINTS_M
+//! million decision points is only counted. The last column is the groups' actions on each street:
+//! times the card groups there, they are the places.
 
 use abstract_game::{
     count_table, count_table_for_sharing, parse_table_menus, table_root, GroupMap, ShareSpec,
@@ -32,7 +34,7 @@ fn main() {
     };
     let root = table_root(6, 100).expect("a table");
     let of = |t: &abstract_game::TreeSize| t.regrets([169, cards, cards, cards]) as f64 / 1e9;
-    println!("name own_points_M own_slots_B shared_tree_points_M shared_groups_M preflop flop turn river shared_slots_B tree_GB places_per_group");
+    println!("name own_points_M own_slots_B shared_tree_points_M shared_groups_M preflop flop turn river shared_slots_B tree_GB places_per_group actions_by_street");
     for line in std::fs::read_to_string(&args[0]).expect("the file").lines() {
         let Some((name, text)) = line.trim().split_once(' ') else {
             continue;
@@ -64,10 +66,11 @@ fn main() {
                 print!(" {:.3}", map.len() as f64 / 1e6);
                 s.decisions.iter().for_each(|d| print!(" {d}"));
                 println!(
-                    " {:.2} {:.2} {:.1}",
+                    " {:.2} {:.2} {:.1} {:?}",
                     of(&s),
                     built.bytes() as f64 / 1e9,
-                    map.nodes() as f64 / map.len() as f64
+                    map.nodes() as f64 / map.len() as f64,
+                    s.actions
                 );
             }
             Err(e) => println!(" {e}"),
