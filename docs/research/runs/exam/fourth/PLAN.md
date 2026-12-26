@@ -5,6 +5,8 @@
 **READY FOR THE PR: 63e43901f** (25 December 2026, 14:37 UTC; this line and one sentence in `LAUNCH.md` came after it). Main up to #396 is in it. All tests of the exam and the council pass, also with the settings page filled in for V1 and for V1b, with and without the sealed people. The settings page says "no" and stays so until council-1 has said GO ON. Then one small pull request is left
 (`LAUNCH.md`, "The last small pull request"). If council-1 says STOP, there is no exam, and this kit is parked for the version after.
 
+**NOT BOUGHT** (the manager, 25 December 2026, 23:27 UTC). V1 stood at -2.1 ± 2.1 at the amateurs and would have passed that limit about one time in four. V2 was behind there by 4.4 ± 1.3. The council with two files got a chance of 0.10 in this exam (`../../council/next_version/council_3/README.md`, "PARKED"). The kit waits for a version that passes the lab. The last code proof is made then.
+
 **The question.** Our best bot is the file `big-tree` with today's council on top ("V0": the frozen page `../outside/council-pays-first.json`, option for option). Is the same file with the next council ("V1") better? To beat the plain file isn't
 enough: V0 does that by 12.77 ± 0.53 at the weak tables. So **V1's "today's best" is the bot with V0**, in the same seat, on the same cards, in the same sessions, at every table.
 
@@ -307,6 +309,30 @@ lean storage, ten card groups.
 
 `amateur` was the one kind where V1 stood behind again (-4.0 ± 4.5, one error). That fits the manager's look.
 
+## The small whole run with a new file and no next council
+
+The exam that comes first has no next council: `settings.json` says "no", and only the new file sits, alone and with today's council. That is another job than the one that passed above: nobody opens people first, `big-tree` alone is the best file, and the answer is another text. `dry_run.py file FILES OUT.json NEW` makes it small.
+
+- **The stand-in for the new file is in a tree of the candidates, not in `big-tree`'s.** The next file is `five` or `wide` (`../../next_tree/one_tree/README.md`). `five` shares copies between lines after the flop, so its file has another format, and its menu is written out as text. No exam has met either.
+- One stop in the middle, among the councils' tables. Then B0, and the page with its answer.
+- **Not played yet.**
+
+## Who reads tiny bets how (looked through on 26 December 2026)
+
+Our best bot reads with `tiny-first` since 26 December (`../../council/FROZEN_TINY_FIRST.md`). `big-tree` and the new file get that word here, alone and under the council. R+, R4 and the strangers keep the old reading.
+
+| Part of the kit | What it does with a file's reading |
+| --- | --- |
+| `prepare.py`, `b0.py` | Nothing to change. The first takes everything from the config. B0 has no file |
+| The options of today's council | The same ones. The word belongs to the file under it |
+| The mark of the council's code | Out of date since 25 December, and not asked while no next council sits. Before one sits: the proof again (`same_councils.py`), then the new mark. The build of 97198bb2 doesn't know the word, so the proof compares with one from dca0ab2f6 or later |
+| fcpa6 | No difference: it never bets so small |
+| **wide-T** | **The limit says little for the new file.** R+ doesn't have the word, and the word alone was worth 57.9 ± 3.3 on `big-tree`, which stood 1.2 ± 4.2 over R+ before. So `big-tree` is about 57 under R+ now, and a file up to about 70 worse than it would still pass. The rule stays as it is. The new file's card says this, so its figure is read beside -57 |
+| `version()` in `make_config.py` | Still the old reading for `big-tree` and a new file. This exam doesn't use it |
+| `../after/prepare.py`, the check for holes | The old reading too. Its attacker only bets what the tree knows, so the word shouldn't speak there (not tested) |
+
+**Room for the new file on the machine:** `five` has 11.0 GB, `wide` 22.8. The page's own sum is 75 GB of 140 on the disk without it, and 46 + 28 GB of 110 in memory. With `wide` that is 98 GB and 97 GB. Both fit (worked out, not measured).
+
 ## The code to be launched plays the councils' very hands
 
 **Read on 25 December 2026, 13:30 to 14:29 UTC, $0.** The small whole run was played by the code that V1 had at noon. Council-1 (pull request #395) then changed the council's code: V1b came in. So main's engine played the councils again, each alone in the seat, at the small whole run's own tables on the same cards (`same_councils.py`; 14 tables a council, 448 sessions of
@@ -333,6 +359,8 @@ lean storage, ten card groups.
 
 - **The mark of this code is `37a69baa593ba117`.** It stands in `settings.json` as `council's code`. If somebody changes the council or anything it is built from, step 2 of the launch refuses.
 - **It isn't the last one, so don't launch with it** (the manager, 19:36 UTC). Three more changes to the folders that it covers are on their way to main: the next tree's study (#406), the second file's kit, and perhaps the switch of two files. **When all of them are in, there is one more proof (`same_councils.py`) and one new mark,** just before council-3 or this exam. Until then step 2 of the launch refuses by itself.
+- **25 December 2026, 23:35 UTC: the code has changed again, and the mark in `settings.json` is out of date on purpose.** The second file's kit (#408) and the council's bundle (a second file, `counts=now`, a diary; all off unless they are named) are in. The council's own tests
+  hold that old names play the same hands on the test file, and 40 rows on the lab file say the same, but **that isn't this proof.** Before this exam or council-3 is launched, `same_councils.py` has to be run on the code as it then is, whatever the tests allow, and only then does `prepare.py code` give the new mark.
 
 ## The sealed people first, off
 
@@ -404,6 +432,8 @@ A second switch with a page of its own, `new_file.json` (`sits`: "no"). While it
 - **The kit refuses** to measure a bot with a council against a plain file (`job.py`, `check_config`), so nobody can set F's council against plain `big-tree` by mistake.
 - **F with V1 isn't there.** That pair was never played together. If V1 and F are both adopted, the page says that nobody knows which is better, and the manager asks the owner.
 - V1's own page may say "no" while F sits.
+- **How the others' bets are read (added on 26 December 2026, 11:14 UTC, before any new file existed):** our best bot reads with `tiny-first` since that day (`../../council/FROZEN_TINY_FIRST.md`), so `big-tree` does here too, alone and under the council, and F as well (`READ_NOW` in `tools/exam/make_config.py`). R+, R4 and the strangers read as in every exam before. Nothing else changes: the limits against the attackers stay the ones over R+.
+- **The patch against big raises isn't in this exam.** It is made for one file. If the owner takes it into our best bot, F is judged here without it against `big-tree` without it, and **F can take the place only with a patch of its own** (about three hours on a free machine) that has passed the same checks (`../../preflop_search/README.md`, part 7).
 
 | | Minutes | Price | Sessions with a council: strong, weak, other seating | V1 with a true lead of 2.4, 3 or 4 is adopted with a chance of |
 | --- | --- | --- | --- | --- |

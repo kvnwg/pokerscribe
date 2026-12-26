@@ -11,14 +11,14 @@ SEARCH="search6:$B&iters=400/300/1000&min=32&leaf=$L/B.bps.leaf&map=1&multi=off"
 BIGPOT="search6:$B&iters=400/300/1000&min=32&work=1/1/1&multi=average&miters=6976/33984/4096&mmin=4096&mcache=32&leaf=$L/B.bps.leaf&map=1"
 # The same search with a twentieth of the rounds, and on the river alone: worse bots, but quick enough to hold the forks against chips in numbers.
 QUICK="search6:$B&iters=20/15/50&min=8&leaf=$L/B.bps.leaf&map=1&multi=off"
-RIVER="search6:$B&iters=400/300/1000&min=32&streets=river&leaf=$L/B.bps.leaf&map=1&multi=off"
+RIVER="search6:$B&iters=400/300/1000&min=32&streets=river&map=1&multi=off"
 THINKER="player:think:$B&map=1"
 BIG_THINKER="player:think:$BIG&map=1"
 COUNCIL="council:$B&map=1&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
 row() { # name, table, arms, seed, hands a number, numbers, pairs, ways
   [ -s "$L/trial/$1.done" ] && return
   echo "$(date -u +%FT%TZ) $1" | tee -a "$L/trial/steps.txt"
-  timeout $((MINUTES * 60)) "$FORKS" --plain "blueprint:${P:-$B}" --arms "$3" --table "$2" --seed "$4" --hands "$5" --count "$6" --pairs "$7" --ways "${8:-all}" --threads "$T" ${EACH:+--each $EACH} > "$L/trial/$1.jsonl" 2> "$L/trial/$1.err"
+  timeout $((MINUTES * 60)) "$FORKS" --plain "blueprint:${P:-$B}" --arms "$3" --table "$2" --seed "$4" --hands "$5" --count "$6" --pairs "$7" --ways "${8:-all}" --threads "$T" ${EACH:+--each $EACH} ${WHOLE:+--whole-from $WHOLE} > "$L/trial/$1.jsonl" 2> "$L/trial/$1.err"
   local code=$?
   [ $code = 0 ] || [ $code = 124 ] || { echo "$(date -u +%FT%TZ) $1 FAILED" | tee -a "$L/trial/steps.txt"; return 1; }
   echo "$(date -u +%FT%TZ) $(wc -l < "$L/trial/$1.jsonl") of $6 numbers" | tee "$L/trial/$1.done" >> "$L/trial/steps.txt"
@@ -39,10 +39,10 @@ play() {
     copies-2) row "$1" strong:same "$SEARCH" 1318985 20 250 1000 own,all ;;
     formula-2 | amateur-2 | learned-2) row "$1" "${1%-2}" "$SEARCH" 1318986 20 150 1000 own,all ;;
     both-amateur | both-formula | both-learned) row "$1" "${1#both-}" "$COUNCIL,both:$COUNCIL|$SEARCH" 1318987 300 40 300 ;;
-    noise-formula) row "$1" formula "$COUNCIL,both:$COUNCIL|$SEARCH" 1319530 100 30 300 own,all ;;
-    noise-amateur) row "$1" amateur "$COUNCIL,both:$COUNCIL|$SEARCH" 1319531 100 30 300 own,all ;;
-    noise-learned) row "$1" learned "$COUNCIL,both:$COUNCIL|$SEARCH" 1319532 100 30 300 own,all ;;
-    noise-strangers) row "$1" "strong:blueprint:$S" "$COUNCIL,both:$COUNCIL|$SEARCH" 1319533 100 30 300 own,all ;;
+    noise-formula) WHOLE=20 row "$1" formula "$COUNCIL,both:$COUNCIL|$SEARCH" 1319530 100 60 300 own,all ;;
+    noise-amateur) WHOLE=20 row "$1" amateur "$COUNCIL,both:$COUNCIL|$SEARCH" 1319531 100 60 300 own,all ;;
+    noise-learned) WHOLE=20 row "$1" learned "$COUNCIL,both:$COUNCIL|$SEARCH" 1319532 100 60 300 own,all ;;
+    noise-strangers) WHOLE=20 row "$1" "strong:blueprint:$S" "$COUNCIL,both:$COUNCIL|$SEARCH" 1319533 100 60 300 own,all ;;
     quick) row "$1" "strong:blueprint:$S" "$QUICK" 1318980 500 200 300 ;;
     river) row "$1" amateur "$RIVER" 1318981 2000 250 300 ;;
     sharp-strong) EACH=no row "$1" "strong:blueprint:$S" "$THINKER" 1319521 1000 12000 100 ;;

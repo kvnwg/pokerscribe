@@ -4,7 +4,7 @@
 #   ... BLOCKS="200 240 280" bash v2.sh tables                                    40 sessions a block at each of the five kinds: V0, V1b, V2
 #   ... BLOCKS="200 240 280" WHO=V2P bash v2.sh tables                            the same cards for V2P alone
 #   ... bash v2.sh live                                                           the attacker who plans a session, at five live V2 (WHO=V2P: at those)
-# v2.txt here holds the words: a line for each of V0, V1b, V2, V2P (name, a tab, words with the price); for `strikes` the price of V2P doesn't matter.
+# v2.txt here holds the words: a line for each of V0, V1b, V2, V2P (name, a tab, words with the price), two with the same words play once; for `strikes` the price of V2P doesn't matter.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); T=${T:-4}; mkdir -p "${OUT:?}/v2" "$OUT/strikes" "$OUT/live"; cd "$OUT"; X="${BIN:?}/examples"
 F="${FILE:?}?tables=${TABLES:?}&read=never-all-in+near-all-in&map=1"
@@ -22,7 +22,7 @@ strikes)
 tables)
   for first in ${BLOCKS:?}; do for a in folk::1317849:1318610 formula:TDR:1316671:1318606 amateur:GTD:1316671:1318607 learned:GR:1316671:1318608 gut::1316671:1318609; do
     IFS=: read -r kind letters players cards <<< "$a"; f=v2/$kind-$(printf %03d $first)$([ "$WHO" = "V0 V1b V2" ] || echo -${WHO// /}).csv; [ -s "$f" ] && continue
-    "$X/room" --file "$F" --arms "$(for n in $WHO; do python3 "$D/read.py" without "$(of $n)" "$letters"; done | paste -sd,)" --table $kind --tables $players --seed $cards \
+    "$X/room" --file "$F" --arms "$(for n in $WHO; do python3 "$D/read.py" without "$(of $n)" "$letters"; done | awk '!seen[$0]++' | paste -sd,)" --table $kind --tables $players --seed $cards \
       --first $first --sessions ${SESSIONS:-40} --hands 300 --price 60 --threads $T --out "$f.part" > "$f.log" 2>&1 && mv "$f.part" "$f" && log "$f" || log "$f FAILED: $(tail -c 300 "$f.log")"
   done; done;;
 live)

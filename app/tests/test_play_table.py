@@ -88,10 +88,22 @@ def test_without_a_strategy_file_the_window_says_how_to_get_one():
     assert (ROOT / bots.MAKE.split()[0]).is_file()
 
 
-def test_without_the_engine_the_window_says_how_to_build_it():
-    out = probe("no-engine")
+@pytest.mark.parametrize("engine", ["no-engine", "old-engine"])
+def test_without_the_engine_the_window_says_how_to_build_it(engine):
+    """An engine from before the last word in our bots' names is as good as none."""
+    out = probe(engine)
     assert out["game"] and not out["button"]
     assert out["says"].endswith("  " + bots.ENGINE) and (ROOT / bots.ENGINE).is_file()
+
+
+def test_everybody_asks_for_the_same_engine():
+    """The table, the module and the two scripts that build it: else an old module is taken for good and the table never opens."""
+    needed = int(re.search(r"^ENGINE = (\d+)$", (ROOT / "app/play/game.py").read_text(encoding="utf-8"), re.M)[1])
+    module = (ROOT / "engine/crates/py/src/lib.rs").read_text(encoding="utf-8")
+    assert f"const PLAY_TABLE: u32 = {needed};" in module
+    for script, places in (("setup_engine.sh", 2), ("windows.ps1", 3)):
+        text = (ROOT / "tools/play" / script).read_text(encoding="utf-8")
+        assert text.count(f"import pokerscribe_engine as p; assert p.PLAY_TABLE >= {needed}") == places, script
 
 
 def test_the_table_never_runs_beside_the_screen_reader():
@@ -171,8 +183,13 @@ def test_the_tables_code_reaches_for_no_network_and_no_other_window():
 # ----- who sits there -----
 
 def test_the_council_is_the_frozen_one():
-    frozen = (ROOT / "docs/research/runs/council/FROZEN_PAYS.md").read_text(encoding="utf-8")
-    assert f"council:FILE?tables=DIR&{bots.READ}&map=1&{bots.COUNCIL}\n" in frozen
+    """The council itself is the one of 24 December; since the 26th its file reads tiny bets as the owner decided."""
+    page = lambda name: (ROOT / "docs/research/runs/council" / name).read_text(encoding="utf-8")
+    ours = f"council:FILE?tables=DIR&{bots.READ}&map=1&{bots.COUNCIL}\n"
+    assert ours in page("FROZEN_TINY_FIRST.md")
+    assert "+tiny-first" in ours and ours.replace("+tiny-first", "") in page("FROZEN_PAYS.md")
+    mended = bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").council + "\n"
+    assert mended in page("FROZEN_BIG_RAISES.md") and mended.replace(f"&patch=MEND?{bots.MEND_FROM}", "") == ours
 
 
 @pytest.mark.parametrize("text, council, alone", [
@@ -188,6 +205,28 @@ def test_a_strategy_is_named_as_everywhere_in_the_engine(text, council, alone):
         council, alone = council if text.startswith("council:") else slashes(council), slashes(alone)
     assert (s.council, s.alone) == (council, alone)
     assert str(Path("/x/_"))[:-1] in s.problem()
+
+
+def test_the_mend_for_big_raises_is_played_when_it_lies_beside_the_file(tmp_path):
+    """One small file more in the bot's folder: then every form of our bot has it, the council and the search the very same."""
+    file, mend = tmp_path / "strategy.bps", tmp_path / bots.MEND
+    file.write_bytes(b"")
+    plain = bots.Strategy.of(str(file))
+    assert plain.mend is None and "patch" not in plain.council + plain.alone + plain.both and plain.problem() is None
+    mend.write_bytes(b"")
+    s = bots.Strategy.of(str(file))
+    with_it = f"{mend}?{bots.MEND_FROM}"
+    assert s.alone == f"patched:{plain.alone}|{with_it}" and s.council == plain.council.replace("&map=1", f"&map=1&patch={with_it}")
+    assert s.both == f"both:{s.council}|over:{bots.SEARCH}@{s.alone}"
+    assert (s.file, s.mend, s.problem()) == (file, mend, None)
+    # A whole name is taken as it is, and what was once named is found again.
+    assert bots.Strategy.of(plain.council).mend is None and bots.Strategy.of(s.alone).council == bots.Strategy.of(s.council).council == s.council
+    assert bots.Strategy.of(s.both).both == s.both and bots.Strategy.of(s.both).alone == s.alone
+    mend.unlink()
+    assert str(mend) in s.problem()
+    # The outside bot's file isn't ours: it never plays with a mend that was made for ours.
+    mend.write_bytes(b"")
+    assert bots.Strategy.of(f"plcp:{tmp_path / 'o.plcp'}").mend is None
 
 
 def test_the_bot_that_thinks_is_the_one_that_is_measured():

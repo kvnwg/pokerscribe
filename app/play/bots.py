@@ -9,10 +9,16 @@ from typing import List, Optional, Tuple
 
 from app.config.settings import app_data_dir
 
-# How our own files read a bet they don't know, as in every exam.
-READ = "read=never-all-in+near-all-in"
-# The safer council, as it was frozen (docs/research/runs/council/FROZEN_PAYS.md). A test holds the two together.
+# How our own files read a bet they don't know. `tiny-first` is the mend for tiny bets (the owner, 26 December 2026): a street's first bet
+# that is far smaller than any the file learned is no longer answered with the folds that belong to its smallest one.
+READ = "read=never-all-in+near-all-in+tiny-first"
+# The safer council, as it was frozen, with that reading (docs/research/runs/council/FROZEN_TINY_FIRST.md). A test holds the two together.
 COUNCIL = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
+# The mend for very big raises before the flop (the owner, 26 December 2026): answers learned beside the finished file, in a small file of their
+# own. If it lies beside the strategy file under this name, our bot plays with it once somebody raises to 1.6 times our largest size or more
+# (docs/research/runs/council/FROZEN_BIG_RAISES.md).
+MEND, MEND_FROM = "big-raises.patch", "from=1.6"
+PATCHED = "patched:"
 # How the bot that thinks looks ahead: `full` of docs/research/runs/search_road/PLAN.md. A test holds it and the one the measurements use together.
 SEARCH = "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2"
 BOTH = "both:"
@@ -58,7 +64,7 @@ BY_KEY = {x.key: x for x in LINEUPS}
 
 @dataclass(frozen=True)
 class Strategy:
-    """A strategy file under the engine's names: with the council on top, and alone."""
+    """A strategy file under the engine's names: with the council on top, and alone. Both with the mend that lies beside it, if one does."""
 
     council: str
     alone: str
@@ -67,11 +73,13 @@ class Strategy:
 
     @classmethod
     def of(cls, text: str) -> "Strategy":
-        """From what a person gives: a file, FILE.bps?tables=DIR, plcp:FILE?tables=DIR, blueprint:FILE?..., or a whole
+        """From what a person gives: a file, FILE.bps?tables=DIR, plcp:FILE?tables=DIR, blueprint:FILE?..., patched:FILE?...|MEND, or a whole
         name council:FILE?... (then that very council plays), or both:council:FILE?...|... (then that very bot thinks)."""
         text = text.strip()
         thinks = text if text.startswith(BOTH) else None
-        text = text.removeprefix(BOTH).partition("|")[0]
+        text, _, mend = text.removeprefix(BOTH).partition("|")
+        mend = mend if text.startswith(PATCHED) else ""
+        text = text.removeprefix(PATCHED)
         whole = text if text.startswith("council:") else None
         rest = text.removeprefix("council:").removeprefix("blueprint:")
         path, _, options = rest.partition("?")
@@ -82,6 +90,9 @@ class Strategy:
         if tables is None and (file.parent / "tables").is_dir():
             tables = str(file.parent / "tables")  # where make_bot.sh puts them
         with_tables = f"tables={Path(tables).expanduser()}" if tables else ""
+        mend = mend or given.get("patch", "")
+        if not (mend or whole or outside) and (file.parent / MEND).is_file():
+            mend = f"{file.parent / MEND}?{MEND_FROM}"
 
         def name(*options: str) -> str:
             options = [x for x in (with_tables, *options) if x]
@@ -89,22 +100,31 @@ class Strategy:
 
         read = [] if outside else [f"read={given['read']}" if "read" in given else READ]
         alone = name() if outside else "blueprint:" + name(*read, "map=1")
-        council = whole or "council:" + name(*read, "map=1", COUNCIL)
+        if mend:
+            alone = f"{PATCHED}{alone}|{mend}"
+        council = whole or "council:" + name(*read, "map=1", f"patch={mend}" if mend else "", COUNCIL)
         both = thinks or ("" if outside else f"{BOTH}{council}|over:{SEARCH}@{alone}")
         return cls(council, alone, file.name, both)
 
     @property
     def file(self) -> Path:
-        return Path(self.alone.removeprefix("blueprint:").removeprefix(OUTSIDE).partition("?")[0])
+        return Path(self.alone.removeprefix(PATCHED).removeprefix("blueprint:").removeprefix(OUTSIDE).partition("?")[0])
+
+    @property
+    def mend(self) -> Optional[Path]:
+        """The file with its answers to very big raises before the flop, or None if it plays without."""
+        return Path(self.alone.rpartition("|")[2].partition("?")[0]) if self.alone.startswith(PATCHED) else None
 
     def problem(self) -> Optional[str]:
         """What is missing, in plain words; None if the files are there."""
         if not self.file.is_file():
             return f"The strategy file isn't there: {self.file}"
-        _, _, options = self.alone.partition("?")
+        _, _, options = self.alone.partition("|")[0].partition("?")
         tables = next((x.removeprefix("tables=") for x in options.split("&") if x.startswith("tables=")), None)
         if tables and not Path(tables).is_dir():
             return f"The strategy file is there, but not its folder of card groups: {tables}"
+        if self.mend and not self.mend.is_file():
+            return f"The strategy file is there, but not its mend for very big raises: {self.mend}"
         return None
 
 

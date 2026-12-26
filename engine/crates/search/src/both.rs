@@ -68,12 +68,21 @@ pub fn split(rest: &str) -> Result<(Rests, &str, &str), String> {
         },
     };
     let (council, searcher) = rest.split_once('|').ok_or("both:COUNCIL|SEARCHER, two whole names")?;
-    // The file and how it is read must be the same: elsewhere "the council plays as the file" would not mean the searcher's file.
-    if let (Some(a), Some((_, b))) = (council.strip_prefix(council::agent::PREFIX), searcher.split_once("@blueprint:")) {
-        let a = council::agent::Named::parse(a)?;
+    // The file, how it is read and its patch must be the same: elsewhere "the council plays as the file" would not mean the searcher's file.
+    let base = searcher.split_once('@').map_or(searcher, |x| x.1);
+    let (base, on) = match base.strip_prefix(crate::patch::PREFIX) {
+        Some(rest) => rest.rsplit_once('|').map(|(file, patch)| (file, Some(patch))).ok_or("patched:FILE|PATCH")?,
+        None => (base, None),
+    };
+    if let (Some(a), Some(b)) = (council.strip_prefix(council::agent::PREFIX), base.strip_prefix("blueprint:")) {
+        let (a, patch) = crate::agents::without_patch(a);
+        let a = council::agent::Named::parse(&a)?;
         let b = council::agent::Named::parse(b)?;
         if (a.file, a.tables, &a.read) != (b.file, b.tables, &b.read) {
             return Err(format!("the council stands on {} and the searcher on {}: one file, tables and reading for both", a.file.display(), b.file.display()));
+        }
+        if patch != on {
+            return Err(format!("the council has the patch {} and the searcher {}: one for both", patch.unwrap_or("none"), on.unwrap_or("none")));
         }
     }
     Ok((rests, council, searcher))

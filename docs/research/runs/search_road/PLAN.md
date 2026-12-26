@@ -2,6 +2,8 @@
 
 **Final, 26 December 2026, 01:42 UTC, before the first counted hand.** The independent reviewer read it (`REVIEW_2_PLAN.md` on `claude/weak-seats-1`); the three lines asked for there are in. $0, free machines with 4 cores. It adopts nothing and changes no gate. ± is one standard error, bb/100.
 
+**Read on 26 December 2026 at 09:00:02 UTC: YES.** `outside` +2.25 ± 0.47, `full` minus `river` +1.07 ± 0.52, no brake tripped. The results stand in `README.md`, what the programs printed in `results/`. The weak rows ended at 500, 450 and 450 table numbers and were cut to 450. Below, the plan as it was.
+
 **In one sentence:** our best file plays its hands, and on the flop, turn and river of a pot of two it works its move out anew; how much more does it win than the file alone, against players who learned with other card groups?
 
 `big-tree` itself plays here, in its small form: 0.99 GB, every number the same. The manager passed on the owner's yes to a locked copy for the test machines (26 December, 00:07 UTC; the fingerprint is in `../lab_machine/files.json`). The council isn't in this test.
@@ -59,14 +61,17 @@ No new piece starts after 08:50 UTC. Rows that take turns are cut to the same nu
 So a third of this table takes 2.5 to 4 hours, not two.
 
 **The row `told`** (added at 02:06 UTC, before any of its hands and before any counted hand was looked at). The searcher is `full`, but it reads the others' moves by the outside bot's own chances, not by our file's, and needs no blind guess. Nobody has that at a real table. It plays the same hands as `outside`, so the two are compared hand by hand. It can't change the
-verdict. It says what to do after it: if `full` isn't good enough and `told` is clearly ahead of it, the guess of the others' hands is what has to be repaired. If `told` isn't above zero either, thinking on the flop and turn has nothing to win here, however good the guess. The option is a patch of its own (`programs/told.patch`, with its test), so the engine
-of the deciding rows stays untouched while they play.
+verdict. It says what to do after it: if `full` isn't good enough and `told` is clearly ahead of it, the guess of the others' hands is what has to be repaired. If `told` isn't above zero either, thinking on the flop and turn has nothing to win here, however good the guess. The option (`told=NAME`, `engine/crates/search/src/over.rs`) was a patch of its own while the deciding
+rows played, so their engine stayed untouched. It went into the branch's engine at 06:05 UTC. With the option unnamed that engine plays 60 practice hands (seed 1,318,953) exactly as the deciding rows' engine did, all 16 forks and every figure, so a second half would be played by the same bot.
 
 **The size of `outside`:** in practice hands among copies the win of a hand spreads by 0.4 to 1.2 big blinds. At 0.7 an error of 0.35 needs 40,000 hands. By the times among copies that is about 20 core hours; by the practice among the outside bot it is 30 to 50, 2.5 to 4 hours on three machines.
 
 ## How it is read (written before any counted hand)
 
-Only `full` is judged. The rows are opened once, when `outside` has its full length, or at 09:00 UTC with the table numbers it has by then.
+Only `full` is judged. The rows are opened once, when `outside` has its full length, or at 09:00 UTC with the table numbers it has by then. (Added at 04:27 UTC, before any was opened: all five together at 09:00 UTC, also when `outside` is full earlier. `programs/verdict.py` refuses before that.)
+
+**Made plain at 03:12 UTC, while every counted row was still closed:** `outside` will be complete hours before the brakes. The rows are opened **together, when all five judged rows have ended**, which is 09:00 UTC at the latest. Opening earlier would only make the brakes blunter. The five points are read by `programs/verdict.py`, which the manager wrote at 03:06, before anybody
+had opened a row. I compared it with this rule point by point: it reads all of them as they are meant, the order too (no, then the river, then neither, then the brakes). It checks `odd` and the chips of the five judged rows; the rows that explain get the same check when they are read.
 
 1. **Yes, search wins against strangers:** at `outside`, `full` is at least 2.5 errors above zero **and** at least +1, and none of the four brakes (`strangers` and the three weak kinds) is 2.5 errors below zero.
 2. **No, stop this form of the road:** `outside` is 2.5 errors below zero, or `outside` plus 2 errors is under +1. Less than +1 isn't worth a searcher.
@@ -89,6 +94,15 @@ Only `full` is judged. The rows are opened once, when `outside` has its full len
 - `strangers` is `big-tree`'s own tree with other card groups: a stranger in the cards, a relative in the sizes. `outside` is a stranger in everything, so where the two differ, `outside` is the one to believe.
 - The exam's judging seeds aren't touched, and nothing here was tuned on a counted row. The setting was chosen by `programs/settings_rule.md` on practice flops.
 
+## What the page must print beside the verdict (written at 04:26 UTC, all rows still closed)
+
+A fresh session read this plan and `verdict.py` without any row (`REVIEW.md` on `claude/exam-thinker-review-1`, last part): its answer isn't wrong anywhere. It asked for four things on the page. The rule stays as it is.
+
+1. **A yes is a yes about one stranger.** The page won't say "wins against strangers" but "wins against the outside bot". Beside it stands the quick thinker's +3.13 ± 0.37 at the same table with the same file. That bot costs almost no thinking and is known to be bad elsewhere. If `full` wins less than that, the page says so.
+2. **The brakes may be blunter than reckoned above:** the reviewer saw a spread of 1.0 to 1.8 at weak tables on lab files, not 0.7, and the weak rows are shorter than planned. The page prints for each brake the figure less two errors, and names each weak kind for which a loss of 2 (what the exam refuses) isn't ruled out.
+3. **The check against the plain chips is rough.** The chips' error at `outside` is about 3.5, so only a gap of about 10 would be seen. What speaks for the counting is the exact and large checks of `claude/exam-thinker-1` and its reviewer, not this one.
+4. **`full` less `river` is printed with its error.** The rule asks only that it is above zero. If the two were equally good, that would happen half the time.
+
 ## Reading the rows
 
-`python3 ../exam/thinker/read.py full,river FILES`, and `programs/practice_read.py` for the times.
+`programs/verdict.py` for the five judged rows. `programs/explain.py` for everything else (written at 07:30 UTC on 26 December, all counted rows still closed; it refuses before 09:00 UTC too): every row by street, `told` minus `full` and `slow-turn` minus `full` on the same hands, the quick thinker beside `full`, and the thinking time. A row whose instrument fails is named there and not read. `programs/practice_read.py` is for practice hands.

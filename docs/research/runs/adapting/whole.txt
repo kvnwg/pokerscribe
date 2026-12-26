@@ -1,0 +1,2 @@
+after    100,000 hands of learning: from five of the best bot   +29.8 ± 16.4, from five of the file  +280.5 ± 15.1, difference  -250.7 ± 12.3 (40 sessions)
+after 10,000,000 hands of learning: from five of the best bot  +426.6 ± 19.3, from five of the file  +587.7 ± 18.9, difference  -161.1 ± 10.4 (40 sessions)

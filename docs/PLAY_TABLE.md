@@ -169,6 +169,9 @@ bots
       river.abs
 ```
 
+**One file more for our best bot, `big-raises.patch`, 15 MB, beside `strategy.bps`:** the mend for very big raises before the flop (`docs/research/runs/council/FROZEN_BIG_RAISES.md`).
+If it lies there, our bot plays with it, and the window says "Its mend for very big raises is in." Without it our bot plays all the same. It belongs to `big-tree` only: never put it beside another file.
+
 In the table's window: **Settings, Choose,** and pick `strategy.bps`. The table remembers it. A good place is a folder `bots` in your user folder. On the inside disk
 it opens and plays faster than from a USB stick.
 
@@ -181,7 +184,7 @@ On the command line, with the same names as everywhere in the engine:
 ```
 
 `FILE.bps?tables=FOLDER` is one of our files with its card groups, `plcp:FILE?tables=FOLDER` the outside bot's, and a whole `council:...` name
-is taken as it is, and so is a whole `both:COUNCIL|SEARCHER` name with `--against both`. The council put on top is the safer one, as frozen in `docs/research/runs/council/FROZEN_PAYS.md`. A file is read from the
+is taken as it is, and so is a whole `both:COUNCIL|SEARCHER` name with `--against both`. The council put on top is the safer one, as frozen in `docs/research/runs/council/FROZEN_TINY_FIRST.md`: that of `FROZEN_PAYS.md`, and since 26 December 2026 the file no longer folds to a tiny bet as if it were a third of the pot. With `big-raises.patch` beside the file it is the one of `FROZEN_BIG_RAISES.md`. A file is read from the
 disk piece by piece, never loaded whole, so its size matters for the disk and not for the memory.
 
 ### Our full-size bot, in the small form
@@ -191,7 +194,7 @@ the project's storage. The table plays either form.
 
 **How to get it and play, step by step, on a Mac and on a PC: [PLAY_OUR_BEST_BOT.md](PLAY_OUR_BEST_BOT.md).**
 
-- **The engine part must be from 25 December 2026 or later:** an older one doesn't know the small form. Again: `./tools/play/setup_engine.sh --again`, on Windows `.\play_windows.cmd -Again`.
+- **The engine part must be from 26 December 2026 or later:** an older one doesn't know how our bot reads tiny bets and very big raises, and the window says so. Again: `./tools/play/setup_engine.sh --again`, on Windows `.\play_windows.cmd -Again`.
 - **Without the Mac:** Google's own program gets the file too (on Windows `winget install -e --id Google.CloudSDK`, then `gcloud.cmd auth login` with the project's account). But then you need the name of the storage,
   which isn't in this repository, and the three card files, which don't lie beside the bot's file there. So the copy from the Mac is simpler.
 - **Back to the small bot:** Settings, and empty the field with the file.

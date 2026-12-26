@@ -1,5 +1,7 @@
 # One bot, second try: the searcher rests where the council knows the players (26 December 2026, $0)
 
+**Answer (26 December, 12:51 UTC): D holds at all three kinds, so D itself may sit the exam** and the quieter forms (`open`, `d-open`, `d2-open`, `late`) needn't be played. Their machines go to D's exam. The table stands at the end of this page.
+
 ## In plain words
 
 Our helper council knows weak players. The searcher believes that everybody plays like us. In the first try the searcher also played when the council had looked at a weak player and said "just play the file's move here". So somebody who doesn't know the player overruled somebody who does. Among the amateurs that cost 3.5 a hundred (`RESULTS.md`). Now the searcher is quiet when the council knows the players. Is the bot then nowhere behind? This page fixes the question before a new figure is seen.
@@ -54,4 +56,26 @@ The bot's file has to stand at `~/bots/big-tree/strategy.bps`. The same command 
 
 **D without the word** plays since 09:10 UTC on other machines with the manager's helper (`second/helper.sh` on the manager's branch), on the same sessions.
 
+**12:02 UTC, 26 December, before anybody had opened a row of `formula` or `learned`:** three machines play the rest of D's `learned` sessions with the faster search (`../search_speed/README.md`, `live.rs` and `flop.rs` of e607d24be on this test's engine). It gives the same answers: sessions 20 to 23 of `learned` were played by both programs, and every number but the clocks is the same to the last digit. Each machine's commit says from which session on.
+
 Reading, once, all together: `python3 docs/research/runs/one_bot/read_second.py FIRST_DIR SECOND_DIR`, or the manager's `second/read.py`, which takes these files too.
+
+## The answer for D (read once, 26 December 2026, 12:51 UTC)
+
+Every session there (95, 82 and 100 of 300 hands), `odd` 0 at every kind. bb/100, by the forks:
+
+| Kind | D less the council | x - 2.5 e (must be above -2) | D less the first try's `full` | `full` less the council, first try |
+| --- | --- | --- | --- | --- |
+| `formula` | +0.54 ± 0.49 | -0.69 | -0.68 ± 0.62 | +1.23 ± 0.68 |
+| `amateur` | +1.14 ± 0.96 | -1.26 | **+4.61 ± 0.87** | -3.47 ± 1.03 |
+| `learned` | **+3.34 ± 0.60** | +1.84 | -0.42 ± 0.69 | +3.76 ± 0.70 |
+| mean | **+1.67 ± 0.41** | | | |
+
+- **D holds by the rule at all three kinds: D itself sits the exam.** The river alone without rare moves (`C`) had +0.75 ± 0.08 on the same sessions (`../council_river/README.md`): much surer, and half as much.
+- **The loss at the amateurs is gone.** What cost 3.5 there was moves that the file itself hardly ever makes with that hand. Without them search needn't be silent where the council knows the players.
+- By street the gain at `learned` lies on the flop (+1.28 ± 0.24) and the turn (+1.43 ± 0.26). No street at any kind is behind.
+- Thinking: 2.1 to 2.5 core seconds a hand, most of it with the search as it was before it became faster.
+
+**One slip, put right before this reading:** at 11:09 UTC the manager took `amateur` for complete with 63 sessions and told its figure (+1.59 ± 0.97). The rule asks for every session. The missing ones were played afterwards, all of them, whatever they would say, and the table above has all 82. The figure of the 63 decided nothing.
+
+**The rows:** `second/rows/d/rows.tar.gz`, every session once, three files. They were played on eight machines, a few twice, and those came out the same to the last digit but for the clocks. To print the table again: unpack `rows/` of the first try and `python3 -I docs/research/runs/one_bot/second/read.py --first FIRST_DIR FILES`.

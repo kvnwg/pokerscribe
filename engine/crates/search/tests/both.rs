@@ -338,6 +338,14 @@ fn a_name_has_two_and_they_stand_on_one_file() {
     for wrong in ["b.bps?tables=k&read=never-all-in+near-all-in&map=1", "a.bps?tables=l&read=never-all-in+near-all-in&map=1", "a.bps?tables=k&map=1"] {
         assert!(split(&format!("{council}|over:streets=river@blueprint:{wrong}")).is_err(), "{wrong}");
     }
+    let patched = council.replace("&map=1", "&map=1&patch=p.patch?only=two-far");
+    let over = |name: &str| format!("over:streets=river@{name}");
+    let file = "blueprint:a.bps?tables=k&read=never-all-in+near-all-in&map=1";
+    let on = |patch: &str| over(&format!("patched:{file}|{patch}"));
+    assert!(split(&format!("{patched}|{}", on("p.patch?only=two-far"))).is_ok());
+    for (council, searcher) in [(&patched, on("p.patch")), (&patched, over(file)), (&council.to_string(), on("p.patch?only=two-far")), (&patched, on("p.patch?only=two-far").replace("a.bps", "b.bps"))] {
+        assert!(split(&format!("{council}|{searcher}")).is_err(), "{council}|{searcher}");
+    }
     assert!(split(council).is_err());
     let searcher = "over:streets=river@blueprint:a.bps?tables=k&read=never-all-in+near-all-in&map=1";
     assert_eq!(split(&format!("rest=open:{council}|{searcher}")), Ok((Rests::Open, council, searcher)));

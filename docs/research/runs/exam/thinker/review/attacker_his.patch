@@ -1,0 +1,37 @@
+diff --git a/engine/crates/exam/examples/forks.rs b/engine/crates/exam/examples/forks.rs
+index 4da952711..acd586564 100644
+--- a/engine/crates/exam/examples/forks.rs
++++ b/engine/crates/exam/examples/forks.rs
+@@ -110,8 +110,10 @@ fn main() -> Result<(), String> {
+     if seed < 0.0 {
+         return Err("--seed is missing".into());
+     }
++    let his = args.get("--his").map(|n| open(n)).transpose()?;
+     let job = Job {
+         plain,
++        his,
+         arms,
+         five,
+         lone,
+diff --git a/engine/crates/exam/src/forks.rs b/engine/crates/exam/src/forks.rs
+index c743e4113..536281be4 100644
+--- a/engine/crates/exam/src/forks.rs
++++ b/engine/crates/exam/src/forks.rs
+@@ -149,6 +149,8 @@ pub struct Job {
+     pub lone: bool,
+     /// Who the weak players are: a tuning seed of the exam's.
+     pub players: u64,
++    /// What the attacker plays on streets that aren't his own (fcpa6: before the flop). None: the plain file.
++    pub his: Option<Shared>,
+     /// Every card and draw.
+     pub seed: u64,
+     /// Hands for each table number.
+@@ -495,7 +497,7 @@ impl Job {
+             return who.act(state);
+         }
+         probs.clear();
+-        self.plain.action_probs(&PublicState::new(state), state.hole_cards(HERO), probs);
++        self.his.as_ref().unwrap_or(&self.plain).action_probs(&PublicState::new(state), state.hole_cards(HERO), probs);
+         probs.sample(u).expect("a play")
+     }
+ 

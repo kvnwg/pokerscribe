@@ -1,11 +1,11 @@
 #!/bin/bash
-# The steps of plan.json: what search wins more than its plain file, priced at the forks (README.md). It plays with the other pages' programs as they are:
+# The steps of plan.json and attackers.json: what search wins more than its plain file, priced at the forks (README.md). It plays with the other pages' programs as they are:
 # engine/crates/exam/examples/forks.rs counts, docs/research/runs/exam/thinker/read.py reads. The same command goes on after a stop: a piece that is there isn't played again.
 #   build                 the program
 #   play TABLE:NUMBERS..  so many table numbers of HANDS hands at each table: second, stranger, b, copies, formula, amateur, learned, fcpa6, wide-t, and lone-second and so on
 #   read                  the page
 # FILE and CARDS: the plain file. SEARCH: the searcher's name without its file (engine/crates/search/src/over.rs). WHOLE_FROM: a hand with a smaller pot at the flop, in big blinds, is looked at more rarely and counts more.
-# SMALL: at most so many numbers a table (for the try here).
+# SMALL: at most so many numbers a table (for the try here). SHARE=3/10: only the third of ten machines' pieces (free.sh); PIECE, the numbers a piece, must then be the same on all of them.
 set -euo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../../.." && pwd); mkdir -p "$OUT/rows"; cd "$OUT"
 FORKS=${FORKS:-$OUT/target/release/examples/forks}; READ=never-all-in+near-all-in; T=${T:-$(nproc)}
@@ -30,11 +30,13 @@ piece() { # table, first number, how many
     --first "$2" --count "$3" --hands "$HANDS" --pairs "$pairs" --ways own,all --whole-from "$WHOLE_FROM" --threads "$T" > "$out.part" 2> "rows/$1-$2.log" || { tail -3 "rows/$1-$2.log" >&2; exit 1; }
   mv "$out.part" "$out"; say "$1: $3 numbers from $2"
 }
-play() { local at n first piece; for at in "$@"; do n=${at#*:}
-  piece=${PIECE:-8192}; case $at in wide-t:*) piece=${PIECE:-1024} ;; esac        # at most ten minutes on the big machine: what a stop costs
+play() { local at n first piece k share=${SHARE:-1/1}; for at in "$@"; do n=${at#*:}
+  piece=${PIECE:-4096}; case $at in wide-t:*) piece=${WIDE_PIECE:-2048} ;; esac     # what a stop costs on the big machine: ten minutes, at wide-t half an hour (its few long hands leave cores idle at the end of a shorter piece)
   case $at in *b:*) [ -n "${BOT:-}" ] || { say "$at left out: the outside bot isn't here"; continue; } ;; esac
   [ -z "${SMALL:-}" ] || [ "$n" -le "$SMALL" ] || n=$SMALL
-  for ((first = 0; first < n; first += piece)); do piece "${at%:*}" $first $((n - first < piece ? n - first : piece)); done; done; }
+  for ((first = 0, k = 1; first < n; first += piece, k++)); do
+    (((k - ${share%/*}) % ${share#*/} == 0)) || continue
+    piece "${at%:*}" $first $((n - first < piece ? n - first : piece)); done; done; }
 page() { local t; for t in second stranger b copies formula amateur learned fcpa6 wide-t lone-second lone-stranger lone-b lone-copies; do
     ls rows/"$t"-[0-9]*.jsonl > /dev/null 2>&1 || continue; echo "== $t"; python3 "$ROOT/docs/research/runs/exam/thinker/read.py" search rows/"$t"-[0-9]*.jsonl; done > page.txt.part; mv page.txt.part page.txt; say read; }
 case ${1:?} in build) build ;; play) shift; play "$@" ;; read) page ;; *) echo "no step is called $1"; exit 1 ;; esac
