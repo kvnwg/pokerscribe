@@ -1,6 +1,6 @@
 # The next exam: `five` with today's council and `D`'s thinking, the whole bot at once
 
-**Status, 26 December 2026, 17:35 UTC: the plan and the kit stand and have been tried on lab files. The reviewer found five faults in the program that reads it, and all five are mended ([below](#the-review-five-faults-all-mended)). Not closed: four things can't be known yet, and the kit refuses every counted hand until they are in.** $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word,** after `five` is there and `D`'s first page is read.
+**Status, 26 December 2026, 18:10 UTC: the plan and the kit stand and have been tried on lab files. The reviewer found five faults in the program that reads it. All five are mended, and the second look says that it holds and may read the exam ([below](#the-review-five-faults-all-mended)). Not closed: four things can't be known yet, and the kit refuses every counted hand until they are in.** $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word,** after `five` is there and `D`'s first page is read.
 
 **Like you're five.** We have a new book (`five`). We have a helper that watches weak players (the council). And we have a bot that thinks for itself when a hand gets big (`D`). Put together that could be our best player ever. This exam asks whether all of it together really beats today's best bot, and whether every part pulls its weight.
 
@@ -116,7 +116,7 @@ If all three questions say yes, it still isn't adopted by itself: **who becomes 
 
 ## The review: five faults, all mended
 
-claude/exam-thinker-review-1 read `kit/new_file.py` on 26 December (2d8ac832c, 17:21 UTC). **The arithmetic holds:** seats, signs, errors, nothing counted twice. What was wrong is what the page didn't ask. No row existed, and nothing that the machines play has changed. **The mends are commit 26b9ea666.**
+claude/exam-thinker-review-1 read `kit/new_file.py` on 26 December (2d8ac832c, 17:21 UTC). **The arithmetic holds:** seats, signs, errors, nothing counted twice. What was wrong is what the page didn't ask. No row existed, and nothing that the machines play has changed. **The mends are commit 26b9ea666. The reviewer's second look: it holds** (5d93b881c, 18:04 UTC; 2,250 more made-up exams, and none of the 500 bots that were no better than `D` got a yes). If `kit/new_file.py` or the reading parts of `kit/kit.py` change again before the exam is read, the new commit is named here and looked at first.
 
 | | Fault | Now |
 | --- | --- | --- |
@@ -142,7 +142,7 @@ claude/exam-thinker-review-1 read `kit/new_file.py` on 26 December (2d8ac832c, 1
 
 1. About 19:00 UTC: `D`'s first page. `five` comes out of its training, and its small form is made and checked.
 2. Two machines practise with it, about half an hour. The four empty lines go in. The headline "READY" names one commit.
-3. claude/exam-thinker-review-1 looks at the five mends in `kit/new_file.py`. It plays nothing, so the machines needn't wait for that, but no row is opened before.
+3. Done: claude/exam-thinker-review-1 has read `kit/new_file.py`, twice.
 4. Sixteen machines play from one commit of main, after this kit has been merged there: `EXAM=FIVE MACHINE=n/16 bash docs/research/runs/exam/thinker/kit/kit.sh`. They needn't wait for the rented exam. If `five` fails there, stop them.
 5. `D`'s last page, the rented page, BR6 in `five`'s tree, the fooled notes and the hole finder on this bot.
 6. One reading.

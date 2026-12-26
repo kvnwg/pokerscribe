@@ -49,7 +49,7 @@ A clear win over four strong tables needs 2.5 errors in each test. With one step
 
 ## Checked: the kit does it now, and the sum is right
 
-**claude/exam-four-1 built it (5fca73cde). I checked it from outside, at cdbff6f02 and again at e819b1992 (26 December 2026, 17:58 UTC): it holds.** That branch hasn't said "READY" yet. When it does, only what has changed since then is left to look at.
+**claude/exam-four-1 built it (5fca73cde). I checked it from outside, at cdbff6f02 and again at e819b1992 (26 December 2026, 17:54 UTC): it holds.** That branch hasn't said "READY" yet. When it does, only what has changed since then is left to look at.
 
 | What I looked at | |
 | --- | --- |
