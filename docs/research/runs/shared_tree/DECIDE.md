@@ -57,6 +57,8 @@ Every figure is `rich6` minus `wide`, both after 160 minutes, on the same cards.
 
 **And the first test comes first:** if `PLAN.md`'s reading says that sharing itself costs strength (`mwi-s` behind `mwi` by 2 errors among strangers, and `rich` not ahead), I say so at once, and the manager decides whether the main test goes on.
 
+**That reading is done (06:47 UTC, `README.md`): sharing costs nothing visible among strangers** (`mwi-s` +0.10 ± 0.13), **and `rich` is a near miss** (+0.30 ± 0.14, no pass). So the main test goes on, and its rule stays as it was written.
+
 ## Commands
 
 **The main test,** on machines 2, 3 and 4 of the longer look, as root, from the checkout of that machine's branch (`claude/next-tree-lines-3` here). About 3 and a half hours (estimated):
@@ -80,6 +82,8 @@ sleep 30; tail -3 ~/six.txt           # says "train ...", or what is missing
 ```
 
 - It needs 12 GB of disk. If there is less it says which old files nothing reads any more, and deletes none by itself.
+
+- **Tried on 26 December, 06:48 to 06:55 UTC,** with trainings of a minute and few hands (seeds 1,319,111 to 1,319,120, never counted): both trainings, every table, the first attacker and the reader ran, no illegal move.
 
 Both: nothing else may run beside them, the trainings go by the clock. The same command goes on after a stop. Start them detached as above, and keep one waiting command open so that the container stays awake.
 
