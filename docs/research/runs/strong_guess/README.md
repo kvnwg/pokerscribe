@@ -1,7 +1,16 @@
-# ATTACK ON BIG-TREE: refused here, another machine has to play it. IN THE LAB: `known=0.01` for bets and raises alone keeps 24% of the plain file's holes, the whole rule 59%, today's search none
+# `known=0.01` for bets and raises alone (`only=raises`): the attacker's holes go down to 24% (big-tree: 25%), BUT AT TWO OF THREE WEAK TABLES IT LOSES MOST OF WHAT THE WHOLE RULE WINS
 
-**26 December 2026, 08:30 UTC. Lab tables, not our best file: the file in the seat was trained for 12 minutes and has 20 card groups after the flop, big-tree has 200. On big-tree the shares can be others.** $0, one free machine, seeds 1,319,201 to 1,319,240. The plan below was written and pushed before any counted
-figure. Nothing here meets the bar (a third of the cost among five of the outside bot). Playing now: the split of `known=0.01` at the five tables. After it the confirming seed.
+**26 December 2026, 09:05 UTC. Lab tables, not our best file: the file in the seat was trained for 12 minutes and has 20 card groups after the flop, big-tree has 200.** $0, one free machine, seeds 1,319,201 to 1,319,240. The
+plans below were written and pushed before their figures. Nothing here meets the bar (a third of the cost among five of the outside bot).
+
+| Five of | `only=raises` against the whole `known=0.01` | `only=raises` against today's search | The whole rule against today's search |
+|---|---:|---:|---:|
+| Formula | **-0.91 ± 0.31** | +0.58 ± 0.30 | +1.49 ± 0.41 |
+| Amateur | **-2.63 ± 0.86** | +0.36 ± 0.75 | +2.99 ± 0.67 |
+| Learned, copies, outside bot | playing, done about 09:50 UTC | | |
+
+So my written line (no more than 0.5 behind at the weak tables) is missed at both. The rare calls and folds lose money there too, not the bets alone. At the outside bot's table the first 4,500 hands said the other way
+round: `only=raises` +0.87 ± 0.43 over the whole rule.
 
 ## With `known=0.01` in place
 
@@ -48,11 +57,20 @@ An attacker who knows exactly how we play every hand, and answers best on the ri
 | `known=0.01`, none | +1.3 ± 0.4 | +4.2 ± 0.6 | +4.6 ± 0.7 |
 
 - **`known=0.01` gives back more than half of what search takes from an attacker.** The plain file is 29 bb/100 easier to attack on the river than today's search, and `known=0.01` stands 17 of those 29 away from today's search.
-  That is a lab file with 20 card groups. A big file has fewer holes, so on it all these figures should be smaller. It should be counted on the big file before `known=0.01` is taken.
 - **The smaller share costs far less:** at 5% an attacker wins 1 to 3 bb/100 more, with no share 1 to 5. Every row with search stays harder to attack than the plain file.
 
-**REQUEST, wanted now by the manager: the same on our best file, big-tree-small (sha256 05a2ae68...). NOT PLAYED HERE: the file isn't on this machine, and this session's permission check refuses the place that keeps it.** So another
-machine plays it. One command for the attack and the split together, about 30 minutes on 4 cores beside a build of 3, tried here from a clean build with a lab file:
+**The same on our best file** (big-tree-small, sha256 05a2ae68..., played by the session of claude/anchored-1, 407 rivers of the outside bot's table, same table numbers;
+its page is `docs/research/runs/anchored/`). What an attacker wins there with the hands the outside bot really has, against `known=0.01`:
+
+| Our river | Lab file | Holes left | Big-tree | Holes left |
+|---|---:|---:|---:|---:|
+| The plain file | +11.8 ± 1.5 | 100% | +14.6 ± 1.7 | 100% |
+| `known=0.01` | 0 | 59% | 0 | 61% |
+| `only=rest` | -3.3 ± 0.7 | 48% | -2.1 ± 0.7 | 55% |
+| **`only=raises`** | -10.2 ± 0.9 | **24%** | -13.5 ± 2.4 | **25%** |
+| Today's search | -17.3 ± 1.2 | 0% | -22.6 ± 1.7 | 0% |
+
+I expected a big file to have fewer holes. That was wrong: it has as many, and the split falls the same way. So the lab table is a fair stand-in for this question. The command, from a checkout with this page in it:
 
 ```
 OPT="streets=river&blind=0.2&known=0.01" ARMS="by=ours&blind=0 by=ours&blind=0.05" ATTACK=1 LABEL=split SEED=1319211 \
@@ -95,7 +113,7 @@ The outside bot's table, the same 410 rivers, bb/100 with the hands the outside 
 - The softer forms are no way out: even at 10% most of the rule's price stays.
 - "Outright" counts the pot he comes for, so only the differences say something about our play.
 
-## Where the last 24% come from (written 08:55 UTC, before a figure)
+## Where the last 24% come from (written 08:48 UTC, before a figure)
 
 `only=raises` still leaves an attacker 24% of the holes. Two cuts, on the first 100 table numbers of the same seed at the outside bot's table:
 
