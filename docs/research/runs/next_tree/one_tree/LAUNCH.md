@@ -86,7 +86,13 @@ caffeinate -i -t 36000
 3. **The raise to 6** has been read: out.
 4. **The finer cards** (`../longer/PLAN.md`), about 14:40 UTC: with 60 card groups `wide` is at least 0.5 ahead of today's tree among strangers, the mean over both machines, its error beside it. **Under 0.5 no launch,** whichever tree it is.
 5. **The exam's chance** is one half or more: `chances.py`, the row "25%", ends with `HOLDS`.
-6. **The kit:** `ONE TREE KIT: CLOSED`, and `five`'s whole dry run if the word is `five`. If the engine or the job's code on main has changed since the dry run's commit, first one more dry run. This shows it, and must print nothing (COMMIT is in `dry_run/README.md`): `git diff --stat COMMIT HEAD -- engine/crates/{abstract_game,abstraction,blueprint,cfr,eval,trainer} tools/cloud tools/full_size`.
+6. **The kit:** `ONE TREE KIT: CLOSED`, and `five`'s whole dry run if the word is `five`. If the engine or the job's code has changed since the dry run's commit, first one more dry run (`dry_run/README.md`, "The last look"). This command shows it, and must print nothing:
+
+```bash
+cd ~/pokerscribe && git fetch -q origin && git diff --stat 3766daaef42a57dc97c97ec8dbf9d365e6841ff1 HEAD -- engine tools/{big_tree,cloud,fast_trainer,full_size,going_on,hands_file,multiway_guard.py,s1b_b,s1b_bp2,s1b_r0s} ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*'
+```
+
+`bad object` means that git doesn't have the dry run's commit: `git fetch origin claude/next-tree-1`, then again. What the command leaves out (the home bot, the Python door, the kit's tests) isn't built or run on the rented machine.
 
 **B1. Launch. This spends the money.** For `five`:
 
@@ -165,7 +171,7 @@ A trainer that says nothing for 15 minutes is started again from its last saved 
 | Google takes the machine away | The disk stays. `recover` starts the same machine again and it goes on from its last checkpoint: 6 to 60 minutes lost. **After 30 failed starts it takes a new machine with an empty disk. That costs more:** the state in the bucket can be 50 minutes old, and up to 180 GB have to come down first. The last file may then get fewer rounds than planned. Under 90% `result` asks |
 | **`recover` says `finished, but its last uploads failed`** | Leave it running. The machine went off instead of deleting itself, because only its disk has a file. `recover` starts it again, it first loads the last saved state again, sends the file, trains nothing and deletes itself. About 25 minutes and $0.65, `wide` 40 minutes and $1.30 (estimated, at 75 MB a second). It never puts a new machine in this one's place. **It may not fit under the cap:** no start is made when less than 30 minutes of it are left (`wide`: 40), so above about $5.70 (`wide`: $6.20) `recover` says `the budget is spent` and the disk stays: the next line |
 | **`recover` ends with `NOT deleted`** | The machine is off, and its disk may have the only copy of a file. **No `cleanup`: that deletes it.** `recover` never starts it again after this. **`resume` does,** the line under this table, and then `recover` as in B2 |
-| **`result` says `TRAINED, BUT NOT DONE`** | Only the machine's disk has the file it names. **No `cleanup`.** Start `recover` again. If it answers `NOT deleted`, the line above |
+| **`result` says `TRAINED, BUT NOT DONE`** | Only the machine's disk has the file it names. **No `cleanup`.** Start `recover` again. If it answers `NOT deleted`, the line above. (The message itself says "LAUNCH.md, step 7". It means that line) |
 | `recover` says `the budget is spent`, and a file is still on the disk | Leave the disk (about $4 to $5.40 a day) and ask the same day. Starting the machine once more costs money past the cap, so it needs its own yes |
 | The trainer says nothing for 15 minutes | It hangs. The job tells it to save, kills it three minutes later if it doesn't, and starts again from the last saved state, three times at most. The log says `the trainer has said nothing for`. Nothing to do. If it happens twice, tell the kit's session |
 | Hours pass before the machine is back, or the machine is dearer than planned | The job asks the cloud program when the cap comes, and ends its training 22 minutes before. The last file gets fewer rounds, and nothing else is lost |

@@ -1,6 +1,6 @@
 # One tree, trained once at full size: the proposal ($0 so far, nothing launched)
 
-**ONE TREE KIT: NOT CLOSED YET (11:09 UTC, 26 December).** Nothing is launched, nothing rented. **What is missing before it closes: the dry run with `wide`,** on another machine (`dry_run/README.md`). It stopped at 10:53 because that machine is faster than my rehearsal expected. Mended at 10:57, no fault of the kit.
+**ONE TREE KIT: CLOSED, for both trees (11:18 UTC, 26 December).** Only the name is chosen at the end. Nothing is launched, nothing rented. The dry run with `wide` went through from start to end on another machine, so did all that comes after a training, and `five`'s short start (`dry_run/README.md`; I have read the reports). `five`'s whole run is on there; only a launch with `five` needs it. **What the Mac still needs: this kit on main.** Until the launch nothing under `engine` or in the job's code should change; one command shows whether it has (`LAUNCH.md`, part B, point 6), and it prints nothing now.
 
 **LAUNCH PAGE READY 3f1807cce (11:10 UTC): `LAUNCH.md`.** Part A can be done on the Mac as soon as the kit is closed and on main: about 20 minutes, $0, for both trees at once. Then one command is left. The exam's steps and those of the check for holes stand there too, and both have their kits.
 
@@ -25,7 +25,7 @@
 | 3 | **What does the raise to 6 cost?** | | **READ at 09:10 UTC: 3.02 ± 0.20 at the weak tables** | **The 6 is out** |
 | 4 | **Does the lead last when the cards get finer?** `wide` against today's tree with 60 card groups instead of 36 (`../longer/PLAN.md`), **read over both machines that play it** (this one and `claude/shared-tree-lines-3`) | At least 0.5 among strangers, the mean of the two, its error beside it (about 0.16; from one machine 0.22). It was 1.26 ± 0.11 with 36 | At equal memory: level (read at 11:10 UTC). The answer at about 14:40 | **I would not pay yet,** whichever tree it is |
 | 5 | **Would the exam take the file?** The standing rule: an exam is bought only for a chance of one half or more. `chances.py` works it out, weak kind by weak kind. **The row that counts is settled since 08:35 UTC, before any reading: a quarter of the lead at 60 card groups is lost before 200** | **0.50 or more in that row.** That asks for a lead of about 0.67 at 60 groups. "Nothing lost" and "half lost" stand beside it | After 4 | No training: a file that the exam will probably refuse isn't worth its price |
-| 6 | **Is the kit in order?** The dry runs with `wide` and with `five` (`dry_run/README.md`), the reader's two looks (answered, `REVIEW.md`), everything on main with green checks | | `wide` and a short look at `five` about 12:15 UTC, `five`'s whole run about 13:00 | Mend it first |
+| 6 | **Is the kit in order?** The dry runs with `wide` and with `five` (`dry_run/README.md`), the reader's two looks (answered, `REVIEW.md`), everything on main with green checks | | **`wide`: passed. `five`: the short start passed,** its whole run is on. Still missing: main | Mend it first |
 
 **The figures that go into condition 5, settled before the long test or the finer cards were read** (for `six` at 08:35 UTC; at 09:22 `five` took its place, the words are the same):
 
@@ -257,9 +257,9 @@ The six conditions at the top of this page. The shared tree's engine and its pag
 - **`wide`'s run doesn't show it either.** `wide` shares nothing. Only a shared tree needs `groups.json` to come back from the bucket, and that is where the first dry run found the real fault.
 - **It costs $0 and an hour of my machine,** and a fault found after the launch costs the training.
 
-**When:** on another machine since 10:45 UTC, right after `wide`'s run there (`dry_run/README.md`): first a short look (`dry_run/start.py`: the real trainer with `five`'s tree counts the places, trains, saves, and goes on in an empty folder that holds only what the bucket would have), then the whole run. So the finer-cards test here isn't held up.
+**When:** on another machine since 10:45 UTC, right after `wide`'s run there (`dry_run/README.md`): first a short look (`dry_run/start.py`: the real trainer with `five`'s tree counts the places, trains, saves, and goes on in an empty folder that holds only what the bucket would have), then the whole run. So the finer-cards test here isn't held up. **The short look passed at 11:13 UTC, the whole run is on.**
 
-If the engine or the job's code changes once more before the launch, one more dry run, $0 and about 25 minutes on the other machine: `dry_run/README.md`, "The last look".
+If the engine or the job's code changes once more before the launch, one more dry run, $0 and about 15 minutes on the other machine: `dry_run/README.md`, "The last look".
 
 `LAUNCH.md` has the steps.
 
