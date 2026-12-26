@@ -358,7 +358,7 @@ def test_recover_deletes_a_finished_runs_machine_with_delete_when_finished(tmp_p
     # disk billing, so recover deletes it (S1b Route L, PLAN.md section 4, "Clean-up").
     ctx, fake, out = make_ctx(tmp_path, DELETE_WHEN_FINISHED="true")
     fake.add("ps-hu-test", status="TERMINATED")
-    write_json(ctx.store, STATE, {"state": "done", "detail": "finished"})
+    write_json(ctx.store, STATE, {"state": "done", "detail": "finished", "session": "s1"})        # as the supervisor writes it
     assert control.recover(ctx, once=True) == 0
     assert "ps-hu-test" not in fake.instances and "start" not in fake.verbs()
     delete = next(c for c in fake.calls if "delete" in c)
@@ -380,8 +380,11 @@ def test_recover_starts_a_machine_whose_last_uploads_failed(tmp_path):
     assert snap["unsent"] and control.decide(snap, ctx.s, failed_starts=5)[0] == "start"
     assert control.recover(ctx, once=True) == 0
     assert fake.verbs()[-1] == "start" and "delete" not in fake.verbs()
-    # What an earlier boot said says nothing about this one.
+    # A later start that never reported leaves that word standing: it is the same disk. A machine made since has a new one.
+    fake.instances["ps-hu-test"].update(creationTimestamp=iso(time.time() - 9000), lastStartTimestamp=iso(time.time() - 60), status="TERMINATED")
     write_json(ctx.store, STATUS, {"updated_at": time.time() - 7200, "stop_reason": "unsent", "cost": {"total_usd": 10.0}})
+    assert control.snapshot(ctx)["unsent"]
+    fake.instances["ps-hu-test"].update(creationTimestamp=iso(time.time() - 60))
     assert not control.snapshot(ctx)["unsent"]
 
 

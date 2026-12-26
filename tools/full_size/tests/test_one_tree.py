@@ -6,6 +6,7 @@ import json
 import os
 import shutil
 import subprocess
+import sys
 
 import pytest
 
@@ -296,6 +297,14 @@ def test_a_trainer_that_hangs_is_ended_and_the_next_start_goes_on(machine, how, 
     assert s["complete"] and s["outcome"]["end"] == "trained" and s["points"]["at"] == AT and s["points"]["cut"] == []
 
 
+def test_a_trainer_that_waits_for_room_isnt_ended(machine):
+    # It says so every minute (train.rs, wait_for_room), and an hour is the longest it waits: more than the quarter of an hour without a word.
+    machine.cfg["training"]["quiet"] = 1
+    r = machine.run(FAKE_PLACES=MC.places("six"), FAKE_TIES=W.TIES, FAKE_HANG="waits")
+    assert r.returncode == 0 and "has said nothing" not in r.err, r.err
+    assert machine.read("summary")["outcome"]["end"] == "trained"
+
+
 def test_the_plan_waits_a_quarter_of_an_hour_for_a_word_of_the_trainer(machine):
     assert "quiet" not in machine.cfg["training"] and J.QUIET == 900
     for x in (0, -1, "900"):
@@ -304,7 +313,7 @@ def test_the_plan_waits_a_quarter_of_an_hour_for_a_word_of_the_trainer(machine):
             J.check_config(machine.cfg)
 
 
-def test_the_exams_chance_follows_the_lead_that_is_left_and_the_worst_weak_kind():
+def test_the_exams_chance_follows_the_lead_that_is_left_and_the_worst_weak_kind(monkeypatch, capsys):
     spec = importlib.util.spec_from_file_location("one_tree_chances", os.path.join(FOLDER, "chances.py"))
     C = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(C)
@@ -316,3 +325,12 @@ def test_the_exams_chance_follows_the_lead_that_is_left_and_the_worst_weak_kind(
     assert chance([wide[0], "formula=-2.4±0.2", *wide[2:]], 1.0) < 0.1        # the exam's limit at one weak kind, however good it is elsewhere
     with pytest.raises(SystemExit, match="strangers and formula"):
         C.figures(wide[:3])
+    # Condition 5, settled before any reading: a quarter of the lead at 60 card groups is lost, and the chance is one half or more.
+    assert (C.COUNTS, C.BAR) == (0.75, 0.50) and C.COUNTS in C.LEFT
+    monkeypatch.setattr(sys, "argv", ["chances.py", *wide, "repeats=60"])
+    C.main()
+    said = capsys.readouterr().out
+    assert "**25%: the row that counts**" in said and "HOLDS" in said and "FAILS" not in said
+    monkeypatch.setattr(sys, "argv", ["chances.py", "strangers=+0.30±0.16", *wide[1:], "repeats=60"])
+    C.main()
+    assert "FAILS" in capsys.readouterr().out
