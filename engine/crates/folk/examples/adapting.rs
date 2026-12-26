@@ -10,6 +10,8 @@
 //! `learn`: each has four habits ([`HABITS`]) and turns them the way that has paid at this table so far. `coin`: the same, but a coin says what each hand
 //! has taught, so they drift as far by luck alone and learn nothing. `fixed:A:B:C:D`: the four habits are turned from the first hand and stay there.
 //! `big:A:B:C:D`: the same, and whoever raises before the flop raises big, to [`BIG`] big blinds (one more for each limper), or to so many times a bet that stands.
+//! `tiny:A:B:C:D`: the same as `fixed`, and whoever would check after the flop bets one big blind instead; their other bets stay. `both:A:B:C:D`: big and tiny.
+//! `one-WHO`: only the first of the five is so, the other four are still.
 //!
 //! **What a habit is.** The chance of one thing against the other (play on or fold, raise or call, bet or check), with its odds multiplied by e^(turn x level), the
 //! level from -1 to 1. **What teaches.** A close decision: one that the habit's two ends would decide differently with the same dice. What the person won from
@@ -98,7 +100,8 @@ enum Sort {
     Learn,
     Coin,
     Fixed([f64; HABITS]),
-    Big([f64; HABITS]),
+    /// People who were told a trick, or two: raise big before the flop, bet one big blind after it instead of checking.
+    Told { levels: [f64; HABITS], big: bool, tiny: bool },
 }
 
 impl Sort {
@@ -113,8 +116,8 @@ impl Sort {
         let levels: Option<Vec<f64>> = levels.split(':').map(|v| v.parse().ok().filter(|v: &f64| v.abs() <= 1.0)).collect();
         match (word, levels.and_then(|x| <[f64; HABITS]>::try_from(x).ok())) {
             ("fixed", Some(four)) => Ok(Sort::Fixed(four)),
-            ("big", Some(four)) => Ok(Sort::Big(four)),
-            _ => Err(format!("{name}: still, learn, coin, fixed:A:B:C:D or big:A:B:C:D, each from -1 to 1")),
+            ("big" | "tiny" | "both", Some(levels)) => Ok(Sort::Told { levels, big: word != "tiny", tiny: word != "big" }),
+            _ => Err(format!("{name}: still, learn, coin, or fixed, big, tiny, both with :A:B:C:D, each from -1 to 1")),
         }
     }
 }
@@ -194,7 +197,7 @@ impl Player for Turning {
     fn begin_session(&mut self, session: u64) {
         self.person.begin_session(session);
         self.habits = Default::default();
-        self.levels = if let Sort::Fixed(levels) | Sort::Big(levels) = self.sort { levels } else { [0.0; HABITS] };
+        self.levels = if let Sort::Fixed(levels) | Sort::Told { levels, .. } = self.sort { levels } else { [0.0; HABITS] };
         self.open.clear();
         LEVELS.with_borrow_mut(|all| all[self.number] = self.levels);
     }
@@ -223,12 +226,14 @@ impl Player for Turning {
             }
             (_, false) => (0.0, self.more(view, 3, raise, 1.0, x, coin())),
         };
-        if x < rises && street == 0 && matches!(self.sort, Sort::Big(_)) {
+        if x < rises && street == 0 && matches!(self.sort, Sort::Told { big: true, .. }) {
             big_raise(view)
         } else if x < rises {
             their_raise(&self.person, view, &mut dice)
         } else if x < on {
             view.check_or_call()
+        } else if street > 0 && !faced && matches!(self.sort, Sort::Told { tiny: true, .. }) {
+            view.raise_to(view.big_blind())
         } else {
             view.check_or_fold()
         }
@@ -258,8 +263,9 @@ impl Player for Turning {
     }
 }
 
-fn table(folk: u64, session: u64, sort: Sort, turn: f64) -> Result<Vec<Agent>, String> {
+fn table(folk: u64, session: u64, (one, sort): (bool, Sort), turn: f64) -> Result<Vec<Agent>, String> {
     let named = |(number, person): (usize, Person)| {
+        let sort = if one && number > 0 { Sort::Still } else { sort };
         let own = Turning { person, number, sort, turn, habits: Default::default(), levels: [0.0; HABITS], open: Vec::new() };
         Agent::of(format!("folk:{folk}/{session}#{number}"), own)
     };
@@ -275,11 +281,12 @@ fn main() -> Result<(), String> {
     if !CARDS.contains(&seed) {
         return Err(format!("--seed {seed}: one of {CARDS:?}, the block of this test"));
     }
-    table(folk, 0, Sort::Still, 0.0)?; // refuses the sealed people
+    table(folk, 0, (false, Sort::Still), 0.0)?; // refuses the sealed people
     let hands = num("hands", 3000)?;
     let ends: Vec<u64> = flags.get("ends").map_or("300,1000,3000", |x| x).split(',').map(|x| x.parse().map_err(|_| format!("--ends {x}"))).collect::<Result<_, String>>()?;
     let turn: f64 = flags.get("turn").map_or(Ok(1.0), |x| x.parse().map_err(|_| format!("--turn {x}")))?;
-    let who: Vec<(String, Sort)> = get("who")?.split(',').map(|x| Sort::named(x).map(|s| (x.to_string(), s))).collect::<Result<_, _>>()?;
+    let sort = |x: &str| Sort::named(x.strip_prefix("one-").unwrap_or(x)).map(|s| (x.to_string(), (x.starts_with("one-"), s)));
+    let who: Vec<(String, (bool, Sort))> = get("who")?.split(',').map(sort).collect::<Result<_, _>>()?;
     let (mut names, mut bots) = (Vec::new(), Vec::new());
     for bot in get("bots")?.split(';') {
         let (short, name) = bot.split_once('=').ok_or_else(|| format!("{bot}: SHORT=NAME"))?;
