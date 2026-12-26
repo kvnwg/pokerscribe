@@ -10,7 +10,8 @@ An AI that had seen nothing of how our bot plays built its own poker bot in two 
 - **Weak players at the table: our bare bot is behind.** The newcomer wins more than it at three kinds of weak players out of four. That is bad for us, and it is sure.
 - **Our bot with its helper (the "council", which spots weak players) wins more than the bare one, and that saves us.** Before the house takes its cut, it and the newcomer are about level: each is
   clearly better at one table. After the house's cut ours is ahead, by about 6 blinds per 100 hands on average, because the newcomer plays more hands and pays more. It is still behind at one table.
-- **Why we are behind there:** we throw away hands that could win against players who are easy to push around. The helper has a wrong picture of how we would play them. That can be fixed, and somebody is on it.
+- **There is a trick that beats our bare bot: tiny bets after the flop.** Against people who do that it loses 9 blinds per 100 hands. The newcomer is hurt too, but still wins 12.
+- **Why our bot is behind at weak tables:** we throw away hands that could win against players who are easy to push around. The helper has a wrong picture of how we would play them. That can be fixed, and somebody is on it.
 
 | Who wins more, in blinds per 100 hands | Newcomer | Ours, bare | Ours with helper | Ahead |
 |---|---:|---:|---:|---|
@@ -71,15 +72,15 @@ planned): we are 6.4 ± 1.3 ahead. Our file alone stays behind the week bot at t
 ### The trick with the tiny bet
 
 People who bet one big blind after the flop instead of checking turn our file's gain into a loss (`docs/research/runs/adapting/README.md` on the branch claude/people-kind-1). The week bot in the
-same seat, with that test's people (1,317,857) and cards (1,319,256), the first 500 of 2,000 sessions of 1,000 hands (the rest is running):
+same seat, with that test's people (1,317,857) and cards (1,319,256), 2,000 sessions of 1,000 hands each (`readings/tiny.txt`):
 
 | Who sits there | The week bot | Our file alone |
 |---|---:|---:|
-| The folk as they always play | +34.2 ± 2.4 | +23.1 ± 1.6 |
-| The folk, betting one big blind instead of checking | +13.2 ± 2.3 | **-7.9 ± 1.5** |
-| What the trick costs | -21.0 ± 1.9 | -31.1 ± 1.4 |
+| The folk as they always play | +33.3 ± 1.2 | +21.9 ± 0.8 |
+| The folk, betting one big blind instead of checking | +12.2 ± 1.1 | **-9.2 ± 0.7** |
+| What the trick costs | -21.0 ± 0.9 | -31.1 ± 0.7 |
 
-The week bot falls for it too, but less (by 10.1 ± 2.4, clear), and it still wins.
+The week bot falls for it too, but less (by 10.1 ± 1.1, clear), and it still wins, where our file loses. Our file's figures are that branch's own. The council wasn't in this test.
 
 ## What the week bot does better, and what worse
 
