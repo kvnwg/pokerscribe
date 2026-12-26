@@ -79,15 +79,17 @@ caffeinate -i -t 36000
 
 **What nobody can know without the Mac:** what stands in its old settings file, whether its login still holds, and today's prices. And what nobody can know before the launch: whether Google has a free Spot machine at that minute.
 
-## Part B. The one command (about 14:40 UTC)
+## Part B. The one command
+
+**All six hold for `five` since 14:34 UTC on 26 December** (`README.md`, the top). `claude/shared-tree-1` writes the last word (`../../shared_tree/LAST_WORD.md`), and the owner says yes right before. With finer cards: part F.
 
 **Only if all six conditions of `README.md` hold,** each on its page with its figure:
 
-1. **The long test,** `five` against `wide` (`../../shared_tree/DECIDE.md`, "The second main test", points 1 to 4), about 14:20 UTC. If one point fails, the word is `wide`.
-2. **The easy habits** (the same page, point 5): re-raising to 5 times, and that together with opening to 6, each win less from `five` than from today's tree by 2.5 errors. If not, the word is `wide`.
+1. **The long test,** `five` against `wide` (`../../shared_tree/DECIDE.md`, "The second main test", points 1 to 4). If one point fails, the word is `wide`. **Read at 13:18 UTC: all four hold.**
+2. **The easy habits** (the same page, point 5): re-raising to 5 times, and that together with opening to 6, each win less from `five` than from today's tree by 2.5 errors. If not, the word is `wide`. **Read at 13:37 UTC: 3.36 ± 0.12 and 1.25 ± 0.14 less, it holds. The word is `five`.**
 3. **The raise to 6** has been read: out.
-4. **The finer cards** (`../longer/PLAN.md`), about 14:40 UTC: with 60 card groups `wide` is at least 0.5 ahead of today's tree among strangers, the mean over both machines, its error beside it. **Under 0.5 no launch,** whichever tree it is.
-5. **The exam's chance** is one half or more: `chances.py`, the row "25%", ends with `HOLDS`.
+4. **The finer cards** (`../longer/PLAN.md`): with 60 card groups `wide` is at least 0.5 ahead of today's tree among strangers, the mean over both machines, its error beside it. **Under 0.5 no launch,** whichever tree it is. **Read at 14:34 UTC: +0.97 ± 0.16, it holds.**
+5. **The exam's chance** is one half or more: `chances.py`, the row "25%", ends with `HOLDS`. **Read at 14:34 UTC: 0.95, it holds.**
 6. **The kit:** `ONE TREE KIT: CLOSED`, and the last look has passed with the chosen tree (`dry_run/README.md`), on the code that will be launched. This shows it, with `wide` for `five` if that is the word:
 
 ```bash
