@@ -28,7 +28,18 @@ If the file is on the machines at 20:25: `C` whole at about 20:55, `D` at about 
 | next-tree-lines-4 | `alone-small-1` 136-166, then `alone-small-2` 80-95 | D `alone-second-1` 80-119 | |
 | shared-tree-1 (from 20:30) | nothing | D `alone-second-1` 120-155 | |
 
-**21:03 UTC: `C` lacks 47 sessions, all of machine 9** (`alone-second-1` 144-166, `alone-second-2` 0-23). If machine 9 hasn't begun them, machine 12 takes them (all its own are done, and it has `C`'s program): `SHARE=144-166 PART=alone-second-1`, then `SHARE=0-23 PART=alone-second-2`, about 25 minutes. If both play them it does no harm.
+**21:06 UTC: machine 9 is behind, and others take its whole share.** Its push of 20:34 says it was still at `amateur-2` 240 to 255, which is whole from others. `C` lacks only its 47 sessions, and of `D` its `small-1` is missing. So, right away, on machines that are done or nearly done and have both files:
+
+| Machine | Takes over from 9 | Minutes |
+| --- | --- | ---: |
+| 12 big-pots-1 | **C** `alone-second-1` 144-166, then **C** `alone-second-2` 0-23. **First of all: `C`'s verdict waits for these alone** | 25 |
+| 7 search-road-lines-1 | D `small-1` 4-63 | 28 |
+| 10 quick-bot-1 | D `small-1` 64-103 | 19 |
+| 14 pluribus-yardstick-1 | D `small-1` 104-143 | 19 |
+| 15 people-kind-1 | D `small-1` 144-163, then 224-249 | 22 |
+| 3 better-reading-1 | D `alone-second-2` 100-115 | 19 |
+
+Machine 9 stops what it plays and begins at the other end if it wants to help: D `small-1` 224-249. What two machines play does no harm.
 
 **Machine 7 can stop at once.** `alone-copies-1` and `copies-2`, all it had left, are whole from other machines and are on the first page already. So is `learned-2`, which machine 10 would play again.
 
