@@ -118,7 +118,7 @@ git fetch origin claude/anchored-1 && { [ -d ~/anchored-d2 ] || git worktree add
 
 The plan, the rule and the helper are commit e9a48ccc6 of this branch. A machine that still plays D may start D2 in its own checkout at once: it waits until D is through. The outside bot's small file and the card groups that D's helper made are used again.
 
-**Practice marks** (80 hands, seed 1,319,651): D2 `outside` 212575dd504d, `formula` 10cb4d2469c5; D `outside` ce0ac6116b03, `formula` 55dd49ff075a. The new engine gives D the same marks as the old one gave on two other machines, so D is the same bot in both. The helper stops if a mark is another one.
+**Practice marks** (80 hands, seed 1,319,651): D2 `outside` 212575dd504d, `formula` 10cb4d2469c5; D `outside` ce0ac6116b03, `formula` 55dd49ff075a. The new engine gives D the same marks as the old one gave on two other machines, so D is the same bot in both. The helper stops if a mark is another one. All tests of the `search` and `exam` code pass with the new engine: 52 programs, 416 passed, 0 failed, 12 left to the nightly run as ever (08:57 UTC).
 
 **The rule** (the manager's, 08:26 UTC). D2 is the third try on the same hands, so its own bar is higher:
 
