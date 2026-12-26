@@ -2,15 +2,17 @@
 
 **Written on 26 December 2026 at 14:40 UTC, before anything here was trained.** It adopts nothing and stops nothing. The rule that chooses the cards stays the one of [`../../shared_tree/FINER_FIVE.md`](../../shared_tree/FINER_FIVE.md). This page puts one more figure beside its answer.
 
-**So far (16:03 UTC, 26 December): no objection to `flop`. Look 1 of `FINER_FIVE.md` has named `flopturn` (15:47 UTC), and since 16:01 it asks whether `turn` (200 / 550 / 200) is better still. So these two are played next, first figure at about 16:25 UTC (estimated).** bb/100 for one seat, 200,000 deals, the same for every file:
+**So far (16:29 UTC, 26 December): no objection to `flopturn`, and none to `flop`. The attacker wins a little less from both than from 200 groups.** `turn` (200 / 550 / 200) is next, because `FINER_FIVE.md` asks since 16:01 whether it is better still. bb/100 for one seat, 200,000 deals, the same for every file:
 
 | After 20 million rounds | fcpa6 wins outright | More than from `k200` |
 | --- | --- | --- |
 | `k200`, 200 groups on every street | 90.96 ± 0.89 | |
 | **`flop`**, 1,000 on the flop | 89.87 ± 0.89 | **-1.10 ± 0.86**, one training each |
-| **`flopturn`**, 1,000 on the flop, 550 on the turn | due at about 16:25 | |
-| **`turn`**, 550 on the turn only | due at about 16:50 | |
+| **`flopturn`**, 1,000 on the flop, 550 on the turn | 88.87 ± 0.88 | **-2.09 ± 0.88**, one training each |
+| **`turn`**, 550 on the turn only | due at about 16:58 | |
 
+- **Why less?** Not shown. The likeliest reason is that a file with finer cards is simply the better one here (+0.46 ± 0.11 among strangers).
+- **The lab's 3 to 4 more with 60 groups than with 36 don't come back here.** There a training had a fixed time, here a fixed number of rounds.
 - **The errors are the deals' alone.** One training stands behind each file. How much two trainings differ shows with set 2.
 - **He wins far more from this small tree than from `big-tree` (39.7 ± 2.7):** it knows fewer bets. So only the differences say anything here.
 
