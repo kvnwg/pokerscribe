@@ -105,7 +105,7 @@ MACHINE=1/2 bash docs/research/runs/exam/thinker/kit/kit.sh        # the other h
 python3 docs/research/runs/exam/thinker/kit/kit.py times
 ```
 
-The fourth command ends with "machine 1/2: ALL DONE". Commit the folder `docs/research/runs/exam/thinker/kit/rows-practice-D/` on the machine's own branch, unread. The page itself is made on the lab's files on this session's machine, where every part is there.
+The fourth command ends with "machine 1/2: ALL DONE". Commit the folder `docs/research/runs/exam/thinker/kit/rows-practice-D/` on the machine's own branch, unread. The page itself was made on the lab's files on this session's machine, where every part is there but the outside bot's and `second`'s (12:41 UTC, two sessions of ten hands a part): both halves went through, what was played twice came out the same, without `"against"` the program refuses to read, and with either answer the page comes out.
 
 ## What is still open
 
