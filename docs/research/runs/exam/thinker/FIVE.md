@@ -143,7 +143,7 @@ claude/exam-thinker-review-1 read `kit/new_file.py` on 26 December (2d8ac832c, 1
 12 sessions of every kind, on seeds that never count, by two machines from one commit. Both have to say the same to the last digit. Only times, spread and agreement are taken from it.
 
 ```text
-C=COMMIT; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/five-practice $C && cd ~/five-practice
+C=c931057dc; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/five-practice $C && cd ~/five-practice
 mkdir -p ~/thinker-exam/cards ~/five-practice-rows && ln -sfn ~/thinker-exam/cards ~/five-practice-rows/cards && export EXAM=FIVE PRACTICE=1 SMALL=12 W=~/five-practice-rows
 K=docs/research/runs/exam/thinker/kit/kit.sh
 PART="formula-1 amateur-1 learned-1 fcpa6 wide-t check-bad check-weak tiny" bash $K        # needs five at ~/bots/five/strategy.bps. About 40 minutes and the building
