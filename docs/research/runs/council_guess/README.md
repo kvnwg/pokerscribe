@@ -1,6 +1,6 @@
 # Does our thinker get better if the council tells it what the others hold?
 
-**Status, 26 December 2026, 17:50 UTC: built, tested and ready to play from commit `0a038f91c`. No counted row exists. The rule below was written first.** $0, offline, our own programs only. It adopts nothing.
+**Status, 26 December 2026, 18:20 UTC: the river question is being played from commit `0a038f91c` on three machines, unread. The rule below was written first. The second step is written and tested, but not played.** $0, offline, our own programs only. It adopts nothing.
 
 ## Like you're five
 
@@ -98,15 +98,23 @@ For the three old kinds nothing changed: the check sessions of `../council_river
 | On the river the word is the way that is measured here, to nine digits | `the_word_is_the_way_that_was_measured`: open and shut, first and second decision |
 | In its chair the bot plays what it says when it is laid open | the same test, 60 hands |
 
-**How it will be measured:** `forks` (`engine/crates/exam/examples/forks.rs`), `D` under today's council against the same with the word, on the same hands, at `formula`, `amateur`, `learned` and `folk:still`; `gut` once it has a table there. The rule is
-this page's: the mean of the kinds at least 2.5 errors above zero, no kind 2 errors behind. **And one table of strong strangers beside them** (five of the outside bot's file): the council's credit lets it open there too, in 4 to 7
-of 100 hands of real strong players, and then the guess would be a weak player's. There the word must not be 2 errors behind. The size comes from practice sessions, and is written here before the first counted hand. Time per hand: measured when this machine is free of
-the exam.
+**How it will be measured:** `forks` (`engine/crates/exam/examples/forks.rs`): three bots on the same hands, the council alone, `D` under it, and `D` with the word. `every.sh` plays, `every.py` reads.
+
+- **Who sits there:** the five kinds of the river question, the same people, fresh cards, sessions from 3,200 on. For `gut` the program got a table: each decision is made by a copy as it was when the hand began, as in the river question. **And
+  one table of strong strangers beside them** (five of the outside bot's file): the council's credit lets it open there too, in 4 to 7 of 100 hands of real strong players, and then the guess would be a weak player's.
+- **The rule** is this page's: **yes** if the mean of the five weak kinds is at least 2.5 errors above zero and no table, the strangers' included, is 2 errors behind. **No** otherwise. Read once, when all of it is there.
+- **The size** comes from practice sessions (their spread and their time, never their gain) and is written here before the first counted hand. Until then `every.py rule` refuses. Time per hand: measured when this machine is free of the exam.
+
+| The choice | What it may hide |
+| --- | --- |
+| Play-outs with the plain file, not with `D` | What a move changes later in the hand for a bot that goes on thinking. The same for both |
+| Our own hand averaged (`--ways own`), as the exam does at weak tables | Nothing, it only takes luck away |
+| Pots under 20 big blinds at the flop are looked at less often and count more | Nothing on average, a little more noise |
 
 ### 2. Safety, before anybody calls it good
 
 Whoever fakes a weak player knows that we now think with a wrong guess about them. `../one_bot/FOOLED.md` (on `claude/one-bot-1`) measures what that brings: the attackers `trap6` and `fcpa6` against five bots whose notes were fooled, 40 sets of notes. `D`
-passed there on 26 December. The word gets the same test on the same notes, and one figure more:
+passed there on 26 December. The word gets the same test on the same notes with fresh cards (`safe.sh`, `safe.py`: 40 sets of notes, 6 tables of 25 hands each, for each attacker, as `D` had), and one figure more:
 
 - **W:** what the attacker wins more a hand from five fooled `D` with the word than from five fooled `D` without it. It fails if 8 x (W - 1.645 errors) is above 5 bb/100 or if any of the three lines of `FOOLED.md` breaks. It passes if those three
   lines hold and 8 x (W + 1.645 errors) is below 5. Anything else stays open. (8: of 100 hands at most 8 are open in a planned session.)
@@ -128,7 +136,15 @@ PART=formula setsid nohup bash ~/council-guess/docs/research/runs/council_guess/
 
 `PART` is `formula`, `amateur`, `learned`, `gut` or `folk`. The first start needs the bot's file in `~/bots/big-tree/`, 10 minutes to build and one practice session. The same command goes on after a stop. **Commit `rows/` unread.**
 
-**How long, on four cores** (from one practice session a table on a machine that was busy with the exam, so rather too much): `formula` 1.1 hours, `amateur` 1.4, `learned` 1.1, `gut` 1.2, `folk` 1.0. All on one machine: about 6 hours.
+Every street, only after a yes on the river (the commit is named here once the size is):
+
+```text
+PART=formula FROM=3200 TO=... setsid nohup bash ~/council-guess-every/docs/research/runs/council_guess/every.sh > ~/council-guess-every.txt 2>&1 < /dev/null &
+```
+
+`PART=strangers` needs the outside bot's file too (`STRANGER=.../B-small.plcp STRANGER_CARDS=.../buckets-200`), which only a few machines have.
+
+**How long the river question takes, on four cores** (from one practice session a table on a machine that was busy with the exam, so rather too much): `formula` 1.1 hours, `amateur` 1.4, `learned` 1.1, `gut` 1.2, `folk` 1.0. All on one machine: about 6 hours.
 
 ## Seeds
 
