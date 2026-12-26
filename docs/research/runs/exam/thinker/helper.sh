@@ -11,8 +11,8 @@ case $PART in
   2) ROWS="formula-2 amateur-2 learned-2"; NO_S=1 ;;
   3) ROWS="lone wide-t"; NO_S= ;;
   4) ROWS="both-amateur both-formula both-learned"; NO_S=1 ;;
-  5) ROWS="sharp-strong sharp-weak"; NO_S=; SEEDS=1319445 ;;
-  6) ROWS="bad-chips bad-forks big-formula big-amateur big-learned"; NO_S=; NO_B=1; SEEDS=1319448 ;;   # needs big-tree's file; bad-chips-2 and bad-forks-2 only if bad-chips isn't bad
+  5) ROWS="sharp-strong sharp-weak"; NO_S=; SEEDS=1319535 ;;
+  6) ROWS="bad-chips bad-forks big-formula big-amateur big-learned"; NO_S=; NO_B=1; SEEDS=1319538 ;;   # needs big-tree's file; bad-chips-2 and bad-forks-2 only if bad-chips isn't bad
   *) echo "PART is 1 to 6"; exit 1 ;;
 esac
 (cd engine && cargo build --release -p abstraction -p blueprint -p search && cargo build --release -p exam --example forks) || exit 1

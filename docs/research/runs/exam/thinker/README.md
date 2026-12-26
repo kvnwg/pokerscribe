@@ -1,6 +1,6 @@
 # The exam for a bot that thinks (25 and 26 December 2026, $0)
 
-**Status: the trial is playing (26 December, 02:55 UTC). The known bad bot wins at the table where it had to lose (rule 9), so the proposal fell as it was written, and rules 10 to 13 are the way back.** The two ways of counting still agree everywhere. A fresh session reviews the plan (`REVIEW.md` on `claude/exam-thinker-review-1`), and its first page is "go, with changes". Nothing here is a verdict about a bot, and no rule of the exam changes by this page. The proposal for the owner is `PLAN.md`; it is being rewritten.
+**Status: the trial is playing (26 December, 02:35 UTC). The known bad bot wins at the table where it had to lose (rule 9), so the proposal fell as it was written, and rules 10 to 13 are the way back.** The two ways of counting still agree everywhere. A fresh session reviews the plan (`REVIEW.md` on `claude/exam-thinker-review-1`), and its first page is "go, with changes". Nothing here is a verdict about a bot, and no rule of the exam changes by this page. The proposal for the owner is `PLAN.md`; it is being rewritten.
 
 ## In plain words
 
@@ -126,7 +126,7 @@ Rules:
 
 9. **Added on 26 December, 02:01 UTC, before it is played.** `thinker` on our real best file, `big-tree`, among five of the outside bot, where a machine has both. The exam knows this answer in kind: on R+ it lost -10.62 ± 0.68 against the stranger. It must come out **below 0 by 2.5 errors or more**, and agree with its chips by rule 2. If it wins clearly there, forks don't catch this bad bot, and the proposal falls.
 
-**Rule 9 was played on 26 December, 02:18 UTC, and the bot wins there:** forks +3.13 ± 0.37, chips on the same 500,000 hands +3.39 ± 1.24 (`results/big-tree-among-outside-1318982.txt`). **By my own words the proposal falls as it was written**, and it doesn't go to the owner in that form. What the row says and what it doesn't: the two ways of counting agree, so the instrument isn't at fault; the example is. This bot isn't bad at that table, chips say so too. That a bot which *is* bad among strangers gets refused is therefore still not shown. Rules 10 to 13 are the way back, written on 26 December, 02:45 UTC, before any of their rows was played.
+**Rule 9 was played on 26 December, 02:18 UTC, and the bot wins there:** forks +3.13 ± 0.37, chips on the same 500,000 hands +3.39 ± 1.24 (`results/big-tree-among-outside-1318982.txt`). **By my own words the proposal falls as it was written**, and it doesn't go to the owner in that form. What the row says and what it doesn't: the two ways of counting agree, so the instrument isn't at fault; the example is. This bot isn't bad at that table, chips say so too. That a bot which *is* bad among strangers gets refused is therefore still not shown. Rules 10 to 13 are the way back, written on 26 December, 02:35 UTC, before any of their rows was played.
 
 10. **The bad example must first be bad by its chips alone.** In this order: (a) `thinker` on `big-tree` among five of the lab's stranger S, whose cards are sorted into 10 groups. That is the audit's own case (X31): a base with 200 groups among five files with 10 from other trainings, -6.4 ± 2.9 there. (b) `thinker` on `big-tree` at the same table with 2 play-outs a move instead of 50 (`n=2`): it takes luck for skill. First 2,000,000 hands of chips. Below 0 by 2.5 errors, and it is the example. If (a) isn't, (b) is tried. If neither is, the rule isn't met, and the plan waits.
 11. **Then the example is counted on fresh deals.** 1,000,000 hands. The forks must read below 0 by 2.5 errors and agree with the chips of the same hands within 3 errors. And read by the plan's own limit for strong files (the lower 97.5% bound above -0.75) it must be refused. If one of these fails, the instrument has failed.
@@ -150,11 +150,12 @@ Rules:
 | 1,318,980 | Five of S | `quick` | 500 | 200 | 300 |
 | 1,318,982 | Five of the outside bot, `big-tree` in the seat (a helper) | `thinker`, `same` | 1,000 | 500 | 300 |
 | 1,318,981 | `amateur` | `river` | 2,000 | 250 | 300 |
-| 1,319,431 | Five of S | `thinker` | 1,000 | 12,000 | 100 |
-| 1,319,432 | `formula` | `thinker` | 300 | 40,000 | 100 |
-| 1,319,433, then 1,319,434 | Five of S, `big-tree` in the seat | `thinker`: chips alone, then forks | 1,000 | 2,000, then 1,000 | none, then 300 |
-| 1,319,435, then 1,319,436, only if the first isn't bad | The same | `thinker` with 2 play-outs a move | 1,000 | 2,000, then 1,000 | none, then 300 |
-| 1,319,437 to 1,319,439 | `formula`, `amateur`, `learned`, `big-tree` in the seat | `thinker` | 300 | 3,000 | 300 |
+| 1,319,521 | Five of S | `thinker` | 1,000 | 12,000 | 100 |
+| 1,319,522 | `formula` | `thinker` | 300 | 40,000 | 100 |
+| 1,319,523, then 1,319,524 | Five of S, `big-tree` in the seat | `thinker`: chips alone, then forks | 1,000 | 2,000, then 1,000 | none, then 300 |
+| 1,319,525, then 1,319,526, only if the first isn't bad | The same | `thinker` with 2 play-outs a move | 1,000 | 2,000, then 1,000 | none, then 300 |
+| 1,319,527 to 1,319,529 | `formula`, `amateur`, `learned`, `big-tree` in the seat | `thinker` | 300 | 3,000 | 300 |
+| 1,319,530 to 1,319,533 | `formula`, `amateur`, `learned`, five of S | `council` and `both`, everybody's hands averaged: only how noisy the difference is and how long it takes | 100 | 30 | 300 |
 
 `trial.sh` plays them, and `read.py` reads them. The main machine plays 970 to 976 and 978. The rest can go to helpers, each with `PART=N bash helper.sh`:
 
@@ -212,9 +213,9 @@ The block 1,318,961 to 1,319,000, "exam-thinker" in `../../../seeds.json`. Weak 
 | 1,318,966 to 1,318,969 | Practice and the tests. Never counted |
 | 1,318,970 to 1,318,982, 1,318,984 to 1,318,987 | The trial, by the table above |
 | 1,318,988 to 1,318,999 | The helpers' own lab files, three for each part: B, its leaf tables, S (`helper.sh`) |
-| 1,319,431 to 1,319,439 | The rows of rules 10 to 13, by the table above (block "exam-thinker-2", 1,319,431 to 1,319,460) |
-| 1,319,440 to 1,319,443 | `both` minus `council`: how noisy it is |
-| 1,319,445 to 1,319,450 | Lab files of parts 5 and 6 |
+| 1,319,521 to 1,319,529 | The rows of rules 10 to 13, by the table above (block "exam-thinker-2", 1,319,521 to 1,319,550) |
+| 1,319,530 to 1,319,533 | `both` minus `council`: how noisy it is |
+| 1,319,535 to 1,319,540 | Lab files of parts 5 and 6 |
 | The rest | Held |
 
 ## The lab files

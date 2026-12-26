@@ -39,18 +39,22 @@ play() {
     copies-2) row "$1" strong:same "$SEARCH" 1318985 20 250 1000 own,all ;;
     formula-2 | amateur-2 | learned-2) row "$1" "${1%-2}" "$SEARCH" 1318986 20 150 1000 own,all ;;
     both-amateur | both-formula | both-learned) row "$1" "${1#both-}" "$COUNCIL,both:$COUNCIL|$SEARCH" 1318987 300 40 300 ;;
+    noise-formula) row "$1" formula "$COUNCIL,both:$COUNCIL|$SEARCH" 1319530 100 30 300 own,all ;;
+    noise-amateur) row "$1" amateur "$COUNCIL,both:$COUNCIL|$SEARCH" 1319531 100 30 300 own,all ;;
+    noise-learned) row "$1" learned "$COUNCIL,both:$COUNCIL|$SEARCH" 1319532 100 30 300 own,all ;;
+    noise-strangers) row "$1" "strong:blueprint:$S" "$COUNCIL,both:$COUNCIL|$SEARCH" 1319533 100 30 300 own,all ;;
     quick) row "$1" "strong:blueprint:$S" "$QUICK" 1318980 500 200 300 ;;
     river) row "$1" amateur "$RIVER" 1318981 2000 250 300 ;;
-    sharp-strong) EACH=no row "$1" "strong:blueprint:$S" "$THINKER" 1319431 1000 12000 100 ;;
-    sharp-weak) EACH=no row "$1" formula "$THINKER" 1319432 300 40000 100 ;;
+    sharp-strong) EACH=no row "$1" "strong:blueprint:$S" "$THINKER" 1319521 1000 12000 100 ;;
+    sharp-weak) EACH=no row "$1" formula "$THINKER" 1319522 300 40000 100 ;;
     # Rule 10: the chips alone say whether the example is bad. The forks of these rows aren't worked out (one pair of play-outs is the least the program takes).
-    bad-chips) EACH=no P=$BIG row "$1" "strong:blueprint:$S" "$BIG_THINKER" 1319433 1000 2000 1 dealt ;;
-    bad-forks) P=$BIG row "$1" "strong:blueprint:$S" "$BIG_THINKER" 1319434 1000 1000 300 ;;
-    bad-chips-2) EACH=no P=$BIG row "$1" "strong:blueprint:$S" "$BIG_THINKER&n=2" 1319435 1000 2000 1 dealt ;;
-    bad-forks-2) P=$BIG row "$1" "strong:blueprint:$S" "$BIG_THINKER&n=2" 1319436 1000 1000 300 ;;
-    big-formula) P=$BIG row "$1" formula "$BIG_THINKER" 1319437 300 3000 300 ;;
-    big-amateur) P=$BIG row "$1" amateur "$BIG_THINKER" 1319438 300 3000 300 ;;
-    big-learned) P=$BIG row "$1" learned "$BIG_THINKER" 1319439 300 3000 300 ;;
+    bad-chips) EACH=no P=$BIG row "$1" "strong:blueprint:$S" "$BIG_THINKER" 1319523 1000 2000 1 dealt ;;
+    bad-forks) P=$BIG row "$1" "strong:blueprint:$S" "$BIG_THINKER" 1319524 1000 1000 300 ;;
+    bad-chips-2) EACH=no P=$BIG row "$1" "strong:blueprint:$S" "$BIG_THINKER&n=2" 1319525 1000 2000 1 dealt ;;
+    bad-forks-2) P=$BIG row "$1" "strong:blueprint:$S" "$BIG_THINKER&n=2" 1319526 1000 1000 300 ;;
+    big-formula) P=$BIG row "$1" formula "$BIG_THINKER" 1319527 300 3000 300 ;;
+    big-amateur) P=$BIG row "$1" amateur "$BIG_THINKER" 1319528 300 3000 300 ;;
+    big-learned) P=$BIG row "$1" learned "$BIG_THINKER" 1319529 300 3000 300 ;;
     *) echo "no row is called $1"; exit 1 ;;
   esac
 }
