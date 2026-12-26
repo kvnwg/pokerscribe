@@ -226,11 +226,17 @@ pub fn think_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<
 /// one of our own files it takes that file's menu and its reading of moves. `None` for any other name.
 #[allow(clippy::type_complexity)]
 pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + Sync>>, Chips), String>> {
+    over_on(name, None)
+}
+
+/// [`over_reader`], on a strategy that is open already: what the name's own NAME asks for.
+#[allow(clippy::type_complexity)]
+fn over_on(name: &str, base: Option<Opened>) -> Option<Result<(Arc<Over<dyn Strategy + Send + Sync>>, Chips), String>> {
     let rest = name.strip_prefix(crate::over::PREFIX)?;
     let open = || {
         let named = crate::over::Named::parse(rest)?;
         let live = named.settings.live.is_some() || named.settings.live_turn.is_some();
-        let base = strategy(&named.base)?;
+        let base = base.map_or_else(|| strategy(&named.base), Ok)?;
         let menus = match (&named.menu, &base.table) {
             (None, Some(file)) => file.game().menus().clone(),
             (menu, _) => {
@@ -509,6 +515,18 @@ pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Bot
     let rest = name.strip_prefix(crate::both::PREFIX)?;
     let open = || {
         let (council, searcher) = crate::both::split(rest)?;
+        // One copy of our file in memory for both ([`crate::both::split`] has seen to it that they name the same one).
+        if let (Some(words), Some((_, base))) = (council.strip_prefix(council::agent::PREFIX), searcher.split_once("@blueprint:")) {
+            let base = strategy(&format!("blueprint:{base}"))?;
+            if let Some(file) = base.table.clone() {
+                check_ante(name, base.ante, ante)?;
+                let named = council::agent::Named::parse(words)?;
+                named.check_seats()?;
+                let council = named.open_on(file)?;
+                let (searcher, _) = over_on(searcher, Some(base)).ok_or("both:COUNCIL|SEARCHER, the second an over: name")??;
+                return crate::both::Both::new(Arc::new(council), searcher).map(Arc::new);
+            }
+        }
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
         let searcher = strategy(searcher)?;
         check_ante(name, searcher.ante, ante)?;

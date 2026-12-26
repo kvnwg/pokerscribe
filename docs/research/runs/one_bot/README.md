@@ -81,7 +81,7 @@ KIND=amateur bash docs/research/runs/one_bot/rows.sh
 KIND=learned bash docs/research/runs/one_bot/rows.sh
 ```
 
-A machine with 4 cores, 15 GB of memory (it uses about 5) and 8 GB of disk. The same command goes on after a stop and plays no session twice. It packs the rows unread into `rows/KIND/`: that folder gets committed.
+A machine with 4 cores, 15 GB of memory (it uses about 5; about 4 (E) on code from 04:00 UTC on, where the bot holds its file once instead of twice) and 8 GB of disk. The same command goes on after a stop and plays no session twice. It packs the rows unread into `rows/KIND/`: that folder gets committed.
 
 ## Small pots, looked at less often: how to do it right for a bot with a memory
 
