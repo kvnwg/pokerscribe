@@ -11,17 +11,19 @@ BIG="$BIG_FILE?tables=$L/k200&$READ" O="$L/other.bps?tables=$L/other&$READ"
 two() { echo "search6:$1&map=1&streets=river&blind=0.2&cache=64"; }
 all() { echo "$(two "$1")&multi=average&miters=6976/33984/$N&mmin=4096&mkeys=bucket&mcache=${MCACHE:-16}"; }
 council() { echo "council:$1&map=1&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"; }
+declare -A SEEDS=([formula]=1319331 [amateur]=1319332 [learned]=1319333 [strangers]=1319334 [c-formula]=1319335 [c-amateur]=1319336 [c-learned]=1319337 [c-strangers]=1319338
+  [copies-lab]=1319327 [copies-big]=1319328 [fcpa6]=1319329 [wide-t]=1319330)
 row() { # the file in the seat, the table, the seed, hands a number, pairs of play-outs, further options
-  more="--ways own,all" arms=
+  more="--ways own,all" arms= S=${SEEDS[$1]:-}
   case $1 in
-    formula | amateur | learned) P=$BIG; TABLE=$1; S=$((1319331 + $(case $1 in formula) echo 0;; amateur) echo 1;; *) echo 2;; esac)); H=20; PAIRS=1000; more="$more --players 1316700";;
-    strangers) P=$BIG; TABLE="strong:blueprint:$O&map=1"; S=1319334; H=20; PAIRS=1000;;
-    c-formula | c-amateur | c-learned) P=$BIG; TABLE=${1#c-}; S=$((1319335 + $(case $1 in c-formula) echo 0;; c-amateur) echo 1;; *) echo 2;; esac)); H=300; PAIRS=300; more="--ways all --players 1316700"; arms=council;;
-    c-strangers) P=$BIG; TABLE="strong:blueprint:$O&map=1"; S=1319338; H=300; PAIRS=300; more="--ways all"; arms=council;;
-    copies-lab) P=$O; TABLE=strong:same; S=1319327; H=20; PAIRS=1000;;
-    copies-big) P=$BIG; TABLE=strong:same; S=1319328; H=20; PAIRS=1000;;
-    fcpa6) P=$O; TABLE=fcpa6; S=1319329; H=20; PAIRS=100;;
-    wide-t) P=$O; TABLE=wide-t; S=1319330; H=10; PAIRS=100;;
+    formula | amateur | learned) P=$BIG; TABLE=$1; H=20; PAIRS=1000; more="$more --players 1316700";;
+    strangers) P=$BIG; TABLE="strong:blueprint:$O&map=1"; H=20; PAIRS=1000;;
+    c-formula | c-amateur | c-learned) P=$BIG; TABLE=${1#c-}; H=300; PAIRS=300; more="--ways all --players 1316700"; arms=council;;
+    c-strangers) P=$BIG; TABLE="strong:blueprint:$O&map=1"; H=300; PAIRS=300; more="--ways all"; arms=council;;
+    copies-lab) P=$O; TABLE=strong:same; H=20; PAIRS=1000;;
+    copies-big) P=$BIG; TABLE=strong:same; H=20; PAIRS=1000;;
+    fcpa6) P=$O; TABLE=fcpa6; H=20; PAIRS=100;;
+    wide-t) P=$O; TABLE=wide-t; H=10; PAIRS=100;;
     *) echo "no row is called $1"; exit 1;;
   esac
   if [ -n "$arms" ]; then arms="both:$(council "$P")|$(two "$P"),both:$(council "$P")|$(all "$P")"; else arms="$(two "$P"),$(all "$P")"; fi
