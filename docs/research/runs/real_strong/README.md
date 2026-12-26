@@ -5,14 +5,14 @@ cards. We never played against them. But we can sit our bot behind each chair an
 you guess their cards? Can you guess what they do next? If our bot thinks they are bad, one of our sentences is wrong. If it guesses badly, we learn how far
 our pretend players are from real ones.
 
-**State, 26 December, 16:20 UTC: question 1 is read. Its answer is yes, our council takes real strong players for weak ones now and then.** Questions 2 and 3 are next. $0, on
-this machine.
+**State, 26 December, 16:20 UTC: question 1 is read. Its answer is yes, our council takes real strong players for weak ones now and then.** For question 2 the
+half without our own tables is read: against them 35% "any hand" guesses better than our 20%. Question 3 is read for the real hands. The tables of ours come next. $0, on this machine.
 
 | Question | Answer |
 |---|---|
 | 1. Does the council take real strong players for weak ones? | **Yes.** It is open against the five professionals in 7.5% of the hands and against Pluribus in 4.3%. But it would play another move at only 1 decision in 180 |
-| 2. How well do we guess their cards, and is 20% "any hand" right for them? | not read |
-| 3. How well does our file foresee their moves? | not read |
+| 2. How well do we guess their cards, and is 20% "any hand" right for them? | **20% is too little.** On the river 35% guesses better, by 6 errors at Pluribus and 18 at the five others. So 35% is a candidate to try in chips. How far they are from our file beside the outside bot: needs our tables |
+| 3. How well does our file foresee their moves? | It gives Pluribus's real kind of move 58% and the others' 52%, where it expects 88%. Beside the outside bot: needs our tables |
 
 ## Question 1: yes, it opens against them
 
@@ -54,6 +54,55 @@ Beside it, without a rule:
   refilled runs out.
 - **A check:** at all 1,673 showdowns our rule for who has to show agrees with the cards that were turned up. All 10,000 hands end with the stacks that were written down.
 - The same figures at our own tables come next. They need the seeds asked for below.
+
+## Question 2: 20% "any hand" is too little for them
+
+**In plain words: when a real strong player reaches the last card, we guess their hand less than twice as well as somebody who guesses nothing.** Our thinker says "one time in five they have
+just anything". Against these players it would guess better if it said "one time in three".
+
+Bits by which the guess beats "any hand" (1 bit: twice as likely), by the share of "any hand" in it, on the same spots. In brackets the errors ahead of 20%:
+
+| | Spots | 0% | 5% | 10% | **20% (today)** | **35%** | 50% |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **River, Pluribus** | 813 | -1.00 | 0.39 | 0.62 | 0.81 ± 0.08 | **0.91 (+5.8)** | 0.90 (+2.9) |
+| **River, the five others** | 4,259 | -1.41 | 0.15 | 0.42 | 0.65 ± 0.04 | **0.77 (+18)** | **0.78 (+11)** |
+| Turn, Pluribus | 1,137 | -0.25 | 0.66 | 0.81 | 0.92 ± 0.06 | 0.94 (+1.8) | 0.88 |
+| Turn, the five others | 5,881 | -0.76 | 0.38 | 0.57 | 0.72 ± 0.03 | 0.79 (+13) | 0.76 (+3.6) |
+| Flop, Pluribus | 1,576 | 0.63 | 1.06 | 1.11 | 1.12 ± 0.04 | 1.05 | 0.92 |
+| Flop, the five others | 7,894 | -0.08 | 0.67 | 0.79 | 0.86 ± 0.02 | 0.85 | 0.77 |
+
+- **By the rule 35% is a candidate,** at both, and 50% at the five others. The gain is 0.09 and 0.13 bits. It is tried in chips on fresh cards or not at all: a better guess needn't win more.
+- **The doubt should grow with the hand.** On the flop 20% is right, on the turn a little more, on the river 35% to 50%. Every move we read wrong adds to the error.
+- **Never no doubt at all.** Without it the guess is worse than "any hand" on the river: it is sure of the wrong hands.
+- **The council's guess** (its models by what it believes of them), where it is open and sees the cards turned up: ahead of 20% on the river at the five others by **+0.48 ± 0.13** bits
+  (309 spots, 3.6 errors), with 20% on top +0.39 ± 0.13 (3.0). At Pluribus +0.57 ± 0.58 on 25 spots, which says nothing. Turn and flop: no difference by 3 errors. By the rule it is a
+  candidate too. In chips at weak tables it has been tried (`../council_river/`): +0.41 ± 0.06 for a thinker that `known` has since beaten.
+- **It doesn't contradict the council's run on 5%** (`../council_river/`, "A smaller blind share"): less doubt was no better there. More than 20% has not been tried with `known`.
+
+## Question 3: our file is much too sure of what they do
+
+Chances our file gave to the kind of move really made (fold or check, call, raise), with the hand really held. Bits, 0 is perfect; the percentage is the same said as a chance (the
+geometric mean):
+
+| | Decisions | It gave the real move | It expects, if they played as it does | Missing |
+| --- | ---: | ---: | ---: | ---: |
+| **Pluribus, all streets** | 15,169 | -0.78 (58%) | -0.19 (88%) | **0.594 ± 0.019** |
+| Before the flop | 10,299 | -0.49 (71%) | -0.11 | 0.376 ± 0.018 |
+| Flop | 2,317 | -1.33 (40%) | -0.38 | 0.952 ± 0.056 |
+| Turn | 1,513 | -1.51 (35%) | -0.33 | 1.179 ± 0.077 |
+| River | 1,040 | -1.43 (37%) | -0.33 | 1.107 ± 0.088 |
+| **The five others, all streets** | 76,187 | -0.95 (52%) | -0.19 (88%) | **0.757 ± 0.009** |
+| Before the flop | 51,401 | -0.78 (58%) | -0.11 | 0.670 ± 0.011 |
+| Flop | 11,760 | -1.22 (43%) | -0.35 | 0.871 ± 0.024 |
+| Turn | 7,681 | -1.37 (39%) | -0.34 | 1.034 ± 0.032 |
+| River | 5,345 | -1.29 (41%) | -0.34 | 0.950 ± 0.036 |
+
+With the size of a raise as well, 1.02 bits are missing at both (± 0.02 and 0.01).
+
+- **Pluribus is nearer to our file than the professionals are,** and that comes from before the flop alone. After it Pluribus is a
+  little further, if anything (turn 1.7 errors, river 1.7).
+- **This is no school report.** Two strong players can both be right and do different things. It says how far our file is from being able to read them.
+- **Two files, and nearer or further than the outside bot:** with our own tables.
 
 ## What is looked at
 
