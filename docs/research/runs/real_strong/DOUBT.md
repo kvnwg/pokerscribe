@@ -1,0 +1,103 @@
+# Question 2 in chips: should our search doubt its guess more?
+
+**State: the plan and the rule are written (26 December 2026, 17:45 UTC), no row is played. The seeds are asked for. The sizes at the outside bot's table follow when its file is made.**
+
+## In plain words
+
+Our search looks at what the others did and guesses which cards they hold. It doesn't trust that guess all the way: a part of it says "or any cards at all". Today that part is 20%. When we looked at real strong players' hands ([README](README.md), question 2), 35% came nearer to their
+real cards on the river. But a better guess isn't always more chips. An earlier try came nearer to the cards and lost money. So now we count chips.
+
+## What is tried
+
+| | Today | Tried | Beside it, deciding nothing |
+| --- | --- | --- | --- |
+| **Candidate 1: `C`** (search on the river alone, moves the file hardly makes left out) | 20% | **35%** on the river | 50% and 5% |
+| **Candidate 2: `D`** (search on flop, turn and river, the same rule) | 20 / 20 / 20 | **20 / 25 / 35** | 20 / 20 / 35 and 20 / 20 / 50 |
+
+The new words are `blind-turn=` and `blind-river=` in an `over:` name (`engine/crates/search/src/over.rs`), off unless named: `blind=0.2&blind-turn=0.25&blind-river=0.35`.
+
+| Five others | Why |
+| --- | --- |
+| The outside bot | Somebody else's strong bot, with other card groups and other bet sizes |
+| Our small older stranger | Our own older file, 10 card groups that sort the cards in another way |
+| Copies of our own file | Here the guess is right, so doubt can only cost. It says how much |
+| **The outside bot, straying** (beside, deciding nothing) | At a few of its decisions (how many is set by practice, before the rows) it plays as if it held two other cards. See "Why the straying one" |
+
+The weak kinds aren't played here: claude/cheaper-safety-1 has them as one more row in its run of the council's guess (the manager, 16:46 UTC).
+
+## How it is counted
+
+Nothing is won by luck here. Our seat and the others play until a turn or a river of two comes up. Then that turn or river is worked out over **all** hands of both, with the others' true chances, for every share on the same cards
+(`engine/crates/exam/src/doubt.rs`, program `examples/doubt.rs`):
+
+- **The river:** the instrument of `../strong_guess/` and `../council_river/`. On a toy game it gives the older program's figures, river for river (`tests/doubt.rs`).
+- **The turn, new:** every line of the turn, with the plain file playing the river after it, on 8 river cards that are the same for all shares. A test counts five hands at a turn card by card, all 44 rivers, for either seat, and gets the same to a millionth of a chip.
+- **From each turn of `D` six rivers are drawn**, with new hands for both. A share that plays the turn otherwise comes to the river with other hands and another chance, and both are counted.
+- Before the turn the shares play the same, so there is nothing to count.
+
+What is left of luck is which turns and rivers come up. Practice on the seed 1,319,519 (speed and spread only, no figure read) says how much:
+
+| Row | Hands | Error, bb/100 | Core seconds a hand | Hours on 4 cores |
+| --- | --- | --- | --- | --- |
+| `C` among copies | 36,000 | about 0.04 | 0.05 | 0.2 |
+| `D` among copies | 6,000 | about 0.05 | 2.0 | 0.9 |
+| The others | the same | to come | to come | to come |
+
+## The rule, written before any row
+
+x is the candidate less today's 20%, in bb/100, e its error by table numbers of 30 hands. Each row is read once, when it is whole. A candidate gets a **yes** if all three hold:
+
+1. **Strangers:** the mean over the outside bot and the small stranger is above zero by 2.5 errors.
+2. **All strong tables:** the mean over those two **and the copies** is above zero by 2 errors.
+3. **Weak kinds:** the mean over the three kinds isn't below zero by 2 errors (claude/cheaper-safety-1's rows).
+
+**Where this differs from what the manager suggested:** there the second line was "not behind among copies by 2 errors". Among copies the moves tell the truth, so more doubt has to cost something there, and this way of counting sees even a tenth of a big blind. That line would say no before a card is
+dealt. Mine asks that doubt wins more at the strangers than it costs among copies. Whether the stricter line holds is written beside it, and the manager may ask for it instead before the first row.
+
+- A **yes** changes nothing about `C`'s and `D`'s exam. It is a candidate for the version after them, and it plays fresh cards once more first (rule of the house: the result repeats).
+- A **no** leaves 20% everywhere.
+
+## What I expect
+
+**No, for both candidates.** On a small lab file less doubt was better in chips: 5% beat 20% by 0.26 ± 0.06 at the outside bot's table and by 0.53 ± 0.05 among copies (`../strong_guess/README.md`). If that goes on in a straight line, 35% loses about 0.3 at the outside bot and 0.5 among copies. The turn's part
+of candidate 2 should be a few hundredths. I give a yes one chance in ten.
+
+## Why the straying one
+
+The outside bot and the small stranger play their files to the letter. Real strong players surprise our file far more often (README, question 1 and 3). So a no at the two strangers wouldn't say much about real ones, and we can't play chips against real ones: nobody knows what they would do with other cards.
+
+So one row has a player whose moves tell as little as the real ones'. It is the outside bot, but now and then it plays as if it held any two other cards. How often was set by bits alone, on practice cards: so that 35% comes as much nearer to its cards on the river as it did at the five others at the real table (+0.125 bits). It is a stand-in, and a crude one: real players don't stray by dice. It
+says whether doubt pays **if** a strong player's moves say as little as theirs do.
+
+| At the straying table | At the two strangers | What I would make of it |
+| --- | --- | --- |
+| Doubt wins | wins | More doubt is right among strong players |
+| Doubt wins | loses | It depends on who sits there: so the share should follow the player, as the council does it, and not be one number |
+| Doubt loses | loses | The better guess doesn't pay. 20% is enough, or too much. Case closed |
+
+## What it can't say
+
+- What real players lose or win: no row has one.
+- Anything about our council. It hardly ever speaks at strong tables (4 to 7% of the players there), and it isn't in these rows.
+- Pots of three and more: there the file plays.
+- The flop's share. It stays 20% in every row.
+- The rivers after a turn are weighed with the file playing them, and then on their own with the search. Together that is the whole (`../exam/thinker/README.md`), but only if the others don't remember, and here nobody does.
+
+## Trade-offs (rule 1 of the safeguards)
+
+| Choice | What it may cost | How it is seen |
+| --- | --- | --- |
+| 8 of 48 river cards stand for all on a turn | Nothing on average, a little spread | It is in the error |
+| Lines under 2 in 1,000 are played by the file in every share | Hardly anything: 0.1 to 0.5% of play | The rows say how much |
+| 6,000 hands for a row of `D` | Differences under 0.1 aren't seen | The error |
+
+$0. Seeds: six asked for, from 1,319,941 on: one for `C`'s rows, one for `D`'s, the same cards at every table, two for a repeat on fresh cards, two held.
+
+## How to play a row
+
+```
+ROWS="C-small D-small" STRANGER=.../strategy.bps K10=.../k10 bash docs/research/runs/real_strong/programs/doubt.sh
+```
+
+From a checkout of this branch, 4 cores, about 4 GB. `PRACTICE=1` first: it says speed and spread and nothing else. The same command goes on after a stop. It ends with `DOUBT DONE` and the rows, unread, in `doubt/`. `PART=1/2` and `PART=2/2` share a row between two machines.
+`programs/doubt.py doubt rule` reads them.
