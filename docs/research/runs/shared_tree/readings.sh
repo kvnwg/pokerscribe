@@ -15,6 +15,10 @@ case $HOW in
     LINES="$D/lines/$M"; BRANCH=claude/shared-tree-lines-$M; DONE="$O/wide-t-five.csv"; SIX="$F/six-1.bps"; DEALS=1000000 ODD=500000 SESSIONS=10000 FCPA=50000 WIDE=3000;;
   *) echo "long or quick"; exit 1;;
 esac
+if [ "$M" = 0 ]; then      # a trial: practice seeds, and nothing is pushed
+  [ -n "${TINY:-}" ] || { echo "M=0 is a trial: TINY=1"; exit 1; }
+  NOPUSH=1; [ $HOW = long ] && s=1318833 || s=1319111; k=$([ $HOW = long ] && echo 2 || echo 6); C1=$((s + k)) C2=$((s + k + 1)) C3=$((s + k + 2)) C4=$((s + k + 3))
+elif [[ ! $M =~ ^[1-4]$ ]] || [ $HOW$M = long1 ]; then echo "M is 2 to 4 for long, 1 to 4 for quick (0 with TINY=1 is a trial)"; exit 1; fi
 FEW=3000; [ -z "${TINY:-}" ] || DEALS=4000 ODD=2000 SESSIONS=20 FCPA=200 WIDE=20 FEW=10
 N="$W/readings"; mkdir -p "$N"
 log() { echo "$(date -u +%FT%TZ) readings: $*" | tee -a "$STEPS"; }
