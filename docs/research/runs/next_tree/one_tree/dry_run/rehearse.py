@@ -1,7 +1,7 @@
 """The dry run of the one tree's full-size training, against a small file of big-tree's tree (tools/full_size/rehearsal.py says what it does)::
 
     python3 docs/research/runs/next_tree/one_tree/dry_run/rehearse.py --root DIR --tables K5 [--form six] [--at 80000,160000,282000]
-        [--room 1000] [--cap 14] [--same-disk] [--outage]
+        [--room 1000] [--cap 14] [--same-disk] [--outage] [--shard-deals 2000]
 """
 import json
 import os

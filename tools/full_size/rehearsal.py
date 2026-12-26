@@ -45,6 +45,7 @@ def option(name: str, default: str) -> str:
 
 AT, ROOM, CAP = [int(x) for x in option("--at", "80000,160000,282000").split(",")], float(option("--room", "1000")), float(option("--cap", "0"))
 SAME_DISK = "--same-disk" in sys.argv and not sys.argv.remove("--same-disk")
+SHARD = int(option("--shard-deals", "1000"))        # of 4,000 deals: each process loads its files again, so fewer of them are quicker
 OUTAGE = "--outage" in sys.argv and not sys.argv.remove("--outage")
 
 
@@ -122,7 +123,7 @@ class Rehearsal(R.Rehearsal):
         cfg["training"].update(cores=n, round=1000, at=AT, end_by=end_by, slowest=1, slowest_start=1, least_seconds=5, calibration={"after_seconds": 20}, trainer=self.trainer())
         if "places" in cfg["training"]:
             cfg["training"]["places"] = self.PLACES
-        few = {"deals": 4000, "shard_deals": 1000, "seed": self.OTHERS}
+        few = {"deals": 4000, "shard_deals": SHARD, "seed": self.OTHERS}
         for c in cfg["matches"].values():
             c.update(few)
         self.measures(cfg, few)
@@ -139,9 +140,24 @@ class Rehearsal(R.Rehearsal):
         money = {"machine_per_hour": 60.0, "ip_per_hour": 0.0, "disk_per_hour": 0.0, "budget_margin_seconds": 60.0, "budget_usd": CAP + J.AFTER / 60 + 1} if CAP else {}
         R.run_config = lambda *a, **kw: real(*a, **{**kw, **money, "reuse_artifacts": kw["reuse_artifacts"] + more})
         try:
-            return super().machine(name, config, fresh)
+            self.started = [*getattr(self, "started", []), super().machine(name, config, fresh)]
+            return self.started[-1]
         finally:
             R.run_config = real
+
+    def run(self) -> None:
+        """A rehearsal that fails takes its machines' programs with it: left alone, they would train on beside the next try."""
+        try:
+            self.steps()
+        except BaseException:
+            for p in getattr(self, "started", []):
+                if p.poll() is None:
+                    for pid in [p.pid] + R.descendants(p.pid):
+                        try:
+                            os.kill(pid, 9)
+                        except ProcessLookupError:
+                            pass
+            raise
 
     def unsent(self, disk: str, blocked: str, cfg: str) -> None:
         """Machine 2 has ended, and the bucket doesn't have its last file. The machine's next start brings it there."""
@@ -154,7 +170,7 @@ class Rehearsal(R.Rehearsal):
         assert sum(1 for _ in open(os.path.join(disk, R.J.J.TRAIN_LOG))) == trained, "a start after the end trained again"
         self.report["outage"] = {"seconds": time.time() - t0, "file": os.path.basename(blocked)}
 
-    def run(self) -> None:
+    def steps(self) -> None:
         self.plain_file()
         cfg = self.config()
         t0, p = time.time(), self.machine("machine-1", cfg)

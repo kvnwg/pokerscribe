@@ -16,6 +16,8 @@
 | **8** | The first lines left out that `wide` lost at equal memory (-0.40 ± 0.15) and won with 36 card groups, not 200 | Both are in line 4 and in the table, with what follows: a bigger tree only pays with as many card groups and enough training for each number, hence the finer-cards test | `README.md`, top |
 | **9** | Small things. A trainer that hangs silently would run until the cap (about $5.70). Sharing's one measured cost was missing. The exam cut BR6 off after an hour where 80 minutes are expected | **A watchdog:** after 15 minutes without a word the job tells the trainer to save, three minutes later it kills it, and the next start goes on from the last saved state. (15 and not 10, because loading and saving are silent; it normally speaks every two minutes.) Sharing's cost, 10 ± 5 more for the attacker with many sizes, is in part 4. BR6 gets 147 minutes (commit 1ed9843e0) | `tools/full_size/job.py`; `README.md`, parts 4 and 6; `tools/exam/job.py` |
 
+**After both looks, at 09:10 UTC, the raise to 6 was read, and it is out** (point 2 saw it coming): 3.02 ± 0.20 at the weak tables. The kit's first word is `five` now, `six` without that raise. The program, the machine, the limits and the cap are `six`'s; smaller are the places (5,496,955,745), the memory and the files. `five` gets a dry run of its own (`README.md`, part 7).
+
 **The heading that didn't exist** (`LAUNCH.md`, step 8) points to part 6 now.
 
 ## How the changes were tested

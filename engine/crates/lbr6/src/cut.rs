@@ -33,7 +33,8 @@ impl Strategy for Cut {
         let mut file = ActionProbs::new();
         self.file.action_probs(public, hole, &mut file);
         let most = file.as_slice().iter().map(|x| file.prob(x.0)).fold(0.0, f64::max);
-        let least = most.min(self.under * file.total());
+        // A move of just the share stays. Chances come in short numbers, so a whole is 1 to seven digits: rounding must not decide.
+        let least = most.min(self.under * file.total() * (1.0 - 1e-6));
         let kept = || file.as_slice().iter().filter(|x| file.prob(x.0) >= least);
         let left: f64 = kept().map(|x| x.1).sum();
         kept().for_each(|&(action, p)| out.push(action, p / left));

@@ -6,7 +6,7 @@ use std::sync::Arc;
 use arena::{Agent, Player, View};
 use cfr::{Game, Node};
 use council::agent::{Council, Fixed, Options};
-use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums, HERO};
+use exam::forks::{Arm, Five, Hands, Job, Pile, Plays, Remembers, Row, Shared, Sums, HERO};
 use exam::minds::{Both, Noted};
 use exam::tiny::Tiny;
 use exam::Kind;
@@ -278,11 +278,29 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         ways: Hands::WAYS.to_vec(),
         whole_from: 0.0,
         side: 0,
+        pile: None,
     }
 }
 
 fn arm(plays: Cards) -> Arm {
     Arm { plays: Plays::Every(Arc::new(plays)), same_before_flop: true }
+}
+
+/// Added up by the kind of decision (here the street), nothing is lost and nothing counts twice.
+#[test]
+fn the_piles_add_up_to_the_whole() {
+    let by_street = || -> Option<Pile> { Some(Box::new(|p| p.street().index())) };
+    let mut job = job(vec![Arm { same_before_flop: false, ..arm(OTHER) }], Five::Weak(Kind::Formula), false);
+    let plain = job.row(0).unwrap().arms[0];
+    job.pile = by_street();
+    let s = job.row(0).unwrap().arms[0];
+    assert_eq!((s.chips, s.ways, s.streets), (plain.chips, plain.ways, plain.streets));
+    assert_eq!(s.piles.iter().map(|h| [h.decisions, h.forks]).fold([0, 0], |a, b| [a[0] + b[0], a[1] + b[1]]), [s.decisions, s.forks]);
+    assert!(s.forks > 0);
+    for (h, street) in s.piles.iter().zip(s.streets) {
+        assert!((h.value - street).abs() < 1e-6, "{} {street}", h.value);
+        assert!(h.apart >= 0.0 && h.apart <= h.forks as f64 + 1e-9 && (h.apart > 0.0) == (h.forks > 0));
+    }
 }
 
 #[test]
@@ -320,6 +338,30 @@ impl Remembers for Grudge {
     }
     fn end_hand(&mut self, view: &View<'_>) {
         self.angry |= self.hands > 5 && (0..view.num_players()).any(|s| s != view.seat() && view.shown(s).is_some_and(|h| h[0] / 4 + h[1] / 4 < 8));
+    }
+}
+
+#[test]
+fn the_forks_one_by_one_add_up_to_their_sum_and_say_what_was_played_for_what() {
+    for side in [0, 2] {
+        let mut job = job(vec![arm(OTHER)], Five::Strong(Arc::new(PLAIN)), false);
+        job.side = side;
+        one_by_one(&job.row(3).unwrap());
+    }
+}
+
+fn one_by_one(row: &Row) {
+    let (sums, forks) = (&row.arms[0], &row.forks[0]);
+    assert_eq!(sums.forks as usize, forks.len());
+    assert!(forks.len() > 10);
+    let all: f64 = forks.iter().map(|f| f.value).sum();
+    assert!((all - sums.ways[2]).abs() < 1e-6, "{all} {}", sums.ways[2]);
+    for f in forks {
+        let parts: f64 = f.kinds.iter().flatten().sum();
+        assert!((parts - f.value).abs() < 1e-6 && f.apart > 0.0 && f.players >= 2 && f.pot > 0.0 && f.deal / row.hands == 3, "{f:?}");
+        // Nobody folds or calls when a check is free, and nobody checks a bet.
+        let used = |k: usize| f.kinds.iter().enumerate().any(|(i, row)| row.iter().enumerate().any(|(j, x)| *x != 0.0 && (i == k || j == k)));
+        assert!(if f.call == 0.0 { !used(0) && !used(2) } else { !used(1) }, "{f:?}");
     }
 }
 
@@ -385,17 +427,20 @@ impl Strategy for Stays {
     }
 }
 
-/// The council at the table of weak players it is made for, with its notes and its gate, alone and with a searcher under it.
+/// The council at the table of weak players it is made for, with its notes and its gate, alone, with a searcher under it, and with one that rests where the council
+/// is open.
 fn councils() -> Job {
     // The file's own move is drawn at the table, as in the exam.
     let fixed = Fixed { home: false, ..Fixed::salted(1) };
     let council = Arc::new(Council::new(Arc::new(toy::Toy), Options { fixed: Some(fixed), notes: true, gate: true, ..Options::default() }));
     let both = Arc::new(search::both::Both::new(Arc::clone(&council), Arc::new(Stays)).unwrap());
+    let rests = Arc::new(search::both::Both::new(Arc::clone(&council), Arc::new(Stays)).unwrap().resting(search::both::Rests::Open));
     let alone = Arc::clone(&council);
     let noted = move || Box::new(Noted::new(Arc::clone(&alone))) as Box<dyn Remembers>;
     let under = move || Box::new(Both::new(Arc::clone(&both))) as Box<dyn Remembers>;
     let mind = |new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync>| Arm { plays: Plays::Remembers(new), same_before_flop: false };
-    let mut job = job(vec![mind(Arc::new(noted)), mind(Arc::new(under))], Five::Weak(Kind::Formula), false);
+    let resting = move || Box::new(Both::new(Arc::clone(&rests))) as Box<dyn Remembers>;
+    let mut job = job(vec![mind(Arc::new(noted)), mind(Arc::new(under)), mind(Arc::new(resting))], Five::Weak(Kind::Formula), false);
     job.plain = Arc::new(toy::Toy);
     job
 }
@@ -409,6 +454,8 @@ fn a_council_with_notes_and_a_searcher_under_it() {
     assert!(rows.iter().flatten().all(|s| s.odd == 0 && s.decisions > 0));
     assert!(rows.iter().any(|r| r[0].ways[0] != r[0].ways[2]), "another figure than with the hand it was dealt");
     assert!(rows.iter().any(|r| r[0].ways[2] != r[1].ways[2]), "the searcher does something");
+    assert!(rows.iter().any(|r| r[1].ways[2] != r[2].ways[2]), "and less if it rests");
+    assert!(rows.iter().any(|r| r[0].ways[2] != r[2].ways[2]), "but not nothing");
 }
 
 /// The toy file, but it never folds before the flop. So it comes to flops with hands that the file, and the council, would never hold there.
@@ -527,6 +574,8 @@ fn the_file_without_its_rare_moves() {
     let (fold, call, raise) = (Action::Fold, Action::Call, Action::RaiseTo(300));
     assert!(near(cut(0.1, &[(fold, 0.05), (call, 0.6), (raise, 0.35)]), &[(call, 0.6 / 0.95), (raise, 0.35 / 0.95)]));
     assert!(near(cut(0.1, &[(fold, 0.1), (call, 0.9)]), &[(fold, 0.1), (call, 0.9)]), "10% itself stays");
+    let short = [(fold, 0.1f32 as f64), (call, 0.9000001f32 as f64)];
+    assert_eq!(cut(0.1, &short).len(), 2, "10% itself stays, also when the chances are short numbers that add up to a hair more than 1");
     assert!(near(cut(0.1, &[(call, 0.06), (fold, 0.88), (call, 0.06)]), &[(call, 0.06), (fold, 0.88), (call, 0.06)]), "one move that is named twice");
     assert!(near(cut(0.5, &[(fold, 0.3), (call, 0.4), (raise, 0.3)]), &[(call, 1.0)]), "the likeliest stays");
 }
