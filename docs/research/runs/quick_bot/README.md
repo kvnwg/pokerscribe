@@ -20,7 +20,7 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
 | Rule 4 in the council, against recognised amateurs and folk only | **Worth a try**, a small gain, about 1 over the four kinds | +2.69 ± 0.37 and +1.73 ± 0.46 there; not known whether the council already gets it |
 | The river solver | **No** | Nothing at weak tables (-0.07 ± 0.30) |
 | The whole recipe, trained for longer | **No** | An attacker with ordinary bets wins 48 more, and three times the training takes nothing off |
-| Loose seats and stretched sizes in the training | **Not known yet**, the one question left that matters | They may explain a part of the +7.34 ± 0.57 at weak tables that rule 4 doesn't. (The rest would be how it sees the game: few card groups, a short memory of the hand.) `no-loose` starts here next, `no-stretch` and `again-2` need a machine each |
+| Loose seats and stretched sizes in the training | **Not known yet**, the one question left that matters | They may explain a part of the +7.34 ± 0.57 at weak tables that rule 4 doesn't. (The rest would be how it sees the game: few card groups, a short memory of the hand.) `no-loose` plays on another machine (`claude/many-cores-1`, about 17:20 UTC), `no-stretch` and `again-2` wait for a free one |
 
 ## Should our bot take "drop the rare moves"? (26 December, 08:58 UTC)
 
