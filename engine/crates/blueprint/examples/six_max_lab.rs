@@ -297,7 +297,7 @@ struct Limps {
     /// Someone raised after a limp of either kind.
     raised_after_limp: bool,
     /// Someone acted on the flop: with `limp`, the hand reached a flop start that
-    /// `limp: merged` shares (`abstract_game::table::Line::merges_at`).
+    /// `limp: merged` shares (`abstract_game::table::Line::meets_at`).
     flop: bool,
     /// Players who had not folded when the preflop betting ended (0 if no flop was played).
     at_flop: usize,

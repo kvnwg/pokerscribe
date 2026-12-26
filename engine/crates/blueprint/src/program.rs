@@ -138,8 +138,8 @@ use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use abstract_game::{
-    count_table, table_root, table_root_with_ante, uniform_traversal, BoardRows, GameConfig,
-    GroupMap, TableGame, TableRules, TableSize, TableTree,
+    count_table, count_table_for_sharing, table_root, table_root_with_ante, uniform_traversal,
+    BoardRows, GameConfig, GroupMap, TableGame, TableRules, TableSize, TableTree,
 };
 use crate::{
     build_game, export_streamed, gate, lbr_match, menu, peak_resident_bytes, table_menus,
@@ -762,7 +762,11 @@ fn bench(a: &Args) -> Result<(), String> {
                     ante: spec.ante,
                     rake: crate::rake_chips(&spec.rake)?,
                 };
-                let game = TableGame::with_rules(
+                let build = match &share {
+                    Some(_) => TableGame::for_sharing,
+                    None => TableGame::with_rules,
+                };
+                let game = build(
                     n,
                     spec.stack_bb,
                     rules,
@@ -936,7 +940,10 @@ fn table_size(
     menus.validate().map_err(|e| format!("{name}: {e:?}"))?;
     let root = table_root(players, stack).map_err(|e| e.to_string())?;
     let start = Instant::now();
-    let size = count_table(&root, &menus);
+    let size = match share {
+        Some(_) => count_table_for_sharing(&root, &menus),
+        None => count_table(&root, &menus),
+    };
     let uniform: f64 = (0..players)
         .map(|p| uniform_traversal(&root, &menus, p))
         .sum();
@@ -949,7 +956,7 @@ fn table_size(
                      ({MAX_TABLE_DECISIONS})"
                 ));
             }
-            let tree = TableTree::build(&root, &menus);
+            let tree = TableTree::build_for_sharing(&root, &menus, &nlhe::Rake::NONE);
             let map = GroupMap::build(&tree, &root, &menus, &rule.spec())
                 .map_err(|e| format!("--share {rule}: {e}"))?;
             Some(map)

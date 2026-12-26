@@ -101,6 +101,9 @@ with the real size in the tree. Weighting the others by the solve would be anoth
   0.99 ± 0.54 at `amateur` and 2.29 ± 0.30 among copies. With the others' true hands it would be 2.47, 5.49, 6.31 and 3.22. So the wrong guess costs about 1 among copies and at `learned`, and 4 to 5 at `formula` and `amateur`.
 - **At the table that matters here, five of the outside bot, it costs the most of all strong tables:** today's river search wins 1.04 ± 0.26 there, with their true hands it would win 5.11 ± 0.30. **The wrong guess costs 4.07 ± 0.18.** Two things follow. There is a lot to win from strangers on this file, unlike on the outside bot's own. And a better guess may be worth more
   than a better search. The row `told` of the lab test asks the same for the flop and the turn.
+- **A surprise at the same table (02:18 UTC):** the quick thinker of the audit (`think:`, it plays every move out 50 times and shifts the file's chances toward the better ones) wins **+3.13 ± 0.37** on `big-tree` among five of the outside bot, nearly all of it on the river (+3.15 ± 0.30). Its chips agree: +3.39 ± 1.24 on the same 500,000 hands
+  (`../exam/thinker/results/`). That is about three times what today's river search wins there. **It is no candidate as it stands:** it believes even more firmly that everybody plays our file, it lost 10.62 ± 0.68 against a stranger on R+, and what an attacker takes from it isn't known. But it says that small steps away from the file, toward what wins, may suit a wrong guess
+  better than a fresh solution of the whole river. That is an idea for the search for a better guess, not a result about full search.
 - **The flop and the turn come on top.** On paper they hold 63% of what search repairs. The guess is younger there, and nobody has measured them on a fine file. That is what the lab test below asks.
 
 **Is X32's +4.33 ± 1.69 worth believing?** As "search helps a coarse file among strangers", yes: 2.6 errors, and river search has shown the same with a much smaller error. Its size, no: with its 16 pairs of trainings as the unit the error is 1.9, two of its four strangers gave nothing (0.0 ± 4.2 and -1.1 ± 3.5), the file was
@@ -124,6 +127,8 @@ The plan with its rule is `PLAN.md`, written before any counted hand. In short:
 - **Yes:** at least 2.5 errors above zero **and** at least +1 at the outside bot, no brake 2.5 errors below zero, and more than river search alone wins there.
 - **No:** 2.5 errors below zero, or +1 is out of reach (the figure plus 2 errors is under it), or the flop and the turn add nothing to the river.
 - **Neither:** the same table once more on fresh hands, both halves together at 2.8 errors. Then it is over. A brake that trips gets the same second look.
+
+**Beside the verdict** the page will show what a much simpler thinker wins at the same table (+3.13 ± 0.37, section 2). A yes with less than that would mean: thinking pays here, but full search isn't the best way to think yet.
 
 What follows from each answer:
 
