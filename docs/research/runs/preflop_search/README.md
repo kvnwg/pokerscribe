@@ -410,6 +410,20 @@ The same cards for both patches, bb/100 more than the plain `big-tree`:
 | Fresh cards, both seatings | +0.09 ± 0.04 | +0.17 ± 0.06 |
 | All of them | **+0.11 ± 0.03** | +0.26 ± 0.04 |
 
+**Question 6, read at 09:02 UTC: with the patch and `tiny-check` together the four easy habits win nothing any more.** One player among five of ours plays as our file but for the habit; what he wins more than our file would in his seat, bb/100, 30,000 hands (60 tables, the same in both columns):
+
+| The habit | Five of the plain file (the hole finder's rows, other cards) | Five with the patch, `from=1.6` | Five with the patch and `tiny-check` |
+| --- | --- | --- | --- |
+| Re-raises to 5 times instead of 3 | +2.93 ± 0.07 | +1.25 ± 0.07 | +1.25 ± 0.07 |
+| Opens to 6 blinds instead of 2.5 | -2.9 | **-4.15 ± 0.12** | -4.15 ± 0.12 |
+| Both | | -3.96 ± 0.13 | -3.96 ± 0.13 |
+| Both, one blind instead of every check, and the least raise instead of every fold | **+43.5 ± 1.4** | +21.7 ± 1.3 | **-1.3 ± 1.4** |
+
+- **The patch takes half of it, `tiny-check` the other half.** With the patch alone, what is left is all won after the flop (+25.6), before it he loses 4.0.
+- **Re-raises to 5 times still pay a little** (+1.25 of +2.93 are left).
+- **What this doesn't say:** these are four fixed habits. A learner who may choose freely can find others (questions 1 and 7).
+- The rows with `from=1.3` are played last, as it is out.
+
 ## Seeds
 
 Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, registered before the first counted hand.
