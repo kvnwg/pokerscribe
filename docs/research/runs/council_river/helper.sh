@@ -17,7 +17,7 @@ K=${K:-}; for k in "$S/k200" "$HOME/own-plan-3-files/k200" "$HOME/own-plan-2-fil
 (cd "$K" && printf '%s  %s\n' 668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc flop.abs 5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e turn.abs 2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325 river.abs | sha256sum -c --quiet) || { echo "$K: other card groups"; exit 1; }
 export TABLES=$K
 # One practice session, never counted, against the first machine's.
-[ -s "$L/practice/$PART.jsonl" ] || { log "practice at $PART, never counted"; SEED=1319200 bash "$HERE/run.sh" "$L/practice" 990 1 1319171 "$PART" || exit 1; }
+[ -s "$L/practice/$PART.jsonl" ] || { log "practice at $PART, never counted"; SEED=1319200 PART=10 bash "$HERE/run.sh" "$L/practice" 990 1 1319171 "$PART" || exit 1; }
 python3 - "$L/practice/$PART.jsonl" "$HERE/known/under-$PART.jsonl" <<'P' | tee -a "$L/steps.txt"; [ "${PIPESTATUS[0]}" = 0 ] || exit 1
 import json, sys
 a, b = (json.loads(open(p).readline()) for p in sys.argv[1:])
@@ -28,7 +28,7 @@ P
 FROM=${FROM:-700} TO=${TO:-900}; blocks=($(seq "$FROM" 10 $((TO - 1)))); [ -z "${DOWN:-}" ] || blocks=($(seq $((TO - 10)) -10 "$FROM"))
 to=$HOME_REPO/docs/research/runs/council_river/under; mkdir -p "$to"
 for n in "${blocks[@]}"; do
-  bash "$HERE/run.sh" "$L/rows/$n" "$n" 10 1319171 "$PART" > "$L/run.log" 2>&1 || { log "$PART $n FAILED: $(tail -c 300 "$L/run.log")"; exit 1; }
+  PART=10 bash "$HERE/run.sh" "$L/rows/$n" "$n" 10 1319171 "$PART" > "$L/run.log" 2>&1 || { log "$PART $n FAILED: $(tail -c 300 "$L/run.log")"; exit 1; }
   gzip -9 -n -c "$L/rows/$n/$PART.jsonl" > "$to/$PART-$n.jsonl.gz" && log "$PART $n"
 done
 log "PART $PART from $FROM to $TO DONE, unread: commit $to"
