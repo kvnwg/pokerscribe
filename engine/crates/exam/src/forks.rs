@@ -179,7 +179,7 @@ pub struct Sums {
     pub ways: [f64; 3],
     /// The variance that the play-outs themselves add to each.
     pub noise: [f64; 3],
-    /// The third way by street.
+    /// The last of the ways that are worked out, by street.
     pub streets: [f64; 4],
     /// Decisions looked at, and those where some hand would play otherwise.
     pub decisions: u64,
@@ -348,7 +348,11 @@ impl Job {
     /// Plays the hands of one table number with every bot.
     pub fn row(&self, number: u64) -> Result<Row, String> {
         let table = match &self.five {
-            Five::Weak(kind) => Table { agents: table(*kind, self.players, number)?, open: Open::table(*kind, self.players, number)? },
+            // Their books are opened only to average their hands. The other ways don't look, so they may be used on the exam's judging seeds too.
+            Five::Weak(kind) => Table {
+                agents: table(*kind, self.players, number)?,
+                open: if self.ways.contains(&Hands::All) { Open::table(*kind, self.players, number)? } else { vec![] },
+            },
             Five::Attacker(_) if !self.lone => return Err("an attacker sits alone among five of the bot".into()),
             _ => Table { agents: vec![], open: vec![] },
         };
@@ -698,7 +702,7 @@ impl Job {
             before = Some((who, value, noise));
             sums.ways[w] += weight * value;
             sums.noise[w] += weight * weight * noise;
-            if way == Hands::All {
+            if self.ways.last() == Some(&way) {
                 sums.streets[state.street().index()] += weight * value;
             }
         }

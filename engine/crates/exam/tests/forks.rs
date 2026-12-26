@@ -358,6 +358,20 @@ fn among_weak_players_of_every_kind_too() {
     }
 }
 
+/// On a judging seed nobody looks into the weak players' books. The bot's own hand can be averaged without that.
+#[test]
+fn on_a_judging_seed_the_books_stay_closed() {
+    let mut job = job(vec![arm(OTHER)], Five::Weak(Kind::Amateur), false);
+    job.players = 1_316_701;
+    assert!(job.row(0).is_err_and(|e| e.contains("nobody looks into those players")));
+    // (Another reader of the same table, on a tuning seed: the figures don't change when the books stay closed.)
+    job.players = 1_316_601;
+    let whole = job.row(0).unwrap().arms[0];
+    job.ways = vec![Hands::Own];
+    let own = job.row(0).unwrap().arms[0];
+    assert_eq!((own.chips, own.ways[1], own.forks), (whole.chips, whole.ways[1], whole.forks));
+}
+
 #[test]
 fn a_bot_that_plays_otherwise_before_the_flop_too() {
     let mut job = job(vec![arm(Cards { turned: true, always: true, soft: false })], Five::Strong(Arc::new(PLAIN)), false);

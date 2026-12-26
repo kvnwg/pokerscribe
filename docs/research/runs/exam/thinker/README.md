@@ -79,6 +79,24 @@ bot - file = the forks inside each hand, with his notes as they are at that mome
 - **How large is it if somebody forgets it?** As large as his notes are worth against that seat, no more. For the council among strong files that is small: all it does there is worth +0.05 ± 0.06 (`../next/RESULTS.md`), and a bot that searches is a strong player too. For an attacker who learns nothing small is promised, so there the second line must be played.
 - **An attacker who learns can't know more than ours.** fcpa6 and wide-T know the bot's chances for every hand from the first deal on. A learner would have to be a better *attacker*, not a better listener. That hole is the same for a plain file.
 
+### The council with search under it: how to count it (for any session, 26 December)
+
+Our best bot is `big-tree` with the council. The question for it is "the council **with** search, minus the same council **without**". Both are held against the plain file by their forks, on the same cards and dice, and the two figures are subtracted. That is exact: the file takes no notes, so nothing is missing.
+
+```text
+forks --plain "blueprint:BIG?tables=K200&read=...&map=1" \
+      --arms "council:BIG?tables=K200&read=...&map=1&COUNCIL,both:council:BIG?...&COUNCIL|over:SEARCH@blueprint:BIG?...,same" \
+      --table formula --players 1316601 --seed N --hands 300 --first 0 --count 40 --pairs 300 --ways own,all --whole-from 20
+python3 read.py council,both,same FILE       # the lines under "both minus council"
+```
+
+- **Take the program from `claude/exam-thinker-1` as it is since 02:35 UTC** (`engine/crates/exam/src/minds.rs`). Before that the council's own hand stayed as it was dealt, which makes the difference about twice as noisy. The council needs `salt=` in its name, as ours has.
+- **How it works.** The council takes notes from hand to hand, never inside a hand. So with its notes as they stood when the hand began it is a strategy that can say its chances for every hand it might hold (`Noted`, `ThisHand`). Under it the searcher plays each hand with which the council would do as the file does (`Under`, `Both`).
+- **`odd` has to stay 0**: what it says about all hands at once is held against what it said at the table, at every decision.
+- **`--whole-from 20` works for it too.** In a hand that isn't looked at it plays as the council alone, without thinking, because its notes need the hand's end. So some notes come from hands played without search. That is the one thing here which isn't exact; search changes few moves, and the notes are about the others.
+- **On an attacker's table the council has no notes**, as in the exam.
+- **Memory:** every name opens the file for itself. With `map=1` they share it on the disk's cache.
+
 ### How many hands of thinking for "clearly", twice
 
 For a chance of 80% that **both** tests come out at 2.5 errors or more, the error of one test must be the true edge divided by 3.75. With the trial's spread at strong tables (1.06 bb a hand) and small pots looked at less often. The first price is for 1.58 core seconds a hand (`S_off` on the old full-size file), the second for 0.6 (full search on `big-tree` itself with values on the spot, as measured by the search helper on 26 December, `claude/search-road-1`). A machine with 64 cores costs $2.34 an hour.
