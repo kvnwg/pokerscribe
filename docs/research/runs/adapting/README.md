@@ -2,13 +2,15 @@
 
 The owner's question of 26 December 2026: "How much does performance decline when the opponents play closer to equilibrium or ADAPT to the bot?" This page answers the second half. $0, offline, nothing is adopted by it and no gate changes. The plan with everything that was written before: [PLAN.md](PLAN.md).
 
-**26 December 2026.** The curve was read at 04:24 UTC, the whole best bot with its council at 05:07. The file that thinks (step I), the ordinary people who learn (part 2 and step G) and the lab file (step H) are still to come.
+**26 December 2026.** The curve was read at 04:24 UTC, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The same people against the whole best bot, the file that thinks (step I), the ordinary people who learn by themselves (part 2) and the lab file (step H) are still to come.
 
 ## The answer so far
 
 **Somebody who starts with nothing, never sees our file and only plays against it beats it badly after about 100,000 hands, if they may bet any size. With the bet sizes that our file knows, they don't beat it even after ten million hands.**
 
 **With today's council the bot loses far less to the one who learned for 100,000 hands, and still a lot to the one who learned for ten million** ([below](#with-the-council)).
+
+**It doesn't take a hundred thousand hands if somebody tells you. Five ordinary players who bet one big blind whenever they would have checked after the flop turn our file's +22 bb/100 into -9** ([below](#ordinary-people-who-are-told)).
 
 One learner sits against five of `big-tree`'s file, 100 big blinds, no rake, without the council. What the learner wins, in bb/100, when it has stopped learning and is judged:
 
@@ -40,6 +42,27 @@ The same two learners (many sizes, their play frozen) against five of the whole 
 - **Against the short learner the council takes away nine tenths.** What is left is under 2.5 errors, so it isn't sure that he still wins anything. He plays almost every hand, and players like that are what the council was built for.
 - **Against the long learner it takes away a quarter.** He still wins 85 bb/100 from each of our five seats.
 - **This is the kind side of the question.** Both learned against the file and had never met a council. Somebody who learns from the whole bot would find what is still open there. How much isn't measured: the council remembers its table, so the learner's fast practice table can't seat it.
+
+## Ordinary people who are told
+
+**One sentence is enough: "after the flop, bet one big blind instead of checking". Ordinary people who do nothing else differently take 31 bb/100 from our file, more than it wins from them.** The big raises, told alone, bring them almost nothing.
+
+The folk (invented people made from 1,664 real ones), 2,000 sessions of 1,000 hands, the same people and cards in every row, our file alone in one seat, bb/100, ± by session:
+
+| Who sits there | The file wins | Change |
+| --- | --- | --- |
+| The folk as they always play | **+21.9 ± 0.8** | |
+| Whoever raises before the flop raises to 6 big blinds, or 6 times | +17.0 ± 0.9 | -4.9 ± 0.6 |
+| The same, and they play and raise more hands | +22.2 ± 1.0 | +0.3 ± 0.9 |
+| **Whoever would check after the flop bets one big blind** | **-9.2 ± 0.7** | **-31.1 ± 0.7** |
+| Tiny bets and big raises | **-20.3 ± 0.8** | -42.3 ± 0.8 |
+| Tiny bets, big raises, and more hands | -19.6 ± 0.9 | -41.5 ± 0.9 |
+| Only one of the five makes tiny bets | +13.1 ± 0.8 | -8.8 ± 0.4 |
+| Only one of the five makes tiny bets and big raises | +9.4 ± 0.8 | -12.6 ± 0.5 |
+
+- **Why the tiny bet is worth so much:** our file reads a bet of one big blind as a third of the pot and folds as often as against that. The one who bets pays one blind and wins the pot each time. They need no good cards, no judgement and no knowledge of our file.
+- **It is the first thing to mend.** It costs more against ordinary people than anything else on this page, and it may happen by accident: some people do make such bets. How often real ones do isn't looked at here; the folk's own bets are in the first row.
+- **Not said yet:** whether the council notices. The same people play against the whole best bot next.
 
 ## What the learner does
 
@@ -99,7 +122,7 @@ A frozen play that is cut plays worse than one that learned with the smaller siz
 ## What this doesn't say yet
 
 - **Nobody has learned against the whole bot,** only against its file.
-- **It isn't a person.** 100,000 hands are about 1,300 hours at one table online, but only half a minute for this program. Whether ordinary people get anything out of learning, or of raising to 6 like the learner, is part 2 (steps A to E and G).
+- **It isn't a person.** 100,000 hands are about 1,300 hours at one table online, but only half a minute for this program. Ordinary people don't find the tiny bet by the learning that part 2 gives them (steps A to E): their four habits don't have it. They would have to be told, or to come upon it.
 - **Practice says that nobody needs our bot to learn this.** A learner with 100,000 hands against my small lab file, which has the same bet sizes, won 350 ± 40 from five of `big-tree` in 10,000 practice hands. Step H counts it.
 
 ## Recipe: train and judge a learner against any agent
@@ -129,6 +152,7 @@ engine/target/release/examples/moves --policy $OUT/learner-$SEED/policy-1000000.
 
 ```
 python3 read.py curve DIR      # DIR: this folder's curve.tar.xz, unpacked
+python3 read.py people CSV...  # the people's rows, people.tar.xz
 ```
 
 The learned plays themselves (6 MB each) aren't in the repository; `curve.sh` makes them again from the seeds in PLAN.md.
