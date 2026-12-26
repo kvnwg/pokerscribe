@@ -116,7 +116,7 @@ than 1 time in 100 with this hand.
 git fetch origin claude/anchored-1 && { [ -d ~/anchored-d2 ] || git worktree add --detach ~/anchored-d2 FETCH_HEAD; } && PART=d2-outside FROM=0 TO=700 bash ~/anchored-d2/docs/research/runs/anchored/full/helper.sh
 ```
 
-A machine that still plays D may start D2 in its own checkout at once: it waits until D is through. The outside bot's small file and the card groups that D's helper made are used again.
+The plan, the rule and the helper are commit e9a48ccc6 of this branch. A machine that still plays D may start D2 in its own checkout at once: it waits until D is through. The outside bot's small file and the card groups that D's helper made are used again.
 
 **Practice marks** (80 hands, seed 1,319,651): D2 `outside` 212575dd504d, `formula` 10cb4d2469c5; D `outside` ce0ac6116b03, `formula` 55dd49ff075a. The new engine gives D the same marks as the old one gave on two other machines, so D is the same bot in both. The helper stops if a mark is another one.
 
