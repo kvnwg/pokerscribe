@@ -10,3 +10,14 @@
 2026-12-26T03:26:58Z train mwi-s
 2026-12-26T04:08:00Z train rich
 2026-12-26T04:49:15Z train rich2
+2026-12-26T05:35:44Z five-b-first.jsonl done, 190 s
+2026-12-26T05:37:34Z in-b-first.jsonl done, 110 s
+2026-12-26T05:39:03Z five-third-first.jsonl done, 88 s
+2026-12-26T05:40:46Z in-third-first.jsonl done, 104 s
+2026-12-26T05:42:30Z five-lean-first.jsonl done, 103 s
+2026-12-26T05:44:16Z in-lean-first.jsonl done, 107 s
+2026-12-26T05:45:09Z five-odd-first.jsonl done, 53 s
+2026-12-26T05:48:06Z folk-first.jsonl done, 176 s
+2026-12-26T05:48:22Z formula-first.jsonl done, 16 s
+2026-12-26T05:48:40Z amateur-first.jsonl done, 18 s
+2026-12-26T05:49:00Z learned-first.jsonl done, 20 s
