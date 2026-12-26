@@ -18,9 +18,10 @@ Our helper council knows weak players. The searcher believes that everybody play
 | Word | Name | What it does |
 | --- | --- | --- |
 | `open` | `both:rest=open:COUNCIL\|FULL` | The searcher is asked only where the council is shut: somebody still in hasn't paid, the hand doesn't count, or the gate finds the player too much like us. Where the council is open its word stands, also when that is the file's move |
-| `late` | `both:rest=late:COUNCIL\|FULL` | The same, but only on the turn and the river |
-| `d2` | `both:COUNCIL\|FULL&known=0.01&only=raises` | The first bot with D2's search (`../anchored/full/README.md`): it never bets or raises where the file does so with that hand in fewer than 1 of 100 cases |
-| `d2-open` | `both:rest=open:COUNCIL\|FULL&known=0.01&only=raises` | Both |
+| `d-open` | `both:rest=open:COUNCIL\|FULL&known=0.01` | The same, with D's search (`../anchored/full/README.md`): it never makes a move that the file makes with that hand in fewer than 1 of 100 cases |
+| `d2-open` | `both:rest=open:COUNCIL\|FULL&known=0.01&only=raises` | The same, with D2's: that rule for bets and raises alone |
+| `late` | `both:rest=late:COUNCIL\|FULL` | As `open`, but only on the turn and the river. On the flop it thinks also where the council is open |
+| `d`, `d2` | without `rest=open:` | D and D2 as `full` was in the first try |
 
 Without the word nothing changes. Tests (`search/tests/both.rs`, 8 of 8 pass): a council that is never open leaves the searcher move for move, one that is always open leaves the council move for move, at the table and read as a strategy. Among strong players the council is hardly ever open, so the deciding test's yes for search stays what it is.
 
@@ -40,19 +41,17 @@ Beside it, deciding nothing: the arm minus the first bot, streets, thinking.
 ## Start
 
 ```text
-KIND=amateur ARMS="open late" FROM=0 TO=41 bash docs/research/runs/one_bot/second.sh
+KIND=amateur ARMS="open d-open d2-open late" FROM=0 TO=41 bash docs/research/runs/one_bot/second.sh
 ```
 
-The bot's file has to stand at `~/bots/big-tree/strategy.bps`. The same command goes on after a stop. The rows come unread into `second/`: commit that folder. Core hours for all sessions of a kind, worked out from the first try (E): `open` about 10, `late` about 14, `d2` about 21, `d2-open` about 10. So on two machines with 4 cores `open` takes 1 hour 20 minutes a kind.
+The bot's file has to stand at `~/bots/big-tree/strategy.bps`. The same command goes on after a stop, and an arm's sessions are packed when they are all there or the clock says stop. The rows come unread into `second/`: commit that folder. Core hours for all sessions of a kind, worked out from the first try (E): each arm with `open` about 10, `late` about 14, `d` and `d2` about 21. So on two machines with 4 cores an `open` arm takes 1 hour 20 minutes a kind.
 
 | Machine | Command before `bash docs/research/runs/one_bot/second.sh` |
 | --- | --- |
-| 1 | `KIND=amateur ARMS="open d2-open late" FROM=0 TO=41` |
-| 2 | `KIND=amateur ARMS="open d2-open late" FROM=41 TO=82` |
-| 3 | `KIND=formula ARMS="open d2-open late" FROM=0 TO=48` |
-| 4 | `KIND=formula ARMS="open d2-open late" FROM=48 TO=95` |
-| 5 | `KIND=learned ARMS="open d2-open late" FROM=0 TO=50` |
-| 6 | `KIND=learned ARMS="open d2-open late" FROM=50 TO=100` |
-| 7 | `KIND=amateur ARMS="late d2" FROM=0 TO=82` |
+| 1, 2 | `KIND=amateur ARMS="open d-open d2-open late"`, `FROM=0 TO=41` and `FROM=41 TO=82` |
+| 3, 4 | `KIND=formula ARMS="open d-open d2-open late"`, `FROM=0 TO=48` and `FROM=48 TO=95` |
+| 5, 6 | `KIND=learned ARMS="open d-open d2-open late"`, `FROM=0 TO=50` and `FROM=50 TO=100` |
 
-Reading, once, all together: `python3 docs/research/runs/one_bot/read_second.py FIRST_DIR SECOND_DIR`.
+**D without the word** plays since 09:10 UTC on other machines with the manager's helper (`second/helper.sh` on the manager's branch), on the same sessions.
+
+Reading, once, all together: `python3 docs/research/runs/one_bot/read_second.py FIRST_DIR SECOND_DIR`, or the manager's `second/read.py`, which takes these files too.

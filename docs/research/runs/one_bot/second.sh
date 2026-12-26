@@ -4,13 +4,14 @@
 #   KIND=amateur ARMS="open late" FROM=0 TO=30 bash docs/research/runs/one_bot/second.sh          the same command goes on after a stop and plays no session twice
 # KIND: formula (sessions 0 to 94), amateur (0 to 81) or learned (0 to 99). TO isn't played itself. ARMS, one after the other for all the sessions:
 #   open      full search, but it rests where the council is open          late      the same, only on the turn and the river
-#   d2        search that never raises where the file hardly ever would    d2-open   the same, and it rests where the council is open
+#   d         search that never makes a move that the file makes in fewer than 1 of 100 cases with that hand (known=0.01), d2 the same for bets and raises alone
+#   d-open, d2-open    these two, and they rest where the council is open
 #   full, council      the first try's two, to check that they come out the same
 # The bot's file has to stand at ~/bots/big-tree/strategy.bps (or BIG_FILE=): the manager knows how. It never goes into a repository. Builds the engine and, if they aren't
 # there, the 200 card groups (K200=, 10 minutes). No session begins after UNTIL. Packs UNREAD into docs/research/runs/one_bot/second/: commit that folder.
 # PRACTICE=1: 4 sessions of 40 hands on the practice seed, never counted.
 set -uo pipefail
-KIND=${KIND:?formula, amateur or learned}; ARMS=${ARMS:?open, late, d2, d2-open}; HERE=$PWD/docs/research/runs/one_bot; L=${L:-$HOME/one-bot}; T=${T:-4}; W=$L/second; mkdir -p "$W"
+KIND=${KIND:?formula, amateur or learned}; ARMS=${ARMS:?open, d-open, d2-open, late, d, d2}; HERE=$PWD/docs/research/runs/one_bot; L=${L:-$HOME/one-bot}; T=${T:-4}; W=$L/second; mkdir -p "$W"
 case $KIND in formula) SEED=1319481 ALL=95;; amateur) SEED=1319482 ALL=82;; learned) SEED=1319483 ALL=100;; *) echo "KIND: formula, amateur or learned"; exit 1;; esac
 FROM=${FROM:-0} TO=${TO:-$ALL} HANDS=300 P= UNTIL=${UNTIL:-2026-12-26T14:00:00Z}
 [ "$TO" -le "$ALL" ] || { echo "$KIND has the sessions 0 to $((ALL - 1))"; exit 1; }
@@ -32,6 +33,8 @@ for arm in $ARMS; do
     council) bot=$COUNCIL;;
     full) bot="both:$COUNCIL|$FULL@blueprint:$FILE";;
     open|late) bot="both:rest=$arm:$COUNCIL|$FULL@blueprint:$FILE";;
+    d) bot="both:$COUNCIL|$FULL&known=0.01@blueprint:$FILE";;
+    d-open) bot="both:rest=open:$COUNCIL|$FULL&known=0.01@blueprint:$FILE";;
     d2) bot="both:$COUNCIL|$FULL&known=0.01&only=raises@blueprint:$FILE";;
     d2-open) bot="both:rest=open:$COUNCIL|$FULL&known=0.01&only=raises@blueprint:$FILE";;
     *) echo "no arm is called $arm"; exit 1;;

@@ -15,7 +15,7 @@ from collections import defaultdict
 
 ready = "--ready" in sys.argv
 first, second = [x for x in sys.argv[1:] if x != "--ready"]
-KINDS, ARMS = {"formula": 95, "amateur": 82, "learned": 100}, ["council", "full", "open", "late", "d2", "d2-open"]
+KINDS, ARMS = {"formula": 95, "amateur": 82, "learned": 100}, ["council", "full", "open", "d-open", "d2-open", "late", "d", "d2"]
 
 
 def lines(path):
@@ -30,7 +30,7 @@ def mean(x):
 
 rows = {kind: defaultdict(dict) for kind in KINDS}
 for path in glob.glob(os.path.join(second, "*.jsonl*")):
-    found = re.fullmatch(r"(formula|amateur|learned)-(council|full|open|late|d2|d2-open)-\d+\.jsonl(\.gz)?", os.path.basename(path))
+    found = re.fullmatch(r"(formula|amateur|learned)-(council|full|open|late|d|d2|d-open|d2-open)-(?:from-)?\d+\.jsonl(\.gz)?", os.path.basename(path))
     for r in lines(path) if found else []:
         kind, arm = found[1], found[2]
         old = rows[kind][arm].setdefault(r["number"], r["arms"][0])
