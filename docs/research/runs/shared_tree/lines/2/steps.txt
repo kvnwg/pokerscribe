@@ -29,3 +29,14 @@
 2026-12-26T06:22:57Z wide-t-rich.csv done
 2026-12-26T06:26:03Z fcpa6-rich2.csv done
 2026-12-26T06:32:50Z wide-t-rich2.csv done
+2026-12-26T06:36:46Z five-b-second.jsonl done, 121 s
+2026-12-26T06:38:42Z in-b-second.jsonl done, 116 s
+2026-12-26T06:40:09Z five-third-second.jsonl done, 87 s
+2026-12-26T06:41:50Z in-third-second.jsonl done, 101 s
+2026-12-26T06:43:22Z five-lean-second.jsonl done, 92 s
+2026-12-26T06:45:06Z in-lean-second.jsonl done, 104 s
+2026-12-26T06:45:55Z five-odd-second.jsonl done, 49 s
+2026-12-26T06:46:31Z folk-second.jsonl done, 36 s
+2026-12-26T06:46:34Z formula-second.jsonl done, 3 s
+2026-12-26T06:46:38Z amateur-second.jsonl done, 4 s
+2026-12-26T06:46:41Z learned-second.jsonl done, 4 s
