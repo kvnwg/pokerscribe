@@ -365,6 +365,16 @@ The same cards for both patches, bb/100 more than the plain `big-tree`:
 - **If it is good against the learner and costs at the weak tables,** both figures are given, and the manager decides on the form (the council may choose there).
 - **What was seen before this was written:** the first patch's figures (parts 5 and 6). It lost at `learned` in its answers to big re-raises. The same can happen here: question 3 is where it would show.
 
+**Added at 07:39 UTC, before the training was over and before any counted hand** (the manager's words of 07:29). Nothing above changes, and nothing below decides by itself whether the patch passes:
+
+| Question | How | Beside it |
+| --- | --- | --- |
+| 6. **Four easy habits** (`habits.sh`). One player sits among five of the patched file and plays as the plain file, but for a habit: he re-raises to 5 times the bet instead of 3; he opens to 6 blinds; both; or both, and he bets one blind instead of every check and makes the least raise instead of every fold. What does he win more than the plain file would in his seat? Against `from=1.6` and `from=1.3`, each alone and with the reading rule `tiny-check`. 60 tables of 500 hands, seed 1,319,018 | The hole finder's forks (`claude/exam-thinker-review-1`, `../exam/thinker/holes/`) with this branch's patch reader in them | From five of the plain file (theirs, 100 tables, other cards): **+2.93 ± 0.07**, -2.9, and **+43.5 ± 1.4** for all of it |
+| 7. **The patch and `tiny-check` together,** a learner with many sizes everywhere, a million hands, 2 trainings each (`learn.sh`, `STEPS=two READ=never-all-in+near-all-in+tiny-check`) | As question 1 | The plain file 488 ± 9; the patch alone (question 1); `tiny-check` alone (`../adapting/README.md`) |
+
+- **The order:** weak tables, copies and the outside bot first, then the habits, then the learners, then LBR6-wide-T.
+- **Practice so far, never counted.** The half-trained patch (24, 48 and 96 minutes, both names, 12 learners of 100,000 hands): they win +106 ± 13 instead of +247 ± 19. The instrument of question 6, 8 tables of the plain file: +2.94 ± 0.14 for re-raises to 5 times, as its author found.
+
 **What it may cost, and what would show it:**
 
 | Choice | What it may cost | What shows it |
@@ -388,6 +398,7 @@ Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, r
 | 1,319,011 and 1,319,012 | the census |
 | 1,319,013 and 1,319,014 | the cut patch among the outside bot, and again (part 6) |
 | 1,319,015, 1,319,016 and 1,319,017 | the big-raise patch (part 7): its flops' worth, its first training, its second |
+| 1,319,018 | four habits against the big-raise patch |
 | 1,319,019 and 1,319,020 | the big-raise patch among the outside bot, and again |
 | 1,319,021 and 1,319,022 | the match among F, and again |
 | 1,319,023 | among copies |
