@@ -60,7 +60,7 @@ Every figure is an arm minus `mwi`, on the same cards. **Error over several pair
 **Changed on 26 December at 01:39 UTC, before any row was opened:** three other machines started at 01:20, so four pairs come sooner than two of mine would have.
 
 - **Once, by `read.py read`, over pairs 1 to 4, as soon as all four are complete** (about 06:30 to 07:30 UTC, estimated). Pair 1 is mine.
-- **Pair 1's `mwi-s` is trained twice** (04:27 UTC, before any row was opened). A fault in `run.sh`: `mwi`'s training first cleared away `mwi-*`, and that took the finished `mwi-s` files too. Only pair 1 trains the two in that order, so no other pair can lose anything. The second training has the same seed, time and machine, and runs alone. The first one's file never played a hand.
+- **Pair 1's `mwi-s` is trained twice** (04:25 UTC, before any row was opened). A fault in `run.sh`: `mwi`'s training first cleared away `mwi-*`, and that took the finished `mwi-s` files too. Only pair 1 trains the two in that order, so no other pair can lose anything. The second training has the same seed, time and machine, and runs alone. The first one's file never played a hand.
 - **If a machine fails or is late:** at 10:00 UTC with the pairs that are complete, at least two.
 - I may look at pair 1 before that. That look decides nothing and changes no rule.
 - **There is no pair 5 in the rule any more.** My machine does the long pair instead:
