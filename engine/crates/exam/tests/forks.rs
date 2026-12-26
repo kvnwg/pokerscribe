@@ -163,6 +163,23 @@ impl Remembers for Grudge {
 }
 
 #[test]
+fn the_forks_one_by_one_add_up_to_their_sum_and_say_what_was_played_for_what() {
+    let row = job(vec![arm(OTHER)], Five::Strong(Arc::new(PLAIN)), false).row(3).unwrap();
+    let (sums, forks) = (&row.arms[0], &row.forks[0]);
+    assert_eq!(sums.forks as usize, forks.len());
+    assert!(forks.len() > 10);
+    let all: f64 = forks.iter().map(|f| f.value).sum();
+    assert!((all - sums.ways[2]).abs() < 1e-6, "{all} {}", sums.ways[2]);
+    for f in forks {
+        let parts: f64 = f.kinds.iter().flatten().sum();
+        assert!((parts - f.value).abs() < 1e-6 && f.apart > 0.0 && f.players >= 2 && f.pot > 0.0 && f.deal / row.hands == 3, "{f:?}");
+        // Nobody folds or calls when a check is free, and nobody checks a bet.
+        let used = |k: usize| f.kinds.iter().enumerate().any(|(i, row)| row.iter().enumerate().any(|(j, x)| *x != 0.0 && (i == k || j == k)));
+        assert!(if f.call == 0.0 { !used(0) && !used(2) } else { !used(1) }, "{f:?}");
+    }
+}
+
+#[test]
 fn a_bot_that_remembers_too() {
     let new = || Box::new(Grudge { angry: false, hands: 0 }) as Box<dyn Remembers>;
     for (five, lone) in [(Five::Weak(Kind::Learned), false), (Five::Strong(Arc::new(PLAIN)), true)] {

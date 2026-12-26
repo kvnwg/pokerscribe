@@ -3,17 +3,19 @@
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --table formula|amateur|learned|strong:NAME|strong:same|lone:NAME|lone:same|fcpa6|wide-t --seed N
 //!       [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200] [--ways dealt,own,all] [--whole-from BB] [--threads 4]
+//!       [--detail 1]
 //! ```
 //!
 //! An arm's name may begin with `one-hand:` for a searcher that thinks about its own hand alone (`mfocus=on`), or with `free:` for a
 //! bot that doesn't play as the file before the flop. `player:` seats any agent, also one that can't say its chances. `same` is the file itself. A `council:` keeps its notes for the hands of one table
-//! number. `--players`: whose weak tables (a tuning seed of the exam's). Read with `docs/research/runs/exam/thinker/read.py`.
+//! number. `--detail 1`: a further line `{"number", "detail"}` with every fork by itself: deal, street, players, pot, call, value, how far apart, and
+//! what each of the bot's kinds of move wins in the place of each of the file's (`exam::forks::KINDS`). `--players`: whose weak tables (a tuning seed of the exam's). Read with `docs/research/runs/exam/thinker/read.py`.
 
 use std::collections::HashMap;
 use std::sync::Arc;
 use std::time::Instant;
 
-use exam::forks::{Acts, Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums};
+use exam::forks::{Acts, Arm, Five, Fork, Hands, Job, Plays, Remembers, Shared, Sums};
 use exam::Kind;
 use lbr6::Lbr6Config;
 use rayon::prelude::*;
@@ -79,6 +81,11 @@ fn main() -> Result<(), String> {
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;
     let short = |x: f64| (x * 100.0).round() / 100.0;
+    let detail = args.contains_key("--detail");
+    let fork = |f: &Fork| {
+        let kinds: Vec<_> = (0..25).filter(|i| f.kinds[i / 5][i % 5] != 0.0).map(|i| json!([i / 5, i % 5, short(f.kinds[i / 5][i % 5])])).collect();
+        json!([f.deal, f.street, f.players, f.pot, f.call, short(f.value), (f.apart * 1e4).round() / 1e4, kinds])
+    };
     let arm = |s: &Sums| {
         json!({
             "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short),
@@ -90,6 +97,9 @@ fn main() -> Result<(), String> {
             let from = Instant::now();
             let row = job.row(n)?;
             println!("{}", json!({"number": n, "hands": row.hands, "seconds": short(from.elapsed().as_secs_f64()), "arms": row.arms.iter().map(arm).collect::<Vec<_>>(), "each": row.each.iter().map(|x| x.iter().map(|h| h.map(short)).collect::<Vec<_>>()).collect::<Vec<_>>()}));
+            if detail {
+                println!("{}", json!({"number": n, "detail": row.forks.iter().map(|x| x.iter().map(fork).collect::<Vec<_>>()).collect::<Vec<_>>()}));
+            }
             Ok::<(), String>(())
         })
     })?;

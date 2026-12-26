@@ -1,0 +1,100 @@
+# ANCHORED: how far should the bot move away from its book?
+
+**Under way (26 December 2026, 02:50 UTC). This page is the plan, written before the first counted hand.** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
+per 100 hands).
+
+## In very plain words
+
+Our bot has a very big book that says what to do. At the last card it can also stop and think. When it thinks, it has to guess what cards the other one has, and that guess is often wrong.
+
+- **Today's thinker** throws the book away and works everything out anew. If the guess is wrong, it leaves the book for nothing.
+- **A quick thinker** we kept as a bad example only leans away from the book a little, toward what seems to win. Last night it won three times as much as today's thinker against a strong stranger.
+- **The question:** is leaning a little better than throwing the book away? And if so, how much is a little?
+
+## What is known
+
+`big-tree` (our best file) in the seat, among five of the outside bot (somebody else's strong file):
+
+| Who sits on the file | Wins more than the plain file | Where |
+| --- | --- | --- |
+| Today's river search (a full solve, 20% blind guess) | +1.04 ± 0.26 | `../search_next/river/truth` |
+| The same, told the others' true hands | +5.11 ± 0.30 | the same |
+| The quick thinker `think:` | +3.13 ± 0.37, the river alone +3.15 ± 0.30 | `../exam/thinker/results/` |
+
+Against it: the quick thinker lost among weaker, coarser strangers (-6.4 ± 2.9 in the audit, -10.62 ± 0.68 on R+). And it differs from today's search in **two** things, not one:
+
+1. **How far it moves:** the file's mix times e^(value / heat), not a new solution.
+2. **What it guesses:** it reads a raise of any size as only "a raise", and it has no blind share. Today's search reads the size too and mixes in 20% of any hand.
+
+The second is the business of another session (`claude/weak-seats-1`, `../strong_guess/`). Here it is only held apart from the first, so that the win isn't booked to the wrong one.
+
+## The two candidates
+
+New code, off unless named: `engine/crates/search/src/anchor.rs`, options of an `over:` name. Both play on the river in pots of two, with today's guess and its 20% blind share. Neither throws dice, so an attacker can ask them about every hand.
+
+| | In words | Name | A river takes |
+| --- | --- | --- | --- |
+| **A. Step** | For every hand: what is each move worth if everybody plays the file afterwards? The file's mix (at least 1% each) times e^(value / heat) | `step=HEAT` | about 1 ms and the file's own answers |
+| **B. Anchor** | Today's solve, but each player pays heat times the distance (KL) from the file's mix at each decision, as piKL did in Diplomacy and Hanabi | `anchor=HEAT` | 35 to 170 ms in a test |
+
+Heat in big blinds (`0.5`) or as a share of the pot (`5%`). A small heat is a full solve (B) or the best answer to the file (A), a large one is the file. Tests: the step against a count by hand, one pair of hands at a time; B's solve by the gap that is left, 0 at the solution; a
+large heat gives the file, also after a bet the file doesn't know; with less heat a perfect opponent wins less from B.
+
+## The questions and the rows
+
+**1. Where do the +3.13 come from?** `think:` and today's river search on the same hands, counted at the forks (`../exam/thinker/README.md`). New: each fork is written down by itself (`--detail 1`): the players still in, the pot, and which move was played in the place of which.
+
+**2. Is it only this opponent?** The same two at five other tables.
+
+| Row | The five others | Seed | Hands |
+| --- | --- | --- | --- |
+| `where` | The outside bot | 1,319,431 | 500,000 |
+| `stranger` | A stranger of our own: `big-tree`'s tree, 60 other card groups, 40 minutes of training (`files.sh other` of `../search_road/programs`) | 1,319,432 | 300,000 |
+| `copies` | `big-tree` itself | 1,319,433 | 300,000 |
+| `formula`, `amateur`, `learned` | The exam's weak kinds, tuning players 1,316,700 | 1,319,434 to 436 | 300,000 each |
+
+`where` is played on fresh hands, not on those of last night, so it also says whether the +3.13 comes again.
+
+**3. A and B at several heats.** The instrument is the truth test (`exam::truth`): hands are played with the file, and each river of two is worked out exactly over all hands of both, for the file, for today's search and for each candidate on the same rivers. No card luck after the river's start. Beside
+them, only to explain: A with the quick thinker's guess (`odd=all`, no blind share), and today's search with it. The four corners say what is due to the step and what to the guess.
+
+| Step | Tables | Seeds | Table numbers of 30 hands |
+| --- | --- | --- | --- |
+| Choose | the outside bot | 1,319,437 | 2,000 |
+| Choose | the stranger, copies, `formula`, `amateur`, `learned` | 1,319,438 to 442 | 750 each |
+| Confirm | the outside bot | 1,319,443 | 4,000 |
+| Confirm | the other five | 1,319,444 to 448 | 2,000 each |
+
+The heats are written here before seed 1,319,437 is opened. What rows 1 and 2 show may be used for them, because they are other hands.
+
+**4. Attackers.** `fcpa6` (1,319,449) and `wide-t` (1,319,450), alone against five seats of the chosen one, by the forks: what the attacker wins more from it than from the file. The size follows the time a hand takes in practice and is written here before they play.
+
+## The rule, written before any counted hand
+
+**Choosing.** A setting is out if at one of the five other tables it is behind the plain file by 0.5 or more. Of what is left, for A and for B each: the largest heat that is within one error (of the difference, on the same rivers) of the best at the outside bot. A large heat stays nearer to the file, so
+an attacker has less to take. Of the two, the one with the higher figure at the outside bot is **the chosen one**. The other is played beside it when confirming, to explain.
+
+**A yes needs all of this on the confirming seeds:**
+
+1. Among five of the outside bot it wins at least 1 more than today's river search, and the difference is at least 2.5 errors above zero.
+2. At none of the five other tables is it behind the plain file by more than 0.5, 2 errors counted (its figure less 2 errors is above -0.5).
+3. Each attacker wins at most 3.5 more from it than from the file, 2 errors counted (his figure plus 2 errors is below +3.5).
+
+**Too short to say:** if condition 2 or 3 fails only by its errors (the figure itself is inside the line), that row is played once more, as long again, on fresh table numbers, and both halves are read together. Then it is over.
+
+**One other chance:** if the chosen one falls at the attackers alone, the other way's best setting may take its place, on seeds 1,319,451 to 458. Because that is a second try, its condition 1 is then read at 2.8 errors.
+
+**What a yes does:** it goes into the next version's plan. It adopts nothing.
+
+**Before anything is read:** `odd` must be 0 (a bot asked about all its hands at once says the same for the one it holds), and at the outside bot the plain chips must lie within 3 errors of the forks for the chosen one too.
+
+## What it can't say
+
+- Pots of three and more are the file's in both candidates. Row 1 says how much lies there.
+- One strong stranger is one. The stranger of our own making is a weak player and a relative in its bet sizes.
+- The attackers know the bot, but they are two programs, not the best possible answer.
+
+## Seeds
+
+Block 1,319,431 to 1,319,480, "anchored", in `../../seeds.json`. The rows' seeds stand above; 1,319,461 to 1,319,470 are for practice and speed and are never counted; the rest is held. The weak players come from the exam's tuning range (1,316,700). The stranger's training uses the search road's own seeds
+(1,318,913 and 1,318,914), so that it is the same kind of file as in that test.
