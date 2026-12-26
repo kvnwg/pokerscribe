@@ -205,6 +205,63 @@ fn bot_alone(bot: &Arc<Both>, public: &PublicState<'_>, hand: [Card; 2], out: &m
     Read::by(bot.clone(), Arc::new(council::strategy::Readable::new(bot.council().clone(), None))).action_probs(public, hand, out)
 }
 
+/// The file as it is with a bet that it doesn't know: the chair of whoever bet decides how it is read.
+struct ByChair {
+    thinks: bool,
+}
+
+impl Strategy for ByChair {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        Paper { thinks: self.thinks }.action_probs(public, hole, out);
+        let bets = public.history().iter().filter(|m| matches!(m.action, Action::RaiseTo(_)));
+        let other_way = bets.map(|m| m.seat as usize).sum::<usize>() % 3 == 1;
+        if other_way {
+            let read: Vec<(Action, f64)> = out.as_slice().to_vec();
+            out.clear();
+            read.iter().enumerate().for_each(|(i, x)| out.push(x.0, 0.9 * x.1 + if i == 0 { 0.1 } else { 0.0 }));
+        }
+    }
+}
+
+impl File for ByChair {}
+
+/// Where the council says nothing the searcher is asked, wherever the button is. A council read with the button in the first chair gives the file's
+/// chances for another table, so it looks as if it spoke.
+#[test]
+fn a_silent_council_leaves_every_spot_to_the_searcher() {
+    let silent = Council::new(Arc::new(ByChair { thinks: false }), Named::parse("file?salt=1&home=seat&kinds=none").expect("options").options);
+    let searcher = ByChair { thinks: true };
+    let bot = Arc::new(Both::new(Arc::new(silent), Arc::new(ByChair { thinks: true })).expect("a fixed council"));
+    let turned = Read::by(bot.clone(), Arc::new(council::strategy::Readable::new(bot.council().clone(), None)));
+    let read = Read::knowing(bot, None);
+    let (mut spots, mut wrong) = (0, 0);
+    for number in 0..60u64 {
+        let config = Config::new(&[10_000; 6], 50, 100, 0, number as usize % 6).expect("a table");
+        let mut s = State::from_seed(&config, 1_319_487_500 + number);
+        for turn in 0.. {
+            let Some(seat) = s.current_player() else { break };
+            let public = PublicState::new(&s);
+            let free: Vec<[Card; 2]> = council::cards::Starts::get().hands.iter().copied().filter(|h| h.iter().all(|c| !s.board().contains(c))).step_by(29).collect();
+            let of = |x: &(dyn Strategy + Send + Sync)| in_rows(x, &public, &free);
+            let right = of(&searcher);
+            let as_the_searcher = |rows: Vec<Vec<(Action, f64)>>| rows.iter().zip(&right).all(|(a, b)| same(a, b));
+            assert!(as_the_searcher(of(&read)), "{:?}", s.history());
+            wrong += !as_the_searcher(of(&turned)) as usize;
+            spots += 1;
+            let mut probs = ActionProbs::new();
+            read.action_probs(&public, s.hole_cards(seat), &mut probs);
+            let mut alone = ActionProbs::new();
+            searcher.action_probs(&public, s.hole_cards(seat), &mut alone);
+            assert!(same(probs.as_slice(), alone.as_slice()));
+            let passive = if s.legal_actions().check { Action::Check } else { Action::Call };
+            let u = arena::mix(number, turn) % 100;
+            s.apply(if u < 55 { passive } else { probs.sample((u as f64 - 55.0) / 45.0).expect("a move") }).expect("a legal move");
+        }
+    }
+    println!("{spots} decisions, {wrong} with another answer by the turned table");
+    assert!(spots > 300 && wrong > 50, "{spots} {wrong}");
+}
+
 #[test]
 fn a_name_has_two_and_they_stand_on_one_file() {
     use search::both::split;

@@ -16,7 +16,8 @@ use std::sync::Arc;
 
 use arena::{Agent, Player, View};
 use council::agent::{Adviser, Council};
-use council::strategy::{Frozen, Readable};
+use council::seated::AsSeated;
+use council::strategy::Frozen;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card};
 
@@ -228,16 +229,17 @@ impl Read {
         Read::knowing(both, None)
     }
 
-    /// With notes that stay as they are, or with none. The council has to judge every hand here. By itself [`Readable`] leaves out the hands that
-    /// it would hardly have come with, by its own moves in the hand, and says the file's chances for them. But here some of the moves were the
-    /// searcher's, and the bot does hold such hands: it would be read as playing the file where it plays its council.
+    /// With notes that stay as they are, or with none. The council is read as it plays in its chair ([`AsSeated`]), not by the short ways of
+    /// [`council::strategy::Readable`]: that one leaves out hands which its own earlier moves would hardly have brought here, but some of the moves
+    /// were the searcher's. And it asks the file about a table with other chairs, where a bet the file doesn't know is rounded in another way, so
+    /// a silent council would look as if it spoke.
     pub fn knowing(both: Arc<Both>, notes: Option<Frozen>) -> Read {
-        let council = Arc::new(Readable::new(Arc::clone(&both.council), notes).with_seldom(0.0));
+        let council = Arc::new(AsSeated::new(Arc::clone(&both.council), notes));
         Read { both, council: Some(council) }
     }
 
-    /// Where `council` says what its council does with every hand, by notes of its own. It must judge every hand it is asked about
-    /// ([`Read::knowing`] says why).
+    /// Where `council` says what its council does with every hand, by notes of its own. It must be read as in
+    /// [`Read::knowing`].
     pub fn by(both: Arc<Both>, council: Shared) -> Read {
         Read { both, council: Some(council) }
     }
