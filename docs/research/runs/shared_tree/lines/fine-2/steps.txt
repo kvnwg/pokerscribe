@@ -32,3 +32,15 @@ thread 'main' (19945) panicked at crates/council/examples/practise.rs:74:34:
 called `Result::unwrap()` on an `Err` value: ParseIntError { kind: Empty }
 note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
 2026-12-26T14:59:22Z waits for five's games and the habits
+2026-12-26T14:59:25Z train k60, set 1
+2026-12-26T15:11:10Z train k36, set 1
+2026-12-26T15:22:09Z five-b-known-1.jsonl done, 86 s
+2026-12-26T15:23:34Z in-b-known-1.jsonl done, 85 s
+2026-12-26T15:24:49Z five-third-known-1.jsonl done, 75 s
+2026-12-26T15:26:16Z in-third-known-1.jsonl done, 87 s
+2026-12-26T15:27:41Z five-lean-known-1.jsonl done, 85 s
+2026-12-26T15:29:11Z in-lean-known-1.jsonl done, 90 s
+2026-12-26T15:30:25Z folk-known-1.jsonl done, 74 s
+2026-12-26T15:30:32Z formula-known-1.jsonl done, 6 s
+2026-12-26T15:30:39Z amateur-known-1.jsonl done, 7 s
+2026-12-26T15:30:47Z learned-known-1.jsonl done, 8 s
