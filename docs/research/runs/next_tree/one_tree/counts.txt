@@ -1,6 +1,5 @@
-# The candidates at 200 card groups, counted on 26 December 2026 by
+# The tree `six` at 200 card groups, counted on 26 December 2026 by
 #   cargo run --release -p abstract_game --example shared_sizes -- FILE 200 120      (engine of claude/shared-tree-1)
 # The last column is ACTIONS in tools/full_size/one_tree.py: before the flop (169 groups each), flop, turn, river (200 each).
 name own_points_M own_slots_B shared_tree_points_M shared_groups_M preflop flop turn river shared_slots_B tree_GB places_per_group actions_by_street
 six 31.3 13.21 34.8 14.168 1275604 330122 2805338 9757162 6.01 1.23 2.5 [2755635, 719825, 6096766, 20919074]
-six2 60.0 25.35 69.5 22.912 2325642 463416 4650494 15472116 9.69 2.44 3.0 [5023899, 1009493, 10080293, 33127804]

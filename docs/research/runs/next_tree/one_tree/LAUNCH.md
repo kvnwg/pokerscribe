@@ -1,27 +1,27 @@
 # Launch brief: the one tree at full size (818 million rounds)
 
-**DON'T LAUNCH THIS YET.** `form.json` is empty, so no step below runs. `README.md`, part 6, says what has to happen first.
+**DON'T LAUNCH THIS YET.** `form.json` is empty, so no step below runs. `README.md`, part 7, says what has to happen first.
 
 What it is for, what it costs and what it risks is in `README.md`. The manager launches from the Mac, in this order. Stop at anything unexpected. Never raise `BUDGET_USD`.
 
 **One word chooses the tree. What hangs on it, to compare with what the steps print:**
 
-| | `six` | `six2` | `wide` |
-| --- | --- | --- | --- |
-| Machine, Spot | c4a-highcpu-64 | c4a-standard-64 | c4a-standard-64 |
-| Disk | 350 GB, 1,800 MB a second | 500 GB, 2,400 | 500 GB, 2,400 |
-| **Cap** | **$6.50** | $9.00 | $7.50 |
-| **No launch above this price of the machine, an hour** | $1.50 | $1.74 | $1.74 |
-| Slowest speed at the start, and up to a file | 85,000 and 75,000 | 71,000 and 62,000 | 91,000 and 80,000 |
-| Expected | about 157,000 and 137,000 | 125,000 and 109,000 | 159,000 and 139,000 |
-| How long | about three hours | four | three and a quarter |
+| | `six` | `wide` |
+| --- | --- | --- |
+| Machine, Spot | c4a-highcpu-64 | c4a-standard-64 |
+| Disk | 350 GB, 1,800 MB a second | 500 GB, 2,400 MB a second |
+| **Cap** | **$6.50** | **$7.50** |
+| **No launch above this price of the machine, an hour** | $1.50 | $1.74 |
+| Slowest speed at the start, and up to a file | 85,000 and 75,000 | 91,000 and 80,000 |
+| Expected | about 157,000 and 137,000 | about 159,000 and 139,000 |
+| How long | about three hours | three and a quarter |
 
-`six2` is in the kit and out of the race: the lab's tree with a second first raise was worse (`README.md`). `wide` is the tree of `../full_size/` again.
+`wide` is the tree of `../full_size/` again.
 
 **Before step 0:**
 
 - **The last free test has said which one:** `six` against `wide` (`../../shared_tree/DECIDE.md`, "The rule").
-- **The owner has said yes** to the cap, after hearing two things. **The price of the whole answer:** this run, the exam about $4, and BR6 about $2 to $2.70 if the exam says yes. **And the risk:** *"The new bot knows more bets, with `six` big raises among them. It should do better against strong players and against somebody who learns. Against weak players who raise big it may win less, because it folds more, and only the lab and the exam look at that, not this run."*
+- **The owner has said yes** to the cap, after hearing two things. **The price of the whole answer:** this run, the exam about $4, and BR6 about $2.40 to $3 if the exam says yes. **And the risk:** *"The new bot knows more bets, with `six` big raises among them. It should do better against strong players and against somebody who learns. Against weak players who raise big it may win less, because it folds more, and only the lab and the exam look at that, not this run."*
 - **This kit, the shared tree's engine and its folder of pages are on main, with all checks green.** Step 0 compares this kit's menu with `docs/research/runs/shared_tree/trees.txt` there. Without the engine the trainer refuses the tree.
 - Nothing else over 8 vCPUs runs in the project: this run takes 64 of its 72 cores and 350 GB or all of its 500 GB of disk. So **not at the same time as an exam or another rented job**.
 - **The dry run has passed** (`dry_run/README.md`), with the engine that is on main now.
@@ -83,13 +83,13 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 cd ~/pokerscribe && mkdir -p ~/one-tree-1 && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-one-tree-1.env recover 2>&1 | tee -a ~/one-tree-1/recover.log
 ```
 
-**One look at about minute 60,** after the first save: the trainer's log has a line with `save_seconds`. Under 100 is fine. Above that a Spot stop may lose the rounds since the last save, up to 30 minutes (`six2` and `wide`: 50). Nothing has to be stopped for it.
+**One look at about minute 60,** after the first save: the trainer's log has a line with `save_seconds`. Under 100 is fine. Above that a Spot stop may lose the rounds since the last save, up to 30 minutes (`wide`: 50). Nothing has to be stopped for it.
 
 | What can go wrong | Then |
 | --- | --- |
-| Google refuses the disk's speed when the machine is made | Put `DISK_IOPS=4000` and `DISK_THROUGHPUT_MBPS=1000` in the settings file and launch again. Then a save of `six` takes 1.2 minutes, which fits into Google's two. `six2` and `wide` take 2 and 2.3: a Spot stop may then cost the rounds since the last save. Every load and save is slower too, up to 10 minutes together |
+| Google refuses the disk's speed when the machine is made | Put `DISK_IOPS=4000` and `DISK_THROUGHPUT_MBPS=1000` in the settings file and launch again. Then a save of `six` takes 1.2 minutes, which fits into Google's two. `wide` takes 2.3: a Spot stop may then cost the rounds since the last save. Every load and save is slower too, up to 10 minutes together |
 | It ends "failed" within minutes, and the log says something about a menu, or `isn't the one that was asked for` | The trainer doesn't know the tree, or has another one. Nothing was trained. Tell the kit's session: the config pins the engine's code, so this shouldn't happen |
-| It ends "stopped early" with a speed | Rounds a second under the table's numbers. At the start that has cost about $1.20 (`six2` and `wide`: $1.50), with the last uploads |
+| It ends "stopped early" with a speed | Rounds a second under the table's numbers. At the start that has cost about $1.20 (`wide`: $1.50), with the last uploads |
 | It ends "stopped early" with a seat, or with what fcpa6 wins | A file is clearly over a limit of `README.md`, part 3. The files stay, and there is no exam |
 | The trainer's log says `a save is put off` | Nothing is wrong: the state before is still going up to the bucket, and there is no room for a third. It is tried again every two minutes |
 | Google takes the machine away | The disk stays. `recover` starts the same machine again and it goes on from its last checkpoint: 6 to 60 minutes lost. **After 30 failed starts it takes a new machine with an empty disk. That costs more:** the state in the bucket can be 50 minutes old, and up to 180 GB have to come down first. The last file may then get fewer rounds than planned. Under 90% `result` asks |
@@ -97,7 +97,7 @@ cd ~/pokerscribe && mkdir -p ~/one-tree-1 && caffeinate -i python3 -m tools.clou
 | `result` says that the attacker with other bets didn't get through | The run is whole, only this one report is missing. The manager decides whether the exam needs it first |
 | It ends "stopped early" with minutes left | Spot stops took so much time that the next file didn't fit under the cap. The files so far stay |
 | It ends "failed" later | The machine and its disk delete themselves, the files and the last checkpoint stay in the bucket. Read the logs before anything is launched again |
-| The cap is near | The run stops 30 minutes before it (`six2` and `wide`: 40), and the files so far and the last checkpoint go to the bucket. Then the machine deletes itself with its disk. If Google's own time limit comes first, **the disk stays and goes on billing**: step 7, the same day. **No `cleanup` before the last results are in the bucket** (step 7) |
+| The cap is near | The run stops 30 minutes before it (`wide`: 40), and the files so far and the last checkpoint go to the bucket. Then the machine deletes itself with its disk. If Google's own time limit comes first, **the disk stays and goes on billing**: step 7, the same day. **No `cleanup` before the last results are in the bucket** (step 7) |
 
 **7. The result: only small files.** Never leave out `--only`: without it three strategy files of 12 to 23 GB come too.
 

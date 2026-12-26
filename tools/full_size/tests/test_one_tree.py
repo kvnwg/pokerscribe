@@ -16,7 +16,7 @@ from tools.full_size.tests import test_weak_seats as W
 
 FOLDER = os.path.dirname(MC.FORM)
 SIX = {"form": "six", "reading": "a page"}
-FORMS = [{**SIX, "form": x} for x in ("six", "six2", "wide")]
+FORMS = [{**SIX, "form": x} for x in ("six", "wide")]
 AT = N.LENGTH["short"]["at"]
 each = pytest.mark.parametrize("f", FORMS, ids=lambda f: f["form"])
 
@@ -46,7 +46,7 @@ def machine(tmp_path, monkeypatch):
 def trees(tmp_path, monkeypatch):
     """The lab's page, as it has to be."""
     path = tmp_path / "trees.txt"
-    path.write_text(f"mwi own six-mwi\nsix spr13 {MC.SIX}\nsix2 spr13 {MC.SIX2}\nwide own {N.WIDE}\n")
+    path.write_text(f"mwi own six-mwi\nsix spr13 {MC.SIX}\nwide own {N.WIDE}\n")
     monkeypatch.setattr(MC, "TREES", str(path))
     return path
 
@@ -64,7 +64,7 @@ def prepare():
 def test_it_is_the_next_trees_training_but_for_the_tree_and_what_hangs_on_it(f):
     x, new, old = MC.FORMS[f["form"]], MC.plan(f), N.plan({"form": "wide", "length": "short", "reading": "a page"})
     a, b = new["training"]["trainer"], old["training"]["trainer"]
-    assert a["spec"].pop("share", None) == {"six": "spr13", "six2": "spr13", "wide": None}[f["form"]] and "share" not in b["spec"]
+    assert a["spec"].pop("share", None) == {"six": "spr13", "wide": None}[f["form"]] and "share" not in b["spec"]
     assert a["spec"].pop("menu") == "spec:" + x["menu"] and b["spec"].pop("menu") == "spec:" + N.WIDE
     assert a["spec"]["training"].pop("seed") == 1319721 and b["spec"]["training"].pop("seed")
     assert (a.pop("every_minutes"), b.pop("every_minutes")) == (x["every"], 50.0)
@@ -76,20 +76,20 @@ def test_it_is_the_next_trees_training_but_for_the_tree_and_what_hangs_on_it(f):
 
 def test_wide_is_the_next_trees_own_kit_again():
     """The last fallback: the same menu, places, machine, time and price as in ../full_size, which had its dry run and two readers."""
-    a, b = MC.plan(FORMS[2]), N.plan({"form": "wide", "length": "short", "reading": "a page"})
+    a, b = MC.plan(FORMS[1]), N.plan({"form": "wide", "length": "short", "reading": "a page"})
     assert {k: v for k, v in a["training"].items() if k != "trainer"} == {k: v for k, v in b["training"].items() if k != "trainer"}
-    assert (a["memory"], a["match_threads"], a["slots"]) == (b["memory"], b["match_threads"], b["slots"]) and MC.cap(FORMS[2]) == N.LENGTH["short"]["cap"]
+    assert (a["memory"], a["match_threads"], a["slots"]) == (b["memory"], b["match_threads"], b["slots"]) and MC.cap(FORMS[1]) == N.LENGTH["short"]["cap"]
     old = cloud.load(os.path.join(MC.K.RUNS, "next_tree", "full_size", "cloud-next-tree-1.env.example"), environ={}, require_file=True)
-    for k, v in MC.env(FORMS[2]).items():
+    for k, v in MC.env(FORMS[1]).items():
         assert k in ("BUDGET_USD", "CHECKPOINT_GB") or str(old.values[k]) == str(type(old.values[k])(v)), k
 
 
-def test_the_trees_differ_from_the_labs_and_from_each_other_where_the_page_says():
-    a, b = (dict(x.split("=", 1) for x in y.split(" ")) for y in (MC.SIX, MC.SIX2))
+def test_six_has_the_sizes_that_the_page_says():
+    a = dict(x.split("=", 1) for x in MC.SIX.split(" "))
     raises = "a/3x,1.25,2,a/2.25x,1.1,a/a"
+    assert set(a) == {x.split("=")[0] for x in N.WIDE.split(" ")}
     assert a == {**a, "pre_hu": "2.5x+1.5l,6x+1.5l," + raises, "pre_mw": "2.5x+1.5l,6x+1.5l," + raises, "open_sb": "3x+1.5l,6x+1.5l,a", "limp": "merged",
                  "flop_hu": "0.33,0.5,0.75,1,1.5,a/0.75,a/a"}
-    assert {k: v for k, v in b.items() if a[k] != v} == {k: "2x+1l," + a[k] for k in ("pre_hu", "pre_mw", "open_sb")} and set(a) == set(b)
 
 
 def test_the_places_are_the_engines_own_count():
@@ -97,7 +97,7 @@ def test_the_places_are_the_engines_own_count():
     with open(os.path.join(FOLDER, "counts.txt")) as x:
         said = {line.split(" ")[0]: json.loads(line[line.index("["):]) for line in x if "[" in line and not line.startswith("#")}
     assert {k: tuple(v) for k, v in said.items()} == MC.ACTIONS
-    want = {"six": 6012835315, "six2": 9692556931, "wide": 11379723991}
+    want = {"six": 6012835315, "wide": 11379723991}
     assert {f["form"]: MC.plan(f)["training"]["places"] for f in FORMS} == want == {k: MC.places(k) for k in MC.FORMS}
 
 
@@ -112,7 +112,7 @@ def test_no_launch_without_a_form_that_a_reading_chose_and_the_labs_own_tree(tre
     for f in ({"form": None, "reading": None}, {**SIX, "reading": None}):
         with pytest.raises(SystemExit, match="isn't chosen yet"):
             MC.launch(f)
-    with pytest.raises(SystemExit, match="a form out of six, six2, wide"):
+    with pytest.raises(SystemExit, match="a form out of six, wide"):
         MC.launch({**SIX, "form": "lean"})
     whole = trees.read_text()
     for wrong in (whole.replace("6x+1.5l", "5x+1.5l"), whole.replace("six spr13", "six own")):
@@ -149,9 +149,9 @@ def test_the_whole_run(tmp_path, monkeypatch, f):
 
 @each
 def test_a_trainer_with_another_tree_is_stopped_before_it_trains(tmp_path, monkeypatch, f):
-    """The other forms, big-tree's tree, and the same menu with a copy for every line: 13.2 billion places for `six`, 25.4 for `six2`."""
+    """The other forms, big-tree's tree, and the same menu with a copy for every line: 13.2 billion places for `six`."""
     chosen(tmp_path, monkeypatch, f)
-    others = {MC.places(k) for k in MC.FORMS if k != f["form"]} | {8250834215} | {"six": {13210000000}, "six2": {25350000000}, "wide": {5810000000}}[f["form"]]
+    others = {MC.places(k) for k in MC.FORMS if k != f["form"]} | {8250834215} | {"six": {13210000000}, "wide": {5810000000}}[f["form"]]
     for i, n in enumerate(sorted(others)):
         os.mkdir(tmp_path / str(i))
         machine = Machine(str(tmp_path / str(i)))
@@ -203,7 +203,7 @@ def test_a_line_that_the_settings_lack_is_no_quiet_loss(steps):
         text = x.read()
     with open(path, "w") as x:
         x.write(text.replace("\nCHECKPOINT_GB=", "\n#CHECKPOINT_GB="))
-    steps.form("six2", "a page")
+    steps.form("wide", "a page")
     with pytest.raises(SystemExit, match="has 0 lines CHECKPOINT_GB=, not one"):
         steps.STEPS.settings(steps.conf)
 
@@ -242,10 +242,10 @@ def test_the_disk_and_the_memory_hold_it(tmp_path, f):
 
 
 # Of big-tree's rounds a second, one_tree/README.md, "Time and price". `wide` made 0.61 to 0.75 in the longer look's four pairs.
-SPEED = {"six": 0.69, "six2": 0.55, "wide": 0.70}
+SPEED = {"six": 0.69, "wide": 0.70}
 DEAREST = {"c4a-highcpu-64": 1.50, "c4a-standard-64": 1.74}         # what LAUNCH.md, step 4, lets through
 # Minutes before the last training is over: the build and the files, four starts of the trainer, two files with their matches and three files' attacks.
-BEFORE = {"six": 19 + 19 + 14 + 11, "six2": 19 + 27 + 14 + 11, "wide": 19 + 27 + 9 + 7.5}
+BEFORE = {"six": 19 + 19 + 14 + 11, "wide": 19 + 27 + 9 + 7.5}
 
 
 @each

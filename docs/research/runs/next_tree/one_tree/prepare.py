@@ -12,7 +12,7 @@ STEPS = kit.Steps(HERE, one_tree, "one-tree-1", "one-tree-full.json", lambda f: 
 
 
 def form(which: str, reading: str) -> str:
-    """``six``, ``six2`` or ``wide``. The lab's trees must be in this checkout, with this kit's sharing and menu."""
+    """``six`` or ``wide``. The lab's trees must be in this checkout, with this kit's sharing and menu."""
     f = {"form": which, "reading": reading}
     one_tree.plan(f)        # refuses a word that it doesn't know
     one_tree.known(f)
