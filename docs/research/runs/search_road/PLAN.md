@@ -66,7 +66,7 @@ of the deciding rows stays untouched while they play.
 
 ## How it is read (written before any counted hand)
 
-Only `full` is judged. The rows are opened once, when `outside` has its full length, or at 09:00 UTC with the table numbers it has by then.
+Only `full` is judged. The rows are opened once, when `outside` has its full length, or at 09:00 UTC with the table numbers it has by then. (Added at 04:27 UTC, before any was opened: all five together at 09:00 UTC, also when `outside` is full earlier. `programs/verdict.py` refuses before that.)
 
 **Made plain at 03:12 UTC, while every counted row was still closed:** `outside` will be complete hours before the brakes. The rows are opened **together, when all five judged rows have ended**, which is 09:00 UTC at the latest. Opening earlier would only make the brakes blunter. The five points are read by `programs/verdict.py`, which the manager wrote at 03:06, before anybody
 had opened a row. I compared it with this rule point by point: it reads all of them as they are meant, the order too (no, then the river, then neither, then the brakes). It checks `odd` and the chips of the five judged rows; the rows that explain get the same check when they are read.
@@ -92,7 +92,7 @@ had opened a row. I compared it with this rule point by point: it reads all of t
 - `strangers` is `big-tree`'s own tree with other card groups: a stranger in the cards, a relative in the sizes. `outside` is a stranger in everything, so where the two differ, `outside` is the one to believe.
 - The exam's judging seeds aren't touched, and nothing here was tuned on a counted row. The setting was chosen by `programs/settings_rule.md` on practice flops.
 
-## What the page must print beside the verdict (written at 04:30 UTC, all rows still closed)
+## What the page must print beside the verdict (written at 04:26 UTC, all rows still closed)
 
 A fresh session read this plan and `verdict.py` without any row (`REVIEW.md` on `claude/exam-thinker-review-1`, last part): its answer isn't wrong anywhere. It asked for four things on the page. The rule stays as it is.
 
