@@ -101,8 +101,9 @@ def sources(conf: str = CONF) -> str:
     said = f"sources match: commit {git('log', '-1', '--format=%h')}."
     if MC.NEW in got["rows"]:
         x = MC.new_council_settings()
-        if x["council's code"] != (now := code()):
-            return f"THE COUNCIL'S CODE IS ANOTHER ONE ({now}) than the one that was seen to play both councils' hands ({x["council's code"]}): stop"
+        seen = x["council's code"]
+        if seen != (now := code()):
+            return f"THE COUNCIL'S CODE IS ANOTHER ONE ({now}) than the one that was seen to play both councils' hands ({seen}): stop"
         said += f" The next council, frozen in {x['frozen in']}, sits against today's: {x['options']}"
     with open(os.path.join(conf, SETTINGS), encoding="utf-8") as f:
         starts = [line.strip() for line in f if line.startswith(MODULE)]

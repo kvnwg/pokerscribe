@@ -147,6 +147,11 @@ impl Reading {
         sum / count
     }
 
+    /// The chance our file had of acting as this seat did: with hand `shown` if its cards were turned up, else over all hands without a card of `dead`.
+    pub(crate) fn as_copy(&self, shown: Option<usize>, seat: usize, dead: u64) -> f64 {
+        shown.and_then(|i| self.as_file[seat].most(i)).map_or_else(|| self.chance_of_file(seat, dead), |x| x as f64)
+    }
+
     /// How much of what a seat could hold met a gap in our file at one of its moves ([`crate::gaps`]).
     pub fn gap(&self, seat: usize) -> f64 {
         self.as_file[seat].gap()

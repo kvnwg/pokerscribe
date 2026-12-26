@@ -29,7 +29,7 @@ reading, so it still needs new spots to confirm it.
   The rule `never-all-in` drops the menu's all-in only when `raises.len() > 1` (line 659). Where the
   all-in is the menu's only size, every bet is read as it. Mark 3's default rule does the same. The
   spot bank's copy is `reading` in `engine/crates/bank/src/errors.rs`, line 244.
-- **Cheapest free test of a repair** (not run): `s0_3/parked/solved.jsonl.xz` holds, for each spot,
+- **Cheapest free test of a repair** (run on 25 Dec 2026: it FAILS, 4% instead of half, `all_in_reading/README.md`): `s0_3/parked/solved.jsonl.xz` holds, for each spot,
   what every action is worth to every hand (`reference.hands[].q`). So a new answer in those 14 spots
   can be scored in seconds, with no new solve. Try first: when the all-in is the only size and the bet
   is far from it, call instead of folding any hand whose share of the pot covers the real price. It

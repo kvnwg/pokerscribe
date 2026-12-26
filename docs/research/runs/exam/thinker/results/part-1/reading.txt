@@ -1,0 +1,22 @@
+== strangers-2
+5,000 hands, 250 table numbers
+search: 0.410 decisions a hand, 0.338 forks, 1.053 s thinking, 0.007 s play-outs, 0 odd
+  chips                           +2.39 ±  9.18  z   +0.3   spread  6.49 bb a hand, ±0.5 takes  1,686,886 hands     493.4 core hours
+  own hand averaged               +4.51 ±  2.48  z   +1.8   spread  1.76 bb a hand, ±0.5 takes    123,484 hands      36.4 core hours  (play-outs alone 0.17)
+    minus the chips +2.12 ± 9.00
+  all hands averaged              +2.02 ±  1.35  z   +1.5   spread  0.95 bb a hand, ±0.5 takes     36,266 hands      10.7 core hours  (play-outs alone 0.17)
+    minus the chips -0.37 ± 9.13
+    flop       -1.23 ± 0.50
+    turn       +2.43 ± 0.67
+    river      +0.82 ± 0.89
+== copies-2
+5,000 hands, 250 table numbers
+search: 0.432 decisions a hand, 0.374 forks, 1.040 s thinking, 0.008 s play-outs, 0 odd
+  chips                           +0.70 ± 11.30  z   +0.1   spread  7.99 bb a hand, ±0.5 takes  2,553,482 hands     737.9 core hours
+  own hand averaged               +2.19 ±  2.83  z   +0.8   spread  2.00 bb a hand, ±0.5 takes    160,250 hands      46.6 core hours  (play-outs alone 0.17)
+    minus the chips +1.50 ± 10.74
+  all hands averaged              +7.18 ±  1.59  z   +4.5   spread  1.13 bb a hand, ±0.5 takes     50,658 hands      14.7 core hours  (play-outs alone 0.18)
+    minus the chips +6.48 ± 11.29
+    flop       +1.58 ± 0.43
+    turn       +2.39 ± 1.09
+    river      +3.21 ± 0.94

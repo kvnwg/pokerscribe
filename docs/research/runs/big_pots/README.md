@@ -20,13 +20,24 @@ Like you're five: we let our bot stop and think when many players are left at th
 | `amateur` | +0.06 ± 0.55 | -0.61 ± 0.34 |
 | `learned` | +0.27 ± 0.13 | -0.24 ± 0.16 |
 | **The three together** | +0.11 ± 0.22, at most +0.54 | **-0.08 ± 0.16, at most +0.24** |
-| `strangers` | +0.13 ± 0.05 | still being played (30,000 hands). It can only block a yes, so it can't change this answer |
+| `strangers` | +0.13 ± 0.05 | not read (below) |
 
 - **Why so little?** Measured: with the council in the seat the two bots differ in about one hand in 110 to 190. Likely, but not measured: point 2 counts what a perfect opponent could take from the file's mistakes, and weak players don't take it.
 - **What is real is small:** among strangers +0.13 ± 0.05 and +0.10 to +0.18 among copies. For that a solve takes 3 to 5 seconds on one thread.
 - **The older +2.3 ± 1.0** (the figure in `waiting.json`) came from one seat among five of R+, an older file, with an older searcher (`../s1b/searcher_check/RESULTS_RPLUS.md`). Among five of `big-tree` the same question now reads +0.10 ± 0.06.
+- **The council among strangers (`c-strangers`) was not read.** The manager closed the question when half of its 30,000 hands were played. By the rule that row could only have blocked a yes, so it can't change a no. Nobody opened the half.
 - **What this doesn't say:** nothing about the turn and the flop in big pots, and nothing about river thinking in pots of two, which both bots here have.
 - The checks of the council's rows: `odd` 0; the forks lie within 2.0 errors of the plain chips (bar 3). Each row was read once, at its full length.
+
+**What would have to change to ask again** (one of these; more hands or a quicker solve don't do it, because the gain itself is at most +0.24):
+
+- **Another base file that plays big rivers worse than `big-tree` does.** Point 2 tells that for nothing: `big-tree` gives up 1.8 to 7.1% of the pot there.
+- **Tables where big pots are common:** players who call far more than the exam's three weak kinds do. The two bots differ in one hand in 110 to 190 today.
+- **Thinking on the turn and the flop in big pots.** The river is only the end of such a hand. It needs values on the spot for three players, which nobody has built, and its worth is unknown.
+
+Then the rounds (524,288), the four points and the programs here can be used as they are.
+
+**The code** stays on the branch `claude/big-pots-1`, commit 9c9e57b91: rivers of four in `search quality` (`--kinds river4`), the thin rows by the number of players, `--passes`, and the faster judge of big rivers. `programs/points.sh` needs it. The rows of points 3 and 4 and of step 2 were played from the same commit.
 
 ## The results in detail
 

@@ -1,0 +1,7 @@
+strangers       6,000 hands | own +3.21, spread 2.58 (1.75 to 3.32) | all +3.64, spread 1.34 (0.92 to 1.69) | by hand: spread 1.44, the ten largest hold 75%, the largest 52 bb
+formula         6,000 hands | own -0.08, spread 2.59 (1.91 to 3.17) | all +1.97, spread 1.46 (1.10 to 1.78) | by hand: spread 1.48, the ten largest hold 64%, the largest 58 bb
+amateur         6,000 hands | own -7.20, spread 4.14 (2.12 to 6.00) | all -7.72, spread 3.65 (1.34 to 5.81) | by hand: spread 3.75, the ten largest hold 93%, the largest 259 bb
+learned         6,000 hands | own -0.69, spread 1.96 (1.46 to 2.38) | all -0.03, spread 0.94 (0.75 to 1.12) | by hand: spread 1.11, the ten largest hold 59%, the largest 35 bb
+part4-formula  12,000 hands | all -1.73, spread 2.53 (1.93 to 3.02)
+part4-amateur  12,000 hands | all -0.64, spread 2.30 (1.78 to 2.71)
+part4-learned  12,000 hands | all +0.95, spread 2.23 (1.68 to 2.69)
