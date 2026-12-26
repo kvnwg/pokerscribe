@@ -5,12 +5,10 @@
 //! - [`groups`]: its card groups, any number of them.
 //! - [`train`]: its training, with switches ([`train::Recipe`]).
 //! - [`brain`]: its play, for every hand at once.
-//! - [`cut`]: its rule "no rare moves", for any other strategy.
 //! - this file: the play as a [`lbr::Strategy`], by the name `quick:FILE?groups=GROUPS[&river=off][&clean=0.1]`.
 
 pub mod brain;
 pub mod cards;
-pub mod cut;
 pub mod game;
 pub mod groups;
 pub mod river;

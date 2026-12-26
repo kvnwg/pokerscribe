@@ -9,6 +9,10 @@ publish = false
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe" }
 
+[dev-dependencies]
+# Its rule "no rare moves" against the one for any strategy, `cut:` (src/tests.rs).
+lbr6 = { path = "../lbr6" }
+
 [[bin]]
 name = "quick"
 path = "src/bin/quick.rs"

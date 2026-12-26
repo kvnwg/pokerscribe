@@ -161,7 +161,7 @@ class Game(QObject):
             self.finished.emit(seen, seen["all_cards"])
         elif seen["to_act"] == YOU:
             self.your_turn.emit(seen)
-            if self.adviser:
+            if self.adviser and not self.adviser.startswith("both:"):  # (that one thinks for seconds, so only if it's asked)
                 # The council in this chair is asked at every decision, so that it knows the session as one that sat
                 # there (engine/crates/play). While the person thinks is the best time. It's shown only if asked for.
                 self._do(lambda: self._table.advice(), self._advice_ready)

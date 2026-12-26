@@ -1,0 +1,127 @@
+# Which tree would the full-size training take? The plan and its rule
+
+**The rule was written on 26 December 2026 at 06:15 UTC, before any row of the first test (`PLAN.md`) was opened, and before any file of this test was trained.** At 06:25 the manager changed what is trained, not the rule: fewer trainings, and longer ones. **At 06:59, still before any file of it was trained, the tree itself changed** (next paragraph). $0. It adopts nothing and buys nothing.
+
+**The tree is now `six`, and it was `rich6`.** The one difference: `six` doesn't know the bet of one big blind after the flop. That bet took 1.8 of `rich6`'s 7.8 billion places, and two free rules for reading small bets (`small-bets`, branch `claude/people-kind-1`, 47b18a209 and c57637a0b) close that hole at the table with any tree. So the tree keeps to what only a tree can give: sizes before the flop. `five` is `six` without the first raise to 6, as `rich5` was to `rich6`. **The rule below stays word for word, only the names changed.** The other session's thought of a second open on top (`six2`) is out: the first test says that `rich2` is behind `rich` by 0.80 ± 0.14 among strangers.
+
+**Like you're five.** We know now that a bigger book of bets plays better, if it gets enough time to learn. There are two ways to make the book bigger. The plain way copies every page many times and needs a bigger, dearer machine. The shared way writes each page once and has room for more bets. Both get the same time to learn here. Is the shared book as good?
+
+**Why now.** The look with longer trainings (`../next_tree/longer/`, 05:37 UTC) says that `wide` beats today's tree by 1.26 ± 0.11 among strangers, so a full-size training of a new tree will be proposed. This test says which tree.
+
+| File | What it is | Places at 200 card groups |
+| --- | --- | --- |
+| `mwi` | Today's tree, `big-tree`'s | 8.25 billion: the 128 GB machine |
+| **`wide`** | The plain bigger tree, every line its own copy. It is the measure here | 11.38 billion: the 256 GB machine |
+| `rich` | Shared: re-raise of 1.25 pots, fourth bet of 1.1, five flop bets | 5.44 billion: today's machine |
+| **`six`** | `rich`, and it also knows a first raise to 6 and a re-raise of 2 pots | 6.01 billion (6,012,835,315): today's machine with room to spare |
+| `five` | `six` without the first raise to 6 | 5.50 billion (5,496,955,745): today's machine |
+
+## The main test: `six` after 160 minutes against `wide` after 160 minutes
+
+**One training a machine.** Machines 2, 3 and 4 of the longer look still have `wide` and `mwi` after 160 minutes with 36 card groups, and every row they played. `six` is trained there for the same 160 minutes and then plays the same deals, strangers, people and attackers.
+
+- **Are they really the same hands?** `six_long.sh` proves it before it trains: it plays the first deals of every table again with `wide` and `mwi`, and compares with the old rows digit by digit. If one row differs, the two finished files play everything again with the new programs. That costs an hour and no training.
+- **`wide` was chosen on these very deals,** so its luck speaks against `six`, not for it.
+- **`six` trains at another hour than `wide` did,** and these machines run up to 15% faster or slower from hour to hour. The rounds stand beside the figures.
+- Files after 40 and 80 minutes show the curve, if the disk has room. No rule reads them.
+
+**What it can't see: the use of the new sizes.** Nobody here raises to 6 on purpose but the weak players and wide-T. So `six` is asked only whether it **loses** anything by knowing them. What it gains against a learner is another look: `GAIN.md`.
+
+### The rule
+
+Every figure is `six` minus `wide`, both after 160 minutes, on the same cards. The error over the machines is `PLAN.md`'s: the larger of how far they lie apart, and the cards' luck together with 0.2 for the luck of one pair's trainings. At least three machines. Read once by `decide.py read`, when all three are through.
+
+**`six` may take `wide`'s place if all of this holds:**
+
+1. **Among strangers** it isn't behind by 2 errors, and its gap less 2 errors is above -0.5.
+2. **Weak tables:** on average it isn't behind by 2 errors.
+3. **At every weak kind** its gap less 2 errors is above -2.
+4. **Neither attacker** wins more from it by 2 errors.
+
+**If one of them fails, `wide` stays the tree of the proposal.**
+
+- **Why "not worse" is enough:** `six` needs about half of the memory (6.01 against 11.38 billion places) and today's cheaper machine, and it knows two more sizes that a learner used against us.
+- **What this rule lets through:** a tree that is truly 0.2 worse among strangers passes point 1 about 6 times in 10, one that is 0.5 worse 1 or 2 times in 100 (worked out for an error of 0.12).
+- The answer names the tree of a proposal. Money, the job and the exam each need their own yes.
+
+## Beside it, the quick test: what does the first raise to 6 cost?
+
+`six.sh` on machines 1, 2 and 4 of `PLAN.md`: `six` and `five`, 40 minutes, 60 card groups, on the same deals as `mwi`, `rich` and the others there. `five` is there because the 6 is the doubtful piece at the weak tables.
+
+**It can only make the tree smaller, in this order** (read once by `six.py read`, over the machines that are complete, at least two; the error as above):
+
+1. **`five` instead of `six`** if `six` is behind `five` by 2 errors at the weak tables on average, or among strangers.
+2. **`rich` instead of the one that is left** if that one is behind `rich` by 2 errors at the weak tables on average, or among strangers.
+
+- **The main test never trained `five` or `rich`.** If the quick test changes the tree, the proposal says that the chosen one was never held against `wide` after a long training, and asks for that first.
+- **Shown, no rule:** the five points of `PLAN.md` for both against `mwi`.
+- 40 minutes with 60 card groups are a young file. A bigger tree looks worse there than it will be. So this test may drop the 6 wrongly, but hardly keep it wrongly.
+
+## Which reading of foreign bets decides what
+
+**Written on 26 December 2026 at 07:04 UTC, before a row of either test existed.** A file must read a bet that it doesn't know as one that it knows. Every rule on this page stands on **the plain reading**, `read=never-all-in+near-all-in`, for all files alike. It draws lots between the two nearest sizes.
+
+**Two more readings are played beside it, on the same cards, with the same files, without any training** (`readings.sh`):
+
+| | What it is | Where | What it decides |
+| --- | --- | --- | --- |
+| **`six-nearest`** (`+nearest`) | A foreign size is always read as the nearer one. **Why:** with 2.5 and 6 on the menu, the lots take a first raise to 3 blinds for the 6 in 24 of 100 cases, one to 3.5 in 43, one to 4 in 58. So the file may fold too much against exactly the raises that weak players make. With `nearest` the border is at 3.7 blinds | Every table and both attackers, in both tests | Only what the next lines say |
+| `six-small`, `wide-small` (`+small-bets`) | The two free rules for small bets after the flop. The file of a proposal would play with them | Main test: resized bets, the weak tables, wide-T | **Nothing.** Shown |
+
+- **`six` is judged as it is,** by the four points above and no other reading.
+- **Only if `six` fails point 2 or 3 and no other, and `six-nearest` holds all four points,** the proposal may be `six` with that reading. **First both play once more on fresh cards** (the same files, no training), and `six-nearest` has to hold the four points there again. If not, `wide` stays.
+- **An attacker can aim at a fixed border.** So fcpa6 and wide-T count against `six-nearest` as they do against `six`.
+- The quick test's two steps stand on the plain reading too. `six-nearest` is shown there.
+
+**And the first test comes first:** if `PLAN.md`'s reading says that sharing itself costs strength (`mwi-s` behind `mwi` by 2 errors among strangers, and `rich` not ahead), I say so at once, and the manager decides whether the main test goes on.
+
+**That reading is done (06:47 UTC, `README.md`): sharing costs nothing visible among strangers** (`mwi-s` +0.10 ± 0.13), **and `rich` is a near miss** (+0.30 ± 0.14, no pass). So the main test goes on, and its rule stays as it was written.
+
+## Commands
+
+**The main test,** on machines 2, 3 and 4 of the longer look, as root, from the checkout of that machine's branch (`claude/next-tree-lines-3` here). About 3 and a half hours (estimated):
+
+```
+git pull --no-rebase --no-edit origin claude/shared-tree-1
+M=3 setsid nohup bash docs/research/runs/shared_tree/six_long.sh > ~/six-long.txt 2>&1 < /dev/null &
+sleep 30; tail -3 ~/six-long.txt      # says "build", or what is missing
+```
+
+- **It checks first:** that nothing else of a lab runs, every file and row it needs, the card tables' sum, 6 GB of disk (13 with the files on the way), 13 GB of memory. If something is missing it says what and stops within seconds.
+- **It deletes nothing** and writes only into `~/next-tree-lab/longer/six`. If the disk has under 13 GB it leaves out the curve and goes on.
+- Its lines go to `claude/next-tree-lines-M`, folder `shared_tree/lines/long-M`.
+
+**The quick test,** on machines 2 and 4 of `PLAN.md` once `run.sh` has said "finished" (mine is number 1), from the checkout of `claude/shared-tree-lines-2` or `-4`. About 2 hours (estimated):
+
+```
+git pull --no-rebase --no-edit origin claude/shared-tree-1
+M=2 setsid nohup bash docs/research/runs/shared_tree/six.sh > ~/six.txt 2>&1 < /dev/null &
+sleep 30; tail -3 ~/six.txt           # says "train ...", or what is missing
+```
+
+- It needs 12 GB of disk. If there is less it says which old files nothing reads any more, and deletes none by itself.
+
+- **Tried on 26 December, 06:48 to 06:55 UTC,** with trainings of a minute and few hands (seeds 1,319,111 to 1,319,120, never counted): both trainings, every table, the first attacker and the reader ran, no illegal move.
+
+Both: nothing else may run beside them, the trainings go by the clock. The same command goes on after a stop. Start them detached as above, and keep one waiting command open so that the container stays awake.
+
+## Limits
+
+- 36 or 60 card groups instead of 200, on 4 cores. A full-size file gets about 1.5 to 2 times as many rounds for each card group as the main test's (818 million over 200 groups, against 75 to 100 million over 36; estimated).
+- One of the strangers has the sizes that `rich` was given.
+- Equal time, not equal memory: here all of them fit.
+
+## Trade-offs (safeguard 1)
+
+| Choice | Possible cost, bb/100 | How it is seen |
+| --- | --- | --- |
+| Sharing forgets how the pot came about | The first test's `mwi-s` minus `mwi` | Points 1 to 4 |
+| Knowing a first raise to 6 | Up to 1.38 at the weak tables (`../outside_bot/FOREIGN_AT_WEAK_TABLES.md`) | Points 2 and 3, and the quick test |
+| `six` raises 0.75 of the pot after the flop, `wide` 0.4 and 1 | Not known | Point 1 |
+
+## Seeds
+
+- **Main test:** the longer look's block. Machine M has S = 1,318,801 + 8 (M - 1): the training of `six` is its held S+6, everything else is what was played there.
+- **Quick test:** `PLAN.md`'s S = 1,319,041 + 12 (M - 1): trainings `six` S+10 and `five` S+11, both held until now. Cards as in `PLAN.md`.
+- **Readings:** the cards of the test they stand beside. If the run on fresh cards is needed, machine M (2 to 4) takes S = 1,319,092 + 4 (M - 2): deals S, weak tables S+1, fcpa6 S+2, wide-T S+3.
+- 1,319,089 to 1,319,091 are the learners' (`GAIN.md`), 1,319,104 to 1,319,110 held.

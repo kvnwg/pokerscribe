@@ -2,11 +2,11 @@
 use std::sync::{Arc, OnceLock};
 
 use lbr::{card_mask, combo_cards, combo_index, ActionProbs, PublicState, Strategy, NUM_COMBOS};
+use lbr6::Cut;
 use nlhe::{Action, Config, EvalRanker, State};
 
 use crate::brain::{Brain, From, Seen, Ways, BEST};
 use crate::cards::*;
-use crate::cut::Cut;
 use crate::game::*;
 use crate::groups::Tables;
 use crate::river::Solver;
@@ -164,7 +164,7 @@ fn rare_moves_go_and_the_likeliest_stays() {
     let bot = small();
     let plain = Quick::new(Brain { t: Tables::load_same(&bot.brain.t), p: bot.brain.p.clone() }, Ways { clean: 0.0, river: false });
     let plain: Arc<dyn Strategy + Send + Sync> = Arc::new(plain);
-    let cut = Cut::new(0.2, Arc::clone(&plain));
+    let cut = Cut { file: Arc::clone(&plain), under: 0.2 };
     let own = Quick::new(Brain { t: Tables::load_same(&bot.brain.t), p: bot.brain.p.clone() }, Ways { river: false, ..BEST });
     let mut fewer = 0;
     walk(40, 6, |s, _, _| {

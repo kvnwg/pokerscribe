@@ -29,7 +29,8 @@ export CARGO_TARGET_DIR=$L/target RUSTFLAGS="-C target-cpu=x86-64-v3"
 [ "$PART" != strangers ] || (cd engine && cargo build --release -p outside) || exit 1
 export BIN=$CARGO_TARGET_DIR/release; Q=$BIN/quick
 BOT=docs/research/runs/week_bot/bot/weekbot.bin.xz
-[ -s "$L/sealed.bin" ] || { xz -dc $BOT > "$L/sealed.new" && mv "$L/sealed.new" "$L/sealed.bin"; } || exit 1
+# The sealed bot's file (22 MB) isn't on main: from the checkout if it is there, else from the branch it was sealed on.
+[ -s "$L/sealed.bin" ] || { { [ -s $BOT ] && cat $BOT || { git fetch -q origin claude/week-bot-1 && git show 0acb8f3e4:$BOT; }; } | xz -dc > "$L/sealed.new" && mv "$L/sealed.new" "$L/sealed.bin"; } || exit 1
 groups() { [ -s "$L/groups$1.bin" ] || { say "card groups $1"; "$Q" groups "$L/groups$1.new" --groups "$1" 2>&1 | tail -1 && mv "$L/groups$1.new" "$L/groups$1.bin"; }; }
 groups 200 || exit 1
 (cd "$L" && sha256sum -c - <<< "c9f611e514ed819862ef6ca208357668fb1b09dec7fef705359fc7194234aeaf  sealed.bin

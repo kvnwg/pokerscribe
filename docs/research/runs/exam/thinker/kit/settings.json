@@ -1,0 +1,50 @@
+{
+ "about": "The exam of a bot that thinks: our best bot (big-tree with today's council) with search under the council, against the same bot without search. ../PLAN.md says why each number is what it is. Nothing plays as judging until \"judging\" is filled in, and that waits for the owner's yes.",
+ "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
+ "candidate": {
+  "about": "The bot that is judged: search under the council, on the plain file `file`. `council` and `read` are today's best's, unless something is mended in the candidate alone (for example read=...+tiny-check): then it also sits without search, and the page says what of the win is the thinking's.",
+  "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
+  "read": "never-all-in+near-all-in",
+  "searcher": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2"
+ },
+ "bad": "amateur",
+ "file": "big-tree",
+ "his": null,
+ "again": ["copies-1", "formula-1"],
+ "tries before": [],
+ "read": "never-all-in+near-all-in",
+ "session": 300,
+ "pairs": 300,
+ "whole_from": 20,
+ "ways": {"strong": "own,all", "weak": "own", "alone": "own,all", "attack": "own,all", "beside": "own"},
+ "files": {
+  "big-tree": {"at": "~/bots/big-tree/strategy.bps", "sha256": "05a2ae6814f43a49e8a1cc17c04909ca39b1ba1e10170a34ea6a7f74404d154c", "cards": "k200", "how": "the locked copy, the manager knows how"},
+  "small": {"at": "~/bots/stranger/strategy.bps", "sha256": "ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd", "cards": "k10", "how": "lies in the bucket with the exam's files, the manager has to deliver it"},
+  "second": {"at": "~/bots/second/strategy.bps", "sha256": "d6ae6db9a0b06fe8acaa91ba3a00c025c59d599c670110aced88b9ac23f49287", "cards": "k200-second", "how": "lies in the bucket with the exam's files, the manager has to deliver it. A small form has another sha256: write it here first"},
+  "bot": {"at": "{W}/B/B-small.plcp", "sha256": "5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03", "cards": "{W}/B/buckets-200", "how": "fetched and made by docs/research/runs/outside_bot/small/get.sh (28.3 GB twice, 50 minutes, 11 GB of memory)"}
+ },
+ "cards": {
+  "k200": {"build": ["--buckets", "200"], "sha256": {"flop.abs": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc", "turn.abs": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e", "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"}},
+  "k10": {"build": ["--buckets", "10", "--seed", "1"], "sha256": {"flop.abs": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565", "turn.abs": "3e4caf6920def81ad38b736f77d91d614e4b8e0105fd8ee20d762b1b8574e333", "river.abs": "db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36"}},
+  "k200-second": {"build": ["--buckets", "200", "--seed", "1317261", "--river-feature", "equity", "--turn-histogram", "equity"], "sha256": {"flop.abs": "b3538008788a1b661cec5438af5bff525c88e0490824d61a6fbc5418893cbea3", "turn.abs": "488db7f84bf9bbe866ee4dd636582d4c447b1382033425cdf043aa9c7c222064", "river.abs": "c1935a365f254a5bb190029fccbc8aad6472d7d6d56ec793fdab0b7548c89eb8"}}
+ },
+ "strong": ["copies", "small", "second", "bot"],
+ "strangers": ["small", "second", "bot"],
+ "full strangers": ["second", "bot"],
+ "weak": ["formula", "amateur", "learned"],
+ "sessions": {"strong": 417, "weak": 417, "amateur": 834, "alone": 417, "fcpa6": 5000, "wide-t": 2000, "chips": 3334, "tiny": 417, "again": 16},
+ "attack session": 20,
+ "seconds": {"about": "Core seconds a hand, from the practice on big-tree of 26 December, 04:20 UTC (four sessions a part), rounded up, `cut` included", "strong": 0.6, "formula": 0.6, "amateur": 0.45, "learned": 0.65, "alone": 0.8, "fcpa6": 0.6, "wide-t": 7, "chips": 0.003, "beside": 1.7},
+ "limits": {"weak": -2.0, "strong": -0.75, "alone": 0.75, "fcpa6": 5.0, "wide-t": 20.0},
+ "known": {
+  "about": "Today's best against the fixed file R+, both tests of the exam of 25 December 2026 (docs/research/runs/exam/next/results/reading.txt, big-tree-council, the columns over the fixed file). wide-T's figure is big-tree's. fcpa6's isn't used: it was read at an early look and with another first round, so his limit stands against today's best (../PLAN.md, The attackers).",
+  "formula": [17.41, 0.88], "amateur": [19.84, 1.02], "learned": [10.61, 0.91],
+  "strong": [1.43, 0.13], "strangers": [1.22, 0.15], "alone": [-1.28, 0.15], "alone strangers": [-1.07, 0.19],
+  "wide-t": [1.20, 4.19]
+ },
+ "cut and the attackers": {"fcpa6": [4.68, 0.77], "wide-t": [1.48, 4.2]},
+ "hole finder": null,
+ "somebody who fools the notes": null,
+ "practice": {"about": "1,318,966 to 1,318,969, never counted, and the tuning range's weak players and practice people", "deals": 1318966, "players": [1316601, 1316602], "people": 1317858},
+ "judging": null
+}

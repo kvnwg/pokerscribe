@@ -30,4 +30,4 @@ pub use eval::{evaluate, EvalReport, Evaluation};
 pub use features::{encode, FEATURES, TENSOR_LEN};
 pub use grid::Grid;
 pub use mlp::Mlp;
-pub use target::{target, SharedTarget, Target};
+pub use target::{agent_target, target, SharedTarget, Target};
