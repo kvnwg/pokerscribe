@@ -1,6 +1,6 @@
 # The pieces for the last pages of `C` and `D`
 
-**26 December 2026, 19:53 UTC.** `D`'s first page is read ("ready to adopt, strangers missing", the manager, 19:51 UTC), `C`'s too since 13:33. Both last pages wait for our own two strangers' parts and a few rows of `tiny`. The bigger stranger's small form should lie in the private store at about 20:20 UTC. $0. `tiny` 80-99 is in since 19:51. Every other session that is missing stands here exactly once (checked by a program). Nobody opens a row, and nothing about either bot is chosen or changed before both last pages are read.
+**26 December 2026, 19:53 UTC.** `D`'s first page is read ("ready to adopt, strangers missing", the manager, 19:51 UTC), `C`'s too since 13:33. Both last pages wait for our own two strangers' parts and a few rows of `tiny`. The bigger stranger's small form lies in the private store since 20:01 UTC, and its sha256 in `small_forms.json` (0060fb32d). $0. `tiny` 80-99 is in since 19:51. Every other session that is missing stands here exactly once (checked by a program). Nobody opens a row, and nothing about either bot is chosen or changed before both last pages are read.
 
 **Three rounds.** Round 1 needs no missing file: it starts now. Round 2 starts on each machine the minute the bigger stranger's file and his sha256 are there. `C` comes first, on the nine machines that have `C`'s program built. The other ten begin with `D`. Round 3 is the rest of `D`, on the nine when `C` is done.
 
@@ -50,7 +50,7 @@ cd ~/thinker-judge-D && EXAM=D W=~/thinker-judge-D-rows SHARE=120-143 PART=tiny 
 cd ~/thinker-exam-code && env -u EXAM -u W SHARE=0-166 PART=second-1 setsid nohup bash docs/research/runs/exam/thinker/kit/kit.sh > ~/piece-C.txt 2>&1 < /dev/null &
 ```
 
-**4. When the bigger stranger's file comes:** fetch it under another name and move it to `~/bots/second/strategy.bps` when it is whole. Then his sha256, in every checkout that plays him (`~/thinker-judge-D`, and `~/thinker-exam-code` on the nine):
+**4. When the bigger stranger's file comes:** fetch it (`stranger-second-small` in the private store, sha256 1bfd3fde..., 416,376,195 bytes) under another name and move it to `~/bots/second/strategy.bps` when it is whole. Then his sha256, in every checkout that plays him (`~/thinker-judge-D`, and `~/thinker-exam-code` on the nine):
 
 ```text
 git fetch origin claude/exam-thinker-1 && git checkout origin/claude/exam-thinker-1 -- docs/research/runs/exam/thinker/kit/small_forms.json
@@ -63,8 +63,19 @@ If the kit says "is another file", the sha256 isn't on this branch yet or the fi
 - **Not the machine's own start line any more.** It would play again what others have now.
 - **Push after every round,** `kit.py pack` first, as always: `EXAM=D W=... python3 docs/research/runs/exam/thinker/kit/kit.py pack` into the branch's `kit/rows-D/`, and `C`'s without `EXAM=` into `kit/rows/`. Headline: "LAST PAGES, machine N: ROUND 1 DONE, unread", for the nine after round 2 "LAST PAGES, machine N: C's PIECE DONE, unread".
 
-## After that
+## The two readings, written down at 20:05 UTC, before a row of the bigger stranger exists
 
-1. **`C`'s last page first:** gathered from the branches, counted with `kit.py times`, read once with `kit.py` of 0a654b59c.
-2. **`C`'s answer goes into `D`'s settings** (`"against"`, one line, one commit), with the hole finder's line for `D` and `D`'s test with the patch, before `D`'s last page is read. `D.md` names the commit that reads.
-3. **`D`'s last page,** once, when every row is there.
+1. **`C`'s last page first.** Its program is `kit.py` of 0a654b59c. Beside it lie two files that may come in later and aren't among the settings that the first hand fixed: `settings.json` of da1ef004c (what the hole finder and the test with fooled notes said, as on the first page) and `small_forms.json` of 0060fb32d.
+
+```text
+git fetch origin && git worktree add --detach ~/read-C 0a654b59c && cd ~/read-C && K=docs/research/runs/exam/thinker/kit
+git show da1ef004c:$K/settings.json > $K/settings.json; git show 0060fb32d:$K/small_forms.json > $K/small_forms.json
+# in a checkout of claude/exam-thinker-1:  python3 docs/research/runs/exam/thinker/gather.py ~/read-C/$K/rows C        ("Everything is there for the last page.")
+python3 $K/kit.py times          # every part whole, and what was played twice came out the same
+python3 $K/kit.py read           # once: the verdict
+```
+
+2. **`C`'s answer goes into `D`'s settings,** `"against"`, one line and one commit: `"C"` if `C` passes, and it stays `"council"` if it doesn't. It is written before `D`'s last rows are gathered. `"tries before"` then names `C`'s last page, a commit of its own too. The hole finder's line for `D` is in since 345e8527e.
+3. **`D`'s last page,** once, when every row is there, with the kit of the commit that `D.md` names then.
+
+**If a yes comes:** it says that the bot passes this exam. Whether it becomes our best bot is the owner's own decision.

@@ -450,7 +450,8 @@ def test_a_file_may_come_in_its_small_form_and_no_other(cfg, tmp_path, monkeypat
     at = tmp_path / "strategy.bps"
     cfg["files"]["small"].update(at=str(at), cards="none")
     form = K.hashlib.sha256(b"the small form").hexdigest()
-    assert K.small_forms("small") == [] and K.small_forms("second") == [], "nothing is written there yet"
+    # What stands in the kit: the smaller stranger sits in his full file, the bigger one's small form came on 26 December, 20:01 UTC, before any row of his parts.
+    assert K.small_forms("small") == [] and K.small_forms("second") == ["1bfd3fde9bfd7a19dee45108dd55ed88c937592451fd31b64b78959054edcb64"]
     fixed = K.made_by(cfg)
     at.write_bytes(b"the small form")
     with pytest.raises(K.Waits, match="another file"):
