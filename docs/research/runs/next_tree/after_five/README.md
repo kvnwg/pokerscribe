@@ -35,7 +35,7 @@
 
 - **What I expect: a no, about three times in four.** If the first pair showed the exact truth, the second would still end in a yes only 28 times in 100. If the two trees are level, 2 times in 100 (counted on made-up results, 200,000 each).
 - **Why do it all the same:** the rule promised it before a figure was known, the machine is free, and among sixteen machines at work on `five`'s exam this one has no part.
-- **It runs since 02:10 UTC, 27 December.** The trial went through before it: both trainings of two minutes, every table, both attackers, and the reading took its rows (with the first pair's rows in both places it says no, as it should: among strangers -0.31 ± 0.15).
+- **It runs since 02:09 UTC, 27 December.** The trial went through before it: both trainings of two minutes, every table, both attackers, and the reading took its rows (with the first pair's rows in both places it says no, as it should: among strangers -0.31 ± 0.15).
 - **A no would say:** not at this size of training. It wouldn't say that the sizes are worthless after four times the practice.
 
 `LAB=/home/user/lab bash docs/research/runs/next_tree/after_five/pair2.sh`, then `python3 late60.py OUT OUT2`. Trainings 1,319,719 (`five`) and 1,319,720 (`late`), the trial's 1,319,729 and 1,319,730, deals and cards 1,318,811 to 1,318,814 (machine 2's of the longer trainings, which neither tree has played), invented people from table 100,000 on.
