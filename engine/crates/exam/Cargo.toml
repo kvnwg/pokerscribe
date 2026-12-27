@@ -33,6 +33,8 @@ blueprint = { path = "../blueprint" }
 cfr = { path = "../cfr" }
 # Ordinary people at the table (examples/forks.rs, `--table folk:...`).
 folk = { path = "../folk" }
+# People who go by feeling, asked from outside only (examples/council_river.rs, `--table gut`).
+gut = { path = "../gut" }
 # tests/forks.rs checks the rule of the forks on small games.
 toygames = { path = "../toygames" }
 

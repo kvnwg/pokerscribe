@@ -28,13 +28,26 @@ pub const SIZES: usize = 3;
 /// A weak player asked many times with every hand, as it can't say its chances.
 ///
 /// How big it bets doesn't depend on its hand in any of the three kinds, only on the spot and on chance. So the hand is told by
-/// what kind of move it makes, and the sizes are counted over all hands together.
+/// what kind of move it makes, and the sizes are counted over all hands together. Others need [`Weak::moody`].
 pub struct Weak {
     agent: Agent,
     /// How often it is asked with each hand.
     draws: u64,
     /// Its own set of draws.
     seed: u64,
+    how: How,
+}
+
+/// The moves of a player who can say its chances, for the hand that the view shows it.
+pub type Says = Arc<dyn Fn(&View<'_>) -> Vec<(Action, f64)> + Send + Sync>;
+
+enum How {
+    /// The size of a bet doesn't hang on the hand.
+    Plain,
+    /// Every question goes to a new copy, and the sizes are counted by hand too.
+    Moody,
+    /// It says its chances itself, sizes and all.
+    Says(Says),
 }
 
 /// What a weak player did at one point: with each hand, how often it folded or checked, called, and raised, and the
@@ -43,11 +56,36 @@ struct Seen {
     out: Action,
     kinds: [Vec<f64>; 3],
     sizes: Vec<(Chips, f64)>,
+    /// How often it raised to each size with each hand; no rows for one whose sizes don't hang on the hand.
+    by_hand: Vec<Vec<(Chips, f64)>>,
+}
+
+impl Seen {
+    /// With each hand, how often it raised to a size of the group that has `part` of each of the [`Seen::sizes`].
+    fn raised(&self, part: &[f64]) -> Vec<f64> {
+        let of = |to: Chips| part[self.sizes.binary_search_by_key(&to, |s| s.0).expect("it was seen")];
+        self.by_hand.iter().map(|row| row.iter().map(|&(to, p)| p * of(to)).sum()).collect()
+    }
 }
 
 impl Weak {
     pub fn new(agent: Agent, draws: u64, seed: u64) -> Weak {
-        Weak { agent, draws, seed }
+        Weak { agent, draws, seed, how: How::Plain }
+    }
+
+    /// Somebody who keeps things in mind while a hand lasts, or whose bets are bigger with some hands than with others. `agent` has to make its
+    /// players in the mood they are in when the hand begins. The sizes are put together to the same at most [`SIZES`], and each hand has its own shares of them.
+    pub fn moody(agent: Agent, draws: u64, seed: u64) -> Weak {
+        Weak { agent, draws, seed, how: How::Moody }
+    }
+
+    /// Somebody whose chances are known, so that nothing has to be drawn. The sizes are put together as [`Weak::moody`]'s.
+    pub fn says(agent: Agent, says: Says) -> Weak {
+        Weak { agent, draws: 1, seed: 0, how: How::Says(says) }
+    }
+
+    fn by_hand(&self) -> bool {
+        !matches!(self.how, How::Plain)
     }
 
     fn ask(&self, public: &PublicState<'_>, hands: &[[Card; 2]], weights: &[f64]) -> Seen {
@@ -59,34 +97,55 @@ impl Weak {
             out: if legal.check { Action::Check } else { Action::Fold },
             kinds: std::array::from_fn(|_| vec![0.0; hands.len()]),
             sizes: Vec::new(),
+            by_hand: vec![Vec::new(); if self.by_hand() { hands.len() } else { 0 }],
         };
         let one = 1.0 / self.draws as f64;
         for (h, &hand) in hands.iter().enumerate().filter(|x| weights[x.0] > 0.0) {
             known[seat] = Some(hand);
             let state = rebuild_seen(&table, public.history(), public.board(), &known);
-            let own = mix(mix(self.seed, hand[0] as u64), hand[1] as u64);
-            for k in 0..self.draws {
-                let view = View::new(&state, seat, mix(own, k));
-                let action = player.act(&view);
-                match if legal.allows(action) { action } else { view.check_or_fold() } {
-                    Action::Fold | Action::Check => seen.kinds[0][h] += one,
-                    Action::Call => seen.kinds[1][h] += one,
-                    Action::RaiseTo(to) => {
-                        seen.kinds[2][h] += one;
-                        match seen.sizes.binary_search_by_key(&to, |s| s.0) {
-                            Ok(i) => seen.sizes[i].1 += one * weights[h],
-                            Err(i) => seen.sizes.insert(i, (to, one * weights[h])),
+            let mut count = |view: &View<'_>, action: Action, one: f64| match if legal.allows(action) { action } else { view.check_or_fold() } {
+                Action::Fold | Action::Check => seen.kinds[0][h] += one,
+                Action::Call => seen.kinds[1][h] += one,
+                Action::RaiseTo(to) => {
+                    seen.kinds[2][h] += one;
+                    match seen.sizes.binary_search_by_key(&to, |s| s.0) {
+                        Ok(i) => seen.sizes[i].1 += one * weights[h],
+                        Err(i) => seen.sizes.insert(i, (to, one * weights[h])),
+                    }
+                    if let Some(row) = seen.by_hand.get_mut(h) {
+                        match row.iter_mut().find(|s| s.0 == to) {
+                            Some(s) => s.1 += one,
+                            None => row.push((to, one)),
                         }
                     }
                 }
+            };
+            if let How::Says(says) = &self.how {
+                let view = View::new(&state, seat, 0);
+                says(&view).into_iter().filter(|x| x.1 > 0.0).for_each(|(action, p)| count(&view, action, p));
+                continue;
+            }
+            let own = mix(mix(self.seed, hand[0] as u64), hand[1] as u64);
+            for k in 0..self.draws {
+                let view = View::new(&state, seat, mix(own, k));
+                if matches!(self.how, How::Moody) {
+                    player = self.agent.player();
+                }
+                let action = player.act(&view);
+                count(&view, action, one);
             }
         }
         seen
     }
 
-    /// The chance of each hand to make a move of this kind here. The size says nothing.
+    /// The chance of each hand to make a move of this kind here. The size says nothing, unless the player's sizes hang on it: then a raise counts with
+    /// the hand's own chance of one like it (up to a factor that is the same for all hands).
     pub fn chances(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], weights: &[f64]) -> Vec<f64> {
-        let [out, call, raise] = self.ask(public, hands, weights).kinds;
+        let seen = self.ask(public, hands, weights);
+        if let (true, Action::RaiseTo(to)) = (self.by_hand(), action) {
+            return seen.raised(&like(&seen.sizes, to));
+        }
+        let [out, call, raise] = seen.kinds;
         match action {
             Action::Fold | Action::Check => out,
             Action::Call => call,
@@ -121,13 +180,58 @@ pub fn grouped(sizes: &[(Chips, f64)]) -> Vec<(Chips, f64)> {
     out
 }
 
+/// The sizes that [`grouped`] gives for these, in the same order, and which part of each size's bets went into each.
+fn parted(sizes: &[(Chips, f64)]) -> Vec<(Chips, Vec<f64>)> {
+    let groups = grouped(sizes);
+    if sizes.len() <= SIZES {
+        return groups.iter().enumerate().map(|(k, g)| (g.0, (0..sizes.len()).map(|i| (i == k) as u8 as f64).collect())).collect();
+    }
+    let all: f64 = sizes.iter().map(|s| s.1).sum();
+    // The groups lie one after the other, and so do the sizes: a size is parted where a border falls into it.
+    let mut from = 0.0;
+    groups
+        .iter()
+        .enumerate()
+        .map(|(k, &(to, share))| {
+            let until = if k + 1 == groups.len() { 2.0 } else { from + share };
+            let mut at = 0.0;
+            let parts = sizes.iter().map(|&(_, w)| {
+                let (a, b) = (at, at + w / all);
+                at = b;
+                if b > a { ((b.min(until) - a.max(from)) / (b - a)).clamp(0.0, 1.0) } else { 0.0 }
+            });
+            let parts = parts.collect();
+            from = until;
+            (to, parts)
+        })
+        .collect()
+}
+
+/// The part of each size's bets that is like a raise to `to`: those in its group of [`grouped`], or in the group of the size nearest to it. Where that size
+/// is in two groups, each by its share.
+fn like(sizes: &[(Chips, f64)], to: Chips) -> Vec<f64> {
+    let Some(at) = (0..sizes.len()).min_by_key(|&i| sizes[i].0.abs_diff(to)) else { return Vec::new() };
+    let mut out = vec![0.0; sizes.len()];
+    for (_, parts) in parted(sizes) {
+        let share: f64 = parts.iter().zip(sizes).map(|(p, s)| p * s.1).sum();
+        if share > 0.0 {
+            out.iter_mut().zip(&parts).for_each(|(o, p)| *o += p * parts[at] / share);
+        }
+    }
+    let most = out.iter().copied().fold(0.0, f64::max);
+    out.iter().map(|x| if most > 0.0 { x / most } else { 0.0 }).collect()
+}
+
 impl Moves for Weak {
     fn moves(&self, public: &PublicState<'_>, hands: &[[Card; 2]], weights: &[f64]) -> Vec<(Action, Vec<f64>)> {
-        let Seen { out, kinds: [fold, call, raise], sizes } = self.ask(public, hands, weights);
+        let seen = self.ask(public, hands, weights);
+        let raises: Vec<(Chips, Vec<f64>)> = match self.by_hand() {
+            true => parted(&seen.sizes).into_iter().map(|(to, part)| (to, seen.raised(&part))).collect(),
+            false => grouped(&seen.sizes).into_iter().map(|(to, share)| (to, seen.kinds[2].iter().map(|p| p * share).collect())).collect(),
+        };
+        let Seen { out, kinds: [fold, call, _], .. } = seen;
         let mut moves = vec![(out, fold), (Action::Call, call)];
-        for (to, share) in grouped(&sizes) {
-            moves.push((Action::RaiseTo(to), raise.iter().map(|p| p * share).collect()));
-        }
+        moves.extend(raises.into_iter().map(|(to, p)| (Action::RaiseTo(to), p)));
         moves.retain(|m| m.1.iter().any(|&p| p > 0.0));
         moves
     }

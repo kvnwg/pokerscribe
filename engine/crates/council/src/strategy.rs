@@ -40,6 +40,11 @@ pub struct Frozen {
 }
 
 impl Frozen {
+    /// The notes by seat of a [`turned`](crate::fixed::turned) table of `players`, where the seat `us` is ours.
+    pub fn known(&self, players: usize, us: usize) -> crate::agent::Known<'_> {
+        std::array::from_fn(|seat| if seat < players { self.notes.get((seat + self.place + players - us) % players)?.as_ref() } else { None })
+    }
+
     /// One line of a file of notes: what `me` knew of `about` after some hands of a session, at which both sat from the start.
     pub fn line(session: u64, hands: u32, me: u32, about: u32, notes: &Notes) -> String {
         assert!([0, hands].contains(&notes.hands), "notes on {} hands after {hands} of the session", notes.hands);

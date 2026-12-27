@@ -86,6 +86,15 @@ def main():
             if x and y:
                 m, e = (x[0] + y[0]) / 2, ((x[1] ** 2 + y[1] ** 2) / 4 + d[0] ** 2 / 2) ** 0.5     # errors of the two are taken as independent, the luck of a training from the two
                 print(f"{a} minus the two again: {m:+.2f} ± {e:.2f}{'  CLEAR' if abs(m) > 2.5 * e else ''}")
+    print("\n## The same rule (question 3) for the attackers and among five of the sealed bot\n")
+    for where in ("fcpa6", "wide-t", "five-sealed"):
+        if all((b, where) in rows for b in ("again", "again-2")):
+            d = paired(rows["again", where], rows["again-2", where])
+            print(f"{where}: two trainings of the same recipe {say(d)}")
+            for a in (x for x in ("no-loose", "no-stretch") if (x, where) in rows):
+                x, y = (paired(rows[a, where], rows[b, where]) for b in ("again", "again-2"))
+                m, e = (x[0] + y[0]) / 2, ((x[1] ** 2 + y[1] ** 2) / 4 + d[0] ** 2 / 2) ** 0.5
+                print(f"{where}: {a} minus the two again {m:+.2f} ± {e:.2f}{'  CLEAR' if abs(m) > 2.5 * e else ''}   ({x[2]:,} and {y[2]:,} rows)")
     print("\n## Among strong files\n")
     for where in ("five-sealed", "five-big", "five-outside"):
         here = [b for b in bots if (b, where) in rows]

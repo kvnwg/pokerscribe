@@ -1,21 +1,42 @@
 # Does our bot that thinks get clearly ahead of the week bot?
 
-**Status: the rule below was written at 12:20 UTC on 26 December 2026, before the first counted hand. C is read (12:33 UTC). D is paused at 14:25 UTC with 1,299 of its 1,440 tables of 50 hands, unread: the machine plays its part of D's exam first, then D's last 141 tables are played and the row is read once.** $0, adopts nothing, changes no gate.
+**Yes, with the one that thinks on every street (D). Among five week bots it wins 3.2 blinds per 100 hands (+3.17 ± 0.73), and that is clear.** Our bare file wins nothing there. The one that thinks
+on the river alone (C) helps too, but isn't clearly ahead of them.
 
-## First result: C
+**Status: finished on 26 December 2026.** The rule below was written at 12:20 UTC, before the first counted hand. C was read at 12:33 UTC and D at 21:25 UTC, each once, when its run was whole.
+$0, adopts nothing, changes no gate.
 
-**C wins 1.44 ± 0.16 bb/100 more than our bare file among five week bots: clear (8.9 errors).** That lifts ours there from -0.52 ± 0.51 to **+0.93 ± 0.53**: ahead by the look of it, but not
-clearly (1.7 errors). Almost all of what is unsure comes from the bare file's own figure, not from C's gain.
+## The results
 
-| | bb/100 | Hands |
-|---|---:|---:|
-| C over the bare file, all hands averaged (**the figure that counts**) | **+1.44 ± 0.16** | 100,000 |
-| the same, only the bot's own hand averaged | +1.31 ± 0.32 | |
-| the same in plain chips | +1.94 ± 1.08 | |
-| The week bot alone among five of C, more than among five of our bare file (only shown) | **-2.05 ± 0.37** | 40,000 |
+All in bb/100 (big blinds won per 100 hands) with one standard error. Clear is 2.5 errors.
 
-- With the first long test before it (-1.74 ± 0.37 among five of our bare file), the week bot stands at -3.79 ± 0.52 among five of C.
-- **The checks hold**: no chance told otherwise than played, the three ways of counting agree. The two readings of tiny bets never differed in 100,000 hands, so the bare file's figure needs no change.
+| One of ours among five week bots | Wins more than our bare file | So it stands at | Clearly ahead there? | Hands |
+|---|---:|---:|---|---:|
+| Our bare file | 0 | -0.52 ± 0.51 | no | 3,600,000 |
+| **C**, thinks on the river | **+1.44 ± 0.16** (8.9 errors) | +0.93 ± 0.53 | no (1.7 errors) | 100,000 |
+| **D**, thinks on flop, turn and river | **+3.69 ± 0.52** (7.0 errors) | **+3.17 ± 0.73** | **yes (4.3 errors)** | 72,000 |
+
+- **The checks hold.** No bot told other chances than it played (`odd` 0). Counted in plain chips the gains are +8.22 ± 3.56 for D and +1.94 ± 1.08 for C: much noisier, and 1.3 and 0.5 errors from the
+  figures above. C counted with only its own hand averaged: +1.31 ± 0.32. The two readings of tiny bets never differed in C's 100,000 hands, so the bare file's figure needs no change.
+
+Only shown, no question hangs on them:
+
+- **D against C on the same 72,000 hands: +2.11 ± 0.53.** C has +1.58 ± 0.20 on these.
+- **Where D's gain comes from:** flop +0.92 ± 0.22, turn +1.55 ± 0.31, river +1.22 ± 0.36.
+- **The other seating, the week bot alone among five of C** (40,000 hands): it wins 2.05 ± 0.37 less than among five of our bare file, so it stands at -3.79 ± 0.52 instead of -1.74 ± 0.37. Five of D
+  were not played.
+
+**What this doesn't say:**
+
+- It is one week bot, by one AI in two hours. A better one could do better.
+- Neither bot had the council here, the helper against weak players. What they do at weak tables is a question for the exam (`../../exam/thinker/`), not for this page.
+- D's check against the chips is a rough one: their error is 3.5, so it would only catch a big mistake. The finer check (only the bot's own hand averaged) was done for C alone, as the rule said.
+- D thinks on the spot, and that takes time: 0.2 core seconds a hand here on average, C 0.01.
+- D was paused from 14:25 to 21:15 UTC with 1,299 of its 1,440 tables, because its exam needed the machine. Nobody read it in between, and the saved tables are the same to the last letter.
+
+Files: `readings/C.txt`, `readings/D.txt`, `readings/lone.txt`, `pair.py` (D against C, and where D stands).
+
+## The question
 
 Our bare file wins nothing among five week bots (-0.52 ± 0.51, `../README.md`). Two new bots think while they play:
 

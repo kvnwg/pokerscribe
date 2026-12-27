@@ -78,7 +78,7 @@ One command, once, when both machines have all their rows: `python3 ../one_tree/
 - **At equal minutes finer cards bring today's tree more than the bigger one:** +1.09 and +0.82 against +0.70 and +0.59. So the lead gets 0.31 smaller, with an error of about 0.2.
 - **But that is the training, not the cards, as far as two pairs can say.** With 60 groups each group gets fewer rounds in the same minutes, and the bigger tree needs them more. Its lead with 60 groups was still growing fast when the clock ended: +0.02, +0.68, +1.05 after 40, 80 and 160 minutes here, and +0.35, +0.67, +0.91 on machine 3. **At equal training per card group the lead loses nothing: -0.04, with an error of about 0.25** (`equal_training.py`). That is the lead, not the worth of finer cards: those bring both trees about 0.9 there.
 - **At full size each group gets more training, not less:** 818 million rounds for 200 groups are 4.1 million a group. `wide` had 1.2 and 1.5 million here.
-- **What I expect with 200 groups, for `wide` and for `five`: a lead of about 1.0, with an error of about 0.6.** Drawn on in a straight line at equal minutes it would only be about 0.25. I think that is too dark, because it books the missing training as if the cards had taken it. But two pairs can't rule it out, and nobody has trained `five` for 160 minutes with 60 groups.
+- **What I expect with 200 groups, for `wide` and for `five`: a lead of about 1.0, with an error of about 0.6.** Drawn on in a straight line at equal minutes it would only be about 0.25. I think that is too dark, because it books the missing training as if the cards had taken it. But two pairs can't rule it out, and nobody had trained `five` for 160 minutes with 60 groups (done since, 20:33 UTC: +1.19 ± 0.22, below).
 - **Rounds:** `wide` made 69.6 million here against today's tree's 93.5 (0.74 of them), and 92.4 against 138.9 on machine 3 (0.66). 0.76 is usual, so that is a small handicap for `wide`. Without it: +0.99.
 
 **Two things that aren't good:**
@@ -100,6 +100,51 @@ One pair on this machine, `python3 finer.py OUT36 OUT60`. The cards' errors stan
 - **It says nothing about condition 4.** The question there is the lead when both have 60 groups. This row must not be read as a hint: it is known since the first look that finer cards help today's tree. Whether they help the bigger one as much is what the running training shows at 14:40.
 - **Machine 3 says the same (14:34 UTC, `results/finer.txt`): +0.41 ± 0.12.** Both machines together: +0.33, with an error of about 0.16.
 - **For the full size:** there both have 200 groups, and the bigger tree gets more memory. That is what the money buys. `five` needs less memory than today's tree, so this comparison doesn't bind it.
+
+### `five` itself with 60 card groups: THE ANSWER *(read once, 20:33 UTC, 26 December)*
+
+**ANSWER: nothing changes, the exam stays a good bet. With 60 card groups `five` is +1.19 ± 0.22 bb/100 ahead of today's tree among strangers, and the exam's program gives it a chance of 0.96 in the row that counts (0.50 was asked for).** The stand-in had said +1.05 and 0.95. All figures: [`results/five60.txt`](results/five60.txt)
+
+| 160 minutes each, the same machine and the same cards, bb/100 | **`five` less today's tree** | `five` less `wide` | `wide` less today's tree |
+| --- | --- | --- | --- |
+| **Among strangers** | **+1.19 ± 0.10** | +0.25 ± 0.09 | +0.95 ± 0.10 |
+| The outside bot, `third`, `lean` (± 0.15) | +0.96, +0.98, +1.63 | -0.00, +0.20, +0.54 | +0.97, +0.78, +1.09 |
+| **Weak tables, mean** | **+0.96 ± 0.15** | +0.64 ± 0.14 | +0.31 ± 0.15 |
+| Folk, formula, amateur, learned (± 0.25 to 0.34) | +1.20, +0.73, +0.17, +1.73 | +0.75, +0.30, +1.14, +0.39 | +0.46, +0.43, **-0.97**, +1.34 |
+| fcpa6 wins more | +0.9 ± 1.3 | +0.6 ± 1.2 | +0.3 ± 1.3 |
+| wide-T wins more | **-78 ± 8** | -57 ± 7 | -21 ± 7 |
+
+- **The errors in the table are the cards' alone.** One training stands behind each file, and the luck of a pair's trainings adds about 0.2. So `five` less `wide` (+0.25 ± 0.22 with everything) isn't shown.
+- **`five`'s lead hardly shrank with finer cards:** +1.36 ± 0.13 with 36 groups on three other machines, +1.19 ± 0.22 here.
+- **It was still growing when the clock ended:** +0.40, +0.95 and +1.16 (± 0.2) after 40, 80 and 160 minutes.
+- **It is level at the amateurs, where `wide` was behind.** At no weak kind is it behind.
+- **If half of the lead is lost at full size, the exam takes the file 70 times in 100, if three quarters are lost 22 times.** (By the stand-in: 63 and 19.)
+- **Rounds:** 68.1 million against `wide`'s 69.6 and today's tree's 93.5.
+- **What it can't say:** what 200 card groups and the full training do. The full-size file runs since 19:39 UTC, and only its exam answers that.
+
+### The plan it followed *(16:54 UTC, 26 December, before it was trained)*
+
+**Why:** the exam's chance of 0.95 for `five` rests on a stand-in. `five` had its long training only with 36 card groups. How much of its lead finer cards leave was read off `wide`. This closes that gap: `five` is trained here for 160 minutes with 60 groups, on the same card tables, and plays the same cards as `wide` and today's tree did. $0, one training, about 3 and a half hours, done at about 20:45 UTC (estimated).
+
+**It changes nothing about the launch.** The tree, its 200 groups and the kit are settled, whatever comes out here.
+
+**What it can change: the order of the steps after the training.** Written before anything was trained:
+
+| The exam's chance by `../one_tree/chances.py`, in the row that counts (a quarter of the lead is lost), with `five`'s own figures from here | What I say |
+| --- | --- |
+| 0.50 or more | Nothing changes: training, then the exam |
+| Under 0.50 | The exam isn't a good bet by its own rule. I advise to let the finished file play against `big-tree` on free machines first. The manager and the owner decide |
+
+- **It runs since 17:10 UTC.** The trial went through before it: 26 tables of `wide` and today's tree again, the same hands digit for digit, then two minutes of training and every table. The first start stopped at 17:09, because the trial's own files had filled the disk. They are deleted.
+- **How it is read:** once, when `five60.sh` says "finished", with `python3 five60.py OUT`. It was tried with `wide`'s rows in `five`'s place and gave the figures known since 14:34 UTC.
+- **Its error is about 0.22 among strangers:** cards 0.10, the luck of a pair's trainings 0.2. It is one machine and one training. The estimate it stands beside is +1.05 ± 0.20.
+- **What I expect:** 0.9 to 1.3 among strangers, and at the weak tables level or a little ahead. `five` holds fewer numbers than today's tree, so each gets more training than `wide`'s.
+- **What could go wrong:** the machine is slower or faster than on the night when `wide` and today's tree were trained. The rounds of all three stand in the reading.
+- **The same hands:** the programs are those that played `five` with 36 groups. Before the training they play some of `wide`'s and today's hands again, and if one digit differs the script stops.
+- **It gives way:** if the manager needs this machine, it is stopped.
+- **Trade-offs:** none is new. The training goes by the clock and the bets are the tree's own.
+
+`LAB=/home/user/lab bash docs/research/runs/next_tree/longer/five60.sh`. The training's seed is 1,318,808, which machine 1's block holds for `five`. The deals are 1,318,803 to 1,318,806, as for the two files beside it.
 
 ### The memory: machine 3's `wide` was killed after 30 minutes, and the repair *(09:52 UTC, 26 December)*
 
