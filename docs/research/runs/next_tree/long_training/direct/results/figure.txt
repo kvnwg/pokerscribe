@@ -1,0 +1,27 @@
+| bb/100, ± one error | 409M over 204M | **818M over 409M** | 818M over 204M |
+| --- | --- | --- | --- |
+| **Among the three strangers** | +0.20 ± 0.03 | +0.10 ± 0.02 | +0.31 ± 0.03 |
+| `small` | +0.23 ± 0.05 | +0.10 ± 0.04 | +0.32 ± 0.05 |
+| `second` | +0.14 ± 0.05 | +0.09 ± 0.04 | +0.23 ± 0.05 |
+| `bot` | +0.24 ± 0.04 | +0.12 ± 0.04 | +0.36 ± 0.05 |
+| **At the three weak kinds** | -0.01 ± 0.04 | +0.09 ± 0.03 | +0.08 ± 0.04 |
+| `formula` | -0.14 ± 0.06 | -0.02 ± 0.06 | -0.17 ± 0.07 |
+| `amateur` | +0.20 ± 0.07 | +0.26 ± 0.06 | +0.47 ± 0.08 |
+| `learned` | -0.09 ± 0.07 | +0.04 ± 0.06 | -0.05 ± 0.07 |
+
+The lab: 8 sets through 100 million rounds, 8 through 200 million.
+
+| Each doubling brings this share of the one before it | at full size | in the lab | **both, which counts** |
+| --- | --- | --- | --- |
+| Among strangers | 0.53 ± 0.16 | 0.37 ± 0.20 | 0.46 ± 0.12 |
+| At the weak kinds | 0.67 ± 0.25 | 0.70 ± 0.23 | 0.79 ± 0.18 |
+
+| Over `five`, bb/100 at full size | strangers | formula | amateur | learned | the exam's chance | |
+| --- | --- | --- | --- | --- | --- | --- |
+| Two times, finer cards | +0.52 ± 0.07 | +0.18 ± 0.11 | +0.46 ± 0.14 | -0.07 ± 0.23 | **0.55** | shown only |
+| Four times, 200 groups | +0.07 ± 0.03 | -0.03 ± 0.08 | +0.38 ± 0.15 | +0.06 ± 0.09 | **0.04** | **NO**: the exam's chance is 0.04, 0.50 is asked for |
+| Four times, finer cards | +0.58 ± 0.08 | +0.17 ± 0.13 | +0.74 ± 0.19 | +0.08 ± 0.15 | **0.66** | **YES** |
+| Eight times, 200 groups | +0.08 ± 0.04 | -0.05 ± 0.12 | +0.53 ± 0.23 | +0.08 ± 0.13 | **0.06** | shown only |
+| Eight times, finer cards | +0.63 ± 0.08 | +0.16 ± 0.15 | +0.94 ± 0.26 | +0.03 ± 0.20 | **0.74** | shown only |
+
+**ANSWER: four times the practice, finer cards, may be proposed**

@@ -13580,6 +13580,25 @@ wherever the council is open. 200 sessions of 300 hands at each of five tables, 
 - **No proposal by itself:** the plan for the full size (`docs/research/runs/next_tree/long_training/`) takes the worth of practice from `five`'s own younger files.
 - **What comes of it** (the manager, 20:48 UTC, before any row of the direct test): the candidate is four times as long with finer cards, cap $17.00. At a last doubling like `big-tree`'s its chance in the exam is 0.66, twice as long has 0.54. The direct test is played first only if there is time for it. `docs/research/runs/next_tree/long_training/PLAN.md`.
 
+## Did practice still pay for `five` at full size? A little: +0.10 in its last doubling, and the next training takes finer cards (27 Dec 2026, $0.42)
+
+`docs/research/runs/next_tree/long_training/DIRECT.md`, rule written before any row. The files of `five` after 204, 409 and 818 million rounds in the same seat on the same cards, three strangers in both seatings and three weak kinds, 240,000 sessions a table. One c4a-highcpu-64 (Spot), 17 minutes, $0.42 of a cap of $2.00.
+
+| bb/100, ± one error | 409M over 204M | **818M over 409M** | 818M over 204M |
+| --- | --- | --- | --- |
+| **Among the three strangers** | +0.20 ± 0.03 | +0.10 ± 0.02 | +0.31 ± 0.03 |
+| `small` | +0.23 ± 0.05 | +0.10 ± 0.04 | +0.32 ± 0.05 |
+| `second` | +0.14 ± 0.05 | +0.09 ± 0.04 | +0.23 ± 0.05 |
+| `bot` | +0.24 ± 0.04 | +0.12 ± 0.04 | +0.36 ± 0.05 |
+| **At the three weak kinds** | -0.01 ± 0.04 | +0.09 ± 0.03 | +0.08 ± 0.04 |
+| `formula` | -0.14 ± 0.06 | -0.02 ± 0.06 | -0.17 ± 0.07 |
+| `amateur` | +0.20 ± 0.07 | +0.26 ± 0.06 | +0.47 ± 0.08 |
+| `learned` | -0.09 ± 0.07 | +0.04 ± 0.06 | -0.05 ± 0.07 |
+
+- **Each doubling brings about half of the one before.** `big-tree` had shown the same (+0.09 ± 0.02 for the same doubling, then nothing).
+- **With the lab's finer cards, a quarter taken off, the rule gives over `five`:** four times as long with finer cards +0.58 ± 0.08 among strangers, chance 0.66 in the rented exam: YES. Four times with 200 groups +0.07 ± 0.03, chance 0.04: NO. Twice as long with finer cards +0.52 ± 0.07, chance 0.55, and eight times +0.63 ± 0.08, chance 0.74, are shown only.
+- **What comes of it:** the plan of the longer training stands (`PLAN.md` there, cap $17.00, the owner's yes of 21:05 UTC). It waits for the lab's word on holes with finer cards.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
