@@ -2,7 +2,7 @@
 
     python3 what_if.py LONG_PRACTICE.py OUT...      # OUT: every set's folder, as in figure.py
 
-Twice counts only with the manager's word (../DIRECT.md, part 2b)."""
+Twice is shown and never proposed (../DIRECT.md, part 2b)."""
 import importlib.util
 import os
 import sys

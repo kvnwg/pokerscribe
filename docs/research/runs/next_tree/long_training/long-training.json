@@ -48,7 +48,7 @@
   },
   "slowest": 93000,
   "round": 250000,
-  "max_iterations": 1635500000,
+  "max_iterations": 3271000000,
   "trainer": {
    "spec": {
     "players": 6,
@@ -61,8 +61,8 @@
      "compact_scale": 25.0,
      "regret_floor": -80000000.0,
      "linear": [
-      13000000,
-      520000000
+      26000000,
+      1040000000
      ],
      "dense": {},
      "every_hand": true,
@@ -81,13 +81,13 @@
    "written_first": true
   },
   "at": [
-   408750000,
    817750000,
-   1635500000
+   1635500000,
+   3271000000
   ],
   "slowest_start": 99000,
   "least_seconds": 600,
-  "end_by": 300,
+  "end_by": 565,
   "change": "menu",
   "places": 7978545695
  },

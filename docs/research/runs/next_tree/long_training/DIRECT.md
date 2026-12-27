@@ -2,6 +2,8 @@
 
 **STATE: READY TO LAUNCH, NOTHING LAUNCHED (16:24 UTC, 27 December 2026).** The manager asked for it at 16:16 UTC and launches it. **The rule in part 2 was written before any row existed, here or of the lab's long practice.**
 
+**It may be skipped (the manager's decision of 20:48 UTC, 27 December, before any row of this test exists).** It is launched first only if the owner's Mac comes on while the review and the checks of the big training still run. If the Mac comes on when everything else is ready, the training (four times as long, finer cards) is launched at once. The reason is the table in part 2b: with the lab's real rows the answer is yes for every last doubling from about -0.05 up, and `big-tree`'s was +0.09. So this test could stop the training only with a clearly worse answer than `big-tree` gave.
+
 **In plain words.** Before anybody pays $15 for four times the practice, we ask our own best file: did it still get better in its last hour? It left two younger copies of itself in storage. All three sit in the same chair, with the same cards, against the same players. If the oldest hardly beats the middle one, more practice alone won't make a better bot.
 
 **Two things to know first:**
@@ -61,17 +63,11 @@
 - **It says nothing about the check for holes,** or about the bot with its council and its thinking.
 - `big-tree`'s flat stretch after 818 million isn't in the figure. If it held for `five` too, practice alone would bring nothing.
 
-## 2b. A proposed addition: twice as long, with finer cards
+## 2b. Twice as long with finer cards: proposed and refused
 
-**Written at 20:47 UTC on 27 December, after the lab's two readings and before any row of the direct test. It counts only if the manager says so before that test is played** (then `TWICE = True` in `direct/figure.py`, one commit). Part 2 stands as it is either way.
+**Proposed at 20:47 UTC on 27 December, refused by the manager at 20:48 UTC, before any row of this test.** At the likely doubling its chance is about 0.12 lower than that of four times, and a failed exam costs $4 and a night, more than the $5 that it saves. Part 2 stands as it was. `direct/figure.py` shows the row for twice and never proposes it.
 
-**Why:** the lab gained nothing from 100 to 200 million rounds, and most of the lead comes from the cards. Then half of the length may do for about $5 less.
-
-- **Practice** = the last doubling x the fade, once. **Finer cards** = their lead over 200 groups after 50 million rounds in the lab, less a quarter (+0.63 ± 0.10 among strangers, +0.27, +0.34 and -0.10 at the weak kinds).
-- **The same three conditions.** Nobody attacked the lab's files after 50 million rounds, so for fcpa6 the worse of its neighbours counts, after 25 and after 100.
-- **If twice as long has a yes, four times is taken only if its chance is higher by at least 0.10.** It costs about $5 more and three hours more of a machine that can be taken away.
-
-**What it would come to,** with made-up answers of the direct test (`direct/what_if.txt`, the lab's real rows):
+**What each answer of this test would come to** (`direct/what_if.txt`: the lab's real rows, made-up answers here):
 
 | 818 over 409 million at full size, among strangers (made up) | Twice, finer cards | Four times, finer cards | Four times, 200 groups |
 | --- | --- | --- | --- |
@@ -80,8 +76,6 @@
 | +0.09, as big-tree, also at the weak kinds | +0.51 ± 0.07, chance 0.54 | +0.57 ± 0.08, chance 0.66 | +0.06 ± 0.03, chance 0.04 |
 | +0.20 | +0.59 ± 0.08, chance 0.65 | +0.69 ± 0.08, chance 0.79 | +0.17 ± 0.04, chance 0.10 |
 | +0.30 | +0.65 ± 0.08, chance 0.74 | +0.79 ± 0.09, chance 0.89 | +0.28 ± 0.05, chance 0.20 |
-
-By this addition a small answer like `big-tree`'s would still take four times with finer cards (0.66 against 0.54), and so would +0.20 and +0.30. **Twice is taken only where the two chances lie closer than 0.10 and it reaches 0.50 itself, which none of these five lines shows.** So the addition changes little by my way of counting; by the lab's own way (`LONG.md`, "How long should the big training be?") twice is the better buy. If the manager prefers the price, the honest form is: **twice as long, if its chance is at least 0.50,** and four times only if twice fails.
 
 ## 3. The commands for the Mac, in order
 

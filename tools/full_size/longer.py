@@ -21,15 +21,15 @@ PLAIN = os.path.join(K.RUNS, "exam", "fourth", "new_file.json")         # `five`
 ABOUT = ("One longer full-size training of the tree `five` beside `five` itself: docs/research/runs/next_tree/long_training/PLAN.md. "
          "Written by tools/full_size/longer.py; never changed once launched.")
 FIVE = O.AT[-1]         # its rounds
-# The three files. The discounts grow with the length up to four times, and stay there for eight: that is what the lab tested (told 100 million, run on to 200).
-AT = {"two": [O.AT[-2], FIVE, 2 * FIVE], "four": [FIVE, 2 * FIVE, 4 * FIVE], "eight": [2 * FIVE, 4 * FIVE, 8 * FIVE]}
-LINEAR = {n: [k * x for x in O.LINEAR] for n, k in (("two", 2), ("four", 4), ("eight", 4))}
+# The three files. The discounts grow with the four times, and stay there for eight: that is what the lab tested (told 100 million, run on to 200).
+AT = {"four": [FIVE, 2 * FIVE, 4 * FIVE], "eight": [2 * FIVE, 4 * FIVE, 8 * FIVE]}
+LINEAR = [4 * x for x in O.LINEAR]
 # Regrets are whole numbers in a unit, with a floor. big-tree's largest stood at 7.5% of the top after 1,438 million rounds, and the old floor (3.1 million big blinds) 1.9 times as
 # far down. After four times `five`'s rounds the largest would be about at that floor, and from there it costs strength. So: a unit four times as coarse, which costs
 # nothing, and the floor that it has room for, as ../docs/research/runs/trainer_hands/full_size/LONGER.md worked out and measured (parts 1 to 3).
 SCALE, FLOOR = 25.0, -80000000.0
 # The slowest speed with the saves, and without them in the first stretch; the machine's minute by which all training is over; the cap (PLAN.md, part 3).
-LIMITS = {("two", "flopturn"): (93000, 99000, 300, 10.00), ("four", "k200"): (106000, 113000, 500, 15.00), ("four", "flopturn"): (93000, 99000, 565, 17.00),
+LIMITS = {("four", "k200"): (106000, 113000, 500, 15.00), ("four", "flopturn"): (93000, 99000, 565, 17.00),
           ("eight", "k200"): (104000, 111000, 985, 28.00), ("eight", "flopturn"): (93500, 99500, 1090, 31.00)}
 FILES = 17              # GB: R4 and `five`, 5.9 and 11.0
 SEED, ATTACKER, OTHER = 1320101, 1320106, 1320107       # the training's, its matches the next four; fcpa6; off6. A dry run: 1320108 and 109
@@ -41,7 +41,7 @@ def form() -> dict:
 
 def limits(f: dict) -> tuple:
     if (f.get("length"), f.get("cards")) not in LIMITS or f["form"] != "five":
-        raise SystemExit("the longer training: `five`, two times with flopturn, or four or eight times with k200 or flopturn. Stop")
+        raise SystemExit("the longer training: `five`, four or eight times, with k200 or flopturn. Stop")
     return LIMITS[f["length"], f["cards"]]
 
 
@@ -77,7 +77,7 @@ def plan(f: Optional[dict] = None) -> dict:
     cfg["attack"]["seed"], cfg["attack"]["last"]["seed"] = ATTACKER, OTHER
     t = cfg["training"]
     t.update(at=list(at), max_iterations=at[-1], slowest=slowest, slowest_start=start, end_by=end_by)
-    t["trainer"]["spec"]["training"].update(seed=SEED, linear=list(LINEAR[f["length"]]), compact_scale=SCALE, regret_floor=FLOOR)
+    t["trainer"]["spec"]["training"].update(seed=SEED, linear=list(LINEAR), compact_scale=SCALE, regret_floor=FLOOR)
     return cfg
 
 
