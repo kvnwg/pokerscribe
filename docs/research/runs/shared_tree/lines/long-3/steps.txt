@@ -23,3 +23,16 @@
 2026-12-27T15:10:57Z amateur-through-3.jsonl done, 26 s
 2026-12-27T15:11:25Z learned-through-3.jsonl done, 28 s
 2026-12-27T15:11:25Z set 3 is whole through 100 million rounds
+2026-12-27T15:11:30Z train k200, 100 to 200
+2026-12-27T16:23:18Z train flopturn, 100 to 200
+2026-12-27T17:39:47Z five-b-end-3.jsonl done, 53 s
+2026-12-27T17:40:40Z in-b-end-3.jsonl done, 53 s
+2026-12-27T17:41:26Z five-third-end-3.jsonl done, 47 s
+2026-12-27T17:42:20Z in-third-end-3.jsonl done, 54 s
+2026-12-27T17:43:14Z five-lean-end-3.jsonl done, 54 s
+2026-12-27T17:44:10Z in-lean-end-3.jsonl done, 56 s
+2026-12-27T17:45:38Z folk-end-3.jsonl done, 88 s
+2026-12-27T17:45:46Z formula-end-3.jsonl done, 8 s
+2026-12-27T17:45:54Z amateur-end-3.jsonl done, 9 s
+2026-12-27T17:46:04Z learned-end-3.jsonl done, 9 s
+2026-12-27T17:46:04Z set 3 is through 200 million rounds
