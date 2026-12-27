@@ -352,6 +352,10 @@ impl council::File for Patched<dyn council::File> {
         self.file.draw(view, probs)
     }
 
+    fn under(&self, public: &PublicState<'_>) -> Option<&dyn council::File> {
+        self.patch.answers(public).map(|_| &*self.file)
+    }
+
     fn has_gaps(&self) -> bool {
         self.file.has_gaps()
     }

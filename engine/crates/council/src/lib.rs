@@ -80,6 +80,11 @@ pub trait File: Strategy + Send + Sync {
         probs.as_slice()[view.pick(&weights)].0
     }
 
+    /// The file under a patch, where the patch answers in its place. `None`: what is said here is the file's own, as with every file without a patch.
+    fn under(&self, _public: &PublicState<'_>) -> Option<&dyn File> {
+        None
+    }
+
     /// Whether there are hands and spots without a stored answer, so that [`File::unstored`] is worth asking.
     fn has_gaps(&self) -> bool {
         false

@@ -167,6 +167,27 @@ fn a_searcher_on_a_patched_file_plays_the_river_against_the_patched_hands() {
     }
 }
 
+/// `patch-open=plain` asks what the file says under the patch: only where the patch answers, and there it is the file's own answer.
+#[test]
+fn the_file_under_the_patch_is_told_where_the_patch_answers() {
+    let file = file();
+    let patched = Patched::<dyn council::File> { file: file.clone(), patch: patch(&file, thirds) };
+    let at = |line: &[u16]| after(line, &[]);
+    for (line, answers) in [(&RERAISED[..], true), (&RERAISED[..RERAISED.len() - 1], false), (&[][..], false)] {
+        let state = at(line);
+        let public = PublicState::new(&state);
+        let under = council::File::under(&patched, &public);
+        assert_eq!(under.is_some(), answers, "{line:?}");
+        let Some(under) = under else { continue };
+        for hand in hands(&[]) {
+            let mut said = ActionProbs::new();
+            under.action_probs(&public, hand, &mut said);
+            assert_eq!(said.as_slice().to_vec(), chances(&*file, &state, hand));
+        }
+        assert!(hands(&[]).iter().any(|&hand| chances(&patched, &state, hand) != chances(&*file, &state, hand)));
+    }
+}
+
 /// A council that asks nobody plays the file it stands on: with a patch, the patched one.
 #[test]
 fn a_council_stands_on_the_patched_file() {

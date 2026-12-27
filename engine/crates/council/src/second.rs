@@ -50,6 +50,8 @@ pub struct Played {
     pub second: bool,
     /// The council was open at one of our decisions: it could have changed a move.
     pub open: bool,
+    /// It started from the move of the file under a patch somewhere ([`crate::agent::Council::under`]).
+    pub under: bool,
     /// How many accounts were charged the council's price, and how many the second file's.
     pub charged: [u8; 2],
     /// What the accounts of the others booked, all together, in big blinds.

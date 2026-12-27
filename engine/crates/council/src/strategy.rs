@@ -29,6 +29,7 @@ use crate::fixed::{spot, Asked, Clock, Followed};
 use crate::notes::Notes;
 use crate::second::first_decision;
 use crate::spot::SEATS;
+use crate::File;
 
 /// Notes that stay as they are, for a test in which the attacker has a seat of its own.
 #[derive(Clone, Debug)]
@@ -200,10 +201,16 @@ impl Readable {
         second
     }
 
-    /// The home moves with `hand` at `s`, from the file that plays the hand, and their chances.
-    fn homes(&self, s: &State, second: bool, spot: u64, hand: [Card; 2], probs: &mut ActionProbs) -> Vec<(Action, f64)> {
+    /// The file whose moves are the home moves at `s`: the one that plays the hand, or the one under its patch ([`Council::under`]).
+    fn from(&self, s: &State) -> &dyn File {
+        let under = self.council.under(&PublicState::new(s), s, &self.known(s));
+        under.unwrap_or_else(|| self.council.file_of(self.takes_second(s)))
+    }
+
+    /// The home moves with `hand` at `s`, from this file, and their chances.
+    fn homes(&self, s: &State, file: &dyn File, spot: u64, hand: [Card; 2], probs: &mut ActionProbs) -> Vec<(Action, f64)> {
         probs.clear();
-        self.council.file_of(second).chances(&PublicState::new(s), hand, probs);
+        file.chances(&PublicState::new(s), hand, probs);
         match self.council.drawn(spot, hand, probs) {
             Some(home) => vec![(home, 1.0)],
             None => {
@@ -281,10 +288,10 @@ impl Readable {
                 answers.moves[at].1[hand] += chance;
             }
         };
-        let (board, second, mut probs) = (mask(s.board()), self.takes_second(s), ActionProbs::new());
+        let (board, file, mut probs) = (mask(s.board()), self.from(s), ActionProbs::new());
         let (mut places, mut hands, mut homes) = (vec![], vec![], vec![]);
         for (i, &hand) in Starts::get().hands.iter().enumerate().filter(|x| board & mask(x.1) == 0) {
-            let home = self.homes(s, second, spot, hand, &mut probs);
+            let home = self.homes(s, file, spot, hand, &mut probs);
             if answers.judged[i] {
                 places.push(i);
                 hands.push(hand);
@@ -342,7 +349,7 @@ impl Strategy for Readable {
         let mut moves: Vec<(Action, f64)> = match known {
             Some(answers) => answers.moves.iter().map(|x| (x.0, x.1[hand])).filter(|x| x.1 > 0.0).collect(),
             None => {
-                let homes = self.homes(&s, self.takes_second(&s), spot, hole, &mut ActionProbs::new());
+                let homes = self.homes(&s, self.from(&s), spot, hole, &mut ActionProbs::new());
                 let mut moves: Vec<(Action, f64)> = vec![];
                 // The same move for two of the file's: once, with both chances.
                 for (action, chance) in self.judge(&s, &[hole], vec![homes]).remove(0) {

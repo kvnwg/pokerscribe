@@ -316,6 +316,7 @@ dependencies = [
 name = "exam"
 version = "0.1.0"
 dependencies = [
+ "abr6",
  "abstract_game",
  "abstraction",
  "arena",

@@ -4,6 +4,8 @@
 
 **Status (04:41 UTC, 27 December): the same patch for the new file `five` (part 8) passes every question of its rule at the first asking.** Learners win 31 ± 13 from it after a million hands instead of 115 ± 8. **Under the council it costs about 1 bb/100 at two of the three weak tables** (-0.87 ± 0.32 and -1.03 ± 0.28), which the bar of 2 allows, but it isn't nothing. "What came out" in part 8.
 
+**In work since 04:50 UTC, 27 December: part 9**, whether the council may start from the plain file where it is open.
+
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
 **The question.** The outside bot's whole lead over our best file (1.23 ± 0.10 bb/100) comes from bet sizes that ours never learned, nearly all of it before the flop (`../exam/after2/RESULTS.md`, part `where`). A search for this case is built since 2 December: `pfsearch:FILE`, `engine/crates/search/src/table_preflop.rs`. Does it close the hole, how much of it, and at what cost?
@@ -729,6 +731,35 @@ Practice on `big-tree`'s patch: it was saved on the way, and the saved ones play
 | After the flop the file plays as it is | A patch of 15 MB instead of a new file | What `tiny-first` leaves | 1 |
 
 No choice here is known to cost more than 2 bb/100 at a group of players. The first row's cost isn't known. By the project's rule an unknown cost goes to the owner before a version with it is adopted, so it belongs into that question. **After the run:** a learner that may raise to many other sizes before the flop wins -11 ± 5 from the patched `five`, so whatever these few sizes cost, it didn't find a hole there. Under the council the patch as a whole costs about 1 at two weak kinds ("What came out"). If the learner still wins much, that is where to look.
+
+## Part 9. The plain file while the council is open
+
+*Asked for by the manager at 04:45 UTC, 27 December. The rule below was written and pushed before the first hand of its seeds.*
+
+**For a five-year-old:** our robot now has careful answers to very big raises. Careful is right against a clever player and a little too careful against a weak one. So: against somebody whom the robot already knows to be weak, may it forget the careful answers? And can a clever player use that, by acting weak first?
+
+**The question.** The patch for `five` costs 0.71 bb/100 at the three weak tables under the council (-0.22, -0.87 and -1.03, part 8). Where the council is open, everybody still in is surely unlike us and has paid. May the plain file's move take the place of the patch's there?
+
+### The switch
+
+- **`patch-open=plain`**, a word of the council's name, off unless named. In a spot where the patch would answer, and only if everybody still in is open by the gate and by the account, the council starts from the plain file's move. Shut, or with an account that is used up, the patch answers as today. The four kinds are asked on top as before.
+- **`patch-pays=X`**: such a hand costs the account X more for each council there may be, and the account must cover it before. Without the word 0.
+- Whoever reads the council from outside (an attacker) or from its chair (the thinker) reads the same thing. Tests: `engine/crates/council/tests/under.rs`, `engine/crates/search/tests/patched.rs` and `council_name.rs`.
+- **What the code says beforehand about its safety.** Our other councils are never open to us. So while one of them is still in, the patch stays, and only the last one against the attacker can change to the plain file. That is good. But the account books a move by what it is worth against the file *with* the patch. A very big raise is a present there, also in a hand in which the plain file answers it. So the account may stay full while somebody takes from us, and a price on top may not stop him.
+
+### The rule
+
+1. **Weak tables under the council:** `patch-open=plain` less the mended bot of today, the same fresh cards, by the forks: formula 60 tables of 300 hands, amateur 160, learned 120. The mean of the three at least 2.5 errors above 0, and none of them 2 errors below 0.
+2. **Safety, the question that decides.** Somebody acts weak (`small:1`) for 0, 10, 25 and 50 hands and then plays as the learners of a million hands do: the four policies of part 8 that learned against the plain `five`, frozen, against five of our bots, to the end of 300 hands. 0 is the learner who never acts. Over the session he wins at most **5 bb/100** more than from five mended bots, 2 errors counted (x + 2 e not above 5), for each of the four.
+3. **Among the outside bot:** the same two bots in one seat, not 2 errors below 0.
+
+**How question 2 is counted.** Sessions with five councils are slow (70 seconds each) and as loud as the learner is wild, so chips alone would need thousands of them. The gate and the account are settled before the hand's cards, so the figure splits in two:
+
+- **A, what the change can bring him at most:** he plays quick tables without a council against five patched files, and against five that answer from the plain file wherever they are alone against him (`last:` in `engine/crates/exam/examples/then_raises.rs`), the same cards. That is a council that is always open and always paid.
+- **B, how often it is open:** in sessions against five real councils with the switch, the share of those spots in which the plain file did answer, for each number of hands acted.
+- **The figure is A times B**, over the hands after he stopped acting. If A alone is under the line, B isn't needed. The chips of the slow sessions stand beside it.
+
+**The cheap look first** (seed 1,320,061): A from 4,000 sessions of 300 hands for each table. If the free form breaks the line by it and by B from a few sessions, that form is out, and questions 1 and 3 aren't played for it.
 
 ## Seeds
 

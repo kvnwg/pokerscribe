@@ -1381,6 +1381,14 @@
       "use": "The big-raise patch for the next file, five (docs/research/runs/preflop_search/README.md, part 8, next.sh, $0): 1,320,001 the practice hands that say which flops are asked for, 002 what those flops are worth, 003 the training, 004 a second training if it is wanted; the questions of the rule: 005 the weak tables, 006 the copies, 007 and 008 the outside bot and again, 009 the attacker, 010 the council, 011 to 018 the learners' trainings, 019 the hands that judge them; 020 practice, never counted. Registered before the file is there.",
       "registered_in": "docs/research/runs/preflop_search/README.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "patch-open",
+      "milestone": "later",
+      "seeds": [1320061, 1320080],
+      "use": "The patched file under the council, which starts from the plain file's move where it is open (docs/research/runs/preflop_search/README.md, part 9, $0): 1,320,061 the cheap look at whoever acts weak and then raises big, 062 the counted safety question, 063 the weak tables, 064 the outside bot, 065 to 070 repeats if they are wanted; 080 practice, never counted; the rest held.",
+      "registered_in": "docs/research/runs/preflop_search/README.md",
+      "date": "2026-12-27"
     }
   ]
 }

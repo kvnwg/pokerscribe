@@ -58,21 +58,22 @@ impl AsSeated {
 
     /// Our moves with each of `hands` at `s`, and their chances, and whether the council is open at `s`.
     fn judge(&self, s: &State, round: &State, hands: &[[Card; 2]]) -> (bool, Vec<Vec<(Action, f64)>>) {
+        let (n, us) = (s.num_players(), round.current_player().expect("our turn"));
+        // Seats of the turned hand are counted from the button on, the notes' places from the chair they are told from.
+        let known: Known = self.notes.as_ref().map_or([None; SEATS], |notes| notes.known(n, us));
+        let file = self.council.under(&PublicState::new(s), round, &known).unwrap_or(self.council.file());
         let mut probs = ActionProbs::new();
         let homes: Vec<Vec<(Action, f64)>> = hands
             .iter()
             .map(|&hand| {
                 probs.clear();
-                self.council.file().chances(&PublicState::new(s), hand, &mut probs);
+                file.chances(&PublicState::new(s), hand, &mut probs);
                 match self.council.drawn(spot(round), hand, &probs) {
                     Some(home) => vec![(home, 1.0)],
                     None => probs.as_slice().iter().copied().filter(|x| x.1 > 0.0).collect(),
                 }
             })
             .collect();
-        let (n, us) = (s.num_players(), round.current_player().expect("our turn"));
-        // Seats of the turned hand are counted from the button on, the notes' places from the chair they are told from.
-        let known: Known = self.notes.as_ref().map_or([None; SEATS], |notes| notes.known(n, us));
         let asked: Vec<Asked> = hands.iter().zip(&homes).map(|(&hand, x)| Asked { hand, homes: x.iter().map(|x| x.0).collect() }).collect();
         let mut followed = Followed::default();
         self.council.follow(&mut followed, round, &known);

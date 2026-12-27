@@ -77,4 +77,8 @@ impl File for Untold {
     fn draw(&self, view: &View<'_>, probs: &ActionProbs) -> Action {
         self.0.draw(view, probs)
     }
+
+    fn under(&self, public: &PublicState<'_>) -> Option<&dyn File> {
+        self.0.under(public)
+    }
 }
