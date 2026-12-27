@@ -8,3 +8,16 @@
 2026-12-27T12:28:36Z train the stranger lean
 2026-12-27T12:40:36Z train the stranger third
 2026-12-27T12:53:24Z no outside bot here: this set plays the other two strangers only (LONG.md, the rule)
+2026-12-27T12:53:26Z train k200, 25
+2026-12-27T13:16:44Z train flopturn, 25
+2026-12-27T13:41:11Z train k200, 50 to 100
+2026-12-27T15:18:04Z train flopturn, 50 to 100
+2026-12-27T16:50:07Z five-third-through-5.jsonl done, 137 s
+2026-12-27T16:52:46Z in-third-through-5.jsonl done, 159 s
+2026-12-27T16:55:48Z five-lean-through-5.jsonl done, 182 s
+2026-12-27T16:59:01Z in-lean-through-5.jsonl done, 193 s
+2026-12-27T17:03:52Z folk-through-5.jsonl done, 291 s
+2026-12-27T17:04:14Z formula-through-5.jsonl done, 23 s
+2026-12-27T17:04:42Z amateur-through-5.jsonl done, 28 s
+2026-12-27T17:05:09Z learned-through-5.jsonl done, 27 s
+2026-12-27T17:05:09Z set 5 is whole through 100 million rounds
