@@ -134,6 +134,8 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 
 - **Our best bot thinks on every street after the flop (`D`), since 26 December 2026** (its exam was read at 22:05 UTC, the owner's yes is of 12:53 UTC: if it passes its exam). It is `big-tree` with the safer council and two mends, and where the council is silent it works the hand out on the flop, the turn
   and the river before it moves (`runs/exam/thinker/FROZEN_EVERY_STREET.md`, the full name). **Over the bot that doesn't think +4.06 ± 0.15 bb/100 among four kinds of strong files, three of them strangers, and +1.33 ± 0.33 at the weak tables,** both attackers win less from it, and a perfect opponent finds no hole. Mostly half a second to a second a move after the flop, 4.4 at the longest, up to 1.9 GB of memory, four cores.
+- **The next file, `five`, passed its rented exam** (read on 27 December, 02:16 UTC, `runs/exam/fourth/RESULTS.md`), alone and with the council, and fails nothing: over `big-tree` +1.56 ± 0.13 among strong files, +1.59 ± 0.15 at the three strangers, +0.64 ± 0.14 at the weak tables. As a plain file it is level with the outside bot (-0.30 ± 0.30).
+  **It isn't in our best bot yet:** the exam of the whole new bot (`five`, council, thinking) plays on free machines until about 14:00 UTC on 27 December (`runs/exam/thinker/FIVE.md`), BR6 looks for holes in its tree until about 04:00 UTC, somebody tries to fool its notes (`claude/one-bot-1`), and the last word is the owner's.
 - **The bot that thinks on the river alone (`C`) passed the same evening** (21:30 UTC, `FROZEN_RIVER.md`): +2.04 ± 0.15 among strong files, +1.74 ± 0.17 at the three strangers alone, +0.33 ± 0.19 at the weak tables. `D` was held against it.
 - **What it is built on: `big-tree` with the safer council** (the owner's word, 25 December): our own bigger tree's file, +15.21 ± 0.54 over R4 at the weak tables and +0.56 ± 0.12 among strong files (third exam). The outside bot's file with the
   council passed too (second exam, +9.57 ± 0.32 and +0.85 ± 0.15) and stays a stranger at the exam's tables. The council brings +12.8 and +10.1 of the first figures.
@@ -166,6 +168,8 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 
 **The owner's yes of 26 December, 08:46 UTC ("lets do it"):** (1) the exam for a bot that thinks, on free machines at $0, with its nine rule lines: **played on ten machines from 10:42 to 13:28 UTC** (kit closed at 0a654b59c); the first page says "ready to adopt, strangers missing", and the verdict needs our two older strangers' tables. Whether the winner becomes the best bot
 stays his own decision; (2) locked copies of the exam's two older strangers in his private repository, about 75 cents to fetch: **waits for his Mac**, awake for half an hour. The exam's last word waits for them.
+
+**"Launch the exam" (26 December, 23:05 UTC) and "Download and check" (27 December, 02:16 UTC)**, his answers to two questions: the rented exam of `five` at $4.50 at the most (used up), and the download of its results with the hole check BR6 at $5.00 at the most if `five` passed (it plays).
 
 **His yes of 09:28 UTC to the tiny-bet fix** is carried out: in our best bot since 10:54 UTC (#424).
 
@@ -254,8 +258,8 @@ On the lab's tables, relatives sitting out, V2 is 7.9 ± 2.0 ahead of today's co
 
 ## Spend
 
-**About $94.1** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $27.2 of
-$170 so far.** Every paid run gets a line here: what, cap, actual cost.
+**About $98.2** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $31.3 of
+$170 so far.** The hole check of 27 December (about $2.71) comes on top. Every paid run gets a line here: what, cap, actual cost.
 
 | Run | Cap | Cost |
 | --- | --- | --- |
@@ -276,6 +280,9 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 | The small form of `big-tree`, fetched once for the locked copy (26 Dec) | | about $0.12 |
 | Our second stranger's file, 5.9 GB, sent out of the storage once (26 Dec, for the thinkers' exam) | $1 | about $0.71 |
 | **The full-size training of `five`** (26 Dec, `runs/next_tree/one_tree/`): whole, nothing broken | $6.50 | about $3.46 |
+| The small form of `five`, 0.75 GB, sent out of the storage once for the locked copy (26 Dec) | | about $0.09 |
+| **The fourth exam** (26 Dec, 23:06 UTC): `five` passes, alone and with the council | $4.50 | about $4 |
+| BR6 in `five`'s own tree (27 Dec, 02:22 UTC): plays | $5 | about $2.71 expected |
 
 ## Deadlines and loose ends
 
