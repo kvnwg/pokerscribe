@@ -8,3 +8,18 @@
 2026-12-27T12:02:57Z card tables k60s
 2026-12-27T12:05:12Z train the stranger lean
 2026-12-27T12:15:26Z train the stranger third
+2026-12-27T12:26:40Z train k200, 25
+2026-12-27T12:48:17Z train flopturn, 25
+2026-12-27T13:13:23Z train k200, 50 to 100
+2026-12-27T14:44:37Z train flopturn, 50 to 100
+2026-12-27T16:12:12Z five-b-through-4.jsonl done, 143 s
+2026-12-27T16:14:37Z in-b-through-4.jsonl done, 144 s
+2026-12-27T16:16:59Z five-third-through-4.jsonl done, 142 s
+2026-12-27T16:19:40Z in-third-through-4.jsonl done, 161 s
+2026-12-27T16:21:57Z five-lean-through-4.jsonl done, 137 s
+2026-12-27T16:24:23Z in-lean-through-4.jsonl done, 146 s
+2026-12-27T16:28:39Z folk-through-4.jsonl done, 256 s
+2026-12-27T16:28:59Z formula-through-4.jsonl done, 20 s
+2026-12-27T16:29:19Z amateur-through-4.jsonl done, 20 s
+2026-12-27T16:29:40Z learned-through-4.jsonl done, 21 s
+2026-12-27T16:29:40Z set 4 is whole through 100 million rounds
