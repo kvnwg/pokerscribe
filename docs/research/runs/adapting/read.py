@@ -69,22 +69,23 @@ def whole(folder):
 
 
 def thinks(folder):
-    """Rows come in blocks of sessions; a session that was played twice has to be the same."""
+    """Rows come in blocks of sessions, FILE-HANDS-FIRST*.csv; a session that was played twice has to be the same. today/: step T, the best bot of 27 December on the same cards."""
     won = defaultdict(dict)
-    for path in sorted(Path(folder).glob("thinks/*.csv")):
+    for path in sorted([*Path(folder).glob("thinks/*.csv"), *Path(folder).glob("today/today-*.csv")]):
         who, hands = path.stem.split("-")[:2]
         for r in csv.DictReader(open(path, newline="")):
             assert r["illegal"] == "0", f"{path}: an illegal move"
             row = {k: float(v) for k, v in r.items() if k not in ("session", "illegal")}
             assert won[who, int(hands)].setdefault(int(r["session"]), row) == row, f"{path}: session {r['session']} came out another"
     for hands in sorted({h for _, h in won}):
-        file, think = won["file", hands], won["think", hands]
-        assert file.keys() == think.keys(), "not the same sessions"
-        s = sorted(file)
-        print(f"after {hands:>10,} hands of learning: from five of the file {show(file[i]['learner'] for i in s)}, from five that think {show(think[i]['learner'] for i in s)}, "
-              f"difference {show([think[i]['learner'] - file[i]['learner'] for i in s])} ({len(s)} sessions)")
-        for part in ("before_flop", "checked_down", "flop", "turn", "river"):
-            print(f"    {part:12} file {show([file[i][part] for i in s])}, thinks {show([think[i][part] for i in s])}, difference {show([think[i][part] - file[i][part] for i in s])}")
+        five = {who: won[who, hands] for who in ("file", "think", "today") if (who, hands) in won}
+        s = sorted(five["file"])
+        assert all(sorted(x) == s for x in five.values()), "not the same sessions"
+        print(f"after {hands:>10,} hands of learning, {len(s)} sessions")
+        for part in ("learner", "before_flop", "checked_down", "flop", "turn", "river"):
+            line = [f"{who} {show([x[i][part] for i in s])}" for who, x in five.items()]
+            line += [f"{who} less {than} {show([five[who][i][part] - five[than][i][part] for i in s])}" for who, than in (("think", "file"), ("today", "file"), ("today", "think")) if who in five]
+            print(f"    {part:12} " + ", ".join(line))
 
 
 def people(paths):
