@@ -170,7 +170,7 @@ bots
 ```
 
 **One file more for our best bot, `big-raises.patch`, 15 MB, beside `strategy.bps`:** the mend for very big raises before the flop (`docs/research/runs/council/FROZEN_BIG_RAISES.md`).
-If it lies there, our bot plays with it, and the window says "Its mend for very big raises is in." Without it our bot plays all the same. It belongs to `big-tree` only: never put it beside another file.
+If it lies there, our bot plays with it, and the window says "Its mend for very big raises is in." Without it our bot plays all the same. Each of our files has its own (`docs/research/runs/exam/thinker/FROZEN_FIVE.md`): never put one file's mend beside another file.
 
 In the table's window: **Settings, Choose,** and pick `strategy.bps`. The table remembers it. A good place is a folder `bots` in your user folder. On the inside disk
 it opens and plays faster than from a USB stick.
@@ -184,13 +184,13 @@ On the command line, with the same names as everywhere in the engine:
 ```
 
 `FILE.bps?tables=FOLDER` is one of our files with its card groups, `plcp:FILE?tables=FOLDER` the outside bot's, and a whole `council:...` name
-is taken as it is, and so is a whole `both:COUNCIL|SEARCHER` name with `--against both`. `both` is our best bot, as frozen in `docs/research/runs/exam/thinker/FROZEN_EVERY_STREET.md`; `council` is the same without the thinking (`docs/research/runs/council/FROZEN_TINY_FIRST.md`). With `big-raises.patch` beside the file both play with it (`FROZEN_BIG_RAISES.md` there). A file is read from the
+is taken as it is, and so is a whole `both:COUNCIL|SEARCHER` name with `--against both`. `both` is our best bot, as frozen in `docs/research/runs/exam/thinker/FROZEN_FIVE.md` (with the file `five`; with `big-tree` it is the one before it, `FROZEN_EVERY_STREET.md` there); `council` is the same without the thinking (`docs/research/runs/council/FROZEN_TINY_FIRST.md`). With `big-raises.patch` beside the file both play with it (`FROZEN_BIG_RAISES.md` there). A file is read from the
 disk piece by piece, never loaded whole, so its size matters for the disk and not for the memory.
 
 ### Our full-size bot, in the small form
 
-Our best bot's file has 16.5 GB. **In the small form it has 0.99 GB, and not one answer changed** (`docs/research/runs/exam/after2/RESULTS.md`). It was made on 25 December 2026 and lies in
-the project's storage. The table plays either form.
+The file `big-tree` has 16.5 GB. **In the small form it has 0.99 GB, and not one answer changed** (`docs/research/runs/exam/after2/RESULTS.md`). It was made on 25 December 2026 and lies in
+the project's storage. The newer `five`, our best bot's file since 27 December, has 11 GB, and 0.75 GB in the small form. The table plays either form.
 
 **How to get it and play, step by step, on a Mac and on a PC: [PLAY_OUR_BEST_BOT.md](PLAY_OUR_BEST_BOT.md).**
 

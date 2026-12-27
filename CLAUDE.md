@@ -281,12 +281,13 @@ Rust engine as it does. README.md, "Checks", has the rest.
 The old rule-engine plan and what's shelved are under "Previous roadmap" in
 `docs/research/README.md`. Every phase's details are in `docs/research/experiments.md`.
 
-- **26 Dec 2026**: the fourth exam (`docs/research/runs/exam/fourth/RESULTS.md`): the next file, `five`, passes alone and with the council
-  (+1.56 ± 0.13 over `big-tree` among strong files, +0.64 ± 0.14 at weak tables). It isn't in our best bot yet: the exam of the whole new
-  bot (`docs/research/runs/exam/thinker/FIVE.md`), the check for holes in its tree and Kevin's yes come first.
+- **27 Dec 2026**: the exam of the whole new bot (`docs/research/runs/exam/thinker/RESULTS_FIVE.md`): the new file `five` with the council and the thinking passes,
+  +1.22 ± 0.18 over our best bot among strong files, about level at weak tables. It sat without its mend for very big raises, which costs 0.71 at weak tables. **Our best bot is this one since 27 Dec 2026, with its own mend** (Kevin's yes; `docs/research/runs/exam/thinker/FROZEN_FIVE.md` has its full name). The best bot of 26 Dec stands on `big-tree`; new files of ours are compared with `five`.
+- **26 Dec 2026**: the fourth exam (`docs/research/runs/exam/fourth/RESULTS.md`): `five` passes alone and with the council
+  (+1.56 ± 0.13 over `big-tree` among strong files, +0.64 ± 0.14 at weak tables). The check for holes in its tree found none (BR6 wins 4.37 more than from R+, 5 allowed).
 - **25 Dec 2026**: the third exam (`docs/research/runs/exam/next/RESULTS.md`): our own bigger tree's file (`big-tree`) passes alone
-  and with the safer council (+15.21 ± 0.54 over R4 at weak tables, the most so far). **Our best bot is `big-tree` with the safer
-  council** (Kevin, 25 Dec 2026: "Make ours the best bot"), and new files of ours are compared with `big-tree`, no longer with R4.
+  and with the safer council (+15.21 ± 0.54 over R4 at weak tables, the most so far). **Our best bot was `big-tree` with the safer
+  council from then until 27 Dec 2026** (Kevin, 25 Dec 2026: "Make ours the best bot"), and new files of ours were compared with it, no longer with R4.
   R+ stays the fixed file. BR6 in the new tree finds no hole (it wins 0.48 more than from R+, 5 allowed;
   `docs/research/runs/exam/after/RESULTS.md`). **Since 26 Dec 2026 it reads tiny bets with `tiny-first`, and answers
   very big raises before the flop with the mend `big-raises.patch`** (Kevin's yes to both, 26 Dec 2026;

@@ -253,6 +253,18 @@ def test_our_best_bot_is_the_one_that_passed_the_exam():
         bots.table("both", outside, random.Random(1))
 
 
+def test_our_best_bot_since_the_27th_is_the_new_file_with_the_same_council_and_thinking():
+    """The exam it passed, its frozen page and the app hold the same bot; the mend is in the page's first name and wasn't in the exam."""
+    kit = json.loads((ROOT / "docs/research/runs/exam/thinker/kit/settings-FIVE.json").read_text(encoding="utf-8"))
+    passed = kit["searchers"][kit["candidate"]]
+    assert (kit["file"], kit["patch"], kit["council"], f"read={kit['read']}", passed["search"]) == ("five", None, bots.COUNCIL, bots.READ, bots.SEARCH) and "rest" not in passed
+    page = (ROOT / "docs/research/runs/exam/thinker/FROZEN_FIVE.md").read_text(encoding="utf-8")
+    ours = f"{bots.READ}&map=1"
+    assert f"both:council:FILE?tables=DIR&{ours}&{bots.COUNCIL}|over:{bots.SEARCH}@blueprint:FILE?tables=DIR&{ours}\n" in page
+    assert bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").both + "\n" in page
+    assert kit["files"]["five"]["sha256"] in page and kit["files"]["five"]["made from"] in page
+
+
 def test_the_home_made_bot_is_found_with_its_card_groups(tmp_path, monkeypatch):
     monkeypatch.setenv("POKERSCRIBE_HOME", str(tmp_path / "Application Support"))
     assert bots.find()[0] is None

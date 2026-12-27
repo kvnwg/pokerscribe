@@ -5,6 +5,9 @@
 Nothing in the learning is new. Three things are counted differently here: the learning rate, the entropy and the exploring weight fall over the HANDS that the
 learner has, not over its decisions; its play is saved after given numbers of hands (policy-HANDS.json, for `abr6 eval`); and purse.jsonl says what it won or lost
 in all its hands so far, the explored ones too, because that is what learning costs. A stopped run goes on with the same command.
+
+For a slow bot (step U): --threads 4 asks it for four hands at once (other hands than with one thread, the same for any number above one; more than one needs the
+engine's binding of 27 December 2026). --start RUN/state.pt begins with what another learner of the same grid had learned, not with nothing.
 """
 import argparse
 import json
@@ -57,9 +60,9 @@ def update_size(hands):
     return next((n for most, n in HANDS_AN_UPDATE if hands <= most), spec.TABLE_FIX.episodes)
 
 
-def learn(against, tables, grid, hands, seed, out, points=(), episodes=None, lr=None, log=print):
-    cfg = spec.replace(spec.TABLE_FIX, episodes=episodes or update_size(hands), **({"lr": lr} if lr else {}))
-    target = train.TableTarget(against, grid, cfg, seed, tables=tables)
+def learn(against, tables, grid, hands, seed, out, points=(), episodes=None, lr=None, log=print, threads=1, start=None, entropy=None):
+    cfg = spec.replace(spec.TABLE_FIX, episodes=episodes or update_size(hands), **({"lr": lr} if lr else {}), **({"entropy": entropy} if entropy is not None else {}))
+    target = train.TableTarget(against, grid, cfg, seed, tables=tables, threads=threads)
     target.env = Purse(target.env)
     run = train.Run(target, cfg, seed, hands, hands, 100.0, out, log=log)
     os.makedirs(out, exist_ok=True)
@@ -69,7 +72,9 @@ def learn(against, tables, grid, hands, seed, out, points=(), episodes=None, lr=
     if os.path.exists(run.path("state.pt")):
         run.load(torch.load(run.path("state.pt"), weights_only=False))
     else:
-        train.write_json(run.path("manifest.json"), {**run.manifest(), "hands": hands, "points": points})
+        if start:
+            run.nets.load_state_dict(torch.load(start, weights_only=False)["nets"])
+        train.write_json(run.path("manifest.json"), {**run.manifest(), "hands": hands, "points": points, **({"start": str(start)} if start else {})})
         save(run, 0)
         run.save()
     saved = time.time()
@@ -113,5 +118,8 @@ if __name__ == "__main__":
     ap.add_argument("--episodes", type=int)
     ap.add_argument("--lr", type=float)
     ap.add_argument("--points", default="")
+    ap.add_argument("--threads", type=int, default=1)
+    ap.add_argument("--start")
+    ap.add_argument("--entropy", type=float)
     a = ap.parse_args()
-    learn(a.against, a.tables, a.grid, a.hands, a.seed, a.out, [int(p) for p in a.points.split(",") if p], a.episodes, a.lr)
+    learn(a.against, a.tables, a.grid, a.hands, a.seed, a.out, [int(p) for p in a.points.split(",") if p], a.episodes, a.lr, threads=a.threads, start=a.start, entropy=a.entropy)

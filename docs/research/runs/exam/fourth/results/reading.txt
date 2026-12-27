@@ -55,7 +55,13 @@ A clear win is z 2.5 in each test: yes. Also against strangers, z 2 over both: y
 
 ## Beside B0, the old rule engine (reported, it decides nothing)
 
-B0 hasn't sat all of these tables, so **nobody may say that this version beats weak players.**
+| New players every session | Hands | This version | B0 | This version minus B0 | |
+| --- | --- | --- | --- | --- | --- |
+| formula | 600,000 | +29.3 ± 1.1 | +30.1 ± 1.1 | -0.9 ± 1.2 |  |
+| amateur | 600,000 | +18.1 ± 1.3 | +22.8 ± 1.5 | -4.7 ± 1.5 | **behind** |
+| learned | 600,000 | +35.4 ± 1.3 | +37.1 ± 1.3 | -1.6 ± 1.4 |  |
+
+It isn't clearly ahead of B0 at formula, amateur, learned, so **nobody may say that it beats weak players.**
 
 ## The other seating: one strong file among five of it
 
@@ -137,7 +143,13 @@ A clear win is z 2.5 in each test: yes. Also against strangers, z 2 over both: y
 
 ## Beside B0, the old rule engine (reported, it decides nothing)
 
-B0 hasn't sat all of these tables, so **nobody may say that this version beats weak players.**
+| New players every session | Hands | This version | B0 | This version minus B0 | |
+| --- | --- | --- | --- | --- | --- |
+| formula | 600,000 | +44.9 ± 1.2 | +30.1 ± 1.1 | +14.8 ± 1.2 | ahead |
+| amateur | 600,000 | +33.3 ± 1.4 | +22.8 ± 1.5 | +10.4 ± 1.5 | ahead |
+| learned | 600,000 | +45.3 ± 1.3 | +37.1 ± 1.3 | +8.2 ± 1.4 | ahead |
+
+It is ahead of B0 at every kind of weak player.
 
 ## The other seating: one strong file among five of it
 
