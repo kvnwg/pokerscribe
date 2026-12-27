@@ -478,7 +478,7 @@ def test_the_configs_that_are_written(tmp_path, monkeypatch):
     for cfg in (trial, second, version):
         J.check_config(copy.deepcopy(cfg))
         assert {r["bad"] for r in cfg["rows"].values() if r.get("bad")} == set(R.MUST_CATCH)
-        assert set(cfg["strangers"]) and cfg["fixed"] == "r-plus" and cfg["best"] == ("big-tree" if cfg is version else "r-plus")
+        assert set(cfg["strangers"]) and cfg["fixed"] == "r-plus" and cfg["best"] == ("five" if cfg is version else "r-plus")
         assert cfg["known"]["mean"] == "+0.00" and cfg["known"]["se"] == "1.27"
         # The two full-size strangers that the exam needs sit at a version's exam only.
         assert R.full_strangers(cfg) == (["outside", "second"] if cfg is version else [])

@@ -10,11 +10,13 @@ the finer cards, say. So the results say nothing about any full-size file. Tunin
 
 ``job``: the outside bot's file has 28 GB, more than a free container's disk. Its small copy (docs/research/runs/outside_bot/SMALL.md) gives the same answer everywhere, so it
 lies in its place, with its own checksum. The download itself ran at every exam since the second and isn't tested here."""
+import importlib.util
 import os
 import sys
 
-sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import prepare  # noqa: E402
+_spec = importlib.util.spec_from_file_location("exam_fifth_prepare", os.path.join(os.path.dirname(os.path.abspath(__file__)), "prepare.py"))
+prepare = importlib.util.module_from_spec(_spec)    # type: ignore[arg-type]
+_spec.loader.exec_module(prepare)                   # type: ignore[union-attr]
 
 J, MC = prepare.J, prepare.MC
 small = prepare.load("exam_fifth_small", "..", "fourth", "dry_run.py")      # a copy of its own
