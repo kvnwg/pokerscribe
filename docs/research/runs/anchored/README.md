@@ -3,7 +3,7 @@
 **Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). Question 2 is answered (08:25 UTC). The same rule on all three streets, D, won its own test (10:09 UTC, `full/README.md`): +3.50 ± 0.37 among five of the outside bot, 1.90 ± 0.39 more than C. **A is out, B is chosen** (23:52 UTC, "A and B: the choice"): A loses to weak players, B at heat 4 is ahead of the plain file at all six tables. On fresh cards B holds at the table that decides (27 December, 00:46 UTC): +1.39 ± 0.10 more than today's search, where +1 is asked for. The five other tables and the attackers are playing. This machine has played its shares of C's and D's exams and of their last pages. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
 per 100 hands).
 
-*This branch stands on main (242b9a527) since 10:23 UTC: main's engine as it is, and on top only two measuring tools, `forks --detail 1` and `truth ... told`. The bots play the same with it (practice mark ce0ac6116b03), but the folder `engine/` has another number (ab839baf0), so rows of the exam must all come from one commit, before or after this one is taken in. All rows of C and D were played with commit 6f799905d or its forerunners.*
+*This branch's folder `engine/` is that of `claude/cheaper-safety-1` at d2c4cd9fd since 27 December, 03:00 UTC, and on top only `anchor=` for the flop and the turn. Every older name plays the same with it (practice mark ce0ac6116b03), but the folder has another number, so rows of the exam must all come from one commit. All rows of C and D were played with commit 6f799905d or its forerunners, A's and B's with the folder ab839baf0.*
 
 ## In very plain words
 
@@ -146,6 +146,50 @@ Heat 4 of B against today's search on the same rivers: +1.11 ± 0.14 at the outs
 | Today's search, told the others' true hands | +5.29 ± 0.21 | +4.40 ± 0.14 |
 
 B wins **0.31 ± 0.09 more than C** on the same rivers. C's own verdict stays as it was read on its own seed (+0.88 ± 0.10): it isn't judged a second time by these hands. A yes for B still needs the five other tables and both attackers.
+
+## B on every street (the plan, written on 27 December at 03:00 UTC, before any counted hand)
+
+In very plain words: B is good on the last card. Our best bot also thinks on the two streets before it, and there it still thinks the older way. Should it think B's way there too?
+
+**What is built.** `anchor=HEAT` now also works on the flop, and on a turn that stops at the river card (`engine/crates/search/src/flop/near.rs`). The rounds are the river's: file x e^(value / heat) against the mean of the values so far, a price of heat times the distance from the file at each own decision,
+and a stop when half of what both could still win, prices taken off, is under `stop=`. Off unless named.
+
+| Name | Flop and turn | River |
+| --- | --- | --- |
+| `D`, today's best bot | `known=0.01` | `known=0.01` |
+| **`river`**: `D` with `&anchor=4&floor=0.0001` | `known=0.01` | B |
+| **`every`**: the same without `known=0.01` | B | B |
+
+- **B's leaves need nothing else.** Behind a leaf the look ahead lets both play the file, and there the price is 0, so nothing has to be taken off a leaf's value. The other player still picks among his four ways to play on, as in `D`, and pays nothing for the pick: it is there so that the search doesn't trust its leaves too far, it isn't a move.
+- **`known=0.01` doesn't stay beside B,** because B on the river was chosen and confirmed without it. The low floor does its work: a move that the file never makes is dear. In one name together, `known=` is the flop's and the turn's, `anchor=` the river's.
+- **No new heat.** 4 big blinds, as on the river.
+- **What it may cost:** the flop's pots are small beside 4 big blinds, so B stays very near the file there, and what `D` wins on the flop by going further may be lost. That is what the row at `outside` asks.
+
+**Checked before any row:**
+
+| Check | |
+| --- | --- |
+| Old names play as before | D's practice hands give the mark of all machines (`ce0ac6116b03`). `D`, `C`, `D2` and river B give the same values digit for digit as this branch's engine of yesterday, 80 hands each |
+| On a river the new solver and the river's own, which is tested against counts by hand, find the same play | at heats of 0.2, 1 and 4 big blinds, within 0.005 wherever hands come; the measure of what is left to win agrees to 5 digits |
+| A very large heat is the file, a small one is near the ordinary solve | flop, turn and river, with and without picks at the leaves |
+| Beside `known=` it is the river's alone | flop and turn digit for digit those of `known=0.01` |
+| All tests of `search` and `exam` | 506 pass, none fails (14 slow ones run on demand, as before) |
+
+**How it is measured.** `forks` with two bots in one chair (`more:every than river`), both under the best bot's council, word for word as it sat its exam (`../exam/thinker/FROZEN_EVERY_STREET.md`, without the mend for very big raises): the same hands, both asked at every decision, and each difference priced by playing on, with our own cards and
+the others' averaged (`--ways all`). Pots under 40 big blinds at the flop are looked at less often and count for more; nothing on average. Program: `programs/every.sh`.
+
+| Row | Seed | Hands | Its error will be about |
+| --- | --- | --- | --- |
+| `outside`: among five of the outside bot | 1,319,471 | 14,000 sessions of 20 | 0.15 to 0.2 |
+| `formula`, `amateur`, `learned` | 1,319,472 to 474 | sessions of 300, their number is written here before they are opened | |
+| `fcpa6`, `wide-t`: the attacker alone among five of each | 1,319,475 and 476 | the same | |
+
+**The rule, the manager's, word for word:** at `outside` B on every street at least 2.5 errors ahead of D with B on the river alone; no weak kind 2 errors behind (with the council on top as in the best bot); the attackers fcpa6 and wide-t win no more by 2 errors. If flop and turn don't win: B on the river alone goes into the next version.
+
+- Read once: `outside` first, when it is whole. If it fails, the answer is no and the other rows aren't played, which can't make a yes easier. The weak kinds and the attackers are read when all five are whole.
+- `odd` must be 0 everywhere.
+- **What it can't see:** a gain under about 0.4 at `outside`. A "no" then means "not shown", and the bot with B on the river alone is the safer choice anyway.
+- Practice for time and spread, never counted: seed 1,319,480, 8,240 hands at `outside`, 3,600 at each weak kind, and the attackers. Its gains were on the screen in the first 320 hands and say nothing (outside +1 ± 4); of the others only time and spread were looked at.
 
 ## Answer 4: attackers
 
@@ -331,5 +375,5 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
 
 ## Seeds
 
-Block 1,319,431 to 1,319,480, "anchored", in `../../seeds.json`. The rows' seeds stand above; 1,319,461 to 1,319,470 are for practice and speed and are never counted; the rest is held. The weak players come from the exam's tuning range (1,316,700). The stranger's training uses the search road's own seeds
+Block 1,319,431 to 1,319,480, "anchored", in `../../seeds.json`. The rows' seeds stand above; 1,319,461 to 1,319,470 and 1,319,480 are for practice and speed and are never counted; the rest is held. The weak players come from the exam's tuning range (1,316,700). The stranger's training uses the search road's own seeds
 (1,318,913 and 1,318,914), so that it is the same kind of file as in that test.

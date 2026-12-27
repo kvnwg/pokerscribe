@@ -32,8 +32,10 @@
 //!   hand, and each of those may walk away at the river's start with the most it could win against the strategy. River only. With `known=`
 //!   beside it the promise is the solve's, before its rare moves are taken out;
 //! - `odd=all`: after any raise of the others only that it was a raise is read;
-//! - `step=HEAT`, `anchor=HEAT`: near the file ([`crate::anchor`]), a step from it or a solve that pays for leaving it. HEAT in big
-//!   blinds, or `5%` of the pot. `floor=SHARE`: the least the file's chance of a move counts as (default 0.01). River only;
+//! - `step=HEAT`, `anchor=HEAT`: near the file ([`crate::anchor`]), a step from it (river only) or a solve that pays for leaving it, on every
+//!   searched street (a turn needs `live-turn=` for it). HEAT in big blinds, or `5%` of the pot at the street's start. `floor=SHARE`: the least the
+//!   file's chance of a move counts as (default 0.01). **With `known=` beside it** each has its streets: the river is the anchor's (or the step's),
+//!   the flop and the turn are `known=`'s;
 //! - `known=SHARE`: the solve as ever, but a move that the file makes more rarely than this with the hand isn't played, and its share goes
 //!   to the hand's other moves. On every searched street;
 //! - `only=raises`, `only=rest`: `known=` holds for bets and raises alone, or for checks, calls and folds alone; `at=SPOTS`: it holds only where the
@@ -116,6 +118,8 @@ pub struct Named {
     pub told: Option<String>,
     /// Play near the file, when it is asked for ([`crate::anchor`]).
     pub near: Option<Near>,
+    /// The river's own way to stay near it, when it has another one than the streets before.
+    pub near_river: Option<Near>,
     /// The menu, when one is named.
     pub menu: Option<String>,
     /// The strategy's own name.
@@ -127,7 +131,7 @@ impl Named {
     pub fn parse(rest: &str) -> Result<Named, String> {
         let (options, base) = rest.split_once('@').ok_or("over:OPTIONS@NAME, NAME the strategy to search on")?;
         let (mut streets, mut settings, mut menu, mut seen) = (None, SixSettings::gate().two, None, Vec::new());
-        let (mut guess, mut told, mut near, mut least, mut rule) = (Guess::default(), None, None, None, None::<Rule>);
+        let (mut guess, mut told, mut priced, mut known, mut least, mut rule) = (Guess::default(), None, None, None, None, None::<Rule>);
         for option in options.split('&') {
             let (key, value) = option.split_once('=').ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
             if seen.contains(&key) {
@@ -170,15 +174,11 @@ impl Named {
                 "safe" => guess.safe = Some(value.parse().map_err(|_| format!("safe={value}: a share, such as 0.5"))?),
                 "step" | "anchor" => {
                     let way = if key == "step" { Way::Step } else { Way::Solve };
-                    if near.replace(Near::parse(way, value).map_err(|e| format!("{key}={e}"))?).is_some() {
-                        return Err("step=, anchor= or known=, one of them".into());
+                    if priced.replace(Near::parse(way, value).map_err(|e| format!("{key}={e}"))?).is_some() {
+                        return Err("step= or anchor=, one of them".into());
                     }
                 }
-                "known" => {
-                    if near.replace(Near::known(value).map_err(|e| format!("known={e}"))?).is_some() {
-                        return Err("step=, anchor= or known=, one of them".into());
-                    }
-                }
+                "known" => known = Some(Near::known(value).map_err(|e| format!("known={e}"))?),
                 "floor" => {
                     let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 0.2);
                     least = Some(share.ok_or(format!("floor={value}: a share, such as 0.01"))?);
@@ -199,18 +199,28 @@ impl Named {
         }
         let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
         guess.check(&settings, turn)?;
-        match (&mut near, least) {
-            (Some(near), Some(least)) if near.way != Way::Known => near.floor = least,
-            (_, Some(_)) => return Err("floor= goes with step= or anchor=".into()),
+        match (&mut priced, least) {
+            (Some(near), Some(least)) => near.floor = least,
+            (None, Some(_)) => return Err("floor= goes with step= or anchor=".into()),
             _ => {}
         }
-        match (&mut near, rule) {
-            (Some(near), Some(rule)) if near.way == Way::Known => near.rule = rule,
-            (_, Some(_)) => return Err("only=, at= and upto= go with known=".into()),
+        match (&mut known, rule) {
+            (Some(near), Some(rule)) => near.rule = rule,
+            (None, Some(_)) => return Err("only=, at= and upto= go with known=".into()),
             _ => {}
         }
-        if near.is_some_and(|n| n.way != Way::Known && (guess.safe.is_some() || flop || turn)) {
-            return Err("step= and anchor= are for streets=river, and neither goes with safe=".into());
+        if priced.is_some() && guess.safe.is_some() {
+            return Err("step= and anchor= don't go with safe=".into());
+        }
+        let (near, near_river) = match (priced, known) {
+            (Some(_), Some(_)) if !flop && !turn => return Err("step=, anchor= or known=, one of them on one street".into()),
+            (Some(priced), Some(known)) => (Some(known), Some(priced)),
+            (priced, known) => (priced.or(known), None),
+        };
+        match near.map(|n| n.way) {
+            Some(Way::Step) if flop || turn => return Err("step= is for the river: with streets before it, known= has to say how those are played".into()),
+            Some(Way::Solve) if turn && settings.live_turn.is_none() => return Err("anchor= on the turn needs live-turn=".into()),
+            _ => {}
         }
         if flop != settings.live.is_some() || settings.live_turn.is_some() && !turn {
             return Err("live= goes with a searched flop, which needs it, and live-turn= with a searched turn".into());
@@ -218,7 +228,7 @@ impl Named {
         if told.is_some() && (settings.guesses() || guess != Guess::default()) {
             return Err("told= is in place of a guess: no blind=, odd= or safe= beside it".into());
         }
-        Ok(Named { flop, turn, settings, guess, told, near, menu, base: base.to_string() })
+        Ok(Named { flop, turn, settings, guess, told, near, near_river, menu, base: base.to_string() })
     }
 }
 
@@ -259,6 +269,7 @@ pub struct Over<S: ?Sized> {
     settings: Settings,
     guess: Guess,
     near: Option<Near>,
+    near_river: Option<Near>,
     limit: Limit,
     turn: bool,
     /// Works out what the ends of a flop are worth, and of a turn that stops at the river card ([`Over::looking_on`]).
@@ -285,7 +296,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
         let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
-        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, usual: None, caches: Mutex::new(caches), asked: Default::default() })
+        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, near_river: None, limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, usual: None, caches: Mutex::new(caches), asked: Default::default() })
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
@@ -321,6 +332,17 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         self
     }
 
+    /// The same, staying near it on the river in another way than on the streets before, if `near` says so.
+    pub fn staying_on_the_river(mut self, near: Option<Near>) -> Over<S> {
+        self.near_river = near;
+        self
+    }
+
+    /// How it stays near the strategy on `street`.
+    fn near_on(&self, street: Street) -> Option<Near> {
+        self.near_river.filter(|_| street == Street::River).or(self.near)
+    }
+
     /// Another searcher on the same strategy, with the same menus and reader, and the settings and the guess of `named`. Its
     /// `base` is not looked at.
     pub fn other(&self, named: &Named) -> Result<Over<S>, String> {
@@ -331,7 +353,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return Err("told= isn't for another searcher on the same strategy".into());
         }
         let other = Over::new(Arc::clone(&self.base), Arc::clone(&self.menus), named.settings.clone(), self.limit, named.turn)?;
-        Over { reader: self.reader.clone(), leaves: self.leaves.clone(), near: named.near, ..other }.guessing(named.guess)
+        Over { reader: self.reader.clone(), leaves: self.leaves.clone(), near: named.near, near_river: named.near_river, ..other }.guessing(named.guess)
     }
 
     /// The same searcher again, with nothing remembered, for looking at **one** river. With `given` its solves start from
@@ -346,6 +368,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             // Who is given the hands guesses nothing, and needs no safeguard.
             guess: if given.is_some() { Guess::default() } else { self.guess },
             near: self.near,
+            near_river: self.near_river,
             limit: self.limit,
             turn: self.turn && given.is_none(),
             leaves: self.leaves.clone().filter(|_| given.is_none()),
@@ -646,13 +669,13 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         bounded.keep[1 - player] = Some(&every);
                     }
                     let read = |t: &StreetTree, id: usize, c: &[usize]| self.read_rows(t, &inputs.extras, id, c);
-                    bounded.anchor = self.near.filter(|n| n.way != Way::Known).map(|near| {
+                    bounded.anchor = self.near_on(street).filter(|n| n.way != Way::Known).map(|near| {
                         let heat = near.chips(start_state.pot() as f64, start_state.big_blind() as f64);
                         Anchor { way: near.way, heat, floor: near.floor, file: &read }
                     });
                     match self.solve(street, &inputs, bounded) {
                         Ok(mut s) => {
-                            if let Some(Near { floor, rule, .. }) = self.near.filter(|n| n.way == Way::Known) {
+                            if let Some(Near { floor, rule, .. }) = self.near_on(street).filter(|n| n.way == Way::Known) {
                                 self.keep_known(&mut s, &inputs, floor, rule);
                             }
                             Arc::new(s)
@@ -938,6 +961,19 @@ mod tests {
         assert!(Named::parse("streets=turn+river&anchor=1@call").is_err());
         let all = Named::parse("streets=flop+turn+river&live=98/16/s60&blind=0.2&known=0.01@call").unwrap();
         assert_eq!((all.flop, all.turn, all.near.unwrap().way), (true, true, Way::Known));
+        assert_eq!(all.near_river, None);
+        // With the flop and the turn searched: `anchor=` alone is every street's, beside `known=` it is the river's.
+        let every = |x: &str| Named::parse(&format!("streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&blind=0.2&{x}@call")).map(|n| (n.near, n.near_river));
+        let anchor = Near { way: Way::Solve, heat: 4.0, of_pot: false, floor: 0.0001, rule: Rule::default() };
+        assert_eq!(every("anchor=4&floor=0.0001"), Ok((Some(anchor), None)));
+        assert_eq!(every("known=0.01&anchor=4&floor=0.0001"), Ok((near("known=0.01").unwrap(), Some(anchor))));
+        assert_eq!(every("floor=0.0001&anchor=4&known=0.01"), every("known=0.01&anchor=4&floor=0.0001"));
+        assert_eq!(every("known=0.01&only=raises&step=1").unwrap().0.unwrap().rule.only, Only::Raises);
+        for bad in ["step=1", "anchor=4&step=1&known=0.01", "anchor=4&safe=0.5", "floor=0.01", "known=0.01&floor=0.01", "anchor=4&only=raises"] {
+            assert!(every(bad).is_err(), "{bad}");
+        }
+        assert!(Named::parse("streets=turn+river&live-turn=48/400/s200&anchor=1@call").is_ok());
+        assert!(Named::parse("streets=turn+river&known=0.01&anchor=1@call").is_ok());
         let all = Named::parse("streets=river&odd=all@call").unwrap().guess;
         assert_eq!(all, Guess { any_raise: true, every_raise: true, ..Guess::default() });
     }

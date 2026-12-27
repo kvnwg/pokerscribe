@@ -230,7 +230,7 @@ pub fn solve(game: &Game, mut file: Vec<Vec<f64>>, heat: f64, floor: f64, most: 
 }
 
 /// A row with every chance at least `least`, adding up to 1 again.
-fn raise_to(row: &mut [f64], least: f64) {
+pub(crate) fn raise_to(row: &mut [f64], least: f64) {
     let mut total = 0.0;
     row.iter_mut().for_each(|p| {
         *p = p.max(least);
@@ -277,7 +277,7 @@ fn look_on(game: &Game, file: &[Vec<f64>], me: usize, heat: f64, floor: f64, id:
 
 /// e to the power of every number of `x`, none above 0 by more than a little. Written so that the compiler does several at once;
 /// right to about 1 part in 10^10, and 0 below -700.
-fn exps(x: &mut [f64]) {
+pub(crate) fn exps(x: &mut [f64]) {
     const SHIFT: f64 = 6_755_399_441_055_744.0;
     const HI: f64 = 0.693_147_180_369_123_8;
     const LO: f64 = 1.908_214_929_270_587_7e-10;

@@ -479,6 +479,61 @@ fn moves_the_file_hardly_makes_are_left_out_on_every_street() {
     }
 }
 
+/// `anchor=` on the flop, the turn and the river: at a large heat it is the file, at a small one it is far from it. Beside `known=` it is the
+/// river's alone: the flop and the turn are played as with `known=` alone, digit for digit, and the river as with `anchor=` alone.
+#[test]
+fn a_price_on_leaving_the_file_holds_on_every_street_or_on_the_river_alone() {
+    let bp = Arc::new(blueprint());
+    let over = |near: &str| {
+        let named = Named::parse(&format!("streets=flop+turn+river&blind=0.2&live=98/2/c40&live-turn=48/8/c40&iters=300/1000&{near}@x")).unwrap();
+        let menus = Arc::new(bp.game().menus().clone());
+        let over = Over::new(Arc::clone(&bp), menus, named.settings, Limit::default(), named.turn).unwrap().read_by(bp.clone()).looking_on(bp.clone());
+        over.staying(named.near).staying_on_the_river(named.near_river)
+    };
+    let hands = |over: &Over<TableBlueprint<Category>>, cards: usize| {
+        let state = deal(cards);
+        let public = PublicState::new(&state);
+        let free = |hole: &[Card; 2]| !state.board().iter().any(|b| hole.contains(b));
+        let play = |hole| {
+            let mut out = lbr::ActionProbs::new();
+            lbr::Strategy::action_probs(over, &public, hole, &mut out);
+            assert!((out.total() - 1.0).abs() < 1e-5);
+            out
+        };
+        (0..1326).step_by(11).map(combo_cards).filter(free).map(play).collect::<Vec<_>>()
+    };
+    let file = |cards: usize| {
+        let state = deal(cards);
+        let public = PublicState::new(&state);
+        let of = |hole| {
+            let mut out = lbr::ActionProbs::new();
+            lbr::Strategy::action_probs(&*bp, &public, hole, &mut out);
+            out
+        };
+        (0..1326).step_by(11).map(combo_cards).filter(|h| !state.board().iter().any(|b| h.contains(b))).map(of).collect::<Vec<_>>()
+    };
+    let apart = |a: &[lbr::ActionProbs], b: &[lbr::ActionProbs]| {
+        let one = |(a, b): (&lbr::ActionProbs, &lbr::ActionProbs)| a.as_slice().iter().map(|&(m, p)| (p - b.prob(m)).abs()).fold(0.0, f64::max);
+        a.iter().zip(b).map(one).fold(0.0, f64::max)
+    };
+    let (known, both) = (over("known=0.01"), over("known=0.01&anchor=1&floor=0.0001"));
+    let (cold, hot, alone) = (over("anchor=1000000000&floor=0.000000001"), over("anchor=0.2&floor=0.0001"), over("anchor=1&floor=0.0001"));
+    for cards in [3, 4, 5] {
+        let (file, cold, hot) = (file(cards), hands(&cold, cards), hands(&hot, cards));
+        let (still, moved) = (apart(&cold, &file), apart(&hot, &file));
+        println!("{cards} cards: {still:.6} from the file at a large heat, {moved:.3} at a small one");
+        assert!(still < 1e-3 && moved > 0.2, "{cards} cards: {still} {moved}");
+        let (known, both) = (hands(&known, cards), hands(&both, cards));
+        assert_eq!(known == both, cards < 5, "{cards} cards");
+        assert_ne!(hands(&alone, cards), known, "{cards} cards");
+    }
+    // One solve a street and none cut short: the file plays the few hands alone that can't be here.
+    for over in [&known, &both, &cold, &hot, &alone] {
+        let counts = over.counts();
+        assert!(counts.solves == 3 && counts.searched > 9 * counts.left, "{counts:?}");
+    }
+}
+
 #[test]
 fn search_over_a_strategy_works_its_leaf_values_out_as_the_files_own_searcher_does() {
     let bp = Arc::new(blueprint());

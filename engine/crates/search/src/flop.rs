@@ -42,6 +42,9 @@ use crate::street::{Kind, StreetTree};
 use nlhe::Card;
 pub use subgame::Play;
 
+mod near;
+pub use near::{solve_near, Price};
+
 const ALPHA: f64 = 1.5;
 const BETA: f64 = 0.0;
 const GAMMA: f64 = 2.0;
@@ -246,6 +249,8 @@ pub struct Solver<'a> {
     /// (reservoir sampling: iteration `t` replaces the one kept with chance `1 / t`).
     harvest_seed: Option<u64>,
     harvested: Option<Harvest>,
+    /// A price on leaving the file ([`Solver::priced`]). Then the decisions learn there and not in `data`.
+    price: Option<near::Priced>,
     /// Tests only: the table leaves valued as before their pairs were side by side (a
     /// table per pair, read one at a time), the reference the layout is checked against.
     #[cfg(test)]
@@ -529,6 +534,7 @@ impl<'a> Solver<'a> {
             parallel: false,
             harvest_seed: None,
             harvested: None,
+            price: None,
             #[cfg(test)]
             by_pair: None,
         };
@@ -958,15 +964,24 @@ impl<'a> Solver<'a> {
                 sigma.node[id].clone_from(f);
                 continue;
             }
+            if let Some(price) = &self.price {
+                sigma.node[id] = price.rows(id, actions.len(), average);
+                continue;
+            }
             let mut rows = mixed(&self.data[id], actions.len(), average);
             if let Some((q, fixed)) = p.restricted_at(id) {
                 mix_in(q, fixed, &mut rows);
             }
             sigma.node[id] = rows;
         }
+        self.picks_of(player, average, sigma);
+    }
+
+    /// The picks of one player at the leaves, put into `sigma`.
+    fn picks_of(&self, player: usize, average: bool, sigma: &mut Sigma) {
         for (d, to) in self.leaf[player].iter().zip(&mut sigma.leaf[player]) {
             if !d.regret.is_empty() {
-                *to = mixed(d, p.choices[player], average);
+                *to = mixed(d, self.p.choices[player], average);
             }
         }
     }
@@ -1189,47 +1204,13 @@ impl<'a> Solver<'a> {
         let reach = self.reaches(sigma);
         let n = p.combos[player].len();
         let (mut values, lane_values) = self.terminal_values(player, sigma, &reach);
-        let it = self.iterations as f64;
-        let (keep_pos, keep_neg) = if it > 1.0 {
-            let (a, b) = ((it - 1.0).powf(ALPHA), (it - 1.0).powf(BETA));
-            (a / (a + 1.0), b / (b + 1.0))
-        } else {
-            (1.0, 1.0)
-        };
+        let (keep_pos, keep_neg) = self.keeps();
         let weight = t.powf(GAMMA);
         for id in (0..nodes.len()).rev() {
             let frozen = p.frozen.get(id).and_then(|f| f.as_ref()).is_some();
             match &nodes[id].kind {
-                Kind::End if !lane_values[id].is_empty() => {
-                    // The player's pick of a continuation strategy.
-                    let lv = &lane_values[id];
-                    let s = &sigma.leaf[player][id];
-                    let k = p.choices[player];
-                    let mut v = vec![0.0; n];
-                    for (h, x) in v.iter_mut().enumerate() {
-                        *x = match mode {
-                            // The picks are never restricted.
-                            Mode::Best | Mode::Held => {
-                                (0..k).map(|l| lv[l * n + h]).fold(f64::MIN, f64::max)
-                            }
-                            Mode::Update => (0..k).map(|l| s[h * k + l] * lv[l * n + h]).sum(),
-                        };
-                    }
-                    if mode == Mode::Update {
-                        let own = &reach[player][id];
-                        let d = &mut self.leaf[player][id];
-                        for h in 0..n {
-                            for l in 0..k {
-                                let i = h * k + l;
-                                d.sum[i] += weight * own[h] * s[i];
-                                let r = d.regret[i];
-                                d.regret[i] = r * if r > 0.0 { keep_pos } else { keep_neg }
-                                    + (lv[l * n + h] - v[h]);
-                            }
-                        }
-                    }
-                    values[id] = v;
-                }
+                // The player's pick of a continuation strategy.
+                Kind::End if !lane_values[id].is_empty() => values[id] = self.pick(player, id, &lane_values[id], sigma, &reach, mode, weight),
                 Kind::Decision {
                     player: actor,
                     children,
@@ -1319,8 +1300,52 @@ impl<'a> Solver<'a> {
         std::mem::take(&mut values[0])
     }
 
+    /// What each hand of `player` wins at leaf `id` with its picks there, `lv` the picks' values by pick, then hand. [`Mode::Update`] learns, its
+    /// round counting `weight` in the average.
+    #[allow(clippy::too_many_arguments)]
+    fn pick(&mut self, player: usize, id: usize, lv: &[f64], sigma: &Sigma, reach: &[Vec<Reach>; 2], mode: Mode, weight: f64) -> Vec<f64> {
+        let (n, k) = (self.p.combos[player].len(), self.p.choices[player]);
+        let s = &sigma.leaf[player][id];
+        let mut v = vec![0.0; n];
+        for (h, x) in v.iter_mut().enumerate() {
+            *x = match mode {
+                // The picks are never restricted.
+                Mode::Best | Mode::Held => (0..k).map(|l| lv[l * n + h]).fold(f64::MIN, f64::max),
+                Mode::Update => (0..k).map(|l| s[h * k + l] * lv[l * n + h]).sum(),
+            };
+        }
+        if mode == Mode::Update {
+            let (keep_pos, keep_neg) = self.keeps();
+            let own = &reach[player][id];
+            let d = &mut self.leaf[player][id];
+            for h in 0..n {
+                for l in 0..k {
+                    let i = h * k + l;
+                    d.sum[i] += weight * own[h] * s[i];
+                    let r = d.regret[i];
+                    d.regret[i] = r * if r > 0.0 { keep_pos } else { keep_neg } + (lv[l * n + h] - v[h]);
+                }
+            }
+        }
+        v
+    }
+
+    /// How much of the regrets over 0, and of those under it, this iteration keeps.
+    fn keeps(&self) -> (f64, f64) {
+        let it = self.iterations as f64;
+        if it > 1.0 {
+            let (a, b) = ((it - 1.0).powf(ALPHA), (it - 1.0).powf(BETA));
+            (a / (a + 1.0), b / (b + 1.0))
+        } else {
+            (1.0, 1.0)
+        }
+    }
+
     /// One iteration: out of position, then in position against the new strategy.
     pub fn iterate(&mut self) {
+        if self.price.is_some() {
+            return self.iterate_near();
+        }
         self.iterations += 1;
         let t = self.iterations as f64;
         let mut sigma = self.now.take().unwrap_or_else(|| self.strategies(false));
@@ -1508,6 +1533,9 @@ impl<'a> Solver<'a> {
     /// the restrictions. What a free opponent could take is
     /// [`Solver::unrestricted_exploitability_of`].
     pub fn exploitability_of(&mut self, sigma: &Sigma) -> f64 {
+        if self.price.is_some() {
+            return self.gap_near(sigma);
+        }
         let mode = if self.p.has_restriction() {
             Mode::Held
         } else {
@@ -1704,13 +1732,13 @@ mod tests {
         out
     }
 
-    struct Setup {
-        tree: StreetTree,
-        combos: [Vec<usize>; 2],
+    pub(super) struct Setup {
+        pub tree: StreetTree,
+        pub combos: [Vec<usize>; 2],
         equity: Equity,
     }
 
-    fn setup() -> Setup {
+    pub(super) fn setup() -> Setup {
         let flop = [c("Kh"), c("7d"), c("2c")];
         let dead = card_mask(&flop);
         let tree = StreetTree::build(&hand(&[]), &Menus::standard(), &[]);
@@ -1724,11 +1752,11 @@ mod tests {
     }
 
     /// The table of a pair of picks (`c0` out of position, `c1` in position).
-    type Table<'a> = &'a dyn Fn(usize, usize) -> Vec<f64>;
+    pub(super) type Table<'a> = &'a dyn Fn(usize, usize) -> Vec<f64>;
 
     /// The setup's flop, each player picking among `choices` at the leaves: valued by
     /// `table` (one bucket per combo), or checked down.
-    fn problem<'a>(s: &'a Setup, choices: [usize; 2], table: Option<Table<'_>>) -> Problem<'a> {
+    pub(super) fn problem<'a>(s: &'a Setup, choices: [usize; 2], table: Option<Table<'_>>) -> Problem<'a> {
         let n = [s.combos[0].len(), s.combos[1].len()];
         let leaves = s
             .tree
@@ -1763,7 +1791,7 @@ mod tests {
     }
 
     /// The equity, plus `bonus(c0, c1)` to the out-of-position share.
-    fn equity_table<'a>(
+    pub(super) fn equity_table<'a>(
         s: &'a Setup,
         bonus: impl Fn(usize, usize) -> f64 + 'a,
     ) -> impl Fn(usize, usize) -> Vec<f64> + 'a {
