@@ -59,6 +59,14 @@ cd ~/pokerscribe && ./run_mac.sh --play
 
 **The mend for very big raises (new, 26 December 2026).** Our bot used to answer a raise to 6 blinds as if it were one to 2 and a half. Now it has learned answers for that, in one small file more: `big-raises.patch`, 15 MB. It has to lie in `bots`, `big-tree`, beside `strategy.bps`. It is a piece of our bot, so it isn't in this public repository: **ask Claude in the chat, and it puts the file there.** Do steps 1 and 2 again first. When it is in, the table says so at the top: "Its mend for very big raises is in." Without it our bot plays as before. For a PC: copy the folder `big-tree` once more, or only this one file.
 
+**A stronger file (new, 27 December 2026).** Our best bot stands on a new strategy file now, `five`, 0.75 GB. The steps above still bring the one before it, `big-tree`. The new file isn't in this public repository: **ask Claude in the chat, and it puts the file and its own `big-raises.patch` into `bots`, `five`.** Then do steps 1 and 2 again and start once with this line:
+
+```
+cd ~/pokerscribe && ./run_mac.sh --play --against both --bot ~/bots/five/strategy.bps
+```
+
+Each file has its own mend: never copy `big-raises.patch` from one of the two folders into the other.
+
 ## On a PC with Windows
 
 First do step 3 on the Mac. Steps 1, 2 and 4 there aren't needed for the PC.
