@@ -551,3 +551,7 @@ My 144 sessions (12 of each of the 12 kinds, commit c931057dc) against the autho
 Only the clocks differ (seconds in all, seconds of thinking, seconds of play-outs). The rows stand in another order where several sessions play at once. I looked at whether they agree and at the times, at no result.
 
 Core seconds a hand here: five of `big-tree` 0.29, formula 0.37, amateur 0.34, learned 0.32, the other seating 0.69, fcpa6 0.46, wide-T 2.08, the people who bet the least 0.30, today's best among five of `big-tree` 0.22 and at the formula table 0.33.
+
+## The practice for the next exam (`NEXT.md`): this is the second machine (27 December, 11:40 UTC)
+
+Both lines of "The practice" play here from commit dc1bc4557, 4 sessions of each of the seven kinds, on seeds that never count. The rows go to `kit/rows-practice-NEXT/` on this branch, and I compare them with claude/exam-thinker-1's when both are there.
