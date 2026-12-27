@@ -21,3 +21,14 @@
 2026-12-27T16:50:20Z amateur-through-7.jsonl done, 19 s
 2026-12-27T16:50:42Z learned-through-7.jsonl done, 21 s
 2026-12-27T16:50:42Z set 7 is whole through 100 million rounds
+2026-12-27T16:50:47Z train k200, 100 to 200
+2026-12-27T17:57:08Z train flopturn, 100 to 200
+2026-12-27T19:16:41Z five-third-end-7.jsonl done, 42 s
+2026-12-27T19:17:33Z in-third-end-7.jsonl done, 52 s
+2026-12-27T19:18:24Z five-lean-end-7.jsonl done, 51 s
+2026-12-27T19:19:17Z in-lean-end-7.jsonl done, 53 s
+2026-12-27T19:20:54Z folk-end-7.jsonl done, 97 s
+2026-12-27T19:21:01Z formula-end-7.jsonl done, 7 s
+2026-12-27T19:21:10Z amateur-end-7.jsonl done, 8 s
+2026-12-27T19:21:18Z learned-end-7.jsonl done, 8 s
+2026-12-27T19:21:18Z set 7 is through 200 million rounds
