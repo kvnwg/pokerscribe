@@ -191,7 +191,8 @@ The bot is letter for letter the candidate in `kit/settings-FIVE.json` at c93105
 # first the instrument itself on this file, with the known bad bot: minutes
 export MACHINE=1/1 READ=never-all-in+near-all-in+tiny-first FILE=~/bots/five/strategy.bps CARDS=~/bots/k200
 CHECK=1 NAME=five-cut2 SEED=1319949 NUMBERS=100 bash docs/research/runs/exam/thinker/holes/run.sh river
-CHECK=1 NAME=five-cut2 SEED=1319950 bash docs/research/runs/exam/thinker/holes/run.sh gain
+CHECK=1 NAME=five-cut2 SEED=1319949 bash docs/research/runs/exam/thinker/holes/run.sh gain       # it takes 1,319,950 by itself
+python3 docs/research/runs/exam/thinker/holes/known_bad.py five-cut2 # says FOUND, or stops
 # then the bot: the same command goes on after a stop
 WORD=five-D bash docs/research/runs/exam/thinker/holes/candidate.sh
 python3 docs/research/runs/exam/thinker/holes/candidate.py five-D-tiny
