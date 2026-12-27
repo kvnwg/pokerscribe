@@ -91,7 +91,7 @@
   },
   "guess-safe": {
    "what": "Nobody can fool the bot that thinks with the council's guess on the last card (the safety test is read)",
-   "happened": null
+   "happened": "2026-12-27"
   }
  },
  "items": [
@@ -429,11 +429,11 @@
    "name": "council-guess-with-known",
    "worth": "big",
    "what": "Search that takes the council's guess of a weak player's hand, beside the rule against rare moves",
-   "figure": "yes on the last card (26 December, 22:07 UTC): +0.24 ± 0.03 over the five weak kinds, no kind behind. On the flop and the turn no, narrowly (27 December, 00:40 UTC): +0.18 ± 0.08, 2.3 errors where 2.5 were asked. The last card alone is in the test whether somebody can fool it, about 03:30 UTC",
-   "where": "docs/research/runs/council_guess/README.md on claude/cheaper-safety-1",
-   "state": "running",
+   "figure": "yes on the last card (26 December, 22:07 UTC): +0.24 ± 0.03 over five kinds of weak player, none behind; the true hands would bring +0.68. On the flop and the turn no, narrowly (27 December, 00:40 UTC: +0.18 ± 0.08, 2.3 errors where 2.5 were asked), so the last card alone stays. Somebody who fakes a weak player gets nothing more from it (03:11 UTC: -0.006 ± 0.029 and +0.014 ± 0.021 big blinds a hand, passed). Ready for the next exam of a bot that thinks, as both:hands=posterior@river:",
+   "where": "docs/research/runs/council_guess/README.md",
+   "state": "done",
    "waits_for": [],
-   "who": "claude/cheaper-safety-1 and claude/one-bot-1"
+   "who": "read on 26 and 27 December, claude/cheaper-safety-1 and claude/one-bot-1"
   },
   {
    "name": "council-river",

@@ -63,6 +63,18 @@ With the council on top (1.08 million hands a kind): `formula` +45.6 ± 0.9, `am
 
 **It plays since 27 December, 02:22 UTC,** on one rented machine, about 93 minutes and $2.71, at most $5.00 (the owner's word: "Download and check"). The bar was written before: BR6 wins at most 5 more from `five` in its tree than from R+ in R+'s, 2.5 errors included. The kit: `../../next_tree/one_tree/holes/`. If it finds a hole, the owner hears it first, and `five` doesn't become our best bot.
 
+## B0 beside it: with the council clearly ahead everywhere
+
+B0, our old rule engine, in the same seat on the same cards, both tests together, 600,000 hands a kind. $0, on a free container, no illegal move. It decides nothing.
+
+| | `five` with the council | B0 | Minus B0 | `five` alone minus B0 |
+| --- | --- | --- | --- | --- |
+| `formula` | +44.9 ± 1.2 | +30.1 ± 1.1 | **+14.8 ± 1.2** | -0.9 ± 1.2 |
+| `amateur` | +33.3 ± 1.4 | +22.8 ± 1.5 | **+10.4 ± 1.5** | -4.7 ± 1.5 |
+| `learned` | +45.3 ± 1.3 | +37.1 ± 1.3 | **+8.2 ± 1.4** | -1.6 ± 1.4 |
+
+By the exam's own rule the words "it beats weak players" need a clear lead over B0 at all three kinds. `five` with the council has it, as `big-tree` with the council had it. The file alone doesn't: at the amateurs it is still behind B0.
+
 ## Can the exam be trusted?
 
 Yes. It checked itself on the same run:
@@ -82,4 +94,4 @@ The page was made twice, on the owner's computer and from the uploaded files on 
 
 One rented c4a-highcpu-64 on Spot. Launched on 26 December, 23:06 UTC, from main `57efe4a46`, with the owner's word "Launch the exam". Read once on 27 December, 02:16 UTC. **About $4, at most the $4.50 that were allowed** (the exact minutes weren't read). The machine and its disk are gone. Judging seeds 1,316,722 to 1,316,724 are used up.
 
-The ledger lines are in `docs/research/exam_ledger.csv`. `results/raw.tar.xz` holds all 117 small result files, every session of every table (sha256 `09a7806b...`), `results/reading.txt` the page that the exam's own program prints from them, `results/exam-fourth.json` the exam's settings.
+The ledger lines are in `docs/research/exam_ledger.csv`. `results/raw.tar.xz` holds all 117 small result files, every session of every table (sha256 `09a7806b...`), `results/b0.tar.xz` B0's, `results/reading.txt` the page that the exam's own program prints from both, `results/exam-fourth.json` the exam's settings.

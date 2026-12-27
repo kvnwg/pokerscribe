@@ -13396,7 +13396,9 @@ wherever the council is open. 200 sessions of 300 hands at each of five tables, 
 - **More doubt alone** (35% "anything" in place of 20%) wins +0.12 ± 0.02 there, nothing at `formula` and `amateur`. The council's guess is 0.12 ± 0.03 better than that.
 - **On the flop and the turn: no, narrowly** (read once on 27 December, 00:40 UTC, 1,700 sessions, fresh cards): +0.18 ± 0.08, 2.3 errors where 2.5 were asked; `formula` +0.33 ± 0.20, `amateur` +0.46 ± 0.12, `learned` -0.22 ± 0.17, `gut` +0.00 ± 0.26,
   `folk` +0.34 ± 0.11; among five strong strangers +0.00 ± 0.03. The error was foreseen at 0.045: eight practice sessions a table had shown too few big pots. By the rule written beforehand the guess stays on the last card alone.
-- **Next:** an attacker who fools the notes, against that form. Until it has said yes no bot has the word.
+- **Safety: passed** (read once on 27 December, 03:11 UTC, 40 sets of fooled notes for each attacker). With the guess on the last card he wins -0.006 ± 0.029 big blinds a hand more with `trap6` and +0.014 ± 0.021 with `fcpa6`, on open hands only: at most +0.4 bb/100
+  over a session, 5 allowed. The three lines of `runs/one_bot/FOOLED.md` hold too.
+- **Next:** the word can sit in the next exam of a bot that thinks (`both:hands=posterior@river:`). Until an exam says yes no bot has it.
 
 ## The outside bot's file against single real people: the safer council adds 16, B0 still wins more (25 Dec 2026, $0)
 
