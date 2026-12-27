@@ -5,12 +5,12 @@
 - **What it is:** the tree of our best bot's file, `five`, trained four times as long (3.27 billion rounds), with today's 200 card groups or with finer ones. The lab says which, or neither.
 - **What it costs:** about $11 to $12, at the most **$15** (200 groups) or **$17** (finer cards). With its exam and its check for holes at the most $24.50 or $32. All of the audit's plan stands at about $33.70 of $170.
 - **What we'd get:** _the lab's two figures and the exam's chance go here._
-- **What could go wrong:** **at full size longer practice has disappointed once already** (part 1). Then we have paid about $15 with its exam for a file that isn't adopted.
+- **What could go wrong:** **at full size longer practice has shown no gain once already** (part 1). Then we have paid about $15 with its exam for a file that isn't adopted.
 - **When:** about 7 hours on one rented machine that switches itself off.
 
 ## 1. WATCH: two things that the paper costs didn't know
 
-**The one time we measured a longer training at full size, it brought little.** `big-tree` got better beside R4 by about +0.1 from its first hour to its second (0.8 of a doubling). Its own page then said about four more hours: "Don't buy", +0.15 as the best guess (`../../trainer_hands/full_size/LONGER.md`). The small lab had said +0.61 a doubling. That was measured among files that sort cards alike, so it isn't the last word. But the exam's chance in `LONG.md` takes a quarter off the lab's lead, and here far more than a quarter went missing.
+**The one time we measured a longer training at full size, nothing more could be seen after 818 million rounds,** and that is just what `five` has had. `big-tree` beside R4: +0.40 ± 0.14 after 409 million rounds, +0.76 ± 0.14 after 818, +0.64 ± 0.14 after 1,438 (`../../trainer_hands/full_size/RESULTS.md`). The last stretch brought -0.12 ± 0.20 where training alone should have brought +0.23 to +0.38. Its page then advised against four more hours (`LONGER.md` there). It is a warning and no proof: R4 sorts cards as `big-tree` does, so that match may not show a gain that strangers would. But the exam's chance in `LONG.md` takes only a quarter off the lab's lead, and here all of it was missing.
 
 **There is a direct test, for about $0.45.** `five` left two earlier files in the bucket, after 204 and 409 million rounds. Played beside the last one (818 million) against the exam's strangers on the same cards, they say what two doublings brought at full size. The program for it exists (`../../trainer_hands/full_size/longer/four_files.py`, written for `big-tree`; it needs these three names). **I advise it before the $15 or $17:** if the last doubling brought less than about +0.3 among strangers, two more can hardly bring the +0.65 that the exam needs with 200 groups. It is the manager's to decide, and any rented step needs its own word.
 
