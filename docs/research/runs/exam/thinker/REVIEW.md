@@ -554,4 +554,6 @@ Core seconds a hand here: five of `big-tree` 0.29, formula 0.37, amateur 0.34, l
 
 ## The practice for the next exam (`NEXT.md`): this is the second machine (27 December, 11:40 UTC)
 
-Both lines of "The practice" play here from commit dc1bc4557, 4 sessions of each of the seven kinds, on seeds that never count. The rows go to `kit/rows-practice-NEXT/` on this branch, and I compare them with claude/exam-thinker-1's when both are there.
+Both lines of "The practice" play here from commit dc1bc4557, 4 sessions of each of the seven kinds, on seeds that never count. The rows are in `kit/rows-practice-NEXT/` on this branch.
+
+**The two machines agree to the last digit (13:25 UTC):** all 28 sessions, single hands included, and the same commit, engine, settings and files in every head. Only the clocks differ. Compared by a program of my own.
