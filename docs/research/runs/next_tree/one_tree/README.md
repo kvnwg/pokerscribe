@@ -19,7 +19,7 @@
 
 **Its first minutes were as they should be** (20:15 UTC): 65,900,904,448 bytes written first (65.3 to 66.0 billion were asked for), 157,291 rounds a second (85,000 is the least), 38 to 40 seconds for a save.
 
-**A TREE AFTER `five`, FIRST LOOK: MIXED (01:57 UTC, 27 December, $0). THIS MACHINE GOES ON WITH A SECOND PAIR OF TRAININGS UNTIL ABOUT 09:00 UTC AND GIVES WAY TO ANY JOB OF YOURS.** [`../after_five/README.md`](../after_five/README.md)
+**A TREE AFTER `five`, FIRST LOOK: MIXED (01:57 UTC, 27 December, $0). THIS MACHINE GOES ON WITH A SECOND PAIR OF TRAININGS UNTIL ABOUT 09:45 UTC (STARTED AGAIN AT 03:15 AFTER A RESTART OF THE MACHINE) AND GIVES WAY TO ANY JOB OF YOURS.** [`../after_five/README.md`](../after_five/README.md)
 
 - **Counted:** more bet sizes in pots of three or more players would make the tree two to four times as big and hardly help. Five sizes instead of three on the turn and river in pots of two cost only 19% more places.
 - **Played, one pair of trainings with 60 card groups:** that tree is +0.53 ± 0.24 ahead at the weak tables and -0.31 ± 0.22 behind among strong strangers. By the rule written before, that is a yes by a hair, and only for a second pair. I expect a no. It changes nothing about `five`, its exam or the money.
