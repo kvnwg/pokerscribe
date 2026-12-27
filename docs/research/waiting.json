@@ -343,7 +343,7 @@
    "name": "quick-bot",
    "worth": "big",
    "what": "What the one-week bot does better than ours, and whether its way of describing a hand gives a better file with more training",
-   "figure": "no for our file, complete (26 December, 21:05 UTC): of the quick bot's lead at the weak tables one part comes from dropping rare moves and the rest from loose practice players, and both let the attacker with ordinary bets win far more. Our own file may drop moves under 5% almost for free, and it brings almost nothing (23:23 UTC). One side still plays: a trained attacker against that form, on claude/quick-bot-1",
+   "figure": "no for our file, complete (27 December, 02:36 UTC): of the quick bot's lead at the weak tables one part comes from dropping rare moves and the rest from loose practice players, and both let the attacker with ordinary bets win far more. A trained attacker with any bets wins 21.87 ± 4.02 more from our file without its moves under 20%, 10.82 ± 5.80 more under 5%, 2.33 ± 2.06 under 3%. So also not in the council, unless somebody who fakes an amateur is tested first; worth about 1, better left",
    "where": "docs/research/runs/quick_bot/README.md",
    "state": "done",
    "waits_for": []
