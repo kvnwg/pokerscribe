@@ -1,0 +1,10 @@
+2026-12-27T11:50:20Z set 4 starts: 4 cores, 15 GB, 29G of disk free
+2026-12-27T11:50:20Z build the trainer
+2026-12-27T11:51:29Z build the players
+2026-12-27T11:54:45Z found the outside bot: /root/search-road/B/B-small.plcp
+2026-12-27T11:54:45Z found the card tables k200: /root/search-road/k200
+2026-12-27T11:54:45Z not here: flopturn, k60s, lean, third
+2026-12-27T11:54:45Z card tables flopturn
+2026-12-27T12:02:57Z card tables k60s
+2026-12-27T12:05:12Z train the stranger lean
+2026-12-27T12:15:26Z train the stranger third
