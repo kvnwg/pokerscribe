@@ -8,3 +8,18 @@
 2026-12-27T12:17:54Z found the card tables k60s: /root/shared-tree-lab/tables/k60s
 2026-12-27T12:17:54Z not here: flopturn
 2026-12-27T12:17:54Z card tables flopturn
+2026-12-27T12:27:22Z train k200, 25
+2026-12-27T12:51:00Z train flopturn, 25
+2026-12-27T13:15:56Z train k200, 50 to 100
+2026-12-27T14:44:06Z train flopturn, 50 to 100
+2026-12-27T16:21:30Z five-b-through-6.jsonl done, 220 s
+2026-12-27T16:23:53Z in-b-through-6.jsonl done, 143 s
+2026-12-27T16:26:09Z five-third-through-6.jsonl done, 136 s
+2026-12-27T16:28:51Z in-third-through-6.jsonl done, 162 s
+2026-12-27T16:31:27Z five-lean-through-6.jsonl done, 155 s
+2026-12-27T16:34:04Z in-lean-through-6.jsonl done, 158 s
+2026-12-27T16:38:15Z folk-through-6.jsonl done, 250 s
+2026-12-27T16:38:35Z formula-through-6.jsonl done, 20 s
+2026-12-27T16:38:57Z amateur-through-6.jsonl done, 22 s
+2026-12-27T16:39:21Z learned-through-6.jsonl done, 24 s
+2026-12-27T16:39:21Z set 6 is whole through 100 million rounds
