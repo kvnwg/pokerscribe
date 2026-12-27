@@ -53,7 +53,7 @@ def chosen(cfg, word=None):
     mine = words(cfg).get(cfg["candidate"]) if isinstance(cfg["candidate"], str) else None
     if mine:
         n = {k: math.ceil(x / cfg["session"]) for k, x in sizes(mine).items()}
-        cfg.update(sessions={**cfg["sessions"], **n, "tiny": n["weak"], "amateur": 2 * n["weak"]}, seconds=mine["seconds"])
+        cfg.update(sessions={"tiny": n["weak"], **cfg["sessions"], **n, "amateur": 2 * n["weak"]}, seconds=mine["seconds"])
     return cfg
 
 
@@ -102,6 +102,9 @@ def parts(cfg, small=None):
     add("check-weak", kind="check", table=cfg["weak"][0], sessions=cfg["sessions"]["chips"])
     # Beside the exam: ordinary people who bet one big blind after the flop instead of checking. The verdict doesn't look at it.
     add("tiny", kind="beside", table="folk:tiny", sessions=cfg["sessions"]["tiny"])
+    # The next version's exam (../NEXT.md) counts its bot's lead directly, both bots in one chair. Here that count stands beside the two counts of before, for a lead that is known to be there.
+    if cfg.get("direct"):
+        add("check-direct", kind="direct", table=cfg["direct"]["checked at"], sessions=cfg["sessions"]["direct"])
     # The first sessions of two parts once more, on another machine: every figure must come out the same, digit for digit.
     for name in cfg["again"]:
         sessions = cfg["sessions"]["again"]
@@ -137,6 +140,9 @@ def names_of(cfg, part):
     candidate with one word more for its council (``second``)."""
     if part.get("best"):        # the thinkers that may be today's best, each beside its file with the council
         return ["council", *["both", "rival"][:len(cfg["best"]["words"])], "same"]
+    if cfg.get("direct"):       # ``more``: what the new version wins more than today's best, counted in one chair. That count can't seat five of each, so there both sit by themselves.
+        return {"attack": ["both"] + ["council"] * (cfg.get("patch") == "everybody"), "check": ["thinker"], "direct": ["more", "rival", "council"], "beside": ["council", "more", "same"],
+                "alone": ["council", "both", "rival", "same", "cut"]}.get(part["kind"], ["council", "more", "same", "cut"])
     rival = ["rival"] * bool(cfg.get("rival"))
     # The second candidate sits right behind the first: what the first has thought about, it needn't. An attacker is a stranger to the council, so there it would be the first once more.
     more = ["second"] * bool(cfg.get("second")) + ["still"] * (cfg.get("patch") == "candidate")
@@ -203,7 +209,9 @@ def command(cfg, part, first, count, seeds, program, threads):
     def thinks(has, word, more=""):
         """The same with that word's search under it. The search stands on the same file: what it takes the others to hold comes from the patch too, where that answers."""
         search, rests = searcher({**cfg, "candidate": word})
-        return f"both:{rests}{council(has, more)}|over:{search}@" + (f"patched:blueprint:{file}|{patch}" if has else f"blueprint:{file}")
+        guess = words(cfg)[word].get("guess")       # the council's guess of the others' hands, for the search: on which streets
+        more = words(cfg)[word].get("council", "") + more       # what this bot's council has more than today's
+        return f"both:{rests}" + (f"hands={guess}:" if guess else "") + f"{council(has, more)}|over:{search}@" + (f"patched:blueprint:{file}|{patch}" if has else f"blueprint:{file}")
 
     mine, all_ = cfg["candidate"], who == "everybody"
     bots = {"council": council(all_), "both": thinks(who, mine), "still": council(who), "same": "same", "cut": f"cut:{council(all_)}", "thinker": f"player:think:{file}"}
@@ -213,20 +221,24 @@ def command(cfg, part, first, count, seeds, program, threads):
         bots.update({arm: thinks(all_, word) for arm, word in zip(("both", "rival"), cfg["best"]["words"])})
     if cfg.get("second"):
         bots["second"] = thinks(who, mine, "&" + second(cfg))
+    if cfg.get("direct"):
+        bots["more"] = f"more:{bots['rival']} than {bots['council']}" if part["kind"] == "direct" else f"more:{bots['both']} than {bots['rival']}"
     given = t in cfg["weak"] or part["kind"] in ("attack", "beside")
     who = t if given else "same" if t in ("copies", mine_) else \
         "plcp:{}?tables={}".format(*place_of(cfg, t)) if place_of(cfg, t)[0].endswith(".plcp") else "blueprint:" + at(t)
     table = who if given else ("lone:" if part["kind"] == "alone" else "strong:") + who
     ways = cfg["ways"].get("weak" if t in cfg["weak"] else "strong" if part["kind"] == "check" else part["kind"])
     whole = [] if part["kind"] == "check" else ["--whole-from", cfg["whole_from"]]
-    each = ["--each", "no"] if part["kind"] == "check" else []
+    each = ["--each", "no"] if part["kind"] in ("check", "direct") else []
+    # On the last card a move is the whole pot or nothing. Two bots in one chair are held against each other there over every hand of both, instead of by one hand played on (../NEXT.md).
+    rivers = ["--rivers", cfg["rivers"]] if cfg.get("rivers") and "more" in names_of(cfg, part) else []
     # What fcpa6 plays before the flop: today's best file's play, in both halves of his figure, unless "his" names another file.
     his = ["--his", "blueprint:{}?read={}&map=1".format(place_of(cfg, cfg["his"])[0], cfg["read"])] if t == "fcpa6" and cfg["his"] else []
     pairs = 100 if part["kind"] in ("check", "attack") else cfg["pairs"]
     players = seeds["people"] if part["kind"] == "beside" else seeds["players"][part["test"] - 1]
     return [str(x) for x in [program, "--plain", "blueprint:" + file, "--arms", ",".join(bots[n] for n in names_of(cfg, part)), "--table", table,
                              "--players", players, "--seed", seeds["deals"] + (part["place"] % 4 if practice() else part["place"]), "--hands", part["hands"],
-                             "--first", first, "--count", count, "--pairs", pairs, "--ways", ways, "--threads", threads, *whole, *each, *his]]
+                             "--first", first, "--count", count, "--pairs", pairs, "--ways", ways, "--threads", threads, *whole, *each, *rivers, *his]]
 
 
 def patch_name(cfg, file=None):
@@ -538,6 +550,16 @@ def measured(cfg, got, all_, played=None):
             wrong.append(f"{name}: the file under a second name didn't read exactly 0")
         if part.get("best"):
             continue        # What they say goes into the whole bot's figures (new_file.py).
+        if "more" in bots:      # both bots in one chair (next_version.py)
+            less = lambda a, b: of_sessions(rows, lambda r: arm(r, a)["ways"][w] - arm(r, b)["ways"][w])
+            figs[name], figs[name + " chips"] = (of_sessions(rows, get) for get in (lambda r: arm(r, "more")["ways"][w], lambda r: arm(r, "more")["chips"]))
+            figs.update({f"{name} street {i}": of_sessions(rows, lambda r: arm(r, "more")["streets"][i]) for i in range(4)})
+            if "cut" in bots:
+                figs[f"cut {name}"] = less("cut", "council")
+            if part["kind"] == "direct":
+                figs[name + " by two counts"] = less("rival", "council")
+                figs[name + " apart"] = of_sessions(rows, lambda r: arm(r, "more")["ways"][w] - arm(r, "rival")["ways"][w] + arm(r, "council")["ways"][w])
+            continue
         if "both" in bots and part["kind"] != "attack":
             figs[name] = of_sessions(rows, lambda r: arm(r, "both")["ways"][w] - arm(r, best)["ways"][w])
             figs[name + " chips"] = of_sessions(rows, lambda r: arm(r, "both")["chips"] - arm(r, best)["chips"])
@@ -930,6 +952,8 @@ def spread(cfg, part, rows):
     """A practice's noise, for the size (../sizes.py): one hand's spread of both minus council in big blinds, small pots looked at less often, and of what else may be asked. Never the
     figure itself."""
     bots, w = names_of(cfg, part), best_way(cfg, part)
+    if len(rows) > 1 and "more" in bots:
+        return f"  spread {of_sessions(rows, lambda r: r['arms'][bots.index('more')]['ways'][w]).se * math.sqrt(sum(r['hands'] for r in rows)) / 100:.3f} in one chair"
     if "both" not in bots or "council" not in bots or len(rows) < 2:
         return ""
     hands = sum(r["hands"] for r in rows)

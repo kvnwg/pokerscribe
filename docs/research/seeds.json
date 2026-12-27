@@ -1375,12 +1375,36 @@
       "date": "2026-12-26"
     },
     {
+      "name": "five-fooled",
+      "milestone": "later",
+      "seeds": [1319967, 1319969],
+      "use": "Can somebody fool the notes of the new bot, five with today's council and D's thinking (docs/research/runs/one_bot/FOOLED.md, The plan for five, $0): the strikes 1,319,967, among thinkers 1,319,968, practice, never counted, 1,319,969. The notes are made on 1,316,627 and 1,319,487, as for C and D. It adopts nothing. Registered before the first counted hand.",
+      "registered_in": "docs/research/runs/one_bot/FOOLED.md",
+      "date": "2026-12-27"
+    },
+    {
       "name": "patch-for-five",
       "milestone": "later",
       "seeds": [1320001, 1320020],
       "use": "The big-raise patch for the next file, five (docs/research/runs/preflop_search/README.md, part 8, next.sh, $0): 1,320,001 the practice hands that say which flops are asked for, 002 what those flops are worth, 003 the training, 004 a second training if it is wanted; the questions of the rule: 005 the weak tables, 006 the copies, 007 and 008 the outside bot and again, 009 the attacker, 010 the council, 011 to 018 the learners' trainings, 019 the hands that judge them; 020 practice, never counted. Registered before the file is there.",
       "registered_in": "docs/research/runs/preflop_search/README.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "exam-next-version",
+      "milestone": "later",
+      "seeds": [1320021, 1320060],
+      "use": "The exam after five's: today's best bot with every small part that has passed its own test, held against today's best in one chair, on free machines ($0; docs/research/runs/exam/thinker/NEXT.md). 1,320,021 to 049 are its 29 parts in the order of kit.py, the rest is held. Judging players 1,316,731 and 1,316,732 are kept for it. Practice, never counted, stays on 1,318,966 to 969. Given by the manager on 27 December, before any of them is used.",
+      "registered_in": "docs/research/runs/exam/thinker/NEXT.md",
+      "date": "2026-12-27"
+    },
+    {
+      "name": "patch-open",
+      "milestone": "later",
+      "seeds": [1320061, 1320080],
+      "use": "The patched file under the council, which starts from the plain file's move where it is open (docs/research/runs/preflop_search/README.md, part 9, $0): 1,320,061 the cheap look at whoever acts weak and then raises big, 062 the counted safety question, 063 the weak tables, 064 the outside bot, 065 to 070 repeats if they are wanted; 080 practice, never counted; the rest held.",
+      "registered_in": "docs/research/runs/preflop_search/README.md",
+      "date": "2026-12-27"
     }
   ]
 }

@@ -183,6 +183,8 @@ Whoever builds a menu on that figure has to say so when he plays `wide-h`.)
 
 ### `five` with D's thinking: the plan (26 December, 23:41 UTC, before any counted deal of it)
 
+**Played whole and read once, 27 December, 07:19 UTC: no hole. The result stands right below this plan.**
+
 **In simple words:** `five` is our newest file, and it is to sit its exam with D's thinking on top. Before that somebody looks for holes that only the thinking opens. This is the same look that D on `big-tree` had, with the same limit and the same sizes, on cards of its own. $0.
 
 The bot is letter for letter the candidate in `kit/settings-FIVE.json` at c931057dc: D's words (the section below), today's reading (`tiny-first`), on the small form of `five` (sha256 `8853ca44...`), without a mend for big raises.
@@ -216,6 +218,44 @@ python3 docs/research/runs/exam/thinker/holes/candidate.py five-D-tiny
 - **Told beside it, deciding nothing:** what his perfect play brings him from `five` alone, next to the +43.7 (river) and +61.5 (turn) from `big-tree`. Those were other cards, so only a big difference says something.
 - **What it can't see**, as with D: a hole that opens and closes on the flop alone, pots of three or more, a council that knows somebody.
 - **If a mend for big raises goes under `five` later, these rows don't count for that bot.**
+
+### `five` with D's thinking: NO HOLE, on the river and on the turn (27 December, read once at 07:19 UTC, both streets and the gain whole)
+
+**A perfect opponent wins less from the bot than from `five` itself: 13.7 ± 0.8 less on the river, 16.5 ± 1.4 less on the turn.** By the limit at the top of this page that is "no hole" on both. It is the bot that sits `five`'s exam: the words, file and reading of `../kit/settings-FIVE.json` at 005f4eb0c,
+without a mend for big raises. bb/100 with one standard error:
+
+| | River | Turn |
+| --- | --- | --- |
+| Deals, spots | 40,000 and 3,446 | 6,000 and 712 |
+| **Wins more in all from the bot than from `five`, every size** | **-13.68 ± 0.83** (two errors: -15.35 to -12.02) | **-16.51 ± 1.38** (two errors: -19.26 to -13.75) |
+| The same with the file's sizes alone | -12.39 ± 0.79 | -12.27 ± 1.22 |
+| **By the limit** | **No hole** | **No hole** |
+| What his perfect play brings him from `five`, every size: more than the file would win in his place | +39.2 ± 0.9 | +57.4 ± 2.4 |
+| What it brings him from the bot | +30.9 ± 0.8 | +46.2 ± 2.0 |
+
+- **How the figure is made up:** his perfect play brings him 8.3 ± 0.7 less against the bot on the river and 11.1 ± 1.3 less on the turn. The other 5.4 ± 0.4 is what the bot wins from copies of `five`. That is a win among relatives and **isn't called strength**.
+- **It doesn't hang on that second part.** Without it the answer is the same: -8.3 ± 0.7 and -11.1 ± 1.3.
+- **The thinking does here what it did on `big-tree`:** D there had -14.9 ± 0.8 and -16.6 ± 1.3. Four fifths of what perfect play brings are still there, on both streets, so this bot is far from unbeatable too.
+- **`five` by itself** gives him 39.2 on the river and 57.4 on the turn, `big-tree` gave him 43.7 and 61.5. Those were other cards, and nothing was planned on it, so it is a hint that `five` is no easier to beat, not a finding.
+- **Not every spot is better.** In 1,209 of the 3,446 river spots and 174 of the 712 turn spots he wins more from the bot than from `five`. The limit asks for the sum.
+
+**One open mark, for whoever reads the exam.** The gain among copies is counted at the moves where the bot differs from its file (+5.4 ± 0.4). The plain chips of the same 100,000 hands say +12.1 ± 3.0. The two are 6.7 ± 3.0 apart, 2.2 errors.
+
+- It isn't one lucky hand: without the five largest and the five smallest table numbers it stays at 6.1. D's own rows (0.8 ± 3.0 apart) and the known bad bot's here (0.7 ± 1.0) show nothing of the kind.
+- It can be chance: a gap like this comes about one time in 40 on a single look. D's exam had two of about 2 errors among seven tables, pointing both ways.
+- It can't turn this answer: with the chips in its place the bot would come out harder still to beat, and without any gain it is "no hole" too.
+- **What would settle it:** the exam's own rows, where the same two counts stand side by side over far more hands.
+
+**What this doesn't say:** nothing about a hole that opens and closes on the flop, about pots of three or more, or about a council that knows somebody. **Nothing about this bot with a mend for big raises under it:** that is another file and needs rows of its own.
+
+**Checks:** first the known bad bot was found (+2.56 ± 0.16, above). No table number is missing or double, and no hand is odd. The figures counted a second time by another program from the raw rows, with the error taken from whole table numbers: -13.68 ± 0.81 and -16.51 ± 1.43, the gain +5.38 ± 0.40.
+The container was restarted twice and the time limit stopped it once; the same command went on each time, and no table number is counted twice.
+
+**For the exam's settings**, tried with the kit of 005f4eb0c, which takes it. It can only take a yes back, never give one:
+
+```
+"hole finder": {"holds": true, "said": "On the river he wins 13.7 ± 0.8 bb/100 less from the bot than from `five` itself, on the turn 16.5 ± 1.4 less, so there is no hole by his limit. The bot isn't unbeatable: his perfect play still brings him 30.9 on the river, against 39.2 from the file. He can't see a hole that opens and closes on the flop."}
+```
 
 ### D before its own exam: the plan (26 December, 12:35 UTC, before any counted deal of it)
 

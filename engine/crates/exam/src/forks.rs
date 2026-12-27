@@ -31,12 +31,14 @@ use arena::{all_in_equity, mix, Agent, Player, View, DEFAULT_MAX_RUNOUTS};
 use lbr::{card_mask, combo_cards, combo_index, ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use lbr6::{Lbr6, Lbr6Config, StreetPolicy};
 use nlhe::{Action, Card, Chips, Config, EvalRanker, Move, Rng, State, Street, MAX_PLAYERS};
+use search::quality::rest::{self, Rest};
+use search::table::RoundRoot;
 
 use crate::moods::Moody;
 use crate::open_book::{Open, CALL, CHECK, FOLD, RAISE};
 use crate::people::unit;
 use crate::tables::{table, Kind, OTHERS};
-use crate::truth::Weak;
+use crate::truth::{reach, Weak};
 
 /// Any strategy that says its chances.
 pub type Shared = Arc<dyn Strategy + Send + Sync>;
@@ -270,6 +272,20 @@ pub struct Job {
     pub side: u64,
     /// The kind of a decision, 0 to [`PILES`] - 1: the forks are added up by it too.
     pub pile: Option<Pile>,
+    /// For two bots in one chair ([`Plays::Versus`]) alone: a river that starts with two players isn't priced fork by fork but worked out over every hand of
+    /// both ([`search::quality::rest`]), so whether the other one happens to hold the better hand is no luck in it any more. `None`: fork by fork, as every
+    /// other bot. Only against others who say their chances ([`Five::Strong`]) or can be asked any time ([`Five::Weak`]).
+    pub rivers: Option<Rivers>,
+}
+
+/// How a river of two is worked out ([`Job::rivers`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Rivers {
+    /// How often a weak player is asked with each hand what it does. It can't say its chances, and the sizes of its bets are put together to a few
+    /// ([`crate::truth::Weak`]): the one thing in here that isn't exact.
+    pub draws: u64,
+    /// Lines that come up more rarely than this, in a share of the river's play, are played on by the file ([`Rest::rare`]).
+    pub rare: f64,
 }
 
 /// Says of which kind a decision is, from what everybody can see.
@@ -556,6 +572,22 @@ fn weigh(strategy: &Shared, before: &State, action: Action, weights: &mut Vec<f6
     live.iter().zip(p).for_each(|(&h, p)| weights[h] = old[h] * p);
 }
 
+/// A strategy's moves at a decision, asked about all its hands at once: a bot that works them out together does so only once.
+struct Together<'a>(&'a Shared);
+
+impl rest::Moves for Together<'_> {
+    fn moves(&self, public: &PublicState<'_>, hands: &[[Card; 2]], weights: &[f64]) -> Vec<(Action, Vec<f64>)> {
+        let live: Vec<usize> = (0..hands.len()).filter(|&h| weights[h] > 0.0).collect();
+        let cards: Vec<[Card; 2]> = live.iter().map(|&h| hands[h]).collect();
+        self.0.action_prob_for_range(public, Action::Fold, &cards, &mut vec![0.0; cards.len()]);
+        rest::by_hand(hands, weights, &mut |hand, out| {
+            let mut said = ActionProbs::new();
+            self.0.action_probs(public, hand, &mut said);
+            said.as_slice().iter().for_each(|x| out.push(x.0, x.1 / said.total()));
+        })
+    }
+}
+
 /// A number in [0, 1) for a seat's decision, the same whoever sits there.
 fn die(own: u64, seat: usize, moves: usize) -> f64 {
     unit(&mut Rng::new(mix(mix(own, 100 + seat as u64), moves as u64)))
@@ -720,6 +752,8 @@ impl Job {
         });
         let mut seen = Seen { before: vec![], known: [0; MAX_PLAYERS], weights: std::array::from_fn(|_| vec![]), bots, two, forks: vec![] };
         let (mut probs, mut weight, mut flop) = (ActionProbs::new(), 1.0, false);
+        // Whether the river has begun, and whether all of it is counted already ([`Job::rivers`]).
+        let (mut river, mut whole) = (false, false);
         let mut attack = match &self.five {
             Five::Attacker(config) => {
                 let knows = |who: Option<&Arm>| {
@@ -756,6 +790,16 @@ impl Job {
             let looked = state.street().index() <= self.until.index();
             if !looked {
                 minds.iter_mut().flatten().for_each(|m| m.rest());
+            }
+            if state.street() == Street::River && !river {
+                river = true;
+                let two = seen.two.is_some() && looked && weight > 0.0 && !state.is_folded(HERO);
+                if let Some(how) = self.rivers.filter(|_| two) {
+                    let from = Instant::now();
+                    let here = Here { state: &state, seat: HERO, seed: mix(own, 7000 + state.history().len() as u64), weight, table, attack: None };
+                    whole = self.river_of_two(&here, how, &mut seen, sums);
+                    sums.pricing += from.elapsed().as_secs_f64();
+                }
             }
             let u = die(own, seat, state.history().len());
             let here = |attack| Here { state: &state, seat, seed: mix(own, 7000 + state.history().len() as u64), weight, table, attack };
@@ -798,6 +842,13 @@ impl Job {
                             let mut file = ActionProbs::new();
                             self.plain.action_probs(&public, hole, &mut file);
                             assert_eq!(file.as_slice(), probs.as_slice(), "it plays as the file before the flop");
+                        } else if whole {
+                            // It is counted. What is left is that the bot says for the hand it holds what it says when it plays it.
+                            let leads = minds[seat].as_mut().and_then(|m| m.two()).expect("two in this chair").leads;
+                            let mut open = ActionProbs::new();
+                            seen.two.as_ref().expect("two in this chair").bots[leads].action_probs(&public, hole, &mut open);
+                            sums.decisions += 1;
+                            sums.odd += !self.moves_of_one(&probs, &state, hole).agree(&self.moves_of_one(&open, &state, hole), combo_index(hole[0], hole[1])) as u64;
                         } else if looked && !state.is_folded(HERO) && weight > 0.0 {
                             let from = Instant::now();
                             let leads = minds.get_mut(seat).and_then(|m| m.as_mut()?.two()).map_or(0, |v| v.leads);
@@ -1036,6 +1087,68 @@ impl Job {
             out.keep(h, rows[h].iter().map(|x| [x.max(0.0), (-x).max(0.0)]).collect());
         }
         (out, agree)
+    }
+
+    /// A river that has just begun, with two bots in the chair that counts: what the first wins more than the second in all of it, over every hand that both players
+    /// may hold here. Whether it could be worked out; if not, its forks are priced one by one.
+    ///
+    /// It is the sum of the forks that it stands for: each of the two counts with its own chances to have come here, and beside the file, which is what the two
+    /// have in common if they came here on different ways. The cards of those who folded stay as they were dealt, as in every fork, and nobody else can hold them.
+    fn river_of_two(&self, here: &Here, how: Rivers, seen: &mut Seen, sums: &mut Sums) -> bool {
+        let Here { state, seat: me, weight, .. } = *here;
+        let Some(two) = RoundRoot::at(&PublicState::new(state), Street::River).and_then(|r| r.heads_up()).filter(|x| x.contains(&me)) else { return false };
+        let him = two[(two[0] == me) as usize];
+        self.catch_up_two(state, me, seen);
+        let hands = rest::Hands::on(state.board());
+        let gone = (0..state.num_players()).filter(|&s| state.is_folded(s)).fold(0, |m, s| m | card_mask(&state.hole_cards(s)));
+        let free: Vec<f64> = hands.list.iter().map(|h| (card_mask(h) & gone == 0) as u8 as f64).collect();
+        let on = |weights: &[f64]| -> Vec<f64> { hands.combos.iter().zip(&free).map(|(&c, f)| weights[c] * f).collect() };
+        let (weak, theirs) = match &self.five {
+            Five::Strong(_) => {
+                self.catch_up(here, him, seen);
+                (None, on(&seen.weights[him]))
+            }
+            Five::Weak(_) => {
+                let weak = Weak::new(here.table.agents[self.other(him)].clone(), how.draws, mix(here.seed, 0x7269_7665));
+                let (theirs, _) = reach(state, him, &hands, &|before, action, now| weak.chances(before, action, &hands.list, now));
+                (Some(weak), theirs.iter().zip(&free).map(|(x, f)| x * f).collect())
+            }
+            _ => return false,
+        };
+        let strong = match &self.five {
+            Five::Strong(s) => Some(Together(s)),
+            _ => None,
+        };
+        let them: &dyn rest::Moves = weak.as_ref().map_or_else(|| strong.as_ref().expect("one of the two") as &dyn rest::Moves, |w| w);
+        let pair = seen.two.as_ref().expect("two in this chair");
+        let meets = hands.meets(&theirs);
+        let often = |mine: &[f64]| mine.iter().zip(&meets).map(|(a, b)| a * b).sum::<f64>();
+        let mine = pair.weights.each_ref().map(|w| on(w));
+        let all = 0.5 * (often(&mine[0]) + often(&mine[1]));
+        if all <= 0.0 {
+            return false;
+        }
+        let file = Together(&self.plain);
+        let bots = pair.bots.each_ref().map(Together);
+        let work = |ways: &[&dyn rest::Moves], mine: &[f64]| Rest { hands: &hands, me, ways, them, pairs: &[], rare: how.rare }.work(state, mine, &theirs).map(|x| x.values);
+        let value = if mine[0] == mine[1] {
+            // They came here alike: the file falls out.
+            work(&[&file, &bots[0], &bots[1]], &mine[0]).map_or(0.0, |x| x[1] - x[2])
+        } else {
+            let gain = |k: usize| work(&[&file, &bots[k]], &mine[k]).map_or(0.0, |x| (x[1] - x[0]) * often(&mine[k]) / all);
+            gain(0) - gain(1)
+        };
+        for (w, way) in Hands::WAYS.iter().enumerate() {
+            if self.ways.contains(way) {
+                sums.ways[w] += weight * value;
+            }
+        }
+        sums.streets[Street::River.index()] += weight * value;
+        if value != 0.0 {
+            sums.forks += 1;
+            seen.forks.push(Fork { street: Street::River.index(), players: 2, pot: state.pot() as f64, value: weight * value, ..Fork::default() });
+        }
+        true
     }
 
     /// One decision of a bot's: what its mix of moves is worth more than the file's.

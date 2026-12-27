@@ -23,10 +23,10 @@ class TableEnv:
     columns. `gate` names a gate's registered allocation; only the wide-h grid needs one."""
 
     def __init__(self, against: str, grid: str, players: int, stack_bb: int, episodes: int,
-                 seed: int, gate: str = "", tables: str | None = None):
+                 seed: int, gate: str = "", tables: str | None = None, threads: int = 1):
         pe = engine()
         self.env = pe.TableEnv(against, grid, players, stack_bb, episodes, seed, gate,
-                               None, tables)
+                               None, tables, *([threads] if threads != 1 else []))
         self.players = self.env.players
         self.stack_bb = self.env.stack_bb
         self.big_blind = self.env.big_blind

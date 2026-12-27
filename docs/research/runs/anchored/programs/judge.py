@@ -5,6 +5,8 @@ any confirming seed was read.
 
 SECOND=1: the second try on the held seeds, 2,000 numbers at each of the five others and 2.8 errors in condition 1 (../README.md, "Changed on the way", 23:28 UTC). Added
 at 23:53 UTC, before any of its rows was read. If condition 1 fails, the answer is no, whatever the rest would say.
+BESIDE=ARM: how much ARM wins more than another arm of the same rivers, by table, and over the three weak kinds together. It decides nothing here. Asked for by the manager and
+added on 27 December at 03:40 UTC, before any of the five other tables was read.
 """
 
 import glob
@@ -40,6 +42,20 @@ def line(figure, error, inside, short):
     return "yes" if inside else "too short to say" if short else "NO"
 
 
+def beside(other, names, me, rivers):
+    print(f"\nmore than {other} on the same rivers, deciding nothing here:")
+    he, weak = names.index(other), []
+    for t, whole in NUMBERS.items():
+        rows = rows_of(rivers, t)
+        if len(rows) == whole:
+            m, e = mean([sum(x["values"][me] - x["values"][he] for x in r["rivers"]) / r["hands"] for r in rows])
+            print(f"{t:9} {m:+.2f} ± {e:.2f} (z {m / e:+.1f})")
+            weak += [(m, e)] if t in ("formula", "amateur", "learned") else []
+    if len(weak) == 3:
+        m, e = sum(x[0] for x in weak) / 3, math.sqrt(sum(x[1] ** 2 for x in weak)) / 3
+        print(f"the mean of the three weak kinds {m:+.2f} ± {e:.2f} (z {m / e:+.1f})")
+
+
 def main(arm, rivers, attackers=None):
     names = ["file", "today", "told"] + open(f"{rivers}/arms.txt").read().split()
     me, words = names.index(arm), []
@@ -70,6 +86,8 @@ def main(arm, rivers, attackers=None):
         odd = sum(r["arms"][0]["odd"] for r in rows)
         words.append(line(m, e, m + 2 * e < 3.5 and not odd, m < 3.5 and not odd))
         print(f"{t:9} {sum(r['hands'] for r in rows):8,}  the attacker wins {m:+.2f} ± {e:.2f} more from it than from the file, odd {odd}   {words[-1]}")
+    if other := os.environ.get("BESIDE"):
+        beside(other, names, me, rivers)
     print("\n" + ("NO" if "NO" in words else "not whole yet" if "not whole" in words else "TOO SHORT TO SAY: play the rows named so once more" if "too short to say" in words else "YES"))
 
 
