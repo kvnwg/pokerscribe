@@ -181,7 +181,7 @@ Whoever builds a menu on that figure has to say so when he plays `wide-h`.)
 | 7. Over-bets with the right hands | Only somebody very good | A perfect opponent gets 2 to 4 more from it on the river | No |
 | 8. Limp and re-raise | One sentence | No, it loses 9 | |
 
-### `five` with D's thinking: the plan (26 December, 23:50 UTC, before any counted deal of it)
+### `five` with D's thinking: the plan (26 December, 23:41 UTC, before any counted deal of it)
 
 **In simple words:** `five` is our newest file, and it is to sit its exam with D's thinking on top. Before that somebody looks for holes that only the thinking opens. This is the same look that D on `big-tree` had, with the same limit and the same sizes, on cards of its own. $0.
 
