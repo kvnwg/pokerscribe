@@ -248,6 +248,22 @@ the others' averaged (`--ways all`). Pots under 40 big blinds at the flop are lo
 - **What it can't see:** a gain under about 0.4 at `outside`. A "no" then means "not shown", and the bot with B on the river alone is the safer choice anyway.
 - Practice for time and spread, never counted: seed 1,319,480, 8,240 hands at `outside`, 3,600 at each weak kind, and the attackers. Its gains were on the screen in the first 320 hands and say nothing (outside +1 ± 4); of the others only time and spread were looked at.
 
+### Could the council's notes choose the river's rule? (thought through on 27 December, nothing built, nothing measured)
+
+**Yes, and it is little code. But it would mend only a part of the loss, and nobody knows yet how big a part.** The idea is the manager's: B while nobody still in the hand is taken for weak, today's rule (`known=0.01`) otherwise.
+
+- **The question can be asked already.** `Council::opens` says at any decision whether everybody still in has paid (each of them is taken for weak) and enough hands are counted. It moves nothing and is quick. The word `hands=` of `both:` (off in our best bot) asks it the same way.
+- **What would be new:** a third word of `both:`, say `river=B|C`, which holds two searchers over the same file, equal but for the river. At a river decision that the council leaves to the searcher, it asks `opens` and takes C if the answer is yes, B if not.
+  Both must be asked with the notes as they were when the hand began, so that the bot stays the same for all of its hands. Off unless named. Tests: with B = C it is today's bot move for move; with a council that never opens it is `river`.
+- **Why it can't mend all:** where the council is open it often plays its own move, and then no searcher is asked. So a good part of what B loses to weak players must lie where the council is still **shut**: early in a session, or with one weak and one unknown player in the pot. There this choice plays B, as `river` does.
+- **What would reach further: a softer question.** The notes hold a leaning towards "weak" long before anybody has paid. "C as soon as one player in the hand leans to weak" would switch earlier. It needs a new number (how much leaning), and that number has to be chosen on other seeds than it is judged on.
+- **The default is a choice between two small things.** Without the council, B is +0.31 ± 0.09 (`outside`) and +0.17 ± 0.10 (`stranger`) against C among strong strangers, and -1.10 ± 0.08 at the weak tables. So while nothing is known, C is the safer default, and "B only once everybody still in looks strong" is the other form worth a look.
+  It gives up a part of +0.31 at most.
+- **An opponent who pretends:** whoever plays weakly on purpose gets C instead of B. Both hold against `fcpa6` and `wide-t`, so he gains little by it. It must be measured all the same.
+- **Free look before anybody builds it:** the rows of `river` and `d` at the weak tables under the council, split by whether the council was open. `forks` doesn't write that down today; it would be one more column. If the loss lies where it is shut, the first form isn't worth building.
+
+**What it could win at most: about 0.3 at `outside`.** That is small beside the other work, so it should wait for lines 2 and 3 above.
+
 ## Answer 4: attackers
 
 **Both attackers win less from C than from the plain file.** The attacker sits alone among five seats of the bot and knows how it plays, its thinking included. The line was at most +3.5 more, 2 errors counted. Read at 07:20 UTC.
