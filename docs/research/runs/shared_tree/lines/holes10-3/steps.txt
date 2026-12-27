@@ -1,0 +1,4 @@
+2026-12-27T21:49:04Z set 3, ten times the rounds, seats 1 3 2 5 0 4
+2026-12-27T21:49:04Z stopped long_holes.sh (5733), it goes on at the end
+2026-12-27T21:58:58Z seat 1 against k200-25 done, 181152355 rounds
+2026-12-27T22:11:06Z seat 1 against flopturn-100 done, 213420752 rounds
