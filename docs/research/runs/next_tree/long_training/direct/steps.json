@@ -1,0 +1,250 @@
+{
+ "about": "Written by make.py. The direct test: does practice still pay for `five` at full size? (../DIRECT.md; a job of ../../../exam/after/prepare.py)",
+ "start": 17,
+ "an hour": 1.61,
+ "files": {
+  "five-204": {
+   "run": "one-tree-1",
+   "file": "one-tree-204250000.bps",
+   "cards": "k200",
+   "record": "~/one-tree-1/results/s1b-bp2-summary.json",
+   "at": 0
+  },
+  "five-409": {
+   "run": "one-tree-1",
+   "file": "one-tree-408750000.bps",
+   "cards": "k200",
+   "record": "~/one-tree-1/results/s1b-bp2-summary.json",
+   "at": 1
+  },
+  "five": {
+   "run": "one-tree-1",
+   "file": "one-tree-817750000.bps",
+   "bytes": 10993913278,
+   "sha256": "836d65675576004277efe0c12a0a2ad554f00750efb26f654220a176e46afe7f",
+   "cards": "k200"
+  }
+ },
+ "agents": {
+  "five-204": "blueprint:{five-204}&map=1",
+  "five-409": "blueprint:{five-409}&map=1",
+  "five": "blueprint:{five}&map=1"
+ },
+ "steps": [
+  {
+   "name": "early",
+   "about": "`five` after 204, 409 and 818 million rounds in the same seat on the same cards: three strangers in both seatings, three weak kinds",
+   "on": "yes",
+   "expects": 13,
+   "minutes": 20,
+   "limit": 35,
+   "needs": [
+    "five-204",
+    "five-409",
+    "five",
+    "stranger",
+    "second",
+    "b"
+   ],
+   "build": [
+    [
+     "exam",
+     "bin",
+     "exam"
+    ]
+   ],
+   "at_once": 5,
+   "runs": [
+    {
+     "to": "strong-small.json",
+     "cmd": [
+      "{program:exam}",
+      "play",
+      "--seed",
+      "1316680",
+      "--stream",
+      "0",
+      "--table",
+      "strong:{agent:stranger}",
+      "--arms",
+      "{agent:five-204},{agent:five-409},{agent:five}",
+      "--first",
+      "0",
+      "--sessions",
+      "240000",
+      "--threads",
+      "{threads}"
+     ]
+    },
+    {
+     "to": "strong-second.json",
+     "cmd": [
+      "{program:exam}",
+      "play",
+      "--seed",
+      "1316680",
+      "--stream",
+      "1",
+      "--table",
+      "strong:{agent:second}",
+      "--arms",
+      "{agent:five-204},{agent:five-409},{agent:five}",
+      "--first",
+      "0",
+      "--sessions",
+      "240000",
+      "--threads",
+      "{threads}"
+     ]
+    },
+    {
+     "to": "strong-bot.json",
+     "cmd": [
+      "{program:exam}",
+      "play",
+      "--seed",
+      "1316680",
+      "--stream",
+      "2",
+      "--table",
+      "strong:{agent:b}",
+      "--arms",
+      "{agent:five-204},{agent:five-409},{agent:five}",
+      "--first",
+      "0",
+      "--sessions",
+      "240000",
+      "--threads",
+      "{threads}"
+     ]
+    },
+    {
+     "to": "lone-small.json",
+     "cmd": [
+      "{program:exam}",
+      "play",
+      "--seed",
+      "1316680",
+      "--stream",
+      "3",
+      "--table",
+      "lone:{agent:stranger}",
+      "--arms",
+      "{agent:five-204},{agent:five-409},{agent:five}",
+      "--first",
+      "0",
+      "--sessions",
+      "240000",
+      "--threads",
+      "{threads}"
+     ]
+    },
+    {
+     "to": "lone-second.json",
+     "cmd": [
+      "{program:exam}",
+      "play",
+      "--seed",
+      "1316680",
+      "--stream",
+      "4",
+      "--table",
+      "lone:{agent:second}",
+      "--arms",
+      "{agent:five-204},{agent:five-409},{agent:five}",
+      "--first",
+      "0",
+      "--sessions",
+      "240000",
+      "--threads",
+      "{threads}"
+     ]
+    },
+    {
+     "to": "lone-bot.json",
+     "cmd": [
+      "{program:exam}",
+      "play",
+      "--seed",
+      "1316680",
+      "--stream",
+      "5",
+      "--table",
+      "lone:{agent:b}",
+      "--arms",
+      "{agent:five-204},{agent:five-409},{agent:five}",
+      "--first",
+      "0",
+      "--sessions",
+      "240000",
+      "--threads",
+      "{threads}"
+     ]
+    },
+    {
+     "to": "weak-formula.json",
+     "cmd": [
+      "{program:exam}",
+      "play",
+      "--seed",
+      "1316680",
+      "--stream",
+      "6",
+      "--table",
+      "formula",
+      "--arms",
+      "{agent:five-204},{agent:five-409},{agent:five}",
+      "--first",
+      "0",
+      "--sessions",
+      "240000",
+      "--threads",
+      "{threads}"
+     ]
+    },
+    {
+     "to": "weak-amateur.json",
+     "cmd": [
+      "{program:exam}",
+      "play",
+      "--seed",
+      "1316680",
+      "--stream",
+      "7",
+      "--table",
+      "amateur",
+      "--arms",
+      "{agent:five-204},{agent:five-409},{agent:five}",
+      "--first",
+      "0",
+      "--sessions",
+      "240000",
+      "--threads",
+      "{threads}"
+     ]
+    },
+    {
+     "to": "weak-learned.json",
+     "cmd": [
+      "{program:exam}",
+      "play",
+      "--seed",
+      "1316680",
+      "--stream",
+      "8",
+      "--table",
+      "learned",
+      "--arms",
+      "{agent:five-204},{agent:five-409},{agent:five}",
+      "--first",
+      "0",
+      "--sessions",
+      "240000",
+      "--threads",
+      "{threads}"
+     ]
+    }
+   ]
+  }
+ ]
+}

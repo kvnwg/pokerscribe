@@ -1194,7 +1194,7 @@
       "name": "next-tree-learners",
       "milestone": "later",
       "seeds": [1319711, 1319730],
-      "use": "Does the bigger tree close the hole that learners find? At $0 (docs/research/runs/next_tree/learners/README.md): trainings 1,319,711 and 1,319,712, the hands to judge on 1,319,713, the everyday people's cards 1,319,714, practice, never counted, 1,319,729 and 1,319,730. 1,319,721 to 1,319,727 are for the kit of the one tree (docs/research/runs/next_tree/one_tree/README.md; nothing is launched): the training, its four matches, fcpa6, off6; 1,319,728 is its dry run's. 1,319,715 to 1,319,717 for what fcpa6 wins from files with finer cards (docs/research/runs/next_tree/finer_attack/README.md: two trainings, his deals). The rest held. The people are the folk's open ones of 1,317,857. Registered before any of them is used.",
+      "use": "Does the bigger tree close the hole that learners find? At $0 (docs/research/runs/next_tree/learners/README.md): trainings 1,319,711 and 1,319,712, the hands to judge on 1,319,713, the everyday people's cards 1,319,714, practice, never counted, 1,319,729 and 1,319,730. 1,319,721 to 1,319,727 are for the kit of the one tree (docs/research/runs/next_tree/one_tree/README.md; nothing is launched): the training, its four matches, fcpa6, off6; 1,319,728 is its dry run's. 1,319,715 to 1,319,717 for what fcpa6 wins from files with finer cards (docs/research/runs/next_tree/finer_attack/README.md: two trainings, his deals). 1,319,718 to 1,319,720 for the trainings of a tree after `five` and of `five` beside it (docs/research/runs/next_tree/after_five/README.md; their trials 1,319,729 and 1,319,730). The rest held. The people are the folk's open ones of 1,317,857. Registered before any of them is used.",
       "registered_in": "docs/research/runs/next_tree/learners/README.md",
       "date": "2026-12-26"
     },
@@ -1404,6 +1404,22 @@
       "seeds": [1320061, 1320080],
       "use": "The patched file under the council, which starts from the plain file's move where it is open (docs/research/runs/preflop_search/README.md, part 9, $0): 1,320,061 the cheap look at whoever acts weak and then raises big, 062 the counted safety question, 063 the weak tables, 064 the outside bot, 065 to 070 repeats if they are wanted; 080 practice, never counted; the rest held.",
       "registered_in": "docs/research/runs/preflop_search/README.md",
+      "date": "2026-12-27"
+    },
+    {
+      "name": "long-training",
+      "milestone": "later",
+      "seeds": [1320101, 1320120],
+      "use": "The plan of one longer full-size training of `five`'s tree (docs/research/runs/next_tree/long_training/PLAN.md, nothing launched): 1,320,101 the training, 102 to 105 its matches, 106 the attacker's deals, 107 the attacker's with other bets, 108 and 109 a dry run, never counted; the rest held. Moved from 1,320,081 to 100 on 27 December, which belong to somebody else: only the dry run of that day had played there (088 and 089, never counted).",
+      "registered_in": "docs/research/runs/next_tree/long_training/PLAN.md",
+      "date": "2026-12-27"
+    },
+    {
+      "name": "five-early",
+      "milestone": "later",
+      "seeds": [1320121, 1320125],
+      "use": "The direct test of `five` after 204, 409 and 818 million rounds (docs/research/runs/next_tree/long_training/DIRECT.md): 1,320,121 the draws of the figure in direct/figure.py; the rest held. The games themselves are on 1,316,680 of `exam-tuning`, because the exam's program takes no seeds but the exam's own.",
+      "registered_in": "docs/research/runs/next_tree/long_training/DIRECT.md",
       "date": "2026-12-27"
     }
   ]
