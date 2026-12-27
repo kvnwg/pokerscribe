@@ -274,6 +274,9 @@ A small training spreads its visits a little wider, so the round 2,000 is taken 
 
 Alone among five of the outside bot's file, beside `big-tree` in the same seat on the same cards: 12,000 sessions, 3.6 million hands each.
 
+**What counts** (written 27 December, 12:51 UTC, while the first rows were playing and none was open): the sealed bot minus our file alone, on the same sessions; clear is 2.5 errors. Read once, when all 12,000 sessions of both are there. It is our file without the council, the thinking and the two mends of 26 December, so it says nothing about our best bot.
+Whatever comes out, nothing of the recipe goes into our file: that was decided by the attackers. A clear win would only say that a file made in two hours can be good among strangers too, and that this is worth a look when the next tree is chosen.
+
 ### Who plays what
 
 One free machine a part (`PART=... bash docs/research/runs/quick_bot/programs/helper.sh`). All parts were tried on practice hands first (seeds 1,319,613 to 1,319,619), except the outside bot's download.
