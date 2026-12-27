@@ -1,5 +1,7 @@
 # The next exam: `five` with today's council and `D`'s thinking, the whole bot at once
 
+**Read on 27 December 2026, 13:14 UTC: it passes, but it can't be adopted yet, because no bot here had its mend for very big raises: [`RESULTS_FIVE.md`](RESULTS_FIVE.md).** Below stands the plan as it was.
+
 **Status, 27 December 2026, 00:40 UTC: it plays, from commit 005f4eb0c, on the manager's word ([start lines](#start)).** Machine 1 began at 00:39 UTC. `five` is here, all four open lines are decided, and two machines have practised with it and agree to the last digit ([below](#the-practice-on-the-real-five)). The plan and the kit have been tried on lab files, and the reviewer's second look says that the program holds and may read the exam ([below](#the-review-five-faults-all-mended)). $0, sixteen free machines, about 13.4 hours by the table below, less if they are as fast as the two in the practice. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC).**
 
 **Like you're five.** We have a new book (`five`). We have a helper that watches weak players (the council). And we have a bot that thinks for itself when a hand gets big (`D`). Put together that could be our best player ever. This exam asks whether all of it together really beats today's best bot, and whether every part pulls its weight.
