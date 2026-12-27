@@ -1,6 +1,6 @@
 # One tree, trained once at full size: `five`, trained and through its exam
 
-**`five` HAS PASSED ITS EXAM (read by the manager at 02:16 UTC, 27 December), AND THE LAB HAD FORETOLD IT WELL.** The page is `../../exam/fourth/RESULTS.md`; its verdicts, leads and limits stand word for word in the exam's own print-out (looked at 03:30 UTC). Nothing is switched: the check for holes runs, the exam with the thinking runs, and then comes the owner's yes.
+**`five` HAS PASSED ITS EXAM (read by the manager at 02:16 UTC, 27 December), AND THE LAB HAD FORETOLD IT WELL.** The page is `../../exam/fourth/RESULTS.md`; its verdicts, leads and limits stand word for word in the exam's own print-out (looked at 03:25 UTC). Nothing is switched: the check for holes runs, the exam with the thinking runs, and then comes the owner's yes.
 
 | bb/100 over today's file | The lab, 60 card groups, 160 minutes | The exam, full size |
 | --- | --- | --- |

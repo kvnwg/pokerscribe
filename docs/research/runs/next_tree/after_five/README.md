@@ -36,6 +36,7 @@
 - **What I expect: a no, about three times in four.** If the first pair showed the exact truth, the second would still end in a yes only 28 times in 100. If the two trees are level, 2 times in 100 (counted on made-up results, 200,000 each).
 - **Why do it all the same:** the rule promised it before a figure was known, the machine is free, and among sixteen machines at work on `five`'s exam this one has no part.
 - **Started again at 03:15 UTC, 27 December, done at about 09:45 UTC.** The machine was restarted at 03:14, 64 minutes into `five`'s training, and a training can't be taken up in the middle. Same seed, same rule; nothing of it had been played or read. (It had 35.6 million rounds by then, about 30% more than the first pair's `five` at that point: the machine's speed changes from run to run, so the rounds of all four trainings will stand beside the result.)
+- **A slip of mine:** from about 03:24 to 03:26 UTC I ran a set of tests beside `five`'s training. It cost it about 0.15 million of some 80 million rounds (0.2%), which can't move the result. Nothing runs beside it any more.
 - **First start: 02:09 UTC.** The trial went through before it: both trainings of two minutes, every table, both attackers, and the reading took its rows (with the first pair's rows in both places it says no, as it should: among strangers -0.31 ± 0.15).
 - **A no would say:** not at this size of training. It wouldn't say that the sizes are worthless after four times the practice.
 
