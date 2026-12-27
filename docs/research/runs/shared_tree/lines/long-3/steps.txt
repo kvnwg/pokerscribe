@@ -8,3 +8,18 @@
 2026-12-27T11:59:26Z found the card tables k200: /root/next-tree-lab/fine/tables/k200
 2026-12-27T11:59:26Z found the card tables k60s: /root/next-tree-lab/tables/k60s
 2026-12-27T11:59:26Z not here: nothing
+2026-12-27T11:59:28Z train k200, 25
+2026-12-27T12:13:41Z train flopturn, 25
+2026-12-27T12:30:53Z train k200, 50 to 100
+2026-12-27T13:38:07Z train flopturn, 50 to 100
+2026-12-27T14:53:09Z five-b-through-3.jsonl done, 202 s
+2026-12-27T14:55:46Z in-b-through-3.jsonl done, 156 s
+2026-12-27T14:58:04Z five-third-through-3.jsonl done, 138 s
+2026-12-27T15:00:36Z in-third-through-3.jsonl done, 152 s
+2026-12-27T15:03:09Z five-lean-through-3.jsonl done, 153 s
+2026-12-27T15:05:46Z in-lean-through-3.jsonl done, 156 s
+2026-12-27T15:10:08Z folk-through-3.jsonl done, 263 s
+2026-12-27T15:10:31Z formula-through-3.jsonl done, 23 s
+2026-12-27T15:10:57Z amateur-through-3.jsonl done, 26 s
+2026-12-27T15:11:25Z learned-through-3.jsonl done, 28 s
+2026-12-27T15:11:25Z set 3 is whole through 100 million rounds
