@@ -209,6 +209,7 @@ python3 docs/research/runs/exam/thinker/holes/candidate.py five-D-tiny
 | **How sharp** | D's came out at ± 0.8 on the river and ± 1.3 on the turn. The same is expected |
 | **Reading** | Once, when both streets and the gain are whole. `candidate.py` refuses it before |
 
+- **The check, 27 December, 00:39 UTC: FOUND.** Against `cut2` made from `five` he wins +2.56 ± 0.16 more in all on the river with every size (+2.63 ± 0.16 with the file's sizes), +2.97 ± 0.16 less the 0.41 ± 0.04 that it wins among copies. On `big-tree` it was +2.49 ± 0.15. So the instrument sees on this file too, and the bot plays now.
 - **Engine:** the exam's own, c931057dc (its engine is main's).
 - **Seen before this was written:** on practice cards `five` against itself gives exactly 0, on the river (21 spots) and on the turn (25), as it must. The scripts' new word plays exactly D's calls on the new seeds; every older word's calls are unchanged; the reader gives D's rows under the new name D's figures.
   No figure of the bot was printed.
