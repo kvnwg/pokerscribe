@@ -6,6 +6,8 @@
 
 **Status (10:15 UTC, 27 December): the council doesn't start from the plain file where it is open (part 9).** Without a limit the hole opens again (about 26 to 30 bb/100, 5 are allowed). With at most 8 hands against each player it is safe (at most 1.94) and costs nothing among the outside bot, but it wins back only +0.18 ± 0.08 of the 0.71 bb/100, 2.2 errors where the rule asks for 2.5. `patch-open=plain` stays off.
 
+**Status (17:05 UTC, 27 December): the patch stays at `from=1.6` (part 10).** Half of its cost at the weak tables comes from opens to 4 and 4.5 big blinds, so `from=2` could give back about 0.35 bb/100. But whoever opens to 4.9 then wins 17 ± 3 bb/100 more. The learner's and the attacker's usual sizes don't show that; it took a new one.
+
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
 **The question.** The outside bot's whole lead over our best file (1.23 ± 0.10 bb/100) comes from bet sizes that ours never learned, nearly all of it before the flop (`../exam/after2/RESULTS.md`, part `where`). A search for this case is built since 2 December: `pfsearch:FILE`, `engine/crates/search/src/table_preflop.rs`. Does it close the hole, how much of it, and at what cost?
@@ -894,6 +896,82 @@ All 340 tables are part 8's to the last digit. bb/100 of all hands, the mended b
 - **A new size for the learner:** `wide-t:open=4.9` (`engine/crates/abr6/src/grid.rs`) moves his open to 5 to just under the line. The columns are the same, so the learners of part 8 can play it as they are.
 - **The look** (`openings.sh`, seed 1,320,065, 300,000 hands for each, nothing trained): part 8's four learners who learned against the plain `five`, frozen, against five of ours with `from=1.6`, 2 and 2.4 and the plain file, with the open to 5 as it is, at 4.9 and 4.5 (for 2), at 5.9 (for 2.4) and at 3.9 (what today's `from=1.6` leaves open).
 - **How it is read:** question a lets a trained learner win 31 + 15 = 46 and two errors. A frozen one knows less than a trained one. So if the frozen learners already win more than 46 and two errors from `from=2` at 4.9 or 4.5, a trained one very likely would too, and part 10 ends there with no. If not, question a is played with both sizes, 5 and 4.9, and both must hold.
+
+### The second look, what came out: little is opened (read once, 13:14 UTC, 27 December, measured)
+
+Four frozen learners, 300,000 hands each at every table. The error is the spread of the four; of a difference, the same cards:
+
+| His biggest open, big blinds | He wins with `from=1.6` | More with `from=2` | More with `from=2.4` | More from the plain file |
+| --- | ---: | ---: | ---: | ---: |
+| 5, as he learned it | +0.1 ± 6.4 | +0.9 ± 0.3 | +6.0 ± 0.8 | +116.9 ± 7.6 |
+| 4.9, just under 2 | +0.3 ± 6.5 | **+2.5 ± 0.7** | | |
+| 4.5 | +0.7 ± 6.7 | +1.2 ± 0.8 | | |
+| 5.9, just under 2.4 | +0.5 ± 6.6 | | +8.6 ± 1.0 | |
+| 3.9, just under 1.6 | -0.3 ± 6.6 | | | |
+
+- **`from=2` opens 1 to 3 bb/100 to them, not 15.** Nearly all of the hole lies in raises to 6 big blinds and more. Part 10 goes on.
+- **Taking 2 and not 2.4 was right on the learner's own sizes too:** 2.4 opens 6 to 9.
+- **What this can't say:** these learners learned another open. They may hardly press that button. Only somebody who learns with it against `from=2` shows what it is worth.
+- The script stopped once at 12:42 UTC (it gave the plain file a name that the learner's program can't open). The first three rows with the open to 5 were seen then. The rows that decide, 4.9 and 4.5, hadn't been played.
+
+### The rule (written 13:37 UTC, 27 December, before the first hand of its seeds)
+
+**The candidate:** the mended file with `from=2`, against today's with `from=1.6`. One value, chosen above. Script `higher.sh`, reader `read_higher.py`.
+
+| Question | Passes if | Hands | Seeds |
+| --- | --- | --- | --- |
+| **a. Learners** of a million hands, trained anew against five with `from=2`, once with part 8's sizes and once with the open to 5 at 4.9 | For each of the two: what they win is not 2 errors above 46 (part 8's 31 and 15), and it is itself at most 57.5, half of what they win from the plain file | 8 trainings each, judged on 300,000 hands each | 1,320,081 to 088; judged on 089 |
+| **b. LBR6-wide-T**, and the same attacker with its open to 5 at 4.9 | Each wins no more than from `from=1.6` by 2 errors, on the same deals | 22,000 deals each | Part 8's deals (1,320,009), whose row for `from=1.6` is there; the second 1,320,090 |
+| **d. Among the outside bot**, under the council | `from=2` less `from=1.6` is not 2 errors below 0 | 60 tables of 300 hands | 1,320,092 |
+| **c. The weak tables under the council** | `from=2` less `from=1.6`, by the forks: the mean of the three at least 2.5 errors above 0, no kind 2 errors below 0 | formula 120 tables of 300 hands, amateur 480, learned 360 | 1,320,091 |
+
+- **What differs from the manager's words, and why.** (1) Questions a and b are asked twice, the second time with a size that falls into the gap. (2) "Far less than 115" is put in figures: at most half. The first bar alone would let 72 through when the error is 13. (3) Eight learners instead of four, because their spread is the largest error here and they take minutes. (4) At the weak tables three times part 9's number of amateur and learned tables and twice the formula ones: with the spread of the look the error would be about 0.10, so a true +0.35 would be 3.6 errors.
+- **The error of question a** is the larger of the one between trainings and the one by deal, as in part 8. The learners play as they learned (sampled).
+- **The order is a, b, d, c.** After a no the rest isn't played. Every question is read once, when it is whole.
+- **Shown beside it, deciding nothing:** what the same learners win from `from=1.6`, and how much of question c comes after raises from 1.6 to 2.
+- **What a yes means:** `from=2` may stand where `from=1.6` stands in tests and exams. It isn't a claim of strength.
+
+**The trade-offs, before the run:**
+
+| What is given up | What it may cost | Would a question see it? |
+| --- | --- | --- |
+| The answer to opens from 4 to under 5 | The frozen learners: 1 to 3 bb/100. A trained one: not known | a and b with 4.9. Not at 4.0 to 4.4, where the plain file's answer fits better than at 4.9 |
+| The answer to re-raises from 1.6 to 2 times ours (to 12 to under 15 after our open) | Not known. At the weak tables they come up 1.5 times in 1,000 hands or not at all | Partly. After an open to 2.5 their biggest re-raise is 1.8 to 1.9 times ours from the blinds, but 2.07 from every other seat, and there nothing lies in the gap |
+| A bar of 46 and two errors for a learner | Up to 26 bb/100 more than today could pass with an error of 13, against somebody with a million hands on us. The bar at half and the eight learners make it less | Partly. The learners' own figure against `from=1.6` stands beside it |
+
+The last two are over the project's line (more than 2 bb/100, or unknown). So a yes here is not an adoption: that goes to the owner with these rows.
+
+### What came out: no (read 15:40 and 17:05 UTC, 27 December, measured)
+
+**In plain words: the cheaper patch leaves a door open just below its line, and somebody who tries that size finds it.** Question b fails, so d and c weren't played.
+
+| Question | He wins with `from=2`, bb/100 | With `from=1.6` | More | Bar | |
+| --- | ---: | ---: | ---: | --- | --- |
+| a. Eight learners of a million hands, part 8's sizes | +32.5 ± 5.6 | +32.2 ± 5.7 | +0.2 ± 0.1 | not 2 errors above 46, at most 57.5 | yes |
+| a. Eight more, the open to 5 at 4.9 | +25.0 ± 7.0 | -1.0 ± 6.7 | **+26.1 ± 4.1** | the same | yes |
+| b. LBR6-wide-T | +174.7 ± 5.4 | +173.4 ± 5.4 | +1.3 ± 1.0 | not more by 2 errors | yes |
+| b. The same, its open to 5 at 4.9 | +183.0 ± 5.7 | +165.8 ± 5.4 | **+17.3 ± 2.7** | not more by 2 errors | **no**, 6.4 errors |
+| d. Among the outside bot; c. the weak tables | not played | | | | |
+
+(The learners' column for `from=1.6` is the same learners, who had learned against `from=2`. It decides nothing.)
+
+- **The no comes from the size that I added.** With the questions as the manager had put them, a and b would have passed, and c and d would have been played. The rule with the new size was written and pushed before the first counted hand.
+- **It is most of what the patch is for.** Against LBR6-wide-T the patch closes 23 bb/100 (part 8). `from=2` gives 17 of that kind back to an attacker who opens to 4.9.
+- **The learners find it too.** Those with the open to 4.9 win 25 from `from=2`, and all of it comes from the gap: the same eight win nothing from `from=1.6`. Their total passes the bar only because the bar speaks of what they win in all.
+- **The frozen learners of the second look had said 2.5 ± 0.7.** They had learned another open, so they probably used this one little (not measured). A frozen player can show that a hole is there, never that there is none.
+- **What it would have saved** at the weak tables is about 0.35 bb/100 by the first look. That is an estimate from part 8's hands; it was never tested on fresh ones.
+- **So the patch stays as it is,** and its cost of about 0.7 bb/100 at the weak tables stays with it. Any line leaves something open just under it. At today's line the frozen learners win nothing more with an open to 3.9 (-0.3 ± 6.6), but nobody has *learned* with that size, so that isn't known. The new sizes (`wide-t:open=X`, for the learner and for LBR6) can ask it.
+- **One mishap:** at 13:58 UTC the disk of this machine was full for less than a minute, during the learners' training. None of them was writing. All 16 finished, their logs have no error, and no illegal move was played.
+- Rows: `results/higher.tar.xz` (both looks, the learners' matches, the attacker by deal); `read_higher.py` in the unpacked folder says the same again. $0. Tests of the crates `council`, `search`, `exam`, `lbr6` and `abr6`: none fails.
+
+## Where the patches are kept
+
+Since 13:59 UTC, 27 December, both big-raise patches also exist as locked copies in the owner's private storage, on the owner's word. Each was fetched back, unlocked and compared: the same to the last byte. They are pieces of our bot and don't go into this repository.
+
+| Name there | What it is | sha256 of the open file |
+| --- | --- | --- |
+| `big-raise-patch` | big-tree's (part 7), `big-1319016.patch`, 14,931,946 bytes | `22933d05c84d43b05dc46999e1b02b3f5c3b882da717163e674111d3388295ed` |
+| `five-big-raise-patch` | `five`'s (part 8), `big-1320003.patch`, 18,115,954 bytes | `53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b` |
 
 ## Seeds
 

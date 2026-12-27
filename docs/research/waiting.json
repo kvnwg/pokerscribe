@@ -95,6 +95,14 @@
   },
   "long-practice-read": {
    "what": "The lab test of four times the practice, with and without finer cards, is read",
+   "happened": "2026-12-27"
+  },
+  "long-tree-trained": {
+   "what": "The longer full-size training of `five`'s tree with finer cards is done",
+   "happened": null
+  },
+  "fifth-exam-read": {
+   "what": "The rented exam of the file from the longer training is read",
    "happened": null
   }
  },
@@ -308,7 +316,7 @@
    "where": "docs/research/runs/exam/thinker/NEXT.md",
    "state": "waiting",
    "waits_for": [
-    "long-practice-read"
+    "fifth-exam-read"
    ]
   },
   {
@@ -747,21 +755,39 @@
    "name": "four-times-the-practice",
    "worth": "big",
    "what": "What the next full-size file would win with four times the practice, and whether finer card groups pay then",
-   "figure": "in the lab +0.98 ± 0.10 among strangers from 7 to 20 million rounds with 200 groups, +1.33 ± 0.10 with finer ones; now 25 to 200 million, eight sets on eight free machines. At full size about $22 with its exam and its check for holes (on paper)",
-   "where": "docs/research/runs/shared_tree/LONG.md on claude/shared-tree-1",
+   "figure": "read on 27 December, 17:28 and 20:37 UTC, eight sets: with finer cards yes (+1.12 ± 0.10 among strangers), with 200 groups no (+0.44 ± 0.09), and after 100 million rounds more practice brings nothing. The finer cards alone are worth +0.69 ± 0.09",
+   "where": "docs/research/runs/shared_tree/LONG.md",
+   "state": "done",
+   "waits_for": []
+  },
+  {
+   "name": "the-longer-training",
+   "worth": "big",
+   "what": "The next full-size file: `five`'s tree, four times as long, with finer card groups (1,000 / 550 / 200)",
+   "figure": "expected about +0.5 to +0.8 among strangers, 0.66 to pass the rented exam at the likely last doubling; about $12, cap $17, 7 hours. The owner was asked on 27 December, 20:50 UTC",
+   "where": "docs/research/runs/next_tree/long_training/PLAN.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/shared-tree-1 and seven more"
+   "who": "the manager: the independent review, then the owner's Mac"
+  },
+  {
+   "name": "the-fifth-exam",
+   "worth": "big",
+   "what": "The rented exam of that file, alone and with the council, against `five`",
+   "figure": "about $4, cap $4.50, three hours; its kit is being prepared while the training waits",
+   "where": "docs/research/runs/exam/fifth/ on claude/exam-four-1",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/exam-four-1"
   },
   {
    "name": "mend-only-for-the-biggest-raises",
    "worth": "middle",
    "what": "A cheaper mend for `five`: silent at raises under twice our size",
-   "figure": "half of the mend's 0.71 at the weak tables sits there. Neither the learner nor LBR6-wide-T raises between 4 and 5 blinds, so that is looked at first",
-   "where": "docs/research/runs/preflop_search/README.md, part 10, on claude/trainer-average-1",
-   "state": "running",
-   "waits_for": [],
-   "who": "claude/trainer-average-1"
+   "figure": "no (27 December, 17:06 UTC): an attacker who opens to 4.9 wins 17.3 ± 2.7 more from it, 2 errors are allowed. The mend stays at 1.6 times our size and keeps costing about 0.7 at the weak tables",
+   "where": "docs/research/runs/preflop_search/README.md, part 10",
+   "state": "done",
+   "waits_for": []
   },
   {
    "name": "leaning-while-the-council-is-shut",

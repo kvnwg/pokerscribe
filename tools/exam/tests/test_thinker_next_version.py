@@ -1,4 +1,5 @@
 """The exam after `five`'s (docs/research/runs/exam/thinker/kit/next_version.py, NEXT.md): the lead counted in one chair, whom the limits hold against, and the choice on the day."""
+import copy
 import json
 import os
 import random
@@ -251,3 +252,16 @@ def test_how_far_todays_best_stood_comes_from_its_own_exam(raw):
     assert known["wide-t"] == [1.2, 4.19] and set(known) == set(KNOWN)
     with pytest.raises(SystemExit, match="the choice is made already"):
         N.chosen({**raw, "open": []}, "big-tree", "yes", "no", "no")
+
+
+def test_todays_best_is_our_best_bot_to_the_letter(raw, monkeypatch):
+    """../FROZEN_FIVE.md has its full name. With `five` and its mend chosen, that is who sits here as today's best, and the new version is the same with the council's guess."""
+    page_ = open(os.path.join(T.KIT, "..", "FROZEN_FIVE.md"), encoding="utf-8").read()
+    full, bare = [x for x in page_.splitlines() if x.startswith("both:council:FILE?")]
+    sha = "53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b"
+    assert sha in page_
+    clean = lambda s: s.replace("~/bots/five/strategy.bps", "FILE").replace("~/thinker-exam/cards/k200", "DIR").replace("{W}/cards/k200", "DIR").replace("~/bots/five/big.patch", "MEND")
+    for mend, name in ((f"both:{sha}", full), ("no", bare)):
+        two = {k: clean(v) for k, v in N.names(N.chosen(copy.deepcopy(raw), "five", "yes", "no", mend, known=KNOWN)).items()}
+        assert two["today's best"] == name
+        assert two["the new version"] == name.replace("both:council:", "both:hands=posterior@river:council:", 1)
