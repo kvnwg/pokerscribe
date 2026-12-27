@@ -8,3 +8,18 @@
 2026-12-27T11:56:11Z found the card tables k200: /home/user/lab/finer-attack/tables/k200
 2026-12-27T11:56:11Z found the card tables k60s: /home/user/lab/tables/k60s
 2026-12-27T11:56:11Z not here: nothing
+2026-12-27T11:56:13Z train k200, 25
+2026-12-27T12:17:18Z train flopturn, 25
+2026-12-27T12:39:25Z train k200, 50 to 100
+2026-12-27T14:11:23Z train flopturn, 50 to 100
+2026-12-27T16:06:48Z five-b-through-2.jsonl done, 435 s
+2026-12-27T16:13:05Z in-b-through-2.jsonl done, 377 s
+2026-12-27T16:16:03Z five-third-through-2.jsonl done, 178 s
+2026-12-27T16:19:13Z in-third-through-2.jsonl done, 189 s
+2026-12-27T16:22:15Z five-lean-through-2.jsonl done, 182 s
+2026-12-27T16:25:23Z in-lean-through-2.jsonl done, 188 s
+2026-12-27T16:31:03Z folk-through-2.jsonl done, 340 s
+2026-12-27T16:31:28Z formula-through-2.jsonl done, 25 s
+2026-12-27T16:32:01Z amateur-through-2.jsonl done, 33 s
+2026-12-27T16:32:39Z learned-through-2.jsonl done, 38 s
+2026-12-27T16:32:39Z set 2 is whole through 100 million rounds
