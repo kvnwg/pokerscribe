@@ -3,6 +3,7 @@
 #   source files.sh first (BIG_FILE, L, B), then: FORKS=... OUT=folder bash every.sh TABLE:SEED:FIRST:COUNT ...      a piece that is there isn't played again
 # TABLE: outside, formula, amateur, learned (one chair for both bots, what the first wins more than the second), or fcpa6 and wide-t (the attacker alone against five of each).
 # ARMS="every river d": which bots, the first against the second at a table; for the attackers all of them. HANDS a number, PAIRS of play-outs.
+# The helpers: HANDS=300 WHOLE=40 at a weak table, HANDS=20 (fcpa6) or 10 (wide-t) with WHOLE=0 PAIRS=100 for an attacker, who wins in small pots.
 # WHOLE: a hand with fewer big blinds than this in the pot at the flop is looked at less often and counts for more (0: every hand is looked at).
 set -uo pipefail
 OUT=${OUT:?}; FORKS=${FORKS:?}; T=${T:-4}; ARMS=${ARMS:-every river}; mkdir -p "$OUT"

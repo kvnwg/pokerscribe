@@ -178,15 +178,30 @@ and a stop when half of what both could still win, prices taken off, is under `s
 **How it is measured.** `forks` with two bots in one chair (`more:every than river`), both under the best bot's council, word for word as it sat its exam (`../exam/thinker/FROZEN_EVERY_STREET.md`, without the mend for very big raises): the same hands, both asked at every decision, and each difference priced by playing on, with our own cards and
 the others' averaged (`--ways all`). Pots under 40 big blinds at the flop are looked at less often and count for more; nothing on average. Program: `programs/every.sh`.
 
-| Row | Seed | Hands | Its error will be about |
-| --- | --- | --- | --- |
-| `outside`: among five of the outside bot | 1,319,471 | 14,000 sessions of 20 | 0.15 to 0.2 |
-| `formula`, `amateur`, `learned` | 1,319,472 to 474 | sessions of 300, their number is written here before they are opened | |
-| `fcpa6`, `wide-t`: the attacker alone among five of each | 1,319,475 and 476 | the same | |
+| Row | Seed | `HANDS` | `WHOLE` | `PAIRS` | `ARMS` | Sessions that count | Who plays them |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `outside`: among five of the outside bot | 1,319,471 | 20 | 40 | 300 | `every river` | 0 to 13,999 | this machine to 6,999, `pluribus-yardstick-1` from 7,000 |
+| `formula` | 1,319,472 | 300 | 40 | 300 | `every d`, and again `river d` | 0 to 349 | `quick-bot-1` |
+| `amateur` | 1,319,473 | 300 | 40 | 300 | the same two | 0 to 449 | `quick-bot-1` |
+| `learned` | 1,319,474 | 300 | 40 | 300 | the same two | 0 to 119 | `quick-bot-1` |
+| `fcpa6` | 1,319,475 | 20 | **0** | 100 | `every river d` | 0 to 799 | `cheaper-safety-1` |
+| `wide-t` | 1,319,476 | 10 | **0** | 100 | `every river d` | 0 to 399 | `cheaper-safety-1` |
+
+- **The attackers have to be looked at in every hand (`WHOLE=0`).** They win in pots that are small at the flop. In practice `wide-t`'s figure went up and down by 446 from one session of 10 hands to the next with `WHOLE=40`; with every hand looked at it was about 73 in C's row. The council is a stranger to an attacker and
+  keeps no notes, so short sessions lose nothing.
+- **The weak kinds** (error of at most 0.15 on the mean of the three, asked for by the manager): in practice a session's figure spread by 5.7 at `formula`, 6.2 at `amateur` and 1.8 at `learned`, at 78, 55 and 64 core seconds a session. The numbers above bring the mean's error to 0.15 in the shortest time. Both rows together are
+  about 34 core hours: 8.5 hours of one machine, 4.5 of two (the second one plays `river d`).
+- Twelve practice sessions a kind say little about a spread. **So the spread, and only the spread, may be looked at in the real rows** (`programs/every.py spread`, which prints no gain), and the numbers that count may then be raised before anything is read, never lowered.
 
 **The rule, the manager's, word for word:** at `outside` B on every street at least 2.5 errors ahead of D with B on the river alone; no weak kind 2 errors behind (with the council on top as in the best bot); the attackers fcpa6 and wide-t win no more by 2 errors. If flop and turn don't win: B on the river alone goes into the next version.
 
-- Read once: `outside` first, when it is whole. If it fails, the answer is no and the other rows aren't played, which can't make a yes easier. The weak kinds and the attackers are read when all five are whole.
+- **Changed at 03:35 UTC, before any row of a weak table or an attacker was opened (the manager's word):** the last two lines are read **against `d`, today's best bot,** and no longer against `river`. The reason: B was only ever held against the plain file and the older river search, while what it would replace is
+  `known=0.01`, and on this page's own choosing rows B is about 1.2 behind that at the three weak tables without the council (`amateur` -2.34 ± 0.54, found by `claude/exam-thinker-1`). In full:
+  1. `outside`: `every` at least 2.5 errors ahead of `river`. Read once, when it is whole. If it holds, the rows of `every` count below, if not those of `river`.
+  2. No weak kind 2 errors behind `d`, **and the mean of the three kinds isn't 2 errors behind either**: one noisy kind can hide a small loss, the mean can't so easily.
+  3. `fcpa6` and `wide-t` win no more from it than from `d` by 2 errors.
+  4. The one that counts and holds 2 and 3 goes into the next version. If `every` wins at 1 and falls at 2 or 3, `river` is read by 2 and 3 in the same way (this sentence is this machine's proposal; the manager may strike it before anything is read). If neither holds them, today's rule stays on all three streets.
+- The weak kinds and the attackers are read when all of them are whole.
 - `odd` must be 0 everywhere.
 - **What it can't see:** a gain under about 0.4 at `outside`. A "no" then means "not shown", and the bot with B on the river alone is the safer choice anyway.
 - Practice for time and spread, never counted: seed 1,319,480, 8,240 hands at `outside`, 3,600 at each weak kind, and the attackers. Its gains were on the screen in the first 320 hands and say nothing (outside +1 ± 4); of the others only time and spread were looked at.
