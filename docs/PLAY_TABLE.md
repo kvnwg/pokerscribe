@@ -109,15 +109,15 @@ The green button always says what it will do: "Raise to 850". While checking is 
 
 | Choice | Who sits there | Needs a file |
 | --- | --- | --- |
-| Our bot with the council | Five of our bots. Each watches how you play for the whole session and uses it | yes |
-| Our bot, council and thinking | The same five, and where the council has nothing to say they think the hand through. Slower, and still being tested (`research/runs/one_bot/README.md`) | yes, one of ours |
+| Our best bot | Five of them. Each watches how you play for the whole session and uses it, and from the flop on it thinks the hand through | yes, one of ours |
+| Our bot without thinking | The same five without the thinking | yes |
 | Our bot alone | Five of our bots that play the same against everybody | yes |
 | Weak players, simple | Five made-up players with fixed habits | no |
 | Weak players, amateurs | Five typical beginners | no |
 | Weak players, like real people | Five players who learned from recorded hands | no |
-| A mix | Two of our bots with the council, and one weak player of each kind | yes |
+| A mix | Two of our best bots, and one weak player of each kind | yes |
 
-A new choice starts a new session: new players, a new score, and the council has forgotten everything. The weak players are new
+A new choice starts a new session: new players, a new score, and our bots have forgotten everything. The weak players are new
 every time.
 
 **What would our bot do here?** Shows how often our bot would make each move with your cards in your seat. The hand is then marked
@@ -180,11 +180,11 @@ it opens and plays faster than from a USB stick.
 On the command line, with the same names as everywhere in the engine:
 
 ```
-./run_mac.sh --play --against council --bot "FILE.bps?tables=FOLDER"
+./run_mac.sh --play --against both --bot "FILE.bps?tables=FOLDER"
 ```
 
 `FILE.bps?tables=FOLDER` is one of our files with its card groups, `plcp:FILE?tables=FOLDER` the outside bot's, and a whole `council:...` name
-is taken as it is, and so is a whole `both:COUNCIL|SEARCHER` name with `--against both`. The council put on top is the safer one, as frozen in `docs/research/runs/council/FROZEN_TINY_FIRST.md`: that of `FROZEN_PAYS.md`, and since 26 December 2026 the file no longer folds to a tiny bet as if it were a third of the pot. With `big-raises.patch` beside the file it is the one of `FROZEN_BIG_RAISES.md`. A file is read from the
+is taken as it is, and so is a whole `both:COUNCIL|SEARCHER` name with `--against both`. `both` is our best bot, as frozen in `docs/research/runs/exam/thinker/FROZEN_EVERY_STREET.md`; `council` is the same without the thinking (`docs/research/runs/council/FROZEN_TINY_FIRST.md`). With `big-raises.patch` beside the file both play with it (`FROZEN_BIG_RAISES.md` there). A file is read from the
 disk piece by piece, never loaded whole, so its size matters for the disk and not for the memory.
 
 ### Our full-size bot, in the small form
@@ -205,7 +205,8 @@ the project's storage. The table plays either form.
 | --- | --- |
 | The window opens with it in | about 10 seconds. The small bot needs about 3 |
 | Memory | about 1.1 GB. More is used only while it is free |
-| A bot with the council thinks | mostly a few thousandths of a second, half a second at the longest |
+| A bot without thinking takes | mostly a few thousandths of a second, half a second at the longest |
+| Our best bot takes | before the flop nothing you notice. On the flop mostly half a second, on the turn 0.7, on the river 0.1. One turn in 20 takes more than 2.6 seconds, and the longest of 948 moves after the flop took 4.4 (the real file, 400 hands with `tools/play/seconds_a_move.py`, 26 December 2026) |
 | Disk | 1.13 GB for the folder: the file and its card groups |
 
 ## What it can't do yet

@@ -95,6 +95,20 @@ def people(paths):
                 if len(both) > 1:
                     line.append(f"{h:,}: {show([a[s] - b[s] for s in both])}")
             print(f"  {bot:8} {sort:16} | " + " | ".join(line))
+    if "file" in bots and len(bots) > 1:
+        print("\nHow much more a bot wins than the file, on the same cards (its lead), and how much bigger that lead is than at the still people")
+        for bot in bots:
+            for sort in sorts if bot != "file" else ():
+                line = []
+                for h in ends:
+                    a, b = won.get(((bot, sort), h), {}), won.get((("file", sort), h), {})
+                    more = {s: a[s] - b[s] for s in a.keys() & b.keys()}
+                    c, d = won.get(((bot, "still"), h), {}), won.get((("file", "still"), h), {})
+                    change = [more[s] - (c[s] - d[s]) for s in sorted(more.keys() & c.keys() & d.keys())]
+                    if len(more) > 1:
+                        line.append(f"{h:,}: {show(more.values())}" + (f", the lead is bigger by {show(change)}" if sort != "still" and len(change) > 1 else ""))
+                if line:
+                    print(f"  {bot:8} {sort:16} | " + " | ".join(line))
     print("\nHow far their habits have turned (play on, raise, call, bet), mean of the five and how far tables differ")
     for (key, h), x in sorted(levels.items()):
         if key[1] in ("learn", "coin"):

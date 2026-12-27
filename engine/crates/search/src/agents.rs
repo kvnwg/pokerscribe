@@ -557,7 +557,7 @@ pub fn council_named(name: &str, ante: Chips) -> Option<Result<Arc<council::agen
     Some(open())
 }
 
-/// The bot a name `both:COUNCIL|SEARCHER` asks for, with or without `rest=open:` or `rest=late:` before the two names ([`crate::both`]), at a table with this ante. `None` for any other name.
+/// The bot a name `both:COUNCIL|SEARCHER` asks for, with or without `rest=open:`, `rest=late:` or `hands=posterior:` before the two names ([`crate::both`]), at a table with this ante. `None` for any other name.
 pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Both>, String>> {
     both_on(name, ante, |searcher| strategy(searcher).map(|x| (x.strategy, x.ante)))
 }
@@ -565,13 +565,28 @@ pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Bot
 /// [`both_named`] with a searcher that `open` gives, and the ante it was trained with: so several bots may think with one and the same searcher, which
 /// remembers the spots it has solved.
 pub fn both_on(name: &str, ante: Chips, open: impl Fn(&str) -> Result<(Shared, Chips), String>) -> Option<Result<Arc<crate::both::Both>, String>> {
+    both_over(name, ante, open, |searcher| over_reader(searcher).ok_or("both:hands= needs a searcher by an over: name")?)
+}
+
+/// [`both_on`], with `over` for the searcher of a bot whose council tells it what the others hold (`hands=`).
+pub fn both_over(
+    name: &str,
+    ante: Chips,
+    open: impl Fn(&str) -> Result<(Shared, Chips), String>,
+    over: impl Fn(&str) -> Result<(Arc<crate::both::Searcher>, Chips), String>,
+) -> Option<Result<Arc<crate::both::Both>, String>> {
     let rest = name.strip_prefix(crate::both::PREFIX)?;
     let made = || {
-        let (rests, council, searcher) = crate::both::split(rest)?;
+        let (words, council, searcher) = crate::both::split(rest)?;
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
+        if let Some(how) = words.hands {
+            let (over, trained) = over(searcher)?;
+            check_ante(name, trained, ante)?;
+            return Ok(Arc::new(crate::both::Both::telling(council, over, how)?));
+        }
         let (searcher, trained) = open(searcher)?;
         check_ante(name, trained, ante)?;
-        Ok(Arc::new(crate::both::Both::new(council, searcher)?.resting(rests)))
+        Ok(Arc::new(crate::both::Both::new(council, searcher)?.resting(words.rests)))
     };
     Some(made().map_err(|e: String| format!("{name}: {e}")))
 }

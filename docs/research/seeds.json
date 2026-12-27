@@ -1346,7 +1346,7 @@
       "name": "council-guess",
       "milestone": "later",
       "seeds": [1319883, 1319912],
-      "use": "Does the thinker get better if the council tells it what the others hold ($0, docs/research/runs/council_guess/README.md on claude/cheaper-safety-1)? Cards of the five tables 5; practice and speed 2; the five tables again with every street 5; the strikes at fooled notes 2, their practice 1; the rest held. Weak players come from the exam's tuning range, the gut table 1,317,350 and the folk's open seeds.",
+      "use": "Does the thinker get better if the council tells it what the others hold ($0, docs/research/runs/council_guess/README.md on claude/cheaper-safety-1)? Sessions 3,000 to 3,199, cards 1,319,883 (formula), 1,319,884 (amateur), 1,319,885 (learned), 1,319,886 (gut), 1,319,887 (folk); every street in the same order 1,319,888 to 1,319,892, strong strangers 1,319,893; strikes at fooled notes 1,319,894 and 1,319,895, their practice 1,319,896; practice and speed 1,319,911 and 1,319,912, never counted, and 1,319,200 of council-river, whose session 2,990 every machine checks itself against; the rest held. Weak players come from the exam's tuning people of 1,316,671, the gut table 1,317,350 and the folk's open people of 1,317,849.",
       "registered_in": "docs/research/runs/council_guess/README.md",
       "date": "2026-12-26"
     },
@@ -1364,6 +1364,14 @@
       "seeds": [1319941, 1319946],
       "use": "Whether search should doubt its guess of strong players' cards more, counted in chips (docs/research/runs/real_strong/DOUBT.md, $0): 1,319,941 the rows of the river alone, 942 the rows of every street, the same cards at every table; 943 and 944 the repeat; 945 and 946 held. Practice, never counted, 1,319,519.",
       "registered_in": "docs/research/runs/real_strong/DOUBT.md",
+      "date": "2026-12-26"
+    },
+    {
+      "name": "holes-in-five",
+      "milestone": "later",
+      "seeds": [1319947, 1319966],
+      "use": "The hole finder on the new file `five` with D's thinking (docs/research/runs/exam/thinker/holes/README.md, $0): river and turn 1,319,947, the bot's gain among copies of `five` 1,319,948; first, as a check of the instrument on this file, the known bad bot `cut2` made from `five` 1,319,949 (its gain 1,319,950); the rest held. Practice, never counted, stays on 1,319,760 of the block \"holes\". Given by the manager on 26 December, before any of them is used.",
+      "registered_in": "docs/research/runs/exam/thinker/holes/README.md",
       "date": "2026-12-26"
     },
     {

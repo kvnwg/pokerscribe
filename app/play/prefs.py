@@ -13,7 +13,7 @@ log = logging.getLogger(__name__)
 
 @dataclass
 class Prefs:
-    lineup: str = "council"      # bots.LINEUPS
+    lineup: str = "both"         # bots.LINEUPS
     strategy: str = ""           # a file or a name; empty: the bot made by make_bot.sh
     speed: str = "normal"        # game.SPEEDS
     by_itself: bool = True       # the next hand comes by itself

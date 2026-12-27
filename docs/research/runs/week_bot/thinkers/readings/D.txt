@@ -1,0 +1,13 @@
+72,000 hands, 1440 table numbers
+D: 0.199 decisions a hand, 0.174 forks, 0.211 s thinking, 0.187 s play-outs, 0 odd
+  chips                           +8.22 ±  3.56  z   +2.3   spread  9.56 bb a hand, ±0.5 takes  3,657,519 hands     214.5 core hours
+  all hands averaged              +3.69 ±  0.52  z   +7.0   spread  1.41 bb a hand, ±0.5 takes     79,197 hands       8.8 core hours  (play-outs alone 0.91)
+    minus the chips -4.53 ± 3.54
+    flop       +0.92 ± 0.22
+    turn       +1.55 ± 0.31
+    river      +1.22 ± 0.36
+
+tables 1440 file's own chips the same in both runs: 1440
+all hands averaged D minus C +2.11 ± 0.53 | C on these +1.58 ± 0.20
+chips D minus C +5.98 ± 3.34 | C on these +2.24 ± 1.32
+level +3.174 ± 0.731 z 4.34; gain +3.689 ± 0.524 z 7.04

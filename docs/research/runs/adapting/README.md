@@ -2,7 +2,7 @@
 
 The owner's question of 26 December 2026: "How much does performance decline when the opponents play closer to equilibrium or ADAPT to the bot?" This page answers the second half. $0, offline, nothing is adopted by it and no gate changes. The plan with everything that was written before: [PLAN.md](PLAN.md).
 
-**26 December 2026.** The curve was read at 04:24 UTC, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. Ordinary people who learn by themselves were read against the file at 13:17, and what each habit is worth at 13:24. The same against the whole best bot (step A), the file that thinks (step I) and the learners of the lab file are still to come.
+**26 and 27 December 2026.** The curve was read at 04:24 UTC on the 26th, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. Ordinary people who learn by themselves were read against the file at 13:17, and what each habit is worth at 13:24. The same against the whole best bot (step A) was read on the 27th at 02:54. The big raises (step R), the worst that these habits can do (step E), the file that thinks (step I) and the learners of the lab file are still to come.
 
 ## The answer so far
 
@@ -10,7 +10,7 @@ The owner's question of 26 December 2026: "How much does performance decline whe
 
 **With today's council the bot loses far less to the one who learned for 100,000 hands, and still a lot to the one who learned for ten million** ([below](#with-the-council)).
 
-**Ordinary people who learn by themselves cost it almost nothing:** 0.6 ± 0.2 of 23.3 bb/100 after 3,000 hands at the same table ([below](#ordinary-people-who-learn-by-themselves)).
+**Ordinary people who learn by themselves cost our best bot nothing that we can see.** After 3,000 hands at the same table the whole bot wins 43.7 ± 1.5 bb/100 from those who learn and 43.5 ± 1.5 from the same people as they always play. The file alone, where we could measure more finely, loses 0.6 ± 0.2 of 23.3 ([below](#ordinary-people-who-learn-by-themselves)).
 
 **It doesn't take a hundred thousand hands if somebody tells you. Five ordinary players who bet one big blind whenever they would have checked after the flop turn our file's +22 bb/100 into -9** ([below](#ordinary-people-who-are-told)).
 
@@ -137,7 +137,20 @@ And at the exam's kinds of weak players, 10,000 sessions of 300 hands each, the 
 - **It is small because a hand teaches little.** Most of what a single hand brings is luck, and 3,000 hands are about 40 hours at one table online.
 - **They only turn what they already do.** None of them comes upon a new trick. Whoever is told the tiny bet takes 30 at once ([below](#ordinary-people-who-are-told)), fifty times as much as 3,000 hands of learning bring.
 - **Ten times as long changes little.** After 30,000 hands with the same five, about 400 hours, the file wins 21.8 ± 0.6 from those who learn and 23.2 ± 0.6 from the same people as they always play: 1.4 ± 0.4 less (200 tables, step D, read at 13:30 UTC).
-- **Not said yet:** the same against the whole best bot (step A).
+
+**The whole best bot with its council: no loss to be seen** (step A, read once on 27 December at 02:54 UTC). 240 tables of 3,000 hands and 800 more of 300, the same people and cards in every row, bb/100, ± by table. It is the bot before `tiny-first`: the plan and the first sessions are older than the word.
+
+| Who sits there | in the first 300 hands | in 1,000 | in 3,000 |
+| --- | --- | --- | --- |
+| The best bot wins from the folk as they always play | +43.0 ± 2.3 | +45.4 ± 2.6 | **+43.5 ± 1.5** |
+| **from those who learn** | +42.9 ± 2.1 | +46.4 ± 2.5 | **+43.7 ± 1.5** |
+| Change | 0.0 ± 1.4 | +1.0 ± 1.6 | **+0.2 ± 1.1** |
+| The file alone at the same tables, change | -0.2 ± 1.1 | +1.9 ± 1.6 | -0.1 ± 1.1 |
+
+- **By the rule written before, "they cost us something" can't be said.** How large a loss is still possible: 2.0 bb/100 after 3,000 hands (95%). The file's own small loss (0.6) was only seen with 4,000 tables. Something of that size may be there too, and these 240 tables can't show it.
+- **No sign that the council is easier to learn from than the file.** The best bot wins 21.3 ± 0.9 more than the file from people as they always play, and 21.6 ± 1.1 more from those who learn (3,000 hands; the lead changes by +0.3 ± 1.1).
+- **They learn the same things from it as from the file:** fewer hands before the flop (a quarter of the way), more calls and more bets after it (a fifth of the way).
+- **With the coin's people** (120 of the tables) it wins 42.0 ± 2.3, 0.4 ± 1.6 less than as always.
 
 **What each habit is worth when all five turn it fully** (step C, read at 13:24 UTC, 2,000 tables of 1,000 hands, the file alone, which wins 23.8 ± 0.8 from them as they always play):
 

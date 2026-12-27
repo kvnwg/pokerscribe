@@ -1,0 +1,21 @@
+11 tables: the plain file plays the quick test's hands, digit for digit
+
+| | `tiny-first` minus plain |
+| --- | --- |
+| among strangers | +0.00 ± 0.00 |
+| &nbsp;&nbsp;b, both seatings | +0.00 ± 0.00 |
+| &nbsp;&nbsp;third, both seatings | +0.00 ± 0.00 |
+| &nbsp;&nbsp;lean, both seatings | +0.00 ± 0.00 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of b | +0.00 ± 0.00 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of third | +0.00 ± 0.00 |
+| &nbsp;&nbsp;&nbsp;&nbsp;one among five of lean | +0.00 ± 0.00 |
+| resized bets | -0.06 ± 0.10 |
+| weak tables | +0.23 ± 0.04 |
+| &nbsp;&nbsp;folk | +0.71 ± 0.14 |
+| &nbsp;&nbsp;formula | +0.00 ± 0.00 |
+| &nbsp;&nbsp;amateur | -0.05 ± 0.05 |
+| &nbsp;&nbsp;learned | +0.26 ± 0.05 |
+| fcpa6 wins more | +0.00 ± 0.00 |
+| wide-T wins more | -32.14 ± 6.24 |
+
+ANSWER: it costs nothing
