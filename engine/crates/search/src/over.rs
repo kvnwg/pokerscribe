@@ -27,6 +27,8 @@
 //!   share of the pot (default 0.01 and 0.02);
 //! - `blind=SHARE`: the blind share in the others' ranges (default none; the search page's choice is 0.2);
 //!   `blind=X/Y`: X for a player whose raises so far were all of sizes the strategy makes, Y after an odd one ([`oddness`]);
+//! - `blind-turn=SHARE`, `blind-river=SHARE`: another blind share for the solves of this street, beside `blind=`, which then holds for the
+//!   streets before it (`docs/research/runs/real_strong/DOUBT.md`);
 //! - `odd=raise`: after an odd raise only that it was a raise is read, not how big ([`AnyRaise`]);
 //! - `safe=SHARE`: the safeguard, in place of a blind share ([`crate::solve::Safe`]): this share of the other player's hands is any
 //!   hand, and each of those may walk away at the river's start with the most it could win against the strategy. River only. With `known=`
@@ -53,7 +55,7 @@ use std::sync::{Arc, Mutex};
 
 use abstract_game::Offers;
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, Chips, Street};
+use nlhe::{Action, Card, Chips, State, Street};
 
 use crate::anchor::{known_by, Anchor, Near, Only, Rule, Spots, Way};
 use crate::agent::{extras_for, plan_probs, Bounded, Plan, CACHE_ENTRIES};
@@ -79,6 +81,8 @@ pub struct Guess {
     pub every_raise: bool,
     /// The blind share for a player who has made an odd raise, in place of [`Settings::blind`].
     pub blind_odd: Option<f64>,
+    /// The blind share of the turn's solves and of the river's, in place of [`Settings::blind`].
+    pub blind_late: [Option<f64>; 2],
     /// The safeguard's share ([`Safe`]).
     pub safe: Option<f64>,
 }
@@ -88,6 +92,14 @@ impl Guess {
         let share = |x: f64| x > 0.0 && x < 1.0;
         if self.blind_odd.is_some_and(|y| !share(y) || !share(settings.blind)) {
             return Err("blind=X/Y: two shares over 0 and under 1".into());
+        }
+        if self.blind_late != [None; 2] {
+            if self.blind_late.iter().flatten().any(|&y| !share(y)) || !share(settings.blind) || self.blind_odd.is_some() {
+                return Err("blind-turn= and blind-river=: shares over 0 and under 1, beside blind=X".into());
+            }
+            if self.blind_late[0].is_some() && !turn {
+                return Err("blind-turn= is for a searched turn".into());
+            }
         }
         if let Some(s) = self.safe {
             if !share(s) {
@@ -101,6 +113,17 @@ impl Guess {
             }
         }
         Ok(())
+    }
+}
+
+impl Guess {
+    /// The blind share that the solves of `street` have of their own, if any.
+    fn blind_at(&self, street: Street) -> Option<f64> {
+        match street {
+            Street::Turn => self.blind_late[0],
+            Street::River => self.blind_late[1],
+            _ => None,
+        }
     }
 }
 
@@ -160,6 +183,10 @@ impl Named {
                     settings.blind = known.parse().map_err(|_| format!("blind={value}: a share, such as 0.2"))?;
                     settings.check_blind()?;
                 }
+                "blind-turn" | "blind-river" => {
+                    let share = value.parse().map_err(|_| format!("{key}={value}: a share, such as 0.35"))?;
+                    guess.blind_late[(key == "blind-river") as usize] = Some(share);
+                }
                 "odd" => {
                     (guess.any_raise, guess.every_raise) = match value {
                         "raise" => (true, false),
@@ -194,7 +221,7 @@ impl Named {
                 "stop" => settings.read_stops(value)?,
                 "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
                 "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
-                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, told, step, anchor, known, floor, only, at, upto, live, live-turn and menu")),
+                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, blind-turn, blind-river, odd, safe, told, step, anchor, known, floor, only, at, upto, live, live-turn and menu")),
             }
         }
         let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
@@ -224,6 +251,15 @@ impl Named {
 
 /// The solves its cache keeps, as `Search6`'s.
 const SOLVES: usize = 1024;
+
+/// Somebody who may know more about the others' hands than the strategy says, for one hand of poker ([`Over::helped_by`]).
+pub trait Helper: Send + Sync {
+    /// Whether its word counts at this decision of the searcher's. The answer must be the same whenever it is asked.
+    fn knows(&self, at: &PublicState<'_>) -> bool;
+
+    /// What it says that `seat` holds at `start`, where a round begins, as seen from the seat `me`: a weight for each of the 1,326 combos.
+    fn hands(&self, start: &State, me: usize, seat: usize) -> Vec<f64>;
+}
 
 /// How often it searched, and what became of it ([`Over::counts`]).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -259,6 +295,12 @@ pub struct Over<S: ?Sized> {
     told: Option<Arc<dyn Strategy + Send + Sync>>,
     /// The ranges every solve starts from, in place of its own ([`Over::beside`]).
     given: Option<Arc<TableRanges>>,
+    /// Whom it asks about the others' hands ([`Over::helped_by`]).
+    helper: Option<Arc<dyn Helper>>,
+    /// The searcher without the helper. It plays a hand for as long as the helper knows nothing, so nothing is solved twice.
+    usual: Option<Arc<Over<S>>>,
+    /// Who plays the streets up to this one ([`Over::after`]).
+    first: Option<(Street, Arc<Over<S>>)>,
     caches: Mutex<Caches>,
     asked: [AtomicU64; 4],
 }
@@ -272,7 +314,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
         let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
-        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, caches: Mutex::new(caches), asked: Default::default() })
+        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, usual: None, first: None, caches: Mutex::new(caches), asked: Default::default() })
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
@@ -339,9 +381,33 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             reader: self.reader.clone(),
             told: self.told.clone(),
             given,
+            helper: None,
+            usual: None,
+            first: None,
             caches: Mutex::new(caches),
             asked: Default::default(),
         }
+    }
+
+    /// The same searcher again, with nothing remembered, for **one** hand of poker in which `helper` may know more about the others. Wherever it does
+    /// ([`Helper::knows`]), the solve that the decision is played from starts from the other player's hands as the helper says them, without a blind share.
+    /// Everywhere else it is this searcher, to the last digit. Its own hands are read by its own solves as ever, each by the one it really played from.
+    pub fn helped_by(self: &Arc<Self>, helper: Arc<dyn Helper>) -> Over<S> {
+        Over { helper: Some(helper), usual: Some(Arc::clone(self)), ..self.beside(None) }
+    }
+
+    /// Whether the helper knew anything at a decision of `me`'s in this hand that is searched, the one at `public` among them.
+    fn was_helped(&self, helper: &dyn Helper, public: &PublicState<'_>, me: usize) -> bool {
+        let history = public.history();
+        let mine = (0..history.len()).filter(|&k| history[k].seat as usize == me && self.searches(public, history[k].street));
+        mine.chain([history.len()]).any(|k| helper.knows(&PublicState::new(&rebuild(&config(public), &history[..k], public.board()))))
+    }
+
+    /// The same, but up to `street` it plays what `first` plays, and knows its own hands by that. For two searchers that are the same up to
+    /// there, so that nothing is solved twice where both are measured on one hand ([`Over::beside`]).
+    pub fn after(mut self, street: Street, first: Arc<Over<S>>) -> Over<S> {
+        self.first = Some((street, first));
+        self
     }
 
     /// Reads a move of somebody else as the searcher does: by its reader, or else by [`nearest`].
@@ -360,6 +426,16 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// Its settings, the blind share among them.
     pub fn settings(&self) -> &Settings {
         &self.settings
+    }
+
+    /// How it guesses the others' hands, beside [`Settings::blind`].
+    pub fn guess(&self) -> Guess {
+        self.guess
+    }
+
+    /// Whether it searches turns of two.
+    pub fn searches_turn(&self) -> bool {
+        self.turn
     }
 
     /// The strategy it searches on.
@@ -420,6 +496,22 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         r
     }
 
+    /// [`Over::start_ranges`] with the other player's hands as the helper says them.
+    fn helped_ranges(&self, helper: &dyn Helper, public: &PublicState<'_>, street: Street, me: usize) -> Arc<TableRanges> {
+        let usual = self.start_ranges(public, street, me);
+        let start = rebuild(&config(public), &public.history()[..street_start(public.history(), street)], public.board());
+        let mut all = (*usual).clone();
+        for seat in pot_seats(&start).into_iter().filter(|&seat| seat != me) {
+            let says = helper.hands(&start, me, seat);
+            // Whoever says that no hand comes here says nothing.
+            if says.iter().any(|&w| w > 0.0) {
+                all.seat_mut(seat).copy_from_slice(&says);
+            }
+        }
+        all.remove_cards(board_at(public.board(), street));
+        Arc::new(all)
+    }
+
     /// The ranges a solve starts from: small weights cut, and the blind share in every other seat's.
     fn start_ranges(&self, public: &PublicState<'_>, street: Street, me: usize) -> Arc<TableRanges> {
         if let Some(given) = &self.given {
@@ -440,7 +532,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             floor::prune(w, board, self.settings.prune);
             // With the safeguard the solve itself adds the hands that may be anything.
             if seat != me && self.guess.safe.is_none() {
-                let share = self.guess.blind_odd.filter(|_| odd[seat]).unwrap_or(self.settings.blind);
+                let share = self.guess.blind_odd.filter(|_| odd[seat]).or(self.guess.blind_at(street)).unwrap_or(self.settings.blind);
                 floor::apply(w, &floor::uniform(), board, share);
             }
         }
@@ -553,6 +645,14 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         if !self.searches(public, street) {
             return None;
         }
+        if let Some((_, first)) = self.first.as_ref().filter(|x| street <= x.0) {
+            return first.plan(public);
+        }
+        if let (Some(helper), Some(usual)) = (&self.helper, &self.usual) {
+            if !self.was_helped(&**helper, public, me) {
+                return usual.plan(public);
+            }
+        }
         let start = street_start(history, street);
         let actions: Vec<Action> = history[start..].iter().map(|m| m.action).collect();
         let start_state = rebuild(&config(public), &history[..start], public.board());
@@ -561,6 +661,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         // The searcher's decisions of the round so far, and this one: each has the solve it was played from.
         let mine = (0..actions.len()).filter(|&k| history[start + k].seat as usize == me).chain([actions.len()]);
         let mut last: Option<Arc<StreetSolve>> = None;
+        let mut last_helped = false;
         let mut frozen: Vec<(Vec<Action>, Vec<f32>)> = Vec::new();
         for k in mine {
             let key = format!("S{me}|{}", table_key(public, start + k, street));
@@ -571,13 +672,15 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             if short {
                 return None;
             }
+            // What the helper knew at a decision hangs on the moves before it alone, and so does the key.
+            let helper = self.helper.as_deref().filter(|x| x.knows(&PublicState::new(&rebuild(&config(public), &history[..start + k], public.board()))));
             let solve = match (kept, &last) {
                 (Some(s), _) => s,
-                (None, Some(s)) if s.tree.walk(&actions[..k]).is_ok() => Arc::clone(s),
+                (None, Some(s)) if helper.is_some() == last_helped && s.tree.walk(&actions[..k]).is_ok() => Arc::clone(s),
                 _ => {
                     let extras: Vec<Extra> = last.as_ref().map(|s| s.extras.clone()).unwrap_or_default();
                     let extras = extras_for(&start_state, &*self.menus, extras, &actions[..k])?;
-                    let ranges = self.start_ranges(public, street, me);
+                    let ranges = helper.map_or_else(|| self.start_ranges(public, street, me), |x| self.helped_ranges(x, public, street, me));
                     let inputs = Inputs {
                         start: &start_state,
                         board: board_at(public.board(), street),
@@ -618,7 +721,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                 let node = solve.tree.walk(&actions[..k]).ok()?;
                 frozen.push((solve.tree.nodes[node].path.clone(), solve.strategy[node].clone()));
             }
-            last = Some(solve);
+            (last, last_helped) = (Some(solve), helper.is_some());
         }
         let solve = last?;
         let node = solve.tree.walk(&actions).ok()?;
@@ -854,6 +957,12 @@ mod tests {
         assert_eq!((n.settings.blind, n.guess), (0.1, Guess { any_raise: true, blind_odd: Some(0.4), ..Guess::default() }));
         let n = Named::parse("streets=river&safe=0.5@call").unwrap();
         assert_eq!((n.settings.blind, n.guess), (0.0, Guess { safe: Some(0.5), ..Guess::default() }));
+        let late = |x: &str| Named::parse(&format!("{x}@call")).map(|n| (n.settings.blind, n.guess.blind_late));
+        assert_eq!(late("streets=river&blind=0.2&blind-river=0.35"), Ok((0.2, [None, Some(0.35)])));
+        assert_eq!(late("streets=turn+river&blind-river=0.35&blind-turn=0.25&blind=0.2"), Ok((0.2, [Some(0.25), Some(0.35)])));
+        for bad in ["blind-river=0.35", "blind=0.2&blind-river=1", "blind=0.2&blind-river=x", "blind=0.2&blind-turn=0.3", "blind=0.2/0.4&blind-river=0.3", "safe=0.5&blind-river=0.3"] {
+            assert!(late(&format!("streets=river&{bad}")).is_err(), "{bad}");
+        }
         for bad in ["blind=0.1/2", "blind=0/0.4", "blind=0.1/", "odd=size", "safe=0", "safe=1", "safe=x", "safe=0.5&blind=0.2"] {
             assert!(Named::parse(&format!("streets=river&{bad}@call")).is_err(), "{bad}");
         }

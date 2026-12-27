@@ -81,3 +81,7 @@ if ("outside", "yard", "yard, small pots") in value:
 if ("ten", "yard", "yard x10") in value:
     m, e = value["ten", "yard", "yard x10"]
     tell("6. the clock: yard x10 minus yard", -m, e)
+    first = [rows["ten"][n] for n in sorted(rows["ten"]) if n < 100]      # for the old rule in estimate.py, added at 18:20 UTC on 26 December, before a counted hand of the row
+    if 1 < len(first) < len(rows["ten"]):
+        m, e = mean([forks(1)(x) - forks(0)(x) for x in first])
+        tell(f"   the same on its first {len(first) * 20:,} hands", m, e)

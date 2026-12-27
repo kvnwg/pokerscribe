@@ -48,7 +48,7 @@ No shared tree and no `wide` has ever run on a big machine.
 | **The habits** (point 5 of `DECIDE.md`) | After that, on its long file | Not asked |
 | **Finer cards:** does the lead last with 60 groups instead of 36? | Taken from `wide`'s share | About 15:15 UTC. At equal memory (42 groups against 60) it **lost** by 0.40 ± 0.15 |
 | **The dry run of the kit** | After `wide`'s | About 11:20 UTC |
-| **Its own patch and `tiny-first`** | Not tried | Not tried |
+| **Its own patch and `tiny-first`** | `tiny-first` costs it nothing (17:09 UTC, last section). Its own patch: not tried | Not tried |
 
 ## What would change my word
 
@@ -63,7 +63,26 @@ No shared tree and no `wide` has ever run on a big machine.
 - **Full size.** Lab files are young and coarse. A shared tree may look better in a short training than in a long one: the lead of plain sharing went from 0.24 to 0.10 between 20 and 40 minutes.
 - **The hole for large first raises stays in both trees.** The raise to 6 cost 3.0 ± 0.2 at the weak tables, so it is out (`DECIDE.md`). The patch closes it from outside.
 
-## Still to be tried: does the free rule `tiny-first` cost `five` anything?
+## Does the free rule `tiny-first` cost `five` anything? No
+
+**ANSWER (read once, 26 December 2026, 17:09 UTC): it costs nothing, and it helps a little.** All figures: [`results/tiny_five.txt`](results/tiny_five.txt)
+
+**In plain words:** some players bet a tiny amount to confuse the bot. The rule says: treat that like no bet. `five` plays just as well with it, and somebody who tries many bet sizes against it wins less.
+
+| bb/100, `five` with the rule less `five` without, same cards | |
+| --- | --- |
+| Among strangers | 0.00, not one hand differs: none of the three ever bets that small |
+| Strangers with odd bet sizes | -0.06 ± 0.10 |
+| **Weak tables, mean** | **+0.23 ± 0.04** |
+| Folk, formula, amateur, learned | +0.71 ± 0.14, 0.00, -0.05 ± 0.05, +0.26 ± 0.05 |
+| fcpa6 wins more (it has no tiny bets) | 0.00 |
+| **wide-T wins more** | **-32 ± 6** |
+
+- **So a `five` file can go to its exam with the same reading rule as `big-tree`.** Nothing else has to be built for that.
+- **Checked:** the plain file played the quick test's hands again digit for digit, at all 11 tables. No illegal move.
+- **What it can't say:** it is one small file (60 card groups, 40 minutes), so the errors are those of the cards alone.
+
+**As written before:**
 
 **Written at 09:41 UTC, before a hand.** **Put off at 09:45** (the manager): the machine plays the council's raises until about 12:50, then this. One table of ten had been played, and nobody has read it. `tiny-first` reads a tiny bet after the flop as a check. It costs `big-tree` nothing at the weak tables (+0.35 ± 0.04, `../adapting/README.md`). A shared tree with five flop bets has never played with it.
 

@@ -5,14 +5,14 @@ cards. We never played against them. But we can sit our bot behind each chair an
 you guess their cards? Can you guess what they do next? If our bot thinks they are bad, one of our sentences is wrong. If it guesses badly, we learn how far
 our pretend players are from real ones.
 
-**State, 26 December, 16:20 UTC: question 1 is read. Its answer is yes, our council takes real strong players for weak ones now and then.** For questions 2
-and 3 the real hands and four of our five tables are read. Only the outside bot's table is missing. $0, on this machine.
+**State, 26 December, 17:55 UTC: all three questions are read, at the real hands and at five tables of ours.** Real strong players aren't copies of us and aren't weak: they stand a good third of the way between. **The outside bot's table is the best copy of them we have:** by all three questions it is as far from us as
+Pluribus is. The five others are a bit further. $0, on this machine.
 
 | Question | Answer |
 |---|---|
 | 1. Does the council take real strong players for weak ones? | **Yes.** It is open against the five professionals in 7.5% of the hands and against Pluribus in 4.3%. But it would play another move at only 1 decision in 180 |
-| 2. How well do we guess their cards, and is 20% "any hand" right for them? | **20% is too little.** On the river 35% guesses better, by 6 errors at Pluribus and 18 at the five others. So 35% is a candidate to try in chips: [DOUBT.md](DOUBT.md). How far they are from our file beside the outside bot: needs our tables |
-| 3. How well does our file foresee their moves? | It gives Pluribus's real kind of move 58% and the others' 52%, where it expects 88%. Beside the outside bot: needs our tables |
+| 2. How well do we guess their cards, and is 20% "any hand" right for them? | **20% is too little.** On the river 35% guesses better, by 6 errors at Pluribus and 18 at the five others. **In chips it lost, so 20% stays:** [DOUBT.md](DOUBT.md). Pluribus's cards are as hard for us to guess as the outside bot's, the five others' a little harder |
+| 3. How well does our file foresee their moves? | It gives Pluribus's real kind of move 58% and the others' 52%, where it expects 88%. Pluribus is about as far from our file as the outside bot, the five others further |
 
 ## Question 1: yes, it opens against them
 
@@ -61,11 +61,12 @@ Beside it, without a rule:
 | Five copies of our file | 0.04% (0.03%) | 0.04% | 0.03% of decisions | +0.14 ± 0.10 |
 | **Pluribus** | **4.3% (7.1%)** | 8.9% | **0.56%** for all six | +1.39 ± 1.01 |
 | **The five others** | **7.5% (10.5%)** | 15.5% | | -0.58 ± 0.38 |
+| The outside bot | 4.2% (5.4%) | 7.9% | 0.30% | -0.85 ± 0.35 |
 | Learned from real people | 51.9% (55.2%) | 68.2% | 5.1% | +4.42 ± 0.92 |
 | Formula | 71.2% (75.4%) | 82.0% | 7.8% | +7.18 ± 1.09 |
 | Amateur | 72.6% (74.9%) | 86.3% | 7.1% | +10.55 ± 1.63 |
 
-So against real strong players the council is open about a tenth as often as at a weak table, and it moves about a tenth as much.
+So against real strong players the council is open about a tenth as often as at a weak table, and it moves about a tenth as much. **It treats Pluribus as it treats the outside bot** (4.3% and 4.2%), and there we know the price in chips: next to nothing (`../exam/next/RESULTS.md`).
 
 ## Question 2: 20% "any hand" is too little for them
 
@@ -83,7 +84,7 @@ Bits by which the guess beats "any hand" (1 bit: twice as likely), by the share 
 | Flop, Pluribus | 1,576 | 0.63 | 1.06 | 1.11 | 1.12 ± 0.04 | 1.05 | 0.92 |
 | Flop, the five others | 7,894 | -0.08 | 0.67 | 0.79 | 0.86 ± 0.02 | 0.85 | 0.77 |
 
-- **By the rule 35% is a candidate,** at both, and 50% at the five others. The gain is 0.09 and 0.13 bits. It is tried in chips on fresh cards or not at all: a better guess needn't win more.
+- **By the rule 35% is a candidate,** at both, and 50% at the five others. The gain is 0.09 and 0.13 bits. It was then tried in chips on fresh cards, and lost: -0.17 ± 0.03 at the two strangers ([DOUBT.md](DOUBT.md)). A better guess needn't win more.
 - **The doubt should grow with the hand.** On the flop 20% is right, on the turn a little more, on the river 35% to 50%. Every move we read wrong adds to the error.
 - **Never no doubt at all.** Without it the guess is worse than "any hand" on the river: it is sure of the wrong hands.
 - **The council's guess** (its models by what it believes of them), where it is open and sees the cards turned up: ahead of 20% on the river at the five others by **+0.48 ± 0.13** bits
@@ -97,6 +98,7 @@ Bits by which the guess beats "any hand" (1 bit: twice as likely), by the share 
 | Copies of our file | 2.97 | 2.78 | 2.55 | 2.27 | -0.31 |
 | **Pluribus** | 0.39 | 0.81 | **0.91** | 0.90 | 2.24 |
 | **The five others** | 0.15 | 0.65 | 0.77 | **0.78** | 2.42 |
+| The outside bot | 0.59 | 0.97 | **1.04** | 1.00 | 2.04 |
 | Formula | -1.20 | -0.31 | 0.01 | 0.17 | 4.02 |
 | Amateur | -0.98 | -0.14 | 0.16 | 0.30 | 4.05 |
 | Learned from real people | -1.62 | -0.56 | -0.17 | 0.04 | 4.59 |
@@ -104,8 +106,8 @@ Bits by which the guess beats "any hand" (1 bit: twice as likely), by the share 
 - **A better guess isn't more chips, and here there is a warning.** At all three weak tables 35% and 50% guess better too. But in chips, with `known=0.01`, a change of the share was worth
   nothing there: 5% was level with 20% (`../strong_guess/`), and under the council a little behind at one table (-0.23 ± 0.04, `../council_river/`). At the outside bot's table *less* doubt won
   (+0.26 ± 0.06). So I expect little from 35% in chips. More than 20% has not been tried with `known`.
-- **What it does say:** whoever tunes the share on the outside bot tunes it on somebody who may play more like us than real strong players do. Whether that is so, the outside bot's own
-  row will say.
+- **The outside bot's row looks like Pluribus's** (its river has 4,829 spots, 35% ahead of 20% by +0.069 ± 0.006). So whoever tunes the share on the outside bot tunes it on a fair copy of Pluribus, and on somebody a little easier to guess than the five others. And it is the plainest warning of all: at this very table
+  35% guesses better, and the lab's chips liked 5%.
 
 ## Question 3: our file is much too sure of what they do
 
@@ -133,11 +135,12 @@ With the size of a raise as well, 1.02 bits are missing at both (± 0.02 and 0.0
 
 **Beside our own tables,** bits missing at a decision, all streets (errors 0.002 to 0.019):
 
-| Copies of our file | **Pluribus** | **The five others** | Amateur | Formula | Learned from real people |
-| ---: | ---: | ---: | ---: | ---: | ---: |
-| 0.00 | **0.59** | **0.76** | 1.82 | 1.90 | 2.08 |
+| Copies of our file | The outside bot | **Pluribus** | **The five others** | Amateur | Formula | Learned from real people |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 0.00 | 0.55 | **0.59** | **0.76** | 1.82 | 1.90 | 2.08 |
 
-- **The real strong players stand between a copy of ours and our weak players,** a good third of the way. The outside bot's row comes next; it says which of our tables is the best copy of them.
+- **The real strong players stand between a copy of ours and our weak players,** a good third of the way. **By the rule Pluribus is about as far from our file as the outside bot** (2.1 errors apart, 2.5 needed), **the five others are further** (17 errors).
+  So the outside bot's table is the best copy of them that we have, and where a rule weighs our tables, that one should count for real strong players.
 
 ## What is looked at
 
@@ -195,6 +198,7 @@ bits, by street. 0 is perfect. Beside it the same with the size of a raise (smal
 | 1,319,495 | Practice, never counted |
 | 1,319,501 | The cards of the table with five copies of our file |
 | 1,319,502 | Five outside bots |
+| 1,319,518 | The outside bot straying, practice for [DOUBT.md](DOUBT.md), never counted |
 | 1,319,503, 1,319,504, 1,319,505 | Formula, amateur, learned; the players come from the tuning range (1,316,700, tables 0 to 91) |
 
 The manager gave them out of the block "one-bot" on 26 December, 15:30 UTC, before their use. The real hands need none.

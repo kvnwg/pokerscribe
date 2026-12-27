@@ -138,3 +138,39 @@ fn they_play_about_as_often_as_people() {
         assert!((m - r).abs() < 0.05 + 0.2 * r, "{}: {m:.3}, people {r}", folk::habits::NAMES[i]);
     }
 }
+
+/// [`Person::says`] is what [`Person::act`] draws from: before the flop and after it, with and without a bet to face.
+#[test]
+fn they_say_the_chances_they_play_by() {
+    use nlhe::{Config, State};
+    let (mut spots, mut bets) = (0, 0);
+    for (number, mut person) in persons(SEED, 5, 4).unwrap().into_iter().enumerate() {
+        let mut state = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap(), 900 + number as u64);
+        // The hand goes on by the person's own moves, whoever's turn it is.
+        for step in 0.. {
+            let Some(seat) = state.current_player().filter(|_| step < 14) else { break };
+            let said = person.says(&View::new(&state, seat, 0));
+            assert!((said.iter().map(|x| x.1).sum::<f64>() - 1.0).abs() < 1e-9);
+            const N: u64 = 6_000;
+            let mut did: Vec<(Action, f64)> = vec![];
+            for k in 0..N {
+                let action = person.act(&View::new(&state, seat, arena::mix(77, k)));
+                match did.iter_mut().find(|x| x.0 == action) {
+                    Some(x) => x.1 += 1.0 / N as f64,
+                    None => did.push((action, 1.0 / N as f64)),
+                }
+            }
+            for (action, share) in &did {
+                let p: f64 = said.iter().filter(|x| x.0 == *action).map(|x| x.1).sum();
+                assert!((p - share).abs() < 5.0 * (p.max(1e-4) / N as f64).sqrt(), "{number} {step} {action:?}: says {p}, did {share}");
+                bets += matches!(action, Action::RaiseTo(_)) as u32;
+            }
+            assert!(said.iter().filter(|x| x.1 > 0.01).all(|x| did.iter().any(|y| y.0 == x.0)));
+            spots += 1;
+            // So that somebody is left to go on with.
+            let next = did.iter().filter(|x| x.0 != Action::Fold).max_by(|a, b| a.1.total_cmp(&b.1)).map_or(Action::Fold, |x| x.0);
+            state.apply(next).unwrap();
+        }
+    }
+    assert!(spots > 30 && bets > 50, "{spots} {bets}");
+}

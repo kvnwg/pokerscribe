@@ -8,6 +8,8 @@ An AI that had seen nothing of how our bot plays built its own poker bot in two 
 
 - **One newcomer among five of ours: ours is ahead, by a little.** The newcomer loses 1.7 blinds per 100 hands. That is sure: we played 7 million hands.
 - **One of ours among five newcomers: nobody is ahead.** Ours should win there if it were really better, and it doesn't (-0.5 in 3.6 million hands, too close to 0 to say who is better).
+- **Our new bot that thinks on every street is clearly ahead there** (26 December, `thinkers/README.md`): it wins 3.2 blinds per 100 hands among five newcomers. The one that thinks
+  on the last street alone may be a little ahead (0.9, not sure).
 - **Weak players at the table: our bare bot is behind.** The newcomer wins more than it at three kinds of weak players out of four. That is bad for us, and it is sure.
 - **Our bot with its helper (the "council", which spots weak players) wins more than the bare one, and that saves us.** Before the house takes its cut, it and the newcomer are about level: each is
   clearly better at one table. After the house's cut ours is ahead, by about 6 blinds per 100 hands on average, because the newcomer plays more hands and pays more. It is still behind at one table.
