@@ -342,6 +342,62 @@ fn board_rows_change_nothing_but_the_speed() {
     assert_eq!(bits(&plain), bits(&quick));
 }
 
+/// [`Made`]'s groups with 36 empty ones after each: 740 a street, more than a row has places.
+struct Spread;
+
+impl Bucketer for Spread {
+    fn num_buckets(&self, street: Street) -> u64 {
+        Made.num_buckets(street) * if street == Street::Preflop { 1 } else { 37 }
+    }
+    fn bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
+        Made.bucket(hole, board) * if board.is_empty() { 1 } else { 37 }
+    }
+}
+
+/// More groups than a row has places are the same run to the bit, with few hands a deal, asked
+/// table by table or all at once. With all the hands such a game is refused.
+#[test]
+fn many_buckets_are_the_same_run() {
+    let wide = || TableGame::with_rules(4, 10, rules(false, 0), &menus(), Spread, 1 << 24).unwrap();
+    let mut cfg = MccfrConfig::new(Sampling::EveryHand, 9).compact(100.0);
+    assert!(cfr::hands::fits(&wide(), &layout(&wide()), None).is_err());
+    assert!(cfr::hands::fits(&wide(), &layout(&wide()), Some(257)).is_err());
+    cfg.hands_per_deal = Some(64);
+    let few_game = game(4, 10, rules(false, 0));
+    let street: Vec<bool> = (0..few_game.groups() as u32).map(|g| few_game.group_shape(g).street == Street::Preflop).collect();
+    let groups = few_game.groups() as u64;
+    let mut few = train(few_game, cfg);
+    few.run(150);
+    let small: std::collections::HashMap<u64, Vec<u64>> = {
+        let mut all = std::collections::HashMap::new();
+        few.for_each_set(|key, r, sums| {
+            let (bucket, group) = (key / groups, key % groups);
+            let bucket = bucket * if street[group as usize] { 1 } else { 37 };
+            all.insert(bucket * groups + group, r.iter().chain(sums).map(|x| x.to_bits()).collect());
+        });
+        all
+    };
+    let rows = Arc::new(BoardRows::build(&Spread, 4));
+    for quick in [false, true] {
+        let game = if quick { wide().with_board_rows(rows.clone()) } else { wide() };
+        let layout = layout(&game);
+        let mut many = Mccfr::every_hand(game, cfg, layout);
+        many.run(150);
+        let mut same = 0;
+        many.for_each_set(|key, r, sums| {
+            let got: Vec<u64> = r.iter().chain(sums).map(|x| x.to_bits()).collect();
+            match small.get(&key) {
+                Some(x) => {
+                    assert_eq!(x, &got);
+                    same += got.iter().any(|&x| x != 0) as u32;
+                }
+                None => assert!(got.iter().all(|&x| f64::from_bits(x) == 0.0)),
+            }
+        });
+        assert!(same > 1000, "{same}");
+    }
+}
+
 /// Push-or-fold with 10 big blinds, whose exact solution is `fixtures/push_fold_10bb.txt`
 /// (see `push_fold.rs`). The bars are that test's; today's trainer needs 40 million
 /// iterations for them.

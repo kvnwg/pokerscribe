@@ -67,6 +67,7 @@ fn named(name: &str) -> Result<(search::agents::Opened, Option<X>), String> {
             ante,
             table: None,
             leaves: None,
+            patched: None,
         };
         return Ok((opened, Some(x)));
     }

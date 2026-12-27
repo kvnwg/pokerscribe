@@ -1198,7 +1198,7 @@ likely it makes a move with each hand, and it needs no tree, no card groups and 
 - `told=NAME` reads the others' moves by NAME's own chances instead of the file's, with no blind share: what search would win if it knew who sits there. Only for measuring what the guess costs.
 - Near the file (`docs/research/runs/anchored/README.md`; off unless named): `known=0.01` on any searched street doesn't play a move that the
   file makes less than 1 time in 100 with the hand, and gives its share to the hand's other moves. With `only=raises` that holds for bets and raises
-  alone, with `only=rest` for checks, calls and folds alone; `upto=0.05` leaves a rare move up to 5% of the hand's play. On the river alone also `step=HEAT` (the file's
+  alone, with `only=rest` for checks, calls and folds alone; `at=lead+checked` only at these spots (`over.rs` names them all); `upto=0.05` leaves a rare move up to 5% of the hand's play. On the river alone also `step=HEAT` (the file's
   mix times e^(value / heat)) and `anchor=HEAT` (a solve that pays for leaving the file), both in `anchor.rs`, with `floor=SHARE`.
 - `search lbr6` reads it, one solve for all hands. The exam seats it by name (`arena/agents.json`).
 - Not in it: pots of three or more, the growing blind share, a clock. The flop only on our own files and the outside bot's, whose leaf values `live.rs` can work out (`streets=flop+turn+river&live=...`).
@@ -1943,6 +1943,10 @@ method.
   in pots of two, the multiway solver in pots of three or more (S4b, a setting), the ranges
   through the rounds.
 - `src/play.rs`: a `Strategy` seated in the arena.
+- `src/both.rs`: the council with a searcher under it, by name `both:COUNCIL|SEARCHER`, and two words that are off unless named: `rest=` (where the searcher
+  isn't asked) and `hands=posterior:` (the council tells the searcher what the others hold; `posterior@river`: on the last card only).
+- `src/council_river.rs`: rivers of two under the council, worked out once for each way to guess the other's hands; the word behind `hands=`
+  (`docs/research/runs/council_guess/README.md`).
 - `src/netleaf.rs`: leaf values from a value network (Phase 9): the query, the conversion to
   the flop solver's units, the average over the next card for a network one card later.
 - `src/harvest.rs`: the flop leaves' public belief states kept from the agent's solves, and the

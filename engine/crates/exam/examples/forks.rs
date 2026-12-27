@@ -2,9 +2,9 @@
 //!
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
-//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|fcpa6|trap6|wide-t|folk:still|folk:tiny
+//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
-//!       [--ways dealt,own,all] [--whole-from BB] [--threads 4] [--each no]
+//!       [--ways dealt,own,all] [--whole-from BB] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1]
 //! ```
 //!
@@ -20,12 +20,18 @@
 //! alone (`exam::holes`). `trick:RULES:NAME` is NAME with a habit that anybody can have, such as `bet=1bb` (`exam::tricks`). `--his`: what fcpa6 plays before the flop, a whole file or one cut down to that play
 //! (as `search lbr6 --play`; without it, the plain file). `--side K`: K hands more beside each one of a session, which nobody remembers
 //! (`exam::forks::Job::side`); small pots are then skipped there alone. `--whole-from`: a hand with less in the pot at the flop is looked at less often
-//! and counts more. `think:NAME` seats five that take seconds for a move: in the play-outs they play on as the file does, so its figures are near the
+//! and counts more. `--until turn`: the river isn't looked at, and a bot that remembers doesn't think there: what it wins by its moves on the flop and the turn,
+//! while its chips are no longer its own. `think:NAME` seats five that take seconds for a move: in the play-outs they play on as the file does, so its figures are near the
 //! truth and not exact (`exam::forks::Five::Thinkers`). `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of
 //! the exam's). `folk:still`: five of the folk's open people, `folk:tiny`: the same who bet one big blind after the flop instead of checking. There `--players`
-//! is a tuning seed of the folk's, a table number is a session in which their mood goes up and down with the plain file at the table, and the way `all`
-//! can't be had. `file` in a row: what the plain file wins there. Read with
+//! is a tuning seed of the folk's, a table number is a session in which their mood goes up and down with the plain file at the table. The way `all`
+//! asks the still ones what they do with every hand (`exam::forks::Job::asked`); it can't be had for the tiny ones. `gut`: the same with five who go by feeling (`engine/crates/gut`, whose strategies nobody opens), and `--players` a seed of theirs; each of
+//! their decisions is made as if they had just sat down to the hand (`exam::forks::Anew`), and for `all` they are asked 64 times with every hand. `file` in a row: what the plain file wins there. Read with
 //! `docs/research/runs/exam/thinker/read.py`.
+//!
+//! `more:NAME than NAME`: two councils, each with a searcher or without, in one chair, and what the first wins more than the second (`exam::forks::Plays::Versus`): far
+//! calmer than two arms, because both judge the same hands. Its `chips` are twice what the one who played the hand won more than the file, with
+//! a minus for the second.
 //!
 //! `--detail 1`: a further line `{"number", "detail"}` with every fork by itself: deal, street, players, pot, call, value, how far apart, and what each of
 //! the bot's kinds of move wins in the place of each of the file's (`exam::forks::KINDS`). Read with `docs/research/runs/anchored/programs/where.py`.
@@ -35,14 +41,17 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use arena::Agent;
-use exam::forks::{Acts, Arm, Five, Fork, Frozen, Hands, Job, Plays, Remembers, Shared, Sums};
+use arena::{Agent, View};
+use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Shared, Sums};
 use exam::holes::Cut2;
 use exam::minds::{Both, Noted};
+use exam::moods::{Keeps, Moody, Sits};
 use exam::tiny::Tiny;
 use exam::tricks::Trick;
+use exam::truth::Says;
 use exam::Kind;
 use lbr6::{Cut, Lbr6Config};
+use nlhe::{Chips, Street};
 use serde_json::json;
 
 /// `NOTES@SESSION@HANDS:NAME`: five councils (or bots with a council on top) around the attacker, each with its own notes as they stood after so
@@ -74,17 +83,33 @@ fn main() -> Result<(), String> {
     let args: HashMap<&str, &str> = words.chunks(2).map(|x| (x[0].as_str(), x.get(1).map_or("", |v| v.as_str()))).collect();
     let need = |key: &str| args.get(key).copied().ok_or(format!("{key} is missing"));
     let number = |key: &str, usual: f64| args.get(key).map_or(Ok(usual), |x| x.parse::<f64>().map_err(|_| format!("{key}: a number")));
-    // A file is opened once, however many ask for it: a large one takes half a gigabyte beside its map.
-    let opened: Mutex<HashMap<String, Shared>> = Mutex::new(HashMap::new());
-    let once = |name: &str| -> Result<Shared, String> {
+    // A file is opened once, however many ask for it: a large one takes half a gigabyte beside its map. A searcher too: it remembers the spots it
+    // has solved, so of two bots that think alike only the first one has to.
+    let opened: Mutex<HashMap<String, (Shared, Chips)>> = Mutex::new(HashMap::new());
+    let overs: Mutex<HashMap<String, (Arc<search::both::Searcher>, Chips)>> = Mutex::new(HashMap::new());
+    let over = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
+        let mut overs = overs.lock().expect("no other thread died");
+        if let Some(had) = overs.get(name) {
+            return Ok(had.clone());
+        }
+        let new = search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))??;
+        overs.insert(name.into(), new.clone());
+        Ok(new)
+    };
+    let with_ante = |name: &str| -> Result<(Shared, Chips), String> {
+        if name.starts_with(search::over::PREFIX) {
+            return over(name).map(|x| (x.0 as Shared, x.1));
+        }
         let mut opened = opened.lock().expect("no other thread died");
         if let Some(had) = opened.get(name) {
             return Ok(had.clone());
         }
-        let new = search::agents::strategy(name)?.strategy;
-        opened.insert(name.into(), Arc::clone(&new));
+        let new = search::agents::strategy(name)?;
+        let new = (new.strategy, new.ante);
+        opened.insert(name.into(), new.clone());
         Ok(new)
     };
+    let once = |name: &str| with_ante(name).map(|x| x.0);
     let open = |name: &str| -> Result<Shared, String> {
         if let Some(trick) = name.strip_prefix("trick:") {
             return Ok(Arc::new(Trick::named(trick, once)?));
@@ -99,7 +124,28 @@ fn main() -> Result<(), String> {
     // The attackers ask about every hand and know nobody's notes, and the council is a stranger to them: it has no notes either.
     let table = need("--table")?;
     let stranger = matches!(table, "fcpa6" | "trap6" | "wide-t");
+    // A bot with a memory in a chair of its own.
+    let remembering = |name: &str| -> Result<New, String> {
+        Ok(match search::agents::both_over(name, 0, with_ante, over) {
+            Some(both) => {
+                let both = both?;
+                Arc::new(move || Box::new(Both::new(Arc::clone(&both))))
+            }
+            None => {
+                let council = search::agents::council_named(name, 0).ok_or(format!("{name}: a council, or both:"))??;
+                Arc::new(move || Box::new(Noted::new(Arc::clone(&council))))
+            }
+        })
+    };
     for name in &names {
+        if let Some(two) = name.strip_prefix("more:") {
+            if stranger {
+                return Err("more: isn't for an attacker's table".into());
+            }
+            let (a, b) = two.split_once(" than ").ok_or("more:NAME than NAME")?;
+            arms.push(Arm { plays: Plays::Versus([remembering(a)?, remembering(b)?]), same_before_flop: false });
+            continue;
+        }
         if let Some(council) = name.strip_prefix("cut:") {
             let council = search::agents::council_named(council, 0).ok_or("cut:COUNCIL")??;
             let both = Arc::new(search::both::Both::new(council, Arc::new(Cut { file: Arc::clone(&plain), under: 0.1 }))?);
@@ -121,17 +167,7 @@ fn main() -> Result<(), String> {
                 continue;
             }
             // Read as a strategy it would know nobody here either. In a chair it keeps its notes.
-            let new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync> = match search::agents::both_named(name, 0) {
-                Some(both) => {
-                    let both = both?;
-                    Arc::new(move || Box::new(Both::new(Arc::clone(&both))))
-                }
-                None => {
-                    let council = search::agents::council_named(name, 0).ok_or("a council")??;
-                    Arc::new(move || Box::new(Noted::new(Arc::clone(&council))))
-                }
-            };
-            arms.push(Arm { plays: Plays::Remembers(new), same_before_flop: false });
+            arms.push(Arm { plays: Plays::Remembers(remembering(name)?), same_before_flop: false });
             continue;
         }
         if let Some(name) = name.strip_prefix("player:") {
@@ -174,7 +210,27 @@ fn main() -> Result<(), String> {
                 Ok(folk::persons(seed, number, 5)?.into_iter().map(seat).collect())
             }))
         }
+        None if table == "gut" => {
+            let seed = need("--players")?.parse().map_err(|_| "--players: a seed of gut's")?;
+            Five::People(Arc::new(move |number| Ok((0..5).map(|seat| Agent::of("gut", Anew(gut::Gut::new(gut::tables::traits(seed, number, seat))))).collect())))
+        }
         None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
+    };
+    // The same people again, to be asked with every hand they could hold (`--ways all`).
+    let asked: Option<Moody> = match table {
+        "folk:still" => {
+            let seed = need("--players")?.parse().map_err(|_| "--players: a seed of the folk's")?;
+            let says = |p: &folk::Person| {
+                let p = p.clone();
+                Some(Arc::new(move |view: &View<'_>| p.says(view)) as Says)
+            };
+            Some(Arc::new(move |number| Ok(folk::persons(seed, number, 5)?.into_iter().map(|p| Box::new(Keeps::new(p, says)) as Box<dyn Sits>).collect())))
+        }
+        "gut" => {
+            let seed = need("--players")?.parse().map_err(|_| "--players: a seed of gut's")?;
+            Some(Arc::new(move |number| Ok((0..5).map(|seat| Box::new(Keeps::new(gut::Gut::new(gut::tables::traits(seed, number, seat)), |_| None)) as Box<dyn Sits>).collect())))
+        }
+        _ => None,
     };
     let seed = number("--seed", -1.0)?;
     if seed < 0.0 {
@@ -191,8 +247,16 @@ fn main() -> Result<(), String> {
         hands: number("--hands", 300.0)? as u64,
         pairs: number("--pairs", 200.0)? as usize,
         ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),
+        asked,
         whole_from: number("--whole-from", 0.0)?,
+        until: match args.get("--until").copied() {
+            None | Some("river") => Street::River,
+            Some("turn") => Street::Turn,
+            Some("flop") => Street::Flop,
+            Some(x) => return Err(format!("--until {x}: flop, turn or river")),
+        },
         side: number("--side", 0.0)? as u64,
+        pile: None,
     };
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;

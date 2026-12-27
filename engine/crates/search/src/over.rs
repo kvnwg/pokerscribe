@@ -29,13 +29,16 @@
 //!   `blind=X/Y`: X for a player whose raises so far were all of sizes the strategy makes, Y after an odd one ([`oddness`]);
 //! - `odd=raise`: after an odd raise only that it was a raise is read, not how big ([`AnyRaise`]);
 //! - `safe=SHARE`: the safeguard, in place of a blind share ([`crate::solve::Safe`]): this share of the other player's hands is any
-//!   hand, and each of those may walk away at the river's start with the most it could win against the strategy. River only;
+//!   hand, and each of those may walk away at the river's start with the most it could win against the strategy. River only. With `known=`
+//!   beside it the promise is the solve's, before its rare moves are taken out;
 //! - `odd=all`: after any raise of the others only that it was a raise is read;
 //! - `step=HEAT`, `anchor=HEAT`: near the file ([`crate::anchor`]), a step from it or a solve that pays for leaving it. HEAT in big
 //!   blinds, or `5%` of the pot. `floor=SHARE`: the least the file's chance of a move counts as (default 0.01). River only;
 //! - `known=SHARE`: the solve as ever, but a move that the file makes more rarely than this with the hand isn't played, and its share goes
 //!   to the hand's other moves. On every searched street;
-//! - `only=raises`, `only=rest`: `known=` holds for bets and raises alone, or for checks, calls and folds alone; `upto=SHARE`: a rare move
+//! - `only=raises`, `only=rest`: `known=` holds for bets and raises alone, or for checks, calls and folds alone; `at=SPOTS`: it holds only where the
+//!   searcher is first to act (`lead`), was checked to (`checked`), faces a bet of up to a third of the pot, the pot or more (`tiny`, `usual`,
+//!   `over`), or was raised (`raised`), several with `+`; `upto=SHARE`: a rare move
 //!   isn't left out but keeps up to this share of the hand's play;
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
@@ -50,18 +53,18 @@ use std::sync::{Arc, Mutex};
 
 use abstract_game::Offers;
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, Chips, Street};
+use nlhe::{Action, Card, Chips, State, Street};
 
-use crate::anchor::{known_by, Anchor, Near, Only, Rule, Way};
+use crate::anchor::{known_by, Anchor, Near, Only, Rule, Spots, Way};
 use crate::agent::{extras_for, plan_probs, Bounded, Plan, CACHE_ENTRIES};
 use crate::cards::{blocked, card_mask, combo_cards, combo_index, NUM_COMBOS};
 use crate::floor;
-use crate::quality::rest::{by_hand, oddness, Moves};
+use crate::quality::rest::{by_hand, oddness, Moves, Spot};
 use crate::quality::spots::on_tree;
 use crate::real::{board_at, config, rebuild, street_start};
 use crate::six::{previous, table_key, Limit, SixSettings};
 use crate::live::{How, LeafWorker};
-use crate::solve::{solve_late_street, solve_street_with, Extras, Inputs, LeafBlueprint, Safe, Settings, StreetSolve};
+use crate::solve::{solve_late_street, solve_street_with, Extras, Inputs, LeafBlueprint, Safe, Settings, SolveError, StreetSolve};
 use crate::street::{find_action, player_of, pot_seats, Extra, Kind, StreetTree};
 use crate::table::{ActionModel, RoundRoot, TableRanges};
 
@@ -180,17 +183,18 @@ impl Named {
                     let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 0.2);
                     least = Some(share.ok_or(format!("floor={value}: a share, such as 0.01"))?);
                 }
-                "menu" => menu = Some(value.to_string()),
-                "told" => told = Some(value.to_string()),
-                "stop" => settings.read_stops(value)?,
-                "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
-                "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
+                "at" => rule.get_or_insert_default().at = Spots::parse(value)?,
                 "only" => rule.get_or_insert_default().only = Only::parse(value)?,
                 "upto" => {
                     let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 1.0);
                     rule.get_or_insert_default().upto = share.ok_or(format!("upto={value}: a share, such as 0.05"))?;
                 }
-                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, told, step, anchor, known, floor, only, upto, live, live-turn and menu")),
+                "menu" => menu = Some(value.to_string()),
+                "told" => told = Some(value.to_string()),
+                "stop" => settings.read_stops(value)?,
+                "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
+                "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
+                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, odd, safe, told, step, anchor, known, floor, only, at, upto, live, live-turn and menu")),
             }
         }
         let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
@@ -202,11 +206,11 @@ impl Named {
         }
         match (&mut near, rule) {
             (Some(near), Some(rule)) if near.way == Way::Known => near.rule = rule,
-            (_, Some(_)) => return Err("only= and upto= go with known=".into()),
+            (_, Some(_)) => return Err("only=, at= and upto= go with known=".into()),
             _ => {}
         }
-        if near.is_some_and(|n| guess.safe.is_some() || n.way != Way::Known && (flop || turn)) {
-            return Err("step= and anchor= are for streets=river, and none of step=, anchor= and known= goes with safe=".into());
+        if near.is_some_and(|n| n.way != Way::Known && (guess.safe.is_some() || flop || turn)) {
+            return Err("step= and anchor= are for streets=river, and neither goes with safe=".into());
         }
         if flop != settings.live.is_some() || settings.live_turn.is_some() && !turn {
             return Err("live= goes with a searched flop, which needs it, and live-turn= with a searched turn".into());
@@ -220,6 +224,15 @@ impl Named {
 
 /// The solves its cache keeps, as `Search6`'s.
 const SOLVES: usize = 1024;
+
+/// Somebody who may know more about the others' hands than the strategy says, for one hand of poker ([`Over::helped_by`]).
+pub trait Helper: Send + Sync {
+    /// Whether its word counts at this decision of the searcher's. The answer must be the same whenever it is asked.
+    fn knows(&self, at: &PublicState<'_>) -> bool;
+
+    /// What it says that `seat` holds at `start`, where a round begins, as seen from the seat `me`: a weight for each of the 1,326 combos.
+    fn hands(&self, start: &State, me: usize, seat: usize) -> Vec<f64>;
+}
 
 /// How often it searched, and what became of it ([`Over::counts`]).
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -235,7 +248,7 @@ pub struct Counts {
 struct Caches {
     ranges: Bounded<Arc<TableRanges>>,
     solves: Bounded<Arc<StreetSolve>>,
-    /// Decisions whose solve was cut short: the rest of the round is the strategy's.
+    /// Decisions whose solve was cut short or failed: the rest of the round is the strategy's.
     short: Bounded<bool>,
 }
 
@@ -255,6 +268,10 @@ pub struct Over<S: ?Sized> {
     told: Option<Arc<dyn Strategy + Send + Sync>>,
     /// The ranges every solve starts from, in place of its own ([`Over::beside`]).
     given: Option<Arc<TableRanges>>,
+    /// Whom it asks about the others' hands ([`Over::helped_by`]).
+    helper: Option<Arc<dyn Helper>>,
+    /// The searcher without the helper. It plays a hand for as long as the helper knows nothing, so nothing is solved twice.
+    usual: Option<Arc<Over<S>>>,
     caches: Mutex<Caches>,
     asked: [AtomicU64; 4],
 }
@@ -268,7 +285,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
         let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
-        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, caches: Mutex::new(caches), asked: Default::default() })
+        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, usual: None, caches: Mutex::new(caches), asked: Default::default() })
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
@@ -335,9 +352,43 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             reader: self.reader.clone(),
             told: self.told.clone(),
             given,
+            helper: None,
+            usual: None,
             caches: Mutex::new(caches),
             asked: Default::default(),
         }
+    }
+
+    /// The same searcher again, with nothing remembered, for **one** hand of poker in which `helper` may know more about the others. Wherever it does
+    /// ([`Helper::knows`]), the solve that the decision is played from starts from the other player's hands as the helper says them, without a blind share.
+    /// Everywhere else it is this searcher, to the last digit. Its own hands are read by its own solves as ever, each by the one it really played from.
+    pub fn helped_by(self: &Arc<Self>, helper: Arc<dyn Helper>) -> Over<S> {
+        Over { helper: Some(helper), usual: Some(Arc::clone(self)), ..self.beside(None) }
+    }
+
+    /// Whether the helper knew anything at a decision of `me`'s in this hand that is searched, the one at `public` among them.
+    fn was_helped(&self, helper: &dyn Helper, public: &PublicState<'_>, me: usize) -> bool {
+        let history = public.history();
+        let mine = (0..history.len()).filter(|&k| history[k].seat as usize == me && self.searches(public, history[k].street));
+        mine.chain([history.len()]).any(|k| helper.knows(&PublicState::new(&rebuild(&config(public), &history[..k], public.board()))))
+    }
+
+    /// Reads a move of somebody else as the searcher does: by its reader, or else by [`nearest`].
+    pub fn read(&self, before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        match &self.reader {
+            Some(reader) => reader.probs(before, action, hands, out),
+            None => nearest(&*self.base, before, action, hands, out),
+        }
+    }
+
+    /// Every seat's hands as a solve of `street` for the searcher in seat `me` starts from them, the blind share included.
+    pub fn guess_at(&self, public: &PublicState<'_>, street: Street, me: usize) -> Arc<TableRanges> {
+        self.start_ranges(public, street, me)
+    }
+
+    /// Its settings, the blind share among them.
+    pub fn settings(&self) -> &Settings {
+        &self.settings
     }
 
     /// The strategy it searches on.
@@ -398,6 +449,22 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         r
     }
 
+    /// [`Over::start_ranges`] with the other player's hands as the helper says them.
+    fn helped_ranges(&self, helper: &dyn Helper, public: &PublicState<'_>, street: Street, me: usize) -> Arc<TableRanges> {
+        let usual = self.start_ranges(public, street, me);
+        let start = rebuild(&config(public), &public.history()[..street_start(public.history(), street)], public.board());
+        let mut all = (*usual).clone();
+        for seat in pot_seats(&start).into_iter().filter(|&seat| seat != me) {
+            let says = helper.hands(&start, me, seat);
+            // Whoever says that no hand comes here says nothing.
+            if says.iter().any(|&w| w > 0.0) {
+                all.seat_mut(seat).copy_from_slice(&says);
+            }
+        }
+        all.remove_cards(board_at(public.board(), street));
+        Arc::new(all)
+    }
+
     /// The ranges a solve starts from: small weights cut, and the blind share in every other seat's.
     fn start_ranges(&self, public: &PublicState<'_>, street: Street, me: usize) -> Arc<TableRanges> {
         if let Some(given) = &self.given {
@@ -441,6 +508,48 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         rows
     }
 
+    fn solve<'a>(&'a self, street: Street, inputs: &Inputs<'a>, mut extras: Extras<'a>) -> Result<StreetSolve, SolveError> {
+        self.asked[2].fetch_add(1, Relaxed);
+        match &self.leaves {
+            Some(leaves) if street != Street::River => {
+                extras.live = Some(&**leaves);
+                solve_street_with(&NoTables, None, &extras, &*self.menus, &self.settings, inputs, None)
+            }
+            _ => solve_late_street(&*self.menus, &self.settings, inputs, &extras),
+        }
+    }
+
+    /// Pluribus's way to read the others: the moves of a round this searcher searches, by one solve of the round with every size that was
+    /// really bet in its tree. `ranges` are the hands at the round's start and `me` the searcher's seat. For each move of the round, with each of the
+    /// 1,326 combos, how often the solve makes it; `None` for a round that isn't searched or can't be solved, or that isn't over.
+    pub fn read_by_solve(&self, public: &PublicState<'_>, street: Street, ranges: &TableRanges, me: usize) -> Option<Vec<Vec<f64>>> {
+        if !self.searches(public, street) || street.index() >= public.street().index() {
+            return None;
+        }
+        let (start, end) = (street_start(public.history(), street), public.history().iter().take_while(|m| m.street <= street).count());
+        let actions: Vec<Action> = public.history()[start..end].iter().map(|m| m.action).collect();
+        let start_state = rebuild(&config(public), &public.history()[..start], public.board());
+        let seats = pot_seats(&start_state);
+        let inputs = Inputs {
+            start: &start_state,
+            board: board_at(public.board(), street),
+            weights: [ranges.seat(seats[0]), ranges.seat(seats[1])],
+            extras: extras_for(&start_state, &*self.menus, Vec::new(), &actions)?,
+            frozen: Vec::new(),
+            searcher: player_of(&start_state, me),
+        };
+        let solve = self.solve(street, &inputs, Extras { bound: self.limit.bound(street, None), ..Extras::default() }).ok()?;
+        let read = |k: usize| {
+            let at = solve.tree.walk(&actions[..k]).ok()?;
+            let node = &solve.tree.nodes[at];
+            let Kind::Decision { actions: offered, player, .. } = &node.kind else { return None };
+            let a = find_action(&node.state, offered, actions[k])?;
+            let by_combo = |c: usize| solve.position(*player, c).map_or(0.0, |pos| solve.row(at, pos)[a] as f64);
+            Some((0..NUM_COMBOS).map(by_combo).collect())
+        };
+        (0..actions.len()).map(read).collect()
+    }
+
     /// [`Over::file_rows`], but a raise in the tree that was really made and that the strategy doesn't make has the chance by which it
     /// is read ([`Over::read_by`]), taken evenly from the hand's other moves.
     fn read_rows(&self, tree: &StreetTree, extras: &[Extra], id: usize, combos: &[usize]) -> Vec<f64> {
@@ -474,6 +583,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             if *player != inputs.searcher || inputs.frozen.iter().any(|f| f.0 == node.path) || solve.strategy[id].is_empty() {
                 continue;
             }
+            if !rule.at.holds(Spot::of(&PublicState::new(&node.state))) {
+                continue;
+            }
             let file = self.read_rows(&solve.tree, &inputs.extras, id, &solve.combos[*player]);
             let held: Vec<bool> = actions.iter().map(|&a| rule.only.holds(a)).collect();
             known_by(&mut solve.strategy[id], &file, &held, least, rule.upto);
@@ -486,6 +598,11 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         if !self.searches(public, street) {
             return None;
         }
+        if let (Some(helper), Some(usual)) = (&self.helper, &self.usual) {
+            if !self.was_helped(&**helper, public, me) {
+                return usual.plan(public);
+            }
+        }
         let start = street_start(history, street);
         let actions: Vec<Action> = history[start..].iter().map(|m| m.action).collect();
         let start_state = rebuild(&config(public), &history[..start], public.board());
@@ -494,6 +611,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         // The searcher's decisions of the round so far, and this one: each has the solve it was played from.
         let mine = (0..actions.len()).filter(|&k| history[start + k].seat as usize == me).chain([actions.len()]);
         let mut last: Option<Arc<StreetSolve>> = None;
+        let mut last_helped = false;
         let mut frozen: Vec<(Vec<Action>, Vec<f32>)> = Vec::new();
         for k in mine {
             let key = format!("S{me}|{}", table_key(public, start + k, street));
@@ -504,13 +622,15 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             if short {
                 return None;
             }
+            // What the helper knew at a decision hangs on the moves before it alone, and so does the key.
+            let helper = self.helper.as_deref().filter(|x| x.knows(&PublicState::new(&rebuild(&config(public), &history[..start + k], public.board()))));
             let solve = match (kept, &last) {
                 (Some(s), _) => s,
-                (None, Some(s)) if s.tree.walk(&actions[..k]).is_ok() => Arc::clone(s),
+                (None, Some(s)) if helper.is_some() == last_helped && s.tree.walk(&actions[..k]).is_ok() => Arc::clone(s),
                 _ => {
                     let extras: Vec<Extra> = last.as_ref().map(|s| s.extras.clone()).unwrap_or_default();
                     let extras = extras_for(&start_state, &*self.menus, extras, &actions[..k])?;
-                    let ranges = self.start_ranges(public, street, me);
+                    let ranges = helper.map_or_else(|| self.start_ranges(public, street, me), |x| self.helped_ranges(x, public, street, me));
                     let inputs = Inputs {
                         start: &start_state,
                         board: board_at(public.board(), street),
@@ -530,25 +650,17 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         let heat = near.chips(start_state.pot() as f64, start_state.big_blind() as f64);
                         Anchor { way: near.way, heat, floor: near.floor, file: &read }
                     });
-                    self.asked[2].fetch_add(1, Relaxed);
-                    let solved = match &self.leaves {
-                        Some(leaves) if street != Street::River => {
-                            bounded.live = Some(&**leaves);
-                            solve_street_with(&NoTables, None, &bounded, &*self.menus, &self.settings, &inputs, None)
-                        }
-                        _ => solve_late_street(&*self.menus, &self.settings, &inputs, &bounded),
-                    };
-                    match solved {
+                    match self.solve(street, &inputs, bounded) {
                         Ok(mut s) => {
                             if let Some(Near { floor, rule, .. }) = self.near.filter(|n| n.way == Way::Known) {
                                 self.keep_known(&mut s, &inputs, floor, rule);
                             }
                             Arc::new(s)
                         }
-                        Err(e) => {
-                            if e.is_bound() {
-                                self.caches.lock().unwrap().short.insert(key, true);
-                            }
+                        // Cut short, or a round that can't be solved (after a move of ours of a size the solve doesn't have, its earlier play no
+                        // longer fits the tree). The strategy plays the rest of the round, and nobody tries again for the next hand asked.
+                        Err(_) => {
+                            self.caches.lock().unwrap().short.insert(key, true);
                             return None;
                         }
                     }
@@ -559,7 +671,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                 let node = solve.tree.walk(&actions[..k]).ok()?;
                 frozen.push((solve.tree.nodes[node].path.clone(), solve.strategy[node].clone()));
             }
-            last = Some(solve);
+            (last, last_helped) = (Some(solve), helper.is_some());
         }
         let solve = last?;
         let node = solve.tree.walk(&actions).ok()?;
@@ -621,7 +733,7 @@ impl ActionModel for Said<'_> {
 }
 
 /// The sizes `base` raises to at `before` with any of `hands`, as moves.
-fn raises<S: Strategy + ?Sized>(base: &S, before: &PublicState<'_>, hands: &[[Card; 2]]) -> Vec<Action> {
+pub fn raises<S: Strategy + ?Sized>(base: &S, before: &PublicState<'_>, hands: &[[Card; 2]]) -> Vec<Action> {
     let mut sizes: BTreeSet<Chips> = BTreeSet::new();
     let mut probs = ActionProbs::new();
     for hand in hands {
@@ -813,9 +925,13 @@ mod tests {
         assert_eq!(near("anchor=5%&floor=0.002"), Ok(Some(Near { way: Way::Solve, heat: 0.05, of_pot: true, floor: 0.002, rule: Rule::default() })));
         assert_eq!(near("known=0.01&blind=0.2"), Ok(Some(Near { way: Way::Known, heat: 0.0, of_pot: false, floor: 0.01, rule: Rule::default() })));
         let rule = |x: &str| near(x).map(|n| n.unwrap().rule);
-        assert_eq!(rule("known=0.01&only=raises"), Ok(Rule { only: Only::Raises, upto: 0.0 }));
-        assert_eq!(rule("upto=0.05&only=rest&known=0.01"), Ok(Rule { only: Only::Rest, upto: 0.05 }));
-        for bad in ["only=raises", "upto=0.1", "step=1&only=rest", "known=0.01&only=calls", "known=0.01&upto=0", "known=0.01&upto=1", "known=0", "known=1", "known=0.01&step=1", "known=0.01&floor=0.01", "known=0.01&safe=0.5", "step=0", "step=1&anchor=1", "anchor=x", "floor=0.01", "step=1&floor=0", "step=1&safe=0.5"] {
+        assert_eq!(rule("known=0.01&only=raises"), Ok(Rule { only: Only::Raises, ..Rule::default() }));
+        assert_eq!(rule("upto=0.05&only=rest&known=0.01"), Ok(Rule { only: Only::Rest, upto: 0.05, ..Rule::default() }));
+        let at = rule("known=0.01&at=lead+raised").unwrap().at;
+        assert_eq!(Spot::ALL.map(|s| at.holds(s)), [true, false, false, false, false, true]);
+        let guarded = Named::parse("streets=river&known=0.01&safe=0.5@call").unwrap();
+        assert_eq!((guarded.guess.safe, guarded.near), (Some(0.5), near("known=0.01").unwrap()));
+        for bad in ["only=raises", "upto=0.1", "step=1&only=rest", "known=0.01&only=calls", "at=lead", "known=0.01&at=first", "known=0.01&at=", "known=0.01&upto=0", "known=0.01&upto=1", "known=0", "known=1", "known=0.01&step=1", "known=0.01&floor=0.01", "step=0", "step=1&anchor=1", "anchor=x", "floor=0.01", "step=1&floor=0", "step=1&safe=0.5"] {
             assert!(near(bad).is_err(), "{bad}");
         }
         assert!(Named::parse("streets=turn+river&step=1@call").is_err());
@@ -851,7 +967,11 @@ mod tests {
 
     /// Heads-up at a table of three, 40 big blinds: `raise` before the flop, a call, checks to the river.
     fn river(raise: Chips) -> nlhe::State {
-        let mut s = nlhe::State::from_seed(&nlhe::Config::new(&[4_000; 3], 50, 100, 0, 0).unwrap(), 5);
+        river_of(5, raise)
+    }
+
+    fn river_of(seed: u64, raise: Chips) -> nlhe::State {
+        let mut s = nlhe::State::from_seed(&nlhe::Config::new(&[4_000; 3], 50, 100, 0, 0).unwrap(), seed);
         for a in [Action::RaiseTo(raise), Action::Fold, Action::Call] {
             s.apply(a).unwrap();
         }
@@ -923,6 +1043,21 @@ mod tests {
     }
 
     #[test]
+    fn a_round_that_cant_be_solved_again_is_tried_once_for_all_hands() {
+        // Our own bet had a size the solve hasn't, so the play of that decision doesn't fit the tree that has it.
+        let (mut state, over) = (river(325), toy("blind=0.2"));
+        let me = state.current_player();
+        for a in [Action::RaiseTo(437), Action::RaiseTo(1_500)] {
+            state.apply(a).unwrap();
+        }
+        assert_eq!(state.current_player(), me);
+        let asked = both(&over, &state);
+        assert!(asked.len() > 100 && apart(&asked) == 0.0, "the strategy plays");
+        // The solve of the first decision, and one try at this one.
+        assert_eq!((over.counts().solves, over.counts().searched), (2, 0));
+    }
+
+    #[test]
     fn a_large_heat_plays_the_file_also_over_a_bet_nobody_knows() {
         let first = river(325);
         let mut later = first.clone();
@@ -940,10 +1075,15 @@ mod tests {
 
     #[test]
     fn moves_the_file_hardly_makes_are_left_out_and_nothing_else_changes() {
+        ["blind=0.2", "safe=0.2"].iter().for_each(|guess| left_out_beside(guess));
+    }
+
+    fn left_out_beside(guess: &str) {
         let state = river(325);
         let play = |near: &str| {
             let name = Named::parse(&format!("streets=river{near}@x")).unwrap();
-            both(&toy("blind=0.2").staying(name.near), &state)
+            // The file itself is played by a search that stays with it, which knows no safeguard.
+            both(&toy(if near.contains("anchor") { "blind=0.2" } else { guess }).staying(name.near), &state)
         };
         // A large heat plays the file, on the moves of the solve's tree. The toy makes some moves with exactly 0.1, so the line is drawn beside that.
         let (solved, file, known) = (play(""), play("&anchor=1000000&floor=0.000000001"), play("&known=0.11"));
@@ -963,6 +1103,46 @@ mod tests {
             }
         }
         assert!(left_out > 0, "the solve makes no rare move here: the test says nothing");
+    }
+
+    #[test]
+    fn the_rule_can_hold_for_bets_alone_for_the_rest_alone_or_softly() {
+        let state = river(325);
+        let play = |near: &str| {
+            let name = Named::parse(&format!("streets=river{near}@x")).unwrap();
+            both(&toy("blind=0.2").staying(name.near), &state)
+        };
+        let (solved, file) = (play(""), play("&anchor=1000000&floor=0.000000001"));
+        // At the spot itself the rule holds as ever, named for another one it changes nothing here.
+        let here = Spot::NAMES[Spot::ALL.iter().position(|s| *s == Spot::of(&PublicState::new(&state))).unwrap()];
+        let shares = |x: &[[ActionProbs; 2]]| x.iter().map(|p| p[1].as_slice().to_vec()).collect::<Vec<_>>();
+        assert_eq!(shares(&play(&format!("&known=0.11&at={here}"))), shares(&play("&known=0.11")));
+        assert_eq!(shares(&play("&known=0.11&at=raised+over")), shares(&solved));
+        assert_ne!(shares(&play("&known=0.11")), shares(&solved));
+        for (word, only, upto) in [("&only=raises", Only::Raises, 0.0), ("&only=rest", Only::Rest, 0.0), ("&upto=0.05", Only::All, 0.05), ("&only=raises&upto=0.05", Only::Raises, 0.05)] {
+            let ruled = play(&format!("&known=0.11{word}"));
+            let (mut held, mut free) = (0, 0);
+            for ((solved, file), ruled) in solved.iter().zip(&file).zip(&ruled) {
+                let rare = |a: Action| only.holds(a) && file[1].prob(a) < 0.11;
+                let row = solved[1].as_slice();
+                let left: f64 = 1.0 - row.iter().filter(|x| rare(x.0)).map(|x| x.1.min(upto)).sum::<f64>();
+                let kept: f64 = row.iter().filter(|x| !rare(x.0)).map(|x| x.1).sum();
+                assert!((ruled[1].total() - 1.0).abs() < 1e-5);
+                for &(a, p) in row {
+                    let now = ruled[1].prob(a);
+                    if rare(a) {
+                        assert!((now - p.min(upto)).abs() < 1e-5, "{word} {a:?}: {now} for {p}");
+                        held += (p > upto + 0.01) as usize;
+                    } else if kept > 0.01 {
+                        assert!((now - left * p / kept).abs() < 1e-4, "{word} {a:?}: {now} for {p} of {kept}");
+                        free += (file[1].prob(a) < 0.11 && p > 0.01) as usize;
+                    }
+                }
+            }
+            assert!(held > 0 || only == Only::Rest, "{word}: nothing was held back");
+            // The toy checks often with every hand, so only the raises can show what stays free.
+            assert!(free > 0 || only != Only::Rest, "{word}: no rare raise was left alone");
+        }
     }
 
     #[test]
@@ -1034,91 +1214,84 @@ mod tests {
         assert!(["blind=0.2", "odd=raise", "safe=0.5"].iter().all(|x| Named::parse(&format!("streets=river&told=call&{x}@call")).is_err()));
     }
 
+    /// The most each hand of the other player can win against the solve for these ranges, a mean over the searcher's hands, in pots. With `hold`
+    /// against the file itself.
+    fn most(state: &nlhe::State, ranges: &TableRanges, share: Option<f64>, hold: bool) -> Vec<f64> {
+        let me = state.current_player().unwrap();
+        let (seats, player) = (pot_seats(state), player_of(state, me));
+        let every: Vec<usize> = (0..NUM_COMBOS).collect();
+        let menus = abstract_game::TableMenus::by_name("six-lean").unwrap();
+        let mut keep = [None; 2];
+        keep[1 - player] = Some(&every[..]);
+        let over = toy("iters=300/1000");
+        let rows = |t: &StreetTree, id: usize, c: &[usize]| over.file_rows(t, id, c);
+        let file = |t: &StreetTree, id: usize, c: &[usize]| match &t.nodes[id].kind {
+            Kind::Decision { player: p, .. } if *p == player => Some((1.0, over.file_rows(t, id, c))),
+            _ => None,
+        };
+        let mut extras = Extras { best_response: true, keep, ..Extras::default() };
+        extras.safe = share.map(|share| Safe { share, file: &rows });
+        if hold {
+            extras.restrict = Some(&file);
+        }
+        let inputs = Inputs {
+            start: state,
+            board: state.board(),
+            weights: [ranges.seat(seats[0]), ranges.seat(seats[1])],
+            extras: Vec::new(),
+            frozen: Vec::new(),
+            searcher: player,
+        };
+        let settings = Settings { river_target: 0.001, river_iterations: 5000, ..Settings::default() };
+        let solve = solve_late_street(&menus, &settings, &inputs, &extras).unwrap();
+        // Their values are summed over this player's hands, by weight.
+        let mine: f64 = live(&solve, ranges.seat(me), player) * state.pot() as f64;
+        solve.best_response.unwrap()[1 - player].iter().map(|v| v / mine).collect()
+    }
+
+    /// How much more the luckiest hand wins from `a` than from `b`.
+    fn worst(a: &[f64], b: &[f64]) -> f64 {
+        a.iter().zip(b).map(|(x, y)| x - y).filter(|d| !d.is_nan()).fold(f64::NEG_INFINITY, f64::max)
+    }
+
     /// With the safeguard no hand of the other player can win more than against the plain file, nearly. Without it many can.
     #[test]
     fn the_safeguard_gives_no_hand_more_than_the_file_does() {
         let state = river(240);
         let public = PublicState::new(&state);
         let me = state.current_player().unwrap();
-        let (seats, player) = (pot_seats(&state), player_of(&state, me));
-        let every: Vec<usize> = (0..NUM_COMBOS).collect();
         // A guess that is wrong: only hands with a low card of a low suit.
         let mut ranges = (*toy("iters=300/1000").start_ranges(&public, Street::River, me)).clone();
-        let them = seats[1 - player];
-        ranges.seat_mut(them).iter_mut().enumerate().filter(|(c, _)| c % 7 != 0).for_each(|x| *x.1 = 0.0);
-        let menus = abstract_game::TableMenus::by_name("six-lean").unwrap();
-        let mut keep = [None; 2];
-        keep[1 - player] = Some(&every[..]);
-        // What each hand can win against the solve, against the file itself with `hold`.
-        let most = |share: Option<f64>, hold: bool| {
-            let over = toy("iters=300/1000");
-            let rows = |t: &StreetTree, id: usize, c: &[usize]| over.file_rows(t, id, c);
-            let file = |t: &StreetTree, id: usize, c: &[usize]| match &t.nodes[id].kind {
-                Kind::Decision { player: p, .. } if *p == player => Some((1.0, over.file_rows(t, id, c))),
-                _ => None,
-            };
-            let mut extras = Extras { best_response: true, keep, ..Extras::default() };
-            extras.safe = share.map(|share| Safe { share, file: &rows });
-            if hold {
-                extras.restrict = Some(&file);
-            }
-            let inputs = Inputs {
-                start: &state,
-                board: state.board(),
-                weights: [ranges.seat(seats[0]), ranges.seat(seats[1])],
-                extras: Vec::new(),
-                frozen: Vec::new(),
-                searcher: player,
-            };
-            let settings = Settings { river_target: 0.001, river_iterations: 5000, ..Settings::default() };
-            let solve = solve_late_street(&menus, &settings, &inputs, &extras).unwrap();
-            // Their values are summed over this player's hands, by weight.
-            let mine: f64 = live(&solve, ranges.seat(me), player);
-            solve.best_response.unwrap()[1 - player].iter().map(|v| v / mine).collect::<Vec<f64>>()
-        };
-        let live_most = |a: &[f64], b: &[f64]| a.iter().zip(b).map(|(x, y)| x - y).filter(|d| !d.is_nan()).fold(f64::NEG_INFINITY, f64::max);
-        let (file, guess, safe) = (most(None, true), most(None, false), most(Some(0.9), false));
-        let pot = state.pot() as f64;
-        let (without, with) = (live_most(&guess, &file) / pot, live_most(&safe, &file) / pot);
+        ranges.seat_mut(0).iter_mut().enumerate().filter(|(c, _)| c % 7 != 0).for_each(|x| *x.1 = 0.0);
+        let play = |share, hold| most(&state, &ranges, share, hold);
+        let (file, guess, safe) = (play(None, true), play(None, false), play(Some(0.9), false));
+        let (without, with) = (worst(&guess, &file), worst(&safe, &file));
         assert!(without > 0.03 && with < 0.005, "without {without}, with {with}, in pots");
+    }
+
+    /// The same on rivers and guesses that are drawn: whatever is guessed, whoever he is.
+    #[test]
+    fn on_any_river_and_with_any_guess_the_safeguard_gives_no_hand_more() {
+        let (mut open, mut shut) = (0.0f64, 0.0f64);
+        for seed in 1..=6u64 {
+            let state = river_of(seed, [240, 325, 400][seed as usize % 3]);
+            let (public, me, mut rng) = (PublicState::new(&state), state.current_player().unwrap(), nlhe::Rng::new(seed));
+            let mut ranges = (*toy("iters=300/1000").start_ranges(&public, Street::River, me)).clone();
+            // One hand of so many is guessed at all, and those by any weight.
+            let one_of = 1 + rng.next_u64() % 9;
+            for w in ranges.seat_mut(0).iter_mut() {
+                *w = if rng.next_u64() % one_of == 0 { (rng.next_u64() % 1000) as f64 / 1000.0 } else { 0.0 };
+            }
+            let play = |share, hold| most(&state, &ranges, share, hold);
+            let file = play(None, true);
+            open = open.max(worst(&play(None, false), &file));
+            shut = shut.max(worst(&play(Some(0.98), false), &file));
+        }
+        assert!(open > 0.05 && shut < 0.003, "without {open}, with {shut}, in pots");
     }
 
     fn live(solve: &StreetSolve, weights: &[f64], player: usize) -> f64 {
         let top = solve.combos[player].iter().map(|&c| weights[c]).fold(0.0, f64::max);
         solve.combos[player].iter().map(|&c| weights[c] / top).sum()
-    }
-
-    #[test]
-    fn the_rule_can_hold_for_bets_alone_for_the_rest_alone_or_softly() {
-        let state = river(325);
-        let play = |near: &str| {
-            let name = Named::parse(&format!("streets=river{near}@x")).unwrap();
-            both(&toy("blind=0.2").staying(name.near), &state)
-        };
-        let (solved, file) = (play(""), play("&anchor=1000000&floor=0.000000001"));
-        for (word, only, upto) in [("&only=raises", Only::Raises, 0.0), ("&only=rest", Only::Rest, 0.0), ("&upto=0.05", Only::All, 0.05), ("&only=raises&upto=0.05", Only::Raises, 0.05)] {
-            let ruled = play(&format!("&known=0.11{word}"));
-            let (mut held, mut free) = (0, 0);
-            for ((solved, file), ruled) in solved.iter().zip(&file).zip(&ruled) {
-                let rare = |a: Action| only.holds(a) && file[1].prob(a) < 0.11;
-                let row = solved[1].as_slice();
-                let left: f64 = 1.0 - row.iter().filter(|x| rare(x.0)).map(|x| x.1.min(upto)).sum::<f64>();
-                let kept: f64 = row.iter().filter(|x| !rare(x.0)).map(|x| x.1).sum();
-                assert!((ruled[1].total() - 1.0).abs() < 1e-5);
-                for &(a, p) in row {
-                    let now = ruled[1].prob(a);
-                    if rare(a) {
-                        assert!((now - p.min(upto)).abs() < 1e-5, "{word} {a:?}: {now} for {p}");
-                        held += (p > upto + 0.01) as usize;
-                    } else if kept > 0.01 {
-                        assert!((now - left * p / kept).abs() < 1e-4, "{word} {a:?}: {now} for {p} of {kept}");
-                        free += (file[1].prob(a) < 0.11 && p > 0.01) as usize;
-                    }
-                }
-            }
-            assert!(held > 0 || only == Only::Rest, "{word}: nothing was held back");
-            // The toy checks often with every hand, so only the raises can show what stays free.
-            assert!(free > 0 || only != Only::Rest, "{word}: no rare raise was left alone");
-        }
     }
 }

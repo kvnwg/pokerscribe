@@ -643,3 +643,28 @@ fn raising_against_a_folder_wins_the_blinds() {
     let want = 750.0 / 6.0;
     assert!((r.actual.bb_per_100 - want).abs() < 1e-9, "{:?}", r.actual);
 }
+
+#[test]
+fn a_target_without_its_rare_moves_opens_by_name() {
+    let probs = |spec: &str| -> Vec<Vec<(Action, f64)>> {
+        let t = abr6::target(spec, None, Load::Map).unwrap();
+        decisions(400, 77)
+            .into_iter()
+            .map(|(players, hole, board, history)| {
+                let state = state_of(players, &hole, board, &history);
+                let mut out = lbr::ActionProbs::new();
+                t.action_probs(&PublicState::new(&state), hole[state.current_player().unwrap()], &mut out);
+                out.as_slice().to_vec()
+            })
+            .collect()
+    };
+    let folds = |all: &[Vec<(Action, f64)>]| all.iter().flatten().filter(|x| x.0 == Action::Fold).count();
+    let some = probs("overfold:0.1");
+    assert!(folds(&some) > 0);
+    // A tenth is under a fifth: what is left is the caller. It is over a twentieth: nothing changes.
+    assert_eq!(probs("cut:0.2:overfold:0.1"), probs("call"));
+    assert_eq!(folds(&probs("cut:0.05:overfold:0.1")), folds(&some));
+    for wrong in ["cut:0.2", "cut:2:call", "cut:0.2:nobody", "quick:/nowhere", "quick:/nowhere?groups=/nowhere"] {
+        assert!(abr6::target(wrong, None, Load::Map).is_err(), "{wrong}");
+    }
+}
