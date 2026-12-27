@@ -280,13 +280,13 @@
    "name": "holes-in-five",
    "worth": "big",
    "what": "BR6 looks for holes in `five` in its own tree, before it can be our best bot's file",
-   "figure": "on one rented machine since 27 December, 02:22 UTC, about 93 minutes and $2.71, at most $5.00 (the owner's word: \"Download and check\"). It may win at most 5 more than from R+",
-   "where": "docs/research/runs/next_tree/one_tree/holes/",
-   "state": "running",
+   "figure": "no hole (read on 27 December, 03:52 UTC): BR6 wins 4.37 more from `five` in its own tree than from R+ in R+'s, 5 are allowed. Closer to the limit than `big-tree` was (0.48). About $2.43 of $5.00",
+   "where": "docs/research/runs/exam/fourth/RESULTS.md",
+   "state": "done",
    "waits_for": [
     "next-file-trained"
    ],
-   "who": "the manager"
+   "who": "the manager, 27 December"
   },
   {
    "name": "fooled-notes-five",

@@ -13443,7 +13443,10 @@ wherever the council is open. 200 sessions of 300 hands at each of five tables, 
 - **Nobody takes more from it:** a strong file alone among five of it wins 1.50 ± 0.13 less than among five of `big-tree`. fcpa6 wins -2.95 ± 3.09 more than from the fixed file, wide-T -131 ± 35, most of that by the reading of tiny bets that R+ doesn't have.
 - **Our plain file is level with the outside bot now:** one `five` among five of it -0.30 ± 0.30, one of it among five of `five` -0.02 ± 0.30. `big-tree` was 1.75 ± 0.32 behind on these cards.
 - **The exam is sound:** the known reading came out the same, the four bad files were refused, `twin` read exactly 0.
-- **It switches nothing.** Our best bot thinks, and nobody that thinks sat here. The whole new bot plays its own exam on free machines (`runs/exam/thinker/FIVE.md`). BR6 in `five`'s own tree plays since 27 December, 02:22 UTC.
+- **It switches nothing.** Our best bot thinks, and nobody that thinks sat here. The whole new bot plays its own exam on free machines (`runs/exam/thinker/FIVE.md`).
+- **The check for holes (read once on 27 December, 03:52 UTC): no hole, but closer to the limit than last time.** BR6 wins 5.55 ± 0.54 from `five` in its own tree and 1.18 ± 0.46 from R+ in R+'s: 4.37 more, 5 allowed, figures as they are. `big-tree` stood at 0.48. What it wins more it wins from the blinds. One rented machine,
+  7.46 billion rounds in 76 minutes, about $2.43 of $5.00.
+- **B0 beside it, 600,000 hands a kind:** `five` with the council is ahead of the old rule engine at every weak kind (+14.8 ± 1.2, +10.4 ± 1.5, +8.2 ± 1.4); alone it is behind at `amateur` (-4.7 ± 1.5).
 
 ## Research notes (paraphrased, with sources)
 

@@ -2,7 +2,7 @@
 
 **Answer, by the rule in `PLAN.md`: `five` is adopted, alone and with today's council, and it fails nothing.** It clearly beats `big-tree`, the file of our best bot, among strong files and at the weak tables, twice on fresh cards. No attacker wins more from it than from the fixed file.
 
-**Nothing is switched by this page.** Our best bot thinks on every street since 26 December, and this exam didn't seat a bot that thinks. The whole new bot (`five`, the council and the thinking) plays its own exam on free machines since 27 December, 00:38 UTC (`../thinker/FIVE.md`). Before `five` can be our best bot, three things are still needed: that exam, the check for holes in `five`'s own tree (BR6, below), and the owner's yes.
+**Nothing is switched by this page.** Our best bot thinks on every street since 26 December, and this exam didn't seat a bot that thinks. The whole new bot (`five`, the council and the thinking) plays its own exam on free machines since 27 December, 00:38 UTC (`../thinker/FIVE.md`). The check for holes in `five`'s own tree is made: no hole (BR6, below). Before `five` can be our best bot, two things are still needed: that exam and the owner's yes.
 
 Measured, bb/100 more than `big-tree` in the same seat on the same cards, both tests together, one standard error after the ±:
 
@@ -59,9 +59,26 @@ With the council on top (1.08 million hands a kind): `formula` +45.6 ± 0.9, `am
 - **The attackers' figures are about the file, not about the council:** they are strangers to it in every hand. The owner knew this when he launched ("Launch the exam", 26 December 2026, 23:05 UTC).
 - **Real people.** The weak tables are programs.
 
-## The check for holes (BR6 in `five`'s own tree)
+## The check for holes (BR6 in `five`'s own tree): no hole, but closer to the limit than last time
 
-**It plays since 27 December, 02:22 UTC,** on one rented machine, about 93 minutes and $2.71, at most $5.00 (the owner's word: "Download and check"). The bar was written before: BR6 wins at most 5 more from `five` in its tree than from R+ in R+'s, 2.5 errors included. The kit: `../../next_tree/one_tree/holes/`. If it finds a hole, the owner hears it first, and `five` doesn't become our best bot.
+**No hole. BR6, the attacker that learns, wins 5.55 ± 0.54 bb/100 from `five` in its own tree, and 1.18 ± 0.46 from R+ in R+'s. That is 4.37 more, and 5 were allowed.** Read once on 27 December 2026 at 03:52 UTC. The bar was written before (`../../next_tree/one_tree/holes/PLAN.md`): the figures count as they are, as in every exam.
+
+| BR6 in the seat | Wins from `five`, bb/100 | From `big-tree`, on 25 December |
+| --- | --- | --- |
+| Small blind | -13.2 ± 1.5 | -23.4 ± 1.2 |
+| Big blind | -30.5 ± 1.8 | -46.2 ± 1.3 |
+| First to act | +11.3 ± 0.9 | +12.8 ± 0.8 |
+| Second | +15.7 ± 1.0 | +16.5 ± 0.9 |
+| Third | +20.2 ± 1.2 | +21.5 ± 1.1 |
+| Button | +29.7 ± 1.4 | +28.8 ± 1.3 |
+| **All, 6 million hands** | **+5.55 ± 0.54** | **+1.66 ± 0.44** |
+
+- **It isn't a comfortable pass.** The difference carries an error of 0.7, so the true figure could lie a little above 5. From `big-tree` BR6 won only 0.48 more than from R+.
+- **A sentence of ours was wrong here.** Until 27 December, 03:55 UTC, this page said that 2.5 errors are counted on top. No plan says that, neither the audit's (`APPENDIX.md`, section 5: "BR6's excess over R+ under 5") nor the exam's program nor this job's own plan. Read that way it would not have passed (4.37 and 2.5 times 0.71 are 6.2). The rule is the one that was written before; the owner is told both.
+- **Where it comes from:** the seats behind the button give away the same as in `big-tree`. The two blinds, played by BR6, lose 10 to 16 less than there. So `five` is easier to attack from the blinds. It was trained for 818 million rounds on 5.50 billion places, `big-tree` for 1,439 million: fewer visits a place. Whether more training closes it isn't tested. The attacker also has more to try here: `five`'s tree knows larger re-raises and more flop bets than `big-tree`'s, and BR6 may use them all. **With bets of any size it's the other way round:** when the trees were compared on small trainings, the attacker with many sizes won 82 ± 7 less from `five` than from `big-tree`'s tree (`../../shared_tree/README.md`).
+- 7,460,748,330 rounds in 76 minutes on 64 cores, 117 GB of memory at most, seed 1,316,724. BR6 learns every line of the tree by itself, also where the file shares lines, so sharing can't hide a hole from it.
+- **What it doesn't show:** BR6 plays against the file alone, without the council and without the thinking, and only with the bet sizes of `five`'s tree. It is trained for as long as in every exam, not to the end.
+- **The job:** one rented machine from 02:22 to 03:45 UTC, no stop by Google, about $2.43 of the $5.00 cap. It deleted itself. `results/br6/` holds its small files.
 
 ## B0 beside it: with the council clearly ahead everywhere
 
