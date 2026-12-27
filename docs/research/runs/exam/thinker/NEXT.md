@@ -1,6 +1,6 @@
 # The exam after `five`'s: today's best bot with every small part that has passed its own test
 
-**Status, 27 December 2026, 05:40 UTC: being prepared, nothing counted is played.** The kit, its reader, the deal, the finer ruler and their tests are written. $0. It starts only by the manager's word.
+**Status, 27 December 2026, 05:50 UTC: being prepared, nothing counted is played.** The kit, its reader, the deal, the finer ruler and their tests are written. $0. It starts only by the manager's word.
 
 **Like you're five.** Our best bot gets a few small improvements. Each one passed a little test of its own. This exam asks: with all of them in at once, is the bot really better, and does nothing break? The improvements are small, so we don't let two bots play side by side and compare their money. We put both in one chair and look only at the moments where they disagree.
 
@@ -143,6 +143,32 @@ Looking at every hand takes 2.6 times as long and needs about half as many hands
 2. **Is +0.13 at the weak tables worth 8.5 hours of sixteen machines?** It would pass about 9 times in 10. If something bigger may come in the next days, the guess can wait and ride along.
 
 Settled: whether a good mend could carry a `B` that does harm (it can't, if both have it), and the error of 0.09 (it came from the truth test's ruler, which the exam has now).
+
+## The practice: two machines, the same last digit
+
+**Not played yet.** Both rows go to `docs/research/runs/exam/thinker/kit/rows-practice-NEXT/` of the machine's own checkout, then onto its own branch. Seeds that never count, a made-up choice (`five`, the guess, no mend). Four cores: about half an hour each and the building. This machine can't do it now: beside the exam of `five` it takes too much from it (below).
+
+```text
+C=8f2b1f98d; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/next-practice $C && cd ~/next-practice
+mkdir -p ~/thinker-exam/cards ~/next-practice-rows && ln -sfn ~/thinker-exam/cards ~/next-practice-rows/cards && export EXAM=NEXT PRACTICE=1 SMALL=4 W=~/next-practice-rows
+K=docs/research/runs/exam/thinker/kit/kit.sh
+PART="formula-1 amateur-1 learned-1 tiny" bash $K                    # needs five at ~/bots/five/strategy.bps
+PART="big-tree-1 alone-big-tree-1 check-direct" bash $K              # needs five and big-tree
+```
+
+Compare with both machines' archives in one folder: `EXAM=NEXT PRACTICE=1 SMALL=4 python3 docs/research/runs/exam/thinker/kit/kit.py times` stops if a session came out different.
+
+## Start
+
+Only on the manager's word, after `five`'s reading. Nothing else runs beside it. `N` is the machine's number in `kit/next_machines.json`, `C` the commit with the day's choice.
+
+```text
+C=...; N=...
+export EXAM=NEXT W=~/next-exam-rows
+git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/next-exam $C && cd ~/next-exam
+mkdir -p ~/thinker-exam/cards $W && ln -sfn ~/thinker-exam/cards $W/cards; [ -d ~/thinker-exam/B ] && ln -sfn ~/thinker-exam/B $W/B
+setsid nohup bash docs/research/runs/exam/thinker/kit/next.sh $N > ~/next-exam.txt 2>&1 < /dev/null &
+```
 
 ## What it could cost us (quality safeguard 1)
 
