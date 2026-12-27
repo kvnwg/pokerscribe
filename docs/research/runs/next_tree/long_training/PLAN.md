@@ -1,6 +1,6 @@
 # One longer full-size training of `five`'s tree: the plan
 
-**STATE: THE REVIEW IS ANSWERED, THE DRY RUN RUNS ONCE MORE (21:16 UTC, 27 December).** The reader found nothing that stops the launch (part 4). One thing in the programs changed, the limits of the early stops, so the dry run is played again on that commit. Nothing is launched. The money needs the owner's yes with the cap.
+**STATE: READY FOR MAIN (21:35 UTC, 27 December).** The independent review found nothing that stops the launch and is answered (part 4). The dry run passed once more at 21:34 UTC, with the tighter early stops. Two figures come later from the lab, for wide-T and BR6 (part 4, trade-offs). Nothing is launched. The money needs the owner's yes with the cap.
 
 **THE CANDIDATE (the manager's choice of 20:48 UTC): four times as long with finer cards, `four-flopturn`, cap $17.00.** It is the row in `form.json`. Twice as long, eight times and 200 groups are out.
 
@@ -137,7 +137,7 @@ The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only)
 | # | Finding | Answer |
 | --- | --- | --- |
 | 1 | Four times is sold on an older reading. From 100 to 200 million the lab gained +0.03 ± 0.08; about $5 buys 0.06 to 0.14 of chance over twice as long | **Four times stays,** the manager's decision. The page has the newest reading since 20:51 UTC, and now says plainly that per dollar twice is a little better |
-| 2 | The early stops belong to shorter files: 3.0 and 1.5 now guard files after 818 and 1,636 million rounds | **True, mended:** 1.5 and 0.75, fcpa6 5 and 5, in `longer.py`, all four plans and the tests. Part 3 shows that a healthy file stays clear. The dry run is played again with it |
+| 2 | The early stops belong to shorter files: 3.0 and 1.5 now guard files after 818 and 1,636 million rounds | **True, mended:** 1.5 and 0.75, fcpa6 5 and 5, in `longer.py`, all four plans and the tests. Part 3 shows that a healthy file stays clear. The dry run passed again with it (21:34 UTC) |
 | 3 | The chance at the top reads too high | **True, mended:** 0.54 to 0.66 for the exam alone, 0.39 to 0.48 with the check for holes, and the pessimistic end beside it. The reader had 0.38 to 0.48 for that end, our program says 0.38 to 0.49 |
 | 4 | wide-T sits in the exam and BR6 comes after it, and neither met finer cards in the lab. That is over the line and wasn't in the trade-offs | **True, mended:** a row for each. The lab plays both now |
 | 5 | Section 6 doesn't say that nothing else over 8 vCPUs may run meanwhile. The last upload takes 25 of its 30 minutes. If the cap ends the run, the disk keeps the file | **Added** before step 7 and after step 8. No setting changes |
@@ -187,7 +187,7 @@ cd ~/pokerscribe && python3 docs/research/runs/next_tree/long_training/prepare.p
 cd ~/pokerscribe && python3 docs/research/runs/next_tree/long_training/prepare.py sources && python3 docs/research/runs/next_tree/long_training/prepare.py bucket
 ```
 
-**5. The checks.** First the comparison at the end of part 7: it must print nothing. Then `all checks passed`; no machine and no disk; `would have created` with `(c4a-highcpu-64, SPOT)` and the cap.
+**5. The checks.** First the comparison at the end of part 7: it must print `compared` and nothing else. Then `all checks passed`; no machine and no disk; `would have created` with `(c4a-highcpu-64, SPOT)` and the cap.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-long-tree-1.env check
@@ -264,25 +264,25 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 
 `dry_run/run.sh`, $0, on this branch's machine beside set 2 of the long practice, nice 19 and one training thread. The job, the cloud supervisor and the real trainer from start to end, with the lengths and discounts at a thousandth, the new unit and floor, **the real finer card tables** on the lab's small tree, a Spot stop, a new machine with an empty disk that goes on from the bucket's state, a last file that doesn't get through at first, and the small form.
 
-**RESULT: PASSED at 16:13 UTC on 27 December, 34 minutes, on commit 904dc9769** ([`dry_run/report.json`](dry_run/report.json)):
+**RESULT: PASSED twice on 27 December.** At 21:34 UTC in 30 minutes, on commit 7e0e3a36a, which has the tighter early stops ([`dry_run/report.json`](dry_run/report.json)), and before that at 16:13 UTC on commit 904dc9769. Both times the same:
 
 - **Lengths and discounts:** files after 818,000, 1,636,000 and 3,271,000 rounds, discounts 26,000 and 1,040,000, as planned at a thousandth.
 - **Finer cards:** every file has 1,000 / 550 / 200 groups and 208,292,337 numbers, as many as the lab's own file of that tree. The card tables had the lab's sums.
-- **A stop and a new machine:** the first machine was stopped at round 825,012, the second went on from exactly there with an empty disk.
+- **A stop and a new machine:** the first machine was stopped at round 825,760, the second went on from exactly there with an empty disk.
 - **The last file didn't get through at first:** the machine kept it, sent it at its next start and trained nothing more.
 - **The small form:** not one of the 208,292,337 numbers is different.
 - **The new unit and floor:** no number at the floor, none cut off at the top.
 
-**The first try stopped after 13 seconds, and that was the small tree:** the trainer leaves about 50 MB out of the memory that it takes first, 1.8% of this tree's and a thousandth of the real one's. The job allows 1%. The dry run now has an allowance of its own (`dry_run/small_job.py`), the real job keeps its check.
+**The very first try stopped after 13 seconds, and that was the small tree:** the trainer leaves about 50 MB out of the memory that it takes first, 1.8% of this tree's and a thousandth of the real one's. The job allows 1%. The dry run now has an allowance of its own (`dry_run/small_job.py`), the real job keeps its check.
 
-**Before a launch, this must print nothing** (tests, the home bot and the Python door aren't built there). If it prints something, one more dry run first.
+**Before a launch, this must show no file** (tests, the home bot and the Python door aren't built there). If it prints something, one more dry run first.
 
 ```bash
-cd ~/pokerscribe && git diff --stat 741bf83a8 -- engine tools/big_tree tools/cloud tools/fast_trainer tools/full_size tools/going_on tools/hands_file tools/multiway_guard.py tools/s1b_b tools/s1b_bp2 tools/s1b_r0s ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*' ':!*.md'
+cd ~/pokerscribe && C=7e0e3a36abf550bba68e5b97eca4607f9cdbbd8a && git -c gc.auto=0 -c maintenance.auto=false fetch -q origin $C && git diff --stat $C -- engine tools/big_tree tools/cloud tools/fast_trainer tools/full_size tools/going_on tools/hands_file tools/multiway_guard.py tools/s1b_b tools/s1b_bp2 tools/s1b_r0s ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*' ':!*.md' && echo compared
 ```
 
-**Why 741bf83a8 and not the dry run's own commit:** 904dc9769 was never on main, because #441 came there as one commit, so the Mac doesn't have it and the command would have stopped with an error. Between the two, in all these folders, exactly one line differs: the seeds in `tools/full_size/longer.py`, moved at 16:22 UTC. Compared here at 20:51 UTC; the command prints nothing on this branch.
+**Only the word `compared` may show.** 7e0e3a36a is the dry run's own commit. A branch comes to main as one new commit, so the Mac doesn't have this one yet, and the first half of the command fetches it by its number. If that fails, `compared` is missing: stop. Tried here at 21:35 UTC, with main merged: `compared` and nothing else. The dry run doesn't play the early stops themselves (its small matches are far too rough for them); `tools/full_size/tests/test_longer.py` does.
 
 **It doesn't show** the speed on 64 cores, the memory with 8 billion numbers, or finer cards together with shared lines. That last pair passed its own dry run on 26 December (`../one_tree/dry_run/README.md`), and the shared tree at full size was the paid run.
 
-**Seeds:** 1,320,101 to 1,320,120, registered as `long-training`: 101 the training, 102 to 105 its matches, 106 and 107 the attackers, 108 and 109 a dry run. The dry run above was played on 1,320,088 and 089, before the block moved. Those never count, so it stands.
+**Seeds:** 1,320,101 to 1,320,120, registered as `long-training`: 101 the training, 102 to 105 its matches, 106 and 107 the attackers, 108 and 109 a dry run. The last dry run was played on 108 and 109, the one before on 1,320,088 and 089.
