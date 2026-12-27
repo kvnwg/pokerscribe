@@ -200,7 +200,7 @@ From the first machine's start to the last row: 13.4 hours
 - **A part whose file is missing** stops nobody else. The log names it at the end ("DONE BUT FOR"), and the same command goes on when the file is there.
 - **The rows** are packed unread after every part, in `~/five-exam/docs/research/runs/exam/thinker/kit/rows-FIVE/`. Copy that folder into the machine's own checkout, commit it on its own branch, push. **Nobody opens a row.** Headline: "FIVE'S EXAM, machine N: ALL DONE, unread".
 - **Who is done early** takes over from the end of the longest part that still plays: `SHARE=a-b PART=x bash docs/research/runs/exam/thinker/kit/kit.sh`, with the first `export` line. What two machines play counts once and has to come out the same.
-- **exam-thinker-review-1 looks for hidden holes in this very bot first,** about 5 hours (its plan: 330612dd0). A hole stops the exam, because the bot couldn't be adopted then.
+- **exam-thinker-review-1 looks for hidden holes in this very bot first,** about 5 hours (its plan: 330612dd0). If it finds one, the manager decides whether the exam goes on: the bot can't be adopted before the reason is known.
 - **If `five` breaks a limit by itself in the rented exam** (its page comes at about 01:45 UTC), the manager stops the machines.
 
 ## What has to happen, in order
