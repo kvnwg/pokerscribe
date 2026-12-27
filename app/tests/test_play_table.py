@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from app.play import bots, hands, screen, words
+from app.play.prefs import Prefs
 from app.play.score import Score, error, per_100, signed, with_error
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -229,11 +230,17 @@ def test_the_mend_for_big_raises_is_played_when_it_lies_beside_the_file(tmp_path
     assert bots.Strategy.of(f"plcp:{tmp_path / 'o.plcp'}").mend is None
 
 
-def test_the_bot_that_thinks_is_the_one_that_is_measured():
-    """The same council, the same file read the same way, and the search of docs/research/runs/one_bot/rows.sh."""
-    script = (ROOT / "docs/research/runs/one_bot/rows.sh").read_text(encoding="utf-8")
-    assert f'FULL="over:{bots.SEARCH}@blueprint:$FILE"' in script and '"$COUNCIL,both:$COUNCIL|$FULL"' in script
+def test_our_best_bot_is_the_one_that_passed_the_exam():
+    """The candidate of the exam for bots that think: the same council, the same reading and the same thinking; and the frozen page."""
+    kit = json.loads((ROOT / "docs/research/runs/exam/thinker/kit/settings-D.json").read_text(encoding="utf-8"))
+    passed = kit["searchers"][kit["candidate"]]
+    assert (kit["file"], kit["council"], f"read={kit['read']}", passed["search"]) == ("big-tree", bots.COUNCIL, bots.READ, bots.SEARCH) and "rest" not in passed
+    page = (ROOT / "docs/research/runs/exam/thinker/FROZEN_EVERY_STREET.md").read_text(encoding="utf-8")
+    ours = f"{bots.READ}&map=1"
+    assert f"both:council:FILE?tables=DIR&{ours}&{bots.COUNCIL}|over:{bots.SEARCH}@blueprint:FILE?tables=DIR&{ours}\n" in page
+    assert bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").both + "\n" in page
     s = bots.Strategy.of("/x/s.bps?tables=/t")
+    assert s.best == s.both and bots.LINEUPS[0].key == "both" == Prefs().lineup and bots.adviser("learned", s) == s.both
     assert s.both == f"both:{s.council}|over:{bots.SEARCH}@{s.alone}"
     assert {c.name for c in bots.table("both", s, random.Random(1))} == {s.both} and bots.adviser("both", s) == s.both
     whole = "both:council:/x/s.bps?read=exact&salt=1|over:streets=river&iters=100@blueprint:/x/s.bps?read=exact"
@@ -241,9 +248,21 @@ def test_the_bot_that_thinks_is_the_one_that_is_measured():
     assert (s.both, s.council) == (whole, "council:/x/s.bps?read=exact&salt=1") and s.alone.endswith("s.bps?read=exact&map=1")
     outside = bots.Strategy.of("plcp:/x/o.plcp?tables=/t")
     assert [bots.can_sit("both", x) for x in (outside, s, None)] == [False, True, False] and bots.can_sit("learned", None)
-    assert outside.both == "" and bots.adviser("both", outside) == outside.council
+    assert outside.both == "" and outside.best == bots.adviser("both", outside) == bots.adviser("learned", outside) == outside.council
     with pytest.raises(ValueError, match="ours"):
         bots.table("both", outside, random.Random(1))
+
+
+def test_our_best_bot_since_the_27th_is_the_new_file_with_the_same_council_and_thinking():
+    """The exam it passed, its frozen page and the app hold the same bot; the mend is in the page's first name and wasn't in the exam."""
+    kit = json.loads((ROOT / "docs/research/runs/exam/thinker/kit/settings-FIVE.json").read_text(encoding="utf-8"))
+    passed = kit["searchers"][kit["candidate"]]
+    assert (kit["file"], kit["patch"], kit["council"], f"read={kit['read']}", passed["search"]) == ("five", None, bots.COUNCIL, bots.READ, bots.SEARCH) and "rest" not in passed
+    page = (ROOT / "docs/research/runs/exam/thinker/FROZEN_FIVE.md").read_text(encoding="utf-8")
+    ours = f"{bots.READ}&map=1"
+    assert f"both:council:FILE?tables=DIR&{ours}&{bots.COUNCIL}|over:{bots.SEARCH}@blueprint:FILE?tables=DIR&{ours}\n" in page
+    assert bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").both + "\n" in page
+    assert kit["files"]["five"]["sha256"] in page and kit["files"]["five"]["made from"] in page
 
 
 def test_the_home_made_bot_is_found_with_its_card_groups(tmp_path, monkeypatch):

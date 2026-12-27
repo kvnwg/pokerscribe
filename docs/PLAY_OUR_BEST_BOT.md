@@ -1,6 +1,6 @@
 # Play against our best bot
 
-Play chips only, on your own computer, without the internet. You sit among five of our best bot, and each of them watches how you play and uses it.
+Play chips only, on your own computer, without the internet. You sit among five of our best bot. Each of them watches how you play and uses it, and from the flop on it thinks the hand through.
 
 **Start with the Mac,** also if you want to play on the PC: the bot's file comes to the Mac first.
 
@@ -46,7 +46,7 @@ cd ~/pokerscribe && gcloud auth login
 **4. Play.** The table opens after about 10 seconds. Press the green button.
 
 ```
-cd ~/pokerscribe && ./run_mac.sh --play --against council --bot ~/bots/big-tree/strategy.bps
+cd ~/pokerscribe && ./run_mac.sh --play --against both --bot ~/bots/big-tree/strategy.bps
 ```
 
 **From the next time on** this is enough. The table remembers the bot:
@@ -55,9 +55,17 @@ cd ~/pokerscribe && ./run_mac.sh --play --against council --bot ~/bots/big-tree/
 cd ~/pokerscribe && ./run_mac.sh --play
 ```
 
-**You set it up before 26 December 2026?** Since then our bot no longer folds good hands to tiny bets. Do steps 1 and 2 again, that's all: the bot's file stays the same. On a PC: steps 2 to 4 of the next part.
+**You set it up before 27 December 2026?** Since then our best bot thinks before it moves and no longer folds good hands to tiny bets. Do steps 1, 2 and 4 again, that's all: the bot's file stays the same. On a PC: steps 2 to 4 of the next part.
 
 **The mend for very big raises (new, 26 December 2026).** Our bot used to answer a raise to 6 blinds as if it were one to 2 and a half. Now it has learned answers for that, in one small file more: `big-raises.patch`, 15 MB. It has to lie in `bots`, `big-tree`, beside `strategy.bps`. It is a piece of our bot, so it isn't in this public repository: **ask Claude in the chat, and it puts the file there.** Do steps 1 and 2 again first. When it is in, the table says so at the top: "Its mend for very big raises is in." Without it our bot plays as before. For a PC: copy the folder `big-tree` once more, or only this one file.
+
+**A stronger file (new, 27 December 2026).** Our best bot stands on a new strategy file now, `five`, 0.75 GB. The steps above still bring the one before it, `big-tree`. The new file isn't in this public repository: **ask Claude in the chat, and it puts the file and its own `big-raises.patch` into `bots`, `five`.** Then do steps 1 and 2 again and start once with this line:
+
+```
+cd ~/pokerscribe && ./run_mac.sh --play --against both --bot ~/bots/five/strategy.bps
+```
+
+Each file has its own mend: never copy `big-raises.patch` from one of the two folders into the other.
 
 ## On a PC with Windows
 
@@ -73,7 +81,7 @@ First do step 3 on the Mac. Steps 1, 2 and 4 there aren't needed for the PC.
 **4. Play.** Copy this line into the new window and press Enter:
 
 ```
-.\play_windows.cmd -Against council -Bot "$HOME\bots\big-tree\strategy.bps"
+.\play_windows.cmd -Against both -Bot "$HOME\bots\big-tree\strategy.bps"
 ```
 
 The first time it probably says that Python and Rust are missing, and shows a line for each that installs it. Copy the line, press Enter, wait until it is through. If it asks whether you agree, type `Y` and press Enter; if Windows asks for permission, click Yes.
@@ -92,29 +100,15 @@ Then copy the line from step 4 again and press Enter. It works for some minutes 
 
 Everything has a button too. **What would our bot do here?** shows how our bot would play your cards. All the rest is in [PLAY_TABLE.md](PLAY_TABLE.md).
 
-## The bot that thinks too (new, still being tested)
-
-The same bot, but where it has nothing special to say about you, it thinks the hand through before it moves. **Whether that makes it stronger isn't known yet:** it is being measured (`research/runs/one_bot/README.md`). The bot from step 4 stays our best one until then.
+## How it thinks
 
 | | |
 | --- | --- |
-| What you need | The same file as above, nothing more to download. The newest PokerScribe (steps 1 and 2 on the Mac, step 2 on the PC) |
-| Memory it uses | 1.2 GB |
-| How long it thinks | Before the flop not at all. On the flop and the turn about 4 seconds a move, on the river less than one. That is a first look at 13 moves on a rented computer with 4 cores that was busy with other work; proper times come later on 26 December |
+| Before the flop | It plays from its file and from what it has seen of you, at once |
+| On the flop, the turn and the river | It works the rest of the hand out before it moves: mostly half a second to a second, 5 seconds at the longest in 700 hands (measured on Linux with 4 cores) |
+| Memory it uses | About 2 GB, and it stops growing there (the same measurement) |
 
-On the Mac:
-
-```
-cd ~/pokerscribe && ./run_mac.sh --play --against both --bot ~/bots/big-tree/strategy.bps
-```
-
-On the PC, in the window from step 3 there:
-
-```
-.\play_windows.cmd -Against both -Bot "$HOME\bots\big-tree\strategy.bps"
-```
-
-To go back to our best bot, use the line from step 4 again, or choose it at the table in the list of who sits there. **What would our bot do here?** also thinks here, so its answer takes a few seconds.
+To play against it without the thinking, choose **Our bot without thinking** at the table, in the list of who sits there. **What would our bot do here?** asks the bot that sits at the table.
 
 ## If something goes wrong
 

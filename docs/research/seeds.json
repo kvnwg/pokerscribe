@@ -1194,7 +1194,7 @@
       "name": "next-tree-learners",
       "milestone": "later",
       "seeds": [1319711, 1319730],
-      "use": "Does the bigger tree close the hole that learners find? At $0 (docs/research/runs/next_tree/learners/README.md): trainings 1,319,711 and 1,319,712, the hands to judge on 1,319,713, the everyday people's cards 1,319,714, practice, never counted, 1,319,729 and 1,319,730. 1,319,721 to 1,319,727 are for the kit of the one tree (docs/research/runs/next_tree/one_tree/README.md; nothing is launched): the training, its four matches, fcpa6, off6; 1,319,728 is its dry run's. 1,319,715 to 1,319,717 for what fcpa6 wins from files with finer cards (docs/research/runs/next_tree/finer_attack/README.md: two trainings, his deals). The rest held. The people are the folk's open ones of 1,317,857. Registered before any of them is used.",
+      "use": "Does the bigger tree close the hole that learners find? At $0 (docs/research/runs/next_tree/learners/README.md): trainings 1,319,711 and 1,319,712, the hands to judge on 1,319,713, the everyday people's cards 1,319,714, practice, never counted, 1,319,729 and 1,319,730. 1,319,721 to 1,319,727 are for the kit of the one tree (docs/research/runs/next_tree/one_tree/README.md; nothing is launched): the training, its four matches, fcpa6, off6; 1,319,728 is its dry run's. 1,319,715 to 1,319,717 for what fcpa6 wins from files with finer cards (docs/research/runs/next_tree/finer_attack/README.md: two trainings, his deals). 1,319,718 to 1,319,720 for the trainings of a tree after `five` and of `five` beside it (docs/research/runs/next_tree/after_five/README.md; their trials 1,319,729 and 1,319,730). The rest held. The people are the folk's open ones of 1,317,857. Registered before any of them is used.",
       "registered_in": "docs/research/runs/next_tree/learners/README.md",
       "date": "2026-12-26"
     },
@@ -1346,7 +1346,7 @@
       "name": "council-guess",
       "milestone": "later",
       "seeds": [1319883, 1319912],
-      "use": "Does the thinker get better if the council tells it what the others hold ($0, docs/research/runs/council_guess/README.md on claude/cheaper-safety-1)? Cards of the five tables 5; practice and speed 2; the five tables again with every street 5; the strikes at fooled notes 2, their practice 1; the rest held. Weak players come from the exam's tuning range, the gut table 1,317,350 and the folk's open seeds.",
+      "use": "Does the thinker get better if the council tells it what the others hold ($0, docs/research/runs/council_guess/README.md on claude/cheaper-safety-1)? Sessions 3,000 to 3,199, cards 1,319,883 (formula), 1,319,884 (amateur), 1,319,885 (learned), 1,319,886 (gut), 1,319,887 (folk); every street in the same order 1,319,888 to 1,319,892, strong strangers 1,319,893; strikes at fooled notes 1,319,894 and 1,319,895, their practice 1,319,896; practice and speed 1,319,911 and 1,319,912, never counted, and 1,319,200 of council-river, whose session 2,990 every machine checks itself against; the rest held. Weak players come from the exam's tuning people of 1,316,671, the gut table 1,317,350 and the folk's open people of 1,317,849.",
       "registered_in": "docs/research/runs/council_guess/README.md",
       "date": "2026-12-26"
     },
@@ -1365,6 +1365,62 @@
       "use": "Whether search should doubt its guess of strong players' cards more, counted in chips (docs/research/runs/real_strong/DOUBT.md, $0): 1,319,941 the rows of the river alone, 942 the rows of every street, the same cards at every table; 943 and 944 the repeat; 945 and 946 held. Practice, never counted, 1,319,519.",
       "registered_in": "docs/research/runs/real_strong/DOUBT.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "holes-in-five",
+      "milestone": "later",
+      "seeds": [1319947, 1319966],
+      "use": "The hole finder on the new file `five` with D's thinking (docs/research/runs/exam/thinker/holes/README.md, $0): river and turn 1,319,947, the bot's gain among copies of `five` 1,319,948; first, as a check of the instrument on this file, the known bad bot `cut2` made from `five` 1,319,949 (its gain 1,319,950); the rest held. Practice, never counted, stays on 1,319,760 of the block \"holes\". Given by the manager on 26 December, before any of them is used.",
+      "registered_in": "docs/research/runs/exam/thinker/holes/README.md",
+      "date": "2026-12-26"
+    },
+    {
+      "name": "five-fooled",
+      "milestone": "later",
+      "seeds": [1319967, 1319969],
+      "use": "Can somebody fool the notes of the new bot, five with today's council and D's thinking (docs/research/runs/one_bot/FOOLED.md, The plan for five, $0): the strikes 1,319,967, among thinkers 1,319,968, practice, never counted, 1,319,969. The notes are made on 1,316,627 and 1,319,487, as for C and D. It adopts nothing. Registered before the first counted hand.",
+      "registered_in": "docs/research/runs/one_bot/FOOLED.md",
+      "date": "2026-12-27"
+    },
+    {
+      "name": "patch-for-five",
+      "milestone": "later",
+      "seeds": [1320001, 1320020],
+      "use": "The big-raise patch for the next file, five (docs/research/runs/preflop_search/README.md, part 8, next.sh, $0): 1,320,001 the practice hands that say which flops are asked for, 002 what those flops are worth, 003 the training, 004 a second training if it is wanted; the questions of the rule: 005 the weak tables, 006 the copies, 007 and 008 the outside bot and again, 009 the attacker, 010 the council, 011 to 018 the learners' trainings, 019 the hands that judge them; 020 practice, never counted. Registered before the file is there.",
+      "registered_in": "docs/research/runs/preflop_search/README.md",
+      "date": "2026-12-26"
+    },
+    {
+      "name": "exam-next-version",
+      "milestone": "later",
+      "seeds": [1320021, 1320060],
+      "use": "The exam after five's: today's best bot with every small part that has passed its own test, held against today's best in one chair, on free machines ($0; docs/research/runs/exam/thinker/NEXT.md). 1,320,021 to 049 are its 29 parts in the order of kit.py, the rest is held. Judging players 1,316,731 and 1,316,732 are kept for it. Practice, never counted, stays on 1,318,966 to 969. Given by the manager on 27 December, before any of them is used.",
+      "registered_in": "docs/research/runs/exam/thinker/NEXT.md",
+      "date": "2026-12-27"
+    },
+    {
+      "name": "patch-open",
+      "milestone": "later",
+      "seeds": [1320061, 1320080],
+      "use": "The patched file under the council, which starts from the plain file's move where it is open (docs/research/runs/preflop_search/README.md, part 9, $0): 1,320,061 the cheap look at whoever acts weak and then raises big, 062 the counted safety question, 063 the weak tables, 064 the outside bot, 065 to 070 repeats if they are wanted; 080 practice, never counted; the rest held.",
+      "registered_in": "docs/research/runs/preflop_search/README.md",
+      "date": "2026-12-27"
+    },
+    {
+      "name": "long-training",
+      "milestone": "later",
+      "seeds": [1320101, 1320120],
+      "use": "The plan of one longer full-size training of `five`'s tree (docs/research/runs/next_tree/long_training/PLAN.md, nothing launched): 1,320,101 the training, 102 to 105 its matches, 106 the attacker's deals, 107 the attacker's with other bets, 108 and 109 a dry run, never counted; the rest held. Moved from 1,320,081 to 100 on 27 December, which belong to somebody else: only the dry run of that day had played there (088 and 089, never counted).",
+      "registered_in": "docs/research/runs/next_tree/long_training/PLAN.md",
+      "date": "2026-12-27"
+    },
+    {
+      "name": "five-early",
+      "milestone": "later",
+      "seeds": [1320121, 1320125],
+      "use": "The direct test of `five` after 204, 409 and 818 million rounds (docs/research/runs/next_tree/long_training/DIRECT.md): 1,320,121 the draws of the figure in direct/figure.py; the rest held. The games themselves are on 1,316,680 of `exam-tuning`, because the exam's program takes no seeds but the exam's own.",
+      "registered_in": "docs/research/runs/next_tree/long_training/DIRECT.md",
+      "date": "2026-12-27"
     }
   ]
 }

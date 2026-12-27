@@ -1245,24 +1245,28 @@ impl Maker {
     pub fn patch(&self, least: u32, foreign: bool) -> Patch {
         let mut lines: HashMap<Line, Answers> = HashMap::new();
         let mut times: HashMap<Line, f32> = HashMap::new();
+        // In one order, so that the same learning is the same patch to the bit.
+        let mut spots: Vec<(Line, Arc<Mutex<Spot>>)> = Vec::new();
         for part in &self.learned {
-            for (line, spot) in part.lock().unwrap().iter().filter(|x| (x.0.last() == Some(&FOREIGN)) == foreign) {
-                let spot = spot.lock().unwrap();
-                if spot.visits < least.max(1) {
-                    continue;
-                }
-                let n = spot.actions.len();
-                let mut chances = spot.sums.clone();
-                for row in chances.chunks_exact_mut(n) {
-                    let all: f32 = row.iter().sum();
-                    row.iter_mut().for_each(|p| *p /= all);
-                }
-                let line: Line = line.iter().copied().filter(|&w| u32::from(w) <= STACK).collect();
-                *times.entry(line.clone()).or_default() += 1.0;
-                match lines.entry(line) {
-                    std::collections::hash_map::Entry::Vacant(e) => drop(e.insert(Answers { actions: spot.actions.clone(), chances })),
-                    std::collections::hash_map::Entry::Occupied(mut e) => e.get_mut().add(&spot.actions, &chances),
-                }
+            spots.extend(part.lock().unwrap().iter().filter(|x| (x.0.last() == Some(&FOREIGN)) == foreign).map(|(l, s)| (l.clone(), s.clone())));
+        }
+        spots.sort_unstable_by(|a, b| a.0.cmp(&b.0));
+        for (line, spot) in &spots {
+            let spot = spot.lock().unwrap();
+            if spot.visits < least.max(1) {
+                continue;
+            }
+            let n = spot.actions.len();
+            let mut chances = spot.sums.clone();
+            for row in chances.chunks_exact_mut(n) {
+                let all: f32 = row.iter().sum();
+                row.iter_mut().for_each(|p| *p /= all);
+            }
+            let line: Line = line.iter().copied().filter(|&w| u32::from(w) <= STACK).collect();
+            *times.entry(line.clone()).or_default() += 1.0;
+            match lines.entry(line) {
+                std::collections::hash_map::Entry::Vacant(e) => drop(e.insert(Answers { actions: spot.actions.clone(), chances })),
+                std::collections::hash_map::Entry::Occupied(mut e) => e.get_mut().add(&spot.actions, &chances),
             }
         }
         for (line, answers) in &mut lines {
@@ -1456,16 +1460,19 @@ mod tests {
 
     #[test]
     fn one_thread_makes_the_same_patch_again() {
-        let made = |ranges| {
-            let m = Maker::new(plain(), OURS, FOREIGN, ranges, 7).unwrap();
+        // The second menu has several sizes: there one line is learned once for each of them, and the answers are put together at the end.
+        let several = "spec:pre_hu=4x+1l,6x+1l,9x+1l,a/6x,9x,a/a pre_mw=4x+1l,6x+1l,9x+1l,a/6x,9x,a/a open_sb=4x+1l,6x+1l,9x+1l,a";
+        let made = |foreign, ranges| {
+            let m = Maker::new(plain(), OURS, foreign, ranges, 7).unwrap();
             assert_eq!(m.run(0, 20_000, Duration::from_secs(600), 1), 20_000);
-            m.patch(1, false).lines
+            [m.patch(1, false).lines, m.patch(1, true).lines]
         };
-        for ranges in [Ranges::Learned, Ranges::Ours] {
-            assert!(made(ranges).len() > 100);
-            assert!(made(ranges) == made(ranges), "{ranges:?}");
+        for (foreign, ranges) in [(FOREIGN, Ranges::Learned), (FOREIGN, Ranges::Ours), (several, Ranges::Learned)] {
+            let first = made(foreign, ranges);
+            assert!(first[0].len() > 100);
+            assert!(first == made(foreign, ranges), "{foreign} {ranges:?}");
         }
-        assert!(made(Ranges::Learned) != made(Ranges::Ours));
+        assert!(made(FOREIGN, Ranges::Learned) != made(FOREIGN, Ranges::Ours));
     }
 
     #[test]

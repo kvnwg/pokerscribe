@@ -1,6 +1,6 @@
 # Can somebody fool the notes of the bot that sits the exam? (26 December 2026, $0)
 
-**Status, 26 December, 15:45 UTC: `C` passed and `D` passed, each read once, by the same rule. Nothing here adopts a bot.** The rule below was written before the first counted hand.
+**Status, 27 December, 08:16 UTC: `C` passed, `D` passed, and the new bot, `five` with `D`'s thinking, passed. Each was read once, by the same rule. Nothing here adopts a bot.** The rule below was written before the first counted hand.
 
 ## In plain words
 
@@ -72,6 +72,72 @@ For the kit's settings:
 ```json
 {"holds": true, "said": "passed, 40 sets of fooled notes: trap6 wins -0.10 ± 0.08 big blinds a hand more from it than from today's best with the same fooled notes (at most +0.3 bb/100 over a session, 5 allowed); fcpa6 wins +0.01 ± 0.06 big blinds a hand more from it than from today's best with the same fooled notes (at most +0.9 bb/100 over a session, 5 allowed)."}
 ```
+
+## The answer for `five`: passed
+
+**In plain words: no. The cheat gets no more out of the new bot because it thinks.** Fooling the notes pays about as much as it did against `D` on our old file, and the council's price still holds.
+
+What the attacker wins more a hand than from five plain files (`five` itself), in big blinds, on hands with open notes. 40 sets of notes, 6,000 hands for each attacker, `odd` 0:
+
+| | `trap6` | `fcpa6` | Beside it: `D` on `big-tree` |
+| --- | ---: | ---: | ---: |
+| The new bot with shut notes | -0.194 ± 0.043 | -0.147 ± 0.036 | -0.148, -0.119 |
+| The new bot, fooled | +0.211 ± 0.065 | +0.147 ± 0.063 | +0.278, +0.183 |
+| The council alone on `five`, fooled: **S0** | +0.320 ± 0.060 | +0.198 ± 0.064 | +0.376, +0.177 |
+| **M:** the new bot less the council alone, both fooled | **-0.109 ± 0.075** | **-0.051 ± 0.056** | -0.098, +0.005 |
+| **S:** what fooling is worth to him at the new bot | +0.405 ± 0.073 | +0.294 ± 0.063 | +0.426 ± 0.063, +0.302 ± 0.082 |
+
+| Line | `trap6` | `fcpa6` | |
+| --- | ---: | ---: | --- |
+| 1. 8 x (M + 1.645 e), below 5 bb/100 | +0.11 | +0.33 | Holds |
+| 2. 8 x (S + 1.645 e), below 5 bb/100 | +4.20 | +3.18 | Holds, for `trap6` with little to spare |
+| 3. S not above 0.30 by two errors, or else M not above 0 by two errors | S isn't above (1.4 errors) | S isn't above | Holds |
+
+- **How sharp it is:** the errors of M are 0.06 to 0.08 a hand, as for `D`. A difference of 0.1 a hand (0.8 bb/100 over a session) could hide here.
+- **By the chips the same picture:** M -0.14 ± 0.11 and -0.15 ± 0.11.
+- **The old warning stays:** against `trap6` fooling is worth 0.41 a hand and costs him 0.30. That isn't clear by our bar, but it is the third bot in a row where it looks so (`C` 0.41, `D` 0.43). The council's price (`pays=0.06`) looks a little too low for `trap6`. That is a matter for the council's next version.
+- **It is about the bot as it sits its exam:** without the mend for very big raises and without the council's guess of the cards. With one of them it is another bot, and this answer isn't about it.
+- **Among five that think as the bot does** (12 sessions, 1,800 hands, decides nothing): the council never opened, so alone it plays as the file (+0.00). With the thinking it wins +3.13 ± 1.33 bb/100 more than the file.
+- A second small program, written apart from the reader before the reading, gives the same M, S and S0.
+- Rows: `fooled/five/rows.tar.gz`. Engine 005f4eb0c, 03:17 to 08:16 UTC with a restart at 03:26 (whole rows kept, the four in play begun again), $0.
+
+For the exam's settings (`kit/settings-FIVE.json`, `"somebody who fools the notes"`):
+
+```json
+{"holds": true, "said": "passed, 40 sets of fooled notes: trap6 wins -0.11 ± 0.07 big blinds a hand more from it than from the council alone on the same file, its notes fooled (at most +0.1 bb/100 over a session, 5 allowed); fcpa6 wins -0.05 ± 0.06 big blinds a hand more from it than from the council alone on the same file, its notes fooled (at most +0.3 bb/100 over a session, 5 allowed)."}
+```
+
+## The plan for `five`, the new bot (written on 27 December, before its first counted hand)
+
+**In plain words:** `five` is our new file. With today's council and `D`'s thinking it sits its big exam now. Can a cheat who plays like a beginner first, and fools the council's notes, get more out of this bot because it thinks? The exam's page can't say "ready to adopt" before this is played.
+
+| | |
+| --- | --- |
+| The bot | `five` (its small form, sha256 8853ca44...), read as in the exam, under today's council, with `D`'s thinking. The names are those of the exam's `kit/settings-FIVE.json`, every word written out. **Without** the mend for very big raises and **without** the council's guess of the cards, as the bot sits there |
+| Beside it, on the same cards | the council alone **on the same file**, its notes fooled in the same way; and the thinker with shut notes |
+| Who strikes | `trap6` and `fcpa6`, as before. They know the file `five`, the search, the council, its notes and which bots are open |
+| The fooled notes | Made again with `five` as the council's file: the same beginner (`small:1`), the same 40 sessions of cards. In all 40 all five councils are open, 35 times after 5 hands and 5 times after 10 (`fooled_slots_five.txt`; sha256 of the notes 4f0c2464...) |
+| How much | As for `D`: 40 sets of notes with 150 hands each for each attacker, 12,000 hands. Among five that think as the bot does: 12 sessions of 150 hands |
+| The program | The exam's own engine, 005f4eb0c, for every row |
+| Seeds | 1,319,967 the strikes, 1,319,968 among thinkers, 1,319,969 practice, never counted |
+
+- **M** is what he wins more from five fooled bots than from five fooled councils alone on `five`. **S** is what fooling is worth to him at the bot: five fooled ones less five with shut notes. **S0** is the same at the council alone: five fooled councils on `five`.
+- **The rule is the one below ("What is read, once, for each attacker"), word for word:** the same three lines for both attackers, `odd` 0, no set missing. Where it says "today's best", here it means the council alone on `five`.
+- **Beside it, deciding nothing:** S of `D` on `big-tree`, +0.426 ± 0.063 (`trap6`) and +0.302 ± 0.082 (`fcpa6`). So one sees whether fooling pays more at the new file.
+- **It is read once,** by `read_fooled.py five`, when all 40 sets are there.
+
+**Is it the same program?** Yes, checked before the first counted hand:
+
+- With this engine `D`'s practice hands on `big-tree` give the old engine's figures to the last digit (2e1f8689b, from before the faster search): 280 hands, both attackers and the thinkers.
+- With the council's words written out it makes `big-tree`'s old notes again, byte for byte (367e56dd...), and the same 40 sets.
+
+```text
+BOT=five BIN=(the examples folder of the engine 005f4eb0c) bash docs/research/runs/one_bot/fooled.sh && python3 docs/research/runs/one_bot/read_fooled.py five ~/one-bot/fooled/five
+```
+
+## The same question for `D` that also hears the council's guess: played, read elsewhere
+
+The guess stayed on the last card alone. 40 sets of notes on fresh cards, from the engine d2c4cd9fd: sets 0 to 19 on claude/cheaper-safety-1, sets 20 to 39 here (`../council_guess/safe-river/`). The rule and the answer stand on that branch: `../council_guess/README.md`, "Safety", read once with `safe.py`.
 
 ## Who plays
 

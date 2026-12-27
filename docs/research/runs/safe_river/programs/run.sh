@@ -1,8 +1,8 @@
 #!/bin/bash
-# usage: run.sh SEED TABLE... (attack-B, B, formula, amateur, learned, same)
+# usage: [FORMS="..."] run.sh SEED TABLE... (attack-B, B, formula, amateur, learned, same)
 . /root/strong-guess/arms.sh
 seed=$1; shift
-FORMS="streets=river&safe=0.05 streets=river&safe=0.2 streets=river&safe=0.9 streets=river&safe=0.2&known=0.01 streets=river&safe=0.9&known=0.01"
+[ -n "$FORMS" ] || FORMS="streets=river&safe=0.05 streets=river&safe=0.2 streets=river&safe=0.9 streets=river&safe=0.2&known=0.01 streets=river&safe=0.9&known=0.01"
 cd /root/strong-guess
 for t in "$@"; do
   case $t in

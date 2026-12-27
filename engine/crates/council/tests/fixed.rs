@@ -66,7 +66,8 @@ fn notes(council: &Council, hands: &[Vec<State>]) -> Vec<Notes> {
             let us = (chair + 5) % 6;
             let mut reading = Reading::default();
             reading.follow(end, us, council.file());
-            notes.add(council.library(), &reading, end, us, chair);
+            let up = end.active_mask().count_ones() >= 2 && !end.is_folded(chair);
+            notes.add(council.library(), &reading, end, us, chair, up);
         }
         notes
     };

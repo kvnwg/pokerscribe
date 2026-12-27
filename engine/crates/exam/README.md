@@ -357,7 +357,20 @@ cargo run --release -p exam --example forks -- --plain blueprint:A.bps --arms se
 ```
 
 `--detail 1` adds a line with every fork by itself: where it was, and which moves the bot put in the place of which (`docs/research/runs/anchored/programs/where.py` reads it).
+`--until turn` leaves the river out: later streets aren't looked at, and a bot that remembers doesn't think there.
+**Two bots in one chair** (`--arms "more:A than B"`, `forks::Plays::Versus`): what the bot `A` wins more than `B`, both of them councils with or without a searcher. A coin at the start of each hand says who plays, both are asked and
+keep notes, and only the moves in which they differ count. It is far calmer than two counts by themselves (`docs/research/runs/council_guess/README.md`, "Every street").
+**`--rivers whole`** (for `more:` alone, `forks::Job::rivers`): a river that starts with two players is worked out over every hand of both, as the truth test does it (`search::quality::rest`). Move by move, a last card is the
+whole pot or nothing. Folded cards are left out for both. A weak player is asked `--draws` times (64) with each hand, and lines rarer than `--rare` (0.002) are played on by the file. Rivers of three and more, and all other tables, stay move by move.
 The truth test (`exam::truth`, `examples/truth.rs`) takes searchers after `told`: they know the others' real chances of every hand, so a rule can be tried with a perfect guess.
+
+**How much doubt pays** (`exam::doubt`, `examples/doubt.rs`): searchers that differ only in their blind share on the turn and the river (`blind-turn=`, `blind-river=`), on the same turns and rivers of two, worked out over all hands of both. The river as in the truth test; the turn with the
+plain file playing the rivers after it, on a few river cards that stand for all, the same for every share. From a searched turn several rivers are drawn. Tests: a turn counted card by card, and the truth test's own figures (`tests/doubt.rs`). A table may stray (`strays:0.1:NAME`): now and then its
+players act as if they held any two other cards. Rule and rows: `docs/research/runs/real_strong/DOUBT.md`.
+
+**Hands from somewhere else** (`exam::recorded`, `examples/real_strong.rs`): hands with every card known, seen through our own eyes. The council looks on behind each
+chair and never plays, our guess of a player's cards is scored against the real ones, and a file's chances against the moves really made. `deal` writes the same kind
+of hands from a table of ours, to compare. Rules, tables and how to run it: `docs/research/runs/real_strong/README.md`.
 
 ## The hole finder
 
@@ -404,6 +417,7 @@ It isn't a part of the exam. `docs/research/runs/exam/thinker/holes/README.md` h
 | 1,316,672 to 1,316,675 | Where the outside bot's file has nothing stored, and other answers there (`runs/outside_bot/GAPS.md`): 672 the look, 673 trying answers, 674 and 675 fresh, for the answer chosen before. 672 again for the small copy of the file: does it play every hand as the original (`SMALL.md` there)? And again for the small form of our own files (`runs/small_own_file/`) |
 | 1,316,676, 1,316,677 | The first look at the attackers on the outside bot's file (`runs/outside_bot/ATTACKERS.md`) |
 | 1,316,680 | The next council against today's at the three weak kinds as the exam plays them, all four kinds of model in both (`docs/research/runs/council/next_version/EXAM_KINDS.md`) |
+| 1,316,680 again | `five` after 204, 409 and 818 million rounds in the same seat, among the strangers and at the weak tables (`docs/research/runs/next_tree/long_training/DIRECT.md`). The repeat for the bigger tree's file, which it was kept for, wasn't needed |
 | 1,316,679 | What the exam's three weak kinds would see of the next council on the real file, the step `exam-kinds` of the rented job `council-1` (`docs/research/runs/council/next_version/council_1/`) |
 | 1,316,674 again; 1,316,682 again | The same for V2, the step `exam-kinds` of the rented job `council-2` (`docs/research/runs/council/next_version/council_2/`): 674. Its other weak tables: 682. No council has met either's players before |
 | 1,316,681, 1,316,682 | The outside bot's file with search on the river against the plain file (`docs/research/runs/outside_bot/river/PLAN.md`): the match; its look and its pilot |

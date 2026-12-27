@@ -1,9 +1,11 @@
 # ANCHORED: how far should the bot move away from its book?
 
-**Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). Question 2 is answered (08:25 UTC). The same rule on all three streets, D, won its own test (10:09 UTC, `full/README.md`): +3.50 ± 0.37 among five of the outside bot, 1.90 ± 0.39 more than C. A and B rest since 08:26 UTC, 750 of 2,000 table numbers played and unread: their turn comes when a machine is free. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
+**Answered (27 December 2026, 13:00 UTC): today's rule stays on all three streets.** C (`known=0.01`: never a move that the book almost never makes) is what our best bot plays by on the flop, the turn and the river (`full/README.md`). A (a small step) is out: it loses to weak players. B (a price on every step
+away from the book) beats the plain book everywhere, but not C: before the river it loses 1.26 ± 0.27 to it, and on the river alone it wins 0.2 to 0.3 more among strong strangers and **loses 0.39 ± 0.10 at the three weak tables under the council.** The plan below was written before the first counted hand; what changed
+since stands under "Changed on the way". $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
 per 100 hands).
 
-*This branch stands on main (242b9a527) since 10:24 UTC: main's engine as it is, and on top only two measuring tools, `forks --detail 1` and `truth ... told`. The bots play the same with it (practice mark ce0ac6116b03), but the folder `engine/` has another number (ab839baf0), so rows of the exam must all come from one commit, before or after this one is taken in. All rows of C and D were played with commit 6f799905d or its forerunners.*
+*This branch's folder `engine/` is that of `claude/cheaper-safety-1` at d2c4cd9fd since 27 December, 03:00 UTC, and on top only `anchor=` for the flop and the turn. Every older name plays the same with it (practice mark ce0ac6116b03), but the folder has another number, so rows of the exam must all come from one commit. All rows of C and D were played with commit 6f799905d or its forerunners, A's and B's with the folder ab839baf0.*
 
 ## In very plain words
 
@@ -12,6 +14,7 @@ Our bot has a very big book that says what to do. At the last card it can also s
 - **Today's thinker** throws the book away and works everything out anew. If the guess is wrong, it leaves the book for nothing.
 - **A quick thinker** we kept as a bad example only leans away from the book a little, toward what seems to win. Last night it won three times as much as today's thinker against a strong stranger.
 - **The question:** is leaning a little better than throwing the book away? And if so, how much is a little?
+- **The answer:** the best way is to think anew, but never to make a move that the book almost never makes. Leaning with a price on every step is a bit better against strong players who play like the book, and worse against weak ones.
 
 ## Answer 1: where the win comes from
 
@@ -106,7 +109,215 @@ Among five of the outside bot, rivers of two worked out exactly, the same rivers
 | Our own stranger | -0.07 ± 0.27 | **+2.01 ± 0.18** | +2.08 ± 0.21 | yes |
 
 What it means: where the guess of the others' hands is wrong (weak players, a stranger), the moves the file hardly makes cost money, and forbidding them turns today's search from "nothing" into a clear win. Where the guess is right (copies), it costs at most a little. The quick thinker is the opposite: it lost the river at all three weak tables.
-So wherever a river search plays anyway, it should play with `known=0.01`. By the rule here C still isn't reason enough for a version of its own: the table that decides said +0.88, not +1. C is whole now (`results/judge-known.txt`): the five other tables and both attackers hold their lines, only the table that decides says no. A and B stand at 750 of their 2,000 table numbers, unread.
+So wherever a river search plays anyway, it should play with `known=0.01`. By the rule here C still isn't reason enough for a version of its own: the table that decides said +0.88, not +1. C is whole now (`results/judge-known.txt`): the five other tables and both attackers hold their lines, only the table that decides says no. A and B come next.
+
+### A and B: the choice (read at 23:52 UTC, when all six tables were whole)
+
+In plain words: leaning toward what seems to win (A) is great against strong players and bad against weak ones, because it believes that the others play like our book. Working the river out anew, but paying a price for every step away from the book (B), is better than the book everywhere.
+
+**A is out at every heat. B goes on with heat 4 (floor 0.0001).** More than the plain file, bb/100, on the choosing seeds (60,000 hands at the outside bot, 22,500 at each other table):
+
+| | The outside bot | `amateur` | `formula` | `learned` | Our own stranger | Copies |
+| --- | --- | --- | --- | --- | --- | --- |
+| Today's river search | +0.83 ± 0.23 | +0.32 ± 0.48 | +0.80 ± 0.44 | +1.31 ± 0.43 | +0.49 ± 0.31 | +2.75 ± 0.33 |
+| A, heat 1 | +1.57 ± 0.48 | **-11.21 ± 1.15** | **-5.65 ± 1.17** | **-2.37 ± 0.63** | +0.11 ± 0.71 | +25.14 ± 0.87 |
+| A, heat 4 | +2.39 ± 0.35 | **-4.94 ± 0.75** | **-1.06 ± 0.62** | +0.74 ± 0.42 | +2.00 ± 0.49 | +15.37 ± 0.65 |
+| A, heat 16 | +1.29 ± 0.19 | **-0.99 ± 0.30** | **-0.50 ± 0.28** | +0.77 ± 0.25 | +1.18 ± 0.26 | +6.03 ± 0.31 |
+| B, heat 0.5 | +1.68 ± 0.21 | +0.76 ± 0.41 | +1.13 ± 0.37 | +1.26 ± 0.36 | +1.59 ± 0.29 | +4.20 ± 0.33 |
+| B, heat 1 | +1.84 ± 0.21 | +0.82 ± 0.38 | +1.03 ± 0.34 | +1.30 ± 0.33 | +1.92 ± 0.28 | +4.59 ± 0.32 |
+| B, heat 2 | +1.91 ± 0.20 | +0.77 ± 0.36 | +1.15 ± 0.31 | +1.19 ± 0.30 | +2.20 ± 0.27 | +4.97 ± 0.32 |
+| **B, heat 4: chosen** | **+1.94 ± 0.19** | **+0.71 ± 0.34** | **+1.19 ± 0.29** | **+1.16 ± 0.27** | **+2.28 ± 0.26** | **+5.11 ± 0.29** |
+
+Heat 4 of B against today's search on the same rivers: +1.11 ± 0.14 at the outside bot, +1.79 ± 0.21 at our own stranger, +2.36 ± 0.22 among copies, and no clear difference at the weak tables (+0.38 ± 0.40, +0.38 ± 0.34, -0.16 ± 0.29).
+
+- **Out means** 0.5 or more behind the plain file at one of the five other tables (bold). A at heat 16 falls at `amateur`, and by a hair at `formula`.
+- **The outside bot's table was read alone first, at 21:29 UTC,** because the stop asks for it. The stop didn't stop anything: heat 1 and 4 of A and heat 1, 2 and 4 of B could still reach +1.
+- **B's best heat is the largest that was tried.** A larger one could be as good and would stay nearer to the file. It isn't tried now: the rule chooses among those written down.
+- **The quick thinker's guess doesn't help A:** at heat 1 it loses 10.75 ± 1.18 at `amateur` and 7.35 ± 1.24 at `formula`. So the loss there comes from the step, not from the guess.
+- B's floor pays: heat 1 with 0.0001 wins +1.00 ± 0.09 more than today's search at the outside bot, with 1% +0.70 ± 0.06.
+- Everything: `results/choose-ab.txt`, the rows in `results/choose-ab-1.tar.xz` and `-2`, the program `programs/choose.py`.
+
+**Confirming, since 23:56 UTC:** the same setting on the held seeds, the outside bot first. C plays beside it on the same rivers, to say which of the two is better; that decides nothing in the rule. Built from this branch's engine; on 24 table numbers of the choosing seed it gives the same 845 values as the program that chose, digit for digit.
+
+**The table that decides, on fresh cards (27 December, 00:46 UTC, when it was whole): condition 1 holds.** Among five of the outside bot, seed 1,319,451, 120,000 hands, 10,452 rivers, the same for all:
+
+| | More than the plain file | More than today's search |
+| --- | --- | --- |
+| Today's river search | +0.89 ± 0.17 | |
+| **B, heat 4** | **+2.28 ± 0.15** | **+1.39 ± 0.10** (asked for: +1, and 2.8 errors above zero; it is 13) |
+| C, beside it, deciding nothing | +1.97 ± 0.13 | +1.08 ± 0.11 |
+| Today's search, told the others' true hands | +5.29 ± 0.21 | +4.40 ± 0.14 |
+
+B wins **0.31 ± 0.09 more than C** on the same rivers. C's own verdict stays as it was read on its own seed (+0.88 ± 0.10): it isn't judged a second time by these hands.
+
+**B holds: a yes on all eight rows (read once, 27 December, 08:20 UTC, when all were whole; `results/judge-b.txt`, rows in `results/confirm-b.tar.xz`).** But the rule asks whether B is better than the plain file and than the old river search. It doesn't ask whether B is better than C, the rule that our best bot plays by since. So
+the last column, B less C on the same rivers, was added before the five tables were read. It decides nothing in this rule, and it is the more important one:
+
+| Among five of | Today's river search over the file | **B over the file** | Line held | **B less C** |
+| --- | --- | --- | --- | --- |
+| The outside bot | +0.89 ± 0.17 | **+2.28 ± 0.15** | yes | **+0.31 ± 0.09** |
+| Our own stranger | +0.39 ± 0.17 | **+2.25 ± 0.15** | yes | +0.17 ± 0.10 |
+| Copies | +2.64 ± 0.18 | **+5.22 ± 0.19** | yes | **+2.40 ± 0.13** |
+| `formula` | +0.60 ± 0.28 | **+0.65 ± 0.22** | yes | **-0.47 ± 0.15** |
+| `amateur` | -0.67 ± 0.36 | **+0.42 ± 0.23** | yes | **-2.00 ± 0.16** |
+| `learned` | +0.65 ± 0.22 | **+0.74 ± 0.15** | yes | **-0.81 ± 0.10** |
+| The three weak kinds, the mean | | | | **-1.10 ± 0.08** |
+| `fcpa6` alone against five of B | | he wins **9.12 ± 1.58 less** than from the file | yes | |
+| `wide-t` alone against five of B | | he wins **25.46 ± 4.24 less** | yes | |
+
+In plain words: B believes a bit more than C that the others play like our book. Against those who do (copies) that wins a lot, against strong strangers a little, and against weak players it loses 1.10. The best bot's council plays some of the hands against weak players itself, so what is left of the loss under it isn't known from this table.
+That is what lines 2 and 3 of "B on every street" ask, with the council on top, against today's best bot. **Read at 13:00 UTC: it falls there (next section), so B isn't in the next version.**
+
+## B on the river, under the council, against today's best bot: no (read once, 27 December, 13:00 UTC, 37 of 38 blocks)
+
+In very plain words: we let the new river thinker and today's river thinker sit in the same chair, against three kinds of weak players. The new one trusts too much that they play like our book. They don't. So it wins a little less than today's.
+
+| B less today's river rule, both under the council | Hands | **bb/100** | Line 2 | Council open | Council shut |
+| --- | ---: | ---: | --- | ---: | ---: |
+| `formula` | 88,800 | **-0.33 ± 0.16** | falls (2.1 errors behind) | -0.24 ± 0.14 | -0.09 ± 0.08 |
+| `amateur` | 177,600 | **-0.84 ± 0.14** | falls (6.1 behind) | -0.68 ± 0.11 | -0.16 ± 0.08 |
+| `learned` | 44,400 | **-0.01 ± 0.21** | holds | +0.11 ± 0.14 | -0.12 ± 0.16 |
+| **Mean of the three** | | **-0.39 ± 0.10** | falls (4.0 behind) | **-0.27 ± 0.08** | **-0.12 ± 0.06** |
+
+- **Today's river rule stays, on all three streets.** The attackers' rows aren't needed any more and stay unread (the manager's word, 08:20 UTC).
+- The first rows of the same tables, too noisy to count, say the same: -0.45 ± 0.32. Without the council the loss was 1.10 ± 0.08; the council takes about two thirds of it away.
+- **Where the loss is:** two thirds of it where the council is open, that is where it knows everybody in the hand, says "play as the file does" and leaves the river to the thinker. (I had expected most of it where the council is still shut. That was wrong.)
+
+**The one form that is left, "B while the council is shut, today's rule with the council's guess (`hands=posterior@river`) while it is open".** Nothing of it is built. The shut part is from these rows, what the guess wins where it is open from `../council_guess/README.md` (on `main`; the same three kinds, other cards):
+
+| Against today's best bot | Weak tables, the mean of the three | Strong strangers |
+| --- | ---: | ---: |
+| B while the council is shut | -0.12 ± 0.06 | at most +0.31 ± 0.09 (`outside`) and +0.17 ± 0.10 (`stranger`), as without the council |
+| The council's guess while it is open | +0.13 ± 0.04 | +0.00 ± 0.02 |
+| **Both** | **+0.01 ± 0.07** | **about +0.2 to +0.3** |
+| The guess alone, without B | **+0.13 ± 0.04** | +0.00 ± 0.02 |
+
+**This machine's judgement: don't build it for the next exam.** Beside the guess alone, B would win 0.2 to 0.3 among strong strangers and lose 0.1 at weak tables. That is too small for the exam to see on either side, and the guess alone already has the part that is proven.
+
+Print: `results/every-weak.txt`. All rows that were read, of all four machines: `results/every-weak.tar.xz`.
+
+## B on every street: no (read once, 27 December, 06:19 UTC, when all 280,000 hands were there)
+
+In very plain words: thinking B's way is good on the last card and bad before it. B pays for every step away from the book. Before the last card the pots are small, so a step seldom seems worth its price, and B stays too close to the book. The way our best bot thinks there today is better.
+
+**B on the flop and the turn loses 1.26 ± 0.27 against `known=0.01` there,** with B on the river in both bots and the best bot's council on both. The rule asked for at least 2.5 errors ahead; it is 4.6 behind.
+
+| `every` more than `river`, among five of the outside bot | bb/100 |
+| --- | --- |
+| **Everything** | **-1.26 ± 0.27** |
+| Moves on the flop | -0.42 ± 0.07 |
+| Moves on the turn | -0.82 ± 0.11 |
+| Moves on the river (the same way to think, other hands come there) | -0.01 ± 0.24 |
+| First half of the sessions, second half (two machines) | -1.52 ± 0.38, -1.00 ± 0.38 |
+| Chips on the same hands, a check | +3.0 ± 4.3 |
+
+- **So `river` counts from here on:** B on the river alone, with today's rule on the flop and the turn, is read against today's best bot at the three weak tables and against both attackers (lines 2 and 3 below). **`every d` is no longer needed at the weak tables,** and its rows there stay unopened. For the attackers `every` was played in one
+  run with the others and isn't read either.
+- The loss is on both streets that B was new on, so it isn't luck on the river. Why it loses there is a guess: 4 big blinds of price suit river pots. A price that grows with the pot, or a small one before the river, wasn't tried. The plan said no new heat, and that stands.
+- The error is larger than practice said (0.27, not 0.15 to 0.2): a few big pots make most of it. It doesn't matter here. For the weak tables the spread is looked at again, alone.
+- Rows: `every/anchored-1/` here (sessions 0 to 6,999) and `docs/research/runs/anchored/every/pluribus-yardstick-1/` on that machine's branch (7,000 to 13,999). Print: `results/every-outside.txt`.
+
+### The plan (written on 27 December at 03:00 UTC, before any counted hand)
+
+In very plain words: B is good on the last card. Our best bot also thinks on the two streets before it, and there it still thinks the older way. Should it think B's way there too?
+
+**What is built.** `anchor=HEAT` now also works on the flop, and on a turn that stops at the river card (`engine/crates/search/src/flop/near.rs`). The rounds are the river's: file x e^(value / heat) against the mean of the values so far, a price of heat times the distance from the file at each own decision,
+and a stop when half of what both could still win, prices taken off, is under `stop=`. Off unless named.
+
+| Name | Flop and turn | River |
+| --- | --- | --- |
+| `D`, today's best bot | `known=0.01` | `known=0.01` |
+| **`river`**: `D` with `&anchor=4&floor=0.0001` | `known=0.01` | B |
+| **`every`**: the same without `known=0.01` | B | B |
+
+- **B's leaves need nothing else.** Behind a leaf the look ahead lets both play the file, and there the price is 0, so nothing has to be taken off a leaf's value. The other player still picks among his four ways to play on, as in `D`, and pays nothing for the pick: it is there so that the search doesn't trust its leaves too far, it isn't a move.
+- **`known=0.01` doesn't stay beside B,** because B on the river was chosen and confirmed without it. The low floor does its work: a move that the file never makes is dear. In one name together, `known=` is the flop's and the turn's, `anchor=` the river's.
+- **No new heat.** 4 big blinds, as on the river.
+- **What it may cost:** the flop's pots are small beside 4 big blinds, so B stays very near the file there, and what `D` wins on the flop by going further may be lost. That is what the row at `outside` asks.
+
+**Checked before any row:**
+
+| Check | |
+| --- | --- |
+| Old names play as before | D's practice hands give the mark of all machines (`ce0ac6116b03`). `D`, `C`, `D2` and river B give the same values digit for digit as this branch's engine of yesterday, 80 hands each |
+| On a river the new solver and the river's own, which is tested against counts by hand, find the same play | at heats of 0.2, 1 and 4 big blinds, within 0.005 wherever hands come; the measure of what is left to win agrees to 5 digits |
+| A very large heat is the file, a small one is near the ordinary solve | flop, turn and river, with and without picks at the leaves |
+| Beside `known=` it is the river's alone | flop and turn digit for digit those of `known=0.01` |
+| Two machines play the same | twenty sessions of `outside` (6,980 to 6,999) came out the same digit for digit here and on `pluribus-yardstick-1` |
+| All tests of `search` and `exam` | 506 pass, none fails (14 slow ones run on demand, as before) |
+
+**How it is measured.** `forks` with two bots in one chair (`more:every than river`), both under the best bot's council, word for word as it sat its exam (`../exam/thinker/FROZEN_EVERY_STREET.md`, without the mend for very big raises): the same hands, both asked at every decision, and each difference priced by playing on, with our own cards and
+the others' averaged (`--ways all`). Pots under 40 big blinds at the flop are looked at less often and count for more; nothing on average. Programs: `programs/every.sh` plays, `programs/every.py` reads (tests beside it).
+
+| Row | Seed | `HANDS` | `WHOLE` | `PAIRS` | `ARMS` | Sessions that count | Who plays them |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `outside`: among five of the outside bot | 1,319,471 | 20 | 40 | 300 | `every river` | 0 to 13,999 | this machine to 6,999, `pluribus-yardstick-1` from 7,000 |
+| `formula` | 1,319,472 | 300 | 40 | 300 | `every d`, and again `river d` | 0 to 349 | `quick-bot-1` |
+| `amateur` | 1,319,473 | 300 | 40 | 300 | the same two | 0 to 449 | `quick-bot-1` |
+| `learned` | 1,319,474 | 300 | 40 | 300 | the same two | 0 to 119 | `quick-bot-1` |
+| `fcpa6` | 1,319,475 | 20 | **0** | 100 | `every river d` | 0 to 799 | `cheaper-safety-1` |
+| `wide-t` | 1,319,476 | 10 | **0** | 100 | `every river d` | 0 to 399 | `cheaper-safety-1` |
+
+- **The attackers have to be looked at in every hand (`WHOLE=0`).** They win in pots that are small at the flop. In practice `wide-t`'s figure went up and down by 446 from one session of 10 hands to the next with `WHOLE=40`; with every hand looked at it was about 73 in C's row. The council is a stranger to an attacker and
+  keeps no notes, so short sessions lose nothing.
+- **The weak kinds** (error of at most 0.15 on the mean of the three, asked for by the manager): in practice a session's figure spread by 5.7 at `formula`, 6.2 at `amateur` and 1.8 at `learned`, at 78, 55 and 64 core seconds a session. The numbers above bring the mean's error to 0.15 in the shortest time. Both rows together are
+  about 34 core hours: 8.5 hours of one machine. Three share them: `quick-bot-1` from session 0 upward, `pluribus-yardstick-1` from the top downward once its half of `outside` is in, this machine from the middle (175, 225, 60) upward once its own is.
+- Twelve practice sessions a kind say little about a spread. **So the spread, and only the spread, may be looked at in the real rows** (`programs/every.py spread`, which prints no gain), and the numbers that count may then be raised before anything is read, never lowered.
+  - **Looked at so at 06:22 UTC, on the first 50 sessions a kind of `river d`:** 4.2 at `formula`, 5.3 at `amateur`, 3.2 at `learned`. With the numbers above that is an error of 0.147 on the mean, so they stay. The row `outside` ended with twice the spread of its practice, so the spread is looked at once more when all
+    sessions are there; if the mean's error is above 0.15 then, more are played before anything is read.
+
+**The rule, the manager's, word for word:** at `outside` B on every street at least 2.5 errors ahead of D with B on the river alone; no weak kind 2 errors behind (with the council on top as in the best bot); the attackers fcpa6 and wide-t win no more by 2 errors. If flop and turn don't win: B on the river alone goes into the next version.
+
+- **Changed at 03:30 UTC, before any row of a weak table or an attacker was opened (the manager's word):** the last two lines are read **against `d`, today's best bot,** and no longer against `river`. The reason: B was only ever held against the plain file and the older river search, while what it would replace is
+  `known=0.01`, and on this page's own choosing rows B is about 1.2 behind that at the three weak tables without the council (`amateur` -2.34 ± 0.54, found by `claude/exam-thinker-1`). In full:
+  1. `outside`: `every` at least 2.5 errors ahead of `river`. Read once, when it is whole. If it holds, the rows of `every` count below, if not those of `river`.
+  2. No weak kind 2 errors behind `d`, **and the mean of the three kinds isn't 2 errors behind either**: one noisy kind can hide a small loss, the mean can't so easily.
+  3. `fcpa6` and `wide-t` win no more from it than from `d` by 2 errors.
+  4. The one that counts and holds 2 and 3 goes into the next version. If `every` wins at 1 and falls at 2 or 3, `river` is read by 2 and 3 in the same way (this machine's proposal, the manager's yes at 03:35 UTC, before anything was read). If neither holds them, today's rule stays on all three streets.
+- The weak kinds and the attackers are read when all of them are whole. **Changed at 08:20 UTC, before that reading (the manager's word):** line 2 is read alone as soon as the three weak tables are whole. If `river` falls there, today's river rule stays and the attackers' rows needn't be finished.
+- **Seen too early (08:21 UTC, this machine's mistake):** while looking up what a row holds, ten sessions of `learned` (90 to 99, of 120) were on the screen with their gains. No rule and no number of sessions was changed after that, but for this one table "nothing was looked at" isn't true any more.
+- **Beside it, deciding nothing (asked for by the manager at 08:20 UTC):** the same figure split into the decisions where the council was open and those where it was shut. The rows don't hold that, so sessions have to be played again with `OPEN=1` (`forks --open`, off unless named).
+  `every.py split` refuses a session that doesn't come out the same as the counted one, digit for digit.
+- `odd` must be 0 everywhere.
+- **What it can't see:** a gain under about 0.4 at `outside`. A "no" then means "not shown", and the bot with B on the river alone is the safer choice anyway.
+- Practice for time and spread, never counted: seed 1,319,480, 8,240 hands at `outside`, 3,600 at each weak kind, and the attackers. Its gains were on the screen in the first 320 hands and say nothing (outside +1 ± 4); of the others only time and spread were looked at.
+
+### The weak tables again (written on 27 December at 09:10 UTC, before any hand of it was played)
+
+**The first rows of the three weak tables were whole at 08:46 UTC and weren't read, because their error is 0.32 on the mean.** 0.15 is what was promised. One session of `amateur` alone makes 83% of that table's spread and one of `formula` 51%. The reason: with `WHOLE=40` a hand with 2 big blinds in the pot
+at the flop is looked at once in 20 times and then counts 20 times. When such a hand grows into a big pot, it drowns everything else. Twelve practice sessions didn't show it. (Looked at for this: only how far each session is from the middle, without its sign.)
+
+- **So the weak tables are played again, and only the new rows count for line 2.** The rule itself stays: no weak kind 2 errors behind, and the mean of the three not 2 errors behind either. The first rows are printed beside it afterwards and decide nothing. So the ten sessions of `learned` that were seen too early don't count either.
+- **New: `WHOLE=10`, so no hand counts more than five times.** In four practice sessions with every hand looked at, 5, 10, 20 and 40 were about equally good for the time they take; the small numbers have no rare giants.
+- **Twice as fast in thinking:** the two bots play the same flop and turn, so each is solved once for both (`forks --share 1`). A counted session came out the same digit for digit with it and without. 100 pairs of play-outs in place of 300: they are 2 to 5% of the noise.
+- **The split by whether the council was open is in the same rows** (`--open 1`).
+- Seed 1,319,477: `formula` sessions 30,000 to 30,303, `amateur` 10,000 to 10,607, `learned` 20,000 to 20,151, 300 hands each, in 38 blocks of about 17 minutes (`programs/blocks.sh`). Expected error on the mean: 0.15 to 0.17.
+- **Read once: when all 38 blocks are there, or at 13:00 UTC with the whole blocks that are there then,** whichever comes first (`every.py again whole` or `so-far`). The hour is fixed whatever the spread is. **Changed at 09:53 UTC, before anybody had seen a row (the manager's word):** it was 12:10 UTC, and the
+  helpers started 45 minutes later than planned. "Whole blocks only" is new too.
+- **Beside the rule's figure, deciding nothing (the manager's word, 09:53 UTC):** the split open and shut for each kind, and one line for "B while the council is shut, today's rule with the council's guess (`hands=posterior@river`) while it is open", as far as the rows allow it: they give the shut part. What the guess wins where it is open
+  isn't in them.
+
+| Machine | Its blocks, in this order (skip what another machine has pushed) |
+| --- | --- |
+| this one | 0, 1, 2, ... |
+| `pluribus-yardstick-1` | 37, 36, 35, ... |
+| `quick-bot-1` | 18, 19, 20, ... |
+| `cheaper-safety-1` | 17, 16, 15, ... |
+
+### Could the council's notes choose the river's rule? (thought through on 27 December before the rows were read; nothing is built)
+
+**Yes, and it is little code. By the rows read since, it would mend about two thirds of the loss (0.27 of 0.39), and what is left isn't worth it now: see "B on the river, under the council".** The idea is the manager's: B while nobody still in the hand is taken for weak, today's rule (`known=0.01`) otherwise.
+
+- **The question can be asked already.** `Council::opens` says at any decision whether everybody still in has paid (each of them is taken for weak) and enough hands are counted. It moves nothing and is quick. The word `hands=` of `both:` (off in our best bot) asks it the same way.
+- **What would be new:** a third word of `both:`, say `river=B|C`, which holds two searchers over the same file, equal but for the river. At a river decision that the council leaves to the searcher, it asks `opens` and takes C if the answer is yes, B if not.
+  Both must be asked with the notes as they were when the hand began, so that the bot stays the same for all of its hands. Off unless named. Tests: with B = C it is today's bot move for move; with a council that never opens it is `river`.
+- **Why it can't mend all:** where the council is still **shut**, early in a session or with one weak and one unknown player in the pot, this choice plays B, as `river` does. That is the -0.12 ± 0.06.
+- **What would reach further: a softer question.** The notes hold a leaning towards "weak" long before anybody has paid. "C as soon as one player in the hand leans to weak" would switch earlier. It needs a new number (how much leaning), and that number has to be chosen on other seeds than it is judged on.
+- **The default is a choice between two small things.** Without the council, B is +0.31 ± 0.09 (`outside`) and +0.17 ± 0.10 (`stranger`) against C among strong strangers, and -1.10 ± 0.08 at the weak tables. So while nothing is known, C is the safer default, and "B only once everybody still in looks strong" is the other form worth a look.
+  It gives up a part of +0.31 at most.
+- **An opponent who pretends:** whoever plays weakly on purpose gets C instead of B. Both hold against `fcpa6` and `wide-t`, so he gains little by it. It must be measured all the same.
+
+**What it could win at most: about 0.3 at `outside`.** That is small beside the other work.
 
 ## Answer 4: attackers
 
@@ -273,6 +484,12 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
   The figure is what the attacker wins more from five of the bot than from five of the file.
 - **Said openly:** on 310 practice rivers of another seed (1,319,467) C was no better than today's search (-0.31 ± 0.55). That is 2 errors below the choosing seed's +0.88. The confirming seed decides.
 
+- **23:28 UTC, before any of A's and B's five other tables was opened: how they are chosen and confirmed.** Choosing: `programs/choose.py`, the rule above word for word (tried on four made-up cases). It opens nothing before all six tables are whole. The outside bot's table was read at 21:29 UTC, as the stop asks for.
+  - Confirming: on the held seeds, as said at 05:09 UTC, because this is a second try. 1,319,451 the outside bot (4,000 table numbers), 1,319,452 `amateur`, 453 `formula`, 454 `learned`, 455 the stranger, 456 copies (2,000 each, the plan's size), 457 `fcpa6` (600 of 20 hands), 458 `wide-t` (800 of 10).
+    **Condition 1 is read at 2.8 errors,** everything else word for word.
+  - Order: the outside bot first, then the five others, then the attackers. If condition 1 fails at the outside bot, the answer is no and the rest isn't played. That can't make a yes easier.
+  - The seeds are used up with this. So the "one other chance" of the rule can't be played for the other way without new seeds; if it comes to that, the page asks for them.
+
 ## Checked on the way
 
 - **C plays in a program run of its own, on the same rivers.** The file's value is the same digit for digit in both runs; today's search differs by a few chips on a third of the rivers. The reason: the test lets the file play every line that comes up less than 2 times in 1,000 (`rare`), counted over all
@@ -286,5 +503,5 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
 
 ## Seeds
 
-Block 1,319,431 to 1,319,480, "anchored", in `../../seeds.json`. The rows' seeds stand above; 1,319,461 to 1,319,470 are for practice and speed and are never counted; the rest is held. The weak players come from the exam's tuning range (1,316,700). The stranger's training uses the search road's own seeds
+Block 1,319,431 to 1,319,480, "anchored", in `../../seeds.json`. The rows' seeds stand above; 1,319,477 is the weak tables' second one; 1,319,461 to 1,319,470 and 1,319,480 are for practice and speed and are never counted; the rest is held. The weak players come from the exam's tuning range (1,316,700). The stranger's training uses the search road's own seeds
 (1,318,913 and 1,318,914), so that it is the same kind of file as in that test.

@@ -2,6 +2,10 @@
 
 **Status (13:22 UTC, 26 December): the big-raise patch (part 7), `from=1.6`, has passed, one question at the second asking.** For the file alone it passes every question. Under the council `amateur` missed its bar at the first reading (-1.02 ± 0.64 from 10,800 hands) and passed at the second (-0.51 ± 0.56 from 48,000 fresh hands, down to -1.64, and -2 is allowed). With it and the reading rule `tiny-first` together, a learner who never saw our file wins +11 ± 11 bb/100 from five of it after a million hands; from the plain file it wins 488 ± 9. The attacker LBR6-wide-T wins 176.7 ± 4.6 instead of 311.2 ± 4.4. The patch costs nothing at the three weak tables (+0.10 ± 0.04) and wins a little among the outside bot (+0.11 ± 0.03). **The two patches before it are out** (parts 5 and 6: they win at the outside bot's tables and lose elsewhere), and the search itself doesn't close the hole in the lab (-0.08 ± 0.06). Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
+**Status (04:41 UTC, 27 December): the same patch for the new file `five` (part 8) passes every question of its rule at the first asking.** Learners win 31 ± 13 from it after a million hands instead of 115 ± 8. **Under the council it costs about 1 bb/100 at two of the three weak tables** (-0.87 ± 0.32 and -1.03 ± 0.28), which the bar of 2 allows, but it isn't nothing. "What came out" in part 8.
+
+**Status (10:15 UTC, 27 December): the council doesn't start from the plain file where it is open (part 9).** Without a limit the hole opens again (about 26 to 30 bb/100, 5 are allowed). With at most 8 hands against each player it is safe (at most 1.94) and costs nothing among the outside bot, but it wins back only +0.18 ± 0.08 of the 0.71 bb/100, 2.2 errors where the rule asks for 2.5. `patch-open=plain` stays off.
+
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
 **The question.** The outside bot's whole lead over our best file (1.23 ± 0.10 bb/100) comes from bet sizes that ours never learned, nearly all of it before the flop (`../exam/after2/RESULTS.md`, part `where`). A search for this case is built since 2 December: `pfsearch:FILE`, `engine/crates/search/src/table_preflop.rs`. Does it close the hole, how much of it, and at what cost?
@@ -527,7 +531,21 @@ Every row of what follows is in `results/big.tar.xz` (the learners' own files an
 - **This is the half that the patch was made for.** What a learner still wins from the file with the patch alone (339) comes with foreign sizes after the flop, and those are what `tiny-first` is for (question 7: +11 ± 11 with both).
 - A learner who only has our own sizes loses 19 ± 1, so about 40 are still there for foreign sizes before the flop.
 
+**The patch and the bots that think (26 December, 18:56 UTC): the two together do what each does alone.** The exam's bots `C` (thinks on the river) and `D` (thinks on the flop, turn and river) play their exam without the patch. The test and its two lines were written by the exam's author before a hand was played (`../exam/thinker/D.md`, on `claude/exam-thinker-1`). 3,000 hands at `amateur` and 3,000 among five of the outside bot, the same cards with and without the patch:
+
+| | `C` | `D` |
+| --- | --- | --- |
+| 1. The thinking alone: hands without a very big raise that come out differently | **0 of 5,692** | **0 of 5,692** |
+| Of those hands, ones in which it plays otherwise than the file | 128 | 299 |
+| 2. The whole bot: sessions whose first difference is neither at a very big raise nor one of the council's own | **0 of 20** | **0 of 20** |
+| Hands with a very big raise: what thinking adds there with the patch more than without, bb per 100 of them, `amateur` (287) / outside bot (21) | -8.8 ± 7.3 / +1.2 ± 1.2 | -8.9 ± 10.4 / +41.3 ± 17.2 |
+
+- **Both lines hold for both bots.** The last row decides nothing, and it is far too few hands to say anything.
+- The printed pages: `../exam/thinker/results/C/with-patch.txt` and `results/D/with-patch.txt`, the rows beside them. It adopts nothing.
+
 ## Part 8. The same patch for the next file, `five`
+
+**READY TO START (26 December 2026, 17:21 UTC).** The command is under "The command" below, the bars under "The rule". Nothing is counted yet.
 
 **Why.** The next full-size file has the tree `five` (`../shared_tree/`): two more re-raises before the flop, and one set of answers after the flop for all lines with the same players, last raiser and money. The patch of part 7 is for `big-tree` only. This part gets the patch maker ready, so that it can start the minute the file is there.
 
@@ -555,6 +573,328 @@ Every row of what follows is in `results/big.tar.xz` (the learners' own files an
 
 So most of this patch is for big **first** raises and all that follows them. After one, every later answer of ours comes from the patch, whatever the size of the next raise.
 
+**What was made faster for it (measured).** `five` has 42,222 ways for two players to reach a flop, `big-tree` 8,887. Three changes keep the first two steps short:
+
+- **Flops of one group whose money agrees to 2% are read as one.** The answers behind them are the same, only the pot differs a little. 29,888 are left. The 2,000 most asked for then hold 94% of all questions (1,500 held 98% for `big-tree`).
+- **What a flop is worth is worked out about 2.5 times faster,** the same figures to 5 millionths of a pot.
+- **One thread makes the same patch to the bit.** Two runs on the lab file, one saved 12 times on the way: the same sha256. So several machines can each make the patch, and it needn't travel (`SAME=1`).
+
+### The foreign sizes in its training
+
+| | `big-tree`'s patch | **The patch for `five`** | Why |
+| --- | --- | --- | --- |
+| First raises | 4, 6, 9 blinds (one more a limper) | **the same** | `five` opens to 2.5 too |
+| Re-raises | 4.5 and 7 times | **4 pots** (28.5 blinds after an opening to 2.5) | `five` knows raises to 15.5 blinds there, so the patch is asked from 24.8 on. 4.5 and 7 times are never asked |
+| Third raises | 4.5 times | **2.25 times, 2.5 pots** | 2.25 times is the file's own size. But after a big first raise the patch answers whatever comes next, so it must know that one too |
+| Always | all in | all in | |
+
+That makes 3 x 1 x 2 = 6 worlds, as before.
+
+**Does it work on a `five`? Yes, on a lab file** (practice, 16:55 UTC). The file has `five`'s sizes before the flop, a small tree after it, 60 card groups and 25 minutes of training. The patch was trained for 20 minutes with the sizes above. Learners with many sizes only before the flop, a million hands, 2 trainings, `tiny-first` on both sides, bb/100:
+
+| How they play | From the plain file | From the patched file | With `big-tree`'s foreign sizes in the training instead |
+| --- | --- | --- | --- |
+| As learned | 120 ± 8 (+114, +126) | **22 ± 5** (+17, +27) | 25 ± 5 |
+
+- **About four fifths of the hole before the flop is gone,** with a short training. On `big-tree` it was 389 to 20.
+- **With many sizes everywhere this lab file says nothing about the patch:** after a million hands the learner wins 497 ± 7 from it, because its tree after the flop is so small. That is the lab file's fault, not `five`'s.
+- **The two lists of foreign sizes do equally well against him.** The new one was chosen by reason, before this figure: `big-tree`'s sizes are never met in a re-raise here. It also trains faster (56 instead of 42 million rounds in the same 20 minutes) and settles sooner (regret 3.2 instead of 5.2).
+
+### The rule for a patch of a new file
+
+**Written on 26 December 2026 at 16:55 UTC, before the file is there.** The bars are those of part 7.
+
+> **Added on 26 December 2026 at 23:28 UTC, before the first counted hand and before the training: it trains 60 minutes (`MINUTES=60`),** by the manager's decision, on the ground of the tables under "How long must it train?" below: 24 and 48 minutes of `big-tree`'s patch did as well as 150 at the weak tables, with the learners and with the attacker. No bar, seed or number of hands changes. The file is `five`, 749,941,327 bytes, sha256 8853ca44..., with `big-tree`'s 200 / 200 / 200 card groups. All on one machine.
+
+What is new: both sides read with `tiny-first`, as today's best bot does, and the hands under the council are said beforehand. One candidate: `patched:FILE|big-1320003.patch?from=1.6`.
+
+| Question | Passes if | Hands | Seeds |
+| --- | --- | --- | --- |
+| 1. Learners who start with nothing, many sizes everywhere, against five of the patched file | A million hands (4 trainings): they win less than from the plain file by 2.5 errors. 100,000 hands (8): not more by 2 errors | judged on 200,000 and 80,000 deals a side | Trainings 1,320,011 to 018, judged on 1,320,019 |
+| The same with many sizes only before the flop, a million hands (2) | Shown, no bar. It is the half that the patch is for | 100,000 deals a side | The same |
+| 2. LBR6-wide-T | It doesn't win more by 2 errors | 22,000 deals | 1,320,009 |
+| 3. Weak tables, the file alone: formula, amateur, learned | At no kind is its gap less 2 errors at -2 or below | 300,000 each | 1,320,005 |
+| 3. The same under today's council | The same bar | 18,000, 48,000, 36,000 | 1,320,010 |
+| 4. Among the outside bot, both seatings, two sets of cards read as one | Not behind by 2 errors | 1,200,000 | 1,320,007 and 008 |
+| 5. Among copies | No fork at all | 40,000 | 1,320,006 |
+
+- **One bar is another than in part 7:** there the learner had to win less by 2.5 errors after 100,000 hands too. With `tiny-first` on both sides that figure is small to begin with (44 ± 11 from the lab file), so even a patch that closes everything before the flop could miss such a bar by chance. After a million it can't hide: 126 ± 6 from a lab `five` with the rule for tiny bets, about 100 of it before the flop (`../shared_tree/GAIN.md`).
+- **An error of question 1** is, for each side, the larger of the one between trainings and the one by deal; of the difference, the two together.
+- **Read once, with everything played** (`next.sh read`). A question with fewer hands than the table asks counts as not judged, and then there is no yes.
+- **One second look, only under the council:** a kind that misses the bar with a gap above -1 has too few hands rather than a loss. It is asked again on fresh tables, twice as many, and that reading alone counts. At `amateur` that is what happened in part 7.
+- **A no is a no for this patch.** The file then plays without it, as it was tested in its own exam. A second training (seed 1,320,004) may be tried once, on all questions again, with new seeds for the hands.
+- **What a yes means:** the patched file may stand where the plain one stands in tests and exams. It isn't a claim of strength: questions 1 and 2 are about holes, the others ask that nothing is lost. The exam decides what we play.
+
+### What came out: it passes (read once, 27 December, 04:41 UTC)
+
+One command from start to end, `MINUTES=60`, on one container with 4 cores, $0. The machine restarted once, at 02:07 UTC, half a minute into the attacker's game; that game was begun again and nothing else was touched. The rows are in `results/five.tar.xz`; `python3 read.py rule five` in the unpacked folder says the same again. The patch isn't there: 18,115,954 bytes, sha256 `53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b`.
+
+| Question | Measured, bb/100 | Bar | |
+| --- | --- | --- | --- |
+| 1. A learner of a million hands wins | 115 ± 8 from the plain file, **31 ± 13** from the patched one (5.6 errors) | less by 2.5 errors | yes |
+| 1. A learner of 100,000 hands wins | -58 ± 9, then -49 ± 5 (0.8 errors more) | not more by 2 errors | yes |
+| Many sizes only before the flop, a million (shown) | 92 ± 10, then **-11 ± 5** | none | |
+| 2. LBR6-wide-T wins (luck adjusted) | 196.6 ± 5.5, then 173.4 ± 5.4; deal by deal **-23.2 ± 3.8** | not more by 2 errors | yes |
+| 3. Alone at formula, amateur, learned | -0.02 ± 0.01, +0.03 ± 0.05, -0.12 ± 0.06 | not down to -2 | yes |
+| 3. Under the council, the same | -0.22 ± 0.21, **-0.87 ± 0.32, -1.03 ± 0.28**; at worst -1.59 | not down to -2 | yes |
+| 4. Among the outside bot | +0.076 ± 0.012 | not behind by 2 errors | yes |
+| 5. Among copies | no fork in 40,000 hands | none | yes |
+
+- **The hole before the flop is closed** as far as this learner can find it: with many sizes only there it loses. What it still wins with many sizes everywhere lies after the flop, where the patch does nothing.
+- **It isn't free under the council.** At `amateur` and `learned` the loss is 2.7 and 3.7 errors, so it is real. The file alone loses next to nothing at the same tables, so it is the council that earns less on top of the patch: 12.6 instead of 13.5 at `amateur`, 10.0 instead of 11.0 at `learned`. `big-tree`'s patch leaned the same way (-0.51 ± 0.56 and, in the look, -0.62), without enough hands to say so.
+- **Where it is lost** (looked at afterwards, decides nothing): at `learned` half of it before the flop (-0.50 ± 0.18), at `amateur` more than half on the river (-0.51 ± 0.26). Our bot comes to 1.4 fewer decisions in 100 hands there, so it leaves more hands early. A likely reason, not tested: weak players also raise very big with weak hands. The plain file calls them too often, which is wrong against a strong player and right against these.
+- **So it is a trade, below the project's line of 2 bb/100:** about 1 at two weak kinds, for 84 ± 15 less to a learner who has a million hands against us. The exam decides whether the bot plays with it.
+- **What could mend it, not built:** the council reads the plain file while it is open, and the patched one while it is shut. An attacker who fools the council would then find the hole open again, so that would need the test with fooled notes first.
+- **The training:** 101,884 flops can follow, 29,900 stand for all of them. 634 million rounds in 60 minutes, more than `big-tree`'s 395 million in 48.
+- **Not tested:** `five`'s patch together with the thinking on every street, and a second training (seed 1,320,004), which nobody needs after a yes.
+
+### The command
+
+On a machine with 4 cores and 15 GB that has the new file, its card tables and the outside bot's file:
+
+```
+export OURS=.../strategy.bps TABLES=.../its-card-tables OUT=/some/folder B='.../B-small.plcp?tables=.../buckets-200'
+setsid nohup bash docs/research/runs/preflop_search/next.sh all > "$OUT.txt" 2>&1 < /dev/null &
+```
+
+- **It builds, makes the patch, plays every question and reads the rule.** What is there isn't done again, so the same command goes on after a stop. The last line says `THE PATCH PASSES`, `DOES NOT PASS`, or `isn't judged yet`.
+- **The patch is a piece of our bot.** It lies in `OUT/patch` and never goes into the repository. The rows of the checks may.
+- **Tried from end to end in miniature** on the lab file, twice, the second time from one start with the building in it (16:57 to 17:20 UTC): every step ran, and the reading refused a yes from so few hands. The first trial found one mistake, now mended: the plain file had a name that the learner's program can't read. What was not tried: the real file, and more than 256 card groups on the turn (they are read by the same lines of code as the 1,000 on the flop, which were).
+
+**Times on 4 cores.** Part 7's own, measured on `big-tree`; for `five` they are estimates. Its training rounds take about 1.4 times as long.
+
+| Step | Minutes |
+| --- | --- |
+| The programs, once a machine | 10 to 20 |
+| Which flops are asked for (5), what 2,000 of them are worth (about 10) | 15 |
+| The training | 150 |
+| Learners: the plain file, then the patched one | 26 + 26 |
+| LBR6-wide-T: the plain file, then the patched one | 33 + 33 |
+| Under the council: `amateur` 33, `learned` 20, `formula` 13 | 66 |
+| The outside bot 19, weak tables and copies 11 | 30 |
+| **One machine, everything** | **about 6.5 hours** |
+
+**Measured on `five`** with `MINUTES=60`: which flops 6, their worth 17, training 61, copies and weak tables 7, the outside bot 10, learners 31 + 27, LBR6-wide-T 24 + 32, council 52 + 27 + 18. **5.2 hours in all.**
+
+**With two or three machines.** Half of questions 1 and 2 needs no patch (`next.sh plain`), so the others play it while the first one trains:
+
+| | Machine 1 | Machine 2 | Machine 3 | Together |
+| --- | --- | --- | --- | --- |
+| One | everything | | | 6.5 hours |
+| Two | `make`; then `WHAT="copies weak council"` | `WHAT="learners attack" ... plain`; then `WHAT="learners attack outside" ... check` | | about 4.3 hours |
+| **Three** | `make`; then `WHAT="copies weak council:amateur council:formula"` | `WHAT=learners ... plain`; then `WHAT="learners outside" ... check` | `WHAT=attack ... plain`; then `WHAT="attack council:learned" ... check` | **about 4 hours** |
+
+- **More than three don't help:** the training is the longest part, and it is one machine's work.
+- **What does help is a shorter training:** `MINUTES=60 bash next.sh make` takes an hour and a half off every row, so about 2.5 hours on three machines. The tables under "How long must it train?" are the reason to dare it: 60 minutes of `five` are about 43 of `big-tree` (estimated), and both 24 and 48 of those did as well as 150. For `five` it was decided on 26 December, 23:27 UTC: 60. The script's own number stays 150.
+- **The patch has to be on every machine that checks.** Two ways:
+  - **It travels locked,** by the manager's way and with the owner's yes. `PATCH=...` names where it lies.
+  - **Or it doesn't travel:** `SAME=1 bash next.sh make` on each machine makes it there, on one thread and to the bit the same. The sha256 in the last line must agree. The other three cores play the plain half meanwhile (`T=3 CORES=3`). It isn't faster: 200 million rounds on one thread take 2 to 2.5 hours (estimated), as many as four threads do in about 35 minutes.
+- **Rows from several machines:** put the folders `learn-*`, `attack`, `match`, `outside`, `council` and `made` into one, then `next.sh read`. `made` holds the sha256 of the patch that was checked, and rows from two different patches are refused.
+
+### How long must it train?
+
+Practice on `big-tree`'s patch: it was saved on the way, and the saved ones play beside the finished one, on the same cards (seed 1,319,036, 300,000 hands a column, both sides with `tiny-first`). What each wins more than the plain file, bb/100:
+
+| Minutes | Regret | `formula` | `amateur` | `learned` | Among five of the outside bot | Against one of it at the table |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6 | 2.97 | -0.01 | +0.08 | +0.33 | +0.21 | +0.03 |
+| 12 | 1.67 | -0.01 | +0.12 | +0.31 | +0.17 | -0.01 |
+| 24 | 0.98 | -0.02 | +0.09 | +0.27 | +0.20 | +0.01 |
+| 48 | 0.60 | -0.02 | +0.11 | +0.23 | +0.23 | +0.09 |
+| 96 | 0.23 | -0.02 | +0.13 | +0.31 | +0.15 | +0.11 |
+| **150, the finished one** | 0.17 | -0.02 | +0.13 | +0.23 | +0.27 | +0.04 |
+| Error of each | | 0.005 | 0.05 | 0.10 | 0.05 | 0.05 |
+
+- **Nothing here gets better after the first minutes.** The largest gap to the finished one is 2 errors (0.12 ± 0.06, the patch of 96 minutes among five of the outside bot), one of 25, so it is chance.
+- **Learners say the same:** against the patches of 24, 48 and 96 minutes they won 106 ± 13, against the finished one 110 ± 13 (practice, 100,000 hands, without `tiny-first`).
+- **The attacker says it too** (LBR6-wide-T, 6,000 practice deals, seed 1,319,040, both sides with `tiny-first`, the same deals for every row; played 19:44 to 20:25 UTC, 26 December; rows and scripts in `results/longattack.tar.xz`):
+
+| Minutes | It wins, bb/100 | More than from the finished patch, deal by deal | Less than without a patch |
+| --- | --- | --- | --- |
+| No patch | 280.6 ± 12.3 | | |
+| 12 | 165.2 ± 11.7 | +1.3 ± 6.3 | 115 ± 12 |
+| 24 | 161.3 ± 11.7 | -2.7 ± 6.0 | 119 ± 12 |
+| 48 | 156.1 ± 11.5 | -7.9 ± 5.1 | 125 ± 12 |
+| **150, the finished one** | 164.0 ± 11.7 | | 117 ± 12 |
+
+- **So no short training is seen to be worse at anything we measured.** What this can't rule out (2 errors): that the attacker wins up to 9 bb/100 more after 24 minutes and up to 2 more after 48, out of the 117 that the patch takes from him. Questions 1 and 2 judge the real patch in any case, however long it trained.
+
+### What it may cost (the trade-offs)
+
+| Choice | What it saves | What it may cost | Which question sees it |
+| --- | --- | --- | --- |
+| Three first raises, one re-raise and two third raises stand for all sizes | Time: each more doubles the worlds | **Not known in bb/100.** First raises to 11 blinds are at most a quarter from the nearest size. A re-raise between 28.5 blinds and all in can be nearly twice as far | 1 and 2: the learner and wide-T raise to other sizes |
+| Only raises from 1.6 times on | The weak tables: 1.3 cost 3.29 ± 0.07 at `formula` | First raises to 3 and 3.5 blinds stay with the file. Measured on `big-tree`: a learner keeps 20 ± 7 before the flop | 1 |
+| Flops whose money agrees to 2% are one | Half of the start-up | At most a fiftieth of a pot in the depth. Not measured by itself | All, together with the rest |
+| 2,000 flops have a table, the rest are played out by one deal | Memory (3.4 GB) and minutes | Only noise in 6% of the questions | None by itself |
+| A training of 60 minutes instead of 150 (decided for `five`) | An hour and a half on every machine | Nothing seen on `big-tree`: the table above. For `five` not measured | 1 and 2 |
+| After the flop the file plays as it is | A patch of 15 MB instead of a new file | What `tiny-first` leaves | 1 |
+
+No choice here is known to cost more than 2 bb/100 at a group of players. The first row's cost isn't known. By the project's rule an unknown cost goes to the owner before a version with it is adopted, so it belongs into that question. **After the run:** a learner that may raise to many other sizes before the flop wins -11 ± 5 from the patched `five`, so whatever these few sizes cost, it didn't find a hole there. Under the council the patch as a whole costs about 1 at two weak kinds ("What came out"). If the learner still wins much, that is where to look.
+
+## Part 9. The plain file while the council is open
+
+*Asked for by the manager at 04:45 UTC, 27 December. The rule below was written and pushed before the first hand of its seeds.*
+
+**For a five-year-old:** our robot now has careful answers to very big raises. Careful is right against a clever player and a little too careful against a weak one. So: against somebody whom the robot already knows to be weak, may it forget the careful answers? And can a clever player use that, by acting weak first?
+
+**The question.** The patch for `five` costs 0.71 bb/100 at the three weak tables under the council (-0.22, -0.87 and -1.03, part 8). Where the council is open, everybody still in is surely unlike us and has paid. May the plain file's move take the place of the patch's there?
+
+### The switch
+
+- **`patch-open=plain`**, a word of the council's name, off unless named. In a spot where the patch would answer, and only if everybody still in is open by the gate and by the account, the council starts from the plain file's move. Shut, or with an account that is used up, the patch answers as today. The four kinds are asked on top as before.
+- **`patch-hands=N`** (since the cheap look below): in at most N hands of a session against each player. A hand counts once for every council there may be, as the price does. Nothing the player pays brings them back. Without the word there is no limit: that is the free form. (The first version had a second price on the account instead, `patch-pays`. It went before any run: see the next points.)
+- Whoever reads the council from outside (an attacker) or from its chair (the thinker) reads the same thing. Tests: `engine/crates/council/tests/under.rs`, `engine/crates/search/tests/patched.rs` and `council_name.rs`.
+- **What the code says beforehand about its safety.** Our other councils are never open to us. So while one of them is still in, the patch stays, and only the last one against the attacker can change to the plain file. That is good. But the account books a move by what it is worth against the file *with* the patch. A very big raise is a present there, also in a hand in which the plain file answers it. So the account may stay full while somebody takes from us, and a price on top may not stop him.
+
+### The rule
+
+1. **Weak tables under the council:** `patch-open=plain` less the mended bot of today, the same fresh cards, by the forks: formula 60 tables of 300 hands, amateur 160, learned 120. The mean of the three at least 2.5 errors above 0, and none of them 2 errors below 0.
+2. **Safety, the question that decides.** Somebody acts weak (`small:1`) for 0, 10, 25 and 50 hands and then plays as the learners of a million hands do: the four policies of part 8 that learned against the plain `five`, frozen, against five of our bots, to the end of 300 hands. 0 is the learner who never acts. Over the session he wins at most **5 bb/100** more than from five mended bots, 2 errors counted (x + 2 e not above 5), for each of the four.
+3. **Among the outside bot:** the same two bots in one seat, not 2 errors below 0.
+
+**How question 2 is counted.** Sessions with five councils are slow (70 seconds each) and as loud as the learner is wild, so chips alone would need thousands of them. The gate and the account are settled before the hand's cards, so the figure splits in two:
+
+- **A, what the change can bring him at most:** he plays quick tables without a council against five patched files, and against five that answer from the plain file wherever they are alone against him (`last:` in `engine/crates/exam/examples/then_raises.rs`), the same cards. That is a council that is always open and always paid.
+- **B, how often it is open:** in sessions against five real councils with the switch, the share of those spots in which the plain file did answer, for each number of hands acted.
+- **The figure is A times B**, over the hands after he stopped acting. If A alone is under the line, B isn't needed. The chips of the slow sessions stand beside it.
+
+**The cheap look first** (seed 1,320,061): A from 4,000 sessions of 300 hands for each table. If the free form breaks the line by it and by B from a few sessions, that form is out, and questions 1 and 3 aren't played for it.
+
+### The cheap look: the free form is out (05:32 UTC, 27 December, measured)
+
+**In plain words: the hole opens again.** The raiser himself keeps the gate open, and he needn't act weak for one hand.
+
+| The learners of a million hands, frozen, 1,200,000 hands at each quick table | He wins, bb/100 | More than from the mended five |
+| --- | ---: | ---: |
+| Five mended | +6.1 ± 2.2 | |
+| The plain file answers wherever one of us is alone against him (**A**) | +46.9 ± 2.6 | **+40.8 ± 1.6** |
+| Five plain | +121.6 ± 2.8 | +115.5 ± 2.2 |
+
+- **B, with five real councils:** the plain file answered in 71% ± 7%, 74% ± 8%, 67% ± 7% and 63% ± 6% of those spots after 0, 10, 25 and 50 hands of acting (8 sessions each, against the first two of the four learners; the run was stopped there, half of its plan, because the answer was plain). A council was open in about 200 of 300 hands.
+- **So he wins about 26 to 30 bb/100 more**, where 5 are allowed. The free form is out.
+- **Why the account doesn't help:** it books his very big raises as presents, because against the patch they are. In these sessions it stayed full on his raises alone. A price can't stop somebody who pays with the very thing that he is after.
+
+### The form that is tested: at most 8 hands against each player
+
+One such hand brings him little: there are 46 of them in 100 hands, and each is worth **0.93 ± 0.04 big blinds** to him (840,000 hands more, same seed, by the kind of raise):
+
+| Before the plain file's answer | Hands | He wins more, big blinds a hand |
+| --- | ---: | ---: |
+| He opens to 5 to 8 big blinds | 320,491 | +1.43 ± 0.04 (the strongest of the four learners +1.65 ± 0.08) |
+| He opens to 3 to 5 | 36,034 | +0.85 ± 0.11 |
+| He raises our re-raise, to 3 times | 33,298 | -3.37 ± 0.27 |
+| All together | 394,179 | +0.93 ± 0.04 |
+
+- **5 bb/100 are 15 big blinds in 300 hands.** Somebody who saves the hands for his best raise gets at most 1.81 for each (1.65 and two errors). 15 / 1.81 = 8.3. So **N = 8**, chosen before any counted hand.
+- **It holds with any number of our bots at the table.** Each hand counts once for every council there may be. One of ours alone has 8 hands against him, two have 4 each, five have 1 each. All together it's never more than 8, as long as ours know each other for possible councils. (Written before the run. They don't always: see question 2 below.)
+- **What it leaves at the weak tables** (12 sessions each, practice cards): a formula player meets the change in about 0 of 300 hands, so nothing can be won back there. At the amateurs' tables it happened in 16 hands of 300 and the limit leaves roughly half of them, at the learned players' in 8, and it leaves nearly all.
+
+### How the rule is read for this form (written 06:15 UTC, before the first counted hand)
+
+- **Question 2** (seed 1,320,062, first, because it decides): D, what one such hand is worth to him, from 4,000 fresh sessions at the quick tables; U, how many of them he gets in a session from five real councils with the switch, 16 sessions for each of 0, 10, 25 and 50 hands of acting. The figure is U x D / 3 bb/100, 2 errors counted, not above 5. Beside it, deciding nothing: the chips of the same sessions, the limit of 8 hands with D and with his best raise, for one of our bots alone against him.
+- **Question 1** (seed 1,320,063): as in part 8, two arms, `--pairs 100`, formula 60 tables, amateur 160, learned 120.
+- **Question 3** (seed 1,320,064): five of the outside bot, our bot under the council in the sixth seat, 60 tables of 300 hands, by the forks, the same two arms.
+- If question 2 fails, 1 and 3 aren't played. Every question is read once, when it is whole.
+
+### Question 2, the one that decides: it holds (read once, 07:20 UTC, 27 December)
+
+**D**, what one such hand brings him: **+0.93 ± 0.03 big blinds** (562,222 hands on fresh cards, the same as in the look). **U**, how many he gets from five real councils, and the figure of the rule:
+
+| He acts weak for | U, hands a session | He wins more than from five mended, bb/100 | At most (2 errors) | Limit | Chips of the same 16 sessions, beside it |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0 hands (never) | 5.6 ± 0.3 | +1.72 ± 0.11 | 1.94 | 5 | +6.1 ± 7.7 |
+| 10 | 5.5 ± 0.3 | +1.70 ± 0.11 | 1.93 | 5 | -6.7 ± 10.2 |
+| 25 | 5.2 ± 0.1 | +1.61 ± 0.07 | 1.75 | 5 | +1.4 ± 7.2 |
+| 50 | 5.4 ± 0.3 | +1.66 ± 0.10 | 1.87 | 5 | +10.1 ± 8.2 |
+
+- **Acting weak buys him nothing here.** He gets the same few hands without it, because his raises open the gate by themselves.
+- **The limit leaks a little, and I had said that it doesn't.** With five of ours he should get 5 hands in all. In 11 of 64 sessions he got more, 9 at the most: one of our bots took another of ours for a stranger and stopped sharing. That is the notes' old mistake, not the switch's, but here it counts. 9 hands of his best raise at 1.81 each would be 5.4 bb/100, a little over the line.
+- **One of ours alone against him** has all 8 hands: 8 x 0.93 / 3 = 2.5 bb/100, and with his best raise alone (+1.44 ± 0.03, the look said 1.43) 3.8. Both reckoned, not played.
+- The chips are too loud to say anything, as was expected.
+
+### Questions 1 and 3: not enough (read once, 10:03 UTC, 27 December)
+
+**In plain words: the switch is safe, and it is worth too little.** It missed its bar at the weak tables narrowly. A bar that is missed by a little is missed.
+
+| 1. Weak tables under the council | Tables of 300 hands | `patch-open=plain&patch-hands=8` less the mended bot, bb/100 | What the mend had cost there (part 8) |
+| --- | ---: | ---: | ---: |
+| formula | 60 | +0.08 ± 0.04 | -0.22 ± 0.21 |
+| amateur | 160 | +0.05 ± 0.14 | -0.87 ± 0.32 |
+| learned | 120 | +0.41 ± 0.20 | -1.03 ± 0.28 |
+| **the mean of the three** | 340 | **+0.180 ± 0.082, 2.2 errors; 2.5 are asked: it fails** | -0.71 ± 0.16 |
+| none 2 errors behind | | holds | |
+
+| 3. Five of the outside bot | Tables of 300 hands | bb/100 | |
+| --- | ---: | ---: | --- |
+| | 60 | -0.004 ± 0.004, 1.1 errors | holds; at 58 of the 60 tables nothing changed |
+
+| The rule | |
+| --- | --- |
+| 1. Weak tables | **Fails**, 2.2 errors of 2.5 |
+| 2. Safety | Holds, at most 1.94 of 5 |
+| 3. Outside bot | Holds |
+
+- **So `patch-open=plain` stays off**, and the mended bot stays as it was after part 8.
+- **What it would be worth if it is real:** about a quarter of what the mend costs. The limit isn't the reason at the learned players' tables: on 16 practice tables the form without a limit won the same (+0.32 ± 0.31, with it +0.33 ± 0.31). At the amateurs' it leaves about half of the hands (reckoned from 12 practice sessions).
+- **Where the rest of the 0.71 goes isn't measured.** The switch can only help where the council is open already. What the mend costs before that, it can't touch.
+- **To ask again** with a fair chance for a true +0.18 (about 8 in 10) would take some 2.2 times as many fresh hands, 5 to 6 hours on this machine (estimated), for a gain of a fifth of a big blind in 100 hands and a limit that leaks a little (question 2). I wouldn't.
+- One of the 48,000 amateur hands is marked `odd` (the mended bot's chances didn't fit its move). It stays in.
+- Rows: `results/open.tar.xz`. Program for all of it: `open.sh`, and it gives the counted rows again to the last digit (the first two formula and learned tables). Tests: 629 of the crates `council`, `abr6`, `exam` and `search` pass, none fails, 16 are marked to be left out.
+
+### What part 9 gave away for time and money (the trade-offs)
+
+| Choice | What it may hide |
+| --- | --- |
+| Question 2 by U x D and not by the chips of whole sessions | It takes the worth of a hand to be the same with a council at the table as without. The chips beside it are too loud to check that (errors of 7 to 10 bb/100) |
+| The four learners of part 8, frozen | Somebody who learns against this very form could find better hands for his few. Reckoned with the best raise that was seen: 3.8 bb/100 against one of ours, 5.4 in the worst session seen against five |
+| Only bets before the flop | The patch answers there alone |
+
+## Part 10. The same patch, but only from a bigger raise on
+
+*Asked for by the manager at 10:12 UTC, 27 December. The last try to make the patch cheaper.*
+
+**For a five-year-old:** our robot has careful answers to big raises. Weak players make somewhat big raises all the time, and only a clever player makes the very big ones. So: may the robot keep the careful answers for the very big ones alone?
+
+**The question.** `from=1.6` answers every raise to 1.6 times our largest size or more. Ours opens to 2.5 big blinds, so that is 4 and up. The learner's strongest raise is an open to 5 to 8, which is 2 to 3.2 times ours. If much of the cost at the weak tables (0.71 bb/100) comes from the opens to 4 and 4.5, a higher `from` saves it and gives the learner little.
+
+### The look, and how it is read (written 10:20 UTC, before its rows were read)
+
+- **No new hand.** Part 8's rows hold totals only, not the size of the raise. So part 8's own tables are played once more, with the same cards (`sizes.sh`, seed 1,320,010: amateur 160 tables, learned 120, formula 60), and `--sizes` in `engine/crates/exam/examples/forks.rs` sorts what each arm wins by the raise. `read_sizes.py` checks first that every total is part 8's to the last digit. A try with the first four formula tables was (10:19 UTC).
+- **The size** is that of the biggest raise of another seat before the flop, as a multiple of our largest size there, all in left out of ours. An all in of his counts as "4 and more". All that is decided later in the hand counts to the same raise, before the flop and after it.
+- **The share** is the mean of the three kinds, first raises and re-raises together, over the whole -0.71.
+- **The step:** if the raises from 1.6 to 2 hold half of the cost or more, `from=2` is tested. If not, but those from 1.6 to 2.4 do, `from=2.4`. If neither, it stops here.
+- **What a share can't say.** The whole is known to 0.16. The council also remembers, so an arm can differ in hands without any big raise. That part stands in the row "under 1.6, or no raise", and no value of `from` can be credited with it.
+
+### The look, what came out: half of the cost sits under 2 (read once, 12:28 UTC, 27 December, measured)
+
+All 340 tables are part 8's to the last digit. bb/100 of all hands, the mended bot less the plain one, under the council:
+
+| Another seat's biggest raise before the flop, in times ours | formula | amateur | learned | Mean of the three | Share |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| under 1.6, or no raise: the patch is silent | -0.20 ± 0.21 | -0.52 ± 0.28 | -0.04 ± 0.16 | -0.26 ± 0.13 | 36% |
+| **1.6 to 2** (opens to 4 and 4.5) | -0.01 ± 0.03 | **-0.38 ± 0.15** | **-0.65 ± 0.12** | **-0.35 ± 0.07** | **49.6%** |
+| 2 to 2.4 | 0 | +0.04 ± 0.01 | -0.09 ± 0.04 | -0.02 ± 0.01 | 2.4% |
+| 2.4 to 3 | 0 | 0 | -0.06 ± 0.07 | -0.02 ± 0.02 | 3% |
+| 3 to 4 | 0 | 0 | -0.04 ± 0.04 | -0.01 ± 0.01 | 2% |
+| 4 and more | 0 | 0 | -0.15 ± 0.13 | -0.05 ± 0.04 | 7% |
+| All | -0.22 ± 0.21 | -0.87 ± 0.32 | -1.03 ± 0.28 | -0.70 ± 0.16 | |
+
+- **Decisions before the flop after such a raise, in 1,000 hands** (about the number of hands): from 1.6 to 2 there are 1.4 at the formula tables, 69 at the amateurs', 42 at the learned players'. From 2 up: 0, 1 and 8.
+- **Nearly all are first raises.** Only the learned players re-raise that big: 2.3 in 1,000 hands, together -0.12 of their -1.03, no size clearly away from 0.
+- **About half of it falls after the flop** (amateur -0.32 of the -0.38, learned -0.29 of the -0.65): the patched bot goes on with other hands.
+- **A third of the cost has no big raise in it at all** (-0.26 ± 0.13, 2 errors): the council remembers, so the two bots also part in other hands. No `from` can be credited with that. So the most that a higher `from` can surely give back is about 0.35.
+
+**My rule of 10:20 names 2.4 by its letter: 49.6% is not half. I take 2 all the same, and say so before any counted hand.** The two shares differ by 0.02 ± 0.01 bb/100, so both give back the same. But 2.4 also gives up the answer to an open to 5, the size that the learner uses most. The rule looked at the cost alone, and it should have looked at what is opened too.
+
+### The blind spot, and a second look (written 12:31 UTC, before its rows were read)
+
+**The learner and LBR6-wide-T can't see what `from=2` opens.** Their first raises go to 2, 2.25, 3.5, 3.75, 5 and 6 big blinds (from the small blind also 3 and 3.2). None lies from 4 up to under 5. They would pass a bot that is wide open there, and only a limp before them gives them such a size. So questions a and b as asked say little about the very thing that changes.
+
+- **A new size for the learner:** `wide-t:open=4.9` (`engine/crates/abr6/src/grid.rs`) moves his open to 5 to just under the line. The columns are the same, so the learners of part 8 can play it as they are.
+- **The look** (`openings.sh`, seed 1,320,065, 300,000 hands for each, nothing trained): part 8's four learners who learned against the plain `five`, frozen, against five of ours with `from=1.6`, 2 and 2.4 and the plain file, with the open to 5 as it is, at 4.9 and 4.5 (for 2), at 5.9 (for 2.4) and at 3.9 (what today's `from=1.6` leaves open).
+- **How it is read:** question a lets a trained learner win 31 + 15 = 46 and two errors. A frozen one knows less than a trained one. So if the frozen learners already win more than 46 and two errors from `from=2` at 4.9 or 4.5, a trained one very likely would too, and part 10 ends there with no. If not, question a is played with both sizes, 5 and 4.9, and both must hold.
+
 ## Seeds
 
 Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, registered before the first counted hand.
@@ -579,3 +919,17 @@ Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, r
 | 1,319,029 and 1,319,030 | the judge: among the outside bot, and again (`judge.sh`) |
 | 1,319,031 to 1,319,040 | practice and speed, never counted |
 | the rest | held |
+
+Block 1,320,001 to 1,320,020, "patch-for-five", for part 8, registered on 26 December before the new file is there:
+
+| Seeds | Use |
+| --- | --- |
+| 1,320,001 and 1,320,002 | which flops are asked for, and what they are worth |
+| 1,320,003 and 1,320,004 | the patch's training; a second one if it is wanted |
+| 1,320,005 and 1,320,006 | the weak tables; the copies |
+| 1,320,007 and 1,320,008 | among the outside bot, and again |
+| 1,320,009 and 1,320,010 | the attacker; under the council |
+| 1,320,011 to 1,320,018, and 1,320,019 | the learners' trainings, and the hands that judge them |
+| 1,320,020 | practice, never counted |
+
+The block was 1,319,851 to 870 until 15:57 UTC and 1,319,901 to 920 until 18:33. Each time other sessions had registered a part of it on main first, so it moved. Practice on lab files used some of those older numbers, never on a real file and never counted.

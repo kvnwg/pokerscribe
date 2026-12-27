@@ -35,7 +35,7 @@ pub struct TableEnv {
 #[pymethods]
 impl TableEnv {
     #[new]
-    #[pyo3(signature = (against, grid, players, stack_bb, episodes, seed, gate = "", seeds = None, tables = None))]
+    #[pyo3(signature = (against, grid, players, stack_bb, episodes, seed, gate = "", seeds = None, tables = None, threads = 1))]
     #[allow(clippy::too_many_arguments)]
     fn new(
         against: &str,
@@ -47,6 +47,7 @@ impl TableEnv {
         gate: &str,
         seeds: Option<&str>,
         tables: Option<&str>,
+        threads: usize,
     ) -> PyResult<Self> {
         let held_out = grid == "wide-h";
         if held_out {
@@ -67,7 +68,8 @@ impl TableEnv {
             ),
             None => abr6::target(against, tables.map(Path::new), Load::Map).map_err(err)?,
         };
-        let env = abr6::TableEnv::new(t, g, players, stack_bb, episodes, seed).map_err(err)?;
+        let mut env = abr6::TableEnv::new(t, g, players, stack_bb, episodes, seed).map_err(err)?;
+        env.set_threads(threads);
         Ok(TableEnv { env, stack_bb })
     }
 

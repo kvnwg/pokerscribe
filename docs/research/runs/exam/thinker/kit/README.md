@@ -10,6 +10,8 @@ In plain words: this folder lets ten small free computers sit one exam together.
 | `small_forms.json` | The sha256 of a stranger's small form, which may come in later |
 | `kit.sh` | One machine's work: `MACHINE=3/10 bash docs/research/runs/exam/thinker/kit/kit.sh` |
 | `kit.py` | Plays, packs, tells the times, and reads. `python3 kit.py plan` names the parts |
+| `settings-D.json`, `settings-FIVE.json` | The two exams after `C`'s: `D` (`../D.md`), and `five` with `D`'s thinking (`../FIVE.md`). `EXAM=D` or `EXAM=FIVE` in front of every command |
+| `new_file.py` | Reads the exam of `five`: that bot stands on another file than today's best, so its lead is a sum of three pieces |
 | `attackers.py` | Once, beside the exam: whether the two attackers find the holes of `cut` (`../README.md`, rule 15) |
 | `../../../../../../tools/exam/tests/test_thinker_kit.py` | The rule on made-up rows |
 

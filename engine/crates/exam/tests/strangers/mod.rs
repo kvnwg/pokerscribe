@@ -47,6 +47,7 @@ pub fn menus() -> Arc<abstract_game::TableMenus> {
 }
 
 /// Today's search on [`Cards`], with this blind share.
+#[allow(dead_code)]
 pub fn over(blind: &str) -> Arc<Over<dyn Strategy + Send + Sync>> {
     let named = Named::parse(&format!("streets=river&iters=100/200{blind}@x")).unwrap();
     let base: Shared = Arc::new(Cards { turned: false });

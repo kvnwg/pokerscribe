@@ -2,6 +2,7 @@
 
     python3 read.py curve DIR             what the learner wins, by its hands of experience (evals/*.json, runs/*/purse.jsonl)
     python3 read.py whole DIR             the same learners against five of the whole best bot and five of the file (step F, whole/*.csv)
+    python3 read.py thinks DIR            the same learners against five of the file that thinks and five of the file as it is (step I, thinks/*.csv)
     python3 read.py people CSV [CSV ...]  what the bot wins from people who learn, by hands at the table (rows of folk's example `adapting`)
     python3 read.py weak DIR              step P: the arms at the weak kinds, beside the first arm on the same cards (KIND.jsonl of folk's example `arms`)
 
@@ -27,6 +28,7 @@ def error(x):
 
 
 def show(x):
+    x = list(x)
     return f"{mean(x):+7.1f} ± {error(x):4.1f}"
 
 
@@ -66,6 +68,26 @@ def whole(folder):
     return out
 
 
+def thinks(folder):
+    """Rows come in blocks of sessions, FILE-HANDS-FIRST*.csv; a session that was played twice has to be the same. today/: step T, the best bot of 27 December on the same cards."""
+    won = defaultdict(dict)
+    for path in sorted([*Path(folder).glob("thinks/*.csv"), *Path(folder).glob("today/today-*.csv")]):
+        who, hands = path.stem.split("-")[:2]
+        for r in csv.DictReader(open(path, newline="")):
+            assert r["illegal"] == "0", f"{path}: an illegal move"
+            row = {k: float(v) for k, v in r.items() if k not in ("session", "illegal")}
+            assert won[who, int(hands)].setdefault(int(r["session"]), row) == row, f"{path}: session {r['session']} came out another"
+    for hands in sorted({h for _, h in won}):
+        five = {who: won[who, hands] for who in ("file", "think", "today") if (who, hands) in won}
+        s = sorted(five["file"])
+        assert all(sorted(x) == s for x in five.values()), "not the same sessions"
+        print(f"after {hands:>10,} hands of learning, {len(s)} sessions")
+        for part in ("learner", "before_flop", "checked_down", "flop", "turn", "river"):
+            line = [f"{who} {show([x[i][part] for i in s])}" for who, x in five.items()]
+            line += [f"{who} less {than} {show([five[who][i][part] - five[than][i][part] for i in s])}" for who, than in (("think", "file"), ("today", "file"), ("today", "think")) if who in five]
+            print(f"    {part:12} " + ", ".join(line))
+
+
 def people(paths):
     won, levels, illegal = defaultdict(dict), defaultdict(list), 0
     for path in paths:
@@ -95,6 +117,20 @@ def people(paths):
                 if len(both) > 1:
                     line.append(f"{h:,}: {show([a[s] - b[s] for s in both])}")
             print(f"  {bot:8} {sort:16} | " + " | ".join(line))
+    if "file" in bots and len(bots) > 1:
+        print("\nHow much more a bot wins than the file, on the same cards (its lead), and how much bigger that lead is than at the still people")
+        for bot in bots:
+            for sort in sorts if bot != "file" else ():
+                line = []
+                for h in ends:
+                    a, b = won.get(((bot, sort), h), {}), won.get((("file", sort), h), {})
+                    more = {s: a[s] - b[s] for s in a.keys() & b.keys()}
+                    c, d = won.get(((bot, "still"), h), {}), won.get((("file", "still"), h), {})
+                    change = [more[s] - (c[s] - d[s]) for s in sorted(more.keys() & c.keys() & d.keys())]
+                    if len(more) > 1:
+                        line.append(f"{h:,}: {show(more.values())}" + (f", the lead is bigger by {show(change)}" if sort != "still" and len(change) > 1 else ""))
+                if line:
+                    print(f"  {bot:8} {sort:16} | " + " | ".join(line))
     print("\nHow far their habits have turned (play on, raise, call, bet), mean of the five and how far tables differ")
     for (key, h), x in sorted(levels.items()):
         if key[1] in ("learn", "coin"):
@@ -124,4 +160,4 @@ def weak(folder):
 
 
 if __name__ == "__main__":
-    {"curve": lambda a: curve(a[0]), "whole": lambda a: whole(a[0]), "people": people, "weak": lambda a: weak(a[0])}[sys.argv[1]](sys.argv[2:])
+    {"curve": lambda a: curve(a[0]), "whole": lambda a: whole(a[0]), "thinks": lambda a: thinks(a[0]), "people": people, "weak": lambda a: weak(a[0])}[sys.argv[1]](sys.argv[2:])

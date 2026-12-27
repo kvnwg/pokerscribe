@@ -92,7 +92,8 @@ def recorded(name: str, x: dict, ours: Dict[str, dict]) -> dict:
     with open(at, encoding="utf-8") as f:
         made = json.load(f)["training"]["files"]
     last = {k: made[-1][k] for k in ("file", "bytes", "sha256")}
-    if not any(RUNS.get(n) == x["run"] and last == {k: f[k] for k in last} for n, f in ours.items()) or made[x["at"]]["file"] != x["file"]:
+    known = [(RUNS.get(n), f) for n, f in ours.items()] + [(f["run"], f) for f in load("steps.json").get("files", {}).values() if "sha256" in f]     # or the job's own page has it typed
+    if not any(run == x["run"] and last == {k: f[k] for k in last} for run, f in known) or made[x["at"]]["file"] != x["file"]:
         raise SystemExit(f"{name}: {x['record']} is another training's record, or its list of files is another one")
     return {k: made[x["at"]][k] for k in ("file", "bytes", "sha256")}
 

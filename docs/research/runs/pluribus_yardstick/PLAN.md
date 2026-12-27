@@ -101,6 +101,8 @@ The first look was at 12:15 UTC (`README.md`, "The first rough answer"). The pla
 | `among-yards`, `among-ours` | 171 and 161 | 400 each (8,000 hands, as planned) |
 | `formula`, `amateur`, `learned` | 140, 125, 135 | 500, 450, 450: all that the search match has |
 
+**Done: every row was whole at 02:25 UTC on 27 December and was read once (`README.md`, "The last look").**
+
 They are read once, with everything from the first look in them, when all are full or at 06:00 UTC on 27 December, whichever comes first. The reading rule doesn't change.
 
 ## D face to face (the rule, written at 12:31 UTC on 26 December, before the first counted hand)
@@ -141,6 +143,37 @@ By the manager's word of 13:46 UTC. The limit stays: a spread of at most 1.5 big
 **Why:** at 12:39 UTC the row stopped on 80 practice hands. The usual yardstick spread by 3.08 there, the one with ten times the time by 1.39; `odd` 0, the chips 0.5 and 0.3 errors from the forks. The same usual yardstick at the same table spread by 0.95 over 10,200 counted hands. So one big pot made the 3.08. In 80 hands one pot weighs too much.
 
 Nothing else of the row's rule changes. It plays after D's exam.
+
+### More hands, and an average with the guess (decided at 18:22 UTC on 26 December, by the manager's word; asked at 18:19)
+
+No counted hand of `ten` existed when this was written, and nobody had looked at who won.
+
+**Why:** the size and the rule of this row didn't fit each other. `full` minus the yardstick at the same table had an error of ±1.19 on 10,200 hands. If these two spread alike, 2,000 hands give ±2.7. The rule of `README.md`, section 5, put **twice** the row in the place of the guess: ±5.4 where the guess has ±0.7. So the row would have made the estimate for the real one much blurrier, not better.
+
+**What holds now:**
+
+1. After its 2,000 hands and after the longer stretch, `ten` plays on, unread, until 06:00 UTC on 27 December. With the faster engine that may be 15,000 to 25,000 hands: about ±0.8 to ±1.0, twice that ±1.5 to ±2.0. The time is a guess from the old engine's pace.
+2. In the estimate the row doesn't replace the guess. Twice the row and the guess (+0.7 ± 0.7) are averaged, each weighed by one over its error squared. Beside it stand the old rule's figure (twice the row on its first 2,000 hands), twice the whole row alone, and the guess alone.
+3. **The end is the clock or the manager's word, never a figure.**
+4. If the manager calls this machine for another exam in the night, that is the end, and the row is read as long as it is then.
+5. It is read once.
+
+D's exam goes first.
+
+### The practice of `ten` failed one limit by a hair (22:24 UTC on 26 December)
+
+400 practice hands, with the 80 of 12:39 UTC among them. Nobody looked at who won, and no counted hand was played.
+
+| Bot | A hand spreads by (under 1.5 asked) | `odd` | Plain chips from the forks | Thinking a hand |
+| --- | --- | --- | --- | --- |
+| The usual yardstick | **1.51** | 0 | 0.0 errors | 0.6 core seconds |
+| With ten times the time | 0.95 | 0 | 1.2 errors | 8.3 core seconds |
+
+- **By the rule the row doesn't count.** The limit isn't changed, no hand is left out and no more practice is played until it passes.
+- **It is no sign of a fault in the instrument:** the two checks for that hold, and the same usual yardstick spread by 0.95 over 10,200 counted hands at this table. One big pot in the first 80 hands does it.
+- **The row would hardly help the estimate anyway.** Ten times the time costs 8.3 core seconds a hand, not the 4 or so hoped for. So the night has room for 8,000 hands, not for 15,000 to 25,000. Twice the row would then have an error of about ±2.7, and it would weigh 6% beside the guess: the error of the average would be ±0.68 where the guess alone has ±0.70.
+- **Left out, by the manager's word of 22:27 UTC,** as we proposed. The guess stays (+0.7 ± 0.7). Bending the same limit twice for 6% isn't worth it.
+- The longer stretch plays since 22:24 UTC.
 
 ## Why ours loses to a relative (written at 13:47 UTC, before any figure of it was looked at)
 
