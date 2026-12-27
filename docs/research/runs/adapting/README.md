@@ -2,7 +2,7 @@
 
 The owner's question of 26 December 2026: "How much does performance decline when the opponents play closer to equilibrium or ADAPT to the bot?" This page answers the second half. $0, offline, nothing is adopted by it and no gate changes. The plan with everything that was written before: [PLAN.md](PLAN.md).
 
-**26 and 27 December 2026.** The curve was read at 04:24 UTC on the 26th, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. Ordinary people who learn by themselves were read against the file at 13:17, and what each habit is worth at 13:24. The same against the whole best bot (step A) was read on the 27th at 02:54. The big raises (step R), the worst that these habits can do (step E), the file that thinks (step I) and the learners of the lab file are still to come.
+**26 and 27 December 2026.** The curve was read at 04:24 UTC on the 26th, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. Ordinary people who learn by themselves were read against the file at 13:17, and what each habit is worth at 13:24. The same against the whole best bot (step A) was read on the 27th at 02:54, the big raises (step R) and the worst that these habits can do (step E) at 03:27. The file that thinks (step I) and the learners of the lab file are still to come.
 
 ## The answer so far
 
@@ -14,7 +14,7 @@ The owner's question of 26 December 2026: "How much does performance decline whe
 
 **It doesn't take a hundred thousand hands if somebody tells you. Five ordinary players who bet one big blind whenever they would have checked after the flop turn our file's +22 bb/100 into -9** ([below](#ordinary-people-who-are-told)).
 
-**The tiny bet is mended for free, by one word in the bot's name, `tiny-first`** ([in five rows](#for-the-owner-tiny-first-in-five-rows), [in full](#a-free-mend-for-the-tiny-bets)). The big raises before the flop stay open.
+**The tiny bet is mended for free, by one word in the bot's name, `tiny-first`** ([in five rows](#for-the-owner-tiny-first-in-five-rows), [in full](#a-free-mend-for-the-tiny-bets)). The big raises before the flop stay open: calling them less often by a simple rule was tried and is no good ([below](#big-raises-before-the-flop-calling-less-is-no-mend)).
 
 One learner sits against five of `big-tree`'s file, 100 big blinds, no rake, without the council. What the learner wins, in bb/100, when it has stopped learning and is judged:
 
@@ -152,6 +152,8 @@ And at the exam's kinds of weak players, 10,000 sessions of 300 hands each, the 
 - **They learn the same things from it as from the file:** fewer hands before the flop (a quarter of the way), more calls and more bets after it (a fifth of the way).
 - **With the coin's people** (120 of the tables) it wins 42.0 ± 2.3, 0.4 ± 1.6 less than as always.
 
+**The worst that these habits can do: 6.5 ± 3.4 of the best bot's 45.7 ± 4.3** (step E, read at 03:27 UTC on 27 December). All five play fewer hands before the flop and bet more after it from the first hand on, both fully turned, the two turns that step C found to cost the file something. 100 tables of 1,000 hands: the best bot still wins 39.2 ± 4.1 from them. The file alone wins 19.2 ± 3.8 instead of 23.6 ± 3.9 (-4.4 ± 3.2). Neither change is as large as 2 errors, so all that can be said is that it is less than about 13 (95%), and that people who do this still lose clearly.
+
 **What each habit is worth when all five turn it fully** (step C, read at 13:24 UTC, 2,000 tables of 1,000 hands, the file alone, which wins 23.8 ± 0.8 from them as they always play):
 
 | The habit | Turned down | Turned up |
@@ -203,7 +205,7 @@ Looked at with new cards, 100,000 hands, after ten million hands of learning wit
 - **After the flop it bets half the pot or the whole pot,** and very little into big pots on the turn and the river. All in on the river, everybody folds 56 times in 100.
 - After 100,000 hands the learner does the same, only less well (301 ± 10 on these cards).
 
-**Why it works, as far as I can see:** our tree knows one first raise, to 2.5 (3 from the small blind), and one re-raise, to 3 times. It answers larger ones as if they were these, short of nearly all in (`../next_tree/PLAN.md`). The figures show it: when the learner raises to 6, everybody folds 35 times in 100, and when the other learner raises to 2.5, 31 times. So our file goes on against a raise to 6 with nearly all the hands that are good enough against 2.5, and plays a pot more than twice as large with them. How much is lost at once and how much on later streets isn't measured. With our own sizes the same learner finds nothing: it bets few hands and loses a little.
+**Why it works, as far as I can see:** our tree knows one first raise, to 2.5 (3 from the small blind), and one re-raise, to 3 times. It answers larger ones as if they were these, short of nearly all in (`../next_tree/PLAN.md`). The figures show it: when the learner raises to 6, everybody folds 35 times in 100, and when the other learner raises to 2.5, 31 times. So our file goes on against a raise to 6 with nearly all the hands that are good enough against 2.5, and plays a pot more than twice as large with them. How much is lost at once and how much on later streets isn't measured. *(27 December: going on less often, all hands alike, [doesn't mend it](#big-raises-before-the-flop-calling-less-is-no-mend).)* With our own sizes the same learner finds nothing: it bets few hands and loses a little.
 
 ## Where the money is made: not only in the big raise
 
@@ -248,6 +250,25 @@ A frozen play that is cut plays worse than one that learned with the smaller siz
 **The largest single piece: tiny bets.** The learner bets the least that is allowed into big pots: on the turn about 20 times in 100 hands, into 94 big blinds on average, and everybody folds at once 26 times in 100. Nobody should fold a quarter of the time to a bet that costs almost nothing. Our file does, because its smallest bet after the flop is about a third of the pot and it reads every smaller one as that (`read_action` in `engine/crates/blueprint/src/table_play.rs`). A quarter is the right share of folds against a third of the pot.
 
 **In practice, on 20,000 hands, that is almost everything this learner has:** with its bets and raises under a tenth of the pot turned into checks and calls, and nothing else changed, it loses 64 ± 38 instead of winning 593 ± 30. It had never learned to do without them, so a new learner would find other ways. What is left when the file answers tiny bets sensibly: [below](#a-free-mend-for-the-tiny-bets).
+
+## Big raises before the flop: calling less is no mend
+
+**The simple mirror of `tiny-first` doesn't work for big raises. The learner still wins 379 where he won 389, and it costs with ordinary people.** (Step R, read once on 27 December at 03:27 UTC.) The file reads a raise bigger than its menu's biggest as that biggest one, and goes on as often as against that. An instrument (`big:NAME`, `abr6::target::Big`) cut its calls in the proportion that the bigger price deserves, on top of `tiny-first`:
+
+| bb/100 | Calls as today | Calls cut |
+| --- | --- | --- |
+| A learner with a million hands and foreign sizes before the flop only wins | +389 ± 12 | +379 ± 8 |
+| The same learner with foreign sizes everywhere wins | +372 ± 12 | +323 ± 8 |
+| The file wins from ordinary people as they always play | 24.7 ± 0.8 | 23.4 ± 0.8 (**-1.3 ± 0.4**) |
+| from people who raise big | 20.9 ± 0.9 | 19.7 ± 0.8 (-1.3 ± 0.6) |
+| from people who raise big and play more hands | 25.6 ± 1.0 | 22.5 ± 0.8 (-3.1 ± 0.7) |
+| from people who raise big and bet tiny | 24.1 ± 0.9 | 21.2 ± 0.8 (-2.9 ± 0.6) |
+
+- **It fails both halves of the rule written before.** The learner should have won at least 100 less than 389, and ordinary people shouldn't win from the change.
+- **Calling less often, all hands alike, isn't enough.** What the file loses to big raises must hang on more than that: on which hands it goes on with, how often it raises back, or how it plays the bigger pot after the flop. This step doesn't say which. A file that has learned such raises would keep its best hands and drop the others.
+- With foreign sizes everywhere the learner wins 49 less, but 323 is still far too much.
+- **What is left is learning:** a patch trained on such raises (`../preflop_search/README.md`, part 7), or a tree with bigger raises in it. No reading rule for big raises is proposed from here.
+- 2,000 tables of 1,000 hands for the people, the same cards in both columns. The two columns of the learner: two trainings each, the same deals. The first row's left figure is against the file without `tiny-first`, which that learner can't use anyway: after the flop it only has the file's own sizes.
 
 ## What this doesn't say yet
 
