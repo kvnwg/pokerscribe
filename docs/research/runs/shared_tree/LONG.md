@@ -177,7 +177,7 @@ SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_prac
 
 **What plays, on the files of the sets above:**
 
-- **BR6** as in `five`'s check: the same program (`blueprint respond`), learning in the file's own tree with the file's own cards, the same discounts, and **as many rounds for each number that it learns** (0.615; 7.46 billion rounds for 12.14 billion numbers there). That is 109 million rounds against 200 groups and 128 million against finer cards, about 12 and 14 minutes. By rounds a decision, counted with a copy for each line as BR6 learns them, it comes to the same. 24 million hands value each answer.
+- **BR6** as in `five`'s check: the same program (`blueprint respond`), learning in the file's own tree with the file's own cards, the same discounts, and **as many rounds for each number that it learns** (0.615; 7.46 billion rounds for 12.14 billion numbers there). That is 109 million rounds against 200 groups and 128 million against finer cards, about 8 and 10 minutes on a machine that does nothing else (the first took 7 minutes 35 seconds, 21:08 to 21:15 UTC). By rounds a decision, counted with a copy for each line as BR6 learns them, it comes to the same. 24 million hands value each answer.
 - **LBR6-wide-T**, 22,000 deals, the same for all files and sets.
 - **Four files a set:** `k200` after 25 million (the stand-in for `five`) and `flopturn` after 100 million first, then `k200` after 100 and `flopturn` after 25.
 
@@ -198,7 +198,7 @@ SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_prac
 
 **What it can't say.** The small tree has no shared lines, and `five`'s has. BR6 at full size knows every line by itself, so sharing can open a hole that this test never sees. And that a share carries over from the small tree to the big one is an assumption.
 
-**The command, for a machine that still holds its set** (the same number as above; it needs `~/long-practice-lab` as the set left it, 3 GB of memory, BR6 about an hour, wide-T about two hours more):
+**The command, for a machine that still holds its set** (the same number as above; it needs `~/long-practice-lab` as the set left it, 3 GB of memory; BR6 about 35 minutes for its four files, wide-T about two hours more by an estimate; the word needs BR6 only):
 
 ```
 git -C ~/long-practice fetch -q origin claude/shared-tree-1 && git -C ~/long-practice checkout -q --detach FETCH_HEAD
