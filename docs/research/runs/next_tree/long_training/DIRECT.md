@@ -61,6 +61,28 @@
 - **It says nothing about the check for holes,** or about the bot with its council and its thinking.
 - `big-tree`'s flat stretch after 818 million isn't in the figure. If it held for `five` too, practice alone would bring nothing.
 
+## 2b. A proposed addition: twice as long, with finer cards
+
+**Written at 20:47 UTC on 27 December, after the lab's two readings and before any row of the direct test. It counts only if the manager says so before that test is played** (then `TWICE = True` in `direct/figure.py`, one commit). Part 2 stands as it is either way.
+
+**Why:** the lab gained nothing from 100 to 200 million rounds, and most of the lead comes from the cards. Then half of the length may do for about $5 less.
+
+- **Practice** = the last doubling x the fade, once. **Finer cards** = their lead over 200 groups after 50 million rounds in the lab, less a quarter (+0.63 ± 0.10 among strangers, +0.27, +0.34 and -0.10 at the weak kinds).
+- **The same three conditions.** Nobody attacked the lab's files after 50 million rounds, so for fcpa6 the worse of its neighbours counts, after 25 and after 100.
+- **If twice as long has a yes, four times is taken only if its chance is higher by at least 0.10.** It costs about $5 more and three hours more of a machine that can be taken away.
+
+**What it would come to,** with made-up answers of the direct test (`direct/what_if.txt`, the lab's real rows):
+
+| 818 over 409 million at full size, among strangers (made up) | Twice, finer cards | Four times, finer cards | Four times, 200 groups |
+| --- | --- | --- | --- |
+| -0.10 | +0.45 ± 0.07, chance 0.44 | +0.48 ± 0.08, chance 0.49 | -0.03 ± 0.03, chance 0.01 |
+| 0.00 | +0.48 ± 0.07, chance 0.48 | +0.52 ± 0.07, chance 0.54 | +0.00 ± 0.02, chance 0.02 |
+| +0.09, as big-tree, also at the weak kinds | +0.51 ± 0.07, chance 0.54 | +0.57 ± 0.08, chance 0.66 | +0.06 ± 0.03, chance 0.04 |
+| +0.20 | +0.59 ± 0.08, chance 0.65 | +0.69 ± 0.08, chance 0.79 | +0.17 ± 0.04, chance 0.10 |
+| +0.30 | +0.65 ± 0.08, chance 0.74 | +0.79 ± 0.09, chance 0.89 | +0.28 ± 0.05, chance 0.20 |
+
+By this addition a small answer like `big-tree`'s would still take four times with finer cards (0.66 against 0.54), and so would +0.20 and +0.30. **Twice is taken only where the two chances lie closer than 0.10 and it reaches 0.50 itself, which none of these five lines shows.** So the addition changes little by my way of counting; by the lab's own way (`LONG.md`, "How long should the big training be?") twice is the better buy. If the manager prefers the price, the honest form is: **twice as long, if its chance is at least 0.50,** and four times only if twice fails.
+
 ## 3. The commands for the Mac, in order
 
 Stop at anything unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the same time. **Never write a project, bucket or account name in a reply, a file or the repo.**

@@ -30,6 +30,7 @@ STRANGERS, WEAK = tuple(M.STRANGERS), M.WEAK
 FIRST, SECOND, LAST = M.FILES
 QUARTER = 0.75          # what is left of the lab's gain from finer cards at full size (LONG.md)
 BAR, BETTER = 0.50, 0.05        # the exam's chance that a candidate needs, and by how much the dearer one has to be ahead
+TWICE, LONGER = False, 0.10     # whether the addition to the rule counts (../DIRECT.md, part 2b: the manager's word), and by how much four times has to be ahead of twice
 SEED, DRAWS = 1320121, 40000
 FADES = [k / 100 for k in range(101)]           # a doubling brings this share of what the one before it brought
 Figure = Tuple[float, float]
@@ -97,11 +98,12 @@ def lab(L, outs: Sequence[str]) -> dict:
         return [*(x[0] for x in d), last[0]], [[v[0], c, 0.0], [c, v[1], e], [0.0, e, last[1] ** 2]]
 
     def candidate(arm: str, n: int, which) -> dict:
-        worse = L.attacked(got, f"{arm}-{n}", "k200-25")
+        met = [L.attacked(got, f"{arm}-{m}", "k200-25") for m in ((25, 100) if n == 50 else (n,))]       # nobody attacked the files after 50 million: the worse of its neighbours
+        worse = None if None in met else max(met)
         return {"finer": {t: table(which, t, f"{arm}-{n}", f"k200-{n}") for t in ("strangers", *WEAK)} if arm != "k200" else {},
                 "folk": tuple(L.over([L.gap(h, ["folk"], f"{arm}-{n}", "k200-25") for h in which])), "fcpa6": None if worse is None else worse[0]}
     return {"sets": len(sets), "end": len(end), "steps": {t: steps(t) for t in ("strangers", "weak")},
-            4: {a: candidate(a, 100, sets) for a in ("k200", "flopturn")}, 8: {a: candidate(a, 200, end) for a in ("k200", "flopturn")} if late else None}
+            2: {"flopturn": candidate("flopturn", 50, sets)}, 4: {a: candidate(a, 100, sets) for a in ("k200", "flopturn")}, 8: {a: candidate(a, 200, end) for a in ("k200", "flopturn")} if late else None}
 
 
 # --- the figure ---------------------------------------------------------------------------------------
@@ -142,8 +144,8 @@ def middle(w: List[float]) -> Figure:
 
 
 def practice(last: Figure, w: List[float], times: int) -> Figure:
-    """What the next doublings bring (two for four times, three for eight), from the last one at full size and the fade."""
-    rng, n = random.Random(SEED), {4: 2, 8: 3}[times]
+    """What the next doublings bring (one for twice, two for four times, three for eight), from the last one at full size and the fade."""
+    rng, n = random.Random(SEED), {2: 1, 4: 2, 8: 3}[times]
     xs = [rng.gauss(*last) * sum(f ** k for k in range(1, n + 1)) for f in rng.choices(FADES, w, k=DRAWS)]
     m = sum(xs) / DRAWS
     return m, math.sqrt(sum((x - m) ** 2 for x in xs) / (DRAWS - 1))
@@ -185,6 +187,13 @@ def choice(said: Dict[str, Tuple[bool, float]]) -> Optional[str]:
     return "k200" if k[0] else "flopturn" if f[0] else None
 
 
+def length(four: Optional[str], said: Dict[str, Tuple[bool, float]], two: Tuple[bool, float]) -> int:
+    """The addition: 2, 4 or 0 times the practice. Four has to be worth its price beside a twice that would do."""
+    if not two[0]:
+        return 4 if four else 0
+    return 4 if four and said[four][1] >= two[1] + LONGER else 2
+
+
 NAMES = {"k200": "200 groups", "flopturn": "finer cards"}
 
 
@@ -196,18 +205,25 @@ def page(got: dict, x: dict) -> str:
         full, small = doublings(got, f), x["steps"][t]
         out.append(f"| {name} | " + " | ".join("{:.2f} ± {:.2f}".format(*middle(fades(*s))) for s in ((full,), (small,), (full, small))) + " |")
     out += ["", "| Over `five`, bb/100 at full size | strangers | " + " | ".join(WEAK) + " | the exam's chance | |", "| --- |" + " --- |" * (len(WEAK) + 3)]
-    said = {}
-    for times in (4, 8):
-        for arm in NAMES if x[times] else ():
+    said, two = {}, (False, 0.0)
+    for times in (2, 4, 8):
+        for arm in x[times] or ():
             figs = figures(got, x, times, arm)
             odds, c = chance(figs), x[times][arm]
             no = why_not(odds, c["folk"], c["fcpa6"])
             if times == 4:
                 said[arm] = (not no, odds)
-            out.append(f"| {'Four' if times == 4 else 'Eight'} times, {NAMES[arm]} | " + " | ".join(show(figs[t]) for t in ("strangers", *WEAK)) + f" | **{odds:.2f}** | "
-                       + ("shown only" if times == 8 else "**YES**" if not no else "**NO**: " + "; ".join(no)) + " |")
+            elif times == 2:
+                two = (not no, odds)
+            out.append(f"| {dict({2: 'Two', 4: 'Four', 8: 'Eight'})[times]} times, {NAMES[arm]} | " + " | ".join(show(figs[t]) for t in ("strangers", *WEAK)) + f" | **{odds:.2f}** | "
+                       + ("shown only" if times == 8 or times == 2 and not TWICE else "**YES**" if not no else "**NO**: " + "; ".join(no)) + " |")
     best = choice(said)
-    return "\n".join([*out, "", f"**ANSWER: {'four times the practice, ' + NAMES[best] + ', may be proposed' if best else 'NO. Four times the practice is not proposed'}**"])
+    n = length(best, said, two if TWICE else (False, 0.0))
+    if TWICE:
+        word = {0: "NO. No longer training is proposed", 2: "twice the practice, finer cards, may be proposed", 4: f"four times the practice, {NAMES.get(best or '')}, may be proposed"}[n]
+    else:
+        word = f"four times the practice, {NAMES[best]}, may be proposed" if best else "NO. Four times the practice is not proposed"
+    return "\n".join([*out, "", f"**ANSWER: {word}**"])
 
 
 def main(argv: List[str]) -> None:

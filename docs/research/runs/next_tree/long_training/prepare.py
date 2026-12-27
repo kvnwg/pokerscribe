@@ -1,6 +1,6 @@
 """PLAN.md's small steps, in this order: ``tables`` (the finer card tables, looked at by their sums), ``form CARDS LENGTH "PAGE"`` (the lab's answer, committed),
 then on the Mac ``settings PRICE`` (today's Spot price of c4a-highcpu-64, dollars an hour), ``sources``, ``bucket``, and after the run ``result DIR``.
-CARDS: k200 or flopturn. LENGTH: four or eight. ``plans`` writes the committed plans of all four. Nothing here launches anything. Standard library only."""
+CARDS: k200 or flopturn. LENGTH: two, four or eight. ``plans`` writes the committed plans of all five. Nothing here launches anything. Standard library only."""
 import os
 import sys
 

@@ -2,11 +2,9 @@
 
     python3 what_if.py LONG_PRACTICE.py OUT...      # OUT: every set's folder, as in figure.py
 
-"Twice" isn't a candidate of the rule: practice is one more doubling, and finer cards are taken after 50 million rounds in the lab."""
+Twice counts only with the manager's word (../DIRECT.md, part 2b)."""
 import importlib.util
-import math
 import os
-import random
 import sys
 
 _spec = importlib.util.spec_from_file_location("direct_figure", os.path.join(os.path.dirname(os.path.abspath(__file__)), "figure.py"))
@@ -34,28 +32,18 @@ def played(first: float, last: float, weak: dict) -> dict:
     return out
 
 
-def twice(got: dict, x: dict, cards: dict) -> dict:
-    out = {}
-    for t in ("strangers", *F.WEAK):
-        f, group, over = (F.ahead, "strangers", F.STRANGERS) if t == "strangers" else (F.weak, "weak", (t,))
-        w, last, rng = F.fades(F.doublings(got, f), x["steps"][group]), tuple(f(got, F.LAST, F.SECOND, over)), random.Random(F.SEED)
-        xs = [rng.gauss(*last) * k for k in rng.choices(F.FADES, w, k=F.DRAWS)]
-        m = sum(xs) / len(xs)
-        out[t] = F.plus((m, math.sqrt(sum((q - m) ** 2 for q in xs) / (len(xs) - 1))), cards[t])
-    return out
-
-
 def main(argv: list) -> None:
     if len(argv) < 2:
         raise SystemExit(__doc__)
     sys.path.insert(0, os.path.dirname(os.path.abspath(argv[0])))
     L = F.module("long_practice", argv[0])
-    x, sets = F.lab(L, argv[1:]), L.whole(argv[1:], "through")
-    cards = {t: tuple(L.over([L.strangers(h, "flopturn-50", "k200-50") if t == "strangers" else L.gap(h, [t], "flopturn-50", "k200-50") for h in sets])) for t in ("strangers", *F.WEAK)}
-    print("| 818 over 409 million at full size, among strangers (made up) | Four times, 200 groups | Four times, finer cards | Twice, finer cards (no candidate) |\n| --- | --- | --- | --- |")
+    x = F.lab(L, argv[1:])
+    print("The lab: {} and {} sets. Each doubling brings this share of the one before it: strangers {:.2f} ± {:.2f}, weak kinds {:.2f} ± {:.2f}\n".format(
+        x["sets"], x["end"], *F.middle(F.fades(x["steps"]["strangers"])), *F.middle(F.fades(x["steps"]["weak"]))))
+    print("| 818 over 409 million at full size, among strangers (made up) | Twice, finer cards | Four times, finer cards | Four times, 200 groups |\n| --- | --- | --- | --- |")
     for name, first, last, weak in CASES:
         got = played(first, last, weak)
-        three = (F.figures(got, x, 4, "k200"), F.figures(got, x, 4, "flopturn"), twice(got, x, cards))
+        three = (F.figures(got, x, 2, "flopturn"), F.figures(got, x, 4, "flopturn"), F.figures(got, x, 4, "k200"))
         print(f"| {name} | " + " | ".join(f"{F.R.show(F.R.Fig(*f['strangers']))}, chance {F.chance(f):.2f}" for f in three) + " |")
 
 

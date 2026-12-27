@@ -1,6 +1,6 @@
 # One longer full-size training of `five`'s tree: the plan
 
-**STATE: THE LAB SAYS YES TO THE FINER CARDS AND NO TO PRACTICE ALONE; THE DIRECT TEST IS MISSING, SO NOTHING IS PROPOSED YET (18:50 UTC, 27 December).** The lab was read at 17:28 UTC with 8 sets (`LONG.md` on claude/shared-tree-1). The word on this plan comes from the rule in [`DIRECT.md`](DIRECT.md), part 2, once the direct test is played (about $0.90, ready, on main). With the lab's half filled in, **four times with finer cards gets a yes unless `five` got worse in its last doubling, and four times with 200 groups a no** (table below). The programs are written and tested, the dry run has passed. Nothing is launched.
+**STATE: WAITS FOR THE DIRECT TEST AND FOR ONE WORD OF THE MANAGER (20:47 UTC, 27 December).** The lab is read to the end (`LONG.md` on claude/shared-tree-1, 17:28 and 20:37 UTC, 8 sets): **finer cards pay, practice alone doesn't, and after four times as long nothing more comes.** The direct test at full size (about $0.90, ready, on main) isn't played yet, and the rule in [`DIRECT.md`](DIRECT.md), part 2, needs it. **New: twice as long with finer cards is ready too** (about $6 to $7, cap $10.00). It isn't a candidate of the rule yet; part 2b of `DIRECT.md` is the line that would make it one, and it has to be decided before the direct test has a row. Nothing is launched, nothing is asked of the owner.
 
 - **What it is:** the tree of our best bot's file, `five`, trained four times as long (3.27 billion rounds), with today's 200 card groups or with finer ones. The lab says: finer ones or not at all.
 - **What it costs:** about $11 to $12, at the most **$15** (200 groups) or **$17** (finer cards). With its exam and its check for holes at the most $24.50 or $32. All of the audit's plan stands at about $33.70 of $170.
@@ -10,18 +10,18 @@
 
 **What the direct test can still change** (the rule's program with the lab's real rows and made-up answers of the direct test, `direct/what_if.py`; errors as in `big-tree`'s test; it decides nothing):
 
-| 818 over 409 million at full size, among strangers (made up) | Four times, 200 groups | Four times, finer cards | Twice, finer cards (no candidate) |
+| 818 over 409 million at full size, among strangers (made up) | Twice, finer cards | Four times, finer cards | Four times, 200 groups |
 | --- | --- | --- | --- |
-| -0.10 | -0.06 ± 0.05, chance 0.01 | +0.46 ± 0.09, chance 0.45 | +0.44 ± 0.08, chance 0.43 |
-| 0.00 | +0.00 ± 0.03, chance 0.02 | +0.52 ± 0.08, chance 0.54 | +0.48 ± 0.07, chance 0.48 |
-| +0.09, as big-tree, also at the weak kinds | +0.07 ± 0.04, chance 0.05 | +0.58 ± 0.08, chance 0.67 | +0.52 ± 0.07, chance 0.55 |
-| +0.20 | +0.19 ± 0.05, chance 0.11 | +0.70 ± 0.09, chance 0.80 | +0.59 ± 0.08, chance 0.66 |
-| +0.30 | +0.29 ± 0.05, chance 0.22 | +0.81 ± 0.09, chance 0.90 | +0.66 ± 0.08, chance 0.75 |
+| -0.10 | +0.45 ± 0.07, chance 0.44 | +0.48 ± 0.08, chance 0.49 | -0.03 ± 0.03, chance 0.01 |
+| 0.00 | +0.48 ± 0.07, chance 0.48 | +0.52 ± 0.07, chance 0.54 | +0.00 ± 0.02, chance 0.02 |
+| +0.09, as big-tree, also at the weak kinds | +0.51 ± 0.07, chance 0.54 | +0.57 ± 0.08, chance 0.66 | +0.06 ± 0.03, chance 0.04 |
+| +0.20 | +0.59 ± 0.08, chance 0.65 | +0.69 ± 0.08, chance 0.79 | +0.17 ± 0.04, chance 0.10 |
+| +0.30 | +0.65 ± 0.08, chance 0.74 | +0.79 ± 0.09, chance 0.89 | +0.28 ± 0.05, chance 0.20 |
 
-- **From the lab, 8 sets:** finer cards win +0.69 ± 0.09 over 200 groups after the same 100 million rounds among strangers, and +0.27, +0.47, +0.03 at formula, amateur and learned. A quarter comes off. Each doubling with 200 groups brought about half of the one before (+0.29 ± 0.09, then +0.15 ± 0.08), and that share is known badly (0.54 ± 0.25).
+- **From the lab, 8 sets:** finer cards win +0.69 ± 0.09 over 200 groups after the same 100 million rounds among strangers, and +0.27, +0.47, +0.03 at formula, amateur and learned. A quarter comes off. The three doublings with 200 groups brought +0.29 ± 0.09, +0.15 ± 0.08 and -0.02 ± 0.08: each about 0.37 ± 0.20 of the one before.
 - **Its other two conditions hold for both candidates:** level at the folk (+0.24 ± 0.19), and fcpa6 wins +0.2 (finer cards) and +1.7 (200 groups) more, 5 allowed.
 - **Nearly all of the yes comes from the cards.** Nobody has seen them at full size with a shared tree.
-- **WATCH, a question of price for the manager: twice as long with finer cards** costs about $6 to $7 instead of $11 to $12, and its chance is 0.02 to 0.15 lower. It is no candidate of the rule, and this kit has no plan for it. It would take new lengths and discounts in `tools/full_size/longer.py` with their tests, and no engine code. One word, and I write it.
+- **Twice or four times, both with finer cards?** Twice costs about $5 less and its chance is 0.05 to 0.15 lower. The lab's own page reads it another way, by where `five` stands on the small tree's curve, and comes to twice, unless `five`'s last doubling was worth more than about +0.29. Both ways agree that eight times and 200 groups are out.
 
 ## 1. WATCH: two things that the paper costs didn't know
 
@@ -60,7 +60,9 @@ So its doubling from 409 to 818 million was worth +0.09 among strangers, and the
 - **At the slowest speed that goes on** a run still gets nine tenths of its rounds inside its time. A test holds that.
 - **Never measured:** the speed with finer cards on 64 cores. If it is under 99,000 at minute 31, the run ends there for about $1.20.
 
-**Eight times is for one case only:** the lab's file still climbs clearly from 100 to 200 million rounds. It needs the owner's own word for its cap; without it `prepare.py settings` refuses.
+**Twice as long with finer cards** (`plans/two-flopturn.json`, written at 20:47 UTC after the lab's reading): 1,635.5 million rounds, files after 409, 818 and 1,636 million, discounts 13 and 520 million (the same 32% of the length as `five` had), 7.98 billion numbers, memory and disk as four times with finer cards. Training 3.1 to 3.4 hours, the whole run about 3.8 to 4.3 hours, **about $6 to $7, cap $10.00**, all training over by minute 300, it ends by itself under 99,000 rounds a second at the start and 93,000 later. The dry run of part 7 covers it: the same programs, cards, unit and floor; only the lengths are other numbers.
+
+**Eight times is out** since 20:37 UTC: from 100 to 200 million rounds the lab gained nothing (-0.02 and +0.03 ± 0.08). Its plans stay as paper. Before that it said: **eight times is for one case only:** the lab's file still climbs clearly from 100 to 200 million rounds. It needs the owner's own word for its cap; without it `prepare.py settings` refuses.
 
 **From four to eight:**
 
@@ -74,7 +76,7 @@ So its doubling from 409 to 818 million was worth +0.09 among strangers, and the
 
 | | |
 | --- | --- |
-| The four plans as the machine will read them | `plans/four-k200.json`, `four-flopturn.json`, `eight-k200.json`, `eight-flopturn.json` |
+| The five plans as the machine will read them | `plans/two-flopturn.json`, `four-k200.json`, `four-flopturn.json`, `eight-k200.json`, `eight-flopturn.json` |
 | The settings example | `cloud-long-tree-1.env.example`, filled in on the Mac by `prepare.py settings` |
 | The small steps | `prepare.py`: `tables`, `form`, `settings`, `sources`, `bucket`, `result` |
 
@@ -118,7 +120,7 @@ The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only)
 
 ### The independent review
 
-**Open.** Above $10 it is needed. A fresh session gets this page, the code and `LONG.md`. Its findings and the answers go here.
+**Open.** Above $10 it is needed (twice as long stays at $10.00, but its exam comes on top, so it is worth one too). A fresh session gets this page, the code and `LONG.md`. Its findings and the answers go here.
 
 ## 5. What comes after it, each with its own word
 
@@ -242,7 +244,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 
 **The first try stopped after 13 seconds, and that was the small tree:** the trainer leaves about 50 MB out of the memory that it takes first, 1.8% of this tree's and a thousandth of the real one's. The job allows 1%. The dry run now has an allowance of its own (`dry_run/small_job.py`), the real job keeps its check.
 
-**Before a launch, this must print nothing** (tests, the home bot and the Python door aren't built there). If it prints something, one more dry run first. **One line of `tools/full_size/longer.py` may stand there:** the seeds, moved at 16:22 UTC on 27 December, nothing else in it:
+**Before a launch, this must print nothing** (tests, the home bot and the Python door aren't built there). If it prints something, one more dry run first. **Only `tools/full_size/longer.py` may stand there,** with the seeds (moved at 16:22 UTC on 27 December) and the row for twice as long (its three lengths, its discounts, its limits). The two four-times plans are the same as before but for the seeds:
 
 ```bash
 cd ~/pokerscribe && git diff --stat 904dc9769 -- engine tools/big_tree tools/cloud tools/fast_trainer tools/full_size tools/going_on tools/hands_file tools/multiway_guard.py tools/s1b_b tools/s1b_bp2 tools/s1b_r0s ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*' ':!*.md'

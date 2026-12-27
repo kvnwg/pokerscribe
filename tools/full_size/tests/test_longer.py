@@ -52,10 +52,10 @@ def test_the_committed_plans_are_the_makers_and_the_job_takes_them(row):
 def test_only_the_length_and_what_hangs_on_it_differs_from_fives_training(row):
     new, old = longer.plan(of(row)), (finer if row[1] != "k200" else O).plan(of(row))
     t, u = new["training"], old["training"]
-    times = {"four": 4, "eight": 8}[row[0]]
+    times = {"two": 2, "four": 4, "eight": 8}[row[0]]
     assert t["at"][-1] == times * u["at"][-1] and t["max_iterations"] == t["at"][-1] and all(x % t["round"] == 0 for x in t["at"])
     a, b = t["trainer"]["spec"]["training"], u["trainer"]["spec"]["training"]
-    assert a["linear"] == [4 * x for x in b["linear"]] and a["linear"][1] <= t["at"][1]
+    assert a["linear"] == [min(times, 4) * x for x in b["linear"]] and a["linear"][1] <= t["at"][1]
     assert (a["compact_scale"], a["regret_floor"]) == (25.0, -8e7) and -2 ** 31 / 25 < -8e7        # room below the floor in the engine's whole numbers
     for x in (a, b):
         x.pop("linear"), x.pop("seed"), x.pop("compact_scale"), x.pop("regret_floor")

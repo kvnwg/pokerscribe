@@ -1,7 +1,9 @@
-| 818 over 409 million at full size, among strangers (made up) | Four times, 200 groups | Four times, finer cards | Twice, finer cards (no candidate) |
+The lab: 8 and 8 sets. Each doubling brings this share of the one before it: strangers 0.37 ± 0.20, weak kinds 0.70 ± 0.23
+
+| 818 over 409 million at full size, among strangers (made up) | Twice, finer cards | Four times, finer cards | Four times, 200 groups |
 | --- | --- | --- | --- |
-| -0.10 | -0.06 ± 0.05, chance 0.01 | +0.46 ± 0.09, chance 0.45 | +0.44 ± 0.08, chance 0.43 |
-| 0.00 | +0.00 ± 0.03, chance 0.02 | +0.52 ± 0.08, chance 0.54 | +0.48 ± 0.07, chance 0.48 |
-| +0.09, as big-tree, also at the weak kinds | +0.07 ± 0.04, chance 0.05 | +0.58 ± 0.08, chance 0.67 | +0.52 ± 0.07, chance 0.55 |
-| +0.20 | +0.19 ± 0.05, chance 0.11 | +0.70 ± 0.09, chance 0.80 | +0.59 ± 0.08, chance 0.66 |
-| +0.30 | +0.29 ± 0.05, chance 0.22 | +0.81 ± 0.09, chance 0.90 | +0.66 ± 0.08, chance 0.75 |
+| -0.10 | +0.45 ± 0.07, chance 0.44 | +0.48 ± 0.08, chance 0.49 | -0.03 ± 0.03, chance 0.01 |
+| 0.00 | +0.48 ± 0.07, chance 0.48 | +0.52 ± 0.07, chance 0.54 | +0.00 ± 0.02, chance 0.02 |
+| +0.09, as big-tree, also at the weak kinds | +0.51 ± 0.07, chance 0.54 | +0.57 ± 0.08, chance 0.66 | +0.06 ± 0.03, chance 0.04 |
+| +0.20 | +0.59 ± 0.08, chance 0.65 | +0.69 ± 0.08, chance 0.79 | +0.17 ± 0.04, chance 0.10 |
+| +0.30 | +0.65 ± 0.08, chance 0.74 | +0.79 ± 0.09, chance 0.89 | +0.28 ± 0.05, chance 0.20 |
