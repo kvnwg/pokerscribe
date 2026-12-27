@@ -1394,7 +1394,7 @@
       "name": "patch-higher",
       "milestone": "later",
       "seeds": [1320081, 1320100],
-      "use": "The patch from 2 times our size on instead of 1.6 (docs/research/runs/preflop_search/README.md, part 10, $0): 1,320,081 to 088 the learners' trainings, 089 the hands that judge them, 090 the attacker with its open to 5 at 4.9, 091 the weak tables under the council, 092 the outside bot; 100 practice, never counted; the rest held.",
+      "use": "The patch from 2 times our size on instead of 1.6 (docs/research/runs/preflop_search/README.md, part 10, $0): 1,320,081 to 088 the learners' trainings, 089 the hands that judge them, 090 the attacker with its open to 5 at 4.9, 091 the weak tables under the council and 092 the outside bot, both not played after a no; 100 practice, never counted; the rest held.",
       "registered_in": "docs/research/runs/preflop_search/README.md",
       "date": "2026-12-27"
     }

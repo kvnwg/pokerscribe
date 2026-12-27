@@ -13274,6 +13274,15 @@ Page: `runs/council/own_plan/README.md`. Each form alone against today's council
 - **Before a row is opened** two lines are written down, each as a commit of its own: whom `D` has to beat (on the first page the bot without search, on the last one whatever `C`'s own page says), and that the council's new gate for raises has failed its test, so the bot with it isn't looked at.
 - Both bots play without the mend for very big raises. That the mend and the thinking don't touch each other is tested beside it on 6,000 hands.
 
+## The big-raise patch only from 2 times our size on: no, it opens a door just below its line (27 Dec 2026, $0)
+
+`docs/research/runs/preflop_search/README.md`, part 10. **`from=1.6` stays.** The patch for `five` costs 0.70 ± 0.16 bb/100 at the weak tables under the council. Would it cost less if it answered only bigger raises?
+
+- **Where the cost sits** (part 8's 340 tables played again, the same to the last digit): 49.6% after raises from 1.6 to 2 times ours, opens to 4 and 4.5 (-0.35 ± 0.07); 14% after bigger ones; 36% in hands with no big raise, where the two councils drift apart (-0.26 ± 0.13).
+- **The usual attackers can't see the change.** The learner and LBR6-wide-T have no first raise from 4 up to under 5 big blinds. So both were asked again with their open to 5 at 4.9 (`wide-t:open=4.9`, new).
+- **With it `from=2` fails:** LBR6 wins +17.3 ± 2.7 more than from `from=1.6` (22,000 deals, seed 1,320,090), where 2 errors are allowed; with its usual sizes +1.3 ± 1.0. Eight learners of a million hands with the open to 4.9 win 25.0 ± 7.0 from `from=2`, and the same eight -1.0 ± 6.7 from `from=1.6`. With the usual sizes they win 32.5 ± 5.6, no more than before.
+- The weak tables and the outside bot weren't played after the no. Seeds 1,320,065 and 1,320,081 to 1,320,090. $0.
+
 ## The council may not start from the plain file where it is open: unlimited it opens the hole again, limited it is worth too little (27 Dec 2026, $0)
 
 `docs/research/runs/preflop_search/README.md`, part 9. **`patch-open=plain` stays off.** The big-raise patch for `five` costs 0.71 bb/100 at the weak tables under the council. The idea was to use the plain file's move there wherever the council is open to everybody still in.
