@@ -21,6 +21,8 @@ const LEAST_SHOWN: f64 = 0.02;
 const FITTED: &str = " fitted=";
 /// Before the blinds of price that were used, if a trial keeps them apart.
 const USED: &str = " used=";
+/// Before [`Notes::under`] in a line.
+const UNDER: &str = " under=";
 /// Before what our second file says of it.
 const ALSO: &str = " also=";
 /// Before what the player has been through at the table.
@@ -44,6 +46,8 @@ pub struct Notes {
     /// With [`crate::agent::Trial::now`]: the blinds of price used on the player, each counted once and not once for every possible council, and not yet
     /// taken off `paid` ([`Notes::left`]). Otherwise 0.
     pub(crate) used: f64,
+    /// Hands in which we started from the move of the file under a patch while the player was in ([`crate::agent::Options::under`]).
+    pub(crate) under: u32,
     /// Models fitted to the player, if a trial asks for them ([`crate::fitted`]).
     pub(crate) tailor: Option<Box<Tailor>>,
     /// Hands of the session, if a trial counts them. Not in [`Notes::line`]: a line of a file says the hands itself ([`crate::strategy::Frozen::line`]).
@@ -61,6 +65,7 @@ impl Notes {
             sure: 0.0,
             paid: 0.0,
             used: 0.0,
+            under: 0,
             tailor: None,
             hands: 0,
             past: Past::default(),
@@ -83,7 +88,8 @@ impl Notes {
         let past = if self.past == Past::default() { String::new() } else { format!("{PAST}{}", self.past.words()) };
         let fitted = self.tailor.as_ref().map_or(String::new(), |x| format!("{FITTED}{}", x.words()));
         let used = if self.used == 0.0 { String::new() } else { format!("{USED}{:?}", self.used) };
-        numbers + &used + &also + &past + &fitted
+        let under = if self.under == 0 { String::new() } else { format!("{UNDER}{}", self.under) };
+        numbers + &under + &used + &also + &past + &fitted
     }
 
     /// What the line says. The notes that a council would have at the table are [`crate::agent::Council::recall`]'s.
@@ -92,6 +98,7 @@ impl Notes {
         let (line, past) = line.split_once(PAST).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, also) = line.split_once(ALSO).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, used) = line.split_once(USED).map_or((line, None), |(line, x)| (line, Some(x)));
+        let (line, under) = line.split_once(UNDER).map_or((line, None), |(line, x)| (line, Some(x)));
         let numbers: Result<Vec<f64>, _> = line.split_whitespace().map(str::parse).collect();
         let numbers = numbers.map_err(|e| format!("notes: {e}"))?;
         let mut notes = Notes::new(library);
@@ -103,6 +110,7 @@ impl Notes {
         notes.models.iter_mut().flatten().zip(&numbers[2..]).for_each(|(x, &n)| *x = n);
         notes.paid = numbers.get(places).copied().unwrap_or(0.0);
         notes.used = used.map_or(Ok(0.0), |x| x.trim().parse()).map_err(|e| format!("notes: used: {e}"))?;
+        notes.under = under.map_or(Ok(0), |x| x.trim().parse()).map_err(|e| format!("notes: under: {e}"))?;
         let two = |x: &str| x.split_once(',').and_then(|(a, b)| Some([a.trim().parse().ok()?, b.trim().parse().ok()?]));
         notes.also = also.map(|x| two(x).ok_or("notes: not what a second file says")).transpose()?;
         notes.past = past.map_or(Some(Past::default()), Past::of_words).ok_or("notes: not what somebody has been through")?;
@@ -123,6 +131,11 @@ impl Notes {
     /// The same where the price used is kept apart, if `many` councils may share what the player gives.
     pub fn left(&self, many: usize) -> f64 {
         self.paid - many as f64 * self.used
+    }
+
+    /// In how many hands we started from the move of the file under a patch while the player was in.
+    pub fn under(&self) -> u32 {
+        self.under
     }
 
     /// Whether the account covers a hand at `price`.

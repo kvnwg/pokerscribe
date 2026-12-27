@@ -1,4 +1,4 @@
-//! `patch-open=plain&patch-pays=X`: where a patch would answer and the council is open and paid for, it starts from the move of the file under the patch.
+//! `patch-open=plain&patch-hands=N`: where a patch would answer and the council is open, it starts from the move of the file under the patch, against each player in so many hands.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -55,8 +55,8 @@ fn council(file: impl File + 'static, words: &str) -> Council {
     Council::new(Arc::new(file), Named::parse(&format!("toy?{options}")).expect("options").options).on_trial(trial)
 }
 
-fn open_plain(pays: f64) -> Council {
-    council(Patched, &format!("{WORDS}&patch-open=plain&patch-pays={pays}"))
+fn open_plain(most: u32) -> Council {
+    council(Patched, &format!("{WORDS}&patch-open=plain&patch-hands={most}"))
 }
 
 fn builtin(name: &'static str) -> Agent {
@@ -113,12 +113,12 @@ fn ours(hand: &Hand) -> Vec<(State, Action)> {
     out
 }
 
-/// At a price that nobody can pay the very hands of the council without the word are played, and the same is booked.
+/// With no hand allowed the very hands of the council without the word are played, and the same is booked.
 #[test]
-fn without_it_and_at_a_price_nobody_can_pay_the_very_hands_are_played() {
+fn without_it_and_with_no_hand_allowed_the_very_hands_are_played() {
     let usual = play(council(Patched, WORDS), 60, 3);
     assert!(usual.values().any(|x| x.played.open) && usual.values().all(|x| !x.played.under));
-    for other in [play(open_plain(999.0), 60, 3), play(council(Patched, &format!("{WORDS}&patch-open=patch")), 60, 3)] {
+    for other in [play(open_plain(0), 60, 3), play(council(Patched, &format!("{WORDS}&patch-open=patch")), 60, 3)] {
         assert_eq!(made(&other), made(&usual));
         assert!(other.iter().all(|(k, x)| x.played == usual[k].played && x.after == usual[k].after));
     }
@@ -128,14 +128,14 @@ fn without_it_and_at_a_price_nobody_can_pay_the_very_hands_are_played() {
     assert!(with.values().all(|x| !x.played.under));
 }
 
-/// Decision by decision: the file under the patch gives the home move where the patch would answer, the council is open and both prices are covered, and nowhere else;
-/// the hand is charged the second price against those who were still in there; and whoever reads the council, from outside or from its chair, reads what it does.
+/// Decision by decision: the file under the patch gives the home move where the patch would answer, the council is open and everybody still in has a hand of it left, and nowhere
+/// else; the hand is counted for those who were still in there and costs what an open hand costs; and whoever reads the council, from outside or from its chair, reads what it does.
 #[test]
-fn it_starts_from_the_file_under_the_patch_only_where_it_is_open_and_paid() {
-    let (mut plain, mut shut, mut poor, mut calls, mut bills) = (0, 0, 0, 0, 0);
-    for more in [0.0, 5.0] {
-        let hands = play(open_plain(more), 60, 5);
-        let rule = Arc::new(open_plain(more));
+fn it_starts_from_the_file_under_the_patch_only_where_it_is_open_and_a_hand_is_left() {
+    let (mut plain, mut shut, mut spent, mut calls, mut bills) = (0, 0, 0, 0, 0);
+    for most in [u32::MAX, 6] {
+        let hands = play(open_plain(most), 60, 5);
+        let rule = Arc::new(open_plain(most));
         for (&(session, number), hand) in hands.iter().filter(|x| x.0 .1 > 0) {
             let at = format!("session {session}, hand {number}");
             let before = &hands[&(session, number - 1)].after;
@@ -157,9 +157,9 @@ fn it_starts_from_the_file_under_the_patch_only_where_it_is_open_and_paid() {
                     let open = rule.opens(&round, &chairs);
                     // Somebody may be open within the hand who wasn't before it. How many share his price isn't told then, and the case is left out.
                     if let Some(many) = live.iter().map(|&p| many[p].map(|x| (p, x))).collect::<Option<Vec<_>>>() {
-                        let covered = many.iter().all(|&(p, many)| known[p].expect("notes").paid() >= (PAYS + more) * many);
-                        assert_eq!(is, open && covered, "{at}");
-                        poor += (open && !covered) as u32;
+                        let left = many.iter().all(|&(p, many)| (known[p].expect("notes").under() as f64 + 1.0) * many <= most as f64);
+                        assert_eq!(is, open && left, "{at}");
+                        spent += (open && !left) as u32;
                     }
                     assert!(open || !is, "{at}");
                     if !open {
@@ -181,18 +181,23 @@ fn it_starts_from_the_file_under_the_patch_only_where_it_is_open_and_paid() {
                 assert!(read.iter().all(|x| x.prob(action) > 0.0), "{at}: {action:?} was made, {:?} and {:?} were read", read[0].as_slice(), read[1].as_slice());
             }
             assert_eq!(hand.played.under, under.contains(&true), "{at}");
-            // The bill: both prices for each council there may be, and what the hand itself brought if his cards were seen.
+            for seat in (0..6).filter(|&p| p != us) {
+                let is = &hand.after[&hand.ids[seat]];
+                assert_eq!(is.under(), known[seat].map_or(0, Notes::under) + under[seat] as u32, "{at}");
+                assert_eq!(rule.recall(&is.line(), number as u32 + 1).expect("the notes"), *is, "{at}: the notes come back from paper");
+            }
+            // The bill: the price of an open hand for each council there may be, and what the hand itself brought if his cards were seen.
             for seat in (0..6).filter(|&p| p != us && under[p]) {
                 let (Some(many), Some(was)) = (many[seat], known[seat]) else { continue };
-                let (left, is) = (was.paid() - (PAYS + more) * many, hand.after[&hand.ids[seat]].paid());
+                let (left, is) = (was.paid() - PAYS * many, hand.after[&hand.ids[seat]].paid());
                 let brought = [0.0, council::account::paid(&hand.end, seat, rule.file(), 9)];
                 assert!(brought.iter().any(|x| (is - (left + x).max(0.0)).abs() < 1e-9), "{at}: from {} to {is}, {many} councils, brought {brought:?}", was.paid());
                 bills += 1;
             }
         }
     }
-    println!("from the file under the patch {plain} (it called {calls}), shut {shut}, open and too poor {poor}, bills {bills}");
-    assert!([plain, shut, poor, calls, bills].iter().all(|&x| x > 5));
+    println!("from the file under the patch {plain} (it called {calls}), shut {shut}, open and no hand left {spent}, bills {bills}");
+    assert!([plain, shut, spent, calls, bills].iter().all(|&x| x > 5));
     assert!(calls * 2 > plain, "a council that starts from a call mostly calls");
 }
 
@@ -202,9 +207,9 @@ fn a_name_may_ask_for_it() {
     let whole = "file?salt=1&pays=0.06";
     assert_eq!(of(whole), Ok(None));
     assert_eq!(of(&format!("{whole}&patch-open=patch")), Ok(None));
-    assert_eq!(of(&format!("{whole}&patch-open=plain")), Ok(Some(0.0)));
-    assert_eq!(of(&format!("{whole}&patch-open=plain&patch-pays=0.25")), Ok(Some(0.25)));
-    for wrong in ["patch-open=yes", "patch-pays=0.25", "patch-open=patch&patch-pays=0.25", "patch-open=plain&patch-pays=-1", "patch-open=plain&notes=off", "patch-open=plain&gate=off", "patch-open=plain&second=b&second-pays=0.05"] {
+    assert_eq!(of(&format!("{whole}&patch-open=plain")), Ok(Some(u32::MAX)));
+    assert_eq!(of(&format!("{whole}&patch-open=plain&patch-hands=3")), Ok(Some(3)));
+    for wrong in ["patch-open=yes", "patch-hands=3", "patch-open=patch&patch-hands=3", "patch-open=plain&patch-hands=-1", "patch-open=plain&notes=off", "patch-open=plain&gate=off", "patch-open=plain&second=b&second-pays=0.05"] {
         assert!(of(&format!("{whole}&{wrong}")).is_err(), "{wrong}");
     }
     assert!(of("file?salt=1&patch-open=plain").is_err() && of("file?pays=0.06&patch-open=plain").is_err());

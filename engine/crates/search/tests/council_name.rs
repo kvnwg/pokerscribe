@@ -184,7 +184,7 @@ fn a_council_and_a_searcher_open_a_patch_by_its_name() {
     }
     let why = |name: String| search::agents::agent(&name, 0, &Rake::NONE).err().expect("a refusal");
     // The council may start from the file under the patch where it is open. Without a patch there is no such file.
-    let plain = format!("council:{file}&salt=3&home=seat&pays=0.06&credit=7.5&patch-open=plain&patch-pays=0.25");
+    let plain = format!("council:{file}&salt=3&home=seat&pays=0.06&credit=7.5&patch-open=plain&patch-hands=3");
     assert!(search::agents::agent(&format!("{plain}&patch={path}/a.patch"), 0, &Rake::NONE).is_ok());
     assert!(why(plain).contains("patch=PATCH"));
     assert!(why(format!("council:{file}&patch={path}/none.patch&salt=3")).contains("none.patch"));

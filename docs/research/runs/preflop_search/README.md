@@ -743,7 +743,7 @@ No choice here is known to cost more than 2 bb/100 at a group of players. The fi
 ### The switch
 
 - **`patch-open=plain`**, a word of the council's name, off unless named. In a spot where the patch would answer, and only if everybody still in is open by the gate and by the account, the council starts from the plain file's move. Shut, or with an account that is used up, the patch answers as today. The four kinds are asked on top as before.
-- **`patch-pays=X`**: such a hand costs the account X more for each council there may be, and the account must cover it before. Without the word 0.
+- **`patch-hands=N`** (since the cheap look below): in at most N hands of a session against each player. A hand counts once for every council there may be, as the price does. Nothing the player pays brings them back. Without the word there is no limit: that is the free form. (The first version had a second price on the account instead, `patch-pays`. It went before any run: see the next points.)
 - Whoever reads the council from outside (an attacker) or from its chair (the thinker) reads the same thing. Tests: `engine/crates/council/tests/under.rs`, `engine/crates/search/tests/patched.rs` and `council_name.rs`.
 - **What the code says beforehand about its safety.** Our other councils are never open to us. So while one of them is still in, the patch stays, and only the last one against the attacker can change to the plain file. That is good. But the account books a move by what it is worth against the file *with* the patch. A very big raise is a present there, also in a hand in which the plain file answers it. So the account may stay full while somebody takes from us, and a price on top may not stop him.
 
@@ -760,6 +760,42 @@ No choice here is known to cost more than 2 bb/100 at a group of players. The fi
 - **The figure is A times B**, over the hands after he stopped acting. If A alone is under the line, B isn't needed. The chips of the slow sessions stand beside it.
 
 **The cheap look first** (seed 1,320,061): A from 4,000 sessions of 300 hands for each table. If the free form breaks the line by it and by B from a few sessions, that form is out, and questions 1 and 3 aren't played for it.
+
+### The cheap look: the free form is out (05:32 UTC, 27 December, measured)
+
+**In plain words: the hole opens again.** The raiser himself keeps the gate open, and he needn't act weak for one hand.
+
+| The learners of a million hands, frozen, 1,200,000 hands at each quick table | He wins, bb/100 | More than from the mended five |
+| --- | ---: | ---: |
+| Five mended | +6.1 ± 2.2 | |
+| The plain file answers wherever one of us is alone against him (**A**) | +46.9 ± 2.6 | **+40.8 ± 1.6** |
+| Five plain | +121.6 ± 2.8 | +115.5 ± 2.2 |
+
+- **B, with five real councils:** the plain file answered in 71% ± 7%, 74% ± 8%, 67% ± 7% and 63% ± 6% of those spots after 0, 10, 25 and 50 hands of acting (8 sessions each; the run was stopped there, half of its plan, because the answer was plain). A council was open in about 200 of 300 hands.
+- **So he wins about 26 to 30 bb/100 more**, where 5 are allowed. The free form is out.
+- **Why the account doesn't help:** it books his very big raises as presents, because against the patch they are. In these sessions it stayed full on his raises alone. A price can't stop somebody who pays with the very thing that he is after.
+
+### The form that is tested: at most 8 hands against each player
+
+One such hand brings him little: there are 46 of them in 100 hands, and each is worth **0.93 ± 0.04 big blinds** to him (840,000 hands more, same seed, by the kind of raise):
+
+| Before the plain file's answer | Hands | He wins more, big blinds a hand |
+| --- | ---: | ---: |
+| He opens to 5 to 8 big blinds | 320,491 | +1.43 ± 0.04 (the strongest of the four learners +1.65 ± 0.08) |
+| He opens to 3 to 5 | 36,034 | +0.85 ± 0.11 |
+| He raises our re-raise, to 3 times | 33,298 | -3.37 ± 0.27 |
+| All together | 394,179 | +0.93 ± 0.04 |
+
+- **5 bb/100 are 15 big blinds in 300 hands.** Somebody who saves the hands for his best raise gets at most 1.81 for each (1.65 and two errors). 15 / 1.81 = 8.3. So **N = 8**, chosen before any counted hand.
+- **It holds with any number of our bots at the table.** Each hand counts once for every council there may be. One of ours alone has 8 hands against him, two have 4 each, five have 1 each. All together it's never more than 8.
+- **What it leaves at the weak tables** (12 sessions each, practice cards): a formula player meets the change in about 0 of 300 hands, so nothing can be won back there. At the amateurs' tables it happened in 16 hands of 300 and the limit leaves roughly half of them, at the learned players' in 8, and it leaves nearly all.
+
+### How the rule is read for this form (written 06:15 UTC, before the first counted hand)
+
+- **Question 2** (seed 1,320,062, first, because it decides): D, what one such hand is worth to him, from 4,000 fresh sessions at the quick tables; U, how many of them he gets in a session from five real councils with the switch, 16 sessions for each of 0, 10, 25 and 50 hands of acting. The figure is U x D / 3 bb/100, 2 errors counted, not above 5. Beside it, deciding nothing: the chips of the same sessions, the limit of 8 hands with D and with his best raise, for one of our bots alone against him.
+- **Question 1** (seed 1,320,063): as in part 8, two arms, `--pairs 100`, formula 60 tables, amateur 160, learned 120.
+- **Question 3** (seed 1,320,064): five of the outside bot, our bot under the council in the sixth seat, 60 tables of 300 hands, by the forks, the same two arms.
+- If question 2 fails, 1 and 3 aren't played. Every question is read once, when it is whole.
 
 ## Seeds
 
