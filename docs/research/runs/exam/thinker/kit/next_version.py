@@ -25,6 +25,9 @@ SETTINGS = os.path.join(K.HERE, "settings-NEXT.json")
 STREETS = ("before the flop", "flop", "turn", "river")
 WAS = {"five": "FIVE", "big-tree": "D"}         # the exam whose rows say what D's thinking adds to that file
 GUESS, HEAT = "posterior@river", "&anchor=4&floor=0.0001"
+# Hands a table and test (amateur twice as many), by what is in the new version (../NEXT.md, "The sizes"). The guess speaks on last cards where the council is open, so almost only at the weak
+# tables; the leaning search moves everywhere.
+HANDS = {"no": {"strong": 50_000, "weak": 400_000, "alone": 50_000}, "river": {"strong": 200_000, "weak": 200_000, "alone": 50_000}, "every": {"strong": 200_000, "weak": 200_000, "alone": 50_000}}
 # What distance("D") says of D's counted rows (`big-tree`, 26 December 2026; ../RESULTS_D.md prints the same). The rows themselves are too many for the main branch.
 OF_D = {"strong": [4.0605, 0.1457], "strangers": [3.463, 0.1677], "formula": [0.0925, 0.5479], "amateur": [2.4569, 0.5494], "learned": [1.4338, 0.6261]}
 WITHOUT = "today's file with the council and without search"
@@ -80,7 +83,7 @@ def chosen(cfg, base, guess, leaning, mend, known=None, apart=None):
     if mend != "no" and (len(mend) != 64 or set(mend) - set("0123456789abcdef")):
         sys.exit("mend=no, or the sha256 of its file")
     old = cfg["searchers"]["D"]["search"]
-    new = {**{k: v for k, v in cfg["searchers"]["N"].items() if k != "guess"}, "search": words_of(old, leaning), **({"guess": GUESS} if guess == "yes" else {})}
+    new = {**{k: v for k, v in cfg["searchers"]["N"].items() if k != "guess"}, "search": words_of(old, leaning), "hands": HANDS[leaning], **({"guess": GUESS} if guess == "yes" else {})}
     out = {**cfg, "choice": {"base": base, "guess": guess, "leaning": leaning, "mend": "no" if mend == "no" else "yes"}, "file": base, "searchers": {**cfg["searchers"], "N": new},
            "strong": ["copies" if base == "big-tree" else "big-tree", *cfg["strong"][1:]], "patch": None if mend == "no" else "candidate",
            "files": {**cfg["files"], "patch": {**cfg["files"]["patch"], "sha256": None if mend == "no" else mend}},

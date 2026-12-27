@@ -1,7 +1,7 @@
 {
  "about": "The exam after five's (../NEXT.md): today's best bot with every small part that has passed its own test, against today's best, both in one chair. kit.py plays it with EXAM=NEXT, next_version.py reads it, by D's rule and D's limits. What isn't decided yet stands under \"open\"; next_version.py choose writes all of it at once, and kit.py plays no counted hand before.",
  "open": ["base", "guess", "leaning", "mend"],
- "choice": {"base": "five", "guess": "yes", "leaning": "river", "mend": "no", "about": "made up, for the practice"},
+ "choice": {"base": "five", "guess": "yes", "leaning": "no", "mend": "no", "about": "made up, for the practice"},
  "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
  "candidate": "N",
  "rival": "D",
@@ -11,7 +11,7 @@
  "later": ["tries before"],
  "patch": null,
  "patch from": 1.6,
- "searchers": {"about": "D: today's best. N: the new version, written by next_version.py choose. \"guess\": on which streets the search starts from the hands that the council's models give the others. \"hands\": a table and test, amateur twice as many. \"seconds\": core seconds a hand on the slower practice machine, rounded up.", "D": {"search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01"}, "N": {"search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01&anchor=4&floor=0.0001", "guess": "posterior@river", "hands": {"strong": 200000, "weak": 200000, "alone": 50000}, "seconds": {"strong": 0.6, "formula": 0.8, "amateur": 0.8, "learned": 0.8, "alone": 1.5, "fcpa6": 0.6, "wide-t": 2.3, "chips": 0.003, "beside": 0.6, "direct": 0.5}}},
+ "searchers": {"about": "D: today's best. N: the new version, written by next_version.py choose. \"guess\": on which streets the search starts from the hands that the council's models give the others. \"hands\": a table and test, amateur twice as many. \"seconds\": core seconds a hand on the slower practice machine, rounded up.", "D": {"search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01"}, "N": {"search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01", "guess": "posterior@river", "hands": {"strong": 50000, "weak": 400000, "alone": 50000}, "seconds": {"strong": 0.6, "formula": 0.8, "amateur": 0.8, "learned": 0.8, "alone": 1.5, "fcpa6": 0.6, "wide-t": 2.3, "chips": 0.003, "beside": 0.6, "direct": 0.5}}},
  "bad": "amateur",
  "file": "five",
  "his": null,

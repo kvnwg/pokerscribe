@@ -157,6 +157,7 @@ def test_every_choice_is_words_in_the_settings_alone(raw, base, guess, leaning, 
     assert new == f"both:{told}{alone['council']}|over:{search}@blueprint:" + new.split("@blueprint:")[1]
     assert old == f"both:{alone['council']}|over:{D_}&known=0.01@blueprint:" + new.split("@blueprint:")[1]
     assert os.path.expanduser(file) in new and "patch" not in new and "," not in new
+    assert cfg["searchers"]["N"]["hands"] == N.HANDS[leaning] and next(p for p in K.parts(cfg).values() if p["table"] == "amateur")["sessions"] * 300 >= 2 * N.HANDS[leaning]["weak"]
     assert cfg["open"] == [] and cfg["file"] == base and all(p["table"] != base for p in K.parts(cfg).values())      # five copies are called "same" in both cases
     # The attacker knows this very bot, and the check asks today's best against its file without search.
     assert arms(cfg, "attack") == {"both": new} and arms(cfg, "direct")["more"] == f"more:{old} than {alone['council']}"

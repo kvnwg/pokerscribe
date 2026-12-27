@@ -11,7 +11,7 @@
 | Part | In the settings | Its own test | State, 03:30 UTC |
 | --- | --- | --- | --- |
 | **The council's guess** of the others' hands, on the last card | `guess=yes` | +0.24 ± 0.03 at five weak kinds (about +0.13 ± 0.04 at the exam's three), +0.00 ± 0.03 among strong strangers | **Passed, its safety test too** (`claude/cheaper-safety-1`, 03:11 UTC) |
-| **`B`, the leaning search,** on the last card or on every street | `leaning=river` or `every` | +0.31 ± 0.09 over today's rule at the outside bot | Playing, this morning (`claude/anchored-1`). **[A question](#a-question-before-b-goes-in-it-may-lose-at-the-weak-tables)** |
+| **`B`, the leaning search,** on the last card or on every street | `leaning=river` or `every` | +0.31 ± 0.09 over today's rule at the outside bot | **Off until it holds against today's best** under the council: no weak kind 2 errors behind, no attacker wins more (the manager, 03:21 UTC). Playing at `claude/anchored-1`. [Why](#a-question-before-b-goes-in-it-may-lose-at-the-weak-tables) |
 | **`five`'s own mend** for very big raises | `mend=SHA256` | `big-tree`'s was worth +0.11 ± 0.03 among the outside bot | About 05:00 UTC (`claude/trainer-average-1`). If its file can't leave that machine: `mend=no` |
 
 **On the day no code changes:** one command writes the choice and everything that follows from it, a second deals the parts out, and both files are one commit:
@@ -39,24 +39,31 @@ The owner's nine lines for bots that think (`PLAN.md`, "The rule") stand as they
 
 `python3 next_sizes.py`, 10,000 made-up exams a cell. In brackets: how often there is a clear win among strong files / at the weak tables / how often no limit breaks.
 
-**Provisional until the practice hands of this morning are in.** Two things are plain already:
+**Provisional until this morning's practice hands are in:** they say how far one hand is off when both bots sit in one chair, and how many seconds it takes.
 
-- **What is in the bot decides the size.** The guess speaks only on last cards where the council is open: at strong tables it almost never moves, so 50,000 hands are enough there, and the weak tables need 400,000. `B` moves everywhere.
-- **The guess alone is hard to prove.** It is worth about +0.13 at the exam's three weak kinds. Even with 400,000 hands at each weak table (15 hours) it gets its yes about 6 times in 10. With the mend beside it about 9 in 10.
+**`B` is off for now** (the manager, 03:21 UTC). So the first table is the one that counts: 50,000 hands at each strong table, 400,000 at each weak one (`amateur` twice as many), 50,000 in the other seating, about 15 hours on 16 machines.
 
-| In the new version, 50,000 hands at a strong table and 400,000 at a weak one | Worth what the tests said | Half of it | Nothing |
-| --- | --- | --- | --- |
-| The guess | **57** (0 / 66 / 87) | **4** | **0** |
-| The guess and the mend | **89** (5 / 97 / 92) | **17** | **0** |
+| In the new version | Worth what the tests said | Only as sure as those tests are | Half of it | Nothing |
+| --- | --- | --- | --- | --- |
+| **The guess alone** | 57 (0 / 66 / 87) | **52** (1 / 59 / 87) | 4 (0 / 5 / 86) | 0 |
+| The mend alone | 56 (6 / 60 / 91) | **54** (8 / 56 / 91) | 3 (0 / 4 / 89) | 0 |
+| **The guess and the mend** | 89 (5 / 97 / 92) | **82** (7 / 88 / 92) | 17 (0 / 19 / 89) | 0 |
 
-| In the new version, 200,000 hands at every table | Worth what the tests said | Half of it | Nothing |
-| --- | --- | --- | --- |
-| The guess and `B`, if `B` is worth +0.31 everywhere | **93** (69 / 83 / 99) | **12** | **0** |
-| The guess and `B`, if the question below is right | **3** (3 / 0 / 95) | **3** | **0** |
-| All three, `B` worth +0.31 everywhere | **99** (92 / 94 / 99) | **25** | **0** |
-| All three, if the question below is right | **32** (34 / 0 / 95) | **11** | **0** |
+- **The guess alone is a coin toss.** It is worth +0.13 at the exam's three weak kinds, and the error of one test is 0.04. For 8 times in 10 it would take about +0.15 there.
+- **With the mend it is worth playing, if `five`'s mend is as good as `big-tree`'s was.** `five`'s own isn't measured yet. Under the council `big-tree`'s even looked a little behind at `amateur` (-0.60 ± 0.48). If its test says less than about +0.05 at the weak tables, this is a coin toss again.
+- **If only the guess passes, something has to come with it:** about +0.1 at the weak tables or +0.2 among strong files, strangers included. `B` would be such a thing if it holds against today's best.
+- **Why the weak tables get the hands:** the guess speaks only on last cards where the council is open. Among strong files it almost never moves, so 50,000 hands are enough to hold the limits there.
+- **One no in ten is only luck in the other seating.** 100,000 hands there would turn 82 into 87 and cost two more hours. The practice says whether that is needed: both bots play the same cards there, and that may take most of the luck out by itself.
 
-**A bot that is no better never gets a yes, in 10,000 tries.**
+**If `B` comes in,** the sizes change with the choice, by the same command: 200,000 hands at every strong and weak table, about 13 hours.
+
+| In the new version | Worth what the tests said | Only as sure as those tests are | Half of it | Nothing |
+| --- | --- | --- | --- | --- |
+| The guess and `B`, if `B` is worth +0.31 everywhere | 93 (69 / 83 / 99) | **92** | 12 | 0 |
+| All three, `B` worth +0.31 everywhere | 99 (92 / 94 / 99) | **98** | 25 | 0 |
+| The guess and `B`, if it loses at the weak tables as feared below | 3 (3 / 0 / 95) | **16** | 3 | 0 |
+
+**A bot that is no better never got a yes, in 10,000 tries of each.**
 
 ## May `five`'s rows serve again?
 
@@ -69,6 +76,8 @@ The owner's nine lines for bots that think (`PLAN.md`, "The rule") stand as they
 **Is that the same luck twice?** Yes, in one small way, and it can't make a win. If `five` got past a limit by luck, that luck is still in the distance here. A weak kind that truly stands at -2 gets past one exam 2.5 times in 100; with fresh rows it would have to be lucky a second time. But whatever the new parts themselves break is measured fresh, against today's best. Playing the distance again would cost about as much as this whole exam.
 
 ## A question before `B` goes in: it may lose at the weak tables
+
+**Answered by the manager, 03:21 UTC: `B` stays off until `claude/anchored-1` shows that it holds against today's best, `known=0.01` included, under the council.** `river d` and `every d` play at the three weak tables now.
 
 `B` (the leaning search on the last card) was held against the plain file and against the older river search. **What it would replace is another one:** today's best bot already plays the last card by `known=0.01` (`C`'s rule). Both were held against the same older search, on rivers of their own, so one can be taken from the other (`runs/anchored`, `results/judge-known.txt` and `results/choose-ab.txt`; bb/100, no council on top):
 
@@ -87,9 +96,8 @@ The owner's nine lines for bots that think (`PLAN.md`, "The rule") stand as they
 
 ## Questions to the manager. Nothing is built on them
 
-1. **`B` at the weak tables** (above).
-2. **The mend sits in the new version alone.** In `D`'s exam the thinking had to win by itself. Here a good mend could carry a `B` that does a little harm, about 0.1 at the most, because the mend isn't worth more. The page prints the lead by street, and the mend speaks before the flop alone, so it would be seen, but no line of the rule asks for it. Is seeing it enough?
-3. **The error of 0.09 "on one machine" came from another ruler:** the truth test, which works every last card out over all hands of both. The exam plays hands on, so its error at that table is larger (the sizes count with that).
+1. **The mend sits in the new version alone.** In `D`'s exam the thinking had to win by itself. Here a good mend could carry a `B` that does a little harm, about 0.1 at the most, because the mend isn't worth more. The page prints the lead by street, and the mend speaks before the flop alone, so it would be seen, but no line of the rule asks for it. Is seeing it enough?
+2. **The error of 0.09 "on one machine" came from another ruler:** the truth test, which works every last card out over all hands of both. The exam plays hands on, so its error at that table is larger (the sizes count with that).
 
 ## What it could cost us (quality safeguard 1)
 

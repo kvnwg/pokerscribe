@@ -9,7 +9,7 @@ import random
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit"))
-from next_version import OF_D       # noqa: E402
+from next_version import HANDS, OF_D       # noqa: E402
 
 STRONG, WEAK = ("big-tree", "small", "second", "bot"), ("formula", "amateur", "learned")
 TABLES, TWICE, CORES = (*STRONG, *WEAK), {"amateur": 2}, 64         # sixteen machines
@@ -22,6 +22,8 @@ row = lambda *v: dict(zip(TABLES, v))
 # card, at the outside bot, taken for every table. leaning, feared: from two tests on rivers of their own, a quarter of it at the weak tables, where the council plays most last cards (NEXT.md).
 WORTH = {"guess": row(0, 0, 0, 0, 0.13, 0.24, 0.03), "mend": row(0, 0.11, 0.11, 0.11, -0.02, 0.07, 0.25), "leaning, hoped": row(*[0.31] * 7),
          "leaning, feared": row(2.69, -0.29, 0.01, 0.31, -0.19, -0.59, -0.15)}
+# How sure those tests are: one standard error at the strong tables, formula, amateur, learned. "As sure as the tests" below draws what a part is truly worth from this.
+SURE = {"guess": row(*[0.03] * 4, 0.07, 0.08, 0.02), "mend": row(0.01, 0.03, 0.03, 0.03, 0.01, 0.05, 0.10), "leaning, hoped": row(*[0.09] * 7), "leaning, feared": row(0.37, 0.30, 0.2, 0.09, 0.11, 0.14, 0.18)}
 # How far one dealt hand is off, in big blinds. guess and mend: the errors of their own tests, times the root of their hands (the guess's at the weak tables: what it did on the turn, the only one
 # of its rows that was played by the exam's way). leaning: SEE NEXT.md, practice hands, times 1.33, because a short practice misses the rare big pots that make most of the noise.
 LEANING = row(0.8, 0.8, 0.8, 0.8, 0.8, 1.06, 0.8)
@@ -29,7 +31,8 @@ SPREAD = {"guess": row(0.07, 0.07, 0.07, 0.07, 0.6, 0.47, 0.3), "mend": row(0.05
 ALONE = 1.5             # the other seating is two counts, as before: D's own rows
 SECONDS = {"strong": 0.6, "weak": 0.8, "alone": 1.2}
 FIXED = 100_000 * 0.46 / 3600 + 80_000 * 2.08 / 3600 + 12           # core hours: the two attackers, and the exam's look at itself with what stands beside it
-COMBOS = (("guess",), ("mend",), ("guess", "mend"), ("guess", "leaning, hoped"), ("guess", "leaning, feared"), ("guess", "leaning, hoped", "mend"), ("guess", "leaning, feared", "mend"))
+WITHOUT = (("guess",), ("mend",), ("guess", "mend"))
+WITH = (("guess", "leaning, hoped"), ("guess", "leaning, feared"), ("guess", "leaning, hoped", "mend"), ("guess", "leaning, feared", "mend"))
 
 
 def table_error(parts, t, hands):
@@ -37,10 +40,13 @@ def table_error(parts, t, hands):
 
 
 def chance(parts, hands, share, n=10000, seed=7):
-    """How often a bot whose parts are worth ``share`` of what their tests said gets through, and by what. The attackers aren't in it: both win far less from a bot that thinks than from its file."""
-    rng, se, true = random.Random(seed), {t: table_error(parts, t, hands) for t in TABLES}, {t: share * sum(WORTH[p][t] for p in parts) for t in TABLES}
-    alone, lead, count = 100 * ALONE / math.sqrt(hands["alone"] * 8), sum(true[t] for t in STRONG) / 4, dict.fromkeys(("passes", "strong", "weak", "holds"), 0)
+    """How often a bot whose parts are worth ``share`` of what their tests said gets through, and by what. ``share`` None: what they are worth is drawn anew each time, as sure as those tests are. The attackers aren't in it: both win far less from a bot that thinks than from its file."""
+    rng, se = random.Random(seed), {t: table_error(parts, t, hands) for t in TABLES}
+    said, sure = {t: sum(WORTH[p][t] for p in parts) for t in TABLES}, {t: math.hypot(*(SURE[p][t] for p in parts)) for t in TABLES}
+    alone, count = 100 * ALONE / math.sqrt(hands["alone"] * 8), dict.fromkeys(("passes", "strong", "weak", "holds"), 0)
     for _ in range(n):
+        true = {t: rng.gauss(said[t], sure[t]) if share is None else share * said[t] for t in TABLES}
+        lead = sum(true[t] for t in STRONG) / 4
         x = {(t, k): rng.gauss(true[t], se[t]) for t in TABLES for k in (1, 2)}
         m = lambda of, tests=(1, 2): sum(x[t, k] for t in of for k in tests) / len(of) / len(tests)
         e = lambda of, tests=(1, 2): math.sqrt(sum(se[t] ** 2 for t in of) / len(tests)) / len(of)
@@ -62,15 +68,15 @@ def hours(hands):
 
 
 def main(sizes):
-    for s in sizes:
+    for s, combos in sizes:
         print(f"\n**{s['strong']:,} at each strong table, {s['weak']:,} at each weak one (amateur twice), {s['alone']:,} in the other seating: {hours(s):.1f} hours on 16 machines**\n\n"
-              "| In the new version | Error in one test: strong / weak | Worth what the tests said | Half of it | Nothing |\n| --- | --- | --- | --- | --- |")
-        for parts in COMBOS:
+              "| In the new version | Error in one test: strong / weak | Worth what the tests said | As sure as the tests | Half of it | Nothing |\n| --- | --- | --- | --- | --- | --- |")
+        for parts in combos:
             of = lambda q: math.sqrt(sum(table_error(parts, t, s) ** 2 for t in q)) / len(q)
-            cells = [chance(parts, s, share) for share in (1.0, 0.5, 0.0)]
+            cells = [chance(parts, s, share) for share in (1.0, None, 0.5, 0.0)]
             print(f"| {' + '.join(parts)} | {of(STRONG):.3f} / {of(WEAK):.3f} | " + " | ".join(f"**{c['passes']:.0f}** ({c['strong']:.0f} / {c['weak']:.0f} / {c['holds']:.0f})" for c in cells) + " |")
 
 
 if __name__ == "__main__":
-    size = lambda s, w, a: {"strong": s, "weak": w, "alone": a}
-    main([size(*x) for x in ((200_000, 200_000, 50_000), (100_000, 300_000, 50_000), (50_000, 400_000, 50_000), (300_000, 100_000, 50_000))])
+    main([(HANDS["no"], WITHOUT), ({"strong": 100_000, "weak": 300_000, "alone": 50_000}, WITHOUT), ({"strong": 50_000, "weak": 400_000, "alone": 100_000}, WITHOUT), (HANDS["river"], WITH)])
+    print("\nA lead gets through one test at 2.5 errors. To get through both as often as not it has to be worth 3.05 errors of one test, for 8 times in 10 it takes 3.75.")
