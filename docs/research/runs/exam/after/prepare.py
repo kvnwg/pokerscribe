@@ -38,7 +38,7 @@ from tools.exam import make_config as MC  # noqa: E402
 from tools.exam import steps as S  # noqa: E402
 
 # The run that keeps each file in the bucket.
-RUNS = {"r-plus": "six-lean-1", "r4": "six-lean-1", "big-tree": "hands-file-2", "second": "stranger2", "stranger": "exam-trial-1"}
+RUNS = {"r-plus": "six-lean-1", "r4": "six-lean-1", "big-tree": "hands-file-2", "five": "one-tree-1", "second": "stranger2", "stranger": "exam-trial-1"}
 START = 14          # minutes, if steps.json names none, until the first step can play: the machine, the files, the build (the third exam: 15 with 6 more GB)
 END = 3             # and from the last step until the machine is gone
 PRICE = 1.53        # dollars an hour, as the third exam's machine cost with everything
@@ -80,8 +80,9 @@ def files(more=()) -> Dict[str, dict]:
     with open(MC.SECOND, encoding="utf-8") as f:
         second = json.load(f)
     ours = {**MC.our_files(), "second": {**{k: second[k] for k in ("file", "bytes", "sha256")}, "cards": "second", "read": MC.READ}}
-    return {**{n: {**(recorded(n, x, ours) if "record" in x else {k: x[k] for k in ("file", "bytes", "sha256")}), "cards": x["cards"], "read": MC.READ}
-               for n, x in load("steps.json").get("files", {}).items() if n in more}, **ours}
+    named = {n: {**(recorded(n, x, ours) if "record" in x else {k: x[k] for k in ("file", "bytes", "sha256")}), "cards": x["cards"], "read": MC.READ}
+             for n, x in load("steps.json").get("files", {}).items() if n in more}
+    return {**named, **{n: f for n, f in ours.items() if n not in named}}       # a file that the job names itself is the one on its own page
 
 
 def recorded(name: str, x: dict, ours: Dict[str, dict]) -> dict:

@@ -10,10 +10,11 @@ import pytest
 
 from tools.exam import b0
 from tools.exam import job as J
-from tools.exam import make_config as MC
+from tools.exam import make_config
 from tools.exam import read as R
 from tools.exam.tests import made_up as M
 
+MC = make_config.as_of("fourth")         # big-tree was our best file that day, and these are that exam's pages
 FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "fourth")
 TODAY, NEW = "big-tree-council", MC.NEW
 STAND_IN = MC.todays_council()["options"].replace("pays=0.06", "pays=0.15") + "&agree=off&bluffs=off"
