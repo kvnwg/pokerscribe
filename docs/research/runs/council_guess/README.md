@@ -89,6 +89,14 @@ The three lines of `FOOLED.md` hold for both too: at most +0.29 and +0.07 bb/100
 | `gut` | 0.144 | 0.141 |
 | `folk` | 0.092 | 0.090 |
 
+**How an exam names it:** the name of today's thinking bot, with one word more right behind `both:`, on the engine of `d2c4cd9fd` or later:
+
+```text
+both:hands=posterior@river:council:FILE&...&pays=0.06&credit=7.5|over:streets=flop+turn+river&...&known=0.01@blueprint:FILE
+```
+
+The other idea that was tried for the same place, B (`../anchored/README.md` on `claude/anchored-1`), fell behind at the weak tables under the council on 27 December. So nothing competes with this word there.
+
 ## The question
 
 | | On rivers of two, under today's council |
