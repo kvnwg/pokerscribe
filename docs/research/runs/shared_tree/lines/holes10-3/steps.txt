@@ -2,3 +2,5 @@
 2026-12-27T21:49:04Z stopped long_holes.sh (5733), it goes on at the end
 2026-12-27T21:58:58Z seat 1 against k200-25 done, 181152355 rounds
 2026-12-27T22:11:06Z seat 1 against flopturn-100 done, 213420752 rounds
+2026-12-27T22:17:43Z seat 3 against k200-25 done, 181152355 rounds
+2026-12-27T22:25:20Z seat 3 against flopturn-100 done, 213420752 rounds
