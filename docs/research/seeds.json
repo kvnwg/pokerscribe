@@ -707,7 +707,7 @@
       "name": "exam-judging",
       "milestone": "later",
       "seeds": [1316701, 1316800],
-      "use": "The new exam, judging range: the tables and deals that judge a version. Never used to choose a setting. Each use is one line of the exam's ledger. Registered before any of them is used. 1,316,800 is left out for good: on 24 Dec 2026 a check of the outside bot's file reader dealt random hands on it by mistake (docs/research/runs/outside_bot/READER.md); no version of ours played.",
+      "use": "The new exam, judging range: the tables and deals that judge a version. Never used to choose a setting. Each use is one line of the exam's ledger. Registered before any of them is used. 1,316,800 is left out for good: on 24 Dec 2026 a check of the outside bot's file reader dealt random hands on it by mistake (docs/research/runs/outside_bot/READER.md); no version of ours played. 1,316,733 (test 1), 1,316,734 (test 2) and 1,316,735 (the attackers and BR6) are the fifth exam's (docs/research/runs/exam/fifth/PLAN.md), registered on 27 Dec 2026 before any of them was used; 1,316,725 to 1,316,732 are kept for the exams of the bots that think. Nobody opens the three before the exam.",
       "registered_in": "engine/crates/arena/README.md",
       "date": "2026-12-23"
     },
@@ -1426,7 +1426,7 @@
       "name": "long-training",
       "milestone": "later",
       "seeds": [1320101, 1320120],
-      "use": "The plan of one longer full-size training of `five`'s tree (docs/research/runs/next_tree/long_training/PLAN.md, nothing launched): 1,320,101 the training, 102 to 105 its matches, 106 the attacker's deals, 107 the attacker's with other bets, 108 and 109 a dry run, never counted; the rest held. Moved from 1,320,081 to 100 on 27 December, which belong to somebody else: only the dry run of that day had played there (088 and 089, never counted).",
+      "use": "One longer full-size training of `five`'s tree (docs/research/runs/next_tree/long_training/PLAN.md, launched on 27 December 2026, 22:43 UTC): 1,320,101 the training, 102 to 105 its matches, 106 the attacker's deals, 107 the attacker's with other bets, 108 and 109 a dry run, never counted; the rest held. Moved from 1,320,081 to 100 on 27 December, which belong to somebody else: only the dry run of that day had played there (088 and 089, never counted).",
       "registered_in": "docs/research/runs/next_tree/long_training/PLAN.md",
       "date": "2026-12-27"
     },
@@ -1436,6 +1436,14 @@
       "seeds": [1320121, 1320125],
       "use": "The direct test of `five` after 204, 409 and 818 million rounds (docs/research/runs/next_tree/long_training/DIRECT.md): 1,320,121 the draws of the figure in direct/figure.py; the rest held. The games themselves are on 1,316,680 of `exam-tuning`, because the exam's program takes no seeds but the exam's own.",
       "registered_in": "docs/research/runs/next_tree/long_training/DIRECT.md",
+      "date": "2026-12-27"
+    },
+    {
+      "name": "lab-holes",
+      "milestone": "later",
+      "seeds": [1320126, 1320140],
+      "use": "Do finer cards or more practice open a hole? BR6 and LBR6-wide-T on the lab's small files (docs/research/runs/shared_tree/LONG.md, \"Holes and finer cards\", $0): 1,320,125 plus the set's number, 1,320,126 to 133, for BR6's training and its hands; the rest for wide-T and trials.",
+      "registered_in": "docs/research/runs/shared_tree/LONG.md",
       "date": "2026-12-27"
     }
   ]

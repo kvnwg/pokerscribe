@@ -166,3 +166,97 @@ SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_prac
 - **A Spot machine can be taken away.** In 7 hours that is likelier than in 2. The training goes on from its last save, so it costs minutes and not the run. The check for holes can't go on from half.
 - **The discounts have to grow with it:** the trainer gives early rounds less weight, for `five` in the first 260 million (32%). Four times as long that is about 1.04 billion, more than all of `five`'s training. In the lab it is 27% of the told length, 27 of 100 million.
 - **A cheaper middle way** would be twice as long: about $6 to $7 for the training. The table with each doubling will say what it gives up.
+
+## Holes and finer cards
+
+**Written on 27 December 2026 at 21:07 UTC, before BR6 or wide-T had met one of these files.** Asked by the manager at 21:03 UTC, $0. The reader of the big training's plan found the gap: nobody ever asked whether finer cards or more practice open a hole. **ANSWER, provisional (22:40 UTC, five machines): HELPS. The robber wins 2.99 ± 0.35 bb/100 less from the finer file with four times the practice than from the stand-in for `five`, and less in every one of the six seats.** The room was +0.63 more. It is read once more when the machines have all six seats each. A first look at 21:41 UTC gave no word, because the robber was too weak (both below).
+
+**Like you're five.** There is a robber who may study our bot's book for a long time and then plays only against that book. From our best bot's book he wins 5.55, and the exam allows 6.18. The next book will have more drawers and more practice. Does the robber win more from it? We ask on the small copies first, because the big one costs money.
+
+**What is at stake.** In `five`'s check BR6 won 5.55 ± 0.54 from it and 1.18 from R+, and 5 more than from R+ are allowed. So the next file has room for +0.63 bb/100, **which is +11% of what BR6 wins from `five`.** If nothing changed at all, a second reading would still be refused about 1 time in 5, because a reading has an error of its own.
+
+**What plays, on the files of the sets above:**
+
+- **BR6** as in `five`'s check: the same program (`blueprint respond`), learning in the file's own tree with the file's own cards, the same discounts, and **as many rounds for each number that it learns** (0.615; 7.46 billion rounds for 12.14 billion numbers there). That is 109 million rounds against 200 groups and 128 million against finer cards, about 8 and 10 minutes on a machine that does nothing else (the first took 7 minutes 35 seconds, 21:08 to 21:15 UTC). By rounds a decision, counted with a copy for each line as BR6 learns them, it comes to the same. 24 million hands value each answer.
+- **LBR6-wide-T**, 22,000 deals, the same for all files and sets.
+- **Four files a set:** `k200` after 25 million (the stand-in for `five`) and `flopturn` after 100 million first, then `k200` after 100 and `flopturn` after 25.
+
+**The figure:** what BR6 wins from `flopturn` after 100 million, over what it wins from `k200` after 25 million, less one: a share, with its error. A share and not a difference, because BR6 wins far more from small files than from big ones. The difference stands beside it. The error holds the hands', a guess of 5 points for the luck of one pair of trainings, and from three sets on the spread between the sets if that is larger.
+
+**The rule:**
+
+| The word | When |
+| --- | --- |
+| **STOP** for the paid training | The figure is **+11% or more**. Then the full-size file would be refused more often than not |
+| **HELPS** | The figure is under zero, its upper end (two errors) is under +11%, **and** the cards alone (`flopturn` less `k200`, both after 100 million) are under +11% too |
+| **WARNING** | Everything between |
+
+- **If BR6 wins under 3 bb/100 from a base** (`k200` after 25 or after 100 million), a share of it means nothing. Then the plain differences count in all three lines of the table, with +0.63 bb/100 in the place of +11%. *(Added at 21:12 UTC, before the first row was there: in the trial, with a two-hundredth of the rounds, BR6 lost.)*
+- **Why the cards alone count too:** if `five` stands further along than our 25 million, practice won't help it as much as it helps here, and the cards' own effect is what is left.
+- **wide-T** gives no word of STOP: `five` stood 131 under R+ there, and 20 more are allowed. If it wins 20 more or worse from the later finer file, that is a WARNING.
+- **When it is read:** once from set 1 alone, as soon as BR6 is through with its four files (about 22:15 UTC). That word is **provisional.** Then once more from all sets that are in, at least three, and that word counts.
+
+### The first look (set 1, read at 21:41 UTC): no word
+
+**The robber loses to all four books. A robber who loses has found no hole, so he can't tell us which book has more of them.** bb/100, one seat, hands' error only:
+
+| BR6 wins from | 109 or 128 million rounds | A tenth of that (trial seed, 12 million hands) |
+| --- | --- | --- |
+| `k200` after 25 million, the stand-in for `five` | **-6.81 ± 0.20** | -22.36 ± 0.33 |
+| `flopturn` after 100 million | **-9.27 ± 0.19** | -21.74 ± 0.31 |
+| `k200` after 100 million | -6.89 ± 0.21 | |
+| `flopturn` after 25 million | -8.83 ± 0.20 | |
+
+- **By the letter of the rule above the word would be HELPS** (-2.46 ± 0.28 for THE FIGURE, -2.38 ± 0.28 for the cards alone). **I don't give it.** Whoever plays the file's own moves against the file wins 0. BR6 stands under that, so its figure is mostly what it hasn't learned yet, above all in the two blinds (-33 and -63). A file with finer cards also gives it more to learn.
+- **The mistake was mine, in the number of rounds.** I matched the rounds for each number that it learns, and in a small tree a round visits fewer places. Counted by game states for each place that it ever met, BR6 had 670 here and 4,705 in `five`'s check: **seven times less.** The sentence above, "it comes to the same", is wrong.
+- **What can be said:** practice alone changes nothing in it (-0.08 ± 0.29 with 200 groups). And the finer file's lead didn't shrink while BR6 learned, it grew from +0.62 ± 0.45 to -2.46 ± 0.28. That speaks for finer cards, but it is no proof.
+
+### The second look: ten times the rounds
+
+**Written at 21:48 UTC, before one of its rows was there** (the first look and its tenth were known).
+
+- **BR6 with ten times the rounds,** 1.09 billion against `k200` after 25 million and 1.28 billion against `flopturn` after 100 million, everything else as before. From a tenth to the whole it rose by 15.6. With another ten times I expect it a little above zero, a guess. By states for each place met it is then about as strong as in `five`'s check.
+- **One seat at a time** (`--seat`), a sixth of the rounds and 4 million hands for each. The six seats never learn from each other, so it is the same training cut in six. Several machines share it, each with its own set, and begin with other seats: **sets 1, 3, 5 and 6 have all six after two seats each.** Then each goes on to all six.
+- **The figure:** what BR6 wins from `flopturn-100` less what it wins from `k200-25`, the mean of the six seats, each the mean of the sets that have it. In the error: the hands and 0.28 for the trainings' luck (the 5 points from above).
+- **No word at all** if BR6 doesn't win from `k200-25` by two errors.
+- **STOP:** +0.63 bb/100 or more, or, if BR6 wins 3 or more from `k200-25`, +11% of that or more. **HELPS:** under zero, and its upper end (two errors) under that room. **WARNING:** between.
+- **Read** as soon as all six seats are there from any machines (provisional), and once more when the sets that play have all six.
+- **The cards alone** (`k200` after 100 million) don't play again: practice alone changed nothing in the first look.
+
+**Read at 22:40 UTC, as soon as all six seats were there (sets 1, 2, 3, 5 and 6): HELPS, provisional.**
+
+| BR6 in the seat | Sets | Wins from `k200-25` | From `flopturn-100` | Less |
+| --- | --- | --- | --- | --- |
+| Button | 2, 5 | +29.87 ± 0.39 | +26.23 ± 0.36 | -3.64 ± 0.53 |
+| Small blind | 3, 6 | -25.38 ± 0.36 | -27.37 ± 0.35 | -1.99 ± 0.50 |
+| Big blind | 1, 5 | -47.05 ± 0.47 | -50.61 ± 0.45 | -3.56 ± 0.65 |
+| First to act | 2, 3 | +15.50 ± 0.30 | +12.90 ± 0.27 | -2.60 ± 0.40 |
+| Second | 1 | +18.46 ± 0.46 | +16.27 ± 0.41 | -2.19 ± 0.61 |
+| Third | 2, 6 | +23.05 ± 0.35 | +19.07 ± 0.32 | -3.98 ± 0.47 |
+| **All six** | | **+2.41 ± 0.16** | **-0.58 ± 0.15** | **-2.99 ± 0.35** |
+
+- **This time the robber is strong enough for a word.** He wins from the stand-in, and he had 3,958 and 3,638 states for each place met, against 4,705 in `five`'s check and 4,119 in `big-tree`'s.
+- **The gap didn't close while he learned:** +0.62 after a tenth of the first look's rounds, -2.46 after all of them, -2.99 now.
+- **He still doesn't win from the finer file** (-0.58). So this is what the exam's robber would find, not all that a perfect one could. He also has more to learn against finer cards, here as in the exam.
+
+`long_holes10.sh` plays, `long_holes.py ten` reads. Seeds as in the first look, 1,320,125 plus the set's number.
+
+```
+git -C ~/long-practice fetch -q origin claude/shared-tree-1 && git -C ~/long-practice checkout -q --detach FETCH_HEAD
+SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_holes10.sh > ~/lab-holes10.txt 2>&1 < /dev/null &
+```
+
+It stops `long_holes.sh` on that machine (now in wide-T) and starts it again at the end.
+
+**What it can't say.** The small tree has no shared lines, and `five`'s has. BR6 at full size knows every line by itself, so sharing can open a hole that this test never sees. And that a share carries over from the small tree to the big one is an assumption.
+
+**The command, for a machine that still holds its set** (the same number as above; it needs `~/long-practice-lab` as the set left it, 3 GB of memory; BR6 about 35 minutes for its four files, wide-T about two hours more by an estimate; the word needs BR6 only):
+
+```
+git -C ~/long-practice fetch -q origin claude/shared-tree-1 && git -C ~/long-practice checkout -q --detach FETCH_HEAD
+SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_holes.sh > ~/lab-holes.txt 2>&1 < /dev/null &
+```
+
+The rows are pushed unread by the program, folder `lines/holes-3/` for set 3, on the branch checked out in `/home/user/pokerscribe`. First lines: "LAB HOLES, set 3: BR6 against all files WHOLE, unread" is what the reading needs.
+
+**Seeds:** 1,320,126 to 1,320,140, registered as `lab-holes`. BR6 in set n: 1,320,125 plus n. wide-T's deals: 1,320,135 everywhere. Trials that never count: 1,320,140.

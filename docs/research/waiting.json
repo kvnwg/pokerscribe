@@ -764,21 +764,31 @@
    "name": "the-longer-training",
    "worth": "big",
    "what": "The next full-size file: `five`'s tree, four times as long, with finer card groups (1,000 / 550 / 200)",
-   "figure": "the direct test and the lab together: +0.58 ± 0.08 over `five` among strangers, 0.66 to pass the rented exam, about 0.48 with the check for holes; about $12, cap $17, 7 hours. The owner's yes is of 27 December, 21:05 UTC",
+   "figure": "launched on 27 December, 22:43 UTC, on the owner's yes of 21:05 UTC, after the lab's word that BR6 wins less from finer cards (-2.99 ± 0.35); expected +0.58 ± 0.08 over `five` among strangers, 0.66 to pass the rented exam, about 0.48 with the check for holes; about $12, cap $17, 7 hours",
    "where": "docs/research/runs/next_tree/long_training/PLAN.md",
    "state": "running",
    "waits_for": [],
-   "who": "the manager: the lab's word on holes with finer cards, then the owner's Mac on its charger"
+   "who": "the manager: it runs until about 05:50 UTC on 28 December"
   },
   {
    "name": "the-fifth-exam",
    "worth": "big",
    "what": "The rented exam of that file, alone and with the council, against `five`",
-   "figure": "about $4, cap $4.50, three hours; its kit is being prepared while the training waits",
-   "where": "docs/research/runs/exam/fifth/ on claude/exam-four-1",
+   "figure": "about $4.30, cap $5.00, 169 minutes; its kit is ready and its small whole run passed. The new file's page is filled from the training's own record when that is done",
+   "where": "docs/research/runs/exam/fifth/LAUNCH.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/exam-four-1"
+   "who": "the manager: right after the training"
+  },
+  {
+   "name": "the-check-for-holes-with-finer-cards",
+   "worth": "big",
+   "what": "BR6 in the new file's own tree, with its finer cards",
+   "figure": "cap $10.50, on the owner's yes of 27 December, 21:05 UTC, only if the file passes its exam and an independent reader has checked this step; `five` stood at 4.37 of 5 allowed",
+   "where": "docs/research/runs/next_tree/long_training/holes/ on claude/next-tree-1",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/next-tree-1 prepares it while the training runs"
   },
   {
    "name": "mend-only-for-the-biggest-raises",

@@ -31,6 +31,7 @@ PRACTICE = {"seed": 1317850, "tables": 12, "block": 4, "clear": -1000.0}
 # The outside bot's 28 GB don't fit into a free container's memory, so its tables are the slow ones here.
 SESSIONS = {MC.BEST: {"strong": 1500, "weak": 1800, "turned": 1500, "bot": 60}, MC.NEW: {"strong": 32, "weak": 48, "turned": 8, "bot": 8}}
 DEALS = {"fcpa6": 2000, "wide-t": 100}
+ON = "mwi.bps"              # the file that stands in for our best one, with ten card groups
 OWN = "k200-flopturn"       # any row of tools/full_size/finer.py: the real config then has a file with card tables of its own
 
 
@@ -44,7 +45,7 @@ def config(folder: str, engine: str = "", newer: str = "", council: bool = True)
     for n in ("half", "again", "two"):
         del cfg["rows"][n], cfg["agents"][n]
     del cfg["files"]["half"], cfg["files"]["two"]
-    for n, f in {on: "mwi.bps", **({"newer": newer} if newer else {})}.items():
+    for n, f in {on: ON, **({"newer": newer} if newer else {})}.items():
         path = os.path.join(folder, f)
         cfg["files"][n] = {"file": f, "bytes": os.path.getsize(path), "sha256": MC.sha256_of(path), "cards": own if own and n != on else "k10", "read": MC.READ_NOW}
     if own:
