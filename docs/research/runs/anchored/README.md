@@ -147,7 +147,28 @@ Heat 4 of B against today's search on the same rivers: +1.11 ± 0.14 at the outs
 
 B wins **0.31 ± 0.09 more than C** on the same rivers. C's own verdict stays as it was read on its own seed (+0.88 ± 0.10): it isn't judged a second time by these hands. A yes for B still needs the five other tables and both attackers.
 
-## B on every street (the plan, written on 27 December at 03:00 UTC, before any counted hand)
+## B on every street: no (read once, 27 December, 06:19 UTC, when all 280,000 hands were there)
+
+In very plain words: thinking B's way is good on the last card and bad before it. B pays for every step away from the book. Before the last card the pots are small, so a step seldom seems worth its price, and B stays too close to the book. The way our best bot thinks there today is better.
+
+**B on the flop and the turn loses 1.26 ± 0.27 against `known=0.01` there,** with B on the river in both bots and the best bot's council on both. The rule asked for at least 2.5 errors ahead; it is 4.6 behind.
+
+| `every` more than `river`, among five of the outside bot | bb/100 |
+| --- | --- |
+| **Everything** | **-1.26 ± 0.27** |
+| Moves on the flop | -0.42 ± 0.07 |
+| Moves on the turn | -0.82 ± 0.11 |
+| Moves on the river (the same way to think, other hands come there) | -0.01 ± 0.24 |
+| First half of the sessions, second half (two machines) | -1.52 ± 0.38, -1.00 ± 0.38 |
+| Chips on the same hands, a check | +3.0 ± 4.3 |
+
+- **So `river` counts from here on:** B on the river alone, with today's rule on the flop and the turn, is read against today's best bot at the three weak tables and against both attackers (lines 2 and 3 below). **`every d` is no longer needed at the weak tables,** and its rows there stay unopened. For the attackers `every` was played in one
+  run with the others and isn't read either.
+- The loss is on both streets that B was new on, so it isn't luck on the river. Why it loses there is a guess: 4 big blinds of price suit river pots. A price that grows with the pot, or a small one before the river, wasn't tried. The plan said no new heat, and that stands.
+- The error is larger than practice said (0.27, not 0.15 to 0.2): a few big pots make most of it. It doesn't matter here. For the weak tables the spread is looked at again, alone.
+- Rows: `every/anchored-1/` here (sessions 0 to 6,999) and `docs/research/runs/anchored/every/pluribus-yardstick-1/` on that machine's branch (7,000 to 13,999). Print: `results/every-outside.txt`.
+
+### The plan (written on 27 December at 03:00 UTC, before any counted hand)
 
 In very plain words: B is good on the last card. Our best bot also thinks on the two streets before it, and there it still thinks the older way. Should it think B's way there too?
 
