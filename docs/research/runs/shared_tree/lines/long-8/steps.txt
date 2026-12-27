@@ -1,0 +1,10 @@
+2026-12-27T12:33:45Z set 8 starts: 4 cores, 15 GB, 50G of disk free
+2026-12-27T12:33:45Z build the trainer
+2026-12-27T12:35:00Z build the players
+2026-12-27T12:38:34Z found the card tables k200: /root/search-road/k200
+2026-12-27T12:38:34Z not here: flopturn, k60s, lean, third, b
+2026-12-27T12:38:34Z card tables flopturn
+2026-12-27T12:47:24Z card tables k60s
+2026-12-27T12:50:03Z train the stranger lean
+2026-12-27T13:02:23Z train the stranger third
+2026-12-27T13:17:00Z no outside bot here: this set plays the other two strangers only (LONG.md, the rule)
