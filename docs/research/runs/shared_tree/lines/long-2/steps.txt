@@ -23,3 +23,7 @@
 2026-12-27T16:32:01Z amateur-through-2.jsonl done, 33 s
 2026-12-27T16:32:39Z learned-through-2.jsonl done, 38 s
 2026-12-27T16:32:39Z set 2 is whole through 100 million rounds
+2026-12-27T16:42:27Z fcpa6 against k200-25 done
+2026-12-27T16:52:09Z fcpa6 against flopturn-100 done
+2026-12-27T17:01:03Z fcpa6 against k200-100 done
+2026-12-27T17:09:48Z fcpa6 against flopturn-25 done
