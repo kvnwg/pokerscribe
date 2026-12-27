@@ -12,9 +12,9 @@ An assistant made a poker bot in two hours, without looking at ours. It is about
 - **The catch we look for first:** a thief who has read the bot's whole book and knows what it does with every hand. Our own file alone loses about 40 to him with ordinary bets and about 320 with any bets.
 - **What we found:** the catch is real. The thief takes about 100 with ordinary bets, two and a half times as much as from ours, and more practice doesn't help. What it does better against weak players it learned in its practice, because now and then somebody at the practice table played loosely on purpose. Without them nothing is left of its lead. A smaller help is that it never makes a move it would make only rarely. Neither goes into our bot as it is, because both open the door wider for the thief.
 
-## The answer (27 December, 02:36 UTC)
+## The answer (27 December, 14:06 UTC)
 
-Complete for questions 1 to 4. Not played: the quick bot among real strangers (question 5), and the trained attacker against the quick bot itself (`learned-again`). Neither can change a line of this table.
+All five questions are answered. Among five of the outside bot the two-hour bot and our file alone are level as far as we can see (+0.72 ± 0.51, part 6). Two side parts of the plan weren't played, and I wouldn't play them, because the recipe is out anyway: the trained attacker against the quick bot itself (`learned-again`), and the attackers against it with moves under 10% dropped.
 
 | What it has | Should our bot take it? | Why |
 |---|---|---|
@@ -155,6 +155,19 @@ By the plan's rule, against the mean of the two unchanged ones:
 - **Not known:** what the loose seats bring without rule 4 (every bot here had both), and whether it is their calling before the flop. In this bot's practice nobody else is ever the first to limp, except the small blind.
 - **How sure are the errors?** The rule takes the two comparisons as independent, and they share a bot. Worked out session by session the errors are 0.62 and 0.61 at the weak tables, 1.95 and 2.03 for `fcpa6`. No verdict changes.
 - 0 illegal moves. The rule stood on the page for all tests, but in `read.py` only for the weak tables; the rest was added and pushed before a row was opened (`178d619fe`). To read it again: `python3 -I programs/read.py rows/*`.
+
+**6. Among real strangers: level, as far as 3.6 million hands can tell (27 December, 14:05 UTC; read once).** Alone among five of the outside bot's file, the same 12,000 sessions for both:
+
+| | bb/100 |
+|---|---:|
+| the two-hour bot, sealed | -0.55 ± 0.49 |
+| our file alone, `big-tree` | -1.27 ± 0.50 |
+| **the difference** | **+0.72 ± 0.51, not clear** (2.5 errors are asked for, it is 1.4) |
+
+- So it isn't shown to be better or worse than our file there. A lead of up to 2.0 or a lag of up to 0.6 could still be hidden. The two halves of the sessions say +0.46 and +0.99 (± 0.72 each).
+- **That is remarkable for two hours of training, and it changes nothing:** its hole is far bigger than ours, and what it wins from weak players our best bot already gets with its council.
+- This is our file alone, as on the morning of 26 December. Our best bot thinks after the flop, and that wins about 3.5 more at this table (`../anchored/full/README.md`).
+- 0 illegal moves.
 
 ### Where does rule 4 win at `amateur`? (the manager's question, 07:36 UTC)
 
