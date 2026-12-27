@@ -787,7 +787,7 @@ One such hand brings him little: there are 46 of them in 100 hands, and each is 
 | All together | 394,179 | +0.93 ± 0.04 |
 
 - **5 bb/100 are 15 big blinds in 300 hands.** Somebody who saves the hands for his best raise gets at most 1.81 for each (1.65 and two errors). 15 / 1.81 = 8.3. So **N = 8**, chosen before any counted hand.
-- **It holds with any number of our bots at the table.** Each hand counts once for every council there may be. One of ours alone has 8 hands against him, two have 4 each, five have 1 each. All together it's never more than 8.
+- **It holds with any number of our bots at the table.** Each hand counts once for every council there may be. One of ours alone has 8 hands against him, two have 4 each, five have 1 each. All together it's never more than 8, as long as ours know each other for possible councils. (Written before the run. They don't always: see question 2 below.)
 - **What it leaves at the weak tables** (12 sessions each, practice cards): a formula player meets the change in about 0 of 300 hands, so nothing can be won back there. At the amateurs' tables it happened in 16 hands of 300 and the limit leaves roughly half of them, at the learned players' in 8, and it leaves nearly all.
 
 ### How the rule is read for this form (written 06:15 UTC, before the first counted hand)
@@ -796,6 +796,22 @@ One such hand brings him little: there are 46 of them in 100 hands, and each is 
 - **Question 1** (seed 1,320,063): as in part 8, two arms, `--pairs 100`, formula 60 tables, amateur 160, learned 120.
 - **Question 3** (seed 1,320,064): five of the outside bot, our bot under the council in the sixth seat, 60 tables of 300 hands, by the forks, the same two arms.
 - If question 2 fails, 1 and 3 aren't played. Every question is read once, when it is whole.
+
+### Question 2, the one that decides: it holds (read once, 07:20 UTC, 27 December)
+
+**D**, what one such hand brings him: **+0.93 ± 0.03 big blinds** (562,222 hands on fresh cards, the same as in the look). **U**, how many he gets from five real councils, and the figure of the rule:
+
+| He acts weak for | U, hands a session | He wins more than from five mended, bb/100 | At most (2 errors) | Limit | Chips of the same 16 sessions, beside it |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 0 hands (never) | 5.6 ± 0.3 | +1.72 ± 0.11 | 1.94 | 5 | +6.1 ± 7.7 |
+| 10 | 5.5 ± 0.3 | +1.70 ± 0.11 | 1.93 | 5 | -6.7 ± 10.2 |
+| 25 | 5.2 ± 0.1 | +1.61 ± 0.07 | 1.75 | 5 | +1.4 ± 7.2 |
+| 50 | 5.4 ± 0.3 | +1.66 ± 0.10 | 1.87 | 5 | +10.1 ± 8.2 |
+
+- **Acting weak buys him nothing here.** He gets the same few hands without it, because his raises open the gate by themselves.
+- **The limit leaks a little, and I had said that it doesn't.** With five of ours he should get 5 hands in all. In 11 of 64 sessions he got more, 9 at the most: one of our bots took another of ours for a stranger and stopped sharing. That is the notes' old mistake, not the switch's, but here it counts. 9 hands of his best raise at 1.81 each would be 5.4 bb/100, a little over the line.
+- **One of ours alone against him** has all 8 hands: 8 x 0.93 / 3 = 2.5 bb/100, and with his best raise alone (+1.44 ± 0.03, the look said 1.43) 3.8. Both reckoned, not played.
+- The chips are too loud to say anything, as was expected.
 
 ## Seeds
 
