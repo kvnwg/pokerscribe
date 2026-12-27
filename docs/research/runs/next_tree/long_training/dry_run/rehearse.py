@@ -11,6 +11,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, *[".."] * 6)))
+from docs.research.runs.next_tree.long_training.dry_run import small_job  # noqa: E402
 from tools.full_size import finer, longer, rehearsal  # noqa: E402
 
 AT = [round(x / 1e6) * 1000 for x in longer.AT["four"]]
@@ -23,7 +24,7 @@ with open(LAB, encoding="utf-8") as x:
 
 
 class Rehearsal(rehearsal.Rehearsal):
-    KIT, SEED, OTHERS, JOB, PLACES = longer, 1320088, 1320089, finer.JOB, NUMBERS
+    KIT, SEED, OTHERS, JOB, PLACES = longer, 1320088, 1320089, small_job, NUMBERS
     FORM = {"form": "five", "cards": "trial", "length": "four", "reading": "none: a dry run"}
 
     def small(self, spec: dict) -> None:
