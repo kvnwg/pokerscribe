@@ -101,6 +101,8 @@ The first look was at 12:15 UTC (`README.md`, "The first rough answer"). The pla
 | `among-yards`, `among-ours` | 171 and 161 | 400 each (8,000 hands, as planned) |
 | `formula`, `amateur`, `learned` | 140, 125, 135 | 500, 450, 450: all that the search match has |
 
+**Done: every row was whole at 02:25 UTC on 27 December and was read once (`README.md`, "The last look").**
+
 They are read once, with everything from the first look in them, when all are full or at 06:00 UTC on 27 December, whichever comes first. The reading rule doesn't change.
 
 ## D face to face (the rule, written at 12:31 UTC on 26 December, before the first counted hand)

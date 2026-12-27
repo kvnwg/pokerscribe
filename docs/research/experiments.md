@@ -12984,21 +12984,21 @@ bets that ordinary people make small are honest. The narrower `tiny-bets` is jud
 - **The weak rows are thin** (2,000 hands each) and rule out no loss. At `formula` D is 2.1 errors behind `full`: there the moves the file hardly makes were worth money, on the flop and the turn.
 - D under the council, which is what sits the exam, isn't part of this. Practice seed 1,319,651.
 
-## Our thinking bot beside a bot by Pluribus's published recipe, first look: level among strangers, behind face to face (26 Dec 2026, $0)
+## Our bot beside a bot by Pluribus's published recipe, last look: ahead at weak tables, level among strangers, behind face to face (26 and 27 Dec 2026, $0)
 
-**`runs/pluribus_yardstick/README.md`.** The yardstick is not Pluribus: it is `big-tree` with the documented way of thinking on top. `full` is our full search on the same file. Plan and rule first, "clearly" is 2.8 errors, opened at 12:15 UTC, a second and last look follows by 06:00 UTC on 27 December. bb/100:
+**`runs/pluribus_yardstick/README.md`.** The yardstick is not Pluribus: it is `big-tree` with the documented way of thinking on top. `full` is our full search on the same file. Plan and rule first, "clearly" is 2.8 errors, two looks: 12:15 UTC on 26 December and, whole, 02:25 UTC on 27 December. bb/100:
 
-| Question | Hands | `full` minus the yardstick |
-| --- | --- | --- |
-| Among five of the outside bot, the same hands | 10,200 | +1.07 ± 1.19, not told apart |
-| Face to face, half of the two rows | 6,640 | **-3.51 ± 1.11, behind** |
-| `formula`, `amateur`, `learned`, the same hands | 8,000 | +2.69 ± 1.81, not told apart |
+| Question | Hands | `full` minus the yardstick | First look |
+| --- | --- | --- | --- |
+| Among five of the outside bot, the same hands | 20,000 | +1.50 ± 0.88, not told apart | +1.07 ± 1.19 |
+| Face to face, half of the two rows | 16,000 | **-2.85 ± 0.76, behind** | -3.51 ± 1.11 |
+| `formula`, `amateur`, `learned`, the same hands | 28,000 | **+4.78 ± 1.12, ahead** | +2.69 ± 1.81 |
 
-- **The recipe's thinking in pots of three and more brings nothing there** (-0.80 ± 0.43), and its thinking before the flop after a strange raise loses 1.08 ± 0.24 at the outside bot's table (seen afterwards).
-- **The face-to-face loss comes all from the second half of the hands.** Three table numbers played again gave the same digits, so it is chance in one half or the other.
-- D (`full` held to moves its file knows) minus the yardstick: +3.34 ± 1.16 among the outside bot. **Face to face -1.40 ± 0.57** (30,100 hands, 1,319,141 and 1,319,142, rule first, read once at 13:45 UTC): not told apart by the bar of 2.8 errors, leaning to the yardstick on all three machines.
-- **Why it loses face to face** (the same cards, one habit changed at a time, 14:25 UTC): most likely its guess of the others' hands, which reads them by the book while they think for themselves. Told how they really play it wins +3.48 ± 1.82 over the row as it was, not named by the rule (2.5 errors); told against without its 20% +4.05 ± 1.59. The 20% itself (-0.57 ± 1.20) and the yardstick's playing its last round (0.04 ± 0.87) cost nothing that shows.
-- **An estimate for the real Pluribus,** most of it guesses among strong players: ours -1.3 ± 1.7 there (D +0.9 ± 1.7), about level; at weak tables with the council +13.1 ± 2.3 by the rule, +11.8 ± 2.1 with council and search as measured in one bot. Our weak players are programs.
+- **Two parts of the recipe lose in our copy:** thinking in pots of three and more -1.20 ± 0.30 at the outside bot's table, thinking before the flop after a strange raise -1.21 ± 0.18 there (the second seen afterwards).
+- **D (`full` held to moves its file knows) minus the yardstick:** +3.34 ± 0.82 among the outside bot, outside the rule. Face to face -1.40 ± 0.57 (30,100 hands, 1,319,141 and 1,319,142, rule first, read once): not told apart, leaning to the yardstick.
+- **Why it loses face to face** (the same cards, one habit changed at a time): most likely its guess of the others' hands, which reads them by the book while they think for themselves. Told how they really play it wins +3.48 ± 1.82 over the row as it was, not named by the rule (2.5 errors); told against without its 20% +4.05 ± 1.59. The 20% itself (-0.57 ± 1.20) costs nothing that shows.
+- **An estimate for the real Pluribus,** its half all guesses (+2.40 ± 1.27 over the yardstick): our best bot today (council and D) +1.1 ± 1.5 among strong strangers, about level; +13.9 ± 1.7 at weak tables, ahead. Our weak players are programs. If the real one doesn't lose where our copy does, -1.3 ± 1.5 and +12.0 ± 1.7.
+- **Ten times the time was left out:** its 400 practice hands missed one limit (spread 1.51, under 1.5 asked), and at its real pace it would have weighed 6% beside the guess.
 - Seeds 1,319,135 and 1,319,136, practice 1,319,124; the paired rows play the search match's 1,318,932 and 1,318,934 to 1,318,936.
 
 ## Research notes (paraphrased, with sources)
