@@ -38,3 +38,6 @@
 2026-12-27T20:21:03Z amateur-end-1.jsonl done, 8 s
 2026-12-27T20:21:12Z learned-end-1.jsonl done, 9 s
 2026-12-27T20:21:12Z set 1 is through 200 million rounds
+2026-12-27T20:29:17Z fcpa6 against k200-200 done
+2026-12-27T20:37:01Z fcpa6 against flopturn-200 done
+2026-12-27T20:37:01Z set 1 finished
