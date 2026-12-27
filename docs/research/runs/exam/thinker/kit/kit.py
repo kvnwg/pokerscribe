@@ -229,13 +229,15 @@ def command(cfg, part, first, count, seeds, program, threads):
     ways = cfg["ways"].get("weak" if t in cfg["weak"] else "strong" if part["kind"] == "check" else part["kind"])
     whole = [] if part["kind"] == "check" else ["--whole-from", cfg["whole_from"]]
     each = ["--each", "no"] if part["kind"] in ("check", "direct") else []
+    # On the last card a move is the whole pot or nothing. Two bots in one chair are held against each other there over every hand of both, instead of by one hand played on (../NEXT.md).
+    rivers = ["--rivers", cfg["rivers"]] if cfg.get("rivers") and "more" in names_of(cfg, part) else []
     # What fcpa6 plays before the flop: today's best file's play, in both halves of his figure, unless "his" names another file.
     his = ["--his", "blueprint:{}?read={}&map=1".format(place_of(cfg, cfg["his"])[0], cfg["read"])] if t == "fcpa6" and cfg["his"] else []
     pairs = 100 if part["kind"] in ("check", "attack") else cfg["pairs"]
     players = seeds["people"] if part["kind"] == "beside" else seeds["players"][part["test"] - 1]
     return [str(x) for x in [program, "--plain", "blueprint:" + file, "--arms", ",".join(bots[n] for n in names_of(cfg, part)), "--table", table,
                              "--players", players, "--seed", seeds["deals"] + (part["place"] % 4 if practice() else part["place"]), "--hands", part["hands"],
-                             "--first", first, "--count", count, "--pairs", pairs, "--ways", ways, "--threads", threads, *whole, *each, *his]]
+                             "--first", first, "--count", count, "--pairs", pairs, "--ways", ways, "--threads", threads, *whole, *each, *rivers, *his]]
 
 
 def patch_name(cfg, file=None):

@@ -7,6 +7,7 @@
  "rival": "D",
  "against": "D",
  "direct": {"about": "The lead over today's best is counted in one chair: both bots are asked at every decision, a coin at the start of each hand says who plays, and only the moves in which they differ are priced (more:NEW than OLD). At \"checked at\" the same count stands beside the two counts of before, on what D's thinking adds to the file: a lead that is there for certain.", "checked at": "big-tree"},
+ "rivers": "whole",
  "tries before": ["`C`, our best bot thinking on the river alone, 26 December 2026: passed (RESULTS.md)", "`D`, the same bot thinking on every street after the flop, 26 December 2026: passed, held against `C` (RESULTS_D.md)"],
  "later": ["tries before"],
  "patch": null,

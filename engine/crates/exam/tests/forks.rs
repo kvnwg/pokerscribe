@@ -6,7 +6,7 @@ use std::sync::Arc;
 use arena::{Agent, Player, View};
 use cfr::{Game, Node};
 use council::agent::{Council, Fixed, Options};
-use exam::forks::{Anew, Arm, Five, Hands, Job, New, Pile, Plays, Remembers, Row, Shared, Sums, HERO};
+use exam::forks::{Anew, Arm, Five, Hands, Job, New, Pile, Plays, Remembers, Rivers, Row, Shared, Sums, HERO};
 use exam::minds::{Both, Noted};
 use exam::moods::{Keeps, Sits};
 use exam::tiny::Tiny;
@@ -282,6 +282,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         asked: None,
         side: 0,
         pile: None,
+        rivers: None,
     }
 }
 
@@ -743,6 +744,83 @@ fn two_bots_are_held_against_each_other_in_one_chair() {
         println!("in one chair {one:.0} ± {by_one:.0}, by two counts {two:.0} ± {by_two:.0}");
         assert!((one - two).abs() < 4.0 * by_one.hypot(by_two));
         assert!(by_one < calmer * by_two);
+    }
+}
+
+const WHOLE: Option<Rivers> = Some(Rivers { draws: 64, rare: 0.0 });
+
+/// A river of two worked out over every hand of both gives what its forks give, one by one, with far less noise: against a file and against each kind of weak player,
+/// for two who came there alike and for two who didn't. Here every hand of the others is averaged in the forks too, so the two counts share all but the play-outs.
+#[test]
+fn a_river_worked_out_whole_is_the_sum_of_its_forks() {
+    let other: Shared = Arc::new(OTHER);
+    let quiet: Shared = Arc::new(Quiet(Cards { soft: true, ..PLAIN }));
+    // It plays as the file until the river, and there it bets whatever it holds.
+    let late: Shared = Arc::new(Late(Arc::new(PLAIN), Arc::new(Bold)));
+    let tables = [Five::Strong(Arc::new(PLAIN)), Five::Weak(Kind::Formula), Five::Weak(Kind::Amateur), Five::Weak(Kind::Learned)];
+    for (five, name) in tables.into_iter().zip(["file", "formula", "amateur", "learned"]) {
+        for (a, b, alike) in [(&late, &(Arc::new(PLAIN) as Shared), true), (&quiet, &other, false)] {
+            let of = |rivers| {
+                let mut job = job(vec![versus(Arc::clone(a), Arc::clone(b))], five.clone(), false);
+                (job.pairs, job.ways, job.rivers) = (200, vec![Hands::All], rivers);
+                job
+            };
+            let (forks, whole) = (of(None), of(WHOLE));
+            let rows: Vec<[Sums; 2]> = std::thread::scope(|s| {
+                let (forks, whole) = (&forks, &whole);
+                let parts: Vec<_> = (0..4).map(|k| s.spawn(move || (0..80).filter(|n| n % 4 == k).map(|n| [forks, whole].map(|j| j.row(n).unwrap().arms[0])).collect::<Vec<_>>())).collect();
+                parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
+            });
+            let river = |s: &Sums| s.streets[3];
+            assert!(rows.iter().flatten().all(|s| s.odd == 0));
+            assert!(rows.iter().all(|[f, w]| f.streets[..3] == w.streets[..3] && f.chips == w.chips), "nothing changes before the river");
+            let mean = |f: &dyn Fn(&[Sums; 2]) -> f64| {
+                let x: Vec<f64> = rows.iter().map(f).collect();
+                let m = x.iter().sum::<f64>() / x.len() as f64;
+                (m, (x.iter().map(|y| (y - m).powi(2)).sum::<f64>() / (x.len() - 1) as f64 / x.len() as f64).sqrt())
+            };
+            let ((by_forks, _), (at_once, off), (apart, by)) = (mean(&|r| river(&r[0])), mean(&|r| river(&r[1])), mean(&|r| river(&r[1]) - river(&r[0])));
+            println!("{name}, {}: its forks {by_forks:.0}, whole {at_once:.0} ± {off:.0}, {apart:.1} ± {by:.1} apart", if alike { "alike before the river" } else { "on two ways" });
+            assert!(at_once.abs() > 4.0 * off || !alike, "there is something to see");
+            assert!(by < 0.25 * at_once.abs() || !alike, "a quarter more or less would be seen");
+            assert!(apart.abs() < 4.0 * by, "{name}: {apart} ± {by}");
+        }
+    }
+}
+
+/// And it is what the chips say. Two that play alike leave nothing at all.
+#[test]
+fn whole_rivers_give_what_the_chips_give() {
+    let (other, soft): (Shared, Shared) = (Arc::new(OTHER), Arc::new(Cards { soft: true, ..PLAIN }));
+    let mut same = job(vec![versus(Arc::clone(&other), Arc::clone(&other))], Five::Weak(Kind::Amateur), false);
+    (same.ways, same.rivers) = (vec![Hands::Own], WHOLE);
+    let s = same.row(0).unwrap().arms[0];
+    assert!(s.decisions > 0 && s.odd == 0 && s.forks == 0 && s.ways == [0.0; 3]);
+    let mut pair = job(vec![versus(other, soft)], Five::Strong(Arc::new(PLAIN)), false);
+    (pair.pairs, pair.ways, pair.rivers) = (3, vec![Hands::Own, Hands::All], WHOLE);
+    agrees(&pair, 600);
+}
+
+/// It bets the pot whenever it can, and calls everything.
+struct Bold;
+
+impl Strategy for Bold {
+    fn action_probs(&self, public: &PublicState<'_>, _: [Card; 2], out: &mut ActionProbs) {
+        let legal = public.legal_actions();
+        let bets = public.history().iter().filter(|m| m.street == public.street() && matches!(m.action, Action::RaiseTo(_))).count();
+        match legal.raise {
+            Some(raise) if bets < 2 => out.push(Action::RaiseTo((public.max_bet() + public.pot()).max(raise.min_to).min(raise.max_to)), 1.0),
+            _ => out.push(if legal.check { Action::Check } else { Action::Call }, 1.0),
+        }
+    }
+}
+
+/// The first strategy, and the second on the river.
+struct Late(Shared, Shared);
+
+impl Strategy for Late {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        if public.street() == Street::River { &self.1 } else { &self.0 }.action_probs(public, hole, out)
     }
 }
 

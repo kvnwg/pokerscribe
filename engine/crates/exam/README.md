@@ -360,6 +360,8 @@ cargo run --release -p exam --example forks -- --plain blueprint:A.bps --arms se
 `--until turn` leaves the river out: later streets aren't looked at, and a bot that remembers doesn't think there.
 **Two bots in one chair** (`--arms "more:A than B"`, `forks::Plays::Versus`): what the bot `A` wins more than `B`, both of them councils with or without a searcher. A coin at the start of each hand says who plays, both are asked and
 keep notes, and only the moves in which they differ count. It is far calmer than two counts by themselves (`docs/research/runs/council_guess/README.md`, "Every street").
+**`--rivers whole`** (for `more:` alone, `forks::Job::rivers`): a river that starts with two players is worked out over every hand of both, as the truth test does it (`search::quality::rest`). Move by move, a last card is the
+whole pot or nothing. Folded cards are left out for both. A weak player is asked `--draws` times (64) with each hand, and lines rarer than `--rare` (0.002) are played on by the file. Rivers of three and more, and all other tables, stay move by move.
 The truth test (`exam::truth`, `examples/truth.rs`) takes searchers after `told`: they know the others' real chances of every hand, so a rule can be tried with a perfect guess.
 
 **How much doubt pays** (`exam::doubt`, `examples/doubt.rs`): searchers that differ only in their blind share on the turn and the river (`blind-turn=`, `blind-river=`), on the same turns and rivers of two, worked out over all hands of both. The river as in the truth test; the turn with the
