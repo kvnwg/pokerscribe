@@ -20,7 +20,7 @@
 
 - **The yes hangs on two thin threads.** 0.50 was asked for at the weak tables, and 0.53 came. Among strangers "not behind by 2 errors" holds only because the luck of the trainings counts: `late` is 1.4 errors behind with it, and by the cards alone 3.9.
 - **It had a fifth fewer rounds in the same time:** 54.9 million against 68.1. It also has 19% more places to fill. Among strangers it was catching up: -0.60, -0.45, -0.18 (± 0.18) after 40, 80 and 160 minutes on the smaller number of deals. So a part of the gap may be missing practice. That is a guess from three points.
-- **Where it wins is where the count said:** formula and learned players bet the new sizes most often on the turn and river. At the amateurs, where it also learned many new sizes, nothing shows.
+- **The count doesn't foretell where it wins.** The tree knows 11 points more of the formula players' bets, 10 of the amateurs', 6 of the folk's and 5 of the learned players'. Formula and learned players lose more to it, but at the amateurs nothing shows.
 
 ## The second pair *(plan and rule, 01:58 UTC, 27 December, before it started)*
 
