@@ -34,12 +34,14 @@
 
 **Its first minutes were as they should be** (20:15 UTC): 65,900,904,448 bytes written first (65.3 to 66.0 billion were asked for), 157,291 rounds a second (85,000 is the least), 38 to 40 seconds for a save.
 
-**A TREE AFTER `five`: A YES BY A HAIR, TOO SMALL FOR AN EXAM (both pairs read once, 09:39 UTC, 27 December, $0). NOTHING TO DECIDE, AND THIS MACHINE IS FREE AGAIN (4 cores, 15 GB).** [`../after_five/README.md`](../after_five/README.md)
+**THIS MACHINE PLAYS SET 2 OF THE LONG PRACTICE SINCE 11:51 UTC, 27 DECEMBER** (`LONG.md` on claude/shared-tree-1, $0, about 7 hours). Its rows come unread to `../../shared_tree/lines/long-2/`, and nobody opens one here.
+
+**A TREE AFTER `five`: A YES BY A HAIR, TOO SMALL FOR AN EXAM (both pairs read once, 09:39 UTC, 27 December, $0). NOTHING TO DECIDE.** [`../after_five/README.md`](../after_five/README.md)
 
 - **What it is:** `five` with five bet sizes instead of three on the turn and river in pots of two, 19% more places. More sizes in pots of three or more would make the tree two to four times as large and hardly help.
-- **What came out, two pairs of trainings that agree:** +0.52 ± 0.17 at the weak tables, -0.28 ± 0.15 among strangers. By the rule it goes on the waiting list (`late-tree`, there on this branch).
+- **What came out, two pairs of trainings that agree:** +0.52 ± 0.17 at the weak tables, -0.28 ± 0.15 among strangers. By the rule it goes on the waiting list (`late-tree`).
 - **The exam would adopt it with a chance of 0.03, where 0.50 is asked for before a training is paid.** So no paid training, and the test with the thinking only for machines that stand idle.
-- **Not on main yet, for your next pull request:** the log entry in `experiments.md`, the item `late-tree` in `waiting.json`, in `seeds.json` that 1,319,718 to 1,319,720 are taken, and the rows under `after_five/lines/`, `finer_attack/lines/` and `longer/lines/60-1-five/`.
+- **Not on main yet, for your next pull request:** in `seeds.json` that 1,319,718 to 1,319,720 are taken, and the rows under `after_five/lines/`, `finer_attack/lines/` and `longer/lines/60-1-five/` (the rest came with #439). **Beside set 2, since 16:30 UTC: the plan of one longer training (`../long_training/PLAN.md`) and the direct test before it (`../long_training/DIRECT.md`), ready for main at 16:29 UTC.** The pull request isn't open: here that needs the owner's own word, a message from another session isn't enough. The manager can open it from its side; nothing on the branch is missing.
 
 **`five` ITSELF WITH 60 CARD GROUPS: +1.19 ± 0.22 AMONG STRANGERS, AND THE EXAM'S CHANCE IS 0.96 (read once, 20:33 UTC, 26 December, $0). Nothing changes: training, then the exam.** Until now that chance (0.95) rested on `wide` as a stand-in. 0.50 was asked for, the rule was written before the training.
 
