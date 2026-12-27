@@ -187,16 +187,16 @@ def test_both_bots_have_the_mend_or_neither(raw):
     text = page({**cfg, **CLEARED}, GOOD)
     assert word(text) == "passes: adopted on the owner's word" and "its mend for very big raises and `D`'s thinking" in text and "more than from the file with its mend" in text
     for wrong in ({"base": "big-tree", "mend": "both:" + sha}, {"mend": "yes"}, {"mend": sha}, {"mend": "new:" + sha}, {"mend": "both:" + sha, "guess": "no"}, {"leaning": "flop"}, {"base": "r-plus"},
-                  {"guess": "maybe"}, {"plain": "yes"}, {"mend": "both:" + sha, "plain": "often"}):
+                  {"guess": "maybe"}, {"plain": "8"}, {"mend": "both:" + sha, "plain": "yes"}, {"mend": "both:" + sha, "plain": "0"}):
         with pytest.raises(SystemExit):
             N.chosen(raw, **{"base": "five", "guess": "yes", "leaning": "no", "mend": "no", **wrong}, known=KNOWN, apart=APART)
 
 
 def test_the_plain_answers_are_the_new_versions_alone(raw):
     """Where the council is open it may start from the plain file under the mend (runs/preflop_search, part 9). Only the new version's council does, in every seat it sits in."""
-    cfg = K.chosen(N.chosen(raw, "five", "no", "no", "both:" + "b" * 64, KNOWN, APART, plain="yes:2"))
+    cfg = K.chosen(N.chosen(raw, "five", "no", "no", "both:" + "b" * 64, KNOWN, APART, plain="8"))
     new, old = arms(cfg)["more"].removeprefix("more:").split(" than ")
-    assert new.replace("&patch-open=plain&patch-pays=2", "") == old and new.count("patch-open") == 1 and "&credit=7.5&patch-open=plain&patch-pays=2|over:" in new
+    assert new.replace("&patch-open=plain&patch-hands=8", "") == old and new.count("patch-open") == 1 and "&credit=7.5&patch-open=plain&patch-hands=8|over:" in new
     assert (new, old) == (arms(cfg, "alone")["both"], arms(cfg, "alone")["rival"]) and arms(cfg, "attack")["both"] == new
     assert all("patch-open" not in x for x in (arms(cfg)["cut"], arms(cfg)["council"], arms(cfg, "direct")["more"]))
     assert "with the plain file's answers to very big raises where the council is open." in page({**cfg, **CLEARED}, GOOD)

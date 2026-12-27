@@ -13,8 +13,8 @@ guess    the council's guess of the others' hands, on the last card alone (runs/
 leaning  the search that pays for leaving the book (runs/anchored, B at heat 4): no, river, or every (flop, turn and river)
 mend     `five`'s own mend for very big raises before the flop (runs/preflop_search, part 8): no, or both:SHA256. Both bots have it or neither (the manager, 27 December 2026): its own test has judged
          it, and the exam judges the other parts. Its file has to lie on every machine then
-plain    where the council is open it starts from the plain file's answer to such raises, not from the mend's (preflop_search, part 9): no, yes, or yes:X (patch-pays=X). Only the new version
-         has it. Needs the mend, and an engine that knows the word
+plain    where the council is open it starts from the plain file's answer to such raises, not from the mend's (preflop_search, part 9): no, or in how many hands of a session against each player at
+         most (patch-hands=N; without a limit it isn't safe). Only the new version has it. Needs the mend, and an engine that knows the words
 """
 import json
 import math
@@ -88,14 +88,14 @@ def chosen(cfg, base, guess, leaning, mend, known=None, apart=None, plain="no"):
     who, _, sha = mend.partition(":")
     if mend != "no" and (who != "both" or len(sha) != 64 or set(sha) - set("0123456789abcdef")):
         sys.exit("mend=no, or both:SHA256, the sha256 of its file")
-    if not re.fullmatch(r"no|yes(:\d+(\.\d+)?)?", plain) or (plain != "no" and mend == "no"):
-        sys.exit("plain=no, yes or yes:X, and only with the mend")
+    if not re.fullmatch(r"no|[1-9]\d*", plain) or (plain != "no" and mend == "no"):
+        sys.exit("plain=no, or a number of hands, and only with the mend")
     if guess == "no" and leaning == "no" and plain == "no":
         sys.exit("no part is left, so there is no new version and no exam")
     old = cfg["searchers"]["D"]["search"]
     new = {**{k: v for k, v in cfg["searchers"]["N"].items() if k != "guess"}, "search": words_of(old, leaning), "hands": HANDS[leaning], **({"guess": GUESS} if guess == "yes" else {})}
     if plain != "no":
-        new["council"] = "&patch-open=plain" + (f"&patch-pays={plain[4:]}" if ":" in plain else "")
+        new["council"] = f"&patch-open=plain&patch-hands={plain}"
     known = known or over_the_fixed_file(base)
     if who == "both":
         known = {**known, **{x: [round(known[x][0] + m, 4), round(math.hypot(known[x][1], e), 4)] for x, (m, e) in OF_MEND.items()}}
