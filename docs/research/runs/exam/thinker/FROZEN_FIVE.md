@@ -40,6 +40,8 @@ both:council:FILE?tables=DIR&read=never-all-in+near-all-in+tiny-first&map=1&kind
 
 **Told to him right after it:** that one kind is `learned`, -0.8 ± 0.7 with both mends counted in. With the error that is -2.3, a little past the exam's limit of -2. The exam was read without the mend and passed, and the mend passed its own rule; the two together have no exam of their own.
 
+**Do the mend and the thinking go together on this file?** Yes, at the one table that was looked at (27 December, 14:17 UTC, $0; `results/FIVE/with-mend.txt`, `with_patch.sh`'s program on D's cards): 10 sessions of 300 hands among `amateur`, where 287 hands had a very big raise. In the 2,713 others the thinking alone moves the same with and without the mend, all of them. Under the council the two bots first differ at a hand with a very big raise (6 sessions) or where the council alone differs too (4), never anywhere else. The table with five of the outside bot wasn't played again.
+
 **Beside the exam, all passed:** the hole finder on the river and the turn (`holes/README.md`), and somebody who fools the council's notes (`../../one_bot/FOOLED.md`), both without the mend.
 
 **Where the name stands:** `app/play/bots.py` builds it for any file of ours. A test holds this page, the exam's settings and the app together.
