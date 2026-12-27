@@ -12817,6 +12817,8 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **Four times as long with 200 groups: NO.** Strangers +0.44 ± 0.09, learned -0.63 ± 0.14, fcpa6 +1.7 ± 0.6. Chance 0.27.
 - **The cards at equal practice:** strangers +0.54, +0.63, +0.69 (± 0.10) after 25, 50, 100 million; folk -0.96 ± 0.20, -0.03 ± 0.27, -0.05 ± 0.23. If practice brings nothing at full size, the cards alone leave a chance of 0.56.
 - **Practice fades:** with 200 groups +0.29 ± 0.09 and +0.15 ± 0.08 a doubling among strangers. It costs at the learned players in every doubling, and why isn't shown.
+- **After 100 million rounds practice brings nothing more** (read once at 20:37 UTC, 8 sets, shown only): 100 to 200 million -0.02 ± 0.08 with 200 groups, +0.03 ± 0.08 with finer cards among strangers, about -0.15 ± 0.08 at the exam's weak kinds in both. The cards' lead stays at +0.74 ± 0.09.
+- **So twice as long with finer cards looks like the best buy** (worked out afterwards, no rule): the exam's chance is 0.59 to 0.80 wherever `five` stands on this scale, four times is better only if `five` stands at the very beginning (0.92 against 0.80).
 - **No proposal by itself:** the plan for the full size (`docs/research/runs/next_tree/long_training/`) takes the worth of practice from `five`'s own younger files.
 
 ## Research notes (paraphrased, with sources)

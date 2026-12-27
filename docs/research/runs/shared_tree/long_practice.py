@@ -3,6 +3,7 @@
   long_practice.py sums TABLES NAME finer_five.txt     are these card tables the right ones?
   long_practice.py count OUT OUT ...                   how many sets are whole, opens no figure (OUT is long_practice.sh's folder of results)
   long_practice.py read OUT OUT ...                    the reading, once
+  long_practice.py where OUT OUT ...                   after the reading, no rule: the exam's chance, by where `five` stands on the lab's scale and how much longer the next file trains
 CHANCES=.../next_tree/one_tree/chances.py is the program for the exam's chances. Every figure is bb/100, the first file minus the second on the same cards, ± one error."""
 import glob, hashlib, json, math, os, re, subprocess, sys
 HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
@@ -10,7 +11,7 @@ from read import BOTH, LUCK, PEOPLE, STRONG, WEAK, mean, over as several, show
 
 TINY = bool(os.environ.get("TINY")); LEAST, LEAST_END = (1, 1) if TINY else (5, 3)       # sets through 100 million rounds, and through 200 million, fewer aren't read
 K60S = {"river": "1bb5508d4762b032", "turn": "91f94ce711d6afe5", "flop": "82de104bb115eb44"}       # the strangers' card tables: cards k60s 60 1317477 of run.sh
-MENU = {"lean": '"menu":"six-lean"', "third": '"menu":"spec:pre_hu=3x,a/3.75x,a/2.6x,a/a '}; B_SIZE = 4221849608
+MENU = {"lean": '"menu":"six-lean"', "third": '"menu":"spec:pre_hu=3x,a/3.75x,a/2.6x,a/a '}; B_SIZE = 4221849608; KINDS = "the exam's three weak kinds"
 
 
 def wanted(path):
@@ -161,6 +162,17 @@ def read(outs):
     if pairs: print("\nfcpa6 wins more: " + ", ".join("{} less {} {:+.1f} ± {:.1f} ({} sets)".format(a, b, *attacked(got, a, b)) for a, b in pairs))
 
 
+def where(outs, at=(25, 50, 100, 200), times=(1, 2, 4, 8)):
+    sets = whole(outs, "end"); prog = os.environ.get("CHANCES", os.path.join(HERE, "../next_tree/one_tree/chances.py"))
+    for x in at:
+        for t in times:
+            for arm in ("flopturn", "k200"):
+                if x * t > 200 or (arm == "k200" and t == 1): continue
+                f = lines(sets, f"{arm}-{x * t}", f"k200-{x}"); words = [f"{k}={f[n][0]:+.3f}±{f[n][1]:.3f}" for k, n in (("strangers", "among strangers"), *((k, f"  {k}") for k in PEOPLE))]
+                said = subprocess.run([sys.executable, prog, *words], capture_output=True, text=True, check=True).stdout
+                print(f"{x} x{t} {arm}: strangers {show(f['among strangers'])} kinds {show(f[KINDS])} folk {show(f['folk'])} chance {re.search(r'Condition 5: ([0-9.]+)', said)[1]}", flush=True)
+
+
 if __name__ == "__main__":
     what, args = (sys.argv[1:2] or [""])[0], sys.argv[2:]
     if what == "find": find(args[0], args[1], args[2:])
@@ -170,4 +182,5 @@ if __name__ == "__main__":
         for g, n in (("through", "through 100"), ("end", "through 200")): print(n, "million rounds:", ", ".join(s for _, s in whole(args, g)) or "no set")
         print("fcpa6:", ", ".join("-".join(k) for k in sorted(tuple(os.path.basename(p)[6:-4].rsplit("-", 1)) for o in args for p in glob.glob(f"{o}/fcpa6-*.csv"))) or "nothing")
     elif what == "read": read(args)
+    elif what == "where": where(args)
     else: sys.exit(__doc__)

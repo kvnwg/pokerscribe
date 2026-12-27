@@ -19,17 +19,33 @@
 
 **If practice brings nothing at all at full size** (as for `big-tree` after 818 million rounds, `../exam/after2/RESULTS.md`), only the cards count. Then the figure is finer cards less 200 groups after the same 100 million: +0.69 ± 0.09 among strangers, +0.27, +0.47 and +0.03 at the three weak kinds, **the exam's chance 0.56.** So the yes for the finer cards doesn't hang on the practice, but it gets narrow without it.
 
-**A question of price, for the manager.** How much of the four times is needed? Worked out after the reading, no rule, the same program:
+**THE LAST FILES (read once, 20:37 UTC, all 8 sets, shown only): AFTER 100 MILLION ROUNDS MORE PRACTICE BRINGS NOTHING HERE.** From 100 to 200 million:
 
-| Finer cards, less `k200` after 25 million | Strangers | Folk | The exam's chance | The training, on paper |
+| bb/100 | 200 groups | Finer cards |
+| --- | --- | --- |
+| Among strangers | -0.02 ± 0.08 | +0.03 ± 0.08 |
+| The exam's three weak kinds | -0.16 ± 0.08 | -0.15 ± 0.08 |
+| Folk | +0.12 ± 0.12 | -0.01 ± 0.13 |
+
+- **So eight times the practice isn't worth asking for,** with either kind of cards.
+- **The finer cards' lead stays:** +0.74 ± 0.09 among strangers after 200 million, +0.26 ± 0.10 at the three weak kinds, folk -0.18 ± 0.18, fcpa6 -0.5 ± 0.7.
+- **The big machine has shown the same picture once:** `big-tree` gained 0.09 ± 0.02 among strangers from 409 to 818 million rounds and nothing after that. So practice does run out at full size too, at least in that tree.
+
+**HOW LONG SHOULD THE BIG TRAINING BE? Twice as long looks like the best buy, not four times.** It hangs on where `five` stands on the lab's scale, and that is what the direct test of its younger files can tell. The exam's chance for finer cards, a quarter of the lead lost. Worked out after the reading, no rule stands behind it ([`results/long_where.txt`](results/long_where.txt)):
+
+| If `five` stands where 200 groups stand here after | its last doubling at full size should show, among strangers | As long as `five` (about $3.50 to $4) | **Twice as long** (about $6 to $7) | Four times (about $11 to $12.50) |
 | --- | --- | --- | --- | --- |
-| As long as `five` | +0.54 ± 0.10 | **-0.96 ± 0.20** | 0.38 | about $3.50 to $4 |
-| **Twice as long** | +0.93 ± 0.10 | +0.23 ± 0.22 | **0.80** | about $6 to $7 |
-| Four times as long | +1.12 ± 0.10 | +0.24 ± 0.19 | 0.92 | about $11 to $12.50 |
+| 25 million rounds | more than +0.29 | 0.38, and the folk -0.96 ± 0.20 | **0.80** | 0.92 |
+| 50 million | about +0.29 | 0.49 | **0.72** | 0.74 |
+| 100 million | about +0.15 | 0.56 | **0.59** | not trained; nothing more is expected |
+| 200 million | about 0 | 0.62 | not trained | not trained |
 
-The second doubling is worth +0.20 ± 0.08 among strangers here and costs about $5. If the direct test shows that `five` gained little in its last doubling, `five` stands further along than our 25 million, and the shorter trainings with finer cards look better still.
+- **Four times beats twice only if `five` is still at the beginning of the curve.** That is the first line, the one the rule of this page was written for. A last doubling of 0.09 like `big-tree`'s would put `five` at 100 million or later.
+- **Twice as long is over 0.50 in every line that was trained.** With 200 groups no length is, in no line (0.02 to 0.27).
+- **The shortest is the cheapest and the least safe:** 0.38 to 0.62, and at the first line clearly behind at the folk.
+- **What the table can't say:** `five` doesn't stand at one point. Its common spots have had far more practice than ours, its rare ones less ("Is 25 million rounds the practice that `five` got?", below). Finer cards need the practice most in rare spots. That speaks for twice rather than once. The chances have an error of their own, so 0.56 and 0.62 are the same.
 
-**All tables, set by set:** [`results/long.txt`](results/long.txt). **Still to come:** the files after 200 million rounds, read once at about 20:30 UTC with every set that has them (at least 3). They are shown only and change no answer.
+**All tables, set by set:** [`results/long.txt`](results/long.txt). The rows lie in `lines/long-1/` to `lines/long-8/` on the branches of the table below.
 
 **Written on 27 December 2026 at 11:36 UTC, before anything here was trained.** Asked by the manager at 11:24 UTC. It adopts nothing and launches nothing.
 
