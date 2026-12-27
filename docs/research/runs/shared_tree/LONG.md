@@ -191,6 +191,7 @@ SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_prac
 | **HELPS** | The figure is under zero, its upper end (two errors) is under +11%, **and** the cards alone (`flopturn` less `k200`, both after 100 million) are under +11% too |
 | **WARNING** | Everything between |
 
+- **If BR6 wins under 3 bb/100 from a base** (`k200` after 25 or after 100 million), a share of it means nothing. Then the plain differences count in all three lines of the table, with +0.63 bb/100 in the place of +11%. *(Added at 21:12 UTC, before the first row was there: in the trial, with a two-hundredth of the rounds, BR6 lost.)*
 - **Why the cards alone count too:** if `five` stands further along than our 25 million, practice won't help it as much as it helps here, and the cards' own effect is what is left.
 - **wide-T** gives no word of STOP: `five` stood 131 under R+ there, and 20 more are allowed. If it wins 20 more or worse from the later finer file, that is a WARNING.
 - **When it is read:** once from set 1 alone, as soon as BR6 is through with its four files (about 22:15 UTC). That word is **provisional.** Then once more from all sets that are in, at least three, and that word counts.

@@ -29,14 +29,14 @@ def load(folders):
 
 
 def share(got, a, b):
-    """BR6 wins from a over what it wins from b, less 1, over the sets that have both: (share, error, more in bb/100, its error, sets)."""
+    """BR6 wins from a over what it wins from b, less 1, over the sets that have both: (share, error, more in bb/100, its error, sets, what it wins from b)."""
     sets = sorted({s for k, f, s in got if k == "br6" and f == a} & {s for k, f, s in got if k == "br6" and f == b})
     if not sets: return None
     x, y = [got["br6", a, s] for s in sets], [got["br6", b, s] for s in sets]; n = len(sets); mx, my = (sum(v[0] for v in z) / n for z in (x, y)); r = mx / my - 1
     hands = math.sqrt(sum(v[1] ** 2 for v in x) + (1 + r) ** 2 * sum(v[1] ** 2 for v in y)) / n / my
     apart = mean([(u[0] - (1 + r) * v[0]) / my for u, v in zip(x, y)])[1] if n > 2 else 0.0
     more = math.sqrt(sum(v[1] ** 2 for v in x + y)) / n
-    return r, max(apart, math.hypot(hands, LUCK / math.sqrt(n))), mx - my, max(more, mean([u[0] - v[0] for u, v in zip(x, y)])[1]), sets
+    return r, max(apart, math.hypot(hands, LUCK / math.sqrt(n))), mx - my, max(more, mean([u[0] - v[0] for u, v in zip(x, y)])[1]), sets, my
 
 
 def fails(r, e, draws=200000):
@@ -44,11 +44,14 @@ def fails(r, e, draws=200000):
     rng = random.Random(1); return sum(rng.gauss(FIVE, ERROR) * (1 + rng.gauss(r, e)) + rng.gauss(0, ERROR) > RPLUS + LIMIT for _ in range(draws)) / draws
 
 
+LEAST = 3.0     # bb/100: if BR6 wins less than this from a base, a share of it means nothing, and the plain difference counts, against the same room in bb/100
+
+
 def word(main, cards):
-    """LONG.md, the rule. main: THE FIGURE's (share, error, ...); cards: the cards alone after 100 million, or None."""
-    r, e = main[:2]
-    if r >= ROOM: return "STOP"
-    if r < 0 and r + 2 * e < ROOM and cards is not None and cards[0] < ROOM: return "HELPS"
+    """LONG.md, the rule. main: THE FIGURE's share(); cards: the cards alone after 100 million, or None. Shares, or differences where a base is under LEAST."""
+    plain = min(x[5] for x in (main, cards) if x is not None) < LEAST; at, room = (2, FIVE * ROOM) if plain else (0, ROOM); r, e = main[at:at + 2]
+    if r >= room: return "STOP"
+    if r < 0 and r + 2 * e < room and cards is not None and cards[at] < room: return "HELPS"
     return "WARNING"
 
 
@@ -68,6 +71,7 @@ def read(folders):
         if both:
             keys = sorted(got["wide", a, both[0]]); m = mean([sum(got["wide", a, s][k] - got["wide", b, s][k] for s in both) / len(both) for k in keys])
             print(f"  {what}: {m[0]:+.1f} ± {m[1]:.1f} more, {len(both)} sets, {len(keys)} deals (from {b} outright {mean([sum(got['wide', b, s][k] for s in both) / len(both) for k in keys])[0]:.0f})")
+    if min(x[5] for x in (main, f[PAIRS[1][:2]]) if x) < LEAST: print(f"\nBR6 wins under {LEAST} from a base: the shares mean nothing, the plain differences count, with room for {FIVE * ROOM:+.2f} bb/100")
     print(f"\nTHE WORD: {word(main, f[PAIRS[1][:2]])}" + ("" if len(main[4]) > 2 else " (fewer than 3 sets: provisional)"))
 
 
