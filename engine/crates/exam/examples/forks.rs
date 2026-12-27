@@ -5,7 +5,7 @@
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--until flop|turn|river] [--threads 4] [--each no]
-//!       [--done FILE] [--minutes M] [--detail 1]
+//!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]]
 //! ```
 //!
 //! The numbers are begun in their order. `--done`: what an earlier run wrote, its numbers aren't played again. `--minutes`: no number is begun
@@ -31,7 +31,9 @@
 //!
 //! `more:NAME than NAME`: two councils, each with a searcher or without, in one chair, and what the first wins more than the second (`exam::forks::Plays::Versus`): far
 //! calmer than two arms, because both judge the same hands. Its `chips` are twice what the one who played the hand won more than the file, with
-//! a minus for the second.
+//! a minus for the second. `--rivers whole`: there a river that starts with two players is worked out over every hand of both, not fork by fork
+//! (`exam::forks::Job::rivers`). On the last card a fork is the whole pot or nothing, so this takes most of the noise away. A weak player is asked `--draws` times
+//! with each hand, and lines rarer than `--rare` are played on by the file.
 //!
 //! `--detail 1`: a further line `{"number", "detail"}` with every fork by itself: deal, street, players, pot, call, value, how far apart, and what each of
 //! the bot's kinds of move wins in the place of each of the file's (`exam::forks::KINDS`). Read with `docs/research/runs/anchored/programs/where.py`.
@@ -42,7 +44,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use arena::{Agent, View};
-use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Shared, Sums};
+use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Rivers, Shared, Sums};
 use exam::holes::Cut2;
 use exam::minds::{Both, Noted};
 use exam::moods::{Keeps, Moody, Sits};
@@ -257,6 +259,11 @@ fn main() -> Result<(), String> {
         },
         side: number("--side", 0.0)? as u64,
         pile: None,
+        rivers: match args.get("--rivers").copied() {
+            None | Some("forks") => None,
+            Some("whole") => Some(Rivers { draws: number("--draws", 64.0)? as u64, rare: number("--rare", 0.002)? }),
+            Some(x) => return Err(format!("--rivers {x}: forks or whole")),
+        },
     };
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;

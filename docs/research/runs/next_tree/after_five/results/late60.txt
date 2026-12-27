@@ -1,0 +1,28 @@
+60 card groups, 160 minutes each, one machine. ± the cards' error alone.
+
+| | late minus five |
+| --- | --- |
+| among strangers | -0.31 ± 0.08 |
+| &nbsp;&nbsp;b | -0.27 ± 0.12 |
+| &nbsp;&nbsp;third | -0.23 ± 0.12 |
+| &nbsp;&nbsp;lean | -0.44 ± 0.13 |
+| weak tables | +0.53 ± 0.13 |
+| &nbsp;&nbsp;folk | +0.43 ± 0.32 |
+| &nbsp;&nbsp;formula | +0.89 ± 0.23 |
+| &nbsp;&nbsp;amateur | -0.05 ± 0.26 |
+| &nbsp;&nbsp;learned | +0.87 ± 0.24 |
+| resized bets (no rule) | +0.06 ± 0.30 |
+| fcpa6 wins more | +0.87 ± 1.19 |
+| wide-T wins more | -16.72 ± 6.41 |
+| after 40 minutes, among strangers (fewer deals) | -0.60 ± 0.19 |
+| after 40 minutes, weak tables (fewer deals) | +0.16 ± 0.29 |
+| after 80 minutes, among strangers (fewer deals) | -0.45 ± 0.17 |
+| after 80 minutes, weak tables (fewer deals) | +0.75 ± 0.27 |
+| after 160 minutes, among strangers (fewer deals) | -0.18 ± 0.17 |
+| after 160 minutes, weak tables (fewer deals) | +0.65 ± 0.26 |
+
+  five: 17.1 million rounds after 40 minutes, 34.4 million rounds after 80 minutes, 68.1 million rounds after 160 minutes
+  late: 15.2 million rounds after 40 minutes, 29.1 million rounds after 80 minutes, 54.9 million rounds after 160 minutes
+
+with the luck of the trainings: among strangers -0.31 ± 0.22, weak tables +0.53 ± 0.24
+ANSWER: YES, a second pair of trainings is worth it
