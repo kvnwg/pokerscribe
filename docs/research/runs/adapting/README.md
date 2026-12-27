@@ -14,7 +14,7 @@ The owner's question of 26 December 2026: "How much does performance decline whe
 
 **Nobody needs our bot to learn this.** Who practises against a small file of their own with the same bet sizes, 40 minutes of training on four cores, then wins as much from ours: 486 ± 9 after a million hands, where the one who learned from ours wins 488 ± 9 ([below](#learned-elsewhere)).
 
-**Today's best bot beats the learners that beat our file.** The one with ten million hands loses 316 ± 55 to five of it, on the same cards where he wins 562 ± 56 from five of the file. He had never met it. How much somebody wins who learns from today's bot itself isn't known ([below](#todays-best-bot)).
+**Today's best bot beats the learners that beat our file.** The one with ten million hands loses 316 ± 55 to five of it, on the same cards where he wins 562 ± 56 from five of the file. He had never met it. That says little about somebody who goes on learning against today's bot; step U is measuring that ([below](#todays-best-bot)).
 
 **It is the thinking that does it: when our file thinks during the hand, the same learners lose.** The one with ten million hands wins 562 ± 56 from five of the file and loses 336 ± 56 to five that search on the flop, the turn and the river. Again he had never met it ([below](#against-the-file-that-thinks)).
 
@@ -310,7 +310,8 @@ Where the change comes from, for the learner with ten million hands (it plays th
 
 - **The council takes the pots before the flop, the thinking those after it.** The ten-million learner wins 165 ± 14 in the hands that are over for it before the flop when it sits with the file, and loses 75 ± 21 there with today's best bot. All the betting after the flop, worth 703 to it against the file, now costs it 50.
 - **The bot of yesterday morning, with the council but without the thinking, still lost 427 ± 19** to this learner ([above](#with-the-council), other cards and longer sessions).
-- **What is still open is the owner's question in its strictest form:** what somebody wins who learns from today's best bot itself. All learners here learned from a file that doesn't think.
+- **A frozen learner that loses is no proof that nobody can win.** Practice shows how fast that can change: against the file with `tiny-first` alone the frozen ten-million learner loses 72 ± 29 too, and after only 100,000 more hands against it he wins 240 to 277 (30,000 hands judged, two trainings).
+- **So the owner's question in its strictest form is still open:** what somebody wins who learns from a bot that thinks. Step U asks that and is running (27 December).
 - 5,000 and 2,500 hands, in sessions of 100: the council has little time to get to know anybody.
 
 ## Big raises before the flop: calling less is no mend
