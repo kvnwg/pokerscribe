@@ -50,8 +50,8 @@ The owner's nine lines for bots that think (`PLAN.md`, "The rule") stand as they
 | **The guess and the mend** | 89 (5 / 97 / 92) | **82** (7 / 88 / 92) | 17 (0 / 19 / 89) | 0 |
 
 - **The guess alone is a coin toss.** It is worth +0.13 at the exam's three weak kinds, and the error of one test is 0.04. For 8 times in 10 it would take about +0.15 there.
-- **With the mend it is worth playing, if `five`'s mend is as good as `big-tree`'s was.** `five`'s own isn't measured yet. Under the council `big-tree`'s even looked a little behind at `amateur` (-0.60 ± 0.48). If its test says less than about +0.05 at the weak tables, this is a coin toss again.
-- **If only the guess passes, something has to come with it:** about +0.1 at the weak tables or +0.2 among strong files, strangers included. `B` would be such a thing if it holds against today's best.
+- **With the mend it is worth playing, if `five`'s mend is as good as `big-tree`'s was.** `five`'s own isn't measured yet. Under the council `big-tree`'s even looked a little behind at `amateur` (-0.60 ± 0.48). If it brings nothing at the weak tables (under about +0.03), this is a coin toss again.
+- **If only the guess passes, something has to come with it:** at least +0.05 at the weak tables, or about +0.2 among strong files, strangers included. `B` would be such a thing if it holds against today's best.
 - **Why the weak tables get the hands:** the guess speaks only on last cards where the council is open. Among strong files it almost never moves, so 50,000 hands are enough to hold the limits there.
 - **One no in ten is only luck in the other seating.** 100,000 hands there would turn 82 into 87 and cost two more hours. The practice says whether that is needed: both bots play the same cards there, and that may take most of the luck out by itself.
 
