@@ -1,0 +1,76 @@
+"""How many hands the exam of the next version needs, and how often such a bot gets through (NEXT.md): python3 next_sizes.py. Standard library only, about a minute.
+
+The lead over today's best is counted in one chair (more:NEW than OLD), so a table's error comes from the few moves in which the two differ, and what is in the new version decides the size.
+Nothing here is a result: the readings are made up. What a part is worth and how far one hand is off come from the parts' own tests.
+"""
+import math
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit"))
+from next_version import OF_D       # noqa: E402
+
+STRONG, WEAK = ("big-tree", "small", "second", "bot"), ("formula", "amateur", "learned")
+TABLES, TWICE, CORES = (*STRONG, *WEAK), {"amateur": 2}, 64         # sixteen machines
+# How far today's best stands over the bot without search; the limits hold against both. For `big-tree` that is known (D's exam). For `five` it is read on 27 December: until then D's figures stand
+# in for it, with their full error, though five's exam is larger.
+APART = OF_D
+row = lambda *v: dict(zip(TABLES, v))
+# What the parts' own tests said they are worth over today's best, bb/100, at big-tree, small, second, bot, formula, amateur, learned. `second` was played nowhere: as the other strangers.
+# guess: runs/council_guess, the last card alone. mend: runs/council/FROZEN_BIG_RAISES.md, that of `big-tree`, whole hands. leaning, hoped: its one direct test against today's rule for the last
+# card, at the outside bot, taken for every table. leaning, feared: from two tests on rivers of their own, a quarter of it at the weak tables, where the council plays most last cards (NEXT.md).
+WORTH = {"guess": row(0, 0, 0, 0, 0.13, 0.24, 0.03), "mend": row(0, 0.11, 0.11, 0.11, -0.02, 0.07, 0.25), "leaning, hoped": row(*[0.31] * 7),
+         "leaning, feared": row(2.69, -0.29, 0.01, 0.31, -0.19, -0.59, -0.15)}
+# How far one dealt hand is off, in big blinds. guess and mend: the errors of their own tests, times the root of their hands (the guess's at the weak tables: what it did on the turn, the only one
+# of its rows that was played by the exam's way). leaning: SEE NEXT.md, practice hands, times 1.33, because a short practice misses the rare big pots that make most of the noise.
+LEANING = row(0.8, 0.8, 0.8, 0.8, 0.8, 1.06, 0.8)
+SPREAD = {"guess": row(0.07, 0.07, 0.07, 0.07, 0.6, 0.47, 0.3), "mend": row(0.05, 0.23, 0.23, 0.23, 0.05, 0.27, 0.55), "leaning, hoped": LEANING, "leaning, feared": LEANING}
+ALONE = 1.5             # the other seating is two counts, as before: D's own rows
+SECONDS = {"strong": 0.6, "weak": 0.8, "alone": 1.2}
+FIXED = 100_000 * 0.46 / 3600 + 80_000 * 2.08 / 3600 + 12           # core hours: the two attackers, and the exam's look at itself with what stands beside it
+COMBOS = (("guess",), ("mend",), ("guess", "mend"), ("guess", "leaning, hoped"), ("guess", "leaning, feared"), ("guess", "leaning, hoped", "mend"), ("guess", "leaning, feared", "mend"))
+
+
+def table_error(parts, t, hands):
+    return 100 * math.sqrt(sum(SPREAD[p][t] ** 2 for p in parts) / (hands["strong" if t in STRONG else "weak"] * TWICE.get(t, 1)))
+
+
+def chance(parts, hands, share, n=10000, seed=7):
+    """How often a bot whose parts are worth ``share`` of what their tests said gets through, and by what. The attackers aren't in it: both win far less from a bot that thinks than from its file."""
+    rng, se, true = random.Random(seed), {t: table_error(parts, t, hands) for t in TABLES}, {t: share * sum(WORTH[p][t] for p in parts) for t in TABLES}
+    alone, lead, count = 100 * ALONE / math.sqrt(hands["alone"] * 8), sum(true[t] for t in STRONG) / 4, dict.fromkeys(("passes", "strong", "weak", "holds"), 0)
+    for _ in range(n):
+        x = {(t, k): rng.gauss(true[t], se[t]) for t in TABLES for k in (1, 2)}
+        m = lambda of, tests=(1, 2): sum(x[t, k] for t in of for k in tests) / len(of) / len(tests)
+        e = lambda of, tests=(1, 2): math.sqrt(sum(se[t] ** 2 for t in of) / len(tests)) / len(of)
+        strong = all(m(STRONG, (k,)) >= 2.5 * e(STRONG, (k,)) for k in (1, 2)) and m(STRONG[1:]) >= 2 * e(STRONG[1:])
+        weak = all(m(WEAK, (k,)) >= 2.5 * e(WEAK, (k,)) for k in (1, 2))
+        before = {"nothing": (0.0, 0.0), **{k: (rng.gauss(*v), v[1]) for k, v in APART.items()}}
+        low = lambda of, limit, on: m(of) + before[on][0] - 1.96 * math.hypot(e(of), before[on][1]) > limit
+        holds = all(low((t,), -2, on) for t in WEAK for on in ("nothing", t)) and all(low(of, -0.75, on) for q, of in (("strong", STRONG), ("strangers", STRONG[1:])) for on in ("nothing", q))
+        holds = holds and rng.gauss(-lead, alone) + 1.96 * alone < 0.75
+        for k, yes in (("strong", strong), ("weak", weak), ("holds", holds), ("passes", (strong or weak) and holds)):
+            count[k] += yes
+    return {k: 100 * v / n for k, v in count.items()}
+
+
+def hours(hands):
+    """On sixteen machines."""
+    core = 8 * hands["strong"] * SECONDS["strong"] + 2 * hands["weak"] * SECONDS["weak"] * sum(TWICE.get(t, 1) for t in WEAK) + 8 * hands["alone"] * SECONDS["alone"]
+    return (core / 3600 + FIXED) / CORES
+
+
+def main(sizes):
+    for s in sizes:
+        print(f"\n**{s['strong']:,} at each strong table, {s['weak']:,} at each weak one (amateur twice), {s['alone']:,} in the other seating: {hours(s):.1f} hours on 16 machines**\n\n"
+              "| In the new version | Error in one test: strong / weak | Worth what the tests said | Half of it | Nothing |\n| --- | --- | --- | --- | --- |")
+        for parts in COMBOS:
+            of = lambda q: math.sqrt(sum(table_error(parts, t, s) ** 2 for t in q)) / len(q)
+            cells = [chance(parts, s, share) for share in (1.0, 0.5, 0.0)]
+            print(f"| {' + '.join(parts)} | {of(STRONG):.3f} / {of(WEAK):.3f} | " + " | ".join(f"**{c['passes']:.0f}** ({c['strong']:.0f} / {c['weak']:.0f} / {c['holds']:.0f})" for c in cells) + " |")
+
+
+if __name__ == "__main__":
+    size = lambda s, w, a: {"strong": s, "weak": w, "alone": a}
+    main([size(*x) for x in ((200_000, 200_000, 50_000), (100_000, 300_000, 50_000), (50_000, 400_000, 50_000), (300_000, 100_000, 50_000))])
