@@ -1,5 +1,7 @@
 # Our best bot thinks on every street after the flop (26 December 2026)
 
+**Our best bot until 27 December 2026.** Since then the same bot stands on a new strategy file: `FROZEN_FIVE.md`.
+
 **The owner's yes: 26 December 2026, 12:53 UTC,** to "if the bot that thinks passes its exam, it becomes our best bot". It passed at 22:05 UTC. No money, no training, no new file.
 
 **The version:** the best bot of 26 December 2026 (`../../council/FROZEN_BIG_RAISES.md`: `big-tree` with the safer council, the mend for tiny bets and the mend for very big raises), nothing in it changed, and where the council has nothing to say, the bot thinks the hand through on the flop, the turn and the river before it moves. In full:
