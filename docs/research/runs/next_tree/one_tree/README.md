@@ -1,4 +1,18 @@
-# One tree, trained once at full size: the proposal ($0 so far, nothing launched)
+# One tree, trained once at full size: `five`, trained and through its exam
+
+**`five` HAS PASSED ITS EXAM (read by the manager at 02:16 UTC, 27 December), AND THE LAB HAD FORETOLD IT WELL.** The page is `../../exam/fourth/RESULTS.md`; its verdicts, leads and limits stand word for word in the exam's own print-out (looked at 03:30 UTC). Nothing is switched: the check for holes runs, the exam with the thinking runs, and then comes the owner's yes.
+
+| bb/100 over today's file | The lab, 60 card groups, 160 minutes | The exam, full size |
+| --- | --- | --- |
+| **Among strangers** | +1.19 ± 0.22 | **+1.59 ± 0.15** |
+| `formula` | +0.73 ± 0.32 | +0.86 ± 0.22 |
+| `amateur` | +0.17 ± 0.34 | +0.44 ± 0.25 |
+| `learned` | +1.73 ± 0.32 | +0.62 ± 0.26 |
+
+- **The lead among strangers didn't shrink at full size.** I had expected a lead of about 1.0, and every plan here reckoned with a quarter lost. One tree is one case, but it speaks for the lab with 60 groups as a guide.
+- **At the learned players two thirds of the lab's lead were gone** (2.7 errors apart). So a lead at one weak kind in the lab is worth less than its error says.
+- **The strangers aren't the same in both,** so the comparison is rough. The lab's errors here include the luck of a pair's trainings (0.2).
+- **For the check for holes** the line stands in `holes/`: BR6 at most 5 more, 2.5 errors included. Send me its figures if a second look is wanted.
 
 **`five` IS TRAINED AT FULL SIZE, AND ITS TWO PAGES HOLD (looked at 21:59 UTC, 26 December). Nothing here speaks against starting the exam.** The training ended at 21:48 UTC after 817,750,000 rounds, for about $3.46 of $6.50 (the manager's report). I looked at the pages on `addc3188a`:
 
