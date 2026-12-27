@@ -169,7 +169,7 @@ SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_prac
 
 ## Holes and finer cards
 
-**Written on 27 December 2026 at 21:07 UTC, before BR6 or wide-T had met one of these files.** Asked by the manager at 21:03 UTC, $0. The reader of the big training's plan found the gap: nobody ever asked whether finer cards or more practice open a hole. **State: read once from set 1 at 21:41 UTC. It gives NO WORD, because the robber was too weak. The second look with ten times the rounds plays (below).**
+**Written on 27 December 2026 at 21:07 UTC, before BR6 or wide-T had met one of these files.** Asked by the manager at 21:03 UTC, $0. The reader of the big training's plan found the gap: nobody ever asked whether finer cards or more practice open a hole. **ANSWER, provisional (22:40 UTC, five machines): HELPS. The robber wins 2.99 ± 0.35 bb/100 less from the finer file with four times the practice than from the stand-in for `five`, and less in every one of the six seats.** The room was +0.63 more. It is read once more when the machines have all six seats each. A first look at 21:41 UTC gave no word, because the robber was too weak (both below).
 
 **Like you're five.** There is a robber who may study our bot's book for a long time and then plays only against that book. From our best bot's book he wins 5.55, and the exam allows 6.18. The next book will have more drawers and more practice. Does the robber win more from it? We ask on the small copies first, because the big one costs money.
 
@@ -222,6 +222,22 @@ SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_prac
 - **STOP:** +0.63 bb/100 or more, or, if BR6 wins 3 or more from `k200-25`, +11% of that or more. **HELPS:** under zero, and its upper end (two errors) under that room. **WARNING:** between.
 - **Read** as soon as all six seats are there from any machines (provisional), and once more when the sets that play have all six.
 - **The cards alone** (`k200` after 100 million) don't play again: practice alone changed nothing in the first look.
+
+**Read at 22:40 UTC, as soon as all six seats were there (sets 1, 2, 3, 5 and 6): HELPS, provisional.**
+
+| BR6 in the seat | Sets | Wins from `k200-25` | From `flopturn-100` | Less |
+| --- | --- | --- | --- | --- |
+| Button | 2, 5 | +29.87 ± 0.39 | +26.23 ± 0.36 | -3.64 ± 0.53 |
+| Small blind | 3, 6 | -25.38 ± 0.36 | -27.37 ± 0.35 | -1.99 ± 0.50 |
+| Big blind | 1, 5 | -47.05 ± 0.47 | -50.61 ± 0.45 | -3.56 ± 0.65 |
+| First to act | 2, 3 | +15.50 ± 0.30 | +12.90 ± 0.27 | -2.60 ± 0.40 |
+| Second | 1 | +18.46 ± 0.46 | +16.27 ± 0.41 | -2.19 ± 0.61 |
+| Third | 2, 6 | +23.05 ± 0.35 | +19.07 ± 0.32 | -3.98 ± 0.47 |
+| **All six** | | **+2.41 ± 0.16** | **-0.58 ± 0.15** | **-2.99 ± 0.35** |
+
+- **This time the robber is strong enough for a word.** He wins from the stand-in, and he had 3,958 and 3,638 states for each place met, against 4,705 in `five`'s check and 4,119 in `big-tree`'s.
+- **The gap didn't close while he learned:** +0.62 after a tenth of the first look's rounds, -2.46 after all of them, -2.99 now.
+- **He still doesn't win from the finer file** (-0.58). So this is what the exam's robber would find, not all that a perfect one could. He also has more to learn against finer cards, here as in the exam.
 
 `long_holes10.sh` plays, `long_holes.py ten` reads. Seeds as in the first look, 1,320,125 plus the set's number.
 
