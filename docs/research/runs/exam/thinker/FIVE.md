@@ -154,8 +154,54 @@ The rows are packed unread into `docs/research/runs/exam/thinker/kit/rows-practi
 
 | Machine | First line | Second line |
 | --- | --- | --- |
-| claude/exam-thinker-1 | Runs | It has no `big-tree`. With its key it plays this too |
-| claude/exam-thinker-review-1 | Wanted | Wanted |
+| claude/exam-thinker-1 | **Done, 00:08 UTC** | **Done, 00:32 UTC** |
+| claude/exam-thinker-review-1 | Not on its branch yet (00:32 UTC) | Not on its branch yet |
+
+**Here, all 12 kinds, 144 sessions:** no odd hand, the right files, under 1 GB of memory for the program. Seconds a hand on this machine: five of `big-tree` 0.25, `formula` 0.37, `amateur` 0.32, `learned` 0.33, the other seating 0.63, fcpa6 0.55, wide-T 2.08, the people who bet the least 0.31. That is a third less than the plan below counts with, but on 12 sessions a kind and one machine. The rows: `kit/rows-practice-FIVE/`.
+
+**The comparison:** both machines' archives in one folder. `EXAM=FIVE PRACTICE=1 SMALL=12 python3 kit/kit.py times` stops if a session came out different.
+
+## Start
+
+**Not before the headline "READY TO PLAY" names the commit.** One line a machine, all from that commit, by programs built from it. Nothing else runs beside it.
+
+```text
+C=COMMIT; N=3        # the commit, and this machine's number in the table
+export EXAM=FIVE W=~/five-exam-rows
+git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/five-exam $C && cd ~/five-exam
+mkdir -p ~/thinker-exam/cards $W && ln -sfn ~/thinker-exam/cards $W/cards; [ -d ~/thinker-exam/B ] && ln -sfn ~/thinker-exam/B $W/B
+setsid nohup bash docs/research/runs/exam/thinker/kit/five.sh $N > ~/five-exam.txt 2>&1 < /dev/null &
+sleep 60; tail -3 ~/five-exam.txt
+```
+
+| n | Machine | Plays | Needs | Hours |
+| --- | --- | --- | --- | ---: |
+| 1 | exam-thinker-1 | `wide-t` 0-3035 | five | 13.4 |
+| 2 | exam-thinker-review-1 | `best-amateur-1` 0-667 | big-tree | 8.1, from 5.2 later |
+| 3 | exam-four-1 | `best-bot-1` 0-499, `best-bot-2` 0-499, `alone-bot-1` 0-166, `alone-big-tree-2` 0-127 | five, big-tree, bot | 13.3 |
+| 4 | better-reading-1 | `alone-bot-2` 0-166, `second-2` 0-666, `best-second-2` 0-499, `alone-big-tree-2` 128-166 | five, big-tree, second, bot | 13.3 |
+| 5 | exam-thinker-lines-6 | `amateur-1` 0-999, `again-formula-1` 0-15 | five | 13.4 |
+| 6 | next-tree-lines-2 | `amateur-2` 0-999 | five | 13.2 |
+| 7 | next-tree-lines-4 | `big-tree-2` 0-666, `learned-1` 0-499, `best-formula-1` 0-267 | five, big-tree | 13.4 |
+| 8 | shared-tree-1 | `learned-2` 0-499, `best-big-tree-2` 0-499, `alone-big-tree-1` 0-166, `best-formula-1` 268-333, `check-bad` 0-3333 | five, big-tree | 13.3 |
+| 9 | search-road-1 | `bot-1` 0-666, `bot-2` 0-666, `check-strong` 0-3333, `fcpa6` 0-3271 | five, bot | 12.9, from 0.5 later |
+| 10 | one-bot-lines-amateur | `alone-second-1` 0-166, `alone-second-2` 0-166, `wide-t` 3036-3999, `best-learned-2` 212-333, `fcpa6` 4248-4999 | five, big-tree, second | 12.8, from 0.5 later |
+| 11 | search-road-lines-2 | `best-amateur-2` 0-667, `best-big-tree-1` 0-499, `best-formula-2` 220-333, `again-big-tree-1` 0-15 | five, big-tree | 12.9, from 0.5 later |
+| 12 | search-road-lines-1 | `small-1` 0-666, `small-2` 0-666, `best-learned-1` 0-215 | five, big-tree, small | 12.9, from 0.5 later |
+| 13 | shared-tree-lines-4 | `best-small-1` 0-499, `best-small-2` 0-499, `alone-small-1` 0-166, `best-formula-2` 0-219 | five, big-tree, small | 12.9, from 0.5 later |
+| 14 | shared-tree-lines-2 | `alone-small-2` 0-166, `second-1` 0-666, `best-second-1` 0-499, `check-weak` 0-3333 | five, big-tree, small, second | 12.7, from 0.5 later |
+| 15 | big-pots-1 | `formula-1` 0-499, `best-learned-1` 216-333, `fcpa6` 3272-4247, `tiny` 0-499 | five, big-tree | 12.9, from 0.5 later |
+| 16 | week-bot-1 | `formula-2` 0-499, `big-tree-1` 0-666, `best-learned-2` 0-211 | five, big-tree | 12.9, from 0.5 later |
+
+From the first machine's start to the last row: 13.4 hours
+
+- **Files:** `five` goes to `~/bots/five/strategy.bps` (8853ca44..., 749,941,327 bytes). The others lie where `C`'s and `D`'s exams had them: `~/bots/big-tree/strategy.bps`, `~/bots/stranger/strategy.bps` (`small`), `~/bots/second/strategy.bps` (1bfd3fde..., the small form), `~/thinker-exam/B` (the outside bot). The kit checks every sha256 before it plays. Who has what comes from the rows that each machine played in `C`'s and `D`'s exams.
+- **After a stop:** the second line, `cd ~/five-exam`, and the last two lines again, with the same number. It costs one piece, about ten minutes.
+- **A part whose file is missing** stops nobody else. The log names it at the end ("DONE BUT FOR"), and the same command goes on when the file is there.
+- **The rows** are packed unread after every part, in `~/five-exam/docs/research/runs/exam/thinker/kit/rows-FIVE/`. Copy that folder into the machine's own checkout, commit it on its own branch, push. **Nobody opens a row.** Headline: "FIVE'S EXAM, machine N: ALL DONE, unread".
+- **Who is done early** takes over from the end of the longest part that still plays: `SHARE=a-b PART=x bash docs/research/runs/exam/thinker/kit/kit.sh`, with the first `export` line. What two machines play counts once and has to come out the same.
+- **exam-thinker-review-1 looks for hidden holes in this very bot first,** about 5 hours (its plan: 330612dd0). A hole stops the exam, because the bot couldn't be adopted then.
+- **If `five` breaks a limit by itself in the rented exam** (its page comes at about 01:45 UTC), the manager stops the machines.
 
 ## What has to happen, in order
 
@@ -170,6 +216,7 @@ The rows are packed unread into `docs/research/runs/exam/thinker/kit/rows-practi
 | --- | --- |
 | `kit/settings-FIVE.json` | The bot, sizes, limits, seeds, and the list of what is open |
 | `kit/kit.py`, `kit/kit.sh` | They play, as in `D`'s exam |
+| `kit/five.sh`, `kit/deal_five.py`, `kit/five_machines.json` | Who plays what: each machine gets only parts whose files it has |
 | `kit/new_file.py` | The page with the three questions |
 | `new_file_sizes.py` | The chances |
 | `RENTED_FIVE.md` | Why the rented exam needed three steps |
