@@ -1,6 +1,6 @@
 # The exam after `five`'s: today's best bot with every small part that has passed its own test
 
-**Status, 27 December 2026, 05:50 UTC: being prepared, nothing counted is played.** The kit, its reader, the deal, the finer ruler and their tests are written. $0. It starts only by the manager's word.
+**Status, 27 December 2026, 06:00 UTC: being prepared, nothing counted is played.** **It isn't played for the guess alone** (the manager, 04:45 UTC): it waits for `B` or for the plain answers, whichever passes first. The kit, its reader, the deal, the finer ruler and their tests are written. $0. It starts only by the manager's word.
 
 **Like you're five.** Our best bot gets a few small improvements. Each one passed a little test of its own. This exam asks: with all of them in at once, is the bot really better, and does nothing break? The improvements are small, so we don't let two bots play side by side and compare their money. We put both in one chair and look only at the moments where they disagree.
 
@@ -12,12 +12,14 @@
 | --- | --- | --- | --- |
 | **The council's guess** of the others' hands, on the last card | `guess=yes` | +0.24 ± 0.03 at five weak kinds (about +0.13 ± 0.04 at the exam's three), +0.00 ± 0.03 among strong strangers | **Passed, its safety test too** (`claude/cheaper-safety-1`, 03:11 UTC) |
 | **`B`, the leaning search,** on the last card or on every street | `leaning=river` or `every` | +0.31 ± 0.09 over today's rule at the outside bot | **Off until it holds against today's best** under the council: no weak kind 2 errors behind, no attacker wins more (the manager, 03:21 UTC). Playing at `claude/anchored-1`. [Why](#a-question-before-b-goes-in-it-may-lose-at-the-weak-tables) |
-| **`five`'s own mend** for very big raises | `mend=both:SHA256` or `new:SHA256` | A learner of a million hands wins 31 ± 13 from `five` with it, 115 ± 8 without. **Under the council it costs** 0.22 ± 0.21, 0.87 ± 0.32 and 1.03 ± 0.28 at the weak tables | **Passed** (`claude/trainer-average-1`, 04:41 UTC). Its file lies on that machine alone. [Who should have it?](#the-mend-belongs-in-both-bots-or-in-neither) |
+| **The plain file's answers** to very big raises, where the council is open | `plain=yes` | Up to +0.7 at the weak tables: what the mend costs there. Not measured yet | **In its test** (`claude/trainer-average-1`, part 9, about 13:00 UTC or later). Needs the mend in both bots and its engine on main |
+
+**In both bots or in neither: `five`'s own mend** for very big raises (`mend=both:SHA256`; the manager, 05:38 UTC). It is protection, not a win: a learner of a million hands wins 31 ± 13 from `five` with it and 115 ± 8 without, but under the council it costs 0.22 ± 0.21, 0.87 ± 0.32 and 1.03 ± 0.28 at the weak tables. Both have it if its locked file is in the private storage when the exam starts. What it costs is taken off `five`'s lead over the fixed file, where the limits use it.
 
 **On the day no code changes:** one command writes the choice and everything that follows from it, a second deals the parts out, and both files are one commit:
 
 ```text
-python3 docs/research/runs/exam/thinker/kit/next_version.py choose base=five guess=yes leaning=no mend=no          # or mend=both:SHA256
+python3 docs/research/runs/exam/thinker/kit/next_version.py choose base=five guess=yes leaning=no mend=no plain=no          # or mend=both:SHA256
 python3 docs/research/runs/exam/thinker/kit/deal_next.py
 ```
 
@@ -40,7 +42,7 @@ The owner's nine lines for bots that think (`PLAN.md`, "The rule") stand as they
 
 `python3 next_sizes.py`, 10,000 made-up exams a cell. In brackets: how often there is a clear win among strong files / at the weak tables / how often no limit breaks.
 
-**The guess alone, whoever has the mend as long as both have it or neither.** 50,000 hands a test at each strong table and in the other seating; at the weak ones:
+**The guess alone, with the mend in both bots or in neither.** 50,000 hands a test at each strong table and in the other seating; at the weak ones:
 
 | Hands at each weak table (`amateur` twice) | Error of one test there | Worth what its test said (+0.13) | Only as sure as that test is | Half of it | Nothing | On 16 machines |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -48,7 +50,7 @@ The owner's nine lines for bots that think (`PLAN.md`, "The rule") stand as they
 | **200,000, as planned** | **0.025** | **98** (0 / 100 / 98) | **89** (1 / 91 / 98) | 31 (0 / 32 / 98) | 0 | **8.5 hours, dealt** |
 | 400,000 | 0.018 | 98 | 96 | 79 | 0 | about 12 hours |
 
-- **So the exam is worth playing for the guess alone: about 9 chances in 10.** The bar was one in two. But it is a small thing: +0.13 bb/100 at the weak tables and nothing among strong files.
+- **So the exam sees the guess: about 9 chances in 10.** But it is a small thing, +0.13 bb/100 at the weak tables and nothing among strong files, so it waits for something to ride with.
 - **Among strong files the guess does almost nothing,** because the council is rarely open there. 50,000 hands are enough to hold the limits.
 - **The other seating is calm:** in 1,800 practice hands with five of each, the two bots differed by exactly nothing.
 - **400,000 hands** would buy 7 chances in 100 for 4 more hours on sixteen machines. I left it at 200,000. One number in `next_version.py` (`HANDS`) changes it.
@@ -60,20 +62,13 @@ The owner's nine lines for bots that think (`PLAN.md`, "The rule") stand as they
 | The guess and `B`, if `B` is worth +0.31 everywhere | 99 | **99** | 64 | 0 |
 | The guess and `B`, if it loses at the weak tables as feared below | 3 | **25** | 3 | 0 |
 
+**If the plain answers come in,** the sizes stay those of the guess (8.5 hours):
+
+| In the new version | Bring back all that the mend costs | As sure as the mend's test was | Half of it | Nothing |
+| --- | --- | --- | --- | --- |
+| The guess and the plain answers | 99 | **99** | 98 | 0 |
+
 **A bot that is no better never got a yes, in 10,000 tries of each.**
-
-## The mend belongs in both bots, or in neither
-
-| Who has it | Chance to pass, only as sure as the tests | What the exam then says |
-| --- | --- | --- |
-| **Both** (`mend=both:SHA256`) | **89** | Whether the guess helps. The mend's own test has judged the mend |
-| Neither (`mend=no`) | **89** | The same, about a bot that is still open to very big raises |
-| The new one alone (`mend=new:SHA256`) | **10** | "Don't adopt", about always: the mend costs 0.7 at the weak tables on average, the guess wins 0.13 back |
-
-- **I would give it to both.** Its rule said beforehand what its yes means: the mended file may stand where the plain one stands in exams (`runs/preflop_search`, part 8). `big-tree`'s mend came in the same way, by its own test and the owner's word, without an exam.
-- **Then its price isn't hidden:** what it costs at the weak tables is taken off `five`'s lead over the fixed file, where the limits use it.
-- **If the mend gets cheaper** (`patch-open=plain`, its part 9, being tested now): that is a word more in the same command, `'mend=both:SHA256&patch-open=plain'`, once its engine is on main.
-- **What this needs first:** the owner's word that the mend is in our best bot, and its file on sixteen machines (18 MB). It may not leave its own machine yet.
 
 ## Why last cards are worked out whole
 
@@ -137,19 +132,20 @@ Looking at every hand takes 2.6 times as long and needs about half as many hands
 - **What speaks against reading too much into it:** other cards, and no council. In our bot the council plays most of those rivers itself (it is open on 83 to 86 of 100 at `formula` and `amateur`, 44 at `learned`), so what is left of it may be a quarter.
 - **What can settle it for nothing:** `claude/anchored-1` plays `C` beside `B` on the same rivers at the five other tables now, so `B` less `C` is in those rows. And its program can play `ARMS="river d"` at `amateur` under the council: what would really change in our bot. Its rule for "every street" asks about weak tables too, but against `B` on the river, not against today's best.
 
-## Questions to the manager. Nothing is built on them
+## Questions to the manager, all answered
 
-1. **Both bots with the mend, or neither?** I would say both ([above](#the-mend-belongs-in-both-bots-or-in-neither)). It needs the owner's word and the file on every machine. Without them the exam starts with `mend=no`, and the mend stays a step of its own.
-2. **Is +0.13 at the weak tables worth 8.5 hours of sixteen machines?** It would pass about 9 times in 10. If something bigger may come in the next days, the guess can wait and ride along.
-
-Settled: whether a good mend could carry a `B` that does harm (it can't, if both have it), and the error of 0.09 (it came from the truth test's ruler, which the exam has now).
+| Question | Answer |
+| --- | --- |
+| Who gets the mend? | Both bots if its file is in the private storage by then, else neither. Never one alone (05:38 UTC) |
+| Is the exam played for the guess alone? | No (04:45 UTC) |
+| May a part that wins hide one that harms? | The page prints the lead by street, and each part has its own test. The mend can't hide anything any more |
 
 ## The practice: two machines, the same last digit
 
 **Not played yet.** Both rows go to `docs/research/runs/exam/thinker/kit/rows-practice-NEXT/` of the machine's own checkout, then onto its own branch. Seeds that never count, a made-up choice (`five`, the guess, no mend). Four cores: about half an hour each and the building. This machine can't do it now: beside the exam of `five` it takes too much from it (below).
 
 ```text
-C=8f2b1f98d; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/next-practice $C && cd ~/next-practice
+C=THISCOMMIT; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/next-practice $C && cd ~/next-practice
 mkdir -p ~/thinker-exam/cards ~/next-practice-rows && ln -sfn ~/thinker-exam/cards ~/next-practice-rows/cards && export EXAM=NEXT PRACTICE=1 SMALL=4 W=~/next-practice-rows
 K=docs/research/runs/exam/thinker/kit/kit.sh
 PART="formula-1 amateur-1 learned-1 tiny" bash $K                    # needs five at ~/bots/five/strategy.bps

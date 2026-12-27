@@ -1,6 +1,6 @@
 """The exam after `five`'s (../NEXT.md): today's best bot with every small part that has passed its own test, against today's best. Standard library only.
 
-    python3 next_version.py choose base=five guess=yes leaning=river mend=no    # on the day: writes the choice into settings-NEXT.json, with all that follows from it
+    python3 next_version.py choose base=five guess=yes leaning=river mend=no plain=no    # on the day: writes the choice into settings-NEXT.json, with all that follows from it
     EXAM=NEXT python3 next_version.py names                                     # the two bots word for word
     EXAM=NEXT python3 next_version.py read                                      # the page with the verdict, once, when every row is there. It says nothing before
     EXAM=NEXT PRACTICE=1 python3 next_version.py errors                         # of a practice alone: how far one hand is off, for the sizes. Never a figure
@@ -11,9 +11,10 @@ both are asked at every decision, and only the moves in which they differ are pr
 base     whose place it wants to take: `five` with D's thinking if that one has passed its exam, `big-tree` with D's thinking if it hasn't
 guess    the council's guess of the others' hands, on the last card alone (runs/council_guess)
 leaning  the search that pays for leaving the book (runs/anchored, B at heat 4): no, river, or every (flop, turn and river)
-mend     `five`'s own mend for very big raises before the flop (runs/preflop_search, part 8): no, new:SHA256 (the new version alone has it, so the exam judges it too), or both:SHA256 (both bots
-         have it: its own test has judged it, and the exam judges the other parts). Its file has to lie on every machine then. What the council does with it where it is open follows
-         after an &, if that has passed its own test and is in the engine (preflop_search, part 9): 'mend=both:SHA256&patch-open=plain'
+mend     `five`'s own mend for very big raises before the flop (runs/preflop_search, part 8): no, or both:SHA256. Both bots have it or neither (the manager, 27 December 2026): its own test has judged
+         it, and the exam judges the other parts. Its file has to lie on every machine then
+plain    where the council is open it starts from the plain file's answer to such raises, not from the mend's (preflop_search, part 9): no, yes, or yes:X (patch-pays=X). Only the new version
+         has it. Needs the mend, and an engine that knows the word
 """
 import json
 import math
@@ -76,7 +77,7 @@ def over_the_fixed_file(base):
     return {k: [round(x, 4) for x in v] for k, v in F.over_fixed(cfg, *F.rented(cfg)).items()}
 
 
-def chosen(cfg, base, guess, leaning, mend, known=None, apart=None):
+def chosen(cfg, base, guess, leaning, mend, known=None, apart=None, plain="no"):
     """The settings with this choice in them. ``known``, ``apart``: made up, in a test."""
     if base not in WAS or guess not in ("yes", "no"):
         sys.exit("base: five or big-tree. guess: yes or no")
@@ -85,21 +86,22 @@ def chosen(cfg, base, guess, leaning, mend, known=None, apart=None):
     if not cfg["open"]:
         sys.exit("the choice is made already: git checkout settings-NEXT.json first")
     who, _, sha = mend.partition(":")
-    sha, more, words = sha.partition("&")
-    if more and not re.fullmatch(r"patch-open=plain(&patch-pays=\d+(\.\d+)?)?", words):
-        sys.exit("after the mend's sha256: &patch-open=plain, or &patch-open=plain&patch-pays=X")
-    if mend != "no" and (who not in ("new", "both") or len(sha) != 64 or set(sha) - set("0123456789abcdef")):
-        sys.exit("mend=no, new:SHA256 or both:SHA256, the sha256 of its file")
-    if guess == "no" and leaning == "no" and who != "new":
+    if mend != "no" and (who != "both" or len(sha) != 64 or set(sha) - set("0123456789abcdef")):
+        sys.exit("mend=no, or both:SHA256, the sha256 of its file")
+    if not re.fullmatch(r"no|yes(:\d+(\.\d+)?)?", plain) or (plain != "no" and mend == "no"):
+        sys.exit("plain=no, yes or yes:X, and only with the mend")
+    if guess == "no" and leaning == "no" and plain == "no":
         sys.exit("no part is left, so there is no new version and no exam")
     old = cfg["searchers"]["D"]["search"]
     new = {**{k: v for k, v in cfg["searchers"]["N"].items() if k != "guess"}, "search": words_of(old, leaning), "hands": HANDS[leaning], **({"guess": GUESS} if guess == "yes" else {})}
+    if plain != "no":
+        new["council"] = "&patch-open=plain" + (f"&patch-pays={plain[4:]}" if ":" in plain else "")
     known = known or over_the_fixed_file(base)
     if who == "both":
         known = {**known, **{x: [round(known[x][0] + m, 4), round(math.hypot(known[x][1], e), 4)] for x, (m, e) in OF_MEND.items()}}
-    out = {**cfg, "choice": {"base": base, "guess": guess, "leaning": leaning, "mend": who}, "file": base, "searchers": {**cfg["searchers"], "N": new},
-           "strong": ["copies" if base == "big-tree" else "big-tree", *cfg["strong"][1:]], "patch": {"no": None, "new": "candidate", "both": "everybody"}[who],
-           "files": {**cfg["files"], "patch": {**cfg["files"]["patch"], "sha256": sha or None}}, "patch words": more + words,
+    out = {**cfg, "choice": {"base": base, "guess": guess, "leaning": leaning, "mend": who, "plain": plain}, "file": base, "searchers": {**cfg["searchers"], "N": new},
+           "strong": ["copies" if base == "big-tree" else "big-tree", *cfg["strong"][1:]], "patch": {"no": None, "both": "everybody"}[who],
+           "files": {**cfg["files"], "patch": {**cfg["files"]["patch"], "sha256": sha or None}},
            "known": {**{k: cfg["known"][k] for k in ("about", "read")}, **known},
            "today's best over the bot without search": {"about": cfg["today's best over the bot without search"]["about"], **(apart or (OF_D if base == "big-tree" else distance("FIVE")))}, "open": [],
            "tries before": [*cfg["tries before"], "`five`, a new file, with `D`'s thinking, 27 December 2026: " + ("passed, held against `D` on `big-tree`" if base == "five" else "not adopted") + " (FIVE.md)"]}
@@ -158,7 +160,7 @@ def by_street(cfg, figs, tables):
 def parts_in(cfg):
     c = cfg["choice"]
     return [words for has, words in ((c["guess"] == "yes", "the council's guess of the others' hands on the last card"), (c["leaning"] == "river", "the leaning search on the last card"),
-            (c["leaning"] == "every", "the leaning search on the flop, the turn and the last card"), (c["mend"] == "new", "a mend of its own for very big raises before the flop")) if has]
+            (c["leaning"] == "every", "the leaning search on the flop, the turn and the last card"), (c["plain"] != "no", "the plain file's answers to very big raises where the council is open")) if has]
 
 
 def read(cfg, got, by):
@@ -236,7 +238,7 @@ def names(cfg):
 
 if __name__ == "__main__":
     what, rest = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
-    if what == "choose" and len(rest) == 4:
+    if what == "choose" and len(rest) == 5:
         asked = dict(x.split("=", 1) for x in rest)
         with open(SETTINGS, encoding="utf-8") as f_:
             write(chosen(json.load(f_), **asked))

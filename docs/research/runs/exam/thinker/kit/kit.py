@@ -200,7 +200,7 @@ def command(cfg, part, first, count, seeds, program, threads):
     file, t = at(mine_), part["table"]
     who = patched(cfg)
     patch = patch_name(cfg, mine_) if who else None
-    on = lambda has: f"&patch={patch}{cfg.get('patch words', '')}" if has else ""      # e.g. &patch-open=plain: what the council does with it where it is open
+    on = lambda has: f"&patch={patch}" if has else ""
 
     def council(has, more=""):
         """The council on our file, with the patch or without."""
@@ -210,6 +210,7 @@ def command(cfg, part, first, count, seeds, program, threads):
         """The same with that word's search under it. The search stands on the same file: what it takes the others to hold comes from the patch too, where that answers."""
         search, rests = searcher({**cfg, "candidate": word})
         guess = words(cfg)[word].get("guess")       # the council's guess of the others' hands, for the search: on which streets
+        more = words(cfg)[word].get("council", "") + more       # what this bot's council has more than today's
         return f"both:{rests}" + (f"hands={guess}:" if guess else "") + f"{council(has, more)}|over:{search}@" + (f"patched:blueprint:{file}|{patch}" if has else f"blueprint:{file}")
 
     mine, all_ = cfg["candidate"], who == "everybody"

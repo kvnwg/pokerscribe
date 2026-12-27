@@ -1,7 +1,7 @@
 {
  "about": "The exam after five's (../NEXT.md): today's best bot with every small part that has passed its own test, against today's best, both in one chair. kit.py plays it with EXAM=NEXT, next_version.py reads it, by D's rule and D's limits. What isn't decided yet stands under \"open\"; next_version.py choose writes all of it at once, and kit.py plays no counted hand before.",
- "open": ["base", "guess", "leaning", "mend"],
- "choice": {"base": "five", "guess": "yes", "leaning": "no", "mend": "no", "about": "made up, for the practice"},
+ "open": ["base", "guess", "leaning", "mend", "plain"],
+ "choice": {"base": "five", "guess": "yes", "leaning": "no", "mend": "no", "plain": "no", "about": "made up, for the practice"},
  "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
  "candidate": "N",
  "rival": "D",

@@ -18,25 +18,26 @@ TABLES, TWICE, CORES = (*STRONG, *WEAK), {"amateur": 2}, 64         # sixteen ma
 APART = OF_D
 row = lambda *v: dict(zip(TABLES, v))
 # What the parts' own tests said they are worth over today's best, bb/100, at big-tree, small, second, bot, formula, amateur, learned. `second` was played nowhere: as the other strangers.
-# guess: runs/council_guess, the last card alone. mend: runs/preflop_search, part 8, `five`'s own, whole hands, at the weak tables under the council. leaning, hoped: its one direct test against today's rule for the last
+# guess: runs/council_guess, the last card alone. plain: the plain file's answers to very big raises where the council is open, if they bring back
+# all that the mend costs there (runs/preflop_search, part 8; part 9 measures it now), so at best. leaning, hoped: its one direct test against today's rule for the last
 # card, at the outside bot, taken for every table. leaning, feared: from two tests on rivers of their own, a quarter of it at the weak tables, where the council plays most last cards (NEXT.md).
-WORTH = {"guess": row(0, 0, 0, 0, 0.13, 0.24, 0.03), "mend": row(0, 0.076, 0.076, 0.076, -0.22, -0.87, -1.03), "leaning, hoped": row(*[0.31] * 7),
+WORTH = {"guess": row(0, 0, 0, 0, 0.13, 0.24, 0.03), "plain": row(0, 0, 0, 0, 0.22, 0.87, 1.03), "leaning, hoped": row(*[0.31] * 7),
          "leaning, feared": row(2.69, -0.29, 0.01, 0.31, -0.19, -0.59, -0.15)}
 # How sure those tests are: one standard error at the strong tables, formula, amateur, learned. "As sure as the tests" below draws what a part is truly worth from this.
-SURE = {"guess": row(*[0.03] * 4, 0.07, 0.08, 0.02), "mend": row(0.01, 0.012, 0.012, 0.012, 0.21, 0.32, 0.28), "leaning, hoped": row(*[0.09] * 7), "leaning, feared": row(0.37, 0.30, 0.2, 0.09, 0.11, 0.14, 0.18)}
+SURE = {"guess": row(*[0.03] * 4, 0.07, 0.08, 0.02), "plain": row(0.01, 0.012, 0.012, 0.012, 0.21, 0.32, 0.28), "leaning, hoped": row(*[0.09] * 7), "leaning, feared": row(0.37, 0.30, 0.2, 0.09, 0.11, 0.14, 0.18)}
 # How far one dealt hand is off, in big blinds, with last cards worked out whole.
 # guess: at the weak tables from the 180,000 hands of its own test (runs/council_guess/rows), each river weighted as the exam weighs it: a pot under 20 big blinds on the flop is looked at less
-# often and counts more then (guess_spread.py). Among strong files from its test at the strangers. mend: the errors of its own tests, times the root of their hands.
+# often and counts more then (next_spread.py). Among strong files from its test at the strangers. plain: the errors of the mend's own tests, times the root of their hands.
 # leaning, on the last card: 0.31 in its own test at the outside bot, times 1.7 for the same weighting (what it does to the guess at amateur). On every street nobody has measured it.
 LEANING = row(0.53, 0.53, 0.53, 0.53, 0.53, 0.7, 0.53)
-SPREAD = {"guess": row(0.07, 0.07, 0.07, 0.07, 0.24, 0.32, 0.07), "mend": row(0.05, 0.13, 0.13, 0.13, 0.28, 0.70, 0.53), "leaning, hoped": LEANING, "leaning, feared": LEANING}
-# The other seating is two counts on the same cards. Two bots that differ in the guess or the mend alone play almost every hand there alike: in 1,800 practice hands the guess changed nothing (0.000).
+SPREAD = {"guess": row(0.07, 0.07, 0.07, 0.07, 0.24, 0.32, 0.07), "plain": row(0.05, 0.13, 0.13, 0.13, 0.28, 0.70, 0.53), "leaning, hoped": LEANING, "leaning, feared": LEANING}
+# The other seating is two counts on the same cards. Two bots that differ in the guess or the plain answers alone play almost every hand there alike: in 1,800 practice hands the guess changed nothing (0.000).
 # The leaning search moves everywhere: D's own rows.
-ALONE = {"guess": 0.1, "mend": 0.2, "leaning, hoped": 1.5, "leaning, feared": 1.5}
+ALONE = {"guess": 0.1, "plain": 0.2, "leaning, hoped": 1.5, "leaning, feared": 1.5}
 SECONDS = {"strong": 0.6, "weak": 0.55, "alone": 1.0}             # core seconds a hand, practice with all bots of a part, rounded up
 FIXED = 100_000 * 0.46 / 3600 + 80_000 * 2.08 / 3600 + 12           # core hours: the two attackers, and the exam's look at itself with what stands beside it
-WITHOUT = (("guess",), ("guess", "mend"))         # a mend that both bots have is no part of the new version: then it is the guess alone
-WITH = (("guess", "leaning, hoped"), ("guess", "leaning, feared"), ("guess", "leaning, hoped", "mend"), ("guess", "leaning, feared", "mend"))
+WITHOUT = (("guess",), ("guess", "plain"))         # the mend is no part of the new version: both bots have it or neither
+WITH = (("guess", "leaning, hoped"), ("guess", "leaning, feared"), ("guess", "leaning, feared", "plain"))
 
 
 def table_error(parts, t, hands):
