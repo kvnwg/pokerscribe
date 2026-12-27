@@ -1,6 +1,6 @@
 # The exam after `five`'s: today's best bot with every small part that has passed its own test
 
-**Status, 27 December 2026, 07:55 UTC: being prepared, nothing counted is played.** **It isn't played for the guess alone** (the manager, 04:45 UTC): it waits for `B` or for the plain answers, whichever passes first. The kit, its reader, the deal, the finer ruler and their tests are written. $0. It starts only by the manager's word.
+**Status, 27 December 2026, 11:20 UTC: being prepared, nothing counted is played.** **It isn't played for the guess alone** (the manager, 04:45 UTC), and the guess is the only part that has passed so far. `B` is judged by 13:00 UTC. If that is a no too, this exam waits for a new idea.
 
 **Like you're five.** Our best bot gets a few small improvements. Each one passed a little test of its own. This exam asks: with all of them in at once, is the bot really better, and does nothing break? The improvements are small, so we don't let two bots play side by side and compare their money. We put both in one chair and look only at the moments where they disagree.
 
@@ -11,8 +11,8 @@
 | Part | In the settings | Its own test | State, 05:30 UTC |
 | --- | --- | --- | --- |
 | **The council's guess** of the others' hands, on the last card | `guess=yes` | +0.24 ± 0.03 at five weak kinds (about +0.13 ± 0.04 at the exam's three), +0.00 ± 0.03 among strong strangers | **Passed, its safety test too** (`claude/cheaper-safety-1`, 03:11 UTC) |
-| **`B`, the leaning search,** on the last card | `leaning=river` | +0.31 ± 0.09 over today's rule at the outside bot | **Off until it holds against today's best** under the council: no weak kind 2 errors behind, no attacker wins more (the manager, 03:21 UTC). Being judged at `claude/anchored-1`, about 08:30 UTC. [Why](#a-question-before-b-goes-in-it-may-lose-at-the-weak-tables). **On every street it is out** (`leaning=every`): 1.26 ± 0.27 behind today's rule on the flop and the turn (06:19 UTC) |
-| **The plain file's answers** to very big raises, where the council is open | `plain=8` | Up to +0.7 at the weak tables: what the mend costs there. Not measured yet. **Safe if a player gets at most 8 such hands:** he wins at most 1.94 more, 5 allowed (07:21 UTC); without that limit it is out | **In its test** (`claude/trainer-average-1`, part 9, about 13:00 UTC or later). Needs the mend in both bots and its engine on main |
+| **`B`, the leaning search,** on the last card | `leaning=river` | +0.31 ± 0.09 over today's rule at the outside bot, **-1.10 ± 0.08 at the weak tables** without the council (08:19 UTC) | **Off** until it holds under the council: no weak kind 2 errors behind, no attacker wins more (the manager, 03:21 UTC). Read at `claude/anchored-1` by 13:00 UTC. [Why](#a-question-before-b-goes-in-it-may-lose-at-the-weak-tables). **On every street it is out** (`leaning=every`): 1.26 ± 0.27 behind today's rule on the flop and the turn |
+| **The plain file's answers** to very big raises, where the council is open | `plain=8` | +0.18 ± 0.08 at the weak tables, 2.2 errors where 2.5 were asked | **Out** (`claude/trainer-average-1`, part 9, 10:10 UTC). It is safe with at most 8 such hands a player, but it wins too little. The word stays in the kit, off |
 
 **In both bots or in neither: `five`'s own mend** for very big raises (`mend=both:SHA256`; the manager, 05:38 UTC). It is protection, not a win: a learner of a million hands wins 31 ± 13 from `five` with it and 115 ± 8 without, but under the council it costs 0.22 ± 0.21, 0.87 ± 0.32 and 1.03 ± 0.28 at the weak tables. Both have it if its locked file is in the private storage when the exam starts. What it costs is taken off `five`'s lead over the fixed file, where the limits use it.
 
@@ -61,12 +61,6 @@ The owner's nine lines for bots that think (`PLAN.md`, "The rule") stand as they
 | --- | --- | --- | --- | --- |
 | The guess and `B`, if `B` is worth +0.31 everywhere | 99 | **99** | 64 | 0 |
 | The guess and `B`, if it loses at the weak tables as feared below | 3 | **25** | 3 | 0 |
-
-**If the plain answers come in,** the sizes stay those of the guess (8.5 hours):
-
-| In the new version | Bring back all that the mend costs | As sure as the mend's test was | Half of it | Nothing |
-| --- | --- | --- | --- | --- |
-| The guess and the plain answers | 99 | **99** | 98 | 0 |
 
 **A bot that is no better never got a yes, in 10,000 tries of each.**
 
