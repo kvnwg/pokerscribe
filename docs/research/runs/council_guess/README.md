@@ -81,6 +81,14 @@ Read once, by its rule ("Safety", below), on 27 December at 03:11 UTC: 40 sets o
 
 The three lines of `FOOLED.md` hold for both too: at most +0.29 and +0.07 bb/100 more than from today's best bot, at most +3.79 and +1.95 from the fooling itself, and fooling doesn't pay for itself. **Passed.**
 
+**What it costs in time: nothing that can be seen.** Core seconds of thinking a hand dealt, each bot in a program of its own on the same 1,200 practice hands, on a machine with nothing else on it:
+
+| Five of | `D` under the council | The same with the guess on the last card |
+| --- | ---: | ---: |
+| `amateur` | 0.088 | 0.093 |
+| `gut` | 0.144 | 0.141 |
+| `folk` | 0.092 | 0.090 |
+
 ## The question
 
 | | On rivers of two, under today's council |
