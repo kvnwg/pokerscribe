@@ -4,7 +4,7 @@
 
 **Status (04:41 UTC, 27 December): the same patch for the new file `five` (part 8) passes every question of its rule at the first asking.** Learners win 31 ± 13 from it after a million hands instead of 115 ± 8. **Under the council it costs about 1 bb/100 at two of the three weak tables** (-0.87 ± 0.32 and -1.03 ± 0.28), which the bar of 2 allows, but it isn't nothing. "What came out" in part 8.
 
-**In work since 04:50 UTC, 27 December: part 9**, whether the council may start from the plain file where it is open.
+**Status (10:15 UTC, 27 December): the council doesn't start from the plain file where it is open (part 9).** Without a limit the hole opens again (about 26 to 30 bb/100, 5 are allowed). With at most 8 hands against each player it is safe (at most 1.94) and costs nothing among the outside bot, but it wins back only +0.18 ± 0.08 of the 0.71 bb/100, 2.2 errors where the rule asks for 2.5. `patch-open=plain` stays off.
 
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
@@ -771,7 +771,7 @@ No choice here is known to cost more than 2 bb/100 at a group of players. The fi
 | The plain file answers wherever one of us is alone against him (**A**) | +46.9 ± 2.6 | **+40.8 ± 1.6** |
 | Five plain | +121.6 ± 2.8 | +115.5 ± 2.2 |
 
-- **B, with five real councils:** the plain file answered in 71% ± 7%, 74% ± 8%, 67% ± 7% and 63% ± 6% of those spots after 0, 10, 25 and 50 hands of acting (8 sessions each; the run was stopped there, half of its plan, because the answer was plain). A council was open in about 200 of 300 hands.
+- **B, with five real councils:** the plain file answered in 71% ± 7%, 74% ± 8%, 67% ± 7% and 63% ± 6% of those spots after 0, 10, 25 and 50 hands of acting (8 sessions each, against the first two of the four learners; the run was stopped there, half of its plan, because the answer was plain). A council was open in about 200 of 300 hands.
 - **So he wins about 26 to 30 bb/100 more**, where 5 are allowed. The free form is out.
 - **Why the account doesn't help:** it books his very big raises as presents, because against the patch they are. In these sessions it stayed full on his raises alone. A price can't stop somebody who pays with the very thing that he is after.
 
@@ -812,6 +812,43 @@ One such hand brings him little: there are 46 of them in 100 hands, and each is 
 - **The limit leaks a little, and I had said that it doesn't.** With five of ours he should get 5 hands in all. In 11 of 64 sessions he got more, 9 at the most: one of our bots took another of ours for a stranger and stopped sharing. That is the notes' old mistake, not the switch's, but here it counts. 9 hands of his best raise at 1.81 each would be 5.4 bb/100, a little over the line.
 - **One of ours alone against him** has all 8 hands: 8 x 0.93 / 3 = 2.5 bb/100, and with his best raise alone (+1.44 ± 0.03, the look said 1.43) 3.8. Both reckoned, not played.
 - The chips are too loud to say anything, as was expected.
+
+### Questions 1 and 3: not enough (read once, 10:03 UTC, 27 December)
+
+**In plain words: the switch is safe, and it is worth too little.** It missed its bar at the weak tables narrowly. A bar that is missed by a little is missed.
+
+| 1. Weak tables under the council | Tables of 300 hands | `patch-open=plain&patch-hands=8` less the mended bot, bb/100 | What the mend had cost there (part 8) |
+| --- | ---: | ---: | ---: |
+| formula | 60 | +0.08 ± 0.04 | -0.22 ± 0.21 |
+| amateur | 160 | +0.05 ± 0.14 | -0.87 ± 0.32 |
+| learned | 120 | +0.41 ± 0.20 | -1.03 ± 0.28 |
+| **the mean of the three** | 340 | **+0.180 ± 0.082, 2.2 errors; 2.5 are asked: it fails** | -0.71 ± 0.16 |
+| none 2 errors behind | | holds | |
+
+| 3. Five of the outside bot | Tables of 300 hands | bb/100 | |
+| --- | ---: | ---: | --- |
+| | 60 | -0.004 ± 0.004, 1.1 errors | holds; at 58 of the 60 tables nothing changed |
+
+| The rule | |
+| --- | --- |
+| 1. Weak tables | **Fails**, 2.2 errors of 2.5 |
+| 2. Safety | Holds, at most 1.94 of 5 |
+| 3. Outside bot | Holds |
+
+- **So `patch-open=plain` stays off**, and the mended bot stays as it was after part 8.
+- **What it would be worth if it is real:** about a quarter of what the mend costs. The limit isn't the reason at the learned players' tables: on 16 practice tables the form without a limit won the same (+0.32 ± 0.31, with it +0.33 ± 0.31). At the amateurs' it leaves about half of the hands (reckoned from 12 practice sessions).
+- **Where the rest of the 0.71 goes isn't measured.** The switch can only help where the council is open already. What the mend costs before that, it can't touch.
+- **To ask again** with a fair chance for a true +0.18 (about 8 in 10) would take some 2.2 times as many fresh hands, 5 to 6 hours on this machine (estimated), for a gain of a fifth of a big blind in 100 hands and a limit that leaks a little (question 2). I wouldn't.
+- One of the 48,000 amateur hands is marked `odd` (the mended bot's chances didn't fit its move). It stays in.
+- Rows: `results/open.tar.xz`. Program for all of it: `open.sh`, and it gives the counted rows again to the last digit (the first two formula and learned tables). Tests: 629 of the crates `council`, `abr6`, `exam` and `search` pass, none fails, 16 are marked to be left out.
+
+### What part 9 gave away for time and money (the trade-offs)
+
+| Choice | What it may hide |
+| --- | --- |
+| Question 2 by U x D and not by the chips of whole sessions | It takes the worth of a hand to be the same with a council at the table as without. The chips beside it are too loud to check that (errors of 7 to 10 bb/100) |
+| The four learners of part 8, frozen | Somebody who learns against this very form could find better hands for his few. Reckoned with the best raise that was seen: 3.8 bb/100 against one of ours, 5.4 in the worst session seen against five |
+| Only bets before the flop | The patch answers there alone |
 
 ## Seeds
 

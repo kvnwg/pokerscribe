@@ -13274,6 +13274,15 @@ Page: `runs/council/own_plan/README.md`. Each form alone against today's council
 - **Before a row is opened** two lines are written down, each as a commit of its own: whom `D` has to beat (on the first page the bot without search, on the last one whatever `C`'s own page says), and that the council's new gate for raises has failed its test, so the bot with it isn't looked at.
 - Both bots play without the mend for very big raises. That the mend and the thinking don't touch each other is tested beside it on 6,000 hands.
 
+## The council may not start from the plain file where it is open: unlimited it opens the hole again, limited it is worth too little (27 Dec 2026, $0)
+
+`docs/research/runs/preflop_search/README.md`, part 9. **`patch-open=plain` stays off.** The big-raise patch for `five` costs 0.71 bb/100 at the weak tables under the council. The idea was to use the plain file's move there wherever the council is open to everybody still in.
+
+- **Without a limit it is out.** Learners of a million hands, frozen, win +40.8 ± 1.6 bb/100 more from five bots whose last one in answers from the plain file (1,200,000 hands each). Under real councils that happened in 63% to 74% of the spots, so about 26 to 30 bb/100, where 5 are allowed. They needn't act weak first: their raises open the gate, and the account books the same raises as presents.
+- **With at most 8 hands of a session against each player** (`patch-hands=8`, shared among all our bots there may be) the safety question holds: +1.6 to +1.7 bb/100, at most 1.94. In 11 of 64 sessions he got more hands than he should, 9 at most, because one of our bots took another for a stranger.
+- **The weak tables fail by a little:** +0.180 ± 0.082 on the mean of the three (formula +0.08 ± 0.04, amateur +0.05 ± 0.14, learned +0.41 ± 0.20; 340 tables of 300 hands), 2.2 errors where 2.5 are asked. Among five of the outside bot -0.004 ± 0.004.
+- Seeds 1,320,061 to 1,320,064, block `patch-open`. $0.
+
 ## The big-raise patch for the new file `five` passes its whole rule, and costs about 1 bb/100 at weak tables under the council (27 Dec 2026, $0)
 
 `runs/preflop_search/README.md`, part 8, "What came out"; rule and seeds (1,320,001 to 1,320,019) written before the file was there, 60 minutes of training, read once. bb/100:
