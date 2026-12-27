@@ -27,3 +27,16 @@
 2026-12-27T16:52:09Z fcpa6 against flopturn-100 done
 2026-12-27T17:01:03Z fcpa6 against k200-100 done
 2026-12-27T17:09:48Z fcpa6 against flopturn-25 done
+2026-12-27T17:10:14Z train k200, 100 to 200
+2026-12-27T18:29:58Z train flopturn, 100 to 200
+2026-12-27T19:49:54Z five-b-end-2.jsonl done, 61 s
+2026-12-27T19:50:53Z in-b-end-2.jsonl done, 59 s
+2026-12-27T19:51:44Z five-third-end-2.jsonl done, 52 s
+2026-12-27T19:52:45Z in-third-end-2.jsonl done, 61 s
+2026-12-27T19:53:47Z five-lean-end-2.jsonl done, 62 s
+2026-12-27T19:54:53Z in-lean-end-2.jsonl done, 66 s
+2026-12-27T19:56:49Z folk-end-2.jsonl done, 116 s
+2026-12-27T19:56:57Z formula-end-2.jsonl done, 8 s
+2026-12-27T19:57:07Z amateur-end-2.jsonl done, 10 s
+2026-12-27T19:57:18Z learned-end-2.jsonl done, 11 s
+2026-12-27T19:57:18Z set 2 is through 200 million rounds
