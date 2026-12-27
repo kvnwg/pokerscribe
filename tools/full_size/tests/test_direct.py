@@ -8,10 +8,11 @@ import pytest
 
 from tools.cloud import settings as cloud
 from tools.exam import job as J
-from tools.exam import make_config as MC
+from tools.exam import make_config
 from tools.exam import read as R
 from tools.exam import steps as S
 
+MC = make_config.as_of("fourth")         # its page of the new file is `five`'s
 RUNS = os.path.join(J.ROOT, "docs", "research", "runs")
 FOLDER = os.path.join(RUNS, "next_tree", "long_training", "direct")
 

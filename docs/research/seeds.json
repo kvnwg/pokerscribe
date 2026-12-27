@@ -707,7 +707,7 @@
       "name": "exam-judging",
       "milestone": "later",
       "seeds": [1316701, 1316800],
-      "use": "The new exam, judging range: the tables and deals that judge a version. Never used to choose a setting. Each use is one line of the exam's ledger. Registered before any of them is used. 1,316,800 is left out for good: on 24 Dec 2026 a check of the outside bot's file reader dealt random hands on it by mistake (docs/research/runs/outside_bot/READER.md); no version of ours played.",
+      "use": "The new exam, judging range: the tables and deals that judge a version. Never used to choose a setting. Each use is one line of the exam's ledger. Registered before any of them is used. 1,316,800 is left out for good: on 24 Dec 2026 a check of the outside bot's file reader dealt random hands on it by mistake (docs/research/runs/outside_bot/READER.md); no version of ours played. 1,316,733 (test 1), 1,316,734 (test 2) and 1,316,735 (the attackers and BR6) are the fifth exam's (docs/research/runs/exam/fifth/PLAN.md), registered on 27 Dec 2026 before any of them was used; 1,316,725 to 1,316,732 are kept for the exams of the bots that think. Nobody opens the three before the exam.",
       "registered_in": "engine/crates/arena/README.md",
       "date": "2026-12-23"
     },
