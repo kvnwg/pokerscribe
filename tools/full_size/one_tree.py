@@ -23,14 +23,16 @@ TREES = os.path.join(K.RUNS, "shared_tree", "trees.txt")        # the lab's tree
 ABOUT = ("One full-size training of the one tree beside big-tree: docs/research/runs/next_tree/one_tree/README.md. "
          "Written by tools/full_size/one_tree.py; never changed once launched.")
 SHARED = "spr13"        # 13 bands of money left against the pot
-# `six`: the lab's `rich` (five bets on the flop with two players, raises of 0.75 after it) with a first raise to 6 big blinds and a re-raise of 2 pots.
+# `five`: the lab's `rich` (five bets on the flop with two players, raises of 0.75 after it) with a re-raise of 2 pots. `six`: with a first raise to 6 big
+# blinds as well. `six` is out since 26 December 2026, 09:10 UTC: the raise to 6 costs 3.0 at the weak tables (docs/research/runs/shared_tree/DECIDE.md).
 AFTER = ("flop_hu=0.33,0.5,0.75,1,1.5,a/0.75,a/a turn_hu=0.5,1,1.5,a/0.75,a/a river_hu=0.5,1,1.5,a/0.75,a/a "
          "flop_mw=0.5,a/1,a/- turn_mw=0.66,a/1,a/- river_mw=0.66,a/1,a/- limp=merged")
 RAISES = "a/3x,1.25,2,a/2.25x,1.1,a/a"        # re-raises of 3 times, 1.25 and 2 pots; fourth bets of 2.25 times and 1.1 pots
+FIVE = f"pre_hu=2.5x+1.5l,{RAISES} pre_mw=2.5x+1.5l,{RAISES} open_sb=3x+1.5l,a {AFTER}"
 SIX = f"pre_hu=2.5x+1.5l,6x+1.5l,{RAISES} pre_mw=2.5x+1.5l,6x+1.5l,{RAISES} open_sb=3x+1.5l,6x+1.5l,a {AFTER}"
 # Before the flop, on the flop, turn and river: how many bets, calls and folds have a number for each card group there. Counted by
 # engine/crates/abstract_game/examples/shared_sizes.rs, one_tree/counts.txt. Before the flop there are always 169 groups.
-ACTIONS = {"six": (2755635, 719825, 6096766, 20919074), "wide": (1231839, 4429386, 15236550, 36191780)}
+ACTIONS = {"five": (1747305, 652148, 5599633, 19756525), "six": (2755635, 719825, 6096766, 20919074), "wide": (1231839, 4429386, 15236550, 36191780)}
 # The two machines of Google's that a form can train on, us-central1, Spot, page read 24 and 25 December 2026, and what goes with each.
 SMALL = {"MACHINE_TYPE": "c4a-highcpu-64", "SPOT_PRICE_PER_HOUR": "1.445888", "STANDARD_PRICE_PER_HOUR": "2.42432", "DISK_SIZE_GB": "350",
          "DISK_IOPS": "7200", "DISK_THROUGHPUT_MBPS": "1800", "BUDGET_MARGIN_MINUTES": "30", "FINAL_UPLOAD_SECONDS": "1800"}
@@ -40,12 +42,14 @@ HOLDS = {"c4a-highcpu-64": 134.8, "c4a-standard-64": 270.0}      # GB, as the sy
 # By the form. The limits: the slowest speed with the saves, and without them in the first stretch; the machine's minute by which all training is
 # over; the cap. ``every``: minutes between two saves, longer than one takes to go up. ``match``: the threads of a match process and its GB.
 FORMS = {
+    "five": {"menu": FIVE, "share": SHARED, "machine": SMALL, "checkpoint": 66, "files": 56, "memory": 84,
+             "slowest": 75000, "slowest_start": 85000, "end_by": 182, "cap": 6.50, "every": 30.0, "reserve": 40, "match": (4, 4.7)},
     "six": {"menu": SIX, "share": SHARED, "machine": SMALL, "checkpoint": 73, "files": 60, "memory": 90,
             "slowest": 75000, "slowest_start": 85000, "end_by": 182, "cap": 6.50, "every": 30.0, "reserve": 40, "match": (4, 4.7)},
     "wide": {"menu": N.WIDE, "share": None, "machine": LARGE, "checkpoint": 137, "files": 91, "memory": 155,
              "slowest": 80000, "slowest_start": 91000, "end_by": 168, "cap": 7.50, "every": 50.0, "reserve": 48, "match": (2, 3.2)},
 }
-FIRST = "six"           # the committed plan, until a reading has chosen
+FIRST = "five"          # the committed plan, until a reading has chosen
 AT, LINEAR = N.LENGTH["short"]["at"], N.LENGTH["short"]["linear"]     # the next tree's rounds and discounts, whatever the form
 ENOUGH = N.ENOUGH
 SEED, ATTACKER, OTHER = 1319721, 1319726, 1319727       # the training's, its matches the next four; fcpa6; off6. The dry run: 1319728

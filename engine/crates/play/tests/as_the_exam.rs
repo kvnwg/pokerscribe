@@ -182,3 +182,16 @@ fn the_council_of_the_app_is_the_one_that_is_measured() {
     let options = |name: &str| format!("{:?}", Named::parse(name).unwrap().options);
     assert_eq!(options(frozen), options(&format!("FILE?tables=DIR&read=never-all-in+near-all-in&map=1&{measured}")));
 }
+
+/// Our best bot since 26 December 2026: the same council, and its file reads tiny bets as the mend says (`ReadRules::tiny_check`,
+/// `ReadRules::tiny_first_folds`). The app's own name says the same.
+#[test]
+fn our_best_bot_is_the_frozen_council_with_the_mend_for_tiny_bets() {
+    let name = |page: &'static str| Named::parse(page.lines().find_map(|x| x.strip_prefix("council:")).expect("the frozen name")).unwrap();
+    let (old, ours) = (name(include_str!("../../../../docs/research/runs/council/FROZEN_PAYS.md")), name(include_str!("../../../../docs/research/runs/council/FROZEN_TINY_FIRST.md")));
+    assert_eq!(format!("{:?}", ours.options), format!("{:?}", old.options));
+    assert_eq!(ours.read, blueprint::ReadRules { tiny_check: true, tiny_first_folds: true, ..old.read });
+    let app = include_str!("../../../../app/play/bots.py");
+    let read = app.lines().find_map(|x| x.strip_prefix("READ = \"read=")).expect("the app's reading").trim_end_matches('"');
+    assert_eq!(blueprint::ReadRules::parse(read).unwrap(), ours.read);
+}

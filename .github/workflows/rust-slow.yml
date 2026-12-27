@@ -37,7 +37,7 @@ jobs:
           echo "sources=$(git rev-parse HEAD:engine)" >> "$GITHUB_OUTPUT"
 
       # Keep the path and key the same as in rust.yml: this reads the cache that rust.yml's
-      # part 3 saves on main (the slow tests are built from the same code; part 3 has the libraries,
+      # part 5 saves on main (the slow tests are built from the same code; part 5 has the libraries,
       # the programs and most crates' tests).
       - name: Restore the cargo cache
         uses: actions/cache/restore@v6
@@ -47,9 +47,9 @@ jobs:
             ~/.cargo/registry/cache
             ~/.cargo/git/db
             engine/target
-          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-part3-${{ steps.deps.outputs.sources }}
+          key: cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-cut5-part5-${{ steps.deps.outputs.sources }}
           restore-keys: |
-            cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-part3-
+            cargo-release-${{ runner.os }}-${{ runner.arch }}-rustc${{ steps.deps.outputs.rustc }}-cut5-part5-
 
       # As in rust.yml: cargo rebuilds only what changed since the cached build.
       - name: Date the unchanged sources back

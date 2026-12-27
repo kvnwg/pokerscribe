@@ -12748,7 +12748,13 @@ The rule was written before any figure and read once (`runs/next_tree/README.md`
 
 - **All four lines pass: a full-size training may be proposed to the owner.** At equal speed (one machine was slow for the second file) the answer is the same.
 - **Why the first look said no:** 42 card groups against 60. On the same cards today's tree loses 0.70 ± 0.21 when it goes from 60 groups to 36.
-- **So the yes holds at equal card groups, not at equal memory.** Whether the lead survives finer cards is tested with 60 groups for both (one pair, running).
+- **So the yes holds at equal card groups, not at equal memory.** Whether the lead survives finer cards was tested with 60 groups for both (next).
+
+**With 60 card groups for both the lead lasts** (two pairs on two free machines, 160 minutes each, read once at 14:34 UTC on 26 December, `runs/next_tree/longer/PLAN.md`, "The answer with 60 card groups"): **+0.97 ± 0.16 among strangers** (+1.28 with 36 groups on the same two machines), weak tables +0.29 ± 0.18, amateurs -0.88 ± 0.24, wide-T wins 21 and 27 less (± 7). 0.5 was asked for.
+
+- The lead got 0.31 smaller at equal minutes. At equal training per card group nothing is lost (-0.04, error about 0.25): with 60 groups each group had fewer rounds, and the bigger tree needs them more.
+- At equal memory (the bigger tree with 36 groups against today's with 60) it is +0.33 ± 0.16 over both machines.
+- From 36 to 60 groups today's tree gains 1.09 and 0.82 among strangers, and fcpa6 wins 3 to 4 more from either tree.
 
 ## A lab on the big machine: one job for every test that has a script (25 Dec 2026, $0)
 
@@ -12804,6 +12810,23 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **Point 1 (the bar at `formula` and `amateur` by 2 errors): no. Point 2 (with the council on top, 2.5 errors): yes, 6.5.** So it doesn't pass as a whole.
 - **Beside the rule:** today's river search under the council is 0.39 ± 0.15 *behind* the council alone, 1.65 ± 0.26 at `amateur`. With the council's guess it is level (+0.03 ± 0.15). Even with the true hands it would win only 1.01 ± 0.15.
 - No bot changes. What is left to ask: the same with search that keeps away from moves the file hardly ever makes (`runs/anchored/` on `claude/anchored-1`).
+- Seeds 1,319,171 to 1,319,173, practice 1,319,200.
+
+## River search under our best bot's council: it wins if it keeps away from moves the file hardly ever makes (26 Dec 2026, $0)
+
+**`runs/council_river/README.md`, "Search under the council".** The bot with full search under the council lost 3.47 ± 1.03 at the amateurs' table. So: what does river search cost or win under the council, in which form? The same 12,353 rivers as in the entry above, 200 sessions at each weak table, eight free machines, rule written before any row was opened. bb/100 more than the council alone, our best bot:
+
+| | `amateur` | `formula` | `learned` | Mean |
+| --- | --- | --- | --- | --- |
+| Today's river search | -1.65 ± 0.26 | +0.11 ± 0.30 | +0.37 ± 0.23 | -0.39 ± 0.15 |
+| The same, the file's move wherever the council is open | +0.02 ± 0.17 | +0.63 ± 0.24 | +0.36 ± 0.19 | +0.34 ± 0.12 |
+| **`known=0.01`: never a move that the file makes under 1% of the time** | +0.67 ± 0.14 | +0.47 ± 0.14 | +1.11 ± 0.14 | **+0.75 ± 0.08** |
+| `known=0.01&only=raises`: the same for bets and raises alone | -0.71 ± 0.25 | -0.18 ± 0.19 | -0.39 ± 0.21 | -0.42 ± 0.13 |
+
+- **Yes for `known=0.01`** (9 errors, 2.5 asked, ahead at every table). Resting where the council is open adds nothing to it (-0.15 ± 0.05).
+- Today's search loses where the council is open, by overruling it. Holding back only rare bets and raises isn't enough: 1.17 ± 0.09 behind.
+- No bot changes. It says nothing about the turn, the flop or strong tables. Whether such a bot is adopted is for the exam.
+- **A smaller blind share, 5% instead of 20%, stays out** (the same rivers, rule written before): +0.09 ± 0.02 at `amateur`, +0.04 ± 0.03 at `formula` (120 sessions), but -0.23 ± 0.04 at `learned` (100). Without a council it had won 0.20 ± 0.09 among the outside bot.
 - Seeds 1,319,171 to 1,319,173, practice 1,319,200.
 
 ## One tree after the flop shared by many lines: more bet sizes for less memory, but a near miss (26 Dec 2026, $0)
@@ -12949,6 +12972,429 @@ bets that ordinary people make small are honest. The narrower `tiny-bets` is jud
 - **It has a use:** wide-T wins 64 ± 6 less from `six` than from `five`. The hole for large first raises stays open without it.
 - **The re-raise of 2 pots is free:** `five` minus `rich` -0.13 ± 0.19 at weak tables, +0.17 ± 0.15 among strangers, wide-T wins 41 ± 6 less.
 - `five` against today's tree (shown, no rule): +0.48 ± 0.16 among strangers, +0.82 ± 0.20 at weak tables. It meets the bigger tree `wide` after 160 minutes next.
+- **A learner of a million hands doesn't win clearly less because of the 6** (`GAIN.md`, 09:23 UTC, two trainings): with the free rule `tiny-check` he wins 126 ± 6 from `five` and 94 ± 7 from `six`, 31.5 ± 13.5 less, 2.3 errors where 2.5 were asked. Before the flop, where the 6 should help, nothing. Without the rule 298 ± 4 and 226 ± 3.
+
+## One bot with both: full search under the council loses about 3.5 at the amateurs (26 Dec 2026, $0)
+
+**Question:** `big-tree` with the council, and full search wherever the council says nothing: is it behind the council alone at the weak tables? `docs/research/runs/one_bot/`, answer in `RESULTS.md`. Plan and rule before the first counted hand, seeds 1,319,481 to 1,319,520, the exam's tuning players, one bot among five weak ones, 300 hands a table, forks, read once at 09:00 UTC. bb/100:
+
+| Kind | Sessions | `both` minus the council | The answer |
+| --- | --- | --- | --- |
+| `formula` | 95 | +1.23 ± 0.68 | Not behind |
+| `amateur` | 82 | **-3.47 ± 1.03** | **It loses something** |
+| `learned` | 100 | +3.76 ± 0.70 | Ahead |
+
+- **As it stands it would most likely fail the exam at the amateurs:** the bar there is a lower bound above -2.
+- **The loss at the amateurs sits in the hands where search thought and the council knew the players** (it would have changed the move with some hand): -3.12 ± 0.98. Where it would have changed nothing with any hand: -0.21 ± 0.29. That split was looked for afterwards. By street it is the turn and the river; the river is negative at all three kinds.
+- **So a second try is planned:** search rests while the council is open in the hand (`rest=open`, `rest=late`), and two milder searchers. Arms, rule and commands are in `SECOND.md`, written before any of its figures.
+- Adopts nothing.
+
+## A better guess of the others' cards: five ideas that don't work, and a smaller share of "any hand" that does (26 Dec 2026, $0)
+
+**`runs/strong_guess/README.md`.** River search guesses the other player's cards by our own file, with 20% of "any hand" mixed in. Among five of the outside bot that wrong guess costs 4.07 ± 0.18 bb/100. How much can be won back without knowing the stranger's file? A lab file in the seat, 9,000 hands a table, seed 1,319,211, each plan written before its figures. bb/100:
+
+- **Doesn't work:** doubt by street (-0.87 ± 0.11 among copies in its strong form), a library of four files (+0.38 ± 0.15 at the outside bot's table, no better than our file alone with +0.46 ± 0.14), a solve of the turn beside our file (nothing more). A twin of the stranger, his own recipe trained a second time, wins 60% of the cost back at a lab table; nobody has one of a real stranger.
+- **Why:** after the flop two strong files make the same move with different hands. Our file catches less than a fifth of what such a move says; the turn is the worst.
+- **Beside `known=0.01`** (search makes no move that the file makes less than 1 time in 100) half of the prize is left (+2.43 ± 0.30), and the smaller share is better. Against 20%:
+
+| Share of "any hand" | Outside bot | Copies | Formula | Amateur | Learned | An attacker who knows all of it wins more |
+| --- | --- | --- | --- | --- | --- | --- |
+| 5% | +0.32 ± 0.09 | +0.54 ± 0.08 | -0.13 ± 0.11 | +0.56 ± 0.15 | +0.10 ± 0.05 | 0.8 to 2.9 |
+| None | +0.41 ± 0.12 | +0.74 ± 0.11 | -0.06 ± 0.17 | +0.80 ± 0.21 | +0.08 ± 0.06 | 1.3 to 4.6 |
+
+- **`known=0.01` for bets and raises alone (`only=raises`): no as first choice.** At the weak tables it loses 0.91 ± 0.31, 2.63 ± 0.86 and 1.68 ± 0.30 against the whole rule. Among strong players it is the better half (+0.68 ± 0.33 at the outside bot's table), and an attacker finds 24% of the plain file's holes instead of 59%.
+- Nothing is adopted. The 5% share plays on fresh cards (seed 1,319,221) and under the council on `big-tree`.
+
+## Thinking on the river in big pots, on `big-tree`: the ban's four points hold, but it wins nothing at weak tables, so no (26 Dec 2026, $0)
+
+**`runs/big_pots/README.md`.** May the bot also think when three or more came to the river? `big-tree` thinking on the river in every pot, minus thinking in pots of two, on the same cards, counted at the forks. Rule, sizes and seeds first, every row read once at full length. Nothing adopted, and the guard (`tools/multiway_guard.py`) stays. bb/100:
+
+| Point of the ban | Result | Bar |
+| --- | --- | --- |
+| 1. It thinks long enough | 0.7% of its rows learned fewer than 50 times | under 10% |
+| 2. It plays better than the file | gives up 1.0, 0.7, 1.3 and 0.7% of the pot; the file 2.4, 1.8, 7.1 and 1.9% (rivers of three at stations, among copies; of four at stations, among copies) | 2 errors less than the file, at most 5% |
+| 3. The old fault (-24) is gone | among five copies +0.18 ± 0.10 (lab file), +0.10 ± 0.06 (`big-tree`) | not under -2 |
+| 4. Attackers win no more | `fcpa6` -0.64 ± 0.37, `wide-t` +0.07 ± 0.08 (hardly ever in a big river, so he says little); both on the lab file | under 3.5 |
+
+| Worth, `all` minus `two` | formula | amateur | learned | **The three together** |
+| --- | --- | --- | --- | --- |
+| **The council in the seat** (decides, 120,000 hands each) | +0.60 ± 0.31 | -0.61 ± 0.34 | -0.24 ± 0.16 | **-0.08 ± 0.16**; at least +1 was asked |
+| The file alone (60,000 each) | -0.01 ± 0.32 | +0.06 ± 0.55 | +0.27 ± 0.13 | +0.11 ± 0.22 |
+
+- **It has to think 524,288 rounds,** 16 times the ban page's 32,768. With those it plays big rivers worse than the file at three of the four places. A solve takes 3 to 5 s on one thread.
+- **Among strangers +0.13 ± 0.05:** real, and tiny. The older +2.3 ± 1.0 was among five of R+.
+- **To ask again, one of these has to change:** a base file that plays big rivers worse than this one, tables where big pots are common, or thinking on the turn and flop in big pots, which needs values on the spot for three players.
+- The code (rivers of four in `search quality`, a faster judge) stays on `claude/big-pots-1`, commit 9c9e57b91. Seeds 1,319,321 to 1,319,360. The council's row among strangers was closed half played and unread.
+
+## River search held to the moves its file knows: twice today's river search, and still short of its own line (26 Dec 2026, $0)
+
+`docs/research/runs/anchored/README.md`, `big-tree` in the seat, wins over the plain file in bb/100, one standard error. Rivers of two, worked out exactly over all hands of both. C is `over:streets=river&blind=0.2&known=0.01@NAME`: today's river search without the moves the file makes less than 1 time in 100 with this hand.
+
+| The five others | Seed | Hands | Today's river search | **C** | C more than today's search |
+| --- | --- | --- | --- | --- | --- |
+| The outside bot (this table decides) | 1,319,443 | 120,000 | +0.92 ± 0.16 | **+1.80 ± 0.12** | **+0.88 ± 0.10** (asked: +1) |
+| `formula` | 1,319,444 to 1,319,448 with the rows below | 30,000 each | +0.21 ± 0.42 | +1.36 ± 0.29 | +1.15 ± 0.29 |
+| `amateur` | | | -0.01 ± 0.51 | +2.71 ± 0.36 | +2.72 ± 0.36 |
+| `learned` | | | +1.61 ± 0.35 | +2.03 ± 0.21 | +0.42 ± 0.21 |
+| Copies of `big-tree` | | | +3.09 ± 0.34 | +2.76 ± 0.23 | -0.33 ± 0.30 |
+| Our own stranger | | | -0.07 ± 0.27 | +2.01 ± 0.18 | +2.08 ± 0.21 |
+
+- **By its own line C is a no** (+0.88 where +1 was asked), every other line holds. Two attackers alone among five of it win less than from the file: `fcpa6` -5.49 ± 1.83, `wide-t` -27.91 ± 2.58.
+- **Where the quick thinker's win comes from** (seed 1,319,431, 500,000 hands): the river, big pots, against one other player, by betting less often than the file and by better folds and calls. The bets the file hardly makes cost today's search 0.67 ± 0.04 there, and 0.81 ± 0.05 among our own stranger, where the quick thinker wins too (+2.82 ± 0.42).
+- **What it leaves open:** an attacker who knows our river exactly keeps 61% of what the plain file gives him beyond today's search, 25% if only the rare bets and raises are held back (`only=raises`), 55% if only the rest is.
+- **Not done:** the two other forms, a small step (`step=`) and an anchor (`anchor=`), rest at 750 of 2,000 table numbers, unread.
+
+## Full search held to the moves its file knows (D): yes against the outside bot, and ahead of full search there (26 Dec 2026, $0)
+
+`docs/research/runs/anchored/full/README.md`. D is `full` of the deciding lab test with `known=0.01`: on the flop, the turn and the river it never makes a move the file makes less than 1 time in 100 with this hand. The same seeds and hands as `full` (1,318,931 to 1,318,936), plan and rule written first, opened once at 10:09 UTC. bb/100 over `big-tree`'s plain file, one standard error.
+
+| Table | Hands of D | **D** | C, the rule on the river alone | D minus C | D minus `full` (hands of both) |
+| --- | --- | --- | --- | --- | --- |
+| Five of the outside bot (decides) | 40,000 | **+3.50 ± 0.37** | +1.61 ± 0.32 | **+1.90 ± 0.39** | **+1.25 ± 0.47** (40,000) |
+| Five of our own stranger | 5,000 | +3.84 ± 0.82 | +2.20 ± 0.89 | +1.64 ± 0.99 | +1.95 ± 1.26 (5,000) |
+| Formula | 2,000 | -0.82 ± 1.42 | +0.14 ± 1.36 | -0.97 ± 1.10 | -2.32 ± 1.08 (9,000) |
+| Amateur | 2,000 | +2.73 ± 4.45 | -1.05 ± 3.94 | +3.78 ± 2.35 | +4.51 ± 5.54 (2,000) |
+| Learned | 2,000 | +2.60 ± 0.67 | +1.77 ± 0.55 | +0.82 ± 0.72 | -1.32 ± 1.55 (3,000) |
+
+- **A yes about one strong stranger, by the lines of the deciding test**, also at 2.8 errors, the bar for a second try. It adopts nothing.
+- **The weak rows are thin** (2,000 hands each) and rule out no loss. At `formula` D is 2.1 errors behind `full`: there the moves the file hardly makes were worth money, on the flop and the turn.
+- D under the council, which is what sits the exam, isn't part of this. Practice seed 1,319,651.
+
+## Learned answers to foreign raises before the flop, beside our best file: ahead among the outside bot, behind at the weak tables: no (26 Dec 2026, $0)
+
+`runs/preflop_search/README.md`. bb/100 more than the plain file, priced at the forks, ± one error.
+
+- **The question.** The outside bot leads our best file, `big-tree`, by 1.23 ± 0.10, because it bets sizes before the flop that ours never learned. Can a search at the table, or a patch of learned answers with every old answer frozen, close that?
+- **The census, on a lab file:** only 7% of the decisions after a foreign raise are where the built search starts (pots of two, more than a blind from ours). 75% are in pots of three or more.
+- **The search in the lab:** -0.08 ± 0.06 among a stranger of ours. No.
+- **The patch on `big-tree`** (48 minutes on 4 cores, 7.8 MB): **+0.22 ± 0.08 among the outside bot, and +0.27 ± 0.08 on fresh cards** (600,000 hands each, both seatings). It passes the rule written before (2.5 errors, twice).
+- **All of it is won in pots of two after a big re-raise (+0.42 ± 0.04).** In pots of three or more it loses 0.12 ± 0.03 at sizes near ours. New answers to small opens don't help: -0.16 ± 0.03.
+- **The patch cut down to that place** (pots of two after a big re-raise), on cards of its own: +0.27 ± 0.06 and +0.31 ± 0.06 among the outside bot.
+- **But both lose at the weak tables,** the full one 0.10 ± 0.03 and the cut one 0.05 ± 0.02 on average (0.22 ± 0.06 at the learned kind), and among another stranger of ours (0.14 ± 0.06). The right answer to a big re-raise depends on who makes it. By the rule neither goes on. Nothing is adopted here.
+- Next, on the same page: a patch for raises of 1.6 times ours and more, with which a learner who never saw our file wins 247 to 568 from five of it.
+
+## The big-raise patch: learned answers to raises of 1.6 times ours and more, beside our best file (26 Dec 2026, $0): it has passed, one question at the second asking
+
+`runs/preflop_search/README.md`, part 7. A learner who never saw our file wins 488 bb/100 from five of it after a million hands, because he raises to 6 blinds and our file answers as if it were 2.5. A patch holds answers to such raises (150 minutes on 4 cores, 15 MB); before the flop only, and everything else is the file's. Rule and seeds (1,319,015 to 1,319,028) first. bb/100, ± one error:
+
+| | The plain file | With the patch, `from=1.6` |
+| --- | --- | --- |
+| A learner, 100,000 hands, wins | 247 ± 19 | **110 ± 13** |
+| A learner, a million hands, wins | 488 ± 9 | **339 ± 6** |
+| The same with the reading rule `tiny-first` too | 372 ± 12 | **+11 ± 11** |
+| A learner with many sizes only before the flop, a million hands, wins | 389 ± 12 | **+20 ± 7** |
+| LBR6-wide-T, 22,000 deals, wins | 311.2 ± 4.4 | **176.7 ± 4.6** |
+| Three weak tables, 900,000 hands, against the plain file | | +0.10 ± 0.04 |
+| Among the outside bot, 1.2 million hands, against the plain file | | +0.11 ± 0.03 |
+| Among copies | | no fork |
+
+- **Answers from 1.3 times on are out:** -3.29 ± 0.07 at `formula`. The weak players raise to 3.25 to 4 blinds with many more hands than the practice partners.
+- **Under today's council** the patch changes -0.09 ± 0.09 at `formula`, **-1.02 ± 0.64 at `amateur`**, +0.47 ± 0.71 at `learned` (about 11,000 hands each). The bar was that less 2 errors no kind is under -2, and `amateur` reaches -2.29: a no by the rule, from few hands. **Asked again on 48,000 fresh hands, written down before they were played: -0.51 ± 0.56, down to -1.64, a yes.** It isn't shown that the patch is free there, only that it costs less than 2. Nothing is adopted here.
+
+- **With the reading rule `tiny-first` on both sides, under the council** (a look, fresh tables, 11,400 to 14,400 hands a kind): -0.13 ± 0.24 at `formula`, -0.06 ± 0.57 at `amateur`, -0.62 ± 0.47 at `learned`. The two mends go together.
+
+## Opponents who learn while they play: our file had a hole after the flop, and one word closes it (26 Dec 2026, $0)
+
+**Question (the owner's): how much do we lose when the others adapt to the bot?** Page: `docs/research/runs/adapting/README.md`, plan `PLAN.md` there, seeds 1,319,241 to 1,319,280. All figures bb/100. Not finished: the whole best bot against people who learn by themselves, and the file that thinks.
+
+- **Somebody who starts with nothing** and learns only by playing against five of `big-tree`'s file (ABR6) wins 247 ± 19 after 100,000 hands, 488 ± 9 after a million and 568 ± 10 after ten million, if they may bet any size. With the file's own sizes they never win (-16 ± 1 after ten million).
+- **Half of it was tiny bets after the flop.** The file read a bet of one big blind as a third of the pot and folded as often as against that. Five ordinary people who are told so turn the file's +22.7 ± 0.8 into -7.6 ± 0.7, and the whole best bot's +36.3 ± 3.8 into +13.7 ± 3.3. The council doesn't notice.
+- **The mend is a reading rule, `tiny-first`** (`ReadRules` in `engine/crates/blueprint/src/table_play.rs`, off unless named, with tests): a tiny first bet is read as a check, and folds to it are cut to what its price deserves. With it: the told people lose 26.7 ± 0.8 to the file and 37.9 ± 3.9 to the whole bot, ordinary people +0.94 ± 0.19 more than before, the four weak kinds +0.35 ± 0.04 more and none less, copies and LBR6-fcpa6 exactly the same, LBR6-wide-T 57.9 ± 3.3 less. A new learner with foreign sizes after the flop loses 24 ± 3 where he won 257 ± 4.
+- **Three other forms were tried first and are out,** by rules written before: folding less to every small bet costs 1.9 to 3 with ordinary people, cutting folds to tiny raises too costs 0.16 to 0.21 at the amateurs, and reading alone (`tiny-check`) leaves a part of the trick.
+- **Ordinary people who learn by themselves cost the file almost nothing:** 0.63 ± 0.24 of 23.3 after 3,000 hands with the same five (4,000 tables; 1.33 ± 0.27 less than from people who change as much by a coin, so they do learn), and 1.4 ± 0.4 of 23.2 after 30,000 (400 hours). The best single habit, playing fewer hands, is worth 2.8 ± 0.6 to them when all five turn it fully.
+- **What it doesn't mend:** big raises before the flop. With any size on every street the learner still wins 372 ± 12. The big-raise patch (`docs/research/runs/preflop_search/README.md`, part 7) is for that half.
+- The owner said yes to the word on 26 December, 09:28 UTC, if the last checks hold, and they held (10:06 UTC).
+
+## Our best bot no longer folds to tiny bets: the owner's yes, built in (26 Dec 2026, $0)
+
+**`runs/council/FROZEN_TINY_FIRST.md`** (the study: `runs/adapting/README.md`). One word more in the name, `read=...+tiny-first`: a street's first bet after the flop that is far smaller than any the file learned is read as a check, and folds to it are cut to its price. The owner's yes of 09:28 UTC asked that the last three checks show no loss; read whole at 10:07 UTC:
+
+- **Copies of the file:** 0 to the last digit in 300 sessions.
+- **wide-T, any size:** 57.9 ± 3.3 less from the mended file: 270.5 instead of 328.4 (22,000 deals).
+- **fcpa6, the usual sizes:** 0 exactly (100,000 deals: this attacker never bets so small, so the word never speaks).
+- **The whole best bot with the word and without it:** people as they always play +0.1 ± 0.9 (36.5 against 36.3); people who know the trick: it wins 37.9 ± 3.9 instead of 13.7 ± 3.3, +24.2 ± 2.6; people with tiny bets and big raises: 30.3 ± 4.5 instead of 0.0 ± 3.9, +30.3 ± 3.5 (100 sessions of 1,000 hands).
+
+Before them, file alone: ordinary people who know the trick lose 26.7 ± 0.8 to it instead of winning 7.6 ± 0.7; as they always play +0.94 ± 0.19; the exam's weak kinds +0.35 ± 0.04 in the mean, none behind; a learner with a million hands and any size after the flop loses 24 ± 3 instead of winning 257 ± 4.
+
+The play table takes the word at once. An engine module from before today counts as none there (`PLAY_TABLE`), because it doesn't know the word.
+
+## What the one-week bot does better: dropping rare moves is no gift for our file (26 Dec 2026, $0)
+
+**`runs/quick_bot/README.md`.** A bot that an AI made alone in two hours (`runs/week_bot/`) wins more than `big-tree` at some weak tables. It drops every move that it plays under a fifth of the time. Should our file do that too? bb/100, `big-tree` with that rule against `big-tree` as it is, plan first:
+
+| | |
+| --- | --- |
+| Four weak tables together | +0.56 ± 0.19 (amateur +2.69 ± 0.37, folk +1.73 ± 0.46, formula -1.35 ± 0.31, learned -0.82 ± 0.36) |
+| **The attacker with ordinary bets, fcpa6, wins** | **10.93 ± 1.50 more** (five of it, 50,000 deals) |
+| The attacker with any bets | -7.25 ± 3.75, so not more |
+
+- **No for the file.** The exam allows fcpa6 10 more, and it costs far more against somebody who looks for the hole than it brings. The mild form (under 5%) costs 1.96 ± 0.77 for 0.31 ± 0.11.
+- **In the council, only against recognised amateurs and folk,** it would bring about 1 in the mean of the four. Worth a try, not built.
+- **The two-hour bot itself is easy to take apart:** fcpa6 wins 102.3 ± 1.4 from five of it and 40.3 ± 1.3 from five of ours on the same deals, wide-T 332 ± 6 and 324 ± 5. Dropping rare moves is a part of that hole, its training the bigger one.
+- **`cut:SHARE:NAME` is one rule for both bots now** (`lbr6::cut`). Making it one had left an edge: a move with exactly the limit's share fell or stayed by rounding. It stays, as in the bot and as written; a test holds it.
+- **Where its lead at weak tables comes from (13:28 UTC):** it wins 12.28 ± 0.56 more than our file alone over the four. No rare moves bring 4.93 ± 0.31 of it, its river solver nothing (-0.07 ± 0.30), and what it learned 7.34 ± 0.57. **None of it goes into our file:** with no move dropped the attacker with ordinary bets still wins 48.32 ± 2.62 more from it than from ours, and three times the training takes nothing off that. So the long training of its recipe isn't done.
+- **One question is left:** do loose seats or stretched bet sizes in its practice bring the 7.34? `no-loose` is being played, `no-stretch` follows. Seeds: block `quick-bot`.
+
+## The exam of a bot that thinks has begun: the river alone, without rare moves (26 Dec 2026, $0)
+
+**`runs/exam/thinker/PLAN.md` and `kit/README.md`.** The owner's yes: 08:46 UTC. Our best bot against the same bot with a thinker in pots of two on the river (`C`: `over:streets=river&blind=0.2&known=0.01` on the file, the council on top, `tiny-first` in both). Ten free machines play since 10:42 UTC.
+
+- **Closed at commit 0a654b59c**, the engine as practised (753 tests), confirmed by the reviewer before the start: no mixed row can get in unseen, the candidate is what it says, and no page comes out without both of our own strangers' files.
+- **Size:** 50,000 hands a table and test, twice, on fresh deals (1,319,621 to 1,319,650), weak players 1,316,725 and 1,316,726. About 93 core hours.
+- **Read in two steps.** A first page without our two older strangers (their files wait for the owner's computer) can refuse the bot and can't pass it. Then the whole page, once: that is the verdict. The two steps were written down at 10:46 UTC, four minutes after the start, before anybody had opened a row.
+- **Next in line: `D`,** the same on every street (`D.md`): deals 1,319,791 to 1,319,820, weak players 1,316,727 and 1,316,728.
+
+## The one-week bot, final answer: our file alone is hardly better (26 Dec 2026, $0)
+
+**`runs/week_bot/README.md` (page closed at 12:02 UTC).** An AI that knew nothing of our bot built one alone in two hours. bb/100, one standard error:
+
+| | |
+| --- | --- |
+| It, among five of our file | **-1.74 ± 0.37** (7.2 million hands) |
+| Our file, among five of it | **-0.52 ± 0.51** (3.6 million): no win, though a truly better bot should win there too |
+| Four weak kinds, less rake: our best bot less it | +6.4 ± 1.3 on average, clearly ahead at two, clearly behind at one (formula, -7.8 ± 2.1) |
+| Four weak kinds: our file alone less it | behind at three of four |
+
+So "ours is better than a quick bot" holds for a table full of ours and for the bot with its council after rake, not in general. What closes the gap is being measured: the two bots that think among five of it (same branch, about 14:30 UTC), and the council's new gate for raises (`runs/council/own_plan/`).
+
+**With a thinker it is clear (both read once, 26 December):** the bot that thinks on every street wins +3.17 ± 0.73 among five week bots, the one that thinks on the river alone +0.93 ± 0.53 (`runs/week_bot/thinkers/README.md`).
+
+## The bot that sits the exam has no hidden hole on the last two cards, and its notes can't be fooled for more (26 Dec 2026, $0)
+
+**`runs/exam/thinker/holes/README.md` and `runs/one_bot/FOOLED.md`.** Two checks beside the thinker's exam, for `C` (`over:streets=river&blind=0.2&known=0.01`), each by a rule written before its figures.
+
+| Check | Figure | Line | |
+| --- | --- | --- | --- |
+| A perfect opponent from the river on wins from `C`, less from its file | **-13.96 ± 0.36** bb/100 (80,000 deals) | Not above 0, two errors included | Passed |
+| The same from the turn on | **-12.98 ± 0.74** (6,000 deals) | The same | Passed |
+| Somebody who fools the council's notes wins from `C`, less from today's best, `trap6` | **-0.105 ± 0.030** big blinds a hand | At most 5 bb/100 over a session (it is -0.44) | Passed |
+| The same, `fcpa6` | **-0.023 ± 0.013** | The same (-0.02) | Passed |
+
+- **He still wins a lot from it:** 31.5 ± 0.5 from `C` and 42.4 ± 0.6 from the file on the river, 50.1 and 59.9 from the turn on. Nobody at a table knows what he knows.
+- **Not seen by the first check:** holes on the flop and before it, and in pots of three or more. `C` plays as its file there.
+- **Today's best bot itself is a little too cheap to fool:** 0.368 ± 0.037 a hand with `trap6` where the price asks 0.30. That is for the council's next version.
+- `D` gets both checks next.
+
+## A bot by Pluribus's published recipe on our own file: about level with ours among strong players, far behind it at weak tables (26 Dec 2026, $0)
+
+**`runs/pluribus_yardstick/README.md`; first reading, by the rule in its `PLAN.md`.** The yardstick is our best file with the paper's way of thinking on top. It isn't Pluribus. bb/100, one standard error:
+
+| Ours less the yardstick | `full` | `D` |
+| --- | --- | --- |
+| Among five of the outside bot (10,200 hands) | +1.07 ± 1.19 | **+3.34 ± 1.16** |
+| Three weak kinds (8,000 hands), no council | +2.69 ± 1.81 | +3.33 ± 2.20 |
+| Face to face (6,640 hands; `D` 30,100) | **-3.51 ± 1.11** | -1.40 ± 0.57 |
+
+- **Face to face `full` is behind,** mostly on the river. All of it lies in the second half of the hands, so chance has a part in it: three table numbers played again gave the same digits. **`D` face to face is not told apart** by the bar of 2.8 errors, leaning to the yardstick on all three machines (rule first, read once at 13:45 UTC, seeds 1,319,141 and 1,319,142).
+- **Estimate against the real one** (it is +2.40 ± 1.27 above the yardstick, and that is all guesses): with the council about +12 at weak tables (+8 to +16), among strong strangers `full` -1.3 (-4.8 to +2.2), `D` +0.9 (-2.5 to +4.4). So nobody can say yet which side of level.
+- **What the recipe does and ours doesn't brought nothing here:** thinking in pots of three and more -0.80 ± 0.43, before the flop after a strange raise a loss.
+- **Why it loses face to face** (the same cards, one habit changed at a time, 14:25 UTC): most likely its guess of the others' hands, which reads them by the book while they think for themselves. Told how they really play it wins +3.48 ± 1.82 over the row as it was, not named by the rule (2.5 errors); told against without its 20% +4.05 ± 1.59. The 20% itself (-0.57 ± 1.20) and the yardstick's playing its last round (0.04 ± 0.87) cost nothing that shows.
+- Its engine part stays on claude/pluribus-yardstick-1.
+- Seeds 1,319,135 and 1,319,136, practice 1,319,124; the paired rows play the search match's 1,318,932 and 1,318,934 to 1,318,936.
+
+## The fast trainer takes more than 256 card groups on a street (26 Dec 2026, $0)
+
+**`runs/shared_tree/FINER_FIVE.md`.** Found while a test of finer cards was being prepared: with 1,000 groups on the flop the trainer that the full-size kit uses stops at once. Every page of ours that offered finer cards had only counted the memory.
+
+- **Mended:** with at most 256 hands a deal (the kit deals 128) up to 65,534 groups. With all the hands the limit stays 256. The table of groups by board takes 405 MB instead of 202.
+- **Nothing changes with 200 groups:** the same file to the byte (one thread, 60,000 rounds). 740 groups of which 720 are empty give the same training as 20, to the bit (new test `many_buckets_are_the_same_run`).
+- **In the engine before its test is read,** so that a yes costs no time. Which finer cards the tree `five` should get, if any, is trained and played on four free machines and read once at 17:05 UTC. "None" is a likely answer.
+
+## One bot with both, second try: full search without rare moves holds under the council at all three weak kinds (26 Dec 2026, $0)
+
+**`runs/one_bot/SECOND.md`; the rule was written before its rows were opened.** The first try's `full` search lost 3.47 ± 1.03 at the amateurs. `D` is the same search that never makes a move the file makes in fewer than 1 of 100 cases (`known=0.01`). Same sessions, cards and people, one bot among five weak ones, forks, read once with all 277 sessions. bb/100, less the council alone (today's best bot):
+
+| Kind | `D` | The first try's `full` | `C`, the river alone |
+| --- | --- | --- | --- |
+| `formula` | +0.54 ± 0.49 | +1.23 ± 0.68 | +0.47 ± 0.14 |
+| `amateur` | +1.14 ± 0.96 | -3.47 ± 1.03 | +0.67 ± 0.14 |
+| `learned` | +3.34 ± 0.60 | +3.76 ± 0.70 | +1.11 ± 0.14 |
+| mean | **+1.67 ± 0.41** | +0.51 ± 0.47 | +0.75 ± 0.08 |
+
+- **It holds at each kind (lower bounds of 2.5 errors above -2), so `D` sits an exam of its own** right after `C`'s (`runs/exam/thinker/D.md`).
+- The cure was thought of after these very sessions had been seen, so the figure may look a little better than it is. The exam has fresh cards and people.
+- Adopts nothing.
+
+## Our best bot answers very big raises before the flop: the owner's yes, built in (26 Dec 2026, $0)
+
+**`runs/council/FROZEN_BIG_RAISES.md`** (the study: `runs/preflop_search/README.md`, part 7). One small file more beside the strategy file, `big-raises.patch` (15 MB, sha256 22933d05...): 7,830 lines of betting before the flop with raises of 1.6 times our largest size and more, and our learned answer to them with every hand. The file itself wasn't touched, and nothing changes against raises of our own sizes. The owner's yes of 12:53 UTC asked that the last check pass; read once at 13:10 UTC:
+
+- **`amateur` under the council, 48,000 fresh hands:** -0.51 ± 0.56, less 2 errors -1.64, and -2 is allowed. It was the second asking: the first (10,800 hands) had read -1.02 ± 0.64, down to -2.29. The rule for the second was written before its first hand.
+- **What it closes:** a learner with a million hands and any size wins 339 ± 6 instead of 488 ± 9 from five of the file, and 11 ± 11 together with `tiny-first`; wide-T wins 134.5 ± 4.6 less (22,000 deals).
+- **What it costs elsewhere:** nothing seen. File alone at the weak kinds +0.10 ± 0.04, among the outside bot +0.11 ± 0.03, among copies no change; under the council formula -0.09 ± 0.09, learned +0.47 ± 0.71.
+
+The play table takes the mend by itself if it lies in the folder of the strategy file, for the council, the file alone and the bot that thinks; without it our bot plays as before. The mend is a piece of our bot, so it lies in no public place. It belongs to `big-tree` only: the next full-size file needs one of its own (about 3 hours on a free machine).
+
+## The shared tree `five` is as good as the bigger tree `wide` after a long training (26 Dec 2026, $0)
+
+**Question:** which tree would a full-size training take, the plain bigger one (`wide`, 11.38 billion places at 200 card groups) or the shared one (`five`, 5.50 billion)? `docs/research/runs/shared_tree/DECIDE.md`, five-point rule before any row. 160 minutes each, 36 card groups, three machines, the same deals, points 1 to 4 read once at 13:18 UTC.
+
+- **Points 1 to 4 hold.** `five` minus `wide`: among strangers +0.14 ± 0.13, weak tables +0.42 ± 0.27 (folk -0.18 ± 0.57, formula +0.58, amateur +1.03, learned +0.24), fcpa6 +0.1 ± 0.7, wide-T wins 61 ± 5 less.
+- Against today's tree (shown, no rule): `five` +1.36 ± 0.13 among strangers and +0.79 ± 0.20 at weak tables, no kind behind, wide-T wins 90 ± 5 less. `wide` +1.23 ± 0.13 and +0.37 ± 0.15.
+- **"As good as", not "better".** `five` is the best of five shared trees tried, and the lab's cards are coarse.
+- **Point 5 holds too (13:37 UTC):** re-raising to 5 times wins 2.67 ± 0.12 among five of today's tree and -0.69 ± 0.12 among five of `five`, 3.36 ± 0.12 less; that and opening to 6 blinds wins 1.25 ± 0.14 less. **So `five` is the tree of the training**, if finer cards keep a lead of 0.5 (`LAST_WORD.md`).
+- **The last word (14:45 UTC, `LAST_WORD.md`, all rules written before): `five` is worth its price.** With 60 card groups `wide`'s lead over today's tree lasts (+0.97 ± 0.16, 0.5 asked), and with a quarter of the lead lost the exam would take `five` with a chance of 0.95, or 0.90 against `big-tree` with its patch for big raises (0.50 asked). Only the card groups are still open (`FINER_FIVE.md`).
+
+## The exam of a bot that thinks, first page: ahead among strong players, behind nowhere, two strangers still missing (26 Dec 2026, $0)
+
+**`runs/exam/thinker/RESULTS.md`, the whole page in `results/C/first-page.md`, the rows in `kit/rows/`.** Our best bot with a thinker in pots of two on the river (`C`) in the same seat as our best bot without it, on the same cards. 50,000 hands a table and test, twice, ten free machines, 60.5 core hours, kit closed at 0a654b59c. Read once at 13:31 and 13:33 UTC by two people apart: the same figures, letter for letter.
+
+| `C` less today's best, bb/100 | Both tests | The rule asks | |
+| --- | --- | --- | --- |
+| Strong files (copies, the outside bot) | **+1.94 ± 0.31 and +2.71 ± 0.32** | 2.5 errors in both | A clear win |
+| The outside bot alone | +1.71 ± 0.30 | 2 errors | Holds |
+| Weak tables (`formula`, `amateur`, `learned`) | +0.33 ± 0.19 (+0.02 ± 0.28, +0.57 ± 0.34, +0.40 ± 0.35) | None down to -2 | Holds |
+| One strong file alone among five of it wins | 2.75 ± 0.23 less | At most 0.75 more | Holds |
+| fcpa6 wins | 7.50 ± 1.07 less | At most 5 more | Holds |
+| wide-T wins | 15.54 ± 4.59 less (than from R+) | At most 20 more | Holds |
+
+- **It is no pass yet.** The page can refuse and can't let through: our own two older strangers' files wait for the owner's word. When their tables are played, the whole page is read once, and that is the verdict. Until then nothing about `C` is chosen, stopped or changed.
+- **The exam's own checks passed:** a file against itself under another name read 0, a bot that is bad for certain was refused (by fcpa6, +4.68 ± 0.77), 32 double sessions came out the same to the last digit.
+- **To know:** both bots here play without the mend for very big raises, which came into our best bot at 13:25 UTC. Two of the four strong tables are there, not all four.
+
+## Two changes to the council, a fifth plan and a braver gate for raises: no, twice (26 Dec 2026, $0)
+
+Page: `runs/council/own_plan/README.md`. Each form alone against today's council (`big-tree`, price 0.06), rules written before any counted hand, the price by equal safety. 400 sessions of 300 hands at each of four weak tables, five copies and five of the outside bot, on eight machines.
+
+- **The price** (16 slots of 300 deals, 400 sessions of paying): the attacker's upper bound from today's bot is 13.92 bb/100. The fifth plan has 14.27 at 0.06 and 9.8 at 0.09, so it is judged at 0.09. The new gate has 13.85 at 0.06, so it stays at 0.06.
+- **The fifth plan** (`plans=file-before`: our own file may play on in the council's picture before the flop) **stopped at the first look:** at 0.09 it loses 1.09 ± 0.46 bb/100 (`formula` -0.67 ± 0.55, `amateur` -1.52 ± 0.74). At 0.06 it would have been +0.68 ± 0.38, but there it isn't as safe, by a hair.
+- **The new gate** (`raises=average`: after the flop a raise with a good hand in place of a call needs the kinds' average) **doesn't pass:** +0.35 ± 0.37 at the four weak tables, 2.5 errors asked (`formula` +1.08 ± 0.68, `amateur` **-2.70 ± 0.93**, `learned` +0.09 ± 0.38, `folk` +2.94 ± 0.82). Nothing is lost at the copies (0.00) and the outside bot (+0.02 ± 0.08).
+- Why: 2,914 new raises win 2.63 ± 0.46 blinds each, where old rows had said 5.8 ± 1.1, and 0.9 bb/100 goes missing at the council's other moves.
+- **Today's council stays as it is.**
+- Seeds 1,319,681 to 1,319,691, practice 1,319,709 and 1,319,710.
+
+## The exam of the bot that thinks on every street has begun (26 Dec 2026, $0)
+
+**`runs/exam/thinker/D.md`.** `D` thinks in pots of two on the flop, the turn and the river, never makes a move that its file makes less than 1% of the time, and has the council on top. It sits in the same seat and on the same cards as our best bot and as `C`. Sixteen free machines play it from commit b0fd914f9, the first since 13:48 UTC; everything but our own two older strangers' tables should be there about 19:00 UTC.
+
+- **A fresh session reviewed it.** The kit: nothing stops the playing (13:52 UTC; the first eight machines had started four minutes before that word, on the same commit). The reading: no bad bot gets through, no limit is missing, no part can be missing unseen (14:10 UTC).
+- **Before a row is opened** two lines are written down, each as a commit of its own: whom `D` has to beat (on the first page the bot without search, on the last one whatever `C`'s own page says), and that the council's new gate for raises has failed its test, so the bot with it isn't looked at.
+- Both bots play without the mend for very big raises. That the mend and the thinking don't touch each other is tested beside it on 6,000 hands.
+
+## The next big file keeps 200 card groups: finer cards win with much practice and lose with little (26 Dec 2026, $0)
+
+Page: `runs/shared_tree/FINER_FIVE.md`, figures in `runs/shared_tree/results/`. A small tree with the real card tables, five or six sets of trainings on five machines, each file 2 million deals at each of six seatings among strangers and 10,000 tables of four weak kinds. Every rule was written before its rows were read, and a second reader written from the page has the same figures each time.
+
+| Less 200 / 200 / 200, bb/100 | Among strangers | Weak tables | Folk (made of real people) |
+| --- | ---: | ---: | ---: |
+| **After 20 million rounds:** 1,000 / 200 / 200 | +0.13 ± 0.10 | -0.38 ± 0.13 | -1.57 ± 0.27 |
+| **1,000 / 550 / 200** | **+0.46 ± 0.11** (4.4 errors, 3.28 asked) | -0.15 ± 0.13 | -1.01 ± 0.26 |
+| 1,000 / 200 / 300 | +0.24 ± 0.11 | -0.30 ± 0.13 | -1.36 ± 0.32 |
+| 200 / 550 / 200 (a second question) | +0.26 ± 0.10 | -0.10 ± 0.13 | -0.33 ± 0.24 |
+| **After 7 million rounds:** 1,000 / 550 / 200 | +0.06 ± 0.11 | **-0.66 ± 0.13** | -1.93 ± 0.25 |
+
+- **The first look named 1,000 / 550 / 200, and the last one took it back.** In rare spots the full-size training stands near 7 million rounds of the small tree, in common ones beyond 20 million. So the manager wrote a rule before the early files were read (one set was seen): the plain mean of the four leads, strangers and weak tables, after 20 and after 7 million rounds, has to be above zero. It is -0.08 ± 0.08. **`five` is trained with 200 / 200 / 200.**
+- **Why:** more groups get less practice each. The loss at the folk nearly doubles with a third of the practice, as the writer had foretold.
+- **What it saves:** new card tables on the owner's Mac, and about $3.50 for a larger machine at the check for holes.
+- **The attacker** had no objection to any row (fcpa6 wins 1 to 3.5 less from the finer files).
+- **What it leaves open:** finer cards with a longer training. At four times the rounds they might pay, for about four times the money.
+
+## Fooling the notes of the bot that thinks on every street: passed (26 Dec 2026, $0)
+
+`runs/one_bot/FOOLED.md`. An attacker plays like a beginner until the council believes it, then strikes. From `D` he wins no more than from today's best bot with the same fooled notes: -0.10 ± 0.08 big blinds a hand with `trap6`, +0.01 ± 0.06 with `fcpa6`, on open hands only. All three lines hold for both. It stands in the exam's settings since 16:01 UTC, before any of its rows was opened (`runs/exam/thinker/D.md` names the commit that reads them). Beside it, deciding nothing: at a table of five that think as `D` themselves, `D` wins 6.0 ± 1.4 bb/100 more than the plain file (12 sessions).
+
+## Our bot looks at 10,000 real hands of Pluribus and five professionals (26 Dec 2026, $0)
+
+Page: `runs/real_strong/README.md`. The hands are public (MIT licence), nameless here, and every card is known. They are observations: nothing learns from them and nothing is chosen by them alone. Our council sat behind every chair of 92 sessions and kept its notes as at a table.
+
+- **Does the council take real strong players for weak ones? Now and then.** It is open against the five in 7.5 ± 1.1% of the hands and against Pluribus in 4.3 ± 1.1% (the line was 3%). It would play another move than the file at 1 decision in 180, and by its own book the five gave nothing away for it.
+- **How well do we guess their cards? Too surely.** The thinker says "one time in five they hold anything". On the river one time in three fits better, by 5.8 errors at Pluribus and 18 at the five, on the turn a little, on the flop not. With no doubt at all the guess is worse than none.
+- **How well does the file foresee their moves?** It gave the move that was really made a chance of 58% for Pluribus and 52% for the five (geometric mean); if they played as it does, that would be 88%.
+- **Next:** 35% "any hand" on the river, and a doubt that grows by street, in chips, among strangers and at weak tables. A better guess needn't win more.
+
+## The next full-size file is trained: `five`, 200 card groups (26 Dec 2026, about $3.46)
+
+**The first full-size training of a tree that knows more raise sizes without spreading its practice thin** (one shared tree, `runs/shared_tree/`). All six conditions of `runs/shared_tree/DECIDE.md` held at 14:45 UTC. The owner said yes to this run, its exam and its check for holes in the morning, and once more at 19:30 UTC.
+
+- **Launched 19:37 UTC,** machine up at 19:39, one rented 64-core Spot machine, from commit cea54d6bd (`runs/next_tree/one_tree/LAUNCH.md`). It stops by itself after about 818 million rounds, at the latest when the money of its cap is used up.
+- **The first figures are the expected ones:** the tree's first file 65,900,904,448 bytes, 157,291 rounds a second in the calibration, 38 seconds for a save, the first file at 204,250,000 rounds.
+- **Done at 21:48 UTC,** 817,750,000 rounds in 1.53 hours of training, no crash, no stop of the machine, about $3.46. The file: `one-tree-817750000.bps`, 10,993,913,278 bytes, sha256 `836d6567...`. Its small form, every number the same: 749,941,327 bytes, sha256 `8853ca44...`.
+- **The first matches, among files that sort cards the same way (no strength by themselves):** alone among five `big-tree` it wins 1.31 ± 0.21, one `big-tree` among five of it loses 1.75 ± 0.22, beside R4 it is +2.58 ± 0.15. fcpa6 wins 0.43 ± 0.63 more from it than from `big-tree`, with other bets 0.35 ± 0.87. After a quarter of the training it was +0.85 there, after half of it +1.25.
+- **What is expected** from the lab: +1.4 bb/100 over today's tree among strangers (+1.36 ± 0.13), +0.8 at weak tables (+0.79 ± 0.20), and an exam that says yes with a chance of about 0.86.
+- **Finer cards: no,** they win with much practice and lose with little (`runs/shared_tree/FINER_FIVE.md`).
+- **The tree's lead lasts with 60 card groups** (160 minutes, one machine, read 20:33 UTC, cards' error alone): +1.19 ± 0.10 among strangers and +0.96 ± 0.15 at weak tables over today's tree, fcpa6 +0.9 ± 1.3 (`runs/next_tree/longer/results/five60.txt`).
+- **Two and a half hours were lost** between 16:54 and 19:30 UTC: the safety check of the owner's computer refused the launch and wanted his yes in the chat, though he had given it in the morning. From now on the words that such a check wants are asked for before he goes away.
+- That computer's disk filled up while its checks ran: two of our own commands fetched without the switches that keep Git from tidying up, and left two half-written files of 0.7 GB. Deleted, the script mended, a test holds it (pull request 431).
+
+## The rented exam could never have adopted a new file with the council, and now it can (26 Dec 2026, $0)
+
+Found while the next exam was planned, before a judging hand of this one was played (`runs/exam/thinker/RENTED_FIVE.md`).
+
+- **The fault:** today's best bot has the council, so it sits only in the council's few sessions. A new file with the council was held against it in one step, with all the noise between two different files in it: 0 to 2 chances in 100 to be adopted, even if the file is truly 1.0 to 1.4 better.
+- **The mend:** plain `big-tree` takes a seat there too, and the reader adds three small steps on the same cards (`runs/exam/fourth/PLAN.md`, "Three steps"). The average is the same, and no bar, limit or number of hands changes: 86 chances in 100 (80 to 92), and still 0 for a file that is no better. It costs $3.92 to $4.00 under the cap of $4.50.
+- A second session built the reader's figure anew on 200 made-up tables and got the same figure and error, and four old pages came out the same to the byte.
+- It changes how a result is read, so it was the owner's to decide: yes, 26 December 2026, 19:30 UTC.
+
+## The exam of the bot that thinks on the river, read whole: passed (26 Dec 2026, $0)
+
+**`runs/exam/thinker/RESULTS.md`.** `C` is our best bot, and on the last card it works the hand out before it moves. The last page has our own two older strangers too, and was read once, at 21:30 UTC, by the lines of `LAST_PAGES.md` written before a row of the bigger stranger existed.
+
+- **Strong files, four kinds, three of them strangers:** +2.04 ± 0.15 bb/100 over the best bot that doesn't think (+1.98 ± 0.22, on fresh cards again +2.11 ± 0.20). The three strangers alone +1.74 ± 0.17: our small one +2.07 ± 0.30, the bigger one +1.45 ± 0.27, the outside bot +1.71 ± 0.30. Copies of our own file +2.95 ± 0.33.
+- **Weak tables:** +0.33 ± 0.19, about level: formula +0.02 ± 0.28, amateur +0.57 ± 0.34, learned +0.40 ± 0.35. No kind behind.
+- **Nobody takes more from it:** a strong file alone among five of it wins 2.15 ± 0.16 less, fcpa6 7.50 ± 1.07 less, wide-T 15.54 ± 4.59 less than from the fixed file. A perfect opponent wins 14.0 ± 0.4 less on the river.
+- **What it costs:** mostly 0.1 seconds a move on the river, 0.4 at the longest, on four cores.
+
+## The exam of the bot that thinks on every street, read whole: passed, and it is our best bot now (26 Dec 2026, $0)
+
+**`runs/exam/thinker/RESULTS_D.md`.** `D` thinks on the flop, the turn and the river. Its first page said "ready to adopt, strangers missing" at 19:49 UTC. The last page was read once, at 22:05 UTC, against `C`, which had passed 35 minutes before.
+
+- **Strong files, four kinds, three of them strangers:** +2.11 ± 0.16 bb/100 over `C` (+2.34 ± 0.21, on fresh cards again +1.88 ± 0.24), the three strangers alone +1.94 ± 0.18. **Over the best bot that doesn't think +4.06 ± 0.15:** our small stranger +3.61 ± 0.27, the bigger one +2.92 ± 0.30, the outside bot +3.85 ± 0.30, copies of our own file +5.85 ± 0.29.
+- **Weak tables:** +0.73 ± 0.28 over `C` (formula -0.29 ± 0.48, amateur +1.40 ± 0.55, learned +1.09 ± 0.40), +1.33 ± 0.33 over the bot that doesn't think. In plain chips, which the rule doesn't use because they are far noisier, formula reads -3.19 ± 1.41 over `C` and amateur +3.95 ± 1.38.
+- **Nobody takes more from it:** a strong file alone among five of it wins 2.17 ± 0.20 less than among five of `C`, fcpa6 8.62 ± 1.60 less than from the bot that doesn't think, wide-T 21.96 ± 4.86 less than from the fixed file.
+- **A perfect opponent finds no hole:** he wins 14.9 ± 0.8 less from it than from its file on the river, 16.6 ± 1.3 less on the turn (`runs/exam/thinker/holes/README.md`).
+- **It goes together with the mend for very big raises:** of 5,692 hands without such a raise not one came out differently (`runs/exam/thinker/results/D/with-patch.txt`).
+- **What it costs** (400 hands, four cores; seconds, half under, 95% under, 99% under, longest): flop 0.50, 2.12, 2.50, 2.64; turn 0.70, 2.65, 4.23, 4.43; river 0.11, 0.44, 1.14, 4.33; all 3,009 moves 0.00, 1.08, 2.26, 4.43. Up to 1.9 GB of memory. No time limit was set, so none was broken and nothing fell back on the file for time. Reported, never a gate.
+- **Longer (700 hands):** 5.03 s at the longest, up to 2.02 GB, and the memory stops growing there.
+- **The shortcut of looking at small pots less often is harmless (22:42 UTC):** it reads 0.10 ± 0.10 too much, the worst table 0.75 where 1.0 was allowed (rule 14c, `runs/exam/thinker/README.md`).
+- **Our best bot from now on,** by the owner's yes of 26 December, 12:53 UTC, to "if the bot that thinks passes its exam, it becomes our best bot". Its full name: `runs/exam/thinker/FROZEN_EVERY_STREET.md`. It sits in the app's play table.
+
+## Should our search doubt its guess more? No: nearer to the cards, fewer chips (26 Dec 2026, $0)
+
+**`runs/real_strong/DOUBT.md`.** Real strong players' river cards are guessed better with 35% "any hand" than with today's 20%. Tried in chips on fresh cards, every river and turn worked out over all hands. Rule before any row, each row read once: **no for both candidates, 20% stays.** bb/100 against 20%:
+
+| | The two strangers | With the copies | The outside bot, straying (as hard to guess as the professionals) |
+| --- | ---: | ---: | ---: |
+| `C`, 35% on the river | -0.17 ± 0.03 | -0.28 ± 0.03 | -0.06 ± 0.03 |
+| `D`, 20 / 25 / 35 on flop, turn and river | -0.13 ± 0.06 | -0.26 ± 0.04 | +0.02 ± 0.05 |
+
+- **More doubt never won,** not even at the table that is as hard to guess as the five professionals. 5% stood beside it and was ahead at every strong table, as in `runs/strong_guess/`; under the council it lost at a weak one, so it isn't a candidate.
+- **At the three weak kinds 35% is worth nothing** (+0.01 ± 0.01, under the council); at `gut` and `folk` it wins, +0.40 ± 0.05 and +0.18 ± 0.03, and there the council's own guess wins more (`runs/council_guess/`, `claude/cheaper-safety-1`).
+- **New tools:** `blind-turn=` and `blind-river=` in an `over:` name; `exam`'s example `doubt`, which counts the turn in chips over all hands; the table `strays:SHARE:NAME`.
+
+## The big-raise patch for the next file, `five`: ready to start, and it works on a lab file (26 Dec 2026, $0)
+
+`runs/preflop_search/README.md`, part 8: the rule, one command (`next.sh`), the times, and how to share the work. Practice only, nothing here is counted or adopted.
+
+- **The patch maker runs on `five`** as it is, also with 1,000 card groups on the flop. A patch is now refused on a file with other sizes than the one it was made for.
+- **On a lab file with `five`'s sizes** a learner with many sizes only before the flop wins 120 ± 8 bb/100 after a million hands, and 22 ± 5 from the same file with a patch of 20 minutes.
+- **How long it must train:** `big-tree`'s patch as it was after 6, 12, 24, 48 and 96 minutes wins as much at the weak tables and among the outside bot as the finished one (150 minutes), within 2 errors.
+- **The attacker sees no difference either** (LBR6-wide-T, 6,000 practice deals): he wins 281 ± 12 bb/100 without a patch, 165, 161 and 156 (± 12) after 12, 24 and 48 minutes of training, and 164 ± 12 from the finished one. Against the finished one, deal by deal: +1 ± 6, -3 ± 6, -8 ± 5. So 60 minutes for `five` look enough; the checks judge it either way.
+- **One thread makes the same patch to the bit,** so several machines can each make it.
+
+## Finer cards don't make a file easier to attack (26 Dec 2026, $0)
+
+In the lab the attacker with ordinary bets (fcpa6) won 3 to 4 more with 60 card groups than with 36, at equal minutes. Does that come back with the real numbers of groups, at equal rounds? The small tree of `runs/shared_tree/FINER_FIVE.md`, 200,000 deals, the same for every file, one training each (`runs/next_tree/finer_attack/README.md`, plan and rule before any training; 5 more by 2 errors would have been an objection). What he wins more than from 200 groups on every street, bb/100 for one seat:
+
+| | After 20 million rounds | After 7 million |
+| --- | --- | --- |
+| 1,000 on the flop | -1.10 ± 0.86 | not played |
+| **1,000 on the flop, 550 on the turn** | **-2.09 ± 0.88**, with a second machine's pair -2.6 ± 0.7 | **-2.92 ± 0.90** |
+
+- **No: he wins a little less, also where each group had little practice.** Why isn't shown.
+- **It decides nothing now:** `five` keeps 200 groups because finer cards don't pay with its amount of practice.
+- One attacker only. wide-T wasn't played, and the second set wasn't either. Seeds 1,319,715 (trainings) and 1,319,717 (deals).
+
+## The council tells the thinker what weak players hold: yes on the last card (26 Dec 2026, $0)
+
+Page: `runs/council_guess/README.md`; rule, sizes and reader were written before a row. The bot that thinks on the river under today's council guesses the other's cards by our own file, with a fifth "anything". Now the council's models give that guess
+wherever the council is open. 200 sessions of 300 hands at each of five tables, tuning people and fresh cards; both ways are worked out on the same rivers.
+
+- **Yes: +0.24 ± 0.03 bb/100** over all hands (7.6 errors, 2.5 asked). `formula` +0.13 ± 0.07, `amateur` +0.24 ± 0.08, `learned` +0.03 ± 0.02, `gut` +0.50 ± 0.11, `folk` +0.32 ± 0.05. The last two are kinds from which no model was made.
+- **Small beside the others:** the rule against rare moves is worth +0.75 on the last card, thinking on every street +1.7. Whoever knew the true hands would win +0.68, so the guess brings a third of what is there.
+- **More doubt alone** (35% "anything" in place of 20%) wins +0.12 ± 0.02 there, nothing at `formula` and `amateur`. The council's guess is 0.12 ± 0.03 better than that.
+- **On the flop and the turn: no, narrowly** (read once on 27 December, 00:40 UTC, 1,700 sessions, fresh cards): +0.18 ± 0.08, 2.3 errors where 2.5 were asked; `formula` +0.33 ± 0.20, `amateur` +0.46 ± 0.12, `learned` -0.22 ± 0.17, `gut` +0.00 ± 0.26,
+  `folk` +0.34 ± 0.11; among five strong strangers +0.00 ± 0.03. The error was foreseen at 0.045: eight practice sessions a table had shown too few big pots. By the rule written beforehand the guess stays on the last card alone.
+- **Next:** an attacker who fools the notes, against that form. Until it has said yes no bot has the word.
 
 ## Research notes (paraphrased, with sources)
 

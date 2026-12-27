@@ -94,17 +94,39 @@ class Programs(unittest.TestCase):
                     "targets": [{"kind": [k], "name": n, "test": k not in ("example", "bench") or n == "tested"}
                                 for k, n in targets]}
         metadata = {"packages": [
-            package("search", ("lib", "search"), ("bin", "search"), ("test", "adapt"), ("test", "rake"), ("example", "e")),
+            package("search", ("lib", "search"), ("bin", "search"), ("test", "adapt"), ("test", "rake"),
+                    ("test", "newest"), ("example", "e")),
             package("cfr", ("lib", "cfr"), ("example", "tested"), ("test", "rake"), ("test", "kuhn2"), ("bench", "b")),
-            package("py", ("cdylib", "pokerscribe_engine")), package("new", ("test", "new"))]}
-        one, two, three, everything = (T.known(metadata, part) for part in (1, 2, 3, None))
-        self.assertEqual(sorted(one), [("cfr", "kuhn2"), ("search", "adapt")])
-        self.assertEqual(two, [("search", "rake"), ("cfr", "rake")])
-        self.assertEqual(T.selection(1, one), ["--test", "adapt", "--test", "kuhn2"])
-        self.assertEqual(T.selection(3, three), ["--lib", "--bins", "--example", "tested", "--test", "new"])
+            package("council", ("test", "strategy"), ("test", "both_have")), package("exam", ("test", "both_have")),
+            package("py", ("cdylib", "pokerscribe_engine")), package("new", ("lib", "new"), ("test", "new"))]}
+        parts = [T.known(metadata, part) for part in range(1, T.PARTS + 1)]
+        everything = T.known(metadata, None)
+        self.assertEqual(parts[0], [("search", "adapt"), ("council", "strategy")])
+        self.assertEqual(parts[1], [("search", "newest")])
+        self.assertEqual(parts[2], [("council", "both_have"), ("exam", "both_have")])
+        self.assertEqual(parts[4], [("search", "rake"), ("cfr", "rake"), ("new", "new")])
+        self.assertEqual(T.selection(1, parts[0]), ["--test", "adapt", "--test", "strategy"])
+        self.assertEqual(T.selection(4, parts[3]), ["--lib", "--bins", "--example", "tested", "--test", "kuhn2"])
         self.assertEqual(T.selection(None, everything), [])
-        self.assertEqual(sorted(one + two + three), sorted(everything))
-        self.assertEqual(len(everything), 10)
+        self.assertEqual(sorted(sum(parts, [])), sorted(everything))
+        self.assertEqual(len(everything), 15)
+
+    def test_every_program_of_the_engine_is_in_exactly_one_part(self):
+        said = subprocess.run([T.CARGO, "metadata", "--locked", "--no-deps", "--format-version=1"], cwd=T.ENGINE,
+                              stdout=subprocess.PIPE, check=True).stdout
+        metadata = json.loads(said)
+        parts = [T.known(metadata, part) for part in range(1, T.PARTS + 1)]
+        self.assertEqual(sorted(sum(parts, [])), sorted(T.known(metadata, None)))
+        # Cargo picks by name: a name must not be asked for in two parts, or both would run it.
+        files = [{name for _, name in part if " " not in name} for part in parts]
+        self.assertEqual(sum(map(len, files)), len(set().union(*files)))
+        self.assertTrue(all(parts))
+
+    def test_the_workflow_runs_every_part(self):
+        with open(os.path.join(os.path.dirname(T.ENGINE), ".github", "workflows", "rust.yml"), encoding="utf-8") as f:
+            workflow = f.read()
+        self.assertIn(f"        part: {list(range(1, T.PARTS + 1))}\n", workflow)
+        self.assertIn(f"part ${{{{ matrix.part }}}} of {T.PARTS}\n", workflow)
 
     def test_the_longest_come_first_and_none_is_lost(self):
         programs = [T.Program(*key, [], "") for key in [("z", "z"), T.LONGEST[1], T.LONGEST[0]]]

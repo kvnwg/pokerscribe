@@ -451,6 +451,10 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
         if let Some(r) = search::agents::nearer_reader(spec) {
             return Some(r.map(|(nearer, _)| lbr6::Opponent::new(spec, nearer)));
         }
+        // Our file with learned answers to foreign raises before the flop.
+        if let Some(r) = search::agents::patched_reader(spec) {
+            return Some(r.map(|(patched, _)| lbr6::Opponent::new(spec, patched)));
+        }
         // The quick bot, and without its rare moves any strategy that `lbr6` can't open by itself.
         let inner = spec.strip_prefix(lbr6::cut::PREFIX).and_then(|rest| lbr6::Cut::split(rest).ok()).map_or(spec, |x| x.1);
         let ours = arena::names::known(inner).is_ok_and(|e| e.lbr6.as_deref() == Some("search lbr6"));

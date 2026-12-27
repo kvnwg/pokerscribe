@@ -100,6 +100,7 @@ there. Strings mean the same thing on both sides, so use strings (a test pins th
 | `State`, `LegalActions` | The classes. `State(...)` takes the same arguments as `new_hand`. |
 | `Strategy(name)` | A Rust strategy's chances at a `State` (`probabilities(state)`): see "A strategy's chances, outside the arena". |
 | `MAX_PLAYERS`, `MAX_RANK`, `__version__` | 6, 7462, and the crate's version. |
+| `PLAY_TABLE` | What the play table of this build knows. The app counts an older one as no engine (`app/play/game.py`, `ENGINE`). |
 
 Wrong input raises `ValueError` (a card that doesn't exist, the same card twice, the wrong
 number of cards, a table that makes no sense, an action that is not legal), `TypeError`

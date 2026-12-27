@@ -149,3 +149,41 @@ fn a_council_that_does_nothing_plays_the_bots_own_hands() {
     assert_ne!(played(format!("council:plcp:{path}/made-up.plcp?tables={path}&notes=off&gate=off&salt=3&home=salt")), bot);
     fs::remove_dir_all(dir).expect("the folder goes");
 }
+
+/// By name: `council:FILE?patch=PATCH&...` and `over:...@patched:FILE|PATCH`. A made-up patch that goes all in after an open to 2.
+#[test]
+fn a_council_and_a_searcher_open_a_patch_by_its_name() {
+    use search::patch::{Answers, Patch};
+    let dir = written("patch", vec![]);
+    let path = dir.display();
+    let foreign = "spec:pre_hu=2x+1l,a/4.3x,a/3x,a/a pre_mw=2x+1l,a/4.3x,a/3x,a/a open_sb=2x+1l,a";
+    // The second seat's answer to the open, and the opener's to a re-raise of 4.3 times with everybody else gone.
+    let all_in = || Answers { actions: vec![Action::Fold, Action::RaiseTo(10_000)], chances: [0.0, 1.0].repeat(169) };
+    let lines = [vec![200], vec![250, 1075, 0, 0, 0, 0]].map(|line| (line, all_in())).into_iter().collect();
+    Patch::new("six-mwi", foreign, lines).unwrap().save(&dir.join("a.patch")).unwrap();
+    let after = |moves: &[Action]| {
+        let mut s = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).expect("a table"), 1_317_111_790);
+        moves.iter().for_each(|&a| s.apply(a).expect("a move"));
+        s
+    };
+    let (near, far) = (after(&[Action::RaiseTo(200)]), after(&[Action::RaiseTo(250), Action::RaiseTo(1075), Action::Fold, Action::Fold, Action::Fold, Action::Fold]));
+    let file = format!("plcp:{path}/made-up.plcp?tables={path}");
+    for (only, at_near) in [("", true), ("?only=two-far", false)] {
+        let council = format!("council:{file}&patch={path}/a.patch{only}&notes=off&gate=off&salt=3&home=seat&kinds=none");
+        let over = format!("over:streets=river@patched:{file}|{path}/a.patch{only}");
+        for name in [council, over, format!("patched:{file}|{path}/a.patch{only}")] {
+            let agent = search::agents::agent(&name, 0, &Rake::NONE).expect("an agent");
+            let read = search::agents::strategy(&name).expect("a strategy").strategy;
+            for (s, patched) in [(&near, at_near), (&far, true)] {
+                let mut probs = ActionProbs::new();
+                read.action_probs(&PublicState::new(s), s.hole_cards(s.current_player().unwrap()), &mut probs);
+                assert_eq!(probs.as_slice() == [(Action::RaiseTo(10_000), 1.0)], patched, "{name}: {probs:?}");
+                assert_eq!(act(&agent, s) == Action::RaiseTo(10_000), patched, "{name}");
+            }
+        }
+    }
+    let why = |name: String| search::agents::agent(&name, 0, &Rake::NONE).err().expect("a refusal");
+    assert!(why(format!("council:{file}&patch={path}/none.patch&salt=3")).contains("none.patch"));
+    assert!(why(format!("council:{file}&patch={path}/a.patch?only=far&salt=3")).contains("only=far"));
+    fs::remove_dir_all(dir).expect("the folder goes");
+}

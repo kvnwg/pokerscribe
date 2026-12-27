@@ -1,6 +1,259 @@
 # Review of the exam for a bot that thinks: confirmed, it may go to the owner as written. The counting is right, my seven points are in, and what is still open is named in the plan
 
-**Status: the kit as it was closed, 26 December 2026, 08:40 UTC, stands in the next section, the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+**Status: the reader of `five`'s exam stands first (26 December 2026, 18:05 UTC: it holds at 26b9ea666, all five faults are mended). Under it the five faults as I reported them at 17:25 UTC. Then the program that reads D's rows (16:24 UTC: one line, mended by the author in 7e641e3fc). Then D's kit, the reading and then the playing (14:15 UTC, done). Then the kit for C, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+
+## The reader of `five`'s exam, second look (`new_file.py` at `26b9ea666`), 26 December 2026, 18:05 UTC: it holds, all five faults are mended
+
+**In plain words: I tried to get a wrong "yes" out of it again and didn't. It may read the exam.** Nothing in `kit/` has changed between 26b9ea666 and the branch's tip (f93d6dcc1, 17:54 UTC). I tested with my own made-up exams and with pages that the rented exam's own reader printed (claude/exam-four-1 at e3e231c6b; its reader and plan are the same at e819b1992), not with the author's tests.
+
+| Fault | What I tried now | What the page says |
+| --- | --- | --- |
+| **1. The file alone is refused** | Refused at the weak tables, among strong files, in the other seating, and by both attackers: four pages | Question 1 "NO" each time, with the limit that is broken. A good file whose card says "not yet" only because of BR6 still gets its yes |
+| **2. wide-T's limit** | He wins 60 more by the thinking while `five` stands 50 under R+. With the mend for big raises on both bots: the mend takes 134 from him and the thinking gives 60 back | "don't adopt" both times. 10 back passes, as it should. The other way round, 60 that come from the mend and not from the thinking, are refused against R+ |
+| **3. D's look at itself** | D's known bad bot wins | "No verdict", and it says why |
+| **4. The same file** | Another `five`, another `big-tree`, and nobody has written down which full file it was | It stops, all three times. The sha256 written down for `big-tree`'s full file is the one in `../next/file.json` |
+| **5. The missing lines** | Without the hole finder, with a bad answer from it, without the test of the fooled notes, without the mend for big raises, without the tries before | "BUT NOT TO BE ADOPTED YET" with the reason, or no verdict (the tries). The tries, both commits and the people who bet the least stand on the page |
+
+**The extra rule that the author added is right.** Where both bots carry the mend for big raises, an attacker has to be held against the file with that mend, or the mend's 134 would hide what the thinking gives away.
+
+**Nothing else has moved.** The cases of my first look: what was refused is still refused, and what was good still gets its three yeses. 2,250 more made-up exams: the spread is 0.95 to 1.06 times the error that the page gives, no figure leans to one side, and the new limit refused none of the bots that it shouldn't. None of the 500 bots that were no better than `D` got a yes. 200 made-up pages of `C` and one of `D` are the same letter for letter before and after. The kit's own tests pass.
+
+**What it can't see, and says so itself:** the rented rows and D's were played without the mend for big raises (up to about 0.25 off), and hidden holes of this very bot.
+
+**Also read, because D's rows go through it: `gather.py`** (287236a20). By reading only, I haven't run it, because no row of D is to be opened. It holds: a copy counts once, two archives of one name are both kept, and `kit.py` then stops if a session was played twice and came out different, or if the rows are of two commits. What is missing it names. The folder is empty at 7e641e3fc, as the program wants it.
+
+## The reader of `five`'s exam (`new_file.py` at `a049662c5`), 26 December 2026, 17:25 UTC: five faults, two of them can give a yes
+
+**In plain words: the arithmetic is right. What is wrong is what the page doesn't ask.** The sum of the three pieces, its signs, its seats and its errors hold. But the page says "yes" to a file that the rented exam refuses, and one attacker's limit has lost its teeth. No row exists, so all five can be mended before the start. None of them changes what the machines play, except that the settings get one line more (fault 4).
+
+### The two that can give a yes
+
+**1. A file that is refused when it stands alone still gets "The file by itself: yes".** The rented exam's plan says (`../fourth/PLAN.md`, "The best bot changes only if"): the file with the council is adopted **and the file alone breaks no limit**. `judged` looks only at the first half. I printed the rented exam's page with its own reader from its own made-up exam, for a file that alone loses 2.5 at the weak tables and with the council wins. The page of `five` then says:
+
+> 1. The file by itself (the rented exam): **yes**
+> - five: "don't adopt" in its own exam
+
+and at the top "passes: adopted on the owner's word". `FIVE.md` has the same gap in its table (question 1). The verdict "adopt" can't be asked of the file alone, because its card always waits for BR6 and says "not yet". What can be asked is the line "Fails: nothing." on its card.
+
+**2. wide-T's limit has no teeth here.** It says: at most 20 more than from R+. `five` and `big-tree` take a tiny first bet for a check, R+ doesn't, and that alone is worth 57.9 ± 3.3 against wide-T (`../fourth/PLAN.md`, "wide-T"). So `five` will stand about 50 to 57 **under** R+, and the thinking may give wide-T that much more and still pass. In a made-up exam wide-T wins 60 more from the thinking bot than from plain `five`, and the page says "passes". In D's exam this isn't so: there R+ is held against `big-tree` with the old reading on both sides (+1.2 ± 4.2), so D's thinking has about 19 to give, not 70. "The limits, unchanged" isn't true for this one.
+**The mend:** the same 20 also against plain `five` itself, as fcpa6's 5 already is. The rows for it are there (`figs["wide-t"]`), it costs no hand. It tightens the rule, so it needs the manager's word before the first row.
+
+### The three that are read past in silence
+
+**3. D's exam may have failed its own look at itself.** Its rows are a third of the sum. If its known bad bot had won there, D's own page would say "the exam says nothing". `old_rows` keeps only what is missing or odd, so `five`'s page goes on and says "passes" (tried).
+
+**4. Nobody checks that it is the same `five`.** The rented exam plays the full file, these machines its small form, and both are only called "five". A page and rows of another training under that name would be read. The rented raw rows hold the full file's sha256 (`exam-sources.json`). So: write that sha256 into the settings beside the small form's, as a line of its own before the first hand, and let the reader look for it in the raw rows.
+
+**5. Lines that `FIVE.md` promises and the page doesn't miss.** "Once, when every row and every line is there", but only three lines are asked for (`against`, `rented`, BR6).
+- Without the hole finder's line the first line of the page is a plain "passes: adopted on the owner's word". For this bot nobody has been asked yet.
+- `tries before` is never printed, filled or not.
+- The people who bet the least (`tiny`) are played, about 5 hours of one machine, and never printed, whole or not.
+- The commit that the rows were played from isn't named, as it is on D's page.
+
+### The mend for 1 to 3, tried
+
+A few lines in `new_file.py`. With them the first and the second case say "don't adopt", the third says "No verdict", and a good bot still passes (also with wide-T at +10).
+
+```python
+# card(), after `end = ...`
+    broke = re.search(r"^Fails: (.+?)\. ", body[:end.start()] if end else body, re.M)
+    out["breaks no limit"] = bool(broke) and broke[1] == "nothing"
+# judged()
+    good = both["verdict"].startswith("adopt") and file_alone["breaks no limit"] and hole is True
+    if K.too_much(cfg, "wide-t", figs["wide-t"]):       # before `whole, bare = ...`
+        said, own = said if said == "the exam says nothing" else "don't adopt", [f"wide-t: he wins {figs['wide-t']} more than from the plain new file, the limit is {cfg['limits']['wide-t']:g}, error included", *own]
+# old_rows(), instead of its return
+        cfg_ = {**cfg, "against": "council"}
+        figs, wrong, _ = K.measured(cfg_, got, all_)
+        said, why = K.verdict(cfg_, figs)[:2] if not wrong else ("", [])
+        return cfg, got, all_, wrong or why[:1] * (said == "the exam says nothing")
+```
+
+The made-up page in `test_thinker_new_file.py` has no line "Fails: nothing." and needs one then.
+
+### What was asked, and what holds
+
+| Question | Answer |
+| --- | --- |
+| **A wrong seat or sign?** | None found. In 13,200 made-up exams of mine with known answers every figure (strong, weak, strangers, the other seating, one table by itself; against D, against C, against nobody) lands on the true value. On the real raw rows of the exam of 25 December the single sessions give the same figure and error as the sums, in both seatings, and the few sessions are the first ones of the many |
+| **A row counted twice?** | No. D's rows and the fresh ones are other deals (1,319,791 to 1,319,818 and 1,319,913 to 1,319,940), the pieces that are played again are left out, and D's "copies" goes to `five`'s table `big-tree`, once |
+| **An error too small where rows share hands?** | No. The true spread over the error that the page gives is 0.98 to 1.03 everywhere, with shared luck between the two bots and between the council's sessions and the files' |
+| **A yes that a file no better could get?** | By luck: 1 in 6,000 exams in which the whole bot is no better than D (the rule itself allows about 1 in 13,000 for each, so 1 is no surprise). By what isn't asked: faults 1 and 2 |
+| **Rows it reads past?** | Faults 3 to 5. It does refuse: a missing or surplus session here or in D's exam, a missing part, an odd hand, two files under one name, another `big-tree` in D's rows, a rented page that doesn't fit its raw rows. A part that nobody knows (`best-alone-bot-1`) is passed over without a word, which does no harm |
+
+### Two small things
+
+- **If the mend for big raises comes in** (`"patch": "everybody"`), D's rows are of a bot without it and the fresh ones of a bot with it, and the reader takes their average as today's best. It is small, and `FIVE.md` names it for the rented rows only.
+- **Seeds:** `FIVE.md` says that 1,319,913 to 1,319,940 are registered as "exam-five-thinking". They aren't in `docs/research/seeds.json`, neither on main nor on that branch (17:20 UTC).
+
+**Not looked at:** the sizes and chances (`new_file_sizes.py`), the parts of `kit.py` that play (only the names and seats they use), and any real row of D or C.
+
+## The program that reads D's rows (`03d5eeadb`), 26 December 2026, 16:30 UTC: one line to mend before a row is opened
+
+**In plain words: no bad bot gets through, but D could be refused for something that never happened.** The new look back at the first page is right and closes a hole that I had missed. It reads that page against the wrong bot, though, if `C` has passed in between.
+
+### The fault
+
+The first page is read against the bot without search (`"against": "council"`). If `C` then passes, the last page is read against `C`, and the look back (`refused_before`, `kit.py` line 697) uses the same word: it reads the first page's rows **against `C`** too. So the last page can say "the first page refused it for good, and that stays" about a page that said "ready to adopt".
+
+I played it on 800 made-up exams, both pages, whose tables differ much from each other. In 151 of them the last page against `C` says so and the first page had refused nothing. In 23 of these nothing else speaks against D, and its yes becomes a no for this alone. One of them: "the outside bot: -1.89 ± 0.06 against today's best" stands there as the first page's reason, and that page never held D against `C`.
+
+It is a mistake to the safe side: it can only take a yes away. But the rule says "a bot that failed for good in step 1 stays refused", and that bot didn't fail in step 1.
+
+### The mend
+
+One line, in `refused_before`: look back the way the first page was read.
+
+```python
+    few = without_ours({**cfg, "against": "council"})
+```
+
+With it, on the first 200 of the same exams: the sentence never comes without a first page that really refused, everybody whom the first page refused stays refused (73 of 73, against either bot), and no page against the bot without search changes. **Only the last page against `C` is touched,** so D's first page can be read with `03d5eeadb` as it is. The better way is still to mend it first and name the new commit, so that nobody changes the reader after a look at D.
+
+If the stricter way is what is wanted (D must not be far behind `C` on the first page's rows either), that is a new limit. Then it has to be written down now as one, and the sentence on the page has to say what it is.
+
+### What I checked beside it
+
+| Question | Answer |
+| --- | --- |
+| Does the new reader ever turn a no into a yes? | No: 0 of 1,600 last pages (800 exams, against either bot) |
+| Is the first page's word the same as with the closed kit `b0fd914f9`? | Yes, 800 of 800 |
+| Can a bot that failed for good on the first page still pass the last one? | No, 0 of 309. With the closed kit's reader 50 of 498 passes were such bots. **I had said that this doesn't happen; the author is right and I was wrong.** In my 600 exams of 14:15 UTC every strong table had the same true strength, so our own two strangers could never make up for the outside bot |
+| Is C's page still the same, letter for letter, as from its own kit `0a654b59c`? | Yes, 400 of 400 |
+| Do `f1c0cded5` and `03d5eeadb` write the same pages of D? | Yes, 480 of 480 (first and last, against either bot, some with a part missing). The parts that only the exam of `five` has don't come into D's |
+| The lines that came in later | Three commits of one line each (`ccf03bfa8` 14:15, `bace37d9d` 14:49, `2f9601660` 14:56 UTC), and the page names them. The settings' mark is the one the machines play with (c9565dae...) |
+| The five sentences | Put right. I read them on a made-up page |
+
+**Not looked at:** the exam of `five` (`new_file.py`, `settings-FIVE.json`), which isn't closed yet, and the test with fooled notes (`runs/one_bot`), which isn't mine.
+
+The hole finder's line for D is still empty. The river is played and the gain among copies nearly; the turn comes after it. Nothing of it is read before all three are there.
+
+## D's kit, the reading (`b0fd914f9`), 26 December 2026, 14:15 UTC: done, nothing in it lets a bad bot through
+
+**The rows may be opened, once three lines are written and pushed (below).** In plain words: whoever sits beside D can't change D's word, no limit is missing, no part can be missing without the page saying so. What I found is about the order of the steps and about five sentences on the page that will be wrong. None of it touches a figure, and all of it can be put right while the machines play, in the copy that reads.
+
+### What to write down before the first row of D is opened
+
+1. **Whom D has to beat when its page is read in two steps.** This is the one real gap. C hasn't passed yet: its last page waits for our own two strangers, and so does D's. So C's last page will most likely be read *between* D's first page and D's last one. Then the word in `"against"` changes after rows of D have been opened, and everybody has seen by then how D stands against both.
+   That is harmless if C's page alone decides it, and if that is written down now:
+   - **First page: `"against": "council"`,** because C hasn't passed.
+   - **C's last page is read before D's last page.** If it says "passes", D's last page is read with `"against": "C"`, whatever D's first page looked like. If it doesn't, with `"council"`.
+   - **This order can't refuse D wrongly.** Every limit against the bot without search and against R+ holds as well when C is the one to beat. I played it on 600 made-up exams with bots near the limits, both pages, both answers. Read first with `"council"`, "failed for good" came 255 times, and not one of them passed on the last page, with either word. Read first with `"C"`, 146 exams said "failed for good" and then passed against the bot without search. So `"C"` on the first page, before C has passed, could throw D out for a limit that never held.
+2. **That line is a commit of its own, pushed before anybody reads,** and the page's head names it. The page always says "that was written down before any row was opened", whether it was so or not; the program can't know it, the history can. The same for the gate's own test (`"second's own test"`). Both lines only in the copy that reads, never on a machine that plays.
+3. **`"tries before"` is still empty.** Read today, the page would say "This bot's first try", and `D.md` promises that C's sitting is named there.
+
+### Sentences on the page that will be wrong (no figure is)
+
+| Where | What is wrong | Better |
+| --- | --- | --- |
+| "fcpa6, more than from today's best" | If C is today's best, he is still counted from the bot without search (as the rule says). The page then gives two different figures for what looks like one thing: in my made-up page -2.93 in the table and -1.96 "than from `C`" below it | "more than from our file without search" |
+| "What is known about today's best over the fixed file" | It is known about the bot without search, not about C | "about the bot without search" |
+| "That was written down before any row was opened" | On the last page it isn't so any more, if C passes in between | "It follows from C's page alone", and the commit |
+| The gate's bot: "it passes too, and is the better one" | D's own line has "BUT NOT TO BE ADOPTED YET" until somebody has tried to fool the notes. The gate's bot needs that test for itself (`D.md` says so, the page doesn't) | Add "its own test against somebody who fools the notes is still to come" |
+| "This bot's first try" | See 3 above | |
+
+### The rule, checked
+
+| | Answer | How I looked |
+| --- | --- | --- |
+| **Switches off: is C's page the same?** | **Yes, letter for letter** | 800 made-up exams of C with rows of my own (passes, refusals, "says nothing", broken rows), page of the closed kit 0a654b59c against this one: 0 differ |
+| **Can the gate turn a no into a yes?** | **No** | 800 made-up exams of D with the gate's bot, good ones and bad ones, then the same rows with that column cut out: D's word was the same every time. The gate's bot took D's place only when its own test said yes, D had passed, and it had won clearly over D in both tests. In the first page it isn't shown at all |
+| **Is a part missing or counted twice?** | **No** | Every part taken away, one session taken away, one too many, `odd` set, another file for each stranger, the repeat on another machine changed: "No verdict" each time. Only `tiny` may be missing; it decides nothing, and the page says that it is missing |
+| **D against whom?** | **No limit is missing, the signs are right** | At every table and in both seatings against today's best, the bot without search and R+, for the gate's bot against D too. Where one strong file sits alone, the figure is what *he* wins more, so there the upper end counts, and it does. What is known over R+ is added to the bot without search and not to C, which is right |
+| **Do the sizes follow the rule as written?** | **Yes** | My own simulation of the rule at 75,000 / 100,000 / 50,000 with the measured noise, 20,000 exams a line: next table |
+
+| Truly over today's best (strong / weak) | 1 / 0 | 1 / -0.5 | 0.5 / 0.5 | 1.9 / -0.5 | 0 / 0 | 3 / -2 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `D.md`: of 100 pass | 96 | 84 | 23 | 87 | 0 | 0 |
+| Mine | 95.5 | 84.3 | 21.6 | 87.0 | 0 | 0 |
+| Mine, the attackers counted, who win no more from it than from the file | 92.9 | 82.2 | 21.1 | 84.6 | 0 | 0 |
+
+wide-T's new size does what it was made for: 97.5 of 100 harmless bots get by both attackers with 80,000 hands, 85.8 with 40,000.
+
+**The shared prices (the author's question 3): the list is complete.** A price depends on the deal, the moves so far, who may hold another hand, the weights of those seats and the two mixes for every hand. All of them are compared, exactly and not by rounding. The rest is the same for all bots of a deal. The list is emptied before each deal, and attackers are left out, rightly.
+
+**The gate and the attackers:** an attacker has no notes, and a council that weighs by notes isn't asked about somebody without them (`both.rs`, `Read::new`). So for him the gate's bot *is* D. For the same reason the hole finder's rows of D count for it too.
+
+**One thing D's yes won't say.** Since 13:48 UTC our best bot answers very big raises by a file of its own, and no bot in this exam has it. The page says so. The two haven't been played together, so the short look at the pair that `D.md` promises comes before D is made the best bot, not after.
+
+**What I didn't look at:** the patch's own code (it is off) and the whole test run of the engine, which the author runs. The kit's 42 tests pass here.
+
+## D's kit, the playing (`b0fd914f9`), 26 December 2026, 13:55 UTC: nothing stops it, the machines may start
+
+I read the kit at 4d2150f96, then the last difference up to b0fd914f9, and played both. **Nothing in what the machines play would make the hands worthless.** The reading stands in the section above.
+
+| What the machines play | What I found |
+| --- | --- |
+| **Who does what** | The start block's own words (`16` machines, `LATE="2=0.4 13=0.5 15=0.6 16=0.6"`, `FETCH=0`): every session of all 30 parts exactly once, all end between 6.32 and 6.35 hours. The outside bot's parts fall on machines 1, 2 and 3, which have its file. What is played twice for the check falls on two different machines (3 and 16) |
+| **Seeds** | Deals 1,319,791 to 1,319,818, one for each part, players 1,316,727 and 728, people 1,317,857: registered on main, used by nothing before |
+| **Names of the bots** | The council on `big-tree`, D, D with the gate, C, the file under a second name, and `cut`. All on the same file, reading and council. D's and C's words are letter for letter those of the hole finder's plan and of C's exam. The patch is in none |
+| **Sizes** | 75,000 / 100,000 (`amateur` 200,000) / 50,000, fcpa6 100,000, wide-T 80,000: as `D.md` says, by the rules written before |
+| **The engine** | Unchanged since 4d2150f96, and it plays as the one of C's exam: next table |
+| **The gate beside D** | It changes no figure of D's: D alone and D beside all others gave the same digits at five tables, and so did the gate's bot |
+| **Memory** | All six bots at one table: 1.4 GB of their own and the file's 0.8 |
+
+**The engine, played.** The kit's own commands on `big-tree`, cards of my own block, sessions of 300 hands (the attackers' of 20). Compared is everything but the clocks: chips, every way of averaging, forks, `odd`, and the list of single hands. "Each alone" means that nobody sits beside the bot, so nothing is shared.
+
+| Table | Sessions | Engine of C's exam against D's | Each alone against all together | `odd` |
+| --- | ---: | --- | --- | ---: |
+| `formula` | 4 | Same digits | Same digits, all five bots | 0 |
+| `amateur` | 4 | Same digits | Same digits, D and the gate's bot | 0 |
+| `learned` | 4 | Same digits | Same digits, D and the gate's bot | 0 |
+| People who bet the least | 2 | Same digits | Same digits, all four bots | 0 |
+| Five copies | 2 | Same digits | Same digits, D and the gate's bot | 0 |
+| One copy among five of the bot | 2 | Same digits | Same digits, all five bots | 0 |
+| fcpa6, wide-T | 4 and 4 | Same digits | Same digits, D | 0 |
+
+The gate's bot really plays otherwise where it should (in all 4 sessions at `amateur` and `learned`, in 3 of 4 at `formula`) and nowhere else (copies: never). This table matters because the engine changed in 128 files since C's kit, not only in the four that the headline names; the rest came from main.
+
+**Two things to do right on the machines:**
+
+1. **They stay on b0fd914f9 to the end,** late ones and the strangers' parts too. Each row carries its commit. A machine that has pulled a later one, even with nothing but `"against"` filled in, writes the new commit, and then the page says "No verdict" to everything. `"against"` and `"second's own test"` belong into the copy that reads.
+2. **No word left over from the dry run.** `PRACTICE`, `SMALL`, `LEFT_OUT`, `SHARE`, `PART`, `BIN` or `SETTINGS` still set in the same shell would play something else. `unset PRACTICE SMALL LEFT_OUT SHARE PART BIN SETTINGS T` as the block's first line costs nothing and changes no commit.
+
+**Not played by me:** the outside bot's table and our two strangers' (their files aren't here). They are the same code with another file at the other seats.
+
+## The kit for C (`0a654b59c`), 26 December 2026, 10:45 UTC: confirmed
+
+**The machines may start from 0a654b59c.** I read every line that changed since `84fc6b452`, in two looks: up to `2e1f8689b` (first table) and from there to the closing (second table).
+
+**Three things for whoever starts them,** none of them a fault:
+
+- **After the first hand the exam needs both of our own strangers' files.** They can no longer be taken out of the settings, and without their rows there is never a page. The kit's README says so too.
+- **A machine that begins later must also begin from 0a654b59c,** not from the branch's newest commit, although only a README lies between them. Rows that name two commits aren't read together.
+- **A small form's sha256 may come in later without harm:** it stands outside the settings, every row says which file it was played with, rows of two files of one stranger give no verdict, and the page names the small form.
+
+**The manager's three questions (10:37 UTC):**
+
+1. **Can a wrong or a mixed row get into the verdict unseen? No.** On made-up rows I changed one part's commit, its engine, its settings and its `big-tree` file: each time "No verdict", with the reason. A missing session, or one that two machines played differently, was tried before, with the same end.
+   What nobody can see is a row that somebody writes by hand.
+2. **Can anything still be changed after the first hand without the page showing it? One thing: the program that reads.** The candidate, the reading, the council, the seeds, a limit, the earlier tries and the strangers' reading each gave "No verdict" when I changed them after the rows were there. A small form is named on the page. But the page prints the commit that
+   *played*, not the one that reads. **So read it with `kit.py` from 0a654b59c**, as the kit's README says, and say so on the page.
+3. **Is the candidate exactly C? Yes.** From the kit's own command: `over:streets=river&blind=0.2&known=0.01` under today's council, on `big-tree`, and `never-all-in+near-all-in+tiny-first` in the plain file, in today's best and in the bot, one and the same.
+
+**Ten machines or eleven?** The start block says M=1/11 to 11/11. If only ten start, it has to be 1/10 to 10/10 on all of them (3.1 hours), or the eleventh part is played by nobody until somebody takes it. The number can't change once they have begun.
+
+| The closing change | Right? | How I know |
+| --- | --- | --- |
+| The seeds are filled in | **Yes** | They are the block registered for this exam (on `main`, "exam-thinker-judging"), 28 of its 30 deal seeds are used, each by one part, and the two replayed parts share theirs on purpose. The weak players' seeds, 1,316,725 and 1,316,726, stand in no earlier exam |
+| The candidate, the reading, the size, the limits | **Unchanged** since the first look | Only the seconds a hand came in from the practice. They share out the work and decide nothing |
+| The engine | **Unchanged** since `2e1f8689b` | The same fingerprint, so the practice of the two machines counts for it |
+| Who plays what on 11 machines | **Yes** | Every session of every part exactly once, and both replayed parts wholly on another machine than the first time |
+| A missing stranger's file | **The machine says WAITS and goes on** | Tried with the kit itself on `big-tree`: `formula-1` was played and packed, `small-1` waited, `copies-1` began |
+| The kit's tests | **30 pass** | Run here from 0a654b59c |
+
+**The first look, up to `2e1f8689b` (10:05 UTC).** I played C and C-open on `big-tree` beside the counted runs.
+
+| What changed | Right? | How I know |
+| --- | --- | --- |
+| **The candidate's words** (`C`, `C-open`, one entry each with its size and seconds) | **Yes** | The kit's command for `C-open` is `C`'s with `rest=open:` before the two names and nothing else. A word that brings a reading, a council or an unknown rest is refused. The candidate, its size and its seconds are part of the settings' mark, so nothing of them can be turned after the first hand |
+| **The engine for `rest=open`** | **Yes** | It is `claude/one-bot-1`'s at 46f7aa266, line for line. The council's notes are still its own, and the reader for all hands and the seat at the table decide by the same question whether the council is open. **`odd` is 0** in 2,400 hands a bot at `formula` and `amateur` (council, C and C-open; about 2,750 decisions each) |
+| **Without the new word** | **The same digits as before** | Council and C at `amateur`, 200 hands, the engine of e1b3d2bfa against this one: every row the same |
+| **The attackers and `C-open`** | **They meet C itself** | fcpa6, 400 hands: C and C-open the same to the last digit. So the row says nothing about somebody who makes the council open on purpose. That is the job of the test with the fooled notes, as the kit says |
+| **The reading in both bots** (`never-all-in+near-all-in+tiny-first`) | **Yes** | One switch for council, searcher and plain file, and the play-outs are played with it too. The strangers keep theirs. The page says that the figures over R+ and about `cut` come from the older reading |
+| **The size** (50,000 a table and test, amateurs 100,000) | **Yes, by the plan's own rule** | It is never under 50,000 there. The attackers and the checks keep their own sizes |
+| **What a machine writes down** (the commit in every row, no `BIN=` in a counted run) | **Yes** | Rows of two commits aren't read together. A commit that changes only a page keeps the first one's name on a machine that has begun, so **the commit that is named must stay the only one that machines start from** |
+| **The practice's new figure** (`spread`) | **Shows nothing it shouldn't** | How noisy a table is, never which way it leans, and only for practice rows |
 
 ## The closed kit (`dbe2b7b1d`), 26 December 2026, 08:40 UTC: confirmed
 
@@ -291,3 +544,10 @@ $0, on one free machine with 4 cores, seeds 1,319,401 to 1,319,420. Weak players
 | The raw rows of rule 9, of the noise and of the trial, read again with my own programs | | |
 
 **Begun and stopped, never read:** made-up bots against fcpa6 (too few hands to say anything), both bad bots against fcpa6 (too slow, only `cut` was played), a real quick searcher in both seatings (the author had measured it meanwhile), and council with `cut` under it against chips (hours too long, the exact checks took its place). Not played: BR6 on my lab files, and any real searcher in numbers.
+
+## The practice for `five`'s exam: the two machines agree (27 December, 00:35 UTC)
+
+My 144 sessions (12 of each of the 12 kinds, commit c931057dc) against the author's on claude/exam-thinker-1 (76e6e3a14), with a program of my own, field by field: **the same to the last digit in every figure**, single hands included.
+Only the clocks differ (seconds in all, seconds of thinking, seconds of play-outs). The rows stand in another order where several sessions play at once. I looked at whether they agree and at the times, at no result.
+
+Core seconds a hand here: five of `big-tree` 0.29, formula 0.37, amateur 0.34, learned 0.32, the other seating 0.69, fcpa6 0.46, wide-T 2.08, the people who bet the least 0.30, today's best among five of `big-tree` 0.22 and at the formula table 0.33.

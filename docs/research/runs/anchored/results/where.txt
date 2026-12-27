@@ -1,0 +1,99 @@
+500,000 hands, 500 table numbers. bb/100, ± one error over table numbers
+
+think: +3.29 ± 0.35   (chips +4.21 ± 1.20)
+  by street
+    flop                                 +0.14 ± 0.11    19.69 forks in 100 hands
+    turn                                 +0.11 ± 0.16    12.31 forks in 100 hands
+    river                                +3.04 ± 0.29     8.21 forks in 100 hands
+  river, by players still in
+    2 players                            +3.10 ± 0.29     7.83 forks in 100 hands
+    3 players                            -0.05 ± 0.03     0.36 forks in 100 hands
+    4 and more                           -0.01 ± 0.01     0.01 forks in 100 hands
+  river of two, by the pot
+    pot under 5 bb                       +0.01 ± 0.00     0.69 forks in 100 hands
+    pot under 10 bb                      +0.04 ± 0.02     1.96 forks in 100 hands
+    pot under 20 bb                      +0.23 ± 0.06     2.24 forks in 100 hands
+    pot under 40 bb                      +0.60 ± 0.10     1.50 forks in 100 hands
+    pot under 80 bb                      +0.82 ± 0.15     0.93 forks in 100 hands
+    pot of 80 bb and more                +1.41 ± 0.22     0.52 forks in 100 hands
+  river of two, by the question
+    facing a bet                         +2.00 ± 0.25     2.15 forks in 100 hands
+    no bet yet                           +1.10 ± 0.16     5.68 forks in 100 hands
+  river of two, the bot's move for the file's
+    check for raise                      +0.93 ± 0.08     1.75 forks in 100 hands
+    call for fold                        +0.84 ± 0.18     0.59 forks in 100 hands
+    fold for call                        +0.78 ± 0.11     0.62 forks in 100 hands
+    raise for raise                      +0.25 ± 0.06     2.38 forks in 100 hands
+    fold for raise                       +0.14 ± 0.02     0.31 forks in 100 hands
+    call for raise                       +0.12 ± 0.03     0.32 forks in 100 hands
+    raise for check                      +0.09 ± 0.10     1.78 forks in 100 hands
+    raise for fold                       +0.08 ± 0.06     0.19 forks in 100 hands
+    raise for call                       +0.02 ± 0.04     0.16 forks in 100 hands
+    check for new raise                  +0.01 ± 0.00     0.57 forks in 100 hands
+    fold for new raise                   +0.00 ± 0.00     0.18 forks in 100 hands
+    call for new raise                   +0.00 ± 0.00     0.17 forks in 100 hands
+    raise for new raise                  +0.00 ± 0.00     0.27 forks in 100 hands
+    new raise for new raise              +0.00 ± 0.00     0.26 forks in 100 hands
+    new raise for fold                   -0.00 ± 0.08     0.25 forks in 100 hands
+    new raise for raise                  -0.01 ± 0.03     1.06 forks in 100 hands
+    new raise for call                   -0.03 ± 0.04     0.21 forks in 100 hands
+    new raise for check                  -0.13 ± 0.08     1.50 forks in 100 hands
+  river of two, the same in six kinds
+    bets less                            +1.21 ± 0.09     3.30 forks in 100 hands
+    bets more                            +0.19 ± 0.12     2.13 forks in 100 hands
+    another size                         +0.25 ± 0.06     2.65 forks in 100 hands
+    a bet the file hardly makes          -0.17 ± 0.12     3.28 forks in 100 hands
+    calls more                           +0.84 ± 0.18     0.59 forks in 100 hands
+    folds more                           +0.78 ± 0.11     0.62 forks in 100 hands
+  at a fork on the river of two the mixes are 31% apart on average
+
+river: +0.77 ± 0.13   (chips +0.66 ± 0.67)
+  by street
+    river                                +0.77 ± 0.13    10.28 forks in 100 hands
+  river, by players still in
+    2 players                            +0.77 ± 0.13    10.28 forks in 100 hands
+  river of two, by the pot
+    pot under 5 bb                       +0.00 ± 0.00     0.85 forks in 100 hands
+    pot under 10 bb                      -0.00 ± 0.01     2.55 forks in 100 hands
+    pot under 20 bb                      +0.03 ± 0.02     2.91 forks in 100 hands
+    pot under 40 bb                      +0.24 ± 0.03     1.86 forks in 100 hands
+    pot under 80 bb                      +0.11 ± 0.05     1.19 forks in 100 hands
+    pot of 80 bb and more                +0.40 ± 0.11     0.91 forks in 100 hands
+  river of two, by the question
+    facing a bet                         +0.78 ± 0.12     3.07 forks in 100 hands
+    no bet yet                           -0.01 ± 0.06     7.21 forks in 100 hands
+  river of two, the bot's move for the file's
+    check for raise                      +0.47 ± 0.05     6.61 forks in 100 hands
+    fold for call                        +0.43 ± 0.09     2.82 forks in 100 hands
+    call for fold                        +0.17 ± 0.08     2.81 forks in 100 hands
+    call for raise                       +0.14 ± 0.02     2.09 forks in 100 hands
+    raise for raise                      +0.12 ± 0.01     7.30 forks in 100 hands
+    fold for raise                       +0.11 ± 0.02     2.07 forks in 100 hands
+    raise for call                       +0.01 ± 0.01     1.30 forks in 100 hands
+    new raise for raise                  +0.01 ± 0.01     6.01 forks in 100 hands
+    check for new raise                  +0.01 ± 0.00     1.22 forks in 100 hands
+    fold for new raise                   +0.00 ± 0.00     0.36 forks in 100 hands
+    new raise for new raise              +0.00 ± 0.00     0.78 forks in 100 hands
+    call for new raise                   +0.00 ± 0.00     0.25 forks in 100 hands
+    raise for new raise                  +0.00 ± 0.00     0.33 forks in 100 hands
+    raise for fold                       -0.01 ± 0.01     1.11 forks in 100 hands
+    raise for check                      -0.01 ± 0.02     5.84 forks in 100 hands
+    new raise for fold                   -0.06 ± 0.02     2.20 forks in 100 hands
+    new raise for call                   -0.07 ± 0.01     2.14 forks in 100 hands
+    new raise for check                  -0.55 ± 0.03     6.57 forks in 100 hands
+  river of two, the same in six kinds
+    bets less                            +0.73 ± 0.06    12.59 forks in 100 hands
+    bets more                            -0.01 ± 0.02     8.24 forks in 100 hands
+    another size                         +0.12 ± 0.01     7.63 forks in 100 hands
+    a bet the file hardly makes          -0.67 ± 0.04    17.69 forks in 100 hands
+    calls more                           +0.17 ± 0.08     2.81 forks in 100 hands
+    folds more                           +0.43 ± 0.09     2.82 forks in 100 hands
+  at a fork on the river of two the mixes are 29% apart on average
+
+  think, river of two, by what river does in the same hand
+    river loses there                    -0.04 ± 0.16     3.26 forks in 100 hands
+    river wins there                     +2.56 ± 0.19     3.48 forks in 100 hands
+    river not there                      +0.58 ± 0.14     1.09 forks in 100 hands
+  hand by hand the two wins go together with a correlation of +0.09
+
+think minus river: +2.52 ± 0.37

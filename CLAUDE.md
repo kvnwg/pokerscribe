@@ -285,7 +285,10 @@ The old rule-engine plan and what's shelved are under "Previous roadmap" in
   and with the safer council (+15.21 ± 0.54 over R4 at weak tables, the most so far). **Our best bot is `big-tree` with the safer
   council** (Kevin, 25 Dec 2026: "Make ours the best bot"), and new files of ours are compared with `big-tree`, no longer with R4.
   R+ stays the fixed file. BR6 in the new tree finds no hole (it wins 0.48 more than from R+, 5 allowed;
-  `docs/research/runs/exam/after/RESULTS.md`).
+  `docs/research/runs/exam/after/RESULTS.md`). **Since 26 Dec 2026 it reads tiny bets with `tiny-first`, and answers
+  very big raises before the flop with the mend `big-raises.patch`** (Kevin's yes to both, 26 Dec 2026;
+  `docs/research/runs/council/FROZEN_BIG_RAISES.md`). **Since the evening of 26 Dec 2026 it also thinks the hand through on the flop, the turn and the river before it moves** (it passed its exam on
+  free machines at 22:05 UTC: +4.06 ± 0.15 among strong files, +1.33 ± 0.33 at weak tables over the bot that doesn't think; Kevin's yes of 26 Dec 2026; `docs/research/runs/exam/thinker/FROZEN_EVERY_STREET.md` has its full name).
 - **24 Dec 2026**: the second exam (`docs/research/runs/exam/outside/RESULTS.md`): the outside bot's file with our safer council
   passes, far better at weak tables and a little among strong files. Kevin chose our own bot instead on 25 Dec. The council without the safety stays out: somebody who holds our file can fool it.
 - **24 Dec 2026**: the first real exam adopted R4 (Mark 3's 4,096M six-max file): today's best until 25 Dec 2026. R+ stays the fixed file. `runs/exam/first/RESULTS.md`.

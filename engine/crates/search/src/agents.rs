@@ -57,6 +57,7 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
         .or_else(|| over_agent(name, ante))
         .or_else(|| borrow_agent(name, ante))
         .or_else(|| nearer_agent(name, ante))
+        .or_else(|| patched_agent(name, ante))
     {
         return made;
     }
@@ -78,6 +79,8 @@ pub struct Opened {
     pub table: Option<Table>,
     /// What works a flop's leaf values out on the spot, for a strategy that can ([`crate::live`]).
     pub leaves: Option<Arc<dyn crate::live::LeafWorker + Send + Sync>>,
+    /// A strategy file with a patch, and the file under it.
+    pub patched: Option<(Arc<crate::patch::Patched>, Table)>,
 }
 
 /// The strategy `name` asks for, for whoever reads its chances (the attackers, the spot bank, the
@@ -93,6 +96,7 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
         ante,
         table: None,
         leaves: None,
+        patched: None,
     };
     if let Some(rest) = name.strip_prefix("route:") {
         let route = blueprint::open_route(rest, blueprint::Load::Read)?;
@@ -155,6 +159,14 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
     }
     if let Some(nearer) = nearer_reader(name) {
         return nearer.map(|(nearer, ante)| opened(nearer, ante));
+    }
+    if let Some(patched) = patched_file(name) {
+        // From the flop on a patched file plays as the file, so the file works its leaf values out.
+        return patched.map(|(patched, file, ante)| Opened {
+            leaves: file.clone().map(|f| f as _),
+            patched: file.map(|f| (patched.clone(), f)),
+            ..opened(patched, ante)
+        });
     }
     // LBR's test players and the wrappers around another name: LBR6 opens them.
     lbr6::opponent(name, None, blueprint::Load::Read).map(|o| opened(o.strategy, 0))
@@ -227,7 +239,7 @@ pub fn think_agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Option<Result<
 }
 
 /// The searcher a name `over:OPTIONS@NAME` asks for ([`crate::over`]), and the ante its strategy was trained with. On
-/// one of our own files it takes that file's menu and its reading of moves. `None` for any other name.
+/// one of our own files, with a patch or without, it takes that file's menu and its reading of moves. `None` for any other name.
 #[allow(clippy::type_complexity)]
 pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + Sync>>, Chips), String>> {
     let rest = name.strip_prefix(crate::over::PREFIX)?;
@@ -235,7 +247,9 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
         let named = crate::over::Named::parse(rest)?;
         let live = named.settings.live.is_some() || named.settings.live_turn.is_some();
         let base = strategy(&named.base)?;
-        let menus = match (&named.menu, &base.table) {
+        // A patch changes neither the file's menu nor its reading of moves, but for the spots that it answers.
+        let file = base.table.as_ref().or(base.patched.as_ref().map(|x| &x.1));
+        let menus = match (&named.menu, file) {
             (None, Some(file)) => file.game().menus().clone(),
             (menu, _) => {
                 let menu = menu.as_deref().unwrap_or("six-lean");
@@ -243,9 +257,10 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
             }
         };
         let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near);
-        let over = match base.table {
-            Some(file) => over.read_by(file),
-            None => over,
+        let over = match (base.table, base.patched) {
+            (Some(file), _) => over.read_by(file),
+            (None, Some((patched, file))) => over.read_by(Arc::new(crate::patch::Reader { patched, file })),
+            (None, None) => over,
         };
         let over = match &named.told {
             Some(them) => over.told(strategy(them)?.strategy),
@@ -330,6 +345,34 @@ pub fn nearer_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
         let (nearer, trained) = r?;
         check_ante(name, trained, ante)?;
         Ok(shared_agent(name, nearer, true))
+    })
+}
+
+/// The agent a name `patched:FILE|PATCH[?from=1.6]` asks for ([`crate::patch`]), and the ante its file was trained with. `None` for any other name.
+pub fn patched_reader(name: &str) -> Option<Result<(Arc<crate::patch::Patched>, Chips), String>> {
+    patched_file(name).map(|r| r.map(|(patched, _, ante)| (patched, ante)))
+}
+
+/// [`patched_reader`]'s, and the strategy file under the patch.
+#[allow(clippy::type_complexity)]
+fn patched_file(name: &str) -> Option<Result<(Arc<crate::patch::Patched>, Option<Table>, Chips), String>> {
+    let rest = name.strip_prefix(crate::patch::PREFIX)?;
+    let open = || {
+        let (file, patch) = rest.rsplit_once('|').ok_or("patched:FILE|PATCH")?;
+        let patch = crate::patch::Patch::open(patch)?;
+        let file = strategy(file)?;
+        file.table.as_ref().map_or(Ok(()), |f| patch.fits(f.game().menus()))?;
+        Ok((Arc::new(crate::patch::Patched { file: file.strategy, patch }), file.table, file.ante))
+    };
+    Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// [`patched_reader`]'s agent at the table, at this ante.
+pub fn patched_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    patched_reader(name).map(|r| {
+        let (patched, trained) = r?;
+        check_ante(name, trained, ante)?;
+        Ok(shared_agent(name, patched, true))
     })
 }
 
@@ -496,7 +539,8 @@ pub fn search6_x(name: &str, rest: &str) -> Result<(crate::adapt::Adapt, Chips),
 /// The agent a name `council:<file>[?<option>=<value>&...]` asks for: the council on a table
 /// strategy file of six (`council::agent::Named` has the options). `None` for any other name; an
 /// error when the file can't be loaded or was trained with another ante or with a rake, which its
-/// play-outs don't take.
+/// play-outs don't take. One option more than the council's own: `patch=PATCH` or `patch=PATCH?from=1.6`, and
+/// it stands on the file with that patch ([`crate::patch`]), as `patched:` plays it.
 pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     Some(council_named(name, ante)?.map(|council| council::agent::agent(name, council)))
 }
@@ -505,29 +549,69 @@ pub fn council_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
 pub fn council_named(name: &str, ante: Chips) -> Option<Result<Arc<council::agent::Council>, String>> {
     let rest = name.strip_prefix(council::agent::PREFIX)?;
     let open = || {
-        let named = council::agent::Named::parse(rest).map_err(|e| format!("{name}: {e}"))?;
+        let (rest, patch) = without_patch(rest);
+        let named = council::agent::Named::parse(&rest).map_err(|e| format!("{name}: {e}"))?;
         check_council_ante(name, named.file, ante)?;
-        named.open().map(Arc::new).map_err(|e| format!("{name}: {e}"))
+        council_on(&named, patch).map(Arc::new).map_err(|e| format!("{name}: {e}"))
     };
     Some(open())
 }
 
-/// The bot a name `both:COUNCIL|SEARCHER` asks for ([`crate::both`]), at a table with this ante. `None` for any other name.
+/// The bot a name `both:COUNCIL|SEARCHER` asks for, with or without `rest=open:`, `rest=late:` or `hands=posterior:` before the two names ([`crate::both`]), at a table with this ante. `None` for any other name.
 pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Both>, String>> {
+    both_on(name, ante, |searcher| strategy(searcher).map(|x| (x.strategy, x.ante)))
+}
+
+/// [`both_named`] with a searcher that `open` gives, and the ante it was trained with: so several bots may think with one and the same searcher, which
+/// remembers the spots it has solved.
+pub fn both_on(name: &str, ante: Chips, open: impl Fn(&str) -> Result<(Shared, Chips), String>) -> Option<Result<Arc<crate::both::Both>, String>> {
+    both_over(name, ante, open, |searcher| over_reader(searcher).ok_or("both:hands= needs a searcher by an over: name")?)
+}
+
+/// [`both_on`], with `over` for the searcher of a bot whose council tells it what the others hold (`hands=`).
+pub fn both_over(
+    name: &str,
+    ante: Chips,
+    open: impl Fn(&str) -> Result<(Shared, Chips), String>,
+    over: impl Fn(&str) -> Result<(Arc<crate::both::Searcher>, Chips), String>,
+) -> Option<Result<Arc<crate::both::Both>, String>> {
     let rest = name.strip_prefix(crate::both::PREFIX)?;
-    let open = || {
-        let (council, searcher) = crate::both::split(rest)?;
+    let made = || {
+        let (words, council, searcher) = crate::both::split(rest)?;
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
-        let searcher = strategy(searcher)?;
-        check_ante(name, searcher.ante, ante)?;
-        crate::both::Both::new(council, searcher.strategy).map(Arc::new)
+        if let Some(how) = words.hands {
+            let (over, trained) = over(searcher)?;
+            check_ante(name, trained, ante)?;
+            return Ok(Arc::new(crate::both::Both::telling(council, over, how)?));
+        }
+        let (searcher, trained) = open(searcher)?;
+        check_ante(name, trained, ante)?;
+        Ok(Arc::new(crate::both::Both::new(council, searcher)?.resting(words.rests)))
     };
-    Some(open().map_err(|e: String| format!("{name}: {e}")))
+    Some(made().map_err(|e: String| format!("{name}: {e}")))
 }
 
 /// [`both_named`]'s bot at the table.
 pub fn both_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     Some(both_named(name, ante)?.map(|both| crate::both::agent(name, both)))
+}
+
+/// What follows `council:` without its option `patch=`, and what that said.
+pub(crate) fn without_patch(rest: &str) -> (String, Option<&str>) {
+    let Some((file, options)) = rest.split_once('?') else { return (rest.into(), None) };
+    let (patch, others): (Vec<&str>, Vec<&str>) = options.split('&').partition(|x| x.starts_with("patch="));
+    (format!("{file}?{}", others.join("&")), patch.first().map(|x| &x["patch=".len()..]))
+}
+
+/// The council that is named, on its file or on its file with a patch.
+fn council_on(named: &council::agent::Named<'_>, patch: Option<&str>) -> Result<council::agent::Council, String> {
+    let Some(patch) = patch else { return named.open() };
+    let patch = crate::patch::Patch::open(patch)?;
+    // The outside bot's file has no such header.
+    if let Some(spec) = blueprint::TableBlueprint::spec_of(named.file).ok().flatten() {
+        patch.fits(&spec.menus()?)?;
+    }
+    named.open_on(Arc::new(crate::patch::Patched::<dyn council::File> { file: named.open_file()?, patch }))
 }
 
 /// Whether the file under a council may play at a table with this ante.
@@ -555,9 +639,9 @@ pub fn council_reader(
 ) -> Option<Result<Arc<council::strategy::Readable>, String>> {
     let rest = name.strip_prefix(council::agent::PREFIX)?;
     let open = || {
-        let file = Path::new(rest.split('?').next().unwrap_or(rest));
-        check_council_ante(name, file, 0)?;
-        let council = council::strategy::Readable::named(rest, place);
+        let (rest, patch) = without_patch(rest);
+        check_council_ante(name, Path::new(rest.split('?').next().unwrap_or(&rest)), 0)?;
+        let council = council::strategy::Readable::named_on(&rest, place, &|named| council_on(named, patch));
         Ok(Arc::new(council.map_err(|e| format!("{name}: {e}"))?))
     };
     Some(open())

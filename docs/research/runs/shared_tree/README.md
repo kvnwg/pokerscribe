@@ -9,7 +9,9 @@
 - **With the cheap extra sizes (`rich`) it looks a little better, but not clearly enough:** +0.30 ± 0.14 among strong strangers. The rule, written before, asked for 0.35. On all four machines it was ahead (+0.40, +0.23, +0.28, +0.31). At the weak tables it is ahead by 0.84 ± 0.17, and the attacker with many sizes wins 39 ± 5 less.
 - **With a second opening bet (`rich2`) it is worse:** -0.49 ± 0.15 among strangers and -1.59 ± 0.17 at weak tables. That idea is dropped for trainings of this length.
 - **What came next (09:10 UTC, `DECIDE.md`): a first raise to 6 blinds doesn't belong in the tree.** Knowing it costs 3.0 ± 0.2 at the weak tables. **`five`** (`rich` and a re-raise of 2 pots) does not have that fault: +0.82 ± 0.20 at weak tables and +0.48 ± 0.16 among strangers against today's tree, and the attacker with many sizes wins 82 ± 7 less.
-- **What comes now:** `five` against `wide`, the plain bigger tree that has passed its own test, 160 minutes each. **Until that is read, `wide` stays the tree to propose.**
+- **`five` is as good as `wide`, the plain bigger tree, after 160 minutes each** (13:18 UTC, `DECIDE.md`): +0.14 ± 0.13 among strangers, +0.42 ± 0.27 at weak tables, and against today's tree +1.36 ± 0.13 and +0.79 ± 0.20. Somebody who simply re-raises bigger wins 2.67 from today's tree and loses 0.69 against `five`. It needs half of `wide`'s memory and the cheaper machine. **All five points of the rule hold, so `five` is the tree of the proposal (13:37 UTC).** **The last word (14:45 UTC, `LAST_WORD.md`): buy `five`.** The lead lasts with finer cards (+0.97 ± 0.16 for `wide`, 0.5 was asked), and the exam would take it with a chance of 0.95, of 0.90 against `big-tree` with its patch. **Its cards (16:49 UTC, `FINER_FIVE.md`): 200 groups on every street, the simple version.** Finer cards (1,000 / 550 / 200) are ahead in a small tree with much practice (+0.45 ± 0.10 among strangers) and not with little (+0.06 ± 0.11, and -0.66 ± 0.13 at the weak tables).
+- **A learner who only plays and learns** (09:26 UTC, `GAIN.md`) wins 126 ± 6 bb/100 from five of `five` when the free rule for tiny bets is on, and 298 ± 4 without it. The raise to 6 doesn't take a clear part of the 126. What is left is before the flop.
+- **The three trees side by side, for the proposal:** `CHOICE.md`.
 
 | Minus today's tree (`mwi`), 40 minutes each, bb/100 | `mwi-s`: shared, same sizes | **`rich`: shared, more sizes** | `rich2`: and a second open |
 | --- | --- | --- | --- |
@@ -113,6 +115,7 @@ Counted by `engine/crates/abstract_game/examples/shared_sizes.rs`. **Places** ar
 | 1,000 on the flop, 300 on the river | 7.93 | 0.32 |
 | The second open instead (`rich2`), 200 everywhere | 9.15 | None, 0.90 too many |
 
+- **Corrected on 26 December, 12:15 UTC: the trainer can't do any of the three rows with finer cards as it is.** It takes at most 256 card groups on a street, and this table only counted the memory. `FINER_FIVE.md` has the small patch that lifts it, and the test that asks whether finer cards pay.
 - **More card groups on the flop are cheap: five times as many cost 0.52 billion places.** Few decisions lie there.
 - **The second open and more card groups don't both fit** on today's machine (128 GB).
 - **What they would bring isn't known.** In our own early tests more card groups didn't show against attackers (Phase 5), and heads-up 200 beat 50 by 3.6. New card tables would be needed, and an own lab test before anybody pays for them.
