@@ -54,7 +54,7 @@ From the training's own plan, worked out with this exam's judge: **0.49 to 0.89*
 
 - **From the fourth exam's own records:** every table wrote down its seconds. The council on `five` thinks longer than on `big-tree` (119 minutes for two of it against 108), because `five`'s tree is larger. In this exam both councils sit on that tree.
 - **$4.50 isn't enough:** the machine stops itself a quarter of an hour before the cap's money is gone, so after about 162 minutes. With **$5.00** it is about 181: twelve minutes of room.
-- **The finer cards are not the reason.** THE_CARDS
+- **The finer cards are not the reason.** The same council on two small lab files of the same tree, one with the usual groups and one with 1,000 / 550 / 200: 126 and 120 seconds for 96 sessions at `formula`, 123 and 117 at `amateur` (four cores, 27 December). So finer cards don't make it think longer.
 - **A Spot stop in the councils' tables may still be too much.** Up to 34 minutes of play are lost then. If the time runs out, the finished tables stay in the bucket and there is no answer yet. Never raise the cap.
 
 **Room:** about 104 of 140 GB on the disk, about 102 of 137 GB in memory. The new file is 5 GB larger than `five`, and `big-tree`'s 16.5 GB stay away.
@@ -72,4 +72,20 @@ From the training's own plan, worked out with this exam's judge: **0.49 to 0.89*
 
 ## The small whole run
 
-THE_RUN
+**Passed: 27 December 2026, 21:03 to 22:34 UTC, $0,** on commit 048855d26 (`dry_run.py`). After it no program that a rented machine runs was changed, only pages, tests, the Mac's small steps and how `dry_run.py` finds its neighbour.
+
+- **Who stood in:** for the new file a small one of the long practice with **the real finer cards** (1,000 / 550 / 200 groups, 100 million rounds, card tables of its own). For `five` a small file in its tree with ten card groups.
+
+| What was asked | What came out |
+| --- | --- |
+| The job from start to end | Exit 0, every step, the scorecards and the answer in words. 89 minutes by the clock, the build among them |
+| The stop | One, in the councils' tables. Exit 75, 115 finished files kept, and it went on from them. Nothing finished was played again |
+| The exam's checks on itself | "It is sound": the known reading came out the same (-2.95 ± 5.15), the four bad files were refused, `twin` is "the same". No illegal move at any of the 66 tables |
+| Who sits | The new file, `five` and R+ in the same sessions. The new file with today's council, `five` with it, the new file, R+ and `five` in the same sessions. `big-tree` nowhere |
+| Cards | The new file came with its own tables in every seat, `five` with the other ones, and `five` counts as a stranger |
+| The answer | "newer is refused", because the few sessions leave the limits open, and because fcpa6 won 64 ± 18 more from it than from the small R+. **That says nothing about the real file:** it is a small training. The page also says what "our best bot" means here |
+| B0 | Played the weak tables of both rows in 96 seconds. Its lines stand on both cards |
+
+**What it didn't test:** the download of the outside bot's 28 GB, which doesn't fit on this free machine. Its small copy, which gives the same answer to every question (`../../outside_bot/SMALL.md`), lay in its place. The download is the same code that ran in the second, third and fourth exam. Also not tested: the speed and the memory at full size.
+
+**The page for launch day:** with a made-up `four-flopturn` in `new_file.json` all tests of the exam, the training and the council stay green, so the small pull request in `LAUNCH.md`, A, gets green checks too.
