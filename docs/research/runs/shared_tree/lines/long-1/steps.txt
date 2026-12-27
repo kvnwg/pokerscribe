@@ -1,0 +1,8 @@
+2026-12-27T11:39:55Z set 1 starts: 4 cores, 15 GB, 16G of disk free
+2026-12-27T11:39:56Z found the card tables flopturn: /root/long-look2/flopturn
+2026-12-27T11:39:56Z found the card tables k200: /root/long-look2/k200
+2026-12-27T11:39:56Z found the card tables k60s: /root/long-look2/k60
+2026-12-27T11:39:56Z found the outside bot: /root/long-try/b/B-small.plcp
+2026-12-27T11:39:56Z found the stranger lean: /root/long-try/files/lean-1.bps, 10.2 million rounds
+2026-12-27T11:39:56Z found the stranger third: /root/long-try/files/third-1.bps, 12.1 million rounds
+2026-12-27T11:39:56Z not here: nothing
