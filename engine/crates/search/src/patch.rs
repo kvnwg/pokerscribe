@@ -72,6 +72,13 @@ fn raises(menus: &TableMenus, state: &State) -> Vec<u32> {
     offered.iter().filter_map(|a| if let Action::RaiseTo(to) = a { Some(*to) } else { None }).collect()
 }
 
+/// A raise in times the largest size of our menu there, all in left out.
+fn times_ours(menu: &[Action], action: Action) -> Option<f64> {
+    let Action::RaiseTo(to) = action else { return None };
+    let ours = menu.iter().filter_map(|a| if let Action::RaiseTo(to) = a { Some(*to).filter(|&x| x < STACK) } else { None }).max()?;
+    Some(f64::from(to) / f64::from(ours))
+}
+
 fn on(menus: &TableMenus, state: &State, action: Action) -> bool {
     !matches!(action, Action::RaiseTo(to) if !raises(menus, state).contains(&to))
 }
@@ -216,6 +223,24 @@ impl Patch {
         })
     }
 
+    /// The biggest raise of another seat before the flop, in times the largest size of ours there (all in left out), and whether somebody had raised before it. `None`: nobody else has
+    /// raised, or only where we have no such size. With [`Patch::from`] the patch answers once this is `times` or more.
+    pub fn times(&self, public: &PublicState<'_>) -> Option<(f64, bool)> {
+        let (mut state, mut menu) = (rebuild(&config(public), &[], &[]), Vec::new());
+        let mut most: Option<(f64, bool)> = None;
+        for m in public.history().iter().take_while(|m| m.street == Street::Preflop) {
+            menu.clear();
+            self.menus[0].offer(&state, &mut menu);
+            if let Some(times) = times_ours(&menu, m.action).filter(|_| Some(m.seat as usize) != public.current_player()) {
+                if most.is_none_or(|x| times > x.0) {
+                    most = Some((times, state.max_bet() > BIG));
+                }
+            }
+            state.apply(m.action).expect("it was played");
+        }
+        most
+    }
+
     /// The patch cut down: it answers only where two are still in, and another seat's size is more than a big blind from every one of ours,
     /// which is where the search before the flop would start ([`crate::table_preflop`]). The file answers elsewhere.
     pub fn cut(mut self) -> Patch {
@@ -227,10 +252,7 @@ impl Patch {
     fn is_asked(&self, public: &PublicState<'_>) -> bool {
         let two = || (0..public.num_players()).filter(|&p| !public.is_folded(p)).count() == 2;
         let far = |state: &State, menu: &[Action], action| off_menu_by(state, menu, action, f64::from(BIG));
-        let big = |menu: &[Action], action, times: f64| {
-            let ours = menu.iter().filter_map(|a| if let Action::RaiseTo(to) = a { Some(*to).filter(|&x| x < STACK) } else { None }).max();
-            matches!((action, ours), (Action::RaiseTo(to), Some(ours)) if f64::from(to) >= times * f64::from(ours) - 1e-6)
-        };
+        let big = |menu: &[Action], action, times: f64| times_ours(menu, action).is_some_and(|x| x >= times - 1e-9);
         (!self.cut || two() && self.another_did(public, far)) && self.from.is_none_or(|times| self.another_did(public, |_, menu, action| big(menu, action, times)))
     }
 
@@ -1306,6 +1328,41 @@ mod tests {
 
     fn plain() -> Arc<Plain> {
         Arc::new(Plain(blueprint::table_menus(OURS).unwrap()))
+    }
+
+    /// `from=X` asks the patch just where the biggest raise of another seat is X times ours or more, and `times` says how big it is and whether it was a re-raise.
+    #[test]
+    fn from_a_size_on_goes_by_the_size_that_is_told() {
+        let game = Config::new(&[STACK; SEATS], BIG / 2, BIG, 0, 0).unwrap();
+        let patch = || Patch::new(OURS, FOREIGN, HashMap::new()).unwrap();
+        let ours = |moves: &[Action]| raises(&patch().menus[0], &crate::real::rebuild_actions(&game, moves, &[])).into_iter().filter(|&x| x < STACK).max().unwrap();
+        let (open, mut seen) = (ours(&[]), [0; 2]);
+        let quiet = |n| vec![Action::Fold; n];
+        let reply = ours(&[Action::RaiseTo(open)]);
+        let mut lines: Vec<(Vec<Action>, Option<f64>, bool)> = vec![(quiet(2), None, false)];
+        for to in [open, 400, 450, 500, 600, 750, 800] {
+            lines.push((vec![Action::RaiseTo(to), Action::Fold], Some(f64::from(to) / f64::from(open)), false));
+        }
+        // An open of ours, re-raised by the next seat, and back at the opener. An open of another seat of ours, and a re-raise after it: the bigger one counts.
+        for to in [reply, reply * 2, reply * 5 / 2] {
+            let mut line = vec![Action::RaiseTo(open), Action::RaiseTo(to)];
+            line.extend(quiet(4));
+            lines.push((line, Some(f64::from(to) / f64::from(reply)), true));
+            lines.push((vec![Action::RaiseTo(open), Action::RaiseTo(to)], Some(f64::from(to) / f64::from(reply)), to > reply));
+        }
+        for (line, times, again) in lines {
+            let state = crate::real::rebuild_actions(&game, &line, &[]);
+            let public = PublicState::new(&state);
+            let told = patch().times(&public);
+            assert_eq!(told.map(|x| x.0), times, "{line:?}");
+            assert!(told.is_none_or(|x| x.1 == again), "{line:?}: {told:?}");
+            for from in [1.0, 1.3, 1.6, 2.0, 2.4, 3.0] {
+                let asked = patch().from(from).is_asked(&public);
+                assert_eq!(asked, told.is_some_and(|x| x.0 >= from - 1e-9), "{line:?}, from {from}: {told:?}");
+                seen[usize::from(asked)] += 1;
+            }
+        }
+        assert!(seen.iter().all(|&x| x > 15), "{seen:?}");
     }
 
     fn after(button: usize, stack: u32, actions: &[Action]) -> State {

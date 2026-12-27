@@ -850,6 +850,22 @@ One such hand brings him little: there are 46 of them in 100 hands, and each is 
 | The four learners of part 8, frozen | Somebody who learns against this very form could find better hands for his few. Reckoned with the best raise that was seen: 3.8 bb/100 against one of ours, 5.4 in the worst session seen against five |
 | Only bets before the flop | The patch answers there alone |
 
+## Part 10. The same patch, but only from a bigger raise on
+
+*Asked for by the manager at 10:12 UTC, 27 December. The last try to make the patch cheaper.*
+
+**For a five-year-old:** our robot has careful answers to big raises. Weak players make somewhat big raises all the time, and only a clever player makes the very big ones. So: may the robot keep the careful answers for the very big ones alone?
+
+**The question.** `from=1.6` answers every raise to 1.6 times our largest size or more. Ours opens to 2.5 big blinds, so that is 4 and up. The learner's strongest raise is an open to 5 to 8, which is 2 to 3.2 times ours. If much of the cost at the weak tables (0.71 bb/100) comes from the opens to 4 and 4.5, a higher `from` saves it and gives the learner little.
+
+### The look, and how it is read (written 10:20 UTC, before its rows were read)
+
+- **No new hand.** Part 8's rows hold totals only, not the size of the raise. So part 8's own tables are played once more, with the same cards (`sizes.sh`, seed 1,320,010: amateur 160 tables, learned 120, formula 60), and `--sizes` in `engine/crates/exam/examples/forks.rs` sorts what each arm wins by the raise. `read_sizes.py` checks first that every total is part 8's to the last digit. A try with the first four formula tables was (10:19 UTC).
+- **The size** is that of the biggest raise of another seat before the flop, as a multiple of our largest size there, all in left out of ours. An all in of his counts as "4 and more". All that is decided later in the hand counts to the same raise, before the flop and after it.
+- **The share** is the mean of the three kinds, first raises and re-raises together, over the whole -0.71.
+- **The step:** if the raises from 1.6 to 2 hold half of the cost or more, `from=2` is tested. If not, but those from 1.6 to 2.4 do, `from=2.4`. If neither, it stops here.
+- **What a share can't say.** The whole is known to 0.16. The council also remembers, so an arm can differ in hands without any big raise. That part stands in the row "under 1.6, or no raise", and no value of `from` can be credited with it.
+
 ## Seeds
 
 Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, registered before the first counted hand.

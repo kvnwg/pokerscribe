@@ -5,7 +5,7 @@
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--until flop|turn|river] [--threads 4] [--each no]
-//!       [--done FILE] [--minutes M] [--detail 1]
+//!       [--done FILE] [--minutes M] [--detail 1] [--sizes PATCH]
 //! ```
 //!
 //! The numbers are begun in their order. `--done`: what an earlier run wrote, its numbers aren't played again. `--minutes`: no number is begun
@@ -35,6 +35,10 @@
 //!
 //! `--detail 1`: a further line `{"number", "detail"}` with every fork by itself: deal, street, players, pot, call, value, how far apart, and what each of
 //! the bot's kinds of move wins in the place of each of the file's (`exam::forks::KINDS`). Read with `docs/research/runs/anchored/programs/where.py`.
+//!
+//! `--sizes PATCH`: every arm also has its `sizes`, its decisions and forks by the biggest raise of another seat before the flop, in times the largest size of ours there
+//! ([`search::patch::Patch::times`]): lists of decisions, forks and value in chips, at `6 * (after the flop) * 2 + 6 * (it was a re-raise) + size`, with size 0 under 1.6 (or no raise), 1 to 2, 2 to 2.4,
+//! 3 to 3, 4 to 4 and 5 for more. Read with `docs/research/runs/preflop_search/read_sizes.py`.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -42,7 +46,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use arena::{Agent, View};
-use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Shared, Sums};
+use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Pile, Plays, Remembers, Shared, Sums};
 use exam::holes::Cut2;
 use exam::minds::{Both, Noted};
 use exam::moods::{Keeps, Moody, Sits};
@@ -50,9 +54,13 @@ use exam::tiny::Tiny;
 use exam::tricks::Trick;
 use exam::truth::Says;
 use exam::Kind;
+use lbr::PublicState;
 use lbr6::{Cut, Lbr6Config};
 use nlhe::{Chips, Street};
 use serde_json::json;
+
+/// Where the sizes of `--sizes` begin, in times ours.
+const SIZES: [f64; 5] = [1.6, 2.0, 2.4, 3.0, 4.0];
 
 /// `NOTES@SESSION@HANDS:NAME`: five councils (or bots with a council on top) around the attacker, each with its own notes as they stood after so
 /// many hands of a session of `warm` (`council/examples/warm.rs`), and they stay so. The attacker sits in the first chair.
@@ -256,7 +264,15 @@ fn main() -> Result<(), String> {
             Some(x) => return Err(format!("--until {x}: flop, turn or river")),
         },
         side: number("--side", 0.0)? as u64,
-        pile: None,
+        pile: args.get("--sizes").map(|path| {
+            let patch = search::patch::Patch::open(path)?;
+            Ok::<Pile, String>(Box::new(move |public: &PublicState<'_>| {
+                let (times, again) = patch.times(public).unwrap_or((0.0, false));
+                let size = SIZES.iter().filter(|&&x| times >= x - 1e-9).count();
+                let again = again && size > 0;
+                12 * usize::from(public.street() != Street::Preflop) + 6 * usize::from(again) + size
+            }))
+        }).transpose()?,
     };
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;
@@ -267,10 +283,14 @@ fn main() -> Result<(), String> {
         json!([f.deal, f.street, f.players, f.pot, f.call, short(f.value), (f.apart * 1e4).round() / 1e4, kinds])
     };
     let arm = |s: &Sums| {
-        json!({
+        let mut row = json!({
             "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short),
             "decisions": s.decisions, "forks": s.forks, "odd": s.odd, "thinking": short(s.thinking), "pricing": short(s.pricing),
-        })
+        });
+        if args.contains_key("--sizes") {
+            row["sizes"] = s.piles.iter().map(|h| json!([h.decisions, h.forks, short(h.value)])).collect();
+        }
+        row
     };
     let done = match args.get("--done") {
         Some(file) if std::path::Path::new(file).exists() => {
