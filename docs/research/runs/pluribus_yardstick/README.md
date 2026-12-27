@@ -15,11 +15,70 @@ Started on 26 December 2026, 01:08 UTC. $0, free machines. Nothing here adopts a
 - **Where will the yardstick be weaker than the real one?** The real one learned its book for 12,400 hours of computing, ours for about 130. It thought for about 20 seconds a hand on 28 processor cores, ours gets a few seconds on one.
 - **Where may ours be ahead?** The real one never looked at who it was playing. It played strong and weak players the same way. Our bot has a council that notices weak players and takes more from them. At weak tables that is worth more than anything else we have built.
 - **Where may the yardstick beat us?** In pots of three and more, and before the flop after a strange bet size. It thinks there, and our thinking bot doesn't yet. If that shows, it goes on the page like everything else.
-- **What do we know now?** The first rough answer is in, right below. In one line: **against weaker players our bot should be far ahead of the real one, among the best about level, and nobody can say yet which side of level.**
+- **What do we know now?** All matches are played and read (right below). In one line: **against weaker players our bot should be far ahead of the real one, about 14 big blinds per 100 hands by our estimate. Among the best it is about level, and nobody can say yet which side of level.**
 
-## The first rough answer (26 December, 12:15 UTC)
+## The last look (27 December, 02:25 UTC)
 
-Opened once, by the rule in `PLAN.md` that was written before the first counted hand. The longer stretch is playing now and is read once more. Figures in bb/100, "two errors to either side" in brackets.
+All rows have the full length that `PLAN.md` wrote down. Read once, by the rule from before the first counted hand. Nothing plays any more.
+
+### In very plain words
+
+- **Our best bot today against the real Pluribus, at a table of weaker players: about 14 more for ours** (roughly 10 to 17). Most of that is the council, which sees who plays badly and takes more. The real one never looked at who it was playing. Our weak players are programs, so against real people the lead is likely smaller.
+- **Among strong players who are strangers: about level** (from 2 behind to 4 ahead). We can't say that we are stronger than Pluribus there, and we don't say it.
+- **Beside the yardstick, which is measured and not guessed:** our best bot is ahead among strangers by about 3.5, and at weak tables by about 16.
+- **Face to face the yardstick is in front.** The older thinker `full` loses to it by 2.9 for each seat, and that is clear now. Our newer one, D, which is in our best bot, was 1.4 behind, and that isn't clear. This counts for bots with the same book as ours. The real Pluribus has another one.
+- **Two parts of the recipe lose money in our copy:** thinking in pots of three and more, and thinking before the flop after a strange raise. So we don't lack them. But it may be that we built them less well than the real one's makers did, and then the real one is stronger than our estimate says (last table).
+
+### What was measured: `full` against the yardstick
+
+| Reading rule | Hands | `full` minus the yardstick | The word | At the first look |
+| --- | --- | --- | --- | --- |
+| 1. Among five of the outside bot, on the same hands | 20,000 | **+1.50 ± 0.88** | Not told apart (-0.3 to +3.3) | +1.07 ± 1.19 |
+| 2. Face to face, half of the two rows | 8,000 and 8,000 | **-2.85 ± 0.76** | **Behind** (3.7 errors) | -3.51 ± 1.11 |
+| 3. Weak tables, the mean of three kinds, on the same hands | 28,000 | **+4.78 ± 1.12** | **Ahead** (4.3 errors) | +2.69 ± 1.81 |
+| 5. Big pots: the yardstick minus itself without them | 20,000 | **-1.20 ± 0.30** | It loses by them (4.0 errors) | -0.80 ± 0.43 |
+| 6. The clock, ten times the time | left out | | It failed its practice (section 5) | |
+
+Every bot over the plain file `big-tree`, at the same tables:
+
+| Table | `full` | The yardstick | `full` minus the yardstick |
+| --- | --- | --- | --- |
+| Outside bot | +1.84 ± 0.70 | +0.34 ± 0.69 | +1.50 ± 0.88 |
+| `formula` | +2.77 ± 1.29 | +0.27 ± 1.68 | +2.50 ± 2.02 |
+| `amateur` | -0.45 ± 1.50 | -8.42 ± 1.44 | +7.97 ± 1.84 |
+| `learned` | +5.48 ± 1.03 | +1.60 ± 1.80 | +3.88 ± 1.96 |
+| Alone among five yardsticks | -3.31 ± 1.19 | | |
+| Alone among five of ours | | +2.39 ± 0.96 | |
+
+- **The instrument held.** `odd` is 0 in every row. The plain chips lie within 1.6 errors of the forks, but 2.9 for `full` at `formula`, just inside the limit of 3.
+- **The new hands alone say the same** (seen afterwards): strangers +1.95 ± 1.32, face to face -2.38 ± 1.04, weak tables +5.60 ± 1.39. So the loss face to face wasn't only the bad second half of the first look.
+- **Why we lose face to face** was looked at on 26 December ("Why ours loses to a relative" below): most likely our guess of the others' hands.
+- **D, the newer thinker, on the same hands** (the extra line of 11:56 UTC, outside the rule): **+3.34 ± 0.82** over the yardstick among the outside bot (20,000 hands, 4.1 errors), +5.50 ± 2.09 at the weak tables (15,000 hands).
+
+### From there to the real one: the estimate
+
+By section 5. The real one minus the yardstick stays a sum of guesses: +2.40 ± 1.27. The first four lines are the rule, for `full`. The others are sums made after the opening, with figures measured elsewhere.
+
+| Ours minus the real one | Figure | Two errors to either side | The word |
+| --- | --- | --- | --- |
+| Among strong strangers, `full` | -0.90 ± 1.55 | -4.0 to +2.2 | About level |
+| Face to face as relatives, `full` | -5.25 ± 1.48 | -8.2 to -2.3 | Behind |
+| Weak tables, `full` alone | +2.38 ± 1.70 | -1.0 to +5.8 | About level |
+| Weak tables, `full` with the council added | +15.15 ± 1.78 | +11.6 to +18.7 | Ours ahead |
+| **Our best bot today, among strong strangers** | **+1.11 ± 1.48** | -1.8 to +4.1 | **About level** |
+| **Our best bot today, weak tables** | **+13.88 ± 1.70** | +10.5 to +17.3 | **Ours ahead** |
+| D face to face as relatives | -3.80 ± 1.39 | -6.6 to -1.0 | Behind |
+
+- **Our best bot today** is the council and D in one bot, adopted on 26 December. What it wins over the bot that doesn't think is its exam's figure (`../exam/thinker/RESULTS_D.md`: +3.85 ± 0.30 at the outside bot's table, +1.33 ± 0.33 at the weak ones), and the council alone brings +12.77 ± 0.53 at the weak ones. Those two and the yardstick were played on different hands of the same tables, so the errors are added up as if nothing were shared.
+- **This is also the answer to row (d),** the whole bot beside the yardstick at weak tables: **+16.3 ± 1.1.** Playing it on the same hands would sharpen that part, but the guesses about the real one carry more error (1.27) than all that was measured (1.14).
+- **If our copy is worse than the original in the two parts that lose,** the real one is stronger than the table says. Take those losses away altogether, and our best bot stands at -1.3 ± 1.5 among strong strangers (still about level) and at +12.0 ± 1.7 at weak tables (still far ahead). Nobody knows whether the real one loses there too: part of the loss comes from believing that strangers raise like our own book, and it does the same.
+- **What would settle it among strong players:** nothing we can play. The guesses are as large as what was measured. The largest is what its bigger book is worth.
+
+`results/second.txt`, `second-better.txt`, `second-after.txt`, `second-estimate.txt`, `second-estimate-d.txt` and `second-best-bot.txt` are what the programs printed. `rows/second/` holds the new rows. `full`'s own rows are the search match's (`../search_road/rows/`; numbers 700 to 999 from its branch, commit 80952b3d9).
+
+## The first rough answer (26 December, 12:15 UTC), kept as it was
+
+Opened once, by the rule in `PLAN.md` that was written before the first counted hand. The longer stretch was read on 27 December (above) and replaces these figures. Figures in bb/100, "two errors to either side" in brackets.
 
 ### In very plain words
 
