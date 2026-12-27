@@ -31,6 +31,9 @@ SCALE, FLOOR = 25.0, -80000000.0
 # The slowest speed with the saves, and without them in the first stretch; the machine's minute by which all training is over; the cap (PLAN.md, part 3).
 LIMITS = {("four", "k200"): (106000, 113000, 500, 15.00), ("four", "flopturn"): (93000, 99000, 565, 17.00),
           ("eight", "k200"): (104000, 111000, 985, 28.00), ("eight", "flopturn"): (93500, 99500, 1090, 31.00)}
+# bb/100 behind `five` in either seating, and how much more fcpa6 may win than from it, errors on top: only a broken file is that bad. next_tree.py's figures for these rounds
+# (3.0 and 1.5 belong to files after 204 and 409 million beside a finished one; here the first file has all of `five`'s rounds).
+BEHIND, MORE = {"p1": 1.5, "p2": 0.75}, {"p1": 5.0, "p2": 5.0}
 FILES = 17              # GB: R4 and `five`, 5.9 and 11.0
 SEED, ATTACKER, OTHER = 1320101, 1320106, 1320107       # the training's, its matches the next four; fcpa6; off6. A dry run: 1320108 and 109
 
@@ -75,6 +78,7 @@ def plan(f: Optional[dict] = None) -> dict:
     cfg["agents"]["plain"] = five["file"]
     cfg.update(kind=KIND, about=ABOUT, matches=K.matches(SEED))
     cfg["attack"]["seed"], cfg["attack"]["last"]["seed"] = ATTACKER, OTHER
+    cfg["stop"], cfg["attack"]["stop"] = dict(BEHIND), dict(MORE)
     t = cfg["training"]
     t.update(at=list(at), max_iterations=at[-1], slowest=slowest, slowest_start=start, end_by=end_by)
     t["trainer"]["spec"]["training"].update(seed=SEED, linear=list(LINEAR), compact_scale=SCALE, regret_floor=FLOOR)

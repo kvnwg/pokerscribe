@@ -1,14 +1,16 @@
 # One longer full-size training of `five`'s tree: the plan
 
-**STATE: READY, ONLY THE INDEPENDENT REVIEW IS OPEN (20:51 UTC, 27 December).** Nothing is launched. The money needs the owner's yes with the cap.
+**STATE: APPROVED BY THE OWNER WITH ITS CAP (27 December, 21:05 UTC), WAITS FOR TWO THINGS (21:42 UTC): the lab's word on holes (`../../shared_tree/LONG.md`, "Holes and finer cards", a STOP there stops this too) and his Mac on its charger.** The independent review found nothing that stops the launch and is answered (part 4). The dry run passed once more at 21:34 UTC, with the tighter early stops. **The direct test says yes** ([`DIRECT.md`](DIRECT.md), 21:37 UTC): +0.58 ± 0.08 over `five` among strangers is what it leads us to expect, chance 0.66 in the exam. Nothing is launched.
 
 **THE CANDIDATE (the manager's choice of 20:48 UTC): four times as long with finer cards, `four-flopturn`, cap $17.00.** It is the row in `form.json`. Twice as long, eight times and 200 groups are out.
 
-**The direct test may be skipped (the manager's decision of 20:48 UTC, before it has a single row).** It is played first only if the owner's Mac comes on while the review and the checks still run. If the Mac comes on when everything else is ready, the training is launched at once. The reason is the table below: with the lab's real rows it says yes for every last doubling from about -0.05 up, and `big-tree`'s was +0.09 (chance 0.66).
+**The direct test was played first** (21:12 to 21:29 UTC, $0.42): `five`'s last doubling was worth +0.10 ± 0.02 among strangers, as `big-tree`'s. The manager had allowed it to be skipped if the time ran out; that wasn't needed.
 
 - **What it is:** the tree of our best bot's file, `five`, trained four times as long (3.27 billion rounds) and with finer card groups: 1,000 on the flop, 550 on the turn, 200 on the river.
 - **What it costs:** about $11 to $12, at the most **$17**. With its exam and its check for holes at the most $32. All of the audit's plan stands at about $33.70 of $170.
-- **What we'd get:** about +0.5 to +0.8 bb/100 over `five` among strangers, and an exam's chance of about 0.55 to 0.90. At a last doubling like `big-tree`'s: +0.57 ± 0.08, chance 0.66.
+- **What we'd get:** at a last doubling of 0.00 to +0.09 (`big-tree`'s) +0.52 to +0.57 bb/100 over `five` among strangers. **The exam's chance is 0.54 to 0.66.** It reaches 0.90 only if `five`'s last doubling was three times `big-tree`'s.
+- **The exam and the check for holes together: 0.39 to 0.48.** A file that is truly like `five` there (4.37 ± 0.71, 5 allowed) passes that check about 73 times in 100.
+- **The pessimistic end:** if the finer cards win at full size only what they won in the lab after 25 million rounds (+0.54 instead of +0.69), the exam's chance is 0.38 to 0.49, both together 0.28 to 0.36.
 - **What could go wrong:** **at full size more practice brought `big-tree` nothing after 818 million rounds** (part 1). Then we have paid about $15 with its exam for a file that isn't adopted.
 - **When:** about 7 hours on one rented machine that switches itself off.
 
@@ -25,7 +27,7 @@
 - **From the lab, 8 sets:** finer cards win +0.69 ± 0.09 over 200 groups after the same 100 million rounds among strangers, and +0.27, +0.47, +0.03 at formula, amateur and learned. A quarter comes off. The three doublings with 200 groups brought +0.29 ± 0.09, +0.15 ± 0.08 and -0.02 ± 0.08: each about 0.37 ± 0.20 of the one before.
 - **Its other two conditions hold:** level at the folk (+0.24 ± 0.19), and fcpa6 wins +0.2 ± 0.7 more, 5 allowed.
 - **Nearly all of the yes comes from the cards.** Nobody has seen them at full size with a shared tree.
-- **Why not twice as long?** It costs about $5 less, but its chance is about 0.12 lower at the likely doubling (0.54 against 0.66), and every failed exam costs $4 and a night. The lab's own page counts another way and prefers twice; the manager decided with both in hand.
+- **Why not twice as long?** **Per dollar twice is a little better:** both steps together about 0.39 for about $14 all in, against about 0.48 for about $20. The higher chance per night decides it (the manager, 20:48 and 21:03 UTC). The owner hears both.
 
 ## 1. WATCH: two things that the paper costs didn't know
 
@@ -85,7 +87,10 @@ So its doubling from 409 to 818 million was worth +0.09 among strangers, and the
 | The small steps | `prepare.py`: `tables`, `form`, `settings`, `sources`, `bucket`, `result` |
 
 - **The new file meets `five` itself,** no longer `big-tree`. Its files are called `long-tree-*.bps`: the first has exactly `five`'s 817,750,000 rounds, and under the old name it would lie on top of `five`.
-- **Limits against `five`:** the first file may be 3.0 behind in either seat, the second 1.5, and fcpa6 may win 8 more. They catch a broken run and say nothing about strength.
+- **Limits against `five`, tightened at 21:04 UTC after the review:** the first file may be 1.5 behind in either seat, the second 0.75, and fcpa6 may win 5 more, each with 2.5 errors on top. They catch a broken run and say nothing about strength. Until then they were 3.0, 1.5 and 8, which belong to files after 204 and 409 million rounds. **A healthy file stays clear of them:**
+  - `five`'s own files, alone among five of the finished `big-tree`: +0.85 after a quarter, +1.25 after half, +1.31 ± 0.21 at the end (the other seat only at the end, 1.75 ± 0.22 ahead; its younger figures lie on the owner's Mac). So its quarter was 0.46 behind its end, and the run would stop only at about 2.0 behind (first file) or 1.3 (second).
+  - The lab's finer cards against 200 groups after the same 25 million rounds, as our first file will sit beside `five`: **0.60 ± 0.19 ahead alone, 0.62 ± 0.19 ahead in the other seat** (2 million deals each, 21:15 UTC, $0). After 100 against 25 million: 2.10 and 2.68 ± 0.18 ahead.
+  - fcpa6 won 0.43 ± 0.63 more from `five` than from `big-tree`, and in the lab -0.8 ± 0.7 (25 million) and +0.2 ± 0.7 (100 million) more from the finer cards. It would have to win about 6.6 more to stop the run.
 - **Saves:** every 30 minutes, 40 to 53 seconds each, two on the disk, one in the bucket. All memory is taken at the start, so more rounds can't use it up.
 - **If Google takes the machine:** the disk stays, `recover` starts it again, 6 to 60 minutes are lost. In 7 hours that is likelier than in 2, and in 13 likelier still.
 - **The job's own guard:** it asks the cloud program when the cap comes and ends its training 22 to 24 minutes before that margin of 30 minutes. The last file is then written where the training stands. `BUDGET_USD` is the cap itself and is never raised. Everything else that can happen: `../one_tree/LAUNCH.md`, part C.
@@ -104,9 +109,11 @@ So its doubling from 409 to 818 million was worth +0.09 among strangers, and the
 | Discounts over 32% of the rounds, the lab's over 27% | Under 0.05 (a guess) | Nobody by itself. The file's three points beside `five` show a large fault |
 | A slow run ends with nine tenths of the rounds | Under 0.15 of a doubling, so under 0.1 | `result` asks under 90% |
 | One training and no repeat | The luck of one training: about 0.14 in the lab, unknown at full size | The exam judges this one file, so luck can't pass for strength there |
+| wide-T sits in the exam, and in the lab nobody asked it about finer cards | Unknown. The lab plays it now on its own files, $0 (claude/shared-tree-1); its figure comes here | The lab, then the exam |
+| BR6 comes after the exam, and it never met finer cards either | Unknown. `five` passed at 4.37 of 5, so there is little room. The lab plays it now too, $0; its figure comes here | The lab, then the check for holes |
 | No test of an attacker who plans a session | Unknown, as for `five` | Nobody. The owner knows it |
 
-None is thought to reach 2 bb/100. **The last one has no figure, and by the rule that counts as over the line: the owner hears it with the question.**
+**None of those with a figure reaches 2 bb/100. The last three have none, and by the rule that counts as over the line: the owner hears them with the question** (wide-T and BR6 until the lab's figures are here).
 
 ### The free check
 
@@ -125,7 +132,17 @@ The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only)
 
 ### The independent review
 
-**Open since 20:48 UTC.** A fresh session reads this page, the code and `LONG.md`. Its findings and the answers go here.
+**Done, 21:03 UTC, by a fresh session: "NOTHING THAT STOPS THE LAUNCH", with five findings.** It read this page as of 18:50 UTC and the code of ae8e10dad. Shortened:
+
+| # | Finding | Answer |
+| --- | --- | --- |
+| 1 | Four times is sold on an older reading. From 100 to 200 million the lab gained +0.03 ± 0.08; about $5 buys 0.06 to 0.14 of chance over twice as long | **Four times stays,** the manager's decision. The page has the newest reading since 20:51 UTC, and now says plainly that per dollar twice is a little better |
+| 2 | The early stops belong to shorter files: 3.0 and 1.5 now guard files after 818 and 1,636 million rounds | **True, mended:** 1.5 and 0.75, fcpa6 5 and 5, in `longer.py`, all four plans and the tests. Part 3 shows that a healthy file stays clear. The dry run passed again with it (21:34 UTC) |
+| 3 | The chance at the top reads too high | **True, mended:** 0.54 to 0.66 for the exam alone, 0.39 to 0.48 with the check for holes, and the pessimistic end beside it. The reader had 0.38 to 0.48 for that end, our program says 0.38 to 0.49 |
+| 4 | wide-T sits in the exam and BR6 comes after it, and neither met finer cards in the lab. That is over the line and wasn't in the trade-offs | **True, mended:** a row for each. The lab plays both now |
+| 5 | Section 6 doesn't say that nothing else over 8 vCPUs may run meanwhile. The last upload takes 25 of its 30 minutes. If the cap ends the run, the disk keeps the file | **Added** before step 7 and after step 8. No setting changes |
+
+**Looked at and found right:** every other difference reaches the job, the settings and the saves; rounds and places are counted in 64 bits, the floor fits in 32; the coarser unit is harmless with finer cards; about 117 of 134.8 GB at the peak; a save takes about 56 of Google's 120 seconds; time, margin and cap fit (619 of 634 minutes); no command writes over an earlier file. **Not looked at:** the speed on 64 cores, the real peak, the Mac, the bucket, today's price.
 
 ## 5. What comes after it, each with its own word
 
@@ -170,7 +187,7 @@ cd ~/pokerscribe && python3 docs/research/runs/next_tree/long_training/prepare.p
 cd ~/pokerscribe && python3 docs/research/runs/next_tree/long_training/prepare.py sources && python3 docs/research/runs/next_tree/long_training/prepare.py bucket
 ```
 
-**5. The checks.** First the comparison at the end of part 7: it must print nothing. Then `all checks passed`; no machine and no disk; `would have created` with `(c4a-highcpu-64, SPOT)` and the cap.
+**5. The checks.** First the comparison at the end of part 7: it must print `compared` and nothing else. Then `all checks passed`; no machine and no disk; `would have created` with `(c4a-highcpu-64, SPOT)` and the cap.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-long-tree-1.env check
@@ -190,6 +207,8 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 caffeinate -i -t 50400
 ```
 
+**Before step 7: nothing else of more than 8 vCPUs may run in the project, from here until the run is over.**
+
 **7. Launch. This spends the money.** In the background, never under a 10-minute limit. It must end with `created ps-long-tree-1`.
 
 ```bash
@@ -201,6 +220,11 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 ```bash
 cd ~/pokerscribe && mkdir -p ~/long-tree-1 && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-long-tree-1.env recover 2>&1 | tee -a ~/long-tree-1/recover.log
 ```
+
+Two things to know:
+
+- **The last upload is 112 GB** (the last state and the last file) and takes about 25 of the 30 minutes that it has. A quiet half hour at the end is no fault.
+- **If the cap ends the run,** the machine stops and the disk keeps the file. Then nothing is deleted before it is in the bucket (`../one_tree/LAUNCH.md`, part C).
 
 **9. To look at it:**
 
@@ -240,25 +264,25 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 
 `dry_run/run.sh`, $0, on this branch's machine beside set 2 of the long practice, nice 19 and one training thread. The job, the cloud supervisor and the real trainer from start to end, with the lengths and discounts at a thousandth, the new unit and floor, **the real finer card tables** on the lab's small tree, a Spot stop, a new machine with an empty disk that goes on from the bucket's state, a last file that doesn't get through at first, and the small form.
 
-**RESULT: PASSED at 16:13 UTC on 27 December, 34 minutes, on commit 904dc9769** ([`dry_run/report.json`](dry_run/report.json)):
+**RESULT: PASSED twice on 27 December.** At 21:34 UTC in 30 minutes, on commit 7e0e3a36a, which has the tighter early stops ([`dry_run/report.json`](dry_run/report.json)), and before that at 16:13 UTC on commit 904dc9769. Both times the same:
 
 - **Lengths and discounts:** files after 818,000, 1,636,000 and 3,271,000 rounds, discounts 26,000 and 1,040,000, as planned at a thousandth.
 - **Finer cards:** every file has 1,000 / 550 / 200 groups and 208,292,337 numbers, as many as the lab's own file of that tree. The card tables had the lab's sums.
-- **A stop and a new machine:** the first machine was stopped at round 825,012, the second went on from exactly there with an empty disk.
+- **A stop and a new machine:** the first machine was stopped at round 825,760, the second went on from exactly there with an empty disk.
 - **The last file didn't get through at first:** the machine kept it, sent it at its next start and trained nothing more.
 - **The small form:** not one of the 208,292,337 numbers is different.
 - **The new unit and floor:** no number at the floor, none cut off at the top.
 
-**The first try stopped after 13 seconds, and that was the small tree:** the trainer leaves about 50 MB out of the memory that it takes first, 1.8% of this tree's and a thousandth of the real one's. The job allows 1%. The dry run now has an allowance of its own (`dry_run/small_job.py`), the real job keeps its check.
+**The very first try stopped after 13 seconds, and that was the small tree:** the trainer leaves about 50 MB out of the memory that it takes first, 1.8% of this tree's and a thousandth of the real one's. The job allows 1%. The dry run now has an allowance of its own (`dry_run/small_job.py`), the real job keeps its check.
 
-**Before a launch, this must print nothing** (tests, the home bot and the Python door aren't built there). If it prints something, one more dry run first.
+**Before a launch, this must show no file** (tests, the home bot and the Python door aren't built there). If it prints something, one more dry run first.
 
 ```bash
-cd ~/pokerscribe && git diff --stat 741bf83a8 -- engine tools/big_tree tools/cloud tools/fast_trainer tools/full_size tools/going_on tools/hands_file tools/multiway_guard.py tools/s1b_b tools/s1b_bp2 tools/s1b_r0s ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*' ':!*.md'
+cd ~/pokerscribe && C=7e0e3a36abf550bba68e5b97eca4607f9cdbbd8a && git -c gc.auto=0 -c maintenance.auto=false fetch -q origin $C && git diff --stat $C -- engine tools/big_tree tools/cloud tools/fast_trainer tools/full_size tools/going_on tools/hands_file tools/multiway_guard.py tools/s1b_b tools/s1b_bp2 tools/s1b_r0s ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*' ':!*.md' && echo compared
 ```
 
-**Why 741bf83a8 and not the dry run's own commit:** 904dc9769 was never on main, because #441 came there as one commit, so the Mac doesn't have it and the command would have stopped with an error. Between the two, in all these folders, exactly one line differs: the seeds in `tools/full_size/longer.py`, moved at 16:22 UTC. Compared here at 20:51 UTC; the command prints nothing on this branch.
+**Only the word `compared` may show.** 7e0e3a36a is the dry run's own commit. A branch comes to main as one new commit, so the Mac doesn't have this one yet, and the first half of the command fetches it by its number. If that fails, `compared` is missing: stop. Tried here at 21:35 UTC, with main merged: `compared` and nothing else. The dry run doesn't play the early stops themselves (its small matches are far too rough for them); `tools/full_size/tests/test_longer.py` does.
 
 **It doesn't show** the speed on 64 cores, the memory with 8 billion numbers, or finer cards together with shared lines. That last pair passed its own dry run on 26 December (`../one_tree/dry_run/README.md`), and the shared tree at full size was the paid run.
 
-**Seeds:** 1,320,101 to 1,320,120, registered as `long-training`: 101 the training, 102 to 105 its matches, 106 and 107 the attackers, 108 and 109 a dry run. The dry run above was played on 1,320,088 and 089, before the block moved. Those never count, so it stands.
+**Seeds:** 1,320,101 to 1,320,120, registered as `long-training`: 101 the training, 102 to 105 its matches, 106 and 107 the attackers, 108 and 109 a dry run. The last dry run was played on 108 and 109, the one before on 1,320,088 and 089.
