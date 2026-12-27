@@ -32,7 +32,7 @@ SCALE, FLOOR = 25.0, -80000000.0
 LIMITS = {("four", "k200"): (106000, 113000, 500, 15.00), ("four", "flopturn"): (93000, 99000, 565, 17.00),
           ("eight", "k200"): (104000, 111000, 985, 28.00), ("eight", "flopturn"): (93500, 99500, 1090, 31.00)}
 FILES = 17              # GB: R4 and `five`, 5.9 and 11.0
-SEED, ATTACKER, OTHER = 1320081, 1320086, 1320087       # the training's, its matches the next four; fcpa6; off6. The dry run: 1320088 and 089
+SEED, ATTACKER, OTHER = 1320101, 1320106, 1320107       # the training's, its matches the next four; fcpa6; off6. A dry run: 1320108 and 109
 
 
 def form() -> dict:

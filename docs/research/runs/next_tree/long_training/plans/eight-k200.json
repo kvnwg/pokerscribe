@@ -56,7 +56,7 @@
     "menu": "spec:pre_hu=2.5x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a pre_mw=2.5x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a open_sb=3x+1.5l,a flop_hu=0.33,0.5,0.75,1,1.5,a/0.75,a/a turn_hu=0.5,1,1.5,a/0.75,a/a river_hu=0.5,1,1.5,a/0.75,a/a flop_mw=0.5,a/1,a/- turn_mw=0.66,a/1,a/- river_mw=0.66,a/1,a/- limp=merged",
     "abstraction": "/opt/pscloud/bundle/files/k200",
     "training": {
-     "seed": 1320081,
+     "seed": 1320101,
      "threads": 62,
      "compact_scale": 25.0,
      "regret_floor": -80000000.0,
@@ -97,7 +97,7 @@
    "agent": "p1",
    "field": "R4",
    "deals": 2000000,
-   "seed": 1320082,
+   "seed": 1320102,
    "shard_deals": 100000
   },
   "p1b": {
@@ -105,7 +105,7 @@
    "agent": "R4",
    "field": "p1",
    "deals": 2000000,
-   "seed": 1320083,
+   "seed": 1320103,
    "shard_deals": 100000
   },
   "p1c": {
@@ -113,7 +113,7 @@
    "agent": "p1",
    "field": "plain",
    "deals": 2000000,
-   "seed": 1320084,
+   "seed": 1320104,
    "shard_deals": 100000
   },
   "p1d": {
@@ -121,7 +121,7 @@
    "agent": "plain",
    "field": "p1",
    "deals": 2000000,
-   "seed": 1320085,
+   "seed": 1320105,
    "shard_deals": 100000
   },
   "p2a": {
@@ -129,7 +129,7 @@
    "agent": "p2",
    "field": "R4",
    "deals": 2000000,
-   "seed": 1320082,
+   "seed": 1320102,
    "shard_deals": 100000
   },
   "p2b": {
@@ -137,7 +137,7 @@
    "agent": "R4",
    "field": "p2",
    "deals": 2000000,
-   "seed": 1320083,
+   "seed": 1320103,
    "shard_deals": 100000
   },
   "p2c": {
@@ -145,7 +145,7 @@
    "agent": "p2",
    "field": "plain",
    "deals": 2000000,
-   "seed": 1320084,
+   "seed": 1320104,
    "shard_deals": 100000
   },
   "p2d": {
@@ -153,7 +153,7 @@
    "agent": "plain",
    "field": "p2",
    "deals": 2000000,
-   "seed": 1320085,
+   "seed": 1320105,
    "shard_deals": 100000
   },
   "p3a": {
@@ -161,7 +161,7 @@
    "agent": "p3",
    "field": "R4",
    "deals": 2000000,
-   "seed": 1320082,
+   "seed": 1320102,
    "shard_deals": 100000
   },
   "p3b": {
@@ -169,7 +169,7 @@
    "agent": "R4",
    "field": "p3",
    "deals": 2000000,
-   "seed": 1320083,
+   "seed": 1320103,
    "shard_deals": 100000
   },
   "p3c": {
@@ -177,7 +177,7 @@
    "agent": "p3",
    "field": "plain",
    "deals": 2000000,
-   "seed": 1320084,
+   "seed": 1320104,
    "shard_deals": 100000
   },
   "p3d": {
@@ -185,7 +185,7 @@
    "agent": "plain",
    "field": "p3",
    "deals": 2000000,
-   "seed": 1320085,
+   "seed": 1320105,
    "shard_deals": 100000
   }
  },
@@ -211,7 +211,7 @@
   "settings": "fcpa6",
   "deals": 600000,
   "shard_deals": 18750,
-  "seed": 1320086,
+  "seed": 1320106,
   "stop": {
    "p1": 8.0,
    "p2": 8.0
@@ -220,7 +220,7 @@
    "settings": "off6",
    "deals": 300000,
    "shard_deals": 9375,
-   "seed": 1320087
+   "seed": 1320107
   }
  }
 }

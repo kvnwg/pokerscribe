@@ -1,18 +1,25 @@
 # One longer full-size training of `five`'s tree: the plan
 
-**STATE: READY FOR THE REVIEW, BUT NOT PROPOSED YET (16:15 UTC, 27 December). The programs are written and tested, and the dry run has passed. The lab's word is missing (`LONG.md` on claude/shared-tree-1, read at about 19:00 UTC on 27 December). Nothing is launched, nothing is asked. If the lab says no, this page stays as preparation.**
+**STATE: READY FOR THE REVIEW, BUT NOT PROPOSED YET (16:24 UTC, 27 December). The programs are written and tested, and the dry run has passed. Two answers are missing: the direct test at full size ([`DIRECT.md`](DIRECT.md), about $0.90, ready to launch) and the lab's word (`LONG.md` on claude/shared-tree-1, about 19:00 UTC). The rule that turns both into one figure for each candidate stands in `DIRECT.md`, part 2, written before a row of either was open. Below an exam's chance of 0.50 this plan says no. Nothing is launched, nothing is asked.**
 
 - **What it is:** the tree of our best bot's file, `five`, trained four times as long (3.27 billion rounds), with today's 200 card groups or with finer ones. The lab says which, or neither.
 - **What it costs:** about $11 to $12, at the most **$15** (200 groups) or **$17** (finer cards). With its exam and its check for holes at the most $24.50 or $32. All of the audit's plan stands at about $33.70 of $170.
 - **What we'd get:** _the lab's two figures and the exam's chance go here._
-- **What could go wrong:** **at full size longer practice has shown no gain once already** (part 1). Then we have paid about $15 with its exam for a file that isn't adopted.
+- **What could go wrong:** **at full size more practice brought `big-tree` nothing after 818 million rounds** (part 1). Then we have paid about $15 with its exam for a file that isn't adopted.
 - **When:** about 7 hours on one rented machine that switches itself off.
 
 ## 1. WATCH: two things that the paper costs didn't know
 
-**The one time we measured a longer training at full size, nothing more could be seen after 818 million rounds,** and that is just what `five` has had. `big-tree` beside R4: +0.40 ± 0.14 after 409 million rounds, +0.76 ± 0.14 after 818, +0.64 ± 0.14 after 1,438 (`../../trainer_hands/full_size/RESULTS.md`). The last stretch brought -0.12 ± 0.20 where training alone should have brought +0.23 to +0.38. Its page then advised against four more hours (`LONGER.md` there). It is a warning and no proof: R4 sorts cards as `big-tree` does, so that match may not show a gain that strangers would. But the exam's chance in `LONG.md` takes only a quarter off the lab's lead, and here all of it was missing.
+**Longer training at full size was measured once, and after 818 million rounds it brought nothing more.** That is just what `five` has had. `big-tree` kept four files, and all four sat in the same seat on the same cards among the exam's strangers and at its weak kinds (`../../exam/after2/RESULTS.md`, part 3):
 
-**There is a direct test, for about $0.45.** `five` left two earlier files in the bucket, after 204 and 409 million rounds. Played beside the last one (818 million) against the exam's strangers on the same cards, they say what two doublings brought at full size. The program for it exists (`../../trainer_hands/full_size/longer/four_files.py`, written for `big-tree`; it needs these three names). **I advise it before the $15 or $17:** if the last doubling brought less than about +0.3 among strangers, two more can hardly bring the +0.65 that the exam needs with 200 groups. It is the manager's to decide, and any rented step needs its own word.
+| Over `big-tree` after 818 million rounds, bb/100 | after 409 | after 1,128 | after 1,438 |
+| --- | --- | --- | --- |
+| Among the three strangers | -0.09 ± 0.02 | -0.01 ± 0.02 | -0.02 ± 0.02 |
+| At the three weak kinds | -0.15 ± 0.05 | +0.00 ± 0.04 | +0.08 ± 0.04 |
+
+So its doubling from 409 to 818 million was worth +0.09 among strangers, and the next 620 million nothing. Beside R4 it was the same picture (`../../trainer_hands/full_size/RESULTS.md`). Its page then said "don't buy" to four more hours. **Corrected at 16:20 UTC: this page first said that strangers had never been asked. They had.** It weighs more than the lab's small tree on practice alone. `five` is another tree, whose lines share their numbers, so it isn't proof for it.
+
+**That is why the direct test comes first** (the manager's word of 16:16 UTC): `five` after 204, 409 and 818 million rounds, the same nine tables. [`DIRECT.md`](DIRECT.md) has the rule, the price and the commands. **What I expect:** a small gain, so that 200 groups for four times as long gets a no, and the finer cards a yes only if the lab shows about +0.55 for them at the same rounds.
 
 **The trainer's numbers need another floor at this length.** No regret may fall under 3.1 million big blinds below zero. After `big-tree`'s 1.44 billion rounds that was 1.9 times as far down as the largest regret, and harmless. After 3.27 billion the two would be about level, after 6.54 the floor at about 0.6 of it. In a test with three players a floor at half of it cost 0.33 ± 0.03. **So both plans use the unit and the floor that `LONGER.md` worked out for this case:** 25 units a big blind instead of 100 (measured cost: none, +0.01 ± 0.02) and a floor at 80 million. The engine has both already, nothing in it changes. The lab's small tree can't show this: its busiest numbers get a sixteenth of the rounds.
 
@@ -92,7 +99,7 @@ The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only)
 | The exam | Three strangers and `big-tree`, three weak kinds, fcpa6, wide-T | Yes |
 | The check for holes | BR6 in the file's own tree | No |
 
-**Not covered before the money is spent:** full size itself, unless the step of part 1 is played; and the bot as it plays, with the thinking on, where a better file keeps most of its lead (`../../exam/thinker/RESULTS_FIVE.md`).
+**Not covered before the money is spent:** finer cards at full size; practice at full size only once `DIRECT.md` is played; and the bot as it plays, with the thinking on, where a better file keeps most of its lead (`../../exam/thinker/RESULTS_FIVE.md`).
 
 ### The independent review
 
@@ -220,7 +227,7 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 
 **The first try stopped after 13 seconds, and that was the small tree:** the trainer leaves about 50 MB out of the memory that it takes first, 1.8% of this tree's and a thousandth of the real one's. The job allows 1%. The dry run now has an allowance of its own (`dry_run/small_job.py`), the real job keeps its check.
 
-**Before a launch, this must print nothing** (tests, the home bot and the Python door aren't built there). If it prints something, one more dry run first:
+**Before a launch, this must print nothing** (tests, the home bot and the Python door aren't built there). If it prints something, one more dry run first. **One line of `tools/full_size/longer.py` may stand there:** the seeds, moved at 16:22 UTC on 27 December, nothing else in it:
 
 ```bash
 cd ~/pokerscribe && git diff --stat 904dc9769 -- engine tools/big_tree tools/cloud tools/fast_trainer tools/full_size tools/going_on tools/hands_file tools/multiway_guard.py tools/s1b_b tools/s1b_bp2 tools/s1b_r0s ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*' ':!*.md'
@@ -228,4 +235,4 @@ cd ~/pokerscribe && git diff --stat 904dc9769 -- engine tools/big_tree tools/clo
 
 **It doesn't show** the speed on 64 cores, the memory with 8 billion numbers, or finer cards together with shared lines. That last pair passed its own dry run on 26 December (`../one_tree/dry_run/README.md`), and the shared tree at full size was the paid run.
 
-**Seeds:** 1,320,081 to 1,320,100, registered as `long-training`: 081 the training, 082 to 085 its matches, 086 and 087 the attackers, 088 and 089 the dry run.
+**Seeds:** 1,320,101 to 1,320,120, registered as `long-training`: 101 the training, 102 to 105 its matches, 106 and 107 the attackers, 108 and 109 a dry run. The dry run above was played on 1,320,088 and 089, before the block moved. Those never count, so it stands.

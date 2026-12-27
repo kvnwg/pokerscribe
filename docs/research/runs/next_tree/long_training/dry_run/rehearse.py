@@ -24,7 +24,7 @@ with open(LAB, encoding="utf-8") as x:
 
 
 class Rehearsal(rehearsal.Rehearsal):
-    KIT, SEED, OTHERS, JOB, PLACES = longer, 1320088, 1320089, small_job, NUMBERS
+    KIT, SEED, OTHERS, JOB, PLACES = longer, 1320108, 1320109, small_job, NUMBERS
     FORM = {"form": "five", "cards": "trial", "length": "four", "reading": "none: a dry run"}
 
     def small(self, spec: dict) -> None:
