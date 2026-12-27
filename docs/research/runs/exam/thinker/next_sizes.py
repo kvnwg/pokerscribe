@@ -24,10 +24,12 @@ WORTH = {"guess": row(0, 0, 0, 0, 0.13, 0.24, 0.03), "mend": row(0, 0.11, 0.11, 
          "leaning, feared": row(2.69, -0.29, 0.01, 0.31, -0.19, -0.59, -0.15)}
 # How sure those tests are: one standard error at the strong tables, formula, amateur, learned. "As sure as the tests" below draws what a part is truly worth from this.
 SURE = {"guess": row(*[0.03] * 4, 0.07, 0.08, 0.02), "mend": row(0.01, 0.03, 0.03, 0.03, 0.01, 0.05, 0.10), "leaning, hoped": row(*[0.09] * 7), "leaning, feared": row(0.37, 0.30, 0.2, 0.09, 0.11, 0.14, 0.18)}
-# How far one dealt hand is off, in big blinds. guess and mend: the errors of their own tests, times the root of their hands (the guess's at the weak tables: what it did on the turn, the only one
-# of its rows that was played by the exam's way). leaning: SEE NEXT.md, practice hands, times 1.33, because a short practice misses the rare big pots that make most of the noise.
-LEANING = row(0.8, 0.8, 0.8, 0.8, 0.8, 1.06, 0.8)
-SPREAD = {"guess": row(0.07, 0.07, 0.07, 0.07, 0.6, 0.47, 0.3), "mend": row(0.05, 0.23, 0.23, 0.23, 0.05, 0.27, 0.55), "leaning, hoped": LEANING, "leaning, feared": LEANING}
+# How far one dealt hand is off, in big blinds, with last cards worked out whole.
+# guess: at the weak tables from the 180,000 hands of its own test (runs/council_guess/rows), each river weighted as the exam weighs it: a pot under 20 big blinds on the flop is looked at less
+# often and counts more then (guess_spread.py). Among strong files from its test at the strangers. mend: the errors of its own tests, times the root of their hands.
+# leaning, on the last card: 0.31 in its own test at the outside bot, times 1.7 for the same weighting (what it does to the guess at amateur). On every street nobody has measured it.
+LEANING = row(0.53, 0.53, 0.53, 0.53, 0.53, 0.7, 0.53)
+SPREAD = {"guess": row(0.07, 0.07, 0.07, 0.07, 0.24, 0.32, 0.07), "mend": row(0.05, 0.23, 0.23, 0.23, 0.05, 0.27, 0.55), "leaning, hoped": LEANING, "leaning, feared": LEANING}
 ALONE = 1.5             # the other seating is two counts, as before: D's own rows
 SECONDS = {"strong": 0.6, "weak": 0.8, "alone": 1.2}
 FIXED = 100_000 * 0.46 / 3600 + 80_000 * 2.08 / 3600 + 12           # core hours: the two attackers, and the exam's look at itself with what stands beside it

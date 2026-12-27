@@ -753,6 +753,8 @@ const WHOLE: Option<Rivers> = Some(Rivers { draws: 64, rare: 0.0 });
 /// for two who came there alike and for two who didn't. Here every hand of the others is averaged in the forks too, so the two counts share all but the play-outs.
 #[test]
 fn a_river_worked_out_whole_is_the_sum_of_its_forks() {
+    // `RIVERS=1600`: a longer look, by hand.
+    let count: u64 = std::env::var("RIVERS").map_or(80, |n| n.parse().expect("a number of tables"));
     let other: Shared = Arc::new(OTHER);
     let quiet: Shared = Arc::new(Quiet(Cards { soft: true, ..PLAIN }));
     // It plays as the file until the river, and there it bets whatever it holds.
@@ -768,7 +770,7 @@ fn a_river_worked_out_whole_is_the_sum_of_its_forks() {
             let (forks, whole) = (of(None), of(WHOLE));
             let rows: Vec<[Sums; 2]> = std::thread::scope(|s| {
                 let (forks, whole) = (&forks, &whole);
-                let parts: Vec<_> = (0..4).map(|k| s.spawn(move || (0..80).filter(|n| n % 4 == k).map(|n| [forks, whole].map(|j| j.row(n).unwrap().arms[0])).collect::<Vec<_>>())).collect();
+                let parts: Vec<_> = (0..4).map(|k| s.spawn(move || (0..count).filter(|n| n % 4 == k).map(|n| [forks, whole].map(|j| j.row(n).unwrap().arms[0])).collect::<Vec<_>>())).collect();
                 parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
             });
             let river = |s: &Sums| s.streets[3];

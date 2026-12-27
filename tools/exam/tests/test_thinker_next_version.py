@@ -140,9 +140,19 @@ def arms(cfg, kind="strong"):
     return dict(zip(K.names_of(cfg, part), words[words.index("--arms") + 1].split(",")))
 
 
+def test_last_cards_are_worked_out_whole_wherever_two_bots_share_a_chair(cfg):
+    for name, part in K.parts(cfg).items():
+        words = K.command(cfg, part, 0, 1, cfg["judging"], "forks", 4)
+        assert ("--rivers" in words) == ("more" in K.names_of(cfg, part)), name
+        assert "--rivers" not in words or words[words.index("--rivers") + 1] == "whole"
+    # The exams of before had no such word, so their rows can be played again as they were.
+    before = json.load(open(os.path.join(K.HERE, "settings-FIVE.json")))
+    assert "rivers" not in before
+
+
+@pytest.mark.parametrize("leaning, search", [("no", D_ + "&known=0.01"), ("river", D_ + "&known=0.01&anchor=4&floor=0.0001"), ("every", D_ + "&anchor=4&floor=0.0001")])
 @pytest.mark.parametrize("base", ["five", "big-tree"])
 @pytest.mark.parametrize("guess", ["yes", "no"])
-@pytest.mark.parametrize("leaning, search", [("no", D_ + "&known=0.01"), ("river", D_ + "&known=0.01&anchor=4&floor=0.0001"), ("every", D_ + "&anchor=4&floor=0.0001")])
 def test_every_choice_is_words_in_the_settings_alone(raw, base, guess, leaning, search):
     if (guess, leaning) == ("no", "no"):
         with pytest.raises(SystemExit, match="no part is left"):
