@@ -7,7 +7,7 @@
  "council's own part": {"about": "What today's council alone adds to a file, the thinking left out. These rows measure it move by move, the rented exam session by session (chips). \"rented\": how much of it is taken from the rented exam's rows, the rest from these. At the strong tables it hardly ever moves, and move by move that is known almost without luck. At the weak ones both are about as exact, so half of each (../FIVE.md).", "rented": {"strong": 0, "weak": 0.5, "alone": 0}},
  "against": "D",
  "rented": {"page": "docs/research/runs/exam/fourth/results/reading.txt", "raw": "docs/research/runs/exam/fourth/results/raw.tar.xz", "file": "five", "bot": "five-council"},
- "br6 in its own tree": null,
+ "br6 in its own tree": {"holds": true, "said": "BR6 wins 4.37 bb/100 more from `five` in its own tree than from R+ in R+'s (5.55 ± 0.54 against 1.18 ± 0.46), 5 are allowed; `big-tree` stood at 0.48; read on 27 December 2026, 03:52 UTC (../fourth/RESULTS.md)"},
  "tries before": ["`C`, our best bot thinking on the river alone, 26 December 2026: passed (RESULTS.md)", "`D`, the same bot thinking on every street after the flop, 26 December 2026: passed, held against `C` (RESULTS_D.md)"],
  "later": ["against", "rented", "br6 in its own tree", "tries before"],
  "patch": null,

@@ -13411,7 +13411,9 @@ wherever the council is open. 200 sessions of 300 hands at each of five tables, 
 - **More doubt alone** (35% "anything" in place of 20%) wins +0.12 ± 0.02 there, nothing at `formula` and `amateur`. The council's guess is 0.12 ± 0.03 better than that.
 - **On the flop and the turn: no, narrowly** (read once on 27 December, 00:40 UTC, 1,700 sessions, fresh cards): +0.18 ± 0.08, 2.3 errors where 2.5 were asked; `formula` +0.33 ± 0.20, `amateur` +0.46 ± 0.12, `learned` -0.22 ± 0.17, `gut` +0.00 ± 0.26,
   `folk` +0.34 ± 0.11; among five strong strangers +0.00 ± 0.03. The error was foreseen at 0.045: eight practice sessions a table had shown too few big pots. By the rule written beforehand the guess stays on the last card alone.
-- **Next:** an attacker who fools the notes, against that form. Until it has said yes no bot has the word.
+- **Safety: passed** (read once on 27 December, 03:11 UTC, 40 sets of fooled notes for each attacker). With the guess on the last card he wins -0.006 ± 0.029 big blinds a hand more with `trap6` and +0.014 ± 0.021 with `fcpa6`, on open hands only: at most +0.4 bb/100
+  over a session, 5 allowed. The three lines of `runs/one_bot/FOOLED.md` hold too.
+- **Next:** the word can sit in the next exam of a bot that thinks (`both:hands=posterior@river:`). Until an exam says yes no bot has it.
 
 ## The outside bot's file against single real people: the safer council adds 16, B0 still wins more (25 Dec 2026, $0)
 
@@ -13456,7 +13458,10 @@ wherever the council is open. 200 sessions of 300 hands at each of five tables, 
 - **Nobody takes more from it:** a strong file alone among five of it wins 1.50 ± 0.13 less than among five of `big-tree`. fcpa6 wins -2.95 ± 3.09 more than from the fixed file, wide-T -131 ± 35, most of that by the reading of tiny bets that R+ doesn't have.
 - **Our plain file is level with the outside bot now:** one `five` among five of it -0.30 ± 0.30, one of it among five of `five` -0.02 ± 0.30. `big-tree` was 1.75 ± 0.32 behind on these cards.
 - **The exam is sound:** the known reading came out the same, the four bad files were refused, `twin` read exactly 0.
-- **It switches nothing.** Our best bot thinks, and nobody that thinks sat here. The whole new bot plays its own exam on free machines (`runs/exam/thinker/FIVE.md`). BR6 in `five`'s own tree plays since 27 December, 02:22 UTC.
+- **It switches nothing.** Our best bot thinks, and nobody that thinks sat here. The whole new bot plays its own exam on free machines (`runs/exam/thinker/FIVE.md`).
+- **The check for holes (read once on 27 December, 03:52 UTC): no hole, but closer to the limit than last time.** BR6 wins 5.55 ± 0.54 from `five` in its own tree and 1.18 ± 0.46 from R+ in R+'s: 4.37 more, 5 allowed, figures as they are. `big-tree` stood at 0.48. What it wins more it wins from the blinds. One rented machine,
+  7.46 billion rounds in 76 minutes, about $2.43 of $5.00.
+- **B0 beside it, 600,000 hands a kind:** `five` with the council is ahead of the old rule engine at every weak kind (+14.8 ± 1.2, +10.4 ± 1.5, +8.2 ± 1.4); alone it is behind at `amateur` (-4.7 ± 1.5).
 
 ## Research notes (paraphrased, with sources)
 

@@ -1,6 +1,6 @@
 # Does our thinker get better if the council tells it what the others hold?
 
-**Status, 27 December 2026, 00:45 UTC: yes on the last card (+0.24 ± 0.03 bb/100, 7.6 errors). On the flop and the turn no, narrowly (+0.18 ± 0.08, 2.3 errors where 2.5 were asked). So the guess stays on the last card alone, `both:hands=posterior@river:COUNCIL|SEARCHER`, and that form is in the safety test now. $0, offline, our own programs only. It adopts nothing: no bot of ours has the word.**
+**Status, 27 December 2026, 03:15 UTC: answered. The council's guess, heard on the last card alone (`both:hands=posterior@river:COUNCIL|SEARCHER`), wins +0.24 ± 0.03 bb/100 at five kinds of weak player (7.6 errors), costs nothing measurable among strong strangers (+0.00 ± 0.02 on their rivers), and gives somebody who fakes a weak player nothing more. On the flop and the turn it isn't proven (+0.18 ± 0.08, 2.3 errors where 2.5 were asked), so it is silent there. $0, offline, our own programs only. It adopts nothing: no bot of ours has the word until an exam says so.**
 
 ## Like you're five
 
@@ -65,6 +65,29 @@ Read once, by its rule ("Every street", below), on 27 December at 00:40 UTC, whe
   at `formula` 3.5, not 1.4; at `learned` 1.7, not 0.5). That was my misjudgement of the size, and the rule isn't bent for it: no session is added to this question.
 - **If somebody wants to know it for sure,** it is a new question with its own rule and fresh cards: about 5,500 sessions or 45 machine hours for an error of 0.045.
 - **Among strong strangers the guess costs nothing,** +0.00 ± 0.03: the council seldom opens there.
+
+## The third answer: whoever fakes a weak player gets nothing more
+
+Read once, by its rule ("Safety", below), on 27 December at 03:11 UTC: 40 sets of fooled notes, 6 tables of 25 hands each, for each of two attackers; two machines, `d2c4cd9fd`. What the attacker wins more a hand than from five plain files, in big blinds:
+
+| From five of | `trap6` | `fcpa6` |
+| --- | ---: | ---: |
+| `D`, notes shut | -0.108 ± 0.044 | -0.106 ± 0.045 |
+| `D`, notes fooled | +0.259 ± 0.068 | +0.041 ± 0.051 |
+| **`D` with the council's guess on the last card, fooled** | +0.253 ± 0.069 | +0.055 ± 0.047 |
+| The council alone (today's best bot), fooled | +0.297 ± 0.054 | +0.119 ± 0.053 |
+| **W: what the guess gives him more** | **-0.006 ± 0.029** | **+0.014 ± 0.021** |
+| Over a session with 8 of 100 hands open, W at most (5 bb/100 allowed) | +0.33 | +0.39 |
+
+The three lines of `FOOLED.md` hold for both too: at most +0.29 and +0.07 bb/100 more than from today's best bot, at most +3.79 and +1.95 from the fooling itself, and fooling doesn't pay for itself. **Passed.**
+
+**What it costs in time: nothing that can be seen.** Core seconds of thinking a hand dealt, each bot in a program of its own on the same 1,200 practice hands, on a machine with nothing else on it:
+
+| Five of | `D` under the council | The same with the guess on the last card |
+| --- | ---: | ---: |
+| `amateur` | 0.088 | 0.093 |
+| `gut` | 0.144 | 0.141 |
+| `folk` | 0.092 | 0.090 |
 
 ## The question
 
@@ -197,11 +220,7 @@ passed there on 26 December. The word gets the same test on the same notes with 
 - **W:** what the attacker wins more a hand from five fooled `D` with the word than from five fooled `D` without it. It fails if 8 x (W - 1.645 errors) is above 5 bb/100 or if any of the three lines of `FOOLED.md` breaks. It passes if those three
   lines hold and 8 x (W + 1.645 errors) is below 5. Anything else stays open. (8: of 100 hands at most 8 are open in a planned session.)
 
-**It plays since 27 December, 00:42 UTC,** for the last card alone, from the engine of `d2c4cd9fd`: sets 0 to 19 on this branch's machine, 20 to 39 on `claude/one-bot-1`'s, about 2.7 hours each:
-
-```text
-HOW=posterior@river FROM=20 TO=40 BIN=$PWD/engine/target/release/examples bash docs/research/runs/council_guess/safe.sh
-```
+It was played for the last card alone (`HOW=posterior@river`), sets 0 to 19 on this branch's machine, 20 to 39 on `claude/one-bot-1`'s, 2.7 hours each. The answer stands above.
 
 ## Start
 
