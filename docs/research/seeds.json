@@ -1333,6 +1333,14 @@
       "use": "Whether our two bots that think (C on the river, D on every street) get ahead among five of the week bot (docs/research/runs/week_bot/thinkers/README.md, $0): the seat among five week bots 1,319,841; the week bot among five of C 1,319,842; practice, never counted, 1,319,850; the rest held. It adopts nothing. Registered before the first counted hand.",
       "registered_in": "docs/research/runs/week_bot/thinkers/README.md",
       "date": "2026-12-26"
+    },
+    {
+      "name": "five-fooled",
+      "milestone": "later",
+      "seeds": [1319967, 1319969],
+      "use": "Can somebody fool the notes of the new bot, five with today's council and D's thinking (docs/research/runs/one_bot/FOOLED.md, The same for five, $0): the strikes 1,319,967, among thinkers 1,319,968, practice, never counted, 1,319,969. The notes are made on 1,316,627 and 1,319,487, as for C and D. It adopts nothing. Registered before the first counted hand.",
+      "registered_in": "docs/research/runs/one_bot/FOOLED.md",
+      "date": "2026-12-27"
     }
   ]
 }

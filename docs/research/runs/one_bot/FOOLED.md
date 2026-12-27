@@ -1,6 +1,6 @@
 # Can somebody fool the notes of the bot that sits the exam? (26 December 2026, $0)
 
-**Status, 26 December, 15:45 UTC: `C` passed and `D` passed, each read once, by the same rule. Nothing here adopts a bot.** The rule below was written before the first counted hand.
+**Status, 27 December, 03:20 UTC: `C` passed and `D` passed, each read once, by the same rule. The new bot, `five`, is being played, unread. Nothing here adopts a bot.** The rule below was written before the first counted hand.
 
 ## In plain words
 
@@ -73,18 +73,37 @@ For the kit's settings:
 {"holds": true, "said": "passed, 40 sets of fooled notes: trap6 wins -0.10 ± 0.08 big blinds a hand more from it than from today's best with the same fooled notes (at most +0.3 bb/100 over a session, 5 allowed); fcpa6 wins +0.01 ± 0.06 big blinds a hand more from it than from today's best with the same fooled notes (at most +0.9 bb/100 over a session, 5 allowed)."}
 ```
 
-## The same question for `D` that also hears the council's guess: ready, not started
+## The same for `five`: the new bot (written on 27 December, before its first counted hand)
 
-**It waits for the reader's word on claude/cheaper-safety-1** (yes on every street, or on the last card alone). The test, its rule and its fresh cards stand on that branch: `../council_guess/README.md`, "Safety", `safe.sh` and `safe.py`. The notes are this page's 40 sets.
+**In plain words:** `five` is our new file. With today's council and `D`'s thinking it sits its big exam now. Can a cheat who plays like a beginner first, and fools the council's notes, get more out of this bot because it thinks? The exam's page can't say "ready to adopt" before this is played.
 
-- **Tried out on practice cards** (26 December, 23:15 UTC, two sets of notes, never counted, no figure read): it runs through.
-- **How long:** 2.7 core minutes a table of 25 hands, 480 tables, so about **5.4 hours on one machine**, 1.8 on three.
-- **To share it,** from the worktree of `d2c4cd9fd` that played every street (`forks` is built there; `warm` makes the notes where they are missing, and the script checks them):
+| | |
+| --- | --- |
+| The bot | `five` (its small form, sha256 8853ca44...), read as in the exam, under today's council, with `D`'s thinking. The names are those of the exam's `kit/settings-FIVE.json`, every word written out. **Without** the mend for very big raises and **without** the council's guess of the cards, as the bot sits there |
+| Beside it, on the same cards | the council alone **on the same file**, its notes fooled in the same way; and the thinker with shut notes |
+| Who strikes | `trap6` and `fcpa6`, as before. They know the file `five`, the search, the council, its notes and which bots are open |
+| The fooled notes | Made again with `five` as the council's file: the same beginner (`small:1`), the same 40 sessions of cards. In all 40 all five councils are open, 35 times after 5 hands and 5 times after 10 (`fooled_slots_five.txt`; sha256 of the notes 4f0c2464...) |
+| How much | As for `D`: 40 sets of notes with 150 hands each for each attacker, 12,000 hands. Among five that think as the bot does: 12 sessions of 150 hands |
+| The program | The exam's own engine, 005f4eb0c, for every row |
+| Seeds | 1,319,967 the strikes, 1,319,968 among thinkers, 1,319,969 practice, never counted |
+
+- **M** is what he wins more from five fooled bots than from five fooled councils alone on `five`. **S** is what fooling is worth to him at the bot: five fooled ones less five with shut notes. **S0** is the same at the council alone: five fooled councils on `five`.
+- **The rule is the one below ("What is read, once, for each attacker"), word for word:** the same three lines for both attackers, `odd` 0, no set missing. Where it says "today's best", here it means the council alone on `five`.
+- **Beside it, deciding nothing:** S of `D` on `big-tree`, +0.426 ± 0.063 (`trap6`) and +0.302 ± 0.082 (`fcpa6`). So one sees whether fooling pays more at the new file.
+- **It is read once,** by `read_fooled.py five`, when all 40 sets are there.
+
+**Is it the same program?** Yes, checked before the first counted hand:
+
+- With this engine `D`'s practice hands on `big-tree` give the old engine's figures to the last digit (2e1f8689b, from before the faster search): 280 hands, both attackers and the thinkers.
+- With the council's words written out it makes `big-tree`'s old notes again, byte for byte (367e56dd...), and the same 40 sets.
 
 ```text
-cd ~/council-guess-every && (cd engine && cargo build --release -p council --example warm)
-FROM=0  TO=14 BIN=$PWD/engine/target/release/examples bash docs/research/runs/council_guess/safe.sh   # 1; 2: FROM=14 TO=27; 3: FROM=27 TO=40; HOW=posterior@river in front if only the last card stayed
+BOT=five BIN=(the examples folder of the engine 005f4eb0c) bash docs/research/runs/one_bot/fooled.sh && python3 docs/research/runs/one_bot/read_fooled.py five ~/one-bot/fooled/five
 ```
+
+## The same question for `D` that also hears the council's guess: played, read elsewhere
+
+The guess stayed on the last card alone. 40 sets of notes on fresh cards, from the engine d2c4cd9fd: sets 0 to 19 on claude/cheaper-safety-1, sets 20 to 39 here (`../council_guess/safe-river/`). The rule and the answer stand on that branch: `../council_guess/README.md`, "Safety", read once with `safe.py`.
 
 ## Who plays
 

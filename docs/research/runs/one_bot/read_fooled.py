@@ -1,4 +1,4 @@
-"""Reads fooled.sh's rows by the rule of FOOLED.md: python3 read_fooled.py C DIR        or   python3 read_fooled.py D DIR DIR_OF_C   (DIR has rows/ATTACKER-SET.jsonl)
+"""Reads fooled.sh's rows by the rule of FOOLED.md: python3 read_fooled.py C DIR        or   python3 read_fooled.py D DIR DIR_OF_C   or   python3 read_fooled.py five DIR   (DIR has rows/ATTACKER-SET.jsonl)
 
 Every figure is what the attacker wins more a hand than from five plain files, in big blinds, by the forks. The error is over the sets of notes. --practice: whatever is there.
 """
@@ -37,7 +37,9 @@ def verdict(m, s):
 def main(words):
     practice = "--practice" in words
     bot, folder, *other = [x for x in words if not x.startswith("--")]
-    sets, count = 40, {"C": 12, "D": 6}[bot]
+    sets, count = 40, {"C": 12, "D": 6, "five": 6}[bot]
+    than = "from the council alone on the same file, its notes" if bot == "five" else "from today's best with the same"
+    best = "" if bot == "five" else " (today's best)"
     say, good, bad, whole = [], [], [], True
     for who in ("trap6", "fcpa6"):
         rows = load(folder, who)
@@ -69,9 +71,9 @@ def main(words):
         bad.append(failed)
         print(f"  over a session with {OPEN} of 100 hands open, upper 95% bounds: M {top_m:+.2f}, S {top_s:+.2f} bb/100 (limit {ALLOWED:g})")
         print(f"  S above {PRICE:.2f} by two errors: {'yes' if dear else 'no'}{', and M above 0 by two errors: line 3 breaks' if broken else ', but M is not above 0 by two errors: line 3 holds' if dear else ''}")
-        print(f"  the council alone (today's best): S0 {'IS' if got['S0'][0] - 2 * got['S0'][1] > PRICE else 'is not'} above {PRICE:.2f} by two errors")
+        print(f"  the council alone{best}: S0 {'IS' if got['S0'][0] - 2 * got['S0'][1] > PRICE else 'is not'} above {PRICE:.2f} by two errors")
         print(f"  {who}: {'passed' if passed else 'FAILED' if failed else 'still open'}")
-        say.append(f"{who} wins {got['M'][0]:+.2f} ± {got['M'][1]:.2f} big blinds a hand more from it than from today's best with the same fooled notes (at most {top_m:+.1f} bb/100 over a session, {ALLOWED:g} allowed)")
+        say.append(f"{who} wins {got['M'][0]:+.2f} ± {got['M'][1]:.2f} big blinds a hand more from it than {than} fooled{'' if bot == 'five' else ' notes'} (at most {top_m:+.1f} bb/100 over a session, {ALLOWED:g} allowed)")
     thinkers = [r for x in load(folder, "thinkers").values() for r in x]
     if thinkers:
         n = sum(r["hands"] for r in thinkers)
