@@ -1,6 +1,6 @@
 # The next exam: `five` with today's council and `D`'s thinking, the whole bot at once
 
-**Status, 26 December 2026, 18:10 UTC: the plan and the kit stand and have been tried on lab files. The reviewer found five faults in the program that reads it. All five are mended, and the second look says that it holds and may read the exam ([below](#the-review-five-faults-all-mended)). Not closed: four things can't be known yet, and the kit refuses every counted hand until they are in.** $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word,** after `five` is there and `D`'s first page is read.
+**Status, 27 December 2026, 00:40 UTC: it plays, from commit 005f4eb0c, on the manager's word ([start lines](#start)).** Machine 1 began at 00:39 UTC. `five` is here, all four open lines are decided, and two machines have practised with it and agree to the last digit ([below](#the-practice-on-the-real-five)). The plan and the kit have been tried on lab files, and the reviewer's second look says that the program holds and may read the exam ([below](#the-review-five-faults-all-mended)). $0, sixteen free machines, about 13.4 hours by the table below, less if they are as fast as the two in the practice. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC).**
 
 **Like you're five.** We have a new book (`five`). We have a helper that watches weak players (the council). And we have a bot that thinks for itself when a hand gets big (`D`). Put together that could be our best player ever. This exam asks whether all of it together really beats today's best bot, and whether every part pulls its weight.
 
@@ -76,11 +76,11 @@ The halves are written down now, before any row. The average is the same in all 
 
 | In `kit/settings-FIVE.json` | Who fills it | When |
 | --- | --- | --- |
-| `files.five.sha256`: `five`'s small form | The manager, from the training's machine | Before the first hand |
-| `files.five.made from`: the sha256 of the full file that the small form was made from | The same | Before the first hand. The page looks for it among the files that sat in the rented exam |
-| `candidate`: it says `D` | It stays `D`, unless `D`'s first page says "failed for good". Then it is `C`, one word | After `D`'s first page, about 19:00 UTC, before the first hand |
-| `patch` and `files.patch.sha256`: `five`'s own mend for big raises | claude/trainer-average-1 makes it: ready to start, about 6.5 hours on one machine or 4 on three once `five` is there (532d1bc7b). `"everybody"` if it has passed its checks and both files' patches are on the machines, else `null` for both bots | Before the first hand. If it comes later, the bot sits without it, and the short test "with the patch" follows as for `D` (`WITH_PATCH.md`) |
-| `against` | `D` or `C` if it passed its last page, else `council` | After `D`'s last page, before a row here is opened. A commit of its own |
+| `files.five.sha256`: `five`'s small form | **In, 23:30 UTC:** 8853ca44..., 749,941,327 bytes, unlocked and checked here | |
+| `files.five.made from`: the sha256 of the full file that the small form was made from | **In, 22:45 UTC:** 836d6567... (`one-tree-817750000.bps`, `../fourth/new_file.json`, written by the training's own kit) | The page looks for it among the files that sat in the rented exam |
+| `candidate`: it says `D` | **Settled: `D`.** It passed its last page at 22:03 UTC and is our best bot since 22:44 UTC | |
+| `patch` and `files.patch.sha256`: `five`'s own mend for big raises | **Decided: `null` for both bots** (the manager, 23:28 UTC). The mend is still being learned, and the exam doesn't wait for it. The short test "with the patch" follows as for `D` (`WITH_PATCH.md`) | |
+| `against` | **In: `D`,** which passed its last page. A commit of its own | |
 | `rented`: the page and the raw rows | The rented exam | The same |
 | `br6 in its own tree` | The rented exam's extra job | The same |
 | `tries before`, `hole finder`, `somebody who fools the notes`, `cut and the attackers` | As in `D`'s exam | The same |
@@ -136,14 +136,81 @@ claude/exam-thinker-review-1 read `kit/new_file.py` on 26 December (2d8ac832c, 1
 - **Main's engine is the same bot as the one `D`'s machines play with:** 16 sessions of four parts (five of `big-tree`'s stand-in, the formula players, the other seating, fcpa6) came out the same to the last digit. So `D`'s rows can count here.
 - **Both bots share a little luck on the same cards** (0.07 to 0.32 in the thinking, 0.6 in the council's own part at the weak table; 1,200 hands each). The chances above don't count it, so they are a little too low.
 - **The rented exam's page and raw rows are read as they will come:** tried on a whole made-up exam from that branch (e3e231c6b), printed by its own reader.
-- **Not tried: the real `five`.** Before it is closed, two machines play 12 sessions of every kind on it and have to agree to the last digit. That takes about half an hour.
+- **The real `five` has been tried too:** two machines played 12 sessions of every kind and agree to the last digit ([below](#the-practice-on-the-real-five)). **Not tried here: the strangers' files and the outside bot beside `five`.** Neither practice machine has them. The kit checks their sha256s, and they played in `C`'s and `D`'s exams.
+
+## The practice on the real `five`
+
+12 sessions of every kind, on seeds that never count, by two machines from one commit. Both have to say the same to the last digit. Only times, spread and agreement are taken from it.
+
+```text
+C=c931057dc; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/five-practice $C && cd ~/five-practice
+mkdir -p ~/thinker-exam/cards ~/five-practice-rows && ln -sfn ~/thinker-exam/cards ~/five-practice-rows/cards && export EXAM=FIVE PRACTICE=1 SMALL=12 W=~/five-practice-rows
+K=docs/research/runs/exam/thinker/kit/kit.sh
+PART="formula-1 amateur-1 learned-1 fcpa6 wide-t check-bad check-weak tiny" bash $K        # needs five at ~/bots/five/strategy.bps. About 40 minutes and the building
+PART="big-tree-1 alone-big-tree-1 best-big-tree-1 best-formula-1" bash $K                  # needs five and big-tree. About 30 minutes
+```
+
+The rows are packed unread into `docs/research/runs/exam/thinker/kit/rows-practice-FIVE/` there. Copy that folder into the machine's own checkout, commit it on its own branch and push.
+
+| Machine | First line | Second line |
+| --- | --- | --- |
+| claude/exam-thinker-1 | **Done, 00:08 UTC** | **Done, 00:32 UTC** |
+| claude/exam-thinker-review-1 | **Done** | **Done, 00:33 UTC** |
+
+**They agree (00:35 UTC): 12 kinds, 144 sessions, 36,480 hands on each machine, and not one session differs.** No odd hand, and the same commit, engine, settings and files in every head. One number of one hand changed by a millionth or less in a copy, and the comparison stopped, so it does look.
+
+**Times on claude/exam-thinker-1:** up to 2.2 GB of memory for the program (wide-T, measured when the exam had begun; an earlier line here said under 1 GB, which was wrong for that part). Seconds a hand on this machine: five of `big-tree` 0.25, `formula` 0.37, `amateur` 0.32, `learned` 0.33, the other seating 0.63, fcpa6 0.55, wide-T 2.08, the people who bet the least 0.31. The second machine: 0.29, 0.37, 0.34, 0.32, 0.69, 0.46, 2.08, 0.30. That is about a third less than the plan below counts with (fcpa6 takes a little more), but on 12 sessions a kind. The rows: `kit/rows-practice-FIVE/`.
+
+**The comparison:** both machines' archives in one folder. `EXAM=FIVE PRACTICE=1 SMALL=12 python3 kit/kit.py times` stops if a session came out different.
+
+## Start
+
+**Ready since 27 December 2026, 00:37 UTC, from commit 005f4eb0c. Started on the manager's word, 00:40 UTC.** One number a machine, all from that commit, by programs built from it. After it, only the four lines under "later" and the three that stand beside the verdict (`cut` and the attackers, hole finder, fooled notes) may change in the settings: rows played by any other settings can't be read together with these. Nothing else runs beside it.
+
+```text
+C=005f4eb0c; N=3        # the commit, and this machine's number in the table
+export EXAM=FIVE W=~/five-exam-rows
+git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/five-exam $C && cd ~/five-exam
+mkdir -p ~/thinker-exam/cards $W && ln -sfn ~/thinker-exam/cards $W/cards; [ -d ~/thinker-exam/B ] && ln -sfn ~/thinker-exam/B $W/B
+setsid nohup bash docs/research/runs/exam/thinker/kit/five.sh $N > ~/five-exam.txt 2>&1 < /dev/null &
+sleep 60; tail -3 ~/five-exam.txt
+```
+
+| n | Machine | Plays | Needs | Hours |
+| --- | --- | --- | --- | ---: |
+| 1 | exam-thinker-1 | `wide-t` 0-3035 | five | 13.4 |
+| 2 | exam-thinker-review-1 | `best-amateur-1` 0-667 | big-tree | 8.1, from 5.2 later |
+| 3 | exam-four-1 | `best-bot-1` 0-499, `best-bot-2` 0-499, `alone-bot-1` 0-166, `alone-big-tree-2` 0-127 | five, big-tree, bot | 13.3 |
+| 4 | better-reading-1 | `alone-bot-2` 0-166, `second-2` 0-666, `best-second-2` 0-499, `alone-big-tree-2` 128-166 | five, big-tree, second, bot | 13.3 |
+| 5 | exam-thinker-lines-6 | `amateur-1` 0-999, `again-formula-1` 0-15 | five | 13.4 |
+| 6 | next-tree-lines-2 | `amateur-2` 0-999 | five | 13.2 |
+| 7 | next-tree-lines-4 | `big-tree-2` 0-666, `learned-1` 0-499, `best-formula-1` 0-267 | five, big-tree | 13.4 |
+| 8 | shared-tree-1 | `learned-2` 0-499, `best-big-tree-2` 0-499, `alone-big-tree-1` 0-166, `best-formula-1` 268-333, `check-bad` 0-3333 | five, big-tree | 13.3 |
+| 9 | search-road-1 | `bot-1` 0-666, `bot-2` 0-666, `check-strong` 0-3333, `fcpa6` 0-3271 | five, bot | 12.9, from 0.5 later |
+| 10 | one-bot-lines-amateur | `alone-second-1` 0-166, `alone-second-2` 0-166, `wide-t` 3036-3999, `best-learned-2` 212-333, `fcpa6` 4248-4999 | five, big-tree, second | 12.8, from 0.5 later |
+| 11 | search-road-lines-2 | `best-amateur-2` 0-667, `best-big-tree-1` 0-499, `best-formula-2` 220-333, `again-big-tree-1` 0-15 | five, big-tree | 12.9, from 0.5 later |
+| 12 | search-road-lines-1 | `small-1` 0-666, `small-2` 0-666, `best-learned-1` 0-215 | five, big-tree, small | 12.9, from 0.5 later |
+| 13 | shared-tree-lines-4 | `best-small-1` 0-499, `best-small-2` 0-499, `alone-small-1` 0-166, `best-formula-2` 0-219 | five, big-tree, small | 12.9, from 0.5 later |
+| 14 | shared-tree-lines-2 | `alone-small-2` 0-166, `second-1` 0-666, `best-second-1` 0-499, `check-weak` 0-3333 | five, big-tree, small, second | 12.7, from 0.5 later |
+| 15 | big-pots-1 | `formula-1` 0-499, `best-learned-1` 216-333, `fcpa6` 3272-4247, `tiny` 0-499 | five, big-tree | 12.9, from 0.5 later |
+| 16 | week-bot-1 | `formula-2` 0-499, `big-tree-1` 0-666, `best-learned-2` 0-211 | five, big-tree | 12.9, from 0.5 later |
+
+From the first machine's start to the last row: 13.4 hours
+
+- **Files:** `five` goes to `~/bots/five/strategy.bps` (8853ca44..., 749,941,327 bytes). The others lie where `C`'s and `D`'s exams had them: `~/bots/big-tree/strategy.bps`, `~/bots/stranger/strategy.bps` (`small`), `~/bots/second/strategy.bps` (1bfd3fde..., the small form), `~/thinker-exam/B` (the outside bot). The kit checks every sha256 before it plays. Who has what comes from the rows that each machine played in `C`'s and `D`'s exams.
+- **After a stop:** the second line, `cd ~/five-exam`, and the last two lines again, with the same number. It costs one piece, about ten minutes.
+- **A part whose file is missing** stops nobody else. The log names it at the end ("DONE BUT FOR"), and the same command goes on when the file is there.
+- **The rows** are packed unread after every part, in `~/five-exam/docs/research/runs/exam/thinker/kit/rows-FIVE/`. Copy that folder into the machine's own checkout, commit it on its own branch, push. **Nobody opens a row.** Headline: "FIVE'S EXAM, machine N: ALL DONE, unread".
+- **Who is done early** takes over from the end of the longest part that still plays: `SHARE=a-b PART=x bash docs/research/runs/exam/thinker/kit/kit.sh`, with the first `export` line. What two machines play counts once and has to come out the same.
+- **exam-thinker-review-1 looks for hidden holes in this very bot first,** about 5 hours (its plan: 330612dd0). If it finds one, the manager decides whether the exam goes on: the bot can't be adopted before the reason is known.
+- **If `five` breaks a limit by itself in the rented exam** (its page comes at about 01:45 UTC), the manager stops the machines.
 
 ## What has to happen, in order
 
 1. About 19:00 UTC: `D`'s first page. `five` comes out of its training, and its small form is made and checked.
-2. Two machines practise with it, about half an hour. The four empty lines go in. The headline "READY" names one commit.
+2. Done: two machines have practised with it, the four empty lines are in, and the headline "READY TO PLAY" names one commit.
 3. Done: claude/exam-thinker-review-1 has read `kit/new_file.py`, twice.
-4. Sixteen machines play from one commit of main, after this kit has been merged there: `EXAM=FIVE MACHINE=n/16 bash docs/research/runs/exam/thinker/kit/kit.sh`. They needn't wait for the rented exam. If `five` fails there, stop them.
+4. By the manager's word: sixteen machines play from the commit that "Start" names, each with its own number. They needn't wait for the rented exam. If `five` fails there, stop them.
 5. `D`'s last page, the rented page, BR6 in `five`'s tree, the fooled notes and the hole finder on this bot.
 6. One reading.
 
@@ -151,6 +218,7 @@ claude/exam-thinker-review-1 read `kit/new_file.py` on 26 December (2d8ac832c, 1
 | --- | --- |
 | `kit/settings-FIVE.json` | The bot, sizes, limits, seeds, and the list of what is open |
 | `kit/kit.py`, `kit/kit.sh` | They play, as in `D`'s exam |
+| `kit/five.sh`, `kit/deal_five.py`, `kit/five_machines.json` | Who plays what: each machine gets only parts whose files it has |
 | `kit/new_file.py` | The page with the three questions |
 | `new_file_sizes.py` | The chances |
 | `RENTED_FIVE.md` | Why the rented exam needed three steps |

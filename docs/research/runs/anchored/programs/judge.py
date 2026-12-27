@@ -2,15 +2,22 @@
 
 ARM: as in rivers.sh, e.g. known=0.01. It opens a table only when it has all its numbers, and says nothing about a yes before all are there. Written before
 any confirming seed was read.
+
+SECOND=1: the second try on the held seeds, 2,000 numbers at each of the five others and 2.8 errors in condition 1 (../README.md, "Changed on the way", 23:28 UTC). Added
+at 23:53 UTC, before any of its rows was read. If condition 1 fails, the answer is no, whatever the rest would say.
 """
 
 import glob
 import json
 import math
+import os
 import sys
 
 NUMBERS = {"outside": 4000, "stranger": 1000, "copies": 1000, "formula": 1000, "amateur": 1000, "learned": 1000}
 ATTACKERS = {"fcpa6": 600, "wide-t": 800}
+BAR = 2.5
+if os.environ.get("SECOND"):
+    BAR, NUMBERS = 2.8, {t: 4000 if t == "outside" else 2000 for t in NUMBERS}
 
 
 def mean(x):
@@ -47,7 +54,7 @@ def main(arm, rivers, attackers=None):
         today, mine, more = gain(1, 0), gain(me, 0), gain(me, 1)
         failed = sum(r["failed"] for r in rows)
         if t == "outside":
-            word = line(*more, more[0] >= 1 and more[0] >= 2.5 * more[1], False)
+            word = line(*more, more[0] >= 1 and more[0] >= BAR * more[1], False)
         else:
             word = line(*mine, mine[0] - 2 * mine[1] > -0.5, mine[0] > -0.5)
         words.append(word)
