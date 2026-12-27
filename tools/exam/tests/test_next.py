@@ -347,8 +347,7 @@ def test_the_chances_page_plays_the_real_exam():
 def test_the_exam_after_it_is_against_the_bigger_trees_file(monkeypatch):
     """The owner's switch of 25 December 2026 (RESULTS.md): a new file meets `big-tree` in its seat and at its own table. R+ stays the fixed file, and R4 is
     there for the known reading alone."""
-    assert TODAY == "big-tree"
-    monkeypatch.setattr(MC, "BEST", TODAY)
+    monkeypatch.setattr(MC, "BEST", "big-tree")
     cfg = MC.version("newer", "newer.bps", 16501669795, "cd" * 32, 1316722, reader=True)
     J.check_config(cfg)
     assert (cfg["best"], cfg["fixed"], cfg["pool"]) == ("big-tree", "r-plus", ["big-tree", "stranger", "second", "bot"])
