@@ -6,3 +6,18 @@
 2026-12-27T11:39:56Z found the stranger lean: /root/long-try/files/lean-1.bps, 10.2 million rounds
 2026-12-27T11:39:56Z found the stranger third: /root/long-try/files/third-1.bps, 12.1 million rounds
 2026-12-27T11:39:56Z not here: nothing
+2026-12-27T11:39:58Z train k200, 25
+2026-12-27T12:12:53Z train flopturn, 25
+2026-12-27T12:38:54Z train k200, 50 to 100
+2026-12-27T14:31:15Z train flopturn, 50 to 100
+2026-12-27T16:18:16Z five-b-through-1.jsonl done, 229 s
+2026-12-27T16:21:05Z in-b-through-1.jsonl done, 168 s
+2026-12-27T16:23:43Z five-third-through-1.jsonl done, 158 s
+2026-12-27T16:26:45Z in-third-through-1.jsonl done, 182 s
+2026-12-27T16:29:33Z five-lean-through-1.jsonl done, 168 s
+2026-12-27T16:32:42Z in-lean-through-1.jsonl done, 189 s
+2026-12-27T16:38:26Z folk-through-1.jsonl done, 344 s
+2026-12-27T16:38:50Z formula-through-1.jsonl done, 24 s
+2026-12-27T16:39:21Z amateur-through-1.jsonl done, 31 s
+2026-12-27T16:39:51Z learned-through-1.jsonl done, 30 s
+2026-12-27T16:39:52Z set 1 is whole through 100 million rounds
