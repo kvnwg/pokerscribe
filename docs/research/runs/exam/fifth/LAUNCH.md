@@ -1,6 +1,6 @@
 # Launch: the fifth exam, the longer-trained file against `five` (cap $5.00)
 
-`PLAN.md` says what the exam is. The manager launches it from the owner's Mac, after the owner's yes to the cap, in this order. Stop at anything unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the same time.
+`PLAN.md` says what the exam is. The manager launches it from the owner's Mac, in this order. **His yes of 27 December names $4.50 for this exam. The settings ask for $5.00 (`PLAN.md`, "Price"), so that needs one more word first.** Stop at anything unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the same time.
 
 | | |
 | --- | --- |
