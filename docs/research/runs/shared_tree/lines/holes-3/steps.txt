@@ -1,0 +1,4 @@
+2026-12-27T21:17:41Z set 3, the holes
+2026-12-27T21:17:41Z build the programs
+2026-12-27T21:23:28Z BR6 against k200-25 done, 108691413 rounds
+2026-12-27T21:29:40Z BR6 against flopturn-100 done, 128052451 rounds
