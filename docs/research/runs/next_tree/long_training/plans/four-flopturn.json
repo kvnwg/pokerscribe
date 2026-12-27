@@ -202,8 +202,8 @@
   "MALLOC_ARENA_MAX": "2"
  },
  "stop": {
-  "p1": 3.0,
-  "p2": 1.5
+  "p1": 1.5,
+  "p2": 0.75
  },
  "match_threads": 4,
  "play": "R4",
@@ -213,8 +213,8 @@
   "shard_deals": 18750,
   "seed": 1320106,
   "stop": {
-   "p1": 8.0,
-   "p2": 8.0
+   "p1": 5.0,
+   "p2": 5.0
   },
   "last": {
    "settings": "off6",

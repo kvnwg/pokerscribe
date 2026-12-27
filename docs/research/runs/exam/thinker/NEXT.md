@@ -1,12 +1,14 @@
 # The exam after `five`'s: today's best bot with every small part that has passed its own test
 
-**Status, 27 December 2026, 13:35 UTC: ready but for two things, nothing counted is played.** One part is left, the council's guess: `B` failed at 13:00 UTC, the plain answers at 10:10. Whether the exam is played for the guess alone is the manager's decision; by the finer ruler it would pass about 9 times in 10. **Still missing: a stranger's reading of the program, and who today's best is** (the owner's word on `five`, [`RESULTS_FIVE.md`](RESULTS_FIVE.md)). Two machines have practised and agree to the last digit.
+**What it waits for (the manager, 27 December, 15:31 UTC): the exam isn't played for the guess alone now.** `claude/shared-tree-1` reads the long practice at 19:00 UTC. Yes: a training of four times the length, that file's rented exam, then this exam with the new file, its own mend and the guess together. No: the guess goes alone, after Tuesday 29 December, 18:00 UTC. The keys come when the version is fixed, and the ten minutes on two machines ("Once more, with the mend") are played then.
+
+**Status, 27 December 2026, 15:30 UTC: today's best is settled, nothing counted is played.** Our best bot stands on `five` with its own mend since 13:52 UTC (the owner's yes, [`FROZEN_FIVE.md`](FROZEN_FIVE.md)). So the choice of the day is `base=five guess=yes leaning=no mend=both:53f720e7... plain=no`, and with it "today's best" here is that bot to the letter (a test holds the two pages together). One part is left, the council's guess. By the finer ruler it would pass alone about 9 times in 10. **When it starts is the manager's decision:** with the next file, or alone after 29 December. **Still missing:** a stranger's reading of the program (claude/exam-thinker-review-1, since 13:24 UTC), and the mend's file on every machine.
 
 **Like you're five.** Our best bot gets a few small improvements. Each one passed a little test of its own. This exam asks: with all of them in at once, is the bot really better, and does nothing break? The improvements are small, so we don't let two bots play side by side and compare their money. We put both in one chair and look only at the moments where they disagree.
 
 ## What sits in it
 
-**Who:** the winner of `five`'s exam, plus each part below that has passed by then. If `five` fails, the same on `big-tree` with `D`'s thinking. **Against:** today's best at that moment, which is the same bot without the parts.
+**Who:** our best bot (`five` with its mend, today's council and `D`'s thinking), plus each part below that has passed by then. **Against:** today's best at that moment, which is the same bot without the parts.
 
 | Part | In the settings | Its own test | State, 13:35 UTC |
 | --- | --- | --- | --- |
@@ -16,12 +18,12 @@
 
 **In both bots or in neither, and there may come a third form:** `claude/trainer-average-1` tests whether the mend may stay silent under 2 times our largest raise (part 10). If that passes, its cost and its word (`patch from`) change here in both bots.
 
-**In both bots or in neither: `five`'s own mend** for very big raises (`mend=both:SHA256`; the manager, 05:38 UTC). It is protection, not a win: a learner of a million hands wins 31 ± 13 from `five` with it and 115 ± 8 without, but under the council it costs 0.22 ± 0.21, 0.87 ± 0.32 and 1.03 ± 0.28 at the weak tables. Both have it if its locked file is in the private storage when the exam starts. What it costs is taken off `five`'s lead over the fixed file, where the limits use it.
+**In both bots: `five`'s own mend** for very big raises (`mend=both:SHA256`). It is protection, not a win: a learner of a million hands wins 31 ± 13 from `five` with it and 115 ± 8 without, but under the council it costs 0.22 ± 0.21, 0.87 ± 0.32 and 1.03 ± 0.28 at the weak tables. It is part of today's best, so both have it. Its locked file is in the private storage (`five-big-raise-patch`, since 14:00 UTC) and goes to `~/bots/five/big.patch`. What it costs is taken off `five`'s lead over the fixed file, where the limits use it. (`mend=no` is still there, should a machine not get the file: then both go without.)
 
 **On the day no code changes:** one command writes the choice and everything that follows from it, a second deals the parts out, and both files are one commit:
 
 ```text
-python3 docs/research/runs/exam/thinker/kit/next_version.py choose base=five guess=yes leaning=no mend=no plain=no          # or mend=both:SHA256
+python3 docs/research/runs/exam/thinker/kit/next_version.py choose base=five guess=yes leaning=no mend=both:53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b plain=no
 python3 docs/research/runs/exam/thinker/kit/deal_next.py
 ```
 
@@ -158,6 +160,17 @@ PART="big-tree-1 alone-big-tree-1 check-direct" bash $K              # needs fiv
 ```
 
 Compare with both machines' archives in one folder: `EXAM=NEXT PRACTICE=1 SMALL=4 python3 docs/research/runs/exam/thinker/kit/kit.py times` stops if a session came out different.
+
+### Once more, with the mend
+
+**Not played yet, it needs the mend's file.** The practice above was without the mend, and now it sits in both bots. So two machines play two sessions of four kinds more, about ten minutes and the building. The engine is the same but for the crate of the learned exploiter, which isn't in the exam's program.
+
+```text
+C=8920fe11d; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/next-mended $C && cd ~/next-mended        # needs five, big-tree, and the mend at ~/bots/five/big.patch
+python3 docs/research/runs/exam/thinker/kit/next_version.py choose base=five guess=yes leaning=no mend=both:53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b plain=no
+mkdir -p ~/thinker-exam/cards ~/next-mended-rows && ln -sfn ~/thinker-exam/cards ~/next-mended-rows/cards && export EXAM=NEXT PRACTICE=1 SMALL=2 W=~/next-mended-rows
+PART="amateur-1 learned-1 big-tree-1 alone-big-tree-1" bash docs/research/runs/exam/thinker/kit/kit.sh
+```
 
 ## Start
 

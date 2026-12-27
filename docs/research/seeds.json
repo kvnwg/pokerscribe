@@ -1383,6 +1383,14 @@
       "date": "2026-12-27"
     },
     {
+      "name": "long-practice",
+      "milestone": "later",
+      "seeds": [1319970, 1319999],
+      "use": "What four times the practice brings, and whether finer cards pay then, on the small tree of five-finer-cards (claude/shared-tree-1, $0): 1,319,970 to 978 the trainings of sets 1 to 9, 980 to 988 their games, 990 the attacker's deals, 991 and 992 the strangers where a machine lacks them, 998 and 999 trials, never counted.",
+      "registered_in": "docs/research/runs/shared_tree/LONG.md",
+      "date": "2026-12-27"
+    },
+    {
       "name": "patch-for-five",
       "milestone": "later",
       "seeds": [1320001, 1320020],
@@ -1403,6 +1411,14 @@
       "milestone": "later",
       "seeds": [1320061, 1320080],
       "use": "The patched file under the council, which starts from the plain file's move where it is open (docs/research/runs/preflop_search/README.md, part 9, $0): 1,320,061 the cheap look at whoever acts weak and then raises big, 062 the counted safety question, 063 the weak tables, 064 the outside bot, 065 to 070 repeats if they are wanted; 080 practice, never counted; the rest held.",
+      "registered_in": "docs/research/runs/preflop_search/README.md",
+      "date": "2026-12-27"
+    },
+    {
+      "name": "patch-higher",
+      "milestone": "later",
+      "seeds": [1320081, 1320100],
+      "use": "The patch from 2 times our size on instead of 1.6 (docs/research/runs/preflop_search/README.md, part 10, $0): 1,320,081 to 088 the learners' trainings, 089 the hands that judge them, 090 the attacker with its open to 5 at 4.9, 091 the weak tables under the council and 092 the outside bot, both not played after a no; 100 practice, never counted; the rest held.",
       "registered_in": "docs/research/runs/preflop_search/README.md",
       "date": "2026-12-27"
     },

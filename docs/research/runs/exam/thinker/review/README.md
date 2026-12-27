@@ -29,3 +29,5 @@ What they found: `../REVIEW.md`. All $0. Seeds 1,319,401 to 1,319,420 ("exam-thi
 `big/` holds what the made-up bots gave (`rank-*` with the ranks), `lab/` everything else: `reading.txt` (the bad bots, table by table), `rows.jsonl.gz` (their raw sums by table number, without the single hands), `kit_verdict.txt`, `third.txt`, `spread.txt`, `lean.txt`, `exact.txt`.
 
 `exams.py`, `worst.py` and `null.py` are about the first draft (`a80fb802`), `third.py` and `spread.py` about the third (`3107756a`).
+
+`next/` is about the next exam's program (27 December 2026): `plan.txt` the rule, written before the first deal, `bad_bot.sh` what was played, `rows.tar.xz` its rows, `judge.py` the table; `finer_sorting.patch` (on `e672ba8e0`) and `.txt` what finer sorting of the weak players' bets does; `luck.py` how often luck alone gets past 2.5 errors, `choices.py` every choice dealt out.

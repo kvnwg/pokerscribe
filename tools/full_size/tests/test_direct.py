@@ -147,6 +147,13 @@ def test_who_gets_a_yes():
     assert F.choice({"k200": (False, 0.4), "flopturn": (True, 0.5)}) == "flopturn" and F.choice({"k200": (False, 0.4), "flopturn": (False, 0.4)}) is None
 
 
+def test_twice_is_taken_unless_four_times_is_clearly_better():
+    said = {"k200": (False, 0.1), "flopturn": (True, 0.70)}
+    assert [F.length("flopturn", said, two) for two in ((True, 0.60), (True, 0.61), (False, 0.49))] == [4, 2, 4]
+    assert F.length(None, said, (True, 0.5)) == 2 and F.length(None, said, (False, 0.4)) == 0
+    assert F.practice((0.4, 0.0), [float(f == 0.5) for f in F.FADES], 2)[0] == pytest.approx(0.2)
+
+
 class Lab:
     """The lab's reader with made-up sets: every file's strength is known, and each pair has an error of 0.05."""
     LEAST, LEAST_END = 5, 3
@@ -177,13 +184,16 @@ class Lab:
 
 def test_the_whole_way_from_rows_to_a_word(tmp_path, monkeypatch):
     seen = []
-    monkeypatch.setattr(F, "chance", lambda figs, repeats=0: seen.append(figs) or (0.7 if figs["strangers"][0] > 0.5 else 0.1))
+    monkeypatch.setattr(F, "chance", lambda figs, repeats=0: seen.append(figs) or (0.7 if figs["strangers"][0] > 0.2 else 0.1))
     x = F.lab(Lab(), ["x"])
     assert x["steps"]["strangers"][0] == pytest.approx([0.8, 0.4, 0.2]) and x[4]["k200"]["finer"] == {} and x[4]["flopturn"]["finer"]["strangers"][0] == pytest.approx(0.8)
     said = F.page(F.load(played(tmp_path, [0, 0.4, 0.6], [0, 1.0, 1.5])), x)
     # The last doubling at full size was 0.2 and half is left each time: 0.15 more. Finer cards add 0.8 in the lab, 0.6 at full size.
-    assert seen[0]["strangers"][0] == pytest.approx(0.15, abs=0.03) and seen[1]["strangers"][0] == pytest.approx(0.75, abs=0.03)
-    assert "ANSWER: four times the practice, finer cards, may be proposed" in said and said.count("shown only") == 2
+    assert [f["strangers"][0] for f in seen[:3]] == [pytest.approx(0.25, abs=0.03), pytest.approx(0.15, abs=0.03), pytest.approx(0.75, abs=0.03)]      # twice, with the cards after 50 million (+0.2); then four times
+    assert "ANSWER: four times the practice, finer cards, may be proposed" in said and said.count("shown only") == 3        # eight times, and twice as long as nobody said that it counts
+    monkeypatch.setattr(F, "TWICE", True)
+    assert "ANSWER: twice the practice, finer cards, may be proposed" in F.page(F.load(str(tmp_path)), x)
+    monkeypatch.setattr(F, "TWICE", False)
     few = F.lab(Lab(end=2), ["x"])
     assert few[8] is None and len(few["steps"]["weak"][0]) == 2
     flat = F.page(F.load(played(tmp_path, [0, 0.4, 0.4], [0, 1.0, 1.0])), {**few, 4: {a: {**few[4][a], "finer": {}} for a in few[4]}})

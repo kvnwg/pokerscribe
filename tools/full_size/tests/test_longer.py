@@ -64,7 +64,21 @@ def test_only_the_length_and_what_hangs_on_it_differs_from_fives_training(row):
             x.pop(k)
     for x in (new, old):
         x["files"].pop("plain"), x["agents"].pop("plain"), x.pop("kind"), x.pop("about"), x.pop("matches"), x["attack"].pop("seed"), x["attack"]["last"].pop("seed")
+    assert (new.pop("stop"), new["attack"].pop("stop")) == ({"p1": 1.5, "p2": 0.75}, {"p1": 5.0, "p2": 5.0}) and new["attack"]["deals"] == 600000
+    assert (old.pop("stop"), old["attack"].pop("stop")) == ({"p1": 3.0, "p2": 1.5}, {"p1": 8.0, "p2": 8.0})
     assert new == old
+
+
+def test_a_healthy_file_stays_and_a_broken_one_ends_the_run():
+    """The errors are those that `five`'s own matches had (0.21 and 0.22, fcpa6 0.63)."""
+    job = object.__new__(longer.K.J.Job)
+    job.cfg = longer.plan(of(("four", "flopturn")))
+
+    def over(label, alone=0.0, other=0.0, more=0.0):
+        return job.over(label, {"plain": {"alone": {"bb100": alone, "se": 0.21}, "plain_alone": {"bb100": other, "se": 0.22}}, "attack": {"more": {"bb100": more, "se": 0.63}}})
+    assert not over("p1", -0.46, 0.46, 1.7) and not over("p2", -0.46, 0.46, 1.7)      # as far behind as `five`'s own quarter was behind the finished `five`
+    assert not over("p1", -2.0) and over("p1", -2.1)["seat"] == "alone" and over("p1", 0, 2.1)["seat"] == "plain_alone"
+    assert not over("p2", -1.25) and over("p2", -1.3)["seat"] == "alone" and over("p2", 0, 0, 6.7)["seat"] == "attack" and not over("p2", 0, 0, 6.5)
 
 
 def test_no_new_file_lies_on_top_of_five(example):
