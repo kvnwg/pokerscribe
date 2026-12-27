@@ -4,6 +4,7 @@ import fnmatch
 import importlib.util
 import json
 import os
+import shutil
 
 import pytest
 
@@ -117,3 +118,94 @@ def test_the_example_is_the_committed_rows_and_eight_times_needs_the_owners_cap(
     assert P.fives("speed (big-tree: 227,144), beside big-tree") == "speed (five: 157,291), beside five"
     with pytest.raises(SystemExit):
         longer.limits(of(("four", "flop")))
+
+
+# --- the check for holes after a passed exam (holes/PLAN.md) --------------------------------------------------
+
+FILE = {"file": "long-tree-3271000000.bps", "bytes": 15965430000, "sha256": "ab" * 32}
+PAGE = {"sits": "yes", "name": "four-flopturn", **FILE, "bytes": str(FILE["bytes"]), "run": "long-tree-1", "owner on memory": "yes, made up", "cards": "k200-flopturn"}
+
+
+def load(name, *path):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(kit.RUNS, *path))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+@pytest.fixture
+def after(tmp_path, monkeypatch):
+    """The training's record and the exam's page as they lie on the Mac after a passed exam, and a job folder of its own."""
+    P = load("long_prepare", "next_tree", "long_training", "prepare.py")
+    (tmp_path / "s1b-bp2-summary.json").write_text(json.dumps({"training": {"files": [{**FILE, "file": "long-tree-817750000.bps"}, {**FILE, "seconds": 1}]}}))
+    (tmp_path / "new_file.json").write_text(json.dumps(PAGE))
+    (tmp_path / "holes").mkdir()
+    for x in ("cloud-long-tree-holes.env.example", "readers.py"):
+        shutil.copy(os.path.join(HERE, "holes", x), tmp_path / "holes")
+    monkeypatch.setattr(P.exams, "NEW_FILE", str(tmp_path / "new_file.json"))
+    monkeypatch.setattr(P, "HOLES", str(tmp_path / "holes" / "steps.json"))
+    monkeypatch.setattr(longer, "form", lambda: of(("four", "flopturn")))
+    return P
+
+
+def test_the_check_for_holes_asks_what_the_exam_asks_about_the_file_that_sat_it(after, tmp_path, monkeypatch):
+    assert "23,308,017,345 numbers" in after.holes(str(tmp_path), "a page")
+    with open(tmp_path / "holes" / "steps.json", encoding="utf-8") as f:
+        job = json.load(f)
+    cfg, (s,) = after.exams.two_councils(), job["steps"]
+    assert job["files"] == {"four-flopturn": {"run": "long-tree-1", **FILE, "cards": "k200-flopturn"}} and "a page" in job["about"]
+    # The command is the one that the exam's own code would give, with as many more rounds as there are more numbers, each street by its own groups.
+    J1 = after.one_tree().exam
+    exam, said, name = J1.Job(json.loads(json.dumps(cfg)), str(tmp_path / "job"), text="", blueprint="/bin/blueprint"), {}, "four-flopturn"
+    exam.threads, exam.run_one = 64, lambda what, cmd, **more: said.update(cmd=[str(c) for c in cmd]) or (_ for _ in ()).throw(J1.Failed("enough"))
+    with pytest.raises(J1.Failed):
+        exam.respond(name, 2 * 23308017345 / 5881958696)
+    w = exam.where(name)
+    fill = {"{program:blueprint}": "/bin/blueprint", "{file:%s}" % name: w["path"], "{cards:%s}" % name: w["cards"], "{scratch}/answer.bps": os.path.join(exam.work, "answer.bps"), "{threads}": "64"}
+    cmd = s["runs"][0]["cmd"]
+    assert [fill.get(x, x) for x in cmd] == said["cmd"] and w["cards"].endswith("k200-flopturn") and cmd[cmd.index("--seed") + 1] == str(cfg["seeds"]["attack"])
+    # As many rounds for each number as `five` got, to half a percent.
+    with open(os.path.join(kit.RUNS, "next_tree", "one_tree", "holes", "steps.json"), encoding="utf-8") as f:
+        fives = json.load(f)["steps"][0]
+    rounds = [int(x["runs"][0]["cmd"][9]) for x in (s, fives)]
+    assert abs(rounds[0] / 23308017345 / (rounds[1] / 12135781745) - 1) < 0.005 and {k: s[k] for k in ("build", "whole", "on")} == {k: fives[k] for k in ("build", "whole", "on")}
+
+
+def test_the_check_for_holes_is_a_whole_job_that_fits_its_cap(after, tmp_path):
+    after.holes(str(tmp_path), "a page")
+    P = load("holes_prepare", "exam", "after", "prepare.py")
+    P.job(str(tmp_path / "holes"))
+    (tmp_path / "mac").mkdir()
+    (tmp_path / "mac" / P.OLD).write_text("PROJECT=p\nBUCKET=bucket-b\nSERVICE_ACCOUNT=a@b\n")
+    assert P.settings(str(tmp_path / "mac")) == "ready: br6" and "together about 184 minutes and $7.15, cap $10.50" in P.price()
+    s = cloud.load(str(tmp_path / "mac" / "cloud-long-tree-holes.env"), environ={}, require_file=True)
+    assert s.problems(for_launch=False) == [] and (s.RUN_NAME, s.MACHINE_TYPE, float(s.BUDGET_USD), s.TERMINATION_ACTION) == ("long-tree-holes", "c4a-highmem-64", 10.5, "DELETE")
+    assert s.values["REUSE_ARTIFACTS"] == [f"long-tree-1:{FILE['file']}"] and s.values["TRAINER_FILES"] == ["~/abstraction/k200-flopturn"]
+    with open(tmp_path / "mac" / "long-tree-holes.json", encoding="utf-8") as f:
+        cfg = json.load(f)
+    assert cfg["cards"]["k200-flopturn"]["files"] == finer.SUMS["flopturn"] and cfg["files"]["four-flopturn"]["sha256"] == FILE["sha256"]
+    # Memory: all that BR6 can ever touch, 8 bytes a number, 8 for each of its places (one for two numbers), the file twice, and its answer.
+    step, numbers = cfg["steps"][0], 23308017345
+    most = (8 + 3.8 + 2) * numbers + 2 * FILE["bytes"] + 0.16e9
+    assert 353e9 < most < 360e9 <= float(s.TRAINER_MEMORY_GB) * 1e9 < 512 * 2 ** 30 * 0.97 and 270 < step["gb"] < 360
+    # Disk: the file, the answer, and 42 GB for the system and the builds, as with `five`.
+    assert FILE["bytes"] + 2 * numbers + 42e9 < 0.75e9 * int(s.DISK_SIZE_GB) and s.disk_needed_gb() <= int(s.DISK_SIZE_GB)
+    # Time: from the first start everything up to the step's own end fits under the cap, and after a stop it starts again only if the whole of it still fits.
+    buys = 60 * float(s.BUDGET_USD) / s.price_per_hour - int(s.BUDGET_MARGIN_MINUTES)
+    assert abs(s.price_per_hour - after.HOUR) < 0.01 and after.START + step["limit"] + 3 <= buys and step["expects"] < step["minutes"] < step["limit"]
+    assert 60 <= buys - after.START - step["minutes"] <= 70        # an hour in which a Spot stop can be repaired
+    (tmp_path / "after-br6.json").write_text(json.dumps({"state": "done", "tries": 1, "seconds": 9000}))
+    for won, word in ((6.18, "No hole"), (6.19, "A HOLE")):
+        (tmp_path / "after-br6--answer.jsonl").write_text(json.dumps({"iterations": 14265000000, "train_seconds": 9000.0, "value": {"bb_per_100": won, "std_err": 0.5, "by_seat": [(i, 1.0, 5) for i in range(6)]}}))
+        page = P.result(str(tmp_path))
+        assert word in page and "+5.55 ± 0.54 from `five`" in page and "the button +0.0 (+29.7)" in page
+
+
+def test_no_check_for_holes_without_a_passed_exam_or_for_another_file(after, tmp_path):
+    with pytest.raises(SystemExit, match="after a passed exam"):
+        after.holes(str(tmp_path), " ")
+    for wrong in ({"sha256": "cd" * 32}, {"bytes": "15965430001"}, {"name": "other"}, {"file": "long-tree-817750000.bps"}):
+        (tmp_path / "new_file.json").write_text(json.dumps({**PAGE, **wrong}))
+        with pytest.raises(SystemExit, match="isn't the file"):
+            after.holes(str(tmp_path), "a page")
+    assert not os.path.exists(after.HOLES)
