@@ -159,6 +159,17 @@ PART="big-tree-1 alone-big-tree-1 check-direct" bash $K              # needs fiv
 
 Compare with both machines' archives in one folder: `EXAM=NEXT PRACTICE=1 SMALL=4 python3 docs/research/runs/exam/thinker/kit/kit.py times` stops if a session came out different.
 
+### Once more, with the mend
+
+**Not played yet, it needs the mend's file.** The practice above was without the mend, and now it sits in both bots. So two machines play two sessions of four kinds more, about ten minutes and the building. The engine is the same but for the crate of the learned exploiter, which isn't in the exam's program.
+
+```text
+C=8920fe11d; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/next-mended $C && cd ~/next-mended        # needs five, big-tree, and the mend at ~/bots/five/big.patch
+python3 docs/research/runs/exam/thinker/kit/next_version.py choose base=five guess=yes leaning=no mend=both:53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b plain=no
+mkdir -p ~/thinker-exam/cards ~/next-mended-rows && ln -sfn ~/thinker-exam/cards ~/next-mended-rows/cards && export EXAM=NEXT PRACTICE=1 SMALL=2 W=~/next-mended-rows
+PART="amateur-1 learned-1 big-tree-1 alone-big-tree-1" bash docs/research/runs/exam/thinker/kit/kit.sh
+```
+
 ## Start
 
 Only on the manager's word, once today's best is settled and the program has been read by a stranger. Nothing else runs beside it. `N` is the machine's number in `kit/next_machines.json`, `C` the commit with the day's choice.
