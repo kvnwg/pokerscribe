@@ -73,6 +73,19 @@ For the kit's settings:
 {"holds": true, "said": "passed, 40 sets of fooled notes: trap6 wins -0.10 ± 0.08 big blinds a hand more from it than from today's best with the same fooled notes (at most +0.3 bb/100 over a session, 5 allowed); fcpa6 wins +0.01 ± 0.06 big blinds a hand more from it than from today's best with the same fooled notes (at most +0.9 bb/100 over a session, 5 allowed)."}
 ```
 
+## The same question for `D` that also hears the council's guess: ready, not started
+
+**It waits for the reader's word on claude/cheaper-safety-1** (yes on every street, or on the last card alone). The test, its rule and its fresh cards stand on that branch: `../council_guess/README.md`, "Safety", `safe.sh` and `safe.py`. The notes are this page's 40 sets.
+
+- **Tried out on practice cards** (26 December, 23:15 UTC, two sets of notes, never counted, no figure read): it runs through.
+- **How long:** 2.7 core minutes a table of 25 hands, 480 tables, so about **5.4 hours on one machine**, 1.8 on three.
+- **To share it,** from the worktree of `d2c4cd9fd` that played every street (`forks` is built there; `warm` makes the notes where they are missing, and the script checks them):
+
+```text
+cd ~/council-guess-every && (cd engine && cargo build --release -p council --example warm)
+FROM=0  TO=14 BIN=$PWD/engine/target/release/examples bash docs/research/runs/council_guess/safe.sh   # 1; 2: FROM=14 TO=27; 3: FROM=27 TO=40; HOW=posterior@river in front if only the last card stayed
+```
+
 ## Who plays
 
 | | |

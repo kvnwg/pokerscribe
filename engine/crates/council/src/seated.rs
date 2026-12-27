@@ -19,10 +19,11 @@ use nlhe::{Action, Card, Config, Deal, State};
 use crate::agent::{added, Council, Known};
 use crate::cards::{mask, Starts, HANDS};
 use crate::fixed::{spot, turned, Asked, Clock, Followed};
+use crate::spot::SEATS;
 use crate::strategy::Frozen;
 
 /// The hand as the table sees it, with any cards where none are seen.
-fn seen(public: &PublicState<'_>) -> State {
+pub fn seen(public: &PublicState<'_>) -> State {
     let config = Config::new(public.starting_stacks(), public.small_blind(), public.big_blind(), public.ante(), public.button());
     let used = mask(public.board());
     let mut spare = (0..52 as Card).filter(|c| used >> c & 1 == 0);
@@ -71,10 +72,7 @@ impl AsSeated {
             .collect();
         let (n, us) = (s.num_players(), round.current_player().expect("our turn"));
         // Seats of the turned hand are counted from the button on, the notes' places from the chair they are told from.
-        let known: Known = std::array::from_fn(|seat| {
-            let notes = self.notes.as_ref()?;
-            notes.notes.get((seat + notes.place + n - us) % n)?.as_ref()
-        });
+        let known: Known = self.notes.as_ref().map_or([None; SEATS], |notes| notes.known(n, us));
         let asked: Vec<Asked> = hands.iter().zip(&homes).map(|(&hand, x)| Asked { hand, homes: x.iter().map(|x| x.0).collect() }).collect();
         let mut followed = Followed::default();
         self.council.follow(&mut followed, round, &known);

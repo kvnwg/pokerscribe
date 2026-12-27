@@ -209,9 +209,10 @@ impl Notes {
     }
 
     /// [`Notes::add`], and no hand may say more than `loudest` for "not like us".
-    pub fn add_capped(&mut self, library: &[Vec<Model>], reading: &Reading, s: &State, us: usize, seat: usize, loudest: f64) {
+    #[allow(clippy::too_many_arguments)]
+    pub fn add_capped(&mut self, library: &[Vec<Model>], reading: &Reading, s: &State, us: usize, seat: usize, up: bool, loudest: f64) {
         let before = self.before();
-        self.add(library, reading, s, us, seat);
+        self.add(library, reading, s, us, seat, up);
         self.sure += (self.before() - before).min(loudest);
     }
 
@@ -227,14 +228,13 @@ impl Notes {
     }
 
     /// The hand is over at `s`: adds what `seat` did in it. Its cards count only if they were
-    /// turned up; ours tell which hands it can't have held.
-    pub fn add(&mut self, library: &[Vec<Model>], reading: &Reading, s: &State, us: usize, seat: usize) {
+    /// turned up (`up`); ours tell which hands it can't have held.
+    pub fn add(&mut self, library: &[Vec<Model>], reading: &Reading, s: &State, us: usize, seat: usize, up: bool) {
         let seen = &reading.seen[seat];
         if seen.is_empty() {
             return;
         }
-        let shown = s.active_mask().count_ones() >= 2 && !s.is_folded(seat);
-        let hand = shown.then(|| Starts::get().at(s.hole_cards(seat)));
+        let hand = up.then(|| Starts::get().at(s.hole_cards(seat)));
         let dead = mask(&s.hole_cards(us)) | mask(s.board());
         let out_early = seen.iter().all(|o| o.street == 0);
         for (kind, notes) in library.iter().zip(&mut self.models) {
@@ -252,10 +252,9 @@ impl Notes {
 
     /// The hand is over at `s`: what `seat` did in it if our second file may have played it ([`crate::second`]). Both readings have followed the hand, the
     /// first by our file, the other by the second.
-    pub(crate) fn add_second(&mut self, by: [&Reading; 2], s: &State, us: usize, seat: usize) {
+    pub(crate) fn add_second(&mut self, by: [&Reading; 2], s: &State, us: usize, seat: usize, up: bool) {
         let Some(also) = self.also.as_mut().filter(|_| !by[0].seen[seat].is_empty()) else { return };
-        let shown = s.active_mask().count_ones() >= 2 && !s.is_folded(seat);
-        let hand = shown.then(|| Starts::get().at(s.hole_cards(seat)));
+        let hand = up.then(|| Starts::get().at(s.hole_cards(seat)));
         let dead = mask(&s.hole_cards(us)) | mask(s.board());
         let [file, second] = by.map(|x| x.as_copy(hand, seat, dead));
         also[0] += second.max(LEAST_HAND).ln();

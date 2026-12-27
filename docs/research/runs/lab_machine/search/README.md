@@ -2,6 +2,24 @@
 
 **26 December 2026, 03:55 UTC, $0. Both jobs are written for the setting that is being tested tonight. Nothing is launched by this page.**
 
+**Afterwards, 26 December, 12:00 UTC: nobody has to play or rent either job.** The free test was opened at 09:00 UTC and answered both questions (`../../search_road/README.md`), and the exam for a bot that thinks now asks them again with all its rules (`../../exam/thinker/`).
+
+- **Does search win more than its file? Yes:** +2.25 ± 0.47 among five of the outside bot.
+- **Does it stay hard to beat? So far yes:** he wins 45.3 ± 3.9 less from it at `fcpa6`, and 291 ± 52 less at `wide-T` (only 200 hands).
+- **The times below were guessed too low.** They are now measured on `big-tree` itself, on three free machines, worked out for small pots looked at less often as in section 2:
+
+| Table | Hands | Core seconds a hand, guessed | Measured |
+| --- | --- | --- | --- |
+| Strangers | 20,000 | 0.72 | 0.96 ± 0.02 |
+| `formula`, `amateur`, `learned` | 9,000 to 10,000 each | 0.57, 0.54, 0.85 | 0.90 ± 0.03, 0.88 ± 0.04, 1.10 ± 0.04 |
+| `fcpa6` | 10,000 | 1.5 | 2.23 ± 0.09 |
+| `wide-T` | 200 | 13 | 17 ± 3 |
+
+- **So don't launch either plan as it stands:** at these times `attackers.json` would take about 195 minutes, and a job may take 180.
+- **The search itself is being made 5 to 6 times faster** with the same answers (a first reading on 8 practice hands, `../../search_speed/README.md`). With it both jobs would be far smaller than below. Whoever needs one sizes it anew.
+
+Everything below stands as it was written before the test was opened.
+
 **Like you're five.** Our best file plays from a book. Full search closes the book after the flop and works each move out by itself. That takes seconds instead of microseconds. Does it win more, and does it stay hard to beat? Two jobs answer that. This page says how sure we are after each, and how long it takes.
 
 **The short answer:**

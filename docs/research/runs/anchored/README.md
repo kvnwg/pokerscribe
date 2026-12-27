@@ -1,9 +1,9 @@
 # ANCHORED: how far should the bot move away from its book?
 
-**Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). Question 2 is answered (08:25 UTC). The same rule on all three streets, D, won its own test (10:09 UTC, `full/README.md`): +3.50 ± 0.37 among five of the outside bot, 1.90 ± 0.39 more than C. A and B rest since 08:26 UTC, 750 of 2,000 table numbers played and unread: their turn comes when a machine is free. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
+**Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). Question 2 is answered (08:25 UTC). The same rule on all three streets, D, won its own test (10:09 UTC, `full/README.md`): +3.50 ± 0.37 among five of the outside bot, 1.90 ± 0.39 more than C. **A is out, B is chosen** (23:52 UTC, "A and B: the choice"): A loses to weak players, B at heat 4 is ahead of the plain file at all six tables. On fresh cards B holds at the table that decides (27 December, 00:46 UTC): +1.39 ± 0.10 more than today's search, where +1 is asked for. The five other tables and the attackers are playing. This machine has played its shares of C's and D's exams and of their last pages. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
 per 100 hands).
 
-*This branch stands on main (242b9a527) since 10:24 UTC: main's engine as it is, and on top only two measuring tools, `forks --detail 1` and `truth ... told`. The bots play the same with it (practice mark ce0ac6116b03), but the folder `engine/` has another number (ab839baf0), so rows of the exam must all come from one commit, before or after this one is taken in. All rows of C and D were played with commit 6f799905d or its forerunners.*
+*This branch stands on main (242b9a527) since 10:23 UTC: main's engine as it is, and on top only two measuring tools, `forks --detail 1` and `truth ... told`. The bots play the same with it (practice mark ce0ac6116b03), but the folder `engine/` has another number (ab839baf0), so rows of the exam must all come from one commit, before or after this one is taken in. All rows of C and D were played with commit 6f799905d or its forerunners.*
 
 ## In very plain words
 
@@ -106,7 +106,46 @@ Among five of the outside bot, rivers of two worked out exactly, the same rivers
 | Our own stranger | -0.07 ± 0.27 | **+2.01 ± 0.18** | +2.08 ± 0.21 | yes |
 
 What it means: where the guess of the others' hands is wrong (weak players, a stranger), the moves the file hardly makes cost money, and forbidding them turns today's search from "nothing" into a clear win. Where the guess is right (copies), it costs at most a little. The quick thinker is the opposite: it lost the river at all three weak tables.
-So wherever a river search plays anyway, it should play with `known=0.01`. By the rule here C still isn't reason enough for a version of its own: the table that decides said +0.88, not +1. C is whole now (`results/judge-known.txt`): the five other tables and both attackers hold their lines, only the table that decides says no. A and B stand at 750 of their 2,000 table numbers, unread.
+So wherever a river search plays anyway, it should play with `known=0.01`. By the rule here C still isn't reason enough for a version of its own: the table that decides said +0.88, not +1. C is whole now (`results/judge-known.txt`): the five other tables and both attackers hold their lines, only the table that decides says no. A and B come next.
+
+### A and B: the choice (read at 23:52 UTC, when all six tables were whole)
+
+In plain words: leaning toward what seems to win (A) is great against strong players and bad against weak ones, because it believes that the others play like our book. Working the river out anew, but paying a price for every step away from the book (B), is better than the book everywhere.
+
+**A is out at every heat. B goes on with heat 4 (floor 0.0001).** More than the plain file, bb/100, on the choosing seeds (60,000 hands at the outside bot, 22,500 at each other table):
+
+| | The outside bot | `amateur` | `formula` | `learned` | Our own stranger | Copies |
+| --- | --- | --- | --- | --- | --- | --- |
+| Today's river search | +0.83 ± 0.23 | +0.32 ± 0.48 | +0.80 ± 0.44 | +1.31 ± 0.43 | +0.49 ± 0.31 | +2.75 ± 0.33 |
+| A, heat 1 | +1.57 ± 0.48 | **-11.21 ± 1.15** | **-5.65 ± 1.17** | **-2.37 ± 0.63** | +0.11 ± 0.71 | +25.14 ± 0.87 |
+| A, heat 4 | +2.39 ± 0.35 | **-4.94 ± 0.75** | **-1.06 ± 0.62** | +0.74 ± 0.42 | +2.00 ± 0.49 | +15.37 ± 0.65 |
+| A, heat 16 | +1.29 ± 0.19 | **-0.99 ± 0.30** | **-0.50 ± 0.28** | +0.77 ± 0.25 | +1.18 ± 0.26 | +6.03 ± 0.31 |
+| B, heat 0.5 | +1.68 ± 0.21 | +0.76 ± 0.41 | +1.13 ± 0.37 | +1.26 ± 0.36 | +1.59 ± 0.29 | +4.20 ± 0.33 |
+| B, heat 1 | +1.84 ± 0.21 | +0.82 ± 0.38 | +1.03 ± 0.34 | +1.30 ± 0.33 | +1.92 ± 0.28 | +4.59 ± 0.32 |
+| B, heat 2 | +1.91 ± 0.20 | +0.77 ± 0.36 | +1.15 ± 0.31 | +1.19 ± 0.30 | +2.20 ± 0.27 | +4.97 ± 0.32 |
+| **B, heat 4: chosen** | **+1.94 ± 0.19** | **+0.71 ± 0.34** | **+1.19 ± 0.29** | **+1.16 ± 0.27** | **+2.28 ± 0.26** | **+5.11 ± 0.29** |
+
+Heat 4 of B against today's search on the same rivers: +1.11 ± 0.14 at the outside bot, +1.79 ± 0.21 at our own stranger, +2.36 ± 0.22 among copies, and no clear difference at the weak tables (+0.38 ± 0.40, +0.38 ± 0.34, -0.16 ± 0.29).
+
+- **Out means** 0.5 or more behind the plain file at one of the five other tables (bold). A at heat 16 falls at `amateur`, and by a hair at `formula`.
+- **The outside bot's table was read alone first, at 21:29 UTC,** because the stop asks for it. The stop didn't stop anything: heat 1 and 4 of A and heat 1, 2 and 4 of B could still reach +1.
+- **B's best heat is the largest that was tried.** A larger one could be as good and would stay nearer to the file. It isn't tried now: the rule chooses among those written down.
+- **The quick thinker's guess doesn't help A:** at heat 1 it loses 10.75 ± 1.18 at `amateur` and 7.35 ± 1.24 at `formula`. So the loss there comes from the step, not from the guess.
+- B's floor pays: heat 1 with 0.0001 wins +1.00 ± 0.09 more than today's search at the outside bot, with 1% +0.70 ± 0.06.
+- Everything: `results/choose-ab.txt`, the rows in `results/choose-ab-1.tar.xz` and `-2`, the program `programs/choose.py`.
+
+**Confirming, since 23:56 UTC:** the same setting on the held seeds, the outside bot first. C plays beside it on the same rivers, to say which of the two is better; that decides nothing in the rule. Built from this branch's engine; on 24 table numbers of the choosing seed it gives the same 845 values as the program that chose, digit for digit.
+
+**The table that decides, on fresh cards (27 December, 00:46 UTC, when it was whole): condition 1 holds.** Among five of the outside bot, seed 1,319,451, 120,000 hands, 10,452 rivers, the same for all:
+
+| | More than the plain file | More than today's search |
+| --- | --- | --- |
+| Today's river search | +0.89 ± 0.17 | |
+| **B, heat 4** | **+2.28 ± 0.15** | **+1.39 ± 0.10** (asked for: +1, and 2.8 errors above zero; it is 13) |
+| C, beside it, deciding nothing | +1.97 ± 0.13 | +1.08 ± 0.11 |
+| Today's search, told the others' true hands | +5.29 ± 0.21 | +4.40 ± 0.14 |
+
+B wins **0.31 ± 0.09 more than C** on the same rivers. C's own verdict stays as it was read on its own seed (+0.88 ± 0.10): it isn't judged a second time by these hands. A yes for B still needs the five other tables and both attackers.
 
 ## Answer 4: attackers
 
@@ -272,6 +311,12 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
 - **07:10 UTC: the attackers before the stranger.** The stranger's training was cut off after 17 of 40 minutes by a time limit of this session. It started again from the beginning at 07:20 UTC, after the attackers. No row was lost or read early.
   The figure is what the attacker wins more from five of the bot than from five of the file.
 - **Said openly:** on 310 practice rivers of another seed (1,319,467) C was no better than today's search (-0.31 ± 0.55). That is 2 errors below the choosing seed's +0.88. The confirming seed decides.
+
+- **23:28 UTC, before any of A's and B's five other tables was opened: how they are chosen and confirmed.** Choosing: `programs/choose.py`, the rule above word for word (tried on four made-up cases). It opens nothing before all six tables are whole. The outside bot's table was read at 21:29 UTC, as the stop asks for.
+  - Confirming: on the held seeds, as said at 05:09 UTC, because this is a second try. 1,319,451 the outside bot (4,000 table numbers), 1,319,452 `amateur`, 453 `formula`, 454 `learned`, 455 the stranger, 456 copies (2,000 each, the plan's size), 457 `fcpa6` (600 of 20 hands), 458 `wide-t` (800 of 10).
+    **Condition 1 is read at 2.8 errors,** everything else word for word.
+  - Order: the outside bot first, then the five others, then the attackers. If condition 1 fails at the outside bot, the answer is no and the rest isn't played. That can't make a yes easier.
+  - The seeds are used up with this. So the "one other chance" of the rule can't be played for the other way without new seeds; if it comes to that, the page asks for them.
 
 ## Checked on the way
 

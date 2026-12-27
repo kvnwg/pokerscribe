@@ -550,6 +550,33 @@ impl Council {
         known.map(|notes| notes.map_or(Moods::default(), |x| x.past.moods()))
     }
 
+    /// The kind of single people, if there is one and a trial gives it a part of its own ([`Trial::voice`]): how much louder it speaks.
+    fn louder(&self) -> Option<(usize, f64)> {
+        self.trial.voice.and_then(|part| {
+            let kind = self.options.kinds.iter().position(|k| *k == Kind::People)?;
+            Some((kind, (part / (1.0 - part) * (self.library.len() - 1) as f64).ln()))
+        })
+    }
+
+    /// Whether it may be open at `s` at all: somebody can be asked, and everybody still in has paid.
+    fn may_open(&self, s: &State, known: &Known<'_>) -> bool {
+        // Without a price it is never charged for being open, so there is nothing to find out.
+        !self.library.is_empty() && (self.trial.moves || self.options.pays.is_some()) && self.everybody_paid(s, known)
+    }
+
+    /// Whether a fixed council is open at `s`, which is [`turned`], with these notes: whether it would judge the moves there ([`Followed::judged`] after
+    /// [`Council::answer`]). It judges none here, so this is quick.
+    pub fn opens(&self, s: &State, known: &Known<'_>) -> bool {
+        let fixed = self.options.fixed.as_ref().expect("a fixed council");
+        if !self.trial.moves || !self.may_open(s, known) {
+            return false;
+        }
+        let mut followed = Followed::default();
+        self.follow(&mut followed, s, known);
+        let others = Others::at(s, self.asked_of_all(fixed, s, known)).feeling(followed.moods).louder(self.louder());
+        self.open_to_all(&others, &mut followed, known, GATE)
+    }
+
     /// Reads the moves of `s` that `followed` hasn't read yet, for [`Council::answer`] with the same notes. `s` is [`turned`], and it is our turn.
     pub fn follow(&self, followed: &mut Followed, s: &State, known: &Known<'_>) {
         followed.moods = self.moods(known);
@@ -566,21 +593,10 @@ impl Council {
     ) -> Vec<Vec<Action>> {
         let fixed = self.options.fixed.as_ref().expect("a fixed council");
         followed.judged = false;
-        if self.library.is_empty() {
+        if !self.may_open(s, known) {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
-        let file = &*self.file;
-        // Without a price it is never charged for being open, so there is nothing to find out.
-        if !self.trial.moves && self.options.pays.is_none() {
-            return asked.iter().map(|x| x.homes.clone()).collect();
-        }
-        if !self.everybody_paid(s, known) {
-            return asked.iter().map(|x| x.homes.clone()).collect();
-        }
-        let louder = self.trial.voice.and_then(|part| {
-            let kind = self.options.kinds.iter().position(|k| *k == Kind::People)?;
-            Some((kind, (part / (1.0 - part) * (self.library.len() - 1) as f64).ln()))
-        });
+        let (file, louder) = (&*self.file, self.louder());
         let others = Others::at(s, self.asked_of_all(fixed, s, known)).feeling(followed.moods).louder(louder);
         if !self.open_to_all(&others, followed, known, GATE) {
             return asked.iter().map(|x| x.homes.clone()).collect();
@@ -983,23 +999,24 @@ impl Player for Seated {
                 let library = self.council.library();
                 let notes = self.notes.entry(id).or_insert_with(|| self.council.nothing_known());
                 let moods = notes.past.moods();
+                let up = view.shown(seat).is_some();
                 self.reading.feel(seat, &moods);
                 match self.council.options.loudest {
-                    Some(loudest) => notes.add_capped(library, &self.reading, &s, view.seat(), seat, loudest),
-                    None => notes.add(library, &self.reading, &s, view.seat(), seat),
+                    Some(loudest) => notes.add_capped(library, &self.reading, &s, view.seat(), seat, up, loudest),
+                    None => notes.add(library, &self.reading, &s, view.seat(), seat, up),
                 }
-                notes.add_second([&self.reading, &self.by_second], &s, view.seat(), seat);
+                notes.add_second([&self.reading, &self.by_second], &s, view.seat(), seat, up);
                 if self.council.asks_people() {
                     notes.lived(&s, seat);
                 }
                 notes.hands += self.council.counts_hands() as u32;
                 if let Some(way) = self.council.way() {
+                    assert!(up || s.is_folded(seat) || s.active_mask().count_ones() < 2, "models are fitted only where every showdown is seen");
                     notes.fit(library, &self.council.fitted, &way, &s, view.seat(), seat, &moods);
                 }
                 if let Some((costs, _)) = costs {
-                    let shown = view.shown(seat).is_some();
                     let salt = self.council.options.fixed.as_ref().map_or(0, |x| x.salt);
-                    let gave = if shown { paid(&s, seat, self.council.file(), salt) } else { 0.0 };
+                    let gave = if up { paid(&s, seat, self.council.file(), salt) } else { 0.0 };
                     let Trial { now, own, debts, .. } = self.council.trial;
                     if now {
                         // The price once, whichever file it was for: what it counts is settled at every look.
@@ -1033,6 +1050,12 @@ impl Adviser {
     /// What it knows of each player, by [`View::player_id`].
     pub fn notes(&self) -> &HashMap<u32, Notes> {
         &self.0.notes
+    }
+
+    /// What it knows of everybody at `view`'s table, as it stands now, from its own chair.
+    pub fn frozen(&self, view: &View<'_>) -> crate::strategy::Frozen {
+        let of = |seat: usize| view.player_id(seat).filter(|_| seat != view.seat()).and_then(|id| self.notes().get(&id).cloned());
+        crate::strategy::Frozen { place: view.seat(), notes: (0..view.num_players()).map(of).collect() }
     }
 
     pub fn begin_session(&mut self, session: u64) {

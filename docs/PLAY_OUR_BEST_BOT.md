@@ -97,8 +97,8 @@ Everything has a button too. **What would our bot do here?** shows how our bot w
 | | |
 | --- | --- |
 | Before the flop | It plays from its file and from what it has seen of you, at once |
-| On the flop, the turn and the river | It works the rest of the hand out before it moves: mostly half a second to a second, 4.4 seconds at the longest in 400 hands (measured on Linux with 4 cores) |
-| Memory it uses | Up to 1.9 GB (the same measurement) |
+| On the flop, the turn and the river | It works the rest of the hand out before it moves: mostly half a second to a second, 5 seconds at the longest in 700 hands (measured on Linux with 4 cores) |
+| Memory it uses | About 2 GB, and it stops growing there (the same measurement) |
 
 To play against it without the thinking, choose **Our bot without thinking** at the table, in the list of who sits there. **What would our bot do here?** asks the bot that sits at the table.
 
