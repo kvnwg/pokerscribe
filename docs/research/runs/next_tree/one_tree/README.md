@@ -34,7 +34,9 @@
 
 **Its first minutes were as they should be** (20:15 UTC): 65,900,904,448 bytes written first (65.3 to 66.0 billion were asked for), 157,291 rounds a second (85,000 is the least), 38 to 40 seconds for a save.
 
-**A TREE AFTER `five`: A YES BY A HAIR, TOO SMALL FOR AN EXAM (both pairs read once, 09:39 UTC, 27 December, $0). NOTHING TO DECIDE, AND THIS MACHINE IS FREE AGAIN (4 cores, 15 GB).** [`../after_five/README.md`](../after_five/README.md)
+**THIS MACHINE PLAYS SET 2 OF THE LONG PRACTICE SINCE 11:51 UTC, 27 DECEMBER** (`LONG.md` on claude/shared-tree-1, $0, about 7 hours). Its rows come unread to `../../shared_tree/lines/long-2/`, and nobody opens one here.
+
+**A TREE AFTER `five`: A YES BY A HAIR, TOO SMALL FOR AN EXAM (both pairs read once, 09:39 UTC, 27 December, $0). NOTHING TO DECIDE.** [`../after_five/README.md`](../after_five/README.md)
 
 - **What it is:** `five` with five bet sizes instead of three on the turn and river in pots of two, 19% more places. More sizes in pots of three or more would make the tree two to four times as large and hardly help.
 - **What came out, two pairs of trainings that agree:** +0.52 ± 0.17 at the weak tables, -0.28 ± 0.15 among strangers. By the rule it goes on the waiting list (`late-tree`, there on this branch).
