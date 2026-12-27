@@ -1,6 +1,6 @@
 # One longer full-size training of `five`'s tree: the plan
 
-**STATE: APPROVED BY THE OWNER WITH ITS CAP (27 December, 21:05 UTC). The lab's word on holes is there: HELPS, provisional (22:40 UTC). As far as this page knows (22:42 UTC) it now waits only for his Mac on its charger.** The independent review found nothing that stops the launch and is answered (part 4). The dry run passed once more at 21:34 UTC, with the tighter early stops. **The direct test says yes** ([`DIRECT.md`](DIRECT.md), 21:37 UTC): +0.58 ± 0.08 over `five` among strangers is what it leads us to expect, chance 0.66 in the exam. Nothing is launched.
+**STATE: RUNNING. The manager made the machine on 27 December at 22:43 UTC, with the owner's yes and the cap of $17.00.** The lab's word on holes is HELPS, provisional (22:40 UTC). After the run: the fifth exam, and after its yes the check for holes ([`holes/PLAN.md`](holes/PLAN.md)). The independent review found nothing that stops the launch and is answered (part 4). The dry run passed once more at 21:34 UTC, with the tighter early stops. **The direct test says yes** ([`DIRECT.md`](DIRECT.md), 21:37 UTC): +0.58 ± 0.08 over `five` among strangers is what it leads us to expect, chance 0.66 in the exam.
 
 **THE CANDIDATE (the manager's choice of 20:48 UTC): four times as long with finer cards, `four-flopturn`, cap $17.00.** It is the row in `form.json`. Twice as long, eight times and 200 groups are out.
 
@@ -149,7 +149,7 @@ The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only)
 | --- | --- | --- | --- |
 | 1. The rented exam: the new file alone and with the council, against `five` | c4a-highcpu-64 | about $4 | **$4.50** |
 | 2. After its yes, the check for holes: 200 groups | c4a-standard-64 | $2.43 for `five` | **$5.00** |
-| The same with finer cards | c4a-highmem-64 | about $6.20 | **$10.50,** so it gets a review too |
+| The same with finer cards ([`holes/PLAN.md`](holes/PLAN.md)) | c4a-highmem-64 | about $7.15 | **$10.50,** so it gets a review too |
 | 3. Its own mend for very big raises | a free machine, 4 cores | 1 to 2.5 hours | $0 |
 | 4. The exam of the whole bot with the thinking, mends in on both sides | free machines, about 590 core hours | about 13 hours on 16 | $0 |
 

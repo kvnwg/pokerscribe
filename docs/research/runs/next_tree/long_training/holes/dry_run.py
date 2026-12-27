@@ -80,6 +80,7 @@ class DryRun(base.DryRun):
         self.report["the step"] = kit.holes(down, "a dry run")
         prepare.job(self.folder)
         prepare.PRICE = kit.HOUR
+        self.report["job"] = prepare.NAME
         self.report["price"] = prepare.price().splitlines()
 
     def config(self) -> str:

@@ -195,10 +195,10 @@ def test_the_check_for_holes_is_a_whole_job_that_fits_its_cap(after, tmp_path):
     assert abs(s.price_per_hour - after.HOUR) < 0.01 and after.START + step["limit"] + 3 <= buys and step["expects"] < step["minutes"] < step["limit"]
     assert 60 <= buys - after.START - step["minutes"] <= 70        # an hour in which a Spot stop can be repaired
     (tmp_path / "after-br6.json").write_text(json.dumps({"state": "done", "tries": 1, "seconds": 9000}))
-    for won, word in ((6.18, "No hole"), (6.19, "A HOLE")):
+    for won, word in ((6.18, "No hole"), (6.19, "A HOLE"), (-1.1, "But BR6 loses to it")):
         (tmp_path / "after-br6--answer.jsonl").write_text(json.dumps({"iterations": 14265000000, "train_seconds": 9000.0, "value": {"bb_per_100": won, "std_err": 0.5, "by_seat": [(i, 1.0, 5) for i in range(6)]}}))
         page = P.result(str(tmp_path))
-        assert word in page and "+5.55 ± 0.54 from `five`" in page and "the button +0.0 (+29.7)" in page
+        assert word in page and ("But BR6 loses" in page) == (won < 0) and "+5.55 ± 0.54 from `five`" in page and "the button +0.0 (+29.7)" in page
 
 
 def test_no_check_for_holes_without_a_passed_exam_or_for_another_file(after, tmp_path):
