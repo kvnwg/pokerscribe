@@ -261,14 +261,17 @@ at the flop is looked at once in 20 times and then counts 20 times. When such a 
 - **Twice as fast in thinking:** the two bots play the same flop and turn, so each is solved once for both (`forks --share 1`). A counted session came out the same digit for digit with it and without. 100 pairs of play-outs in place of 300: they are 2 to 5% of the noise.
 - **The split by whether the council was open is in the same rows** (`--open 1`).
 - Seed 1,319,477: `formula` sessions 30,000 to 30,303, `amateur` 10,000 to 10,607, `learned` 20,000 to 20,151, 300 hands each, in 38 blocks of about 17 minutes (`programs/blocks.sh`). Expected error on the mean: 0.15 to 0.17.
-- **Read once: when it is whole, or at 12:10 UTC with the sessions that are there then,** whichever comes first (`every.py again whole` or `so-far`). The hour is fixed now, whatever the spread is, because the next exam's settings are fixed at 12:30 UTC.
+- **Read once: when all 38 blocks are there, or at 13:00 UTC with the whole blocks that are there then,** whichever comes first (`every.py again whole` or `so-far`). The hour is fixed whatever the spread is. **Changed at 09:53 UTC, before anybody had seen a row (the manager's word):** it was 12:10 UTC, and the
+  helpers started 45 minutes later than planned. "Whole blocks only" is new too.
+- **Beside the rule's figure, deciding nothing (the manager's word, 09:53 UTC):** the split open and shut for each kind, and one line for "B while the council is shut, today's rule with the council's guess (`hands=posterior@river`) while it is open", as far as the rows allow it: they give the shut part. What the guess wins where it is open
+  isn't in them.
 
 | Machine | Its blocks, in this order (skip what another machine has pushed) |
 | --- | --- |
 | this one | 0, 1, 2, ... |
-| `pluribus-yardstick-1` (free since 08:55 UTC) | 37, 36, 35, ... |
-| `quick-bot-1`, if the manager takes it off `wide-t` | 19, 20, 21, ... |
-| `cheaper-safety-1`, if the manager takes it off `fcpa6` | 18, 17, 16, ... |
+| `pluribus-yardstick-1` | 37, 36, 35, ... |
+| `quick-bot-1` | 18, 19, 20, ... |
+| `cheaper-safety-1` | 17, 16, 15, ... |
 
 ### Could the council's notes choose the river's rule? (thought through on 27 December, nothing built, nothing measured)
 

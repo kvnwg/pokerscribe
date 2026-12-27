@@ -126,10 +126,12 @@ def test_the_split_adds_up_and_refuses_another_game(tmp_path, capsys):
 
 def test_the_weak_tables_again(tmp_path, capsys, monkeypatch):
     monkeypatch.setattr(every, "AGAIN", {"formula": range(30000, 30060), "amateur": range(10000, 10060), "learned": range(20000, 20060)})
+    monkeypatch.setattr(every, "BLOCK", dict.fromkeys(every.WEAK, 5))
     for t in every.WEAK:
         play(tmp_path / "old", t, -50)  # the first rows lie beside and don't count
         play(tmp_path / "new", t, -5, 50, first=every.AGAIN[t][0])
-    for file in (tmp_path / "new").iterdir():
+    play(tmp_path / "more", "formula", 99, 5, first=30050)  # half a block, without the other two kinds
+    for file in [*(tmp_path / "new").iterdir(), *(tmp_path / "more").iterdir()]:
         rows = [json.loads(x) for x in file.read_text().splitlines()]
         for r in rows:
             r["arms"][0]["open"] = r["arms"][0]["ways"][2] / 5
@@ -140,6 +142,7 @@ def test_the_weak_tables_again(tmp_path, capsys, monkeypatch):
     every.main("again", "so-far", str(tmp_path))
     out = capsys.readouterr().out
     assert "\nNO\n" in out and "formula: 50 of 60" in out
-    figures = out.strip().splitlines()[-1].replace(",", "").split()
+    assert "10 of 12 blocks" in out
+    figures = out.strip().splitlines()[-2].replace(",", "").split()
     whole, opened = (float(figures[figures.index(w) + 1]) for w in ("all", "open"))
     assert -7 < whole < -3 and abs(opened - whole / 5) < 0.02

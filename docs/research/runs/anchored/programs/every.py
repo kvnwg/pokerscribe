@@ -17,6 +17,7 @@ import sys
 COUNT = {"outside": 14000, "formula": 350, "amateur": 450, "learned": 120, "fcpa6": 800, "wide-t": 400}  # the sessions that count, from 0 on
 HANDS = {"outside": 20, "formula": 300, "amateur": 300, "learned": 300, "fcpa6": 20, "wide-t": 10}
 AGAIN = {"formula": range(30000, 30304), "amateur": range(10000, 10608), "learned": range(20000, 20152)}  # the weak tables again: seed 1,319,477, no hand worth more than five
+BLOCK = {"formula": 8, "amateur": 16, "learned": 4}  # sessions of each in a block
 WEAK, ATTACKERS = ("formula", "amateur", "learned"), ("fcpa6", "wide-t")
 ARMS = {"every": 0, "river": 1, "d": 2}  # in an attacker's row; since `every` is out also `river` and `d` alone, so they are counted from the end
 
@@ -112,11 +113,13 @@ PARTS = {"in all": count, "open": lambda a: a["open"], "shut": lambda a: count(a
 
 
 def again(how, *folders):
-    """Line 2 on the new rows. `so-far`: with the sessions that are there when the time is up, for each kind."""
-    tables = {}
+    """Line 2 on the new rows. `so-far`: with the whole blocks (blocks.sh) that are there when the time is up."""
+    seen = {t: sessions(t, folders) for t in WEAK}
+    block = {t: [AGAIN[t][i * n:(i + 1) * n] for i in range(len(AGAIN[t]) // n)] for t, n in BLOCK.items()}
+    there = [i for i in range(len(block["formula"])) if all(n in seen[t] for t in WEAK for n in block[t][i])]
+    print(f"{len(there)} of {len(block['formula'])} blocks are whole: {there}")
+    tables = {t: [seen[t][n] for i in there for n in block[t][i]] for t in WEAK}
     for t in WEAK:
-        seen = sessions(t, folders)
-        tables[t] = [seen[n] for n in AGAIN[t] if n in seen]
         print(f"{t}: {len(tables[t])} of {len(AGAIN[t])} sessions")
     assert how in ("whole", "so-far"), __doc__
     if any(len(tables[t]) < (len(AGAIN[t]) if how == "whole" else 40) for t in WEAK):
@@ -128,6 +131,8 @@ def again(how, *folders):
     for i, t in enumerate(WEAK):
         print(f"{t:8} " + ", ".join(f"{p} {f[i][0]:+.2f} ± {f[i][1]:.2f}" for p, f in figures.items()))
     print("the mean " + ", ".join("{} {:+.2f} ± {:.2f}".format(p, *of_three(f)) for p, f in figures.items()))
+    m, e = of_three(figures["shut"])
+    print(f"B while the council is shut, today's rule while it is open, against today's best bot: {m:+.2f} ± {e:.2f} (z {m / e:+.1f}), without what the council's guess wins where it is open")
 
 
 def split(weak, again):
