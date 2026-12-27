@@ -11,10 +11,14 @@ both are asked at every decision, and only the moves in which they differ are pr
 base     whose place it wants to take: `five` with D's thinking if that one has passed its exam, `big-tree` with D's thinking if it hasn't
 guess    the council's guess of the others' hands, on the last card alone (runs/council_guess)
 leaning  the search that pays for leaving the book (runs/anchored, B at heat 4): no, river, or every (flop, turn and river)
-mend     `five`'s own mend for very big raises before the flop (runs/preflop_search, part 8). Its file has to lie on every machine then, and its sha256 is asked for: mend=SHA256
+mend     `five`'s own mend for very big raises before the flop (runs/preflop_search, part 8): no, new:SHA256 (the new version alone has it, so the exam judges it too), or both:SHA256 (both bots
+         have it: its own test has judged it, and the exam judges the other parts). Its file has to lie on every machine then. What the council does with it where it is open follows
+         after an &, if that has passed its own test and is in the engine (preflop_search, part 9): 'mend=both:SHA256&patch-open=plain'
 """
 import json
+import math
 import os
+import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -27,9 +31,11 @@ WAS = {"five": "FIVE", "big-tree": "D"}         # the exam whose rows say what D
 GUESS, HEAT = "posterior@river", "&anchor=4&floor=0.0001"
 # Hands a table and test (amateur twice as many), by what is in the new version (../NEXT.md, "The sizes"). The guess speaks on last cards where the council is open, so almost only at the weak
 # tables; the leaning search moves everywhere.
-HANDS = {"no": {"strong": 50_000, "weak": 400_000, "alone": 50_000}, "river": {"strong": 200_000, "weak": 200_000, "alone": 50_000}, "every": {"strong": 200_000, "weak": 200_000, "alone": 50_000}}
+HANDS = {"no": {"strong": 50_000, "weak": 200_000, "alone": 50_000}, "river": {"strong": 200_000, "weak": 200_000, "alone": 50_000}, "every": {"strong": 200_000, "weak": 200_000, "alone": 50_000}}
 # What distance("D") says of D's counted rows (`big-tree`, 26 December 2026; ../RESULTS_D.md prints the same). The rows themselves are too many for the main branch.
 OF_D = {"strong": [4.0605, 0.1457], "strangers": [3.463, 0.1677], "formula": [0.0925, 0.5479], "amateur": [2.4569, 0.5494], "learned": [1.4338, 0.6261]}
+# What `five`'s mend did in its own test (27 December 2026, 04:41 UTC; at the weak tables under the council). If both bots have it, it stands between today's best and the fixed file, and only there.
+OF_MEND = {"formula": [-0.22, 0.21], "amateur": [-0.87, 0.32], "learned": [-1.03, 0.28]}
 WITHOUT = "today's file with the council and without search"
 
 
@@ -78,16 +84,23 @@ def chosen(cfg, base, guess, leaning, mend, known=None, apart=None):
         sys.exit("the mend is five's own: `big-tree` has had one since 26 December")
     if not cfg["open"]:
         sys.exit("the choice is made already: git checkout settings-NEXT.json first")
-    if guess == "no" and leaning == "no" and mend == "no":
+    who, _, sha = mend.partition(":")
+    sha, more, words = sha.partition("&")
+    if more and not re.fullmatch(r"patch-open=plain(&patch-pays=\d+(\.\d+)?)?", words):
+        sys.exit("after the mend's sha256: &patch-open=plain, or &patch-open=plain&patch-pays=X")
+    if mend != "no" and (who not in ("new", "both") or len(sha) != 64 or set(sha) - set("0123456789abcdef")):
+        sys.exit("mend=no, new:SHA256 or both:SHA256, the sha256 of its file")
+    if guess == "no" and leaning == "no" and who != "new":
         sys.exit("no part is left, so there is no new version and no exam")
-    if mend != "no" and (len(mend) != 64 or set(mend) - set("0123456789abcdef")):
-        sys.exit("mend=no, or the sha256 of its file")
     old = cfg["searchers"]["D"]["search"]
     new = {**{k: v for k, v in cfg["searchers"]["N"].items() if k != "guess"}, "search": words_of(old, leaning), "hands": HANDS[leaning], **({"guess": GUESS} if guess == "yes" else {})}
-    out = {**cfg, "choice": {"base": base, "guess": guess, "leaning": leaning, "mend": "no" if mend == "no" else "yes"}, "file": base, "searchers": {**cfg["searchers"], "N": new},
-           "strong": ["copies" if base == "big-tree" else "big-tree", *cfg["strong"][1:]], "patch": None if mend == "no" else "candidate",
-           "files": {**cfg["files"], "patch": {**cfg["files"]["patch"], "sha256": None if mend == "no" else mend}},
-           "known": {**{k: cfg["known"][k] for k in ("about", "read")}, **(known or over_the_fixed_file(base))},
+    known = known or over_the_fixed_file(base)
+    if who == "both":
+        known = {**known, **{x: [round(known[x][0] + m, 4), round(math.hypot(known[x][1], e), 4)] for x, (m, e) in OF_MEND.items()}}
+    out = {**cfg, "choice": {"base": base, "guess": guess, "leaning": leaning, "mend": who}, "file": base, "searchers": {**cfg["searchers"], "N": new},
+           "strong": ["copies" if base == "big-tree" else "big-tree", *cfg["strong"][1:]], "patch": {"no": None, "new": "candidate", "both": "everybody"}[who],
+           "files": {**cfg["files"], "patch": {**cfg["files"]["patch"], "sha256": sha or None}}, "patch words": more + words,
+           "known": {**{k: cfg["known"][k] for k in ("about", "read")}, **known},
            "today's best over the bot without search": {"about": cfg["today's best over the bot without search"]["about"], **(apart or (OF_D if base == "big-tree" else distance("FIVE")))}, "open": [],
            "tries before": [*cfg["tries before"], "`five`, a new file, with `D`'s thinking, 27 December 2026: " + ("passed, held against `D` on `big-tree`" if base == "five" else "not adopted") + " (FIVE.md)"]}
     out["again"] = [f"{out['strong'][0]}-1", "formula-1"]
@@ -124,12 +137,17 @@ def judged(cfg, figs):
     if figs["check-direct"].z < K.CLEAR or abs(figs["check-direct apart"].z) >= 3:
         sick.append(f"check-direct: in one chair today's best wins {figs['check-direct']} more than without its thinking, by two counts {figs['check-direct by two counts']}, {figs['check-direct apart']} apart")
     fails = K.broken(cfg, figs, out, each=each)
-    for a, f, against in (("fcpa6", figs["fcpa6"], "the plain file"), ("wide-t", figs["wide-t"], "the plain file"), ("wide-t", figs["wide-t"] + known["wide-t"], "the fixed file")):
+    for a, f, against in (("fcpa6", figs["fcpa6"], fcpa6_from(cfg)), ("wide-t", figs["wide-t"], "the plain file"), ("wide-t", figs["wide-t"] + known["wide-t"], "the fixed file")):
         if K.too_much(cfg, a, f):
             fails.append(f"{a}: he wins {f} more than from {against}, the limit is {lim[a]:g}, error included")
     wins = K.clear_wins(cfg, out)
     said = "the exam says nothing" if sick else "don't adopt" if fails or not wins else "passes: adopted on the owner's word"
     return said, sick + fails + ([f"a clear win against {w}, in both tests" for w in wins] or ["no clear win over today's best"]), out, bare
+
+
+def fcpa6_from(cfg):
+    """Without the council, who says nothing against an attacker."""
+    return "the file with its mend" if K.patched(cfg) == "everybody" else "the plain file"
 
 
 def by_street(cfg, figs, tables):
@@ -140,7 +158,7 @@ def by_street(cfg, figs, tables):
 def parts_in(cfg):
     c = cfg["choice"]
     return [words for has, words in ((c["guess"] == "yes", "the council's guess of the others' hands on the last card"), (c["leaning"] == "river", "the leaning search on the last card"),
-            (c["leaning"] == "every", "the leaning search on the flop, the turn and the last card"), (c["mend"] == "yes", "a mend of its own for very big raises before the flop")) if has]
+            (c["leaning"] == "every", "the leaning search on the flop, the turn and the last card"), (c["mend"] == "new", "a mend of its own for very big raises before the flop")) if has]
 
 
 def read(cfg, got, by):
@@ -155,7 +173,7 @@ def read(cfg, got, by):
     stands = (["nobody has looked for hidden holes in this bot"] * (K.found(cfg, "hole finder")[0] is None) + K.beside_it(cfg)) if said.startswith("passes") else []
     word = f"passes the tables and the attackers, BUT NOT TO BE ADOPTED YET: {', and '.join(stands)}" if stands else said
     hands = lambda n: f"{all_[n]['sessions'] * all_[n]['hands']:,}"
-    lines = top + [f"# The exam of the next version: {word}", "", f"Today's best is `{cfg['file']}` with the council and `D`'s thinking. The new version is the same with {', and '.join(parts_in(cfg))}.", "", *K.played_from(cfg, got)]
+    lines = top + [f"# The exam of the next version: {word}", "", f"Today's best is `{cfg['file']}` with the council{', its mend for very big raises' if cfg['choice']['mend'] == 'both' else ''} and `D`'s thinking. The new version is the same with {', and '.join(parts_in(cfg))}.", "", *K.played_from(cfg, got)]
     lines += [f"Written into the settings after the first hand: \"{k}\" ({x})." for k, x in by.items()] + [""] * bool(by)
     lines += [f"Try number {len(cfg['tries before']) + 1} of a bot that thinks. Before it: {'; '.join(cfg['tries before'])}.", "", "Why this verdict:", "", *[f"- {w}" for w in why], ""]
     lines += [*[x.replace("our best file without", "today's file without") for x in K.holes(cfg, figs)], "", *people(cfg, figs), ""]
@@ -173,7 +191,7 @@ def read(cfg, got, by):
     lines += ["", "What one strong file wins more when it sits alone among five of the new version (less is better), and what the attackers win more:", "", "| | More than from today's best | More than from the bot without search | Limit, error included |",
               "| --- " * 4 + "|", *[f"| {x} | {out['alone-' + x]} | {K.average([figs[f'plain alone-{x}-{t}'] for t in (1, 2)])} | |" for x in cfg["strong"]],
               *[f"| **{words}** | **{out[k]}** | {bare[k]} | {cfg['limits']['alone']:g} |" for k, words in (("alone", "All of them"), ("alone strangers", "The strangers alone"))],
-              f"| fcpa6 ({hands('fcpa6')} hands) | | {figs['fcpa6']}, more than from the plain file | {cfg['limits']['fcpa6']:g} |",
+              f"| fcpa6 ({hands('fcpa6')} hands) | | {figs['fcpa6']}, more than from {fcpa6_from(cfg)} | {cfg['limits']['fcpa6']:g} |",
               f"| wide-T ({hands('wide-t')} hands) | | {figs['wide-t']}, more than from the plain file; {figs['wide-t'] + K.known(cfg)['wide-t']}, more than from the fixed file | {cfg['limits']['wide-t']:g} |"]
     lines += ["", "The exam's look at itself: " + ", ".join(f"{c} {figs[c]} (chips {figs[c + ' chips']})" for c in ("check-bad", "check-strong", "check-weak")) + ".",
               f"The count in one chair beside the two counts of before, on what `D`'s thinking adds to the file at {cfg['direct']['checked at']}: {figs['check-direct']} and {figs['check-direct by two counts']}, {figs['check-direct apart']} apart."]

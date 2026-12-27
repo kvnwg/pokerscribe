@@ -200,7 +200,7 @@ def command(cfg, part, first, count, seeds, program, threads):
     file, t = at(mine_), part["table"]
     who = patched(cfg)
     patch = patch_name(cfg, mine_) if who else None
-    on = lambda has: f"&patch={patch}" if has else ""
+    on = lambda has: f"&patch={patch}{cfg.get('patch words', '')}" if has else ""      # e.g. &patch-open=plain: what the council does with it where it is open
 
     def council(has, more=""):
         """The council on our file, with the patch or without."""

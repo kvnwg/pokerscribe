@@ -55,7 +55,7 @@ def test_the_table_in_the_folder_is_the_one_that_the_program_deals(cfg):
     assert dealt == json.loads(json.dumps(D.table(cfg)))
 
 
-@pytest.mark.parametrize("base, guess, leaning, mend", [("five", "yes", "no", "no"), ("five", "yes", "river", "a" * 64), ("five", "no", "every", "no"), ("big-tree", "yes", "no", "no"), ("big-tree", "yes", "every", "no")])
+@pytest.mark.parametrize("base, guess, leaning, mend", [("five", "yes", "no", "no"), ("five", "yes", "river", "new:" + "a" * 64), ("five", "yes", "no", "both:" + "a" * 64), ("five", "no", "every", "no"), ("big-tree", "yes", "no", "no"), ("big-tree", "yes", "every", "no")])
 def test_every_choice_can_be_dealt_out_at_once(raw, base, guess, leaning, mend):
     cfg = V.chosen(raw, base, guess, leaning, mend, **MADE_UP)
     dealt = D.table(cfg)

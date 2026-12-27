@@ -175,15 +175,36 @@ def test_every_choice_is_words_in_the_settings_alone(raw, base, guess, leaning, 
 
 def test_the_mend_sits_in_the_new_version_alone(raw, tmp_path, monkeypatch):
     sha = "ab" * 32
-    cfg = K.chosen(N.chosen(raw, "five", "no", "no", sha, KNOWN, APART))
+    cfg = K.chosen(N.chosen(raw, "five", "no", "no", "new:" + sha, KNOWN, APART))
     new, old = arms(cfg)["more"].removeprefix("more:").split(" than ")
     mend = os.path.expanduser("~/bots/five/big.patch") + "?from=1.6"
     assert new.count(mend) == 2 and "patch" not in old and f"|over:{D_}&known=0.01@patched:blueprint:" in new
     assert all("patch" in K.needs(cfg, p) for p in K.parts(cfg).values() if p["kind"] != "check") and cfg["files"]["patch"]["sha256"] == sha
     assert "patch" not in arms(cfg, "alone")["council"]
-    for wrong in ({"base": "big-tree", "mend": sha}, {"mend": "yes"}, {"leaning": "flop"}, {"base": "r-plus"}, {"guess": "maybe"}):
+    for wrong in ({"base": "big-tree", "mend": "new:" + sha}, {"mend": "yes"}, {"mend": sha}, {"mend": "both:" + sha, "guess": "no"}, {"leaning": "flop"}, {"base": "r-plus"}, {"guess": "maybe"}):
         with pytest.raises(SystemExit):
             N.chosen(raw, **{"base": "five", "guess": "yes", "leaning": "no", "mend": "no", **wrong}, known=KNOWN, apart=APART)
+
+
+def test_both_bots_can_have_the_mend(raw):
+    """Then the exam judges the other parts alone, and what the mend costs at the weak tables stands between today's best and the fixed file."""
+    sha = "b" * 64
+    cfg = N.chosen(raw, "five", "yes", "no", "both:" + sha, known=KNOWN, apart=APART)
+    two = N.names(cfg)
+    assert all(x.count("big.patch?from=1.6") == 2 for x in two.values()) and two["the new version"].replace("hands=posterior@river:", "") == two["today's best"]
+    assert cfg["patch"] == "everybody" and cfg["files"]["patch"]["sha256"] == sha and all(K.needs(cfg, x)[-1] == "patch" for x in K.parts(cfg).values() if x["kind"] != "check")
+    for x, (mean, se) in N.OF_MEND.items():
+        assert cfg["known"][x] == [round(KNOWN[x][0] + mean, 4), round((KNOWN[x][1] ** 2 + se ** 2) ** 0.5, 4)]
+    assert cfg["known"]["strong"] == KNOWN["strong"]
+    ready = {**cfg, **CLEARED}
+    text = page(ready, GOOD)
+    assert word(text) == "passes: adopted on the owner's word" and "its mend for very big raises and `D`'s thinking" in text and "more than from the file with its mend" in text
+    assert "a mend of its own" not in text
+    # What the council does with it where it is open is a word more, in both.
+    more = N.names(N.chosen(raw, "five", "yes", "no", f"both:{sha}&patch-open=plain&patch-pays=2", known=KNOWN, apart=APART))
+    assert all(x.count("big.patch?from=1.6&patch-open=plain&patch-pays=2&kinds=") == 1 and x.count("patch-open") == 1 for x in more.values())
+    with pytest.raises(SystemExit):
+        N.chosen(raw, "five", "yes", "no", f"both:{sha}&patch-open=yes", known=KNOWN, apart=APART)
 
 
 def test_the_parts_are_the_ones_that_sat_their_own_tests(raw):

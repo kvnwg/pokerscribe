@@ -1,6 +1,6 @@
 # The exam after `five`'s: today's best bot with every small part that has passed its own test
 
-**Status, 27 December 2026, 04:15 UTC: being prepared, nothing counted is played.** The kit, its reader, the deal and their tests are written. **The sizes and chances below are too good: practice hands show that this ruler can't see the guess** ([why](#the-ruler-is-too-coarse-for-last-cards)). A finer one is being built from a program that we have. $0. It starts only by the manager's word.
+**Status, 27 December 2026, 05:40 UTC: being prepared, nothing counted is played.** The kit, its reader, the deal, the finer ruler and their tests are written. $0. It starts only by the manager's word.
 
 **Like you're five.** Our best bot gets a few small improvements. Each one passed a little test of its own. This exam asks: with all of them in at once, is the bot really better, and does nothing break? The improvements are small, so we don't let two bots play side by side and compare their money. We put both in one chair and look only at the moments where they disagree.
 
@@ -8,16 +8,16 @@
 
 **Who:** the winner of `five`'s exam, plus each part below that has passed by then. If `five` fails, the same on `big-tree` with `D`'s thinking. **Against:** today's best at that moment, which is the same bot without the parts.
 
-| Part | In the settings | Its own test | State, 03:30 UTC |
+| Part | In the settings | Its own test | State, 05:30 UTC |
 | --- | --- | --- | --- |
 | **The council's guess** of the others' hands, on the last card | `guess=yes` | +0.24 ± 0.03 at five weak kinds (about +0.13 ± 0.04 at the exam's three), +0.00 ± 0.03 among strong strangers | **Passed, its safety test too** (`claude/cheaper-safety-1`, 03:11 UTC) |
 | **`B`, the leaning search,** on the last card or on every street | `leaning=river` or `every` | +0.31 ± 0.09 over today's rule at the outside bot | **Off until it holds against today's best** under the council: no weak kind 2 errors behind, no attacker wins more (the manager, 03:21 UTC). Playing at `claude/anchored-1`. [Why](#a-question-before-b-goes-in-it-may-lose-at-the-weak-tables) |
-| **`five`'s own mend** for very big raises | `mend=SHA256` | `big-tree`'s was worth +0.11 ± 0.03 among the outside bot | About 05:00 UTC (`claude/trainer-average-1`). If its file can't leave that machine: `mend=no` |
+| **`five`'s own mend** for very big raises | `mend=both:SHA256` or `new:SHA256` | A learner of a million hands wins 31 ± 13 from `five` with it, 115 ± 8 without. **Under the council it costs** 0.22 ± 0.21, 0.87 ± 0.32 and 1.03 ± 0.28 at the weak tables | **Passed** (`claude/trainer-average-1`, 04:41 UTC). Its file lies on that machine alone. [Who should have it?](#the-mend-belongs-in-both-bots-or-in-neither) |
 
 **On the day no code changes:** one command writes the choice and everything that follows from it, a second deals the parts out, and both files are one commit:
 
 ```text
-python3 docs/research/runs/exam/thinker/kit/next_version.py choose base=five guess=yes leaning=no mend=no
+python3 docs/research/runs/exam/thinker/kit/next_version.py choose base=five guess=yes leaning=no mend=no          # or mend=both:SHA256
 python3 docs/research/runs/exam/thinker/kit/deal_next.py
 ```
 
@@ -32,6 +32,7 @@ The owner's nine lines for bots that think (`PLAN.md`, "The rule") stand as they
 ## How the lead is measured: both in one chair
 
 - **At each hand's start a coin says which of the two plays.** Both are asked at every decision and both keep their notes. Only where they differ is the move priced, by playing the hand on. Where they agree nothing is counted, so there is no luck in it.
+- **A last card of two players is worked out whole,** over every hand of both, as the guess's and `B`'s own tests did ([why](#why-last-cards-are-worked-out-whole)). Everything before it, and last cards of three and more, are priced by playing on, as before.
 - **The exam tests this new ruler on itself** (`check-direct`): it measures something that is there for certain, `D`'s thinking over no thinking, in one chair and beside it by the two counts of before. Both have to agree within 3 errors, and the first has to see it. If not, the exam says nothing.
 - **Not in one chair:** the other seating (one strong file among five of ours) and the attackers. The engine can't do it there, so they are counted as before.
 
@@ -39,40 +40,73 @@ The owner's nine lines for bots that think (`PLAN.md`, "The rule") stand as they
 
 `python3 next_sizes.py`, 10,000 made-up exams a cell. In brackets: how often there is a clear win among strong files / at the weak tables / how often no limit breaks.
 
-**Provisional until this morning's practice hands are in:** they say how far one hand is off when both bots sit in one chair, and how many seconds it takes.
+**The guess alone, whoever has the mend as long as both have it or neither.** 50,000 hands a test at each strong table and in the other seating; at the weak ones:
 
-**`B` is off for now** (the manager, 03:21 UTC). So the first table is the one that counts: 50,000 hands at each strong table, 400,000 at each weak one (`amateur` twice as many), 50,000 in the other seating, about 15 hours on 16 machines.
+| Hands at each weak table (`amateur` twice) | Error of one test there | Worth what its test said (+0.13) | Only as sure as that test is | Half of it | Nothing | On 16 machines |
+| --- | --- | --- | --- | --- | --- | --- |
+| 100,000 | 0.036 | 78 | 69 | 7 | 0 | 6 hours |
+| **200,000, as planned** | **0.025** | **98** (0 / 100 / 98) | **89** (1 / 91 / 98) | 31 (0 / 32 / 98) | 0 | **8.5 hours, dealt** |
+| 400,000 | 0.018 | 98 | 96 | 79 | 0 | about 12 hours |
 
-| In the new version | Worth what the tests said | Only as sure as those tests are | Half of it | Nothing |
-| --- | --- | --- | --- | --- |
-| **The guess alone** | 57 (0 / 66 / 87) | **52** (1 / 59 / 87) | 4 (0 / 5 / 86) | 0 |
-| The mend alone | 56 (6 / 60 / 91) | **54** (8 / 56 / 91) | 3 (0 / 4 / 89) | 0 |
-| **The guess and the mend** | 89 (5 / 97 / 92) | **82** (7 / 88 / 92) | 17 (0 / 19 / 89) | 0 |
+- **So the exam is worth playing for the guess alone: about 9 chances in 10.** The bar was one in two. But it is a small thing: +0.13 bb/100 at the weak tables and nothing among strong files.
+- **Among strong files the guess does almost nothing,** because the council is rarely open there. 50,000 hands are enough to hold the limits.
+- **The other seating is calm:** in 1,800 practice hands with five of each, the two bots differed by exactly nothing.
+- **400,000 hands** would buy 7 chances in 100 for 4 more hours on sixteen machines. I left it at 200,000. One number in `next_version.py` (`HANDS`) changes it.
 
-- **The guess alone is a coin toss.** It is worth +0.13 at the exam's three weak kinds, and the error of one test is 0.04. For 8 times in 10 it would take about +0.15 there.
-- **With the mend it is worth playing, if `five`'s mend is as good as `big-tree`'s was.** `five`'s own isn't measured yet. Under the council `big-tree`'s even looked a little behind at `amateur` (-0.60 ± 0.48). If it brings nothing at the weak tables (under about +0.03), this is a coin toss again.
-- **If only the guess passes, something has to come with it:** at least +0.05 at the weak tables, or about +0.2 among strong files, strangers included. `B` would be such a thing if it holds against today's best.
-- **Why the weak tables get the hands:** the guess speaks only on last cards where the council is open. Among strong files it almost never moves, so 50,000 hands are enough to hold the limits there.
-- **One no in ten is only luck in the other seating.** 100,000 hands there would turn 82 into 87 and cost two more hours. The practice says whether that is needed: both bots play the same cards there, and that may take most of the luck out by itself.
-
-**If `B` comes in,** the sizes change with the choice, by the same command: 200,000 hands at every strong and weak table, about 13 hours.
+**If `B` comes in,** the same command changes the sizes: 200,000 hands at every strong and weak table, about 11 hours. `B` on every street hasn't been measured with this ruler, so for that the figures are a guess.
 
 | In the new version | Worth what the tests said | Only as sure as those tests are | Half of it | Nothing |
 | --- | --- | --- | --- | --- |
-| The guess and `B`, if `B` is worth +0.31 everywhere | 93 (69 / 83 / 99) | **92** | 12 | 0 |
-| All three, `B` worth +0.31 everywhere | 99 (92 / 94 / 99) | **98** | 25 | 0 |
-| The guess and `B`, if it loses at the weak tables as feared below | 3 (3 / 0 / 95) | **16** | 3 | 0 |
+| The guess and `B`, if `B` is worth +0.31 everywhere | 99 | **99** | 64 | 0 |
+| The guess and `B`, if it loses at the weak tables as feared below | 3 | **25** | 3 | 0 |
 
 **A bot that is no better never got a yes, in 10,000 tries of each.**
 
-## The ruler is too coarse for last cards
+## The mend belongs in both bots, or in neither
 
-**Found on practice hands, 27 December, 04:00 UTC** (2,400 hands at `amateur`, the guess alone in the new version; only the spread was read). One hand is off by about 2.6 big blinds, where the table above counted with 0.5. **One big pot on one last card makes 99% of it.** `D`'s own rows, read yesterday, say the same: on the last card one hand is off by 1.6 to 4.2 big blinds at the weak tables and by 1.0 among strong files.
+| Who has it | Chance to pass, only as sure as the tests | What the exam then says |
+| --- | --- | --- |
+| **Both** (`mend=both:SHA256`) | **89** | Whether the guess helps. The mend's own test has judged the mend |
+| Neither (`mend=no`) | **89** | The same, about a bot that is still open to very big raises |
+| The new one alone (`mend=new:SHA256`) | **10** | "Don't adopt", about always: the mend costs 0.7 at the weak tables on average, the guess wins 0.13 back |
 
-- **Why:** the exam prices a move by playing the hand on against the cards that the other really holds. On the last card that is the whole pot or nothing.
-- **Why I had it wrong:** the guess's own test doesn't play on. It works the last card out over all hands of both, so its hand is off by 0.05 to 0.2 only. I took the noise of its turn rows for the exam's.
-- **What it means:** by this ruler the guess alone gets through about never, and with the mend hardly more. Four hundred thousand hands a table don't help, it would take tens of millions.
-- **What I do now:** let the exam price last cards of two players the way the guess's and `B`'s own tests did (`exam::truth`, `council_river`), and everything before the last card as today. The rule and the limits don't change, only the ruler. If it holds its checks, the exam sees +0.13, in fewer hands than planned.
+- **I would give it to both.** Its rule said beforehand what its yes means: the mended file may stand where the plain one stands in exams (`runs/preflop_search`, part 8). `big-tree`'s mend came in the same way, by its own test and the owner's word, without an exam.
+- **Then its price isn't hidden:** what it costs at the weak tables is taken off `five`'s lead over the fixed file, where the limits use it.
+- **If the mend gets cheaper** (`patch-open=plain`, its part 9, being tested now): that is a word more in the same command, `'mend=both:SHA256&patch-open=plain'`, once its engine is on main.
+- **What this needs first:** the owner's word that the mend is in our best bot, and its file on sixteen machines (18 MB). It may not leave its own machine yet.
+
+## Why last cards are worked out whole
+
+**Found on practice hands, 27 December, 04:00 UTC.** Playing a last card on means the whole pot or nothing. At `amateur` one hand was off by about 2.6 big blinds, and **one big pot on one last card made 99% of it.** `D`'s own rows say the same: off by 1.6 to 4.2 at the weak tables on the last card. By that ruler nobody sees a guess worth +0.13, not in ten million hands. (The first chances on this page, 52 and 82 of 100, came from a noise of 0.5. That was wrong.)
+
+**So both bots' last card is now worked out over every hand they and the other could hold** (`--rivers whole`, `exam::forks::Job::rivers`; the arithmetic is the truth test's, `search::quality::rest`). Only the ruler changed, no rule and no limit.
+
+| Does it say the same as the old one? | The old way | The new way | Apart |
+| --- | ---: | ---: | ---: |
+| Five of our file, alike before the river | 610 | 598 | -12 ± 22 |
+| Five of our file, on two ways | -107 | -112 | -6 ± 8 |
+| `formula`, alike | 1,216 | 1,165 | -52 ± 27 |
+| `formula`, on two ways | -298 | -295 | +3 ± 12 |
+| `amateur`, alike | -1,484 | -1,481 | +3 ± 29 |
+| `amateur`, on two ways | 569 | 564 | -5 ± 17 |
+| `learned`, alike | 1,462 | 1,508 | **+46 ± 16** |
+| `learned`, on two ways | -108 | -103 | +5 ± 10 |
+
+(1,600 tables of 50 hands each, by hand with `RIVERS=1600`; chips a table on the last card. "Alike": one of the two bets everything, but only from the river on. "On two ways": they come there with different hands.) **At `learned` the new way says 3% more, and that is probably no luck (2.9 errors).** I think it is the sorting of bets described below, but I haven't shown it. Three in a hundred of a lead of 0.13 is nothing.
+
+Two equal bots leave exactly nothing, and it gives what plain chips give (`engine/crates/exam/tests/forks.rs`).
+
+**What isn't exact in it:** a weak player can't tell his chances, so he is asked 64 times with each hand, and his bets are sorted into at most three sizes. Lines that come up less than twice in a thousand are played on by our file. All of it is as in the guess's own test, and both bots are priced against the same answers.
+
+**The noise that is left** comes from saving time: a hand with a small pot on the flop is looked at only sometimes, and counts up to ten times then (`python3 next_spread.py`, from the 12,192 rivers of the guess's own test; big blinds a hand):
+
+| Five of | Every hand looked at | **As the exam does it** | The ten largest rivers of 60,000 hands hold |
+| --- | ---: | ---: | ---: |
+| `formula` | 0.18 | **0.24** | 44 of 100 |
+| `amateur` | 0.18 | **0.32** | 68 of 100 |
+| `learned` | 0.05 | **0.07** | 49 of 100 |
+
+Looking at every hand takes 2.6 times as long and needs about half as many hands, so nothing is won and the exam's way stays. **A few big pots still make most of the noise,** so a short practice says little about it (8 sessions of `amateur` can show anything from 0.1 to 3). That is why the sizes stand on 60,000 hands a table.
 
 ## May `five`'s rows serve again?
 
@@ -105,8 +139,10 @@ The owner's nine lines for bots that think (`PLAN.md`, "The rule") stand as they
 
 ## Questions to the manager. Nothing is built on them
 
-1. **The mend sits in the new version alone.** In `D`'s exam the thinking had to win by itself. Here a good mend could carry a `B` that does a little harm, about 0.1 at the most, because the mend isn't worth more. The page prints the lead by street, and the mend speaks before the flop alone, so it would be seen, but no line of the rule asks for it. Is seeing it enough?
-2. **The error of 0.09 "on one machine" came from another ruler:** the truth test, which works every last card out over all hands of both. The exam plays hands on, so its error at that table is larger (the sizes count with that).
+1. **Both bots with the mend, or neither?** I would say both ([above](#the-mend-belongs-in-both-bots-or-in-neither)). It needs the owner's word and the file on every machine. Without them the exam starts with `mend=no`, and the mend stays a step of its own.
+2. **Is +0.13 at the weak tables worth 8.5 hours of sixteen machines?** It would pass about 9 times in 10. If something bigger may come in the next days, the guess can wait and ride along.
+
+Settled: whether a good mend could carry a `B` that does harm (it can't, if both have it), and the error of 0.09 (it came from the truth test's ruler, which the exam has now).
 
 ## What it could cost us (quality safeguard 1)
 
