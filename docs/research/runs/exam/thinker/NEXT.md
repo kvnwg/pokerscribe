@@ -1,6 +1,6 @@
 # The exam after `five`'s: today's best bot with every small part that has passed its own test
 
-**Status, 27 December 2026, 11:20 UTC: being prepared, nothing counted is played.** **It isn't played for the guess alone** (the manager, 04:45 UTC), and the guess is the only part that has passed so far. `B` is judged by 13:00 UTC. If that is a no too, this exam waits for a new idea.
+**Status, 27 December 2026, 13:35 UTC: ready but for two things, nothing counted is played.** One part is left, the council's guess: `B` failed at 13:00 UTC, the plain answers at 10:10. Whether the exam is played for the guess alone is the manager's decision; by the finer ruler it would pass about 9 times in 10. **Still missing: a stranger's reading of the program, and who today's best is** (the owner's word on `five`, [`RESULTS_FIVE.md`](RESULTS_FIVE.md)). Two machines have practised and agree to the last digit.
 
 **Like you're five.** Our best bot gets a few small improvements. Each one passed a little test of its own. This exam asks: with all of them in at once, is the bot really better, and does nothing break? The improvements are small, so we don't let two bots play side by side and compare their money. We put both in one chair and look only at the moments where they disagree.
 
@@ -8,11 +8,13 @@
 
 **Who:** the winner of `five`'s exam, plus each part below that has passed by then. If `five` fails, the same on `big-tree` with `D`'s thinking. **Against:** today's best at that moment, which is the same bot without the parts.
 
-| Part | In the settings | Its own test | State, 05:30 UTC |
+| Part | In the settings | Its own test | State, 13:35 UTC |
 | --- | --- | --- | --- |
 | **The council's guess** of the others' hands, on the last card | `guess=yes` | +0.24 ± 0.03 at five weak kinds (about +0.13 ± 0.04 at the exam's three), +0.00 ± 0.03 among strong strangers | **Passed, its safety test too** (`claude/cheaper-safety-1`, 03:11 UTC) |
-| **`B`, the leaning search,** on the last card | `leaning=river` | +0.31 ± 0.09 over today's rule at the outside bot, **-1.10 ± 0.08 at the weak tables** without the council (08:19 UTC) | **Off** until it holds under the council: no weak kind 2 errors behind, no attacker wins more (the manager, 03:21 UTC). Read at `claude/anchored-1` by 13:00 UTC. [Why](#a-question-before-b-goes-in-it-may-lose-at-the-weak-tables). **On every street it is out** (`leaning=every`): 1.26 ± 0.27 behind today's rule on the flop and the turn |
+| **`B`, the leaning search,** on the last card | `leaning=river` | **-0.39 ± 0.10 at the weak tables under the council** (`formula` -0.33 ± 0.16, `amateur` -0.84 ± 0.14, `learned` -0.01 ± 0.21); +0.31 ± 0.09 at the outside bot | **Out** (`claude/anchored-1`, 13:00 UTC). On every street it was out before. The word stays in the kit, off |
 | **The plain file's answers** to very big raises, where the council is open | `plain=8` | +0.18 ± 0.08 at the weak tables, 2.2 errors where 2.5 were asked | **Out** (`claude/trainer-average-1`, part 9, 10:10 UTC). It is safe with at most 8 such hands a player, but it wins too little. The word stays in the kit, off |
+
+**In both bots or in neither, and there may come a third form:** `claude/trainer-average-1` tests whether the mend may stay silent under 2 times our largest raise (part 10). If that passes, its cost and its word (`patch from`) change here in both bots.
 
 **In both bots or in neither: `five`'s own mend** for very big raises (`mend=both:SHA256`; the manager, 05:38 UTC). It is protection, not a win: a learner of a million hands wins 31 ± 13 from `five` with it and 115 ± 8 without, but under the council it costs 0.22 ± 0.21, 0.87 ± 0.32 and 1.03 ± 0.28 at the weak tables. Both have it if its locked file is in the private storage when the exam starts. What it costs is taken off `five`'s lead over the fixed file, where the limits use it.
 
@@ -109,6 +111,8 @@ Looking at every hand takes 2.6 times as long and needs about half as many hands
 
 ## A question before `B` goes in: it may lose at the weak tables
 
+**Settled at 13:00 UTC: it does, and it is out.** What stands below is how the doubt came up.
+
 **Answered by the manager, 03:21 UTC: `B` stays off until `claude/anchored-1` shows that it holds against today's best, `known=0.01` included, under the council.** `river d` and `every d` play at the three weak tables now.
 
 `B` (the leaning search on the last card) was held against the plain file and against the older river search. **What it would replace is another one:** today's best bot already plays the last card by `known=0.01` (`C`'s rule). Both were held against the same older search, on rivers of their own, so one can be taken from the other (`runs/anchored`, `results/judge-known.txt` and `results/choose-ab.txt`; bb/100, no council on top):
@@ -131,12 +135,19 @@ Looking at every hand takes 2.6 times as long and needs about half as many hands
 | Question | Answer |
 | --- | --- |
 | Who gets the mend? | Both bots if its file is in the private storage by then, else neither. Never one alone (05:38 UTC) |
-| Is the exam played for the guess alone? | No (04:45 UTC) |
+| Is the exam played for the guess alone? | No (04:45 UTC). At 11:23 UTC: the manager decides it anew after `B`'s reading, with the finer ruler |
 | May a part that wins hide one that harms? | The page prints the lead by street, and each part has its own test. The mend can't hide anything any more |
 
 ## The practice: two machines, the same last digit
 
-**Not played yet.** Both rows go to `docs/research/runs/exam/thinker/kit/rows-practice-NEXT/` of the machine's own checkout, then onto its own branch. Seeds that never count, a made-up choice (`five`, the guess, no mend). Four cores: about half an hour each and the building. This machine can't do it now: beside the exam of `five` it takes too much from it (below).
+**Played, and the two agree (13:18 UTC):** 7 kinds, 28 sessions, 8,400 hands on each machine, and not one session differs (`kit.told`, single hands included). No odd hand, the same commit, engine, settings and files in every head. The second machine is claude/exam-thinker-review-1. Only times and agreement are taken from it. It was played before this machine's own changes of 13:30 UTC, which touch no word that the engine gets (`next_version.py`, a constant and a sentence).
+
+| Core seconds a hand | `big-tree` | `formula` | `amateur` | `learned` | Other seating | `check-direct` | `tiny` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| claude/exam-thinker-1 | 0.33 | 0.50 | 0.43 | 0.40 | 0.91 | 0.33 | 0.44 |
+| claude/exam-thinker-review-1 | 0.32 | 0.45 | 0.42 | 0.36 | 0.86 | 0.27 | 0.49 |
+
+The commands, on seeds that never count, with a made-up choice (`five`, the guess, no mend):
 
 ```text
 C=dc1bc4557; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/next-practice $C && cd ~/next-practice
@@ -150,7 +161,7 @@ Compare with both machines' archives in one folder: `EXAM=NEXT PRACTICE=1 SMALL=
 
 ## Start
 
-Only on the manager's word, after `five`'s reading. Nothing else runs beside it. `N` is the machine's number in `kit/next_machines.json`, `C` the commit with the day's choice.
+Only on the manager's word, once today's best is settled and the program has been read by a stranger. Nothing else runs beside it. `N` is the machine's number in `kit/next_machines.json`, `C` the commit with the day's choice.
 
 ```text
 C=...; N=...

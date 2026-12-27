@@ -35,6 +35,8 @@ GUESS, HEAT = "posterior@river", "&anchor=4&floor=0.0001"
 HANDS = {"no": {"strong": 50_000, "weak": 200_000, "alone": 50_000}, "river": {"strong": 200_000, "weak": 200_000, "alone": 50_000}, "every": {"strong": 200_000, "weak": 200_000, "alone": 50_000}}
 # What distance("D") says of D's counted rows (`big-tree`, 26 December 2026; ../RESULTS_D.md prints the same). The rows themselves are too many for the main branch.
 OF_D = {"strong": [4.0605, 0.1457], "strangers": [3.463, 0.1677], "formula": [0.0925, 0.5479], "amateur": [2.4569, 0.5494], "learned": [1.4338, 0.6261]}
+# The same of `five`'s counted rows (27 December 2026; ../RESULTS_FIVE.md, "What the thinking adds to `five`").
+OF_FIVE = {"strong": [3.9096, 0.1014], "strangers": [3.4437, 0.117], "formula": [0.5596, 0.3499], "amateur": [1.7085, 0.3475], "learned": [1.9225, 0.3452]}
 # What `five`'s mend did in its own test (27 December 2026, 04:41 UTC; at the weak tables under the council). If both bots have it, it stands between today's best and the fixed file, and only there.
 OF_MEND = {"formula": [-0.22, 0.21], "amateur": [-0.87, 0.32], "learned": [-1.03, 0.28]}
 WITHOUT = "today's file with the council and without search"
@@ -103,8 +105,8 @@ def chosen(cfg, base, guess, leaning, mend, known=None, apart=None, plain="no"):
            "strong": ["copies" if base == "big-tree" else "big-tree", *cfg["strong"][1:]], "patch": {"no": None, "both": "everybody"}[who],
            "files": {**cfg["files"], "patch": {**cfg["files"]["patch"], "sha256": sha or None}},
            "known": {**{k: cfg["known"][k] for k in ("about", "read")}, **known},
-           "today's best over the bot without search": {"about": cfg["today's best over the bot without search"]["about"], **(apart or (OF_D if base == "big-tree" else distance("FIVE")))}, "open": [],
-           "tries before": [*cfg["tries before"], "`five`, a new file, with `D`'s thinking, 27 December 2026: " + ("passed, held against `D` on `big-tree`" if base == "five" else "not adopted") + " (FIVE.md)"]}
+           "today's best over the bot without search": {"about": cfg["today's best over the bot without search"]["about"], **(apart or {"big-tree": OF_D, "five": OF_FIVE}[base])}, "open": [],
+           "tries before": [*cfg["tries before"], "`five`, a new file, with `D`'s thinking, 27 December 2026: " + ("passed, held against `D` on `big-tree`" + ("" if base == "five" else ", but it isn't today's best")) + " (RESULTS_FIVE.md)"]}
     out["again"] = [f"{out['strong'][0]}-1", "formula-1"]
     out["direct"] = {**cfg["direct"], "checked at": out["strong"][0]}
     return out

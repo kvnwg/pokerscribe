@@ -241,6 +241,12 @@ def test_how_far_todays_best_stood_comes_from_its_own_exam(raw):
     assert f"| All four | {show('strong')} |" in page_ and "| `formula`, `amateur`, `learned` | " + ", ".join(show(k) for k in ("formula", "amateur", "learned")) + " |" in page_
     if os.path.isdir(os.path.join(T.KIT, "rows-D")):
         assert N.distance("D") == N.OF_D
+    page_ = open(os.path.join(T.KIT, "..", "results", "FIVE", "page.md"), encoding="utf-8").read()
+    line = lambda name: next(x for x in page_.splitlines() if x.startswith(f"| {name} |")).split(" | ")[2]          # "Thinking adds, both"
+    for name, k in (("**All strong files**", "strong"), ("**The strangers alone**", "strangers"), *((x, x) for x in ("formula", "amateur", "learned"))):
+        assert line(name) == str(K.Fig(*N.OF_FIVE[k]))
+    if os.path.isdir(os.path.join(T.KIT, "rows-FIVE")):
+        assert N.distance("FIVE") == N.OF_FIVE
     known = N.over_the_fixed_file("big-tree")
     assert known["wide-t"] == [1.2, 4.19] and set(known) == set(KNOWN)
     with pytest.raises(SystemExit, match="the choice is made already"):
