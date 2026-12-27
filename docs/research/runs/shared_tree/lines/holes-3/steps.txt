@@ -2,3 +2,5 @@
 2026-12-27T21:17:41Z build the programs
 2026-12-27T21:23:28Z BR6 against k200-25 done, 108691413 rounds
 2026-12-27T21:29:40Z BR6 against flopturn-100 done, 128052451 rounds
+2026-12-27T21:34:46Z BR6 against k200-100 done, 108691413 rounds
+2026-12-27T21:40:48Z BR6 against flopturn-25 done, 128052451 rounds
