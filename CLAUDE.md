@@ -281,6 +281,9 @@ Rust engine as it does. README.md, "Checks", has the rest.
 The old rule-engine plan and what's shelved are under "Previous roadmap" in
 `docs/research/README.md`. Every phase's details are in `docs/research/experiments.md`.
 
+- **26 Dec 2026**: the fourth exam (`docs/research/runs/exam/fourth/RESULTS.md`): the next file, `five`, passes alone and with the council
+  (+1.56 ± 0.13 over `big-tree` among strong files, +0.64 ± 0.14 at weak tables). It isn't in our best bot yet: the exam of the whole new
+  bot (`docs/research/runs/exam/thinker/FIVE.md`), the check for holes in its tree and Kevin's yes come first.
 - **25 Dec 2026**: the third exam (`docs/research/runs/exam/next/RESULTS.md`): our own bigger tree's file (`big-tree`) passes alone
   and with the safer council (+15.21 ± 0.54 over R4 at weak tables, the most so far). **Our best bot is `big-tree` with the safer
   council** (Kevin, 25 Dec 2026: "Make ours the best bot"), and new files of ours are compared with `big-tree`, no longer with R4.
