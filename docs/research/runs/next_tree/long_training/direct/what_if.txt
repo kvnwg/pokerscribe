@@ -1,0 +1,7 @@
+| 818 over 409 million at full size, among strangers (made up) | Four times, 200 groups | Four times, finer cards | Twice, finer cards (no candidate) |
+| --- | --- | --- | --- |
+| -0.10 | -0.06 ± 0.05, chance 0.01 | +0.46 ± 0.09, chance 0.45 | +0.44 ± 0.08, chance 0.43 |
+| 0.00 | +0.00 ± 0.03, chance 0.02 | +0.52 ± 0.08, chance 0.54 | +0.48 ± 0.07, chance 0.48 |
+| +0.09, as big-tree, also at the weak kinds | +0.07 ± 0.04, chance 0.05 | +0.58 ± 0.08, chance 0.67 | +0.52 ± 0.07, chance 0.55 |
+| +0.20 | +0.19 ± 0.05, chance 0.11 | +0.70 ± 0.09, chance 0.80 | +0.59 ± 0.08, chance 0.66 |
+| +0.30 | +0.29 ± 0.05, chance 0.22 | +0.81 ± 0.09, chance 0.90 | +0.66 ± 0.08, chance 0.75 |

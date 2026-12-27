@@ -1,12 +1,27 @@
 # One longer full-size training of `five`'s tree: the plan
 
-**STATE: READY FOR THE REVIEW, BUT NOT PROPOSED YET (16:24 UTC, 27 December). The programs are written and tested, and the dry run has passed. Two answers are missing: the direct test at full size ([`DIRECT.md`](DIRECT.md), about $0.90, ready to launch) and the lab's word (`LONG.md` on claude/shared-tree-1, about 19:00 UTC). The rule that turns both into one figure for each candidate stands in `DIRECT.md`, part 2, written before a row of either was open. Below an exam's chance of 0.50 this plan says no. Nothing is launched, nothing is asked.**
+**STATE: THE LAB SAYS YES TO THE FINER CARDS AND NO TO PRACTICE ALONE; THE DIRECT TEST IS MISSING, SO NOTHING IS PROPOSED YET (18:50 UTC, 27 December).** The lab was read at 17:28 UTC with 8 sets (`LONG.md` on claude/shared-tree-1). The word on this plan comes from the rule in [`DIRECT.md`](DIRECT.md), part 2, once the direct test is played (about $0.90, ready, on main). With the lab's half filled in, **four times with finer cards gets a yes unless `five` got worse in its last doubling, and four times with 200 groups a no** (table below). The programs are written and tested, the dry run has passed. Nothing is launched.
 
-- **What it is:** the tree of our best bot's file, `five`, trained four times as long (3.27 billion rounds), with today's 200 card groups or with finer ones. The lab says which, or neither.
+- **What it is:** the tree of our best bot's file, `five`, trained four times as long (3.27 billion rounds), with today's 200 card groups or with finer ones. The lab says: finer ones or not at all.
 - **What it costs:** about $11 to $12, at the most **$15** (200 groups) or **$17** (finer cards). With its exam and its check for holes at the most $24.50 or $32. All of the audit's plan stands at about $33.70 of $170.
-- **What we'd get:** _the lab's two figures and the exam's chance go here._
+- **What we'd get:** with finer cards about +0.5 to +0.8 bb/100 over `five` among strangers and an exam's chance of about 0.55 to 0.90, depending on the direct test. With 200 groups 0 to +0.3, chance 0.02 to 0.22.
 - **What could go wrong:** **at full size more practice brought `big-tree` nothing after 818 million rounds** (part 1). Then we have paid about $15 with its exam for a file that isn't adopted.
 - **When:** about 7 hours on one rented machine that switches itself off.
+
+**What the direct test can still change** (the rule's program with the lab's real rows and made-up answers of the direct test, `direct/what_if.py`; errors as in `big-tree`'s test; it decides nothing):
+
+| 818 over 409 million at full size, among strangers (made up) | Four times, 200 groups | Four times, finer cards | Twice, finer cards (no candidate) |
+| --- | --- | --- | --- |
+| -0.10 | -0.06 ± 0.05, chance 0.01 | +0.46 ± 0.09, chance 0.45 | +0.44 ± 0.08, chance 0.43 |
+| 0.00 | +0.00 ± 0.03, chance 0.02 | +0.52 ± 0.08, chance 0.54 | +0.48 ± 0.07, chance 0.48 |
+| +0.09, as big-tree, also at the weak kinds | +0.07 ± 0.04, chance 0.05 | +0.58 ± 0.08, chance 0.67 | +0.52 ± 0.07, chance 0.55 |
+| +0.20 | +0.19 ± 0.05, chance 0.11 | +0.70 ± 0.09, chance 0.80 | +0.59 ± 0.08, chance 0.66 |
+| +0.30 | +0.29 ± 0.05, chance 0.22 | +0.81 ± 0.09, chance 0.90 | +0.66 ± 0.08, chance 0.75 |
+
+- **From the lab, 8 sets:** finer cards win +0.69 ± 0.09 over 200 groups after the same 100 million rounds among strangers, and +0.27, +0.47, +0.03 at formula, amateur and learned. A quarter comes off. Each doubling with 200 groups brought about half of the one before (+0.29 ± 0.09, then +0.15 ± 0.08), and that share is known badly (0.54 ± 0.25).
+- **Its other two conditions hold for both candidates:** level at the folk (+0.24 ± 0.19), and fcpa6 wins +0.2 (finer cards) and +1.7 (200 groups) more, 5 allowed.
+- **Nearly all of the yes comes from the cards.** Nobody has seen them at full size with a shared tree.
+- **WATCH, a question of price for the manager: twice as long with finer cards** costs about $6 to $7 instead of $11 to $12, and its chance is 0.02 to 0.15 lower. It is no candidate of the rule, and this kit has no plan for it. It would take new lengths and discounts in `tools/full_size/longer.py` with their tests, and no engine code. One word, and I write it.
 
 ## 1. WATCH: two things that the paper costs didn't know
 
@@ -75,8 +90,8 @@ So its doubling from 409 to 818 million was worth +0.09 among strangers, and the
 
 | What we save on | It may cost, bb/100 | Who would see it |
 | --- | --- | --- |
-| Four times and not eight | _the lab's last doubling, less a quarter_ | The lab's second table |
-| 200 groups instead of finer ones, or the other way round | _the lab's table 2_ | The lab; the exam only sees the one that is trained |
+| Four times and not eight | The last doubling with finer cards, from 50 to 100 million in the lab, was +0.20 ± 0.08 among strangers; the next one should be worth about half of it | The lab's second table |
+| 200 groups instead of finer ones, or the other way round | 200 groups: about -0.52 among strangers (+0.69 ± 0.09 in the lab, less a quarter) | The lab; the exam only sees the one that is trained |
 | The river stays at 200 groups | About 0: 300 there won nothing clear (`FINER_FIVE.md`) | The lab |
 | The coarser unit | 0.00 ± 0.02, three players | Measured. At six players nobody has |
 | Discounts over 32% of the rounds, the lab's over 27% | Under 0.05 (a guess) | Nobody by itself. The file's three points beside `five` show a large fault |
@@ -88,7 +103,7 @@ None is thought to reach 2 bb/100. **The last one has no figure, and by the rule
 
 ### The free check
 
-The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only) and the dry run of part 7. _The lab's result goes here._
+The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only) and the dry run of part 7. **Its result (17:28 UTC, 8 sets), over `k200` after 25 million:** finer cards four times as long +1.12 ± 0.10 among strangers, 200 groups +0.44 ± 0.09. Behind at one kind, the learned players (-0.60 ± 0.17 and -0.63 ± 0.14): in the lab more practice cost something there, for `big-tree` at full size it didn't.
 
 ### Coverage
 
