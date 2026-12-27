@@ -13599,6 +13599,15 @@ wherever the council is open. 200 sessions of 300 hands at each of five tables, 
 - **With the lab's finer cards, a quarter taken off, the rule gives over `five`:** four times as long with finer cards +0.58 ± 0.08 among strangers, chance 0.66 in the rented exam: YES. Four times with 200 groups +0.07 ± 0.03, chance 0.04: NO. Twice as long with finer cards +0.52 ± 0.07, chance 0.55, and eight times +0.63 ± 0.08, chance 0.74, are shown only.
 - **What comes of it:** the plan of the longer training stands (`PLAN.md` there, cap $17.00, the owner's yes of 21:05 UTC). It waits for the lab's word on holes with finer cards.
 
+## Do finer cards open a hole? In the small copy no, the robber wins less (27 Dec 2026, $0, provisional)
+
+The independent reader of the longer training's plan found the gap: nobody had asked BR6, the check for holes, about finer cards. `five` stood at 4.37 of 5 allowed, so there is little room. Four files of the long practice, five machines (`docs/research/runs/shared_tree/LONG.md`, "Holes and finer cards"; seeds 1,320,126 to 1,320,133). The rule was written before any row.
+
+- **The first look gave no word:** with as many rounds for each number that it learns as in `five`'s check, BR6 lost to every file (-6.8 to -9.3 bb/100). Counted by states for each place that it met, that was seven times less than there. Practice alone changed nothing (-0.08 ± 0.29).
+- **The second look, ten times the rounds, seat by seat:** BR6 wins +2.41 ± 0.16 from the stand-in for `five` and -0.58 ± 0.15 from the file with finer cards and four times the practice: **2.99 ± 0.35 less, and less in all six seats** (-1.99 to -3.98). A STOP for the paid training would have been +0.63 more. The word: **HELPS.**
+- **What it can't say:** the small tree has no shared lines, and `five`'s has. The real check comes after the exam, in the new file's own tree.
+- **What comes of it:** the longer training was launched at 22:43 UTC (cap $17.00).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
