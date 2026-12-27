@@ -3,6 +3,7 @@
     python3 read.py curve DIR             what the learner wins, by its hands of experience (evals/*.json, runs/*/purse.jsonl)
     python3 read.py whole DIR             the same learners against five of the whole best bot and five of the file (step F, whole/*.csv)
     python3 read.py thinks DIR            the same learners against five of the file that thinks and five of the file as it is (step I, thinks/*.csv)
+    python3 read.py learned DIR           step U: who has learned from a bot that thinks, beside the ten-million learner as it was before (learned/*.csv, runs/thinker-*/purse.jsonl)
     python3 read.py people CSV [CSV ...]  what the bot wins from people who learn, by hands at the table (rows of folk's example `adapting`)
     python3 read.py weak DIR              step P: the arms at the weak kinds, beside the first arm on the same cards (KIND.jsonl of folk's example `arms`)
 
@@ -88,6 +89,37 @@ def thinks(folder):
             print(f"    {part:12} " + ", ".join(line))
 
 
+def learned(folder):
+    """Step U. Rows in blocks of sessions, BOT-LEARNER-FIRST.csv: BOT is think or today, LEARNER goeson, before or nothing. The words are the plan's: more than before by 2.5 errors, over zero by 2.5 errors."""
+    won = defaultdict(dict)
+    for path in sorted(Path(folder).glob("learned/*.csv")):
+        bot, who, _ = path.stem.split("-")
+        for r in csv.DictReader(open(path, newline="")):
+            assert r["illegal"] == "0", f"{path}: an illegal move"
+            assert int(r["session"]) not in won[bot, who], f"{path}: session {r['session']} twice"
+            won[bot, who][int(r["session"])] = {k: float(v) for k, v in r.items() if k not in ("session", "illegal")}
+    for who in ("goeson", "nothing"):
+        for bot in ("think", "today"):
+            if (bot, who) not in won:
+                continue
+            new, old = won[bot, who], won[bot, "before"]
+            s = sorted(new)
+            assert s == sorted(old), f"{bot} {who}: not the same sessions as before"
+            print(f"{who} against {bot}, {len(s)} sessions")
+            for part in ("learner", "before_flop", "checked_down", "flop", "turn", "river"):
+                x, more = [new[i][part] for i in s], [new[i][part] - old[i][part] for i in s]
+                line = f"    {part:12} {show(x)}, before {show([old[i][part] for i in s])}, more {show(more)}"
+                if part == "learner":
+                    line += f": it has {'' if mean(more) > 2.5 * error(more) else 'NOT shown that it has '}learned something against it; it {'beats it' if mean(x) > 2.5 * error(x) else 'has NOT shown that it beats it'}"
+                print(line)
+    for path in sorted(Path(folder).glob("runs/thinker-*/purse.jsonl")):
+        rows, line = [json.loads(x) for x in path.open()], []
+        for a, b in zip(rows, rows[1:]):  # the purse adds up: a stretch is what came between two points, its error is by hand
+            n, bb, squares = (b[k] - a[k] for k in ("hands", "bb", "squares"))
+            line.append(f"{a['hands']:,} to {b['hands']:,}: {100 * bb / n:+.0f} ± {100 * ((squares / n - (bb / n) ** 2) / n) ** 0.5:.0f}")
+        print(f"{path.parent.name}, while it learns, by hands: " + ", ".join(line))
+
+
 def people(paths):
     won, levels, illegal = defaultdict(dict), defaultdict(list), 0
     for path in paths:
@@ -160,4 +192,4 @@ def weak(folder):
 
 
 if __name__ == "__main__":
-    {"curve": lambda a: curve(a[0]), "whole": lambda a: whole(a[0]), "thinks": lambda a: thinks(a[0]), "people": people, "weak": lambda a: weak(a[0])}[sys.argv[1]](sys.argv[2:])
+    {"curve": lambda a: curve(a[0]), "whole": lambda a: whole(a[0]), "thinks": lambda a: thinks(a[0]), "learned": lambda a: learned(a[0]), "people": people, "weak": lambda a: weak(a[0])}[sys.argv[1]](sys.argv[2:])
