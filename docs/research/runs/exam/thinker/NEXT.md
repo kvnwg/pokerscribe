@@ -1,6 +1,6 @@
 # The exam after `five`'s: today's best bot with every small part that has passed its own test
 
-**Status, 27 December 2026, 03:30 UTC: being prepared, nothing counted is played.** The kit, its reader and their tests are written. The sizes are worked out from the parts' own tests and get their last check from practice hands this morning. $0. It starts only by the manager's word.
+**Status, 27 December 2026, 04:15 UTC: being prepared, nothing counted is played.** The kit, its reader, the deal and their tests are written. **The sizes and chances below are too good: practice hands show that this ruler can't see the guess** ([why](#the-ruler-is-too-coarse-for-last-cards)). A finer one is being built from a program that we have. $0. It starts only by the manager's word.
 
 **Like you're five.** Our best bot gets a few small improvements. Each one passed a little test of its own. This exam asks: with all of them in at once, is the bot really better, and does nothing break? The improvements are small, so we don't let two bots play side by side and compare their money. We put both in one chair and look only at the moments where they disagree.
 
@@ -64,6 +64,15 @@ The owner's nine lines for bots that think (`PLAN.md`, "The rule") stand as they
 | The guess and `B`, if it loses at the weak tables as feared below | 3 (3 / 0 / 95) | **16** | 3 | 0 |
 
 **A bot that is no better never got a yes, in 10,000 tries of each.**
+
+## The ruler is too coarse for last cards
+
+**Found on practice hands, 27 December, 04:00 UTC** (2,400 hands at `amateur`, the guess alone in the new version; only the spread was read). One hand is off by about 2.6 big blinds, where the table above counted with 0.5. **One big pot on one last card makes 99% of it.** `D`'s own rows, read yesterday, say the same: on the last card one hand is off by 1.6 to 4.2 big blinds at the weak tables and by 1.0 among strong files.
+
+- **Why:** the exam prices a move by playing the hand on against the cards that the other really holds. On the last card that is the whole pot or nothing.
+- **Why I had it wrong:** the guess's own test doesn't play on. It works the last card out over all hands of both, so its hand is off by 0.05 to 0.2 only. I took the noise of its turn rows for the exam's.
+- **What it means:** by this ruler the guess alone gets through about never, and with the mend hardly more. Four hundred thousand hands a table don't help, it would take tens of millions.
+- **What I do now:** let the exam price last cards of two players the way the guess's and `B`'s own tests did (`exam::truth`, `council_river`), and everything before the last card as today. The rule and the limits don't change, only the ruler. If it holds its checks, the exam sees +0.13, in fewer hands than planned.
 
 ## May `five`'s rows serve again?
 
