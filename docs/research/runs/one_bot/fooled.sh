@@ -1,7 +1,7 @@
 #!/bin/bash
 # Can somebody who fools the notes get more out of the bot that sits the exam than out of today's best? FOOLED.md has the rule. $0, 4 cores, 6 GB of memory, C about 1.5 hours (E).
 #   BOT=C BIN=.../examples bash docs/research/runs/one_bot/fooled.sh      from the repository's root; the same command goes on after a stop and plays nothing twice
-# BOT=five: the new file `five` with D's thinking (FOOLED.md, "The same for `five`"), notes and cards of its own, the council alone in the same rows.
+# BOT=five: the new file `five` with D's thinking (FOOLED.md, "The plan for `five`"), notes and cards of its own, the council alone in the same rows.
 # BOT=D: the same cards, half the hands, about 2.3 hours (E) with the faster search (FOOLED.md, "The size for `D`"); the council alone is taken from C's rows. PRACTICE=1: two sets of notes on practice cards, never counted.
 set -uo pipefail
 HERE=$PWD/docs/research/runs/one_bot; L=${L:-$HOME/one-bot}; K200=${K200:-$L/k200}; BOT=${BOT:?C, D or five}; BIN=${BIN:?the examples folder of the engine that plays the exam}

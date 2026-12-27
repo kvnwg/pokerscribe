@@ -13279,6 +13279,18 @@ The play table takes the mend by itself if it lies in the folder of the strategy
 - **At the three weak kinds 35% is worth nothing** (+0.01 ± 0.01, under the council); at `gut` and `folk` it wins, +0.40 ± 0.05 and +0.18 ± 0.03, and there the council's own guess wins more (`runs/council_guess/`, `claude/cheaper-safety-1`).
 - **New tools:** `blind-turn=` and `blind-river=` in an `over:` name; `exam`'s example `doubt`, which counts the turn in chips over all hands; the table `strays:SHARE:NAME`.
 
+## The new bot `five`: its notes can't be fooled for more either (27 Dec 2026, $0)
+
+**`runs/one_bot/FOOLED.md`, "The answer for `five`".** The same three lines as for `C` and `D`, word for word, with the notes made again on `five`: 40 sets, 6,000 hands for each attacker, fresh cards, the exam's own engine, `odd` 0. **Passed, read once.**
+
+| What the attacker wins, big blinds a hand | `trap6` | `fcpa6` | Line |
+| --- | --- | --- | --- |
+| From the new bot less the council alone on `five`, both fooled | **-0.109 ± 0.075** | **-0.051 ± 0.056** | At most 5 bb/100 over a session (they are +0.11 and +0.33) |
+| What fooling is worth to him at the new bot | +0.405 ± 0.073 | +0.294 ± 0.063 | The same (+4.20 and +3.18) |
+
+- **About the bot as it sits its exam:** `D`'s thinking, today's council, no mend for very big raises, no council's guess.
+- **It adopts nothing.** It fills the line `somebody who fools the notes` that the exam of `five` still lacked.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
