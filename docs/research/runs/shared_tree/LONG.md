@@ -1,0 +1,92 @@
+# What would the next full-size file win with four times the practice, and do finer cards pay then? ($0)
+
+**Written on 27 December 2026 at 11:36 UTC, before anything here was trained.** Asked by the manager at 11:24 UTC. It adopts nothing and launches nothing. **State: the trainings start now. The reading is due tonight at about 19:00 UTC.**
+
+**Like you're five.** Our bot learned by playing against itself. Would it get better if it practised four times as long? And if it practises that long, can it use a finer way of sorting its cards, which didn't pay the last time because each drawer got too little practice? We try it on a small copy of the bot first, for free. Only if the small copy gets clearly better is the big one worth money.
+
+## What we know already
+
+The files of [`FINER_FIVE.md`](FINER_FIVE.md) show what practice brought between 7 and 20 million rounds of the small tree, one and a half doublings. Six sets, bb/100, the later file less the earlier one on the same cards, worked out at 11:36 UTC from rows that were read yesterday:
+
+| | 200 groups (`k200`) | Finer cards (`flopturn`, 1,000 / 550 / 200) |
+| --- | --- | --- |
+| Among strangers | +0.98 ± 0.10 | +1.33 ± 0.10 |
+| The exam's three weak kinds | +0.29 ± 0.11 | +0.63 ± 0.12 |
+| Folk | +1.87 ± 0.20 | +2.78 ± 0.22 |
+
+So practice helps both, and finer cards more. Each doubling should bring less than the one before. How much less is the question here.
+
+## Is 25 million rounds the practice that `five` got?
+
+`five` had 818 million rounds on 12.9 million decisions. The small tree has 0.40 million decisions, so the same rounds a decision are 818 x 0.40 / 12.9 = **25.4 million. The sum holds, and the four points stay at 25, 50, 100 and 200 million.** But there are other ways to count, and they don't agree (`FINER_FIVE.md`, "Is 20 million rounds the right amount?"):
+
+- **By the share of all spots ever visited,** `five` stands where the small tree stands after about 7 million rounds. By this count four times the practice of `five` is 28 million here.
+- **A spot that comes up all the time** got ten to twenty times more practice in `five` than in the small tree after 20 million rounds. By this count four times the practice lies far beyond 200 million.
+
+25 million lies between the two. **So the answer is safe only if practice brings about the same at every point,** and the page will say whether it does: 7 to 20 million is in the table above, 25 to 200 is new.
+
+## The test
+
+- **The small tree, the card tables, the strangers, the weak players and the programs of `FINER_FIVE.md`.** Two arms: `k200` (200 groups on every street) and `flopturn` (1,000 on the flop, 550 on the turn, 200 on the river).
+- **Each arm is judged after 25, 50, 100 and 200 million rounds.** The file after 25 million gets a training of its own. A trainer gives early rounds less weight for the first 27% of the length it was told, so a file taken out of a longer training after an eighth of the way would still stand in that stretch. That would count against the short training, which is our stand-in for `five`. The long training is told 100 million, and runs on to 200.
+- **The games of a set:** 1,000,000 deals at each of the six tables of strangers (the outside bot, `third`, `lean`, each as one among five and as five against one), 10,000 sessions at each of the four weak kinds (folk, formula, amateur, learned), the same cards for all eight files of a set.
+- **The attacker fcpa6** plays 200,000 deals against the files of sets 1 and 2, the same deals for all: both arms after 25, 100 and 200 million rounds.
+- **A set is "whole" when it is through 100 million rounds with its games.** All answers of the rule need no more. The 200 million are trained and played after that.
+- **A machine without the outside bot plays without it** (fetching it costs 57 GB of downloads and most of the memory). Its "among strangers" is then the mean of the other two. The table says how many sets each line stands on.
+
+## The rule
+
+**Read once, at about 19:00 UTC today, as soon as at least 5 sets are whole.** Nobody opens a row before. Sets that come later are shown in a second table and change no answer. Errors are the cards' with 0.2 for the luck of each pair of trainings, as before.
+
+**Two candidates for the next full-size file, each less `k200` after 25 million rounds (the stand-in for `five`):**
+
+1. **four times as long, the same cards:** `k200` after 100 million;
+2. **four times as long, finer cards:** `flopturn` after 100 million.
+
+**A candidate gets a YES if all three hold:**
+
+- **the exam's chance is at least 0.50** by [`../next_tree/one_tree/chances.py`](https://github.com/kvnwg/pokerscribe/blob/main/docs/research/runs/next_tree/one_tree/chances.py), in the row where a quarter of the lead is lost on the way to full size (the row that counted before `five` was launched). That takes about +0.65 among strangers, or +0.9 at every weak kind, before the loss at the learned players that `five` showed;
+- **at the folk it isn't behind by 2 errors.** The program doesn't know them, and finer cards lost most there;
+- **fcpa6 wins at most 5 more from it** than from `k200` after 25 million (the limit of `../next_tree/finer_attack/README.md`).
+
+**If both get a yes,** the finer cards are taken only if their chance is higher by at least 0.05: they need a larger machine. **If none does,** four times the practice is too small for an exam, and the question is closed at this size.
+
+**Shown without a rule:** what each doubling brings, finer cards less 200 groups at each point, and eight times the practice (200 million) as soon as 3 sets have it. If only the 200 million would pass, that is a new question for the manager and not a yes.
+
+**What I expect** (written before any training): among strangers about +0.8 to +1.0 for `k200` from 25 to 100 million, and about +0.5 to +0.7 more for the finer cards. At the weak kinds a little for practice and about nothing for the cards. So a yes for the finer cards is likelier than not.
+
+## Who does which set
+
+One command, the same on every machine but for the number. It finds what is there (card tables by their sums, the strangers and the outside bot), builds the rest by itself, and goes on after a stop with the same command. **Wait until the exam's piece on your machine is through, and run nothing heavy beside it.** It needs 4 cores, 15 GB of memory and 10 GB of free disk.
+
+```
+cd /home/user/pokerscribe; git fetch -q origin claude/shared-tree-1 && git worktree add -f --detach ~/long-practice FETCH_HEAD
+SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_practice.sh > ~/long-practice.txt 2>&1 < /dev/null &
+```
+
+| Set | Branch | May start (UTC) | Whole at about | Through 200 million at about |
+| --- | --- | --- | --- | --- |
+| **1** | claude/shared-tree-1 (this page's writer) | now | 15:30 | 19:00 |
+| **2** | claude/next-tree-1 | now | 15:30 | 19:00 |
+| **3** | claude/next-tree-lines-2 | 12:45 | 16:45 | 19:15 |
+| **4** | claude/exam-four-1 | 12:15 | 16:45 | 19:15 |
+| **5** | claude/big-pots-1 | 12:15 | 16:45 | 19:15 |
+| **6** | claude/shared-tree-lines-4 | 12:15 | 16:45 | 19:15 |
+| **7** | claude/exam-thinker-lines-6 | 12:45 | 17:15 | 19:45 |
+| **8** | claude/search-road-lines-2 | 12:45 | 17:15 | 19:45 |
+| **9** (spare) | claude/shared-tree-lines-2 | 12:45 | 17:15 | 19:45 |
+
+- **The rows are pushed by the program itself,** unread, to the branch that is checked out in `/home/user/pokerscribe`, folder `lines/long-3/` for set 3. The first line of the commit says how far it is: "everything is here", "WHOLE through 100 million rounds", "through 200 million rounds", "ALL DONE".
+- **If it stops,** `~/long-practice.txt` and `~/long-practice-lab/steps.txt` say why, and a commit says FAILED. Start the same command again. A training that was cut begins anew; one that is finished isn't repeated.
+- **Keep a background wait open** (on the program's process number), or the container is put to sleep and everything in it stops.
+- **How long:** all times are estimates from this machine's speed (24,000 rounds a second with 200 groups, 22,000 with finer cards). A whole set is 250 million rounds and half an hour of games, about 3 hours 25 minutes, and 2 hours 30 minutes more to 200 million. A machine that has nothing needs about an hour before that. A slow one takes a third longer.
+
+## Seeds
+
+1,319,970 to 1,319,999, registered as `long-practice`. Trainings: 1,319,969 plus the set. Games: 1,319,979 plus the set. The attacker's deals: 1,319,990 in both sets. The strangers, only where a machine lacks them: 1,319,991 and 992. Trials that never count: 1,319,998 and 999. The weak players' invented people are those of `FINER_FIVE.md` (from the 70,001st on); the held-out tables and the sealed folk aren't touched.
+
+## What it can't say
+
+- **The small tree isn't `five`.** It has a thirtieth of its decisions and fewer bet sizes.
+- **Both arms are judged by strong strangers and weak players of our own making,** as in every lab test before. For `five` the lab was right among strangers (+1.19 foretold, +1.59 in the exam) and too high at the learned players (+1.73 foretold, +0.62).
+- **It says nothing about the check for holes.** `five` passed it at 4.37 of 5 allowed. More practice should help there and finer cards may hurt.
