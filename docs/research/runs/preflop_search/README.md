@@ -866,6 +866,35 @@ One such hand brings him little: there are 46 of them in 100 hands, and each is 
 - **The step:** if the raises from 1.6 to 2 hold half of the cost or more, `from=2` is tested. If not, but those from 1.6 to 2.4 do, `from=2.4`. If neither, it stops here.
 - **What a share can't say.** The whole is known to 0.16. The council also remembers, so an arm can differ in hands without any big raise. That part stands in the row "under 1.6, or no raise", and no value of `from` can be credited with it.
 
+### The look, what came out: half of the cost sits under 2 (read once, 12:28 UTC, 27 December, measured)
+
+All 340 tables are part 8's to the last digit. bb/100 of all hands, the mended bot less the plain one, under the council:
+
+| Another seat's biggest raise before the flop, in times ours | formula | amateur | learned | Mean of the three | Share |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| under 1.6, or no raise: the patch is silent | -0.20 ± 0.21 | -0.52 ± 0.28 | -0.04 ± 0.16 | -0.26 ± 0.13 | 36% |
+| **1.6 to 2** (opens to 4 and 4.5) | -0.01 ± 0.03 | **-0.38 ± 0.15** | **-0.65 ± 0.12** | **-0.35 ± 0.07** | **49.6%** |
+| 2 to 2.4 | 0 | +0.04 ± 0.01 | -0.09 ± 0.04 | -0.02 ± 0.01 | 2.4% |
+| 2.4 to 3 | 0 | 0 | -0.06 ± 0.07 | -0.02 ± 0.02 | 3% |
+| 3 to 4 | 0 | 0 | -0.04 ± 0.04 | -0.01 ± 0.01 | 2% |
+| 4 and more | 0 | 0 | -0.15 ± 0.13 | -0.05 ± 0.04 | 7% |
+| All | -0.22 ± 0.21 | -0.87 ± 0.32 | -1.03 ± 0.28 | -0.70 ± 0.16 | |
+
+- **Decisions before the flop after such a raise, in 1,000 hands** (about the number of hands): from 1.6 to 2 there are 1.4 at the formula tables, 69 at the amateurs', 42 at the learned players'. From 2 up: 0, 1 and 8.
+- **Nearly all are first raises.** Only the learned players re-raise that big: 2.3 in 1,000 hands, together -0.12 of their -1.03, no size clearly away from 0.
+- **About half of it falls after the flop** (amateur -0.32 of the -0.38, learned -0.29 of the -0.65): the patched bot goes on with other hands.
+- **A third of the cost has no big raise in it at all** (-0.26 ± 0.13, 2 errors): the council remembers, so the two bots also part in other hands. No `from` can be credited with that. So the most that a higher `from` can surely give back is about 0.35.
+
+**My rule of 10:20 names 2.4 by its letter: 49.6% is not half. I take 2 all the same, and say so before any counted hand.** The two shares differ by 0.02 ± 0.01 bb/100, so both give back the same. But 2.4 also gives up the answer to an open to 5, the size that the learner uses most. The rule looked at the cost alone, and it should have looked at what is opened too.
+
+### The blind spot, and a second look (written 12:31 UTC, before its rows were read)
+
+**The learner and LBR6-wide-T can't see what `from=2` opens.** Their first raises go to 2, 2.25, 3.5, 3.75, 5 and 6 big blinds (from the small blind also 3 and 3.2). None lies from 4 up to under 5. They would pass a bot that is wide open there, and only a limp before them gives them such a size. So questions a and b as asked say little about the very thing that changes.
+
+- **A new size for the learner:** `wide-t:open=4.9` (`engine/crates/abr6/src/grid.rs`) moves his open to 5 to just under the line. The columns are the same, so the learners of part 8 can play it as they are.
+- **The look** (`openings.sh`, seed 1,320,065, 300,000 hands for each, nothing trained): part 8's four learners who learned against the plain `five`, frozen, against five of ours with `from=1.6`, 2 and 2.4 and the plain file, with the open to 5 as it is, at 4.9 and 4.5 (for 2), at 5.9 (for 2.4) and at 3.9 (what today's `from=1.6` leaves open).
+- **How it is read:** question a lets a trained learner win 31 + 15 = 46 and two errors. A frozen one knows less than a trained one. So if the frozen learners already win more than 46 and two errors from `from=2` at 4.9 or 4.5, a trained one very likely would too, and part 10 ends there with no. If not, question a is played with both sizes, 5 and 4.9, and both must hold.
+
 ## Seeds
 
 Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, registered before the first counted hand.

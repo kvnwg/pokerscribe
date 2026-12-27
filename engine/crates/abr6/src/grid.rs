@@ -10,6 +10,9 @@
 //! up to [`MENU_RAISES`]), the way BR6 plays inside the abstract game. `wide-t-before` has wide-t's
 //! sizes before the flop and the target's menu after it, `wide-t-after` the other way round: which
 //! half of a target's trouble with sizes is where (`docs/research/runs/adapting/README.md`).
+//! `wide-t:open=4.9` is wide-t with its biggest open, 5 big blinds, at 4.9 instead: the same columns, so that
+//! what learned with wide-t can play it, for a target that answers differently from some size on
+//! (`docs/research/runs/preflop_search/README.md`, part 10).
 //!
 //! The size grids are LBR6's (`lbr6::config`): LBR6-wide-T's training grid and LBR6-wide-H's
 //! held-out grid (ROADMAP 2.6). **wide-h is held back for gates**: [`Grid::named`] refuses it
@@ -56,6 +59,21 @@ impl Grid {
     /// street), `menu` (the target's own), or `wide-h` (LBR6-wide-H's sizes: refused unless
     /// `held_out_allowed`, which only a registered gate may set).
     pub fn named(name: &str, held_out_allowed: bool) -> Result<Grid, String> {
+        if let Some(open) = name.strip_prefix("wide-t:open=") {
+            let open: f64 = open.parse().ok().filter(|x| (3.76..=8.0).contains(x)).ok_or(format!(
+                "{name:?}: the biggest open, over 3.75 big blinds (wide-t has one there) and at most 8"
+            ))?;
+            let mut preflop = lbr6::bets_wide_preflop();
+            let biggest = preflop.iter_mut().find(|b| **b == Bet::OpenBb(5.0));
+            *biggest.expect("wide-t opens to 5") = Bet::OpenBb(open);
+            return Ok(Grid {
+                name: name.to_string(),
+                raises: Raises::Sizes {
+                    preflop,
+                    postflop: lbr6::bets_wide(),
+                },
+            });
+        }
         let raises = match name {
             "wide-t" | "wide" => Raises::Sizes {
                 preflop: lbr6::bets_wide_preflop(),

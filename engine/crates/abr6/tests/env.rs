@@ -188,6 +188,36 @@ fn size_grids_offer_legal_distinct_actions() {
     assert_eq!(Grid::named("wide-t", false).unwrap().columns(), 12);
 }
 
+/// `wide-t:open=4.9` has wide-t's columns and wide-t's amounts, but for the biggest open.
+#[test]
+fn another_biggest_open_changes_that_column_alone() {
+    let grids = ["wide-t", "wide-t:open=4.9"].map(|name| Grid::named(name, false).unwrap());
+    assert_eq!(grids[1].name, "wide-t:open=4.9");
+    let config = nlhe::Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap();
+    let after = |line: &[Action]| {
+        let hole: Vec<[nlhe::Card; 2]> = (0..6).map(|s| [2 * s, 2 * s + 1]).collect();
+        let deal = nlhe::Deal::new(&hole, [40, 41, 42, 43, 44]).unwrap();
+        let mut state = State::new(&config, deal).unwrap();
+        line.iter().for_each(|&a| state.apply(a).unwrap());
+        state
+    };
+    let calls = [&[Action::Call; 5][..], &[Action::Check]].concat();
+    for (line, first_raise) in [(vec![], true), (vec![Action::Fold; 2], true), (vec![Action::RaiseTo(250)], false), (calls, false)] {
+        let state = after(&line);
+        let [wide, other] = grids.each_ref().map(|grid| {
+            let mut out = Vec::new();
+            grid.options(&state, &*call_target(), &mut out);
+            out
+        });
+        let changed: Vec<_> = (0..wide.len()).filter(|&c| wide[c] != other[c]).map(|c| (wide[c], other[c])).collect();
+        let expected = [(Some(Action::RaiseTo(500)), Some(Action::RaiseTo(490)))];
+        assert_eq!(changed, if first_raise { &expected[..] } else { &[] }, "{line:?}");
+    }
+    for name in ["wide-t:open=", "wide-t:open=x", "wide-t:open=3.5", "wide-t:open=9", "wide-t:open=NaN"] {
+        assert!(Grid::named(name, false).is_err(), "{name}");
+    }
+}
+
 #[test]
 fn the_held_out_grid_needs_a_registered_gate() {
     assert!(Grid::named("wide-h", false).is_err());
