@@ -1,6 +1,6 @@
 # ANCHORED: how far should the bot move away from its book?
 
-**Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). Question 2 is answered (08:25 UTC). The same rule on all three streets, D, won its own test (10:09 UTC, `full/README.md`): +3.50 ± 0.37 among five of the outside bot, 1.90 ± 0.39 more than C. **A is out, B is chosen** (23:52 UTC, "A and B: the choice"): A loses to weak players, B at heat 4 is ahead of the plain file at all six tables. B is being confirmed on fresh cards since 23:56 UTC. This machine has played its shares of C's and D's exams and of their last pages. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
+**Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). Question 2 is answered (08:25 UTC). The same rule on all three streets, D, won its own test (10:09 UTC, `full/README.md`): +3.50 ± 0.37 among five of the outside bot, 1.90 ± 0.39 more than C. **A is out, B is chosen** (23:52 UTC, "A and B: the choice"): A loses to weak players, B at heat 4 is ahead of the plain file at all six tables. On fresh cards B holds at the table that decides (27 December, 00:46 UTC): +1.39 ± 0.10 more than today's search, where +1 is asked for. The five other tables and the attackers are playing. This machine has played its shares of C's and D's exams and of their last pages. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
 per 100 hands).
 
 *This branch stands on main (242b9a527) since 10:23 UTC: main's engine as it is, and on top only two measuring tools, `forks --detail 1` and `truth ... told`. The bots play the same with it (practice mark ce0ac6116b03), but the folder `engine/` has another number (ab839baf0), so rows of the exam must all come from one commit, before or after this one is taken in. All rows of C and D were played with commit 6f799905d or its forerunners.*
@@ -135,6 +135,17 @@ Heat 4 of B against today's search on the same rivers: +1.11 ± 0.14 at the outs
 - Everything: `results/choose-ab.txt`, the rows in `results/choose-ab-1.tar.xz` and `-2`, the program `programs/choose.py`.
 
 **Confirming, since 23:56 UTC:** the same setting on the held seeds, the outside bot first. C plays beside it on the same rivers, to say which of the two is better; that decides nothing in the rule. Built from this branch's engine; on 24 table numbers of the choosing seed it gives the same 845 values as the program that chose, digit for digit.
+
+**The table that decides, on fresh cards (27 December, 00:46 UTC, when it was whole): condition 1 holds.** Among five of the outside bot, seed 1,319,451, 120,000 hands, 10,452 rivers, the same for all:
+
+| | More than the plain file | More than today's search |
+| --- | --- | --- |
+| Today's river search | +0.89 ± 0.17 | |
+| **B, heat 4** | **+2.28 ± 0.15** | **+1.39 ± 0.10** (asked for: +1, and 2.8 errors above zero; it is 13) |
+| C, beside it, deciding nothing | +1.97 ± 0.13 | +1.08 ± 0.11 |
+| Today's search, told the others' true hands | +5.29 ± 0.21 | +4.40 ± 0.14 |
+
+B wins **0.31 ± 0.09 more than C** on the same rivers. C's own verdict stays as it was read on its own seed (+0.88 ± 0.10): it isn't judged a second time by these hands. A yes for B still needs the five other tables and both attackers.
 
 ## Answer 4: attackers
 
