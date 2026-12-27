@@ -1,0 +1,10 @@
+2026-12-27T12:12:25Z set 5 starts: 4 cores, 15 GB, 42G of disk free
+2026-12-27T12:12:25Z build the trainer
+2026-12-27T12:13:37Z build the players
+2026-12-27T12:17:17Z found the card tables k200: /root/big-pots/k200
+2026-12-27T12:17:17Z not here: flopturn, k60s, lean, third, b
+2026-12-27T12:17:18Z card tables flopturn
+2026-12-27T12:26:10Z card tables k60s
+2026-12-27T12:28:36Z train the stranger lean
+2026-12-27T12:40:36Z train the stranger third
+2026-12-27T12:53:24Z no outside bot here: this set plays the other two strangers only (LONG.md, the rule)
