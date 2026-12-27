@@ -214,6 +214,8 @@ the others' averaged (`--ways all`). Pots under 40 big blinds at the flop are lo
 - **The weak kinds** (error of at most 0.15 on the mean of the three, asked for by the manager): in practice a session's figure spread by 5.7 at `formula`, 6.2 at `amateur` and 1.8 at `learned`, at 78, 55 and 64 core seconds a session. The numbers above bring the mean's error to 0.15 in the shortest time. Both rows together are
   about 34 core hours: 8.5 hours of one machine. Three share them: `quick-bot-1` from session 0 upward, `pluribus-yardstick-1` from the top downward once its half of `outside` is in, this machine from the middle (175, 225, 60) upward once its own is.
 - Twelve practice sessions a kind say little about a spread. **So the spread, and only the spread, may be looked at in the real rows** (`programs/every.py spread`, which prints no gain), and the numbers that count may then be raised before anything is read, never lowered.
+  - **Looked at so at 06:22 UTC, on the first 50 sessions a kind of `river d`:** 4.2 at `formula`, 5.3 at `amateur`, 3.2 at `learned`. With the numbers above that is an error of 0.147 on the mean, so they stay. The row `outside` ended with twice the spread of its practice, so the spread is looked at once more when all
+    sessions are there; if the mean's error is above 0.15 then, more are played before anything is read.
 
 **The rule, the manager's, word for word:** at `outside` B on every street at least 2.5 errors ahead of D with B on the river alone; no weak kind 2 errors behind (with the council on top as in the best bot); the attackers fcpa6 and wide-t win no more by 2 errors. If flop and turn don't win: B on the river alone goes into the next version.
 
