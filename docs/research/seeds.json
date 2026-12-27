@@ -1405,6 +1405,14 @@
       "use": "The patched file under the council, which starts from the plain file's move where it is open (docs/research/runs/preflop_search/README.md, part 9, $0): 1,320,061 the cheap look at whoever acts weak and then raises big, 062 the counted safety question, 063 the weak tables, 064 the outside bot, 065 to 070 repeats if they are wanted; 080 practice, never counted; the rest held.",
       "registered_in": "docs/research/runs/preflop_search/README.md",
       "date": "2026-12-27"
+    },
+    {
+      "name": "long-training",
+      "milestone": "later",
+      "seeds": [1320081, 1320100],
+      "use": "The plan of one longer full-size training of `five`'s tree (docs/research/runs/next_tree/long_training/PLAN.md, nothing launched): 1,320,081 the training, 082 to 085 its matches, 086 the attacker's deals, 087 the attacker's with other bets, 088 and 089 the dry run, never counted; the rest held.",
+      "registered_in": "docs/research/runs/next_tree/long_training/PLAN.md",
+      "date": "2026-12-27"
     }
   ]
 }
