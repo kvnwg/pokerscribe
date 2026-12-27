@@ -1,0 +1,10 @@
+2026-12-27T11:51:02Z set 2 starts: 4 cores, 15 GB, 13G of disk free
+2026-12-27T11:51:02Z build the trainer
+2026-12-27T11:52:26Z build the players
+2026-12-27T11:56:11Z found the outside bot: /home/user/lab/b/B-small.plcp
+2026-12-27T11:56:11Z found the stranger lean: /home/user/lab/files/lean-1.bps, 7.7 million rounds
+2026-12-27T11:56:11Z found the stranger third: /home/user/lab/files/third-1.bps, 9.3 million rounds
+2026-12-27T11:56:11Z found the card tables flopturn: /home/user/lab/finer-attack/tables/flopturn
+2026-12-27T11:56:11Z found the card tables k200: /home/user/lab/finer-attack/tables/k200
+2026-12-27T11:56:11Z found the card tables k60s: /home/user/lab/tables/k60s
+2026-12-27T11:56:11Z not here: nothing
