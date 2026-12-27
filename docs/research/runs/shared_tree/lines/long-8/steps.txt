@@ -32,3 +32,4 @@
 2026-12-27T20:30:57Z amateur-end-8.jsonl done, 8 s
 2026-12-27T20:31:06Z learned-end-8.jsonl done, 8 s
 2026-12-27T20:31:06Z set 8 is through 200 million rounds
+2026-12-27T20:31:13Z set 8 finished
