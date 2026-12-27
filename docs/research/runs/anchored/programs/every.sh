@@ -4,6 +4,7 @@
 # TABLE: outside, formula, amateur, learned (one chair for both bots, what the first wins more than the second), or fcpa6 and wide-t (the attacker alone against five of each).
 # ARMS="every river d": which bots, the first against the second at a table; for the attackers all of them. HANDS a number, PAIRS of play-outs.
 # The helpers: HANDS=300 WHOLE=40 at a weak table, HANDS=20 (fcpa6) or 10 (wide-t) with WHOLE=0 PAIRS=100 for an attacker, who wins in small pots.
+# OPEN=1: a row says too how much of the difference lies at decisions where the council was open ("open"; needs a forks that knows --open). Nothing else changes.
 # WHOLE: a hand with fewer big blinds than this in the pot at the flop is looked at less often and counts for more (0: every hand is looked at).
 set -uo pipefail
 OUT=${OUT:?}; FORKS=${FORKS:?}; T=${T:-4}; ARMS=${ARMS:-every river}; mkdir -p "$OUT"
@@ -23,10 +24,10 @@ for piece in "$@"; do
   IFS=: read -r name seed first count <<< "$piece"; f="$OUT/$name-$first-$count.jsonl"
   [ -s "$f" ] && continue
   a=$(bot "${arms[0]}") && b=$(bot "${arms[1]}") || exit 1
-  more=() names="more:$a than $b"
+  more=(${OPEN:+--open 1}) names="more:$a than $b"
   case $name in
     outside) table="strong:${B:?}";;
-    formula | amateur | learned) table=$name; more=(--players 1316700);;
+    formula | amateur | learned) table=$name; more+=(--players 1316700);;
     fcpa6 | wide-t) table=$name names="$a"; for x in "${arms[@]:1}"; do names+=",$(bot "$x")" || exit 1; done;;
     *) echo "no table is called $name"; exit 1;;
   esac

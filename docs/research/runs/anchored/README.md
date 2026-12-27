@@ -243,7 +243,10 @@ the others' averaged (`--ways all`). Pots under 40 big blinds at the flop are lo
   2. No weak kind 2 errors behind `d`, **and the mean of the three kinds isn't 2 errors behind either**: one noisy kind can hide a small loss, the mean can't so easily.
   3. `fcpa6` and `wide-t` win no more from it than from `d` by 2 errors.
   4. The one that counts and holds 2 and 3 goes into the next version. If `every` wins at 1 and falls at 2 or 3, `river` is read by 2 and 3 in the same way (this machine's proposal, the manager's yes at 03:35 UTC, before anything was read). If neither holds them, today's rule stays on all three streets.
-- The weak kinds and the attackers are read when all of them are whole.
+- The weak kinds and the attackers are read when all of them are whole. **Changed at 08:20 UTC, before that reading (the manager's word):** line 2 is read alone as soon as the three weak tables are whole. If `river` falls there, today's river rule stays and the attackers' rows needn't be finished.
+- **Seen too early (08:21 UTC, this machine's mistake):** while looking up what a row holds, ten sessions of `learned` (90 to 99, of 120) were on the screen with their gains. No rule and no number of sessions was changed after that, but for this one table "nothing was looked at" isn't true any more.
+- **Beside it, deciding nothing (asked for by the manager at 08:20 UTC):** the same figure split into the decisions where the council was open and those where it was shut. The rows don't hold that, so sessions have to be played again with `OPEN=1` (`forks --open`, off unless named).
+  `every.py split` refuses a session that doesn't come out the same as the counted one, digit for digit.
 - `odd` must be 0 everywhere.
 - **What it can't see:** a gain under about 0.4 at `outside`. A "no" then means "not shown", and the bot with B on the river alone is the safer choice anyway.
 - Practice for time and spread, never counted: seed 1,319,480, 8,240 hands at `outside`, 3,600 at each weak kind, and the attackers. Its gains were on the screen in the first 320 hands and say nothing (outside +1 ± 4); of the others only time and spread were looked at.
@@ -260,7 +263,7 @@ the others' averaged (`--ways all`). Pots under 40 big blinds at the flop are lo
 - **The default is a choice between two small things.** Without the council, B is +0.31 ± 0.09 (`outside`) and +0.17 ± 0.10 (`stranger`) against C among strong strangers, and -1.10 ± 0.08 at the weak tables. So while nothing is known, C is the safer default, and "B only once everybody still in looks strong" is the other form worth a look.
   It gives up a part of +0.31 at most.
 - **An opponent who pretends:** whoever plays weakly on purpose gets C instead of B. Both hold against `fcpa6` and `wide-t`, so he gains little by it. It must be measured all the same.
-- **Free look before anybody builds it:** the rows of `river` and `d` at the weak tables under the council, split by whether the council was open. `forks` doesn't write that down today; it would be one more column. If the loss lies where it is shut, the first form isn't worth building.
+- **Free look before anybody builds it:** what `river` loses to `d` at the weak tables under the council, split by whether the council was open (`every.py split`, see the plan above). If the loss lies where it is shut, the first form isn't worth building.
 
 **What it could win at most: about 0.3 at `outside`.** That is small beside the other work, so it should wait for lines 2 and 3 above.
 

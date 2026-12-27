@@ -5,7 +5,7 @@
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--until flop|turn|river] [--threads 4] [--each no]
-//!       [--done FILE] [--minutes M] [--detail 1]
+//!       [--done FILE] [--minutes M] [--detail 1] [--open 1]
 //! ```
 //!
 //! The numbers are begun in their order. `--done`: what an earlier run wrote, its numbers aren't played again. `--minutes`: no number is begun
@@ -35,6 +35,9 @@
 //!
 //! `--detail 1`: a further line `{"number", "detail"}` with every fork by itself: deal, street, players, pot, call, value, how far apart, and what each of
 //! the bot's kinds of move wins in the place of each of the file's (`exam::forks::KINDS`). Read with `docs/research/runs/anchored/programs/where.py`.
+//!
+//! `--open 1`, beside `more:`: a row then says too how much of the last way's sum lies at decisions where the council was open (`exam::forks::Sums::open`). It
+//! changes nothing else.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicUsize, Ordering};
@@ -261,16 +264,20 @@ fn main() -> Result<(), String> {
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;
     let short = |x: f64| (x * 100.0).round() / 100.0;
-    let (single, detail) = (args.get("--each") != Some(&"no"), args.contains_key("--detail"));
+    let (single, detail, open) = (args.get("--each") != Some(&"no"), args.contains_key("--detail"), args.contains_key("--open"));
     let fork = |f: &Fork| {
         let kinds: Vec<_> = (0..25).filter(|i| f.kinds[i / 5][i % 5] != 0.0).map(|i| json!([i / 5, i % 5, short(f.kinds[i / 5][i % 5])])).collect();
         json!([f.deal, f.street, f.players, f.pot, f.call, short(f.value), (f.apart * 1e4).round() / 1e4, kinds])
     };
     let arm = |s: &Sums| {
-        json!({
+        let mut row = json!({
             "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short),
             "decisions": s.decisions, "forks": s.forks, "odd": s.odd, "thinking": short(s.thinking), "pricing": short(s.pricing),
-        })
+        });
+        if open {
+            row["open"] = json!(short(s.open));
+        }
+        row
     };
     let done = match args.get("--done") {
         Some(file) if std::path::Path::new(file).exists() => {

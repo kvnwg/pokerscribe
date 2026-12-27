@@ -2,6 +2,8 @@
 """Reads the rows of "B on every street" (../README.md) by the rule written there. It refuses a row that isn't whole.
   python3 every.py outside FOLDER ...                 line 1: every against river, alone
   python3 every.py lines every|river WEAK ATTACKERS   lines 2 and 3: that bot against d. WEAK: the folder of its rows at the weak tables, ATTACKERS: the one of fcpa6 and wide-t
+  python3 every.py weak every|river WEAK              line 2 alone, when the three weak tables are whole
+  python3 every.py split WEAK SPLIT                   what the first wins more, by whether the council was open. SPLIT: sessions played again with OPEN=1. Decides nothing
   python3 every.py spread TABLE FOLDER ...            how far a session's figure goes up and down, and what it costs. Prints no gain, on any number of sessions
 A folder is searched to its bottom for TABLE-FIRST-COUNT.jsonl, packed (.gz) or not. A figure is bb/100, its error by sessions."""
 import gzip
@@ -20,7 +22,7 @@ ARMS = {"every": 0, "river": 1, "d": 2}  # in an attacker's row; since `every` i
 def digits(x):
     """A row without its times: what has to come out the same on every machine."""
     if isinstance(x, dict):
-        return {k: digits(v) for k, v in x.items() if k not in ("seconds", "thinking", "pricing", "each")}
+        return {k: digits(v) for k, v in x.items() if k not in ("seconds", "thinking", "pricing", "each", "open")}
     return [digits(v) for v in x] if isinstance(x, list) else x
 
 
@@ -87,7 +89,40 @@ def show(table, rows, held, line, arm=None):
     return held
 
 
+def weak_lines(tables):
+    """Line 2: each weak kind, and their mean."""
+    verdicts, figures = [], []
+    for t in WEAK:
+        m, e = mean(values(t, tables[t], count))
+        figures.append((m, e))
+        verdicts.append(show(t, tables[t], m > -2 * e, "not 2 errors behind"))
+    m, e = of_three(figures)
+    verdicts.append(m > -2 * e)
+    print(f"the mean {m:+.2f} ± {e:.2f} (z {m / e:+.1f}). Asked for: not 2 errors behind: {'yes' if verdicts[-1] else 'NO'}")
+    return verdicts
+
+
+def of_three(figures):
+    return sum(m for m, _ in figures) / 3, math.sqrt(sum(e * e for _, e in figures)) / 3
+
+
+def split(weak, again):
+    """The same figure at the decisions where the council was open and at those where it was shut, on the sessions that were played again."""
+    parts = {"in all": count, "open": lambda a: a["open"], "shut": lambda a: count(a) - a["open"]}
+    figures = {p: [] for p in parts}
+    for t in WEAK:
+        counted, rows = sessions(t, [weak]), sessions(t, [again])
+        if any(n not in counted or not same(row, counted[n]) for n, row in rows.items()):
+            raise SystemExit(f"{t}: a session came out otherwise when it was played again")
+        for p, part in parts.items():
+            figures[p].append(mean(values(t, rows.values(), part)))
+        print(f"{t:8} {len(rows)} sessions again: " + ", ".join(f"{p} {figures[p][-1][0]:+.2f} ± {figures[p][-1][1]:.2f}" for p in parts))
+    print("the mean: " + ", ".join("{} {:+.2f} ± {:.2f}".format(p, *of_three(figures[p])) for p in parts))
+
+
 def main(what, *rest):
+    if what == "split":
+        return split(*rest)
     if what == "spread":
         table, *folders = rest
         rows = list(sessions(table, folders).values())
@@ -101,18 +136,11 @@ def main(what, *rest):
         m, e = mean(values("outside", rows, count))
         held = show("outside", rows, m > 0 and m >= 2.5 * e, "at least 2.5 errors ahead")
     else:
-        assert what == "lines" and rest[0] in ("every", "river"), __doc__
-        arm, weak, attackers = rest
-        tables = {t: whole(t, [weak]) for t in WEAK} | {t: whole(t, [attackers]) for t in ATTACKERS}  # all whole before one is read
-        verdicts, figures = [], []
-        for t in WEAK:
-            m, e = mean(values(t, tables[t], count))
-            figures.append((m, e))
-            verdicts.append(show(t, tables[t], m > -2 * e, "not 2 errors behind"))
-        m, e = sum(m for m, _ in figures) / 3, math.sqrt(sum(e * e for _, e in figures)) / 3
-        verdicts.append(m > -2 * e)
-        print(f"the mean {m:+.2f} ± {e:.2f} (z {m / e:+.1f}). Asked for: not 2 errors behind: {'yes' if verdicts[-1] else 'NO'}")
-        for t in ATTACKERS:
+        assert what in ("lines", "weak") and rest[0] in ("every", "river"), __doc__
+        arm, weak, *attackers = rest
+        tables = {t: whole(t, [weak]) for t in WEAK} | {t: whole(t, attackers) for t in (ATTACKERS if what == "lines" else ())}  # all whole before one is read
+        verdicts = weak_lines(tables)
+        for t in (t for t in ATTACKERS if t in tables):
             m, e = mean(values(t, tables[t], count, arm))
             verdicts.append(show(t, tables[t], m < 2 * e, "he wins no more by 2 errors", arm))
         held = all(verdicts)

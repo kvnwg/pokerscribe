@@ -55,6 +55,10 @@ impl Remembers for Noted {
     fn this_hand(&self) -> Option<Shared> {
         self.now.clone()
     }
+
+    fn open(&self) -> bool {
+        self.adviser.judged()
+    }
 }
 
 /// The one bot with both ([`search::both`]) in a chair, its notes laid open too.
@@ -92,6 +96,10 @@ impl Remembers for Both {
 
     fn this_hand(&self) -> Option<Shared> {
         self.now.clone()
+    }
+
+    fn open(&self) -> bool {
+        self.seat.adviser().judged()
     }
 
     fn rest(&mut self) {

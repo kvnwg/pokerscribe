@@ -94,3 +94,31 @@ def test_an_attackers_row_may_leave_out_the_bot_that_is_out(tmp_path, capsys):
     assert verdict(capsys, "lines", "river", tmp_path / "weak", tmp_path / "him") == "YES"
     with pytest.raises(SystemExit, match="without `every`"):
         every.main("lines", "every", str(tmp_path / "weak"), str(tmp_path / "him"))
+
+
+def test_the_weak_tables_alone(tmp_path, capsys):
+    for t in every.WEAK:
+        play(tmp_path, t, 0.3)
+    assert verdict(capsys, "weak", "river", tmp_path) == "YES"
+    play(tmp_path / "low", "formula", -9), [play(tmp_path / "low", t, 0.3) for t in ("amateur", "learned")]
+    assert verdict(capsys, "weak", "river", tmp_path / "low") == "NO"
+    next((tmp_path / "low").glob("learned*")).unlink()
+    with pytest.raises(SystemExit, match="learned isn't whole"):
+        every.main("weak", "river", str(tmp_path / "low"))
+
+
+def test_the_split_adds_up_and_refuses_another_game(tmp_path, capsys):
+    for t in every.WEAK:
+        play(tmp_path / "counted", t, 1)
+        rows = [json.loads(x) for x in next((tmp_path / "counted").glob(t + "*")).read_text().splitlines()][:10]
+        for r in rows:
+            r["arms"][0]["open"] = r["arms"][0]["ways"][2] / 4
+        (tmp_path / "again").mkdir(exist_ok=True)
+        (tmp_path / "again" / f"{t}-0-10.jsonl").write_text("".join(json.dumps(r) + "\n" for r in rows))
+    figures = verdict(capsys, "split", tmp_path / "counted", tmp_path / "again").replace(",", "").split()
+    whole, opened, shut = (float(figures[figures.index(w) + 1]) for w in ("all", "open", "shut"))
+    assert abs(opened - whole / 4) < 0.02 and abs(whole - opened - shut) < 0.02
+    rows[0]["arms"][0]["ways"][2] += 1
+    (tmp_path / "again" / "learned-0-10.jsonl").write_text(json.dumps(rows[0]) + "\n")
+    with pytest.raises(SystemExit, match="otherwise"):
+        every.main("split", str(tmp_path / "counted"), str(tmp_path / "again"))

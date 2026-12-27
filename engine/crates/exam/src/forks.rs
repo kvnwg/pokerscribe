@@ -76,6 +76,10 @@ pub trait Remembers: Send {
     }
     /// The rest of the hand isn't looked at ([`Job::whole_from`]): it may play on without thinking.
     fn rest(&mut self) {}
+    /// Whether a council was open at the decision it was asked about last ([`council::agent::Adviser::judged`]).
+    fn open(&self) -> bool {
+        false
+    }
     /// The two bots that are held against each other in this chair ([`Plays::Versus`]).
     fn two(&mut self) -> Option<&mut Versus> {
         None
@@ -302,6 +306,9 @@ pub struct Sums {
     pub noise: [f64; 3],
     /// The last of the ways that are worked out, by street.
     pub streets: [f64; 4],
+    /// The same way at the decisions where the council was open ([`Remembers::open`]), for two in one chair ([`Plays::Versus`]). It may have said the
+    /// file's move there, and then the searcher under it was asked.
+    pub open: f64,
     /// The same way by [`Job::pile`].
     pub piles: [Heap; PILES],
     /// Decisions looked at, and those where some hand would play otherwise.
@@ -572,6 +579,11 @@ impl Job {
         if self.lone { 0 } else { seat - 1 }
     }
 
+    /// The sum by the last of the ways that are worked out.
+    fn last_way(&self, sums: &Sums) -> f64 {
+        Hands::WAYS.iter().rposition(|w| self.ways.contains(w)).map_or(0.0, |w| sums.ways[w])
+    }
+
     /// Plays the hands of one table number with every bot.
     pub fn row(&self, number: u64) -> Result<Row, String> {
         let table = match &self.five {
@@ -656,8 +668,7 @@ impl Job {
                     mine.chips *= [2.0, -2.0][two.leads];
                 }
                 if mine.decisions > 0 {
-                    let last = Hands::WAYS.iter().rposition(|w| self.ways.contains(w)).map_or(0.0, |w| mine.ways[w]);
-                    each.push([mine.pot, mine.thinking, last, mine.chips, mine.flop, (deal - number * self.hands) as f64]);
+                    each.push([mine.pot, mine.thinking, self.last_way(&mine), mine.chips, mine.flop, (deal - number * self.hands) as f64]);
                 }
                 if self.side > 0 {
                     let frozen: Option<Frozen> = remembers.then(|| std::array::from_fn(|s| minds.get(s)?.as_ref()?.this_hand()));
@@ -758,6 +769,7 @@ impl Job {
                 minds.iter_mut().flatten().for_each(|m| m.rest());
             }
             let u = die(own, seat, state.history().len());
+            let mut open = false;
             let here = |attack| Here { state: &state, seat, seed: mix(own, 7000 + state.history().len() as u64), weight, table, attack };
             let action = if self.measured(seat) {
                 let public = PublicState::new(&state);
@@ -787,6 +799,7 @@ impl Job {
                                 };
                                 for k in (0..2).filter(|&k| possible[k]) {
                                     let said = pair.minds[k].chances(&sees(&state, seat, own));
+                                    open |= pair.minds[k].open();
                                     if k == pair.leads {
                                         said.into_iter().for_each(|x| probs.push(x.0, x.1));
                                     }
@@ -801,7 +814,11 @@ impl Job {
                         } else if looked && !state.is_folded(HERO) && weight > 0.0 {
                             let from = Instant::now();
                             let leads = minds.get_mut(seat).and_then(|m| m.as_mut()?.two()).map_or(0, |v| v.leads);
+                            let so_far = self.last_way(sums);
                             self.fork(&here(attack.as_ref()), &probs, leads, &mut seen, players, sums);
+                            if open {
+                                sums.open += self.last_way(sums) - so_far;
+                            }
                             sums.pricing += from.elapsed().as_secs_f64();
                         }
                     }
@@ -1242,6 +1259,7 @@ impl Sums {
             self.noise[w] += x.noise[w];
         }
         self.streets.iter_mut().zip(x.streets).for_each(|(a, b)| *a += b);
+        self.open += x.open;
         for (a, b) in self.piles.iter_mut().zip(x.piles) {
             a.decisions += b.decisions;
             a.forks += b.forks;
@@ -1258,6 +1276,7 @@ impl Sums {
     /// Makes the sum of some hands their mean: the money only. Decisions and seconds stay what they were in all.
     fn share(&mut self, of: f64) {
         self.chips *= of;
+        self.open *= of;
         self.ways.iter_mut().chain(&mut self.streets).chain(self.piles.iter_mut().map(|h| &mut h.value)).for_each(|x| *x *= of);
         self.noise.iter_mut().for_each(|x| *x *= of * of);
     }

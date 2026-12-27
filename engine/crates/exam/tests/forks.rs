@@ -746,6 +746,42 @@ fn two_bots_are_held_against_each_other_in_one_chair() {
     }
 }
 
+/// The sum of two bots in one chair is split by whether their council was open: here one that is open on these streets.
+#[test]
+fn what_the_first_wins_more_is_split_by_whether_the_council_was_open() {
+    struct Opens(Chair, [bool; 4], usize);
+    impl Remembers for Opens {
+        fn begin_session(&mut self, _: u64) {}
+        fn begin_hand(&mut self, _: &View<'_>) {}
+        fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
+            self.2 = view.street().index();
+            self.0.chances(view)
+        }
+        fn end_hand(&mut self, _: &View<'_>) {}
+        fn this_hand(&self) -> Option<Shared> {
+            self.0.this_hand()
+        }
+        fn open(&self) -> bool {
+            self.1[self.2]
+        }
+    }
+    let sums = |on: [bool; 4]| {
+        let new = |s: Shared| -> New { Arc::new(move || Box::new(Opens(Chair(Arc::clone(&s)), on, 0))) };
+        let arm = Arm { plays: Plays::Versus([new(Arc::new(OTHER)), new(Arc::new(Cards { soft: true, ..PLAIN }))]), same_before_flop: false };
+        let mut job = job(vec![arm], Five::Weak(Kind::Amateur), false);
+        (job.hands, job.pairs, job.ways) = (60, 5, vec![Hands::Own, Hands::All]);
+        job.row(0).unwrap().arms[0]
+    };
+    let shut = sums([false; 4]);
+    assert!(shut.open == 0.0 && shut.streets.iter().filter(|x| **x != 0.0).count() >= 3, "{shut:?}");
+    for on in [[true; 4], [false, false, false, true], [false, true, false, true]] {
+        let some = sums(on);
+        let there: f64 = (0..4).filter(|&s| on[s]).map(|s| some.streets[s]).sum();
+        assert_eq!(some.ways, shut.ways, "who is open changes nothing else");
+        assert!((some.open - there).abs() < 1e-6 * there.abs().max(1.0), "{} but {there}", some.open);
+    }
+}
+
 /// The first strategy, and this share of the second.
 struct Nearly(Shared, Shared, f64);
 
