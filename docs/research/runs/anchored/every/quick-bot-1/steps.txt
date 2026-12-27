@@ -175,3 +175,6 @@
 2026-12-27T10:04:01Z attackers wide-t:1319476:125:25 928 s
 2026-12-27T10:04:01Z WIDE DONE
 2026-12-27T10:04:01Z play5 stopped with 0
+2026-12-27T10:04:42Z again: practice marks 55dd49ff075a ce0ac6116b03
+2026-12-27T10:19:12Z again block 18 870 s
+2026-12-27T10:35:56Z again block 19 1004 s
