@@ -13327,7 +13327,9 @@ wherever the council is open. 200 sessions of 300 hands at each of five tables, 
 - **Yes: +0.24 ± 0.03 bb/100** over all hands (7.6 errors, 2.5 asked). `formula` +0.13 ± 0.07, `amateur` +0.24 ± 0.08, `learned` +0.03 ± 0.02, `gut` +0.50 ± 0.11, `folk` +0.32 ± 0.05. The last two are kinds from which no model was made.
 - **Small beside the others:** the rule against rare moves is worth +0.75 on the last card, thinking on every street +1.7. Whoever knew the true hands would win +0.68, so the guess brings a third of what is there.
 - **More doubt alone** (35% "anything" in place of 20%) wins +0.12 ± 0.02 there, nothing at `formula` and `amateur`. The council's guess is 0.12 ± 0.03 better than that.
-- **Next:** the same on every street (1,700 sessions, 13 shares), then an attacker who fools the notes. Until both have said yes no bot has the word.
+- **On the flop and the turn: no, narrowly** (read once on 27 December, 00:40 UTC, 1,700 sessions, fresh cards): +0.18 ± 0.08, 2.3 errors where 2.5 were asked; `formula` +0.33 ± 0.20, `amateur` +0.46 ± 0.12, `learned` -0.22 ± 0.17, `gut` +0.00 ± 0.26,
+  `folk` +0.34 ± 0.11; among five strong strangers +0.00 ± 0.03. The error was foreseen at 0.045: eight practice sessions a table had shown too few big pots. By the rule written beforehand the guess stays on the last card alone.
+- **Next:** an attacker who fools the notes, against that form. Until it has said yes no bot has the word.
 
 ## Research notes (paraphrased, with sources)
 

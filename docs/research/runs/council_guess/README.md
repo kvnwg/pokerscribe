@@ -1,6 +1,6 @@
 # Does our thinker get better if the council tells it what the others hold?
 
-**Status, 26 December 2026, 22:10 UTC: YES on the last card, +0.24 ± 0.03 bb/100 (7.6 errors), no kind behind. The second step, every street, can start: 13 shares, below. Then the safety test. $0, offline, our own programs only. It adopts nothing: no bot of ours has the word.**
+**Status, 27 December 2026, 00:45 UTC: yes on the last card (+0.24 ± 0.03 bb/100, 7.6 errors). On the flop and the turn no, narrowly (+0.18 ± 0.08, 2.3 errors where 2.5 were asked). So the guess stays on the last card alone, `both:hands=posterior@river:COUNCIL|SEARCHER`, and that form is in the safety test now. $0, offline, our own programs only. It adopts nothing: no bot of ours has the word.**
 
 ## Like you're five
 
@@ -44,6 +44,27 @@ Read once, by the rule below, on 26 December at 22:07 UTC, when all 1,000 sessio
 | `learned` | +0.02 ± 0.01 | +0.00 ± 0.01 | +0.01 ± 0.01 |
 | `gut` | +0.10 ± 0.07 | +0.19 ± 0.06 | +0.20 ± 0.07 |
 | `folk` | +0.07 ± 0.03 | +0.14 ± 0.03 | +0.11 ± 0.03 |
+
+## The second answer: on the flop and the turn not proven, so the last card alone stays
+
+Read once, by its rule ("Every street", below), on 27 December at 00:40 UTC, when all 1,700 sessions were there (nine machines, `d2c4cd9fd`; 100 sessions were played twice and came out the same).
+
+| Five of | Hands | **The council's guess, more than today's** | On the flop | On the turn | On the river |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `formula` | 90,000 | +0.33 ± 0.20 | -0.01 ± 0.04 | +0.34 ± 0.20 | the first question |
+| `amateur` | 150,000 | +0.46 ± 0.12 | +0.24 ± 0.03 | +0.21 ± 0.12 | the first question |
+| `learned` | 30,000 | -0.22 ± 0.17 | -0.06 ± 0.05 | -0.16 ± 0.14 | the first question |
+| `gut` | 90,000 | +0.00 ± 0.26 | -0.06 ± 0.06 | +0.06 ± 0.25 | the first question |
+| `folk` | 90,000 | +0.34 ± 0.11 | +0.14 ± 0.04 | +0.20 ± 0.10 | the first question |
+| **Mean of the five weak kinds** | | **+0.18 ± 0.08** | +0.05 ± 0.02 | +0.13 ± 0.08 | |
+| Strong strangers | 60,000 | +0.00 ± 0.03 | +0.02 ± 0.01 | -0.01 ± 0.01 | +0.00 ± 0.02 |
+
+1. The mean is 2.3 errors above zero, 2.5 were asked: **no.** 2. No table is 2 errors behind. 3. The strangers' river isn't behind, so **the last card alone stays**, as the rule had said beforehand.
+
+- **Not proven isn't the same as worth nothing.** The test was weaker than planned: the error came out at 0.08 where 0.045 was foreseen. The eight practice sessions a table had shown too little of the rare big pots (a session at `gut` spreads by 4.5, not 1.6;
+  at `formula` 3.5, not 1.4; at `learned` 1.7, not 0.5). That was my misjudgement of the size, and the rule isn't bent for it: no session is added to this question.
+- **If somebody wants to know it for sure,** it is a new question with its own rule and fresh cards: about 5,500 sessions or 45 machine hours for an error of 0.045.
+- **Among strong strangers the guess costs nothing,** +0.00 ± 0.03: the council seldom opens there.
 
 ## The question
 
@@ -175,6 +196,12 @@ passed there on 26 December. The word gets the same test on the same notes with 
 
 - **W:** what the attacker wins more a hand from five fooled `D` with the word than from five fooled `D` without it. It fails if 8 x (W - 1.645 errors) is above 5 bb/100 or if any of the three lines of `FOOLED.md` breaks. It passes if those three
   lines hold and 8 x (W + 1.645 errors) is below 5. Anything else stays open. (8: of 100 hands at most 8 are open in a planned session.)
+
+**It plays since 27 December, 00:42 UTC,** for the last card alone, from the engine of `d2c4cd9fd`: sets 0 to 19 on this branch's machine, 20 to 39 on `claude/one-bot-1`'s, about 2.7 hours each:
+
+```text
+HOW=posterior@river FROM=20 TO=40 BIN=$PWD/engine/target/release/examples bash docs/research/runs/council_guess/safe.sh
+```
 
 ## Start
 
