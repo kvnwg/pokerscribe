@@ -1,0 +1,10 @@
+2026-12-27T11:55:34Z set 3 starts: 4 cores, 15 GB, 19G of disk free
+2026-12-27T11:55:34Z build the trainer
+2026-12-27T11:56:31Z build the players
+2026-12-27T11:59:26Z found the outside bot: /root/next-tree-lab/b/B-small.plcp
+2026-12-27T11:59:26Z found the stranger lean: /root/next-tree-lab/files/lean-1.bps, 12.4 million rounds
+2026-12-27T11:59:26Z found the stranger third: /root/next-tree-lab/files/third-1.bps, 14.8 million rounds
+2026-12-27T11:59:26Z found the card tables flopturn: /root/next-tree-lab/fine/tables/flopturn
+2026-12-27T11:59:26Z found the card tables k200: /root/next-tree-lab/fine/tables/k200
+2026-12-27T11:59:26Z found the card tables k60s: /root/next-tree-lab/tables/k60s
+2026-12-27T11:59:26Z not here: nothing
