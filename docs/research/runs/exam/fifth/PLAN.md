@@ -2,6 +2,8 @@
 
 **Written on 27 December 2026, before the new file exists and before any judging hand. $0 so far.** The manager launches it, only after the training (`../../next_tree/long_training/PLAN.md`) says DONE and the owner has said yes to the cap.
 
+**READY FOR MAIN: 27 December 2026, 23:10 UTC.** The small whole run passed. All tests of the tools folder are green on main (01838d62f) with only this kit's files on top, but for one that can't run on this free machine and doesn't touch the exam (`tools/ci`, the split of the test suite). What is left: the training itself, the page of its file, and a word on the cap.
+
 **The questions, the limits, the sizes and the checks are the fourth exam's, word for word** (`../fourth/PLAN.md`: "The rules are the exam's rules", "A new file of ours in the same exam", "Card tables of its own", "Three steps"). This page has only what is new.
 
 **In plain words.** Our best bot stands on the file `five` since today. Tonight's training makes a new file of the same tree, with four times the practice and finer card groups (1,000 on the flop, 550 on the turn, 200 on the river). This exam asks whether it is better, at $5.00 at the most.
