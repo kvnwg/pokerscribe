@@ -197,7 +197,7 @@ passed there on 26 December. The word gets the same test on the same notes with 
 - **W:** what the attacker wins more a hand from five fooled `D` with the word than from five fooled `D` without it. It fails if 8 x (W - 1.645 errors) is above 5 bb/100 or if any of the three lines of `FOOLED.md` breaks. It passes if those three
   lines hold and 8 x (W + 1.645 errors) is below 5. Anything else stays open. (8: of 100 hands at most 8 are open in a planned session.)
 
-**It plays since 27 December, 00:42 UTC,** for the last card alone, from the engine of `d2c4cd9fd`: sets 0 to 19 on this branch's machine, 20 to 39 on `claude/one-bot-1`'s, about 2.7 hours each:
+**It plays since 27 December, 00:42 UTC,** for the last card alone, from the engine of `d2c4cd9fd`: sets 0 to 19 on this branch's machine (played, unread, 03:07 UTC). No sign of 20 to 39 on another branch, so this machine plays them since 03:08 UTC too, 30 to 39 first; it is there at about 05:30 UTC, sooner if somebody has 20 to 29:
 
 ```text
 HOW=posterior@river FROM=20 TO=40 BIN=$PWD/engine/target/release/examples bash docs/research/runs/council_guess/safe.sh
