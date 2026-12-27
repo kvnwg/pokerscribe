@@ -144,6 +144,8 @@ The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only)
 
 **Only after the review and the owner's yes with the cap of $17.00.** The chosen row is committed (`form.json`: `five`, `flopturn`, `four`) and has to be on main with green checks. Stop at anything that isn't as described. The project, the bucket and the account are (as in the settings file).
 
+**Rehearsed at 20:54 UTC on 27 December** on the free machine with made-up names and the real card tables: step 3, `sources` of step 4, the comparison and the launch's dry run of step 5 say what stands here. Step 2, `bucket` and the steps from 7 on need the owner's Mac.
+
 **1. The code.** No changed file may show. After this nobody pulls or commits in this folder until the launch.
 
 ```bash
