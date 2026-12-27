@@ -12984,6 +12984,22 @@ bets that ordinary people make small are honest. The narrower `tiny-bets` is jud
 - **The weak rows are thin** (2,000 hands each) and rule out no loss. At `formula` D is 2.1 errors behind `full`: there the moves the file hardly makes were worth money, on the flop and the turn.
 - D under the council, which is what sits the exam, isn't part of this. Practice seed 1,319,651.
 
+## A price on every step away from the file (B, `anchor=4`): better than the file everywhere, worse than today's rule at the weak tables (27 Dec 2026, $0)
+
+`docs/research/runs/anchored/README.md`, `big-tree` in the seat, bb/100, one standard error. B thinks anew but pays 4 big blinds of price for leaving the file. A (`step=`, a small step from the file) fell at the choice: it loses to weak players. Every row was read once, by a rule written first.
+
+| Question | Hands | Result | |
+| --- | --- | --- | --- |
+| B on the river over the older river search, five of the outside bot (seeds 1,319,451 to 1,319,458, six tables, two attackers) | 120,000 there | +1.39 ± 0.10, +1 asked; all eight lines hold | B holds its own rule |
+| B less C (`known=0.01`) on the same rivers, without the council | 60,000 to 120,000 a table | outside +0.31 ± 0.09, stranger +0.17 ± 0.10, copies +2.40 ± 0.13, weak tables **-1.10 ± 0.08** | the reason for the next two |
+| B on every street less B on the river alone, five of the outside bot, under the council (1,319,471) | 280,000 | **-1.26 ± 0.27** | no |
+| B on the river less today's best bot, both under the council, weak tables (1,319,477) | 310,800 | `formula` -0.33 ± 0.16, `amateur` -0.84 ± 0.14, `learned` -0.01 ± 0.21, mean **-0.39 ± 0.10** | **no** |
+
+- **Today's rule (`known=0.01`) stays on all three streets.** The two attackers against B under the council weren't finished and stay unread.
+- **Where the loss is:** -0.27 ± 0.08 where the council is open and leaves the river to the thinker, -0.12 ± 0.06 where it is shut.
+- **How to measure:** looking at small pots once in 20 times and counting them 20 times gave one session 83% of a table's spread. With no hand worth more than five (`WHOLE=10`) the error on the mean fell from 0.32 to 0.10. Twelve practice sessions didn't show it.
+- New, off unless named: `anchor=` for the flop and the turn, `forks --open` (the split by whether the council was open) and `forks --share` (two bots that differ on the river alone solve each flop and turn once).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

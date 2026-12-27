@@ -1,6 +1,8 @@
 # ANCHORED: how far should the bot move away from its book?
 
-**Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). Question 2 is answered (08:25 UTC). The same rule on all three streets, D, won its own test (10:09 UTC, `full/README.md`): +3.50 ± 0.37 among five of the outside bot, 1.90 ± 0.39 more than C. **A is out, B is chosen** (23:52 UTC, "A and B: the choice"): A loses to weak players, B at heat 4 is ahead of the plain file at all six tables. On fresh cards B holds all eight lines (27 December, 08:20 UTC): +1.39 ± 0.10 more than today's search at the table that decides, where +1 is asked for. But at the weak tables it is 1.10 ± 0.08 behind C, the rule our best bot plays by since; whether that is left under the council is being played. On the flop and the turn B is out (06:19 UTC). This machine has played its shares of C's and D's exams and of their last pages. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
+**Answered (27 December 2026, 13:00 UTC): today's rule stays on all three streets.** C (`known=0.01`: never a move that the book almost never makes) is what our best bot plays by on the flop, the turn and the river (`full/README.md`). A (a small step) is out: it loses to weak players. B (a price on every step
+away from the book) beats the plain book everywhere, but not C: before the river it loses 1.26 ± 0.27 to it, and on the river alone it wins 0.2 to 0.3 more among strong strangers and **loses 0.39 ± 0.10 at the three weak tables under the council.** The plan below was written before the first counted hand; what changed
+since stands under "Changed on the way". $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
 per 100 hands).
 
 *This branch's folder `engine/` is that of `claude/cheaper-safety-1` at d2c4cd9fd since 27 December, 03:00 UTC, and on top only `anchor=` for the flop and the turn. Every older name plays the same with it (practice mark ce0ac6116b03), but the folder has another number, so rows of the exam must all come from one commit. All rows of C and D were played with commit 6f799905d or its forerunners, A's and B's with the folder ab839baf0.*
@@ -12,6 +14,7 @@ Our bot has a very big book that says what to do. At the last card it can also s
 - **Today's thinker** throws the book away and works everything out anew. If the guess is wrong, it leaves the book for nothing.
 - **A quick thinker** we kept as a bad example only leans away from the book a little, toward what seems to win. Last night it won three times as much as today's thinker against a strong stranger.
 - **The question:** is leaning a little better than throwing the book away? And if so, how much is a little?
+- **The answer:** the best way is to think anew, but never to make a move that the book almost never makes. Leaning with a price on every step is a bit better against strong players who play like the book, and worse against weak ones.
 
 ## Answer 1: where the win comes from
 
@@ -163,7 +166,35 @@ the last column, B less C on the same rivers, was added before the five tables w
 | `wide-t` alone against five of B | | he wins **25.46 ± 4.24 less** | yes | |
 
 In plain words: B believes a bit more than C that the others play like our book. Against those who do (copies) that wins a lot, against strong strangers a little, and against weak players it loses 1.10. The best bot's council plays some of the hands against weak players itself, so what is left of the loss under it isn't known from this table.
-That is what lines 2 and 3 of "B on every street" ask, with the council on top, against today's best bot. **Until they are read, B isn't a yes for the next version.**
+That is what lines 2 and 3 of "B on every street" ask, with the council on top, against today's best bot. **Read at 13:00 UTC: it falls there (next section), so B isn't in the next version.**
+
+## B on the river, under the council, against today's best bot: no (read once, 27 December, 13:00 UTC, 37 of 38 blocks)
+
+In very plain words: we let the new river thinker and today's river thinker sit in the same chair, against three kinds of weak players. The new one trusts too much that they play like our book. They don't. So it wins a little less than today's.
+
+| B less today's river rule, both under the council | Hands | **bb/100** | Line 2 | Council open | Council shut |
+| --- | ---: | ---: | --- | ---: | ---: |
+| `formula` | 88,800 | **-0.33 ± 0.16** | falls (2.1 errors behind) | -0.24 ± 0.14 | -0.09 ± 0.08 |
+| `amateur` | 177,600 | **-0.84 ± 0.14** | falls (6.1 behind) | -0.68 ± 0.11 | -0.16 ± 0.08 |
+| `learned` | 44,400 | **-0.01 ± 0.21** | holds | +0.11 ± 0.14 | -0.12 ± 0.16 |
+| **Mean of the three** | | **-0.39 ± 0.10** | falls (4.0 behind) | **-0.27 ± 0.08** | **-0.12 ± 0.06** |
+
+- **Today's river rule stays, on all three streets.** The attackers' rows aren't needed any more and stay unread (the manager's word, 08:20 UTC).
+- The first rows of the same tables, too noisy to count, say the same: -0.45 ± 0.32. Without the council the loss was 1.10 ± 0.08; the council takes about two thirds of it away.
+- **Where the loss is:** two thirds of it where the council is open, that is where it knows everybody in the hand, says "play as the file does" and leaves the river to the thinker. (I had expected most of it where the council is still shut. That was wrong.)
+
+**The one form that is left, "B while the council is shut, today's rule with the council's guess (`hands=posterior@river`) while it is open".** Nothing of it is built. The shut part is from these rows, what the guess wins where it is open from `../council_guess/README.md` (on `main`; the same three kinds, other cards):
+
+| Against today's best bot | Weak tables, the mean of the three | Strong strangers |
+| --- | ---: | ---: |
+| B while the council is shut | -0.12 ± 0.06 | at most +0.31 ± 0.09 (`outside`) and +0.17 ± 0.10 (`stranger`), as without the council |
+| The council's guess while it is open | +0.13 ± 0.04 | +0.00 ± 0.02 |
+| **Both** | **+0.01 ± 0.07** | **about +0.2 to +0.3** |
+| The guess alone, without B | **+0.13 ± 0.04** | +0.00 ± 0.02 |
+
+**This machine's judgement: don't build it for the next exam.** Beside the guess alone, B would win 0.2 to 0.3 among strong strangers and lose 0.1 at weak tables. That is too small for the exam to see on either side, and the guess alone already has the part that is proven.
+
+Print: `results/every-weak.txt`. All rows that were read, of all four machines: `results/every-weak.tar.xz`.
 
 ## B on every street: no (read once, 27 December, 06:19 UTC, when all 280,000 hands were there)
 
@@ -273,21 +304,20 @@ at the flop is looked at once in 20 times and then counts 20 times. When such a 
 | `quick-bot-1` | 18, 19, 20, ... |
 | `cheaper-safety-1` | 17, 16, 15, ... |
 
-### Could the council's notes choose the river's rule? (thought through on 27 December, nothing built, nothing measured)
+### Could the council's notes choose the river's rule? (thought through on 27 December before the rows were read; nothing is built)
 
-**Yes, and it is little code. But it would mend only a part of the loss, and nobody knows yet how big a part.** The idea is the manager's: B while nobody still in the hand is taken for weak, today's rule (`known=0.01`) otherwise.
+**Yes, and it is little code. By the rows read since, it would mend about two thirds of the loss (0.27 of 0.39), and what is left isn't worth it now: see "B on the river, under the council".** The idea is the manager's: B while nobody still in the hand is taken for weak, today's rule (`known=0.01`) otherwise.
 
 - **The question can be asked already.** `Council::opens` says at any decision whether everybody still in has paid (each of them is taken for weak) and enough hands are counted. It moves nothing and is quick. The word `hands=` of `both:` (off in our best bot) asks it the same way.
 - **What would be new:** a third word of `both:`, say `river=B|C`, which holds two searchers over the same file, equal but for the river. At a river decision that the council leaves to the searcher, it asks `opens` and takes C if the answer is yes, B if not.
   Both must be asked with the notes as they were when the hand began, so that the bot stays the same for all of its hands. Off unless named. Tests: with B = C it is today's bot move for move; with a council that never opens it is `river`.
-- **Why it can't mend all:** where the council is open it often plays its own move, and then no searcher is asked. So a good part of what B loses to weak players must lie where the council is still **shut**: early in a session, or with one weak and one unknown player in the pot. There this choice plays B, as `river` does.
+- **Why it can't mend all:** where the council is still **shut**, early in a session or with one weak and one unknown player in the pot, this choice plays B, as `river` does. That is the -0.12 ± 0.06.
 - **What would reach further: a softer question.** The notes hold a leaning towards "weak" long before anybody has paid. "C as soon as one player in the hand leans to weak" would switch earlier. It needs a new number (how much leaning), and that number has to be chosen on other seeds than it is judged on.
 - **The default is a choice between two small things.** Without the council, B is +0.31 ± 0.09 (`outside`) and +0.17 ± 0.10 (`stranger`) against C among strong strangers, and -1.10 ± 0.08 at the weak tables. So while nothing is known, C is the safer default, and "B only once everybody still in looks strong" is the other form worth a look.
   It gives up a part of +0.31 at most.
 - **An opponent who pretends:** whoever plays weakly on purpose gets C instead of B. Both hold against `fcpa6` and `wide-t`, so he gains little by it. It must be measured all the same.
-- **Free look before anybody builds it:** what `river` loses to `d` at the weak tables under the council, split by whether the council was open (`every.py split`, see the plan above). If the loss lies where it is shut, the first form isn't worth building.
 
-**What it could win at most: about 0.3 at `outside`.** That is small beside the other work, so it should wait for lines 2 and 3 above.
+**What it could win at most: about 0.3 at `outside`.** That is small beside the other work.
 
 ## Answer 4: attackers
 
