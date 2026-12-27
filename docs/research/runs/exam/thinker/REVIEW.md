@@ -544,3 +544,10 @@ $0, on one free machine with 4 cores, seeds 1,319,401 to 1,319,420. Weak players
 | The raw rows of rule 9, of the noise and of the trial, read again with my own programs | | |
 
 **Begun and stopped, never read:** made-up bots against fcpa6 (too few hands to say anything), both bad bots against fcpa6 (too slow, only `cut` was played), a real quick searcher in both seatings (the author had measured it meanwhile), and council with `cut` under it against chips (hours too long, the exact checks took its place). Not played: BR6 on my lab files, and any real searcher in numbers.
+
+## The practice for `five`'s exam: the two machines agree (27 December, 00:35 UTC)
+
+My 144 sessions (12 of each of the 12 kinds, commit c931057dc) against the author's on claude/exam-thinker-1 (76e6e3a14), with a program of my own, field by field: **the same to the last digit in every figure**, single hands included.
+Only the clocks differ (seconds in all, seconds of thinking, seconds of play-outs). The rows stand in another order where several sessions play at once. I looked at whether they agree and at the times, at no result.
+
+Core seconds a hand here: five of `big-tree` 0.29, formula 0.37, amateur 0.34, learned 0.32, the other seating 0.69, fcpa6 0.46, wide-T 2.08, the people who bet the least 0.30, today's best among five of `big-tree` 0.22 and at the formula table 0.33.
