@@ -1,6 +1,6 @@
 # One longer full-size training of `five`'s tree: the plan
 
-**STATE: NOT PROPOSED YET. The lab's word is missing (`LONG.md` on claude/shared-tree-1, read at about 19:00 UTC on 27 December). Nothing is launched, nothing is asked. If the lab says no, this page stays as preparation.**
+**STATE: READY FOR THE REVIEW, BUT NOT PROPOSED YET (16:15 UTC, 27 December). The programs are written and tested, and the dry run has passed. The lab's word is missing (`LONG.md` on claude/shared-tree-1, read at about 19:00 UTC on 27 December). Nothing is launched, nothing is asked. If the lab says no, this page stays as preparation.**
 
 - **What it is:** the tree of our best bot's file, `five`, trained four times as long (3.27 billion rounds), with today's 200 card groups or with finer ones. The lab says which, or neither.
 - **What it costs:** about $11 to $12, at the most **$15** (200 groups) or **$17** (finer cards). With its exam and its check for holes at the most $24.50 or $32. All of the audit's plan stands at about $33.70 of $170.
@@ -139,7 +139,7 @@ cd ~/pokerscribe && python3 docs/research/runs/next_tree/long_training/prepare.p
 cd ~/pokerscribe && python3 docs/research/runs/next_tree/long_training/prepare.py sources && python3 docs/research/runs/next_tree/long_training/prepare.py bucket
 ```
 
-**5. The checks.** `all checks passed`; no machine and no disk; `would have created` with `(c4a-highcpu-64, SPOT)` and the cap.
+**5. The checks.** First the comparison at the end of part 7: it must print nothing. Then `all checks passed`; no machine and no disk; `would have created` with `(c4a-highcpu-64, SPOT)` and the cap.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-long-tree-1.env check
@@ -209,7 +209,22 @@ cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/clou
 
 `dry_run/run.sh`, $0, on this branch's machine beside set 2 of the long practice, nice 19 and one training thread. The job, the cloud supervisor and the real trainer from start to end, with the lengths and discounts at a thousandth, the new unit and floor, **the real finer card tables** on the lab's small tree, a Spot stop, a new machine with an empty disk that goes on from the bucket's state, a last file that doesn't get through at first, and the small form.
 
-**RESULT: _running._**
+**RESULT: PASSED at 16:13 UTC on 27 December, 34 minutes, on commit 904dc9769** ([`dry_run/report.json`](dry_run/report.json)):
+
+- **Lengths and discounts:** files after 818,000, 1,636,000 and 3,271,000 rounds, discounts 26,000 and 1,040,000, as planned at a thousandth.
+- **Finer cards:** every file has 1,000 / 550 / 200 groups and 208,292,337 numbers, as many as the lab's own file of that tree. The card tables had the lab's sums.
+- **A stop and a new machine:** the first machine was stopped at round 825,012, the second went on from exactly there with an empty disk.
+- **The last file didn't get through at first:** the machine kept it, sent it at its next start and trained nothing more.
+- **The small form:** not one of the 208,292,337 numbers is different.
+- **The new unit and floor:** no number at the floor, none cut off at the top.
+
+**The first try stopped after 13 seconds, and that was the small tree:** the trainer leaves about 50 MB out of the memory that it takes first, 1.8% of this tree's and a thousandth of the real one's. The job allows 1%. The dry run now has an allowance of its own (`dry_run/small_job.py`), the real job keeps its check.
+
+**Before a launch, this must print nothing** (tests, the home bot and the Python door aren't built there). If it prints something, one more dry run first:
+
+```bash
+cd ~/pokerscribe && git diff --stat 904dc9769 -- engine tools/big_tree tools/cloud tools/fast_trainer tools/full_size tools/going_on tools/hands_file tools/multiway_guard.py tools/s1b_b tools/s1b_bp2 tools/s1b_r0s ':!engine/crates/play/*' ':!engine/crates/py/*' ':!tools/*/tests/*' ':!*.md'
+```
 
 **It doesn't show** the speed on 64 cores, the memory with 8 billion numbers, or finer cards together with shared lines. That last pair passed its own dry run on 26 December (`../one_tree/dry_run/README.md`), and the shared tree at full size was the paid run.
 
