@@ -102,7 +102,6 @@ So its doubling from 409 to 818 million was worth +0.09 among strangers, and the
 | What we save on | It may cost, bb/100 | Who would see it |
 | --- | --- | --- |
 | Four times and not eight | About 0: from 100 to 200 million rounds the lab gained +0.03 ± 0.08 with finer cards | The lab |
-| No direct test, if the time is short | Nothing in play: the exam judges the file. It may cost about $15 for a file that isn't adopted, if `five`'s last doubling was below about -0.1 | The exam |
 | Finer cards that nobody has seen at full size | A quarter of the lab's +0.69 ± 0.09 is taken off for it. At the learned players they won nothing (+0.03) | The exam |
 | The river stays at 200 groups | About 0: 300 there won nothing clear (`FINER_FIVE.md`) | The lab |
 | The coarser unit | 0.00 ± 0.02, three players | Measured. At six players nobody has |
@@ -128,7 +127,7 @@ The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only)
 | The exam | Three strangers and `big-tree`, three weak kinds, fcpa6, wide-T | Yes |
 | The check for holes | BR6 in the file's own tree | No |
 
-**Not covered before the money is spent:** finer cards at full size; practice at full size for `five`, unless `DIRECT.md` is played first; and the bot as it plays, with the thinking on, where a better file keeps most of its lead (`../../exam/thinker/RESULTS_FIVE.md`).
+**Not covered before the money is spent:** finer cards at full size; practice after 818 million rounds with `five`'s tree (up to there `DIRECT.md` measured it); and the bot as it plays, with the thinking on, where a better file keeps most of its lead (`../../exam/thinker/RESULTS_FIVE.md`).
 
 ### The independent review
 
@@ -159,7 +158,7 @@ The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only)
 
 ## 6. The commands on the Mac
 
-**Only after the review and the owner's yes with the cap of $17.00.** The chosen row is committed (`form.json`: `five`, `flopturn`, `four`) and has to be on main with green checks. Stop at anything that isn't as described. The project, the bucket and the account are (as in the settings file).
+**Only when the lab's word on holes is there and isn't STOP** (`../../shared_tree/LONG.md`, "Holes and finer cards"). The review is answered, and the owner's yes with the cap of $17.00 is recorded in `../../../MANAGER.md`. The chosen row is committed (`form.json`: `five`, `flopturn`, `four`) and has to be on main with green checks. Stop at anything that isn't as described. The project, the bucket and the account are (as in the settings file).
 
 **Rehearsed at 20:54 UTC on 27 December** on the free machine with made-up names and the real card tables: step 3, `sources` of step 4, the comparison and the launch's dry run of step 5 say what stands here. Step 2, `bucket` and the steps from 7 on need the owner's Mac.
 
