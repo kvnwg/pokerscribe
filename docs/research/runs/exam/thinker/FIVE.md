@@ -1,6 +1,6 @@
 # The next exam: `five` with today's council and `D`'s thinking, the whole bot at once
 
-**Status, 26 December 2026, 23:30 UTC: `five` is here, all four open lines are decided, and two machines practise with it now ([below](#the-practice-on-the-real-five)).** The kit refuses every counted hand until they agree to the last digit. The plan and the kit have been tried on lab files, and the reviewer's second look says that the program holds and may read the exam ([below](#the-review-five-faults-all-mended)). $0, sixteen free machines, about 10 to 12 hours. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word.**
+**Status, 27 December 2026, 00:36 UTC: ready to play ([start lines](#start)).** `five` is here, all four open lines are decided, and two machines have practised with it and agree to the last digit ([below](#the-practice-on-the-real-five)). No counted hand has been played. The plan and the kit have been tried on lab files, and the reviewer's second look says that the program holds and may read the exam ([below](#the-review-five-faults-all-mended)). $0, sixteen free machines, about 13.4 hours by the table below, less if they are as fast as the two in the practice. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word.**
 
 **Like you're five.** We have a new book (`five`). We have a helper that watches weak players (the council). And we have a bot that thinks for itself when a hand gets big (`D`). Put together that could be our best player ever. This exam asks whether all of it together really beats today's best bot, and whether every part pulls its weight.
 
@@ -136,7 +136,7 @@ claude/exam-thinker-review-1 read `kit/new_file.py` on 26 December (2d8ac832c, 1
 - **Main's engine is the same bot as the one `D`'s machines play with:** 16 sessions of four parts (five of `big-tree`'s stand-in, the formula players, the other seating, fcpa6) came out the same to the last digit. So `D`'s rows can count here.
 - **Both bots share a little luck on the same cards** (0.07 to 0.32 in the thinking, 0.6 in the council's own part at the weak table; 1,200 hands each). The chances above don't count it, so they are a little too low.
 - **The rented exam's page and raw rows are read as they will come:** tried on a whole made-up exam from that branch (e3e231c6b), printed by its own reader.
-- **Not tried: the real `five`.** Before it is closed, two machines play 12 sessions of every kind on it and have to agree to the last digit. That takes about half an hour.
+- **The real `five` has been tried too:** two machines played 12 sessions of every kind and agree to the last digit ([below](#the-practice-on-the-real-five)). **Not tried here: the strangers' files and the outside bot beside `five`.** Neither practice machine has them. The kit checks their sha256s, and they played in `C`'s and `D`'s exams.
 
 ## The practice on the real `five`
 
@@ -155,9 +155,11 @@ The rows are packed unread into `docs/research/runs/exam/thinker/kit/rows-practi
 | Machine | First line | Second line |
 | --- | --- | --- |
 | claude/exam-thinker-1 | **Done, 00:08 UTC** | **Done, 00:32 UTC** |
-| claude/exam-thinker-review-1 | Not on its branch yet (00:32 UTC) | Not on its branch yet |
+| claude/exam-thinker-review-1 | **Done** | **Done, 00:33 UTC** |
 
-**Here, all 12 kinds, 144 sessions:** no odd hand, the right files, under 1 GB of memory for the program. Seconds a hand on this machine: five of `big-tree` 0.25, `formula` 0.37, `amateur` 0.32, `learned` 0.33, the other seating 0.63, fcpa6 0.55, wide-T 2.08, the people who bet the least 0.31. That is a third less than the plan below counts with, but on 12 sessions a kind and one machine. The rows: `kit/rows-practice-FIVE/`.
+**They agree (00:35 UTC): 12 kinds, 144 sessions, 36,480 hands on each machine, and not one session differs.** No odd hand, and the same commit, engine, settings and files in every head. One number of one hand changed by a millionth or less in a copy, and the comparison stopped, so it does look.
+
+**Times on claude/exam-thinker-1:** under 1 GB of memory for the program. Seconds a hand on this machine: five of `big-tree` 0.25, `formula` 0.37, `amateur` 0.32, `learned` 0.33, the other seating 0.63, fcpa6 0.55, wide-T 2.08, the people who bet the least 0.31. The second machine: 0.29, 0.37, 0.34, 0.32, 0.69, 0.46, 2.08, 0.30. That is about a third less than the plan below counts with (fcpa6 takes a little more), but on 12 sessions a kind. The rows: `kit/rows-practice-FIVE/`.
 
 **The comparison:** both machines' archives in one folder. `EXAM=FIVE PRACTICE=1 SMALL=12 python3 kit/kit.py times` stops if a session came out different.
 
@@ -206,9 +208,9 @@ From the first machine's start to the last row: 13.4 hours
 ## What has to happen, in order
 
 1. About 19:00 UTC: `D`'s first page. `five` comes out of its training, and its small form is made and checked.
-2. Two machines practise with it, about half an hour. The four empty lines go in. The headline "READY" names one commit.
+2. Done: two machines have practised with it, the four empty lines are in, and the headline "READY TO PLAY" names one commit.
 3. Done: claude/exam-thinker-review-1 has read `kit/new_file.py`, twice.
-4. Sixteen machines play from one commit of main, after this kit has been merged there: `EXAM=FIVE MACHINE=n/16 bash docs/research/runs/exam/thinker/kit/kit.sh`. They needn't wait for the rented exam. If `five` fails there, stop them.
+4. By the manager's word: sixteen machines play from the commit that "Start" names, each with its own number. They needn't wait for the rented exam. If `five` fails there, stop them.
 5. `D`'s last page, the rented page, BR6 in `five`'s tree, the fooled notes and the hole finder on this bot.
 6. One reading.
 

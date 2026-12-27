@@ -1,6 +1,6 @@
 {
- "about": "The exam of the bot that is `five` (a new file), today's council and D's thinking, against today's best bot. Not closed: what can't be known yet is null and named under \"open\" (../FIVE.md). It is kit.py's with EXAM=FIVE, by D's rules and limits; new_file.py reads it, because the bot stands on another file than today's best and is judged by a sum of three pieces.",
- "open": ["the practice on two machines"],
+ "about": "The exam of the bot that is `five` (a new file), today's council and D's thinking, against today's best bot. Closed on 27 December 2026, 00:36 UTC, after two machines agreed in practice: nothing is under \"open\" any more. The lines under \"later\" go in before the one reading (../FIVE.md). It is kit.py's with EXAM=FIVE, by D's rules and limits; new_file.py reads it, because the bot stands on another file than today's best and is judged by a sum of three pieces.",
+ "open": [],
  "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
  "candidate": "D",
  "best": {"about": "Today's best stands on another file. What thinking adds to it is measured in parts of its own (\"best-...\"), in the same seats on the same cards as the new bot's, on top of the rows of D's exam. \"words\": who may be today's best when this is read: both play in those parts, and the bot without search is in them too, so the exam needn't wait for D's last page. \"hands\": a table and test, amateur twice as many.", "file": "big-tree", "words": ["D", "C"], "hands": {"strong": 150000, "weak": 100000, "alone": 0}, "seconds": {"strong": 0.34, "formula": 0.46, "amateur": 0.56, "learned": 0.45, "alone": 0.87}},
