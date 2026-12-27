@@ -2,6 +2,43 @@
 
 **ANSWER of the count (22:27 UTC, 26 December 2026): not in pots of three or more players, but on the turn and the river in pots of two.** There five sizes instead of three cost 19% more places, and the tree then knows 5 to 11 points more of the weak players' bets. `five` had gained 3 to 6 points over today's tree. **Whether that wins anything is tested next, at $0, with the rule below.** Nothing is proposed, nothing is launched, and `five`'s exam doesn't depend on it.
 
+**THE FIRST PAIR (read once, 01:57 UTC, 27 December): mixed. At the weak tables `late` is +0.53 ± 0.24 ahead, among strong strangers -0.31 ± 0.22 behind.** By the rule below that is a yes by a hair, and all it buys is a second pair of trainings. It isn't shown that `late` is better, and it proposes nothing. [`results/late60.txt`](results/late60.txt)
+
+## The first pair: `late` less `five`
+
+160 minutes each with 60 card groups, the same machine and the same cards, bb/100. The errors in the table are the cards' alone. One training stands behind each file, which adds about 0.2.
+
+| | `late` less `five` |
+| --- | --- |
+| **Among strangers** | **-0.31 ± 0.08** |
+| The outside bot, `third`, `lean` (± 0.12) | -0.27, -0.23, -0.44 |
+| **Weak tables, mean** | **+0.53 ± 0.13** |
+| Folk, formula, amateur, learned (± 0.23 to 0.32) | +0.43, +0.89, -0.05, +0.87 |
+| fcpa6 wins more | +0.9 ± 1.2 |
+| wide-T wins more | **-17 ± 6** |
+| `lean` with resized bets (no rule) | +0.06 ± 0.30 |
+
+- **The yes hangs on two thin threads.** 0.50 was asked for at the weak tables, and 0.53 came. Among strangers "not behind by 2 errors" holds only because the luck of the trainings counts: `late` is 1.4 errors behind with it, and by the cards alone 3.9.
+- **It had a fifth fewer rounds in the same time:** 54.9 million against 68.1. It also has 19% more places to fill. Among strangers it was catching up: -0.60, -0.45, -0.18 (± 0.18) after 40, 80 and 160 minutes on the smaller number of deals. So a part of the gap may be missing practice. That is a guess from three points.
+- **Where it wins is where the count said:** formula and learned players bet the new sizes most often on the turn and river. At the amateurs, where it also learned many new sizes, nothing shows.
+
+## The second pair *(plan and rule, 01:58 UTC, 27 December, before it started)*
+
+**What:** `five` and `late` are both trained again on this machine with new seeds, and play cards and invented people that neither has met. The strangers' files are the same. $0, about 6 and a half hours, done at about 09:00 UTC. It gives way to any job of the manager's.
+
+**The rule, read once, both pairs together, each counting half.** The errors are the cards' with the luck of two pairs of trainings (0.14), about 0.15 among strangers and 0.17 at the weak tables:
+
+| What comes out | What I say |
+| --- | --- |
+| A lead of at least 0.50 and 2.5 errors at the weak tables and among strangers not behind by 2 errors, **or** at least 0.30 and 2.5 errors among strangers and at the weak tables not behind by 2 errors; and neither attacker wins more by 2 errors of the cards | **Yes.** `late` goes on the waiting list for the time after `five`'s exam, and the next test is with the thinking switched on. Still no proposal to pay for anything |
+| Anything else | **No, closed.** `five`'s sizes stay |
+
+- **What I expect: a no, about three times in four.** If the first pair showed the exact truth, the second would still end in a yes only 28 times in 100. If the two trees are level, 2 times in 100 (counted on made-up results, 200,000 each).
+- **Why do it all the same:** the rule promised it before a figure was known, the machine is free, and among sixteen machines at work on `five`'s exam this one has no part.
+- **A no would say:** not at this size of training. It wouldn't say that the sizes are worthless after four times the practice.
+
+`LAB=/home/user/lab bash docs/research/runs/next_tree/after_five/pair2.sh`, then `python3 late60.py OUT OUT2`. Trainings 1,319,719 (`five`) and 1,319,720 (`late`), the trial's 1,319,729 and 1,319,730, deals and cards 1,318,811 to 1,318,814 (machine 2's of the longer trainings, which neither tree has played), invented people from table 100,000 on.
+
 ## The count
 
 `five` knows one bet size in pots of three or more (half the pot on the flop, 0.66 on the turn and river) and three on the turn and river in pots of two (0.5, 1, 1.5). "Known" is the share of all bets and raises of these players, by the chips in the pot, that lie within a tenth of a size of the tree. 200 card groups.
@@ -27,7 +64,7 @@
 
 Trees: [`trees.txt`](trees.txt), counts: [`results/counts.txt`](results/counts.txt), the share known, place by place: [`results/known.txt`](results/known.txt) (`../sizes.py` with [`menus.txt`](menus.txt)).
 
-## The test: `late` against `five` with 60 card groups *(plan, written before anything was trained)*
+## The plan of the first pair *(written before anything was trained)*
 
 **What:** `late` is trained for 160 minutes with 60 card groups on the machine that trained `five` so, with the same card tables, and plays the same cards against the same opponents. $0, one training, about 3 and a half hours.
 

@@ -1,0 +1,14 @@
+amateur-final-five.jsonl: 300 rows, 0 differ
+fcpa6-five.csv: 1000 rows, 0 differ
+five-b-final-five.jsonl: 100 rows, 0 differ
+five-lean-final-five.jsonl: 100 rows, 0 differ
+five-odd-final-five.jsonl: 100 rows, 0 differ
+five-third-final-five.jsonl: 100 rows, 0 differ
+folk-final-five.jsonl: 300 rows, 0 differ
+formula-final-five.jsonl: 300 rows, 0 differ
+in-b-final-five.jsonl: 100 rows, 0 differ
+in-lean-final-five.jsonl: 100 rows, 0 differ
+in-third-final-five.jsonl: 100 rows, 0 differ
+learned-final-five.jsonl: 300 rows, 0 differ
+wide-t-five.csv: 40 rows, 0 differ
+13 tables compared: the same hands, digit for digit

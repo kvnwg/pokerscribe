@@ -1,0 +1,26 @@
+2026-12-26T22:38:16Z train late
+2026-12-27T01:19:53Z late trained: {"file":"/home/user/lab/longer-60/late/files/late-time","gb":12.29,"rounds":54858155,"seconds":9600.0,"visited":197126351,"without_average":99174168}
+2026-12-27T01:22:02Z five-b-final-late.jsonl done, 96 s
+2026-12-27T01:23:36Z in-b-final-late.jsonl done, 94 s
+2026-12-27T01:25:09Z five-third-final-late.jsonl done, 93 s
+2026-12-27T01:26:59Z in-third-final-late.jsonl done, 110 s
+2026-12-27T01:28:39Z five-lean-final-late.jsonl done, 101 s
+2026-12-27T01:30:22Z in-lean-final-late.jsonl done, 103 s
+2026-12-27T01:30:51Z five-odd-final-late.jsonl done, 28 s
+2026-12-27T01:33:14Z folk-final-late.jsonl done, 143 s
+2026-12-27T01:33:26Z formula-final-late.jsonl done, 12 s
+2026-12-27T01:33:39Z amateur-final-late.jsonl done, 13 s
+2026-12-27T01:33:52Z learned-final-late.jsonl done, 13 s
+2026-12-27T01:38:02Z fcpa6-late.csv done
+2026-12-27T01:47:18Z wide-t-late.csv done
+2026-12-27T01:49:11Z five-b-curve-late.jsonl done, 78 s
+2026-12-27T01:50:23Z in-b-curve-late.jsonl done, 72 s
+2026-12-27T01:51:20Z five-third-curve-late.jsonl done, 57 s
+2026-12-27T01:52:25Z in-third-curve-late.jsonl done, 65 s
+2026-12-27T01:53:27Z five-lean-curve-late.jsonl done, 63 s
+2026-12-27T01:54:35Z in-lean-curve-late.jsonl done, 67 s
+2026-12-27T01:56:16Z folk-curve-late.jsonl done, 101 s
+2026-12-27T01:56:25Z formula-curve-late.jsonl done, 9 s
+2026-12-27T01:56:35Z amateur-curve-late.jsonl done, 10 s
+2026-12-27T01:56:44Z learned-curve-late.jsonl done, 9 s
+2026-12-27T01:56:44Z finished
