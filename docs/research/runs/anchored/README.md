@@ -173,10 +173,11 @@ and a stop when half of what both could still win, prices taken off, is under `s
 | On a river the new solver and the river's own, which is tested against counts by hand, find the same play | at heats of 0.2, 1 and 4 big blinds, within 0.005 wherever hands come; the measure of what is left to win agrees to 5 digits |
 | A very large heat is the file, a small one is near the ordinary solve | flop, turn and river, with and without picks at the leaves |
 | Beside `known=` it is the river's alone | flop and turn digit for digit those of `known=0.01` |
+| Two machines play the same | twenty sessions of `outside` (6,980 to 6,999) came out the same digit for digit here and on `pluribus-yardstick-1` |
 | All tests of `search` and `exam` | 506 pass, none fails (14 slow ones run on demand, as before) |
 
 **How it is measured.** `forks` with two bots in one chair (`more:every than river`), both under the best bot's council, word for word as it sat its exam (`../exam/thinker/FROZEN_EVERY_STREET.md`, without the mend for very big raises): the same hands, both asked at every decision, and each difference priced by playing on, with our own cards and
-the others' averaged (`--ways all`). Pots under 40 big blinds at the flop are looked at less often and count for more; nothing on average. Program: `programs/every.sh`.
+the others' averaged (`--ways all`). Pots under 40 big blinds at the flop are looked at less often and count for more; nothing on average. Programs: `programs/every.sh` plays, `programs/every.py` reads (tests beside it).
 
 | Row | Seed | `HANDS` | `WHOLE` | `PAIRS` | `ARMS` | Sessions that count | Who plays them |
 | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -195,7 +196,7 @@ the others' averaged (`--ways all`). Pots under 40 big blinds at the flop are lo
 
 **The rule, the manager's, word for word:** at `outside` B on every street at least 2.5 errors ahead of D with B on the river alone; no weak kind 2 errors behind (with the council on top as in the best bot); the attackers fcpa6 and wide-t win no more by 2 errors. If flop and turn don't win: B on the river alone goes into the next version.
 
-- **Changed at 03:35 UTC, before any row of a weak table or an attacker was opened (the manager's word):** the last two lines are read **against `d`, today's best bot,** and no longer against `river`. The reason: B was only ever held against the plain file and the older river search, while what it would replace is
+- **Changed at 03:30 UTC, before any row of a weak table or an attacker was opened (the manager's word):** the last two lines are read **against `d`, today's best bot,** and no longer against `river`. The reason: B was only ever held against the plain file and the older river search, while what it would replace is
   `known=0.01`, and on this page's own choosing rows B is about 1.2 behind that at the three weak tables without the council (`amateur` -2.34 ± 0.54, found by `claude/exam-thinker-1`). In full:
   1. `outside`: `every` at least 2.5 errors ahead of `river`. Read once, when it is whole. If it holds, the rows of `every` count below, if not those of `river`.
   2. No weak kind 2 errors behind `d`, **and the mean of the three kinds isn't 2 errors behind either**: one noisy kind can hide a small loss, the mean can't so easily.
