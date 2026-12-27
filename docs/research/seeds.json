@@ -1269,6 +1269,14 @@
       "use": "What four times the practice brings, and whether finer cards pay then, on the small tree of five-finer-cards (claude/shared-tree-1, $0): 1,319,970 to 978 the trainings of sets 1 to 9, 980 to 988 their games, 990 the attacker's deals, 991 and 992 the strangers where a machine lacks them, 998 and 999 trials, never counted.",
       "registered_in": "docs/research/runs/shared_tree/LONG.md",
       "date": "2026-12-27"
+    },
+    {
+      "name": "lab-holes",
+      "milestone": "later",
+      "seeds": [1320126, 1320140],
+      "use": "BR6 and LBR6-wide-T against the small tree's files with finer cards and more practice (claude/shared-tree-1, $0): 1,320,126 to 134 BR6 in sets 1 to 9, 135 wide-T's deals, 140 trials, never counted.",
+      "registered_in": "docs/research/runs/shared_tree/LONG.md",
+      "date": "2026-12-27"
     }
   ]
 }
