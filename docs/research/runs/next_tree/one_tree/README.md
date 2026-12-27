@@ -12,7 +12,8 @@
 - **The lead among strangers didn't shrink at full size.** I had expected a lead of about 1.0, and every plan here reckoned with a quarter lost. One tree is one case, but it speaks for the lab with 60 groups as a guide.
 - **At the learned players two thirds of the lab's lead were gone** (2.7 errors apart). So a lead at one weak kind in the lab is worth less than its error says.
 - **The strangers aren't the same in both,** so the comparison is rough. The lab's errors here include the luck of a pair's trainings (0.2).
-- **For the check for holes** the line stands in `holes/`: BR6 at most 5 more, 2.5 errors included. Send me its figures if a second look is wanted.
+- **The check for holes has passed, closely (03:52 UTC): BR6 wins 4.37 ± 0.71 more than from R+, 5 are allowed.** From `big-tree` it was 0.48. The figure counts as it is. I had written here at 03:25 UTC that 2.5 errors are counted on top: that was wrong, my kit's page (`holes/PLAN.md`) never said it.
+- **WATCH, for every tree after `five`:** a bigger tree gives BR6 more to try and each place less practice. At the same training the next one could well go over 5. So the next full-size training needs either more rounds or a free look at this first.
 
 **`five` IS TRAINED AT FULL SIZE, AND ITS TWO PAGES HOLD (looked at 21:59 UTC, 26 December). Nothing here speaks against starting the exam.** The training ended at 21:48 UTC after 817,750,000 rounds, for about $3.46 of $6.50 (the manager's report). I looked at the pages on `addc3188a`:
 
