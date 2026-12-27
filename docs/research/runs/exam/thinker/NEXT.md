@@ -145,7 +145,7 @@ Looking at every hand takes 2.6 times as long and needs about half as many hands
 **Not played yet.** Both rows go to `docs/research/runs/exam/thinker/kit/rows-practice-NEXT/` of the machine's own checkout, then onto its own branch. Seeds that never count, a made-up choice (`five`, the guess, no mend). Four cores: about half an hour each and the building. This machine can't do it now: beside the exam of `five` it takes too much from it (below).
 
 ```text
-C=THISCOMMIT; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/next-practice $C && cd ~/next-practice
+C=dc1bc4557; git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/next-practice $C && cd ~/next-practice
 mkdir -p ~/thinker-exam/cards ~/next-practice-rows && ln -sfn ~/thinker-exam/cards ~/next-practice-rows/cards && export EXAM=NEXT PRACTICE=1 SMALL=4 W=~/next-practice-rows
 K=docs/research/runs/exam/thinker/kit/kit.sh
 PART="formula-1 amateur-1 learned-1 tiny" bash $K                    # needs five at ~/bots/five/strategy.bps
