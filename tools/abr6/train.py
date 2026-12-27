@@ -127,14 +127,15 @@ class TableTarget:
     kind = "table"
 
     def __init__(self, against: str, grid: str, cfg: Config, seed: int, gate: Optional[str] = None,
-                 players: int = 6, stack_bb: int = 100, tables: Optional[str] = None):
+                 players: int = 6, stack_bb: int = 100, tables: Optional[str] = None, threads: int = 1):
         from tools.abr6.table import TableEnv  # noqa: PLC0415
         if grid == "wide-h":
             check_gate(gate)
         self.against, self.grid = against, grid
         self.tables = tables
         self.env = TableEnv(against, grid, players, stack_bb, cfg.episodes, seed, gate or "",
-                            tables)
+                            tables, threads)
+        self.threads = threads
         self.payoff_sum = 0.0
         self.payoff_n = 0
 
@@ -143,7 +144,8 @@ class TableTarget:
         return {"target": "table", "against": self.against, "grid": self.grid,
                 "columns": e.column_names(), "players": e.players, "stack_bb": e.stack_bb,
                 "tensor_len": e.tensor_len, "features": e.feature_version,
-                **({"tables": self.tables} if self.tables else {})}
+                **({"tables": self.tables} if self.tables else {}),
+                **({"side_by_side": True} if self.threads > 1 else {})}
 
     def record(self, payoffs: np.ndarray) -> None:
         self.payoff_sum += float(payoffs.sum())
