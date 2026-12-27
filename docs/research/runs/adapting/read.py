@@ -2,6 +2,7 @@
 
     python3 read.py curve DIR             what the learner wins, by its hands of experience (evals/*.json, runs/*/purse.jsonl)
     python3 read.py whole DIR             the same learners against five of the whole best bot and five of the file (step F, whole/*.csv)
+    python3 read.py thinks DIR            the same learners against five of the file that thinks and five of the file as it is (step I, thinks/*.csv)
     python3 read.py people CSV [CSV ...]  what the bot wins from people who learn, by hands at the table (rows of folk's example `adapting`)
     python3 read.py weak DIR              step P: the arms at the weak kinds, beside the first arm on the same cards (KIND.jsonl of folk's example `arms`)
 
@@ -27,6 +28,7 @@ def error(x):
 
 
 def show(x):
+    x = list(x)
     return f"{mean(x):+7.1f} ± {error(x):4.1f}"
 
 
@@ -64,6 +66,25 @@ def whole(folder):
         out[hands] = less = [best[s] - file[s] for s in sorted(best)]
         print(f"after {hands:>10,} hands of learning: from five of the best bot {show(best.values())}, from five of the file {show(file.values())}, difference {show(less)} ({len(best)} sessions)")
     return out
+
+
+def thinks(folder):
+    """Rows come in blocks of sessions; a session that was played twice has to be the same."""
+    won = defaultdict(dict)
+    for path in sorted(Path(folder).glob("thinks/*.csv")):
+        who, hands = path.stem.split("-")[:2]
+        for r in csv.DictReader(open(path, newline="")):
+            assert r["illegal"] == "0", f"{path}: an illegal move"
+            row = {k: float(v) for k, v in r.items() if k not in ("session", "illegal")}
+            assert won[who, int(hands)].setdefault(int(r["session"]), row) == row, f"{path}: session {r['session']} came out another"
+    for hands in sorted({h for _, h in won}):
+        file, think = won["file", hands], won["think", hands]
+        assert file.keys() == think.keys(), "not the same sessions"
+        s = sorted(file)
+        print(f"after {hands:>10,} hands of learning: from five of the file {show(file[i]['learner'] for i in s)}, from five that think {show(think[i]['learner'] for i in s)}, "
+              f"difference {show([think[i]['learner'] - file[i]['learner'] for i in s])} ({len(s)} sessions)")
+        for part in ("before_flop", "checked_down", "flop", "turn", "river"):
+            print(f"    {part:12} file {show([file[i][part] for i in s])}, thinks {show([think[i][part] for i in s])}, difference {show([think[i][part] - file[i][part] for i in s])}")
 
 
 def people(paths):
@@ -138,4 +159,4 @@ def weak(folder):
 
 
 if __name__ == "__main__":
-    {"curve": lambda a: curve(a[0]), "whole": lambda a: whole(a[0]), "people": people, "weak": lambda a: weak(a[0])}[sys.argv[1]](sys.argv[2:])
+    {"curve": lambda a: curve(a[0]), "whole": lambda a: whole(a[0]), "thinks": lambda a: thinks(a[0]), "people": people, "weak": lambda a: weak(a[0])}[sys.argv[1]](sys.argv[2:])
