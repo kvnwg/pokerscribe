@@ -49,7 +49,7 @@ So practice helps both, and finer cards more. Each doubling should bring less th
 - **at the folk it isn't behind by 2 errors.** The program doesn't know them, and finer cards lost most there;
 - **fcpa6 wins at most 5 more from it** than from `k200` after 25 million (the limit of `../next_tree/finer_attack/README.md`).
 
-**If both get a yes,** the finer cards are taken only if their chance is higher by at least 0.05: they need a larger machine. **If none does,** four times the practice is too small for an exam, and the question is closed at this size.
+**If both get a yes,** the finer cards are taken only if their chance is higher by at least 0.05: their check for holes costs about $3.50 more and needs a larger machine. **If none does,** four times the practice is too small for an exam, and the question is closed at this size.
 
 **Shown without a rule:** what each doubling brings, finer cards less 200 groups at each point, and eight times the practice (200 million) as soon as 3 sets have it. If only the 200 million would pass, that is a new question for the manager and not a yes.
 
@@ -81,6 +81,8 @@ SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_prac
 - **Keep a background wait open** (on the program's process number), or the container is put to sleep and everything in it stops.
 - **How long:** all times are estimates from this machine's speed (24,000 rounds a second with 200 groups, 22,000 with finer cards). A whole set is 250 million rounds and half an hour of games, about 3 hours 25 minutes, and 2 hours 30 minutes more to 200 million. A machine that has nothing needs about an hour before that. A slow one takes a third longer.
 
+- **Tried before the first counted game** (11:33 to 11:50 UTC, a hundredth of the length, seeds that never count): the whole way through 100 million with the outside bot and fcpa6, a machine without the strangers (it trains them), and the programs built from nothing (8 minutes beside two other jobs).
+
 ## Seeds
 
 1,319,970 to 1,319,999, registered as `long-practice`. Trainings: 1,319,969 plus the set. Games: 1,319,979 plus the set. The attacker's deals: 1,319,990 in both sets. The strangers, only where a machine lacks them: 1,319,991 and 992. Trials that never count: 1,319,998 and 999. The weak players' invented people are those of `FINER_FIVE.md` (from the 70,001st on); the held-out tables and the sealed folk aren't touched.
@@ -90,3 +92,29 @@ SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_prac
 - **The small tree isn't `five`.** It has a thirtieth of its decisions and fewer bet sizes.
 - **Both arms are judged by strong strangers and weak players of our own making,** as in every lab test before. For `five` the lab was right among strangers (+1.19 foretold, +1.59 in the exam) and too high at the learned players (+1.73 foretold, +0.62).
 - **It says nothing about the check for holes.** `five` passed it at 4.37 of 5 allowed. More practice should help there and finer cards may hurt.
+
+## What the full-size training would cost (on paper only)
+
+**Nothing here is proposed or launched. It counts only if the lab says yes, and then it is the manager's and the owner's word.** Worked out at 11:41 UTC from the run of 26 December (`five`, 817,750,000 rounds) and the tables of `../next_tree/one_tree/LAUNCH.md`, part F.
+
+| | `five` as it was trained | Four times as long, 200 groups | **Four times as long, finer cards** |
+| --- | --- | --- | --- |
+| Rounds | 0.82 billion | 3.27 billion | 3.27 billion |
+| Places in the file | 5.50 billion | 5.50 billion | 7.98 billion |
+| The trainer's memory, of 134.8 GB | 80 GB | 80 GB | about 110 GB |
+| A saved state, and how long a save takes | 66 GB, 40 seconds | the same | about 96 GB, 53 seconds |
+| Machine (Spot, 64 cores, 128 GB) | c4a-highcpu-64 | the same | **the same** |
+| Training | 1.53 hours, measured | about 6.1 hours | about 6.1 to 6.8 hours |
+| The whole run | about 2.1 hours, **$3.46** | about 6.7 hours, **$11** | about 6.8 to 7.5 hours, **$11 to $12.50** |
+| Cap to ask for, in the proportion of last time | $6.50 | about $15 | about $17 |
+| The exam after it | about $4, cap $4.50 | the same | the same |
+| The check for holes, only after a yes of the exam | $2.43, cap $5.00 | the same | about $6.20, cap $10.50, on c4a-highmem-64 |
+| **All together, expected** | **about $10** | **about $18** | **about $22** |
+| **All together, at the most** | | **about $25** | **about $32** |
+
+- **The rates:** 157,291 rounds a second in the training's first minutes, 148,500 over all of it with the saves. About $1.65 an hour with the disk, from $3.46 for about 2.1 hours (the machine's start read off the log times, so roughly).
+- **On 64 cores nobody has measured the finer cards.** On 4 cores a round costs about a tenth more here. The upper ends reckon with that.
+- **Above $10 a fresh reader has to look at the plan first** (the project's rule), and a free small run has to come before it. This lab test is a part of that and doesn't replace it.
+- **A Spot machine can be taken away.** In 7 hours that is likelier than in 2. The training goes on from its last save, so it costs minutes and not the run. The check for holes can't go on from half.
+- **The discounts have to grow with it:** the trainer gives early rounds less weight, for `five` in the first 260 million (32%). Four times as long that is about 1.04 billion, more than all of `five`'s training. In the lab it is 27% of the told length, 27 of 100 million.
+- **A cheaper middle way** would be twice as long: about $6 to $7 for the training. The table with each doubling will say what it gives up.
