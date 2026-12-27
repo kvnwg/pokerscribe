@@ -1,6 +1,6 @@
 # The next exam: `five` with today's council and `D`'s thinking, the whole bot at once
 
-**Status, 27 December 2026, 00:36 UTC: ready to play ([start lines](#start)).** `five` is here, all four open lines are decided, and two machines have practised with it and agree to the last digit ([below](#the-practice-on-the-real-five)). No counted hand has been played. The plan and the kit have been tried on lab files, and the reviewer's second look says that the program holds and may read the exam ([below](#the-review-five-faults-all-mended)). $0, sixteen free machines, about 13.4 hours by the table below, less if they are as fast as the two in the practice. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC). It starts only by the manager's word.**
+**Status, 27 December 2026, 00:40 UTC: it plays, from commit 005f4eb0c, on the manager's word ([start lines](#start)).** Machine 1 began at 00:39 UTC. `five` is here, all four open lines are decided, and two machines have practised with it and agree to the last digit ([below](#the-practice-on-the-real-five)). The plan and the kit have been tried on lab files, and the reviewer's second look says that the program holds and may read the exam ([below](#the-review-five-faults-all-mended)). $0, sixteen free machines, about 13.4 hours by the table below, less if they are as fast as the two in the practice. Nobody has opened a row of any exam for this page. **Agreed as a plan with the sizes below (the manager, 17:04 UTC).**
 
 **Like you're five.** We have a new book (`five`). We have a helper that watches weak players (the council). And we have a bot that thinks for itself when a hand gets big (`D`). Put together that could be our best player ever. This exam asks whether all of it together really beats today's best bot, and whether every part pulls its weight.
 
@@ -159,13 +159,13 @@ The rows are packed unread into `docs/research/runs/exam/thinker/kit/rows-practi
 
 **They agree (00:35 UTC): 12 kinds, 144 sessions, 36,480 hands on each machine, and not one session differs.** No odd hand, and the same commit, engine, settings and files in every head. One number of one hand changed by a millionth or less in a copy, and the comparison stopped, so it does look.
 
-**Times on claude/exam-thinker-1:** under 1 GB of memory for the program. Seconds a hand on this machine: five of `big-tree` 0.25, `formula` 0.37, `amateur` 0.32, `learned` 0.33, the other seating 0.63, fcpa6 0.55, wide-T 2.08, the people who bet the least 0.31. The second machine: 0.29, 0.37, 0.34, 0.32, 0.69, 0.46, 2.08, 0.30. That is about a third less than the plan below counts with (fcpa6 takes a little more), but on 12 sessions a kind. The rows: `kit/rows-practice-FIVE/`.
+**Times on claude/exam-thinker-1:** up to 2.2 GB of memory for the program (wide-T, measured when the exam had begun; an earlier line here said under 1 GB, which was wrong for that part). Seconds a hand on this machine: five of `big-tree` 0.25, `formula` 0.37, `amateur` 0.32, `learned` 0.33, the other seating 0.63, fcpa6 0.55, wide-T 2.08, the people who bet the least 0.31. The second machine: 0.29, 0.37, 0.34, 0.32, 0.69, 0.46, 2.08, 0.30. That is about a third less than the plan below counts with (fcpa6 takes a little more), but on 12 sessions a kind. The rows: `kit/rows-practice-FIVE/`.
 
 **The comparison:** both machines' archives in one folder. `EXAM=FIVE PRACTICE=1 SMALL=12 python3 kit/kit.py times` stops if a session came out different.
 
 ## Start
 
-**Ready since 27 December 2026, 00:37 UTC, from commit 005f4eb0c. It starts by the manager's word.** One number a machine, all from that commit, by programs built from it. After it, only the four lines under "later" and the three that stand beside the verdict (`cut` and the attackers, hole finder, fooled notes) may change in the settings: rows played by any other settings can't be read together with these. Nothing else runs beside it.
+**Ready since 27 December 2026, 00:37 UTC, from commit 005f4eb0c. Started on the manager's word, 00:40 UTC.** One number a machine, all from that commit, by programs built from it. After it, only the four lines under "later" and the three that stand beside the verdict (`cut` and the attackers, hole finder, fooled notes) may change in the settings: rows played by any other settings can't be read together with these. Nothing else runs beside it.
 
 ```text
 C=005f4eb0c; N=3        # the commit, and this machine's number in the table
