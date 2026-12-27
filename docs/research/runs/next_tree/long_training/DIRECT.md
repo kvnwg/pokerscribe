@@ -2,6 +2,8 @@
 
 **STATE: READY TO LAUNCH, NOTHING LAUNCHED (16:24 UTC, 27 December 2026).** The manager asked for it at 16:16 UTC and launches it. **The rule in part 2 was written before any row existed, here or of the lab's long practice.**
 
+**It may be skipped (the manager's decision of 20:48 UTC, 27 December, before any row of this test exists).** It is launched first only if the owner's Mac comes on while the review and the checks of the big training still run. If the Mac comes on when everything else is ready, the training (four times as long, finer cards) is launched at once. The reason is the table in part 2b: with the lab's real rows the answer is yes for every last doubling from about -0.05 up, and `big-tree`'s was +0.09. So this test could stop the training only with a clearly worse answer than `big-tree` gave.
+
 **In plain words.** Before anybody pays $15 for four times the practice, we ask our own best file: did it still get better in its last hour? It left two younger copies of itself in storage. All three sit in the same chair, with the same cards, against the same players. If the oldest hardly beats the middle one, more practice alone won't make a better bot.
 
 **Two things to know first:**
@@ -60,6 +62,20 @@
 - **It measures practice with 200 groups.** How finer cards do at full size stays the lab's word.
 - **It says nothing about the check for holes,** or about the bot with its council and its thinking.
 - `big-tree`'s flat stretch after 818 million isn't in the figure. If it held for `five` too, practice alone would bring nothing.
+
+## 2b. Twice as long with finer cards: proposed and refused
+
+**Proposed at 20:47 UTC on 27 December, refused by the manager at 20:48 UTC, before any row of this test.** At the likely doubling its chance is about 0.12 lower than that of four times, and a failed exam costs $4 and a night, more than the $5 that it saves. Part 2 stands as it was. `direct/figure.py` shows the row for twice and never proposes it.
+
+**What each answer of this test would come to** (`direct/what_if.txt`: the lab's real rows, made-up answers here):
+
+| 818 over 409 million at full size, among strangers (made up) | Twice, finer cards | Four times, finer cards | Four times, 200 groups |
+| --- | --- | --- | --- |
+| -0.10 | +0.45 ± 0.07, chance 0.44 | +0.48 ± 0.08, chance 0.49 | -0.03 ± 0.03, chance 0.01 |
+| 0.00 | +0.48 ± 0.07, chance 0.48 | +0.52 ± 0.07, chance 0.54 | +0.00 ± 0.02, chance 0.02 |
+| +0.09, as big-tree, also at the weak kinds | +0.51 ± 0.07, chance 0.54 | +0.57 ± 0.08, chance 0.66 | +0.06 ± 0.03, chance 0.04 |
+| +0.20 | +0.59 ± 0.08, chance 0.65 | +0.69 ± 0.08, chance 0.79 | +0.17 ± 0.04, chance 0.10 |
+| +0.30 | +0.65 ± 0.08, chance 0.74 | +0.79 ± 0.09, chance 0.89 | +0.28 ± 0.05, chance 0.20 |
 
 ## 3. The commands for the Mac, in order
 

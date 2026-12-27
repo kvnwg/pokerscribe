@@ -13550,6 +13550,36 @@ wherever the council is open. 200 sessions of 300 hands at each of five tables, 
 - **Neither side had its mend for very big raises.** With both mends counted in, the lead at the weak tables would be about 0, and about -0.8 ± 0.7 at `learned`, past the limit of -2 with the error. That is arithmetic over separate tests; nobody has played it. The owner decides with these figures before him.
 - Among strong files the lead over `big-tree` was +1.56 ± 0.16 without the thinking: a better file keeps most of its lead when both bots think.
 
+## The two-hour bot, last question: among real strangers it is level with our file alone (27 Dec 2026, $0)
+
+`docs/research/runs/quick_bot/README.md`, part 6, planned before the first counted hand of that study. Each bot alone among five of the outside bot's file, the same 12,000 sessions for both (3.6 million hands each), read once at 14:05 UTC.
+
+- The two-hour bot -0.55 ± 0.49, our file alone (`big-tree`) -1.27 ± 0.50. **The difference is +0.72 ± 0.51 and not clear** (2.5 errors are asked for).
+- It changes nothing: its hole against an attacker with ordinary bets is two and a half times ours, and what it wins from weak players our best bot already gets with its council. This is our file alone; the thinking wins about 3.5 more at this table.
+- All five questions of that study are answered. Two side parts weren't played and won't be, because its recipe is out. $0.
+
+## The big-raise patch only from 2 times our size on: no, it opens a door just below its line (27 Dec 2026, $0)
+
+`docs/research/runs/preflop_search/README.md`, part 10. **`from=1.6` stays.** The patch for `five` costs 0.70 ± 0.16 bb/100 at the weak tables under the council. Would it cost less if it answered only bigger raises?
+
+- **Where the cost sits** (part 8's 340 tables played again, the same to the last digit): 49.6% after raises from 1.6 to 2 times ours, opens to 4 and 4.5 (-0.35 ± 0.07); 14% after bigger ones; 36% in hands with no big raise, where the two councils drift apart (-0.26 ± 0.13).
+- **The usual attackers can't see the change.** The learner and LBR6-wide-T have no first raise from 4 up to under 5 big blinds. So both were asked again with their open to 5 at 4.9 (`wide-t:open=4.9`, new).
+- **With it `from=2` fails:** LBR6 wins +17.3 ± 2.7 more than from `from=1.6` (22,000 deals, seed 1,320,090), where 2 errors are allowed; with its usual sizes +1.3 ± 1.0. Eight learners of a million hands with the open to 4.9 win 25.0 ± 7.0 from `from=2`, and the same eight -1.0 ± 6.7 from `from=1.6`. With the usual sizes they win 32.5 ± 5.6, no more than before.
+- The weak tables and the outside bot weren't played after the no. Seeds 1,320,065 and 1,320,081 to 1,320,090. $0.
+
+## Four times the practice, and finer cards then: yes together, no alone (27 Dec 2026, $0)
+
+**Question:** what would the next full-size file win with four times the practice, and do finer cards pay then? `docs/research/runs/shared_tree/LONG.md`, rule and seeds (1,319,970 to 1,319,999) before any training. The small tree of the entry on `five`'s finer cards, two arms (200 groups on every street; 1,000 / 550 / 200), judged after 25, 50 and 100 million rounds, eight sets on eight machines, the same cards inside a set. 25 million is about `five`'s practice per decision. Read once at 17:28 UTC.
+
+- **Four times as long with finer cards: YES.** Less 200 groups after 25 million: strangers +1.12 ± 0.10, formula +0.36, amateur +0.51, learned -0.60 (± 0.13 to 0.17), folk +0.24 ± 0.19, fcpa6 +0.2 ± 0.7. The exam's chance with a quarter of the lead lost: 0.92 (0.50 asked).
+- **Four times as long with 200 groups: NO.** Strangers +0.44 ± 0.09, learned -0.63 ± 0.14, fcpa6 +1.7 ± 0.6. Chance 0.27.
+- **The cards at equal practice:** strangers +0.54, +0.63, +0.69 (± 0.10) after 25, 50, 100 million; folk -0.96 ± 0.20, -0.03 ± 0.27, -0.05 ± 0.23. If practice brings nothing at full size, the cards alone leave a chance of 0.56.
+- **Practice fades:** with 200 groups +0.29 ± 0.09 and +0.15 ± 0.08 a doubling among strangers. It costs at the learned players in every doubling, and why isn't shown.
+- **After 100 million rounds practice brings nothing more** (read once at 20:37 UTC, 8 sets, shown only): 100 to 200 million -0.02 ± 0.08 with 200 groups, +0.03 ± 0.08 with finer cards among strangers, about -0.15 ± 0.08 at the exam's weak kinds in both. The cards' lead stays at +0.74 ± 0.09.
+- **So twice as long with finer cards looks like the best buy** (worked out afterwards, no rule): the exam's chance is 0.59 to 0.80 wherever `five` stands on this scale, four times is better only if `five` stands at the very beginning (0.92 against 0.80).
+- **No proposal by itself:** the plan for the full size (`docs/research/runs/next_tree/long_training/`) takes the worth of practice from `five`'s own younger files.
+- **What comes of it** (the manager, 20:48 UTC, before any row of the direct test): the candidate is four times as long with finer cards, cap $17.00. At a last doubling like `big-tree`'s its chance in the exam is 0.66, twice as long has 0.54. The direct test is played first only if there is time for it. `docs/research/runs/next_tree/long_training/PLAN.md`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

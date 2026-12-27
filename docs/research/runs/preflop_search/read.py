@@ -107,7 +107,7 @@ def learners(folder):
     """What the learners of a folder of curve.sh win: grid and hands of the training -> how they play -> what each training wins, and its error by deal."""
     out = {}
     for path in sorted(glob.glob(os.path.join(folder, "evals", "*.json"))):
-        name = re.fullmatch(r".+-(wide|before|after)-(\d+)-\d+@(\d+)-(sample|greedy)", os.path.basename(path)[:-5])
+        name = re.fullmatch(r".+-(wide|before|after|under)-(\d+)-\d+@(\d+)-(sample|greedy)", os.path.basename(path)[:-5])
         if name and name[2] == name[3]:
             r = json.load(open(path)); out.setdefault((name[1], int(name[2])), {}).setdefault(name[4], []).append((r["bb_per_100"], r["error"]))
     return out
@@ -127,7 +127,7 @@ def learn(plain, *patched):
         for key, ways in sorted(learners(folder).items(), key=lambda x: (x[0][0] != "wide", x[0][1])):
             for how, plays in sorted(ways.items(), reverse=True):
                 b, was = won(plays), plain.get(key, {}).get(how)
-                line = f"  {dict(wide='many sizes', before='many sizes before the flop only', after='many after it only')[key[0]]}, {key[1]:>9,} hands, {how:6}: patched {b[0]:+7.1f} ± {b[1]:4.1f} ({len(plays)}: {', '.join(f'{v:+.0f}' for v, _ in plays)})"
+                line = f"  {dict(wide='many sizes', before='many sizes before the flop only', after='many after it only', under='many sizes, the open to 5 at 4.9')[key[0]]}, {key[1]:>9,} hands, {how:6}: patched {b[0]:+7.1f} ± {b[1]:4.1f} ({len(plays)}: {', '.join(f'{v:+.0f}' for v, _ in plays)})"
                 if was:
                     a = won(was); d, e = a[0] - b[0], math.hypot(a[1], b[1])
                     line += f"   plain {a[0]:+7.1f} ± {a[1]:4.1f} ({len(was)})   less by {d:+7.1f} ± {e:4.1f}, {d / e:4.1f} errors, {100 * d / a[0]:3.0f}% gone"
