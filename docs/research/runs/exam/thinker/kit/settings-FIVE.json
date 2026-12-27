@@ -54,7 +54,7 @@
  },
  "cut and the attackers": null,
  "hole finder": {"holds": true, "said": "On the river he wins 13.7 ± 0.8 bb/100 less from the bot than from `five` itself, on the turn 16.5 ± 1.4 less, so there is no hole by his limit. The bot isn't unbeatable: his perfect play still brings him 30.9 on the river, against 39.2 from the file. He can't see a hole that opens and closes on the flop."},
- "somebody who fools the notes": null,
+ "somebody who fools the notes": {"holds": true, "said": "passed, 40 sets of fooled notes: trap6 wins -0.11 ± 0.07 big blinds a hand more from it than from the council alone on the same file, its notes fooled (at most +0.1 bb/100 over a session, 5 allowed); fcpa6 wins -0.05 ± 0.06 big blinds a hand more from it than from the council alone on the same file, its notes fooled (at most +0.3 bb/100 over a session, 5 allowed)."},
  "practice": {"about": "1,318,966 to 1,318,969, never counted, and the tuning range's weak players and practice people", "deals": 1318966, "players": [1316601, 1316602], "people": 1317858},
  "judging": {"deals": 1319913, "players": [1316729, 1316730], "people": 1317857}
 }
