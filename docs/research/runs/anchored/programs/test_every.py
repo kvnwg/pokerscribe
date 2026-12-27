@@ -63,8 +63,12 @@ def test_what_isnt_whole_isnt_read(tmp_path, capsys):
     play(tmp_path, "outside", 3, 39)
     with pytest.raises(SystemExit, match="isn't whole: 39 of 40"):
         every.main("outside", str(tmp_path))
-    play(tmp_path / "again", "outside", 3, 5)
-    with pytest.raises(SystemExit, match="there twice"):
+    (tmp_path / "same").mkdir()
+    (tmp_path / "same" / "outside-0-1.jsonl").write_text((tmp_path / "outside-0-39.jsonl").read_text().splitlines()[0].replace('"thinking": 1', '"thinking": 9'))
+    with pytest.raises(SystemExit, match="isn't whole: 39 of 40"):  # the same session from two machines is one
+        every.main("outside", str(tmp_path))
+    play(tmp_path / "again", "outside", 7, 5)
+    with pytest.raises(SystemExit, match="there twice and not the same"):
         every.main("outside", str(tmp_path))
     assert capsys.readouterr().out == ""
 

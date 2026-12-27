@@ -17,8 +17,15 @@ WEAK, ATTACKERS = ("formula", "amateur", "learned"), ("fcpa6", "wide-t")
 ARMS = {"every": 0, "river": 1, "d": 2}  # in an attacker's row
 
 
+def digits(x):
+    """A row without its times: what has to come out the same on every machine."""
+    if isinstance(x, dict):
+        return {k: digits(v) for k, v in x.items() if k not in ("seconds", "thinking", "pricing", "each")}
+    return [digits(v) for v in x] if isinstance(x, list) else x
+
+
 def sessions(table, folders):
-    """What is there of a table by its session numbers, each once."""
+    """What is there of a table by its session numbers, each once. Two machines may have played the same one, if it came out the same."""
     seen = {}
     for folder in folders:
         for file in sorted(pathlib.Path(folder).rglob("*")):
@@ -26,8 +33,8 @@ def sessions(table, folders):
                 continue
             with (gzip.open if file.suffix == ".gz" else open)(file, "rt") as lines:
                 for row in map(json.loads, lines):
-                    if row["number"] in seen:
-                        raise SystemExit(f"{table}: session {row['number']} is there twice")
+                    if row["number"] in seen and digits(row) != digits(seen[row["number"]]):
+                        raise SystemExit(f"{table}: session {row['number']} is there twice and not the same")
                     if row["hands"] != HANDS[table]:
                         raise SystemExit(f"{table}: a session of {row['hands']} hands, not {HANDS[table]}")
                     if any(arm["odd"] for arm in row["arms"]):

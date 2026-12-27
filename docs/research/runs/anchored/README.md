@@ -191,7 +191,7 @@ the others' averaged (`--ways all`). Pots under 40 big blinds at the flop are lo
 - **The attackers have to be looked at in every hand (`WHOLE=0`).** They win in pots that are small at the flop. In practice `wide-t`'s figure went up and down by 446 from one session of 10 hands to the next with `WHOLE=40`; with every hand looked at it was about 73 in C's row. The council is a stranger to an attacker and
   keeps no notes, so short sessions lose nothing.
 - **The weak kinds** (error of at most 0.15 on the mean of the three, asked for by the manager): in practice a session's figure spread by 5.7 at `formula`, 6.2 at `amateur` and 1.8 at `learned`, at 78, 55 and 64 core seconds a session. The numbers above bring the mean's error to 0.15 in the shortest time. Both rows together are
-  about 34 core hours: 8.5 hours of one machine, 4.5 of two (the second one plays `river d`).
+  about 34 core hours: 8.5 hours of one machine. Three share them: `quick-bot-1` from session 0 upward, `pluribus-yardstick-1` from the top downward once its half of `outside` is in, this machine from the middle (175, 225, 60) upward once its own is.
 - Twelve practice sessions a kind say little about a spread. **So the spread, and only the spread, may be looked at in the real rows** (`programs/every.py spread`, which prints no gain), and the numbers that count may then be raised before anything is read, never lowered.
 
 **The rule, the manager's, word for word:** at `outside` B on every street at least 2.5 errors ahead of D with B on the river alone; no weak kind 2 errors behind (with the council on top as in the best bot); the attackers fcpa6 and wide-t win no more by 2 errors. If flop and turn don't win: B on the river alone goes into the next version.
@@ -201,7 +201,7 @@ the others' averaged (`--ways all`). Pots under 40 big blinds at the flop are lo
   1. `outside`: `every` at least 2.5 errors ahead of `river`. Read once, when it is whole. If it holds, the rows of `every` count below, if not those of `river`.
   2. No weak kind 2 errors behind `d`, **and the mean of the three kinds isn't 2 errors behind either**: one noisy kind can hide a small loss, the mean can't so easily.
   3. `fcpa6` and `wide-t` win no more from it than from `d` by 2 errors.
-  4. The one that counts and holds 2 and 3 goes into the next version. If `every` wins at 1 and falls at 2 or 3, `river` is read by 2 and 3 in the same way (this sentence is this machine's proposal; the manager may strike it before anything is read). If neither holds them, today's rule stays on all three streets.
+  4. The one that counts and holds 2 and 3 goes into the next version. If `every` wins at 1 and falls at 2 or 3, `river` is read by 2 and 3 in the same way (this machine's proposal, the manager's yes at 03:35 UTC, before anything was read). If neither holds them, today's rule stays on all three streets.
 - The weak kinds and the attackers are read when all of them are whole.
 - `odd` must be 0 everywhere.
 - **What it can't see:** a gain under about 0.4 at `outside`. A "no" then means "not shown", and the bot with B on the river alone is the safer choice anyway.
