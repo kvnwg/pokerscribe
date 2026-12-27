@@ -939,6 +939,15 @@ Four frozen learners, 300,000 hands each at every table. The error is the spread
 
 The last two are over the project's line (more than 2 bb/100, or unknown). So a yes here is not an adoption: that goes to the owner with these rows.
 
+## Where the patches are kept
+
+Since 13:59 UTC, 27 December, both big-raise patches also exist as locked copies in the owner's private storage, on the owner's word. Each was fetched back, unlocked and compared: the same to the last byte. They are pieces of our bot and don't go into this repository.
+
+| Name there | What it is | sha256 of the open file |
+| --- | --- | --- |
+| `big-raise-patch` | big-tree's (part 7), `big-1319016.patch`, 14,931,946 bytes | `22933d05c84d43b05dc46999e1b02b3f5c3b882da717163e674111d3388295ed` |
+| `five-big-raise-patch` | `five`'s (part 8), `big-1320003.patch`, 18,115,954 bytes | `53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b` |
+
 ## Seeds
 
 Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, registered before the first counted hand.
