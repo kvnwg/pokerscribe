@@ -165,10 +165,10 @@ The rows are packed unread into `docs/research/runs/exam/thinker/kit/rows-practi
 
 ## Start
 
-**Not before the headline "READY TO PLAY" names the commit.** One line a machine, all from that commit, by programs built from it. Nothing else runs beside it.
+**Ready since 27 December 2026, 00:37 UTC, from commit 005f4eb0c. It starts by the manager's word.** One number a machine, all from that commit, by programs built from it. After it, only the four lines under "later" and the three that stand beside the verdict (`cut` and the attackers, hole finder, fooled notes) may change in the settings: rows played by any other settings can't be read together with these. Nothing else runs beside it.
 
 ```text
-C=COMMIT; N=3        # the commit, and this machine's number in the table
+C=005f4eb0c; N=3        # the commit, and this machine's number in the table
 export EXAM=FIVE W=~/five-exam-rows
 git fetch origin claude/exam-thinker-1 && git worktree add --detach ~/five-exam $C && cd ~/five-exam
 mkdir -p ~/thinker-exam/cards $W && ln -sfn ~/thinker-exam/cards $W/cards; [ -d ~/thinker-exam/B ] && ln -sfn ~/thinker-exam/B $W/B
