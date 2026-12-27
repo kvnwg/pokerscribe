@@ -13270,6 +13270,20 @@ Page: `runs/council/own_plan/README.md`. Each form alone against today's council
 - **Before a row is opened** two lines are written down, each as a commit of its own: whom `D` has to beat (on the first page the bot without search, on the last one whatever `C`'s own page says), and that the council's new gate for raises has failed its test, so the bot with it isn't looked at.
 - Both bots play without the mend for very big raises. That the mend and the thinking don't touch each other is tested beside it on 6,000 hands.
 
+## The big-raise patch for the new file `five` passes its whole rule, and costs about 1 bb/100 at weak tables under the council (27 Dec 2026, $0)
+
+`runs/preflop_search/README.md`, part 8, "What came out"; rule and seeds (1,320,001 to 1,320,019) written before the file was there, 60 minutes of training, read once. bb/100:
+
+| | Plain `five` | With the patch |
+| --- | --- | --- |
+| A learner of a million hands wins (many sizes everywhere) | 115 ± 8 | 31 ± 13 |
+| The same with many sizes only before the flop | 92 ± 10 | -11 ± 5 |
+| LBR6-wide-T wins | 196.6 ± 5.5 | 173.4 ± 5.4 (deal by deal -23.2 ± 3.8) |
+
+- **Weak tables, the file alone:** formula -0.02 ± 0.01, amateur +0.03 ± 0.05, learned -0.12 ± 0.06. **Among the outside bot** +0.076 ± 0.012. Among copies nothing changes.
+- **Under the council it costs:** formula -0.22 ± 0.21, amateur -0.87 ± 0.32, learned -1.03 ± 0.28. The bar was 2, so it passes, but the last two are real losses.
+- It adopts nothing: the exam decides whether our bot plays with it.
+
 ## The big-raise patch for the next file, `five`: ready to start, and it works on a lab file (26 Dec 2026, $0)
 
 `runs/preflop_search/README.md`, part 8: the rule, one command (`next.sh`), the times, and how to share the work. Practice only, nothing here is counted or adopted.

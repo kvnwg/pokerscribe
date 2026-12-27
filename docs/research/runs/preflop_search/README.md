@@ -2,6 +2,8 @@
 
 **Status (13:22 UTC, 26 December): the big-raise patch (part 7), `from=1.6`, has passed, one question at the second asking.** For the file alone it passes every question. Under the council `amateur` missed its bar at the first reading (-1.02 ± 0.64 from 10,800 hands) and passed at the second (-0.51 ± 0.56 from 48,000 fresh hands, down to -1.64, and -2 is allowed). With it and the reading rule `tiny-first` together, a learner who never saw our file wins +11 ± 11 bb/100 from five of it after a million hands; from the plain file it wins 488 ± 9. The attacker LBR6-wide-T wins 176.7 ± 4.6 instead of 311.2 ± 4.4. The patch costs nothing at the three weak tables (+0.10 ± 0.04) and wins a little among the outside bot (+0.11 ± 0.03). **The two patches before it are out** (parts 5 and 6: they win at the outside bot's tables and lose elsewhere), and the search itself doesn't close the hole in the lab (-0.08 ± 0.06). Work in progress since 25 December 2026. Nothing here adopts a version, and nothing paid is started from here. ± is one standard error.
 
+**Status (04:41 UTC, 27 December): the same patch for the new file `five` (part 8) passes every question of its rule at the first asking.** Learners win 31 ± 13 from it after a million hands instead of 115 ± 8. **Under the council it costs about 1 bb/100 at two of the three weak tables** (-0.87 ± 0.32 and -1.03 ± 0.28), which the bar of 2 allows, but it isn't nothing. "What came out" in part 8.
+
 **For a five-year-old:** our robot has learned answers to a few raises. If somebody raises by another amount, it takes the answer to the nearest one it knows, and that is often wrong. Can it work out a better answer while it sits there?
 
 **The question.** The outside bot's whole lead over our best file (1.23 ± 0.10 bb/100) comes from bet sizes that ours never learned, nearly all of it before the flop (`../exam/after2/RESULTS.md`, part `where`). A search for this case is built since 2 December: `pfsearch:FILE`, `engine/crates/search/src/table_preflop.rs`. Does it close the hole, how much of it, and at what cost?
@@ -621,6 +623,29 @@ What is new: both sides read with `tiny-first`, as today's best bot does, and th
 - **A no is a no for this patch.** The file then plays without it, as it was tested in its own exam. A second training (seed 1,320,004) may be tried once, on all questions again, with new seeds for the hands.
 - **What a yes means:** the patched file may stand where the plain one stands in tests and exams. It isn't a claim of strength: questions 1 and 2 are about holes, the others ask that nothing is lost. The exam decides what we play.
 
+### What came out: it passes (read once, 27 December, 04:41 UTC)
+
+One command from start to end, `MINUTES=60`, on one container with 4 cores, $0. The machine restarted once, at 02:07 UTC, half a minute into the attacker's game; that game was begun again and nothing else was touched. The rows are in `results/five.tar.xz`; `python3 read.py rule five` in the unpacked folder says the same again. The patch isn't there: 18,115,954 bytes, sha256 `53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b`.
+
+| Question | Measured, bb/100 | Bar | |
+| --- | --- | --- | --- |
+| 1. A learner of a million hands wins | 115 ± 8 from the plain file, **31 ± 13** from the patched one (5.6 errors) | less by 2.5 errors | yes |
+| 1. A learner of 100,000 hands wins | -58 ± 9, then -49 ± 5 (0.8 errors more) | not more by 2 errors | yes |
+| Many sizes only before the flop, a million (shown) | 92 ± 10, then **-11 ± 5** | none | |
+| 2. LBR6-wide-T wins (luck adjusted) | 196.6 ± 5.5, then 173.4 ± 5.4; deal by deal **-23.2 ± 3.8** | not more by 2 errors | yes |
+| 3. Alone at formula, amateur, learned | -0.02 ± 0.01, +0.03 ± 0.05, -0.12 ± 0.06 | not down to -2 | yes |
+| 3. Under the council, the same | -0.22 ± 0.21, **-0.87 ± 0.32, -1.03 ± 0.28**; at worst -1.59 | not down to -2 | yes |
+| 4. Among the outside bot | +0.076 ± 0.012 | not behind by 2 errors | yes |
+| 5. Among copies | no fork in 40,000 hands | none | yes |
+
+- **The hole before the flop is closed** as far as this learner can find it: with many sizes only there it loses. What it still wins with many sizes everywhere lies after the flop, where the patch does nothing.
+- **It isn't free under the council.** At `amateur` and `learned` the loss is 2.7 and 3.7 errors, so it is real. The file alone loses next to nothing at the same tables, so it is the council that earns less on top of the patch: 12.6 instead of 13.5 at `amateur`, 10.0 instead of 11.0 at `learned`. `big-tree`'s patch leaned the same way (-0.51 ± 0.56 and, in the look, -0.62), without enough hands to say so.
+- **Where it is lost** (looked at afterwards, decides nothing): at `learned` half of it before the flop (-0.50 ± 0.18), at `amateur` more than half on the river (-0.51 ± 0.26). Our bot comes to 1.4 fewer decisions in 100 hands there, so it leaves more hands early. A likely reason, not tested: weak players also raise very big with weak hands. The plain file calls them too often, which is wrong against a strong player and right against these.
+- **So it is a trade, below the project's line of 2 bb/100:** about 1 at two weak kinds, for 84 ± 15 less to a learner who has a million hands against us. The exam decides whether the bot plays with it.
+- **What could mend it, not built:** the council reads the plain file while it is open, and the patched one while it is shut. An attacker who fools the council would then find the hole open again, so that would need the test with fooled notes first.
+- **The training:** 101,884 flops can follow, 29,900 stand for all of them. 634 million rounds in 60 minutes, more than `big-tree`'s 395 million in 48.
+- **Not tested:** `five`'s patch together with the thinking on every street, and a second training (seed 1,320,004), which nobody needs after a yes.
+
 ### The command
 
 On a machine with 4 cores and 15 GB that has the new file, its card tables and the outside bot's file:
@@ -646,6 +671,8 @@ setsid nohup bash docs/research/runs/preflop_search/next.sh all > "$OUT.txt" 2>&
 | Under the council: `amateur` 33, `learned` 20, `formula` 13 | 66 |
 | The outside bot 19, weak tables and copies 11 | 30 |
 | **One machine, everything** | **about 6.5 hours** |
+
+**Measured on `five`** with `MINUTES=60`: which flops 6, their worth 17, training 61, copies and weak tables 7, the outside bot 10, learners 31 + 27, LBR6-wide-T 24 + 32, council 52 + 27 + 18. **5.2 hours in all.**
 
 **With two or three machines.** Half of questions 1 and 2 needs no patch (`next.sh plain`), so the others play it while the first one trains:
 
@@ -701,7 +728,7 @@ Practice on `big-tree`'s patch: it was saved on the way, and the saved ones play
 | A training of 60 minutes instead of 150 (decided for `five`) | An hour and a half on every machine | Nothing seen on `big-tree`: the table above. For `five` not measured | 1 and 2 |
 | After the flop the file plays as it is | A patch of 15 MB instead of a new file | What `tiny-first` leaves | 1 |
 
-No choice here is known to cost more than 2 bb/100 at a group of players. The first row's cost isn't known. By the project's rule an unknown cost goes to the owner before a version with it is adopted, so it belongs into that question. If the learner still wins much, that is where to look.
+No choice here is known to cost more than 2 bb/100 at a group of players. The first row's cost isn't known. By the project's rule an unknown cost goes to the owner before a version with it is adopted, so it belongs into that question. **After the run:** a learner that may raise to many other sizes before the flop wins -11 ± 5 from the patched `five`, so whatever these few sizes cost, it didn't find a hole there. Under the council the patch as a whole costs about 1 at two weak kinds ("What came out"). If the learner still wins much, that is where to look.
 
 ## Seeds
 
