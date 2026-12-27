@@ -1,0 +1,10 @@
+2026-12-27T12:13:06Z set 6 starts: 4 cores, 15 GB, 20G of disk free
+2026-12-27T12:13:06Z build the trainer
+2026-12-27T12:14:31Z build the players
+2026-12-27T12:17:54Z found the card tables k200: /root/one-bot-second/k200
+2026-12-27T12:17:54Z found the outside bot: /root/shared-tree-lab/b/B-small.plcp
+2026-12-27T12:17:54Z found the stranger lean: /root/shared-tree-lab/files-4/lean-1.bps, 10.7 million rounds
+2026-12-27T12:17:54Z found the stranger third: /root/shared-tree-lab/files-4/third-1.bps, 12.0 million rounds
+2026-12-27T12:17:54Z found the card tables k60s: /root/shared-tree-lab/tables/k60s
+2026-12-27T12:17:54Z not here: flopturn
+2026-12-27T12:17:54Z card tables flopturn
