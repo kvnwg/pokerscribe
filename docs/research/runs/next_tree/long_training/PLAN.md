@@ -1,6 +1,6 @@
 # One longer full-size training of `five`'s tree: the plan
 
-**STATE: APPROVED BY THE OWNER WITH ITS CAP (27 December, 21:05 UTC), WAITS FOR TWO THINGS (21:42 UTC): the lab's word on holes (`../../shared_tree/LONG.md`, "Holes and finer cards", a STOP there stops this too) and his Mac on its charger.** The independent review found nothing that stops the launch and is answered (part 4). The dry run passed once more at 21:34 UTC, with the tighter early stops. **The direct test says yes** ([`DIRECT.md`](DIRECT.md), 21:37 UTC): +0.58 ± 0.08 over `five` among strangers is what it leads us to expect, chance 0.66 in the exam. Nothing is launched.
+**STATE: APPROVED BY THE OWNER WITH ITS CAP (27 December, 21:05 UTC). The lab's word on holes is there: HELPS, provisional (22:40 UTC). As far as this page knows (22:42 UTC) it now waits only for his Mac on its charger.** The independent review found nothing that stops the launch and is answered (part 4). The dry run passed once more at 21:34 UTC, with the tighter early stops. **The direct test says yes** ([`DIRECT.md`](DIRECT.md), 21:37 UTC): +0.58 ± 0.08 over `five` among strangers is what it leads us to expect, chance 0.66 in the exam. Nothing is launched.
 
 **THE CANDIDATE (the manager's choice of 20:48 UTC): four times as long with finer cards, `four-flopturn`, cap $17.00.** It is the row in `form.json`. Twice as long, eight times and 200 groups are out.
 
@@ -109,10 +109,10 @@ So its doubling from 409 to 818 million was worth +0.09 among strangers, and the
 | A slow run ends with nine tenths of the rounds | Under 0.15 of a doubling, so under 0.1 | `result` asks under 90% |
 | One training and no repeat | The luck of one training: about 0.14 in the lab, unknown at full size | The exam judges this one file, so luck can't pass for strength there |
 | wide-T sits in the exam, and in the lab nobody asked it about finer cards | Unknown. The lab plays it now on its own files, $0 (claude/shared-tree-1); its figure comes here | The lab, then the exam |
-| BR6 comes after the exam, and it never met finer cards either | Unknown. `five` passed at 4.37 of 5, so there is little room. The lab plays it now too, $0; its figure comes here | The lab, then the check for holes |
+| BR6 comes after the exam, and it never met finer cards at full size | **In the lab nothing, it helps:** BR6 wins 2.99 ± 0.35 less from the finer file with four times the practice than from the stand-in for `five`, less in all six seats (22:40 UTC, sets 1, 2, 3, 5 and 6, provisional; +0.63 more would have been a STOP). The lab's small tree has no shared lines, `five`'s has. `five` passed at 4.37 of 5, so there is little room | The lab, then the check for holes |
 | No test of an attacker who plans a session | Unknown, as for `five` | Nobody. The owner knows it |
 
-**None of those with a figure reaches 2 bb/100. The last three have none, and by the rule that counts as over the line: the owner hears them with the question** (wide-T and BR6 until the lab's figures are here).
+**None of those with a figure reaches 2 bb/100. wide-T and the attacker who plans a session have none, and by the rule that counts as over the line: the owner hears them with the question** (wide-T until the lab's figure is here).
 
 ### The free check
 
@@ -158,7 +158,7 @@ The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only)
 
 ## 6. The commands on the Mac
 
-**Only when the lab's word on holes is there and isn't STOP** (`../../shared_tree/LONG.md`, "Holes and finer cards"). The review is answered, and the owner's yes with the cap of $17.00 is recorded in `../../../MANAGER.md`. The chosen row is committed (`form.json`: `five`, `flopturn`, `four`) and has to be on main with green checks. Stop at anything that isn't as described. The project, the bucket and the account are (as in the settings file).
+**The lab's word on holes is there: HELPS, provisional** (22:40 UTC, `../../shared_tree/LONG.md`, "Holes and finer cards"). It is read once more when its machines are through; a STOP then would still stop a launch that hasn't happened. The review is answered, and the owner's yes with the cap of $17.00 is recorded in `../../../MANAGER.md`. The chosen row is committed (`form.json`: `five`, `flopturn`, `four`) and has to be on main with green checks. Stop at anything that isn't as described. The project, the bucket and the account are (as in the settings file).
 
 **Rehearsed at 20:54 UTC on 27 December** on the free machine with made-up names and the real card tables: step 3, `sources` of step 4, the comparison and the launch's dry run of step 5 say what stands here. Step 2, `bucket` and the steps from 7 on need the owner's Mac.
 
