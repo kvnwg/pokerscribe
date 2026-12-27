@@ -1,8 +1,31 @@
 # What could come after `five`? More bet sizes, counted first ($0)
 
+**ANSWER (both pairs read once, 09:39 UTC, 27 December 2026, $0): yes by the rule, `late` goes on the waiting list. But it isn't worth a full-size training as it stands.** `late` is `five` with five bet sizes instead of three on the turn and river in pots of two.
+
+| bb/100, `late` less `five`, two pairs of trainings, 160 minutes each, 60 card groups | Both | First pair | Second pair |
+| --- | --- | --- | --- |
+| **Weak tables, mean** | **+0.52 ± 0.17** | +0.53 | +0.50 |
+| **Among strong strangers** | **-0.28 ± 0.15** | -0.31 | -0.24 |
+| Folk, formula, amateur, learned (cards' error 0.16 to 0.22) | +0.83, +0.67, -0.19, +0.77 | +0.43, +0.89, -0.05, +0.87 | +1.22, +0.46, -0.34, +0.67 |
+| The outside bot, `third`, `lean` (cards' error 0.09) | -0.38, -0.14, -0.32 | -0.27, -0.23, -0.44 | -0.49, -0.05, -0.19 |
+| fcpa6 wins more | -0.1 ± 0.8 | +0.9 | -1.0 |
+| wide-T wins more | **-25 ± 5** | -17 | -33 |
+| *No rule: at equal rounds, weak tables* | *+0.72 ± 0.20* | *+0.68* | *+0.76* |
+| *No rule: at equal rounds, strangers* | *+0.04 ± 0.17* | *-0.08* | *+0.16* |
+
+- **The yes is as narrow as the first one.** 0.50 was asked for at the weak tables, 0.52 came. Among strangers "not behind by 2 errors" holds by 0.03. I had expected a no, three times in four.
+- **The two pairs agree almost to the digit.** So the lead at the weak tables is real, and so is the lag among strangers when both train for the same time. The rule reckons with more luck of the trainings (0.2 a pair) than these two show, and that is what lets the lag pass.
+- **The lag may be missing practice.** In the same time `late` got 54.9 and 62.9 million rounds, `five` 68.1 and 91.6. At equal rounds the two would be about level among strangers. That is worked out from `late`'s own gain in the first pair, not played.
+- **What it would do in an exam** (`../one_tree/chances.py`, the program that had to say 0.50 before `five` was launched, in the row where a quarter of the lead is lost): **0.03 with these figures, 0.20 with the ones at equal rounds.** A lead of half a big blind at the weak tables alone is too small for the exam to see clearly twice.
+- **And two doubts it doesn't touch:** the check for holes, which `five` passed at 4.37 of 5, and our best bot's own thinking, which sits exactly where `late` has its new sizes.
+
+**What comes next:** by the rule a test with the thinking switched on. It is on the waiting list (`late-tree`) and waits for `five`'s own exam with the thinking. **My advice: only if machines stand idle then.** With these chances it could at best lead to a training that the project's own rule wouldn't allow. For the next file something with a larger lead is needed: about +0.9 at every weak kind of the exam with nothing lost among strangers, or about +0.65 among strangers (the same program, chance one half).
+
+Rows: `lines/pair-1/`, `lines/pair-2/`. The reading: [`results/both.txt`](results/both.txt), the first pair alone: [`results/late60.txt`](results/late60.txt).
+
 **ANSWER of the count (22:27 UTC, 26 December 2026): not in pots of three or more players, but on the turn and the river in pots of two.** There five sizes instead of three cost 19% more places, and the tree then knows 5 to 11 points more of the weak players' bets. `five` had gained 3 to 6 points over today's tree. **Whether that wins anything is tested next, at $0, with the rule below.** Nothing is proposed, nothing is launched, and `five`'s exam doesn't depend on it.
 
-**THE FIRST PAIR (read once, 01:57 UTC, 27 December): mixed. At the weak tables `late` is +0.53 ± 0.24 ahead, among strong strangers -0.31 ± 0.22 behind.** By the rule below that is a yes by a hair, and all it buys is a second pair of trainings. It isn't shown that `late` is better, and it proposes nothing. [`results/late60.txt`](results/late60.txt)
+**The first pair (read once, 01:57 UTC, 27 December): mixed. At the weak tables `late` is +0.53 ± 0.24 ahead, among strong strangers -0.31 ± 0.22 behind.** By the rule below that is a yes by a hair, and all it buys is a second pair of trainings. It isn't shown that `late` is better, and it proposes nothing. [`results/late60.txt`](results/late60.txt)
 
 ## The first pair: `late` less `five`
 
@@ -34,7 +57,7 @@
 | Anything else | **No, closed.** `five`'s sizes stay |
 
 - **What I expect: a no, about three times in four.** If the first pair showed the exact truth, the second would still end in a yes only 28 times in 100. If the two trees are level, 2 times in 100 (counted on made-up results, 200,000 each).
-- **Why do it all the same:** the rule promised it before a figure was known, the machine is free, and among sixteen machines at work on `five`'s exam this one has no part.
+- **Why do it all the same:** the rule promised it before a figure was known, the machine is free, and sixteen other machines play `five`'s exam and this one has no part in it.
 - **Started again at 03:15 UTC, 27 December, done at about 09:45 UTC.** The machine was restarted at 03:14, 64 minutes into `five`'s training, and a training can't be taken up in the middle. Same seed, same rule; nothing of it had been played or read. (It had 35.6 million rounds by then, about 30% more than the first pair's `five` at that point: the machine's speed changes from run to run, so the rounds of all four trainings will stand beside the result.)
 - **Written down at 07:04 UTC, before any figure of this pair was read: the clock isn't quite fair to `late`.** `five` got 91.6 million rounds this time (68.1 in the first pair). After 34 minutes `late` has only 70% of `five`'s rounds, in the first pair it was about 85% there and 81% at the end. How much of that is the larger tree and how much the machine's mood, nobody can tell from here. **The rule stays as it is, by the clock.** Beside it, without a rule, I'll show what both pairs would say at equal rounds: `late`'s gap plus what `late` itself gained from 80 to 160 minutes in the first pair (+0.67 ± 0.14 among strangers, +0.43 ± 0.22 at the weak tables, for 0.92 doublings) for every doubling that it is short. A full-size training is planned in rounds, so there the time costs money and not practice.
 - **A slip of mine:** from about 03:24 to 03:26 UTC I ran a set of tests beside `five`'s training. It cost it about 0.15 million of some 80 million rounds (0.2%), which can't move the result. Nothing runs beside it any more.

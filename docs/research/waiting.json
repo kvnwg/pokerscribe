@@ -223,6 +223,17 @@
    "who": "claude/next-tree-1 (the kit, finer cards), claude/shared-tree-1 (the last word), four machines"
   },
   {
+   "name": "late-tree",
+   "worth": "small",
+   "what": "`five` with five bet sizes instead of three on the turn and river in pots of two (`late`): does its lead last when the bot thinks?",
+   "figure": "two pairs of trainings with 60 card groups (27 December, 09:39 UTC): +0.52 ± 0.17 at the weak tables, -0.28 ± 0.15 among strangers, 19% more places. The rented exam would adopt it with a chance of 0.03, at equal rounds 0.20, where 0.50 is asked for. So it is a free test for idle machines, and no candidate for a paid training",
+   "where": "docs/research/runs/next_tree/after_five/README.md",
+   "state": "waiting",
+   "waits_for": [
+    "five-thinks-read"
+   ]
+  },
+  {
    "name": "two-files",
    "worth": "big",
    "what": "The council takes a file that practised with weak players, only against players who have paid",

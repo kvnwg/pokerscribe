@@ -13463,6 +13463,17 @@ wherever the council is open. 200 sessions of 300 hands at each of five tables, 
   7.46 billion rounds in 76 minutes, about $2.43 of $5.00.
 - **B0 beside it, 600,000 hands a kind:** `five` with the council is ahead of the old rule engine at every weak kind (+14.8 ± 1.2, +10.4 ± 1.5, +8.2 ± 1.4); alone it is behind at `amateur` (-4.7 ± 1.5).
 
+## A tree after `five`: more bet sizes on the turn and river, a narrow yes that is too small for an exam (27 Dec 2026, $0)
+
+`docs/research/runs/next_tree/after_five/README.md`. The rules stood before each pair was trained, and both pairs were read once (09:39 UTC).
+
+- **Counted:** more bet sizes in pots of three or more players make `five`'s tree 1.8 to 4.3 times as large and hardly raise the share of the weak players' bets that it knows. Five sizes instead of three on the turn and river in pots of two (`late`) cost 19% more places, and it knows 5 to 11 points more.
+- **Played, two pairs of trainings, 160 minutes each with 60 card groups, one machine, bb/100, `late` less `five`:** weak tables +0.52 ± 0.17 (+0.53, +0.50), strangers -0.28 ± 0.15 (-0.31, -0.24), fcpa6 wins -0.1 ± 0.8 more, wide-T 25 ± 5 less.
+- **By the rule a yes, with 0.02 and 0.03 to spare:** it goes on the waiting list, and the next test would be with the thinking switched on. The exam would adopt it with a chance of 0.03, where 0.50 is asked for before a training is paid.
+- **`late` had fewer rounds in the same time** (54.9 and 62.9 million against 68.1 and 91.6). At equal rounds it would be about level among strangers (+0.04 ± 0.17) and +0.72 ± 0.20 ahead at the weak tables, worked out and not played. The exam's chance is 0.20 then.
+- **What a next tree needs for an even chance:** about +0.9 at every weak kind with nothing lost among strangers, or about +0.65 among strangers.
+- Trainings 1,319,718 to 1,319,720 and `five`'s old one, 1,318,808; deals 1,318,803 to 1,318,806 and 1,318,811 to 1,318,814. One training was lost to a restart of the machine and made again.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

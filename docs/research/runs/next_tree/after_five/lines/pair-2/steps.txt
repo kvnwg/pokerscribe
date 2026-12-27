@@ -1,0 +1,32 @@
+2026-12-27T02:09:19Z train five
+2026-12-27T03:15:10Z train five
+2026-12-27T05:56:02Z five trained: {"file":"/home/user/lab/longer-60/pair2/files/five-time","gb":10.19,"rounds":91585820,"seconds":9600.0,"visited":146576820,"without_average":81463156}
+2026-12-27T05:59:15Z five-b-final-five.jsonl done, 161 s
+2026-12-27T06:01:09Z in-b-final-five.jsonl done, 114 s
+2026-12-27T06:02:48Z five-third-final-five.jsonl done, 99 s
+2026-12-27T06:04:47Z in-third-final-five.jsonl done, 119 s
+2026-12-27T06:06:52Z five-lean-final-five.jsonl done, 125 s
+2026-12-27T06:08:57Z in-lean-final-five.jsonl done, 125 s
+2026-12-27T06:09:26Z five-odd-final-five.jsonl done, 29 s
+2026-12-27T06:11:36Z folk-final-five.jsonl done, 131 s
+2026-12-27T06:11:48Z formula-final-five.jsonl done, 12 s
+2026-12-27T06:12:01Z amateur-final-five.jsonl done, 13 s
+2026-12-27T06:12:15Z learned-final-five.jsonl done, 14 s
+2026-12-27T06:16:30Z fcpa6-five.csv done
+2026-12-27T06:27:52Z wide-t-five.csv done
+2026-12-27T06:27:52Z train late
+2026-12-27T09:08:53Z late trained: {"file":"/home/user/lab/longer-60/pair2/files/late-time","gb":12.21,"rounds":62942326,"seconds":9600.0,"visited":200719033,"without_average":100684021}
+2026-12-27T09:11:25Z five-b-final-late.jsonl done, 116 s
+2026-12-27T09:13:13Z in-b-final-late.jsonl done, 108 s
+2026-12-27T09:14:48Z five-third-final-late.jsonl done, 94 s
+2026-12-27T09:16:33Z in-third-final-late.jsonl done, 105 s
+2026-12-27T09:18:12Z five-lean-final-late.jsonl done, 99 s
+2026-12-27T09:19:59Z in-lean-final-late.jsonl done, 107 s
+2026-12-27T09:20:27Z five-odd-final-late.jsonl done, 28 s
+2026-12-27T09:22:47Z folk-final-late.jsonl done, 139 s
+2026-12-27T09:22:59Z formula-final-late.jsonl done, 12 s
+2026-12-27T09:23:12Z amateur-final-late.jsonl done, 13 s
+2026-12-27T09:23:27Z learned-final-late.jsonl done, 14 s
+2026-12-27T09:27:44Z fcpa6-late.csv done
+2026-12-27T09:39:25Z wide-t-late.csv done
+2026-12-27T09:39:25Z finished
