@@ -59,6 +59,27 @@ def both(outs):
     yes = second(strong, weak) and not attacked
     print(f"\nwith the luck of the trainings: among strangers {strong[0]:+.2f} ± {strong[1]:.2f}, weak tables {weak[0]:+.2f} ± {weak[1]:.2f}" + ("; " + " and ".join(attacked) if attacked else ""))
     print("ANSWER: " + ("YES, `late` goes on the waiting list, and the next test is with the thinking switched on" if yes else "NO, closed"))
+    equal(outs)
+
+
+def equal(outs):
+    """No rule: the same two figures at equal rounds, by what `late` gained from 80 to 160 minutes in the first pair (README.md, 07:04 UTC, before the second pair was read)."""
+    rounds = lambda o, x: F.trained(o, x)[-1]["rounds"]
+    first = outs[0]
+    by = {round(r["seconds"] / 60): r["rounds"] for r in F.trained(first, "late")}
+    doublings = math.log2(by[160] / by[80])
+    p, q = ("curve-late", "160"), ("curve-late", "80")
+    gains = {"among strangers": L.gap(first, L.BOTH, p, q), "weak tables": L.weak(first, p, q)}
+    print("\nNo rule, at equal rounds:")
+    for k, g in gains.items():
+        rows = []
+        for o in outs:
+            n = math.log2(rounds(o, "five") / rounds(o, "late")) / doublings
+            v = F.figures(o, "late", "five")[k]
+            rows.append((v[0] + n * g[0], v[1], n))
+        n = sum(r[2] for r in rows) / len(rows)      # the gain is the same figure in both pairs, so its error doesn't halve
+        error = math.hypot(math.hypot(*(r[1] for r in rows)) / len(rows), n * g[1], LUCK / math.sqrt(len(rows)))
+        print(f"  {k}: {sum(r[0] for r in rows) / len(rows):+.2f} ± {error:.2f} (pairs: " + ", ".join(f"{r[0]:+.2f}" for r in rows) + "), with the luck of the trainings")
 
 
 def second(strong, weak):
