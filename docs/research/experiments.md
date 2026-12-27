@@ -12809,6 +12809,16 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 
 **The free rule `tiny-first` costs `five` nothing** (17:09 UTC, `docs/research/runs/shared_tree/CHOICE.md`, last section, rule written at 09:41 before a hand; the quick test's file, 60 card groups, seeds 1,319,047 to 1,319,050). With the rule less without: among strangers no hand differs, weak tables +0.23 ± 0.04 (folk +0.71 ± 0.14), wide-T wins 32 ± 6 less, fcpa6 the same. So `five` can go to its exam with the reading rule of `big-tree`.
 
+## Four times the practice, and finer cards then: yes together, no alone (27 Dec 2026, $0)
+
+**Question:** what would the next full-size file win with four times the practice, and do finer cards pay then? `docs/research/runs/shared_tree/LONG.md`, rule and seeds (1,319,970 to 1,319,999) before any training. The small tree of the entry on `five`'s finer cards, two arms (200 groups on every street; 1,000 / 550 / 200), judged after 25, 50 and 100 million rounds, eight sets on eight machines, the same cards inside a set. 25 million is about `five`'s practice per decision. Read once at 17:28 UTC.
+
+- **Four times as long with finer cards: YES.** Less 200 groups after 25 million: strangers +1.12 ± 0.10, formula +0.36, amateur +0.51, learned -0.60 (± 0.13 to 0.17), folk +0.24 ± 0.19, fcpa6 +0.2 ± 0.7. The exam's chance with a quarter of the lead lost: 0.92 (0.50 asked).
+- **Four times as long with 200 groups: NO.** Strangers +0.44 ± 0.09, learned -0.63 ± 0.14, fcpa6 +1.7 ± 0.6. Chance 0.27.
+- **The cards at equal practice:** strangers +0.54, +0.63, +0.69 (± 0.10) after 25, 50, 100 million; folk -0.96 ± 0.20, -0.03 ± 0.27, -0.05 ± 0.23. If practice brings nothing at full size, the cards alone leave a chance of 0.56.
+- **Practice fades:** with 200 groups +0.29 ± 0.09 and +0.15 ± 0.08 a doubling among strangers. It costs at the learned players in every doubling, and why isn't shown.
+- **No proposal by itself:** the plan for the full size (`docs/research/runs/next_tree/long_training/`) takes the worth of practice from `five`'s own younger files.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

@@ -1,6 +1,37 @@
 # What would the next full-size file win with four times the practice, and do finer cards pay then? ($0)
 
-**Written on 27 December 2026 at 11:36 UTC, before anything here was trained.** Asked by the manager at 11:24 UTC. It adopts nothing and launches nothing. **State: the trainings start now. The reading is due tonight at about 19:00 UTC.**
+**ANSWER (read once, 17:28 UTC, 27 December 2026, all 8 sets, $0): YES for four times the practice WITH finer cards. NO for four times the practice alone.** Most of the gain comes from the cards, not from the practice.
+
+| bb/100, less `k200` after 25 million rounds (the stand-in for `five`), 8 sets | Four times as long, 200 groups | **Four times as long, finer cards** |
+| --- | --- | --- |
+| **Among strangers** | +0.44 ± 0.09 | **+1.12 ± 0.10** |
+| Formula, amateur, learned | +0.10, +0.03, **-0.63** (± 0.12 to 0.14) | +0.36, +0.51, **-0.60** (± 0.13 to 0.17) |
+| Folk | +0.29 ± 0.17 | +0.24 ± 0.19 |
+| fcpa6 wins more (2 sets; 5 allowed) | +1.7 ± 0.6 | +0.2 ± 0.7 |
+| **The exam's chance, a quarter of the lead lost** (0.50 asked) | **0.27** | **0.92** |
+| **By the rule below** | **NO** | **YES** |
+
+- **Nothing is proposed by this page.** The plan for the full size is `../next_tree/long_training/PLAN.md` (branch `claude/next-tree-1`). By its own rule (`DIRECT.md` there, part 2, written before this reading) the size of what practice brings comes from the full-size files, and from here come the finer cards' lead and how fast the gain fades.
+- **The finer cards' lead holds at every point, and grows a little:** +0.54, +0.63, +0.69 (± 0.10) among strangers after 25, 50 and 100 million rounds, the same against each of the three strangers. It was +0.06 after 7 million and +0.45 after 20 (`FINER_FIVE.md`).
+- **What finer cards lost at the folk is gone with practice:** -0.96 ± 0.20 after 25 million, -0.03 ± 0.27 after 50, -0.05 ± 0.23 after 100.
+- **Practice alone fades fast:** with 200 groups +0.29 ± 0.09 for the first doubling, +0.15 ± 0.08 for the second. I had expected about twice as much in all (+0.8 to +1.0, and it was +0.44). For the cards I had expected +0.5 to +0.7, and that came.
+- **More practice costs something at the learned players,** in both arms and in each doubling: -0.63 ± 0.14 and -0.82 ± 0.15 from 25 to 100 million. Why isn't shown. At full size `big-tree` didn't lose at the weak kinds with more practice.
+
+**If practice brings nothing at all at full size** (as for `big-tree` after 818 million rounds, `../exam/after2/RESULTS.md`), only the cards count. Then the figure is finer cards less 200 groups after the same 100 million: +0.69 ± 0.09 among strangers, +0.27, +0.47 and +0.03 at the three weak kinds, **the exam's chance 0.56.** So the yes for the finer cards doesn't hang on the practice, but it gets narrow without it.
+
+**A question of price, for the manager.** How much of the four times is needed? Worked out after the reading, no rule, the same program:
+
+| Finer cards, less `k200` after 25 million | Strangers | Folk | The exam's chance | The training, on paper |
+| --- | --- | --- | --- | --- |
+| As long as `five` | +0.54 ± 0.10 | **-0.96 ± 0.20** | 0.38 | about $3.50 to $4 |
+| **Twice as long** | +0.93 ± 0.10 | +0.23 ± 0.22 | **0.80** | about $6 to $7 |
+| Four times as long | +1.12 ± 0.10 | +0.24 ± 0.19 | 0.92 | about $11 to $12.50 |
+
+The second doubling is worth +0.20 ± 0.08 among strangers here and costs about $5. If the direct test shows that `five` gained little in its last doubling, `five` stands further along than our 25 million, and the shorter trainings with finer cards look better still.
+
+**All tables, set by set:** [`results/long.txt`](results/long.txt). **Still to come:** the files after 200 million rounds, read once at about 20:30 UTC with every set that has them (at least 3). They are shown only and change no answer.
+
+**Written on 27 December 2026 at 11:36 UTC, before anything here was trained.** Asked by the manager at 11:24 UTC. It adopts nothing and launches nothing.
 
 **Like you're five.** Our bot learned by playing against itself. Would it get better if it practised four times as long? And if it practises that long, can it use a finer way of sorting its cards, which didn't pay the last time because each drawer got too little practice? We try it on a small copy of the bot first, for free. Only if the small copy gets clearly better is the big one worth money.
 
