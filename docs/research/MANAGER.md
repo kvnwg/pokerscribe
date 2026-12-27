@@ -133,7 +133,7 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 ## Where the bot stands
 
 - **Our best bot stands on the new file `five` since 27 December 2026, with its own mend** (the owner's "ya" at 13:52 UTC, to "Should I make the new bot, with its shield on, your best bot?"; `runs/exam/thinker/FROZEN_FIVE.md`, the full name). The council and the thinking are those of the bot before it: +1.22 ± 0.18 over it among strong files, about level at the weak tables. The mend wasn't in that exam and costs 0.71 ± 0.16 at the weak tables; a cheaper one failed on 27 December (somebody who opens to 4.9 wins 17.3 ± 2.7 more from it). Its file is on the free machines and locked in the owner's private storage, not yet on his Mac; so does its mend, since 13:59 UTC on 27 December.
-- **The next file (asked on 27 December, 20:50 UTC):** `five`'s tree trained four times as long with finer card groups, because the lab said yes to that and no to practice alone (`runs/shared_tree/LONG.md`). About $12, cap $17.00, seven hours (`runs/next_tree/long_training/PLAN.md`), then its rented exam (about $4, cap $4.50, kit on claude/exam-four-1), then the check for holes (cap $10.50, its own word). Before the launch: the independent review, answered on the plan's page. The direct test of `five`'s younger files (cap $2.00) is played only if the Mac is on before the rest is ready.
+- **The next file (asked on 27 December, 20:50 UTC):** `five`'s tree trained four times as long with finer card groups, because the lab said yes to that and no to practice alone (`runs/shared_tree/LONG.md`). About $12, cap $17.00, seven hours (`runs/next_tree/long_training/PLAN.md`), then its rented exam (about $4, cap $4.50, kit on claude/exam-four-1), then the check for holes (cap $10.50, its own word). The independent review is answered, the direct test says yes (chance 0.66 in the exam). Before the launch: the lab's word on holes with finer cards (`runs/shared_tree/LONG.md`), and his Mac on its charger.
 - **The best bot before it thinks on every street after the flop (`D`), 26 to 27 December 2026** (its exam was read at 22:05 UTC, the owner's yes is of 12:53 UTC: if it passes its exam). It is `big-tree` with the safer council and two mends, and where the council is silent it works the hand out on the flop, the turn
   and the river before it moves (`runs/exam/thinker/FROZEN_EVERY_STREET.md`, the full name). **Over the bot that doesn't think +4.06 ± 0.15 bb/100 among four kinds of strong files, three of them strangers, and +1.33 ± 0.33 at the weak tables,** both attackers win less from it, and a perfect opponent finds no hole. Mostly half a second to a second a move after the flop, 4.4 at the longest, up to 1.9 GB of memory, four cores.
 - **The next file, `five`, passed its rented exam** (read on 27 December, 02:16 UTC, `runs/exam/fourth/RESULTS.md`), alone and with the council, and fails nothing: over `big-tree` +1.56 ± 0.13 among strong files, +1.59 ± 0.15 at the three strangers, +0.64 ± 0.14 at the weak tables. As a plain file it is level with the outside bot (-0.30 ± 0.30).
@@ -170,6 +170,8 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 
 **The owner's yes of 26 December, 08:46 UTC ("lets do it"):** (1) the exam for a bot that thinks, on free machines at $0, with its nine rule lines: **played on ten machines from 10:42 to 13:28 UTC** (kit closed at 0a654b59c); the first page says "ready to adopt, strangers missing", and the verdict needs our two older strangers' tables. Whether the winner becomes the best bot
 stays his own decision; (2) locked copies of the exam's two older strangers in his private repository, about 75 cents to fetch: **waits for his Mac**, awake for half an hour. The exam's last word waits for them.
+
+**"its ok and yes" (27 December, about 21:05 UTC),** his answer to "Can I run all four on rented Google computers, for at most $34, once your Mac is on?": the direct test ($2.00, played), the longer training with finer cards ($17.00), its exam ($4.50), and the check for holes ($10.50) only if it passes the exam and an independent reader has checked that step. He was told: the training doesn't start if the free hole test in the small copy finds a hole; the chance is about 2 in 3 for the exam and about 1 in 2 for both; and a player who plans a whole session ahead isn't tested.
 
 **"Launch the exam" (26 December, 23:05 UTC) and "Download and check" (27 December, 02:16 UTC)**, his answers to two questions: the rented exam of `five` at $4.50 at the most (used up), and the download of its results with the hole check BR6 at $5.00 at the most if `five` passed (it plays).
 
@@ -260,7 +262,7 @@ On the lab's tables, relatives sitting out, V2 is 7.9 ± 2.0 ahead of today's co
 
 ## Spend
 
-**About $100.6** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $33.7 of
+**About $101.0** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $34.1 of
 $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 
 | Run | Cap | Cost |
@@ -285,6 +287,7 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 | The small form of `five`, 0.75 GB, sent out of the storage once for the locked copy (26 Dec) | | about $0.09 |
 | **The fourth exam** (26 Dec, 23:06 UTC): `five` passes, alone and with the council | $4.50 | about $4 |
 | BR6 in `five`'s own tree (27 Dec, 02:22 to 03:45 UTC): no hole | $5 | about $2.43 |
+| The direct test (27 Dec, 21:12 to 21:29 UTC): `five`'s last doubling was worth +0.10 ± 0.02 among strangers | $2 | $0.42 |
 
 ## Deadlines and loose ends
 

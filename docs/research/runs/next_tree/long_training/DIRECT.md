@@ -1,6 +1,31 @@
 # The direct test: does practice still pay for `five` at full size? (at the most $2.00)
 
-**STATE: READY TO LAUNCH, NOTHING LAUNCHED (16:24 UTC, 27 December 2026).** The manager asked for it at 16:16 UTC and launches it. **The rule in part 2 was written before any row existed, here or of the lab's long practice.**
+**ANSWER (read once, 21:37 UTC, 27 December 2026; it ran from 21:12 to 21:29 UTC and cost $0.42): the last doubling of `five` was worth +0.10 ± 0.02 bb/100 among strangers, as `big-tree`'s was. By the rule of part 2: YES for four times as long with finer cards (chance 0.66 in the exam), NO with 200 groups (0.04).** All nine tables were played, no illegal move, nothing left standing.
+
+| bb/100, ± one error | 409M over 204M | **818M over 409M** | 818M over 204M |
+| --- | --- | --- | --- |
+| **Among the three strangers** | +0.20 ± 0.03 | +0.10 ± 0.02 | +0.31 ± 0.03 |
+| `small` | +0.23 ± 0.05 | +0.10 ± 0.04 | +0.32 ± 0.05 |
+| `second` | +0.14 ± 0.05 | +0.09 ± 0.04 | +0.23 ± 0.05 |
+| `bot` | +0.24 ± 0.04 | +0.12 ± 0.04 | +0.36 ± 0.05 |
+| **At the three weak kinds** | -0.01 ± 0.04 | +0.09 ± 0.03 | +0.08 ± 0.04 |
+| `formula` | -0.14 ± 0.06 | -0.02 ± 0.06 | -0.17 ± 0.07 |
+| `amateur` | +0.20 ± 0.07 | +0.26 ± 0.06 | +0.47 ± 0.08 |
+| `learned` | -0.09 ± 0.07 | +0.04 ± 0.06 | -0.05 ± 0.07 |
+
+| Over `five`, bb/100 at full size | strangers | formula | amateur | learned | the exam's chance | |
+| --- | --- | --- | --- | --- | --- | --- |
+| Two times, finer cards | +0.52 ± 0.07 | +0.18 ± 0.11 | +0.46 ± 0.14 | -0.07 ± 0.23 | **0.55** | shown only |
+| Four times, 200 groups | +0.07 ± 0.03 | -0.03 ± 0.08 | +0.38 ± 0.15 | +0.06 ± 0.09 | **0.04** | **NO**: the exam's chance is 0.04, 0.50 is asked for |
+| Four times, finer cards | +0.58 ± 0.08 | +0.17 ± 0.13 | +0.74 ± 0.19 | +0.08 ± 0.15 | **0.66** | **YES** |
+| Eight times, 200 groups | +0.08 ± 0.04 | -0.05 ± 0.12 | +0.53 ± 0.23 | +0.08 ± 0.13 | **0.06** | shown only |
+| Eight times, finer cards | +0.63 ± 0.08 | +0.16 ± 0.15 | +0.94 ± 0.26 | +0.03 ± 0.20 | **0.74** | shown only |
+
+- **Each doubling brings about half of the one before it:** +0.20 ± 0.03, then +0.10 ± 0.02. So practice alone would bring about 0.07 more, and nearly all of the yes comes from the cards, which nobody has seen at full size with a shared tree.
+- **Practice pays most at `amateur`** (+0.26 ± 0.06 in the last doubling) and nothing clear at the other two weak kinds.
+- The tables lie in [`direct/results/`](direct/results), the program's whole output in [`direct/results/figure.txt`](direct/results/figure.txt).
+
+**What follows is the page as it stood before the first row.** It was written at 16:24 UTC. **The rule in part 2 was written before any row existed, here or of the lab's long practice.** The manager asked for the test at 16:16 UTC and launched it at 21:11 UTC with the owner's yes.
 
 **It may be skipped (the manager's decision of 20:48 UTC, 27 December, before any row of this test exists).** It is launched first only if the owner's Mac comes on while the review and the checks of the big training still run. If the Mac comes on when everything else is ready, the training (four times as long, finer cards) is launched at once. The reason is the table in part 2b: with the lab's real rows the answer is yes for every last doubling from about -0.05 up, and `big-tree`'s was +0.09. So this test could stop the training only with a clearly worse answer than `big-tree` gave.
 

@@ -1,10 +1,10 @@
 # One longer full-size training of `five`'s tree: the plan
 
-**STATE: READY FOR MAIN (21:35 UTC, 27 December).** The independent review found nothing that stops the launch and is answered (part 4). The dry run passed once more at 21:34 UTC, with the tighter early stops. Two figures come later from the lab, for wide-T and BR6 (part 4, trade-offs). Nothing is launched. The money needs the owner's yes with the cap.
+**STATE: APPROVED BY THE OWNER WITH ITS CAP (27 December, 21:05 UTC), WAITS FOR TWO THINGS (21:42 UTC): the lab's word on holes (`../../shared_tree/LONG.md`, "Holes and finer cards", a STOP there stops this too) and his Mac on its charger.** The independent review found nothing that stops the launch and is answered (part 4). The dry run passed once more at 21:34 UTC, with the tighter early stops. **The direct test says yes** ([`DIRECT.md`](DIRECT.md), 21:37 UTC): +0.58 ± 0.08 over `five` among strangers is what it leads us to expect, chance 0.66 in the exam. Nothing is launched.
 
 **THE CANDIDATE (the manager's choice of 20:48 UTC): four times as long with finer cards, `four-flopturn`, cap $17.00.** It is the row in `form.json`. Twice as long, eight times and 200 groups are out.
 
-**The direct test may be skipped (the manager's decision of 20:48 UTC, before it has a single row).** It is played first only if the owner's Mac comes on while the review and the checks still run. If the Mac comes on when everything else is ready, the training is launched at once. The reason is the table below: with the lab's real rows it says yes for every last doubling from about -0.05 up, and `big-tree`'s was +0.09 (chance 0.66).
+**The direct test was played first** (21:12 to 21:29 UTC, $0.42): `five`'s last doubling was worth +0.10 ± 0.02 among strangers, as `big-tree`'s. The manager had allowed it to be skipped if the time ran out; that wasn't needed.
 
 - **What it is:** the tree of our best bot's file, `five`, trained four times as long (3.27 billion rounds) and with finer card groups: 1,000 on the flop, 550 on the turn, 200 on the river.
 - **What it costs:** about $11 to $12, at the most **$17**. With its exam and its check for holes at the most $32. All of the audit's plan stands at about $33.70 of $170.
