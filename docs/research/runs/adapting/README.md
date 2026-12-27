@@ -2,7 +2,9 @@
 
 The owner's question of 26 December 2026: "How much does performance decline when the opponents play closer to equilibrium or ADAPT to the bot?" This page answers the second half. $0, offline, nothing is adopted by it and no gate changes. The plan with everything that was written before: [PLAN.md](PLAN.md).
 
-**26 and 27 December 2026.** The curve was read at 04:24 UTC on the 26th, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. Ordinary people who learn by themselves were read against the file at 13:17, and what each habit is worth at 13:24. The same against the whole best bot (step A) was read on the 27th at 02:54. The big raises (step R), the worst that these habits can do (step E), the file that thinks (step I) and the learners of the lab file are still to come.
+**26 and 27 December 2026.** The curve was read at 04:24 UTC on the 26th, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. Ordinary people who learn by themselves were read against the file at 13:17, and what each habit is worth at 13:24. The same against the whole best bot (step A) was read on the 27th at 02:54, the big raises (step R) and the worst that these habits can do (step E) at 03:27, the file that thinks (step I) at 05:08, the learners of the lab file at 06:39, today's best bot (step T) at 07:19.
+
+**Which bot is meant.** "The best bot" on this page is the one of the morning of 26 December: `big-tree` with its council. Since then it has got three more things, each with the owner's yes: `tiny-first`, the mend for big raises (`big-raises.patch`), and since that evening it thinks the hand through on the flop, the turn and the river (`../exam/thinker/FROZEN_EVERY_STREET.md` on main). That one is called today's best bot here, and only step T is about it.
 
 ## The answer so far
 
@@ -10,11 +12,17 @@ The owner's question of 26 December 2026: "How much does performance decline whe
 
 **With today's council the bot loses far less to the one who learned for 100,000 hands, and still a lot to the one who learned for ten million** ([below](#with-the-council)).
 
+**Nobody needs our bot to learn this.** Who practises against a small file of their own with the same bet sizes, 40 minutes of training on four cores, then wins as much from ours: 486 ± 9 after a million hands, where the one who learned from ours wins 488 ± 9 ([below](#learned-elsewhere)).
+
+**Today's best bot beats the learners that beat our file.** The one with ten million hands loses 316 ± 55 to five of it, on the same cards where he wins 562 ± 56 from five of the file. He had never met it. That says little about somebody who goes on learning against today's bot; step U is measuring that ([below](#todays-best-bot)).
+
+**It is the thinking that does it: when our file thinks during the hand, the same learners lose.** The one with ten million hands wins 562 ± 56 from five of the file and loses 336 ± 56 to five that search on the flop, the turn and the river. Again he had never met it ([below](#against-the-file-that-thinks)).
+
 **Ordinary people who learn by themselves cost our best bot nothing that we can see.** After 3,000 hands at the same table the whole bot wins 43.7 ± 1.5 bb/100 from those who learn and 43.5 ± 1.5 from the same people as they always play. The file alone, where we could measure more finely, loses 0.6 ± 0.2 of 23.3 ([below](#ordinary-people-who-learn-by-themselves)).
 
 **It doesn't take a hundred thousand hands if somebody tells you. Five ordinary players who bet one big blind whenever they would have checked after the flop turn our file's +22 bb/100 into -9** ([below](#ordinary-people-who-are-told)).
 
-**The tiny bet is mended for free, by one word in the bot's name, `tiny-first`** ([in five rows](#for-the-owner-tiny-first-in-five-rows), [in full](#a-free-mend-for-the-tiny-bets)). The big raises before the flop stay open.
+**The tiny bet is mended for free, by one word in the bot's name, `tiny-first`** ([in five rows](#for-the-owner-tiny-first-in-five-rows), [in full](#a-free-mend-for-the-tiny-bets)). For the big raises before the flop the best bot has a mend of its own since 26 December, `big-raises.patch`; calling them less often by a simple rule was tried here and is no good ([below](#big-raises-before-the-flop-calling-less-is-no-mend)).
 
 One learner sits against five of `big-tree`'s file, 100 big blinds, no rake, without the council. What the learner wins, in bb/100, when it has stopped learning and is judged:
 
@@ -152,6 +160,8 @@ And at the exam's kinds of weak players, 10,000 sessions of 300 hands each, the 
 - **They learn the same things from it as from the file:** fewer hands before the flop (a quarter of the way), more calls and more bets after it (a fifth of the way).
 - **With the coin's people** (120 of the tables) it wins 42.0 ± 2.3, 0.4 ± 1.6 less than as always.
 
+**The worst that these habits can do: 6.5 ± 3.4 of the best bot's 45.7 ± 4.3** (step E, read at 03:27 UTC on 27 December). All five play fewer hands before the flop and bet more after it from the first hand on, both fully turned, the two turns that step C found to cost the file something. 100 tables of 1,000 hands: the best bot still wins 39.2 ± 4.1 from them. The file alone wins 19.2 ± 3.8 instead of 23.6 ± 3.9 (-4.4 ± 3.2). Neither change is as large as 2 errors, so all that can be said is that it is less than about 13 (95%), and that people who do this still lose clearly.
+
 **What each habit is worth when all five turn it fully** (step C, read at 13:24 UTC, 2,000 tables of 1,000 hands, the file alone, which wins 23.8 ± 0.8 from them as they always play):
 
 | The habit | Turned down | Turned up |
@@ -203,7 +213,7 @@ Looked at with new cards, 100,000 hands, after ten million hands of learning wit
 - **After the flop it bets half the pot or the whole pot,** and very little into big pots on the turn and the river. All in on the river, everybody folds 56 times in 100.
 - After 100,000 hands the learner does the same, only less well (301 ± 10 on these cards).
 
-**Why it works, as far as I can see:** our tree knows one first raise, to 2.5 (3 from the small blind), and one re-raise, to 3 times. It answers larger ones as if they were these, short of nearly all in (`../next_tree/PLAN.md`). The figures show it: when the learner raises to 6, everybody folds 35 times in 100, and when the other learner raises to 2.5, 31 times. So our file goes on against a raise to 6 with nearly all the hands that are good enough against 2.5, and plays a pot more than twice as large with them. How much is lost at once and how much on later streets isn't measured. With our own sizes the same learner finds nothing: it bets few hands and loses a little.
+**Why it works, as far as I can see:** our tree knows one first raise, to 2.5 (3 from the small blind), and one re-raise, to 3 times. It answers larger ones as if they were these, short of nearly all in (`../next_tree/PLAN.md`). The figures show it: when the learner raises to 6, everybody folds 35 times in 100, and when the other learner raises to 2.5, 31 times. So our file goes on against a raise to 6 with nearly all the hands that are good enough against 2.5, and plays a pot more than twice as large with them. How much is lost at once and how much on later streets isn't measured. *(27 December: going on less often, all hands alike, [doesn't mend it](#big-raises-before-the-flop-calling-less-is-no-mend).)* With our own sizes the same learner finds nothing: it bets few hands and loses a little.
 
 ## Where the money is made: not only in the big raise
 
@@ -249,11 +259,85 @@ A frozen play that is cut plays worse than one that learned with the smaller siz
 
 **In practice, on 20,000 hands, that is almost everything this learner has:** with its bets and raises under a tenth of the pot turned into checks and calls, and nothing else changed, it loses 64 ± 38 instead of winning 593 ± 30. It had never learned to do without them, so a new learner would find other ways. What is left when the file answers tiny bets sensibly: [below](#a-free-mend-for-the-tiny-bets).
 
+## Learned elsewhere
+
+**What beats our file doesn't have to be learned from our file.** (Step H of part 1, read once on 27 December at 06:39 UTC.) My lab file has the same bet sizes as `big-tree`, but only 60 card groups instead of 200, and 40 minutes of training on four cores. The same learners, many sizes, the same seeds and deals. What they win, bb/100:
+
+| Hands of experience | Learned from the lab file, against the lab file | Learned from the lab file, **against ours** | Learned from ours, against ours |
+| --- | --- | --- | --- |
+| 10,000 | -71 ± 16 | -73 ± 16 | -107 ± 16 |
+| 100,000 | +285 ± 19 | **+275 ± 19** | +247 ± 19 |
+| 1 million | +503 ± 9 | **+486 ± 9** | +488 ± 9 |
+| 10 million | +591 ± 9 | **+563 ± 9** | +568 ± 10 |
+
+- **They lose nothing on the way that can be seen:** no difference between the last two columns is as large as 2 errors.
+- **The hole is in the bet sizes, not in the cards or the training.** Our file has more than three times the card groups and far more training, and the ten-million learner still wins 568 from it where it wins 591 from the small one. So more training of the same tree is unlikely to close it. Reading foreign sizes better (`tiny-first`, the big-raise mend) or thinking during the hand does.
+- **With only the file's own sizes** the lab file isn't beaten either: -111, -38, -22 and -16 after 10,000, 100,000, a million and ten million hands (ours: -101, -40, -19, -16).
+- **So keeping the file secret protects little.** Somebody who guesses our bet sizes can practise at home. Whether it also works with other bet sizes than ours isn't measured.
+
+## Against the file that thinks
+
+**Thinking takes away everything that the learners win, and more.** (Step I, read once on 27 December at 05:08 UTC.) The same two frozen learners, many sizes, against five of the file as it is, and on the same cards against five of the file that searches on the flop, the turn and the river, the setting of the deciding test of 26 December (`over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2`, code of claude/exam-thinker-1 at `adea43cc1`), without the council and without `tiny-first`. It is how today's best bot thinks, but for one limit that came later (`known=0.01`: never a move that the file makes less than one time in a hundred). Sessions of 100 hands, bb/100, ± by session:
+
+| The learner has played | wins from five of the file | from five that think | Change | Hands |
+| --- | --- | --- | --- | --- |
+| 100,000 hands | +319 ± 57 | **-571 ± 63** | -890 ± 75 | 2,500 |
+| 10 million hands | +562 ± 56 | **-336 ± 56** | -897 ± 56 | 5,000 |
+
+Where the change comes from, for the learner with ten million hands (it plays the same before the flop, so those rows are the same):
+
+| | Against the file | Against the file that thinks |
+| --- | --- | --- |
+| Hands that are over for it before the flop | +165 ± 14 | the same |
+| The others, if everybody checked from the flop on | -306 ± 17 | the same |
+| What the betting on the flop adds | +203 ± 28 | -116 ± 35 |
+| on the turn | +259 ± 32 | -76 ± 22 |
+| on the river | +241 ± 31 | -3 ± 17 |
+
+- **All that this learner wins, it wins by betting after the flop.** Its big raises steal some pots and then leave it with worse cards in a big pot: up to the flop it is 141 behind. As far as I can see the file then plays those pots badly because it takes both the pot and the bets for smaller or larger ones that it knows. A bot that thinks starts from the pot and the bets as they are.
+- **That also says where the big raises cost the file most:** after the flop, in the pots that they make. It fits step R, where calling them less often didn't help.
+- **The most important limit: these learners had never met the thinking file.** They learned from the plain one, and what they do against a bot that answers right is far from their best. Somebody who learns from the thinking file itself will lose less, or may even win. That isn't measured: it took about 4 seconds of one core a hand, so 100,000 hands of learning would have been about 28 hours on this machine. *(07:20 UTC: with the engine of 27 December today's best bot takes about 1.2 seconds a hand, so about 8 hours.)*
+- **It is few hands** (5,000 and 2,500), but the change is 16 and 12 errors.
+
+### Today's best bot
+
+**It beats both learners, as clearly as the thinking file does.** (Step T, read once on 27 December at 07:19 UTC.) Five of today's best bot by its full name, in the form that sat the exam (council, `tiny-first`, thinking on three streets; without `big-raises.patch`, which isn't on this machine), the same learners and the same cards as above. The newer engine first gave the plain file's session 0 again, to the last digit.
+
+| The learner has played | wins from five of the file | from five that think | **from five of today's best bot** |
+| --- | --- | --- | --- |
+| 100,000 hands | +319 ± 57 | -571 ± 63 | **-589 ± 70** |
+| 10 million hands | +562 ± 56 | -336 ± 56 | **-316 ± 55** |
+
+- **The council takes the pots before the flop, the thinking those after it.** The ten-million learner wins 165 ± 14 in the hands that are over for it before the flop when it sits with the file, and loses 75 ± 21 there with today's best bot. All the betting after the flop, worth 703 to it against the file, now costs it 50.
+- **The bot of yesterday morning, with the council but without the thinking, still lost 427 ± 19** to this learner ([above](#with-the-council), other cards and longer sessions).
+- **A frozen learner that loses is no proof that nobody can win.** Practice shows how fast that can change: against the file with `tiny-first` alone the frozen ten-million learner loses 72 ± 29 too, and after only 100,000 more hands against it he wins 240 to 277 (30,000 hands judged, two trainings).
+- **So the owner's question in its strictest form is still open:** what somebody wins who learns from a bot that thinks. Step U asks that and is running (27 December).
+- 5,000 and 2,500 hands, in sessions of 100: the council has little time to get to know anybody.
+
+## Big raises before the flop: calling less is no mend
+
+**The simple mirror of `tiny-first` doesn't work for big raises. The learner still wins 379 where he won 389, and it costs with ordinary people.** (Step R, read once on 27 December at 03:27 UTC.) The file reads a raise bigger than its menu's biggest as that biggest one, and goes on as often as against that. An instrument (`big:NAME`, `abr6::target::Big`) cut its calls in the proportion that the bigger price deserves, on top of `tiny-first`:
+
+| bb/100 | Calls as today | Calls cut |
+| --- | --- | --- |
+| A learner with a million hands and foreign sizes before the flop only wins | +389 ± 12 | +379 ± 8 |
+| The same learner with foreign sizes everywhere wins | +372 ± 12 | +323 ± 8 |
+| The file wins from ordinary people as they always play | 24.7 ± 0.8 | 23.4 ± 0.8 (**-1.3 ± 0.4**) |
+| from people who raise big | 20.9 ± 0.9 | 19.7 ± 0.8 (-1.3 ± 0.6) |
+| from people who raise big and play more hands | 25.6 ± 1.0 | 22.5 ± 0.8 (-3.1 ± 0.7) |
+| from people who raise big and bet tiny | 24.1 ± 0.9 | 21.2 ± 0.8 (-2.9 ± 0.6) |
+
+- **It fails both halves of the rule written before.** The learner should have won at least 100 less than 389, and ordinary people shouldn't win from the change.
+- **Calling less often, all hands alike, isn't enough.** What the file loses to big raises must hang on more than that: on which hands it goes on with, how often it raises back, or how it plays the bigger pot after the flop. This step doesn't say which; [step I](#against-the-file-that-thinks) points at the pots after the flop. A file that has learned such raises would keep its best hands and drop the others.
+- With foreign sizes everywhere the learner wins 49 less, but 323 is still far too much.
+- **What is left:** a bot that thinks after the flop, a patch trained on such raises (`../preflop_search/README.md`, part 7), or a tree with bigger raises in it. No reading rule for big raises is proposed from here.
+- 2,000 tables of 1,000 hands for the people, the same cards in both columns. The two columns of the learner: two trainings each, the same deals. The first row's left figure is against the file without `tiny-first`, which that learner can't use anyway: after the flop it only has the file's own sizes.
+
 ## What this doesn't say yet
 
-- **Nobody has learned against the whole bot,** only against its file.
+- **Nobody has learned against the whole bot or against a bot that thinks,** only against plain files.
 - **It isn't a person.** 100,000 hands are about 1,300 hours at one table online, but only half a minute for this program. Ordinary people don't find the tiny bet by the learning that part 2 gives them: their four habits don't have it. They would have to be told, or to come upon it.
-- **Practice says that nobody needs our bot to learn this.** A learner with 100,000 hands against my small lab file, which has the same bet sizes, won 350 ± 40 from five of `big-tree` in 10,000 practice hands. Step H counts it.
+- **A learner who practised against a file with other bet sizes than ours** isn't measured. The small file has our tree.
 
 ## Recipe: train and judge a learner against any agent
 
@@ -282,6 +366,7 @@ engine/target/release/examples/moves --policy $OUT/learner-$SEED/policy-1000000.
 
 ```
 python3 read.py curve DIR      # DIR: this folder's curve.tar.xz, unpacked
+python3 read.py thinks DIR     # the file that thinks, the same folder
 python3 read.py people CSV...  # the people's rows, people.tar.xz
 python3 read.py weak DIR       # the weak kinds of steps P and Q, weak-p and weak-q in people.tar.xz
 ```

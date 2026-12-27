@@ -1,4 +1,19 @@
-# One tree, trained once at full size: the proposal ($0 so far, nothing launched)
+# One tree, trained once at full size: `five`, trained and through its exam
+
+**`five` HAS PASSED ITS EXAM (read by the manager at 02:16 UTC, 27 December), AND THE LAB HAD FORETOLD IT WELL.** The page is `../../exam/fourth/RESULTS.md`; its verdicts, leads and limits stand word for word in the exam's own print-out (looked at 03:25 UTC). Nothing is switched: the check for holes runs, the exam with the thinking runs, and then comes the owner's yes.
+
+| bb/100 over today's file | The lab, 60 card groups, 160 minutes | The exam, full size |
+| --- | --- | --- |
+| **Among strangers** | +1.19 ± 0.22 | **+1.59 ± 0.15** |
+| `formula` | +0.73 ± 0.32 | +0.86 ± 0.22 |
+| `amateur` | +0.17 ± 0.34 | +0.44 ± 0.25 |
+| `learned` | +1.73 ± 0.32 | +0.62 ± 0.26 |
+
+- **The lead among strangers didn't shrink at full size.** I had expected a lead of about 1.0, and every plan here reckoned with a quarter lost. One tree is one case, but it speaks for the lab with 60 groups as a guide.
+- **At the learned players two thirds of the lab's lead were gone** (2.7 errors apart). So a lead at one weak kind in the lab is worth less than its error says.
+- **The strangers aren't the same in both,** so the comparison is rough. The lab's errors here include the luck of a pair's trainings (0.2).
+- **The check for holes has passed, closely (03:52 UTC): BR6 wins 4.37 ± 0.71 more than from R+, 5 are allowed.** From `big-tree` it was 0.48. The figure counts as it is. I had written here at 03:25 UTC that 2.5 errors are counted on top: that was wrong, my kit's page (`holes/PLAN.md`) never said it.
+- **WATCH, for every tree after `five`:** a bigger tree gives BR6 more to try and each place less practice. At the same training the next one could well go over 5. So the next full-size training needs either more rounds or a free look at this first.
 
 **`five` IS TRAINED AT FULL SIZE, AND ITS TWO PAGES HOLD (looked at 21:59 UTC, 26 December). Nothing here speaks against starting the exam.** The training ended at 21:48 UTC after 817,750,000 rounds, for about $3.46 of $6.50 (the manager's report). I looked at the pages on `addc3188a`:
 
@@ -19,10 +34,12 @@
 
 **Its first minutes were as they should be** (20:15 UTC): 65,900,904,448 bytes written first (65.3 to 66.0 billion were asked for), 157,291 rounds a second (85,000 is the least), 38 to 40 seconds for a save.
 
-**THIS MACHINE WORKS SINCE 22:38 UTC ON THE FIRST LOOK AT A TREE AFTER `five` ($0, until about 02:15 UTC). It gives way to any job of yours: name it on your page.** [`../after_five/README.md`](../after_five/README.md)
+**A TREE AFTER `five`: A YES BY A HAIR, TOO SMALL FOR AN EXAM (both pairs read once, 09:39 UTC, 27 December, $0). NOTHING TO DECIDE, AND THIS MACHINE IS FREE AGAIN (4 cores, 15 GB).** [`../after_five/README.md`](../after_five/README.md)
 
-- **Counted:** more bet sizes in pots of three or more players would make the tree two to four times as big and hardly help. Five sizes instead of three on the turn and river in pots of two cost only 19% more places, and then the tree knows 5 to 11 points more of the weak players' bets.
-- **Now tested:** whether that wins anything, one training of 160 minutes with 60 card groups against `five`'s. The rule was pushed before the training. It changes nothing about `five`, its exam or the money.
+- **What it is:** `five` with five bet sizes instead of three on the turn and river in pots of two, 19% more places. More sizes in pots of three or more would make the tree two to four times as large and hardly help.
+- **What came out, two pairs of trainings that agree:** +0.52 ± 0.17 at the weak tables, -0.28 ± 0.15 among strangers. By the rule it goes on the waiting list (`late-tree`, there on this branch).
+- **The exam would adopt it with a chance of 0.03, where 0.50 is asked for before a training is paid.** So no paid training, and the test with the thinking only for machines that stand idle.
+- **Not on main yet, for your next pull request:** the log entry in `experiments.md`, the item `late-tree` in `waiting.json`, in `seeds.json` that 1,319,718 to 1,319,720 are taken, and the rows under `after_five/lines/`, `finer_attack/lines/` and `longer/lines/60-1-five/`.
 
 **`five` ITSELF WITH 60 CARD GROUPS: +1.19 ± 0.22 AMONG STRANGERS, AND THE EXAM'S CHANCE IS 0.96 (read once, 20:33 UTC, 26 December, $0). Nothing changes: training, then the exam.** Until now that chance (0.95) rested on `wide` as a stand-in. 0.50 was asked for, the rule was written before the training.
 

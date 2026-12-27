@@ -96,6 +96,7 @@ fn main() -> Result<(), String> {
         asked: None,
         side: 0,
         pile: Some(pile(blueprint::table_menus(menu).map_err(|e| format!("{menu}: {e}"))?)),
+        rivers: None,
         plain,
     };
     let (first, count) = (number("--first", Some(0))?, number("--count", Some(1))?);

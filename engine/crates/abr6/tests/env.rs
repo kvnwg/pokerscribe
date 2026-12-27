@@ -291,6 +291,26 @@ fn the_table_repeats_exactly_and_resumes_from_its_saved_generator() {
 }
 
 #[test]
+fn several_threads_play_the_same_hands_as_two() {
+    let file = lab_blueprint();
+    let make = |threads| {
+        let mut env = TableEnv::new(file.clone(), Grid::named("wide-t", false).unwrap(), 3, 20, 40, 78).unwrap();
+        env.set_threads(threads);
+        env
+    };
+    let (mut two, mut five) = (make(2), make(5));
+    let hands = play(&mut two, 3);
+    assert_eq!(hands, play(&mut five, 3));
+    assert_eq!(two.rng_state(), five.rng_state());
+    assert_eq!((two.illegal_target(), five.illegal_target()), (0, 0));
+    // From a saved state, and with another number of threads.
+    let (state, resets) = two.rng_state();
+    let mut again = make(3);
+    again.set_rng_state(state, resets).unwrap();
+    assert_eq!(play(&mut again, 2), play(&mut two, 2));
+}
+
+#[test]
 fn the_learner_sits_in_every_seat() {
     let mut env = TableEnv::new(
         call_target(),
