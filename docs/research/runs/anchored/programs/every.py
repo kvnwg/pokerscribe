@@ -14,7 +14,7 @@ import sys
 COUNT = {"outside": 14000, "formula": 350, "amateur": 450, "learned": 120, "fcpa6": 800, "wide-t": 400}  # the sessions that count, from 0 on
 HANDS = {"outside": 20, "formula": 300, "amateur": 300, "learned": 300, "fcpa6": 20, "wide-t": 10}
 WEAK, ATTACKERS = ("formula", "amateur", "learned"), ("fcpa6", "wide-t")
-ARMS = {"every": 0, "river": 1, "d": 2}  # in an attacker's row
+ARMS = {"every": 0, "river": 1, "d": 2}  # in an attacker's row; since `every` is out also `river` and `d` alone, so they are counted from the end
 
 
 def digits(x):
@@ -22,6 +22,12 @@ def digits(x):
     if isinstance(x, dict):
         return {k: digits(v) for k, v in x.items() if k not in ("seconds", "thinking", "pricing", "each")}
     return [digits(v) for v in x] if isinstance(x, list) else x
+
+
+def same(a, b):
+    """Whether two machines got the same for a session, in the arms that both played."""
+    k = min(len(a["arms"]), len(b["arms"]))
+    return digits(a | {"arms": a["arms"][-k:]}) == digits(b | {"arms": b["arms"][-k:]})
 
 
 def sessions(table, folders):
@@ -33,7 +39,7 @@ def sessions(table, folders):
                 continue
             with (gzip.open if file.suffix == ".gz" else open)(file, "rt") as lines:
                 for row in map(json.loads, lines):
-                    if row["number"] in seen and digits(row) != digits(seen[row["number"]]):
+                    if row["number"] in seen and not same(row, seen[row["number"]]):
                         raise SystemExit(f"{table}: session {row['number']} is there twice and not the same")
                     if row["hands"] != HANDS[table]:
                         raise SystemExit(f"{table}: a session of {row['hands']} hands, not {HANDS[table]}")
@@ -55,7 +61,10 @@ def values(table, rows, part, arm=None):
     """By session: what the first bot wins more than the second. For an attacker what he wins more from `arm` than from d."""
     def one(row):
         if table in ATTACKERS:
-            return part(row["arms"][ARMS[arm]]) - part(row["arms"][ARMS["d"]])
+            arms = row["arms"]
+            if len(arms) == 2 and arm == "every":
+                raise SystemExit(f"{table}: session {row['number']} was played without `every`")
+            return part(arms[ARMS[arm] - 3]) - part(arms[-1])
         return part(row["arms"][0])
     return [one(row) / HANDS[table] for row in rows]
 
@@ -83,7 +92,7 @@ def main(what, *rest):
         table, *folders = rest
         rows = list(sessions(table, folders).values())
         seconds = sum(a["thinking"] + a["pricing"] for r in rows for a in r["arms"]) / len(rows)
-        for arm in ("every", "river") if table in ATTACKERS else (None,):
+        for arm in ("river",) if table in ATTACKERS else (None,):
             _, e = mean(values(table, rows, count, arm))
             print(f"{table}{' ' + arm if arm else ''}: {len(rows)} sessions, one figure's spread {e * math.sqrt(len(rows)):.1f}, {seconds:.0f} seconds a session; error on {COUNT[table]} sessions {e * math.sqrt(len(rows) / COUNT[table]):.2f}")
         return

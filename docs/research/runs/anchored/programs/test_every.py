@@ -80,3 +80,17 @@ def test_the_spread_says_nothing_of_the_gain(tmp_path, capsys):
     first = capsys.readouterr().out
     every.main("spread", "amateur", str(tmp_path / "b"))
     assert capsys.readouterr().out == first and "spread" in first
+
+
+def test_an_attackers_row_may_leave_out_the_bot_that_is_out(tmp_path, capsys):
+    for t in every.WEAK:
+        play(tmp_path / "weak", t, 0.3)
+    play(tmp_path / "him", "fcpa6", 0, arms=[50, -1, 0])
+    play(tmp_path / "him", "wide-t", 0, 20, arms=[50, -1, 0], dice=random.Random(3))
+    play(tmp_path / "him", "wide-t", 0, 20, arms=[-1, 0], first=20, dice=random.Random(4))
+    row = json.loads((tmp_path / "him" / "wide-t-0-20.jsonl").read_text().splitlines()[7])
+    (tmp_path / "him" / "again").mkdir()
+    (tmp_path / "him" / "again" / "wide-t-7-1.jsonl").write_text(json.dumps(row | {"arms": row["arms"][1:]}))  # the same session without it, from another machine
+    assert verdict(capsys, "lines", "river", tmp_path / "weak", tmp_path / "him") == "YES"
+    with pytest.raises(SystemExit, match="without `every`"):
+        every.main("lines", "every", str(tmp_path / "weak"), str(tmp_path / "him"))

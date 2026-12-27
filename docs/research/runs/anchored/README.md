@@ -1,6 +1,6 @@
 # ANCHORED: how far should the bot move away from its book?
 
-**Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). Question 2 is answered (08:25 UTC). The same rule on all three streets, D, won its own test (10:09 UTC, `full/README.md`): +3.50 ± 0.37 among five of the outside bot, 1.90 ± 0.39 more than C. **A is out, B is chosen** (23:52 UTC, "A and B: the choice"): A loses to weak players, B at heat 4 is ahead of the plain file at all six tables. On fresh cards B holds at the table that decides (27 December, 00:46 UTC): +1.39 ± 0.10 more than today's search, where +1 is asked for. The five other tables and the attackers are playing. This machine has played its shares of C's and D's exams and of their last pages. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
+**Under way (26 December 2026). Question 1 is answered (04:06 UTC). Of question 3, C is judged at the table that decides (06:03 UTC): no by its own line, though twice today's search; it holds every other line, attackers included (08:09 UTC). Question 2 is answered (08:25 UTC). The same rule on all three streets, D, won its own test (10:09 UTC, `full/README.md`): +3.50 ± 0.37 among five of the outside bot, 1.90 ± 0.39 more than C. **A is out, B is chosen** (23:52 UTC, "A and B: the choice"): A loses to weak players, B at heat 4 is ahead of the plain file at all six tables. On fresh cards B holds all eight lines (27 December, 08:20 UTC): +1.39 ± 0.10 more than today's search at the table that decides, where +1 is asked for. But at the weak tables it is 1.10 ± 0.08 behind C, the rule our best bot plays by since; whether that is left under the council is being played. On the flop and the turn B is out (06:19 UTC). This machine has played its shares of C's and D's exams and of their last pages. The plan below was written before the first counted hand; what changed since stands under "Changed on the way".** $0, one free machine with 4 cores. It adopts nothing and changes no gate. ± is one standard error, wins are bb/100 (big blinds
 per 100 hands).
 
 *This branch's folder `engine/` is that of `claude/cheaper-safety-1` at d2c4cd9fd since 27 December, 03:00 UTC, and on top only `anchor=` for the flop and the turn. Every older name plays the same with it (practice mark ce0ac6116b03), but the folder has another number, so rows of the exam must all come from one commit. All rows of C and D were played with commit 6f799905d or its forerunners, A's and B's with the folder ab839baf0.*
@@ -145,7 +145,25 @@ Heat 4 of B against today's search on the same rivers: +1.11 ± 0.14 at the outs
 | C, beside it, deciding nothing | +1.97 ± 0.13 | +1.08 ± 0.11 |
 | Today's search, told the others' true hands | +5.29 ± 0.21 | +4.40 ± 0.14 |
 
-B wins **0.31 ± 0.09 more than C** on the same rivers. C's own verdict stays as it was read on its own seed (+0.88 ± 0.10): it isn't judged a second time by these hands. A yes for B still needs the five other tables and both attackers.
+B wins **0.31 ± 0.09 more than C** on the same rivers. C's own verdict stays as it was read on its own seed (+0.88 ± 0.10): it isn't judged a second time by these hands.
+
+**B holds: a yes on all eight rows (read once, 27 December, 08:20 UTC, when all were whole; `results/judge-b.txt`, rows in `results/confirm-b.tar.xz`).** But the rule asks whether B is better than the plain file and than the old river search. It doesn't ask whether B is better than C, the rule that our best bot plays by since. So
+the last column, B less C on the same rivers, was added before the five tables were read. It decides nothing in this rule, and it is the more important one:
+
+| Among five of | Today's river search over the file | **B over the file** | Line held | **B less C** |
+| --- | --- | --- | --- | --- |
+| The outside bot | +0.89 ± 0.17 | **+2.28 ± 0.15** | yes | **+0.31 ± 0.09** |
+| Our own stranger | +0.39 ± 0.17 | **+2.25 ± 0.15** | yes | +0.17 ± 0.10 |
+| Copies | +2.64 ± 0.18 | **+5.22 ± 0.19** | yes | **+2.40 ± 0.13** |
+| `formula` | +0.60 ± 0.28 | **+0.65 ± 0.22** | yes | **-0.47 ± 0.15** |
+| `amateur` | -0.67 ± 0.36 | **+0.42 ± 0.23** | yes | **-2.00 ± 0.16** |
+| `learned` | +0.65 ± 0.22 | **+0.74 ± 0.15** | yes | **-0.81 ± 0.10** |
+| The three weak kinds, the mean | | | | **-1.10 ± 0.08** |
+| `fcpa6` alone against five of B | | he wins **9.12 ± 1.58 less** than from the file | yes | |
+| `wide-t` alone against five of B | | he wins **25.46 ± 4.24 less** | yes | |
+
+In plain words: B believes a bit more than C that the others play like our book. Against those who do (copies) that wins a lot, against strong strangers a little, and against weak players it loses 1.10. The best bot's council plays some of the hands against weak players itself, so what is left of the loss under it isn't known from this table.
+That is what lines 2 and 3 of "B on every street" ask, with the council on top, against today's best bot. **Until they are read, B isn't a yes for the next version.**
 
 ## B on every street: no (read once, 27 December, 06:19 UTC, when all 280,000 hands were there)
 
