@@ -3,6 +3,7 @@
   python3 every.py outside FOLDER ...                 line 1: every against river, alone
   python3 every.py lines every|river WEAK ATTACKERS   lines 2 and 3: that bot against d. WEAK: the folder of its rows at the weak tables, ATTACKERS: the one of fcpa6 and wide-t
   python3 every.py weak every|river WEAK              line 2 alone, when the three weak tables are whole
+  python3 every.py again whole|so-far FOLDER ...      line 2 for `river`, on the weak tables that were played again (blocks.sh), and beside it the split by whether the council was open
   python3 every.py split WEAK SPLIT                   what the first wins more, by whether the council was open. SPLIT: sessions played again with OPEN=1. Decides nothing
   python3 every.py spread TABLE FOLDER ...            how far a session's figure goes up and down, and what it costs. Prints no gain, on any number of sessions
 A folder is searched to its bottom for TABLE-FIRST-COUNT.jsonl, packed (.gz) or not. A figure is bb/100, its error by sessions."""
@@ -15,6 +16,7 @@ import sys
 
 COUNT = {"outside": 14000, "formula": 350, "amateur": 450, "learned": 120, "fcpa6": 800, "wide-t": 400}  # the sessions that count, from 0 on
 HANDS = {"outside": 20, "formula": 300, "amateur": 300, "learned": 300, "fcpa6": 20, "wide-t": 10}
+AGAIN = {"formula": range(30000, 30304), "amateur": range(10000, 10608), "learned": range(20000, 20152)}  # the weak tables again: seed 1,319,477, no hand worth more than five
 WEAK, ATTACKERS = ("formula", "amateur", "learned"), ("fcpa6", "wide-t")
 ARMS = {"every": 0, "river": 1, "d": 2}  # in an attacker's row; since `every` is out also `river` and `d` alone, so they are counted from the end
 
@@ -106,10 +108,31 @@ def of_three(figures):
     return sum(m for m, _ in figures) / 3, math.sqrt(sum(e * e for _, e in figures)) / 3
 
 
+PARTS = {"in all": count, "open": lambda a: a["open"], "shut": lambda a: count(a) - a["open"]}
+
+
+def again(how, *folders):
+    """Line 2 on the new rows. `so-far`: with the sessions that are there when the time is up, for each kind."""
+    tables = {}
+    for t in WEAK:
+        seen = sessions(t, folders)
+        tables[t] = [seen[n] for n in AGAIN[t] if n in seen]
+        print(f"{t}: {len(tables[t])} of {len(AGAIN[t])} sessions")
+    assert how in ("whole", "so-far"), __doc__
+    if any(len(tables[t]) < (len(AGAIN[t]) if how == "whole" else 40) for t in WEAK):
+        raise SystemExit("not whole. Nothing was read")
+    held = all(weak_lines(tables))
+    print("YES" if held else "NO")
+    print("Beside it, deciding nothing, by whether the council was open at the decision:")
+    figures = {p: [mean(values(t, tables[t], part)) for t in WEAK] for p, part in PARTS.items()}
+    for i, t in enumerate(WEAK):
+        print(f"{t:8} " + ", ".join(f"{p} {f[i][0]:+.2f} ± {f[i][1]:.2f}" for p, f in figures.items()))
+    print("the mean " + ", ".join("{} {:+.2f} ± {:.2f}".format(p, *of_three(f)) for p, f in figures.items()))
+
+
 def split(weak, again):
     """The same figure at the decisions where the council was open and at those where it was shut, on the sessions that were played again."""
-    parts = {"in all": count, "open": lambda a: a["open"], "shut": lambda a: count(a) - a["open"]}
-    figures = {p: [] for p in parts}
+    parts, figures = PARTS, {p: [] for p in PARTS}
     for t in WEAK:
         counted, rows = sessions(t, [weak]), sessions(t, [again])
         if any(n not in counted or not same(row, counted[n]) for n, row in rows.items()):
@@ -121,11 +144,14 @@ def split(weak, again):
 
 
 def main(what, *rest):
-    if what == "split":
-        return split(*rest)
+    if what in ("split", "again"):
+        return {"split": split, "again": again}[what](*rest)
     if what == "spread":
         table, *folders = rest
         rows = list(sessions(table, folders).values())
+        if any(r["number"] >= 10000 for r in rows):
+            _, e = mean(values(table, rows, count))
+            return print(f"{table} again: {len(rows)} of {len(AGAIN[table])} sessions, one figure's spread {e * math.sqrt(len(rows)):.1f}, error {e:.2f}")
         seconds = sum(a["thinking"] + a["pricing"] for r in rows for a in r["arms"]) / len(rows)
         for arm in ("river",) if table in ATTACKERS else (None,):
             _, e = mean(values(table, rows, count, arm))

@@ -532,6 +532,16 @@ fn a_price_on_leaving_the_file_holds_on_every_street_or_on_the_river_alone() {
         let counts = over.counts();
         assert!(counts.solves == 3 && counts.searched > 9 * counts.left, "{counts:?}");
     }
+    // Beside another searcher that is the same before the river it plays that one's flop and turn, digit for digit, and solves the river alone.
+    let named = |near: &str| Named::parse(&format!("streets=flop+turn+river&live=98/16/s60&blind=0.2&{near}@x")).unwrap();
+    assert!(named("known=0.01").same_before_the_river(&named("known=0.01&anchor=1&floor=0.0001")));
+    assert!(!named("known=0.01").same_before_the_river(&named("known=0.02&anchor=1&floor=0.0001")));
+    let known = Arc::new(known);
+    let beside = over("known=0.01&anchor=1&floor=0.0001").with_the_early_solves_of(Arc::clone(&known));
+    for cards in [5, 3, 4] {
+        assert!(hands(&beside, cards) == hands(&both, cards), "{cards} cards");
+    }
+    assert_eq!((beside.counts().solves, known.counts().solves), (1, 3));
 }
 
 #[test]

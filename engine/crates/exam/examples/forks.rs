@@ -5,7 +5,7 @@
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--until flop|turn|river] [--threads 4] [--each no]
-//!       [--done FILE] [--minutes M] [--detail 1] [--open 1]
+//!       [--done FILE] [--minutes M] [--detail 1] [--open 1] [--share 1]
 //! ```
 //!
 //! The numbers are begun in their order. `--done`: what an earlier run wrote, its numbers aren't played again. `--minutes`: no number is begun
@@ -35,6 +35,8 @@
 //!
 //! `--detail 1`: a further line `{"number", "detail"}` with every fork by itself: deal, street, players, pot, call, value, how far apart, and what each of
 //! the bot's kinds of move wins in the place of each of the file's (`exam::forks::KINDS`). Read with `docs/research/runs/anchored/programs/where.py`.
+//!
+//! `--share 1`: two searchers that differ on the river alone solve each flop and turn once for both. Only the time is another.
 //!
 //! `--open 1`, beside `more:`: a row then says too how much of the last way's sum lies at decisions where the council was open (`exam::forks::Sums::open`). It
 //! changes nothing else.
@@ -95,7 +97,16 @@ fn main() -> Result<(), String> {
         if let Some(had) = overs.get(name) {
             return Ok(had.clone());
         }
-        let new = search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))??;
+        let mut new = search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))??;
+        // The flops and turns of one that differs on the river alone needn't be solved twice.
+        if args.contains_key("--share") {
+            let named = |x: &str| search::over::Named::parse(x.strip_prefix(search::over::PREFIX).expect("a searcher's name"));
+            let mine = named(name)?;
+            if let Some(other) = overs.iter().find(|x| named(x.0).is_ok_and(|n| n.same_before_the_river(&mine))).map(|x| Arc::clone(&x.1.0)) {
+                let alone = Arc::try_unwrap(new.0).map_err(|_| "a new searcher is nobody else's")?;
+                new.0 = Arc::new(alone.with_the_early_solves_of(other));
+            }
+        }
         overs.insert(name.into(), new.clone());
         Ok(new)
     };

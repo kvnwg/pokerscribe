@@ -251,6 +251,25 @@ the others' averaged (`--ways all`). Pots under 40 big blinds at the flop are lo
 - **What it can't see:** a gain under about 0.4 at `outside`. A "no" then means "not shown", and the bot with B on the river alone is the safer choice anyway.
 - Practice for time and spread, never counted: seed 1,319,480, 8,240 hands at `outside`, 3,600 at each weak kind, and the attackers. Its gains were on the screen in the first 320 hands and say nothing (outside +1 ± 4); of the others only time and spread were looked at.
 
+### The weak tables again (written on 27 December at 09:10 UTC, before any hand of it was played)
+
+**The first rows of the three weak tables were whole at 08:46 UTC and weren't read, because their error is 0.32 on the mean.** 0.15 is what was promised. One session of `amateur` alone makes 83% of that table's spread and one of `formula` 51%. The reason: with `WHOLE=40` a hand with 2 big blinds in the pot
+at the flop is looked at once in 20 times and then counts 20 times. When such a hand grows into a big pot, it drowns everything else. Twelve practice sessions didn't show it. (Looked at for this: only how far each session is from the middle, without its sign.)
+
+- **So the weak tables are played again, and only the new rows count for line 2.** The rule itself stays: no weak kind 2 errors behind, and the mean of the three not 2 errors behind either. The first rows are printed beside it afterwards and decide nothing. So the ten sessions of `learned` that were seen too early don't count either.
+- **New: `WHOLE=10`, so no hand counts more than five times.** In four practice sessions with every hand looked at, 5, 10, 20 and 40 were about equally good for the time they take; the small numbers have no rare giants.
+- **Twice as fast in thinking:** the two bots play the same flop and turn, so each is solved once for both (`forks --share 1`). A counted session came out the same digit for digit with it and without. 100 pairs of play-outs in place of 300: they are 2 to 5% of the noise.
+- **The split by whether the council was open is in the same rows** (`--open 1`).
+- Seed 1,319,477: `formula` sessions 30,000 to 30,303, `amateur` 10,000 to 10,607, `learned` 20,000 to 20,151, 300 hands each, in 38 blocks of about 17 minutes (`programs/blocks.sh`). Expected error on the mean: 0.15 to 0.17.
+- **Read once: when it is whole, or at 12:10 UTC with the sessions that are there then,** whichever comes first (`every.py again whole` or `so-far`). The hour is fixed now, whatever the spread is, because the next exam's settings are fixed at 12:30 UTC.
+
+| Machine | Its blocks, in this order (skip what another machine has pushed) |
+| --- | --- |
+| this one | 0, 1, 2, ... |
+| `pluribus-yardstick-1` (free since 08:55 UTC) | 37, 36, 35, ... |
+| `quick-bot-1`, if the manager takes it off `wide-t` | 19, 20, 21, ... |
+| `cheaper-safety-1`, if the manager takes it off `fcpa6` | 18, 17, 16, ... |
+
 ### Could the council's notes choose the river's rule? (thought through on 27 December, nothing built, nothing measured)
 
 **Yes, and it is little code. But it would mend only a part of the loss, and nobody knows yet how big a part.** The idea is the manager's: B while nobody still in the hand is taken for weak, today's rule (`known=0.01`) otherwise.
@@ -451,5 +470,5 @@ an attacker has less to take. Of the two, the one with the higher figure at the 
 
 ## Seeds
 
-Block 1,319,431 to 1,319,480, "anchored", in `../../seeds.json`. The rows' seeds stand above; 1,319,461 to 1,319,470 and 1,319,480 are for practice and speed and are never counted; the rest is held. The weak players come from the exam's tuning range (1,316,700). The stranger's training uses the search road's own seeds
+Block 1,319,431 to 1,319,480, "anchored", in `../../seeds.json`. The rows' seeds stand above; 1,319,477 is the weak tables' second one; 1,319,461 to 1,319,470 and 1,319,480 are for practice and speed and are never counted; the rest is held. The weak players come from the exam's tuning range (1,316,700). The stranger's training uses the search road's own seeds
 (1,318,913 and 1,318,914), so that it is the same kind of file as in that test.

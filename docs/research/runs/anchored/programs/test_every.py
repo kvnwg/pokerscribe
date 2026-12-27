@@ -122,3 +122,24 @@ def test_the_split_adds_up_and_refuses_another_game(tmp_path, capsys):
     (tmp_path / "again" / "learned-0-10.jsonl").write_text(json.dumps(rows[0]) + "\n")
     with pytest.raises(SystemExit, match="otherwise"):
         every.main("split", str(tmp_path / "counted"), str(tmp_path / "again"))
+
+
+def test_the_weak_tables_again(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr(every, "AGAIN", {"formula": range(30000, 30060), "amateur": range(10000, 10060), "learned": range(20000, 20060)})
+    for t in every.WEAK:
+        play(tmp_path / "old", t, -50)  # the first rows lie beside and don't count
+        play(tmp_path / "new", t, -5, 50, first=every.AGAIN[t][0])
+    for file in (tmp_path / "new").iterdir():
+        rows = [json.loads(x) for x in file.read_text().splitlines()]
+        for r in rows:
+            r["arms"][0]["open"] = r["arms"][0]["ways"][2] / 5
+        file.write_text("".join(json.dumps(r) + "\n" for r in rows))
+    with pytest.raises(SystemExit, match="not whole"):
+        every.main("again", "whole", str(tmp_path))
+    capsys.readouterr()
+    every.main("again", "so-far", str(tmp_path))
+    out = capsys.readouterr().out
+    assert "\nNO\n" in out and "formula: 50 of 60" in out
+    figures = out.strip().splitlines()[-1].replace(",", "").split()
+    whole, opened = (float(figures[figures.index(w) + 1]) for w in ("all", "open"))
+    assert -7 < whole < -3 and abs(opened - whole / 5) < 0.02

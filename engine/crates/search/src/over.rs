@@ -127,6 +127,12 @@ pub struct Named {
 }
 
 impl Named {
+    /// Whether two names ask for the same searcher but for how it stays near the file on the river.
+    pub fn same_before_the_river(&self, other: &Named) -> bool {
+        let early = |x: &Named| format!("{:?}", Named { near_river: None, ..x.clone() });
+        early(self) == early(other)
+    }
+
     /// Reads what follows [`PREFIX`].
     pub fn parse(rest: &str) -> Result<Named, String> {
         let (options, base) = rest.split_once('@').ok_or("over:OPTIONS@NAME, NAME the strategy to search on")?;
@@ -283,6 +289,8 @@ pub struct Over<S: ?Sized> {
     helper: Option<Arc<dyn Helper>>,
     /// The searcher without the helper. It plays a hand for as long as the helper knows nothing, so nothing is solved twice.
     usual: Option<Arc<Over<S>>>,
+    /// A searcher that is the same before the river, whose solves it plays there ([`Over::with_the_early_solves_of`]).
+    early: Option<Arc<Over<S>>>,
     caches: Mutex<Caches>,
     asked: [AtomicU64; 4],
 }
@@ -296,7 +304,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
         let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
-        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, near_river: None, limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, usual: None, caches: Mutex::new(caches), asked: Default::default() })
+        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, near_river: None, limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, usual: None, early: None, caches: Mutex::new(caches), asked: Default::default() })
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
@@ -335,6 +343,14 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// The same, staying near it on the river in another way than on the streets before, if `near` says so.
     pub fn staying_on_the_river(mut self, near: Option<Near>) -> Over<S> {
         self.near_river = near;
+        self
+    }
+
+    /// The same searcher, but it asks `other` before the river and solves nothing there itself. For two that are held against each other and differ only on the
+    /// river: every flop and turn is then solved once, and both play as they would alone. The caller answers for the two being the same but for
+    /// `near_river` ([`Named::same_before_the_river`]).
+    pub fn with_the_early_solves_of(mut self, other: Arc<Over<S>>) -> Over<S> {
+        self.early = Some(other);
         self
     }
 
@@ -377,6 +393,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             given,
             helper: None,
             usual: None,
+            early: None,
             caches: Mutex::new(caches),
             asked: Default::default(),
         }
@@ -620,6 +637,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         let (me, street, history) = (public.current_player()?, public.street(), public.history());
         if !self.searches(public, street) {
             return None;
+        }
+        if let Some(early) = self.early.as_ref().filter(|_| street != Street::River) {
+            return early.plan(public);
         }
         if let (Some(helper), Some(usual)) = (&self.helper, &self.usual) {
             if !self.was_helped(&**helper, public, me) {
