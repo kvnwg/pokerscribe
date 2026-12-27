@@ -52,14 +52,14 @@ made() {
     "$Q" train "$L/groups$g.bin" "$L/$name.sums" --rounds "$rounds" --seed "$seed" --keep 30 "$@" 2>> "$OUT/$name-training.txt" || return 1
   fi
   say "trained $name"
-  cut || return 1
+  kept_rows || return 1
   if [ -s "$L/$name.sums.s20" ]; then "$Q" export "$L/groups$g.bin" "$L/$name.sums.s20" "$L/$name-third.bin" $CUT --river off >> "$OUT/$name-training.txt" && rm "$L/$name.sums.s20" || return 1; fi
   "$Q" export "$L/groups$g.bin" "$L/$name.sums" "$L/$name-river.bin" $CUT --river on >> "$OUT/$name-training.txt" || return 1
   "$Q" export "$L/groups$g.bin" "$L/$name.sums" "$L/$name.new" $CUT --river off >> "$OUT/$name-training.txt" && mv "$L/$name.new" "$L/$name.bin" || return 1
   sha256sum "$L/$name"*.bin >> "$OUT/$name-training.txt"
 }
 # Which rows the bot's file keeps, as in the sealed one's: worked out while these trainings run (cut.txt, from the branch if this copy hasn't got it yet).
-cut() {
+kept_rows() {
   local at=docs/research/runs/quick_bot/programs/cut.txt try
   for try in 1 2 3 4 5 6 7 8 9 10 11 12; do
     CUT=$(cat "$at" 2> /dev/null) && [ -n "$CUT" ] && break
