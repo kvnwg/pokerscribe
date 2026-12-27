@@ -895,6 +895,50 @@ All 340 tables are part 8's to the last digit. bb/100 of all hands, the mended b
 - **The look** (`openings.sh`, seed 1,320,065, 300,000 hands for each, nothing trained): part 8's four learners who learned against the plain `five`, frozen, against five of ours with `from=1.6`, 2 and 2.4 and the plain file, with the open to 5 as it is, at 4.9 and 4.5 (for 2), at 5.9 (for 2.4) and at 3.9 (what today's `from=1.6` leaves open).
 - **How it is read:** question a lets a trained learner win 31 + 15 = 46 and two errors. A frozen one knows less than a trained one. So if the frozen learners already win more than 46 and two errors from `from=2` at 4.9 or 4.5, a trained one very likely would too, and part 10 ends there with no. If not, question a is played with both sizes, 5 and 4.9, and both must hold.
 
+### The second look, what came out: little is opened (read once, 13:14 UTC, 27 December, measured)
+
+Four frozen learners, 300,000 hands each at every table. The error is the spread of the four; of a difference, the same cards:
+
+| His biggest open, big blinds | He wins with `from=1.6` | More with `from=2` | More with `from=2.4` | More from the plain file |
+| --- | ---: | ---: | ---: | ---: |
+| 5, as he learned it | +0.1 ± 6.4 | +0.9 ± 0.3 | +6.0 ± 0.8 | +116.9 ± 7.6 |
+| 4.9, just under 2 | +0.3 ± 6.5 | **+2.5 ± 0.7** | | |
+| 4.5 | +0.7 ± 6.7 | +1.2 ± 0.8 | | |
+| 5.9, just under 2.4 | +0.5 ± 6.6 | | +8.6 ± 1.0 | |
+| 3.9, just under 1.6 | -0.3 ± 6.6 | | | |
+
+- **`from=2` opens 1 to 3 bb/100 to them, not 15.** Nearly all of the hole lies in raises to 6 big blinds and more. Part 10 goes on.
+- **Taking 2 and not 2.4 was right on the learner's own sizes too:** 2.4 opens 6 to 9.
+- **What this can't say:** these learners learned another open. They may hardly press that button. Only somebody who learns with it against `from=2` shows what it is worth.
+- The script stopped once at 12:42 UTC (it gave the plain file a name that the learner's program can't open). The first three rows with the open to 5 were seen then. The rows that decide, 4.9 and 4.5, hadn't been played.
+
+### The rule (written 13:37 UTC, 27 December, before the first hand of its seeds)
+
+**The candidate:** the mended file with `from=2`, against today's with `from=1.6`. One value, chosen above. Script `higher.sh`, reader `read_higher.py`.
+
+| Question | Passes if | Hands | Seeds |
+| --- | --- | --- | --- |
+| **a. Learners** of a million hands, trained anew against five with `from=2`, once with part 8's sizes and once with the open to 5 at 4.9 | For each of the two: what they win is not 2 errors above 46 (part 8's 31 and 15), and it is itself at most 57.5, half of what they win from the plain file | 8 trainings each, judged on 300,000 hands each | 1,320,081 to 088; judged on 089 |
+| **b. LBR6-wide-T**, and the same attacker with its open to 5 at 4.9 | Each wins no more than from `from=1.6` by 2 errors, on the same deals | 22,000 deals each | Part 8's deals (1,320,009), whose row for `from=1.6` is there; the second 1,320,090 |
+| **d. Among the outside bot**, under the council | `from=2` less `from=1.6` is not 2 errors below 0 | 60 tables of 300 hands | 1,320,092 |
+| **c. The weak tables under the council** | `from=2` less `from=1.6`, by the forks: the mean of the three at least 2.5 errors above 0, no kind 2 errors below 0 | formula 120 tables of 300 hands, amateur 480, learned 360 | 1,320,091 |
+
+- **What differs from the manager's words, and why.** (1) Questions a and b are asked twice, the second time with a size that falls into the gap. (2) "Far less than 115" is put in figures: at most half. The first bar alone would let 72 through when the error is 13. (3) Eight learners instead of four, because their spread is the largest error here and they take minutes. (4) At the weak tables three times part 9's number of amateur and learned tables and twice the formula ones: with the spread of the look the error would be about 0.10, so a true +0.35 would be 3.6 errors.
+- **The error of question a** is the larger of the one between trainings and the one by deal, as in part 8. The learners play as they learned (sampled).
+- **The order is a, b, d, c.** After a no the rest isn't played. Every question is read once, when it is whole.
+- **Shown beside it, deciding nothing:** what the same learners win from `from=1.6`, and how much of question c comes after raises from 1.6 to 2.
+- **What a yes means:** `from=2` may stand where `from=1.6` stands in tests and exams. It isn't a claim of strength.
+
+**The trade-offs, before the run:**
+
+| What is given up | What it may cost | Would a question see it? |
+| --- | --- | --- |
+| The answer to opens from 4 to under 5 | The frozen learners: 1 to 3 bb/100. A trained one: not known | a and b with 4.9. Not at 4.0 to 4.4, where the plain file's answer fits better than at 4.9 |
+| The answer to re-raises from 1.6 to 2 times ours (to 12 to under 15 after our open) | Not known. At the weak tables they come up 1.5 times in 1,000 hands or not at all | Partly. After an open to 2.5 their biggest re-raise is 1.8 to 1.9 times ours from the blinds, but 2.07 from every other seat, and there nothing lies in the gap |
+| A bar of 46 and two errors for a learner | Up to 26 bb/100 more than today could pass with an error of 13, against somebody with a million hands on us. The bar at half and the eight learners make it less | Partly. The learners' own figure against `from=1.6` stands beside it |
+
+The last two are over the project's line (more than 2 bb/100, or unknown). So a yes here is not an adoption: that goes to the owner with these rows.
+
 ## Seeds
 
 Block 1,319,001 to 1,319,040, "preflop-search", in `docs/research/seeds.json`, registered before the first counted hand.

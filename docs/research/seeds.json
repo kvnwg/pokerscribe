@@ -1389,6 +1389,14 @@
       "use": "The patched file under the council, which starts from the plain file's move where it is open (docs/research/runs/preflop_search/README.md, part 9, $0): 1,320,061 the cheap look at whoever acts weak and then raises big, 062 the counted safety question, 063 the weak tables, 064 the outside bot, 065 to 070 for part 10 there (the patch from a bigger raise on): 065 the look at the openings just under the size from which the patch answers, 066 to 070 held for it; 080 practice, never counted; the rest held.",
       "registered_in": "docs/research/runs/preflop_search/README.md",
       "date": "2026-12-27"
+    },
+    {
+      "name": "patch-higher",
+      "milestone": "later",
+      "seeds": [1320081, 1320100],
+      "use": "The patch from 2 times our size on instead of 1.6 (docs/research/runs/preflop_search/README.md, part 10, $0): 1,320,081 to 088 the learners' trainings, 089 the hands that judge them, 090 the attacker with its open to 5 at 4.9, 091 the weak tables under the council, 092 the outside bot; 100 practice, never counted; the rest held.",
+      "registered_in": "docs/research/runs/preflop_search/README.md",
+      "date": "2026-12-27"
     }
   ]
 }

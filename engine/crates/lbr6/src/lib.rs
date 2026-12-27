@@ -60,7 +60,8 @@ pub use agent::{
 pub use agent_strategy::AgentStrategy;
 pub use bots::Overfold;
 pub use config::{
-    bets_fcpa, bets_wide, bets_wide_h, bets_wide_h_preflop, bets_wide_preflop, Bet, Equity,
+    bets_fcpa, bets_wide, bets_wide_h, bets_wide_h_preflop, bets_wide_preflop,
+    bets_wide_preflop_named, Bet, Equity,
     Lbr6Config, StreetPolicy,
 };
 pub use cut::Cut;

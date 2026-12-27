@@ -59,21 +59,6 @@ impl Grid {
     /// street), `menu` (the target's own), or `wide-h` (LBR6-wide-H's sizes: refused unless
     /// `held_out_allowed`, which only a registered gate may set).
     pub fn named(name: &str, held_out_allowed: bool) -> Result<Grid, String> {
-        if let Some(open) = name.strip_prefix("wide-t:open=") {
-            let open: f64 = open.parse().ok().filter(|x| (3.76..=8.0).contains(x)).ok_or(format!(
-                "{name:?}: the biggest open, over 3.75 big blinds (wide-t has one there) and at most 8"
-            ))?;
-            let mut preflop = lbr6::bets_wide_preflop();
-            let biggest = preflop.iter_mut().find(|b| **b == Bet::OpenBb(5.0));
-            *biggest.expect("wide-t opens to 5") = Bet::OpenBb(open);
-            return Ok(Grid {
-                name: name.to_string(),
-                raises: Raises::Sizes {
-                    preflop,
-                    postflop: lbr6::bets_wide(),
-                },
-            });
-        }
         let raises = match name {
             "wide-t" | "wide" => Raises::Sizes {
                 preflop: lbr6::bets_wide_preflop(),
@@ -103,12 +88,19 @@ impl Grid {
             "wide-t-after" => Raises::SizesAfter {
                 postflop: lbr6::bets_wide(),
             },
-            other => {
-                return Err(format!(
-                    "unknown grid {other:?}: wide-t, fcpa, menu, wide-t-before, wide-t-after (or \
-                     wide-h for a gate)"
-                ))
-            }
+            other => match lbr6::bets_wide_preflop_named(other) {
+                Some(preflop) => Raises::Sizes {
+                    preflop,
+                    postflop: lbr6::bets_wide(),
+                },
+                None => {
+                    return Err(format!(
+                        "unknown grid {other:?}: wide-t, wide-t:open=4.9 (or another biggest open, over 3.75 \
+                         big blinds and at most 8), fcpa, menu, wide-t-before, wide-t-after (or wide-h \
+                         for a gate)"
+                    ))
+                }
+            },
         };
         let name = if name == "wide" { "wide-t" } else { name };
         Ok(Grid {

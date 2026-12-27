@@ -14,7 +14,7 @@ deals() { [ -n "${DEALS:-}" ] && echo "$DEALS" || { [ "$1" -le 100000 ] && echo 
 seeds() { [ -n "${MANY:-}" ] && { echo "$SEEDS" | tr ' ' '\n' | head -"$MANY"; return; }; case $1 in 10000|100000) n=8;; 1000000) n=4;; *) n=2;; esac; echo "$SEEDS" | tr ' ' '\n' | head -$n; }
 case $STEP in
   train) # the longest first, four side by side
-    grid() { case $1 in menu) echo menu;; wide) echo wide-t;; before) echo wide-t-before;; after) echo wide-t-after;; esac; } # before, after: step K
+    grid() { case $1 in menu) echo menu;; wide) echo wide-t;; before) echo wide-t-before;; after) echo wide-t-after;; under) echo wide-t:open=4.9;; esac; } # before, after: step K; under: ../preflop_search/README.md, part 10
     one() { # HANDS SEED GRID
       local r="$O/runs/$NAME-$3-$1-$2"; [ -s "$r/done.json" ] && return
       "$PY" "$D/learn.py" --against "$AGAINST" --tables "$CARDS" --grid "$(grid "$3")" --hands "$1" --seed "$2" --points $POINTS --out "$r" >> "$O/logs/$NAME-$3-$1-$2.log" 2>&1 \

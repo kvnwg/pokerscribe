@@ -94,6 +94,15 @@ pub fn bets_wide_preflop() -> Vec<Bet> {
     bets
 }
 
+/// `wide-t:open=4.9`: wide-t with its biggest open, 5 big blinds, at 4.9 instead, for a target that answers
+/// differently from some size on. The bets before the flop, or `None` for another name; the open lies over
+/// wide-t's next one (3.75, 1.1 pots) and is at most 8.
+pub fn bets_wide_preflop_named(name: &str) -> Option<Vec<Bet>> {
+    let open: f64 = name.strip_prefix("wide-t:open=")?.parse().ok()?;
+    let to = |b| if b == Bet::OpenBb(5.0) { Bet::OpenBb(open) } else { b };
+    (3.76..=8.0).contains(&open).then(|| bets_wide_preflop().into_iter().map(to).collect())
+}
+
 /// LBR6-wide-H's bets after the flop: pot and all in plus the held-out grid of ROADMAP 2.6,
 /// 0.35, 0.8, 1.4 and 3 pots.
 pub fn bets_wide_h() -> Vec<Bet> {
@@ -236,7 +245,7 @@ impl Lbr6Config {
     }
 
     /// The setting by name: `fcpa6`, `fc6` (fcpa6 that never bets after the flop, a
-    /// diagnostic), `trap6` (fcpa6 that never bets before the river), `wide-t` (or `wide`), `wide-h`, `fcpa-all` (fcpa on every street),
+    /// diagnostic), `trap6` (fcpa6 that never bets before the river), `wide-t` (or `wide`), `wide-t:open=4.9` ([`bets_wide_preflop_named`]), `wide-h`, `fcpa-all` (fcpa on every street),
     /// `fcpa-flop` and `fcpa-river` (check or call before the flop or the river, then fcpa),
     /// `fc-all` (fold or call on every street). For the limp review
     /// (`docs/research/runs/s1b/limp_review/mechanism/`): `play6` (the given strategy on
@@ -284,7 +293,7 @@ impl Lbr6Config {
                 let bets = || vec![Bet::Pot(0.5), Bet::Pot(2.0), Bet::AllIn];
                 Lbr6Config::post_grid([bets(), bets(), bets()])
             }
-            _ => return None,
+            _ => Lbr6Config::local_grid(bets_wide_preflop_named(name)?, bets_wide(), name),
         };
         c.name = name.to_string();
         Some(c)

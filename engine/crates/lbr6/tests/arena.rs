@@ -10,8 +10,8 @@ use arena::MatchConfig;
 use common::Hashed;
 use lbr::{AlwaysCall, AlwaysFold};
 use lbr6::{
-    bets_fcpa, run, DealScore, Lbr6Config, Lbr6Match, Lbr6Report, Lbr6Setup, Opponent, Overfold,
-    Shared,
+    bets_fcpa, run, Bet, DealScore, Lbr6Config, Lbr6Match, Lbr6Report, Lbr6Setup, Opponent,
+    Overfold, Shared, StreetPolicy,
 };
 
 fn opponent(name: &str, strategy: Shared) -> Opponent {
@@ -182,6 +182,13 @@ fn the_held_out_grid_is_only_described() {
     assert_eq!(bets.len(), 9);
     let t = Lbr6Config::named("wide-t").unwrap();
     assert_eq!(t, Lbr6Config::named("wide").unwrap().renamed("wide-t"));
+    // Another biggest open is wide-t but for that one bet.
+    let other = Lbr6Config::named("wide-t:open=4.9").unwrap();
+    assert_eq!((other.name.as_str(), &other.streets[1..]), ("wide-t:open=4.9", &t.streets[1..]));
+    let bets = |c: &Lbr6Config| match &c.streets[0] { StreetPolicy::Local { bets } => bets.clone(), _ => panic!("it chooses before the flop") };
+    let changed: Vec<_> = bets(&t).into_iter().zip(bets(&other)).filter(|(a, b)| a != b).collect();
+    assert_eq!(changed, [(Bet::OpenBb(5.0), Bet::OpenBb(4.9))]);
+    assert!(["wide-t:open=", "wide-t:open=3.5", "wide-t:open=9", "wide-h:open=4"].iter().all(|x| Lbr6Config::named(x).is_none()));
     for street in 0..4 {
         let (lbr6::StreetPolicy::Local { bets: hb }, lbr6::StreetPolicy::Local { bets: tb }) =
             (&h.streets[street], &t.streets[street])
