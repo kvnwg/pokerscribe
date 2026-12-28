@@ -194,9 +194,9 @@ def test_d_s_exam_has_to_have_passed_its_own_look_at_itself(cfg, monkeypatch, tm
     d, got = T.rows(K.settings(os.path.join(T.KIT, "settings-D.json")), {"strong": 2.0, "weak": 0.5, "alone": -2.0})
     monkeypatch.setattr(K, "settings", lambda path=None: d)
     monkeypatch.setattr(K, "load", lambda: got)
-    assert N.old_rows()[3] == [] and os.environ["EXAM"] == "FIVE"
+    assert N.old_rows(cfg)[3] == [] and os.environ["EXAM"] == "FIVE"
     d, got = T.rows(d, {"strong": 2.0, "weak": 0.5, "alone": -2.0, "check-bad": 1.0})
-    said = N.old_rows()[3]
+    said = N.old_rows(cfg)[3]
     assert len(said) == 1 and said[0].startswith("it says nothing: the bot that is bad for certain wasn't refused (+1.00 ± ")
     assert "**No verdict." in (page := exam(cfg, monkeypatch, tmp_path, dict(GOOD), wrong=said)) and "- D's exam: it says nothing: the bot that is bad" in page
 

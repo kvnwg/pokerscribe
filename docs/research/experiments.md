@@ -13652,7 +13652,8 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 
 - **BR6 wins 6.24 ± 0.29 bb/100 from the new file in its own tree, 5.06 more than from R+; 5 are allowed.** The figures count as they are, without errors, and there is no second try. `five` stood at 4.37, `big-tree` at 0.48.
 - **By the rule the file doesn't become ours without the owner's word.** He was asked at 19:45 UTC whether it sits the exam of the whole new bot all the same.
-- **No single seat stands out:** BR6 wins 0.7 to 1.5 more than from `five` in four seats and the same in two.
+- **No single seat stands out:** BR6 wins 0.7 to 1.5 more than from `five` in four seats and the same in two. Beside `five` it is +0.69 ± 0.62, so neither better nor worse for sure.
+- **The lab's forecast didn't carry over:** there BR6 won 3.26 ± 0.31 less from the finer file. The small tree has no shared lines, so for the next file its word is no forecast of this check.
 
 ## 28 December 2026: resting the rule against rare moves after strange bets (step X): no
 

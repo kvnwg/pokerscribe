@@ -54,6 +54,8 @@
 //! - [`plan_job`]: Phase 7's runs as one job on a rented machine (the `tools/cloud` trainer
 //!   contract): the leaf tables, the bench and its bounds, the pilot, the gate match, the
 //!   reported variants, LBR, and the repeat after a pass.
+//! - [`yardstick`]: a bot that thinks by Pluribus's published recipe on one of our files, to measure our own searcher against
+//!   (`docs/research/runs/pluribus_yardstick/`).
 
 pub mod adapt;
 pub mod adapt_host;
@@ -99,6 +101,7 @@ pub mod table_leaf;
 pub mod table_preflop;
 pub mod think;
 pub mod valuedata;
+pub mod yardstick;
 
 pub use agent::{leaf_path, preflop_leaf_path, Plan, SearchAgent, SolveRecord};
 pub use blueprint::Load;

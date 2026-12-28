@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
-//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
+//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|bot:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]]
@@ -28,6 +28,9 @@
 //! asks the still ones what they do with every hand (`exam::forks::Job::asked`); it can't be had for the tiny ones. `gut`: the same with five who go by feeling (`engine/crates/gut`, whose strategies nobody opens), and `--players` a seed of theirs; each of
 //! their decisions is made as if they had just sat down to the hand (`exam::forks::Anew`), and for `all` they are asked 64 times with every hand. `file` in a row: what the plain file wins there. Read with
 //! `docs/research/runs/exam/thinker/read.py`.
+//!
+//! `bot:NAME` as the table: each arm alone among five of that bot, and what it wins from them (`exam::forks::Five::Bot`). Every seat's forks count, so the two
+//! may stand on different files; the plain file is best the five's own. A council, or one with a searcher, sits there with five sets of notes.
 //!
 //! `more:NAME than NAME`: two councils, each with a searcher or without, in one chair, and what the first wins more than the second (`exam::forks::Plays::Versus`): far
 //! calmer than two arms, because both judge the same hands. Its `chips` are twice what the one who played the hand won more than the file, with
@@ -150,6 +153,14 @@ fn main() -> Result<(), String> {
             }
         })
     };
+    // A bot that says its chances for every hand, with its notes if it keeps any.
+    let bot = |name: &str| -> Result<Arm, String> {
+        if name.starts_with("council:") || name.starts_with(search::both::PREFIX) {
+            return Ok(Arm { plays: Plays::Remembers(remembering(name)?), same_before_flop: false });
+        }
+        let (free, name) = name.strip_prefix("free:").map_or((false, name), |x| (true, x));
+        Ok(Arm { plays: Plays::Every(if name == "same" { Arc::clone(&plain) } else { open(name)? }), same_before_flop: !free })
+    };
     for name in &names {
         if let Some(two) = name.strip_prefix("more:") {
             if stranger {
@@ -227,6 +238,7 @@ fn main() -> Result<(), String> {
             let seed = need("--players")?.parse().map_err(|_| "--players: a seed of gut's")?;
             Five::People(Arc::new(move |number| Ok((0..5).map(|seat| Agent::of("gut", Anew(gut::Gut::new(gut::tables::traits(seed, number, seat))))).collect())))
         }
+        None if table.starts_with("bot:") => Five::Bot(Arc::new(bot(&table["bot:".len()..])?)),
         None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
     };
     // The same people again, to be asked with every hand they could hold (`--ways all`).

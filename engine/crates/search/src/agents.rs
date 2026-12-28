@@ -58,6 +58,7 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
         .or_else(|| borrow_agent(name, ante))
         .or_else(|| nearer_agent(name, ante))
         .or_else(|| patched_agent(name, ante))
+        .or_else(|| yardstick_agent(name, ante))
     {
         return made;
     }
@@ -159,6 +160,9 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
     }
     if let Some(nearer) = nearer_reader(name) {
         return nearer.map(|(nearer, ante)| opened(nearer, ante));
+    }
+    if let Some(yardstick) = yardstick_reader(name) {
+        return yardstick.map(|(yardstick, ante)| opened(yardstick, ante));
     }
     if let Some(patched) = patched_file(name) {
         // From the flop on a patched file plays as the file, so the file works its leaf values out.
@@ -381,6 +385,30 @@ pub fn patched_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
         let (patched, trained) = r?;
         check_ante(name, trained, ante)?;
         Ok(shared_agent(name, patched, true))
+    })
+}
+
+/// The bot a name `yardstick:OPTIONS@blueprint:FILE` asks for ([`crate::yardstick`]), and the ante its file was trained with. `None` for
+/// any other name.
+#[allow(clippy::type_complexity)]
+pub fn yardstick_reader(name: &str) -> Option<Result<(Arc<crate::yardstick::Yardstick>, Chips), String>> {
+    let rest = name.strip_prefix(crate::yardstick::PREFIX)?;
+    let open = || {
+        let (options, base) = rest.split_once('@').ok_or("yardstick:OPTIONS@blueprint:FILE")?;
+        let settings = crate::yardstick::Settings::parse(options)?;
+        let base = strategy(base)?;
+        let file = base.table.ok_or("it thinks on a table strategy file, blueprint:FILE")?;
+        Ok((Arc::new(crate::yardstick::Yardstick::new(file, settings)), base.ante))
+    };
+    Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// [`yardstick_reader`]'s bot at the table, at this ante.
+pub fn yardstick_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    yardstick_reader(name).map(|r| {
+        let (yardstick, trained) = r?;
+        check_ante(name, trained, ante)?;
+        Ok(crate::play::strategy_agent(name, yardstick))
     })
 }
 

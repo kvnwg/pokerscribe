@@ -23,6 +23,8 @@
 - **The rule counts the figures as they are, without errors,** as in every exam, and it was written that way before the run. So the word is `A HOLE`, although 5.06 lies 0.06 over the line and the figure's own error is about 0.5.
 - **No single seat stands out.** BR6 wins 0.7 to 1.5 more than from `five` in four seats and the same in the other two (second and button). That is no hidden trap at one place; it is a little more in most.
 - **BR6 plays with the file's own card groups.** `four-flopturn` has finer ones, so its attacker sees more too. How much of the 0.69 more than from `five` comes from the sharper attacker and how much from the file isn't known. The lab had promised the opposite (3.26 ± 0.31 less, `LONG.md`).
+- **Beside `five` it is +0.69 ± 0.62.** So nobody can say that it has a bigger hole than `five`, and nobody can say that it hasn't.
+- **Its true figure is rather a little higher than lower:** BR6 met each place 8% less often here, about 0.3 in the file's favour (`PLAN.md`, "Time and price").
 - **What it isn't:** the thinking and the council aren't in this check. BR6 can't play against them.
 
 **What follows.** By the rule the file doesn't become ours without the owner's word. Asked at 19:45 UTC on 28 December: whether it sits the exam of the whole new bot all the same (`../../../exam/thinker/FOUR.md`). If it does, that page has to say that this line failed, and an adoption would be the owner's exception and never a pass.
