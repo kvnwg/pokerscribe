@@ -2,3 +2,7 @@
 2026-12-28T10:01:40Z card tables k200: /root/five-exam-rows/cards/k200
 2026-12-28T10:01:40Z build the programs (minutes the first time, nothing the next)
 2026-12-28T10:03:38Z everything is here
+2026-12-28T10:03:44Z amateur: sessions 0 to 27
+2026-12-28T10:19:36Z amateur: sessions 28 to 55
+2026-12-28T10:35:50Z amateur: sessions 56 to 83
+2026-12-28T10:50:40Z amateur: sessions 84 to 111
