@@ -169,7 +169,7 @@ SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_prac
 
 ## Holes and finer cards
 
-**Written on 27 December 2026 at 21:07 UTC, before BR6 or wide-T had met one of these files.** Asked by the manager at 21:03 UTC, $0. The reader of the big training's plan found the gap: nobody ever asked whether finer cards or more practice open a hole. **ANSWER (read for the last time on 28 December 2026 at 00:40 UTC, five whole sets): HELPS. The robber wins 3.26 ± 0.31 bb/100 less from the finer file with four times the practice than from the stand-in for `five`.** +0.63 more would have been a STOP. Less in every seat and in every one of the five sets. So on the small tree finer cards and more practice together open no hole that the exam's robber finds. A first look at 21:41 UTC gave no word, because the robber was too weak (both below). wide-T isn't read yet, it can only give a WARNING.
+**Written on 27 December 2026 at 21:07 UTC, before BR6 or wide-T had met one of these files.** Asked by the manager at 21:03 UTC, $0. The reader of the big training's plan found the gap: nobody ever asked whether finer cards or more practice open a hole. **ANSWER (read for the last time on 28 December 2026 at 00:40 UTC, five whole sets): HELPS. The robber wins 3.26 ± 0.31 bb/100 less from the finer file with four times the practice than from the stand-in for `five`.** +0.63 more would have been a STOP. Less in every seat and in every one of the five sets. So on the small tree finer cards and more practice together open no hole that the exam's robber finds. A first look at 21:41 UTC gave no word, because the robber was too weak (both below). **wide-T, the attacker with bets of any size, gives no WARNING:** he wins +0.9 ± 1.8 more, 20 were allowed (01:05 UTC, four sets).
 
 **Like you're five.** There is a robber who may study our bot's book for a long time and then plays only against that book. From our best bot's book he wins 5.55, and the exam allows 6.18. The next book will have more drawers and more practice. Does the robber win more from it? We ask on the small copies first, because the big one costs money.
 
@@ -241,6 +241,13 @@ SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_prac
 - **The gap didn't close while he learned:** +0.62 after a tenth of the first look's rounds, -2.46 after all of them, -3.26 now. The first two are set 1 alone.
 - **He still doesn't win from the finer file** (-0.75). So this is what the exam's robber would find, not all that a perfect one could. He also has more to learn against finer cards, here as in the exam.
 - **Cards and practice aren't told apart here.** In the first look the cards did it and practice alone nothing, with a robber who was too weak.
+
+### wide-T (read once on 28 December at 01:05 UTC, sets 1, 3, 5 and 6): no WARNING
+
+**He wins +0.9 ± 1.8 bb/100 more from `flopturn` after 100 million than from `k200` after 25 million,** 22,000 deals, the same for all. The rule asks for 20. Set by set: +2.6, +0.5, +2.4, -1.9 (± 2.7 each). He wins about 415 from both. That is far more than from a full-size file, because the small tree knows few bets, so only the difference says anything. (`results/holes_wide.txt`)
+
+- **The first look came back in all four sets:** THE FIGURE there -2.58 ± 0.18, practice alone with 200 groups -0.32 ± 0.22. BR6 lost to every file in every set, so it still gives no word.
+- **Not played to the end:** wide-T against the other two files (`k200-100`, `flopturn-25`). No rule reads them. Machines that still play them may stop.
 
 `long_holes10.sh` plays, `long_holes.py ten` reads. Seeds as in the first look, 1,320,126 for set 1 to 1,320,134 for set 9.
 

@@ -12827,7 +12827,8 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 
 - **First look (set 1, 109 and 128 million rounds, 27 Dec, 21:41 UTC): no word.** BR6 lost to all four files (-6.8 to -9.3), so it had found no hole. Rounds had been matched for each number, and in a small tree that is seven times less practice for each place met than in `five`'s check (670 states against 4,705). By the letter of the rule it would have been HELPS (-2.46 ± 0.28); not given.
 - **Second look, ten times the rounds, one seat at a time, a rule of its own before its rows (28 Dec, 00:40 UTC, five whole sets): HELPS.** BR6 wins +2.51 ± 0.10 from 200 groups after 25 million rounds and -0.75 ± 0.09 from 1,000 / 550 / 200 groups after 100 million: **-3.26 ± 0.31**, less in all six seats and all five sets. STOP was +0.63 or more.
-- **Limits:** the small tree shares no lines, `five`'s does; BR6 is as strong as in the exam, not perfect; cards and practice aren't told apart at ten times the rounds. LBR6-wide-T isn't read yet.
+- **Limits:** the small tree shares no lines, `five`'s does; BR6 is as strong as in the exam, not perfect; cards and practice aren't told apart at ten times the rounds.
+- **LBR6-wide-T** (28 Dec, 01:05 UTC, four sets, 22,000 deals): +0.9 ± 1.8 more from the finer, longer file; 20 would have been a warning.
 - **For the next lab BR6:** match the states for each place met (`nodes_per_second` x `train_seconds` / `visited`), not the rounds for each number, and ask first whether BR6 wins at all.
 
 ## Research notes (paraphrased, with sources)
