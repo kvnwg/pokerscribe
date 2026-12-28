@@ -3,114 +3,233 @@
  "python": "3.13.18",
  "job": "long-tree-holes",
  "quick": false,
- "the step": "wrote ../../../root/holes-dry/holes/steps.json: four-flopturn, long-tree-3271000000.bps, 416,585,981 bytes, k200-flopturn, 14265462710 rounds for 23,308,017,345 numbers, seed 1316735",
+ "the step": "wrote ../../../root/holes-dry/holes/steps.json: four-flopturn, long-tree-3271000000.bps, 416,585,981 bytes, k200-flopturn, 14265462710 rounds for 23,308,017,345 numbers, a sixth in each of six seats, seed 1316735",
  "price": [
-  "br6: on, about 164 minutes, $6.37",
-  "the machine itself: 17 minutes before the first step, 3 after the last one, $0.78",
-  "together about 184 minutes and $7.15, cap $10.50"
+  "br6-2: on, about 47 minutes, $1.40",
+  "br6-1: on, about 44 minutes, $1.31",
+  "br6-3: on, about 32 minutes, $0.95",
+  "br6-4: on, about 30 minutes, $0.90",
+  "br6-5: on, about 28 minutes, $0.84",
+  "br6-0: on, about 26 minutes, $0.78",
+  "the machine itself: 17 minutes before the first step, 3 after the last one, $0.60",
+  "together about 227 minutes and $6.77, cap $10.50"
  ],
- "commit": "c5021d948",
- "the command": "{program:blueprint} respond --strategy {file:four-flopturn} --tables {cards:four-flopturn} --out {scratch}/answer.bps --iterations 14265462710 --linear 475515424,7132731355 --threads {threads} --seed 1316735 --value-hands 6000000 --value-seed 1316735",
- "machine 1, stopped": {
-  "seconds": 18,
-  "br6": {
-   "seconds": 17.2,
-   "state": "stopped",
-   "tries": 0
-  }
- },
- "machine 2, from the beginning": {
-  "seconds": 178,
-  "br6": {
-   "seconds": 177.9,
-   "state": "done",
-   "tries": 1
-  },
-  "answer": {
-   "command": "respond",
-   "info_sets": 93794948,
-   "iterations": 14265451,
-   "linear": [
-    475515,
-    7132726
-   ],
-   "nodes_per_second": 7272828.161312301,
-   "peak_resident_bytes": 2116620288,
-   "prepare_seconds": 1.422278205,
-   "response": "/root/holes-dry/after-dry/machine-2/checkpoints/work/steps/br6/scratch/answer.bps",
-   "response_bytes": 416585935,
-   "seat": null,
-   "seed": 1320109,
-   "strategy": "/root/holes-dry/after-dry/machine-2/checkpoints/long-tree-3271000000.bps",
-   "threads": 4,
-   "train_seconds": 171.783232642,
-   "value": {
-    "bb_per_100": -20.6899825,
-    "by_seat": [
-     [
-      5.1739917966527935,
-      3.6662383544749066,
-      66802
-     ],
-     [
-      -48.812853738456965,
-      5.1802187421788926,
-      67140
-     ],
-     [
-      -92.2244500181313,
-      6.887841427877219,
-      66184
-     ],
-     [
-      3.206308161823293,
-      1.635968783745114,
-      66517
-     ],
-     [
-      5.046746778282853,
-      2.011101365681799,
-      66657
-     ],
-     [
-      3.1450824587706148,
-      2.7325160407613103,
-      66700
-     ]
-    ],
-    "hands": 400000,
-    "std_err": 1.6814071486939512
+ "commit": "5a08ccbdb",
+ "the first seat's command": "{program:blueprint} respond --strategy {file:four-flopturn} --tables {cards:four-flopturn} --out {scratch}/answer.bps --seat 2 --iterations 2377577118 --linear 79252571,1188788565 --threads {threads} --seed 1316735 --value-hands 4000000 --value-seed 1316735",
+ "machine 1, stopped in the third seat": {
+  "seconds": 47,
+  "seats": {
+   "2": {
+    "seconds": 20.2,
+    "state": "done",
+    "tries": 1
    },
-   "visited": 9572778
+   "1": {
+    "seconds": 19.9,
+    "state": "done",
+    "tries": 1
+   },
+   "3": {
+    "seconds": 6.0,
+    "state": "stopped",
+    "tries": 0
+   },
+   "4": {},
+   "5": {},
+   "0": {}
+  },
+  "page": [
+   "# The rented job long-tree-holes",
+   "",
+   "## br6-2: done after 0 minutes",
+   "",
+   "BR6 in one seat, the big blind, against the new file in the other five, in the file's own tree. It needs the machine alone.",
+   "",
+   "BR6 in this seat wins -86.18 ± 5.16 from the new file, and won -30.5 from `five` (4,755,000 iterations, 0 minutes).",
+   "",
+   "",
+   "## br6-1: done after 0 minutes",
+   "",
+   "BR6 in one seat, the small blind, against the new file in the other five, in the file's own tree. It needs the machine alone.",
+   "",
+   "BR6 in this seat wins -47.04 ± 3.94 from the new file, and won -13.2 from `five` (4,755,000 iterations, 0 minutes).",
+   "",
+   "### The six seats together",
+   "",
+   "**NO ANSWER YET: BR6 hasn't played first to act, second, third, the button.** The rule is about the mean of all six seats, and the seats are far apart, so the ones that are there say nothing by themselves.",
+   "",
+   "**How fast it goes:** 2 of 6 seats took 1 minutes, 0.01 times what was planned. The other 4 should take about 1 minutes more.",
+   "",
+   "",
+   "## br6-3: stopped, and goes on after 0 minutes",
+   "",
+   "BR6 in one seat, first to act, against the new file in the other five, in the file's own tree. It needs the machine alone.",
+   "",
+   "## br6-4: not reached yet",
+   "",
+   "BR6 in one seat, second, against the new file in the other five, in the file's own tree. It needs the machine alone.",
+   "",
+   "## br6-5: not reached yet",
+   "",
+   "BR6 in one seat, third, against the new file in the other five, in the file's own tree. It needs the machine alone.",
+   "",
+   "## br6-0: not reached yet",
+   "",
+   "BR6 in one seat, the button, against the new file in the other five, in the file's own tree. It needs the machine alone."
+  ]
+ },
+ "machine 2, the other four": {
+  "seconds": 58,
+  "seats": {
+   "2": {
+    "seconds": 20.2,
+    "state": "done",
+    "tries": 1
+   },
+   "1": {
+    "seconds": 19.9,
+    "state": "done",
+    "tries": 1
+   },
+   "3": {
+    "seconds": 14.8,
+    "state": "done",
+    "tries": 1
+   },
+   "4": {
+    "seconds": 15.3,
+    "state": "done",
+    "tries": 1
+   },
+   "5": {
+    "seconds": 14.7,
+    "state": "done",
+    "tries": 1
+   },
+   "0": {
+    "seconds": 12.7,
+    "state": "done",
+    "tries": 1
+   }
+  },
+  "wins": {
+   "2": -86.17718999999995,
+   "1": -47.04113,
+   "3": 5.155609999999999,
+   "4": 3.78658,
+   "5": 5.3527299999999975,
+   "0": 8.77713
   },
   "files": {
-   "after-br6--answer.jsonl": 848,
-   "after-br6.json": 53,
+   "after-br6-0--answer.jsonl": 671,
+   "after-br6-0.json": 52,
+   "after-br6-1--answer.jsonl": 676,
+   "after-br6-1.json": 52,
+   "after-br6-2--answer.jsonl": 691,
+   "after-br6-2.json": 52,
+   "after-br6-3--answer.jsonl": 691,
+   "after-br6-3.json": 52,
+   "after-br6-4--answer.jsonl": 671,
+   "after-br6-4.json": 52,
+   "after-br6-5--answer.jsonl": 696,
+   "after-br6-5.json": 52,
    "after-job.json": 145
   }
  },
  "page": [
   "# The rented job long-tree-holes",
   "",
-  "## br6: done after 3 minutes",
+  "## br6-2: done after 0 minutes",
   "",
-  "BR6 against four-flopturn in its own tree, exactly as the exam would have done it. It needs the machine alone.",
+  "BR6 in one seat, the big blind, against the new file in the other five, in the file's own tree. It needs the machine alone.",
   "",
-  "**No hole: BR6 wins -21.87 more from the new file than from R+, and 5 are allowed.**",
+  "BR6 in this seat wins -86.18 ± 5.16 from the new file, and won -30.5 from `five` (4,755,000 iterations, 0 minutes).",
   "",
-  "BR6 wins -20.69 ± 1.68 from the new file in its own tree, a copy for every line, +1.18 ± 0.46 from R+ in R+'s and +5.55 ± 0.54 from `five` in its own (bb/100 of play money, 14,265,451 iterations, 3 minutes, 2 GB at most). The bar is on the figures as they are, errors not counted, as in every exam.",
+  "",
+  "## br6-1: done after 0 minutes",
+  "",
+  "BR6 in one seat, the small blind, against the new file in the other five, in the file's own tree. It needs the machine alone.",
+  "",
+  "BR6 in this seat wins -47.04 ± 3.94 from the new file, and won -13.2 from `five` (4,755,000 iterations, 0 minutes).",
+  "",
+  "",
+  "## br6-3: done after 0 minutes",
+  "",
+  "BR6 in one seat, first to act, against the new file in the other five, in the file's own tree. It needs the machine alone.",
+  "",
+  "BR6 in this seat wins +5.16 ± 1.42 from the new file, and won +11.3 from `five` (4,755,000 iterations, 0 minutes).",
+  "",
+  "",
+  "## br6-4: done after 0 minutes",
+  "",
+  "BR6 in one seat, second, against the new file in the other five, in the file's own tree. It needs the machine alone.",
+  "",
+  "BR6 in this seat wins +3.79 ± 1.59 from the new file, and won +15.7 from `five` (4,755,000 iterations, 0 minutes).",
+  "",
+  "",
+  "## br6-5: done after 0 minutes",
+  "",
+  "BR6 in one seat, third, against the new file in the other five, in the file's own tree. It needs the machine alone.",
+  "",
+  "BR6 in this seat wins +5.35 ± 2.22 from the new file, and won +20.2 from `five` (4,755,000 iterations, 0 minutes).",
+  "",
+  "",
+  "## br6-0: done after 0 minutes",
+  "",
+  "BR6 in one seat, the button, against the new file in the other five, in the file's own tree. It needs the machine alone.",
+  "",
+  "BR6 in this seat wins +8.78 ± 2.70 from the new file, and won +29.7 from `five` (4,755,000 iterations, 0 minutes).",
+  "",
+  "### The six seats together",
+  "",
+  "**No hole: BR6 wins -19.54 more from the new file than from R+, and 5 are allowed.**",
+  "",
+  "The mean of the six seats: BR6 wins -18.36 ± 1.28 from the new file in its own tree, a copy for every line, +1.18 ± 0.46 from R+ in R+'s and +5.55 ± 0.54 from `five` in its own (bb/100 of play money, 28,530,000 iterations, 1 GB at most). The bar is on the figures as they are, errors not counted, as in every exam.",
   "",
   "**But BR6 loses to it, and whoever plays the file's own moves against the file wins 0.** So BR6 has learned too little here, or something is wrong, and `No hole` can't be believed yet. The manager looks first.",
   "",
-  "By BR6's seat, from the new file and (from `five`): the button +5.2 (+29.7), the small blind -48.8 (-13.2), the big blind -92.2 (-30.5), first to act +3.2 (+11.3), second +5.0 (+15.7), third +3.1 (+20.2).",
+  "**How fast it goes:** 6 of 6 seats took 2 minutes, 0.01 times what was planned. All six are through.",
   ""
  ],
- "machine 3, too little left under its cap": {
-  "br6": {
-   "state": "no time",
-   "tries": 0,
-   "why": "163 minutes are left under the cap, and it needs 174"
+ "machine 3, too little left for the two longest seats": {
+  "seats": {
+   "2": {
+    "state": "no time",
+    "tries": 0,
+    "why": "39 minutes are left under the cap, and it needs 53"
+   },
+   "1": {
+    "state": "no time",
+    "tries": 0,
+    "why": "39 minutes are left under the cap, and it needs 51"
+   },
+   "3": {
+    "seconds": 15.0,
+    "state": "done",
+    "tries": 1
+   },
+   "4": {
+    "seconds": 14.3,
+    "state": "done",
+    "tries": 1
+   },
+   "5": {
+    "seconds": 13.9,
+    "state": "done",
+    "tries": 1
+   },
+   "0": {
+    "seconds": 12.3,
+    "state": "done",
+    "tries": 1
+   }
   },
-  "the run": "done"
+  "page": [
+   "### The six seats together",
+   "",
+   "**NO ANSWER YET: BR6 hasn't played the big blind, the small blind.** The rule is about the mean of all six seats, and the seats are far apart, so the ones that are there say nothing by themselves.",
+   "",
+   "**How fast it goes:** 4 of 6 seats took 1 minutes, 0.01 times what was planned. The other 2 should take about 1 minutes more."
+  ]
  }
 }
