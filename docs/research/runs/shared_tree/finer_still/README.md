@@ -92,7 +92,7 @@ python3 $J/finer_still.py read ~/finer-still-1/rows/rows      # the reading, onc
 | The machine and its disk gone after set 5 | Programs, tables and strangers were made again, sets 1 to 5 stayed, only set 6 was played |
 | The real card tables, a set with 20,000 deals a table | Whole, 3.3 GB of memory. The tables of `k200`, `flopturn` and the strangers have the sums of the earlier tests |
 | `settings` and `ready` with an invented owner's folder | Ready: c4a-highcpu-8, Spot, $4.00 |
-| The outside bot's step | Started by the script, the card groups came. Then the download site answered "too many requests" (429, 13:35 UTC), and the program waits and tries again by itself. **So the whole step is not yet seen here.** `get.sh` itself has made the same file on several free machines. If it fails on the rented one, the sets play the other two strangers |
+| The outside bot's step, with the real download | The right file by its sha256, in 53 minutes (13:33 to 14:26 UTC). The download site refused 13 times ("too many requests"), and the program went on by itself. Then a practice set with the bot and the real card tables: all ten tables, no illegal move, 3.3 GB of memory |
 | The reader | On made-up rows it finds the known gains and gives the rule's answers (`tools/exam/tests/test_finer_still.py`) |
 
 **Not tried:** the real machine. Its cores are Arm and ours aren't. If a card table came out different there, the job would stop at once, about 30 minutes and 15 cents in.
