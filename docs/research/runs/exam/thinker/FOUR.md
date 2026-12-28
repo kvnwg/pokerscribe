@@ -1,6 +1,6 @@
 # The exam of `four-flopturn` with council, thinking and guess
 
-**Status: 28 December 2026, 14:10 UTC: ready to play, but for three things: the switch (G or GO), the reviewer's word and the trial's seconds. It plays on one rented machine, about 6 hours and $8.71, never above $10.00. No counted hand is played.**
+**Status: 28 December 2026, 16:10 UTC: ready to play, but for two things: the switch (G or GO) and the trial's seconds. The reviewer's three faults are answered. It plays on one rented machine, about 6 hours and $8.71, never above $10.00. No counted hand is played.**
 
 **Like you're five.** Our best bot got a new brain file that practised four times as long and sorts cards more finely. By itself the new file already beat the old one. Now the whole bot sits the exam: new file, council, thinking, and one or two small new habits. If it beats today's best bot and breaks nothing, it can become our best bot.
 
@@ -59,14 +59,15 @@ One c4a machine with 64 cores, Spot, plays all parts from one queue: 16 workers 
 
 **The owner's yes** is written down in the manager's record (`docs/research/MANAGER.md`, 28 December, 12:00 UTC) and quoted in the plan. It ends at midnight UTC. After that `lab.py` refuses this plan's $10.00.
 
-**If the cap comes before the end,** free machines play what is missing, with the same engine and settings: `rented/play.py missing FOLDER` names the parts and sessions as `kit/kit.sh` takes them. `kit/four.sh` would play the whole exam on twelve free machines in 11.3 hours, if nothing can be rented (`kit/deal_four.py` prints who plays what).
+**If the cap comes before the end,** free machines play what is missing, from **exactly the launched commit**, or the reader refuses all rows. `EXAM=FOUR python3 rented/play.py missing FOLDER` prints the commit and the commands. `kit/four.sh` would play the whole exam on twelve free machines in 11.3 hours, if nothing can be rented (`kit/deal_four.py` prints who plays what).
 
 ## Checked before the start
 
 - **The job in miniature, here, on practice seeds:** all 21 parts that need only our own two files. It was stopped after three pieces, lost everything but what would be in the bucket, and went on with the rest. Every row is the same to the last digit as the kit's own, and so are the sessions played twice. Not tried here: the two strangers and the outside bot. The trial on 8 cores does that.
 - **The switch's other place (G)** and the counted way of playing were tried, too, on practice seeds.
+- **An independent reading** ([`results/FOUR/review/README.md`](results/FOUR/review/README.md), 14:15 UTC): nothing makes the verdict wrong. Its three faults are mended or, for the last one, written down below: the repeats no longer come last, leftovers are played from the launched commit, and the reading needs the fifth exam's raw rows.
 - **Today's engine plays `five` as it did in its exam:** 22 counted sessions of seven kinds once more, every row the same to the last digit but the clocks.
 - **`five`'s page** comes out of the changed program the same to the letter.
 - **A second program** (`results/FOUR/second.py`), written before a hand is played, comes to the same figures on made-up rows.
 
-**After it:** the rented page and the check for holes go into the settings, one line and one commit each, before the one reading. Seeds: 1,320,161 to 1,320,200 for the deals, weak players 1,316,736 and 1,316,737.
+**After it:** the fifth exam's `raw.tar.xz` has to lie in `../fifth/results/` first (it comes through the manager; without it the reading can't begin). Then the rented page and the check for holes go into the settings, one line and one commit each, before the one reading. Seeds: 1,320,161 to 1,320,200 for the deals, weak players 1,316,736 and 1,316,737.

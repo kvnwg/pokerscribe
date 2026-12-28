@@ -17,8 +17,8 @@ with 64 cores. The lab job (`../../../lab_machine/`) rents it, brings the files,
 - **One queue of small pieces.** Every part is cut into pieces of about 12 minutes. 16 workers with 4 cores each take the next piece when they are done, so no core waits for the slowest part.
 - **Every finished piece goes to the bucket at once.** A Spot stop costs at most the pieces that were being played, about 12 minutes. The next machine plays only what isn't there.
 - **The order: what is hardest to play elsewhere comes first.** If the cap comes before the end, free machines play the rest (`../kit/four.sh`). They hardly ever have the second stranger and the outside
-  bot, so those parts come first. The parts that need only the new file come late, and the one that decides nothing comes last.
-- **The outside bot's file** (28.3 GB) comes from its public page while the programs are built. One worker makes the small form from it, and the others play on. If it doesn't come, its parts are missing and all
+  bot, so those parts come first. The parts that need only the new file come late. The one that decides nothing (`tiny`) comes last. The sessions that are played twice come before the checks: without them there is no verdict, and on another kind of processor they might differ in the last digit.
+- **The outside bot's file** (28.3 GB) comes from its public page while the programs are built. If it takes longer than that, all cores wait for it (2.5 cents a minute). One worker makes the small form from it, and the others play on. If it doesn't come, its parts are missing and all
   others are played.
 - **The same sessions twice** (`again-...`) go to two different workers.
 - **Nothing here looks into a row.** The rows come home as they are, and are read once, when all of them are there.
@@ -27,7 +27,7 @@ with 64 cores. The lab job (`../../../lab_machine/`) rents it, brings the files,
 
 - The job holds every script, the engine and every file against its checksum. The kit does it once more for the files and card tables.
 - There is no git on the machine. So `lab.py` writes the launched commit and its engine's hash into the job, and the kit puts them beside the rows, as it does at home. Free machines that play a
-  leftover part must run the same engine and the same settings, or the reader refuses to mix them.
+  leftover part must play from **exactly the launched commit**, or the reader refuses all rows. `play.py missing` prints it.
 - `lab.py ready` asks `play.py closed`: while the word G or GO is still open, or if the checkout's engine isn't the one that was tried, nothing is launched.
 
 ## This job is an exam, and may do two things that no other lab job may

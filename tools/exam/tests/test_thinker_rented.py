@@ -106,13 +106,21 @@ def test_only_what_is_missing_is_played_after_a_stop(kit):
     assert sorted(x for x in kit.order if x != "small") == [("bot-1", 2), ("five-1", 0), ("small-1", 4)] and there(kit) == ALL
 
 
-def test_what_is_missing_is_told_as_the_free_machines_take_it(kit, tmp_path):
+def test_what_is_missing_is_told_as_the_free_machines_take_it(kit, tmp_path, monkeypatch):
     R.play(kit, {}, ["*"])
     assert R.missing(kit, {}, str(tmp_path / "rows")) == "nothing is missing"
     for a in (0, 4, 6):
         os.remove(R.archive_of(kit, "five-1", a))
     os.remove(R.archive_of(kit, "tiny", 0))
-    assert R.missing(kit, {}, str(tmp_path / "rows")).split("\n") == ['PART="five-1" SHARE=0-1', 'PART="five-1" SHARE=4-7', 'PART="tiny" SHARE=0-1']
+    monkeypatch.setenv("EXAM", "X")
+    at, *said = R.missing(kit, {}, str(tmp_path / "rows")).split("\n")
+    assert "git checkout -q c " in at      # the commit that stands beside the rows that are there
+    assert said == [f'EXAM=X PART="{p}" SHARE={x} bash docs/research/runs/exam/thinker/kit/kit.sh' for p, x in (("five-1", "0-1"), ("five-1", "4-7"), ("tiny", "0-1"))]
+    with open(os.path.join(kit.rows_at(), "bot-1.json"), "w") as f:
+        f.write('{"commit": "d"}')
+    R.put_away(kit, "bot-1", 0, 2)
+    with pytest.raises(SystemExit, match="from 2 commits"):
+        R.missing(kit, {}, str(tmp_path / "rows"))
 
 
 def test_the_same_sessions_go_to_another_worker_the_second_time(kit):
@@ -185,6 +193,8 @@ def test_the_plans_ask_for_what_the_exam_needs(plan, practice, monkeypatch):
         assert p["env"]["PRACTICE"] == "1" and p["cap"] <= 0.5
         assert {K.parts(cfg)[x]["kind"] for x in asked} == {x["kind"] for x in K.parts(cfg).values()}
     else:
+        # Without the repeats there is no verdict, and on another kind of processor they might differ in the last digit: an early cap must not take them first.
+        assert asked[-1] == "tiny" and max(asked.index(x) for x in asked if x.startswith("again-")) < min(asked.index(x) for x in asked if x.startswith("check-"))
         assert set(asked) == set(K.parts(cfg)) and "PRACTICE" not in p["env"] and p["cap"] == p["the owner's yes"]["dollars"] == 10.0
         rest = next(s for s in p["steps"] if s["name"] == "rest")
         assert rest["run"] == next(s for s in p["steps"] if s["name"] == "play")["run"] and rest["env"] == {"WITHOUT": "bot"}
