@@ -1,12 +1,14 @@
 # Independent reading of `four-flopturn`'s exam
 
-**28 December 2026, 13:42 UTC. I found nothing that would make the verdict wrong. Three faults are left. Two only bite if the cap comes early, the third is a file that must be brought home before the reading. The rented job's own trial hasn't come back yet, so this page isn't final.**
+**28 December 2026, 14:15 UTC. I found nothing that makes the verdict wrong. Three faults are left. Mend number 2 before the launch (one line in the plan), number 1 before a free machine plays anything, number 3 before the reading. This covers the author's push "READY TO PLAY" (`e612bf3b7`). The trial on 8 cores hasn't come back, so nobody has yet seen the two strangers and the outside bot in this job.**
 
 **Like you're five.** I checked the exam's ruler with bots whose strength I made up myself. The ruler said the right thing every time. It also stayed silent whenever a page was missing. What is left are three small holes in the plan for bad luck.
 
-I read the programs at commit `475430740`, not only the pages. Nothing here cost money.
+I read the programs, not only the pages. Nothing here cost money.
 
 ## Faults, worst first
+
+**How likely an early cap is:** the job expects 345 minutes, and the cap leaves 381. So 36 minutes are to spare. One Spot stop costs about 20 (the lost pieces, a new machine, the outside bot's file once more; my estimate). Two stops, or cores 12% slower than planned, and the cap comes before the end.
 
 **1. If the cap comes early and free machines finish the exam, the reader refuses all rows.**
 - Where: `kit/kit.py:403` writes the commit beside every row, and `kit/kit.py:565` wants it to be the same everywhere. `FOUR.md:62` says "the same engine and settings", and that isn't enough.
@@ -16,7 +18,7 @@ I read the programs at commit `475430740`, not only the pages. Nothing here cost
 **2. The two parts that repeat a few sessions come last, and without them there is no verdict.**
 - Where: `rented/plan.json:20` and `:21`, the end of the line: `tiny:10 again-five-1:10 again-formula-1:10`. `rented/README.md:20` says that the part which decides nothing comes last. That is `tiny`, and it isn't last.
 - What goes wrong: a cap that comes a few minutes early takes `again-...` first. Without `again-five-1` the page says "No verdict"; without `tiny` it gives its verdict (both tried). Played later on a free machine, the repeats would be Intel or AMD against Arm. One different last digit stops the reading (`kit/kit.py:504` and the check of the repeats).
-- Mend: put both `again` words before `check-bad:10`, in both steps. They take about 15 minutes of 4 cores.
+- Mend: put both `again` words before `check-bad:10`, in both steps. They take about 15 minutes of 4 cores. I tried this change in a copy: the author's tests still pass.
 
 **3. The one reading needs the fifth exam's `raw.tar.xz`, and it is on no branch.**
 - Where: `kit/new_file.py:116` opens it, by the line "rented" in the settings. Main has that exam's `reading.txt` and `RESULTS.md`, not the raw rows.
@@ -47,10 +49,16 @@ I read the programs at commit `475430740`, not only the pages. Nothing here cost
 | 4. Files, card tables, word, cap | **Right** in the plan | Checksums compared with the settings. `lab.py` refuses to launch while the word is open. I tried it |
 | 4. The queue | **Nothing lost, nothing twice** | All 34 parts, 401 pieces, every session once. 25 runs in which every tenth piece fails, 10 in which one fails twice, one without the outside bot's file |
 | 4. A stop in the middle | **Goes on rightly** | Small files of my own, a folder without git: killed hard after 7 pieces, then a "new machine" with only the finished archives |
-| 4. The same rows as the kit | **To the last digit,** 18 sessions of 9 kinds | The rented form (4 workers with 1 thread, stopped once) against `kit.py` with 4 threads |
+| 4. The same rows as the kit | **To the last digit,** 20 sessions of 10 kinds | The rented form (4 workers with 1 thread, stopped once) against `kit.py` with 4 threads |
+| 4. The launch | **Refused while the switch is open, and after midnight UTC. Allowed** after `close GO` and after `close G`, and then it plays counted hands | Both tried in a throwaway copy, with the plan as it is now |
 | 4. Judging seeds | **Only for this plan,** and only the two it names | `lab.py` read. The author's 43 tests of the job pass here |
 | 5. Seeds never used before | **Yes** | `seeds.json`, and a search through all branches |
 
 **Not done:** the author's practice digits played again. They need the files `four-flopturn` and `five`, which aren't on this machine. I checked the practice rows' form instead: right settings, right engine, right files, nothing odd, and both repeats the same. My own miniature ran on small files that I trained here, so its figures say nothing about strength.
 
-**Still to come:** the trial on 8 cores (speed, the outside bot's file, Arm against Intel), and whatever the author pushes under READY TO PLAY.
+## What the trial has to show before the launch
+
+- All its parts are there, also those with `second`, `small` and `bot`, and `again-...` are the same.
+- A rented core does at least 1.45 times what a free one does. The plan counts on 1.6, and below about 1.43 the cap comes before the end even without a stop. If the sizes are cut because of it, that has to happen before the first counted hand, and from the seconds alone.
+- How long the outside bot's file takes to come.
+- Its rows of `five-1`, `formula-1`, `fcpa6` and `wide-t` against the author's practice rows (`kit/rows-practice-FOUR`): the same to the last digit or not. If not, no session may be played on both kinds of machine.
