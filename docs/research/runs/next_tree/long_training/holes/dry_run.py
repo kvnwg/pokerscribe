@@ -7,10 +7,10 @@ supervisor. The engine is built from HEAD as the machine does it. What stands in
 
 - the new file: SMALL.bps, the lab's finer file of the small tree, with the big training's unit and floor written into its header (``deeper``);
 - the card tables: the real finer ones in FOLDER, held against their real sums;
-- the bucket: a local folder. The machine: this container. Rounds and hands: a thousandth, and 3 GB of memory asked for.
+- the bucket: a local folder. The machine: this container. Rounds a five-hundredth, hands a fortieth, and 3 GB of memory asked for.
 
-Machine 1 is stopped in the middle of BR6 as Google stops a Spot machine. Machine 2 starts with an empty disk and plays it all once more. Machine 3 has too little left under
-its cap, and must not start it. Nothing here says how strong or how fast anything is. Writes ``report.json`` in DIR and prints it. DIR: a new folder with 10 GB free."""
+BR6 plays its six seats one after the other. Machine 1 is stopped in the middle of the third as Google stops a Spot machine. Machine 2 starts with an empty disk, keeps the two that
+are there and plays the other four. Machine 3 has too little left under its cap for the two longest seats, and must not start them. Nothing here says how strong or how fast anything is. Writes ``report.json`` in DIR and prints it. DIR: a new folder with 10 GB free."""
 import argparse
 import importlib.util
 import json
@@ -24,7 +24,7 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 RUNS = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
 SEED = "1320109"        # of the longer training's own range, for its dry runs
-SMALLER = {"--iterations": "14265451", "--linear": "475515,7132726", "--seed": SEED, "--value-seed": SEED, "--value-hands": "400000"}
+SMALLER = {"--iterations": "4755000", "--linear": "158500,2377500", "--seed": SEED, "--value-seed": SEED, "--value-hands": "100000"}
 UNIT = [(b'"compact_scale":100.0,"regret_floor":-3100000.0,', b'"compact_scale":25.0,"regret_floor":-80000000.0,')]     # as long as before, so nothing else in the file moves
 
 
@@ -94,60 +94,77 @@ class DryRun(base.DryRun):
         cfg["cards"] = {cards: {**x, "dir": os.path.abspath(self.a.cards)}}        # with the real sums
         cfg["engine"] = {**cfg["engine"], "path": self.src, "digest": base.tree_digest(self.src)["digest"]}
         cfg["cargo"] = {"path": base.CARGO, "env": base.RUST}
-        s, = cfg["steps"]
-        self.report["the command"] = " ".join(s["runs"][0]["cmd"])
-        s["runs"][0]["cmd"], s["gb"] = base.rows(s["runs"][0]["cmd"], **SMALLER), 3.0
+        self.report["the first seat's command"] = " ".join(cfg["steps"][0]["runs"][0]["cmd"])
+        for s in cfg["steps"]:
+            s["runs"][0]["cmd"], s["gb"] = base.rows(s["runs"][0]["cmd"], **SMALLER), 3.0
         S.check_config(cfg)
         path = os.path.join(self.root, "config.json")
         with open(path, "w", encoding="utf-8") as out:
             json.dump(cfg, out, indent=1)
         return path
 
-    def state(self) -> dict:
-        return json.loads(self.read("after-br6.json")) if "after-br6.json" in self.kept() else {}
+    def states(self) -> dict:
+        """How each seat's step stands in the bucket, in the order in which they play."""
+        kept = self.kept()
+        return {k: json.loads(self.read(f"after-br6-{k}.json")) if f"after-br6-{k}.json" in kept else {} for k in kit.ORDER}
+
+    def answers(self) -> dict:
+        return {n: self.read(n) for n in self.kept() if n.endswith("--answer.jsonl")}
+
+    def page(self, name: str) -> list:
+        got = os.path.join(self.root, name)
+        os.makedirs(got)
+        for n in self.kept():
+            shutil.copy(self.store.url(base.ARTIFACTS + n), got)
+        return prepare.result(got).splitlines()
 
     def playing(self) -> bool:
         return bool(subprocess.run(["pgrep", "-f", f"^{self.root}.* respond --strategy"], capture_output=True).stdout)
 
     def go(self) -> None:
         cfg, t0 = self.config(), time.time()
+        first, second, third, *others = kit.ORDER
         p = self.machine("machine-1", cfg)
 
         def going() -> bool:
             assert p.poll() is None, "machine 1 stopped by itself: see its log"
-            return self.state().get("state") == "started" and self.playing()
-        base.wait_for(going, 3600, "BR6 is playing", poll=0.2)
-        time.sleep(15)
+            return self.states()[third].get("state") == "started" and self.playing()
+        base.wait_for(going, 3600, "BR6 plays its third seat", poll=0.2)
+        time.sleep(4)
         assert self.playing(), "it was over before it could be stopped"
         os.killpg(p.pid, signal.SIGTERM)
         assert p.wait(timeout=300) == 0 and base.read_json(self.store, base.STATE) is None, "a stopped machine must not end the run"
-        assert self.state()["state"] == "stopped" and not self.playing() and not [n for n in self.kept() if n.startswith("after-br6--")], self.kept()
-        self.report["machine 1, stopped"] = {"seconds": round(time.time() - t0), "br6": self.state()}
+        one, had = self.states(), self.answers()
+        assert [one[k].get("state") for k in kit.ORDER] == ["done", "done", "stopped", None, None, None] and len(had) == 2 and not self.playing(), one
+        page = "\n".join(self.page("got-1"))
+        assert "NO ANSWER YET: BR6 hasn't played " + ", ".join(kit.SEATS[k] for k in kit.ORDER[2:]) in page and "2 of 6 seats took" in page and "No hole" not in page
+        self.report["machine 1, stopped in the third seat"] = {"seconds": round(time.time() - t0), "seats": one, "page": page.splitlines()[-16:]}
         shutil.rmtree(os.path.join(self.run, "machine-1", "checkpoints"))
 
         t0 = time.time()
         p = self.machine("machine-2", cfg)
         assert p.wait(timeout=2 * 3600) == 0 and (base.read_json(self.store, base.STATE) or {}).get("state") == "done", base.read_json(self.store, base.STATE)
-        assert os.path.exists(os.path.join(self.run, "machine-2.deleted")) and self.state()["state"] == "done"
-        kept, got = self.kept(), os.path.join(self.root, "got")
+        kept, two, now = self.kept(), self.states(), self.answers()
+        assert os.path.exists(os.path.join(self.run, "machine-2.deleted")) and {x["state"] for x in two.values()} == {"done"}, two
+        assert len(now) == 6 and all(now[n] == x for n, x in had.items()) and [two[k] for k in (first, second)] == [one[k] for k in (first, second)], "a seat that was there was played again"
         assert not [n for n in kept if n.endswith(".bps")], "BR6's own answer stays on the machine"
-        os.makedirs(got)
-        for n in kept:
-            shutil.copy(self.store.url(base.ARTIFACTS + n), got)
-        row = json.loads(self.read("after-br6--answer.jsonl").strip().splitlines()[-1])
-        assert (row["iterations"], row["seat"], row["value"]["hands"]) == (int(SMALLER["--iterations"]), None, int(SMALLER["--value-hands"])) and str(row["seed"]) == SEED
-        self.report["machine 2, from the beginning"] = {"seconds": round(time.time() - t0), "br6": self.state(), "answer": row, "files": kept}
-        self.report["page"] = prepare.result(got).splitlines()
+        rows = {k: json.loads(now[f"after-br6-{k}--answer.jsonl"].strip().splitlines()[-1]) for k in kit.ORDER}
+        assert all((x["seat"], x["iterations"], x["value"]["hands"], str(x["seed"])) == (k, int(SMALLER["--iterations"]), int(SMALLER["--value-hands"]), SEED) for k, x in rows.items())
+        page = self.page("got-2")
+        assert not [x for x in page if "NO ANSWER" in x] and [x for x in page if "The mean of the six seats" in x]
+        self.report["machine 2, the other four"] = {"seconds": round(time.time() - t0), "seats": two, "wins": {k: x["value"]["bb_per_100"] for k, x in rows.items()}, "files": kept}
+        self.report["page"] = page
 
-        shutil.rmtree(os.path.join(self.bucket, base.RUN))        # a new run, whose cap leaves less than BR6 needs
+        shutil.rmtree(os.path.join(self.bucket, base.RUN))        # a new run, whose cap leaves 40 minutes: less than each of the blinds needs, enough for any other seat
         with open(os.path.join(self.folder, prepare.EXAMPLE), encoding="utf-8") as f:
             text = f.read()
         with open(os.path.join(self.folder, prepare.EXAMPLE), "w", encoding="utf-8") as f:
-            f.write(text.replace("BUDGET_USD=10.50", "BUDGET_USD=7.00"))
+            f.write(text.replace("BUDGET_USD=10.50", f"BUDGET_USD={55 * kit.HOUR / 60:.2f}"))
         p = self.machine("machine-3", cfg)
-        p.wait(timeout=1800)
-        assert self.state()["state"] == "no time" and self.state()["tries"] == 0, self.state()
-        self.report["machine 3, too little left under its cap"] = {"br6": self.state(), "the run": (base.read_json(self.store, base.STATE) or {}).get("state")}
+        assert p.wait(timeout=1800) == 0
+        three, page = self.states(), "\n".join(self.page("got-3"))
+        assert [three[k]["state"] for k in kit.ORDER] == ["no time", "no time", "done", "done", "done", "done"] and "NO ANSWER YET: BR6 hasn't played the big blind, the small blind.**" in page, three
+        self.report["machine 3, too little left for the two longest seats"] = {"seats": three, "page": page.splitlines()[-5:]}
 
 
 def main() -> int:

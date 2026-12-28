@@ -56,9 +56,14 @@ def settings(price: str) -> str:
 # --- after a passed exam: the check for holes (holes/PLAN.md) ------------------------------------------------------
 
 HOLES = os.path.join(HERE, "holes", "steps.json")
-FIVE = 77.4                 # minutes that `five`'s check took from its first command to its answer (../../exam/fourth/results/br6/after-br6.json)
-SLOWER = 1.1                # and this file's a round: 23.3 billion numbers are further apart in memory than 12.1 (holes/PLAN.md, "Time")
-START, HOUR = 17, 2.33      # minutes until the first command, and dollars an hour with the disk and the address
+SEATS = ("the button", "the small blind", "the big blind", "first to act", "second", "third")       # as `--seat` counts them
+ORDER = (2, 1, 3, 4, 5, 0)                              # the longest first, so that what is left under the cap at the end still holds a short one
+SHARE = (0.72, 1.31, 1.38, 0.92, 0.87, 0.80)            # of the time, by seat: the game states a round in the lab's small tree (holes/PLAN.md, "Time")
+FIVE = 4574.8 / 60                                      # minutes that BR6 trained against `five`, all six seats (../../exam/fourth/results/br6/)
+EACH = 2.3                                              # minutes a seat for loading the file and for its answer
+PLANNED, SURE, MOST = 1.3, 1.5, 2.0                     # what finer cards cost a round: expected (the training itself: 1.28 to 1.35), at least there before a seat starts, and its end
+START, HOUR, HANDS = 17, 1.79, 4000000                  # minutes until the first command, dollars an hour with the disk and the address, hands that value a seat
+PLACES = (808508, 3075824, 7895630, 16948770)           # `five`'s decision points by street, a copy for every line (../one_tree/counts.txt)
 
 
 def one_tree():
@@ -68,9 +73,28 @@ def one_tree():
     return m
 
 
+def most_gb(size: int, numbers: int, places: int) -> float:
+    """More than one seat can ever have in memory (holes/PLAN.md, "Memory"): the file twice, the card tables, the whole answer with a weight for each place, and what BR6 keeps of
+    the places that it met, here a fortieth of them all at 65 bytes each."""
+    return (2 * size + 0.16e9 + 2 * numbers + 8 * places + 65 * places / 40) / 1e9
+
+
+def seat(whole: dict, k: int, longer_by: float, gb: float) -> dict:
+    """The one step of `five`'s check, asked in one seat: a sixth of the rounds, and the discounts at the same share of them."""
+    cmd = list(whole["runs"][0]["cmd"])
+    at = {x: cmd.index(x) + 1 for x in ("--iterations", "--linear", "--value-hands")}
+    every, until = (int(x) for x in cmd[at["--linear"]].split(","))
+    # 15 discounts, as R+ and `five` had. The end is a whole number of them: rounded by itself it can fall one round short of the last.
+    cmd[at["--iterations"]], cmd[at["--linear"]], cmd[at["--value-hands"]] = str(round(int(cmd[at["--iterations"]]) / 6)), f"{round(every / 6)},{round(until / every) * round(every / 6)}", str(HANDS)
+    cmd[cmd.index("--iterations"):cmd.index("--iterations")] = ["--seat", str(k)]
+    takes = [math.ceil(FIVE * longer_by * slower * SHARE[k] / 6 + EACH) for slower in (PLANNED, SURE, MOST)]
+    return {**whole, "name": f"br6-{k}", "about": f"BR6 in one seat, {SEATS[k]}, against the new file in the other five, in the file's own tree. It needs the machine alone",
+            **dict(zip(("expects", "minutes", "limit"), takes)), "gb": gb, "runs": [{"to": "answer.jsonl", "cmd": cmd}]}
+
+
 def holes(folder: str, passed: str = "") -> str:
-    """The steps of the check for holes. Name, bytes and sha256 come from the training's own record, and have to be the file that sat the exam; the card tables from the row
-    in form.json; the seed is that exam's own for its attackers. Then the command is ``five``'s, for a file with more numbers (../one_tree/prepare.py)."""
+    """The steps of the check for holes, one for each seat. Name, bytes and sha256 come from the training's own record, and have to be the file that sat the exam; the card
+    tables from the row in form.json; the seed is that exam's own for its attackers. Then the command is ``five``'s, for a file with more numbers (../one_tree/prepare.py)."""
     if not passed.strip():
         raise SystemExit("NOTHING WRITTEN: this check comes after a passed exam only. The words say where its yes stands. Stop")
     with open(os.path.join(os.path.expanduser(folder), "s1b-bp2-summary.json"), encoding="utf-8") as f:
@@ -82,15 +106,16 @@ def holes(folder: str, passed: str = "") -> str:
         raise SystemExit(f"NOTHING WRITTEN: {file['file']} in that record isn't the file `{name}` on the exam's page ({os.path.relpath(exams.NEW_FILE, kit.ROOT)}). Stop")
     of = one_tree()
     job = of.holes(name, file, cfg["seeds"]["attack"], row["cards"])
-    numbers = finer.count(of.EXACT_BY_STREET, own["groups"])
-    longer_by = numbers / (finer.count(of.EXACT_BY_STREET, [200, 200, 200]))
+    numbers, places, fives = finer.count(of.EXACT_BY_STREET, own["groups"]), finer.count(PLACES, own["groups"]), finer.count(of.EXACT_BY_STREET, (200, 200, 200))
     job.update({"about": f"Written by ../prepare.py holes from the training's own record, after the exam's yes: {passed.strip()}. BR6 against the new file in that file's own tree, "
-                         "a job of ../../../exam/after/prepare.py (PLAN.md).", "start": START, "an hour": HOUR})
+                         "seat by seat, a job of ../../../exam/after/prepare.py (PLAN.md).", "start": START, "an hour": HOUR})
     job["files"][name]["run"] = RUN
-    expects = math.ceil(FIVE * longer_by * SLOWER)
-    job["steps"][0].update({"expects": expects, "minutes": expects + 10})
+    whole, = job["steps"]
+    rounds, gb = whole["runs"][0]["cmd"][9], math.ceil(most_gb(file["bytes"], numbers, places))
+    job["steps"] = [seat(whole, k, numbers / fives, gb) for k in ORDER]
     kit.write(HOLES, job)
-    return f"wrote {os.path.relpath(HOLES, kit.ROOT)}: {name}, {file['file']}, {file['bytes']:,} bytes, {own['folder']}, {job['steps'][0]['runs'][0]['cmd'][9]} rounds for {numbers:,} numbers, seed {cfg['seeds']['attack']}"
+    return (f"wrote {os.path.relpath(HOLES, kit.ROOT)}: {name}, {file['file']}, {file['bytes']:,} bytes, {own['folder']}, {rounds} rounds for {numbers:,} numbers, a sixth in each of six seats, "
+            f"seed {cfg['seeds']['attack']}")
 
 
 if __name__ == "__main__":

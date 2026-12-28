@@ -148,11 +148,11 @@ def after(tmp_path, monkeypatch):
     return P
 
 
-def test_the_check_for_holes_asks_what_the_exam_asks_about_the_file_that_sat_it(after, tmp_path, monkeypatch):
+def test_the_check_for_holes_asks_what_the_exam_asks_in_each_seat_about_the_file_that_sat_it(after, tmp_path):
     assert "23,308,017,345 numbers" in after.holes(str(tmp_path), "a page")
     with open(tmp_path / "holes" / "steps.json", encoding="utf-8") as f:
         job = json.load(f)
-    cfg, (s,) = after.exams.two_councils(), job["steps"]
+    cfg, steps = after.exams.two_councils(), job["steps"]
     assert job["files"] == {"four-flopturn": {"run": "long-tree-1", **FILE, "cards": "k200-flopturn"}} and "a page" in job["about"]
     # The command is the one that the exam's own code would give, with as many more rounds as there are more numbers, each street by its own groups.
     J1 = after.one_tree().exam
@@ -162,43 +162,76 @@ def test_the_check_for_holes_asks_what_the_exam_asks_about_the_file_that_sat_it(
         exam.respond(name, 2 * 23308017345 / 5881958696)
     w = exam.where(name)
     fill = {"{program:blueprint}": "/bin/blueprint", "{file:%s}" % name: w["path"], "{cards:%s}" % name: w["cards"], "{scratch}/answer.bps": os.path.join(exam.work, "answer.bps"), "{threads}": "64"}
-    cmd = s["runs"][0]["cmd"]
-    assert [fill.get(x, x) for x in cmd] == said["cmd"] and w["cards"].endswith("k200-flopturn") and cmd[cmd.index("--seed") + 1] == str(cfg["seeds"]["attack"])
+    # And here it is cut in six: every seat once, a sixth of the rounds, the discounts at a sixth of theirs, 4 million hands. Nothing else differs.
+    whole, seats = said["cmd"], []
+    at = {x: whole.index(x) + 1 for x in ("--iterations", "--linear", "--value-hands", "--seed", "--value-seed")}
+    rounds, linear = int(whole[at["--iterations"]]), [int(x) for x in whole[at["--linear"]].split(",")]
+    for s in steps:
+        cmd = [fill.get(x, x) for x in s["runs"][0]["cmd"]]
+        i = cmd.index("--seat")
+        seats.append(int(cmd[i + 1]))
+        del cmd[i:i + 2]
+        assert s["name"] == f"br6-{seats[-1]}" and len(cmd) == len(whole) and all(a == b for n, (a, b) in enumerate(zip(cmd, whole)) if n not in (at["--iterations"], at["--linear"], at["--value-hands"]))
+        mine, its = int(cmd[at["--iterations"]]), [int(x) for x in cmd[at["--linear"]].split(",")]
+        assert abs(6 * mine - rounds) <= 3 and all(abs(6 * a - b) <= 45 for a, b in zip(its, linear)) and its[1] == 15 * its[0] < mine and cmd[at["--value-hands"]] == "4000000"
+        assert cmd[at["--seed"]] == cmd[at["--value-seed"]] == str(cfg["seeds"]["attack"])
+    assert sorted(seats) == [0, 1, 2, 3, 4, 5] and w["cards"].endswith("k200-flopturn")
     # As many rounds for each number as `five` got, to half a percent.
     with open(os.path.join(kit.RUNS, "next_tree", "one_tree", "holes", "steps.json"), encoding="utf-8") as f:
         fives = json.load(f)["steps"][0]
-    rounds = [int(x["runs"][0]["cmd"][9]) for x in (s, fives)]
-    assert abs(rounds[0] / 23308017345 / (rounds[1] / 12135781745) - 1) < 0.005 and {k: s[k] for k in ("build", "whole", "on")} == {k: fives[k] for k in ("build", "whole", "on")}
+    assert abs(rounds / 23308017345 / (int(fives["runs"][0]["cmd"][9]) / 12135781745) - 1) < 0.005 and all(s[k] == fives[k] for s in steps for k in ("build", "whole", "on"))
 
 
-def test_the_check_for_holes_is_a_whole_job_that_fits_its_cap(after, tmp_path):
+@pytest.fixture
+def job(after, tmp_path):
     after.holes(str(tmp_path), "a page")
     P = load("holes_prepare", "exam", "after", "prepare.py")
     P.job(str(tmp_path / "holes"))
     (tmp_path / "mac").mkdir()
     (tmp_path / "mac" / P.OLD).write_text("PROJECT=p\nBUCKET=bucket-b\nSERVICE_ACCOUNT=a@b\n")
-    assert P.settings(str(tmp_path / "mac")) == "ready: br6" and "together about 184 minutes and $7.15, cap $10.50" in P.price()
-    s = cloud.load(str(tmp_path / "mac" / "cloud-long-tree-holes.env"), environ={}, require_file=True)
-    assert s.problems(for_launch=False) == [] and (s.RUN_NAME, s.MACHINE_TYPE, float(s.BUDGET_USD), s.TERMINATION_ACTION) == ("long-tree-holes", "c4a-highmem-64", 10.5, "DELETE")
-    assert s.values["REUSE_ARTIFACTS"] == [f"long-tree-1:{FILE['file']}"] and s.values["TRAINER_FILES"] == ["~/abstraction/k200-flopturn"]
+    assert P.settings(str(tmp_path / "mac")) == "ready: br6-2, br6-1, br6-3, br6-4, br6-5, br6-0"
     with open(tmp_path / "mac" / "long-tree-holes.json", encoding="utf-8") as f:
-        cfg = json.load(f)
+        return P, json.load(f), cloud.load(str(tmp_path / "mac" / "cloud-long-tree-holes.env"), environ={}, require_file=True)
+
+
+def test_the_check_for_holes_is_a_whole_job_that_fits_its_machine_and_its_cap(after, job):
+    P, cfg, s = job
+    assert "together about 227 minutes and $6.77, cap $10.50" in P.price()
+    assert s.problems(for_launch=False) == [] and (s.RUN_NAME, s.MACHINE_TYPE, float(s.BUDGET_USD), s.TERMINATION_ACTION) == ("long-tree-holes", "c4a-standard-64", 10.5, "DELETE")
+    assert s.values["REUSE_ARTIFACTS"] == [f"long-tree-1:{FILE['file']}"] and s.values["TRAINER_FILES"] == ["~/abstraction/k200-flopturn"]
     assert cfg["cards"]["k200-flopturn"]["files"] == finer.SUMS["flopturn"] and cfg["files"]["four-flopturn"]["sha256"] == FILE["sha256"]
-    # Memory: all that BR6 can ever touch, 8 bytes a number, 8 for each of its places (one for two numbers), the file twice, and its answer.
-    step, numbers = cfg["steps"][0], 23308017345
-    most = (8 + 3.8 + 2) * numbers + 2 * FILE["bytes"] + 0.16e9
-    assert 353e9 < most < 360e9 <= float(s.TRAINER_MEMORY_GB) * 1e9 < 512 * 2 ** 30 * 0.97 and 270 < step["gb"] < 360
-    # Disk: the file, the answer, and 42 GB for the system and the builds, as with `five`.
-    assert FILE["bytes"] + 2 * numbers + 42e9 < 0.75e9 * int(s.DISK_SIZE_GB) and s.disk_needed_gb() <= int(s.DISK_SIZE_GB)
-    # Time: from the first start everything up to the step's own end fits under the cap, and after a stop it starts again only if the whole of it still fits.
-    buys = 60 * float(s.BUDGET_USD) / s.price_per_hour - int(s.BUDGET_MARGIN_MINUTES)
-    assert abs(s.price_per_hour - after.HOUR) < 0.01 and after.START + step["limit"] + 3 <= buys and step["expects"] < step["minutes"] < step["limit"]
-    assert 60 <= buys - after.START - step["minutes"] <= 70        # an hour in which a Spot stop can be repaired
-    (tmp_path / "after-br6.json").write_text(json.dumps({"state": "done", "tries": 1, "seconds": 9000}))
-    for won, word in ((6.18, "No hole"), (6.19, "A HOLE"), (-1.1, "But BR6 loses to it")):
-        (tmp_path / "after-br6--answer.jsonl").write_text(json.dumps({"iterations": 14265000000, "train_seconds": 9000.0, "value": {"bb_per_100": won, "std_err": 0.5, "by_seat": [(i, 1.0, 5) for i in range(6)]}}))
-        page = P.result(str(tmp_path))
-        assert word in page and ("But BR6 loses" in page) == (won < 0) and "+5.55 ± 0.54 from `five`" in page and "the button +0.0 (+29.7)" in page
+    # Memory: the same reckoning is over what BR6 really took from `five` and from `big-tree`, all six seats at once (their rows; 65 bytes for each place that it met).
+    for size, numbers, places, met, took in ((10993913278, 12135782574, 5720682652, 426352576, 116833542144), (16501669795, 8250834877, 8250834877 / 2.12, 238e6, 78309269504)):
+        assert took < 1e9 * after.most_gb(size, numbers, places) - 65 * places / 40 + 65 * met < 1.25 * took
+    gb = {x["gb"] for x in cfg["steps"]}
+    assert gb == {185} and 185 < float(s.TRAINER_MEMORY_GB) < 256 * 1.073741824 * 0.75        # a quarter of the machine stays free
+    # Disk: the file, one answer, and 42 GB for the system and the builds, as with `five`.
+    assert FILE["bytes"] + 2 * 23308017345 + 42e9 < 0.75e9 * int(s.DISK_SIZE_GB) and s.disk_needed_gb() <= int(s.DISK_SIZE_GB)
+    # Time: even if every seat takes all that it may, the run ends under its cap. One Spot stop at the worst moment fits at 1.5 times `five`'s time a round, two at 1.3.
+    buys, steps = 60 * float(s.BUDGET_USD) / s.price_per_hour - int(s.BUDGET_MARGIN_MINUTES), cfg["steps"]
+    once = {k: after.START + sum(x[k] for x in steps) + 3 for k in ("expects", "minutes", "limit")}
+    assert abs(s.price_per_hour - after.HOUR) < 0.01 and once["limit"] <= buys and all(x["expects"] < x["minutes"] < x["limit"] for x in steps)
+    lost = {k: after.START + max(x[k] for x in steps) for k in ("expects", "minutes")}
+    assert once["minutes"] + lost["minutes"] <= buys and once["expects"] + 1.7 * lost["expects"] <= buys
+
+
+def test_the_page_gives_no_answer_before_all_six_seats(after, job, tmp_path):
+    P = job[0]
+
+    def play(k, won, minutes=30.0, **more):
+        (tmp_path / f"after-br6-{k}.json").write_text(json.dumps({"state": "done", "tries": 1, "seconds": 60 * minutes}))
+        x = {"seat": k, "strategy": "/x/new.bps", "seed": 7, "iterations": 2377577118, "train_seconds": 60 * minutes, "prepare_seconds": 0.0, "value": {"bb_per_100": won, "std_err": 0.6}, **more}
+        (tmp_path / f"after-br6-{k}--answer.jsonl").write_text(json.dumps(x))
+        return P.result(str(tmp_path))
+    first = play(2, -30.0, 90.0)
+    assert "NO ANSWER YET: BR6 hasn't played the small blind, first to act, second, third, the button" in first and "1 of 6 seats took 90 minutes, 1." in first and "hole:" not in first.lower().replace("no answer", "")
+    for k, won in ((1, -14.0), (3, 11.0), (4, 15.0), (5, 20.0)):
+        assert "hasn't played" in play(k, won) and "No hole" not in P.result(str(tmp_path))
+    for won, word in ((6 * 6.18 - 2, "No hole"), (6 * 6.19 - 2, "A HOLE"), (-20.0, "But BR6 loses to it")):      # the other five add up to 2
+        page = play(0, won)
+        assert word in page and ("But BR6 loses" in page) == (won < 0) and "+5.55 ± 0.54 from `five`" in page and "± 0.24" in page and "NO ANSWER" not in page and page.count("The mean of the six seats") == 1
+    with pytest.raises(AssertionError):
+        load("holes_readers", "next_tree", "long_training", "holes", "readers.py").rows(str(tmp_path)) if play(0, 1.0, seed=8) else None
 
 
 def test_no_check_for_holes_without_a_passed_exam_or_for_another_file(after, tmp_path):
