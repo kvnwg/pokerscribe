@@ -73,7 +73,7 @@ The job stops by itself if one of these fails:
 | The outside bot | 0.35 | 0.3 to 0.4 |
 | Weak tables together | 1.0 | 0.8 to 1.1 |
 
-The lower figures come from the real rows of 26 December, the upper ones from small files, whose mixes are far wilder than a real file's. A few very large hands make most of the error, so a few hundred practice hands can't say it better. The 90 minutes that were wished for would give errors about a quarter larger. This plan takes the 2.5 hours instead.
+The lower figures come from the real rows of 26 December and a guess for the two files' difference, the upper ones from small files, whose mixes are far wilder than a real file's. A few very large hands make most of the error, so a few hundred practice hands can't say it better. The 90 minutes that were wished for would give errors about a quarter larger. This plan takes the 2.5 hours instead.
 
 ## What is saved, and what it may cost
 
@@ -81,7 +81,7 @@ The lower figures come from the real rows of 26 December, the upper ones from sm
 | --- | --- | --- |
 | No mend against very big raises before the flop, on either side, as in tonight's exam | Our bot with its mend may play up to about 0.7 less at weak tables (measured for `five`'s mend, 0.71 ± 0.16). It isn't in these figures | Each file's mend has its own test |
 | Small pots only now and then. The council then takes part of its notes from hands played without thinking | The exam allows a tilt of up to 0.75 at `learned` for this (its rule 14c) | Not here. It is the exam's own way, so the two fit |
-| Half the wished exactness is guessed from small files | The errors may come out larger | The reading prints them |
+| The errors above are partly guessed from small files | They may come out larger | The reading prints them |
 | `outside` isn't practised on the machine before it counts | A fault shows only in the reading | `odd` and the chips; its practice passed here with a small stand-in |
 
 ## What was checked here, at $0
@@ -91,12 +91,12 @@ All on small files of our own (3 million rounds, 5 and 10 card groups) and on pr
 | Check | What it showed |
 | --- | --- |
 | The yardstick's code came over from its own branch, which was never merged | Its own tests: 6 of 6 |
-| Today's engine against the engine of 26 December, the same yardstick and the same old thinking bot | Every number that both finished is the same to the last digit: 2 each where they meet both ways, 1 among five files, 1 at `formula`. **On the full `big-tree` file it isn't checked yet**, the file isn't here. The job does that first and stops if it fails |
+| Today's engine against the engine of 26 December, the same yardstick and the same old thinking bot | Every number that both finished is the same to the last digit: 2 each where one sits among five of the other, 1 among five files, 1 at `formula`. **On the full `big-tree` file it isn't checked yet**, the file isn't here. The job does that first and stops if it fails |
 | One bot among five of another, now also on two different files and with a council that keeps notes | The count and the plain chips agree on small games, and among five of itself a bot wins nothing: 38 of 38 tests of `forks` pass |
 | The twin | Where ours sits among yardsticks it takes about 30% off the error, at the outside bot's table about 10%. Where the yardstick sits among five of ours it takes nothing off on small files, and does no harm |
 | The programs | 13 of 13 tests: the names, the seeds, a stop in the middle, nothing played twice, made-up rows with a known answer are read right |
 | `lab.py price` | 143 minutes, $3.61, inside the cap |
-| `lab.py try`, the whole job in small | TRY_HERE |
+| `lab.py try`, the whole job in small | Every step ran and passed (13:31 to 13:36 UTC). The check and the step `outside` played. `faces` and `weak` found their practice hands already there from the check and played nothing again, as they should. The last step read the practice, not a verdict: that part is tried on made-up rows only. All 12 rows, `odd` 0 everywhere, the chips near the count. An earlier try ran out of memory here with ten rows at once; the check now plays them one after the other |
 
 ## The launch
 
