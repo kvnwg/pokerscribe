@@ -24,3 +24,8 @@
 2026-12-28T13:22:27Z formula: sessions 408 to 431
 2026-12-28T13:33:09Z formula: sessions 432 to 455
 2026-12-28T13:44:09Z formula: sessions 456 to 479
+2026-12-28T13:55:59Z formula: sessions 480 to 503
+2026-12-28T14:08:36Z formula: sessions 504 to 527
+2026-12-28T14:20:56Z formula: sessions 528 to 551
+2026-12-28T14:33:25Z formula: sessions 552 to 575
+2026-12-28T14:44:33Z formula: sessions 576 to 599
