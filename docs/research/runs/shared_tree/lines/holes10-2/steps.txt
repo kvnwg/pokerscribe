@@ -12,3 +12,4 @@
 2026-12-27T23:48:33Z seat 4 against flopturn-100 done, 213420752 rounds
 2026-12-28T00:08:47Z seat 2 against k200-25 done, 181152355 rounds
 2026-12-28T00:39:58Z seat 2 against flopturn-100 done, 213420752 rounds
+2026-12-28T00:40:01Z set 2, ten times the rounds: finished
