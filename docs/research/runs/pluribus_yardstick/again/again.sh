@@ -5,14 +5,14 @@
 #   check    the yardstick is the old one: practice hands of 26 December (../programs/d_practice.txt) on the full file; then a few practice hands of every row that needs no outside bot
 #   play ROW [ROW ...]      counted hands (play.py)
 #   read     the one reading (read.py), into reading.txt. It says nothing while a planned row is missing whole
-# OUT, T: from the job. NAMES= a folder with four-flopturn, five and big-tree as NAME.bps and NAME.cards. BOT= the outside bot. PRACTICE=1: only practice seeds.
+# OUT, T: from the job. NAMES= a folder with four-flopturn and big-tree-small as NAME.bps and NAME.cards. BOT= the outside bot. PRACTICE=1: only practice seeds.
 set -uo pipefail
 HERE=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$HERE/../../../../.." && pwd)
 OUT=${OUT:?}; NAMES=${NAMES:?}; T=${T:-$(nproc)}; export OUT T; mkdir -p "$OUT"
 W=${W:-$OUT/target/again}; mkdir -p "$W"      # beside the rows, never kept
 BIN=${BIN:-$ROOT/engine/target/release}; export FORKS=$BIN/examples/forks PYTHONDONTWRITEBYTECODE=1
 FT=${FLOPTURN:-$W/cards/k200-flopturn}
-export FOUR="$NAMES/four-flopturn.bps?tables=$FT" FIVE="$NAMES/five.bps?tables=$NAMES/five.cards" BIG="$NAMES/big-tree-small.bps?tables=$NAMES/big-tree-small.cards"
+export FOUR="$NAMES/four-flopturn.bps?tables=$FT" BIG="$NAMES/big-tree-small.bps?tables=$NAMES/big-tree-small.cards"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$OUT/steps.txt"; }
 
 case ${1:?a step} in
@@ -34,7 +34,9 @@ P
       N=4 OUT=$P/old T=$T BIG="blueprint:$NAMES/big-tree-small.bps?tables=$NAMES/big-tree-small.cards&read=never-all-in+near-all-in&map=1" bash "$HERE/../programs/d.sh" practice
       python3 "$HERE/read.py" --old "$P/old" | tee "$P/old.txt" || bad="$bad the old digits"
     fi
-    PRACTICE=1 COUNT=${COUNT:-$T} HANDS=${HANDS:-20} python3 "$HERE/play.py" ours-among-yards yard-among-ours formula amateur learned || bad="$bad playing"
+    for row in ours-among-yards yard-among-ours formula amateur learned; do      # one after the other: a row and its twin
+      PRACTICE=1 COUNT=${COUNT:-$T} HANDS=${HANDS:-20} python3 "$HERE/play.py" "$row-files" "$row" || bad="$bad $row"
+    done
     python3 "$HERE/read.py" --practice "$OUT" | tee "$P/practice.txt" || bad="$bad practice"
     [ -z "$bad" ] && say "CHECK PASSED" || { say "CHECK FAILED:$bad"; exit 1; };;
   play) shift; exec python3 "$HERE/play.py" "$@";;

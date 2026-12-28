@@ -4,6 +4,9 @@
     python3 read.py --practice OUT      whether practice hands are in order: never who won
     python3 read.py --old FOLDER        the practice hands of 26 December (../programs/d.sh practice) against ../programs/d_practice.txt
 
+A row and its cheap twin (table.py): what the bots win = what the files alone win, from all the twin's numbers, + the rest, from the row's own numbers less the same numbers of the twin.
+The sum has the same mean as the row alone, only less luck. A twin that is shorter than its row isn't used, and the page says so.
+
 bb/100 with one standard error; the unit is a table number. A row that the clock cut is read up to its first missing number: later ones that happen to be there were the quick ones."""
 import glob
 import json
@@ -17,7 +20,7 @@ sys.path.insert(0, HERE)
 import table as T
 
 CLEAR, FAR, LEAST = 2.8, 3.0, 0.5      # "ahead" or "behind" from here on; the chips and the forks may lie so many errors apart; a row with less than this share of its hands isn't read
-CALLED = {"ours": "our new bot", "best": "today's best", "yard": "the yardstick"}
+CALLED = {"ours": "our new bot", "yard": "the yardstick", "plain-four": "the new file alone", "plain-big": "the yardstick's file alone"}
 
 
 def mean(x):
@@ -46,6 +49,16 @@ def wins(r, arm, name):
     return r["arms"][arm]["ways"][2 if T.ROWS[name]["ways"].endswith("all") else 1] / r["hands"]
 
 
+def with_twin(row, files):
+    """The mean of a row with its twin. ``row`` and ``files`` begin with the same number; the error counts what each number adds to the sum, so numbers that stand in both are no trouble."""
+    if len(files) < len(row):
+        return mean(row)
+    n, m = len(row), len(files)
+    rest, alone = sum(x - f for x, f in zip(row, files)) / n, sum(files) / m
+    adds = [(x - f - rest) / n + (f - alone) / m for x, f in zip(row, files)] + [(f - alone) / m for f in files[n:]]
+    return rest + alone, math.sqrt(sum(a * a for a in adds) * n / (n - 1)) if n > 1 else math.inf
+
+
 def word(m, e):
     if abs(m) >= CLEAR * e:
         return "**AHEAD**" if m > 0 else "**BEHIND**"
@@ -67,16 +80,17 @@ def reading(out):
     said, rows, short, faults = [], {}, [], []
     for name, x in T.ROWS.items():
         got = unbroken(name, load(os.path.join(out, "rows"), name))
-        if len(got) < LEAST * x["count"]:
+        if name in T.TWINS and len(got) < LEAST * x["count"]:
             short.append(f"{name}: {len(got)} of {x['count']} numbers")
         rows[name] = got
-    if any(s.startswith(("ours-among-yards", "yard-among-ours", "outside")) for s in short):
+    if any(s.startswith(("ours-among-yards:", "yard-among-ours:", "outside:")) for s in short):
         raise SystemExit("nothing is read: " + "; ".join(short))
-    lacks = [n for n in T.WEAK if any(s.startswith(n) for s in short)]
+    unused = [t for n, t in T.TWINS.items() if len(rows[t]) < len(rows[n])]
+    lacks = [n for n in T.WEAK if any(s.startswith(n + ":") for s in short)]
     value = {}
     said.append("| Row | Hands | Bot | Over the plain file, or won from the five | Preflop, flop, turn, river | Chips, errors away |\n| --- | --- | --- | --- | --- | --- |")
     for name, got in rows.items():
-        if name in lacks:
+        if name.removesuffix("-files") in lacks:
             continue
         for a, bot in enumerate(T.ROWS[name]["arms"]):
             value[name, bot] = [wins(r, a, name) for r in got]
@@ -85,8 +99,18 @@ def reading(out):
                 faults.append(f"{name}, {CALLED[bot]}: odd {odd}, the chips lie {far:+.1f} errors away")
             streets = ", ".join(f"{mean([r['arms'][a]['streets'][k] / r['hands'] for r in got])[0]:+.2f}" for k in range(4))
             said.append(f"| {name} | {len(got) * T.ROWS[name]['hands']:,} | {CALLED[bot]} | {fig(mean(value[name, bot]))} | {streets} | {far:+.1f} |")
-    minus = lambda name, a, b: mean([x - y for x, y in zip(value[name, a], value[name, b])])
-    (a, ea), (b, eb) = mean(value["ours-among-yards", "ours"]), mean(value["yard-among-ours", "yard"])
+
+    def files(name, bot):
+        """What the file under a bot wins alone in the row's twin; nothing where that is the row's own plain file."""
+        return value.get((T.TWINS[name], T.OF[bot])) or [0.0] * len(rows[T.TWINS[name]])
+
+    def alone(name, a):
+        return with_twin(value[name, a], files(name, a))
+
+    def minus(name, a, b):
+        return with_twin([x - y for x, y in zip(value[name, a], value[name, b])], [x - y for x, y in zip(files(name, a), files(name, b))])
+
+    (a, ea), (b, eb) = alone("ours-among-yards", "ours"), alone("yard-among-ours", "yard")
     lines = [("1. Face to face: half of (what ours wins alone among five yardsticks, less what one yardstick wins among five of ours)", ((a - b) / 2, math.hypot(ea, eb) / 2)),
              ("2. Among five of the outside bot, on the same hands", minus("outside", "ours", "yard"))]
     kinds = [k for k in T.WEAK if k not in lacks]
@@ -95,9 +119,8 @@ def reading(out):
         lines.append((f"3. Weak tables, the mean of {', '.join(kinds)}, on the same hands", pooled("ours", "yard")))
     said.append("\n## The rule: our new bot minus the yardstick\n\n| Question | bb/100 | The word |\n| --- | --- | --- |")
     said += [f"| {q} | {fig(f)} | {word(*f)} |" for q, f in lines]
-    beside = [("Today's best minus the yardstick, outside bot", minus("outside", "best", "yard")), ("Our new bot minus today's best, outside bot", minus("outside", "ours", "best"))]
+    beside = [("What our new bot wins alone among five yardsticks", (a, ea)), ("What one yardstick wins among five of ours", (b, eb))]
     if kinds:
-        beside += [("Today's best minus the yardstick, weak tables", pooled("best", "yard")), ("Our new bot minus today's best, weak tables", pooled("ours", "best"))]
         beside += [(f"Our new bot minus the yardstick, {k}", minus(k, "ours", "yard")) for k in kinds]
     said.append("\n## Beside it, no rule\n\n| | bb/100 |\n| --- | --- |")
     said += [f"| {q} | {fig(f)} |" for q, f in beside]
@@ -109,6 +132,7 @@ def reading(out):
     head = ["# The yardstick again: the reading\n"]
     head += ["**LOOK AT THE INSTRUMENT FIRST:** " + "; ".join(faults) + "\n"] if faults else ["The instrument held: `odd` is 0 everywhere, and the plain chips lie within 3 errors of the forks.\n"]
     head += ["**Not read, too short:** " + "; ".join(short) + "\n"] if short else []
+    head += ["**Twins not used, too short:** " + ", ".join(unused) + "\n"] if unused else []
     return "\n".join(head + said)
 
 
@@ -143,6 +167,11 @@ def practice(out):
             for j in range(i):
                 d = mean([wins(r, j, name) - wins(r, i, name) for r in got])[1]
                 print(f"   {x['arms'][j]} beside {a}: spread {d * math.sqrt(len(got) * hands) / 100:.2f}")
+        twin = load(os.path.join(out, "practice"), T.TWINS.get(name, "-"))
+        for a, bot in enumerate(x["arms"]) if len(twin) > 1 else ():
+            if T.OF[bot] in (own := T.ROWS[T.TWINS[name]]["arms"]):
+                both = [(wins(r, a, name), wins(twin[r["number"]], own.index(T.OF[bot]), T.TWINS[name])) for r in got if r["number"] in twin]
+                print(f"   {bot} less its file in the twin: spread {mean([p - q for p, q in both])[1] * math.sqrt(len(both) * hands) / 100:.2f}")
         print(f"   {sum(r['seconds'] for r in got) / len(got) / hands:.2f} core seconds a hand in all, the slowest number {max(r['seconds'] for r in got):.0f} s")
     print("PRACTICE PASSED" if good else "PRACTICE FAILED")
     return good

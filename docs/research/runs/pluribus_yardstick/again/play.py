@@ -1,6 +1,6 @@
 """Plays rows of table.py: python3 play.py ROW [ROW ...]   (the names in table.py). Standard library only.
 
-    FORKS= the program, OUT= the folder of the rows, T= threads, FOUR=, FIVE=, BIG= the files as FILE?tables=DIR, BOT= the outside bot's name
+    FORKS= the program, OUT= the folder of the rows, T= threads, FOUR=, BIG= the files as FILE?tables=DIR, BOT= the outside bot's name
     PRACTICE=1: a practice seed and other people, COUNT= numbers a row (4), HANDS= hands in each (the row's own)
 
 The rows given play at once. The first one goes before the others (nice), so the later ones only take the cores that it leaves: no core waits at a row's end. A table number is one
@@ -47,8 +47,9 @@ class Row:
         first, count, seed, hands = x.get("first", 0), x["count"], x["seed"], x["hands"]
         if PRACTICE:
             first, count = T.PRACTICE_FIRST if "players" in x else 0, int(os.environ.get("COUNT", 4))
-            seed, hands = T.PRACTICE + list(T.ROWS).index(name) % 5, int(os.environ.get("HANDS", hands))
-        here = {n: bots.name(n, FILES) for n in {*x["arms"], x["plain"], *(n for n in ("yard", "ours") if f"{{{n}}}" in x["table"])}}
+            seed, hands = T.PRACTICE + list(T.TWINS).index(name.removesuffix("-files")) % 5, int(os.environ.get("HANDS", hands))
+        here = {n: bots.name(n, FILES) for n in {*x["arms"], x["plain"], *(n for n in bots.OF if f"{{{n}}}" in x["table"])}}
+        arms = [("free:" if n.startswith("plain-") else "") + here[n] for n in x["arms"]]      # another file plays otherwise before the flop too
         seat = x["table"].replace("{BOT}", os.environ.get("BOT", "")).format(**here)
         self.folder = os.path.join(OUT, "practice" if PRACTICE else "rows")
         os.makedirs(self.folder, exist_ok=True)
@@ -57,7 +58,7 @@ class Row:
         self.there = len(had)
         self.over = self.there >= count
         # What played the row: its finished numbers may only go on with the same.
-        page, told = os.path.join(self.folder, f"{name}.json"), {"seed": seed, "hands": hands, "table": seat, "arms": [here[a] for a in x["arms"]], "plain": here[x["plain"]], "pairs": T.PAIRS, "whole from": T.WHOLE_FROM}
+        page, told = os.path.join(self.folder, f"{name}.json"), {"seed": seed, "hands": hands, "table": seat, "arms": arms, "plain": here[x["plain"]], "pairs": T.PAIRS, "whole from": x["whole"]}
         if os.path.exists(page) and json.load(open(page)) != told:
             sys.exit(f"{page}: this row was begun with other bots. Nothing is mixed")
         with open(page + ".part", "w", encoding="utf-8") as f:
@@ -68,8 +69,8 @@ class Row:
         done = os.path.join(self.folder, f".{name}.done")
         with open(done, "w", encoding="utf-8") as f:
             f.writelines(json.dumps({"number": n}) + "\n" for n in had)
-        cmd = [FORKS, "--plain", here[x["plain"]], "--arms", ",".join(told["arms"]), "--table", seat, "--seed", seed, "--hands", hands, "--first", first, "--count", count, "--pairs", T.PAIRS,
-               "--whole-from", T.WHOLE_FROM, "--ways", x["ways"], "--threads", THREADS, "--done", done, "--each", "no", *(["--players", x["players"]] if "players" in x else [])]
+        cmd = [FORKS, "--plain", here[x["plain"]], "--arms", ",".join(arms), "--table", seat, "--seed", seed, "--hands", hands, "--first", first, "--count", count, "--pairs", T.PAIRS,
+               "--whole-from", x["whole"], "--ways", x["ways"], "--threads", THREADS, "--done", done, "--each", "no", *(["--players", x["players"]] if "players" in x else [])]
         self.err = open(os.path.join(self.folder, f".{name}.err"), "w+", encoding="utf-8")
         self.run = subprocess.Popen([str(c) for c in cmd], stdout=subprocess.PIPE, stderr=self.err, text=True, preexec_fn=lambda: os.nice(min(19, 7 * place)))
         self.lane = threading.Thread(target=self.listen, daemon=True)
@@ -130,6 +131,6 @@ def main(names):
 
 if __name__ == "__main__":
     PRACTICE, OUT, FORKS = bool(os.environ.get("PRACTICE")), os.environ["OUT"], os.environ["FORKS"]
-    THREADS, FILES = int(os.environ.get("T", 4)), {x: bots.split(os.environ[x]) for x in ("FOUR", "FIVE", "BIG")}
+    THREADS, FILES = int(os.environ.get("T", 4)), {x: bots.split(os.environ[x]) for x in ("FOUR", "BIG")}
     os.makedirs(OUT, exist_ok=True)
     sys.exit(main(sys.argv[1:]) if sys.argv[1:] else __doc__)

@@ -1,6 +1,7 @@
 """The yardstick again (docs/research/runs/pluribus_yardstick/again): the bots' names, the queue that plays the rows, and the one reading."""
 import importlib.util
 import json
+import math
 import os
 import random
 import re
@@ -13,7 +14,7 @@ import pytest
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "../../.."))
 JOB = os.path.join(ROOT, "docs/research/runs/pluribus_yardstick/again")
-FILES = {"FOUR": ("/x/four.bps", "/x/kf"), "FIVE": ("/x/five.bps", "/x/k"), "BIG": ("/x/big.bps", "/x/k")}
+FILES = {"FOUR": ("/x/four.bps", "/x/kf"), "BIG": ("/x/big.bps", "/x/k")}
 # A match program that writes made-up numbers: every arm wins what its place says, and every tenth number takes a while.
 TOY = """#!{python}
 import json, sys, time
@@ -50,11 +51,8 @@ def test_our_bot_is_the_exams_candidate_and_the_yardstick_is_the_old_one(monkeyp
     ours, word = bots.name("ours", FILES), cfg["searchers"][cfg["candidate"]]
     assert ours == (f"both:hands={word['guess']}:council:/x/four.bps?tables=/x/kf&read={cfg['read']}&map=1&{cfg['council']}"
                     f"|over:{word['search']}@blueprint:/x/four.bps?tables=/x/kf&read={cfg['read']}&map=1")
-    best = bots.name("best", FILES)
-    assert best == (f"both:council:/x/five.bps?tables=/x/k&read={cfg['read']}&map=1&{cfg['council']}"
-                    f"|over:{cfg['searchers']['D']['search']}@blueprint:/x/five.bps?tables=/x/k&read={cfg['read']}&map=1")
     assert bots.name("yard", FILES) == "free:yardstick:@blueprint:/x/big.bps?tables=/x/k&read=never-all-in+near-all-in&map=1"
-    assert ours.endswith("@" + bots.name("plain-four", FILES)) and best.endswith("@" + bots.name("plain-five", FILES))
+    assert ours.endswith("@" + bots.name("plain-four", FILES))
 
 
 def test_the_candidates_one_word_is_the_exams(monkeypatch, tmp_path):
@@ -70,7 +68,8 @@ def test_the_candidates_one_word_is_the_exams(monkeypatch, tmp_path):
 def test_the_seeds_are_the_registered_ones():
     page = open(os.path.join(ROOT, "docs/research/seeds.json")).read()
     first, last = map(int, re.search(r'"yardstick-again".*?"seeds": \[\s*(\d+),\s*(\d+)', page, re.S).groups())
-    seeds = [x["seed"] for x in T.ROWS.values()]
+    seeds = [T.ROWS[n]["seed"] for n in T.TWINS]      # a twin sits on its row's cards
+    assert all(T.ROWS[t]["seed"] == T.ROWS[n]["seed"] for n, t in T.TWINS.items())
     assert len(set(seeds)) == len(seeds) and all(first <= s < T.PRACTICE for s in seeds) and T.PRACTICE + 4 == last
     people = {x["players"] for x in T.ROWS.values() if "players" in x}
     assert all(1316601 <= p <= 1316700 for p in people)      # tuning, never the exam's judging ones
@@ -95,7 +94,7 @@ def test_two_rows_play_at_once_and_nothing_is_played_twice(toy, tmp_path):
     env = toy()
     assert play(env, "ours-among-yards", "outside").returncode == 0
     got = read.load(str(tmp_path / "out/practice"), "outside")
-    assert sorted(got) == list(range(30)) and len(got[0]["arms"]) == 3
+    assert sorted(got) == list(range(30)) and len(got[0]["arms"]) == 2
     files = sorted(os.listdir(tmp_path / "out/practice"))
     again = play(env, "ours-among-yards", "outside")
     assert again.returncode == 0 and "30 of 30" in again.stdout and files == sorted(os.listdir(tmp_path / "out/practice"))
@@ -124,17 +123,18 @@ def rows(folder, wins, share=1.0, gap=None, odd=0, spread=100.0):
         for i in range(round(share * x["count"])):
             if (name, i) == gap:
                 continue
-            luck, arms = rng.gauss(0, spread / x["hands"] ** 0.5), []
+            luck, arms = random.Random(f"{x['seed']} {i}").gauss(0, spread / x["hands"] ** 0.5), []      # of the file against the common one: the same in a row and in its twin
             for bot in x["arms"]:
-                v = (wins[name, bot] + luck) * x["hands"]
+                v = (wins[name, bot] + luck * (T.OF.get(bot, bot) != x["plain"])) * x["hands"]
                 arms.append({"chips": v + rng.gauss(0, 9 * x["hands"] ** 0.5), "ways": [0, v, v if x["ways"].endswith("all") else 0], "streets": [v, 0, 0, 0], "odd": odd, "thinking": 1, "pricing": 1})
             lines.append(json.dumps({"number": x.get("first", 0) + i, "hands": x["hands"], "seconds": 1, "arms": arms}) + "\n")
         for k in range(0, len(lines), 40):
             (folder / "rows" / f"{name}.{json.loads(lines[k])['number']}.jsonl").write_text("".join(lines[k:k + 40]))
 
 
-WINS = {**{(n, "ours"): 9.0 for n in ("outside", *T.WEAK)}, **{(n, "best"): 7.0 for n in ("outside", *T.WEAK)}, **{(n, "yard"): 3.0 for n in ("outside", *T.WEAK)},
-        ("ours-among-yards", "ours"): 5.0, ("yard-among-ours", "yard"): -5.0}
+WINS = {**{(n, "ours"): 9.0 for n in ("outside", *T.WEAK)}, **{(n, "yard"): 3.0 for n in ("outside", *T.WEAK)},
+        ("ours-among-yards", "ours"): 5.0, ("yard-among-ours", "yard"): -5.0,
+        **{(t, f): {"plain-four": 2.0, "plain-big": -2.0}[f] for t in T.TWINS.values() for f in T.ROWS[t]["arms"]}}
 
 
 def figure(text, starts):
@@ -148,12 +148,29 @@ def test_the_reading_finds_what_was_put_in(tmp_path):
     (m, e), line = figure(text, "1. Face to face")
     assert abs(m - 5.0) < 4 * e and "AHEAD" in line
     (m, e), line = figure(text, "2. Among five of the outside bot")
-    assert (m, e) == (6.0, 0.0) and "AHEAD" in line      # the same hands: their luck falls out
+    assert abs(m - 6.0) < 4 * e and "AHEAD" in line
+    (_, alone), _ = figure(text, "outside |")
+    assert e < 0.6 * alone      # the twin's many hands take most of the luck away
     (m, e), _ = figure(text, "3. Weak tables")
-    assert m == 6.0
+    assert abs(m - 6.0) < 4 * e
+    outside = figure(text, "2. Among five")[0]
     (m, e), _ = figure(text, "Among strong strangers")
-    assert m == pytest.approx(6.0 - 2.40) and e == pytest.approx(1.27)
+    assert m == pytest.approx(outside[0] - 2.40, abs=0.011) and e == pytest.approx(math.hypot(1.27, outside[1]), abs=0.011)
     assert "The instrument held" in text and "too short" not in text
+
+
+def test_the_twin_takes_luck_away_and_nothing_else():
+    rng, sums = random.Random(3), []
+    for _ in range(400):
+        files = [rng.gauss(1.0, 3.0) for _ in range(300)]
+        row = [f + rng.gauss(0.5, 1.0) for f in files[:50]]      # 1.5 a number
+        sums.append((*read.with_twin(row, files), *read.mean(row)))
+    of = lambda k: [s[k] for s in sums]
+    m, e = read.mean(of(0))
+    assert abs(m - 1.5) < 4 * e
+    assert e * 20 == pytest.approx(sum(of(1)) / 400, rel=0.12)      # the error it gives is the one it has
+    assert sum(of(1)) < 0.6 * sum(of(3))
+    assert read.with_twin(row, files[:49]) == read.mean(row)      # a twin shorter than its row isn't used
 
 
 def test_the_words_change_at_2_8_errors():

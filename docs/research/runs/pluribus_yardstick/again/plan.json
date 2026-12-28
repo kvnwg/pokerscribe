@@ -1,0 +1,33 @@
+{
+ "name": "yardstick-again-1",
+ "about": "Our new whole bot beside the yardstick, a bot by Pluribus's published recipe: face to face, among the outside bot and at three weak tables, by PLAN.md beside this file. It adopts nothing",
+ "cap": 4.50, "start": 10, "disk": 100,
+ "script": "docs/research/runs/pluribus_yardstick/again/again.sh",
+ "brings": [
+  "docs/research/runs/pluribus_yardstick/again",
+  "docs/research/runs/pluribus_yardstick/programs/match.sh", "docs/research/runs/pluribus_yardstick/programs/helper.sh", "docs/research/runs/pluribus_yardstick/programs/d.sh",
+  "docs/research/runs/pluribus_yardstick/programs/d_practice.txt", "docs/research/runs/pluribus_yardstick/programs/estimate.py",
+  "docs/research/runs/exam/thinker/kit/kit.py", "docs/research/runs/exam/thinker/kit/settings-FOUR.json"
+ ],
+ "files": ["big-tree-small", "four-flopturn", "b"],
+ "its own files": {
+  "four-flopturn": {"run": "long-tree-1", "file": "small-long-tree-3271000000.bps", "bytes": 1277286044, "sha256": "8fe20b00999dd0235ad81a3c37d8e41f8563e5831efa97cd3089cbf72e9b6ac1", "cards": "k200"}
+ },
+ "env": {"NAMES": "{names}"},
+ "keep": ["rows/*", "practice/*", "steps.txt", "reading.txt", "!*/.*", "!practice/old/*"],
+ "page": ["steps.txt", "practice/old.txt", "practice/practice.txt", "reading.txt"],
+ "steps": [
+  {"name": "build", "about": "The match program and the one that makes card tables", "run": "build", "files": [], "expects": 4, "limit": 12, "each machine": true, "if it fails": "stops the job"},
+  {"name": "cards", "about": "The finer card groups of four-flopturn, held against their sums", "run": "cards", "files": ["big-tree-small", "four-flopturn"], "expects": 4, "limit": 15, "each machine": true, "if it fails": "stops the job"},
+  {"name": "check", "about": "The yardstick plays the old digits of 26 December, and every row's practice is in order", "run": "check", "files": ["big-tree-small", "four-flopturn"], "expects": 5, "limit": 15, "if it fails": "stops the job"},
+  {"name": "faces", "about": "One of ours among five yardsticks, and one yardstick among five of ours", "run": "play ours-among-yards-files yard-among-ours-files ours-among-yards yard-among-ours", "files": ["big-tree-small", "four-flopturn"], "expects": 75, "limit": 90, "if it fails": "goes on"},
+  {"name": "outside", "about": "Our new bot and the yardstick among five of the outside bot, on the same hands", "run": "play outside-files outside", "env": {"BOT": "{agent:b}"}, "expects": 27, "limit": 35, "if it fails": "goes on"},
+  {"name": "weak", "about": "Both at the three weak kinds, in sessions of 300 hands", "run": "play formula-files amateur-files learned-files formula amateur learned", "files": ["big-tree-small", "four-flopturn"], "expects": 18, "limit": 25, "if it fails": "goes on"},
+  {"name": "read", "about": "The one reading, by the rule of PLAN.md", "run": "read", "files": [], "expects": 1, "limit": 5, "if it fails": "goes on"}
+ ],
+ "here": {
+  "files": {"big-tree-small": ["~/lab/B.bps", "~/lab/k10"], "four-flopturn": ["~/lab/G.bps", "~/lab/k5"]},
+  "env": {"FLOPTURN": "/root/lab/k5", "PRACTICE": "1", "SMALL": "1", "COUNT": "8", "HANDS": "4", "BOT": "blueprint:/root/lab/S.bps?tables=/root/lab/k10s&read=never-all-in+near-all-in&map=1"},
+  "slower": 4
+ }
+}

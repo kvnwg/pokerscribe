@@ -1,9 +1,9 @@
 """The bots of PLAN.md by their full names. Standard library only.
 
-    python3 bots.py ours|best|yard|plain-four|plain-five|plain-big       FOUR=, FIVE=, BIG=: the files, each FILE?tables=DIR
+    python3 bots.py ours|yard|plain-four|plain-big       FOUR=, BIG=: the files, each FILE?tables=DIR
 
-Ours and today's best are named by the program of the exam that judges them (../../exam/thinker/kit/kit.py), from that exam's own settings: the same words, and the same
-candidate (G or GO). So the two can't differ. The yardstick is YARD of ../programs/match.sh, read out of that file.
+Ours is named by the program of the exam that judges it (../../exam/thinker/kit/kit.py), from that exam's own settings: the same words, and the same candidate (G or GO).
+So the two can't differ. The yardstick is YARD of ../programs/match.sh, read out of that file.
 KIT=settings.json: another settings file (a try with another candidate)."""
 import importlib.util
 import os
@@ -12,7 +12,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 KIT = os.path.join(HERE, "../../exam/thinker/kit")
-OF = {"ours": "FOUR", "best": "FIVE", "plain-four": "FOUR", "plain-five": "FIVE", "yard": "BIG", "plain-big": "BIG"}
+OF = {"ours": "FOUR", "plain-four": "FOUR", "yard": "BIG", "plain-big": "BIG"}
 
 
 def kit():
@@ -38,11 +38,8 @@ def name(which, files):
     cfg = settings(k)
     if cfg.get("patch"):
         sys.exit("the exam's bots carry a mend now: this job doesn't bring one. Ask before the launch")
-    mine, best = cfg["file"], cfg["best"]["file"]
-    for n, (f, c) in ((mine, files["FOUR"]), (best, files["FIVE"])):
-        cfg["files"][n] = {**cfg["files"][n], "at": f, "cards": c}
-    parts = k.parts(cfg)
-    part = next(p for p in parts.values() if p["kind"] == "strong" and bool(p.get("best")) == (OF[which] == "FIVE"))
+    cfg["files"][cfg["file"]] = {**cfg["files"][cfg["file"]], "at": file, "cards": cards}
+    part = next(p for p in k.parts(cfg).values() if p["kind"] == "strong" and not p.get("best"))
     said = k.command(cfg, part, 0, 1, cfg["practice"], "forks", 1)
     if which.startswith("plain"):
         return said[said.index("--plain") + 1]
@@ -57,4 +54,4 @@ def split(text):
 if __name__ == "__main__":
     if len(sys.argv) != 2 or sys.argv[1] not in OF:
         sys.exit(__doc__)
-    print(name(sys.argv[1], {x: split(os.environ[x]) for x in ("FOUR", "FIVE", "BIG") if x in os.environ}))
+    print(name(sys.argv[1], {x: split(os.environ[x]) for x in ("FOUR", "BIG") if x in os.environ}))
