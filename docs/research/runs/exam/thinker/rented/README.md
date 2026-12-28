@@ -4,11 +4,11 @@
 
 **Read this first: the check for holes failed by a hair** (5.06 more, 5 allowed; read on 28 December 2026, 19:43 UTC). So by the exam's own rule its page will say "don't adopt", whatever the tables show. All other figures are still played and shown: whether the whole bot beats today's best is what the $8.71 buys. The owner decides whether that is worth it.
 
-The commit is `COMMIT`. The run is `exam-four`, its settings are `~/.config/pokerscribe/cloud-exam-four.env`, its folder at home is `~/exam-four`. Stop at anything unexpected.
+The commit is `b0f8a024ffc1346459f0fc3716ec062a0dd381e0`. The run is `exam-four`, its settings are `~/.config/pokerscribe/cloud-exam-four.env`, its folder at home is `~/exam-four`. Stop at anything unexpected.
 
 ```bash
 # 1. The code. Nothing may be listed after the switch.
-cd ~/pokerscribe && git -c gc.auto=0 -c maintenance.auto=false fetch origin claude/exam-thinker-1 && git switch --detach COMMIT && git status --short
+cd ~/pokerscribe && git -c gc.auto=0 -c maintenance.auto=false fetch origin claude/exam-thinker-1 && git switch --detach b0f8a024ffc1346459f0fc3716ec062a0dd381e0 && git status --short
 # 2. Price, settings, files. It ends with "files are there".
 cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/exam/thinker/rented price && python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/exam/thinker/rented settings && python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/exam/thinker/rented files
 # 3. The checks. Nothing else is running, "check" passes, and the dry run shows c4a-highcpu-64, Spot, $10.00.
