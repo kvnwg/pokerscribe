@@ -3,7 +3,7 @@
 **STATE: READ on 28 December 2026 at 19:43 UTC, once, by the manager: A HOLE, by a hair.** BR6 wins **6.24 ± 0.29** bb/100 from the new file in its own tree and 1.18 ± 0.46 from R+. That is **5.06 more, and 5 are allowed.** So by the rule below it doesn't pass, there is no second try on another seed, and the file doesn't become ours without the owner's word. (The figures as they stand on `claude/exam-thinker-1`, `runs/exam/thinker/FOUR.md`; the six seats' own rows aren't in the repository yet.)
 
 - **The rule stands as it was written:** the figures as they are, no errors counted. 0.06 over is over.
-- **Beside `five` it is +0.69 ± 0.61** (6.24 against 5.55). So nobody can say that it has a bigger hole than `five`, and nobody can say that it hasn't.
+- **Beside `five` it is +0.69 ± 0.62** (6.24 against 5.55). So nobody can say that it has a bigger hole than `five`, and nobody can say that it hasn't.
 - **Its true figure is rather a little higher than lower:** BR6 met each place 8% less often here, about 0.3 in the file's favour ("Time and price").
 - **The lab's word didn't carry over.** There BR6 won 3.26 ± 0.31 less from the finer file, here not less at all. The small tree has no shared lines, and this page had said that it doesn't replace the check. For the next file HELPS from that tree is no forecast of this check.
 
