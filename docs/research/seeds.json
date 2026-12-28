@@ -1445,6 +1445,14 @@
       "use": "Do finer cards or more practice open a hole? BR6 and LBR6-wide-T on the lab's small files (docs/research/runs/shared_tree/LONG.md, \"Holes and finer cards\", $0): 1,320,125 plus the set's number, 1,320,126 to 133, for BR6's training and its hands; the rest for wide-T and trials.",
       "registered_in": "docs/research/runs/shared_tree/LONG.md",
       "date": "2026-12-27"
+    },
+    {
+      "name": "exam-four-thinking",
+      "milestone": "later",
+      "seeds": [1320161, 1320200],
+      "use": "THE EXAM OF `four-flopturn` WITH COUNCIL, THINKING AND GUESS, judging (docs/research/runs/exam/thinker/FOUR.md, $0): the deals, one seed for each part. Its weak players are 1,316,736 (test 1) and 1,316,737 (test 2) of the range exam-judging, the next free ones. Nobody opens them before. The row beside the exam meets the folk's open people of 1,317,857 again.",
+      "registered_in": "docs/research/runs/exam/thinker/FOUR.md",
+      "date": "2026-12-28"
     }
   ]
 }

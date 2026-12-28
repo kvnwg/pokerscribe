@@ -110,11 +110,15 @@ def parts(cfg, small=None):
         sessions = cfg["sessions"]["again"]
         out["again-" + name] = {**out[name], "name": "again-" + name, "again": name, "sessions": min(small or sessions, sessions)}
     # A new file's exam (../FIVE.md): today's best stands on another file, and what thinking adds to that one is measured by itself, in the same seats on the same cards.
+    # ``hands``: a number for every table of the kind, or {table: number} where only some lack rows (../FOUR.md).
     for kind, hands in cfg.get("best", {}).get("hands", {}).items():
         for test in (1, 2):
-            for t in cfg["weak" if kind == "weak" else "strong"] if hands else ():
+            for t in cfg["weak" if kind == "weak" else "strong"]:
+                each = hands.get(t, 0) if isinstance(hands, dict) else hands
+                if not each:
+                    continue
                 of = out[("alone-" if kind == "alone" else "") + f"{t}-{test}"]
-                n = math.ceil(hands / cfg["session"]) * (2 if t == "amateur" else 1)
+                n = math.ceil(each / cfg["session"]) * (2 if t == "amateur" else 1)
                 out["best-" + of["name"]] = {**of, "name": "best-" + of["name"], "best": True, "first": False, "sessions": min(small, n) if small else n}
     return out
 
