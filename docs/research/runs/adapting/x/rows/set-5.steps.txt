@@ -4,3 +4,8 @@
 2026-12-28T10:02:22Z set 5 starts: 4 cores
 2026-12-28T10:02:22Z build the programs (minutes the first time, nothing the next)
 2026-12-28T10:03:07Z everything is here
+2026-12-28T10:03:11Z formula: sessions 0 to 23
+2026-12-28T10:14:09Z formula: sessions 24 to 47
+2026-12-28T10:26:16Z formula: sessions 48 to 71
+2026-12-28T10:37:22Z formula: sessions 72 to 95
+2026-12-28T10:48:34Z formula: sessions 96 to 119
