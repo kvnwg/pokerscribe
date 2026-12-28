@@ -13608,6 +13608,14 @@ The independent reader of the longer training's plan found the gap: nobody had a
 - **What it can't say:** the small tree has no shared lines, and `five`'s has. The real check comes after the exam, in the new file's own tree.
 - **What comes of it:** the longer training was launched at 22:43 UTC (cap $17.00).
 
+## Can BR6 play seat by seat, and does the new unit change it? The same question, and no effect that shows (28 Dec 2026, $0)
+
+Two small checks for the new file's check for holes (`docs/research/runs/next_tree/long_training/holes/PLAN.md`, seeds 1,320,108 and 1,320,109 for the first one). On the lab's small file with 1,000/550/200 groups.
+
+- **Six runs of one seat with a sixth of the rounds each, against one whole run of 128 million rounds,** two seeds, 4 million hands a seat: +0.03 ± 0.20 bb/100 apart in the mean of the six seats, no seat out of line (chi-square 7.6 on 6), and the same number of places met (18.3 million). So the check at full size plays seat by seat, and a Spot stop costs one seat instead of everything.
+- **The new file's unit and floor** (1/25 big blind and -80 million, `five` had 1/100 and -3.1 million) in BR6's own numbers: -0.08 ± 0.37 on three seats. Not measured: the two blinds.
+- **Nothing is adopted.** The check itself waits for a passed exam and an independent reader (cap $10.50).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
