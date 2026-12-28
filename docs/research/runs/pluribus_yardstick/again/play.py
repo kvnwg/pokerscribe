@@ -3,7 +3,7 @@
     FORKS= the program, OUT= the folder of the rows, T= threads, FOUR=, BIG= the files as FILE?tables=DIR, BOT= the outside bot's name
     PRACTICE=1: a practice seed and other people, COUNT= numbers a row (4), HANDS= hands in each (the row's own)
 
-The rows given play at once. The first one goes before the others (nice), so the later ones only take the cores that it leaves: no core waits at a row's end. A table number is one
+The rows given play at once (AT_ONCE= at most so many: each holds its files in memory, about 3 GB). The first one goes before the others (nice), so the later ones only take the cores that it leaves: no core waits at a row's end. A table number is one
 share: it is played by one core, and what is finished is written down every minute, in a file of its own that is never opened again. The same command goes on after a stop: a number
 that is there isn't played again. It never prints who won."""
 import glob
@@ -97,8 +97,16 @@ class Row:
 def main(names):
     if wrong := [n for n in names if n not in T.ROWS]:
         sys.exit(f"no row is called {', '.join(wrong)}. There are: {', '.join(T.ROWS)}")
-    rows = [Row(n, i) for i, n in enumerate(names)]
-    going = [r for r in rows if not r.over]
+    rows, going, waiting = [], [], list(enumerate(names))
+
+    def begin():
+        """The next rows, as many as may play at once."""
+        while waiting and len(going) < AT_ONCE:
+            i, n = waiting.pop(0)
+            rows.append(Row(n, i))
+            if not rows[-1].over:
+                going.append(rows[-1])
+        say(("practice: " if PRACTICE else "") + ", ".join(f"{r.name} {r.there} of {r.count}" for r in rows))
 
     def stop(*_):
         for r in going:
@@ -109,7 +117,7 @@ def main(names):
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    say(("practice: " if PRACTICE else "") + ", ".join(f"{r.name} {r.there} of {r.count}" for r in rows))
+    begin()
     bad = []
     while going:
         time.sleep(0.5)
@@ -126,11 +134,14 @@ def main(names):
                 ok = code == 0 and r.there == r.count
                 bad += [] if ok else [r.name]
                 say(f"{r.name}: {r.there} of {r.count}" + ("" if ok else f" FAILED ({code}): {r.err.read()[-400:]}"))
+                if waiting:
+                    begin()
     return 1 if bad else 0
 
 
 if __name__ == "__main__":
     PRACTICE, OUT, FORKS = bool(os.environ.get("PRACTICE")), os.environ["OUT"], os.environ["FORKS"]
+    AT_ONCE = int(os.environ.get("AT_ONCE", 99))
     THREADS, FILES = int(os.environ.get("T", 4)), {x: bots.split(os.environ[x]) for x in ("FOUR", "BIG")}
     os.makedirs(OUT, exist_ok=True)
     sys.exit(main(sys.argv[1:]) if sys.argv[1:] else __doc__)

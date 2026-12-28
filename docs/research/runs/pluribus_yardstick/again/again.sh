@@ -26,7 +26,7 @@ import os, sys
 sys.path.insert(0, sys.argv[1])
 import bots
 k = bots.kit()
-k.card_tables(bots.settings(k), "k200-flopturn", sys.argv[3], sys.argv[2])
+k.card_tables(bots.page(), "k200-flopturn", sys.argv[3], sys.argv[2])
 P
   check)
     P=$OUT/practice; mkdir -p "$P"; bad=

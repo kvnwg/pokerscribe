@@ -44,15 +44,32 @@ bots, read = module("bots"), module("read")
 T = read.T
 
 
-def test_our_bot_is_the_exams_candidate_and_the_yardstick_is_the_old_one(monkeypatch):
-    monkeypatch.delenv("KIT", raising=False)
+def test_our_bot_is_the_exams_candidate_and_the_yardstick_is_the_old_one(monkeypatch, tmp_path):
     monkeypatch.delenv("EXAM", raising=False)
-    cfg = json.load(open(os.path.join(bots.KIT, "settings-FOUR.json")))
+    cfg = {**json.load(open(os.path.join(bots.KIT, "settings-FOUR.json"))), "candidate": bots.page()["candidate"], "open": []}
+    (tmp_path / "exam.json").write_text(json.dumps(cfg))
+    monkeypatch.setenv("KIT", str(tmp_path / "exam.json"))
+    assert bots.same().endswith(cfg["candidate"])
     ours, word = bots.name("ours", FILES), cfg["searchers"][cfg["candidate"]]
     assert ours == (f"both:hands={word['guess']}:council:/x/four.bps?tables=/x/kf&read={cfg['read']}&map=1&{cfg['council']}"
                     f"|over:{word['search']}@blueprint:/x/four.bps?tables=/x/kf&read={cfg['read']}&map=1")
     assert bots.name("yard", FILES) == "free:yardstick:@blueprint:/x/big.bps?tables=/x/k&read=never-all-in+near-all-in&map=1"
     assert ours.endswith("@" + bots.name("plain-four", FILES))
+
+
+def test_nothing_is_launched_with_another_candidate_or_an_open_one(monkeypatch, tmp_path):
+    cfg = json.load(open(os.path.join(bots.KIT, "settings-FOUR.json")))
+    monkeypatch.setenv("KIT", str(tmp_path / "exam.json"))
+    for change, says in (({"candidate": {"G": "GO", "GO": "G"}[bots.page()["candidate"]], "open": []}, "isn't the exam's candidate"), ({"open": ["G or GO"]}, "isn't closed"), ({"patch": "x", "open": []}, "mend")):
+        (tmp_path / "exam.json").write_text(json.dumps({**cfg, **change}))
+        with pytest.raises(SystemExit, match=says):
+            bots.same()
+
+
+def test_the_job_brings_the_file_that_the_exam_judges():
+    plan = json.load(open(os.path.join(JOB, "plan.json")))
+    assert plan["its own files"]["four-flopturn"]["sha256"] == bots.page()["sha256"]
+    assert plan["must hold"].endswith("again/bots.py same")
 
 
 def test_the_candidates_one_word_is_the_exams(monkeypatch, tmp_path):
@@ -61,7 +78,7 @@ def test_the_candidates_one_word_is_the_exams(monkeypatch, tmp_path):
     for word in ("G", "GO"):
         (tmp_path / f"{word}.json").write_text(json.dumps({**cfg, "candidate": word}))
         monkeypatch.setenv("KIT", str(tmp_path / f"{word}.json"))
-        said[word] = bots.name("ours", FILES)
+        said[word] = bots.from_the_exam()[0]["ours"]
     assert "unless=odd" in said["GO"] and said["GO"].replace("&unless=odd", "") == said["G"]
 
 
@@ -98,6 +115,10 @@ def test_two_rows_play_at_once_and_nothing_is_played_twice(toy, tmp_path):
     files = sorted(os.listdir(tmp_path / "out/practice"))
     again = play(env, "ours-among-yards", "outside")
     assert again.returncode == 0 and "30 of 30" in again.stdout and files == sorted(os.listdir(tmp_path / "out/practice"))
+    # One after the other gives the same.
+    one = {**env, "AT_ONCE": "1", "OUT": str(tmp_path / "one")}
+    assert play(one, "ours-among-yards", "outside", "formula").returncode == 0
+    assert len(read.load(str(tmp_path / "one/practice"), "formula")) == 30 and read.load(str(tmp_path / "one/practice"), "outside") == got
     # Another bot under the same row's name: nothing is mixed.
     assert play({**env, "BOT": "plcp:/x/c"}, "outside").returncode != 0
 

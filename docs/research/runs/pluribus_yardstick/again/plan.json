@@ -2,12 +2,13 @@
  "name": "yardstick-again-1",
  "about": "Our new whole bot beside the yardstick, a bot by Pluribus's published recipe: face to face, among the outside bot and at three weak tables, by PLAN.md beside this file. It adopts nothing",
  "cap": 4.50, "start": 10, "disk": 100,
+ "must hold": "docs/research/runs/pluribus_yardstick/again/bots.py same",
  "script": "docs/research/runs/pluribus_yardstick/again/again.sh",
  "brings": [
   "docs/research/runs/pluribus_yardstick/again",
   "docs/research/runs/pluribus_yardstick/programs/match.sh", "docs/research/runs/pluribus_yardstick/programs/helper.sh", "docs/research/runs/pluribus_yardstick/programs/d.sh",
   "docs/research/runs/pluribus_yardstick/programs/d_practice.txt", "docs/research/runs/pluribus_yardstick/programs/estimate.py",
-  "docs/research/runs/exam/thinker/kit/kit.py", "docs/research/runs/exam/thinker/kit/settings-FOUR.json"
+  "docs/research/runs/exam/thinker/kit/kit.py"
  ],
  "files": ["big-tree-small", "four-flopturn", "b"],
  "its own files": {
@@ -27,7 +28,7 @@
  ],
  "here": {
   "files": {"big-tree-small": ["~/lab/B.bps", "~/lab/k10"], "four-flopturn": ["~/lab/G.bps", "~/lab/k5"]},
-  "env": {"FLOPTURN": "/root/lab/k5", "PRACTICE": "1", "SMALL": "1", "COUNT": "8", "HANDS": "4", "BOT": "blueprint:/root/lab/S.bps?tables=/root/lab/k10s&read=never-all-in+near-all-in&map=1"},
+  "env": {"FLOPTURN": "/root/lab/k5", "PRACTICE": "1", "SMALL": "1", "AT_ONCE": "2", "COUNT": "8", "HANDS": "4", "BOT": "blueprint:/root/lab/S.bps?tables=/root/lab/k10s&read=never-all-in+near-all-in&map=1"},
   "slower": 4
  }
 }
