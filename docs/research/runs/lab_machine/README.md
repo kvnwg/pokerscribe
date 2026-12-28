@@ -30,7 +30,8 @@ python3 $L --job $J commands         # for the manager
 - **The scripts are those of the launched commit,** each with its checksum, and the engine lies beside them as in the repo. A script that names a judging or a sealed seed is refused.
 - **Files from the bucket** stand in `files.json` with run, size and sha256. Our full files, both strangers and the outside bot are known already. The script finds each under a plain name, with its card tables.
 - **What is kept:** only the files that `keep` names, as they come, and the page. On the Mac `rows` lays them out as the script had them, so any helper can read them again.
-- **The cap** is the plan's own. Never above $5.00 and never more than the cap buys in 3 hours, which is $4.53 at today's price. `settings` refuses more, and the launch command asks `ready` first.
+- **The machine** is the 64 cores, or since 28 December 2026 one with 8 that fits beside them: `"machine": "c4a-highcpu-8"` (16 GB, about 25 cents an hour), `c4a-standard-8` (32 GB) or `c4a-highmem-8` (64 GB).
+- **The cap** is the plan's own. Never above $5.00, and never more than 3 hours of the machine ($4.53 on the 64 cores), unless the plan names its own `"most hours"`, up to 24. The dollars stay as they are. `settings` refuses more, and the launch command asks `ready` first.
 
 ## What is new, and what isn't
 
