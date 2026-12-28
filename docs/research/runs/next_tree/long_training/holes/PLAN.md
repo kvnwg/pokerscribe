@@ -1,6 +1,11 @@
 # The check for holes in the new file: BR6 in its own tree, with finer cards
 
-**STATE 28 December 2026, 01:30 UTC: THE INDEPENDENT READER FOUND NOTHING THAT STOPS THE LAUNCH, and what they asked for is repaired ("The review" below). The $0 checks and the dry run passed.** **28 December, 19:00 UTC: NOT READ YET.** It was launched at 11:17 UTC, should have ended at about 15:25 and by its cap at about 17:10 at the latest, and no branch shows its result. Step 6 below reads it, step 7 says whether anything still stands there.
+**STATE: READ on 28 December 2026 at 19:43 UTC, once, by the manager: A HOLE, by a hair.** BR6 wins **6.24 ± 0.29** bb/100 from the new file in its own tree and 1.18 ± 0.46 from R+. That is **5.06 more, and 5 are allowed.** So by the rule below it doesn't pass, there is no second try on another seed, and the file doesn't become ours without the owner's word. (The figures as they stand on `claude/exam-thinker-1`, `runs/exam/thinker/FOUR.md`; the six seats' own rows aren't in the repository yet.)
+
+- **The rule stands as it was written:** the figures as they are, no errors counted. 0.06 over is over.
+- **Beside `five` it is +0.69 ± 0.61** (6.24 against 5.55). So nobody can say that it has a bigger hole than `five`, and nobody can say that it hasn't.
+- **Its true figure is rather a little higher than lower:** BR6 met each place 8% less often here, about 0.3 in the file's favour ("Time and price").
+- **The lab's word didn't carry over.** There BR6 won 3.26 ± 0.31 less from the finer file, here not less at all. The small tree has no shared lines, and this page had said that it doesn't replace the check. For the next file HELPS from that tree is no forecast of this check.
 
 **LAUNCHED on 28 December 2026 at 11:17 UTC, on commit 539248d59, about 243 minutes and $7.25 expected, cap $10.50,** after the file had passed its exam ([`RESULTS.md`](../../../exam/fifth/RESULTS.md)). The owner had said yes to it on two conditions (the manager's message of 27 December, 22:47 UTC): that exam, and an independent reader, who has read it now. **His yes to BR6's practice, 14.3 billion rounds, is of 28 December, 02:31 UTC** ("yes", to "Is it OK that the robber in the hole check studies as long as last time, for the playbook's size?"). Planned were about $6.80.
 
