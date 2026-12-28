@@ -103,6 +103,14 @@
   },
   "fifth-exam-read": {
    "what": "The rented exam of the file from the longer training is read",
+   "happened": "2026-12-28"
+  },
+  "finer-holes-read": {
+   "what": "The check for holes (BR6, seat by seat) of the file from the longer training is read",
+   "happened": null
+  },
+  "resting-rule-read": {
+   "what": "Step X is read: does resting the rule against rare moves after strange bets cost anything at ordinary tables?",
    "happened": null
   }
  },
@@ -311,12 +319,13 @@
   {
    "name": "the-next-version",
    "worth": "big",
-   "what": "The next version of our best bot in one exam: the council's guess on the last card, with the next full-size file if there is one",
-   "figure": "the guess passed its test and its safety test (+0.24 ± 0.03 at five weak kinds, +0.13 ± 0.04 at the exam's three, nothing among strong files). Alone it would pass an exam 9 times in 10, 8.5 hours on sixteen machines, for a small thing. So it rides with the next file, or goes alone after 29 December",
+   "what": "The next version of our best bot in one exam: the file `four-flopturn` with its own mend for very big raises, the council's guess on the last card, and the resting rule if step X says yes",
+   "figure": "the file passed its rented exam (+1.25 ± 0.12 among strong files). The guess passed its test and its safety test (+0.24 ± 0.03 at five weak kinds, +0.13 ± 0.04 at the exam's three, nothing among strong files). Free machines, $0, about 13 hours on sixteen. Meanwhile its mend is learned",
    "where": "docs/research/runs/exam/thinker/NEXT.md",
    "state": "waiting",
    "waits_for": [
-    "fifth-exam-read"
+    "finer-holes-read",
+    "resting-rule-read"
    ]
   },
   {
@@ -463,7 +472,7 @@
    "name": "opponents-who-adapt",
    "worth": "big",
    "what": "Players who learn our bot's habits during a session: no test of ours has any",
-   "figure": "somebody who learns only by playing against five of our file wins 488 ± 9 bb/100 after a million hands if he may bet any size, and never gets ahead with our own sizes. With `tiny-first` (in our best bot since 26 December) and the big-raise patch he wins 11 ± 11. Ordinary people who learn by themselves cost it only 0.63 ± 0.24 of 23.3 after 3,000 hands with the same five and 1.4 ± 0.4 of 23.2 after 30,000; they cost the whole best bot nothing that can be seen (+0.2 ± 1.1, read on 27 December, 02:54 UTC). Today's best bot beats the learners of its file (the one with ten million hands loses 316 ± 55 to it and wins 562 ± 56 from the file, 27 December, 07:19 UTC). Now somebody learns from a bot that thinks",
+   "figure": "somebody who learns only by playing against five of our file wins 488 ± 9 bb/100 after a million hands if he may bet any size, and never gets ahead with our own sizes. With `tiny-first` (in our best bot since 26 December) and the big-raise patch he wins 11 ± 11. Ordinary people who learn by themselves cost it only 0.63 ± 0.24 of 23.3 after 3,000 hands with the same five and 1.4 ± 0.4 of 23.2 after 30,000; they cost the whole best bot nothing that can be seen (+0.2 ± 1.1, read on 27 December, 02:54 UTC). Today's best bot beats the learners of its file (the one with ten million hands loses 316 ± 55 to it and wins 562 ± 56 from the file, 27 December, 07:19 UTC). Who learns from the bot that thinks gets to about level in 100,000 hands, not ahead (-19 ± 21, step U). Its rule against rare moves costs today's best bot 91 ± 26 against somebody who bets strange sizes, and letting it rest after such a bet brings back 90 ± 26 (step W, 28 December, 09:57 UTC). Step X asks since 10:01 UTC on eight free machines what that costs at ordinary tables",
    "where": "docs/research/runs/adapting/README.md",
    "state": "running",
    "waits_for": [
@@ -773,22 +782,20 @@
    "name": "the-fifth-exam",
    "worth": "big",
    "what": "The rented exam of that file, alone and with the council, against `five`",
-   "figure": "launched on 28 December, 07:53 UTC; about $4.30, cap $5.00, 169 minutes",
-   "where": "docs/research/runs/exam/fifth/LAUNCH.md",
-   "state": "running",
-   "waits_for": [],
-   "who": "the manager: it runs until about 10:45 UTC on 28 December"
+   "figure": "passed on 28 December: +1.25 ± 0.12 over `five` among strong files, +0.17 ± 0.13 at the weak tables, with the council +1.09 ± 0.17 and +0.43 ± 0.32, fails nothing; $4.20",
+   "where": "docs/research/runs/exam/fifth/RESULTS.md",
+   "state": "done",
+   "waits_for": []
   },
   {
    "name": "the-check-for-holes-with-finer-cards",
    "worth": "big",
    "what": "BR6 in the new file's own tree, with its finer cards, seat by seat",
-   "figure": "about $6.80, cap $10.50, 228 minutes, on the owner's yes of 27 December, 21:05 UTC, only if the file passes its exam; the independent reader found nothing that stops it (28 December, 01:23 UTC). `five` stood at 4.37 of 5 allowed. He said yes to BR6's practice, 14.3 billion rounds, on 28 December, 02:31 UTC",
+   "figure": "launched on 28 December, 11:17 UTC, after a passed exam; about $7.25, cap $10.50, 243 minutes, on the owner's yes of 27 December, 21:05 UTC; the independent reader found nothing that stops it (28 December, 01:23 UTC). `five` stood at 4.37 of 5 allowed. He said yes to BR6's practice, 14.3 billion rounds, on 28 December, 02:31 UTC",
    "where": "docs/research/runs/next_tree/long_training/holes/PLAN.md",
-   "state": "waiting",
-   "waits_for": [
-    "fifth-exam-read"
-   ]
+   "state": "running",
+   "waits_for": [],
+   "who": "the manager: it runs until about 15:25 UTC on 28 December"
   },
   {
    "name": "mend-only-for-the-biggest-raises",
