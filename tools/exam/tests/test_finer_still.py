@@ -4,6 +4,7 @@ import json
 import os
 import random
 import subprocess
+import sys
 
 import pytest
 
@@ -12,7 +13,12 @@ from tools.exam import job as J
 HERE = os.path.join(J.ROOT, "docs", "research", "runs", "shared_tree", "finer_still")
 _spec = importlib.util.spec_from_file_location("finer_still", os.path.join(HERE, "finer_still.py"))
 F = importlib.util.module_from_spec(_spec)
+_path, _read = list(sys.path), sys.modules.pop("read", None)        # it takes its own folder's read.py; when the whole suite runs, another folder's may be loaded already
 _spec.loader.exec_module(F)
+sys.path[:] = _path
+sys.modules.pop("read")
+if _read is not None:
+    sys.modules["read"] = _read
 ARMS = [f"{a}-{w}" for w in F.WHEN for a in (F.BASE, *F.CANDIDATES)]
 
 
