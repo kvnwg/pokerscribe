@@ -1,0 +1,43 @@
+3 machines
+
+| | five minus wide | five minus mwi | wide minus mwi | five minus six |
+| --- | --- | --- | --- | --- |
+| among strangers | +0.14 ± 0.13 | +1.36 ± 0.13 | +1.23 ± 0.13 |  |
+| &nbsp;&nbsp;b, both seatings | -0.24 ± 0.14 | +1.09 ± 0.14 | +1.33 ± 0.14 |  |
+| &nbsp;&nbsp;third, both seatings | +0.18 ± 0.14 | +1.27 ± 0.14 | +1.09 ± 0.14 |  |
+| &nbsp;&nbsp;lean, both seatings | +0.47 ± 0.14 | +1.74 ± 0.14 | +1.27 ± 0.14 |  |
+| resized bets (no rule) | +0.11 ± 0.21 | +2.27 ± 0.22 | +2.16 ± 0.22 |  |
+| weak tables | +0.42 ± 0.27 | +0.79 ± 0.20 | +0.37 ± 0.15 |  |
+| &nbsp;&nbsp;folk | -0.18 ± 0.57 | +0.24 ± 0.47 | +0.41 ± 0.39 |  |
+| &nbsp;&nbsp;formula | +0.58 ± 0.18 | +0.71 ± 0.18 | +0.13 ± 0.18 |  |
+| &nbsp;&nbsp;amateur | +1.03 ± 0.30 | +0.80 ± 0.20 | -0.24 ± 0.21 |  |
+| &nbsp;&nbsp;learned | +0.24 ± 0.19 | +1.40 ± 0.21 | +1.16 ± 0.20 |  |
+| fcpa6 wins more | +0.07 ± 0.70 | -0.09 ± 0.73 | -0.16 ± 0.73 |  |
+| wide-T wins more | -61.27 ± 5.47 | -90.26 ± 5.17 | -29.00 ± 4.23 |  |
+| after 40 minutes, among strangers (fewer deals) |  |  | +1.00 ± 0.16 |  |
+| after 80 minutes, among strangers (fewer deals) |  |  | +1.24 ± 0.16 |  |
+| after 160 minutes, among strangers (fewer deals) |  |  | +1.36 ± 0.16 |  |
+| after 40 minutes, weak tables (fewer deals) |  |  | -0.15 ± 0.27 |  |
+| after 80 minutes, weak tables (fewer deals) |  |  | +0.43 ± 0.20 |  |
+| after 160 minutes, weak tables (fewer deals) |  |  | +0.25 ± 0.21 |  |
+
+Million rounds in 160 minutes: five-2: mwi 136.2, wide 102.0, six 106.3, five 114.3; five-3: mwi 100.9, wide 74.7, six 76.2, five 76.9; five-4: mwi 147.9, wide 101.5, five 61.9
+five minus six: over 0 of the machines
+
+Machine by machine, five minus wide:
+  among strangers: +0.21 ± 0.09, +0.17 ± 0.09, +0.03 ± 0.09
+  weak tables: +0.66 ± 0.14, +0.71 ± 0.14, -0.12 ± 0.14
+
+five against today's tree at each weak kind (what the exam holds a file against; no point of the rule):
+  folk: +0.24 ± 0.47, less 2 errors -0.71   by machine +1.05 ± 0.33, +0.24 ± 0.34, -0.59 ± 0.34
+  formula: +0.71 ± 0.18, less 2 errors +0.35   by machine +0.81 ± 0.24, +0.69 ± 0.24, +0.63 ± 0.24
+  amateur: +0.80 ± 0.20, less 2 errors +0.40   by machine +0.81 ± 0.27, +1.03 ± 0.28, +0.55 ± 0.28
+  learned: +1.40 ± 0.21, less 2 errors +0.97   by machine +1.82 ± 0.28, +1.19 ± 0.28, +1.18 ± 0.29
+
+  1. among strangers not behind by 2 errors, and its gap less 2 errors is above -0.5: yes
+  2. weak tables: not behind by 2 errors on average: yes
+  3. at every weak kind its gap less 2 errors is above -2: yes
+  4. fcpa6 and wide-T don't win more by 2 errors: yes
+  5. the big raises are good for something: read from the habits' rows, not here
+
+ANSWER to points 1 to 4: five holds them all. Point 5 and the quick test (six.py) come on top

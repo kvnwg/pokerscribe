@@ -411,7 +411,7 @@ fn settings(opts: &HashMap<String, String>) -> Settings {
     s
 }
 
-/// `search lbr6`: LBR6 with `search6:`, `over:`, `borrow:`, `nearer:`, `pfsearch:` and `council:` opponents, and L3's X (`search6:`
+/// `search lbr6`: LBR6 with `search6:`, `over:`, `borrow:`, `nearer:`, `pfsearch:`, `council:` and `both:` opponents, and L3's X (`search6:`
 /// names with `adapt=on`, one instance a place), whose counts are added to the report after
 /// the run, each kind under its own key (`search6`, `pfsearch`, `l3`; the module notes).
 fn lbr6_with_counts(args: &[String]) -> ExitCode {
@@ -439,6 +439,10 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
                 lbr6::Opponent::new(spec, strategy)
             }));
         }
+        // The council with a searcher under it: a stranger to it, so the searcher.
+        if let Some(r) = search::agents::both_named(spec, 0) {
+            return Some(r.map(|both| lbr6::Opponent::new(spec, Arc::new(search::both::Read::new(both)))));
+        }
         // Our file, asking another one at some decisions.
         if let Some(r) = search::agents::borrow_reader(spec) {
             return Some(r.map(|(borrow, _)| lbr6::Opponent::new(spec, borrow)));
@@ -446,6 +450,16 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
         // Two of our files, the nearer one answering.
         if let Some(r) = search::agents::nearer_reader(spec) {
             return Some(r.map(|(nearer, _)| lbr6::Opponent::new(spec, nearer)));
+        }
+        // Our file with learned answers to foreign raises before the flop.
+        if let Some(r) = search::agents::patched_reader(spec) {
+            return Some(r.map(|(patched, _)| lbr6::Opponent::new(spec, patched)));
+        }
+        // The quick bot, and without its rare moves any strategy that `lbr6` can't open by itself.
+        let inner = spec.strip_prefix(lbr6::cut::PREFIX).and_then(|rest| lbr6::Cut::split(rest).ok()).map_or(spec, |x| x.1);
+        let ours = arena::names::known(inner).is_ok_and(|e| e.lbr6.as_deref() == Some("search lbr6"));
+        if spec.starts_with(quick::PREFIX) || inner != spec && ours {
+            return Some(search::agents::strategy(spec).map(|o| lbr6::Opponent::new(spec, o.strategy)));
         }
         // Search over any strategy: its base opens by its own name.
         if let Some(r) = search::agents::over_reader(spec) {

@@ -101,9 +101,57 @@ pub fn flop_equity(flop: &[Card], combos: [&[usize]; 2]) -> Equity {
     Equity { n: [n0, n1], w }
 }
 
+/// [`flop_equity`] on a turn: over the 44 rivers that two hands that share no card can meet.
+pub fn turn_equity(turn: &[Card], combos: [&[usize]; 2]) -> Equity {
+    assert_eq!(turn.len(), 4, "a turn has four cards");
+    let board = Hand::from_cards(&turn.iter().map(|&c| eval_card(c)).collect::<Vec<_>>());
+    let n = combos.map(|c| c.len());
+    let hands = combos.map(|list| list.iter().map(|&c| combo_cards(c)).collect::<Vec<_>>());
+    let mut won = vec![0u16; n[0] * n[1]];
+    for river in (0..52u8).filter(|c| !turn.contains(c)) {
+        let full = board.add(eval_card(river));
+        let value = |h: &[Card; 2]| match h.contains(&river) {
+            true => 0,
+            false => full.add(eval_card(h[0])).add(eval_card(h[1])).eval7().value(),
+        };
+        let theirs: Vec<u16> = hands[1].iter().map(value).collect();
+        for (row, mine) in won.chunks_exact_mut(n[1].max(1)).zip(&hands[0]) {
+            let mine = value(mine);
+            if mine > 0 {
+                row.iter_mut().zip(&theirs).for_each(|(x, &t)| *x += (t > 0) as u16 * (2 * (mine > t) as u16 + (mine == t) as u16));
+            }
+        }
+    }
+    let mut w: Vec<f32> = won.iter().map(|&x| x as f32 / 88.0).collect();
+    for (row, a) in w.chunks_exact_mut(n[1].max(1)).zip(&hands[0]) {
+        row.iter_mut().zip(&hands[1]).filter(|(_, b)| a.iter().any(|c| b.contains(c))).for_each(|(x, _)| *x = 0.0);
+    }
+    Equity { n, w }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_turns_equity_is_the_flops_with_the_turn_known() {
+        // The flop's equity is the mean of the turns' over the 45 turn cards neither hand holds.
+        let flop = [c("Kh"), c("7d"), c("2c")];
+        let a = [combo_index(c("Ah"), c("Ad")), combo_index(c("7h"), c("7s"))];
+        let b = [combo_index(c("Qs"), c("Js")), combo_index(c("Ac"), c("Ah")), combo_index(c("9h"), c("8h"))];
+        let flops = flop_equity(&flop, [&a, &b]);
+        for (i, &x) in a.iter().enumerate() {
+            for (j, &y) in b.iter().enumerate() {
+                let held: Vec<Card> = [combo_cards(x), combo_cards(y)].concat();
+                let turns: Vec<f64> = (0..52u8)
+                    .filter(|t| !flop.contains(t) && !held.contains(t))
+                    .map(|t| turn_equity(&[flop[0], flop[1], flop[2], t], [&a, &b]).w[i * 3 + j] as f64)
+                    .collect();
+                let mean = turns.iter().sum::<f64>() / turns.len() as f64;
+                assert!((mean - flops.w[i * 3 + j] as f64).abs() < 1e-5, "{i} {j}: {mean} and {}", flops.w[i * 3 + j]);
+            }
+        }
+    }
     use crate::cards::combo_index;
     use nlhe::parse_card;
 

@@ -1,0 +1,18 @@
+2026-12-26T11:48:50Z building
+2026-12-26T11:50:28Z practice at copies, never counted
+practice: no illegal move, 16 of 16 rows as on the first machine
+2026-12-26T11:51:16Z practice at outside, never counted
+practice: 16 rows, no illegal move; nothing known to hold them against
+2026-12-26T11:59:39Z copies:200 took 457 s; 5 pieces to go, about 38 minutes
+2026-12-26T12:05:36Z outside:200 took 357 s; 4 pieces to go, about 23 minutes
+2026-12-26T12:12:31Z copies:240 took 415 s; 3 pieces to go, about 20 minutes
+2026-12-26T12:18:29Z outside:240 took 358 s; 2 pieces to go, about 11 minutes
+2026-12-26T12:21:36Z copies:280 took 187 s; 1 pieces to go, about 3 minutes
+2026-12-26T12:24:46Z outside:280 took 190 s; 0 pieces to go, about 0 minutes
+2026-12-26T12:24:46Z PART strong-from-200 DONE, unread: commit /home/user/pokerscribe/docs/research/runs/council/own_plan/rows/strong-from-200
+2026-12-26T12:27:03Z building
+2026-12-26T12:28:01Z acted weak
+2026-12-26T12:30:38Z ways of paying, sessions from 0
+2026-12-26T12:33:14Z ways of paying, sessions from 100
+2026-12-26T12:35:54Z ways of paying, sessions from 200
+2026-12-26T12:38:32Z ways of paying, sessions from 300

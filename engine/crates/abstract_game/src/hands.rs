@@ -10,7 +10,7 @@
 //!
 //! **Buckets of every hand at once.** Asking the bucket tables for each of up to 990 hands on
 //! three streets costs more than the rest of a traversal. [`BoardRows`] holds the answers for
-//! every board up to a renaming of the suits: 152,646 rows of 1,326 bytes, 202 MB, made in a
+//! every board up to a renaming of the suits: 152,646 rows of 1,326 numbers, 405 MB, made in a
 //! few seconds from the tables and shared by all threads. Without it
 //! ([`TableGame::with_board_rows`] not called) the tables are asked hand by hand: the same
 //! run, slower.
@@ -34,7 +34,7 @@ const HANDS: usize = 1326;
 /// players.
 const MOST_HANDS: usize = 990;
 /// In a row, a hand that shares a card with the board.
-const BLOCKED: u8 = 255;
+const BLOCKED: u16 = u16::MAX;
 
 /// The number of a hand, 0 to 1,325, `a` and `b` in either order.
 #[inline]
@@ -74,8 +74,8 @@ impl Hasher for Mix {
 pub struct BoardRows {
     /// For the flop, turn and river: a renamed board's row.
     boards: [HashMap<u64, u32, BuildHasherDefault<Mix>>; 3],
-    rows: [Vec<u8>; 3],
-    preflop: Vec<u8>,
+    rows: [Vec<u16>; 3],
+    preflop: Vec<u16>,
     /// For each renaming of the suits, each hand's new number.
     renamed: Vec<[u16; HANDS]>,
 }
@@ -113,14 +113,14 @@ fn renamed_card(c: Card, to: [u8; 4]) -> Card {
     c & !3 | to[(c & 3) as usize]
 }
 
-fn small(bucket: u64) -> u8 {
+fn small(bucket: u64) -> u16 {
     assert!(
-        bucket < cfr::hands::ROW as u64,
+        bucket < cfr::hands::MAX_BUCKETS as u64,
         "the every-hand traversal takes at most {} buckets a street, and a hand is in bucket \
          {bucket}",
-        cfr::hands::ROW
+        cfr::hands::MAX_BUCKETS
     );
-    bucket as u8
+    bucket as u16
 }
 
 /// Calls `f` for every set of `k` cards, in order.
@@ -142,7 +142,7 @@ impl BoardRows {
     /// Asks `buckets` about every hand on every board, on `threads` threads.
     pub fn build<B: Bucketer + Sync>(buckets: &B, threads: usize) -> BoardRows {
         let mut boards: [HashMap<_, _, _>; 3] = Default::default();
-        let mut rows: [Vec<u8>; 3] = Default::default();
+        let mut rows: [Vec<u16>; 3] = Default::default();
         for (s, k) in [3, 4, 5].into_iter().enumerate() {
             let mut list: Vec<Vec<Card>> = Vec::new();
             let map = &mut boards[s];
@@ -156,7 +156,7 @@ impl BoardRows {
             rows[s] = vec![BLOCKED; list.len() * HANDS];
             let (list, next) = (&list, AtomicUsize::new(0));
             // Which thread fills which row doesn't matter: a row is its board's alone.
-            let mut free: Vec<Option<&mut [u8]>> =
+            let mut free: Vec<Option<&mut [u16]>> =
                 rows[s].chunks_mut(HANDS * 64).map(Some).collect();
             let free = std::sync::Mutex::new(&mut free);
             std::thread::scope(|scope| {
@@ -200,9 +200,9 @@ impl BoardRows {
 
     /// Bytes the rows take.
     pub fn bytes(&self) -> usize {
-        self.rows.iter().map(Vec::len).sum::<usize>()
+        2 * self.rows.iter().map(Vec::len).sum::<usize>()
             + self.renamed.len() * std::mem::size_of::<[u16; HANDS]>()
-            + self.preflop.len()
+            + 2 * self.preflop.len()
     }
 
     /// The boards told apart on the flop, turn and river.
@@ -212,8 +212,8 @@ impl BoardRows {
 
     /// Calls `f` with a way to look hands up on `board` by their number.
     #[inline]
-    fn on(&self, board: &[Card]) -> impl Fn(usize) -> u8 + '_ {
-        let (row, renamed): (&[u8], Option<&[u16; HANDS]>) = if board.is_empty() {
+    fn on(&self, board: &[Card]) -> impl Fn(usize) -> u16 + '_ {
+        let (row, renamed): (&[u16], Option<&[u16; HANDS]>) = if board.is_empty() {
             (&self.preflop, None)
         } else {
             let (key, to) = rename(board);
@@ -392,7 +392,7 @@ impl<B: Bucketer + Sync> HandGame for TableGame<B> {
         deal.ids.truncate(keep);
     }
 
-    fn hand_buckets(&self, deal: &HandDeal, round: usize, out: &mut [u8]) {
+    fn hand_buckets(&self, deal: &HandDeal, round: usize, out: &mut [u16]) {
         let board = &deal.board[..Street::ALL[round].board_len()];
         match self.board_rows() {
             Some(rows) => {

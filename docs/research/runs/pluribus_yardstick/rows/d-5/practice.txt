@@ -1,0 +1,3 @@
+d-among-yards the same to the last digit
+yard-among-d the same to the last digit
+PRACTICE PASSED

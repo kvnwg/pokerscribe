@@ -21,6 +21,7 @@ cfr = { path = "../cfr" }
 council = { path = "../council" }
 eval = { path = "../eval" }
 exam = { path = "../exam" }
+folk = { path = "../folk" }
 lbr = { path = "../lbr" }
 nlhe = { path = "../nlhe", features = ["eval"] }
 outside = { path = "../outside" }

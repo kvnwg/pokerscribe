@@ -1,0 +1,33 @@
+--- a/engine/crates/council/examples/practise.rs
++++ b/engine/crates/council/examples/practise.rs
+@@ -27,6 +27,12 @@
+ fn save(s: &Trainer, spec: &TableSpec, buckets: &Buckets, seconds: f64, base: &str) {
+     let path = format!("{base}.bps");
+     let e = export_streamed(s, None, Some(spec.clone()), Some(buckets.info().clone()), seconds, Path::new(&path), None).unwrap();
++    // The second lab of two files: no marks, they take a byte a situation, more than a gigabyte.
++    if std::env::var_os("LEAST_GB").is_some() {
++        let gb = (resident_bytes().unwrap_or(0) as f64 / 1e7).round() / 100.0;
++        println!("{}", json!({"file": base, "rounds": s.iterations(), "seconds": seconds.round(), "visited": e.header.visited, "without_average": e.from_regrets, "gb": gb}));
++        return;
++    }
+     let layout = s.game().layout();
+     let first = layout.first_info_sets();
+     let mut marks = vec![0u8; layout.info_sets() as usize];
+@@ -110,7 +116,16 @@
+             stops.pop();
+             save(&s, &spec, &buckets, seconds, &format!("{}-{name}", a[7]));
+         }
+-        if !by_time && seconds >= until - 0.5 {
++        // The machine has little room left before the time is up: the file is written with what it has, instead of being killed.
++        let field = |file: &str, name: &str| {
++            let text = std::fs::read_to_string(file).unwrap_or_default();
++            let kb = text.lines().find(|l| l.starts_with(name)).and_then(|l| l.split_whitespace().nth(1)?.parse::<f64>().ok());
++            (kb.unwrap_or(0.0) * 1.024e-4).round() / 100.0
++        };
++        let (gb, squeezed, room) = (field("/proc/self/status", "VmRSS:"), field("/proc/self/status", "VmSwap:"), field("/proc/meminfo", "MemAvailable:"));
++        let full = std::env::var("LEAST_GB").is_ok_and(|least| room < least.parse::<f64>().expect("LEAST_GB"));
++        eprintln!("{}", json!({"seconds": seconds.round(), "rounds": s.iterations(), "gb": gb, "squeezed_gb": squeezed, "room_gb": room, "full": full}));
++        if !by_time && (seconds >= until - 0.5 || full) {
+             by_time = true;
+             save(&s, &spec, &buckets, seconds, &format!("{}-time", a[7]));
+         }

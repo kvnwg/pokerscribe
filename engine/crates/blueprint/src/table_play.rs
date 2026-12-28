@@ -40,11 +40,13 @@
 //! called is read as the menu's all-in, as a real all-in is. `multiway_raise_all_in` is a
 //! diagnostic, not a way to play.
 
+use std::fs;
 use std::io;
 use std::ops::Range;
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
+use std::time::SystemTime;
 
 use abstract_game::{
     map_size, pot_fraction, table_root_with_ante, Bucketer, Limp, Mapping, TableGame, TableNext,
@@ -55,6 +57,7 @@ use nlhe::{Action, Card, Config, LegalActions, State, Street};
 
 use crate::buckets::Buckets;
 use crate::file::{decode, Layout, OpenFile, StrategyFile};
+use crate::held::Held;
 use crate::play::{action_code, mix, passive, MAX_READINGS};
 use crate::probs::{Load, Probs};
 use crate::spec::TableSpec;
@@ -1213,6 +1216,18 @@ impl TableBlueprint<Arc<Buckets>> {
             .map_err(|m| io::Error::new(io::ErrorKind::InvalidData, m))
     }
 
+    /// [`TableBlueprint::open`], read by `rules`, in one copy for everybody in this program who asks for the same while somebody
+    /// holds it. Its counts ([`TableBlueprint::decisions`]) are everybody's together: whoever wants their own opens the file.
+    pub fn shared(path: &Path, tables: Option<&Path>, load: Load, rules: ReadRules) -> io::Result<Arc<TableBlueprint<Arc<Buckets>>>> {
+        /// The file, with its length and age: one that was written anew is another file.
+        type Key = (PathBuf, u64, SystemTime, Option<PathBuf>, Load, ReadRules);
+        static HELD: Held<Key, TableBlueprint<Arc<Buckets>>> = Held::new();
+        let about = fs::metadata(path)?;
+        let tables_at = tables.map(fs::canonicalize).transpose()?;
+        let key = (fs::canonicalize(path)?, about.len(), about.modified()?, tables_at, load, rules);
+        HELD.get(key, || Ok(TableBlueprint::open(path, tables, load)?.with_read_rules(rules)))
+    }
+
     /// Another strategy file for the same game, for [`TableBlueprint::stored_by_group`].
     pub fn beside(&self, path: &Path, load: Load) -> io::Result<Beside> {
         let bad = |m: String| io::Error::new(io::ErrorKind::InvalidData, format!("{}: {m}", path.display()));
@@ -1261,6 +1276,17 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
         self.probs_of(public, hole, out, false)
     }
 
+    /// [`TableBlueprint::action_probs_uncounted`] for each of `holes` at one spot, whose place in the tree is looked up once. `each` gets the number of the
+    /// hand and its chances.
+    pub fn probs_of_each(&self, public: &PublicState<'_>, holes: &[[Card; 2]], out: &mut ActionProbs, mut each: impl FnMut(usize, &ActionProbs)) {
+        let place = self.place(public);
+        for (i, &hole) in holes.iter().enumerate() {
+            out.clear();
+            self.probs_at(&place, public, hole, out);
+            each(i, out);
+        }
+    }
+
     /// [`Strategy::action_probs`], counted when `count`.
     fn probs_of(
         &self,
@@ -1270,14 +1296,19 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
         count: bool,
     ) {
         let place = self.place(public);
-        let legal = place.real.legal_actions();
         if count {
             self.decisions.fetch_add(1, Ordering::Relaxed);
             if place.node.is_none() {
                 self.off_tree.fetch_add(1, Ordering::Relaxed);
             }
         }
-        let Some((at, abs, shown)) = self.answering(&place, public) else {
+        self.probs_at(&place, public, hole, out)
+    }
+
+    /// The chances of one hand at `public`, which is at `place`.
+    fn probs_at(&self, place: &Place, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        let legal = place.real.legal_actions();
+        let Some((at, abs, shown)) = self.answering(place, public) else {
             out.push(passive(&legal), 1.0);
             return;
         };

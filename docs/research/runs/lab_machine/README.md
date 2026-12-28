@@ -52,6 +52,8 @@ The real supervisor and the real bundle, with a toy script, on 4 cores. `dry_run
 - **It found two faults, both mended, with tests.** After a Spot stop the build was taken for done, because the note that it was done had come back and the program hadn't. And a step that the cap had ended was shown as "stopped, and goes on".
 - **Not seen yet:** the real machine with this list. New for it are numpy in the scripts' Python (the pinned wheel and tools/cloud's own way, used on a rented machine before) and a build by the script itself.
 
+**Two more jobs stand in `search/`, not launched:** what full search wins more than `big-tree`'s plain file (`plan.json`), and what two attackers win more from it (`attackers.json`). Free machines can play both.
+
 ## The first example, not launched: `two_files/`
 
 The council with a second file (`../council/two_files/`, on the branch `claude/better-reading-1`), on `big-tree`'s small form. Its script stays as it is; the plan only names its steps. **About 76 minutes and $1.92, cap $3.50.**
@@ -70,7 +72,7 @@ The minutes above are this run's core seconds, with a rented core 1.6 times as f
 
 1. **The second file at full size.** It isn't trained (`../trainer_hands/second_file_full/`, about $4). Its sha256 in the plan is empty, so `settings` refuses. The plan calls it `td-full`. If the lab chooses `GR`, it has to be `gr-full`: the script takes a file's honest tables from the first two letters.
 2. **The script on main,** with the council's new words.
-3. **`big-tree-small`'s sha256.** Nobody wrote it down. `digest` does, once, on the Mac (`LAUNCH.md`).
+3. ~~`big-tree-small`'s sha256.~~ It stands in `files.json` since 26 December.
 4. **Two things in that script's reader,** for whoever keeps it:
    - Line d reads what the file loses alone among strangers from a table with `gr10` and `td20` only. For another file the reading breaks off there, and the step still says `done`. The full file needs a figure of its own. The council's next job plays it (`../council/next_version/council_3/`, step 5); this script has no step for it.
    - `known.txt` adds strikes from lab files to those played here. On the full file only its own should count.

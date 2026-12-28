@@ -1,0 +1,13 @@
+2026-12-26T00:05:06Z card tables k10
+2026-12-26T00:06:18Z card tables k10s
+2026-12-26T00:08:35Z train B
+2026-12-26T01:14:46Z file B ready
+2026-12-26T01:14:46Z leaf tables
+2026-12-26T01:29:00Z finished
+2026-12-26T01:29:00Z both-amateur
+2026-12-26T02:16:20Z 40 of 40 numbers
+2026-12-26T02:16:20Z both-formula
+2026-12-26T03:00:56Z 40 of 40 numbers
+2026-12-26T03:00:56Z both-learned
+2026-12-26T03:46:37Z 40 of 40 numbers
+2026-12-26T03:46:37Z trial finished

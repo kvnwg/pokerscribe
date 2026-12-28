@@ -4,7 +4,7 @@
 
 Checked in every hand: 52 different cards at most once, the button and the blinds, whose turn it is, that each move is allowed and
 costs what is written, the smallest raise, when a street ends, who wins at the end, each player's result to the chip, that all
-results add up to zero, and that the bot's chances add up to 1 and give the move it made a chance above zero.
+results add up to zero, that the bot's chances add up to 1 and give the move it made a chance above zero, and, where it stands there, where a move came from.
 """
 from __future__ import annotations
 
@@ -87,6 +87,13 @@ def check(h: dict, before: dict | None) -> Counter:
             chances = move[5]
             want(abs(sum(c[2] for c in chances) - 1) < 0.001 * len(chances), "chances that don't add up")
             want(any((c[0], c[1]) == (what, to) for c in chances), "a move without a chance")
+            if len(move) > 6:  # where the move came from, the seconds, and what the file says if the bot left it
+                origin, seconds, *book = move[6:]
+                want(origin in ("book", "noticed", "thought") and seconds >= 0, "where a move came from")
+                want(len(book) == (origin != "book"), "the file's own chances")
+                want(not book or abs(sum(c[2] for c in book[0]) - 1) < 0.001 * len(book[0]), "the file's chances don't add up")
+                want(not book or book[0] != chances or origin == "thought", "it noticed something and changed nothing")
+                seen[origin] += 1
         seen["moves"] += 1
 
     want(not waiting, "the hand stopped too early")

@@ -66,7 +66,8 @@ enum Src {
     Called(usize),
 }
 
-/// One seat of one hand, played by LBR6.
+/// One seat of one hand, played by LBR6. A copy plays on from where the hand stands.
+#[derive(Clone)]
 pub struct Lbr6 {
     config: Arc<Lbr6Config>,
     /// The strategy of the player in each seat (`None` for LBR6's own seat).
@@ -77,7 +78,7 @@ pub struct Lbr6 {
     rake: Rake,
     rng: Rng,
     /// The boards of the last decision, for the board length they were made for.
-    boards: Option<(usize, Boards)>,
+    boards: Option<(usize, Arc<Boards>)>,
     /// Observations a strategy gave no probability with any hand of the range (the range
     /// was then left as it was).
     unexplained: u64,
@@ -277,7 +278,7 @@ impl Lbr6 {
         } else {
             Boards::exact(self.hole, board)
         };
-        self.boards = Some((board.len(), boards));
+        self.boards = Some((board.len(), Arc::new(boards)));
     }
 
     /// LBR6's action at `state`, where it is LBR6's turn and its street's policy is local.

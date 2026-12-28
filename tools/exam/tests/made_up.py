@@ -2,6 +2,7 @@
 versions with these true gains and errors."""
 import copy
 import json
+import math
 import struct
 
 from tools.exam import make_config as MC
@@ -45,15 +46,25 @@ def bad(agent, check, **more):
             "br6": "not asked", "sessions": {"strong": 2, "weak": 2}, **more}
 
 
-def strategy(text, menu="lean"):
-    """A strategy file's header with this betting menu, and ``text`` for its body."""
-    head = json.dumps({"game": {"menu": menu, "players": 6, "buckets": [169, len(text), 10, 10]}}).encode()
+def strategy(text, menu="lean", **game):
+    """A strategy file's header with this betting menu, and ``text`` for its body. ``game``: more of its game."""
+    head = json.dumps({"game": {"menu": menu, "players": 6, "buckets": [169, len(text), 10, 10], **game}}).encode()
     return b"PSBLUEP\n" + struct.pack("<II", 1, len(head)) + head + text.encode()
 
 
 def sums(mean, se, n):
     """The sums over n sessions that read as this mean and standard error."""
     return [n * mean, (n - 1) * n * se * se + n * mean * mean]
+
+
+def kept(levels, se, n):
+    """Every arm's sessions one by one, so that any two of them differ by their levels with about this standard error: each arm has a pattern of ups and downs of its
+    own around its level, and no two patterns have anything in common."""
+    up, out = se * math.sqrt(n / 2), []
+    for i, x in enumerate(levels):
+        ups = [1 if bin(k & (i + 1)).count("1") % 2 else -1 for k in range(n)]
+        out.append([x + up * (u - sum(ups) / n) for u in ups])
+    return out
 
 
 def played(cfg, name, gains, se=0.35, got=None, under=None):

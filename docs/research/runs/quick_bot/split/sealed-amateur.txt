@@ -1,0 +1,908 @@
+hands 300000
+Flop;three or more, facing a raise: raise 0.3-0.4 pot;call;fold;1;14.560;211.994
+Flop;three or more, facing a raise: raise 0.3-0.4 pot;call;raise all-in;1;0.000;0.000
+Flop;three or more, facing a raise: raise 0.3-0.4 pot;fold;call;2;105.470;9842.861
+Flop;three or more, facing a raise: raise 0.3-0.4 pot;fold;raise 0.7-0.9 pot;1;96.320;9277.542
+Flop;three or more, facing a raise: raise 0.3-0.4 pot;raise 0.7-0.9 pot;raise all-in;1;-30.786;947.788
+Flop;three or more, facing a raise: raise 0.4-0.55 pot;call;fold;3;-222.643;16724.840
+Flop;three or more, facing a raise: raise 0.4-0.55 pot;call;raise 0.7-0.9 pot;6;49.968;1519.496
+Flop;three or more, facing a raise: raise 0.4-0.55 pot;fold;call;2;94.079;7542.768
+Flop;three or more, facing a raise: raise 0.4-0.55 pot;fold;raise 0.7-0.9 pot;1;39.930;1594.405
+Flop;three or more, facing a raise: raise 0.4-0.55 pot;raise 0.7-0.9 pot;call;1;-42.869;1837.773
+Flop;three or more, facing a raise: raise 0.55-0.7 pot;call;raise 0.7-0.9 pot;1;78.413;6148.564
+Flop;three or more, facing a raise: raise 0.55-0.7 pot;call;raise all-in;1;-18.123;328.451
+Flop;three or more, facing a raise: raise 0.55-0.7 pot;fold;call;4;33.990;1901.554
+Flop;three or more, facing a raise: raise 0.55-0.7 pot;fold;raise 0.7-0.9 pot;1;40.130;1610.417
+Flop;three or more, facing a raise: raise 0.55-0.7 pot;raise all-in;call;2;29.633;560.434
+Flop;three or more, facing a raise: raise 0.7-0.9 pot;raise all-in;call;1;0.000;0.000
+Flop;three or more, facing a raise: raise all-in;call;fold;1;-43.485;1890.933
+Flop;three or more, facing raise 0.2-0.3 pot;call;fold;7;-57.320;10489.408
+Flop;three or more, facing raise 0.2-0.3 pot;call;raise 0.7-0.9 pot;3;73.818;8476.666
+Flop;three or more, facing raise 0.2-0.3 pot;fold;call;11;24.410;995.224
+Flop;three or more, facing raise 0.2-0.3 pot;fold;raise 0.7-0.9 pot;1;98.697;9741.038
+Flop;three or more, facing raise 0.2-0.3 pot;raise 0.7-0.9 pot;call;9;213.635;35632.339
+Flop;three or more, facing raise 0.3-0.4 pot;call;fold;11;-54.450;1615.153
+Flop;three or more, facing raise 0.3-0.4 pot;call;raise 0.7-0.9 pot;12;-96.377;55960.275
+Flop;three or more, facing raise 0.3-0.4 pot;call;raise all-in;1;60.141;3616.914
+Flop;three or more, facing raise 0.3-0.4 pot;fold;call;19;207.680;13362.652
+Flop;three or more, facing raise 0.3-0.4 pot;fold;raise 0.7-0.9 pot;7;291.210;22565.702
+Flop;three or more, facing raise 0.3-0.4 pot;raise 0.7-0.9 pot;call;12;-48.425;5692.154
+Flop;three or more, facing raise 0.4-0.55 pot;call;fold;31;98.718;40063.604
+Flop;three or more, facing raise 0.4-0.55 pot;call;raise 0.7-0.9 pot;29;157.781;58834.197
+Flop;three or more, facing raise 0.4-0.55 pot;call;raise all-in;1;-36.476;1330.511
+Flop;three or more, facing raise 0.4-0.55 pot;fold;call;35;404.476;21908.422
+Flop;three or more, facing raise 0.4-0.55 pot;fold;raise 0.7-0.9 pot;10;148.580;11504.535
+Flop;three or more, facing raise 0.4-0.55 pot;fold;raise all-in;1;-45.060;2030.404
+Flop;three or more, facing raise 0.4-0.55 pot;raise 0.7-0.9 pot;call;20;213.537;40475.275
+Flop;three or more, facing raise 0.4-0.55 pot;raise 0.7-0.9 pot;fold;8;-59.460;1559.157
+Flop;three or more, facing raise 0.4-0.55 pot;raise 0.7-0.9 pot;raise all-in;1;-9.386;88.103
+Flop;three or more, facing raise 0.4-0.55 pot;raise all-in;call;2;61.419;17167.286
+Flop;three or more, facing raise 0.4-0.55 pot;raise all-in;raise 0.7-0.9 pot;1;-18.106;327.841
+Flop;three or more, facing raise 0.55-0.7 pot;call;fold;34;169.340;74641.051
+Flop;three or more, facing raise 0.55-0.7 pot;call;raise 0.7-0.9 pot;34;57.877;117523.204
+Flop;three or more, facing raise 0.55-0.7 pot;call;raise all-in;5;-36.322;49864.013
+Flop;three or more, facing raise 0.55-0.7 pot;fold;call;40;24.454;89186.670
+Flop;three or more, facing raise 0.55-0.7 pot;fold;raise 0.7-0.9 pot;15;488.265;34476.003
+Flop;three or more, facing raise 0.55-0.7 pot;raise 0.7-0.9 pot;call;27;291.660;25219.483
+Flop;three or more, facing raise 0.55-0.7 pot;raise 0.7-0.9 pot;fold;4;-11.390;17455.663
+Flop;three or more, facing raise 0.55-0.7 pot;raise 0.7-0.9 pot;raise all-in;1;-38.027;1446.055
+Flop;three or more, facing raise 0.55-0.7 pot;raise all-in;call;3;-75.250;3443.859
+Flop;three or more, facing raise 0.55-0.7 pot;raise all-in;raise 0.7-0.9 pot;1;132.610;17585.412
+Flop;three or more, facing raise 0.7-0.9 pot;call;fold;11;-51.010;65097.697
+Flop;three or more, facing raise 0.7-0.9 pot;call;raise 0.7-0.9 pot;17;400.502;31910.125
+Flop;three or more, facing raise 0.7-0.9 pot;call;raise all-in;2;177.220;17501.095
+Flop;three or more, facing raise 0.7-0.9 pot;fold;call;43;-359.033;166017.835
+Flop;three or more, facing raise 0.7-0.9 pot;fold;raise 0.7-0.9 pot;13;290.029;31820.820
+Flop;three or more, facing raise 0.7-0.9 pot;fold;raise all-in;5;144.095;14260.199
+Flop;three or more, facing raise 0.7-0.9 pot;raise 0.7-0.9 pot;call;18;-522.050;52525.736
+Flop;three or more, facing raise 0.7-0.9 pot;raise 0.7-0.9 pot;fold;1;-12.140;147.380
+Flop;three or more, facing raise 0.7-0.9 pot;raise 0.7-0.9 pot;raise all-in;1;0.000;0.000
+Flop;three or more, facing raise 0.7-0.9 pot;raise all-in;call;1;-33.696;1135.440
+Flop;three or more, facing raise 0.7-0.9 pot;raise all-in;raise 0.7-0.9 pot;2;-39.594;1041.714
+Flop;three or more, facing raise 0.9-1.2 pot;call;fold;7;89.170;8936.903
+Flop;three or more, facing raise 0.9-1.2 pot;call;raise 0.7-0.9 pot;17;151.442;20796.526
+Flop;three or more, facing raise 0.9-1.2 pot;call;raise all-in;2;93.070;8662.100
+Flop;three or more, facing raise 0.9-1.2 pot;fold;call;15;37.550;55918.894
+Flop;three or more, facing raise 0.9-1.2 pot;fold;raise 0.7-0.9 pot;11;187.520;9758.700
+Flop;three or more, facing raise 0.9-1.2 pot;fold;raise all-in;2;-78.440;3142.083
+Flop;three or more, facing raise 0.9-1.2 pot;raise 0.7-0.9 pot;call;7;63.616;11692.207
+Flop;three or more, facing raise 0.9-1.2 pot;raise 0.7-0.9 pot;fold;3;72.270;3686.361
+Flop;three or more, facing raise 0.9-1.2 pot;raise 0.7-0.9 pot;raise all-in;1;0.000;0.000
+Flop;three or more, facing raise 0.9-1.2 pot;raise all-in;call;1;26.494;701.935
+Flop;three or more, facing raise 0.9-1.2 pot;raise all-in;fold;1;-92.995;8648.106
+Flop;three or more, facing raise 0.9-1.2 pot;raise all-in;raise 0.7-0.9 pot;2;-20.238;409.577
+Flop;three or more, facing raise <0.2 pot;call;fold;1;113.270;12830.093
+Flop;three or more, facing raise <0.2 pot;call;raise 0.7-0.9 pot;4;54.030;2064.796
+Flop;three or more, facing raise <0.2 pot;fold;raise 0.7-0.9 pot;1;-12.150;147.623
+Flop;three or more, facing raise <0.2 pot;raise 0.7-0.9 pot;call;3;-126.730;13247.608
+Flop;three or more, no bet yet;check;raise 0.3-0.4 pot;39;46.980;22515.480
+Flop;three or more, no bet yet;check;raise 0.4-0.55 pot;348;404.747;286869.705
+Flop;three or more, no bet yet;check;raise 0.7-0.9 pot;231;264.239;209704.175
+Flop;three or more, no bet yet;check;raise all-in;7;23.686;31878.306
+Flop;three or more, no bet yet;raise 0.3-0.4 pot;check;7;-207.310;16271.603
+Flop;three or more, no bet yet;raise 0.3-0.4 pot;raise 0.7-0.9 pot;7;29.950;1585.328
+Flop;three or more, no bet yet;raise 0.4-0.55 pot;check;119;81.920;60400.034
+Flop;three or more, no bet yet;raise 0.4-0.55 pot;raise 0.7-0.9 pot;108;-12.408;94714.577
+Flop;three or more, no bet yet;raise 0.4-0.55 pot;raise all-in;1;-7.090;50.269
+Flop;three or more, no bet yet;raise 0.7-0.9 pot;check;95;-345.406;141546.027
+Flop;three or more, no bet yet;raise 0.7-0.9 pot;raise 0.3-0.4 pot;6;-14.698;1949.440
+Flop;three or more, no bet yet;raise 0.7-0.9 pot;raise 0.4-0.55 pot;177;323.021;124180.768
+Flop;three or more, no bet yet;raise 0.7-0.9 pot;raise all-in;5;-59.695;18578.039
+Flop;three or more, no bet yet;raise all-in;check;2;-182.097;33159.284
+Flop;three or more, no bet yet;raise all-in;raise 0.4-0.55 pot;1;-25.965;674.198
+Flop;three or more, no bet yet;raise all-in;raise 0.7-0.9 pot;2;-142.418;20282.823
+Flop;two players, facing a raise: raise 0.2-0.3 pot;raise 0.4-0.55 pot;call;2;-62.239;2054.542
+Flop;two players, facing a raise: raise 0.3-0.4 pot;call;fold;1;-13.020;169.520
+Flop;two players, facing a raise: raise 0.3-0.4 pot;call;raise 0.4-0.55 pot;2;-42.722;1825.141
+Flop;two players, facing a raise: raise 0.3-0.4 pot;call;raise 0.9-1.2 pot;1;5.950;35.403
+Flop;two players, facing a raise: raise 0.3-0.4 pot;fold;call;6;35.540;1862.424
+Flop;two players, facing a raise: raise 0.3-0.4 pot;fold;raise 0.9-1.2 pot;1;34.110;1163.492
+Flop;two players, facing a raise: raise 0.3-0.4 pot;raise 0.4-0.55 pot;call;1;-8.540;72.932
+Flop;two players, facing a raise: raise 0.3-0.4 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;1;0.000;0.000
+Flop;two players, facing a raise: raise 0.3-0.4 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;2;-12.020;121.245
+Flop;two players, facing a raise: raise 0.4-0.55 pot;call;fold;6;40.500;11709.911
+Flop;two players, facing a raise: raise 0.4-0.55 pot;call;raise 0.4-0.55 pot;6;-108.600;34422.907
+Flop;two players, facing a raise: raise 0.4-0.55 pot;call;raise 0.9-1.2 pot;2;26.880;722.534
+Flop;two players, facing a raise: raise 0.4-0.55 pot;fold;call;6;167.540;9914.698
+Flop;two players, facing a raise: raise 0.4-0.55 pot;fold;raise 0.4-0.55 pot;2;33.400;804.200
+Flop;two players, facing a raise: raise 0.4-0.55 pot;fold;raise 0.9-1.2 pot;1;33.170;1100.249
+Flop;two players, facing a raise: raise 0.4-0.55 pot;raise 0.4-0.55 pot;call;3;-33.705;1287.166
+Flop;two players, facing a raise: raise 0.4-0.55 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;2;43.533;1519.246
+Flop;two players, facing a raise: raise 0.4-0.55 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;2;-57.025;4562.902
+Flop;two players, facing a raise: raise 0.4-0.55 pot;raise all-in;call;1;5.141;26.429
+Flop;two players, facing a raise: raise 0.55-0.7 pot;call;fold;1;-16.520;272.910
+Flop;two players, facing a raise: raise 0.55-0.7 pot;call;raise 0.4-0.55 pot;3;-77.394;6596.035
+Flop;two players, facing a raise: raise 0.55-0.7 pot;call;raise 0.9-1.2 pot;1;81.650;6666.723
+Flop;two players, facing a raise: raise 0.55-0.7 pot;call;raise all-in;1;-3.868;14.960
+Flop;two players, facing a raise: raise 0.55-0.7 pot;fold;call;3;21.650;5829.338
+Flop;two players, facing a raise: raise 0.55-0.7 pot;fold;raise 0.4-0.55 pot;1;19.860;394.420
+Flop;two players, facing a raise: raise 0.55-0.7 pot;raise 0.4-0.55 pot;call;1;0.000;0.000
+Flop;two players, facing a raise: raise 0.55-0.7 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;1;-100.500;10100.250
+Flop;two players, facing a raise: raise 0.55-0.7 pot;raise 0.9-1.2 pot;call;1;-119.014;14164.306
+Flop;two players, facing a raise: raise 0.55-0.7 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;1;0.000;0.000
+Flop;two players, facing a raise: raise 0.55-0.7 pot;raise all-in;call;1;86.414;7467.438
+Flop;two players, facing a raise: raise 0.7-0.9 pot;call;fold;3;17.818;5978.147
+Flop;two players, facing a raise: raise 0.7-0.9 pot;call;raise all-in;5;220.115;25038.949
+Flop;two players, facing a raise: raise 0.7-0.9 pot;fold;call;1;28.630;819.677
+Flop;two players, facing a raise: raise 0.7-0.9 pot;raise all-in;call;1;6.036;36.434
+Flop;two players, facing a raise: raise all-in;fold;call;1;52.597;2766.400
+Flop;two players, facing raise 0.2-0.3 pot;call;fold;14;-64.480;12362.641
+Flop;two players, facing raise 0.2-0.3 pot;call;raise 0.4-0.55 pot;17;363.790;33137.671
+Flop;two players, facing raise 0.2-0.3 pot;call;raise 0.9-1.2 pot;9;-183.520;14530.262
+Flop;two players, facing raise 0.2-0.3 pot;call;raise all-in;2;-55.246;1606.480
+Flop;two players, facing raise 0.2-0.3 pot;fold;call;6;-1.610;184.790
+Flop;two players, facing raise 0.2-0.3 pot;fold;raise 0.4-0.55 pot;10;135.170;9296.925
+Flop;two players, facing raise 0.2-0.3 pot;fold;raise 0.9-1.2 pot;4;7.580;780.917
+Flop;two players, facing raise 0.2-0.3 pot;raise 0.4-0.55 pot;call;6;39.320;8480.863
+Flop;two players, facing raise 0.2-0.3 pot;raise 0.4-0.55 pot;fold;1;13.990;195.720
+Flop;two players, facing raise 0.2-0.3 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;6;106.190;14432.681
+Flop;two players, facing raise 0.2-0.3 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;3;0.000;0.000
+Flop;two players, facing raise 0.2-0.3 pot;raise all-in;fold;1;-56.980;3246.720
+Flop;two players, facing raise 0.3-0.4 pot;call;fold;13;33.540;13112.278
+Flop;two players, facing raise 0.3-0.4 pot;call;raise 0.4-0.55 pot;23;30.264;14745.185
+Flop;two players, facing raise 0.3-0.4 pot;call;raise 0.9-1.2 pot;21;153.019;18411.584
+Flop;two players, facing raise 0.3-0.4 pot;fold;call;27;86.920;7534.421
+Flop;two players, facing raise 0.3-0.4 pot;fold;raise 0.4-0.55 pot;4;79.460;4894.810
+Flop;two players, facing raise 0.3-0.4 pot;fold;raise 0.9-1.2 pot;9;3.040;2735.263
+Flop;two players, facing raise 0.3-0.4 pot;raise 0.4-0.55 pot;call;5;-26.460;290.346
+Flop;two players, facing raise 0.3-0.4 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;23;58.620;20591.633
+Flop;two players, facing raise 0.3-0.4 pot;raise 0.9-1.2 pot;call;5;69.850;5931.916
+Flop;two players, facing raise 0.3-0.4 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;17;-36.560;3760.323
+Flop;two players, facing raise 0.3-0.4 pot;raise all-in;raise 0.4-0.55 pot;1;31.358;983.319
+Flop;two players, facing raise 0.4-0.55 pot;call;fold;41;-187.080;54198.935
+Flop;two players, facing raise 0.4-0.55 pot;call;raise 0.4-0.55 pot;85;14.700;52071.643
+Flop;two players, facing raise 0.4-0.55 pot;call;raise 0.9-1.2 pot;39;95.829;19073.714
+Flop;two players, facing raise 0.4-0.55 pot;call;raise all-in;4;-100.433;5449.804
+Flop;two players, facing raise 0.4-0.55 pot;fold;call;51;-49.920;48615.138
+Flop;two players, facing raise 0.4-0.55 pot;fold;raise 0.4-0.55 pot;25;-107.340;6740.773
+Flop;two players, facing raise 0.4-0.55 pot;fold;raise 0.9-1.2 pot;14;83.580;6539.484
+Flop;two players, facing raise 0.4-0.55 pot;fold;raise all-in;2;58.083;7735.004
+Flop;two players, facing raise 0.4-0.55 pot;raise 0.4-0.55 pot;call;27;183.762;22516.412
+Flop;two players, facing raise 0.4-0.55 pot;raise 0.4-0.55 pot;fold;3;-13.830;1374.816
+Flop;two players, facing raise 0.4-0.55 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;34;9.339;22282.121
+Flop;two players, facing raise 0.4-0.55 pot;raise 0.4-0.55 pot;raise all-in;4;-67.552;6054.654
+Flop;two players, facing raise 0.4-0.55 pot;raise 0.9-1.2 pot;call;1;47.590;2264.808
+Flop;two players, facing raise 0.4-0.55 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;27;-94.822;24950.142
+Flop;two players, facing raise 0.4-0.55 pot;raise 0.9-1.2 pot;raise all-in;1;0.000;0.000
+Flop;two players, facing raise 0.4-0.55 pot;raise all-in;call;1;0.000;0.000
+Flop;two players, facing raise 0.55-0.7 pot;call;fold;51;-409.894;69976.224
+Flop;two players, facing raise 0.55-0.7 pot;call;raise 0.4-0.55 pot;84;1141.705;99681.076
+Flop;two players, facing raise 0.55-0.7 pot;call;raise 0.9-1.2 pot;45;-195.364;96573.161
+Flop;two players, facing raise 0.55-0.7 pot;call;raise all-in;6;18.188;15299.515
+Flop;two players, facing raise 0.55-0.7 pot;fold;call;66;309.248;42622.245
+Flop;two players, facing raise 0.55-0.7 pot;fold;raise 0.4-0.55 pot;24;283.760;23575.954
+Flop;two players, facing raise 0.55-0.7 pot;fold;raise 0.9-1.2 pot;10;17.690;3873.743
+Flop;two players, facing raise 0.55-0.7 pot;fold;raise all-in;2;-77.880;3083.652
+Flop;two players, facing raise 0.55-0.7 pot;raise 0.4-0.55 pot;call;30;-22.718;18751.728
+Flop;two players, facing raise 0.55-0.7 pot;raise 0.4-0.55 pot;fold;8;-21.940;22335.128
+Flop;two players, facing raise 0.55-0.7 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;36;191.838;16542.634
+Flop;two players, facing raise 0.55-0.7 pot;raise 0.4-0.55 pot;raise all-in;7;-9.122;14465.734
+Flop;two players, facing raise 0.55-0.7 pot;raise 0.9-1.2 pot;call;9;44.760;3758.839
+Flop;two players, facing raise 0.55-0.7 pot;raise 0.9-1.2 pot;fold;3;79.590;2346.771
+Flop;two players, facing raise 0.55-0.7 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;28;-217.657;40978.233
+Flop;two players, facing raise 0.55-0.7 pot;raise 0.9-1.2 pot;raise all-in;1;-74.560;5559.194
+Flop;two players, facing raise 0.55-0.7 pot;raise all-in;call;4;-131.581;22214.035
+Flop;two players, facing raise 0.55-0.7 pot;raise all-in;raise 0.4-0.55 pot;5;114.566;5022.620
+Flop;two players, facing raise 0.55-0.7 pot;raise all-in;raise 0.9-1.2 pot;2;-33.310;1109.556
+Flop;two players, facing raise 0.7-0.9 pot;call;fold;45;48.390;36426.610
+Flop;two players, facing raise 0.7-0.9 pot;call;raise 0.4-0.55 pot;89;-1.101;146945.340
+Flop;two players, facing raise 0.7-0.9 pot;call;raise 0.9-1.2 pot;33;18.094;68529.748
+Flop;two players, facing raise 0.7-0.9 pot;call;raise all-in;7;95.977;23865.143
+Flop;two players, facing raise 0.7-0.9 pot;fold;call;57;-368.007;70126.704
+Flop;two players, facing raise 0.7-0.9 pot;fold;raise 0.4-0.55 pot;30;29.920;43458.918
+Flop;two players, facing raise 0.7-0.9 pot;fold;raise 0.9-1.2 pot;13;379.473;36957.680
+Flop;two players, facing raise 0.7-0.9 pot;fold;raise all-in;4;95.735;17148.235
+Flop;two players, facing raise 0.7-0.9 pot;raise 0.4-0.55 pot;call;24;-122.038;35236.453
+Flop;two players, facing raise 0.7-0.9 pot;raise 0.4-0.55 pot;fold;2;58.580;1746.541
+Flop;two players, facing raise 0.7-0.9 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;31;-129.884;29352.405
+Flop;two players, facing raise 0.7-0.9 pot;raise 0.4-0.55 pot;raise all-in;2;-221.776;26350.827
+Flop;two players, facing raise 0.7-0.9 pot;raise 0.9-1.2 pot;call;4;44.400;3458.710
+Flop;two players, facing raise 0.7-0.9 pot;raise 0.9-1.2 pot;fold;1;90.118;8121.314
+Flop;two players, facing raise 0.7-0.9 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;13;-48.196;36641.142
+Flop;two players, facing raise 0.7-0.9 pot;raise 0.9-1.2 pot;raise all-in;3;-51.405;1326.026
+Flop;two players, facing raise 0.7-0.9 pot;raise all-in;call;4;50.510;1087.841
+Flop;two players, facing raise 0.7-0.9 pot;raise all-in;raise 0.4-0.55 pot;3;41.691;778.032
+Flop;two players, facing raise 0.7-0.9 pot;raise all-in;raise 0.9-1.2 pot;2;0.000;0.000
+Flop;two players, facing raise 0.9-1.2 pot;call;fold;18;-41.290;6427.102
+Flop;two players, facing raise 0.9-1.2 pot;call;raise 0.4-0.55 pot;51;450.850;52703.357
+Flop;two players, facing raise 0.9-1.2 pot;call;raise 0.9-1.2 pot;14;210.748;16713.648
+Flop;two players, facing raise 0.9-1.2 pot;call;raise all-in;3;-2.247;4232.906
+Flop;two players, facing raise 0.9-1.2 pot;fold;call;42;70.648;40411.373
+Flop;two players, facing raise 0.9-1.2 pot;fold;raise 0.4-0.55 pot;14;154.250;16969.615
+Flop;two players, facing raise 0.9-1.2 pot;fold;raise 0.9-1.2 pot;11;30.410;15844.903
+Flop;two players, facing raise 0.9-1.2 pot;fold;raise all-in;7;-59.907;15609.165
+Flop;two players, facing raise 0.9-1.2 pot;raise 0.4-0.55 pot;call;16;-211.003;22197.817
+Flop;two players, facing raise 0.9-1.2 pot;raise 0.4-0.55 pot;fold;5;-21.470;3187.304
+Flop;two players, facing raise 0.9-1.2 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;16;118.244;12070.700
+Flop;two players, facing raise 0.9-1.2 pot;raise 0.4-0.55 pot;raise all-in;1;0.000;0.000
+Flop;two players, facing raise 0.9-1.2 pot;raise 0.9-1.2 pot;call;2;18.680;348.942
+Flop;two players, facing raise 0.9-1.2 pot;raise 0.9-1.2 pot;fold;1;19.892;395.699
+Flop;two players, facing raise 0.9-1.2 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;13;-135.400;13625.917
+Flop;two players, facing raise 0.9-1.2 pot;raise 0.9-1.2 pot;raise all-in;1;0.000;0.000
+Flop;two players, facing raise 0.9-1.2 pot;raise all-in;call;2;-86.183;5309.720
+Flop;two players, facing raise 0.9-1.2 pot;raise all-in;fold;1;27.500;756.250
+Flop;two players, facing raise 0.9-1.2 pot;raise all-in;raise 0.4-0.55 pot;5;134.151;19687.309
+Flop;two players, facing raise 1.2-1.7 pot;call;raise 0.4-0.55 pot;1;10.470;109.621
+Flop;two players, facing raise <0.2 pot;call;fold;2;19.350;448.730
+Flop;two players, facing raise <0.2 pot;call;raise 0.4-0.55 pot;4;45.330;678.091
+Flop;two players, facing raise <0.2 pot;call;raise 0.9-1.2 pot;1;-37.240;1386.818
+Flop;two players, facing raise <0.2 pot;call;raise all-in;1;-1.207;1.457
+Flop;two players, facing raise <0.2 pot;fold;call;3;-43.820;660.113
+Flop;two players, facing raise <0.2 pot;fold;raise 0.4-0.55 pot;1;27.570;760.105
+Flop;two players, facing raise <0.2 pot;fold;raise 0.9-1.2 pot;2;-15.200;116.240
+Flop;two players, facing raise <0.2 pot;raise 0.4-0.55 pot;call;2;7.670;58.829
+Flop;two players, facing raise <0.2 pot;raise 0.4-0.55 pot;fold;1;-23.830;567.869
+Flop;two players, facing raise <0.2 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;1;0.000;0.000
+Flop;two players, facing raise <0.2 pot;raise all-in;raise 0.9-1.2 pot;1;118.330;14001.989
+Flop;two players, facing raise all-in;call;fold;1;18.625;346.879
+Flop;two players, no bet yet;check;raise 0.3-0.4 pot;814;-856.633;334677.905
+Flop;two players, no bet yet;check;raise 0.4-0.55 pot;105;190.460;18715.602
+Flop;two players, no bet yet;check;raise 0.7-0.9 pot;384;200.206;188470.287
+Flop;two players, no bet yet;check;raise all-in;5;171.633;38923.066
+Flop;two players, no bet yet;raise 0.3-0.4 pot;check;487;937.414;335485.319
+Flop;two players, no bet yet;raise 0.3-0.4 pot;raise 0.7-0.9 pot;542;244.935;221457.248
+Flop;two players, no bet yet;raise 0.3-0.4 pot;raise all-in;14;-190.021;30891.809
+Flop;two players, no bet yet;raise 0.4-0.55 pot;check;63;-153.030;20386.132
+Flop;two players, no bet yet;raise 0.4-0.55 pot;raise 0.7-0.9 pot;39;31.280;763.905
+Flop;two players, no bet yet;raise 0.7-0.9 pot;check;116;80.530;67805.113
+Flop;two players, no bet yet;raise 0.7-0.9 pot;raise 0.3-0.4 pot;381;371.403;231050.666
+Flop;two players, no bet yet;raise 0.7-0.9 pot;raise 0.4-0.55 pot;15;-0.290;46.603
+Flop;two players, no bet yet;raise 0.7-0.9 pot;raise all-in;23;-198.616;31934.000
+Flop;two players, no bet yet;raise all-in;check;6;-31.127;3663.938
+Flop;two players, no bet yet;raise all-in;raise 0.3-0.4 pot;6;-146.670;19876.034
+Flop;two players, no bet yet;raise all-in;raise 0.7-0.9 pot;4;-48.449;2347.279
+Preflop;BB, after a limp;check;raise to 2.2-2.8 bb;148;-154.137;29537.079
+Preflop;BB, after a limp;check;raise to 2.8-3.6 bb;48;74.216;64434.332
+Preflop;BB, after a limp;check;raise to 3.6-5.5 bb;7;103.540;6713.739
+Preflop;BB, after a limp;raise to 2.2-2.8 bb;check;139;172.018;18065.934
+Preflop;BB, after a limp;raise to 2.8-3.6 bb;check;93;-159.580;31669.329
+Preflop;BB, after a limp;raise to 3.6-5.5 bb;check;1;10.980;120.560
+Preflop;BB, facing a re-raise;call;fold;15;-71.800;26094.528
+Preflop;BB, facing a re-raise;call;raise all-in;3;135.043;11322.600
+Preflop;BB, facing a re-raise;call;raise to 12-20 bb;3;45.250;1285.368
+Preflop;BB, facing a re-raise;call;raise to 20-40 bb;13;606.758;51384.258
+Preflop;BB, facing a re-raise;call;raise to >40 bb;2;-43.295;1503.745
+Preflop;BB, facing a re-raise;fold;call;30;676.263;58560.700
+Preflop;BB, facing a re-raise;fold;raise all-in;7;344.863;18512.406
+Preflop;BB, facing a re-raise;fold;raise to 12-20 bb;1;-103.800;10774.440
+Preflop;BB, facing a re-raise;fold;raise to 20-40 bb;4;-16.074;26008.068
+Preflop;BB, facing a re-raise;raise all-in;call;7;67.736;21944.868
+Preflop;BB, facing a re-raise;raise all-in;fold;1;122.880;15099.415
+Preflop;BB, facing a re-raise;raise all-in;raise to 20-40 bb;5;84.040;4825.455
+Preflop;BB, facing a re-raise;raise all-in;raise to >40 bb;3;23.453;874.875
+Preflop;BB, facing a re-raise;raise to 12-20 bb;call;4;-53.830;4125.863
+Preflop;BB, facing a re-raise;raise to 12-20 bb;fold;1;19.030;362.141
+Preflop;BB, facing a re-raise;raise to 20-40 bb;call;6;121.866;17876.234
+Preflop;BB, facing a re-raise;raise to 20-40 bb;fold;1;-87.113;7588.607
+Preflop;BB, facing a re-raise;raise to 20-40 bb;raise all-in;4;-15.509;2369.330
+Preflop;BB, facing a re-raise;raise to >40 bb;call;2;115.890;8242.614
+Preflop;BB, facing a re-raise;raise to >40 bb;fold;3;-148.815;7596.109
+Preflop;BB, facing one raise;call;fold;282;-475.666;182052.267
+Preflop;BB, facing one raise;call;raise to 12-20 bb;120;198.911;108071.500
+Preflop;BB, facing one raise;call;raise to 20-40 bb;33;78.078;58866.909
+Preflop;BB, facing one raise;call;raise to 5.5-8.5 bb;6;-8.600;210.410
+Preflop;BB, facing one raise;call;raise to 8.5-12 bb;39;77.809;17291.607
+Preflop;BB, facing one raise;fold;call;187;843.750;162476.613
+Preflop;BB, facing one raise;fold;raise to 12-20 bb;9;-49.410;937.864
+Preflop;BB, facing one raise;fold;raise to 20-40 bb;5;116.702;8157.207
+Preflop;BB, facing one raise;fold;raise to 8.5-12 bb;4;-17.460;76.283
+Preflop;BB, facing one raise;raise to 12-20 bb;call;44;173.072;97162.812
+Preflop;BB, facing one raise;raise to 12-20 bb;fold;2;30.690;517.499
+Preflop;BB, facing one raise;raise to 20-40 bb;call;18;-54.279;118611.516
+Preflop;BB, facing one raise;raise to 20-40 bb;fold;5;123.133;10501.226
+Preflop;BB, facing one raise;raise to 5.5-8.5 bb;call;2;9.380;87.984
+Preflop;BB, facing one raise;raise to 8.5-12 bb;call;13;-45.010;2352.717
+Preflop;BB, facing one raise;raise to 8.5-12 bb;fold;1;-10.110;102.212
+Preflop;BTN, after a limp;call;fold;158;4.490;44573.087
+Preflop;BTN, after a limp;call;raise to 2.8-3.6 bb;27;38.931;23793.898
+Preflop;BTN, after a limp;call;raise to 3.6-5.5 bb;29;383.811;42123.605
+Preflop;BTN, after a limp;fold;call;38;67.260;4979.097
+Preflop;BTN, after a limp;raise to 2.8-3.6 bb;call;85;235.105;68461.410
+Preflop;BTN, after a limp;raise to 2.8-3.6 bb;fold;6;-1.800;47.580
+Preflop;BTN, after a limp;raise to 3.6-5.5 bb;call;32;-92.178;125745.585
+Preflop;BTN, after a limp;raise to 3.6-5.5 bb;fold;7;-7.940;308.916
+Preflop;BTN, facing a re-raise;call;fold;28;-88.106;75886.723
+Preflop;BTN, facing a re-raise;call;raise all-in;8;368.724;83282.665
+Preflop;BTN, facing a re-raise;call;raise to 12-20 bb;11;219.581;27523.067
+Preflop;BTN, facing a re-raise;call;raise to 20-40 bb;11;278.692;18799.345
+Preflop;BTN, facing a re-raise;call;raise to >40 bb;2;8.966;600.865
+Preflop;BTN, facing a re-raise;fold;call;19;217.439;32526.898
+Preflop;BTN, facing a re-raise;fold;raise all-in;3;95.932;8856.091
+Preflop;BTN, facing a re-raise;fold;raise to 12-20 bb;7;121.704;19879.059
+Preflop;BTN, facing a re-raise;fold;raise to 20-40 bb;3;167.802;12683.346
+Preflop;BTN, facing a re-raise;fold;raise to >40 bb;1;-24.385;594.611
+Preflop;BTN, facing a re-raise;raise all-in;call;5;101.853;19429.623
+Preflop;BTN, facing a re-raise;raise all-in;fold;2;-21.576;880.727
+Preflop;BTN, facing a re-raise;raise all-in;raise to 20-40 bb;1;0.000;0.000
+Preflop;BTN, facing a re-raise;raise all-in;raise to >40 bb;2;-86.376;7460.751
+Preflop;BTN, facing a re-raise;raise to 12-20 bb;call;3;-65.430;2693.617
+Preflop;BTN, facing a re-raise;raise to 20-40 bb;call;3;-8.880;7369.590
+Preflop;BTN, facing a re-raise;raise to 20-40 bb;raise all-in;2;42.661;7779.283
+Preflop;BTN, facing a re-raise;raise to >40 bb;call;1;179.848;32345.293
+Preflop;BTN, facing a re-raise;raise to >40 bb;fold;1;-65.502;4290.482
+Preflop;BTN, facing a re-raise;raise to >40 bb;raise all-in;1;-9.406;88.470
+Preflop;BTN, facing one raise;call;fold;176;256.212;114911.101
+Preflop;BTN, facing one raise;call;raise to 12-20 bb;66;132.103;111860.305
+Preflop;BTN, facing one raise;call;raise to 20-40 bb;14;-225.848;36063.940
+Preflop;BTN, facing one raise;call;raise to 5.5-8.5 bb;14;60.911;13113.273
+Preflop;BTN, facing one raise;call;raise to 8.5-12 bb;33;-145.475;13278.533
+Preflop;BTN, facing one raise;fold;call;223;863.162;192737.162
+Preflop;BTN, facing one raise;fold;raise to 12-20 bb;15;106.807;16209.499
+Preflop;BTN, facing one raise;fold;raise to 20-40 bb;4;-66.140;14224.804
+Preflop;BTN, facing one raise;fold;raise to 5.5-8.5 bb;14;-113.590;5535.145
+Preflop;BTN, facing one raise;fold;raise to 8.5-12 bb;10;-40.961;29459.319
+Preflop;BTN, facing one raise;raise to 12-20 bb;call;36;300.260;145737.002
+Preflop;BTN, facing one raise;raise to 12-20 bb;fold;4;30.483;5802.864
+Preflop;BTN, facing one raise;raise to 20-40 bb;call;4;7.132;1601.721
+Preflop;BTN, facing one raise;raise to 5.5-8.5 bb;call;11;-137.414;13059.711
+Preflop;BTN, facing one raise;raise to 5.5-8.5 bb;fold;8;17.230;440.728
+Preflop;BTN, facing one raise;raise to 8.5-12 bb;call;18;155.600;16106.075
+Preflop;BTN, facing one raise;raise to 8.5-12 bb;fold;4;-45.323;1517.661
+Preflop;BTN, nobody in yet;fold;raise to 2.2-2.8 bb;9;-41.164;12341.693
+Preflop;BTN, nobody in yet;raise to 2.2-2.8 bb;fold;77;101.480;3345.338
+Preflop;CO, after a limp;call;fold;92;159.311;34573.085
+Preflop;CO, after a limp;call;raise to 2.8-3.6 bb;24;383.980;41499.934
+Preflop;CO, after a limp;call;raise to 3.6-5.5 bb;15;-75.220;23805.957
+Preflop;CO, after a limp;fold;call;41;288.670;20619.253
+Preflop;CO, after a limp;fold;raise to 2.8-3.6 bb;17;126.778;10270.365
+Preflop;CO, after a limp;fold;raise to 3.6-5.5 bb;2;22.600;867.880
+Preflop;CO, after a limp;raise to 2.8-3.6 bb;call;83;664.592;84663.626
+Preflop;CO, after a limp;raise to 2.8-3.6 bb;fold;33;-3.950;28878.548
+Preflop;CO, after a limp;raise to 3.6-5.5 bb;call;11;-16.523;7738.022
+Preflop;CO, facing a re-raise;call;fold;31;483.256;78988.824
+Preflop;CO, facing a re-raise;call;raise all-in;7;163.901;60515.146
+Preflop;CO, facing a re-raise;call;raise to 12-20 bb;9;32.172;19637.981
+Preflop;CO, facing a re-raise;call;raise to 20-40 bb;6;64.320;37331.607
+Preflop;CO, facing a re-raise;call;raise to >40 bb;2;-39.177;781.004
+Preflop;CO, facing a re-raise;fold;call;23;84.606;57612.505
+Preflop;CO, facing a re-raise;fold;raise all-in;2;50.371;2117.369
+Preflop;CO, facing a re-raise;fold;raise to 12-20 bb;5;-18.260;5540.250
+Preflop;CO, facing a re-raise;fold;raise to 20-40 bb;1;17.650;311.522
+Preflop;CO, facing a re-raise;fold;raise to >40 bb;2;-25.409;11889.691
+Preflop;CO, facing a re-raise;raise all-in;call;5;-145.766;13674.159
+Preflop;CO, facing a re-raise;raise all-in;fold;2;-19.439;597.783
+Preflop;CO, facing a re-raise;raise all-in;raise to 20-40 bb;1;-15.620;243.984
+Preflop;CO, facing a re-raise;raise all-in;raise to >40 bb;3;-13.899;3874.777
+Preflop;CO, facing a re-raise;raise to 12-20 bb;call;5;89.417;8482.244
+Preflop;CO, facing a re-raise;raise to 12-20 bb;fold;1;122.380;14976.864
+Preflop;CO, facing a re-raise;raise to 20-40 bb;call;1;-75.207;5656.056
+Preflop;CO, facing a re-raise;raise to 20-40 bb;fold;2;-93.792;5928.182
+Preflop;CO, facing a re-raise;raise to 20-40 bb;raise all-in;3;2.624;397.569
+Preflop;CO, facing a re-raise;raise to >40 bb;call;1;-25.590;654.848
+Preflop;CO, facing a re-raise;raise to >40 bb;raise all-in;4;-20.977;1175.761
+Preflop;CO, facing one raise;call;fold;83;682.149;185076.298
+Preflop;CO, facing one raise;call;raise to 12-20 bb;30;418.485;51220.487
+Preflop;CO, facing one raise;call;raise to 20-40 bb;5;159.404;9226.662
+Preflop;CO, facing one raise;call;raise to 5.5-8.5 bb;6;-130.403;10836.234
+Preflop;CO, facing one raise;call;raise to 8.5-12 bb;40;442.905;86981.482
+Preflop;CO, facing one raise;fold;call;133;-171.012;102039.673
+Preflop;CO, facing one raise;fold;raise to 12-20 bb;7;-53.850;13236.627
+Preflop;CO, facing one raise;fold;raise to 5.5-8.5 bb;7;15.850;2915.165
+Preflop;CO, facing one raise;fold;raise to 8.5-12 bb;6;127.210;12562.722
+Preflop;CO, facing one raise;raise to 12-20 bb;call;11;63.572;30506.804
+Preflop;CO, facing one raise;raise to 20-40 bb;call;2;121.974;7485.565
+Preflop;CO, facing one raise;raise to 5.5-8.5 bb;call;9;-153.548;17047.255
+Preflop;CO, facing one raise;raise to 5.5-8.5 bb;fold;3;-10.930;120.656
+Preflop;CO, facing one raise;raise to 8.5-12 bb;call;8;44.410;6316.898
+Preflop;CO, facing one raise;raise to 8.5-12 bb;fold;3;41.567;15332.904
+Preflop;CO, nobody in yet;fold;raise to 2.2-2.8 bb;65;-36.950;7294.804
+Preflop;CO, nobody in yet;raise to 2.2-2.8 bb;fold;86;74.410;14347.728
+Preflop;HJ, after a limp;call;fold;157;-60.920;81584.020
+Preflop;HJ, after a limp;call;raise to 2.8-3.6 bb;120;109.650;139406.901
+Preflop;HJ, after a limp;fold;call;47;190.070;16221.213
+Preflop;HJ, after a limp;raise to 2.8-3.6 bb;call;20;-91.110;36467.963
+Preflop;HJ, after a limp;raise to 2.8-3.6 bb;fold;6;-71.289;4333.871
+Preflop;HJ, facing a re-raise;call;fold;25;-85.179;20451.077
+Preflop;HJ, facing a re-raise;call;raise all-in;4;-53.458;17454.364
+Preflop;HJ, facing a re-raise;call;raise to 12-20 bb;16;298.839;19292.487
+Preflop;HJ, facing a re-raise;call;raise to 20-40 bb;4;190.269;15062.407
+Preflop;HJ, facing a re-raise;fold;call;22;-181.591;44863.116
+Preflop;HJ, facing a re-raise;fold;raise to 12-20 bb;4;33.100;1471.300
+Preflop;HJ, facing a re-raise;fold;raise to >40 bb;3;110.348;5607.556
+Preflop;HJ, facing a re-raise;raise all-in;call;1;-25.246;637.345
+Preflop;HJ, facing a re-raise;raise all-in;fold;1;-18.972;359.952
+Preflop;HJ, facing a re-raise;raise all-in;raise to 20-40 bb;2;162.992;28273.900
+Preflop;HJ, facing a re-raise;raise all-in;raise to >40 bb;7;303.034;23081.868
+Preflop;HJ, facing a re-raise;raise to 12-20 bb;call;5;107.440;15505.013
+Preflop;HJ, facing a re-raise;raise to 20-40 bb;call;10;-49.984;28303.346
+Preflop;HJ, facing a re-raise;raise to 20-40 bb;fold;2;-60.351;8822.206
+Preflop;HJ, facing a re-raise;raise to 20-40 bb;raise all-in;3;-68.224;3906.917
+Preflop;HJ, facing a re-raise;raise to >40 bb;call;1;18.141;329.095
+Preflop;HJ, facing a re-raise;raise to >40 bb;raise all-in;1;0.000;0.000
+Preflop;HJ, facing one raise;call;fold;59;-13.812;19832.234
+Preflop;HJ, facing one raise;call;raise to 12-20 bb;20;18.440;25846.451
+Preflop;HJ, facing one raise;call;raise to 20-40 bb;6;-31.821;4096.231
+Preflop;HJ, facing one raise;call;raise to 5.5-8.5 bb;1;7.120;50.694
+Preflop;HJ, facing one raise;call;raise to 8.5-12 bb;16;154.863;23220.834
+Preflop;HJ, facing one raise;fold;call;53;-156.224;45550.083
+Preflop;HJ, facing one raise;fold;raise to 12-20 bb;1;18.790;353.064
+Preflop;HJ, facing one raise;fold;raise to 8.5-12 bb;2;14.040;362.142
+Preflop;HJ, facing one raise;raise to 12-20 bb;call;5;-91.081;5808.262
+Preflop;HJ, facing one raise;raise to 12-20 bb;fold;1;-14.520;210.830
+Preflop;HJ, facing one raise;raise to 20-40 bb;call;3;-46.835;14260.101
+Preflop;HJ, facing one raise;raise to 20-40 bb;fold;3;-38.782;10716.479
+Preflop;HJ, facing one raise;raise to 5.5-8.5 bb;call;3;-27.540;1755.258
+Preflop;HJ, facing one raise;raise to 8.5-12 bb;call;2;-26.070;434.354
+Preflop;HJ, facing one raise;raise to 8.5-12 bb;fold;1;13.670;186.869
+Preflop;HJ, nobody in yet;fold;raise to 2.2-2.8 bb;26;-100.200;3439.425
+Preflop;HJ, nobody in yet;raise to 2.2-2.8 bb;fold;179;-233.750;25199.691
+Preflop;SB, after a limp;call;fold;147;-208.910;46076.168
+Preflop;SB, after a limp;call;raise to 2.8-3.6 bb;107;665.370;109364.863
+Preflop;SB, after a limp;call;raise to 3.6-5.5 bb;7;47.700;1521.736
+Preflop;SB, after a limp;fold;call;55;41.300;1222.030
+Preflop;SB, after a limp;raise to 2.8-3.6 bb;call;242;-3.813;142654.018
+Preflop;SB, after a limp;raise to 3.6-5.5 bb;call;1;16.960;287.642
+Preflop;SB, facing a re-raise;call;fold;23;160.217;55824.934
+Preflop;SB, facing a re-raise;call;raise all-in;8;174.806;47995.485
+Preflop;SB, facing a re-raise;call;raise to 12-20 bb;7;10.672;19942.684
+Preflop;SB, facing a re-raise;call;raise to 20-40 bb;6;265.163;14801.955
+Preflop;SB, facing a re-raise;call;raise to >40 bb;2;77.334;3003.851
+Preflop;SB, facing a re-raise;fold;call;23;307.583;52812.716
+Preflop;SB, facing a re-raise;fold;raise all-in;4;107.956;4877.892
+Preflop;SB, facing a re-raise;fold;raise to 12-20 bb;3;73.990;5131.227
+Preflop;SB, facing a re-raise;fold;raise to 20-40 bb;7;136.552;15242.103
+Preflop;SB, facing a re-raise;fold;raise to >40 bb;1;65.009;4226.120
+Preflop;SB, facing a re-raise;raise all-in;call;4;-255.175;28488.539
+Preflop;SB, facing a re-raise;raise all-in;raise to >40 bb;2;68.193;4873.869
+Preflop;SB, facing a re-raise;raise to 12-20 bb;call;10;-46.299;8783.365
+Preflop;SB, facing a re-raise;raise to 12-20 bb;fold;2;132.077;10793.013
+Preflop;SB, facing a re-raise;raise to 20-40 bb;call;6;-145.237;21276.426
+Preflop;SB, facing a re-raise;raise to 20-40 bb;fold;1;-62.709;3932.396
+Preflop;SB, facing a re-raise;raise to 20-40 bb;raise all-in;4;142.835;13543.130
+Preflop;SB, facing a re-raise;raise to >40 bb;call;1;-45.397;2060.849
+Preflop;SB, facing a re-raise;raise to >40 bb;fold;2;58.058;14224.592
+Preflop;SB, facing one raise;call;fold;216;-824.066;138495.297
+Preflop;SB, facing one raise;call;raise to 12-20 bb;97;188.222;162536.152
+Preflop;SB, facing one raise;call;raise to 20-40 bb;40;-307.406;112578.390
+Preflop;SB, facing one raise;call;raise to 5.5-8.5 bb;6;-100.990;9161.495
+Preflop;SB, facing one raise;call;raise to 8.5-12 bb;16;94.474;30572.774
+Preflop;SB, facing one raise;fold;call;267;671.881;161370.060
+Preflop;SB, facing one raise;fold;raise to 12-20 bb;20;-23.152;10342.909
+Preflop;SB, facing one raise;fold;raise to 20-40 bb;9;-93.429;6107.068
+Preflop;SB, facing one raise;fold;raise to 5.5-8.5 bb;3;40.620;3065.513
+Preflop;SB, facing one raise;fold;raise to 8.5-12 bb;8;-31.270;1295.679
+Preflop;SB, facing one raise;raise to 12-20 bb;call;53;-29.284;34640.659
+Preflop;SB, facing one raise;raise to 12-20 bb;fold;13;102.187;6023.125
+Preflop;SB, facing one raise;raise to 20-40 bb;call;14;108.432;25277.381
+Preflop;SB, facing one raise;raise to 20-40 bb;fold;7;63.737;8791.868
+Preflop;SB, facing one raise;raise to 5.5-8.5 bb;call;2;16.300;528.775
+Preflop;SB, facing one raise;raise to 8.5-12 bb;call;17;37.013;9279.115
+Preflop;SB, facing one raise;raise to 8.5-12 bb;fold;3;9.350;315.999
+Preflop;SB, nobody in yet;call;fold;11;-2.230;133.839
+Preflop;SB, nobody in yet;call;raise to 2.2-2.8 bb;157;-116.600;12252.501
+Preflop;SB, nobody in yet;fold;call;35;-19.080;153.048
+Preflop;SB, nobody in yet;fold;raise to 2.2-2.8 bb;6;-9.000;13.500
+Preflop;SB, nobody in yet;raise to 2.2-2.8 bb;call;87;12.950;19162.231
+Preflop;SB, nobody in yet;raise to 2.2-2.8 bb;fold;2;3.000;4.500
+Preflop;UTG, facing a re-raise;call;fold;25;24.870;31767.318
+Preflop;UTG, facing a re-raise;call;raise all-in;2;-46.223;1068.348
+Preflop;UTG, facing a re-raise;call;raise to 12-20 bb;13;232.189;21474.687
+Preflop;UTG, facing a re-raise;call;raise to 20-40 bb;1;-62.000;3844.000
+Preflop;UTG, facing a re-raise;fold;call;8;58.510;3005.472
+Preflop;UTG, facing a re-raise;fold;raise to 12-20 bb;10;132.810;10279.311
+Preflop;UTG, facing a re-raise;fold;raise to 20-40 bb;3;85.652;3122.217
+Preflop;UTG, facing a re-raise;raise all-in;call;2;-154.355;29117.843
+Preflop;UTG, facing a re-raise;raise all-in;fold;1;60.250;3630.002
+Preflop;UTG, facing a re-raise;raise all-in;raise to 20-40 bb;1;83.200;6922.315
+Preflop;UTG, facing a re-raise;raise to 12-20 bb;call;10;303.680;30167.438
+Preflop;UTG, facing a re-raise;raise to 12-20 bb;fold;2;3.565;713.041
+Preflop;UTG, facing a re-raise;raise to 20-40 bb;call;1;-8.389;70.373
+Preflop;UTG, facing a re-raise;raise to 20-40 bb;raise all-in;1;-11.231;126.131
+Preflop;UTG, facing a re-raise;raise to >40 bb;call;1;-17.063;291.148
+Preflop;UTG, nobody in yet;fold;raise to 2.2-2.8 bb;50;59.060;10066.476
+Preflop;UTG, nobody in yet;raise to 2.2-2.8 bb;fold;162;-20.690;21768.332
+River;three or more, facing a raise: raise 0.2-0.3 pot;call;fold;1;-2.880;8.294
+River;three or more, facing a raise: raise 0.2-0.3 pot;fold;call;1;3.640;13.250
+River;three or more, facing a raise: raise 0.3-0.4 pot;fold;call;2;18.340;170.138
+River;three or more, facing a raise: raise 0.3-0.4 pot;fold;raise 0.7-0.9 pot;1;27.960;781.762
+River;three or more, facing a raise: raise 0.3-0.4 pot;fold;raise all-in;1;91.530;8377.741
+River;three or more, facing a raise: raise 0.4-0.55 pot;call;fold;2;23.780;3341.928
+River;three or more, facing a raise: raise 0.4-0.55 pot;call;raise 0.7-0.9 pot;1;90.240;8143.258
+River;three or more, facing a raise: raise all-in;fold;call;1;72.340;5233.076
+River;three or more, facing raise 0.2-0.3 pot;raise 0.7-0.9 pot;call;1;-87.500;7656.250
+River;three or more, facing raise 0.2-0.3 pot;raise 0.7-0.9 pot;fold;1;119.520;14285.030
+River;three or more, facing raise 0.3-0.4 pot;call;fold;1;12.360;152.770
+River;three or more, facing raise 0.3-0.4 pot;fold;raise all-in;1;57.120;3262.694
+River;three or more, facing raise 0.4-0.55 pot;call;fold;1;124.150;15413.223
+River;three or more, facing raise 0.4-0.55 pot;call;raise 0.7-0.9 pot;1;0.000;0.000
+River;three or more, facing raise 0.4-0.55 pot;fold;call;4;32.120;324.735
+River;three or more, facing raise 0.4-0.55 pot;fold;raise all-in;3;258.360;22343.626
+River;three or more, facing raise 0.4-0.55 pot;raise 0.7-0.9 pot;call;2;-12.350;1030.669
+River;three or more, facing raise 0.4-0.55 pot;raise 0.7-0.9 pot;raise all-in;1;-85.820;7365.072
+River;three or more, facing raise 0.4-0.55 pot;raise all-in;call;1;-36.130;1305.377
+River;three or more, facing raise 0.4-0.55 pot;raise all-in;raise 0.7-0.9 pot;1;0.000;0.000
+River;three or more, facing raise 0.55-0.7 pot;call;fold;1;76.790;5896.704
+River;three or more, facing raise 0.55-0.7 pot;call;raise 0.7-0.9 pot;2;-49.050;5988.306
+River;three or more, facing raise 0.55-0.7 pot;call;raise all-in;1;-18.760;351.938
+River;three or more, facing raise 0.55-0.7 pot;fold;call;2;66.060;2321.407
+River;three or more, facing raise 0.55-0.7 pot;fold;raise 0.7-0.9 pot;1;50.580;2558.336
+River;three or more, facing raise 0.55-0.7 pot;fold;raise all-in;1;-228.660;52285.396
+River;three or more, facing raise 0.55-0.7 pot;raise 0.7-0.9 pot;raise all-in;1;0.000;0.000
+River;three or more, facing raise 0.55-0.7 pot;raise all-in;call;1;-29.920;895.206
+River;three or more, facing raise 0.55-0.7 pot;raise all-in;fold;1;-88.320;7800.422
+River;three or more, facing raise 0.55-0.7 pot;raise all-in;raise 0.7-0.9 pot;1;-42.300;1789.290
+River;three or more, facing raise 0.7-0.9 pot;call;fold;1;-12.470;155.501
+River;three or more, facing raise 0.7-0.9 pot;call;raise 0.7-0.9 pot;3;-44.470;4390.253
+River;three or more, facing raise 0.7-0.9 pot;fold;call;2;-201.650;47492.174
+River;three or more, facing raise 0.7-0.9 pot;raise 0.7-0.9 pot;call;1;29.120;847.974
+River;three or more, facing raise 0.9-1.2 pot;fold;call;1;28.910;835.788
+River;three or more, facing raise 0.9-1.2 pot;fold;raise all-in;1;86.260;7440.788
+River;three or more, facing raise <0.2 pot;call;raise all-in;1;45.000;2025.000
+River;three or more, facing raise <0.2 pot;fold;call;1;1.830;3.349
+River;three or more, no bet yet;check;raise 0.3-0.4 pot;8;104.330;24667.027
+River;three or more, no bet yet;check;raise 0.4-0.55 pot;67;137.610;6592.948
+River;three or more, no bet yet;check;raise 0.7-0.9 pot;27;246.900;29096.829
+River;three or more, no bet yet;check;raise all-in;8;-10.110;13430.873
+River;three or more, no bet yet;raise 0.3-0.4 pot;check;1;14.920;222.606
+River;three or more, no bet yet;raise 0.3-0.4 pot;raise 0.7-0.9 pot;5;17.350;2158.622
+River;three or more, no bet yet;raise 0.4-0.55 pot;check;11;-28.300;1573.709
+River;three or more, no bet yet;raise 0.4-0.55 pot;raise 0.7-0.9 pot;22;-4.620;726.685
+River;three or more, no bet yet;raise 0.7-0.9 pot;check;1;109.480;11985.870
+River;three or more, no bet yet;raise 0.7-0.9 pot;raise 0.3-0.4 pot;2;0.000;0.000
+River;three or more, no bet yet;raise 0.7-0.9 pot;raise 0.4-0.55 pot;14;-32.270;1385.944
+River;three or more, no bet yet;raise 0.7-0.9 pot;raise all-in;1;-70.940;5032.484
+River;three or more, no bet yet;raise all-in;check;2;-46.100;2125.210
+River;three or more, no bet yet;raise all-in;raise 0.3-0.4 pot;1;20.840;434.306
+River;three or more, no bet yet;raise all-in;raise 0.4-0.55 pot;2;55.180;3044.832
+River;three or more, no bet yet;raise all-in;raise 0.7-0.9 pot;4;117.790;8929.381
+River;two players, facing a raise: raise 0.3-0.4 pot;call;fold;1;-3.240;10.498
+River;two players, facing a raise: raise 0.3-0.4 pot;call;raise 0.55-0.7 pot;3;-37.140;6527.065
+River;two players, facing a raise: raise 0.3-0.4 pot;call;raise 0.7-0.9 pot;1;42.770;1829.273
+River;two players, facing a raise: raise 0.3-0.4 pot;call;raise all-in;2;-7.840;7649.450
+River;two players, facing a raise: raise 0.3-0.4 pot;fold;call;2;6.550;22.113
+River;two players, facing a raise: raise 0.4-0.55 pot;call;raise 0.7-0.9 pot;2;-15.600;465.949
+River;two players, facing a raise: raise 0.4-0.55 pot;call;raise all-in;3;86.240;4044.304
+River;two players, facing a raise: raise 0.4-0.55 pot;fold;call;2;7.650;709.697
+River;two players, facing a raise: raise 0.55-0.7 pot;call;raise all-in;1;0.000;0.000
+River;two players, facing a raise: raise 0.55-0.7 pot;fold;call;1;16.380;268.304
+River;two players, facing a raise: raise 0.55-0.7 pot;raise all-in;call;1;37.500;1406.250
+River;two players, facing a raise: raise 0.7-0.9 pot;fold;call;2;60.860;1867.205
+River;two players, facing raise 0.2-0.3 pot;call;fold;3;33.970;2044.255
+River;two players, facing raise 0.2-0.3 pot;call;raise 0.55-0.7 pot;3;-23.800;283.335
+River;two players, facing raise 0.2-0.3 pot;call;raise all-in;6;247.330;19779.020
+River;two players, facing raise 0.2-0.3 pot;fold;call;4;16.740;101.311
+River;two players, facing raise 0.2-0.3 pot;fold;raise 0.55-0.7 pot;2;-23.350;308.651
+River;two players, facing raise 0.2-0.3 pot;fold;raise 0.7-0.9 pot;1;9.730;94.673
+River;two players, facing raise 0.2-0.3 pot;raise 0.55-0.7 pot;raise all-in;1;0.000;0.000
+River;two players, facing raise 0.2-0.3 pot;raise all-in;raise 0.55-0.7 pot;1;0.000;0.000
+River;two players, facing raise 0.3-0.4 pot;call;fold;12;-41.710;3496.683
+River;two players, facing raise 0.3-0.4 pot;call;raise 0.55-0.7 pot;12;93.630;1655.974
+River;two players, facing raise 0.3-0.4 pot;call;raise 0.7-0.9 pot;4;90.580;2170.298
+River;two players, facing raise 0.3-0.4 pot;call;raise all-in;9;236.550;32542.448
+River;two players, facing raise 0.3-0.4 pot;fold;call;11;52.940;1670.977
+River;two players, facing raise 0.3-0.4 pot;fold;raise 0.7-0.9 pot;1;-22.930;525.785
+River;two players, facing raise 0.3-0.4 pot;raise 0.55-0.7 pot;raise all-in;1;0.000;0.000
+River;two players, facing raise 0.4-0.55 pot;call;fold;20;8.700;11010.342
+River;two players, facing raise 0.4-0.55 pot;call;raise 0.55-0.7 pot;22;45.270;7567.113
+River;two players, facing raise 0.4-0.55 pot;call;raise 0.7-0.9 pot;6;20.980;346.757
+River;two players, facing raise 0.4-0.55 pot;call;raise all-in;17;563.760;49150.486
+River;two players, facing raise 0.4-0.55 pot;fold;call;27;324.260;8902.633
+River;two players, facing raise 0.4-0.55 pot;fold;raise 0.55-0.7 pot;1;12.730;162.053
+River;two players, facing raise 0.4-0.55 pot;fold;raise all-in;5;229.400;26382.786
+River;two players, facing raise 0.4-0.55 pot;raise 0.55-0.7 pot;call;1;-26.110;681.732
+River;two players, facing raise 0.4-0.55 pot;raise 0.55-0.7 pot;raise all-in;1;0.000;0.000
+River;two players, facing raise 0.4-0.55 pot;raise 0.7-0.9 pot;call;1;2.800;7.840
+River;two players, facing raise 0.4-0.55 pot;raise all-in;call;2;73.530;3974.923
+River;two players, facing raise 0.4-0.55 pot;raise all-in;raise 0.55-0.7 pot;1;28.190;794.676
+River;two players, facing raise 0.4-0.55 pot;raise all-in;raise 0.7-0.9 pot;1;-35.010;1225.700
+River;two players, facing raise 0.55-0.7 pot;call;fold;6;98.950;10750.480
+River;two players, facing raise 0.55-0.7 pot;call;raise 0.55-0.7 pot;13;124.550;4410.538
+River;two players, facing raise 0.55-0.7 pot;call;raise 0.7-0.9 pot;3;-37.870;1742.660
+River;two players, facing raise 0.55-0.7 pot;call;raise all-in;13;213.740;39126.684
+River;two players, facing raise 0.55-0.7 pot;fold;call;35;122.690;27477.563
+River;two players, facing raise 0.55-0.7 pot;fold;raise 0.55-0.7 pot;11;310.800;15198.146
+River;two players, facing raise 0.55-0.7 pot;fold;raise all-in;8;541.150;46546.511
+River;two players, facing raise 0.55-0.7 pot;raise 0.55-0.7 pot;call;3;-68.340;4670.356
+River;two players, facing raise 0.55-0.7 pot;raise 0.55-0.7 pot;fold;2;124.970;9543.944
+River;two players, facing raise 0.55-0.7 pot;raise 0.55-0.7 pot;raise all-in;2;-58.170;3383.749
+River;two players, facing raise 0.55-0.7 pot;raise all-in;call;1;-64.860;4206.820
+River;two players, facing raise 0.55-0.7 pot;raise all-in;fold;1;131.390;17263.332
+River;two players, facing raise 0.55-0.7 pot;raise all-in;raise 0.55-0.7 pot;2;36.620;5692.536
+River;two players, facing raise 0.55-0.7 pot;raise all-in;raise 0.7-0.9 pot;1;-35.630;1269.497
+River;two players, facing raise 0.7-0.9 pot;call;fold;10;405.310;37295.994
+River;two players, facing raise 0.7-0.9 pot;call;raise 0.55-0.7 pot;9;81.500;5648.387
+River;two players, facing raise 0.7-0.9 pot;call;raise 0.7-0.9 pot;3;-6.790;461.428
+River;two players, facing raise 0.7-0.9 pot;call;raise all-in;10;-115.890;35964.375
+River;two players, facing raise 0.7-0.9 pot;fold;call;19;58.080;19578.899
+River;two players, facing raise 0.7-0.9 pot;fold;raise 0.55-0.7 pot;3;-57.920;3029.059
+River;two players, facing raise 0.7-0.9 pot;fold;raise all-in;1;96.020;9219.840
+River;two players, facing raise 0.7-0.9 pot;raise 0.55-0.7 pot;call;2;107.280;6953.040
+River;two players, facing raise 0.7-0.9 pot;raise 0.55-0.7 pot;raise all-in;2;0.000;0.000
+River;two players, facing raise 0.7-0.9 pot;raise all-in;call;2;-127.900;8278.047
+River;two players, facing raise 0.9-1.2 pot;call;fold;4;-4.560;776.580
+River;two players, facing raise 0.9-1.2 pot;call;raise 0.55-0.7 pot;8;84.350;2493.125
+River;two players, facing raise 0.9-1.2 pot;call;raise all-in;13;364.630;47062.458
+River;two players, facing raise 0.9-1.2 pot;fold;call;12;175.870;7920.689
+River;two players, facing raise 0.9-1.2 pot;fold;raise 0.55-0.7 pot;3;-59.370;3439.168
+River;two players, facing raise 0.9-1.2 pot;fold;raise all-in;1;68.380;4675.824
+River;two players, facing raise 0.9-1.2 pot;raise 0.55-0.7 pot;raise all-in;1;0.000;0.000
+River;two players, facing raise 0.9-1.2 pot;raise all-in;raise 0.55-0.7 pot;2;145.040;21036.602
+River;two players, facing raise <0.2 pot;call;fold;1;-2.130;4.537
+River;two players, facing raise <0.2 pot;call;raise 0.55-0.7 pot;3;31.110;327.414
+River;two players, facing raise <0.2 pot;call;raise 0.7-0.9 pot;1;5.180;26.832
+River;two players, facing raise <0.2 pot;fold;call;3;16.210;114.198
+River;two players, facing raise <0.2 pot;fold;raise all-in;1;85.770;7356.493
+River;two players, facing raise <0.2 pot;raise 0.55-0.7 pot;call;1;-5.790;33.524
+River;two players, facing raise <0.2 pot;raise all-in;fold;1;-74.380;5532.384
+River;two players, facing raise all-in;call;fold;5;208.310;53019.236
+River;two players, no bet yet;check;raise 0.3-0.4 pot;423;431.540;90047.435
+River;two players, no bet yet;check;raise 0.4-0.55 pot;144;-60.950;345.612
+River;two players, no bet yet;check;raise 0.7-0.9 pot;161;-147.880;32957.548
+River;two players, no bet yet;check;raise 1.2-1.7 pot;83;-258.480;14056.836
+River;two players, no bet yet;check;raise all-in;18;44.040;30312.247
+River;two players, no bet yet;raise 0.3-0.4 pot;check;67;-115.620;18346.227
+River;two players, no bet yet;raise 0.3-0.4 pot;raise 0.7-0.9 pot;201;109.330;6366.396
+River;two players, no bet yet;raise 0.3-0.4 pot;raise 1.2-1.7 pot;71;40.680;10548.248
+River;two players, no bet yet;raise 0.3-0.4 pot;raise all-in;4;71.930;2373.596
+River;two players, no bet yet;raise 0.4-0.55 pot;check;4;3.500;11.250
+River;two players, no bet yet;raise 0.4-0.55 pot;raise 0.7-0.9 pot;110;-19.620;154.561
+River;two players, no bet yet;raise 0.4-0.55 pot;raise 1.2-1.7 pot;36;2.600;56.637
+River;two players, no bet yet;raise 0.7-0.9 pot;check;32;46.570;14941.710
+River;two players, no bet yet;raise 0.7-0.9 pot;raise 0.3-0.4 pot;94;63.010;8591.967
+River;two players, no bet yet;raise 0.7-0.9 pot;raise 0.4-0.55 pot;3;0.000;0.000
+River;two players, no bet yet;raise 0.7-0.9 pot;raise 1.2-1.7 pot;131;74.940;7458.990
+River;two players, no bet yet;raise 0.7-0.9 pot;raise all-in;2;0.000;0.000
+River;two players, no bet yet;raise 1.2-1.7 pot;check;12;-123.800;8567.311
+River;two players, no bet yet;raise 1.2-1.7 pot;raise 0.3-0.4 pot;16;-17.490;519.800
+River;two players, no bet yet;raise 1.2-1.7 pot;raise 0.7-0.9 pot;109;-30.480;4524.624
+River;two players, no bet yet;raise 1.2-1.7 pot;raise all-in;6;-0.850;2770.274
+River;two players, no bet yet;raise all-in;check;13;-163.700;10700.706
+River;two players, no bet yet;raise all-in;raise 0.3-0.4 pot;7;134.480;12253.262
+River;two players, no bet yet;raise all-in;raise 0.7-0.9 pot;9;-27.760;12193.327
+River;two players, no bet yet;raise all-in;raise 1.2-1.7 pot;13;85.080;8839.251
+Turn;three or more, facing a raise: raise 0.3-0.4 pot;call;raise 0.7-0.9 pot;1;8.740;76.388
+Turn;three or more, facing a raise: raise 0.3-0.4 pot;call;raise all-in;2;45.580;9637.618
+Turn;three or more, facing a raise: raise 0.4-0.55 pot;call;fold;1;-82.900;6872.410
+Turn;three or more, facing a raise: raise 0.4-0.55 pot;call;raise 0.7-0.9 pot;3;174.682;15619.361
+Turn;three or more, facing a raise: raise 0.4-0.55 pot;call;raise all-in;1;54.450;2964.803
+Turn;three or more, facing a raise: raise 0.4-0.55 pot;fold;call;3;36.080;488.310
+Turn;three or more, facing a raise: raise 0.4-0.55 pot;fold;raise 0.7-0.9 pot;1;30.090;905.408
+Turn;three or more, facing a raise: raise 0.4-0.55 pot;fold;raise all-in;2;127.132;8816.492
+Turn;three or more, facing a raise: raise 0.4-0.55 pot;raise 0.7-0.9 pot;call;2;-36.430;1248.735
+Turn;three or more, facing a raise: raise 0.4-0.55 pot;raise all-in;raise 0.7-0.9 pot;3;-105.055;6550.917
+Turn;three or more, facing a raise: raise 0.55-0.7 pot;call;fold;1;-82.950;6880.703
+Turn;three or more, facing a raise: raise 0.55-0.7 pot;call;raise 0.7-0.9 pot;1;32.560;1060.154
+Turn;three or more, facing a raise: raise 0.55-0.7 pot;fold;call;2;81.690;3873.564
+Turn;three or more, facing raise 0.2-0.3 pot;call;fold;1;-18.420;339.296
+Turn;three or more, facing raise 0.2-0.3 pot;call;raise 0.7-0.9 pot;1;14.770;218.153
+Turn;three or more, facing raise 0.2-0.3 pot;call;raise all-in;1;41.215;1698.676
+Turn;three or more, facing raise 0.2-0.3 pot;fold;call;5;28.610;222.933
+Turn;three or more, facing raise 0.2-0.3 pot;fold;raise 0.7-0.9 pot;2;34.820;857.544
+Turn;three or more, facing raise 0.2-0.3 pot;raise 0.7-0.9 pot;call;1;-1.000;1.000
+Turn;three or more, facing raise 0.2-0.3 pot;raise all-in;raise 0.7-0.9 pot;1;0.000;0.000
+Turn;three or more, facing raise 0.3-0.4 pot;call;fold;3;-14.280;92.622
+Turn;three or more, facing raise 0.3-0.4 pot;call;raise 0.7-0.9 pot;2;-5.920;35.046
+Turn;three or more, facing raise 0.3-0.4 pot;fold;call;12;151.740;8012.078
+Turn;three or more, facing raise 0.3-0.4 pot;raise 0.7-0.9 pot;call;5;11.220;3098.630
+Turn;three or more, facing raise 0.3-0.4 pot;raise 0.7-0.9 pot;fold;4;-197.530;19162.012
+Turn;three or more, facing raise 0.3-0.4 pot;raise all-in;call;2;317.759;53738.350
+Turn;three or more, facing raise 0.4-0.55 pot;call;fold;4;-29.540;330.675
+Turn;three or more, facing raise 0.4-0.55 pot;call;raise 0.7-0.9 pot;12;170.060;17165.691
+Turn;three or more, facing raise 0.4-0.55 pot;call;raise all-in;1;58.431;3414.130
+Turn;three or more, facing raise 0.4-0.55 pot;fold;call;17;109.690;2169.503
+Turn;three or more, facing raise 0.4-0.55 pot;fold;raise 0.7-0.9 pot;3;16.520;1954.634
+Turn;three or more, facing raise 0.4-0.55 pot;fold;raise all-in;2;68.233;6335.125
+Turn;three or more, facing raise 0.4-0.55 pot;raise 0.7-0.9 pot;call;6;-2.960;2559.016
+Turn;three or more, facing raise 0.4-0.55 pot;raise 0.7-0.9 pot;fold;2;0.690;264.048
+Turn;three or more, facing raise 0.55-0.7 pot;call;fold;11;-20.580;8096.159
+Turn;three or more, facing raise 0.55-0.7 pot;call;raise 0.7-0.9 pot;6;48.210;9990.195
+Turn;three or more, facing raise 0.55-0.7 pot;fold;call;15;-67.790;33864.136
+Turn;three or more, facing raise 0.55-0.7 pot;fold;raise 0.7-0.9 pot;4;47.400;3342.467
+Turn;three or more, facing raise 0.55-0.7 pot;fold;raise all-in;1;93.500;8742.250
+Turn;three or more, facing raise 0.55-0.7 pot;raise 0.7-0.9 pot;call;4;-113.360;8931.469
+Turn;three or more, facing raise 0.55-0.7 pot;raise 0.7-0.9 pot;raise all-in;1;42.950;1844.703
+Turn;three or more, facing raise 0.7-0.9 pot;call;fold;10;169.890;46509.023
+Turn;three or more, facing raise 0.7-0.9 pot;call;raise 0.7-0.9 pot;7;76.330;13027.112
+Turn;three or more, facing raise 0.7-0.9 pot;call;raise all-in;2;-310.691;49106.168
+Turn;three or more, facing raise 0.7-0.9 pot;fold;call;8;-356.000;98056.627
+Turn;three or more, facing raise 0.7-0.9 pot;fold;raise 0.7-0.9 pot;4;-75.950;41582.078
+Turn;three or more, facing raise 0.7-0.9 pot;fold;raise all-in;5;292.719;24230.468
+Turn;three or more, facing raise 0.7-0.9 pot;raise 0.7-0.9 pot;call;7;-67.050;13616.486
+Turn;three or more, facing raise 0.7-0.9 pot;raise 0.7-0.9 pot;fold;1;205.620;42279.584
+Turn;three or more, facing raise 0.7-0.9 pot;raise 0.7-0.9 pot;raise all-in;1;23.389;547.040
+Turn;three or more, facing raise 0.7-0.9 pot;raise all-in;raise 0.7-0.9 pot;1;79.180;6269.472
+Turn;three or more, facing raise 0.9-1.2 pot;call;fold;3;-127.890;8157.813
+Turn;three or more, facing raise 0.9-1.2 pot;call;raise 0.7-0.9 pot;2;11.280;79.524
+Turn;three or more, facing raise 0.9-1.2 pot;fold;call;7;93.900;1666.632
+Turn;three or more, facing raise 0.9-1.2 pot;fold;raise 0.7-0.9 pot;5;153.420;10816.166
+Turn;three or more, facing raise 0.9-1.2 pot;raise 0.7-0.9 pot;call;4;-156.330;11055.590
+Turn;three or more, facing raise 0.9-1.2 pot;raise 0.7-0.9 pot;fold;1;119.130;14191.957
+Turn;three or more, facing raise 0.9-1.2 pot;raise 0.7-0.9 pot;raise all-in;1;91.972;8458.890
+Turn;three or more, facing raise 0.9-1.2 pot;raise all-in;call;1;41.562;1727.441
+Turn;three or more, facing raise 0.9-1.2 pot;raise all-in;fold;1;117.676;13847.667
+Turn;three or more, facing raise 0.9-1.2 pot;raise all-in;raise 0.7-0.9 pot;1;0.000;0.000
+Turn;three or more, facing raise <0.2 pot;call;fold;3;31.060;1859.091
+Turn;three or more, facing raise <0.2 pot;raise 0.7-0.9 pot;call;2;-31.630;693.290
+Turn;three or more, facing raise all-in;call;fold;1;220.468;48606.286
+Turn;three or more, no bet yet;check;raise 0.3-0.4 pot;13;-166.522;94895.503
+Turn;three or more, no bet yet;check;raise 0.4-0.55 pot;141;-184.994;84869.311
+Turn;three or more, no bet yet;check;raise 0.7-0.9 pot;60;213.649;175143.704
+Turn;three or more, no bet yet;check;raise all-in;3;130.240;9199.434
+Turn;three or more, no bet yet;raise 0.3-0.4 pot;check;2;-11.690;1689.979
+Turn;three or more, no bet yet;raise 0.3-0.4 pot;raise 0.7-0.9 pot;16;-42.594;13247.350
+Turn;three or more, no bet yet;raise 0.4-0.55 pot;check;55;514.537;133892.764
+Turn;three or more, no bet yet;raise 0.4-0.55 pot;raise 0.7-0.9 pot;71;236.990;61090.120
+Turn;three or more, no bet yet;raise 0.7-0.9 pot;check;18;51.240;1503.719
+Turn;three or more, no bet yet;raise 0.7-0.9 pot;raise 0.3-0.4 pot;12;-43.540;6482.694
+Turn;three or more, no bet yet;raise 0.7-0.9 pot;raise 0.4-0.55 pot;55;-286.120;45983.727
+Turn;three or more, no bet yet;raise 0.7-0.9 pot;raise all-in;2;-6.182;38.220
+Turn;three or more, no bet yet;raise all-in;check;1;2.818;7.943
+Turn;three or more, no bet yet;raise all-in;raise 0.4-0.55 pot;3;-40.058;1604.670
+Turn;two players, facing a raise: raise 0.3-0.4 pot;call;raise 0.4-0.55 pot;1;9.920;98.406
+Turn;two players, facing a raise: raise 0.3-0.4 pot;call;raise 0.9-1.2 pot;2;-17.633;2710.639
+Turn;two players, facing a raise: raise 0.3-0.4 pot;call;raise all-in;1;-16.792;281.960
+Turn;two players, facing a raise: raise 0.3-0.4 pot;fold;call;3;-3.570;365.484
+Turn;two players, facing a raise: raise 0.3-0.4 pot;fold;raise all-in;1;78.770;6204.713
+Turn;two players, facing a raise: raise 0.3-0.4 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;1;27.880;777.294
+Turn;two players, facing a raise: raise 0.3-0.4 pot;raise all-in;call;1;-178.667;31921.778
+Turn;two players, facing a raise: raise 0.3-0.4 pot;raise all-in;raise 0.9-1.2 pot;2;0.000;0.000
+Turn;two players, facing a raise: raise 0.4-0.55 pot;call;fold;2;27.560;8921.022
+Turn;two players, facing a raise: raise 0.4-0.55 pot;call;raise 0.4-0.55 pot;5;17.710;177.952
+Turn;two players, facing a raise: raise 0.4-0.55 pot;call;raise 0.9-1.2 pot;2;14.700;128.782
+Turn;two players, facing a raise: raise 0.4-0.55 pot;call;raise all-in;1;82.370;6784.817
+Turn;two players, facing a raise: raise 0.4-0.55 pot;fold;call;3;48.980;889.156
+Turn;two players, facing a raise: raise 0.4-0.55 pot;fold;raise 0.4-0.55 pot;3;39.130;636.642
+Turn;two players, facing a raise: raise 0.4-0.55 pot;raise 0.4-0.55 pot;call;1;-17.860;318.980
+Turn;two players, facing a raise: raise 0.4-0.55 pot;raise 0.9-1.2 pot;call;1;-28.400;806.560
+Turn;two players, facing a raise: raise 0.4-0.55 pot;raise 0.9-1.2 pot;fold;1;-82.567;6817.254
+Turn;two players, facing a raise: raise 0.4-0.55 pot;raise all-in;call;2;-117.406;6978.552
+Turn;two players, facing a raise: raise 0.4-0.55 pot;raise all-in;raise 0.9-1.2 pot;1;25.694;660.204
+Turn;two players, facing a raise: raise 0.55-0.7 pot;call;fold;7;-204.480;39497.605
+Turn;two players, facing a raise: raise 0.55-0.7 pot;call;raise 0.4-0.55 pot;5;-31.711;1516.749
+Turn;two players, facing a raise: raise 0.55-0.7 pot;call;raise 0.9-1.2 pot;2;96.240;8006.202
+Turn;two players, facing a raise: raise 0.55-0.7 pot;call;raise all-in;4;-154.530;25031.194
+Turn;two players, facing a raise: raise 0.55-0.7 pot;fold;call;5;141.180;8184.095
+Turn;two players, facing a raise: raise 0.55-0.7 pot;fold;raise 0.4-0.55 pot;1;15.450;238.702
+Turn;two players, facing a raise: raise 0.55-0.7 pot;fold;raise 0.9-1.2 pot;1;28.400;806.560
+Turn;two players, facing a raise: raise 0.55-0.7 pot;fold;raise all-in;4;273.611;19535.528
+Turn;two players, facing a raise: raise 0.55-0.7 pot;raise 0.4-0.55 pot;call;1;6.910;47.748
+Turn;two players, facing a raise: raise 0.55-0.7 pot;raise 0.4-0.55 pot;fold;1;-89.970;8094.601
+Turn;two players, facing a raise: raise 0.55-0.7 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;2;0.000;0.000
+Turn;two players, facing a raise: raise 0.55-0.7 pot;raise 0.9-1.2 pot;call;2;0.868;88.452
+Turn;two players, facing a raise: raise 0.55-0.7 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;1;0.000;0.000
+Turn;two players, facing a raise: raise 0.55-0.7 pot;raise all-in;call;7;-53.508;7491.925
+Turn;two players, facing a raise: raise 0.55-0.7 pot;raise all-in;fold;1;102.681;10543.411
+Turn;two players, facing a raise: raise 0.55-0.7 pot;raise all-in;raise 0.9-1.2 pot;1;0.000;0.000
+Turn;two players, facing a raise: raise 0.7-0.9 pot;call;fold;3;-196.710;12932.458
+Turn;two players, facing a raise: raise 0.7-0.9 pot;call;raise all-in;3;87.012;3197.505
+Turn;two players, facing a raise: raise 0.7-0.9 pot;fold;call;3;113.940;4353.215
+Turn;two players, facing a raise: raise 0.7-0.9 pot;fold;raise all-in;1;59.475;3537.276
+Turn;two players, facing a raise: raise 0.7-0.9 pot;raise all-in;fold;1;13.020;169.520
+Turn;two players, facing a raise: raise all-in;fold;call;1;33.577;1127.393
+Turn;two players, facing raise 0.2-0.3 pot;call;fold;3;0.910;133.095
+Turn;two players, facing raise 0.2-0.3 pot;call;raise 0.4-0.55 pot;6;-67.980;6175.976
+Turn;two players, facing raise 0.2-0.3 pot;call;raise 0.9-1.2 pot;3;-91.710;6360.323
+Turn;two players, facing raise 0.2-0.3 pot;call;raise all-in;2;-2.441;3735.387
+Turn;two players, facing raise 0.2-0.3 pot;fold;call;4;23.290;316.668
+Turn;two players, facing raise 0.2-0.3 pot;fold;raise 0.4-0.55 pot;3;50.800;923.089
+Turn;two players, facing raise 0.2-0.3 pot;fold;raise 0.9-1.2 pot;1;-6.680;44.622
+Turn;two players, facing raise 0.2-0.3 pot;raise 0.4-0.55 pot;call;4;-39.890;6311.576
+Turn;two players, facing raise 0.2-0.3 pot;raise 0.4-0.55 pot;fold;1;-11.190;125.216
+Turn;two players, facing raise 0.2-0.3 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;4;-8.990;80.820
+Turn;two players, facing raise 0.2-0.3 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;4;-44.350;1020.184
+Turn;two players, facing raise 0.3-0.4 pot;call;fold;10;-44.890;3299.764
+Turn;two players, facing raise 0.3-0.4 pot;call;raise 0.4-0.55 pot;18;352.900;35368.292
+Turn;two players, facing raise 0.3-0.4 pot;call;raise 0.9-1.2 pot;13;121.790;7973.360
+Turn;two players, facing raise 0.3-0.4 pot;call;raise all-in;2;58.709;1909.441
+Turn;two players, facing raise 0.3-0.4 pot;fold;call;10;-149.980;23822.488
+Turn;two players, facing raise 0.3-0.4 pot;fold;raise 0.4-0.55 pot;9;161.710;14975.555
+Turn;two players, facing raise 0.3-0.4 pot;fold;raise 0.9-1.2 pot;7;-3.120;683.574
+Turn;two players, facing raise 0.3-0.4 pot;raise 0.4-0.55 pot;call;3;8.520;263.566
+Turn;two players, facing raise 0.3-0.4 pot;raise 0.4-0.55 pot;fold;1;7.190;51.696
+Turn;two players, facing raise 0.3-0.4 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;7;-119.470;10920.291
+Turn;two players, facing raise 0.3-0.4 pot;raise 0.4-0.55 pot;raise all-in;2;41.673;1736.620
+Turn;two players, facing raise 0.3-0.4 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;10;-117.370;4745.894
+Turn;two players, facing raise 0.3-0.4 pot;raise all-in;call;1;70.740;5004.148
+Turn;two players, facing raise 0.3-0.4 pot;raise all-in;raise 0.9-1.2 pot;1;-84.150;7081.223
+Turn;two players, facing raise 0.4-0.55 pot;call;fold;42;-115.720;31269.414
+Turn;two players, facing raise 0.4-0.55 pot;call;raise 0.4-0.55 pot;31;315.674;32969.414
+Turn;two players, facing raise 0.4-0.55 pot;call;raise 0.9-1.2 pot;28;204.160;35441.348
+Turn;two players, facing raise 0.4-0.55 pot;call;raise all-in;5;162.916;9280.677
+Turn;two players, facing raise 0.4-0.55 pot;fold;call;47;-73.580;48638.947
+Turn;two players, facing raise 0.4-0.55 pot;fold;raise 0.4-0.55 pot;14;156.580;35147.270
+Turn;two players, facing raise 0.4-0.55 pot;fold;raise 0.9-1.2 pot;12;215.960;7582.738
+Turn;two players, facing raise 0.4-0.55 pot;fold;raise all-in;2;-178.067;18907.320
+Turn;two players, facing raise 0.4-0.55 pot;raise 0.4-0.55 pot;call;19;101.910;18917.177
+Turn;two players, facing raise 0.4-0.55 pot;raise 0.4-0.55 pot;fold;6;-208.164;12500.450
+Turn;two players, facing raise 0.4-0.55 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;19;-105.990;30555.855
+Turn;two players, facing raise 0.4-0.55 pot;raise 0.9-1.2 pot;call;9;-12.790;584.008
+Turn;two players, facing raise 0.4-0.55 pot;raise 0.9-1.2 pot;fold;1;-45.630;2082.097
+Turn;two players, facing raise 0.4-0.55 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;15;106.795;16177.050
+Turn;two players, facing raise 0.4-0.55 pot;raise 0.9-1.2 pot;raise all-in;4;-155.371;20736.083
+Turn;two players, facing raise 0.4-0.55 pot;raise all-in;call;4;-21.299;2781.687
+Turn;two players, facing raise 0.4-0.55 pot;raise all-in;fold;1;-64.426;4150.652
+Turn;two players, facing raise 0.4-0.55 pot;raise all-in;raise 0.4-0.55 pot;2;0.000;0.000
+Turn;two players, facing raise 0.55-0.7 pot;call;fold;28;-244.340;14257.729
+Turn;two players, facing raise 0.55-0.7 pot;call;raise 0.4-0.55 pot;39;438.840;63553.718
+Turn;two players, facing raise 0.55-0.7 pot;call;raise 0.9-1.2 pot;26;107.620;12305.503
+Turn;two players, facing raise 0.55-0.7 pot;call;raise all-in;8;221.668;14660.124
+Turn;two players, facing raise 0.55-0.7 pot;fold;call;40;471.260;33607.505
+Turn;two players, facing raise 0.55-0.7 pot;fold;raise 0.4-0.55 pot;7;118.740;6456.882
+Turn;two players, facing raise 0.55-0.7 pot;fold;raise 0.9-1.2 pot;5;74.830;20470.906
+Turn;two players, facing raise 0.55-0.7 pot;fold;raise all-in;4;53.073;9672.111
+Turn;two players, facing raise 0.55-0.7 pot;raise 0.4-0.55 pot;call;13;-143.460;13561.110
+Turn;two players, facing raise 0.55-0.7 pot;raise 0.4-0.55 pot;fold;10;-112.278;10301.392
+Turn;two players, facing raise 0.55-0.7 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;16;-133.240;6542.977
+Turn;two players, facing raise 0.55-0.7 pot;raise 0.4-0.55 pot;raise all-in;10;264.106;17414.225
+Turn;two players, facing raise 0.55-0.7 pot;raise 0.9-1.2 pot;call;8;-31.880;4519.814
+Turn;two players, facing raise 0.55-0.7 pot;raise 0.9-1.2 pot;fold;3;-62.430;2881.528
+Turn;two players, facing raise 0.55-0.7 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;13;200.240;13248.376
+Turn;two players, facing raise 0.55-0.7 pot;raise 0.9-1.2 pot;raise all-in;1;24.587;604.504
+Turn;two players, facing raise 0.55-0.7 pot;raise all-in;call;7;-164.174;38137.427
+Turn;two players, facing raise 0.55-0.7 pot;raise all-in;raise 0.4-0.55 pot;5;-121.520;6803.526
+Turn;two players, facing raise 0.55-0.7 pot;raise all-in;raise 0.9-1.2 pot;5;-80.787;6498.650
+Turn;two players, facing raise 0.7-0.9 pot;call;fold;33;225.450;80108.842
+Turn;two players, facing raise 0.7-0.9 pot;call;raise 0.4-0.55 pot;34;22.430;53463.169
+Turn;two players, facing raise 0.7-0.9 pot;call;raise 0.9-1.2 pot;23;343.450;29474.443
+Turn;two players, facing raise 0.7-0.9 pot;call;raise all-in;15;127.478;44146.992
+Turn;two players, facing raise 0.7-0.9 pot;fold;call;54;169.780;87208.641
+Turn;two players, facing raise 0.7-0.9 pot;fold;raise 0.4-0.55 pot;17;317.290;25362.191
+Turn;two players, facing raise 0.7-0.9 pot;fold;raise 0.9-1.2 pot;10;-87.040;14352.749
+Turn;two players, facing raise 0.7-0.9 pot;fold;raise all-in;8;402.671;34190.621
+Turn;two players, facing raise 0.7-0.9 pot;raise 0.4-0.55 pot;call;10;154.230;11826.792
+Turn;two players, facing raise 0.7-0.9 pot;raise 0.4-0.55 pot;fold;6;-28.690;12183.492
+Turn;two players, facing raise 0.7-0.9 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;15;8.900;32195.598
+Turn;two players, facing raise 0.7-0.9 pot;raise 0.4-0.55 pot;raise all-in;4;168.710;10135.939
+Turn;two players, facing raise 0.7-0.9 pot;raise 0.9-1.2 pot;call;3;0.000;0.000
+Turn;two players, facing raise 0.7-0.9 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;9;-137.480;16962.404
+Turn;two players, facing raise 0.7-0.9 pot;raise 0.9-1.2 pot;raise all-in;3;83.820;7025.792
+Turn;two players, facing raise 0.7-0.9 pot;raise all-in;call;6;12.745;1062.064
+Turn;two players, facing raise 0.7-0.9 pot;raise all-in;fold;1;23.350;545.223
+Turn;two players, facing raise 0.7-0.9 pot;raise all-in;raise 0.4-0.55 pot;3;29.988;787.228
+Turn;two players, facing raise 0.7-0.9 pot;raise all-in;raise 0.9-1.2 pot;1;0.000;0.000
+Turn;two players, facing raise 0.9-1.2 pot;call;fold;17;179.040;68679.479
+Turn;two players, facing raise 0.9-1.2 pot;call;raise 0.4-0.55 pot;14;72.960;9086.053
+Turn;two players, facing raise 0.9-1.2 pot;call;raise 0.9-1.2 pot;10;213.130;14480.543
+Turn;two players, facing raise 0.9-1.2 pot;call;raise all-in;6;99.159;7749.434
+Turn;two players, facing raise 0.9-1.2 pot;fold;call;26;-232.770;52757.848
+Turn;two players, facing raise 0.9-1.2 pot;fold;raise 0.4-0.55 pot;8;301.780;21290.683
+Turn;two players, facing raise 0.9-1.2 pot;fold;raise 0.9-1.2 pot;4;-49.520;1605.194
+Turn;two players, facing raise 0.9-1.2 pot;fold;raise all-in;8;129.914;24717.635
+Turn;two players, facing raise 0.9-1.2 pot;raise 0.4-0.55 pot;call;4;-34.020;1134.232
+Turn;two players, facing raise 0.9-1.2 pot;raise 0.4-0.55 pot;fold;2;-8.810;614.431
+Turn;two players, facing raise 0.9-1.2 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;13;95.560;11514.288
+Turn;two players, facing raise 0.9-1.2 pot;raise 0.4-0.55 pot;raise all-in;2;-11.267;126.938
+Turn;two players, facing raise 0.9-1.2 pot;raise 0.9-1.2 pot;call;2;-95.440;4673.285
+Turn;two players, facing raise 0.9-1.2 pot;raise 0.9-1.2 pot;fold;2;120.020;8082.721
+Turn;two players, facing raise 0.9-1.2 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;5;-7.760;60.218
+Turn;two players, facing raise 0.9-1.2 pot;raise 0.9-1.2 pot;raise all-in;1;0.000;0.000
+Turn;two players, facing raise 0.9-1.2 pot;raise all-in;fold;1;-61.278;3754.966
+Turn;two players, facing raise 0.9-1.2 pot;raise all-in;raise 0.4-0.55 pot;3;-185.024;25362.871
+Turn;two players, facing raise <0.2 pot;call;fold;3;49.340;830.886
+Turn;two players, facing raise <0.2 pot;call;raise 0.4-0.55 pot;2;29.180;471.242
+Turn;two players, facing raise <0.2 pot;call;raise 0.9-1.2 pot;1;15.610;243.672
+Turn;two players, facing raise <0.2 pot;fold;call;1;1.240;1.538
+Turn;two players, facing raise <0.2 pot;fold;raise 0.4-0.55 pot;3;-94.620;12083.095
+Turn;two players, facing raise <0.2 pot;fold;raise 0.9-1.2 pot;1;26.040;678.082
+Turn;two players, facing raise <0.2 pot;raise 0.4-0.55 pot;raise 0.9-1.2 pot;1;-14.040;197.122
+Turn;two players, facing raise <0.2 pot;raise 0.9-1.2 pot;raise 0.4-0.55 pot;1;0.000;0.000
+Turn;two players, facing raise all-in;call;fold;1;-54.700;2992.090
+Turn;two players, facing raise all-in;fold;call;1;50.598;2560.191
+Turn;two players, no bet yet;check;raise 0.3-0.4 pot;194;609.335;133052.346
+Turn;two players, no bet yet;check;raise 0.4-0.55 pot;495;225.949;268244.479
+Turn;two players, no bet yet;check;raise 0.7-0.9 pot;288;569.486;189859.945
+Turn;two players, no bet yet;check;raise 1.2-1.7 pot;146;123.576;55441.421
+Turn;two players, no bet yet;check;raise all-in;19;-149.896;87153.026
+Turn;two players, no bet yet;raise 0.3-0.4 pot;check;64;139.665;33118.162
+Turn;two players, no bet yet;raise 0.3-0.4 pot;raise 0.7-0.9 pot;101;33.215;85733.880
+Turn;two players, no bet yet;raise 0.3-0.4 pot;raise 1.2-1.7 pot;43;91.552;32045.415
+Turn;two players, no bet yet;raise 0.3-0.4 pot;raise all-in;13;-0.603;41507.699
+Turn;two players, no bet yet;raise 0.4-0.55 pot;check;168;-22.422;54512.150
+Turn;two players, no bet yet;raise 0.4-0.55 pot;raise 0.7-0.9 pot;207;236.190;78098.432
+Turn;two players, no bet yet;raise 0.4-0.55 pot;raise 1.2-1.7 pot;86;-218.972;40396.783
+Turn;two players, no bet yet;raise 0.4-0.55 pot;raise all-in;12;423.524;62486.918
+Turn;two players, no bet yet;raise 0.7-0.9 pot;check;91;545.399;103299.970
+Turn;two players, no bet yet;raise 0.7-0.9 pot;raise 0.3-0.4 pot;61;44.119;36501.548
+Turn;two players, no bet yet;raise 0.7-0.9 pot;raise 0.4-0.55 pot;147;-173.164;95480.409
+Turn;two players, no bet yet;raise 0.7-0.9 pot;raise 1.2-1.7 pot;212;587.502;70382.758
+Turn;two players, no bet yet;raise 0.7-0.9 pot;raise all-in;13;-268.703;23992.479
+Turn;two players, no bet yet;raise 1.2-1.7 pot;check;29;-38.510;23207.906
+Turn;two players, no bet yet;raise 1.2-1.7 pot;raise 0.3-0.4 pot;16;-72.580;18198.960
+Turn;two players, no bet yet;raise 1.2-1.7 pot;raise 0.4-0.55 pot;31;-83.910;5183.381
+Turn;two players, no bet yet;raise 1.2-1.7 pot;raise 0.7-0.9 pot;225;-248.509;158649.976
+Turn;two players, no bet yet;raise 1.2-1.7 pot;raise all-in;6;34.920;1219.406
+Turn;two players, no bet yet;raise all-in;check;7;-87.031;4478.349
+Turn;two players, no bet yet;raise all-in;raise 0.3-0.4 pot;4;-67.397;3830.397
+Turn;two players, no bet yet;raise all-in;raise 0.4-0.55 pot;10;3.794;19766.303
+Turn;two players, no bet yet;raise all-in;raise 0.7-0.9 pot;8;-37.889;4240.116
+Turn;two players, no bet yet;raise all-in;raise 1.2-1.7 pot;9;-97.917;7061.416

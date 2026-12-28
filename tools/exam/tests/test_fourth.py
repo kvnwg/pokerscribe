@@ -2,15 +2,19 @@
 import importlib.util
 import json
 import os
+import re
+import subprocess
+import sys
 
 import pytest
 
 from tools.exam import b0
 from tools.exam import job as J
-from tools.exam import make_config as MC
+from tools.exam import make_config
 from tools.exam import read as R
 from tools.exam.tests import made_up as M
 
+MC = make_config.as_of("fourth")         # big-tree was our best file that day, and these are that exam's pages
 FOLDER = os.path.join(J.ROOT, "docs", "research", "runs", "exam", "fourth")
 TODAY, NEW = "big-tree-council", MC.NEW
 STAND_IN = MC.todays_council()["options"].replace("pays=0.06", "pays=0.15") + "&agree=off&bluffs=off"
@@ -33,6 +37,9 @@ def write(kit, **change):
         json.dump({**WORDS, "council's code": kit.code(), **change}, f)
 
 
+NOBODY = {"sits": "no", **dict.fromkeys(("name", "file", "bytes", "sha256", "run", "owner on memory"), "")}
+
+
 @pytest.fixture
 def kit(monkeypatch, tmp_path):
     m = load("prepare")
@@ -40,6 +47,9 @@ def kit(monkeypatch, tmp_path):
     monkeypatch.setattr(MC, "ENGINE_WORDS", str(tmp_path / "agent.rs"))
     (tmp_path / "agent.rs").write_text('/// Words.\nconst WEIGHED: [&str; 7] = ["agree", "bluffs", "folds", "calls", "weak", "debts", "shy"];\n')
     write(m)
+    # Whoever sits there on the day of a launch: these tests are about the council, so the page of the new file says "no" here.
+    (tmp_path / "new_file.json").write_text(json.dumps(NOBODY))
+    monkeypatch.setattr(MC, "NEW_FILE", str(tmp_path / "new_file.json"))
     (tmp_path / "cloud-s1b-bp2-a0.env").write_text("PROJECT=p\nBUCKET=secret-bucket\nSERVICE_ACCOUNT=s\nRUN_NAME=old\n")
     return m
 
@@ -109,7 +119,8 @@ def test_the_page_may_name_what_the_next_council_can_be():
     for more in ("&shy=1:2:3", "&shy=G1:2:3:4:5:6_", "&shy=G1:2:3:4:5:-6", "&debts=yes"):
         with pytest.raises(SystemExit, match="isn't allowed here"):
             MC.new_council_settings({**WORDS, "options": STAND_IN + more})
-    for more in ("&margin=2", "&pool=on", "&within=0.5", "&deals=28", "&pull=1:2:3"):       # words of the measuring programs, which no agent's name may hold
+    for more in ("&margin=2", "&pool=on", "&within=0.5", "&deals=28", "&pull=1:2:3", "&moves=off", "&counts=now", "&counts=now&own=0.75",
+                 "&plans=file", "&plans=file-before", "&raises=average"):       # words of the measuring programs, which no exam may hold
         with pytest.raises(SystemExit, match="isn't allowed here"):
             MC.new_council_settings({**WORDS, "options": STAND_IN + more})
     assert MC.new_council_settings({**WORDS, "options": STAND_IN.replace("kinds=GTDR", "kinds=GTDRW"), "fakes weakness": "-0.4 ± 0.9"})
@@ -117,7 +128,7 @@ def test_the_page_may_name_what_the_next_council_can_be():
 
 def test_the_engine_here_knows_every_word_that_the_page_may_name():
     """The list above is a copy in these tests. This is the engine of this very checkout."""
-    assert set(MC.engine_words()) == set(MC.NEW_COUNCIL_MORE) - {"kinds"} and "P" in MC.engine_kinds()
+    assert set(MC.engine_words()) == set(MC.NEW_COUNCIL_MORE) - {"kinds"} | MC.NOT_IN_AN_EXAM and not MC.NOT_IN_AN_EXAM & set(MC.NEW_COUNCIL_MORE) and "P" in MC.engine_kinds()
 
 
 def test_no_config_for_words_that_this_engine_doesnt_know(kit, tmp_path):
@@ -279,13 +290,26 @@ FILE = {"sits": "yes", "name": "longer", "file": "longer.bps", "bytes": "5", "sh
 TOP = "longer-council"
 
 
-def test_the_new_file_is_off_and_changes_nothing(kit):
-    with open(MC.NEW_FILE, encoding="utf-8") as f:
+PAGE = MC.NEW_FILE        # the one in this checkout, whatever stands on it
+
+
+def test_the_page_of_the_new_file_as_it_stands_here_is_whole():
+    """On "no" it is empty. On "yes" it makes a config that the machine takes, alone and with today's council, in three steps."""
+    with open(PAGE, encoding="utf-8") as f:
         page = json.load(f)
-    assert set(page) == set(FILE)
     if page["sits"] == "no":
-        cfg = kit.config()
-        assert MC.new_file_settings() is None and set(cfg["agents"]) >= {NEW, TODAY} and J.BEST_FILE not in cfg and cfg == json.loads(json.dumps(MC.two_councils(made_up=json.load(open(MC.NEW_COUNCIL)))))
+        assert page == NOBODY and MC.new_file_settings(page) is None
+        return
+    assert set(page) - {"cards"} == set(FILE)
+    cfg = MC.two_councils(file=page)
+    J.check_config(cfg)
+    row = cfg["rows"][f"{page['name']}-council"]
+    assert cfg["files"][page["name"]]["file"] == page["file"] and row["three_steps"] == "big-tree" and row["seats"] == ["big-tree"]
+
+
+def test_the_new_file_is_off_and_changes_nothing(kit):
+    cfg = kit.config()
+    assert MC.new_file_settings() is None and set(cfg["agents"]) >= {NEW, TODAY} and J.BEST_FILE not in cfg and cfg == json.loads(json.dumps(MC.two_councils(made_up=json.load(open(MC.NEW_COUNCIL)))))
 
 
 @pytest.mark.parametrize("both", [False, True])
@@ -301,10 +325,29 @@ def test_the_new_file_sits_alone_against_the_plain_file_and_with_todays_council_
     assert cfg["agents"][TOP] == cfg["agents"][TODAY].replace("{big-tree}", "{longer}") and MC.todays_council()["options"] in cfg["agents"][TOP]
     groups = {n: g["arms"] for n, g in J.groups(cfg).items() if n in ("file", "council")}
     assert groups == ({"file": ["big-tree", "longer", "r-plus"], "council": [NEW, TOP, "big-tree", TODAY, "r-plus", "longer"]} if both else
-                      {"file": ["longer", "big-tree", "r-plus"], "council": [TOP, "longer", TODAY, "r-plus"]})
+                      {"file": ["longer", "big-tree", "r-plus"], "council": [TOP, "longer", TODAY, "r-plus", "big-tree"]})
+    # Against today's best it is read in three steps, through both plain files, and nobody else is.
+    assert {n: (r["three_steps"], r["seats"]) for n, r in rows.items() if r["three_steps"] or r["seats"]} == {TOP: ("big-tree", ["big-tree"])}
     assert a["sessions"]["weak"] == 18000 and b["sessions"] == (MC.THREE_COUNCILS if both else MC.TWO_COUNCILS)
     said = " ".join(b["beside"])
     assert "**This card can't say that longer is a better file.**" in said and "yes, for the file too" in said and "None" not in said
+    assert "read in three steps" in said and "plus what longer alone wins over big-tree alone, minus what the council adds to big-tree" in said
+    # wide-T is measured against the fixed file. The card says so if the two read tiny bets differently, and only then.
+    reads = [cfg["files"][n]["read"] for n in ("longer", "r-plus")]
+    assert ("**Passing wide-T says little here.**" in " ".join(a["beside"])) == (reads[0] != reads[1])
+    assert "about 57 less" in MC.other_reading("longer", "big-tree")
+
+
+@pytest.mark.parametrize("both", [False, True])
+def test_our_best_file_and_the_new_one_read_tiny_bets_as_our_best_bot_does(both):
+    cfg = MC.two_councils(made_up=WORDS if both else None, file=FILE)
+    reads = {n: f["read"] for n, f in cfg["files"].items()}
+    assert reads.pop("big-tree") == reads.pop("longer") == MC.READ_NOW == MC.READ + "+tiny-first" and set(reads.values()) == {MC.READ} and set(reads) == {"r-plus", "r4", "second"}
+    assert {t["read"] for t in cfg["trained"].values()} == {MC.READ}
+    # The page of our best bot says the same, and the exams before that day keep their reading.
+    with open(os.path.join(J.ROOT, "docs", "research", "runs", "council", "FROZEN_TINY_FIRST.md"), encoding="utf-8") as f:
+        assert f"&read={MC.READ_NOW}&map=1&" in f.read()
+    assert MC.our_files()["big-tree"]["read"] == MC.READ
 
 
 def test_no_other_version_is_measured_against_the_plain_file():
@@ -345,7 +388,8 @@ def whole(levels, *, both=True, se=0.3, attacks={}):
         got[J.result_name(x)] = {
             "names": x["arms"], "sessions": x["sessions"], "hands": 300, "seed": cfg["seeds"]["test"][x["test"] - 1], "stream": x["stream"], "illegal": [0] * len(at),
             "arms": [M.sums(v, 0.4, x["sessions"]) for v in at],
-            "minus": [{"a": i, "b": k, "sums": M.sums(at[i] - at[k], 0.0 if same[i] == same[k] else se, x["sessions"])} for i in range(len(at)) for k in range(i + 1, len(at))]}
+            "minus": [{"a": i, "b": k, "sums": M.sums(at[i] - at[k], 0.0 if same[i] == same[k] else se, x["sessions"])} for i in range(len(at)) for k in range(i + 1, len(at))],
+            **({"kept": M.kept(at, se, x["sessions"])} if x["group"] in cfg["keep"] else {})}
     for a in J.attacked(cfg):
         for s in R.LIMITS:
             M.attacked(cfg, s, a, attacks.get(a, 0.0), 40.0, got)
@@ -537,15 +581,20 @@ def test_the_cloud_settings_are_whole(kit):
     assert (s.RUN_NAME, s.MACHINE_TYPE, s.PROVISIONING) == ("exam-fourth-1", "c4a-highcpu-64", "SPOT") and float(s.BUDGET_USD) <= 5
 
 
-def test_the_small_whole_run_has_the_exams_shape(tmp_path, monkeypatch):
-    """The small run's config, from made-up files: the same rows, arms and reading as the real one, only smaller."""
+def small_files(tmp_path):
     for n in ("one", "half", "mid", "two", "wide", "mwi", "mwi2"):
         (tmp_path / f"{n}.bps").write_text(n)
-    for k in ("k10", "k200"):
+    for k in ("k10", "k200", "own"):
         (tmp_path / k).mkdir()
         for a in J.ABS:
             (tmp_path / k / a).write_text(k + a)
     (tmp_path / "known.json").write_text(json.dumps({"setting": "fcpa6", "agent": "mid", "fixed": "one", "deals": 4000, "seed": 1316657, "mean": "+0.00", "se": "1.00", "source": "x"}))
+    return str(tmp_path)
+
+
+def test_the_small_whole_run_has_the_exams_shape(tmp_path):
+    """The small run's config, from made-up files: the same rows, arms and reading as the real one, only smaller."""
+    small_files(tmp_path)
     dry = load("dry_run")
     cfg, real = dry.config(str(tmp_path)), MC.two_councils(made_up=WORDS)
     J.check_config(cfg)
@@ -561,6 +610,68 @@ def test_the_small_whole_run_has_the_exams_shape(tmp_path, monkeypatch):
     assert set(cfg["rows"]) == set(real["rows"]) and cfg[J.BEST_FILE] == "big-tree" and cfg["files"]["newer"]["file"] == "mwi2.bps"
     arms = [{n: [a.replace("r-plus", "one") for a in g["arms"]] for n, g in J.groups(c).items() if n != "thinker"} for c in (cfg, real)]
     assert arms[0] == arms[1] and set(J.attacked(cfg)) == set(J.attacked(real))
+
+
+def test_the_small_whole_run_with_a_new_file_and_no_next_council(tmp_path):
+    """The exam whose page of the next council says no: only the new file, alone and with today's council, and nobody opens people first."""
+    dry, out = load("dry_run"), str(tmp_path / "out.json")
+    folder, real = small_files(tmp_path), MC.two_councils(file={**FILE, "name": "newer"})
+    cfg = dry.config(folder, "", "mwi2.bps", council=False)
+    J.check_config(cfg)
+    assert set(cfg["rows"]) == set(real["rows"]) and not {NEW, "big-tree"} & set(cfg["rows"]) and NEW not in cfg["agents"]
+    assert MC.P.SECTION not in cfg and dry.prepare.module(cfg) == dry.prepare.module(real) == "tools.exam.job"
+    assert (cfg["best"], cfg[J.BEST_FILE], cfg["fixed"]) == (TODAY, "big-tree", "one") and all(cfg[k] == real[k] for k in ("last", "keep", "same cards", J.BEST_FILE))
+    arms = [{n: [a.replace("r-plus", "one") for a in g["arms"]] for n, g in J.groups(c).items() if n != "thinker"} for c in (cfg, real)]
+    assert arms[0] == arms[1] and set(J.attacked(cfg)) == set(J.attacked(real))
+    for n in ("newer", "newer-council"):
+        a, b = (R.row_config(c, n) for c in (cfg, real))
+        assert all(a[k] == b[k] for k in ("through", "base", "best", "group", "br6", "attack", "plain", "version", "three_steps", "seats"))
+    assert {n: a for n, a in cfg["agents"].items() if "council" in n} == {n: a for n, a in real["agents"].items() if "council" in n}
+    # The same from the command line.
+    subprocess.run([sys.executable, dry.__file__, "file", folder, out, "mwi2.bps"], check=True, cwd=J.ROOT)
+    with open(out, encoding="utf-8") as f:
+        assert json.load(f) == json.loads(json.dumps(cfg))
+    assert dry.prepare.new_file(cfg) == "newer"
+    with pytest.raises(SystemExit, match="a new file has to sit"):
+        dry.config(folder, council=False)
+    # With card tables of its own.
+    subprocess.run([sys.executable, dry.__file__, "file", folder, out, "mwi2.bps:own"], check=True, cwd=J.ROOT)
+    with open(out, encoding="utf-8") as f:
+        own = json.load(f)
+    J.check_config(own)
+    assert own["files"]["newer"] == {**cfg["files"]["newer"], "cards": "own"} and own["cards"] == {**cfg["cards"], "own": {"dir": os.path.join(folder, "own"), "files": {
+        a: MC.sha256_of(os.path.join(folder, "own", a)) for a in J.ABS}}} and own["files"]["big-tree"] == cfg["files"]["big-tree"]
+    assert own["strangers"] == ["big-tree", *cfg["strangers"]] and {k: v for k, v in own.items() if k not in ("files", "cards", "strangers")} == {
+        k: v for k, v in json.loads(json.dumps(cfg)).items() if k not in ("files", "cards", "strangers")}
+
+
+def test_every_seat_of_a_file_with_card_tables_of_its_own_plays_with_them(tmp_path):
+    """A new file may have 1,000 / 550 / 200 card groups (docs/research/runs/next_tree/one_tree/LAUNCH.md, part F). Every command of the exam is looked at: alone, under the council, among five
+    others and alone among five of it, and against the attackers. The new file always comes with its own tables, and every other file with those it was trained with, in the same command too."""
+    cfg, plain = (json.loads(json.dumps(MC.two_councils(file={**FILE, **x}))) for x in ({"cards": "k200-flopturn"}, {}))
+    J.check_config(cfg)
+    assert {k: v for k, v in cfg.items() if k not in ("files", "cards", "strangers")} == {k: v for k, v in plain.items() if k not in ("files", "cards", "strangers")}       # no size, no limit, no seat
+    assert cfg["files"] == {**plain["files"], "longer": {**plain["files"]["longer"], "cards": "k200-flopturn"}} and set(cfg["cards"]) == {*plain["cards"], "k200-flopturn"}
+    at = {n: x["dir"].rsplit("/", 1)[1] for n, x in cfg["cards"].items()}
+    assert at["k200-flopturn"] == "k200-flopturn"
+    job, seen = J.Job(cfg, str(tmp_path), text="", bins=str(tmp_path)), {}
+    played = {J.result_name(x): job.table(x, 1) for x in J.plays(cfg)}
+
+    def asked(todo, **_):
+        played.update(todo)
+        raise J.Failed("only the commands are looked at")
+    job.run_all = asked
+    with pytest.raises(J.Failed, match="only the commands"):
+        job.attack({R.attack_name(s, a, 0): (s, a, x["fixed"], 0, 34, 1) for s in cfg["attack"] for a, x in J.attacked_rows(cfg).items()})
+    for name, cmd in played.items():
+        for path, cards in re.findall(r"([^:,|]*\.bps)\?tables=([^&,|]*)", " ".join(map(str, cmd))):
+            seen.setdefault(path.rsplit("/", 1)[1], {}).setdefault(cards.rsplit("/", 1)[1], set()).add(name)
+    ours = {f["file"]: at[f["cards"]] for f in cfg["files"].values()}
+    assert {f: set(x) for f, x in seen.items() if f in ours} == {f: {c} for f, c in ours.items() if f in seen} and {"longer.bps", cfg["files"]["big-tree"]["file"], cfg["files"]["r-plus"]["file"]} <= set(seen)
+    # The new file really stands in all of these.
+    mine, tables = seen["longer.bps"]["k200-flopturn"], tuple(f"exam-{part}-{g}-" for part in ("play", "turned") for g in ("council", "file"))
+    assert {n for n in mine if n.startswith(tables)} == {n for n in played if n.startswith(tables)} and all(any(n.startswith(t) for n in mine) for t in tables)
+    assert {n.removesuffix(".json") for n in mine if "attack" in n} == {R.attack_name(s, a, 0).removesuffix(".json") for s in cfg["attack"] for a in ("longer", TOP)}
 
 
 def test_the_chances_page_plays_the_real_exam():
@@ -599,3 +710,5 @@ def test_the_chances_page_plays_the_real_exam():
     for n, councils in ((m.sizes(), 2), (MC.THREE_COUNCILS, 3)):
         whole = sum(m.minutes(n, councils=councils).values()) + sum(m.NEW_FILE.values())
         assert whole < 180 and (whole + 15) / 60 * m.PRICE < cap
+        # The new file alone also if the bucket is as slow as it ever was. With the next council beside it 13 minutes of room are left then (PLAN.md).
+        assert (whole + m.FETCH + (15 if councils == 2 else 13)) / 60 * m.PRICE < cap

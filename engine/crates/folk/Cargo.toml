@@ -21,6 +21,8 @@ abr6 = { path = "../abr6" }
 lbr6 = { path = "../lbr6" }
 # examples/folk_bet_sizes.rs counts bets as shares of the pot; examples/borrow_weak.rs wraps the outside bot's file.
 abstract_game = { path = "../abstract_game" }
+# examples/rake.rs takes the house’s cut from the table’s format.
+format = { path = "../format" }
 lbr = { path = "../lbr" }
 outside = { path = "../outside" }
 blueprint = { path = "../blueprint" }
