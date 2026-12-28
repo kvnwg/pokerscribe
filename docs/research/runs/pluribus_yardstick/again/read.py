@@ -4,8 +4,8 @@
     python3 read.py --practice OUT      whether practice hands are in order: never who won
     python3 read.py --old FOLDER        the practice hands of 26 December (../programs/d.sh practice) against ../programs/d_practice.txt
 
-A row and its cheap twin (table.py): what the bots win = what the files alone win, from all the twin's numbers, + the rest, from the row's own numbers less the same numbers of the twin.
-The sum has the same mean as the row alone, only less luck. A twin that is shorter than its row isn't used, and the page says so.
+A row and its cheap twin (table.py): the twin says how lucky the files alone were on the row's cards, and that luck is taken off (with_twin). The mean stays the same.
+A twin that isn't longer than its row isn't used, and the page says so.
 
 bb/100 with one standard error; the unit is a table number. A row that the clock cut is read up to its first missing number: later ones that happen to be there were the quick ones."""
 import glob
@@ -50,13 +50,17 @@ def wins(r, arm, name):
 
 
 def with_twin(row, files):
-    """The mean of a row with its twin. ``row`` and ``files`` begin with the same number; the error counts what each number adds to the sum, so numbers that stand in both are no trouble."""
-    if len(files) < len(row):
-        return mean(row)
+    """The mean of a row, less the luck that its twin shows. ``row`` and ``files`` begin with the same number. On the row's own numbers the files won a little more or less than on all
+    of the twin's; ``share`` of that is taken off the row's mean. ``share`` is the slope of the row on the twin, so a twin that has nothing in common with its row changes nothing.
+    The error counts what each number adds to the sum, so numbers that stand in both are no trouble."""
     n, m = len(row), len(files)
-    rest, alone = sum(x - f for x, f in zip(row, files)) / n, sum(files) / m
-    adds = [(x - f - rest) / n + (f - alone) / m for x, f in zip(row, files)] + [(f - alone) / m for f in files[n:]]
-    return rest + alone, math.sqrt(sum(a * a for a in adds) * n / (n - 1)) if n > 1 else math.inf
+    if m <= n or n < 10:
+        return mean(row)
+    x, own, all_ = sum(row) / n, sum(files[:n]) / n, sum(files) / m
+    over = sum((f - own) ** 2 for f in files[:n])
+    share = sum((a - x) * (f - own) for a, f in zip(row, files)) / over if over else 0.0
+    adds = [((a - x) - share * (f - own)) / n + share * (f - all_) / m for a, f in zip(row, files)] + [share * (f - all_) / m for f in files[n:]]
+    return x - share * (own - all_), math.sqrt(sum(a * a for a in adds) * n / (n - 2))
 
 
 def word(m, e):
@@ -85,7 +89,7 @@ def reading(out):
         rows[name] = got
     if any(s.startswith(("ours-among-yards:", "yard-among-ours:", "outside:")) for s in short):
         raise SystemExit("nothing is read: " + "; ".join(short))
-    unused = [t for n, t in T.TWINS.items() if len(rows[t]) < len(rows[n])]
+    unused = [t for n, t in T.TWINS.items() if len(rows[t]) <= len(rows[n])]
     lacks = [n for n in T.WEAK if any(s.startswith(n + ":") for s in short)]
     value = {}
     said.append("| Row | Hands | Bot | Over the plain file, or won from the five | Preflop, flop, turn, river | Chips, errors away |\n| --- | --- | --- | --- | --- | --- |")

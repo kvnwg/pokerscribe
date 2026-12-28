@@ -14,7 +14,7 @@ ROWS = {
     "learned": {"table": "learned", "seed": 1320206, **KIND},
 }
 # The cheap twin of a row: the plain files alone in the same chair, on the same cards and then on many more. Nobody thinks there. Where two bots meet, the plain file of the
-# five sits in for them. read.py takes what the files alone win from the twin, and from the row itself only the rest.
+# five sits in for them. read.py takes from it how lucky the files were on the row's cards.
 OF = {"ours": "plain-four", "yard": "plain-big"}      # the file under a bot
 TIMES = 4      # so many times the row's numbers
 TWINS = {}

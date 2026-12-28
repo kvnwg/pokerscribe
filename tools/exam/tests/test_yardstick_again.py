@@ -191,7 +191,11 @@ def test_the_twin_takes_luck_away_and_nothing_else():
     assert abs(m - 1.5) < 4 * e
     assert e * 20 == pytest.approx(sum(of(1)) / 400, rel=0.12)      # the error it gives is the one it has
     assert sum(of(1)) < 0.6 * sum(of(3))
-    assert read.with_twin(row, files[:49]) == read.mean(row)      # a twin shorter than its row isn't used
+    assert read.with_twin(row, files[:49]) == read.mean(row)      # a twin that isn't longer than its row isn't used
+    # A twin that has nothing in common with its row does no harm.
+    other = [[rng.gauss(0.0, 9.0) for _ in range(300)] for _ in range(200)]
+    both = [(read.with_twin(r, f)[1], read.mean(r)[1]) for f in other for r in [[rng.gauss(0.0, 1.0) for _ in range(50)]]]
+    assert sum(a for a, _ in both) < 1.03 * sum(b for _, b in both)
 
 
 def test_the_words_change_at_2_8_errors():

@@ -27,7 +27,7 @@ def kit():
 
 
 def from_the_exam():
-    """Our bot by the exam's own program and settings, with {file} and {cards} where they go, and how its card tables are made. No seed of the exam's comes along."""
+    """Our bot by the exam's own program and settings, with {file} and {cards} where they go. No seed of the exam's comes along."""
     k = kit()
     cfg = k.settings(os.environ.get("KIT") or os.path.join(KIT, "settings-FOUR.json"))
     if cfg.get("patch"):
@@ -38,7 +38,7 @@ def from_the_exam():
     ours = dict(zip(k.names_of(cfg, part), said[said.index("--arms") + 1].split(",")))["both"]
     sha = cfg["files"][cfg["file"]]
     return {"about": "Written by bots.py write from the exam's settings, never by hand. bots.py same holds it against them before a launch", "candidate": cfg["candidate"], "sha256": sha["sha256"],
-            "ours": plain_words(ours), "plain-four": plain_words(said[said.index("--plain") + 1]), "cards": {c: cfg["cards"][c] for c in ("k200", "k200-flopturn")}}, cfg.get("open")
+            "ours": plain_words(ours), "plain-four": plain_words(said[said.index("--plain") + 1])}, cfg.get("open")
 
 
 def plain_words(text):
