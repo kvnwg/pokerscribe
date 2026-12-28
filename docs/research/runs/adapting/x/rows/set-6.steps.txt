@@ -33,3 +33,7 @@
 2026-12-28T17:29:52Z formula: sessions 852 to 875
 2026-12-28T17:46:51Z formula: sessions 876 to 899
 2026-12-28T18:02:08Z formula: sessions 900 to 923
+2026-12-28T18:20:48Z formula: sessions 924 to 947
+2026-12-28T18:36:07Z formula: sessions 948 to 971
+2026-12-28T18:52:10Z formula: sessions 972 to 995
+2026-12-28T19:08:29Z formula: sessions 996 to 1009
