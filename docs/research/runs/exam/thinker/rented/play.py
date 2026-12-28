@@ -2,9 +2,10 @@
 file and plays it. Here is only who plays which piece when. Nothing here looks into a row.
 
     play.py build                     # the engine's programs, as kit.sh builds them
-    play.py play PART[:MINUTES] ..    # these parts, in this order, in pieces of so many minutes of a free machine's cores (without a number, MINUTES). ``*`` for all parts that aren't named
+    play.py play PART[:MINUTES] ..    # the first piece of each of these parts, then the rest of them in this order, in pieces of so many minutes of a free machine's cores (without a number, MINUTES). ``*`` for all parts that aren't named
     play.py closed                    # before a launch: is anything of the exam's settings still open, or the engine another than ENGINE? Then it ends badly, and lab.py launches nothing
     play.py times                     # what times.txt says about each part's speed: seconds, never a result
+    play.py look                      # the same for files as they lie in the bucket (after-lab--times.txt in OUT)
     play.py missing FROM              # at home: which sessions of which parts aren't in FROM, and the commit that free machines have to play them from
     play.py gather FROM TO            # at home: the pieces' archives in FROM as one archive a part in TO, the form in which free machines hand in theirs
 
@@ -134,6 +135,7 @@ def play(kit, cfg, words):
     of_bot = {p for p in asked if BOT in kit.needs(cfg, all_[p])}
     pieces = [{"part": p, "first": a, "count": n, "bot": p in of_bot, "again": all_[p].get("again")} for p, m in asked.items()
               for a, n in kit.in_pieces(cfg, all_[p], each, seconds=60 * float(m)) if not os.path.exists(archive_of(kit, p, a))]
+    pieces.sort(key=lambda x: x["first"] > 0)       # the first piece of every part comes first: whatever can't be played shows in the first half hour, and so does each part's speed
     todo, bad = {x["part"] for x in pieces}, {}
     kit.say(f"{len(pieces)} pieces of {len(todo)} parts, {workers} workers with {each} threads each")
     lay_out(kit, cfg)
@@ -208,9 +210,9 @@ def note(kit, **what):
         f.write(json.dumps(what) + "\n")
 
 
-def times(kit):
+def times(kit, name="times.txt"):
     """Each part's speed. ``core seconds a hand``: the worker's cores for as long as it had them, the start of the program too, so that hands times this is what the machine is paid for."""
-    if not os.path.exists(at := os.path.join(kit.work(), "times.txt")):
+    if not os.path.exists(at := os.path.join(kit.work(), name)):
         return "nothing was played yet"
     with open(at, encoding="utf-8") as f:
         got = [json.loads(x) for x in f if x.strip()]
@@ -281,6 +283,8 @@ if __name__ == "__main__":
         print(closed(K, K.settings()))
     elif what == ["times"]:
         print(times(K))
+    elif what == ["look"]:
+        print(times(K, "after-lab--times.txt"))
     elif what[:1] == ["missing"] and len(what) == 2:
         print(missing(K, K.settings(), what[1]))
     elif what[:1] == ["gather"] and len(what) == 3:

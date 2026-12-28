@@ -95,6 +95,13 @@ def test_everything_is_played_once_in_its_order_and_lies_there_as_the_free_machi
     assert kit.order[before:] == []
 
 
+def test_the_first_piece_of_every_part_comes_first(kit, monkeypatch):
+    monkeypatch.setenv("T", "2")        # one worker, so that the order is the queue's
+    R.play(kit, {}, ["small-1", "*"])
+    assert [x for x in kit.order if x != "small" and x[0] != "bot-1"] == [
+        ("small-1", 0), ("five-1", 0), ("again-five-1", 0), ("tiny", 0), *[("small-1", a) for a in (2, 4, 6)], *[("five-1", a) for a in (2, 4, 6)]]
+
+
 def test_only_what_is_missing_is_played_after_a_stop(kit):
     R.play(kit, {}, ["*"])
     for x in (("small-1", 4), ("bot-1", 2)):
