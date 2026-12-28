@@ -22,7 +22,7 @@ All in the lab's small tree (`small` in [`../finer_five.txt`](../finer_five.txt)
 
 **The numbers stay as asked.** The card builder and its files take them, and so does the trainer: up to 65,534 groups a street with 128 hands a deal. `many_groups.patch` and `memory.patch` aren't needed any more: today's trainer made the same file as the lab's old one with both patches, to the byte but for the noted training time and the checksum (200 groups, one thread, 60,000 rounds, 28 December, 12:27 UTC).
 
-**Everything else is [`LONG.md`](../LONG.md)'s:** the six tables of strangers (the outside bot, `third`, `lean`, each as one among five and as five against one, 1,000,000 deals each), 10,000 sessions at each of the four weak kinds, fcpa6 with 200,000 deals against the three files after 100 million rounds. All six files of a set play the same cards. The two strangers are trained anew by the script, with `long_practice.sh`'s rounds.
+**Everything else is [`LONG.md`](../LONG.md)'s:** the six tables of strangers (the outside bot, `third`, `lean`, each as one among five and as five against one, 1,000,000 deals each), 10,000 sessions at each of the four weak kinds, fcpa6 with 200,000 deals against the three files after 100 million rounds in sets 1 and 2. All six files of a set play the same cards. The two strangers are trained anew by the script, with `long_practice.sh`'s rounds.
 
 ## The rule
 
@@ -91,7 +91,7 @@ In `five`'s tree with 3.27 billion rounds, by the method of [`../../next_tree/lo
 
 ## Seeds
 
-1,320,221 to 1,320,260, registered as `finer-still`. Trainings: 1,320,221 for set 1 to 228 for set 8. The cards of the games: 1,320,231 to 238. The attacker's deals: 1,320,241 in every set. The strangers: 1,320,243 and 244. Practice that never counts: 1,320,258 to 260. The weak players' invented people are those of `LONG.md` (from the 70,001st on). The held-out tables and the sealed folk aren't touched.
+1,320,221 to 1,320,260, registered as `finer-still`. Trainings: 1,320,221 for set 1 to 228 for set 8. The cards of the games: 1,320,231 to 238. The attacker's deals: 1,320,241 in both of its sets. The strangers: 1,320,243 and 244. Practice that never counts: 1,320,258 to 260. The weak players' invented people are those of `LONG.md` (from the 70,001st on). The held-out tables and the sealed folk aren't touched.
 
 ## What it can't say
 

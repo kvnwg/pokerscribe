@@ -49,7 +49,7 @@ stranger() { # name, seed, millions of rounds, the discounts' rounds: long_pract
 strangers() { stranger lean 1320243 10200000 12560000; stranger third 1320244 12000000 13500000; }
 
 set_() {
-  local n=$1 seed cards arm f w at who j="$W/jobs" files="" todo="" fly=""; seed=$((1320221 + n - 1)) cards=$((1320231 + n - 1)); [ "$n" != 0 ] || seed=1320258 cards=1320259
+  local n=$1 seed cards arm f w at who j="$W/jobs" files="" todo=""; seed=$((1320221 + n - 1)) cards=$((1320231 + n - 1)); [ "$n" != 0 ] || seed=1320258 cards=1320259
   [[ $n =~ ^[1-8]$ ]] || { [ "$n" = 0 ] && [ -n "${PRACTICE:-}" ]; } || { echo "a set is 1 to 8, or 0 with PRACTICE=1" >&2; exit 1; }
   [ -e "$O/whole-$n.txt" ] && return
   local who_="third lean"; [ -e "$W/b/done" ] && who_="b third lean"
@@ -72,8 +72,9 @@ set_() {
   while read -r f todo; do [ -s "$f" ] || echo "$f $todo"; done < "$j" > "$j.todo"
   if [ -s "$j.todo" ]; then "$BIN/examples/arms" --arms "${files#;}" --jobs "$j.todo" > "$W/arms.txt" 2> "$W/arms.err" || stop "set $n, games" "$W/arms.err"; fi
   say "set $n: every table is played"
-  # 3. The attacker fcpa6 against the three files of the rule, the same deals in every set.
+  # 3. The attacker fcpa6 against the three files of the rule, the same deals in both of its sets (1 and 2, as in LONG.md).
   for arm in $ARMS; do
+    [ "$n" -le 2 ] || break
     [ -s "$O/fcpa6-$arm-100-$n.csv" ] && continue
     "$BIN/search" lbr6 --against "$(ours "$arm-$n-100" "$arm")" --play "$(ours lean-1 k60s)" --settings fcpa6 --deals "$FCPA" --seed "$ATTACKED" --players 6 --threads "$T" --out "$W/report.json" --deal-rows "$W/rows.part" > "$W/one" 2>&1 \
       || stop "set $n, fcpa6 against $arm" "$W/one"; mv "$W/rows.part" "$O/fcpa6-$arm-100-$n.csv.part"; mv "$O/fcpa6-$arm-100-$n.csv.part" "$O/fcpa6-$arm-100-$n.csv"

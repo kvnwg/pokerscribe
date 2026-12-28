@@ -62,11 +62,12 @@ def figures(rows, sets, a, b):
 
 def attacked(rows, sets, a, b):
     """What fcpa6 wins more from a than from b: the deals are the same in every set, so their error is taken after the mean over the sets."""
-    got = {}
+    got, csv = {}, lambda arm, n: f"{rows}/fcpa6-{arm}-{n}.csv"
+    sets = [n for n in sets if os.path.exists(csv(a, n)) and os.path.exists(csv(b, n))]       # it plays in sets 1 and 2
+    if not sets: return None
     for arm in (a, b):
         for n in sets:
-            if not os.path.exists(p := f"{rows}/fcpa6-{arm}-{n}.csv"): return None
-            text = [l.rstrip("\n").split(",") for l in open(p)]; d, x = text[0].index("deal"), text[0].index("a6"); got[arm, n] = {int(l[d]): float(l[x]) / 6 for l in text[1:]}
+            text = [l.rstrip("\n").split(",") for l in open(csv(arm, n))]; d, x = text[0].index("deal"), text[0].index("a6"); got[arm, n] = {int(l[d]): float(l[x]) / 6 for l in text[1:]}
     return mean([sum(got[a, n][k] - got[b, n][k] for n in sets) / len(sets) for k in sorted(got[a, sets[0]])])
 
 
