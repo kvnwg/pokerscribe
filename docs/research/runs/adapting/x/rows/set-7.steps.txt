@@ -3,3 +3,7 @@
 2026-12-28T10:02:03Z the outside bot's file: /root/five-exam-rows/B/B-small.plcp
 2026-12-28T10:02:03Z build the programs (minutes the first time, nothing the next)
 2026-12-28T10:05:21Z everything is here
+2026-12-28T10:05:30Z bot: sessions 0 to 31
+2026-12-28T10:19:50Z bot: sessions 32 to 63
+2026-12-28T10:34:52Z bot: sessions 64 to 95
+2026-12-28T10:49:38Z bot: sessions 96 to 127
