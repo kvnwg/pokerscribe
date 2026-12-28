@@ -149,7 +149,7 @@ The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only)
 | --- | --- | --- | --- |
 | 1. The rented exam: the new file alone and with the council, against `five` | c4a-highcpu-64 | about $4 | **$4.50** |
 | 2. After its yes, the check for holes: 200 groups | c4a-standard-64 | $2.43 for `five` | **$5.00** |
-| The same with finer cards ([`holes/PLAN.md`](holes/PLAN.md)) | c4a-highmem-64 | about $7.15 | **$10.50,** so it gets a review too |
+| The same with finer cards, seat by seat ([`holes/PLAN.md`](holes/PLAN.md)) | c4a-standard-64 | about $6.77 | **$10.50,** so it gets a review too |
 | 3. Its own mend for very big raises | a free machine, 4 cores | 1 to 2.5 hours | $0 |
 | 4. The exam of the whole bot with the thinking, mends in on both sides | free machines, about 590 core hours | about 13 hours on 16 | $0 |
 

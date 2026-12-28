@@ -138,7 +138,7 @@ class DryRun(base.DryRun):
         assert [one[k].get("state") for k in kit.ORDER] == ["done", "done", "stopped", None, None, None] and len(had) == 2 and not self.playing(), one
         page = "\n".join(self.page("got-1"))
         assert "NO ANSWER YET: BR6 hasn't played " + ", ".join(kit.SEATS[k] for k in kit.ORDER[2:]) in page and "2 of 6 seats took" in page and "No hole" not in page
-        self.report["machine 1, stopped in the third seat"] = {"seconds": round(time.time() - t0), "seats": one, "page": page.splitlines()[-16:]}
+        self.report["machine 1, stopped in the third seat"] = {"seconds": round(time.time() - t0), "seats": one, "page": page.splitlines()}
         shutil.rmtree(os.path.join(self.run, "machine-1", "checkpoints"))
 
         t0 = time.time()
