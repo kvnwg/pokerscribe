@@ -964,6 +964,22 @@ The last two are over the project's line (more than 2 bb/100, or unknown). So a 
 - **One mishap:** at 13:58 UTC the disk of this machine was full for less than a minute, during the learners' training. None of them was writing. All 16 finished, their logs have no error, and no illegal move was played.
 - Rows: `results/higher.tar.xz` (both looks, the learners' matches, the attacker by deal); `read_higher.py` in the unpacked folder says the same again. $0. Tests of the crates `council`, `search`, `exam`, `lbr6` and `abr6`: none fails.
 
+## Part 11. The same patch for `four-flopturn`
+
+**Written on 28 December 2026, 11:25 UTC, before the first counted hand.** `four-flopturn` passed the fifth exam at 10:44 UTC (`../exam/fifth/RESULTS.md`). It has `five`'s tree, four times the practice and finer card groups: 1,000 on the flop, 550 on the turn, 200 on the river. If it becomes our best bot's file, it needs a patch of its own against very big raises, as `five` has one. The patch of part 8 fits `five` only, and the engine refuses it for any other file.
+
+**Nothing is chosen here.** The maker, the foreign sizes, `from=1.6`, 60 minutes of training, every question, every bar and every number of hands are those of part 8 ("The rule for a patch of a new file"), with the reading rules `never-all-in+near-all-in+tiny-first` on both sides. New are the file (1,277,286,044 bytes, sha256 8fe20b00..., card tables bdfcbdc2..., 1c093a82... and 2f5dad0a...) and the seeds, 1,320,141 to 1,320,160.
+
+```
+export OURS=.../small.bps TABLES=.../k200-flopturn OUT=/some/folder BASE=1320140 MINUTES=60 B='.../B-small.plcp?tables=.../buckets-200'
+bash docs/research/runs/preflop_search/next.sh all
+```
+
+- **Where it runs:** on the manager's machine, 4 cores, $0, about 5 hours. That machine doesn't have the outside bot's file. So question 4 is played, with the same patch, on a machine that has it, and its rows go into the same folder before the one reading.
+- **It starts before the check for holes is read** (`../next_tree/long_training/holes/PLAN.md`, about 15:25 UTC). If that finds a hole, the patch isn't needed and its page ends there.
+- **Two things were never tried on a real file:** 550 groups on the turn (the same lines of code read 1,000 on the flop), and a small form of this size.
+- **What a yes means** is what it meant in part 8: the patched file may stand where the plain one stands. It isn't a claim of strength.
+
 ## Where the patches are kept
 
 Since 13:59 UTC, 27 December, both big-raise patches also exist as locked copies in the owner's private storage, on the owner's word. Each was fetched back, unlocked and compared: the same to the last byte. They are pieces of our bot and don't go into this repository.
@@ -1009,5 +1025,7 @@ Block 1,320,001 to 1,320,020, "patch-for-five", for part 8, registered on 26 Dec
 | 1,320,009 and 1,320,010 | the attacker; under the council |
 | 1,320,011 to 1,320,018, and 1,320,019 | the learners' trainings, and the hands that judge them |
 | 1,320,020 | practice, never counted |
+
+Block 1,320,141 to 1,320,160, "patch-for-four", for part 11, registered on 28 December: 1,320,140 plus the same numbers as in the table above.
 
 The block was 1,319,851 to 870 until 15:57 UTC and 1,319,901 to 920 until 18:33. Each time other sessions had registered a part of it on main first, so it moved. Practice on lab files used some of those older numbers, never on a real file and never counted.

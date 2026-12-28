@@ -1445,6 +1445,14 @@
       "use": "Do finer cards or more practice open a hole? BR6 and LBR6-wide-T on the lab's small files (docs/research/runs/shared_tree/LONG.md, \"Holes and finer cards\", $0): 1,320,125 plus the set's number, 1,320,126 to 133, for BR6's training and its hands; the rest for wide-T and trials.",
       "registered_in": "docs/research/runs/shared_tree/LONG.md",
       "date": "2026-12-27"
+    },
+    {
+      "name": "patch-for-four",
+      "milestone": "later",
+      "seeds": [1320141, 1320160],
+      "use": "The patch against very big raises for the file `four-flopturn` (docs/research/runs/preflop_search/README.md, part 11, $0): 1,320,141 and 142 which flops are asked for and what they are worth, 143 and 144 its training and a second one, 145 the weak tables, 146 copies, 147 and 148 the outside bot, 149 the attacker, 150 under the council, 151 to 158 the learners' trainings, 159 the hands that judge them, 160 practice.",
+      "registered_in": "docs/research/runs/preflop_search/README.md",
+      "date": "2026-12-28"
     }
   ]
 }
