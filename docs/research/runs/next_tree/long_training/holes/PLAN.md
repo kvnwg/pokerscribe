@@ -108,6 +108,14 @@
 - **That choice is worth more than the room to the bar.** With the formula's rounds BR6 would win about 2.3 to 3.7 bb/100 more (the independent reader; the lab's curve above gives the 3.7). **So a file just like `five` passes here and would fail there.**
 - **Why the choice stands:** R+ (0.612 rounds for each number) and `five` (0.615) were measured with the same practice as the new file here (0.612). The bar is R+'s figure plus 5, so the bar and the figure belong together. With 2.6 times the practice on one side only, the new file would be held against an R+ whose BR6 had learned less.
 
+## For a file with still finer cards
+
+Written on 28 December 2026 for [`finer_still`](../../../shared_tree/finer_still/README.md), whose lab test doesn't ask about holes. Nothing here changes its rule.
+
+- **Its check for holes would be cheaper than its page says,** by what this one really took (125 minutes for 14.3 billion rounds, 115 GB where 185 was the upper end). `turn15` (24.0 billion rounds): about 4 to 4.5 hours and $9 to $11, not $16 to $19. `all15` (34.6 billion): about 5.5 to 6.5 hours and $13 to $16, not $25 to $32. Both on c4a-highmem-64. That assumes at most 1.2 times the time a round of this run.
+- **But the check is where such a file can fail.** `four-flopturn` won clearly at the tables and stands 0.06 over the bar. Whether finer cards or longer practice brought the 0.69 ± 0.62 over `five` isn't known. A still finer file starts from here and not from `five`'s 0.63 of room.
+- **The lab can't forecast it:** it had said 3.26 less, and here it was 0.69 more. So before a full-size training is bought, the owner should hear that a yes from the lab says nothing about this check.
+
 ## The guards, and what a Spot stop costs
 
 - **Each seat's result goes to the bucket as soon as it is there.** After a stop the next machine keeps those seats and goes on with the one that was under way.
