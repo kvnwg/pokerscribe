@@ -13550,6 +13550,84 @@ wherever the council is open. 200 sessions of 300 hands at each of five tables, 
 - **Neither side had its mend for very big raises.** With both mends counted in, the lead at the weak tables would be about 0, and about -0.8 ± 0.7 at `learned`, past the limit of -2 with the error. That is arithmetic over separate tests; nobody has played it. The owner decides with these figures before him.
 - Among strong files the lead over `big-tree` was +1.56 ± 0.16 without the thinking: a better file keeps most of its lead when both bots think.
 
+## The two-hour bot, last question: among real strangers it is level with our file alone (27 Dec 2026, $0)
+
+`docs/research/runs/quick_bot/README.md`, part 6, planned before the first counted hand of that study. Each bot alone among five of the outside bot's file, the same 12,000 sessions for both (3.6 million hands each), read once at 14:05 UTC.
+
+- The two-hour bot -0.55 ± 0.49, our file alone (`big-tree`) -1.27 ± 0.50. **The difference is +0.72 ± 0.51 and not clear** (2.5 errors are asked for).
+- It changes nothing: its hole against an attacker with ordinary bets is two and a half times ours, and what it wins from weak players our best bot already gets with its council. This is our file alone; the thinking wins about 3.5 more at this table.
+- All five questions of that study are answered. Two side parts weren't played and won't be, because its recipe is out. $0.
+
+## The big-raise patch only from 2 times our size on: no, it opens a door just below its line (27 Dec 2026, $0)
+
+`docs/research/runs/preflop_search/README.md`, part 10. **`from=1.6` stays.** The patch for `five` costs 0.70 ± 0.16 bb/100 at the weak tables under the council. Would it cost less if it answered only bigger raises?
+
+- **Where the cost sits** (part 8's 340 tables played again, the same to the last digit): 49.6% after raises from 1.6 to 2 times ours, opens to 4 and 4.5 (-0.35 ± 0.07); 14% after bigger ones; 36% in hands with no big raise, where the two councils drift apart (-0.26 ± 0.13).
+- **The usual attackers can't see the change.** The learner and LBR6-wide-T have no first raise from 4 up to under 5 big blinds. So both were asked again with their open to 5 at 4.9 (`wide-t:open=4.9`, new).
+- **With it `from=2` fails:** LBR6 wins +17.3 ± 2.7 more than from `from=1.6` (22,000 deals, seed 1,320,090), where 2 errors are allowed; with its usual sizes +1.3 ± 1.0. Eight learners of a million hands with the open to 4.9 win 25.0 ± 7.0 from `from=2`, and the same eight -1.0 ± 6.7 from `from=1.6`. With the usual sizes they win 32.5 ± 5.6, no more than before.
+- The weak tables and the outside bot weren't played after the no. Seeds 1,320,065 and 1,320,081 to 1,320,090. $0.
+
+## Four times the practice, and finer cards then: yes together, no alone (27 Dec 2026, $0)
+
+**Question:** what would the next full-size file win with four times the practice, and do finer cards pay then? `docs/research/runs/shared_tree/LONG.md`, rule and seeds (1,319,970 to 1,319,999) before any training. The small tree of the entry on `five`'s finer cards, two arms (200 groups on every street; 1,000 / 550 / 200), judged after 25, 50 and 100 million rounds, eight sets on eight machines, the same cards inside a set. 25 million is about `five`'s practice per decision. Read once at 17:28 UTC.
+
+- **Four times as long with finer cards: YES.** Less 200 groups after 25 million: strangers +1.12 ± 0.10, formula +0.36, amateur +0.51, learned -0.60 (± 0.13 to 0.17), folk +0.24 ± 0.19, fcpa6 +0.2 ± 0.7. The exam's chance with a quarter of the lead lost: 0.92 (0.50 asked).
+- **Four times as long with 200 groups: NO.** Strangers +0.44 ± 0.09, learned -0.63 ± 0.14, fcpa6 +1.7 ± 0.6. Chance 0.27.
+- **The cards at equal practice:** strangers +0.54, +0.63, +0.69 (± 0.10) after 25, 50, 100 million; folk -0.96 ± 0.20, -0.03 ± 0.27, -0.05 ± 0.23. If practice brings nothing at full size, the cards alone leave a chance of 0.56.
+- **Practice fades:** with 200 groups +0.29 ± 0.09 and +0.15 ± 0.08 a doubling among strangers. It costs at the learned players in every doubling, and why isn't shown.
+- **After 100 million rounds practice brings nothing more** (read once at 20:37 UTC, 8 sets, shown only): 100 to 200 million -0.02 ± 0.08 with 200 groups, +0.03 ± 0.08 with finer cards among strangers, about -0.15 ± 0.08 at the exam's weak kinds in both. The cards' lead stays at +0.74 ± 0.09.
+- **So twice as long with finer cards looks like the best buy** (worked out afterwards, no rule): the exam's chance is 0.59 to 0.80 wherever `five` stands on this scale, four times is better only if `five` stands at the very beginning (0.92 against 0.80).
+- **No proposal by itself:** the plan for the full size (`docs/research/runs/next_tree/long_training/`) takes the worth of practice from `five`'s own younger files.
+- **What comes of it** (the manager, 20:48 UTC, before any row of the direct test): the candidate is four times as long with finer cards, cap $17.00. At a last doubling like `big-tree`'s its chance in the exam is 0.66, twice as long has 0.54. The direct test is played first only if there is time for it. `docs/research/runs/next_tree/long_training/PLAN.md`.
+
+## Did practice still pay for `five` at full size? A little: +0.10 in its last doubling, and the next training takes finer cards (27 Dec 2026, $0.42)
+
+`docs/research/runs/next_tree/long_training/DIRECT.md`, rule written before any row. The files of `five` after 204, 409 and 818 million rounds in the same seat on the same cards, three strangers in both seatings and three weak kinds, 240,000 sessions a table. One c4a-highcpu-64 (Spot), 17 minutes, $0.42 of a cap of $2.00.
+
+| bb/100, ± one error | 409M over 204M | **818M over 409M** | 818M over 204M |
+| --- | --- | --- | --- |
+| **Among the three strangers** | +0.20 ± 0.03 | +0.10 ± 0.02 | +0.31 ± 0.03 |
+| `small` | +0.23 ± 0.05 | +0.10 ± 0.04 | +0.32 ± 0.05 |
+| `second` | +0.14 ± 0.05 | +0.09 ± 0.04 | +0.23 ± 0.05 |
+| `bot` | +0.24 ± 0.04 | +0.12 ± 0.04 | +0.36 ± 0.05 |
+| **At the three weak kinds** | -0.01 ± 0.04 | +0.09 ± 0.03 | +0.08 ± 0.04 |
+| `formula` | -0.14 ± 0.06 | -0.02 ± 0.06 | -0.17 ± 0.07 |
+| `amateur` | +0.20 ± 0.07 | +0.26 ± 0.06 | +0.47 ± 0.08 |
+| `learned` | -0.09 ± 0.07 | +0.04 ± 0.06 | -0.05 ± 0.07 |
+
+- **Each doubling brings about half of the one before.** `big-tree` had shown the same (+0.09 ± 0.02 for the same doubling, then nothing).
+- **With the lab's finer cards, a quarter taken off, the rule gives over `five`:** four times as long with finer cards +0.58 ± 0.08 among strangers, chance 0.66 in the rented exam: YES. Four times with 200 groups +0.07 ± 0.03, chance 0.04: NO. Twice as long with finer cards +0.52 ± 0.07, chance 0.55, and eight times +0.63 ± 0.08, chance 0.74, are shown only.
+- **What comes of it:** the plan of the longer training stands (`PLAN.md` there, cap $17.00, the owner's yes of 21:05 UTC). It waits for the lab's word on holes with finer cards.
+
+## Do finer cards open a hole? In the small copy no, the robber wins less (27 and 28 Dec 2026, $0)
+
+The independent reader of the longer training's plan found the gap: nobody had asked BR6, the check for holes, about finer cards. `five` stood at 4.37 of 5 allowed, so there is little room. Four files of the long practice, five machines (`docs/research/runs/shared_tree/LONG.md`, "Holes and finer cards"; seeds 1,320,126 to 1,320,133). The rule was written before any row.
+
+- **The first look gave no word:** with as many rounds for each number that it learns as in `five`'s check, BR6 lost to every file (-6.8 to -9.3 bb/100). Counted by states for each place that it met, that was seven times less than there. Practice alone changed nothing (-0.08 ± 0.29).
+- **The second look, ten times the rounds, seat by seat:** BR6 wins +2.41 ± 0.16 from the stand-in for `five` and -0.58 ± 0.15 from the file with finer cards and four times the practice: **2.99 ± 0.35 less, and less in all six seats** (-1.99 to -3.98). A STOP for the paid training would have been +0.63 more. The word: **HELPS.** Read once more at 00:40 UTC with five whole sets: **3.26 ± 0.31 less,** in every seat and in every set.
+- **wide-T, the attacker with bets of any size:** +0.9 ± 1.8 more from the finer file, no warning (20 allowed; 01:05 UTC, four sets).
+- **What it can't say:** the small tree has no shared lines, and `five`'s has. The real check comes after the exam, in the new file's own tree.
+- **What comes of it:** the longer training was launched at 22:43 UTC (cap $17.00).
+
+## Can BR6 play seat by seat, and does the new unit change it? The same question, and no effect that shows (28 Dec 2026, $0)
+
+Two small checks for the new file's check for holes (`docs/research/runs/next_tree/long_training/holes/PLAN.md`, seeds 1,320,108 and 1,320,109 for the first one). On the lab's small file with 1,000/550/200 groups.
+
+- **Six runs of one seat with a sixth of the rounds each, against one whole run of 128 million rounds,** two seeds, 4 million hands a seat: +0.03 ± 0.20 bb/100 apart in the mean of the six seats, no seat out of line (chi-square 7.6 on 6), and the same number of places met (18.3 million). So the check at full size plays seat by seat, and a Spot stop costs one seat instead of everything.
+- **The new file's unit and floor** (1/25 big blind and -80 million, `five` had 1/100 and -3.1 million) in BR6's own numbers: -0.08 ± 0.37 on three seats. Not measured: the two blinds.
+- **Nothing is adopted.** The check itself waits for a passed exam (cap $10.50). An independent reader found nothing that stops it, and what they asked for is repaired.
+
+## Four times the practice with finer cards: the full-size file is trained (28 Dec 2026, about $14.56)
+
+`five`'s tree, four times as long, with 1,000 / 550 / 200 card groups instead of 200 on every street (`runs/next_tree/long_training/PLAN.md`; the owner's yes of 27 December, 21:05 UTC, cap $17.00).
+
+- **Launched on 27 December, 22:43 UTC, done on 28 December, 07:46 UTC:** 3,271,000,000 rounds in 8.16 hours of training on one rented 64-core Spot machine, no crash, no stop of the machine.
+- **The file:** `long-tree-3271000000.bps`, 15,957,093,193 bytes, sha256 `49c50ef7...`. Its small form, every number the same: 1,277,286,044 bytes, sha256 `8fe20b00...`.
+- **Finer cards cost more time at full size than planned:** 108,000 to 123,000 rounds a second instead of 157,000, so 1.28 to 1.35 times as long a round.
+- **The first matches, among files that sort cards much the same way (no strength by themselves):** alone among five `five` it wins 1.97 ± 0.19, one `five` among five of it loses 1.59 ± 0.19, beside R4 it is +4.14 ± 0.15. fcpa6 wins no more from it than from `five` (-0.02 ± 0.64, with other bets -0.20 ± 0.89). After a quarter of the training it was +1.61 alone among `five`, after half of it +1.81.
+- **What is expected** from the lab and from the direct test: +0.58 ± 0.08 bb/100 over `five` among strangers, and an exam that says yes with a chance of about 0.66, with the check for holes about 0.48.
+- **Its exam runs since 07:53 UTC** (`runs/exam/fifth/LAUNCH.md`, cap $5.00).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

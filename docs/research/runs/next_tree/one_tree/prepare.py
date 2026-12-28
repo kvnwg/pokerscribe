@@ -19,9 +19,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, *[".."] * 5)))
 
 from tools.exam import job as exam  # noqa: E402
-from tools.exam import make_config as exams  # noqa: E402
+from tools.exam import make_config  # noqa: E402
 from tools.full_size import finer, kit, one_tree  # noqa: E402
 
+exams = make_config.as_of("fourth")     # this training was for the fourth exam, whose page and seeds it writes
 RUN = "one-tree-1"
 STEPS = kit.Steps(HERE, one_tree, RUN, "one-tree-full.json", lambda f: (one_tree.AT[-1], "the planned rounds"), look=True)
 FINER = kit.Steps(HERE, finer, RUN, "one-tree-full.json", STEPS.whole, look=True)

@@ -10,11 +10,12 @@ import tarfile
 import pytest
 
 from tools.exam import job as J
-from tools.exam import make_config as MC
+from tools.exam import make_config
 from tools.exam import read as R
 from tools.exam.tests import made_up as M
 from tools.exam.tests.test_fourth import FILE, TODAY, TOP, V0, load, whole
 
+MC = make_config.as_of("fourth")
 RUNS = os.path.join(J.ROOT, "docs", "research", "runs", "exam")
 FILES = ("longer", "big-tree")
 NAMES = [TOP, "longer", TODAY, "r-plus", "big-tree"]        # as the council's sessions have them: a, b, c, the fixed file, d

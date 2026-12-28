@@ -1,6 +1,75 @@
 # Review of the exam for a bot that thinks: confirmed, it may go to the owner as written. The counting is right, my seven points are in, and what is still open is named in the plan
 
-**Status: the reader of `five`'s exam stands first (26 December 2026, 18:05 UTC: it holds at 26b9ea666, all five faults are mended). Under it the five faults as I reported them at 17:25 UTC. Then the program that reads D's rows (16:24 UTC: one line, mended by the author in 7e641e3fc). Then D's kit, the reading and then the playing (14:15 UTC, done). Then the kit for C, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+**Status: the next exam's program stands first (27 December 2026, 16:15 UTC: it holds at e672ba8e0, nothing to mend). Under it the reader of `five`'s exam (26 December 2026, 18:05 UTC: it holds at 26b9ea666, all five faults are mended). Under it the five faults as I reported them at 17:25 UTC. Then the program that reads D's rows (16:24 UTC: one line, mended by the author in 7e641e3fc). Then D's kit, the reading and then the playing (14:15 UTC, done). Then the kit for C, the kit as it was first closed (08:40 UTC) after it, then the last look at the plan (05:30 UTC) after it. Under them, unchanged, the review of the third draft that it answers** (verdict there: go, with changes).
+
+## The next exam's program (`e672ba8e0`), 27 December 2026, 16:15 UTC: it holds, nothing has to be mended before it starts
+
+**In plain words: I read the whole program as a stranger and tried to break it. I found no error that could give a wrong yes or a wrong no.** The new way of counting says the same as plain chips and as the old way, also at the weak tables, where the exam's own check doesn't look. Three small remarks stand at the end; none of them holds the exam up.
+
+**What I read:** `forks.rs` (two bots in one chair, a last card worked out whole), the arithmetic under it (`quality/rest.rs`, `truth.rs`), the example's words, `next_version.py`, `deal_next.py`, `next.sh`, and `kit.py` wherever `direct` changes it. The exam's engine and kit are unchanged up to 2a67849bf (15:31 UTC).
+
+### Does the new count say the truth where it matters?
+
+The guess can win only at the weak tables, but the exam's look at its new ruler (`check-direct`) sits among strong files. The author's tests hold whole rivers against plain chips at a strong table only. So I did it at the weak ones, with the exam's own words. **A bot that plays its last card almost at random, against the same bot without that fault.** The rule was written before the first deal (`review/next/plan.txt`): all within 3 errors.
+
+| Five of, bb/100 | New way: whole rivers, one chair | Plain chips | Old way: one by one | New less chips | New less old |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `formula` | -14.8 ± 1.5 | -12.9 ± 2.6 | -15.8 ± 1.7 | -1.9 ± 2.9 | +1.0 ± 1.9 |
+| `amateur` | -36.8 ± 1.9 | -31.1 ± 3.2 | -35.6 ± 2.4 | -5.7 ± 3.4 | -1.1 ± 2.6 |
+| `learned` | -19.3 ± 0.9 | -16.9 ± 3.0 | -16.9 ± 1.8 | -2.4 ± 3.0 | -2.4 ± 1.9 |
+| **All three** | **-23.6 ± 0.9** | **-20.3 ± 1.7** | **-22.8 ± 1.1** | **-3.3 ± 1.8** | **-0.8 ± 1.3** |
+
+- **They agree,** at most 1.9 errors apart. 60,000 hands a table the new way, 180,000 the other two.
+- **How fine this check is:** against the old way it would show a fault of about a sixth of the lead, against chips one of about a quarter. A smaller fault it can't see. The new way reads a little larger than chips at all three tables; the old way, which has nothing to do with the new arithmetic, does so at two of them, so I take that for luck.
+
+### The 3% at `learned`: found, and harmless
+
+`NEXT.md` leaves a mark open: at `learned` the new way said 46 ± 16 more than the old one on about 1,500, and the author suspected the sorting of bets into three sizes. **That is it.** On the same 80 tables (chips a table on the last card):
+
+| Five of | Up to 12 sizes, not 3 | Every size | Asked 256 times, not 64 |
+| --- | ---: | ---: | ---: |
+| `learned` (1,545) | **-52 ± 11** | **-48 ± 10** | -3 ± 4 |
+| `formula` (1,461) | +3 ± 3 | +2 ± 2 | -7 ± 5 |
+| `amateur` (-1,795) | -7 ± 4 | -6 ± 3 | 0 ± 6 |
+
+64 askings are enough, and three sizes are too few only at `learned`, by 3 in 100. Of a lead of 0.13 that is nothing. Leave it as it is.
+
+### Can luck give a wrong yes, when a few big pots make most of the noise?
+
+**No.** I drew the 12,192 real rivers of the guess's own test again and again, weighed as the exam weighs them, with the lead taken out (4,000 made-up tests each):
+
+| Hands at each weak table | Error that the exam would name | How far it really spreads | Past 2.5 errors by luck, one test | Both tests |
+| ---: | ---: | ---: | ---: | ---: |
+| 100,000 | 0.035 | 0.035 to 0.036 | 4 to 6 in 1,000 | under 1 in 10,000 |
+| **200,000, as planned** | **0.025** | **0.025** | **6 to 7 in 1,000** | **under 1 in 10,000** |
+| 400,000 | 0.018 | 0.017 to 0.018 | 4 to 6 in 1,000 | under 1 in 10,000 |
+
+(0.6 in 100 is what a well-behaved noise gives too.) If the guess is worth what its test said, it wins clearly at the weak tables in both tests nearly always, as the page says. This can't know of pots larger than any that those 180,000 hands had.
+
+### What else I tried
+
+| Tried | What came out |
+| --- | --- |
+| The author's tests | 37 in the engine and all of the kit's for this exam pass here. Two long ones are switched off on purpose; I didn't play them |
+| All 21 choices the kit takes, dealt out | Every session once, every file on the machine that needs it, one seed for each part, whole rivers only where both bots share a chair |
+| May one bot read what the other has solved? They share a searcher | No. The one with the guess solves in a memory of its own wherever the guess speaks |
+| Last cards of three players, where the old noisy count stays | The guess doesn't act there, because the search needs two players. So all it does is counted the calm way |
+| The rule on made-up figures with the real distances | The guess as tested passes. No gain, a loss of 2.6 at one weak table hidden behind +3 at the others, a loss among strong files, and 0.8 more to somebody alone among five of it: all refused |
+| The constants | `OF_D`, `OF_FIVE`, `OF_MEND` and what the guess is worth are the figures of their pages |
+| The weak players | New ones, 1,316,731 and 1,316,732; no exam before had them. No counted hand while the choice is open |
+| The practice | 28 sessions, the same to the last digit on both machines |
+
+### Three remarks, none of them urgent
+
+1. **Say on the verdict's page that the new ruler was tried at the weak tables too** (the table above), because `check-direct` says nothing about them. `check-direct` itself is strong enough: it should see `D`'s lead with 7 errors or more.
+2. **The page names the ten largest hands only for the other seating.** The guess wins or loses at the weak tables, where ten rivers of 60,000 hands hold 44 to 68% of the noise. The rows keep every hand, so `measured` could name that share there as well.
+3. **A third file isn't a word this kit knows.** `next_version.py` has `five` and `big-tree` built in (`WAS`, `OF_FIVE`, `strong`, who lies where in `deal_five.py`). If the exam is played with the file after `five`, that is a change of the program: a short second look at the changed lines, and the practice once more. The counting itself needs none.
+
+**What this exam can't say:** it counts with the same arithmetic as the guess's own test, on fresh cards and against fresh players. It confirms the guess, but not by another method. The first table above is the other method, for that arithmetic, not for the guess.
+
+**With `five`'s own distance** in place of `D`'s (`next_sizes.py` still has `D`'s) the guess alone passes 99 times in 100 if it is worth what its test said and 91 if it is only as sure as that test: 1 and 2 more than the page says.
+
+Programs and rows: [`review/next/`](review/next/). Seeds: my own block, 1,319,401 to 1,319,404, and the practice's weak players.
 
 ## The reader of `five`'s exam, second look (`new_file.py` at `26b9ea666`), 26 December 2026, 18:05 UTC: it holds, all five faults are mended
 
@@ -551,3 +620,9 @@ My 144 sessions (12 of each of the 12 kinds, commit c931057dc) against the autho
 Only the clocks differ (seconds in all, seconds of thinking, seconds of play-outs). The rows stand in another order where several sessions play at once. I looked at whether they agree and at the times, at no result.
 
 Core seconds a hand here: five of `big-tree` 0.29, formula 0.37, amateur 0.34, learned 0.32, the other seating 0.69, fcpa6 0.46, wide-T 2.08, the people who bet the least 0.30, today's best among five of `big-tree` 0.22 and at the formula table 0.33.
+
+## The practice for the next exam (`NEXT.md`): this is the second machine (27 December, 11:40 UTC)
+
+Both lines of "The practice" play here from commit dc1bc4557, 4 sessions of each of the seven kinds, on seeds that never count. The rows are in `kit/rows-practice-NEXT/` on this branch.
+
+**The two machines agree to the last digit (13:25 UTC):** all 28 sessions, single hands included, and the same commit, engine, settings and files in every head. Only the clocks differ. Compared by a program of my own.

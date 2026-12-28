@@ -43,17 +43,17 @@ ledger line come out.
 
 | | Which file | What it does |
 | --- | --- | --- |
-| Today's best | R4, adopted by the first real exam (`docs/research/runs/exam/first/RESULTS.md`) | Plays the version's seat on the same cards. A win is a win over it. It is also the one file of ours at the strong tables |
+| Today's best | `five` since 27 December 2026 (`docs/research/runs/exam/fourth/RESULTS.md`), `big-tree` and R4 before it | Plays the version's seat on the same cards. A win is a win over it. It is also the one file of ours at the strong tables |
 | The fixed file | R+, always | Plays the same seat too. The attackers and BR6 are read against it, and the exam's checks on itself use it |
 
-- **The next adoption is one line**: `BEST` in `make_config.py`. A file that has sat the exam from `docs/research/runs/exam/next/` can be named there
-  at once.
-- **R4 has R+'s chair at the strong tables**, so there are four as before: R4, the small stranger, the outside bot and our second stranger. The rule asks
+- **The next adoption is one line**: `BEST` in `make_config.py`. A file that has sat the exam from `docs/research/runs/exam/next/`, or whose page of a later exam stands in `SAT`, can be named there
+  at once. The kit and the tests of an exam that was read keep that day's best file, pages and seeds (`THEN` and `as_of`).
+- **Today's best has R+'s chair at the strong tables** (R4 when this was written), so there are four as before: R4, the small stranger, the outside bot and our second stranger. The rule asks
   for strong files with real strangers among them. It doesn't name R+. R4 is the stronger one. With both, two of five
   tables would be files of the version's own kind, so a win among its own kind would weigh more, and the exam would cost more. The limits and the
   sizes are the same.
 - **Today's best may be a whole bot,** a file with a council on top, as our best bot is since 25 December 2026. A new council is measured against that bot, not against its plain file: the old council sits in
-  the new one's seat at every table of its, on the same cards (`councils` in `make_config.py`, `docs/research/runs/exam/fourth/PLAN.md`). New plain files are still compared with the plain file `BEST`.
+  the new one's seat at every table of its, on the same cards (`councils` in `make_config.py`, `docs/research/runs/exam/fourth/PLAN.md`; the next one is prepared in `fifth/`). New plain files are still compared with the plain file `BEST`.
   In the same exam the config names that one as `best file`. Only a plain file may be measured against it: a bot with a council is refused there, so a council can't win for the file under it.
 - **What this costs:** at that one table a version's figure isn't the same question as in the first exam. The other tables' figures over R+
   still are.
@@ -307,7 +307,7 @@ wildcard's ranges, so they were not taken over.
 
 A seed belongs to one range, and each range has learned players from files the others never saw.
 
-**Judging seeds that are used up:** 1,316,719 to 1,316,721 by the second exam (`docs/research/runs/exam/outside/`) and 1,316,713 to 1,316,715 by the third (`docs/research/runs/exam/next/`), 1,316,725 and 1,316,726 by the first exam of a bot that thinks (`docs/research/runs/exam/thinker/`; 1,316,727 and 1,316,728 are kept for the second). **Kept for the fourth exam, two councils on one file** (`docs/research/runs/exam/fourth/`): 1,316,722 to 1,316,724. Nobody touches them before it. 1,316,716 to 1,316,718 were kept for the council on R4, which isn't needed any more, and nobody played them.
+**Judging seeds that are used up:** 1,316,719 to 1,316,721 by the second exam (`docs/research/runs/exam/outside/`) and 1,316,713 to 1,316,715 by the third (`docs/research/runs/exam/next/`), 1,316,725 and 1,316,726 by the first exam of a bot that thinks (`docs/research/runs/exam/thinker/`; 1,316,727 and 1,316,728 are kept for the second). 1,316,722 to 1,316,724 by the fourth (`docs/research/runs/exam/fourth/`). **Kept for the fifth, a longer-trained file against `five`** (`docs/research/runs/exam/fifth/`): 1,316,733 to 1,316,735. Nobody touches them before it. 1,316,716 to 1,316,718 were kept for the council on R4, which isn't needed any more, and nobody played them.
 
 **1,316,800 and 1,316,801 are left out for good.** On 24 December 2026 a check of the outside bot's file reader dealt random hands on them by mistake. No version played.
 
@@ -417,6 +417,7 @@ It isn't a part of the exam. `docs/research/runs/exam/thinker/holes/README.md` h
 | 1,316,672 to 1,316,675 | Where the outside bot's file has nothing stored, and other answers there (`runs/outside_bot/GAPS.md`): 672 the look, 673 trying answers, 674 and 675 fresh, for the answer chosen before. 672 again for the small copy of the file: does it play every hand as the original (`SMALL.md` there)? And again for the small form of our own files (`runs/small_own_file/`) |
 | 1,316,676, 1,316,677 | The first look at the attackers on the outside bot's file (`runs/outside_bot/ATTACKERS.md`) |
 | 1,316,680 | The next council against today's at the three weak kinds as the exam plays them, all four kinds of model in both (`docs/research/runs/council/next_version/EXAM_KINDS.md`) |
+| 1,316,680 again | `five` after 204, 409 and 818 million rounds in the same seat, among the strangers and at the weak tables (`docs/research/runs/next_tree/long_training/DIRECT.md`). The repeat for the bigger tree's file, which it was kept for, wasn't needed |
 | 1,316,679 | What the exam's three weak kinds would see of the next council on the real file, the step `exam-kinds` of the rented job `council-1` (`docs/research/runs/council/next_version/council_1/`) |
 | 1,316,674 again; 1,316,682 again | The same for V2, the step `exam-kinds` of the rented job `council-2` (`docs/research/runs/council/next_version/council_2/`): 674. Its other weak tables: 682. No council has met either's players before |
 | 1,316,681, 1,316,682 | The outside bot's file with search on the river against the plain file (`docs/research/runs/outside_bot/river/PLAN.md`): the match; its look and its pilot |

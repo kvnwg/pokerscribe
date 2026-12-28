@@ -3,6 +3,7 @@ program in which every file plays with its own card tables, what is refused befo
 page and the check for holes for a file with card tables of its own. Without ``--cards`` nothing changes: test_one_tree.py is about that."""
 import json
 import os
+import re
 import shutil
 import struct
 import subprocess
@@ -383,6 +384,6 @@ def test_the_last_look_at_todays_kit_doesnt_ask_about_the_finer_one():
     assert not set(J.PYTHON_FILES) & {"tools/full_size/finer.py", "tools/full_size/finer_job.py"} and set(FJ.PYTHON_FILES) - set(J.PYTHON_FILES) == {"tools/full_size/finer_job.py"}
     for name in ("job", "kit", "small_form", "one_tree"):
         with open(os.path.join(J.ROOT, "tools", "full_size", name + ".py")) as f:
-            assert "finer" not in f.read()
-    r = subprocess.run(["git", "grep", "-l", "full_size.*import.*finer", "--", "tools", ":!tools/full_size/finer*.py", ":!tools/*/tests/*"], cwd=J.ROOT, capture_output=True, text=True)
+            assert not re.search("finer|import.*longer|longer.*import", f.read())       # the longer training (longer.py) is built on the finer kit, and nobody loads it but its own launch
+    r = subprocess.run(["git", "grep", "-l", "full_size.*import.*finer", "--", "tools", ":!tools/full_size/finer*.py", ":!tools/full_size/longer.py", ":!tools/*/tests/*"], cwd=J.ROOT, capture_output=True, text=True)
     assert r.stdout.split() in ([], ["tools/exam/make_config.py"])

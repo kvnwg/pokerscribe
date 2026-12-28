@@ -707,7 +707,7 @@
       "name": "exam-judging",
       "milestone": "later",
       "seeds": [1316701, 1316800],
-      "use": "The new exam, judging range: the tables and deals that judge a version. Never used to choose a setting. Each use is one line of the exam's ledger. Registered before any of them is used. 1,316,800 is left out for good: on 24 Dec 2026 a check of the outside bot's file reader dealt random hands on it by mistake (docs/research/runs/outside_bot/READER.md); no version of ours played.",
+      "use": "The new exam, judging range: the tables and deals that judge a version. Never used to choose a setting. Each use is one line of the exam's ledger. Registered before any of them is used. 1,316,800 is left out for good: on 24 Dec 2026 a check of the outside bot's file reader dealt random hands on it by mistake (docs/research/runs/outside_bot/READER.md); no version of ours played. 1,316,733 (test 1), 1,316,734 (test 2) and 1,316,735 (the attackers and BR6) are the fifth exam's (docs/research/runs/exam/fifth/PLAN.md), registered on 27 Dec 2026 before any of them was used; 1,316,725 to 1,316,732 are kept for the exams of the bots that think. Nobody opens the three before the exam.",
       "registered_in": "engine/crates/arena/README.md",
       "date": "2026-12-23"
     },
@@ -1194,7 +1194,7 @@
       "name": "next-tree-learners",
       "milestone": "later",
       "seeds": [1319711, 1319730],
-      "use": "Does the bigger tree close the hole that learners find? At $0 (docs/research/runs/next_tree/learners/README.md): trainings 1,319,711 and 1,319,712, the hands to judge on 1,319,713, the everyday people's cards 1,319,714, practice, never counted, 1,319,729 and 1,319,730. 1,319,721 to 1,319,727 are for the kit of the one tree (docs/research/runs/next_tree/one_tree/README.md; nothing is launched): the training, its four matches, fcpa6, off6; 1,319,728 is its dry run's. 1,319,715 to 1,319,717 for what fcpa6 wins from files with finer cards (docs/research/runs/next_tree/finer_attack/README.md: two trainings, his deals). The rest held. The people are the folk's open ones of 1,317,857. Registered before any of them is used.",
+      "use": "Does the bigger tree close the hole that learners find? At $0 (docs/research/runs/next_tree/learners/README.md): trainings 1,319,711 and 1,319,712, the hands to judge on 1,319,713, the everyday people's cards 1,319,714, practice, never counted, 1,319,729 and 1,319,730. 1,319,721 to 1,319,727 are for the kit of the one tree (docs/research/runs/next_tree/one_tree/README.md; nothing is launched): the training, its four matches, fcpa6, off6; 1,319,728 is its dry run's. 1,319,715 to 1,319,717 for what fcpa6 wins from files with finer cards (docs/research/runs/next_tree/finer_attack/README.md: two trainings, his deals). 1,319,718 to 1,319,720 for the trainings of a tree after `five` and of `five` beside it (docs/research/runs/next_tree/after_five/README.md; their trials 1,319,729 and 1,319,730). The rest held. The people are the folk's open ones of 1,317,857. Registered before any of them is used.",
       "registered_in": "docs/research/runs/next_tree/learners/README.md",
       "date": "2026-12-26"
     },
@@ -1383,6 +1383,14 @@
       "date": "2026-12-27"
     },
     {
+      "name": "long-practice",
+      "milestone": "later",
+      "seeds": [1319970, 1319999],
+      "use": "What four times the practice brings, and whether finer cards pay then, on the small tree of five-finer-cards (claude/shared-tree-1, $0): 1,319,970 to 978 the trainings of sets 1 to 9, 980 to 988 their games, 990 the attacker's deals, 991 and 992 the strangers where a machine lacks them, 998 and 999 trials, never counted.",
+      "registered_in": "docs/research/runs/shared_tree/LONG.md",
+      "date": "2026-12-27"
+    },
+    {
       "name": "patch-for-five",
       "milestone": "later",
       "seeds": [1320001, 1320020],
@@ -1404,6 +1412,38 @@
       "seeds": [1320061, 1320080],
       "use": "The patched file under the council, which starts from the plain file's move where it is open (docs/research/runs/preflop_search/README.md, part 9, $0): 1,320,061 the cheap look at whoever acts weak and then raises big, 062 the counted safety question, 063 the weak tables, 064 the outside bot, 065 to 070 repeats if they are wanted; 080 practice, never counted; the rest held.",
       "registered_in": "docs/research/runs/preflop_search/README.md",
+      "date": "2026-12-27"
+    },
+    {
+      "name": "patch-higher",
+      "milestone": "later",
+      "seeds": [1320081, 1320100],
+      "use": "The patch from 2 times our size on instead of 1.6 (docs/research/runs/preflop_search/README.md, part 10, $0): 1,320,081 to 088 the learners' trainings, 089 the hands that judge them, 090 the attacker with its open to 5 at 4.9, 091 the weak tables under the council and 092 the outside bot, both not played after a no; 100 practice, never counted; the rest held.",
+      "registered_in": "docs/research/runs/preflop_search/README.md",
+      "date": "2026-12-27"
+    },
+    {
+      "name": "long-training",
+      "milestone": "later",
+      "seeds": [1320101, 1320120],
+      "use": "One longer full-size training of `five`'s tree (docs/research/runs/next_tree/long_training/PLAN.md, launched on 27 December 2026, 22:43 UTC): 1,320,101 the training, 102 to 105 its matches, 106 the attacker's deals, 107 the attacker's with other bets, 108 and 109 a dry run, never counted; the rest held. Moved from 1,320,081 to 100 on 27 December, which belong to somebody else: only the dry run of that day had played there (088 and 089, never counted).",
+      "registered_in": "docs/research/runs/next_tree/long_training/PLAN.md",
+      "date": "2026-12-27"
+    },
+    {
+      "name": "five-early",
+      "milestone": "later",
+      "seeds": [1320121, 1320125],
+      "use": "The direct test of `five` after 204, 409 and 818 million rounds (docs/research/runs/next_tree/long_training/DIRECT.md): 1,320,121 the draws of the figure in direct/figure.py; the rest held. The games themselves are on 1,316,680 of `exam-tuning`, because the exam's program takes no seeds but the exam's own.",
+      "registered_in": "docs/research/runs/next_tree/long_training/DIRECT.md",
+      "date": "2026-12-27"
+    },
+    {
+      "name": "lab-holes",
+      "milestone": "later",
+      "seeds": [1320126, 1320140],
+      "use": "Do finer cards or more practice open a hole? BR6 and LBR6-wide-T on the lab's small files (docs/research/runs/shared_tree/LONG.md, \"Holes and finer cards\", $0): 1,320,125 plus the set's number, 1,320,126 to 133, for BR6's training and its hands; the rest for wide-T and trials.",
+      "registered_in": "docs/research/runs/shared_tree/LONG.md",
       "date": "2026-12-27"
     }
   ]
