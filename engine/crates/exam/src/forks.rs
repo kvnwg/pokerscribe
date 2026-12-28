@@ -22,6 +22,10 @@
 //! then count. In the second an attacker may sit alone ([`Five::Attacker`], LBR6): against the bot he knows the bot, against the
 //! file the file. He plays otherwise against the bot, so his own forks count too, and the play-outs go on with the attacker who
 //! knows the file. The sum is what he wins more from the bot than from its file.
+//!
+//! **Two bots against each other** ([`Five::Bot`]): one bot alone among five of another. Every seat that plays otherwise than the plain file has
+//! forks, all counted in the chips of seat 0, and the play-outs go on with the plain file in all six seats. Six plain files win nothing from each
+//! other, so the sum is what the one bot wins from the five. The two may stand on different files: one of them, or neither, plays as the plain one.
 
 use std::cell::RefCell;
 use std::sync::Arc;
@@ -63,6 +67,8 @@ pub enum Five {
     Thinkers(Shared),
     /// LBR6, who knows who he plays against. Only alone among five of the bot.
     Attacker(Arc<Lbr6Config>),
+    /// Five of another bot, who says its chances for every hand; it may remember, then each of the five has its own notes.
+    Bot(Arc<Arm>),
 }
 
 /// A player with a memory of its table, who says its chances for the hand it holds. A hand is played to its end for it, also when
@@ -599,6 +605,19 @@ impl Job {
         (seat == HERO) != self.lone
     }
 
+    /// The bot that sits there when `arm` plays. `None`: the plain file, or somebody who plays the same whoever is measured.
+    fn bot<'a>(&'a self, arm: Option<&'a Arm>, seat: usize) -> Option<&'a Arm> {
+        match &self.five {
+            Five::Bot(other) if !self.measured(seat) => arm.map(|_| &**other),
+            _ => arm.filter(|_| self.measured(seat)),
+        }
+    }
+
+    /// Whether the plain file sits there when nobody is measured, and in every play-out.
+    fn files(&self, seat: usize) -> bool {
+        self.measured(seat) || matches!(self.five, Five::Bot(_))
+    }
+
     /// The number among the others of who sits there.
     fn other(&self, seat: usize) -> usize {
         if self.lone { 0 } else { seat - 1 }
@@ -616,6 +635,9 @@ impl Job {
             },
             Five::People(_) if self.ways.contains(&Hands::All) && self.asked.is_none() => return Err("nobody knows the chances of these people's hands: leave the way `all` out".into()),
             Five::People(seats) => Table { agents: seats(number)?, open: vec![], asked: Default::default(), kept: Default::default() },
+            Five::Bot(other) if self.lone || self.side > 0 || matches!(other.plays, Plays::Versus(_) | Plays::One(_)) => {
+                return Err("the five others are one bot that says its chances for every hand, without hands beside the session's".into())
+            }
             Five::Attacker(_) if !self.lone => return Err("an attacker sits alone among five of the bot".into()),
             _ => Table { agents: vec![], open: vec![], asked: Default::default(), kept: Default::default() },
         };
@@ -629,20 +651,20 @@ impl Job {
             _ => vec![],
         };
         sitting.iter_mut().for_each(|p| p.begin_session(number));
-        if (self.lone || self.side > 0) && self.arms.iter().any(|a| matches!(a.plays, Plays::Versus(_))) {
+        if (self.lone || self.side > 0 || matches!(self.five, Five::Bot(_))) && self.arms.iter().any(|a| matches!(a.plays, Plays::Versus(_))) {
             return Err("two bots are held against each other in one chair, without hands beside the session's".into());
         }
         let mut minds: Vec<Minds> = self
             .arms
             .iter()
             .map(|arm| {
-                let seat = |s| match &arm.plays {
-                    Plays::Remembers(new) if self.measured(s) => {
+                let seat = |s| match &self.bot(Some(arm), s)?.plays {
+                    Plays::Remembers(new) => {
                         let mut mind = new();
                         mind.begin_session(number);
                         Some(mind)
                     }
-                    Plays::Versus(both) if self.measured(s) => {
+                    Plays::Versus(both) => {
                         let mut mind = Versus { minds: [both[0](), both[1]()], leads: 0 };
                         mind.begin_session(number);
                         Some(Box::new(mind) as Box<dyn Remembers>)
@@ -739,7 +761,7 @@ impl Job {
                 two.leads = (die(own, 51, 0) < 0.5) as usize;
             }
         }
-        let bot_at = |s: usize| match arm.filter(|_| s < state.num_players() && self.measured(s)) {
+        let bot_at = |s: usize| match self.bot(arm.filter(|_| s < state.num_players()), s) {
             Some(_) if frozen.is_some() => frozen.and_then(|f| f[s].clone()),
             Some(arm) => arm.every(s).cloned().or_else(|| minds.get(s)?.as_ref()?.this_hand()),
             None => None,
@@ -803,11 +825,11 @@ impl Job {
             }
             let u = die(own, seat, state.history().len());
             let here = |attack| Here { state: &state, seat, seed: mix(own, 7000 + state.history().len() as u64), weight, table, attack };
-            let action = if self.measured(seat) {
+            let action = if self.files(seat) {
                 let public = PublicState::new(&state);
                 let hole = state.hole_cards(seat);
                 probs.clear();
-                match arm {
+                match self.bot(arm, seat) {
                     None => self.plain.action_probs(&public, hole, &mut probs),
                     Some(arm) => {
                         let from = Instant::now();
@@ -917,6 +939,7 @@ impl Job {
                 s.action_probs(&PublicState::new(state), state.hole_cards(seat), probs);
                 probs.sample(u).expect("a play")
             }
+            Five::Bot(_) => unreachable!("the file sits there, or the bot"),
             Five::Weak(_) | Five::People(_) => {
                 let view = View::new(state, seat, seed);
                 let action = players[self.other(seat)].act(&view);
@@ -941,7 +964,7 @@ impl Job {
                 break;
             }
             let u = die(seed, seat, state.history().len());
-            let action = if self.measured(seat) || matches!(self.five, Five::Thinkers(_)) {
+            let action = if self.files(seat) || matches!(self.five, Five::Thinkers(_)) {
                 probs.clear();
                 self.plain.action_probs(&PublicState::new(&state), state.hole_cards(seat), probs);
                 probs.sample(u).expect("a play")
@@ -1019,7 +1042,7 @@ impl Job {
         }
         for (before, m) in seen.before.iter().zip(state.history()).skip(seen.known[seat]).filter(|x| x.1.seat as usize == seat) {
             let strategy = match &self.five {
-                _ if self.measured(seat) => seen.bots[seat].as_ref().expect("its hand stays as it was dealt"),
+                _ if self.files(seat) => seen.bots[seat].as_ref().expect("its hand stays as it was dealt"),
                 Five::Strong(s) | Five::Thinkers(s) => s,
                 Five::People(_) => {
                     let board = card_mask(before.board());
@@ -1037,7 +1060,7 @@ impl Job {
                     }
                     continue;
                 }
-                Five::Attacker(_) => unreachable!("they keep the hand they were dealt"),
+                Five::Attacker(_) | Five::Bot(_) => unreachable!("they keep the hand they were dealt, or a bot sits there"),
                 Five::Weak(_) => {
                     // The size of a bet says nothing: in none of the three kinds does it depend on the hand.
                     here.table.open[self.other(seat)].weigh(&View::new(before, seat, 0), did(m.action), weights);
@@ -1216,7 +1239,7 @@ impl Job {
         let bots = seen.bots.clone();
         // Who may hold something else: nobody but the seats still in. The attacker's moves are for the hand he has.
         let turned = |way: Hands, s: usize| match way {
-            _ if state.is_folded(s) || (self.measured(s) && bots[s].is_none()) || (here.attack.is_some() && s == HERO) => false,
+            _ if state.is_folded(s) || (self.files(s) && bots[s].is_none()) || (here.attack.is_some() && s == HERO) => false,
             Hands::Dealt => false,
             Hands::Own => s == seat,
             Hands::All => true,

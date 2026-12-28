@@ -64,8 +64,8 @@ fn walk<G: Game>(game: &G, state: &G::State, seats: &[u64], bots: &[bool], plain
 fn on_small_games_the_forks_add_up_to_the_last_digit() {
     fn check<G: Game>(game: &G, times: u64) {
         let n = game.num_players();
-        // The bot alone, one of the others alone among bots, and a bot with an attacker who changes too.
-        for bots in [vec![true, false, false], vec![false, true, true], vec![true, true, false]] {
+        // The bot alone, one of the others alone among bots, a bot with an attacker who changes too, and a bot in every seat.
+        for bots in [vec![true, false, false], vec![false, true, true], vec![true, true, false], vec![true, true, true]] {
             let bots = &bots[..n];
             for t in 0..times {
                 let old: Vec<u64> = (0..n as u64).map(|s| 100 * t + s).collect();
@@ -377,6 +377,37 @@ fn a_bot_that_remembers_too() {
         job.pairs = 40;
         agrees(&job, 400);
     }
+}
+
+/// One bot among five of another: every seat's forks count, whichever file the play-outs go on with, and also where the five keep notes.
+#[test]
+fn two_bots_against_each_other() {
+    let soft = || arm(Cards { soft: true, ..PLAIN });
+    let five = |arm| Five::Bot(Arc::new(arm));
+    let grudge = || Arm { plays: Plays::Remembers(Arc::new(|| Box::new(Grudge { angry: false, hands: 0 }) as Box<dyn Remembers>)), same_before_flop: false };
+    agrees(&job(vec![arm(OTHER)], five(soft()), false), 400);
+    let mut noted = job(vec![arm(OTHER)], five(grudge()), false);
+    noted.pairs = 40;
+    agrees(&noted, 400);
+    // The five are the play-outs' file, or neither is: the same mean.
+    let free = |c| Arm { plays: Plays::Every(Arc::new(c)), same_before_flop: false };
+    let with = |plain: Cards| {
+        let mut job = job(vec![free(OTHER)], five(free(Cards { soft: true, ..PLAIN })), false);
+        job.plain = Arc::new(plain);
+        let rows: Vec<Sums> = (0..400).map(|n| job.row(n).unwrap().arms[0]).collect();
+        read(&rows, |s| s.ways[2])
+    };
+    let ((a, ea), (b, eb)) = (with(PLAIN), with(Cards { soft: true, ..PLAIN }));
+    assert!((a - b).abs() < 4.0 * ea.hypot(eb), "{a} ± {ea}, {b} ± {eb}");
+    // Among five of itself a bot wins nothing.
+    let same = job(vec![soft()], five(soft()), false);
+    let rows: Vec<Sums> = (0..200).map(|n| same.row(n).unwrap().arms[0]).collect();
+    let (mean, error) = read(&rows, |s| s.ways[2]);
+    assert!(error > 0.0 && mean.abs() < 4.0 * error, "{mean} ± {error}");
+    // Another figure than among five files, and five files that are asked as a bot are five files.
+    let row = |five| self::job(vec![arm(OTHER)], five, false).row(0).unwrap().arms[0];
+    assert_ne!(row(five(soft())).ways, row(Five::Strong(Arc::new(PLAIN))).ways);
+    assert_eq!(row(five(arm(PLAIN))).ways, row(Five::Strong(Arc::new(PLAIN))).ways);
 }
 
 /// It plays as the file, and counts how often it is asked to think after the one who sits alone has folded.
