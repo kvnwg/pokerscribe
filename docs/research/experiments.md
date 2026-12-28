@@ -13617,6 +13617,17 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **The new file's unit and floor** (1/25 big blind and -80 million, `five` had 1/100 and -3.1 million) in BR6's own numbers: -0.08 ± 0.37 on three seats. Not measured: the two blinds.
 - **Nothing is adopted.** The check itself waits for a passed exam (cap $10.50). An independent reader found nothing that stops it, and what they asked for is repaired.
 
+## Four times the practice with finer cards: the full-size file is trained (28 Dec 2026, about $14.56)
+
+`five`'s tree, four times as long, with 1,000 / 550 / 200 card groups instead of 200 on every street (`runs/next_tree/long_training/PLAN.md`; the owner's yes of 27 December, 21:05 UTC, cap $17.00).
+
+- **Launched on 27 December, 22:43 UTC, done on 28 December, 07:46 UTC:** 3,271,000,000 rounds in 8.16 hours of training on one rented 64-core Spot machine, no crash, no stop of the machine.
+- **The file:** `long-tree-3271000000.bps`, 15,957,093,193 bytes, sha256 `49c50ef7...`. Its small form, every number the same: 1,277,286,044 bytes, sha256 `8fe20b00...`.
+- **Finer cards cost more time at full size than planned:** 108,000 to 123,000 rounds a second instead of 157,000, so 1.28 to 1.35 times as long a round.
+- **The first matches, among files that sort cards much the same way (no strength by themselves):** alone among five `five` it wins 1.97 ± 0.19, one `five` among five of it loses 1.59 ± 0.19, beside R4 it is +4.14 ± 0.15. fcpa6 wins no more from it than from `five` (-0.02 ± 0.64, with other bets -0.20 ± 0.89). After a quarter of the training it was +1.61 alone among `five`, after half of it +1.81.
+- **What is expected** from the lab and from the direct test: +0.58 ± 0.08 bb/100 over `five` among strangers, and an exam that says yes with a chance of about 0.66, with the check for holes about 0.48.
+- **Its exam runs since 07:53 UTC** (`runs/exam/fifth/LAUNCH.md`, cap $5.00).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
