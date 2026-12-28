@@ -41,7 +41,8 @@
 //! - `only=raises`, `only=rest`: `known=` holds for bets and raises alone, or for checks, calls and folds alone; `at=SPOTS`: it holds only where the
 //!   searcher is first to act (`lead`), was checked to (`checked`), faces a bet of up to a third of the pot, the pot or more (`tiny`, `usual`,
 //!   `over`), or was raised (`raised`), several with `+`; `upto=SHARE`: a rare move
-//!   isn't left out but keeps up to this share of the hand's play;
+//!   isn't left out but keeps up to this share of the hand's play; `unless=odd`: `known=` rests from the first raise on that somebody else
+//!   makes by a size the strategy doesn't make there ([`oddness`]), in this hand (`docs/research/runs/adapting/README.md`);
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
 //! `blind=X/Y`, `odd=` and `safe=` guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
@@ -212,6 +213,8 @@ impl Named {
                 }
                 "at" => rule.get_or_insert_default().at = Spots::parse(value)?,
                 "only" => rule.get_or_insert_default().only = Only::parse(value)?,
+                "unless" if value == "odd" => rule.get_or_insert_default().unless_odd = true,
+                "unless" => return Err(format!("unless={value}: odd")),
                 "upto" => {
                     let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 1.0);
                     rule.get_or_insert_default().upto = share.ok_or(format!("upto={value}: a share, such as 0.05"))?;
@@ -221,7 +224,7 @@ impl Named {
                 "stop" => settings.read_stops(value)?,
                 "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
                 "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
-                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, blind-turn, blind-river, odd, safe, told, step, anchor, known, floor, only, at, upto, live, live-turn and menu")),
+                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, blind-turn, blind-river, odd, safe, told, step, anchor, known, floor, only, at, upto, unless, live, live-turn and menu")),
             }
         }
         let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
@@ -233,7 +236,7 @@ impl Named {
         }
         match (&mut near, rule) {
             (Some(near), Some(rule)) if near.way == Way::Known => near.rule = rule,
-            (_, Some(_)) => return Err("only=, at= and upto= go with known=".into()),
+            (_, Some(_)) => return Err("only=, at=, upto= and unless= go with known=".into()),
             _ => {}
         }
         if near.is_some_and(|n| n.way != Way::Known && (guess.safe.is_some() || flop || turn)) {
@@ -277,6 +280,15 @@ struct Caches {
     solves: Bounded<Arc<StreetSolve>>,
     /// Decisions whose solve was cut short or failed: the rest of the round is the strategy's.
     short: Bounded<bool>,
+    /// Whether somebody else had raised oddly up to there ([`Over::mark`]).
+    odd: Bounded<bool>,
+}
+
+impl Caches {
+    fn new() -> Arc<Mutex<Caches>> {
+        let (ranges, solves) = (Bounded::new(CACHE_ENTRIES), Bounded::new(SOLVES));
+        Arc::new(Mutex::new(Caches { ranges, solves, short: Bounded::new(CACHE_ENTRIES), odd: Bounded::new(CACHE_ENTRIES) }))
+    }
 }
 
 /// A strategy with search on top ([module](self)).
@@ -301,7 +313,8 @@ pub struct Over<S: ?Sized> {
     usual: Option<Arc<Over<S>>>,
     /// Who plays the streets up to this one ([`Over::after`]).
     first: Option<(Street, Arc<Over<S>>)>,
-    caches: Mutex<Caches>,
+    /// Its own, or shared with the searcher whose rule doesn't rest ([`Over::resting`]).
+    caches: Arc<Mutex<Caches>>,
     asked: [AtomicU64; 4],
 }
 
@@ -313,8 +326,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         if settings.grow.is_some() || settings.range_floor.is_some() {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
-        let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
-        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, usual: None, first: None, caches: Mutex::new(caches), asked: Default::default() })
+        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, usual: None, first: None, caches: Caches::new(), asked: Default::default() })
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
@@ -350,6 +362,29 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         self
     }
 
+    /// The same searcher with `unless=odd`, to the last digit the one that name asks for. The two share what they have solved: up to the first raise of
+    /// somebody else's by a size the strategy doesn't make they play alike, so of two that sit side by side only one thinks there.
+    pub fn resting(&self) -> Result<Over<S>, String> {
+        let near = self.near.filter(|n| n.way == Way::Known && !n.rule.unless_odd).ok_or("unless=odd goes with known=, once")?;
+        Ok(Over { near: Some(Near { rule: Rule { unless_odd: true, ..near.rule }, ..near }), caches: Arc::clone(&self.caches), ..self.beside(None) })
+    }
+
+    /// The mark of what this searcher remembers of a hand of `me`'s after `len` moves, where its rule rests there: from then on it isn't what the one beside it
+    /// ([`Over::resting`]) remembers.
+    fn mark(&self, public: &PublicState<'_>, len: usize, street: Street, me: usize) -> &'static str {
+        if !self.near.is_some_and(|n| n.rule.unless_odd) {
+            return "";
+        }
+        let key = format!("O{me}|{}", table_key(public, len, street));
+        let had = self.caches.lock().unwrap().odd.get(&key);
+        let odd = had.unwrap_or_else(|| {
+            let odd = odd_seats(&*self.base, public, len).iter().enumerate().any(|(seat, &odd)| odd && seat != me);
+            self.caches.lock().unwrap().odd.insert(key, odd);
+            odd
+        });
+        if odd { "odd|" } else { "" }
+    }
+
     /// Another searcher on the same strategy, with the same menus and reader, and the settings and the guess of `named`. Its
     /// `base` is not looked at.
     pub fn other(&self, named: &Named) -> Result<Over<S>, String> {
@@ -367,7 +402,6 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// those chances of every seat's hands, not from its own reading: no guess and no blind share. Only for measuring
     /// what the guess costs ([`crate::quality::rest`]); at a table nobody knows them.
     pub fn beside(&self, given: Option<Arc<TableRanges>>) -> Over<S> {
-        let caches = Caches { ranges: Bounded::new(CACHE_ENTRIES), solves: Bounded::new(SOLVES), short: Bounded::new(CACHE_ENTRIES) };
         Over {
             base: Arc::clone(&self.base),
             menus: Arc::clone(&self.menus),
@@ -384,7 +418,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             helper: None,
             usual: None,
             first: None,
-            caches: Mutex::new(caches),
+            caches: Caches::new(),
             asked: Default::default(),
         }
     }
@@ -467,7 +501,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         };
         let history = public.history();
         let (from, to) = (street_start(history, prev), street_start(history, street));
-        let key = format!("R{me}|{}", table_key(public, to, street));
+        let key = format!("{}R{me}|{}", self.mark(public, to, street, me), table_key(public, to, street));
         if let Some(r) = self.caches.lock().unwrap().ranges.get(&key) {
             return r;
         }
@@ -622,10 +656,31 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         rows
     }
 
+    /// `unless=odd`: the other player's raises in this round's tree that were really made and that the strategy doesn't make there
+    /// ([`oddness`]; every other raise of the tree is the menu's). `None`: somebody but the searcher raised so before the round.
+    fn odd_raises<'a>(&self, tree: &StreetTree, inputs: &'a Inputs<'_>) -> Option<Vec<&'a Extra>> {
+        let (start, me) = (PublicState::new(inputs.start), pot_seats(inputs.start)[inputs.searcher]);
+        if odd_seats(&*self.base, &start, start.history().len()).iter().enumerate().any(|(seat, &odd)| odd && seat != me) {
+            return None;
+        }
+        let mask = card_mask(inputs.board);
+        let hands: Vec<[Card; 2]> = (0..NUM_COMBOS).filter(|&c| !blocked(c, mask)).map(combo_cards).collect();
+        let theirs = |x: &&Extra| {
+            let Some(node) = tree.walk(&x.path).ok().map(|at| &tree.nodes[at]) else { return false };
+            let before = PublicState::new(&node.state);
+            before.current_player() != Some(me) && oddness(&before, x.action, raises(&*self.base, &before, &hands).into_iter()) > 0
+        };
+        Some(inputs.extras.iter().filter(theirs).collect())
+    }
+
     /// `known=`: takes the moves that the strategy makes more rarely than `least` out of the searcher's play ([`known_by`]). A decision that was
     /// already played stays as it was played.
     fn keep_known(&self, solve: &mut StreetSolve, inputs: &Inputs<'_>, least: f64, rule: Rule) {
+        let Some(odd) = (if rule.unless_odd { self.odd_raises(&solve.tree, inputs) } else { Some(Vec::new()) }) else { return };
         for (id, node) in solve.tree.nodes.iter().enumerate() {
+            if odd.iter().any(|x| node.path.starts_with(&x.path) && node.path.get(x.path.len()) == Some(&x.action)) {
+                continue;
+            }
             let Kind::Decision { player, actions, .. } = &node.kind else { continue };
             if *player != inputs.searcher || inputs.frozen.iter().any(|f| f.0 == node.path) || solve.strategy[id].is_empty() {
                 continue;
@@ -664,7 +719,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         let mut last_helped = false;
         let mut frozen: Vec<(Vec<Action>, Vec<f32>)> = Vec::new();
         for k in mine {
-            let key = format!("S{me}|{}", table_key(public, start + k, street));
+            let key = format!("{}S{me}|{}", self.mark(public, start + k, street, me), table_key(public, start + k, street));
             let (kept, short) = {
                 let c = self.caches.lock().unwrap();
                 (c.solves.get(&key), c.short.get(&key).is_some())
@@ -983,11 +1038,12 @@ mod tests {
         let rule = |x: &str| near(x).map(|n| n.unwrap().rule);
         assert_eq!(rule("known=0.01&only=raises"), Ok(Rule { only: Only::Raises, ..Rule::default() }));
         assert_eq!(rule("upto=0.05&only=rest&known=0.01"), Ok(Rule { only: Only::Rest, upto: 0.05, ..Rule::default() }));
+        assert_eq!(rule("known=0.01&unless=odd"), Ok(Rule { unless_odd: true, ..Rule::default() }));
         let at = rule("known=0.01&at=lead+raised").unwrap().at;
         assert_eq!(Spot::ALL.map(|s| at.holds(s)), [true, false, false, false, false, true]);
         let guarded = Named::parse("streets=river&known=0.01&safe=0.5@call").unwrap();
         assert_eq!((guarded.guess.safe, guarded.near), (Some(0.5), near("known=0.01").unwrap()));
-        for bad in ["only=raises", "upto=0.1", "step=1&only=rest", "known=0.01&only=calls", "at=lead", "known=0.01&at=first", "known=0.01&at=", "known=0.01&upto=0", "known=0.01&upto=1", "known=0", "known=1", "known=0.01&step=1", "known=0.01&floor=0.01", "step=0", "step=1&anchor=1", "anchor=x", "floor=0.01", "step=1&floor=0", "step=1&safe=0.5"] {
+        for bad in ["only=raises", "upto=0.1", "step=1&only=rest", "known=0.01&only=calls", "unless=odd", "known=0.01&unless=even", "at=lead", "known=0.01&at=first", "known=0.01&at=", "known=0.01&upto=0", "known=0.01&upto=1", "known=0", "known=1", "known=0.01&step=1", "known=0.01&floor=0.01", "step=0", "step=1&anchor=1", "anchor=x", "floor=0.01", "step=1&floor=0", "step=1&safe=0.5"] {
             assert!(near(bad).is_err(), "{bad}");
         }
         assert!(Named::parse("streets=turn+river&step=1@call").is_err());
@@ -1159,6 +1215,57 @@ mod tests {
             }
         }
         assert!(left_out > 0, "the solve makes no rare move here: the test says nothing");
+    }
+
+    /// `unless=odd`: the rule rests from the first raise of somebody else's that the toy wouldn't make there, before the round or in it.
+    #[test]
+    fn a_name_whose_rule_rests_leads_to_the_one_whose_rule_does_not() {
+        let without = |name: &str| crate::agents::over_without_rest(name);
+        assert_eq!(without("over:known=0.01&unless=odd@blueprint:F?tables=T&map=1").as_deref(), Some("over:known=0.01@blueprint:F?tables=T&map=1"));
+        assert_eq!(without("over:streets=river&unless=odd&known=0.01@F").as_deref(), Some("over:streets=river&known=0.01@F"));
+        assert_eq!((without("over:known=0.01@F"), without("blueprint:F")), (None, None));
+    }
+
+    #[test]
+    fn the_rule_can_rest_after_somebody_elses_odd_raise() {
+        let then = |raise: Chips, moves: &[Action]| {
+            let mut s = river(raise);
+            moves.iter().for_each(|&a| s.apply(a).unwrap());
+            s
+        };
+        // Before the flop 325 is the toy's own size and 240 isn't. On the river, into 700, 350 and 1,050 are its own.
+        // An odd bet of now comes after my own check, which was played by the rule and stays so: as if the rule held at the first move alone.
+        let (rule, first, none) = ("&known=0.11", "&known=0.11&at=lead", "");
+        let cases = [
+            ("their usual raise before the flop", then(325, &[]), rule),
+            ("their odd raise before the flop", then(240, &[]), none),
+            ("my own odd raise before the flop", then(240, &[Action::Check]), rule),
+            ("their usual bet now", then(325, &[Action::Check, Action::RaiseTo(350)]), rule),
+            ("their odd bet now", then(325, &[Action::Check, Action::RaiseTo(100)]), first),
+            ("their odd raise before the flop, and a usual bet now", then(240, &[Action::Check, Action::RaiseTo(265)]), none),
+        ];
+        for (what, state, same) in cases {
+            let play = |near: &str| {
+                let name = Named::parse(&format!("streets=river{near}@x")).unwrap();
+                both(&toy("blind=0.2").staying(name.near), &state).iter().map(|p| p[1].as_slice().to_vec()).collect::<Vec<_>>()
+            };
+            let rests = play("&known=0.11&unless=odd");
+            assert_eq!(rests, play(same), "{what}");
+            // Beside the one whose rule doesn't rest, whoever of the two is asked first, it plays the same and thinks again only after an odd raise.
+            for first in [0, 1] {
+                let named = Named::parse("streets=river&known=0.11@x").unwrap();
+                let usual = toy("blind=0.2").staying(named.near);
+                let two = [&usual, &usual.resting().unwrap()];
+                let mut said = [Vec::new(), Vec::new()];
+                for i in [first, 1 - first] {
+                    said[i] = both(two[i], &state).iter().map(|p| p[1].as_slice().to_vec()).collect::<Vec<_>>();
+                }
+                assert_eq!(said, [play(rule), rests.clone()], "{what}, {first} first");
+                assert_eq!(two[1 - first].counts().solves > 0, same != rule, "{what}, {first} first: {:?}", two.map(|x| x.counts()));
+            }
+            // It is told apart from the other answer there could be.
+            assert_ne!(rests, play(if same == rule { none } else { rule }), "{what}");
+        }
     }
 
     #[test]

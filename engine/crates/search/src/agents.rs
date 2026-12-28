@@ -276,6 +276,14 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
     Some(open().map_err(|e: String| format!("{name}: {e}")))
 }
 
+/// The name of the searcher that `name` is but for its `unless=odd`, if it has that word: [`crate::over::Over::resting`] makes the one of the other, and
+/// the two think only once where they think alike.
+pub fn over_without_rest(name: &str) -> Option<String> {
+    let (options, base) = name.strip_prefix(crate::over::PREFIX)?.split_once('@')?;
+    let left: Vec<&str> = options.split('&').filter(|o| *o != "unless=odd").collect();
+    (left.len() < options.split('&').count()).then(|| format!("{}{}@{base}", crate::over::PREFIX, left.join("&")))
+}
+
 /// [`over_reader`]'s searcher at the table, at this ante.
 pub fn over_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     over_reader(name).map(|r| {
