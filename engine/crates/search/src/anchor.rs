@@ -53,6 +53,9 @@ pub struct Rule {
     /// How much of a hand's play each rare move may still have.
     pub upto: f64,
     pub at: Spots,
+    /// The rule rests at every decision before which somebody else has raised, in this hand, by a size that the strategy doesn't make there
+    /// (`quality::rest::oddness`): its chances are then those of another bet and don't say what is rare.
+    pub unless_odd: bool,
 }
 
 /// The spots at which a [`Rule`] holds, a bit for each of [`Spot::ALL`]. None named: at all of them.
