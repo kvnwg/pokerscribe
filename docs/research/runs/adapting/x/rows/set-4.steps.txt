@@ -25,3 +25,7 @@
 2026-12-28T15:15:55Z amateur: sessions 560 to 587
 2026-12-28T15:32:41Z amateur: sessions 588 to 615
 2026-12-28T15:48:55Z amateur: sessions 616 to 643
+2026-12-28T16:04:16Z amateur: sessions 644 to 671
+2026-12-28T16:19:28Z amateur: sessions 672 to 699
+2026-12-28T16:35:51Z amateur: sessions 700 to 727
+2026-12-28T16:49:46Z amateur: sessions 728 to 755
