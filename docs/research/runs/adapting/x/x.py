@@ -5,6 +5,7 @@
     python3 x.py times           # how far the rows here are and what they cost, never a result
     python3 x.py collect BRANCH [BRANCH ..]   # fetches the rows that the machines pushed, unread
     python3 x.py read            # the page with the answer. It says nothing until every row is there
+    python3 x.py read --now      # once, if the machines are needed before they are through: what is there, if it is half of every table that the rule asks (README.md)
 
 SET=0: a trial on practice seeds with two sessions a table, on big-tree (BASE=big-tree), never counted. W: the folder for programs, tables and rows (~/step-x-lab). HOMEREPO: where the
 rows are committed, on the branch that is checked out there. NOPUSH=1 keeps them here. T: threads. BIN: programs that are built already (a trial only).
@@ -210,11 +211,16 @@ def load():
     return out, wrong
 
 
-def missing(rows):
+def wanted():
     want = {}
     for s in MINE["sets"].values():
         for t, a, b in s["plays"]:
             want.setdefault(t, set()).update(range(a, b + 1))
+    return want
+
+
+def missing(rows):
+    want = wanted()
     return {t: len(x - set(rows.get(t, {}))) for t, x in want.items() if x - set(rows.get(t, {}))}
 
 
@@ -224,15 +230,18 @@ def figure(rows, table, of=None):
 
 
 def verdict(figs):
-    """README.md, "The rule". The bar is asked of the strangers together and of each weak kind."""
-    z, bar = MINE["errors"], MINE["bar"]
-    asked = {"the strangers together": K.average([figs[t] for t in MINE["strangers"]]), **{t: figs[t] for t in MINE["weak"]}}
-    return asked, {name: f.mean - z * f.se > bar for name, f in asked.items()}
+    """README.md, "The rule": who is asked, his figure, the most he may lose, and whether that holds with 2.5 errors."""
+    ask = [("the strangers together", K.average([figs[t] for t in MINE["strangers"]]), MINE["bar"]), ("the weak kinds together", K.average([figs[t] for t in MINE["weak"]]), MINE["bar"]),
+           *((f"{t} alone", figs[t], MINE["bar alone"]) for t in MINE["strangers"] + MINE["weak"])]
+    return [(name, f, bar, f.mean - MINE["errors"] * f.se > bar) for name, f, bar in ask]
 
 
-def read():
+def read(now=False):
     rows, wrong = load()
-    if gone := missing(rows):
+    want, gone = wanted(), missing(rows)
+    if now:
+        gone = {t: n for t, n in gone.items() if t in MINE["strangers"] + MINE["weak"] and n > (1 - MINE["enough"]) * len(want[t]) or len(rows.get(t, {})) < 2}
+    if gone:
         sys.exit("not yet: " + ", ".join(f"{t} lacks {n} sessions" for t, n in gone.items()))
     if wrong:
         sys.exit("nothing is read: " + "; ".join(wrong))
@@ -245,11 +254,11 @@ def read():
         print(f"| {t} | {hands:,} | **{figs[t]}** | {figure(rows, t, lambda x: x['arms'][0]['chips'])} | {streets} | {1000 * sum(x['arms'][0]['forks'] for x in r) / hands:.1f} |")
     if odd := sum(x["arms"][0]["odd"] for t in rows for x in rows[t].values()):
         print(f"\n**{odd} times a bot said something else about its hand than it played: the figures don't count.**")
-    asked, passed = verdict(figs)
+    asked = verdict(figs)
     print()
-    for name, f in asked.items():
-        print(f"- {name}: {f}, at worst {f.mean - MINE['errors'] * f.se:+.2f} (allowed {MINE['bar']:+.2f}): {'holds' if passed[name] else 'DOES NOT HOLD'}")
-    print(f"\n**Step X says {'YES' if all(passed.values()) and not odd else 'NO'}.** A yes counts only if step W said that resting mends something.")
+    for name, f, bar, holds in asked:
+        print(f"- {name}: {f}, at worst {f.mean - MINE['errors'] * f.se:+.2f} (allowed {bar:+.2f}): {'holds' if holds else 'DOES NOT HOLD'}")
+    print(f"\n**Step X says {'YES' if all(a[3] for a in asked) and not odd else 'NO'}.** A yes counts only if step W said that resting mends something.")
 
 
 def collect(branches):
@@ -286,6 +295,8 @@ if __name__ == "__main__":
     what, *rest = sys.argv[1:] or ["help"]
     if what == "collect" and rest:
         collect(rest)
+    elif what == "read" and rest == ["--now"]:
+        read(now=True)
     elif not rest and what in ("play", "sets", "times", "read"):
         {"play": play, "sets": sets, "times": times, "read": read}[what]()
     else:

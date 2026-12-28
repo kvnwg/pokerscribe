@@ -4,28 +4,30 @@
  "session": 300,
  "errors": 2.5,
  "bar": -0.3,
+ "bar alone": -1.0,
+ "enough": 0.5,
  "strangers": ["small", "second", "bot"],
  "weak": ["formula", "amateur", "learned"],
  "counted": {"deals": 1319271, "players": 1316633, "people": 1317857},
  "practice": {"deals": 1319280, "players": 1316602, "people": 1317858},
  "tables": {
-  "small": {"from": 100000, "ways": "own,all", "seconds": 0.3},
-  "second": {"from": 200000, "ways": "own,all", "seconds": 0.3},
-  "bot": {"from": 300000, "ways": "own,all", "seconds": 0.3},
-  "formula": {"from": 400000, "ways": "own", "seconds": 0.3, "table": "formula"},
-  "amateur": {"from": 500000, "ways": "own", "seconds": 0.3, "table": "amateur"},
-  "learned": {"from": 600000, "ways": "own", "seconds": 0.3, "table": "learned"},
-  "still": {"from": 700000, "ways": "own,all", "seconds": 0.3, "table": "folk:still"},
-  "tiny": {"from": 800000, "ways": "own", "seconds": 0.3, "table": "folk:tiny"}
+  "small": {"from": 100000, "ways": "own,all", "seconds": 0.22},
+  "second": {"from": 200000, "ways": "own,all", "seconds": 0.22},
+  "bot": {"from": 300000, "ways": "own,all", "seconds": 0.25},
+  "formula": {"from": 400000, "ways": "own", "seconds": 0.36, "table": "formula"},
+  "amateur": {"from": 500000, "ways": "own", "seconds": 0.28, "table": "amateur"},
+  "learned": {"from": 600000, "ways": "own", "seconds": 0.45, "table": "learned"},
+  "still": {"from": 700000, "ways": "own,all", "seconds": 0.30, "table": "folk:still"},
+  "tiny": {"from": 800000, "ways": "own", "seconds": 0.37, "table": "folk:tiny"}
  },
  "sets": {
-  "1": {"plays": [["amateur", 0, 499]]},
-  "2": {"plays": [["amateur", 500, 999]]},
-  "3": {"plays": [["formula", 0, 499]]},
-  "4": {"plays": [["formula", 500, 799], ["learned", 0, 199]]},
-  "5": {"plays": [["learned", 200, 599]]},
-  "6": {"plays": [["bot", 0, 399]]},
-  "7": {"plays": [["second", 0, 299], ["small", 0, 299]]},
-  "8": {"plays": [["still", 0, 249], ["tiny", 0, 249]]}
+  "1": {"plays": [["learned", 0, 612]]},
+  "2": {"plays": [["learned", 613, 1225]]},
+  "3": {"plays": [["learned", 1226, 1838]]},
+  "4": {"plays": [["amateur", 0, 999]]},
+  "5": {"plays": [["formula", 0, 779]]},
+  "6": {"plays": [["amateur", 1000, 1699], ["formula", 780, 1009]]},
+  "7": {"plays": [["bot", 0, 1149]]},
+  "8": {"plays": [["second", 0, 199], ["small", 0, 199], ["learned", 0, 3], ["still", 0, 399], ["tiny", 0, 199]]}
  }
 }

@@ -1219,6 +1219,14 @@ mod tests {
 
     /// `unless=odd`: the rule rests from the first raise of somebody else's that the toy wouldn't make there, before the round or in it.
     #[test]
+    fn a_name_whose_rule_rests_leads_to_the_one_whose_rule_does_not() {
+        let without = |name: &str| crate::agents::over_without_rest(name);
+        assert_eq!(without("over:known=0.01&unless=odd@blueprint:F?tables=T&map=1").as_deref(), Some("over:known=0.01@blueprint:F?tables=T&map=1"));
+        assert_eq!(without("over:streets=river&unless=odd&known=0.01@F").as_deref(), Some("over:streets=river&known=0.01@F"));
+        assert_eq!((without("over:known=0.01@F"), without("blueprint:F")), (None, None));
+    }
+
+    #[test]
     fn the_rule_can_rest_after_somebody_elses_odd_raise() {
         let then = |raise: Chips, moves: &[Action]| {
             let mut s = river(raise);

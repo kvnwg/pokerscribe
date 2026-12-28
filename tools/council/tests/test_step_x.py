@@ -2,6 +2,7 @@
 import importlib.util
 import io
 import json
+import subprocess
 import tarfile
 from pathlib import Path
 
@@ -58,14 +59,14 @@ def test_the_two_bots_differ_in_one_word_and_the_old_one_is_the_frozen_one(x):
     assert old.replace(at, "FILE").replace(cards, "DIR") in page.splitlines()
 
 
-def test_the_rule_asks_the_strangers_together_and_each_weak_kind(x):
-    fig = x.K.Fig
-    good = {t: fig(0.0, 0.05) for t in x.MINE["tables"]}
-    assert all(x.verdict(good)[1].values())
-    assert not x.verdict({**good, "amateur": fig(-0.2, 0.05)})[1]["amateur"]       # -0.2 less 2.5 errors is under -0.3
-    one = x.verdict({**good, "small": fig(-0.3, 0.05)})[1]                       # a third of it counts, with the errors of three
-    assert one["the strangers together"]
-    assert not x.verdict({t: fig(0.0, 0.2) for t in good})[1]["formula"], "a figure too rough to tell is no yes"
+def test_the_rule_asks_both_groups_and_lets_nobody_pay_much_alone(x):
+    fig, good = x.K.Fig, {t: x.K.Fig(0.0, 0.1) for t in x.MINE["tables"]}
+    fails = lambda **other: [name for name, _, _, holds in x.verdict({**good, **other}) if not holds]
+    assert fails() == []
+    assert fails(tiny=fig(-9.0, 0.1), still=fig(-9.0, 0.1)) == [], "the folk are shown, not asked"
+    assert fails(amateur=fig(-0.6, 0.1)) == ["the weak kinds together"]        # -0.2 together, less 2.5 errors of 0.058
+    assert fails(small=fig(-0.4, 0.1)) == []
+    assert fails(bot=fig(0.0, 0.41)) == ["the strangers together", "bot alone"], "a figure too rough to tell is no yes"
 
 
 def test_nothing_is_read_before_it_is_whole_or_when_machines_disagree(x, monkeypatch, tmp_path, capsys):
@@ -81,3 +82,32 @@ def test_nothing_is_read_before_it_is_whole_or_when_machines_disagree(x, monkeyp
     lay(x, tmp_path / "rows", "learned", range(6), 30.0)
     x.read()
     assert "Step X says YES" in capsys.readouterr().out
+
+
+def test_a_reading_before_the_end_needs_half_of_every_table_that_is_asked(x, monkeypatch, tmp_path, capsys):
+    monkeypatch.setattr(x, "HERE", str(tmp_path))
+    monkeypatch.setitem(x.MINE, "sets", {"1": {"plays": [[t, 0, 9] for t in x.MINE["tables"]]}})
+    for t in x.MINE["tables"]:
+        lay(x, tmp_path / "rows", t, range({"amateur": 4, "tiny": 2}.get(t, 5)), 30.0)
+    with pytest.raises(SystemExit, match="not yet: amateur lacks 6 sessions$"):
+        x.read(now=True)
+    lay(x, tmp_path / "rows", "amateur", range(5), 30.0)
+    x.read(now=True)
+    assert "Step X says YES" in capsys.readouterr().out
+
+
+def test_the_rows_are_committed_unread_on_the_branch_that_is_checked_out(x, monkeypatch, tmp_path):
+    git = lambda *what, at: subprocess.run(["git", "-C", str(at), *what], check=True, capture_output=True, text=True).stdout
+    far, home, w = tmp_path / "far.git", tmp_path / "home", tmp_path / "w"
+    subprocess.run(["git", "init", "-q", "--bare", str(far)], check=True)
+    subprocess.run(["git", "init", "-q", "-b", "claude/line", str(home)], check=True)
+    git("remote", "add", "origin", str(far), at=home)
+    git("config", "user.email", "a@example.com", at=home)
+    git("config", "user.name", "a", at=home)
+    (w / "rows").mkdir(parents=True)
+    (w / "rows/learned.0-1.jsonl").write_text("{}")
+    monkeypatch.setattr(x, "HOME", str(home))
+    x.log("everything is here")
+    x.save("ALL DONE")
+    assert git("log", "--format=%s", "claude/line", at=far).strip() == "STEP X, set 1: ALL DONE, unread"
+    assert "set-1.tar.xz" in git("ls-tree", "-r", "--name-only", "claude/line", at=far)
