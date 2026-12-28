@@ -28,7 +28,7 @@ with 64 cores. The lab job (`../../../lab_machine/`) rents it, brings the files,
 - The job holds every script, the engine and every file against its checksum. The kit does it once more for the files and card tables.
 - There is no git on the machine. So `lab.py` writes the launched commit and its engine's hash into the job, and the kit puts them beside the rows, as it does at home. Free machines that play a
   leftover part must run the same engine and the same settings, or the reader refuses to mix them.
-- `lab.py ready` asks `play.py closed`: while the word G or GO is still open, nothing is launched.
+- `lab.py ready` asks `play.py closed`: while the word G or GO is still open, or if the checkout's engine isn't the one that was tried, nothing is launched.
 
 ## This job is an exam, and may do two things that no other lab job may
 
