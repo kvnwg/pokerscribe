@@ -57,11 +57,12 @@ def settings(price: str) -> str:
 
 HOLES = os.path.join(HERE, "holes", "steps.json")
 SEATS = ("the button", "the small blind", "the big blind", "first to act", "second", "third")       # as `--seat` counts them
-ORDER = (2, 1, 3, 4, 5, 0)                              # the longest first, so that what is left under the cap at the end still holds a short one
-SHARE = (0.72, 1.31, 1.38, 0.92, 0.87, 0.80)            # of the time, by seat: the game states a round in the lab's small tree (holes/PLAN.md, "Time")
+ORDER = (2, 1, 3, 4, 5, 0)                              # the two longest first, so that what is left under the cap at the end still holds a short one
+SHARE = (0.72, 1.70, 1.38, 0.75, 0.74, 0.71)            # of the time, by seat: between the lab's small tree and phase 8's full-size files (holes/PLAN.md, "Time")
 FIVE = 4574.8 / 60                                      # minutes that BR6 trained against `five`, all six seats (../../exam/fourth/results/br6/)
 EACH = 2.3                                              # minutes a seat for loading the file and for its answer
-PLANNED, SURE, MOST = 1.3, 1.5, 2.0                     # what finer cards cost a round: expected (the training itself: 1.28 to 1.35), at least there before a seat starts, and its end
+PLANNED, SURE = 1.3, 1.5                                # what finer cards cost a round: expected (the training itself: 1.28 to 1.35), and at least there before a seat starts
+LIMIT = 100                                             # minutes, the same for every seat: it only ends one that hangs. The cap guards the money
 START, HOUR, HANDS = 17, 1.79, 4000000                  # minutes until the first command, dollars an hour with the disk and the address, hands that value a seat
 PLACES = (808508, 3075824, 7895630, 16948770)           # `five`'s decision points by street, a copy for every line (../one_tree/counts.txt)
 
@@ -87,9 +88,9 @@ def seat(whole: dict, k: int, longer_by: float, gb: float) -> dict:
     # 15 discounts, as R+ and `five` had. The end is a whole number of them: rounded by itself it can fall one round short of the last.
     cmd[at["--iterations"]], cmd[at["--linear"]], cmd[at["--value-hands"]] = str(round(int(cmd[at["--iterations"]]) / 6)), f"{round(every / 6)},{round(until / every) * round(every / 6)}", str(HANDS)
     cmd[cmd.index("--iterations"):cmd.index("--iterations")] = ["--seat", str(k)]
-    takes = [math.ceil(FIVE * longer_by * slower * SHARE[k] / 6 + EACH) for slower in (PLANNED, SURE, MOST)]
+    takes = [math.ceil(FIVE * longer_by * slower * SHARE[k] / 6 + EACH) for slower in (PLANNED, SURE)]
     return {**whole, "name": f"br6-{k}", "about": f"BR6 in one seat, {SEATS[k]}, against the new file in the other five, in the file's own tree. It needs the machine alone",
-            **dict(zip(("expects", "minutes", "limit"), takes)), "gb": gb, "runs": [{"to": "answer.jsonl", "cmd": cmd}]}
+            **dict(zip(("expects", "minutes", "limit"), (*takes, LIMIT))), "gb": gb, "runs": [{"to": "answer.jsonl", "cmd": cmd}]}
 
 
 def holes(folder: str, passed: str = "") -> str:

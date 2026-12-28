@@ -10,7 +10,8 @@ supervisor. The engine is built from HEAD as the machine does it. What stands in
 - the bucket: a local folder. The machine: this container. Rounds a five-hundredth, hands a fortieth, and 3 GB of memory asked for.
 
 BR6 plays its six seats one after the other. Machine 1 is stopped in the middle of the third as Google stops a Spot machine. Machine 2 starts with an empty disk, keeps the two that
-are there and plays the other four. Machine 3 has too little left under its cap for the two longest seats, and must not start them. Nothing here says how strong or how fast anything is. Writes ``report.json`` in DIR and prints it. DIR: a new folder with 10 GB free."""
+are there and plays the other four. Machine 3 has too little left under its cap for the two longest seats, and must not start them. At last the page reads those two as a
+later run's, without and with the four. Nothing here says how strong or how fast anything is. Writes ``report.json`` in DIR and prints it. DIR: a new folder with 10 GB free."""
 import argparse
 import importlib.util
 import json
@@ -98,6 +99,12 @@ class DryRun(base.DryRun):
         for s in cfg["steps"]:
             s["runs"][0]["cmd"], s["gb"] = base.rows(s["runs"][0]["cmd"], **SMALLER), 3.0
         S.check_config(cfg)
+        with open(os.path.join(self.folder, "steps.json"), encoding="utf-8") as f:     # the page holds every seat against what steps.json asks
+            job = json.load(f)
+        for s in job["steps"]:
+            s["runs"][0]["cmd"] = base.rows(s["runs"][0]["cmd"], **SMALLER)
+        with open(os.path.join(self.folder, "steps.json"), "w", encoding="utf-8") as f:
+            json.dump(job, f)
         path = os.path.join(self.root, "config.json")
         with open(path, "w", encoding="utf-8") as out:
             json.dump(cfg, out, indent=1)
@@ -165,6 +172,22 @@ class DryRun(base.DryRun):
         three, page = self.states(), "\n".join(self.page("got-3"))
         assert [three[k]["state"] for k in kit.ORDER] == ["no time", "no time", "done", "done", "done", "done"] and "NO ANSWER YET: BR6 hasn't played the big blind, the small blind.**" in page, three
         self.report["machine 3, too little left for the two longest seats"] = {"seats": three, "page": page.splitlines()[-5:]}
+
+        # A later run plays only those two (here machine 2's rows stand in for it). Alone they are no answer, with the four from machine 3 they are all six.
+        with open(os.path.join(self.folder, "steps.json"), encoding="utf-8") as f:
+            job = json.load(f)
+        with open(os.path.join(self.folder, "steps.json"), "w", encoding="utf-8") as f:
+            json.dump({**job, "steps": [s for s in job["steps"] if s["name"] in (f"br6-{first}", f"br6-{second}")]}, f)
+        alone, both = os.path.join(self.root, "later"), os.path.join(self.root, "got-3")
+        os.makedirs(alone)
+        for k in (first, second):
+            for n in (f"after-br6-{k}.json", f"after-br6-{k}--answer.jsonl"):
+                shutil.copy(os.path.join(self.root, "got-2", n), alone)
+                shutil.copy(os.path.join(self.root, "got-2", n), both)
+        alone, both = prepare.result(alone), prepare.result(both)
+        assert "NO ANSWER YET: BR6 hasn't played the button, first to act, second, third.**" in alone and "o hole" not in alone, alone
+        assert "The mean of the six seats" in both and "From an earlier run: the button" in both and "NO ANSWER" not in both, both
+        self.report["a later run with the two missing seats"] = {"alone": alone.splitlines()[-5:], "with the first run's": both.splitlines()[-9:]}
 
 
 def main() -> int:

@@ -196,7 +196,7 @@ def job(after, tmp_path):
 
 def test_the_check_for_holes_is_a_whole_job_that_fits_its_machine_and_its_cap(after, job):
     P, cfg, s = job
-    assert "together about 227 minutes and $6.77, cap $10.50" in P.price()
+    assert "together about 228 minutes and $6.80, cap $10.50" in P.price()
     assert s.problems(for_launch=False) == [] and (s.RUN_NAME, s.MACHINE_TYPE, float(s.BUDGET_USD), s.TERMINATION_ACTION) == ("long-tree-holes", "c4a-standard-64", 10.5, "DELETE")
     assert s.values["REUSE_ARTIFACTS"] == [f"long-tree-1:{FILE['file']}"] and s.values["TRAINER_FILES"] == ["~/abstraction/k200-flopturn"]
     assert cfg["cards"]["k200-flopturn"]["files"] == finer.SUMS["flopturn"] and cfg["files"]["four-flopturn"]["sha256"] == FILE["sha256"]
@@ -207,12 +207,34 @@ def test_the_check_for_holes_is_a_whole_job_that_fits_its_machine_and_its_cap(af
     assert gb == {185} and 185 < float(s.TRAINER_MEMORY_GB) < 256 * 1.073741824 * 0.75        # a quarter of the machine stays free
     # Disk: the file, one answer, and 42 GB for the system and the builds, as with `five`.
     assert FILE["bytes"] + 2 * 23308017345 + 42e9 < 0.75e9 * int(s.DISK_SIZE_GB) and s.disk_needed_gb() <= int(s.DISK_SIZE_GB)
-    # Time: even if every seat takes all that it may, the run ends under its cap. One Spot stop at the worst moment fits at 1.5 times `five`'s time a round, two at 1.3.
+    # Time: the six fit under the cap at 1.5 times `five`'s time a round, and even at 2.0. One Spot stop at the worst moment fits at 1.3, and at 1.5 all but the small blind's last minutes.
     buys, steps = 60 * float(s.BUDGET_USD) / s.price_per_hour - int(s.BUDGET_MARGIN_MINUTES), cfg["steps"]
-    once = {k: after.START + sum(x[k] for x in steps) + 3 for k in ("expects", "minutes", "limit")}
-    assert abs(s.price_per_hour - after.HOUR) < 0.01 and once["limit"] <= buys and all(x["expects"] < x["minutes"] < x["limit"] for x in steps)
+    once, longer_by = {k: after.START + sum(x[k] for x in steps) + 3 for k in ("expects", "minutes")}, 23308017345 / 12135782574
+    assert abs(s.price_per_hour - after.HOUR) < 0.01 and once["expects"] < once["minutes"] and after.START + after.FIVE * longer_by * 2.0 + 6 * after.EACH + 3 <= buys
     lost = {k: after.START + max(x[k] for x in steps) for k in ("expects", "minutes")}
-    assert once["minutes"] + lost["minutes"] <= buys and once["expects"] + 1.7 * lost["expects"] <= buys
+    assert once["expects"] + lost["expects"] <= buys and once["minutes"] + lost["minutes"] <= buys + 2
+    # One limit for every seat, and the cap guards the money. No seat comes to it at 2.0 times, also if the small blind takes 1.99 times the average, the most of phase 8's files.
+    assert {x["limit"] for x in steps} == {100} and all(x["expects"] < x["minutes"] < 100 for x in steps) and after.FIVE * longer_by * 2.0 * 1.99 / 6 + after.EACH <= 100
+
+
+def test_the_seats_shares_of_the_time_lie_between_the_small_tree_and_the_full_size_files(after):
+    """Phase 8 trained BR6 for ten minutes in each seat of its files, so a seat's rounds say what a round costs there (30 rows, 64 threads). The lab's small tree has the other end."""
+    small, full = (0.72, 1.31, 1.38, 0.92, 0.87, 0.80), []
+    for file, seed in (("16M", 1), ("16M", 2), ("256M", 1), ("256M", 2), ("1024M", 1), ("1024M", 2)):
+        its = []
+        for k in range(6):
+            at = os.path.join(kit.RUNS, "phase8", "results", "gate1", f"gate-g3-{file}-t{seed}-seat{k}.json")
+            if os.path.exists(at):
+                with open(at, encoding="utf-8") as f:
+                    its.append(json.load(f)["respond"])
+        if len(its) == 6:
+            each = [x["train_seconds"] / x["iterations"] for x in its]
+            full.append([6 * x / sum(each) for x in each])
+    assert len(full) == 5 and abs(sum(after.SHARE) - 6) < 1e-9
+    for k, share in enumerate(after.SHARE):
+        ends = [small[k], *(x[k] for x in full)]
+        assert min(ends) - 0.005 <= share <= max(ends) + 0.005
+    assert max(x[1] for x in full) < 1.99
 
 
 def test_the_page_gives_no_answer_before_all_six_seats(after, job, tmp_path):
@@ -220,18 +242,53 @@ def test_the_page_gives_no_answer_before_all_six_seats(after, job, tmp_path):
 
     def play(k, won, minutes=30.0, **more):
         (tmp_path / f"after-br6-{k}.json").write_text(json.dumps({"state": "done", "tries": 1, "seconds": 60 * minutes}))
-        x = {"seat": k, "strategy": "/x/new.bps", "seed": 7, "iterations": 2377577118, "train_seconds": 60 * minutes, "prepare_seconds": 0.0, "value": {"bb_per_100": won, "std_err": 0.6}, **more}
+        x = {"seat": k, "strategy": "/x/" + FILE["file"], "seed": after.exams.two_councils()["seeds"]["attack"], "iterations": 2377577118, "linear": [79252571, 1188788565],
+             "train_seconds": 60 * minutes, "prepare_seconds": 0.0, "value": {"bb_per_100": won, "std_err": 0.6, "hands": more.pop("hands", 4000000)}, **more}
         (tmp_path / f"after-br6-{k}--answer.jsonl").write_text(json.dumps(x))
         return P.result(str(tmp_path))
     first = play(2, -30.0, 90.0)
     assert "NO ANSWER YET: BR6 hasn't played the small blind, first to act, second, third, the button" in first and "1 of 6 seats took 90 minutes, 1." in first and "hole:" not in first.lower().replace("no answer", "")
     for k, won in ((1, -14.0), (3, 11.0), (4, 15.0), (5, 20.0)):
         assert "hasn't played" in play(k, won) and "No hole" not in P.result(str(tmp_path))
-    for won, word in ((6 * 6.18 - 2, "No hole"), (6 * 6.19 - 2, "A HOLE"), (-20.0, "But BR6 loses to it")):      # the other five add up to 2
+    for won, word in ((6 * 6.18 - 2, "No hole"), (6 * 6.19 - 2, "A HOLE"), (-20.0, "DON'T BELIEVE IT YET: BR6 loses to the file")):      # the other five add up to 2
         page = play(0, won)
-        assert word in page and ("But BR6 loses" in page) == (won < 0) and "+5.55 ± 0.54 from `five`" in page and "± 0.24" in page and "NO ANSWER" not in page and page.count("The mean of the six seats") == 1
-    with pytest.raises(AssertionError):
-        load("holes_readers", "next_tree", "long_training", "holes", "readers.py").rows(str(tmp_path)) if play(0, 1.0, seed=8) else None
+        assert word in page and ("BR6 loses" in page) == (won < 0) and "+5.55 ± 0.54 from `five`" in page and "± 0.24" in page and "NO ANSWER" not in page and page.count("The mean of the six seats") == 1
+    # The warning stands in the line of the word itself.
+    line, = [x for x in page.splitlines() if "No hole" in x]
+    assert "DON'T BELIEVE IT" in line
+    # A seat that played anything else than steps.json asks gives no word at all.
+    for wrong in ({"seed": 8}, {"iterations": 2377577117}, {"strategy": "/x/long-tree-817750000.bps"}, {"hands": 100000}, {"linear": [79252571, 1109536000]}, {"seat": 1}):
+        page = play(0, 1.0, **{k: v for k, v in wrong.items() if k != "seat"}) if "seat" not in wrong else None
+        if page is None:
+            (tmp_path / "after-br6-0--answer.jsonl").write_text((tmp_path / "after-br6-1--answer.jsonl").read_text())
+            page = P.result(str(tmp_path))
+        assert page.count("ITS RESULTS COULDN'T BE READ") == 6 and "o hole" not in page and "A HOLE" not in page
+    assert "**No hole" in play(0, 1.0)
+
+
+def test_a_later_run_with_the_missing_seats_is_read_together_with_the_first(after, job, tmp_path):
+    """The reader's own case: two seats alone said `No hole`, and all six together are a hole."""
+    P, wins = job[0], {0: 29.0, 1: 0.0, 2: 9.0, 3: 12.0, 4: 10.0, 5: 12.0}       # the mean of 1 and 2 is under the bar, that of all six is over it
+    with open(tmp_path / "holes" / "steps.json", encoding="utf-8") as f:
+        whole = json.load(f)
+
+    def seat(k, won):
+        (tmp_path / f"after-br6-{k}.json").write_text(json.dumps({"state": "done", "tries": 1, "seconds": 1800}))
+        x = {"seat": k, "strategy": "/x/" + FILE["file"], "seed": after.exams.two_councils()["seeds"]["attack"], "iterations": 2377577118, "linear": [79252571, 1188788565],
+             "train_seconds": 1800.0, "prepare_seconds": 0.0, "value": {"bb_per_100": won, "std_err": 0.6, "hands": 4000000}}
+        (tmp_path / f"after-br6-{k}--answer.jsonl").write_text(json.dumps(x))
+    for later in ([s for s in whole["steps"] if s["name"] in ("br6-1", "br6-2")], [{**s, "on": s["on"] if s["name"] in ("br6-1", "br6-2") else "no"} for s in whole["steps"]]):
+        (tmp_path / "holes" / "steps.json").write_text(json.dumps({**whole, "steps": later}))
+        for x in tmp_path.glob("after-br6-*"):
+            x.unlink()
+        for k in (1, 2):
+            seat(k, wins[k])
+        page = P.result(str(tmp_path))
+        assert "NO ANSWER YET: BR6 hasn't played the button, first to act, second, third.**" in page and "first run have to lie in this folder" in page and "No hole" not in page and "2 of 2 seats" in page
+        for k in (0, 3, 4, 5):
+            seat(k, wins[k])
+        page = P.result(str(tmp_path))
+        assert "A HOLE: BR6 wins +10.82 more" in page and "From an earlier run: the button +29.00, first to act +12.00" in page and page.count("The mean of the six seats") == 1
 
 
 def test_no_check_for_holes_without_a_passed_exam_or_for_another_file(after, tmp_path):
