@@ -401,6 +401,7 @@ It isn't a part of the exam. `docs/research/runs/exam/thinker/holes/README.md` h
 | 1,316,634 | Its known reading |
 | 1,316,635 to 1,316,637 | The outside bot's file as a version (`exam/outside/`), small and whole: test 1, test 2, the attackers |
 | 1,316,638 | A first try at the time that river search takes in bigger pots, stopped early (`exam/outside/`) |
+| 1,316,638 again | The weak players of the yardstick's second match (`docs/research/runs/pluribus_yardstick/again/`): sessions 500,000 and up count, 490,000 and up are its practice |
 | 1,316,639 | How much one session says for search on the river, and how long the council thinks on the outside bot's file (`exam/outside/`) |
 | 1,316,641 to 1,316,649 | The council's exam (`exam/council/`): 1,316,642 its speed and the spread of a session, 1,316,649 the attackers' cost and spread; its small whole run 1,316,644 (test 1), 1,316,645 (test 2), 1,316,646 (the attackers), 1,316,647 (its known reading); its free check 1,316,648 |
 | 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |

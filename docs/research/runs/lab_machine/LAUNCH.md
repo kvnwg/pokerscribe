@@ -16,13 +16,13 @@ cd ~/pokerscribe && df -h ~ | tail -1 && git switch main && git -c gc.auto=0 -c 
 cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job JOB price && python3 docs/research/runs/lab_machine/lab.py --job JOB settings && python3 docs/research/runs/lab_machine/lab.py --job JOB files
 ```
 
-**3. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `c4a-highcpu-64`, Spot, and the plan's cap. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in `~/.config/pokerscribe/cloud-NAME.env`. Nothing else there may be changed.
+**3. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `THE_MACHINE`, Spot, and the plan's cap. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in `~/.config/pokerscribe/cloud-NAME.env`. Nothing else there may be changed.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-NAME.env leftovers && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-NAME.env check && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-NAME.env launch --dry-run
 ```
 
-**4. Launch.** This spends the money. In the background, never under a 10-minute limit. `ready` looks at everything once more, the cap of $5.00 and the 3 hours too, and if something isn't as planned nothing is launched.
+**4. Launch.** This spends the money. In the background, never under a 10-minute limit. `ready` looks at everything once more, the cap and the hours too, and if something isn't as planned nothing is launched.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job JOB ready && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-NAME.env launch

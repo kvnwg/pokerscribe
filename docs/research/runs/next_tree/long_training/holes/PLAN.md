@@ -1,6 +1,6 @@
 # The check for holes in the new file: BR6 in its own tree, with finer cards
 
-**STATE: READ on 28 December 2026 at 19:43 UTC, once, by the manager: A HOLE, by a hair.** BR6 wins **6.24 ± 0.29** bb/100 from the new file in its own tree and 1.18 ± 0.46 from R+. That is **5.06 more, and 5 are allowed.** So by the rule below it doesn't pass, there is no second try on another seed, and the file doesn't become ours without the owner's word. It took $4.04. All figures: [`RESULTS.md`](RESULTS.md).
+**STATE: READ on 28 December 2026 at 19:43 UTC, once, by the manager: A HOLE, by a hair.** BR6 wins **6.24 ± 0.29** bb/100 from the new file in its own tree and 1.18 ± 0.46 from R+. That is **5.06 more, and 5 are allowed.** So by the rule below it doesn't pass, there is no second try on another seed, and the file doesn't become ours without the owner's word. $4.04 of $10.50. All figures, seat by seat: [`RESULTS.md`](RESULTS.md).
 
 - **The rule stands as it was written:** the figures as they are, no errors counted. 0.06 over is over.
 - **Beside `five` it is +0.69 ± 0.62** (6.24 against 5.55). So nobody can say that it has a bigger hole than `five`, and nobody can say that it hasn't.

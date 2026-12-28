@@ -1,0 +1,14 @@
+[
+ {"n": 1, "machine": "has-the-outside-bot-1", "files": ["four-flopturn", "five", "bot"], "hours": 11.3, "plays": [["bot-1", 0, 499], ["bot-2", 0, 499], ["alone-bot-1", 0, 166], ["check-strong", 0, 3333], ["again-five-1", 0, 15], ["tiny", 180, 243]]},
+ {"n": 2, "machine": "has-the-outside-bot-2", "files": ["four-flopturn", "five", "bot"], "hours": 11.3, "plays": [["alone-bot-2", 0, 166], ["five-1", 0, 499], ["five-2", 0, 499], ["fcpa6", 0, 1515]]},
+ {"n": 3, "machine": "fresh-3", "files": ["four-flopturn", "small"], "hours": 11.3, "plays": [["small-1", 0, 499], ["small-2", 0, 499], ["alone-small-1", 0, 166], ["fcpa6", 1516, 3031]]},
+ {"n": 4, "machine": "fresh-4", "files": ["four-flopturn", "small"], "hours": 11.3, "plays": [["alone-small-2", 0, 166], ["amateur-1", 1056, 1333], ["amateur-2", 1056, 1333], ["learned-2", 528, 666], ["tiny", 96, 179]]},
+ {"n": 5, "machine": "fresh-5", "files": ["four-flopturn", "second"], "hours": 11.3, "plays": [["second-1", 0, 499], ["second-2", 0, 499], ["alone-second-1", 0, 166], ["fcpa6", 3032, 4547]]},
+ {"n": 6, "machine": "fresh-6", "files": ["four-flopturn", "second"], "hours": 11.2, "plays": [["alone-second-2", 0, 166], ["wide-t", 0, 1999], ["check-bad", 0, 3333], ["check-weak", 0, 3333], ["again-formula-1", 0, 15]]},
+ {"n": 7, "machine": "fresh-7", "files": ["four-flopturn", "five"], "hours": 11.3, "plays": [["best-five-1", 0, 499], ["best-five-2", 0, 499], ["alone-five-1", 0, 166], ["tiny", 0, 95]]},
+ {"n": 8, "machine": "fresh-8", "files": ["four-flopturn", "five"], "hours": 11.3, "plays": [["alone-five-2", 0, 166], ["best-alone-five-1", 0, 166], ["best-alone-five-2", 0, 166], ["learned-1", 528, 666], ["fcpa6", 4548, 4999], ["tiny", 244, 249]]},
+ {"n": 9, "machine": "fresh-9", "files": ["four-flopturn"], "hours": 11.3, "plays": [["amateur-1", 0, 1055]]},
+ {"n": 10, "machine": "fresh-10", "files": ["four-flopturn"], "hours": 11.3, "plays": [["amateur-2", 0, 1055]]},
+ {"n": 11, "machine": "fresh-11", "files": ["four-flopturn"], "hours": 11.3, "plays": [["formula-1", 0, 666], ["learned-1", 0, 527]]},
+ {"n": 12, "machine": "fresh-12", "files": ["four-flopturn"], "hours": 11.3, "plays": [["formula-2", 0, 666], ["learned-2", 0, 527]]}
+]
