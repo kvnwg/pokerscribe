@@ -13095,7 +13095,7 @@ bets that ordinary people make small are honest. The narrower `tiny-bets` is jud
 
 ## Opponents who learn while they play: our file had a hole after the flop, and one word closes it (26 Dec 2026, $0)
 
-**Question (the owner's): how much do we lose when the others adapt to the bot?** Page: `docs/research/runs/adapting/README.md`, plan `PLAN.md` there, seeds 1,319,241 to 1,319,280. All figures bb/100. Open: somebody who starts from nothing against a bot that thinks, and what a rule that rests after strange bets costs at the exam's tables (step X, ready for eight machines, `x/README.md` there).
+**Question (the owner's): how much do we lose when the others adapt to the bot?** Page: `docs/research/runs/adapting/README.md`, plan `PLAN.md` there, seeds 1,319,241 to 1,319,280. All figures bb/100. Open: somebody who starts from nothing against a bot that thinks, and what a rule that rests after strange bets costs at the exam's tables (step X, on eight free machines since 28 December, 10:01 UTC, `x/README.md` there).
 
 - **Somebody who starts with nothing** and learns only by playing against five of `big-tree`'s file (ABR6) wins 247 ± 19 after 100,000 hands, 488 ± 9 after a million and 568 ± 10 after ten million, if they may bet any size. With the file's own sizes they never win (-16 ± 1 after ten million).
 - **Half of it was tiny bets after the flop.** The file read a bet of one big blind as a third of the pot and folded as often as against that. Five ordinary people who are told so turn the file's +22.7 ± 0.8 into -7.6 ± 0.7, and the whole best bot's +36.3 ± 3.8 into +13.7 ± 3.3. The council doesn't notice.

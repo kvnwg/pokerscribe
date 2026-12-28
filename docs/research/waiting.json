@@ -333,14 +333,13 @@
   {
    "name": "the-next-version",
    "worth": "big",
-   "what": "The next version of our best bot in one exam: the file `four-flopturn` with its own mend for very big raises, the council's guess on the last card, and the resting rule if step X says yes",
-   "figure": "the file passed its rented exam (+1.25 ± 0.12 among strong files). The guess passed its test and its safety test (+0.24 ± 0.03 at five weak kinds, +0.13 ± 0.04 at the exam's three, nothing among strong files). Free machines, $0, about 13 hours on sixteen. Meanwhile its mend is learned",
+   "what": "The next version of our best bot in one exam: the file `four-flopturn`, the council's guess on the last card, and the resting rule if step X says yes",
+   "figure": "the file passed its rented exam (+1.25 ± 0.12 among strong files). The guess passed its test and its safety test (+0.24 ± 0.03 at five weak kinds, +0.13 ± 0.04 at the exam's three, nothing among strong files). On the rented 64-core machine by the lab job, about 6 hours, cap $10 (the owner's word of 28 December, 12:00 UTC). Neither side has its mend in it, as in `five`'s exam; the mend has its own test",
    "where": "docs/research/runs/exam/thinker/NEXT.md",
    "state": "waiting",
    "waits_for": [
     "finer-holes-read",
-    "resting-rule-read",
-    "patch-for-four-read"
+    "resting-rule-read"
    ]
   },
   {
