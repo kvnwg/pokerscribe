@@ -1,6 +1,6 @@
 # Step X: what does it cost to rest the rule after strange bets? ($0)
 
-**READY TO START, 28 December 2026, 08:42 UTC, on 8 machines. Wait for the manager's word: step W ([`../PLAN.md`](../PLAN.md)) has to say first that resting mends something.** No counted hand has been played. Everything on this page was written before the first one.
+**READY TO START, 28 December 2026, 08:42 UTC, on 8 machines. STEP W SAYS YES (read at 09:57 UTC): against the ten-million learner the rule costs today's best bot 91 ± 26 bb/100, and resting brings back 90 ± 26 ([`../README.md`](../README.md#letting-the-rule-rest-after-strange-bets-mends-all-of-it)). So nothing stands in the way of a start any more.** No counted hand has been played. Everything on this page was written before the first one.
 
 **Like you're five.** When our bot thinks, it has a rule: never make a move that its big book hardly ever makes. That rule helps against ordinary weak players. It hurts when somebody bets strange sizes, because then the book itself is lost. The new form keeps the rule until somebody else bets a strange size, and lets it go for the rest of that hand. Here we ask what that costs against the players the rule was bought for.
 
