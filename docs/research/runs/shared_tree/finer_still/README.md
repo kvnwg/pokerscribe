@@ -1,6 +1,6 @@
 # Would the next full-size file win with even finer card groups? A lab test on a small rented machine
 
-**STATE, 28 December 2026: ready to launch, not launched. Nothing is rented, nothing counted is trained.** The launch is the manager's.
+**STATE, 28 December 2026: ready to launch, not launched. Nothing is rented, nothing counted is trained.** The launch is the manager's. This branch has to be on main first, because the launch pulls main.
 
 **Like you're five.** Our bot puts hands that are alike into one drawer. This morning's new playbook got more drawers, and it plays better for it. Would still more drawers help again? Before we buy a big training for $20 to $35, we try it on a small copy of the bot, on a small rented computer.
 
