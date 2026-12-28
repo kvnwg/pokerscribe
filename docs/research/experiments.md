@@ -13599,14 +13599,23 @@ wherever the council is open. 200 sessions of 300 hands at each of five tables, 
 - **With the lab's finer cards, a quarter taken off, the rule gives over `five`:** four times as long with finer cards +0.58 ± 0.08 among strangers, chance 0.66 in the rented exam: YES. Four times with 200 groups +0.07 ± 0.03, chance 0.04: NO. Twice as long with finer cards +0.52 ± 0.07, chance 0.55, and eight times +0.63 ± 0.08, chance 0.74, are shown only.
 - **What comes of it:** the plan of the longer training stands (`PLAN.md` there, cap $17.00, the owner's yes of 21:05 UTC). It waits for the lab's word on holes with finer cards.
 
-## Do finer cards open a hole? In the small copy no, the robber wins less (27 Dec 2026, $0, provisional)
+## Do finer cards open a hole? In the small copy no, the robber wins less (27 and 28 Dec 2026, $0)
 
 The independent reader of the longer training's plan found the gap: nobody had asked BR6, the check for holes, about finer cards. `five` stood at 4.37 of 5 allowed, so there is little room. Four files of the long practice, five machines (`docs/research/runs/shared_tree/LONG.md`, "Holes and finer cards"; seeds 1,320,126 to 1,320,133). The rule was written before any row.
 
 - **The first look gave no word:** with as many rounds for each number that it learns as in `five`'s check, BR6 lost to every file (-6.8 to -9.3 bb/100). Counted by states for each place that it met, that was seven times less than there. Practice alone changed nothing (-0.08 ± 0.29).
-- **The second look, ten times the rounds, seat by seat:** BR6 wins +2.41 ± 0.16 from the stand-in for `five` and -0.58 ± 0.15 from the file with finer cards and four times the practice: **2.99 ± 0.35 less, and less in all six seats** (-1.99 to -3.98). A STOP for the paid training would have been +0.63 more. The word: **HELPS.**
+- **The second look, ten times the rounds, seat by seat:** BR6 wins +2.41 ± 0.16 from the stand-in for `five` and -0.58 ± 0.15 from the file with finer cards and four times the practice: **2.99 ± 0.35 less, and less in all six seats** (-1.99 to -3.98). A STOP for the paid training would have been +0.63 more. The word: **HELPS.** Read once more at 00:40 UTC with five whole sets: **3.26 ± 0.31 less,** in every seat and in every set.
+- **wide-T, the attacker with bets of any size:** +0.9 ± 1.8 more from the finer file, no warning (20 allowed; 01:05 UTC, four sets).
 - **What it can't say:** the small tree has no shared lines, and `five`'s has. The real check comes after the exam, in the new file's own tree.
 - **What comes of it:** the longer training was launched at 22:43 UTC (cap $17.00).
+
+## Can BR6 play seat by seat, and does the new unit change it? The same question, and no effect that shows (28 Dec 2026, $0)
+
+Two small checks for the new file's check for holes (`docs/research/runs/next_tree/long_training/holes/PLAN.md`, seeds 1,320,108 and 1,320,109 for the first one). On the lab's small file with 1,000/550/200 groups.
+
+- **Six runs of one seat with a sixth of the rounds each, against one whole run of 128 million rounds,** two seeds, 4 million hands a seat: +0.03 ± 0.20 bb/100 apart in the mean of the six seats, no seat out of line (chi-square 7.6 on 6), and the same number of places met (18.3 million). So the check at full size plays seat by seat, and a Spot stop costs one seat instead of everything.
+- **The new file's unit and floor** (1/25 big blind and -80 million, `five` had 1/100 and -3.1 million) in BR6's own numbers: -0.08 ± 0.37 on three seats. Not measured: the two blinds.
+- **Nothing is adopted.** The check itself waits for a passed exam (cap $10.50). An independent reader found nothing that stops it, and what they asked for is repaired.
 
 ## Research notes (paraphrased, with sources)
 
