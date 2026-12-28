@@ -2,9 +2,9 @@
 
 The owner's question of 26 December 2026: "How much does performance decline when the opponents play closer to equilibrium or ADAPT to the bot?" This page answers the second half. $0, offline, nothing is adopted by it and no gate changes. The plan with everything that was written before: [PLAN.md](PLAN.md).
 
-**26 and 27 December 2026.** The curve was read at 04:24 UTC on the 26th, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. Ordinary people who learn by themselves were read against the file at 13:17, and what each habit is worth at 13:24. The same against the whole best bot (step A) was read on the 27th at 02:54, the big raises (step R) and the worst that these habits can do (step E) at 03:27, the file that thinks (step I) at 05:08, the learners of the lab file at 06:39, today's best bot (step T) at 07:19. On the 28th at 03:36 the first who learned from a bot that thinks (step U).
+**26 and 27 December 2026.** The curve was read at 04:24 UTC on the 26th, the whole best bot with its council at 05:07, ordinary people who are told the trick against the file at 05:27. The mend of the tiny bets was read at 08:35, the whole best bot with it at 09:39. Ordinary people who learn by themselves were read against the file at 13:17, and what each habit is worth at 13:24. The same against the whole best bot (step A) was read on the 27th at 02:54, the big raises (step R) and the worst that these habits can do (step E) at 03:27, the file that thinks (step I) at 05:08, the learners of the lab file at 06:39, today's best bot (step T) at 07:19. On the 28th at 03:36 the first who learned from a bot that thinks (step U), at 06:20 the two settings of the thinking (step V).
 
-**Which bot is meant.** "The best bot" on this page is the one of the morning of 26 December: `big-tree` with its council. Since then it has got three more things, each with the owner's yes: `tiny-first`, the mend for big raises (`big-raises.patch`), and since that evening it thinks the hand through on the flop, the turn and the river (`../exam/thinker/FROZEN_EVERY_STREET.md` on main). That one is called today's best bot here, and only step T is about it.
+**Which bot is meant.** "The best bot" on this page is the one of the morning of 26 December: `big-tree` with its council. Since then it has got three more things, each with the owner's yes: `tiny-first`, the mend for big raises (`big-raises.patch`), and since that evening it thinks the hand through on the flop, the turn and the river (`../exam/thinker/FROZEN_EVERY_STREET.md` on main). That one is called today's best bot here, and steps T and U are about it. Since the evening of 27 December the same bot stands on a new strategy file, `five` (`FROZEN_FIVE.md` there). That file isn't on this machine and nothing here was measured with it; the words in its name that this page is about are the same.
 
 ## The answer so far
 
@@ -331,7 +331,23 @@ Where the change comes from, for the learner with ten million hands (it plays th
 - **The same lesson against a bot that doesn't think goes the other way:** there 100,000 more hands took him from -72 ± 29 to +240 and +277 (practice, two trainings). There was a big hole to find; here he found none in that time.
 - **What it doesn't say.** He was still getting better when he stopped, so a million hands may bring more; that would be about six days of this machine. It is one training. He learned without the council in the room, so today's best bot was a little new to him. The second learner, who starts from nothing, is still to come.
 - As a check, the 50 sessions of step T were played again here and came out the same to the last digit.
-- **Something else turned up on the way:** the old learner loses less to this thinking file than to the one of step I, 198 ± 62 instead of 336 ± 56 on the same 50 sessions. Step V asks which of its settings does that; it is running.
+- **Something else turned up on the way:** the old learner loses less to this thinking file than to the one of step I, 198 ± 62 instead of 336 ± 56 on the same 50 sessions. Step V asked which of its settings does that, right below.
+
+### The rule against rare moves helps whoever bets strange sizes
+
+**One word of today's best bot, `known=0.01`, costs the thinking file 163 ± 26 bb/100 against the ten-million learner. `tiny-first` is not the cause, it helps.** (Step V, read once on 28 December at 06:20 UTC, on 100 sessions of 100 hands that nobody had played before.) `known=0.01` says: never make a move that the file makes less than one time in a hundred with this hand. What the frozen ten-million learner wins from five of the thinking file, bb/100, ± by session:
+
+| The thinking file | without `tiny-first` | with `tiny-first` | `tiny-first` changes |
+| --- | --- | --- | --- |
+| without `known` | -401 ± 30 | **-420 ± 30** | -19 ± 11 |
+| with `known=0.01` | **+106 ± 36** | -256 ± 31 (the form in today's best bot) | -362 ± 20 |
+| `known` changes | +507 ± 31 | **+163 ± 26** | |
+
+- **By the rule written before:** the two settings together cost something against this learner (+145 ± 28, 5.2 errors), and it is `known` (main effect +335 ± 27). `tiny-first` takes away 190 ± 13.
+- **Why, as far as I can see:** the rule asks the file which moves are normal. After a bet of a size that it doesn't know, the file answers for another bet, so the rule forbids what the search has rightly found. Without `tiny-first` it even turns the learner into a winner again. This is a reading of the figures, not yet a test.
+- **The rule was bought for good reasons, and they stand.** With it the thinking file wins 1.25 ± 0.47 more at the outside bot's table (`../anchored/full/README.md` on main), and on the river, at three weak tables without the council, it makes +0.30 ± 0.19 over the plain file into +1.79 ± 0.11 (`../council_river/README.md` on main). That it leaves holes was known from single rivers there. How much it costs against somebody who plays strange sizes on every street wasn't.
+- **How bad is it?** The thinking file still beats this learner, with the rule too. But it wins 33 bb/100 less from him in each of its five seats. He is an extreme player: he bets or raises in 99 of 100 hands.
+- **What it doesn't say:** nothing here has the council in it, nothing is about ordinary people, and nothing was measured on `five`. Step W asks the first.
 
 ## Big raises before the flop: calling less is no mend
 
