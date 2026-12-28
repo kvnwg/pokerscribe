@@ -13628,6 +13628,16 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **What is expected** from the lab and from the direct test: +0.58 ± 0.08 bb/100 over `five` among strangers, and an exam that says yes with a chance of about 0.66, with the check for holes about 0.48.
 - **Its exam runs since 07:53 UTC** (`runs/exam/fifth/LAUNCH.md`, cap $5.00).
 
+## The fifth exam: the longer-trained file with finer cards is adopted by the exam's rule (28 Dec 2026, $4.20)
+
+**`runs/exam/fifth/RESULTS.md`.** `four-flopturn` is `five`'s tree, trained four times as long, with 1,000 / 550 / 200 card groups. Read once on 28 December, 10:44 UTC, run `exam-fifth-1` on commit 0ac088e38, judging seeds 1,316,733 to 1,316,735, used up. **Adopted alone and with today's council, and it fails nothing.** The exam itself is sound.
+
+- **Over `five` alone:** +1.25 ± 0.12 bb/100 among four kinds of strong files (+1.12 ± 0.17 and +1.38 ± 0.17), all strangers to it; at the outside bot's table +1.74 ± 0.23. At the weak tables +0.17 ± 0.13, so level. One strong file among five of it wins 1.29 ± 0.13 less.
+- **With today's council over `five` with the same council:** +1.09 ± 0.17 among strong files, +0.43 ± 0.32 at the weak tables.
+- **Attackers:** fcpa6 wins +0.02 ± 3.30 more from it than from R+ (10 allowed), wide-T 128 ± 12 less, which says little because of how it reads tiny bets.
+- **More than expected:** the lab and the direct test had said +0.58 ± 0.08.
+- **Its check for holes runs since 11:17 UTC** (BR6 in its own tree, seat by seat, cap $10.50). Our best bot changes only after that check, the exam of the whole new bot with its thinking, and the owner's word.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

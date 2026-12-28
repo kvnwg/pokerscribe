@@ -2,7 +2,7 @@
 
 **STATE 28 December 2026, 01:30 UTC: THE INDEPENDENT READER FOUND NOTHING THAT STOPS THE LAUNCH, and what they asked for is repaired ("The review" below). The $0 checks and the dry run passed. Nothing is rented.**
 
-**Not launched. It comes only after a passed exam.** The owner has said yes to it on two conditions (the manager's message of 27 December, 22:47 UTC): that exam, and an independent reader, who has read it now. **His yes to BR6's practice, 14.3 billion rounds, is of 28 December, 02:31 UTC** ("yes", to "Is it OK that the robber in the hole check studies as long as last time, for the playbook's size?"). About **$7.25** expected (the program says $6.80, see "Time and price"), **cap $10.50**.
+**LAUNCHED on 28 December 2026 at 11:17 UTC, on commit 539248d59, about 243 minutes and $7.25 expected, cap $10.50,** after the file had passed its exam ([`RESULTS.md`](../../../exam/fifth/RESULTS.md)). The owner had said yes to it on two conditions (the manager's message of 27 December, 22:47 UTC): that exam, and an independent reader, who has read it now. **His yes to BR6's practice, 14.3 billion rounds, is of 28 December, 02:31 UTC** ("yes", to "Is it OK that the robber in the hole check studies as long as last time, for the playbook's size?"). Planned were about $6.80.
 
 - **The question:** does an attacker who learns for hours against this one file find a hole in it?
 - **How:** as `five` was asked ([`../../one_tree/holes/PLAN.md`](../../one_tree/holes/PLAN.md), it ran for $2.43), **but one seat after the other** (the manager, 28 December). What isn't on this page is as it is there.
