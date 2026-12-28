@@ -1,12 +1,17 @@
 # Independent reading of `four-flopturn`'s exam
 
-**28 December 2026, 14:15 UTC. I found nothing that makes the verdict wrong. Three faults are left. Mend number 2 before the launch (one line in the plan), number 1 before a free machine plays anything, number 3 before the reading. This covers the author's push "READY TO PLAY" (`e612bf3b7`). The trial on 8 cores hasn't come back, so nobody has yet seen the two strangers and the outside bot in this job.**
+**28 December 2026, 16:08 UTC. Nothing I found stops the exam, and nothing makes its verdict wrong. The author has answered my three faults (`9d624a941`), and I tried each mend. Launch from that commit or a later one.**
 
-**Like you're five.** I checked the exam's ruler with bots whose strength I made up myself. The ruler said the right thing every time. It also stayed silent whenever a page was missing. What is left are three small holes in the plan for bad luck.
+**Still open, and not mine to close:**
+1. **The trial on 8 cores.** No rows of it are on any branch, so I have not seen the two strangers and the outside bot sit in this job. The list at the end says what it has to show before the launch.
+2. **The word, G or GO.** The job refuses to start without it.
+3. **Before the reading, not before the launch:** the fifth exam's `raw.tar.xz`. At 16:05 UTC it was neither on main nor on that exam's branch.
+
+**Like you're five.** I checked the exam's ruler with bots whose strength I made up myself. The ruler said the right thing every time. It also stayed silent whenever a page was missing. I found three small holes in the plan for bad luck. Two are closed, and for the third somebody has to bring a file.
 
 I read the programs, not only the pages. Nothing here cost money.
 
-## Faults, worst first
+## The three faults, worst first, and what became of them
 
 **How likely an early cap is:** the job expects 345 minutes, and the cap leaves 381. So 36 minutes are to spare. One Spot stop costs about 20 (the lost pieces, a new machine, the outside bot's file once more; my estimate). Two stops, or cores 12% slower than planned, and the cap comes before the end.
 
@@ -14,20 +19,23 @@ I read the programs, not only the pages. Nothing here cost money.
 - Where: `kit/kit.py:403` writes the commit beside every row, and `kit/kit.py:565` wants it to be the same everywhere. `FOUR.md:62` says "the same engine and settings", and that isn't enough.
 - What goes wrong: the rented machine writes the commit that the manager launches from (on main). Free machines write the commit they check out. I made up a whole exam in which one archive has another commit, and the answer was "No verdict".
 - Mend: free machines play the leftovers from **exactly the launched commit**. Let `play.py missing` print it (it stands in every archive's head), and say so in `FOUR.md` and in `rented/README.md`. `kit/four.sh` looks for the headline "FOUR'S EXAM: CLOSED" instead, so it needs that commit in `$W/closed` first.
+- **Mended.** `play.py missing` prints the launched commit and the whole command for each part, and refuses rows from two commits. I ran it on rows with holes in them: it named the right sessions.
 
 **2. The two parts that repeat a few sessions come last, and without them there is no verdict.**
 - Where: `rented/plan.json:20` and `:21`, the end of the line: `tiny:10 again-five-1:10 again-formula-1:10`. `rented/README.md:20` says that the part which decides nothing comes last. That is `tiny`, and it isn't last.
 - What goes wrong: a cap that comes a few minutes early takes `again-...` first. Without `again-five-1` the page says "No verdict"; without `tiny` it gives its verdict (both tried). Played later on a free machine, the repeats would be Intel or AMD against Arm. One different last digit stops the reading (`kit/kit.py:504` and the check of the repeats).
-- Mend: put both `again` words before `check-bad:10`, in both steps. They take about 15 minutes of 4 cores. I tried this change in a copy: the author's tests still pass.
+- Mend: put both `again` words before `check-bad:10`, in both steps. They take about 15 minutes of 4 cores.
+- **Mended,** in both steps, and a test holds it. Nothing else in the plan changed. My 25 runs of the queue with random failures, once more with the new order: nothing lost, nothing twice.
 
 **3. The one reading needs the fifth exam's `raw.tar.xz`, and it is on no branch.**
 - Where: `kit/new_file.py:116` opens it, by the line "rented" in the settings. Main has that exam's `reading.txt` and `RESULTS.md`, not the raw rows.
 - What goes wrong: nothing wrong is read, but the reading can't begin.
 - Mend: the manager commits it to `docs/research/runs/exam/fifth/results/`, as for the earlier exams, before the line "rented" goes in. `FOUR.md`, "After it", should say so.
+- **Written down there.** The file itself is still missing.
 
 ## Small things, none of them stops it
 
-- **The outside bot's file.** `rented/README.md:21` says that the others play on while it comes. They play on while it is made small. While it is *downloaded*, all 64 cores wait (`tools/exam/steps.py:338`), because the step `play` needs it. The download starts with the machine, so a fast one costs nothing. A slow one costs 2.5 cents a minute. The trial will show how long it takes. If its checksum is wrong, the whole job ends, not only its parts.
+- **The outside bot's file.** The other workers play on while it is made small. While it is *downloaded*, all 64 cores wait (`tools/exam/steps.py:338`), because the step `play` needs it. The download starts with the machine, so a fast one costs nothing. A slow one costs 2.5 cents a minute. The trial will show how long it takes. If its checksum is wrong, the whole job ends, not only its parts.
 - **Two hard crashes of the machine** (not Spot stops, those are announced and don't count) end the step `play`. Then `rest` plays everything but the outside bot's parts.
 - **`rented/play.py:147`** gives up the outside bot's parts too if every other part that is still left has a wrong file. Only after a stop, and hardly possible: the job checks all files before.
 - **The page never checks** that the rented exam's council had today's options. I compared them by hand: the same.
@@ -51,7 +59,7 @@ I read the programs, not only the pages. Nothing here cost money.
 | 4. A stop in the middle | **Goes on rightly** | Small files of my own, a folder without git: killed hard after 7 pieces, then a "new machine" with only the finished archives |
 | 4. The same rows as the kit | **To the last digit,** 20 sessions of 10 kinds | The rented form (4 workers with 1 thread, stopped once) against `kit.py` with 4 threads |
 | 4. The launch | **Refused while the switch is open, and after midnight UTC. Allowed** after `close GO` and after `close G`, and then it plays counted hands | Both tried in a throwaway copy, with the plan as it is now |
-| 4. Judging seeds | **Only for this plan,** and only the two it names | `lab.py` read. The author's 43 tests of the job pass here |
+| 4. Judging seeds | **Only for this plan,** and only the two it names | `lab.py` read. The author's 53 tests of the exam and its job pass here |
 | 5. Seeds never used before | **Yes** | `seeds.json`, and a search through all branches |
 
 **Not done:** the author's practice digits played again. They need the files `four-flopturn` and `five`, which aren't on this machine. I checked the practice rows' form instead: right settings, right engine, right files, nothing odd, and both repeats the same. My own miniature ran on small files that I trained here, so its figures say nothing about strength.
