@@ -1,7 +1,7 @@
 {
  "name": "finer-still-1",
  "about": "Would even finer card groups win? Three small files with 1,000/550/200, 1,000/1,500/200 and 2,000/1,500/500 card groups, 100 million rounds each, set by set, among strangers, weak players and one attacker (README.md)",
- "cap": 4.0,
+ "cap": 4.00, "machine": "c4a-highcpu-8", "most hours": 17,
  "start": 6,
  "disk": 60,
  "script": "docs/research/runs/shared_tree/finer_still/finer_still.sh",
