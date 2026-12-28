@@ -9,7 +9,7 @@
 - **The rule, as in every exam:** BR6 may win at most 5 bb/100 more from the new file than from R+ (1.18). The figures count as they are, no errors added or taken off. The figure is the mean of the six seats. **So it passes at +6.18 or less.** Above that the owner hears it at once, and the file doesn't become ours without their word.
 - **Beside it, no bar:** `five` stood at +5.55 ± 0.54, so 4.37 of the 5.
 
-**What the lab said** (`LONG.md` on `claude/shared-tree-1`, "Holes and finer cards", 22:40 UTC, provisional): **HELPS.** In the small tree BR6 wins 2.99 ± 0.35 bb/100 less from the finer file with more practice than from the stand-in for `five`, and less in all six seats. The small tree has no shared lines, `five`'s and this one have. So it speaks for a pass and doesn't replace this check.
+**What the lab said** (`LONG.md` on `claude/shared-tree-1`, "Holes and finer cards", read for the last time on 28 December at 00:40 UTC, five sets): **HELPS.** In the small tree BR6 wins 3.26 ± 0.31 bb/100 less from the finer file with more practice than from the stand-in for `five`, and less in all six seats. LBR6-wide-T, the attacker with bets of any size, wins +0.9 ± 1.8 more, no warning (20 allowed). The small tree has no shared lines, `five`'s and this one have. So it speaks for a pass and doesn't replace this check.
 
 ## What is different from `five`'s run
 
