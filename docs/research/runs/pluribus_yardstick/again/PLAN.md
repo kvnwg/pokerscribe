@@ -2,7 +2,65 @@
 
 **Written 28 December 2026, before the first counted hand.** One rented job, about 2.4 hours and $3.60, never more than $4.50. It adopts nothing, changes no gate and switches nothing. ± is one standard error, bb/100.
 
-**Status, 13:48 UTC: ready to launch.** No counted hand has been played. It waits for one thing: the exam closes its candidate's word ("The launch", below).
+**Status, 28 December, 19:49 UTC: ready to launch, with `G`.** The exam closed its candidate's word at 19:46 UTC: `G`, without the resting rule. No counted hand has been played. It waits for the owner's yes and for tonight's exam to be over.
+
+## Launch, on the owner's Mac
+
+**Only after the owner's yes to this very job (cap $4.50), after tonight's exam, and when this branch is in `main`.** In this order. Stop at anything unexpected, and never raise the cap. No project, bucket or account name goes into a reply or the repo. What to do when something isn't as it must be stands in `../../lab_machine/LAUNCH.md`.
+
+**1. The code.** After the pull nothing may be listed. The second command must say `our bot is the exam's candidate, G` and list three files.
+
+```bash
+cd ~/pokerscribe && df -h ~ | tail -1 && git switch main && git -c gc.auto=0 -c maintenance.auto=false pull --ff-only && git status --short
+```
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/pluribus_yardstick/again/bots.py same && ls ~/abstraction/k200-flopturn/*.abs
+```
+
+**2. The price, the settings and the files in the bucket.** It must say about 143 minutes and $3.61, cap $4.50, and end with `all ... files are there`.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/pluribus_yardstick/again price && python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/pluribus_yardstick/again settings && python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/pluribus_yardstick/again files
+```
+
+**3. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `c4a-highcpu-64`, Spot, and the cap of $4.50.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-yardstick-again-1.env leftovers && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-yardstick-again-1.env check && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-yardstick-again-1.env launch --dry-run
+```
+
+**4. Launch. This spends the money.** In the background, never under a 10-minute limit.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/pluribus_yardstick/again ready && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-yardstick-again-1.env launch
+```
+
+**5. Watch over Spot stops,** in its own window, until it says that the run finished.
+
+```bash
+cd ~/pokerscribe && mkdir -p ~/yardstick-again-1 && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-yardstick-again-1.env recover 2>&1 | tee -a ~/yardstick-again-1/recover.log
+```
+
+**6. The answers, when the run has finished.** The one reading was made on the machine and stands on the page. Nobody opens a file of `rows/` before it.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-yardstick-again-1.env artifacts --download ~/yardstick-again-1/results --only 'after-*' && python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/pluribus_yardstick/again result ~/yardstick-again-1/results
+```
+
+**7. The clean-up check.** It must find no machine and no disk.
+
+```bash
+cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-yardstick-again-1.env leftovers
+```
+
+**8. Afterwards:** the page, the real cost and the packed rows go into one pull request.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/pluribus_yardstick/again rows ~/yardstick-again-1/results ~/yardstick-again-1/rows && tar czf ~/yardstick-again-1/rows.tar.gz -C ~/yardstick-again-1/rows .
+```
+
+## The question
 
 **Like you're five.** Pluribus is a famous poker robot that nobody can buy. So we built a robot after its published recipe and never change it: that is the yardstick. Our old thinking bot was a little worse than it when they met, and better against strangers. Now our bot has a new book and a helper that watches weak players. This job lets the two meet again, and says how much further we have come.
 
@@ -10,7 +68,7 @@
 
 | | |
 | --- | --- |
-| **Our new bot** | Tonight's exam candidate: the file `four-flopturn`, today's council, thinking on every street after the flop. Its full name is made by the exam's own program from the exam's own settings and stands in `ours.json` (today with `GO`). Before a launch the two are held against each other, so they can't differ |
+| **Our new bot** | Tonight's exam candidate: the file `four-flopturn`, today's council, thinking on every street after the flop. Its full name is made by the exam's own program from the exam's own settings and stands in `ours.json` (with `G`). Before a launch the two are held against each other, so they can't differ |
 | **The yardstick** | Frozen, word for word `YARD` of `../programs/match.sh`, on the small form of `big-tree`. It has no council and never learns about anybody |
 
 **Known so far, all on the file `big-tree`** (`../results/`): our thinking bot of 26 December without the council was 1.4 ± 0.6 behind the yardstick when they met, and 3.34 ± 0.82 ahead of it among five of the outside bot.
@@ -98,22 +156,17 @@ All on small files of our own (3 million rounds, 5 and 10 card groups) and on pr
 | The twin | Where ours sits among yardsticks it takes about 30% off the error, at the outside bot's table about 10%. Where the yardstick sits among five of ours it takes nothing off on small files, and does no harm |
 | The programs | 13 of 13 tests: the names, the seeds, a stop in the middle, nothing played twice, made-up rows with a known answer are read right |
 | `lab.py price` | 143 minutes, $3.61, inside the cap |
+| The word `G` | The try below still played `GO`. Afterwards 40 practice hands a row with `G`'s name, at four of the six rows: `odd` 0, the chips near the count |
 | `lab.py try`, the whole job in small | Every step ran and passed (13:31 to 13:36 UTC). The check and the step `outside` played. `faces` and `weak` found their practice hands already there from the check and played nothing again, as they should. The last step read the practice, not a verdict: that part is tried on made-up rows only. All 12 rows, `odd` 0 everywhere, the chips near the count. An earlier try ran out of memory here with ten rows at once; the check now plays them one after the other |
 
-## Before the launch, with the real files ($0, somebody who has them)
+## Not needed for the launch: the same checks at home, with the real files ($0)
+
+The manager leaves this out, because the job's step `check` plays the old digits before anything counts.
 
 `bash docs/research/runs/pluribus_yardstick/again/measure.sh BIG.bps BIG_CARDS FOUR.bps FOUR_CARDS ["plcp:FILE?tables=DIR"]`, perhaps 20 to 30 minutes on 4 cores (a guess). Practice seeds only. Its page, `~/yardstick-measure/page.txt`, says:
 
 - **The old digits.** On a machine like ours all 8 must be the same. The rented job allows 2 of 8 to differ, only because its processor is of another kind. If fewer than 8 agree here, don't launch.
 - **The seconds a hand and the minutes of each step.** If face to face needs more than 90 minutes, the outside bot more than 35 or the weak tables more than 25, the numbers in `table.py` go down before the first counted hand, the weak tables first.
-
-## The launch
-
-As every job of `../../lab_machine/LAUNCH.md`, with `--job docs/research/runs/pluribus_yardstick/again`. **Nothing starts before the exam has closed its candidate's word:**
-
-1. After `deal_four.py close GO` (or `G`), the launched commit must hold the exam's settings as they are then (merge its branch).
-2. If the word is `G`: `python3 docs/research/runs/pluribus_yardstick/again/bots.py write`, and commit. With `GO` nothing is to be done.
-3. `lab.py` asks `bots.py same` by itself and refuses otherwise. If the exam gives its bots a mend after all, it refuses too.
 
 ## The files
 
