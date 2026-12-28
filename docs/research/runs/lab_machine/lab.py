@@ -11,7 +11,7 @@
     python3 $L --job $J result DIR        # how each step ended, and the pages that are there
     python3 $L --job $J rows DIR TO       # the results as the script had them, folder by folder
 
-``plan.json``: ``name``, ``about``, ``cap`` (dollars), ``start`` (minutes until the first step), ``disk`` (GB), ``script`` (the shell script, by its place in the repo), ``brings`` (what else of the repo it
+``plan.json``: ``name``, ``about``, ``cap`` (dollars), ``machine`` (one of MACHINES, without it the 64 cores), ``most hours`` (what the cap may buy, without it 3), ``start`` (minutes until the first step), ``disk`` (GB), ``script`` (the shell script, by its place in the repo), ``brings`` (what else of the repo it
 needs: files, or folders with all their small text files), ``files`` (names of files.json or of ../exam/after/prepare.py), ``its own files`` ({name: ``run``, ``file``, ``bytes``, ``sha256``, ``cards``}), ``env``,
 ``keep`` (patterns of paths in $OUT that are results, ``!`` before what never is), ``page`` (text files that ``result`` prints), ``steps`` and ``here``.
 A step: ``name``, ``about``, ``run`` (the script's arguments), ``expects`` (minutes: it starts only if they are left), ``limit`` (minutes: then it is ended), ``if it fails`` (goes on, or stops the job),
@@ -44,8 +44,12 @@ _spec.loader.exec_module(P)                     # type: ignore[union-attr]
 from tools.cloud import settings as cloud  # noqa: E402
 
 S, MC = P.S, P.MC
-MOST_DOLLARS, MOST_HOURS, MACHINE = 5.0, 3.0, "c4a-highcpu-64"      # the owner's limits for a job of this kind
-PLAN = {"name", "about", "cap", "start", "disk", "script", "brings", "files", "its own files", "env", "keep", "page", "steps", "here"}
+MOST_DOLLARS, MOST_HOURS, MACHINE = 5.0, 3.0, "c4a-highcpu-64"      # the owner's limits for a job of this kind. A plan may name its own hours and one of the machines below, never more dollars
+LONGEST = 24.0              # hours, whatever a plan says
+# Spot and standard dollars an hour, and the GB that programs may take. A core costs the same in every size: an eighth of the 64 cores' prices, Google's pricing pages, November 2026.
+# Beside the big machine only 8 more cores fit into the project's 72.
+MACHINES = {MACHINE: (1.445888, 2.42432, 110), "c4a-highcpu-8": (0.180736, 0.30304, 13), "c4a-standard-8": (0.214272, 0.3591, 28), "c4a-highmem-8": (0.28135, 0.47152, 56)}
+PLAN = {"name", "about", "cap", "machine", "most hours", "start", "disk", "script", "brings", "files", "its own files", "env", "keep", "page", "steps", "here"}
 STEP = {"name", "about", "run", "expects", "limit", "if it fails", "each machine", "env", "script", "files"}
 TEXT, SMALL = (".py", ".sh", ".txt", ".json", ".csv"), 1e6
 SHARED = "lab"              # the one folder, and its files are after-lab--... in the bucket
@@ -62,6 +66,10 @@ def plan() -> dict:
         raise SystemExit(f"plan.json: {', '.join(wrong)} isn't known")
     if strange := sorted({f for s in p["steps"] for f in s.get("files", ())} - set(p["files"])):
         raise SystemExit(f"plan.json: a step needs {', '.join(strange)}, and files doesn't name it")
+    if p.get("machine", MACHINE) not in MACHINES:
+        raise SystemExit(f"plan.json: the machine is one of {', '.join(MACHINES)}")
+    if not isinstance(h := p.get("most hours", MOST_HOURS), (int, float)) or not 0 < h <= LONGEST:
+        raise SystemExit(f"plan.json: most hours is a number up to {LONGEST:g}")
     if not all(s.get("if it fails") in ("goes on", "stops the job") for s in p["steps"]):
         raise SystemExit("plan.json: every step says if it fails: goes on, or stops the job")
     return p
@@ -118,7 +126,9 @@ def load(name: str, none=None) -> dict:
 
 def more() -> Dict[str, str]:
     p = plan()
-    return {"RUN_NAME": p["name"], "BUDGET_USD": f"{p['cap']:.2f}", "DISK_SIZE_GB": str(p["disk"])}
+    kind = p.get("machine", MACHINE)
+    own = {} if kind == MACHINE else {"MACHINE_TYPE": kind, **dict(zip(("SPOT_PRICE_PER_HOUR", "STANDARD_PRICE_PER_HOUR", "TRAINER_MEMORY_GB"), map(str, MACHINES[kind])))}
+    return {"RUN_NAME": p["name"], "BUDGET_USD": f"{p['cap']:.2f}", "DISK_SIZE_GB": str(p["disk"]), **own}
 
 
 def hourly(values: Dict[str, str]) -> float:
@@ -130,12 +140,13 @@ def hourly(values: Dict[str, str]) -> float:
 def limits(values: Dict[str, str]) -> List[str]:
     """What of a plan or of its settings is over a limit, in words."""
     p, hour, cap = plan(), hourly(values), float(values["BUDGET_USD"])
+    kind, hours = p.get("machine", MACHINE), p.get("most hours", MOST_HOURS)
     asks = p["start"] + sum(s["expects"] for s in p["steps"])
     has = 60 * cap / hour - float(values["BUDGET_MARGIN_MINUTES"])
     return [what for wrong, what in (
-        (values["MACHINE_TYPE"] != MACHINE or values["PROVISIONING"] != "SPOT", f"the machine is {MACHINE}, Spot, and nothing else"),
+        (values["MACHINE_TYPE"] != kind or values["PROVISIONING"] != "SPOT", f"the machine is {kind}, Spot, and nothing else"),
         (not 0 < cap <= MOST_DOLLARS, f"the cap is ${cap:.2f}, and ${MOST_DOLLARS:.2f} is the most"),
-        (cap / hour > MOST_HOURS, f"the cap buys {cap / hour:.2f} hours, and {MOST_HOURS:g} are the most: ${int(100 * MOST_HOURS * hour) / 100:.2f}"),
+        (cap / hour > hours, f"the cap buys {cap / hour:.2f} hours, and {hours:g} are the most: ${int(100 * hours * hour) / 100:.2f}"),
         (asks > has, f"the steps need {asks:g} minutes with the start, and the cap leaves {has:.0f}"),
         *((s["limit"] < s["expects"], f"{s['name']}: its limit is under what it needs") for s in p["steps"])) if wrong]
 
@@ -146,7 +157,7 @@ def price() -> str:
     minutes = p["start"] + sum(s["expects"] for s in p["steps"]) + P.END
     lines = [f"{s['name']}: about {s['expects']:g} minutes, ${s['expects'] * hour / 60:.2f}, ended after {s['limit']:g}. If it fails, the job {'is over' if s['if it fails'] == 'stops the job' else 'goes on'}" for s in p["steps"]]
     return "\n".join([*lines, f"the machine itself: {p['start']} minutes before the first step, {P.END} after the last one, ${(p['start'] + P.END) * hour / 60:.2f}",
-                      f"together about {minutes:g} minutes and ${minutes * hour / 60:.2f}, cap ${p['cap']:.2f} ({p['cap'] / hour:.1f} hours). One hour costs ${hour:.2f} in all",
+                      f"together about {minutes:g} minutes and ${minutes * hour / 60:.2f}, cap ${p['cap']:.2f} ({p['cap'] / hour:.1f} hours). One hour costs ${hour:.2f} in all, on {values['MACHINE_TYPE']}",
                       *(f"NOT ALLOWED: {x}" for x in limits(values))])
 
 
@@ -206,7 +217,7 @@ def digest(name: str, at: str = "", conf: str = P.CONF) -> str:
 
 def commands() -> str:
     with open(os.path.join(HERE, "LAUNCH.md"), encoding="utf-8") as f:
-        return f.read().replace("JOB", os.path.relpath(os.path.join(P.JOB, "" if plan_file == "plan.json" else plan_file), ROOT)).replace("NAME", P.NAME)
+        return f.read().replace("THE_MACHINE", plan().get("machine", MACHINE)).replace("JOB", os.path.relpath(os.path.join(P.JOB, "" if plan_file == "plan.json" else plan_file), ROOT)).replace("NAME", P.NAME)
 
 
 # --- the answers ----------------------------------------------------------------------------------------------

@@ -81,6 +81,38 @@ def test_the_limits_of_the_owner(lab):
     assert "NOT ALLOWED" not in lab.price()
 
 
+@pytest.mark.parametrize("kind, spot, gb", [("c4a-highcpu-8", 0.180736, 13), ("c4a-standard-8", 0.214272, 28), ("c4a-highmem-8", 0.28135, 56)])
+def test_a_plan_may_name_a_small_machine(lab, kind, spot, gb):
+    lab.change(machine=kind, cap=0.50)
+    assert f"in all, on {kind}" in lab.price() and "NOT ALLOWED" not in lab.price() and f"must show `{kind}`, Spot" in lab.commands()
+    lab.settings(lab.conf)
+    s = lab.cloud.load(os.path.join(lab.conf, lab.P.SETTINGS), environ={}, require_file=True)
+    assert not s.problems() and (s.values["MACHINE_TYPE"], s.values["SPOT_PRICE_PER_HOUR"], s.values["TRAINER_MEMORY_GB"], s.vcpus()) == (kind, spot, gb, 8) and gb < s.machine_memory_gb()
+    assert lab.ready(lab.conf).startswith("sources match")
+    edit(lab, f"MACHINE_TYPE={kind}", "MACHINE_TYPE=c4a-highcpu-64")
+    with pytest.raises(SystemExit, match="MACHINE_TYPE"):
+        lab.ready(lab.conf)
+    # The same dollars buy more hours of a small machine, so the hours are the limit there.
+    lab.change(cap=4.0)
+    assert "3 are the most" in lab.price()
+
+
+def test_a_plan_may_name_its_own_hours_and_never_more_dollars(lab):
+    lab.change(**{"cap": 4.9, "most hours": 4})
+    assert "NOT ALLOWED" not in lab.price()
+    lab.change(cap=5.01)
+    assert "NOT ALLOWED: the cap is $5.01, and $5.00 is the most" in lab.price()
+    lab.change(**{"cap": 4.9, "most hours": 3.1})
+    assert "3.1 are the most" in lab.price()
+    for bad in (0, 25, "4"):
+        lab.change(**{"most hours": bad})
+        with pytest.raises(SystemExit, match="most hours is a number up to 24"):
+            lab.plan()
+    lab.change(**{"most hours": None, "machine": "c4a-highcpu-72"})
+    with pytest.raises(SystemExit, match="the machine is one of c4a-highcpu-64, "):
+        lab.plan()
+
+
 @pytest.mark.parametrize("old, new, why", [
     ("BUDGET_USD=1.00", "BUDGET_USD=4.00", "BUDGET_USD"), ("MACHINE_TYPE=c4a-highcpu-64", "MACHINE_TYPE=c4a-highcpu-72", "MACHINE_TYPE"), ("DELETE_WHEN_FINISHED=true", "DELETE_WHEN_FINISHED=false", "DELETE_WHEN_FINISHED"),
     ("PROVISIONING=SPOT", "PROVISIONING=STANDARD", "PROVISIONING"), ("\nSPOT_PRICE_PER_HOUR=1.445888", "\nSPOT_PRICE_PER_HOUR=0.1", "less than half"), ("\nSPOT_PRICE_PER_HOUR=1.445888", "\nSPOT_PRICE_PER_HOUR=2.40", "the cap leaves")])
