@@ -235,3 +235,11 @@ def test_the_old_digits_may_differ_twice(tmp_path):
                 f.write(json.dumps({"number": n, "arms": [dict(zip(keys, v))]}) + "\n")
         return read.old(str(tmp_path))
     assert put(0) and put(2) and not put(3)
+
+
+def test_the_minutes_follow_from_the_practices_seconds(toy, tmp_path, capsys):
+    assert play(toy(), "ours-among-yards", "ours-among-yards-files", "yard-among-ours", "yard-among-ours-files").returncode == 0
+    read.minutes(str(tmp_path / "out"))
+    hands = sum(T.ROWS[n]["count"] for n in ("ours-among-yards", "ours-among-yards-files", "yard-among-ours", "yard-among-ours-files"))      # the toy: a second a number of 300 hands
+    said = capsys.readouterr().out.splitlines()
+    assert f"about {hands / 1.6 / 64 / 60:.0f} minutes" in said[0] and "not measured: outside" in said[1]

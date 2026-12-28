@@ -2,6 +2,7 @@
 
     python3 read.py --counts OUT        which numbers are there, nothing else
     python3 read.py --practice OUT      whether practice hands are in order: never who won
+    python3 read.py --minutes OUT       how long the plan takes by the seconds of the practice hands
     python3 read.py --old FOLDER        the practice hands of 26 December (../programs/d.sh practice) against ../programs/d_practice.txt
 
 A row and its cheap twin (table.py): the twin says how lucky the files alone were on the row's cards, and that luck is taken off (with_twin). The mean stays the same.
@@ -181,6 +182,19 @@ def practice(out):
     return good
 
 
+def minutes(out):
+    """How long the planned hands take by the seconds of the practice: on 64 rented cores, each about 1.6 of the ones that practised."""
+    for step in (["ours-among-yards", "yard-among-ours"], ["outside"], list(T.WEAK)):
+        total, lacks = 0.0, []
+        for name in [n for row in step for n in (row, T.TWINS[row])]:
+            got = list(load(os.path.join(out, "practice"), name).values())
+            if not got:
+                lacks.append(name)
+                continue
+            total += sum(r["seconds"] for r in got) / sum(r["hands"] for r in got) * T.ROWS[name]["count"] * T.ROWS[name]["hands"]
+        print(f"{', '.join(step)}: about {total / 1.6 / 64 / 60:.0f} minutes as planned" + (f" (not measured: {', '.join(lacks)})" if lacks else ""))
+
+
 def old(folder):
     """The digits of 26 December. The rented machine has another kind of processor, so one or two of the eight may differ in a last digit and what follows from it."""
     keys = ("chips", "ways", "noise", "streets", "decisions", "forks", "odd")
@@ -201,6 +215,8 @@ if __name__ == "__main__":
         sys.exit(not practice(a[1]))
     if a[:1] == ["--old"]:
         sys.exit(not old(a[1]))
+    if a[:1] == ["--minutes"]:
+        sys.exit(minutes(a[1]))
     if a[:1] == ["--counts"]:
         sys.exit(counts(a[1]))
     if len(a) != 1:

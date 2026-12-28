@@ -100,6 +100,13 @@ All on small files of our own (3 million rounds, 5 and 10 card groups) and on pr
 | `lab.py price` | 143 minutes, $3.61, inside the cap |
 | `lab.py try`, the whole job in small | Every step ran and passed (13:31 to 13:36 UTC). The check and the step `outside` played. `faces` and `weak` found their practice hands already there from the check and played nothing again, as they should. The last step read the practice, not a verdict: that part is tried on made-up rows only. All 12 rows, `odd` 0 everywhere, the chips near the count. An earlier try ran out of memory here with ten rows at once; the check now plays them one after the other |
 
+## Before the launch, with the real files ($0, somebody who has them)
+
+`bash docs/research/runs/pluribus_yardstick/again/measure.sh BIG.bps BIG_CARDS FOUR.bps FOUR_CARDS ["plcp:FILE?tables=DIR"]`, perhaps 20 to 30 minutes on 4 cores (a guess). Practice seeds only. Its page, `~/yardstick-measure/page.txt`, says:
+
+- **The old digits.** On a machine like ours all 8 must be the same. The rented job allows 2 of 8 to differ, only because its processor is of another kind. If fewer than 8 agree here, don't launch.
+- **The seconds a hand and the minutes of each step.** If face to face needs more than 90 minutes, the outside bot more than 35 or the weak tables more than 25, the numbers in `table.py` go down before the first counted hand, the weak tables first.
+
 ## The launch
 
 As every job of `../../lab_machine/LAUNCH.md`, with `--job docs/research/runs/pluribus_yardstick/again`. **Nothing starts before the exam has closed its candidate's word:**
