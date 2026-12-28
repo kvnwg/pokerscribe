@@ -57,7 +57,7 @@ A file that is no better passes with a chance of 0.00.
 
 - **From the fourth exam's own records:** every table wrote down its seconds. The council on `five` thinks longer than on `big-tree` (119 minutes for two of it against 108), because `five`'s tree is larger. In this exam both councils sit on that tree.
 - **$4.50 isn't enough:** the machine stops itself a quarter of an hour before the cap's money is gone, so after about 162 minutes. With **$5.00** it is about 181: twelve minutes of room.
-- **The owner's yes of 27 December, 21:05 UTC, names $4.50 for this exam** (`../../../MANAGER.md`), and at most $34 for the four runs together. **He was told of the $5.00 at 22:36 UTC on 27 December, with room to say no,** and the run is within his rule for runs of $5 and three hours. The $34 still hold: the direct test took $0.42 of its $2.00, so the four caps come to $32.92.
+- **The owner's yes of 27 December, 21:05 UTC, names $4.50 for this exam** (`../../../MANAGER.md`), and at most $34 for the four runs together. **His yes to $5.00 is of 28 December, 00:30 UTC.** The $34 still hold: the direct test took $0.42 of its $2.00, so the four caps come to $32.92.
 - **The finer cards are not the reason.** The same council on two small lab files of the same tree, one with the usual groups and one with 1,000 / 550 / 200: 126 and 120 seconds for 96 sessions at `formula`, 123 and 117 at `amateur` (four cores, 27 December). So finer cards don't make it think longer.
 - **A Spot stop in the councils' tables may still be too much.** Up to 34 minutes of play are lost then. If the time runs out, the finished tables stay in the bucket and there is no answer yet. Never raise the cap.
 

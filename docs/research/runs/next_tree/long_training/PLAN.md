@@ -1,6 +1,6 @@
 # One longer full-size training of `five`'s tree: the plan
 
-**STATE: LAUNCHED on 27 December 2026 at 22:43 UTC, on commit 01838d62f, cap $17.00** (the owner's yes of 21:05 UTC). It runs until about 05:50 UTC on 28 December. Before the launch: the lab's word on holes was **HELPS** (22:40 UTC, provisional: BR6 wins 2.99 ± 0.35 bb/100 less from the finer file with four times the practice than from the stand-in for `five`; a STOP would have been +0.63 more; [`LONG.md`](../../shared_tree/LONG.md), "Holes and finer cards"). The independent review found nothing that stops the launch and is answered (part 4). The dry run passed at 21:34 UTC with the tighter early stops, and once more on the owner's Mac. **The direct test says yes** ([`DIRECT.md`](DIRECT.md), 21:37 UTC): +0.58 ± 0.08 over `five` among strangers is what it leads us to expect, chance 0.66 in the exam.
+**STATE: LAUNCHED on 27 December 2026 at 22:43 UTC, on commit 01838d62f, cap $17.00** (the owner's yes of 21:05 UTC). It was planned until about 05:50 UTC on 28 December; finer cards cost 1.28 to 1.35 times the time a round at full size, so the manager expects its end between 07:15 and 08:00 UTC. Before the launch: the lab's word on holes was **HELPS** (22:40 UTC, provisional, -2.99 ± 0.35; its last reading at 00:40 UTC on 28 December says the same: BR6 wins 3.26 ± 0.31 bb/100 less from the finer file with four times the practice than from the stand-in for `five`; a STOP would have been +0.63 more; [`LONG.md`](../../shared_tree/LONG.md), "Holes and finer cards"). The independent review found nothing that stops the launch and is answered (part 4). The dry run passed at 21:34 UTC with the tighter early stops, and once more on the owner's Mac. **The direct test says yes** ([`DIRECT.md`](DIRECT.md), 21:37 UTC): +0.58 ± 0.08 over `five` among strangers is what it leads us to expect, chance 0.66 in the exam. After the run: the fifth exam, and after its yes the check for holes ([`holes/PLAN.md`](holes/PLAN.md)).
 
 **THE CANDIDATE (the manager's choice of 20:48 UTC): four times as long with finer cards, `four-flopturn`, cap $17.00.** It is the row in `form.json`. Twice as long, eight times and 200 groups are out.
 
@@ -102,18 +102,17 @@ So its doubling from 409 to 818 million was worth +0.09 among strangers, and the
 | What we save on | It may cost, bb/100 | Who would see it |
 | --- | --- | --- |
 | Four times and not eight | About 0: from 100 to 200 million rounds the lab gained +0.03 ± 0.08 with finer cards | The lab |
-| No direct test, if the time is short | Nothing in play: the exam judges the file. It may cost about $15 for a file that isn't adopted, if `five`'s last doubling was below about -0.1 | The exam |
 | Finer cards that nobody has seen at full size | A quarter of the lab's +0.69 ± 0.09 is taken off for it. At the learned players they won nothing (+0.03) | The exam |
 | The river stays at 200 groups | About 0: 300 there won nothing clear (`FINER_FIVE.md`) | The lab |
 | The coarser unit | 0.00 ± 0.02, three players | Measured. At six players nobody has |
 | Discounts over 32% of the rounds, the lab's over 27% | Under 0.05 (a guess) | Nobody by itself. The file's three points beside `five` show a large fault |
 | A slow run ends with nine tenths of the rounds | Under 0.15 of a doubling, so under 0.1 | `result` asks under 90% |
 | One training and no repeat | The luck of one training: about 0.14 in the lab, unknown at full size | The exam judges this one file, so luck can't pass for strength there |
-| wide-T sits in the exam, and in the lab nobody asked it about finer cards | Unknown. The lab plays it after BR6 on its own files, $0 (claude/shared-tree-1). By its rule wide-T gives at most a warning: `five` stood 131 under R+ there, and 20 more are allowed | The lab, then the exam |
-| BR6 comes after the exam, and at full size it never met finer cards | `five` passed at 4.37 of 5, so there is little room. **In the lab BR6 wins 2.99 ± 0.35 less from the finer file, and less in all six seats** (22:40 UTC, provisional). The small tree has no shared lines, so it can't say everything | The lab, then the check for holes |
+| wide-T sits in the exam | In the lab it wins +0.9 ± 1.8 more from the finer file, no warning (28 December, 01:05 UTC, four sets; 20 allowed). `five` stood 131 under R+ there | The lab, then the exam |
+| BR6 comes after the exam, and at full size it never met finer cards | `five` passed at 4.37 of 5, so there is little room. **In the lab BR6 wins 3.26 ± 0.31 less from the finer file, and less in all six seats** (28 December, 00:40 UTC, final). LBR6-wide-T, the attacker with bets of any size, wins +0.9 ± 1.8 more there, no warning (20 allowed). The small tree has no shared lines, so it can't say everything | The lab, then the check for holes |
 | No test of an attacker who plans a session | Unknown, as for `five` | Nobody. The owner knows it |
 
-**None of those with a figure reaches 2 bb/100. The last three have none, and by the rule that counts as over the line: the owner hears them with the question** (BR6's figure from the lab is here since 22:40 UTC, wide-T's not yet).
+**None of those with a figure reaches 2 bb/100. The last three have none, and by the rule that counts as over the line: the owner hears them with the question** (BR6's and wide-T's figures from the lab are here since 28 December).
 
 ### The free check
 
@@ -128,7 +127,7 @@ The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only)
 | The exam | Three strangers and `big-tree`, three weak kinds, fcpa6, wide-T | Yes |
 | The check for holes | BR6 in the file's own tree | No |
 
-**Not covered before the money is spent:** finer cards at full size; practice at full size for `five`, unless `DIRECT.md` is played first; and the bot as it plays, with the thinking on, where a better file keeps most of its lead (`../../exam/thinker/RESULTS_FIVE.md`).
+**Not covered before the money is spent:** finer cards at full size; practice after 818 million rounds with `five`'s tree (up to there `DIRECT.md` measured it); and the bot as it plays, with the thinking on, where a better file keeps most of its lead (`../../exam/thinker/RESULTS_FIVE.md`).
 
 ### The independent review
 
@@ -150,16 +149,16 @@ The lab's test (`LONG.md`: strangers, four weak kinds, fcpa6; tuning seeds only)
 | --- | --- | --- | --- |
 | 1. The rented exam: the new file alone and with the council, against `five` | c4a-highcpu-64 | about $4 | **$4.50** |
 | 2. After its yes, the check for holes: 200 groups | c4a-standard-64 | $2.43 for `five` | **$5.00** |
-| The same with finer cards | c4a-highmem-64 | about $6.20 | **$10.50,** so it gets a review too |
+| The same with finer cards, seat by seat ([`holes/PLAN.md`](holes/PLAN.md)) | c4a-standard-64 | about $6.80 | **$10.50,** so it gets a review too |
 | 3. Its own mend for very big raises | a free machine, 4 cores | 1 to 2.5 hours | $0 |
 | 4. The exam of the whole bot with the thinking, mends in on both sides | free machines, about 590 core hours | about 13 hours on 16 | $0 |
 
-- **`five` passed the check for holes at 4.37 of 5 allowed.** That is the likeliest place for a good new file to fail. In the lab finer cards with four times the practice helped there (-2.99 ± 0.35), and practice alone changed nothing (-0.08 ± 0.29). At full size nobody has measured either.
+- **`five` passed the check for holes at 4.37 of 5 allowed.** That is the likeliest place for a good new file to fail. In the lab finer cards with four times the practice helped there (-3.26 ± 0.31), and practice alone changed next to nothing (-0.32 ± 0.22, in a first look with a weak BR6). At full size nobody has measured either.
 - **The exam's kit isn't ready for this, and it has to be before step 1:** `BEST` in `tools/exam/make_config.py` is still `big-tree`. It has to become `five`, `five`'s page (`../../exam/fourth/new_file.json`) has to join the files that the exam knows, as `big-tree`'s did from `../../exam/next/`, and the exam needs a folder and judging seeds of its own from the manager. That is a change under `tools/exam` with its tests and its own dry run, $0. It can be made while the training runs.
 
 ## 6. The commands on the Mac
 
-**Only after the review and the owner's yes with the cap of $17.00.** The chosen row is committed (`form.json`: `five`, `flopturn`, `four`) and has to be on main with green checks. Stop at anything that isn't as described. The project, the bucket and the account are (as in the settings file).
+**The lab's word on holes is there: HELPS** (22:40 UTC, `../../shared_tree/LONG.md`, "Holes and finer cards"; the last reading on 28 December at 00:40 UTC says the same). The review is answered, and the owner's yes with the cap of $17.00 is recorded in `../../../MANAGER.md`. The chosen row is committed (`form.json`: `five`, `flopturn`, `four`) and has to be on main with green checks. Stop at anything that isn't as described. The project, the bucket and the account are (as in the settings file).
 
 **Rehearsed at 20:54 UTC on 27 December** on the free machine with made-up names and the real card tables: step 3, `sources` of step 4, the comparison and the launch's dry run of step 5 say what stands here. Step 2, `bucket` and the steps from 7 on need the owner's Mac.
 

@@ -1,6 +1,6 @@
 # Launch: the fifth exam, the longer-trained file against `five` (cap $5.00)
 
-`PLAN.md` says what the exam is. The manager launches it from the owner's Mac, in this order. **His yes of 27 December names $4.50 for this exam. The settings ask for $5.00 (`PLAN.md`, "Price"). He was told so at 22:36 UTC on 27 December, with room to say no, and it is within his rule for runs of $5 and three hours. The four caps still come to $32.92 of his $34.** Stop at anything unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the same time.
+`PLAN.md` says what the exam is. The manager launches it from the owner's Mac, in this order. **His yes of 27 December names $4.50 for this exam. The settings ask for $5.00 (`PLAN.md`, "Price"). He said yes to that too, on 28 December at 00:30 UTC ("ye", to "Is $5.00 OK as the limit for tonight's exam on the rented Google computer, instead of $4.50?"). The four caps come to $32.92 of his $34.** Stop at anything unexpected. Never raise `BUDGET_USD`. Nothing else of more than 8 vCPUs may run in the project at the same time.
 
 | | |
 | --- | --- |
