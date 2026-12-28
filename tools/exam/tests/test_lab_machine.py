@@ -1,4 +1,5 @@
 """The general lab job (docs/research/runs/lab_machine/): what a plan becomes, its limits, what `ready` refuses, and a small one played here. The job itself: test_steps.py."""
+import datetime
 import hashlib
 import importlib.util
 import json
@@ -79,6 +80,97 @@ def test_the_limits_of_the_owner(lab):
     assert not os.path.exists(os.path.join(lab.conf, lab.P.SETTINGS))
     lab.change(cap=4.50)
     assert "NOT ALLOWED" not in lab.price()
+
+
+@pytest.mark.parametrize("kind, spot, gb", [("c4a-highcpu-8", 0.180736, 13), ("c4a-standard-8", 0.214272, 28), ("c4a-highmem-8", 0.28135, 56)])
+def test_a_plan_may_name_a_small_machine(lab, kind, spot, gb):
+    lab.change(machine=kind, cap=0.50)
+    assert f"in all, on {kind}" in lab.price() and "NOT ALLOWED" not in lab.price() and f"must show `{kind}`, Spot" in lab.commands()
+    lab.settings(lab.conf)
+    s = lab.cloud.load(os.path.join(lab.conf, lab.P.SETTINGS), environ={}, require_file=True)
+    assert not s.problems() and (s.values["MACHINE_TYPE"], s.values["SPOT_PRICE_PER_HOUR"], s.values["TRAINER_MEMORY_GB"], s.vcpus()) == (kind, spot, gb, 8) and gb < s.machine_memory_gb()
+    assert lab.ready(lab.conf).startswith("sources match")
+    edit(lab, f"MACHINE_TYPE={kind}", "MACHINE_TYPE=c4a-highcpu-64")
+    with pytest.raises(SystemExit, match="MACHINE_TYPE"):
+        lab.ready(lab.conf)
+    # The same dollars buy more hours of a small machine, so the hours are the limit there.
+    lab.change(cap=4.0)
+    assert "3 are the most" in lab.price()
+
+
+def test_a_plan_may_name_its_own_hours_and_never_more_dollars(lab):
+    lab.change(**{"cap": 4.9, "most hours": 4})
+    assert "NOT ALLOWED" not in lab.price()
+    lab.change(cap=5.01)
+    assert "NOT ALLOWED: the cap is $5.01, and $5.00 is the most" in lab.price()
+    lab.change(**{"cap": 4.9, "most hours": 3.1})
+    assert "3.1 are the most" in lab.price()
+    for bad in (0, 25, "4"):
+        lab.change(**{"most hours": bad})
+        with pytest.raises(SystemExit, match="most hours is a number up to 24"):
+            lab.plan()
+    lab.change(**{"most hours": None, "machine": "c4a-highcpu-72"})
+    with pytest.raises(SystemExit, match="the machine is one of c4a-highcpu-64, "):
+        lab.plan()
+
+
+YES = {"dollars": 10.0, "until": "2026-12-29T00:00:00Z", "said": "his words, and where they stand"}
+OPENLY = {"seeds": [1316736, 1316737], "why": "it is the exam"}
+
+
+def test_only_an_exam_with_the_owners_yes_costs_more_and_only_until_it_ends(lab, monkeypatch):
+    at = lambda day, hour: monkeypatch.setattr(lab, "now", lambda: datetime.datetime(2026, 12, day, hour, tzinfo=datetime.timezone.utc))
+    at(28, 15)
+    lab.change(**{"cap": 10.0, "most hours": 7, "the owner's yes": YES, "may name judging seeds": OPENLY})
+    assert "NOT ALLOWED" not in lab.price()
+    lab.settings(lab.conf)
+    assert lab.ready(lab.conf).startswith("sources match")
+    at(29, 0)       # the same settings, one minute too late
+    with pytest.raises(SystemExit, match="NOT READY, don't launch: the cap is .10.00, and .5.00 is the most. The owner's yes ended at 2026-12-29T00:00:00Z"):
+        lab.ready(lab.conf)
+    at(28, 15)
+    for more, most in (({"cap": 10.01}, "$10.00"), ({"cap": 10.01, "the owner's yes": {**YES, "dollars": 50.0}}, "$10.00"), ({"cap": 8.01, "the owner's yes": {**YES, "dollars": 8.0}}, "$8.00")):
+        lab.change(**more)
+        assert f"{most} is the most" in lab.price()
+    lab.change(**{"cap": 5.01, "the owner's yes": None})
+    assert "$5.00 is the most" in lab.price()
+    for wrong in ({"the owner's yes": YES, "may name judging seeds": None}, {"the owner's yes": {**YES, "said": " "}, "may name judging seeds": OPENLY}, {"the owner's yes": {"dollars": 10.0}, "may name judging seeds": OPENLY}):
+        lab.change(**wrong)
+        with pytest.raises(SystemExit, match="the owner's yes has dollars, until and said"):
+            lab.plan()
+
+
+def test_judging_seeds_only_where_the_plan_names_them_and_sealed_ones_never(lab, monkeypatch, tmp_path):
+    at = tmp_path / "repo"
+    at.mkdir()
+    monkeypatch.setattr(lab, "ROOT", str(at))
+    names = lambda text, f="settings.json": ((at / f).write_text(text), lab.change(script="play.sh", brings=[f]))
+    (at / "play.sh").write_text("echo\n")
+    names('{"players": [1316736, 1316737]}')
+    with pytest.raises(SystemExit, match="settings.json names 1316736, 1316737: judging or sealed, and never for a lab job but an exam's own"):
+        lab.scripts(lab.plan())
+    lab.change(**{"may name judging seeds": OPENLY})
+    assert set(lab.scripts(lab.plan())) == {"play.sh", "settings.json"}
+    names('{"players": [1316736, 1,316,738]}')
+    with pytest.raises(SystemExit, match="names 1316738: judging"):
+        lab.scripts(lab.plan())
+    names('{"people": 1317861}')
+    with pytest.raises(SystemExit, match="names 1317861: judging or sealed, and never for a lab job$"):
+        lab.scripts(lab.plan())
+    for bad in ({"seeds": [], "why": "x"}, {"seeds": [1317861], "why": "x"}, {"seeds": [1316736], "why": ""}, {"seeds": [1316736]}):
+        lab.change(**{"may name judging seeds": bad})
+        with pytest.raises(SystemExit, match="one by one, and why"):
+            lab.plan()
+
+
+def test_a_step_that_goes_on_may_start_with_fewer_minutes_and_a_script_is_told_its_commit(lab):
+    p = json.loads((lab.tmp / "plan.json").read_text())
+    p["steps"][1]["starts with"] = 1
+    lab.change(steps=p["steps"], env={**p.get("env", {}), "MADE_FROM": "{made from}"})
+    steps = lab.load("steps.json")["steps"]
+    assert (steps[1]["minutes"], steps[1]["expects"], steps[0]["minutes"]) == (1, p["steps"][1]["expects"], p["steps"][0]["expects"])
+    commit, engine = steps[1]["runs"][0]["env"]["MADE_FROM"].split()
+    assert [commit, engine] == subprocess.run(["git", "rev-parse", "HEAD", "HEAD:engine"], cwd=J.ROOT, capture_output=True, text=True).stdout.split()
 
 
 @pytest.mark.parametrize("old, new, why", [
