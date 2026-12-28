@@ -2,6 +2,8 @@
 
 **Written 28 December 2026, before the first counted hand.** One rented job, about 2.4 hours and $3.60, never more than $4.50. It adopts nothing, changes no gate and switches nothing. ± is one standard error, bb/100.
 
+**Status, 13:48 UTC: ready to launch.** No counted hand has been played. It waits for one thing: the exam closes its candidate's word ("The launch", below).
+
 **Like you're five.** Pluribus is a famous poker robot that nobody can buy. So we built a robot after its published recipe and never change it: that is the yardstick. Our old thinking bot was a little worse than it when they met, and better against strangers. Now our bot has a new book and a helper that watches weak players. This job lets the two meet again, and says how much further we have come.
 
 ## Who plays
