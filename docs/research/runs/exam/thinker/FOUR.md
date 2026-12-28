@@ -1,8 +1,8 @@
 # The exam of `four-flopturn` with council, thinking and guess
 
-**Status: 28 December 2026, 16:10 UTC: ready to play, but for two things: the switch (G or GO) and the trial's seconds. The reviewer's three faults are answered. It plays on one rented machine, about 6 hours and $8.71, never above $10.00. No counted hand is played.**
+**Status: 28 December 2026, 19:50 UTC: closed, the word is G. Ready to play, but for the trial's seconds. The reviewer says that nothing stops it. It plays on one rented machine, about 6 hours and $8.71, never above $10.00. No counted hand is played.**
 
-**Like you're five.** Our best bot got a new brain file that practised four times as long and sorts cards more finely. By itself the new file already beat the old one. Now the whole bot sits the exam: new file, council, thinking, and one or two small new habits. If it beats today's best bot and breaks nothing, it can become our best bot.
+**Like you're five.** Our best bot got a new brain file that practised four times as long and sorts cards more finely. By itself the new file already beat the old one. Now the whole bot sits the exam: new file, council, thinking, and one small new habit. If it beats today's best bot and breaks nothing, it can become our best bot.
 
 ## What sits in it
 
@@ -12,7 +12,7 @@
 | Council | today's | the same |
 | Thinking | `D`'s, on every street after the flop | the same |
 | The council's guess of the others' hands on the last card | **yes** | no |
-| The rule against moves the file hardly makes rests after strange bets (`unless=odd`) | **the switch:** `GO` = yes, `G` = no. Set after step X, about 15:20 UTC | no |
+| The rule against moves the file hardly makes rests after strange bets (`unless=odd`) | no (`G`). Step X said no on 28 December, 19:39 UTC: resting costs 0.82 ± 0.12 at the weak tables and 0.32 ± 0.06 among strangers (`../../adapting/x/result.txt` on `claude/people-kind-1`) | no |
 | A mend for very big raises | no | no |
 
 **No mend on either side** (the manager, 28 December 2026), as in `five`'s exam. So `five`'s counted rows and the rented rows fit to the letter. Each file's mend is judged by its own test.
@@ -53,8 +53,8 @@ Chances in %, if the file brings +1.25 / +0.17 and the guess +0.13 at the weak t
 One c4a machine with 64 cores, Spot, plays all parts from one queue: 16 workers with 4 cores each, pieces of about 12 minutes, every finished piece in the bucket at once. `rented/plan.json` is the plan, the lab job (`../../lab_machine/`) runs it, and the manager launches it.
 
 1. **The trial** (`rented/trial/plan.json`, 8 cores, about 80 minutes, $0.34, cap $0.50): four practice sessions of every kind of part. It gives the real seconds a hand there, and shows whether its rows are the same as here.
-2. **The switch:** `python3 kit/deal_four.py close GO` (or G), one commit "FOUR'S EXAM: CLOSED, the word is ...". While it is open, `lab.py` launches nothing.
-3. **The launch**, about 15:45 UTC: `python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/exam/thinker/rented commands` prints every command.
+2. **The switch:** closed at G. While it was open, `lab.py` would have launched nothing.
+3. **The launch**, before midnight UTC. First the check for holes is read, which costs nothing: with a hole in the file this exam isn't worth its price. `python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/exam/thinker/rented commands` prints every command.
 4. **The rows** come home through the manager and are put together unread (`rented/play.py gather`). Then they are read once.
 
 **The owner's yes** is written down in the manager's record (`docs/research/MANAGER.md`, 28 December, 12:00 UTC) and quoted in the plan. It ends at midnight UTC. After that `lab.py` refuses this plan's $10.00.

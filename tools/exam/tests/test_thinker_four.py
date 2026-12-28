@@ -55,7 +55,7 @@ def test_the_sum_takes_fresh_rows_only_where_five_never_sat(cfg, monkeypatch, tm
     assert abs(whole(page, "formula") - 0.6) < 0.02
     alone = {x.split(" | ")[0][2:]: float(x.split(" | ")[2].split(" ")[0]) for x in page.splitlines() if x.startswith(("| five | -", "| small | -"))}
     assert abs(alone["five"] + 1.5) < 0.02 and abs(alone["small"] + 2.0) < 0.02
-    assert "Today's best is `five` with the council and `D`'s thinking." in page and "Try number 4 of a bot that thinks." in page and "`GO`'s thinking" in page
+    assert "Today's best is `five` with the council and `D`'s thinking." in page and "Try number 4 of a bot that thinks." in page and "`G`'s thinking" in page
     assert "FIVE's exam were" not in page and "no mend on either side" in page
     said = next(x for x in page.splitlines() if x.startswith("# The exam"))
     assert "BUT NOT TO BE ADOPTED YET: nobody has looked for hidden holes" in said and "it has no mend of its own for very big raises" in said
@@ -111,9 +111,10 @@ def test_the_bots_are_the_ones_that_the_plan_names(cfg):
     council, both, same, cut = arms("formula-1")
     D_ = K.words(cfg)["D"]["search"]
     assert "four-flopturn/strategy.bps?tables=" in council and "k200-flopturn&read=never-all-in+near-all-in+tiny-first" in council
-    assert both == "both:hands=posterior@river:" + council + "|over:" + D_ + "&unless=odd@" + "blueprint:" + council.split(":", 1)[1].split("&kinds")[0] and (same, cut) == ("same", "cut:" + council)
-    plain = K.command({**cfg, "candidate": "G"}, parts["formula-1"], 0, 4, seeds, "forks", 4)[4].split(",")
-    assert plain[1] == both.replace("&unless=odd", "") and [plain[0], *plain[2:]] == [council, same, cut]
+    assert both == "both:hands=posterior@river:" + council + "|over:" + D_ + "@blueprint:" + council.split(":", 1)[1].split("&kinds")[0] and (same, cut) == ("same", "cut:" + council)
+    assert (cfg["candidate"], cfg["open"]) == ("G", [])      # step X, 28 December 2026: the resting rule stays out (docs/research/runs/adapting/x/result.txt)
+    rests = K.command({**cfg, "candidate": "GO"}, parts["formula-1"], 0, 4, seeds, "forks", 4)[4].split(",")
+    assert rests[1].replace("&unless=odd", "") == both != rests[1] and [rests[0], *rests[2:]] == [council, same, cut]
     # Today's best is the bot of FIVE's exam to the letter.
     before = K.settings(os.path.join(T.KIT, "settings-FIVE.json"))
     five = K.command(before, K.parts(before)["formula-1"], 0, 4, seeds, "forks", 4)[4].split(",")
