@@ -12821,6 +12821,15 @@ A plan with prices for one question: what does full search (flop, turn, river, p
 - **So twice as long with finer cards looks like the best buy** (worked out afterwards, no rule): the exam's chance is 0.59 to 0.80 wherever `five` stands on this scale, four times is better only if `five` stands at the very beginning (0.92 against 0.80).
 - **No proposal by itself:** the plan for the full size (`docs/research/runs/next_tree/long_training/`) takes the worth of practice from `five`'s own younger files.
 
+## Do finer cards and more practice open a hole? No, the attacker wins less (27 and 28 Dec 2026, $0)
+
+**Question:** `five` passed BR6 with 0.63 bb/100 to spare. Does BR6 win more from a file with four times the practice and finer cards? `docs/research/runs/shared_tree/LONG.md`, "Holes and finer cards"; rule before any row, seeds 1,320,126 to 1,320,140 (`lab-holes`). The files of the entry above, small tree.
+
+- **First look (set 1, 109 and 128 million rounds, 27 Dec, 21:41 UTC): no word.** BR6 lost to all four files (-6.8 to -9.3), so it had found no hole. Rounds had been matched for each number, and in a small tree that is seven times less practice for each place met than in `five`'s check (670 states against 4,705). By the letter of the rule it would have been HELPS (-2.46 ± 0.28); not given.
+- **Second look, ten times the rounds, one seat at a time, a rule of its own before its rows (28 Dec, 00:40 UTC, five whole sets): HELPS.** BR6 wins +2.51 ± 0.10 from 200 groups after 25 million rounds and -0.75 ± 0.09 from 1,000 / 550 / 200 groups after 100 million: **-3.26 ± 0.31**, less in all six seats and all five sets. STOP was +0.63 or more.
+- **Limits:** the small tree shares no lines, `five`'s does; BR6 is as strong as in the exam, not perfect; cards and practice aren't told apart at ten times the rounds. LBR6-wide-T isn't read yet.
+- **For the next lab BR6:** match the states for each place met (`nodes_per_second` x `train_seconds` / `visited`), not the rounds for each number, and ask first whether BR6 wins at all.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
