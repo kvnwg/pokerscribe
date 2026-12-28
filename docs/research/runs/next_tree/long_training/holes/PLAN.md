@@ -1,6 +1,6 @@
 # The check for holes in the new file: BR6 in its own tree, with finer cards
 
-**STATE 28 December 2026, 01:30 UTC: THE INDEPENDENT READER FOUND NOTHING THAT STOPS THE LAUNCH, and what they asked for is repaired ("The review" below). The $0 checks and the dry run passed. Nothing is rented.**
+**STATE 28 December 2026, 01:30 UTC: THE INDEPENDENT READER FOUND NOTHING THAT STOPS THE LAUNCH, and what they asked for is repaired ("The review" below). The $0 checks and the dry run passed.** **28 December, 19:00 UTC: NOT READ YET.** It was launched at 11:17 UTC, should have ended at about 15:25 and by its cap at about 17:10 at the latest, and no branch shows its result. Step 6 below reads it, step 7 says whether anything still stands there.
 
 **LAUNCHED on 28 December 2026 at 11:17 UTC, on commit 539248d59, about 243 minutes and $7.25 expected, cap $10.50,** after the file had passed its exam ([`RESULTS.md`](../../../exam/fifth/RESULTS.md)). The owner had said yes to it on two conditions (the manager's message of 27 December, 22:47 UTC): that exam, and an independent reader, who has read it now. **His yes to BR6's practice, 14.3 billion rounds, is of 28 December, 02:31 UTC** ("yes", to "Is it OK that the robber in the hole check studies as long as last time, for the playbook's size?"). Planned were about $6.80.
 
