@@ -1,13 +1,11 @@
 # The check for holes in the new file: BR6 in its own tree, with finer cards
 
-**STATE: READ on 28 December 2026 at 19:43 UTC, once, by the manager: A HOLE, by a hair.** BR6 wins **6.24 ± 0.29** bb/100 from the new file in its own tree and 1.18 ± 0.46 from R+. That is **5.06 more, and 5 are allowed.** So by the rule below it doesn't pass, there is no second try on another seed, and the file doesn't become ours without the owner's word. (The figures as they stand on `claude/exam-thinker-1`, `runs/exam/thinker/FOUR.md`; the six seats' own rows aren't in the repository yet.)
+**STATE: READ on 28 December 2026 at 19:43 UTC, once, by the manager: A HOLE, by a hair.** BR6 wins **6.24 ± 0.29** bb/100 from the new file in its own tree and 1.18 ± 0.46 from R+. That is **5.06 more, and 5 are allowed.** So by the rule below it doesn't pass, there is no second try on another seed, and the file doesn't become ours without the owner's word. It took $4.04. All figures: [`RESULTS.md`](RESULTS.md).
 
 - **The rule stands as it was written:** the figures as they are, no errors counted. 0.06 over is over.
 - **Beside `five` it is +0.69 ± 0.62** (6.24 against 5.55). So nobody can say that it has a bigger hole than `five`, and nobody can say that it hasn't.
 - **Its true figure is rather a little higher than lower:** BR6 met each place 8% less often here, about 0.3 in the file's favour ("Time and price").
 - **The lab's word didn't carry over.** There BR6 won 3.26 ± 0.31 less from the finer file, here not less at all. The small tree has no shared lines, and this page had said that it doesn't replace the check. For the next file HELPS from that tree is no forecast of this check.
-
-**READ ONCE on 28 December 2026, 19:43 UTC: `A HOLE`, by a hair. BR6 wins 5.06 more than from R+, 5 are allowed. $4.04.** All figures: [`RESULTS.md`](RESULTS.md).
 
 **LAUNCHED on 28 December 2026 at 11:17 UTC, on commit 539248d59, about 243 minutes and $7.25 expected, cap $10.50,** after the file had passed its exam ([`RESULTS.md`](../../../exam/fifth/RESULTS.md)). The owner had said yes to it on two conditions (the manager's message of 27 December, 22:47 UTC): that exam, and an independent reader, who has read it now. **His yes to BR6's practice, 14.3 billion rounds, is of 28 December, 02:31 UTC** ("yes", to "Is it OK that the robber in the hole check studies as long as last time, for the playbook's size?"). Planned were about $6.80.
 
@@ -82,6 +80,8 @@
 ## Time and price
 
 **At full size finer cards cost far more than the small tree's 2 to 4%** (the manager, 28 December, 00:12 UTC): the training itself does 123,226 rounds a second and 116,000 after it went on, `five` did 157,291. That is 1.28 to 1.35 times the time a round. **The whole training says more** (28 December, 09:04 UTC): 3,271 million rounds in 8.16 hours are 111,300 a second, so **1.41 times** on average, and 1.46 at its slowest. The program and its page still say 1.3, 228 minutes and $6.80. Expect the row with 1.41. `five`'s BR6 trained for 76 minutes, and 1.92 times the numbers make 146.
+
+**What it really took: 122 minutes of training, 125 with the answers, and 115 GB.** That is 0.83 times `five`'s time a round, not 1.41. One seat alone goes faster a round than all six in one run, because it touches fewer places at a time (my reading, not measured). The shares of the time were 0.69, 1.38, 1.23, 0.98, 0.93 and 0.79 (button first), much nearer to the small tree than to phase 8. **For the next check: about 0.85 times `five`'s time a round, and the small tree's shares.** What follows was the plan.
 
 | Finer cards cost a round | BR6's training | The whole run | Price |
 | --- | --- | --- | --- |
