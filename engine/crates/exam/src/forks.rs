@@ -264,7 +264,7 @@ pub struct Job {
     /// A hand whose pot at the flop is smaller than this many big blinds is looked at with a chance of its pot over this, and then
     /// counts as many times more. 0: every hand. A bot that remembers sees every hand to its end and plays on in one that isn't looked at,
     /// or in which nothing can count any more because the one who sits alone has folded, by its cheaper play if it has one
-    /// ([`Remembers::rest`]). Its notes then come partly from hands played so, the one thing in here that isn't exact for it. With
+    /// ([`Remembers::rest`]); a bot without a memory that sits with it ([`Five::Bot`]) then plays the plain file. Its notes then come partly from hands played so, the one thing in here that isn't exact for it. With
     /// [`Job::side`] hands it is.
     pub whole_from: f64,
     /// The last street whose decisions are looked at. Later ones count nothing, and a bot that remembers plays them by its cheaper play
@@ -829,7 +829,9 @@ impl Job {
                 let public = PublicState::new(&state);
                 let hole = state.hole_cards(seat);
                 probs.clear();
-                match self.bot(arm, seat) {
+                // Where nothing counts any more, a bot without a memory that plays on for somebody else's notes needn't think either.
+                let idle = whole_from > 0.0 && (weight == 0.0 || !looked || state.is_folded(HERO));
+                match self.bot(arm, seat).filter(|b| !(idle && b.every(seat).is_some())) {
                     None => self.plain.action_probs(&public, hole, &mut probs),
                     Some(arm) => {
                         let from = Instant::now();

@@ -389,6 +389,17 @@ fn two_bots_against_each_other() {
     let mut noted = job(vec![arm(OTHER)], five(grudge()), false);
     noted.pairs = 40;
     agrees(&noted, 400);
+    // Small pots looked at now and then: more noise, the same mean. Nobody thinks where nothing counts any more, and who has no notes is the only one left out.
+    let small = |whole_from: f64| {
+        let new = || Box::new(Grudge { angry: false, hands: 0 }) as Box<dyn Remembers>;
+        let mut job = job(vec![Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: false }], five(arm(OTHER)), false);
+        (job.pairs, job.whole_from) = (40, whole_from);
+        let rows: Vec<Sums> = (0..150).map(|n| job.row(n).unwrap().arms[0]).collect();
+        assert!(rows.iter().all(|s| s.odd == 0));
+        (read(&rows, |s| s.ways[2]), rows.iter().map(|s| s.decisions).sum::<u64>())
+    };
+    let (((a, ea), all), ((b, eb), some)) = (small(0.0), small(20.0));
+    assert!((a - b).abs() < 4.0 * ea.hypot(eb) && some < all, "{a} ± {ea}, {b} ± {eb}, {all} and {some}");
     // The five are the play-outs' file, or neither is: the same mean.
     let free = |c| Arm { plays: Plays::Every(Arc::new(c)), same_before_flop: false };
     let with = |plain: Cards| {
