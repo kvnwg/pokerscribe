@@ -99,7 +99,7 @@
   },
   "long-tree-trained": {
    "what": "The longer full-size training of `five`'s tree with finer cards is done",
-   "happened": null
+   "happened": "2026-12-28"
   },
   "fifth-exam-read": {
    "what": "The rented exam of the file from the longer training is read",
@@ -764,27 +764,26 @@
    "name": "the-longer-training",
    "worth": "big",
    "what": "The next full-size file: `five`'s tree, four times as long, with finer card groups (1,000 / 550 / 200)",
-   "figure": "launched on 27 December, 22:43 UTC, on the owner's yes of 21:05 UTC, after the lab's word that BR6 wins less from finer cards (-2.99 ± 0.35); expected +0.58 ± 0.08 over `five` among strangers, 0.66 to pass the rented exam, about 0.48 with the check for holes; about $12, cap $17, 7 hours",
+   "figure": "done on 28 December, 07:46 UTC, 3,271 million rounds, about $14.56 of $17. Expected from the lab: +0.58 ± 0.08 over `five` among strangers, 0.66 to pass the rented exam, about 0.48 with the check for holes",
    "where": "docs/research/runs/next_tree/long_training/PLAN.md",
-   "state": "running",
-   "waits_for": [],
-   "who": "the manager: it runs until about 07:45 UTC on 28 December"
+   "state": "done",
+   "waits_for": []
   },
   {
    "name": "the-fifth-exam",
    "worth": "big",
    "what": "The rented exam of that file, alone and with the council, against `five`",
-   "figure": "about $4.30, cap $5.00, 169 minutes; its kit is ready and its small whole run passed. The new file's page is filled from the training's own record when that is done",
+   "figure": "launched on 28 December, 07:53 UTC; about $4.30, cap $5.00, 169 minutes",
    "where": "docs/research/runs/exam/fifth/LAUNCH.md",
    "state": "running",
    "waits_for": [],
-   "who": "the manager: right after the training"
+   "who": "the manager: it runs until about 10:45 UTC on 28 December"
   },
   {
    "name": "the-check-for-holes-with-finer-cards",
    "worth": "big",
    "what": "BR6 in the new file's own tree, with its finer cards, seat by seat",
-   "figure": "about $6.80, cap $10.50, 228 minutes, on the owner's yes of 27 December, 21:05 UTC, only if the file passes its exam; the independent reader found nothing that stops it (28 December, 01:23 UTC). `five` stood at 4.37 of 5 allowed. Before the launch the owner hears how long BR6 practises",
+   "figure": "about $6.80, cap $10.50, 228 minutes, on the owner's yes of 27 December, 21:05 UTC, only if the file passes its exam; the independent reader found nothing that stops it (28 December, 01:23 UTC). `five` stood at 4.37 of 5 allowed. He said yes to BR6's practice, 14.3 billion rounds, on 28 December, 02:31 UTC",
    "where": "docs/research/runs/next_tree/long_training/holes/PLAN.md",
    "state": "waiting",
    "waits_for": [
