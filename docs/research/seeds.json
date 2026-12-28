@@ -1202,7 +1202,7 @@
       "name": "adapting",
       "milestone": "later",
       "seeds": [1319241, 1319280],
-      "use": "How much opponents who learn while they play win from our best bot, big-tree with today's council (docs/research/runs/adapting/PLAN.md, $0). The learner ABR6 against five of a file: trainings 1,319,241 to 1,319,248, the evaluation's deals 1,319,249. People who turn their habits: cards 1,319,250, with habits turned from the first hand 1,319,251, over very long sessions 1,319,252, with the costliest habits 1,319,253. Practice and speed, never counted: trainings 1,319,276 to 1,319,279, cards and deals 1,319,280; the rest held. The people are the folk's tuning people of 1,317,857, for practice 1,317,858. Registered before any of them is used.",
+      "use": "How much opponents who learn while they play win from our best bot, big-tree with today's council (docs/research/runs/adapting/PLAN.md, $0). The learner ABR6 against five of a file: trainings 1,319,241 to 1,319,248, the evaluation's deals 1,319,249. People who turn their habits: cards 1,319,250, with habits turned from the first hand 1,319,251, over very long sessions 1,319,252, with the costliest habits 1,319,253. Step X, today's best bot whose rule rests after strange bets (docs/research/runs/adapting/x/README.md): cards 1,319,271, with the weak players 1,316,633 of the exam's tuning range. Practice and speed, never counted: trainings 1,319,276 to 1,319,279, cards and deals 1,319,280; the rest held. The people are the folk's tuning people of 1,317,857, for practice 1,317,858. Registered before any of them is used.",
       "registered_in": "docs/research/runs/adapting/PLAN.md",
       "date": "2026-12-26"
     },
@@ -1452,6 +1452,14 @@
       "seeds": [1320141, 1320160],
       "use": "The patch against very big raises for the file `four-flopturn` (docs/research/runs/preflop_search/README.md, part 11, $0): 1,320,141 and 142 which flops are asked for and what they are worth, 143 and 144 its training and a second one, 145 the weak tables, 146 copies, 147 and 148 the outside bot, 149 the attacker, 150 under the council, 151 to 158 the learners' trainings, 159 the hands that judge them, 160 practice.",
       "registered_in": "docs/research/runs/preflop_search/README.md",
+      "date": "2026-12-28"
+     },
+     {
+      "name": "exam-four-thinking",
+      "milestone": "later",
+      "seeds": [1320161, 1320200],
+      "use": "THE EXAM OF `four-flopturn` WITH COUNCIL, THINKING AND GUESS, judging (docs/research/runs/exam/thinker/FOUR.md, $0): the deals, one seed for each part. Its weak players are 1,316,736 (test 1) and 1,316,737 (test 2) of the range exam-judging, the next free ones. Nobody opens them before. The row beside the exam meets the folk's open people of 1,317,857 again.",
+      "registered_in": "docs/research/runs/exam/thinker/FOUR.md",
       "date": "2026-12-28"
     }
   ]

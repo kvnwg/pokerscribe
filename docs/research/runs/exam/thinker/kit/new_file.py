@@ -1,12 +1,12 @@
-"""The page of a bot that thinks on a NEW file, against today's best on another one (../FIVE.md). Standard library only.
+"""The page of a bot that thinks on a NEW file, against today's best on another one (../FIVE.md, ../FOUR.md). Standard library only.
 
     EXAM=FIVE python3 new_file.py read     # the page with the verdict, once, when every row is there. It says nothing before
     EXAM=FIVE python3 new_file.py errors   # how exact each figure is, never the figure: for the sizes, and only of a practice
 
-It plays nothing: kit.py plays, with the same EXAM=FIVE. The whole bot's lead is the sum of three pieces, each from its own rows:
+It plays nothing: kit.py plays, with the same EXAM=FIVE (or FOUR). The whole bot's lead is the sum of three pieces, each from its own rows:
     the new file against today's best file, nothing on either              the rented exam's many sessions ("rented" in the settings: its page and its raw rows)
   + what the council and the thinking add to the new file                   this exam's rows
-  - what the council and the thinking add to today's best file              D's exam (rows-D), and this exam's parts called "best-..."
+  - what the council and the thinking add to today's best file              that one's own exam (D's in FIVE's; the settings' "exam of today's best" names another), and this exam's parts called "best-..."
 What the council alone adds is measured twice at the weak tables: here, move by move, and by the rented exam, session by session. Each counts as much as the settings say ("council's own part").
 """
 import json
@@ -22,7 +22,11 @@ sys.path.insert(1, os.path.join(K.HERE, *[".."] * 6))
 from tools.exam import read as R     # noqa: E402
 
 CALLED = {"stranger": "small"}      # the rented exam's names for our tables, where they are others
-OLD = "D"                           # the exam whose rows hold what thinking adds to today's best
+
+
+def old(cfg):
+    """The exam whose rows hold what thinking adds to today's best."""
+    return cfg.get("exam of today's best", "D")
 
 
 # --- the rented exam's page ----------------------------------------------------------------------
@@ -148,14 +152,25 @@ def together(first, adds, beside, before):
     return K.Fig(first.mean + mean - was, math.sqrt(first.se ** 2 + sum(x * x for x in off) * len(off) / (len(off) - 1)))
 
 
-def old_rows():
-    """D's exam: its settings, its rows, and what is wrong with them. Its look at itself counts too: if its known bad bot wasn't refused there, its rows say nothing here either."""
-    now = os.environ.get("EXAM")
-    os.environ["EXAM"] = OLD
+def old_rows(new):
+    """The exam of today's best: its settings, its rows, and what is wrong with them. Its look at itself counts too: if its known bad bot wasn't refused there, its rows say nothing here
+    either. And it has to be the bot that is today's best here, word for word: file, reading, council, and the search of the word that the new bot is held against."""
+    now, name = os.environ.get("EXAM"), old(new)
+    os.environ["EXAM"] = name
     try:
-        cfg = K.settings(os.path.join(K.HERE, f"settings-{OLD}.json"))
+        cfg = K.settings(os.path.join(K.HERE, f"settings-{name}.json"))
         got, all_, plain = K.load(), K.parts(cfg, K.small()), {**cfg, "against": "council"}
-        figs, wrong, _ = K.measured(plain, got, all_)
+        if "rented" in cfg:         # a new file's exam itself: its attackers were counted from the plain file
+            plain["known"] = {**cfg["known"], **{t: [0.0, 0.0] for t in ("strong", "strangers", "alone", "alone strangers", "wide-t", *cfg["weak"])}}
+        figs, wrong, _ = K.measured(plain, got, all_, cfg)
+        sat, mine = (cfg["file"], cfg["files"][cfg["file"]]["sha256"]), (new["best"]["file"], new["files"][new["best"]["file"]]["sha256"])
+        word = new["against"] if new["against"] in new["best"]["words"] else None
+        if sat != mine or any(cfg[k] != new[k] for k in ("read", "strangers read", "council", "session", "pairs", "whole_from")) \
+                or word and (word not in K.words(cfg) or any(K.words(cfg)[word].get(k) != K.words(new)[word].get(k) for k in ("search", "rest", "guess", "council"))):
+            wrong.append(f"another bot sat there than the one that is today's best here ({sat[0]}, {mine[0]}, word {word})")
+        for _, rows in got.values():        # the hands one by one are most of the memory, and nobody asks for them any more
+            for r in rows.values():
+                r["each"] = [[] for _ in r["arms"]]
         if not wrong:
             said, why, _ = K.verdict(plain, figs)
             wrong = [f"it says nothing: {why[0]}"] if said == "the exam says nothing" else []
@@ -176,11 +191,14 @@ def pieces(cfg, got, all_, old, lead_of):
         less = cfg["council's own part"]["rented"][kind]
         rows = lambda g, n: g.get(n, ([], {}))[1]
         first, adds = lead_of[kind, t, part["test"]], sessions(rows(got, name), K.names_of(cfg, part), "both", "council", w, less)
+        # Five of today's best file: in an old file's exam the five there were "copies" of the bot itself. In a new file's exam they didn't sit, and fresh rows say it all.
         fresh, was = all_.get("best-" + name), name.replace(cfg["best"]["file"], "copies") if t == cfg["best"]["file"] else name
-        old_names, old_rows_ = K.names_of(old_cfg, old_parts[was]), rows(old_got, was)
+        if was not in old_parts and not fresh:
+            sys.exit(f"{name}: nobody has played what thinking adds to today's best there")
+        old_names, old_rows_ = (K.names_of(old_cfg, old_parts[was]), rows(old_got, was)) if was in old_parts else (["council", "both", "rival"], {})
 
         def over(of):
-            """What today's best file gets from the bot ``of`` there: on the same cards as the new file's, and from D's exam."""
+            """What today's best file gets from the bot ``of`` there: on the same cards as the new file's, and from its own exam."""
             here = {"council": "council", best: ("both", "rival")[words.index(best)] if best in words else "council"}[of]
             there = {"council": "council", best: "both" if best == old_cfg["candidate"] else "rival" if best in words else "council"}[of]
             beside = sessions(rows(got, "best-" + name), K.names_of(cfg, fresh), here, "council", w, less) if fresh else {}
@@ -237,14 +255,14 @@ def not_yet(cfg):
         ["it has no mend of its own for very big raises, and today's best has one"] * (K.patched(cfg) is None)
 
 
-def read(cfg, got, old, by):
+def read(cfg, got, before, by):
     """The page."""
     all_ = K.parts(cfg, K.small())
     top = ["# DRY RUN on practice seeds: no figure here means anything", ""] if K.practice() else []
-    old_cfg, old_got, old_parts, wrong = old
+    old_cfg, old_got, old_parts, wrong = before
     figs, bad, notes = K.measured({**cfg, "known": {**cfg["known"], "wide-t": [0.0, 0.0]}}, got, all_, cfg)       # he is counted from the plain file, as the rented exam's figure for him is
     missing = [k for k in cfg["later"] if not cfg[k]]
-    wrong = bad + [f"{OLD}'s exam: {w}" for w in wrong] + [f'"{k}" isn\'t in the settings yet' for k in missing]
+    wrong = bad + [f"{old(cfg)}'s exam: {w}" for w in wrong] + [f'"{k}" isn\'t in the settings yet' for k in missing]
     if wrong:
         return "\n".join(top + ["**No verdict. Nothing is read until this is right:**", "", *[f"- {w}" for w in wrong]])
     if cfg["against"] not in ("council", *cfg["best"]["words"]):
@@ -261,12 +279,12 @@ def read(cfg, got, old, by):
         word = f"passes the tables and the attackers, BUT NOT TO BE ADOPTED YET: {', and '.join(stands)}"
     lines = top + [f"# The exam of `{cfg['file']}` with today's council and `{cfg['candidate']}`'s thinking: {word}", "",
                    f"Today's best is `{best}` with the council and " + ("without search" if against == "council" else f"`{against}`'s thinking") + ".", ""]
-    lines += [*K.played_from(cfg, got), *[f"The rows of {OLD}'s exam: {x[0].lower()}{x[1:]}" if x else x for x in K.played_from(old_cfg, old_got)]]
+    lines += [*K.played_from(cfg, got), *[f"The rows of {old(cfg)}'s exam: {x[0].lower()}{x[1:]}" if x else x for x in K.played_from(old_cfg, old_got)]]
     lines += [f"Written into the settings after the first hand: \"{k}\" ({x})." for k, x in by.items()] + ([""] if by else [])
     lines += [f"Try number {len(cfg['tries before']) + 1} of a bot that thinks. Before it: {'; '.join(cfg['tries before'])}.", ""]
-    lines += [f"Every bot here has its own file's mend for very big raises. The rented rows and those of {OLD}'s exam were played without it. On `{best}` it was worth between -0.02 and +0.25 at these tables "
+    lines += [f"Every bot here has its own file's mend for very big raises. The rented rows and those of {old(cfg)}'s exam were played without it. On `{best}` it was worth between -0.02 and +0.25 at these tables "
               "(../../../council/FROZEN_BIG_RAISES.md), so the sum can be off by about that much." if K.patched(cfg) else
-              "No bot here has the mend for very big raises, which is in our best bot since 26 December 2026.", ""]
+              "No bot here has the mend for very big raises, which is in our best bot since 26 December 2026." + cfg.get("why no mend", ""), ""]
     for q, yes, why in questions:
         lines += [f"**{q}: {'yes' if yes else 'NO'}**", "", *[f"- {w}" for w in why], ""]
     lines += [*[x.replace("our best file without", "the new file without") for x in K.holes(cfg, figs)], "", *[x.replace("today's best", "the same bot without its thinking") for x in K.beside(cfg, figs)], "", "bb/100 in the same seat on the same cards, one standard error after the ±. The whole bot against today's best is a sum of three pieces: the new file against today's best file, "
@@ -319,4 +337,4 @@ if __name__ == "__main__":
     if what == "errors":
         errors(cfg, K.load())
     else:
-        print(read(cfg, K.load(), old_rows(), K.wrote(cfg)))
+        print(read(cfg, K.load(), old_rows(cfg), K.wrote(cfg)))
