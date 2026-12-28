@@ -1453,6 +1453,14 @@
       "use": "The patch against very big raises for the file `four-flopturn` (docs/research/runs/preflop_search/README.md, part 11, $0): 1,320,141 and 142 which flops are asked for and what they are worth, 143 and 144 its training and a second one, 145 the weak tables, 146 copies, 147 and 148 the outside bot, 149 the attacker, 150 under the council, 151 to 158 the learners' trainings, 159 the hands that judge them, 160 practice.",
       "registered_in": "docs/research/runs/preflop_search/README.md",
       "date": "2026-12-28"
+    },
+    {
+      "name": "finer-still",
+      "milestone": "later",
+      "seeds": [1320221, 1320260],
+      "use": "Would even finer card groups win (docs/research/runs/shared_tree/finer_still/README.md)? 1,320,221 to 228 the trainings of sets 1 to 8, 231 to 238 the cards of their games, 241 the attacker's deals, 243 and 244 the two strangers, 258 to 260 practice that never counts, the rest held.",
+      "registered_in": "docs/research/runs/shared_tree/finer_still/README.md",
+      "date": "2026-12-28"
     }
   ]
 }
