@@ -5,7 +5,7 @@
 #   bot         the outside bot's small file, straight from its download (needs 11 GB of free memory)
 #   strangers   trains `third` and `lean`, as long_practice.sh does
 #   set N       trains the three arms after 50 and 100 million rounds, plays every table and fcpa6 (set 1 to 8; 0 is a trial with PRACTICE=1)
-#   read        the page, by finer_still.py
+#   page        which sets are whole, how long everything took: no figure. The reading is finer_still.py read, once, by the rule on README.md
 # OUT: where everything goes. OUT/rows holds the results, OUT/work what a new machine makes again. T: threads.
 # The same command goes on after a stop: a table that was played isn't played again, a training that was cut begins anew, and a set with all its rows trains nothing.
 set -euo pipefail
@@ -49,7 +49,7 @@ stranger() { # name, seed, millions of rounds, the discounts' rounds: long_pract
 strangers() { stranger lean 1320243 10200000 12560000; stranger third 1320244 12000000 13500000; }
 
 set_() {
-  local n=$1 seed cards arm f w at who j="$W/jobs" files="" todo="" fly=""; seed=$((1320220 + n)) cards=$((1320230 + n)); [ "$n" != 0 ] || seed=1320258 cards=1320259
+  local n=$1 seed cards arm f w at who j="$W/jobs" files="" todo="" fly=""; seed=$((1320221 + n - 1)) cards=$((1320231 + n - 1)); [ "$n" != 0 ] || seed=1320258 cards=1320259
   [[ $n =~ ^[1-8]$ ]] || { [ "$n" = 0 ] && [ -n "${PRACTICE:-}" ]; } || { echo "a set is 1 to 8, or 0 with PRACTICE=1" >&2; exit 1; }
   [ -e "$O/whole-$n.txt" ] && return
   local who_="third lean"; [ -e "$W/b/done" ] && who_="b third lean"
@@ -83,6 +83,6 @@ set_() {
 case ${1:?} in
   build | cards | bot | strangers) "$1" ;;
   set) set_ "$2" ;;
-  read) python3 "$D/finer_still.py" read "$O" > page.part 2>&1 && mv page.part page.txt || { mv page.part page.txt; tail -3 page.txt >&2; exit 1; } ;;
+  page) python3 -I "$D/finer_still.py" count "$O" > page.part && mv page.part page.txt ;;
   *) echo "unknown: $1" >&2; exit 1 ;;
 esac

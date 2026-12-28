@@ -1,0 +1,15 @@
+{
+ "name": "finer-still-1",
+ "about": "Would even finer card groups win? Three small files with 1,000/550/200, 1,000/1,500/200 and 2,000/1,500/500 card groups, 100 million rounds each, set by set, among strangers, weak players and one attacker (README.md)",
+ "cap": 4.00, "start": 6, "disk": 60,
+ "script": "docs/research/runs/shared_tree/finer_still/finer_still.sh",
+ "brings": ["docs/research/runs/shared_tree/finer_still", "docs/research/runs/shared_tree/spec.py", "docs/research/runs/shared_tree/read.py", "docs/research/runs/shared_tree/trees.txt", "docs/research/runs/shared_tree/finer_five.txt", "docs/research/runs/outside_bot/small/get.sh", "docs/research/runs/outside_bot/small/CHANGED.txt"],
+ "files": [],
+ "env": {},
+ "keep": ["rows/*", "steps.txt", "page.txt"],
+ "page": ["steps.txt", "page.txt"],
+ "steps": [
+  {"name": "build", "about": "The trainer, the players and the card builder", "run": "build", "expects": 6, "limit": 20, "each machine": true, "if it fails": "stops the job"}
+ ],
+ "here": {"files": {}, "env": {"PRACTICE": "1"}, "slower": 4}
+}
