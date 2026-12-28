@@ -1,13 +1,13 @@
 # Would the next full-size file win with even finer card groups? A lab test on a small rented machine
 
-**STATE: being prepared, 28 December 2026. Nothing is rented, nothing counted is trained.**
+**STATE, 28 December 2026: ready to launch, not launched. Nothing is rented, nothing counted is trained.** The launch is the manager's.
 
 **Like you're five.** Our bot puts hands that are alike into one drawer. This morning's new playbook got more drawers, and it plays better for it. Would still more drawers help again? Before we buy a big training for $20 to $35, we try it on a small copy of the bot, on a small rented computer.
 
 - **The question:** would the next full-size file win enough with even finer card groups to pass an exam?
 - **The arms:** three small files, trained alike but for their drawers.
 - **The rule:** a finer file must win about **+0.46 bb/100 among strangers**, and lose nothing clear elsewhere.
-- **The price:** see "The machine". Cap $4.00.
+- **The price:** about **$2.34 for six sets in 9 and a half hours**, cap $4.00. After 8 hours four sets are whole, and a fifth 10 minutes later (estimated).
 - **What I expect:** `turn15` no, `all15` close to a toss. The curve through the lab's older points promises about +0.2 for the finer turn and +0.5 for all three streets, and +0.46 is asked. That curve is the manager's guess and no result.
 
 ## The arms
@@ -52,6 +52,50 @@ So about **+0.46** is needed, and about +0.65 without the larger exam. **What to
 
 **Shown without a rule:** the files after 50 million rounds, what each street brings (the finer turn, then the finer flop and river on top of it), and what the second 50 million bring in each arm.
 
+## The machine
+
+**c4a-highcpu-8, Spot: 8 cores, 16 GB, 60 GB of disk, $0.24 an hour with everything.** 16 GB are enough. With the real card tables a whole set took 3.3 GB here beside the files that are read from the disk (4 GB for the six, 4 for the outside bot). At 100 million rounds `flopturn` had needed 2.7 GB (`LONG.md`), `all15` should need about 5. Only the outside bot's file asks for more, 11 GB while it is made, and nothing else runs then.
+
+| Step | Expected minutes | If it fails |
+| --- | --- | --- |
+| The machine, the programs | 9 | The job is over |
+| The card tables, all built there and held against `sums.txt` | 22 | The job is over |
+| The outside bot: 57 GB of download, 4 GB kept | 40 | The sets play the other two strangers |
+| The two strangers' trainings | 6 | The job is over |
+| Sets 1 and 2, with fcpa6 | 87 each | The next set starts |
+| Sets 3 to 6 | 80 each | The next set starts |
+| The end | 4 | |
+| **All six sets** | **575 minutes, $2.34** | |
+
+- **Where the minutes come from:** this container's speeds divided by 3.2 (8 rented cores, each about 1.6 of ours). Here, with 4 cores and nothing beside it, 1.2 million rounds ran at 25,000 a second with 200 groups, 22,900 for `flopturn`, 21,600 for `turn15` and 20,500 for `all15` (after the start). The games took 25 minutes and fcpa6 8 minutes a file in `LONG.md`'s first set. Each limit is twice as long or more.
+- **Six sets don't fit into 8 hours.** Four are whole after about 6 hours 50 minutes, five after about 8 hours 10. The plan holds six, because the cap pays for them. Stopping after four is allowed by the rule and saves about $0.65.
+- **What each set is worth:** the error among strangers should be about 0.13 with four sets and 0.10 with six (from `LONG.md`'s 0.09 to 0.10 with eight).
+- **A Spot stop** costs the set that is under way and about 70 minutes to make the tables, the bot and the strangers again, together at most about $0.65. Whole sets are in the bucket. The cap leaves room for two such stops.
+- **The script plays the bot's small form, not the kit's `b`.** That one is a file of 28 GB, too large for this machine.
+
+```bash
+L=docs/research/runs/lab_machine/lab.py; J=docs/research/runs/shared_tree/finer_still
+python3 $L --job $J price        # minutes and money
+python3 $L --job $J commands     # the launch, step by step
+python3 $J/finer_still.py read ~/finer-still-1/rows/rows      # the reading, once, after the launch page's step 8
+```
+
+**The machine's own page shows no figure,** only which sets are whole and how fast it went. So looking at it isn't a reading.
+
+## Tried here ($0, 28 December, practice seeds and small sizes)
+
+| | What happened |
+| --- | --- |
+| The job from the first step to the last by `lab.py try`, small card tables, 300,000 rounds a training | All eleven steps done, six sets whole, no illegal move |
+| Stopped in the middle of set 1's second training, started again | The first training was kept, the second began anew, nothing else twice |
+| The machine and its disk gone after set 5 | Programs, tables and strangers were made again, sets 1 to 5 stayed, only set 6 was played |
+| The real card tables, a set with 20,000 deals a table | Whole, 3.3 GB of memory. The tables of `k200`, `flopturn` and the strangers have the sums of the earlier tests |
+| `settings` and `ready` with an invented owner's folder | Ready: c4a-highcpu-8, Spot, $4.00 |
+| The outside bot's step | Started by the script, the card groups came. Then the download site answered "too many requests" (429, 13:35 UTC), and the program waits and tries again by itself. **So the whole step is not yet seen here.** `get.sh` itself has made the same file on several free machines. If it fails on the rented one, the sets play the other two strangers |
+| The reader | On made-up rows it finds the known gains and gives the rule's answers (`tools/exam/tests/test_finer_still.py`) |
+
+**Not tried:** the real machine. Its cores are Arm and ours aren't. If a card table came out different there, the job would stop at once, about 30 minutes and 15 cents in.
+
 ## What it would cost at full size (on paper, nothing is proposed)
 
 In `five`'s tree with 3.27 billion rounds, by the method of [`../../next_tree/long_training/PLAN.md`](../../next_tree/long_training/PLAN.md). The first column was paid; everything else is estimated.
@@ -71,7 +115,7 @@ In `five`'s tree with 3.27 billion rounds, by the method of [`../../next_tree/lo
 | Cap to ask for, in the proportion of last time | $17.00 | about $26 | about $41 |
 
 - **`turn15` doesn't fit into the 128 GB machine and doesn't need the 512 GB one.** The middle one holds it.
-- **The time a round is the open point.** From 200 groups to `four-flopturn`'s it grew 1.28 to 1.35 times at full size, but only a tenth in the lab. The 128 hands of a deal already fall into nearly as many groups as there are hands, so it should grow less from here. Nobody has measured it. The first minutes of such a run would say it.
+- **The time a round is the open point.** In the lab `turn15` costs 6% more than `flopturn` and `all15` 11% more. From 200 groups to `four-flopturn` the lab said 9% more, and at full size it was 28 to 35%. So I take about three times the lab's figure, with room. Nobody has measured it. The first minutes of such a run would say it.
 
 **The check for holes, BR6 in the file's own tree** (the method of [`holes/PLAN.md`](../../next_tree/long_training/holes/PLAN.md): one seat at a time, 0.612 rounds for each number, a copy for every line):
 
