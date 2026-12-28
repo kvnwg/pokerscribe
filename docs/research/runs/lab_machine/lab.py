@@ -14,14 +14,18 @@
 ``plan.json``: ``name``, ``about``, ``cap`` (dollars), ``machine`` (one of MACHINES, without it the 64 cores), ``most hours`` (what the cap may buy, without it 3), ``start`` (minutes until the first step), ``disk`` (GB), ``script`` (the shell script, by its place in the repo), ``brings`` (what else of the repo it
 needs: files, or folders with all their small text files), ``files`` (names of files.json or of ../exam/after/prepare.py), ``its own files`` ({name: ``run``, ``file``, ``bytes``, ``sha256``, ``cards``}), ``env``,
 ``keep`` (patterns of paths in $OUT that are results, ``!`` before what never is), ``page`` (text files that ``result`` prints), ``steps`` and ``here``.
+``must hold``: a Python script of the repo and its words, run with ``env`` before the settings are written and once more by ``ready``: if it ends badly, nothing is launched.
+Only for an exam's own job: ``may name judging seeds`` ({``seeds``: these and no others, ``why``}; without it a job whose files name one is refused, and sealed seeds always are), and
+``the owner's yes`` ({``dollars``: up to EXAM_DOLLARS instead of MOST_DOLLARS, ``until``: after that moment it counts no more, ``said``: the words, and where they are written down}).
 A step: ``name``, ``about``, ``run`` (the script's arguments), ``expects`` (minutes: it starts only if they are left), ``limit`` (minutes: then it is ended), ``if it fails`` (goes on, or stops the job),
-and if it needs them ``each machine`` (true for a build), ``env``, ``script`` (another one), ``files`` (only these of the plan's: the outside bot's file, ``b``, is some minutes on its way, and no other step waits for it).
+and if it needs them ``starts with`` (minutes: a step that goes on where a stopped machine left off may start with fewer than it ``expects``), ``each machine`` (true for a build), ``env``, ``script`` (another one), ``files`` (only these of the plan's: the outside bot's file, ``b``, is some minutes on its way, and no other step waits for it).
 ``here``: ``files`` ({name: [file, its card tables]}, small ones on this computer; a file that isn't named is left out), ``env`` (small sizes, practice seeds), ``slower`` (how much longer a limit is here).
 
 A script finds OUT (one folder for all steps, where it writes), T (threads), the engine beside it as in the repo, cargo, and python3 with numpy. In ``env``: ``{names}/NAME.bps`` and
-``{names}/NAME.cards``, and whatever else tools/exam/steps.py fills in. It must go on after a stop: what is there already is never played again.
+``{names}/NAME.cards``, whatever else tools/exam/steps.py fills in, and ``{made from}``: the launched commit and the hash of its engine, for a script that writes them beside its rows (there is no git there). It must go on after a stop: what is there already is never played again.
 
 The machine, the stops, the uploads and the cap are tools/cloud's and tools/exam/steps.py's. Standard library only."""
+import datetime
 import hashlib
 import importlib.util
 import json
@@ -46,11 +50,12 @@ from tools.cloud import settings as cloud  # noqa: E402
 S, MC = P.S, P.MC
 MOST_DOLLARS, MOST_HOURS, MACHINE = 5.0, 3.0, "c4a-highcpu-64"      # the owner's limits for a job of this kind. A plan may name its own hours and one of the machines below, never more dollars
 LONGEST = 24.0              # hours, whatever a plan says
+EXAM_DOLLARS = 10.0         # an exam's own job, with the owner's yes to it and until that yes ends. Nothing here goes above it
 # Spot and standard dollars an hour, and the GB that programs may take. A core costs the same in every size: an eighth of the 64 cores' prices, Google's pricing pages, November 2026.
 # Beside the big machine only 8 more cores fit into the project's 72.
 MACHINES = {MACHINE: (1.445888, 2.42432, 110), "c4a-highcpu-8": (0.180736, 0.30304, 13), "c4a-standard-8": (0.214272, 0.3591, 28), "c4a-highmem-8": (0.28135, 0.47152, 56)}
-PLAN = {"name", "about", "cap", "machine", "most hours", "start", "disk", "script", "brings", "files", "its own files", "env", "keep", "page", "steps", "here"}
-STEP = {"name", "about", "run", "expects", "limit", "if it fails", "each machine", "env", "script", "files"}
+PLAN = {"name", "about", "cap", "machine", "most hours", "start", "disk", "script", "brings", "files", "its own files", "env", "keep", "page", "steps", "here", "may name judging seeds", "the owner's yes", "must hold"}
+STEP = {"name", "about", "run", "expects", "limit", "if it fails", "starts with", "each machine", "env", "script", "files"}
 TEXT, SMALL = (".py", ".sh", ".txt", ".json", ".csv"), 1e6
 SHARED = "lab"              # the one folder, and its files are after-lab--... in the bucket
 JUDGING = P.S.R.RANGES["judging"]
@@ -70,6 +75,10 @@ def plan() -> dict:
         raise SystemExit(f"plan.json: the machine is one of {', '.join(MACHINES)}")
     if not isinstance(h := p.get("most hours", MOST_HOURS), (int, float)) or not 0 < h <= LONGEST:
         raise SystemExit(f"plan.json: most hours is a number up to {LONGEST:g}")
+    if "may name judging seeds" in p and not (set(x := p["may name judging seeds"]) == {"seeds", "why"} and x["why"].strip() and x["seeds"] and all(JUDGING[0] <= n <= JUDGING[1] for n in x["seeds"])):
+        raise SystemExit("plan.json: may name judging seeds has the seeds, one by one, and why")
+    if "the owner's yes" in p and not (set(x := p["the owner's yes"]) == {"dollars", "until", "said"} and x["said"].strip() and "may name judging seeds" in p):
+        raise SystemExit("plan.json: the owner's yes has dollars, until and said, and only an exam's own job has one")
     if not all(s.get("if it fails") in ("goes on", "stops the job") for s in p["steps"]):
         raise SystemExit("plan.json: every step says if it fails: goes on, or stops the job")
     return p
@@ -83,7 +92,8 @@ def job(at: str) -> None:
 
 
 def scripts(p: dict) -> Dict[str, str]:
-    """Every file of the repo that goes along, with its sha256. None of them may name a judging or a sealed seed."""
+    """Every file of the repo that goes along, with its sha256. None of them may name a sealed seed, nor a judging one that the plan doesn't name openly."""
+    openly = set(p.get("may name judging seeds", {}).get("seeds", ()))
     out, first = {}, [p["script"], *(s["script"] for s in p["steps"] if "script" in s)]
     for x in [*first, *p.get("brings", ())]:
         top = os.path.join(ROOT, x)
@@ -94,12 +104,16 @@ def scripts(p: dict) -> Dict[str, str]:
             if f != x and not (f.endswith(TEXT) and os.path.getsize(at) < SMALL):
                 continue
             with open(at, encoding="utf-8", errors="replace") as text:
-                words = text.read() if f.endswith((".py", ".sh")) else ""
-            bad = S.sealed(words) + [n for n in re.findall(r"\d{7}", re.sub(r"(?<=\d)[,_](?=\d{3})", "", words)) if JUDGING[0] <= int(n) <= JUDGING[1]]
+                words = text.read() if f.endswith((".py", ".sh", ".json")) else ""
+            bad = S.sealed(words) + [n for n in re.findall(r"\d{7}", re.sub(r"(?<=\d)[,_](?=\d{3})", "", words)) if JUDGING[0] <= int(n) <= JUDGING[1] and int(n) not in openly]
             if bad:
-                raise SystemExit(f"{f} names {', '.join(sorted(set(bad)))}: judging or sealed, and never for a lab job")
+                raise SystemExit(f"{f} names {', '.join(sorted(set(bad)))}: judging or sealed, and never for a lab job" + (" but an exam's own, whose plan names them" if not S.sealed(words) else ""))
             out[f] = MC.sha256_of(at)
     return dict(sorted(out.items()))
+
+
+def made_from() -> str:
+    return subprocess.run(["git", "rev-parse", "HEAD", "HEAD:engine"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.replace("\n", " ").strip()
 
 
 def load(name: str, none=None) -> dict:
@@ -115,10 +129,10 @@ def load(name: str, none=None) -> dict:
     steps = []
     for s in p["steps"]:
         words = shlex.split(s["run"])
-        steps.append({"name": s["name"], "about": s["about"], "on": "yes", "expects": s["expects"], "minutes": s["expects"], "limit": s["limit"] * here.get("slower", 1), "needs": [f for f in s.get("files", p["files"]) if not here or f in here["files"]],
+        steps.append({"name": s["name"], "about": s["about"], "on": "yes", "expects": s["expects"], "minutes": s.get("starts with", s["expects"]), "limit": s["limit"] * here.get("slower", 1), "needs": [f for f in s.get("files", p["files"]) if not here or f in here["files"]],
                       "stops": s["if it fails"] == "stops the job", "each machine": bool(s.get("each machine")), "shares": SHARED, "only": p["keep"],
                       "runs": [{"to": f"said-{s['name']}.txt", "cmd": ["bash", "{repo}/" + s.get("script", p["script"]), *words],
-                                "env": {"OUT": "{out}", "T": "{threads}", **p.get("env", {}), **s.get("env", {}), **here.get("env", {})}}]})
+                                "env": {"OUT": "{out}", "T": "{threads}", **{k: v.replace("{made from}", made_from()) for k, v in {**p.get("env", {}), **s.get("env", {}), **here.get("env", {})}.items()}}}]})
     return {"about": p["about"], "start": p["start"], "files": own, "steps": steps, "repo": {"dir": ROOT if small_run else f"{MC.FILES}/{P.NAME}-repo", "files": scripts(p)}}
 
 
@@ -137,15 +151,34 @@ def hourly(values: Dict[str, str]) -> float:
     return cloud.Settings(filled, source=None).price_per_hour
 
 
+def holds() -> List[str]:
+    """What the plan's own question finds wrong."""
+    p = plan()
+    if "must hold" not in p:
+        return []
+    got = subprocess.run([sys.executable, *shlex.split(p["must hold"])], cwd=ROOT, capture_output=True, text=True, env={**os.environ, **{k: v for k, v in p.get("env", {}).items() if "{" not in v}})
+    return [] if got.returncode == 0 else [(got.stderr or got.stdout).strip()[-600:] or f"{p['must hold']} ended badly"]
+
+
+def now() -> datetime.datetime:
+    return datetime.datetime.now(datetime.timezone.utc)
+
+
+def most_dollars(p: dict) -> float:
+    yes = p.get("the owner's yes")
+    return min(EXAM_DOLLARS, yes["dollars"]) if yes and now() < datetime.datetime.fromisoformat(yes["until"].replace("Z", "+00:00")) else MOST_DOLLARS
+
+
 def limits(values: Dict[str, str]) -> List[str]:
     """What of a plan or of its settings is over a limit, in words."""
     p, hour, cap = plan(), hourly(values), float(values["BUDGET_USD"])
+    most, yes = most_dollars(p), p.get("the owner's yes")
     kind, hours = p.get("machine", MACHINE), p.get("most hours", MOST_HOURS)
     asks = p["start"] + sum(s["expects"] for s in p["steps"])
     has = 60 * cap / hour - float(values["BUDGET_MARGIN_MINUTES"])
     return [what for wrong, what in (
         (values["MACHINE_TYPE"] != kind or values["PROVISIONING"] != "SPOT", f"the machine is {kind}, Spot, and nothing else"),
-        (not 0 < cap <= MOST_DOLLARS, f"the cap is ${cap:.2f}, and ${MOST_DOLLARS:.2f} is the most"),
+        (not 0 < cap <= most, f"the cap is ${cap:.2f}, and ${most:.2f} is the most" + (f". The owner's yes ended at {yes['until']}" if yes and most == MOST_DOLLARS else "")),
         (cap / hour > hours, f"the cap buys {cap / hour:.2f} hours, and {hours:g} are the most: ${int(100 * hours * hour) / 100:.2f}"),
         (asks > has, f"the steps need {asks:g} minutes with the start, and the cap leaves {has:.0f}"),
         *((s["limit"] < s["expects"], f"{s['name']}: its limit is under what it needs") for s in p["steps"])) if wrong]
@@ -169,7 +202,7 @@ def bring(conf: str) -> str:
 
 def settings(conf: str = P.CONF) -> str:
     unknown = [n for n, f in load("steps.json")["files"].items() if n in plan()["files"] and not f["sha256"]]
-    wrong = [*limits({**P.env(P.EXAMPLE), **more()}), *(f"{n} has no sha256 yet: digest {n}" for n in unknown)]
+    wrong = [*limits({**P.env(P.EXAMPLE), **more()}), *holds(), *(f"{n} has no sha256 yet: digest {n}" for n in unknown)]
     if wrong:
         raise SystemExit("NOT ALLOWED: " + "; ".join(wrong))
     said = P.settings(conf, more(), [bring(conf)])
@@ -187,7 +220,7 @@ def ready(conf: str = P.CONF) -> str:
     wrong = [f"{k} in the settings isn't the plan's" for k in sorted({*now, *then} - mine) if now.get(k) != then.get(k)]
     if float(now["SPOT_PRICE_PER_HOUR"]) < float(then["SPOT_PRICE_PER_HOUR"]) / 2:
         wrong.append("SPOT_PRICE_PER_HOUR is less than half of what it was: the cap counts with it")
-    wrong += limits(now) if not wrong else []
+    wrong += [*limits(now), *holds()] if not wrong else []
     said = P.sources(conf)
     wrong += [] if said.startswith("sources match") else [said]
     wrong += [f"{f} beside the settings is another one" for f, sha in load("steps.json")["repo"]["files"].items() if not os.path.isfile(at := os.path.join(bring(conf), f)) or MC.sha256_of(at) != sha]
