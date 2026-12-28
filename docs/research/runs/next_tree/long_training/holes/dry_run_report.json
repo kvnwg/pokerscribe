@@ -1,0 +1,116 @@
+{
+ "threads": 4,
+ "python": "3.13.18",
+ "job": "long-tree-holes",
+ "quick": false,
+ "the step": "wrote ../../../root/holes-dry/holes/steps.json: four-flopturn, long-tree-3271000000.bps, 416,585,981 bytes, k200-flopturn, 14265462710 rounds for 23,308,017,345 numbers, seed 1316735",
+ "price": [
+  "br6: on, about 164 minutes, $6.37",
+  "the machine itself: 17 minutes before the first step, 3 after the last one, $0.78",
+  "together about 184 minutes and $7.15, cap $10.50"
+ ],
+ "commit": "c5021d948",
+ "the command": "{program:blueprint} respond --strategy {file:four-flopturn} --tables {cards:four-flopturn} --out {scratch}/answer.bps --iterations 14265462710 --linear 475515424,7132731355 --threads {threads} --seed 1316735 --value-hands 6000000 --value-seed 1316735",
+ "machine 1, stopped": {
+  "seconds": 18,
+  "br6": {
+   "seconds": 17.2,
+   "state": "stopped",
+   "tries": 0
+  }
+ },
+ "machine 2, from the beginning": {
+  "seconds": 178,
+  "br6": {
+   "seconds": 177.9,
+   "state": "done",
+   "tries": 1
+  },
+  "answer": {
+   "command": "respond",
+   "info_sets": 93794948,
+   "iterations": 14265451,
+   "linear": [
+    475515,
+    7132726
+   ],
+   "nodes_per_second": 7272828.161312301,
+   "peak_resident_bytes": 2116620288,
+   "prepare_seconds": 1.422278205,
+   "response": "/root/holes-dry/after-dry/machine-2/checkpoints/work/steps/br6/scratch/answer.bps",
+   "response_bytes": 416585935,
+   "seat": null,
+   "seed": 1320109,
+   "strategy": "/root/holes-dry/after-dry/machine-2/checkpoints/long-tree-3271000000.bps",
+   "threads": 4,
+   "train_seconds": 171.783232642,
+   "value": {
+    "bb_per_100": -20.6899825,
+    "by_seat": [
+     [
+      5.1739917966527935,
+      3.6662383544749066,
+      66802
+     ],
+     [
+      -48.812853738456965,
+      5.1802187421788926,
+      67140
+     ],
+     [
+      -92.2244500181313,
+      6.887841427877219,
+      66184
+     ],
+     [
+      3.206308161823293,
+      1.635968783745114,
+      66517
+     ],
+     [
+      5.046746778282853,
+      2.011101365681799,
+      66657
+     ],
+     [
+      3.1450824587706148,
+      2.7325160407613103,
+      66700
+     ]
+    ],
+    "hands": 400000,
+    "std_err": 1.6814071486939512
+   },
+   "visited": 9572778
+  },
+  "files": {
+   "after-br6--answer.jsonl": 848,
+   "after-br6.json": 53,
+   "after-job.json": 145
+  }
+ },
+ "page": [
+  "# The rented job long-tree-holes",
+  "",
+  "## br6: done after 3 minutes",
+  "",
+  "BR6 against four-flopturn in its own tree, exactly as the exam would have done it. It needs the machine alone.",
+  "",
+  "**No hole: BR6 wins -21.87 more from the new file than from R+, and 5 are allowed.**",
+  "",
+  "BR6 wins -20.69 ± 1.68 from the new file in its own tree, a copy for every line, +1.18 ± 0.46 from R+ in R+'s and +5.55 ± 0.54 from `five` in its own (bb/100 of play money, 14,265,451 iterations, 3 minutes, 2 GB at most). The bar is on the figures as they are, errors not counted, as in every exam.",
+  "",
+  "**But BR6 loses to it, and whoever plays the file's own moves against the file wins 0.** So BR6 has learned too little here, or something is wrong, and `No hole` can't be believed yet. The manager looks first.",
+  "",
+  "By BR6's seat, from the new file and (from `five`): the button +5.2 (+29.7), the small blind -48.8 (-13.2), the big blind -92.2 (-30.5), first to act +3.2 (+11.3), second +5.0 (+15.7), third +3.1 (+20.2).",
+  ""
+ ],
+ "machine 3, too little left under its cap": {
+  "br6": {
+   "state": "no time",
+   "tries": 0,
+   "why": "163 minutes are left under the cap, and it needs 174"
+  },
+  "the run": "done"
+ }
+}
