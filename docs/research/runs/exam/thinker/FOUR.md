@@ -1,6 +1,6 @@
 # The exam of `four-flopturn` with council, thinking and guess
 
-**Status: 28 December 2026, 13:00 UTC: the program is written and tried, the reviewer can read it. No counted hand is played.**
+**Status: 28 December 2026, 13:15 UTC: the program is written, the reviewer can read it. It plays on one rented machine, about 6 hours and $8.71, never above $10.00. No counted hand is played.**
 
 **Like you're five.** Our best bot got a new brain file that practised four times as long and sorts cards more finely. By itself the new file already beat the old one. Now the whole bot sits the exam: new file, council, thinking, and one or two small new habits. If it beats today's best bot and breaks nothing, it can become our best bot.
 
@@ -12,7 +12,7 @@
 | Council | today's | the same |
 | Thinking | `D`'s, on every street after the flop | the same |
 | The council's guess of the others' hands on the last card | **yes** | no |
-| The rule against moves the file hardly makes rests after strange bets (`unless=odd`) | **the switch:** `GO` = yes, `G` = no. Set after step X, about 17:00 UTC | no |
+| The rule against moves the file hardly makes rests after strange bets (`unless=odd`) | **the switch:** `GO` = yes, `G` = no. Set after step X, about 15:20 UTC | no |
 | A mend for very big raises | no | no |
 
 **No mend on either side** (the manager, 28 December 2026), as in `five`'s exam. So `five`'s counted rows and the rented rows fit to the letter. Each file's mend is judged by its own test.
@@ -29,14 +29,14 @@ The whole bot's lead is a sum of three pieces: **the new file's lead** (the rent
 
 ## The sizes
 
-| Hands a table and test: strong / weak (amateur twice) / other seating | Core hours | Hours on 12 machines | Chance if thinking adds as on `five` | 0.15 less | No better bot |
+| Hands a table and test: strong / weak (amateur twice) / other seating | Core hours here | Rented: hours, price | Chance if thinking adds as on `five` | 0.15 less | No better bot |
 | --- | --- | --- | --- | --- | --- |
-| 100,200 / 100,200 / 50,100 | 377 | 8.3 | 66 | 47 | 0 |
-| 150,000 / 150,000 / 50,100 | 475 | 10.3 | 80 | 64 | 0 |
-| **150,000 / 200,100 / 50,100** | **527** | **11.4** | **84** | **68** | **0** |
-| 200,100 / 200,100 / 50,100 | 573 | 12.3 | 86 | 73 | 0 |
+| 100,200 / 100,200 / 50,100 | 377 | 4.2, $6.30 | 66 | 47 | 0 |
+| 150,000 / 150,000 / 50,100 | 475 | 5.2, $7.90 | 80 | 64 | 0 |
+| **150,000 / 200,100 / 50,100** | **527** | **5.8, $8.71** | **84** | **68** | **0** |
+| 200,100 / 200,100 / 50,100 | 573 | 6.2, $9.50 | 86 | 73 | 0 |
 
-In %, if the file brings +1.25 / +0.17 and the guess +0.13 at the weak tables. Hours with 0.4 for building and the last checks (`four_sizes.py`, from the spreads of `five`'s counted rows).
+Chances in %, if the file brings +1.25 / +0.17 and the guess +0.13 at the weak tables (`four_sizes.py`, from the spreads of `five`'s counted rows). The rented hours count a core there as 1.6 of ours. The trial on 8 cores says whether that is right.
 
 **Taken: the row in bold.** What is hard is not the win among strong files. It is showing that no weak kind is 2 behind, error included.
 
@@ -45,46 +45,21 @@ In %, if the file brings +1.25 / +0.17 and the guess +0.13 at the weak tables. H
 | wide-T gets 40,000 hands (`five`: 80,000; the formal size is 22,000). Cost in play: none | His error is about 6 instead of 4, under a limit of 20 |
 | Fewer hands among strong files than `five` had (150,000 a table and test, not 200,000) | About 1 chance in 100 less |
 | No mend sits here, and today's best plays with one. `five`'s costs 0.71 at the weak tables | Each mend's own test, and then the short test "mend and thinking together" |
+| One machine plays the same sessions twice, not two machines. Both workers are the same kind of core | The trial's rows are held against rows played on another kind of machine |
 | The hole finder and the player who fools the notes haven't met this very bot | The page says "NOT TO BE ADOPTED YET" until both are in the settings |
 
-## Start
+## Start: one rented machine ([`rented/README.md`](rented/README.md))
 
-**One command a machine,** with its number and its own branch. It can be given from now on, best by 16:15 UTC:
+One c4a machine with 64 cores, Spot, plays all parts from one queue: 16 workers with 4 cores each, pieces of about 12 minutes, every finished piece in the bucket at once. `rented/plan.json` is the plan, the lab job (`../../lab_machine/`) runs it, and the manager launches it.
 
-```text
-git fetch -q origin claude/exam-thinker-1 && git show FETCH_HEAD:docs/research/runs/exam/thinker/kit/four.sh > ~/four.sh && bash ~/four.sh 3 claude/its-own-branch
-```
+1. **The trial** (`rented/trial/plan.json`, 8 cores, about 80 minutes, $0.34, cap $0.50): four practice sessions of every kind of part. It gives the real seconds a hand there, and shows whether its rows are the same as here.
+2. **The switch:** `python3 kit/deal_four.py close GO` (or G), one commit "FOUR'S EXAM: CLOSED, the word is ...". While it is open, `lab.py` launches nothing.
+3. **The launch**, about 15:45 UTC: `python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/exam/thinker/rented commands` prints every command.
+4. **The rows** come home through the manager and are put together unread (`rented/play.py gather`). Then they are read once.
 
-It builds, makes the card tables (about 12 minutes for the new ones, 20 in all on a machine that has none), waits until the exam is closed and the files are there, plays, packs every part unread, and pushes the rows to that branch, every two hours and at the end. The same command goes on after a stop. The log is `~/four-exam.txt`; its last line is "MACHINE 3: ALL DONE". The only thing the session does is keep a background wait open: `until grep -q "ALL DONE\|DONE BUT" ~/four-exam.txt; do sleep 60; done`.
+**The owner's yes** is written down in the manager's record (`docs/research/MANAGER.md`, 28 December, 12:00 UTC) and quoted in the plan. It ends at midnight UTC. After that `lab.py` refuses this plan's $10.00.
 
-**The machines start playing when I push the commit "FOUR'S EXAM: CLOSED, the word is GO" (or G).** I do that on the manager's word: `python3 kit/deal_four.py close GO`, one commit. They find it by themselves within a minute.
-
-| n | Machine | Plays | Needs | Hours |
-| --- | --- | --- | --- | ---: |
-| 1 | has the outside bot | `bot-1` 0-499, `bot-2` 0-499, `alone-bot-1` 0-166, `check-strong` 0-3333, `again-five-1` 0-15, `tiny` 180-243 | four-flopturn, five, bot | 11.3 |
-| 2 | has the outside bot | `alone-bot-2` 0-166, `five-1` 0-499, `five-2` 0-499, `fcpa6` 0-1515 | four-flopturn, five, bot | 11.3 |
-| 3 | fresh | `small-1` 0-499, `small-2` 0-499, `alone-small-1` 0-166, `fcpa6` 1516-3031 | four-flopturn, small | 11.3 |
-| 4 | fresh | `alone-small-2` 0-166, `amateur-1` 1056-1333, `amateur-2` 1056-1333, `learned-2` 528-666, `tiny` 96-179 | four-flopturn, small | 11.3 |
-| 5 | fresh | `second-1` 0-499, `second-2` 0-499, `alone-second-1` 0-166, `fcpa6` 3032-4547 | four-flopturn, second | 11.3 |
-| 6 | fresh | `alone-second-2` 0-166, `wide-t` 0-1999, `check-bad` 0-3333, `check-weak` 0-3333, `again-formula-1` 0-15 | four-flopturn, second | 11.2 |
-| 7 | fresh | `best-five-1` 0-499, `best-five-2` 0-499, `alone-five-1` 0-166, `tiny` 0-95 | four-flopturn, five | 11.3 |
-| 8 | fresh | `alone-five-2` 0-166, `best-alone-five-1` 0-166, `best-alone-five-2` 0-166, `learned-1` 528-666, `fcpa6` 4548-4999, `tiny` 244-249 | four-flopturn, five | 11.3 |
-| 9 | fresh | `amateur-1` 0-1055 | four-flopturn | 11.3 |
-| 10 | fresh | `amateur-2` 0-1055 | four-flopturn | 11.3 |
-| 11 | fresh | `formula-1` 0-666, `learned-1` 0-527 | four-flopturn | 11.3 |
-| 12 | fresh | `formula-2` 0-666, `learned-2` 0-527 | four-flopturn | 11.3 |
-
-From the start to the last row: 11.3 hours
-
-| File | Goes to | Size | On machines |
-| --- | --- | ---: | --- |
-| `four-flopturn` | `~/bots/four-flopturn/strategy.bps` | 1.28 GB | all twelve |
-| `five` | `~/bots/five/strategy.bps` | 0.75 GB | 1, 2, 7, 8 |
-| `small` | `~/bots/stranger/strategy.bps` | 0.4 GB | 3, 4 |
-| `second` | `~/bots/second/strategy.bps` | 0.42 GB (its small form) | 5, 6 |
-| the outside bot | `~/thinker-exam/B` | lies there | 1, 2: any two of exam-four-1, better-reading-1, search-road-1 |
-
-**Memory:** 3.1 GB where the new file sits alone, up to 5.3 GB where a second file of ours sits with it (measured here with `five`), 1.8 GB for the card tables. So 8 GB are enough for 3 to 12, and 4 cores each. Disk: about 6 GB. The keys come in the manager's own message to each machine, never on a page.
+**If the cap comes before the end,** free machines play what is missing, with the same engine and settings: `rented/play.py missing FOLDER` names the parts and sessions as `kit/kit.sh` takes them. `kit/four.sh` would play the whole exam on twelve free machines in 11.3 hours, if nothing can be rented (`kit/deal_four.py` prints who plays what).
 
 ## Checked before the start
 
