@@ -169,7 +169,7 @@ SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_prac
 
 ## Holes and finer cards
 
-**Written on 27 December 2026 at 21:07 UTC, before BR6 or wide-T had met one of these files.** Asked by the manager at 21:03 UTC, $0. The reader of the big training's plan found the gap: nobody ever asked whether finer cards or more practice open a hole. **ANSWER, provisional (22:40 UTC, five machines): HELPS. The robber wins 2.99 ± 0.35 bb/100 less from the finer file with four times the practice than from the stand-in for `five`, and less in every one of the six seats.** The room was +0.63 more. It is read once more when the machines have all six seats each. A first look at 21:41 UTC gave no word, because the robber was too weak (both below).
+**Written on 27 December 2026 at 21:07 UTC, before BR6 or wide-T had met one of these files.** Asked by the manager at 21:03 UTC, $0. The reader of the big training's plan found the gap: nobody ever asked whether finer cards or more practice open a hole. **ANSWER (read for the last time on 28 December 2026 at 00:40 UTC, five whole sets): HELPS. The robber wins 3.26 ± 0.31 bb/100 less from the finer file with four times the practice than from the stand-in for `five`.** +0.63 more would have been a STOP. Less in every seat and in every one of the five sets. So on the small tree finer cards and more practice together open no hole that the exam's robber finds. A first look at 21:41 UTC gave no word, because the robber was too weak (both below). **wide-T, the attacker with bets of any size, gives no WARNING:** he wins +0.9 ± 1.8 more, 20 were allowed (01:05 UTC, four sets).
 
 **Like you're five.** There is a robber who may study our bot's book for a long time and then plays only against that book. From our best bot's book he wins 5.55, and the exam allows 6.18. The next book will have more drawers and more practice. Does the robber win more from it? We ask on the small copies first, because the big one costs money.
 
@@ -223,23 +223,33 @@ SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_prac
 - **Read** as soon as all six seats are there from any machines (provisional), and once more when the sets that play have all six.
 - **The cards alone** (`k200` after 100 million) don't play again: practice alone changed nothing in the first look.
 
-**Read at 22:40 UTC, as soon as all six seats were there (sets 1, 2, 3, 5 and 6): HELPS, provisional.**
+**Read for the last time on 28 December at 00:40 UTC, sets 1, 2, 3, 5 and 6, all six seats each: HELPS.** (`results/holes_ten.txt`)
 
-| BR6 in the seat | Sets | Wins from `k200-25` | From `flopturn-100` | Less |
-| --- | --- | --- | --- | --- |
-| Button | 2, 5 | +29.87 ± 0.39 | +26.23 ± 0.36 | -3.64 ± 0.53 |
-| Small blind | 3, 6 | -25.38 ± 0.36 | -27.37 ± 0.35 | -1.99 ± 0.50 |
-| Big blind | 1, 5 | -47.05 ± 0.47 | -50.61 ± 0.45 | -3.56 ± 0.65 |
-| First to act | 2, 3 | +15.50 ± 0.30 | +12.90 ± 0.27 | -2.60 ± 0.40 |
-| Second | 1 | +18.46 ± 0.46 | +16.27 ± 0.41 | -2.19 ± 0.61 |
-| Third | 2, 6 | +23.05 ± 0.35 | +19.07 ± 0.32 | -3.98 ± 0.47 |
-| **All six** | | **+2.41 ± 0.16** | **-0.58 ± 0.15** | **-2.99 ± 0.35** |
+| BR6 in the seat | Wins from `k200-25` | From `flopturn-100` | Less |
+| --- | --- | --- | --- |
+| Button | +29.92 ± 0.25 | +25.90 ± 0.23 | -4.02 ± 0.34 |
+| Small blind | -24.89 ± 0.23 | -27.24 ± 0.22 | -2.35 ± 0.32 |
+| Big blind | -46.82 ± 0.30 | -51.20 ± 0.29 | -4.38 ± 0.41 |
+| First to act | +15.66 ± 0.19 | +13.02 ± 0.17 | -2.65 ± 0.26 |
+| Second | +18.49 ± 0.20 | +15.65 ± 0.18 | -2.84 ± 0.27 |
+| Third | +22.73 ± 0.22 | +19.38 ± 0.20 | -3.35 ± 0.30 |
+| **All six** | **+2.51 ± 0.10** | **-0.75 ± 0.09** | **-3.26 ± 0.31** |
 
+- **Set by set:** -2.78, -3.55, -3.41, -2.88, -3.69 (± 0.29 each). The trainings' luck is small: the sets alone would give an error of 0.18, the 0.31 holds my guess of 0.28.
+- **The first reading** at 22:40 UTC, as soon as every seat had come from at least one machine, said the same: -2.99 ± 0.35, HELPS (`results/holes_ten_first.txt`).
 - **This time the robber is strong enough for a word.** He wins from the stand-in, and he had 3,958 and 3,638 states for each place met, against 4,705 in `five`'s check and 4,119 in `big-tree`'s.
-- **The gap didn't close while he learned:** +0.62 after a tenth of the first look's rounds, -2.46 after all of them, -2.99 now.
-- **He still doesn't win from the finer file** (-0.58). So this is what the exam's robber would find, not all that a perfect one could. He also has more to learn against finer cards, here as in the exam.
+- **The gap didn't close while he learned:** +0.62 after a tenth of the first look's rounds, -2.46 after all of them, -3.26 now. The first two are set 1 alone.
+- **He still doesn't win from the finer file** (-0.75). So this is what the exam's robber would find, not all that a perfect one could. He also has more to learn against finer cards, here as in the exam.
+- **Cards and practice aren't told apart here.** In the first look the cards did it and practice alone nothing, with a robber who was too weak.
 
-`long_holes10.sh` plays, `long_holes.py ten` reads. Seeds as in the first look, 1,320,125 plus the set's number.
+### wide-T (read once on 28 December at 01:05 UTC, sets 1, 3, 5 and 6): no WARNING
+
+**He wins +0.9 ± 1.8 bb/100 more from `flopturn` after 100 million than from `k200` after 25 million,** 22,000 deals, the same for all. The rule asks for 20. Set by set: +2.6, +0.5, +2.4, -1.9 (± 2.7 each). He wins about 415 from both. That is far more than from a full-size file, because the small tree knows few bets, so only the difference says anything. (`results/holes_wide.txt`)
+
+- **The first look came back in all four sets:** THE FIGURE there -2.58 ± 0.18, practice alone with 200 groups -0.32 ± 0.22. BR6 lost to every file in every set, so it still gives no word.
+- **Not played to the end:** wide-T against the other two files (`k200-100`, `flopturn-25`). No rule reads them. Machines that still play them may stop.
+
+`long_holes10.sh` plays, `long_holes.py ten` reads. Seeds as in the first look, 1,320,126 for set 1 to 1,320,134 for set 9.
 
 ```
 git -C ~/long-practice fetch -q origin claude/shared-tree-1 && git -C ~/long-practice checkout -q --detach FETCH_HEAD
@@ -259,4 +269,4 @@ SET=3 setsid nohup bash ~/long-practice/docs/research/runs/shared_tree/long_hole
 
 The rows are pushed unread by the program, folder `lines/holes-3/` for set 3, on the branch checked out in `/home/user/pokerscribe`. First lines: "LAB HOLES, set 3: BR6 against all files WHOLE, unread" is what the reading needs.
 
-**Seeds:** 1,320,126 to 1,320,140, registered as `lab-holes`. BR6 in set n: 1,320,125 plus n. wide-T's deals: 1,320,135 everywhere. Trials that never count: 1,320,140.
+**Seeds:** 1,320,126 to 1,320,140, registered as `lab-holes`. BR6: 1,320,126 for set 1 to 1,320,134 for set 9. wide-T's deals: 1,320,135 everywhere. Trials that never count: 1,320,140.

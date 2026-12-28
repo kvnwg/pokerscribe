@@ -6,7 +6,7 @@
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); SET=${SET:?}; T=4; W=${W:-$HOME/long-practice-lab}; F="$W/files"; HOMEREPO=${HOMEREPO:-/home/user/pokerscribe}; BIN=${BIN:-$W/now/release}
 [[ $SET =~ ^[1-9]$ ]] || { [ "$SET" = 0 ] && [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "SET is 1 to 9 (0 with TINY=1 is a trial)"; exit 1; }
-H="$W/holes10-$SET"; O="$H/out"; mkdir -p "$O"; SEED=$((1320125 + SET)) VALUE=4000000 TIMES=10; [ -z "${TINY:-}" ] || SEED=1320140 VALUE=100000 TIMES=0.03
+H="$W/holes10-$SET"; O="$H/out"; mkdir -p "$O"; SEED=$((1320126 + SET - 1)) VALUE=4000000 TIMES=10; [ -z "${TINY:-}" ] || SEED=1320140 VALUE=100000 TIMES=0.03
 FILES=${FILES:-k200-25 flopturn-100}
 # the seats (0 the button, 1 the small blind, 2 the big blind, 3 to 5 behind it) in an order in which the machines of sets 1, 3, 5 and 6 have all six after two each
 case $SET in 3|4) SEATS=${SEATS:-1 3 2 5 0 4};; 5|7) SEATS=${SEATS:-0 2 5 1 4 3};; 6|8) SEATS=${SEATS:-5 1 0 4 3 2};; *) SEATS=${SEATS:-2 4 1 0 3 5};; esac

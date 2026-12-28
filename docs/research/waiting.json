@@ -768,7 +768,7 @@
    "where": "docs/research/runs/next_tree/long_training/PLAN.md",
    "state": "running",
    "waits_for": [],
-   "who": "the manager: it runs until about 05:50 UTC on 28 December"
+   "who": "the manager: it runs until about 07:45 UTC on 28 December"
   },
   {
    "name": "the-fifth-exam",
@@ -783,12 +783,13 @@
   {
    "name": "the-check-for-holes-with-finer-cards",
    "worth": "big",
-   "what": "BR6 in the new file's own tree, with its finer cards",
-   "figure": "cap $10.50, on the owner's yes of 27 December, 21:05 UTC, only if the file passes its exam and an independent reader has checked this step; `five` stood at 4.37 of 5 allowed",
-   "where": "docs/research/runs/next_tree/long_training/holes/ on claude/next-tree-1",
-   "state": "running",
-   "waits_for": [],
-   "who": "claude/next-tree-1 prepares it while the training runs"
+   "what": "BR6 in the new file's own tree, with its finer cards, seat by seat",
+   "figure": "about $6.80, cap $10.50, 228 minutes, on the owner's yes of 27 December, 21:05 UTC, only if the file passes its exam; the independent reader found nothing that stops it (28 December, 01:23 UTC). `five` stood at 4.37 of 5 allowed. Before the launch the owner hears how long BR6 practises",
+   "where": "docs/research/runs/next_tree/long_training/holes/PLAN.md",
+   "state": "waiting",
+   "waits_for": [
+    "fifth-exam-read"
+   ]
   },
   {
    "name": "mend-only-for-the-biggest-raises",

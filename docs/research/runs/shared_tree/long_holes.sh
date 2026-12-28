@@ -6,7 +6,7 @@
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D/../../../.." && pwd); SET=${SET:?}; T=4; W=${W:-$HOME/long-practice-lab}; K="$W/tables"; F="$W/files"; HOMEREPO=${HOMEREPO:-/home/user/pokerscribe}
 [[ $SET =~ ^[1-9]$ ]] || { [ "$SET" = 0 ] && [ -n "${TINY:-}" ] && NOPUSH=1; } || { echo "SET is 1 to 9 (0 with TINY=1 is a trial)"; exit 1; }
-H="$W/holes-$SET"; O="$H/out"; mkdir -p "$O"; SEED=$((1320125 + SET)) DEALSEED=1320135 VALUE=24000000 WIDE=22000 PART=1; [ -z "${TINY:-}" ] || SEED=1320140 DEALSEED=1320140 VALUE=100000 WIDE=50 PART=200
+H="$W/holes-$SET"; O="$H/out"; mkdir -p "$O"; SEED=$((1320126 + SET - 1)) DEALSEED=1320135 VALUE=24000000 WIDE=22000 PART=1; [ -z "${TINY:-}" ] || SEED=1320140 DEALSEED=1320140 VALUE=100000 WIDE=50 PART=200
 FILES=${FILES:-k200-25 flopturn-100 k200-100 flopturn-25}; BIN=${BIN:-$W/now/release}; R="read=never-all-in+near-all-in&map=1"
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$H/steps.txt"; }
 save() { # the headline

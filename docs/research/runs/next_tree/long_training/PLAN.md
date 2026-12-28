@@ -108,11 +108,11 @@ So its doubling from 409 to 818 million was worth +0.09 among strangers, and the
 | Discounts over 32% of the rounds, the lab's over 27% | Under 0.05 (a guess) | Nobody by itself. The file's three points beside `five` show a large fault |
 | A slow run ends with nine tenths of the rounds | Under 0.15 of a doubling, so under 0.1 | `result` asks under 90% |
 | One training and no repeat | The luck of one training: about 0.14 in the lab, unknown at full size | The exam judges this one file, so luck can't pass for strength there |
-| wide-T sits in the exam, and in the lab nobody asked it about finer cards | Unknown. The lab plays it after BR6 on its own files, $0 (claude/shared-tree-1). By its rule wide-T gives at most a warning: `five` stood 131 under R+ there, and 20 more are allowed | The lab, then the exam |
+| wide-T sits in the exam | In the lab it wins +0.9 ± 1.8 more from the finer file, no warning (28 December, 01:05 UTC, four sets; 20 allowed). `five` stood 131 under R+ there | The lab, then the exam |
 | BR6 comes after the exam, and at full size it never met finer cards | `five` passed at 4.37 of 5, so there is little room. **In the lab BR6 wins 3.26 ± 0.31 less from the finer file, and less in all six seats** (28 December, 00:40 UTC, final). LBR6-wide-T, the attacker with bets of any size, wins +0.9 ± 1.8 more there, no warning (20 allowed). The small tree has no shared lines, so it can't say everything | The lab, then the check for holes |
 | No test of an attacker who plans a session | Unknown, as for `five` | Nobody. The owner knows it |
 
-**None of those with a figure reaches 2 bb/100. The last three have none, and by the rule that counts as over the line: the owner hears them with the question** (BR6's figure from the lab is here since 22:40 UTC, wide-T's not yet).
+**None of those with a figure reaches 2 bb/100. The last three have none, and by the rule that counts as over the line: the owner hears them with the question** (BR6's and wide-T's figures from the lab are here since 28 December).
 
 ### The free check
 
