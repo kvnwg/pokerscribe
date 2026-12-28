@@ -1,8 +1,8 @@
 {
  "about": "The exam of the bot that is `four-flopturn` (a new file: `five`'s tree, four times the practice, 1,000 / 550 / 200 card groups), today's council, D's thinking and the council's guess on the last card, against today's best bot, `five` with council and D (../FOUR.md). FIVE's exam once more, one file further, by the same rules and limits. new_file.py reads it. The lines under \"later\" go in before the one reading.",
- "open": ["the candidate's word: G or GO"],
+ "open": [],
  "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
- "candidate": "GO",
+ "candidate": "G",
  "best": {"about": "Today's best stands on another file. What thinking adds to it comes from its own exam (\"exam of today's best\"), and from fresh rows (\"best-...\") only where nobody has played it: at the table with five of `five`. \"hands\": a table and test.", "file": "five", "words": ["D"], "hands": {"strong": {"five": 150000}, "weak": 0, "alone": {"five": 50000}}, "seconds": {"strong": 0.33, "alone": 0.9}},
  "exam of today's best": "FIVE",
  "council's own part": {"about": "What today's council alone adds to a file, the thinking left out. These rows measure it move by move, the rented exam session by session (chips). \"rented\": how much of it is taken from the rented exam's rows, the rest from these. At the strong tables it hardly ever moves, and move by move that is known almost without luck. At the weak ones both are about as exact, so half of each (../FIVE.md, ../FOUR.md).", "rented": {"strong": 0, "weak": 0.5, "alone": 0}},
