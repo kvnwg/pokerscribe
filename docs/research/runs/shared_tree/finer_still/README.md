@@ -68,6 +68,7 @@ So about **+0.46** is needed, and about +0.65 without the larger exam. **What to
 | **All six sets** | **575 minutes, $2.34** | |
 
 - **Where the minutes come from:** this container's speeds divided by 3.2 (8 rented cores, each about 1.6 of ours). Here, with 4 cores and nothing beside it, 1.2 million rounds ran at 25,000 a second with 200 groups, 22,900 for `flopturn`, 21,600 for `turn15` and 20,500 for `all15` (after the start). The games took 25 minutes and fcpa6 8 minutes a file in `LONG.md`'s first set. Each limit is twice as long or more.
+- **Open question to the manager (13:37 UTC): six sets in 9 and a half hours, or stop after 8 hours with four?** Without an answer the plan plays six.
 - **Six sets don't fit into 8 hours.** Four are whole after about 6 hours 50 minutes, five after about 8 hours 10. The plan holds six, because the cap pays for them. Stopping after four is allowed by the rule and saves about $0.65.
 - **What each set is worth:** the error among strangers should be about 0.13 with four sets and 0.10 with six (from `LONG.md`'s 0.09 to 0.10 with eight).
 - **A Spot stop** costs the set that is under way and about 70 minutes to make the tables, the bot and the strangers again, together at most about $0.65. Whole sets are in the bucket. The cap leaves room for two such stops.
