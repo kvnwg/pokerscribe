@@ -1461,6 +1461,14 @@
       "use": "THE EXAM OF `four-flopturn` WITH COUNCIL, THINKING AND GUESS, judging (docs/research/runs/exam/thinker/FOUR.md, $0): the deals, one seed for each part. Its weak players are 1,316,736 (test 1) and 1,316,737 (test 2) of the range exam-judging, the next free ones. Nobody opens them before. The row beside the exam meets the folk's open people of 1,317,857 again.",
       "registered_in": "docs/research/runs/exam/thinker/FOUR.md",
       "date": "2026-12-28"
-    }
+    },
+     {
+      "name": "yardstick-again",
+      "milestone": "later",
+      "seeds": [1320201, 1320220],
+      "use": "Our new whole bot beside the yardstick, a bot by Pluribus's published recipe (docs/research/runs/pluribus_yardstick/again/PLAN.md, one rented job): one seed for each row, as PLAN.md there lists them; the last five are practice and never counted. Nobody opens a counted row before the one reading.",
+      "registered_in": "docs/research/runs/pluribus_yardstick/again/PLAN.md",
+      "date": "2026-12-28"
+     }
   ]
 }
