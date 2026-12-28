@@ -1,6 +1,6 @@
 # The exam of `four-flopturn` with council, thinking and guess
 
-**Status: 28 December 2026, 13:15 UTC: the program is written, the reviewer can read it. It plays on one rented machine, about 6 hours and $8.71, never above $10.00. No counted hand is played.**
+**Status: 28 December 2026, 14:10 UTC: ready to play, but for three things: the switch (G or GO), the reviewer's word and the trial's seconds. It plays on one rented machine, about 6 hours and $8.71, never above $10.00. No counted hand is played.**
 
 **Like you're five.** Our best bot got a new brain file that practised four times as long and sorts cards more finely. By itself the new file already beat the old one. Now the whole bot sits the exam: new file, council, thinking, and one or two small new habits. If it beats today's best bot and breaks nothing, it can become our best bot.
 
@@ -63,6 +63,8 @@ One c4a machine with 64 cores, Spot, plays all parts from one queue: 16 workers 
 
 ## Checked before the start
 
+- **The job in miniature, here, on practice seeds:** all 21 parts that need only our own two files. It was stopped after three pieces, lost everything but what would be in the bucket, and went on with the rest. Every row is the same to the last digit as the kit's own, and so are the sessions played twice. Not tried here: the two strangers and the outside bot. The trial on 8 cores does that.
+- **The switch's other place (G)** and the counted way of playing were tried, too, on practice seeds.
 - **Today's engine plays `five` as it did in its exam:** 22 counted sessions of seven kinds once more, every row the same to the last digit but the clocks.
 - **`five`'s page** comes out of the changed program the same to the letter.
 - **A second program** (`results/FOUR/second.py`), written before a hand is played, comes to the same figures on made-up rows.

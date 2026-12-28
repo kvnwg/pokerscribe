@@ -3,7 +3,7 @@ file and plays it. Here is only who plays which piece when. Nothing here looks i
 
     play.py build                     # the engine's programs, as kit.sh builds them
     play.py play PART[:MINUTES] ..    # these parts, in this order, in pieces of so many minutes of a free machine's cores (without a number, MINUTES). ``*`` for all parts that aren't named
-    play.py closed                    # before a launch: is anything of the exam's settings still open? Then it ends badly, and lab.py launches nothing
+    play.py closed                    # before a launch: is anything of the exam's settings still open, or the engine another than ENGINE? Then it ends badly, and lab.py launches nothing
     play.py times                     # what times.txt says about each part's speed: seconds, never a result
     play.py missing FROM              # at home: which sessions of which parts aren't in FROM, for the free machines (SHARE=40-79 kit.sh)
     play.py gather FROM TO            # at home: the pieces' archives in FROM as one archive a part in TO, the form in which free machines hand in theirs
@@ -189,12 +189,14 @@ def play(kit, cfg, words):
     kit.say("ALL PLAYED" + (" BUT FOR WHAT WAS LEFT OUT" if out else ""))
 
 
-def closed(cfg):
+def closed(kit, cfg):
     """The kit refuses every counted hand while something is open. It is asked here, before a machine is paid for."""
     if cfg.get("open"):
         sys.exit(f"the exam isn't closed: {', '.join(cfg['open'])}. python3 docs/research/runs/exam/thinker/kit/deal_four.py close GO (or G), then commit")
     if not cfg["judging"]:
         sys.exit("the exam has no judging seeds yet")
+    if (tried := os.environ.get("ENGINE")) and (now := kit.git("rev-parse", "HEAD:engine")) != tried:
+        sys.exit(f"this checkout's engine is {now[:12]}, and the one that was tried, and that played today's best exactly as in its own exam, is {tried[:12]}: launch from the commit on the exam's page")
     return f"closed: the candidate is {cfg['candidate']}, judging seeds from {cfg['judging']['deals']}"
 
 
@@ -270,7 +272,7 @@ if __name__ == "__main__":
     elif what[:1] == ["play"] and what[1:]:
         play(K, K.settings(), what[1:])
     elif what == ["closed"]:
-        print(closed(K.settings()))
+        print(closed(K, K.settings()))
     elif what == ["times"]:
         print(times(K))
     elif what[:1] == ["missing"] and len(what) == 2:

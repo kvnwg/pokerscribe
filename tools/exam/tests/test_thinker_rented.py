@@ -190,10 +190,17 @@ def test_the_plans_ask_for_what_the_exam_needs(plan, practice, monkeypatch):
         assert rest["run"] == next(s for s in p["steps"] if s["name"] == "play")["run"] and rest["env"] == {"WITHOUT": "bot"}
 
 
-def test_nothing_is_launched_while_the_switch_is_open():
+def test_nothing_is_launched_while_the_switch_is_open_or_with_an_engine_nobody_tried(monkeypatch):
+    now = types.SimpleNamespace(git=lambda *_: "a" * 40)
+    monkeypatch.delenv("ENGINE", raising=False)
     with pytest.raises(SystemExit, match="isn't closed: G or GO"):
-        R.closed({"open": ["G or GO"], "judging": {"deals": 1}, "candidate": "GO"})
-    assert "the candidate is G," in R.closed({"open": [], "judging": {"deals": 1}, "candidate": "G"})
+        R.closed(now, {"open": ["G or GO"], "judging": {"deals": 1}, "candidate": "GO"})
+    for _ in range(2):      # without ENGINE, and with the right one
+        assert "the candidate is G," in R.closed(now, {"open": [], "judging": {"deals": 1}, "candidate": "G"})
+        monkeypatch.setenv("ENGINE", "a" * 40)
+    monkeypatch.setenv("ENGINE", "b" * 40)
+    with pytest.raises(SystemExit, match="engine is aaaaaaaaaaaa, and the one that was tried"):
+        R.closed(now, {"open": [], "judging": {"deals": 1}, "candidate": "G"})
 
 
 def test_the_kit_is_told_its_commit_only_where_there_is_no_git(tmp_path, monkeypatch):

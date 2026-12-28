@@ -12,7 +12,7 @@
   "four-flopturn": {"run": "long-tree-1", "file": "small-long-tree-3271000000.bps", "bytes": 1277286044, "sha256": "8fe20b00999dd0235ad81a3c37d8e41f8563e5831efa97cd3089cbf72e9b6ac1", "cards": "k200-flopturn"},
   "five-small": {"run": "one-tree-1", "file": "small-one-tree-817750000.bps", "bytes": 749941327, "sha256": "8853ca444a6bdbfa706f3cd0fdb15a483031cd77f7fab29582faca110f606c1d", "cards": "k200"}
  },
- "env": {"EXAM": "FOUR", "MADE_FROM": "{made from}", "NAMES": "{names}", "EACH": "4", "MINUTES": "20"},
+ "env": {"EXAM": "FOUR", "MADE_FROM": "{made from}", "ENGINE": "27abf4261ae6b971c896c4f4a7514b68ca5cc553", "NAMES": "{names}", "EACH": "4", "MINUTES": "20"},
  "keep": ["rows/*.tar.xz", "steps.txt", "times.txt"],
  "page": ["steps.txt", "said-play.txt", "said-rest.txt"],
  "steps": [
