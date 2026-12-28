@@ -37,3 +37,5 @@
 2026-12-28T18:20:11Z amateur: sessions 896 to 923
 2026-12-28T18:34:21Z amateur: sessions 924 to 951
 2026-12-28T18:49:50Z amateur: sessions 952 to 979
+2026-12-28T19:02:14Z amateur: sessions 980 to 999
+2026-12-28T19:11:57Z ALL DONE
