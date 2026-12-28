@@ -7,3 +7,6 @@
 2026-12-27T23:47:29Z set 6, the holes
 2026-12-28T00:19:04Z wide-T against k200-25 done
 2026-12-28T00:45:54Z wide-T against flopturn-100 done
+2026-12-28T01:13:30Z wide-T against k200-100 done
+2026-12-28T01:44:11Z wide-T against flopturn-25 done
+2026-12-28T01:44:11Z set 6, the holes: finished
