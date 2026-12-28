@@ -4,7 +4,7 @@ What the new bot wins more than today's best is a sum of three pieces, each meas
   the new file against `five`, nothing on either        the fifth rented exam (its page's errors)
 + what council, guess and thinking add to the new file  this exam's fresh rows
 - what council and thinking add to `five`               `five`'s own exam, read on 27 December, and fresh rows at the table with five of `five`, which didn't sit there
-The spreads are those of `five`'s counted rows, session by session (kit/rows-FIVE, or the constants below, which came from them).
+The spreads are those of `five`'s counted rows, session by session (kit/rows-FIVE).
 """
 import math
 import os
@@ -13,8 +13,6 @@ import sys
 
 STRONG, WEAK = ("five", "small", "second", "bot"), ("formula", "amateur", "learned")
 STRANGERS = STRONG[1:]
-# bb/100 of one session of 300 hands: the bot with council and thinking less half of the council's own part at the weak tables, and the thinking alone. From `five`'s rows.
-SPREAD = {"five": (14.6, 14.6), "small": (13.6, 13.6), "second": (13.9, 13.9), "bot": (17.0, 17.0), "formula": (0, 0), "amateur": (0, 0), "learned": (0, 0), "alone": (0, 0)}
 OLD = {"small": 667, "second": 667, "bot": 667, "formula": 500, "amateur": 1000, "learned": 500, "alone": 167}       # `five`'s sessions a table and test
 FILE = {"five": 0.33, "small": 0.36, "second": 0.36, "bot": 0.325, "formula": 0.30, "amateur": 0.345, "learned": 0.33, "alone": 0.35}      # the fifth exam's errors, one table and test
 COUNCIL = {"formula": 0.67, "amateur": 0.79, "learned": 0.67}        # what the council adds to one file more than to the other there, one table and test; half of it is taken
@@ -22,7 +20,7 @@ SECONDS = {"five": 0.33, "small": 0.33, "second": 0.33, "bot": 0.33, "formula": 
 
 
 def spreads():
-    """From the rows, where they lie."""
+    """bb/100 of one session of 300 hands, from `five`'s rows: the bot with council and thinking less half of the council's own part at the weak tables, and the thinking alone."""
     sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "results", "FIVE"))
     import second as S
     rows, out = S.open_rows(os.path.join(os.path.dirname(os.path.abspath(__file__)), "kit", "rows-FIVE"))[0], {}
@@ -72,16 +70,16 @@ def chance(n, spread, file, guess, less, trials=6000, seed=5):
 def core_hours(n):
     s = lambda k, t: n[k] * 300 * SECONDS[t]
     tables = 2 * (sum(s("strong", t) for t in STRONG) + s("weak", "formula") + 2 * s("weak", "amateur") + s("weak", "learned") + 4 * s("alone", "alone") + s("best five", "five") + s("best alone", "alone"))
-    return tables / 3600 + 100_000 * 0.45 / 3600 + n["wide-t"] * 20 * 2.15 / 3600 + 3 * 3334 * 300 * 0.003 / 3600 + 250 * 300 * 0.5 / 3600
+    return tables / 3600 + 100_000 * 0.48 / 3600 + n["wide-t"] * 20 * 2.6 / 3600 + 3 * 3334 * 300 * 0.003 / 3600 + 250 * 300 * 0.5 / 3600
 
 
 if __name__ == "__main__":
     spread = spreads()
     print("Spread of a session, bb/100 (whole bot, thinking alone):", spread)
-    size = lambda s, w, a, b, c, t=2000: {"strong": s, "weak": w, "alone": a, "best five": b, "best alone": c, "wide-t": t}
-    cases = [("+1.25 / +0.17, thinking as on `five`", (1.25, 0.17), 0.13, 0.0), ("0.15 less", (1.25, 0.17), 0.13, 0.15), ("no better", (0.0, 0.0), 0.0, 0.0), ("thinking adds 1 less", (1.25, 0.17), 0.13, 1.0)]
-    print("| Hands a table and test: strong / weak (amateur twice) / other seating | Core hours | 12 machines | " + " | ".join(c[0] for c in cases) + " | Errors: strong, one test; formula, amateur, learned, both |\n" + "| --- " * (4 + len(cases)) + "|")
-    for n in (size(167, 167, 84, 167, 84), size(167, 250, 167, 334, 167), size(250, 334, 167, 334, 167), size(334, 334, 167, 334, 167), size(334, 500, 167, 500, 167), size(500, 500, 167, 667, 167), size(667, 667, 167, 667, 167)):
+    size = lambda s, w, b, a=167, c=167, t=2000: {"strong": s, "weak": w, "alone": a, "best five": b, "best alone": c, "wide-t": t}
+    cases = [("Chance if thinking adds as on `five`", (1.25, 0.17), 0.13, 0.0), ("0.15 less", (1.25, 0.17), 0.13, 0.15), ("No better bot", (0.0, 0.0), 0.0, 0.0)]
+    print("| Hands a table and test: strong / weak (amateur twice) / other seating | Core hours | Hours on 12 machines | " + " | ".join(c[0] for c in cases) + " | Errors: strong, one test; formula, amateur, learned, both |\n" + "| --- " * (4 + len(cases)) + "|")
+    for n in (size(334, 334, 334), size(500, 500, 500), size(500, 667, 500), size(667, 667, 667)):
         e = errors(n, spread)
         strong, weak = math.sqrt(sum(e[t][0] ** 2 for t in STRONG)) / 4, [e[t][0] / math.sqrt(2) for t in WEAK]
-        print(f"| {n['strong'] * 300:,} / {n['weak'] * 300:,} / {n['alone'] * 300:,} | {core_hours(n):.0f} | {core_hours(n) / 48 + 0.6:.1f} | " + " | ".join(f"{chance(n, spread, *c[1:]):.0f}" for c in cases) + f" | {strong:.2f}; " + ", ".join(f"{w:.2f}" for w in weak) + " |")
+        print(f"| {n['strong'] * 300:,} / {n['weak'] * 300:,} / {n['alone'] * 300:,} | {core_hours(n):.0f} | {core_hours(n) / 48 + 0.4:.1f} | " + " | ".join(f"{chance(n, spread, *c[1:]):.0f}" for c in cases) + f" | {strong:.2f}; " + ", ".join(f"{w:.2f}" for w in weak) + " |")
