@@ -404,6 +404,7 @@ python3 read.py curve DIR      # DIR: this folder's curve.tar.xz, unpacked
 python3 read.py thinks DIR     # the file that thinks, the same folder
 python3 read.py learned DIR    # step U: who learned from a bot that thinks, the same folder
 python3 read.py settings DIR   # step V: which setting of the thinking gives the tiny bettor more
+python3 read.py rests DIR      # step W: today's best bot with that rule, with the rule resting after odd raises, without it
 python3 read.py people CSV...  # the people's rows, people.tar.xz
 python3 read.py weak DIR       # the weak kinds of steps P and Q, weak-p and weak-q in people.tar.xz
 ```

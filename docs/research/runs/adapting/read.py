@@ -5,6 +5,7 @@
     python3 read.py thinks DIR            the same learners against five of the file that thinks and five of the file as it is (step I, thinks/*.csv)
     python3 read.py learned DIR           step U: who has learned from a bot that thinks, beside the ten-million learner as it was before (learned/*.csv, runs/thinker-*/purse.jsonl)
     python3 read.py settings DIR          step V: which setting of the thinking gives the tiny bettor more (settings/ARM-FIRST.csv)
+    python3 read.py rests DIR             step W: today's best bot with the rule against rare moves, with the rule resting after odd raises, without it (rests/ARM-FIRST.csv)
     python3 read.py people CSV [CSV ...]  what the bot wins from people who learn, by hands at the table (rows of folk's example `adapting`)
     python3 read.py weak DIR              step P: the arms at the weak kinds, beside the first arm on the same cards (KIND.jsonl of folk's example `arms`)
 
@@ -141,6 +142,24 @@ def settings(folder):
         print("                 " + ", ".join(f"{name} {show(x)}" + (" (over 2.5 errors)" if part == "learner" and mean(x) > 2.5 * error(x) else "") for name, x in more.items()))
 
 
+def rests(folder):
+    """Step W. What the learner wins from today's best bot (rule), from it with unless=odd (odd), from it without the rule (none). The words are the plan's, at 2.5 errors."""
+    won = defaultdict(dict)
+    for path in sorted(Path(folder).glob("rests/*.csv")):
+        arm = path.stem.split("-")[0]
+        for r in csv.DictReader(open(path, newline="")):
+            assert r["illegal"] == "0" and int(r["session"]) not in won[arm], f"{path}: session {r['session']}"
+            won[arm][int(r["session"])] = {k: float(v) for k, v in r.items() if k not in ("session", "illegal")}
+    s = sorted(won["rule"])
+    assert len(won) == 3 and all(sorted(x) == s for x in won.values()), "not the same sessions"
+    print(f"{len(s)} sessions")
+    for part in ("learner", "before_flop", "checked_down", "flop", "turn", "river"):
+        x = {arm: [won[arm][i][part] for i in s] for arm in ("rule", "odd", "none")}
+        less = {f"the rule costs (rule less {arm})" if arm == "none" else f"resting mends (rule less {arm})": [a - b for a, b in zip(x["rule"], x[arm])] for arm in ("none", "odd")}
+        print(f"    {part:12} " + ", ".join(f"{arm} {show(v)}" for arm, v in x.items()))
+        print("                 " + ", ".join(f"{name} {show(v)}" + (" (over 2.5 errors)" if part == "learner" and mean(v) > 2.5 * error(v) else "") for name, v in less.items()))
+
+
 def people(paths):
     won, levels, illegal = defaultdict(dict), defaultdict(list), 0
     for path in paths:
@@ -213,4 +232,4 @@ def weak(folder):
 
 
 if __name__ == "__main__":
-    {"curve": lambda a: curve(a[0]), "whole": lambda a: whole(a[0]), "thinks": lambda a: thinks(a[0]), "learned": lambda a: learned(a[0]), "settings": lambda a: settings(a[0]), "people": people, "weak": lambda a: weak(a[0])}[sys.argv[1]](sys.argv[2:])
+    {"curve": lambda a: curve(a[0]), "whole": lambda a: whole(a[0]), "thinks": lambda a: thinks(a[0]), "learned": lambda a: learned(a[0]), "settings": lambda a: settings(a[0]), "rests": lambda a: rests(a[0]), "people": people, "weak": lambda a: weak(a[0])}[sys.argv[1]](sys.argv[2:])
