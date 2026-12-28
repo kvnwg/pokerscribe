@@ -1,0 +1,13 @@
+100 sessions
+    learner      neither  -400.8 ± 30.3, tiny-first  -419.5 ± 30.2, known  +105.8 ± 36.3, both  -256.1 ± 31.3
+                 both less neither  +144.8 ± 27.9 (over 2.5 errors), tiny-first's main effect  -190.3 ± 12.6, known's main effect  +335.0 ± 27.0 (over 2.5 errors)
+    before_flop  neither  +179.6 ±  8.6, tiny-first  +179.6 ±  8.6, known  +179.6 ±  8.6, both  +179.6 ±  8.6
+                 both less neither    +0.0 ±  0.0, tiny-first's main effect    +0.0 ±  0.0, known's main effect    +0.0 ±  0.0
+    checked_down neither  -331.6 ± 12.5, tiny-first  -331.6 ± 12.5, known  -331.6 ± 12.5, both  -331.6 ± 12.5
+                 both less neither    +0.0 ±  0.0, tiny-first's main effect    +0.0 ±  0.0, known's main effect    +0.0 ±  0.0
+    flop         neither  -137.9 ± 14.6, tiny-first  -149.9 ± 14.3, known  +131.7 ± 20.0, both   +14.5 ± 17.5
+                 both less neither  +152.4 ± 17.4, tiny-first's main effect   -64.6 ±  5.7, known's main effect  +217.0 ± 16.9
+    turn         neither   -71.7 ± 15.1, tiny-first   -74.6 ± 15.3, known   +64.2 ± 19.5, both   -97.2 ± 17.2
+                 both less neither   -25.5 ± 17.1, tiny-first's main effect   -82.1 ±  9.3, known's main effect   +56.6 ± 16.4
+    river        neither   -39.2 ± 10.2, tiny-first   -43.0 ± 10.6, known   +61.9 ± 13.3, both   -21.4 ± 12.8
+                 both less neither   +17.8 ± 14.6, tiny-first's main effect   -43.6 ±  6.7, known's main effect   +61.4 ± 12.8
