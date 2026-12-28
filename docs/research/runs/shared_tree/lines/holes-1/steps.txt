@@ -4,3 +4,5 @@
 2026-12-27T21:31:46Z BR6 against k200-100 done, 108691413 rounds
 2026-12-27T21:41:00Z BR6 against flopturn-25 done, 128052451 rounds
 2026-12-28T00:01:45Z set 1, the holes
+2026-12-28T00:35:35Z wide-T against k200-25 done
+2026-12-28T01:04:44Z wide-T against flopturn-100 done
