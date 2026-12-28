@@ -141,8 +141,10 @@ def play(kit, cfg, words):
         if p in todo - of_bot:
             try:
                 kit.begin(cfg, [p], bins)
-            except kit.Waits as e:      # a file that isn't there or isn't the right one: whoever needs it isn't played, and the others are
+            except (Exception, SystemExit) as e:    # noqa: BLE001  a file that isn't there or isn't the right one: whoever needs it isn't played, and the others are
                 bad[p] = what_went_wrong(e)
+    if todo and len(bad) == len(todo - of_bot) > 0:
+        sys.exit(f"NOTHING PLAYED: {next(iter(bad.values()))}")      # what is wrong for all of them is wrong for the outside bot's parts too
     q = Queue([x for x in pieces if x["part"] not in bad], bool(todo & of_bot), workers)
     q.failed, q.why = [x for x in pieces if x["part"] in bad], [f"{p}: {why}" for p, why in bad.items()]
 
@@ -206,7 +208,9 @@ def note(kit, **what):
 
 def times(kit):
     """Each part's speed. ``core seconds a hand``: the worker's cores for as long as it had them, the start of the program too, so that hands times this is what the machine is paid for."""
-    with open(os.path.join(kit.work(), "times.txt"), encoding="utf-8") as f:
+    if not os.path.exists(at := os.path.join(kit.work(), "times.txt")):
+        return "nothing was played yet"
+    with open(at, encoding="utf-8") as f:
         got = [json.loads(x) for x in f if x.strip()]
     lines = ["part | pieces | hands | minutes a piece | core seconds a hand | of them busy | GB at most"]
     for p in dict.fromkeys(x["part"] for x in got):
