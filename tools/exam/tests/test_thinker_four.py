@@ -25,7 +25,7 @@ def cfg(monkeypatch):
     return {**K.settings(), **dict.fromkeys(K.BESIDE), "br6 in its own tree": {"holds": True, "said": "It wins 1 less than from R+."}, "rented": RENTED}
 
 
-def exam(cfg, monkeypatch, tmp_path, adds=2.0, best=2.0, old=2.0, lead=1.0):
+def exam(cfg, monkeypatch, tmp_path, adds=2.0, best=2.0, old=2.0, lead=1.0, asked=None):
     """The whole page. ``adds``: what thinking adds on the new file, ``best``: to five of `five` in the fresh rows, ``old``: to `five` elsewhere, in its own exam's rows."""
     swap = lambda x: x.replace("five", "four-flopturn").replace("big-tree", "five")
     monkeypatch.setattr(F, "STRONG", STRONG)
@@ -39,6 +39,8 @@ def exam(cfg, monkeypatch, tmp_path, adds=2.0, best=2.0, old=2.0, lead=1.0):
     cfg, got = T.rows(cfg, {"strong": adds, "weak": 0.5, "alone": -adds, "best-five": best, "best-alone-five": -best})
     before = K.settings(os.path.join(T.KIT, "settings-FIVE.json"))
     before, old_got = T.rows(before, {"strong": old, "weak": 0.5, "alone": -old, "rival": 9.0})
+    if asked is not None:
+        asked.append(({k: x[1] for k, x in got.items()}, {k: x[1] for k, x in old_got.items()}, {k: x for k, x in rows.items() if "names" in x}))
     return N.read(cfg, got, (before, old_got, K.parts(before), []), {})
 
 
@@ -57,6 +59,25 @@ def test_the_sum_takes_fresh_rows_only_where_five_never_sat(cfg, monkeypatch, tm
     assert "FIVE's exam were" not in page and "no mend on either side" in page
     said = next(x for x in page.splitlines() if x.startswith("# The exam"))
     assert "BUT NOT TO BE ADOPTED YET: nobody has looked for hidden holes" in said and "it has no mend of its own for very big raises" in said
+
+
+def test_the_second_program_comes_to_the_same_figures(cfg, monkeypatch, tmp_path):
+    """results/FOUR/second.py shares nothing with the kit but the rules."""
+    spec = T.importlib.util.spec_from_file_location("second_of_four", os.path.join(T.J.ROOT, "docs/research/runs/exam/thinker/results/FOUR/second.py"))
+    second = T.importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(second)
+    asked = []
+    page = exam(cfg, monkeypatch, tmp_path, adds=2.0, best=1.5, old=1.0, asked=asked)
+    new, old, rows = asked[0]
+    got = second.S.pool(second.cells(new, old, rows), "whole")
+    for name, of in (("five", "five"), ("small", "small (stranger)"), ("bot", "bot (stranger)"), ("formula", "formula"), ("learned", "learned"), ("all strong files", "All strong files"), ("all weak tables", "All weak tables")):
+        mean, se = (float(x) for x in row(page, of)[6].strip("* ").split(" ± "))
+        assert abs(got[name][0] - mean) < 0.006 and abs(got[name][1] / se - 1) < 0.25, (name, got[name], mean, se)
+    won = {"strong players": "the strong files", "weaker players": "the weak tables"}
+    third = page.split("**3. The whole bot against today's best: yes**")[1].split("**")[0]
+    assert second.S.limits(got) == ([w for k, w in won.items() if f"- a clear win against {k}, in both tests" in third], []) and "a clear win" in third
+    parts = K.parts(cfg)
+    assert second.SESSIONS == {n: p["sessions"] for n, p in parts.items() if p["kind"] != "beside" and "again" not in p}
 
 
 def test_no_lead_is_no_win(cfg, monkeypatch, tmp_path):

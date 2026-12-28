@@ -1,0 +1,28 @@
+{
+ "name": "exam-four",
+ "about": "THE EXAM of the whole new bot (../FOUR.md): four-flopturn with the council, its guess and the thinking, against today's best bot. All parts, one queue of small pieces for 16 workers with 4 cores each",
+ "cap": 10.00, "most hours": 6.6, "start": 8, "disk": 120,
+ "script": "docs/research/runs/exam/thinker/rented/play.sh",
+ "brings": ["docs/research/runs/exam/thinker/rented/play.py", "docs/research/runs/exam/thinker/kit/kit.py", "docs/research/runs/exam/thinker/kit/settings-FOUR.json", "docs/research/runs/exam/thinker/kit/small_forms.json"],
+ "may name judging seeds": {"seeds": [1316736, 1316737], "why": "This job is the exam, and it plays them: the two rooms of weak players that are registered for it (docs/research/seeds.json, exam-four-thinking), with the deals from 1,320,161. No other job may"},
+ "the owner's yes": {"dollars": 10.00, "until": "2026-12-29T00:00:00Z", "said": "28 December 2026, 12:00 UTC: everythings approved, all runs less than 100 dollars for the next 12 hours. As the manager wrote it down, for this very job and its cap, in docs/research/MANAGER.md; the worker who wrote this plan has it from there"},
+ "must hold": "docs/research/runs/exam/thinker/rented/play.py closed",
+ "files": ["four-flopturn", "five-small", "stranger", "second", "b"],
+ "its own files": {
+  "four-flopturn": {"run": "long-tree-1", "file": "small-long-tree-3271000000.bps", "bytes": 1277286044, "sha256": "8fe20b00999dd0235ad81a3c37d8e41f8563e5831efa97cd3089cbf72e9b6ac1", "cards": "k200-flopturn"},
+  "five-small": {"run": "one-tree-1", "file": "small-one-tree-817750000.bps", "bytes": 749941327, "sha256": "8853ca444a6bdbfa706f3cd0fdb15a483031cd77f7fab29582faca110f606c1d", "cards": "k200"}
+ },
+ "env": {"EXAM": "FOUR", "MADE_FROM": "{made from}", "NAMES": "{names}", "EACH": "4", "MINUTES": "20"},
+ "keep": ["rows/*.tar.xz", "steps.txt", "times.txt"],
+ "page": ["steps.txt", "said-play.txt", "said-rest.txt"],
+ "steps": [
+  {"name": "build", "about": "The engine's programs, as the kit builds them", "run": "build", "files": [], "expects": 3, "limit": 15, "each machine": true, "if it fails": "stops the job"},
+  {"name": "play", "about": "Every part. First what a free machine could hardly play afterwards, because it needs a file that few have, last what decides nothing", "run": "play second-1 second-2 alone-second-1 alone-second-2 small-1 small-2 alone-small-1 alone-small-2 bot-1 bot-2 alone-bot-1 alone-bot-2 best-five-1 best-five-2 best-alone-five-1 best-alone-five-2 five-1 five-2 alone-five-1 alone-five-2 fcpa6 wide-t formula-1 formula-2 learned-1 learned-2 amateur-1 amateur-2 check-bad:10 check-strong:10 check-weak:10 tiny:10 again-five-1:10 again-formula-1:10", "env": {"BOT": "{file:b}", "BOT_CARDS": "{cards:b}"}, "expects": 330, "limit": 390, "starts with": 15, "if it fails": "goes on"},
+  {"name": "rest", "about": "Only if the step before failed, for example because the outside bot's file didn't come: everything that is missing and doesn't need that file", "run": "play second-1 second-2 alone-second-1 alone-second-2 small-1 small-2 alone-small-1 alone-small-2 bot-1 bot-2 alone-bot-1 alone-bot-2 best-five-1 best-five-2 best-alone-five-1 best-alone-five-2 five-1 five-2 alone-five-1 alone-five-2 fcpa6 wide-t formula-1 formula-2 learned-1 learned-2 amateur-1 amateur-2 check-bad:10 check-strong:10 check-weak:10 tiny:10 again-five-1:10 again-formula-1:10", "env": {"WITHOUT": "bot"}, "files": ["four-flopturn", "five-small", "stranger", "second"], "expects": 1, "limit": 390, "if it fails": "goes on"}
+ ],
+ "here": {
+  "files": {"four-flopturn": ["~/bots/four-flopturn/strategy.bps", "~/thinker-exam/cards/k200-flopturn"], "five-small": ["~/bots/five/strategy.bps", "~/thinker-exam/cards/k200"]},
+  "env": {"PRACTICE": "1", "SMALL": "1", "BOT": "", "BOT_CARDS": "", "WITHOUT": "small second bot"},
+  "slower": 3
+ }
+}
