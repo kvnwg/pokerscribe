@@ -112,6 +112,10 @@
   "resting-rule-read": {
    "what": "Step X is read: does resting the rule against rare moves after strange bets cost anything at ordinary tables?",
    "happened": null
+  },
+  "patch-for-four-read": {
+   "what": "The patch of `four-flopturn` against very big raises is made and read",
+   "happened": null
   }
  },
  "items": [
@@ -317,6 +321,16 @@
    ]
   },
   {
+   "name": "the-patch-for-four-flopturn",
+   "worth": "big",
+   "what": "The new file's own patch against very big raises, by part 8's maker and rule. For `five` it cut what a learner of a million hands wins from 115 ± 8 to 31 ± 13",
+   "figure": "about 5 hours on one machine, $0; read once, with everything played",
+   "where": "docs/research/runs/preflop_search/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "the manager's own machine since 28 December, 11:25 UTC"
+  },
+  {
    "name": "the-next-version",
    "worth": "big",
    "what": "The next version of our best bot in one exam: the file `four-flopturn` with its own mend for very big raises, the council's guess on the last card, and the resting rule if step X says yes",
@@ -325,7 +339,8 @@
    "state": "waiting",
    "waits_for": [
     "finer-holes-read",
-    "resting-rule-read"
+    "resting-rule-read",
+    "patch-for-four-read"
    ]
   },
   {
