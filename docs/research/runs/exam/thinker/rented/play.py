@@ -5,6 +5,7 @@ file and plays it. Here is only who plays which piece when. Nothing here looks i
     play.py play PART[:MINUTES] ..    # these parts, in this order, in pieces of so many minutes of a free machine's cores (without a number, MINUTES). ``*`` for all parts that aren't named
     play.py closed                    # before a launch: is anything of the exam's settings still open? Then it ends badly, and lab.py launches nothing
     play.py times                     # what times.txt says about each part's speed: seconds, never a result
+    play.py missing FROM              # at home: which sessions of which parts aren't in FROM, for the free machines (SHARE=40-79 kit.sh)
     play.py gather FROM TO            # at home: the pieces' archives in FROM as one archive a part in TO, the form in which free machines hand in theirs
 
 OUT: the job's folder. T: the machine's cores. EACH: cores a worker. NAMES: the folder with the job's files as NAME.bps and NAME.cards. BOT, BOT_CARDS: the outside bot's file as it comes from the
@@ -215,6 +216,22 @@ def times(kit):
     return "\n".join(lines)
 
 
+def missing(kit, cfg, from_):
+    """What isn't there, by the archives' names and what lies in them. Nobody looks into a row."""
+    out = []
+    for p, x in kit.parts(cfg, kit.small()).items():
+        have, left = set(), []
+        for f in glob.glob(os.path.join(from_, f"{p}.from-*.tar.xz")):
+            with tarfile.open(f) as tar:
+                for a, n in (map(int, m[len(p) + 1:-len(".jsonl")].split("-")) for m in tar.getnames() if m.endswith(".jsonl")):
+                    have |= set(range(a, a + n))
+        for i in range(x["sessions"]):
+            if i not in have:
+                left[-1:] = [[left[-1][0], i]] if left and left[-1][1] == i - 1 else [*left[-1:], [i, i]]
+        out += [f'PART="{p}" SHARE={a}-{b}' for a, b in left]
+    return "\n".join(out) or "nothing is missing"
+
+
 def gather(kit, from_, to):
     """One archive a part, unread. Every piece keeps its own time of finishing, and all pieces of a part must have been played by the same thing."""
     os.makedirs(to, exist_ok=True)
@@ -252,6 +269,8 @@ if __name__ == "__main__":
         print(closed(K.settings()))
     elif what == ["times"]:
         print(times(K))
+    elif what[:1] == ["missing"] and len(what) == 2:
+        print(missing(K, K.settings(), what[1]))
     elif what[:1] == ["gather"] and len(what) == 3:
         gather(K, *what[1:])
     else:

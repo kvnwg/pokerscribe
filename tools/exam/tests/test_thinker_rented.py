@@ -106,6 +106,15 @@ def test_only_what_is_missing_is_played_after_a_stop(kit):
     assert sorted(x for x in kit.order if x != "small") == [("bot-1", 2), ("five-1", 0), ("small-1", 4)] and there(kit) == ALL
 
 
+def test_what_is_missing_is_told_as_the_free_machines_take_it(kit, tmp_path):
+    R.play(kit, {}, ["*"])
+    assert R.missing(kit, {}, str(tmp_path / "rows")) == "nothing is missing"
+    for a in (0, 4, 6):
+        os.remove(R.archive_of(kit, "five-1", a))
+    os.remove(R.archive_of(kit, "tiny", 0))
+    assert R.missing(kit, {}, str(tmp_path / "rows")).split("\n") == ['PART="five-1" SHARE=0-1', 'PART="five-1" SHARE=4-7', 'PART="tiny" SHARE=0-1']
+
+
 def test_the_same_sessions_go_to_another_worker_the_second_time(kit):
     kit.slow = 0.01
     for _ in range(10):
@@ -155,3 +164,45 @@ def test_the_pieces_are_put_together_at_home_and_never_of_two_makings(kit, tmp_p
     R.put_away(kit, "five-1", 4, 2)
     with pytest.raises(SystemExit, match="Nothing is mixed"):
         R.gather(kit, tmp_path / "rows", tmp_path / "home")
+
+
+@pytest.mark.parametrize("plan, practice", [("plan.json", False), (os.path.join("trial", "plan.json"), True)])
+def test_the_plans_ask_for_what_the_exam_needs(plan, practice, monkeypatch):
+    """Every part of the settings, every file with the settings' checksum, and practice seeds in the trial and in every try at home."""
+    monkeypatch.setenv("EXAM", "FOUR")
+    monkeypatch.delenv("SETTINGS", raising=False)
+    K = module("kit_of_the_plans", AT, "kit", "kit.py")
+    with open(os.path.join(AT, "rented", plan), encoding="utf-8") as f:
+        p = json.load(f)
+    cfg = K.settings()
+    asked = [w.split(":")[0] for s in p["steps"] if s["name"] in ("play", "bot") for w in s["run"].split()[1:]]
+    assert len(asked) == len(set(asked)) and set(asked) <= set(K.parts(cfg))
+    assert {n: x["sha256"] for n, x in p["its own files"].items()} == {R.CALLED[n]: cfg["files"][n]["sha256"] for n in ("four-flopturn", "five")}
+    assert {n: x["cards"] for n, x in p["its own files"].items()} == {R.CALLED[n]: cfg["files"][n]["cards"] for n in ("four-flopturn", "five")}
+    assert p["may name judging seeds"]["seeds"] == cfg["judging"]["players"] and p["here"]["env"].get("PRACTICE", p["env"].get("PRACTICE")) == "1"
+    assert p["env"]["EXAM"] == "FOUR" and p["env"]["MADE_FROM"] == "{made from}"
+    if practice:
+        assert p["env"]["PRACTICE"] == "1" and p["cap"] <= 0.5
+        assert {K.parts(cfg)[x]["kind"] for x in asked} == {x["kind"] for x in K.parts(cfg).values()}
+    else:
+        assert set(asked) == set(K.parts(cfg)) and "PRACTICE" not in p["env"] and p["cap"] == p["the owner's yes"]["dollars"] == 10.0
+        rest = next(s for s in p["steps"] if s["name"] == "rest")
+        assert rest["run"] == next(s for s in p["steps"] if s["name"] == "play")["run"] and rest["env"] == {"WITHOUT": "bot"}
+
+
+def test_nothing_is_launched_while_the_switch_is_open():
+    with pytest.raises(SystemExit, match="isn't closed: G or GO"):
+        R.closed({"open": ["G or GO"], "judging": {"deals": 1}, "candidate": "GO"})
+    assert "the candidate is G," in R.closed({"open": [], "judging": {"deals": 1}, "candidate": "G"})
+
+
+def test_the_kit_is_told_its_commit_only_where_there_is_no_git(tmp_path, monkeypatch):
+    K = module("kit_without_git", AT, "kit", "kit.py")
+    monkeypatch.setenv("MADE_FROM", "a" * 40 + " " + "b" * 40)
+    with pytest.raises(SystemExit, match="for a machine without git"):
+        K.made_from()
+    monkeypatch.setattr(K, "ROOT", str(tmp_path))
+    assert K.commit() == "a" * 40 and K.made_by({"x": 1})["engine"] == "b" * 40
+    monkeypatch.setenv("MADE_FROM", "a" * 40)
+    with pytest.raises(SystemExit, match="both whole"):
+        K.made_from()
