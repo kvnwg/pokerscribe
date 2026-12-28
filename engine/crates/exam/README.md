@@ -397,6 +397,7 @@ It isn't a part of the exam. `docs/research/runs/exam/thinker/holes/README.md` h
 | 1,316,626 to 1,316,628 | The dry run of the first real exam (`exam/first/`): test 1, test 2, the attackers |
 | 1,316,629, 1,316,630 | BR6 at several lengths on the small files (`exam/br6_length/`) |
 | 1,316,631 to 1,316,633 | The small whole run with today's best and the fixed file different: test 1, test 2, the attackers |
+| 1,316,633 again | The weak players of step X, a rule that rests after strange bets (`docs/research/runs/adapting/x/README.md`), sessions 400,000 and up. The attackers above met no weak player |
 | 1,316,634 | Its known reading |
 | 1,316,635 to 1,316,637 | The outside bot's file as a version (`exam/outside/`), small and whole: test 1, test 2, the attackers |
 | 1,316,638 | A first try at the time that river search takes in bigger pots, stopped early (`exam/outside/`) |

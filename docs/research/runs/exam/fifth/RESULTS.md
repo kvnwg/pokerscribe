@@ -63,4 +63,4 @@ Over the fixed file it wins 17.63 ± 0.30 more at the weak tables (20.23, 21.13 
 
 **It did better than expected.** The lab and the direct test had led us to expect +0.58 ± 0.08 among strangers and a chance of 0.66.
 
-The reader's whole page and the raw results lie on the owner's Mac and in the run's storage. They follow here in a later pull request.
+The reader's whole page: [`results/reading.txt`](results/reading.txt). The raw results lie on the owner's Mac and in the run's storage and follow here in a later pull request.
