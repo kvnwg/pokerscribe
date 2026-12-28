@@ -22,3 +22,6 @@
 2026-12-28T14:29:53Z amateur: sessions 1476 to 1503
 2026-12-28T14:46:20Z amateur: sessions 1504 to 1531
 2026-12-28T15:01:36Z amateur: sessions 1532 to 1559
+2026-12-28T15:18:58Z amateur: sessions 1560 to 1587
+2026-12-28T15:37:03Z amateur: sessions 1588 to 1615
+2026-12-28T15:52:09Z amateur: sessions 1616 to 1643
