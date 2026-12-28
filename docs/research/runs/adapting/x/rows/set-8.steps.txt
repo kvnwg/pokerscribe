@@ -4,3 +4,7 @@
 2026-12-28T10:01:37Z card tables k200-second: /root/five-exam-rows/cards/k200-second
 2026-12-28T10:01:37Z build the programs (minutes the first time, nothing the next)
 2026-12-28T10:03:45Z everything is here
+2026-12-28T10:03:49Z second: sessions 0 to 35
+2026-12-28T10:19:38Z second: sessions 36 to 71
+2026-12-28T10:36:00Z second: sessions 72 to 107
+2026-12-28T10:51:49Z second: sessions 108 to 143
