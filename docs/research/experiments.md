@@ -13646,6 +13646,21 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **More than expected:** the lab and the direct test had said +0.58 ± 0.08.
 - **Its check for holes runs since 11:17 UTC** (BR6 in its own tree, seat by seat, cap $10.50). Our best bot changes only after that check, the exam of the whole new bot with its thinking, and the owner's word.
 
+## 28 December 2026: the check for holes of `four-flopturn`: A HOLE, by a hair
+
+**Page:** `docs/research/runs/next_tree/long_training/holes/RESULTS.md`, plan `PLAN.md` there. Run `long-tree-holes`, commit 539248d59, $4.04 of $10.50. Read once at 19:43 UTC.
+
+- **BR6 wins 6.24 ± 0.29 bb/100 from the new file in its own tree, 5.06 more than from R+; 5 are allowed.** The figures count as they are, without errors, and there is no second try. `five` stood at 4.37, `big-tree` at 0.48.
+- **By the rule the file doesn't become ours without the owner's word.** He was asked at 19:45 UTC whether it sits the exam of the whole new bot all the same.
+- **No single seat stands out:** BR6 wins 0.7 to 1.5 more than from `five` in four seats and the same in two.
+
+## 28 December 2026: resting the rule against rare moves after strange bets (step X): no
+
+**Page:** `docs/research/runs/adapting/x/README.md`. $0, eight free machines, seeds of `opponents-who-adapt`. Read once at 19:39 UTC.
+
+- **`unless=odd` loses 0.32 ± 0.06 bb/100 among the three strangers and 0.82 ± 0.12 at the three weak kinds** (`amateur` -3.28 ± 0.22, `learned` -0.24 ± 0.15, `formula` +1.06 ± 0.22) against today's best bot. Both groups had to be over -0.30 with 2.5 errors, so `known=0.01` stays as it is and the next version's word is `G`.
+- **All of the damage is on the turn and the river.** On the flop alone resting wins 0.57 ± 0.06 at the weak kinds and costs 0.04 ± 0.01 among strangers. Seen afterwards in the same rows, so it is an idea for fresh cards and no result.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

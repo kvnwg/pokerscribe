@@ -1,8 +1,34 @@
 # Step X: what does it cost to rest the rule after strange bets? ($0)
 
-**READY TO START, 28 December 2026, 08:42 UTC, on 8 machines. STEP W SAYS YES (read at 09:57 UTC): against the ten-million learner the rule costs today's best bot 91 ± 26 bb/100, and resting brings back 90 ± 26 ([`../README.md`](../README.md#letting-the-rule-rest-after-strange-bets-mends-all-of-it)). So nothing stands in the way of a start any more.** No counted hand has been played. Everything on this page was written before the first one.
+**ANSWER (read once, 28 December 2026, 19:39 UTC, $0): NO. `unless=odd` stays out, the rule stays as it is.** The manager was told at once: "STEP X: G".
 
 **Like you're five.** When our bot thinks, it has a rule: never make a move that its big book hardly ever makes. That rule helps against ordinary weak players. It hurts when somebody bets strange sizes, because then the book itself is lost. The new form keeps the rule until somebody else bets a strange size, and lets it go for the rest of that hand. Here we ask what that costs against the players the rule was bought for.
+
+## What came out
+
+What `known=0.01&unless=odd` wins more than today's `known=0.01`, bb/100, ± by session ([`result.txt`](result.txt)). The last three columns say on which street, worked out after the reading:
+
+| Table | Hands | **New less old** | Flop | Turn | River |
+| --- | --- | --- | --- | --- | --- |
+| `small` | 60,000 | -0.17 ± 0.07 | -0.01 ± 0.01 | -0.02 ± 0.04 | -0.15 ± 0.05 |
+| `second` | 60,000 | -0.30 ± 0.09 | -0.08 ± 0.02 | -0.11 ± 0.04 | -0.11 ± 0.05 |
+| the outside bot | 345,000 | -0.50 ± 0.15 | -0.04 ± 0.03 | +0.02 ± 0.10 | -0.48 ± 0.10 |
+| **The strangers together** | | **-0.32 ± 0.06** | -0.04 ± 0.01 | -0.04 ± 0.04 | -0.25 ± 0.04 |
+| `formula` | 303,000 | +1.06 ± 0.22 | +1.42 ± 0.14 | +0.30 ± 0.14 | -0.66 ± 0.12 |
+| `amateur` | 510,000 | **-3.28 ± 0.22** | -0.18 ± 0.05 | -1.17 ± 0.16 | -1.93 ± 0.13 |
+| `learned` | 551,700 | -0.24 ± 0.15 | +0.48 ± 0.07 | +0.25 ± 0.11 | -0.97 ± 0.08 |
+| **The weak kinds together** | | **-0.82 ± 0.12** | +0.57 ± 0.06 | -0.21 ± 0.08 | -1.19 ± 0.06 |
+| Folk, `still` (shown only) | 120,000 | -0.95 ± 0.38 | +0.16 ± 0.11 | -0.15 ± 0.21 | -0.96 ± 0.31 |
+| Folk, `tiny` (shown only) | 36,000 | -5.35 ± 1.72 | +0.10 ± 0.35 | -0.16 ± 0.67 | -5.28 ± 1.55 |
+
+- **By the rule:** both groups had to be over -0.30 with 2.5 errors. At worst they are -0.48 (strangers) and -1.11 (weak kinds). `amateur` breaks its own limit of -1.0 too, at worst -3.83.
+- **So the rule against rare moves earns its place even after strange bets,** above all on the river, at every one of the eight tables.
+- **What step W found stands:** against the learner who bets strange sizes all the time, resting brings back 90 ± 26. It just costs too much against everybody else.
+- **A guess for another day, not a result:** all of the damage is on the turn and the river. On the flop alone resting costs the strangers 0.04 ± 0.01 and wins 0.57 ± 0.06 at the weak kinds, and the learner's winnings through the rule were on the flop too (127 ± 16 in step W). A rule that rests **on the flop only** could keep both good sides. I saw this in these rows, so it would need a small change of the engine and fresh cards on both tests. Nothing of it is prepared.
+- **When it was read:** at the manager's word of 19:40 UTC, before anybody had opened a row. Every row of the six tables that the rule asks was there. Only `tiny`, shown only, had 120 of its 200 sessions, and its figure stays at that. The four sessions that two machines played came out the same, digit for digit.
+- **The errors came out up to twice as large as planned at `amateur` and `formula`** (0.22 instead of 0.11). The practice was on `big-tree` and small. The answer doesn't hang on it.
+
+**Everything below was written before the first counted hand.** It was ready at 08:42 UTC, step W said yes at 09:57 ([`../README.md`](../README.md#letting-the-rule-rest-after-strange-bets-mends-all-of-it)), and the eight machines began at 10:01.
 
 ## Who plays against whom
 
