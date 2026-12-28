@@ -91,10 +91,21 @@ fn main() -> Result<(), String> {
     let overs: Mutex<HashMap<String, (Arc<search::both::Searcher>, Chips)>> = Mutex::new(HashMap::new());
     let over = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
         let mut overs = overs.lock().expect("no other thread died");
+        let mut had = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
+            if let Some(had) = overs.get(name) {
+                return Ok(had.clone());
+            }
+            let new = search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))??;
+            overs.insert(name.into(), new.clone());
+            Ok(new)
+        };
+        // With `unless=odd` it thinks as the one without the word up to somebody's odd raise, so the two share that.
+        let Some(usual) = search::agents::over_without_rest(name) else { return had(name) };
+        let (usual, ante) = had(&usual)?;
         if let Some(had) = overs.get(name) {
             return Ok(had.clone());
         }
-        let new = search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))??;
+        let new = (Arc::new(usual.resting()?), ante);
         overs.insert(name.into(), new.clone());
         Ok(new)
     };
