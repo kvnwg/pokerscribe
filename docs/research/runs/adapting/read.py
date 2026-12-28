@@ -117,7 +117,8 @@ def learned(folder):
         for a, b in zip(rows, rows[1:]):  # the purse adds up: a stretch is what came between two points, its error is by hand
             n, bb, squares = (b[k] - a[k] for k in ("hands", "bb", "squares"))
             line.append(f"{a['hands']:,} to {b['hands']:,}: {100 * bb / n:+.0f} ± {100 * ((squares / n - (bb / n) ** 2) / n) ** 0.5:.0f}")
-        print(f"{path.parent.name}, while it learns, by hands: " + ", ".join(line))
+        if line:
+            print(f"{path.parent.name}, while it learns, by hands: " + ", ".join(line))
 
 
 def people(paths):
