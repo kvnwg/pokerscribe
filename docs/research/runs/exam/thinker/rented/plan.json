@@ -22,7 +22,7 @@
  ],
  "here": {
   "files": {"four-flopturn": ["~/bots/four-flopturn/strategy.bps", "~/thinker-exam/cards/k200-flopturn"], "five-small": ["~/bots/five/strategy.bps", "~/thinker-exam/cards/k200"]},
-  "env": {"PRACTICE": "1", "SMALL": "1", "BOT": "", "BOT_CARDS": "", "WITHOUT": "small second bot"},
+  "env": {"PRACTICE": "1", "SMALL": "1", "EACH": "2", "BOT": "", "BOT_CARDS": "", "WITHOUT": "small second bot"},
   "slower": 3
  }
 }
