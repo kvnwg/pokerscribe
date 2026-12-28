@@ -107,14 +107,18 @@
   },
   "finer-holes-read": {
    "what": "The check for holes (BR6, seat by seat) of the file from the longer training is read",
-   "happened": null
+   "happened": "2026-12-28"
   },
   "resting-rule-read": {
    "what": "Step X is read: does resting the rule against rare moves after strange bets cost anything at ordinary tables?",
-   "happened": null
+   "happened": "2026-12-28"
   },
   "patch-for-four-read": {
    "what": "The patch of `four-flopturn` against very big raises is made and read",
+   "happened": null
+  },
+  "owner-on-the-hole": {
+   "what": "The owner says whether `four-flopturn` sits the exam of the whole new bot although the check for holes says A HOLE (asked 28 December, 19:45 UTC)",
    "happened": null
   }
  },
@@ -333,13 +337,14 @@
   {
    "name": "the-next-version",
    "worth": "big",
-   "what": "The next version of our best bot in one exam: the file `four-flopturn`, the council's guess on the last card, and the resting rule if step X says yes",
-   "figure": "the file passed its rented exam (+1.25 ± 0.12 among strong files). The guess passed its test and its safety test (+0.24 ± 0.03 at five weak kinds, +0.13 ± 0.04 at the exam's three, nothing among strong files). On the rented 64-core machine by the lab job, about 6 hours, cap $10 (the owner's word of 28 December, 12:00 UTC). Neither side has its mend in it, as in `five`'s exam; the mend has its own test",
+   "what": "The next version of our best bot in one exam: the file `four-flopturn` and the council's guess on the last card",
+   "figure": "the file passed its rented exam (+1.25 ± 0.12 among strong files) and missed the check for holes by a hair (5.06 of 5), so the owner has to say whether it goes on. The guess passed its test and its safety test (+0.24 ± 0.03 at five weak kinds, +0.13 ± 0.04 at the exam's three, nothing among strong files). On the rented 64-core machine by the lab job, about 6 hours, cap $10 (the owner's word of 28 December, 12:00 UTC). Neither side has its mend in it, as in `five`'s exam; the mend has its own test",
    "where": "docs/research/runs/exam/thinker/NEXT.md",
    "state": "waiting",
    "waits_for": [
     "finer-holes-read",
-    "resting-rule-read"
+    "resting-rule-read",
+    "owner-on-the-hole"
    ]
   },
   {
@@ -486,13 +491,20 @@
    "name": "opponents-who-adapt",
    "worth": "big",
    "what": "Players who learn our bot's habits during a session: no test of ours has any",
-   "figure": "somebody who learns only by playing against five of our file wins 488 ± 9 bb/100 after a million hands if he may bet any size, and never gets ahead with our own sizes. With `tiny-first` (in our best bot since 26 December) and the big-raise patch he wins 11 ± 11. Ordinary people who learn by themselves cost it only 0.63 ± 0.24 of 23.3 after 3,000 hands with the same five and 1.4 ± 0.4 of 23.2 after 30,000; they cost the whole best bot nothing that can be seen (+0.2 ± 1.1, read on 27 December, 02:54 UTC). Today's best bot beats the learners of its file (the one with ten million hands loses 316 ± 55 to it and wins 562 ± 56 from the file, 27 December, 07:19 UTC). Who learns from the bot that thinks gets to about level in 100,000 hands, not ahead (-19 ± 21, step U). Its rule against rare moves costs today's best bot 91 ± 26 against somebody who bets strange sizes, and letting it rest after such a bet brings back 90 ± 26 (step W, 28 December, 09:57 UTC). Step X asks since 10:01 UTC on eight free machines what that costs at ordinary tables",
+   "figure": "somebody who learns only by playing against five of our file wins 488 ± 9 bb/100 after a million hands if he may bet any size, and never gets ahead with our own sizes. With `tiny-first` (in our best bot since 26 December) and the big-raise patch he wins 11 ± 11. Ordinary people who learn by themselves cost it only 0.63 ± 0.24 of 23.3 after 3,000 hands with the same five and 1.4 ± 0.4 of 23.2 after 30,000; they cost the whole best bot nothing that can be seen (+0.2 ± 1.1, read on 27 December, 02:54 UTC). Today's best bot beats the learners of its file (the one with ten million hands loses 316 ± 55 to it and wins 562 ± 56 from the file, 27 December, 07:19 UTC). Who learns from the bot that thinks gets to about level in 100,000 hands, not ahead (-19 ± 21, step U). Its rule against rare moves costs today's best bot 91 ± 26 against somebody who bets strange sizes, and letting it rest after such a bet brings back 90 ± 26 (step W, 28 December, 09:57 UTC). At ordinary tables it costs more than it brings: -0.32 ± 0.06 among strangers, -0.82 ± 0.12 at the weak kinds (step X, 19:39 UTC), so the rule stays",
    "where": "docs/research/runs/adapting/README.md",
-   "state": "running",
-   "waits_for": [
-    "fitting-read"
-   ],
-   "who": "claude/people-kind-1"
+   "state": "done",
+   "waits_for": []
+  },
+  {
+   "name": "rest-on-the-flop-only",
+   "worth": "middle",
+   "what": "The rule against rare moves rests after a strange bet on the flop only",
+   "figure": "seen in step X's rows afterwards, so not a result: +0.57 ± 0.06 at the three weak kinds and -0.04 ± 0.01 among strangers on the flop, and most of what the rule costs against the learner with strange sizes was there (127 ± 16). A small change of the engine, then fresh cards at both kinds of tables, $0",
+   "where": "docs/research/runs/adapting/x/README.md",
+   "state": "waiting",
+   "waits_for": [],
+   "look_again": "2026-12-29"
   },
   {
    "name": "tiny-bets",
@@ -805,11 +817,10 @@
    "name": "the-check-for-holes-with-finer-cards",
    "worth": "big",
    "what": "BR6 in the new file's own tree, with its finer cards, seat by seat",
-   "figure": "launched on 28 December, 11:17 UTC, after a passed exam; about $7.25, cap $10.50, 243 minutes, on the owner's yes of 27 December, 21:05 UTC; the independent reader found nothing that stops it (28 December, 01:23 UTC). `five` stood at 4.37 of 5 allowed. He said yes to BR6's practice, 14.3 billion rounds, on 28 December, 02:31 UTC",
-   "where": "docs/research/runs/next_tree/long_training/holes/PLAN.md",
-   "state": "running",
-   "waits_for": [],
-   "who": "the manager: it runs until about 15:25 UTC on 28 December"
+   "figure": "A HOLE, by a hair (read once, 28 December, 19:43 UTC, $4.04): BR6 wins 5.06 more from `four-flopturn` than from R+, 5 are allowed; `five` stood at 4.37. By the rule the file doesn't become ours without the owner's word",
+   "where": "docs/research/runs/next_tree/long_training/holes/RESULTS.md",
+   "state": "done",
+   "waits_for": []
   },
   {
    "name": "mend-only-for-the-biggest-raises",

@@ -45,6 +45,7 @@ ABR6, repaired (T3, `../s0/abr6/PREREG_FIX.md`), learns only by playing: it sees
     - **What it can't say, and what has to be asked before anybody wants it:** what the resting costs at the weak tables and among strangers, where the rule was bought. Real people bet strange sizes too, and there the rule may be right even so. That is step X, to be planned after W. It decides nothing.
   - **W's result (read once at 09:57 UTC):** the learner wins -327 ± 34 from today's form, -417 ± 35 where the rule rests, -418 ± 35 without the rule. Both can be said: the rule costs (+90.7 ± 26.0) and resting mends it (+90.0 ± 26.2). README, "Letting the rule rest".
   - **X. What the resting costs at the weak tables and among strangers (asked by the manager on 28 December at 06:42 UTC, before W was read).** Its rule, sizes, seeds and the command for eight machines stand on a page of their own, [x/README.md](x/README.md), written before its first counted hand. It starts only if W says that resting mends something.
+  - **X's result (read once at 19:39 UTC, at the manager's word): NO.** Strangers together -0.32 ± 0.06, weak kinds together -0.82 ± 0.12, over -0.30 with 2.5 errors was asked. `unless=odd` stays out.
 
       | Learning rate, entropy | `tiny-first` file | `tag` |
       | --- | --- | --- |
