@@ -46,4 +46,4 @@ All with `salt=1&home=seat&` in front, the same cards for all of them, and our p
 
 ## Found on the way
 
-**A test fails since 845971426, and I left it alone.** That commit lets an agent's name ask for fitted models (`pull=` in `WEIGHED`, `engine/crates/council/src/agent.rs`), and its own new test wants that (`tests/copies.rs`). The older test `the_versions_after_the_next` (`engine/crates/council/tests/after_next.rs`, last line) says that no name may. Both can't hold. It fails the same way at the manager's newest commit, aa9dbe4e, by its text (I ran it on this branch only). If `pull=` in a name is meant, that last line has to say so; it stays out of the exam either way (`NOT_IN_AN_EXAM`).
+**Settled:** since 845971426 a council's name may hold `pull=`, and the older test in `engine/crates/council/tests/after_next.rs` still said "not yet". The manager decided for the name and changed the test in 60c2ca049; I took that version over. An exam still refuses the word (`NOT_IN_AN_EXAM`).
