@@ -118,6 +118,7 @@ cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job docs/res
 - **Why:** the plan took a rented core for 1.6 of ours. For these programs it is about 1.2, with all 64 busy (the night's exam says the same, `../../lab_machine/README.md`). And the second row of a step only gets the cores that the first one leaves, so the slowest table came out shortest.
 - **How it goes on:** the manager's free machine plays the missing sessions of the two face-to-face rows, first the 15 of `ours-among-yards`, then `yard-among-ours` from its first gap on. The same commit (c3a168b45), the same bots by the same names, the same deals. Before that it plays some of the rented machine's practice sessions, to see whether they come out to the same digits. `outside` stays as it is: it has more than half.
 - **When it is read, fixed now:** once, on 29 December at 18:00 UTC, or as soon as both rows are whole if that comes first. Rule 4 holds: up to the first missing session, and nothing at all under 400.
+- **Later than that** (written on 29 December at 17:50 UTC, before anybody read a row): at 17:46 UTC `yard-among-ours` had 307 sessions without a gap, because the machine also played the council's first look at weak players. By 18:00 it can't have the 400 that rule 4 asks for, so nothing is read then. It is read once, as soon as the row has 400 without a gap. The time depends only on that count, and nothing else changes.
 - **The rented rows** lie here unread, `rows-rented.tar.xz`.
 
 ## Before the first counted hand, on the machine
