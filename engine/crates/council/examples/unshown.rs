@@ -11,7 +11,7 @@
 //!
 //! One line a decision: session, player, hand, the player's how manieth decision of the hand, street, the player's place (0: the button) and starting hand (0 the
 //! best of 169), what everybody did before (preflop only), the move and its size in big blinds, the average gift and its variance, the strict gift, the gain, all in big
-//! blinds, and whether the cards were shown at the end.
+//! blinds, and whether the cards were shown at the end. Printed: what the player in question wins less than our file on the same cards, in chips.
 
 use std::collections::HashMap;
 use std::io::Write;
@@ -95,6 +95,9 @@ fn main() {
     let game = Config::new(&[config.stack; 6], config.small_blind, config.big_blind, 0, 0).expect("a table");
     let lines: Mutex<Vec<(u64, u64, String)>> = Mutex::default();
     let seen = |x: SessionSeen<'_>| {
+        if x.arm > 0 {
+            return;
+        }
         let end = &x.hand.state;
         let bb = config.big_blind as f64;
         let mut text = String::new();
@@ -128,11 +131,16 @@ fn main() {
         lines.lock().expect("no thread has died").push((x.session, x.number, text));
     };
     let from = std::time::Instant::now();
-    play_sessions(&config, &[arm], &table, &seen).expect("a table");
+    // the plain file on the same cards beside it: what the way to play really costs
+    let rows = play_sessions(&config, &[arm, plain.clone()], &table, &seen).expect("a table");
     let mut lines = lines.into_inner().expect("no thread has died");
     lines.sort_by_key(|x| (x.0, x.1));
     let mut out = std::io::BufWriter::new(std::fs::File::create(get("out", "unshown.csv")).expect("a file"));
     writeln!(out, "session,player,hand,turn,street,place,start,before,move,size,gift,variance,strict,gain,shown").expect("written");
     lines.iter().for_each(|x| out.write_all(x.2.as_bytes()).expect("written"));
+    let lost: Vec<f64> = rows.iter().map(|x| (x.bb_per_100[1] - x.bb_per_100[0]) * config.hands as f64 / 100.0).collect();
+    let (n, mean) = (lost.len() as f64, lost.iter().sum::<f64>() / lost.len() as f64);
+    let error = (lost.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1.0) / n).sqrt();
+    println!("{who}: {mean:.1} ± {error:.1} big blinds a session less than our file in the same seat");
     println!("{who}: {} sessions of {} hands, {:.0} s", config.sessions, config.hands, from.elapsed().as_secs_f64());
 }

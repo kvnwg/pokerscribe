@@ -32,6 +32,9 @@ for path in sys.argv[1:]:
     print(f"{'  strict':10} {'':12} |                           " + " ".join("{:+6.1f} ± {:4.1f}".format(*cell(("strict", p, "0"))) for p in PARTS) + " | " + " ".join("{:+6.1f} ± {:4.1f}".format(*cell(("strict", p, "1"))) for p in PARTS))
     kind[who] = {name: cell(name) for name in ("pre hidden", "shown")}
 weak = [w for w in ("formula", "amateur", "learned", "gut", "folk") if w in kind]
+for w in kind:
+    if w not in weak:
+        print(f"{w}: " + ", ".join(f"{name}, net, {a:.1f} ± {b:.1f}" for name, (a, b) in kind[w].items()))
 if weak:
     for name in ("pre hidden", "shown"):
         x = [kind[w][name] for w in weak]

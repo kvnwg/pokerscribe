@@ -13703,6 +13703,15 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - Every exam of ours seats five weak players of one kind. A worker of its own now looks for a safe way to act with a strong player in the pot (`claude/mixed-pots-1`).
 - V2 less today's council with five weak ones: +1.4 ± 3.4, less than the +8 to +10 of the older tests. The sealed people decide, once.
 
+## 29 December 2026: gifts that nobody shows: a lot is hidden, and it can't be booked safely ($0)
+
+**Page:** `docs/research/runs/council/unshown/README.md`. The lab file of `fresh_eyes/MIXED.md`, 30 tables of 300 hands at each of five kinds of weak players, every move priced with the player's own cards, cards 1,320,701. Read on 29 December, 21:32 to 22:24 UTC.
+
+- **Hidden before the flop: 32.6 ± 1.4 big blinds a session,** beside 48.6 ± 5.8 that the account books today. In chips three ways to act weak lose what the account says they give.
+- **A score for the first decision that no cheat can fake books 5.8 at best,** with the player's habits known beforehand, and would replace 7.7 of today's. The bar was 30% more in the accounts. How often somebody enters a pot proves next to nothing.
+- **Weighing shown hands by our own chances to end them** books up to 31% ± 14 more, in few big lumps, and no more hands are paid for (-0.6 ± 0.5 in 100). Nothing goes to the table.
+- **What is short is the steady flow, not the sum:** all five players are paid up in 48% of the hands today, and would be in 84% if the book saw every card before the flop.
+
 ## 29 December 2026: the braver council with all four kinds of model seated, the second look ($0)
 
 **Page:** `docs/research/runs/council/bold/README.md`, step 1. The real file `five`, 40 sessions of 300 hands a kind, priced, the first look's cards. Read at 20:21 UTC. It chooses nothing.

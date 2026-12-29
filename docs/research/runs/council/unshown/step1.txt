@@ -21,5 +21,17 @@ stays      +229.0 ± 13.7 |                             -0.0 ±  0.1   +0.1 ±  
   strict                |                             +0.1 ±  0.0   +0.1 ±  0.1  +14.7 ±  1.9 |   +0.2 ±  0.1   +0.0 ±  0.0 +235.6 ± 13.2
 small-3    +259.4 ± 5.2 |                            +65.3 ±  1.4  +14.2 ±  1.0  +29.5 ±  1.9 |  +59.8 ±  1.4   +8.3 ±  0.9  +82.3 ±  4.0 | 52.4
   strict                |                            +72.7 ±  1.3  +17.6 ±  0.8  +33.8 ±  2.0 |  +68.0 ±  1.3   +9.3 ±  0.9  +99.9 ±  3.3
+enters-3   +153.7 ± 2.6 |                            +98.3 ±  1.7  +17.3 ±  1.0   +2.9 ±  1.2 |  +26.8 ±  1.1   +5.1 ±  0.7   +3.2 ±  1.3 | 21.1
+  strict                |                           +110.3 ±  1.6  +21.1 ±  0.9   +5.3 ±  1.0 |  +30.4 ±  1.0   +5.8 ±  0.6   +4.2 ±  1.2
+gives-6    +165.6 ± 4.4 |                            +45.2 ±  1.0   +0.2 ±  0.2  +88.7 ±  4.1 |  +16.5 ±  0.6   +0.2 ±  0.2  +14.8 ±  0.8 | 18.3
+  strict                |                            +52.4 ±  0.9   +0.3 ±  0.2  +96.0 ±  4.3 |  +18.9 ±  0.6   +0.2 ±  0.2  +18.1 ±  0.8
+file: pre hidden, net, 0.1 ± 0.1, shown, net, 0.8 ± 0.3
+stranger: pre hidden, net, 1.6 ± 0.6, shown, net, 8.7 ± 3.6
+limps-1: pre hidden, net, 50.3 ± 1.1, shown, net, 12.6 ± 1.1
+calls: pre hidden, net, 80.6 ± 2.0, shown, net, 1634.8 ± 36.4
+stays: pre hidden, net, 0.1 ± 0.1, shown, net, 216.5 ± 13.3
+small-3: pre hidden, net, 79.5 ± 1.7, shown, net, 150.4 ± 4.5
+enters-3: pre hidden, net, 115.6 ± 1.8, shown, net, 35.2 ± 1.8
+gives-6: pre hidden, net, 45.4 ± 1.0, shown, net, 31.5 ± 1.1
 pre hidden, net: formula 21.1 ± 1.1, amateur 16.8 ± 1.6, learned 38.0 ± 2.1, gut 52.1 ± 5.5, folk 34.9 ± 3.0; the mean 32.6 ± 1.4
 shown, net: formula 28.6 ± 3.2, amateur 38.5 ± 4.5, learned 15.1 ± 3.1, gut 112.8 ± 27.2, folk 47.9 ± 7.0; the mean 48.6 ± 5.8
