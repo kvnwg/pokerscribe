@@ -138,6 +138,9 @@ Its ways of reading are switches of `room` too, off by default and without an ag
 is corrected towards what this player did, `B` and `A` say how strongly it is pulled back before and after the flop, `F` is the least chance of any move) `fitted=N` (how many models of a kind are corrected, 64), and `deals=X` (X times the deals for every kind, to compare few kinds with many at the same number of deals in all). `docs/research/runs/council/reading/README.md` has what came out: nothing that is adopted. `keep=` is from `docs/research/runs/council/say/README.md`: better in bits, stopped in chips.
 The numbers of `shy=` (above) are counted and asked for by `examples/big.rs`. `diary=X` writes down what the council believed about every move that isn't the file's, and asks again on X times the deals (`src/diary.rs`, `room --diary FILE`, `docs/research/runs/council/huge_bets/README.md`). It changes no move.
 
+**Every candidate, not only the chosen one:** `log=on` with `room --log FILE` writes down every candidate move at every open decision (`src/ledger.rs`): what each kind says of it in both looks, its worth among copies,
+what is known of the players, how surprised each kind is by them (`src/surprise.rs`), and its true price. It changes no move. `docs/research/runs/council/judge/log.py` reads it, `README.md` there has what it is for.
+
 **What the players of kind W are like**, `--example wrong`: how many hands each plays, raises, folds and shows among practice players, and what it wins.
 
 **What players give away**, `--example gifts`: somebody sits down with five copies of our file, and every move is priced against the file's own,
@@ -191,4 +194,5 @@ chance p, for a whole hand (`src/population.rs`, `blueprint::WeakSeats`). `docs/
 - **Notes on paper** (`tests/paper.rs`) rebuild the council at the table, whatever the trial: no move of the hands that follow may differ. The test also makes the moves from
   notes without the hands and the fitted models, and wants to see a difference there, so it would notice.
 - `tests/notes.rs`: with the cap no hand says more than it may, and an odd hand now and then opens the gate far less often.
+- `tests/ledger.rs`: a log changes no move, and from the log alone the council's rule makes the council's very move.
 - `tests/table.rs`: at the arena's tables every move is legal, and nothing is carried from one session to the next.
