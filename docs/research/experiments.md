@@ -13756,6 +13756,16 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 
 Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring only.
 
+## 29 December 2026: a price that goes by the square of our copies: a first look, ways to break it, and a safer way ($0)
+
+`docs/research/runs/council/alone/README.md`. Tries of ideas, nothing adopted.
+
+- **The rule:** a hand of the braver council costs the price times the square of the number of councils that may be there (`copies=2&counts=now`), with a credit of 60 blinds. Careful among copies of ours, generous once it surely sits alone.
+- **First look at five weak kinds** (the real file, 8 sessions of 300 hands a kind, priced): `alone-fitted` +34.1 ± 7.0 bb/100 more than today's council. These cards flatter: the best guess is about 25. Less the bravest form of the first rented job: +10.1 ± 6.2. The careful way with the new counting: +4.1 ± 1.6.
+- **Among strong strangers** nothing is settled. The real file: -1.0 ± 0.7 less today's among five of `small` (16 sessions), +0.3 ± 1.1 among five of `second` (8). A lab file: +0.16 ± 0.19 (40 sessions, `STRONG_TABLES.md`). About 200 sessions more are being played. A stricter line for "surely not one of us" is built (`sure=X`).
+- **How it could be broken** (`BREAK_IT.md`, on paper): the count of our copies can't be cheated. New names are the hole (+56 bb/100 with five of ours, today +26), and a shared credit closes it (`lent=1`: +10). A fault was found on the way: the planner that "knows the book's dice" had thrown them with another function, so nobody had ever known the book's errors. Mended; it brings the cheat nothing.
+- **A safer way** (`safer/README.md`, the plan): on the lab file extra calls and extra bluffs win 5 of 49 bb/100 and give the worst cheat 37 of 81 (`council/worth_price/README.md`). Alone, with a full account, the price no longer sorts that out, so both are left out and measured on the real file.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

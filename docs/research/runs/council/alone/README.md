@@ -67,7 +67,7 @@ By kind, `alone-fitted` less today's: `formula` +35 ± 11, `amateur` +23 ± 15, 
 A credit of 60 blinds could keep the council open all evening against a strong stranger, who is surely unlike us too. Two looks, five strong strangers at the table:
 
 - **The real file** among five copies of `small`, then of `second` (`strong_real.sh`, `python3 read.py strong`): `alone-fitted` less today's council -1.0 ± 0.7 (16 sessions) and +0.3 ± 1.1 (8 sessions). Not settled.
-- **A lab file** among five lab strangers (`STRONG_TABLES.md` on its own branch, 40 sessions): +0.16 ± 0.19 less today's. No loss, and the council is open in only 0.2 to 0.4% of the hands: the more it sees of a strong player, the clearer it gets that he plays more like our file than like any weak model.
+- **A lab file** among five lab strangers ([`STRONG_TABLES.md`](STRONG_TABLES.md), 40 sessions): +0.16 ± 0.19 less today's. No loss, and the council is open in only 0.2 to 0.4% of the hands: the more it sees of a strong player, the clearer it gets that he plays more like our file than like any weak model.
 
 **Where the council is open among strong ones, it is so by luck, early, just above its line** (`sure.sh`, `sure.py`; `alone-agreed`, 13 sessions among five of `small`): of 93 open decisions 73 stood below 99%, 90 below 99.9%.
 
@@ -81,6 +81,17 @@ A credit of 60 blinds could keep the council open all evening against a strong s
 | `folk` | -3.8 ± 2.3 | +4.6 ± 5.0 | +14.7 |
 
 99% costs about nothing there, 99.9% perhaps 3 bb/100. Both are played on the same cards at the weak and strong tables now (`surer.sh`, `line.sh`).
+
+## How it could be broken, and two mends that are being tried
+
+A helper played the thief and looked for ways to get more out of the rule ([`BREAK_IT.md`](BREAK_IT.md); on paper, `trap-all`'s strikes, bb/100 more than from plain files):
+
+- **The count of councils can't be cheated,** as far as this shows: two or three of ours beside weak players rule out a mate in 0 to 2% of the hands.
+- **Two of ours together lose about as much as one alone** (+21.5, today +16.8). Five lose +5.0, three +13.2.
+- **New names are the hole.** Somebody who leaves and comes back under a new name lives on the credit alone: +56 with five of ours, where today's council gives +26. **The mend: the credit is shared as well** (`lent=1`: 60 blinds alone, 30 if two of ours may be there, 12 if five). Then +10, and every table with two of ours or more loses less than today in an evening.
+- Two friends who hand each other presents (+55) and a cheat who buys trust before the flop (+7 with five of ours, +23.5 at today's council) exist today as well.
+
+**A safer way of playing** ([`safer/README.md`](safer/README.md)). Another helper took both sides apart, move by move (`../worth_price/README.md`). Calls where the file folds and extra bluffs win us 5 of 49 bb/100, and give the worst cheat 37 of 81. In the old frame that didn't matter, because the price decided. Alone, with a full account, it does. So the rule is played without these two (`calls=off&bluffs=off`), with the shared credit, at the weak tables and against the cheat, tonight on 13 free machines.
 
 ## Do five of ours go on counting five?
 
