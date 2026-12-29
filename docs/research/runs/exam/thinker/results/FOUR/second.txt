@@ -1,0 +1,130 @@
+five's rows: 36878 sessions, 6618 of them twice, 0 different; {('005f4eb0c', 'bfa797d69', 'c5651f2c2'): 68}
+four's rows: 29056 sessions, 0 of them twice, 0 different; {('b0f8a024f', '9a1112f82', '27abf4261'): 39}
+
+THE WHOLE BOT over today's best (`five`, the council, D's thinking)
+  five                         -1.11 ± 0.34     -3.3 errors
+  small                        -0.41 ± 0.39     -1.1 errors
+  second                       +0.71 ± 0.40     +1.8 errors
+  bot                          +0.77 ± 0.40     +1.9 errors
+  formula                      -0.12 ± 0.61     -0.2 errors
+  amateur                      +0.50 ± 0.68     +0.7 errors
+  learned                      -0.44 ± 0.57     -0.8 errors
+  all strong files, test 1     -0.30 ± 0.27     -1.1 errors
+  all strong files, test 2     +0.28 ± 0.27     +1.0 errors
+  all strong files             -0.01 ± 0.19     -0.1 errors
+  the strangers, test 1        +0.23 ± 0.31     +0.7 errors
+  the strangers, test 2        +0.48 ± 0.33     +1.5 errors
+  the strangers                +0.36 ± 0.23     +1.6 errors
+  all weak tables, test 1      +0.54 ± 0.50     +1.1 errors
+  all weak tables, test 2      -0.57 ± 0.51     -1.1 errors
+  all weak tables              -0.02 ± 0.36     -0.0 errors
+  alone five                   +0.86 ± 0.67     +1.3 errors
+  alone small                  -0.61 ± 0.55     -1.1 errors
+  alone second                 -0.39 ± 0.70     -0.6 errors
+  alone bot                    -0.12 ± 0.57     -0.2 errors
+  alone, all                   -0.06 ± 0.31     -0.2 errors
+  alone, strangers             -0.37 ± 0.35     -1.1 errors
+
+Over `five` with the council, which doesn't think
+  five                         +4.79 ± 0.30    +15.7 errors
+  small                        +3.06 ± 0.37     +8.3 errors
+  second                       +3.88 ± 0.35    +11.0 errors
+  bot                          +4.46 ± 0.31    +14.3 errors
+  formula                      +0.44 ± 0.49     +0.9 errors
+  amateur                      +2.21 ± 0.62     +3.6 errors
+  learned                      +1.49 ± 0.47     +3.2 errors
+  all strong files, test 1     +3.80 ± 0.24    +16.1 errors
+  all strong files, test 2     +4.30 ± 0.24    +18.0 errors
+  all strong files             +4.05 ± 0.17    +24.2 errors
+  the strangers, test 1        +3.61 ± 0.28    +12.9 errors
+  the strangers, test 2        +3.99 ± 0.28    +14.1 errors
+  the strangers                +3.80 ± 0.20    +19.1 errors
+  all weak tables, test 1      +1.68 ± 0.43     +3.9 errors
+  all weak tables, test 2      +1.08 ± 0.44     +2.5 errors
+  all weak tables              +1.38 ± 0.31     +4.5 errors
+  alone five                   -5.36 ± 0.61     -8.8 errors
+  alone small                  -3.70 ± 0.49     -7.6 errors
+  alone second                 -3.86 ± 0.54     -7.1 errors
+  alone bot                    -3.64 ± 0.43     -8.4 errors
+  alone, all                   -4.14 ± 0.26    -15.9 errors
+  alone, strangers             -3.73 ± 0.28    -13.2 errors
+
+What guess and thinking add to `four-flopturn`
+  five                         +3.47 ± 0.20    +17.8 errors
+  small                        +2.65 ± 0.21    +12.9 errors
+  second                       +2.64 ± 0.24    +10.9 errors
+  bot                          +2.66 ± 0.20    +13.1 errors
+  formula                      +0.57 ± 0.32     +1.8 errors
+  amateur                      +1.76 ± 0.37     +4.8 errors
+  learned                      +1.36 ± 0.28     +4.8 errors
+  all strong files, test 1     +2.80 ± 0.14    +20.0 errors
+  all strong files, test 2     +2.91 ± 0.16    +18.3 errors
+  all strong files             +2.86 ± 0.11    +26.9 errors
+  the strangers, test 1        +2.63 ± 0.16    +16.1 errors
+  the strangers, test 2        +2.67 ± 0.19    +14.0 errors
+  the strangers                +2.65 ± 0.13    +21.1 errors
+  all weak tables, test 1      +1.25 ± 0.28     +4.5 errors
+  all weak tables, test 2      +1.21 ± 0.26     +4.7 errors
+  all weak tables              +1.23 ± 0.19     +6.5 errors
+  alone five                   -4.06 ± 0.56     -7.3 errors
+  alone small                  -3.11 ± 0.36     -8.5 errors
+  alone second                 -2.28 ± 0.46     -4.9 errors
+  alone bot                    -2.35 ± 0.36     -6.5 errors
+  alone, all                   -2.95 ± 0.22    -13.3 errors
+  alone, strangers             -2.58 ± 0.23    -11.2 errors
+
+The same by plain chips
+  five                         +3.01 ± 1.57     +1.9 errors
+  small                        +1.42 ± 1.74     +0.8 errors
+  second                       +2.73 ± 2.01     +1.4 errors
+  bot                          +2.17 ± 1.53     +1.4 errors
+  formula                      -1.07 ± 0.86     -1.2 errors
+  amateur                      +1.95 ± 0.97     +2.0 errors
+  learned                      +1.43 ± 1.38     +1.0 errors
+  all strong files, test 1     +2.54 ± 1.20     +2.1 errors
+  all strong files, test 2     +2.12 ± 1.24     +1.7 errors
+  all strong files             +2.33 ± 0.86     +2.7 errors
+  the strangers, test 1        +2.99 ± 1.43     +2.1 errors
+  the strangers, test 2        +1.22 ± 1.46     +0.8 errors
+  the strangers                +2.11 ± 1.02     +2.1 errors
+  all weak tables, test 1      +0.55 ± 0.95     +0.6 errors
+  all weak tables, test 2      +1.00 ± 0.82     +1.2 errors
+  all weak tables              +0.77 ± 0.63     +1.2 errors
+  alone five                   -3.74 ± 3.24     -1.2 errors
+  alone small                  -4.64 ± 3.05     -1.5 errors
+  alone second                 +0.50 ± 2.75     +0.2 errors
+  alone bot                    +1.50 ± 2.95     +0.5 errors
+  alone, all                   -1.60 ± 1.50     -1.1 errors
+  alone, strangers             -0.88 ± 1.69     -0.5 errors
+
+Changed moves less plain chips, session by session
+  five                         +0.47 ± 1.55     +0.3 errors
+  small                        +1.23 ± 1.74     +0.7 errors
+  second                       -0.09 ± 1.96     -0.0 errors
+  bot                          +0.48 ± 1.53     +0.3 errors
+  formula                      +1.64 ± 0.79     +2.1 errors
+  amateur                      -0.19 ± 0.95     -0.2 errors
+  learned                      -0.07 ± 1.39     -0.1 errors
+  all strong files, test 1     +0.25 ± 1.19     +0.2 errors
+  all strong files, test 2     +0.79 ± 1.22     +0.6 errors
+  all strong files             +0.52 ± 0.85     +0.6 errors
+  the strangers, test 1        -0.36 ± 1.41     -0.3 errors
+  the strangers, test 2        +1.44 ± 1.46     +1.0 errors
+  the strangers                +0.54 ± 1.01     +0.5 errors
+  all weak tables, test 1      +0.70 ± 0.95     +0.7 errors
+  all weak tables, test 2      +0.22 ± 0.80     +0.3 errors
+  all weak tables              +0.46 ± 0.62     +0.7 errors
+  alone five                   -0.31 ± 3.21     -0.1 errors
+  alone small                  +1.53 ± 3.05     +0.5 errors
+  alone second                 -2.78 ± 2.68     -1.0 errors
+  alone bot                    -3.85 ± 2.93     -1.3 errors
+  alone, all                   -1.35 ± 1.49     -0.9 errors
+  alone, strangers             -1.70 ± 1.67     -1.0 errors
+
+Attacker fcpa6: wins -9.22 ± 1.37 more than from the same bot without its thinking, the limit is 5, 2.06 errors included: holds
+Attacker wide-t: wins -27.39 ± 2.68 more than from the same bot without its thinking, the limit is 20, 2.06 errors included: holds
+check-bad: -10.03 ± 0.58 by changed moves, -9.87 ± 0.95 by plain chips, -0.16 ± 0.73 apart
+check-strong: +3.43 ± 0.25 by changed moves, +1.85 ± 0.87 by plain chips, +1.58 ± 0.85 apart
+check-weak: +7.70 ± 0.50 by changed moves, +7.86 ± 0.65 by plain chips, -0.16 ± 0.49 apart
+the whole bot over today's best: clear win at nothing; limits broken: none
+guess and thinking on `four-flopturn`: clear win at the strong files and the weak tables; limits broken: none
