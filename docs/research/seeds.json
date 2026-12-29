@@ -1501,6 +1501,14 @@
       "use": "Practice of the council's learned judge that never counts (docs/research/runs/council/judge/README.md), $0. 1,320,341 to 350 were given back unused on 29 December 2026.",
       "registered_in": "docs/research/runs/council/judge/README.md",
       "date": "2026-12-29"
+    },
+    {
+      "name": "fresh-eyes",
+      "milestone": "later",
+      "seeds": [1320341, 1320350],
+      "use": "A small look at tables where only some players are weak (docs/research/runs/fresh_eyes/MIXED.md), $0: two lab trainings, 1,320,341 and 1,320,342, the rest held. Its people are the folk's open ones of 1,317,859.",
+      "registered_in": "docs/research/runs/fresh_eyes/MIXED.md",
+      "date": "2026-12-29"
     }
   ]
 }
