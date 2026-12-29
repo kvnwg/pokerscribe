@@ -9,7 +9,7 @@
 # SMALL=1: a try of a few minutes.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); SHARE=$1; export FILE=$2 TABLES=$3 BIN=$4 T=${T:-4}; O=${OUT:-$HOME/safer}; mkdir -p "$O"
-kit=$O/kit; [ -d "$kit" ] || { mkdir -p "$kit" && cp -r "$D/../../bold/safety" "$D/../../bold/prices" "$kit/" && cat "$D/ways.txt" >> "$kit/prices/ways.txt"; }
+kit=$O/kit/council/bold; [ -d "$kit" ] || { mkdir -p "$kit" && cp "$D"/../../*.py "$O/kit/council/" && cp -r "$D/../../bold/safety" "$D/../../bold/prices" "$kit/" && cat "$D/ways.txt" >> "$kit/prices/ways.txt"; }
 if [ "${SMALL:-0}" = 1 ]; then deals=6 slots="0 1" each=1 sessions="0 1" few=1; else deals=300 slots="0 4 8 12" each=4 sessions="0 8 16 24" few=8; fi
 say() { echo "$(date -u +%FT%TZ) $*" >> "$O/steps.txt"; }
 run() { OUT=$1 bash "$kit/prices/run.sh" "$2" > /dev/null || return 1; case $2 in notes:*) ;; *) tail -1 "$1/steps.txt" | grep -q ': 0$';; esac; }
