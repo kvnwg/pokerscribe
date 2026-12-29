@@ -2,6 +2,8 @@
 import importlib.util
 import io
 import os
+import subprocess
+import sys
 import tarfile
 
 import pytest
@@ -24,11 +26,13 @@ def test_the_queue_can_be_played(play):
     assert len(names) == len(set(names))
     looks = {n for n in names if n.startswith(play.R.LOOKS)}
     assert "notes-small1-fitted-late" in looks and len(looks) == 9
+    ways = {x.split("\t")[0] for x in open(os.path.join(AT, "ways.txt"), encoding="utf-8")}
+    assert all(s.split(":")[2 if s.startswith("strike") else 1] in ways for x in pieces for s in x["steps"] if s.startswith(("strike:", "lone:")))
     assert all(n == "search" or n in names for x in pieces for n in x["needs"])
     forms = [x["env"] for x in pieces if x["name"].startswith("prices-")]
     assert {(e["KINDS"], e["FIRST"]) for e in forms} == {(kind, str(70000 + 20 * k)) for kind in play.R.KINDS for k in range(20)}
     lone = [x["name"].split("-")[1] for x in pieces if x["name"].startswith("lone-")]
-    assert [lone.count(way) for way in ("fitted", "today", "agreed")] == [24, 18, 18]
+    assert [lone.count(way) for way in ("fitted", "today", "agreed", "averagefitted", "todayfitted")] == [24, 18, 18, 12, 12]
 
 
 def test_the_searchs_best_is_not_priced_twice(play, tmp_path):
@@ -65,3 +69,11 @@ def test_the_rows_stand_beside_the_first_jobs(play, tmp_path, plain, lone, wrong
     play.gather(str(new), str(tmp_path / "all"), str(was))
     assert (tmp_path / "all" / "together" / "folk-00.csv").read_text().split() == ["arm,session,x", "plain,1,1", "today,1,5", "V2-0.26,1,7"]
     assert (tmp_path / "all" / "safety" / "lone" / "today-formula.csv").read_text() == head + "trap6,0,1\ntrap6,8,2\n"
+
+
+def test_late_notes_are_the_ones_after_100_hands(tmp_path):
+    """The odds are told after every hand: session 0 is open to three of five at both counts, session 1 only early."""
+    odds = tmp_path / "n.odds"
+    odds.write_text("".join(f"{s} {h} {me} 0 {9.0 if (h == 5 or s == 0) and me < 4 else 0.0:.3f} 1.0000\n" for s in (0, 1) for h in (5, 100) for me in range(1, 6)))
+    told = lambda what: subprocess.run([sys.executable, os.path.join(AT, "read.py"), what, str(odds), "16"], check=True, capture_output=True, text=True).stdout.split("\n")[:-1]
+    assert (told("choose"), told("late")) == (["0 0 5", "1 1 5"], ["0 0 100"])

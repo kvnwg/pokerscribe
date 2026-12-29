@@ -1,3 +1,7 @@
 today	
 agreed	&agree=off&bluffs=agree
 fitted	&agree=off&bluffs=agree&pull=1:1:0.03
+averagefitted	&agree=off&pull=1:1:0.03
+todayfitted	&pull=1:1:0.03
+agreedtwo	&agree=off&bluffs=agree
+fittedtwo	&agree=off&bluffs=agree&pull=1:1:0.03
