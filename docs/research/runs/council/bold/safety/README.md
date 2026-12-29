@@ -1,6 +1,6 @@
 # What does somebody win who knows everything, if the council is braver against full accounts? ($0, on a lab file)
 
-**Status, 29 December 2026, 19:44 UTC: the search for a better strike plays (1a). No price has been read.** Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
+**Status, 29 December 2026, 20:10 UTC: the search is read (1a), the prices play on fresh deals (1b).** Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
 
 **Like you're five.** Our robot dares more against somebody who has already lost a lot to us. So somebody could lose a little on purpose, or just use the trust that every newcomer gets, and then hit back while the robot is daring. We play that somebody, as clever as we can make them, and count what they get.
 
@@ -37,6 +37,8 @@ Five councils with notes that stand still, open to the attacker in every hand (a
 
 - **Other attackers,** at councils that met `small:1` (checks and calls up to one blind): `trap6`, `fcpa6`, `fc6` (never bets), `trap-turn` (waits on the flop only), `trap-half` and `trap-river` (wait like `trap6`, more sizes on the river), `half6` (half a pot), `trap-all` (its best before the flop too), wide-T (50 deals a session, it is slow).
 - **Other ways to look weak,** for the best two attackers of these and `trap6`: `gives:6` (limps, and gives up to every bet in small pots, so the council may bluff more), `limps:1`, `stays` (never folds after the flop, so it may bet thinner), `stabs:6` (bets at every small pot, so it may call more).
+
+**Read at 20:09 UTC (exploratory, `reading-search.txt`):** the best new strike is `trap-half` after `gives:6`, +1.01 ± 0.18 a hand at `agreed`, and `trap6` is level with it (+0.98 ± 0.23). After `small:1` the two bring +0.86 and +0.84. Nobody is clearly ahead of `trap6`: the other attackers and the other ways to look weak are the same or worse. Wide-T wins 1.09 ± 0.39 *less* from open councils than from plain files. **So `trap6`, `fcpa6` and `trap-half` go to the fresh deals.**
 
 **1b. The prices** (fresh deals 1,320,363, 16 sessions of 300 deals from all six seats at today's council and `agreed`, 8 of 200 at `average` and `plain`, which neither form uses; sizes fixed at 18:56 UTC after a speed test, before any counted hand): `trap6`, `fcpa6` and the best new strike of 1a, at all four councils. All of them after `small:1`, and `trap6` and the best new one after `gives:6` too, whatever 1a says (18:25 UTC). If 1a finds the best strike after a third way to look weak, that one plays as well.
 
