@@ -1,0 +1,9 @@
+110 spots, big blinds a session:                                     open                    limped                    raised                  reraised                       all   part of the decisions, and by player
+formula    given, and the least by its chances                  12.9, 0.77                 5.3, 0.31                 2.6, 0.72                 0.0, 0.00                20.8, 1.80   0.74   +4.15
+amateur    given, and the least by its chances                  11.4, 0.62                 8.6, 0.30                 1.4, 0.42                 0.0, 0.00                21.5, 1.34   0.77   +5.68
+learned    given, and the least by its chances                  14.6, 0.18                 3.2, 0.08                13.5, 0.67                 0.0, 0.00                31.3, 0.92   0.88   +1.50
+gut        given, and the least by its chances                  12.9, 0.61                20.4, 3.46                 5.3, 0.72                 0.0, 0.00                38.7, 4.79   0.85   +9.44
+folk       given, and the least by its chances                  10.8, 0.37                10.6, 1.48                 8.4, 1.30                 0.0, 0.00                29.8, 3.14   0.84   +8.14
+file       given, and the least by its chances                   0.1, 0.00                 0.0, 0.13                 0.0, 0.01                 0.0, 0.00                 0.1, 0.14   0.92   +0.17
+stranger   given, and the least by its chances                   0.5, 0.00                 0.1, 0.11                 0.4, 0.01                 0.0, 0.00                 1.1, 0.12   0.92   +0.23
+limps-1    given, and the least by its chances                 46.5, 47.05               13.8, 14.02                 0.0, 0.01                 0.0, 0.00               60.3, 61.07   0.92   +61.07

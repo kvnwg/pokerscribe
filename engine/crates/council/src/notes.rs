@@ -130,9 +130,9 @@ impl Notes {
         self.paid
     }
 
-    /// The same where the price used is kept apart, if `many` councils may share what the player gives.
-    pub fn left(&self, many: usize) -> f64 {
-        self.paid - many as f64 * self.used
+    /// The same where the price used is kept apart and counts `times`: once for every council that may share what the player gives ([`crate::agent::Council::times`]).
+    pub fn left(&self, times: f64) -> f64 {
+        self.paid - times * self.used
     }
 
     /// Whether the account covers a hand at `price`.

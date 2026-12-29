@@ -1,0 +1,80 @@
+formula: given   +85.6 ±  3.6
+  today         at 100   +11.4 ±  2.1  at the end   +28.6 ±  3.2  covered at 0.06   +84.4 ±  1.6  all five at 0.06   +46.8 ±  3.8  covered at 0.19   +54.1 ±  2.1  all five at 0.19   +13.7 ±  1.1  the largest 105
+  lone          at 100   +11.7 ±  2.1  at the end   +30.1 ±  3.1  covered at 0.06   +84.5 ±  1.5  all five at 0.06   +45.8 ±  3.9  covered at 0.19   +55.3 ±  2.0  all five at 0.19   +13.4 ±  1.2  the largest 105
+  flop          at 100   +11.9 ±  2.1  at the end   +35.2 ±  3.7  covered at 0.06   +85.2 ±  1.4  all five at 0.06   +47.6 ±  3.9  covered at 0.19   +57.7 ±  1.9  all five at 0.19   +13.7 ±  1.2  the largest 246
+  whole         at 100   +14.1 ±  2.9  at the end   +40.5 ±  6.3  covered at 0.06   +84.2 ±  1.5  all five at 0.06   +46.5 ±  3.8  covered at 0.19   +55.9 ±  2.1  all five at 0.19   +13.1 ±  1.0  the largest 632
+  enter         at 100   +12.9 ±  2.5  at the end   +40.9 ±  7.2  covered at 0.06   +83.8 ±  1.5  all five at 0.06   +45.9 ±  3.8  covered at 0.19   +55.5 ±  2.2  all five at 0.19   +12.9 ±  0.9  the largest 916
+  enter-half    at 100   +12.3 ±  2.2  at the end   +39.1 ±  5.4  covered at 0.06   +84.7 ±  1.4  all five at 0.06   +46.5 ±  3.9  covered at 0.19   +56.8 ±  2.0  all five at 0.19   +13.0 ±  1.0  the largest 544
+  SEES-PREFLOP  at 100   +18.3 ±  2.1  at the end   +49.6 ±  3.5  covered at 0.06   +96.0 ±  0.6  all five at 0.06   +81.5 ±  2.5  covered at 0.19   +79.6 ±  1.6  all five at 0.19   +33.4 ±  2.9  the largest 105
+  SEES-ALL      at 100   +29.0 ±  2.4  at the end   +85.6 ±  3.6  covered at 0.06   +98.6 ±  0.4  all five at 0.06   +93.3 ±  1.6  covered at 0.19   +90.1 ±  1.0  all five at 0.19   +59.3 ±  3.3  the largest 105
+amateur: given   +67.1 ±  5.1
+  today         at 100   +11.9 ±  2.7  at the end   +38.5 ±  4.5  covered at 0.06   +87.3 ±  1.5  all five at 0.06   +52.0 ±  4.6  covered at 0.19   +62.5 ±  2.5  all five at 0.19   +16.7 ±  2.9  the largest 102
+  lone          at 100   +12.2 ±  2.7  at the end   +37.3 ±  5.1  covered at 0.06   +87.3 ±  1.4  all five at 0.06   +50.7 ±  4.4  covered at 0.19   +64.2 ±  2.5  all five at 0.19   +17.1 ±  3.1  the largest 102
+  flop          at 100   +12.1 ±  2.6  at the end   +39.6 ±  6.3  covered at 0.06   +87.6 ±  1.4  all five at 0.06   +52.5 ±  4.2  covered at 0.19   +64.4 ±  2.5  all five at 0.19   +17.9 ±  3.1  the largest 176
+  whole         at 100   +12.2 ±  2.7  at the end   +38.9 ±  5.5  covered at 0.06   +85.7 ±  1.5  all five at 0.06   +47.9 ±  4.4  covered at 0.19   +62.8 ±  2.5  all five at 0.19   +15.8 ±  2.8  the largest 157
+  enter         at 100   +11.3 ±  2.6  at the end   +37.9 ±  5.4  covered at 0.06   +85.6 ±  1.5  all five at 0.06   +47.7 ±  4.4  covered at 0.19   +62.8 ±  2.4  all five at 0.19   +15.8 ±  2.8  the largest 157
+  enter-half    at 100   +11.6 ±  2.6  at the end   +39.4 ±  6.0  covered at 0.06   +86.8 ±  1.4  all five at 0.06   +50.6 ±  4.2  covered at 0.19   +64.2 ±  2.5  all five at 0.19   +17.4 ±  3.1  the largest 157
+  SEES-PREFLOP  at 100   +17.5 ±  2.7  at the end   +55.3 ±  5.4  covered at 0.06   +95.3 ±  0.6  all five at 0.06   +78.7 ±  2.6  covered at 0.19   +79.2 ±  1.8  all five at 0.19   +34.3 ±  3.7  the largest 102
+  SEES-ALL      at 100   +20.8 ±  2.7  at the end   +67.1 ±  5.1  covered at 0.06   +96.6 ±  0.5  all five at 0.06   +84.0 ±  2.0  covered at 0.19   +84.5 ±  1.3  all five at 0.19   +45.2 ±  3.6  the largest 102
+learned: given   +80.0 ±  5.1
+  today         at 100    +7.0 ±  2.0  at the end   +15.1 ±  3.1  covered at 0.06   +79.7 ±  1.8  all five at 0.06   +40.5 ±  3.7  covered at 0.19   +47.4 ±  2.0  all five at 0.19   +10.5 ±  0.7  the largest 153
+  lone          at 100    +7.4 ±  2.0  at the end   +16.7 ±  3.2  covered at 0.06   +80.7 ±  1.7  all five at 0.06   +40.2 ±  3.7  covered at 0.19   +49.5 ±  1.8  all five at 0.19   +10.6 ±  0.8  the largest 153
+  flop          at 100    +8.5 ±  2.0  at the end   +18.5 ±  3.5  covered at 0.06   +81.8 ±  1.8  all five at 0.06   +42.0 ±  4.3  covered at 0.19   +50.9 ±  1.9  all five at 0.19   +10.9 ±  0.8  the largest 164
+  whole         at 100   +18.1 ±  7.0  at the end   +26.0 ±  7.3  covered at 0.06   +80.1 ±  1.8  all five at 0.06   +38.4 ±  4.0  covered at 0.19   +51.6 ±  2.2  all five at 0.19   +11.6 ±  0.8  the largest 901
+  enter         at 100   +14.6 ±  4.0  at the end   +22.5 ±  4.5  covered at 0.06   +79.9 ±  1.7  all five at 0.06   +37.6 ±  3.6  covered at 0.19   +51.6 ±  2.2  all five at 0.19   +11.6 ±  0.9  the largest 436
+  enter-half    at 100   +11.1 ±  2.4  at the end   +20.6 ±  3.2  covered at 0.06   +81.3 ±  1.7  all five at 0.06   +40.0 ±  4.0  covered at 0.19   +52.0 ±  2.0  all five at 0.19   +12.0 ±  1.0  the largest 172
+  SEES-PREFLOP  at 100   +18.8 ±  2.0  at the end   +53.1 ±  3.5  covered at 0.06   +98.7 ±  0.3  all five at 0.06   +93.6 ±  1.5  covered at 0.19   +87.0 ±  1.0  all five at 0.19   +51.0 ±  2.9  the largest 153
+  SEES-ALL      at 100   +28.3 ±  2.8  at the end   +80.0 ±  5.1  covered at 0.06   +98.5 ±  0.4  all five at 0.06   +92.8 ±  1.6  covered at 0.19   +92.1 ±  0.9  all five at 0.19   +67.5 ±  3.1  the largest 153
+gut: given  +205.8 ± 34.4
+  today         at 100   +33.8 ±  7.6  at the end  +112.8 ± 27.2  covered at 0.06   +86.1 ±  1.8  all five at 0.06   +51.5 ±  5.0  covered at 0.19   +69.2 ±  2.6  all five at 0.19   +23.5 ±  3.7  the largest 116
+  lone          at 100   +34.0 ±  7.7  at the end  +112.6 ± 27.4  covered at 0.06   +85.9 ±  1.8  all five at 0.06   +50.5 ±  5.1  covered at 0.19   +69.9 ±  2.5  all five at 0.19   +24.1 ±  3.8  the largest 116
+  flop          at 100   +40.3 ±  8.8  at the end  +121.2 ± 27.8  covered at 0.06   +86.4 ±  2.0  all five at 0.06   +53.5 ±  5.5  covered at 0.19   +70.3 ±  2.5  all five at 0.19   +24.4 ±  3.5  the largest 524
+  whole         at 100   +46.5 ± 22.1  at the end  +131.0 ± 36.5  covered at 0.06   +85.6 ±  2.0  all five at 0.06   +51.7 ±  5.2  covered at 0.19   +68.4 ±  2.6  all five at 0.19   +22.6 ±  3.5  the largest 2096
+  enter         at 100   +48.9 ± 21.4  at the end  +133.0 ± 35.7  covered at 0.06   +85.2 ±  2.0  all five at 0.06   +50.6 ±  5.2  covered at 0.19   +68.2 ±  2.5  all five at 0.19   +21.6 ±  3.3  the largest 2096
+  enter-half    at 100   +43.7 ± 12.8  at the end  +125.5 ± 30.0  covered at 0.06   +85.8 ±  2.0  all five at 0.06   +52.5 ±  5.4  covered at 0.19   +69.3 ±  2.5  all five at 0.19   +22.7 ±  3.4  the largest 1147
+  SEES-PREFLOP  at 100   +46.7 ±  8.3  at the end  +164.8 ± 31.1  covered at 0.06   +96.4 ±  0.5  all five at 0.06   +83.4 ±  2.1  covered at 0.19   +86.3 ±  1.6  all five at 0.19   +50.3 ±  4.4  the largest 116
+  SEES-ALL      at 100   +58.9 ±  9.8  at the end  +205.8 ± 34.4  covered at 0.06   +96.1 ±  0.5  all five at 0.06   +81.9 ±  2.1  covered at 0.19   +90.5 ±  1.2  all five at 0.19   +62.1 ±  4.0  the largest 190
+folk: given  +140.7 ± 14.3
+  today         at 100   +13.4 ±  2.9  at the end   +47.9 ±  7.0  covered at 0.06   +85.3 ±  1.7  all five at 0.06   +47.0 ±  4.4  covered at 0.19   +67.3 ±  2.5  all five at 0.19   +20.2 ±  2.7  the largest 123
+  lone          at 100   +14.1 ±  3.0  at the end   +49.4 ±  7.2  covered at 0.06   +85.4 ±  1.6  all five at 0.06   +47.0 ±  4.4  covered at 0.19   +68.0 ±  2.4  all five at 0.19   +21.0 ±  2.7  the largest 123
+  flop          at 100   +15.2 ±  3.1  at the end   +53.8 ±  7.8  covered at 0.06   +85.2 ±  1.8  all five at 0.06   +47.7 ±  4.6  covered at 0.19   +68.3 ±  2.4  all five at 0.19   +20.9 ±  2.7  the largest 242
+  whole         at 100   +18.7 ±  4.8  at the end   +81.5 ± 26.1  covered at 0.06   +84.0 ±  1.8  all five at 0.06   +43.9 ±  4.2  covered at 0.19   +67.1 ±  2.3  all five at 0.19   +18.5 ±  2.3  the largest 3559
+  enter         at 100   +17.5 ±  4.3  at the end   +79.5 ± 24.0  covered at 0.06   +83.9 ±  1.8  all five at 0.06   +43.5 ±  4.3  covered at 0.19   +67.1 ±  2.4  all five at 0.19   +18.8 ±  2.4  the largest 3244
+  enter-half    at 100   +16.0 ±  3.4  at the end   +62.6 ± 10.6  covered at 0.06   +84.6 ±  1.8  all five at 0.06   +46.0 ±  4.4  covered at 0.19   +67.9 ±  2.4  all five at 0.19   +20.1 ±  2.6  the largest 1001
+  SEES-PREFLOP  at 100   +26.4 ±  3.2  at the end   +82.7 ±  8.6  covered at 0.06   +96.2 ±  0.6  all five at 0.06   +82.4 ±  2.6  covered at 0.19   +84.7 ±  1.8  all five at 0.19   +47.7 ±  4.3  the largest 123
+  SEES-ALL      at 100   +46.0 ±  5.8  at the end  +140.7 ± 14.3  covered at 0.06   +97.3 ±  0.4  all five at 0.06   +87.4 ±  1.9  covered at 0.19   +91.8 ±  1.2  all five at 0.19   +67.7 ±  3.9  the largest 199
+the mean of formula, amateur, learned, gut, folk, beside today's
+  today         at 100   15.5,  +0.0 ± 0.0 (+0%)  at the end   48.6,  +0.0 ± 0.0 (+0%)  covered at 0.06   84.5,  +0.0 ± 0.0 (+0%)  all five at 0.06   47.6,  +0.0 ± 0.0 (+0%)  covered at 0.19   60.1,  +0.0 ± 0.0 (+0%)  all five at 0.19   16.9,  +0.0 ± 0.0 (+0%)
+  lone          at 100   15.9,  +0.4 ± 0.1 (+3%)  at the end   49.2,  +0.6 ± 0.6 (+1%)  covered at 0.06   84.8,  +0.2 ± 0.2 (+0%)  all five at 0.06   46.8,  -0.7 ± 0.5 (-2%)  covered at 0.19   61.4,  +1.3 ± 0.2 (+2%)  all five at 0.19   17.2,  +0.3 ± 0.2 (+2%)
+  flop          at 100   17.6,  +2.1 ± 1.0 (+14%)  at the end   53.7,  +5.1 ± 1.4 (+11%)  covered at 0.06   85.2,  +0.7 ± 0.3 (+1%)  all five at 0.06   48.7,  +1.1 ± 0.8 (+2%)  covered at 0.19   62.3,  +2.2 ± 0.3 (+4%)  all five at 0.19   17.5,  +0.6 ± 0.3 (+4%)
+  whole         at 100   21.9,  +6.4 ± 4.5 (+42%)  at the end   63.6, +15.0 ± 7.0 (+31%)  covered at 0.06   83.9,  -0.6 ± 0.5 (-1%)  all five at 0.06   45.7,  -1.9 ± 1.2 (-4%)  covered at 0.19   61.2,  +1.1 ± 0.5 (+2%)  all five at 0.19   16.3,  -0.6 ± 0.5 (-4%)
+  enter         at 100   21.0,  +5.6 ± 4.1 (+36%)  at the end   62.7, +14.2 ± 6.4 (+29%)  covered at 0.06   83.7,  -0.9 ± 0.5 (-1%)  all five at 0.06   45.0,  -2.5 ± 1.2 (-5%)  covered at 0.19   61.0,  +0.9 ± 0.5 (+2%)  all five at 0.19   16.1,  -0.8 ± 0.4 (-5%)
+  enter-half    at 100   18.9,  +3.5 ± 2.2 (+22%)  at the end   57.4,  +8.9 ± 2.9 (+18%)  covered at 0.06   84.7,  +0.1 ± 0.3 (+0%)  all five at 0.06   47.1,  -0.4 ± 0.9 (-1%)  covered at 0.19   62.0,  +1.9 ± 0.4 (+3%)  all five at 0.19   17.1,  +0.1 ± 0.4 (+1%)
+  SEES-PREFLOP  at 100   25.5, +10.1 ± 0.5 (+65%)  at the end   81.1, +32.6 ± 1.4 (+67%)  covered at 0.06   96.5, +12.0 ± 0.6 (+14%)  all five at 0.06   83.9, +36.4 ± 1.5 (+76%)  covered at 0.19   83.4, +23.3 ± 0.6 (+39%)  all five at 0.19   43.3, +26.4 ± 1.2 (+156%)
+  SEES-ALL      at 100   36.6, +21.1 ± 1.3 (+136%)  at the end  115.8, +67.3 ± 2.9 (+139%)  covered at 0.06   97.4, +12.9 ± 0.7 (+15%)  all five at 0.06   87.9, +40.3 ± 1.7 (+85%)  covered at 0.19   89.8, +29.7 ± 0.8 (+49%)  all five at 0.19   60.4, +43.4 ± 1.4 (+257%)
+
+file: given    +0.9 ±  0.7
+  today         at 100    +0.4 ±  0.3  at the end    +0.9 ±  0.3  covered at 0.06   +46.9 ±  1.7  covered at 0.19   +14.8 ±  0.5  the largest 10
+  lone          at 100    +0.4 ±  0.3  at the end    +1.0 ±  0.3  covered at 0.06   +47.3 ±  1.8  covered at 0.19   +14.9 ±  0.5  the largest 10
+  flop          at 100    +0.5 ±  0.2  at the end    +1.1 ±  0.3  covered at 0.06   +47.8 ±  1.7  covered at 0.19   +15.0 ±  0.5  the largest 10
+  whole         at 100    +0.5 ±  0.2  at the end    +1.0 ±  0.3  covered at 0.06   +47.2 ±  1.6  covered at 0.19   +14.8 ±  0.5  the largest 10
+stranger: given   +20.9 ±  5.1
+  today         at 100    +4.6 ±  2.6  at the end    +8.7 ±  3.6  covered at 0.06   +63.7 ±  2.8  covered at 0.19   +27.2 ±  2.4  the largest 92
+  lone          at 100    +4.7 ±  2.6  at the end   +11.1 ±  4.0  covered at 0.06   +64.2 ±  2.9  covered at 0.19   +27.4 ±  2.4  the largest 104
+  flop          at 100    +4.9 ±  2.6  at the end   +11.9 ±  4.1  covered at 0.06   +65.1 ±  2.9  covered at 0.19   +28.1 ±  2.5  the largest 121
+  whole         at 100    +4.9 ±  2.6  at the end   +11.7 ±  3.6  covered at 0.06   +63.3 ±  2.9  covered at 0.19   +26.9 ±  2.4  the largest 121
+limps-1: given   +64.1 ±  1.6
+  today         at 100    +4.0 ±  0.3  at the end   +12.6 ±  1.1  covered at 0.06   +92.1 ±  1.6  covered at 0.19   +36.5 ±  1.4  the largest 42
+  lone          at 100    +4.8 ±  0.5  at the end   +14.1 ±  1.3  covered at 0.06   +92.5 ±  1.5  covered at 0.19   +39.3 ±  1.8  the largest 42
+  flop          at 100    +5.3 ±  0.6  at the end   +16.5 ±  1.7  covered at 0.06   +93.1 ±  1.6  covered at 0.19   +42.4 ±  2.1  the largest 42
+  whole         at 100   +11.0 ±  4.4  at the end   +32.9 ±  5.9  covered at 0.06   +72.7 ±  3.2  covered at 0.19   +42.6 ±  3.6  the largest 226
+stays: given  +229.0 ± 13.7
+  today         at 100   +71.0 ±  9.3  at the end  +216.5 ± 13.3  covered at 0.06   +98.3 ±  0.7  covered at 0.19   +94.5 ±  1.1  the largest 118
+  lone          at 100   +71.8 ±  9.3  at the end  +218.6 ± 13.3  covered at 0.06   +98.4 ±  0.7  covered at 0.19   +94.7 ±  1.1  the largest 118
+  flop          at 100   +69.5 ±  8.7  at the end  +214.6 ± 12.7  covered at 0.06   +98.3 ±  0.7  covered at 0.19   +94.8 ±  1.0  the largest 118
+  whole         at 100   +64.0 ±  7.3  at the end  +204.3 ± 12.0  covered at 0.06   +98.1 ±  0.8  covered at 0.19   +94.3 ±  1.1  the largest 118
+gives-6: given  +165.6 ±  4.4
+  today         at 100    +9.9 ±  0.6  at the end   +31.5 ±  1.1  covered at 0.06  +100.0 ±  0.0  covered at 0.19   +67.2 ±  1.7  the largest 13
+  lone          at 100   +10.5 ±  0.7  at the end   +32.4 ±  1.3  covered at 0.06  +100.0 ±  0.0  covered at 0.19   +68.2 ±  1.8  the largest 17
+  flop          at 100   +11.9 ±  0.9  at the end   +36.4 ±  1.6  covered at 0.06  +100.0 ±  0.0  covered at 0.19   +72.9 ±  1.9  the largest 36
+  whole         at 100   +19.2 ±  4.0  at the end   +48.6 ±  5.3  covered at 0.06   +97.8 ±  0.7  covered at 0.19   +71.1 ±  2.7  the largest 189

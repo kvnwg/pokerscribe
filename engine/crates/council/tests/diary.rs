@@ -46,6 +46,8 @@ fn it_holds_what_was_believed_and_changes_no_move() {
     assert!(all.iter().any(|e| !sure(&e.anew)) && all.iter().all(|e| e.then != e.anew));
     for x in all.iter().flat_map(|e| [&e.then, &e.anew]) {
         assert!((x.worth[0] - x.worth[1] - x.gain).abs() < 1e-6 && x.at_once.iter().all(|p| (0.0..=1.0).contains(p)), "{x:?}");
+        let kinds: Vec<f64> = x.by_kind.iter().filter(|k| k[1] > 0.0).map(|k| k[0]).collect();
+        assert!(kinds.len() < 4 || (kinds.iter().sum::<f64>() / kinds.len() as f64 - x.gain).abs() < 1e-6, "the average of the kinds: {x:?}");
     }
     for e in all.iter().filter(|e| e.moves[0] == Action::Fold) {
         assert!(e.then.at_once[0] == 0.0 && e.then.worth[0] <= 0.0, "a fold never wins the pot");
