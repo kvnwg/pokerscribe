@@ -426,7 +426,7 @@ NEW_COUNCIL_MORE = {"kinds": "GTDR[A-Z]{0,2}", "agree": "on|off", "bluffs": "on|
 # The engine knows these too, and they stay out: a council that only picks a file and never changes a move is a figure of the lab (council/two_files/PLAN.md), and another way of
 # counting the account (council/cheaper_safety/README.md), our own file in the picture of how we play on, another gate for raises (both council/own_plan/README.md), and braver ways
 # for full accounts (council/bold/README.md) have to pass their own tests first.
-NOT_IN_AN_EXAM = {"moves", "counts", "copies", "own", "plans", "raises", "bold", "pull"}
+NOT_IN_AN_EXAM = {"moves", "counts", "copies", "sure", "own", "plans", "raises", "bold", "pull"}
 ENGINE_WORDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "agent.rs")
 ENGINE_KINDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "models.rs")
 FAKER_LIMIT = 5.0       # the council's own bar: the upper bound of the best trick over a session (council/next_version/PLAN.md, "Step 1")
