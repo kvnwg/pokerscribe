@@ -939,8 +939,10 @@ fn main() {
     let counts = counts.into_inner().expect("no thread has died");
     let all: Vec<&str> = std::iter::once("plain").chain(names.iter().map(String::as_str)).collect();
     if let Some(path) = args.get("out") {
-        let mut text = String::from("table,tables,seed,session,hands,arm,played,priced,played_1,played_2,played_3,priced_1,priced_2,priced_3,moves,changed,illegal,second,open,charged_p,charged_c,idle,booked,switched");
-        text += if beside.is_some() { ",weak,beside\n" } else { "\n" };
+        let mut text = String::from("table,tables,seed,session,hands,arm,played,priced,played_1,played_2,played_3,priced_1,priced_2,priced_3,moves,changed,illegal,second,open,charged_p,charged_c,idle,booked,switched\n");
+        if beside.is_some() {
+            text = text.replace('\n', ",weak,beside\n");
+        }
         for row in &rows {
             for (arm, name) in all.iter().enumerate() {
                 let c = counts[&(row.session, arm)];
