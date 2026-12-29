@@ -7,11 +7,14 @@ F="$W/ours.bps?tables=$W/k60&$R"; S1="$W/stranger.bps?tables=$W/k60s&$R"; S2="$W
 P="pays=0.06&credit=7.5"; NEW="credit=60&copies=2&counts=now"; AVERAGE="agree=off&bluffs=agree"
 base=("$P" "$P&bold=0.19:1:agreed" "pays=0.06&$NEW" "pays=0.19&$NEW&$AVERAGE" "pays=0.19&$NEW&$AVERAGE&pull=1:1:0.03")
 new=("${base[@]:2}")
+last=("${base[4]}&sure=0.999")   # the word came with eeb05d50, so this one and the mixed tables are played by BIN=room4
+newer=("${new[@]}" "${last[@]}")
+all=("${base[@]}" "${last[@]}")
 log() { echo "$(date -u +%FT%TZ) $*" >> "$W/log"; }
 play() { # weak ones, stranger, kind:letters:players:cards:from, first session
   IFS=: read -r kind letters players cards from <<< "$3"; local first=$((from + $4)); local f=$O/$PART-$SET-$kind-$first; [ -s "$f.csv" ] && return
   local -n words=$SET; local arms; arms=$(printf "salt=1&home=seat${letters:+&kinds=$letters}&%s\n" "${words[@]}" | paste -sd,)
-  "$W/bin/room3" --file "$F" --strong "$2" --weak "$1" --table "$kind" --tables "$players" --seed "$cards" --first "$first" --sessions 20 --hands 300 --price 60 --threads 4 \
+  "$W/bin/${BIN:-room3}" --file "$F" --strong "$2" --weak "$1" --table "$kind" --tables "$players" --seed "$cards" --first "$first" --sessions 20 --hands 300 --price 60 --threads 4 \
     --arms "$arms" --out "$f.part" --moves "$f.moves.csv" --sure "$f.sure.csv" > "$f.txt" 2>&1 && mv "$f.part" "$f.csv" && log "$(basename "$f"): $(head -1 "$f.txt")" || { log "$f FAILED: $(tail -c 200 "$f.txt")"; exit 1; }
 }
 KINDS=(folk::1317859:1320565:100000 formula:TDR:1316671:1320566:120000 amateur:GTD:1316671:1320567:120000 learned:GR:1316671:1320568:120000 gut::1316671:1320569:120000)

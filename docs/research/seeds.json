@@ -1487,9 +1487,25 @@
       "date": "2026-12-29"
     },
     {
+      "name": "council-judge",
+      "milestone": "later",
+      "seeds": [1320301, 1320340],
+      "use": "A learned judge for the council (docs/research/runs/council/judge/README.md), $0: 1,320,301 the lab file's training; the cards of the fitting data 302 to 308 (G, T, D, R, formula, amateur, learned) and of a second round 309 to 315; the test's cards 316 (folk), 317 (gut), 318 (formula), 319 (amateur), 320 (learned); our own practice players 321 and 322; the rest held. Practice: council-judge-practice. Tables of the exam's makers from the tuning range only (1,316,643, 1,316,650, 1,316,631, 1,316,671), and the open people of 1,317,849.",
+      "registered_in": "docs/research/runs/council/judge/README.md",
+      "date": "2026-12-29"
+    },
+    {
+      "name": "council-judge-practice",
+      "milestone": "later",
+      "seeds": [1320351, 1320360],
+      "use": "Practice of the council's learned judge that never counts (docs/research/runs/council/judge/README.md), $0. 1,320,341 to 350 were given back unused on 29 December 2026.",
+      "registered_in": "docs/research/runs/council/judge/README.md",
+      "date": "2026-12-29"
+    },
+    {
       "name": "fresh-eyes",
       "milestone": "later",
-      "seeds": [1320341, 1320360],
+      "seeds": [1320341, 1320350],
       "use": "A small look at tables where only some players are weak (docs/research/runs/fresh_eyes/MIXED.md), $0: two lab trainings, 1,320,341 and 1,320,342, the rest held. Its people are the folk's open ones of 1,317,859.",
       "registered_in": "docs/research/runs/fresh_eyes/MIXED.md",
       "date": "2026-12-29"
@@ -1516,6 +1532,14 @@
       "seeds": [1320361, 1320420],
       "use": "What somebody wins who knows everything and fakes weakness, if the council is braver against full accounts (docs/research/runs/council/bold/safety/README.md), $0, on a lab file: acting weak 1,320,361; the strikes' deals 1,320,362 (the search) and 363 (the prices); the payers' sessions 1,320,364 (five of ours) and 365 (one of ours among weak players); live 1,320,366 (five) and 367 (one); one of ours alone, its table 1,320,368 and the strikes 369; the rest held; practice that never counts 1,320,411 to 420. Weak players: the tuning players of 1,316,671.",
       "registered_in": "docs/research/runs/council/bold/safety/README.md",
+      "date": "2026-12-29"
+    },
+    {
+      "name": "unshown-gifts",
+      "milestone": "later",
+      "seeds": [1320701, 1320740],
+      "use": "What weak players give away in hands whose cards nobody shows (docs/research/runs/council/unshown/README.md), $0: 1,320,701 the cards of step 1, 731 to 740 practice that never counts, the rest for the steps after it as the page there says. Its weak players are tuning ones: 1,316,672 (the exam's kinds and gut) and the folk's open people of 1,317,858.",
+      "registered_in": "docs/research/runs/council/unshown/README.md",
       "date": "2026-12-29"
     }
   ]

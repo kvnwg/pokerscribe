@@ -60,6 +60,12 @@ cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job JOB rows
 cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job JOB digest big-tree-small ~/bots/big-tree/strategy.bps
 ```
 
+- **`files` says that one of the plan's own files is `NOT THERE`,** because no run has made it: `put` sends the copy on the Mac, once its size and sha256 are the plan's. It never writes over anything.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job JOB put FILE_OF_THE_PLAN ~/bots/THE_COPY
+```
+
 - **`NOT READY` or `SOURCES DIFFER`:** if nothing was launched yet, take `cloud-NAME.env`, `NAME.json` and the folder `NAME-repo` out of `~/.config/pokerscribe`, and start again at step 1.
 - **A step FAILED:** its last words stand on the page, and more of them in `after-STEP-last-words.txt`. Whether the job went on is in the plan. It isn't tried again in this run.
 - **"not started" or "left out":** no time was left under the cap, or a step that everything needs has failed. The rows that are there can be read on any helper, with the script's own reading.

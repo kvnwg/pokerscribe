@@ -2,6 +2,8 @@
 
 **In plain words.** Among strong players there is little left that we know how to get. Among ordinary people there is a lot, and a part of it is already built: a better memory part, called V2, has been in a drawer since 25 December. In two older tests it won 8 to 10 more from copies of real people than the one we play (in today's small look only 1.4 ± 3.4), and by our own sum it is harder to cheat. It was put away because the exam would refuse it for one kind of player that we made up ourselves. **First thing to do: let V2 play the sealed people, whom nobody has met. The program for that has been ready for four days.** Brief: [`BRIEF.md`](BRIEF.md).
 
+**What came of it (the manager, 29 December, 20:30 UTC).** The rematch and the finer cards were read this afternoon and end there. V2 sits beside the new braver word in every test that runs (safety, all four kinds seated, the real file). The sealed people wait until one form is chosen, because they can be asked only once. Tables where only some are weak have a worker of their own, `claude/mixed-pots-1`. On the real file with all four kinds seated, V2 was 2.6 ± 4.6 behind at `amateur` in 40 sessions, and ahead by 10.6 ± 4.7 and 10.9 ± 4.6 at the other two (`../council/bold/README.md`).
+
 ## 1. The five biggest things still to win (bb/100)
 
 | | What | How much | Where from | How sure |

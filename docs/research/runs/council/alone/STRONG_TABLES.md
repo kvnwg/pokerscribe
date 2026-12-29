@@ -19,6 +19,7 @@ All with `salt=1&home=seat&` in front, the same cards for all of them, and our p
 | 3. Today's way, the new counting | `pays=0.06&credit=60&copies=2&counts=now` |
 | 4. The braver way, the new counting | `pays=0.19&credit=60&copies=2&counts=now&agree=off&bluffs=agree` |
 | 5. The same, models corrected towards what the player did | number 4 with `&pull=1:1:0.03` |
+| 6. The same, and surer (added 23:20 UTC, before any of its hands, at the manager's wish) | number 5 with `&sure=0.999`: 99.9% sure instead of 95% before it acts against somebody, and before it takes them for no council |
 
 ## The tables
 
@@ -33,6 +34,8 @@ All with `salt=1&home=seat&` in front, the same cards for all of them, and our p
 
 **Why 120:** in a practice run (seed 1,320,632, 8 sessions, only its scatter was looked at) one session's priced figure scatters by 0.9 to 1.75 bb/100, so 120 give an error of 0.16 at most for each stranger and 0.11 for both. If an error comes out above 0.2, that stranger gets 200.
 
+**Who plays where:** 1 to 5 at a1 and a2; 6 there too, on the same cards, as a set of its own; 3 to 6 at b beside step 1's rows of 1 and 2; 1 to 6 at c.
+
 ## How it is read, fixed now
 
 - **The first look** (a1, 40 sessions) only decides whether I start to look for a repair. No answer hangs on it.
@@ -40,6 +43,7 @@ All with `salt=1&home=seat&` in front, the same cards for all of them, and our p
 - **A loss** is more than 0.3 bb/100 with one error taken off, at either stranger or both together, **or a trend:** the hands 101 to 300 of a session are below 0 by two errors.
 - **The exam's line** stands beside it: does the lower 97.5% bound stay above -0.75?
 - **How often it is open, and against whom:** by tenths of a session, the share of hands in which it is open, and in how many a strong player is surely unlike us by 95% (the gate), 99, 99.9 and 99.99% (`--sure`).
+- **At b and c** (written 23:20 UTC, before any of their hands): each of the five kinds counts the same, priced, less today's council, with the chips beside it. Read once, when all 200 sessions of a table are there. What being surer costs is 6 less 5. "Shown" means two and a half errors, as in the exam; anything less is told as a figure and not as a finding.
 - **If there is a loss,** I look for the smallest repair and measure it on the same cards, and then once on fresh ones. The two candidates of the manager: a surer line (or shown gifts) for the large credit, and strong ones played as our own file (`guests=`, `../mixed/README.md`). The rule for the repair is written down before its first hand.
 
 **What this can't say.** The strangers are lab files with half an hour of training. They are weaker than a real strong player, make more mistakes that the book counts as gifts, and may be easier to tell from us. Two strangers are two opinions.
@@ -64,4 +68,4 @@ This fits what the manager sees on the real file: what is open there is open jus
 
 **Settled:** since 845971426 a council's name may hold `pull=`, and the older test in `engine/crates/council/tests/after_next.rs` still said "not yet". The manager decided for the name and changed the test in 60c2ca049; I took that version over. An exam still refuses the word (`NOT_IN_AN_EXAM`).
 
-**Not settled: two more tests have the same line.** `no_name_asks_for_a_better_reading` (`engine/crates/council/tests/reading.rs`, the list in its first loop) and `no_name_asks_for_a_trial` (`engine/crates/council/tests/table.rs`, `pull=1:1:0` and `pull=1:1:0.03` in its list) also say that no name may hold `pull=`, and fail for the same reason. I left them alone and told the manager. Every other test of the council passes on this branch (23 of 26 programs; the first one passes too since 50f55edd).
+**The other two tests** that said the same (`tests/reading.rs`, `tests/table.rs`) went to the manager; the first is changed in eeb05d50, which is merged here.

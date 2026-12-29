@@ -1,6 +1,6 @@
 # Braver against players whose accounts are full: the plan ($0)
 
-**Status, 29 December 2026, 18:25 UTC: the first look is read** (below, step 1). The new word is ahead of today's council or level with it at all five kinds of weak players, +10.8 ± 2.2 bb/100 on average, and +21.5 ± 5.7 at copies of real people. It is a look, no proof. Four helpers work on what is open: a learned judge, the safety, the form with all four kinds of model seated, and tables where only some players are weak. Nothing here adopts anything. No gate changes, and our best bot plays on as it is.
+**Status, 29 December 2026, 20:30 UTC: two looks are read** (below, step 1). The new word is ahead of today's council or level with it at all five kinds of weak players, +10.8 ± 2.2 bb/100 on average, and +21.5 ± 5.7 at copies of real people. With all four kinds of model seated, as in the real bot, it is 7.7 ± 2.5 ahead over the exam's three kinds and level at `amateur`. These are looks, no proof. Helpers work on what is open: a learned judge, the safety, more sessions on the real file (rented, at most $5), and tables where only some players are weak. Nothing here adopts anything. No gate changes, and our best bot plays on as it is.
 
 **Like you're five.** Our robot knows four kinds of bad players and what each of them would do. It could win a lot from them. But it is very careful: it only dares something when all four of its little advisers agree, and only when the other player has already lost enough to pay for a mistake of ours. We want it to dare more with somebody who has clearly lost a lot, and to stay careful with everybody else.
 
@@ -59,7 +59,23 @@ bb/100 more than the plain file `five`, priced, ± by session. The last two rows
 - **At real people our models reach half of the ceiling with the new word and three quarters with the average.** What is left there is the price of safety, not better models.
 - **At `amateur` no form gets near the ceiling.** The related kind of model is left out there. That is the learned judge's question.
 
-**What the look doesn't say.** (1) The exam seats all four kinds of model. With them V2 was 4.4 ± 1.3 behind today's council at `amateur` on 25 December, more than the exam allows, and nobody has played the new word that way yet (`claude/bold-fielded-1`). (2) Every table here seats five weak players. A real one has some, and one strong player in the pot shuts the council (`claude/fresh-eyes-1`). (3) Safety (`claude/bold-safety-1`). (4) The bot didn't think here.
+### The second look: all four kinds of model seated, as the bot is really fielded (read at 20:21 UTC)
+
+The same file, cards and sizes, 40 sessions a kind, now with the players' own relatives among the models, as the exam seats them. bb/100, less today's council on the same cards.
+
+| Form | `amateur` | `formula` | `learned` | Mean of the three |
+| --- | ---: | ---: | ---: | ---: |
+| Today's council over the plain file | +14.3 ± 3.5 | +17.5 ± 2.7 | +15.7 ± 3.2 | +15.8 ± 1.8 |
+| **`bold=0.19:1:agreed` less today's** | **-0.8 ± 4.4** | **+12.9 ± 4.3** | **+11.1 ± 4.3** | **+7.7 ± 2.5** |
+| `bold=0.24:2:average` less today's | 0.0 ± 4.0 | +14.1 ± 4.6 | +6.4 ± 3.9 | +6.8 ± 2.4 |
+| V2 less today's | -2.6 ± 4.6 | +10.6 ± 4.7 | +10.9 ± 4.6 | +6.3 ± 2.7 |
+| The average at its own price 0.24 less today's | -6.5 ± 3.3 | +5.8 ± 4.5 | +5.3 ± 4.7 | +1.5 ± 2.4 |
+| The average at today's price (not safe) less today's | +3.1 ± 5.6 | +45.3 ± 5.0 | +28.4 ± 4.1 | +25.6 ± 2.9 |
+
+- **The braver ways hold up in the real seating.** At `amateur` they are level, with an error too large to say that they pass the exam's limit there (at most 2 behind, the error counted in). The rented test has ten times the sessions.
+- **The price of safety is the largest thing left:** the plain average at today's price wins about 18 more a hundred hands than the best form here whose price is meant to be safe.
+
+**What the looks don't say.** (1) `amateur` is too close to call, see above. (2) Every table here seats five weak players. A real one has some, and one strong player in the pot shuts the council: with two weak players of five today's council keeps 0.22 ± 0.05 of its win with five, with one 0.09 ± 0.04 (`../../fresh_eyes/MIXED.md`, small files). `claude/mixed-pots-1` works on it. (3) Safety (`claude/bold-safety-1`). (4) The bot didn't think here.
 
 ## Step 2: what comes after it
 

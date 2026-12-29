@@ -339,6 +339,11 @@ impl<'a> Others<'a> {
         self.moods
     }
 
+    /// What everybody still in would hold if they were copies of our file, by seat of [`Others::live`].
+    pub(crate) fn copies(&self, followed: &mut Followed, file: &dyn File) -> Vec<Drawer> {
+        self.live.iter().map(|&p| followed.range_of_file(file, p, &self.free)).collect()
+    }
+
     /// The seats still in besides ours.
     pub fn live(&self) -> &[usize] {
         &self.live
@@ -828,7 +833,7 @@ pub fn judge_by<'a>(
     // What each move brings against copies of our file, all deals together.
     let mut safe = vec![0i64; count * all.len()];
     if hedge > 0.0 && open.contains(&true) {
-        let copies: Vec<Drawer> = others.live.iter().map(|&p| followed.range_of_file(file, p, &others.free)).collect();
+        let copies = others.copies(followed, file);
         let deal = |seed| dealt(s, &others.live, seed, |k, _: &mut Dice| (None, &copies[k]));
         let mut stream = Stream { deals: vec![], seed: mix(seed, 0x57A0), deal, clock, most: MOST };
         let mut chips = vec![];
