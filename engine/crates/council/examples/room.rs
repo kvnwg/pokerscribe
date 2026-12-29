@@ -59,7 +59,7 @@ use std::time::Instant;
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use blueprint::seat::visible_state;
 use council::agent::{agent, ByFile, Council, Named, Options, Trial};
-use council::cards::{mask, OnBoard, Starts, HANDS};
+use council::cards::{mask, OnBoard, Starts, HANDS, NO_DRAW};
 use council::diary;
 use council::dice::Dice;
 use council::ledger;
@@ -763,7 +763,11 @@ fn main() {
                             let [a, b] = priced.chips.map(|x| x as f64 / pricing as f64 / bb);
                             let [once, homes] = priced.at_once.map(|x| x as f64 / pricing as f64);
                             let pot = diary::at_once(&at, us) as f64 / bb;
-                            diary_lines.push(format!("{line},{pot:.4},{a:.4},{b:.4},{once:.4},{homes:.4},{},{}", of(&told.then), of(&told.anew)));
+                            // By kind, in the order of `kinds=`: how well it foretold them, and what it sees in the move on the deals of the choice, and anew.
+                            let row = |x: Vec<f64>| x.iter().map(|x| format!("{x:.4}")).collect::<Vec<_>>().join(";");
+                            let gains = |x: &diary::Reckoned| row(x.by_kind.iter().map(|x| x[0] / bb).collect());
+                            let kinds = format!("{},{},{}", row(told.told.to_vec()), gains(&told.then), gains(&told.anew));
+                            diary_lines.push(format!("{line},{pot:.4},{a:.4},{b:.4},{once:.4},{homes:.4},{},{},{kinds}", of(&told.then), of(&told.anew)));
                         }
                         lines.push(line);
                     }
@@ -830,7 +834,7 @@ fn main() {
     }
     // The pot that is ours if everybody folds, and after each move our chips and how often that happens: by the price, by the council, and by the council anew.
     let more = "at_once,won,won_home,fold,fold_home,gain,error,worth,worth_home,told_fold,told_fold_home,\
-                gain_2,error_2,worth_2,worth_home_2,told_fold_2,told_fold_home_2";
+                gain_2,error_2,worth_2,worth_home_2,told_fold_2,told_fold_home_2,kinds_told,kinds_gain,kinds_gain_2";
     for (path, lines, more) in [("moves", changes, "".to_string()), ("diary", written, format!(",{more}"))] {
         let Some(path) = args.get(path) else { continue };
         let mut out = std::io::BufWriter::new(std::fs::File::create(path).expect("the moves are written"));

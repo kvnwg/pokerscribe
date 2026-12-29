@@ -1,0 +1,24 @@
+{
+ "name": "bold-real",
+ "about": "THE BRAVER COUNCIL ON THE REAL FILE (README.md): what somebody wins from it who knows everything, which form wins at five kinds of weak players, and what a larger credit buys. An idea test: it adopts nothing. One queue of small pieces for 16 workers with 4 cores each",
+ "cap": 4.50, "start": 9, "disk": 100,
+ "script": "docs/research/runs/council/bold/rented/play.sh",
+ "brings": ["docs/research/runs/council/bold/rented/play.py", "docs/research/runs/council/bold/rented/credit.txt", "docs/research/runs/council/bold/fielded/run.sh", "docs/research/runs/council/bold/fielded/forms.txt",
+  "docs/research/runs/council/bold/safety/run.sh", "docs/research/runs/council/bold/safety/read.py", "docs/research/runs/council/bold/safety/forms.txt", "docs/research/runs/council/bold/safety/ways.txt", "docs/research/runs/council/pays.py"],
+ "files": ["five-small"],
+ "its own files": {
+  "five-small": {"run": "one-tree-1", "file": "small-one-tree-817750000.bps", "bytes": 749941327, "sha256": "8853ca444a6bdbfa706f3cd0fdb15a483031cd77f7fab29582faca110f606c1d", "cards": "k200"}
+ },
+ "env": {"NAMES": "{names}", "FILE_NAME": "five-small", "EACH": "4"},
+ "keep": ["rows/*.tar.xz", "steps.txt", "times.txt"],
+ "page": ["steps.txt", "said-play.txt"],
+ "steps": [
+  {"name": "build", "about": "The council's programs", "run": "build", "files": [], "expects": 4, "limit": 15, "each machine": true, "if it fails": "stops the job"},
+  {"name": "play", "about": "Every piece: the safety's first, then the six forms, last the credits", "run": "play", "expects": 136, "limit": 155, "starts with": 5, "if it fails": "goes on"}
+ ],
+ "here": {
+  "files": {"five-small": ["~/lab/lab/five-time.bps", "~/lab/lab/k60"]},
+  "env": {"SMALL": "1", "EACH": "2"},
+  "slower": 3
+ }
+}

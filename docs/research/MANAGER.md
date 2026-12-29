@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 29 Dec 2026, 20:31 UTC.
+history belongs in `experiments.md`, not here. Updated 29 Dec 2026, 22:45 UTC.
 
 ## Standing rules (Kevin)
 
@@ -133,8 +133,10 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 ## Where the bot stands
 
 - **Our best bot stands on the new file `five` since 27 December 2026, with its own mend** (the owner's "ya" at 13:52 UTC, to "Should I make the new bot, with its shield on, your best bot?"; `runs/exam/thinker/FROZEN_FIVE.md`, the full name). The council and the thinking are those of the bot before it: +1.22 ± 0.18 over it among strong files, about level at the weak tables. The mend wasn't in that exam and costs 0.71 ± 0.16 at the weak tables; a cheaper one failed on 27 December (somebody who opens to 4.9 wins 17.3 ± 2.7 more from it). Its file is on the free machines and locked in the owner's private storage, not yet on his Mac; so does its mend, since 13:59 UTC on 27 December.
-- **The biggest gap is at weak and real players** (29 December, `runs/council/bold/README.md`): somebody who knows them wins 66 to 296 bb/100 more than the plain file, today's council 8 to 35. A braver form wins 10.8 ± 2.2 more than today's over five kinds in the first look, and 7.7 ± 2.5 more over the exam's three with all four kinds of model seated. Helpers: `claude/council-judge-1` (a learned judge), `claude/bold-safety-1` (what a cheat takes, V2 beside it), `claude/bold-fielded-1` (all four kinds seated, on a lab file), `claude/bold-rented-1` (the same questions on the real file, one rented machine, at most $5), `claude/braver-exam-1` (the exam's kit). After them: the sealed real people once, then the exam, then the owner's word on safety.
-- **Every table of our exams seats five weak players, and real ones don't** (29 December, `runs/fresh_eyes/MIXED.md`, small files): with two weak players of five the council keeps 0.22 ± 0.05 of its win, because one strong player in the pot shuts it. `claude/mixed-pots-1` looks for a safe way round.
+- **The biggest gap is at weak and real players** (29 December): somebody who knows them wins 66 to 296 bb/100 more than the plain file, today's council 10 to 28. On the real file, 400 sessions a kind, the braver council wins +10.3 ± 0.8 more than today's over five kinds, with models pulled towards the player +14.8 ± 0.9 (`runs/council/bold/rented/RESULTS.md`). Two things followed. **Its price doesn't hold,** nor does today's (a new strike, `trap-all`). **And one of ours alone is hardly protected by its account, which costs a lot there:** so a hand now can cost the square of the number of councils that there may be, with a large credit (`copies=2`, off by default; `runs/council/alone/README.md`). Running: its first tables here, `claude/fresh-eyes-1` tries to break it, `claude/mixed-pots-1` sets it among strong strangers, `claude/bold-safety-1` measures a realistic cheat, `claude/bold-fielded-1` looks for better corrections, `claude/council-judge-1` weighs moves by their price, `claude/bold-rented-1` builds the second rented job. A learned judge and gifts that nobody shows: no (`runs/council/judge/README.md`, `runs/council/unshown/README.md`).
+- **Every table of our exams seats five weak players, and real ones don't** (29 December, `runs/fresh_eyes/MIXED.md`, small files): with two weak players of five the council keeps 0.22 ± 0.05 of its win, because one strong player in the pot shuts it. A council that asks nothing of the strong ones would win 3.2 ± 0.8 more there, too little by the rule (`claude/mixed-pots-1`, stopped). The braver ways get much of it without that.
+- **All our exams give everybody exactly 100 blinds, and real tables don't.** What the bot loses at 25 to 300 blinds was never measured; `claude/stack-sizes-1` does it since 29 December, 21:17 UTC.
+- **Our best bot can be played on the owner's Mac** since 29 December, 21:45 UTC (`docs/PLAY_OUR_BEST_BOT.md`): file, mend and engine part are there, ten hands tried, 2.75 seconds the longest move.
 - **Ahead of our copy of Pluribus in all three questions** (read on 29 December, 19:49 UTC, `runs/pluribus_yardstick/again/RESULTS.md`): the whole new bot wins 2.26 ± 0.24 more face to face, 5.07 ± 0.46 among strangers, 18.70 ± 1.70 at weak tables. It is the bot that tied with our best one, not our best one itself. Beside the real Pluribus the estimate is about level among strong players.
 - **Still finer cards: no** (29 December, `runs/shared_tree/finer_still/README.md`).
 - **The whole new bot on `four-flopturn` is level with our best bot and isn't taken** (read on 29 December, 15:08 UTC, `runs/exam/thinker/RESULTS_FOUR.md`): -0.01 ± 0.19 among strong files, +0.36 ± 0.22 among strangers, -0.02 ± 0.35 at the weak tables. The file's lead without thinking (+1.25 ± 0.12) goes, because the thinking adds 0.8 less to it. **So no full-size training is proposed on a plain file's lead alone any more:** a small free pair has to win with the thinking on first. The owner knows (29 December, 10:15 am his time). What came before it:
@@ -267,7 +269,7 @@ On the lab's tables, relatives sitting out, V2 is 7.9 ± 2.0 ahead of today's co
 
 ## Spend
 
-**About $140.1** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $73.2 of
+**About $142.1** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $75.2 of
 $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 
 | Run | Cap | Cost |
@@ -299,6 +301,7 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 | The exam of the whole new bot, its rented part (28 Dec, 22:27 UTC, to 29 Dec, 04:49 UTC): stopped at its cap, the rest is played for free | $10 | $9.64 |
 | The rematch with the yardstick, its rented part (29 Dec, 04:59 to 07:39 UTC), the slowest table finished for free: ahead in all three | $4.50 | $4.01 |
 | Do still finer cards win? (28 Dec, 22:17 UTC, to 29 Dec, 09:09 UTC, 8 cores): no | $4 | $2.62 |
+| The braver council on the real file, `bold-real` (29 Dec): two forms pass the screen, its price doesn't hold | $4.50 | $1.98 |
 
 ## Deadlines and loose ends
 
