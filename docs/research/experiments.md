@@ -13672,6 +13672,21 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **By itself the file is better** (+1.25 ± 0.12 in the fifth exam). But the thinking adds 2.65 ± 0.12 to it among strangers and 3.44 ± 0.12 to `five`: less on the flop (0.22 against 0.54), on the turn (1.00 against 1.30), and perhaps on the river (1.42 against 1.60).
 - **So a file's lead without thinking is no forecast of the whole bot's.** The file, its exam, its check for holes and this exam cost about $33. From now on a small free pair has to win with the thinking on before a full-size training is proposed.
 
+## 29 December 2026: still finer card groups: no ($2.62)
+
+**Page:** `docs/research/runs/shared_tree/finer_still/README.md`. Six sets on a rented 8-core machine, 28 December, 22:17 UTC, to 29 December, 09:09 UTC, $2.62 of $4.00, launched from 2af392593. Read once at 18:21 UTC.
+
+- **Less today's finest groups (1,000 / 550 / 200 on flop, turn and river), 100 million rounds, among strangers:** a finer turn (1,500) +0.24 ± 0.10, finer everywhere (2,000 / 1,500 / 500) +0.37 ± 0.11. About +0.46 was needed for an even chance in an exam of twice the size. **The rule says no to both.**
+- At the exam's weak kinds 0.00 ± 0.12 and +0.19 ± 0.12, at the folk -0.20 ± 0.21 and -0.44 ± 0.22. fcpa6 wins less from both.
+- The step before (200 groups to today's) had brought 0.69 ± 0.09. Each step brings less, and a file's lead shrinks once the bot thinks, so no larger training is planned.
+
+## 29 December 2026: a braver council for full accounts, the first look ($0)
+
+**Page:** `docs/research/runs/council/bold/README.md`. `five` without its mend, 40 sessions of 300 hands at each of five kinds of weak players, seeds 1,320,261 to 1,320,265, every changed move priced against the very players, the related kind of model left out. On the manager's machine, 15:45 to 17:53 UTC.
+
+- **`bold=0.19:1:agreed` less today's council, bb/100:** folk +21.5 ± 5.7, `gut` +22.2 ± 6.7, `formula` +6.7 ± 4.8, `learned` +2.4 ± 2.1, `amateur` +1.0 ± 3.6; over the five +10.8 ± 2.2. V2 of 25 December wins as much (+10.0 ± 2.1).
+- **A look, no proof.** Open: safety, the form with all four kinds of model seated, tables where only some players are weak, and the same with the thinking on.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
