@@ -1,6 +1,6 @@
 # The exam of our best bot with a braver council
 
-**Status: 29 December 2026, 21:50 UTC: sizes, price, kit, reader and rehearsal are done. The last hands of the ruler's proof are being played. Nothing is launched, nothing counted is played.**
+**Status: READY, only the council's words are missing (29 December 2026, 22:56 UTC). Nothing is launched, nothing counted is played.**
 
 **Like you're five.** Our best bot has a small council of helpers that watches the other players. When somebody plays badly, the council tells the bot to take more from them. Today the council is careful. We have a braver one, which dares sooner and more. This exam lets both bots play the same cards and asks two things: does the braver one win clearly more from weak players, and does it stay as good as before against strong ones? Only the council's words are missing. Until they are set, the program refuses to play a hand that counts.
 
@@ -33,7 +33,14 @@ One small thing isn't exact, as in every exam before: in small pots that nobody 
 
 **Proof on practice seeds, with small lab files** (`ruler.py`; nothing here says anything about our real bot):
 
-Being played now. In the engine's own tests on small games it is done: the chips of the ruler are those of the two bots' own sessions to the last digit, and the priced lead is 49 ± 93 from two separate counts, at a lead of 2,178 ± 131.
+| Lead of | Hands | The ruler | Two counts | Plain chips | Ruler less two counts | Ruler less chips |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| the braver council (V2) over today's, at `formula` | 24,000 | +16.47 ± 4.63 (3.6 errors) | +17.30 ± 5.72 | +18.64 ± 8.52 | -0.83 ± 3.23 (0.3 errors) | -2.17 ± 6.58 (0.3 errors) |
+| `D`'s thinking over none, among strong files | 20,400 | +4.94 ± 2.09 (2.4 errors) | +6.95 ± 2.04 | +18.71 ± 8.54 | -2.01 ± 1.79 (1.1 errors) | -13.77 ± 8.35 (1.6 errors) |
+
+(V2 without the thinking; `D` with today's council in both bots. How often a changed move is played on was 60 to 300 times.) **The three ways of counting agree within 2 errors. The braver council's lead is clearly seen (3.6 errors). `D`'s is just short of clear (2.4), and is still being played on.** The lab files are rough and the samples small: the runs were ended by the clock, not by what they said. The exam asks the same question again of the real file, with 30,000 hands (`check-direct`): if the ruler doesn't see `D`'s thinking there with 2.5 errors, or is 3 errors off the two counts, the page says nothing.
+
+**In the engine's own tests on small made-up games it is exact:** the chips of the ruler are those of the two bots' own sessions to the last digit. The priced lead of 2,178 ± 131 is 49 ± 93 from two separate counts. One chair is 715 ± 117 off there.
 
 ## Which tables, how many hands
 
@@ -84,7 +91,9 @@ Made-up exams with these errors, read by the very program that reads the real on
 | +4 at each of the three, and 0.4 worse among strong files | 52% | the strangers alone (45%) |
 | +4 at each of the three, and a strong file alone wins 0.4 more | 53% | one stranger among five of it (44%) |
 
-So a real gain of 2 or more at all three shows nearly always. What decides is `amateur`. If the new bot is truly level there, it passes nearly always as long as the other two gain 4. If it is truly 1 worse there, it is a coin toss. At 2 worse it is refused, as it should be. (The first look with all four seated had V2 at -4.4 ± 1.3 at `amateur`: with that figure this exam refuses it, and it needn't be bought.)
+So a real gain of 2 or more at all three shows nearly always. What decides is `amateur`. If the new bot is truly level there, it passes nearly always as long as the other two gain 4. If it is truly 1 worse there, it is a coin toss. At 2 worse it is refused, as it should be. 
+
+**What tonight's looks say about that** ([`../../council/bold/README.md`](../../council/bold/README.md), all four kinds of model seated, no thinking): `bold=0.19:1:agreed` was 12.9 ± 4.3 ahead at `formula`, 11.1 ± 4.3 at `learned` and -0.8 ± 4.4 at `amateur`; V2 10.6 ± 4.7, 10.9 ± 4.6 and -2.6 ± 4.6, and in another look -4.4 ± 1.3 at `amateur`. So the clear win is likely, and `amateur` is where this exam is won or lost. Words that are 2 or more behind there needn't be examined: the exam refuses them 97 times in 100. The rented test of the words has more hands at `amateur`; read it first.
 
 ## What it costs
 
@@ -116,8 +125,8 @@ One rented machine with 64 cores: 2.69 hours, $4.07. One free machine with 4 cor
 
 1. **The council's safety test is read.** If the words use `bold`, that word comes off the list `NOT_IN_AN_EXAM` in `tools/exam/make_config.py`, in the same commit as step 2 and not before: the list says that a word's own safety test hasn't passed. Its test in `tools/exam/tests/test_fourth.py` changes with it.
 2. `python3 docs/research/runs/exam/braver/braver.py choose 'WORDS'` writes the words into `settings.json` and nothing else. If the words need engine code that this branch doesn't have, merge it first.
-3. `python3 -m pytest tools/exam/tests/test_braver.py`, then the miniature once more (below), then `"ENGINE"` in `plan.json` becomes `git rev-parse HEAD:engine`. In the same file `"WHERE"` becomes the name of the run whose folder in the bucket holds the mend (`big-1320003.patch`, 18,115,954 bytes). No page says yet where it lies: only the manager can. Commit, push. From here on nothing changes.
-4. Launch as [`../../lab_machine/LAUNCH.md`](../../lab_machine/LAUNCH.md) says, with `L=docs/research/runs/lab_machine/lab.py`, `J=docs/research/runs/exam/braver`: `python3 $L --job $J price`, `settings`, `ready`, launch. `ready` asks `braver.py closed` and refuses while a word is missing or the engine is another one.
+3. `python3 -m pytest tools/exam/tests/test_braver.py`, then the miniature once more (below), then `"ENGINE"` in `plan.json` becomes `git rev-parse HEAD:engine`. Commit, push. From here on nothing changes.
+4. Launch as [`../../lab_machine/LAUNCH.md`](../../lab_machine/LAUNCH.md) says, with `L=docs/research/runs/lab_machine/lab.py`, `J=docs/research/runs/exam/braver`: `python3 $L --job $J price`, `settings`, then once `python3 $L --job $J put five-mend ~/bots/five/big.patch` (five's own mend: no run has made it, so it isn't in the bucket yet; the plan wants it beside `five`'s file, 18,115,954 bytes), `ready`, launch. `ready` asks `braver.py closed` and refuses while a word is missing or the engine is another one.
 5. If the machine stops, the same launch goes on: a piece that is there isn't played again. What is still missing at the cap: `braver.py missing FOLDER` says which commands a free machine needs.
 6. When all is there: `python3 $L --job $J rows RESULTS ROWS`, then `braver.py gather ROWS/rows docs/research/runs/exam/braver/rows` (once more for each free machine's rows), commit the rows unread, then `braver.py read > docs/research/runs/exam/braver/RESULTS.md`, once.
 7. On free machines instead: `PART="formula-1" bash docs/research/runs/exam/braver/braver.sh`, one or more parts a machine.
@@ -132,7 +141,7 @@ python3 docs/research/runs/exam/braver/braver.py lab ~/braver-lab               
 python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/exam/braver try FOLDER                # build and play, about 20 minutes
 ```
 
-- 29 December 2026, 21:24 to 21:44 UTC: built, all 31 parts played, gathered, read. Both attackers met one and the same bot twice, to the last digit. The two parts that are played twice came out the same. The page came out whole, and it said what it must say of 40 hands a part: the exam says nothing, because so few hands can't show that the bad bot is bad.
+- 29 December 2026, 22:21 to 22:37 UTC, on the engine that `plan.json` names: built, all 31 parts played, gathered, read. An hour before, on the engine without main's new council words, every figure was the same. Both attackers met one and the same bot twice, to the last digit. The two parts that are played twice came out the same. The page came out whole, and it said what it must say of 40 hands a part: the exam says nothing, because so few hands can't show that the bad bot is bad.
 - The rehearsal before it was killed hard in the middle of two parts and started again with the same command: what was there stayed as it was, and it went on with those two.
 - With parts missing, the page gives no verdict and names them, and `braver.py missing` prints the commands that play them on a free machine.
 
