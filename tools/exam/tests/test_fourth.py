@@ -120,7 +120,7 @@ def test_the_page_may_name_what_the_next_council_can_be():
         with pytest.raises(SystemExit, match="isn't allowed here"):
             MC.new_council_settings({**WORDS, "options": STAND_IN + more})
     for more in ("&margin=2", "&pool=on", "&within=0.5", "&deals=28", "&pull=1:2:3", "&moves=off", "&counts=now", "&counts=now&own=0.75",
-                 "&plans=file", "&plans=file-before", "&raises=average"):       # words of the measuring programs, which no exam may hold
+                 "&plans=file", "&plans=file-before", "&raises=average", "&bold=0.19:1:agreed"):       # words of the measuring programs, which no exam may hold
         with pytest.raises(SystemExit, match="isn't allowed here"):
             MC.new_council_settings({**WORDS, "options": STAND_IN + more})
     assert MC.new_council_settings({**WORDS, "options": STAND_IN.replace("kinds=GTDR", "kinds=GTDRW"), "fakes weakness": "-0.4 ± 0.9"})
