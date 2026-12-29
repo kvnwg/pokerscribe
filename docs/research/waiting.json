@@ -146,12 +146,12 @@
   {
    "name": "bold-council",
    "worth": "big",
-   "what": "A memory part that is braver against players whose accounts are full, and learns how far its four advisers can be trusted",
-   "figure": "two looks of 29 December, bb/100 more than today's council: over five kinds of weak players +10.8 ± 2.2 (folk +21.5 ± 5.7), and with all four kinds of model seated +7.7 ± 2.5 over the exam's three, level at amateur (-0.8 ± 4.4). Open: safety, amateur with more sessions, the thinking on",
+   "what": "A memory part that is braver against players whose accounts are full",
+   "figure": "two looks of 29 December, bb/100 more than today's council: over five kinds of weak players +10.8 ± 2.2 (folk +21.5 ± 5.7), and with all four kinds of model seated +7.7 ± 2.5 over the exam's three, level at amateur (-0.8 ± 4.4). Open: safety, amateur with more sessions, the thinking on. A learned judge of how far each of the four advisers can be trusted: no, 5.4 ± 0.6 behind the plain average (council/judge/README.md)",
    "where": "docs/research/runs/council/bold/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "helpers since 29 December (claude/council-judge-1, claude/bold-safety-1, claude/bold-fielded-1, claude/bold-rented-1), and the manager's machine"
+   "who": "helpers since 29 December (claude/bold-safety-1, claude/bold-fielded-1, claude/bold-rented-1), and one rented machine since 20:41 UTC"
   },
   {
    "name": "mixed-pots",
@@ -162,6 +162,26 @@
    "state": "running",
    "waits_for": [],
    "who": "a helper since 29 December, 20:13 UTC (claude/mixed-pots-1)"
+  },
+  {
+   "name": "worth-their-price",
+   "worth": "big",
+   "what": "Which braver moves win much from weak players and give little to a cheat: only those are made, at a lower price",
+   "figure": "not known yet. As long as the accounts run dry the win is (gain a hand) / (price a hand) times what is booked, so a better ratio multiplies it",
+   "where": "docs/research/runs/council/judge/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "a helper since 29 December, 20:50 UTC (claude/council-judge-1)"
+  },
+  {
+   "name": "unshown-gifts",
+   "worth": "big",
+   "what": "The accounts also count the mistakes of hands where no cards are shown, by a score that nobody can fake",
+   "figure": "first look (lab file, five weak kinds): 32.6 ± 1.4 big blinds a session given away before the flop that nobody sees, beside 48.6 ± 5.8 that are booked. A bound on what is there, not a win",
+   "where": "docs/research/runs/council/PLAN.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "a helper since 29 December, 21:08 UTC (claude/fresh-eyes-1)"
   },
   {
    "name": "the-sealed-people-once",
@@ -721,11 +741,11 @@
    "name": "several-practised-files",
    "worth": "big",
    "what": "Several practised files, the right one chosen during play",
-   "figure": "one practised file inside the council was worth 3.4 ± 1.2 at the same safety, so a choice among several has to win much more than that; four such files nearly doubled a two-player bot's win rate (published). Looked at on 29 December: it waits for the learned judge, which could also choose among files",
+   "figure": "one practised file inside the council was worth 3.4 ± 1.2 at the same safety, so a choice among several has to win much more than that; four such files nearly doubled a two-player bot's win rate (published). It waited for the learned judge, which could have chosen among files. That failed on 29 December: nothing tells yet which file a table asks for",
    "where": "docs/research/runs/audit_2026_12_23/APPENDIX.md, line 463",
    "state": "waiting",
    "waits_for": [],
-   "look_again": "2026-12-31"
+   "look_again": "2027-01-05"
   },
   {
    "name": "learned-reader",
@@ -826,13 +846,13 @@
   },
   {
    "name": "other-stack-depths",
-   "worth": "small",
-   "what": "Our bot at 50 and 200 blinds deep",
-   "figure": "question 31, never answered",
+   "worth": "middle",
+   "what": "Our bot when the stacks are not 100 blinds: 25 to 300, and a different one at every seat",
+   "figure": "question 31, never answered. Being measured: small files at 50, 100 and 200 blinds, without and with the thinking",
    "where": "docs/research/ROADMAP.md, line 1825",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [],
-   "look_again": "2027-01-08"
+   "who": "a helper since 29 December, 21:17 UTC (claude/stack-sizes-1)"
   },
   {
    "name": "training-luck",
