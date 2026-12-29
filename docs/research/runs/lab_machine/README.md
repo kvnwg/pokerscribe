@@ -33,6 +33,8 @@ python3 $L --job $J commands         # for the manager
 - **The machine** is the 64 cores, or since 28 December 2026 one with 8 that fits beside them: `"machine": "c4a-highcpu-8"` (16 GB, about 25 cents an hour), `c4a-standard-8` (32 GB) or `c4a-highmem-8` (64 GB).
 - **The cap** is the plan's own. Never above $5.00, and never more than 3 hours of the machine ($4.53 on the 64 cores), unless the plan names its own `"most hours"`, up to 24. The dollars stay as they are. `settings` refuses more, and the launch command asks `ready` first. **One exception:** an exam's own job whose plan quotes the owner's yes (`"the owner's yes"`: dollars, until when, the words) may cost up to $10.00 until that yes ends. The first is `../exam/thinker/rented/`.
 
+**Count a rented core as ONE of ours (measured on 29 December 2026).** With all 64 busy, a session of the exam's amateur table took 117 core seconds there and 125 here, on the same bots. The plans before that took a rented core for 1.6 of ours, and both big jobs of that night ran out of time: the exam left 1,548 of its 2,668 amateur sessions unplayed, and the rematch got through 255 of 800 sessions at its slowest table. And in one step two programs with 64 threads each share the cores by their order, so put the slowest row first or give it a step of its own.
+
 ## What is new, and what isn't
 
 The supervisor, the Spot stops, the clock, the cap, the uploads and the clean-up are tools/cloud's. The steps are `tools/exam/steps.py`, which has run two rented jobs. It got five things, all off unless a step names them: a step that ends the job, a step for each machine, one folder for all steps, a list of what is kept,

@@ -119,15 +119,15 @@
   },
   "owner-on-the-hole": {
    "what": "The owner says whether `four-flopturn` sits the exam of the whole new bot although the check for holes says A HOLE (asked 28 December, 19:45 UTC)",
-   "happened": null
+   "happened": "2026-12-28"
   },
   "the-whole-new-bots-exam-played": {
    "what": "The exam of the whole new bot (`four-flopturn` with council, thinking and guess) has ended on the rented machine",
-   "happened": null
+   "happened": "2026-12-29"
   },
   "owner-on-the-evening-runs": {
    "what": "The owner says yes to the three runs of the evening of 28 December: the exam ($10.00 at the most), the finer card test ($4.00) and the rematch ($4.50). Asked 28 December, 19:45 UTC",
-   "happened": null
+   "happened": "2026-12-28"
   }
  },
  "items": [
@@ -348,13 +348,9 @@
    "what": "The next version of our best bot in one exam: the file `four-flopturn` and the council's guess on the last card",
    "figure": "the file passed its rented exam (+1.25 ± 0.12 among strong files) and missed the check for holes by a hair (5.06 of 5), so the owner has to say whether it goes on. The guess passed its test and its safety test (+0.24 ± 0.03 at five weak kinds, +0.13 ± 0.04 at the exam's three, nothing among strong files). On the rented 64-core machine by the lab job, about 6 hours, cap $10 (the owner's word of 28 December, 12:00 UTC). Neither side has its mend in it, as in `five`'s exam; the mend has its own test",
    "where": "docs/research/runs/exam/thinker/FOUR.md",
-   "state": "waiting",
-   "waits_for": [
-    "finer-holes-read",
-    "resting-rule-read",
-    "owner-on-the-hole",
-    "owner-on-the-evening-runs"
-   ]
+   "state": "running",
+   "waits_for": [],
+   "who": "the rented machine until 29 December, 04:49 UTC ($9.64), then the manager's own machine for the sessions that are missing, until about 13:10 UTC; one reading after that"
   },
   {
    "name": "the-rematch-with-the-yardstick",
@@ -362,11 +358,9 @@
    "what": "Our new whole bot against our copy of Pluribus's recipe, face to face and against the same strangers and weak players",
    "figure": "last time (`big-tree` thinking, 26 December) the copy was 1.4 ± 0.6 in front face to face, and our best bot had about 14 more from weak players and about as much from strong strangers as the real Pluribus would, by our estimate. About 143 minutes and $3.61, cap $4.50, on the 64-core machine",
    "where": "docs/research/runs/pluribus_yardstick/again/PLAN.md",
-   "state": "waiting",
-   "waits_for": [
-    "owner-on-the-evening-runs",
-    "the-whole-new-bots-exam-played"
-   ]
+   "state": "running",
+   "waits_for": [],
+   "who": "the rented machine on 29 December, 04:59 to 07:39 UTC ($4.01), then the manager's own machine for the slowest table; read once at 18:00 UTC"
   },
   {
    "name": "even-finer-cards",
@@ -374,10 +368,9 @@
    "what": "Do still finer card groups on the turn, or on every street, win? The first question for the playbook after `four-flopturn`",
    "figure": "at the lab's equal practice finer groups won 0.69 ± 0.09 among strangers. Six sets on the 8-core machine beside the exam, about 9.6 hours and $2.34, cap $4.00; about 0.46 among strangers is needed for a yes",
    "where": "docs/research/runs/shared_tree/finer_still/README.md",
-   "state": "waiting",
-   "waits_for": [
-    "owner-on-the-evening-runs"
-   ]
+   "state": "running",
+   "waits_for": [],
+   "who": "the rented 8-core machine from 28 December, 22:17 UTC, until about 10:30 UTC"
   },
   {
    "name": "cheaper-safety",

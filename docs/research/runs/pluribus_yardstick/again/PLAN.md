@@ -2,7 +2,9 @@
 
 **Written 28 December 2026, before the first counted hand.** One rented job, about 2.4 hours and $3.60, never more than $4.50. It adopts nothing, changes no gate and switches nothing. ± is one standard error, bb/100.
 
-**Status, 28 December, 19:49 UTC: ready to launch, with `G`.** The exam closed its candidate's word at 19:46 UTC: `G`, without the resting rule. No counted hand has been played. It waits for the owner's yes and for tonight's exam to be over.
+**Status, 29 December, 08:00 UTC: played on the rented machine (04:59 to 07:39 UTC, $4.01), and not read.** The clock cut the step `faces` after its 90 minutes. The table with five of ours, the slowest, had 248 of 800 sessions without a gap then, and rule 4 wants 400 before anything is read. So the machine's own reading said "nothing is read: yard-among-ours: 248 of 800 numbers", and no figure. The rest is played for free, see "What came otherwise".
+
+**Before the launch, 28 December, 19:49 UTC: ready, with `G`.** The exam closed its candidate's word at 19:46 UTC: `G`, without the resting rule. No counted hand has been played. It waited for the owner's yes (22:12 UTC) and for that night's exam to be over.
 
 ## Launch, on the owner's Mac
 
@@ -102,6 +104,21 @@ cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job docs/res
 6. **Then the real Pluribus,** as on 26 December: the sum of guesses in `../programs/estimate.py` stays as it is, the real one 2.40 ± 1.27 ahead of the yardstick. The new figures less that, for each question. It is an estimate and no result.
 
 **What it can't say:** anything about the real Pluribus beyond that sum of guesses, or about people. Face to face is half a meeting of relatives: both files come from our own trainer.
+
+## What came otherwise (written on 29 December, 08:00 UTC, before anybody read a row)
+
+| Row | Sessions played | Without a gap |
+| --- | ---: | ---: |
+| `ours-among-yards` | 785 of 800 | 760 |
+| `yard-among-ours` | 255 of 800 | 248 |
+| `outside` | 458 of 750 | 433 |
+| `formula`, `amateur`, `learned` | 120 of 120 each | 120 |
+| All six twins | whole | whole |
+
+- **Why:** the plan took a rented core for 1.6 of ours. For these programs it is about 1.2, with all 64 busy (the night's exam says the same, `../../lab_machine/README.md`). And the second row of a step only gets the cores that the first one leaves, so the slowest table came out shortest.
+- **How it goes on:** the manager's free machine plays the missing sessions of the two face-to-face rows, first the 15 of `ours-among-yards`, then `yard-among-ours` from its first gap on. The same commit (c3a168b45), the same bots by the same names, the same deals. Before that it plays some of the rented machine's practice sessions, to see whether they come out to the same digits. `outside` stays as it is: it has more than half.
+- **When it is read, fixed now:** once, on 29 December at 18:00 UTC, or as soon as both rows are whole if that comes first. Rule 4 holds: up to the first missing session, and nothing at all under 400.
+- **The rented rows** lie here unread, `rows-rented.tar.xz`.
 
 ## Before the first counted hand, on the machine
 
