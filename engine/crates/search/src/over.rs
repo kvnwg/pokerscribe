@@ -42,7 +42,8 @@
 //!   searcher is first to act (`lead`), was checked to (`checked`), faces a bet of up to a third of the pot, the pot or more (`tiny`, `usual`,
 //!   `over`), or was raised (`raised`), several with `+`; `upto=SHARE`: a rare move
 //!   isn't left out but keeps up to this share of the hand's play; `unless=odd`: `known=` rests from the first raise on that somebody else
-//!   makes by a size the strategy doesn't make there ([`oddness`]), in this hand (`docs/research/runs/adapting/README.md`);
+//!   makes by a size the strategy doesn't make there ([`oddness`]), in this hand (`docs/research/runs/adapting/README.md`); `unless=lost`: it rests
+//!   where the file's own game can't follow the hand, and the file only checks or calls (`docs/research/runs/stack_sizes/README.md`);
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
 //! `blind=X/Y`, `odd=` and `safe=` guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
@@ -214,7 +215,8 @@ impl Named {
                 "at" => rule.get_or_insert_default().at = Spots::parse(value)?,
                 "only" => rule.get_or_insert_default().only = Only::parse(value)?,
                 "unless" if value == "odd" => rule.get_or_insert_default().unless_odd = true,
-                "unless" => return Err(format!("unless={value}: odd")),
+                "unless" if value == "lost" => rule.get_or_insert_default().unless_lost = true,
+                "unless" => return Err(format!("unless={value}: odd or lost")),
                 "upto" => {
                     let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 1.0);
                     rule.get_or_insert_default().upto = share.ok_or(format!("upto={value}: a share, such as 0.05"))?;
@@ -238,6 +240,9 @@ impl Named {
             (Some(near), Some(rule)) if near.way == Way::Known => near.rule = rule,
             (_, Some(_)) => return Err("only=, at=, upto= and unless= go with known=".into()),
             _ => {}
+        }
+        if near.is_some_and(|n| n.rule.unless_lost) && !flop {
+            return Err("unless=lost goes with a searched flop: only there the searcher knows the file from inside".into());
         }
         if near.is_some_and(|n| n.way != Way::Known && (guess.safe.is_some() || flop || turn)) {
             return Err("step= and anchor= are for streets=river, and neither goes with safe=".into());
@@ -686,6 +691,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                 continue;
             }
             if !rule.at.holds(Spot::of(&PublicState::new(&node.state))) {
+                continue;
+            }
+            if rule.unless_lost && self.leaves.as_ref().is_some_and(|l| !l.follows(&PublicState::new(&node.state))) {
                 continue;
             }
             let file = self.read_rows(&solve.tree, &inputs.extras, id, &solve.combos[*player]);

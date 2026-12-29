@@ -265,6 +265,11 @@ pub struct Values {
 /// versions each player picks from.
 pub trait LeafWorker: Sync {
     fn values(&self, how: &How, flop: &[Card], combos: [&[usize]; 2], ends: &[&State], choices: [usize; 2]) -> Values;
+
+    /// Whether the file's own game can follow the hand to this decision ([`crate::anchor::Rule::unless_lost`]).
+    fn follows(&self, _public: &lbr::PublicState<'_>) -> bool {
+        true
+    }
 }
 
 impl<B: Bucketer + Sync + Send> LeafWorker for TableBlueprint<B> {
@@ -273,6 +278,10 @@ impl<B: Bucketer + Sync + Send> LeafWorker for TableBlueprint<B> {
             let (node, at, _) = self.walk(&lbr::PublicState::new(state));
             Rest::with_real_chips(self, node?, &at, state)
         })
+    }
+
+    fn follows(&self, public: &lbr::PublicState<'_>) -> bool {
+        self.decision_point(public).is_some()
     }
 }
 

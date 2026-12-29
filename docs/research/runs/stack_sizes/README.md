@@ -4,7 +4,40 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left.
 
-**Status (29 December, 21:30 UTC): the lab files are training. Nothing has been counted yet.**
+**Status (29 December, 22:15 UTC): what happens today is written down below. The lab files are training; no figure has been counted yet.**
+
+## What happens today (step 1, 29 December)
+
+**It plays at every size, and nothing stops.** The whole bot (council, thinking, file; here on the lab file `o100`) played at 25, 50, 75, 150, 200 and 300 blinds and at a table where every seat has another stack: 330 hands a size, 2,310 in all: 180 among weak players, 150 among strong files (practice cards 1,320,771 and 772). No move was against the rules. But the file believes that everybody has 100, and this is where that shows. All examples are the lab file's, from `programs/hands.txt`; its answers are in `results/today.txt`.
+
+| What happens | Example | What the file believes | What it does |
+| --- | --- | --- | --- |
+| **1. Every all-in is one of 100 blinds** | 25 blinds each, the button shoves, we hold ace-ten or eights in the big blind | "He shoved 100" | Folds both, always. The call costs 24 to win 26.5 |
+| The same behind a short stack | One player has 20 and shoves from the first seat, the others have 100 | "He shoved 100" | Folds eights and ace-ten |
+| **2. A big raise counts as all in when it isn't** | 200 each: raise, 11, 25, then a raise to 60 (or 100, or 120) | "He is all in" | Queens call and never raise |
+| **3. After such a call the bot is lost, and the thinking doesn't help** | 200 each: a raise to 60 is called, the flop is A-K-7, he bets all his 140 into 120, we hold jacks | "The hand is over" | **Calls, always, with any hand,** and never bets or raises again itself, aces included |
+| The same behind a short all-in | One player has 20 and is all in, two others call and have 80 behind; the flop is K-7-2, we hold ace-king | "The hand is over" | Never bets its top pair at the 80, whatever comes |
+| **4. Our own all-in grows with the stack** | 200 each, a pot of 100 on the turn, we have 150 behind (300: 250) | All in is half the pot | 9% of the time it puts in 1.5 pots (2.5 pots) where it means half a pot |
+| **5. Short stacks change nothing before the flop** | 20 each, somebody opens | Everybody has 100 | Re-raises ace-king to 7.5 as ever; calls with fives, to win a set that can't pay |
+
+How often, when the file plays itself at all six seats (100,000 hands a row, practice cards 1,320,773, `programs/today.sh`):
+
+| Stacks | All-ins it faces with a wrong price (5 points or more off) | Share of all bets it faces | Its own all-ins that are another bet than it means |
+| ---: | ---: | ---: | ---: |
+| 25 | 95% | 2.1% | 100% |
+| 50 | 75% | 0.9% | 100% |
+| 75 | 36% | 0.3% | 58% |
+| 100 | 0 | 0 | 0 |
+| 150 | 37% | 0.3% | 100% |
+| 200 | 51% | 0.4% | 100% |
+| 300 | 58% | 0.5% | 100% |
+| each its own, 20 to 250 | 62% | 0.8% | 61% |
+
+"Price": what a call costs as a share of the pot with the call in it. "Another bet": more than 1.5 times as many pots as it means, or fewer. Among copies of itself it gets lost (3) almost never, 0.02% of hands at the mixed table and none elsewhere, because a copy never raises to 60 of 200.
+
+**Row 3 is the worst one, and it is a fault of two parts together.** Where the file is lost it answers "check or call" for every hand. The thinking works the hand out with the real chips and gets it right (it folds the jacks 99 to 100% and bets the aces). But our best bot plays with `known=0.01`: a move that the file makes in less than 1% of cases isn't played. A lost file never folds and never bets, so `known=` throws away every fold and every bet. Somebody with 200 blinds who raises to 60 and is called can shove every flop with a good hand and is paid every time. **It is there at 100 blinds too:** a fourth raise to 60 of 100 is also taken for an all-in, and when it is called the bot calls the last 40 with jacks on A-K-7 (the thinking alone folds 82%). None of our own files ever raises so, which is why no count among them could show it; the exam's weak players, who bet other sizes, may do it now and then. With 200 it costs more, because more is behind. The remedy costs nothing: the word `unless=lost` (new, off by default, tested) lets the thinking's own answer stand where the file is lost. It belongs to the mends below.
+
+**The other parts of the bot.** The thinking uses the real pot and the real stacks, so after the flop in pots of two it knows better. Before the flop, and in pots of three and more, only the file speaks: all of row 1's shoves before the flop, and all of row 5. **The mend for very big raises is silent at any stack but 100** (`search/src/patch.rs`), so what it repairs is broken again there. The council works out its other moves with the real stacks; what it knows about weak players was learned at 100.
 
 ## The plan, written before any counted hand
 
@@ -34,6 +67,8 @@ Every file reads bets as our best bot does: `read=never-all-in+near-all-in+tiny-
 ```text
 price with thinking = price without + (what thinking adds to the D-file) - (what thinking adds to the 100-file)
 ```
+
+**A third arm, which decides nothing.** `pre` is the 100-file that asks the D-file before the flop (`borrow:...&when=pre`). It tells where the price sits: before the flop, where the thinking can't help, or after it.
 
 **The bars.**
 

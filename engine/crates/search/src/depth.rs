@@ -75,7 +75,7 @@ impl Strategy for Depths {
 
 #[cfg(test)]
 mod tests {
-    use lbr::chumps::{CallOrRaise, UniformRandom};
+    use lbr::chumps::{AlwaysCall, CallOrRaise};
     use nlhe::{Config, State};
 
     use super::*;
@@ -87,7 +87,7 @@ mod tests {
     }
 
     fn three() -> Depths {
-        Depths::new(vec![(50, Arc::new(CallOrRaise)), (100, Arc::new(UniformRandom)), (200, Arc::new(CallOrRaise))])
+        Depths::new(vec![(50, Arc::new(CallOrRaise)), (100, Arc::new(AlwaysCall)), (200, Arc::new(CallOrRaise))])
     }
 
     /// The deepest of the others who are still in decides, never more than one's own stack, and the border between two depths is by ratio.
