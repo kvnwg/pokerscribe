@@ -66,7 +66,7 @@ By kind, `alone-fitted` less today's: `formula` +35 ± 11, `amateur` +23 ± 15, 
 
 A credit of 60 blinds could keep the council open all evening against a strong stranger, who is surely unlike us too. Two looks, five strong strangers at the table:
 
-- **The real file** among five copies of `small`, then of `second` (`strong.sh`, `python3 read.py strong`): `alone-fitted` less today's council -1.0 ± 0.7 (16 sessions) and +0.3 ± 1.1 (8 sessions). Not settled.
+- **The real file** among five copies of `small`, then of `second` (`strong_real.sh`, `python3 read.py strong`): `alone-fitted` less today's council -1.0 ± 0.7 (16 sessions) and +0.3 ± 1.1 (8 sessions). Not settled.
 - **A lab file** among five lab strangers (`STRONG_TABLES.md` on its own branch, 40 sessions): +0.16 ± 0.19 less today's. No loss, and the council is open in only 0.2 to 0.4% of the hands: the more it sees of a strong player, the clearer it gets that he plays more like our file than like any weak model.
 
 **Where the council is open among strong ones, it is so by luck, early, just above its line** (`sure.sh`, `sure.py`; `alone-agreed`, 13 sessions among five of `small`): of 93 open decisions 73 stood below 99%, 90 below 99.9%.

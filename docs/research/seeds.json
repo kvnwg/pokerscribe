@@ -1511,6 +1511,14 @@
       "date": "2026-12-29"
     },
     {
+      "name": "mixed-pots",
+      "milestone": "later",
+      "seeds": [1320561, 1320640],
+      "use": "Win the council's part back at tables where only some players are weak (docs/research/runs/council/mixed/README.md), $0: 1,320,561 and 562 the lab trainings, 565 to 569 the cards of step 1 by kind (folk, formula, amateur, learned, gut), 563 and 564 the second stranger's training and card groups, 571 to 590 the strong tables (docs/research/runs/council/alone/STRONG_TABLES.md; the lock they were meant for wasn't built), 591 to 620 the test, 621 to 630 repeats, 631 to 640 practice that never counts. Its people are the folk's open ones of 1,317,849 and 1,317,859 from session 100,000 on, and the tuning players of 1,316,671 from session 120,000 on.",
+      "registered_in": "docs/research/runs/council/mixed/README.md",
+      "date": "2026-12-29"
+    },
+    {
       "name": "bold-fielded",
       "milestone": "later",
       "seeds": [1320421, 1320480],
