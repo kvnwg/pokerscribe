@@ -13745,6 +13745,17 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **Today's council that asks nothing of the strong players still in, less today's: +3.23 ± 0.80 bb/100.** With two errors off 1.63, and 2 were asked. Stopped before any lock was built.
 - The braver ways win 2.67 ± 1.21 more than today's there without opening a hand beside a strong player.
 
+## 29 December 2026: which of the council's moves are worth their price: no form beats today's best one
+
+`docs/research/runs/council/worth_price/README.md`, $0, the same lab file. What does each kind of move win from weak players (560 sessions, seven tables), and what does a cheat who knows everything win from it (four strikes, 7,680 hands each, taken apart decision by decision; the parts add up to what was played)? Then 576 ways of choosing moves in three frames, each at its own safe price and with real accounts, each table left out once.
+
+- The forms that the paper picks are 11.7 ± 1.1, 12.8 ± 1.1 and 0.2 ± 0.1 bb/100 behind `pays=0.06&credit=7.5&bold=0.19:1:agreed`; the bar was 4 ahead with two errors to spare. The best with everything in view is 1.0 ± 0.2 ahead.
+- **What stands in the way:** the accounts are dry only at some tables (all of `agreed`'s moves at 0.07 in place of 0.19 would bring only +5.6 ± 0.5), and the moves that win most, value bets and other sizes, are also those that a cheat wins most from.
+- Extra calls and extra bluffs win 0.15 and 0.13 for each blind that the worst cheat wins from them, all moves together 0.6. Folds and checks cost nothing one can see.
+- `agreed` costs 0.24 by this log and 0.22 by the old sum on the same strikes, not 0.19 (one lab file).
+
+Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring only.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
