@@ -45,6 +45,18 @@ For five of ours the paper takes `pays=0.95` (25 x 0.19 / 5) and 0.30. A test sh
 
 What each wins at the weak tables decides, and what the cheat takes from the fitted form (nobody has measured it).
 
+## Do five of ours go on counting five?
+
+The rule leans on it: a council that takes its mates for strangers would think that it sits alone. The braver a council plays, the less it plays like our file. Measured on the notes of the strikes (`lost.py`, `lost.txt`; the real file, `trap-all`'s and `trap6`'s warm-ups, somebody acting weak beside five open councils):
+
+| After so many hands of the braver way (`agreed`, with fitted models) | Mates taken for strangers | Fewest that anybody counted | The mean of 1/m² instead of 0.040 |
+| --- | ---: | ---: | ---: |
+| 10 | 0 to 4% | 3 | 0.040 to 0.044 |
+| 40 | 3 to 4% | 4 | 0.043 to 0.044 |
+| 100 | 5 to 8% | 3 | 0.045 to 0.048 |
+
+**Nobody ever counted one or two.** A council that has lost a mate or two asks 16 or 9 prices instead of 25, so on average a hand costs 10 to 20% less than the paper reckons with after 100 hands. That lifts the +5.0 of the table above to somewhere under +6. Sessions of 300 hands weren't looked at.
+
 ## What may hide something
 
 - **One alone:** the bookings of the strikes are lent from five councils, and only 8 sessions a kind were struck (errors of 0.04 to 0.06 a hand). More are being played.

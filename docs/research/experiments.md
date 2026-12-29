@@ -13738,6 +13738,13 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **A larger credit** (80 sessions a kind): 30 blinds win +11.1 ± 1.6 more for `bold-agreed` and +11.6 ± 1.6 for V2, and give five of ours' attacker about 9 to 10 more. Alone it costs 2 to 4.
 - Nothing is adopted. The form and the safety are for the manager and the owner.
 
+## 29 December 2026: with two weak players of five there is little to win by asking the strong ones nothing ($0)
+
+**Page:** `docs/research/runs/council/mixed/README.md` (on `claude/mixed-pots-1` until it is merged). Small files, 40 sessions of 300 hands at each of five kinds, two weak players and three copies of a strong stranger, priced. Read once, 22:39 UTC.
+
+- **Today's council that asks nothing of the strong players still in, less today's: +3.23 ± 0.80 bb/100.** With two errors off 1.63, and 2 were asked. Stopped before any lock was built.
+- The braver ways win 2.67 ± 1.21 more than today's there without opening a hand beside a strong player.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
