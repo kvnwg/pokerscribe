@@ -304,6 +304,7 @@ def read(cfg, got):
     if said.startswith("passes") and not faker:
         said = "passes the tables and the attackers, BUT NOT TO BE ADOPTED YET: " + ("somebody who fakes weakness wins too much by his own test" if said_of_him else "the test against somebody who fakes weakness isn't read")
     hands = lambda n: f"{all_[n]['sessions'] * all_[n]['hands']:,}"
+    over = known(cfg, "today's best over the bot without its thinking")
     lines = top + [f"# The exam of the braver council: {said}", "", f"Today's best is `five` with its mend, the council and `D`'s thinking. The new bot is the same, and its council's words are `{words_of(cfg)}` instead of `{TODAY}`.", "",
                    *K.played_from(cfg, got), f"Try number {len(cfg['tries before']) + 1} of a bot that thinks. Before it: {'; '.join(cfg['tries before'])}.", "", "Why this verdict:", "", *[f"- {w}" for w in why], "",
                    "**Somebody who fakes weakness** doesn't sit here. How safe is safe enough is the owner's to say. " + (said_of_him or "His own test isn't read yet."), "",
@@ -323,7 +324,7 @@ def read(cfg, got):
     lines += ["", "What one strong file wins more when it sits alone among five of the new bot (less is better), and what the attackers win more:", "", "| | More than from today's best | More than from today's bot without its thinking | Limit, error included |",
               "| --- " * 4 + "|", *[f"| {x} | {out['alone-' + x]} | | |" for x in cfg["strong"]],
               *[f"| **{words}** | **{out[k]}** | {bare[k]} | {cfg['limits']['alone']:g} |" for k, words in (("alone", "All of them"), ("alone strangers", "The strangers alone"))],
-              *[f"| {a} ({hands(a)} hands, only to see that the two bots are one to him) | {figs[a]}{', every figure the same' if figs[a + ' alike'] else ''} | {figs[a] + known(cfg, 'today' + chr(39) + 's best over the bot without its thinking')[a]} | {cfg['limits'][a]:g} |" for a in ("fcpa6", "wide-t")]]
+              *[f"| {a} ({hands(a)} hands, only to see that the two bots are one to him) | {figs[a]}{', every figure the same' if figs[a + ' alike'] else ''} | {figs[a] + over[a]} | {f"{cfg['limits'][a]:g}" if a == 'fcpa6' else f"{cfg['limits'][a]:g} over the fixed file, from which he wins {figs[a] + over[a] + known(cfg, 'that bot over the fixed file')[a]} more"} |" for a in ("fcpa6", "wide-t")]]
     lines += ["", "The exam's look at itself: " + ", ".join(f"{c} {figs[c]} (chips {figs[c + ' chips']})" for c in ("check-bad", "check-strong", "check-weak")) + ".",
               f"The ruler on what `D`'s thinking adds, at {cfg['direct']['checked at']}: {figs['check-direct']}, by two counts {figs['check-direct by two counts']}, {figs['check-direct apart']} apart.",
               f"The ruler beside the plain chips of the same sessions: {whole(cfg, figs, 'weak', ' apart')} apart at the weak tables, {whole(cfg, figs, 'strong', ' apart')} among strong files."]
