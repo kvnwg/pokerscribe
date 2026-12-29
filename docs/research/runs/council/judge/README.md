@@ -56,7 +56,7 @@ Because `regression` failed partly by its own making, I tried once more: all 27 
 - **A larger judge, or one that hears something else, wasn't tried.** What was missing is a sign of which table we sit at. The kinds' surprise isn't one. A sign that could be tried next: what the council's own moves promised this player so far against what they brought. That is an idea, nothing measured.
 - **`gut` and `folk` were not played and not looked at**, so they are as blind as before. The test's cards (1,320,316 to 320) and the second round's (309 to 315, 1,320,322) are unused.
 - **The second block of data was stopped** at 20:36 UTC after one of its 14 parts, which nobody read. The planned judges miss their bar by 8 and 22 errors, and more sessions at the same seven tables can't show an eighth kind of player.
-- **The packed logs aren't kept.** `run.sh data 0 80` plays them again from the seeds, after the lab file's 70 minutes of training. The printed results are in `results/`.
+- **The packed logs (61 MB) aren't in the repository.** `run.sh data 0 80` plays them again from the seeds, after the lab file's 70 minutes of training. The printed results are in `results/`.
 
 ## The plan, written before the first counted hand
 
