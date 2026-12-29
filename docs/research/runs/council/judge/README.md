@@ -43,13 +43,26 @@
 - **Our own practice players act three times faster** since 19:33 UTC (`OneHand` in `src/cards.rs`: one hand's place on a board without sorting out all the others). All 1,003 lines that both programs wrote on practice cards are the same, and a test compares the two ways on 90 boards. The data that had begun at 19:21 was thrown away unread and played again.
 - **On the first counted part** (G, 40 sessions) the average's own moves come out of the log at every one of 16,021 decisions.
 
-**The unit.** The lines that `room` prints are bb/100. Its `--out` file holds big blinds of a whole session of 300 hands, to be divided by 3: on the first part both give +110.07, and my own sum from the log +110.1. The figures in my brief were read the right way (the manager's answer, 19:41 UTC). This page uses the log and the printed lines, so nothing on it is divided.
+**The unit.** The lines that `room` prints are bb/100. Its `--out` file holds big blinds of a whole session of 300 hands, to be divided by 3: on the first part both give +110.07, and my own sum from the log +110.1. The figures in my brief were read the right way (the manager's answer, 19:40 UTC). This page uses the log and the printed lines, so nothing on it is divided.
 
 ## The engine's word: `judge=FILE`
 
 Off unless asked for, and never in an exam (`NOT_IN_AN_EXAM`). FILE holds a `name: number` line for each number (`src/judge.rs`). With `judge=FILE` alone the judge decides in every open hand. With `bold=PAYS:FROM:judge` it decides in the braver hands only. `tests/judge.rs` shows that a judge whose numbers repeat the average plays every move as the average does, in both places, and `tests/paper.rs` that the council on paper is the one at the table.
 
 **The engine and the fit read a judge alike:** a judge of random numbers sat at a practice table (100 hands, 4 sessions), and `fit.py same` made its choice from the log at all 332 decisions, 119 of them other moves than the file's.
+
+## What the simple rules win with all four kinds seated (from the manager, 20:21 UTC)
+
+The real file `five`, 40 sessions a kind, less today's council, bb/100. Played and read by another session, not checked here.
+
+| Form | Amateur | Formula | Learned |
+| --- | --- | --- | --- |
+| V2 (`pays=0.19&credit=5&agree=off&bluffs=agree`) | -2.6 ± 4.6 | +10.6 ± 4.7 | +10.9 ± 4.6 |
+| `bold=0.19:1:agreed` | -0.8 ± 4.4 | +12.9 ± 4.3 | +11.1 ± 4.3 |
+| `bold=0.24:2:average` | 0.0 ± 4.0 | +14.1 ± 4.6 | +6.4 ± 3.9 |
+| The average at the unsafe price of 0.06 | +3.1 ± 5.6 | +45.3 ± 5.0 | +28.4 ± 4.1 |
+
+So where the related kind sits in the council, the average isn't behind at `amateur`. What a judge has to beat is the average, there too.
 
 ## The judges tried (written at 19:40 UTC, when one part of the fourteen was in: G, 40 sessions)
 
@@ -71,4 +84,4 @@ The form with the higher mean over the seven tables left out goes on, if it pass
 | 1,320,321, 322 | Our own practice players: first and second round |
 | 1,320,351 to 360 | Practice that never counts |
 
-The rest is held. Players of the exam's makers, all from the tuning range: 1,316,643 to fit on, 1,316,650 for a second round, 1,316,631 for the test. `gut` 1,316,671 and the open people of `folk` 1,317,849, as in `../bold/README.md`, from session 1,000 on, whom nobody has met. The folk's sealed seeds are played by nobody.
+Up to 1,320,340 the rest is held. 1,320,341 to 350 were given back unused at 20:22 UTC: another job uses two of them. Players of the exam's makers, all from the tuning range: 1,316,643 to fit on, 1,316,650 for a second round, 1,316,631 for the test. `gut` 1,316,671 and the open people of `folk` 1,317,849, as in `../bold/README.md`, from session 1,000 on, whom nobody has met. The folk's sealed seeds are played by nobody.
