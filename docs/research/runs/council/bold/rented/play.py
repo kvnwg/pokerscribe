@@ -3,7 +3,7 @@
 
     play.py build                 # the council's programs
     play.py play                  # every piece that isn't there yet, the safety's first, then the forms, then the credits
-    play.py list                  # the queue and its minutes, as reckoned from ../rented/README.md
+    play.py list                  # the queue and its minutes, as reckoned in README.md
     play.py gather FROM TO        # at home: the archives in FROM (after `lab.py rows`: FROM/rows), laid out in TO as the two workers' readers want them
 
 OUT: the job's folder. T: the machine's cores. EACH: cores a worker. NAMES: the folder with NAME.bps and NAME.cards, NAME in FILE_NAME. SMALL=1: a few pieces in miniature, on practice seeds.
@@ -37,8 +37,8 @@ def safety(name, *steps, needs=(), env=None, cost=1.0):
 
 
 def tables(part, kind, k, forms, cost):
-    """Eight sessions of one kind: round K of ../fielded/run.sh."""
-    env = {"FORMS": forms, "FIRST": str(70000 + 8 * k), "KINDS": kind, "ROUNDS": "1", "ROWS": "rows", **({"PRACTICE": "1", "N": "1"} if SMALL else {})}
+    """The K-th 20 sessions of one kind, as one round of ../fielded/run.sh: the same sessions as its own rounds of 8, in fewer starts."""
+    env = {"FORMS": forms, "FIRST": str(70000 + 20 * k), "N": "20", "KINDS": kind, "ROUNDS": "1", "ROWS": "rows", **({"PRACTICE": "1", "N": "2"} if SMALL else {})}
     return {"name": f"{part}-{kind}-{k:02d}", "script": "fielded", "steps": ["tables"], "needs": [], "env": env, "cost": cost, "to": (part, kind, k)}
 
 
@@ -49,44 +49,49 @@ def parts(count, each):
 def queue():
     S = SMALL
     weak = [safety(f"weak-{n}", f"weak:{how}", cost=COST["weak"]) for how, n in WEAK.items()]
-    slots, deals, few, wide = (4, 6, 4, 2) if S else (16, 300, 8, 50)
+    slots, few, wide, two = (2, 2, 2, 2) if S else (16, 8, 50, 2)       # sessions of notes, of the search, wide-T's deals, and how many sessions a piece plays
     look = 4 if S else 100
     search, more, price = [], [], []
-    for k, n in parts(few, 4):
+    for k, n in parts(few, two):
         at = {"FIRST": str(k)}
         for w, who, d in (("", f"{OLD}+{NEW}", look), ("-wide", f"{OLD}+wide-t", wide)):
             search += [safety(f"search{w}-file-{k:02d}", f"plainfile:{who}:{SEARCH}:{d}:{n}", env=at, cost=COST["strike" + w] * n * d * len(who.split("+"))),
                        safety(f"search{w}-small1-{k:02d}", f"strike:small1:agreed:{who}:{SEARCH}:{d}:{n}", needs=["weak-small1"], env=at, cost=COST["strike" + w] * n * d * len(who.split("+")))]
         for n_ in list(WEAK.values())[1:]:
             more.append(safety(f"more-{n_}-{k:02d}", f"strike:{n_}:agreed:trap6+{{first}}+{{second}}:{SEARCH}:{look}:{n}", needs=[f"weak-{n_}", "search"], env=at, cost=COST["strike"] * n * look * 3))
-    for k, n in parts(slots, 4):
+    for k, n in parts(slots, two):
         at = {"FIRST": str(k)}
-        price.append(safety(f"price-file-{k:02d}", f"plainfile:{OLD}+{{first}}:{PRICES}:{deals}:{n}", needs=["search"], env=at, cost=COST["strike"] * n * deals * 3))
-        for way in ("today", "agreed", "average", "plain"):
-            for notes, who in (("small1", f"{OLD}+{{first}}"), ("gives6", "trap6+{first}")):
-                if way in ("today", "agreed") or k < 8:
-                    price.append(safety(f"price-{way}-{notes}-{k:02d}", f"strike:{notes}:{way}:{who}:{PRICES}:{deals}:{n}", needs=[f"weak-{notes}", "search"], env=at, cost=COST["strike"] * n * deals * len(who.split("+"))))
+        for deals, ways, most in ((6, ("agreed", "plain"), 2),) if S else ((300, ("today", "agreed"), 16), (200, ("average", "plain"), 8)):
+            if k >= most:
+                continue
+            price.append(safety(f"price-{deals}-file-{k:02d}", f"plainfile:{OLD}+{{first}}:{PRICES}:{deals}:{n}", needs=["search"], env=at, cost=COST["strike"] * n * deals * 3))
+            for way, (notes, who) in ((w, x) for w in ways for x in (("small1", f"{OLD}+{{first}}"), ("gives6", "trap6+{first}"))):
+                price.append(safety(f"price-{way}-{notes}-{k:02d}", f"strike:{notes}:{way}:{who}:{PRICES}:{deals}:{n}", needs=[f"weak-{notes}", "search"], env=at, cost=COST["strike"] * n * deals * len(who.split("+"))))
     pay = [safety(f"pay-five-{k:03d}", f"pay:{PAY}:{n} --first {k}", cost=COST["pay"] * n) for k, n in parts(2 if S else 600, 1 if S else 100)]
     pay += [safety(f"pay-{kind}", f"paybeside:{BESIDE}:{1 if S else 100}", env={"KINDS": kind}, cost=COST["pay"] * 100) for kind in KINDS[:3]]
     lone = [safety(f"lone-{way}-{kind}-{k}", f"lone:{way}:{OLD}+{{first}}:{4 if S else 300}:{n} --first {k}", needs=["search"], env={"KINDS": kind}, cost=COST["lone"] * n)
-            for way in ("today", "agreed") for kind in KINDS[:3] for k, n in parts(1 if S else 8, 4)]
-    live, n = [], 1 if S else 20
+            for way in ("today", "agreed") for kind in KINDS[:3] for k, n in parts(2 if S else 8, 4)]
+    live, n = [], 2 if S else 20
     for k in range(0, 1 if S else 40, n):
-        for who in ("file", "today", "bold", "v2"):
-            for m in ("0.5", "1"):
-                if who != "file" or m == "0.5":
-                    live.append(safety(f"live-{who}-{m}-{k:02d}", f"live:{who}:trap6:{m}:{LIVE}:{n} --first {k}", cost=COST["live"] * n))
-                    live += [safety(f"live-{who}-{m}-{kind}-{k:02d}", f"livebeside:{who}:trap6:{m}:{LIVE_BESIDE}:{n} --first {k}", env={"KINDS": kind}, cost=COST["beside"] * n) for kind in KINDS[:3]]
-    rounds = 1 if S else 50
-    forms = [tables("forms", kind, k, os.path.join(FIELDED, "forms.txt"), COST[kind] * .7) for k in range(rounds) for kind in KINDS]
-    credit = [tables("credit", kind, k, os.path.join(HERE, "credit.txt"), COST[kind] * .6) for k in range(1 if S else 25) for kind in KINDS]
+        for who, m in (("file", "0.5"), *((w, m) for m in ("0.5", "1") for w in ("today", "bold", "v2"))):
+            live.append(safety(f"live-{who}-{m}-{k:02d}", f"live:{who}:trap6:{m}:{LIVE}:{n} --first {k}", cost=COST["live"] * n))
+            live += [safety(f"live-{who}-{m}-{kind}-{k:02d}", f"livebeside:{who}:trap6:{m}:{LIVE_BESIDE}:{n} --first {k}", env={"KINDS": kind}, cost=COST["beside"] * n) for kind in KINDS[:3] if m == "0.5"]
+    rounds = 1 if S else 20
+    forms = [tables("forms", kind, k, os.path.join(FIELDED, "forms.txt"), COST[kind] * .9 * 2.5) for k in range(rounds) for kind in KINDS]
+    credit = [tables("credit", kind, k, os.path.join(HERE, "credit.txt"), COST[kind] * .8 * 2.5) for k in range(1 if S else 10) for kind in KINDS]
     first = weak + [x for x in forms if x["name"].endswith("-00")]          # one piece of each kind at once: what can't be played shows early
     rest = search + more + price + pay + live + lone + forms + credit
-    return first + [x for x in rest if x not in first]
+    every = first + [x for x in rest if x not in first]
+    return [x for x in every if x["name"] in TRIED] if S else every
 
 
-# Core minutes on this machine's cores (README.md, "The time"): a round of eight sessions at a table with ten forms, a session, or a deal from six seats for one attacker
-COST = {"formula": 8, "amateur": 8, "learned": 5, "gut": 13, "folk": 16, "weak": 1, "strike": 0.001, "strike-wide": 0.01, "pay": 0.1, "lone": 1, "live": 1, "beside": 1}
+# In miniature: one piece of every kind, two where the next sessions are joined to the first
+TRIED = """weak-small1 weak-gives6 forms-formula-00 forms-folk-00 search-file-00 search-small1-00 search-wide-file-00 search-wide-small1-00 more-gives6-00 price-6-file-00 price-agreed-small1-00
+price-plain-gives6-00 pay-five-000 pay-five-001 pay-formula live-file-0.5-00 live-bold-0.5-00 live-v2-1-00 live-bold-0.5-amateur-00 lone-agreed-formula-0 credit-formula-00 credit-folk-00""".split()
+
+
+# Core minutes (README.md, "The time"): eight sessions at a table with nine forms, the notes of one way to look weak, a deal from six seats for one attacker, or a session
+COST = {"formula": 8, "amateur": 8, "learned": 5, "gut": 13, "folk": 16, "weak": 6, "strike": 0.017, "strike-wide": 0.055, "pay": 0.4, "lone": 8, "live": 1, "beside": 1}
 
 
 # --- one piece ----------------------------------------------------------------------------------------------------
@@ -262,7 +267,7 @@ def listed():
 
 
 def gather(from_, to):
-    """safety/: as ../safety/run.sh lays its rows out. forms/: the rounds of ../fielded/run.sh. credit/: the credits beside the same sessions of the forms, for ../fielded/read.py."""
+    """safety/: as ../safety/run.sh lays its rows out. forms/: the sessions of ../fielded/run.sh. credit/: the credits beside the same sessions of the forms, for ../fielded/read.py."""
     here, missing = [], []
     for x in queue():
         (here if os.path.exists(os.path.join(from_, x["name"] + ".tar.xz")) else missing).append(x)
