@@ -79,7 +79,7 @@ price with thinking = price without + (what thinking adds to the D-file) - (what
 | 200 blinds | 753 | `o200`, `o100`, `pre` | the same | 0.45; 0.4 |
 | Every seat its own stack | 754 | below, step 4 | the same | 0.45; 0.4 |
 | Thinking, 50 blinds, strong | 755 | over `o50`; over `o100` | 240 numbers of 100 hands for each | 0.45 each |
-| Thinking, 200 blinds, strong | 756 | over `o200`; over `o100`, and that with `unless=lost` | the same | 0.6 each |
+| Thinking, 200 blinds, strong | 756 | over `o200`; over `o100`, and that with `unless=lost` | the same | 0.6 to 0.9 each |
 | Thinking, 50 blinds, weak | 757 | as at strong | 150 numbers of 100 hands for each kind | 0.45 each |
 | Thinking, 200 blinds, weak | 758 | as at strong | the same | 0.6 each |
 
