@@ -1,6 +1,6 @@
 # Which of the council's moves are worth their price? ($0, on the lab file)
 
-**Status, 29 December 2026, 21:40 UTC: the plan stands, no counted strike has been played.** Nothing here adopts anything or changes a gate.
+**Status, 29 December 2026, 22:30 UTC: the plan stands, the strikes are being played and no row of them has been read.** Nothing here adopts anything or changes a gate.
 
 **Like you're five.** Our robot plays small tricks on weak players. Every trick has a price tag, because somebody very clever could be sitting there and turn the
 trick around. The robot only has a little pocket money for tricks, and at the weak tables it runs out. So we ask: which tricks bring much and cost little? If we
@@ -51,6 +51,24 @@ average of the kinds if it fits the four knobs. Every other move needs all kinds
 | **Streets** on which moves go by the average | all; from the flop on; turn and river; before the river |
 
 576 forms; `agreed` is one of them. (The hedge as a weight on the copies beside the least of the kinds is 0.43 to 4, so the span named in the task, 0.3 to 2, is in it.)
+
+### Added at 22:30 UTC, after the weak side was read and before any row of a strike was
+
+**The accounts are only dry at some tables.** With today's best form a player whom the council is sure of can pay for the braver way in 84, 48, 21, 93, 44, 51 and 31 of 100 hands (G, T, D, R, formula, amateur, learned). So a lower price
+can't do as much as the ratio promises. If **all** of `agreed`'s moves cost less, and nothing else changed, the mean of the seven tables would grow by
+
+| Price of `agreed` | 0.07 | 0.10 | 0.13 | 0.16 | 0.19 | 0.24 | nothing |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Behind today's floor of one blind (frame A) | +5.6 ± 0.5 | +3.6 ± 0.4 | +2.3 ± 0.3 | +0.9 ± 0.2 | 0 | -1.8 ± 0.3 | +14.9 ± 0.7 |
+| Alone, without a floor (frame B) | +7.1 ± 0.5 | +4.6 ± 0.5 | +2.6 ± 0.4 | +0.7 ± 0.3 | -0.5 ± 0.3 | -2.5 ± 0.4 | +14.9 ± 0.7 |
+
+That is the most that any form can win which leaves some of these moves out. A form that gives up a third of the gain loses it in full where the accounts are full. So the same 576 forms are also tried in two other frames, each with its own choice without the table:
+
+- **A, as above:** the careful way at 0.06, and the form behind the floor.
+- **B, alone:** the form is the only way, at its price: `pays=P&credit=7.5`. Its price may be as low as 0.01.
+- **C, in between:** the form takes the careful way's place at its price, and `agreed` stays above it at 0.19 for full accounts. Forms that would cost 0.19 or more don't stand here.
+
+The stop rule is the same for each, and the best of the three counts. Three looks instead of one make luck a little likelier. The bar of 4 bb/100 with two errors on top leaves room for that, and nothing is adopted on paper.
 
 **What a move is:** a *fold* more; a *check* or call where the file bets; a *call* where the file folds; an extra *bluff* (a bet or raise where the file does neither, with a hand that beats fewer than 60 of 100); an extra *value* bet (the same with a better
 hand); another *size*.

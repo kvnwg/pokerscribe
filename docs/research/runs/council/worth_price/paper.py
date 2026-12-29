@@ -34,7 +34,8 @@ CLASSES = {"all": {0, 1, 2, 3, 4, 5}, "no bluffs": {0, 1, 2, 4, 5}, "no bluffs, 
 WHEN = {"all": {0, 1, 2, 3}, "from the flop on": {1, 2, 3}, "turn and river": {2, 3}, "before the river": {0, 1, 2}}
 FORMS = list(itertools.product(HEDGES, POTS, CLASSES, WHEN))
 AGREED, AVERAGE = (0.3, np.inf, "no bluffs", "all"), (0.3, np.inf, "all", "all")
-USUAL, CREDIT, FLOOR, LEAST = 0.06, 7.5, 1.0, 0.07
+# Today's prices of the careful way and of `agreed`, the credit, the blinds that must be left behind the braver way, and the least that such a way may cost
+USUAL, TODAY, CREDIT, FLOOR, LEAST = 0.06, 0.19, 7.5, 1.0, 0.07
 SLOTS, DEALS, SEATS = 16, 80, 6
 
 
@@ -82,7 +83,7 @@ class Moves:
 
 
 class Weak:
-    """A table's sessions with their accounts. `levels(price)`: by decision, 0 shut, 1 the careful way, 2 the braver one at that price."""
+    """A table's sessions with their accounts. `levels((usual, brave))`: by decision, 0 shut, 1 the usual way at its price, 2 the braver one at its own."""
 
     def __init__(self, table, logs, rows):
         self.parts = [self.part(Path(logs) / f"{table}-{who}-0.npz", Path(rows) / "books" / f"{table}-{who}.txt") for who in ("average", "agree")]
@@ -120,18 +121,18 @@ class Weak:
         assert not np.isnan(gave).any()
         return dict(moves=Moves(log), session=session, hand=hand, live=live, many=many, gave=gave, sessions=len(ids), hands=log.hands)
 
-    def levels(self, price):
-        if price not in self.known:
-            self.known[price] = [self.play(p, price) for p in self.parts]
-        return [x[0] for x in self.known[price]]
+    def levels(self, prices):
+        if prices not in self.known:
+            self.known[prices] = [self.play(p, *prices) for p in self.parts]
+        return [x[0] for x in self.known[prices]]
 
-    def open(self, price):
+    def open(self, prices):
         """The share of the players' hands, among those in which the council is sure of them, that the account covers: in either way, and in the braver one."""
-        self.levels(price)
-        return np.sum([x[1] for x in self.known[price]], axis=0)
+        self.levels(prices)
+        return np.sum([x[1] for x in self.known[prices]], axis=0)
 
     @staticmethod
-    def play(p, price):
+    def play(p, usual, brave):
         account, levels = np.full((p["sessions"], 5), CREDIT), np.zeros(len(p["session"]), int)
         order = np.argsort(p["hand"], kind="stable")
         ends = np.searchsorted(p["hand"][order], np.arange(p["hands"] + 1))
@@ -139,26 +140,36 @@ class Weak:
         for hand in range(p["hands"]):
             sure = p["many"][:, hand] > 0
             many = np.where(sure, p["many"][:, hand], 5)
-            level = np.where(account >= (price + FLOOR) * many, 2, np.where(account >= USUAL * many, 1, 0))
+            level = np.where(account >= (brave + FLOOR) * many, 2, np.where(account >= usual * many, 1, 0))
             here = order[ends[hand]:ends[hand + 1]]
             its, live = p["session"][here], p["live"][here]
             levels[here] = np.where(live, level[its], 2).min(1)
             found = np.zeros_like(sure)
             np.logical_or.at(found, its, live & (levels[here] > 0)[:, None])
-            cost = np.where((sure | found) & (level > 0), np.where(level == 2, price, USUAL) * many, 0.0)
+            cost = np.where((sure | found) & (level > 0), np.where(level == 2, brave, usual) * many, 0.0)
             account = np.maximum(account - cost + p["gave"][:, hand], 0.0)
             share += [sure.sum(), (sure & (level > 0)).sum(), (sure & (level == 2)).sum()]
         return levels, share
 
-    def wins(self, worths, price):
-        """bb/100 by session: `worths` has for each part what the braver way and the careful one win at each decision. No price: every hand is open."""
+    def wins(self, ways, prices):
+        """bb/100 by session: `ways` are what the usual way and the braver one win at each decision, by part. No prices: every hand is open to the braver one."""
         out = []
-        for p, (brave, careful), level in zip(self.parts, worths, self.levels(price) if price else [2, 2]):
-            out.append(np.bincount(p["session"], np.where(level == 2, brave, np.where(level == 1, careful, 0.0)), p["sessions"]) * 100 / p["hands"])
+        for p, usual, brave, level in zip(self.parts, *ways, self.levels(prices) if prices else [2, 2]):
+            out.append(np.bincount(p["session"], np.where(level == 2, brave, np.where(level == 1, usual, 0.0)), p["sessions"]) * 100 / p["hands"])
         return np.concatenate(out)
 
-    def worths(self, form):
-        return [(p["moves"].worth(form), p["moves"].worth(None)) for p in self.parts]
+    def worth(self, form):
+        """What a form wins at each decision, by part. `None`: the careful way."""
+        return [p["moves"].worth(form) for p in self.parts]
+
+
+# The frames: what stands where, and at which prices, for a form at `price`. None: the form can't stand there.
+NEVER = 1e6
+FRAMES = {
+    "A": lambda careful, agreed, form, price: ((careful, form), (USUAL, max(price, LEAST))),
+    "B": lambda careful, agreed, form, price: ((form, form), (price, NEVER)),
+    "C": lambda careful, agreed, form, price: ((form, agreed), (price, TODAY)) if price < TODAY else None,
+}
 
 
 # The cheat's side
@@ -232,7 +243,7 @@ def price(strikes, form, slots, bills=None):
     """The old rule: the worst strike and two errors, over five, up to a cent."""
     bills = bills or [s.bill(form) for s in strikes]
     worst = max(x[slots].mean() + less + 2 * error(x[slots]) for x, less in zip(bills, behind(strikes)))
-    return max(LEAST, np.ceil(worst / 5 * 100 - 1e-9) / 100)
+    return max(1, int(np.ceil(worst / 5 * 100 - 1e-9))) / 100
 
 
 def strikes_of(rows):
@@ -287,52 +298,63 @@ def paired(x, y):
 
 def paper(rows, logs):
     strikes, weak = strikes_of(rows), [Weak(t, logs, rows) for t in TABLES]
-    all_slots = np.arange(len(strikes[0].slots))
+    many, all_slots = range(len(TABLES)), np.arange(len(strikes[0].slots))
     halves = [all_slots[: len(all_slots) // 2], all_slots[len(all_slots) // 2:]]
     bills = {f: [s.bill(f) for s in strikes] for f in FORMS}
     prices = {f: [price(strikes, f, x, bills[f]) for x in (*halves, all_slots)] for f in FORMS}
-    worths = {f: [w.worths(f) for w in weak] for f in FORMS}
-    win = lambda f, t, p: weak[t].wins(worths[f][t], p)
-    base = [win(AGREED, t, 0.19) for t in range(len(TABLES))]
-    own = [win(AGREED, t, prices[AGREED][2]) for t in range(len(TABLES))]
+    worth = {f: [w.worth(f) for w in weak] for f in [None, *FORMS]}
+    free = {f: [weak[t].wins((worth[f][t], worth[f][t]), None) for t in many] for f in [None, *FORMS]}
+
+    def win(frame, f, p):
+        """By table and session, or None."""
+        placed = [FRAMES[frame](worth[None][t], worth[AGREED][t], worth[f][t], p) for t in many]
+        return None if placed[0] is None else [weak[t].wins(*placed[t]) for t in many]
+
+    mean = lambda x: np.mean([a.mean() for a in x])
     show = lambda x: " ".join("%+6.1f" % a.mean() for a in x)
-    print("prices (first half, second half, all): agreed %s, average %s" % (prices[AGREED], prices[AVERAGE]))
-    print(f"{'':52} mean   by table: {' '.join(TABLES)}")
-    for label, x in (("the careful way alone, 0.06", [w.wins([(x[1], x[1]) for x in w.worths(AGREED)], 1e6) for w in weak]), ("agreed at 0.19", base), (f"agreed at its price here, {prices[AGREED][2]:.2f}", own),
-                     ("agreed, no price", [win(AGREED, t, None) for t in range(len(TABLES))])):
-        print(f"{label:52} {np.mean([a.mean() for a in x]):+5.1f}  {show(x)}")
-    table = {f: np.array([[win(f, t, p).mean() for t in range(len(TABLES))] for p in prices[f]]) for f in FORMS}
-    chosen, left_out = [], []
-    for t in range(len(TABLES)):
-        others, got = [k for k in range(len(TABLES)) if k != t], []
-        for c in (0, 1):
-            best = max(FORMS, key=lambda f: table[f][c, others].mean())
-            chosen.append((TABLES[t], c, best, prices[best][c], prices[best][1 - c]))
-            got.append(win(best, t, prices[best][1 - c]))
-        left_out.append((got[0] + got[1]) / 2)
-    print(f"{'the forms chosen without the table':52} {np.mean([a.mean() for a in left_out]):+5.1f}  {show(left_out)}")
-    for label, y in (("agreed at 0.19", base), ("agreed at its price here", own)):
-        m, e, by = paired(left_out, y)
-        print(f"  less {label}: {m:+.1f} ± {e:.1f}   by table {' '.join('%+.1f' % x for x in by)}")
-    for x in chosen:
-        print("  without %-8s prices of half %d: %-62s %.2f, paid %.2f" % (x[0], x[1] + 1, name(x[2]), x[3], x[4]))
-    print("the best forms with all tables and all strikes (flattered by the choice):")
-    for f in sorted(FORMS, key=lambda f: -table[f][2].mean())[:12]:
-        print(f"  {table[f][2].mean():+5.1f}  at {prices[f][2]:.2f}  no price {np.mean([win(f, t, None).mean() for t in range(len(TABLES))]):+5.1f}  {name(f)}   by table {' '.join('%+.1f' % x for x in table[f][2])}")
-    print("along each knob from agreed, at its own price:")
+    base, own = win("A", AGREED, TODAY), win("A", AGREED, prices[AGREED][2])
+    print("prices (first half, second half, all): agreed %s, average %s, all agree %s" % (prices[AGREED], prices[AVERAGE], price(strikes, None, all_slots)))
+    print(f"{'':56} mean   by table: {' '.join(TABLES)}")
+    for label, x in (("the careful way alone, 0.06", win("B", None, USUAL)), ("agreed at 0.19, today's best form", base), (f"agreed at its price here, {prices[AGREED][2]:.2f}", own), ("agreed, no price", free[AGREED])):
+        print(f"{label:56} {mean(x):+5.1f}  {show(x)}")
+    for frame in FRAMES:
+        table = {f: [win(frame, f, p) for p in prices[f]] for f in FORMS}
+        means = {f: np.array([[a.mean() for a in x] if x else [-np.inf] * len(TABLES) for x in table[f]]) for f in FORMS}
+        chosen, left_out = [], []
+        for t in many:
+            others, got = [k for k in many if k != t], []
+            for c in (0, 1):
+                # The price from the other half must let it stand there too; if not, today's form plays.
+                best = max(FORMS, key=lambda f: means[f][c, others].mean())
+                paid = table[best][1 - c]
+                chosen.append((TABLES[t], c, best, prices[best][c], prices[best][1 - c] if paid else TODAY))
+                got.append((paid or base)[t])
+            left_out.append((got[0] + got[1]) / 2)
+        print(f"\n== frame {frame}\n{'the forms chosen without the table':56} {mean(left_out):+5.1f}  {show(left_out)}")
+        for label, y in (("agreed at 0.19", base), ("agreed at its price here", own)):
+            m, e, by = paired(left_out, y)
+            print(f"  less {label}: {m:+.1f} ± {e:.1f}   by table {' '.join('%+.1f' % x for x in by)}   {'PASSES' if m - 2 * e >= 4 and min(by) >= -2 else 'stops'}")
+        for x in chosen:
+            print("  without %-8s prices of half %d: %-62s %.2f, paid %.2f" % (x[0], x[1] + 1, name(x[2]), x[3], x[4]))
+        print("the best with all tables and all strikes (flattered by the choice):")
+        for f in sorted(FORMS, key=lambda f: -means[f][2].mean())[:6]:
+            m, e, by = paired(table[f][2], base)
+            print(f"  {mean(table[f][2]):+5.1f} ({m:+.1f} ± {e:.1f})  at {prices[f][2]:.2f}  {name(f):62} no price {mean(free[f]):+5.1f}  less today's by table {' '.join('%+.1f' % x for x in by)}")
+    print("\nalong each knob from agreed: the price, the win without a price, and in each frame the win less today's best form")
     for k, values in enumerate((HEDGES, POTS, CLASSES, WHEN)):
         for v in values:
             f = tuple(v if i == k else AGREED[i] for i in range(4))
             worst = max((x.mean() + b, s.who, s.notes) for x, b, s in zip(bills[f], behind(strikes), strikes))
-            print(f"  {name(f):62} price {prices[f][2]:.2f}  win {table[f][2].mean():+5.1f}  without a price {np.mean([win(f, t, None).mean() for t in range(len(TABLES))]):+5.1f}  worst {worst[0]:+.2f} by {worst[1]} after {worst[2]}")
+            inside = [win(frame, f, prices[f][2]) for frame in FRAMES]
+            print(f"  {name(f):62} {prices[f][2]:.2f}  {mean(free[f]):+5.1f}  " + "  ".join(f"{fr} {mean(x) - mean(base):+5.1f}" if x else f"{fr}     -" for fr, x in zip(FRAMES, inside)) + f"  worst {worst[0]:+.2f} by {worst[1]} after {worst[2]}")
 
 
 def played(rows, logs):
     for t in ("formula", "amateur"):
         w = Weak(t, logs, rows)
-        on_paper = w.wins(w.worths(AGREED), 0.19)[:w.parts[0]["sessions"]]
+        on_paper = w.wins((w.worth(None), w.worth(AGREED)), (USUAL, TODAY))[:w.parts[0]["sessions"]]
         with open(Path(rows) / "check" / f"{t}.csv", newline="", encoding="utf-8") as f:
-            real = {int(r["session"]): r for r in csv.DictReader(f) if r["arm"] not in ("plain", "0")}
+            real = {int(r["session"]): r for r in csv.DictReader(f) if r["arm"] != "plain"}
         really = np.array([float(real[s]["priced"]) / 3 for s in sorted(real)])
         d = on_paper - really
         print(f"{t}: paper {J.told(on_paper)}, played {J.told(really)}, paper less played {J.told(d)}")
