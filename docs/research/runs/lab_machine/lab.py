@@ -8,6 +8,7 @@
     python3 $L --job $J ready             # the last look before a launch. It fails if anything is not as planned, so that `ready && launch` never launches it
     python3 $L --job $J files             # every file the run takes from the bucket: name, size
     python3 $L --job $J digest NAME [AT]  # the sha256 of a file of files.json that has none yet, from a copy at AT, or read once from the bucket
+    python3 $L --job $J put NAME AT       # one of the plan's own files, from the owner's Mac to its place in the bucket, beside its run. What is there is never written over
     python3 $L --job $J result DIR        # how each step ended, and the pages that are there
     python3 $L --job $J rows DIR TO       # the results as the script had them, folder by folder
 
@@ -248,6 +249,19 @@ def digest(name: str, at: str = "", conf: str = P.CONF) -> str:
     return f"{name}: {n:,} bytes, sha256 {x['sha256']}, written into files.json"
 
 
+def put(name: str, at: str, conf: str = P.CONF) -> str:
+    """For a file that no run has made. Size and sha256 must be the plan's, and an error's own words would name the bucket, so they aren't printed."""
+    x, at = plan()["its own files"][name], os.path.expanduser(at)
+    if os.path.getsize(at) != x["bytes"] or MC.sha256_of(at) != x["sha256"]:
+        raise SystemExit(f"{at} isn't the plan's {name}. Nothing is sent")
+    to = f"gs://{P.env(os.path.join(conf, P.OLD))['BUCKET']}/runs/{x['run']}/artifacts/{x['file']}"
+    if subprocess.run(["gcloud", "storage", "ls", to], capture_output=True).returncode == 0:
+        raise SystemExit(f"{x['file']} is there already. Nothing is sent")
+    if subprocess.run(["gcloud", "storage", "cp", "--no-clobber", at, to], capture_output=True).returncode:
+        raise SystemExit(f"{x['file']} didn't go")
+    return f"{x['file']}: {x['bytes']:,} bytes lie beside the files of {x['run']}"
+
+
 def commands() -> str:
     with open(os.path.join(HERE, "LAUNCH.md"), encoding="utf-8") as f:
         return f.read().replace("THE_MACHINE", plan().get("machine", MACHINE)).replace("JOB", os.path.relpath(os.path.join(P.JOB, "" if plan_file == "plan.json" else plan_file), ROOT)).replace("NAME", P.NAME)
@@ -323,7 +337,7 @@ def try_here(folder: str, *only: str) -> str:
 
 
 if __name__ == "__main__":
-    what = {"price": price, "try": try_here, "commands": commands, "settings": settings, "ready": ready, "files": P.stored, "digest": digest, "result": result, "rows": rows}
+    what = {"price": price, "try": try_here, "commands": commands, "settings": settings, "ready": ready, "files": P.stored, "digest": digest, "put": put, "result": result, "rows": rows}
     if sys.argv[1:2] != ["--job"] or len(sys.argv) < 4 or sys.argv[3] not in what:
         raise SystemExit(__doc__)
     job(sys.argv[2])
