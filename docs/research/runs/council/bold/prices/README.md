@@ -46,10 +46,10 @@ Nothing is trained and nothing is adopted, so no choice here costs the bot any s
 
 ## Launch (the manager, on the owner's Mac)
 
-**The commit is `@COMMIT@`.** The run is `bold-prices`. Everything else stands in the kit's `LAUNCH.md`:
+**The commit is `f912096ff484a167afa4ef1f042a37bb3b56a774`.** The run is `bold-prices`. Everything else stands in the kit's `LAUNCH.md`:
 
 ```bash
-cd ~/pokerscribe && git -c gc.auto=0 -c maintenance.auto=false fetch origin claude/bold-rented-1 && git switch --detach @COMMIT@ && git status --short
+cd ~/pokerscribe && git -c gc.auto=0 -c maintenance.auto=false fetch origin claude/bold-rented-1 && git switch --detach f912096ff484a167afa4ef1f042a37bb3b56a774 && git status --short
 python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/council/bold/prices commands      # steps 2 to 7; step 1 is the line above
 ```
 
