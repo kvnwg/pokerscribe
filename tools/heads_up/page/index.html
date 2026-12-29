@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Play my bot heads-up</title>
+<meta name="claude:search" content="A two-player no-limit hold'em table: one person against a poker bot that runs inside the page. Buttons to fold, check, call and bet, the bot answers by itself, and after every hand the page shows its cards and how sure it was of each move. A wine-red table with a running score in big blinds and a hint button. Also: heads-up poker game, play against a poker bot.">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#141012);--ink:light-dark(#1b1416,#f6eff1);--soft:light-dark(#5f5357,#b9abb0);--line:light-dark(#ddd4d7,#3a2f33);
+--panel:light-dark(#f5f0f2,#211a1d);--felt:light-dark(#8a1e33,#6a1628);--rail:light-dark(#4b0f1c,#350a14);--go:#ffd23f;--goink:#1b1416;
+--bar:light-dark(#b9a9ae,#6d5d62);--win:light-dark(#0b6b3a,#6fd79c);--lose:light-dark(#a8172c,#ff94a1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--go);outline-offset:2px;box-shadow:0 0 0 2px var(--goink)}
+header{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 16px 4px;max-width:1240px;margin:auto}
+h1{font-size:24px;line-height:1.05;margin:0}
+h2{font-size:20px;line-height:1.15;margin:0 0 8px}
+#where{color:var(--soft);font-weight:600;white-space:nowrap}#where b{color:var(--ink)}
+main{max-width:1240px;margin:auto;padding:0 16px;display:flex;flex-direction:column}
+.table{position:relative;height:clamp(330px,50vh,440px)}
+.felt{position:absolute;inset:42px 0 46px;background:var(--felt);border:9px solid var(--rail);border-radius:140px}
+.mid{position:absolute;left:0;right:0;top:49%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:6px}
+.pot{color:#fff;font-weight:700;font-size:18px}
+.board{display:flex;gap:5px;min-height:62px}
+.card{width:44px;height:62px;border-radius:6px;background:#fff;color:#17110f;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:700;font-size:26px;line-height:1;box-shadow:0 1px 3px #0007;flex:none}
+.card svg{width:19px;height:19px;fill:currentColor}
+.card.red{color:#c8102e}
+.back{background:#2f4fa8;border:3px solid #fff}
+.gap{border:2px dashed #ffffff3d;background:none;box-shadow:none}
+.seat{position:absolute;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;width:170px}
+.bot{top:0}.you{bottom:0}
+.seat .cards{display:flex;gap:4px}
+.bot .cards{order:2;margin-top:-3px}
+.plate{position:relative;z-index:1;background:var(--bg);border:2px solid var(--line);border-radius:9px;padding:2px 10px;display:flex;gap:8px;align-items:baseline;white-space:nowrap}
+.you .plate{margin-top:-3px}
+.plate i{font-style:normal;color:var(--soft)}
+.turn .plate{border-color:var(--go);box-shadow:0 0 0 3px var(--go)}
+.won .plate{background:var(--go);color:var(--goink);border-color:var(--go)}.won .plate i{color:var(--goink)}
+.out .cards{opacity:.4}
+.did{position:absolute;left:calc(50% + 58px);font-size:14px;font-weight:600;color:#fff;background:#1b1416e6;border-radius:6px;padding:1px 8px;white-space:nowrap}
+.did:empty{display:none}@media(max-width:380px){.did{white-space:normal;width:min-content;max-width:calc(50vw - 82px)}}.bot .did{top:48px}.you .did{bottom:52px}
+.d{position:absolute;right:-13px;top:-9px;width:22px;height:22px;border-radius:50%;background:#fff;color:#1b1416;border:2px solid #1b1416;font-weight:700;font-size:13px;line-height:18px;text-align:center}
+.bet{position:absolute;right:calc(50% + 62px);display:flex;align-items:center;gap:4px;color:#fff;font-weight:700;white-space:nowrap}
+.bet::before{content:"";width:15px;height:15px;border-radius:50%;background:var(--go);border:3px dashed #1b1416}
+.bot .bet{top:50px}.you .bet{bottom:54px}
+
+#panel{background:var(--panel);border-radius:14px;padding:12px 14px;margin-top:8px;min-height:86px}
+#say{font-size:21px;font-weight:700;line-height:1.2;margin:0}
+#facts{margin:3px 0 0;color:var(--soft)}#facts b{color:var(--ink)}
+.odds{display:grid;gap:3px;margin-top:7px}
+.odd{display:grid;grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.6em;gap:8px;align-items:center;line-height:1.25}
+.odd span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.odd u{display:block;height:15px;border-radius:3px;background:var(--bar);min-width:2px}
+.odd.did1{font-weight:700}.odd.did1 u{background:var(--go);box-shadow:inset 0 0 0 1.5px var(--goink)}
+.how{margin:10px 0 0;font-weight:600}
+.small{font-size:14px;color:var(--soft);margin:8px 0 0}
+#acts{position:sticky;bottom:0;z-index:5;background:var(--bg);padding:10px 0 max(10px,env(safe-area-inset-bottom));display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+#acts button{grid-column:span 3;min-height:54px;border:2px solid var(--line);border-radius:12px;background:var(--panel);font-size:17px;font-weight:700;line-height:1.15;cursor:pointer;padding:4px 6px}
+#acts small{display:block;font-size:13px;font-weight:500;color:var(--soft)}
+#acts .go{background:var(--go);border-color:var(--go);color:var(--goink)}#acts .go small{color:var(--goink)}
+#acts .third{grid-column:span 2}#acts .all{grid-column:1/-1}
+#acts button:disabled{color:var(--soft);cursor:default;font-weight:600}
+.plain{border:2px solid var(--line);border-radius:10px;background:none;min-height:44px;padding:0 14px;font-weight:600;cursor:pointer;margin-top:8px}
+[hidden]{display:none!important}
+.more{display:grid;gap:26px;padding:16px 0 34px}
+.big{font-size:40px;font-weight:700;line-height:1.05;margin:0}.plus{color:var(--win)}.minus{color:var(--lose)}
+p{margin:6px 0 0;max-width:68ch}
+label.sw{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
+label.sw input{width:22px;height:22px;accent-color:var(--felt);flex:none}
+#log{margin:0;padding:0;list-style:none}#log li{padding:2px 0}#log .st{font-weight:700;margin-top:6px}
+ol{margin:0;padding-left:1.3em}ol li{padding:3px 0}
+@media(min-width:640px){.table{height:470px}.felt{inset:56px 20px 60px;border-radius:200px}.board{gap:7px;min-height:82px}.board .card{width:58px;height:82px;font-size:33px}.board .card svg{width:26px;height:26px}
+.seat .card{width:52px;height:73px;font-size:30px}.bet{right:calc(50% + 80px)}.did{left:calc(50% + 76px)}.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(min-width:960px){main{padding-top:10px;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto 1fr;column-gap:24px}
+.table{grid-row:1/3;height:560px}#panel{margin:0;min-height:300px;max-height:440px;overflow-y:auto}#acts{position:static;align-content:start}.more{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:32px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="h" viewBox="0 0 24 24"><path d="M12 21.5C5 15.5 2 12 2 8.2A5.3 5.3 0 0 1 12 6a5.3 5.3 0 0 1 10 2.2c0 3.8-3 7.3-10 13.3z"/></symbol>
+<symbol id="d" viewBox="0 0 24 24"><path d="M12 1.5 20.5 12 12 22.5 3.5 12z"/></symbol>
+<symbol id="s" viewBox="0 0 24 24"><path d="M12 1.5C5 8 2 11 2 14.6a4.8 4.8 0 0 0 8.7 2.8L8.8 22.5h6.4l-1.9-5.1a4.8 4.8 0 0 0 8.7-2.8C22 11 19 8 12 1.5z"/></symbol>
+<symbol id="c" viewBox="0 0 24 24"><path d="M12 1.5a5 5 0 0 0-4.3 7.6 5 5 0 1 0 3 8.1l-1.9 5.3h6.4l-1.9-5.3a5 5 0 1 0 3-8.1A5 5 0 0 0 12 1.5z"/></symbol>
+</defs></svg>
+<header><h1>Play my bot heads-up</h1><span id="where"></span></header>
+<main>
+<section class="table" id="table" aria-label="The poker table"></section>
+<section id="panel" aria-live="polite"><p id="say">Fetching the bot…</p><p id="facts"></p><div id="odds"></div><button class="plain" id="hint" hidden>What would my bot do here?</button></section>
+<div id="acts"><button class="all" disabled>One moment</button></div>
+<div class="more">
+<section><h2 id="scoretitle">Your score</h2><p class="big" id="score">0</p><p id="rate"></p>
+<p>In big blinds, the size of the bigger forced bet. You both start every hand with 100 of them, and the button changes sides every hand.</p>
+<button class="plain" id="again">Start the score again</button></section>
+<section><h2>Help</h2>
+<label class="sw"><input type="checkbox" id="show" checked>Show its cards after every hand</label>
+<label class="sw"><input type="checkbox" id="fast">Faster</label>
+<p class="small">Keys: F fold, C check or call, 1 to 4 the bets, Enter next hand.</p><p id="hints" class="small"></p></section>
+<section><h2>This hand so far</h2><ul id="log"></ul></section>
+<section><h2>Who you are playing</h2>
+<!--WHO--><p>WHO</p><!--/WHO--></section>
+<section><h2>How a bot like this is made</h2><ol><li>We teach it only the rules. Nobody tells it what a good hand is.</li><li>It plays against itself, millions of hands, at first with random moves.</li><li>After each hand it asks: would another move have won more? Next time it makes that move a bit more often.</li><li>What is left after all that practice is its book: how often to make each move in every kind of spot.</li><li>At the table it finds its spot in the book and draws lots with those chances, so it is hard to read.</li></ol></section>
+<section><h2>Is it fair?</h2><p>The hands were shuffled before you came, and none was picked. The bot looks only at its own two cards and the table, never at yours.</p><p>You can bet the sizes it practised with, so your bet buttons are the same ones it has.</p><p>Play chips only.</p></section>
+</div>
+</main>
+<script src="game.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),KEY='play-my-bot-1',streets=['Before the board','Flop: three cards','Turn: the fourth card','River: the last card'];
+const bb=x=>String(+(x/100).toFixed(2)),signed=x=>(x>0?'+':x<0?'−':'')+bb(Math.abs(x)),tone=x=>x>0?'plus':x<0?'minus':'',pct=c=>Math.round(100*c/LEVELS)+'%';
+const roll=n=>{const a=new Uint32Array(1),top=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=top);return a[0]%n};
+let tree=[],deals=[],hand=null,deal=null,you=0,shown=0,busy=0,hint=null,files={};
+// What is kept between visits: which hand comes next, the score, and the moves of the hand on the table.
+let o={first:0,hands:0,sum:0,squares:0,hints:0,moves:[],show:true,fast:false};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}};
+
+const get=async name=>{for(let k=0;;k++)try{const r=await fetch(name);if(!r.ok)throw r.status;return await r.json()}catch(e){if(k===3)throw e;await new Promise(r=>setTimeout(r,700*(k+1)))}};
+const row=async(street,group)=>{const[f,i]=fileOf(street,group);files[f]??=get(f).catch(e=>{delete files[f];throw e});return(await files[f])[i]};
+const chances=async(p,at)=>{const node=tree[at];return levels(await row(node.street,deal.groups[p][node.street]),node)};
+
+const word=(h,at,i,did)=>{ // what a move is called; h is the hand before it
+  const m=tree[at].moves[i],p=tree[at].player,high=Math.max(...h.bet),all=m.kind==='r'?m.to-h.bet[p]===STACK-h.paid[p]:h.paid[1-p]===STACK;
+  if(m.kind==='f')return did?'folds':'Fold';if(m.kind==='x')return did?'checks':'Check';
+  if(m.kind==='c')return(did?'calls ':'Call ')+bb(high-h.bet[p])+(all?', all in':'');
+  if(all)return(did?'goes all in, ':'All in, ')+bb(m.to);
+  return high?(did?'raises to ':'Raise to ')+bb(m.to):(did?'bets ':'Bet ')+bb(m.to)};
+const who=(p,verb)=>p===you?'You '+verb.replace(/^goes/,'go').replace(/^(\w+?)s\b/,(_,v)=>v):'My bot '+verb;
+const card=c=>c?`<span class="card ${'hd'.includes(c[1])?'red':''}" role="img" aria-label="${c[0]==='T'?10:c[0]}${c[1]}">${c[0]==='T'?10:c[0]}<svg aria-hidden="true"><use href="#${c[1]}"/></svg></span>`:'<span class="card back" role="img" aria-label="hidden card"></span>';
+const bars=(list,did)=>'<div class="odds">'+list.map(([text,c,i])=>c||i===did?`<div class="odd ${i===did?'did1':''}"><span>${text}</span><u style="width:${100*c/LEVELS}%"></u><span>${c?pct(c):'under 1%'}</span></div>`:'').join('')+'</div>';
+// The hand before each of its moves, to name them.
+const before=()=>{let h=newHand();return hand.log.map(l=>{const was=h;h=play(tree,h,l.i);return[was,l]})};
+const done=()=>hand.over&&shown===(hand.over.how==='show'?3:hand.street);
+
+let review='';
+function draw(){
+  const over=done(),net=over?result(hand,deal)*(you?-1:1):0,bot=1-you,mine=!hand.over&&tree[hand.at].player===you;
+  const paid=[...hand.paid],bet=[...hand.bet];
+  if(hand.over){const least=Math.min(...paid);bet.fill(0);paid.fill(least)} // what nobody called goes back
+  const last=[...hand.log].reverse(),say=p=>{const l=last.find(l=>l.p===p&&(l.street===shown||hand.over));if(!l)return'';const k=hand.log.indexOf(l);return over&&net&&(p===you)===(net>0)?'wins '+bb(paid[0]*2):word(before()[k][0],l.at,l.i,true)};
+  const seat=p=>{const open=p===you||over&&(hand.over.how==='show'||o.show)||hand.over?.how==='show',left=over?STACK+(p===you?net:-net):STACK-paid[p],did=say(p);
+    return `<div class="seat ${p===you?'you':'bot'} ${!hand.over&&tree[hand.at].player===p?'turn':''} ${over&&net&&(p===you)===(net>0)?'won':''} ${hand.over?.loser===p?'out':''}"><div class="cards">${deal.hole[p].map(c=>card(open&&c)).join('')}</div><div class="plate">${p===0?'<span class="d" title="Button">D</span>':''}<b>${p===you?'You':'My bot'}</b><i>${bb(left)}</i></div><div class="did">${did}</div>${bet[p]?`<div class="bet">${bb(bet[p])}</div>`:''}</div>`};
+  const n=[0,3,4,5][shown];
+  $('table').innerHTML=`<div class="felt"></div><div class="mid"><div class="pot">Pot ${bb(paid[0]+paid[1])}</div><div class="board">${[0,1,2,3,4].map(i=>i<n?card(deal.board[i]):'<span class="card gap"></span>').join('')}</div></div>${seat(bot)}${seat(you)}`;
+  $('where').innerHTML=`Hand ${o.hands+(over?0:1)}`;
+  let text,facts='',odds='';
+  if(over){
+    text=net===0?'You share the pot':(net>0?'You win ':'My bot wins ')+bb(Math.min(...hand.paid)*2);
+    if(hand.over.how==='show')text+=net===0?`, both with ${named(deal.names[0])}`:` with ${named(deal.names[deal.winner])}`;
+    else text+=hand.over.loser===you?'. You folded':'. It folded';
+    facts=`This hand: <b class="${tone(net)}">${signed(net)||'0'}</b> for you`;odds=review}
+  else if(hand.over)text=streets[shown];
+  else{const l=hand.log.at(-1),b=l&&before().at(-1)[0],lastly=l&&l.p!==you?who(l.p,word(b,l.at,l.i,true))+'. ':'';
+    if(mine){const cost=hand.bet[bot]-hand.bet[you];text=lastly+'Your move';
+      facts=`Pot <b>${bb(hand.paid[0]+hand.paid[1])}</b>. ${cost?`A call costs <b>${bb(cost)}</b>`:'Checking is <b>free</b>'}. You have <b>${bb(STACK-hand.paid[you])}</b> left.`;
+      if(hint?.length)odds=`<p class="how">My bot in your place, with your cards:</p>`+bars(hint)}
+    else text='My bot is thinking'}
+  $('say').textContent=text;$('facts').innerHTML=facts;$('odds').innerHTML=odds;
+
+  $('acts').innerHTML=over?'<button class="all go" id="next">Next hand</button>':!mine||busy?'<button class="all" disabled>'+(hand.over?'The cards come':'My bot is thinking')+'</button>':
+    (()=>{const moves=tree[hand.at].moves,raises=moves.filter(m=>m.kind==='r').length;
+      return moves.map((m,i)=>{const[a,b]=word(hand,hand.at,i).split(', ');const small=m.kind!=='r'?'':b!==undefined?b:share(m);
+        const text=m.kind==='c'&&b?a+`<small>all in</small>`:a+(small?`<small>${small}</small>`:'');
+        return `<button data-i="${i}" class="${'xc'.includes(m.kind)?'go':''} ${m.kind==='x'?'all':m.kind==='r'&&(raises===3||raises>4)?'third':m.kind==='r'&&raises===1?'all':''}">${text}</button>`}).join('')})();
+  $('hint').hidden=!mine||!!busy||!!hint;
+  $('hints').textContent=o.hints?`You asked what my bot would do ${o.hints} time${o.hints>1?'s':''} since the score began.`:'';
+  $('scoretitle').textContent=o.hands?`Your score after ${o.hands} hand${o.hands>1?'s':''}`:'Your score';
+  $('score').textContent=signed(o.sum)||'0';$('score').className='big '+tone(o.sum);
+  const mean=o.sum/o.hands,error=o.hands>1?Math.sqrt(Math.max(0,o.squares/o.hands-mean**2)/(o.hands-1)):0;
+  $('rate').textContent=o.hands<30?'Luck decides over a few hands. It takes thousands to see who is better.':`That is ${signed(Math.round(mean*100/10)*10)||'0'} per 100 hands, and luck alone can move it by about ${Math.round(2*error)} either way.`;
+  let st=-1;$('log').innerHTML=before().map(([h,l])=>{let s='';if(l.street!==st){st=l.street;s=`<li class="st">${streets[st]}</li>`}return s+`<li>${who(l.p,word(h,l.at,l.i,true))}</li>`}).join('')||'<li>Nobody has moved yet.</li>'}
+const named=n=>n==='pair'?'a pair':['flush','straight','full house','straight flush'].includes(n)?'a '+n:n;
+const share=m=>{ // how big a bet is beside the pot
+  const p=you,call=Math.max(...hand.bet)-hand.bet[p],pot=hand.paid[0]+hand.paid[1]+call,x=(m.to-Math.max(...hand.bet))/pot;
+  return hand.street===0?'':x<.4?'a third of the pot':x<.9?'three quarters of the pot':x<1.2?'the pot':'one and a half pots'};
+
+const wait=t=>new Promise(r=>setTimeout(r,o.fast?t/4:t));
+async function go(){ // plays on by itself until it is your move or the hand is over
+  busy=1;draw();
+  try{
+    for(;;){
+      if(hand.over||shown<hand.street){
+        const end=hand.over?.how==='show'?3:hand.street;
+        if(shown<end){await wait(650);shown++;draw();continue}
+        if(hand.over)break}
+      if(tree[hand.at].player===you)break;
+      const at=hand.at,[c]=await Promise.all([chances(1-you,at),wait(900)]);
+      step(drawMove(c,roll(LEVELS)));draw()}
+    if(hand.over)await finish()
+  }catch(e){$('say').textContent='The connection broke off.';$('facts').textContent='';$('acts').innerHTML='<button class="all go" id="retry">Try again</button>';busy=0;return}
+  busy=0;draw()}
+function step(i){hand=play(tree,hand,i);o.moves.push(i);hint=null;save()}
+async function finish(){
+  const parts=[];
+  for(const[h,l]of before())if(l.p!==you){const c=await chances(l.p,l.at);parts.push(`<p class="how">${streets[l.street].split(':')[0]}: it ${word(h,l.at,l.i,true)}</p>`+bars(c.map((x,i)=>[word(h,l.at,i),x,i]),l.i))}
+  review=parts.length&&o.show?`<p class="small">How sure my bot was. It draws lots with these chances; yellow is what it drew.</p>`+parts.join(''):'';
+  if(!o.counted){const net=result(hand,deal)*(you?-1:1);o.counted=true;o.hands++;o.sum+=net;o.squares+=net*net;save()}}
+function start(moves=[]){ // the hand whose turn it is, from the beginning or with the moves made before the page was closed
+  deal=deals[(o.first+(o.dealt||0)*7919)%deals.length];you=(o.dealt||0)%2;hand=newHand();shown=0;hint=null;review='';
+  o.moves=[];for(const i of moves){if(hand.over||!tree[hand.at].moves[i])break;hand=play(tree,hand,i);o.moves.push(i)}
+  shown=hand.street;
+  for(const s of[0,1,2,3])row(s,deal.groups[1-you][s]).catch(()=>{});
+  save();go()}
+function next(){if(!done()||busy)return;o.dealt=(o.dealt||0)+1;o.counted=false;start()}
+function move(i){if(busy||hand.over||tree[hand.at].player!==you||!tree[hand.at].moves[i])return;step(i);go()}
+$('acts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id==='next')next();else if(b.id==='retry')go();else move(+b.dataset.i)};
+$('hint').onclick=async()=>{if(busy||hand.over||hint)return;const at=hand.at,h=hand;hint=[];try{const c=await chances(you,at);if(hand!==h)return;hint=c.map((x,i)=>[word(h,at,i),x,i]);o.hints++;save()}catch{hint=null}draw()};
+$('show').onchange=async e=>{o.show=e.target.checked;save();e.target.blur();if(done()&&!busy){await finish();draw()}};
+$('fast').onchange=e=>{o.fast=e.target.checked;save();e.target.blur()};
+let sure=0;$('again').onclick=e=>{const b=e.target;if(!sure){b.textContent='Press again to set it to 0';sure=setTimeout(()=>{sure=0;b.textContent='Start the score again'},3500);return}
+  clearTimeout(sure);sure=0;b.textContent='Start the score again';const over=done();o.hands=o.sum=o.squares=o.hints=0;save();if(over)next();else draw()};
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!hand||/INPUT|BUTTON/.test(e.target.tagName)&&(e.key===' '||e.key==='Enter'))return;
+  const k=e.key.toLowerCase();if(k==='enter'&&done()){next();return}if(hand.over||busy)return;
+  const moves=tree[hand.at].moves,raises=moves.map((m,i)=>m.kind==='r'?i:-1).filter(i=>i>=0),i=k==='f'?moves.findIndex(m=>m.kind==='f'):k==='c'?moves.findIndex(m=>'xc'.includes(m.kind)):/^[1-9]$/.test(k)?raises[k-1]??-1:-1;
+  if(i>=0)move(i)});
+(async()=>{
+  try{const[t,d]=await Promise.all([get('tree.json'),get('deals.json')]);tree=loadTree(t);deals=d.map(readDeal)}
+  catch{$('say').textContent='The bot could not be loaded. Please open the page again.';return}
+  let was=null;try{was=JSON.parse(localStorage.getItem(KEY))}catch{}
+  if(was)Object.assign(o,was);else o.first=roll(deals.length);
+  $('show').checked=o.show;$('fast').checked=o.fast;start(o.moves)})();
+}
+</script>
+</body>
+</html>

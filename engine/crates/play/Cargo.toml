@@ -13,7 +13,12 @@ path = "src/bin/small_bot.rs"
 name = "watch-record"
 path = "src/bin/watch_record.rs"
 
+[[bin]]
+name = "heads-up-page"
+path = "src/bin/heads_up_page.rs"
+
 [dependencies]
+abstract_game = { path = "../abstract_game" }
 abstraction = { path = "../abstraction" }
 arena = { path = "../arena" }
 blueprint = { path = "../blueprint" }
