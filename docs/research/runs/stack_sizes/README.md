@@ -4,7 +4,20 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left.
 
-**Status (29 December, 22:15 UTC): what happens today is written down below. The lab files are training; no figure has been counted yet.**
+**Status (29 December, 23:10 UTC): at 50 blinds the hole is 4 to 5 bb/100 without the thinking. How much of it the thinking closes is being counted; 200 blinds and the check come after it.**
+
+## How big is the hole? (steps 2 and 3)
+
+Every figure is bb/100 with one standard error, read once, when its count was complete (`results/counts.txt`).
+
+| Everybody has | Table | The file that practised there minus the 100-file | Of it, before the flop | The rest |
+| --- | --- | ---: | ---: | ---: |
+| **50 blinds** | five strangers | **+4.82 ± 0.42** | +1.59 ± 0.36 | +3.22 ± 0.38 |
+| | the weak tables | **+4.20 ± 0.40** | +1.17 ± 0.35 | +3.04 ± 0.37 |
+| | `formula` / `amateur` / `learned` | +0.59 ± 0.61 / +4.08 ± 0.71 / +7.94 ± 0.72 | | |
+| 200 blinds | | the files are training | | |
+
+"Before the flop": what the 100-file wins when it asks the 50-file there and plays on by itself (`pre`). Two thirds of the hole are after the flop, where the thinking can help.
 
 ## What happens today (step 1, 29 December)
 
