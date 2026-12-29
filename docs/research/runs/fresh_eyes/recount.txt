@@ -1,0 +1,20 @@
+1. The room (council/room/): more than the plain file
+somebody who knows the players      +259.1 ± 4.6   formula +455.9 ± 10.5, amateur +203.3 ± 7.2, learned +118.0 ± 4.9
+our models without any caution      +101.6 ± 5.6   formula +165.4 ± 9.0, amateur +49.2 ± 11.5, learned +90.2 ± 8.1
+today's council                      +11.8 ± 2.1   formula +15.0 ± 2.1, amateur +10.5 ± 5.4, learned +9.8 ± 2.4
+2. V2 less today's council, on the same cards
+as the exam seats them                +2.9 ± 0.9   formula +6.9 ± 2.0, amateur -4.4 ± 1.3, learned +6.3 ± 1.2
+its lab test, relatives sit out       +7.7 ± 1.4   formula +5.2 ± 3.0, amateur -6.2 ± 2.8, learned -1.8 ± 1.3, gut +31.1 ± 4.7, folk +10.0 ± 3.1
+the tables before it                  +7.9 ± 2.0   formula +6.0 ± 3.3, amateur -5.0 ± 4.3, learned -5.9 ± 2.2, gut +36.0 ± 7.2, folk +8.3 ± 3.5
+3. 1,000 tables of real people (exam/after/)
+ours                                 +41.8 ± 2.2   1000 tables
+the file                             +24.2 ± 2.0   1000 tables
+sibling of V2                        +50.1 ± 2.3   1000 tables
+R4                                   +16.6 ± 2.1   1000 tables
+B0                                   +45.7 ± 2.2   1000 tables
+sibling of V2 less ours               +8.3 ± 1.9
+ours less B0                          -3.8 ± 2.3
+4. Face to face with the yardstick (pluribus_yardstick/): D alone among five of it, one of it among five D
+d-among-yards                        -1.38 ± 0.77   774 tables
+yard-among-d                         +1.43 ± 0.84   731 tables
+half the difference                  -1.40 ± 0.57

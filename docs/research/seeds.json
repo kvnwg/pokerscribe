@@ -1493,6 +1493,30 @@
       "use": "Which braver council wins with all four kinds of model seated (docs/research/runs/council/bold/fielded/PLAN.md), $0: 1,320,421 the training of the lab file; step 1's cards 1,320,422 (formula), 423 (amateur), 424 (learned), 425 (gut), 426 (folk); the repair's cards 1,320,432 to 436 in the same order; looks that choose nothing 1,320,441 to 450; practice that never counts 1,320,471 to 480; the rest held. Its tables are tuning players of 1,316,671 and the open people of 1,317,849, sessions 70,000 and up.",
       "registered_in": "docs/research/runs/council/bold/fielded/PLAN.md",
       "date": "2026-12-29"
+    },
+    {
+      "name": "council-judge",
+      "milestone": "later",
+      "seeds": [1320301, 1320340],
+      "use": "A learned judge for the council (docs/research/runs/council/judge/README.md), $0: 1,320,301 the lab file's training; the cards of the fitting data 302 to 308 (G, T, D, R, formula, amateur, learned) and of a second round 309 to 315; the test's cards 316 (folk), 317 (gut), 318 (formula), 319 (amateur), 320 (learned); our own practice players 321 and 322; the rest held. Practice: council-judge-practice. Tables of the exam's makers from the tuning range only (1,316,643, 1,316,650, 1,316,631, 1,316,671), and the open people of 1,317,849.",
+      "registered_in": "docs/research/runs/council/judge/README.md",
+      "date": "2026-12-29"
+    },
+    {
+      "name": "council-judge-practice",
+      "milestone": "later",
+      "seeds": [1320351, 1320360],
+      "use": "Practice of the council's learned judge that never counts (docs/research/runs/council/judge/README.md), $0. 1,320,341 to 350 were given back unused on 29 December 2026.",
+      "registered_in": "docs/research/runs/council/judge/README.md",
+      "date": "2026-12-29"
+    },
+    {
+      "name": "fresh-eyes",
+      "milestone": "later",
+      "seeds": [1320341, 1320350],
+      "use": "A small look at tables where only some players are weak (docs/research/runs/fresh_eyes/MIXED.md), $0: two lab trainings, 1,320,341 and 1,320,342, the rest held. Its people are the folk's open ones of 1,317,859.",
+      "registered_in": "docs/research/runs/fresh_eyes/MIXED.md",
+      "date": "2026-12-29"
     }
   ]
 }

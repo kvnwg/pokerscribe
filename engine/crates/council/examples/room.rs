@@ -3,7 +3,7 @@
 //! ```text
 //! room --file 'FILE?tables=DIR&map=1' --arms 'see=truth&hedge=0,salt=1&home=seat&agree=off&margin=0&hedge=0&gate=off'
 //!     --table formula|amateur|learned|loose|gut|folk|G|T|D|R --tables N --seed N [--first K] [--sessions N] [--hands 300]
-//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY]
+//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--log LOG [--worth 240]]
 //! ```
 //!
 //! Like `lab.rs`: the same cards and dice for every arm, the plain file always plays too, and every other move than the
@@ -43,6 +43,11 @@
 //! `--out` gets a row for each session and arm, `--moves` one for each move that isn't the file's. `--diary` gets the same moves of every arm that has the
 //! word `diary=X`, with what the council believed when it chose, what it says asked anew on X times the deals, and what the price is made of.
 //! `docs/research/runs/council/room/room.py` reads both.
+//!
+//! `--log` gets every candidate move at every open decision of the arms that have the word `log=on` (`council::ledger`): what each kind of model says of it, what is known
+//! of the players, its price like every changed move's (`--price`, everybody with the cards they really held), and with `--worth N` also what it gains against the very
+//! players on N deals of the hands they would hold there. That is the same figure with much less luck in it, but needs players who can be opened and have no moods.
+//! `docs/research/runs/council/judge/log.py` reads it.
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -54,9 +59,10 @@ use std::time::Instant;
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use blueprint::seat::visible_state;
 use council::agent::{agent, ByFile, Council, Named, Options, Trial};
-use council::cards::{mask, OnBoard, Starts, HANDS};
+use council::cards::{mask, OnBoard, Starts, HANDS, NO_DRAW};
 use council::diary;
 use council::dice::Dice;
+use council::ledger;
 use council::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, Others, Weighing};
 use council::models::{Kind, Model, OpenBook};
 use council::people::{self, Moods, Person, Source};
@@ -516,16 +522,16 @@ enum Rest<'a> {
 }
 
 /// What two moves of ours at `s` bring with everybody's own cards, all play-outs together: `lab.rs`'s.
-struct Priced {
-    chips: [i64; 2],
+struct Priced<const N: usize> {
+    chips: [i64; N],
     /// Play-outs in which the pot was ours just as it is.
-    at_once: [u64; 2],
+    at_once: [u64; N],
 }
 
-/// By `files` each: who plays on for us after the first of the two moves, and after the second. No move: that file makes this one too, by its own dice.
-fn price(s: &State, moves: [Option<Action>; 2], seeds: u64, n: u64, files: [&Council; 2], others: &mut Rest<'_>, ids: &[u32]) -> Priced {
+/// By `files` each: who plays on for us after the first of the moves, after the second and so on. No move: that file makes this one too, by its own dice.
+fn price<const N: usize>(s: &State, moves: [Option<Action>; N], seeds: u64, n: u64, files: [&Council; N], others: &mut Rest<'_>, ids: &[u32]) -> Priced<N> {
     let us = s.current_player().expect("our turn");
-    let mut all = Priced { chips: [0; 2], at_once: [0; 2] };
+    let mut all = Priced { chips: [0; N], at_once: [0; N] };
     let pot = diary::at_once(s, us) as i64;
     let mut probs = ActionProbs::new();
     for k in 0..n {
@@ -574,6 +580,45 @@ struct Count {
     booked: f64,
     /// Chips that the second file's hands are worth more than the same hands by our own file, before the council changes a move.
     switched: f64,
+}
+
+/// Whether nobody still in acts after us from the flop on.
+fn last(s: &State, us: usize) -> bool {
+    let (n, order) = (s.num_players(), |p: usize| (p + s.num_players() - s.button() - 1) % s.num_players());
+    (0..n).all(|p| p == us || s.is_folded(p) || order(p) < order(us))
+}
+
+/// A page of the log, in big blinds: a line `D` for the decision, and a line `C` for each candidate.
+fn paged(page: &ledger::Page, whose: &str, at: &State, us: usize, prices: &[f64], worths: Option<&[ledger::Gain]>, bb: f64) -> String {
+    let starts = Starts::get();
+    let hand = starts.at(at.hole_cards(us));
+    let (beats, draw) = match at.board() {
+        [] => (1.0 - starts.place[hand], 0),
+        board => {
+            let on = OnBoard::new(board);
+            (on.place[hand] as f64, (board.len() < 5 && on.draw[hand] != NO_DRAW) as u8)
+        }
+    };
+    let live = (0..6).filter(|&p| p != us && !at.is_folded(p)).count();
+    let mut text = format!(
+        "D,{whose},{},{},{live},{},{},{},{},{},{},{:.3},{:.3},{draw},{},{:.6}",
+        page.at, at.street().index(), at.pot(), at.max_bet(), at.bets()[us], at.stacks()[us], word(page.home), word(page.chosen),
+        page.bold.map_or(-1, |x| x as i32), page.paid, last(at, us) as u8, beats
+    );
+    for x in &page.players {
+        text += &format!(";{},{:.2},{:.2}", x.hands, x.sure, x.paid);
+        for (told, x) in x.told.iter().zip(&x.surprises) {
+            text += &format!(",{told:.2}");
+            [x.moves, x.hands].iter().for_each(|x| text += &format!(",{},{:.3},{:.3}", x.count, x.bits, x.variance));
+        }
+    }
+    for (k, x) in page.lines.iter().enumerate() {
+        text += &format!("\nC,{},{:.4},{:.4},{:.4}", word(x.action), prices.get(k).copied().unwrap_or(f64::NAN) / bb, x.copies / bb, x.file);
+        let (gain, error) = worths.map_or((f64::NAN, f64::NAN), |x| x[k + 1]);
+        text += &format!(",{:.4},{:.4}", gain / bb, error / bb);
+        x.kinds.iter().flatten().for_each(|(gain, error)| text += &format!(",{:.4},{:.4}", gain / bb, error / bb));
+    }
+    text
 }
 
 /// F, X, C, or R with the chips it raises to.
@@ -637,6 +682,13 @@ fn main() {
     let counts: Mutex<HashMap<(u64, usize), Count>> = Mutex::default();
     let changes: Mutex<Vec<String>> = Mutex::default();
     let written: Mutex<Vec<String>> = Mutex::default();
+    let worth = number("worth", "0") as usize;
+    assert!(worth == 0 || !moody, "--worth is for players who can be opened and have no moods");
+    let log: Option<Mutex<std::io::BufWriter<std::fs::File>>> = args.get("log").map(|path| {
+        let mut out = std::io::BufWriter::new(std::fs::File::create(path).expect("the log is written"));
+        names.iter().enumerate().for_each(|(arm, name)| writeln!(out, "# {} {name}", arm + 1).expect("written"));
+        Mutex::new(out)
+    });
     // By arm. The plain file writes nothing.
     let diaries: Vec<bool> = std::iter::once(false).chain(names.iter().map(|x| Trial::split(x).is_ok_and(|x| x.0.diary > 0.0))).collect();
     // Moves of the players with moods that their copies repeated, and those they didn't.
@@ -661,6 +713,9 @@ fn main() {
         let mut lines = vec![];
         let mut diary_lines = vec![];
         let mut told = diary::take().into_iter();
+        let mut pages = ledger::take().into_iter().peekable();
+        let mut pages_text = String::new();
+        let mut followed = Followed::default();
         let mut at = State::new(&game, *x.hand.state.deal()).expect("the same cards");
         let mut moods: Moodies = (0..if moody { 6 } else { 0 }).map(|_| None).collect();
         MOODS.with_borrow_mut(|all| all.drain(..).for_each(|(seat, player)| moods[seat] = Some(player)));
@@ -681,6 +736,36 @@ fn main() {
                     count.switched = (priced.chips[0] - priced.chips[1]) as f64 / pricing as f64;
                 }
                 let home = judge.home(&View::new(&at, us, x.seeds[us]), &at, &mut probs);
+                if let (Some(page), Some(_)) = (pages.next_if(|page| page.at == k), &log) {
+                    assert_eq!((page.home, page.chosen), (home, m.action), "the log has another move");
+                    if others.is_empty() && !moody {
+                        others = tables.agents(x.session).iter().map(Agent::player).collect();
+                    }
+                    let seed = mix(mix(x.seeds[us], 60), k as u64);
+                    // Each beside the file's own move, on the same dice as every changed move is priced on.
+                    let prices = page.lines.iter().filter(|_| pricing > 0).map(|line| {
+                        let mut rest = if moody { Rest::Moody(&moods) } else { Rest::Same(&mut others) };
+                        let priced = price(&at, [Some(line.action), Some(home)], seed, pricing, [judge; 2], &mut rest, x.ids);
+                        (priced.chips[0] - priced.chips[1]) as f64 / pricing as f64
+                    });
+                    let prices: Vec<f64> = prices.collect();
+                    let worths = (worth > 0).then(|| {
+                        let s = turned(&at);
+                        followed.follow(&s, s.current_player().expect("our turn"));
+                        let five = tables.truth(x.session);
+                        let asked: [Vec<Candidate>; SEATS] = std::array::from_fn(|p| {
+                            let id = x.ids[(p + at.button()) % 6] as usize;
+                            if id > 0 && !s.is_folded(p) { vec![(id, &five[id - 1], 1.0)] } else { vec![] }
+                        });
+                        let moves: Vec<Action> = std::iter::once(home).chain(page.lines.iter().map(|x| x.action)).collect();
+                        ledger::worth(&s, &Others::at(&s, vec![asked]), at.hole_cards(us), &moves, judge.file(), &mut followed, mix(seed, 1), worth)
+                    });
+                    let whose = format!("{},{},{}", x.arm, x.session, x.number);
+                    if worths.as_ref().is_none_or(Option::is_some) {
+                        pages_text += &paged(&page, &whose, &at, us, &prices, worths.flatten().as_deref(), bb);
+                        pages_text.push('\n');
+                    }
+                }
                 if home != m.action {
                     count.changed += 1;
                     if x.arm > 0 && pricing > 0 {
@@ -735,6 +820,10 @@ fn main() {
             at.apply(m.action).expect("a legal move");
         }
         assert!(told.next().is_none(), "the diary has more moves than were made");
+        assert!(pages.next().is_none(), "the log has more decisions than were made");
+        if let Some(log) = log.as_ref().filter(|_| !pages_text.is_empty()) {
+            log.lock().expect("no thread has died").write_all(pages_text.as_bytes()).expect("written");
+        }
         if !diary_lines.is_empty() {
             written.lock().expect("no thread has died").append(&mut diary_lines);
         }
