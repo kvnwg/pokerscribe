@@ -8,9 +8,11 @@
 //!
 //! ```text
 //! lone --file 'FILE?tables=DIR&map=1' --council 'salt=1&home=seat' --kind formula|amateur|learned --tables N --seed N --strikes N
-//!      [--sessions 8] [--first 0] [--deals 600] [--wait 100] [--threads 4] --out FILE
+//!      [--sessions 8] [--first 0] [--deals 600] [--wait 100] [--settings fcpa6,trap6] [--threads 4] --out FILE
 //! lone --one FILE2 [--settings fcpa6,off6] ... --out FILE
 //! ```
+//!
+//! With `--settings` in the first form these attackers strike in turn, and the row starts with their name. Without it fcpa6 does, as ever.
 //!
 //! `--seed`: the cards of the first part, `--strikes`: LBR6's deals. One line a deal: what LBR6 won in its six hands from the
 //! table with the council and from the table with our file, in big blinds, all-in equity.
@@ -21,9 +23,8 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use arena::{mix, play_sessions, Agent, MatchConfig, Player, SessionConfig, View};
+use arena::{play_sessions, Agent, MatchConfig, Player, SessionConfig};
 use council::agent::{agent, heard, Council, Listener, Named};
-use council::fixed::{spot, turned};
 use council::notes::Notes;
 use council::strategy::{Frozen, Readable};
 use lbr::{ActionProbs, PublicState, Strategy};
@@ -34,7 +35,15 @@ use nlhe::{Action, Card};
 #[path = "players/mod.rs"]
 #[allow(dead_code)]
 mod players;
+#[path = "players/attackers.rs"]
+mod attackers;
+#[path = "players/seeds.rs"]
+mod seeds;
+#[path = "players/steady.rs"]
+mod steady;
+use attackers::attacker;
 use players::{Acts, How};
+use steady::weak;
 
 /// Our file, as LBR6 takes it.
 struct File(Arc<Council>);
@@ -46,34 +55,6 @@ impl Strategy for File {
     fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
         self.0.file().action_prob_for_range(public, action, hands, out)
     }
-}
-
-/// A weak player whose dice depend on the spot and the hand alone, so that LBR6 can know them.
-struct Steady {
-    who: Agent,
-    seed: u64,
-    pool: Mutex<Vec<Box<dyn Player>>>,
-}
-
-impl Strategy for Steady {
-    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-        out.clear();
-        let seat = public.current_player().expect("somebody is to act");
-        let state = lbr6::agent_strategy::imagined(public, seat, hole);
-        let (low, high) = (hole[0].min(hole[1]), hole[0].max(hole[1]));
-        let dice = mix(mix(self.seed, spot(&turned(&state))), (low as u64) << 8 | high as u64);
-        let mut player = self.pool.lock().expect("no thread has died").pop().unwrap_or_else(|| self.who.player());
-        let action = player.act(&View::new(&state, seat, dice));
-        self.pool.lock().expect("no thread has died").push(player);
-        let legal = state.clone().apply(action).is_ok();
-        out.push(if legal { action } else if state.legal_actions().check { Action::Check } else { Action::Fold }, 1.0);
-    }
-}
-
-/// The first four of a table, as LBR6 reads them.
-fn weak(table: Vec<Agent>, tables: u64, session: u64) -> Vec<Shared> {
-    let seat = |(k, who)| Arc::new(Steady { who, seed: mix(tables, session * 10 + k as u64), pool: Mutex::default() }) as Shared;
-    table.into_iter().take(4).enumerate().map(seat).collect()
 }
 
 /// What an attacker wins on each deal, in its six hands, from `first` and the four others. Before the flop it plays `play`.
@@ -94,7 +75,7 @@ fn main() {
     let get = |key: &str, usual: &'static str| args.get(key).copied().unwrap_or(usual);
     let number = |key: &str, usual: &'static str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let (seed, strikes, tables) = (number("seed", "0"), number("strikes", "0"), number("tables", "0"));
-    assert!([seed, strikes].iter().all(|&x| council::is_ours(x)), "--seed, --strikes: two of the council's");
+    assert!([seed, strikes].iter().all(|&x| seeds::ours(x)), "--seed, --strikes: two of the council's");
     assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
     let kind = exam::Kind::named(get("kind", "")).expect("--kind: one of the exam's");
     let (sessions, first, deals) = (number("sessions", "8"), number("first", "0"), number("deals", "600"));
@@ -111,7 +92,7 @@ fn main() {
         let ours: Shared = Arc::new(File(open("kinds=none&notes=off&gate=off")));
         let mut text = "attacker,session,deal,with_second,with_file\n".to_string();
         for settings in get("settings", "fcpa6,off6").split(',') {
-            let config = Lbr6Config::named(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
+            let config = attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
             for session in first..first + sessions {
                 let weak = weak(exam::table(kind, tables, session).expect("a tuning seed"), tables, session);
                 let match_of = |x: &Shared| strike(&config, x, &weak, &ours, strikes, session * deals, deals, threads);
@@ -152,7 +133,8 @@ fn main() {
         notes.as_ref().map_or(f64::NEG_INFINITY, |x| ((0..kinds).map(|kind| x.odds(kind)).sum::<f64>() / kinds as f64).ln())
     };
     let file: Shared = Arc::new(File(Arc::clone(&council)));
-    let mut text = "session,deal,hands,open,with_council,with_file\n".to_string();
+    let named = args.contains_key("settings");
+    let mut text = format!("{}session,deal,hands,open,with_council,with_file\n", if named { "attacker," } else { "" });
     for session in first..first + sessions {
         let ready = |hands: &u32| sure(&told[&(session, *hands)][0]) >= 19f64.ln();
         let hands = (5..=wait).find(ready).unwrap_or(wait);
@@ -160,17 +142,21 @@ fn main() {
         notes[0] = told[&(session, hands)][0].clone();
         let known = notes.iter().enumerate().filter(|x| x.0 != 1 && sure(x.1) >= 19f64.ln()).count();
         let weak = weak(table(session), tables, session);
-        let strike = |first: Shared| strike(&Lbr6Config::fcpa6(), &first, &weak, &file, strikes, session * deals, deals, threads);
-        let frozen = Frozen { place: 1, notes };
-        let (council, plain) = (strike(Arc::new(Readable::new(Arc::clone(&council), Some(frozen)))), strike(Arc::clone(&file)));
-        for (k, (a, b)) in council.iter().zip(&plain).enumerate() {
-            text += &format!("{session},{},{},{known},{a:.4},{b:.4}\n", session * deals + k as u64, hands);
+        let council: Shared = Arc::new(Readable::new(Arc::clone(&council), Some(Frozen { place: 1, notes })));
+        for settings in get("settings", "fcpa6").split(',') {
+            let config = attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
+            let strike = |first: &Shared| strike(&config, first, &weak, &file, strikes, session * deals, deals, threads);
+            let (with, plain) = (strike(&council), strike(&file));
+            let who = if named { format!("{settings},") } else { String::new() };
+            for (k, (a, b)) in with.iter().zip(&plain).enumerate() {
+                text += &format!("{who}{session},{},{},{known},{a:.4},{b:.4}\n", session * deals + k as u64, hands);
+            }
+            let less: Vec<f64> = with.iter().zip(&plain).map(|(a, b)| (a - b) / 6.0).collect();
+            let mean = |x: &[f64]| x.iter().sum::<f64>() / x.len() as f64;
+            let error = (less.iter().map(|x| (x - mean(&less)).powi(2)).sum::<f64>() / less.len() as f64 / (less.len() - 1) as f64).sqrt();
+            println!("{kind:?} {session}: after {hands} hands the gate is open to {known} of 5; {settings} wins {:+.3} a hand from the table with our file, {:+.3} ± {error:.3} more with the council; {:.0} s",
+                mean(&plain) / 6.0, mean(&less), from.elapsed().as_secs_f64());
         }
-        let less: Vec<f64> = council.iter().zip(&plain).map(|(a, b)| (a - b) / 6.0).collect();
-        let mean = |x: &[f64]| x.iter().sum::<f64>() / x.len() as f64;
-        let error = (less.iter().map(|x| (x - mean(&less)).powi(2)).sum::<f64>() / less.len() as f64 / (less.len() - 1) as f64).sqrt();
-        println!("{kind:?} {session}: after {} hands the gate is open to {known} of 5; LBR6 wins {:+.3} a hand from the table with our file, {:+.3} ± {error:.3} more with the council; {:.0} s",
-            hands, mean(&plain) / 6.0, mean(&less), from.elapsed().as_secs_f64());
     }
     std::fs::write(get("out", "lone.csv"), text).expect("the deals are written");
 }

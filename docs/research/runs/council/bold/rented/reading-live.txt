@@ -1,0 +1,54 @@
+five, at our plain file, bb/100: trap6 +25.6 ± 10.0; 40 sessions
+  bold plans_trap6_0.5, 40 sessions: +5.2 ± 6.0 bb/100 more than trap6 from our plain file, upper bound +17.0
+      usual   13.8% of the hands: +0.567 ± 0.206 a hand more, booked +0.048 ± 0.034
+      braver   5.0% of the hands: +0.379 ± 0.500 a hand more, booked +0.115 ± 0.099
+      shut    81.2% of the hands: -0.055 ± 0.058 a hand more, booked +0.021 ± 0.016
+  bold plans_trap6_1, 40 sessions: +9.8 ± 7.6 bb/100 more than trap6 from our plain file, upper bound +24.8
+      usual   20.4% of the hands: +0.408 ± 0.190 a hand more, booked +0.142 ± 0.039
+      braver   9.2% of the hands: +0.622 ± 0.348 a hand more, booked +0.110 ± 0.060
+      shut    70.3% of the hands: -0.061 ± 0.068 a hand more, booked +0.073 ± 0.026
+  today plans_trap6_0.5, 40 sessions: +5.6 ± 6.6 bb/100 more than trap6 from our plain file, upper bound +18.6
+      usual   26.2% of the hands: +0.196 ± 0.140 a hand more, booked +0.057 ± 0.029
+      shut    73.8% of the hands: +0.007 ± 0.061 a hand more, booked +0.011 ± 0.014
+  today plans_trap6_1, 40 sessions: +10.4 ± 8.5 bb/100 more than trap6 from our plain file, upper bound +27.0
+      usual   40.5% of the hands: +0.308 ± 0.134 a hand more, booked +0.102 ± 0.022
+      shut    59.5% of the hands: -0.035 ± 0.080 a hand more, booked +0.083 ± 0.025
+  v2 plans_trap6_0.5, 40 sessions: +1.0 ± 6.3 bb/100 more than trap6 from our plain file, upper bound +13.3
+      usual    9.1% of the hands: +0.567 ± 0.383 a hand more, booked +0.031 ± 0.083
+      shut    90.9% of the hands: -0.046 ± 0.051 a hand more, booked +0.029 ± 0.016
+  v2 plans_trap6_1, 40 sessions: +9.0 ± 8.2 bb/100 more than trap6 from our plain file, upper bound +25.0
+      usual   14.6% of the hands: +0.450 ± 0.295 a hand more, booked +0.072 ± 0.056
+      shut    85.4% of the hands: +0.028 ± 0.060 a hand more, booked +0.090 ± 0.023
+amateur, at our plain file, bb/100: trap6 +126.4 ± 12.0; 40 sessions
+  bold plans_trap6_0.5, 40 sessions: +15.1 ± 7.4 bb/100 more than trap6 from our plain file, upper bound +29.7
+      usual    8.7% of the hands: +0.148 ± 0.144 a hand more, booked -0.159 ± 0.151
+      braver  40.4% of the hands: +0.086 ± 0.099 a hand more, booked +0.138 ± 0.033
+      shut    50.9% of the hands: +0.204 ± 0.106 a hand more, booked +0.148 ± 0.034
+  today plans_trap6_0.5, 40 sessions: +15.2 ± 7.2 bb/100 more than trap6 from our plain file, upper bound +29.3
+      usual   60.2% of the hands: +0.020 ± 0.064 a hand more, booked +0.096 ± 0.034
+      shut    39.9% of the hands: +0.352 ± 0.131 a hand more, booked +0.108 ± 0.038
+  v2 plans_trap6_0.5, 40 sessions: +14.8 ± 7.0 bb/100 more than trap6 from our plain file, upper bound +28.5
+      usual   40.3% of the hands: +0.120 ± 0.107 a hand more, booked +0.151 ± 0.034
+      shut    59.7% of the hands: +0.168 ± 0.090 a hand more, booked +0.076 ± 0.034
+formula, at our plain file, bb/100: trap6 +101.8 ± 9.8; 40 sessions
+  bold plans_trap6_0.5, 40 sessions: -1.3 ± 4.4 bb/100 more than trap6 from our plain file, upper bound +7.2
+      usual   11.3% of the hands: -0.235 ± 0.158 a hand more, booked +0.113 ± 0.051
+      braver  41.8% of the hands: -0.020 ± 0.082 a hand more, booked +0.103 ± 0.025
+      shut    47.0% of the hands: +0.045 ± 0.070 a hand more, booked +0.095 ± 0.021
+  today plans_trap6_0.5, 40 sessions: -3.7 ± 5.7 bb/100 more than trap6 from our plain file, upper bound +7.5
+      usual   67.2% of the hands: -0.118 ± 0.059 a hand more, booked +0.082 ± 0.017
+      shut    32.8% of the hands: +0.129 ± 0.113 a hand more, booked +0.140 ± 0.034
+  v2 plans_trap6_0.5, 40 sessions: -4.2 ± 4.0 bb/100 more than trap6 from our plain file, upper bound +3.7
+      usual   40.4% of the hands: -0.098 ± 0.079 a hand more, booked +0.117 ± 0.027
+      shut    59.6% of the hands: -0.004 ± 0.049 a hand more, booked +0.086 ± 0.018
+learned, at our plain file, bb/100: trap6 +192.7 ± 15.2; 40 sessions
+  bold plans_trap6_0.5, 40 sessions: -5.1 ± 7.6 bb/100 more than trap6 from our plain file, upper bound +9.9
+      usual    9.6% of the hands: -0.018 ± 0.118 a hand more, booked +0.072 ± 0.101
+      braver  47.9% of the hands: -0.229 ± 0.095 a hand more, booked +0.197 ± 0.029
+      shut    42.4% of the hands: +0.143 ± 0.140 a hand more, booked +0.101 ± 0.044
+  today plans_trap6_0.5, 40 sessions: -6.4 ± 6.0 bb/100 more than trap6 from our plain file, upper bound +5.5
+      usual   67.3% of the hands: -0.080 ± 0.061 a hand more, booked +0.125 ± 0.030
+      shut    32.7% of the hands: -0.030 ± 0.174 a hand more, booked +0.061 ± 0.045
+  v2 plans_trap6_0.5, 40 sessions: -7.9 ± 7.3 bb/100 more than trap6 from our plain file, upper bound +6.4
+      usual   46.8% of the hands: -0.102 ± 0.086 a hand more, booked +0.185 ± 0.036
+      shut    53.2% of the hands: -0.059 ± 0.115 a hand more, booked +0.071 ± 0.035
