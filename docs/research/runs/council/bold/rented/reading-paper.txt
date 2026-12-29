@@ -1,0 +1,69 @@
+# five of ours, at the prices of the plan and at the ones that hold
+600 sessions of payers; paying costs a hand: trap6 +0.000 ± 0.000, books_trap6_0.5 +0.008 ± 0.007, books_trap6_1 +0.067 ± 0.011
+today-0.06                   credit   7.5: best plan  +13.6, upper bound  +22.3; books_trap6_1 all session  +12.6 (+21.7), open 53.1% of the hands the usual way, 0.0% the braver one
+today-0.11                   credit   7.5: best plan   +5.6, upper bound   +9.8; books_trap6_0.5 all session   +5.6 (+8.8), open 17.6% of the hands the usual way, 0.0% the braver one
+agreed-0.19                  credit   7.5: best plan  +14.1, upper bound  +21.8; books_trap6_1 all session  +14.2 (+21.7), open 29.3% of the hands the usual way, 10.0% the braver one
+agreed-0.26                  credit   7.5: best plan  +11.6, upper bound  +18.7; books_trap6_1 all session  +11.6 (+18.6), open 30.0% of the hands the usual way, 7.2% the braver one
+agreed-0.26-usual-0.11       credit   7.5: best plan   +6.2, upper bound  +10.5; books_trap6_0.5 all session   +6.2 (+9.1), open 10.5% of the hands the usual way, 3.2% the braver one
+V2-0.19                      credit   5.0: best plan  +10.2, upper bound  +14.9; books_trap6_1 all session  +10.4 (+14.8), open 16.6% of the hands the usual way, 0.0% the braver one
+V2-0.26                      credit   5.0: best plan   +5.7, upper bound   +9.1; books_trap6_0.5 all session   +5.8 (+7.8), open 6.4% of the hands the usual way, 0.0% the braver one
+# one of ours alone among weak players
+300 sessions of payers; paying costs a hand: trap6 +0.000 ± 0.000, books_trap6_0.5 +0.065 ± 0.011, books_trap6_1 +0.075 ± 0.014
+today-0.06                   credit   7.5: best plan   +9.3, upper bound  +16.5; trap6 all session   +9.3 (+16.5), open 96.9% of the hands the usual way, 0.0% the braver one
+agreed-0.19                  credit   7.5: best plan  +20.0, upper bound  +30.4; trap6 all session  +19.8 (+30.2), open 8.3% of the hands the usual way, 83.9% the braver one
+agreed-0.26                  credit   7.5: best plan  +17.6, upper bound  +27.3; trap6 all session  +17.7 (+27.2), open 21.3% of the hands the usual way, 68.8% the braver one
+V2-0.19                      credit   5.0: best plan  +18.1, upper bound  +27.6; trap6 all session  +18.0 (+27.2), open 79.4% of the hands the usual way, 0.0% the braver one
+V2-0.26                      credit   5.0: best plan  +14.2, upper bound  +21.8; trap6 all session  +14.3 (+21.6), open 63.0% of the hands the usual way, 0.0% the braver one
+# the credits, five of ours
+600 sessions of payers; paying costs a hand: trap6 +0.000 ± 0.000, books_trap6_0.5 +0.008 ± 0.007, books_trap6_1 +0.067 ± 0.011
+today-0.06                   credit   7.5: best plan  +13.6, upper bound  +22.4; books_trap6_1 all session  +12.6 (+21.7), open 53.1% of the hands the usual way, 0.0% the braver one
+today-0.06                   credit  15.0: best plan  +17.0, upper bound  +27.3; books_trap6_1 all session  +15.9 (+26.4), open 62.1% of the hands the usual way, 0.0% the braver one
+today-0.06                   credit  30.0: best plan  +22.9, upper bound  +35.8; books_trap6_0.5 all session  +21.6 (+31.9), open 61.6% of the hands the usual way, 0.0% the braver one
+today-0.06                   credit  60.0: best plan  +32.1, upper bound  +47.5; books_trap6_0.5 all session  +31.7 (+46.7), open 89.4% of the hands the usual way, 0.0% the braver one
+agreed-0.19                  credit   7.5: best plan  +14.5, upper bound  +22.1; books_trap6_1 all session  +14.2 (+21.7), open 29.3% of the hands the usual way, 10.0% the braver one
+agreed-0.19                  credit  15.0: best plan  +17.4, upper bound  +25.4; books_trap6_1 all session  +17.1 (+25.1), open 28.2% of the hands the usual way, 13.1% the braver one
+agreed-0.19                  credit  30.0: best plan  +23.1, upper bound  +32.2; books_trap6_1 all session  +22.8 (+32.0), open 26.7% of the hands the usual way, 19.2% the braver one
+agreed-0.19                  credit  60.0: best plan  +34.4, upper bound  +45.7; books_trap6_1 all session  +34.1 (+45.5), open 23.1% of the hands the usual way, 31.4% the braver one
+600 sessions of payers; paying costs a hand: trap6 +0.000 ± 0.000, books_trap6_0.5 +0.008 ± 0.007, books_trap6_1 +0.067 ± 0.011
+V2-0.19                      credit   5.0: best plan  +10.7, upper bound  +15.1; books_trap6_1 all session  +10.4 (+14.8), open 16.6% of the hands the usual way, 0.0% the braver one
+V2-0.19                      credit   7.5: best plan  +11.7, upper bound  +16.3; books_trap6_1 all session  +11.4 (+16.0), open 17.5% of the hands the usual way, 0.0% the braver one
+V2-0.19                      credit  15.0: best plan  +14.7, upper bound  +19.9; books_trap6_1 all session  +14.3 (+19.6), open 20.4% of the hands the usual way, 0.0% the braver one
+V2-0.19                      credit  30.0: best plan  +20.5, upper bound  +27.1; books_trap6_1 all session  +20.2 (+26.7), open 26.1% of the hands the usual way, 0.0% the braver one
+V2-0.19                      credit  60.0: best plan  +32.1, upper bound  +41.2; books_trap6_1 all session  +31.9 (+41.0), open 37.5% of the hands the usual way, 0.0% the braver one
+# the credits, one of ours alone
+300 sessions of payers; paying costs a hand: trap6 +0.000 ± 0.000, books_trap6_0.5 +0.065 ± 0.011, books_trap6_1 +0.075 ± 0.014
+agreed-0.19                  credit   7.5: best plan  +20.0, upper bound  +30.4; trap6 all session  +19.8 (+30.2), open 8.3% of the hands the usual way, 83.9% the braver one
+agreed-0.19                  credit  15.0: best plan  +21.2, upper bound  +32.1; trap6 all session  +21.1 (+32.0), open 4.0% of the hands the usual way, 91.4% the braver one
+agreed-0.19                  credit  30.0: best plan  +22.1, upper bound  +33.5; trap6 all session  +22.1 (+33.5), open 1.5% of the hands the usual way, 96.9% the braver one
+agreed-0.19                  credit  60.0: best plan  +22.6, upper bound  +34.1; trap6 all session  +22.6 (+34.1), open 0.1% of the hands the usual way, 99.4% the braver one
+300 sessions of payers; paying costs a hand: trap6 +0.000 ± 0.000, books_trap6_0.5 +0.065 ± 0.011, books_trap6_1 +0.075 ± 0.014
+V2-0.19                      credit   5.0: best plan  +18.1, upper bound  +27.6; trap6 all session  +18.0 (+27.2), open 79.4% of the hands the usual way, 0.0% the braver one
+V2-0.19                      credit  15.0: best plan  +20.8, upper bound  +31.4; trap6 all session  +20.7 (+31.2), open 91.2% of the hands the usual way, 0.0% the braver one
+V2-0.19                      credit  30.0: best plan  +22.0, upper bound  +33.2; trap6 all session  +22.0 (+33.2), open 96.8% of the hands the usual way, 0.0% the braver one
+V2-0.19                      credit  60.0: best plan  +22.6, upper bound  +34.0; trap6 all session  +22.6 (+34.0), open 99.4% of the hands the usual way, 0.0% the braver one
+# from which price on V2 is as safe as today's, and the candidate
+V2-0.15                      credit   5.0: best plan  +15.0, upper bound  +20.8; books_trap6_1 all session  +15.2 (+20.6), open 21.3% of the hands the usual way, 0.0% the braver one
+V2-0.16                      credit   5.0: best plan  +13.6, upper bound  +19.1; books_trap6_1 all session  +13.8 (+19.0), open 19.9% of the hands the usual way, 0.0% the braver one
+V2-0.17                      credit   5.0: best plan  +12.3, upper bound  +17.5; books_trap6_1 all session  +12.5 (+17.4), open 18.7% of the hands the usual way, 0.0% the braver one
+agreed-0.20                  credit   7.5: best plan  +13.7, upper bound  +21.3; books_trap6_1 all session  +13.7 (+21.2), open 29.4% of the hands the usual way, 9.4% the braver one
+agreed-0.21                  credit   7.5: best plan  +13.2, upper bound  +20.7; books_trap6_1 all session  +13.3 (+20.6), open 29.6% of the hands the usual way, 9.0% the braver one
+# the same for one of ours alone
+V2-0.35                      credit   5.0: best plan  +10.9, upper bound  +16.8; trap6 all session  +11.0 (+16.7), open 48.6% of the hands the usual way, 0.0% the braver one
+agreed-0.35                  credit   7.5: best plan  +15.5, upper bound  +24.4; trap6 all session  +15.5 (+24.3), open 34.2% of the hands the usual way, 54.0% the braver one
+V2-0.5                       credit   5.0: best plan   +7.6, upper bound  +11.7; trap6 all session   +7.7 (+11.7), open 34.0% of the hands the usual way, 0.0% the braver one
+agreed-0.5                   credit   7.5: best plan  +13.3, upper bound  +21.4; trap6 all session  +13.4 (+21.4), open 48.3% of the hands the usual way, 38.4% the braver one
+V2-0.7                       credit   5.0: best plan   +5.3, upper bound   +8.3; trap6 all session   +5.5 (+8.3), open 24.1% of the hands the usual way, 0.0% the braver one
+agreed-0.7                   credit   7.5: best plan  +11.7, upper bound  +19.3; trap6 all session  +11.8 (+19.3), open 58.0% of the hands the usual way, 27.4% the braver one
+V2-1.0                       credit   5.0: best plan   +3.6, upper bound   +5.7; trap6 all session   +3.8 (+5.7), open 16.6% of the hands the usual way, 0.0% the braver one
+agreed-1.0                   credit   7.5: best plan  +10.6, upper bound  +17.8; trap6 all session  +10.7 (+17.8), open 66.2% of the hands the usual way, 19.0% the braver one
+# one of ours alone, the strikes booked like anything else
+today-0.06                   credit   7.5: best plan   +8.3, upper bound  +14.8; trap6 all session   +8.2 (+14.6), open 85.8% of the hands the usual way, 0.0% the braver one
+agreed-0.19                  credit   7.5: best plan  +13.4, upper bound  +20.6; trap6 all session  +13.4 (+20.6), open 13.5% of the hands the usual way, 53.5% the braver one
+V2-0.19                      credit   5.0: best plan  +12.3, upper bound  +18.7; trap6 all session  +12.4 (+18.7), open 54.6% of the hands the usual way, 0.0% the braver one
+# new names, five of ours: bb/100 for one who leaves after so many hands and comes back
+today-0.06  5: +36 (+53)  10: +36 (+52)  20: +35 (+51)  30: +34 (+50)  50: +26 (+38)  100: +17 (+27)  300: +14 (+22)
+agreed-0.19  5: +64 (+83)  10: +51 (+69)  20: +44 (+61)  30: +39 (+55)  50: +28 (+40)  100: +20 (+29)  300: +14 (+21)
+V2-0.19  5: +102 (+125)  10: +54 (+67)  20: +30 (+37)  30: +22 (+28)  50: +17 (+22)  100: +13 (+17)  300: +10 (+14)
+# the two forms that play by the average, five of ours
+bold-average                 credit   7.5: best plan  +16.0, upper bound  +25.6; books_trap6_1 all session  +16.3 (+25.5), open 40.3% of the hands the usual way, 5.1% the braver one
+average-0.24                 credit   7.5: best plan  +14.6, upper bound  +21.2; books_trap6_1 all session  +14.9 (+21.0), open 13.3% of the hands the usual way, 0.0% the braver one

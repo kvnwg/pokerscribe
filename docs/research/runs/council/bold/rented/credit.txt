@@ -1,0 +1,5 @@
+agreed-15 salt=1&home=seat&pays=0.06&credit=15&bold=0.19:1:agreed
+agreed-30 salt=1&home=seat&pays=0.06&credit=30&bold=0.19:1:agreed
+agreed-60 salt=1&home=seat&pays=0.06&credit=60&bold=0.19:1:agreed
+V2-15 salt=1&home=seat&pays=0.19&credit=15&agree=off&bluffs=agree
+V2-30 salt=1&home=seat&pays=0.19&credit=30&agree=off&bluffs=agree

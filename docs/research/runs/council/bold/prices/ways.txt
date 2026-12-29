@@ -1,0 +1,3 @@
+today	
+agreed	&agree=off&bluffs=agree
+fitted	&agree=off&bluffs=agree&pull=1:1:0.03
