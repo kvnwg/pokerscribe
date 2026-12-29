@@ -158,7 +158,7 @@ def command(cfg, part, first, count, seeds, prog, threads):
     else:
         table = t
     seat = seeds["people"] if kind == "beside" else seeds["players"][part["test"] - 1]
-    more = {"--whole-from": None if kind == "check" else cfg["whole_from"], "--awake": "yes" if cfg["awake"] and "more" in names_of(cfg, part) else None, "--each": "no",
+    more = {"--whole-from": None if kind == "check" else cfg["whole_from"].get(t, cfg["whole_from"]["elsewhere"]), "--awake": "yes" if cfg["awake"] and "more" in names_of(cfg, part) else None, "--each": "no",
             "--rivers": "whole" if "more" in names_of(cfg, part) and kind != "beside" else None}
     return [str(x) for x in [prog, "--plain", all_["file"], "--arms", ",".join(arms), "--table", table, "--players", seat, "--seed", seeds["deals"] + (part["place"] % 4 if K.practice() else part["place"]),
                              "--hands", part["hands"], "--first", first, "--count", count, "--pairs", 100 if kind in ("check", "attack") else cfg["pairs"], "--ways", ways(cfg, part), "--threads", threads,
@@ -350,10 +350,10 @@ def names(cfg):
 
 
 def lab(cfg, folder):
-    """The settings for the job in miniature: the same with the small lab files of ``folder`` (lab.sh) in the places of the real ones."""
+    """The settings for the job in miniature: the same with the small lab files of ``folder`` (lab.sh) in the places of the real ones, and sessions of 60 hands."""
     at = {"five": ("B.bps", "k10"), "big-tree": ("B.bps", "k10"), "small": ("S.bps", "k10s"), "second": ("S.bps", "k10s"), "patch": ("mend.patch", None)}
     files = {n: {"at": "{W}/files/" + n, "sha256": K.sha256(os.path.join(folder, f)), **({"cards": "lab-" + n} if c else {}), "how": "a lab file"} for n, (f, c) in at.items()}
-    write({**cfg, "files": {**cfg["files"], **files}, "cards": {}}, os.path.join(folder, "settings.json"))
+    write({**cfg, "session": 60, "files": {**cfg["files"], **files}, "cards": {}}, os.path.join(folder, "settings.json"))
 
 
 def closed(cfg):
@@ -371,6 +371,8 @@ if __name__ == "__main__":
     what, rest = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     if os.environ.get("OUT"):
         os.environ["W"] = os.environ["OUT"]
+    if os.environ.get("LAB") and K.practice():      # the job in miniature: its settings lie beside the lab files
+        os.environ["SETTINGS"] = os.path.join(os.path.dirname(os.path.realpath(os.path.join(os.environ["NAMES"], P.CALLED["five"] + ".bps"))), "settings.json")
     os.makedirs(K.work(), exist_ok=True)
     if what == "choose" and len(rest) == 1:
         with open(os.path.join(HERE, "settings.json"), encoding="utf-8") as f_:

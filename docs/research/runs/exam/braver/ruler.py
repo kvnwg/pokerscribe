@@ -45,7 +45,7 @@ def play(name, sessions, first):
     with open(to + ".new", "w") as out:
         subprocess.run([os.path.join(K.ROOT, "engine/target/release/examples/forks"), "--plain", plain, "--arms", ",".join([f"apart:{new} than {old}", new, old] + [f"more:{new} than {old}"] * ("MORE" in os.environ)), "--table", table,
                         "--players", "1316601", "--seed", str(seed), "--hands", "300", "--first", str(first), "--count", str(sessions), "--pairs", os.environ.get("PAIRS", "300"), "--ways", "own", "--threads", os.environ.get("T", "4"),
-                        "--whole-from", "20", "--each", "no", "--rivers", "whole", *(["--awake", os.environ["AWAKE"]] if "AWAKE" in os.environ else [])], check=True, stdout=out)
+                        "--whole-from", os.environ.get("WHOLE_FROM", "20"), "--each", "no", "--rivers", os.environ.get("RIVERS", "whole"), *(["--awake", os.environ["AWAKE"]] if "AWAKE" in os.environ else [])], check=True, stdout=out)
     os.replace(to + ".new", to)
 
 

@@ -252,6 +252,8 @@ def test_the_parts_and_what_the_engine_gets(cfg, raw):
         said = K.command(cfg, p, 0, 4, cfg["judging"], "forks", 2)
         said = dict(zip(said[1::2], said[2::2]))
         assert int(said["--seed"]) == 1320481 + p["place"] and int(said["--players"]) == (1317857 if name == "tiny" else 1316737 + p["test"])
+        looks = {k: str(v) for k, v in raw["whole_from"].items()}
+        assert said.get("--whole-from") == (None if p["kind"] == "check" else looks.get(p["table"], looks["elsewhere"]))        # each weak table looks as often as the plan says
         assert ("--rivers" in said) == (p["kind"] in ("weak", "strong", "direct")) and said["--hands"] == ("20" if p["kind"] == "attack" else "300")
     lone = K.command(cfg, all_["alone-small-1"], 0, 4, cfg["judging"], "forks", 2)
     assert "apart:" not in " ".join(lone) and any(x.startswith("lone:blueprint:") for x in lone)
@@ -269,5 +271,5 @@ def test_the_made_up_figures_of_the_plan_go_through_the_same_rule(raw):
         pytest.fail("the noise that the sizes stand on isn't in settings.json")
     S.TRIES = 200
     se = S.errors_of(cfg)
-    assert S.chance(cfg, se, dict.fromkeys(cfg["weak"], 6.0))[0] > "9"
+    assert float(S.chance(cfg, se, dict.fromkeys(cfg["weak"], 6.0))[0].rstrip("%")) >= 90
     assert int(S.chance(cfg, se, {})[0][:-1]) <= 2
