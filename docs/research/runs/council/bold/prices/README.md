@@ -23,7 +23,7 @@
 1. **The price of a way** = its worst strike's worth and two errors, divided by five, rounded up to the next hundredth. The worst is taken over early and late, both ways to look weak, and every attacker. V2 is priced as `agreed`, V2 with fitted models as `fitted`. For `agreed` the first job's strikes count too.
 2. **For one of ours alone:** the worst attacker of `lone`, with two errors, over the three kinds together and by each kind.
 3. **On paper** (`../safety/paper.py`, as in the first job) the best plan of a cheat against each form at its own price: against five of ours, and against one alone. Middle and upper bound.
-4. **"As safe as today's"** means: neither the middle nor the upper bound is higher than against today's council at 0.06, against five **and** against one alone, on the same sums.
+4. **"As safe as today's"** means: neither the middle nor the upper bound is higher than against today's council at 0.06, against five **and** against one alone, on the same sums. What a strike itself is booked was measured with five of ours only; for one alone it is lent from there, which is on the safe side. **That decides,** and the plan without it stands beside (added on 29 December at 22:58 UTC, before any row of this job; on the first job's rows V2 at 0.35 is a little less safe than today's with it, and safer without).
 5. **Two lists for the owner:** (a) among the forms that are as safe as today's, the one that wins most over `formula`, `amateur` and `learned`, if at none of the three its difference to today's less two errors is below -2; (b) for all the others, what they win more and how much more a cheat wins.
 6. All seven forms are read by the first job's screen as well (ahead of today's by 2.5 errors over the three kinds).
 

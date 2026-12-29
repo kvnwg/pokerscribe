@@ -1,6 +1,7 @@
 """The reading of README.md, steps 1 to 5, from a gathered folder: python3 sums.py FOLDER. The price of each way, a cheat's best plan against each form (five of ours, and one alone), and the two lists.
 
-A way's worst strike is the one with the highest middle. Forms that play by the average were read in ../rented/RESULTS.md and are left out."""
+A way's worst strike is the one with the highest middle. Forms that play by the average were read in ../rented/RESULTS.md and are left out.
+What a strike is booked was measured with five of ours only. Alone it is lent from there, on the safe side, and that decides; without it the plan is shown beside."""
 import csv
 import os
 import sys
@@ -67,7 +68,7 @@ def main(at):
             print(f"{way}: {who} {show(all_[who])}; the worst at " + ", ".join(f"{k} {show(one[way][k])}" for k in KINDS))
     rows, names = T.load(os.path.join(at, "together"), "priced"), [x.split() for x in open(os.path.join(at, "forms.txt"), encoding="utf-8") if x.strip()]
     pay = lambda *x: Q.Paper(",".join(os.path.join(at, "safety", "pay", y) for y in x))
-    seats = {"five": (pay("five"), 5, worst), "alone": (pay(*KINDS), 1, {w: x["all"] for w, x in one.items()}), **{f"alone, {k}": (pay(k), 1, {w: x[k] for w, x in one.items()}) for k in KINDS}}
+    seats = {"five": (pay("five"), 5, worst), "alone": (pay(*KINDS), 1, {w: x["all"] for w, x in one.items()}), "alone, no bookings lent": (pay(*KINDS), 1, {w: x["all"] for w, x in one.items()}), **{f"alone, {k}": (pay(k), 1, {w: x[k] for w, x in one.items()}) for k in KINDS}}
     print("## A cheat's best plan, bb/100 (upper bound), and what each form wins more than today's from weak players: the exam's three kinds, then all five")
     base, first = {}, names[0][1]
     for name, words in names:
@@ -75,9 +76,13 @@ def main(at):
             continue
         cell = {}
         for seat, (paper, many, strike) in seats.items():
-            form = {**Q.form_of(name), "pays": w["pays"], "credit": w["credit"], "bold": w["bold"], "many": many, "strike": strike[w["usual"]], "books": books[w["usual"]]}
+            form = {**Q.form_of(name), "pays": w["pays"], "credit": w["credit"], "bold": w["bold"], "many": many, "strike": strike[w["usual"]]}
+            if "lent" not in seat:
+                form["books"] = books[w["usual"]]
             if w["bold"]:
-                form.update(strike2=strike[w["brave"]], books2=books[w["brave"]])
+                form["strike2"] = strike[w["brave"]]
+                if "lent" not in seat:
+                    form["books2"] = books[w["brave"]]
             cell[seat] = paper.worth(form)[0][:2]
         base = base or cell
         parts = [T.stats([rows[k][words][s] - rows[k][first][s] for s in rows[k][words]]) for k in T.KINDS if k in rows] if name != "today" else []
