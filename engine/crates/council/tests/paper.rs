@@ -88,7 +88,7 @@ const FITS: &str = "salt=9&agree=off&pull=1:1:0.03&fitted=6&within=15&between=15
 /// The notes come back from paper to the last digit. A council that fits nothing writes what it always wrote.
 #[test]
 fn notes_come_back_from_paper_as_they_were() {
-    for words in ["salt=9", "salt=9&pays=0.06&credit=7.5", "salt=9&agree=off", FITS, "salt=9&agree=off&kinds=TP", "salt=9&agree=off&bluffs=agree&kinds=GTDRP&pull=1:1:0.03&fitted=6"] {
+    for words in ["salt=9", "salt=9&pays=0.06&credit=7.5", "salt=9&agree=off", FITS, "salt=9&agree=off&kinds=TP", "salt=9&agree=off&bluffs=agree&kinds=GTDRP&pull=1:1:0.03&fitted=6", "salt=9&agree=off&pull=1:1:0.03:0.5:0.75&fitted=6"] {
         let council = council(words);
         let (text, notes) = told(&council, 12);
         let paper = Frozen::of_lines(&text, 0, 12, 1, &council).expect("the notes");
@@ -111,7 +111,7 @@ fn a_council_only_takes_models_fitted_in_its_own_way() {
     let (text, _) = told(&council(FITS), 12);
     let read = |text: &str, words: &str| Frozen::of_lines(text, 0, 12, 1, &council(words));
     assert!(read(&text, FITS).is_ok());
-    for (from, to) in [("pull=1:1", "pull=1:2"), (":0.03", ":0.05"), ("fitted=6", "fitted=7"), ("salt=9", "salt=9&asked=5"), ("salt=9", "salt=9&set=1")] {
+    for (from, to) in [("pull=1:1", "pull=1:2"), (":0.03", ":0.05"), (":0.03", ":0.03:0.5:0"), ("fitted=6", "fitted=7"), ("salt=9", "salt=9&asked=5"), ("salt=9", "salt=9&set=1")] {
         let error = read(&text, &FITS.replace(from, to)).expect_err(to);
         assert!(error.contains("way"), "{to}: {error}");
     }

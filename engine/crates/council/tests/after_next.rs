@@ -22,7 +22,7 @@ fn the_versions_after_the_next() {
     // X2 is X1 with fitted models, only for the programs that measure.
     let words = format!("{v1b}&kinds=GTDRP&pull=1:1:0.03");
     let (x2, rest) = Trial::split(&words).expect("a trial");
-    assert_eq!(x2, Trial { pull: Some(Pull { before: 1.0, after: 1.0, floor: 0.03 }), ..trial });
+    assert_eq!(x2, Trial { pull: Some(Pull { before: 1.0, after: 1.0, floor: 0.03, share: 0.0, cut: 0.0 }), ..trial });
     assert_eq!(rest, "salt=1&home=seat&pays=0.15&credit=7.5&kinds=GTDRP");
     assert!(Named::parse(&format!("file?{words}")).is_err(), "no agent's name asks for fitted models yet");
 }

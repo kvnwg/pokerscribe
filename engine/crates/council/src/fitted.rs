@@ -16,18 +16,25 @@ use crate::people::Moods;
 use crate::spot::{Did, Facts, Seen};
 
 /// What is asked: whether somebody stays in, and whether it raises (or bets), by kind of spot.
-pub const QUESTIONS: usize = 13;
+/// The last three are staying in against a big bet on the flop, the turn and the river, asked only with [`Pull::cut`]; without it, or against a smaller bet, it is the plain question.
+pub const QUESTIONS: usize = 16;
+/// Without the three about big bets.
+const PLAIN: usize = 13;
 /// Before the flop: nobody has raised, somebody has. After it: the flop, the turn and the river, each a bet when nobody has, staying in against a bet, raising it.
 const BEFORE: usize = 4;
 
-/// Which question a spot asks, for staying in and for raising. `street` is 0 before the flop.
-fn questions(street: usize, f: &Facts) -> (Option<usize>, Option<usize>) {
+/// The questions that are alike: staying in before the flop, raising there, betting, staying in against a bet, raising it.
+const ALIKE: [&[usize]; 5] = [&[0, 2], &[1, 3], &[4, 7, 10], &[5, 8, 11, 13, 14, 15], &[6, 9, 12]];
+
+/// Which question a spot asks, for staying in and for raising. `street` is 0 before the flop. `cut`: [`Pull::cut`].
+fn questions(street: usize, f: &Facts, cut: f64) -> (Option<usize>, Option<usize>) {
     let (stay, raise) = if street == 0 {
         let raised = !f.unraised() as usize;
         (raised * 2, raised * 2 + 1)
     } else {
         let at = BEFORE + (street - 1) * 3;
-        (at + 1, at + if f.free() { 0 } else { 2 })
+        let big = cut > 0.0 && f.to_call > cut * (f.pot - f.to_call);
+        (if big { PLAIN + street - 1 } else { at + 1 }, at + if f.free() { 0 } else { 2 })
     };
     ((!f.free()).then_some(stay), f.can_raise.then_some(raise))
 }
@@ -63,6 +70,10 @@ pub struct Pull {
     pub after: f64,
     /// No chance is nearer to 0 or 1 than this.
     pub floor: f64,
+    /// What questions that are alike ([`ALIKE`]) have in common: this part of a correction's usual square. 0: each question learns alone.
+    pub share: f64,
+    /// Staying in against a bet that costs more than so many times the rest of the pot is a question of its own. 0: no bet is big.
+    pub cut: f64,
 }
 
 impl Pull {
@@ -76,13 +87,15 @@ impl Pull {
 pub struct Fit {
     pub by: [f64; QUESTIONS],
     pub floor: f64,
+    /// [`Pull::cut`].
+    pub cut: f64,
 }
 
 impl Fit {
     /// The chances of folding, checking, calling and raising, from the model's of folding and of raising with a hand of place `z` ([`moved`]).
     #[inline]
     pub fn chances(&self, street: usize, f: &Facts, fold: f64, raise: f64, z: f64) -> [f64; 4] {
-        let (stay, up) = questions(street, f);
+        let (stay, up) = questions(street, f, self.cut);
         let stays = stay.map_or(1.0, |q| moved(1.0 - fold, self.by[q], z, self.floor));
         let raises = up.map_or(0.0, |q| moved((raise / (1.0 - fold).max(1e-9)).min(1.0), self.by[q], z, self.floor));
         let along = stays * (1.0 - raises);
@@ -155,7 +168,7 @@ struct Quick {
 impl Quick {
     fn new(fit: &Fit, o: &Seen) -> Quick {
         let of = |q: usize| std::array::from_fn(|k| (fit.by[q] + fit.by[q].abs() * (2.0 * k as f64 / FINE as f64 - 1.0)).exp());
-        let (stay, up) = questions(o.street, &o.facts);
+        let (stay, up) = questions(o.street, &o.facts, fit.cut);
         Quick { stay: stay.map(of), raise: up.map(of), floor: fit.floor }
     }
 
@@ -231,9 +244,9 @@ impl Default for Curves {
 
 impl Curves {
     /// The player did `o` with one of the hands of `range`.
-    pub fn watch(&mut self, by_hand: &ByHand, o: &Seen, places: &[f64], range: &Range, floor: f64) {
+    pub fn watch(&mut self, by_hand: &ByHand, o: &Seen, places: &[f64], range: &Range, floor: f64, cut: f64) {
         let weights = &range.0;
-        let (stay, up) = questions(o.street, &o.facts);
+        let (stay, up) = questions(o.street, &o.facts, cut);
         let folded = o.did == Did::Fold;
         if let Some(q) = stay {
             self.answer(q, !folded, weights, floor, places, |i| (1.0, 1.0 - by_hand.fold[i]));
@@ -269,9 +282,12 @@ impl Curves {
     /// The likeliest corrections, on average, and how well the model with them foretold the player: the logarithm of the chance of all the answers,
     /// over every correction as likely as [`Pull`] has it.
     pub fn fit(&self, pull: &Pull) -> (Fit, f64) {
-        let mut fit = Fit { by: [0.0; QUESTIONS], floor: pull.floor };
+        if pull.share > 0.0 {
+            return self.fit_alike(pull);
+        }
+        let mut fit = Fit { by: [0.0; QUESTIONS], floor: pull.floor, cut: pull.cut };
         let mut told = 0.0;
-        for (q, curve) in self.0.iter().enumerate() {
+        for (q, curve) in self.0.iter().enumerate().take(asks(pull.cut)) {
             let usual = pull.of(q);
             if usual <= 0.0 {
                 told += curve[STEPS / 2] as f64;
@@ -283,6 +299,52 @@ impl Curves {
             let sum: f64 = all.iter().map(|x| (x - top).exp()).sum();
             fit.by[q] = all.iter().enumerate().map(|(k, x)| step(k) * (x - top).exp()).sum::<f64>() / sum;
             told += top + sum.ln() - (0..STEPS).map(|k| before(k).exp()).sum::<f64>().ln();
+        }
+        (fit, told)
+    }
+
+    /// The same, where questions that are alike move together: a correction is a part they have in common and a part of its own. Every pair of steps is tried.
+    fn fit_alike(&self, pull: &Pull) -> (Fit, f64) {
+        let mut fit = Fit { by: [0.0; QUESTIONS], floor: pull.floor, cut: pull.cut };
+        let mut told = 0.0;
+        for alike in ALIKE {
+            let alike: Vec<usize> = alike.iter().copied().filter(|&q| q < asks(pull.cut)).collect();
+            let usual = pull.of(alike[0]);
+            if usual <= 0.0 {
+                told += alike.iter().map(|&q| self.0[q][STEPS / 2] as f64).sum::<f64>();
+                continue;
+            }
+            // By distance in steps, unscaled: how likely a common part is, and a part of its own.
+            let bell = |part: f64| -> [f64; STEPS] { std::array::from_fn(|k| (-0.5 * (k as f64 * STEP / usual).powi(2) / part).exp()) };
+            let (common, own) = (bell(pull.share), bell(1.0 - pull.share));
+            let first: [f64; STEPS] = std::array::from_fn(|m| common[m.abs_diff(STEPS / 2)]);
+            let mut chance = first.map(f64::ln);
+            // By member and common step: the correction to expect.
+            let mut expected = vec![[0.0; STEPS]; alike.len()];
+            for (&q, expected) in alike.iter().zip(&mut expected) {
+                let curve = &self.0[q];
+                let top = curve.iter().copied().fold(f32::MIN, f32::max) as f64;
+                let seen: [f64; STEPS] = std::array::from_fn(|k| (curve[k] as f64 - top).exp());
+                for m in 0..STEPS {
+                    let (mut all, mut sum, mut mean) = (0.0, 0.0, 0.0);
+                    for (k, seen) in seen.iter().enumerate() {
+                        let before = own[k.abs_diff(m)];
+                        all += before;
+                        sum += before * seen;
+                        mean += before * seen * step(k);
+                    }
+                    expected[m] = mean / sum.max(1e-300);
+                    chance[m] += (sum / all).max(1e-300).ln();
+                }
+                told += top;
+            }
+            let top = chance.iter().copied().fold(f64::MIN, f64::max);
+            let after = chance.map(|x| (x - top).exp());
+            let sum: f64 = after.iter().sum();
+            for (&q, expected) in alike.iter().zip(&expected) {
+                fit.by[q] = after.iter().zip(expected).map(|(p, x)| p * x).sum::<f64>() / sum;
+            }
+            told += top + sum.ln() - first.iter().sum::<f64>().ln();
         }
         (fit, told)
     }
@@ -340,7 +402,7 @@ impl Tailor {
         self.kinds.clear();
         for ((kind, who), curves) in library.iter().zip(who).zip(&mut self.curves) {
             curves.resize_with(who.len(), Curves::default);
-            learn(&who.iter().map(|&i| &kind[i]).collect::<Vec<_>>(), s, us, seat, moods, FLOOR, curves);
+            learn(&who.iter().map(|&i| &kind[i]).collect::<Vec<_>>(), s, us, seat, moods, FLOOR, way.pull.cut, curves);
             let mut fits: Vec<(usize, Fit, f64)> = who.iter().zip(curves).map(|(&i, x)| { let (fit, told) = x.fit(&way.pull); (i, fit, told) }).collect();
             fits.sort_by(|a, b| b.2.total_cmp(&a.2));
             let best = fits[0].2;
@@ -353,13 +415,17 @@ impl Tailor {
     /// As words, and back, to the last digit: the way, and by kind how well it did, how many models are asked, and of each its number, how well it
     /// did and its corrections. What the models learned from isn't in it.
     pub(crate) fn words(&self) -> String {
-        let Some(Way { pull: Pull { before, after, floor }, fitted, asked, set }) = self.way else { return String::new() };
+        let Some(Way { pull: Pull { before, after, floor, share, cut }, fitted, asked, set }) = self.way else { return String::new() };
         let mut words = format!("{before:?}:{after:?}:{floor:?}:{fitted}:{asked}:{set}");
+        // Only who asks for them, so that everybody else's notes stay as they were.
+        if (share, cut) != (0.0, 0.0) {
+            words += &format!(":{share:?}:{cut:?}");
+        }
         for (told, best) in self.kinds.iter().zip(&self.best) {
             words += &format!(" {told:?} {}", best.len());
             for (i, fit, told) in fits(best) {
                 words += &format!(" {i} {told:?}");
-                fit.by.iter().for_each(|x| words += &format!(" {x:?}"));
+                fit.by[..asks(cut)].iter().for_each(|x| words += &format!(" {x:?}"));
             }
         }
         words
@@ -372,16 +438,21 @@ impl Tailor {
         }
         let (way, rest) = words.split_once(' ').unwrap_or((words, ""));
         let (way, rest) = (&mut way.split(':'), &mut rest.split(' ').filter(|x| !x.is_empty()));
-        let pull = Pull { before: next(way)?, after: next(way)?, floor: next(way)? };
-        let way = Way { pull, fitted: next(way)?, asked: next(way)?, set: next(way)? };
+        let mut pull = Pull { before: next(way)?, after: next(way)?, floor: next(way)?, share: 0.0, cut: 0.0 };
+        let (fitted, asked, set) = (next(way)?, next(way)?, next(way)?);
+        if let Some(share) = way.next() {
+            pull.share = next(&mut std::iter::once(share))?;
+            pull.cut = next(way)?;
+        }
+        let way = Way { pull, fitted, asked, set };
         let mut tailor = Tailor { way: Some(way), ..Tailor::default() };
         for kind in library {
             tailor.kinds.push(next(rest)?);
             let mut best = vec![];
             for _ in 0..next::<usize>(rest)? {
                 let (i, told): (usize, f64) = (next(rest)?, next(rest)?);
-                let mut fit = Fit { floor: pull.floor, ..Fit::default() };
-                for x in &mut fit.by {
+                let mut fit = Fit { floor: pull.floor, cut: pull.cut, ..Fit::default() };
+                for x in &mut fit.by[..asks(pull.cut)] {
                     *x = next(rest)?;
                 }
                 let model = kind.get(i).ok_or(format!("notes: a kind of {} models has no number {i}", kind.len()))?;
@@ -399,9 +470,14 @@ impl Tailor {
     }
 }
 
+/// So many questions are asked ([`Pull::cut`]).
+fn asks(cut: f64) -> usize {
+    if cut > 0.0 { QUESTIONS } else { PLAIN }
+}
+
 /// What `models` learn from a hand that is over at `s`: `curves` are theirs for the player in `seat`. The player's cards count if they were turned up;
 /// ours tell which hands it can't have held.
-pub fn learn(models: &[&Model], s: &State, us: usize, seat: usize, moods: &Moods, floor: f64, curves: &mut [Curves]) {
+pub fn learn(models: &[&Model], s: &State, us: usize, seat: usize, moods: &Moods, floor: f64, cut: f64, curves: &mut [Curves]) {
     let starts = Starts::get();
     let up = s.active_mask().count_ones() >= 2 && !s.is_folded(seat);
     let hand = starts.at(s.hole_cards(seat));
@@ -421,7 +497,7 @@ pub fn learn(models: &[&Model], s: &State, us: usize, seat: usize, moods: &Moods
             if up {
                 let range = if o.street == 0 { one(STARTS, starts.start[hand] as usize) } else { one(HANDS, hand) };
                 for (model, curves) in models.iter().zip(curves.iter_mut()) {
-                    curves.watch(&ByHand::of(model, &boards, &o, &range), &o, &places, &range, floor);
+                    curves.watch(&ByHand::of(model, &boards, &o, &range), &o, &places, &range, floor, cut);
                 }
             } else {
                 let dead = mask(&s.hole_cards(us)) | mask(at.board());
@@ -430,7 +506,7 @@ pub fn learn(models: &[&Model], s: &State, us: usize, seat: usize, moods: &Moods
                         range.after(dead);
                     }
                     let by_hand = ByHand::of(model, &boards, &o, range);
-                    curves.watch(&by_hand, &o, &places, range, floor);
+                    curves.watch(&by_hand, &o, &places, range, floor, cut);
                     weigh(&by_hand, &plain, &o, &places, range);
                 }
             }
@@ -459,10 +535,43 @@ mod tests {
         for _ in 0..30 {
             curves.answer(5, true, &weights, 0.02, &places, |_| (1.0, 0.4));
         }
-        let strong = Pull { before: 1.0, after: 1.0, floor: 0.02 };
+        let strong = Pull { before: 1.0, after: 1.0, floor: 0.02, share: 0.0, cut: 0.0 };
         let weak = Pull { after: 0.1, ..strong };
         let ((free, told), (held, same)) = (curves.fit(&strong), curves.fit(&weak));
         assert!(free.by[5] > 1.5 && held.by[5] < 0.3 && held.by[5] > 0.0, "{free:?} {held:?}");
         assert!(told > same && free.by[6].abs() < 1e-9);
+    }
+
+    /// What a player does on one street is expected of it on the next, but less; and what it did there counts for more than what it did elsewhere.
+    #[test]
+    fn questions_that_are_alike_learn_from_each_other() {
+        let mut curves = Curves::default();
+        let (places, weights) = (vec![0.0; HANDS], vec![1.0; HANDS]);
+        for _ in 0..30 {
+            curves.answer(5, true, &weights, 0.02, &places, |_| (1.0, 0.4));
+        }
+        for _ in 0..3 {
+            curves.answer(8, false, &weights, 0.02, &places, |_| (1.0, 0.4));
+        }
+        let alone = Pull { before: 1.0, after: 1.0, floor: 0.02, share: 0.0, cut: 0.0 };
+        let fit = |share: f64| curves.fit(&Pull { share, ..alone });
+        let ((apart, told), (nearly, same), (half, _), (all, _)) = (fit(0.0), fit(1e-4), fit(0.5), fit(0.9));
+        // With hardly anything in common it is as if each were alone.
+        assert!(apart.by.iter().zip(&nearly.by).all(|(a, b)| (a - b).abs() < 0.01) && (told - same).abs() < 0.01, "{apart:?} {nearly:?}");
+        // The river hasn't been seen: it goes along with the flop, the more the more they share. Betting and what comes before the flop have nothing to do with it.
+        assert!(apart.by[11].abs() < 1e-9 && half.by[11] > 0.2 && all.by[11] > half.by[11] && half.by[14] == 0.0 && half.by[5] > half.by[11] + 0.2, "{half:?} {all:?}");
+        assert!(half.by[8] < half.by[11] && half.by[4].abs() < 1e-9 && half.by[0].abs() < 1e-9, "{half:?}");
+    }
+
+    /// Big bets are asked about on their own only with a cut.
+    #[test]
+    fn a_big_bet_is_a_question_of_its_own() {
+        let bet = |to_call: f64| Facts { preflop: false, bet: to_call, to_call, pot: 100.0 + to_call, most: 1000.0, can_raise: true, bb: 10.0 };
+        let stay = |street: usize, to_call: f64, cut: f64| questions(street, &bet(to_call), cut).0;
+        assert_eq!([stay(1, 200.0, 0.0), stay(1, 70.0, 0.75), stay(1, 80.0, 0.75), stay(3, 80.0, 0.75), stay(3, 0.0, 0.75)], [Some(5), Some(5), Some(13), Some(15), None]);
+        assert_eq!(questions(0, &bet(200.0), 0.75), questions(0, &bet(200.0), 0.0));
+        let mut seen: Vec<usize> = ALIKE.concat();
+        seen.sort();
+        assert_eq!(seen, (0..QUESTIONS).collect::<Vec<_>>());
     }
 }
