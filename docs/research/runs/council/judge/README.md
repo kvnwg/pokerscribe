@@ -43,7 +43,7 @@
 - **Our own practice players act three times faster** since 19:33 UTC (`OneHand` in `src/cards.rs`: one hand's place on a board without sorting out all the others). All 1,003 lines that both programs wrote on practice cards are the same, and a test compares the two ways on 90 boards. The data that had begun at 19:21 was thrown away unread and played again.
 - **On the first counted part** (G, 40 sessions) the average's own moves come out of the log at every one of 16,021 decisions.
 
-**The unit.** `room` prints bb/100 as it is: it multiplies by `100 / big blind / hands` (`examples/room.rs`, `scale`), and my own sum from the log gives the same figure (+110.1 against `room`'s +110.07). My brief says that it prints big blinds of a whole session, to be divided by 3. **Nothing on this page is divided.**
+**The unit.** The lines that `room` prints are bb/100. Its `--out` file holds big blinds of a whole session of 300 hands, to be divided by 3: on the first part both give +110.07, and my own sum from the log +110.1. The figures in my brief were read the right way (the manager's answer, 19:41 UTC). This page uses the log and the printed lines, so nothing on it is divided.
 
 ## The engine's word: `judge=FILE`
 
