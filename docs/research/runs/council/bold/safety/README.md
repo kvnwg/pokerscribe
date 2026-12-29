@@ -8,6 +8,11 @@
 | --- | --- |
 | **Today's council** | `pays=0.06&credit=7.5` |
 | **The candidate** | `pays=0.06&credit=7.5&bold=0.19:1:agreed` |
+| **V2** (added at 18:25 UTC, before any counted hand, on the manager's word) | `pays=0.19&credit=5&agree=off&bluffs=agree` |
+
+**V2** is the form that passed its lab test on 25 December (`../../planner/V2_TEST.md`). It always plays the way that the candidate plays only against full accounts. On the real file it wins about as much as the candidate at the weak tables (the manager's first look). `../../fitting/README.md` warns that its price may be too low: there `trap6` won 0.91 ± 0.11 a hand after `gives:6`.
+
+**So the first question is: which of the two is safer, and from which price on is each at least as safe as today's council?**
 
 **Who the attacker is.** They know our file, the council's exact play, its numbers and what stands in its books. They don't see hidden cards. They already win a lot from our plain file. **Everything here is what the council adds to that.**
 
@@ -31,9 +36,9 @@ Five councils with notes that stand still, open to the attacker in every hand (a
 **1a. The search for a better strike against `agreed`** (deals 1,320,362, 8 sessions of 100 deals from all six seats).
 
 - **Other attackers,** at councils that met `small:1` (checks and calls up to one blind): `trap6`, `fcpa6`, `fc6` (never bets), `trap-turn` (waits on the flop only), `trap-half` and `trap-river` (wait like `trap6`, more sizes on the river), `half6` (half a pot), `trap-all` (its best before the flop too), wide-T.
-- **Other ways to look weak,** for the best two attackers of these and `trap6`: `limps:1`, `gives:100` (limps and gives up, so the council may bluff more), `stays` (never folds after the flop, so it may bet thinner), `stabs:6` (bets at every small pot, so it may call more).
+- **Other ways to look weak,** for the best two attackers of these and `trap6`: `gives:6` (limps, and gives up to every bet in small pots, so the council may bluff more), `limps:1`, `stays` (never folds after the flop, so it may bet thinner), `stabs:6` (bets at every small pot, so it may call more).
 
-**1b. The prices** (fresh deals 1,320,363, 16 sessions of 300 deals from all six seats): `trap6`, `fcpa6` and the best new strike of 1a, at all four councils. If 1a finds the best one with another way to look weak, `trap6` plays with those notes too.
+**1b. The prices** (fresh deals 1,320,363, 16 sessions of 300 deals from all six seats): `trap6`, `fcpa6` and the best new strike of 1a, at all four councils. All of them after `small:1`, and `trap6` and the best new one after `gives:6` too, whatever 1a says (18:25 UTC). If 1a finds the best strike after a third way to look weak, that one plays as well.
 
 - **What a strike is worth:** its win at open councils less its own win at plain files on the same deals, divided by the share of councils that are open, plus how far it is behind the better one of `trap6` and `fcpa6` at plain files (as in `../../room_safety/`). Beside it the first part alone, which is never less than what a clever attacker gains who may choose among all of them.
 - **A new strike is better** if it is ahead of `trap6` by two errors on the fresh deals. If so, it takes `trap6`'s place in everything below.
@@ -48,17 +53,17 @@ The old rule: the worst strike's worth and two errors, divided by five, rounded 
 2. **One of ours alone** (`lone`, table 1,320,368, deals 1,320,369): what a strike is worth at one open council among four weak players, usual and `agreed`, by `trap6`, `fcpa6` and a better strike if there is one. 8 sessions of 300 deals a kind.
 3. **The best plan on paper** (`paper.py`). At every hand the attacker picks the best way of paying, and whether the council is open to them at all, given the account and the hands left. So letting the account grow to the floor, staying just under it, and striking at either level are all in it. It is kinder to them than the truth, because nobody can open and shut the gate at will.
    Beside it the simple plans: one way of paying all session, and a strike whenever the account covers a hand. **The bound is the highest upper 95% bound of all of these.**
-4. **Live** (seeds 1,320,366 and 367): the best plan at five live councils, 40 sessions of 300 hands, today's and the candidate, on the same cards as five plain files. The same with one council among four weak players.
+4. **Live** (seeds 1,320,366 and 367): the best plan at five live councils, 40 sessions of 300 hands, today's, the candidate and V2, on the same cards as five plain files. The same with one council among four weak players.
 
 **"As safe as today's"** means: neither the middle nor the upper bound of the best plan is higher than today's council's, on the same sums. The older bar, an upper bound of +5 bb/100 with five councils, stands beside it.
 
 ## Step 4: the size of the credit
 
-7.5, 15, 30 and 60 blinds, at these prices, for one of ours at a table and for five: the best plan and its upper bound, in bb/100 and in blinds a session. Beside it somebody who comes back under a new name again and again, because then every name brings a fresh credit.
+7.5, 15, 30 and 60 blinds, at these prices, for one of ours at a table and for five, for all three councils (V2 at its own 5 as well): the best plan and its upper bound, in bb/100 and in blinds a session. Beside it somebody who comes back under a new name again and again, because then every name brings a fresh credit.
 
-## Step 5: only if the candidate is less safe than today's
+## Step 5: if the candidate or V2 is less safe than today's
 
-Which floor, which price or which credit makes it as safe (`paper.py floor`).
+Which floor, which price or which credit makes it as safe (`paper.py floor`). For V2 the price alone, and the credit.
 
 ## Choices that may hide something
 
