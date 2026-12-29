@@ -6,13 +6,16 @@
 //! ```
 //!
 //! The page has no card tables: they are 139 MB. It gets hands that are dealt here instead, each with the card group of both players on every street, so it
-//! only has to look up a group's chances. Everything is a JSON list with a record a line:
+//! only has to look up a group's chances. To explain a move it also needs the groups of the hands that somebody else could hold: those are in the `g` files.
+//! Everything is a JSON list with a record a line:
 //!
 //! | File | A record |
 //! | --- | --- |
 //! | `tree.json` | A decision point, in the file's order: `[player, street, moves]`. 0 is the button (the small blind), 1 the big blind. A move is `letter`, for a raise the chips it goes `to`, and after `>` the next decision point, or `!` if the hand ends there or no more bets can come |
-//! | `s0.json` to `s3-N.json` | A card group's chances at all decision points of a street, in order: one letter a move, 0 to [`LEVELS`] |
+//! | `sS-N.json` | A decision point's chances, [`TOGETHER`] points of street S a file, in the tree's order: group after group, one letter a move, 0 to [`LEVELS`] |
 //! | `deals.json` | `button's cards, big blind's cards, board` run together, then `;` and the button's four groups, `;` the big blind's, `;` who wins at a showdown (0, 1 or 2 for a tie), `;` and the names of the two hands |
+//! | `g-N.json` | [`HANDS`] dealt hands a file: the groups of every two cards on the flop, on the turn and on the river, as [`groups_of_all`] writes them |
+//! | `g.json` | The same before the board, one record |
 
 use std::path::Path;
 
@@ -25,12 +28,47 @@ type Outcome<T> = Result<T, Box<dyn std::error::Error>>;
 
 /// A certain move has this many steps: 91 letters from `#` to `~` without the backslash.
 const LEVELS: usize = 90;
-/// How many card groups share a file, by street, so that no file is big and there aren't too many.
-const TOGETHER: [usize; 4] = [169, 200, 10, 2];
+/// How many decision points share a file, by street, so that no file is big and there aren't too many.
+const TOGETHER: [usize; 4] = [100, 300, 300, 300];
+/// How many dealt hands share a file with everybody's card groups.
+const HANDS: usize = 100;
 
 fn letter(level: usize) -> char {
     let code = b'#' + level as u8;
     (if code < b'\\' { code } else { code + 1 }) as char
+}
+
+/// A card group as one letter that JSON doesn't have to escape: from `#` without the backslash, and beyond `~` from U+00A1. `!` stays free.
+fn group_letter(group: usize) -> char {
+    char::from_u32(if group <= LEVELS { letter(group) as u32 } else { group as u32 + 70 }).expect("a letter")
+}
+
+/// The group of every two cards on this board. By ranks, the higher one first, from the aces down: one letter if all of them that can be there share a group,
+/// otherwise `!` and a letter for each. Suits go c, d, h, s, those of the higher card first. Two cards of which one is on the board are left out.
+fn groups_of_all(cards: &impl Bucketer, board: &[Card]) -> String {
+    let mut out = String::new();
+    for high in (0..13u8).rev() {
+        for low in (0..=high).rev() {
+            let mut row = vec![];
+            for a in 0..4u8 {
+                for b in 0..4u8 {
+                    let two = [high * 4 + a, low * 4 + b];
+                    if (high != low || a < b) && !two.iter().any(|c| board.contains(c)) {
+                        row.push(group_letter(cards.bucket(two, board) as usize));
+                    }
+                }
+            }
+            match row.first() {
+                Some(first) if row.iter().all(|x| x == first) => out.push(*first),
+                Some(_) => {
+                    out.push('!');
+                    out.extend(row);
+                }
+                None => {}
+            }
+        }
+    }
+    out
 }
 
 /// Chances as steps that add up to [`LEVELS`]: rounded down, and what is missing goes to the largest remainders.
@@ -103,29 +141,28 @@ fn work() -> Outcome<()> {
     for street in Street::ALL {
         let s = street.index();
         let nodes: Vec<u32> = (0..tree.len() as u32).filter(|&id| tree.node(id).street == street).collect();
-        let groups = cards.num_buckets(street);
-        let rows: Vec<String> = (0..groups)
-            .map(|group| {
-                let row: String = nodes
-                    .iter()
-                    .flat_map(|&id| {
-                        let mut chances = vec![0.0; tree.edges(id).len()];
-                        bot.strategy_into(id, group, &mut chances);
-                        steps(&chances)
-                    })
-                    .map(letter)
-                    .collect();
-                json!(row).to_string()
-            })
-            .collect();
-        for (k, part) in rows.chunks(TOGETHER[s]).enumerate() {
-            let name = if rows.len() <= TOGETHER[s] { format!("s{s}.json") } else { format!("s{s}-{k}.json") };
-            write(out, &name, part)?;
+        for (k, part) in nodes.chunks(TOGETHER[s]).enumerate() {
+            let rows: Vec<String> = part
+                .iter()
+                .map(|&id| {
+                    let row: String = (0..cards.num_buckets(street))
+                        .flat_map(|group| {
+                            let mut chances = vec![0.0; tree.edges(id).len()];
+                            bot.strategy_into(id, group, &mut chances);
+                            steps(&chances)
+                        })
+                        .map(letter)
+                        .collect();
+                    json!(row).to_string()
+                })
+                .collect();
+            write(out, &format!("s{s}-{k}.json"), &rows)?;
         }
     }
+    write(out, "g.json", &[json!(groups_of_all(cards, &[])).to_string()])?;
 
     let mut rng = Rng::new(seed);
-    let mut lines = vec![];
+    let (mut lines, mut others) = (vec![], vec![]);
     for _ in 0..deals {
         let mut deck: Vec<Card> = (0..52).collect();
         rng.shuffle(&mut deck);
@@ -142,10 +179,14 @@ fn work() -> Outcome<()> {
             std::cmp::Ordering::Equal => 2,
         };
         let shown: String = deck[..9].iter().map(|&c| card_string(c)).collect();
+        others.push(json!([3, 4, 5].map(|n| groups_of_all(cards, &board[..n]))).to_string());
         let names = rank.map(|r| r.category().name());
         lines.push(json!(format!("{shown};{};{};{winner};{};{}", groups[0], groups[1], names[0], names[1])).to_string());
     }
     write(out, "deals.json", &lines)?;
+    for (k, part) in others.chunks(HANDS).enumerate() {
+        write(out, &format!("g-{k}.json"), part)?;
+    }
     println!("{} decision points, {deals} hands, seed {seed}: {}", tree.len(), out.display());
     Ok(())
 }

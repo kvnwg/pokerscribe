@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Play my bot heads-up</title>
-<meta name="claude:search" content="A two-player no-limit hold'em table: one person against a poker bot that runs inside the page. Buttons to fold, check, call and bet, the bot answers by itself, and after every hand the page shows its cards and how sure it was of each move. A wine-red table with a running score in big blinds and a hint button. Also: heads-up poker game, play against a poker bot.">
+<meta name="claude:search" content="A two-player no-limit hold'em table: one person against a poker bot that runs inside the page. Buttons to fold, check, call and bet, the bot answers by itself, and after every hand the page shows its cards and how sure it was of each move. A wine-red table with a running score in big blinds and a hint button that says what the bot would do and why. Also: heads-up poker game, play against a poker bot.">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&display=swap">
 <style>
@@ -48,7 +48,7 @@ main{max-width:1240px;margin:auto;padding:0 16px;display:flex;flex-direction:col
 .bet::before{content:"";width:15px;height:15px;border-radius:50%;background:var(--go);border:3px dashed #1b1416}
 .bot .bet{top:50px}.you .bet{bottom:54px}
 
-#panel{background:var(--panel);border-radius:14px;padding:12px 14px;margin-top:8px;min-height:86px}
+#panel{scroll-margin-top:8px;background:var(--panel);border-radius:14px;padding:12px 14px;margin-top:8px;min-height:86px}
 #say{font-size:21px;font-weight:700;line-height:1.2;margin:0}
 #facts{margin:3px 0 0;color:var(--soft)}#facts b{color:var(--ink)}
 .odds{display:grid;gap:3px;margin-top:7px}
@@ -72,11 +72,12 @@ p{margin:6px 0 0;max-width:68ch}
 label.sw{display:flex;gap:10px;align-items:center;min-height:44px;cursor:pointer}
 label.sw input{width:22px;height:22px;accent-color:var(--felt);flex:none}
 #log{margin:0;padding:0;list-style:none}#log li{padding:2px 0}#log .st{font-weight:700;margin-top:6px}
+#odds .why{margin:4px 0 0;padding-left:1.2em}.why li{padding:2px 0}
 ol{margin:0;padding-left:1.3em}ol li{padding:3px 0}
 @media(min-width:640px){.table{height:470px}.felt{inset:56px 20px 60px;border-radius:200px}.board{gap:7px;min-height:82px}.board .card{width:58px;height:82px;font-size:33px}.board .card svg{width:26px;height:26px}
 .seat .card{width:52px;height:73px;font-size:30px}.bet{right:calc(50% + 80px)}.did{left:calc(50% + 76px)}.more{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(min-width:960px){main{padding-top:10px;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:auto 1fr;column-gap:24px}
-.table{grid-row:1/3;height:560px}#panel{margin:0;min-height:300px;max-height:440px;overflow-y:auto}#acts{position:static;align-content:start}.more{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:32px}}
+.table{grid-row:1/3;height:560px}#panel{margin:0;min-height:300px;max-height:500px;overflow-y:auto}#acts{position:static;align-content:start}.more{grid-column:1/-1;grid-template-columns:repeat(3,minmax(0,1fr))}h1{font-size:32px}}
 </style>
 </head>
 <body>
@@ -89,7 +90,7 @@ ol{margin:0;padding-left:1.3em}ol li{padding:3px 0}
 <header><h1>Play my bot heads-up</h1><span id="where"></span></header>
 <main>
 <section class="table" id="table" aria-label="The poker table"></section>
-<section id="panel" aria-live="polite"><p id="say">Fetching the bot…</p><p id="facts"></p><div id="odds"></div><button class="plain" id="hint" hidden>What would my bot do here?</button></section>
+<section id="panel" aria-live="polite"><p id="say">Fetching the bot…</p><p id="facts"></p><div id="odds"></div><button class="plain" id="hint" hidden>What would my bot do, and why?</button></section>
 <div id="acts"><button class="all" disabled>One moment</button></div>
 <div class="more">
 <section><h2 id="scoretitle">Your score</h2><p class="big" id="score">0</p><p id="rate"></p>
@@ -109,10 +110,11 @@ ol{margin:0;padding-left:1.3em}ol li{padding:3px 0}
 </div>
 </main>
 <script src="game.js"></script>
+<script src="why.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i),KEY='play-my-bot-1',streets=['Before the board','Flop: three cards','Turn: the fourth card','River: the last card'];
-const bb=x=>String(+(x/100).toFixed(2)),signed=x=>(x>0?'+':x<0?'−':'')+bb(Math.abs(x)),tone=x=>x>0?'plus':x<0?'minus':'',pct=c=>Math.round(100*c/LEVELS)+'%';
+const signed=x=>(x>0?'+':x<0?'−':'')+bb(Math.abs(x)),tone=x=>x>0?'plus':x<0?'minus':'',pct=c=>Math.round(100*c/LEVELS)+'%';
 const roll=n=>{const a=new Uint32Array(1),top=Math.floor(2**32/n)*n;do crypto.getRandomValues(a);while(a[0]>=top);return a[0]%n};
 let tree=[],deals=[],hand=null,deal=null,you=0,shown=0,busy=0,hint=null,files={};
 // What is kept between visits: which hand comes next, the score, and the moves of the hand on the table.
@@ -120,8 +122,16 @@ let o={first:0,hands:0,sum:0,squares:0,hints:0,moves:[],show:true,fast:false};
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(o))}catch{}};
 
 const get=async name=>{for(let k=0;;k++)try{const r=await fetch(name);if(!r.ok)throw r.status;return await r.json()}catch(e){if(k===3)throw e;await new Promise(r=>setTimeout(r,700*(k+1)))}};
-const row=async(street,group)=>{const[f,i]=fileOf(street,group);files[f]??=get(f).catch(e=>{delete files[f];throw e});return(await files[f])[i]};
-const chances=async(p,at)=>{const node=tree[at];return levels(await row(node.street,deal.groups[p][node.street]),node)};
+const part=async(name,i)=>{files[name]??=get(name).catch(e=>{delete files[name];throw e});return(await files[name])[i]};
+const row=at=>part(...fileOf(tree[at]));
+const chances=async(p,at)=>{const node=tree[at];return levels(await row(at),node,deal.groups[p][node.street])};
+// The bot's chances with your cards at this decision, and the reasons. The reasons know your cards and the open ones, nothing else.
+async function ask(){
+  const at=hand.at,h=hand,node=tree[at],c=await chances(you,at),bars=c.map((x,i)=>[word(h,at,i),x,i]);
+  const need=[...new Set([...h.log.map(l=>l.at),...node.moves.filter(m=>m.kind==='r').map(m=>m.next)])];
+  const[first,later,...rows]=await Promise.all([part('g.json',0),part(`g-${Math.floor(deal.no/HANDS)}.json`,deal.no%HANDS),...need.map(row)]);
+  const f=facts(tree,h,you,deal.hole[you],deal.board.slice(0,[0,3,4,5][h.street]),[first,...later],at=>rows[need.indexOf(at)]);
+  return{bars,why:f?words(f,node.moves,c):[]}}
 
 const word=(h,at,i,did)=>{ // what a move is called; h is the hand before it
   const m=tree[at].moves[i],p=tree[at].player,high=Math.max(...h.bet),all=m.kind==='r'?m.to-h.bet[p]===STACK-h.paid[p]:h.paid[1-p]===STACK;
@@ -157,11 +167,12 @@ function draw(){
   else{const l=hand.log.at(-1),b=l&&before().at(-1)[0],lastly=l&&l.p!==you?who(l.p,word(b,l.at,l.i,true))+'. ':'';
     if(mine){const cost=hand.bet[bot]-hand.bet[you];text=lastly+'Your move';
       facts=`Pot <b>${bb(hand.paid[0]+hand.paid[1])}</b>. ${cost?`A call costs <b>${bb(cost)}</b>`:'Checking is <b>free</b>'}. You have <b>${bb(STACK-hand.paid[you])}</b> left.`;
-      if(hint?.length)odds=`<p class="how">My bot in your place, with your cards:</p>`+bars(hint)}
+      if(hint?.bars)odds=`<p class="how">My bot in your place, with your cards:</p>`+bars(hint.bars)+(hint.why.length?`<p class="how">Why? ${hint.why[0]}</p><ul class="why">${hint.why.slice(1).map(x=>`<li>${x}</li>`).join('')}</ul><p class="small">Its book holds chances, not reasons. These are worked out from its numbers, without looking at my bot's cards.</p>`:'');
+      else if(hint)odds='<p class="small">Looking it up…</p>'}
     else text='My bot is thinking'}
   $('say').textContent=text;$('facts').innerHTML=facts;$('odds').innerHTML=odds;
 
-  $('acts').innerHTML=over?'<button class="all go" id="next">Next hand</button>':!mine||busy?'<button class="all" disabled>'+(hand.over?'The cards come':'My bot is thinking')+'</button>':
+  $('acts').innerHTML=over&&!busy?'<button class="all go" id="next">Next hand</button>':!mine||busy?'<button class="all" disabled>'+(hand.over?'The cards come':'My bot is thinking')+'</button>':
     (()=>{const moves=tree[hand.at].moves,raises=moves.filter(m=>m.kind==='r').length;
       return moves.map((m,i)=>{const[a,b]=word(hand,hand.at,i).split(', ');const small=m.kind!=='r'?'':b!==undefined?b:share(m);
         const text=m.kind==='c'&&b?a+`<small>all in</small>`:a+(small?`<small>${small}</small>`:'');
@@ -176,7 +187,7 @@ function draw(){
 const named=n=>n==='pair'?'a pair':['flush','straight','full house','straight flush'].includes(n)?'a '+n:n;
 const share=m=>{ // how big a bet is beside the pot
   const p=you,call=Math.max(...hand.bet)-hand.bet[p],pot=hand.paid[0]+hand.paid[1]+call,x=(m.to-Math.max(...hand.bet))/pot;
-  return hand.street===0?'':x<.4?'a third of the pot':x<.9?'three quarters of the pot':x<1.2?'the pot':'one and a half pots'};
+  return hand.street===0?'':x<.4?'a third of the pot':x<.6?'half the pot':x<.9?'three quarters of the pot':x<1.2?'the pot':'one and a half pots'};
 
 const wait=t=>new Promise(r=>setTimeout(r,o.fast?t/4:t));
 async function go(){ // plays on by itself until it is your move or the hand is over
@@ -193,22 +204,24 @@ async function go(){ // plays on by itself until it is your move or the hand is 
     if(hand.over)await finish()
   }catch(e){$('say').textContent='The connection broke off.';$('facts').textContent='';$('acts').innerHTML='<button class="all go" id="retry">Try again</button>';busy=0;return}
   busy=0;draw()}
-function step(i){hand=play(tree,hand,i);o.moves.push(i);hint=null;save()}
+function step(i){hand=play(tree,hand,i);o.moves.push(i);if(hint)look(document.querySelector('header'));hint=null;save()}
 async function finish(){
   const parts=[];
   for(const[h,l]of before())if(l.p!==you){const c=await chances(l.p,l.at);parts.push(`<p class="how">${streets[l.street].split(':')[0]}: it ${word(h,l.at,l.i,true)}</p>`+bars(c.map((x,i)=>[word(h,l.at,i),x,i]),l.i))}
   review=parts.length&&o.show?`<p class="small">How sure my bot was. It draws lots with these chances; yellow is what it drew.</p>`+parts.join(''):'';
   if(!o.counted){const net=result(hand,deal)*(you?-1:1);o.counted=true;o.hands++;o.sum+=net;o.squares+=net*net;save()}}
 function start(moves=[]){ // the hand whose turn it is, from the beginning or with the moves made before the page was closed
-  deal=deals[(o.first+(o.dealt||0)*7919)%deals.length];you=(o.dealt||0)%2;hand=newHand();shown=0;hint=null;review='';
+  const no=(o.first+(o.dealt||0)*7919)%deals.length;deal={...deals[no],no};you=(o.dealt||0)%2;hand=newHand();shown=0;hint=null;review='';
   o.moves=[];for(const i of moves){if(hand.over||!tree[hand.at].moves[i])break;hand=play(tree,hand,i);o.moves.push(i)}
   shown=hand.street;
-  for(const s of[0,1,2,3])row(s,deal.groups[1-you][s]).catch(()=>{});
+  row(0).catch(()=>{});
   save();go()}
 function next(){if(!done()||busy)return;o.dealt=(o.dealt||0)+1;o.counted=false;start()}
 function move(i){if(busy||hand.over||tree[hand.at].player!==you||!tree[hand.at].moves[i])return;step(i);go()}
 $('acts').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;if(b.id==='next')next();else if(b.id==='retry')go();else move(+b.dataset.i)};
-$('hint').onclick=async()=>{if(busy||hand.over||hint)return;const at=hand.at,h=hand;hint=[];try{const c=await chances(you,at);if(hand!==h)return;hint=c.map((x,i)=>[word(h,at,i),x,i]);o.hints++;save()}catch{hint=null}draw()};
+$('hint').onclick=async()=>{if(busy||hand.over||hint)return;const h=hand;hint={};draw();try{const a=await ask();if(hand!==h)return;hint=a;o.hints++;save()}catch{if(hand!==h)return;hint=null}draw();look($('panel'))};
+// On a phone the reasons are longer than the room under the table: they come up, and go down again with the next move.
+const look=what=>{if(innerWidth<960)what.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'})};
 $('show').onchange=async e=>{o.show=e.target.checked;save();e.target.blur();if(done()&&!busy){await finish();draw()}};
 $('fast').onchange=e=>{o.fast=e.target.checked;save();e.target.blur()};
 let sure=0;$('again').onclick=e=>{const b=e.target;if(!sure){b.textContent='Press again to set it to 0';sure=setTimeout(()=>{sure=0;b.textContent='Start the score again'},3500);return}

@@ -10,6 +10,12 @@ book. No council, no thinking, none of the best bot's file in it. **It is no ver
 player's card group on every street. The page looks up the bot's chances for its own group and draws. The person has the same bet sizes as the tree, so no bet has to be
 read as another one. The chances are rounded to 1 in 90. The next hand is always the same step further in the list, from a random start.
 
+**Why it would move so** (the owner's wish, 29 December 2026: a feature "that also explains its choice"). The hint button gives the bot's chances with the person's cards
+and a reason in words (`page/why.js`). The book has chances, no reasons, and the page says so. What it says is worked out from the book: every hand the other
+player can hold, each as likely as the book makes it after the moves so far; how often the person's hand wins against those; the price of a call; how often they fold
+to a bet, and how often the person wins against those that stay. It knows neither the bot's cards nor the cards to come. Before the river, the winning chance is
+a sample of 400 boards, good to about 3 points. For this the page also gets the card groups of all hands on every dealt board (25 MB, loaded in pieces).
+
 ## Steps
 
 ```bash
@@ -21,6 +27,7 @@ $B/heads-up-page --strategy RUN/strategy-64000000.bps --tables K200 --out PAGE -
 cp tools/heads_up/page/* PAGE/
 python tools/heads_up/check.py PAGE                                               # the whole tree, all chances and all hands, without our engine
 node tools/heads_up/check.js PAGE random 20000 | python tools/heads_up/check.py PAGE -     # the page's own code, to the chip
+node tools/heads_up/check.js PAGE why 200 | python tools/heads_up/check.py PAGE why       # the figures behind the reasons, counted once more
 node tools/heads_up/check.js PAGE call                                            # must agree with the engine's figure for `call`
 $B/heads-up-page --strategy RUN/strategy-64000000.bps --tables K200 --against call,jam,tag,tag-loose,mixed --seed 1320393
 ```
