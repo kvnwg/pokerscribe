@@ -199,6 +199,8 @@ def lay_out(kit, cfg):
     _lay_out(kit, cfg)
     if os.path.exists(mend := os.path.join(os.environ["NAMES"], MEND + ".bps")):
         P.link(mend, K.place_of(cfg, "patch")[0])
+    if os.environ.get("LAB") and K.practice() and os.environ.get("BOT"):      # in the miniature the stranger sits for the outside bot, so there is nothing to make small
+        P.link(os.environ["BOT"], K.place_of(cfg, "bot")[0])
 
 
 K.small_forms, K.chosen, K.parts, K.names_of, K.command, K.commit, K.begin, P.lay_out, P.missing = small_forms, chosen, parts, names_of, command, commit, begin, lay_out, missing
@@ -350,10 +352,10 @@ def names(cfg):
 
 
 def lab(cfg, folder):
-    """The settings for the job in miniature: the same with the small lab files of ``folder`` (lab.sh) in the places of the real ones, and sessions of 60 hands."""
-    at = {"five": ("B.bps", "k10"), "big-tree": ("B.bps", "k10"), "small": ("S.bps", "k10s"), "second": ("S.bps", "k10s"), "patch": ("mend.patch", None)}
+    """The settings for the job in miniature: the same with the small lab files of ``folder`` (lab.sh) in the places of the real ones, and sessions of 20 hands. The stranger sits for the outside bot too."""
+    at = {"five": ("B.bps", "k10"), "big-tree": ("B.bps", "k10"), "small": ("S.bps", "k10s"), "second": ("S.bps", "k10s"), "bot": ("S.bps", "k10s"), "patch": ("mend.patch", None)}
     files = {n: {"at": "{W}/files/" + n, "sha256": K.sha256(os.path.join(folder, f)), **({"cards": "lab-" + n} if c else {}), "how": "a lab file"} for n, (f, c) in at.items()}
-    write({**cfg, "session": 60, "files": {**cfg["files"], **files}, "cards": {}}, os.path.join(folder, "settings.json"))
+    write({**cfg, "session": 20, "files": {**cfg["files"], **files}, "cards": {}}, os.path.join(folder, "settings.json"))
 
 
 def closed(cfg):
