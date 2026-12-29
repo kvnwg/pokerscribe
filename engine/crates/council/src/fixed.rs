@@ -84,6 +84,8 @@ pub struct Followed {
     pub open: [bool; SEATS],
     /// Whether the council was open at the decision asked about last: it judged the moves, whatever it said then.
     pub judged: bool,
+    /// Whether it was open at one of our decisions beside somebody who hasn't paid or isn't surely unlike us ([`crate::agent::Trial::guests`]).
+    pub beside: bool,
     /// By seat: what each player had been through before the hand, if anybody knows. To be written before the first move is read.
     pub moods: [Moods; SEATS],
 }
@@ -150,7 +152,15 @@ impl Followed {
 
     /// Each hand's weight if `seat` plays our file.
     fn range_of_file(&mut self, file: &dyn File, seat: usize, free: &[bool]) -> Drawer {
-        let as_file = self.as_file(file, seat);
+        Self::range_by(self.as_file(file, seat), free)
+    }
+
+    /// The same for our second file, or for whatever other file is always asked about here.
+    fn range_of_second(&mut self, file: &dyn File, seat: usize, free: &[bool]) -> Drawer {
+        Self::range_by(Self::as_ours(&mut self.as_second[seat], &self.seen[seat], file), free)
+    }
+
+    fn range_by(as_file: &AsFile, free: &[bool]) -> Drawer {
         let weight = |i: usize| as_file.weight(i).map_or(1.0, |w| w as f64);
         Drawer::new(free.iter().enumerate().map(|(i, &free)| if free { weight(i) } else { 0.0 }))
     }
@@ -203,6 +213,8 @@ pub struct Others<'a> {
     moods: [Moods; SEATS],
     /// The kind that counts more than the others in an average, and how much, as a logarithm ([`crate::agent::Trial::voice`]).
     louder: Option<(usize, f64)>,
+    /// Seats whose players are dealt and played by a strategy file and not by any model, and which file: `None` is our own ([`crate::agent::Trial::guests`]).
+    guests: Option<([bool; SEATS], Option<&'a dyn File>)>,
 }
 
 impl<'a> Others<'a> {
@@ -219,7 +231,29 @@ impl<'a> Others<'a> {
             shares: None,
             moods: Default::default(),
             louder: None,
+            guests: None,
         }
+    }
+
+    /// The players of these seats hold what `file` would hold here, and play on by it, whatever kind of model is asked about the others. `None`: our own file.
+    pub fn with_guests(self, seats: [bool; SEATS], file: Option<&'a dyn File>) -> Others<'a> {
+        Others { guests: Some((seats, file)), ..self }
+    }
+
+    fn is_guest(&self, seat: usize) -> bool {
+        self.guests.is_some_and(|x| x.0[seat])
+    }
+
+    /// What each guest holds, by place in [`Others::live`]; `None` for the others. `ours`: our own file.
+    fn guests_hold(&self, followed: &mut Followed, ours: &dyn File) -> Vec<Option<Drawer>> {
+        let hands = |&p: &usize| {
+            let (_, file) = self.guests.filter(|x| x.0[p])?;
+            Some(match file {
+                None => followed.range_of_file(ours, p, &self.free),
+                Some(file) => followed.range_of_second(file, p, &self.free),
+            })
+        };
+        self.live.iter().map(hands).collect()
     }
 
     /// See [`Followed::moods`].
@@ -254,6 +288,12 @@ impl<'a> Others<'a> {
         self.kinds[kind].get_or_init(|| {
             let mut of_kind = OfKind { suspects: vec![], chances: vec![] };
             for &p in &self.live {
+                if self.is_guest(p) {
+                    // No kind has a say about who that is, and none is surer than another.
+                    of_kind.suspects.push(vec![]);
+                    of_kind.chances.push(1.0);
+                    continue;
+                }
                 let asked = &self.asked[kind][p];
                 let (mut sum, mut all) = (0.0, 0.0);
                 let mut who: Suspects = vec![];
@@ -678,6 +718,8 @@ pub fn judge_by<'a>(
     let mut probs = lbr::ActionProbs::new();
     let mut ways: Vec<Way> = vec![];
     let folded = lost(s, us) as i32;
+    let guests: Vec<Option<Drawer>> = others.guests_hold(followed, file);
+    let their_file = others.guests.map(|x| x.1.unwrap_or(file));
     let mut kinds: Vec<_> = vec![];
     for (second, look) in looks.into_iter().enumerate() {
         let first = second == 0;
@@ -689,9 +731,12 @@ pub fn judge_by<'a>(
                 break;
             }
             if first {
-                let suspects = &others.of_kind(kind, followed).suspects;
+                let (suspects, guests) = (&others.of_kind(kind, followed).suspects, &guests);
                 let deal = move |seed| {
                     dealt(s, &others.live, seed, |k, dice| {
+                        if let Some(hands) = &guests[k] {
+                            return (None, hands);
+                        }
                         let (model, hands) = pick(&suspects[k], dice);
                         (Some(model), hands)
                     })
@@ -717,7 +762,7 @@ pub fn judge_by<'a>(
                     }
                 }
                 let results = &mut results.chips;
-                Round { us, deal, ours: &mut ours, file: None, own: by_file.then_some(file), results, probs: &mut probs }.play(&mut ways);
+                Round { us, deal, ours: &mut ours, file: None, own: by_file.then_some(file), guests: their_file, results, probs: &mut probs }.play(&mut ways);
             });
             if !agree || raises {
                 counted.iter_mut().zip(&open).for_each(|(all, open)| *all &= open);
@@ -798,7 +843,7 @@ pub fn judge_by<'a>(
                 chips.push(folded);
             }
             let results = &mut chips;
-            Round { us, deal, ours: &mut ours, file: Some(file), own: None, results, probs: &mut probs }.play(&mut ways);
+            Round { us, deal, ours: &mut ours, file: Some(file), own: None, guests: None, results, probs: &mut probs }.play(&mut ways);
             moves().zip(&chips).for_each(|((hand, a), &x)| safe[hand * all.len() + a] += x as i64);
         });
     }

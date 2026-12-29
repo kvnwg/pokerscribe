@@ -1493,6 +1493,14 @@
       "use": "A small look at tables where only some players are weak (docs/research/runs/fresh_eyes/MIXED.md), $0: two lab trainings, 1,320,341 and 1,320,342, the rest held. Its people are the folk's open ones of 1,317,859.",
       "registered_in": "docs/research/runs/fresh_eyes/MIXED.md",
       "date": "2026-12-29"
+    },
+    {
+      "name": "mixed-pots",
+      "milestone": "later",
+      "seeds": [1320561, 1320640],
+      "use": "Win the council's part back at tables where only some players are weak (docs/research/runs/council/mixed/README.md), $0: 1,320,561 and 562 the lab trainings, 565 to 569 the cards of step 1 by kind (folk, formula, amateur, learned, gut), 571 to 590 the notes and strikes of the lock, 591 to 620 the test, 621 to 630 repeats, 631 to 640 practice that never counts. Its people are the folk's open ones of 1,317,849 and 1,317,859 from session 100,000 on, and the tuning players of 1,316,671 from session 120,000 on.",
+      "registered_in": "docs/research/runs/council/mixed/README.md",
+      "date": "2026-12-29"
     }
   ]
 }
