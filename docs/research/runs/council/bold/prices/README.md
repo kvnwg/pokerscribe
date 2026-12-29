@@ -43,6 +43,11 @@
 - The best strike comes from a search of 8 sessions. The file plays without the mend for very big raises and without the thinking, as in the first job.
 - At one kind the error of a form's lead was between 1 and 3 bb/100 in the first job.
 
+## What was asked for later and isn't in it
+
+- **`alone-fitted-sure` (`sure=0.999`):** the wish was read when the job had been announced as ready, so the job stayed as it is, and `alone-today-fitted` is still in it. The word isn't in the launch commit's programs.
+- **The forms among five strong strangers:** left out. Two more large files and their card tables would have to be delivered and built, and that path of the queue has never been tried. It is played elsewhere.
+
 ## Trade-offs
 
 Nothing is trained and nothing is adopted, so no choice here costs the bot any strength. If the time runs out, the forms' last sessions are what is missing.
