@@ -1,8 +1,44 @@
 # A learned judge for the council ($0)
 
-**Status, 29 December 2026, 19:40 UTC: the log and the engine's word stand, the fitting data is being played since 19:33.** Nothing here adopts anything. Our best bot plays on as it is.
+**Status, 29 December 2026, 20:31 UTC: neither of the two planned judges beats the plain average of the four kinds, so neither goes on to step 5.** One look after the fact still runs (all 27 numbers set directly by what the moves win). Nothing here adopts anything. Our best bot plays on as it is.
 
 **Like you're five.** Our robot asks four advisers what a move would win. Today it only moves if all four say yes. A braver robot takes their average. The average is right when the advisers know people like this one, and wrong when they don't. So we write down thousands of times what each adviser said and what was really true. From that we learn how far to believe them.
+
+## The answer: no
+
+At every open decision of 560 sessions each rule's choice was counted with its true worth. bb/100 over the plain file, each judge fitted without the table it is counted at (`fit.py cross`). `amateur` without our amateurs, and so on:
+
+| | G | T | D | R | formula | amateur | learned | Together |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| All agree | +40.4 | +18.3 | +8.8 | **+39.8** | +18.0 | +14.0 | +9.1 | +21.2 ± 1.0 |
+| `agreed` (the average, extra bluffs only if all agree) | **+140.0** | +56.4 | +14.6 | **+43.3** | +57.7 | **+15.5** | +18.1 | +49.4 ± 1.8 |
+| **The average** | +128.4 | +59.4 | **+20.7** | +32.7 | **+70.7** | **+15.4** | +19.0 | **+49.5 ± 1.8** |
+| Judge `regression` | +83.1 | +34.7 | +12.3 | +16.4 | +30.3 | +12.9 | +15.1 | +29.3 ± 1.5 |
+| Judge `knobs` | +105.9 | **+62.3** | +20.1 | +17.9 | +65.5 | +14.8 | **+22.0** | +44.1 ± 1.8 |
+| `knobs` less all agree | +65.5 ± 6.5 | +44.1 ± 2.1 | +11.4 ± 1.4 | -21.9 ± 4.8 | +47.5 ± 3.3 | +0.7 ± 2.5 | +13.0 ± 1.3 | +22.9 ± 1.4 |
+| `knobs` less the average | -22.5 ± 3.8 | +2.9 ± 0.8 | -0.5 ± 0.6 | -14.8 ± 1.7 | -5.3 ± 1.0 | -0.7 ± 0.6 | +3.0 ± 0.6 | **-5.4 ± 0.6** |
+
+The errors are over sessions at these seven tables. They don't say how another kind of player would come out.
+
+- **Both bars are missed.** The judge had to be above the average by 2.5 errors. `knobs` is 5.4 ± 0.6 behind it, `regression` 20.2 ± 0.9. And `knobs` is 21.9 ± 4.8 behind all agree at R, where 5 were allowed.
+- **"All agree" is only right at one table of seven**, R: the average is 7.1 ± 4.5 behind it there, not even two errors. At `amateur` without our amateurs the two are level (+1.4 ± 2.6). Everywhere else the average wins 10 to 88 more. These are figures before any price of safety, and that price is what holds the average back.
+- **`agreed` and the average are level** over the seven (0.1 ± 0.3 apart). They only differ in who they beat.
+
+### Why
+
+`why.py`, on the same data:
+
+| | G | T | D | R | formula | amateur | learned |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **What 1 big blind promised by the average is worth in truth** | 0.95 | 0.40 | 0.13 | 0.90 | 0.45 | 0.56 | 0.21 |
+| The same where the kinds were least surprised by the player | 0.88 | 0.41 | 0.15 | 1.01 | 0.56 | 0.57 | 0.18 |
+| The same where they were most surprised | 0.96 | 0.41 | 0.13 | 0.90 | 0.46 | 0.55 | 0.23 |
+| Surprise a move over the whole table, bits | 0.21 | 0.09 | -0.03 | 0.11 | 0.04 | 0.04 | 0.10 |
+
+1. **How far the opinions can be trusted differs seven times from table to table, and surprise doesn't tell us at which table we sit.** Within a table, the promise holds as well when the kinds are surprised as when they aren't. Between tables it even points the wrong way: at G the kinds are the most surprised, and their promise holds best. So the number that a judge would need most, it doesn't have.
+2. **There was little to win.** Fitted on all seven tables and counted on the very same data, `knobs` wins only 1.3 ± 0.4 more than the average. A judge fitted for each table alone, which nobody could have, wins 12.9 ± 0.8 more on its own data, and that figure is flattered.
+3. **A promise that is too big can still name the right move** (my reading, not a test of its own). The average's choices promise 3 to 6 big blinds and bring 0.5 to 4, but they bring something at every table. Believing them less changes what we expect, and seldom which move is best.
+4. **`regression` partly fails by its own making:** it is 12.3 ± 0.8 behind the average even on its own data. It learns to foretell small gains well, and the chips are in the big pots.
 
 ## The plan, written before the first counted hand
 
