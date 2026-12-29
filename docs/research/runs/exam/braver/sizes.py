@@ -74,14 +74,11 @@ def main():
     print("\n| Part | Core hours |\n| --- | ---: |\n" + "\n".join(f"| {k} | {v:.1f} |" for k, v in h.items()) + f"\n| **all** | **{all_:.0f}** |")
     print(f"\nOne rented machine with {CORES} cores: {wall:.2f} hours, ${wall * DOLLARS:.2f}. One free machine with 4 cores: {all_ / 4:.0f} hours. Of these free machines ten: {all_ / 40:.1f} hours.")
     print("\n| The new bot is truly better by (formula, amateur, learned) | Chance of a pass | What refuses it most often |\n| --- | ---: | --- |")
-    for w in (2, 4, 6):
-        print("| {} at each of the three | {} | {} |".format(f"+{w}", *chance(cfg, se, dict.fromkeys(cfg["weak"], w))))
-    for w in (2, 4, 6):
-        for a in (0, -1, -2):
-            print("| {} at formula and learned, {} at amateur | {} | {} |".format(f"+{w}", a, *chance(cfg, se, {"formula": w, "learned": w, "amateur": a})))
+    for f, a, l in ((40, 4, 25), (40, 2, 25), (40, 0, 25), (40, -1, 25), (40, -2, 25), (40, -4, 25), (15, 4, 10), (15, 0, 10), (7, -4, 6), (6, 6, 6), (4, 4, 4), (2, 2, 2)):
+        print("| {:+}, {:+}, {:+} | {} | {} |".format(f, a, l, *chance(cfg, se, {"formula": f, "amateur": a, "learned": l})))
     print("| nothing at all | {} | {} |".format(*chance(cfg, se, {})))
-    print("| +4 at each of the three, and 0.4 worse among strong files | {} | {} |".format(*chance(cfg, se, dict.fromkeys(cfg["weak"], 4), strong=-0.4)))
-    print("| +4 at each of the three, and a strong file alone wins 0.4 more | {} | {} |".format(*chance(cfg, se, dict.fromkeys(cfg["weak"], 4), alone=0.4)))
+    print("| +40, +4, +25, and 0.4 worse among strong files | {} | {} |".format(*chance(cfg, se, {"formula": 40, "amateur": 4, "learned": 25}, strong=-0.4)))
+    print("| +40, +4, +25, and a strong file alone wins 0.4 more | {} | {} |".format(*chance(cfg, se, {"formula": 40, "amateur": 4, "learned": 25}, alone=0.4)))
 
 
 if __name__ == "__main__":
