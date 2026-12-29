@@ -2,7 +2,7 @@
 
 The manager session's working notes: who does what, the standing rules, and what is open. A
 new manager session starts here instead of from the old session's history. Keep it short:
-history belongs in `experiments.md`, not here. Updated 29 Dec 2026, 15:20 UTC.
+history belongs in `experiments.md`, not here. Updated 29 Dec 2026, 18:25 UTC.
 
 ## Standing rules (Kevin)
 
@@ -133,6 +133,8 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 ## Where the bot stands
 
 - **Our best bot stands on the new file `five` since 27 December 2026, with its own mend** (the owner's "ya" at 13:52 UTC, to "Should I make the new bot, with its shield on, your best bot?"; `runs/exam/thinker/FROZEN_FIVE.md`, the full name). The council and the thinking are those of the bot before it: +1.22 ± 0.18 over it among strong files, about level at the weak tables. The mend wasn't in that exam and costs 0.71 ± 0.16 at the weak tables; a cheaper one failed on 27 December (somebody who opens to 4.9 wins 17.3 ± 2.7 more from it). Its file is on the free machines and locked in the owner's private storage, not yet on his Mac; so does its mend, since 13:59 UTC on 27 December.
+- **The biggest gap is at weak and real players** (29 December, `runs/council/bold/README.md`): somebody who knows them wins 66 to 296 bb/100 more than the plain file, today's council 8 to 35. A braver form wins 10.8 ± 2.2 more than today's over five kinds in the first look. Four helpers: `claude/council-judge-1` (a learned judge), `claude/bold-safety-1` (what a cheat takes, V2 beside it), `claude/bold-fielded-1` (all four kinds of model seated, `amateur`), `claude/fresh-eyes-1` (what we miss; tables where only some are weak). After them: the sealed real people once, then the exam, then the owner's word on safety.
+- **Still finer cards: no** (29 December, `runs/shared_tree/finer_still/README.md`).
 - **The whole new bot on `four-flopturn` is level with our best bot and isn't taken** (read on 29 December, 15:08 UTC, `runs/exam/thinker/RESULTS_FOUR.md`): -0.01 ± 0.19 among strong files, +0.36 ± 0.22 among strangers, -0.02 ± 0.35 at the weak tables. The file's lead without thinking (+1.25 ± 0.12) goes, because the thinking adds 0.8 less to it. **So no full-size training is proposed on a plain file's lead alone any more:** a small free pair has to win with the thinking on first. The owner knows (29 December, 10:15 am his time). What came before it:
 - **The next file, `four-flopturn`, passed its rented exam** (read on 28 December, 10:44 UTC, `runs/exam/fifth/RESULTS.md`, $4.20): over `five` +1.25 ± 0.12 among strong files, all strangers to it, twice on fresh cards, +0.17 ± 0.13 at the weak tables, with the council +1.09 ± 0.17 and +0.43 ± 0.32, and it fails nothing. **Its check for holes, read once at 19:43 UTC on 28 December: A HOLE, by a hair** (`runs/next_tree/long_training/holes/RESULTS.md`, $4.04): BR6 wins 5.06 more from it than from R+, 5 are allowed. No second try. By the rule it doesn't become ours without the owner's word, and with this line failed the page of the whole new bot's exam will say "don't adopt" whatever the tables show (`runs/exam/thinker/FOUR.md`), so an adoption would be his exception. **He said "Start all three runs" on 28 December, 22:12 UTC, the near miss included ($18.50 at the most together):** that exam (launch commit b0f8a024f; the rented machine played from 22:27 to 04:49 UTC and stopped at its cap, $9.64; the manager's machine plays the amateur sessions that are missing, then one reading), whether still finer cards win (`runs/shared_tree/finer_still/`, commit 2af392593, running since 22:17 UTC, cap $4.00), and the rematch with our copy of Pluribus's recipe (`runs/pluribus_yardstick/again/`, 04:59 to 07:39 UTC, $4.01; the slowest table goes on for free, read once on 29 December at 18:00 UTC). **Step X says no to the resting rule**, so the candidate's word is `G`. Its own mend for very big raises is learned meanwhile (`runs/preflop_search/README.md`, part 11). **The exam of the whole new bot** (this file, today's council, the thinking, the council's guess on the last card, and the resting rule if step X says yes) is being prepared by `claude/exam-thinker-1` for this evening, on the rented 64-core machine by the lab job (`runs/lab_machine/`), about 6 hours, cap $10. The owner approved it with everything else: "everythings approved, all runs less than 100 dollars for the next 12 hours" (28 December, 12:00 UTC; the manager said: under $100 in total, until midnight UTC). Our best bot stays as it is until that check, that exam and the owner's word. (Trained in the run `long-tree-1`, about $14.56 of $17.00): `five`'s tree, four times as long, with finer card groups, because the lab said yes to that and no to practice alone (`runs/shared_tree/LONG.md`, `runs/next_tree/long_training/PLAN.md`). The independent review is answered, the direct test says yes (chance 0.66 in the exam), and in the lab BR6 wins 3.26 ± 0.31 less from the finer file (five whole sets), wide-T no more than before. The check for holes goes seat by seat (`runs/next_tree/long_training/holes/PLAN.md`; the independent reader found nothing that stops it). **BR6's practice:** what R+ and `five` got for each number, 14.3 billion rounds; the exam's own formula says 37.3, and that would be worth 2.3 to 3.7 bb/100 to BR6. The owner said yes to 14.3 on 28 December, 02:31 UTC.
 - **The best bot before it thinks on every street after the flop (`D`), 26 to 27 December 2026** (its exam was read at 22:05 UTC, the owner's yes is of 12:53 UTC: if it passes its exam). It is `big-tree` with the safer council and two mends, and where the council is silent it works the hand out on the flop, the turn
@@ -263,7 +265,7 @@ On the lab's tables, relatives sitting out, V2 is 7.9 ± 2.0 ahead of today's co
 
 ## Spend
 
-**About $137.5** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $70.6 of
+**About $140.1** of the $2,000 since 2 Dec 2026, the search test's $8.0 included. **The audit's plan: about $73.2 of
 $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 
 | Run | Cap | Cost |
@@ -294,7 +296,7 @@ $170 so far.** Every paid run gets a line here: what, cap, actual cost.
 | The check for holes of `four-flopturn` (28 Dec): 5.06 of 5 allowed | $10.50 | $4.04 |
 | The exam of the whole new bot, its rented part (28 Dec, 22:27 UTC, to 29 Dec, 04:49 UTC): stopped at its cap, the rest is played for free | $10 | $9.64 |
 | The rematch with the yardstick, its rented part (29 Dec, 04:59 to 07:39 UTC): the slowest table goes on for free | $4.50 | $4.01 |
-| Do still finer cards win? (since 28 Dec, 22:17 UTC, 8 cores) | $4 | runs |
+| Do still finer cards win? (28 Dec, 22:17 UTC, to 29 Dec, 09:09 UTC, 8 cores): no | $4 | $2.62 |
 
 ## Deadlines and loose ends
 
