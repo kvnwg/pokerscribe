@@ -70,6 +70,25 @@ price with thinking = price without + (what thinking adds to the D-file) - (what
 
 **A third arm, which decides nothing.** `pre` is the 100-file that asks the D-file before the flop (`borrow:...&when=pre`). It tells where the price sits: before the flop, where the thinking can't help, or after it.
 
+**The sizes, written at 22:40 UTC before the first counted hand.** From practice hands (cards 1,320,771 to 777, which never count): a session of 300 hands spreads 30 to 38 bb/100 between two files; what the thinking adds spreads 0.7 to 1.0 bb a hand when all hands are averaged, 1.1 to 1.5 for the own hand alone, at about 0.1 core seconds a hand at 50 blinds. **The practice also hinted at the size of the hole at 50 blinds, about 5 to 10 bb/100.** I saw that before I wrote this; the sizes would be the same without it.
+
+| Count | Cards | Arms | Size | Expected error |
+| --- | ---: | --- | --- | ---: |
+| The check, 100 blinds, strong and weak | 1,320,751 | `o100`, `o100b` | 6,000 sessions of 300 hands; weak 2,400 of each kind | 0.45; 0.4 |
+| 50 blinds | 752 | `o50`, `o100`, `pre` | the same | 0.45; 0.4 |
+| 200 blinds | 753 | `o200`, `o100`, `pre` | the same | 0.45; 0.4 |
+| Every seat its own stack | 754 | below, step 4 | the same | 0.45; 0.4 |
+| Thinking, 50 blinds, strong | 755 | over `o50`; over `o100` | 240 numbers of 100 hands for each | 0.45 each |
+| Thinking, 200 blinds, strong | 756 | over `o200`; over `o100`, and that with `unless=lost` | the same | 0.6 each |
+| Thinking, 50 blinds, weak | 757 | as at strong | 150 numbers of 100 hands for each kind | 0.45 each |
+| Thinking, 200 blinds, weak | 758 | as at strong | the same | 0.6 each |
+
+- The forks are read by "all hands averaged" (`../../exam/thinker/README.md`), at 300 pairs and pots under 20 blinds looked at less often, as there. Both files get the same deals. The error of their difference is taken as if they were independent, which is too large rather than too small.
+- **If the price without the thinking is under 2 bb/100 at a depth and table, the forks there get four times as many hands.** Otherwise the stop rule could never say yes. This is decided by the other count, before a fork is played.
+- The order: 50 blinds first, then 200, then the check, because the files are trained in that order. The bars don't depend on it.
+
+**Every seat its own stack (step 4), written before its first hand.** For every hand each seat's stack is drawn from 20, 35, 50, 70, 85, 95, 100, 100, 100, 105, 115, 130, 160, 200, 250. No single file is right there, so the arm that practised is `depth:50+100+200@o50|o100|o200` (new, `search/src/depth.rs`): at each decision the file answers whose depth is nearest, by ratio, to what the player plays for (its own stack or the deepest of the others still in, whichever is less). The strangers do the same with `s50`, `s100` and `s200`. Its lead over `o100` is the price.
+
 **The bars.**
 
 1. **The check first.** `o100b` against `o100` at 100 blinds. Their difference is only the luck of training. A price counts as clear when it is above 2.5 of its own errors **and** above twice that difference.
