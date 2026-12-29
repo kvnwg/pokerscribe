@@ -55,6 +55,17 @@ With `lent=1` every table with two of ours or more loses less than today in an e
 
 A mend for plan 4 would be to book only what somebody gives away while we are still in the hand. It would leave 0.6 of the friends' 4.3, but also only 35 to 48% of what is booked for real weak players (formula 0.035 of 0.072 a hand, amateur 0.032 of 0.112, learned 0.039 of 0.084). That is no small mend, and it isn't proposed.
 
+## The plan for the table (written 23:45 UTC, before any counted hand)
+
+The lab file, live councils with their real notes, accounts and count, and a cheat who reads them after every hand (`planner --beside KIND --councils N`, `plans:trap-all:0`). `trap-all` now gives up to half a blind for a limp while the councils aren't sure of it. Everything also with plain files in our seats, on the same cards.
+
+- **A. New names, five of ours.** 480 sessions of 30 hands, seed 1,320,708: the new rule, the new rule with `lent=1`, today's council. Read: how many of the five are open at each hand, and by the number of hands T after which the name is thrown away what the cheat takes a hand. The worst T counts.
+- **B. An evening at a weak table.** 300 hands, `formula`, `amateur`, `learned` (tables 1,316,671), seed 1,320,709. `trap-all` against two and three of ours with the new rule, 24 sessions a kind; with `lent=1` 12 a kind; today's with two, 12 a kind. `trap6` against two and three with the new rule, 12 a kind.
+- **How the take is read.** A hand of the difference scatters by about 13 blinds, so 24 sessions a kind leave ± 9 bb/100 in chips. The number of open councils is known far better. So the main figure is (open councils a hand) x (what an open council loses a hand), the second factor pooled over all cells of `trap-all` in B, and in A over all of A. The plain chips stand beside it.
+- **It is broken** if five, three or two of ours lose more with the new rule than today's council does under the same attack. **The mend holds** if they lose less with `lent=1`.
+- **C. The cost of the mend for one of ours alone** at the five weak kinds: priced changes with `room`, the new rule with and without `lent=1`, seeds from 1,320,710 on. Its size is written down here once A and B have shown that the mend is needed.
+- No stops: every size is fixed. Practice was 1,320,736 and 737 (four sessions, and sixteen of 40 hands).
+
 ## What was counted for the paper (written before it was counted)
 
 1. **Do two or three of ours go on counting each other?** `warm --councils 2` and `--councils 3` with the new form, the other seats (the cheat's too) weak players of the exam's three kinds, tables 1,316,671, seed 1,320,705, 40 sessions of 300 hands a kind and a number of councils, no stop. Read: the share of (council, mate) pairs in which the mate is ruled out (odds of 19 and more), after 50, 100, 200 and 300 hands and in the mean of all hands; and how many councils each of ours counts.

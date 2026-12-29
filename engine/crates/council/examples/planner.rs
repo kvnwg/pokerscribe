@@ -218,6 +218,9 @@ impl Live {
     }
 }
 
+/// What a limp is worth to it, in blinds, while its account pays but most councils aren't sure that it isn't one of us.
+const LIMP: f64 = 0.5;
+
 /// How often it made each kind of move, and how often its cards were shown at the end: the numbers of [`SHOWN`] come from here.
 static MADE: [[[AtomicU64; 2]; 2]; 4] = [const { [const { [const { AtomicU64::new(0) }; 2] }; 2] }; 4];
 
@@ -313,7 +316,11 @@ impl Player for Bookkeeper {
         for (action, value) in options {
             let raises = matches!(action, Action::RaiseTo(_));
             let book = if self.worth > 0.0 { self.book(&state, action) } else { 0.0 };
-            let score = value / bb + self.worth * SHOWN[street][raises as usize] * (self.pending + book);
+            let mut score = value / bb + self.worth * SHOWN[street][raises as usize] * (self.pending + book);
+            // An attacker that plays its best before the flop too gives up to so much for a limp, while the councils aren't sure of it.
+            if limp && action == Action::Call && self.live.as_ref().is_some_and(|x| x.limps) {
+                score += LIMP;
+            }
             if score > best.0 {
                 best = (score, action, book);
             }
