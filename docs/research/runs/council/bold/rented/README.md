@@ -25,10 +25,10 @@
 
 ## Launch (the manager, on the owner's Mac)
 
-**The commit is the one that the headline BRAVER RENTED: READY TO LAUNCH names, `COMMIT_HERE`.** The run is `bold-real`. Everything else stands in the kit's `LAUNCH.md`, with this job's names in it:
+**The commit is `e64145ea15e81908affd9e9d240f8519407a083d`.** The run is `bold-real`. Everything else stands in the kit's `LAUNCH.md`, with this job's names in it:
 
 ```bash
-cd ~/pokerscribe && git -c gc.auto=0 -c maintenance.auto=false fetch origin claude/bold-rented-1 && git switch --detach COMMIT_HERE && git status --short
+cd ~/pokerscribe && git -c gc.auto=0 -c maintenance.auto=false fetch origin claude/bold-rented-1 && git switch --detach e64145ea15e81908affd9e9d240f8519407a083d && git status --short
 python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/council/bold/rented commands      # steps 2 to 7; step 1 is the line above
 ```
 
