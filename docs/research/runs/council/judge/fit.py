@@ -3,6 +3,7 @@
 
     python3 fit.py cross DIR                 DIR holds G-average-0.npz and so on, any number of parts a table
     python3 fit.py write DIR FORM OUT        the judge of this form fitted on all seven, for the engine (`judge=OUT`)
+    python3 fit.py same JUDGE PART.npz...    whether the engine with `judge=JUDGE&log=on` made the moves that this program makes of its log
 """
 import glob
 import os
@@ -195,7 +196,20 @@ def cross(tables):
             print("  margins", {t.name: made[t.name]["margin"] for t in tables})
 
 
+def read(path):
+    lines = (x.split("#")[0].strip() for x in open(path, encoding="utf-8"))
+    return {name.strip(): float(number) for name, number in (x.rsplit(":", 1) for x in lines if x)}
+
+
 def main():
+    if sys.argv[1] == "same":
+        numbers = read(sys.argv[2])
+        for path in sys.argv[3:]:
+            t = Table("", [path])
+            own = np.where(t.log.d["chosen"] >= 0, t.log.first + t.log.d["chosen"], -1)
+            picks = t.log.picks(np.where(t.screened, expects(t, numbers), -1.0))
+            print(path, "%d decisions, %d other moves than the file's, the same choice in %.4f" % (len(own), (own >= 0).sum(), (picks == own).mean()))
+        return None
     tables = load(sys.argv[2])
     if sys.argv[1] == "cross":
         return cross(tables)

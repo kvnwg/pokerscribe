@@ -1,6 +1,6 @@
 # A learned judge for the council ($0)
 
-**Status, 29 December 2026, 19:45 UTC: the log and the engine's word stand, the fitting data is being played since 19:33.** Nothing here adopts anything. Our best bot plays on as it is.
+**Status, 29 December 2026, 19:40 UTC: the log and the engine's word stand, the fitting data is being played since 19:33.** Nothing here adopts anything. Our best bot plays on as it is.
 
 **Like you're five.** Our robot asks four advisers what a move would win. Today it only moves if all four say yes. A braver robot takes their average. The average is right when the advisers know people like this one, and wrong when they don't. So we write down thousands of times what each adviser said and what was really true. From that we learn how far to believe them.
 
@@ -48,6 +48,8 @@
 ## The engine's word: `judge=FILE`
 
 Off unless asked for, and never in an exam (`NOT_IN_AN_EXAM`). FILE holds a `name: number` line for each number (`src/judge.rs`). With `judge=FILE` alone the judge decides in every open hand. With `bold=PAYS:FROM:judge` it decides in the braver hands only. `tests/judge.rs` shows that a judge whose numbers repeat the average plays every move as the average does, in both places, and `tests/paper.rs` that the council on paper is the one at the table.
+
+**The engine and the fit read a judge alike:** a judge of random numbers sat at a practice table (100 hands, 4 sessions), and `fit.py same` made its choice from the log at all 332 decisions, 119 of them other moves than the file's.
 
 ## The judges tried (written at 19:40 UTC, when one part of the fourteen was in: G, 40 sessions)
 
