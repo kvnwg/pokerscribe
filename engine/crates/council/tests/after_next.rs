@@ -25,6 +25,7 @@ fn the_versions_after_the_next() {
     let (x2, rest) = Trial::split(&words).expect("a trial");
     assert_eq!(x2, Trial { pull: Some(Pull { before: 1.0, after: 1.0, floor: 0.03 }), ..trial });
     assert_eq!(rest, "salt=1&home=seat&pays=0.15&credit=7.5&kinds=GTDRP");
-    let named = Named::parse(&format!("file?{words}")).expect("a name");
-    assert_eq!((named.trial, named.options), (x2, x1.options), "a name says the same as the trial's words");
+    let text = format!("file?{words}");
+    let named = Named::parse(&text).expect("a name");
+    assert_eq!((named.trial, named.options), (x2, Named::parse(&five).expect("a name").options), "a name says the same as the trial's words");
 }

@@ -41,7 +41,8 @@
 //! **Only some of the five are weak**, `--weak N --strong 'FILE?tables=DIR&map=1'` (`docs/research/runs/council/mixed/README.md`): N of them are the table's own, and the
 //! others are copies of that strategy file. The weak ones move on by a chair from one session to the next. `see=truth` knows the strong ones too: they hold what
 //! their file would and play on by it. The rows then end with the hands that were open beside a guest (`guests=`), and each changed move with the weak players still in, the strong
-//! ones still in, and those of them who haven't acted in the hand yet.
+//! ones still in, those of them who haven't acted in the hand yet, and how sure the notes were before the hand that the least sure of all still in isn't one of us (log odds; the gate
+//! is 2.94).
 //!
 //! `--sure` gets a row for each arm, session and tenth of a session: in how many hands it was open, and how often the notes were sure of the strong players and of the weak ones
 //! that they aren't one of us (`docs/research/runs/council/alone/STRONG_TABLES.md`). `--weak 0` seats five strong ones.
@@ -775,9 +776,10 @@ fn main() {
                         if tables.beside.is_some() {
                             let weak = tables.weak(x.session);
                             let still = (0..6).filter(|&p| p != us && !at.is_folded(p));
+                            let least = still.clone().map(|p| played.sure[p]).fold(f32::INFINITY, f32::min);
                             let (weak, strong): (Vec<usize>, Vec<usize>) = still.partition(|&p| weak[x.ids[p] as usize - 1]);
                             let behind = strong.iter().filter(|&&p| at.history().iter().all(|m| m.seat as usize != p)).count();
-                            line += &format!(",{},{},{behind}", weak.len(), strong.len());
+                            line += &format!(",{},{},{behind},{least:.2}", weak.len(), strong.len());
                         }
                         if diaries[x.arm] {
                             let told = told.next().expect("the council wrote this move down");
@@ -884,7 +886,7 @@ fn main() {
         let Some(path) = args.get(path) else { continue };
         let mut out = std::io::BufWriter::new(std::fs::File::create(path).expect("the moves are written"));
         all.iter().enumerate().for_each(|(arm, name)| writeln!(out, "# {arm} {name}").expect("written"));
-        writeln!(out, "arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb{}{more}", if beside.is_some() { ",weak,strong,behind" } else { "" }).expect("written");
+        writeln!(out, "arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb{}{more}", if beside.is_some() { ",weak,strong,behind,sure" } else { "" }).expect("written");
         let mut lines = lines.into_inner().expect("no thread has died");
         lines.sort();
         lines.iter().for_each(|x| writeln!(out, "{x}").expect("written"));

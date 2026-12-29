@@ -47,3 +47,5 @@ All with `salt=1&home=seat&` in front, the same cards for all of them, and our p
 ## Found on the way
 
 **Settled:** since 845971426 a council's name may hold `pull=`, and the older test in `engine/crates/council/tests/after_next.rs` still said "not yet". The manager decided for the name and changed the test in 60c2ca049; I took that version over. An exam still refuses the word (`NOT_IN_AN_EXAM`).
+
+**Not settled: a second test has the same line.** `no_name_asks_for_a_better_reading` (`engine/crates/council/tests/reading.rs`, the list in its first loop) also says that no name may hold `pull=`, and fails for the same reason, at 50f55edd too. I left it alone and told the manager.
