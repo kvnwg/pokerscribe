@@ -63,13 +63,14 @@ class Strikes:
         return tuple(float(y) for y in x.read_text().split()[1:]) if x.exists() else (0.0, 0.0)
 
     def behind(self, who, slots):
-        """How far an attacker is behind the better one of the usual two at plain files, and the error: 0 for that one, above 0 if it wins more there than both."""
+        """How far an attacker is behind the better one of the usual two at plain files, and the error. 0 if it isn't behind: who wins more there than both would play it there too."""
         flat = lambda a: [x for k in slots for x in self.plain[a][k].values()]
         there = [a for a in USUAL if all(k in self.plain[a] for k in slots)]
+        if not there: return 0.0, 0.0
         best = max(there, key=lambda a: mean(flat(a)))
         if who == best: return 0.0, 0.0
         x = [a - b for a, b in zip(flat(who), flat(best))]
-        return mean(x), P.error(x)
+        return (mean(x), P.error(x)) if mean(x) < 0 else (0.0, 0.0)
 
     def worth(self, key):
         rows = self.rows[key]

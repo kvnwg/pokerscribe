@@ -1,6 +1,6 @@
 # What does somebody win who knows everything, if the council is braver against full accounts? ($0, on a lab file)
 
-**Status, 29 December 2026, 18:15 UTC: the plan. No hand has been counted.** Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
+**Status, 29 December 2026, 19:44 UTC: the search for a better strike plays (1a). No price has been read.** Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
 
 **Like you're five.** Our robot dares more against somebody who has already lost a lot to us. So somebody could lose a little on purpose, or just use the trust that every newcomer gets, and then hit back while the robot is daring. We play that somebody, as clever as we can make them, and count what they get.
 
@@ -40,7 +40,7 @@ Five councils with notes that stand still, open to the attacker in every hand (a
 
 **1b. The prices** (fresh deals 1,320,363, 16 sessions of 300 deals from all six seats at today's council and `agreed`, 8 of 200 at `average` and `plain`, which neither form uses; sizes fixed at 18:56 UTC after a speed test, before any counted hand): `trap6`, `fcpa6` and the best new strike of 1a, at all four councils. All of them after `small:1`, and `trap6` and the best new one after `gives:6` too, whatever 1a says (18:25 UTC). If 1a finds the best strike after a third way to look weak, that one plays as well.
 
-- **What a strike is worth:** its win at open councils less its own win at plain files on the same deals, divided by the share of councils that are open, plus how far it is behind the better one of `trap6` and `fcpa6` at plain files (as in `../../room_safety/`). Beside it the first part alone, which is never less than what a clever attacker gains who may choose among all of them.
+- **What a strike is worth:** its win at open councils less its own win at plain files on the same deals, divided by the share of councils that are open, plus how far it is behind the better one of `trap6` and `fcpa6` at plain files (as in `../../room_safety/`). Who isn't behind there gets nothing on top: they would play that strike at plain files too (made clear at 19:44 UTC, after the first reading of 1a and before any price). Beside it the first part alone, which is never less than what a clever attacker gains who may choose among all of them.
 - **A new strike is better** if it is ahead of `trap6` by two errors on the fresh deals. If so, it takes `trap6`'s place in everything below.
 
 ## Step 2: the price of each way
