@@ -49,6 +49,15 @@
 
 Off unless asked for, and never in an exam (`NOT_IN_AN_EXAM`). FILE holds a `name: number` line for each number (`src/judge.rs`). With `judge=FILE` alone the judge decides in every open hand. With `bold=PAYS:FROM:judge` it decides in the braver hands only. `tests/judge.rs` shows that a judge whose numbers repeat the average plays every move as the average does, in both places, and `tests/paper.rs` that the council on paper is the one at the table.
 
+## The judges tried (written at 19:40 UTC, when one part of the fourteen was in: G, 40 sessions)
+
+Both hear the same 27 numbers a candidate (`fit.py`, `features`): the kinds' mean, the least of them, their error, the worth among copies, how surprised the kinds are and which of them less so, and the mean and the pot by kind of move. Two forms, no third:
+
+1. **`regression`**: the true worth on all 27 numbers, by ridge (300 candidates' worth of pull towards 0). Big pots and unsure truths count less, every table counts the same. Its margin is the one that wins most when each of the six fitting tables is left out once more.
+2. **`knobs`**: the average's own rule (the mean less one error) with six numbers turned one after the other to what wins most on the fitting tables: how much error comes off, how far the least kind is heard instead of the mean, surprise, the less surprised kinds, a price for extra bluffs, the margin.
+
+The form with the higher mean over the seven tables left out goes on, if it passes the two bars above. Both are shown. Two tries on the same data flatter the better one a little. Step 5 plays on fresh cards and is not flattered.
+
 ## Seeds (`council-judge` in `seeds.json`)
 
 | Seeds | For |

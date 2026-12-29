@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Fits the judge on packed logs (`log.py pack`) and checks it with one kind of table left out at a time (README.md, "The cross-check").
 
-    python3 fit.py cross DIR                 DIR holds G.npz, T.npz, ... (also G-2.npz and so on: more of the same table)
-    python3 fit.py write DIR OUT.judge       the judge fitted on all seven, for the engine (`judge=OUT.judge`)
+    python3 fit.py cross DIR                 DIR holds G-average-0.npz and so on, any number of parts a table
+    python3 fit.py write DIR FORM OUT        the judge of this form fitted on all seven, for the engine (`judge=OUT`)
 """
 import glob
 import os
@@ -121,29 +121,89 @@ def says(table, names, numbers):
     return table.x[:, keep] @ numbers
 
 
-def cross(tables, names, margin, strength=RIDGE):
-    """By table: the judge fitted on the others, by session of the table left out."""
-    out = {}
-    for t in tables:
-        numbers = fit([o for o in tables if o is not t], names, strength)
-        out[t.name] = t.value(says(t, names, numbers) - margin)
-    return out
+MARGINS = (0.0, 0.05, 0.1, 0.2, 0.4, 0.8, 1.6)
+#: The two forms, README.md, "The judges tried". A regression on everything the judge hears, and a few knobs set by what the moves then win.
+KNOBS = {
+    "error": (-2.0, -1.5, -1.0, -0.5, 0.0),
+    "least": (0.0, 0.1, 0.2, 0.35, 0.5, 0.75),
+    "odd": (0.0, -1.0, -2.0, -4.0, -8.0),
+    "fitting": (0.0, 1.0, 2.0, 4.0, 8.0),
+    "bluff: pot": (0.0, -0.03, -0.1, -0.2, -0.3, -0.6),
+    "margin": MARGINS,
+}
+
+
+def regression(tables, inner=True):
+    """All numbers by ridge, the margin by leaving each of these tables out once more."""
+    names = tables[0].names
+    margin = 0.0
+    if inner and len(tables) > 1:
+        said = {t.name: says(t, names, fit([o for o in tables if o is not t], names)) for t in tables}
+        margin = max(MARGINS, key=lambda m: np.mean([t.value(said[t.name] - m).mean() for t in tables]))
+    return dict(zip(names, fit(tables, names)), margin=margin)
+
+
+def knobs(tables):
+    """The average's rule (mean less one error) with a few more numbers, each turned in its turn to what wins most on these tables together."""
+    now = {"mean": 1.0, "error": -1.0, "least": 0.0, "odd": 0.0, "fitting": 0.0, "bluff: pot": 0.0, "margin": 0.0}
+    worth = lambda x: np.mean([t.value(expects(t, x)).mean() for t in tables])
+    best = worth(now)
+    for _ in range(3):
+        before = best
+        for name, steps in KNOBS.items():
+            for step in steps:
+                # Trust given to the least of the kinds is taken from their mean.
+                other = {**now, name: step, **({"mean": 1.0 - step} if name == "least" else {})}
+                value = worth(other)
+                if value > best + 1e-9:
+                    best, now = value, other
+        if best == before:
+            break
+    return now
+
+
+FORMS = {"regression": regression, "knobs": knobs}
+
+
+def expects(table, numbers):
+    """The gain a judge expects of every candidate, its margin taken off."""
+    names = [k for k in numbers if k != "margin" and numbers[k] != 0]
+    return says(table, names, np.array([numbers[k] for k in names])) - numbers["margin"]
 
 
 def line(name, values, tables):
     means = [L.stat(values[t.name]) for t in tables]
     whole = np.mean([m for m, _ in means]), np.sqrt(sum(e**2 for _, e in means)) / len(means)
-    return "%-26s" % name + " ".join("%+6.1f ± %3.1f" % x for x in [*means, whole])
+    return "%-30s" % name + " ".join("%+6.1f ± %4.1f" % x for x in [*means, whole]) + "   %5.1f errors" % (whole[0] / max(whole[1], 1e-9))
+
+
+def cross(tables):
+    print("%-30s" % "bb/100 over the plain file" + " ".join("%13s" % t.name for t in tables) + "     together")
+    simple = {name: {t.name: t.value(t.simple[name]) for t in tables} for name in tables[0].simple}
+    for name, values in simple.items():
+        print(line(name, values, tables))
+    for form, make in FORMS.items():
+        made = {t.name: make([o for o in tables if o is not t]) for t in tables}
+        values = {t.name: t.value(expects(t, made[t.name])) for t in tables}
+        print(line(form + ", its table left out", values, tables))
+        for name, other in simple.items():
+            print(line("  less " + name, {k: values[k] - other[k] for k in values}, tables))
+        if form == "knobs":
+            for t in tables:
+                print("  without", t.name, {k: round(v, 3) for k, v in made[t.name].items() if v})
+        else:
+            print("  margins", {t.name: made[t.name]["margin"] for t in tables})
 
 
 def main():
     tables = load(sys.argv[2])
-    print("%-26s" % "" + " ".join("%12s" % t.name for t in tables) + "    all seven")
-    for name in tables[0].simple:
-        print(line(name, {t.name: t.value(t.simple[name]) for t in tables}, tables))
-    names = tables[0].names
-    for margin in (0.0, 0.05, 0.1, 0.2, 0.4):
-        print(line(f"judge, margin {margin}", cross(tables, names, margin), tables))
+    if sys.argv[1] == "cross":
+        return cross(tables)
+    numbers = FORMS[sys.argv[3]](tables)
+    with open(sys.argv[4], "w", encoding="utf-8") as f:
+        f.write(f"# By fit.py, form {sys.argv[3]}. In big blinds. README.md says what each name is.\n")
+        for name in [*tables[0].names, "margin"]:
+            f.write(f"{name}: {numbers.get(name, 0.0):.5g}\n")
 
 
 if __name__ == "__main__":

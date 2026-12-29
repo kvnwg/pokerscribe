@@ -111,9 +111,11 @@ class Log:
     def picks(self, least, hedge=HEDGE):
         """The candidate each decision plays, or -1 for the file's move, where a move needs ``least`` above 0 and is worth it beside copies of our file."""
         worth = np.where(least > 0, (1 - hedge) * least + hedge * self.c["copies"], 0.0)
-        order = np.lexsort((-worth, self.of))
-        best = order[np.searchsorted(self.of[order], np.arange(len(self.first)))]
-        return np.where(worth[best] > 1e-9, best, -1)
+        top = np.maximum.reduceat(worth, self.first)
+        hit = np.flatnonzero((worth == top[self.of]) & (worth > 1e-9))
+        picks = np.full(len(self.first), -1)
+        picks[self.of[hit[::-1]]] = hit[::-1]  # the first of equals
+        return picks
 
     def value(self, picks, what="worth", where=None):
         """bb/100 of these choices, by session."""
