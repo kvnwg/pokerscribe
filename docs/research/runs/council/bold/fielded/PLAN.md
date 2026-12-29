@@ -47,4 +47,8 @@ A learned judge is another worker's.
 
 ## Time
 
-Filled in after the practice block (cards 1,320,471, sessions from 90,000, never counted).
+The practice block (cards 1,320,471, sessions from 90,000, never counted) took 14 minutes for 8 sessions at all five kinds, half a minute of each kind for loading the file. **So step 1 takes about 5.7 hours** on 4 cores.
+
+**Said beforehand: at `amateur` 200 sessions are few.** From earlier pages a session's difference there jumps by about 30 bb/100, so the error will be near 2, and only a form that is truly 2 or more ahead can be shown to be above -2 with two errors counted in. So beside the rule's yes or no I also say whether a form is clearly behind (2 errors), because "not shown to be safe" isn't "worse".
+
+The lab file: 27.7 million rounds of 128 hands in 3,600 seconds, 3.7 GB.
