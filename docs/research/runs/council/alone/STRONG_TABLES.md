@@ -1,6 +1,6 @@
 # What the new trust rule does at tables of strong strangers
 
-**Status, 29 December 2026, 22:55 UTC: the plan, before any counted hand.** Seeds from `mixed-pots` in `../../../seeds.json`. Lab files, $0. Nothing here adopts anything.
+**Status, 29 December 2026, 23:15 UTC: the first look, 40 sessions against five of the first stranger. No loss is seen.** The council is open in 0.2 to 0.4% of the hands there, whatever the credit is. The full 120 sessions against each of two strangers are being played, then the mixed tables. Seeds from `mixed-pots` in `../../../seeds.json`. Lab files, $0. Nothing here adopts anything.
 
 **Like you're five.** Our robot now gets a big purse of pocket money when it sits alone among strangers, so that it can play many tricks on weak players. But a stranger can also be *strong*. Then the purse is big too, and the robot might play tricks all evening on somebody who doesn't fall for them. We look at how much that costs, and mend it if it costs something.
 
@@ -44,8 +44,24 @@ All with `salt=1&home=seat&` in front, the same cards for all of them, and our p
 
 **What this can't say.** The strangers are lab files with half an hour of training. They are weaker than a real strong player, make more mistakes that the book counts as gifts, and may be easier to tell from us. Two strangers are two opinions.
 
+## The first look: 40 sessions against five of the first stranger
+
+Read 23:13 UTC. bb/100 over the plain file, priced; hands 101 to 300 alone; and the share of hands in which the council was open:
+
+| | Priced | Less today's | Hands 101 to 300 | Open |
+| --- | ---: | ---: | ---: | ---: |
+| 1. Today's | +0.20 ± 0.19 | | -0.04 ± 0.04 | 0.3% |
+| 2. The braver one | +0.16 ± 0.19 | -0.04 ± 0.04 | -0.01 ± 0.01 | 0.3% |
+| 3. Today's way, the new counting | +0.12 ± 0.20 | -0.08 ± 0.05 | -0.04 ± 0.04 | 0.4% |
+| 4. The braver way, the new counting | +0.49 ± 0.29 | +0.29 ± 0.25 | +0.10 ± 0.11 | 0.2% |
+| 5. The same, corrected | +0.35 ± 0.26 | +0.16 ± 0.19 | -0.04 ± 0.19 | 0.2% |
+
+**The purse isn't what shuts the council at such a table, the gate is.** A strong stranger is surely unlike us (95%) in 4% of the cases in the first 90 hands, in 2% until hand 150 and in next to none after that. By 99% it is 1 to 3% in the first 90 hands, by 99.9% nearly nobody at any time. The more hands we see, the clearer it gets that he plays more like our file than like any weak model. So the large credit is hardly ever used on him.
+
+This fits what the manager sees on the real file: what is open there is open just above the gate, by luck, early. It is a look, and by the plan it decides only that I don't start a repair of my own. These 40 sessions are being played again with the same cards, only to write down how sure the council was at each changed move.
+
 ## Found on the way
 
 **Settled:** since 845971426 a council's name may hold `pull=`, and the older test in `engine/crates/council/tests/after_next.rs` still said "not yet". The manager decided for the name and changed the test in 60c2ca049; I took that version over. An exam still refuses the word (`NOT_IN_AN_EXAM`).
 
-**Not settled: a second test has the same line.** `no_name_asks_for_a_better_reading` (`engine/crates/council/tests/reading.rs`, the list in its first loop) also says that no name may hold `pull=`, and fails for the same reason, at 50f55edd too. I left it alone and told the manager.
+**Not settled: two more tests have the same line.** `no_name_asks_for_a_better_reading` (`engine/crates/council/tests/reading.rs`, the list in its first loop) and `no_name_asks_for_a_trial` (`engine/crates/council/tests/table.rs`, `pull=1:1:0` and `pull=1:1:0.03` in its list) also say that no name may hold `pull=`, and fail for the same reason. I left them alone and told the manager. Every other test of the council passes on this branch (23 of 26 programs; the first one passes too since 50f55edd).
