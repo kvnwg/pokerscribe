@@ -41,7 +41,7 @@ def pack(kinds, path, hands_a_session=300):
                 (home, home_to), chosen = move(x[10]), move(x[11])
                 about = np.array([[float(v) for v in p.split(",")] for p in players])
                 decisions.append([float(x[0]), float(x[1]), float(x[2]), float(x[4]), float(x[5]), float(x[6]) / 100, float(x[7]) / 100, float(x[8]) / 100, float(x[9]) / 100,
-                                  home, home_to / 100, -1, float(x[12]), float(x[14]), float(x[15]), float(x[16]), *about[:, :3].min(0)])
+                                  home, home_to / 100, -1, float(x[12]), float(x[15]), float(x[16]), float(x[14]), *about[:, :3].min(0)])
                 table = np.full((len(KNOWN), 4), np.nan)
                 table[:, places] = about[:, 3:].sum(0).reshape(len(kinds), len(KNOWN)).T
                 known.append(table)

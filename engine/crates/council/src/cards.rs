@@ -1,6 +1,7 @@
 //! What a hand is worth, in the few ways the models look at it.
 
 use std::borrow::Cow;
+use std::cell::RefCell;
 use std::collections::HashMap;
 use std::sync::OnceLock;
 
@@ -264,6 +265,44 @@ pub struct OnBoard {
     groups: OnceLock<(usize, Vec<u8>)>,
 }
 
+/// What [`OnBoard`] says about a single hand, without the work for all the others.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(crate) struct OneHand {
+    pub place: f32,
+    pub draw: u8,
+    pub kind: u8,
+    pub amateur: u8,
+}
+
+/// Boards whose hands each thread keeps in order.
+const KEPT: usize = 16;
+
+impl OneHand {
+    /// To the digit what [`OnBoard::new`] has for this hand, which must not hold a card of the board.
+    pub fn on(hand: [Card; 2], board: &[Card]) -> OneHand {
+        thread_local!(static ORDER: RefCell<Vec<(Vec<Card>, Vec<u16>)>> = const { RefCell::new(vec![]) });
+        let value = evaluated(hand, board).value();
+        let place = ORDER.with_borrow_mut(|kept| {
+            let at = kept.iter().position(|x| x.0 == board).unwrap_or_else(|| {
+                let dead = mask(board);
+                let free = Starts::get().hands.iter().filter(|h| dead & mask(*h) == 0);
+                let mut order: Vec<u16> = free.map(|h| evaluated(*h, board).value()).collect();
+                order.sort_unstable();
+                if kept.len() >= KEPT {
+                    kept.remove(0);
+                }
+                kept.push((board.to_vec(), order));
+                kept.len() - 1
+            });
+            let order = &kept[at].1;
+            let from = order.partition_point(|&x| x < value);
+            let same = order[from..].partition_point(|&x| x == value);
+            (from as f32 + 0.5 * same as f32) / order.len() as f32
+        });
+        OneHand { place, draw: strength(hand, board).1, kind: kind(hand, board), amateur: seen_by_amateur(hand, board) }
+    }
+}
+
 impl OnBoard {
     pub fn new(board: &[Card]) -> OnBoard {
         let hands = &Starts::get().hands;
@@ -318,5 +357,26 @@ impl OnBoard {
     pub(crate) fn groups(&self, whose: usize, make: impl Fn() -> Vec<u8>) -> Cow<'_, [u8]> {
         let (made_for, groups) = self.groups.get_or_init(|| (whose, make()));
         if *made_for == whose { Cow::Borrowed(groups) } else { Cow::Owned(make()) }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::dice::Dice;
+
+    /// The short way to one hand has to say what the long way says, or our practice players would become other people.
+    #[test]
+    fn one_hand_reads_as_it_does_among_all() {
+        let mut dice = Dice::new(1_320_360);
+        for n in 0..90 {
+            let mut used = 0;
+            let board: Vec<Card> = (0..3 + n % 3).map(|_| dice.card(&mut used)).collect();
+            let all = OnBoard::new(&board);
+            for (i, &h) in Starts::get().hands.iter().enumerate().filter(|(_, h)| used & mask(*h) == 0) {
+                let long = OneHand { place: all.place[i], draw: all.draw[i], kind: all.kind[i], amateur: all.amateur[i] };
+                assert_eq!(OneHand::on(h, &board), long);
+            }
+        }
     }
 }

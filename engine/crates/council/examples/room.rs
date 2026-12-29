@@ -450,7 +450,7 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
         "maker" => tables.crowd(crowd_seed),
         _ => panic!("see=truth or see=maker"),
     };
-    let weighing = Weighing { agree: true, margin: trial.margin, hedge, keep: 0.0, deals: trial.deals, allowed: trial.allowed, by_file: false, raises: trial.raises };
+    let weighing = Weighing { agree: true, margin: trial.margin, hedge, keep: 0.0, deals: trial.deals, allowed: trial.allowed, by_file: false, raises: trial.raises, judge: None };
     let plain = Arc::new(alone(Arc::clone(file)));
     let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), weighing, by_file: trial.by_file });
     let agent = Agent::new(words, move || {
@@ -601,7 +601,7 @@ fn paged(page: &ledger::Page, whose: &str, at: &State, us: usize, prices: &[f64]
     };
     let live = (0..6).filter(|&p| p != us && !at.is_folded(p)).count();
     let mut text = format!(
-        "D,{whose},{},{},{live},{},{},{},{},{},{},{:.3},{:.3},{draw},{},{:.3}",
+        "D,{whose},{},{},{live},{},{},{},{},{},{},{:.3},{:.3},{draw},{},{:.6}",
         page.at, at.street().index(), at.pot(), at.max_bet(), at.bets()[us], at.stacks()[us], word(page.home), word(page.chosen),
         page.bold.map_or(-1, |x| x as i32), page.paid, last(at, us) as u8, beats
     );

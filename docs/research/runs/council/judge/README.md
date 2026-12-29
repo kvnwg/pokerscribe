@@ -1,6 +1,6 @@
 # A learned judge for the council ($0)
 
-**Status, 29 December 2026, 18:33 UTC: the log stands, the lab file is in training, no counted hand yet.** Nothing here adopts anything. Our best bot plays on as it is.
+**Status, 29 December 2026, 19:45 UTC: the log and the engine's word stand, the fitting data is being played since 19:33.** Nothing here adopts anything. Our best bot plays on as it is.
 
 **Like you're five.** Our robot asks four advisers what a move would win. Today it only moves if all four say yes. A braver robot takes their average. The average is right when the advisers know people like this one, and wrong when they don't. So we write down thousands of times what each adviser said and what was really true. From that we learn how far to believe them.
 
@@ -13,7 +13,7 @@
    - of every player still in: hands seen, how surely unlike us, what is in the account, how many bits better than our file each kind has foretold them;
    - **surprise** (`src/surprise.rs`): bits a kind lost above what it expected to lose itself. It is 0 on average for a model that is right. Moves and hands that were turned up are counted apart;
    - **the true worth** of the candidate against the very players: 240 deals of the hands they would hold there, and beside it the usual price (60 play-outs with the cards they really held).
-2. **The data.** Lab file: today's tree (`six-mwi`), 60 card groups, 128 hands a deal, 30.76 million rounds, about an hour of the fast trainer on 4 cores (`../planner/weak.sh`'s recipe, seed 1,320,301).
+2. **The data.** Lab file: today's tree (`six-mwi`), 60 card groups, 128 hands a deal, 35.6 million rounds, 70 minutes of the fast trainer on 4 cores (`../planner/weak.sh`'s recipe, seed 1,320,301).
    Seven kinds of table, each without the related kind of model:
 
    | Table | G | T | D | R | formula | amateur | learned |
@@ -39,6 +39,15 @@
 - **It holds what the council decides by:** from a page alone, the council's own rule makes the council's very move, at every page of those councils. `log.py rules` checks the same on every log it reads.
 - **Less luck:** on 8 practice sessions (made-up file, never counted) the true worth on 240 deals had half to a third of the usual price's error.
 - **A log costs time:** a move takes about twice as long. Nothing that sits an exam has it: the word is no part of an agent's name.
+
+- **Our own practice players act three times faster** since 19:33 UTC (`OneHand` in `src/cards.rs`: one hand's place on a board without sorting out all the others). All 1,003 lines that both programs wrote on practice cards are the same, and a test compares the two ways on 90 boards. The data that had begun at 19:21 was thrown away unread and played again.
+- **On the first counted part** (G, 40 sessions) the average's own moves come out of the log at every one of 16,021 decisions.
+
+**The unit.** `room` prints bb/100 as it is: it multiplies by `100 / big blind / hands` (`examples/room.rs`, `scale`), and my own sum from the log gives the same figure (+110.1 against `room`'s +110.07). My brief says that it prints big blinds of a whole session, to be divided by 3. **Nothing on this page is divided.**
+
+## The engine's word: `judge=FILE`
+
+Off unless asked for, and never in an exam (`NOT_IN_AN_EXAM`). FILE holds a `name: number` line for each number (`src/judge.rs`). With `judge=FILE` alone the judge decides in every open hand. With `bold=PAYS:FROM:judge` it decides in the braver hands only. `tests/judge.rs` shows that a judge whose numbers repeat the average plays every move as the average does, in both places, and `tests/paper.rs` that the council on paper is the one at the table.
 
 ## Seeds (`council-judge` in `seeds.json`)
 

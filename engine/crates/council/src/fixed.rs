@@ -10,9 +10,10 @@ use std::time::{Duration, Instant};
 
 use nlhe::{Action, Card, Config, Deal, State};
 
-use crate::cards::{mask, OnBoard, Starts, HANDS};
+use crate::cards::{mask, OnBoard, Starts, HANDS, NO_DRAW};
 use crate::deals::{dealt, Dealt, Ours, Round, Way};
 use crate::dice::{mix, Dice};
+use crate::judge::{About, Judge, Opinion, Sort};
 use crate::models::{Boards, Drawer, Model};
 use crate::people::Moods;
 use crate::playout::{lost, PLANS};
@@ -437,6 +438,9 @@ pub struct Weighing {
     /// After the flop, a raise with a good hand (not a weak one by [`Allowed::weak`]) where the file calls: the average over the kinds decides, as without
     /// [`Weighing::agree`], still [`Weighing::margin`] off. Every other move as [`Weighing::agree`] has it.
     pub raises: bool,
+    /// A learned judge says what a move that gets through the average's first look is expected to gain, instead of the average, and what it is told about the
+    /// spot. Not with [`Weighing::agree`].
+    pub judge: Option<(Judge, About)>,
 }
 
 impl Weighing {
@@ -446,7 +450,7 @@ impl Weighing {
     }
 
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false }
+        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false, judge: None }
     }
 }
 
@@ -492,6 +496,22 @@ impl Allowed {
         let at = Starts::get().at(hand);
         let beats = || place.map_or(1.0 - Starts::get().place[at], |x| x.place[at] as f64);
         matches!(a, Action::RaiseTo(_)) && !matches!(home, Action::RaiseTo(_)) && beats() < self.weak
+    }
+
+    /// What move `a` is beside the file's, for a judge.
+    fn sort(&self, hand: [Card; 2], place: Option<&OnBoard>, home: Action, a: Action) -> Sort {
+        match (home, a) {
+            (_, Action::Fold) => Sort::Fold,
+            (Action::RaiseTo(from), Action::RaiseTo(to)) => if to > from { Sort::Bigger } else { Sort::Smaller },
+            (_, Action::RaiseTo(_)) if !self.bluff(hand, place, home, a) => Sort::Raise,
+            (_, Action::RaiseTo(_)) => {
+                let at = Starts::get().at(hand);
+                // On the river a draw is worth nothing, and [`OnBoard::draw`] knows it.
+                if place.is_some_and(|x| x.draw[at] != NO_DRAW) { Sort::BluffWithDraw } else { Sort::Bluff }
+            }
+            (Action::RaiseTo(_), _) => Sort::Quiet,
+            _ => Sort::Call,
+        }
     }
 
     /// Whether move `a` isn't even tried with `hand`, where the file makes `home`.
@@ -651,14 +671,15 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
-    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file, raises } = weighing;
+    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file, raises, judge } = weighing;
+    assert!(judge.is_none() || !agree, "a judge decides instead of all kinds together");
     let raises = raises && agree && !s.board().is_empty();
     let times = |n: usize| (n as f64 * deals).round() as usize;
     let looks = [times(FIRST), times(SECOND)];
     let mut all = moves(s);
     let tried = all.len();
     let mut races: Vec<Vec<Race>> = vec![];
-    let place = allowed.place(s.board(), raises);
+    let place = allowed.place(s.board(), raises || judge.is_some());
     for x in asked {
         let mut race = |home: &Action| {
             let known = all.iter().position(|a| a == home);
@@ -770,6 +791,11 @@ pub fn judge_by<'a>(
                         }
                         return counted[hand] && worst > 0.0;
                     }
+                    // The judge is asked when all is known, the move's worth among copies too.
+                    if judge.is_some() && !first {
+                        *least = f64::MAX;
+                        return counted[hand];
+                    }
                     // What every kind lets through stays in, so that no raise of today's council is lost.
                     let wanted = agree && first && gains.clone().all(|(_, (mean, se))| mean + 1.5 * se > 0.0);
                     let (sum, squares) = gains.fold((0.0, 0.0), |(sum, squares), (share, (mean, se))| (sum + share * mean, squares + (share * se).powi(2)));
@@ -787,7 +813,7 @@ pub fn judge_by<'a>(
     let mut open: Vec<bool> = played.iter().map(|x| !x.is_empty()).collect();
     // What each move brings against copies of our file, all deals together.
     let mut safe = vec![0i64; count * all.len()];
-    if hedge > 0.0 && open.contains(&true) {
+    if (hedge > 0.0 || judge.is_some()) && open.contains(&true) {
         let copies = others.copies(followed, file);
         let deal = |seed| dealt(s, &others.live, seed, |k, _: &mut Dice| (None, &copies[k]));
         let mut stream = Stream { deals: vec![], seed: mix(seed, 0x57A0), deal, clock, most: MOST };
@@ -812,6 +838,22 @@ pub fn judge_by<'a>(
         let of_race = |r: &Race| {
             let mut best = (0.0, r.home);
             for &(a, least) in r.others.iter().filter(|_| open[hand]) {
+                let least = match &judge {
+                    None => least,
+                    Some((judge, about)) => {
+                        let chips = s.big_blind() as f64;
+                        let said = kinds.iter().zip(order).map(|((_, _, results), &kind)| {
+                            let (gain, error) = results.gain(hand, a, r.home);
+                            (kind, gain / chips, error / chips)
+                        });
+                        let sort = allowed.sort(hands[hand], place.as_ref(), all[r.home], all[a]);
+                        let copies = (value(a) - value(r.home)) / chips;
+                        chips * judge.expects(&Opinion { sort, kinds: &said.collect::<Vec<_>>(), copies, about })
+                    }
+                };
+                if least <= 0.0 {
+                    continue;
+                }
                 let worth = (1.0 - hedge) * least + hedge * (value(a) - value(r.home));
                 if worth > best.0 {
                     best = (worth, a);

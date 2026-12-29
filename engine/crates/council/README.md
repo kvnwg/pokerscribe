@@ -141,6 +141,8 @@ The numbers of `shy=` (above) are counted and asked for by `examples/big.rs`. `d
 **Every candidate, not only the chosen one:** `log=on` with `room --log FILE` writes down every candidate move at every open decision (`src/ledger.rs`): what each kind says of it in both looks, its worth among copies,
 what is known of the players, how surprised each kind is by them (`src/surprise.rs`), and its true price. It changes no move. `docs/research/runs/council/judge/log.py` reads it, `README.md` there has what it is for.
 
+**A learned judge:** `judge=FILE` (`src/judge.rs`) weighs what the kinds say by a small file of numbers instead of "all agree" or the average, in every open hand, or with `bold=PAYS:FROM:judge` in the braver hands only. Off unless asked for, never in an exam (`docs/research/runs/council/judge/README.md`).
+
 **What the players of kind W are like**, `--example wrong`: how many hands each plays, raises, folds and shows among practice players, and what it wins.
 
 **What players give away**, `--example gifts`: somebody sits down with five copies of our file, and every move is priced against the file's own,

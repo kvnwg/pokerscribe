@@ -62,6 +62,14 @@ fn the_council_on_paper_makes_every_move_of_the_one_at_the_table() {
         let x = compared(&format!("{PLAIN}{words}"), 4);
         assert_eq!(x.other_without > 0, needs, "{words}: {x:?}");
     }
+    // A judge that hears the kinds' surprise: how the player has fooled them is on paper too.
+    let file = std::env::temp_dir().join(format!("judge-on-paper-{}.txt", std::process::id()));
+    let sorts = ["bluff", "bluff with a draw", "raise", "fold", "call", "quiet", "bigger", "smaller"];
+    let zero: String = sorts.iter().map(|x| format!("{x}: mean: 0\n{x}: pot: 0\n")).collect();
+    let heard = "mean: 1.5\nleast: 0\nerror: -1\ncopies: 0\nodd: -5\nodd hands: -1\nfitting: 5\nfitting hands: 1\nbefore the flop: 0\nriver: 0\nseveral: 0\nmargin: 0\n";
+    std::fs::write(&file, format!("{heard}{zero}")).expect("a place for files");
+    let x = compared(&format!("{PLAIN}&judge={}", file.display()), 4);
+    assert!(x.other_without > 0, "without the surprise it is another judge: {x:?}");
     // The hand's move drawn by the salt.
     compared("salt=9&agree=off&pull=1:1:0.03&fitted=6", 3);
 }

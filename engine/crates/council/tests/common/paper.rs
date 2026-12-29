@@ -27,7 +27,8 @@ pub struct Compared {
 
 /// The lines without what a trial adds, as notes: what was on paper before 25 December 2026.
 fn without(line: &str, council: &Council) -> Notes {
-    Notes::of_line(line.split(" fitted=").next().and_then(|x| x.split(" past=").next()).expect("a line"), council.library()).expect("notes")
+    let line = [" fitted=", " past=", " surprised="].iter().fold(line, |x, added| x.split(added).next().expect("a line"));
+    Notes::of_line(line, council.library()).expect("notes")
 }
 
 /// Five of `council` with `weak`, on 10,000 chips and blinds of 50 and 100. `after`: compared is the hand after so many.
