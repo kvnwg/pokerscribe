@@ -43,3 +43,7 @@ All with `salt=1&home=seat&` in front, the same cards for all of them, and our p
 - **If there is a loss,** I look for the smallest repair and measure it on the same cards, and then once on fresh ones. The two candidates of the manager: a surer line (or shown gifts) for the large credit, and strong ones played as our own file (`guests=`, `../mixed/README.md`). The rule for the repair is written down before its first hand.
 
 **What this can't say.** The strangers are lab files with half an hour of training. They are weaker than a real strong player, make more mistakes that the book counts as gifts, and may be easier to tell from us. Two strangers are two opinions.
+
+## Found on the way
+
+**A test fails since 845971426, and I left it alone.** That commit lets an agent's name ask for fitted models (`pull=` in `WEIGHED`, `engine/crates/council/src/agent.rs`), and its own new test wants that (`tests/copies.rs`). The older test `the_versions_after_the_next` (`engine/crates/council/tests/after_next.rs`, last line) says that no name may. Both can't hold. It fails the same way at the manager's newest commit, aa9dbe4e, by its text (I ran it on this branch only). If `pull=` in a name is meant, that last line has to say so; it stays out of the exam either way (`NOT_IN_AN_EXAM`).
