@@ -53,6 +53,25 @@ def sure(paths):
     return all
 
 
+# How sure the notes were before the hand of the least sure player still in: log odds. The gate is 2.94 (95%).
+BANDS = [("under the gate", -1e9), ("95 to 99%", math.log(19)), ("99 to 99.9%", math.log(99)), ("99.9 to 99.99%", math.log(999)), ("surer", math.log(9999))]
+
+
+def bands(paths):
+    """{arm: {band: {(table, session): bb}}} and how many moves, of the changed moves that say how sure we were."""
+    bb, count = defaultdict(lambda: defaultdict(lambda: defaultdict(float))), defaultdict(lambda: defaultdict(int))
+    for path in sorted(paths):
+        text, table = open(path).read().splitlines(), os.path.basename(path)[:-10].rsplit("-", 2)[1]
+        arms = {x.split(" ", 2)[1]: name(x.split(" ", 2)[2]) for x in text if x.startswith("#")}
+        for m in csv.DictReader([x for x in text if not x.startswith("#")]):
+            if "sure" not in m:
+                break
+            band = [w for w, line in BANDS if float(m["sure"]) >= line][-1]
+            bb[arms[m["arm"]]][band][(table, int(m["session"]))] += float(m["bb"])
+            count[arms[m["arm"]]][band] += 1
+    return bb, count
+
+
 def main(folder, old=None):
     parts = {part: read(glob.glob(os.path.join(folder, f"{part}-*.csv")), defaultdict(lambda: defaultdict(dict))) for part in ("a1", "a2", "b", "c")}
     if old and parts["b"]:
@@ -90,6 +109,10 @@ def main(folder, old=None):
                 m, e = together(of(lambda s: s[a]["priced"] / 3))
                 late, by = together(of(lambda s: s[a]["priced_3"] / 2))
                 print(f"RULE   {a:26} " + ("A LOSS" if -m - e > 0.3 else "a trend down" if late + 2 * by < 0 else "no loss shown") + (f"; the exam's -0.75 holds" if m - 1.96 * e > -0.75 else f"; the exam's -0.75 isn't shown to hold") + f" ({m - 1.96 * e:+.2f})")
+        bb, count = bands(glob.glob(os.path.join(folder, f"{part}-*.moves.csv")))
+        for a in sorted(bb):
+            cells = [f"{w} {count[a][w]} moves {show(together([[bb[a][w].get((k, s), 0.0) / 3 for s in rows[k]] for k in kinds]))}" for w, _ in BANDS if count[a][w]]
+            print(f"sure   {a:26} " + "; ".join(cells))
         got = sure(glob.glob(os.path.join(folder, f"{part}-*.sure.csv")))
         for a in sorted(got):
             t = got[a]
