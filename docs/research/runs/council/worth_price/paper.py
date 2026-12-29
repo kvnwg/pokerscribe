@@ -8,6 +8,7 @@
     python3 paper.py after ROWS LOGS        after the fact: each kind of move by the average, only where all agree, or never
     python3 paper.py bounds ROWS LOGS       what stood in the way: what a lower price can bring at all, and prices without an error
     python3 paper.py played ROWS LOGS       the paper beside today's best form really played
+    python3 paper.py alone ROWS LOGS        ALONE.md: no account at all; the forms that nothing else beats on both sides, and what is left if a table or a strike is left out
 
 ROWS: the folder W of `run.sh`. LOGS: the packed logs of the judge (`../judge/`), TABLE-average-0.npz and TABLE-agree-0.npz. One standard error after the ±.
 """
@@ -26,6 +27,7 @@ import pays as P  # noqa: E402
 
 TABLES = ["G", "T", "D", "R", "formula", "amateur", "learned"]
 STRIKES = [("trap6", "small1"), ("trap6", "gives6"), ("trap-half", "gives6"), ("fcpa6", "small1")]
+MORE = [("trap-all", "small1")]     # only in ALONE.md: also plays its best before the flop
 FOLD, QUIET, CALL, BLUFF, VALUE, SIZE = range(6)
 KINDS = ["fold", "check or call for a bet", "call for a fold", "extra bluff", "extra value bet", "another size"]
 STREETS = ["before the flop", "flop", "turn", "river"]
@@ -253,8 +255,8 @@ def price(strikes, form, slots, bills=None, errors=2):
     return max(1, int(np.ceil(worst / 5 * 100 - 1e-9))) / 100
 
 
-def strikes_of(rows):
-    return [Strike(who, notes, rows) for who, notes in STRIKES]
+def strikes_of(rows, which=None):
+    return [Strike(who, notes, rows) for who, notes in which or STRIKES]
 
 
 def told(x, digits=2):
@@ -423,13 +425,83 @@ def played(rows, logs):
         print(f"{t}: paper {J.told(on_paper)}, played {J.told(really)}, paper less played {J.told(d)}")
 
 
+# ALONE.md: one of ours alone, every hand open. (order: fold, check or call for a bet, call for a fold, extra bluff, extra value bet, another size)
+KNOWN = [("agreed as it is", "aaacaa"), ("calls off", "aa-caa"), ("bluffs off", "aaa-aa"), ("both off", "aa--aa"), ("calls if all agree, bluffs off", "aac-aa"), ("calls and bluffs if all agree", "aaccaa"), ("average", "aaaaaa"), ("today's careful way", "cccccc")]
+
+
+def edge(wins, takes):
+    """The forms that no other one beats on both sides, dearest first."""
+    out, best = [], -np.inf
+    for k in np.lexsort((-wins, takes)):
+        if wins[k] > best + 1e-9:
+            out.append(k)
+            best = wins[k]
+    return out[::-1]
+
+
+def alone(rows, logs):
+    """No accounts: a form gets all that its moves win, and the worst strike takes all that they give. Take: a fifth of the bill at five open councils."""
+    strikes, weak = [s for s in strikes_of(rows, STRIKES + MORE) if len(s.slots) == SLOTS], [Weak(t, logs, rows) for t in TABLES]
+    forms = list(dict.fromkeys([*(tuple(f) for _, f in KNOWN), *itertools.product("ac-", repeat=6), *FORMS]))
+    less, many, exam = behind(strikes), range(len(TABLES)), [TABLES.index(t) for t in ("formula", "amateur", "learned")]
+    wins, bills = {}, {}
+    for f in forms:
+        wins[f] = [w.wins((x, x), None) for w, x in zip(weak, (w.worth(f) for w in weak))]
+        bills[f] = [(s.bill(f) + b) * 100 / 5 for s, b in zip(strikes, less)]
+    W = np.array([[x.mean() for x in wins[f]] for f in forms])
+    B = np.array([[x.mean() for x in bills[f]] for f in forms])
+    start = tuple("aaacaa")
+    zero = [np.zeros_like(x) for x in wins[start]]
+
+    def line(label, f):
+        k, i = forms.index(f), int(np.argmax(B[forms.index(f)]))
+        gain, err, _ = paired(wins[f], zero)
+        lost, lost_err, _ = paired(wins[f], wins[start])
+        three = paired([wins[f][t] for t in exam], [zero[t] for t in exam])
+        here = int(np.argmax(B[forms.index(start)]))
+        saved = bills[f][here] - bills[start][here]
+        print(f"{label:40} {gain:+5.1f} ± {err:3.1f}  {three[0]:+5.1f} ± {three[1]:3.1f} | {B[k, i]:+5.1f} ± {error(bills[f][i]):3.1f} {strikes[i].who:9} | {lost:+5.1f} ± {lost_err:3.1f}  {saved.mean():+5.1f} ± {error(saved):3.1f} | "
+              f"{gain / W[forms.index(start)].mean() * 100:4.0f}% {B[k, i] / B[forms.index(start)].max() * 100:4.0f}% | {' '.join('%+5.1f' % x for x in B[k])} | {' '.join('%+4.0f' % x for x in W[k])}")
+
+    short = lambda f: "".join(f) if len(f) == 6 else name(f)
+    print("bb/100. strikes: " + ", ".join(f"{s.who} after {s.notes}" for s in strikes) + f"; {len(forms)} forms")
+    print("letters: fold, check or call for a bet, call for a fold, extra bluff, extra value bet, another size; a the average, c only if all agree, - never")
+    head = f"{'':40} wins, seven   exam's three | worst strike            | less agreed: wins, takes    | wins takes of agreed's | by strike | by table {' '.join(TABLES)}"
+    print(head)
+    for label, f in KNOWN:
+        line(f"{f} {label}", tuple(f))
+    on = edge(W.mean(1), B.max(1))
+    print(f"\nthe edge: {len(on)} forms")
+    for k in on:
+        line(short(forms[k]), forms[k])
+    print("\nthe edge of the 729 by kind of move alone")
+    six = [k for k, f in enumerate(forms) if len(f) == 6]
+    for k in edge(W[six].mean(1), B[six].max(1)):
+        line(short(forms[six[k]]), forms[six[k]])
+    # How much survives: the choice at each allowance is made without the table (or the strike), and read there.
+    top, full = B[forms.index(start)].max(), W[forms.index(start)].mean()
+    print("\nthe most that may be taken, as a part of agreed's: the best form with everything in view; chosen without the table and read at it; chosen without the strike: the worst taking of the strike left out")
+    for part in (0.75, 0.6, 0.5, 0.4, 0.3, 0.2):
+        allowed = B.max(1) <= part * top
+        best = max(np.flatnonzero(allowed), key=lambda k: W[k].mean())
+        chosen = [max(np.flatnonzero(allowed), key=lambda k: W[k, [u for u in many if u != t]].mean()) for t in many]
+        out = [wins[forms[k]][t] for t, k in enumerate(chosen)]
+        gain, err, _ = paired(out, zero)
+        over = []
+        for j in range(len(strikes)):
+            others = [i for i in range(len(strikes)) if i != j]
+            k = max(np.flatnonzero(B[:, others].max(1) <= part * B[forms.index(start), others].max()), key=lambda k: W[k].mean())
+            over.append(f"{strikes[j].who}/{strikes[j].notes} {short(forms[k])} {B[k, j]:+.1f} ({B[k, j] / B[forms.index(start), j] * 100:.0f}%), wins {W[k].mean():+.1f}")
+        print(f"{part:.0%} ({part * top:4.1f}): {short(forms[best])} {W[best].mean():+.1f} ({W[best].mean() / full:.0%}); without the table {gain:+.1f} ± {err:.1f} ({gain / full:.0%}) [{' '.join(sorted({short(forms[k]) for k in chosen}))}]\n      " + "\n      ".join(over))
+
+
 def main():
     what, *rest = sys.argv[1:]
     if what == "choose":
         for slot, (s, h) in enumerate(choose(rest[0], int(rest[1]))):
             print(slot, s, h)
     else:
-        {"check": check, "sides": sides, "paper": paper, "after": after, "bounds": bounds, "played": played}[what](*rest)
+        {"check": check, "sides": sides, "paper": paper, "after": after, "bounds": bounds, "played": played, "alone": alone}[what](*rest)
 
 
 if __name__ == "__main__":
