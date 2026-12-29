@@ -10,6 +10,7 @@
 //! - [`notes`] remembers how each player of a session has played (a switch).
 //! - [`account`] counts what each player has given away in hands with shown cards (a switch, off).
 //! - [`population`]: the same models as weak players at the trainer's practice table.
+//! - [`ledger`] writes down what every kind says of every candidate, for measurements; [`judge`] is a learned judge of it, and [`surprise`] tells it which kind fits (switches, off).
 //! - [`second`] is a second file for hands against players who are surely unlike us (a switch, off).
 //! - [`gaps`]: what it does where the file under it has no stored answer (the outside bot's; ours always has one).
 //! - [`agent`] seats it at a table, by the name `council:FILE`; [`strategy`] lets an attacker read it, [`seated`] exactly as it plays in its chair.
@@ -28,7 +29,9 @@ pub mod fitted;
 pub mod fixed;
 pub mod gaps;
 pub mod invented;
+pub mod judge;
 pub mod learned;
+pub mod ledger;
 pub mod models;
 pub mod notes;
 pub mod people;
@@ -42,6 +45,7 @@ pub mod second;
 pub mod shy;
 pub mod spot;
 pub mod strategy;
+pub mod surprise;
 pub mod unlike;
 pub mod wrong;
 
