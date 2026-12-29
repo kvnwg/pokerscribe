@@ -1,6 +1,6 @@
 # The braver council on the real file: one rented job
 
-**Status: 29 December 2026, 20:45 UTC: ready to launch, not launched.** An idea test inside the standing limits ($5 and three hours). Nothing here adopts anything, changes a gate, or says how safe is safe enough.
+**Status: played on 29 December 2026, 1 hour 18 minutes, $1.98. The answers: `RESULTS.md`.** This page is the plan as it was launched. Nothing here adopts anything, changes a gate, or says how safe is safe enough.
 
 **Like you're five.** Two helpers are testing whether our robot may dare more against weak players: does it win, and can a clever cheat use it? They play with a small practice copy of the robot on slow computers. This job asks the same two questions with the real robot on one big rented computer, for about two and a half hours. It also asks a third one: does it help if every stranger gets more trust at the start?
 
