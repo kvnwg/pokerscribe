@@ -184,7 +184,7 @@ impl Live {
             [whole.is_some(), self.council.second_against(6, me as usize, &known)[0].is_some(), bold]
         };
         let open: [[bool; 3]; 5] = std::array::from_fn(|k| is_open(k as u32 + 1));
-        let accounts: Vec<f64> = councils.values().map(|x| x[&0].left(self.council.times(self.few))).collect();
+        let accounts: Vec<f64> = councils.values().map(|x| self.council.left(&x[&0], self.few)).collect();
         let account = if accounts.is_empty() { self.credit } else { accounts.iter().sum::<f64>() / accounts.len() as f64 };
         let count = open.iter().filter(|x| x[0] || x[1]).count();
         // The price of a hand is the plain one times a number that hangs on the count alone.

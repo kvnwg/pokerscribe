@@ -167,7 +167,7 @@ impl Bold {
 
 /// Another way of weighing the kinds' words, for a trial. A council gets it from [`Council::on_trial`], as in `examples/room.rs`. What it
 /// measured: `docs/research/runs/council/room/README.md`. An agent's name may ask for [`Trial::agree`], [`Trial::allowed`],
-/// [`Trial::debts`], [`Trial::now`], [`Trial::own`], [`Trial::shy`], [`Trial::by_file`], [`Trial::raises`], [`Trial::bold`] and [`Trial::moves`] only ([`Named::trial`]): they may become the next version (`docs/research/runs/council/next_version/PLAN.md`).
+/// [`Trial::debts`], [`Trial::now`], [`Trial::lent`], [`Trial::own`], [`Trial::shy`], [`Trial::by_file`], [`Trial::raises`], [`Trial::bold`] and [`Trial::moves`] only ([`Named::trial`]): they may become the next version (`docs/research/runs/council/next_version/PLAN.md`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Trial {
     /// [`Weighing::agree`], [`Weighing::margin`], [`Weighing::deals`].
@@ -203,6 +203,10 @@ pub struct Trial {
     /// a hand is dear while the others at the table may be copies of us, and cheap once we know that we sit there alone, so the credit can be a large one
     /// (`docs/research/runs/council/alone/README.md`).
     pub copies: f64,
+    /// With `now`: of the credit, a council uses only one part of the number of councils that may be there to this power, as far as we know now, and all of it once we
+    /// surely sit alone. 0: always all of it, as in every named council. Somebody who comes back again and again under new names lives on the credit alone
+    /// (`docs/research/runs/council/alone/BREAK_IT.md`).
+    pub lent: f64,
     /// With `now`: once everybody else is surely no council, a player's own account need only cover this part of what is used on them, and the rest may come
     /// from what the others at the table gave and we haven't used. `None`: everybody pays alone.
     pub own: Option<f64>,
@@ -257,7 +261,7 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
-    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off`,
+    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off`,
     /// `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `plans=simple|file|file-before`, `raises=agree|average`, `bold=PAYS:FROM:WAY+...` ([`Bold`]), and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest) = (Trial::default(), vec![]);
@@ -276,6 +280,7 @@ impl Trial {
                 Some(("counts", "then")) => trial.now = false,
                 Some(("counts", _)) => return Err(wrong()),
                 Some(("copies", x)) => trial.copies = x.parse().ok().filter(|m| (1.0..=4.0).contains(m)).ok_or_else(wrong)?,
+                Some(("lent", x)) => trial.lent = x.parse().ok().filter(|m| (0.0..=4.0).contains(m)).ok_or_else(wrong)?,
                 Some(("own", x)) => trial.own = Some(x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?),
                 Some(("moves", x)) => trial.moves = on(x)?,
                 Some(("plans", "file")) => trial.by_file = ByFile::Always,
@@ -324,7 +329,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, own: None, shy: None, diary: 0.0, moves: true, by_file: ByFile::Never, raises: false, bold: [None; BOLD] }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, own: None, shy: None, diary: 0.0, moves: true, by_file: ByFile::Never, raises: false, bold: [None; BOLD] }
     }
 }
 
@@ -837,11 +842,21 @@ impl Council {
         if self.trial.copies == 1.0 { many as f64 } else { (many as f64).powf(self.trial.copies) }
     }
 
+    /// The part of the credit that a council keeps back if so many councils may be there ([`Trial::lent`]).
+    fn kept_back(&self, many: usize) -> f64 {
+        if self.trial.lent == 0.0 { 0.0 } else { self.options.credit * (1.0 - (many as f64).powf(-self.trial.lent)) }
+    }
+
+    /// What is left on a player's account, as far as we know now, if so many councils may share what the player gives.
+    pub fn left(&self, notes: &Notes, many: usize) -> f64 {
+        notes.left(self.times(many)) - self.kept_back(many)
+    }
+
     /// Whose account covers a hand, by the notes as they were when it started. The one place that knows what an account is.
     fn covered(&self, pays: f64, players: usize, us: usize, known: &Known<'_>) -> [bool; SEATS] {
-        let times = self.sharing(players, us, known).map(|many| self.times(many));
-        let left = |p: usize| known[p].map(|notes| notes.left(times[p]));
-        let mut covered: [bool; SEATS] = std::array::from_fn(|p| p != us && left(p).is_some_and(|x| x >= pays * times[p]));
+        let many = self.sharing(players, us, known);
+        let left = |p: usize| known[p].map(|notes| self.left(notes, many[p]));
+        let mut covered: [bool; SEATS] = std::array::from_fn(|p| p != us && left(p).is_some_and(|x| x >= pays * self.times(many[p])));
         let others = || (1..players).map(|k| (us + k) % players);
         let Some(own) = self.trial.own.filter(|_| others().all(|p| self.known_unlike_us(known[p], GATE))) else { return covered };
         // We are the only council here. What the table gave and we haven't used pays for those whose own account is empty: the fullest first, and
@@ -862,7 +877,7 @@ impl Council {
     /// The dearest of the braver ways ([`Trial::bold`]) that a player's account covers, with `many` councils sharing it: by its place in the list.
     fn boldest(&self, notes: Option<&Notes>, many: usize) -> Option<usize> {
         let times = self.times(many);
-        let left = notes?.left(times);
+        let left = self.left(notes?, many);
         self.trial.bold.iter().rposition(|x| x.is_some_and(|x| left >= (x.pays + x.from) * times))
     }
 
@@ -1139,7 +1154,7 @@ impl Player for Seated {
                         // The price once, whichever file it was for: what it counts is settled at every look.
                         let whole = self.council.times(many[seat]);
                         let times = own.filter(|_| many[seat] == 1).unwrap_or(whole);
-                        notes.settle_apart(costs[seat] / whole, gave, times, debts);
+                        notes.settle_lent(costs[seat] / whole, gave, times, self.council.kept_back(many[seat]), debts);
                     } else if debts { notes.settle_with_debts(costs[seat], gave) } else { notes.settle(costs[seat], gave) }
                     booked += gave;
                 }
@@ -1261,7 +1276,7 @@ pub struct Named<'a> {
 }
 
 /// The words of a [`Trial`] that an agent's name may hold.
-const WEIGHED: [&str; 15] = ["agree", "bluffs", "folds", "calls", "weak", "debts", "counts", "copies", "own", "shy", "moves", "plans", "raises", "bold", "pull"];
+const WEIGHED: [&str; 16] = ["agree", "bluffs", "folds", "calls", "weak", "debts", "counts", "copies", "lent", "own", "shy", "moves", "plans", "raises", "bold", "pull"];
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
@@ -1279,6 +1294,7 @@ impl<'a> Named<'a> {
     /// `calls=off`, `weak=X`, what it leaves out ([`Allowed`]); `debts=on`, an account that may go below 0 ([`Trial::debts`]);
     /// `counts=now`, what was used counts by who can still be a council ([`Trial::now`]), and with it `own=X` from 0 to 1 ([`Trial::own`]);
     /// `copies=X` from 1 to 4, a price that grows faster with the number of councils that there may be ([`Trial::copies`]);
+    /// `lent=X` from 0 to 4 with `counts=now`, a credit that shrinks with that number ([`Trial::lent`]);
     /// `pull=BEFORE:AFTER:FLOOR`, models that are corrected towards what a player did ([`Trial::pull`]);
     /// `shy=...`, models that fold to big bets more often than they say ([`Trial::shy`]); `plans=file`, our own file as a fifth way to play on when a move is
     /// tried out, and `plans=file-before`, the same at our decisions before the flop only ([`Trial::by_file`]);
@@ -1403,6 +1419,9 @@ impl<'a> Named<'a> {
         }
         if named.trial.now && named.options.pays.is_none() {
             return Err("counts=now is for a council with an account: give it pays=X".into());
+        }
+        if named.trial.lent != 0.0 && !(named.trial.now && named.options.pays.is_some()) {
+            return Err("lent= is for a council with an account that counts by now: give it pays=X and counts=now".into());
         }
         if named.trial.copies != 1.0 && named.options.pays.is_none() {
             return Err("copies= is for a council with an account: give it pays=X".into());
