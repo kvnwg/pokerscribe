@@ -13719,6 +13719,16 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **`bold=0.19:1:agreed` less today's council, bb/100:** `amateur` -0.8 ± 4.4, `formula` +12.9 ± 4.3, `learned` +11.1 ± 4.3, together +7.7 ± 2.5. V2: -2.6 ± 4.6, +10.6 ± 4.7, +10.9 ± 4.6, together +6.3 ± 2.7.
 - The average of the four kinds at today's price, which isn't safe, is 25.6 ± 2.9 ahead. The price of safety is the largest thing left at weak tables.
 
+## 29 December 2026: the braver council on the real file ($1.98)
+
+**Page:** `docs/research/runs/council/bold/rented/RESULTS.md`. `five` without mend and thinking, on the rented 64-core machine, 1 hour 18 minutes until 21:59 UTC, launched from f1bb1e3f5, seeds of `bold-safety` and `bold-fielded`. Read once, by the rules of the two plans.
+
+- **Six forms, all four kinds of model seated, 400 sessions at each of five kinds, less today's council, bb/100:** `bold-fitted` +14.8 ± 0.9 and `bold-agreed` +10.3 ± 0.8 pass the screen. `bold-average` +9.7 ± 0.8, V2 +9.1 ± 0.8 and `average-0.24` +8.8 ± 0.8 aren't shown to stay above -2 at `amateur`.
+- **The price of 0.19 doesn't hold.** A new strike, `trap-all`, wins +1.031 ± 0.120 a hand from open `agreed` councils (price 0.26) and +0.364 ± 0.085 from today's (0.11, in use 0.06).
+- **The best plan of somebody who knows everything, on paper, with its upper bound:** against five of ours today's +13.6 (+22.3), `bold-agreed` +14.1 (+21.8), V2 +10.2 (+14.9). Against one alone among weak players +9.3 (+16.5), +20.0 (+30.4), +18.1 (+27.6). `bold-fitted` has no strike of its own yet.
+- **A larger credit** (80 sessions a kind): 30 blinds win +11.1 ± 1.6 more for `bold-agreed` and +11.6 ± 1.6 for V2, and give five of ours' attacker about 9 to 10 more. Alone it costs 2 to 4.
+- Nothing is adopted. The form and the safety are for the manager and the owner.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
