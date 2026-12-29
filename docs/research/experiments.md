@@ -13695,6 +13695,21 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **Beside the real Pluribus, an estimate and no result:** face to face -0.14 ± 1.29, among strong strangers +2.67 ± 1.35, at weak tables +16.30 ± 2.12.
 - This bot tied with today's best in the exam of the same morning, so about the same should hold for our best bot. It wasn't seated here.
 
+## 29 December 2026: fresh eyes: with only some weak players at the table the council keeps a fifth of its win ($0)
+
+**Pages:** `docs/research/runs/fresh_eyes/README.md`, `MIXED.md`. A helper that hadn't worked on the project read it from the outside and played one small look: 300 tables with five weak players (the folk's open people), 400 with two and 400 with one, the others copies of one strange file, small lab files.
+
+- **Today's council less the plain file, bb/100 in chips:** +20.3 ± 2.3 with five weak players, +4.5 ± 1.0 with two, +1.9 ± 0.8 with one. It keeps 0.22 ± 0.05 and 0.09 ± 0.04; by their number it would be 0.40 and 0.20. The likely reason: one strong player who is still in shuts it.
+- Every exam of ours seats five weak players of one kind. A worker of its own now looks for a safe way to act with a strong player in the pot (`claude/mixed-pots-1`).
+- V2 less today's council with five weak ones: +1.4 ± 3.4, less than the +8 to +10 of the older tests. The sealed people decide, once.
+
+## 29 December 2026: the braver council with all four kinds of model seated, the second look ($0)
+
+**Page:** `docs/research/runs/council/bold/README.md`, step 1. The real file `five`, 40 sessions of 300 hands a kind, priced, the first look's cards. Read at 20:21 UTC. It chooses nothing.
+
+- **`bold=0.19:1:agreed` less today's council, bb/100:** `amateur` -0.8 ± 4.4, `formula` +12.9 ± 4.3, `learned` +11.1 ± 4.3, together +7.7 ± 2.5. V2: -2.6 ± 4.6, +10.6 ± 4.7, +10.9 ± 4.6, together +6.3 ± 2.7.
+- The average of the four kinds at today's price, which isn't safe, is 25.6 ± 2.9 ahead. The price of safety is the largest thing left at weak tables.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
