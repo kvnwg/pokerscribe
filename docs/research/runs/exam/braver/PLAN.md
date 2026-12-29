@@ -1,6 +1,6 @@
 # The exam of our best bot with a braver council
 
-**Status: READY, only the council's words are missing (29 December 2026, 22:56 UTC). Nothing is launched, nothing counted is played.**
+**Status: READY, only the council's words are missing (29 December 2026, 22:55 UTC). Nothing is launched, nothing counted is played.**
 
 **Like you're five.** Our best bot has a small council of helpers that watches the other players. When somebody plays badly, the council tells the bot to take more from them. Today the council is careful. We have a braver one, which dares sooner and more. This exam lets both bots play the same cards and asks two things: does the braver one win clearly more from weak players, and does it stay as good as before against strong ones? Only the council's words are missing. Until they are set, the program refuses to play a hand that counts.
 
@@ -36,9 +36,9 @@ One small thing isn't exact, as in every exam before: in small pots that nobody 
 | Lead of | Hands | The ruler | Two counts | Plain chips | Ruler less two counts | Ruler less chips |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
 | the braver council (V2) over today's, at `formula` | 24,000 | +16.47 ± 4.63 (3.6 errors) | +17.30 ± 5.72 | +18.64 ± 8.52 | -0.83 ± 3.23 (0.3 errors) | -2.17 ± 6.58 (0.3 errors) |
-| `D`'s thinking over none, among strong files | 20,400 | +4.94 ± 2.09 (2.4 errors) | +6.95 ± 2.04 | +18.71 ± 8.54 | -2.01 ± 1.79 (1.1 errors) | -13.77 ± 8.35 (1.6 errors) |
+| `D`'s thinking over none, among strong files | 30,000 | +7.01 ± 1.87 (3.8 errors) | +8.00 ± 1.75 | +21.10 ± 6.58 | -0.99 ± 1.38 (0.7 errors) | -14.09 ± 6.68 (2.1 errors) |
 
-(V2 without the thinking; `D` with today's council in both bots. How often a changed move is played on was 60 to 300 times.) **The three ways of counting agree within 2 errors. The braver council's lead is clearly seen (3.6 errors). `D`'s is just short of clear (2.4), and is still being played on.** The lab files are rough and the samples small: the runs were ended by the clock, not by what they said. The exam asks the same question again of the real file, with 30,000 hands (`check-direct`): if the ruler doesn't see `D`'s thinking there with 2.5 errors, or is 3 errors off the two counts, the page says nothing.
+(V2 without the thinking; `D` with today's council in both bots. How often a changed move is played on was 60 to 300 times.) **Both leads are clearly seen, and the ruler is within 1 error of the two counts at both.** The widest gap in the table is 2.1 errors, at `D` beside the plain chips; the two counts stand as far from those chips as the ruler does, so it is the chips that were lucky there. The lab files are rough: the size of these leads says nothing about our real bot. The exam asks the same question again of the real file, with 30,000 hands (`check-direct`): if the ruler doesn't see `D`'s thinking there with 2.5 errors, or is 3 errors off the two counts, the page says nothing.
 
 **In the engine's own tests on small made-up games it is exact:** the chips of the ruler are those of the two bots' own sessions to the last digit. The priced lead of 2,178 ± 131 is 49 ± 93 from two separate counts. One chair is 715 ± 117 off there.
 
