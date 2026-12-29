@@ -17,7 +17,7 @@ SHELLS = [s for s in ("bash", "zsh") if shutil.which(s)]  # a Mac's Terminal has
 
 def the_line() -> str:
     with open(os.path.join(ROOT, "docs", "PLAY_OUR_BEST_BOT.md"), encoding="utf-8") as f:
-        found = re.findall(r"^cd ~/pokerscribe && .*after-big-tree-small\.bps.*$", f.read(), re.M)
+        found = re.findall(r"^cd ~/pokerscribe && .*small-one-tree-817750000\.bps.*$", f.read(), re.M)
     assert len(found) == 1
     return found[0]
 
@@ -25,21 +25,21 @@ def the_line() -> str:
 class Mac:
     def __init__(self, folder):
         self.home, self.store, self.programs = folder / "home", folder / "store", folder / "programs"
-        self.bot = self.home / "bots" / "big-tree"
+        self.bot = self.home / "bots" / "five"
         groups = self.home / "abstraction" / "k200"
-        settings = self.home / ".config" / "pokerscribe" / "cloud-after-2.env"
+        settings = self.home / ".config" / "pokerscribe" / "cloud-one-tree-1.env"
         for x in (groups, settings.parent, self.programs):
             x.mkdir(parents=True)
         for x in ("flop", "turn", "river"):
             (groups / f"{x}.abs").write_text(x)
         (self.home / "pokerscribe").symlink_to(ROOT)
-        with open(os.path.join(ROOT, "docs/research/runs/exam/after2/cloud-after-2.env.example"), encoding="utf-8") as f:
+        with open(os.path.join(ROOT, "docs/research/runs/next_tree/one_tree/cloud-one-tree-1.env.example"), encoding="utf-8") as f:
             text = f.read()
         for key, value in (("PROJECT", "lab-project"), ("BUCKET", "lab-bucket"), ("SERVICE_ACCOUNT", "lab@lab-project.iam.gserviceaccount.com")):
             text, n = re.subn(rf"(?m)^{key}=.*$", f"{key}={value}", text)
             assert n == 1
         settings.write_text(text)
-        there = self.store / "lab-bucket" / "runs" / "after-2" / "artifacts" / "after-big-tree-small.bps"
+        there = self.store / "lab-bucket" / "runs" / "one-tree-1" / "artifacts" / "small-one-tree-817750000.bps"
         there.parent.mkdir(parents=True)
         there.write_bytes(BOT)
         self.gcloud(f'exec "{sys.executable}" "{FAKE_GCLOUD}" "$@"')
@@ -85,19 +85,19 @@ def test_a_second_time_it_fetches_nothing(mac):
 def test_after_a_download_that_was_cut_off(mac):
     whole = (mac.programs / "gcloud").read_text().split("\n", 1)[1]
     # it writes a part, then the connection is gone
-    mac.gcloud(f'case "$2" in cp) for x; do :; done; printf part > "$x/after-big-tree-small.bps"; echo "connection lost" >&2; exit 1;; esac\n{whole}')
+    mac.gcloud(f'case "$2" in cp) for x; do :; done; printf part > "$x/small-one-tree-817750000.bps"; echo "connection lost" >&2; exit 1;; esac\n{whole}')
     assert not mac.does_it(mac.shell)
     assert not (mac.bot / "strategy.bps").exists()
     mac.gcloud(whole)
     # and what the last one leaves behind when the Terminal is closed in the middle of it
     (mac.bot / ".download").mkdir()
-    (mac.bot / ".download" / "after-big-tree-small.bps").write_text("part")
+    (mac.bot / ".download" / "small-one-tree-817750000.bps").write_text("part")
     assert mac.does_it(mac.shell)
     mac.has_it()
 
 
 def test_closed_between_the_download_and_the_new_name(mac):
     mac.bot.mkdir(parents=True)
-    (mac.bot / "after-big-tree-small.bps").write_bytes(BOT)
+    (mac.bot / "small-one-tree-817750000.bps").write_bytes(BOT)
     assert mac.does_it(mac.shell) and mac.fetched() == 0
     mac.has_it()
