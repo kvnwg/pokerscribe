@@ -25,10 +25,10 @@
 
 ## Launch (the manager, on the owner's Mac)
 
-**The commit is `COMMIT_HERE`.** The run is `bold-real`. Everything else stands in the kit's `LAUNCH.md`, with this job's names in it:
+**The commit is `f1bb1e3f5ab2cc4a1d53bd1342448d22fda36a0e`.** The run is `bold-real`. Everything else stands in the kit's `LAUNCH.md`, with this job's names in it:
 
 ```bash
-cd ~/pokerscribe && git -c gc.auto=0 -c maintenance.auto=false fetch origin claude/bold-rented-1 && git switch --detach COMMIT_HERE && git status --short
+cd ~/pokerscribe && git -c gc.auto=0 -c maintenance.auto=false fetch origin claude/bold-rented-1 && git switch --detach f1bb1e3f5ab2cc4a1d53bd1342448d22fda36a0e && git status --short
 python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/council/bold/rented commands      # steps 2 to 7; step 1 is the line above
 ```
 
