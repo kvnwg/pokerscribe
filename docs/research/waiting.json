@@ -128,6 +128,10 @@
   "owner-on-the-evening-runs": {
    "what": "The owner says yes to the three runs of the evening of 28 December: the exam ($10.00 at the most), the finer card test ($4.00) and the rematch ($4.50). Asked 28 December, 19:45 UTC",
    "happened": "2026-12-28"
+  },
+  "the-whole-new-bots-exam-read": {
+   "what": "The exam of the whole new bot (`four-flopturn` with council, thinking and guess) is read",
+   "happened": "2026-12-29"
   }
  },
  "items": [
@@ -336,21 +340,19 @@
    "name": "the-patch-for-four-flopturn",
    "worth": "big",
    "what": "The new file's own patch against very big raises, by part 8's maker and rule. For `five` it cut what a learner of a million hands wins from 115 ± 8 to 31 ± 13",
-   "figure": "about 5 hours on one machine, $0; read once, with everything played",
+   "figure": "the file isn't taken (29 December). Everything but the outside bot's question is played, and nothing is read",
    "where": "docs/research/runs/preflop_search/README.md",
-   "state": "running",
-   "waits_for": [],
-   "who": "the manager's own machine since 28 December, 11:25 UTC"
+   "state": "dropped",
+   "waits_for": []
   },
   {
    "name": "the-next-version",
    "worth": "big",
    "what": "The next version of our best bot in one exam: the file `four-flopturn` and the council's guess on the last card",
-   "figure": "the file passed its rented exam (+1.25 ± 0.12 among strong files) and missed the check for holes by a hair (5.06 of 5), so the owner has to say whether it goes on. The guess passed its test and its safety test (+0.24 ± 0.03 at five weak kinds, +0.13 ± 0.04 at the exam's three, nothing among strong files). On the rented 64-core machine by the lab job, about 6 hours, cap $10 (the owner's word of 28 December, 12:00 UTC). Neither side has its mend in it, as in `five`'s exam; the mend has its own test",
-   "where": "docs/research/runs/exam/thinker/FOUR.md",
-   "state": "running",
-   "waits_for": [],
-   "who": "the rented machine until 29 December, 04:49 UTC ($9.64), then the manager's own machine for the sessions that are missing, until about 13:10 UTC; one reading after that"
+   "figure": "read once on 29 December, 15:08 UTC: level with today's best bot, -0.01 ± 0.19 among strong files, +0.36 ± 0.22 among strangers, -0.02 ± 0.35 at the weak tables. The file alone wins +1.25 ± 0.12, but the thinking adds 0.8 less to it than to `five`. Not taken",
+   "where": "docs/research/runs/exam/thinker/RESULTS_FOUR.md",
+   "state": "done",
+   "waits_for": []
   },
   {
    "name": "the-rematch-with-the-yardstick",
@@ -366,11 +368,11 @@
    "name": "even-finer-cards",
    "worth": "big",
    "what": "Do still finer card groups on the turn, or on every street, win? The first question for the playbook after `four-flopturn`",
-   "figure": "at the lab's equal practice finer groups won 0.69 ± 0.09 among strangers. Six sets on the 8-core machine beside the exam, about 9.6 hours and $2.34, cap $4.00; about 0.46 among strangers is needed for a yes",
+   "figure": "at the lab's equal practice finer groups won 0.69 ± 0.09 among strangers. Six sets on the 8-core machine beside the exam, about 9.6 hours and $2.34, cap $4.00; about 0.46 among strangers is needed for a yes. Since the exam of 29 December a yes alone buys no training: first a small pair has to win with the thinking on",
    "where": "docs/research/runs/shared_tree/finer_still/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "the rented 8-core machine from 28 December, 22:17 UTC, until about 10:30 UTC"
+   "who": "the rented 8-core machine since 28 December, 22:17 UTC; its result is fetched as soon as the owner's Mac answers"
   },
   {
    "name": "cheaper-safety",

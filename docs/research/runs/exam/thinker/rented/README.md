@@ -4,6 +4,8 @@
 
 **Read this first: the check for holes failed by a hair** (5.06 more, 5 allowed; read on 28 December 2026, 19:43 UTC). So by the exam's own rule its page will say "don't adopt", whatever the tables show. All other figures are still played and shown: whether the whole bot beats today's best is what the $8.71 buys. The owner decides whether that is worth it.
 
+**It was launched on 28 December 2026, 22:26 UTC, after the owner's yes of 22:12 and 22:22 UTC,** and played until its cap at 04:49 UTC ($9.64). It can't be launched again: the yes in the plan ended at midnight UTC, and `lab.py` refuses the $10.00 since then. Three things came out otherwise than planned: a rented core is worth one of ours, not 1.6, so the last amateur table wasn't reached; and the last piece of `check-strong` needs the outside bot's file, so a free machine that plays the rest has to fetch it first (an hour).
+
 The commit is `b0f8a024ffc1346459f0fc3716ec062a0dd381e0`. The run is `exam-four`, its settings are `~/.config/pokerscribe/cloud-exam-four.env`, its folder at home is `~/exam-four`. Stop at anything unexpected.
 
 ```bash
@@ -19,7 +21,7 @@ cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job docs/res
 cd ~/pokerscribe && mkdir -p ~/exam-four && caffeinate -i python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-exam-four.env recover 2>&1 | tee -a ~/exam-four/recover.log
 ```
 
-Today's Spot price may go into the settings before step 4, and nothing else. After midnight UTC `ready` refuses. Names of the project, bucket and accounts never go into a reply, a file or the repo.
+Today's Spot price may go into the settings before step 4, and nothing else. When the yes in the plan has ended, `ready` refuses. Names of the project, bucket and accounts never go into a reply, a file or the repo.
 
 ## The first hour: is it playing as it must?
 
@@ -89,7 +91,7 @@ with 64 cores. The lab job (`../../../lab_machine/`) rents it, brings the files,
 ## This job is an exam, and may do two things that no other lab job may
 
 - **It plays judging seeds.** The plan names them one by one, with the reason. Without that line `lab.py` refuses. Sealed seeds are refused whatever a plan says.
-- **It may cost up to $10.00**, not $5.00. The plan quotes the owner's yes. It ends at midnight UTC on 28 December 2026. After that `lab.py` launches nothing above $5.00.
+- **It may cost up to $10.00**, not $5.00. The plan quotes the owner's yes. It ended at midnight UTC after 28 December 2026. Since then `lab.py` launches nothing above $5.00 until a new one stands there.
 
 ## Afterwards
 

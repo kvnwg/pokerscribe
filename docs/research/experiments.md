@@ -13664,6 +13664,14 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **`unless=odd` loses 0.32 ± 0.06 bb/100 among the three strangers and 0.82 ± 0.12 at the three weak kinds** (`amateur` -3.28 ± 0.22, `learned` -0.24 ± 0.15, `formula` +1.06 ± 0.22) against today's best bot. Both groups had to be over -0.30 with 2.5 errors, so `known=0.01` stays as it is and the next version's word is `G`.
 - **All of the damage is on the turn and the river.** On the flop alone resting wins 0.57 ± 0.06 at the weak kinds and costs 0.04 ± 0.01 among strangers. Seen afterwards in the same rows, so it is an idea for fresh cards and no result.
 
+## 29 December 2026: the exam of the whole new bot on `four-flopturn`: level with today's best, not taken
+
+**Page:** `docs/research/runs/exam/thinker/RESULTS_FOUR.md`, plan `FOUR.md` there. Launched from b0f8a024f, $9.64 of $10.00, the rest on the manager's machine for $0. Read once at 15:08 UTC; a second program gives the same figures.
+
+- **Over today's best bot (`five`, council, `D`'s thinking): -0.01 ± 0.19 bb/100 among four kinds of strong files, +0.36 ± 0.22 among the three strangers, -0.02 ± 0.35 at the weak tables.** No clear win, no limit broken. Our best bot stays as it is.
+- **By itself the file is better** (+1.25 ± 0.12 in the fifth exam). But the thinking adds 2.65 ± 0.12 to it among strangers and 3.44 ± 0.12 to `five`: less on the flop (0.22 against 0.54), on the turn (1.00 against 1.30), and perhaps on the river (1.42 against 1.60).
+- **So a file's lead without thinking is no forecast of the whole bot's.** The file, its exam, its check for holes and this exam cost about $33. From now on a small free pair has to win with the thinking on before a full-size training is proposed.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

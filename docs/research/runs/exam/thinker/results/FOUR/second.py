@@ -75,7 +75,7 @@ if __name__ == "__main__":
     if wrong or len(heads) != 1:
         sys.exit("NOTHING IS READ: " + "; ".join(wrong[:40] or ["rows of more than one commit"]))
     with tarfile.open(os.path.join(S.EXAMS, "fifth", "results", "raw.tar.xz")) as t:
-        raw = {os.path.basename(m.name): json.load(t.extractfile(m)) for m in t if re.search(r"exam-(play|turned)-(file|council)-[12]-", m.name)}
+        raw = {os.path.basename(m.name): json.load(t.extractfile(m)) for m in t if re.search(r"(^|/)exam-(play|turned)-(file|council)-[12]-", m.name)}
     got = cells(new, old, raw)
     whole, bare, thinks = (S.pool(got, x) for x in ("whole", "bare", "thinks"))
     S.show("THE WHOLE BOT over today's best (`five`, the council, D's thinking)", whole)
