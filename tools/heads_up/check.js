@@ -21,7 +21,7 @@ if(who==='why'){
         const chances=g.levels(row(node),node,deal.groups[you][node.street]);
         console.log(JSON.stringify({deal:no,you,street:node.street,at:h.at,log:h.log.map(l=>[l.p,l.at,l.i]),...f,chances,ms:Number(process.hrtime.bigint()-t)/1e6,words:w.words(f,node.moves,chances)}));made++;break}
       h=g.play(tree,h,node.player===you?Math.min(roll(node.moves.length+1),node.moves.length-1)&&roll(4)?node.moves.findIndex(m=>'xc'.includes(m.kind)):roll(node.moves.length):g.drawMove(g.levels(row(node),node,deal.groups[1-you][node.street]),roll(g.LEVELS)))}}
-  process.exit()}
+}
 const other={call:node=>node.moves.findIndex(m=>'xc'.includes(m.kind)),random:node=>roll(node.moves.length)}[who];
 function hand(deal,bot){
   let h=g.newHand();
@@ -32,5 +32,5 @@ if(who==='call'){
   const x=deals.map(d=>[0,1].reduce((sum,bot)=>sum+g.result(hand(d,bot),d)*(bot?-1:1),0)/200);
   const mean=x.reduce((a,b)=>a+b)/x.length,sd=Math.sqrt(x.reduce((a,b)=>a+(b-mean)**2,0)/(x.length-1)/x.length);
   console.log(`${2*x.length} hands: ${(100*mean).toFixed(1)} +- ${(100*sd).toFixed(1)} bb/100`);
-}else for(let k=0;k<+many;k++){const d=k%deals.length,h=hand(deals[d],k%2);
+}else if(who==='random')for(let k=0;k<+many;k++){const d=k%deals.length,h=hand(deals[d],k%2);
   console.log(JSON.stringify({deal:d,moves:h.log.map(l=>{const m=tree[l.at].moves[l.i];return[l.p,l.street,m.kind,m.to]}),net:g.result(h,deals[d])}))}

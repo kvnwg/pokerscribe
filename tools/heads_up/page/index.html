@@ -102,7 +102,7 @@ ol{margin:0;padding-left:1.3em}ol li{padding:3px 0}
 <p class="small">Keys: F fold, C check or call, 1 to 4 the bets, Enter next hand.</p><p id="hints" class="small"></p></section>
 <section><h2>This hand so far</h2><ul id="log"></ul></section>
 <section><h2>Who you are playing</h2>
-<!--WHO--><p>The two-player version of my bot. My best bot only knows tables of six, and with two players the game is another one. So this one was trained for two with the same program: about <b>12 million</b> practice rounds against itself so far.</p>
+<!--WHO--><p>The two-player version of my bot. My best bot only knows tables of six, and with two players the game is another one. So this one was trained for two with the same program: <b>64 million</b> practice rounds against itself.</p>
 <p>It plays by its book. It doesn't take notes on you or think a hand through at the table, as my best bot does.</p>
 <p>It sorts hands into 200 groups of a kind each time new cards come, and it easily beats the simple test players we have.</p><!--/WHO--></section>
 <section><h2>How a bot like this is made</h2><ol><li>We teach it only the rules. Nobody tells it what a good hand is.</li><li>It plays against itself, millions of hands, at first with random moves.</li><li>After each hand it asks: would another move have won more? Next time it makes that move a bit more often.</li><li>What is left after all that practice is its book: how often to make each move in every kind of spot.</li><li>At the table it finds its spot in the book and draws lots with those chances, so it is hard to read.</li></ol></section>
