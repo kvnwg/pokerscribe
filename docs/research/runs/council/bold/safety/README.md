@@ -35,10 +35,10 @@ Five councils with notes that stand still, open to the attacker in every hand (a
 
 **1a. The search for a better strike against `agreed`** (deals 1,320,362, 8 sessions of 100 deals from all six seats).
 
-- **Other attackers,** at councils that met `small:1` (checks and calls up to one blind): `trap6`, `fcpa6`, `fc6` (never bets), `trap-turn` (waits on the flop only), `trap-half` and `trap-river` (wait like `trap6`, more sizes on the river), `half6` (half a pot), `trap-all` (its best before the flop too), wide-T.
+- **Other attackers,** at councils that met `small:1` (checks and calls up to one blind): `trap6`, `fcpa6`, `fc6` (never bets), `trap-turn` (waits on the flop only), `trap-half` and `trap-river` (wait like `trap6`, more sizes on the river), `half6` (half a pot), `trap-all` (its best before the flop too), wide-T (50 deals a session, it is slow).
 - **Other ways to look weak,** for the best two attackers of these and `trap6`: `gives:6` (limps, and gives up to every bet in small pots, so the council may bluff more), `limps:1`, `stays` (never folds after the flop, so it may bet thinner), `stabs:6` (bets at every small pot, so it may call more).
 
-**1b. The prices** (fresh deals 1,320,363, 16 sessions of 300 deals from all six seats): `trap6`, `fcpa6` and the best new strike of 1a, at all four councils. All of them after `small:1`, and `trap6` and the best new one after `gives:6` too, whatever 1a says (18:25 UTC). If 1a finds the best strike after a third way to look weak, that one plays as well.
+**1b. The prices** (fresh deals 1,320,363, 16 sessions of 300 deals from all six seats at today's council and `agreed`, 8 of 200 at `average` and `plain`, which neither form uses; sizes fixed at 18:56 UTC after a speed test, before any counted hand): `trap6`, `fcpa6` and the best new strike of 1a, at all four councils. All of them after `small:1`, and `trap6` and the best new one after `gives:6` too, whatever 1a says (18:25 UTC). If 1a finds the best strike after a third way to look weak, that one plays as well.
 
 - **What a strike is worth:** its win at open councils less its own win at plain files on the same deals, divided by the share of councils that are open, plus how far it is behind the better one of `trap6` and `fcpa6` at plain files (as in `../../room_safety/`). Beside it the first part alone, which is never less than what a clever attacker gains who may choose among all of them.
 - **A new strike is better** if it is ahead of `trap6` by two errors on the fresh deals. If so, it takes `trap6`'s place in everything below.
@@ -70,7 +70,7 @@ Which floor, which price or which credit makes it as safe (`paper.py floor`). Fo
 | Choice | What it may cost | What catches it |
 | --- | --- | --- |
 | A lab file with 60 card groups, trained for 40 minutes | Prices on the real file may differ | The manager repeats the decisive strike there |
-| This machine is slower than the ones of 25 December: about 12 million rounds in place of 31 | A weaker file, so strikes may be worth more or less than they were | Today's council and `agreed` are measured again here, beside the old +0.298 and +0.623 |
+| This machine is slower than the ones of 25 December: 19 million rounds in place of 31 | A weaker file, so strikes may be worth more or less than they were | Today's council and `agreed` are measured again here, beside the old +0.298 and +0.623 |
 | Frozen notes in the strikes | What the councils learn during a strike is missing | The live sessions |
 | The attackers look one move ahead | Somebody who plans a whole hand may do better | Nobody here. The search of 1a shows how much the choice of attacker matters |
 | 40 live sessions | An error of about 4 bb/100 | Nothing is decided by them |

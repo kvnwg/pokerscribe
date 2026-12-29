@@ -2,7 +2,7 @@
 # The steps of README.md. The same command goes on after a stop. $0, offline.
 #   FILE=mwi-1.bps TABLES=k60 OUT=folder BIN=target/release bash run.sh STEP...
 # STEP: weak:HOW (somebody acts weak, `small:1`), strike:NOTES:WAY:ATTACKERS:SEED:DEALS:SESSIONS, plainfile:ATTACKERS:SEED:DEALS:SESSIONS, pay:SEED:SESSIONS, paybeside:SEED:SESSIONS,
-#   lone:WAY:ATTACKERS:DEALS:SESSIONS, live:NAME:ATTACKER:M:SEED:SESSIONS, livebeside:NAME:ATTACKER:M:SEED:SESSIONS. NAME: a line of forms.txt; WAY: a line of ways.txt.
+#   FIRST=K: strikes from session K on. lone:WAY:ATTACKERS:DEALS:SESSIONS, live:NAME:ATTACKER:M:SEED:SESSIONS, livebeside:NAME:ATTACKER:M:SEED:SESSIONS. NAME: a line of forms.txt; WAY: a line of ways.txt.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); T=${T:-4}; mkdir -p "${OUT:?}"/{notes,strikes,pay,lone,live}; cd "$OUT"; X="${BIN:?}/examples"
 F="${FILE:?}?tables=${TABLES:?}&read=never-all-in+near-all-in&map=1"; O='salt=1&home=seat'; KINDS=${KINDS:-formula amateur learned}
