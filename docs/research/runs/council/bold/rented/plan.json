@@ -1,7 +1,7 @@
 {
  "name": "bold-real",
  "about": "THE BRAVER COUNCIL ON THE REAL FILE (README.md): what somebody wins from it who knows everything, which form wins at five kinds of weak players, and what a larger credit buys. An idea test: it adopts nothing. One queue of small pieces for 16 workers with 4 cores each",
- "cap": 4.50, "start": 9, "disk": 60,
+ "cap": 4.50, "start": 9, "disk": 100,
  "script": "docs/research/runs/council/bold/rented/play.sh",
  "brings": ["docs/research/runs/council/bold/rented/play.py", "docs/research/runs/council/bold/rented/credit.txt", "docs/research/runs/council/bold/fielded/run.sh", "docs/research/runs/council/bold/fielded/forms.txt",
   "docs/research/runs/council/bold/safety/run.sh", "docs/research/runs/council/bold/safety/read.py", "docs/research/runs/council/bold/safety/forms.txt", "docs/research/runs/council/bold/safety/ways.txt", "docs/research/runs/council/pays.py"],

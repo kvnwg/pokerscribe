@@ -2,11 +2,11 @@
 
 **Status: STATUS_LINE** Nothing here adopts anything, changes a gate, or says how safe is safe enough.
 
-**Like you're five.** Two helpers are testing whether our robot may dare more against weak players: does it win, and can a clever cheat use it? They play with a small practice copy of the robot on slow computers. This job asks the same two questions with the real robot on one big rented computer, for about an hour and a half. It also asks a third one: does it help if every stranger gets more trust at the start?
+**Like you're five.** Two helpers are testing whether our robot may dare more against weak players: does it win, and can a clever cheat use it? They play with a small practice copy of the robot on slow computers. This job asks the same two questions with the real robot on one big rented computer, for about two hours. It also asks a third one: does it help if every stranger gets more trust at the start?
 
 | | |
 | --- | --- |
-| Expected | **EXPECTED** |
+| Expected | **about 2 hours and 8 minutes, $3.23** |
 | Cap | $4.50 (the three hours that a job of this kind may take) |
 | Machine | c4a-highcpu-64, Spot, by the lab kit (`../../../lab_machine/`) |
 | File | `five` in its small form (`one-tree-1`, sha256 `8853ca44...`, 200 card groups) |
@@ -25,7 +25,7 @@
 
 ## Launch (the manager, on the owner's Mac)
 
-**The commit is COMMIT_HERE.** The run is `bold-real`. Everything else stands in the kit's `LAUNCH.md`, with this job's names in it:
+**The commit is the one that the headline BRAVER RENTED: READY TO LAUNCH names, `COMMIT_HERE`.** The run is `bold-real`. Everything else stands in the kit's `LAUNCH.md`, with this job's names in it:
 
 ```bash
 cd ~/pokerscribe && git -c gc.auto=0 -c maintenance.auto=false fetch origin claude/bold-rented-1 && git switch --detach COMMIT_HERE && git status --short
@@ -57,7 +57,22 @@ python3 $R/fielded/read.py $A/together $A/less-agreed-7.5.txt; python3 $R/fielde
 
 ## The time
 
-TIME_TABLE
+Reckoned from the first look on this very file (eight sessions, nine forms, 60 play-outs: 16 minutes of one core at the folk, 13 at `gut`, 8 at `formula` and `amateur`, 5 at `learned`), from the forms' worker's practice block, and from speed tests of the safety's programs on a lab file here (practice seeds, times only). A rented core is counted as one of ours, as measured in `../../../exam/thinker/rented/`.
+
+| Part, in the order of the queue | Size | Core minutes | Of the machine |
+| --- | --- | ---: | ---: |
+| Up, build, down | | | 16 |
+| Notes, the search for a better strike | 9 attackers, 8 sessions of notes, 100 deals (wide-T 50), then the best three after four other ways to look weak | 540 | 8 |
+| The prices | `today` and `agreed` 16 sessions of 300 deals, `average` and `plain` 8 of 200 | 1,410 | 22 |
+| What paying costs | 600 sessions at five files, 100 a kind for one alone | 360 | 6 |
+| Live | 40 sessions for each council, at five councils and as one of ours at three kinds | 760 | 12 |
+| One of ours alone | 8 sessions of 300 deals a kind and way | 380 | 6 |
+| The six forms | 400 sessions at each of five kinds | 2,250 | 35 |
+| The credits | 200 sessions at each of five kinds | 1,000 | 16 |
+| Starts of programs, the last pieces | | | 7 |
+| **Together** | | **6,700** | **128 minutes, $3.23** |
+
+**That is more than the hour and a half that was hoped for, and nothing was cut for it,** because it fits under the cap with 40 minutes to spare. The credits come last: whoever doesn't want them ends the job once `forms-folk-19` is whole and saves about 40 cents.
 
 ## What is different from the two plans
 
@@ -68,7 +83,8 @@ TIME_TABLE
 | **The strikes read tiny bets without `tiny-first`** | So does the safety worker's script, and the prices it is compared with. The tables of questions 2 and 3 read them as today's bot does |
 | **The same cards as the lab files' runs** | The real file is another bot, so they may be used again. But the two answers on the same cards aren't two independent proofs |
 | **wide-T plays in the search only,** beside the two usual strikes | It is slow. If it is the best there, its price is missing |
-DIFFERENT_MORE
+| **Only the best new strike is priced,** after `small:1` and `gives:6` | If the best way to look weak is one of the other three, its price is missing. The search shows it |
+| **`free` has no price** | Neither plan asks for it, and neither form uses it |
 
 **Seeds:** those of `bold-safety` and `bold-fielded` (`docs/research/seeds.json`), nothing new. The folk's sealed people are played by nobody.
 
