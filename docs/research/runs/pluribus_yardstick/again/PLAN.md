@@ -1,5 +1,7 @@
 # The yardstick again: how far is our new whole bot ahead of a bot by Pluribus's recipe?
 
+**READ on 29 December 2026, 19:49 UTC: our new bot is ahead of the yardstick in all three questions. [`RESULTS.md`](RESULTS.md).**
+
 **Written 28 December 2026, before the first counted hand.** One rented job, about 2.4 hours and $3.60, never more than $4.50. It adopts nothing, changes no gate and switches nothing. ± is one standard error, bb/100.
 
 **Status, 29 December, 08:00 UTC: played on the rented machine (04:59 to 07:39 UTC, $4.01), and not read.** The clock cut the step `faces` after its 90 minutes. The table with five of ours, the slowest, had 248 of 800 sessions without a gap then, and rule 4 wants 400 before anything is read. So the machine's own reading said "nothing is read: yard-among-ours: 248 of 800 numbers", and no figure. The rest is played for free, see "What came otherwise".

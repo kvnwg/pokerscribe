@@ -368,11 +368,10 @@
    "name": "the-rematch-with-the-yardstick",
    "worth": "big",
    "what": "Our new whole bot against our copy of Pluribus's recipe, face to face and against the same strangers and weak players",
-   "figure": "last time (`big-tree` thinking, 26 December) the copy was 1.4 ± 0.6 in front face to face, and our best bot had about 14 more from weak players and about as much from strong strangers as the real Pluribus would, by our estimate. About 143 minutes and $3.61, cap $4.50, on the 64-core machine",
-   "where": "docs/research/runs/pluribus_yardstick/again/PLAN.md",
-   "state": "running",
-   "waits_for": [],
-   "who": "the rented machine on 29 December, 04:59 to 07:39 UTC ($4.01), then the manager's own machine for the slowest table; read once at 18:00 UTC"
+   "figure": "Ahead in all three (read once, 29 December, 19:49 UTC): face to face +2.26 ± 0.24, among strangers +5.07 ± 0.46, at the weak tables +18.70 ± 1.70. $4.01 of $4.50",
+   "where": "docs/research/runs/pluribus_yardstick/again/RESULTS.md",
+   "state": "done",
+   "waits_for": []
   },
   {
    "name": "even-finer-cards",
