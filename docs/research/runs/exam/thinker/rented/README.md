@@ -4,7 +4,7 @@
 
 **Read this first: the check for holes failed by a hair** (5.06 more, 5 allowed; read on 28 December 2026, 19:43 UTC). So by the exam's own rule its page will say "don't adopt", whatever the tables show. All other figures are still played and shown: whether the whole bot beats today's best is what the $8.71 buys. The owner decides whether that is worth it.
 
-**Since midnight UTC of 29 December 2026 this commit can't be launched any more:** the approval for spending has ended, and `lab.py` refuses the $10.00. After the owner's new yes to this very exam, on the branch `claude/exam-thinker-1` and not on main (main's engine isn't the one that was tried): put his words and the new end into `the owner's yes` in `plan.json`, commit, and launch that commit in place of the one below. Nothing else changes.
+**It was launched on 28 December 2026, 22:26 UTC, after the owner's yes of 22:12 and 22:22 UTC,** and played until its cap at 04:49 UTC ($9.64). It can't be launched again: the yes in the plan ended at midnight UTC, and `lab.py` refuses the $10.00 since then. Three things came out otherwise than planned: a rented core is worth one of ours, not 1.6, so the last amateur table wasn't reached; and the last piece of `check-strong` needs the outside bot's file, so a free machine that plays the rest has to fetch it first (an hour).
 
 The commit is `b0f8a024ffc1346459f0fc3716ec062a0dd381e0`. The run is `exam-four`, its settings are `~/.config/pokerscribe/cloud-exam-four.env`, its folder at home is `~/exam-four`. Stop at anything unexpected.
 
