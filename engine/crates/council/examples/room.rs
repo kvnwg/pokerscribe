@@ -3,7 +3,7 @@
 //! ```text
 //! room --file 'FILE?tables=DIR&map=1' --arms 'see=truth&hedge=0,salt=1&home=seat&agree=off&margin=0&hedge=0&gate=off'
 //!     --table formula|amateur|learned|loose|gut|folk|G|T|D|R --tables N --seed N [--first K] [--sessions N] [--hands 300]
-//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--log LOG [--worth 240]]
+//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--log LOG [--worth 240]] [--books BOOKS]
 //! ```
 //!
 //! Like `lab.rs`: the same cards and dice for every arm, the plain file always plays too, and every other move than the
@@ -47,7 +47,7 @@
 //! `--log` gets every candidate move at every open decision of the arms that have the word `log=on` (`council::ledger`): what each kind of model says of it, what is known
 //! of the players, its price like every changed move's (`--price`, everybody with the cards they really held), and with `--worth N` also what it gains against the very
 //! players on N deals of the hands they would hold there. That is the same figure with much less luck in it, but needs players who can be opened and have no moods.
-//! `docs/research/runs/council/judge/log.py` reads it.
+//! `docs/research/runs/council/judge/log.py` reads it. `--books` gets who could pay before each hand (`players/books.rs`).
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -59,7 +59,7 @@ use std::time::Instant;
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use blueprint::seat::visible_state;
 use council::agent::{agent, ByFile, Council, Named, Options, Trial};
-use council::cards::{mask, OnBoard, Starts, HANDS, NO_DRAW};
+use council::cards::{mask, OnBoard, Starts, HANDS};
 use council::diary;
 use council::dice::Dice;
 use council::ledger;
@@ -76,6 +76,10 @@ use lbr::ActionProbs;
 use nlhe::{Action, Config, EvalRanker, State};
 use nlhe::Rng;
 
+#[path = "players/books.rs"]
+mod books;
+#[path = "players/pages.rs"]
+mod pages;
 #[path = "players/seeds.rs"]
 mod seeds;
 #[path = "players/own.rs"]
@@ -412,7 +416,7 @@ fn opponent(name: &str) -> Agent {
 }
 
 /// An arm by its words: a seer, or a council with its options, and beside it the file that plays some of its hands, alone. `name`: our file's.
-fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64) -> (Agent, Option<Council>) {
+fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64, books: Option<usize>) -> (Agent, Option<Council>) {
     if let Some(path) = words.strip_prefix("file=") {
         return (agent(words, Arc::new(alone(beside(name, path)))), None);
     }
@@ -442,7 +446,10 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
     let Options { hedge, .. } = ours;
     let Some(see) = see else {
         let council = Council::with_people(Arc::clone(file), ours, people.as_ref()).on_trial(trial);
-        let Some((second, pays, gate)) = second else { return (agent(words, Arc::new(council)), None) };
+        let Some((second, pays, gate)) = second else {
+            let council = Arc::new(council);
+            return (books.map_or_else(|| agent(words, Arc::clone(&council)), |arm| books::kept(words, &council, arm)), None);
+        };
         return (agent(words, Arc::new(council.with_second(Arc::clone(&second), pays, gate))), Some(alone(second)));
     };
     let crowd = match see {
@@ -582,55 +589,6 @@ struct Count {
     switched: f64,
 }
 
-/// Whether nobody still in acts after us from the flop on.
-fn last(s: &State, us: usize) -> bool {
-    let (n, order) = (s.num_players(), |p: usize| (p + s.num_players() - s.button() - 1) % s.num_players());
-    (0..n).all(|p| p == us || s.is_folded(p) || order(p) < order(us))
-}
-
-/// A page of the log, in big blinds: a line `D` for the decision, and a line `C` for each candidate.
-fn paged(page: &ledger::Page, whose: &str, at: &State, us: usize, prices: &[f64], worths: Option<&[ledger::Gain]>, bb: f64) -> String {
-    let starts = Starts::get();
-    let hand = starts.at(at.hole_cards(us));
-    let (beats, draw) = match at.board() {
-        [] => (1.0 - starts.place[hand], 0),
-        board => {
-            let on = OnBoard::new(board);
-            (on.place[hand] as f64, (board.len() < 5 && on.draw[hand] != NO_DRAW) as u8)
-        }
-    };
-    let live = (0..6).filter(|&p| p != us && !at.is_folded(p)).count();
-    let mut text = format!(
-        "D,{whose},{},{},{live},{},{},{},{},{},{},{:.3},{:.3},{draw},{},{:.6}",
-        page.at, at.street().index(), at.pot(), at.max_bet(), at.bets()[us], at.stacks()[us], word(page.home), word(page.chosen),
-        page.bold.map_or(-1, |x| x as i32), page.paid, last(at, us) as u8, beats
-    );
-    for x in &page.players {
-        text += &format!(";{},{:.2},{:.2}", x.hands, x.sure, x.paid);
-        for (told, x) in x.told.iter().zip(&x.surprises) {
-            text += &format!(",{told:.2}");
-            [x.moves, x.hands].iter().for_each(|x| text += &format!(",{},{:.3},{:.3}", x.count, x.bits, x.variance));
-        }
-    }
-    for (k, x) in page.lines.iter().enumerate() {
-        text += &format!("\nC,{},{:.4},{:.4},{:.4}", word(x.action), prices.get(k).copied().unwrap_or(f64::NAN) / bb, x.copies / bb, x.file);
-        let (gain, error) = worths.map_or((f64::NAN, f64::NAN), |x| x[k + 1]);
-        text += &format!(",{:.4},{:.4}", gain / bb, error / bb);
-        x.kinds.iter().flatten().for_each(|(gain, error)| text += &format!(",{:.4},{:.4}", gain / bb, error / bb));
-    }
-    text
-}
-
-/// F, X, C, or R with the chips it raises to.
-fn word(action: Action) -> String {
-    match action {
-        Action::Fold => "F".into(),
-        Action::Check => "X".into(),
-        Action::Call => "C".into(),
-        Action::RaiseTo(to) => format!("R{to}"),
-    }
-}
-
 fn main() {
     let mut args: HashMap<String, String> = HashMap::new();
     let mut words = std::env::args().skip(1);
@@ -661,7 +619,9 @@ fn main() {
     let clocks: Vec<Arc<Clocked>> = (0..=names.len()).map(|_| Arc::default()).collect();
     let judge = Arc::new(alone(Arc::clone(&file)));
     let (agents, seconds): (Vec<Agent>, Vec<Option<Council>>) =
-        std::iter::once((agent("plain", Arc::clone(&judge)), None)).chain(names.iter().map(|x| arm(x, &name, &file, tables, 1_317_723))).unzip();
+        std::iter::once((agent("plain", Arc::clone(&judge)), None))
+            .chain(names.iter().enumerate().map(|(k, x)| arm(x, &name, &file, tables, 1_317_723, args.contains_key("books").then_some(k + 1))))
+            .unzip();
     // Another file's moves aren't changes of ours.
     let other: Vec<bool> = std::iter::once(false).chain(names.iter().map(|x| x.starts_with("file="))).collect();
     let arms: Vec<Agent> = agents
@@ -689,6 +649,7 @@ fn main() {
         names.iter().enumerate().for_each(|(arm, name)| writeln!(out, "# {} {name}", arm + 1).expect("written"));
         Mutex::new(out)
     });
+    let books = args.get("books").map(|path| books::Books::new(path, &names));
     // By arm. The plain file writes nothing.
     let diaries: Vec<bool> = std::iter::once(false).chain(names.iter().map(|x| Trial::split(x).is_ok_and(|x| x.0.diary > 0.0))).collect();
     // Moves of the players with moods that their copies repeated, and those they didn't.
@@ -762,7 +723,7 @@ fn main() {
                     });
                     let whose = format!("{},{},{}", x.arm, x.session, x.number);
                     if worths.as_ref().is_none_or(Option::is_some) {
-                        pages_text += &paged(&page, &whose, &at, us, &prices, worths.flatten().as_deref(), bb);
+                        pages_text += &pages::paged(&page, &whose, &at, us, &prices, worths.flatten().as_deref(), bb);
                         pages_text.push('\n');
                     }
                 }
@@ -789,7 +750,7 @@ fn main() {
                         let live = (0..6).filter(|&p| p != us && !at.is_folded(p)).count();
                         let line = format!(
                             "{},{},{},{},{live},{},{},{},{},{},{:.3},{:.3},{most},{:.4}",
-                            x.arm, x.session, x.number, at.street().index(), at.pot(), at.max_bet(), at.bets()[us], word(home), word(m.action),
+                            x.arm, x.session, x.number, at.street().index(), at.pot(), at.max_bet(), at.bets()[us], pages::word(home), pages::word(m.action),
                             beats, chance, chips / bb
                         );
                         if diaries[x.arm] {
@@ -816,6 +777,9 @@ fn main() {
             at.apply(m.action).expect("a legal move");
         }
         assert!(told.next().is_none(), "the diary has more moves than were made");
+        if let Some(books) = books.as_ref().filter(|_| x.arm > 0) {
+            books.write(&x, us);
+        }
         assert!(pages.next().is_none(), "the log has more decisions than were made");
         if let Some(log) = log.as_ref().filter(|_| !pages_text.is_empty()) {
             log.lock().expect("no thread has died").write_all(pages_text.as_bytes()).expect("written");

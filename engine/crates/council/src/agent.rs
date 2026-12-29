@@ -806,6 +806,11 @@ impl Council {
         self.options.kinds.contains(&Kind::People)
     }
 
+    /// Whether it writes down every candidate ([`Trial::log`]).
+    pub fn logs(&self) -> bool {
+        self.trial.log
+    }
+
     /// Whether the notes say how surprised each kind was by a player ([`crate::surprise`]).
     fn asks_surprise(&self) -> bool {
         self.trial.log
