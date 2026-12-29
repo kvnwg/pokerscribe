@@ -764,6 +764,7 @@ fn a_rounding_is_no_fork() {
             };
             let every = |a: &Shared| Arm { plays: Plays::Every(Arc::clone(a)), same_before_flop: false };
             let arms = vec![every(&rough), versus(Arc::clone(&rough), Arc::clone(&file)), apart(&rough, &file), versus(Arc::clone(&rough_other), Arc::clone(&other)), apart(&rough_other, &other), every(&rough_other), every(&other)];
+            let strong = matches!(five, Five::Strong(_));
             let mut table = job(arms, five, false);
             (table.ways, table.pairs) = (ways, 5);
             let arms = table.row(0).unwrap().arms;
@@ -772,7 +773,10 @@ fn a_rounding_is_no_fork() {
             assert!(arms[2].chips == 0.0 && arms[4].chips == 0.0, "their own sessions are the same");
             let two_sided = up_and_down[0] > 0.0 && up_and_down[1] > 0.0;
             assert!(two_sided || arms[..3].iter().all(|a| a.forks == 0) && arms[5].forks == arms[6].forks);
-            assert!(arms[6].forks > 0 && (0..3).all(|w| (arms[5].ways[w] - arms[6].ways[w]).abs() < 0.01 + 1e-3 * arms[6].ways[w].abs()), "where two bots do differ, a rounding stays one");
+            // Among strong files the others' hands are drawn by their chances, and in thousands of draws a rounding turns one into the hand beside it: there it is the same up to the noise.
+            let noise = |w: usize| if strong { 4.0 * (arms[5].noise[w] + arms[6].noise[w]).sqrt() } else { 0.0 };
+            let near = |w: usize| (arms[5].ways[w] - arms[6].ways[w]).abs() < 0.01 + 1e-3 * arms[6].ways[w].abs() + noise(w);
+            assert!(arms[6].forks > 0 && (0..3).all(near), "where two bots do differ, a rounding stays one");
         }
     }
 }
