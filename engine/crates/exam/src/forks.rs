@@ -487,6 +487,9 @@ impl Two {
     }
 }
 
+/// How far the chances of a hand may be from adding up to 1, and two answers about one hand from each other.
+const ROUNDING: f64 = 1e-6;
+
 /// The chances of one decision: a row for each hand asked, a column for each move.
 #[derive(Clone, PartialEq)]
 struct Moves {
@@ -513,10 +516,14 @@ impl Moves {
         }
     }
 
-    /// Keeps a hand's row if the two mixes differ by more than a rounding.
+    /// Keeps a hand's row if the two mixes differ by more than a rounding. Asked by the range, the chances of a hand add up to 1 only within [`ROUNDING`], so a row can stand
+    /// above on one move and below on none. That is a rounding too, and nothing to price: nobody plays another move there more often.
     fn keep(&mut self, hand: usize, row: Vec<[f64; 2]>) {
+        let both = row.iter().any(|x| x[0] > x[1]) && row.iter().any(|x| x[0] < x[1]);
         self.rows[hand] = Some(row);
-        if self.apart(hand) < 1e-9 {
+        let apart = self.apart(hand);
+        assert!(apart.is_finite() && (both || apart < 10.0 * ROUNDING), "a hand's chances don't add up: {apart} on one side alone");
+        if apart < 1e-9 || !both {
             self.rows[hand] = None;
         }
     }
@@ -525,8 +532,10 @@ impl Moves {
     fn agree(&self, other: &Moves, hand: usize) -> bool {
         let chance = |of: &Moves, row: &[[f64; 2]], m: Action| of.actions.iter().position(|x| *x == m).and_then(|k| row.get(k)).map_or(0.0, |x| x[0]);
         match (&self.rows[hand], &other.rows[hand]) {
-            (Some(a), Some(b)) => self.actions.iter().chain(&other.actions).all(|&m| (chance(self, a, m) - chance(other, b, m)).abs() < 1e-6),
-            (a, b) => a.is_none() && b.is_none(),
+            (Some(a), Some(b)) => self.actions.iter().chain(&other.actions).all(|&m| (chance(self, a, m) - chance(other, b, m)).abs() < ROUNDING),
+            (None, None) => true,
+            // The same as the file for one of them, and as good as the same for the other.
+            _ => self.apart(hand).max(other.apart(hand)) < ROUNDING,
         }
     }
 
@@ -1071,7 +1080,7 @@ impl Job {
         for (i, (&h, &hand)) in hands.iter().zip(&cards).enumerate() {
             let mut row: Vec<[f64; 2]> = columns.iter().map(|c| [c[0][i], c[1][i]]).collect();
             for (k, s) in who.iter().enumerate() {
-                if (row.iter().map(|x| x[k]).sum::<f64>() - 1.0).abs() < 1e-6 {
+                if (row.iter().map(|x| x[k]).sum::<f64>() - 1.0).abs() < ROUNDING {
                     continue;
                 }
                 probs.clear();

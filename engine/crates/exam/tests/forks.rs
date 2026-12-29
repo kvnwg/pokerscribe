@@ -732,6 +732,51 @@ fn versus(a: Shared, b: Shared) -> Arm {
     Arm { plays: Plays::Versus([new(a), new(b)]), same_before_flop: false }
 }
 
+/// Asked about all hands at once, it says a little more on a raise and a little less on staying in than it says of one hand: chances that add up to 1 only nearly.
+struct Rough(Cards, [f64; 2]);
+
+impl Strategy for Rough {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        self.0.action_probs(public, hole, out);
+    }
+    fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        self.0.action_prob_for_range(public, action, hands, out);
+        let more = match action {
+            Action::RaiseTo(_) => self.1[0],
+            Action::Check | Action::Call => -self.1[1],
+            Action::Fold => 0.0,
+        };
+        out.iter_mut().filter(|p| **p > 0.0).for_each(|p| *p += more);
+    }
+}
+
+/// A rounding is no fork. The chances of a hand that are asked by the range add up to 1 only nearly, so one of two bots that play alike can stand above the other on a raise
+/// and below on nothing (seen on the real file: 6.33e-9 on one raise): that stopped the program, for there is no move that the other one plays more often.
+#[test]
+fn a_rounding_is_no_fork() {
+    for up_and_down in [[6.33e-9, 0.0], [0.0, 6.33e-9], [9e-7, 0.0], [0.0, 9e-7], [3e-7, 2e-7]] {
+        for (five, ways) in [(Five::Weak(Kind::Learned), vec![Hands::Own]), (Five::Strong(Arc::new(PLAIN)), vec![Hands::Own, Hands::All])] {
+            let (file, other): (Shared, Shared) = (Arc::new(PLAIN), Arc::new(OTHER));
+            let (rough, rough_other): (Shared, Shared) = (Arc::new(Rough(PLAIN, up_and_down)), Arc::new(Rough(OTHER, up_and_down)));
+            let apart = |a: &Shared, b: &Shared| {
+                let new = |s: &Shared| -> New { let s = Arc::clone(s); Arc::new(move || Box::new(Chair(Arc::clone(&s)))) };
+                Arm { plays: Plays::Apart([new(a), new(b)]), same_before_flop: false }
+            };
+            let every = |a: &Shared| Arm { plays: Plays::Every(Arc::clone(a)), same_before_flop: false };
+            let arms = vec![every(&rough), versus(Arc::clone(&rough), Arc::clone(&file)), apart(&rough, &file), versus(Arc::clone(&rough_other), Arc::clone(&other)), apart(&rough_other, &other), every(&rough_other), every(&other)];
+            let mut table = job(arms, five, false);
+            (table.ways, table.pairs) = (ways, 5);
+            let arms = table.row(0).unwrap().arms;
+            assert!(arms.iter().all(|a| a.odd == 0 && a.decisions > 0), "the bot plays what it says");
+            assert!(arms[..5].iter().all(|a| a.ways.iter().all(|x| x.abs() < 0.01)), "alike, so nothing between them");
+            assert!(arms[2].chips == 0.0 && arms[4].chips == 0.0, "their own sessions are the same");
+            let two_sided = up_and_down[0] > 0.0 && up_and_down[1] > 0.0;
+            assert!(two_sided || arms[..3].iter().all(|a| a.forks == 0) && arms[5].forks == arms[6].forks);
+            assert!(arms[6].forks > 0 && (0..3).all(|w| (arms[5].ways[w] - arms[6].ways[w]).abs() < 0.01 + 1e-3 * arms[6].ways[w].abs()), "where two bots do differ, a rounding stays one");
+        }
+    }
+}
+
 /// It never raises, so it can't be where the other one's raise leads.
 struct Quiet(Cards);
 
