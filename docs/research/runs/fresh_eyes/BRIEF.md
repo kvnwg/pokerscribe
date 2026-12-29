@@ -17,7 +17,7 @@
 
 Steps 1 and 3 can play at the same time on two machines (step 3 at 0.20, corrected afterwards for the price: one cent is about 0.4 bb/100). Hours are reckoned from the kit's minutes on 64 cores and from 65 seconds for 8 sessions of four bots; time ten practice sessions first and write the real figure down.
 
-**What to expect:** about +8 at the sealed people with an error of about 1.9, so a chance of about 0.95 to see it. About -4 at `amateur` against V0, and still about 15 ahead of the plain file there.
+**What to expect:** about +8 at the sealed people with an error of about 1.9, so a chance of about 0.95 to see it. A small look on 29 December gave only +1.4 ± 3.4 (`MIXED.md`, 300 tables, small files); if the truth is +6, the chance is about 0.75. About -4 at `amateur` against V0, and still about 15 ahead of the plain file there.
 
 **Rules**
 1. The plan, the seeds, the sizes and the reading go up as a commit before the first counted hand. No figure is looked at before its step is whole.
