@@ -20,6 +20,7 @@ All with `salt=1&home=seat&` in front, the same cards for all of them, and our p
 | 4. The braver way, the new counting | `pays=0.19&credit=60&copies=2&counts=now&agree=off&bluffs=agree` |
 | 5. The same, models corrected towards what the player did | number 4 with `&pull=1:1:0.03` |
 | 6. The same, and surer (added 23:20 UTC, before any of its hands, at the manager's wish) | number 5 with `&sure=0.999`: 99.9% sure instead of 95% before it acts against somebody, and before it takes them for no council |
+| 7. Safer (added 29 December, 23:55 UTC, before any of its hands, at the manager's wish; `safer/README.md`) | `pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03`: number 5 without extra calls and extra bluffs, and with a credit that the councils who may be there share |
 
 ## The tables
 
@@ -34,7 +35,7 @@ All with `salt=1&home=seat&` in front, the same cards for all of them, and our p
 
 **Why 120:** in a practice run (seed 1,320,632, 8 sessions, only its scatter was looked at) one session's priced figure scatters by 0.9 to 1.75 bb/100, so 120 give an error of 0.16 at most for each stranger and 0.11 for both. If an error comes out above 0.2, that stranger gets 200.
 
-**Who plays where:** 1 to 5 at a1 and a2; 6 there too, on the same cards, as a set of its own; 3 to 6 at b beside step 1's rows of 1 and 2; 1 to 6 at c.
+**Who plays where:** 1 to 5 at a1 and a2; 6 and 7 there too, on the same cards, as sets of their own; 3 to 7 at b beside step 1's rows of 1 and 2; 1 to 7 at c.
 
 ## How it is read, fixed now
 

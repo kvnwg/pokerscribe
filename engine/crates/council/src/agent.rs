@@ -775,7 +775,7 @@ impl Council {
     fn hosts(&self, players: usize, us: usize, known: &Known<'_>) -> [bool; SEATS] {
         let (Some(guests), Some(pays)) = (self.trial.guests, self.options.pays) else { return [false; SEATS] };
         let (many, prices) = (self.sharing(players, us, known), self.council_prices(pays, players, us, known));
-        let covers = |p: usize| known[p].is_some_and(|x| x.left(self.times(many[p])) >= prices[p] + (guests.pays + guests.from) * self.times(many[p]));
+        let covers = |p: usize| known[p].is_some_and(|x| self.left(x, many[p]) >= prices[p] + (guests.pays + guests.from) * self.times(many[p]));
         std::array::from_fn(|p| p < players && p != us && covers(p) && self.known_unlike_us(known[p], self.trial.sure))
     }
 
@@ -787,7 +787,7 @@ impl Council {
             return None;
         }
         let many = self.sharing(players, us, known);
-        let left = |p: usize| known[p].map_or(0.0, |x| x.left(self.times(many[p])));
+        let left = |p: usize| known[p].map_or(0.0, |x| self.left(x, many[p]));
         // Counted clockwise from us, so that no chair's number decides between two accounts as full.
         let payer = (1..players).map(|k| (us + k) % players).filter(|&p| hosts[p]).reduce(|a, b| if left(b) > left(a) { b } else { a })?;
         Some((payer, guests.pays * self.times(many[payer])))

@@ -6,7 +6,7 @@ from statistics import mean, stdev
 KINDS = ["folk", "formula", "amateur", "learned", "gut"]
 P, NEW, AVERAGE = "pays=0.06&credit=7.5", "credit=60&copies=2&counts=now", "agree=off&bluffs=agree"
 NAMES = {P: "1 today", P + "&bold=0.19:1:agreed": "2 braver", f"pays=0.06&{NEW}": "3 today's way, new count", f"pays=0.19&{NEW}&{AVERAGE}": "4 braver way, new count",
-         f"pays=0.19&{NEW}&{AVERAGE}&pull=1:1:0.03": "5 the same, corrected", f"pays=0.19&{NEW}&{AVERAGE}&pull=1:1:0.03&sure=0.999": "6 as 5, and 99.9% sure", "plain": "plain"}
+         f"pays=0.19&{NEW}&{AVERAGE}&pull=1:1:0.03": "5 the same, corrected", f"pays=0.19&{NEW}&{AVERAGE}&pull=1:1:0.03&sure=0.999": "6 as 5, and 99.9% sure", f"pays=0.19&{NEW}&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03": "7 safer", "plain": "plain"}
 WHAT = ("played", "priced", "priced_1", "priced_2", "priced_3", "open", "booked")
 
 

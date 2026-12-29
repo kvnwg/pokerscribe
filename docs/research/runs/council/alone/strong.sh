@@ -10,6 +10,8 @@ new=("${base[@]:2}")
 last=("${base[4]}&sure=0.999")   # the word came with eeb05d50, so this one and the mixed tables are played by BIN=room4
 newer=("${new[@]}" "${last[@]}")
 all=("${base[@]}" "${last[@]}")
+safer=("pays=0.19&$NEW&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03")   # BIN=room5, from 20db8702b
+mixed=("${new[@]}" "${safer[@]}" "${last[@]}"); mixedc=("${base[@]}" "${safer[@]}" "${last[@]}")
 log() { echo "$(date -u +%FT%TZ) $*" >> "$W/log"; }
 play() { # weak ones, stranger, kind:letters:players:cards:from, first session
   IFS=: read -r kind letters players cards from <<< "$3"; local first=$((from + $4)); local f=$O/$PART-$SET-$kind-$first; [ -s "$f.csv" ] && return
