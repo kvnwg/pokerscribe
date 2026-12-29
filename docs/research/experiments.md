@@ -13687,6 +13687,14 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **`bold=0.19:1:agreed` less today's council, bb/100:** folk +21.5 ± 5.7, `gut` +22.2 ± 6.7, `formula` +6.7 ± 4.8, `learned` +2.4 ± 2.1, `amateur` +1.0 ± 3.6; over the five +10.8 ± 2.2. V2 of 25 December wins as much (+10.0 ± 2.1).
 - **A look, no proof.** Open: safety, the form with all four kinds of model seated, tables where only some players are weak, and the same with the thinking on.
 
+## 29 December 2026: the rematch with the yardstick: our new bot is ahead in all three questions ($4.01)
+
+**Page:** `docs/research/runs/pluribus_yardstick/again/RESULTS.md`. The whole new bot (`four-flopturn`, council, thinking, guess) against a bot by Pluribus's published recipe on `big-tree`. Launched from c3a168b45, rented on 29 December from 04:59 to 07:39 UTC ($4.01 of $4.50), the slowest table finished on the manager's machine. Read once at 19:49 UTC.
+
+- **Our new bot minus the yardstick, bb/100:** face to face +2.26 ± 0.24 (26 December: -1.40 ± 0.57), among five of the outside bot +5.07 ± 0.46, at the three weak kinds +18.70 ± 1.70. Ahead in all three by the rule.
+- **Beside the real Pluribus, an estimate and no result:** face to face -0.14 ± 1.29, among strong strangers +2.67 ± 1.35, at weak tables +16.30 ± 2.12.
+- This bot tied with today's best in the exam of the same morning, so about the same should hold for our best bot. It wasn't seated here.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
