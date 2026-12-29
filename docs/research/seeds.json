@@ -1485,6 +1485,14 @@
       "use": "A council that is braver against players whose accounts are full (docs/research/runs/council/bold/README.md), $0: the first look's cards 1,320,261 (folk), 262 (gut), 263 (formula), 264 (amateur), 265 (learned); strikes 1,320,266 to 275; the confirming test 1,320,276 to 290; practice that never counts 1,320,291 to 300. Its tables of the first look are the tuning players of 1,316,671 and the open people of 1,317,849.",
       "registered_in": "docs/research/runs/council/bold/README.md",
       "date": "2026-12-29"
+    },
+    {
+      "name": "bold-fielded",
+      "milestone": "later",
+      "seeds": [1320421, 1320480],
+      "use": "Which braver council wins with all four kinds of model seated (docs/research/runs/council/bold/fielded/PLAN.md), $0: 1,320,421 the training of the lab file; step 1's cards 1,320,422 (formula), 423 (amateur), 424 (learned), 425 (gut), 426 (folk); the repair's cards 1,320,432 to 436 in the same order; looks that choose nothing 1,320,441 to 450; practice that never counts 1,320,471 to 480; the rest held. Its tables are tuning players of 1,316,671 and the open people of 1,317,849, sessions 70,000 and up.",
+      "registered_in": "docs/research/runs/council/bold/fielded/PLAN.md",
+      "date": "2026-12-29"
     }
   ]
 }
