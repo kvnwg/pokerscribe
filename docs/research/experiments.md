@@ -13710,6 +13710,13 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **`bold=0.19:1:agreed` less today's council, bb/100:** `amateur` -0.8 ± 4.4, `formula` +12.9 ± 4.3, `learned` +11.1 ± 4.3, together +7.7 ± 2.5. V2: -2.6 ± 4.6, +10.6 ± 4.7, +10.9 ± 4.6, together +6.3 ± 2.7.
 - The average of the four kinds at today's price, which isn't safe, is 25.6 ± 2.9 ahead. The price of safety is the largest thing left at weak tables.
 
+## 29 December 2026: a heads-up file for a page to play against ($0)
+
+**Page:** `docs/research/runs/heads_up_page/README.md`. The owner asked to play heads-up against the bot. Our best bot knows tables of six only, so a two-player file was made with the same trainer (`standard` tree, 200 groups, 64,000,000 rounds, 52 minutes). Seeds 1,320,391 to 1,320,394.
+
+- It beats its own first version (12.5M rounds) by +13.4 ± 0.8 bb/100 and our simple players by +29 to +230. LBR, which reads its book, wins 142 ± 12 from it. No strong heads-up player was asked.
+- It is for the page only: no gate, no version of our best bot, nothing decided. The page's hint gives reasons that are worked out from the book, and a second program recounts them.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

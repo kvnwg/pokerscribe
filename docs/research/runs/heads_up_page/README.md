@@ -30,6 +30,27 @@ node tools/heads_up/check.js PAGE random 20000 | python tools/heads_up/check.py 
 node tools/heads_up/check.js PAGE why 200 | python tools/heads_up/check.py PAGE why       # the figures behind the reasons, counted once more
 node tools/heads_up/check.js PAGE call                                            # must agree with the engine's figure for `call`
 $B/heads-up-page --strategy RUN/strategy-64000000.bps --tables K200 --against call,jam,tag,tag-loose,mixed --seed 1320393
+$B/heads-up-page --strategy RUN/strategy-64000000.bps --tables K200 --against "blueprint:FIRST.bps?tables=K200" --seed 1320393 --deals 1000000     # FIRST: 12.5M rounds
+$B/blueprint lbr --strategy RUN/strategy-64000000.bps --abstraction K200 --hands 20000 --seed 1320393
 ```
 
-The figures come once the training is through.
+## Results, 29 December 2026
+
+The training took 52 minutes on 4 cores for 64,000,000 rounds. All checks pass: 36,092 decision points, 7,215,672 rows of chances, 10,000 hands with everybody's card
+groups, 20,000 played hands to the chip, and the figures behind 200 reasons, recounted by a second program.
+
+Heads-up, 100 big blinds, in bb/100, both seats of every deal:
+
+| Against | The file (64M rounds) |
+| --- | --- |
+| its own first version (12.5M rounds) | +13.4 ± 0.8 |
+| `call`, always calls | +230.0 ± 2.5 (the page's own code: +223.0 ± 11.2) |
+| `jam` | +111.9 ± 1.9 |
+| `raise` | +224.7 ± 4.6 |
+| `tag` | +33.4 ± 1.1 |
+| `tag-loose` | +29.3 ± 1.2 |
+| `mixed` | +78.4 ± 1.7 |
+| LBR (fcpa, rounds 3 and 4), which reads its whole book | -142 ± 12 |
+
+The first line is a win over a relative: it shows that the practice helped and is no claim of strength. The last line says how open it is to somebody who holds its
+book. **It hasn't met a strong heads-up player**, and nothing here says how it would do there.
