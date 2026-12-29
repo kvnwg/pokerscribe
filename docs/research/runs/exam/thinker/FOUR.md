@@ -1,6 +1,6 @@
 # The exam of `four-flopturn` with council, thinking and guess
 
-**Status: 28 December 2026, 19:55 UTC: closed, the word is G. Ready to play, and one line has already failed: the new file has a hole in its own tree, by a hair (5.06 more, 5 allowed). So the page will say "don't adopt", whatever the tables show. The owner decides whether it is played all the same, and afterwards whether the bot may be adopted as an exception. It would play on one rented machine, about 6 hours and $8.71, never above $10.00. No counted hand is played.**
+**Status: 29 December 2026, 00:40 UTC: not launched. The approval for spending ended at midnight UTC without an answer about this exam, so `lab.py` refuses it until a new yes stands in the plan. Everything else is ready: closed, the word is G. One line has already failed: the new file has a hole in its own tree, by a hair (5.06 more, 5 allowed). So the page will say "don't adopt", whatever the tables show. The owner decides whether it is played all the same, and afterwards whether the bot may be adopted as an exception. It would play on one rented machine, about 6 hours and $8.71, never above $10.00. No counted hand is played.**
 
 **Like you're five.** Our best bot got a new brain file that practised four times as long and sorts cards more finely. By itself the new file already beat the old one. Now the whole bot sits the exam: new file, council, thinking, and one small new habit. If it beats today's best bot and breaks nothing, it can become our best bot.
 
