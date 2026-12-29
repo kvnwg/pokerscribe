@@ -74,7 +74,7 @@ What the page says beside the 200 hands. bb/100, one standard error, before rake
 
 | | Everyday players | Five of B |
 | --- | --- | --- |
-| **Best bot** | **+41.8 ± 2.2** (1,000 tables, 300,000 hands); the house would take about 10.8 of it, so about +31 is left (`../exam/after/RESULTS.md`; the cut on branch `claude/gifted-hypatia-gvgjrh`, its section 4) | -1.3 ± 0.3, "about even" on the page (the same section) |
+| **Best bot** | **+41.8 ± 2.2** (1,000 tables, 300,000 hands); the house would take about 10.8 of it, so about +31 is left (`../exam/after/RESULTS.md`, the cut in its section 4) | -1.3 ± 0.3, "about even" on the page (the same section) |
 | **Thinking ahead** | not known, still in its test, and the page says so | the same |
 | **Small bot** | **+10.4 ± 2.1**, the same 1,000 tables and cards (`folk play`, seed 1,317,844, sessions 0 to 999, 26 December) | -7.30 ± 0.30, below |
 

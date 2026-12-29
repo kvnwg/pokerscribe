@@ -1,0 +1,21 @@
+| small-bets minus the plain reading | Today's tree | The bigger tree |
+| --- | --- | --- |
+| strangers, six tables | -0.37 ± 0.01 | -0.20 ± 0.02 |
+| weak tables, four kinds | -2.42 ± 0.06 | -2.00 ± 0.08 |
+| five-b | -0.26 ± 0.02 | -0.26 ± 0.03 |
+| in-b | -0.24 ± 0.02 | -0.23 ± 0.03 |
+| five-third | -0.91 ± 0.04 | -0.42 ± 0.04 |
+| in-third | -0.78 ± 0.04 | -0.32 ± 0.04 |
+| five-lean | -0.00 ± 0.00 | +0.00 ± 0.00 |
+| in-lean | -0.00 ± 0.00 | +0.00 ± 0.00 |
+| five-odd | -0.48 ± 0.29 | -0.03 ± 0.12 |
+| formula | -0.22 ± 0.04 | -0.22 ± 0.05 |
+| amateur | -5.26 ± 0.12 | -4.62 ± 0.16 |
+| learned | -0.35 ± 0.10 | -0.54 ± 0.12 |
+| folk | -3.86 ± 0.19 | -2.60 ± 0.25 |
+| fcpa6 wins more | +0.45 ± 0.23 | -0.42 ± 0.42 |
+| fcpa6 outright from the plain file | +41.03 ± 1.12 | +39.13 ± 1.59 |
+| wide-t wins more | -80.86 ± 5.66 | -99.91 ± 8.23 |
+| wide-t outright from the plain file | +328.96 ± 8.15 | +320.37 ± 12.08 |
+
+1. strangers NO; 2. weak tables NO; 3. attackers yes: it costs SOMETHING, or the test is too small

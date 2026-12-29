@@ -1,0 +1,13 @@
+2026-12-25T23:43:35Z card tables k10
+2026-12-25T23:44:02Z card tables k10s
+2026-12-25T23:44:36Z train B
+2026-12-26T00:20:35Z file B ready
+2026-12-26T00:20:35Z leaf tables
+2026-12-26T00:32:48Z finished
+2026-12-26T00:32:48Z formula-2
+2026-12-26T00:46:15Z 150 of 150 numbers
+2026-12-26T00:46:15Z amateur-2
+2026-12-26T00:58:05Z 150 of 150 numbers
+2026-12-26T00:58:05Z learned-2
+2026-12-26T01:08:45Z 150 of 150 numbers
+2026-12-26T01:08:45Z trial finished

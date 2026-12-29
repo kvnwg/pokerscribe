@@ -1,0 +1,5 @@
+outside    D minus yard  +3.34 ± 1.16   z +2.9   10,200 hands
+formula    D minus yard  -5.29 ± 2.53   z -2.1   2,800 hands
+amateur    D minus yard +12.98 ± 5.47   z +2.4   2,000 hands
+learned    D minus yard  +2.29 ± 2.70   z +0.8   2,700 hands
+weak tables, the mean of the three  +3.33 ± 2.20

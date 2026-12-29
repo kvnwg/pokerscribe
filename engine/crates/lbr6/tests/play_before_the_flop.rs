@@ -151,7 +151,7 @@ fn nobody_else_may_play_a_cut_file() {
     refused(TableBlueprint::open(&path, None, Load::Map).err().map(|e| e.to_string()), "a seat");
     let route = format!("{0};{0}", path.display());
     refused(blueprint::open_route(&route, Load::Map).err(), "a route");
-    for prefix in ["", "no-own-limp:", "force:limp-utg:"] {
+    for prefix in ["", "no-own-limp:", "cut:0.1:", "force:limp-utg:"] {
         let spec = format!("{prefix}{spec}");
         refused(opponent(&spec, None, Load::Map).err(), &spec);
         assert!(play_before_the_flop(&spec, None, Load::Map).is_ok(), "{spec}");

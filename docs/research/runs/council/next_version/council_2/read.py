@@ -33,7 +33,7 @@ PLANNER = "planner's price"
 CLEAR, AHEAD = 2.5, 1.0         # errors: over today's council, and of a later new form over V1
 STRONG = -1.0                   # what the council adds among strong strangers, less two errors, stays above (the trick's bar: kit/sums.py)
 EXAM_SESSIONS = 1800            # a weak kind and test, as the fourth exam has it for two councils (TWO_COUNCILS in tools/exam/make_config.py)
-FOURTH = os.path.join(HERE, *[".."] * 4, "exam", "fourth", "chances.py")     # the fourth exam's own sum, with the exam's own reader
+FOURTH = os.path.join(HERE, *[".."] * 3, "exam", "fourth", "chances.py")     # the fourth exam's own sum, with the exam's own reader
 LIMIT, Z95 = -2.0, 1.96         # the exam: at no single weak kind may the lower bound of both tests together be under it
 
 

@@ -1,0 +1,2 @@
+formula whole_from 0: 600000 hands, 726 s
+  every  chips   -104.29 ± 2.10  forks a hand 2.67 odd 0 | dealt +0.00 ± 0.00, minus chips +104.29 ± 2.10 (+49.7) | own +0.00 ± 0.00, minus chips +104.29 ± 2.10 (+49.7) | all -99.84 ± 1.06, minus chips +4.45 ± 1.82 (+2.4) | all minus own -99.84 ± 1.06

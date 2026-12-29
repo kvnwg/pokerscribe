@@ -69,6 +69,8 @@ Changed on 25 December, 15:46 UTC, because the next version waits for X1's answe
 4. X1's trick on paper, if it has passed.
 5. X2: its strikes, its price, its tables on the same cards, and point 4.
 
+**Changed again at 18:02 UTC, after point 2 was read for X1:** X1 fell there, so V1 and V0 can't change its answer any more. X2 plays before them, because its answer is the open one. X2's words, sizes and rule stay as they are.
+
 - **Each group plays in a run of its own.** The cards, the dice and the plain file are the same in every run. On the practice cards all five versions came out the same to the last digit in three runs as in one, at all five places, and `read.py` stops if the plain file ever plays a session in two ways.
 - **X1's answer can't change X2's test.** X2's words, sizes and rule are above, and its price comes from its own strikes.
 

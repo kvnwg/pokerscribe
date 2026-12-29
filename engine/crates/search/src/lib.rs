@@ -23,6 +23,7 @@
 //!   `cfr::Game`, solved by batched MCCFR; exact values and NashConv on river subgames.
 //! - [`preflop`]: the depth-limited preflop solver over the 169 starting hands (search of
 //!   an off-menu raise before the flop).
+//! - [`council_river`]: river search with the other player's hands from the council's models, not used at any table.
 //! - [`equity`]: exact flop all-in equity for every pair of combos.
 //! - [`netleaf`]: the flop's leaves valued by a value network (Phase 9): the query, the
 //!   network directly or averaged over the next card, and a solve's root values as
@@ -40,6 +41,7 @@
 //!   the Slumbot client).
 //! - [`six`]: Mark 4's agent `search6` (Phase 8b): Mark 3 before the flop, then every
 //!   round searched from its start by the players in the pot then.
+//! - [`both`]: the one bot with both: the council, and a searcher where the council would play as the file.
 //! - [`table`]: the six-max real state for search (Phase 8b): a round's root, its players in
 //!   acting order and dead chips, which subgame a round gets, every seat's range and its
 //!   updates, and the census of streets reached.
@@ -52,12 +54,17 @@
 //! - [`plan_job`]: Phase 7's runs as one job on a rented machine (the `tools/cloud` trainer
 //!   contract): the leaf tables, the bench and its bounds, the pilot, the gate match, the
 //!   reported variants, LBR, and the repeat after a pass.
+//! - [`yardstick`]: a bot that thinks by Pluribus's published recipe on one of our files, to measure our own searcher against
+//!   (`docs/research/runs/pluribus_yardstick/`).
 
 pub mod adapt;
 pub mod adapt_host;
 pub mod agent;
 pub mod agents;
+pub mod anchor;
 pub mod borrow;
+pub mod both;
+pub mod council_river;
 pub mod nearer;
 pub mod cards;
 pub mod cells;
@@ -69,11 +76,13 @@ pub mod flop;
 pub mod leaf;
 pub mod harvest;
 pub mod leaf_job;
+pub mod live;
 pub mod multi;
 pub mod netdata;
 pub mod netleaf;
 pub mod over;
 pub mod paired;
+pub mod patch;
 pub mod plan_job;
 pub mod play;
 pub mod preflop;
@@ -84,6 +93,7 @@ pub mod runs;
 pub mod seat6;
 pub mod serve;
 pub mod six;
+pub mod shares;
 pub mod solve;
 pub mod street;
 pub mod table;
@@ -91,6 +101,7 @@ pub mod table_leaf;
 pub mod table_preflop;
 pub mod think;
 pub mod valuedata;
+pub mod yardstick;
 
 pub use agent::{leaf_path, preflop_leaf_path, Plan, SearchAgent, SolveRecord};
 pub use blueprint::Load;

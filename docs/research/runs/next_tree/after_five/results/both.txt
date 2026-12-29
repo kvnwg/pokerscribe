@@ -1,0 +1,28 @@
+Two pairs of trainings, 60 card groups, 160 minutes each. ± the cards' error alone.
+
+| late minus five | Both | First pair | Second pair |
+| --- | --- | --- | --- |
+| among strangers | -0.28 ± 0.06 | -0.31 ± 0.08 | -0.24 ± 0.08 |
+| &nbsp;&nbsp;b | -0.38 ± 0.08 | -0.27 ± 0.12 | -0.49 ± 0.12 |
+| &nbsp;&nbsp;third | -0.14 ± 0.09 | -0.23 ± 0.12 | -0.05 ± 0.12 |
+| &nbsp;&nbsp;lean | -0.32 ± 0.09 | -0.44 ± 0.13 | -0.19 ± 0.13 |
+| weak tables | +0.52 ± 0.09 | +0.53 ± 0.13 | +0.50 ± 0.13 |
+| &nbsp;&nbsp;folk | +0.83 ± 0.22 | +0.43 ± 0.32 | +1.22 ± 0.31 |
+| &nbsp;&nbsp;formula | +0.67 ± 0.16 | +0.89 ± 0.23 | +0.46 ± 0.22 |
+| &nbsp;&nbsp;amateur | -0.19 ± 0.18 | -0.05 ± 0.26 | -0.34 ± 0.26 |
+| &nbsp;&nbsp;learned | +0.77 ± 0.17 | +0.87 ± 0.24 | +0.67 ± 0.24 |
+| resized bets (no rule) | -0.07 ± 0.20 | +0.06 ± 0.30 | -0.20 ± 0.28 |
+| fcpa6 wins more | -0.08 ± 0.84 | +0.87 ± 1.19 | -1.02 ± 1.19 |
+| wide-T wins more | -24.75 ± 4.59 | -16.72 ± 6.41 | -32.78 ± 6.57 |
+
+  /home/user/lab/longer-60/late/out, five: 68.1 million rounds after 160 minutes
+  /home/user/lab/longer-60/late/out, late: 54.9 million rounds after 160 minutes
+  /home/user/lab/longer-60/pair2/out, five: 91.6 million rounds after 160 minutes
+  /home/user/lab/longer-60/pair2/out, late: 62.9 million rounds after 160 minutes
+
+with the luck of the trainings: among strangers -0.28 ± 0.15, weak tables +0.52 ± 0.17
+ANSWER: YES, `late` goes on the waiting list, and the next test is with the thinking switched on
+
+No rule, at equal rounds:
+  among strangers: +0.04 ± 0.17 (pairs: -0.08, +0.16), with the luck of the trainings
+  weak tables: +0.72 ± 0.20 (pairs: +0.68, +0.76), with the luck of the trainings

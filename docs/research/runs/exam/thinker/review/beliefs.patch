@@ -1,0 +1,149 @@
+diff --git a/engine/crates/exam/examples/forks.rs b/engine/crates/exam/examples/forks.rs
+index 4da952711..acd586564 100644
+--- a/engine/crates/exam/examples/forks.rs
++++ b/engine/crates/exam/examples/forks.rs
+@@ -110,8 +110,10 @@ fn main() -> Result<(), String> {
+     if seed < 0.0 {
+         return Err("--seed is missing".into());
+     }
++    let his = args.get("--his").map(|n| open(n)).transpose()?;
+     let job = Job {
+         plain,
++        his,
+         arms,
+         five,
+         lone,
+diff --git a/engine/crates/exam/examples/forks_review.rs b/engine/crates/exam/examples/forks_review.rs
+index ec7a6edf0..990b51f61 100644
+--- a/engine/crates/exam/examples/forks_review.rs
++++ b/engine/crates/exam/examples/forks_review.rs
+@@ -4,7 +4,7 @@
+ //! the file never uses, so that a hand often holds several changed moves. They cost nothing to ask, so chips can be played by the tens of millions.
+ //!
+ //! ```text
+-//! forks_review CASE SEED NUMBERS HANDS PAIRS WHOLE_FROM [THREADS] [ARMS] [WAYS]     CASE: strong lone copies lone-copies formula amateur learned fcpa6
++//! forks_review CASE SEED NUMBERS HANDS PAIRS WHOLE_FROM [THREADS] [ARMS] [WAYS]     (FIRST=n: from this table number on)     CASE: strong lone copies lone-copies formula amateur learned fcpa6
+ //! ```
+ use std::sync::Arc;
+ 
+@@ -186,10 +186,11 @@ fn main() {
+         "fcpa6" => Five::Attacker(Arc::new(Lbr6Config::fcpa6())),
+         k => Five::Weak(Kind::named(k).expect("a kind")),
+     };
+-    let job = Job { plain: file, arms, five, lone: matches!(case, "lone" | "lone-copies" | "fcpa6"), players: 1_316_601, seed, hands, pairs, ways, whole_from: whole };
++    let job = Job { plain: file, his: None, arms, five, lone: matches!(case, "lone" | "lone-copies" | "fcpa6"), players: 1_316_601, seed, hands, pairs, ways, whole_from: whole };
+     let pool = rayon::ThreadPoolBuilder::new().num_threads(a.get(6).map_or(4, |x| x.parse().expect("threads"))).build().expect("threads");
+     let from = std::time::Instant::now();
+-    let rows: Vec<_> = pool.install(|| (0..numbers as u32).into_par_iter().with_max_len(1).map(|n| job.row(n as u64).expect("a row")).collect());
++    let first = way("FIRST", 0.0) as u32;
++    let rows: Vec<_> = pool.install(|| (first..first + numbers as u32).into_par_iter().with_max_len(1).map(|n| job.row(n as u64).expect("a row")).collect());
+     println!("{case} whole_from {whole}: {} hands, {:.0} s", numbers * hands, from.elapsed().as_secs_f64());
+     for (i, name) in names.iter().enumerate() {
+         let of = |f: &dyn Fn(&exam::forks::Sums) -> f64| stats(&rows.iter().map(|r| f(&r.arms[i]) / hands as f64).collect::<Vec<_>>());
+@@ -204,5 +205,10 @@ fn main() {
+         }
+         let (d, de) = of(&|s| s.ways[2] - s.ways[1]);
+         println!(" | all minus own {d:+.2} ± {de:.2}");
++        for (at, who) in [(0, "the seat to move"), (3, "the others still in")] {
++            let per = |k: usize| stats(&rows.iter().map(|r| r.arms[i].rank[at + k]).collect::<Vec<_>>());
++            let (count, a, b) = (per(0).0, per(1), per(2));
++            println!("         rank of the dealt hand, {who}: {:.0} looked at, mean less 1/2 {:+.5} ± {:.5} ({:+.1}), square less 1/3 {:+.5} ± {:.5} ({:+.1})", count * numbers as f64, a.0 / count, a.1 / count, a.0 / a.1, b.0 / count, b.1 / count, b.0 / b.1);
++        }
+     }
+ }
+diff --git a/engine/crates/exam/src/forks.rs b/engine/crates/exam/src/forks.rs
+index c743e4113..a094dfe8f 100644
+--- a/engine/crates/exam/src/forks.rs
++++ b/engine/crates/exam/src/forks.rs
+@@ -149,6 +149,8 @@ pub struct Job {
+     pub lone: bool,
+     /// Who the weak players are: a tuning seed of the exam's.
+     pub players: u64,
++    /// What the attacker plays on streets that aren't his own (fcpa6: before the flop). None: the plain file.
++    pub his: Option<Shared>,
+     /// Every card and draw.
+     pub seed: u64,
+     /// Hands for each table number.
+@@ -181,6 +183,9 @@ pub struct Sums {
+     pub odd: u64,
+     /// The pot at the first decision looked at, of one hand. 0 in a sum of hands.
+     pub pot: f64,
++    /// The reviewer's check: where the dealt hand ranks among those believed in (even in 0..1 if the belief is right). For the seat
++    /// to move and for the others: how many, the sum of the rank less 1/2, the sum of its square less 1/3.
++    pub rank: [f64; 6],
+     /// Seconds in the bot's own thinking, and in the play-outs.
+     pub thinking: f64,
+     pub pricing: f64,
+@@ -196,7 +201,18 @@ pub struct Row {
+ }
+ 
+ /// Before two moves are played out, this many deals are drawn, and the play-outs go to those where the moves differ most.
+-const DRAWN: usize = 1000;
++const DRAWN: usize = 200;
++thread_local!(static RANK: std::cell::RefCell<[f64; 6]> = const { std::cell::RefCell::new([0.0; 6]) });
++fn score(h: [Card; 2], board: &[Card]) -> u32 {
++    if board.is_empty() {
++        let (a, b) = ((h[0] / 4) as u32, (h[1] / 4) as u32);
++        return (a.max(b) * 13 + a.min(b)) * 2 + (a == b) as u32 * 1000 + (h[0] % 4 == h[1] % 4) as u32;
++    }
++    // Any order of the hands will do, so the engine's own rank, whichever way it runs.
++    let all: Vec<eval::Card> = h.iter().chain(board).map(|&c| arena::ranker::to_eval(c)).collect();
++    let r = eval::eval(&all);
++    unsafe { std::mem::transmute::<eval::HandRank, u16>(r) as u32 }
++}
+ 
+ /// The seat whose chips count.
+ pub const HERO: usize = 0;
+@@ -495,7 +511,7 @@ impl Job {
+             return who.act(state);
+         }
+         probs.clear();
+-        self.plain.action_probs(&PublicState::new(state), state.hole_cards(HERO), probs);
++        self.his.as_ref().unwrap_or(&self.plain).action_probs(&PublicState::new(state), state.hole_cards(HERO), probs);
+         probs.sample(u).expect("a play")
+     }
+ 
+@@ -675,7 +691,12 @@ impl Job {
+                     for s in (0..n).filter(|&s| who[s]) {
+                         self.catch_up(here, s, seen);
+                     }
+-                    self.priced(here, &who, moves, seen, players)
++                    let got = self.priced(here, &who, moves, seen, players);
++                    let rank = RANK.with_borrow_mut(std::mem::take);
++                    if way == Hands::All {
++                        (0..6).for_each(|i| sums.rank[i] += rank[i]);
++                    }
++                    got
+                 }
+             };
+             before = Some((who, value, noise));
+@@ -723,6 +744,21 @@ impl Job {
+                 deals.push((hole, own));
+             }
+         }
++        if drawn > 1 {
++            let mut dice = Rng::new(mix(seed, 77));
++            for s in (0..n).filter(|&s| who[s]) {
++                let mine = score(state.hole_cards(s), state.board());
++                let (mut less, mut same, look) = (0.0, 0.0, 200);
++                for d in &deals[..look] {
++                    let x = score(d.0[s], state.board());
++                    less += (x < mine) as u8 as f64;
++                    same += (x == mine) as u8 as f64;
++                }
++                let r = (less + unit(&mut dice) * (same + 1.0)) / (look as f64 + 1.0);
++                let at = if s == seat { 0 } else { 3 };
++                RANK.with_borrow_mut(|k| { k[at] += 1.0; k[at + 1] += r - 0.5; k[at + 2] += r * r - 1.0 / 3.0; });
++            }
++        }
+         if all == 0.0 {
+             return (0.0, 0.0);
+         }
+@@ -767,6 +803,7 @@ impl Sums {
+             self.noise[w] += x.noise[w];
+         }
+         self.streets.iter_mut().zip(x.streets).for_each(|(a, b)| *a += b);
++        (0..6).for_each(|i| self.rank[i] += x.rank[i]);
+         self.decisions += x.decisions;
+         self.forks += x.forks;
+         self.odd += x.odd;

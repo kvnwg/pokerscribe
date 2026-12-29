@@ -467,13 +467,16 @@ impl<G: Game> Mccfr<G> {
     where
         G: HandGame,
     {
-        crate::hands::fits(&game, &layout).map_err(bad)?;
+        let wide = crate::hands::wide(&layout);
         let mut solver = Self::load(game, Some(layout), path.as_ref())?;
+        if let Places::Dense(layout) = &solver.core.places {
+            crate::hands::fits(&solver.core.game, layout, solver.core.cfg.hands_per_deal).map_err(bad)?;
+        }
         if solver.core.cfg.sampling != Sampling::EveryHand {
             return Err(bad("a checkpoint of a run that updates one hand a \
                             traversal, not every hand"));
         }
-        solver.core.every_hand = Some(EveryHand::new());
+        solver.core.every_hand = Some(EveryHand::new(wide));
         Ok(solver)
     }
 

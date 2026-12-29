@@ -150,9 +150,12 @@ def beats(ahead, who):
 
 def answer(ahead):
     """The rule of PLAN.md, points 2 to 4, without the trick. `ahead`: by (a, b), the choosing figure of a less b and the cells by place. Before X2 has played it is
-    X1's answer alone, and before V0 and V1 have, only point 2."""
+    X1's answer alone, and before V0 and V1 have, only point 2 and X2's lead over X1."""
     if ("X1", "V1") not in ahead:
-        return "X1 " + ("passes point 2; point 3 waits for V0 and V1" if beats(ahead, "X1") else "falls at point 2")
+        said = [f"{who} " + ("passes point 2; point 3 waits for V0 and V1" if beats(ahead, who) else "falls at point 2") for who in ("X1", "X2") if (who, "V1b") in ahead]
+        if ("X2", "X1") in ahead:
+            said.append(f"X2 is {'' if out(ahead['X2', 'X1'][0]) >= 1 else 'not '}ahead of X1 by one error")
+        return "; ".join(said)
     goes = {who: beats(ahead, who) and all(ahead[who, other][0][0] >= 0 for other in ("V1", "V0")) for who in ("X1", "X2") if (who, "V1b") in ahead}
     if "X2" not in goes:
         return "X1 " + ("passes points 2 and 3, and goes on if its trick is safe" if goes["X1"] else "doesn't go on")

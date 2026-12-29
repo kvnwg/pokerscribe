@@ -1,0 +1,12 @@
+known=0.01: bb/100, one standard error
+table        hands  rivers  today over file     it over file    it over today   condition
+outside    120,000  10,563     +0.92 ± 0.16     +1.80 ± 0.12     +0.88 ± 0.10   NO
+stranger    30,000   2,723     -0.07 ± 0.27     +2.01 ± 0.18     +2.08 ± 0.21   yes
+copies      30,000   2,698     +3.09 ± 0.34     +2.76 ± 0.23     -0.33 ± 0.30   yes
+formula     30,000   2,186     +0.21 ± 0.42     +1.36 ± 0.29     +1.15 ± 0.29   yes
+amateur     30,000   1,910     -0.01 ± 0.51     +2.71 ± 0.36     +2.72 ± 0.36   yes
+learned     30,000   2,110     +1.61 ± 0.35     +2.03 ± 0.21     +0.42 ± 0.21   yes
+fcpa6       12,000  the attacker wins -5.49 ± 1.83 more from it than from the file, odd 0   yes
+wide-t       8,000  the attacker wins -27.91 ± 2.58 more from it than from the file, odd 0   yes
+
+NO

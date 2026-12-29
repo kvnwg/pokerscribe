@@ -1,0 +1,14 @@
+after    100,000 hands of learning, 25 sessions
+    learner      file  +318.7 ± 56.7, think  -571.0 ± 63.4, today  -588.7 ± 70.1, think less file  -889.6 ± 75.1, today less file  -907.3 ± 76.6, today less think   -17.7 ± 47.6
+    before_flop  file  +130.5 ± 18.3, think  +130.5 ± 18.3, today  -184.0 ± 30.2, think less file    +0.0 ±  0.0, today less file  -314.5 ± 28.0, today less think  -314.5 ± 28.0
+    checked_down file  -276.7 ± 23.7, think  -276.7 ± 23.7, today  -145.8 ± 15.6, think less file    +0.0 ±  0.0, today less file  +130.9 ± 15.3, today less think  +130.9 ± 15.3
+    flop         file  +162.7 ± 38.7, think  -230.4 ± 40.3, today   -82.1 ± 31.4, think less file  -393.0 ± 36.6, today less file  -244.7 ± 32.5, today less think  +148.3 ± 35.6
+    turn         file  +182.1 ± 33.6, think  -137.2 ± 24.0, today  -112.1 ± 30.8, think less file  -319.4 ± 39.6, today less file  -294.2 ± 41.6, today less think   +25.1 ± 40.8
+    river        file  +120.1 ± 32.5, think   -57.1 ± 24.7, today   -64.6 ± 32.7, think less file  -177.2 ± 33.6, today less file  -184.8 ± 42.1, today less think    -7.5 ± 34.4
+after 10,000,000 hands of learning, 50 sessions
+    learner      file  +561.7 ± 56.4, think  -335.7 ± 55.5, today  -316.4 ± 54.9, think less file  -897.4 ± 55.6, today less file  -878.1 ± 51.0, today less think   +19.3 ± 38.2
+    before_flop  file  +164.9 ± 14.0, think  +164.9 ± 14.0, today   -75.3 ± 20.8, think less file    +0.0 ±  0.0, today less file  -240.3 ± 19.9, today less think  -240.3 ± 19.9
+    checked_down file  -306.3 ± 17.0, think  -306.3 ± 17.0, today  -191.0 ± 12.9, think less file    +0.0 ±  0.0, today less file  +115.3 ± 12.8, today less think  +115.3 ± 12.8
+    flop         file  +202.9 ± 28.0, think  -116.0 ± 35.2, today   +16.2 ± 27.8, think less file  -318.9 ± 30.1, today less file  -186.7 ± 23.1, today less think  +132.2 ± 26.6
+    turn         file  +259.0 ± 32.1, think   -75.7 ± 21.9, today   -53.7 ± 26.1, think less file  -334.7 ± 30.8, today less file  -312.7 ± 33.2, today less think   +22.0 ± 26.0
+    river        file  +241.1 ± 30.7, think    -2.7 ± 16.6, today   -12.6 ± 16.1, think less file  -243.8 ± 29.1, today less file  -253.7 ± 30.6, today less think    -9.9 ± 20.0

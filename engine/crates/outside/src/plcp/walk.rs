@@ -295,6 +295,18 @@ impl Walk {
         })
     }
 
+    /// Its own game after move `i` of [`Walk::moves`], also when the hand ends there.
+    pub fn after(&self, i: usize) -> Walk {
+        let mut walk = self.clone();
+        walk.play(i, self.moves().list[i]);
+        walk
+    }
+
+    /// Its own game.
+    pub fn game(&self) -> &State {
+        &self.game
+    }
+
     pub fn street(&self) -> Street {
         self.game.street()
     }

@@ -53,6 +53,7 @@ pub fn agent(name: &str, base: Table, n: usize, heat: f64) -> Agent {
             read: 0,
             weights: vec![vec![1.0; HANDS]; MAX_PLAYERS],
             probs: ActionProbs::new(),
+            said: Vec::new(),
         })
     })
 }
@@ -67,6 +68,8 @@ struct Thinker {
     /// How likely each player holds each pair of cards, by the file (not normalised).
     weights: Vec<Vec<f64>>,
     probs: ActionProbs,
+    /// The weights its last move was drawn with.
+    said: Vec<(Action, f64)>,
 }
 
 fn mask(cards: &[Card]) -> u64 {
@@ -234,7 +237,12 @@ impl Player for Thinker {
                 *w = w.max(0.01) * ((v - top) / self.heat).exp();
             }
         }
+        self.said = actions.iter().copied().zip(weights.iter().copied()).collect();
         actions[view.pick(&weights)]
+    }
+
+    fn probabilities(&self) -> Option<&[(Action, f64)]> {
+        Some(&self.said)
     }
 }
 

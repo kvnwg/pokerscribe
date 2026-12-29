@@ -1,0 +1,2 @@
+formula whole_from 0: 2400000 hands, 1777 s
+  every  chips   -100.14 ± 1.07 (spread 16.60 bb a hand, all averaged 8.28)  forks a hand 2.666 odd 0 | dealt +0.00 ± 0.00, minus chips +100.14 ± 1.07 (+93.4) | own +0.00 ± 0.00, minus chips +100.14 ± 1.07 (+93.4) | all -100.23 ± 0.53, minus chips -0.09 ± 0.92 (-0.1) | all minus own -100.23 ± 0.53

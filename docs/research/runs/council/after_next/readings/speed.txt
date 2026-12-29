@@ -1,0 +1,39 @@
+amateur, tables 1316610, cards 1318480: 2 sessions, 600 hands an arm, 94 s
+plain                                                        played  -43.71 ± 58.86  priced   +0.00 ±  0.00  changed  0.00%    0.002 ms a move
+salt=1&home=seat&pays=0.06&credit=7.5                        played  +23.63 ± 13.03  priced   +0.00 ±  0.00  changed  3.04%   16.871 ms a move
+salt=1&home=seat&pays=0.15&credit=7.5&agree=off&bluffs=off   played  +47.07 ± 34.72  priced   +0.00 ±  0.00  changed  6.31%   15.392 ms a move
+salt=1&home=seat&pays=0.18&credit=7.5&agree=off&bluffs=agree played  +68.11 ± 49.67  priced   +0.00 ±  0.00  changed  7.29%   13.483 ms a move
+salt=1&home=seat&pays=0.16&credit=7.5&agree=off&bluffs=agree&kinds=GTDRP played  +53.23 ± 48.93  priced   +0.00 ±  0.00  changed  7.50%   20.171 ms a move
+salt=1&home=seat&pays=0.17&credit=7.5&agree=off&bluffs=agree&kinds=GTDRP&pull=1:1:0.03 played  +47.10 ± 40.80  priced   +0.00 ±  0.00  changed  7.84%   41.278 ms a move
+one decision, in milliseconds: the middle one, 95%, 99%, the slowest; how many above 250; how often the time was up; the notes
+plain                                                           0.001     0.01     0.01     0.07  0 and 0 of 904  0.000
+salt=1&home=seat&pays=0.06&credit=7.5                           2.085     5.92     7.42    10.90  0 and 0 of 887  14.607
+salt=1&home=seat&pays=0.15&credit=7.5&agree=off&bluffs=off      0.195     8.02    12.23    16.94  0 and 0 of 871  13.401
+salt=1&home=seat&pays=0.18&credit=7.5&agree=off&bluffs=agree    0.154     6.82     9.63    11.27  0 and 0 of 864  11.611
+salt=1&home=seat&pays=0.16&credit=7.5&agree=off&bluffs=agree&kinds=GTDRP    0.192    13.61    16.57    20.67  0 and 0 of 880  16.633
+salt=1&home=seat&pays=0.17&credit=7.5&agree=off&bluffs=agree&kinds=GTDRP&pull=1:1:0.03    0.190    18.74    24.78    36.61  0 and 0 of 867  36.469
+the same by street, and how many decisions
+plain                                                        preflop    0.001     0.01     0.01     0.07  614
+plain                                                        flop       0.003     0.01     0.01     0.05  163
+plain                                                        turn       0.003     0.01     0.02     0.02  84
+plain                                                        river      0.003     0.00     0.00     0.00  43
+salt=1&home=seat&pays=0.06&credit=7.5                        preflop    2.035     5.71     7.09     7.98  614
+salt=1&home=seat&pays=0.06&credit=7.5                        flop       2.301     6.25     8.94    10.90  161
+salt=1&home=seat&pays=0.06&credit=7.5                        turn       2.230     7.42     9.30     9.30  78
+salt=1&home=seat&pays=0.06&credit=7.5                        river      1.424     3.95     4.46     4.46  34
+salt=1&home=seat&pays=0.15&credit=7.5&agree=off&bluffs=off   preflop    0.050     8.02    12.13    16.17  618
+salt=1&home=seat&pays=0.15&credit=7.5&agree=off&bluffs=off   flop       0.928     8.57    14.06    16.94  152
+salt=1&home=seat&pays=0.15&credit=7.5&agree=off&bluffs=off   turn       1.813     7.91     9.42     9.42  76
+salt=1&home=seat&pays=0.15&credit=7.5&agree=off&bluffs=off   river      0.951     4.75     7.25     7.25  25
+salt=1&home=seat&pays=0.18&credit=7.5&agree=off&bluffs=agree preflop    0.034     6.99     9.69    11.27  617
+salt=1&home=seat&pays=0.18&credit=7.5&agree=off&bluffs=agree flop       2.481     7.08     9.63    10.50  155
+salt=1&home=seat&pays=0.18&credit=7.5&agree=off&bluffs=agree turn       2.528     6.32     8.37     8.37  72
+salt=1&home=seat&pays=0.18&credit=7.5&agree=off&bluffs=agree river      1.021     3.88     4.80     4.80  20
+salt=1&home=seat&pays=0.16&credit=7.5&agree=off&bluffs=agree&kinds=GTDRP preflop    0.044    14.14    16.60    20.67  617
+salt=1&home=seat&pays=0.16&credit=7.5&agree=off&bluffs=agree&kinds=GTDRP flop       5.247    13.14    16.53    18.40  163
+salt=1&home=seat&pays=0.16&credit=7.5&agree=off&bluffs=agree&kinds=GTDRP turn       3.850    10.78    12.32    12.32  73
+salt=1&home=seat&pays=0.16&credit=7.5&agree=off&bluffs=agree&kinds=GTDRP river      1.667     5.16     5.65     5.65  27
+salt=1&home=seat&pays=0.17&credit=7.5&agree=off&bluffs=agree&kinds=GTDRP&pull=1:1:0.03 preflop    0.048    19.16    25.21    36.61  615
+salt=1&home=seat&pays=0.17&credit=7.5&agree=off&bluffs=agree&kinds=GTDRP&pull=1:1:0.03 flop       6.506    18.77    24.38    25.04  158
+salt=1&home=seat&pays=0.17&credit=7.5&agree=off&bluffs=agree&kinds=GTDRP&pull=1:1:0.03 turn       6.116    18.32    23.89    23.89  73
+salt=1&home=seat&pays=0.17&credit=7.5&agree=off&bluffs=agree&kinds=GTDRP&pull=1:1:0.03 river      2.671    11.01    14.19    14.19  21

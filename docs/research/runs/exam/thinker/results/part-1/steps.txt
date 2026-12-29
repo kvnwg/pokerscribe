@@ -1,0 +1,13 @@
+2026-12-25T23:50:17Z card tables k10
+2026-12-25T23:51:27Z card tables k10s
+2026-12-25T23:53:04Z train B
+2026-12-26T00:38:39Z file B ready
+2026-12-26T00:38:39Z leaf tables
+2026-12-26T00:54:44Z train S
+2026-12-26T01:18:00Z file S ready
+2026-12-26T01:18:00Z finished
+2026-12-26T01:18:00Z strangers-2
+2026-12-26T01:41:00Z 250 of 250 numbers
+2026-12-26T01:41:00Z copies-2
+2026-12-26T02:03:20Z 250 of 250 numbers
+2026-12-26T02:03:20Z trial finished

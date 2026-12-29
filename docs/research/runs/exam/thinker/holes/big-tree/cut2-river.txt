@@ -1,0 +1,8 @@
+cut2: 100000 deals, 9005 spots, 0.06 core hours, 0.03 s a spot
+  spots in 100 hands: file 8.94, bot 9.07
+  he plays perfectly from here on, every size:
+    wins more than the file would in his place: from the file   +43.00 ± 0.59, from the bot   +45.87 ± 0.62, apart    +2.87 ± 0.14
+    IN ALL HE WINS MORE FROM THE BOT THAN FROM THE FILE:    +2.49 ± 0.15   (two errors: +2.19 to +2.79)
+  he plays perfectly from here on, the file's sizes:
+    wins more than the file would in his place: from the file   +36.22 ± 0.53, from the bot   +39.38 ± 0.56, apart    +3.16 ± 0.14
+    IN ALL HE WINS MORE FROM THE BOT THAN FROM THE FILE:    +2.78 ± 0.15   (two errors: +2.49 to +3.07)

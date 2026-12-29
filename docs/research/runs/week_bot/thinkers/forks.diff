@@ -1,0 +1,60 @@
+diff --git a/engine/Cargo.lock b/engine/Cargo.lock
+index 03d9e29e2..ed8aa46c5 100644
+--- a/engine/Cargo.lock
++++ b/engine/Cargo.lock
+@@ -333,6 +333,7 @@ dependencies = [
+  "serde_json",
+  "subgame",
+  "toygames",
++ "weekseat",
+ ]
+ 
+ [[package]]
+@@ -1077,6 +1078,15 @@ dependencies = [
+  "wasm-bindgen",
+ ]
+ 
++[[package]]
++name = "weekseat"
++version = "0.1.0"
++dependencies = [
++ "lbr",
++ "nlhe",
++ "serde_json",
++]
++
+ [[package]]
+ name = "winapi"
+ version = "0.3.9"
+diff --git a/engine/crates/exam/Cargo.toml b/engine/crates/exam/Cargo.toml
+index 0452ba4ec..73845ac67 100644
+--- a/engine/crates/exam/Cargo.toml
++++ b/engine/crates/exam/Cargo.toml
+@@ -33,6 +33,7 @@ blueprint = { path = "../blueprint" }
+ cfr = { path = "../cfr" }
+ # Ordinary people at the table (examples/forks.rs, `--table folk:...`).
+ folk = { path = "../folk" }
++weekseat = { path = "../../../docs/research/runs/week_bot/thinkers/seat" }
+ # tests/forks.rs checks the rule of the forks on small games.
+ toygames = { path = "../toygames" }
+ 
+diff --git a/engine/crates/exam/examples/forks.rs b/engine/crates/exam/examples/forks.rs
+index 6d4c1a89c..6e09b02e6 100644
+--- a/engine/crates/exam/examples/forks.rs
++++ b/engine/crates/exam/examples/forks.rs
+@@ -81,7 +81,14 @@ fn main() -> Result<(), String> {
+         if let Some(had) = opened.get(name) {
+             return Ok(had.clone());
+         }
+-        let new = search::agents::strategy(name)?.strategy;
++        // The sealed week bot: week:GROUPS@FILE (docs/research/runs/week_bot/thinkers).
++        let new: Shared = match name.strip_prefix("week:") {
++            Some(files) => {
++                let (groups, file) = files.split_once('@').ok_or("week:GROUPS@FILE")?;
++                Arc::new(weekseat::Week::load(groups, file))
++            }
++            None => search::agents::strategy(name)?.strategy,
++        };
+         opened.insert(name.into(), Arc::clone(&new));
+         Ok(new)
+     };

@@ -100,3 +100,13 @@ def test_groups_that_played_apart_are_read_together(reader, monkeypatch, tmp_pat
     rows(two / "chips/folk-000-X2.csv", ["&".join(reader.expected("", "X2", "folk"))], 4, [5.0], plain=2.0)
     with pytest.raises(AssertionError, match="in two ways"):
         reader.tables(two)
+
+
+@pytest.mark.parametrize("x2, more, says", [
+    (2.6, 1.1, "X1 falls at point 2; X2 passes point 2; point 3 waits for V0 and V1; X2 is ahead of X1 by one error"),
+    (2.4, 1.1, "X1 falls at point 2; X2 falls at point 2; X2 is ahead of X1 by one error"),
+    (2.6, 0.9, "X1 falls at point 2; X2 passes point 2; point 3 waits for V0 and V1; X2 is not ahead of X1 by one error"),
+])
+def test_x2_is_read_before_v0_and_v1(reader, x2, more, says):
+    all_ = leads(reader, 1.5, x2, more)
+    assert reader.answer({k: v for k, v in all_.items() if k in (("X1", "V1b"), ("X2", "V1b"), ("X2", "X1"))}) == says

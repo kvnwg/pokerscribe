@@ -1,0 +1,13 @@
+1. the limits at the tables, today's figure over R+ added (kit/settings.json): lowest the bot may read against today's best to hold against R+ too, beside the limit itself
+   formula: against today's best -0.86, against R+ -17.34
+   amateur: against today's best -0.84, against R+ -19.53
+   learned: against today's best -1.08, against R+ -10.60
+   strong: against today's best -0.44, against R+ -1.78
+   strangers: against today's best -0.42, against R+ -1.53
+2. fcpa6 truly wins this much more from today's best than from R+ | the page's figure is off by, all that held / those that stopped at 25% | with search on top, truly 10 in all: gets through
+   -3 | -1.4 / +0.7 | 3.4 of 100, 0.5 of those at 25%
+   +0 | -1.3 / -0.8 | 3.3 of 100, 1.3 of those at 25%
+   +3 | -1.1 / -2.8 | 3.6 of 100, 4.2 of those at 25%
+   +5 | -1.2 / -4.4 | 4.2 of 100, 11.6 of those at 25%
+   +7 | -1.9 / -6.2 | 6.8 of 100, 29.8 of those at 25%
+   +8 | -2.6 / -7.1 | 10.9 of 100, 43.2 of those at 25%

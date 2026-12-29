@@ -1,0 +1,100 @@
+bigtree    after  told  1,000,000 hands, after  1,000,000, greedy:  +280.7 ±  4.3 (2 seeds: +283, +279); while learning   +39.7 ±  4.5
+bigtree    after  told  1,000,000 hands, after  1,000,000, sample:  +256.8 ±  4.4 (2 seeds: +257, +256); while learning   +39.7 ±  4.5
+bigtree    before told  1,000,000 hands, after  1,000,000, greedy:  +426.1 ± 11.7 (2 seeds: +433, +419); while learning  +137.7 ±  9.5
+bigtree    before told  1,000,000 hands, after  1,000,000, sample:  +388.8 ± 11.5 (2 seeds: +398, +380); while learning  +137.7 ±  9.5
+bigtree    menu   told     10,000 hands, after          0, sample:  -348.3 ± 12.6 (8 seeds: -349, -347, -348, -348, -349, -349, -348, -348)
+bigtree    menu   told     10,000 hands, after     10,000, greedy:   -57.3 ± 13.4 (8 seeds: -33, -78, -31, -23, -121, -46, -101, -24); while learning  -229.5 ±  8.2
+bigtree    menu   told     10,000 hands, after     10,000, sample:  -100.8 ± 13.1 (8 seeds: -79, -146, -73, -72, -147, -88, -141, -62); while learning  -229.5 ±  8.2
+bigtree    menu   told    100,000 hands, after    100,000, greedy:   -23.5 ±  1.6 (8 seeds: -22, -21, -22, -24, -25, -25, -23, -25); while learning  -147.3 ±  3.3
+bigtree    menu   told    100,000 hands, after    100,000, sample:   -39.6 ±  3.2 (8 seeds: -35, -33, -30, -45, -43, -39, -34, -58); while learning  -147.3 ±  3.3
+bigtree    menu   told  1,000,000 hands, after  1,000,000, greedy:   -15.0 ±  0.6 (4 seeds: -15, -15, -16, -14); while learning   -81.6 ±  1.0
+bigtree    menu   told  1,000,000 hands, after  1,000,000, sample:   -18.9 ±  0.8 (4 seeds: -18, -19, -21, -18); while learning   -81.6 ±  1.0
+bigtree    menu   told 10,000,000 hands, after     10,000, sample:  -251.0 ± 10.4 (2 seeds: -247, -255); while learning  -347.7 ± 11.1
+bigtree    menu   told 10,000,000 hands, after    100,000, sample:   -99.2 ± 12.8 (2 seeds: -112, -86); while learning  -174.3 ±  3.5
+bigtree    menu   told 10,000,000 hands, after  1,000,000, sample:   -94.1 ± 30.3 (2 seeds: -124, -64); while learning  -112.0 ±  0.6
+bigtree    menu   told 10,000,000 hands, after 10,000,000, greedy:   -12.2 ±  1.3 (2 seeds: -12, -12); while learning   -78.4 ±  0.1
+bigtree    menu   told 10,000,000 hands, after 10,000,000, sample:   -16.3 ±  1.4 (2 seeds: -16, -16); while learning   -78.4 ±  0.1
+bigtree    wide   told     10,000 hands, after          0, sample:  -322.9 ± 17.4 (8 seeds: -323, -322, -323, -324, -323, -322, -323, -323)
+bigtree    wide   told     10,000 hands, after     10,000, greedy:   +21.6 ± 29.2 (8 seeds: +40, +163, -116, -2, -21, +68, +65, -25); while learning  -188.7 ± 14.6
+bigtree    wide   told     10,000 hands, after     10,000, sample:  -106.6 ± 16.0 (8 seeds: -60, -67, -199, -126, -109, -87, -79, -127); while learning  -188.7 ± 14.6
+bigtree    wide   told    100,000 hands, after    100,000, greedy:  +312.0 ± 19.2 (8 seeds: +358, +326, +299, +301, +288, +303, +314, +308); while learning    +6.6 ±  8.2
+bigtree    wide   told    100,000 hands, after    100,000, sample:  +246.6 ± 19.2 (8 seeds: +280, +295, +204, +247, +212, +237, +250, +248); while learning    +6.6 ±  8.2
+bigtree    wide   told  1,000,000 hands, after  1,000,000, greedy:  +524.0 ±  8.5 (4 seeds: +517, +529, +514, +537); while learning  +239.8 ±  2.6
+bigtree    wide   told  1,000,000 hands, after  1,000,000, sample:  +488.1 ±  8.5 (4 seeds: +483, +488, +482, +499); while learning  +239.8 ±  2.6
+bigtree    wide   told 10,000,000 hands, after     10,000, sample:  -245.9 ± 16.3 (2 seeds: -243, -249); while learning  -275.4 ± 32.9
+bigtree    wide   told 10,000,000 hands, after    100,000, sample:   +21.7 ± 16.9 (2 seeds: +29, +15); while learning  -120.1 ±  0.2
+bigtree    wide   told 10,000,000 hands, after  1,000,000, sample:  +256.1 ± 21.6 (2 seeds: +234, +278); while learning  +148.0 ±  5.2
+bigtree    wide   told 10,000,000 hands, after 10,000,000, greedy:  +589.6 ±  9.5 (2 seeds: +591, +588); while learning  +321.9 ±  0.5
+bigtree    wide   told 10,000,000 hands, after 10,000,000, sample:  +568.4 ±  9.5 (2 seeds: +570, +566); while learning  +321.9 ±  0.5
+bigtreebigraises before told  1,000,000 hands, after  1,000,000, greedy:  +399.4 ±  8.4 (2 seeds: +394, +405); while learning  +181.7 ±  2.6
+bigtreebigraises before told  1,000,000 hands, after  1,000,000, sample:  +378.5 ±  8.3 (2 seeds: +371, +386); while learning  +181.7 ±  2.6
+bigtreebigraises wide   told  1,000,000 hands, after  1,000,000, greedy:  +357.4 ±  8.2 (2 seeds: +359, +355); while learning  +109.3 ±  1.4
+bigtreebigraises wide   told  1,000,000 hands, after  1,000,000, sample:  +322.6 ±  8.2 (2 seeds: +327, +318); while learning  +109.3 ±  1.4
+bigtreeboth after  told  1,000,000 hands, after  1,000,000, greedy:    -2.2 ± 13.9 (2 seeds: -16, +12); while learning   -89.3 ±  1.0
+bigtreeboth after  told  1,000,000 hands, after  1,000,000, sample:   -15.4 ±  3.3 (2 seeds: -19, -12); while learning   -89.3 ±  1.0
+bigtreeboth wide   told  1,000,000 hands, after  1,000,000, greedy:  +445.5 ± 13.5 (2 seeds: +432, +459); while learning   +85.0 ±  6.9
+bigtreeboth wide   told  1,000,000 hands, after  1,000,000, sample:  +372.0 ± 14.1 (2 seeds: +358, +386); while learning   +85.0 ±  6.9
+bigtreecheck after  told  1,000,000 hands, after  1,000,000, greedy:   +68.4 ±  3.4 (2 seeds: +68, +69); while learning   -82.0 ±  2.4
+bigtreecheck after  told  1,000,000 hands, after  1,000,000, sample:   +41.4 ±  3.6 (2 seeds: +43, +40); while learning   -82.0 ±  2.4
+bigtreecheck wide   told  1,000,000 hands, after  1,000,000, greedy:  +415.9 ± 16.4 (2 seeds: +432, +400); while learning   +93.7 ± 11.3
+bigtreecheck wide   told  1,000,000 hands, after  1,000,000, sample:  +359.9 ± 18.5 (2 seeds: +378, +341); while learning   +93.7 ± 11.3
+bigtreemended after  told    100,000 hands, after    100,000, greedy:   -21.1 ±  1.3 (2 seeds: -20, -22); while learning  -134.3 ±  7.0
+bigtreemended after  told    100,000 hands, after    100,000, sample:   -41.8 ±  3.3 (2 seeds: -41, -43); while learning  -134.3 ±  7.0
+bigtreemended after  told  1,000,000 hands, after  1,000,000, greedy:   -12.6 ±  1.0 (2 seeds: -13, -12); while learning   -85.7 ±  0.9
+bigtreemended after  told  1,000,000 hands, after  1,000,000, sample:   -15.9 ±  1.3 (2 seeds: -17, -15); while learning   -85.7 ±  0.9
+bigtreemended wide   told    100,000 hands, after    100,000, greedy:  +100.8 ± 22.5 (2 seeds: +78, +123); while learning  -143.5 ± 18.6
+bigtreemended wide   told    100,000 hands, after    100,000, sample:   +16.9 ± 20.0 (2 seeds: +9, +25); while learning  -143.5 ± 18.6
+bigtreemended wide   told  1,000,000 hands, after  1,000,000, greedy:  +443.6 ± 11.5 (2 seeds: +445, +443); while learning   +74.2 ±  1.0
+bigtreemended wide   told  1,000,000 hands, after  1,000,000, sample:  +374.4 ± 11.3 (2 seeds: +379, +370); while learning   +74.2 ±  1.0
+bigtreesmall after  told  1,000,000 hands, after  1,000,000, greedy:   -12.0 ±  1.2 (2 seeds: -11, -13); while learning   -88.4 ±  3.8
+bigtreesmall after  told  1,000,000 hands, after  1,000,000, sample:   -19.3 ±  1.5 (2 seeds: -21, -18); while learning   -88.4 ±  3.8
+bigtreesmall wide   told  1,000,000 hands, after  1,000,000, greedy:  +424.1 ± 11.7 (2 seeds: +428, +420); while learning   +79.2 ±  8.0
+bigtreesmall wide   told  1,000,000 hands, after  1,000,000, sample:  +369.4 ± 11.5 (2 seeds: +373, +366); while learning   +79.2 ±  8.0
+bigtreetinybets after  told  1,000,000 hands, after  1,000,000, greedy:   -13.3 ±  1.4 (2 seeds: -13, -14); while learning   -86.6 ±  0.3
+bigtreetinybets after  told  1,000,000 hands, after  1,000,000, sample:   -19.8 ±  1.7 (2 seeds: -20, -20); while learning   -86.6 ±  0.3
+bigtreetinybets wide   told  1,000,000 hands, after  1,000,000, greedy:  +416.6 ± 23.8 (2 seeds: +393, +440); while learning   +84.3 ±  1.8
+bigtreetinybets wide   told  1,000,000 hands, after  1,000,000, sample:  +358.4 ± 17.6 (2 seeds: +341, +376); while learning   +84.3 ±  1.8
+bigtreetinycheck after  told  1,000,000 hands, after  1,000,000, greedy:   +54.4 ±  5.1 (2 seeds: +49, +60); while learning   -86.0 ±  1.2
+bigtreetinycheck after  told  1,000,000 hands, after  1,000,000, sample:   +18.3 ±  8.7 (2 seeds: +10, +27); while learning   -86.0 ±  1.2
+bigtreetinycheck wide   told  1,000,000 hands, after  1,000,000, greedy:  +411.6 ± 12.8 (2 seeds: +399, +424); while learning  +102.5 ±  4.0
+bigtreetinycheck wide   told  1,000,000 hands, after  1,000,000, sample:  +352.7 ± 14.1 (2 seeds: +339, +367); while learning  +102.5 ±  4.0
+bigtreetinyfirst after  told  1,000,000 hands, after  1,000,000, greedy:    -4.0 ±  6.9 (2 seeds: -11, +3); while learning   -89.2 ±  1.4
+bigtreetinyfirst after  told  1,000,000 hands, after  1,000,000, sample:   -23.5 ±  2.7 (2 seeds: -21, -26); while learning   -89.2 ±  1.4
+bigtreetinyfirst wide   told  1,000,000 hands, after  1,000,000, greedy:  +419.3 ± 11.7 (2 seeds: +412, +427); while learning  +109.3 ±  8.6
+bigtreetinyfirst wide   told  1,000,000 hands, after  1,000,000, sample:  +371.9 ± 11.5 (2 seeds: +371, +373); while learning  +109.3 ±  8.6
+elsewhere  wide   told     10,000 hands, after          0, sample:  -322.9 ± 17.4 (8 seeds: -323, -322, -323, -324, -323, -322, -323, -323)
+elsewhere  wide   told     10,000 hands, after     10,000, greedy:   +51.6 ± 15.5 (8 seeds: +50, -9, +62, +5, +74, +44, +67, +119)
+elsewhere  wide   told     10,000 hands, after     10,000, sample:   -73.0 ± 15.9 (8 seeds: -88, -83, -69, -52, -84, -101, -89, -17)
+elsewhere  wide   told    100,000 hands, after    100,000, greedy:  +350.3 ± 18.7 (8 seeds: +400, +358, +339, +361, +368, +283, +338, +355)
+elsewhere  wide   told    100,000 hands, after    100,000, sample:  +275.1 ± 18.9 (8 seeds: +309, +275, +271, +275, +288, +236, +266, +280)
+elsewhere  wide   told  1,000,000 hands, after  1,000,000, greedy:  +523.2 ±  8.6 (4 seeds: +521, +529, +521, +521)
+elsewhere  wide   told  1,000,000 hands, after  1,000,000, sample:  +485.5 ±  8.6 (4 seeds: +478, +492, +487, +485)
+elsewhere  wide   told 10,000,000 hands, after     10,000, sample:  -234.3 ± 16.4 (2 seeds: -232, -236)
+elsewhere  wide   told 10,000,000 hands, after    100,000, sample:    +3.4 ± 48.8 (2 seeds: +52, -45)
+elsewhere  wide   told 10,000,000 hands, after  1,000,000, sample:  +287.3 ±  8.0 (2 seeds: +291, +284)
+elsewhere  wide   told 10,000,000 hands, after 10,000,000, greedy:  +581.2 ±  9.1 (2 seeds: +587, +575)
+elsewhere  wide   told 10,000,000 hands, after 10,000,000, sample:  +563.1 ±  9.1 (2 seeds: +569, +558)
+lab        menu   told     10,000 hands, after          0, sample:  -362.3 ± 12.7 (8 seeds: -363, -362, -362, -363, -363, -361, -364, -362)
+lab        menu   told     10,000 hands, after     10,000, greedy:   -60.8 ± 10.0 (8 seeds: -54, -25, -64, -115, -46, -57, -41, -86); while learning  -208.6 ±  8.6
+lab        menu   told     10,000 hands, after     10,000, sample:  -111.3 ± 13.4 (8 seeds: -150, -59, -112, -156, -94, -86, -79, -154); while learning  -208.6 ±  8.6
+lab        menu   told    100,000 hands, after    100,000, greedy:   -21.9 ±  1.5 (8 seeds: -18, -21, -23, -27, -23, -19, -23, -21); while learning  -140.8 ±  2.8
+lab        menu   told    100,000 hands, after    100,000, sample:   -38.0 ±  2.8 (8 seeds: -36, -39, -32, -41, -42, -38, -41, -34); while learning  -140.8 ±  2.8
+lab        menu   told  1,000,000 hands, after  1,000,000, greedy:   -15.1 ±  0.6 (4 seeds: -15, -15, -16, -15); while learning   -80.4 ±  1.1
+lab        menu   told  1,000,000 hands, after  1,000,000, sample:   -21.6 ±  1.2 (4 seeds: -18, -23, -24, -21); while learning   -80.4 ±  1.1
+lab        menu   told 10,000,000 hands, after     10,000, sample:  -265.5 ± 10.4 (2 seeds: -263, -268); while learning  -341.4 ± 16.6
+lab        menu   told 10,000,000 hands, after    100,000, sample:  -100.7 ± 13.0 (2 seeds: -88, -114); while learning  -173.9 ±  1.6
+lab        menu   told 10,000,000 hands, after  1,000,000, sample:   -79.1 ±  2.5 (2 seeds: -77, -81); while learning  -109.5 ±  0.4
+lab        menu   told 10,000,000 hands, after 10,000,000, greedy:   -11.8 ±  1.3 (2 seeds: -13, -10); while learning   -74.5 ±  0.7
+lab        menu   told 10,000,000 hands, after 10,000,000, sample:   -15.5 ±  1.9 (2 seeds: -17, -14); while learning   -74.5 ±  0.7
+lab        wide   told     10,000 hands, after          0, sample:  -315.6 ± 17.4 (8 seeds: -315, -314, -316, -316, -317, -316, -315, -315)
+lab        wide   told     10,000 hands, after     10,000, greedy:   +54.1 ± 15.6 (8 seeds: +54, +0, +73, +2, +85, +34, +75, +110); while learning  -210.7 ±  9.6
+lab        wide   told     10,000 hands, after     10,000, sample:   -71.0 ± 16.0 (8 seeds: -90, -78, -76, -47, -79, -100, -81, -18); while learning  -210.7 ±  9.6
+lab        wide   told    100,000 hands, after    100,000, greedy:  +358.5 ± 18.8 (8 seeds: +411, +356, +343, +367, +376, +288, +356, +371); while learning   +25.0 ±  6.5
+lab        wide   told    100,000 hands, after    100,000, sample:  +284.6 ± 19.0 (8 seeds: +320, +274, +281, +284, +305, +242, +279, +292); while learning   +25.0 ±  6.5
+lab        wide   told  1,000,000 hands, after  1,000,000, greedy:  +539.1 ±  8.6 (4 seeds: +535, +543, +541, +536); while learning  +244.9 ±  3.8
+lab        wide   told  1,000,000 hands, after  1,000,000, sample:  +502.5 ±  8.6 (4 seeds: +493, +507, +506, +503); while learning  +244.9 ±  3.8
+lab        wide   told 10,000,000 hands, after     10,000, sample:  -230.6 ± 16.3 (2 seeds: -226, -235); while learning  -266.3 ± 16.6
+lab        wide   told 10,000,000 hands, after    100,000, sample:   +11.2 ± 45.7 (2 seeds: +57, -34); while learning  -124.7 ±  4.3
+lab        wide   told 10,000,000 hands, after  1,000,000, sample:  +303.5 ±  8.0 (2 seeds: +305, +302); while learning  +141.7 ±  0.5
+lab        wide   told 10,000,000 hands, after 10,000,000, greedy:  +607.5 ±  9.0 (2 seeds: +612, +603); while learning  +330.7 ±  2.3
+lab        wide   told 10,000,000 hands, after 10,000,000, sample:  +590.5 ±  9.0 (2 seeds: +594, +587); while learning  +330.7 ±  2.3

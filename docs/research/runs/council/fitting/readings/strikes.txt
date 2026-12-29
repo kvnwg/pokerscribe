@@ -1,0 +1,5 @@
+acted small1, fcpa6: five open councils lose a hand: V2 +0.399 ± 0.063, V2F +0.419 ± 0.068; V2F less V2, by deals +0.020 ± 0.036
+acted small1, trap6: five open councils lose a hand: V2 +0.767 ± 0.092, V2F +0.825 ± 0.094; V2F less V2, by deals +0.058 ± 0.048
+acted gives6, trap6: five open councils lose a hand: V2 +0.913 ± 0.114, V2F +0.978 ± 0.114; V2F less V2, by deals +0.065 ± 0.035
+the worst strike: V2 gives6 trap6, by the planner's bound 0.29, V2F gives6 trap6, by the planner's bound 0.32
+V2F PAYS 0.23

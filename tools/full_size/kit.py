@@ -15,6 +15,7 @@ from typing import Callable, List, Optional
 
 from tools.big_tree.make_config import arena
 from tools.full_size import job as J
+from tools.full_size import small_form
 from tools.hands_file import make_config as H
 from tools.s1b_b.job import tree_digest
 from tools.s1b_bp2 import make_config as MC
@@ -105,8 +106,9 @@ class Steps:
     FOR, WAIT = "For the exam", "NO EXAM before the manager has seen this"
     ABOUT = "This can only say that nothing is broken, never that it is better: nobody weak plays here, and all the files sort cards the same way. Only the exam can tell."
 
-    def __init__(self, here: str, kit: ModuleType, run: str, plan: str, whole: Callable[[dict], tuple]) -> None:
-        self.kit, self.whole, self.b = kit, whole, big_tree_steps()
+    def __init__(self, here: str, kit: ModuleType, run: str, plan: str, whole: Callable[[dict], tuple], look: bool = False) -> None:
+        """``look``: ``result`` says DONE only once it has seen the files in the bucket."""
+        self.kit, self.whole, self.look, self.b = kit, whole, look, big_tree_steps()
         self.b.HERE, self.b.SETTINGS, self.b.CONFIG, self.b.PLAN = here, f"cloud-{run}.env", f"{run}-launch.json", plan
         self.b.make_config = lambda: kit
 
@@ -121,7 +123,8 @@ class Steps:
         return f"wrote {self.kit.say(f)}, the last file after {cfg['training']['at'][-1]:,} rounds"
 
     def settings(self, conf: str = "") -> str:
-        """The bigger tree's step, the form's own cap if it has one (never over the example's), and the form that this launch trains with."""
+        """The bigger tree's step, the lines that hang on the form (another machine, say), the form's own cap if it has one (never over the
+        example's), and the form that this launch trains with."""
         conf = conf or self.b.CONF
         said, f = self.b.settings(conf), self.kit.form()
         if said != "ready":
@@ -129,13 +132,18 @@ class Steps:
         path = os.path.join(conf, self.b.SETTINGS)
         with open(path, encoding="utf-8") as x:
             lines = x.readlines()
+        for k, v in (self.kit.env(f) if hasattr(self.kit, "env") else {}).items():
+            at = [i for i, line in enumerate(lines) if line.startswith(k + "=")]
+            if len(at) != 1:
+                raise SystemExit(f"{self.b.SETTINGS}.example has {len(at)} lines {k}=, not one: stop")
+            lines[at[0]] = f"{k}={v}\n"
         i = next(i for i, line in enumerate(lines) if line.startswith("BUDGET_USD="))
         cap = float(lines[i].split("=")[1])
         if hasattr(self.kit, "cap"):
             cap = min(cap, self.kit.cap(f))
             lines[i] = f"BUDGET_USD={cap:.2f}\n"
-            with open(path, "w", encoding="utf-8") as x:
-                x.writelines(lines)
+        with open(path, "w", encoding="utf-8") as x:
+            x.writelines(lines)
         return f"ready: {self.kit.say(f)}, cap ${cap:.2f}, from {f['reading']}"
 
     def sources(self, conf: str = "") -> str:
@@ -147,18 +155,26 @@ class Steps:
         conf = conf or self.b.CONF
         with open(os.path.join(conf, self.b.CONFIG), encoding="utf-8") as f:
             want = {x["file"]: x["bytes"] for x in json.load(f)["files"].values()}
-        with open(os.path.join(conf, self.b.SETTINGS), encoding="utf-8") as f:
-            env = dict(x.rstrip("\n").split("=", 1) for x in f if "=" in x and not x.startswith("#"))
+        env = self.env(conf)
         pairs = [x.split(":") for x in env["REUSE_ARTIFACTS"].split(",")]
         if sorted(file for _, file in pairs) != sorted(want):
             return "THE SETTINGS FETCH OTHER FILES than the config names: stop"
         for run, file in pairs:
-            got = subprocess.run(["gcloud", "storage", "ls", "-l", f"gs://{env['BUCKET']}/runs/{run}/artifacts/{file}"], capture_output=True)
-            if [x.split()[0] for x in got.stdout.decode().splitlines() if x.strip().endswith(file)] != [str(want[file])]:
+            if not self.holds(env, run, file, want[file]):
                 return f"{file} ISN'T IN THE BUCKET with its {want[file]:,} bytes: stop"
         return "the bucket has R4 and big-tree"
 
-    def result(self, folder: str) -> str:
+    def env(self, conf: str) -> dict:
+        with open(os.path.join(conf, self.b.SETTINGS), encoding="utf-8") as f:
+            return dict(x.rstrip("\n").split("=", 1) for x in f if "=" in x and not x.startswith("#"))
+
+    @staticmethod
+    def holds(env: dict, run: str, file: str, size: int) -> bool:
+        """Whether the bucket has that run's file with that many bytes. False too if it can't be read."""
+        got = subprocess.run(["gcloud", "storage", "ls", "-l", f"gs://{env['BUCKET']}/runs/{run}/artifacts/{file}"], capture_output=True)
+        return [x.split()[0] for x in got.stdout.decode().splitlines() if x.strip().endswith(file)] == [str(size)]
+
+    def result(self, folder: str, conf: str = "") -> str:
         with open(os.path.join(os.path.expanduser(folder), "s1b-bp2-summary.json"), encoding="utf-8") as f:
             s = json.load(f)
         t, curve, lines = s["training"], {x["label"]: x for x in s["curve"] or []}, []
@@ -173,9 +189,31 @@ class Steps:
             return "\n".join(lines + ["NOT FINISHED"])
         if o["end"] != "trained":
             return "\n".join(lines + [f"STOPPED EARLY at {o['at']}: {why(o)}. No file for the exam"])
-        last = t["files"][-1]
+        last, env = t["files"][-1], self.env(conf or self.b.CONF) if self.look else {}
+        lost = [x["file"] for x in t["files"] if self.look and not self.holds(env, env["RUN_NAME"], x["file"], x["bytes"])]
+        if lost:
+            return "\n".join(lines + [f"TRAINED, BUT NOT DONE: {', '.join(lost)} can't be seen in the bucket with the right size. Only the machine's disk may "
+                                      "have it. NO `cleanup`: start `recover` again, and if it says `NOT deleted`, `resume` first (LAUNCH.md, step 7)"])
         lines.append(f"DONE. {self.FOR}: {last['file']}, {last['bytes']} bytes, sha256 {last['sha256']}")
+        lines += self.small(folder, last, env)
         return "\n".join(lines + [self.ABOUT] + [f"{self.WAIT}: {x}" for x in self.doubts(last, curve)])
+
+    def small(self, folder: str, last: dict, env: dict) -> List[str]:
+        """The last file's small form, if the settings asked the training's machine for one. It is only nice to have: without it the run is as good."""
+        if small_form.FLAG not in env.get("TRAINER_LAST_ARGS", ""):
+            return []
+        try:
+            with open(os.path.join(os.path.expanduser(folder), small_form.RECORD), encoding="utf-8") as f:
+                x = json.load(f)
+        except (OSError, ValueError):
+            x = {"none": "the machine left no word about it (no room under the cap, over its 15 minutes, or it went down)"}
+        if "none" not in x and x["of_sha256"] != last["sha256"]:
+            x = {"none": f"the one that was made is {x['of']}'s"}
+        if "none" not in x and not self.holds(env, env["RUN_NAME"], x["file"], x["bytes"]):
+            x = {"none": f"{x['file']} was made, but it isn't in the bucket"}
+        if "none" in x:
+            return [f"NO SMALL FORM: {x['none']}. Nothing else is missing"]
+        return [f"SMALL FORM: {x['file']}, {x['bytes']} bytes, sha256 {x['sha256']}. None of {x['numbers']:,} numbers is different"]
 
     def line(self, x: dict, c: Optional[dict]) -> str:
         """One file: how it was trained, and what it did ``beside`` the others."""

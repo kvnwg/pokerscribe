@@ -1,0 +1,90 @@
+== first cards, 1,319,029
+hands: 300000 300000
+                                                             ours among five    one among ours          together   asked and changed, per 100 hands
+everything                                                    +0.578 ± 0.117    -0.141 ± 0.116    +0.219 ± 0.082   157.53   7.32 371.25   7.60
+the search's place: two still in, further than one blind      +0.399 ± 0.076    +0.350 ± 0.083    +0.375 ± 0.056     3.19   0.97   3.16   0.99
+two still in, nearer                                          -0.001 ± 0.046    -0.055 ± 0.047    -0.028 ± 0.033     7.18   2.51   7.55   2.65
+three or more, further than one blind                         +0.223 ± 0.052    -0.242 ± 0.053    -0.010 ± 0.037     4.31   0.43   3.67   0.34
+three or more, nearer                                         -0.043 ± 0.052    -0.195 ± 0.047    -0.119 ± 0.035    25.64   3.42  29.01   3.62
+no foreign size                                               +0.000 ± 0.000    +0.000 ± 0.000    +0.000 ± 0.000   117.21   0.00 327.87   0.00
+the first raise                                               -0.047 ± 0.073    -0.234 ± 0.066    -0.141 ± 0.049    32.60   5.92  33.18   6.10
+   nearer than one blind, two still in                        -0.012 ± 0.046    -0.059 ± 0.046    -0.035 ± 0.033     7.11   2.51   7.48   2.65
+   nearer than one blind, three still in                      -0.089 ± 0.031    -0.080 ± 0.031    -0.085 ± 0.022     8.97   1.26   9.22   1.30
+   nearer than one blind, four or more still in               +0.048 ± 0.042    -0.090 ± 0.034    -0.021 ± 0.027    16.21   2.14  16.15   2.14
+   further than one blind, two still in                       +0.005 ± 0.003    +0.001 ± 0.003    +0.003 ± 0.002     0.17   0.01   0.17   0.01
+   further than one blind, three still in                     -0.000 ± 0.003    +0.001 ± 0.002    +0.000 ± 0.002     0.07   0.00   0.09   0.00
+   further than one blind, four or more still in              +0.002 ± 0.002    -0.007 ± 0.003    -0.003 ± 0.002     0.07   0.00   0.08   0.00
+the second raise                                              +0.468 ± 0.084    -0.057 ± 0.086    +0.205 ± 0.060     6.94   1.26   9.21   1.34
+   nearer than one blind, two still in                        +0.003 ± 0.003    +0.000 ± 0.000    +0.001 ± 0.001     0.05   0.00   0.06   0.00
+   nearer than one blind, three still in                      -0.005 ± 0.005    -0.017 ± 0.013    -0.011 ± 0.007     0.19   0.01   1.65   0.10
+   nearer than one blind, four or more still in               +0.002 ± 0.002    -0.010 ± 0.005    -0.004 ± 0.002     0.27   0.01   1.90   0.08
+   further than one blind, two still in                       +0.261 ± 0.067    +0.199 ± 0.069    +0.230 ± 0.048     2.44   0.83   2.44   0.85
+   further than one blind, three still in                     +0.208 ± 0.050    -0.199 ± 0.049    +0.005 ± 0.035     2.19   0.32   1.85   0.26
+   further than one blind, four or more still in              -0.001 ± 0.013    -0.030 ± 0.014    -0.015 ± 0.010     1.80   0.09   1.31   0.06
+a third or later raise                                        +0.158 ± 0.040    +0.149 ± 0.043    +0.154 ± 0.029     0.79   0.14   1.00   0.16
+   nearer than one blind, two still in                        +0.009 ± 0.004    +0.004 ± 0.003    +0.006 ± 0.003     0.02   0.00   0.01   0.00
+   nearer than one blind, three still in                      +0.002 ± 0.001    +0.002 ± 0.006    +0.002 ± 0.003     0.00   0.00   0.03   0.00
+   nearer than one blind, four or more still in               +0.000 ± 0.000    +0.001 ± 0.001    +0.000 ± 0.000     0.00   0.00   0.07   0.00
+   further than one blind, two still in                       +0.134 ± 0.038    +0.150 ± 0.040    +0.142 ± 0.028     0.58   0.13   0.55   0.14
+   further than one blind, three still in                     +0.011 ± 0.011    -0.006 ± 0.011    +0.003 ± 0.008     0.13   0.01   0.26   0.01
+   further than one blind, four or more still in              +0.003 ± 0.002    -0.002 ± 0.002    +0.001 ± 0.001     0.06   0.00   0.09   0.00
+== fresh cards, 1,319,030
+hands: 300000 300000
+                                                             ours among five    one among ours          together   asked and changed, per 100 hands
+everything                                                    +0.443 ± 0.111    +0.087 ± 0.124    +0.265 ± 0.083   157.36   7.31 370.69   7.54
+the search's place: two still in, further than one blind      +0.428 ± 0.072    +0.502 ± 0.083    +0.465 ± 0.055     3.15   0.96   3.18   0.99
+two still in, nearer                                          -0.057 ± 0.043    -0.075 ± 0.045    -0.066 ± 0.031     7.21   2.51   7.48   2.64
+three or more, further than one blind                         +0.128 ± 0.046    -0.154 ± 0.056    -0.013 ± 0.036     4.34   0.43   3.70   0.35
+three or more, nearer                                         -0.056 ± 0.052    -0.186 ± 0.054    -0.121 ± 0.037    25.64   3.41  28.60   3.56
+no foreign size                                               +0.000 ± 0.000    +0.000 ± 0.000    +0.000 ± 0.000   117.01   0.00 327.73   0.00
+the first raise                                               -0.114 ± 0.069    -0.229 ± 0.067    -0.171 ± 0.048    32.63   5.91  32.73   6.03
+   nearer than one blind, two still in                        -0.056 ± 0.043    -0.064 ± 0.045    -0.060 ± 0.031     7.14   2.51   7.43   2.64
+   nearer than one blind, three still in                      -0.042 ± 0.031    -0.101 ± 0.030    -0.071 ± 0.022     8.97   1.26   9.08   1.28
+   nearer than one blind, four or more still in               -0.013 ± 0.042    -0.056 ± 0.038    -0.035 ± 0.028    16.22   2.13  15.88   2.10
+   further than one blind, two still in                       -0.002 ± 0.003    -0.001 ± 0.004    -0.001 ± 0.002     0.17   0.00   0.17   0.01
+   further than one blind, three still in                     +0.003 ± 0.004    -0.005 ± 0.002    -0.001 ± 0.002     0.08   0.00   0.08   0.00
+   further than one blind, four or more still in              -0.005 ± 0.003    -0.001 ± 0.003    -0.003 ± 0.002     0.06   0.00   0.08   0.00
+the second raise                                              +0.420 ± 0.080    +0.064 ± 0.094    +0.242 ± 0.062     6.95   1.26   9.27   1.36
+   nearer than one blind, two still in                        +0.000 ± 0.004    +0.000 ± 0.000    +0.000 ± 0.002     0.06   0.00   0.05   0.00
+   nearer than one blind, three still in                      -0.007 ± 0.005    -0.023 ± 0.012    -0.015 ± 0.006     0.18   0.01   1.63   0.09
+   nearer than one blind, four or more still in               +0.001 ± 0.002    -0.002 ± 0.004    -0.000 ± 0.002     0.26   0.01   1.90   0.08
+   further than one blind, two still in                       +0.305 ± 0.064    +0.250 ± 0.072    +0.278 ± 0.048     2.42   0.82   2.46   0.85
+   further than one blind, three still in                     +0.098 ± 0.043    -0.143 ± 0.053    -0.022 ± 0.034     2.25   0.33   1.91   0.28
+   further than one blind, four or more still in              +0.022 ± 0.011    -0.018 ± 0.012    +0.002 ± 0.008     1.78   0.09   1.31   0.06
+a third or later raise                                        +0.138 ± 0.038    +0.251 ± 0.041    +0.194 ± 0.028     0.76   0.14   0.97   0.15
+   nearer than one blind, two still in                        -0.001 ± 0.003    -0.010 ± 0.006    -0.006 ± 0.003     0.01   0.00   0.01   0.00
+   nearer than one blind, three still in                      +0.004 ± 0.002    -0.005 ± 0.005    -0.000 ± 0.003     0.01   0.00   0.02   0.00
+   nearer than one blind, four or more still in               -0.000 ± 0.000    +0.001 ± 0.001    +0.001 ± 0.000     0.00   0.00   0.08   0.00
+   further than one blind, two still in                       +0.125 ± 0.036    +0.253 ± 0.039    +0.189 ± 0.027     0.57   0.13   0.55   0.13
+   further than one blind, three still in                     +0.009 ± 0.011    +0.014 ± 0.010    +0.012 ± 0.007     0.12   0.01   0.24   0.01
+   further than one blind, four or more still in              +0.000 ± 0.001    -0.001 ± 0.002    -0.000 ± 0.001     0.05   0.00   0.08   0.00
+== all four tables
+hands: 600000 600000
+                                                             ours among five    one among ours          together   asked and changed, per 100 hands
+everything                                                    +0.511 ± 0.081    -0.027 ± 0.085    +0.242 ± 0.059   157.44   7.32 370.97   7.57
+the search's place: two still in, further than one blind      +0.414 ± 0.052    +0.426 ± 0.059    +0.420 ± 0.039     3.17   0.96   3.17   0.99
+two still in, nearer                                          -0.029 ± 0.031    -0.065 ± 0.032    -0.047 ± 0.023     7.19   2.51   7.51   2.65
+three or more, further than one blind                         +0.175 ± 0.035    -0.198 ± 0.039    -0.011 ± 0.026     4.33   0.43   3.68   0.35
+three or more, nearer                                         -0.049 ± 0.037    -0.191 ± 0.035    -0.120 ± 0.026    25.64   3.42  28.80   3.59
+no foreign size                                               +0.000 ± 0.000    +0.000 ± 0.000    +0.000 ± 0.000   117.11   0.00 327.80   0.00
+the first raise                                               -0.081 ± 0.050    -0.231 ± 0.047    -0.156 ± 0.034    32.62   5.91  32.95   6.07
+   nearer than one blind, two still in                        -0.034 ± 0.031    -0.062 ± 0.032    -0.048 ± 0.022     7.13   2.51   7.45   2.65
+   nearer than one blind, three still in                      -0.066 ± 0.022    -0.091 ± 0.022    -0.078 ± 0.015     8.97   1.26   9.15   1.29
+   nearer than one blind, four or more still in               +0.017 ± 0.030    -0.073 ± 0.026    -0.028 ± 0.020    16.22   2.14  16.01   2.12
+   further than one blind, two still in                       +0.002 ± 0.002    +0.000 ± 0.003    +0.001 ± 0.002     0.17   0.01   0.17   0.01
+   further than one blind, three still in                     +0.002 ± 0.002    -0.002 ± 0.002    -0.000 ± 0.001     0.07   0.00   0.09   0.00
+   further than one blind, four or more still in              -0.002 ± 0.002    -0.004 ± 0.002    -0.003 ± 0.001     0.06   0.00   0.08   0.00
+the second raise                                              +0.444 ± 0.058    +0.004 ± 0.064    +0.224 ± 0.043     6.94   1.26   9.24   1.35
+   nearer than one blind, two still in                        +0.002 ± 0.002    +0.000 ± 0.000    +0.001 ± 0.001     0.05   0.00   0.05   0.00
+   nearer than one blind, three still in                      -0.006 ± 0.003    -0.020 ± 0.009    -0.013 ± 0.005     0.19   0.01   1.64   0.09
+   nearer than one blind, four or more still in               +0.001 ± 0.001    -0.006 ± 0.003    -0.002 ± 0.002     0.26   0.01   1.90   0.08
+   further than one blind, two still in                       +0.283 ± 0.046    +0.225 ± 0.050    +0.254 ± 0.034     2.43   0.83   2.45   0.85
+   further than one blind, three still in                     +0.153 ± 0.033    -0.171 ± 0.036    -0.009 ± 0.025     2.22   0.32   1.88   0.27
+   further than one blind, four or more still in              +0.011 ± 0.008    -0.024 ± 0.009    -0.007 ± 0.006     1.79   0.09   1.31   0.06
+a third or later raise                                        +0.148 ± 0.028    +0.200 ± 0.030    +0.174 ± 0.020     0.77   0.14   0.98   0.15
+   nearer than one blind, two still in                        +0.004 ± 0.002    -0.003 ± 0.003    +0.000 ± 0.002     0.01   0.00   0.01   0.00
+   nearer than one blind, three still in                      +0.003 ± 0.001    -0.002 ± 0.004    +0.001 ± 0.002     0.01   0.00   0.02   0.00
+   nearer than one blind, four or more still in               -0.000 ± 0.000    +0.001 ± 0.000    +0.000 ± 0.000     0.00   0.00   0.08   0.00
+   further than one blind, two still in                       +0.129 ± 0.026    +0.201 ± 0.028    +0.165 ± 0.019     0.57   0.13   0.55   0.13
+   further than one blind, three still in                     +0.010 ± 0.008    +0.004 ± 0.007    +0.007 ± 0.005     0.12   0.01   0.25   0.01
+   further than one blind, four or more still in              +0.001 ± 0.001    -0.001 ± 0.001    +0.000 ± 0.001     0.05   0.00   0.08   0.00

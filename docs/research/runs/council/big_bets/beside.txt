@@ -1,0 +1,4 @@
+without the related kinds: formula -7.53 ± 2.78, amateur +5.20 ± 2.40, learned -1.51 ± 1.46, folk -2.61 ± 3.28
+  the plain mean -1.61 ± 1.28
+all four kinds, as in the exam: formula -5.77 ± 2.50, amateur +3.43 ± 2.56, learned -4.27 ± 1.69, folk -2.61 ± 3.28
+  the plain mean -2.30 ± 1.28

@@ -1,0 +1,8 @@
+2026-12-26T12:18:19Z building
+2026-12-26T12:19:33Z practice at folk, never counted
+practice: no illegal move, 16 of 16 rows as on the first machine
+2026-12-26T12:33:50Z folk:200 took 763 s; 4 pieces to go, about 50 minutes
+2026-12-26T12:45:52Z folk:240 took 722 s; 3 pieces to go, about 36 minutes
+2026-12-26T12:59:02Z folk:280 took 790 s; 2 pieces to go, about 26 minutes
+2026-12-26T13:11:45Z folk:320 took 763 s; 1 pieces to go, about 12 minutes
+2026-12-26T13:23:53Z folk:360 took 728 s; 0 pieces to go, about 0 minutes

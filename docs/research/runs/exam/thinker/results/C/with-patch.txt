@@ -1,0 +1,18 @@
+(This is bot C, which thinks on the river only: with_patch.sh with its one line D="over:streets=river&blind=0.2&known=0.01", the same cards and tables, read by the same reader. The reader's title and its words say D.)
+
+# D with the patch: the two do together what each does alone
+
+## amateur: 3,000 hands
+
+- **Line 1, the thinking alone: holds.** 0 of 2,713 hands without a very big raise differ. In 47 of them it plays otherwise than the file.
+- **Line 2, under the council: holds.** In 10 of 10 sessions the two differ somewhere. The first time it is a hand with a very big raise in 6, one where the council alone differs too in 4, any other in 0.
+- **Hands with a very big raise: 287.** There thinking adds -8.8 ± 7.3 big blinds per 100 of them more with the patch than without. It decides nothing.
+- `odd`: 0 (0 is asked).
+
+## bot: 3,000 hands
+
+- **Line 1, the thinking alone: holds.** 0 of 2,979 hands without a very big raise differ. In 81 of them it plays otherwise than the file.
+- **Line 2, under the council: holds.** In 10 of 10 sessions the two differ somewhere. The first time it is a hand with a very big raise in 9, one where the council alone differs too in 1, any other in 0.
+- **Hands with a very big raise: 21.** There thinking adds +1.2 ± 1.2 big blinds per 100 of them more with the patch than without. It decides nothing.
+- `odd`: 0 (0 is asked).
+

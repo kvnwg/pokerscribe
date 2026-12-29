@@ -9,10 +9,20 @@ from typing import List, Optional, Tuple
 
 from app.config.settings import app_data_dir
 
-# How our own files read a bet they don't know, as in every exam.
-READ = "read=never-all-in+near-all-in"
-# The safer council, as it was frozen (docs/research/runs/council/FROZEN_PAYS.md). A test holds the two together.
+# How our own files read a bet they don't know. `tiny-first` is the mend for tiny bets (the owner, 26 December 2026): a street's first bet
+# that is far smaller than any the file learned is no longer answered with the folds that belong to its smallest one.
+READ = "read=never-all-in+near-all-in+tiny-first"
+# The safer council, as it was frozen, with that reading (docs/research/runs/council/FROZEN_TINY_FIRST.md). A test holds the two together.
 COUNCIL = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
+# The mend for very big raises before the flop (the owner, 26 December 2026): answers learned beside the finished file, in a small file of their
+# own. If it lies beside the strategy file under this name, our bot plays with it once somebody raises to 1.6 times our largest size or more
+# (docs/research/runs/council/FROZEN_BIG_RAISES.md).
+MEND, MEND_FROM = "big-raises.patch", "from=1.6"
+PATCHED = "patched:"
+# How our best bot thinks: on the flop, the turn and the river, and never a move that the file makes less than one time in a hundred. `D` of the exam it passed
+# (docs/research/runs/exam/thinker/kit/settings-D.json). A test holds the two together.
+SEARCH = "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01"
+BOTH = "both:"
 OUTSIDE = "plcp:"
 
 # The weak players come from the exam's tuning tables. The others are held out: nobody may get to know them.
@@ -42,28 +52,39 @@ class Lineup:
 
 
 LINEUPS = [
-    Lineup("council", "Our bot with the council",
-           "Our strategy file, and on top of it the council. It watches how you play and uses it.", True),
+    Lineup("both", "Our best bot",
+           "Our strategy file, the council that watches how you play and uses it, and after the flop the bot thinks the hand through.", True),
+    Lineup("council", "Our bot without thinking", "The strategy file and the council, no thinking.", True),
     Lineup("file", "Our bot alone", "Only the strategy file. It plays the same against everybody.", True),
     *(Lineup(kind, title, about, False) for kind, (title, about) in WEAK.items()),
-    Lineup("mix", "A mix", "Two of our bots with the council, and one weak player of each kind.", True),
+    Lineup("mix", "A mix", "Two of our best bots, and one weak player of each kind.", True),
 ]
 BY_KEY = {x.key: x for x in LINEUPS}
 
 
 @dataclass(frozen=True)
 class Strategy:
-    """A strategy file under the engine's names: with the council on top, and alone."""
+    """A strategy file under the engine's names: with the council on top, and alone. Both with the mend that lies beside it, if one does."""
 
     council: str
     alone: str
     label: str
+    both: str = ""  # with the council on top and thinking below it: our best bot. Empty for a file that isn't ours
+
+    @property
+    def best(self) -> str:
+        """The strongest player that this file can be: one of ours is thought through, another's plays under the council alone."""
+        return self.both or self.council
 
     @classmethod
     def of(cls, text: str) -> "Strategy":
-        """From what a person gives: a file, FILE.bps?tables=DIR, plcp:FILE?tables=DIR, blueprint:FILE?..., or a whole
-        name council:FILE?... (then that very council plays)."""
+        """From what a person gives: a file, FILE.bps?tables=DIR, plcp:FILE?tables=DIR, blueprint:FILE?..., patched:FILE?...|MEND, or a whole
+        name council:FILE?... (then that very council plays), or both:council:FILE?...|... (then that very bot thinks)."""
         text = text.strip()
+        thinks = text if text.startswith(BOTH) else None
+        text, _, mend = text.removeprefix(BOTH).partition("|")
+        mend = mend if text.startswith(PATCHED) else ""
+        text = text.removeprefix(PATCHED)
         whole = text if text.startswith("council:") else None
         rest = text.removeprefix("council:").removeprefix("blueprint:")
         path, _, options = rest.partition("?")
@@ -74,6 +95,9 @@ class Strategy:
         if tables is None and (file.parent / "tables").is_dir():
             tables = str(file.parent / "tables")  # where make_bot.sh puts them
         with_tables = f"tables={Path(tables).expanduser()}" if tables else ""
+        mend = mend or given.get("patch", "")
+        if not (mend or whole or outside) and (file.parent / MEND).is_file():
+            mend = f"{file.parent / MEND}?{MEND_FROM}"
 
         def name(*options: str) -> str:
             options = [x for x in (with_tables, *options) if x]
@@ -81,21 +105,31 @@ class Strategy:
 
         read = [] if outside else [f"read={given['read']}" if "read" in given else READ]
         alone = name() if outside else "blueprint:" + name(*read, "map=1")
-        council = whole or "council:" + name(*read, "map=1", COUNCIL)
-        return cls(council, alone, file.name)
+        if mend:
+            alone = f"{PATCHED}{alone}|{mend}"
+        council = whole or "council:" + name(*read, "map=1", f"patch={mend}" if mend else "", COUNCIL)
+        both = thinks or ("" if outside else f"{BOTH}{council}|over:{SEARCH}@{alone}")
+        return cls(council, alone, file.name, both)
 
     @property
     def file(self) -> Path:
-        return Path(self.alone.removeprefix("blueprint:").removeprefix(OUTSIDE).partition("?")[0])
+        return Path(self.alone.removeprefix(PATCHED).removeprefix("blueprint:").removeprefix(OUTSIDE).partition("?")[0])
+
+    @property
+    def mend(self) -> Optional[Path]:
+        """The file with its answers to very big raises before the flop, or None if it plays without."""
+        return Path(self.alone.rpartition("|")[2].partition("?")[0]) if self.alone.startswith(PATCHED) else None
 
     def problem(self) -> Optional[str]:
         """What is missing, in plain words; None if the files are there."""
         if not self.file.is_file():
             return f"The strategy file isn't there: {self.file}"
-        _, _, options = self.alone.partition("?")
+        _, _, options = self.alone.partition("|")[0].partition("?")
         tables = next((x.removeprefix("tables=") for x in options.split("&") if x.startswith("tables=")), None)
         if tables and not Path(tables).is_dir():
             return f"The strategy file is there, but not its folder of card groups: {tables}"
+        if self.mend and not self.mend.is_file():
+            return f"The strategy file is there, but not its mend for very big raises: {self.mend}"
         return None
 
 
@@ -132,16 +166,26 @@ def table(key: str, strategy: Optional[Strategy], dice: random.Random) -> List[C
         return [Chair(f"{key}:{seed}/{number}#{k}", WEAK[key][0].split(", ")[1]) for k in range(OTHERS)]
     if strategy is None:
         raise ValueError("this table needs a strategy file")
-    council, alone = Chair(strategy.council, "our bot, council"), Chair(strategy.alone, "our bot")
+    if key == "both":
+        if not strategy.both:
+            raise ValueError("this strategy file isn't one of ours: only ours can be played by the bot that thinks")
+        return [Chair(strategy.both, "our best bot")] * OTHERS
+    council, alone = Chair(strategy.council, "our bot, no thinking"), Chair(strategy.alone, "our bot, file alone")
     if key == "mix":
-        five = [council, council, *(weak(kind, k) for k, kind in enumerate(WEAK))]
+        best = Chair(strategy.best, "our best bot")
+        five = [best, best, *(weak(kind, k) for k, kind in enumerate(WEAK))]
         dice.shuffle(five)
         return five
     return [council if key == "council" else alone] * OTHERS
 
 
+def can_sit(key: str, strategy: Optional[Strategy]) -> bool:
+    """Whether this table can be played with this file. Only one of ours can be thought through."""
+    return not BY_KEY[key].needs_file or (strategy is not None and (key != "both" or bool(strategy.both)))
+
+
 def adviser(key: str, strategy: Optional[Strategy]) -> Optional[str]:
-    """Who answers "What would our bot do here?": the bot at the table, and the council at a table of weak players."""
+    """Who answers "What would our bot do here?": the bot at the table, and our best one at a table of weak players."""
     if strategy is None:
         return None
-    return strategy.alone if key == "file" else strategy.council
+    return {"file": strategy.alone, "council": strategy.council}.get(key) or strategy.best

@@ -778,8 +778,8 @@ impl Search6<Arc<Buckets>> {
         ))
     }
 
-    /// The agent that searches `streets`, not the flop ([`Search6::with_streets`]): it never reads leaf
-    /// tables, so it opens none.
+    /// The agent that searches `streets`, not the flop ([`Search6::with_streets`]), or the flop with leaf values worked
+    /// out on the spot ([`Settings::live`]): it never reads leaf tables, so it opens none.
     pub fn open_without_leaf(
         strategy: &Path,
         tables: Option<&Path>,
@@ -790,8 +790,8 @@ impl Search6<Arc<Buckets>> {
     ) -> std::io::Result<Search6> {
         let invalid = |e: String| std::io::Error::new(std::io::ErrorKind::InvalidInput, e);
         settings.two.check_rake().map_err(invalid)?;
-        if streets[0] {
-            return Err(invalid("a searched flop needs leaf tables".into()));
+        if streets[0] && settings.two.live.is_none() {
+            return Err(invalid("a searched flop needs leaf tables, or leaf values on the spot (live=)".into()));
         }
         let bp = Arc::new(TableBlueprint::open(strategy, tables, load)?.with_read_rules(read));
         Ok(Search6::new(bp, None, settings).with_streets(streets))
@@ -1429,7 +1429,10 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
         if let Some(e) = self.caches.lock().unwrap().equity.get(&k) {
             return e;
         }
-        let e = Arc::new(flop_equity(flop, combos));
+        let e = Arc::new(match flop.len() {
+            4 => crate::equity::turn_equity(flop, combos),
+            _ => flop_equity(flop, combos),
+        });
         self.caches.lock().unwrap().equity.insert(k, Arc::clone(&e));
         e
     }
@@ -1648,6 +1651,10 @@ impl<B: Bucketer + Sync + Send + 'static> Search6<B> {
             None => &*self.bp,
         };
         let (leaf, menus) = (self.leaf.as_deref(), self.bp.game().menus());
+        if settings.live.is_some() || settings.live_turn.is_some() {
+            let extras = Extras { live: Some(&*self.bp), ..*extras };
+            return solve_street_with(leaf_bp, leaf, &extras, menus, settings, inputs, Some(&eq));
+        }
         solve_street_with(leaf_bp, leaf, extras, menus, settings, inputs, Some(&eq))
     }
 

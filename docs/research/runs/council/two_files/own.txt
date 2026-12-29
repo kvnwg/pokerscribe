@@ -1,0 +1,13 @@
+# FILE FORM c P, as safe as today's bot or not, by the candidate's own strikes. Today's bot, the best plan: trap6 +8.1 (+14.5), off6 +5.1 (+23.8)
+# T:gr10, an open hand, its own strikes: trap6 wins +0.326 ± 0.080 more, booked +0.027 ± 0.018 more; off6 wins +0.273 ± 0.187 more, booked +0.039 ± 0.027 more
+#   the best plan: trap6 +7.2 (+10.3), off6 +7.1 (+16.2)
+gr10 T 0.05 0.11 yes
+# V:gr10, an open hand, its own strikes: trap6 wins +0.587 ± 0.091 more, booked +0.009 ± 0.019 more; off6 wins +0.312 ± 0.163 more, booked +0.042 ± 0.026 more
+#   the best plan: trap6 +4.8 (+7.7), off6 +4.7 (+6.6)
+gr10 V 0.06 0.20 yes
+# T:td20, an open hand, its own strikes: trap6 wins +0.349 ± 0.074 more, booked +0.021 ± 0.019 more; off6 wins +0.187 ± 0.185 more, booked +0.012 ± 0.028 more
+#   the best plan: trap6 +5.6 (+10.2), off6 +5.2 (+11.7)
+td20 T 0.04 0.11 yes
+# V:td20, an open hand, its own strikes: trap6 wins +0.659 ± 0.082 more, booked +0.016 ± 0.019 more; off6 wins +0.408 ± 0.148 more, booked +0.024 ± 0.028 more
+#   the best plan: trap6 +5.3 (+9.1), off6 +4.8 (+7.0)
+td20 V 0.04 0.20 yes

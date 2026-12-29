@@ -32,6 +32,8 @@ use council::File;
 use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, Config, EvalRanker, State};
 
+#[path = "players/seeds.rs"]
+mod seeds;
 #[path = "../tests/common/toy.rs"]
 mod toy;
 
@@ -42,7 +44,9 @@ const CHANGES: u64 = 150;
 
 fn options(text: &str) -> Options {
     let name = format!("file?{text}");
-    Named::parse(&name).unwrap_or_else(|e| panic!("{text}: {e}")).options
+    let named = Named::parse(&name).unwrap_or_else(|e| panic!("{text}: {e}"));
+    assert!(named.second.is_none(), "{text}: a second file is priced by `room` only");
+    named.options
 }
 
 /// The council of an arm: its options, and the words of a trial if there are any ([`Trial`]).
@@ -265,7 +269,7 @@ fn main() {
     };
     assert!(tables.kind.is_none_or(|kind| kind.open(weak)), "--tables: a tuning seed");
     let same = seed == weak && ((1_316_601..=1_316_700).contains(&weak) || tables.kind.is_some_and(|kind| kind.open(weak)));
-    assert!(council::is_ours(seed) || same, "--seed: one of the council's, or the same as --tables");
+    assert!(seeds::ours(seed) || same, "--seed: one of the council's, or the same as --tables");
     let config = SessionConfig {
         first: number("first", "0"),
         hands: number("hands", "300") as u32,

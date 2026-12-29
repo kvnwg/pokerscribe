@@ -13,7 +13,8 @@ the job in this folder, after-1.
 
 ``steps.json``: the ``steps``, their switches and their commands (tools/exam/steps.py). If a job needs more than ``files()`` and ``agents()`` here know, also ``files`` ({name: ``run``,
 ``file``, ``bytes``, ``sha256``, ``cards``}; or, for a training whose small results are on the Mac, ``run``, ``cards``, ``record`` and ``at``, the place in the record's list of files) and
-``agents`` ({name: the agent with its files as {name}}). ``start``: the minutes before the first step can play. Standard library only."""
+``agents`` ({name: the agent with its files as {name}}). ``start``: the minutes before the first step can play. ``an hour``: dollars, for another machine than the third exam's.
+Standard library only."""
 import importlib.util
 import json
 import os
@@ -37,7 +38,7 @@ from tools.exam import make_config as MC  # noqa: E402
 from tools.exam import steps as S  # noqa: E402
 
 # The run that keeps each file in the bucket.
-RUNS = {"r-plus": "six-lean-1", "r4": "six-lean-1", "big-tree": "hands-file-2", "second": "stranger2", "stranger": "exam-trial-1"}
+RUNS = {"r-plus": "six-lean-1", "r4": "six-lean-1", "big-tree": "hands-file-2", "five": "one-tree-1", "second": "stranger2", "stranger": "exam-trial-1"}
 START = 14          # minutes, if steps.json names none, until the first step can play: the machine, the files, the build (the third exam: 15 with 6 more GB)
 END = 3             # and from the last step until the machine is gone
 PRICE = 1.53        # dollars an hour, as the third exam's machine cost with everything
@@ -79,8 +80,9 @@ def files(more=()) -> Dict[str, dict]:
     with open(MC.SECOND, encoding="utf-8") as f:
         second = json.load(f)
     ours = {**MC.our_files(), "second": {**{k: second[k] for k in ("file", "bytes", "sha256")}, "cards": "second", "read": MC.READ}}
-    return {**{n: {**(recorded(n, x, ours) if "record" in x else {k: x[k] for k in ("file", "bytes", "sha256")}), "cards": x["cards"], "read": MC.READ}
-               for n, x in load("steps.json").get("files", {}).items() if n in more}, **ours}
+    named = {n: {**(recorded(n, x, ours) if "record" in x else {k: x[k] for k in ("file", "bytes", "sha256")}), "cards": x["cards"], "read": MC.READ}
+             for n, x in load("steps.json").get("files", {}).items() if n in more}
+    return {**named, **{n: f for n, f in ours.items() if n not in named}}       # a file that the job names itself is the one on its own page
 
 
 def recorded(name: str, x: dict, ours: Dict[str, dict]) -> dict:
@@ -91,7 +93,8 @@ def recorded(name: str, x: dict, ours: Dict[str, dict]) -> dict:
     with open(at, encoding="utf-8") as f:
         made = json.load(f)["training"]["files"]
     last = {k: made[-1][k] for k in ("file", "bytes", "sha256")}
-    if not any(RUNS.get(n) == x["run"] and last == {k: f[k] for k in last} for n, f in ours.items()) or made[x["at"]]["file"] != x["file"]:
+    known = [(RUNS.get(n), f) for n, f in ours.items()] + [(f["run"], f) for f in load("steps.json").get("files", {}).values() if "sha256" in f]     # or the job's own page has it typed
+    if not any(run == x["run"] and last == {k: f[k] for k in last} for run, f in known) or made[x["at"]]["file"] != x["file"]:
         raise SystemExit(f"{name}: {x['record']} is another training's record, or its list of files is another one")
     return {k: made[x["at"]][k] for k in ("file", "bytes", "sha256")}
 
@@ -106,6 +109,8 @@ def config(steps: List[dict] = None) -> dict:  # type: ignore[assignment]
     have = {n: f for n, f in files({n for n in extra if n in needs}).items() if n in needs}
     with open(MC.SECOND, encoding="utf-8") as f:
         cards = {"k200": {"dir": MC.FILES + "/k200", "files": MC.K200}, "second": {"dir": MC.FILES + "/k200-second", "files": json.load(f)["cards"]}}
+    for c in {f["cards"] for f in have.values()} - set(cards):      # a new file with card tables of its own
+        cards[c] = MC.own_cards(c)
     for s in steps:
         for k in s.get("known", ()):
             k["rows"] = known[k["name"]]["rows"]
@@ -132,13 +137,13 @@ def reuse(cfg: dict) -> List[str]:
 
 
 def price() -> str:
-    start = load("steps.json").get("start", START)
+    start, hour = load("steps.json").get("start", START), load("steps.json").get("an hour", PRICE)
     lines, minutes = [], start + END
     for s in load("steps.json")["steps"]:
         minutes += s["expects"] if s["on"] == "yes" else 0
-        lines.append(f"{s['name']}: " + (f"on, about {s['expects']} minutes, ${s['expects'] * PRICE / 60:.2f}" if s["on"] == "yes" else f"off, {s['why off']}"))
-    return "\n".join([*lines, f"the machine itself: {start} minutes before the first step, {END} after the last one, ${(start + END) * PRICE / 60:.2f}",
-                      f"together about {minutes} minutes and ${minutes * PRICE / 60:.2f}, cap ${float(env(os.path.join(JOB, EXAMPLE))['BUDGET_USD']):.2f}"])
+        lines.append(f"{s['name']}: " + (f"on, about {s['expects']} minutes, ${s['expects'] * hour / 60:.2f}" if s["on"] == "yes" else f"off, {s['why off']}"))
+    return "\n".join([*lines, f"the machine itself: {start} minutes before the first step, {END} after the last one, ${(start + END) * hour / 60:.2f}",
+                      f"together about {minutes} minutes and ${minutes * hour / 60:.2f}, cap ${float(env(os.path.join(JOB, EXAMPLE))['BUDGET_USD']):.2f}"])
 
 
 def env(path: str) -> Dict[str, str]:
@@ -155,7 +160,7 @@ def settings(conf: str = CONF, more: Dict[str, str] = {}, bring: Sequence[str] =
     made, old = config(), env(os.path.join(conf, OLD))
     kits = list(dict.fromkeys(s["kit"] for s in load("steps.json")["steps"] if s["on"] == "yes" and s.get("kit")))
     change = {**{k: old[k] for k in ACCOUNT}, "TRAINER_CONFIG": path, "REUSE_ARTIFACTS": ",".join(reuse(made)),
-              "TRAINER_FILES": ",".join([{"k200": "~/abstraction/k200", "second": "~/abstraction/k200-second"}[c] for c in made["cards"]] + kits + list(bring)), **more}
+              "TRAINER_FILES": ",".join(["~/abstraction/" + {"second": "k200-second"}.get(c, c) for c in made["cards"]] + kits + list(bring)), **more}
     with open(os.path.join(JOB, EXAMPLE), encoding="utf-8") as f:
         text = "".join(f"{k}={change[k]}\n" if (k := line.split("=", 1)[0]) in change else line for line in f)
     for at, what in ((path, json.dumps(made, indent=1) + "\n"), (new, text)):

@@ -1,0 +1,40 @@
+# Is this searcher any good?
+
+`search6:strategy.bps?read=never-all-in+near-all-in&streets=river&blind=0.2&multi=average&miters=6976/33984/32768&mkeys=bucket`
+
+## A. What the played move gives up
+
+One round against a best reply to a converged solve, in % of the pot (± one standard error). Bar: it gives up less than
+the file by 2 errors, and at most 5%. 492 seconds.
+
+| Spots | The file | The searcher | Gained | In big blinds | A solve | Bar A |
+| --- | --- | --- | --- | --- | --- | --- |
+| 107 river, four players | 1.9 ± 0.3 | 2.5 ± 0.2 | -0.5 ± 0.2 | 0.17 -> 0.18 | 0.31 s | **FAILS** |
+
+No cheap reference, so not checked: rivers with five or more (of four: `--kinds river4`), turns and flops with three or more. The flop's says
+nothing about the leaf tables.
+
+
+# Is this searcher any good?
+
+`search6:strategy.bps?read=never-all-in+near-all-in&streets=river&blind=0.2&multi=average&miters=6976/33984/524288&mkeys=bucket`
+
+## A. What the played move gives up
+
+One round against a best reply to a converged solve, in % of the pot (± one standard error). Bar: it gives up less than
+the file by 2 errors, and at most 5%. 492 seconds.
+
+| Spots | The file | The searcher | Gained | In big blinds | A solve | Bar A |
+| --- | --- | --- | --- | --- | --- | --- |
+| 107 river, four players | 1.9 ± 0.3 | 0.7 ± 0.1 | 1.2 ± 0.2 | 0.17 -> 0.06 | 4.72 s | passes |
+
+No cheap reference, so not checked: rivers with five or more (of four: `--kinds river4`), turns and flops with three or more. The flop's says
+nothing about the leaf tables.
+
+
+# Compared with the first
+
+`search6:strategy.bps?read=never-all-in+near-all-in&streets=river&blind=0.2&multi=average&miters=6976/33984/524288&mkeys=bucket`
+
+- river, four players: 1.7 ± 0.1 % of the pot less given up, +0.12 ± 0.01 big blinds
+

@@ -3,7 +3,9 @@
 names what is new as the engine's does, and tools/s1b_bp2's ``lbr6`` as a word of the same program. FAKE_FORGETS: it doesn't know the word.
 FAKE_SLOW ``N``: the N-th file is never reached: the trainer trains until it is told to save and stop, a tenth of the way there. FAKE_ATTACK
 ``plain=x,p1=y``: what the attacker wins from each file. FAKE_PLACES: the numbers in the tree that it trains, if not `wide`'s. FAKE_LAST: the same for the ones with other bets. FAKE_WEAK ``plain=x,p1=y``: what each
-file wins from weak players (``exam play``), with an error of about 1. FAKE_WEAK_FAILS: the kind of weak player whose table can't be played."""
+file wins from weak players (``exam play``), with an error of about 1. FAKE_HANG ``saves`` or ``deaf``: once, on its way to the first file, the trainer
+says nothing any more, and then saves when it is told to, or doesn't hear. ``waits``: each start waits 2.4 seconds for room on the disk and says so, as
+the engine does. FAKE_WEAK_FAILS: the kind of weak player whose table can't be played."""
 import builtins
 import json
 import os
@@ -44,6 +46,19 @@ def train(argv):
         NEW["weak_seats"] = cfg["spec"]["training"]["weak_seats"]
     assert "goes_on_from" not in cfg and cfg["written_first"] is True
     NEW["written_first"] = {"bytes": 12 * int(os.environ.get("FAKE_PLACES", "11379723991")) - (5 << 21), "seconds": 40.0}
+    hang = os.environ.get("FAKE_HANG")
+    if hang == "waits":
+        for n in range(1, 7):
+            time.sleep(0.4)
+            say(json.dumps({"event": "waiting for room", "what": "the save", "bytes": 1, "seconds": n}), flush=True)
+    elif hang and not o["config"].endswith("trainer-start.json") and not os.path.exists("hung"):
+        open("hung", "w").close()
+        signal.signal(signal.SIGTERM, (lambda *a: T.STOP.append(1)) if hang == "saves" else signal.SIG_IGN)
+        say(json.dumps({"event": "resumed", "iterations": json.load(open(ck))["iterations"]}), flush=True)
+        while not T.STOP:
+            time.sleep(0.01)
+        say(json.dumps({"event": "saved on SIGTERM", "iterations": json.load(open(ck))["iterations"]}), flush=True)
+        return 75
     slow = int(os.environ.get("FAKE_SLOW", "0"))
     stages = cfg["strategies"].get("at", []) + [cfg["until"]]
     if slow and not o["config"].endswith("trainer-start.json") and len(stages) == slow and not os.path.exists("slowed"):

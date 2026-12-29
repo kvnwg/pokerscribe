@@ -1,0 +1,9 @@
+# Made again from their seeds in minutes (run.sh with PLAIN=1 or CHECK=1, habits.sh); what they say stands in ../big-tree/.
+tiny-check-*
+two-rules-*
+cut2-*
+habits*
+*.part
+even-rules-*
+tiny-bets-*
+small-bets-*

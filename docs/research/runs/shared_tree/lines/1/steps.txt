@@ -1,0 +1,41 @@
+2026-12-26T00:01:32Z train lean
+2026-12-26T00:16:55Z train third
+2026-12-26T01:37:12Z B is there
+2026-12-26T01:37:12Z train mwi-s
+2026-12-26T02:18:14Z train rich
+2026-12-26T02:59:26Z train rich2
+2026-12-26T03:41:34Z train mwi
+2026-12-26T04:23:48Z arms first FAILED: Error: "blueprint:/root/shared-lab/files-1/mwi-s-2.bps?tables=/root/shared-lab/tables/k60&read=never-all-in+near-all-in&map=1: No such file or directory (os error 2)"
+2026-12-26T04:24:46Z B is there
+2026-12-26T04:24:46Z train mwi-s
+2026-12-26T05:09:11Z five-b-first.jsonl done, 141 s
+2026-12-26T05:12:19Z in-b-first.jsonl done, 188 s
+2026-12-26T05:14:47Z five-third-first.jsonl done, 149 s
+2026-12-26T05:17:40Z in-third-first.jsonl done, 172 s
+2026-12-26T05:20:32Z five-lean-first.jsonl done, 173 s
+2026-12-26T05:23:40Z in-lean-first.jsonl done, 187 s
+2026-12-26T05:25:12Z five-odd-first.jsonl done, 93 s
+2026-12-26T05:31:01Z folk-first.jsonl done, 349 s
+2026-12-26T05:31:30Z formula-first.jsonl done, 29 s
+2026-12-26T05:32:04Z amateur-first.jsonl done, 34 s
+2026-12-26T05:32:43Z learned-first.jsonl done, 39 s
+2026-12-26T05:36:38Z fcpa6-mwi.csv done
+2026-12-26T05:47:37Z wide-t-mwi.csv done
+2026-12-26T05:51:55Z fcpa6-mwi-s.csv done
+2026-12-26T06:02:17Z wide-t-mwi-s.csv done
+2026-12-26T06:05:26Z fcpa6-rich.csv done
+2026-12-26T06:13:34Z wide-t-rich.csv done
+2026-12-26T06:18:00Z fcpa6-rich2.csv done
+2026-12-26T06:28:30Z wide-t-rich2.csv done
+2026-12-26T06:33:12Z five-b-second.jsonl done, 173 s
+2026-12-26T06:35:52Z in-b-second.jsonl done, 160 s
+2026-12-26T06:38:19Z five-third-second.jsonl done, 147 s
+2026-12-26T06:40:56Z in-third-second.jsonl done, 157 s
+2026-12-26T06:42:49Z five-lean-second.jsonl done, 113 s
+2026-12-26T06:44:31Z in-lean-second.jsonl done, 102 s
+2026-12-26T06:45:20Z five-odd-second.jsonl done, 49 s
+2026-12-26T06:45:56Z folk-second.jsonl done, 35 s
+2026-12-26T06:45:59Z formula-second.jsonl done, 3 s
+2026-12-26T06:46:03Z amateur-second.jsonl done, 4 s
+2026-12-26T06:46:06Z learned-second.jsonl done, 4 s
+2026-12-26T06:46:08Z machine 1 finished

@@ -1,0 +1,1 @@
+{"players": 6, "stack_bb": 100, "menu": "six-mwi", "abstraction": "TABLES", "training": {"seed": 1, "threads": 4, "compact_scale": 100.0, "regret_floor": -3100000.0, "dense": {}, "linear": [500, 20000]}, "limp": "merged"}

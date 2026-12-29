@@ -1,0 +1,115 @@
+diff --git a/docs/research/runs/exam/thinker/kit/kit.py b/docs/research/runs/exam/thinker/kit/kit.py
+index 4d339f3a9..33b904372 100644
+--- a/docs/research/runs/exam/thinker/kit/kit.py
++++ b/docs/research/runs/exam/thinker/kit/kit.py
+@@ -435,13 +435,34 @@ def verdict(cfg, figs):
+         said = "the exam says nothing"
+     elif fails or not wins:
+         said = "don't adopt"
+-    elif len(cfg["full strangers"]) < 2:
++    elif len(set(cfg["full strangers"]) & set(cfg["strangers"]) & set(cfg["strong"])) < 2:        # those that sat, not those on a list
+         said = "ready to adopt, strangers missing"
+     else:
+         said = "passes: adopted on the owner's word"
+     return said, sick + fails + ([f"a clear win against {w}, in both tests" for w in wins] or ["no clear win"]), out
+ 
+ 
++def found(cfg, what):
++    """What somebody found beside the exam, put into the settings afterwards: {"holds": true or false, "said": "..."}, or nothing yet. ``holds``: true only if the
++    finding's own rule says so; "still open" is false."""
++    x = cfg[what]
++    if x is None:
++        return None, None
++    if not isinstance(x, dict) or not isinstance(x.get("holds"), bool) or not x.get("said"):
++        sys.exit(f'"{what}" in the settings: {{"holds": true or false, "said": "one sentence with the figure"}}, or null')
++    return x["holds"], x["said"]
++
++
++def headline(cfg, said):
++    """The verdict of the tables and the attackers, and beside a yes what still stands against adopting the bot."""
++    if not said.startswith(("passes", "ready")):
++        return said
++    (hole, _), (fooled, _) = found(cfg, "hole finder"), found(cfg, "somebody who fools the notes")
++    against = ["the hole finder doesn't clear it"] * (hole is False) + ["the test against somebody who fools the council's notes isn't passed"] * (fooled is False) + \
++        ["the test against somebody who fools the council's notes isn't played"] * (fooled is None)
++    return f"passes the tables and the attackers, BUT NOT TO BE ADOPTED YET: {', and '.join(against)}" + (" (and strangers are missing)" if said.startswith("ready") else "") if against else said
++
++
+ CUT = "our best file without its rare moves (`cut`), which BR6 refuses in every exam when it is made from the fixed file"
+ 
+ 
+@@ -456,9 +477,9 @@ def holes(cfg, figs):
+     seen = tables + [f"{a}: he wins {asked[a]} more from it than from {whom(cfg, a)}, the limit is {cfg['limits'][a]:g}, error included" for a in caught]
+     won = ", ".join(f"{a} wins {f} more than from {whom(cfg, a)}" for a, f in asked.items())
+     figures = f"{out['strong']} among strong files, {out['weak']} at the weak tables"
+-    looked = cfg["hole finder"]
++    holds, looked = found(cfg, "hole finder")
+     if looked:
+-        return [f"**A perfect opponent has looked for hidden holes in this bot:** {looked} The tables of this exam "
++        return [f"**A perfect opponent has looked for hidden holes in this bot{', and by his limit there is none' if holds else ', and his limit does NOT clear it'}:** {looked} The tables of this exam "
+                 + (f"see some of them: they or the attackers refused {CUT}, sat as if it were a thinker" if seen else f"don't see such holes: no table refused {CUT}, sat as if it were a thinker") + f" ({figures})."]
+     if seen:
+         return [f"**Our hole finder (BR6) can't play against a bot that thinks.** As a check {CUT}, sat this exam as if it were a thinker, and "
+@@ -470,7 +491,7 @@ def holes(cfg, figs):
+ 
+ def beside(cfg, figs):
+     """What stands under the first lines and decides nothing: the test that isn't this exam's, and the people who bet the least."""
+-    fooled = cfg["somebody who fools the notes"]
++    _, fooled = found(cfg, "somebody who fools the notes")
+     lines = ["**Not played yet: somebody who knows this bot and fools the council's notes** (`runs/one_bot/README.md`, \"Safety\"). It has to be played before this bot is adopted." if not fooled
+              else f"**Somebody who knows this bot and fools the council's notes:** {fooled}", ""]
+     if "tiny" not in figs:
+@@ -492,7 +513,7 @@ def page(cfg, got):
+     tries = cfg["tries before"]
+     other = [f"Both bots read the others' bets by `{cfg['read']}`. What is known about today's best over the fixed file, and about `cut` and the attackers, was played with `{cfg['known']['read']}`.",
+              ""] if cfg["read"] != cfg["known"]["read"] else []
+-    lines = top + [f"# The exam of our best bot with search (`{cfg['candidate']}`): {said}", "", *holes(cfg, figs), "", *beside(cfg, figs), "", *other, "Why this verdict:", "", *[f"- {w}" for w in why], "",
++    lines = top + [f"# The exam of our best bot with search (`{cfg['candidate']}`): {headline(cfg, said)}", "", *holes(cfg, figs), "", *beside(cfg, figs), "", *other, "Why this verdict:", "", *[f"- {w}" for w in why], "",
+                    "This bot's first try." if not tries else f"This bot's try number {len(tries) + 1}. Before it: " + "; ".join(tries) + ".", "",
+                    "bb/100 that search adds to our best bot in the same seat on the same cards, one standard error after the ±.", "",
+                    "| Five of | Hands a test | Test 1 | Test 2 | Both | In plain chips, both |", "| --- | --- | --- | --- | --- | --- |"]
+diff --git a/tools/exam/tests/test_thinker_kit.py b/tools/exam/tests/test_thinker_kit.py
+index a4a833367..416d41973 100644
+--- a/tools/exam/tests/test_thinker_kit.py
++++ b/tools/exam/tests/test_thinker_kit.py
+@@ -171,13 +171,37 @@ def test_what_comes_in_later_stands_on_the_page_and_mixes_no_rows(cfg):
+     whole, got = rows(cfg, {"strong": 2.0})
+     text = K.page(whole, got)
+     assert "Not played yet: somebody who knows this bot and fools the council's notes" in text
+-    whole.update({"somebody who fools the notes": "he wins nothing.", "hole finder": "it found 0.3 bb a hand."})
++    whole.update({"somebody who fools the notes": {"holds": True, "said": "he wins nothing."}, "hole finder": {"holds": True, "said": "he wins 20 less than from its file."}})
+     later = K.page(whole, got).split("\n")
+-    assert later[0] == text.split("\n")[0] and "Not played yet" not in later[4] and "he wins nothing." in later[4]
+-    assert later[2].startswith("**A perfect opponent has looked for hidden holes in this bot:** it found 0.3 bb a hand. The tables of this exam don't see such holes")
++    assert later[0].endswith("passes: adopted on the owner's word") and "Not played yet" not in later[4] and "he wins nothing." in later[4]
++    assert later[2].startswith("**A perfect opponent has looked for hidden holes in this bot, and by his limit there is none:** he wins 20 less than from its file. The tables of this exam don't see such holes")
+     assert "Nobody has looked" not in "\n".join(later)
+ 
+ 
++def test_the_first_line_says_what_still_stands_against_a_bot_that_passes(cfg):
++    """The tables and the attackers alone don't adopt anybody: the test against somebody who fools the notes, and a hole that a perfect opponent found, stand in the same line."""
++    whole, got = rows(cfg, {"strong": 2.0})
++    first = lambda **found: K.page({**whole, **{k.replace("_", " "): v for k, v in found.items()}}, got).split("\n")[0]
++    fine, bad = {"holds": True, "said": "fine."}, {"holds": False, "said": "bad."}
++    assert "NOT TO BE ADOPTED YET" in first() and "isn't played" in first(), "nobody has tried to fool it"
++    assert first(somebody_who_fools_the_notes=fine).endswith("passes: adopted on the owner's word")
++    assert "NOT TO BE ADOPTED YET: the test against somebody who fools the council's notes isn't passed" in first(somebody_who_fools_the_notes=bad)
++    assert "NOT TO BE ADOPTED YET: the hole finder doesn't clear it" in first(somebody_who_fools_the_notes=fine, hole_finder=bad)
++    assert "his limit does NOT clear it:** bad." in K.page({**whole, "hole finder": bad}, got)
++    with pytest.raises(SystemExit, match="true or false"):
++        first(hole_finder="it found something")
++    refused, got = rows(cfg, {})
++    assert "don't adopt" in K.page({**refused, "hole finder": bad}, got).split("\n")[0]
++
++
++def test_a_stranger_counts_only_if_it_sat(cfg):
++    for lists in (("strong", "strangers", "full strangers"), ("strong", "strangers")):
++        fewer = copy.deepcopy(cfg)
++        for x in lists:
++            fewer[x] = [name for name in fewer[x] if name not in ("small", "second")]
++        assert said(fewer, {"strong": 2.0})[0] == "ready to adopt, strangers missing"
++
++
+ def test_people_who_bet_the_least_stand_beside_the_exam(cfg, tmp_path, monkeypatch):
+     monkeypatch.setenv("W", str(tmp_path))
+     text = {much: K.page(*rows(cfg, {"strong": 2.0, "beside": much})) for much in (25.0, -25.0)}

@@ -33,7 +33,8 @@ def line(points):
     return lambda p: my + b * (1 / p - mx)
 
 
-def shares(text):
+def shares(text, beyond=()):
+    """By form and price: the share of hands each plan opens. `beyond`: prices that weren't printed, from the same lines."""
     out = {}
     for name, body in re.findall(r"^(\S[^\n]*?): the lowest cent that holds: [^\n]*\n((?:    [^\n]*\n?)+)", text, re.M):
         cells = [(int(c) / 100, float(m), float(t), w) for c, m, t, _, w in re.findall(r"0\.(\d\d) \+([\d.]+) \(\+([\d.]+); (\d+)% ([^)]+)\)", body)]
@@ -44,7 +45,7 @@ def shares(text):
         half = known["M=0.5"]
         fits = {"trap6": line(known["trap6"]), "M=1": line({p: s for p, s in known["M=1"].items() if p >= 0.12})}
         more = sum(s / fits["trap6"](p) for p, s in half.items()) / len(half) if half else 1.45
-        out[name] = {p: {"trap6": known["trap6"].get(p, fits["trap6"](p)), "M=0.5": half.get(p, more * fits["trap6"](p)), "M=1": known["M=1"].get(p, fits["M=1"](p))} for p, *_ in cells}
+        out[name] = {p: {"trap6": known["trap6"].get(p, fits["trap6"](p)), "M=0.5": half.get(p, more * fits["trap6"](p)), "M=1": known["M=1"].get(p, fits["M=1"](p))} for p in [c[0] for c in cells] + list(beyond)}
         for p, _, t, _ in cells:
             again = max(bound(s, w, *OLD) for w, s in out[name][p].items())
             if p >= 0.12 and abs(again - t) > 0.15:
