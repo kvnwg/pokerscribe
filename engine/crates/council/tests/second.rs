@@ -196,7 +196,7 @@ fn both_files_are_paid_from_one_account_that_counts_by_now() {
     const SMALL: f64 = 0.05;
     let words = format!("{V2}&counts=now");
     let (hands, rule) = (play(loose(&words, SMALL), mixed(), 60, 4), loose(&words, SMALL));
-    let used = |notes: &Notes| notes.paid() - notes.left(1);
+    let used = |notes: &Notes| notes.paid() - notes.left(1.0);
     let (mut both, mut cheaper) = (0, 0);
     for (&(session, number), hand) in &hands {
         let us = hand.ids.iter().position(|&id| id == 0).expect("we sit somewhere");
@@ -217,7 +217,7 @@ fn both_files_are_paid_from_one_account_that_counts_by_now() {
                 let Some(notes) = known[seat] else { continue };
                 if let Some(whole) = open[seat] {
                     let many = (whole / price).round() as usize;
-                    assert!((1..=5).contains(&many) && notes.left(many) >= whole - 1e-9);
+                    assert!((1..=5).contains(&many) && notes.left(many as f64) >= whole - 1e-9);
                     cheaper += (many < 5 && used(notes) > 0.0) as u32;
                 }
             }
