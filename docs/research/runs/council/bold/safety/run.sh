@@ -22,7 +22,7 @@ paybeside) for k in $KINDS; do mkdir -p pay/$k; "$X/planner" --file "$F" --books
 lone) for k in $KINDS; do [ -s lone/$a-$k.csv ] || "$X/lone" --file "$F" --council "$O&pays=0.06&credit=900$(way $a)" --kind $k --tables 1316671 --seed 1320368 --strikes 1320369 --settings "${b//+/,}" --deals $c --sessions $d --threads $T --out lone/$a-$k.csv >> lone.log 2>&1; log "$step $k: $?"; done;;
 live|livebeside) for k in $([ $what = live ] && echo five || echo $KINDS); do mkdir -p live/$a/$k
   more=(); [ $what = live ] || more=(--beside $k --tables 1316671)
-  if [ "$a" = file ]; then who=(--books 0 --who "$b"); else who=(--council "$(form "$a")" --who "plans:$b:$c"); fi
+  if [ "$a" = file ]; then who=(--books 0 --who "${b//+/,}"); else who=(--council "$(form "$a")" --who "plans:$b:$c"); fi
   [ -n "$(ls live/$a/$k 2>/dev/null)" ] || "$X/planner" --file "$F" "${who[@]}" "${more[@]}" --seed $d --sessions $e --threads $T --to live/$a/$k >> live.log 2>&1; log "$step $k: $?"; done;;
 *) log "$step: no such step";;
 esac; done
