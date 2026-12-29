@@ -756,7 +756,7 @@ impl Council {
     }
 
     /// Whose account pays the guests' price in a hand, and how much: the fullest host's, whenever a guest sits at the table, whether he stays in or not.
-    fn guests_cost(&self, players: usize, us: usize, known: &Known<'_>) -> Option<(usize, f64)> {
+    pub fn guests_cost(&self, players: usize, us: usize, known: &Known<'_>) -> Option<(usize, f64)> {
         let guests = self.trial.guests?;
         let (hosts, open) = (self.hosts(players, us, known), self.open_against(players, us, known));
         if (0..players).all(|p| p == us || open[p].is_some()) {

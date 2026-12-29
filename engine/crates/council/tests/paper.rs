@@ -47,6 +47,7 @@ fn the_council_on_paper_makes_every_move_of_the_one_at_the_table() {
         ("", false),
         ("&pays=0.06&credit=7.5", false),
         ("&agree=off", false),
+        ("&pays=0.06&credit=7.5&guests=0.05:0", false),
         ("&pool=on", false),
         ("&agree=off&within=15&between=15", true),
         ("&pool=on&within=15", true),
