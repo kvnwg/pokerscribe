@@ -13095,7 +13095,7 @@ bets that ordinary people make small are honest. The narrower `tiny-bets` is jud
 
 ## Opponents who learn while they play: our file had a hole after the flop, and one word closes it (26 Dec 2026, $0)
 
-**Question (the owner's): how much do we lose when the others adapt to the bot?** Page: `docs/research/runs/adapting/README.md`, plan `PLAN.md` there, seeds 1,319,241 to 1,319,280. All figures bb/100. Open: somebody who starts from nothing against a bot that thinks.
+**Question (the owner's): how much do we lose when the others adapt to the bot?** Page: `docs/research/runs/adapting/README.md`, plan `PLAN.md` there, seeds 1,319,241 to 1,319,280. All figures bb/100. Every step of the plan is read. Not measured: who learns for more than 100,000 hands against a bot that thinks, or against the council.
 
 - **Somebody who starts with nothing** and learns only by playing against five of `big-tree`'s file (ABR6) wins 247 ± 19 after 100,000 hands, 488 ± 9 after a million and 568 ± 10 after ten million, if they may bet any size. With the file's own sizes they never win (-16 ± 1 after ten million).
 - **Half of it was tiny bets after the flop.** The file read a bet of one big blind as a third of the pot and folded as often as against that. Five ordinary people who are told so turn the file's +22.7 ± 0.8 into -7.6 ± 0.7, and the whole best bot's +36.3 ± 3.8 into +13.7 ± 3.3. The council doesn't notice.
@@ -13108,6 +13108,7 @@ bets that ordinary people make small are honest. The narrower `tiny-bets` is jud
 - **Against the file that thinks the learners lose** (27 Dec, search on flop, turn and river, no council, 50 and 25 sessions of 100 hands on the same cards): the one with ten million hands -336 ± 56 instead of +562 ± 56, the one with 100,000 hands -571 ± 63 instead of +319 ± 57. They had learned from the plain file and had never met the thinking one, so a learner of its own would do better; not measured. All they win from the plain file comes from betting after the flop.
 - **Today's best bot beats them too** (27 Dec, its full name as it sat the exam, the same cards): the ten-million learner -316 ± 55, the one with 100,000 hands -589 ± 70. The bot of 26 December's morning, council but no thinking, lost 427 ± 19 to the first one.
 - **Somebody who learns from the bot that thinks gets to about even in 100,000 hands, not ahead** (read 28 Dec, one training; 100 sessions of 100 hands on the same cards): the ten-million learner goes on against five of the file with `tiny-first` that think on three streets and then loses 19 ± 21 to them (204 ± 38 before) and 49 ± 22 to today's best bot (319 ± 35 before). While learning he paid 216 ± 11. Against the file with `tiny-first` that doesn't think the same 100,000 hands made him a winner of 240 to 277 (practice). He was still getting better at the end.
+- **Somebody who starts from nothing and learns from the bot that thinks loses to it after 100,000 hands** (read 29 Dec, one training, the same cards): 38 ± 11 to the thinking file and 42 ± 11 to five of today's best bot, where the same 100,000 hands against the plain file make a winner of 247 ± 19. He learned to stay out: no bet and no call in 81 of 100 hands. Folding every hand costs 25, so he isn't better than that. While learning he paid 203 ± 8.
 - **The rule against rare moves, `known=0.01`, helps whoever bets strange sizes** (28 Dec, step V, 100 fresh sessions of 100 hands, the file that thinks without the council): the ten-million learner loses 256 ± 31 to it with the rule and 420 ± 30 without, 163 ± 26 apart; without `tiny-first` he even wins 106 ± 36 with the rule. `tiny-first` itself helps us (main effect -190 ± 13 for him). The rule earns its place at the outside bot's and the weak tables, so it isn't simply to be dropped.
 - **Resting that rule after strange raises (`unless=odd`) mends it for today's best bot** (28 Dec, step W, 100 fresh sessions of 100 hands, on `big-tree` with its council): the ten-million learner wins -327 ± 34 with the rule, -417 ± 35 where it rests, -418 ± 35 without it. The rule costs 91 ± 26, resting brings back 90 ± 26.
 - **But it stays out: step X says NO** (28 Dec, 19:39 UTC, eight free machines, $0, today's best bot on `five` without its mend, both forms in one chair, 2.0 million hands; `x/README.md` there): resting costs 0.82 ± 0.12 bb/100 at the exam's weak kinds (`amateur` -3.28 ± 0.22, `learned` -0.24 ± 0.15, `formula` +1.06 ± 0.22) and 0.32 ± 0.06 among strangers (the outside bot -0.50 ± 0.15), where at most 0.30 with 2.5 errors was allowed. The loss is on the turn and the river; on the flop alone resting would cost nothing much (seen after the reading, a guess for another day).
@@ -13625,6 +13626,43 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **Six runs of one seat with a sixth of the rounds each, against one whole run of 128 million rounds,** two seeds, 4 million hands a seat: +0.03 ± 0.20 bb/100 apart in the mean of the six seats, no seat out of line (chi-square 7.6 on 6), and the same number of places met (18.3 million). So the check at full size plays seat by seat, and a Spot stop costs one seat instead of everything.
 - **The new file's unit and floor** (1/25 big blind and -80 million, `five` had 1/100 and -3.1 million) in BR6's own numbers: -0.08 ± 0.37 on three seats. Not measured: the two blinds.
 - **Nothing is adopted.** The check itself waits for a passed exam (cap $10.50). An independent reader found nothing that stops it, and what they asked for is repaired.
+
+## Four times the practice with finer cards: the full-size file is trained (28 Dec 2026, about $14.56)
+
+`five`'s tree, four times as long, with 1,000 / 550 / 200 card groups instead of 200 on every street (`runs/next_tree/long_training/PLAN.md`; the owner's yes of 27 December, 21:05 UTC, cap $17.00).
+
+- **Launched on 27 December, 22:43 UTC, done on 28 December, 07:46 UTC:** 3,271,000,000 rounds in 8.16 hours of training on one rented 64-core Spot machine, no crash, no stop of the machine.
+- **The file:** `long-tree-3271000000.bps`, 15,957,093,193 bytes, sha256 `49c50ef7...`. Its small form, every number the same: 1,277,286,044 bytes, sha256 `8fe20b00...`.
+- **Finer cards cost more time at full size than planned:** 108,000 to 123,000 rounds a second instead of 157,000, so 1.28 to 1.35 times as long a round.
+- **The first matches, among files that sort cards much the same way (no strength by themselves):** alone among five `five` it wins 1.97 ± 0.19, one `five` among five of it loses 1.59 ± 0.19, beside R4 it is +4.14 ± 0.15. fcpa6 wins no more from it than from `five` (-0.02 ± 0.64, with other bets -0.20 ± 0.89). After a quarter of the training it was +1.61 alone among `five`, after half of it +1.81.
+- **What is expected** from the lab and from the direct test: +0.58 ± 0.08 bb/100 over `five` among strangers, and an exam that says yes with a chance of about 0.66, with the check for holes about 0.48.
+- **Its exam runs since 07:53 UTC** (`runs/exam/fifth/LAUNCH.md`, cap $5.00).
+
+## The fifth exam: the longer-trained file with finer cards is adopted by the exam's rule (28 Dec 2026, $4.20)
+
+**`runs/exam/fifth/RESULTS.md`.** `four-flopturn` is `five`'s tree, trained four times as long, with 1,000 / 550 / 200 card groups. Read once on 28 December, 10:44 UTC, run `exam-fifth-1` on commit 0ac088e38, judging seeds 1,316,733 to 1,316,735, used up. **Adopted alone and with today's council, and it fails nothing.** The exam itself is sound.
+
+- **Over `five` alone:** +1.25 ± 0.12 bb/100 among four kinds of strong files (+1.12 ± 0.17 and +1.38 ± 0.17), all strangers to it; at the outside bot's table +1.74 ± 0.23. At the weak tables +0.17 ± 0.13, so level. One strong file among five of it wins 1.29 ± 0.13 less.
+- **With today's council over `five` with the same council:** +1.09 ± 0.17 among strong files, +0.43 ± 0.32 at the weak tables.
+- **Attackers:** fcpa6 wins +0.02 ± 3.30 more from it than from R+ (10 allowed), wide-T 128 ± 12 less, which says little because of how it reads tiny bets.
+- **More than expected:** the lab and the direct test had said +0.58 ± 0.08.
+- **Its check for holes runs since 11:17 UTC** (BR6 in its own tree, seat by seat, cap $10.50). Our best bot changes only after that check, the exam of the whole new bot with its thinking, and the owner's word.
+
+## 28 December 2026: the check for holes of `four-flopturn`: A HOLE, by a hair
+
+**Page:** `docs/research/runs/next_tree/long_training/holes/RESULTS.md`, plan `PLAN.md` there. Run `long-tree-holes`, commit 539248d59, $4.04 of $10.50. Read once at 19:43 UTC.
+
+- **BR6 wins 6.24 ± 0.29 bb/100 from the new file in its own tree, 5.06 more than from R+; 5 are allowed.** The figures count as they are, without errors, and there is no second try. `five` stood at 4.37, `big-tree` at 0.48.
+- **By the rule the file doesn't become ours without the owner's word.** He was asked at 19:45 UTC whether it sits the exam of the whole new bot all the same.
+- **No single seat stands out:** BR6 wins 0.7 to 1.5 more than from `five` in four seats and the same in two. Beside `five` it is +0.69 ± 0.62, so neither better nor worse for sure.
+- **The lab's forecast didn't carry over:** there BR6 won 3.26 ± 0.31 less from the finer file. The small tree has no shared lines, so for the next file its word is no forecast of this check.
+
+## 28 December 2026: resting the rule against rare moves after strange bets (step X): no
+
+**Page:** `docs/research/runs/adapting/x/README.md`. $0, eight free machines, seeds of `opponents-who-adapt`. Read once at 19:39 UTC.
+
+- **`unless=odd` loses 0.32 ± 0.06 bb/100 among the three strangers and 0.82 ± 0.12 at the three weak kinds** (`amateur` -3.28 ± 0.22, `learned` -0.24 ± 0.15, `formula` +1.06 ± 0.22) against today's best bot. Both groups had to be over -0.30 with 2.5 errors, so `known=0.01` stays as it is and the next version's word is `G`.
+- **All of the damage is on the turn and the river.** On the flop alone resting wins 0.57 ± 0.06 at the weak kinds and costs 0.04 ± 0.01 among strangers. Seen afterwards in the same rows, so it is an idea for fresh cards and no result.
 
 ## Research notes (paraphrased, with sources)
 

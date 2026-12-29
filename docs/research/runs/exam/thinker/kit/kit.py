@@ -110,11 +110,15 @@ def parts(cfg, small=None):
         sessions = cfg["sessions"]["again"]
         out["again-" + name] = {**out[name], "name": "again-" + name, "again": name, "sessions": min(small or sessions, sessions)}
     # A new file's exam (../FIVE.md): today's best stands on another file, and what thinking adds to that one is measured by itself, in the same seats on the same cards.
+    # ``hands``: a number for every table of the kind, or {table: number} where only some lack rows (../FOUR.md).
     for kind, hands in cfg.get("best", {}).get("hands", {}).items():
         for test in (1, 2):
-            for t in cfg["weak" if kind == "weak" else "strong"] if hands else ():
+            for t in cfg["weak" if kind == "weak" else "strong"]:
+                each = hands.get(t, 0) if isinstance(hands, dict) else hands
+                if not each:
+                    continue
                 of = out[("alone-" if kind == "alone" else "") + f"{t}-{test}"]
-                n = math.ceil(hands / cfg["session"]) * (2 if t == "amateur" else 1)
+                n = math.ceil(each / cfg["session"]) * (2 if t == "amateur" else 1)
                 out["best-" + of["name"]] = {**of, "name": "best-" + of["name"], "best": True, "first": False, "sessions": min(small, n) if small else n}
     return out
 
@@ -343,8 +347,17 @@ BESIDE = ("cut and the attackers", "hole finder", "somebody who fools the notes"
 def made_by(cfg):
     """What two rows must have in common to be read together: the settings and the engine's code."""
     cfg = {k: v for k, v in cfg.items() if k not in BESIDE and k not in cfg.get("later", ())}
-    dirty = git("status", "--porcelain", "engine")
-    return {"settings": hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:16], "engine": git("rev-parse", "HEAD:engine") + ("+" if dirty else "")}
+    engine = made_from()[1] or git("rev-parse", "HEAD:engine") + ("+" if git("status", "--porcelain", "engine") else "")
+    return {"settings": hashlib.sha256(json.dumps(cfg, sort_keys=True).encode()).hexdigest()[:16], "engine": engine}
+
+
+def made_from():
+    """The commit and its engine on a rented machine, which has the files and no git: lab.py writes them into the job from the launched commit, and that job holds every file against its
+    checksum before it plays (../rented/README.md). Where there is git, git is asked and nobody else."""
+    said = os.environ.get("MADE_FROM", "").split()
+    if said and os.path.exists(os.path.join(ROOT, ".git")):
+        sys.exit("MADE_FROM is for a machine without git")
+    return said if len(said) == 2 and all(re.fullmatch("[0-9a-f]{40}", x) for x in said) else [None, None] if not said else sys.exit("MADE_FROM: the commit and its engine, both whole")
 
 
 def git(*what):
@@ -353,6 +366,8 @@ def git(*what):
 
 def commit():
     """The commit that this machine plays from. It stays the one it began with when rows are committed on top of it, as long as the engine and the kit are still the same."""
+    if made_from()[0]:
+        return made_from()[0]
     at, now = os.path.join(work(), of_exam("commit")), git("rev-parse", "HEAD")
     if os.path.exists(at):
         began = open(at).read().strip()
@@ -375,15 +390,15 @@ def pieces(n, size, share):
     return [(i, min(size, to - i)) for i in range(from_, to, size)]
 
 
-def play(cfg, which):
+def begin(cfg, which, bins):
+    """Everything that has to be right before a hand of these parts is played, and the head of each part's rows. Gives the parts."""
     searcher(cfg)
-    seeds = cfg["practice"] if practice() else cfg["judging"]
-    if not seeds:
+    if not (cfg["practice"] if practice() else cfg["judging"]):
         sys.exit("no judging seeds yet: they are filled in after the owner's yes. PRACTICE=1 plays a dry run")
-    all_, bins = parts(cfg, small()), os.environ.get("BIN") or os.path.join(ROOT, "engine/target/release")
+    all_ = parts(cfg, small())
     if wrong := [p for p in which if p not in all_]:
         sys.exit(f"no part is called {', '.join(wrong)}. There are: {', '.join(all_)}")
-    rows, threads = os.path.join(work(), of_exam("practice" if practice() else "rows")), int(os.environ.get("T", 4))
+    rows = rows_at()
     os.makedirs(rows, exist_ok=True)
     mine = {**made_by(cfg), "commit": commit()}
     if not practice() and (os.environ.get("BIN") or mine["engine"].endswith("+")):
@@ -391,26 +406,50 @@ def play(cfg, which):
     if not practice() and cfg.get("open"):
         sys.exit(f"this exam isn't closed: {', '.join(cfg['open'])} can't be known yet, and no counted hand is played before the settings' list of them is empty")
     for name in which:
-        part = all_[name]
-        mine["files"] = {f: ready(cfg, f, bins) for f in needs(cfg, part)}
+        mine["files"] = {f: ready(cfg, f, bins) for f in needs(cfg, all_[name])}
         head = os.path.join(rows, name + ".json")
         if os.path.exists(head) and json.load(open(head)) != mine:
             sys.exit(f"{name} was begun with other settings or another engine: {head}. Nothing is mixed")
-        json.dump(mine, open(head, "w"))
-        # A piece takes about ten minutes. A stop costs one.
-        a_session = hours_of(cfg, part) * 3600 * 4 / part["sessions"]
-        size = threads * math.ceil(600 / a_session)
-        for first, count in pieces(part["sessions"], size, os.environ.get("SHARE", "1/1")):
-            to = os.path.join(rows, f"{name}.{first}-{count}.jsonl")
-            if os.path.exists(to):
-                continue
-            say(f"{name}: sessions {first} to {first + count - 1}")
-            with open(to + ".new", "w") as out, open(os.path.join(rows, name + ".err"), "w") as err:
-                code = subprocess.run(command(cfg, part, first, count, seeds, os.path.join(bins, "examples/forks"), threads), stdout=out, stderr=err).returncode
-            if code:
-                sys.exit(f"{name} FAILED: {open(os.path.join(rows, name + '.err')).read()[-500:]}")
-            os.replace(to + ".new", to)
-        os.path.exists(os.path.join(rows, name + ".err")) and os.remove(os.path.join(rows, name + ".err"))
+        with open(head + ".new", "w") as f:
+            json.dump(mine, f)
+        os.replace(head + ".new", head)
+    return [all_[p] for p in which]
+
+
+def rows_at():
+    return os.path.join(work(), of_exam("practice" if practice() else "rows"))
+
+
+def in_pieces(cfg, part, threads, share="1/1", seconds=600):
+    """A part cut into calls of about ten minutes: a stop costs one."""
+    a_session = hours_of(cfg, part) * 3600 * 4 / part["sessions"]
+    return pieces(part["sessions"], threads * math.ceil(seconds / a_session), share)
+
+
+def a_piece(cfg, part, first, count, bins, threads):
+    """Plays these sessions, if their rows aren't there. A file of rows is whole or isn't there. Gives what the program used, or None."""
+    name, to = part["name"], os.path.join(rows_at(), f"{part['name']}.{first}-{count}.jsonl")
+    if os.path.exists(to):
+        return None
+    say(f"{name}: sessions {first} to {first + count - 1}")
+    with open(to + ".new", "w") as out, open(to + ".err", "w") as err:
+        p = subprocess.Popen(command(cfg, part, first, count, cfg["practice"] if practice() else cfg["judging"], os.path.join(bins, "examples/forks"), threads), stdout=out, stderr=err)
+        _, status, used = os.wait4(p.pid, 0)
+        p.returncode = os.waitstatus_to_exitcode(status)
+    if p.returncode:
+        with open(to + ".err") as f:
+            sys.exit(f"{name} FAILED: {f.read()[-500:]}")
+    os.replace(to + ".new", to)
+    os.remove(to + ".err")
+    return used
+
+
+def play(cfg, which):
+    bins, threads = os.environ.get("BIN") or os.path.join(ROOT, "engine/target/release"), int(os.environ.get("T", 4))
+    for name in which:
+        for part in begin(cfg, [name], bins):
+            for first, count in in_pieces(cfg, part, threads, os.environ.get("SHARE", "1/1")):
+                a_piece(cfg, part, first, count, bins, threads)
         say(f"{name}: done")
     pack()
 

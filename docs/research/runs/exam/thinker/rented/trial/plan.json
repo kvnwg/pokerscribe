@@ -1,0 +1,26 @@
+{
+ "name": "exam-four-trial",
+ "about": "A trial of the job that plays the exam of the whole new bot (../../FOUR.md): four practice sessions of every kind of part, all files, on 8 cores. It says what a hand costs on a rented core, and whether the rows are the same there as here. Practice seeds only, and nothing of it counts",
+ "cap": 0.50, "machine": "c4a-highcpu-8", "start": 8, "disk": 120,
+ "script": "docs/research/runs/exam/thinker/rented/play.sh",
+ "brings": ["docs/research/runs/exam/thinker/rented/play.py", "docs/research/runs/exam/thinker/kit/kit.py", "docs/research/runs/exam/thinker/kit/settings-FOUR.json", "docs/research/runs/exam/thinker/kit/small_forms.json"],
+ "may name judging seeds": {"seeds": [1316736, 1316737], "why": "The exam's settings name its two rooms of weak players. This trial plays none of them: PRACTICE=1 stands in its env, and then the kit plays the practice seeds"},
+ "files": ["four-flopturn", "five-small", "stranger", "second", "b"],
+ "its own files": {
+  "four-flopturn": {"run": "long-tree-1", "file": "small-long-tree-3271000000.bps", "bytes": 1277286044, "sha256": "8fe20b00999dd0235ad81a3c37d8e41f8563e5831efa97cd3089cbf72e9b6ac1", "cards": "k200-flopturn"},
+  "five-small": {"run": "one-tree-1", "file": "small-one-tree-817750000.bps", "bytes": 749941327, "sha256": "8853ca444a6bdbfa706f3cd0fdb15a483031cd77f7fab29582faca110f606c1d", "cards": "k200"}
+ },
+ "env": {"EXAM": "FOUR", "MADE_FROM": "{made from}", "NAMES": "{names}", "EACH": "4", "PRACTICE": "1", "SMALL": "4"},
+ "keep": ["rows/*.tar.xz", "steps.txt", "times.txt"],
+ "page": ["steps.txt", "said-play.txt", "said-bot.txt", "times.txt"],
+ "steps": [
+  {"name": "build", "about": "The engine's programs, as the kit builds them", "run": "build", "files": [], "expects": 5, "limit": 15, "each machine": true, "if it fails": "stops the job"},
+  {"name": "play", "about": "Every kind of part that needs only our own files", "run": "play second-1 small-1 alone-second-1 alone-small-1 best-five-1 best-alone-five-1 five-1 alone-five-1 formula-1 amateur-1 learned-1 fcpa6 wide-t check-bad check-weak again-five-1 again-formula-1 tiny", "files": ["four-flopturn", "five-small", "stranger", "second"], "expects": 30, "limit": 60, "starts with": 5, "if it fails": "goes on"},
+  {"name": "bot", "about": "The outside bot's file made small, with nothing beside it, and then its parts", "run": "play bot-1 alone-bot-1 check-strong", "env": {"BOT": "{file:b}", "BOT_CARDS": "{cards:b}", "ALONE": "1"}, "expects": 35, "limit": 60, "starts with": 20, "if it fails": "goes on"}
+ ],
+ "here": {
+  "files": {"four-flopturn": ["~/bots/four-flopturn/strategy.bps", "~/thinker-exam/cards/k200-flopturn"], "five-small": ["~/bots/five/strategy.bps", "~/thinker-exam/cards/k200"]},
+  "env": {"BOT": "", "BOT_CARDS": "", "WITHOUT": "small second bot", "SMALL": "4"},
+  "slower": 3
+ }
+}

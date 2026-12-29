@@ -1,0 +1,42 @@
+{
+ "name": "finer-still-1",
+ "about": "Would even finer card groups win? Three small files with 1,000/550/200, 1,000/1,500/200 and 2,000/1,500/500 card groups, 100 million rounds each, set by set, among strangers, weak players and one attacker (README.md)",
+ "cap": 4.00, "machine": "c4a-highcpu-8", "most hours": 17,
+ "start": 6,
+ "disk": 60,
+ "script": "docs/research/runs/shared_tree/finer_still/finer_still.sh",
+ "brings": [
+  "docs/research/runs/shared_tree/finer_still",
+  "docs/research/runs/shared_tree/spec.py",
+  "docs/research/runs/shared_tree/read.py",
+  "docs/research/runs/shared_tree/trees.txt",
+  "docs/research/runs/shared_tree/finer_five.txt",
+  "docs/research/runs/outside_bot/small/get.sh",
+  "docs/research/runs/outside_bot/small/CHANGED.txt"
+ ],
+ "files": [],
+ "env": {},
+ "keep": [
+  "rows/*",
+  "steps.txt",
+  "page.txt"
+ ],
+ "page": [
+  "steps.txt",
+  "page.txt"
+ ],
+ "steps": [
+  {"name": "build", "about": "The trainer, the players and the card builder", "run": "build", "expects": 3, "limit": 20, "each machine": true, "if it fails": "stops the job"},
+  {"name": "cards", "about": "The card tables of the three arms and of the two strangers", "run": "cards", "expects": 22, "limit": 70, "each machine": true, "if it fails": "stops the job"},
+  {"name": "bot", "about": "The outside bot's small file, straight from its download. Without it the sets play the other two strangers", "run": "bot", "expects": 40, "limit": 100, "each machine": true, "if it fails": "goes on"},
+  {"name": "strangers", "about": "Trains the two strangers", "run": "strangers", "expects": 6, "limit": 30, "each machine": true, "if it fails": "stops the job"},
+  {"name": "set-1", "about": "Set 1: three trainings, every table, and fcpa6", "run": "set 1", "expects": 87, "limit": 180, "if it fails": "goes on"},
+  {"name": "set-2", "about": "Set 2: three trainings, every table, and fcpa6", "run": "set 2", "expects": 87, "limit": 180, "if it fails": "goes on"},
+  {"name": "set-3", "about": "Set 3: three trainings, every table", "run": "set 3", "expects": 80, "limit": 180, "if it fails": "goes on"},
+  {"name": "set-4", "about": "Set 4: three trainings, every table", "run": "set 4", "expects": 80, "limit": 180, "if it fails": "goes on"},
+  {"name": "set-5", "about": "Set 5: three trainings, every table", "run": "set 5", "expects": 80, "limit": 180, "if it fails": "goes on"},
+  {"name": "set-6", "about": "Set 6: three trainings, every table", "run": "set 6", "expects": 80, "limit": 180, "if it fails": "goes on"},
+  {"name": "page", "about": "Which sets are whole, and how long everything took. No figure", "run": "page", "expects": 1, "limit": 5, "if it fails": "goes on"}
+ ],
+ "here": {"files": {}, "env": {"PRACTICE": "1", "OTHER_CARDS": "1"}, "slower": 4}
+}
