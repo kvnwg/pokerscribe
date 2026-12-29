@@ -10,9 +10,10 @@ use council::models::{Kind, Model};
 use council::practice::{Others, Practice};
 use nlhe::Action;
 
-/// Whether a seed of the players or of the cards is one of the better reading's, of the page about more kinds or of the one about each kind's say.
+/// Whether a seed of the players or of the cards is one of the better reading's, of the page about more kinds, of the one about each kind's say or of the learned
+/// judge's.
 pub fn seed(seed: u64) -> bool {
-    (1_317_881..=1_317_940).contains(&seed) || (1_318_106..=1_318_165).contains(&seed) || (1_318_521..=1_318_560).contains(&seed)
+    (1_317_881..=1_317_940).contains(&seed) || (1_318_106..=1_318_165).contains(&seed) || (1_318_521..=1_318_560).contains(&seed) || (1_320_301..=1_320_360).contains(&seed)
 }
 
 /// People whom the council's library has never seen, from the audit's "odd" files.

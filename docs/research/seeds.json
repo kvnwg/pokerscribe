@@ -1485,6 +1485,14 @@
       "use": "A council that is braver against players whose accounts are full (docs/research/runs/council/bold/README.md), $0: the first look's cards 1,320,261 (folk), 262 (gut), 263 (formula), 264 (amateur), 265 (learned); strikes 1,320,266 to 275; the confirming test 1,320,276 to 290; practice that never counts 1,320,291 to 300. Its tables of the first look are the tuning players of 1,316,671 and the open people of 1,317,849.",
       "registered_in": "docs/research/runs/council/bold/README.md",
       "date": "2026-12-29"
+    },
+    {
+      "name": "council-judge",
+      "milestone": "later",
+      "seeds": [1320301, 1320360],
+      "use": "A learned judge for the council (docs/research/runs/council/judge/README.md), $0: 1,320,301 the lab file's training; the cards of the fitting data 302 to 308 (G, T, D, R, formula, amateur, learned) and of a second round 309 to 315; the test's cards 316 (folk), 317 (gut), 318 (formula), 319 (amateur), 320 (learned); our own practice players 321 and 322; practice that never counts 351 to 360; the rest held. Tables of the exam's makers from the tuning range only (1,316,643, 1,316,650, 1,316,631, 1,316,671), and the open people of 1,317,849.",
+      "registered_in": "docs/research/runs/council/judge/README.md",
+      "date": "2026-12-29"
     }
   ]
 }
