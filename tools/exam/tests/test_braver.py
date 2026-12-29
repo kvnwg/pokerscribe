@@ -116,7 +116,7 @@ def test_the_limits_hold_against_the_bot_without_thinking_and_the_fixed_file_too
     assert word(text) == "don't adopt" and f"formula: -2.50 ± 0.10 against {B.WITHOUT}, the limit is -2" in text and "against today's best, the limit" not in text
     text = page({**cfg, fixed: {**cfg[fixed], "strong": [-6.0, 0.1]}}, WIN)
     assert word(text) == "don't adopt" and f"all strong files: -2.09 ± 0.14 against {B.FIXED}" in text
-    # The attackers' distance is today's best's own: he is one bot with the new one to them, and the limits are held against what is known.
+    # The attackers' limits are held against what is known of today's best, with what they win more from the new bot on top.
     text = page({**cfg, over: {**cfg[over], "fcpa6": [4.0, 1.0]}}, WIN)
     assert word(text) == "don't adopt" and f"fcpa6: he wins +4.00 ± 1.00 more than from {B.WITHOUT}, the limit is 5, error included" in text
     text = page({**cfg, fixed: {**cfg[fixed], "wide-t": [40.0, 3.0]}}, WIN)
@@ -137,10 +137,18 @@ def test_a_sick_exam_says_nothing(cfg):
     text = page(cfg, WIN, chips)
     assert word(text) == "the exam says nothing" and "at the weak tables the ruler and the plain chips of the two bots' own sessions are" in text
 
-    def attacker(got):
-        got["fcpa6"][1][7]["arms"][0]["forks"] += 1
-    text = page(cfg, WIN, attacker)
-    assert word(text) == "the exam says nothing" and "fcpa6 tells the two bots apart" in text
+
+@pytest.mark.parametrize("who, more, passes", [("fcpa6", 1.0, True), ("fcpa6", 5.5, False), ("wide-t", 1.0, True), ("wide-t", 110.0, False)])
+def test_an_attacker_who_tells_the_two_bots_apart_is_read_by_his_limit(cfg, who, more, passes):
+    """A council whose credit is large may open while an attacker sits there, so the two bots needn't be one bot to him any more. What counts is what he wins more, error included."""
+    def forks(got):
+        for r in got[who][1].values():
+            r["arms"][0]["forks"] += 1
+    text = page(cfg, {**WIN, who: more}, forks)
+    assert (word(text) != "don't adopt") == passes and (f"{who}: he wins" in text) == (not passes) and "says nothing" not in word(text), text
+    row = next(x for x in text.splitlines() if x.startswith(f"| {who} ("))
+    assert f"+{more:.2f}" in row and "the two bots are one to him" not in row
+    assert "the two bots are one to him" in next(x for x in page(cfg, WIN).splitlines() if x.startswith(f"| {who} ("))
 
 
 def test_nothing_is_read_before_all_is_there_and_right(cfg):
@@ -199,7 +207,7 @@ def test_without_words_no_counted_hand(raw, tmp_path, monkeypatch):
 
 def test_which_words_are_taken(raw):
     out = B.choose(raw, V2)
-    assert out["words"] == V2 and out["open"] == [] and {k: v for k, v in out.items() if k not in ("words", "open")} == {k: v for k, v in raw.items() if k not in ("words", "open")}
+    assert out["words"] == V2 and out["open"] == [] and {k: v for k, v in out.items() if k not in ("words", "open")} == {k: v for k, v in raw.items() if k not in ("words", "open")} and out["off the list"] == []
     with pytest.raises(SystemExit, match="set already"):
         B.choose(out, V2)
     for words, why in (("pays=0.19", "safe against nobody"), ("pays=0.19&credit=5&hedge=0.5", "hedge"), ("pays=0.19&pays=0.2&credit=5", "pays"), ("pays=0.06&credit=7.5", "today's words"),
@@ -208,18 +216,26 @@ def test_which_words_are_taken(raw):
             B.choose(raw, words)
 
 
-def test_a_word_that_no_exam_takes_yet_is_refused(raw, monkeypatch):
-    """`bold` comes off the list in tools/exam/make_config.py when its safety test has passed, and not before (PLAN.md)."""
+def test_a_word_comes_off_the_list_by_its_name_and_for_this_exam_alone(raw):
+    """`copies`, `pull`, `counts` and `bold` stand in NOT_IN_AN_EXAM (tools/exam/make_config.py). `choose` takes exactly those of them that the chosen words hold, each named; the list stays as it is for
+    every other exam (PLAN.md, "On the day")."""
     from tools.exam import make_config
-    assert B.kept_out() == set(make_config.NOT_IN_AN_EXAM)
-    bold = "pays=0.06&credit=7.5&bold=0.19:1:agreed"
-    monkeypatch.setattr(B, "kept_out", lambda: {"bold"})
-    with pytest.raises(SystemExit, match="bold: stands in NOT_IN_AN_EXAM"):
-        B.choose(raw, bold)
-    with pytest.raises(SystemExit, match="bold stands in NOT_IN_AN_EXAM"):
-        B.closed({**raw, "open": [], "words": bold})
-    monkeypatch.setattr(B, "kept_out", set)
-    assert B.choose(raw, bold)["words"] == bold
+    assert B.kept_out() == set(make_config.NOT_IN_AN_EXAM) and {"copies", "pull", "counts"} <= B.kept_out()
+    new = "pays=0.19&credit=60&copies=2&counts=now&agree=off&bluffs=agree&pull=1:1:0.03"
+    for named, wrong in (((), "copies, counts, pull"), (("copies", "pull"), "counts"), (("copies", "counts", "pull", "bold"), "bold"), (("copies", "counts", "pull", "agree"), "agree")):
+        with pytest.raises(SystemExit, match=f"^{wrong}: these words stand in NOT_IN_AN_EXAM .*: copies counts pull. .*choose WORDS copies counts pull$"):
+            B.choose(raw, new, named)
+    out = B.choose(raw, new, ("pull", "copies", "counts"))
+    assert out["words"] == new and out["off the list"] == ["copies", "counts", "pull"] and B.closed(out).startswith(f"closed: `{new}`")
+    # Without pull= its name may not come along, and words that no list holds need no name.
+    less = new.replace("&pull=1:1:0.03", "")
+    with pytest.raises(SystemExit, match="^pull: these words"):
+        B.choose(raw, less, ("pull", "copies", "counts"))
+    assert B.choose(raw, less, ("copies", "counts"))["words"] == less and B.choose(raw, V2)["off the list"] == []
+    # Settings changed by hand: a word that nobody took off the list, and a name too many.
+    for hand in ({"words": new.replace("copies=2", "copies=2&bold=0.19:1:agreed")}, {"off the list": ["copies", "counts"]}, {"off the list": ["bold", "copies", "counts", "pull"]}):
+        with pytest.raises(SystemExit, match="not the words that were taken off NOT_IN_AN_EXAM"):
+            B.closed({**out, **hand})
 
 
 def test_the_launch_asks_for_the_engine_that_was_tried(cfg, monkeypatch):
@@ -254,6 +270,7 @@ def test_the_parts_and_what_the_engine_gets(cfg, raw):
         assert int(said["--seed"]) == 1320481 + p["place"] and int(said["--players"]) == (1317857 if name == "tiny" else 1316737 + p["test"])
         looks = {k: str(v) for k, v in raw["whole_from"].items()}
         assert said.get("--whole-from") == (None if p["kind"] == "check" else looks.get(p["table"], looks["elsewhere"]))        # each weak table looks as often as the plan says
+        assert said["--pairs"] == {"weak": "50", "check": "100", "attack": "100"}.get(p["kind"], "300")     # how often a move that differs is played on
         assert ("--rivers" in said) == (p["kind"] in ("weak", "strong", "direct")) and said["--hands"] == ("20" if p["kind"] == "attack" else "300")
     lone = K.command(cfg, all_["alone-small-1"], 0, 4, cfg["judging"], "forks", 2)
     assert "apart:" not in " ".join(lone) and any(x.startswith("lone:blueprint:") for x in lone)
