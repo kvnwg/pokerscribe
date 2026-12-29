@@ -28,7 +28,7 @@ use crate::rule::{choose, HEDGE};
 use crate::shy::{ByKind, Shy};
 use crate::spot::SEATS;
 use crate::second::{self, first_decision, Played, Second};
-use crate::judge::{About, Judge, Player as Read};
+use crate::ledger::Player as Read;
 use crate::{diary, ledger, unlike, File};
 
 /// Its name in `arena/agents.json`.
@@ -132,15 +132,12 @@ pub enum Bravery {
     Plain,
     /// The same without the hedge.
     Free,
-    /// The learned judge decides ([`Trial::judge`]).
-    Judge,
 }
 
 impl Bravery {
-    fn weigh(self, usual: Weighing, judge: Option<(Judge, About)>) -> Weighing {
-        let average = Weighing { agree: false, judge: None, ..usual };
+    fn weigh(self, usual: Weighing) -> Weighing {
+        let average = Weighing { agree: false, ..usual };
         match self {
-            Bravery::Judge => Weighing { judge, ..average },
             Bravery::Agreed => Weighing { allowed: Allowed { bluffs: Bluffs::Agreed, ..usual.allowed }, ..average },
             Bravery::Average => average,
             Bravery::Plain => Weighing { margin: 0.0, ..average },
@@ -162,7 +159,6 @@ impl Bold {
                 "average" => Bravery::Average,
                 "plain" => Bravery::Plain,
                 "free" => Bravery::Free,
-                "judge" => Bravery::Judge,
                 _ => return None,
             },
         };
@@ -172,7 +168,7 @@ impl Bold {
 
 /// Another way of weighing the kinds' words, for a trial. A council gets it from [`Council::on_trial`], as in `examples/room.rs`. What it
 /// measured: `docs/research/runs/council/room/README.md`. An agent's name may ask for [`Trial::agree`], [`Trial::allowed`],
-/// [`Trial::debts`], [`Trial::now`], [`Trial::own`], [`Trial::shy`], [`Trial::by_file`], [`Trial::raises`], [`Trial::bold`], [`Trial::judge`] and [`Trial::moves`] only ([`Named::trial`]): they may become the next version (`docs/research/runs/council/next_version/PLAN.md`).
+/// [`Trial::debts`], [`Trial::now`], [`Trial::own`], [`Trial::shy`], [`Trial::by_file`], [`Trial::raises`], [`Trial::bold`] and [`Trial::moves`] only ([`Named::trial`]): they may become the next version (`docs/research/runs/council/next_version/PLAN.md`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Trial {
     /// [`Weighing::agree`], [`Weighing::margin`], [`Weighing::deals`].
@@ -224,9 +220,6 @@ pub struct Trial {
     /// that a player's account covers, whether it was used or not, as a hand that starts open always is
     /// (`docs/research/runs/council/bold/README.md`).
     pub bold: [Option<Bold>; BOLD],
-    /// A learned judge decides instead of all kinds together or their average ([`crate::judge`]): in every open hand, or if a way of [`Trial::bold`] is
-    /// [`Bravery::Judge`], in those hands only (`docs/research/runs/council/judge/README.md`).
-    pub judge: Option<Judge>,
 }
 
 /// How many braver ways a council may have ([`Trial::bold`]).
@@ -262,14 +255,9 @@ fn power(p: f64, hands: u32) -> f64 {
 }
 
 impl Trial {
-    /// Whether the judge decides in some of the braver hands only.
-    fn judges_bold_hands(&self) -> bool {
-        self.bold.iter().flatten().any(|x| x.way == Bravery::Judge)
-    }
-
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
     /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off`,
-    /// `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `bold=PAYS:FROM:WAY+...` ([`Bold`]), `judge=FILE` ([`Judge`], read here), and `moves=on|off`. What is left is for [`Named::parse`].
+    /// `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `bold=PAYS:FROM:WAY+...` ([`Bold`]), and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest) = (Trial::default(), vec![]);
         for word in words.split('&') {
@@ -305,7 +293,6 @@ impl Trial {
                     }
                     trial.bold = std::array::from_fn(|k| ways.get(k).copied());
                 }
-                Some(("judge", x)) => trial.judge = Some(Judge::open(Path::new(x))?),
                 Some(("bluffs", "agree")) => trial.allowed.bluffs = Bluffs::Agreed,
                 Some(("bluffs", x)) => trial.allowed.bluffs = if on(x)? { Bluffs::Yes } else { Bluffs::No },
                 Some(("folds", x)) => trial.allowed.folds = on(x)?,
@@ -336,7 +323,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, bold: [None; BOLD], judge: None }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, bold: [None; BOLD] }
     }
 }
 
@@ -397,8 +384,6 @@ impl Council {
         assert!(trial.between.is_none() || trial.pool || !trial.agree, "between= means nothing where all kinds must agree");
         assert!(trial.keep == 0.0 || (trial.between.is_some() && !trial.pool), "keep= is a floor for the kinds' say in an average, with between=");
         assert!(trial.voice.is_none() || (!trial.agree && !trial.pool && self.options.kinds.contains(&Kind::People)), "voice= is the part of single people in an average");
-        assert!(trial.judge.is_some() || !trial.judges_bold_hands(), "bold=...:judge needs judge=FILE");
-        assert!(trial.judge.is_none() || (trial.between.is_none() && !trial.pool && trial.within == 1.0 && trial.pull.is_none() && trial.voice.is_none()), "judge= hears the kinds as they are");
         assert!(trial.shy.is_none() || trial.pull.is_none(), "shy= and pull= are two ways to correct a model");
         let fitted = self.order.iter().map(|x| x.iter().take(trial.fitted).copied().collect()).collect();
         // The order stays that of the models as they were.
@@ -706,16 +691,10 @@ impl Council {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
         let seed = mix(fixed.salt, spot(s));
-        let Trial { agree, margin, deals, pool, within, between, keep, pull, allowed, by_file, raises, judge, .. } = self.trial;
+        let Trial { agree, margin, deals, pool, within, between, keep, pull, allowed, by_file, raises, .. } = self.trial;
         let by_file = by_file.at(s);
-        let weighing = Weighing { agree, margin, hedge: self.options.hedge, keep, deals, allowed, by_file, raises, judge: None };
-        let judge = judge.map(|judge| {
-            let many = self.sharing(s.num_players(), s.current_player().expect("our turn"), known);
-            let about = About { street: s.street().index(), pot: s.pot() as f64 / s.big_blind() as f64, ..About::default() };
-            (judge, about.hear(&self.read(&others, followed, known, &many)))
-        });
-        let always = judge.is_some() && !self.trial.judges_bold_hands();
-        let weighing = self.bold_at(s, known).map(|x| x.way).or(always.then_some(Bravery::Judge)).map_or(weighing, |way| way.weigh(weighing, judge));
+        let weighing = Weighing { agree, margin, hedge: self.options.hedge, keep, deals, allowed, by_file, raises };
+        let weighing = self.bold_at(s, known).map_or(weighing, |x| x.way.weigh(weighing));
         let pooled;
         let (others, say) = if within != 1.0 || between.is_some() || pull.is_some() {
             pooled = self.on_other_terms(fixed, s, known).feeling(followed.moods).louder(louder);
@@ -829,7 +808,7 @@ impl Council {
 
     /// Whether the notes say how surprised each kind was by a player ([`crate::surprise`]).
     fn asks_surprise(&self) -> bool {
-        self.trial.log || self.trial.judge.is_some()
+        self.trial.log
     }
 
     /// What is known of everybody still in, for a judge or a log: by seat of [`Others::live`].
@@ -874,7 +853,7 @@ impl Council {
         }
         match (self.asks_surprise(), &notes.surprises) {
             (false, _) => notes.surprises = None,
-            (true, None) if hands > 0 => return Err("notes without how surprised each kind was, and the council asks for it (log=, judge=)".into()),
+            (true, None) if hands > 0 => return Err("notes without how surprised each kind was, and the council asks for it (log=on)".into()),
             _ => {}
         }
         let (ours, theirs) = (self.way(), notes.tailor.as_ref().and_then(|x| x.way));
@@ -1336,7 +1315,7 @@ pub struct Named<'a> {
 }
 
 /// The words of a [`Trial`] that an agent's name may hold.
-const WEIGHED: [&str; 14] = ["agree", "bluffs", "folds", "calls", "weak", "debts", "counts", "own", "shy", "moves", "plans", "raises", "bold", "judge"];
+const WEIGHED: [&str; 13] = ["agree", "bluffs", "folds", "calls", "weak", "debts", "counts", "own", "shy", "moves", "plans", "raises", "bold"];
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
@@ -1356,8 +1335,7 @@ impl<'a> Named<'a> {
     /// `shy=...`, models that fold to big bets more often than they say ([`Trial::shy`]); `plans=file`, our own file as a fifth way to play on when a move is
     /// tried out, and `plans=file-before`, the same at our decisions before the flop only ([`Trial::by_file`]);
     /// `raises=average`, the average of the kinds decides about a raise with a good hand after the flop where the file calls ([`Trial::raises`]).
-    /// `bold=PAYS:FROM:WAY+...`, braver ways for hands against players with fuller accounts ([`Trial::bold`]): `agreed`, `average`, `plain`, `free` or `judge` ([`Bravery`]);
-    /// `judge=FILE`, a learned judge in every open hand, or in those of `bold=...:judge` only ([`Trial::judge`]);
+    /// `bold=PAYS:FROM:WAY+...`, braver ways for hands against players with fuller accounts ([`Trial::bold`]): `agreed`, `average`, `plain` or `free` ([`Bravery`]);
     /// `second=FILE2&second-pays=X`, a second file on the same card groups for hands against players who are surely unlike us, and its price in big blinds
     /// ([`crate::second`]); `second-gate=X`, how sure it must be of that (0.95, as the council itself); `moves=off`, a council that chooses the file and never changes a move ([`Trial::moves`]).
     /// `kinds=none` asks nobody: the plain file. FILE may also be `plcp:FILE`: the outside bot's, read by
@@ -1481,9 +1459,6 @@ impl<'a> Named<'a> {
         if let Some(bold) = named.trial.bold[0] {
             if named.options.pays.is_none_or(|pays| pays > bold.pays) {
                 return Err("bold= is for a council with an account, and its ways cost no less than pays=X".into());
-            }
-            if named.trial.judges_bold_hands() && named.trial.judge.is_none() {
-                return Err("bold=...:judge needs judge=FILE".into());
             }
             if named.trial.own.is_some() || named.second.is_some() {
                 return Err("bold= doesn't go with own= or second=: they use the same accounts in another way".into());

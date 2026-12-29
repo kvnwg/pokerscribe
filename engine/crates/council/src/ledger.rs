@@ -1,5 +1,5 @@
 //! Every candidate move at every open decision, with what each kind of model says of it: **a measurement**, off by default ([`crate::agent::Trial::log`]).
-//! A learned judge is fitted on it ([`crate::judge`], `docs/research/runs/council/judge/README.md`).
+//! Any rule can be counted on it afterwards, move by move (`docs/research/runs/council/judge/README.md`).
 //!
 //! It is written after the move is chosen, from the same deals, and changes nothing about it.
 
@@ -11,13 +11,28 @@ use crate::cards::mask;
 use crate::deals::{dealt, Ours, Round, Way};
 use crate::dice::{mix, Dice};
 use crate::fixed::{each, Clock, Followed, Others, Results, Stream, MOST};
-use crate::judge::Player;
 use crate::playout::{BY_FILE, PLANS};
 use crate::rule::{pick, HEDGE_HANDS, LOOKS};
+use crate::surprise::Surprise;
 use crate::File;
 
 /// A gain and its standard error, in chips.
 pub type Gain = (f64, f64);
+
+/// What the notes know of one player still in beside us.
+#[derive(Clone, Debug, Default, PartialEq)]
+pub struct Player {
+    /// Hands of the session before this one.
+    pub hands: u32,
+    /// How surely the player is unlike us, this hand included: the logarithm of the odds.
+    pub sure: f64,
+    /// What is left in the account, in big blinds.
+    pub paid: f64,
+    /// By kind: how many bits better than our own file it foretold the player, before this hand.
+    pub told: Vec<f64>,
+    /// By kind: how surprised it was, before this hand.
+    pub surprises: Vec<Surprise>,
+}
 
 /// One candidate.
 #[derive(Clone, Debug, PartialEq)]

@@ -99,7 +99,9 @@ Because `regression` failed partly by its own making, I tried once more: all 27 
 
 **The unit.** The lines that `room` prints are bb/100. Its `--out` file holds big blinds of a whole session of 300 hands, to be divided by 3: on the first part both give +110.07, and my own sum from the log +110.1. The figures in my brief were read the right way (the manager's answer, 19:40 UTC). This page uses the log and the printed lines, so nothing on it is divided.
 
-## The engine's word: `judge=FILE`
+## The engine's word: `judge=FILE` (taken out again)
+
+**The answer was no, so the code is no longer in the engine** (29 December 2026). Commit 37a1214c has all of it: `src/judge.rs`, `tests/judge.rs`, `judge=FILE` and `bold=PAYS:FROM:judge`. What follows is how it was there.
 
 Off unless asked for, and never in an exam (`NOT_IN_AN_EXAM`). FILE holds a `name: number` line for each number (`src/judge.rs`). With `judge=FILE` alone the judge decides in every open hand. With `bold=PAYS:FROM:judge` it decides in the braver hands only. `tests/judge.rs` shows that a judge whose numbers repeat the average plays every move as the average does, in both places, and `tests/paper.rs` that the council on paper is the one at the table.
 

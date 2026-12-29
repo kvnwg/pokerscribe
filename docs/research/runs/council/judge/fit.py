@@ -2,7 +2,7 @@
 """Fits the judge on packed logs (`log.py pack`) and checks it with one kind of table left out at a time (README.md, "The cross-check").
 
     python3 fit.py cross DIR                 DIR holds G-average-0.npz and so on, any number of parts a table
-    python3 fit.py write DIR FORM OUT        the judge of this form fitted on all seven, for the engine (`judge=OUT`)
+    python3 fit.py write DIR FORM OUT        the judge of this form fitted on all seven, for the engine (`judge=OUT`, up to commit 37a1214c)
     python3 fit.py same JUDGE PART.npz...    whether the engine with `judge=JUDGE&log=on` made the moves that this program makes of its log
 """
 import glob
