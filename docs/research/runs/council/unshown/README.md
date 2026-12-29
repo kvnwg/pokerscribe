@@ -2,7 +2,7 @@
 
 **In plain words.** The council may act only while everybody still in has paid for it, and only hands whose cards were turned up count as paid. That is about 6% of the hands. Somebody who calls with 45% of the hands where our file calls with 20% must have given something away even if no card is ever shown. This page asks how much, and whether it can be booked so that no cheat can fake it. **Nothing here adopts anything.**
 
-**The answer, 29 December 2026, 22:40 UTC: a lot is hidden, and it can't be booked safely. Stop after step 2, nothing goes to the table.**
+**The answer, 29 December 2026, 22:36 UTC: a lot is hidden, and it can't be booked safely. Stop after step 2, nothing goes to the table.**
 
 1. **It is there.** A weak player gives 32.6 ± 1.4 big blinds a session before the flop that nobody sees, two thirds as much as today's book holds (48.6 ± 5.8).
 2. **How often somebody plays proves next to nothing.** Of the 28 big blinds of first decisions that we priced closely, the least that anybody with the same habits can have given is **5.8**, even if the book knew the player's habits perfectly from the first hand. It would have to replace the 7.7 that today's book sees of the same decisions. So the accounts would hold less than now, where 30% more were asked. Our weak players enter not much more often than our file, they enter with the wrong cards, and a few hands more just past our border cost almost nothing.
