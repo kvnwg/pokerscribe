@@ -1485,6 +1485,14 @@
       "use": "A council that is braver against players whose accounts are full (docs/research/runs/council/bold/README.md), $0: the first look's cards 1,320,261 (folk), 262 (gut), 263 (formula), 264 (amateur), 265 (learned); strikes 1,320,266 to 275; the confirming test 1,320,276 to 290; practice that never counts 1,320,291 to 300. Its tables of the first look are the tuning players of 1,316,671 and the open people of 1,317,849.",
       "registered_in": "docs/research/runs/council/bold/README.md",
       "date": "2026-12-29"
+    },
+    {
+      "name": "bold-safety",
+      "milestone": "later",
+      "seeds": [1320361, 1320420],
+      "use": "What somebody wins who knows everything and fakes weakness, if the council is braver against full accounts (docs/research/runs/council/bold/safety/README.md), $0, on a lab file: acting weak 1,320,361; the strikes' deals 1,320,362 (the search) and 363 (the prices); the payers' sessions 1,320,364 (five of ours) and 365 (one of ours among weak players); live 1,320,366 (five) and 367 (one); one of ours alone, its table 1,320,368 and the strikes 369; the rest held; practice that never counts 1,320,411 to 420. Weak players: the tuning players of 1,316,671.",
+      "registered_in": "docs/research/runs/council/bold/safety/README.md",
+      "date": "2026-12-29"
     }
   ]
 }

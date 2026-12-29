@@ -23,11 +23,12 @@ use council::account::paid;
 use council::agent::{Council, Named};
 use council::strategy::{Frozen, Readable};
 use lbr6::agent::{strategy_agent, Lbr6Setup};
-use lbr6::config::Lbr6Config;
 use lbr6::opponents::Opponent;
 use lbr6::player::Shared;
 use lbr6::runner::{run, Lbr6Match};
 
+#[path = "players/attackers.rs"]
+mod attackers;
 #[path = "players/seeds.rs"]
 mod seeds;
 
@@ -103,7 +104,7 @@ fn main() {
                 continue;
             }
             let from = std::time::Instant::now();
-            let config = Lbr6Config::named(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
+            let config = attackers::attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
             let setup = Lbr6Setup::new(config, five.clone(), Some(Arc::clone(&play)));
             let booked: Arc<Mutex<Vec<f64>>> = Arc::default();
             // One opponent stands for every place, so with a clerk each has its own.

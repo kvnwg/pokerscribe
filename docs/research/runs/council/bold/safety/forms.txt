@@ -1,0 +1,2 @@
+today	salt=1&home=seat&pays=0.06&credit=7.5
+bold	salt=1&home=seat&pays=0.06&credit=7.5&bold=0.19:1:agreed
