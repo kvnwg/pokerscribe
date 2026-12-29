@@ -42,14 +42,14 @@ def rows(cfg, better, spread=0.3):
     """Rows of every part. ``better``: what the new bot wins more than today's best at a table, a part or a kind of table, in bb/100; of the attackers and of one strong file alone what THEY win more.
     The noise is made to have the mean 0 in each part."""
     cfg = {**cfg, "sessions": dict.fromkeys([*cfg["weak"], "strong", "alone", *cfg["sessions"]], 40)}
-    usual, got, rng = {"weak": 0.0, "strong": 0.0, "alone": 0.0, "attack": 0.0, "beside": 0.0, "check-bad": -60.0, "check-strong": 3.0, "check-weak": 8.0, "check-direct": 4.0, "two counts": 0.0}, {}, random.Random(1)
+    usual, got, rng = {"weak": 0.0, "strong": 0.0, "alone": 0.0, "attack": 0.0, "beside": 0.0, "long": 0.0, "check-bad": -60.0, "check-strong": 3.0, "check-weak": 8.0, "check-direct": 4.0, "two counts": 0.0}, {}, random.Random(1)
     head = [{**K.made_by(cfg), "commit": "c" * 40, "files": {}}]
     for name, part in K.parts(cfg).items():
         if "again" in part:
             got[name] = (head, {k: {**copy.deepcopy(got[part["again"]][1][k]), "seconds": 9.0} for k in range(part["sessions"])})
             continue
         x = next({**usual, **better}[k] for k in (name, name[:-2], part["table"] if part["kind"] == "weak" else name, part["kind"]) if k in {**usual, **better})
-        noise = [rng.gauss(0, 0.0 if part["kind"] == "attack" else spread) for _ in range(40)]
+        noise = [rng.gauss(0, 0.0 if part["kind"] in ("attack", "long") else spread) for _ in range(40)]
         noise, out = [n - sum(noise) / 40 for n in noise], {}
         for k in range(40):
             def arm(value):
@@ -136,6 +136,14 @@ def test_a_sick_exam_says_nothing(cfg):
                 r["arms"][0]["chips"] += 600.0
     text = page(cfg, WIN, chips)
     assert word(text) == "the exam says nothing" and "at the weak tables the ruler and the plain chips of the two bots' own sessions are" in text
+
+
+def test_the_long_look_at_fcpa6_decides_nothing(cfg):
+    """Sessions of 300 hands, beside the exam: his figure stands on the page, however bad, and a page without it is whole."""
+    text = page(cfg, {**WIN, "fcpa6-long": 50.0})
+    assert word(text).startswith("passes") and "he wins +50.00 ± 0.00 more from the new bot than from today's best. In" in text
+    text = page(cfg, WIN, lambda got: got.pop("fcpa6-long"))
+    assert word(text).startswith("passes") and "not played whole, so not read" in text
 
 
 @pytest.mark.parametrize("who, more, passes", [("fcpa6", 1.0, True), ("fcpa6", 5.5, False), ("wide-t", 1.0, True), ("wide-t", 110.0, False)])
@@ -270,7 +278,7 @@ def test_the_parts_and_what_the_engine_gets(cfg, raw):
         assert int(said["--seed"]) == 1320481 + p["place"] and int(said["--players"]) == (1317857 if name == "tiny" else 1316737 + p["test"])
         looks = {k: str(v) for k, v in raw["whole_from"].items()}
         assert said.get("--whole-from") == (None if p["kind"] == "check" else looks.get(p["table"], looks["elsewhere"]))        # each weak table looks as often as the plan says
-        assert said["--pairs"] == {"weak": "50", "check": "100", "attack": "100"}.get(p["kind"], "300")     # how often a move that differs is played on
+        assert said["--pairs"] == {"weak": "50", "check": "100", "attack": "100", "long": "100"}.get(p["kind"], "300")     # how often a move that differs is played on
         assert ("--rivers" in said) == (p["kind"] in ("weak", "strong", "direct")) and said["--hands"] == ("20" if p["kind"] == "attack" else "300")
     lone = K.command(cfg, all_["alone-small-1"], 0, 4, cfg["judging"], "forks", 2)
     assert "apart:" not in " ".join(lone) and any(x.startswith("lone:blueprint:") for x in lone)

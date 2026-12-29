@@ -32,7 +32,7 @@ def made_up(cfg, se, weak, strong=0.0, alone=0.0, rng=random):
     f.update({c + " apart": K.Fig(0.0, 1.0) for c in ("check-bad", "check-strong", "check-weak", "check-direct")})
     f.update({"check-bad": K.Fig(-50.0, 2.0), "check-direct": K.Fig(4.0, 0.5), "check-direct by two counts": K.Fig(4.0, 0.5)})
     for a in ("fcpa6", "wide-t"):
-        f.update({a: K.Fig(0.0, 0.0), a + " alike": True})
+        f.update({a: fig(0.0, se.get(a, 0.0)), a + " alike": a not in se})
     return f
 
 
@@ -51,8 +51,8 @@ def hours(cfg):
     out = {}
     for name, p in B.parts(cfg).items():
         kind = p["kind"] if "again" not in p else "looks at itself"
-        out[{"attack": "attackers", "check": "looks at itself", "direct": "looks at itself", "beside": "tiny"}.get(kind, p["table"] if kind == "weak" else kind)] = \
-            out.get({"attack": "attackers", "check": "looks at itself", "direct": "looks at itself", "beside": "tiny"}.get(kind, p["table"] if kind == "weak" else kind), 0) + 4 * K.hours_of(cfg, p)
+        out[{"attack": "attackers", "check": "looks at itself", "direct": "looks at itself", "beside": "beside the exam", "long": "beside the exam"}.get(kind, p["table"] if kind == "weak" else kind)] = \
+            out.get({"attack": "attackers", "check": "looks at itself", "direct": "looks at itself", "beside": "beside the exam", "long": "beside the exam"}.get(kind, p["table"] if kind == "weak" else kind), 0) + 4 * K.hours_of(cfg, p)
     return out
 
 

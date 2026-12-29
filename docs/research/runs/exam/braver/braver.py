@@ -94,6 +94,9 @@ def write(cfg, path):
 
 # --- what this exam answers itself ------------------------------------------------------------------
 
+LONG = "fcpa6-long"     # fcpa6 in sessions of 300 hands, beside the exam
+
+
 def small_forms(name):
     with open(SMALL_FORMS, encoding="utf-8") as f:
         x = json.load(f).get(name)
@@ -127,6 +130,7 @@ def parts(cfg, small=None):
         add(name, kind="check", table=t, sessions=s["chips"])
     add("tiny", kind="beside", table="folk:tiny", sessions=s["tiny"])
     add("check-direct", kind="direct", table=cfg["direct"]["checked at"], sessions=s["direct"])
+    add(LONG, kind="long", table="fcpa6", sessions=s[LONG])
     for name in cfg["again"]:
         out["again-" + name] = {**out[name], "name": "again-" + name, "again": name, "sessions": s["again"]}
     return {k: {**p, "sessions": min(small, p["sessions"]) if small else p["sessions"]} for k, p in out.items()}
@@ -136,7 +140,7 @@ def names_of(cfg, part):
     """The bots of a part, in the order of the rows. ``more``: what the bot with the braver council wins more than today's best, each in its own sessions, each hand judged in one chair.
     ``both`` and ``rival``: the two by themselves, where one chair can't be had. ``same``: the file under a second name, which must read exactly 0. ``more`` of ``check-direct``: today's best against
     itself without its thinking, and beside it the two by themselves."""
-    return {"weak": ["more", "same"], "strong": ["more", "same"], "beside": ["more", "same"], "alone": ["both", "rival", "same"], "attack": ["both", "rival"], "check": ["thinker"],
+    return {"weak": ["more", "same"], "strong": ["more", "same"], "beside": ["more", "same"], "alone": ["both", "rival", "same"], "attack": ["both", "rival"], "long": ["both", "rival"], "check": ["thinker"],
             "direct": ["more", "rival", "council"]}[part["kind"]]
 
 
@@ -169,7 +173,7 @@ def command(cfg, part, first, count, seeds, prog, threads):
     more = {"--whole-from": None if kind == "check" else cfg["whole_from"].get(t, cfg["whole_from"]["elsewhere"]), "--awake": "yes" if cfg["awake"] and "more" in names_of(cfg, part) else None, "--each": "no",
             "--rivers": "whole" if "more" in names_of(cfg, part) and kind != "beside" else None}
     return [str(x) for x in [prog, "--plain", all_["file"], "--arms", ",".join(arms), "--table", table, "--players", seat, "--seed", seeds["deals"] + (part["place"] % 4 if K.practice() else part["place"]),
-                             "--hands", part["hands"], "--first", first, "--count", count, "--pairs", 100 if kind in ("check", "attack") else cfg["pairs"].get(kind, cfg["pairs"]["elsewhere"]), "--ways", ways(cfg, part), "--threads", threads,
+                             "--hands", part["hands"], "--first", first, "--count", count, "--pairs", 100 if kind in ("check", "attack", "long") else cfg["pairs"].get(kind, cfg["pairs"]["elsewhere"]), "--ways", ways(cfg, part), "--threads", threads,
                              *(y for k, v in more.items() if v is not None for y in (k, v))]]
 
 
@@ -230,7 +234,7 @@ def measured(cfg, got, all_):
     for name, part in all_.items():
         rows = got.get(name, ([], {}))[1]
         if sorted(rows) != list(range(part["sessions"])):
-            if part["kind"] != "beside":        # nothing waits for what decides nothing
+            if part["kind"] not in ("beside", "long"):      # nothing waits for what decides nothing
                 wrong.append(f"{name}: {len(rows)} of {part['sessions']} sessions are here")
             continue
         if "again" in part:
@@ -244,7 +248,7 @@ def measured(cfg, got, all_):
             wrong.append(f"{name}: {odd} times a bot said something else about its hand than it played")
         if "same" in who and any(arm(r, "same")[k] != v for r in rows for k, v in (("chips", 0), ("ways", [0, 0, 0]), ("forks", 0))):
             wrong.append(f"{name}: the file under a second name didn't read exactly 0")
-        if part["kind"] == "attack":
+        if part["kind"] in ("attack", "long"):
             figs[name] = fig(lambda r: arm(r, "both")["ways"][w] - arm(r, "rival")["ways"][w])
             figs[name + " alike"] = all({k: v for k, v in arm(r, "both").items() if k not in ("thinking", "pricing")} == {k: v for k, v in arm(r, "rival").items() if k not in ("thinking", "pricing")} for r in rows)
         elif part["kind"] == "alone":
@@ -316,6 +320,7 @@ def read(cfg, got):
                    "**Somebody who fakes weakness** doesn't sit here. How safe is safe enough is the owner's to say. " + (said_of_him or "His own test isn't read yet."), "",
                    f"**Hidden holes:** nobody has looked for them in this very bot. {cfg['holes']}", "",
                    *([f"**People who bet the least, beside the exam; it decides nothing:** the new bot wins {figs['tiny']} more from them than today's best."] if "tiny" in figs else ["**People who bet the least, beside the exam: not played whole, so not read.** They decide nothing."]), "",
+                   f"**fcpa6 in sessions of 300 hands, beside the exam; it decides nothing:** " + (f"he wins {figs[LONG]} more from the new bot than from today's best{', and the two are one bot to him' if figs[LONG + ' alike'] else ''}. In the exam's own sessions of 20 hands a council has hardly begun to know him." if LONG in figs else "not played whole, so not read."), "",
                    "bb/100 that the new bot wins more than today's best, one standard error after the ±. Each plays its own sessions, and each hand is judged in one chair. The last two columns: the plain chips of the "
                    "same sessions, and the lead over today's bot without its thinking, for which how far today's best stood over that one in its own exam is added.", "",
                    "| Five of | Hands a test | Test 1 | Test 2 | Both | In plain chips, both | Over the bot without thinking |", "| --- " * 7 + "|"]
