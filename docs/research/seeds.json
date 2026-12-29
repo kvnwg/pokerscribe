@@ -1493,6 +1493,14 @@
       "use": "A small look at tables where only some players are weak (docs/research/runs/fresh_eyes/MIXED.md), $0: two lab trainings, 1,320,341 and 1,320,342, the rest held. Its people are the folk's open ones of 1,317,859.",
       "registered_in": "docs/research/runs/fresh_eyes/MIXED.md",
       "date": "2026-12-29"
+    },
+    {
+      "name": "heads-up-page",
+      "milestone": "later",
+      "seeds": [1320391, 1320400],
+      "use": "A page on which the owner plays heads-up against a bot of ours, $0 (docs/research/runs/heads_up_page/README.md): the training of a heads-up file of 100 big blinds, 200 card groups, 1,320,391; the cards that wait on the page 1,320,392; what the file wins from simple players and what it loses to LBR 1,320,393; practice, never counted, 1,320,394; the rest held. Registered before any of them is used.",
+      "registered_in": "docs/research/runs/heads_up_page/README.md",
+      "date": "2026-12-29"
     }
   ]
 }
