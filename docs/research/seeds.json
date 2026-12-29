@@ -1485,6 +1485,14 @@
       "use": "A council that is braver against players whose accounts are full (docs/research/runs/council/bold/README.md), $0: the first look's cards 1,320,261 (folk), 262 (gut), 263 (formula), 264 (amateur), 265 (learned); strikes 1,320,266 to 275; the confirming test 1,320,276 to 290; practice that never counts 1,320,291 to 300. Its tables of the first look are the tuning players of 1,316,671 and the open people of 1,317,849.",
       "registered_in": "docs/research/runs/council/bold/README.md",
       "date": "2026-12-29"
+    },
+    {
+      "name": "braver-exam",
+      "milestone": "later",
+      "seeds": [1320481, 1320540],
+      "use": "THE EXAM OF OUR BEST BOT WITH A BRAVER COUNCIL, judging (docs/research/runs/exam/braver/PLAN.md, one rented job, prepared and not launched): 1,320,481 to 1,320,520 the deals, one seed for each part in the order of its kit, what is left of them held; 1,320,521 to 1,320,540 practice and the proof of the ruler, never counted. Its weak players are 1,316,738 (test 1) and 1,316,739 (test 2) of the range exam-judging, the next free ones, on whom no exam has judged. Nobody opens them before. The row beside the exam meets the folk's open people of 1,317,857 again.",
+      "registered_in": "docs/research/runs/exam/braver/PLAN.md",
+      "date": "2026-12-29"
     }
   ]
 }
