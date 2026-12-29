@@ -1,6 +1,6 @@
 # The prices of the braver councils: the second rented job
 
-**Status: ready to launch, not launched (29 December 2026).** An idea test: it adopts nothing, changes no gate, and doesn't say how safe is safe enough. That is the owner's.
+**Status: NOT ready: being rebuilt with other forms (29 December 2026, 23:05 UTC). Do not launch the commit below.** An idea test: it adopts nothing, changes no gate, and doesn't say how safe is safe enough. That is the owner's.
 
 **Like you're five.** The first job showed that our robot wins more from weak players if it dares more, and that a clever cheat then wins more too. Daring has a price tag: the robot only dares when it has already won enough. This job tries higher price tags, looks at how a cheat does against the robot that learns while it plays, and looks longer at one robot of ours sitting alone among strangers, because that is what a real cheat would meet.
 
