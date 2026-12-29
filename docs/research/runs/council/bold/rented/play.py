@@ -130,11 +130,11 @@ def a_piece(x, each):
             unpack(n, at)           # the notes that this strike is dealt against
     before = {os.path.join(d, f) for d, _, fs in os.walk(at) for f in fs}
     file = os.path.join(os.environ["NAMES"], os.environ["FILE_NAME"])
-    steps = [s.format(**choice) if choice else s for s in x["steps"]]
+    steps = [y for s in x["steps"] if (y := with_notes(s.format(**choice) if choice else s, at, int(x["env"].get("FIRST", 0))))]
     env = {**os.environ, **x["env"]}
     if x["script"] == "safety":
         env.update(OUT=at, T=str(each), FILE=file + ".bps", TABLES=file + ".cards", BIN=os.path.join(ROOT, "engine/target/release"))
-        cmd = ["bash", os.path.join(SAFETY, "run.sh"), *steps]
+        cmd = ["bash", os.path.join(SAFETY, "run.sh"), *steps] if steps else ["true"]
     else:
         os.symlink(os.path.join(ROOT, "engine/target/release/examples"), os.path.join(at, "bin"))
         env.update(THREADS=str(each), FILE=f"{file}.bps?tables={file}.cards&read={READ}&map=1")
@@ -144,7 +144,8 @@ def a_piece(x, each):
         _, status, used = os.wait4(child.pid, 0)
         child.returncode = os.waitstatus_to_exitcode(status)
     made = sorted(f for d, _, fs in os.walk(at) for n in fs if (f := os.path.join(d, n)) not in before and not os.path.islink(f) and os.path.dirname(f) != at and "/bin/" not in f)
-    whole(x, at, made, child.returncode)
+    if steps:
+        whole(x, at, made, child.returncode)
     os.makedirs(out("rows"), exist_ok=True)
     with tarfile.open(archive(x["name"]) + ".part", "w:xz") as tar:
         for f in made:
@@ -152,6 +153,16 @@ def a_piece(x, each):
     os.replace(archive(x["name"]) + ".part", archive(x["name"]))
     shutil.rmtree(at)
     return used
+
+
+def with_notes(step, at, first):
+    """The strike with as many sessions of notes as there are: in some, the councils never open, and then a way to look weak has fewer than were asked for. None: not one of them is there."""
+    if not step.startswith("strike:"):
+        return step
+    head, count = step.rsplit(":", 1)
+    with open(os.path.join(at, "notes", step.split(":")[1] + ".slots"), encoding="utf-8") as f:
+        count = min(int(count), sum(1 for y in f if y.strip()) - first)
+    return f"{head}:{count}" if count > 0 else None
 
 
 def whole(x, at, made, code):

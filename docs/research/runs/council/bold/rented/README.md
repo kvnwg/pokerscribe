@@ -53,7 +53,7 @@ python3 $R/fielded/read.py $A/together $A/less-agreed-7.5.txt; python3 $R/fielde
 - **One queue of small pieces,** 16 workers with 4 cores each. Every piece is one call of the two workers' own scripts in a folder of its own, with their forms, seeds and rules. Nothing of theirs was changed.
 - **A finished piece goes to the bucket at once.** After a stop only what is missing is played. A piece that fails is played once more at the end.
 - **The order:** a first piece of each table, so that what can't be played shows early; then the safety, then the forms, last the credits. If the clock runs out, whole pieces count: the credits are cut first, then the last sessions of the forms.
-- **The strikes choose for themselves,** by the safety plan's rule: the best of the six new strikes in the search is priced on fresh deals. Which one it was lies in the rows and not on the page.
+- **The strikes choose for themselves,** by the safety plan's rule: the best of the six new strikes in the search is priced on fresh deals. Which one it was lies in the rows and not on the page. (On the lab file it was `trap-half`.) If the councils never open in some sessions, a way to look weak has fewer sessions of notes, and only those are struck, as in the lab (`stabs:6` had 6 of 8 there).
 
 ## The time
 

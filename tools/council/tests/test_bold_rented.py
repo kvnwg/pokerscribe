@@ -73,3 +73,11 @@ def test_an_archive_holds_only_what_the_piece_made(play, tmp_path):
     play.a_piece(play.safety("pay-c", "three", needs=["pay-a"], env={"TOY": "c"}), 4)
     with tarfile.open(tmp_path / "out" / "rows" / "pay-c.tar.xz") as tar:
         assert tar.getnames() == ["pay/c.csv"]
+
+
+def test_a_strike_plays_only_the_notes_that_are_there(play, tmp_path):
+    (tmp_path / "notes").mkdir()
+    (tmp_path / "notes" / "stabs6.slots").write_text("0 3 10\n1 5 5\n2 8 5\n")
+    step = "strike:stabs6:agreed:trap6:1320362:100:2"
+    assert [play.with_notes(step, str(tmp_path), k) for k in (0, 2, 4)] == [step, step[:-1] + "1", None]
+    assert play.with_notes("pay:1320364:100 --first 0", str(tmp_path), 0) == "pay:1320364:100 --first 0"
