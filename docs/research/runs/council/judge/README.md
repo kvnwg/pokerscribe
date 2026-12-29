@@ -1,6 +1,6 @@
 # A learned judge for the council ($0)
 
-**Status, 29 December 2026, 20:31 UTC: neither of the two planned judges beats the plain average of the four kinds, so neither goes on to step 5.** One look after the fact still runs (all 27 numbers set directly by what the moves win). Nothing here adopts anything. Our best bot plays on as it is.
+**Status, 29 December 2026, 20:36 UTC: closed. No judge beats the plain average of the four kinds, so there is no step 5.** Nothing here adopts anything. Our best bot plays on as it is.
 
 **Like you're five.** Our robot asks four advisers what a move would win. Today it only moves if all four say yes. A braver robot takes their average. The average is right when the advisers know people like this one, and wrong when they don't. So we write down thousands of times what each adviser said and what was really true. From that we learn how far to believe them.
 
@@ -36,9 +36,27 @@ The errors are over sessions at these seven tables. They don't say how another k
 | Surprise a move over the whole table, bits | 0.21 | 0.09 | -0.03 | 0.11 | 0.04 | 0.04 | 0.10 |
 
 1. **How far the opinions can be trusted differs seven times from table to table, and surprise doesn't tell us at which table we sit.** Within a table, the promise holds as well when the kinds are surprised as when they aren't. Between tables it even points the wrong way: at G the kinds are the most surprised, and their promise holds best. So the number that a judge would need most, it doesn't have.
-2. **There was little to win.** Fitted on all seven tables and counted on the very same data, `knobs` wins only 1.3 ± 0.4 more than the average. A judge fitted for each table alone, which nobody could have, wins 12.9 ± 0.8 more on its own data, and that figure is flattered.
+2. **What is learned at some tables is wrong at others.** `knobs`, fitted on all seven and counted on the very same data, wins only 1.3 ± 0.4 more than the average, and 5.4 ± 0.6 less where its table was left out.
 3. **A promise that is too big can still name the right move** (my reading, not a test of its own). The average's choices promise 3 to 6 big blinds and bring 0.5 to 4, but they bring something at every table. Believing them less changes what we expect, and seldom which move is best.
 4. **`regression` partly fails by its own making:** it is 12.3 ± 0.8 behind the average even on its own data. It learns to foretell small gains well, and the chips are in the big pots.
+
+### One look after the fact (planned after the two judges had failed)
+
+Because `regression` failed partly by its own making, I tried once more: all 27 numbers and the margin, starting from the average's rule and set directly by what the moves win (`why.py DIR all`). It was never meant to go on to step 5.
+
+| bb/100 less the average | G | T | D | R | formula | amateur | learned | Together |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Its table left out | +6.7 | +13.0 | -7.2 | -20.3 | -20.4 | -4.5 | +5.5 | **-3.9 ± 0.8** |
+| On its own data (flattered) | +21.0 | +15.8 | +4.0 | +20.0 | +1.9 | +0.4 | +6.7 | +10.0 ± 0.8 |
+
+**So the 27 numbers can learn these seven kinds of player, but that doesn't carry over to the next one:** at a table left out it wins at three and loses at four. That is three judges tried, and over the seven tables left out none is above the average.
+
+### What this does not say
+
+- **A larger judge, or one that hears something else, wasn't tried.** What was missing is a sign of which table we sit at. The kinds' surprise isn't one. A sign that could be tried next: what the council's own moves promised this player so far against what they brought. That is an idea, nothing measured.
+- **`gut` and `folk` were not played and not looked at**, so they are as blind as before. The test's cards (1,320,316 to 320) and the second round's (309 to 315, 1,320,322) are unused.
+- **The second block of data was stopped** at 20:36 UTC after one of its 14 parts, which nobody read. The planned judges miss their bar by 8 and 22 errors, and more sessions at the same seven tables can't show an eighth kind of player.
+- **The packed logs aren't kept.** `run.sh data 0 80` plays them again from the seeds, after the lab file's 70 minutes of training. The printed results are in `results/`.
 
 ## The plan, written before the first counted hand
 

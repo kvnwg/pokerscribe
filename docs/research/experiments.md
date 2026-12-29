@@ -13672,6 +13672,15 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **By itself the file is better** (+1.25 ± 0.12 in the fifth exam). But the thinking adds 2.65 ± 0.12 to it among strangers and 3.44 ± 0.12 to `five`: less on the flop (0.22 against 0.54), on the turn (1.00 against 1.30), and perhaps on the river (1.42 against 1.60).
 - **So a file's lead without thinking is no forecast of the whole bot's.** The file, its exam, its check for holes and this exam cost about $33. From now on a small free pair has to win with the thinking on before a full-size training is proposed.
 
+## 29 December 2026: a learned judge for the council: no better than the plain average
+
+`docs/research/runs/council/judge/README.md`, $0, lab file of 70 minutes. Can the council learn from decisions with a known price how far its four kinds of model can be trusted? 560 sessions at seven kinds of table, each without the related kind of model. Every rule's choice counted with its true worth, each judge fitted without the table it is counted at. bb/100 over the plain file:
+
+- all agree +21.2 ± 1.0, the average +49.5 ± 1.8, the average with extra bluffs only if all agree +49.4 ± 1.8;
+- a judge of a few knobs +44.1 ± 1.8 (5.4 ± 0.6 behind the average), a regression on 27 numbers +29.3 ± 1.5 (20.2 ± 0.9 behind), and one look after the fact 3.9 ± 0.8 behind.
+
+**No judge goes on to a test.** A big blind that the average promises is worth 0.95 at one table and 0.13 at another, and how surprised the models are by a player doesn't tell which. `gut` and `folk` weren't touched. The engine's words `log=on` and `judge=FILE` stay, off unless asked for.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
