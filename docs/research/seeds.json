@@ -1485,6 +1485,14 @@
       "use": "A council that is braver against players whose accounts are full (docs/research/runs/council/bold/README.md), $0: the first look's cards 1,320,261 (folk), 262 (gut), 263 (formula), 264 (amateur), 265 (learned); strikes 1,320,266 to 275; the confirming test 1,320,276 to 290; practice that never counts 1,320,291 to 300. Its tables of the first look are the tuning players of 1,316,671 and the open people of 1,317,849.",
       "registered_in": "docs/research/runs/council/bold/README.md",
       "date": "2026-12-29"
+    },
+    {
+      "name": "fresh-eyes",
+      "milestone": "later",
+      "seeds": [1320341, 1320360],
+      "use": "A small look at tables where only some players are weak (docs/research/runs/fresh_eyes/MIXED.md), $0: two lab trainings, 1,320,341 and 1,320,342, the rest held. Its people are the folk's open ones of 1,317,859.",
+      "registered_in": "docs/research/runs/fresh_eyes/MIXED.md",
+      "date": "2026-12-29"
     }
   ]
 }
