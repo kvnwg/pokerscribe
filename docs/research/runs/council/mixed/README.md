@@ -13,7 +13,7 @@
 
 ## Step 1: how much is there?
 
-**Files** (`files.sh`, lab, 4 cores, $0). Ours: the tree of today's best file (`five` in `../../shared_tree/trees.txt`), 60 card groups, one hour of the fast trainer, seed 1,320,561. The stranger: the tree before it (`mwi`), 60 other card groups (seed 1,317,628), 35 minutes, seed 1,320,562. No weak seats in either training.
+**Files** (`files.sh`, lab, 4 cores, $0). Ours: the tree of today's best file (`five` in `../../shared_tree/trees.txt`), 60 card groups, one hour of the fast trainer, seed 1,320,561. The stranger: the bet sizes of the tree before it (`mwi-s`), 60 other card groups (seed 1,317,628), 35 minutes, seed 1,320,562. (Changed at 21:25 UTC, before any hand: `mwi` itself needs 17 GB in one piece and this container has 15, so the stranger has the form of the same bet sizes in which lines that reach the flop alike share one copy.) No weak seats in either training.
 
 **Tables of `room`** with `--weak N --strong STRANGER`: 300 hands a session, N weak ones and 5 - N copies of the stranger, the weak ones move on by a chair every session. Every changed move is priced by 60 play-outs against the very players at the table, the chips stand beside it. Weak ones: the folk's open people (1,317,859 from session 100,000 on), and formula, amateur, learned and gut (1,316,671 from session 120,000 on). The kind of model that comes from the same workshop as the players is left out, as on the bold council's page. Cards: 1,320,565 to 569, by kind.
 

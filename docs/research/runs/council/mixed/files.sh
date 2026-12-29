@@ -15,5 +15,5 @@ train() { # name, tree, card groups, seed, rounds expected, seconds
 mkdir -p "$W/bin"; for x in abstraction-build examples/practise; do [ -x "$W/bin/${x##*/}" ] || cp "$B/$x" "$W/bin/"; done
 cards k60 60 1; cards k60s 60 1317628
 train ours five k60 1320561 "${OURS_ROUNDS:-30000000}" 3600
-train stranger mwi k60s 1320562 "${THEIR_ROUNDS:-18000000}" 2100
+train stranger mwi-s k60s 1320562 "${THEIR_ROUNDS:-18000000}" 2100
 log "both there"
