@@ -451,6 +451,10 @@ fn lbr6_with_counts(args: &[String]) -> ExitCode {
         if let Some(r) = search::agents::nearer_reader(spec) {
             return Some(r.map(|(nearer, _)| lbr6::Opponent::new(spec, nearer)));
         }
+        // A file for each depth of the stacks.
+        if let Some(r) = search::agents::depth_reader(spec) {
+            return Some(r.map(|(depth, _)| lbr6::Opponent::new(spec, depth)));
+        }
         // Our file with learned answers to foreign raises before the flop.
         if let Some(r) = search::agents::patched_reader(spec) {
             return Some(r.map(|(patched, _)| lbr6::Opponent::new(spec, patched)));

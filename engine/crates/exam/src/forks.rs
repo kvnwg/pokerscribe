@@ -31,7 +31,7 @@ use std::cell::RefCell;
 use std::sync::Arc;
 use std::time::Instant;
 
-use arena::{all_in_equity, mix, Agent, Player, View, DEFAULT_MAX_RUNOUTS};
+use arena::{all_in_equity, mix, Agent, Player, Stacks, View, DEFAULT_MAX_RUNOUTS};
 use lbr::{card_mask, combo_cards, combo_index, ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use lbr6::{Lbr6, Lbr6Config, StreetPolicy};
 use nlhe::{Action, Card, Chips, Config, EvalRanker, Move, Rng, State, Street, MAX_PLAYERS};
@@ -253,6 +253,8 @@ pub struct Job {
     pub seed: u64,
     /// Hands for each table number.
     pub hands: u64,
+    /// What everybody sits down with in every hand. [`Stacks::Equal`]: 100 big blinds, as in the exam (others: `docs/research/runs/stack_sizes/README.md`).
+    pub stacks: Stacks,
     /// Pairs of play-outs for each fork and way.
     pub pairs: usize,
     /// The ways of averaging that are worked out. The others read 0.
@@ -676,8 +678,8 @@ impl Job {
             .collect();
         let mut out = Row { number, hands: self.hands, file: 0.0, arms: vec![Sums::default(); self.arms.len()], each: vec![vec![]; self.arms.len()], forks: vec![vec![]; self.arms.len()] };
         for deal in number * self.hands..(number + 1) * self.hands {
-            let config = Config::new(&[10_000; OTHERS + 1], 50, 100, 0, deal as usize % (OTHERS + 1)).expect("a table");
             let own = mix(mix(self.seed, 0x666f_726b), deal);
+            let config = Config::new(&self.stacks.of(10_000, OTHERS + 1, own), 50, 100, 0, deal as usize % (OTHERS + 1)).map_err(|e| e.to_string())?;
             table.kept.borrow_mut().clear();
             let start = State::from_seed(&config, own);
             let remember = |s: &usize| matches!(self.five, Five::People(_)) && !self.measured(*s);

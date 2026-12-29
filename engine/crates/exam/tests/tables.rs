@@ -163,3 +163,13 @@ fn an_unknown_seed_makes_no_table() {
     let names: Vec<String> = table(Kind::Amateur, 1_316_603, 4).unwrap().iter().map(Agent::name).map(String::from).collect();
     assert_eq!(names[2], "amateur:1316603/4#2");
 }
+
+#[test]
+fn a_command_says_what_everybody_sits_down_with() {
+    use arena::Stacks;
+    use exam::tables::stacks;
+    assert_eq!(stacks(None), Ok(Stacks::Equal));
+    assert_eq!(stacks(Some("50")), Ok(Stacks::Seats(vec![5_000; 6])));
+    assert_eq!(stacks(Some("drawn:20,100")), Ok(Stacks::Drawn(vec![2_000, 10_000])));
+    assert!(stacks(Some("deep")).is_err());
+}

@@ -4,7 +4,7 @@
 use std::collections::HashMap;
 use std::sync::Mutex;
 
-use arena::{bots, play_sessions, simbots, Agent, Player, SessionConfig, View};
+use arena::{bots, play_sessions, simbots, Agent, Player, SessionConfig, Stacks, View};
 use nlhe::Action;
 
 /// Counts each player's voluntary calls and raises; plays by the count of the seat it faces.
@@ -109,4 +109,26 @@ fn sessions_agree_with_the_match() {
     let var = x.iter().map(|v| (v - mean).powi(2)).sum::<f64>() / (x.len() - 1) as f64;
     let se = (var / x.len() as f64).sqrt();
     assert!((mean + 1_389.0).abs() < 2.5 * se.hypot(38.0), "{mean} ± {se}");
+}
+
+/// Six seats of 100 blinds are the usual table to the last digit, and stacks drawn for each hand come from the list, are the same for every arm, and move
+/// round the players.
+#[test]
+fn everybody_can_sit_down_with_another_stack() {
+    let arms = [bots::builtin("call").unwrap(), Agent::of("notes", Notes::default())];
+    let of = |stacks| SessionConfig { stacks, ..config(4) };
+    let usual = play_sessions(&config(4), &arms, &table, &|_| {}).unwrap();
+    assert_eq!(play_sessions(&of(Stacks::Seats(vec![10_000; 6])), &arms, &table, &|_| {}).unwrap(), usual);
+    let short = play_sessions(&of(Stacks::Seats(vec![2_000; 6])), &arms, &table, &|x| assert!(x.hand.payouts.iter().all(|&p| p >= -2_000))).unwrap();
+    assert_ne!(short, usual);
+    let sat: Mutex<HashMap<(u64, u64), Vec<Vec<u32>>>> = Mutex::default();
+    let list = vec![2_000, 5_000, 25_000];
+    play_sessions(&of(Stacks::Drawn(list.clone())), &arms, &table, &|x| {
+        sat.lock().unwrap().entry((x.session, x.number)).or_default().push(x.hand.state.starting_stacks().to_vec());
+    })
+    .unwrap();
+    let sat = sat.into_inner().unwrap();
+    assert!(sat.values().all(|arms| arms.len() == 2 && arms[0] == arms[1] && arms[0].iter().all(|s| list.contains(s))));
+    let all: Vec<u32> = sat.values().flat_map(|arms| arms[0].clone()).collect();
+    assert!(list.iter().all(|s| (all.iter().filter(|x| *x == s).count() as f64 / all.len() as f64 - 1.0 / 3.0).abs() < 0.07));
 }

@@ -57,6 +57,7 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
         .or_else(|| over_agent(name, ante))
         .or_else(|| borrow_agent(name, ante))
         .or_else(|| nearer_agent(name, ante))
+        .or_else(|| depth_agent(name, ante))
         .or_else(|| patched_agent(name, ante))
         .or_else(|| yardstick_agent(name, ante))
     {
@@ -160,6 +161,9 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
     }
     if let Some(nearer) = nearer_reader(name) {
         return nearer.map(|(nearer, ante)| opened(nearer, ante));
+    }
+    if let Some(depth) = depth_reader(name) {
+        return depth.map(|(depth, ante)| opened(depth, ante));
     }
     if let Some(yardstick) = yardstick_reader(name) {
         return yardstick.map(|(yardstick, ante)| opened(yardstick, ante));
@@ -357,6 +361,34 @@ pub fn nearer_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
         let (nearer, trained) = r?;
         check_ante(name, trained, ante)?;
         Ok(shared_agent(name, nearer, true))
+    })
+}
+
+/// The agent a name `depth:50+100+200@NAME|NAME|NAME` asks for ([`crate::depth`]), and the ante its files were trained with. `None` for any other name.
+pub fn depth_reader(name: &str) -> Option<Result<(Arc<crate::depth::Depths>, Chips), String>> {
+    let rest = name.strip_prefix(crate::depth::PREFIX)?;
+    let open = || {
+        let mut files = Vec::new();
+        let mut antes = Vec::new();
+        for (depth, name) in crate::depth::split(rest)? {
+            let one = strategy(name)?;
+            antes.push(one.ante);
+            files.push((depth, one.strategy));
+        }
+        if antes.iter().any(|a| *a != antes[0]) {
+            return Err("they were trained with different antes".into());
+        }
+        Ok((Arc::new(crate::depth::Depths::new(files)), antes[0]))
+    };
+    Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// [`depth_reader`]'s agent at the table, at this ante. Its files may think, so it isn't asked what it would do elsewhere.
+pub fn depth_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    depth_reader(name).map(|r| {
+        let (depth, trained) = r?;
+        check_ante(name, trained, ante)?;
+        Ok(shared_agent(name, depth, false))
     })
 }
 

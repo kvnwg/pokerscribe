@@ -275,6 +275,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         players: 1_316_601,
         seed: 1_318_966,
         hands: 50,
+        stacks: arena::Stacks::Equal,
         pairs: 20,
         ways: Hands::WAYS.to_vec(),
         whole_from: 0.0,
@@ -314,6 +315,19 @@ fn a_bot_that_changes_nothing_reads_zero() {
         let s = row.arms[0];
         assert!(s.decisions > 0);
         assert_eq!((s.chips, s.ways, s.forks), (0.0, [0.0; 3], 0));
+    }
+}
+
+/// The same count where nobody has 100 big blinds, and where every seat has its own stack.
+#[test]
+fn at_other_stacks_the_forks_give_what_the_chips_give() {
+    let list = arena::Stacks::Drawn(vec![1_000, 3_000, 10_000, 25_000]);
+    for stacks in [arena::Stacks::Seats(vec![2_000; 6]), list] {
+        let of = |bot, five| Job { stacks: stacks.clone(), ..job(vec![arm(bot)], five, false) };
+        agrees(&of(OTHER, Five::Strong(Arc::new(PLAIN))), 400);
+        let same = of(PLAIN, Five::Weak(Kind::Formula)).row(0).unwrap().arms[0];
+        assert!(same.decisions > 0);
+        assert_eq!((same.chips, same.ways, same.forks), (0.0, [0.0; 3], 0));
     }
 }
 
