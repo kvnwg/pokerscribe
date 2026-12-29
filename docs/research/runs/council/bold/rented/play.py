@@ -87,7 +87,7 @@ def queue():
 
 # In miniature: one piece of every kind, two where the next sessions are joined to the first
 TRIED = """weak-small1 weak-gives6 forms-formula-00 forms-folk-00 search-file-00 search-small1-00 search-wide-file-00 search-wide-small1-00 more-gives6-00 price-6-file-00 price-agreed-small1-00
-price-plain-gives6-00 pay-five-000 pay-five-001 pay-formula live-file-0.5-00 live-bold-0.5-00 live-v2-1-00 live-bold-0.5-amateur-00 lone-agreed-formula-0 credit-formula-00 credit-folk-00""".split()
+price-plain-gives6-00 pay-five-000 pay-five-001 pay-formula live-file-0.5-00 live-file-0.5-amateur-00 live-bold-0.5-00 live-v2-1-00 live-bold-0.5-amateur-00 lone-agreed-formula-0 credit-formula-00 credit-folk-00""".split()
 
 
 # Core minutes (README.md, "The time"): eight sessions at a table with nine forms, the notes of one way to look weak, a deal from six seats for one attacker, or a session

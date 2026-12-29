@@ -1,6 +1,6 @@
 # The braver council on the real file: one rented job
 
-**Status: STATUS_LINE** Nothing here adopts anything, changes a gate, or says how safe is safe enough.
+**Status: 29 December 2026, 20:35 UTC: ready to launch, not launched.** An idea test inside the standing limits ($5 and three hours). Nothing here adopts anything, changes a gate, or says how safe is safe enough.
 
 **Like you're five.** Two helpers are testing whether our robot may dare more against weak players: does it win, and can a clever cheat use it? They play with a small practice copy of the robot on slow computers. This job asks the same two questions with the real robot on one big rented computer, for about two hours. It also asks a third one: does it help if every stranger gets more trust at the start?
 
@@ -90,4 +90,11 @@ Reckoned from the first look on this very file (eight sessions, nine forms, 60 p
 
 ## Tried here in miniature
 
-TRIED_HERE
+29 December 2026, 19:46 to 20:33 UTC, 4 cores, $0, by `lab.py try`: the kit's own steps, with a lab file of `five`'s tree (60 card groups, seven minutes of training) and practice seeds. The notes and the strikes at one of ours alone have only one seed each in the safety worker's script, so those cards were dealt here too, to a file that nobody reads.
+
+- **23 pieces, one or two of every kind, and all came out whole.** The programs were built from nothing in 3 minutes.
+- **A stop:** a trial that was ended in the middle went on with what was missing. Then three finished strikes were taken away: only those were played again, and they came back the same to the last digit.
+- **The rows go into both workers' readers** (`strikes`, `lone`, `live`, `paper.py plan`, the forms and the three credit tables). The figures of so few hands say nothing and aren't shown.
+- **The plain file did exactly the same beside the six forms and beside the credits,** so the two parts may be compared.
+- **Tests:** `tools/council/tests/test_bold_rented.py`, with toy scripts: a failure comes twice and stops nothing else, nothing is played twice, only notes that are there are struck.
+- **Not seen yet:** the real file and the big machine with this queue. Its times are reckoned. The last exam ran on that machine by a queue of the same kind.
