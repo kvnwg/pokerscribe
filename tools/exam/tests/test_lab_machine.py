@@ -261,6 +261,26 @@ def test_a_file_without_a_digest_waits_for_it(lab, tmp_path, monkeypatch):
         lab.digest("small", str(tmp_path / "copy"))
 
 
+def test_a_file_of_the_plan_goes_beside_its_run_once(lab, tmp_path, monkeypatch):
+    """With a gcloud of our own, whose bucket is a folder."""
+    (tmp_path / "bin").mkdir()
+    (tmp_path / "bin" / "gcloud").write_text('#!/bin/bash\nset -e\nto="$FAKE/${@: -1}"; to=${to//gs:\\/\\//}\ncase "$2" in ls) [ -f "$to" ];; cp) mkdir -p "$(dirname "$to")"; cp "${@: -2:1}" "$to";; esac\n')
+    (tmp_path / "bin" / "gcloud").chmod(0o755)
+    monkeypatch.setenv("PATH", f"{tmp_path / 'bin'}:{os.environ['PATH']}")
+    monkeypatch.setenv("FAKE", str(tmp_path / "bucket"))
+    lab.change(**{"its own files": {"mend": {"run": "one-tree-1", "file": "big.patch", "bytes": 5, "sha256": hashlib.sha256(b"small").hexdigest(), "cards": "k200"}}})
+    (tmp_path / "copy").write_text("smell")
+    with pytest.raises(SystemExit, match="isn't the plan's mend. Nothing is sent"):
+        lab.put("mend", str(tmp_path / "copy"), lab.conf)
+    assert not (tmp_path / "bucket").exists()
+    (tmp_path / "copy").write_text("small")
+    said = lab.put("mend", str(tmp_path / "copy"), lab.conf)
+    assert said == "big.patch: 5 bytes lie beside the files of one-tree-1"
+    assert (tmp_path / "bucket" / "somebodys-bucket" / "runs" / "one-tree-1" / "artifacts" / "big.patch").read_text() == "small"
+    with pytest.raises(SystemExit, match="there already"):
+        lab.put("mend", str(tmp_path / "copy"), lab.conf)
+
+
 def test_the_page_of_files_is_whole():
     page = json.load(open(os.path.join(HERE, "files.json")))["files"]
     assert all(set(x) == {"about", "run", "file", "bytes", "sha256", "cards"} and re.fullmatch("([0-9a-f]{64})?", x["sha256"]) and x["cards"] in ("k200", "second") for x in page.values())
@@ -284,7 +304,7 @@ def test_the_commands_of_a_job(lab):
     assert blocks and all(x.startswith("cd ~/pokerscribe && ") and x.count("\n") == 1 for x in blocks)
     launch = [x for x in blocks if re.search(r"\blaunch\b(?! --dry-run)", x)]
     assert len(launch) == 1 and launch[0].index("lab.py --job docs/research/runs/lab_machine/dry_run/toy ready && ") < launch[0].index(" launch")
-    assert {m for x in blocks for m in re.findall(r"lab\.py --job \S+ (\w+)", x)} <= {"price", "settings", "ready", "files", "result", "rows", "digest"}
+    assert {m for x in blocks for m in re.findall(r"lab\.py --job \S+ (\w+)", x)} <= {"price", "settings", "ready", "files", "result", "rows", "digest", "put"}
 
 
 def test_the_first_example_is_within_the_limits_and_waits_for_its_file(lab):

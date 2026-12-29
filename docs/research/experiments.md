@@ -13672,6 +13672,44 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **By itself the file is better** (+1.25 ± 0.12 in the fifth exam). But the thinking adds 2.65 ± 0.12 to it among strangers and 3.44 ± 0.12 to `five`: less on the flop (0.22 against 0.54), on the turn (1.00 against 1.30), and perhaps on the river (1.42 against 1.60).
 - **So a file's lead without thinking is no forecast of the whole bot's.** The file, its exam, its check for holes and this exam cost about $33. From now on a small free pair has to win with the thinking on before a full-size training is proposed.
 
+## 29 December 2026: still finer card groups: no ($2.62)
+
+**Page:** `docs/research/runs/shared_tree/finer_still/README.md`. Six sets on a rented 8-core machine, 28 December, 22:17 UTC, to 29 December, 09:09 UTC, $2.62 of $4.00, launched from 2af392593. Read once at 18:21 UTC.
+
+- **Less today's finest groups (1,000 / 550 / 200 on flop, turn and river), 100 million rounds, among strangers:** a finer turn (1,500) +0.24 ± 0.10, finer everywhere (2,000 / 1,500 / 500) +0.37 ± 0.11. About +0.46 was needed for an even chance in an exam of twice the size. **The rule says no to both.**
+- At the exam's weak kinds 0.00 ± 0.12 and +0.19 ± 0.12, at the folk -0.20 ± 0.21 and -0.44 ± 0.22. fcpa6 wins less from both.
+- The step before (200 groups to today's) had brought 0.69 ± 0.09. Each step brings less, and a file's lead shrinks once the bot thinks, so no larger training is planned.
+
+## 29 December 2026: a braver council for full accounts, the first look ($0)
+
+**Page:** `docs/research/runs/council/bold/README.md`. `five` without its mend, 40 sessions of 300 hands at each of five kinds of weak players, seeds 1,320,261 to 1,320,265, every changed move priced against the very players, the related kind of model left out. On the manager's machine, 15:45 to 17:53 UTC.
+
+- **`bold=0.19:1:agreed` less today's council, bb/100:** folk +21.5 ± 5.7, `gut` +22.2 ± 6.7, `formula` +6.7 ± 4.8, `learned` +2.4 ± 2.1, `amateur` +1.0 ± 3.6; over the five +10.8 ± 2.2. V2 of 25 December wins as much (+10.0 ± 2.1).
+- **A look, no proof.** Open: safety, the form with all four kinds of model seated, tables where only some players are weak, and the same with the thinking on.
+
+## 29 December 2026: the rematch with the yardstick: our new bot is ahead in all three questions ($4.01)
+
+**Page:** `docs/research/runs/pluribus_yardstick/again/RESULTS.md`. The whole new bot (`four-flopturn`, council, thinking, guess) against a bot by Pluribus's published recipe on `big-tree`. Launched from c3a168b45, rented on 29 December from 04:59 to 07:39 UTC ($4.01 of $4.50), the slowest table finished on the manager's machine. Read once at 19:49 UTC.
+
+- **Our new bot minus the yardstick, bb/100:** face to face +2.26 ± 0.24 (26 December: -1.40 ± 0.57), among five of the outside bot +5.07 ± 0.46, at the three weak kinds +18.70 ± 1.70. Ahead in all three by the rule.
+- **Beside the real Pluribus, an estimate and no result:** face to face -0.14 ± 1.29, among strong strangers +2.67 ± 1.35, at weak tables +16.30 ± 2.12.
+- This bot tied with today's best in the exam of the same morning, so about the same should hold for our best bot. It wasn't seated here.
+
+## 29 December 2026: fresh eyes: with only some weak players at the table the council keeps a fifth of its win ($0)
+
+**Pages:** `docs/research/runs/fresh_eyes/README.md`, `MIXED.md`. A helper that hadn't worked on the project read it from the outside and played one small look: 300 tables with five weak players (the folk's open people), 400 with two and 400 with one, the others copies of one strange file, small lab files.
+
+- **Today's council less the plain file, bb/100 in chips:** +20.3 ± 2.3 with five weak players, +4.5 ± 1.0 with two, +1.9 ± 0.8 with one. It keeps 0.22 ± 0.05 and 0.09 ± 0.04; by their number it would be 0.40 and 0.20. The likely reason: one strong player who is still in shuts it.
+- Every exam of ours seats five weak players of one kind. A worker of its own now looks for a safe way to act with a strong player in the pot (`claude/mixed-pots-1`).
+- V2 less today's council with five weak ones: +1.4 ± 3.4, less than the +8 to +10 of the older tests. The sealed people decide, once.
+
+## 29 December 2026: the braver council with all four kinds of model seated, the second look ($0)
+
+**Page:** `docs/research/runs/council/bold/README.md`, step 1. The real file `five`, 40 sessions of 300 hands a kind, priced, the first look's cards. Read at 20:21 UTC. It chooses nothing.
+
+- **`bold=0.19:1:agreed` less today's council, bb/100:** `amateur` -0.8 ± 4.4, `formula` +12.9 ± 4.3, `learned` +11.1 ± 4.3, together +7.7 ± 2.5. V2: -2.6 ± 4.6, +10.6 ± 4.7, +10.9 ± 4.6, together +6.3 ± 2.7.
+- The average of the four kinds at today's price, which isn't safe, is 25.6 ± 2.9 ahead. The price of safety is the largest thing left at weak tables.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
