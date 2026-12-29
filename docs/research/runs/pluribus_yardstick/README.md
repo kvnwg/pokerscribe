@@ -1,6 +1,6 @@
 # The yardstick: a bot by Pluribus's published recipe, on our own best file
 
-**28 December 2026:** the yardstick meets our new whole bot in one rented job, `again/PLAN.md` (ready, not launched).
+**29 December 2026: the rematch is read, [`again/RESULTS.md`](again/RESULTS.md).** Our whole new bot is clearly ahead of the yardstick: face to face +2.26 ± 0.24 (on 26 December ours was 1.40 ± 0.57 behind), among strangers +5.07 ± 0.46, at the weak tables +18.70 ± 1.70. Beside the real Pluribus the estimate says about level face to face, more likely ahead among strong strangers, and far ahead at weak tables. Everything below is of 26 and 27 December.
 
 **This is not Pluribus.** The yardstick is our own best file with Pluribus's published recipe of thinking on top. Nobody outside its makers can play against the real one, so what these pages say about it is an estimate with a wide error.
 
