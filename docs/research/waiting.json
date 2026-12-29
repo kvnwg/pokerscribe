@@ -139,11 +139,11 @@
    "name": "bold-council",
    "worth": "big",
    "what": "A memory part that is braver against players whose accounts are full, and learns how far its four advisers can be trusted",
-   "figure": "at the exam's three weak kinds our models would bring 102 bb/100 without any caution, today's council brings 12 (lab file). At single real people braver councils won 8 to 20 more. What stopped them: the price of safety, and the amateurs",
+   "figure": "first look, 29 December: over five kinds of weak players the new word wins 10.8 ± 2.2 bb/100 more than today's council (folk +21.5 ± 5.7, amateur +1.0 ± 3.6), V2 of 25 December as much. Open: safety, all four kinds of model seated, tables where only some are weak, the thinking on",
    "where": "docs/research/runs/council/bold/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "the manager's machine since 29 December, 15:45 UTC (first look); helpers from 18:00 UTC"
+   "who": "four helpers since 29 December, 18:03 and 18:25 UTC (claude/council-judge-1, claude/bold-safety-1, claude/bold-fielded-1, claude/fresh-eyes-1), and the manager's machine from about 20:10 UTC"
   },
   {
    "name": "full-search",
@@ -378,11 +378,10 @@
    "name": "even-finer-cards",
    "worth": "big",
    "what": "Do still finer card groups on the turn, or on every street, win? The first question for the playbook after `four-flopturn`",
-   "figure": "at the lab's equal practice finer groups won 0.69 ± 0.09 among strangers. Six sets on the 8-core machine beside the exam, about 9.6 hours and $2.34, cap $4.00; about 0.46 among strangers is needed for a yes. Since the exam of 29 December a yes alone buys no training: first a small pair has to win with the thinking on",
+   "figure": "No, for both (read once, 29 December, 18:21 UTC): +0.24 ± 0.10 for a finer turn and +0.37 ± 0.11 for finer groups everywhere, among strangers; about 0.46 was needed. $2.62 of $4.00. No larger training is planned",
    "where": "docs/research/runs/shared_tree/finer_still/README.md",
-   "state": "running",
-   "waits_for": [],
-   "who": "the rented 8-core machine since 28 December, 22:17 UTC; its result is fetched as soon as the owner's Mac answers"
+   "state": "done",
+   "waits_for": []
   },
   {
    "name": "cheaper-safety",
@@ -537,11 +536,11 @@
    "name": "rest-on-the-flop-only",
    "worth": "middle",
    "what": "The rule against rare moves rests after a strange bet on the flop only",
-   "figure": "seen in step X's rows afterwards, so not a result: +0.57 ± 0.06 at the three weak kinds and -0.04 ± 0.01 among strangers on the flop, and most of what the rule costs against the learner with strange sizes was there (127 ± 16). A small change of the engine, then fresh cards at both kinds of tables, $0",
+   "figure": "seen in step X's rows afterwards, so not a result: +0.57 ± 0.06 at the three weak kinds and -0.04 ± 0.01 among strangers on the flop, and most of what the rule costs against the learner with strange sizes was there (127 ± 16). A small change of the engine, then fresh cards at both kinds of tables, $0. Looked at on 29 December: at copies of real people it was only +0.16 ± 0.11 on the flop, so the braver council goes first",
    "where": "docs/research/runs/adapting/x/README.md",
    "state": "waiting",
    "waits_for": [],
-   "look_again": "2026-12-29"
+   "look_again": "2027-01-02"
   },
   {
    "name": "tiny-bets",
@@ -680,11 +679,11 @@
    "name": "several-practised-files",
    "worth": "big",
    "what": "Several practised files, the right one chosen during play",
-   "figure": "one practised file inside the council was worth 3.4 ± 1.2 at the same safety, so a choice among several has to win much more than that; four such files nearly doubled a two-player bot's win rate (published)",
+   "figure": "one practised file inside the council was worth 3.4 ± 1.2 at the same safety, so a choice among several has to win much more than that; four such files nearly doubled a two-player bot's win rate (published). Looked at on 29 December: it waits for the learned judge, which could also choose among files",
    "where": "docs/research/runs/audit_2026_12_23/APPENDIX.md, line 463",
    "state": "waiting",
    "waits_for": [],
-   "look_again": "2026-12-29"
+   "look_again": "2026-12-31"
   },
   {
    "name": "learned-reader",

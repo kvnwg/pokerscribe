@@ -1,6 +1,19 @@
 # Would the next full-size file win with even finer card groups? A lab test on a small rented machine
 
-**STATE, 28 December 2026: ready to launch, not launched. Nothing is rented, nothing counted is trained.** The launch is the manager's. This branch has to be on main first, because the launch pulls main.
+**STATE, 29 December 2026, 18:21 UTC: read once, by the rule below, with all six sets whole. ANSWER: NO, for both.** The rented machine was done at 09:09 UTC, for $2.62 of $4.00. It is read only now because the owner's Mac slept until 18:18 UTC.
+
+| Less `flopturn`, after 100 million rounds, bb/100 | `turn15` | `all15` | What the rule asks |
+| --- | ---: | ---: | --- |
+| Among strangers | **+0.24 ± 0.10** | **+0.37 ± 0.11** | About +0.46 |
+| The exam's three weak kinds | 0.00 ± 0.12 | +0.19 ± 0.12 | Not 2 errors behind |
+| Folk | -0.20 ± 0.21 | -0.44 ± 0.22 | Not 2 errors behind |
+| fcpa6 wins more | -0.5 ± 0.6 | -1.5 ± 0.7 | At most 5 |
+| The exam's chance | **0.24** | **0.39** | 0.50 |
+
+- **Finer groups still help among strangers, but each step brings less.** From 200 groups a street to 1,000 / 550 / 200 it was 0.69 ± 0.09, this one brings 0.37 ± 0.11.
+- **At copies of real people the finest file is behind,** two errors, right on the line. After 50 million rounds it was 0.87 ± 0.26 behind, and the second half of its practice brought it +0.84 ± 0.17. So many groups want more practice than this.
+- **What follows: no larger training, and no further test of finer groups,** as long as nothing shows that the whole bot, thinking included, wins with them (`../../exam/thinker/RESULTS_FOUR.md`: a file's lead shrinks once the bot thinks).
+- **Where it lies:** the page as printed is [`results/reading.txt`](results/reading.txt). The raw rows (12 MB, sha256 2b44b8a4c3fd8c39...) are in the owner's folder, not here yet.
 
 **Like you're five.** Our bot puts hands that are alike into one drawer. This morning's new playbook got more drawers, and it plays better for it. Would still more drawers help again? Before we buy a big training for $20 to $35, we try it on a small copy of the bot, on a small rented computer.
 
