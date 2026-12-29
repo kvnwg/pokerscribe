@@ -23,7 +23,12 @@ pub struct Reckoned {
     pub worth: [f64; 2],
     /// How often the pot is ours just as it is: for a bet, that everybody folds to it.
     pub at_once: [f64; 2],
+    /// What each kind alone sees: the gain and its standard error, by the kind's place in the library. 0 where there is no such kind.
+    pub by_kind: [[f64; 2]; KINDS],
 }
+
+/// The most kinds that a council may ask.
+pub const KINDS: usize = 6;
 
 /// A move of a council's that isn't the file's.
 #[derive(Clone, Debug, PartialEq)]
@@ -34,6 +39,9 @@ pub struct Entry {
     pub then: Reckoned,
     /// By others, [`crate::agent::Trial::diary`] times as many.
     pub anew: Reckoned,
+    /// How well each kind foretold everybody still in, in the hands before this one: a logarithm, by the kind's place in the library. Only differences mean
+    /// something.
+    pub told: [f64; KINDS],
 }
 
 thread_local! {
@@ -95,6 +103,7 @@ pub fn reckon(s: &State, others: &Others<'_>, order: &[usize], hand: [Card; 2], 
         }
         let (gain, error) = results.gain(0, 0, 1);
         all.gain += gain;
+        all.by_kind[kind] = [gain, error];
         squares += error * error;
         for slot in 0..2 {
             let line: Vec<i32> = results.best(slot).concat();
@@ -104,5 +113,5 @@ pub fn reckon(s: &State, others: &Others<'_>, order: &[usize], hand: [Card; 2], 
         }
     }
     let n = order.len() as f64;
-    Some(Reckoned { gain: all.gain / n, error: squares.sqrt() / n, worth: all.worth.map(|x| x / n), at_once: all.at_once.map(|x| x / n) })
+    Some(Reckoned { gain: all.gain / n, error: squares.sqrt() / n, worth: all.worth.map(|x| x / n), at_once: all.at_once.map(|x| x / n), by_kind: all.by_kind })
 }

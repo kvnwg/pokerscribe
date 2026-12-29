@@ -1,0 +1,6 @@
+today salt=1&home=seat&pays=0.06&credit=7.5
+V2 salt=1&home=seat&pays=0.19&credit=5&agree=off&bluffs=agree
+bold-agreed salt=1&home=seat&pays=0.06&credit=7.5&bold=0.19:1:agreed
+bold-average salt=1&home=seat&pays=0.06&credit=7.5&bold=0.24:2:average
+bold-fitted salt=1&home=seat&pays=0.06&credit=7.5&bold=0.19:1:agreed&pull=1:1:0.03
+average-0.24 salt=1&home=seat&pays=0.24&credit=7.5&agree=off

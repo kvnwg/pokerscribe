@@ -137,6 +137,13 @@ fn the_fullest_host_pays_once() {
     assert_eq!(cost(&known(&some(&[(1, "rich"), (2, "rich"), (3, "rich"), (4, "rich"), (5, "rich")]))), None);
     // Four hosts and one stranger: twice the price.
     assert!(near(cost(&known(&some(&[(1, "poor"), (2, "poor"), (3, "rich"), (4, "rich")]))), 3, 0.2));
+    // With `copies=2` two councils cost four times the price: 5.0 doesn't cover 4 x (0.06 + 0.1 + 2), 9.0 does.
+    let square = self::council("toy?salt=9&home=seat&pays=0.06&copies=2&guests=0.1:2");
+    assert!(near(square.guests_cost(6, 0, &known(&some(&[(1, "poor"), (2, "poor"), (3, "rich"), (4, "rich")]))), 3, 0.4));
+    assert_eq!(square.guests_cost(6, 0, &known(&some(&[(1, "poor"), (2, "poor"), (3, "poor"), (4, "poor")]))), None);
+    // What `room --sure` writes down is what the gate weighs.
+    assert_eq!(council.sureness(None), 0.0);
+    assert!(council.sureness(Some(&nobody)).abs() < 1e-9 && council.sureness(Some(&rich)) > (0.95f64 / 0.05).ln());
 }
 
 /// A guest is our own file to the council, so whichever kind of model is asked about the others, all guests are the same to it.

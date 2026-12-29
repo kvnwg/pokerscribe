@@ -3,7 +3,7 @@
 //! ```text
 //! room --file 'FILE?tables=DIR&map=1' --arms 'see=truth&hedge=0,salt=1&home=seat&agree=off&margin=0&hedge=0&gate=off'
 //!     --table formula|amateur|learned|loose|gut|folk|G|T|D|R --tables N --seed N [--first K] [--sessions N] [--hands 300]
-//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY]
+//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--sure SURE]
 //! ```
 //!
 //! Like `lab.rs`: the same cards and dice for every arm, the plain file always plays too, and every other move than the
@@ -42,6 +42,9 @@
 //! others are copies of that strategy file. The weak ones move on by a chair from one session to the next. `see=truth` knows the strong ones too: they hold what
 //! their file would and play on by it. The rows then end with the hands that were open beside a guest (`guests=`), and each changed move with the weak players still in, the strong
 //! ones still in, and those of them who haven't acted in the hand yet.
+//!
+//! `--sure` gets a row for each arm, session and tenth of a session: in how many hands it was open, and how often the notes were sure of the strong players and of the weak ones
+//! that they aren't one of us (`docs/research/runs/council/alone/STRONG_TABLES.md`). `--weak 0` seats five strong ones.
 //!
 //! At the end it prints how long a decision took, by arm and by street, as `lab` does.
 //!
@@ -99,6 +102,8 @@ fn open(name: &str) -> Arc<dyn File> {
 
 /// The hands of a session where its three parts begin: before 30 hands, 100, and the rest.
 const PARTS: [u64; 3] = [0, 30, 100];
+/// How sure the notes are that somebody isn't one of us, for `--sure`. The first is the gate.
+const LINES: [f64; 4] = [0.95, 0.99, 0.999, 0.9999];
 /// Others of the same maker.
 const CROWD: u64 = 200;
 /// Of them asked about each player, as many as a council asks of a kind.
@@ -684,6 +689,9 @@ fn main() {
             Agent::new(a.name().to_string(), move || Box::new(Timed(a.player(), Arc::clone(&clock))))
         })
         .collect();
+    // By arm, session and tenth of it, for `--sure`: hands, open ones, big blinds of the priced moves, accounts charged, and of the strong and of the weak players' seats how many
+    // there were and in how many the notes were sure by 95, 99, 99.9 and 99.99% that he isn't one of us.
+    let sures: Mutex<HashMap<(usize, u64, u64), [f64; 14]>> = Mutex::default();
     let config = SessionConfig {
         first: number("first", "0"),
         hands: number("hands", "300") as u32,
@@ -781,7 +789,11 @@ fn main() {
                             let [a, b] = priced.chips.map(|x| x as f64 / pricing as f64 / bb);
                             let [once, homes] = priced.at_once.map(|x| x as f64 / pricing as f64);
                             let pot = diary::at_once(&at, us) as f64 / bb;
-                            diary_lines.push(format!("{line},{pot:.4},{a:.4},{b:.4},{once:.4},{homes:.4},{},{}", of(&told.then), of(&told.anew)));
+                            // By kind, in the order of `kinds=`: how well it foretold them, and what it sees in the move on the deals of the choice, and anew.
+                            let row = |x: Vec<f64>| x.iter().map(|x| format!("{x:.4}")).collect::<Vec<_>>().join(";");
+                            let gains = |x: &diary::Reckoned| row(x.by_kind.iter().map(|x| x[0] / bb).collect());
+                            let kinds = format!("{},{},{}", row(told.told.to_vec()), gains(&told.then), gains(&told.anew));
+                            diary_lines.push(format!("{line},{pot:.4},{a:.4},{b:.4},{once:.4},{homes:.4},{},{},{kinds}", of(&told.then), of(&told.anew)));
                         }
                         lines.push(line);
                     }
@@ -800,6 +812,18 @@ fn main() {
         }
         if !lines.is_empty() {
             changes.lock().expect("no thread has died").append(&mut lines);
+        }
+        if x.arm > 0 && args.contains_key("sure") {
+            let weak = tables.weak(x.session);
+            let mut row = [1.0, count.open as f64, count.priced[part] / bb, count.charged[0] as f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+            for p in (0..6).filter(|&p| p != us) {
+                let from = if weak[x.ids[p] as usize - 1] { 9 } else { 4 };
+                row[from] += 1.0;
+                LINES.iter().enumerate().for_each(|(k, line)| row[from + 1 + k] += (played.sure[p] as f64 >= (line / (1.0 - line)).ln()) as u8 as f64);
+            }
+            let mut sures = sures.lock().expect("no thread has died");
+            let all = sures.entry((x.arm, x.session, x.number as u64 * 10 / config.hands as u64)).or_default();
+            all.iter_mut().zip(row).for_each(|(a, b)| *a += b);
         }
         let mut counts = counts.lock().expect("no thread has died");
         let all = counts.entry((x.session, x.arm)).or_default();
@@ -842,9 +866,20 @@ fn main() {
         }
         std::fs::write(path, &text).expect("the rows are written");
     }
+    if let Some(path) = args.get("sure") {
+        let mut lines: Vec<_> = sures.into_inner().expect("no thread has died").into_iter().collect();
+        lines.sort_by_key(|x| x.0);
+        let mut text: String = all.iter().enumerate().map(|(arm, name)| format!("# {arm} {name}\n")).collect();
+        text += "arm,session,tenth,hands,open,bb,charged,strong,strong_95,strong_99,strong_999,strong_9999,weak,weak_95,weak_99,weak_999,weak_9999\n";
+        for ((arm, session, tenth), x) in lines {
+            let x: Vec<String> = x.iter().enumerate().map(|(k, v)| if k == 2 { format!("{v:.3}") } else { format!("{v}") }).collect();
+            text += &format!("{arm},{session},{tenth},{}\n", x.join(","));
+        }
+        std::fs::write(path, text).expect("the rows are written");
+    }
     // The pot that is ours if everybody folds, and after each move our chips and how often that happens: by the price, by the council, and by the council anew.
     let more = "at_once,won,won_home,fold,fold_home,gain,error,worth,worth_home,told_fold,told_fold_home,\
-                gain_2,error_2,worth_2,worth_home_2,told_fold_2,told_fold_home_2";
+                gain_2,error_2,worth_2,worth_home_2,told_fold_2,told_fold_home_2,kinds_told,kinds_gain,kinds_gain_2";
     for (path, lines, more) in [("moves", changes, "".to_string()), ("diary", written, format!(",{more}"))] {
         let Some(path) = args.get(path) else { continue };
         let mut out = std::io::BufWriter::new(std::fs::File::create(path).expect("the moves are written"));

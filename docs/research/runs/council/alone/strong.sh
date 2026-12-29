@@ -1,0 +1,25 @@
+#!/bin/bash
+# STRONG_TABLES.md: strong.sh WORK SET PART [SESSIONS]. $0, 4 cores. Every block of 20 sessions is a file of its own; the same command goes on where it stopped.
+# PART: a1 five of the first stranger, a2 five of the second, b two weak of five beside the first stranger (the cards of ../mixed step 1), c one weak of five.
+set -uo pipefail
+W=${1:?}; SET=${2:?}; PART=${3:?}; N=${4:-40}; O=$W/strong; mkdir -p "$O"; R="read=never-all-in+near-all-in&map=1"
+F="$W/ours.bps?tables=$W/k60&$R"; S1="$W/stranger.bps?tables=$W/k60s&$R"; S2="$W/stranger2.bps?tables=$W/k40t&$R"
+P="pays=0.06&credit=7.5"; NEW="credit=60&copies=2&counts=now"; AVERAGE="agree=off&bluffs=agree"
+base=("$P" "$P&bold=0.19:1:agreed" "pays=0.06&$NEW" "pays=0.19&$NEW&$AVERAGE" "pays=0.19&$NEW&$AVERAGE&pull=1:1:0.03")
+new=("${base[@]:2}")
+log() { echo "$(date -u +%FT%TZ) $*" >> "$W/log"; }
+play() { # weak ones, stranger, kind:letters:players:cards:from, first session
+  IFS=: read -r kind letters players cards from <<< "$3"; local first=$((from + $4)); local f=$O/$PART-$SET-$kind-$first; [ -s "$f.csv" ] && return
+  local -n words=$SET; local arms; arms=$(printf "salt=1&home=seat${letters:+&kinds=$letters}&%s\n" "${words[@]}" | paste -sd,)
+  "$W/bin/room2" --file "$F" --strong "$2" --weak "$1" --table "$kind" --tables "$players" --seed "$cards" --first "$first" --sessions 20 --hands 300 --price 60 --threads 4 \
+    --arms "$arms" --out "$f.part" --moves "$f.moves.csv" --sure "$f.sure.csv" > "$f.txt" 2>&1 && mv "$f.part" "$f.csv" && log "$(basename "$f"): $(head -1 "$f.txt")" || { log "$f FAILED: $(tail -c 200 "$f.txt")"; exit 1; }
+}
+KINDS=(folk::1317859:1320565:100000 formula:TDR:1316671:1320566:120000 amateur:GTD:1316671:1320567:120000 learned:GR:1316671:1320568:120000 gut::1316671:1320569:120000)
+for ((first = 0; first < N; first += 20)); do
+  case $PART in
+  a1) play 0 "$S1" folk::1317859:1320571:0 $first;;   # nobody weak sits there, so the kind is only a name
+  a2) play 0 "$S2" folk::1317859:1320572:0 $first;;
+  b) for k in "${KINDS[@]}"; do play 2 "$S1" "$k" $first; done;;
+  c) for k in "${KINDS[@]}"; do play 1 "$S1" "$k" $first; done;;
+  esac
+done; log "strong $SET $PART, up to $N sessions"

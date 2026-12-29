@@ -1498,8 +1498,24 @@
       "name": "mixed-pots",
       "milestone": "later",
       "seeds": [1320561, 1320640],
-      "use": "Win the council's part back at tables where only some players are weak (docs/research/runs/council/mixed/README.md), $0: 1,320,561 and 562 the lab trainings, 565 to 569 the cards of step 1 by kind (folk, formula, amateur, learned, gut), 571 to 590 the notes and strikes of the lock, 591 to 620 the test, 621 to 630 repeats, 631 to 640 practice that never counts. Its people are the folk's open ones of 1,317,849 and 1,317,859 from session 100,000 on, and the tuning players of 1,316,671 from session 120,000 on.",
+      "use": "Win the council's part back at tables where only some players are weak (docs/research/runs/council/mixed/README.md), $0: 1,320,561 and 562 the lab trainings, 565 to 569 the cards of step 1 by kind (folk, formula, amateur, learned, gut), 563 and 564 the second stranger's training and card groups, 571 to 590 the strong tables (docs/research/runs/council/alone/STRONG_TABLES.md; the lock they were meant for wasn't built), 591 to 620 the test, 621 to 630 repeats, 631 to 640 practice that never counts. Its people are the folk's open ones of 1,317,849 and 1,317,859 from session 100,000 on, and the tuning players of 1,316,671 from session 120,000 on.",
       "registered_in": "docs/research/runs/council/mixed/README.md",
+      "date": "2026-12-29"
+    },
+    {
+      "name": "bold-fielded",
+      "milestone": "later",
+      "seeds": [1320421, 1320480],
+      "use": "Which braver council wins with all four kinds of model seated (docs/research/runs/council/bold/fielded/PLAN.md), $0: 1,320,421 the training of the lab file; step 1's cards 1,320,422 (formula), 423 (amateur), 424 (learned), 425 (gut), 426 (folk); the repair's cards 1,320,432 to 436 in the same order; looks that choose nothing 1,320,441 to 450; practice that never counts 1,320,471 to 480; the rest held. Its tables are tuning players of 1,316,671 and the open people of 1,317,849, sessions 70,000 and up.",
+      "registered_in": "docs/research/runs/council/bold/fielded/PLAN.md",
+      "date": "2026-12-29"
+    },
+    {
+      "name": "bold-safety",
+      "milestone": "later",
+      "seeds": [1320361, 1320420],
+      "use": "What somebody wins who knows everything and fakes weakness, if the council is braver against full accounts (docs/research/runs/council/bold/safety/README.md), $0, on a lab file: acting weak 1,320,361; the strikes' deals 1,320,362 (the search) and 363 (the prices); the payers' sessions 1,320,364 (five of ours) and 365 (one of ours among weak players); live 1,320,366 (five) and 367 (one); one of ours alone, its table 1,320,368 and the strikes 369; the rest held; practice that never counts 1,320,411 to 420. Weak players: the tuning players of 1,316,671.",
+      "registered_in": "docs/research/runs/council/bold/safety/README.md",
       "date": "2026-12-29"
     }
   ]

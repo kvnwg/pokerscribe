@@ -17,3 +17,5 @@ cards k60 60 1; cards k60s 60 1317628
 train ours five k60 1320561 "${OURS_ROUNDS:-30000000}" 3600
 train stranger mwi-s k60s 1320562 "${THEIR_ROUNDS:-18000000}" 2100
 log "both there"
+# A second stranger for ../alone/STRONG_TABLES.md: other bet sizes than either (tree `third`), 40 card groups.
+[ -n "${SECOND:-}" ] && { cards k40t 40 1320564; train stranger2 third k40t 1320563 "${SECOND_ROUNDS:-25000000}" 1800; log "the second stranger too"; }

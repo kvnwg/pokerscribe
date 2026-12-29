@@ -52,6 +52,8 @@ pub struct Played {
     pub open: bool,
     /// The same, with somebody still in who hadn't paid or wasn't surely unlike us ([`crate::agent::Trial::guests`]).
     pub beside: bool,
+    /// By seat: how sure the notes were before the hand that its player isn't one of us, as the logarithm of the odds ([`crate::agent::Council::sureness`]).
+    pub sure: [f32; SEATS],
     /// How many accounts were charged the council's price, and how many the second file's.
     pub charged: [u8; 2],
     /// What the accounts of the others booked, all together, in big blinds.
