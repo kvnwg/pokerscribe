@@ -77,8 +77,8 @@ def queue():
             live.append(safety(f"live-{who}-{m}-{k:02d}", f"live:{who}:trap6:{m}:{LIVE}:{n} --first {k}", cost=COST["live"] * n))
             live += [safety(f"live-{who}-{m}-{kind}-{k:02d}", f"livebeside:{who}:trap6:{m}:{LIVE_BESIDE}:{n} --first {k}", env={"KINDS": kind}, cost=COST["beside"] * n) for kind in KINDS[:3] if m == "0.5"]
     rounds = 1 if S else 20
-    forms = [tables("forms", kind, k, os.path.join(FIELDED, "forms.txt"), COST[kind] * .9 * 2.5) for k in range(rounds) for kind in KINDS]
-    credit = [tables("credit", kind, k, os.path.join(HERE, "credit.txt"), COST[kind] * .8 * 2.5) for k in range(1 if S else 10) for kind in KINDS]
+    forms = [tables("forms", kind, k, os.path.join(FIELDED, "forms.txt"), COST[kind] * 2.5) for k in range(rounds) for kind in KINDS]
+    credit = [tables("credit", kind, k, os.path.join(HERE, "credit.txt"), COST[kind] * .86 * 2.5) for k in range(1 if S else 4) for kind in KINDS]
     first = weak + [x for x in forms if x["name"].endswith("-00")]          # one piece of each kind at once: what can't be played shows early
     rest = search + more + price + pay + live + lone + forms + credit
     every = first + [x for x in rest if x not in first]
@@ -90,8 +90,9 @@ TRIED = """weak-small1 weak-gives6 forms-formula-00 forms-folk-00 search-file-00
 price-plain-gives6-00 pay-five-000 pay-five-001 pay-formula live-file-0.5-00 live-file-0.5-amateur-00 live-bold-0.5-00 live-v2-1-00 live-bold-0.5-amateur-00 lone-agreed-formula-0 credit-formula-00 credit-folk-00""".split()
 
 
-# Core minutes (README.md, "The time"): eight sessions at a table with nine forms, the notes of one way to look weak, a deal from six seats for one attacker, or a session
-COST = {"formula": 8, "amateur": 8, "learned": 5, "gut": 13, "folk": 16, "weak": 6, "strike": 0.017, "strike-wide": 0.055, "pay": 0.4, "lone": 8, "live": 1, "beside": 1}
+# Core minutes (README.md, "The time"): eight sessions at a table with the six forms, the notes of one way to look weak, a deal from six seats for one attacker, or a session
+COST = {"formula": 9, "amateur": 9, "learned": 6, "gut": 15, "folk": 19, "weak": 6, "strike": 0.017, "strike-wide": 0.055, "pay": 0.4, "lone": 8, "live": 1, "beside": 1}
+RENTED = 1.2        # so many minutes of a rented core for one of ours, when all 64 are busy
 
 
 # --- one piece ----------------------------------------------------------------------------------------------------
@@ -273,8 +274,8 @@ def listed():
         by[part] = n + 1, m + x["cost"]
         total += x["cost"]
     for part, (n, m) in by.items():
-        print(f"{part}: {n} pieces, {m:.0f} core minutes, {m / 64:.1f} minutes of the machine")
-    print(f"together {total:.0f} core minutes, {total / 64:.0f} minutes of 64 cores")
+        print(f"{part}: {n} pieces, {m:.0f} core minutes, {m * RENTED / 64:.1f} minutes of the machine")
+    print(f"together {total:.0f} core minutes, {total * RENTED / 64:.0f} minutes of 64 cores")
 
 
 def gather(from_, to):

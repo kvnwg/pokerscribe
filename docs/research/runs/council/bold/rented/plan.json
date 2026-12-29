@@ -14,7 +14,7 @@
  "page": ["steps.txt", "said-play.txt"],
  "steps": [
   {"name": "build", "about": "The council's programs", "run": "build", "files": [], "expects": 4, "limit": 15, "each machine": true, "if it fails": "stops the job"},
-  {"name": "play", "about": "Every piece: the safety's first, then the six forms, last the credits", "run": "play", "expects": 112, "limit": 155, "starts with": 5, "if it fails": "goes on"}
+  {"name": "play", "about": "Every piece: the safety's first, then the six forms, last the credits", "run": "play", "expects": 136, "limit": 155, "starts with": 5, "if it fails": "goes on"}
  ],
  "here": {
   "files": {"five-small": ["~/lab/lab/five-time.bps", "~/lab/lab/k60"]},

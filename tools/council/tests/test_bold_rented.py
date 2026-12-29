@@ -38,7 +38,7 @@ def test_every_seed_is_a_registered_one_and_no_name_comes_twice(play):
     assert all(1320361 <= s <= 1320410 for s in (play.SEARCH, play.PRICES, play.PAY, play.BESIDE, play.LIVE, play.LIVE_BESIDE))
     credit, forms = ([x for x in play.queue() if x["name"].startswith(p + "-")] for p in ("credit", "forms"))
     same = {(x["env"]["FIRST"], x["env"]["KINDS"]) for x in credit} & {(x["env"]["FIRST"], x["env"]["KINDS"]) for x in forms}
-    assert (len(forms), len(credit), len(same)) == (100, 50, 50)
+    assert (len(forms), len(credit), len(same)) == (100, 20, 20)
 
 
 def test_what_is_there_is_not_played_again_and_a_failure_comes_twice(play, tmp_path, monkeypatch):

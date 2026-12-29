@@ -1,12 +1,12 @@
 # The braver council on the real file: one rented job
 
-**Status: 29 December 2026, 20:35 UTC: ready to launch, not launched.** An idea test inside the standing limits ($5 and three hours). Nothing here adopts anything, changes a gate, or says how safe is safe enough.
+**Status: 29 December 2026, 20:45 UTC: ready to launch, not launched.** An idea test inside the standing limits ($5 and three hours). Nothing here adopts anything, changes a gate, or says how safe is safe enough.
 
-**Like you're five.** Two helpers are testing whether our robot may dare more against weak players: does it win, and can a clever cheat use it? They play with a small practice copy of the robot on slow computers. This job asks the same two questions with the real robot on one big rented computer, for about two hours. It also asks a third one: does it help if every stranger gets more trust at the start?
+**Like you're five.** Two helpers are testing whether our robot may dare more against weak players: does it win, and can a clever cheat use it? They play with a small practice copy of the robot on slow computers. This job asks the same two questions with the real robot on one big rented computer, for about two and a half hours. It also asks a third one: does it help if every stranger gets more trust at the start?
 
 | | |
 | --- | --- |
-| Expected | **about 2 hours and 8 minutes, $3.23** |
+| Expected | **about 2 hours and 32 minutes, $3.83** |
 | Cap | $4.50 (the three hours that a job of this kind may take) |
 | Machine | c4a-highcpu-64, Spot, by the lab kit (`../../../lab_machine/`) |
 | File | `five` in its small form (`one-tree-1`, sha256 `8853ca44...`, 200 card groups) |
@@ -21,14 +21,14 @@
 
 **2. Which form of the council wins as it is really fielded?** The plan and the rule are `../fielded/PLAN.md`'s: six forms, all four kinds of model seated, five kinds of weak players, **400 sessions a kind instead of 200**. A form passes if it is ahead of today's council by 2.5 errors over `formula`, `amateur` and `learned`, and at none of the three does the difference less two errors reach -2 or below. With six forms this is a screen, no test.
 
-**3. What does a larger credit buy?** The candidate with 7.5, 15, 30 and 60 blinds, V2 with 5, 15 and 30, at the same five kinds, on the first 200 sessions' cards of question 2. The smallest credit of each is played there already, so it isn't played twice. **It shows only what more trust wins from weak players.** What it costs against a cheat comes from question 1's plans on paper (`paper.py credit`). A larger credit is worth a next step only if it is ahead of its own smallest one by 2.5 errors over the five kinds, and if the paper says what it costs.
+**3. What does a larger credit buy?** The candidate with 7.5, 15, 30 and 60 blinds, V2 with 5, 15 and 30, at the same five kinds, on the first 80 sessions' cards of question 2 (200 were planned, and the time didn't allow it). The smallest credit of each is played there already, so it isn't played twice. **It shows only what more trust wins from weak players.** What it costs against a cheat comes from question 1's plans on paper (`paper.py credit`). A larger credit is worth a next step only if it is ahead of its own smallest one by 2.5 errors over the five kinds, and if the paper says what it costs. With 80 sessions a kind the error over the five kinds is about 1.5 bb/100 or a little more, reckoned from the first look (2.2 with 40), so a gain below 4 will stay unclear.
 
 ## Launch (the manager, on the owner's Mac)
 
-**The commit is `e64145ea15e81908affd9e9d240f8519407a083d`.** The run is `bold-real`. Everything else stands in the kit's `LAUNCH.md`, with this job's names in it:
+**The commit is `COMMIT_HERE`.** The run is `bold-real`. Everything else stands in the kit's `LAUNCH.md`, with this job's names in it:
 
 ```bash
-cd ~/pokerscribe && git -c gc.auto=0 -c maintenance.auto=false fetch origin claude/bold-rented-1 && git switch --detach e64145ea15e81908affd9e9d240f8519407a083d && git status --short
+cd ~/pokerscribe && git -c gc.auto=0 -c maintenance.auto=false fetch origin claude/bold-rented-1 && git switch --detach COMMIT_HERE && git status --short
 python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/council/bold/rented commands      # steps 2 to 7; step 1 is the line above
 ```
 
@@ -57,22 +57,22 @@ python3 $R/fielded/read.py $A/together $A/less-agreed-7.5.txt; python3 $R/fielde
 
 ## The time
 
-Reckoned from the first look on this very file (eight sessions, nine forms, 60 play-outs: 16 minutes of one core at the folk, 13 at `gut`, 8 at `formula` and `amateur`, 5 at `learned`), from the forms' worker's practice block, and from speed tests of the safety's programs on a lab file here (practice seeds, times only). A rented core is counted as one of ours, as measured in `../../../exam/thinker/rented/`.
+The six forms: from the manager's own looks at this very file (8 sessions of all six forms: 9 core minutes at `amateur` and `formula`, 6 at `learned`, 15 at `gut`, 19 at the folk). The safety's programs: from speed tests on a lab file here (practice seeds, times only). **A rented core is reckoned to need 1.2 minutes for one of ours when all 64 are busy.** The last exam found it as fast as ours, so the job may end sooner.
 
 | Part, in the order of the queue | Size | Core minutes | Of the machine |
 | --- | --- | ---: | ---: |
 | Up, build, down | | | 16 |
-| Notes, the search for a better strike | 9 attackers, 8 sessions of notes, 100 deals (wide-T 50), then the best three after four other ways to look weak | 540 | 8 |
-| The prices | `today` and `agreed` 16 sessions of 300 deals, `average` and `plain` 8 of 200 | 1,410 | 22 |
-| What paying costs | 600 sessions at five files, 100 a kind for one alone | 360 | 6 |
-| Live | 40 sessions for each council, at five councils and as one of ours at three kinds | 760 | 12 |
-| One of ours alone | 8 sessions of 300 deals a kind and way | 380 | 6 |
-| The six forms | 400 sessions at each of five kinds | 2,250 | 35 |
-| The credits | 200 sessions at each of five kinds | 1,000 | 16 |
-| Starts of programs, the last pieces | | | 7 |
-| **Together** | | **6,700** | **128 minutes, $3.23** |
+| Notes, the search for a better strike | 9 attackers, 8 sessions of notes, 100 deals (wide-T 50), then the best three after four other ways to look weak | 540 | 10 |
+| The prices | `today` and `agreed` 16 sessions of 300 deals, `average` and `plain` 8 of 200 | 1,410 | 26 |
+| What paying costs | 600 sessions at five files, 100 a kind for one alone | 360 | 7 |
+| Live | 40 sessions for each council, at five councils and as one of ours at three kinds | 760 | 14 |
+| One of ours alone | 8 sessions of 300 deals a kind and way | 380 | 7 |
+| The six forms | 400 sessions at each of five kinds | 2,900 | 54 |
+| The credits | 80 sessions at each of five kinds | 500 | 10 |
+| Starts of programs, the last pieces | | | 8 |
+| **Together** | | **6,860** | **152 minutes, $3.83** |
 
-**That is more than the hour and a half that was hoped for, and nothing was cut for it,** because it fits under the cap with 40 minutes to spare. The credits come last: whoever doesn't want them ends the job once `forms-folk-19` is whole and saves about 40 cents.
+**That is more than the hour and a half that was hoped for.** The credits were cut from 200 sessions a kind to 80, so that 27 minutes are left under the cap. The first 200 sessions of the forms come before the second 200 and before the credits, so a job that ends early still leaves something readable. Without the credits, ended by hand once `forms-folk-19` is whole, it costs about 25 cents less.
 
 ## What is different from the two plans
 
@@ -93,7 +93,7 @@ Reckoned from the first look on this very file (eight sessions, nine forms, 60 p
 29 December 2026, 19:46 to 20:33 UTC, 4 cores, $0, by `lab.py try`: the kit's own steps, with a lab file of `five`'s tree (60 card groups, seven minutes of training) and practice seeds. The notes and the strikes at one of ours alone have only one seed each in the safety worker's script, so those cards were dealt here too, to a file that nobody reads.
 
 - **23 pieces, one or two of every kind, and all came out whole.** The programs were built from nothing in 3 minutes.
-- **A stop:** a trial that was ended in the middle went on with what was missing. Then three finished strikes were taken away: only those were played again, and they came back the same to the last digit.
+- **A stop:** a trial that was ended in the middle went on with what was missing. Then three finished strikes were taken away: only those were played again, and they came back the same to the last digit. After this trial only the reckoned minutes and the number of the credits' sessions were changed.
 - **The rows go into both workers' readers** (`strikes`, `lone`, `live`, `paper.py plan`, the forms and the three credit tables). The figures of so few hands say nothing and aren't shown.
 - **The plain file did exactly the same beside the six forms and beside the credits,** so the two parts may be compared.
 - **Tests:** `tools/council/tests/test_bold_rented.py`, with toy scripts: a failure comes twice and stops nothing else, nothing is played twice, only notes that are there are struck.
