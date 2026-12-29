@@ -26,11 +26,13 @@ def test_the_queue_can_be_played(play):
     assert len(names) == len(set(names))
     looks = {n for n in names if n.startswith(play.R.LOOKS)}
     assert "notes-small1-fitted-late" in looks and len(looks) == 9
+    ways = {x.split("\t")[0] for x in open(os.path.join(AT, "ways.txt"), encoding="utf-8")}
+    assert all(s.split(":")[2 if s.startswith("strike") else 1] in ways for x in pieces for s in x["steps"] if s.startswith(("strike:", "lone:")))
     assert all(n == "search" or n in names for x in pieces for n in x["needs"])
     forms = [x["env"] for x in pieces if x["name"].startswith("prices-")]
     assert {(e["KINDS"], e["FIRST"]) for e in forms} == {(kind, str(70000 + 20 * k)) for kind in play.R.KINDS for k in range(20)}
     lone = [x["name"].split("-")[1] for x in pieces if x["name"].startswith("lone-")]
-    assert [lone.count(way) for way in ("fitted", "today", "agreed")] == [24, 18, 18]
+    assert [lone.count(way) for way in ("fitted", "today", "agreed", "averagefitted", "todayfitted")] == [24, 18, 18, 12, 12]
 
 
 def test_the_searchs_best_is_not_priced_twice(play, tmp_path):

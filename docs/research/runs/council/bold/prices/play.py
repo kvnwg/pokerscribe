@@ -21,7 +21,7 @@ spec.loader.exec_module(R)
 R.SAFETY = HERE         # its run.sh: the safety worker's steps with one way more
 FORMS = os.path.join(HERE, "forms.txt")
 PRICED = ["trap6", "trap-all"]
-NOTES = [("fitted", "early"), ("fitted", "late"), ("agreed", "late")]
+NOTES = [("fitted", "early"), ("fitted", "late"), ("agreed", "late"), ("agreed", "early")]
 HOW = {"small:1": "small1", "gives:6": "gives6"}
 R.LOOKS = ("search-", "notes-small1-fitted-late")
 R.RENTED = 0.62         # so many minutes of a rented core for one of ours, as the first job was measured
@@ -29,7 +29,7 @@ R.RENTED = 0.62         # so many minutes of a rented core for one of ours, as t
 
 def queue():
     S, C = R.SMALL, R.COST
-    notes = [R.safety(f"notes-{n}-{way}-{when}", f"notes:{how}:{way}:{when}", cost=6 if when == "early" else 9) for way, when in NOTES for how, n in HOW.items()]
+    notes = [R.safety(f"notes-{n}-{way}-{when}", f"notes:{how}:{way}:{when}", cost=6 if when == "early" else 9) for way, when in NOTES for how, n in HOW.items() if (way, when, n) != ("agreed", "early", "small1")]
     few, slots, look, deals = (2, 2, 4, 6) if S else (8, 16, 100, 300)
     search, price, best = [], [], []
     who = f"{R.OLD}+{R.NEW}"
@@ -39,26 +39,33 @@ def queue():
                    R.safety(f"search-fitted-{k:02d}", f"strike:small1-fitted-late:fitted:{who}:{R.SEARCH}:{look}:{n}", needs=["notes-small1-fitted-late"], env=at, cost=C["strike"] * n * look * 8)]
     for k, n in R.parts(slots, 2):
         at = {"FIRST": str(k)}
-        for way, when in NOTES:
-            for how in HOW.values():
-                them = PRICED + (["fcpa6"] if how == "small1" else [])
-                price.append(R.safety(f"price-{way}-{when}-{how}-{k:02d}", f"strike:{how}-{way}-{when}:{way}:{'+'.join(them)}:{R.PRICES}:{deals}:{n}", needs=[f"notes-{how}-{way}-{when}"],
-                                      env=at, cost=C["strike"] * 1.3 * n * deals * len(them)))
+        strike = lambda name, notes, way, them: R.safety(f"price-{name}-{k:02d}", f"strike:{notes}:{way}:{'+'.join(them)}:{R.PRICES}:{deals}:{n}", needs=[f"notes-{notes}"], env=at, cost=C["strike"] * 1.3 * n * deals * len(them))
+        price += [strike(f"{way}-{when}-{how}", f"{how}-{way}-{when}", way, PRICED + (["fcpa6"] if how == "small1" else [])) for way, when in NOTES[:3] for how in HOW.values()]
+        # The other ways with fitted models: the fitted notes are theirs too (a player's notes don't ask how the council decides). Two of ours: after the way to look weak that was the worst for both.
+        price += [strike(f"{way}-early-{how}", f"{how}-fitted-early", way, PRICED) for way in ("averagefitted", "todayfitted") for how in HOW.values()]
+        price += [strike(f"{way}two-early-gives6", f"gives6-{way}-early", f"{way}two", PRICED) for way in ("fitted", "agreed")]
         # the search's best, only if it is a new one: else these pieces are empty and take no time
         best.append(R.safety(f"best-file-{k:02d}", f"plainfile:{{best}}:{R.PRICES}:{deals}:{n}", needs=["search"], env=at, cost=0))
         best += [R.safety(f"best-{way}-{when}-{how}-{k:02d}", f"strike:{how}-{way}-{when}:{way}:{{best}}:{R.PRICES}:{deals}:{n}", needs=[f"notes-{how}-{way}-{when}", "search"], env=at, cost=0)
-                 for way, when in NOTES for how in HOW.values()]
-    lone = [R.safety(f"lone-{way}-{kind}-{k:02d}", f"lone:{way}:{R.OLD}+trap-all:{4 if S else 300}:{n} --first {k}", env={"KINDS": kind}, cost=C["lone"] * n)
-            for k, n in R.parts(4 if S else 32, 2 if S else 4) for way in ("fitted", "today", "agreed") for kind in R.KINDS[:3] if way == "fitted" or k >= (2 if S else 8)]
+                 for way, when in NOTES[:3] for how in HOW.values()]
+    # today's and `agreed` go on after the first job's 8 sessions
+    lone = [R.safety(f"lone-{way}-{kind}-{k:02d}", f"lone:{way}:{R.OLD}+trap-all:{4 if S else 300}:{n} --first {k} --books 1", env={"KINDS": kind}, cost=C["lone"] * n)
+            for k, n in R.parts(4 if S else 32, 2 if S else 4) for way in ("fitted", "today", "agreed", "averagefitted", "todayfitted") for kind in R.KINDS[:3]
+            if (k >= (2 if S else 8) if way in ("today", "agreed") else k < 16 or way == "fitted")]
     forms = [R.tables("prices", kind, k, FORMS, C[kind] * 2.5 * 8 / 7) for k in range(1 if S else 20) for kind in R.KINDS]
-    first = notes + forms[:5] + search[:2] + price[:6] + [x for x in lone if x["name"].endswith("-08")][:3]
+    seen, first = set(), list(notes)
+    for x in forms[:5] + search[:2] + price + lone:       # one piece of everything at once: what can't be played shows early
+        if (what := x["name"].rsplit("-", 1)[0]) not in seen and not (x["name"].startswith("lone") and "formula" not in x["name"]):
+            seen.add(what)
+            first.append(x)
     every = first + [x for x in search + price + best + lone + forms if x not in first]
     return [x for x in every if x["name"] in TRIED] if S else every
 
 
 # In miniature: one piece of every kind
-TRIED = """notes-small1-fitted-early notes-gives6-fitted-late notes-small1-fitted-late notes-gives6-agreed-late prices-formula-00 prices-folk-00 search-file-00 search-fitted-00 price-fitted-early-small1-00
-price-fitted-late-gives6-00 price-agreed-late-gives6-00 best-file-00 best-fitted-late-gives6-00 lone-fitted-formula-00 lone-fitted-formula-02 lone-today-formula-02""".split()
+TRIED = """notes-small1-fitted-late notes-gives6-fitted-early notes-gives6-agreed-early notes-gives6-agreed-late prices-formula-00 prices-folk-00 search-file-00 search-fitted-00
+price-fitted-late-small1-00 price-agreed-late-gives6-00 price-averagefitted-early-gives6-00 price-todayfitted-early-gives6-00 price-fittedtwo-early-gives6-00 price-agreedtwo-early-gives6-00
+best-file-00 lone-fitted-formula-00 lone-averagefitted-formula-00 lone-todayfitted-formula-00 lone-today-formula-02 lone-agreed-formula-02""".split()
 
 
 def chosen():

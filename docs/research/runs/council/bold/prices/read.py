@@ -1,4 +1,4 @@
-"""../safety/read.py with one way more, `fitted`. The same commands: choose, strikes, ahead, lone.
+"""../safety/read.py with more ways (ways.txt). The same commands: choose, strikes, ahead, lone.
 And `late ODDS N`: as choose, but only after 100 hands."""
 import sys
 from pathlib import Path
@@ -10,7 +10,8 @@ import read as R    # noqa: E402  the safety worker's
 
 if me is not None:
     sys.modules["read"] = me
-R.WAYS = ["today", "agreed", "fitted", *(x for x in R.WAYS if x not in ("today", "agreed"))]
+NEW = ["today", "agreed", "fitted", "averagefitted", "todayfitted", "agreedtwo", "fittedtwo"]
+R.WAYS = [*NEW, *(x for x in R.WAYS if x not in NEW)]
 
 
 def late(path, n):
