@@ -19,3 +19,25 @@ At a player's first decision of a hand the player's cards are uniform, whatever 
 - **File:** the lab file of [`../../fresh_eyes/MIXED.md`](../../fresh_eyes/MIXED.md) (12 minutes of training, 20 card groups), and its stranger. Small files, so the figures say how the parts compare, not what `five` would book.
 - **Seeds:** `unshown-gifts`, 1,320,701 to 1,320,740; 731 to 740 practise and are never counted. Step 1: cards 1,320,701, weak players of the tuning seeds 1,316,672 (exam kinds and `gut`) and 1,317,858 (open `folk`) unless the program says otherwise. The sealed people and the held-out tables are played by nobody.
 - **The unit of error is the session.** Big blinds a session of 300 hands, ± one standard error.
+
+## Step 1: how much is there? (read 29 December 2026, 21:33 UTC)
+
+**Enough, and nearly all of it in one place: the first decision before the flop.** Big blinds a session that one player gives, strict gifts less gains, on the lab file; [`step1.txt`](step1.txt) has every part.
+
+| | All of it | **Never shown, before the flop** | Shown: what is booked today |
+| --- | ---: | ---: | ---: |
+| `formula` | 85.6 ± 3.6 | **21.1 ± 1.1** | 28.6 ± 3.2 |
+| `amateur` | 67.1 ± 5.1 | **16.8 ± 1.6** | 38.5 ± 4.5 |
+| `learned` | 80.0 ± 5.1 | **38.0 ± 2.1** | 15.1 ± 3.1 |
+| `gut` | 205.8 ± 34.4 | **52.1 ± 5.5** | 112.8 ± 27.2 |
+| Open `folk` | 140.7 ± 14.3 | **34.9 ± 3.0** | 47.9 ± 7.0 |
+| **Mean of the five** | | **32.6 ± 1.4** | 48.6 ± 5.8 |
+| Our own file | 0.8 ± 0.6 | 0.0 ± 0.1 | 0.8 ± 0.3 |
+| The stranger's file | 20.9 ± 5.1 | 1.6 ± 0.6 | 8.7 ± 3.5 |
+| Limps with every hand it can | 64.1 ± 1.6 | 50.2 ± 1.0 | 12.5 ± 1.0 |
+
+- **The bar was 8, it is 32.6.** It passes at each kind alone.
+- **It is the first decision.** Second and later ones before the flop are rare (4 to 5 in 100) and add little.
+- **A strong player hardly gives there:** the stranger 1.6 against 8.7 that today's book takes for gifts. So a book of first decisions would be the more honest one with strong players.
+- After the flop as much again is hidden (12 to 58), but there the cards are no longer uniform.
+- **A warning:** somebody who limps with everything gives 50 there by our file's word, and today's book sees 12 of his 64. What it really costs him has to be measured in chips before step 2 may count.
