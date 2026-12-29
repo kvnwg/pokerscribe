@@ -1,0 +1,13 @@
+from five plain files, a hand: fcpa6 +0.530 ± 0.062, trap-half +0.521 ± 0.059, trap6 +0.498 ± 0.058
+looked weak by way      attacker    sessions  open   more than itself              worth  price        booked more
+gives6         today    trap-half         16  100%     +0.397 ± 0.051     +0.389 ± 0.085  0.12      +0.047 ± 0.012
+gives6         today    trap6             16  100%     +0.368 ± 0.051     +0.337 ± 0.084  0.11      +0.047 ± 0.009
+small1         today    trap-half         16  100%     +0.316 ± 0.051     +0.308 ± 0.085  0.10      +0.027 ± 0.009
+small1         today    trap6             16  100%     +0.306 ± 0.054     +0.275 ± 0.086  0.09      +0.030 ± 0.008
+small1         today    fcpa6             16  100%     +0.147 ± 0.052     +0.147 ± 0.052  0.06      +0.036 ± 0.007
+small1         agreed   trap-half         16  100%     +0.670 ± 0.065     +0.662 ± 0.094  0.17      +0.025 ± 0.012
+small1         agreed   trap6             16  100%     +0.660 ± 0.066     +0.628 ± 0.094  0.17      +0.017 ± 0.013
+small1         agreed   fcpa6             16  100%     +0.355 ± 0.073     +0.355 ± 0.073  0.11      +0.063 ± 0.010
+agreed: small1.trap-half less small1.trap6: +0.033 ± 0.024 a hand, 16 sessions, +1.4 errors
+agreed: small1.trap6 less small1.fcpa6: +0.273 ± 0.091 a hand, 16 sessions, +3.0 errors
+today: gives6.trap6 less small1.trap6: +0.061 ± 0.052 a hand, 16 sessions, +1.2 errors
