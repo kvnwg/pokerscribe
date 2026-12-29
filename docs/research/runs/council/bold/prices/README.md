@@ -27,8 +27,11 @@
 5. **Two lists for the owner:** (a) among the forms that are as safe as today's, the one that wins most over `formula`, `amateur` and `learned`, if at none of the three its difference to today's less two errors is below -2; (b) for all the others, what they win more and how much more a cheat wins.
 6. All seven forms are read by the first job's screen as well (ahead of today's by 2.5 errors over the three kinds).
 
+`sums.py` does steps 1 to 5. It was written before the launch too, and on the first job's rows it gives the first job's figures.
+
 ## What this can't show
 
+- **The candidate with fitted models has no price of its own for its usual way** (0.06, today's rule with fitted models). Today's strike is lent to it, as in the first job. If fitted models make that way easier to cheat, it isn't seen here.
 - **The forms were chosen after the first job's answers, and play on its cards.** That makes the comparisons sharp, but it is no second proof. Whatever is chosen needs fresh cards in an exam.
 - **Today's council is struck early only.** So the others are held against their worst of early and late, and today's against its early strikes: that can only make the others look less safe than they are.
 - **A cheat who shapes the notes on purpose** (to teach the fitted models something false) isn't here: late notes come from 100 hands of the two simple ways to look weak.
@@ -58,7 +61,7 @@ python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/council/b
 R=docs/research/runs/council/bold; python3 docs/research/runs/lab_machine/lab.py --job $R/prices rows ~/bold-prices/results ~/bold-prices/rows
 python3 $R/prices/play.py gather ~/bold-prices/rows/rows ~/bold-prices/all; A=~/bold-prices/all      # puts the first job's rows beside the new ones; it says what is missing
 python3 $R/prices/read.py strikes $A/safety/strikes/1320363-300; python3 $R/prices/read.py lone $A/safety/lone      # the search: 1320362-100
-python3 $R/fielded/read.py $A/together $A/forms.txt
+python3 $R/fielded/read.py $A/together $A/forms.txt; python3 $R/prices/sums.py $A      # the screen; the prices, the plans and the two lists
 ```
 
 **The `notes-*` archives must come home with the others:** the reader needs their `.odds`.
@@ -76,3 +79,13 @@ python3 $R/fielded/read.py $A/together $A/forms.txt
 | **Together** | | **7,090** | **69** |
 
 One of our core minutes is reckoned as 0.62 of the machine's, as the first job was measured. If the search finds a new best strike, its prices take about 7 minutes more.
+
+## Tried here in miniature
+
+29 December 2026, 22:26 to 22:55 UTC, 4 cores, $0, by `lab.py try`: the kit's own steps with a lab file and practice cards.
+
+- **16 pieces, one of every kind, all whole in the end.** The first run found a mistake of mine: the "late" notes were taken after 5 hands instead of 100. It was mended, it has a test, and everything that hung on it was played again.
+- **A new best strike** didn't come up by itself, so two of its pieces were played with one named by hand. They came out whole.
+- **The rows go beside the first job's miniature rows and into every reader.** The plain file did exactly the same as there, at the tables and in the search. `sums.py` ran on the first job's real rows only.
+- **Tests:** `tools/council/tests/test_bold_prices.py`.
+- **Not seen yet:** the real file with these pieces on the big machine. The times are reckoned from the first job's.

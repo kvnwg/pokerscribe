@@ -1,4 +1,5 @@
-"""../safety/read.py with one way more, `fitted`, and with the notes after 100 hands. The same commands: choose, strikes, ahead, lone."""
+"""../safety/read.py with one way more, `fitted`. The same commands: choose, strikes, ahead, lone.
+And `late ODDS N`: as choose, but only after 100 hands."""
 import sys
 from pathlib import Path
 
@@ -10,7 +11,15 @@ import read as R    # noqa: E402  the safety worker's
 if me is not None:
     sys.modules["read"] = me
 R.WAYS = ["today", "agreed", "fitted", *(x for x in R.WAYS if x not in ("today", "agreed"))]
-R.COUNTS = (*R.COUNTS, 100)
+
+
+def late(path, n):
+    was, R.COUNTS = R.COUNTS, (100,)        # the odds are told after every hand, so the early counts must not be looked at
+    R.choose(path, n)
+    R.COUNTS = was
+
+
+R.late = late
 
 if __name__ == "__main__":
     getattr(R, sys.argv[1])(*sys.argv[2:])

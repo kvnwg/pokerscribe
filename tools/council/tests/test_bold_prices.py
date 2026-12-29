@@ -2,6 +2,8 @@
 import importlib.util
 import io
 import os
+import subprocess
+import sys
 import tarfile
 
 import pytest
@@ -65,3 +67,11 @@ def test_the_rows_stand_beside_the_first_jobs(play, tmp_path, plain, lone, wrong
     play.gather(str(new), str(tmp_path / "all"), str(was))
     assert (tmp_path / "all" / "together" / "folk-00.csv").read_text().split() == ["arm,session,x", "plain,1,1", "today,1,5", "V2-0.26,1,7"]
     assert (tmp_path / "all" / "safety" / "lone" / "today-formula.csv").read_text() == head + "trap6,0,1\ntrap6,8,2\n"
+
+
+def test_late_notes_are_the_ones_after_100_hands(tmp_path):
+    """The odds are told after every hand: session 0 is open to three of five at both counts, session 1 only early."""
+    odds = tmp_path / "n.odds"
+    odds.write_text("".join(f"{s} {h} {me} 0 {9.0 if (h == 5 or s == 0) and me < 4 else 0.0:.3f} 1.0000\n" for s in (0, 1) for h in (5, 100) for me in range(1, 6)))
+    told = lambda what: subprocess.run([sys.executable, os.path.join(AT, "read.py"), what, str(odds), "16"], check=True, capture_output=True, text=True).stdout.split("\n")[:-1]
+    assert (told("choose"), told("late")) == (["0 0 5", "1 1 5"], ["0 0 100"])
