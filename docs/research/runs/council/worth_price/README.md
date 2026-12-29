@@ -1,6 +1,6 @@
 # Which of the council's moves are worth their price? ($0, on the lab file)
 
-**Status, 29 December 2026, 22:30 UTC: the plan stands, the strikes are being played and no row of them has been read.** Nothing here adopts anything or changes a gate.
+**Status, 29 December 2026, 22:20 UTC: the plan stands, the strikes are being played and no row of them has been read.** Nothing here adopts anything or changes a gate.
 
 **Like you're five.** Our robot plays small tricks on weak players. Every trick has a price tag, because somebody very clever could be sitting there and turn the
 trick around. The robot only has a little pocket money for tricks, and at the weak tables it runs out. So we ask: which tricks bring much and cost little? If we
@@ -52,7 +52,7 @@ average of the kinds if it fits the four knobs. Every other move needs all kinds
 
 576 forms; `agreed` is one of them. (The hedge as a weight on the copies beside the least of the kinds is 0.43 to 4, so the span named in the task, 0.3 to 2, is in it.)
 
-### Added at 22:30 UTC, after the weak side was read and before any row of a strike was
+### Added at 22:20 UTC, after the weak side was read and before any row of a strike was
 
 **The accounts are only dry at some tables.** With today's best form a player whom the council is sure of can pay for the braver way in 84, 48, 21, 93, 44, 51 and 31 of 100 hands (G, T, D, R, formula, amateur, learned). So a lower price
 can't do as much as the ratio promises. If **all** of `agreed`'s moves cost less, and nothing else changed, the mean of the seven tables would grow by

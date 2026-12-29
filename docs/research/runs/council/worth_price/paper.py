@@ -187,7 +187,7 @@ class Strike:
             path = rows / "strikes" / f"{notes}_{who}_{slot}.csv"
             if not path.exists():
                 continue
-            plain = P.deals(next((rows / "strikes").glob(f"plain_{who}_{slot}*.csv")))
+            plain = P.deals(rows / "strikes" / f"plain_{who}_{slot}.csv")
             by = {k: np.zeros(DEALS) for k in ("equity", "moves", "told", "own")}
             with open(path, newline="", encoding="utf-8") as f:
                 for r in csv.DictReader(f):
