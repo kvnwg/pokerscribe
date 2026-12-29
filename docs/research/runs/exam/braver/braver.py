@@ -1,0 +1,405 @@
+"""The exam of our best bot with a braver council (PLAN.md): who sits where, who plays which piece, and the one reading. Standard library only.
+
+    braver.py choose 'pays=0.19&credit=5&agree=off&bluffs=agree'     # on the day: the council's words into settings.json, and nothing else. Then one commit
+    braver.py names                     # the two bots word for word, as the engine gets them
+    braver.py plan                      # the parts, their hands and core hours
+    braver.py read                      # the page with the verdict, once, when every row is there. It says nothing before
+    braver.py errors                    # of a practice alone (PRACTICE=1): how far one hand is off at each table, and the seconds a hand. Never a figure
+    braver.py lab FOLDER                # settings.json for the job in miniature, with the lab files in FOLDER (lab.sh)
+    braver.py free PART ..              # on a free machine (braver.sh builds the engine first): plays them and packs the rows unread into rows/
+    braver.py build | play PART[:MINUTES] .. | closed | times | look | missing FROM | gather FROM TO      # as ../thinker/rented/play.py says, on a rented machine and on a free one
+
+It is the kit of ../thinker/kit with four answers of its own: which bots sit in a part, which parts there are, what the engine is told, and how the rows are read. Two councils with other
+prices keep other accounts, so the lead is counted by the engine's word `apart:NEW than OLD`: each plays its own sessions, and each hand is judged in one chair (exam::forks::Plays::Apart).
+While the council's words aren't set (`"open"` in settings.json), every counted hand is refused. PRACTICE=1 plays the practice words on practice seeds."""
+import importlib.util
+import json
+import math
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+THINKER = os.path.join(HERE, "..", "thinker")
+
+
+def program(name, *path):
+    spec = importlib.util.spec_from_file_location(name, os.path.join(THINKER, *path))
+    m = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(m)
+    return m
+
+
+K, P = program("braver_kit", "kit", "kit.py"), program("braver_play", "rented", "play.py")
+SMALL_FORMS = os.path.join(K.HERE, "small_forms.json")
+K.HERE = HERE           # its settings and its rows are this folder's
+P.CALLED = {"five": "five-small", "big-tree": "big-tree-small", "small": "stranger", "second": "second"}
+MEND = "five-mend"
+TODAY = "pays=0.06&credit=7.5"
+STREETS = ("before the flop", "flop", "turn", "river")
+WITHOUT, FIXED = "today's bot without its thinking", "the fixed file"
+
+
+# --- the council's words -------------------------------------------------------------------------
+
+def kept_out():
+    """The council's words that no exam takes yet (tools/exam/make_config.py). Asked at home alone: a rented machine doesn't have that file."""
+    with open(os.path.join(K.ROOT, "tools", "exam", "make_config.py"), encoding="utf-8") as f:
+        return set(re.findall(r'"(\w+)"', re.search(r"^NOT_IN_AN_EXAM = \{([^}]*)\}", f.read(), re.M)[1]))
+
+
+def right_words(cfg, words):
+    """The new council's words in the place of today's price and credit. Everything else of the council stays, so a word that stands there already is refused."""
+    if not isinstance(words, str) or not re.fullmatch(r"\w+=[\w.:+-]+(&\w+=[\w.:+-]+)*", words):
+        sys.exit(f"the council's words are word=value&word=value, and not {words!r}")
+    said, stands = [x.split("=")[0] for x in words.split("&")], {x.split("=")[0] for x in cfg["council"].split("&")}
+    if len(set(said)) < len(said) or stands & set(said):
+        sys.exit(f"said twice, or it isn't the words' to change: {', '.join(sorted({x for x in said if said.count(x) > 1} | stands & set(said)))}")
+    if not {"pays", "credit"} <= set(said):
+        sys.exit("a council without a price and a credit is safe against nobody: pays=X&credit=X belong to the words")
+    if words == TODAY:
+        sys.exit("these are today's words, so there is no new bot and no exam")
+    return words
+
+
+def words_of(cfg):
+    if cfg["words"]:
+        return right_words(cfg, cfg["words"])
+    if not K.practice():
+        sys.exit("the council's words aren't set yet: braver.py choose WORDS")
+    return right_words(cfg, os.environ.get("WORDS") or cfg["practice words"])
+
+
+def choose(cfg, words):
+    if not cfg["open"]:
+        sys.exit("the words are set already: git checkout settings.json first")
+    if no := kept_out() & {x.split("=")[0] for x in right_words(cfg, words).split("&")}:
+        sys.exit(f"{', '.join(sorted(no))}: stands in NOT_IN_AN_EXAM (tools/exam/make_config.py). It comes off there when its safety test has passed, in the same commit as this choice (PLAN.md, \"On the day\")")
+    return {**cfg, "words": words, "open": []}
+
+
+def write(cfg, path):
+    """One line for every key, as kit.wrote wants it."""
+    with open(path, "w", encoding="utf-8") as f:
+        f.write("{\n" + ",\n".join(f" {json.dumps(k, ensure_ascii=False)}: {json.dumps(v, ensure_ascii=False)}" for k, v in cfg.items()) + "\n}\n")
+
+
+# --- what this exam answers itself ------------------------------------------------------------------
+
+def small_forms(name):
+    with open(SMALL_FORMS, encoding="utf-8") as f:
+        x = json.load(f).get(name)
+    return [x] if x else []
+
+
+def chosen(cfg, word=None):
+    """The settings with the sessions that the hands ask for."""
+    n = {k: math.ceil(x / cfg["session"]) for k, x in cfg["hands"].items()}
+    return {**cfg, "sessions": {**cfg["sessions"], **n}}
+
+
+def parts(cfg, small=None):
+    """Every part: the table, the test, the sessions of 300 hands, its place among the seeds. The order is the seeds' and stays."""
+    out = {}
+
+    def add(name, **x):
+        out[name] = {"name": name, "place": len(out), "hands": cfg["session"], "test": 1, "first": True, **x}
+
+    s = cfg["sessions"]
+    for test in (1, 2):
+        for t in cfg["weak"]:
+            add(f"{t}-{test}", kind="weak", table=t, test=test, sessions=s[t])
+        for t in cfg["strong"]:
+            add(f"{t}-{test}", kind="strong", table=t, test=test, sessions=s["strong"])
+        for t in cfg["strong"]:
+            add(f"alone-{t}-{test}", kind="alone", table=t, test=test, sessions=s["alone"])
+    for a in ("fcpa6", "wide-t"):
+        add(a, kind="attack", table=a, sessions=s[a], hands=cfg["attack session"])
+    for name, t in (("check-bad", cfg["bad"]), ("check-strong", cfg["full strangers"][-1]), ("check-weak", cfg["weak"][0])):
+        add(name, kind="check", table=t, sessions=s["chips"])
+    add("tiny", kind="beside", table="folk:tiny", sessions=s["tiny"])
+    add("check-direct", kind="direct", table=cfg["direct"]["checked at"], sessions=s["direct"])
+    for name in cfg["again"]:
+        out["again-" + name] = {**out[name], "name": "again-" + name, "again": name, "sessions": s["again"]}
+    return {k: {**p, "sessions": min(small, p["sessions"]) if small else p["sessions"]} for k, p in out.items()}
+
+
+def names_of(cfg, part):
+    """The bots of a part, in the order of the rows. ``more``: what the bot with the braver council wins more than today's best, each in its own sessions, each hand judged in one chair.
+    ``both`` and ``rival``: the two by themselves, where one chair can't be had. ``same``: the file under a second name, which must read exactly 0. ``more`` of ``check-direct``: today's best against
+    itself without its thinking, and beside it the two by themselves."""
+    return {"weak": ["more", "same"], "strong": ["more", "same"], "beside": ["more", "same"], "alone": ["both", "rival", "same"], "attack": ["both", "rival"], "check": ["thinker"],
+            "direct": ["more", "rival", "council"]}[part["kind"]]
+
+
+def bots(cfg):
+    """Everybody word for word, as ../thinker/FROZEN_FIVE.md has today's best."""
+    read = lambda name, how: "{}?tables={}&read={}&map=1".format(*K.place_of(cfg, name), how)
+    file, mend = read(cfg["file"], cfg["read"]), f"{K.place_of(cfg, 'patch')[0]}?from={cfg['patch from']:g}"
+    council = lambda words: f"council:{file}&patch={mend}&{cfg['council']}&{words}"
+    whole = lambda words: f"both:{council(words)}|over:{cfg['searchers']['D']['search']}@patched:blueprint:{file}|{mend}"
+    new, old = whole(words_of(cfg)), whole(TODAY)
+    return {"file": f"blueprint:{file}", "both": new, "rival": old, "council": council(TODAY), "same": "same", "thinker": f"player:think:{file}", "more": f"apart:{new} than {old}",
+            "direct": f"apart:{old} than {council(TODAY)}"}
+
+
+def ways(cfg, part):
+    """The ways of averaging that a part works out; K.best_way takes the calmest of them."""
+    return cfg["ways"]["weak" if part["table"] in cfg["weak"] else "strong" if part["kind"] == "check" else part["kind"]]
+
+
+def command(cfg, part, first, count, seeds, prog, threads):
+    all_, t, kind = bots(cfg), part["table"], part["kind"]
+    arms = [all_["direct" if kind == "direct" and n == "more" else n] for n in names_of(cfg, part)]
+    if kind in ("strong", "alone", "direct") or t in cfg["files"]:
+        at, cards = K.place_of(cfg, t)
+        who = f"plcp:{at}?tables={cards}" if at.endswith(".plcp") else f"blueprint:{at}?tables={cards}&read={cfg['strangers read']}&map=1"
+        table = ("lone:" if kind == "alone" else "strong:") + who
+    else:
+        table = t
+    seat = seeds["people"] if kind == "beside" else seeds["players"][part["test"] - 1]
+    more = {"--whole-from": None if kind == "check" else cfg["whole_from"], "--awake": "yes" if cfg["awake"] and "more" in names_of(cfg, part) else None, "--each": "no",
+            "--rivers": "whole" if "more" in names_of(cfg, part) and kind != "beside" else None}
+    return [str(x) for x in [prog, "--plain", all_["file"], "--arms", ",".join(arms), "--table", table, "--players", seat, "--seed", seeds["deals"] + (part["place"] % 4 if K.practice() else part["place"]),
+                             "--hands", part["hands"], "--first", first, "--count", count, "--pairs", 100 if kind in ("check", "attack") else cfg["pairs"], "--ways", ways(cfg, part), "--threads", threads,
+                             *(y for k, v in more.items() if v is not None for y in (k, v))]]
+
+
+def commit():
+    """As the kit's, with this folder's files: the commit stays the one it began with as long as the engine and the kit are the same."""
+    if K.made_from()[0]:
+        return K.made_from()[0]
+    at, now = os.path.join(K.work(), "commit"), K.git("rev-parse", "HEAD")
+    if os.path.exists(at):
+        began, own = open(at).read().strip(), os.path.relpath(HERE, K.ROOT)
+        same = not K.git("diff", "--stat", began, now, "--", "engine", *(os.path.join(own, x) for x in ("braver.py", "settings.json")), *(os.path.join(own, "..", "thinker", x) for x in ("kit/kit.py", "rented/play.py")))
+        if same and K.git("cat-file", "-t", began) == "commit":
+            return began
+    with open(at, "w") as f:
+        f.write(now + "\n")
+    return now
+
+
+_lay_out, _missing, _begin = P.lay_out, P.missing, K.begin
+
+
+def missing(kit, cfg, from_):
+    """As play.py's, with this exam's own words for a free machine."""
+    return re.sub(r"EXAM=\S* (.*) bash \S+", r"\1 bash docs/research/runs/exam/braver/braver.sh", _missing(kit, cfg, from_))
+
+
+def begin(cfg, which, bins):
+    """No hand before the words are set. The kit asks everything else."""
+    words_of(cfg)
+    return _begin(cfg, which, bins)
+
+
+def lay_out(kit, cfg):
+    """The job's files where the kit looks for them. The mend has no card tables of its own."""
+    _lay_out(kit, cfg)
+    if os.path.exists(mend := os.path.join(os.environ["NAMES"], MEND + ".bps")):
+        P.link(mend, K.place_of(cfg, "patch")[0])
+
+
+K.small_forms, K.chosen, K.parts, K.names_of, K.command, K.commit, K.begin, P.lay_out, P.missing = small_forms, chosen, parts, names_of, command, commit, begin, lay_out, missing
+
+
+# --- reading ---------------------------------------------------------------------------------------
+
+def measured(cfg, got, all_):
+    """The figures, and what is wrong with the rows. Of the new bot less today's best; of the attackers what they win more from it."""
+    figs, wrong = {}, []
+    heads = [{k: v for k, v in h.items() if k != "files"} for hs, _ in got.values() for h in hs]
+    if any(h != heads[0] for h in heads):
+        wrong.append("the rows were made with different settings or engines")
+    if heads and heads[0]["settings"] != K.made_by(cfg)["settings"]:
+        wrong.append("the rows were made with other settings than these")
+    for name, files in K.played_with(got).items():
+        if len(files) > 1 or files - {cfg["files"][name]["sha256"], *small_forms(name)}:
+            wrong.append(f"{name}: rows of {' and '.join(sorted(x[:8] for x in files))}, and only one file of its own may have played")
+    for name, part in all_.items():
+        rows = got.get(name, ([], {}))[1]
+        if sorted(rows) != list(range(part["sessions"])):
+            if part["kind"] != "beside":        # nothing waits for what decides nothing
+                wrong.append(f"{name}: {len(rows)} of {part['sessions']} sessions are here")
+            continue
+        if "again" in part:
+            both, other = K.twice(got, part)
+            if other:
+                wrong.append(f"{part['again']}: {other} of {both} sessions came out different on another machine")
+            continue
+        rows, who, w = [rows[n] for n in sorted(rows)], names_of(cfg, part), K.best_way(cfg, part)
+        arm, fig = lambda r, bot: r["arms"][who.index(bot)], lambda get: K.of_sessions(rows, get)
+        if odd := sum(a["odd"] for r in rows for a in r["arms"]):
+            wrong.append(f"{name}: {odd} times a bot said something else about its hand than it played")
+        if "same" in who and any(arm(r, "same")[k] != v for r in rows for k, v in (("chips", 0), ("ways", [0, 0, 0]), ("forks", 0))):
+            wrong.append(f"{name}: the file under a second name didn't read exactly 0")
+        if part["kind"] == "attack":
+            figs[name] = fig(lambda r: arm(r, "both")["ways"][w] - arm(r, "rival")["ways"][w])
+            figs[name + " alike"] = all({k: v for k, v in arm(r, "both").items() if k not in ("thinking", "pricing")} == {k: v for k, v in arm(r, "rival").items() if k not in ("thinking", "pricing")} for r in rows)
+        elif part["kind"] == "alone":
+            figs[name] = fig(lambda r: arm(r, "both")["ways"][w] - arm(r, "rival")["ways"][w])
+        else:
+            a = who[0]
+            figs[name], figs[name + " chips"], figs[name + " apart"] = fig(lambda r: arm(r, a)["ways"][w]), fig(lambda r: arm(r, a)["chips"]), fig(lambda r: arm(r, a)["ways"][w] - arm(r, a)["chips"])
+            if a == "more":
+                figs.update({f"{name} street {i}": fig(lambda r: arm(r, a)["streets"][i]) for i in range(4)})
+        if part["kind"] == "direct":
+            two = lambda r: arm(r, "rival")["ways"][w] - arm(r, "council")["ways"][w]
+            figs[name + " by two counts"], figs[name + " apart"] = fig(two), fig(lambda r: arm(r, "more")["ways"][w] - two(r))
+    return figs, wrong
+
+
+def known(cfg, which):
+    return {k: K.Fig(*v) for k, v in cfg[which].items() if k != "about"}
+
+
+def judged(cfg, figs):
+    """The rule of ../thinker/PLAN.md, word for word, as NEXT.md uses it. Gives the verdict, the reasons, and the lead over today's best and over the bot without its thinking."""
+    lim, over, fixed = cfg["limits"], known(cfg, "today's best over the bot without its thinking"), known(cfg, "that bot over the fixed file")
+    out = K.pooled(cfg, figs)
+    bare = {x: out[x] + f for x, f in over.items() if x in out}
+    each = lambda x: [("today's best", out[x]), (WITHOUT, bare[x]), (FIXED, bare[x] + fixed[x])]
+    # The exam's look at itself.
+    sick, bad = [], figs["check-bad"]
+    if not (bad.z <= -K.CLEAR and bad.low <= lim["weak"]):
+        sick.append(f"the bot that is bad for certain wasn't refused ({bad})")
+    sick += [f"{c}: the changed moves and the chips are {figs[c + ' apart']} apart" for c in ("check-bad", "check-strong", "check-weak") if abs(figs[c + " apart"].z) >= 3]
+    if figs["check-direct"].z < K.CLEAR or abs(figs["check-direct apart"].z) >= 3:
+        sick.append(f"check-direct: by this exam's ruler today's best wins {figs['check-direct']} more than without its thinking, by two counts {figs['check-direct by two counts']}, {figs['check-direct apart']} apart")
+    for q, words in (("weak", "at the weak tables"), ("strong", "among strong files")):
+        apart = whole(cfg, figs, q, " apart")
+        if abs(apart.z) >= 3:
+            sick.append(f"{words} the ruler and the plain chips of the two bots' own sessions are {apart} apart")
+    fails = K.broken(cfg, figs, out, each=each)
+    for a in ("fcpa6", "wide-t"):
+        if not figs[a + " alike"]:
+            sick.append(f"{a} tells the two bots apart. He was asked only whether they are one bot to him: his whole part has to be played (PLAN.md, \"The attackers\")")
+        for f, whom in [(figs[a], "today's best"), (figs[a] + over[a], WITHOUT)] if a == "fcpa6" else [(figs[a] + over[a] + fixed[a], FIXED)]:
+            if K.too_much(cfg, a, f):
+                fails.append(f"{a}: he wins {f} more than from {whom}, the limit is {lim[a]:g}, error included")
+    wins = K.clear_wins(cfg, out)
+    said = "the exam says nothing" if sick else "don't adopt" if fails or not wins else "passes: adopted on the owner's word"
+    return said, sick + fails + ([f"a clear win against {w}, in both tests" for w in wins] or ["no clear win over today's best"]), out, bare
+
+
+def whole(cfg, figs, q, what=""):
+    """All tables of a kind, both tests, each counting the same."""
+    return K.average([figs[f"{x}-{t}{what}"] for x in cfg[q] for t in (1, 2)])
+
+
+def read(cfg, got):
+    """The page."""
+    all_ = parts(cfg, K.small())
+    top = ["# DRY RUN on practice seeds: no figure here means anything", ""] if K.practice() else []
+    figs, wrong = measured(cfg, got, all_)
+    if cfg["open"] and not K.practice():
+        wrong.append(f"not chosen yet: {', '.join(cfg['open'])}")
+    if wrong:
+        return "\n".join(top + ["**No verdict. Nothing is read until this is right:**", "", *[f"- {w}" for w in wrong]])
+    said, why, out, bare = judged(cfg, figs)
+    faker, said_of_him = K.found(cfg, "somebody who fakes weakness")
+    if said.startswith("passes") and not faker:
+        said = "passes the tables and the attackers, BUT NOT TO BE ADOPTED YET: " + ("somebody who fakes weakness wins too much by his own test" if said_of_him else "the test against somebody who fakes weakness isn't read")
+    hands = lambda n: f"{all_[n]['sessions'] * all_[n]['hands']:,}"
+    lines = top + [f"# The exam of the braver council: {said}", "", f"Today's best is `five` with its mend, the council and `D`'s thinking. The new bot is the same, and its council's words are `{words_of(cfg)}` instead of `{TODAY}`.", "",
+                   *K.played_from(cfg, got), f"Try number {len(cfg['tries before']) + 1} of a bot that thinks. Before it: {'; '.join(cfg['tries before'])}.", "", "Why this verdict:", "", *[f"- {w}" for w in why], "",
+                   "**Somebody who fakes weakness** doesn't sit here. How safe is safe enough is the owner's to say. " + (said_of_him or "His own test isn't read yet."), "",
+                   f"**Hidden holes:** nobody has looked for them in this very bot. {cfg['holes']}", "",
+                   *([f"**People who bet the least, beside the exam; it decides nothing:** the new bot wins {figs['tiny']} more from them than today's best."] if "tiny" in figs else ["**People who bet the least, beside the exam: not played whole, so not read.** They decide nothing."]), "",
+                   "bb/100 that the new bot wins more than today's best, one standard error after the ±. Each plays its own sessions, and each hand is judged in one chair. The last two columns: the plain chips of the "
+                   "same sessions, and the lead over today's bot without its thinking, for which how far today's best stood over that one in its own exam is added.", "",
+                   "| Five of | Hands a test | Test 1 | Test 2 | Both | In plain chips, both | Over the bot without thinking |", "| --- " * 7 + "|"]
+    for q, words in (("weak", "All weak tables"), ("strong", "All strong files")):
+        for x in cfg[q]:
+            lines.append(f"| {x}{' (stranger)' if x in cfg['strangers'] else ''} | {hands(x + '-1')} | {figs[x + '-1']} | {figs[x + '-2']} | {out[x]} | {K.average([figs[f'{x}-{t} chips'] for t in (1, 2)])} | {bare.get(x, '')} |")
+        lines.append(f"| **{words}** | | {out[q + '-1']} | {out[q + '-2']} | **{out[q]}** | {whole(cfg, figs, q, ' chips')} | {bare.get(q, '')} |")
+        if q == "strong":
+            lines.append(f"| **The strangers alone** | | | | **{out['strangers']}** | | {bare['strangers']} |")
+    lines += ["", "Where the lead comes from, by the street of the move. It decides nothing:", "", "| | " + " | ".join(STREETS) + " |", "| --- " * 5 + "|",
+              *[f"| {words} | " + " | ".join(str(K.average([figs[f'{x}-{t} street {i}'] for x in tables for t in (1, 2)])) for i in range(4)) + " |" for words, tables in (*((x, [x]) for x in cfg["weak"]), ("Strong files", cfg["strong"]))]]
+    lines += ["", "What one strong file wins more when it sits alone among five of the new bot (less is better), and what the attackers win more:", "", "| | More than from today's best | More than from today's bot without its thinking | Limit, error included |",
+              "| --- " * 4 + "|", *[f"| {x} | {out['alone-' + x]} | | |" for x in cfg["strong"]],
+              *[f"| **{words}** | **{out[k]}** | {bare[k]} | {cfg['limits']['alone']:g} |" for k, words in (("alone", "All of them"), ("alone strangers", "The strangers alone"))],
+              *[f"| {a} ({hands(a)} hands, only to see that the two bots are one to him) | {figs[a]}{', every figure the same' if figs[a + ' alike'] else ''} | {figs[a] + known(cfg, 'today' + chr(39) + 's best over the bot without its thinking')[a]} | {cfg['limits'][a]:g} |" for a in ("fcpa6", "wide-t")]]
+    lines += ["", "The exam's look at itself: " + ", ".join(f"{c} {figs[c]} (chips {figs[c + ' chips']})" for c in ("check-bad", "check-strong", "check-weak")) + ".",
+              f"The ruler on what `D`'s thinking adds, at {cfg['direct']['checked at']}: {figs['check-direct']}, by two counts {figs['check-direct by two counts']}, {figs['check-direct apart']} apart.",
+              f"The ruler beside the plain chips of the same sessions: {whole(cfg, figs, 'weak', ' apart')} apart at the weak tables, {whole(cfg, figs, 'strong', ' apart')} among strong files."]
+    return "\n".join(lines)
+
+
+def errors(cfg, got):
+    """Of a practice alone: how far one dealt hand is off, in big blinds, by the ruler and by the plain chips, and the seconds a hand. No mean."""
+    if not K.practice():
+        sys.exit("only of a practice: nobody looks into counted rows before they are read")
+    print("| Part | Hands | One hand is off by | In plain chips | Core seconds a hand |\n| --- | ---: | ---: | ---: | ---: |")
+    for name, part in parts(cfg, K.small()).items():
+        rows, who = list(got.get(name, ([], {}))[1].values()), names_of(cfg, part)
+        if len(rows) < 2:
+            continue
+        n, w = sum(r["hands"] for r in rows), K.best_way(cfg, part)
+        less = (lambda r, k: 0.0) if who[0] in ("more", "thinker") else (lambda r, k: k(r["arms"][1]))
+        off = lambda k: K.of_sessions(rows, lambda r: k(r["arms"][0]) - less(r, k)).se * n ** 0.5 / 100
+        print(f"| {name} | {n:,} | {off(lambda a: a['ways'][w]):.3f} | {off(lambda a: a['chips']):.3f} | {sum(r['seconds'] for r in rows) / n:.3f} |")
+
+
+def names(cfg):
+    clean = lambda s: s.replace(os.path.expanduser("~"), "~").replace(K.work(), "{W}")
+    all_ = bots(cfg)
+    return {"the new bot": clean(all_["both"]), "today's best": clean(all_["rival"])}
+
+
+def lab(cfg, folder):
+    """The settings for the job in miniature: the same with the small lab files of ``folder`` (lab.sh) in the places of the real ones."""
+    at = {"five": ("B.bps", "k10"), "big-tree": ("B.bps", "k10"), "small": ("S.bps", "k10s"), "second": ("S.bps", "k10s"), "patch": ("mend.patch", None)}
+    files = {n: {"at": "{W}/files/" + n, "sha256": K.sha256(os.path.join(folder, f)), **({"cards": "lab-" + n} if c else {}), "how": "a lab file"} for n, (f, c) in at.items()}
+    write({**cfg, "files": {**cfg["files"], **files}, "cards": {}}, os.path.join(folder, "settings.json"))
+
+
+def closed(cfg):
+    """Asked before a machine is paid for (lab.py ready)."""
+    if cfg["open"]:
+        sys.exit(f"the exam isn't closed: {', '.join(cfg['open'])}. braver.py choose WORDS, then one commit")
+    if no := kept_out() & {x.split("=")[0] for x in words_of(cfg).split("&")}:
+        sys.exit(f"{', '.join(sorted(no))} stands in NOT_IN_AN_EXAM (tools/exam/make_config.py)")
+    if (tried := os.environ.get("ENGINE")) and (now := K.git("rev-parse", "HEAD:engine")) != tried:
+        sys.exit(f"this checkout's engine is {now[:12]}, and the one that was tried here is {tried[:12]}: try the job once more with this one and put it into plan.json")
+    return f"closed: `{cfg['words']}`, judging seeds from {cfg['judging']['deals']}"
+
+
+if __name__ == "__main__":
+    what, rest = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
+    if os.environ.get("OUT"):
+        os.environ["W"] = os.environ["OUT"]
+    os.makedirs(K.work(), exist_ok=True)
+    if what == "choose" and len(rest) == 1:
+        with open(os.path.join(HERE, "settings.json"), encoding="utf-8") as f_:
+            write(choose(json.load(f_), rest[0]), os.path.join(HERE, "settings.json"))
+        print("written. One commit, and then the try of the job once more: PLAN.md, \"On the day\"")
+    elif what == "lab" and len(rest) == 1:
+        with open(os.path.join(HERE, "settings.json"), encoding="utf-8") as f_:
+            lab(json.load(f_), os.path.expanduser(rest[0]))
+    elif what == "build":
+        P.build(K)
+    elif what == "play" and rest:
+        P.play(K, K.settings(), rest)
+    elif what == "free" and rest:
+        K.play(K.settings(), rest)
+    elif what == "closed":
+        print(closed(K.settings()))
+    elif what in ("times", "look"):
+        print(P.times(K, *(["after-lab--times.txt"] if what == "look" else [])))
+    elif what == "missing" and len(rest) == 1:
+        print(P.missing(K, K.settings(), rest[0]))
+    elif what == "gather" and len(rest) == 2:
+        P.gather(K, *rest)
+    elif what == "plan":
+        K.plan(K.settings())
+    elif what == "names":
+        print("\n\n".join(f"{k}:\n{v}" for k, v in names(K.settings()).items()))
+    elif what == "errors":
+        errors(K.settings(), K.load())
+    elif what == "read":
+        print(read(K.settings(), K.load()))
+    else:
+        sys.exit(__doc__)

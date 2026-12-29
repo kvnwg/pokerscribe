@@ -1,0 +1,88 @@
+"""How many hands, how long, what it costs, and how likely a pass is: PLAN.md's tables. Standard library only.
+
+    python3 sizes.py            # the errors, the hours and the chances, with the hands, the noise and the seconds in settings.json
+
+The rule is braver.py's own (`judged`), read on made-up figures with these errors, so a line that is missing here is missing there too."""
+import os
+import random
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import braver as B      # noqa: E402
+
+K = B.K
+TRIES = int(os.environ.get("TRIES", 4000))
+DOLLARS, CORES, AROUND = 1.51, 64, 14 / 60       # one hour of the machine; hours of it that go for the start, the build and the end
+
+
+def errors_of(cfg):
+    """The error of each part's figure: what one hand is off by, over the root of the hands."""
+    n = {name: p["sessions"] * p["hands"] for name, p in B.parts(cfg).items()}
+    off = lambda p: cfg["noise"].get(p["kind"], cfg["noise"].get(p["table"]))
+    return {name: 100 * off(p) / n[name] ** 0.5 for name, p in B.parts(cfg).items() if off(p)}
+
+
+def made_up(cfg, se, weak, strong=0.0, alone=0.0, rng=random):
+    """The figures of one exam: the bot is truly `weak[x]` better at x. The exam's look at itself comes out as it should; how rarely it doesn't is said in PLAN.md."""
+    f, fig = {}, lambda mean, e: K.Fig(rng.gauss(mean, e) if e else mean, e)
+    for name, p in B.parts(cfg).items():
+        if p["kind"] in ("weak", "strong", "alone") and "again" not in p:
+            f[name] = fig({"weak": weak.get(p["table"], 0.0), "strong": strong, "alone": alone}[p["kind"]], se[name])
+            f[name + " apart"] = K.Fig(0.0, 1.0)
+    f.update({c + " apart": K.Fig(0.0, 1.0) for c in ("check-bad", "check-strong", "check-weak", "check-direct")})
+    f.update({"check-bad": K.Fig(-50.0, 2.0), "check-direct": K.Fig(4.0, 0.5), "check-direct by two counts": K.Fig(4.0, 0.5)})
+    for a in ("fcpa6", "wide-t"):
+        f.update({a: K.Fig(0.0, 0.0), a + " alike": True})
+    return f
+
+
+def chance(cfg, se, weak, strong=0.0, alone=0.0):
+    rng, passed, why = random.Random(1), 0, {}
+    for _ in range(TRIES):
+        said, reasons, _, _ = B.judged(cfg, made_up(cfg, se, weak, strong, alone, rng))
+        passed += said.startswith("passes")
+        for x in {"no clear win" if r.startswith("no clear win") else r.split(":")[0] for r in reasons if not r.startswith("a clear win")}:
+            why[x] = why.get(x, 0) + 1
+    most = max(why, key=why.get) if why else ""
+    return f"{passed / TRIES:.0%}", f"{most} ({why[most] / TRIES:.0%})" if why else ""
+
+
+def hours(cfg):
+    out = {}
+    for name, p in B.parts(cfg).items():
+        kind = p["kind"] if "again" not in p else "looks at itself"
+        out[{"attack": "attackers", "check": "looks at itself", "direct": "looks at itself", "beside": "tiny"}.get(kind, p["table"] if kind == "weak" else kind)] = \
+            out.get({"attack": "attackers", "check": "looks at itself", "direct": "looks at itself", "beside": "tiny"}.get(kind, p["table"] if kind == "weak" else kind), 0) + 4 * K.hours_of(cfg, p)
+    return out
+
+
+def main():
+    cfg = K.settings()
+    se, parts = errors_of(cfg), B.parts(cfg)
+    pool = K.pooled(cfg, {n: K.Fig(0.0, e) for n, e in se.items()})
+    print("| | Hands a table and test | One hand is off by | Error in one test | Both tests |\n| --- | ---: | ---: | ---: | ---: |")
+    for t in cfg["weak"]:
+        print(f"| {t} | {parts[t + '-1']['sessions'] * 300:,} | {cfg['noise'][t]:.2f} bb | {se[t + '-1']:.2f} | {pool[t].se:.2f} |")
+    print(f"| the three together | | | {pool['weak-1'].se:.2f} | {pool['weak'].se:.2f} |")
+    for k, words in (("strong", "strong files, each of four tables"), ("alone", "one strong file among five of the bot")):
+        x = ("alone-" if k == "alone" else "") + cfg["strong"][0]
+        print(f"| {words} | {parts[x + '-1']['sessions'] * 300:,} | {cfg['noise'][k]:.2f} bb | {se[x + '-1']:.2f} | {pool[x].se:.2f} |")
+        print(f"| all of them together; the strangers alone | | | | {pool[k].se:.2f}; {pool['strangers' if k == 'strong' else 'alone strangers'].se:.2f} |")
+    h = hours(cfg)
+    all_ = sum(h.values())
+    wall = all_ / CORES / 0.95 + AROUND
+    print("\n| Part | Core hours |\n| --- | ---: |\n" + "\n".join(f"| {k} | {v:.1f} |" for k, v in h.items()) + f"\n| **all** | **{all_:.0f}** |")
+    print(f"\nOne rented machine with {CORES} cores: {wall:.2f} hours, ${wall * DOLLARS:.2f}. One free machine with 4 cores: {all_ / 4:.0f} hours. Of these free machines ten: {all_ / 40:.1f} hours.")
+    print("\n| The new bot is truly better by (formula, amateur, learned) | Chance of a pass | What refuses it most often |\n| --- | ---: | --- |")
+    for w in (2, 4, 6):
+        print("| {} at each of the three | {} | {} |".format(f"+{w}", *chance(cfg, se, dict.fromkeys(cfg["weak"], w))))
+    for w in (2, 4, 6):
+        for a in (0, -1, -2):
+            print("| {} at formula and learned, {} at amateur | {} | {} |".format(f"+{w}", a, *chance(cfg, se, {"formula": w, "learned": w, "amateur": a})))
+    print("| nothing at all | {} | {} |".format(*chance(cfg, se, {})))
+    print("| +4 at each of the three, and 0.4 worse among strong files | {} | {} |".format(*chance(cfg, se, dict.fromkeys(cfg["weak"], 4), strong=-0.4)))
+    print("| +4 at each of the three, and a strong file alone wins 0.4 more | {} | {} |".format(*chance(cfg, se, dict.fromkeys(cfg["weak"], 4), alone=0.4)))
+
+
+if __name__ == "__main__":
+    main()
