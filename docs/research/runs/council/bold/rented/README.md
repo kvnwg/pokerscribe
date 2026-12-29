@@ -1,6 +1,6 @@
 # The braver council on the real file: one rented job
 
-**Status: 29 December 2026, 20:45 UTC: ready to launch, not launched.** An idea test inside the standing limits ($5 and three hours). Nothing here adopts anything, changes a gate, or says how safe is safe enough.
+**Status: played on 29 December 2026, 1 hour 18 minutes, $1.98. The answers: `RESULTS.md`.** This page is the plan as it was launched. Nothing here adopts anything, changes a gate, or says how safe is safe enough.
 
 **Like you're five.** Two helpers are testing whether our robot may dare more against weak players: does it win, and can a clever cheat use it? They play with a small practice copy of the robot on slow computers. This job asks the same two questions with the real robot on one big rented computer, for about two and a half hours. It also asks a third one: does it help if every stranger gets more trust at the start?
 
@@ -25,10 +25,10 @@
 
 ## Launch (the manager, on the owner's Mac)
 
-**The commit is `COMMIT_HERE`.** The run is `bold-real`. Everything else stands in the kit's `LAUNCH.md`, with this job's names in it:
+**The commit is `f1bb1e3f5ab2cc4a1d53bd1342448d22fda36a0e`.** The run is `bold-real`. Everything else stands in the kit's `LAUNCH.md`, with this job's names in it:
 
 ```bash
-cd ~/pokerscribe && git -c gc.auto=0 -c maintenance.auto=false fetch origin claude/bold-rented-1 && git switch --detach COMMIT_HERE && git status --short
+cd ~/pokerscribe && git -c gc.auto=0 -c maintenance.auto=false fetch origin claude/bold-rented-1 && git switch --detach f1bb1e3f5ab2cc4a1d53bd1342448d22fda36a0e && git status --short
 python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/council/bold/rented commands      # steps 2 to 7; step 1 is the line above
 ```
 

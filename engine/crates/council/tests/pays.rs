@@ -128,35 +128,35 @@ fn the_price_kept_apart_is_the_same_account_as_long_as_nobody_is_ruled_out() {
             // gifts and bad luck, as a book would have them
             let gave = if hand % 3 == 0 { ((hand * 7919) % 41) as f64 / 4.0 - 4.5 } else { 0.0 };
             let price = if usual.covers(0.5) { 0.1 } else { 0.0 };
-            assert_eq!(price > 0.0, apart.left(5) + 1e-9 >= 0.5, "hand {hand}");
+            assert_eq!(price > 0.0, apart.left(5.0) + 1e-9 >= 0.5, "hand {hand}");
             if debts { usual.settle_with_debts(5.0 * price, gave) } else { usual.settle(5.0 * price, gave) }
             apart.settle_apart(price, gave, 5.0, debts);
-            assert!((usual.paid() - apart.left(5)).abs() < 1e-6, "hand {hand}: {} and {}", usual.paid(), apart.left(5));
+            assert!((usual.paid() - apart.left(5.0)).abs() < 1e-6, "hand {hand}: {} and {}", usual.paid(), apart.left(5.0));
         }
         // kept with the notes
         let line = apart.line();
         let again = Notes::of_line(&line, library.library()).expect("a line");
-        assert_eq!((again.left(3), again.line()), (apart.left(3), line));
-        assert!(apart.left(1) > apart.left(5) + 1.0);
+        assert_eq!((again.left(3.0), again.line()), (apart.left(3.0), line));
+        assert!(apart.left(1.0) > apart.left(5.0) + 1.0);
     }
     // three of the five are ruled out: the account is worth more, and is used up at that count. Then one of them may be a council after all: what is
     // missing isn't forgiven, neither by a hand without a gift nor by bad luck
     let mut notes = new();
     (0..25).for_each(|_| notes.settle_apart(0.1, 0.0, 2.0, false));
-    assert!((notes.left(2) - 0.0).abs() < 1e-9 && (notes.left(3) + 2.5).abs() < 1e-9);
+    assert!((notes.left(2.0) - 0.0).abs() < 1e-9 && (notes.left(3.0) + 2.5).abs() < 1e-9);
     notes.settle_apart(0.0, 0.0, 3.0, false);
     notes.settle_apart(0.0, -4.0, 3.0, false);
-    assert!((notes.left(3) + 2.5).abs() < 1e-9);
+    assert!((notes.left(3.0) + 2.5).abs() < 1e-9);
     notes.settle_apart(0.0, 3.0, 3.0, false);
-    assert!((notes.left(3) - 0.5).abs() < 1e-9);
+    assert!((notes.left(3.0) - 0.5).abs() < 1e-9);
     // for whom the table pays half, bad luck counts until the account holds half of what was used, and not only until it holds all of it
     let mut notes = new();
     (0..60).for_each(|_| notes.settle_apart(0.1, 0.0, 0.5, false));
-    assert!((notes.left(1) + 1.0).abs() < 1e-9);
+    assert!((notes.left(1.0) + 1.0).abs() < 1e-9);
     notes.settle_apart(0.0, -1.5, 0.5, false);
-    assert!((notes.left(1) + 2.5).abs() < 1e-9);
+    assert!((notes.left(1.0) + 2.5).abs() < 1e-9);
     notes.settle_apart(0.0, -1.5, 0.5, false);
-    assert!((notes.left(1) + 3.0).abs() < 1e-9);
+    assert!((notes.left(1.0) + 3.0).abs() < 1e-9);
 }
 
 /// Which of five players a council on the test file with these words is open against, and at what price: each surely unlike us or not, what it gave and

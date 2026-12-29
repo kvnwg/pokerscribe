@@ -175,7 +175,7 @@ impl Live {
             [whole.is_some(), self.council.second_against(6, me as usize, &known)[0].is_some(), bold]
         };
         let open: [[bool; 3]; 5] = std::array::from_fn(|k| is_open(k as u32 + 1));
-        let accounts: Vec<f64> = councils.values().map(|x| x[&0].left(5)).collect();
+        let accounts: Vec<f64> = councils.values().map(|x| x[&0].left(self.council.times(5))).collect();
         let account = if accounts.is_empty() { self.credit } else { accounts.iter().sum::<f64>() / accounts.len() as f64 };
         let count = open.iter().filter(|x| x[0] || x[1]).count();
         let ways = [0, 1, 2].map(|way| open.iter().filter(|x| x[way]).count());
