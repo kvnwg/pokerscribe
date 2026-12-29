@@ -136,6 +136,16 @@
  },
  "items": [
   {
+   "name": "bold-council",
+   "worth": "big",
+   "what": "A memory part that is braver against players whose accounts are full, and learns how far its four advisers can be trusted",
+   "figure": "at the exam's three weak kinds our models would bring 102 bb/100 without any caution, today's council brings 12 (lab file). At single real people braver councils won 8 to 20 more. What stopped them: the price of safety, and the amateurs",
+   "where": "docs/research/runs/council/bold/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "the manager's machine since 29 December, 15:45 UTC (first look); helpers from 18:00 UTC"
+  },
+  {
    "name": "full-search",
    "worth": "big",
    "what": "Search on the flop, turn and river, in pots of two, on big-tree",
