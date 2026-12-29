@@ -10,7 +10,7 @@ FORM: NAME,pays=0.06,strike=0.298/0.066[,books=0.03/0.03][,bold=0.19:1,strike2=0
     pays, bold: big blinds a hand for each council, as in a council's name; many: how many councils share what a player gives (1 where one of ours sits alone)
     strike: what a hand at open councils brings the attacker more than a hand at our plain file, and its error; strike2: in the braver way
     books: what the strike itself is booked more than the same attacker at our plain file, and its error
-FOLDER: rows of `planner --books 0`: trap6.csv, books_trap6_0.5.csv, books_trap6_1.csv, the same sessions in each.
+FOLDER: rows of `planner --books 0`: trap6.csv, books_trap6_0.5.csv, books_trap6_1.csv, the same sessions in each. Several folders with commas between them are read together.
 
 The attacker chooses at every hand how to pay (trap6, who pays nothing on purpose, or a bookkeeper) and whether the councils are open to him at all, as if he could open and
 shut the gate at will. He can't choose the way: with enough in the account a hand is played, and charged, in the braver one. With `--choose 1` he may choose that too.
@@ -50,8 +50,8 @@ def form_of(words):
 class Paper:
     def __init__(self, folder, hands=300):
         tables = {n: defaultdict(list) for n in PAYERS}
-        for one in str(folder).split(","):
-            for n in PAYERS: tables[n].update(rows(Path(one) / f"{n}.csv"))
+        for number, one in enumerate(str(folder).split(",")):       # several folders may use the same numbers for their sessions
+            for n in PAYERS: tables[n].update({s + number * 10 ** 9: x for s, x in rows(Path(one) / f"{n}.csv").items()})
         some = sorted(set.intersection(*(set(t) for t in tables.values())))
         get = lambda n, k: np.array([[h[k] for h in tables[n][s][:hands]] for s in some])
         self.hands, self.sessions = hands, len(some)
