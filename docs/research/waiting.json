@@ -132,6 +132,14 @@
   "the-whole-new-bots-exam-read": {
    "what": "The exam of the whole new bot (`four-flopturn` with council, thinking and guess) is read",
    "happened": "2026-12-29"
+  },
+  "the-braver-form-is-chosen": {
+   "what": "One form of the braver council is chosen from the rented test, the safety test and the fielded test, with its price",
+   "happened": null
+  },
+  "owner-on-the-braver-exam": {
+   "what": "The owner says yes to the braver bot's exam (at most $4.50 on a rented machine) and to how safe is safe enough",
+   "happened": null
   }
  },
  "items": [
@@ -139,11 +147,46 @@
    "name": "bold-council",
    "worth": "big",
    "what": "A memory part that is braver against players whose accounts are full, and learns how far its four advisers can be trusted",
-   "figure": "first look, 29 December: over five kinds of weak players the new word wins 10.8 ± 2.2 bb/100 more than today's council (folk +21.5 ± 5.7, amateur +1.0 ± 3.6), V2 of 25 December as much. Open: safety, all four kinds of model seated, tables where only some are weak, the thinking on",
+   "figure": "two looks of 29 December, bb/100 more than today's council: over five kinds of weak players +10.8 ± 2.2 (folk +21.5 ± 5.7), and with all four kinds of model seated +7.7 ± 2.5 over the exam's three, level at amateur (-0.8 ± 4.4). Open: safety, amateur with more sessions, the thinking on",
    "where": "docs/research/runs/council/bold/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "four helpers since 29 December, 18:03 and 18:25 UTC (claude/council-judge-1, claude/bold-safety-1, claude/bold-fielded-1, claude/fresh-eyes-1), and the manager's machine from about 20:10 UTC"
+   "who": "helpers since 29 December (claude/council-judge-1, claude/bold-safety-1, claude/bold-fielded-1, claude/bold-rented-1), and the manager's machine"
+  },
+  {
+   "name": "mixed-pots",
+   "worth": "big",
+   "what": "The council also wins from weak players while strong ones are still in the hand: the weak ones' accounts pay for the risk",
+   "figure": "small files, 29 December: with two weak players of five today's council keeps 0.22 ± 0.05 of its win with five, with one 0.09 ± 0.04; by their number it would be 0.40 and 0.20",
+   "where": "docs/research/runs/fresh_eyes/MIXED.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "a helper since 29 December, 20:13 UTC (claude/mixed-pots-1)"
+  },
+  {
+   "name": "the-sealed-people-once",
+   "worth": "big",
+   "what": "The chosen braver form, today's council and V2 play the folk's sealed people, whom nobody has met. They can be asked only once",
+   "figure": "about 2.5 hours on 4 cores, $0; the program is tools/council/sealed.py",
+   "where": "docs/research/runs/fresh_eyes/BRIEF.md",
+   "state": "waiting",
+   "waits_for": [
+    "the-braver-form-is-chosen"
+   ],
+   "look_again": "2026-12-31"
+  },
+  {
+   "name": "the-braver-exam",
+   "worth": "big",
+   "what": "The exam of our best bot with the braver council against today's best bot",
+   "figure": "about 2.9 hours on one rented machine, at most $4.50; the kit is being tested on claude/braver-exam-1",
+   "where": "docs/research/runs/council/bold/README.md",
+   "state": "waiting",
+   "waits_for": [
+    "the-braver-form-is-chosen",
+    "owner-on-the-braver-exam"
+   ],
+   "look_again": "2026-12-31"
   },
   {
    "name": "full-search",
