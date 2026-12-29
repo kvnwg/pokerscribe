@@ -704,7 +704,13 @@ impl Council {
             for (&home, &answer) in x.homes.iter().zip(answer).filter(|x| x.0 != x.1) {
                 assert!(keep == 0.0 && !pool && between.is_none() && within == 1.0 && pull.is_none() && louder.is_none(), "a diary knows only the plain average");
                 let mut asks = |seed, times| diary::reckon(s, others, say, x.hand, [answer, home], by_file.then_some(file), followed, seed, times).unwrap_or_default();
-                diary::write(diary::Entry { moves: [answer, home], then: asks(seed, deals), anew: asks(mix(seed, 0xD1A2), self.trial.diary) });
+                let told = |kind: usize| others.live().iter().filter_map(|&p| known[p]).filter(|_| kind < self.library.len()).map(|notes| notes.told(kind)).sum();
+                diary::write(diary::Entry {
+                    moves: [answer, home],
+                    then: asks(seed, deals),
+                    anew: asks(mix(seed, 0xD1A2), self.trial.diary),
+                    told: std::array::from_fn(told),
+                });
             }
         }
         answers
