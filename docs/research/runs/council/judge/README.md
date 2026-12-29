@@ -1,6 +1,6 @@
 # A learned judge for the council ($0)
 
-**Status, 29 December 2026, 18:20 UTC: the log stands, the lab file is in training, no counted hand yet.** Nothing here adopts anything. Our best bot plays on as it is.
+**Status, 29 December 2026, 18:33 UTC: the log stands, the lab file is in training, no counted hand yet.** Nothing here adopts anything. Our best bot plays on as it is.
 
 **Like you're five.** Our robot asks four advisers what a move would win. Today it only moves if all four say yes. A braver robot takes their average. The average is right when the advisers know people like this one, and wrong when they don't. So we write down thousands of times what each adviser said and what was really true. From that we learn how far to believe them.
 
@@ -32,6 +32,13 @@
 5. **One test on fresh cards and fresh players.** Its rule goes in here before its first counted hand.
 
 **What can go wrong:** the figures on paper price each move alone, as `room` does. What a move leads to later is only seen when it is played. So step 5 plays.
+
+## The log, checked
+
+- **It changes no move:** all hands of three councils (all agree, the average, `bold=0.19:1:average`) are the same with and without it (`engine/crates/council/tests/ledger.rs`).
+- **It holds what the council decides by:** from a page alone, the council's own rule makes the council's very move, at every page of those councils. `log.py rules` checks the same on every log it reads.
+- **Less luck:** on 8 practice sessions (made-up file, never counted) the true worth on 240 deals had half to a third of the usual price's error.
+- **A log costs time:** a move takes about twice as long. Nothing that sits an exam has it: the word is no part of an agent's name.
 
 ## Seeds (`council-judge` in `seeds.json`)
 
