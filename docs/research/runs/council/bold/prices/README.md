@@ -1,6 +1,6 @@
 # The prices of the braver councils: the second rented job
 
-**Status: being rehearsed, not ready (29 December 2026, 23:19 UTC). Do not launch yet.** An idea test: it adopts nothing, changes no gate, and doesn't say how safe is safe enough. That is the owner's.
+**Status: ready to launch, not launched (29 December 2026).** An idea test: it adopts nothing, changes no gate, and doesn't say how safe is safe enough. That is the owner's.
 
 **Like you're five.** The first job showed two things: our robot wins more from weak players if it dares more, and the pocket money that should stop a cheat hardly helps where one robot of ours sits alone among strangers. So there is a new rule (`../../alone/README.md`): be stingy while the others could be robots like us, be generous once we know that we are alone. This job plays the new rule with the real robot against five kinds of weak players, and lets the cheat strike in every case that the rule leans on.
 
@@ -85,4 +85,12 @@ python3 $R/fielded/read.py $A/together $A/forms.txt; python3 $R/prices/sums.py $
 
 One of our core minutes is reckoned as 0.62 of the machine's, as the first job was measured. If the search finds a new best strike, its prices take about 7 minutes more.
 
-@TRIED@
+## Tried here in miniature
+
+29 December 2026, 23:09 to 23:26 UTC, 4 cores, $0, by `lab.py try`: the kit's own steps with a lab file and practice cards.
+
+- **20 pieces, one of every kind but the best new strike, all whole at the first go.** The queue's earlier plan was rehearsed at 22:26 UTC and showed a mistake of mine: the "late" notes were taken after 5 hands instead of 100. It was mended and has a test. A new best strike was played there with one named by hand, and came out whole.
+- **The two changed programs do what they did:** `lone` wrote the same rows with and without `--books`, and `strike` the same rows and bookings as the first job's miniature at the plain file.
+- **The rows go beside the first job's and into every reader,** `sums.py` too (with some of the first job's real folders lent, because the miniature has no payers).
+- **Tests:** `tools/council/tests/test_bold_prices.py`, and of the engine `copies` and `pays`.
+- **Not seen yet:** the real file with these pieces on the big machine. The times are reckoned from the first job's.
