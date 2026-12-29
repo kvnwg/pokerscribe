@@ -1,6 +1,6 @@
 # Better corrections for the braver council ($0, on a lab file)
 
-**Status, 29 December 2026, 22:50 UTC: the plan stands, and nothing counted has been played.** Nothing here adopts anything.
+**Status, 29 December 2026, 23:03 UTC: round A plays since 22:52 UTC, and nothing has been read.** Nothing here adopts anything.
 
 **Like you're five.** Our robot asks four advisers how a player plays. While it plays, it corrects the advisers: "this one folds more than you say". The robot with corrected advisers wins the most from weak players. We never asked how strongly it should correct them now that it dares more. We try some ways on players of our own, and then test the best one on others.
 
@@ -39,15 +39,17 @@ The makers G, T, D and R, each table without the kind of model that made its pla
 
 ## Step 2: one fair comparison
 
-`none`, `as-now` and the best, at `formula`, `amateur`, `learned`, `gut` and the open folk, all four kinds of model seated, 200 sessions a kind on cards nobody has seen. Twice on the same cards: with open accounts, and as fielded (`pays=0.19&credit=5`). An error of about 1.2 in the mean of the five.
+`none`, `as-now` and the best, at `formula`, `amateur`, `learned`, `gut` and the open folk, all four kinds of model seated, 200 sessions a kind on cards nobody has seen. Twice on the same cards: with open accounts, and as fielded (`pays=0.19&credit=60&copies=2&counts=now`). An error of about 1.2 in the mean of the five.
 
-**The bar:** ahead of `as-now` by 3 bb/100 or more in the mean of the five, that lead at least 2.5 errors, and at no kind behind by 2 errors. **It has to hold in both ways of keeping accounts.** With accounts there are fewer open hands, so 3 is harder there; both are shown, whatever comes out. Read once, when it is whole.
+**Changed at 23:03 UTC, on the manager's word, during round A, before any of its rows was read and before any hand of step 2:** "as fielded" was `pays=0.19&credit=5` in the first plan. A new way of charging (`copies=2`: a hand costs the price times the square of the number of councils that there may be, `../../alone/README.md`) leaves the accounts of a council alone among weak players open nearly all evening, so that is what would be fielded. The bar stays.
+
+**The bar:** ahead of `as-now` by 3 bb/100 or more in the mean of the five, that lead at least 2.5 errors, and at no kind behind by 2 errors. **It has to hold in both ways of keeping accounts.** Both are shown, whatever comes out. Read once, when it is whole.
 
 **The price of 0.19 doesn't hold** since tonight (the rented page asks 0.26). All forms here pay the same, so their order is fair. What each wins would be less at 0.26.
 
 ## Step 3: can a cheat teach it? (only if step 2 passes)
 
-A council that corrects its models believes what it sees. The strikes of `../safety/` (`trap6` and `trap-all`, after 40 and after 100 hands of acting weak, notes made with the same `pull=`) at the best form and at `as-now`, on the same deals. The rule for it is written here before the first counted deal.
+A council that corrects its models believes what it sees. The strikes of `../safety/` (`trap6` and `trap-all`, after 40 and after 100 hands of acting weak, notes made with the same `pull=`; `trap-all` first, it is the worst one on the real file) at the best form and at `as-now`, on the same deals. The rule for it is written here before the first counted deal.
 
 ## Choices that may hide something
 
