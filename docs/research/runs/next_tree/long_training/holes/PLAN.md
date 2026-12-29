@@ -81,6 +81,8 @@
 
 **At full size finer cards cost far more than the small tree's 2 to 4%** (the manager, 28 December, 00:12 UTC): the training itself does 123,226 rounds a second and 116,000 after it went on, `five` did 157,291. That is 1.28 to 1.35 times the time a round. **The whole training says more** (28 December, 09:04 UTC): 3,271 million rounds in 8.16 hours are 111,300 a second, so **1.41 times** on average, and 1.46 at its slowest. The program and its page still say 1.3, 228 minutes and $6.80. Expect the row with 1.41. `five`'s BR6 trained for 76 minutes, and 1.92 times the numbers make 146.
 
+**What it really took: 122 minutes of training, 125 with the answers, and 115 GB.** That is 0.83 times `five`'s time a round, not 1.41. One seat alone goes faster a round than all six in one run, because it touches fewer places at a time (my reading, not measured). The shares of the time were 0.69, 1.38, 1.23, 0.98, 0.93 and 0.79 (button first), much nearer to the small tree than to phase 8. **For the next check: about 0.85 times `five`'s time a round, and the small tree's shares.** What follows was the plan.
+
 | Finer cards cost a round | BR6's training | The whole run | Price |
 | --- | --- | --- | --- |
 | 1.3 times (what `price` says) | 190 minutes | 228 minutes | $6.80 |
@@ -105,6 +107,14 @@
 - **The exam's own formula would give 37.3 billion rounds, not 14.3,** because it takes the flop's 1,000 groups for every street ("never too little", `tools/exam/job.py`, `br6_bytes`). Here each street counts by its own groups.
 - **That choice is worth more than the room to the bar.** With the formula's rounds BR6 would win about 2.3 to 3.7 bb/100 more (the independent reader; the lab's curve above gives the 3.7). **So a file just like `five` passes here and would fail there.**
 - **Why the choice stands:** R+ (0.612 rounds for each number) and `five` (0.615) were measured with the same practice as the new file here (0.612). The bar is R+'s figure plus 5, so the bar and the figure belong together. With 2.6 times the practice on one side only, the new file would be held against an R+ whose BR6 had learned less.
+
+## For a file with still finer cards
+
+Written on 28 December 2026 for [`finer_still`](../../../shared_tree/finer_still/README.md), whose lab test doesn't ask about holes. Nothing here changes its rule.
+
+- **Its check for holes would be cheaper than its page says,** by what this one really took (125 minutes for 14.3 billion rounds, 115 GB where 185 was the upper end). `turn15` (24.0 billion rounds): about 4 to 4.5 hours and $9 to $11, not $16 to $19. `all15` (34.6 billion): about 5.5 to 6.5 hours and $13 to $16, not $25 to $32. Both on c4a-highmem-64. That assumes at most 1.2 times the time a round of this run.
+- **But the check is where such a file can fail.** `four-flopturn` won clearly at the tables and stands 0.06 over the bar. Whether finer cards or longer practice brought the 0.69 ± 0.62 over `five` isn't known. A still finer file starts from here and not from `five`'s 0.63 of room.
+- **The lab can't forecast it:** it had said 3.26 less, and here it was 0.69 more. So before a full-size training is bought, the owner should hear that a yes from the lab says nothing about this check.
 
 ## The guards, and what a Spot stop costs
 
