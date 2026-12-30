@@ -1,6 +1,7 @@
-"""Reads the one-blind question's rows by the rules of README.md, "How it is read".
+"""Reads the one-blind question's rows by the rules of README.md, "How it is read", and those of the second step by "The second step".
 
-    python3 read.py rows/*.tar.xz        (or folders with the .jsonl files)
+    python3 read.py rows/*.tar.xz                 (or folders with the .jsonl files)
+    python3 read.py --second rows2/*.tar.xz       the whole bot with its thinking
 
 Everything is in bb/100: what our bot (the council; in the rows "with its head" the whole bot; beside it the plain file) wins more with the word than without it,
 plus or minus one standard error over the tables.
@@ -13,6 +14,7 @@ import sys
 import tarfile
 
 FLOOR = 5.0      # what it has to win at the outside bot
+SHARP = 1.0      # the second step: every line's error has to be under this, or it is played on
 MOST = 1.0       # what it may lose elsewhere, and what somebody may win by folding on purpose
 
 
@@ -57,6 +59,32 @@ def mean(values):
     return m, math.sqrt(sum((x - m) ** 2 for x in values) / (n - 1) / n) if n > 1 else float("inf")
 
 
+def second(places):
+    """The second step: the whole bot with the word against the whole bot without it."""
+    rows = gather(places)
+    kinds = [("head-bot", "five of the outside bot"), ("head-ours", "five of ours, mended"),
+             ("head-bait-3-0.3-himself", "one folds on purpose, then as always"), ("head-bait-3-0.3-least", "one folds on purpose, then least raise")]
+    print(f"{'':40}{'whole bot':>18}{'plain file':>18}{'tables':>8}")
+    wrong, open_ = [], []
+    for kind, name in kinds:
+        got = list(rows.get(kind, {}).values())
+        if len(got) < 2:
+            open_.append(f"no rows: {name}")
+            continue
+        (x, se), file = mean([v[0] for v in got]), mean([v[1] for v in got])
+        print(f"{name:40}{x:+10.2f} ± {se:.2f}{file[0]:+11.2f} ± {file[1]:.2f}{len(got):8}")
+        if se > SHARP:
+            open_.append(f"too few tables: {name}, ± {se:.2f}")
+        if kind == "head-bot" and (x < FLOOR or x < 2.5 * se):
+            wrong.append(f"wins {FLOOR:.0f} at the outside bot, clearly above 0: {x:+.2f} ± {se:.2f}")
+        if kind != "head-bot" and x < -MOST:
+            wrong.append(f"loses at most {MOST:.0f}, {name}: {x:+.2f} ± {se:.2f}")
+    print("\n" + ("OPEN" if open_ else "NO" if wrong else "YES"))
+    for x in open_ + wrong:
+        print("  " + x)
+    print("What it wins at players with a book is a line of its own, never strength.")
+
+
 def main(places):
     rows = gather(places)
     of = {}
@@ -97,4 +125,4 @@ def main(places):
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    second(sys.argv[2:]) if sys.argv[1:2] == ["--second"] else main(sys.argv[1:])

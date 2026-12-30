@@ -33,6 +33,42 @@ All five rules hold. It adopts nothing: it is worth a question in the next exam.
 
 **One thing isn't right yet, the head after a question.** Among our own the whole bot loses 1.4 ± 0.8 with the word, and in the lab it lost 2.9 ± 1.1, where the council and the plain file lose 0.2 to 0.4. The rule allows it (it isn't clearly more than 1), but the cause is known and it is a fault of the build. After its own one-blind bet the searcher found that bet in none of its solves, so it left the rest of the street to the file, and on the next street it took its own hands for those before the bet. The mend is a word of the searcher's, `over:tiny=check&...`: such a bet was made with the hands that it checks. It came after the kit, so nothing above has it. In the lab the whole bot with it is at +0.2 ± 1.4 among our own (12 evenings, before -2.9 ± 1.1 in 16); what is lost after a raise went from -2.5 ± 0.9 to +0.6 ± 1.1. The next kit measures it.
 
+## The second step: the whole bot with its thinking (the plan, written before a hand of it was played)
+
+**The question.** The council and the plain file are measured. The bot that would really play is the whole one: its file, its council and its head. What does the word win for it at the outside bot, does it still lose about 2 among our own, and what does somebody win who knows of the word and folds on purpose?
+
+**Who plays.** Our bot of today to the letter ([FROZEN_BRAVER.md](../../../exam/braver/FROZEN_BRAVER.md)) with one word more in its head, `tiny=check`, the mend above. Without the question nothing hangs on that word: the bot never makes such a bet by itself, and it moves as without it. So both sides have it, and one sits with `ask:on:` and one without, each for its own evening of 300 hands on the same cards.
+
+| Table | Seed | Evenings, about |
+| --- | --- | --- |
+| five of the outside bot | 1,321,274 | 160 |
+| five of ours, mended | 1,321,275 | 80 |
+| four of ours, and one who folds to the first three questions on purpose, with hands that beat less than three in ten, and then plays as always | 1,321,276, from 1,000 | 80 |
+| the same, and then the least raise every time | 1,321,276, from 31,000 | 80 |
+
+**Whoever folds on purpose sits at the calm program now** (`bait:...` as a table of `forks`). In the first step his evenings were really played, card by card. With the plain file that was good enough. With the whole bot it isn't: once a question has changed its notes, the two sides play other hands for the rest of the evening. He answers to what a bot did earlier in the evening, so each side has its own evening with him, and he counts his folds in each by itself (`Five::Baits` in `engine/crates/exam/src/forks.rs`; the tests are in `tests/bait.rs`).
+
+**The rule, read once when all shares are in** (`read.py --second`):
+
+1. At the outside bot it wins at least 5 bb/100 more with the word, and at least 2.5 of its standard errors.
+2. Among five of our own it loses at most 1.
+3. Whoever folds on purpose wins at most 1 more, in both forms.
+4. Every line's standard error is under 1. If one isn't, that line is played on before anything is read as an answer.
+
+All four: YES. Then the word is ready to be asked for in the next exam, and that exam decides, not this page. A NO on line 2 or 3 alone sends the word back to me, with its loss at the head.
+
+**What it doesn't say.** Nobody here thinks but our own bot: five of our whole bot as the others aren't played (they take minutes for a hand, and the calm program can only guess at them). The folk and the weak tables were measured with the council alone. And the outside bot is one bot: another one with a book may have mended the hole, then the word wins nothing from it and costs what it costs among our own.
+
+**A stronger form may exist.** On the same day somebody else on this project found three sentences that win 21 ± 0.5 from `second` and 17 ± 0.5 from `small`, and nothing from us: most of it on the turn, by betting a tenth of the pot unless the hand is good. That is another hole of the same family, small bets that a book reads as bigger ones, and it wins twice as much as one blind does. But it is a habit that is always on, and it shows the hand: whoever sees a tenth of the pot knows that we are weak. One blind says nothing about our cards. The two fit together: first the one-blind question finds out who plays from a book, then only he gets the tenth of the pot. That would be the next build, if this step says YES.
+
+**Start lines** (COMMIT is in the headline of the commit that says the kit is ready). Two machines that hold the outside bot, and four others that need only our own file. 80 minutes each, $0:
+
+```
+STEP=2 ONLY=outside COMMIT=... MACHINE=1/2 BRANCH=... bash docs/research/runs/council/alone/one_blind/play.sh        and 2/2
+STEP=2 COMMIT=... MACHINE=1/4 BRANCH=... bash docs/research/runs/council/alone/one_blind/play.sh                     to 4/4
+STEP=2 bash docs/research/runs/council/alone/one_blind/play.sh look
+```
+
 ## What is built
 
 A word above the whole bot, off unless named: `ask:on:` before any of its names (`ask:on:both:...`, `ask:on:council:...`). Without it nothing changes, because it isn't there; with an empty purse (`ask:purse=0:`) the bot underneath plays move for move as alone (a test). The program is `engine/crates/search/src/ask.rs`, the tests `engine/crates/search/tests/ask.rs`.

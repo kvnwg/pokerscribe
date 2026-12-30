@@ -31,10 +31,27 @@ fn main() -> Result<(), String> {
     let args: HashMap<&str, &str> = words.chunks(2).map(|x| (x[0].as_str(), x.get(1).map_or("", |v| v.as_str()))).collect();
     let need = |key: &str| args.get(key).copied().ok_or(format!("{key} is missing"));
     let number = |key: &str, usual: u64| args.get(key).map_or(Ok(usual), |x| x.parse::<u64>().map_err(|_| format!("{key}: a number")));
+    let overs: Mutex<HashMap<String, (Arc<search::both::Searcher>, nlhe::Chips)>> = Mutex::default();
     let agent = |name: &str| -> Result<Agent, String> {
         if let Some(trick) = name.strip_prefix("trick:") {
             let trick: search::agents::Shared = Arc::new(Trick::named(trick, |x| search::agents::strategy(x).map(|x| x.strategy))?);
             return Ok(search::agents::shared_agent("trick", trick, false));
+        }
+        // Arms that think with the same words on the same file do it once for both.
+        let over = |name: &str| {
+            if let Some(had) = overs.lock().expect("no panic").get(name) {
+                return Ok(Clone::clone(had));
+            }
+            let new = search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))??;
+            overs.lock().expect("no panic").insert(name.into(), new.clone());
+            Ok(new)
+        };
+        let file = |name: &str| search::agents::strategy(name).map(|x| (x.strategy, x.ante));
+        if let Some(ask) = search::agents::ask_over(name, 0, file, over) {
+            return ask.map(|(words, under)| search::ask::agent(name, words, under));
+        }
+        if let Some(both) = search::agents::both_over(name, 0, file, over) {
+            return both.map(|both| search::both::agent(name, both));
         }
         Ok(open(&[name])?.remove(0))
     };
