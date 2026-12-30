@@ -307,20 +307,82 @@ def test_the_parts_and_what_the_engine_gets(cfg, raw):
                                                                                          [os.path.join(AT, "../thinker/kit", s) for s in os.listdir(os.path.join(AT, "../thinker/kit")) if s.startswith("settings")])
 
 
-@pytest.mark.parametrize("n", [1, 7, 16, 20, 33])
+def sessions_of(raw, work):
+    seen, all_ = {}, B.parts(raw)
+    for name, share in work:
+        a, b = (0, all_[name]["sessions"] - 1) if share == "1/1" else map(int, share.split("-"))
+        seen.setdefault(name, []).extend(range(a, b + 1))
+    return {name: sorted(x) for name, x in seen.items()}
+
+
+@pytest.mark.parametrize("n", [1, 2, 7, 16, 17, 18, 20, 33])
 def test_free_machines_play_every_session_once(raw, n):
     """Dealt out so that all end together. A row that no machine plays would leave the page silent for ever, so none may be missing."""
     dealt, all_ = B.machines(raw, n), B.parts(raw)
-    seen = {name: [] for name in all_}
-    for _, work in dealt:
-        for name, share in work:
-            a, b = (0, all_[name]["sessions"] - 1) if share == "1/1" else map(int, share.split("-"))
-            seen[name] += range(a, b + 1)
-    assert {name: sorted(x) for name, x in seen.items()} == {name: list(range(p["sessions"])) for name, p in all_.items()}
+    assert sessions_of(raw, [x for _, work in dealt for x in work]) == {name: list(range(p["sessions"])) for name, p in all_.items()}
     hours = [h for h, _ in dealt]
-    assert max(hours) - min(hours) < 0.4 and (n != 20 or max(hours) < 4)
+    assert max(hours) - min(hours) < 0.4 and (n < 16 or max(hours) < 4)
     # The dealing alone reckons with slower cores. The settings that the rows are stamped with stay the same.
     assert K.made_by(raw) == K.made_by(B.K.settings())
+    # Each machine's second share is one neighbour's whole share, backwards.
+    if n > 1:
+        for i in range(1, n + 1):
+            work = B.second(raw, i, n)
+            assert sessions_of(raw, work) == sessions_of(raw, dealt[i if i < n else n - 2][1]) and work[0][0] == dealt[i if i < n else n - 2][1][-1][0]
+
+
+def test_few_machines_need_a_file_that_few_have(raw):
+    need = [B.files_for(raw, work) for _, work in B.machines(raw, 18)]
+    assert all({"five", "patch"} <= set(x) for x in need)
+    assert [sum(f in x for x in need) for f in ("bot", "second", "small", "big-tree")] == [2, 3, 3, 4]
+    assert sum(set(x) == {"five", "patch"} for x in need) == 9          # a machine that never had a stranger plays one of these
+
+
+@pytest.mark.parametrize("n", [16, 17, 18])
+def test_one_start_text_for_all_machines(raw, n):
+    with pytest.raises(SystemExit, match="words aren't set"):
+        B.start_text(raw, n, "c" * 40)
+    chosen = {**raw, "words": V2, "open": []}
+    text = B.start_text(chosen, n, "c" * 40)
+    assert not re.search(r"\{[A-Z]+\}", text) and f"COMMIT={'c' * 40} MACHINE=NUMBER/{n} BRANCH=YOUR-OWN-BRANCH bash docs/research/runs/exam/braver/free.sh" in text
+    assert all(f["sha256"] in text for f in raw["files"].values()) and f"   - {n} of {n} (" in text and "\u2014" not in text
+
+
+def test_the_rows_of_all_branches_come_together(raw, tmp_path, monkeypatch, capsys):
+    """Two machines' branches and one without rows: one archive a part, and what is missing by name."""
+    import io
+    import subprocess
+    import tarfile
+    git = lambda at, *x: subprocess.run(["git", "-C", str(at), "-c", "user.name=t", "-c", "user.email=t@example.com", *x], check=True, capture_output=True)
+    there, here = tmp_path / "there", tmp_path / "here"
+    there.mkdir()
+    git(there, "init", "-q", "-b", "main")
+    git(there, "commit", "-q", "--allow-empty", "-m", "x")
+    rows_, name = there / "docs/exam/rows", "learned-1"
+    for branch, first in (("one", 0), ("two", 2), ("empty", None)):
+        git(there, "checkout", "-q", "-b", branch, "main")
+        if first is None:
+            continue
+        rows_.mkdir(parents=True)
+        with tarfile.open(rows_ / f"{name}.from-{first}.tar.xz", "w:xz") as tar:
+            for member, text in ((f"{name}.json", json.dumps({**K.made_by(raw), "commit": "c" * 40})), (f"{name}.{first}-2.jsonl", "".join(json.dumps({"number": first + i, "arms": []}) + "\n" for i in range(2)))):
+                info = tarfile.TarInfo(member)
+                info.size = len(text)
+                tar.addfile(info, io.BytesIO(text.encode()))
+        git(there, "add", "docs")
+        git(there, "commit", "-q", "-m", "rows")
+    git(there, "checkout", "-q", "main")
+    git(tmp_path, "clone", "-q", str(there), str(here))
+    monkeypatch.setattr(K, "ROOT", str(here))
+    monkeypatch.setattr(B, "HERE", str(here / "docs/exam"))
+    (here / "docs/exam/rows").mkdir(parents=True)
+    (here / "docs/exam/rows/old-1.from-0.tar.xz").write_bytes(b"of an earlier look")
+    B.collect(raw, ["one", "two", "empty"])
+    said = capsys.readouterr().out
+    assert "one: 1 archives" in said and "empty: 0 archives, NO ROWS YET" in said and f'PART="{name}" SHARE=4-149' in said and 'PART="amateur-1" SHARE=0-399' in said
+    assert os.listdir(here / "docs/exam/rows") == [f"{name}.from-0.tar.xz"]
+    monkeypatch.setattr(K, "HERE", str(here / "docs/exam"))
+    assert sorted(K.load()[name][1]) == [0, 1, 2, 3]
 
 
 def test_the_made_up_figures_of_the_plan_go_through_the_same_rule(raw):

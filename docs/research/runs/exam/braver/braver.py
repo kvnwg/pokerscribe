@@ -7,18 +7,26 @@
     braver.py errors                    # of a practice alone (PRACTICE=1): how far one hand is off at each table, and the seconds a hand. Never a figure
     braver.py lab FOLDER                # settings.json for the job in miniature, with the lab files in FOLDER (lab.sh)
     braver.py free PART ..              # on a free machine (braver.sh builds the engine first): plays them and packs the rows unread into rows/
-    braver.py machines 20               # what each of 20 free machines with 4 cores would play, and its hours; braver.py machine 3/20 plays the third one's
+    braver.py machines 18               # what each of 18 free machines with 4 cores plays, its hours and the files that it needs
+    braver.py start 18 [COMMIT]         # the one text that starts all of them (START.md, filled in). free.sh does the rest: machine 3/18, then second 3/18, its neighbour's from the end
+    braver.py collect BRANCH ..         # the rows of all machines' branches into rows/, unread, and what is still missing
     braver.py build | play PART[:MINUTES] .. | closed | times | look | missing FROM | gather FROM TO      # as ../thinker/rented/play.py says, on a rented machine and on a free one
 
 It is the kit of ../thinker/kit with four answers of its own: which bots sit in a part, which parts there are, what the engine is told, and how the rows are read. Two councils with other
 prices keep other accounts, so the lead is counted by the engine's word `apart:NEW than OLD`: each plays its own sessions, and each hand is judged in one chair (exam::forks::Plays::Apart).
 While the council's words aren't set (`"open"` in settings.json), every counted hand is refused. PRACTICE=1 plays the practice words on practice seeds."""
+import glob
 import importlib.util
+import io
 import json
 import math
 import os
 import re
+import shutil
+import subprocess
 import sys
+import tarfile
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 THINKER = os.path.join(HERE, "..", "thinker")
@@ -193,12 +201,101 @@ def commit():
     return now
 
 
-_lay_out, _missing, _begin, _machines = P.lay_out, P.missing, K.begin, K.machines
+_lay_out, _missing, _begin = P.lay_out, P.missing, K.begin
+
+
+def line(cfg):
+    """Every part that decides something, in one line: first what needs the outside bot's file, then the large stranger, the small one, `big-tree`, and then what needs our own bot alone.
+    A line cut into equal lengths gives each file to as few machines as can be. The twice played parts stand far from the parts that they repeat."""
+    def place(p):
+        needs = set(K.needs(cfg, p))
+        return next((i for i, f in enumerate(("bot", "second", "small", "big-tree")) if f in needs), 3 if p.get("again") else 4)
+    all_ = [p for p in parts(cfg, K.small()).values() if p["kind"] not in ("beside", "long")]
+    return {p["name"]: p for p in sorted(all_, key=place)}
 
 
 def machines(cfg, n, left_out=()):
-    """What each of n free machines plays, so that all end together. The seconds in the settings are a rented core's, and a free one is slower. The rows say nothing of it."""
-    return _machines({**cfg, "seconds": {k: v if k == "about" else v * cfg["free machine"]["slower"] for k, v in cfg["seconds"].items()}}, n, left_out)
+    """What each of n free machines with 4 cores plays, so that all end together: its hours and its (part, share)s. What decides nothing comes last on each. FETCH=0.9: the first machines have to
+    make the outside bot's file themselves. The seconds in the settings are a rented core's, and a free one is slower; the rows say nothing of it."""
+    slow = {**cfg, "seconds": {k: v if k == "about" else v * cfg["free machine"]["slower"] for k, v in cfg["seconds"].items()}}
+    main = {k: p for k, p in line(slow).items() if not set(K.needs(cfg, p)) & set(left_out)}
+    for few in range(n + 1):
+        load, work = K.dealt(slow, main, n, [K.SETUP + float(os.environ.get("FETCH", 0)) * (i < few) for i in range(n)])
+        if sum(any("bot" in K.needs(cfg, main[name]) for name, _ in w) for w in work) <= few:
+            break
+    load, end = K.dealt(slow, {k: p for k, p in parts(slow, K.small()).items() if p["kind"] in ("beside", "long")}, n, load)
+    return list(zip(load, [a + b for a, b in zip(work, end)]))
+
+
+def files_for(cfg, work):
+    """The files that a machine's parts need."""
+    all_ = parts(cfg)
+    return sorted({f for name, _ in work for f in K.needs(cfg, all_[name])}, key=list(cfg["files"]).index)
+
+
+def second(cfg, i, n):
+    """What the i-th machine plays once it is through: its neighbour's share from the end backwards, ten minutes at a time. The neighbour needs the same files, and goes on forwards. The exam is
+    whole as soon as every row is there, whoever played it; a session that both played has to be the same in both, and `load` holds them against each other."""
+    all_, out = parts(cfg, K.small()), []
+    for name, share in reversed(machines(cfg, n)[(i if i < n else n - 2)][1]):
+        out += [(name, f"{first}-{first + count - 1}") for first, count in reversed(K.in_pieces(cfg, all_[name], int(os.environ.get("T", 4)), share))]
+    return out
+
+
+def play_all(cfg, work):
+    """Part after part. One whose file isn't here waits and stops nothing else. Gives the names of those that wait."""
+    waiting = []
+    for name, share in work:
+        os.environ["SHARE"] = share
+        try:
+            K.play(cfg, [name])
+        except K.Waits as why:
+            waiting += [name] * (name not in waiting)
+            K.say(f"{name} WAITS, and the others go on: {why}")
+    return waiting
+
+
+SIZES = {"five": "0.75 GB", "patch": "18 MB", "big-tree": "1 GB", "small": "0.4 GB", "second": "5.9 GB", "bot": "4.2 GB"}
+
+
+def start_text(cfg, n, commit_):
+    """START.md for n machines, the same text for all of them: the commit, who needs which file, and the files with their sums."""
+    words_of(cfg)
+    with open(os.path.join(HERE, "START.md"), encoding="utf-8") as f:
+        text = f.read()
+    all_ = machines(cfg, n)
+    who = "\n".join(f"   - {i} of {n} ({h:.1f} hours): {', '.join(f'`{x}`' for x in files_for(cfg, work))}" for i, (h, work) in enumerate(all_, 1))
+    has = {x: [str(i) for i, (_, work) in enumerate(all_, 1) if x in files_for(cfg, work)] for x in cfg["files"]}
+    files = "   | File | Where it lies | Size | sha256 | Machines |\n   | --- | --- | ---: | --- | --- |\n" + "\n".join(
+        f"   | `{x}` | `{f['at'].replace('{W}', '~/braver-exam')}` | {SIZES[x]} | `{f['sha256']}` | {'all' if len(has[x]) == n else ', '.join(has[x])} |" for x, f in cfg["files"].items())
+    files += ("\n\n   `bot` comes with its card groups in the folder `buckets-200` beside it. A folder `~/thinker-exam/B` or `~/thinker-exam/cards` from an earlier exam is found by itself. Where `bot` isn't there, the "
+              "program makes it: 28.3 GB fetched twice, about 50 minutes, 20 GB more disk for a while.")
+    for k, v in {"{N}": str(n), "{COMMIT}": commit_, "{HOURS}": f"{max(h for h, _ in all_) - K.SETUP:.1f}", "{MACHINES}": who, "{FILES}": files}.items():
+        text = text.replace(k, v)
+    return text
+
+
+def collect(cfg, branches):
+    """The rows of all branches into one folder, unread, and what is still missing."""
+    folder = "rows-practice" if K.practice() else "rows"
+    at, to, tmp = os.path.relpath(os.path.join(HERE, folder), K.ROOT), os.path.join(HERE, folder), tempfile.mkdtemp()
+    for i, b in enumerate(branches):
+        subprocess.run(["git", "-C", K.ROOT, "fetch", "-q", "origin", f"refs/heads/{b}"], check=True)
+        got = subprocess.run(["git", "-C", K.ROOT, "archive", "FETCH_HEAD", at], capture_output=True)
+        names = []
+        if got.returncode == 0:
+            with tarfile.open(fileobj=io.BytesIO(got.stdout)) as tar:
+                for m in tar.getmembers():
+                    if m.isfile() and re.fullmatch(r"[\w-]+\.from-\d+\.tar\.xz", name := os.path.basename(m.name)):
+                        names.append(name)
+                        with open(os.path.join(tmp, name.replace(".tar.xz", f".branch-{i}.tar.xz")), "wb") as f:
+                            f.write(tar.extractfile(m).read())
+        print(f"{b}: {len(names)} archives" + ("" if names else ", NO ROWS YET"))
+    for old in glob.glob(os.path.join(to, "*.tar.xz")):
+        os.remove(old)
+    P.gather(K, tmp, to)
+    shutil.rmtree(tmp)
+    print(P.missing(K, cfg, to))
 
 
 def missing(kit, cfg, from_):
@@ -407,12 +504,22 @@ if __name__ == "__main__":
         P.play(K, K.settings(), rest)
     elif what == "free" and rest:
         K.play(K.settings(), rest)
-    elif what == "machine" and rest:
-        words_of(K.settings())
-        K.machine(K.settings(), *map(int, rest[0].split("/")))
+    elif what in ("machine", "second") and len(rest) == 1:
+        cfg_, (i_, n_) = K.settings(), map(int, rest[0].split("/"))
+        words_of(cfg_)
+        if left := play_all(cfg_, machines(cfg_, n_)[i_ - 1][1] if what == "machine" else second(cfg_, i_, n_)):
+            sys.exit(f"DONE BUT FOR {', '.join(left)}: the same command again when the file is here")
+        K.say(f"machine {rest[0]}: ALL DONE" + (", and its second share too" if what == "second" else ""))
     elif what == "machines" and len(rest) == 1:
-        for i, (h, work) in enumerate(machines(K.settings(), int(rest[0])), 1):
-            print(f"{i}/{rest[0]}: {h:.1f} hours: " + ", ".join(name + ("" if share == "1/1" else f" {share}") for name, share in work))
+        cfg_ = K.settings()
+        for i, (h, work) in enumerate(machines(cfg_, int(rest[0])), 1):
+            print(f"{i}/{rest[0]}: {h:.2f} hours, files {' '.join(files_for(cfg_, work))}: " + ", ".join(name + ("" if share == "1/1" else f" {share}") for name, share in work))
+    elif what == "start" and rest:
+        print(start_text(K.settings(), int(rest[0]), K.git("rev-parse", rest[1] if len(rest) > 1 else "HEAD")))
+    elif what == "pack":
+        K.pack()
+    elif what == "collect" and rest:
+        collect(K.settings(), rest)
     elif what == "closed":
         print(closed(K.settings()))
     elif what in ("times", "look"):
