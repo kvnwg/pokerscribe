@@ -269,6 +269,9 @@ pub struct Trial {
     pub clean: Option<Clean>,
     /// With `door=`: the told door is shut to whoever our notes are too sure of ([`Upper`]). Without `clean=` it then has an endless purse ([`Clean::ENDLESS`]).
     pub upper: Option<Upper>,
+    /// The same for whoever no weak kind explains: the line is over the bits that the player's moves and shown hands cost the kind that fits best, above what it expected
+    /// itself ([`crate::notes::Notes::least_surprise`]). A player whom one of our weak kinds describes stays near 0, and nobody can save up for later.
+    pub fits: Option<Upper>,
     /// With `now`: of the credit, a council uses only one part of the number of councils that may be there to this power, as far as we know now, and all of it once we
     /// surely sit alone. 0: always all of it, as in every named council. Somebody who comes back again and again under new names lives on the credit alone
     /// (`docs/research/runs/council/alone/BREAK_IT.md`).
@@ -336,7 +339,7 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
-    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `door=X`, `clean=CREDIT:PRICE[:debts]` ([`Clean`]), `upper=FREE:RATE` ([`Upper`]), `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
+    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `door=X`, `clean=CREDIT:PRICE[:debts]` ([`Clean`]), `upper=FREE:RATE` and `fits=FREE:RATE` ([`Upper`]), `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
     /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `draws=real|old`, `bold=PAYS:FROM:WAY+...` ([`Bold`]),
     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
@@ -362,6 +365,7 @@ impl Trial {
                 Some(("door", x)) => trial.door = Some(x.parse().ok().filter(|m| (0.0..=0.5).contains(m)).ok_or_else(wrong)?),
                 Some(("clean", x)) => trial.clean = Some(Clean::of_word(x).ok_or_else(wrong)?),
                 Some(("upper", x)) => trial.upper = Some(Upper::of_word(x).ok_or_else(wrong)?),
+                Some(("fits", x)) => trial.fits = Some(Upper::of_word(x).ok_or_else(wrong)?),
                 Some(("opens", "start")) => trial.start = true,
                 Some(("opens", "any")) => trial.start = false,
                 Some(("opens", _)) => return Err(wrong()),
@@ -443,7 +447,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, door: None, clean: None, upper: None, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, bold: [None; BOLD], guests: None }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, door: None, clean: None, upper: None, fits: None, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, bold: [None; BOLD], guests: None }
     }
 }
 
@@ -510,6 +514,7 @@ struct Door {
     clean: Option<f64>,
     /// Whom it is shut to although the notes say that they are unlike us ([`Trial::upper`]).
     upper: Option<Upper>,
+    fits: Option<Upper>,
 }
 
 /// The council, shared by every seat and thread that plays it.
@@ -882,17 +887,17 @@ impl Council {
 
     /// The gate that `rise` and `shared=` ask for.
     fn own_door(&self) -> Door {
-        Door { rise: self.trial.rise, shared: self.options.shared, clean: self.clean().map(|x| x.price), upper: self.trial.upper }
+        Door { rise: self.trial.rise, shared: self.options.shared, clean: self.clean().map(|x| x.price), upper: self.trial.upper, fits: self.trial.fits }
     }
 
     /// The gate of a council that isn't told that it sits alone, if there is one beside ours ([`Trial::door`]).
     fn second_door(&self) -> Option<Door> {
-        self.trial.door.filter(|_| !self.options.shared).map(|rise| Door { rise, shared: true, clean: None, upper: None })
+        self.trial.door.filter(|_| !self.options.shared).map(|rise| Door { rise, shared: true, clean: None, upper: None, fits: None })
     }
 
     /// The purse of our own door, if it has one of its own beside another door ([`Trial::clean`], [`Trial::upper`]).
     pub fn clean(&self) -> Option<Clean> {
-        self.trial.clean.or(self.trial.upper.map(|_| Clean::ENDLESS)).filter(|_| !self.options.shared && self.trial.door.is_some())
+        self.trial.clean.or(self.trial.upper.or(self.trial.fits).map(|_| Clean::ENDLESS)).filter(|_| !self.options.shared && self.trial.door.is_some())
     }
 
     /// Whether by the accounts one of the doors may be open at `s`. Without a clean purse the second asks for more than the first of every account.
@@ -1178,7 +1183,7 @@ impl Council {
 
     /// Whether the notes say how surprised each kind was by a player ([`crate::surprise`]).
     fn asks_surprise(&self) -> bool {
-        self.trial.log
+        self.trial.log || self.trial.fits.is_some()
     }
 
     /// What is known of everybody still in, for a judge or a log: by seat of [`Others::live`].
@@ -1230,7 +1235,7 @@ impl Council {
         }
         match (self.asks_surprise(), &notes.surprises) {
             (false, _) => notes.surprises = None,
-            (true, None) if hands > 0 => return Err("notes without how surprised each kind was, and the council asks for it (log=on)".into()),
+            (true, None) if hands > 0 => return Err("notes without how surprised each kind was, and the council asks for it (log=on or fits=)".into()),
             _ => {}
         }
         let (ours, theirs) = (self.way(), notes.tailor.as_ref().and_then(|x| x.way));
@@ -1296,9 +1301,10 @@ impl Council {
         notes.left(self.times(many)) - self.kept_back(many)
     }
 
-    /// The same for a hand of one door: what pays for it is the account, or the clean purse ([`Trial::clean`]). Nothing does over the upper line ([`Trial::upper`]).
+    /// The same for a hand of one door: what pays for it is the account, or the clean purse ([`Trial::clean`]). Nothing does over an upper line ([`Trial::upper`], [`Trial::fits`]).
     fn left_for(&self, door: Door, notes: &Notes, many: usize) -> f64 {
-        if door.upper.is_some_and(|x| self.sureness(Some(notes)) > x.at(notes.hands)) {
+        let far = |x: Upper| notes.least_surprise().is_some_and(|bits| bits > x.at(notes.hands));
+        if door.upper.is_some_and(|x| self.sureness(Some(notes)) > x.at(notes.hands)) || door.fits.is_some_and(far) {
             return f64::NEG_INFINITY;
         }
         if door.clean.is_some() { notes.clean } else { self.left(notes, many) }
@@ -1337,6 +1343,19 @@ impl Council {
         let hands = known[seat].map_or(0, |x| x.hands);
         let open = self.open_by_a_door(&others, &mut followed, s, known);
         Some((odds.max(1e-300).ln() - (self.trial.sure / (1.0 - self.trial.sure)).ln() - self.trial.rise * hands as f64, open))
+    }
+
+    /// For somebody who knows all we do: how far the player at `seat` would be from the weak kind that fits best ([`Notes::least_surprise`]), if the hand were over at `s` and nothing turned
+    /// up. `notes`: ours before the hand, of a council that keeps count (`fits=`, `log=on`). `s` as the table has it, not [`turned`].
+    pub fn bits_now(&self, s: &State, notes: Option<&Notes>, us: usize, seat: usize) -> f64 {
+        let mut notes = notes.cloned().unwrap_or_else(|| self.nothing_known());
+        let mut reading = Reading::default();
+        reading.feel(seat, &notes.past.moods());
+        reading.follow(s, us, &*self.file);
+        let count = self.options.fixed.as_ref().map_or(ASKED, |x| x.asked);
+        let asked: Vec<_> = (0..self.library.len()).map(|kind| self.asked_by(kind, Some(&notes), count)).collect();
+        notes.surprise(&self.library, &asked, &reading, s, us, seat, false);
+        notes.least_surprise().expect("just counted")
     }
 
     /// Whose account covers a hand, by the notes as they were when it started. The one place that knows what an account is.
@@ -1813,7 +1832,7 @@ pub struct Named<'a> {
 }
 
 /// The words of a [`Trial`] that an agent's name may hold, and `stranger`, which names files and is read before them. The exam's kit reads this list.
-const WEIGHED: [&str; 26] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "door", "clean", "upper", "opens", "own", "shy", "moves", "plans", "raises", "draws", "bold", "pull", "guests", "stranger"];
+const WEIGHED: [&str; 27] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "door", "clean", "upper", "fits", "opens", "own", "shy", "moves", "plans", "raises", "draws", "bold", "pull", "guests", "stranger"];
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
@@ -1992,8 +2011,8 @@ impl<'a> Named<'a> {
         if named.trial.clean.is_some() && !(named.trial.door.is_some() && named.trial.now) {
             return Err("clean= is the purse of a told council's own door beside another one: give it shared=off, door=X and counts=now".into());
         }
-        if named.trial.upper.is_some() && !(named.trial.door.is_some() && named.trial.now) {
-            return Err("upper= is the upper line of a told council's own door beside another one: give it shared=off, door=X and counts=now".into());
+        if (named.trial.upper.is_some() || named.trial.fits.is_some()) && !(named.trial.door.is_some() && named.trial.now) {
+            return Err("upper= and fits= are the upper lines of a told council's own door beside another one: give it shared=off, door=X and counts=now".into());
         }
         if named.trial.now && named.options.pays.is_none() {
             return Err("counts=now is for a council with an account: give it pays=X".into());

@@ -168,6 +168,10 @@
   "one-blind-second-step-read": {
    "what": "The one-blind question on the whole bot with its thinking: at the outside bot, among our own, and against somebody who folds on purpose (runs/council/alone/one_blind/README.md, \"The second step\")",
    "happened": null
+  },
+  "the-lock-was-attacked": {
+   "what": "Both attackers have said what a cheat who knows the lock `fits=` still takes (runs/council/alone/told_cheat/{quiet,third}/)",
+   "happened": null
   }
  },
  "items": [
@@ -290,24 +294,36 @@
   {
    "name": "upper-line",
    "worth": "big",
-   "what": "The told door is shut to whoever the notes call far more unlike us than real weak players ever are: only somebody who strikes is",
-   "figure": "the notes grow surer of a striker by 0.8 to 1.1 a hand, of real weak players by 0.0 to 0.3. On 84 sessions read off afterwards a line of 6 + 0.5 a hand leaves +9.3 ± 3.1 bb/100 over our best bot, 6 + 0.4 leaves +8.7 ± 3.0. Asked: a cheat who knows the line takes at most 5 more, at least 5 are kept",
+   "what": "The told door is shut to whoever none of our weak kinds explains (`fits=FREE:RATE`), in the place of a line on how sure the notes are (`upper=`)",
+   "figure": "read at 15:44 UTC on 30 December, lab files: the striker costs the best weak model 1.24 bits a hand, real people 0.05, the exam's kinds about 0. A line of 10 + 0.3 bits a hand shuts him out from the 9th hand and real people in 6% of theirs; the line before it, on sureness, 37%, and a quiet striker slipped under that one",
    "where": "docs/research/runs/council/alone/told_cheat/upper/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/mixed-pots-1 (our side) and claude/bold-safety-1 (the cheat who knows it) since 14:44 UTC on 30 December",
+   "who": "claude/mixed-pots-1 builds the word, for tonight's exam",
    "look_again": "2026-12-30"
   },
   {
    "name": "third-lock",
    "worth": "big",
-   "what": "A better lock for the council that is told it sits alone: shut to somebody who strikes and knows the lock, open to real weak players. Lid and cap together, where the sureness comes from, whether a weak kind explains him at all",
-   "figure": "the told council wins 11.8 ± 0.8 bb/100 more at mixed tables; a cheat who knows everything takes 7.4 (upper 11.2) an evening, 5 (7.5) is allowed; asked: at least 6 of the 11.8 kept",
+   "what": "Breaking the lock `fits=`: a cheat who pays for every bit behind one weak kind's mask, and the sly ways (saving up, changing the mask, strikes that cost no bits, strong play as a mask)",
+   "figure": "nothing counted yet; allowed are 5 bb/100 more than from our best bot, 7.5 by the upper figure",
    "where": "docs/research/runs/council/alone/told_cheat/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/one-bot-1 since 15:36 UTC on 30 December",
+   "who": "claude/bold-safety-1 (the mask) and claude/one-bot-1 (the sly ways) since 15:50 UTC on 30 December, first word about 18:00",
    "look_again": "2026-12-30"
+  },
+  {
+   "name": "brave-behind-the-lock",
+   "worth": "big",
+   "what": "If the lock holds, what is left of the caution that only cheats made necessary can go: how sure the notes must be before the council opens (95%), the line that rises by 0.04 a hand, the price of a hand",
+   "figure": "told that it sits alone the purse never runs dry in an evening, so the braver council's lead over today's (+9.95 bb/100 at weak tables, turned down because a clever cheat took 21.1 from it) should be in the told form already; how much the rest is worth hasn't been counted",
+   "where": "docs/research/runs/council/alone/told_cheat/upper/README.md",
+   "state": "waiting",
+   "waits_for": [
+    "the-lock-was-attacked"
+   ],
+   "look_again": "2026-12-31"
   },
   {
    "name": "fifth-plan",

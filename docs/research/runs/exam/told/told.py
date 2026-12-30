@@ -164,6 +164,20 @@ def is_told(cfg, words):
     return (typed(cfg, words) or {}).get("told", True)
 
 
+ONLY_TOLD = ("shared", "door", "upper", "fits", "clean")      # words of the council that mean something only if it is told that it sits alone
+
+
+# The council's words that say what somebody who fakes weakness may take: what a hand costs, how much trust there is, who may share it, and from when on it opens.
+SHIELD = ("pays", "credit", "copies", "counts", "lent", "debts", "bold", "sure", "rise", "opens")
+
+
+def other_shield(cfg, words):
+    """The shield's words in which this bot isn't today's best. An untold bot goes without the owner's line about a cheat only if there are none."""
+    has = lambda text: {w: re.findall(rf"[&?]{w}=([^&|@]*)", "&" + text) for w in SHIELD}
+    mine, best = has(template(cfg, typed(cfg, words))), has(base_words(cfg))
+    return [w for w in SHIELD if mine[w] != best[w]]
+
+
 def right_typed(cfg, name):
     """Everything that can be wrong with a typed bot's entry, before a hand is played."""
     one = typed(cfg, TYPED + name)
@@ -185,12 +199,12 @@ def right_typed(cfg, name):
     if no := open_ - {"FILE", "MEND", "COUNCIL", "SEARCH"} ^ set(carries):
         wrong(f"{', '.join(sorted(no))}: every file that it names has to stand in \"carries\", and nothing else")
     filled = said.replace("{COUNCIL}", cfg["council"])
-    told, many = one.get("told", True), {w: len(re.findall(rf"[&?]{w}=", filled)) for w in ("shared", "pays", "credit", "door", "upper", "clean")}
+    told, many = one.get("told", True), {w: len(re.findall(rf"[&?]{w}=", filled)) for w in ("pays", "credit", *ONLY_TOLD)}
     if told not in (True, False):
         wrong('"told" is true or false, without quotes')
     if many["pays"] != 1 or many["credit"] != 1 or told and (many["shared"] != 1 or "&shared=off" not in filled):
         wrong("shared=off, pays= and credit= have to stand in it once each: this is the exam of a bot that is told that it sits alone. A bot that isn't told says so in its entry: \"told\": false")
-    if not told and (has := [w for w in ("shared", "door", "upper", "clean") if many[w]]):
+    if not told and (has := [w for w in ONLY_TOLD if many[w]]):
         wrong(f'its entry says "told": false, and yet {", ".join(has)}= stands in its name: only a told council has that')
     for file, f in carries.items():
         if not re.fullmatch("[0-9a-f]{64}", f.get("sha256") or "") or not f.get("at"):
@@ -681,7 +695,8 @@ def read_one(cfg, got, elsewhere=()):
         return "\n".join(top + ["**No verdict. Nothing is read until this is right:**", "", *[f"- {w}" for w in wrong]])
     said, why = judged(cfg, figs, elsewhere)
     (safe, said_of_him), told = K.found(cfg, "somebody who fakes weakness"), is_told(cfg, words_of(cfg))
-    if said == "passes" and not told:
+    other = [] if told else other_shield(cfg, words_of(cfg))
+    if said == "passes" and not told and (not other or safe):
         said = "passes: it may be adopted on the owner's word"
     elif said == "passes":
         said = "passes: adopted on the owner's word, for tables where nobody else is ours" if safe else "passes the tables, BUT NOT TO BE ADOPTED YET: " + (
@@ -694,7 +709,8 @@ def read_one(cfg, got, elsewhere=()):
                    *K.played_from(cfg, got), reader_changed(got), "", f"Try number {len(cfg['tries before']) + (2 if cfg.get('which') == 'B' else 1)} of a bot that thinks. Before it: {'; '.join(cfg['tries before'])}.", "", "Why this verdict:", "",
                    *[f"- {w}" for w in why], "", *(["**The word is right only where nobody else at the table is ours.** Whoever seats the bot says it, and with a second bot of ours at the table it must stay out.", "",
                    "**What a cheat may take** is the owner's to say. " + (said_of_him or "His line isn't there yet."), ""] if told else
-                   ["**This bot isn't told that it sits alone.** It guards itself against a second bot of ours at the table as today's best does, so it may sit anywhere today's best may.", ""]),
+                   ["**This bot isn't told that it sits alone.** " + ("It guards itself against a second bot of ours at the table as today's best does, so it may sit anywhere today's best may." if not other else
+                    f"**It doesn't guard itself as today's best does** ({', '.join(w + '=' for w in other)}), so what a cheat may take is the owner's to say. " + (said_of_him or "His line isn't there yet.")), ""]),
                    f"## Mixed tables: what {called(cfg)} wins more than today's best", "", f"bb/100, one standard error after the ±. {sum(hands(p) for p in all_.values() if p['kind'] == 'mixed' and 'again' not in p and 'shown' not in p and p['test'] == 1):,} hands a test.", "", "| | Test 1 | Test 2 | Both | In plain chips |", "| --- | ---: | ---: | ---: | ---: |"]
     row = lambda words, bold="", **x: f"| {bold}{words}{bold} | {over(cfg, figs, tests=(1,), **x)} | {over(cfg, figs, tests=(2,), **x)} | {bold}{over(cfg, figs, **x)}{bold} | {over(cfg, figs, ' chips', **x)} |"
     lines += [row("All of them", "**"), *[row(f"{n} weak ones of five", ones=[n]) for n in cfg["weak ones"]], *[row(f"Beside `{k}`", kinds=[k]) for k in cfg["weak"]],

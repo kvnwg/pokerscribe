@@ -455,9 +455,26 @@ def test_a_typed_bot_that_isnt_told_passes_by_the_weak_tables_too(raw):
     assert "| **D** | **don't adopt** |" in lost and "five of learned: -3.00 ± 0." in lost
 
 
+def test_an_untold_bot_with_another_shield_waits_for_the_owners_line(raw):
+    """Untold isn't enough to sit anywhere: with another price, credit or count of who may share it, a cheat may take more than from today's best."""
+    today = raw["bases"]["today"]["words"]
+    same = {"told": False, "words": today + "&agree=on", "parts": ["another way to decide"]}
+    other = {**same, "words": same["words"].replace("credit=7.5", "credit=600")}
+    for one, waits in ((same, False), (other, True)):
+        cfg = small(X.chosen(X.choose(with_typed(raw, D=one), ["D"], HAD)))
+        cfg = {**cfg, "somebody who fakes weakness": None}
+        assert X.other_shield(cfg, "typed:D") == (["credit"] if waits else [])
+        text = page(cfg, WIN)
+        assert ("NOT TO BE ADOPTED YET" in text) == waits and ("It doesn't guard itself as today's best does** (credit=)" in text) == waits
+        assert ("so it may sit anywhere" in text) != waits
+        if waits:
+            assert "passes: it may be adopted on the owner's word" in page({**cfg, "somebody who fakes weakness": OWNER}, WIN).split("\n")[0]
+
+
 @pytest.mark.parametrize("change, says", [
     ({"told": True}, "shared=off, pays= and credit= have to stand"), ({"told": "no"}, "without quotes"), ({"name": WHOLE["name"]}, "shared= stands in its name"),
-    ({"name": UNTOLD["name"].replace("|over:", "&door=0.02&upper=6:0.4|over:")}, "door, upper= stands in its name")])
+    ({"name": UNTOLD["name"].replace("|over:", "&door=0.02&upper=6:0.4|over:")}, "door, upper= stands in its name"),
+    ({"name": UNTOLD["name"].replace("|over:", "&fits=10:0.3|over:")}, "fits= stands in its name")])
 def test_whoever_isnt_told_says_so(raw, change, says):
     with pytest.raises(SystemExit, match=re.escape(says)):
         X.choose(with_typed(raw, D={**UNTOLD, **change}), ["D"])
