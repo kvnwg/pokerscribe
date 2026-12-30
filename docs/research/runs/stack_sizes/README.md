@@ -19,6 +19,18 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 | | the weak tables | **-4.85 ± 0.95** | -3.24 ± 0.85 | -1.61 ± 0.96 |
 | | `formula` / `amateur` / `learned` | -4.37 ± 1.40 / +0.23 ± 1.79 / -10.40 ± 1.71 | | |
 
+**Between the books: 150 blinds** (complete at 07:42 UTC on 30 December, read once; plain files, without the thinking):
+
+| Table | A file that practised at 150 minus the 100-file | Minus the 200-file, which the shelf's rule would ask there |
+| --- | ---: | ---: |
+| five strangers | **+1.83 ± 0.71** | +0.55 ± 0.65 |
+| the weak tables | **-4.03 ± 0.73** | +1.03 ± 0.71 |
+| `formula` / `amateur` / `learned` | -3.12 ± 1.08 / -3.55 ± 1.40 / -5.43 ± 1.29 | +0.87 ± 1.08 / -0.04 ± 1.33 / +2.26 ± 1.25 |
+
+- **The hole grows with the depth among strangers:** 1.8 at 150 blinds, 5.7 at 200. At 150 it is 2.6 errors from nothing, but doesn't stand above twice the largest luck of training that fits the check (2.1), so it isn't called clear by itself.
+- **The weak tables turn the sign at 150 too, and clearly.** So it isn't the bad luck of the one training `o200`. That both deeper files are the weaker ones, because they had the same practice for a bigger tree, stays possible (`long`).
+- **What the shelf's rule costs at 150, half way between two books, can't be told from nothing:** 0.55 ± 0.65 among strangers and 1.03 ± 0.71 at the weak tables. By this a book for 150 wouldn't be worth its training.
+
 **The check, everybody at 100 blinds** (complete at 04:28 UTC, read once): two trainings of the same recipe, `o100` and `o100b`, differ by 0.10 ± 0.47 among strangers and by 0.43 ± 0.51 at the weak tables (`formula` 0.65 ± 0.80, `amateur` 0.49 ± 0.97 the other way, `learned` 1.14 ± 0.87). **So the luck of a training is no larger than about 1, and every price in bold above is clear by bar 1.** The largest luck that still fits (two errors up: 1.0 among strangers, 1.5 at the weak tables), taken twice, stays under each of them too.
 
 "Before the flop": what the 100-file wins when it asks the file that practised there and plays on by itself (`pre`). At 50 blinds two thirds of the hole are after the flop, where the thinking can help, at 200 a little over half.
@@ -186,6 +198,27 @@ By the names of the exam, council and thinking on (`programs/shelf.sh`, `engine/
 **What is changed** (the two are joined on this branch): a guess that is lost at a table it wasn't made for is no guess there. Our own file answers in its place, the book of that hand, so that hand speaks neither for him nor against him beside us (`council/src/strange.rs`). The outside bot's file is asked at its own table alone. At exactly 100 blinds nothing is touched, because the third answer was measured there. The doll reads a shelf, and gives a table as many chairs as the nearest of its books has.
 
 **A look at the notes alone** (`programs/guess.sh`, `exam/examples/guess_look.rs`; the lab files, a shelf with `o50` and `o100`, the guess `s100`, practice cards 1,320,780, 16 evenings of 300 hands a row; written at 07:05 UTC, after two evenings that only tried the program). One council keeps notes on five strangers (`s50` and `s100`, by the depth) or five weak ones, everybody with 50, then every seat with 50 or 100. The same hands are read without the guess, with it as it was, with it where it knows its way (the change), with it at 100 blinds alone, and with a book of the stranger for each depth. **What it decides:** whether the guess may speak at other depths at all while it isn't lost. It may if the notes call weak players weak in at most 2 points fewer of the hands than without it, which is what the third answer's own page allows; else it is asked at its own table alone.
+
+**What came out** (07:43 UTC, read once; `results/guess.txt`). Share of the hands before which the notes call a player surely weak:
+
+| | Strangers | Weak ones, mean | `formula` / `amateur` / `learned` | The guess is lost at |
+| --- | ---: | ---: | ---: | ---: |
+| **Everybody 50**, no guess | 0.4 ± 0.2% | 90.7% | 92.9 / 93.9 / 85.2 | |
+| the guess as it was | 0.1 ± 0.1% | 88.9% | 91.4 / 92.7 / 82.7 | |
+| **the guess where it knows its way (the change)** | **0.1 ± 0.1%** | **88.9%** | 91.4 / 92.7 / 82.7 | 0 to 0.3% of the spots |
+| the guess at 100 blinds alone | 0.4 ± 0.2% | 90.7% | 92.9 / 93.9 / 85.2 | |
+| a book of the stranger for each depth | 0.0 ± 0.0% | 89.4% | 92.2 / 93.4 / 82.5 | |
+| **Every seat 50 or 100**, no guess | 1.0 ± 0.6% | 91.1% | 92.6 / 94.0 / 86.7 | |
+| the guess as it was | 0.0 ± 0.0% | 89.3% | 91.5 / 92.4 / 84.1 | |
+| **the guess where it knows its way (the change)** | **0.0 ± 0.0%** | **89.3%** | 91.5 / 92.4 / 84.1 | 0 to 0.2% of the spots |
+| the guess at 100 blinds alone | 1.0 ± 0.6% | 91.0% | 92.6 / 94.0 / 86.5 | |
+| a book of the stranger for each depth | 0.0 ± 0.0% | 89.5% | 91.9 / 92.9 / 83.6 | |
+
+- **In one line: a book for 100 blinds is hardly ever lost at 50, it only takes the 50 for 100, so the third answer does its work there too, and nobody is called weak because a guess has no answer.**
+- **So the change alters nothing that can be seen with our own files.** It is there for the hands where a file really is lost (three in a thousand spots at most here; more with people who raise to odd sizes), for tables of two, and for the outside bot's file, which would have stopped the program at the first table with two different stacks.
+- **The guess may speak at other depths:** it costs 1.7 and 1.8 points of the weak players' hands, and 2 were allowed. That is close to the line; `learned` gives the most (2.5 and 2.6).
+- **A guess explains a stranger less well at the wrong depth.** Everybody at 50, the 100-book says 0.003 more of a hand of his than our own file does, his own 50-book 0.059 (natural logarithms). A shelf in the place of a guess's file (`stranger=shelf:...`) isn't built. Here it would win nothing one can see.
+- **What this can't show.** The guess `s100` is the strangers' own family, so for the strangers it is the best case. And hardly anybody was called weak by mistake even without a guess (0.4% and 1.0%; on the real files it is 4 to 8%). What a guess is worth at 50 blinds on the real files isn't known.
 
 ## What the real file must answer (`real/README.md`, ready since 04:10 UTC on 30 December)
 

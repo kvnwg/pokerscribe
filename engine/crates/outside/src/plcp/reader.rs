@@ -714,6 +714,25 @@ mod tests {
         readers
     }
 
+    /// It is asked at its own table alone: it stops at any other, one player with another stack is enough.
+    #[test]
+    fn it_knows_its_own_table() {
+        let at = |stacks: &[u32], blinds: (u32, u32), ante| {
+            let state = State::from_seed(&Config::new(stacks, blinds.0, blinds.1, ante, 0).unwrap(), 1);
+            Reader::made_for(&PublicState::new(&state))
+        };
+        assert!(at(&[10_000; 6], (50, 100), 0));
+        for (stacks, blinds, ante) in [(vec![5_000; 6], (50, 100), 0), (vec![10_000; 5], (50, 100), 0), (vec![10_000; 6], (100, 200), 0), (vec![10_000; 6], (50, 100), 10),
+            (vec![10_000, 10_000, 9_900, 10_000, 10_000, 10_000], (50, 100), 0)] {
+            assert!(!at(&stacks, blinds, ante), "{stacks:?} {blinds:?} {ante}");
+        }
+        let first = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap(), 1);
+        let reader = &made_up("own-table", &first)[0];
+        let other = State::from_seed(&Config::new(&[10_000, 10_000, 9_900, 10_000, 10_000, 10_000], 50, 100, 0, 0).unwrap(), 1);
+        let stops = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| reader.action_probs(&PublicState::new(&other), [0, 1], &mut ActionProbs::new())));
+        assert!(stops.is_err());
+    }
+
     #[test]
     fn one_hand_a_range_and_all_hands_get_the_same_answers() {
         let config = Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap();
