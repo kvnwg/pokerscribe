@@ -34,7 +34,7 @@ PLAIN = {
 THOUGHT = {
     "think": (1320793, 50, ("free50", "five"), ("mwi50", "odd50"), 240, 24),
     "think-weak": (1320794, 50, ("free50", "five"), tuple(KINDS), 120, 12),
-    "think100": (1320797, 100, ("five60", "five"), ("lean100", "third100"), 120, 12),
+    "think100": (1320797, 100, ("five60", "five"), ("lean100", "third100"), 480, 48),
 }
 ATTACK = (1320795, 50, ("free50", "five"), {"fcpa6": 100000, "wide-t": 8000})
 if E("TRY"):
