@@ -241,6 +241,8 @@ For the five others the second line is `MACHINE=1/5 STRANGERS="small second" MIN
 
 **How many sessions:** about 500 a stranger, 1,500 in all. A block of 16 sessions of six forms takes a bit over four minutes, in the lab and by the pace of `claude/search-road-1` on the real files; the clock ends it, never a figure. By the errors seen so far that is about ±0.1 to ±0.2 for a told form over the plain file, all strangers together.
 
+**Tried in miniature** with exactly these forms and lists, on lab files and practice cards, 07:22 to 07:25 UTC: one machine of the two and two of the five played, pushed and were read together; at each table the forms carried the two files of the list above and never his own; five wrong start lines were refused. **Any commit from `db0f31c0` on has the programs.** Not tried: the real files. In the try another lab file sat for the outside bot; `room` seats the real one by the same words as on `../strong_stranger/README.md`.
+
 **How it is read,** once, when all machines are done (`read_told.py FOLDER real`), bb/100, priced, by session, the three strangers counting the same:
 
 1. **A told form holds** if its lower 97.5% bound over the plain file is above -0.75, if it isn't below **B untold** by more than two errors, and if no single stranger is clearly worse than -0.75 (by more than two errors).
