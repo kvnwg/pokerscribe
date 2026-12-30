@@ -1725,6 +1725,14 @@
       "use": "A distribution instead of a row for each recorded person in the council's kind D (docs/research/runs/council/smooth_d/README.md, on claude/search-road-1), $0. Its page says which is what.",
       "registered_in": "docs/research/runs/brainstorm/README.md",
       "date": "2026-12-30"
+    },
+    {
+      "name": "more-planning",
+      "milestone": "later",
+      "seeds": [1321901, 1321940],
+      "use": "Does a bigger plan in the council win more (docs/research/runs/council/rest/MORE_PLANNING.md), $0, lab file: 1,321,901 the first look's cards, 902 the ruler's practice (never counted), 903 to 908 the counted cards (formula, amateur, learned, gut, folk, mixed); the rest held.",
+      "registered_in": "docs/research/runs/council/rest/MORE_PLANNING.md",
+      "date": "2026-12-30"
     }
   ]
 }
