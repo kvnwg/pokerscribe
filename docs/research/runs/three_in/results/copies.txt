@@ -1,0 +1,8 @@
+4000 hands, table numbers 0 to 199; odd 0; 6.1 core hours
+as it is                         +0.15 ± 0.77 (two errors off -1.40, on +1.69); flop +0.32 ± 0.22, turn -0.17 ± 0.82; halves -0.93 +1.23; chips less forks +0.99 ± 6.66; 11.1 forks in 100 hands; 1.98 s a hand; a hand spreads 0.49 bb
+doubt                            +1.26 ± 0.37 (two errors off +0.52, on +1.99); flop +0.52 ± 0.24, turn +0.73 ± 0.25; halves +1.15 +1.37; chips less forks +2.04 ± 6.59; 11.2 forks in 100 hands; 3.24 s a hand; a hand spreads 0.23 bb
+brake                            +1.86 ± 0.81 (two errors off +0.23, on +3.49); flop +0.71 ± 0.23, turn +1.15 ± 0.72; halves +2.15 +1.57; chips less forks +3.84 ± 6.47; 12.5 forks in 100 hands; 0.09 s a hand; a hand spreads 0.51 bb
+both                             +2.35 ± 1.38 (two errors off -0.41, on +5.11); flop +0.75 ± 0.20, turn +1.61 ± 1.34; halves +3.72 +0.98; chips less forks +2.09 ± 5.60; 12.2 forks in 100 hands; 0.12 s a hand; a hand spreads 0.87 bb
+  doubt less as it is: +1.11 ± 0.82
+  brake less as it is: +1.71 ± 1.50
+  both less as it is: +2.20 ± 2.07

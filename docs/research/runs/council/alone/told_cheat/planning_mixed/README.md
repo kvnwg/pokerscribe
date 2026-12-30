@@ -1,6 +1,6 @@
 # Does planning ahead pay at mixed tables, too?
 
-**Status, 30 December 2026, 18:01 UTC: a first figure for the told form, 64 sessions; the round of our best bot is running.** The joined program gives the old rows of all four check runs (16 sessions at two tables) to the last digit. $0, in one container, lab files. No gate: a figure with its error. Nothing is adopted here.
+**Status, 30 December 2026, 18:19 UTC: one round of both forms, 64 sessions each; the second round of the told form is running.** The joined program gives the old rows of all four check runs (16 sessions at two tables) to the last digit. $0, in one container, lab files. No gate: a figure with its error. Nothing is adopted here.
 
 Another session found that a council that asks itself "and what will I do then?" (`ahead=12:2`) wins 33.1 ± 2.5 bb/100 more than our best bot's council from five weak ones. Tables are rarely all weak. So the same question where two or three of the five are weak and the rest are strong strangers.
 Planning stands behind our lock: `trust=10:0.3` lets it count only while one of our weak kinds explains everybody still in (no more than 10 + 0.3 x hands bits above what that kind expects, when the hand starts; [`../upper/`](../upper/README.md)). Against anybody else the council plays as without it. Both words are the engine's of the joined code (commit 08c0c2532).
@@ -16,7 +16,18 @@ Planning stands behind our lock: `trust=10:0.3` lets it count only while one of 
 - It looks as if planning pays with three weak ones; with two nothing can be seen yet. The errors are wide and this isn't the reading.
 - Another move of ours in 9.5% of the hands (`folk` 12.9%, the others 8 to 9%).
 - Core seconds a hand, all in: 0.21 with planning; at the two tables of the check 0.20 against 0.07 without. That is 0.13 more and not 0.5, because the council is open less often here.
-- **The lock hardly had anything to do in this round:** it shut planning in 1 of 4,456 open hands. By chance almost nobody over the line sits in these sessions (28 of our 8,321 decisions at the `folk` tables; over all 48 sessions of `../upper/` it is 3,087 of 22,571, in about 13 of them). So what the lock costs at `folk` isn't in this figure.
+- **The lock hardly had anything to do in this round:** it shut planning in 1 of 4,456 open hands. By chance almost nobody over the line sits in these sessions (28 of our 8,321 decisions at the `folk` tables; over all 48 sessions of `../upper/` it is 3,087 of 22,571, in 15 of them). So what the lock costs at `folk` isn't in this figure.
+
+**Our best bot untold, 18:19 UTC, one round:**
+
+| b, bb/100 that the two words bring | all | two weak ones | three weak ones | `formula` | `folk` | `amateur` | `learned` | noise a hand |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| priced | **+4.4 ± 1.8** | +0.5 ± 2.2 | +8.3 ± 2.7 | -0.2 ± 2.0 | +9.3 ± 5.1 | +4.0 ± 3.4 | +4.3 ± 2.9 | 2.5 blinds |
+| chips won | +2.4 ± 3.2 | -5.1 ± 2.9 | +9.8 ± 5.3 | +0.4 ± 3.5 | +7.6 ± 9.4 | -3.0 ± 5.3 | +4.4 ± 5.8 | 4.4 blinds |
+
+- Over our plain file, priced: +0.7 ± 1.2 without the two words, +5.1 ± 1.5 with them. Untold, our best bot's council hardly opens here (1,153 open hands against the told form's 4,456), so there is less to plan.
+- Another move of ours in 2.5% of the hands (`folk` 5.6%, the others 1 to 2%). Core seconds a hand 0.10; at the two tables of the check 0.09 against 0.05 without. The lock shut planning in none of the open hands.
+- The second round of the told form would miss its last tables by a few minutes, so tables are begun until 18:50 and not 18:45 UTC. Decided at 18:19 UTC, before any row of that round was read.
 
 ## What is played
 

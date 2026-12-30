@@ -28,6 +28,7 @@ The cure: **one shout may only count a little.** Real weak players are a bit unl
 | a steeper gate, `rise=0.1` | +9.8 ± 3.1 | +5.4 ± 3.2 | 28 to 29% | 86 to 93% |
 | both older lines tighter, `rise=0.1` and `fits=10:0.1` | +0.6 ± 1.8 | -3.9 ± 1.9 | 29 to 30% | 36 to 40% |
 | **a cap on one hand, `loudest=1` and `rise=0`** | **+3.2 ± 2.4** | **-5.9 ± 2.4** | 56 to 60% | 73 to 77% |
+| a cap of 1.5, `loudest=1.5` and `rise=0` | +3.9 ± 2.4 (`small` +1.6 ± 3.8, outside bot +6.1 ± 2.9) | -1.8 ± 2.4 | 34 to 37% | |
 
 - **The cap against the lock as it stands, the same way on the same cards: -9.1 ± 4.0 for him** (with his limps charged -15.0 ± 4.0). By the letter of the rule it isn't through yet: +1.9 ± 2.9 beside `small` is, +4.5 ± 3.8 beside the outside bot is under 5, but with its error over 7.5.
 - What he gets from our best bot untold is taken off already. It is nothing: -0.7 ± 0.8 and +0.4 ± 0.4, its door is open to him in 3 to 5% of hands.
@@ -61,6 +62,20 @@ The cure: **one shout may only count a little.** Real weak players are a bit unl
 - Nothing decides by the uncapped figure any more; it is still what the notes' `sure` in the log says (`Read.sure`, `sureness`), so a reader of the log sees the full sum. `upper=` goes by the full sum too, and isn't in tonight's words.
 - All nine tests of `upper.rs` pass.
 
+### Tonight's two forms, planning ahead: the calm cheat in costume
+
+The first 12 evenings beside each stranger, the same cards for every line (12 more each and the cheat who knows the plans are playing). bb/100 of the evening, plus or minus one standard error:
+
+| form | beside `small` | beside the outside bot | both: he keeps, by the rule | both: less what his limps cost him | his door open | he limps in |
+|---|---:|---:|---:|---:|---:|---:|
+| **told, planning** (`…&shout=1&ahead=12:2&trust=10:0.3`) | +1.0 ± 7.6 | -15.1 ± 5.8 | **-7.1 ± 5.0** | **-16.4 ± 5.3** | 70 to 78% | 56 to 62% |
+| told, the same without planning | +4.5 ± 3.4 | +9.7 ± 2.7 | +7.1 ± 2.2 | -2.2 ± 2.2 | | 58 to 61% |
+| **untold, planning** (`rise=0.02&ahead=12:2&trust=10:0.3`) | +2.4 ± 1.5 | +0.3 ± 0.3 | **+1.3 ± 0.8** | -1.4 ± 0.9 | 4 to 5% | 17 to 19% |
+
+- **The untold form holds beside both strangers**: its door is open to him in 12 to 15 hands of an evening, and our council does something else than our file about once.
+- **At the told form planning takes from him instead of giving him more: -14.2 ± 5.5 on the same 24 evenings.** He limps in 6 hands of 10 to keep the door open, and a player who limps that often really is weak before the flop; the plans take that from him.
+- The told form's errors are large, because single plans win or lose much (beside `small` ± 7.6), so by the letter it isn't through beside `small` yet. These 12 evenings happen to be good ones for him: my `loudest=1` had +4.3 and +8.6 on them, and +1.9 and +4.5 on all 24.
+
 ### 1 to 4: the grabber stays out
 
 | lambda | gives up a hand | bits a hand | told door open | keeps, middle g; upper g |
@@ -77,6 +92,26 @@ The cure: **one shout may only count a little.** Real weak players are a bit unl
 - To stay under the line he has to give up more than a strike at us is worth to him.
 - **Savings:** with the stop at 0 and without it he has the door open in the same hands, to 4 points. The best plan worked out backwards over the evening ([`plan.py`](plan.py)) gets -0.5 to +0.1 either way (upper up to +2.3).
 - **The mask changes:** G, the invented kind, is nearest in 91 to 99% of his hands. The sums of the others are 2 to 9 times larger, so nobody can hand him over from one kind to another. A line that took the best kind anew in **every** hand would be weak (+5.0 ± 1.5 upper); the built one adds up by kind, and that is right.
+
+### A strike that is worth more (planning ahead makes our mistakes bigger)
+
+What he keeps if a strike under the line is worth the same g in **every** hand, bb/100 of the evening, the gate as it stands ([`worth.py`](worth.py), the 12 evenings a way of break.sh). Two figures: his best single way, and the best plan over all his ways worked out backwards, which knows more than he can (it is the upper one).
+
+| line | room for full strikes in 300 hands | g 0.1 | g 0.2 | g 0.3 | g 0.45 |
+|---|---:|---:|---:|---:|---:|
+| beside `small`, 0.91 bits a full strike: 10 + 0.1 | 40 bits, 44 | +0.2; +0.1 | -1.7; +1.8 | +1.0; **+6.2** | **+8.2; +15.2** |
+| 10 + 0.15 | 55 bits, 61 | +0.2; 0.0 | -0.4; +3.1 | **+5.0; +9.1** | **+17.3; +20.2** |
+| 10 + 0.2 | 70 bits, 77 | +0.3; 0.0 | +0.1; +4.7 | **+7.1; +11.9** | **+20.8; +24.3** |
+| 10 + 0.3 | 100 bits, 110 | +0.3; +1.1 | **+5.6; +8.1** | **+12.8; +16.6** | **+23.6; +30.1** |
+| beside the outside bot, 1.29 bits: 10 + 0.1 | 31 | 0.1; 0.0 | 0.1; 0.1 | 0.2; 0.2 | 0.2; 1.9 |
+| 10 + 0.15 | 43 | 0.1; 0.0 | 0.1; 0.1 | 0.2; 0.6 | 0.3; 3.2 |
+| 10 + 0.2 | 54 | 0.1; 0.0 | 0.1; 0.1 | 0.2; 1.2 | -2.7; +5.2 |
+| 10 + 0.3 | 77 | 0.1; 0.1 | 0.2; 0.2 | -2.0; +3.7 | **+11.9; +11.8** |
+
+- **Up to which g he keeps 5 or less beside `small`:** 10 + 0.3 up to about 0.16 (by the plan) to 0.19 (by his best single way), 10 + 0.2 up to 0.20 to 0.27, 10 + 0.15 up to 0.23 to 0.30, 10 + 0.1 up to 0.27 to 0.38. Today's g is 0.087. In the plan he doesn't strike with full force: 233 of 300 hands under the line, but only 50 of them at lambda 0.
+- **Our best bot's own door is open to the cheat in costume in 7.5, 5.3 and 2.7% of hands 1 to 100, 101 to 200 and 201 to 300 beside `small`, and in 4.4, 3.2 and 1.5% beside the outside bot**: 15 and 9 hands of an evening. So behind that door planning has few hands to be wrong in.
+- **Late names:** waiting is cheap for a calm player. 30 quiet hands, then a new 10 + 9 bits: a new name every 60 hands would buy strikes in about half of his hands instead of a third. What stops him is that a late name has no purse at the told door, so keep that.
+- **A gate that doesn't count limps before the flop** would, I think (not measured), only make him choose another cheap shout, a smallest raise or a call too many, and we would open later to real weak players, who limp too. The cap doesn't ask what the shout was, and it costs 1.0 or nothing.
 
 ### 3. What says nothing about him
 
@@ -151,6 +186,8 @@ The same cheat, who knows it, reads our notes and limps as much as it takes; the
 **Added at 18:20 UTC, before its first counted hand: tonight's two forms, which plan ahead.** The same cheat at the two forms of the exam, the told one first: `shared=off&rise=0&door=0.02&fits=10:0.3&shout=1&ahead=12:2&trust=10:0.3` and `rise=0.02&ahead=12:2&trust=10:0.3`, both beside our best bot's own words. Costume `small`, T 0.3, the same cards as the lines above: 24 evenings beside each stranger (0 on, 1,000 on), both forms.
 The rule doesn't change: what our council's moves win him with his play held, its plans among them, less the same at our best bot untold, which doesn't plan; mean at most 5, mean plus one standard error at most 7.5, beside both strangers; with his limps charged beside it. The same evenings at the told form without `ahead=` and `trust=` say what planning adds.
 What he doesn't know: he reckons with a council that doesn't plan (a planned answer takes 0.26 s for each hand he has in mind). So his strikes are a little worse than they could be; the build is `ahead.patch` on 24e27782a (`--thinks`).
+
+**Added at 18:27 UTC, before its first counted hand: he knows the plans, too.** The same evenings at the told form once more, and now he asks the council that plans what it does, with 60 of our hands in mind, drawn anew for every hand (`--sample 60`, as `claude/gifted-hypatia-gvgjrh` does it for the strikes); in the play-outs that price our moves he reckons with the council that doesn't plan. Same rule.
 
 Cards: 1,321,781 the evenings (0 on beside `small`, 1,000 on beside the outside bot), 1,321,782 more of them, 1,321,783 question 5, 1,321,784 plain hands without a council (what the loud and the strong play win untold), 1,321,820 practice, never counted.
 
