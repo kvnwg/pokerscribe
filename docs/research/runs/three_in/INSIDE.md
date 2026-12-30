@@ -43,6 +43,8 @@ The test `our_searcher_with_a_crowd` (`engine/crates/search/tests/yardstick.rs`)
 
 On the lab file, among the lab's strangers, the brake with 1,000/2,000 rounds and the brake with 500/1,000 (flop/turn) on the same cards at the forks: seed 1,321,156, 12,000 hands (tables 0 to 599), 1,000 pairs a fork, read once at full length. Half the rounds are good enough if they lose less than 0.3 bb/100 with two errors added. That error will be about 0.2 to 0.3, so a no may only mean "not shown". It decides no part of the real file's row, which has begun with 1,000/2,000.
 
+**With `five` in this very form (the whole bot, both in one chair) nobody has measured it: the file isn't on this machine.** What is known: such a decision takes about 7 s, and today's thinking 0.35 s a hand in the exams on a rented core. The rows of the test bring the rest, and the reader prints the seconds a hand.
+
 ## 3. The test of the whole bot (the rule, written 20:29 UTC, before the first counted hand)
 
 **The new bot and today's best in one chair,** as the exams measure a small change (`more:NEW than TODAY`, `../exam/thinker/NEXT.md`): both are asked at every decision, both keep their notes, and only where they differ is the move priced. The files, the council's words, the pairs and the choice of hands are those of the last exam (`../exam/braver/settings.json`). Today's best is the bot of `../exam/braver/FROZEN_BRAVER.md`, mend and all.
@@ -62,6 +64,10 @@ On the lab file, among the lab's strangers, the brake with 1,000/2,000 rounds an
 
 **The chances, as far as they can be known:** in the lab a session at the strong table is off by about 1 bb/100. So 300 sessions have an error of about 0.06, and a true +0.3 would be seen nearly always, +0.15 about every second time. A session at `formula` is off by about 3 there. With `five` there are a third as many such decisions, so I reckon with an error of 0.05 to 0.1 at the weak tables. That isn't measured.
 
+**The seeds 1,321,157 to 1,321,162 are used here for the first time.** They stand in our own block, and no other page or program names them.
+
 **Time:** the lab took 1.5 core seconds a hand at the strong table and 2.6 at `formula`, on a crowded machine and with three times as many such decisions. I reckon with 1.2 for `five`: about 105 core hours, so 2.6 hours on ten machines, building not counted.
+
+**Who plays it (changed 20:45 UTC, before the first counted hand):** three machines, each all pieces of its own tables (`TABLES=`), because they hold the files between them: `big-tree` and `formula`; `second` and `amateur`; `small` and `learned`. Hands, seeds and rule are the same. That is about 35 core hours each, so about nine hours.
 
 **The start line,** one a machine, with its own number and its own branch (`programs/whole.sh`): it stands here with its commit once the engine's tests have passed.

@@ -2,6 +2,7 @@
 # The test of the whole bot (../INSIDE.md) on N free machines with 4 cores, 15 GB of memory, 15 GB of disk. $0. From the repository's root, with the machine's own number and branch:
 #   C=<the commit>; git fetch -q origin $C && git checkout -q --detach $C && COMMIT=$C MACHINE=1/10 BRANCH=claude/my-own bash docs/research/runs/three_in/programs/whole.sh
 #   bash docs/research/runs/three_in/programs/whole.sh look            what it is doing
+# TABLES=second,amateur in front of it: this machine plays all pieces of these tables and needs only their files. The same TABLES again after a stop.
 # It comes back at once. After any stop the same line goes on: what lies in ~/three-whole or was pushed isn't played again. It pushes its rows UNREAD every 20 minutes and a headline at the end.
 # Files: ~/bots/five with its mend (big.patch), ~/bots/second (small form), ~/bots/stranger, ~/bots/big-tree, as in the exams; every sha256 is checked (whole.py). LAB=folder and PRACTICE=1: a try on lab files, one session a table, never counted.
 set -uo pipefail
@@ -18,7 +19,8 @@ fi
 I=${MACHINE%/*} OF=${MACHINE#*/}; [ "$I" -ge 1 ] && [ "$I" -le "$OF" ] || fail "MACHINE=1/10"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch"
 PACK=$R/whole${PRACTICE:+-practice}/machine-$I-of-$OF.tar.xz
-export COMMIT MACHINE BRANCH
+export COMMIT MACHINE BRANCH TABLES=${TABLES:-}
+python3 "$R/programs/whole.py" share "$MACHINE" > /dev/null || fail "the line above says why"
 
 # The branch's older work stays in the history, and nothing of it in the tree. If the branch holds this commit already, its rows come along.
 join() {

@@ -3,6 +3,7 @@
     python3 whole.py files                      checks five, its mend, second, small and big-tree, and makes the card tables that are missing
     python3 whole.py play TABLE FIRST COUNT     FIRST and COUNT: session numbers, 300 hands each; the rows go to the screen
     python3 whole.py share 3/10                 what the third of ten machines plays, a line TABLE FIRST COUNT each
+                                                with TABLES=second,amateur: all pieces of these tables, whatever its number, and `files` checks only what they need
     python3 whole.py read FILE...               the reading, once, when all rows are there
 LAB=folder: base.bps, other.bps and practice seeds in place of the real files. MANY=1000/2000. BIN: the folder of forks.
 """
@@ -28,6 +29,9 @@ PIECE = 10              # sessions a piece
 if LAB:
     SESSIONS = dict.fromkeys(SESSIONS, int(os.environ.get("LAB_SESSIONS", 1)))
 SEEDS = {t: 1321157 + i for i, t in enumerate(STRONG + WEAK)}
+TABLES = tuple(filter(None, os.environ.get("TABLES", "").split(",")))
+if set(TABLES) - set(SESSIONS) or len(set(TABLES)) < len(TABLES):
+    sys.exit(f"TABLES={os.environ['TABLES']}: each once, of {', '.join(SESSIONS)}")
 PLAYERS = 1316700       # who sits at the weak tables, as in the exams
 
 
@@ -94,14 +98,14 @@ if __name__ == "__main__":
     what, rest = sys.argv[1], sys.argv[2:]
     if what == "files":
         os.makedirs(K.work(), exist_ok=True)
-        for name in ("five", "patch", *STRONG):
+        for name in ("five", "patch", *(t for t in STRONG if t in (TABLES or STRONG))):
             K.ready(CFG, name, os.environ["BIN"])
     elif what == "play":
         c = command(*rest)
         os.execv(c[0], c)
     elif what == "share":
         i, n = map(int, rest[0].split("/"))
-        for p in pieces()[i - 1::n]:
+        for p in [p for p in pieces() if p[0] in TABLES] if TABLES else pieces()[i - 1::n]:
             print(*p)
     elif what == "read":
         read(rest)
