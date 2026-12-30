@@ -101,7 +101,7 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 
 - **The stranger makes no strange bet there. Our own council thinks of one.** Once it has notes on somebody it weighs moves in sizes of its own: a third, two thirds, one or 1.6 of the pot (`engine/crates/council/src/rule.rs`). For each it asks what a copy of our file would answer, because the price against copies counts too. 1.6 pots is over our tree's largest bet (1.5 with two left), so with `big-between` our file folds a bit more to it, and the council's sums change a little. With three left the same holds for a third of the pot and `small-folds-many`.
 - **So the words can't be exactly 0 in the whole bot, whoever sits there,** only in the file. I hadn't thought of the council when I wrote the condition. (That `second` came out at 0 may be luck of the cards: I first wrote that the council has hardly any notes on somebody who plays so well, but the notes aren't the reason, see the next line.)
-- **How sure this is.** The bets of 1.6 pots were printed out, and only the council has that size. My first check of it was a wrong one: I had said that with the council's notes off the decisions must agree, and they don't (6 differ in 600 hands, with the notes on also 6). Without notes the council still weighs its moves, it only holds every kind of player for equally likely. The right check leaves the council's own moves out (`moves=off`); it is running, and what it shows comes here.
+- **The check.** With the council's own moves left out (`moves=off`) **nothing differs any more: 0 in the same 600 hands of `small`** in which 6 decisions differed for `big-between` (table numbers 0 and 3, read at 20:50 UTC). So the thinking has no part in it. My first check was a wrong one: I had said that with the council's *notes* off the decisions must agree, and again 6 differed. Without notes the council still weighs its moves, it only holds every kind of player for equally likely.
 - **`small-bets` (the word in `a`, there before) has a second, smaller cause:** after a limp our tree's raise is bigger than the stranger's, so the two count different pots, and a third of the one, rounded to whole chips, is 0.3295 instead of 0.3306. The word takes that for a smaller bet and cuts 0.2% of the folds. The two new words forgive 2%, so they don't have this.
 
 **In its place** (proposed at 20:07 UTC, the manager's yes at 20:08 UTC, before any hand of `bc`):
@@ -146,6 +146,52 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 **Once more on fresh cards** for the word that is taken, steps 2 and 3 with the same lines (1,321,722 for the habits, 1,321,732 for the tables). This plan picks a word, it adopts nothing: our best bot changes only by the exam's rule and Kevin's yes.
 
 **Every row is read once, when its step is whole.** Nothing is left out, and what a word loses is said as plainly as what it mends.
+
+## 4b. The next step: the ten habits against the bot that thinks with three in (written 20:50 UTC on 30 December, before any hand of it)
+
+**In short:** first we look whether thinking with three or more in (`many=1000/2000`, [`three_in/INSIDE.md`](../../../three_in/INSIDE.md)) shuts the leak by itself. If it does, we don't need `bc` at all. If it doesn't, the reason can only be the brake, and `bc` loosens just that.
+
+**Where today's rest lies** (whole bot, 32 table numbers, `results/whole.txt`): flop and turn with three or more left **+2.32 ± 0.30**, the river **+0.14 ± 0.06**.
+
+**Should `bc` be asked where the bot thinks with three in, or only on the river?** Never on the river alone:
+
+- **The river isn't worth a word.** The habits win 0.14 there. What `bc` costs we can only measure to about 0.13, so we could never show that it pays. A word for the river alone would also have to be built first.
+- **On the flop and the turn `bc` still does something, through the brake.** The thinking knows the true size of every bet. But `known=0.01` takes out what the file does less than one time in a hundred with that hand, and to a third of the pot the file answers as to a half. A hand that it always folds may then not call, also where the thinking would. With `bc` every such hand calls with some chance over 1%, and the thinking may decide. The opposite holds for very big bets: it may fold a hand that the file never folds.
+- **So it is all or nothing:** if the thinking shuts the flop and the turn, `bc` is dropped, the river's 0.14 stays and is written down. If it doesn't, `bc` is asked on all three streets, as it is built.
+- **What speaks against `bc` there:** without the brake the thinking won nothing among strangers (+0.04 ± 0.12 instead of +0.31 ± 0.04). `bc` loosens it only against sizes that the tree doesn't have, but that is why part C must be played before anybody takes it.
+
+**Part A, is it shut by the thinking?** `t-ours` alone among five of the whole best bot with `many=1000/2000`, on the cards of the first match (1,321,348), the same 40 table numbers of 500 hands.
+
+- **Shut:** what he wins on the flop and the turn with three or more left, less half of what he wins there from today's bot (table number by table number for the 32 that have details), plus two errors of that difference, is under 0. The error will be about 0.3. If the thinking leaves nothing, that comes out with a chance of about 97%; if it leaves 0.5, about 60%.
+- **What he wins in all** is said beside it, with its error of about 1.2: it is what a hole costs, and the line of 5 is asked of it.
+
+**Part B, only if A isn't shut:** the same with `bc` in both names, on the same cards, by the same line. And beside it the other side: `g-good`, one player with the three opposite habits that got something out of `bc` in the file (g1, g2, g3: small bets and smallest raises with *good* hands), 10,000 hands against the bot without and 10,000 against the bot with `bc`, on cards 1,321,723. `bc` drops out if he wins more than 1 more from it on the flop and the turn with three or more left, two errors taken off.
+
+- **Not played, against what was asked, unless the manager says otherwise:** the five opposite habits one by one. That would be five times the hours. g4 and g5 (two and a half pots with weak hands) lose 9.9 and 2.9 even against the plain file with `bc`, so they can't be a danger.
+
+**Part C, only if `bc` shuts what A left:** step 3 as it stands above, with `many=` in both bots.
+
+| Part | Hands | Core seconds a hand | Core hours | Machines with 4 cores |
+| --- | --- | --- | --- | --- |
+| A | 20,000 | about 6.5 (4.9 today, and 0.3 for each of the five bots) | 36 | 5, about 2 hours |
+| B, `t-ours` | 20,000 | 6.5 | 36 | 5, about 2 hours |
+| B, `g-good`, both bots | 20,000 | 6.5 | 36 | 5, about 2 hours |
+| C | 75,600 | about 3 | 63 | 8, about 2 hours |
+
+The seconds of today's bot are from 28 table numbers on four ordinary machines, the 0.3 from the ten machines of the real file. Both together aren't measured.
+
+**The start lines.** They need a commit that has both words, `many=` and `bc`; it is named here when it stands. Files as in section 5, once on each machine, then one line:
+
+```
+(cd engine && cargo build --release -p exam --example forks)
+export FILE=... MEND=... CARDS=... BIN=$PWD/engine/target/release/examples MANY=1000/2000 OUT=docs/research/runs/exam/thinker/fuzzing/rows/three
+M=docs/research/runs/exam/thinker/fuzzing/programs/mend.sh
+SEED=1321348 COUNT=8 FIRST=0 bash $M whole today            # A: FIRST=0, 8, 16, 24, 32 on five machines
+SEED=1321348 COUNT=8 FIRST=0 bash $M whole bc               # B: the same five
+SEED=1321723 COUNT=4 FIRST=0 bash $M whole today g-good; SEED=1321723 COUNT=4 FIRST=0 bash $M whole bc g-good      # B: FIRST=0, 4, 8, 12, 16 on five machines
+```
+
+Each part is read once, when it is whole, with `programs/three.py`.
 
 ## 5. How to play it
 
