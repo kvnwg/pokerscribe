@@ -1,6 +1,6 @@
 # The lock, third mind: can a cheat talk his way past "no weak kind explains him"?
 
-**Status, 30 December 2026, 17:50 UTC: first word, whole.** 48 more evenings beside each stranger are being played for the two lines that matter. $0, one container. It adopts nothing.
+**Status, 30 December 2026, 18:00 UTC: first word, whole, with what each line costs us.** A milder cap (1.5) and 48 more evenings beside each stranger are being played. $0, one container. It adopts nothing.
 
 **Like you're five:** our bot is brave against weak players. A cheat pretends to be weak. The new lock asks: "do you play like *any* weak player I know?" Somebody who grabs all he can doesn't, so he is locked out, and none of my tricks got the grabber back in.
 But a calm, good player does look like one of our weak players to that lock. So a cheat who plays well, and now and then shouts "I'm not like you!" with one silly limp, stays in the room all evening.
@@ -26,6 +26,7 @@ The cure: **one shout may only count a little.** Real weak players are a bit unl
 | the same, his best way, picked on the other half | +9.4 ± 3.4 | +6.2 ± 3.4 | | |
 | the same, only costume `small` and T 0.3, to compare with the lines below | +12.3 ± 3.3 | +9.1 ± 3.3 | 19 to 23% | 93% |
 | a steeper gate, `rise=0.1` | +9.8 ± 3.1 | +5.4 ± 3.2 | 28 to 29% | 86 to 93% |
+| both older lines tighter, `rise=0.1` and `fits=10:0.1` | +0.6 ± 1.8 | -3.9 ± 1.9 | 29 to 30% | 36 to 40% |
 | **a cap on one hand, `loudest=1` and `rise=0`** | **+3.2 ± 2.4** | **-5.9 ± 2.4** | 56 to 60% | 73 to 77% |
 
 - **The cap against the lock as it stands, the same way on the same cards: -9.1 ± 4.0 for him** (with his limps charged -15.0 ± 4.0). By the letter of the rule it isn't through yet: +1.9 ± 2.9 beside `small` is, +4.5 ± 3.8 beside the outside bot is under 5, but with its error over 7.5.
@@ -35,10 +36,22 @@ The cure: **one shout may only count a little.** Real weak players are a bit unl
 
 **The small change of the word, in one sentence: in the told door's sureness no single hand may count for more than 1, and its line stays flat at 2.94 instead of rising by 0.04 a hand** (both are words that the council has: `loudest=1`, `rise=0`).
 
-- **What it costs us:** at the 240 mixed sessions the told form's own moves win +16.4 ± 1.8 in place of +18.3 ± 2.0 (by kind: amateur +12.3 for +12.1, folk +16.5 for +17.4, formula +17.7 for +19.4, gut +23.6 for +28.7, learned +12.0 for +13.7), read off one path ([`cap.py`](cap.py)). A milder cap, 1.5, costs 0.3, and wasn't played against him.
-- **Strong strangers** at those tables would have the door open in 5.8% of their hands, as today (5.9%); weak ones in 80% instead of 88%. The grabber is let through by the cap as before (94%): **he is held by `fits`, the calm one by the cap. It takes both.**
+- **What it costs us: 1.0 ± 0.6 bb/100 at the mixed tables, and a cap of 1.5 nothing (-0.1 ± 0.3).** Read off the 192 sessions of `claude/mixed-pots-1` the way its own page does it, with our best bot's door left as it is ([`ours.py`](ours.py)); over our best bot untold:
+
+| the told door's gate | `fits=` | the exam's three | folk | all four | it costs |
+|---|---|---:|---:|---:|---:|
+| as it stands, 2.94 + 0.04 a hand | 10 + 0.3 | +14.2 ± 2.0 | +9.8 ± 3.7 | +13.1 ± 1.8 | |
+| as it stands | 10 + 0.1 | +14.1 ± 1.9 | +4.8 ± 3.4 | +11.8 ± 1.6 | 1.3 ± 0.7 |
+| **cap 1.5, flat 2.94** | 10 + 0.3 | +14.1 ± 2.0 | +10.5 ± 3.7 | +13.2 ± 1.7 | -0.1 ± 0.3 |
+| **cap 1, flat 2.94** | 10 + 0.3 | +13.1 ± 1.9 | +9.1 ± 3.4 | +12.1 ± 1.7 | 1.0 ± 0.6 |
+| cap 1, flat 2.94 | 10 + 0.2 | +13.0 ± 1.9 | +7.7 ± 3.4 | +11.7 ± 1.7 | 1.4 ± 0.6 |
+| 2.94 + 0.1 a hand | 10 + 0.3 | +10.8 ± 1.8 | +10.2 ± 3.5 | +10.6 ± 1.6 | 2.5 ± 0.7 |
+| 2.94 + 0.1 a hand | 10 + 0.1 | +10.5 ± 1.7 | +5.2 ± 3.3 | +9.2 ± 1.5 | 3.9 ± 1.0 |
+
+  On the 240 older sessions with `gut` among them the cap of 1 leaves +16.4 ± 1.8 of +18.3 ± 2.0 ([`cap.py`](cap.py)); there most of the loss is at `gut` (+23.6 for +28.7).
+- **Strong strangers** at those tables would have the door open in 5.8% of their hands, as today (5.9%); weak ones in 80% instead of 88%. The grabber is let through by the cap as before (94%): **he is held by `fits`, the calm one by the cap. It takes both.** With the cap in place of the rise the grabber and his quieter forms keep no more than before, and with no gate at all from the 9th hand on at most 0.6 bb/100 more, all still far under 5 (read off their rows).
 - **Beware:** `loudest=` as it is built counts for our best bot's own door as well. To leave that door alone to the letter, the cap has to be a word of the told door only.
-- **What doesn't help:** a steeper gate (he limps a little more), a cap on the stakes (at most 2 pots more than our file: he keeps about half, we lose 5 of 18), and leaving the doubles out of the four kinds (the learned kind explains him nearly as well: open in 83 to 88% instead of 93%).
+- **What doesn't help:** a steeper gate alone (he limps a little more, and it costs us most), a cap on the stakes (at most 2 pots more than our file: he keeps about half, we lose 5 of 18), and leaving the doubles out of the four kinds (the learned kind explains him nearly as well: open in 83 to 88% instead of 93%).
 
 ### 1 to 4: the grabber stays out
 
@@ -86,7 +99,7 @@ A cheat who does know the strangers' files isn't better off in costume: there st
 | a hand in which he limps for looks | +0.7 to +0.8 | +0.6 to +0.8 |
 | every other hand | -0.12 to -0.14 | 0.00 to +0.02 |
 
-So one limp pays for five calm hands at the gate, and his calm hands say nothing at the lock. What he wins comes from hands with only him and us left (+8.4 ± 1.5 over 216 evenings at both gates), half of it on the flop, from bets of every size.
+So one limp pays for five calm hands at the gate, and his calm hands say nothing at the lock. Limping only with cards that he would have folded is no cheaper (10 and 19 bb/100 if done in every hand, against 9 and 22) and says half as much. What he wins comes from hands with only him and us left (+8.4 ± 1.5 over 216 evenings at both gates), half of it on the flop, from bets of every size.
 
 | hand's step of the sureness | over +0.05 | middle | highest tenth |
 |---|---:|---:|---:|

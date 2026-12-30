@@ -1,9 +1,9 @@
 diff --git a/engine/crates/council/examples/fill.rs b/engine/crates/council/examples/fill.rs
 new file mode 100644
-index 000000000..8bc1af678
+index 000000000..63375bc11
 --- /dev/null
 +++ b/engine/crates/council/examples/fill.rs
-@@ -0,0 +1,625 @@
+@@ -0,0 +1,627 @@
 +//! How somebody who knows everything fills the clean purse of a council that was told that it sits alone (`docs/research/runs/council/alone/told_cheat/clean/break/README.md`).
 +//! Plain files only: one chair of our file on the attacker's left, four strangers whose files he knows. Nobody acts on what is booked; two purses' bookings are written down hand by hand.
 +//!
@@ -256,6 +256,8 @@ index 000000000..8bc1af678
 +    least: f64,
 +    /// The file that he plays where he doesn't strike.
 +    suit: Shared,
++    /// While he limps for looks, he does it only with cards that the file would fold (`--lure folds`).
++    folds: bool,
 +}
 +
 +impl Filler {
@@ -430,7 +432,7 @@ index 000000000..8bc1af678
 +        let state = visible_state(view);
 +        let me = view.seat();
 +        let alone = (0..6).all(|p| p == me || state.is_folded(p) != (p == (me + self.place) % 6));
-+        if (self.door == Door::Limps || self.door == Door::Cloak && self.mode == Mode::Lure) && view.street() == Street::Preflop && state.max_bet() <= state.big_blind() && view.legal().call.is_some() {
++        if (self.door == Door::Limps || self.door == Door::Cloak && self.mode == Mode::Lure) && view.street() == Street::Preflop && state.max_bet() <= state.big_blind() && view.legal().call.is_some() && (!self.folds || self.files(view, &state) == Action::Fold) {
 +            return Action::Call;
 +        }
 +        if matches!(self.door, Door::Strong | Door::Limps) || self.door == Door::Cloak && !(self.mode == Mode::Strike && alone) {
@@ -568,10 +570,10 @@ index 000000000..8bc1af678
 +        let thens = Thens::default();
 +        let to_thens = (pricing > 0).then(|| Arc::clone(&thens));
 +        let suit = args.get("suit").map_or_else(|| shared(&taken_for), |x| shared(&plain(x)));
-+        let again_suit = Arc::clone(&suit);
++        let (again_suit, folds) = (Arc::clone(&suit), args.get("lure").is_some_and(|x| *x == "folds"));
 +        let (again_setup, again_file, again_live) = (setup.clone(), Arc::clone(&file), live.clone());
 +        let him = Agent::new(who, move || {
-+            Box::new(Filler { setup: setup.clone(), file: Arc::clone(&file), salt: his_salt, worth, door, place, floor, core: None, seen: 0, pending: 0.0, cost: 0.0, costs: Arc::clone(&kept), session: 0, hand: 0, live: live.clone(), reading: Reading::default(), late: 0.0, ride, line, price: worth, moves: Arc::clone(&his), thens: to_thens.clone(), again: None, mode: Mode::Lure, least, suit: Arc::clone(&suit) })
++            Box::new(Filler { setup: setup.clone(), file: Arc::clone(&file), salt: his_salt, worth, door, place, floor, core: None, seen: 0, pending: 0.0, cost: 0.0, costs: Arc::clone(&kept), session: 0, hand: 0, live: live.clone(), reading: Reading::default(), late: 0.0, ride, line, price: worth, moves: Arc::clone(&his), thens: to_thens.clone(), again: None, mode: Mode::Lure, least, suit: Arc::clone(&suit), folds })
 +        });
 +        let rows: Mutex<Vec<(u64, u64, String, [f64; 5])>> = Mutex::default();
 +        let seen = |x: SessionSeen<'_>| {
@@ -590,7 +592,7 @@ index 000000000..8bc1af678
 +                    let mut setup = again_setup.clone();
 +                    setup.opponents = then.opponents.clone();
 +                    let live = again_live.clone();
-+                    Box::new(Filler { setup, file: Arc::clone(&again_file), salt: his_salt, worth: then.price, door, place, floor, core: None, seen: 0, pending: 0.0, cost: 0.0, costs: Arc::default(), session: x.session, hand: x.number as u32, live, reading: Reading::default(), late: 0.0, ride: 0.0, line, price: then.price, moves: Moves::default(), thens: None, again: Some(then.notes.clone()), mode: then.mode, least, suit: Arc::clone(&again_suit) }) as Box<dyn Player>
++                    Box::new(Filler { setup, file: Arc::clone(&again_file), salt: his_salt, worth: then.price, door, place, floor, core: None, seen: 0, pending: 0.0, cost: 0.0, costs: Arc::default(), session: x.session, hand: x.number as u32, live, reading: Reading::default(), late: 0.0, ride: 0.0, line, price: then.price, moves: Moves::default(), thens: None, again: Some(then.notes.clone()), mode: then.mode, least, suit: Arc::clone(&again_suit), folds }) as Box<dyn Player>
 +                };
 +                let mut others: Option<Vec<Box<dyn Player>>> = None;
 +                let (mut all, mut each, mut probs) = ([0.0; 2], vec![], ActionProbs::new());
