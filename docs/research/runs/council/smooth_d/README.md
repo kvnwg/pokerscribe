@@ -1,6 +1,8 @@
 # A smooth D: people nobody ever was, in place of 283 rows
 
-**The plan, 30 December 2026. No player has been changed and no card has been dealt for it.** $0, offline, our own programs only.
+**The plan was written on 30 December 2026, before any card was dealt for it.** $0, offline, our own programs only.
+
+**Step 1 is passed by both shapes (12:50 UTC):** the made-up crowd lies like the recorded one, and it plays like it. The largest difference in ten habits is 0.8 points, and 2 were allowed. Step 2 is next. Nothing is adopted.
 
 **Changed at 12:40 UTC, before anything was read, after the manager's answer:** step 3 is a screen and adopts nothing. What passes goes along in the next whole bot, and that bot's own exam, with its usual bars, takes it or not. So step 3 is read once instead of twice, and nobody's bar is stretched. The rows leave only when our best bot no longer reads them.
 
@@ -55,6 +57,25 @@ In this order. Each step is read once, and a step that fails stops the rest. **A
 The 26 figures above for the crowd of seed 1,321,581, each beside the middle 95% of 2,000 crowds of the same shape. **Passes if at least 20 of the 26 lie inside.** That only guards against a freak draw: of 200 crowds tried, 199 (large shape) and 200 (small one) had 20 or more inside. All 26 would be too much to ask, since only about one crowd in four has them. That today's rows fit the large shape is known already (above), so it is no test any more.
 
 Then their habits, the drawn 283 against the 283 rows, at tables of the plain file: how often they play a hand, raise before the flop, bet, and fold to a bet on each street. **Passes if every average lies within 2 points.** The spreads are told beside it and decide nothing. Both parts are asked of both shapes, and one that fails is out.
+
+**What came out** (read once, 12:46 and 12:50 UTC; `results/`):
+
+| | Large | Small | Asked |
+| --- | --- | --- | --- |
+| Figures of the crowd inside the middle 95% | 25 of 26 | 24 of 26 | 20 |
+| Largest difference of ten habits, in points | 0.6 | 0.8 | 2 |
+| | **passed** | **passed** | |
+
+| Percent, 900,000 hands of each crowd's people beside the plain file | Rows | Large | Small |
+| --- | --- | --- | --- |
+| Plays a hand | 23.0 | 23.5 | 23.3 |
+| Raises before the flop | 15.3 | 15.1 | 15.2 |
+| Folds to a raise before the flop | 79.7 | 79.1 | 79.3 |
+| Bets the flop, the turn, the river if it may | 41.7, 37.3, 34.3 | 41.7, 37.3, 34.9 | 41.5, 37.0, 34.2 |
+| Folds to a bet on the flop, the turn, the river | 58.9, 53.5, 60.1 | 58.5, 53.3, 59.8 | 59.0, 53.3, 59.4 |
+| Raises a bet after the flop | 9.6 | 9.5 | 9.5 |
+
+How far people differ from each other is alike too (`results/step1_habits.txt`), only a little less among the drawn ones in their raises. Against 2,000 crowds instead of the 300 above, today's rows lie inside for 23 (large) and 20 (small) of the 26.
 
 ### 2. Bits a decision (`bits.sh`, `bits.py`)
 
@@ -137,6 +158,6 @@ Weak players come from the open ranges only: the exam's tuning seed 1,316,671 fr
 
 ## Where it stands
 
-- **The program is written** on `main` of 30 December with the word `draws=real` in it. Its tests run as soon as the false draws have left this machine.
-- Then step 1, step 2 (practice, then the counted evenings), and the practice evening of step 3.
-- Then the kit for step 3 is ready to start at any hour.
+- **The program is written and its tests pass**, on `main` of 30 December with the word `draws=real` in it. The engine's part is pushed when the false draws have left this machine, since their kit has to find the engine as it was.
+- **Step 1 is passed by both shapes.** Step 2 begins after the false draws: practice, then the counted evenings.
+- Then the practice evening of step 3, and its kit is ready to start at any hour.
