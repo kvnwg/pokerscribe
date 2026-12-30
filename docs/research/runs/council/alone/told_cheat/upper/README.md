@@ -1,6 +1,8 @@
 # The upper line: a told council that shuts to whoever is too unlike us
 
-**Status, 30 December 2026, 15:03 UTC: the word is built (commit fe4ecbf3b) and tested; our side is being played since 14:58, 0 of 20 tables read.** $0. Nothing is adopted here; the owner decides.
+**Status, 30 December 2026, 16:21 UTC: `fits=FREE:RATE` is ready (engine of commit bf8ccc99b; nothing in it has changed since), the line 10 + 0.3 by the table below; what each line keeps for our side is being played.** $0. Nothing is adopted here; the owner decides.
+
+`upper=` stays in the engine, but no line of it is played any more: the other session (`claude/bold-safety-1`) found that a quiet striker stays under every one. Its 240 mixed sessions were stopped at 16:12 UTC, 7 of 20 tables played, and **nobody has read them**.
 
 The told form of our council plays harder at mixed tables, because it is told that no other of ours sits there. A cheat who knows it takes too much from it ([`../README.md`](../README.md)), and no purse stops him ([`../clean/`](../clean/README.md)): a purse can't tell him from a weak player.
 **The notes can.** Real weak players play a little unlike our file; somebody who strikes plays wildly unlike it. After 100 hands the notes grow surer of `trap-all` by 0.8 to 1.1 a hand, and of real weak players by 0.1 to 0.5 (the middle half; the wildest twentieth up to 0.9). That was found on 84 of the 240 mixed sessions, after the fact.
@@ -24,6 +26,25 @@ The same door, the same purses, the same late names; another question. Not "how 
 - It counts by itself, without `log=on`. Without the word nothing is counted and nothing changes: the engine of before and this one played the plain file and 4 forms on the same practice cards (4 sessions of 200 hands), and every row, every changed move and every line of the books is the same.
 - `Council::bits_now` says how many bits a player would stand at if the hand ended here: for whoever builds the cheat who adapts.
 - `cargo test --release -p council --test upper`: the name is refused where it has no meaning; the kind that fits best decides; for 300 hands behind the same chair the form is open exactly where our best bot is, or where the told form is and everybody still in is under the line; the account of our best bot is the same to the last bit; the sum by kind never falls below 0; a player who moves by the dice is shut out; a late name finds the door shut.
+
+### Who is over which line, with the floor at 0
+
+The same evenings as in the first table further down, with the floor ([`far.py`](far.py)). Bits a hand from the best weak kind after 300 hands (80 people a kind, five of a kind at a table; `trap-all` 20 evenings among strangers), and the shares of hands in which the told door is shut: for weak ones of the hands in which the notes call them unlike us, for strong ones of all hands.
+
+| | Bits a hand: lowest twentieth, middle, highest twentieth | 10 + 0.1 | 10 + 0.2 | 10 + 0.3 | 10 + 0.4 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `trap-all`, strikes whenever he can | 1.03, **1.24**, 1.62 | 99% | 99% | 99% | 98% |
+| `formula` | 0.00, **0.01**, 0.09 | 0% | 0% | 0% | 0% |
+| `amateur` | 0.00, **0.03**, 0.20 | 11% | 3% | 1% | 0% |
+| `learned` | 0.00, **0.04**, 0.18 | 10% | 2% | 0% | 0% |
+| `folk` | 0.00, **0.07**, 0.37 | 27% | 15% | 6% | 4% |
+| `gut` | 0.00, **0.21**, 1.04 | 50% | 41% | 34% | 28% |
+| our own file | 0.00, **0.05**, 0.16 | 9% | 1% | 0% | 0% |
+| a strong stranger (lab file 3) | 0.00, **0.05**, 0.13 | 4% | 0% | 0% | 0% |
+| another (lab file 4) | 0.01, **0.04**, 0.14 | 4% | 0% | 0% | 0% |
+
+- **The floor changes little** (10 + 0.3 before: `folk` 6%, `gut` 32%, the others 1% and less). So 10 + 0.3 stays the line that this table alone would choose.
+- **A strong player is explained as well as an amateur: 0.05 bits a hand.** So whoever plays well between his strikes pays nothing for his looks; only the strikes cost him bits. By 1.24 bits for each hand of full strikes, an evening of 300 hands leaves him about 24% of such hands under 10 + 0.3, 15% under 10 + 0.2, 11% under 10 + 0.15 and 7% under 10 + 0.1. That is a sum on paper and no measured cheat, and whoever strikes more quietly gets more. It is why the rate should be as low as our side can afford.
 
 ## What each line of `fits=` keeps for us: the rule, 16:19 UTC, before any of it was read
 
