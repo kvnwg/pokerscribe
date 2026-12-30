@@ -122,6 +122,30 @@ One row per hand (`--track --every 1`), 120 seats of the third stranger, 35,880 
 
 **So a line that stays where it is will be crossed by luck by more and more seats, and one that rises won't.** That is the reason for `rise=`, from this side.
 
+## Which line is best: straight, by the root of the hands, or from a lower start (on paper)
+
+`lines.py` on one row per hand of 120 seats of the third stranger and 60 players of each weak kind (three weak of five beside him, practice cards 1,320,634, nothing priced). Every line is set so that it leaks as often as the others: it is open in 5% of the strong stranger's hands. Then: in how many of the weak players' hands is it open?
+
+| The gate asks for | amateur | folk | formula | gut | learned | **Mean** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| The same all evening, only more (6.8 above today's) | 79% | 79% | 81% | 86% | 32% | **71%** |
+| **More with every hand (`rise=0.046`)** | 87% | 84% | 88% | 92% | 32% | **77%** |
+| More with the root of the hands | 83% | 83% | 85% | 90% | 33% | **75%** |
+| More with every hand, starting at 1.5 instead of 2.94 | 88% | 84% | 89% | 94% | 31% | **77%** |
+| The same, but never under 2.94 | 88% | 84% | 89% | 93% | 32% | **77%** |
+| More with every hand he puts chips in | 86% | 84% | 88% | 91% | 30% | **76%** |
+| More with every hand he acts in after the flop | 85% | 76% | 87% | 88% | 24% | **72%** |
+| More, and no hand may say more than 1 | 79% | 70% | 74% | 82% | 8% | **63%** |
+
+At a leak of 10% and of 2.5% the order is the same.
+
+- **A line that rises beats a flat one clearly, and the straight one is as good as any.** So I propose no new word. A lower start would bring half a point to one point, and below 2.94 it would take copies of us for strangers too early.
+- **Counting only the hands he played is no better,** and after the flop only is worse. My reason for thinking of it is gone: folding tells the notes something as well.
+- **Taking the loud hands out is the worst of all.** They tell weak players from strong ones, too.
+- **At `learned` no line helps.** His notes climb by 0.045 a hand and scatter by 0.8, the strong stranger's by -0.006 and 0.6. In 300 hands these two can't be told apart, whatever the line. What the rises keep there: flat 56%, 0.02 45%, 0.04 35%, 0.06 25%. The other four kinds climb by 0.24 to 0.37 a hand and keep 84 to 92% of their hands at 0.04 to 0.05.
+
+These are shares of hands, not chips, on the lab file. The notes on `learned` may climb faster on the real file (the manager's logs say 0.1).
+
 ## The second round: the loss as a curve of the rise (plan, 30 December, 00:52 UTC, before any of its hands)
 
 **Forms** (`forms.txt`, `strong.sh` set `rises`): today's; `lent` (number 5 with a credit that the councils who may be there share) with a flat gate, and with `rise=0.02`, `0.04` and `0.06`: with every hand of notes on a player the gate asks for so much more.
