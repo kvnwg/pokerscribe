@@ -1,11 +1,11 @@
 # `gives-early`: what was played, and with what
 
-Written on 30 December 2026, 01:11 UTC, brought up to date at 01:58 UTC. Offline, our own bots against each other. $0. Nobody has read a figure.
+Written on 30 December 2026, 01:11 UTC, brought up to date at 02:31 UTC. Offline, our own bots against each other. $0. Nobody has read a figure.
 
 | Way | Pieces whole | Where |
 |---|---|---|
 | `safer` | 4 of 4 | `gives-early-safer.tar.xz` |
-| `fitted` | 1 of 4, the rest runs since 01:57 UTC | |
+| `fitted` | 4 of 4 | `gives-early-fitted.tar.xz` |
 | `trim` | 4 of 4 | `gives-early-trim.tar.xz` |
 | `safest`, `safestcalls`, `careful` | dropped by the manager, none played | |
 
