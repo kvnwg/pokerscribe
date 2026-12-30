@@ -211,11 +211,11 @@
    "name": "the-told-exam",
    "worth": "big",
    "what": "The exam of the braver councils told that they sit alone (`shared=off`), with tables of two and three weak players beside strong ones, which no exam of ours has had",
-   "figure": "+10 bb/100 over today's bot with two weak ones of five (lab file)",
+   "figure": "the kit is ready (30 December, 09:54 UTC): a bot typed into the settings, work shared until nothing is missing, 18 free machines, 4.2 hours for new council words and about 6 with carried files, the guess on the river and the last 40 blinds. Who sits is chosen when the real file's mixed tables, the small parts and the climb are read",
    "where": "docs/research/runs/exam/told/",
    "state": "running",
    "waits_for": [],
-   "who": "claude/shared-tree-lines-4 builds it since 30 December, 04:08 UTC; it plays on 18 free machines after the braver exam, with what passed there"
+   "who": "claude/shared-tree-lines-4"
   },
   {
    "name": "the-next-whole-bot",
@@ -232,12 +232,11 @@
    "name": "many-books",
    "worth": "big",
    "what": "One set of notes about the players, and a book for each stack size and each number of players",
-   "figure": "the shelf is built (claude/stack-sizes-1, ab83833e0): one council, one set of notes, a file for each depth and number of players; 1,000 hands with council and thinking on, not one of 1,422 moves differs from the plain files'. Without it no file for 50 or 200 blinds can sit in the whole bot, because the council keeps its notes in one file's words",
+   "figure": "the shelf is in main: one council, one set of notes, a file for each depth and number of players; 1,000 hands with council and thinking on, twice, and not one move or note differs from the plain files'. It waits for books: 50 blinds (`other-stack-depths`), two players (`two-players`)",
    "where": "docs/research/runs/stack_sizes/README.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
-   "who": "claude/stack-sizes-1 since 30 December, 05:07 UTC",
-   "look_again": "2026-12-30"
+   "who": "claude/stack-sizes-1, 30 December"
   },
   {
    "name": "two-players",

@@ -13941,6 +13941,18 @@ one of ours alone today's +4.8 (+7.2), **B -2.9 (+0.6)**, A +20.5 (+24.1); two +
 (-31.1) with five, 5 allowed: B holds line 3 of `runs/exam/braver/PICK.md`; A fails it alone (+15.8, +16.9).** The disguise is real there too: an open hand of B gives him +1.34 ± 0.09 blinds with five of ours, +0.93 ± 0.08 more
 than after the best older disguise, but B's price and shared credit let him pay for a few such hands only. Not struck: one of B's kind alone after more than about 10 hands of bluffing.
 
+## 30 December 2026: a shelf of books, one bot and one set of notes for every depth and number of players ($0)
+
+`docs/research/runs/stack_sizes/README.md`, "The shelf". The whole bot can take `shelf:LIST` where it took one file. The council keeps one set of notes, accounts and models of every player over all hands; only what our file would do here is asked of the book for this hand. The book is chosen anew at every decision: first by the number of players, then the nearest depth by ratio. The folding doll on an empty chair works with it.
+
+- **Proof:** the same books on the shelf and as plain files, 1,000 hands with the council and the thinking on, played twice: no move, no chance and no note differs.
+- **Between two books** (plain files, no thinking): at 75 blinds the 100-book the rule asks is 0.72 ± 0.46 bb/100 behind a book of that depth among strangers, at 150 blinds the 200-book 0.55 ± 0.65. So no books for 75 or 150.
+- Off unless a bot's name asks for it, and nothing plays it yet: the books for 50 blinds and for two players don't exist at full size.
+
+## 30 December 2026: a second reader of the braver councils' third check ($0)
+
+`docs/research/runs/exam/braver/second/CHECKS.md`, part 3, a program of its own on the same rows. **The same:** an evening brings the wild bluffer -2.9 bb/100 from B alone against 4.6 from today's bot, -0.8 against 24.9 from five of ours; no figure differs from the first reading by more than 0.2, and all 77 blocks lie there once. The soft spot, a longer mask before the strike at one of B alone: he would need 0.21 blinds a hand after 20 hands, 0.27 after 30 and 0.40 after 50, where 0.017 ± 0.027 was measured after about 10. The rows can't rule out 20 to 30 hands and give no sign of it.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
