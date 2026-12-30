@@ -14,6 +14,8 @@
     told.py files 3/18                  # are machine 3's files the exam's own, to the byte?
     told.py collect BRANCH ..           # the rows of all machines' branches into rows/, unread, and what is still missing
     told.py pack | missing FROM | closed
+    EXAM=safe told.py second            # a second exam with the same kit right behind the first (PLAN.md, "A second exam behind it"): writes settings-safe.json from settings.json, on the same cards,
+                                        # nobody chosen. From then on every command above takes EXAM=safe: settings-safe.json, rows-safe/, ~/told-exam-safe, its own headlines and its own start text
 
 It is ../braver/braver.py with other tables, other bots and another rule: what isn't written here is that program's, word for word (the ruler, the machines, the pushes, the files). PRACTICE=1 plays practice
 seeds with both candidates, SMALL=2 sessions a part; WORDS_B= nothing: one alone."""
@@ -43,7 +45,7 @@ K = B.K
 B.HERE = K.HERE = HERE      # its settings, its START.md and its rows are this folder's
 TOLD = "&shared=off"
 WHO = "the braver exam"
-KIT = [os.path.join(HERE, "told.py"), os.path.join(HERE, "settings.json"), os.path.join(BRAVER, "braver.py"), K.__file__, os.path.join(B.THINKER, "rented", "play.py")]
+KIT = [os.path.join(HERE, "told.py"), os.path.join(BRAVER, "braver.py"), K.__file__, os.path.join(B.THINKER, "rented", "play.py")]
 READERS = [os.path.join(HERE, "told.py"), os.path.join(BRAVER, "braver.py"), K.__file__]
 TYPED = "typed:"            # before a typed bot's name, where the braver exam's bots have their council's words
 FAR = 100_000       # sessions between two parts that share a seed: other cards, other people, other chairs
@@ -382,6 +384,21 @@ def command(cfg, part, first, count, seeds, prog, threads):
                              "--ways", ways(cfg, part), "--threads", threads, *(y for k, v in more.items() if v is not None for y in (k, v))]]
 
 
+def settings_at():
+    """settings.json, or a second exam's own: settings-safe.json with EXAM=safe."""
+    return os.path.join(HERE, K.of_exam("settings") + ".json")
+
+
+def second(cfg, name):
+    """The settings of a second exam behind the first: the same cards, sizes, limits and typed bots, nobody chosen, no line of the owner's, and who sits in the first one among the tries before it."""
+    if not cfg.get("who sits") or cfg["open"]:
+        sys.exit("first choose who sits in the first exam: a second one is another try, and its page has to name the one before it")
+    out = {k: v for k, v in cfg.items() if k not in ("who sits", "off the list", "off the list B")}
+    tried = [f"`{x}` in the told exam right before this one, on the same cards and against the same people" for x in cfg["who sits"]]
+    return {**out, "open": ["who sits"], "words": None, "words B": None, "somebody who fakes weakness": None, WHO: {**cfg[WHO], "A": None, "B": None}, "tries before": [*cfg["tries before"], *tried],
+            "behind": f"This is the exam `{name}`. It is played after the one in settings.json, by the same machines (PLAN.md, \"A second exam behind it\")"}
+
+
 def commit():
     """As the kit's, with this folder's files: the commit stays the one it began with as long as the engine and the kit are the same."""
     if K.made_from()[0]:
@@ -389,7 +406,7 @@ def commit():
     at, now = os.path.join(K.work(), "commit"), K.git("rev-parse", "HEAD")
     if os.path.exists(at):
         began = open(at).read().strip()
-        if K.git("cat-file", "-t", began) == "commit" and not K.git("diff", "--stat", began, now, "--", "engine", *(os.path.relpath(x, K.ROOT) for x in KIT)):
+        if K.git("cat-file", "-t", began) == "commit" and not K.git("diff", "--stat", began, now, "--", "engine", *(os.path.relpath(x, K.ROOT) for x in [*KIT, settings_at()])):
             return began
     with open(at, "w") as f:
         f.write(now + "\n")
@@ -424,7 +441,7 @@ def missing(kit, cfg, from_):
         if not m or "if" in all_[m[1]] and not asked:
             out += [] if m else [x]
             continue
-        (late if "shown" in all_[m[1]] else out).append(f"{m[2]} python3 docs/research/runs/exam/told/told.py free {m[1]}")
+        (late if "shown" in all_[m[1]] else out).append((f"EXAM={os.environ['EXAM']} " if os.environ.get("EXAM") else "") + f"{m[2]} python3 docs/research/runs/exam/told/told.py free {m[1]}")
     if not any("SHARE=" in x for x in out):
         out = ["nothing is missing"]
     return "\n".join(out + (["and of what is only shown and decides nothing:", *late] if late else []))
@@ -469,7 +486,17 @@ B.second = lambda cfg, i, n: []         # nobody has a fixed second share here: 
 # --- who sits: from the braver exam ----------------------------------------------------------------
 
 def braver_exam():
-    """What the braver exam says of each of its candidates, read by its own program out of its own rows: the words, the names that came off the list, the verdict, and the lead at five weak ones."""
+    """What the braver exam says of each of its candidates. Its rows are in ../braver/rows, whichever exam of ours asks."""
+    now = os.environ.pop("EXAM", None)
+    try:
+        return _braver_exam()
+    finally:
+        if now is not None:
+            os.environ["EXAM"] = now
+
+
+def _braver_exam():
+    """Read by its own program out of its own rows: the words, the names that came off the list, the verdict, and the lead at five weak ones."""
     U = program("braver_itself")
     cfg = U.K.settings(os.path.join(BRAVER, "settings.json"))
     got, out = U.K.load(), {}
@@ -780,6 +807,8 @@ def errors(cfg, got):
 def start_text(cfg, commit_, branches):
     if len(set(branches)) < len(branches) or not branches or any(not re.fullmatch(r"[\w./-]+", b) or b == "main" for b in branches):
         sys.exit("start COMMIT BRANCH BRANCH ..: every machine's own branch, in the order of their numbers, none twice and none of them main")
+    if exam := os.environ.get("EXAM"):
+        return B.start_text(cfg, len(branches), commit_, "START_SECOND.md").replace("~/braver-exam", f"~/told-exam-{exam}").replace("{BRANCHES}", " ".join(branches)).replace("{EXAM}", exam)
     return B.start_text(cfg, len(branches), commit_).replace("~/braver-exam", "~/told-exam").replace("{BRANCHES}", " ".join(branches))
 
 
@@ -943,6 +972,21 @@ def push(text):
         subprocess.run(["bash", os.path.join(HERE, "free.sh"), "push", text])
 
 
+def first_is_at_it():
+    """Asked by a second exam before every piece: does the first one play on this machine (again)? Two at once don't fit into the memory."""
+    if not os.environ.get("EXAM"):
+        return False
+    try:
+        with open(os.path.join(os.environ.get("FIRST") or os.path.expanduser("~/told-exam"), "pid")) as f:
+            pid = f.read().strip()
+        with open(f"/proc/{int(pid)}/cmdline", "rb") as f:
+            said = f.read().replace(b"\0", b" ")
+        with open(os.path.join(K.work(), "pid")) as f:
+            return b"free.sh run" in said and f.read().strip() != pid
+    except (OSError, ValueError):
+        return False
+
+
 def turns(cfg, i, n, own_only):
     """Piece after piece until nothing is left for this machine. Gives the parts of its own share that wait for a file, and the pieces that died here twice."""
     bins, threads, waits = os.environ.get("BIN") or os.path.join(K.ROOT, "engine/target/release"), int(os.environ.get("T", 4)), {}
@@ -952,6 +996,8 @@ def turns(cfg, i, n, own_only):
     looked = 0
     able = lambda name: name not in waits and (own_only or all(os.path.exists(K.place_of(cfg, f)[0]) for f in needs(cfg, all_[name])))
     while True:
+        while first_is_at_it():
+            time.sleep(int(os.environ.get("AGAIN", 60)))
         if branches and (not own_only or time.time() - looked > 600):
             looked = others.look() and time.time()
         piece = next_piece(cfg, n, i, my_list(cfg, i), others.lists, time.time(), able, own_only)
@@ -1002,7 +1048,7 @@ def measure(cfg, sessions):
     """On practice seeds, with everybody who sits: how far a hand is off, how many moves differ, the seconds a hand. No mean. Gives the settings with the new noise and seconds."""
     if not cfg["words"]:
         sys.exit("first told.py choose")
-    before_ = [K.work(), *map(os.path.expanduser, ("~/braver-exam", "~/thinker-exam"))]
+    before_ = [K.work(), *map(os.path.expanduser, ("~/told-exam",) * bool(os.environ.get("EXAM")) + ("~/braver-exam", "~/thinker-exam"))]
     os.environ.update(PRACTICE="1", SMALL=str(sessions), W=os.path.join(K.work(), "measure-" + K.made_by(cfg)["settings"]))
     os.makedirs(K.work(), exist_ok=True)
     for x in ("cards", "B"):        # what the exams before have made, as in free.sh. Every file is checked before it plays
@@ -1051,11 +1097,19 @@ def closed(cfg):
 
 
 if __name__ == "__main__":
-    os.environ["W"] = os.environ.get("W") or os.path.expanduser("~/told-exam")
+    if (exam_ := os.environ.get("EXAM", "")) and (not re.fullmatch("[a-z0-9]+", exam_) or exam_ == "practice"):
+        sys.exit("EXAM=safe: a second exam's name, small letters and numbers, and not `practice`, where the practice rows are")
+    os.environ["W"] = os.environ.get("W") or os.path.expanduser(K.of_exam("~/told-exam"))
     what, rest = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     os.makedirs(K.work(), exist_ok=True)
-    mine = os.environ.get("SETTINGS") or os.path.join(HERE, "settings.json")
-    if what == "choose" and rest:
+    mine = os.environ.get("SETTINGS") or settings_at()
+    if what == "second" and not rest and exam_:
+        if os.path.exists(mine) and not json.load(open(mine, encoding="utf-8")).get("open"):
+            sys.exit(f"{os.path.basename(mine)} is there, and who sits is chosen in it")
+        with open(os.path.join(HERE, "settings.json"), encoding="utf-8") as f_:
+            B.write(second(json.load(f_), exam_), mine)
+        print(f"written: {os.path.basename(mine)}. Next: EXAM={exam_} told.py choose NAME, and one commit")
+    elif what == "choose" and rest:
         with open(mine, encoding="utf-8") as f_:
             B.write(choose(json.load(f_), rest, braver_exam), mine)
         print("written. Then told.py measure, and one commit: PLAN.md, \"On the day\"")
