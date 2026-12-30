@@ -201,7 +201,7 @@
    "name": "mixed-pots",
    "worth": "big",
    "what": "The council also wins from weak players while strong ones are still in the hand: the weak ones' accounts pay for the risk",
-   "figure": "told that it sits alone (`shared=off`), A wins 10.5 ± 2.1 and B 9.9 ± 2.0 bb/100 more than today's bot with two weak ones of five, and 13.2 ± 2.2 and 10.8 ± 2.4 with three (lab file, 30 December), but at strong tables A loses 1.5 ± 0.5 more and B 0.6 ± 0.5; steeper rises leave B nothing that shows, but 240 evenings don't prove the exam's -0.75. Next: the strong tables on the real file with about 1,400 evenings, together with the third answer",
+   "figure": "told that it sits alone (`shared=off`), A wins 10.5 ± 2.1 and B 9.9 ± 2.0 bb/100 more than today's bot with two weak ones of five, and 13.2 ± 2.2 and 10.8 ± 2.4 with three (lab file, 30 December), but at strong tables A loses 1.5 ± 0.5 more and B 0.6 ± 0.5. On the real file, 1,360 evenings among strong strangers, three told forms hold; the one that goes on (third answer and `rise=0.02`) is at -0.17 ± 0.10 over the plain file. Next: the real file's mixed tables, seven free machines, start lines in part 7",
    "where": "docs/research/runs/council/alone/SITS_ALONE.md",
    "state": "running",
    "waits_for": [],

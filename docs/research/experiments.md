@@ -13877,6 +13877,14 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **The trap in it:** two of these three files are our exams' strangers. A bot that carries them knows its examiners. So it is being asked now which small files, no examiner's, do the same.
 - The word `stranger=` is in the engine, off unless named, and in no exam. What it is worth in chips is being played.
 
+## 30 December 2026: told that it sits alone, the council holds at the real file's strong tables ($0)
+
+**Page:** `docs/research/runs/council/alone/SITS_ALONE.md`, part 6. Seeds 1,320,584 to 586, seven free machines, 1,360 sessions of 300 hands a form, five of one strong stranger at each table (`small`, `second`, the outside bot), priced by play-outs, read once by rules written before.
+
+- **All three told forms stay above the exam's line of -0.75.** Over the plain file: with the third answer in the notes and `rise=0.02` -0.17 ± 0.10 (lower end -0.37), B with `rise=0.04` -0.05 ± 0.17 (-0.39), the third answer with `rise=0.04` -0.09 ± 0.07 (-0.23). None is clearly below B untold (+0.00 ± 0.07).
+- **By the order fixed before, `trim-third-rise-0.02-told` goes on** to the mixed tables of the real file, two and three weak of five.
+- **Beside it:** at `small` it loses 0.46 ± 0.21, and it is 0.50 ± 0.17 behind today's bot told, which is at +0.32 ± 0.16. What it wins beside weak players isn't measured yet. Nothing is adopted.
+
 ## 30 December 2026: an empty chair, mended ($0)
 
 `docs/research/runs/empty_chair/README.md`. **A folding doll sits on every empty chair now,** laid out once on the outside, so the file, its mend, the thinking and the council see the six-player hand that they practised. It is on by itself, for three to five players and without antes. With five, four and three players they answer every asked hand exactly as in that six-player hand. Among weak ones over 6,000 hands a cell the file goes from -331, -264 and -160 to +21, +36 and +42 bb/100. **At six players not one move changes:** three rows played by the program from before and after it are the same to the last digit. An empty chair isn't counted as a player who may be one of ours, and nobody shares an account with it. Two players stay another game; a book of its own is planned (`docs/research/runs/two_players/`). What the doll still loses against files that practised at five and three players is being counted.
