@@ -1,0 +1,13 @@
+others, counted: strangers [240, 240, 240], copies 80, weak ones [120, 120, 120, 120, 120]
+today's line                   strangers: second 11.37%, outside 11.43%, big  0.32%, mean  7.71% | copies 0.06% | weak 87.1% (folk 92, formula 93, amateur 94, learned 61, gut 95)
+rise=0.02                      strangers: second  6.26%, outside  6.83%, big  0.17%, mean  4.42% | copies 0.03% | weak 84.7% (folk 91, formula 92, amateur 94, learned 51, gut 94)
+rise=0.03                      strangers: second  4.42%, outside  5.31%, big  0.13%, mean  3.29% | copies 0.02% | weak 83.2% (folk 91, formula 92, amateur 93, learned 46, gut 94)
+rise=0.04                      strangers: second  3.11%, outside  3.98%, big  0.11%, mean  2.40% | copies 0.02% | weak 81.9% (folk 90, formula 91, amateur 93, learned 42, gut 94)
+files, plain flat 0.0          strangers: second  0.97%, outside  2.13%, big  0.16%, mean  1.09% | copies 0.06% | weak 83.5% (folk 89, formula 91, amateur 94, learned 49, gut 94)
+against strangers 0.25 times as often open as rise=0.02 (0.17 to 0.33), against weak ones -1.1 points: PASSED
+Told beside it, deciding nothing:
+files, slip flat 0             strangers: second  0.60%, outside  1.25%, big  0.16%, mean  0.67% | copies 0.06% | weak 82.0% (folk 89, formula 91, amateur 93, learned 43, gut 94)
+only big, plain flat 0         strangers: second  4.79%, outside  6.05%, big  0.32%, mean  3.72% | copies 0.06% | weak 85.8% (folk 92, formula 93, amateur 94, learned 56, gut 95)
+only second, plain flat 0      strangers: second 11.37%, outside  3.51%, big  0.18%, mean  5.02% | copies 0.06% | weak 85.2% (folk 91, formula 92, amateur 94, learned 55, gut 95)
+only out, plain flat 0         strangers: second  2.04%, outside 11.43%, big  0.20%, mean  4.56% | copies 0.06% | weak 84.8% (folk 91, formula 92, amateur 94, learned 53, gut 95)
+files, plain rise 0.02         strangers: second  0.54%, outside  0.93%, big  0.07%, mean  0.51% | copies 0.03% | weak 80.4% (folk 87, formula 90, amateur 93, learned 39, gut 94)

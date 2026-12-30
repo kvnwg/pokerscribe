@@ -1,6 +1,6 @@
 # A strong stranger in the notes: a third answer beside "weak" and "one of us" ($0)
 
-**Status, 30 December 2026, 05:29 UTC: the cheap third answer, our own file made less sure of itself, doesn't pass on the real files.** At the same share of open hands against weak players it is open against strong strangers 0.97 times as often as `rise=0.02` (0.86 to 1.06); at most half was asked. Nothing is built into the council. Now a second look: other strong files as the third answer (step 1b), playing. Our own bots, offline, $0. Seeds 1,320,921 to 1,320,960 (`strong-stranger` in `../../../seeds.json`). Nothing here adopts anything.
+**Status, 30 December 2026, 05:57 UTC: yes for the third answer, if it is another strong file.** With our other full-size files as guesses at "strong, but not one of us", and never the stranger's own, the notes call a strong stranger weak a quarter as often as with `rise=0.02` (0.17 to 0.33; at most half was asked), and weak players 1.1 points less often. The cheap form, our own file made flatter, does nothing (0.97 times). Now step 2 plays: what that is worth in chips, told that the bot sits alone and untold. Our own bots and the outside bot, offline, $0. Seeds 1,320,921 to 1,320,960 (`strong-stranger` in `../../../seeds.json`). Nothing here adopts anything.
 
 **Like you're five.** Our robot has a notebook. For every player it asks one question: "Is that a weak player, or is it my own brother?" If it is surely a weak one, the robot plays tricks to win more from him. But some players are neither: they are strong, only not our brothers. The notebook has no word for them, so it guesses, and now and then it writes "weak" beside somebody strong. Then the robot plays tricks on somebody who doesn't fall for them, and loses. We give the notebook a third word, "strong stranger", and look at how much less often it is wrong.
 
@@ -74,6 +74,27 @@ The notes weigh two answers against each other: one of our four kinds of weak mo
 
 **What the practice evenings said, and a change to the reading (05:39 UTC, before any counted hand of step 1b).** `results/others_practice.txt`. The rule above **picks nothing**: with two more files as guesses the plain line of 2.94 is already open a little less often against weak players than `rise=0.02` (83.8% as they are, 82.5% with the slip, against 84.9%), and I had asked for the same share. But the bar itself allows two points less, so the two sentences didn't fit together. **What is counted now:** the files as they are, at today's flat line of 2.94, with no number of its own (`plain flat 0`). It is the only form within the two points. On the practice evenings it was open against strangers 0.25 times as often as `rise=0.02`. **The bar stays word for word.** Told beside it, and deciding nothing: the form with the slip, and one file alone (`second`) against the outside bot and `big-tree`.
 
+## Step 1b, what came out (counted once, 05:52 UTC)
+
+240 players of each stranger, 120 weak ones of each kind, 80 copies, fresh cards. Share of the hands before which the notes call a player surely unlike us:
+
+| | `second` | Outside bot | `big-tree` | **Strangers, mean** | **Weak ones, mean** | `learned` | Copies |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Today's flat line | 11.4% | 11.4% | 0.3% | 7.7% | 87.1% | 61 | 0.06% |
+| `rise=0.02` | 6.3% | 6.8% | 0.2% | **4.4%** | **84.7%** | 51 | 0.03% |
+| `rise=0.03` | 4.4% | 5.3% | 0.1% | 3.3% | 83.2% | 46 | 0.02% |
+| `rise=0.04` | 3.1% | 4.0% | 0.1% | 2.4% | 81.9% | 42 | 0.02% |
+| **The other two files as guesses, flat line** | **1.0%** | **2.1%** | **0.2%** | **1.1%** | **83.5%** | 49 | 0.06% |
+
+At the weak tables all three files are guesses, as it would be fielded.
+
+- **Passed:** 0.25 times as often open against strangers as `rise=0.02` (0.17 to 0.33 by session), at none of the three more often, and against weak players 1.1 points less often, where two were allowed. Even `rise=0.04` is open against strangers twice as often, and it takes more of the weak ones' hands.
+- **Copies of us are as safe as with today's line,** as the way it is built says.
+- **Told beside it, deciding nothing** (`results/others_counted.txt`): with a slip of 0.02 0.7% and 82.0%. **One file alone does much of it:** `second` against the outside bot 3.5% instead of 6.8%, the outside bot against `second` 2.0% instead of 6.3%. `big-tree`, a relative of ours, helps least (4.8% and 6.1%).
+- **Why it works:** strong files trained apart make more of the same odd moves than our weak kinds do. So what is odd to our file, but not to another strong one, no longer counts as weak.
+
+**A trap for whoever examines such a bot:** the strangers in our exams are `second`, `small` and the outside bot. A bot that carries two of these files knows its examiners. Its strong tables must seat somebody whose file it doesn't carry, as here.
+
 ## Step 2, only if step 1b passes: what it wins and loses at the table (written 30 December, 05:46 UTC, before the counted figures of step 1b and before any hand of this step)
 
 **The word** (`Council::with_strangers` in `engine/crates/council/src/agent.rs`): `stranger=FILE@CARDS[@RULES]`, once for each file. Off unless asked for, and in `NOT_IN_AN_EXAM`. Tests in `engine/crates/council/tests/strangers.rs`: our own file once more as the stranger changes no move and no note; somebody whose file we have is never called weak; a player who calls everything still is.
@@ -95,7 +116,7 @@ The notes weigh two answers against each other: one of our four kinds of weak mo
 3. **Weak tables** decide nothing unless B3 told is below B told by more than two errors there. Then it doesn't hold.
 4. A3 is told beside it and decides nothing.
 
-**Order:** strong, two weak, weak.
+**Order:** strong, two weak, weak; first today's bot and B in its four forms, then A and A3 on the same cards.
 
 ## Step 3: a cheat
 
