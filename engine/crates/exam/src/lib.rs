@@ -12,6 +12,7 @@
 //! - [`doubt`]: how much a search should doubt its guess of the others' hands, in chips, on the turn and the river.
 //! - [`forks`]: what a bot that thinks wins more than its plain file, counted where the two play differently.
 //! - [`open_book`]: the weak players' exact chances for every hand. A measuring tool, never a bot.
+//! - [`tricks`], [`habits`]: somebody who plays as a file but for one habit, thought up by hand or written by machine.
 //! - [`tiny`]: anybody who bets the least there is instead of checking.
 //! - [`recorded`]: hands from somewhere else, all cards known, seen through our council, our guess and our file.
 //! - [`shares`]: how often players fold, call and raise, beside real people.
@@ -23,6 +24,7 @@ pub mod b0;
 pub mod cli;
 pub mod doubt;
 pub mod forks;
+pub mod habits;
 pub mod holes;
 pub mod learn;
 pub mod minds;
