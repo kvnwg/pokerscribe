@@ -6,7 +6,7 @@ Somebody can beat a very good player with one silly rule, if the good player has
 
 **What came out:** twelve of the seventeen rules that went on beat our file, eleven of them by a little and one by a bit more, and somebody who knows the ten best at once wins **10 blinds in a hundred hands** from our file. Almost all of it is one mistake: when somebody bets a little (a quarter or a third of what lies on the table), our file thinks it was a half, and gives up too often. The two strangers have a much bigger hole for really tiny bets, and we don't have that one.
 
-**Status (30 December 2026, 14:07 UTC): round 2 is played and read: A HOLE in our own file. Whether our whole best bot, which thinks and has a council, has it too is being played now.**
+**Status (30 December 2026, 14:05 UTC): round 2 is played and read: A HOLE in our own file. Whether our whole best bot, which thinks and has a council, has it too is being played now.**
 
 ## The answer (round 2, read once at 14:03 UTC on 30 December)
 
