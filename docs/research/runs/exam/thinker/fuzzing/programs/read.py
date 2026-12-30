@@ -4,6 +4,7 @@ What each habit wins more than our own file in the same chair, in bb/100 with on
 must be zero, for a practice in which nobody may look at who wins. With --top N the N best by the figure less one error."""
 
 import glob
+import gzip
 import json
 import math
 import os
@@ -21,8 +22,8 @@ def habits():
 def read(folder, against, way=2):
     """By habit: the figure, its error, forks in a hundred hands, by street, and how many table numbers; and what must be zero, and the seconds."""
     rows, odd, seconds = {}, 0, 0.0
-    for path in sorted(glob.glob(f"{folder}/{against}-*.jsonl")):
-        lines = [json.loads(line) for line in open(path, encoding="utf-8")]
+    for path in sorted(glob.glob(f"{folder}/{against}-*.jsonl")) or sorted(glob.glob(f"{folder}/{against}-*.jsonl.gz")):
+        lines = [json.loads(line) for line in (gzip.open if path.endswith(".gz") else open)(path, "rt", encoding="utf-8")]
         head, lines = lines[0], lines[1:]
         assert head["against"] == against
         for line in lines:

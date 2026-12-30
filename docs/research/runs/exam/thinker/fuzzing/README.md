@@ -4,7 +4,7 @@
 
 Somebody can beat a very good player with one silly rule, if the good player has never seen it. People have thought up thirteen such rules, and five of them worked. A machine can write hundreds. So we let it write 180 rules of one sentence each ("on the turn, when nobody has bet and I speak last, I bet the pot with a weak hand"), and each of them plays against our bot and against two strangers. A rule that beats us is a hole that we have to mend. A rule that beats the strangers and not us is a weapon.
 
-**Status (30 December 2026, 12:20 UTC): the plan is written, the 180 rules are drawn, nothing is counted yet.**
+**Status (30 December 2026, 13:30 UTC): round 1 is played, 17 habits go on, round 2 is running. Nothing counts yet.**
 
 ## The plan, written at 12:20 UTC on 30 December, before any counted hand
 
@@ -37,7 +37,38 @@ Somebody can beat a very good player with one silly rule, if the good player has
 4. For every habit that holds: whom it beats, by how much, on which street, and in one sentence why. The why is a guess unless something was counted for it, and says so.
 5. **If there is a hole,** the same habit then plays against the whole best bot with its thinking, on cards 1,321,348 and on. That size is written here first.
 
+6. **The why of the small bets, tested** (added at 13:30 UTC on 30 December, after round 1 and before any figure of round 2 was read): everything of round 2 once more against five of our own file that read with `small-bets` in place of `tiny-first`, cards 1,321,350, 60,000 hands. If a bet's win falls by more than half, the reading is the reason. This decides nothing about our bot: `small-bets` was tried on 25 December and stayed out, because ordinary people's small bets are honest and folding less to them costs (`../../../adapting/README.md`).
+
 **What this can't show.** The five others are plain files that learn nothing; our best bot has a council that notices habits after a while, and it thinks after the flop. One sentence is a small thing: something that needs two steps (bet the flop so that the turn is cheap) isn't in this grammar. And a habit that wins nothing always may win something when it is used now and then.
+
+## Round 1, the sieve (played 12:20 to 13:26 UTC on 30 December)
+
+All 180 habits and the three known ones, 12,000 hands each against each of the three. The ten best are nearly the same ones for all three, so **17 habits go on** (`round-2.txt`), and three players who have all ten of a list at once (`together.txt`). No habit is over 5 against our own file. **These figures are picked from 180 and flatter whoever was picked. Only round 2 counts.**
+
+| Habit | From our own file | From `second` | From `small` |
+| --- | --- | --- | --- |
+| 080: nobody has bet after the flop, weak hand: a third of the pot | +4.38 ± 0.56 | +7.78 ± 1.18 | +4.77 ± 0.75 |
+| 091: the same on the turn alone, a quarter of the pot | +2.67 ± 0.22 | +3.61 ± 0.34 | +3.12 ± 0.31 |
+| 005: somebody has bet after the flop, more than two left, small pot: raise by a third of the pot, whatever he holds | +2.17 ± 0.38 | +3.76 ± 0.42 | +2.10 ± 0.57 |
+| 047: somebody has bet on the flop, two left, small pot, weak hand: the smallest raise | +1.99 ± 0.19 | +1.53 ± 0.16 | +1.26 ± 0.21 |
+| 130: river, nobody has bet, he speaks last, weak hand: a quarter of the pot | +1.58 ± 0.27 | +2.32 ± 0.52 | +1.05 ± 0.20 |
+| 111: river, nobody has bet, he speaks first, two left, good hand: a tenth of the pot | +1.56 ± 0.37 | -4.12 ± 0.45 | -4.61 ± 0.58 |
+| 096: as 047, a raise by a third of the pot | +1.47 ± 0.18 | +0.94 ± 0.16 | +0.68 ± 0.21 |
+| 100: flop, nobody has bet, more than two left, small pot, good hand: two and a half pots | +1.35 ± 0.14 | +1.00 ± 0.17 | +0.71 ± 0.19 |
+| 170: river, nobody has bet, he speaks first, weak hand: a third of the pot | +1.31 ± 0.21 | +2.24 ± 0.20 | +1.53 ± 0.37 |
+| 124: river, somebody has bet, middling hand: the smallest raise | +1.30 ± 0.88 | +3.87 ± 1.59 | -6.35 ± 1.22 |
+| 028: as 080, only when he speaks last and the pot is small | +0.61 ± 0.13 | +0.69 ± 0.13 | +0.22 ± 0.18 |
+| 143: turn, nobody has bet, big pot, weak hand: a quarter of the pot | +0.56 ± 0.17 | +1.36 ± 0.31 | +1.57 ± 0.32 |
+| 107: nobody has bet after the flop, he speaks last, middling pot, weak hand: a tenth of the pot | -0.09 ± 0.10 | +2.77 ± 0.25 | +1.83 ± 0.23 |
+| 156: nobody has bet after the flop, two left, small pot, weak hand: a tenth of the pot | -0.67 ± 0.21 | +5.91 ± 0.31 | +4.25 ± 0.35 |
+| 059: the same in a middling pot | -0.98 ± 0.18 | +5.07 ± 0.37 | +4.12 ± 0.35 |
+| 090: turn, nobody has bet, middling hand: a tenth of the pot | -1.34 ± 0.15 | +5.88 ± 0.41 | +4.87 ± 0.43 |
+| 026: turn, nobody has bet, weak hand: a tenth of the pot | -1.42 ± 0.19 | +6.41 ± 0.42 | +5.79 ± 0.40 |
+
+- **Most habits lose.** Over three errors above nothing are 12 of the 180 against our file, 18 against `second`, 17 against `small`; over three errors below it 88, 78 and 99. Seven to nine never came to speak.
+- **The instrument sees what it saw before.** A fifth of the pot instead of every check wins +11.9 ± 1.1 from `second` and +8.0 ± 1.0 from `small`, and loses 6.7 ± 0.4 against our own file, which has `tiny-first` (-9.0 with `tiny-bets` in `../holes/README.md`, on the file before).
+- **A first look at the why, read from the code.** The smallest bet our tree knows is half the pot on the turn and the river (two left), 0.66 of it with more, and on the flop a third (two left) or half. `tiny-first` speaks only below about two fifths of that: under a fifth of the pot on the turn. A quarter or a third of the pot is over it, so our file reads it as **half the pot** and folds as often as to half the pot, though it is asked for less. A bluff of a third needs a fold one time in four, and gets it one time in three. If that is the reason, these habits win nothing from a file that folds as a small bet's price asks (`small-bets` in place of `tiny-first`). That is tested below.
+- Every answer agrees with itself (0 that don't), and the figures of all 183 are in `results/round-1-*.txt`.
 
 ## How to run it
 
