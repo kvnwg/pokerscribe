@@ -115,7 +115,7 @@ def paper(out, most=99):
             if not keys: continue
             key = max(keys, key=lambda k: s.worth(k)["worth"][0])
             x = s.worth(key)
-            form = {**Q.form_of(name), "pays": pays * 5 ** (copies - 1), "credit": credit / 5 ** lent, "strike": x["worth"], "books": x["booked"]}
+            form = {**Q.form_of("x"), "pays": pays * 5 ** (copies - 1), "credit": credit / 5 ** lent, "strike": x["worth"], "books": x["booked"]}
             middle, top, simple = sheet.worth(form)[0]
             print(f"  {name:24} {key[2]:9} {show(*x['worth'])} a hand (n {x['n']}), booked {show(*x['booked'])}: best plan {middle:+.1f} (up to {top:+.1f}) more than from plain files; in all about {100 * mean(flat(best)) + middle:+.1f}")
 
