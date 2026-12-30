@@ -1,6 +1,6 @@
 # Better corrections for the braver council ($0, on a lab file)
 
-**Status, 30 December 2026, 06:11 UTC: on our own practice players, corrections twice as wide after the flop (`wider-after`, `pull=1:2:0.03`) win 5.8 ± 1.7 bb/100 more than `pull=1:1:0.03`. The fair comparison with strangers (step 2) plays since 06:11 UTC, and none of it has been read.** Nothing here adopts anything.
+**Status, 30 December 2026, 11:58 UTC: CLOSED. `pull=1:1:0.03` stays. The comparison with strangers was stopped at 109 of its 125 tables on the manager's word, because the climb (`../../rest/climb/README.md`) had answered the question on the real file: corrections twice as far win +1.8 ± 0.9, too little to go on.** On our own practice players they had won 5.8 ± 1.7. Nothing here adopts anything.
 
 **Like you're five.** Our robot asks four advisers how a player plays. While it plays, it corrects the advisers: "this one folds more than you say". The robot with corrected advisers wins the most from weak players. We never asked how strongly it should correct them now that it dares more. We try some ways on players of our own, and then test the best one on others.
 
@@ -87,7 +87,11 @@ Fresh players and cards, 200 sessions a maker, 0 failures. bb/100 less `as-now` 
 
 **The price of 0.19 doesn't hold** since tonight (the rented page asks 0.26). All forms here pay the same, so their order is fair. What each wins would be less at 0.26.
 
-## Step 3: can a cheat teach it? (only if step 2 passes)
+### Stopped at 11:53 UTC, with 109 of 125 tables
+
+`wider-after` was not on its way over the bar. All 109 finished tables are read here (22 of 25 at each kind, 21 at the folk; `reading-c-stopped.txt`, `rows-c-stopped.tar.xz`). The other 16 have no rows: one was cut off in the middle and thrown away, 15 were never begun. Less `as-now`, `wider-after` has -1.0 ± 1.4 bb/100 in the mean of the five with open accounts and -2.5 ± 1.3 as fielded, where the bar asked for +3. At `gut` it is behind by 10.6 ± 4.2 and by 17.0 ± 3.9, which alone fails the bar; at the other four kinds it is level (-1.8 to +3.3, none beyond 1.2 errors). So what won on our own makers' players, mostly at G's, didn't carry over to strangers. The fitted models as they are stay ahead of the plain average (+5.9 ± 1.6 and +7.6 ± 1.6), but not everywhere: at the folk the plain average wins 11.5 ± 3.2 and 5.6 ± 3.1 more. The reading came before the planned end, on a stop that somebody else's result called for, so it is a description and not a test that was passed or failed as planned.
+
+## Step 3: can a cheat teach it? (only if step 2 passes; not played)
 
 A council that corrects its models believes what it sees. The strikes of `../safety/` (`trap6` and `trap-all`, after 40 and after 100 hands of acting weak, notes made with the same `pull=`; `trap-all` first, it is the worst one on the real file) at the best form and at `as-now`, on the same deals. The rule for it is written here before the first counted deal.
 
