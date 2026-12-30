@@ -162,7 +162,16 @@ Made-up exams with these errors, read by the very program that reads the real on
 
 One rented machine with 64 cores: 2.60 hours, $3.93. Free machines with 4 cores, whose cores are 1.5 times slower: one 54 hours, 12 machines 4.8, 16 machines 3.7, 17 machines 3.5, 18 machines 3.3, 20 machines 3.0, 24 machines 2.6, from the start to the last row. With two candidates: 16 machines 6.6, 17 machines 6.2, 18 machines 5.9, 20 machines 5.4.
 
-The seconds a hand were worked out from the practice here, the practice of a relative on the real file and the last exam's rows, with a fifth on top. **Memory:** at most 2.7 GB in one process, so a machine with 15 GB has plenty. The manager measured it with all the real files: `bot-1` in practice with both candidates (`rise=0.04`), 4 threads.
+The seconds a hand were worked out from the practice here, the practice of a relative on the real file and the last exam's rows, with a fifth on top. **With two candidates the hours are on the high side.** They reckon a hand at the weak and strong tables twice as slow. Timed here on the lab files (1,200 hands each, 4 cores, nothing else running), it was one and a half times:
+
+| Core seconds a hand on a free core | One candidate | Two | Reckoned for two |
+| --- | ---: | ---: | ---: |
+| amateur | 0.97 | 1.48 | 1.8 |
+| a strong table (the small stranger in the outside bot's chair) | 0.28 | 0.39 | 1.05 |
+
+So two candidates should take between 5 and 6 hours on 18 machines. The real files may be slower, so the reckoning stays as it is.
+
+**Memory:** at most 2.7 GB in one process, so a machine with 15 GB has plenty. The manager measured it with all the real files: `bot-1` in practice with both candidates (`rise=0.04`), 4 threads.
 
 ## Trade-offs (the owner's four safeguards)
 
