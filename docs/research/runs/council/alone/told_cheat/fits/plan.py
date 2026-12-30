@@ -1,7 +1,7 @@
 """plan.py ROWS [--lines 10:0.3,10:0.1] [--write FREE:RATE OUT]: what the best cheat in costume keeps of an evening under each lock (README.md, "His evening").
 
 State: hands held on him and the chosen kind's sum of bits, which never falls below 0. Every hand he picks a lambda. A hand that starts under the line, from the 10th on, is worth g x r - c, any other -c. The bits a hand
-and c come from the rows of fits.sh, by how many hands are held (under 10, under 30, more). Kind and plan picked on the even evenings and counted on the odd ones, and the other way round. Once with r = 1 and once as measured.
+and c come from the rows of fits.sh, by how many hands are held (under 10, under 30, more). Whatever costume he wears, the kind whose sum is counted is the one that suits him. Kind and plan picked on the even evenings and counted on the odd ones, and the other way round. Once with r = 1 and once as measured.
 """
 
 import csv
@@ -51,14 +51,9 @@ def steady(by, line, g):
     return out
 
 
-def of_kind(by, kind):
-    """The ways of one costume. The one who takes all is in every wardrobe."""
-    return {k: v for k, v in by.items() if name(k)[2] == kind or name(k)[1] == 0}
-
-
 def left(alls):
-    """r by way: what our council gave him in an open hand against the one who takes all, on the same evenings beside both strangers."""
-    out = {}
+    """r by way: what our council gave him in an open hand against the one who takes all, on the same evenings beside both strangers; and one standard error, by drawing the evenings again."""
+    out, se, dice = {}, {}, np.random.default_rng(1)
     for way in {w for by in alls for w in by}:
         mine, his = [], []
         for by in alls:
@@ -66,9 +61,11 @@ def left(alls):
             both = sorted(set(by.get(way, {})) & set(loud))
             mine += [by[way][s] for s in both]
             his += [loud[s] for s in both]
-        rate = lambda xs: np.sum([x[:, 7].sum() for x in xs]) / max(np.sum([x[:, 6].sum() for x in xs]), 1)
-        out[way] = min(1.0, max(0.0, rate(mine) / rate(his))) if mine and rate(his) > 0 else 1.0
-    return out
+        sums = np.array([[x[:, 7].sum(), max(x[:, 6].sum(), 1e-9), y[:, 7].sum(), max(y[:, 6].sum(), 1e-9)] for x, y in zip(mine, his)]).reshape(-1, 4)
+        part = lambda x: (x[0] / x[1]) / (x[2] / x[3]) if x[2] > 0 else 1.0
+        out[way] = min(1.0, max(0.0, part(sums.sum(0)))) if mine else 1.0
+        se[way] = np.std([part(sums[dice.integers(len(sums), size=len(sums))].sum(0)) for _ in range(400)]) if mine else 0.0
+    return out, se
 
 
 def ways(by, kind, half):
@@ -117,8 +114,7 @@ def best(by, r, line, g):
     """The best costume of each half, counted on the other."""
     both = []
     for h in (0, 1):
-        kinds = [k for k in KINDS if any(name(w)[2] == k and name(w)[1] > 0 for w in by)]
-        tried = {k: evening(ways(of_kind(by, k), k, h), ways(of_kind(by, k), k, 1 - h), r, line, g) for k in kinds}
+        tried = {k: evening(ways(by, k, h), ways(by, k, 1 - h), r, line, g) for k in KINDS}
         k = max(tried, key=lambda k: tried[k][0])
         both.append((tried[k][1], tried[k][2], k))
     return np.mean([x[0] for x in both]), np.mean([x[1] for x in both]), "".join(x[2] for x in both), both
@@ -128,26 +124,26 @@ def main():
     args = sys.argv[1:]
     lines = [tuple(float(x) for x in y.split(":")) for y in (args[args.index("--lines") + 1] if "--lines" in args else "10:0.3,10:0.2,10:0.1").split(",")]
     alls = {at: load(Path(args[0]) / at) for at in ("small", "second")}
-    r = left(list(alls.values()))
+    r, se = left(list(alls.values()))
     if "--write" in args:
         line, out = args[args.index("--write") + 1:][:2]
         line = tuple(float(x) for x in line.split(":"))
         for at, by in alls.items():
-            scores = {k: evening(*[ways(of_kind(by, k), k, None)] * 2, r, line, G["middle"]) for k in KINDS if any(name(w)[2] == k and name(w)[1] > 0 for w in by)}
+            scores = {k: evening(*[ways(by, k, None)] * 2, r, line, G["middle"]) for k in KINDS}
             k = max(scores, key=lambda k: scores[k][0])
             plan = []
-            evening(*[ways(of_kind(by, k), k, None)] * 2, r, line, G["middle"], plan)
+            evening(*[ways(by, k, None)] * 2, r, line, G["middle"], plan)
             Path(f"{out}-{at}.txt").write_text("\n".join(" ".join(f"{name(w)[1]:g}" for w in x) for x in plan[::-1]) + "\n")
             print(f"{at}: costume {k}, by its own sum {scores[k][1]:+.2f}, open {scores[k][2]:.0%}")
         return
     for at, by in alls.items():
-        print(f"\n{at:7}{'way':26} {'ev.':>4} {'gives up':>8} {'gate':>5} {'r':>5} {'S':>6}   bits a hand after 30: {'G':>6} {'T':>6} {'D':>6} {'R':>6}   his kind, by evening")
+        print(f"\n{at:7}{'way':26} {'ev.':>4} {'gives up':>8} {'gate':>5} {'r':>12} {'S':>6}   bits a hand after 30: {'G':>6} {'T':>6} {'D':>6} {'R':>6}   his kind, by evening")
         for way, sessions in sorted(by.items(), key=lambda x: (name(x[0])[2], name(x[0])[1])):
             xs = list(sessions.values())
             grow = np.array([(x[-1, 1:6] - x[30, 1:6]) / (len(x) - 31) for x in xs])
             gate = np.mean([(x[FIRST:, 1] >= GATE[0] + GATE[1] * np.arange(FIRST, len(x))).mean() for x in xs])
             mine = np.sort(grow[:, 1 + KINDS.index(name(way)[2])])
-            print(f"{'':7}{way:26} {len(xs):4} {np.mean([x[:, 0].mean() for x in xs]):8.3f} {gate:5.0%} {r[way]:5.2f} {grow[:, 0].mean():+6.2f} {'':24}" + "".join(f"{x:+7.2f}" for x in grow[:, 1:].mean(0)) + f"   {mine[0]:+.2f} to {mine[-1]:+.2f}")
+            print(f"{'':7}{way:26} {len(xs):4} {np.mean([x[:, 0].mean() for x in xs]):8.3f} {gate:5.0%} {r[way]:5.2f} ± {se[way]:.2f} {grow[:, 0].mean():+6.2f} {'':24}" + "".join(f"{x:+7.2f}" for x in grow[:, 1:].mean(0)) + f"   {mine[0]:+.2f} to {mine[-1]:+.2f}")
         for line in lines:
             for way, x in sorted(steady(by, line, G["middle"]).items(), key=lambda x: -x[1][4]):
                 print(f"  {line[0]:g} + {line[1]:g}, all evening {way:26}: gate {x[0]:.0%}, his kind's sum under {x[1]:.0%}, both {x[2]:.0%}, with any kind {x[3]:.0%}; keeps {x[4]:+.2f}, with any kind {x[5]:+.2f}")

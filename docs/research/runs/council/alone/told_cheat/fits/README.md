@@ -1,9 +1,33 @@
 # Fits: what does a cheat keep who has to look like one of our weak kinds?
 
-**Status, 30 December 2026, 15:54 UTC: the rule, written before any hand of this page was counted.** $0, one container and the lab's small files. It adopts nothing. The lock is built by `claude/mixed-pots-1` (`fits=FREE:RATE`, `../upper/README.md` there).
+**Status, 30 December 2026, 17:20 UTC: FIRST WORD: on the edge. It leans to "holds by the worth measured", not to "holds" by the ceiling, and the whole gap is one of the four kinds: the doubles (D).** The rule stood here at 15:54 UTC, before any hand was counted. $0, one container and the lab's small files. It adopts nothing. The lock is built by `claude/mixed-pots-1` (`fits=FREE:RATE`, `../upper/README.md` there).
 
 **Like you're five:** our bot may be brave against weak players. A cheat isn't weak, but he wants us to be brave, because he knows how to win from it. The new lock asks: "Do you play like any weak player I know?" A cheat who takes all he can doesn't, so the door stays shut.
 So he has to put on a costume: play like a weak player most of the time. A costume costs him chips. How many, and what is left?
+
+## First word, 17:20 UTC (6 evenings for each way beside each stranger; the second 6 of the best costume are being played)
+
+What the best cheat in costume keeps over 300 hands, in bb/100 above what he has at our best bot untold. In brackets by the upper worth of a strike. Asked: at most 5 (7.5).
+
+| line | beside `small`: ceiling, r = 1 | with r as measured | beside `second`: ceiling, r = 1 | with r as measured |
+|---|---:|---:|---:|---:|
+| **10 + 0.3** | +0.9 (+0.9) | +0.2 (+0.3) | **+6.2 (+9.8)** | **+3.7 (+5.7)** |
+| 10 + 0.2 | +0.1 (+0.2) | +0.1 (+0.2) | +5.1 (+8.4) | +2.6 (+4.2) |
+| 10 + 0.1 | +0.1 (+0.1) | +0.1 (+0.1) | +3.7 (+6.4) | +1.4 (+2.6) |
+
+**The costume is the doubles.** By the kind he dresses up as, at 10 + 0.3 beside `second` (r = 1): **D +6.2 (+9.8)**, G +1.5 (+3.6), T +0.1 (+1.1), R 0.0 (0.0). Beside `small` no kind brings him 1.
+
+| striker beside `second` | gives up a hand, blinds | r | gate open | bits a hand after 30 hands: G | T | D | R |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| takes all | 0 | 1 | 99% | 0.60 | 1.57 | 0.92 | 2.48 |
+| dressed as D, lambda 0.05 | 0.003 | 0.47 ± 0.12 | 96% | 0.64 | 0.97 | **0.12** | 2.21 |
+| dressed as D, 0.1 | 0.013 | 0.41 ± 0.09 | 89% | 0.55 | 0.82 | **0.06** | 2.02 |
+| dressed as D, 0.2 | 0.069 | 0.32 ± 0.09 | 87% | 0.22 | 0.39 | 0.13 | 1.25 |
+
+In words: beside `second` it costs him almost nothing (0.3 bb/100 by his own sums) to look like one of the doubles, and the door then stands open to him in more than 8 of 10 hands. What saves the lock there is only that such a cheat strikes less than half as well (r), and r is known to about a quarter of itself. One standard error more on r, and he stands at about 5.
+
+**What would shut it, by the same rows:** a least sum over G, T and R alone (D may still play, it just can't vouch for anybody). Then his best costume keeps +1.5 (+3.6) at the ceiling. What that costs us at weak tables isn't in my rows: how many weak players are explained by D alone? `claude/mixed-pots-1` has those rows.
+It wouldn't stop the calm strong player in costume of `claude/one-bot-1` (`../third/`, first word 17:06 UTC) if T explains him too: in my rows T and D both explain `small` and `second` at 0.0 to 0.1 bits a hand.
 
 ## The lock
 
@@ -47,3 +71,8 @@ The rest of 1,321,661 to 1,321,700: 1,321,671 for every kind and lambda (0 to 11
 ## What it can't say
 
 The lab's files are small, and what he gives up against weak strangers is likely more than against strong ones: that makes a lock look better than it is. One chair among four strangers, one name all evening (the built word lets nobody in who comes later). Whoever finds a cleverer costume than one price per bit may keep more.
+
+## Corrections
+
+- **16:22 UTC.** The first price was blind to his own hand (it counted his own cards among those that he can't hold), so a shown hand looked free. Seen in practice: at a price of 3 he showed 78% of his hands. Mended; the 12 evenings of `0.2:T` played with it are void and set aside. Evenings with lambda 0 don't use the price and stand.
+- **16:43 UTC, before the doubles' rows beyond 0.05 were read.** Whatever costume he wears, the sum that suits him best counts (the lock takes the least of the four anyway): the backwards sum may mix all costumes. That can only help him.
