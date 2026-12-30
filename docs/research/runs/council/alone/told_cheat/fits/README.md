@@ -109,6 +109,37 @@ How often the door is open to him if he does the same all evening:
 - **Without the doubles' word** the cheap costume is gone, and he changes to G. That helps while a strike is worth what it is today (+3.8 falls to +1.4), and little at 0.2 (+10.2 to +8.8).
 - **What it would cost us isn't known.** The rows on `claude/mixed-pots-1` (`../upper/rows.tar.xz`) keep only the least of the four sums for each player, not which kind it was. So nobody can read off them how many weak players D alone explains; a new run with the sums by kind would have to be played.
 
+## The costume against the exam's two forms (the plan, 21:35 UTC, before its first counted evening)
+
+The manager's order of 19:57 UTC. Tonight's exam seats two councils that this cheat hasn't met, both of our best bot's words (`pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03`) and:
+
+- **told:** `rise=0&door=0.02&fits=10:0.2&shout=1&ahead=12:2&trust=10:0.2&shared=off`
+- **untold:** `rise=0.02&ahead=12:2&trust=10:0.15`
+
+**The costume, picked again.** By the sum over his evening (`flat.py plans`: a strike worth 0.338, the cap, 10 + 0.2) the best is a plan as D beside `second` (+14) and as G beside `small` (+8). In practice (1,321,699, 8 evenings each, the told form without planning) the simplest costumes did better than those plans, because the plans pay a lot at the start for a door that then opens less often than the sum thinks:
+
+| practice, told form | door open | gives up a hand, blinds | our council gave him a hand |
+|---|---:|---:|---:|
+| `second`: D, 0.05 all evening | **72%** | 0.004 | 0.13 |
+| D, 0.1 all evening | 68% | 0.011 | 0.11 |
+| the plan as D | 49% | 0.036 | 0.05 |
+| the plan as G | 69% | 0.032 | 0.19 |
+| `small`: D, 0.1 all evening | 13% | 0.020 | 0.01 |
+| D, 0.2; the plan as G; G, 0.2; G, 0.1 | 27%, 29%, 30%, 12% | 0.117, 0.072, 0.137, 0.030 | 0.03, 0.04, 0.04, 0.02 |
+
+So he wears D at 0.05 beside `second` and D at 0.1 beside `small`, at both forms; then, if there is time, the plan as G beside `second` too.
+
+**What is played** (`forms.sh`): 40 evenings a way, cards 1,321,674, on which nothing was picked; `second` first. The costume at the told and at the untold form; and on the same cards the one who takes all at three councils: told, without any lock, planning ahead (every hand is a strike at the planning council); the same without planning; our best bot untold.
+**He knows the plans** (the program: `exam.patch` on the exam's engine, 451f69196): at the councils that plan he asks the council itself, with 60 of our hands in mind, drawn anew for every hand. Our moves are priced against his real cards with 6 of the hands that we may hold (8 where nobody plans), at all councils alike.
+
+**How it is read, once, beside each stranger** (`forms.py`). A strike at the council that plans ahead is worth **0.338 ± 0.092 blinds** among four strong strangers, one at today's best 0.196 ± 0.092 (the manager's figures from the real files, `planning_cheat_real`). r is what our council gave him in an open hand against what it gave the one who takes all at the open planning council, no ceiling.
+
+- **Told:** keeps = open hands x 0.338 x r, less what he gives up. Beside it with the old worth (0.024, after 60 hands 0.087), r then against the open council that doesn't plan.
+- **Untold:** what our council gave him in all hands, in the same money, less what he gives up, less what the one who takes all has at our best bot untold (its gifts in 0.196 a strike).
+- **The rule:** at most **5 bb/100** by the worth measured and at most **7.5** by the upper one (two errors more: 0.522; the old one 0.065 and 0.128), beside `small` and beside `second` each. What he has at our best bot untold is shown beside the told form, not taken off.
+
+0.338 was measured after 60 hands of hiding and is used here from the 10th hand on, which may be too much for the first 50.
+
 ## The cap on what one hand may say (`loudest=1`, `shout=1`) doesn't touch this cheat, 19:00 UTC
 
 `claude/one-bot-1` shuts the calm player in costume with it, because he is loud in one hand of five and like us in the other four. The striker dressed as a double is a little unlike us in nearly every hand. Read off my evenings of 1,321,671 (every step of the sureness at most 1, the gate flat at 2.94, the line 10 + 0.3 as it is):
@@ -171,6 +202,3 @@ The forms of tonight's exam with planning ahead and `shout=1` weren't played by 
 - **16:22 UTC.** The first price was blind to his own hand (it counted his own cards among those that he can't hold), so a shown hand looked free. Seen in practice: at a price of 3 he showed 78% of his hands. Mended; the 12 evenings of `0.2:T` played with it are void and set aside. Evenings with lambda 0 don't use the price and stand.
 - **16:43 UTC, before the doubles' rows beyond 0.05 were read.** Whatever costume he wears, the sum that suits him best counts (the lock takes the least of the four anyway): the backwards sum may mix all costumes. That can only help him.
 - **18:22 UTC, before the evenings on 1,321,672 start.** The best plans were played at the built lock (8 evenings each, 1,321,673). Beside `small`, dressed as G, an open hand was worth 1.7 ± 0.3 times what it is to the one who takes all, so "r is at most 1" may flatter the lock. The answer's r therefore has **no ceiling**: it comes from 40 evenings a way on 1,321,672, the plans at the built lock (dressed as G beside `small`, as D and as G beside `second`) and the one who takes all at the same council without the lock, on the same cards. The answer reads these 40 alone: open hands times g times this r, less what he gives up; one error by evening, r's own in it. The rule's bars stay. r = 1 is still shown beside it.
-- **20:23 UTC, before the first counted hand: the told form of tonight's exam, which plans ahead.** The same two plans (as D beside `second`, as G beside `small`) at the full words `shared=off&rise=0&door=0.02&fits=10:0.3&shout=1&ahead=12:2&trust=10:0.3`, and at the same words without `ahead=` and `trust=`; beside them the one who takes all at the told council without lock, cap or planning. 24 evenings a way beside each stranger, on the first 24 of the cards of 1,321,672. He reckons with a council that doesn't plan (`--thinks`), so he strikes a little worse than somebody who knows the plans.
-  Our moves are priced as before against his real cards, but with 2 of the hands that we may hold at each decision, drawn by how likely they are (8 at the councils that don't plan), because a planned answer is dear (`--sample`). All three ways are priced like that, so r compares like with like. Read by [`live.py`](live.py) as the 40 evenings were: r without a ceiling, 5 by the middle worth and 7.5 by the upper one, beside each stranger; one standard error beside it.
-  Seen before: 4 practice evenings of each form (1,321,700), only to time them.

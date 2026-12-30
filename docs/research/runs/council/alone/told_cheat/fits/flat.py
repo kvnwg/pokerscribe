@@ -1,8 +1,9 @@
-"""flat.py ROWS worths|cures: README.md, "A flat worth of a strike" and "With the cap, and without the doubles' word". Backwards sums as in plan.py, on the same rows.
+"""flat.py ROWS worths|cures|plans [OUT]: README.md, "A flat worth of a strike", "With the cap, and without the doubles' word" and "The costume against the exam's two forms". Backwards sums as in plan.py, on the same rows.
 
 worths: 4 lines x 4 worths of a strike in blinds, the same in every hand from the 10th on; with r = 1 and r as measured. The gate as in plan.py: open to a way for which it was open in over half of the hands.
 cures: at 10 + 0.3 the gate as built and with the cap (`shout=1`, `rise=0`: a hand adds at most 1 to the sureness, the line is 2.94 all evening), the least sum over all kinds or over G, T and R. Here the gate counts
 as often as it was open at the start of a hand, by how many hands are held.
+plans: the best evening in each costume at the exam's two forms, a strike worth 0.338 blinds, r as measured; with OUT they are written for fill.rs, OUT-FORM-STRANGER-KIND.txt.
 """
 
 import sys
@@ -32,7 +33,7 @@ def ways(by, kind, half, n, cap, whole):
     return out
 
 
-def evening(pick, count, share, line, worth):
+def evening(pick, count, share, line, worth, plan=None):
     """What he keeps by his picture and really (bb/100), the share of hands with the door open, full strikes, bits."""
     n = pick[0][0].shape[1]
     sums = STEP * np.arange(n)
@@ -44,6 +45,8 @@ def evening(pick, count, share, line, worth):
         g, one = worth(held), share[:, None]
         his = pick[k][0] @ then[0] - pick[k][1][:, None] + g * one * opens[0]
         way = his.argmax(0)
+        if plan is not None:
+            plan.append(way)
         move = lambda i, now: (count[k][0] @ then[i] + now)[way, at]
         then = np.stack([his[way, at], move(1, g * one * opens[1] - count[k][1][:, None]), move(2, opens[1]), move(3, one * opens[1]), move(4, np.repeat(count[k][3][:, None], n, 1))])
     return np.array([100 * then[0, 0] / HANDS, 100 * then[1, 0] / HANDS, then[2, 0] / HANDS, then[3, 0], then[4, 0]])
@@ -68,6 +71,22 @@ def best(by, r, lines, worths, kinds=KINDS, cap=False, whole=True):
 def main():
     alls = {at: load(Path(sys.argv[1]) / at) for at in ("small", "second")}
     r, _ = left(list(alls.values()))
+    if sys.argv[2] == "plans":
+        # Told: the cap and 10 + 0.2. Untold: our best bot's own door, open to him in about 0.045 of the hands whatever he wears (practice), and 10 + 0.15.
+        for form, line, cap, often in (("told", (10, 0.2), True, 1.0), ("safe", (10, 0.15), False, 0.045)):
+            n = int(round((line[0] + line[1] * HANDS + 10) / STEP)) + 1
+            for at, by in alls.items():
+                for kind in KINDS:
+                    mine = {w: x for w, x in by.items() if name(w)[2] == kind or name(w)[1] == 0}
+                    order, plan = sorted(mine), []
+                    share = np.array([r[w] for w in order]) * often
+                    halves, both = [ways(mine, kind, h, n, cap, False) for h in (0, 1)], ways({w: {2 * i: v for i, v in enumerate(x.values())} for w, x in mine.items()}, kind, 0, n, cap, False)
+                    x = np.mean([evening(halves[h], halves[1 - h], share, line, lambda held: 0.338) for h in (0, 1)], 0)
+                    evening(both, both, share, line, lambda held: 0.338, plan)
+                    print(f"{form}, beside {at}, as {kind}: keeps {x[1]:+.2f} by the sum, the lock open in {x[2]:.0%} of the hands, {x[4]:.0f} bits")
+                    if len(sys.argv) > 3:
+                        Path(f"{sys.argv[3]}-{form}-{at}-{kind}.txt").write_text("\n".join(" ".join(f"{name(order[i])[1]:g}" for i in way) for way in plan[::-1]) + "\n")
+        return
     if sys.argv[2] == "worths":
         lines, flat = [(10, x) for x in (0.1, 0.15, 0.2, 0.3)], (0.1, 0.2, 0.3, 0.45)
         for at, by in alls.items():
