@@ -57,7 +57,7 @@ def shallow(folder):
 
 
 def bring(folder, steps):
-    rows = {(s, k, d): row(folder, s, k, d, PARTS) for s in steps for k in KINDS for d in DEPTHS}
+    rows = {(s, k, d): row(folder, s, k, d, PARTS // 2 if s.startswith("two") else PARTS) for s in steps for k in KINDS for d in DEPTHS}
     cells = [(s, k) for s in steps for k in KINDS]
     n = len(rows[cells[0][0], cells[0][1], 100][0])
     print(f"{' and '.join(steps)}: {n} sessions a kind and depth ({', '.join(KINDS)})")
