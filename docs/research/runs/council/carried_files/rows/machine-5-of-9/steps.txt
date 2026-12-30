@@ -19,3 +19,5 @@
 2026-12-30T11:40:25Z practice-strong-small.schoolB.csv is there
 2026-12-30T11:40:30Z plays practice-copies.schoolA.csv
 2026-12-30T11:41:08Z practice-copies.schoolA.csv is there
+2026-12-30T11:41:13Z plays practice-formula.schoolA+schoolD.csv
+2026-12-30T11:42:15Z practice-formula.schoolA+schoolD.csv is there
