@@ -13824,7 +13824,9 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **What holds the councils down there is the price, not the gate.** The new trust rule charges for every other player who may be one of ours, by the square of their number. Three strangers whom the notes don't know yet make a hand 16 times as dear. A council that asks nothing of a strong player still in the hand would win little more (A +1.34 ± 1.36, B +0.68 ± 1.07; the bar was 5). One that pays nothing would win +12.5 ± 2.2 more, and +10.4 ± 2.0 of it lies in hands with only weak ones left.
 - **So we tell it.** `shared=off` is an old word: count yourself only. The gate stays. Nobody at the table can fake it, because whoever seats the bot says it. It must never be said where a second bot of ours sits.
 - **A told +10.48 ± 2.06 bb/100 over today's bot, B told +9.85 ± 2.04;** told less untold +10.0 ± 1.8 and +9.7 ± 1.8; today's bot told only +2.64 ± 0.67. A and B are level there. `amateur` is the weak spot (B less today's told -7.1 ± 3.5).
-- Still to come before the real file: three weak ones of five, and strong tables, where the price was a shield too.
+- **Three weak of five, 200 evenings, read once: it holds there too.** Over today's bot A told +13.16 ± 2.20 and B told +10.79 ± 2.35, today's bot told only +2.80 ± 0.56.
+- **A steeper gate costs B nothing that shows at either mixed table.** With two weak of five `rise=0.03` +9.81 ± 2.02 and `rise=0.04` +9.71 ± 1.94 over today's bot, with three +11.06 ± 2.34 and +11.13 ± 2.25. Only against the kind `learned` the steepest one pays about 2 to 3.
+- The strong tables are in the entry about the third answer below; the first 100 hands at weak tables and the roof with three weak of five are being played.
 
 ## 30 December 2026: what a cheat takes, three more answers and a corrected figure ($0)
 
