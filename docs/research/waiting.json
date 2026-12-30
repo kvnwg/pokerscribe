@@ -900,13 +900,13 @@
   },
   {
    "name": "other-stack-depths",
-   "worth": "middle",
+   "worth": "big",
    "what": "Our bot when the stacks are not 100 blinds: 25 to 300, and a different one at every seat",
-   "figure": "question 31, never answered. Being measured: small files at 50, 100 and 200 blinds, without and with the thinking",
-   "where": "docs/research/ROADMAP.md, line 1825",
+   "figure": "at 50 blinds each our file is 3.58 ± 0.84 bb/100 behind one that practised there among strangers and 0.96 ± 0.69 at weak tables, with the thinking on; at 200 blinds 5.72 ± 0.91 behind and 4.85 ± 0.95 ahead without it. A fault with deep stacks is mended (30 December). Free repairs are being tried, and the price of a training at 50 and 200 blinds is being worked out; it goes to the owner before anything is paid",
+   "where": "docs/research/runs/stack_sizes/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "a helper since 29 December, 21:17 UTC (claude/stack-sizes-1)"
+   "who": "claude/stack-sizes-1 (repairs) and claude/braver-exam-1 (the training), since 30 December, 02:38 UTC"
   },
   {
    "name": "training-luck",
@@ -992,6 +992,48 @@
    "state": "waiting",
    "waits_for": [],
    "look_again": "2027-01-10"
+  },
+  {
+   "name": "lost-at-100-blinds",
+   "worth": "middle",
+   "what": "Mend the same fault at exactly 100 blinds: after a fourth raise to 60 that is called, the bot calls the last 40 with any hand. The word is `unless=lost`",
+   "figure": "never happens among our own files; somebody who raises so on purpose wins from it. First a check on the real file, $0: no change at the exam's tables, and what the raise to 60 wins before and after",
+   "where": "docs/research/runs/stack_sizes/README.md",
+   "state": "waiting",
+   "waits_for": [
+    "the-braver-exam-read"
+   ],
+   "look_again": "2026-12-31"
+  },
+  {
+   "name": "empty-chair",
+   "worth": "middle",
+   "what": "Our bot at tables with five, four or three players instead of six",
+   "figure": "never looked at; the file knows such hands only as six with folds in front",
+   "where": "docs/research/runs/",
+   "state": "waiting",
+   "waits_for": [],
+   "look_again": "2026-12-30"
+  },
+  {
+   "name": "strong-stranger",
+   "worth": "middle",
+   "what": "A third answer in the council's notes: strong, but not one of ours. It could take the place of the gate that rises with every hand",
+   "figure": "the rising gate costs 3.05 ± 1.21 bb/100 at tables with three weak players of five (lab files)",
+   "where": "docs/research/runs/council/alone/README.md",
+   "state": "waiting",
+   "waits_for": [],
+   "look_again": "2026-12-30"
+  },
+  {
+   "name": "a-cheat-with-his-own-file",
+   "worth": "big",
+   "what": "How much somebody takes from today's council and from the two new ones who knows how they work but has only a file of his own",
+   "figure": "lab files, five of ours with full accounts: 0.79 ± 0.04 of what the perfect cheat takes at a braver form without the new locks, 0.38 ± 0.08 at today's council",
+   "where": "docs/research/runs/council/bold/real_cheat/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/bold-safety-1 since 29 December; on the real files when the exam's machines are free"
   }
  ]
 }

@@ -57,6 +57,7 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
         .or_else(|| over_agent(name, ante))
         .or_else(|| borrow_agent(name, ante))
         .or_else(|| nearer_agent(name, ante))
+        .or_else(|| depth_agent(name, ante))
         .or_else(|| patched_agent(name, ante))
         .or_else(|| yardstick_agent(name, ante))
     {
@@ -82,6 +83,8 @@ pub struct Opened {
     pub leaves: Option<Arc<dyn crate::live::LeafWorker + Send + Sync>>,
     /// A strategy file with a patch, and the file under it.
     pub patched: Option<(Arc<crate::patch::Patched>, Table)>,
+    /// What reads the moves for a searcher on a file that borrows another one's play before the flop, and the file itself.
+    pub borrowed: Option<(Arc<crate::borrow::Reader>, Table)>,
 }
 
 /// The strategy `name` asks for, for whoever reads its chances (the attackers, the spot bank, the
@@ -98,6 +101,7 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
         table: None,
         leaves: None,
         patched: None,
+        borrowed: None,
     };
     if let Some(rest) = name.strip_prefix("route:") {
         let route = blueprint::open_route(rest, blueprint::Load::Read)?;
@@ -155,11 +159,18 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
     if let Some(over) = over_reader(name) {
         return over.map(|(agent, ante)| opened(agent, ante));
     }
-    if let Some(borrow) = borrow_reader(name) {
-        return borrow.map(|(borrow, ante)| opened(borrow, ante));
+    if let Some(borrow) = borrow_files(name) {
+        return borrow.map(|(borrow, files, ante)| Opened {
+            leaves: files.as_ref().map(|f| f.1.clone() as _),
+            borrowed: files,
+            ..opened(borrow, ante)
+        });
     }
     if let Some(nearer) = nearer_reader(name) {
         return nearer.map(|(nearer, ante)| opened(nearer, ante));
+    }
+    if let Some(depth) = depth_reader(name) {
+        return depth.map(|(depth, ante)| opened(depth, ante));
     }
     if let Some(yardstick) = yardstick_reader(name) {
         return yardstick.map(|(yardstick, ante)| opened(yardstick, ante));
@@ -252,7 +263,7 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
         let live = named.settings.live.is_some() || named.settings.live_turn.is_some();
         let base = strategy(&named.base)?;
         // A patch changes neither the file's menu nor its reading of moves, but for the spots that it answers.
-        let file = base.table.as_ref().or(base.patched.as_ref().map(|x| &x.1));
+        let file = base.table.as_ref().or(base.patched.as_ref().map(|x| &x.1)).or(base.borrowed.as_ref().map(|x| &x.1));
         let menus = match (&named.menu, file) {
             (None, Some(file)) => file.game().menus().clone(),
             (menu, _) => {
@@ -261,10 +272,11 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
             }
         };
         let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near);
-        let over = match (base.table, base.patched) {
-            (Some(file), _) => over.read_by(file),
-            (None, Some((patched, file))) => over.read_by(Arc::new(crate::patch::Reader { patched, file })),
-            (None, None) => over,
+        let over = match (base.table, base.patched, base.borrowed) {
+            (Some(file), ..) => over.read_by(file),
+            (None, Some((patched, file)), _) => over.read_by(Arc::new(crate::patch::Reader { patched, file })),
+            (None, None, Some((reader, _))) => over.read_by(reader),
+            (None, None, None) => over,
         };
         let over = match &named.told {
             Some(them) => over.told(strategy(them)?.strategy),
@@ -306,17 +318,26 @@ pub fn over_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
 /// The agent a name `borrow:OURS|OTHER&when=KIND` asks for ([`crate::borrow`]), and the ante its files were trained with. `None` for
 /// any other name.
 pub fn borrow_reader(name: &str) -> Option<Result<(Arc<crate::borrow::Borrow>, Chips), String>> {
+    borrow_files(name).map(|r| r.map(|(borrow, _, ante)| (borrow, ante)))
+}
+
+/// [`borrow_reader`]'s, and what a searcher on it needs: only where the loan ends at the flop and both are table strategy files.
+#[allow(clippy::type_complexity)]
+fn borrow_files(name: &str) -> Option<Result<(Arc<crate::borrow::Borrow>, Option<(Arc<crate::borrow::Reader>, Table)>, Chips), String>> {
     let rest = name.strip_prefix(crate::borrow::PREFIX)?;
     let open = || {
         let (ours, other, kind, our_sizes) = crate::borrow::split(rest)?;
         let (ours, other) = (strategy(ours)?, strategy(other)?);
         let file = ours.table.ok_or("OURS is a table strategy file, blueprint:FILE")?;
+        let lender = other.table.filter(|_| kind.only_preflop());
         if ours.ante != other.ante {
             return Err("the two were trained with different antes".into());
         }
         let menus = Arc::new(file.game().menus().clone());
-        let borrow = crate::borrow::Borrow::new(ours.strategy, other.strategy, menus, kind, our_sizes);
-        Ok((Arc::new(borrow), ours.ante))
+        let borrow = Arc::new(crate::borrow::Borrow::new(ours.strategy, other.strategy, menus, kind, our_sizes));
+        let reader = |other| (Arc::new(crate::borrow::Reader { borrow: Arc::clone(&borrow), ours: file.clone(), other }), file.clone());
+        let files = lender.map(|other| reader(other));
+        Ok((borrow, files, ours.ante))
     };
     Some(open().map_err(|e: String| format!("{name}: {e}")))
 }
@@ -357,6 +378,34 @@ pub fn nearer_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
         let (nearer, trained) = r?;
         check_ante(name, trained, ante)?;
         Ok(shared_agent(name, nearer, true))
+    })
+}
+
+/// The agent a name `depth:50+100+200@NAME|NAME|NAME` asks for ([`crate::depth`]), and the ante its files were trained with. `None` for any other name.
+pub fn depth_reader(name: &str) -> Option<Result<(Arc<crate::depth::Depths>, Chips), String>> {
+    let rest = name.strip_prefix(crate::depth::PREFIX)?;
+    let open = || {
+        let mut files = Vec::new();
+        let mut antes = Vec::new();
+        for (depth, name) in crate::depth::split(rest)? {
+            let one = strategy(name)?;
+            antes.push(one.ante);
+            files.push((depth, one.strategy));
+        }
+        if antes.iter().any(|a| *a != antes[0]) {
+            return Err("they were trained with different antes".into());
+        }
+        Ok((Arc::new(crate::depth::Depths::new(files)), antes[0]))
+    };
+    Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// [`depth_reader`]'s agent at the table, at this ante. Its files may think, so it isn't asked what it would do elsewhere.
+pub fn depth_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    depth_reader(name).map(|r| {
+        let (depth, trained) = r?;
+        check_ante(name, trained, ante)?;
+        Ok(shared_agent(name, depth, false))
     })
 }
 

@@ -1,0 +1,30 @@
+50 blinds, strong (240 and 240 numbers)
+  without the thinking                           +4.82 ± 0.42
+  the thinking adds to the 50-file               +4.17 ± 0.51
+  the thinking adds to the 100-file              +5.40 ± 0.52
+  PRICE WITH THE THINKING                        +3.58 ± 0.84
+    the same, the adds paired by their deals     +3.58 ± 0.78
+50 blinds, formula (150 and 150 numbers)
+  without the thinking                           +0.59 ± 0.61
+  the thinking adds to the 50-file               -0.47 ± 0.58
+  the thinking adds to the 100-file              +1.81 ± 0.84
+  PRICE WITH THE THINKING                        -1.69 ± 1.19
+    the same, the adds paired by their deals     -1.69 ± 1.06
+50 blinds, amateur (150 and 150 numbers)
+  without the thinking                           +4.08 ± 0.71
+  the thinking adds to the 50-file               +2.34 ± 0.59
+  the thinking adds to the 100-file              +5.24 ± 0.79
+  PRICE WITH THE THINKING                        +1.18 ± 1.21
+    the same, the adds paired by their deals     +1.18 ± 1.09
+50 blinds, learned (150 and 150 numbers)
+  without the thinking                           +7.94 ± 0.72
+  the thinking adds to the 50-file               +2.11 ± 0.47
+  the thinking adds to the 100-file              +6.67 ± 0.81
+  PRICE WITH THE THINKING                        +3.38 ± 1.19
+    the same, the adds paired by their deals     +3.38 ± 1.10
+50 blinds, weak
+  without the thinking                           +4.20 ± 0.40
+  the thinking adds to the 50-file               +1.33 ± 0.32
+  the thinking adds to the 100-file              +4.57 ± 0.47
+  PRICE WITH THE THINKING                        +0.96 ± 0.69
+    the same, the adds paired by their deals     +0.96 ± 0.63

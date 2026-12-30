@@ -42,7 +42,9 @@
 //!   searcher is first to act (`lead`), was checked to (`checked`), faces a bet of up to a third of the pot, the pot or more (`tiny`, `usual`,
 //!   `over`), or was raised (`raised`), several with `+`; `upto=SHARE`: a rare move
 //!   isn't left out but keeps up to this share of the hand's play; `unless=odd`: `known=` rests from the first raise on that somebody else
-//!   makes by a size the strategy doesn't make there ([`oddness`]), in this hand (`docs/research/runs/adapting/README.md`);
+//!   makes by a size the strategy doesn't make there ([`oddness`]), in this hand (`docs/research/runs/adapting/README.md`); `unless=lost`: it rests
+//!   where the file's own game can't follow the hand, and the file only checks or calls. With other stacks than the file was trained at it does so without the
+//!   word (`docs/research/runs/stack_sizes/README.md`);
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
 //! `blind=X/Y`, `odd=` and `safe=` guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
@@ -214,7 +216,8 @@ impl Named {
                 "at" => rule.get_or_insert_default().at = Spots::parse(value)?,
                 "only" => rule.get_or_insert_default().only = Only::parse(value)?,
                 "unless" if value == "odd" => rule.get_or_insert_default().unless_odd = true,
-                "unless" => return Err(format!("unless={value}: odd")),
+                "unless" if value == "lost" => rule.get_or_insert_default().unless_lost = true,
+                "unless" => return Err(format!("unless={value}: odd or lost")),
                 "upto" => {
                     let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 1.0);
                     rule.get_or_insert_default().upto = share.ok_or(format!("upto={value}: a share, such as 0.05"))?;
@@ -238,6 +241,9 @@ impl Named {
             (Some(near), Some(rule)) if near.way == Way::Known => near.rule = rule,
             (_, Some(_)) => return Err("only=, at=, upto= and unless= go with known=".into()),
             _ => {}
+        }
+        if near.is_some_and(|n| n.rule.unless_lost) && !flop {
+            return Err("unless=lost goes with a searched flop: only there the searcher knows the file from inside".into());
         }
         if near.is_some_and(|n| n.way != Way::Known && (guess.safe.is_some() || flop || turn)) {
             return Err("step= and anchor= are for streets=river, and neither goes with safe=".into());
@@ -675,7 +681,12 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
 
     /// `known=`: takes the moves that the strategy makes more rarely than `least` out of the searcher's play ([`known_by`]). A decision that was
     /// already played stays as it was played.
+    ///
+    /// Where the file can't follow the hand it only checks or calls, and that says nothing about what is rare. With other stacks than those it was trained at, its
+    /// silence therefore holds nothing back (`docs/research/runs/stack_sizes/README.md`, "The fault"). At its own stacks it still does, unless the name has
+    /// `unless=lost`: our best bot passed its exam so.
     fn keep_known(&self, solve: &mut StreetSolve, inputs: &Inputs<'_>, least: f64, rule: Rule) {
+        let silent = self.leaves.as_ref().filter(|l| rule.unless_lost || !l.own_stacks(&PublicState::new(inputs.start)));
         let Some(odd) = (if rule.unless_odd { self.odd_raises(&solve.tree, inputs) } else { Some(Vec::new()) }) else { return };
         for (id, node) in solve.tree.nodes.iter().enumerate() {
             if odd.iter().any(|x| node.path.starts_with(&x.path) && node.path.get(x.path.len()) == Some(&x.action)) {
@@ -686,6 +697,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                 continue;
             }
             if !rule.at.holds(Spot::of(&PublicState::new(&node.state))) {
+                continue;
+            }
+            if silent.is_some_and(|l| !l.follows(&PublicState::new(&node.state))) {
                 continue;
             }
             let file = self.read_rows(&solve.tree, &inputs.extras, id, &solve.combos[*player]);

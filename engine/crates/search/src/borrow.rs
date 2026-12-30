@@ -10,6 +10,9 @@
 //! - **`sizes=ours`**: a bet that OTHER makes for us is moved to the nearest one of OURS's menu at the real situation, by its share of
 //!   the pot; where that menu has no bet, to a check or call. With `when=all` this is OTHER without its own sizes.
 //!   With `:KIND` only at decisions of that kind.
+//! - **Under a searcher** (`over:...@borrow:...`) both are table strategy files and the loan ends at the flop: the hands that everybody brings there are
+//!   read by the file that plays before it, each move as that file reads it ([`Reader`]), and all that follows is OURS's
+//!   (`docs/research/runs/stack_sizes/README.md`).
 //! - **The same hands**: at a borrowed decision the move is drawn as the outside bot draws its own, at the others as our files
 //!   do. So `when=all` plays every hand of `plcp:` digit for digit, and `when=none` every hand of `blueprint:`.
 
@@ -23,6 +26,7 @@ use nlhe::{Action, Card, State, Street};
 
 use crate::quality::rest::oddness;
 use crate::real::{config, rebuild};
+use crate::table::ActionModel;
 use crate::agents::visible_state;
 
 pub const PREFIX: &str = "borrow:";
@@ -72,6 +76,11 @@ impl Kind {
     /// Whether a decision with these words is of this kind.
     pub fn holds(&self, words: u32) -> bool {
         self.0.iter().any(|&(yes, no)| words & yes == yes && words & no == 0)
+    }
+
+    /// Whether it holds before the flop alone.
+    pub fn only_preflop(&self) -> bool {
+        self.0.iter().all(|&(yes, _)| yes & 1 == 1)
     }
 
     /// Whether it asks about sizes, which takes a walk through the hand.
@@ -248,6 +257,20 @@ impl Strategy for Borrow {
     }
 }
 
+/// What a searcher on top of a loan reads the others' moves with: at every decision the file that answers there, as it reads moves itself.
+pub struct Reader {
+    pub borrow: Arc<Borrow>,
+    pub ours: Arc<dyn ActionModel + Send + Sync>,
+    pub other: Arc<dyn ActionModel + Send + Sync>,
+}
+
+impl ActionModel for Reader {
+    fn probs(&self, before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        let file = if self.borrow.borrows(before) { &self.other } else { &self.ours };
+        file.probs(before, action, hands, out)
+    }
+}
+
 /// `borrow` at the table: its borrowed moves drawn as the outside bot draws them, its own as our files' are.
 pub fn agent(name: &str, borrow: Arc<Borrow>) -> Agent {
     Agent::new(name, move || Box::new(Seat { borrow: Arc::clone(&borrow), chances: Vec::new() }))
@@ -354,6 +377,9 @@ mod tests {
         }
         for bad in ["", "rivers", "river+", "!", "all+river"] {
             assert!(Kind::parse(bad).is_err(), "{bad}");
+        }
+        for (kind, answer) in [("pre", true), ("pre.blinds+pre.limped", true), ("none", true), ("all", false), ("pre+flop", false), ("!flop", false)] {
+            assert_eq!(Kind::parse(kind).unwrap().only_preflop(), answer, "{kind}");
         }
     }
 

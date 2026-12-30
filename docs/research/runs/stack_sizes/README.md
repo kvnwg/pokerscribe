@@ -1,0 +1,172 @@
+# Our bot at other stack sizes: how big is the hole? (from 29 December 2026, $0)
+
+## Like you're five
+
+Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left.
+
+**Status (30 December, 01:40 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.**
+
+## How big is the hole? (steps 2 and 3)
+
+Every figure is bb/100 with one standard error, read once, when its count was complete (`results/counts.txt`).
+
+| Everybody has | Table | The file that practised there minus the 100-file | Of it, before the flop | The rest |
+| --- | --- | ---: | ---: | ---: |
+| **50 blinds** | five strangers | **+4.82 ± 0.42** | +1.59 ± 0.36 | +3.22 ± 0.38 |
+| | the weak tables | **+4.20 ± 0.40** | +1.17 ± 0.35 | +3.04 ± 0.37 |
+| | `formula` / `amateur` / `learned` | +0.59 ± 0.61 / +4.08 ± 0.71 / +7.94 ± 0.72 | | |
+| **200 blinds** | five strangers | **+5.72 ± 0.91** | +2.56 ± 0.80 | +3.16 ± 0.94 |
+| | the weak tables | **-4.85 ± 0.95** | -3.24 ± 0.85 | -1.61 ± 0.96 |
+| | `formula` / `amateur` / `learned` | -4.37 ± 1.40 / +0.23 ± 1.79 / -10.40 ± 1.71 | | |
+
+"Before the flop": what the 100-file wins when it asks the file that practised there and plays on by itself (`pre`). At 50 blinds two thirds of the hole are after the flop, where the thinking can help, at 200 a little over half.
+
+**At 200 blinds the weak tables turn the sign.** Against weak players our 100-file wins 32.7 ± 1.0 there, the file that practised at 200 only 27.9 ± 1.0. Two thirds of that comes before the flop. My guess, not shown yet: our file treats 200 as if it were 100, so it puts all of it in with hands that are too weak for that against a good player, and weak players pay it off. **So a mend at 200 that helps among strangers may cost at weak tables**, and each has to be counted at both. A part of it may also be that `o200` is the weaker file ("What may hide something").
+
+**With the thinking on** (`results/think-50.txt`; both counts complete at 01:01 UTC, read once):
+
+| Everybody has | Table | Price without | The thinking adds to the file that practised there | It adds to the 100-file | **Price with the thinking** |
+| --- | --- | ---: | ---: | ---: | ---: |
+| **50 blinds** | five strangers | +4.82 ± 0.42 | +4.17 ± 0.51 | +5.40 ± 0.52 | **+3.58 ± 0.84** |
+| | the weak tables | +4.20 ± 0.40 | +1.33 ± 0.32 | +4.57 ± 0.47 | **+0.96 ± 0.69** |
+| | `formula` | +0.59 ± 0.61 | -0.47 ± 0.58 | +1.81 ± 0.84 | -1.69 ± 1.19 |
+| | `amateur` | +4.08 ± 0.71 | +2.34 ± 0.59 | +5.24 ± 0.79 | +1.18 ± 1.21 |
+| | `learned` | +7.94 ± 0.72 | +2.11 ± 0.47 | +6.67 ± 0.81 | +3.38 ± 1.19 |
+| 200 blinds | | being counted | | | |
+
+- **The stop rule doesn't hold:** it asks for a price plus two errors under 1. Among strangers it is 5.26, at the weak tables 2.34.
+- **Among strangers the hole stays,** 4.3 errors from nothing. The thinking takes back 1.2 of the 4.8, less than I expected. Whether it also stands above twice the luck of training, the check at 100 blinds must say.
+- **At the weak tables most of it closes.** What is left (0.96) can't be told from nothing, nor from 2.
+
+## The mends (step 5), written at 01:10 UTC on 30 December, before any counted hand of theirs
+
+At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so a mend is due (bar 3). Where can it come from?
+
+- **Before the flop** the 100-file loses 1.59 of the 4.82 among strangers and 1.17 of the 4.20 at the weak tables. There the thinking never speaks.
+- **After the flop** the thinking should know better, because it counts the real chips. But `known=0.01` forbids it every move that the *100-blind* file makes less than one time in a hundred. In a pot of 20 with 40 behind, all in is four and a half pots for a file that believes in 100, and two pots in truth. What is rare in the file says little about what is bad at 50. **So the word that protects our best bot at 100 may hold it down everywhere else.**
+
+| Mend | What it is | What it costs |
+| --- | --- | --- |
+| **`free`** | The thinking without `known=0.01` away from 100 blinds | Nothing: a word |
+| **`loan`** | Before the flop a file answers that practised at this depth; from the flop on our file, with the thinking on it (`over:...@borrow:o100\|o50&when=pre`, new). Of the lender only the play before the flop is needed, a few megabytes | $0: the lab's small files are such lenders, trained in 1 to 2 hours on 4 cores |
+| **`both`** | The two together | $0 |
+| **A whole file for each depth** (`depth:50+100+200@...`) | The nearest one answers | At the size of `five`: under $5 at 50 blinds, about $7 at 200. It closes the lab's price by definition, because that is what the price is measured against |
+
+**The count.** At 50 blinds, on the same deals as the thinking's count there (1,320,755 among strangers, 240 numbers; 1,320,757 at the weak tables, 150 numbers of each kind). `free` is one more arm over `o100`; `loan` and `both` stand on `o100` with `o50`'s play before the flop, whose price without the thinking is counted already (`pre`). The same deals, so that each is held against today's thinking and against the 50-file with the least noise; none of the three was picked by what happened on them. The seeds 1,320,759 and 760 are for a repeat on fresh deals.
+
+**The rule.** A mend works in the lab if it takes at least 2.5 of its errors off today's price among strangers and doesn't add 2 errors at the weak tables. What is left of the price is reported beside it. The same words are then tried at 200 blinds.
+
+**What this can't show.** `o50` and `o100` had the same practice. For the real file `five`, a lender from the lab is a far weaker player before the flop than `five` is at 100 blinds, so what the loan brings there must be counted on the real file, which isn't here.
+
+## What happens today (step 1, 29 December)
+
+**It plays at every size, and nothing stops.** The whole bot (council, thinking, file; here on the lab file `o100`) played at 25, 50, 75, 150, 200 and 300 blinds and at a table where every seat has another stack: 330 hands a size, 2,310 in all: 180 among weak players, 150 among strong files (practice cards 1,320,771 and 772). No move was against the rules. But the file believes that everybody has 100, and this is where that shows. All examples are the lab file's, from `programs/hands.txt`; its answers are in `results/today.txt`.
+
+| What happens | Example | What the file believes | What it does |
+| --- | --- | --- | --- |
+| **1. Every all-in is one of 100 blinds** | 25 blinds each, the button shoves, we hold ace-ten or eights in the big blind | "He shoved 100" | Folds both, always. The call costs 24 to win 26.5 |
+| The same behind a short stack | One player has 20 and shoves from the first seat, the others have 100 | "He shoved 100" | Folds eights and ace-ten |
+| **2. A big raise counts as all in when it isn't** | 200 each: raise, 11, 25, then a raise to 60 (or 100, or 120) | "He is all in" | Queens call and never raise |
+| **3. After such a call the bot is lost, and the thinking didn't help** (mended on 30 December, below) | 200 each: a raise to 60 is called, the flop is A-K-7, he bets all his 140 into 120, we hold jacks | "The hand is over" | **Calls, always, with any hand,** and never bets or raises again itself, aces included |
+| The same behind a short all-in | One player has 20 and is all in, two others call and have 80 behind; the flop is K-7-2, we hold ace-king | "The hand is over" | Never bets its top pair at the 80, whatever comes |
+| **4. Our own all-in grows with the stack** | 200 each, a pot of 100 on the turn, we have 150 behind (300: 250) | All in is half the pot | 9% of the time it puts in 1.5 pots (2.5 pots) where it means half a pot |
+| **5. Short stacks change nothing before the flop** | 20 each, somebody opens | Everybody has 100 | Re-raises ace-king to 7.5 as ever; calls with fives, to win a set that can't pay |
+
+How often, when the file plays itself at all six seats (100,000 hands a row, practice cards 1,320,773, `programs/today.sh`):
+
+| Stacks | All-ins it faces with a wrong price (5 points or more off) | Share of all bets it faces | Its own all-ins that are another bet than it means |
+| ---: | ---: | ---: | ---: |
+| 25 | 95% | 2.1% | 100% |
+| 50 | 75% | 0.9% | 100% |
+| 75 | 36% | 0.3% | 58% |
+| 100 | 0 | 0 | 0 |
+| 150 | 37% | 0.3% | 100% |
+| 200 | 51% | 0.4% | 100% |
+| 300 | 58% | 0.5% | 100% |
+| each its own, 20 to 250 | 62% | 0.8% | 61% |
+
+"Price": what a call costs as a share of the pot with the call in it. "Another bet": more than 1.5 times as many pots as it means, or fewer. Among copies of itself it gets lost (3) almost never, 0.02% of hands at the mixed table and none elsewhere, because a copy never raises to 60 of 200.
+
+**Row 3 was the worst one, a fault of two parts together, and it is mended (30 December, 03:20 UTC).**
+
+- **The fault.** Where the file is lost it answers "check or call" for every hand. The thinking works the hand out with the real chips and gets it right. But our best bot plays with `known=0.01`: a move that the file makes in less than 1% of cases isn't played. A lost file never folds and never bets, so `known=` threw away every fold and every bet. Somebody with 200 blinds who raises to 60 and is called could shove every flop with a good hand and be paid every time.
+- **The fix.** Where the file has nothing to say, its silence forbids nothing. This holds as soon as anybody sat down with another stack than the file was trained at, and it needs no new word in the bot's name (`search/src/over.rs`, `keep_known`).
+- **What it does** (`results/fault.txt`, the page's own hands): jacks on A-K-7 against a shove of 140 into 120, call 100% before, **fold 100%** now. Aces checked to on 10-7-2: check 100% before, **all in 86%** now. Aces against the shove call as before.
+- **At exactly 100 blinds not one move changes.** 3,000 hands played by the program before the fix and after it, one seat raising to any size and five thinking (by a quick form of the best bot's thinking, with the same rule): every move and every chance is the same to the last digit, and in 410 of those decisions the file was lost. At 200 blinds 15 of 300 hands go another way.
+- **The test** `where_the_file_is_lost_the_searchers_own_moves_stay` (`search/tests/live.rs`) fails without the fix.
+
+**What is left of it, on purpose or because the fix can't reach it:**
+
+- **The same fault at exactly 100 blinds.** A fourth raise to 60 of 100 is also taken for an all-in; when it is called, the bot calls the last 40 with any hand, 5-4 on A-K-7 included. Our best bot passed its exam so, and it isn't changed here. The word `unless=lost` mends it there too; it is off and waits for the next exam. Our own files never raise so; people may.
+- **Pots of three and more, and a searcher that thinks on the river alone.** There the file still speaks by itself where it is lost, so the row with the short all-in above stands: two players with 80 behind each and a third one all in for 20.
+
+**The other parts of the bot.** The thinking uses the real pot and the real stacks, so after the flop in pots of two it knows better. Before the flop, and in pots of three and more, only the file speaks: all of row 1's shoves before the flop, and all of row 5. **The mend for very big raises is silent at any stack but 100** (`search/src/patch.rs`), so what it repairs is broken again there. The council works out its other moves with the real stacks; what it knows about weak players was learned at 100.
+
+## The plan, written before any counted hand
+
+**The files.** One recipe, that of `../council/planner/weak.sh train` (tree `six-mwi` with merged limps, 128 hands a deal), with two changes that hold for every file alike:
+
+- **30 card groups, not 60.** The tree at 200 blinds has 2.5 times as many places as at 100. With 60 groups it doesn't fit into 15 GB.
+- **20 million rounds each, not 40 minutes each.** Other work runs beside the training, so the clock would give each file another amount of practice.
+
+| File | Blinds | Card groups | Seed | Who |
+| --- | ---: | --- | ---: | --- |
+| `o100` | 100 | `k30` | 1,320,741 | Our bot today |
+| `o100b` | 100 | `k30` | 1,320,742 | The same recipe again: the luck of training |
+| `o50`, `o200` | 50, 200 | `k30` | 743, 744 | Our bot if it had practised there |
+| `s100`, `s50`, `s200` | 100, 50, 200 | `k30s`, their own | 745, 746, 747 | The strangers |
+
+**Another way than the brief's: the strangers get card groups of their own** (seed 1,320,748), not only another training seed. A file wins more among players who sort cards as it does (audit, 23 December), and here that would flatter the D-file.
+
+**The figure.** Everybody at the table has D blinds. The D-file and the 100-file sit in the same chair, on the same cards, against the same five. **The price of the wrong depth is what the D-file wins more**, in bb/100, chips with all-in equity (`exam play --stacks D`, new here and off without the word). Two kinds of table:
+
+- **strong:** five of the stranger that was trained at D;
+- **weak:** the exam's three kinds, tuning players 1,316,672 (`formula`), 673 (`amateur`), 674 (`learned`); the figure is the mean of the three.
+
+Every file reads bets as our best bot does: `read=never-all-in+near-all-in+tiny-first`.
+
+**With the thinking on.** The search of our best bot (`over:...`, word for word as in `../exam/thinker/FROZEN_FIVE.md`) over each of the two files. What the thinking adds to a file is counted at its forks (`../exam/thinker/README.md`; `forks --stacks D`), because in plain chips it would take weeks. So:
+
+```text
+price with thinking = price without + (what thinking adds to the D-file) - (what thinking adds to the 100-file)
+```
+
+**A third arm, which decides nothing.** `pre` is the 100-file that asks the D-file before the flop (`borrow:...&when=pre`). It tells where the price sits: before the flop, where the thinking can't help, or after it.
+
+**The sizes, written at 22:40 UTC before the first counted hand.** From practice hands (cards 1,320,771 to 777, which never count): a session of 300 hands spreads 30 to 38 bb/100 between two files; what the thinking adds spreads 0.7 to 1.0 bb a hand when all hands are averaged, 1.1 to 1.5 for the own hand alone, at about 0.1 core seconds a hand at 50 blinds. **The practice also hinted at the size of the hole at 50 blinds, about 5 to 10 bb/100.** I saw that before I wrote this; the sizes would be the same without it.
+
+| Count | Cards | Arms | Size | Expected error |
+| --- | ---: | --- | --- | ---: |
+| The check, 100 blinds, strong and weak | 1,320,751 | `o100`, `o100b` | 6,000 sessions of 300 hands; weak 2,400 of each kind | 0.45; 0.4 |
+| 50 blinds | 752 | `o50`, `o100`, `pre` | the same | 0.45; 0.4 |
+| 200 blinds | 753 | `o200`, `o100`, `pre` | the same | 0.45; 0.4 |
+| Every seat its own stack | 754 | below, step 4 | the same | 0.45; 0.4 |
+| Thinking, 50 blinds, strong | 755 | over `o50`; over `o100` | 240 numbers of 100 hands for each | 0.45 each |
+| Thinking, 200 blinds, strong | 756 | over `o200`; over `o100`, and that with `unless=lost` | the same | 0.6 to 0.9 each |
+| Thinking, 50 blinds, weak | 757 | as at strong | 150 numbers of 100 hands for each kind | 0.45 each |
+| Thinking, 200 blinds, weak | 758 | as at strong | the same | 0.6 each |
+
+- The forks are read by "all hands averaged" (`../../exam/thinker/README.md`), at 300 pairs and pots under 20 blinds looked at less often, as there. Both files get the same deals. The error of their difference is taken as if they were independent, which is too large rather than too small.
+- **If the price without the thinking is under 2 bb/100 at a depth and table, the forks there get four times as many hands.** Otherwise the stop rule could never say yes. This is decided by the other count, before a fork is played.
+- The order: 50 blinds first, then 200, then the check, because the files are trained in that order. The bars don't depend on it.
+
+**Every seat its own stack (step 4), written before its first hand.** For every hand each seat's stack is drawn from 20, 35, 50, 70, 85, 95, 100, 100, 100, 105, 115, 130, 160, 200, 250. No single file is right there, so the arm that practised is `depth:50+100+200@o50|o100|o200` (new, `search/src/depth.rs`): at each decision the file answers whose depth is nearest, by ratio, to what the player plays for (its own stack or the deepest of the others still in, whichever is less). The strangers do the same with `s50`, `s100` and `s200`. Its lead over `o100` is the price.
+
+**The bars.**
+
+1. **The check first.** `o100b` against `o100` at 100 blinds. Their difference is only the luck of training. A price counts as clear when it is above 2.5 of its own errors **and** above twice that difference.
+2. **The stop rule of the brief:** if with the thinking on the price plus two errors is under 1 bb/100 at 50 and at 200 blinds, among strangers and at the weak tables, no mend is needed.
+3. **A mend is tried** if the price with the thinking on is 1 bb/100 or more at any of them.
+4. Every count is read once, when it is complete. No count is made longer because of what it says.
+
+**Changed on the way.** At 01:12 UTC, before any thinking at 200 blinds was counted: the arm with `unless=lost` there is played in a run of its own, on the same deals, after the two arms that give the price (`mend.sh 200 free`). The price comes an hour sooner so. At 01:40 UTC: the price without the thinking is under 2 at the weak tables with 200 blinds, so the forks there should get four times the hands. **I leave that out,** before any fork was played at a weak table there. The reason for it was that the stop rule could otherwise never say yes; but that rule has failed at 50 blinds already, and -4.85 is far enough from 1 to be judged with the usual size. It would have taken six hours. At 01:05 and 03:17 UTC the trainings of `s100` and `o75` were killed for lack of memory, by programs of mine beside them. Both began again with the same seeds. No counted hand was touched.
+
+**What may hide something**
+
+- **Small files.** 30 card groups play worse than 200, and the thinking helps a coarse file more than a fine one. So the share that the thinking mends is probably too high here, and the price without it is the safer figure.
+- **`o200` has 2.5 times as many places and the same practice.** It is a weaker 200-file than `o100` is a 100-file, so the price at 200 is too low rather than too high.
+- **One training a file.** The luck of one training is about what the check shows, and it is in every price.
+- **The tree is `six-mwi`, not `five`'s.** `five` knows two more flop sizes and more re-raises before the flop. The reading of an all-in, which is what stack sizes change most, is the same code.
+- **The council isn't in the counts.** It is in step 1 (does it play at all, does it stop?).
+- **At the weak tables the players were made for about 100 blinds** (`learned` from people with 50 to 250). Nobody knows whether real people play like them with 50 or 200.
+- **All five others have D, and they are right for D.** At a real table the others are wrong for their depth too, and that takes something back.
