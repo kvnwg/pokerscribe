@@ -34,6 +34,20 @@ have thrown often. So it can hardly do anything silly, and that is why it needn'
 - **`coin=0.1`,** which was only shown: +2.26 ± 0.68 more at the mixed tables, the same among strong ones (-0.02 ± 0.28).
 - **It turns** about 5 moves in a hundred more than B. Time: the middle decision 0.48 ms (B 0.23), 99% 11.9 ms (5.6), the slowest of 657,189 took 66 ms.
 
+### The split: what a bot that thinks could still get (15:31 UTC, asked for by the manager)
+
+Our best bot thinks after the flop, and only where one other player is left at the start of the street. bb/100, B with the coin less B. The kept rows know the street, but not how many were still in. So the
+middle columns come from hands that also kept their moves: at the strong tables 88 practice sessions and 12 counted ones played again, at the mixed tables 32 and 24 (`split.py`; a counted session played again
+gives the same row to the last digit).
+
+| At the table | Before the flop (all counted rows) | After it, two or more others left | After it, one other left | **The whole bot could still get** |
+| --- | ---: | ---: | ---: | ---: |
+| Five strong strangers | +0.25 ± 0.06 | +0.11 ± 0.08 | +4.4 ± 0.8 | **about +0.4 of the 4.0** |
+| Two or three weak ones | +1.71 ± 0.27 | 0.0 ± 0.9 | +5.6 ± 2.3 | **about +1.7 of the 9.7** |
+
+**So nearly all of the coin's win lies in pots of two after the flop, where our best bot thinks anyway.** How much of it the thinking has already isn't measured here (at the coin's own spots on a lab file nearly
+all of it: `second_look.md` of `claude/council-judge-1`). More of the counted mixed sessions are being played again, and the middle columns will be put here once more.
+
 **What this doesn't say:**
 
 1. **Not "stronger against anybody".** The strangers are weaker files than ours, and each plays the same whatever we do. A coin that everybody can work out is the opposite of a secret mix. Whoever has our file and
