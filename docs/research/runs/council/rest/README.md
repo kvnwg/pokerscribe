@@ -1,6 +1,24 @@
 # Where the rest lies: what stands between our council and somebody who knows the weak players' ways ($0, lab file)
 
-**Status, 30 December 2026, 02:41 UTC: the plan. Written before the first counted hand.** Nothing here adopts anything.
+**Status, 30 December 2026, 04:55 UTC: the first word, from 32 sessions a table.** The plan below stood here before the first counted hand. The answer comes by 09:00 UTC. Nothing here adopts anything.
+
+**First word: the rest lies in what our kinds of model can't say at all.** That step is worth +141.9 ± 12.2 bb/100 of the way from A (+40) to the truth (+246). Our caution is second with +50.7 ± 7.4, 91 ± 14 behind.
+
+| Step (lab file, 32 sessions a table) | Mean of the exam's three | `formula` | `amateur` | `learned` | `folk`, beside |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| What we have, A (`lent`) | +40.3 ± 3.7 | +66 ± 7 | +10 ± 6 | +46 ± 6 | +30 ± 8 |
+| Waiting and paying | +14.0 ± 4.2 | +3 ± 7 | +17 ± 8 | +22 ± 7 | +3 ± 7 |
+| Caution about the moves | +50.7 ± 7.4 | +96 ± 15 | +22 ± 13 | +34 ± 10 | **-29 ± 13** |
+| The average over the kinds | -7.2 ± 9.8 | -16 ± 20 | +10 ± 18 | -17 ± 11 | -44 ± 18 |
+| Learning in one evening | +6.6 ± 10.1 | +15 ± 21 | -2 ± 17 | +7 ± 13 | +16 ± 16 |
+| **What our kinds can't say** | **+141.9 ± 12.2** | +285 ± 26 | +119 ± 20 | +22 ± 15 | +57 ± 18 |
+| The truth, all steps together | +246.3 ± 9.9 | +449 ± 23 | +177 ± 14 | +113 ± 12 | +33 ± 14 |
+
+- **Knowing which kind is right brings nothing** (-7 ± 10), and neither does watching the same five for 2,000 hands (+7 ± 10, all four kinds together +12 ± 8). Our models aren't short of hands, they are short of words: they can't take the shape these players have.
+- **Most of the big step is the sort of people, not the person.** 200 other people by the right maker win +115 ± 11 more than our best kind, the very person another +34 ± 10.
+- **Caution is dear at the exam's three and right at the folk,** where playing without it costs 29 ± 13. With the true players as the model it costs 102 ± 9.
+- B (`trim`) stands at +31.7 ± 3.7, A 8.6 ± 3.4 ahead: both fit what was known.
+- The check by chips: rung 3 +98 ± 9 beside +105 priced, rung 6 +246 ± 13 beside +246. The pricing holds.
 
 **The question** (the manager, 02:36 UTC). At weak tables somebody who knows the five players' own ways (never their cards) wins about 259 bb/100 more than our file, the average of our four kinds of model about 102 (`../room/README.md`, 25 December), and today's new forms about 30 to 45. Which step loses how much?
 
