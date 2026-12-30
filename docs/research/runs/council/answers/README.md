@@ -1,6 +1,6 @@
 # A learner for the answers: how will this player answer our bet? ($0)
 
-**Status, 30 December 2026, 12:10 UTC: the plan. Nothing has been measured.** Nothing here adopts anything.
+**Status, 30 December 2026, 12:49 UTC: the form of the formula is chosen on the choosing players, and the counted reading of step 1 is being made. None of it has been read.** Nothing here adopts anything.
 
 **Like you're five.** Our robot dares other kids: "I bet you five sweets." What will they do: give up, stay in, or dare back? Our robot's four picture books guess this badly. So we build a little helper who does only this. She has watched hundreds of made-up kids of many sorts, so she starts with a good first guess. Then she watches the five kids at the table: first what they all do alike, then what is special about each.
 
@@ -37,6 +37,17 @@ The exam's three kinds are neither in the prior nor in this step at all.
 - **It goes on** if the learner is ahead by **0.03 bits an answer** in the mean of the six crowds, by 2.5 errors, and isn't behind at the folk.
 - Else it stops here, and the page says why.
 - Shown beside it: after the flop alone; the move without the cards; the prior alone with nothing learned; and only the table's common part.
+
+### The form that is counted (fixed 12:49 UTC, before the first counted hand)
+
+Chosen on 24 sessions a crowd of the choosing players, after two mistakes in the program and five settings of the first guess:
+
+- **The learner has half of the say, the council's models the other half.** On the choosing players that was ahead of the council's models alone at every one of the six crowds. The learner alone was better in the mean of our makers and not at the folk.
+- **A hidden hand counts by the player's own numbers over all his moves in the hand,** not by the types' range as the plan said. With the types' ranges the learner got worse the longer it watched. For that it also has a formula for betting and for entering, so it is a small model of the whole player.
+- **The first guess is tight:** the wide crowds count together as one crowd, and both spreads are 0.6 of what the made-up players had. Looser guesses were much worse.
+- **The council's models are asked without the crowd's relatives** (no G for the G players, neither T nor D for either of them, no R for R), because the learner hasn't met them either. The plan forgot that our own makers' relatives sit in the council. The comparison with all four kinds stands beside it, and there the learner alone loses at our own makers. At the folk and at `gut` both are the same.
+
+**The rule's figure** is the council's models with the learner's half less the same models alone; the learner alone stands beside it. The bar stays: 0.03 bits an answer in the mean of the six by 2.5 errors, and not behind at the folk.
 
 **What this can't show:** bits aren't blinds. A big bet that comes up seldom counts for little here and for much at the table. That is step 2's.
 

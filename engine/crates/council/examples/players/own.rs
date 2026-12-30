@@ -11,9 +11,9 @@ use council::practice::{Others, Practice};
 use nlhe::Action;
 
 /// Whether a seed of the players or of the cards is one of the better reading's, of the page about more kinds, of the one about each kind's say or of the learned
-/// judge's.
+/// judge's, of the braver councils' and of the learner for the answers'.
 pub fn seed(seed: u64) -> bool {
-    (1_317_881..=1_317_940).contains(&seed) || (1_318_106..=1_318_165).contains(&seed) || (1_318_521..=1_318_560).contains(&seed) || (1_320_301..=1_320_340).contains(&seed) || (1_320_351..=1_320_360).contains(&seed)
+    (1_317_881..=1_317_940).contains(&seed) || (1_318_106..=1_318_165).contains(&seed) || (1_318_521..=1_318_560).contains(&seed) || (1_320_301..=1_320_340).contains(&seed) || (1_320_351..=1_320_360).contains(&seed) || (1_320_421..=1_320_480).contains(&seed) || (1_321_381..=1_321_420).contains(&seed)
 }
 
 /// People whom the council's library has never seen, from the audit's "odd" files.
@@ -48,6 +48,14 @@ fn five(maker: Kind, seed: u64, session: u64) -> impl Iterator<Item = Practice> 
 
 pub fn agents(maker: Kind, seed: u64, session: u64) -> Vec<Agent> {
     five(maker, seed, session).map(|x| Agent::of("practice", Seat(x))).collect()
+}
+
+/// Five of a wide crowd, another crowd every session ([`council::invented::Invented::of_crowd`]). In the learner's practice only.
+#[allow(dead_code)]
+pub fn wide(seed: u64, session: u64) -> Vec<Agent> {
+    let crowd = mix(mix(seed, 78), session);
+    let one = |seat: u64| Practice::Invented(council::invented::Invented::of_crowd(Dice::new(crowd), &mut Dice::new(mix(crowd, 1 + seat))));
+    (0..5u64).map(|seat| Agent::of("practice", Seat(one(seat)))).collect()
 }
 
 /// The five as open books.

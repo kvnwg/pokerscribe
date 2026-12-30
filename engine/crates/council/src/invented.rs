@@ -57,7 +57,22 @@ fn soft(x: f64) -> f64 {
 
 impl Invented {
     pub fn drawn(dice: &mut Dice) -> Invented {
-        let mut u = |low: f64, high: f64| dice.between(low, high);
+        Invented::by(|low, high| dice.between(low, high))
+    }
+
+    /// Somebody of a wide crowd: every number has a middle that `crowd` draws from bounds half as wide again on both sides, and this player is somewhere around it. The same `crowd` for
+    /// everybody of a crowd. Only for practice (`docs/research/runs/council/answers/README.md`).
+    pub fn of_crowd(mut crowd: Dice, dice: &mut Dice) -> Invented {
+        let spread = crowd.between(0.1, 0.8);
+        Invented::by(|low, high| {
+            let half = 0.5 * (high - low);
+            let (least, most) = ((low - half).max(0.25 * low), if high <= 1.0 { (high + half).min(1.0) } else { high + half });
+            let middle = crowd.between(least, most);
+            (middle + spread * (high - low) * (dice.unit() - 0.5)).clamp(least, most)
+        })
+    }
+
+    fn by(mut u: impl FnMut(f64, f64) -> f64) -> Invented {
         let limp = u(0.10, 0.75);
         Invented {
             limp,

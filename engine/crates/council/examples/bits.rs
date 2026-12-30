@@ -26,6 +26,10 @@
 //! `--maker gut`: the blind kind (`engine/crates/gut`). Nobody looks into it, so there is no truth and no crowd: the truth's numbers are those of somebody who
 //! says nothing (1 for everything), and only the difference of two forecasts means something there.
 //!
+//! `--answers cards|table`: nothing is foretold. Every decision of every hand (the first ones too) is written down for the learner for the answers
+//! (`docs/research/runs/council/answers/README.md`, `answers.py` there reads it): the spot, what the player did, what he held; with `table` also 64 hands
+//! that he could have had. `--maker wide`: a new wide crowd every session (`own::wide`), only for this.
+//!
 //! Beside our models it asks: the player itself (the truth), 200 others of the exam's maker, and our own file.
 
 use std::collections::HashMap;
@@ -135,6 +139,7 @@ enum Maker {
     Own(Kind),
     Folk,
     Gut,
+    Wide,
 }
 
 impl Maker {
@@ -144,6 +149,9 @@ impl Maker {
         }
         if name == "gut" {
             return Maker::Gut;
+        }
+        if name == "wide" {
+            return Maker::Wide;
         }
         let own = || own::maker(name).unwrap_or_else(|| panic!("--maker {name}"));
         exam::Kind::named(name).map_or_else(|| Maker::Own(own()), Maker::Exam)
@@ -155,6 +163,7 @@ impl Maker {
             Maker::Own(kind) => own::agents(*kind, seed, session),
             Maker::Folk => folk::table(seed, session).expect("a tuning seed"),
             Maker::Gut => gut::tables::table(seed, session),
+            Maker::Wide => own::wide(seed, session),
         }
     }
 
@@ -163,14 +172,14 @@ impl Maker {
             Maker::Exam(kind) => Open::table(*kind, seed, session).expect("a tuning seed").into_iter().map(|x| Model::Open(Arc::new(Book(x)))).collect(),
             Maker::Own(kind) => own::truth(*kind, seed, session),
             Maker::Folk => folk::persons(seed, session, 5).expect("a tuning seed").iter().map(exactly).collect(),
-            Maker::Gut => (0..5).map(|_| Model::Open(Arc::new(Unknown))).collect(),
+            Maker::Gut | Maker::Wide => (0..5).map(|_| Model::Open(Arc::new(Unknown))).collect(),
         }
     }
 
     fn crowd(&self) -> Vec<Model> {
         match self {
             Maker::Exam(kind) => (0..CROWD).map(|i| Model::Open(Arc::new(Book(Open::drawn(*kind, &mut Rng::new(mix(CROWD_SEED, i))))))).collect(),
-            Maker::Own(_) | Maker::Gut => vec![],
+            Maker::Own(_) | Maker::Gut | Maker::Wide => vec![],
             Maker::Folk => Person::drawn(&Source { net: folks(), count: CROWD as usize }, CROWD_SEED).into_iter().map(|x| Model::Person(Arc::new(x))).collect(),
         }
     }
@@ -366,6 +375,69 @@ fn foretold_by_fitted(models: &[&Model], fitted: &[Vec<Fitted>], (s, ids): &Play
     }
 }
 
+/// Hands that stand for every hand a player could have had, if nobody saw his.
+const COULD: usize = 64;
+
+/// Every decision of a session for the learner for the answers: two tables, before the flop and after it, each decision with 22 numbers and, if `table`, the place, the draw and what an
+/// amateur sees of [`COULD`] hands he could have had, the same ones all through a hand. Cards that anybody saw when the hand was over aren't among them, and ours aren't.
+fn answers(hands: &[Played], us_at: &dyn Fn(&[u32]) -> usize, table: bool) -> [Vec<f32>; 2] {
+    let starts = Starts::get();
+    let mut out = [vec![], vec![]];
+    // From the best starting hand to the worst.
+    let mut sorted: Vec<usize> = (0..HANDS).collect();
+    sorted.sort_by(|&a, &b| starts.place[a].total_cmp(&starts.place[b]));
+    for (n, (s, ids)) in hands.iter().enumerate() {
+        let us = us_at(ids);
+        let shown = s.active_mask().count_ones() >= 2;
+        let up = |seat: usize| shown && !s.is_folded(seat);
+        let seen = (0..s.num_players()).filter(|&p| p != us && up(p)).fold(mask(&s.hole_cards(us)) | mask(s.board()), |all, p| all | mask(&s.hole_cards(p)));
+        let live: Vec<usize> = sorted.iter().copied().filter(|&i| seen & mask(&starts.hands[i]) == 0).collect();
+        let mut could: Vec<Vec<usize>> = vec![vec![]; s.num_players()];
+        let mut turns = vec![0; s.num_players()];
+        let mut at = begun(s);
+        let (mut raiser, mut raises, mut street) = (None, 0, at.street());
+        for m in s.history() {
+            let seat = m.seat as usize;
+            if at.street() != street {
+                (raiser, raises, street) = (None, 0, at.street());
+            }
+            let o = Seen::new(&at, m.action);
+            if seat != us {
+                let (held, who) = (starts.at(s.hole_cards(seat)), ids[seat] as usize - 1);
+                let (f, bb) = (o.facts, o.facts.bb);
+                let others = (0..s.num_players()).filter(|&p| p != seat && !at.is_folded(p)).count();
+                let on = (o.street > 0).then(|| council::cards::OnBoard::new(at.board()));
+                let what = |i: usize| match &on {
+                    None => [1.0 - starts.place[i] as f32, 0.0, 0.0],
+                    Some(b) => [b.place[i], b.draw[i] as f32, b.amateur[i] as f32],
+                };
+                let to = if let Action::RaiseTo(x) = m.action { x as f64 / bb } else { 0.0 };
+                let from_button = (seat + s.num_players() - s.button()) % s.num_players();
+                let row = &mut out[(o.street > 0) as usize];
+                row.extend([n as f32, who as f32, turns[seat] as f32, o.street as f32, o.did as u8 as f32, up(seat) as u8 as f32]);
+                row.extend([f.bet / bb, f.to_call / bb, f.pot / bb, f.most / bb, others as f64, f.can_raise as u8 as f64, raises as f64, at.bets()[seat] as f64 / bb].map(|x| x as f32));
+                row.extend([(raiser == Some(us)) as u8 as f32, from_button as f32, to as f32, o.cell as f32, starts.start[held] as f32]);
+                row.extend(what(held));
+                if table {
+                    if could[seat].is_empty() {
+                        // One of each part of the live hands, from the best to the worst.
+                        let mut rng = Rng::new(mix(mix(n as u64, seat as u64), 78));
+                        let step = live.len() as f64 / COULD as f64;
+                        could[seat] = (0..COULD).map(|k| live[(((k as f64 + rng.below(1000) as f64 / 1000.0) * step) as usize).min(live.len() - 1)]).collect();
+                    }
+                    could[seat].iter().for_each(|&i| row.extend(what(i)));
+                }
+                turns[seat] += 1;
+            }
+            if o.did == Did::Raise {
+                (raiser, raises) = (Some(seat), raises + 1);
+            }
+            at.apply(m.action).expect("a legal move");
+        }
+    }
+    out
+}
+
 fn main() {
     let mut args: HashMap<String, String> = HashMap::new();
     let mut words = std::env::args().skip(1);
@@ -380,7 +452,7 @@ fn main() {
     let maker = Maker::named(&name);
     match maker {
         Maker::Exam(_) | Maker::Gut => assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed"),
-        Maker::Own(..) => assert!(own::seed(tables), "--tables: one of the better reading's or of the page about more kinds"),
+        Maker::Own(..) | Maker::Wide => assert!(own::seed(tables), "--tables: one of the better reading's or of the page about more kinds"),
         Maker::Folk => assert!(folk::Range::Tuning.seeds().contains(&tables), "--tables: a tuning seed of the folk"),
     }
     let file: Arc<dyn File> = match get("file", "").as_str() {
@@ -423,6 +495,20 @@ fn main() {
     let mut played: Vec<(u64, Vec<Played>)> =
         played.into_inner().expect("no thread has died").into_iter().map(|(s, all)| (s, all.into_iter().map(|x| x.expect("every hand")).collect())).collect();
     played.sort_by_key(|x| x.0);
+
+    if let Some(how) = args.get("answers") {
+        let table = match how.as_str() { "table" => true, "cards" => false, x => panic!("--answers {x}: cards or table") };
+        let us_at = |ids: &[u32]| ids.iter().position(|&id| id == 0).expect("we sit somewhere");
+        let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().expect("a thread pool");
+        pool.install(|| played.par_iter().for_each(|(session, hands)| {
+            for (rows, part) in answers(hands, &us_at, table).iter().zip(["before", "after"]) {
+                let bytes: Vec<u8> = rows.iter().flat_map(|x| x.to_le_bytes()).collect();
+                std::fs::write(format!("{out}/{name}-{session}.{part}"), bytes).expect("written");
+            }
+        }));
+        return println!("{name}: {} sessions written down", played.len());
+    }
+    assert!(!matches!(maker, Maker::Wide), "--maker wide is for --answers");
 
     // Foretold.
     let count = number("count", "200") as usize;
