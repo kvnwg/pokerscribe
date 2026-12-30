@@ -1,8 +1,45 @@
 # The same table on the real files: who is the best cheat there, and what do our open councils give him?
 
-**Status, 30 December 2026, 07:55 UTC: the kit is ready and tried, no hand that counts has been played.** $0, 6 free machines, about 50 minutes. Nothing here adopts anything.
+**Status, 30 December 2026, 09:20 UTC: read once. From one B (`trim-rise-0.02`) that isn't told anything, a perfect cheat among four real strong strangers wins +0.4 bb/100 an evening (at most +1.1). From today's bot he wins +1.3 (at most +5.1). So B gives him no more than today's.** B told that it sits alone: +3.6 (at most +10.3); today's told +1.7 (at most +6.8). $0, free machines. The strikes are the real files'; how often ours is open is the lab's. Nothing here adopts anything.
 
 **Like you're five.** In our toy room we sat a cheat down beside four strong players and one robot of ours. It told us nearly everything, but the toy players are not quite the real ones: another cheat was the best one there. So we play the same table once with the real robot and the real strong players, and look at two things only: which cheat is the best, and how much more he wins when our robot plays its tricks.
+
+## The answer (read 09:05 UTC, by the rules below)
+
+40 sessions, from machines 1 to 3; the shares 4 to 6 were given up before anything was read. 14 sessions beside `small`, 26 beside `second`; both count the same. 12,000 deals of strikes and 48,000 at the plain file for each attacker.
+
+**What a perfect cheat takes from one of ours, bb/100;** in brackets the bound.
+
+| | Today's | A | **B** |
+| --- | ---: | ---: | ---: |
+| **Not told, an evening** | +1.3 (+5.1) | +1.1 (+1.9) | **+0.4 (+1.1)** |
+| Not told, a new name every 17 hands | +0.7 (+2.9) | +1.6 (+2.8) | +0.6 (+1.6) |
+| **Told that it sits alone, an evening** | +1.7 (+6.8) | +9.9 (+17.5) | **+3.6 (+10.3)** |
+| Told, a new name every 17 hands | +0.7 (+2.9) | +4.2 (+7.4) | +1.5 (+4.3) |
+
+**Who is best at our plain file** (big blinds a hand): `trap-all` +0.894 ± 0.054, `trap6` 0.385 ± 0.052 behind, `fcpa6` 0.411 ± 0.049 behind.
+
+**What each wins more from an open council than from the plain file** (big blinds a hand):
+
+| | Today's | A | B | B less today's |
+| --- | ---: | ---: | ---: | ---: |
+| **`trap-all`** | +0.018 ± 0.027 | +0.101 ± 0.040 | +0.036 ± 0.035 | +0.019 ± 0.030 |
+| `trap6` | +0.076 ± 0.014 | +0.165 ± 0.025 | +0.106 ± 0.023 | +0.029 ± 0.021 |
+| `fcpa6` | +0.034 ± 0.013 | +0.086 ± 0.026 | +0.043 ± 0.023 | +0.009 ± 0.021 |
+
+1. **B untold is "no more than today's" by rule 4,** in the middle and in the bound, and so is A.
+2. **`trap6`'s 0.106 a hand from B is real, and it doesn't count.** It is the lab's figure again (0.107), but at this table `trap6` is 0.385 behind the best one, so whoever plays him to collect it loses more than he collects. By rule 2 the borrowed order holds, and the gap is larger than the borrowed one (0.24 ± 0.15).
+3. **An open hand of B isn't shown to cost more than one of today's** (all three differences are within two errors). One of A does: +0.084 ± 0.033 to `trap-all`, +0.089 ± 0.023 to `trap6`.
+4. **B told** gives more than B untold, as in the lab, and its middle is about 2 above today's told. The bound of +10.3 is mostly the error of one figure (0.036 ± 0.035), so what the word costs with a perfect cheat at the table is known only as "between nothing and about 10".
+5. **None of the lab's strikes was wrong by two errors** (rule 5). `trap-all` gets less than in the lab from all three forms, 1.5 to 1.9 errors each time.
+
+**What this doesn't know:**
+
+- **How often ours is open comes from the lab's evenings:** B in 10.5% of the hands, today's in 72%. What fills the account is what the cheat gives away, and `trap-all` was booked 0.097 ± 0.014 a hand here and 0.125 ± 0.012 in the lab, so the lab isn't too kind to us there. Looked at after the reading: if he gave five times as much, B would be open in 33% of the hands and cost +1.2.
+- **`second` alone is worse than both together.** There every open hand of B gives `trap-all` +0.103 ± 0.039 and of today's +0.073 ± 0.025, beside `small` nothing. With the same shares of open hands that is about +1 an evening from B untold and +5 from today's, and about +10 from B told. My own sum, not one of the rules.
+- Three attackers and one perfect cheat, who has our file. Nobody has the file.
+
+The reader's output: `reading.txt`; the rows: `rows/`.
 
 ## The question
 

@@ -13883,6 +13883,8 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 
 `runs/council/alone/among_strangers/README.md`. Lab files, 16 sessions of strikes and 40 evenings a stranger. A cheat's best evening on paper, bb/100, first at the lab table as it is, then with the real file's gap between the attackers: today's +0.8 and +6.1, A +0.7 and +2.0, B +0.3 and +1.2. If ours is told that it sits alone: today's +2.2 and +8.2, A +14.7 and +18.5, B +6.6 and +11.3. An open hand of A or B costs more than today's (A +0.139 ± 0.027, B +0.056 ± 0.018 a hand to `trap6`), but untold they are open in 7% of the hands and today's in 45%. By the rule as written neither form is shown to be no worse than today's (upper bounds a hair higher), and the lab table differs from the real one in who the best attacker is. Adopts nothing.
 
+**On the real files** (`real/README.md` there, free machines, 40 sessions, read once at 09:05 UTC): `trap-all` is the best attacker at the plain file, `trap6` 0.385 ± 0.052 and `fcpa6` 0.411 ± 0.049 a hand behind. The cheat's evening, middle and bound: untold today's +1.3 (+5.1), A +1.1 (+1.9), B +0.4 (+1.1), so neither gives him more than today's; told +1.7 (+6.8), +9.9 (+17.5), +3.6 (+10.3). How often ours is open is still the lab's figure. Adopts nothing.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
