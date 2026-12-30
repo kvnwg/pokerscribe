@@ -71,5 +71,6 @@ By seat the knower finds 1.1 to 1.8 everywhere, most in the big blind; there is 
 | Another first raise | +0.4 ± 0.0 | -1.0 ± 0.1 | 0.0 ± 0.0 |
 | All in | +0.3 ± 0.2 | -1.1 ± 0.3 | -0.3 ± 0.1 |
 
-- **The one thing that both strangers' ideas share is a bigger re-raise** (instead of a smaller one: `own` +2.4, `adviser 1` +1.9; at A's table alone 3.6 and 3.0). Our own file's idea has only +0.2 of it. It smells of a hole that the lab strangers share: their files know one or two re-raise sizes and read a bigger one as if it were one of those, so they call too much. That isn't shown yet.
+- **The ruler (20:13 UTC): five of ours leave our file +0.8 ± 0.3 before the flop** (at most +2.8): +0.0 where nobody has raised, +0.1 ± 0.1 facing a raise, +0.4 ± 0.2 and +0.3 ± 0.2 facing a second and a third. So against itself the lab file is nearly smooth there, and the +9.0 at the strangers' tables is what is special about them.
+- **The one thing that both strangers' ideas share is a bigger re-raise** (instead of a smaller one: `own` +2.4, `adviser 1` +1.9; at A's table alone 3.6 and 3.0), and that is a hole in how they read sizes. At A's table 4.7 of the knower's gain come from re-raises of 5.5 to 8 times the raise, and A's tree only has 3 times and all in; at B's it is mostly plain re-raises of 3 times (+2.4), and there nobody else agrees (+0.1 and -0.3). Our own file's idea has only +0.2 of the bigger re-raise.
 - So far: before the flop our file has no plain mistake that shows without knowing the strangers.
