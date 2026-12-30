@@ -8,6 +8,31 @@ Bots that play from a book have a blind spot: they have no page for a bet of one
 
 **It is not strength.** A bot that thinks for itself, as the best ones do, has no such hole. What this wins at players with a book stands on a line of its own and is never added to a figure for strength.
 
+## The answer: YES (30 December, 14:43 UTC, read once, by the rule below)
+
+Six free machines, 588 evenings of 300 hands and 10,500 played against somebody who folds on purpose. bb/100 that our bot of today wins more with the word than without it, ± one standard error:
+
+| Five of | Council | Plain file beside it | Evenings |
+| --- | --- | --- | --- |
+| **the outside bot** | **+8.6 ± 0.5** | +8.5 ± 0.4 | 152 |
+| `small` | +10.1 ± 1.3 | +9.7 ± 1.1 | 32 |
+| `second` | +10.3 ± 1.2 | +11.0 ± 1.6 | 20 |
+| `big-tree` as it was, with the hole | +11.9 ± 1.3 | +11.9 ± 1.3 | 32 |
+| **our own, mended** | **-0.2 ± 0.1** | -0.2 ± 0.1 | 48 |
+| **the folk** | **+2.3 ± 1.0** | +1.1 ± 0.3 | 120 |
+| `formula` | +9.4 ± 3.2 | +10.9 ± 1.4 | 20 |
+| `learned` | +2.5 ± 2.2 | +3.5 ± 0.6 | 32 |
+| `amateur` | +5.1 ± 4.6 | +1.4 ± 0.8 | 24 |
+| two weak ones, three strangers | +6.6 ± 0.9 | +7.7 ± 1.0 | 24 |
+| *with its head:* the outside bot | +8.1 ± 0.9 | +10.0 ± 0.6 | 64 |
+| *with its head:* our own | -1.4 ± 0.8 | -0.4 ± 0.2 | 20 |
+
+One who folds three times on purpose among four of ours: with any hand, and then a raise by the pot, he loses 6.6 ± 0.3 more than without the word; with bad hands alone he wins 0.2 ± 0.1 more, whether he then raises by the least or plays as always.
+
+All five rules hold. It adopts nothing: it is worth a question in the next exam. And **it is not strength**: these are players with a book. One who thinks has no such hole, and our own mended file shows what the word brings there, nothing.
+
+**One thing isn't right yet, the head after a question.** Among our own the whole bot loses 1.4 ± 0.8 with the word, and in the lab it lost 2.9 ± 1.1, where the council and the plain file lose 0.2 to 0.4. The rule allows it (it isn't clearly more than 1), but the cause is known and it is a fault of the build. After its own one-blind bet the searcher found that bet in none of its solves, so it left the rest of the street to the file, and on the next street it took its own hands for those before the bet. The mend is a word of the searcher's, `over:tiny=check&...`: such a bet was made with the hands that it checks. It came after the kit, so nothing above has it. In the lab the whole bot with it is at +0.2 ± 1.4 among our own (12 evenings, before -2.9 ± 1.1 in 16); what is lost after a raise went from -2.5 ± 0.9 to +0.6 ± 1.1. The next kit measures it.
+
 ## What is built
 
 A word above the whole bot, off unless named: `ask:on:` before any of its names (`ask:on:both:...`, `ask:on:council:...`). Without it nothing changes, because it isn't there; with an empty purse (`ask:purse=0:`) the bot underneath plays move for move as alone (a test). The program is `engine/crates/search/src/ask.rs`, the tests `engine/crates/search/tests/ask.rs`.
@@ -33,11 +58,12 @@ The two lab files are small ones of our own, trained apart. bb/100 more than wit
 | Five of | Plain file | Council | Whole bot with its head |
 | --- | --- | --- | --- |
 | a file with the hole | +10.3 ± 0.4 | +9.4 ± 2.5 | +8.0 ± 2.2 |
-| our own, mended | -0.4 ± 0.04 | -0.6 ± 0.1 | still playing |
+| our own, mended | -0.4 ± 0.04 | -0.6 ± 0.1 | -2.9 ± 1.1 (above: why) |
 | `formula` | +9.6 ± 0.8 | +7.6 ± 3.3 | |
 | `learned` | +5.5 ± 0.5 | | |
 | `amateur` | +1.0 ± 0.5 | | |
-| the folk (1,317,841) | +1.0 ± 0.4 | | |
+| the folk (1,317,841) | +1.0 ± 0.4 | +2.5 ± 2.5 | |
+| an attacker who looks for the best answer in each hand, without a memory (`fcpa6`, `trap6`) | +5.1 ± 0.9, +2.6 ± 0.9 | | |
 | two `formula` among three with the hole | +9.1 ± 1.1 | | |
 | two `learned` among three with the hole | +7.3 ± 0.7 | | |
 | two `amateur` among three with the hole | +4.8 ± 0.7 | | |
@@ -46,6 +72,8 @@ The two lab files are small ones of our own, trained apart. bb/100 more than wit
 **Asking everybody all the time**, split by where he stands (late streets, one player, seven blinds or more): before he has acted it wins 7.7 ± 0.5 bb/100 from a file with the hole and costs 0.7 ± 0.05 at our own; after he has checked it wins 4.4 ± 0.5 and costs 1.8 ± 0.2. The word gets 10.3 of these 12.1 and pays 0.4 of the 2.5.
 
 **Somebody who folds on purpose**, played for real over whole evenings, because there he remembers what we did (`exam/examples/asks.rs`, `exam/src/bait.rs`). What our plain file wins more with the word:
+
+The same again on other cards (seed 1,321,295) agreed: +49.3, +47.4 and +50.3 for the first row, -1.6 ± 0.5 for the dearest.
 
 | Who | What we win more |
 | --- | --- |
