@@ -20,11 +20,12 @@ def book(path):
         if line[0] == "H":
             head, *rest = line.strip().split(";")
             _, arm, session, hand = head.split(",")
-            who = {}
-            for x in rest:
+            now, who = None, {}
+            for x in rest if arm == "1" else []:
                 p, _, _, _, _, doors, _, _, *bits = x.split(",")
                 who[int(p)] = (doors[2] == "1", doors[3] == "1", float(bits[0]) if bits else 0.0)
-            now = out[int(session)].setdefault(int(hand), (who, [])) if arm == "1" else None
+            if arm == "1":
+                now = out[int(session)].setdefault(int(hand), (who, []))
         elif now:
             _, street, pot, bet, ours, ids = line.strip().split(",")
             now[1].append((int(street), round(float(pot) * 100), round(float(bet) * 100), round(float(ours) * 100), {int(c) for c in ids}))
@@ -100,7 +101,7 @@ def main(folders, played=None):
         lost = {k: [a - b for a, b in zip(gain[k], by[k])] for k in kinds}
         part = lambda a, b: f"{a[0] / b[0]:.0%}"
         print(f"{line[0]} + {line[1]:g} | " + ", ".join(say(figure({k: by[k]})) for k in kinds) + f" | {say(exam(by))} | {say(figure(by))} | {part(exam(by), exam(gain))}, "
-              + (part(figure({'folk': by['folk']}), figure({'folk': gain['folk']})) if "folk" in kinds else "-") + f", {part(figure(by), figure(gain))} | " + ", ".join(f"{k} {n[k][0] / max(n[k][1], 1):.0%}" for k in kinds) + f" | it costs {say(figure(lost))}, the exam's three {say(exam(lost))}")
+              + (part(figure({'folk': by['folk']}), figure({'folk': gain['folk']})) if "folk" in kinds else "-") + f", {part(figure(by), figure(gain))} | " + ", ".join(f"{k} {n[k][0] / max(n[k][1], 1):.0%}" for k in kinds) + f" | it costs {say(figure(lost))}, the exam's three {say(exam(lost))}" + (f", folk {say(figure({'folk': lost['folk']}))}" if "folk" in kinds else ""))
     for word, x in checks.items():
         print(f"played, {word}, {len(x)} sessions: read off {mean(a for a, _ in x):+.3f}, played {mean(b for _, b in x):+.3f}, the widest gap in a session {max(abs(a - b) for a, b in x):.3f}")
 

@@ -1,6 +1,6 @@
 # The upper line: a told council that shuts to whoever is too unlike us
 
-**Status, 30 December 2026, 16:21 UTC: `fits=FREE:RATE` is ready (engine of commit bf8ccc99b; nothing in it has changed since), the line 10 + 0.3 by the table below; what each line keeps for our side is being played.** $0. Nothing is adopted here; the owner decides.
+**Status, 30 December 2026, 16:21 UTC: `fits=FREE:RATE` is ready (engine of commit bf8ccc99b; nothing in it has changed since), the line 10 + 0.3: by the rule for our side it is the one that sits, if the attackers leave it standing.** $0. Nothing is adopted here; the owner decides.
 
 `upper=` stays in the engine, but no line of it is played any more: the other session (`claude/bold-safety-1`) found that a quiet striker stays under every one. Its 240 mixed sessions were stopped at 16:12 UTC, 7 of 20 tables played, and **nobody has read them**.
 
@@ -64,6 +64,26 @@ The manager's, of 16:14 UTC. One run gives all lines, because our side doesn't a
 - `formula`, 12 sessions: the same to the last bit (nobody is over the line there).
 - `folk`, 12 sessions: up to the first hand before which the notes differ, every move and every price is the same (none of the 12 sessions differs; 362 moves at the two tables together). After it the two evenings take different paths: a hand that we play another way is answered another way, so the notes on that player are others, and so are later moves. Over the whole evening the reading is 3.2 ± 5.0 bb/100 above the played line, with single evenings up to 36 apart: a few big hands on different paths.
 - So the reading compares the lines with each other on one path, which is the sharper way to do that. What it says about one line against B carries that noise of the paths besides its own error. The rule stays as it is written. Whatever line it names is then really played at the same tables, and both figures are shown.
+
+### The answer, 16:46 UTC: no line meets both bars, so by the rule it is 10 + 0.3, if the attackers leave it standing
+
+All 16 tables were whole at 16:45 UTC: 192 sessions, 48 a kind. bb/100 over B untold on the same cards, read off as above.
+
+| The told door is shut above | the exam's three | `folk` | all four | Kept: the exam's three, `folk` | Open hands kept: `formula`, `amateur`, `learned`, `folk` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| nothing | +14.2 ± 2.0 | +14.8 ± 4.7 | +14.4 ± 1.9 | | |
+| **10 + 0.3** | +14.2 ± 2.0 | +9.8 ± 3.7 | +13.1 ± 1.8 | 100%, **66%** | 100%, 100%, 100%, 83% |
+| 10 + 0.2 | +14.1 ± 2.0 | +8.5 ± 3.7 | +12.7 ± 1.8 | 99%, 57% | 99%, 98%, 99%, 72% |
+| 10 + 0.15 | +14.1 ± 1.9 | +7.5 ± 3.8 | +12.4 ± 1.7 | 99%, 51% | 98%, 95%, 96%, 65% |
+| 10 + 0.1 | +14.1 ± 1.9 | +4.8 ± 3.4 | +11.8 ± 1.6 | 99%, 32% | 96%, 86%, 88%, 56% |
+| 6 + 0.1, to look at | +13.1 ± 1.8 | +4.2 ± 3.4 | +10.8 ± 1.6 | 92%, 28% | 93%, 78%, 82%, 49% |
+
+- **At the exam's three kinds even the tightest line costs nothing that can be seen:** 10 + 0.1 costs 0.1 ± 0.6 there, 10 + 0.3 nothing at all.
+- **All of the price is paid at `folk`, the tables made of single real people:** 10.0 ± 3.9 at 10 + 0.1, 7.3 ± 3.5 at 0.15, 6.3 ± 3.4 at 0.2, 5.0 ± 2.9 at 0.3. The hands shut there are the dear ones: 10 + 0.3 shuts 17% of the open hands and loses a third of the gain. The people whom our kinds explain worst are the ones who give most.
+- **By the rule** every line passes the first bar (85%), none the second (70% at `folk`). So it is the loosest that the attackers leave standing, 10 + 0.3 first. It misses the second bar by 4 points, far less than the error of these shares, so the rule's fallback decides here and not a clear difference.
+- Every line keeps the form well over B in all four kinds together.
+- Not covered: `gut` wasn't played here (by the table further up 10 + 0.3 shuts it out in a third of its hands); the fifth plan (`plans=file`) was off; and the paths' noise of the check above comes on top of these errors when a line is held against B.
+- 10 + 0.3 is being really played at the same 16 tables since 16:46 UTC, `folk` first.
 
 ## The rule, before any hand of it was counted
 
