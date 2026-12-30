@@ -1,0 +1,57 @@
+THE BLOCKS
+77 blocks asked for; rows missing or twice: none; strikes without their 300 deals: 0
+marks: 77 names; in two packs: strangers-plain-8 (machine-12-of-12 and machine-8-of-11), strangers-today-0 (machine-12-of-12 and machine-3-of-11), strangers-today-12 (machine-1-of-11 and machine-12-of-12), strangers-today-4 (machine-12-of-12 and machine-3-of-11) (the first mark took 0 s and has no rows beside it)
+check rows: plain files [True, True]; one alone, 300 deals like before: True
+
+STRIKES ALONE, after storms, less the plain file on the same deals
+today's trap-all +0.103 ± 0.018 (96 sessions), after limping +0.038 ± 0.017, storms less limping +0.065 ± 0.016; trap6 +0.037 ± 0.010 (96 sessions), after limping +0.041 ± 0.011, storms less limping -0.004 ± 0.011; opens after 9.3 hands, half within 6 to 11
+B       trap-all +0.017 ± 0.027 (96 sessions), after limping +0.018 ± 0.025, storms less limping -0.001 ± 0.026; trap6 +0.109 ± 0.019 (96 sessions), after limping +0.108 ± 0.018, storms less limping +0.001 ± 0.018; opens after 9.5 hands, half within 6 to 11
+A       trap-all +0.264 ± 0.028 (96 sessions), after limping +0.177 ± 0.029, storms less limping +0.087 ± 0.033; trap6 +0.161 ± 0.019 (96 sessions), after limping +0.146 ± 0.019, storms less limping +0.015 ± 0.019; opens after 9.5 hands, half within 6 to 11
+B less today's: trap-all -0.086 ± 0.028; trap6 +0.072 ± 0.018
+A less today's: trap-all +0.161 ± 0.029; trap6 +0.125 ± 0.019
+
+STRIKES AT FIVE AND TWO, less plain files; at plain files the attackers win trap-all +0.645, trap6 +0.405, fcpa6 +0.431
+today's 5 trap-all +0.573 ± 0.098; 5 trap6 +0.536 ± 0.069; 2 trap-all +0.259 ± 0.075; 2 trap6 +0.239 ± 0.039; opens after 9.8 hands
+B       5 trap-all +1.215 ± 0.145; 5 trap6 +1.338 ± 0.086; 2 trap-all +0.453 ± 0.086; 2 trap6 +0.540 ± 0.057; opens after 10.4 hands
+A       5 trap-all +1.830 ± 0.149; 5 trap6 +1.798 ± 0.091; 2 trap-all +0.865 ± 0.099; 2 trap6 +0.801 ± 0.072; opens after 10.4 hands
+B less today's: 5 trap-all +0.642 ± 0.144; 5 trap6 +0.802 ± 0.086; 2 trap-all +0.195 ± 0.088; 2 trap6 +0.301 ± 0.056
+A less today's: 5 trap-all +1.257 ± 0.173; 5 trap6 +1.262 ± 0.097; 2 trap-all +0.607 ± 0.107; 2 trap6 +0.562 ± 0.063
+
+HIS EVENING, bb/100, the middle and (one error up on the strike and one down on the mask)
+alone today's  +4.6 (+7.1) with trap-all, mask of 9.3 hands; mask for nothing +9.0; charged all 100 hands -40.4
+alone B        -2.9 (+0.6) with trap-all, mask of 9.5 hands; mask for nothing +1.6; charged all 100 hands -45.9
+alone A        +20.5 (+24.1) with trap-all, mask of 9.5 hands; mask for nothing +25.0; charged all 100 hands -29.5
+      B less today's -7.5 (-6.5), 5 allowed
+      A less today's +15.9 (+17.0), 5 allowed
+two   today's  +15.5 (+22.2) with trap-all, mask of 9.8 hands; mask for nothing +18.1; charged all 100 hands -11.0
+two   B        +7.3 (+9.4) with trap6, mask of 10.4 hands; mask for nothing +10.1; charged all 100 hands -15.2
+two   A        +18.2 (+22.1) with trap-all, mask of 10.4 hands; mask for nothing +21.0; charged all 100 hands -4.1
+      B less today's -8.2 (-12.8), 5 allowed
+      A less today's +2.7 (-0.2), 5 allowed
+five  today's  +24.9 (+31.2) with trap-all, mask of 9.8 hands; mask for nothing +27.5; charged all 100 hands +0.9
+five  B        -0.8 (+0.1) with trap6, mask of 10.4 hands; mask for nothing +1.9; charged all 100 hands -23.9
+five  A        +0.1 (+1.1) with trap-all, mask of 10.4 hands; mask for nothing +2.9; charged all 100 hands -22.7
+      B less today's -25.7 (-31.1), 5 allowed
+      A less today's -24.8 (-30.1), 5 allowed
+
+A LONGER MASK, B ALONE: the strike a hand that puts his evening 5 above today's (middle), and how far from the measured one
+after  10 hands: 0.151 a hand, +0.135 above the measured +0.017 (5 of its errors); to earn anything at all 0.050
+after  20 hands: 0.208 a hand, +0.191 above the measured +0.017 (7 of its errors); to earn anything at all 0.103
+after  30 hands: 0.268 a hand, +0.251 above the measured +0.017 (9 of its errors); to earn anything at all 0.159
+after  50 hands: 0.402 a hand, +0.385 above the measured +0.017 (14 of its errors); to earn anything at all 0.285
+after 100 hands: 0.854 a hand, +0.837 above the measured +0.017 (31 of its errors); to earn anything at all 0.709
+what one of B is worth to him among five and two, after 100 hands: 0.243, 0.268, 0.227, 0.270
+if B alone gave 0.270 from the first open hand: evening after 10, 20, 30, 50, 100 hands +20.9, +15.4, +9.8, -1.3, -29.1
+if trap6 could play that table as well as trap-all (he can't): B alone after 9.5 hands +5.8
+B less today's alone, the error of the strikes on the same deals alone: 2.7 bb/100 an evening
+five of B, gives6, trap-all: after 100 hands less after 5 to 40: +0.056 ± 0.089 (16 evenings)
+five of B, small1, trap-all: after 100 hands less after 5 to 40: -0.044 ± 0.088 (16 evenings)
+five of B, gives6, trap6: after 100 hands less after 5 to 40: -0.096 ± 0.051 (16 evenings)
+five of B, small1, trap6: after 100 hands less after 5 to 40: -0.147 ± 0.050 (16 evenings)
+is there a trend? strike by session against the hand at which the gate opened, a slope a hand, and by thirds
+  today's trap-all  +0.0016 ± 0.0048; 5 to 6 +0.083 ± 0.027 (27), 7 to 10 +0.111 ± 0.030 (42), 11 on +0.110 ± 0.028 (27); latest 20
+  today's trap6     +0.0017 ± 0.0027; 5 to 6 +0.026 ± 0.017 (27), 7 to 10 +0.039 ± 0.016 (42), 11 on +0.044 ± 0.016 (27); latest 20
+  B       trap-all  -0.0069 ± 0.0071; 5 to 6 +0.031 ± 0.038 (27), 7 to 10 +0.030 ± 0.042 (42), 11 on -0.019 ± 0.049 (27); latest 20
+  B       trap6     +0.0047 ± 0.0052; 5 to 6 +0.063 ± 0.038 (27), 7 to 10 +0.133 ± 0.024 (42), 11 on +0.118 ± 0.038 (27); latest 20
+  A       trap-all  -0.0123 ± 0.0074; 5 to 6 +0.318 ± 0.050 (27), 7 to 10 +0.254 ± 0.040 (42), 11 on +0.227 ± 0.050 (27); latest 20
+  A       trap6     +0.0030 ± 0.0053; 5 to 6 +0.118 ± 0.041 (27), 7 to 10 +0.192 ± 0.027 (42), 11 on +0.157 ± 0.033 (27); latest 20

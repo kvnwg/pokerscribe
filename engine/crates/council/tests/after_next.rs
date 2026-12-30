@@ -23,7 +23,7 @@ fn the_versions_after_the_next() {
     // (`docs/research/runs/council/alone/README.md`). An exam still refuses them: `NOT_IN_AN_EXAM` in `tools/exam/make_config.py`.
     let words = format!("{v1b}&kinds=GTDRP&pull=1:1:0.03");
     let (x2, rest) = Trial::split(&words).expect("a trial");
-    assert_eq!(x2, Trial { pull: Some(Pull { before: 1.0, after: 1.0, floor: 0.03 }), ..trial });
+    assert_eq!(x2, Trial { pull: Some(Pull { before: 1.0, after: 1.0, floor: 0.03, tilt: 0.0, start: 0.0 }), ..trial });
     assert_eq!(rest, "salt=1&home=seat&pays=0.15&credit=7.5&kinds=GTDRP");
     let text = format!("file?{words}");
     let named = Named::parse(&text).expect("a name");

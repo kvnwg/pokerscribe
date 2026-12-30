@@ -1,0 +1,52 @@
+9 rounds, 36 sessions a table; bb/100 more than the plain file. exam: the mean of formula, amateur, learned
+1 A, `lent`                           +41.6 ±  3.4 | formula  +67.1 ±  6.2 | amateur  +11.5 ±  6.0 | learned  +46.3 ±  5.7 | folk  +34.5 ±  7.4
+    in chips                          +40.9 ±  5.6 | formula  +69.7 ±  7.7 | amateur  +10.6 ±  9.9 | learned  +42.3 ± 11.1 | folk  +42.4 ± 16.1
+2 open, no purse                      +56.3 ±  4.6 | formula  +75.2 ±  9.1 | amateur  +24.1 ±  7.5 | learned  +69.5 ±  7.5 | folk  +37.3 ±  7.3
+    in chips                          +51.2 ±  6.5 | formula  +72.2 ± 10.7 | amateur  +26.4 ± 10.4 | learned  +55.0 ± 12.4 | folk  +40.5 ± 15.4
+3 no caution                         +105.3 ±  6.2 | formula +165.2 ± 12.8 | amateur  +46.9 ± 10.4 | learned +103.8 ±  8.5 | folk   +3.3 ± 13.9
+    in chips                          +96.0 ±  8.3 | formula +163.1 ± 14.9 | amateur  +44.5 ± 14.1 | learned  +80.4 ± 14.3 | folk   +9.9 ± 23.7
+4 the right kind                     +107.0 ±  9.4 | formula +163.0 ± 21.1 | amateur  +65.2 ± 15.3 | learned  +92.6 ± 10.9 | folk  -38.3 ± 13.1
+    in chips                          +95.8 ± 11.5 | formula +144.4 ± 22.0 | amateur  +58.9 ± 18.3 | learned  +84.0 ± 19.1 | folk   -5.8 ± 23.3
+5 watched 2,000 hands                +109.7 ±  9.4 | formula +170.8 ± 20.9 | amateur  +61.6 ± 15.1 | learned  +96.7 ± 11.7 | folk  -25.3 ± 16.2
+    in chips                         +101.6 ± 11.5 | formula +151.1 ± 23.2 | amateur  +58.2 ± 16.5 | learned  +95.5 ± 19.7 | folk   -6.2 ± 20.8
+6 the truth                          +248.3 ±  9.6 | formula +452.7 ± 22.0 | amateur +181.7 ± 14.3 | learned +110.5 ± 11.8 | folk  +38.7 ± 13.8
+    in chips                         +250.3 ± 11.9 | formula +461.0 ± 24.7 | amateur +189.4 ± 17.4 | learned +100.4 ± 19.1 | folk  +39.7 ± 22.2
+B, `trim`                             +34.0 ±  3.6 | formula  +44.1 ±  6.0 | amateur  +24.8 ±  7.6 | learned  +33.0 ±  5.2 | folk  +33.8 ±  7.0
+    in chips                          +34.1 ±  5.0 | formula  +44.6 ±  7.6 | amateur  +24.8 ±  9.7 | learned  +32.8 ±  8.6 | folk  +35.3 ± 14.3
+A without its purse                   +47.2 ±  4.3 | formula  +66.5 ±  7.4 | amateur  +20.4 ±  9.2 | learned  +54.8 ±  5.4 | folk  +42.1 ±  9.1
+    in chips                          +46.9 ±  6.2 | formula  +70.4 ±  9.4 | amateur  +24.0 ±  9.7 | learned  +46.4 ± 12.9 | folk  +43.5 ± 14.0
+four kinds, watched 2,000            +121.7 ±  7.9 | formula +198.7 ± 17.8 | amateur  +61.7 ± 12.8 | learned +104.7 ±  9.3 | folk  +26.1 ± 13.9
+    in chips                         +123.7 ±  8.8 | formula +209.0 ± 18.0 | amateur  +60.1 ± 14.2 | learned +101.9 ± 12.8 | folk  +27.9 ± 18.1
+the right maker's people             +215.9 ±  9.5 | formula +407.0 ± 22.8 | amateur +130.1 ± 13.8 | learned +110.6 ± 10.0
+    in chips                         +219.8 ± 11.3 | formula +423.3 ± 25.4 | amateur +125.6 ± 14.9 | learned +110.5 ± 16.6
+the truth with our caution           +148.1 ±  5.2 | formula +220.3 ± 10.1 | amateur +121.0 ±  9.1 | learned +102.9 ±  7.7 | folk  +49.3 ±  8.0
+    in chips                         +150.1 ±  8.1 | formula +233.0 ± 13.8 | amateur +127.9 ± 13.2 | learned  +89.5 ± 15.1 | folk  +50.1 ± 13.7
+
+the steps, session by session
+to 1: what we have                    +41.6 ±  3.4 | formula  +67.1 ±  6.2 | amateur  +11.5 ±  6.0 | learned  +46.3 ±  5.7 | folk  +34.5 ±  7.4
+    in chips                          +40.9 ±  5.6 | formula  +69.7 ±  7.7 | amateur  +10.6 ±  9.9 | learned  +42.3 ± 11.1 | folk  +42.4 ± 16.1
+to 2: waiting and paying              +14.7 ±  4.2 | formula   +8.1 ±  7.0 | amateur  +12.6 ±  7.7 | learned  +23.2 ±  6.8 | folk   +2.8 ±  6.9
+    in chips                          +10.3 ±  5.8 | formula   +2.5 ±  8.2 | amateur  +15.8 ± 10.2 | learned  +12.7 ± 11.5 | folk   -1.9 ± 11.2
+to 3: caution                         +49.0 ±  6.9 | formula  +90.0 ± 14.1 | amateur  +22.7 ± 12.5 | learned  +34.3 ±  8.9 | folk  -34.1 ± 12.1
+    in chips                          +44.8 ±  8.8 | formula  +90.9 ± 16.2 | amateur  +18.1 ± 14.1 | learned  +25.4 ± 15.2 | folk  -30.7 ± 18.3
+to 4: the average over the kinds       +1.7 ±  9.4 | formula   -2.1 ± 19.3 | amateur  +18.3 ± 17.3 | learned  -11.2 ± 10.8 | folk  -41.5 ± 16.3
+    in chips                           -0.3 ± 12.2 | formula  -18.7 ± 24.5 | amateur  +14.4 ± 20.8 | learned   +3.6 ± 17.3 | folk  -15.6 ± 23.8
+to 5: learning in one evening          +2.8 ±  9.2 | formula   +7.8 ± 19.6 | amateur   -3.6 ± 15.7 | learned   +4.1 ± 11.6 | folk  +13.0 ± 15.0
+    in chips                           +5.8 ±  9.9 | formula   +6.7 ± 19.2 | amateur   -0.7 ± 16.9 | learned  +11.5 ± 14.9 | folk   -0.4 ± 16.0
+to 6: what our kinds can't say       +138.6 ± 11.0 | formula +281.9 ± 23.7 | amateur +120.1 ± 17.8 | learned  +13.8 ± 14.2 | folk  +64.0 ± 19.5
+    in chips                         +148.7 ± 12.9 | formula +309.9 ± 26.2 | amateur +131.2 ± 17.0 | learned   +4.9 ± 22.6 | folk  +45.9 ± 23.2
+
+beside it
+waiting (gate against open)            +9.0 ±  4.1 | formula   +8.6 ±  6.3 | amateur   +3.7 ±  8.6 | learned  +14.7 ±  6.0 | folk   -4.8 ±  7.2
+paying (purse against none)            +5.6 ±  3.3 | formula   -0.5 ±  4.5 | amateur   +8.9 ±  7.4 | learned   +8.5 ±  4.8 | folk   +7.6 ±  5.2
+four kinds: 2,000 hands watched       +16.4 ±  7.4 | formula  +33.5 ± 15.8 | amateur  +14.9 ± 10.4 | learned   +0.9 ± 11.7 | folk  +22.8 ± 15.8
+maker: the right kind to the maker   +108.9 ± 10.3 | formula +244.0 ± 23.7 | amateur  +64.9 ± 15.8 | learned  +18.0 ± 12.1
+the truth: the person, not the maker    +32.4 ±  9.3 | formula  +45.7 ± 20.4 | amateur  +51.7 ± 16.3 | learned   -0.1 ±  9.8
+caution on the truth                 +100.2 ±  8.1 | formula +232.4 ± 16.8 | amateur  +60.7 ± 13.7 | learned   +7.6 ± 11.1 | folk  -10.5 ± 12.6
+A less B                               +7.6 ±  3.4 | formula  +23.0 ±  6.5 | amateur  -13.4 ±  6.3 | learned  +13.3 ±  4.4 | folk   +0.7 ±  6.0
+
+the order, exam: what our kinds can't say > caution > waiting and paying > learning in one evening > the average over the kinds
+  the first less the second:  +89.6 ± 12.9
+
+the order, folk: what our kinds can't say > learning in one evening > waiting and paying > caution > the average over the kinds
+  the first less the second:  +51.1 ± 31.1

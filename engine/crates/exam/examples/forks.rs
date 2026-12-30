@@ -127,13 +127,13 @@ fn main() -> Result<(), String> {
     };
     let chairs = number("--chairs", 6.0)? as usize;
     let filled = |name: &str, strategy: Shared| -> Result<Shared, String> {
-        Ok(match search::chairs::chairs_of(name)?.filter(|&c| c > chairs) {
+        Ok(match search::chairs::chairs_of(name)?.filter(|made_for| made_for.chairs(chairs) > chairs) {
             Some(made_for) => Arc::new(search::chairs::Filled::new(name, strategy, made_for)),
             None => strategy,
         })
     };
     let with_ante = |name: &str| -> Result<(Shared, Chips), String> {
-        if name.starts_with(search::over::PREFIX) {
+        if name.starts_with(search::over::PREFIX) && search::shelf::under(name).is_none() {
             let (searcher, ante) = over(name)?;
             // The other names get their empty chairs filled where they are opened.
             return Ok((filled(name, searcher)?, ante));

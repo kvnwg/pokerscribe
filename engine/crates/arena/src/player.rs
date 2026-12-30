@@ -3,7 +3,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use nlhe::{Action, Card, Chairs, Chips, Config, LegalActions, Move, Rake, Rng, State, Street, MAX_PLAYERS};
+use nlhe::{Action, Card, Chairs, Chips, Config, LegalActions, Move, Rake, Rng, Sizes, State, Street, MAX_PLAYERS};
 
 use crate::mix;
 
@@ -457,20 +457,20 @@ impl Agent {
 }
 
 /// `agent`, which only knows tables of `chairs`, at any table: with fewer players it is shown the hand with empty chairs ([`View::filled`]). At a table of
-/// `chairs` it is `agent`, move for move.
-pub fn filled(agent: Agent, chairs: usize) -> Agent {
-    let name = agent.name.clone();
-    Agent::new(name, move || Box::new(Filled { player: agent.player(), chairs }))
+/// `chairs` it is `agent`, move for move. One that knows tables of several sizes gets as many chairs as it needs ([`Sizes::chairs`]).
+pub fn filled(agent: Agent, chairs: impl Into<Sizes>) -> Agent {
+    let (name, chairs) = (agent.name.clone(), chairs.into());
+    Agent::new(name, move || Box::new(Filled { player: agent.player(), chairs: chairs.clone() }))
 }
 
 struct Filled {
     player: Box<dyn Player>,
-    chairs: usize,
+    chairs: Sizes,
 }
 
 impl Player for Filled {
     fn act(&mut self, view: &View<'_>) -> Action {
-        view.filled(self.chairs, |view| self.player.act(view))
+        view.filled(self.chairs.chairs(view.num_players()), |view| self.player.act(view))
     }
 
     fn begin_session(&mut self, session: u64) {
@@ -478,11 +478,11 @@ impl Player for Filled {
     }
 
     fn begin_hand(&mut self, view: &View<'_>) {
-        view.filled(self.chairs, |view| self.player.begin_hand(view))
+        view.filled(self.chairs.chairs(view.num_players()), |view| self.player.begin_hand(view))
     }
 
     fn end_hand(&mut self, view: &View<'_>) {
-        view.filled(self.chairs, |view| self.player.end_hand(view))
+        view.filled(self.chairs.chairs(view.num_players()), |view| self.player.end_hand(view))
     }
 
     fn probabilities(&self) -> Option<&[(Action, f64)]> {
@@ -490,7 +490,7 @@ impl Player for Filled {
     }
 
     fn chances_at(&self, view: &View<'_>, out: &mut Vec<(Action, f64)>) -> bool {
-        view.filled(self.chairs, |view| self.player.chances_at(view, out))
+        view.filled(self.chairs.chairs(view.num_players()), |view| self.player.chances_at(view, out))
     }
 }
 

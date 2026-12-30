@@ -4,7 +4,7 @@
 
 Our bot learned poker at a table with six chairs, and somebody sat in each. At a real table a chair is often empty. We asked our bot to play there. It didn't cry and it didn't stop. It just forgot everything it knows: it pays every bet with any cards and never says a number itself. So we lay a doll on the empty chair that throws its cards away at once. Then the table looks like the one our bot knows, and it can play again.
 
-**Status (30 December 2026): our best bot can sit at tables with five, four and three players now (steps 1, 2 and 4). There it plays the hand it would play at six with the empty chairs folded. At six players not one move changes. What it still loses is being counted (step 3).**
+**Status (30 December 2026, 08:15 UTC): our best bot can sit at tables with five, four and three players now (steps 1, 2 and 4). There it plays the hand it would play at six with the empty chairs folded. At six players not one move changes. What it still loses with three players is about half a big blind in a hundred hands, under the line of 1, so nothing more is needed there. Five players are being counted.**
 
 ## What happened until today (step 1)
 
@@ -66,13 +66,13 @@ Asked: `five`, `five` with its mend for big raises, the thinking over both, the 
 | 6 | +13 | +13 | +39 | +39 |
 | 5 | -331 | **+21** | -158 | **+27** |
 | 4 | -264 | **+36** | -88 | **+45** |
-| 3 | -160 | **+42** | -25 | being played |
+| 3 | -160 | **+42** | -25 | **+58** |
 
-In bb/100, 6,000 hands a cell now. As before that is far too few for a fair figure (10 to 40 bb/100 of luck either way), and enough to see that the bot plays poker again: with five it folds 45% and raises 20% of the time, with three 29% and 29%. No session stopped, no move was against the rules. The rows of the thinking and of the best bot are still being played.
+In bb/100, 6,000 hands a cell now. As before that is far too few for a fair figure (10 to 40 bb/100 of luck either way), and enough to see that the bot plays poker again: with five it folds 45% and raises 20% of the time, with three 29% and 29%. No session stopped, no move was against the rules. The thinking and the best bot played 100 hands each with five, four and three players: they fold 27% to 40% and raise 23% to 42% of the time, where they folded 0% to 5% and raised 0% to 10% before.
 
 **At six players not one move changes.** Three rows were played by the program from before the change and by the one after it, on the same cards (`results/six-same.txt`): the file, the mend and the council, 40 sessions of 300 hands among amateurs; the mend and the council, 10 sessions of 300 among strong files; the thinking and the best bot, 2 sessions of 150. Every figure is the same to the last digit; only the clock differs.
 
-**The tests** (all twelve pass; of the older tests of the crates that changed 192 had run by 05:42 UTC and none failed, the rest are running):
+**The tests** (all twelve pass; so do the older ones of every crate that opens a bot by its name and has been run so far, 648 of `play`, `search`, `lbr`, `abr6`, `bank`, `folk` and `exam` by 07:20 UTC, and 192 of `nlhe`, `arena` and a part of `council` before; the rest of `council` is running):
 
 | Test | What would break it |
 | --- | --- |
@@ -82,6 +82,8 @@ In bb/100, 6,000 hands a cell now. As before that is far too few for a fair figu
 | `council/tests/empty_chairs.rs` | See step 4 |
 
 **Two players: nothing changed.** The bot still checks or calls with everything there. A layout can't help, because heads-up the small blind has the button and acts last after the flop.
+
+**A bot with several files** (a shelf, `../stack_sizes/README.md`, "One set of notes, many books", since 30 December): the table gets as many chairs as the nearest of its books has. With books for five and for six, five players sit as they are, four and three get one or two dolls, and six are shown to the book for six (`search/tests/empty_chairs.rs`).
 
 **Where the dolls aren't yet.** Research programs that open a council or a searcher by a side door (most examples in `exam` and `council`) seat six and are right only there. `exam play` and `forks` know empty chairs since today (`--chairs`).
 
@@ -95,7 +97,23 @@ In bb/100, 6,000 hands a cell now. As before that is far too few for a fair figu
 
 It opens as often as at a small table of its own: in 211, 231 and 220 of 240 hands with two, three and four others.
 
-## What it still loses: the plan (step 3), written at 05:41 UTC on 30 December, before any counted hand
+## What it still loses (step 3)
+
+Every figure is bb/100 with one standard error, read once, when its count was complete (`results/counts-3.txt`).
+
+| Players | Table | **The price: the file that practised there minus ours with dolls** | Price plus two errors | Of it, the dolls (`e` minus `o6`) | Of it, the practice (`o` minus `e`) |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| **3** | strangers | **+0.61 ± 0.16** | 0.93 | +0.07 ± 0.16 | +0.54 ± 0.16 |
+| | the weak tables | **+0.53 ± 0.13** | 0.80 | +0.76 ± 0.13 | -0.23 ± 0.12 |
+| | `formula` / `amateur` / `learned` | +0.72 ± 0.18 / -0.10 ± 0.24 / +0.96 ± 0.26 | | | |
+| **5** | | being counted | | | |
+
+- **Three players, rule 1 holds:** price plus two errors is under 1 at both tables. Nothing more is needed there. Three players are the worst case, with three dolls at once.
+- **There is a price, it is only small.** It is about four errors from nothing at both tables.
+- **It is close to the line among strangers** (0.93 of 1). The second file for three players says the same (`o3b` minus `o6`: +0.59 ± 0.16 and +0.71 ± 0.13), so the training's luck on that side is small. What luck `o6` had isn't known until `o6b` is trained.
+- **Among strangers the dolls cost nothing that can be seen;** all of the price is practice, which a big file has. At the weak tables it is the other way round.
+
+## The plan of step 3, written at 05:41 UTC on 30 December, before any counted hand
 
 **The files.** The recipe of `../stack_sizes/README.md` at 100 blinds (tree `six-mwi` with merged limps, 128 hands a deal, 30 card groups, 20 million rounds). Only the number of players differs (`programs/train.sh`):
 
@@ -104,26 +122,30 @@ It opens as often as at a small table of its own: in 211, 231 and 220 of 240 han
 | `o6` | 6 | 1,320,881 | Our bot today, with dolls on the empty chairs |
 | `o6b` | 6 | 884 | The same recipe again: the luck of training |
 | `o5`, `o3` | 5, 3 | 882, 883 | Our bot if it had practised there |
+| `o3b` | 3 | 894 | `o3` again: the luck of training at three |
 | `s5`, `s3` | 5, 3 | 885, 886 | The strangers, with card groups of their own (893) |
 | `e5`, `e3` | 5, 3 | 892, 891 | As `o5` and `o3`, with only as much practice as `o6` had in these very hands |
 
-**Why `e5` and `e3`.** In a round every player practises once. `o3` spends all of it at three players. `o6` comes there only when the first three have folded. So `o3` is better for two reasons: no dolls, and more practice. The first stays with a big file, the second shrinks (`five` had 818 million rounds, 41 times the lab's, though in a bigger tree). `e3` gets as many rounds as `o6` had there: 20 million times the chance that the first three fold, read from `o6` itself (`chair_look folded`). It decides nothing; it says which reason it is.
+**Why `e5` and `e3`.** In a round every player practises once. `o3` spends all of it at three players. `o6` comes there only when the first three have folded. So `o3` is better for two reasons: no dolls, and more practice. The first stays with a big file, the second shrinks (`five` had 818 million rounds, 41 times the lab's, though in a bigger tree). `e3` gets as many rounds as `o6` had there: 20 million times the chance that the first three fold for `o6` (42.8%, so 8.56 million; for `e5` the chance that the first one folds, 80.7%, so 16.14 million; `chair_look folded`). It decides nothing; it says which reason it is.
 
 **The figure.** Everybody has 100 blinds. The file that practised at N players and `o6` sit in the same chair, on the same cards, against the same others. **The price of the empty chairs is what the first wins more**, in bb/100. Two kinds of table, as there: strangers (`s5` or `s3` in all other chairs), and the exam's three weak kinds (tuning players 1,316,672 to 674; the figure is the mean of the three). The weak ones play as they do at six, by how far they sit from the button; real people play more hands when fewer sit there, and these don't.
 
 | Count | Cards | Arms | Size | Expected error |
-| --- | ---: | --- | --- | --- |
-| Five players | 1,320,895 | `o5`, `o6`, `o6b`, `e5` | Written here after practice hands, before the first counted one | 0.3 to 0.4 at each table |
-| Three players | 1,320,896 | `o3`, `o6`, `o6b`, `e3` | the same | 0.3 to 0.4 at each table |
-| Four players, only if five and three disagree | 1,320,897 | `o4`, `o6`, `o6b` | as five | |
+| --- | ---: | --- | --- | ---: |
+| Three players, strangers | 1,320,896 | `o3`, `o6`, `o3b`, `e3`; then `o6`, `o6b` | 60,000 sessions of 300 hands | 0.17 |
+| Three players, weak | 1,320,896 | the same | 24,000 sessions of each kind | 0.13 |
+| Five players | 1,320,895 | `o5`, `o6`, `e5`; then `o6`, `o6b` | the same two | the same |
+| Four players, only if five and three disagree | 1,320,897 | `o4`, `o6` | the same two | the same |
 | With the thinking on, only if it is needed | 1,320,898 to 901 | over each file, at its forks | written before it starts | |
+
+The sizes were written at 07:15 UTC on 30 December, before the first counted hand. From practice (cards 1,320,913, 96 sessions a table, `o3` and `o6`) I looked at the speed and at how much a session spreads, 42 bb/100 among strangers and 27 to 41 at the weak tables, and not at who won. A file plays more than fifty thousand hands a second, so these counts take minutes and are ten times those of the stack sizes. **From here on the cards aren't the largest luck, the training is.** `o6b` takes longest to train and is counted last, on the same cards.
 
 **How it is read**, once, when a row is complete:
 
 1. **Price plus two errors under 1 bb/100** among strangers and at the weak tables: nothing more is needed at that number of players.
 2. **Price minus two errors over 1** at either: the hole is real there. Then the thinking is put over both files, as `../stack_sizes/README.md` did, because our best bot thinks after the flop and may close it.
 3. **In between:** the same, because rule 1 doesn't hold.
-4. **The luck of training** is what `o6b` wins more or less than `o6`. A price that isn't clearly above it is called "no more than luck" and not a hole.
+4. **The luck of training** is what `o6b` wins more or less than `o6`, and at three players `o3b` than `o3`. A price that isn't clearly above it is called "no more than luck" and not a hole.
 5. `e5` and `e3` split the price: `e` minus `o6` is the dolls, `o` minus `e` the practice.
 
 **What this can't show.** The real file `five` isn't in the lab. Its price should be nearer to the dolls' part than to the whole.
