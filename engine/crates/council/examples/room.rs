@@ -839,7 +839,7 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
         }
         _ => panic!("see=truth, maker, strangers, words, fine, mean, ours or remembered"),
     };
-    let weighing = Weighing { agree: true, margin: trial.margin, hedge, keep: 0.0, deals: trial.deals, allowed: trial.allowed, by_file: false, raises: trial.raises, ahead: trial.ahead };
+    let weighing = Weighing { agree: true, margin: trial.margin, hedge, keep: 0.0, deals: trial.deals, allowed: trial.allowed, by_file: false, raises: trial.raises, ahead: trial.ahead, real_draws: trial.real_draws };
     let plain = Arc::new(alone(Arc::clone(file)));
     let known = match see {
         "strangers" => Known::Strangers,

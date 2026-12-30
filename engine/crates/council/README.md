@@ -124,6 +124,7 @@ Off unless a name asks for them, and only with `salt=N` (a fixed council). Witho
 | `plans=file` | When a move is tried out, we may also play on by our own file: a fifth plan beside the four simple `PLANS` (`docs/research/runs/council/own_plan/README.md`) |
 | `plans=file-before` | The same at our decisions before the flop only. After it the four simple plans, as ever |
 | `raises=average` | After the flop, a raise with a good hand (`weak=`) where the file calls: the plain average of the kinds decides, still one error off. About every other move each kind must see the gain, as ever (`docs/research/runs/council/own_plan/README.md`) |
+| `draws=real` | **A strong draw is four to a flush with a card of theirs in it, or two ways to a straight**, for the invented players, the amateurs and our own play-outs. Without the word three to a flush on the flop counts too, even with a single card of theirs: 36 of 100 hands instead of 7. The learned kinds and the doubles keep the label they were learned with (`docs/research/runs/council/draws/README.md`) |
 | `moves=off` | Keeps the notes and the accounts and chooses the file, but changes no move. Fast: nothing is played out |
 
 `kinds=GTDRP` adds single real people as a fifth kind of model (`docs/research/runs/council/people/README.md`). It isn't a word of this table: a name could always choose its kinds.

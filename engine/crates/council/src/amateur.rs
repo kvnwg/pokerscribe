@@ -22,6 +22,8 @@ pub struct Amateur {
     bluffs: f64,
     /// How often it raises a bet with two pair or more.
     raises_big: f64,
+    /// It sees draws as people do ([`crate::cards::real_draw`]).
+    pub(crate) real_draws: bool,
 }
 
 /// What an amateur holds: its place before the flop by [`crate::cards::Starts::looks`], what it sees after it
@@ -49,6 +51,7 @@ impl Amateur {
             big: dice.between(0.6, 1.3),
             bluffs: dice.between(0.02, 0.45),
             raises_big: dice.between(0.15, 0.85),
+            real_draws: false,
         }
     }
 

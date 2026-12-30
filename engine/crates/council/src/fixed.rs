@@ -550,6 +550,8 @@ pub struct Weighing {
     pub raises: bool,
     /// We may also play on by asking the council again at each later decision, one plan more ([`crate::again`]).
     pub ahead: Option<Ahead>,
+    /// The four plans count a draw as people mean it ([`crate::agent::Trial::real_draws`]).
+    pub real_draws: bool,
 }
 
 /// How the council is asked again when a move is played out ([`crate::again`]).
@@ -568,7 +570,7 @@ impl Weighing {
     }
 
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false, ahead: None }
+        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false, ahead: None, real_draws: false }
     }
 }
 
@@ -776,7 +778,7 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
-    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file, raises, ahead } = weighing;
+    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file, raises, ahead, real_draws } = weighing;
     let raises = raises && agree && !s.board().is_empty();
     let times = |n: usize| (n as f64 * deals).round() as usize;
     let looks = [times(FIRST), times(SECOND)];
@@ -804,7 +806,7 @@ pub fn judge_by<'a>(
         raises && all[home] == Action::Call && matches!(all[a], Action::RaiseTo(_)) && !allowed.bluff(hands[hand], place.as_ref(), all[home], all[a])
     };
     let masks: Vec<u64> = hands.iter().map(|h| mask(h)).collect();
-    let mut ours = Ours::new(&hands);
+    let mut ours = Ours::new(&hands, real_draws);
     let mut probs = lbr::ActionProbs::new();
     let mut ways: Vec<Way> = vec![];
     let folded = lost(s, us) as i32;

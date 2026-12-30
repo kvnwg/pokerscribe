@@ -114,9 +114,9 @@ def test_no_config_while_something_is_missing_or_wrong(change, words):
 
 
 def test_the_page_may_name_what_the_next_council_can_be():
-    for more in ("&agree=off&bluffs=off&folds=off", "&agree=off&calls=off", "&agree=off&bluffs=off&weak=0.5", "&bluffs=off", "&debts=on", "&agree=off&bluffs=agree&debts=on&" + SHY, "&shy=0:0:0.5:1:2:4"):
+    for more in ("&agree=off&bluffs=off&folds=off", "&agree=off&calls=off", "&agree=off&bluffs=off&weak=0.5", "&bluffs=off", "&debts=on", "&agree=off&bluffs=agree&debts=on&" + SHY, "&shy=0:0:0.5:1:2:4", "&agree=off&draws=real"):
         assert MC.new_council_settings({**WORDS, "options": STAND_IN.partition("&agree")[0] + more})
-    for more in ("&shy=1:2:3", "&shy=G1:2:3:4:5:6_", "&shy=G1:2:3:4:5:-6", "&debts=yes"):
+    for more in ("&shy=1:2:3", "&shy=G1:2:3:4:5:6_", "&shy=G1:2:3:4:5:-6", "&debts=yes", "&draws=on"):
         with pytest.raises(SystemExit, match="isn't allowed here"):
             MC.new_council_settings({**WORDS, "options": STAND_IN + more})
     for more in ("&margin=2", "&pool=on", "&within=0.5", "&deals=28", "&pull=1:2:3", "&moves=off", "&counts=now", "&counts=now&own=0.75",
