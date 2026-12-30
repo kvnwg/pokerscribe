@@ -1,6 +1,6 @@
 # How much can a realistic cheat take? ($0)
 
-**Status, 30 December 2026, 02:55 UTC: the strikes at `agreed` are whole (16 sessions) and today's council has 8.** Because of the council a cheat with his own file takes as much as one who has ours, or more. What acting weak costs him, the paper and a farther file of his are being dealt. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
+**Status, 30 December 2026, 02:50 UTC: the strikes at `agreed` are whole (16 sessions) and today's council has 8.** Because of the council a cheat with his own file takes as much as one who has ours, or more. What acting weak costs him, the paper and a farther file of his are being dealt. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
 
 **Like you're five.** All our figures so far are for a cheat who has stolen our robot's whole brain. Nobody has: it is locked away. So we now build a second cheat. He is just as clever and knows how our tricks work, but he has to guess our brain from his own robot, which he trained himself. We let both cheats play the same cards and see how much less the second one takes.
 
