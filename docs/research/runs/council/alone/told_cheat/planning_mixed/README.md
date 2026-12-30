@@ -1,9 +1,21 @@
 # Does planning ahead pay at mixed tables, too?
 
-**Status, 30 December 2026, 18:19 UTC: one round of both forms, 64 sessions each; the second round of the told form is running.** The joined program gives the old rows of all four check runs (16 sessions at two tables) to the last digit. $0, in one container, lab files. No gate: a figure with its error. Nothing is adopted here.
+**Status, 30 December 2026, 18:45 UTC: the told form is read (two rounds, 128 sessions): planning brings +5.8 ± 2.6 bb/100 at mixed tables, a sixth of what it brings among five weak ones.** Our best bot untold: +4.4 ± 1.8 after one round; its second is being played. The joined program gives the old rows of all four check runs (16 sessions at two tables) to the last digit. $0, in one container, lab files. No gate: a figure with its error. Nothing is adopted here.
 
 Another session found that a council that asks itself "and what will I do then?" (`ahead=12:2`) wins 33.1 ± 2.5 bb/100 more than our best bot's council from five weak ones. Tables are rarely all weak. So the same question where two or three of the five are weak and the rest are strong strangers.
 Planning stands behind our lock: `trust=10:0.3` lets it count only while one of our weak kinds explains everybody still in (no more than 10 + 0.3 x hands bits above what that kind expects, when the hand starts; [`../upper/`](../upper/README.md)). Against anybody else the council plays as without it. Both words are the engine's of the joined code (commit 08c0c2532).
+
+## The told form, 18:45 UTC: two rounds, 8 sessions at each of the 16 tables
+
+| a, bb/100 that the two words bring | all | two weak ones | three weak ones | `formula` | `folk` | `amateur` | `learned` | noise a hand |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| priced | **+5.8 ± 2.6** | +2.5 ± 3.3 | +9.0 ± 4.0 | +10.1 ± 4.9 | +6.5 ± 5.1 | +4.6 ± 6.1 | +1.8 ± 4.7 | 5.1 blinds |
+| chips won | +3.9 ± 4.0 | +0.7 ± 4.4 | +7.0 ± 6.8 | +1.2 ± 7.3 | +9.9 ± 9.7 | +1.4 ± 8.2 | +3.0 ± 6.6 | 7.8 blinds |
+
+- **Smaller than the first round looked** (+10.4 ± 3.5): the second round alone brought about +1. All eight figures by kind and measure are on the plus side, none of them clear by itself.
+- Over our plain file, priced: +16.3 ± 2.3 without the two words, +22.1 ± 2.7 with them.
+- Another move of ours in 8.4% of the hands (`folk` 10.8%, `formula` 7.9%, `amateur` 8.0%, `learned` 7.2%). Core seconds a hand 0.19; at the two tables of the check 0.20 against 0.07 without.
+- **The lock** shut planning in 262 of 2,541 open hands at `folk` (10.3%), in 1 of 1,735 at `learned` and in none at `formula` and `amateur`. That is behind our best bot's own door only; the told door is shut to the same people anyway.
 
 ## First figure, 18:01 UTC: the told form, one round (4 sessions at each of the 16 tables)
 
