@@ -417,6 +417,8 @@ price with thinking = price without + (what thinking adds to the D-file) - (what
 3. **A mend is tried** if the price with the thinking on is 1 bb/100 or more at any of them.
 4. Every count is read once, when it is complete. No count is made longer because of what it says.
 
+**The cheap mend at 200 blinds, 12:46 UTC, before anything of it was read:** its strangers are complete (240 numbers), of the weak tables a fifteenth is played, and the rest would take about six hours. The rule asks for 2.5 errors off the price *among strangers* and no loss at the weak tables. So the strangers are read alone now. If the mend fails there, the weak tables can't save it: they are stopped and never read. If it passes there, they are played to their end first. This can only fail a mend, never pass one.
+
 **Changed on the way.** At 01:12 UTC, before any thinking at 200 blinds was counted: the arm with `unless=lost` there is played in a run of its own, on the same deals, after the two arms that give the price (`mend.sh 200 free`). The price comes an hour sooner so. At 01:40 UTC: the price without the thinking is under 2 at the weak tables with 200 blinds, so the forks there should get four times the hands. **I leave that out,** before any fork was played at a weak table there. The reason for it was that the stop rule could otherwise never say yes; but that rule has failed at 50 blinds already, and -4.85 is far enough from 1 to be judged with the usual size. It would have taken six hours. At 01:05 and 03:17 UTC the trainings of `s100` and `o75` were killed for lack of memory, by programs of mine beside them. Both began again with the same seeds. No counted hand was touched.
 
 **What may hide something**
