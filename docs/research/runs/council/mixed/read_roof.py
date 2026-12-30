@@ -78,6 +78,10 @@ def main(folder, part):
     less = lambda a, b, where: [[x - y for x, y in zip(p, q)] for p, q in zip(by(moves, a, where), by(moves, b, where))]
     for a in arms:
         print(f"where  {a:18} " + "; ".join(f"{w}: {count[a][w]} moves {show(together(by(moves, a, [w])))}" + (f" (of it without a strong one at the flop {show(together(by(alone, a, [w])))})" if w in PLACES[1:3] and "," in a else "") for w in PLACES))
+    # Added after m2 was read and before m3 was; it decides nothing: where the arm in which nobody pays wins more.
+    if "A, nobody pays" in arms:
+        for b in ("A", "A, neither asked"):
+            print(f"MORE   A, nobody pays less {b}: " + "; ".join(f"{w} {show(together(less('A, nobody pays', b, [w])))}" for w in PLACES) + f"; with a strong one still in {show(together(less('A, nobody pays', b, PLACES[1:])))}")
     for x in "AB":
         a = f"{x}, neither asked"
         if a not in arms:
