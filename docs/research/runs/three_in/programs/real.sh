@@ -9,7 +9,7 @@ cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 R=docs/research/runs/three_in; export W=${W:-$HOME/three-in}; mkdir -p "$W/bin" "$W/rows"
 say() { echo "$(date -u +%FT%TZ) $*" >> "$W/steps.txt"; }
 fail() { echo "NOT STARTED: $*"; exit 1; }
-runs() { [ -s "$W/pid" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "real.sh run"; }
+runs() { [ -s "$W/pid" ] && [ -r "/proc/$(cat "$W/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" | grep -q "real.sh run"; }
 if [ "${1:-}" = look ]; then
     tail -n 4 "$W/steps.txt"; if runs; then echo "It runs."; else echo "IT DOESN'T RUN. If the last line isn't its end: the start line again."; tail -n 4 "$W/said.txt"; fi; exit 0
 fi
