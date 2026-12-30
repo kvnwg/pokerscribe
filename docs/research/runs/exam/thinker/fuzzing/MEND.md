@@ -64,7 +64,7 @@ The file could only have the true pot in its head if its tree had such a bet. An
 
 **One more that I saw and don't propose yet, (d):** the searcher has a word that lets `known=` rest only where it faces a bet of up to a third of the pot (`at=lead+checked+usual+over+raised`, in `engine/crates/search/src/anchor.rs`). It touches the thinking alone. It would come into question if (a) shuts the hole and costs too much.
 
-**Tests** (`engine/crates/blueprint/tests/read_rules.rs`, four new or longer ones): the words have names; (b) answers like `small-bets` on streets that three began and like `tiny-first` everywhere else, over 6,000 random hands; (c) is the mix of the file's own two answers, for one hand and for a range, also for the second one behind the bet, and changes no reading; and **neither word changes anything, to the last bit, against somebody who makes the menu's own bets in chips.** The last one fails if the 2% that forgive rounding are taken out. All of `blueprint`'s tests pass; those of `council`, `play`, `abr6`, `search` and `exam` wait until the match is played, because it needs the machine.
+**Tests** (`engine/crates/blueprint/tests/read_rules.rs`, four new or longer ones): the words have names; (b) answers like `small-bets` on streets that three began and like `tiny-first` everywhere else, over 6,000 random hands; (c) is the mix of the file's own two answers, for one hand and for a range, also for the second one behind the bet, and changes no reading; and **neither word changes anything, to the last bit, against somebody who makes the menu's own bets in chips.** The last one fails if the 2% that forgive rounding are taken out. All tests of `blueprint`, `council`, `play` and `abr6` pass with the new words. Of `search` the library and the tests from `adapt` to `patched` pass (279, none failed); then they were stopped at 21:07 UTC, because the machine was wanted for the test of the bot with three in. **Not run yet: `search` from `phase9` to `yardstick`, and `exam`.**
 
 ## 3. What it costs against others
 
@@ -178,7 +178,7 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 | B, `g-good`, both bots | 20,000 | 6.5 | 36 | 5, about 2 hours |
 | C | 75,600 | about 3 | 63 | 8, about 2 hours |
 
-The seconds of today's bot are from 28 table numbers on four ordinary machines, the 0.3 from the ten machines of the real file. Both together aren't measured.
+The seconds of today's bot are from 28 table numbers on four ordinary machines, the 0.3 from the ten machines of the real file. A trial of 160 hands with both words together (practice cards, nobody looked at who won) took 7.1 on this machine, which is about half as fast as the others and had tests running beside it. So 6.5 is rather too much than too little.
 
 **The start lines.** They need a commit that has both words, `many=` and `bc`; it is named here when it stands. Files as in section 5, once on each machine, then one line:
 
