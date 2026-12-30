@@ -53,6 +53,14 @@ The cure: **one shout may only count a little.** Real weak players are a bit unl
 - **Beware:** `loudest=` as it is built counts for our best bot's own door as well. To leave that door alone to the letter, the cap has to be a word of the told door only.
 - **What doesn't help:** a steeper gate alone (he limps a little more, and it costs us most), a cap on the stakes (at most 2 pots more than our file: he keeps about half, we lose 5 of 18), and leaving the doubles out of the four kinds (the learned kind explains him nearly as well: open in 83 to 88% instead of 93%).
 
+### The cap as a word of the told door only (`shout=1`, commit 24e27782a): read and played, it is right
+
+- **The told door is my `loudest=1`, to the bit.** In a live hand-by-hand test (three toy tables, 300 hands, 2 sessions each, 3,373 decisions, the hand being played among them) `shout=1` is open exactly where today's best council is or the capped told door is, makes the capped one's move there and our best bot's everywhere else, and its capped sum and its account are the same numbers ([`shout_test.patch`](shout_test.patch): a test to keep if you like it).
+- **On the real file**, two of my evenings with the cheat in costume again (600 hands): the told door is open in every hand in which the capped sum is over 2.94 and his bits are under 10 + 0.3 a hand, and shut in every other one, no exception, with either word. The new build plays my old one's 600 hands to the last column.
+- **The other door counts in full, as our best bot's does.** That is a difference to what I measured: my `loudest=1` had capped it too. In those 600 hands it alone was open to him in 12, from the 6th hand on after one loud limp. It is our best bot's own hole, and the rule takes it off, but he now has it at the told bot as well.
+- Nothing decides by the uncapped figure any more; it is still what the notes' `sure` in the log says (`Read.sure`, `sureness`), so a reader of the log sees the full sum. `upper=` goes by the full sum too, and isn't in tonight's words.
+- All nine tests of `upper.rs` pass.
+
 ### 1 to 4: the grabber stays out
 
 | lambda | gives up a hand | bits a hand | told door open | keeps, middle g; upper g |
@@ -139,6 +147,10 @@ If it is broken, the same evenings with a steeper gate (`rise=` 0.1, 0.2, 0.3 in
 
 **Added at 17:35 UTC, before its first counted hand: a cap on what one hand may say.** Seen on the evenings in costume and on the weak players of the 240 mixed sessions (`../purse/`): he looks unlike us in one hand of five, loudly, and like us in the other four; a real weak player looks a little unlike us in nearly half of his hands. So: no hand may say more than 1 for "not like us" (`loudest=1`, a word that the council has), and the gate's line is flat (`rise=0`).
 The same cheat, who knows it, reads our notes and limps as much as it takes; the same cards, 24 evenings beside each stranger, T 0.3, the costume `small`. The cap shuts the hole if he keeps at most 5 (mean) and 7.5 (mean plus one standard error) beside both. Beside it both older lines tighter at once: `rise=0.1` and `fits=10:0.1`. After that 48 more evenings beside each stranger for the lock as it stands and for the cap.
+
+**Added at 18:20 UTC, before its first counted hand: tonight's two forms, which plan ahead.** The same cheat at the two forms of the exam, the told one first: `shared=off&rise=0&door=0.02&fits=10:0.3&shout=1&ahead=12:2&trust=10:0.3` and `rise=0.02&ahead=12:2&trust=10:0.3`, both beside our best bot's own words. Costume `small`, T 0.3, the same cards as the lines above: 24 evenings beside each stranger (0 on, 1,000 on), both forms.
+The rule doesn't change: what our council's moves win him with his play held, its plans among them, less the same at our best bot untold, which doesn't plan; mean at most 5, mean plus one standard error at most 7.5, beside both strangers; with his limps charged beside it. The same evenings at the told form without `ahead=` and `trust=` say what planning adds.
+What he doesn't know: he reckons with a council that doesn't plan (a planned answer takes 0.26 s for each hand he has in mind). So his strikes are a little worse than they could be; the build is `ahead.patch` on 24e27782a (`--thinks`).
 
 Cards: 1,321,781 the evenings (0 on beside `small`, 1,000 on beside the outside bot), 1,321,782 more of them, 1,321,783 question 5, 1,321,784 plain hands without a council (what the loud and the strong play win untold), 1,321,820 practice, never counted.
 
