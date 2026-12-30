@@ -1,17 +1,21 @@
 //! A shelf of books under the whole bot (`search::shelf`): one set of notes over hands with different stacks, and each hand's questions go to its own book.
-//! With one book on it, and with several copies of one, it plays and learns digit for digit as the bot on the plain file.
+//! With one book on it, and with several copies of one, it plays and learns digit for digit as the bot on the plain file. The last test opens shelves by
+//! their names, on two small files that it trains (nightly: it needs card groups).
 
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
 
 use arena::{mix, play_hand_known, Agent, Decisions, Player, View};
+use blueprint::{Buckets, TableRun, TableSpec, Training};
 use council::agent::{Council, Named};
 use council::File;
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, Chips, Config, Deal, Rake, Street};
+use nlhe::{Action, Card, Chips, Config, Deal, Rake, State, Street};
 use search::agents::Shared;
 use search::both::{Both, From, Seated};
 use search::depth::{Depths, Table};
+use search::patch::{Answers, Patch};
 
 #[path = "../../council/tests/common/toy.rs"]
 mod toy;
@@ -228,4 +232,86 @@ fn what_it_learned_at_one_table_counts_at_the_other() {
         println!("{first:?} then {then:?}: {compared} notes");
         assert!(compared > 15, "{compared}");
     }
+}
+
+/// A small file for six with so many big blinds, in `dir`.
+fn small_file(tables: &Path, dir: &Path, blinds: u32) -> PathBuf {
+    let training = Training { threads: 2, ..Training::default() };
+    let spec = TableSpec { players: 6, stack_bb: blinds, menu: MENU.into(), abstraction: tables.into(), training, ante: 0, rake: Default::default(), limp: None, share: None };
+    let mut run = TableRun::open_with(spec, &dir.join(format!("run-{blinds}")), Arc::new(Buckets::load(tables).unwrap())).unwrap();
+    run.train(5_000, None).unwrap();
+    let path = dir.join(format!("{blinds}.bps"));
+    run.export().unwrap().file.save(&path).unwrap();
+    path
+}
+
+const MENU: &str = "spec:pre_hu=2.5x,a/3x,a/a pre_mw=2.5x,a/3x,a/a open_sb=2.5x,a limp=none flop_hu=1 flop_mw=~ turn_hu=1 turn_mw=~ river_hu=1 river_mw=~";
+const FOREIGN: &str = "spec:pre_hu=2x,a/4.3x,a/a pre_mw=2x,a/4.3x,a/a open_sb=2x,a limp=none flop_hu=1 flop_mw=~ turn_hu=1 turn_mw=~ river_hu=1 river_mw=~";
+
+#[test]
+#[ignore = "needs built tables: set BLUEPRINT_TABLES to their directory"]
+fn a_shelf_by_its_name() {
+    let Some(tables) = std::env::var_os("BLUEPRINT_TABLES").map(PathBuf::from) else {
+        eprintln!("BLUEPRINT_TABLES is not set: nothing to check");
+        return;
+    };
+    let dir = std::env::temp_dir().join(format!("shelf-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    std::fs::create_dir_all(&dir).unwrap();
+    [50, 100].iter().for_each(|&blinds| assert!(small_file(&tables, &dir, blinds).exists()));
+    // A mend for 100 blinds that goes all in after an open to 2.
+    let all_in = Answers { actions: vec![Action::Fold, Action::RaiseTo(10_000)], chances: [0.0, 1.0].repeat(169) };
+    Patch::new(MENU, FOREIGN, [(vec![200], all_in)].into_iter().collect()).unwrap().save(&dir.join("a.patch")).unwrap();
+    let (here, words) = (dir.display(), format!("tables={}&read=never-all-in&map=1", tables.display()));
+    let list = |name: &str, books: &[&str]| std::fs::write(dir.join(name), format!("# a list\n{}\n", books.join("\n"))).unwrap();
+    let (fifty, hundred) = (format!("blueprint:{{here}}/50.bps?{words}"), format!("patched:blueprint:{{here}}/100.bps?{words}|{{here}}/a.patch"));
+    list("one", &[&hundred]);
+    list("two", &[&hundred, &fifty]);
+    list("twice", &[&hundred, &hundred]);
+    list("nobody", &["blueprint:{here}/none.bps"]);
+
+    let (council, over) = ("salt=1&home=seat&pays=0.06&credit=7.5", "over:streets=river&iters=40/40");
+    let plain = |blinds: u32, mend: &str| {
+        let file = format!("{here}/{blinds}.bps?{words}");
+        let searcher = if mend.is_empty() { format!("{over}@blueprint:{file}") } else { format!("{over}@patched:blueprint:{file}|{here}/{mend}") };
+        format!("both:council:{file}{}&{council}|{searcher}", if mend.is_empty() { String::new() } else { format!("&patch={here}/{mend}") })
+    };
+    let shelf = |name: &str| format!("both:council:shelf:{here}/{name}?{council}|{over}@shelf:{here}/{name}");
+    let open = |name: &str| search::agents::both_named(name, 0).expect("a whole bot").unwrap_or_else(|e| panic!("{e}"));
+    let evenings = |bot: &str, stacks: [Chips; 6]| {
+        let bot = open(bot);
+        (90..92).map(|number| session(&bot, number, 0..40, &|_| stacks)).collect::<Vec<_>>()
+    };
+    let (at_50, at_100) = (evenings(&plain(50, ""), FIFTY), evenings(&plain(100, "a.patch"), HUNDRED));
+    assert_eq!(evenings(&shelf("one"), HUNDRED), at_100);
+    assert_eq!(evenings(&shelf("two"), HUNDRED), at_100);
+    assert_eq!(evenings(&shelf("two"), FIFTY), at_50);
+    assert_ne!(evenings(&shelf("one"), FIFTY), at_50, "the book for 100 says something else there");
+    assert!(at_100.iter().flatten().any(|h| !h.moves.is_empty()));
+
+    // Every name that ends in a shelf opens, as an agent and as a strategy, and says what the mend says where it belongs.
+    let after = |stacks: &[Chips; 6]| {
+        let mut s = State::from_seed(&Config::new(stacks, 50, 100, 0, 0).expect("a table"), 1_320_776_900);
+        s.apply(Action::RaiseTo(200)).expect("a move");
+        s
+    };
+    for name in [format!("shelf:{here}/two"), format!("{over}@shelf:{here}/two"), format!("council:shelf:{here}/two?{council}"), shelf("two")] {
+        assert!(search::agents::agent(&name, 0, &Rake::NONE).is_ok(), "{name}");
+        let read = search::agents::strategy(&name).unwrap_or_else(|e| panic!("{e}")).strategy;
+        for (stacks, mended) in [(HUNDRED, true), (FIFTY, false)] {
+            let (s, mut probs) = (after(&stacks), ActionProbs::new());
+            read.action_probs(&PublicState::new(&s), s.hole_cards(s.current_player().unwrap()), &mut probs);
+            assert_eq!(probs.as_slice() == [(Action::RaiseTo(10_000), 1.0)], mended, "{name}: {probs:?}");
+        }
+    }
+
+    let why = |name: String| search::agents::agent(&name, 0, &Rake::NONE).err().unwrap_or_else(|| panic!("{name} opened"));
+    assert!(why(shelf("twice")).contains("two books for 6 players with 100"));
+    assert!(why(shelf("nobody")).contains("none.bps"));
+    assert!(why(shelf("missing")).contains("missing"));
+    assert!(why(format!("council:shelf:{here}/two?{council}&tables={here}")).contains("beside each book"));
+    assert!(why(format!("council:shelf:{here}/two?{council}&patch={here}/a.patch")).contains("beside each book"));
+    assert!(why(format!("both:council:shelf:{here}/two?{council}|{over}@shelf:{here}/one")).contains("one and the same shelf"));
+    assert!(why(format!("both:council:shelf:{here}/two?{council}|{over}@blueprint:{here}/100.bps?{words}")).contains("one and the same shelf"));
+    std::fs::remove_dir_all(&dir).expect("the folder goes");
 }

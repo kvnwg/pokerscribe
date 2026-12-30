@@ -2,9 +2,9 @@
 
 ## Like you're five
 
-Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left.
+Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left. And we built it a shelf: one book for each size of stack, and one notebook about the other players for all of them.
 
-**Status (30 December, 04:30 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. The first one tried, a word less in the thinking (`free`), costs nothing and takes nothing off the price among strangers; it wins 1.5 at the weak tables. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.**
+**Status (30 December, 06:39 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. The first one tried, a word less in the thinking (`free`), costs nothing and takes nothing off the price among strangers; it wins 1.5 at the weak tables. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.** **The whole bot can now take several files, one for each depth and number of players, with one set of notes over all of them; in 1,000 hands of the proof no move, no chance and no note differed from the plain files' ("One set of notes, many books").**
 
 ## How big is the hole? (steps 2 and 3)
 
@@ -73,6 +73,92 @@ At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so
 
 **What this can't show.** `o50` and `o100` had the same practice. For the real file `five`, a lender from the lab is a far weaker player before the flop than `five` is at 100 blinds, so what the loan brings there must be counted on the real file, which isn't here.
 
+## One set of notes, many books (asked on 30 December, 05:05 UTC; built at 06:38)
+
+**The whole bot can now take a shelf of files in the place of one file.** The council keeps one set of notes, accounts and models of every player over all hands: what it learned about somebody at 100 blinds counts when they come back with 50. Only the question "what would our file do here, and what would each kind do here" goes to the book of that hand. It is off unless it is named, and nothing plays it yet.
+
+```text
+both:council:shelf:LIST?kinds=GTDR&notes=on&...|over:streets=...&known=0.01@shelf:LIST
+```
+
+`LIST` is a small text file with one book a line, in any order. `{here}` is the folder it lies in. A mend stands beside its own book, and a book may have none:
+
+```text
+# our books
+blueprint:{here}/fifty.bps?tables={here}/k200&read=never-all-in+near-all-in+tiny-first&map=1
+patched:blueprint:{here}/five.bps?tables={here}/k200&read=never-all-in+near-all-in+tiny-first&map=1|{here}/big-raises.patch?from=1.6
+```
+
+For how many blinds and players a book is stands in the file itself, so the list can't say it wrongly. Also `shelf:LIST` (the books alone), `over:WORDS@shelf:LIST` (with the thinking) and `council:shelf:LIST?...` work. **How it is built:** the choice stands below everything, as you guessed. The shelf looks like one file to the council, whose code didn't change (`engine/crates/search/src/depth.rs` and `shelf.rs`); above it only the names learned the new word. The thinking has one searcher for each book.
+
+### Which book a hand gets
+
+**First the number of players, then the depth.**
+
+1. **Players:** the books for as many as were dealt in. If there is none, those for the least number above it, and if there is none above either, those for the largest table. So on a shelf with books for six and for two, tables of five, four and three ask a six-player book, and a table of two asks its own. **That is where the doll of `claude/big-pots-1` fits:** it makes a six-player book readable with empty chairs, inside the book. The shelf knows nothing of it, and neither of us needs the other's code.
+2. **Depth:** the nearest by ratio to what the player to act plays for: their own stack at the start of the hand, or the deepest of the others still in if that is less. Between 50 and 100 the border is 71, between 100 and 200 it is 141.
+
+**It isn't fixed at the start of a hand, which is another way than you wrote.** The question is asked anew at every decision, and for the player who is to act there, not only for us. With equal stacks that is the same book from the first card to the last. With different stacks a player with 50 is judged by the book for 50 and one with 200 by the book for 200 in the same hand, and when the last other deep stack folds, the rest of the hand goes to a shallower book.
+
+**What the rule costs:**
+
+- **At the depths of the books: nothing** (the proof below).
+- **Between them:** a table at 75 or at 150 blinds is played by a book that is a third off. How much that is, is being counted (`75`, `150`: a file trained there against its neighbours).
+- **With another stack at every seat:** the count `mix` seats exactly this rule against the 100-file. It gives what three books win there, not what a perfect rule would.
+- **A change of book in the middle of a hand:** the thinking reads the whole hand by the book it now asks, so it takes our own earlier moves for that book's. The council asks each move's own book. That happened in 7 of 299 hands with every seat's stack drawn as in `mix` (2%). What it costs isn't measured by itself; it is inside the figure of `mix`.
+
+### The proof
+
+By the names of the exam, council and thinking on (`programs/shelf.sh`, `engine/crates/search/examples/shelf_look.rs`), practice cards. Compared: every move of ours, all chances it was drawn from, whose word it was, and all notes about all five others after every hand, to the last digit.
+
+| The shelf | Against | At | Hands | Our moves | Of them the council's | Hands that differ |
+| --- | --- | --- | ---: | ---: | ---: | ---: |
+| One book, `o100` | the plain file `o100` | 100 blinds | 300 | 424 | 49 | **0** |
+| | | each seat its own: 50, 100 or 200 | 200 | 286 | 25 | **0** |
+| Two books, `o50` and `o100` | `o50` | 50 blinds | 150 | 212 | 25 | **0** |
+| | `o100` | 100 blinds | 150 | 215 | 21 | **0** |
+| Three books, `o50`, `o100`, `o200` | `o50` | 50 blinds | 100 | 148 | 19 | **0** |
+| | `o200` | 200 blinds | 100 | 137 | 10 | **0** |
+| **Together** | | | **1,000** | **1,422** | **149** | **0** |
+
+**The notes are one set** (`engine/crates/search/tests/shelf.rs`, in every pull request, with small files made by a formula):
+
+- **Whichever book is asked, the notes are the same.** Shelves with two and three copies of one book, sessions in which every hand has other stacks and at least two books are asked: after every hand all notes are those of the plain file, to the last digit.
+- **Two books that differ play and learn as one file that knows by itself how deep the table is.** That file is written without the shelf's rule.
+- **What was learned at one table counts at the other.** After 40 hands with 100 blinds each and one with 50, what it knows about every player is what it knew before plus what that hand alone would have taught it, model by model, and the other way round as well.
+- **By their names,** on two small files that the test trains itself, one with a mend: each table is played as by its plain file, the mend speaks only where it belongs, and wrong lists are refused with the reason (nightly, because it needs card groups).
+
+### Memory and time
+
+| | Its own memory | Files, mapped | Opening | Seconds a hand (one thread, beside other work) |
+| --- | ---: | ---: | ---: | ---: |
+| The whole bot on `o50` | 0.5 GB | 0.8 GB | 3 s | 0.4 |
+| On `o100` | 1.0 GB | 2.7 GB | 9 s | 0.45 |
+| On a shelf with one book, `o100` | 1.1 GB | 2.7 GB | 9 s | 0.45 |
+| On a shelf with `o50` and `o100` | 1.4 GB | 3.5 GB | 12 s | 0.35 |
+| On a shelf with all three | 3.6 GB | 9.7 GB | 36 s | 0.3 |
+
+- **A hand takes no longer than with one file.** The choice costs nothing that can be measured.
+- **The own memory is the map of each book's tree. It grows with the depth, not with the size of the file.** The files themselves are mapped: the machine keeps as much of them as it has room for, and of 9.7 GB these hands touched 0.3.
+- **Three real books on a machine with 15 GB: they fit, once.** Real books of 50 and 200 don't exist yet, but the tree of `five` can be built without its numbers (`engine/crates/blueprint/examples/tree_memory.rs`, `results/shelf/tree-memory.txt`). For `o100` that program says 0.84 GB, and with 0.14 GB of card tables that is what the whole bot takes, so it can be believed:
+
+| `five`'s tree at | Numbers in the file at 200 card groups | The map takes | While it is built |
+| ---: | ---: | ---: | ---: |
+| 50 blinds | 1.78 billion | 0.4 GB | 0.6 GB |
+| 100 blinds | 5.50 billion (as counted when it was trained) | 1.3 GB | 2.0 GB |
+| 200 blinds | 13.87 billion | 4.0 GB | 5.3 GB |
+
+- **So the whole bot on three real books takes about 6.3 GB of its own:** 5.7 GB of maps, 0.4 GB of card tables and 0.2 GB of the rest. With three small files of 0.75 GB each, mapped, about 9 GB if every page were touched. One such program with four threads fits into 15 GB, two don't. **The book for 200 blinds takes most of it.**
+- **For a training at 200 blinds** the same count says 13.87 billion numbers, 2.5 times `five`'s. It takes the place of my estimate of 13.5 below.
+
+### What doesn't work on it, and what it needs before an exam
+
+- **`hands=` (the council tells the thinking what the others hold) and `second=` are refused on a shelf,** with the reason. Neither is in today's best bot.
+- **A mend answers only where everybody has exactly 100 blinds** (`search/src/patch.rs`), whatever book it stands beside. For a book of 50 or 200 one would have to be made, and the code be told its depth.
+- **The two-player book is allowed on the list, but no such file for 100 blinds exists,** so nobody has played one. What the council's models of weak players say at a table of two nobody has checked: they were made for six.
+- **An exam's configuration can't write the list yet.** It names single files that every machine fetches. Somebody has to put the list beside them on each machine. I left that open, because nothing in the running exam may change. `shelf:` is no option of the council, so no exam's names can hold it by accident (`tools/exam/tests/test_fourth.py` passes).
+- **The council's accounts are one set as well, as you asked.** What it spent at one depth is spent at the other.
+
 ## What the real file must answer (`real/README.md`, ready since 04:10 UTC on 30 December)
 
 - **How large the price is for `five` at 50 and at 200 blinds can't be said without a file of its size that practised there.** What can be said on the free machines is a lower bound: what a small file of that depth, trained on the spot, still wins more than `five` in the same chair.
@@ -93,7 +179,7 @@ At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so
 
 - At every decision the file answers whose depth is nearest, by ratio, to what the player plays for: its own stack at the start of the hand, or the deepest of the others still in if that is less. Between 50 and 100 the border is 71, between 100 and 200 it is 141.
 - **Each name may be a searcher:** `depth:50+100@over:WORDS@blueprint:A?...|over:WORDS@blueprint:B?...`. The other way round, `over:WORDS@depth:...`, doesn't work: the thinking wants one file under it.
-- **A council can't sit inside it yet.** It keeps notes about the players, and those must be one set for all depths. For the whole bot, `both:council:...|over:...` has to learn to pick its file by the depth. That isn't built.
+- **A council can't sit inside `depth:`,** because its notes about the players must be one set for all depths. For the whole bot there is the shelf since 06:38 UTC on 30 December ("One set of notes, many books").
 - Every file may have another tree and other card groups. A hand that changes its depth in the middle, because the deepest one folds, is read anew by the next file from its first move on.
 
 **What the trainings here taught** (tree `six-mwi`, 30 card groups, 20 million rounds, 128 hands a deal):
@@ -104,7 +190,7 @@ At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so
 | 100 | 1 | 6.0 GB | 2.7 GB |
 | 200 | 2.46 | 11.5 GB | 6.3 GB |
 
-- **For `five`'s tree by the same shares:** at 50 about 1.5 billion places, 18 GB; at 200 about 13.5 billion, 162 GB, so not on the 128 GB machine that trained `five`. An estimate from `six-mwi`; `../next_tree/one_tree/exact_sizes.rs` counts `five`'s own tree and should be asked before a machine is named.
+- **For `five`'s tree by the same shares:** at 50 about 1.5 billion places, 18 GB; at 200 about 13.5 billion, 162 GB, so not on the 128 GB machine that trained `five`. That was an estimate from `six-mwi`. **Counted at 06:16 UTC on `five`'s own tree, shared as it was trained: 1.78 billion at 50 blinds, about 21 GB; 13.87 billion at 200, about 166 GB** (12 bytes a place, as its own training took; `results/shelf/tree-memory.txt`).
 - **At 200 the trainer reserves far more memory than it touches**. Without `echo 1 > /proc/sys/vm/overcommit_memory` it doesn't start on a small machine.
 - **Is `o200` the weaker file? Probably, but nothing here shows it.** It had the same rounds for 2.46 times the places, so each place was practised 2.46 times less. For the same practice a place, a file at 200 needs about 2.5 times the rounds of `five`, and one at 50 about a quarter. **A direct test, written at 04:13 UTC, before it is trained:** `o200long`, the same recipe with 40 million rounds (seed 1,320,770), in the same chair as `o200` and `o100`, on the deals of the count at 200 blinds and of its size. If it beats `o200` by 2.5 errors among strangers, `o200` is the weaker file, and the price at 200 is read from `o200long` as well.
 
