@@ -154,6 +154,8 @@ The exam costs no money, but a night of 16 machines. Whether the book falls at `
 
 **Size, fixed before its first hand:** 200 sessions of 300 hands, 60,000 in all, with the practice people 1,316,605. About 4.5 hours on one machine. Expected error: 1.0 to 1.25 bb/100. [`look.py`](look.py) plays it and says nothing before every session is there. It is read once and not made longer.
 
+**Paused (21:09 UTC on 30 December):** it began at 21:02 and was stopped a few minutes later, before its first twenty sessions were whole, because the machine was needed for another test ([`../../three_in/`](../../three_in/), about nine hours). Nobody has looked at those hands. It begins again from its first session when that test is through.
+
 **How it is read, written before its first hand:**
 
 | The shelf wins this much more at five `formula` | What I'd do |
