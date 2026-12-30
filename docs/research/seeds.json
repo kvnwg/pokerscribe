@@ -1565,6 +1565,14 @@
       "use": "Our bot at other stack sizes than 100 blinds (docs/research/runs/stack_sizes/README.md), $0: lab trainings 1,320,741 to 747 (ours at 100, 100 again, 50, 200; the strangers at 100, 50, 200), the strangers' card groups 748, ours and the strangers at 75 blinds 749 and 750, at 150 blinds 766 and 767; the cards 751 (100 blinds, the check), 752 (50), 753 (200), 754 (every seat its own stack), 755 to 758 the same with the thinking on, 759 to 764 the counts on the real file by free machines (docs/research/runs/stack_sizes/real/README.md) and 765 with a machine's number behind it (132076501 to 132076568) the trainings there, the cards 768 (75 blinds) and 769 (150 blinds), ours at 200 blinds with twice the rounds 770; practice that never counts 1,320,771 to 780. Its weak tables are the tuning players of 1,316,672 to 1,316,674.",
       "registered_in": "docs/research/runs/stack_sizes/README.md",
       "date": "2026-12-29"
+    },
+    {
+      "name": "empty-chair",
+      "milestone": "later",
+      "seeds": [1320881, 1320920],
+      "use": "Our bot at tables with five, four and three players (docs/research/runs/empty_chair/README.md), $0: lab trainings 1,320,881 to 1,320,892 (ours and the strangers for each number of players, a second one for the luck of training), the strangers' card groups 893; the cards of the counts 1,320,895 to 1,320,904, one for each number of players and kind of count as the page there says; 905 to 910 held; practice that never counts 1,320,911 to 920. Its weak tables are the tuning players of 1,316,671 (practice) and 1,316,672 to 1,316,674.",
+      "registered_in": "docs/research/runs/empty_chair/README.md",
+      "date": "2026-12-30"
     }
   ]
 }
