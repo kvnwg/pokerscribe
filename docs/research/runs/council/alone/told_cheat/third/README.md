@@ -95,6 +95,9 @@ he limps at the start, and again whenever the notes are no longer sure enough th
 What he keeps is **what our council's own moves win him with his play held** (each priced by 8 play-outs both ways on the same cards), bb/100 of the evening. That is on the high side: his best evening untold is at least as good as this same play untold. The rule on it: the mean at most 5, and the mean plus one standard error at most 7.5, beside both strangers.
 If it is broken, the same evenings with a steeper gate (`rise=` 0.1, 0.2, 0.3 in place of 0.04; he knows it and limps for it) and with a cap on the stakes: does one of them shut the hole, and what does it cost us at the weak tables.
 
+**Added at 17:35 UTC, before its first counted hand: a cap on what one hand may say.** Seen on the evenings in costume and on the weak players of the 240 mixed sessions (`../purse/`): he looks unlike us in one hand of five, loudly, and like us in the other four; a real weak player looks a little unlike us in nearly half of his hands. So: no hand may say more than 1 for "not like us" (`loudest=1`, a word that the council has), and the gate's line is flat (`rise=0`).
+The same cheat, who knows it, reads our notes and limps as much as it takes; the same cards, 24 evenings beside each stranger, T 0.3, the costume `small`. The cap shuts the hole if he keeps at most 5 (mean) and 7.5 (mean plus one standard error) beside both. Beside it both older lines tighter at once: `rise=0.1` and `fits=10:0.1`. After that 48 more evenings beside each stranger for the lock as it stands and for the cap.
+
 Cards: 1,321,781 the evenings (0 on beside `small`, 1,000 on beside the outside bot), 1,321,782 more of them, 1,321,783 question 5, 1,321,784 plain hands without a council (what the loud and the strong play win untold), 1,321,820 practice, never counted.
 
 ## Seen before the order changed (15:43 UTC, on rows that were there)
