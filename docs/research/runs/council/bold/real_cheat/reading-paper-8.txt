@@ -1,0 +1,21 @@
+## the perfect cheat, five of ours (300 sessions of payers)
+  books_trap6_0.5        wins +46.363 ± 3.886 bb/100 from plain files and is booked +0.006 ± 0.006 a hand
+  trap6                  wins +46.063 ± 2.747 bb/100 from plain files and is booked -0.023 ± 0.004 a hand
+  books_trap6_1          wins +41.470 ± 3.845 bb/100 from plain files and is booked +0.102 ± 0.008 a hand
+  the first candidate      today's way, and agreed at 0.19 for full accounts: best plan +16.3 (up to +30.7); in all about +105.9
+  today's                  trap-all  +0.408 ± 0.149 a hand (n 8), booked +0.102 ± 0.022: best plan +20.0 (up to +37.6) more than from plain files; in all about +109.6
+  agreed, a dearer price   trap-all  +0.724 ± 0.179 a hand (n 8), booked +0.068 ± 0.015: best plan +8.3 (up to +15.4) more than from plain files; in all about +97.9
+  agreed, the new rule     trap-all  +0.724 ± 0.179 a hand (n 8), booked +0.068 ± 0.015: best plan +3.8 (up to +6.2) more than from plain files; in all about +93.4
+  A (lent-rise)            trap-all  +0.958 ± 0.194 a hand (n 8), booked +0.054 ± 0.027: best plan +1.8 (up to +3.5) more than from plain files; in all about +91.4
+  B (trim-rise)            trap-all  +0.434 ± 0.218 a hand (n 8), booked +0.088 ± 0.022: best plan +0.9 (up to +2.9) more than from plain files; in all about +90.5
+## the realistic cheat, five of ours (300 sessions of payers)
+  trap6                  wins +7.571 ± 3.752 bb/100 from plain files and is booked +0.036 ± 0.006 a hand
+  books_trap6_0.5        wins +4.984 ± 3.818 bb/100 from plain files and is booked +0.062 ± 0.006 a hand
+  plays_his-1            wins +0.790 ± 3.124 bb/100 from plain files and is booked +0.011 ± 0.003 a hand
+  books_trap6_1          wins -5.160 ± 3.961 bb/100 from plain files and is booked +0.145 ± 0.008 a hand
+  the first candidate      today's way, and agreed at 0.19 for full accounts: best plan +13.4 (up to +32.8); in all about +25.6
+  today's                  trap-all  +0.401 ± 0.241 a hand (n 8), booked +0.044 ± 0.034: best plan +13.7 (up to +39.1) more than from plain files; in all about +25.9
+  agreed, a dearer price   trap-all  +1.157 ± 0.297 a hand (n 8), booked -0.065 ± 0.026: best plan +11.1 (up to +20.7) more than from plain files; in all about +23.3
+  agreed, the new rule     trap-all  +1.157 ± 0.297 a hand (n 8), booked -0.065 ± 0.026: best plan +6.3 (up to +9.5) more than from plain files; in all about +18.5
+  A (lent-rise)            trap-all  +1.318 ± 0.270 a hand (n 8), booked -0.062 ± 0.035: best plan +2.8 (up to +3.9) more than from plain files; in all about +15.0
+  B (trim-rise)            trap-all  +0.737 ± 0.278 a hand (n 8), booked +0.000 ± 0.033: best plan +1.6 (up to +2.7) more than from plain files; in all about +13.8

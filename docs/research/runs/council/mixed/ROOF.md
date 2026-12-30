@@ -1,6 +1,6 @@
 # Mixed tables, the roof: what could the council of the exam win beside strong players?
 
-**Status, 30 December 2026, 03:36 UTC: with two weak of five the roof is low.** Asking nothing of a strong player still in wins A only +1.34 ± 1.36 bb/100 more and B +0.68 ± 1.07. Five with two errors off was the bar. What holds the two forms down there is the **price**, and not the strong player in the hand: with no price at all A would win +12.5 ± 2.2 more, +10.4 ± 2.0 of it in hands where only weak ones are left. That arm may never be fielded. Three weak of five is running. Lab files, $0. Seeds: the cards of step 1 (`README.md` here, 1,320,565 to 569). Nothing here adopts anything.
+**Status, 30 December 2026, 08:32 UTC: read to the end, and the roof is low. No lock is built.** Asking nothing of a strong player still in brings no more chips that show: with two weak of five A +1.34 ± 1.36 bb/100 and B +0.68 ± 1.07, with three A +0.08 ± 1.33 and B -3.12 ± 1.64. Five with two errors off was the bar, and none of the four is near it. What holds the two forms down is the **price**, and not the strong player in the hand: with no price at all A would win +12.5 ± 2.2 more with two weak ones and +14.2 ± 2.7 with three, most of it in hands where only weak ones are left. That arm may never be fielded. The way to those chips is the word that nobody at the table is ours (`../alone/SITS_ALONE.md`). Lab files, $0. Seeds: the cards of step 1 (`README.md` here, 1,320,565 to 569). Nothing here adopts anything.
 
 **Like you're five.** At a real table two or three players are weak and the others are strong. Our helper stays quiet as soon as a strong one is in the hand. If it were allowed to talk then too, for free, how many more chips would it bring? That is the roof: no safe helper can bring more than that. If the roof is low, we needn't build anything.
 
@@ -73,3 +73,30 @@ In chips: +2.74 ± 1.84, +1.97 ± 1.90 and +13.74 ± 3.31.
 So even with a free hand everywhere, five parts of six come from hands that need no new lock: the strong ones have folded, and only the price keeps us quiet.
 
 **What this doesn't say:** that a lower price would be safe. The price is what protects us from a cheat who plays weak on purpose, and from paying the same gifts to several councils of ours. This arm shows how much lies behind it, not how much of it can be had.
+
+## Three weak of five (read once, 08:32 UTC, all 200 sessions)
+
+| | folk | formula | amateur | learned | gut | **all five** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **The roof of A** (neither asked, less A) | -3.0 ± 3.5 | +0.7 ± 2.4 | -1.9 ± 2.4 | +1.2 ± 1.3 | +3.4 ± 4.4 | **+0.08 ± 1.33** |
+| **The roof of B** | -6.4 ± 3.6 | -6.1 ± 2.3 | -3.5 ± 2.3 | -0.6 ± 0.9 | +1.0 ± 6.5 | **-3.12 ± 1.64** |
+| A with nobody paying, less A | +19.4 ± 6.9 | +27.6 ± 7.1 | -3.8 ± 6.1 | +8.8 ± 3.8 | +18.9 ± 6.1 | **+14.18 ± 2.74** |
+
+In chips: -0.71 ± 2.74, -0.86 ± 2.18 and +13.93 ± 4.19.
+
+| | Over the plain file | Hands open | Beside a guest |
+| --- | ---: | ---: | ---: |
+| Today's | +8.16 ± 1.14 | 17.9% | |
+| A | +9.40 ± 1.72 | 6.2% | |
+| B | +11.14 ± 1.72 | 6.3% | |
+| A, neither asked | +9.48 ± 1.62 | 29.5% | 25.0% |
+| B, neither asked | +8.02 ± 1.87 | 29.4% | 24.8% |
+| A, nobody pays | +23.59 ± 2.91 | 84.0% | 66.0% |
+
+**By the rule: neither roof is clearly above 5** (two errors off: -2.6 and -6.4). With the two of the first half that is none of four, so by rule 2 I stop here: no small lock, no big one.
+
+- **My guess was right about the small lock, and too kind.** Hands in which the strong ones have only yet to act bring -0.8 ± 0.4 for A and -1.1 ± 0.4 for B. Moves after the flop beside a strong one bring +0.9 ± 0.5 and +0.6 ± 0.5.
+- **B loses by talking more,** just short of two errors, and most of it in hands with only weak ones in (-2.4 ± 1.4). A likely reason, not tested: moves beside a strong one use up the weak ones' accounts, and then nothing is left for the better hands.
+- **The price is what counts, again:** with nobody paying A wins +14.2 ± 2.7 more, +11.1 ± 2.1 of it with only weak ones in. Told that it sits alone, A won +13.16 ± 2.20 over today's bot on the same cards (`../alone/SITS_ALONE.md`), and it needs no new lock.
+
+**Rows:** `roof_rows.tar.xz` here, together with `../alone/strong_rows.tar.xz` (A and B as they are). Unpack both into one folder: `read_roof.py FOLDER m2` and `m3` give these figures to the last digit.

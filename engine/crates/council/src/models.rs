@@ -150,6 +150,27 @@ fn files() -> &'static Files {
     })
 }
 
+/// Types that a program lends besides the two files. **For measurements only:** no agent's name leads to one ([`lend`]).
+static LENT: [OnceLock<Types>; 8] = [const { OnceLock::new() }; 8];
+
+/// Lends the learned types of `types` for as long as the program runs. The number is that of [`Model::Learned`] and [`crate::agent::Council::with_types`].
+pub fn lend(types: Types) -> usize {
+    let free = LENT.iter().position(|x| x.get().is_none()).expect("a program lends eight sets of types at most");
+    LENT[free].set(types).expect("one at a time");
+    files().types.len() + free
+}
+
+/// The learned types behind a number.
+pub(crate) fn types(file: usize) -> &'static Types {
+    let ours = &files().types;
+    ours.get(file).unwrap_or_else(|| LENT[file - ours.len()].get().expect("types that were lent"))
+}
+
+/// How high the learned types raise: ours all alike, those that were lent in their own way.
+fn sizes(file: usize) -> &'static crate::doubles::Sizes {
+    &types(if file < files().types.len() { 0 } else { file }).sizes
+}
+
 /// Every model of the kinds asked for, kind by kind. `wrong`: the folder of kind W, which has to be a good one if it is asked for
 /// ([`wrong::open`]).
 pub fn library(kinds: &[Kind], seed: u64, wrong: Option<&Path>) -> Vec<Vec<Model>> {
@@ -217,7 +238,7 @@ impl Model {
                 m.chances(&o.facts, &holds, false)[o.did as usize]
             }),
             Model::Learned(file, t) => {
-                let t = &files().types[*file].types[*t];
+                let t = &types(*file).types[*t];
                 std::array::from_fn(|k| t.chance(o, k as u8))
             }
             Model::Double(person) => files().doubles.before(*person, o),
@@ -290,7 +311,7 @@ impl Model {
                 }
             }
             Model::Learned(file, t) => {
-                let t = &files().types[*file].types[*t];
+                let t = &types(*file).types[*t];
                 let chances: [f64; cards::KINDS] = std::array::from_fn(|k| t.chance(o, k as u8));
                 weights.iter_mut().zip(&b.kind).for_each(|(w, &c)| *w *= chances[c as usize]);
             }
@@ -358,7 +379,7 @@ impl Model {
             Model::Amateur(m) => m.chances(&o.facts, &holds(boards, o.street, i), o.street == 3)[o.did as usize],
             Model::Learned(file, t) => {
                 let column = on.map_or(Starts::get().start[i], |b| b.kind[i]);
-                files().types[*file].types[*t].chance(o, column)
+                types(*file).types[*t].chance(o, column)
             }
             Model::Double(person) => files().doubles.chance(*person, o, i, on.map(|b| (b.place[i], b.kind[i]))),
             Model::Person(m) => m.chance(o, people::sort(Starts::get().hands[i], if o.street == 0 { &[] } else { boards.cards(o.street) })),
@@ -464,7 +485,7 @@ impl Model {
             (Model::Invented(m), What::Worth(x)) => m.act(s, &f, *x, dice),
             (Model::Amateur(m), What::Amateur(h)) => m.act(s, &f, h, dice),
             (Model::Learned(file, t), What::Column(c)) => {
-                files().types[*file].types[*t].act(&files().types[0].sizes, s, &f, *c, dice)
+                types(*file).types[*t].act(sizes(*file), s, &f, *c, dice)
             }
             (Model::Double(person), What::Double(h)) => files().doubles.act(*person, s, &f, h, dice),
             (Model::Person(m), What::Sort(x)) => m.act(s, &f, *x, moods, dice),
@@ -491,7 +512,7 @@ impl Model {
         let all = match (self, held) {
             (Model::Invented(m), What::Worth(x)) => m.chances(f, *x),
             (Model::Amateur(m), What::Amateur(h)) => m.chances(f, h, s.street() == Street::River),
-            (Model::Learned(file, t), What::Column(c)) => files().types[*file].types[*t].chances(s, *c),
+            (Model::Learned(file, t), What::Column(c)) => types(*file).types[*t].chances(s, *c),
             (Model::Double(person), What::Double(h)) => files().doubles.chances_at(*person, s, h),
             (Model::Person(m), What::Sort(x)) => m.chances(s, f, *x, moods),
             _ => unreachable!("a hand held by another kind of model"),
@@ -504,7 +525,7 @@ impl Model {
             _ => match (self, held) {
                 (Model::Invented(m), _) => m.raise(s, f, dice.unit()),
                 (Model::Amateur(m), What::Amateur(h)) => m.raise(s, f, h, dice),
-                (Model::Learned(..), _) => files().types[0].sizes.raise(s, f, dice),
+                (Model::Learned(file, _), _) => sizes(*file).raise(s, f, dice),
                 (Model::Person(m), What::Sort(x)) => m.raise(s, *x, moods, dice),
                 _ => files().doubles.sizes.raise(s, f, dice),
             },
