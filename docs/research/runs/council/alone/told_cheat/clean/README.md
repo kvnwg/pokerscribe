@@ -1,6 +1,6 @@
 # The clean purse: a told council that a cheat can't fill by striking
 
-**Status, 30 December 2026, 14:09 UTC: the rule, written before any hand of this page was played or counted.** $0, one container. It adopts nothing.
+**Status, 30 December 2026, 13:58 UTC: the rule, written before any hand of this page was played or counted.** $0, one container. It adopts nothing.
 
 [`../README.md`](../README.md): the told form gives a clever cheat 6.6 bb/100 more an evening than our best bot does, and no smaller purse stops him ([`../purse/`](../purse/README.md)), because he fills it himself: his wild play is booked as a gift of 0.14 blinds a hand.
 But what he "gives" in a hand in which our council is open against him isn't a gift. It is the strike.
@@ -14,6 +14,21 @@ Only with `shared=off`, `door=X` and `counts=now`; off by default. Two purses fo
   - **Clean gifts only.** In a hand in which the council was open against him by either door, only those of his moves count that he makes after we have folded. In all other hands every move of his counts, as today.
   - **CREDIT is for the names that sit there in the first hand of our session.** A name that comes later starts with nothing.
   - Like B's purse it never falls below zero, so bad luck is forgotten; with `debts` it may.
+
+## A change, 30 December, 14:15 UTC, before any hand of our side was read: which gifts count
+
+The first half of his side (40 evenings among one of the two strangers) says that the purse as ordered can't hold him, whatever it costs us:
+
+| `trap-all` at our plain file, booked a hand | |
+| --- | ---: |
+| with all his moves | +0.168 |
+| with those after our own fold | **+0.157** |
+| so with those before it | +0.011 ± 0.013 |
+
+**Nearly all his "gifts" are made after our cards are gone.** They aren't his strikes: he plays against the strangers, whose files he knows, and our file takes that for bad play. They cost him nothing. So with the gifts counted as ordered he may strike in 65 to 90% of the hands, for every price and credit of the grid. 43% is the limit.
+
+**So the clean purse counts the other half:** a gift counts only if it was made **to us while we played our file**. That is: a move that he makes before we fold, in a hand in which the council was open at none of our decisions. What he does after our fold never counts, and a hand in which we were open to him counts nothing.
+He can fill the purse only by really losing chips to our file, and the price is above what a strike is worth. Everything else stays as ordered, and so does the rule below. The variants stand beside it in his.py.
 
 ## The rule
 
