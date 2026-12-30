@@ -1,0 +1,45 @@
+others, practice: strangers [120, 120, 120], copies 40, weak ones [60, 60, 60, 60, 60]
+today's line                   strangers: second 10.33%, outside  9.58%, big  0.11%, mean  6.67% | copies 0.03% | weak 87.5% (folk 94, formula 94, amateur 94, learned 60, gut 96)
+rise=0.02                      strangers: second  5.56%, outside  5.20%, big  0.06%, mean  3.61% | copies 0.01% | weak 84.9% (folk 93, formula 93, amateur 94, learned 49, gut 96)
+rise=0.03                      strangers: second  4.02%, outside  3.87%, big  0.05%, mean  2.64% | copies 0.01% | weak 83.7% (folk 93, formula 92, amateur 93, learned 45, gut 95)
+rise=0.04                      strangers: second  2.70%, outside  3.22%, big  0.04%, mean  1.99% | copies 0.00% | weak 82.2% (folk 92, formula 92, amateur 93, learned 40, gut 95)
+-- at the weak share of rise=0.02, 84.9%; it is open against strangers in 3.61%:
+  all files, plain flat 0.0000: mean 0.88%, 0.25 times; 0.76, 1.86, 0.03 (open less often against weak ones at 2.94 already, 83.8%)
+  all files, plain rise 0.0000: mean 0.88%, 0.25 times; 0.76, 1.86, 0.03 (open less often against weak ones at 2.94 already, 83.8%)
+  all files, slip flat 0.0000: mean 0.43%, 0.12 times; 0.48, 0.77, 0.03 (open less often against weak ones at 2.94 already, 82.5%)
+  all files, slip rise 0.0000: mean 0.43%, 0.12 times; 0.48, 0.77, 0.03 (open less often against weak ones at 2.94 already, 82.5%)
+  strangers second, guess big, slip flat 0.135: 2.01% (rise=0.02: 5.56%)
+  strangers second, guess second (HIS OWN, the ceiling), slip flat 0.053: 0.00% (rise=0.02: 5.56%)
+  strangers out, guess big, slip flat 0.135: 3.73% (rise=0.02: 5.20%)
+  strangers out, guess second, slip flat 0.053: 1.21% (rise=0.02: 5.20%)
+  strangers big, guess big (HIS OWN, the ceiling), slip flat 0.135: 0.00% (rise=0.02: 0.06%)
+  strangers big, guess second, slip flat 0.053: 0.05% (rise=0.02: 0.06%)
+-- at the weak share of rise=0.03, 83.7%; it is open against strangers in 2.64%:
+  all files, plain flat 0.0896: mean 0.84%, 0.32 times; 0.70, 1.79, 0.03
+  all files, plain rise 0.0008: mean 0.85%, 0.32 times; 0.71, 1.81, 0.03
+  all files, slip flat 0.0000: mean 0.43%, 0.16 times; 0.48, 0.77, 0.03 (open less often against weak ones at 2.94 already, 82.5%)
+  all files, slip rise 0.0000: mean 0.43%, 0.16 times; 0.48, 0.77, 0.03 (open less often against weak ones at 2.94 already, 82.5%)
+  strangers second, guess big, slip flat 0.843: 1.36% (rise=0.03: 4.02%)
+  strangers second, guess second (HIS OWN, the ceiling), slip flat 0.766: 0.00% (rise=0.03: 4.02%)
+  strangers second, guess out, slip flat 0.243: 1.70% (rise=0.03: 4.02%)
+  strangers out, guess big, slip flat 0.843: 2.64% (rise=0.03: 3.87%)
+  strangers out, guess second, slip flat 0.766: 0.77% (rise=0.03: 3.87%)
+  strangers out, guess out (HIS OWN, the ceiling), slip flat 0.243: 0.00% (rise=0.03: 3.87%)
+  strangers big, guess big (HIS OWN, the ceiling), slip flat 0.843: 0.00% (rise=0.03: 0.05%)
+  strangers big, guess second, slip flat 0.766: 0.04% (rise=0.03: 0.05%)
+  strangers big, guess out, slip flat 0.243: 0.03% (rise=0.03: 0.05%)
+-- at the weak share of rise=0.04, 82.2%; it is open against strangers in 1.99%:
+  all files, plain flat 0.8346: mean 0.58%, 0.29 times; 0.48, 1.24, 0.02
+  all files, plain rise 0.0094: mean 0.57%, 0.28 times; 0.43, 1.24, 0.03
+  all files, slip flat 0.1596: mean 0.39%, 0.20 times; 0.42, 0.71, 0.03
+  all files, slip rise 0.0021: mean 0.38%, 0.19 times; 0.38, 0.71, 0.03
+  strangers second, guess big, slip flat 1.630: 0.85% (rise=0.04: 2.70%)
+  strangers second, guess second (HIS OWN, the ceiling), slip flat 1.544: 0.00% (rise=0.04: 2.70%)
+  strangers second, guess out, slip flat 0.982: 1.35% (rise=0.04: 2.70%)
+  strangers out, guess big, slip flat 1.630: 1.97% (rise=0.04: 3.22%)
+  strangers out, guess second, slip flat 1.544: 0.42% (rise=0.04: 3.22%)
+  strangers out, guess out (HIS OWN, the ceiling), slip flat 0.982: 0.00% (rise=0.04: 3.22%)
+  strangers big, guess big (HIS OWN, the ceiling), slip flat 1.630: 0.00% (rise=0.04: 0.04%)
+  strangers big, guess second, slip flat 1.544: 0.01% (rise=0.04: 0.04%)
+  strangers big, guess out, slip flat 0.982: 0.02% (rise=0.04: 0.04%)
+PICKED: nothing, every form is open less often against weak players at 2.94 already

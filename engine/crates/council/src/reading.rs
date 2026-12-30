@@ -10,7 +10,7 @@ use crate::spot::{Did, Facts, Seen, SEATS};
 use crate::File;
 
 /// The least chance our own file gives to anything another player does.
-const LEAST_OF_FILE: f64 = 0.002;
+pub(crate) const LEAST_OF_FILE: f64 = 0.002;
 
 /// Which of our moves in the hand is next (the first is 1).
 pub fn turn(s: &State, us: usize) -> u64 {

@@ -433,6 +433,8 @@ pub struct Council {
     /// Decisions at the table that ran out of time.
     struck: AtomicU64,
     second: Option<Second>,
+    /// Files of strong players who aren't us ([`Council::with_strangers`]).
+    strangers: Vec<Arc<dyn File>>,
 }
 
 /// What is known of each seat's player. `None`: nothing.
@@ -458,7 +460,15 @@ impl Council {
         let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Wrong, Kind::Doubles, Kind::People];
         let file: Arc<dyn File> = if options.quiet.is_none() && file.has_gaps() { Arc::new(Untold(file)) } else { file };
         let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
-        Council { file, library, order, say, options, trial: Trial::default(), fitted: vec![], struck: AtomicU64::new(0), second: None }
+        Council { file, library, order, say, options, trial: Trial::default(), fitted: vec![], struck: AtomicU64::new(0), second: None, strangers: vec![] }
+    }
+
+    /// The same council with a third answer in its notes: strong, but not one of us. Each of `files` is a guess at such a player, at its full weight beside our own file, so that
+    /// nobody is surely unlike us whom any of them explains (`docs/research/runs/council/strong_stranger/README.md`). They play nothing, and nobody is taken for a copy of them.
+    pub fn with_strangers(self, files: Vec<Arc<dyn File>>) -> Council {
+        assert!(files.is_empty() || self.is_fixed() && self.options.notes && self.options.gate, "strangers are for a fixed council with notes and the gate");
+        assert!(files.is_empty() || self.options.loudest.is_none() && self.second.is_none(), "strangers don't go with loudest= or a second file");
+        Council { strangers: files, ..self }
     }
 
     /// The same council with a second file, which plays whole hands against players who are surely unlike us and whose accounts cover `pays` big blinds,
@@ -923,15 +933,21 @@ impl Council {
                         return self.known_unlike_us(known[seat], gate);
                     }
                     let (chances, by_file) = others.chances(k, followed, file);
-                    let by_us = match &self.second {
-                        Some(second) => {
-                            let now = [by_file.max(1e-9), others.chance_of_second(k, followed, &*second.file).max(1e-9)];
-                            known[seat].map_or(now[0].max(now[1]), |notes| notes.as_us(now))
-                        }
-                        None => by_file,
-                    };
+                    let by_us = self.by_us(k, by_file, others, followed, known);
                     self.unlike_us(known[seat], chances.into_iter(), by_us, gate)
                 }))
+    }
+
+    /// How likely one of us, or a strong stranger whose file we have, was to act as `live()[k]` did in this hand, beside all the notes say; `by_file` our own file's chance.
+    fn by_us(&self, k: usize, by_file: f64, others: &Others<'_>, followed: &mut Followed, known: &Known<'_>) -> f64 {
+        if self.second.is_none() && self.strangers.is_empty() {
+            return by_file;
+        }
+        let second = self.second.as_ref().map_or(by_file, |x| others.chance_of_second(k, followed, &*x.file));
+        let now = [by_file.max(1e-9), second.max(1e-9)];
+        let strange: Vec<f64> = self.strangers.iter().enumerate().map(|(which, file)| others.chance_of_stranger(k, followed, which, &**file).max(1e-9)).collect();
+        let best = strange.iter().copied().fold(now[0].max(now[1]), f64::max);
+        known[others.live()[k]].map_or(best, |notes| notes.as_us(now, &strange))
     }
 
     /// Whether the second file plays this hand for whoever is to act at `s`, which is [`turned`]. That is decided at their first decision of the hand, so
@@ -960,6 +976,7 @@ impl Council {
     fn nothing_known(&self) -> Notes {
         let mut notes = Notes::new(&self.library);
         notes.also = self.second.as_ref().map(|_| [0.0; 2]);
+        notes.strange = vec![0.0; self.strangers.len()];
         if self.keeps_accounts() { notes.with_credit(self.options.credit) } else { notes }
     }
 
@@ -991,7 +1008,8 @@ impl Council {
     fn read(&self, others: &Others<'_>, followed: &mut Followed, known: &Known<'_>, many: &[usize; SEATS]) -> Vec<Read> {
         let of = |(k, &seat): (usize, &usize)| {
             let (chances, by_file) = others.chances(k, followed, &*self.file);
-            let now = chances.iter().map(|x| (x / by_file.max(1e-9)).ln());
+            let by_us = self.by_us(k, by_file, others, followed, known).max(1e-9);
+            let now = chances.iter().map(|x| (x / by_us).ln());
             let nobody = self.nothing_known();
             let notes = known[seat].unwrap_or(&nobody);
             Read {
@@ -1026,6 +1044,12 @@ impl Council {
             (None, _) => notes.also = None,
             (Some(_), None) if hands > 0 => return Err("notes without what a second file says, and the council has one (second=)".into()),
             (Some(_), also) => notes.also = also.or(Some([0.0; 2])),
+        }
+        match self.strangers.len() {
+            n if n == notes.strange.len() => {}
+            0 => notes.strange = vec![],
+            _ if hands > 0 => return Err("notes without what each stranger's file says, and the council has some (stranger=)".into()),
+            n => notes.strange = vec![0.0; n],
         }
         match (self.asks_surprise(), &notes.surprises) {
             (false, _) => notes.surprises = None,
@@ -1281,6 +1305,8 @@ struct Seated {
     reading: Reading,
     /// The same hand if everybody played our second file. Empty without one.
     by_second: Reading,
+    /// The same if everybody played the file of a strong stranger, by file.
+    by_strangers: Vec<Reading>,
     followed: Followed,
     probs: ActionProbs,
     /// Whether the second file plays the hand, once we have had a decision, and against whom, counted from the button.
@@ -1301,6 +1327,8 @@ impl Seated {
         if let Some(second) = &self.council.second {
             self.by_second.follow(&s, view.seat(), &*second.file);
         }
+        self.by_strangers.resize_with(self.council.strangers.len(), Reading::default);
+        self.by_strangers.iter_mut().zip(&self.council.strangers).for_each(|(by, file)| by.follow(&s, view.seat(), &**file));
         s
     }
 
@@ -1312,6 +1340,7 @@ impl Seated {
             notes: HashMap::new(),
             reading: Reading::default(),
             by_second: Reading::default(),
+            by_strangers: vec![],
             followed: Followed::default(),
             probs: ActionProbs::new(),
             second: None,
@@ -1370,6 +1399,7 @@ impl Player for Seated {
     fn begin_hand(&mut self, _view: &View<'_>) {
         self.reading = Reading::default();
         self.by_second = Reading::default();
+        self.by_strangers.clear();
         self.followed = Followed::default();
         (self.second, self.met) = (None, [false; SEATS]);
     }
@@ -1413,6 +1443,7 @@ impl Player for Seated {
                     None => notes.add(library, &self.reading, &s, view.seat(), seat, up),
                 }
                 notes.add_second([&self.reading, &self.by_second], &s, view.seat(), seat, up);
+                notes.add_strangers(&self.by_strangers, &s, view.seat(), seat, up);
                 if self.council.asks_people() {
                     notes.lived(&s, seat);
                 }
@@ -1555,10 +1586,12 @@ pub struct Named<'a> {
     pub trial: Trial,
     /// The second file, what a hand of it costs, and its gate ([`crate::second`]).
     pub second: Option<(&'a Path, f64, f64)>,
+    /// Files of strong strangers, each with its folder of card groups and how it hears bets ([`Council::with_strangers`]).
+    pub strangers: Vec<(&'a str, &'a str, ReadRules)>,
 }
 
-/// The words of a [`Trial`] that an agent's name may hold.
-const WEIGHED: [&str; 21] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "opens", "own", "shy", "moves", "plans", "raises", "bold", "pull", "guests"];
+/// The words of a [`Trial`] that an agent's name may hold, and `stranger`, which names files and is read before them. The exam's kit reads this list.
+const WEIGHED: [&str; 22] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "opens", "own", "shy", "moves", "plans", "raises", "bold", "pull", "guests", "stranger"];
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
@@ -1587,6 +1620,8 @@ impl<'a> Named<'a> {
     /// `guests=PAYS:FROM[:WAY]`, hands with somebody still in who hasn't paid or isn't surely unlike us, at the price of those who have and are ([`Trial::guests`]);
     /// `second=FILE2&second-pays=X`, a second file on the same card groups for hands against players who are surely unlike us, and its price in big blinds
     /// ([`crate::second`]); `second-gate=X`, how sure it must be of that (0.95, as the council itself); `moves=off`, a council that chooses the file and never changes a move ([`Trial::moves`]).
+    /// `stranger=FILE@FOLDER[@RULES]`, as often as there are files: a strong player who isn't one of us, a third answer in the notes ([`Council::with_strangers`]). FOLDER: its
+    /// card groups, RULES: how it hears bets, as `read=`; FILE may be `plcp:FILE`.
     /// `kinds=none` asks nobody: the plain file. FILE may also be `plcp:FILE`: the outside bot's, read by
     /// our reader (`outside::plcp`); then `tables=` is its folder of card groups.
     pub fn parse(rest: &'a str) -> Result<Named<'a>, String> {
@@ -1599,6 +1634,7 @@ impl<'a> Named<'a> {
             options: Options::default(),
             trial: Trial::default(),
             second: None,
+            strangers: vec![],
         };
         let (mut second, mut its_price, mut its_gate) = (None, None, None);
         let switch = |value: &str| match value {
@@ -1629,6 +1665,14 @@ impl<'a> Named<'a> {
                     _ => return Err(format!("{option}: big blinds")),
                 },
                 "second" => second = Some(Path::new(value)),
+                "stranger" => {
+                    let mut parts = value.split('@');
+                    let (file, tables, rules) = (parts.next().unwrap_or(""), parts.next().unwrap_or(""), parts.next());
+                    if file.is_empty() || tables.is_empty() || parts.next().is_some() {
+                        return Err(format!("{option}: FILE@FOLDER, or FILE@FOLDER@RULES"));
+                    }
+                    named.strangers.push((file, tables, rules.map_or(Ok(ReadRules::default()), ReadRules::parse)?));
+                }
                 "second-pays" => match value.parse::<f64>() {
                     Ok(x) if x > 0.0 && x.is_finite() => its_price = Some(x),
                     _ => return Err(format!("{option}: a number above 0")),
@@ -1688,6 +1732,14 @@ impl<'a> Named<'a> {
         }
         if named.second.is_some() && named.options.loudest.is_some() {
             return Err("second= and loudest= don't go together: that one asks our own file alone who is one of us".into());
+        }
+        if !named.strangers.is_empty() {
+            if named.options.fixed.is_none() || !named.options.notes || !named.options.gate {
+                return Err("stranger= is for a fixed council with notes and the gate: give it salt=N".into());
+            }
+            if named.options.loudest.is_some() || named.second.is_some() {
+                return Err("stranger= doesn't go with loudest= or second=: they ask other files who is one of us".into());
+            }
         }
         if matches!((&named.second, named.options.pays), (&Some((_, its, _)), Some(pays)) if its > pays) {
             return Err("second-pays= above pays=: an open hand would cost less than a shut one".into());
@@ -1752,11 +1804,20 @@ impl<'a> Named<'a> {
     /// [`Named::open`], on this strategy instead of the file: the file with something over it, such as a patch.
     pub fn open_on(&self, file: Arc<dyn File>) -> Result<Council, String> {
         self.options.wrong.as_deref().map(crate::wrong::open).transpose()?;
-        let council = Council::new(file, self.options.clone()).on_trial(self.trial);
+        let council = Council::new(file, self.options.clone()).on_trial(self.trial).with_strangers(self.open_strangers()?);
         Ok(match self.open_second()? {
             Some((file, pays, gate)) => council.with_second(file, pays, gate),
             None => council,
         })
+    }
+
+    /// The files of strong strangers. They are mapped, since several arms of a program may hold them.
+    pub fn open_strangers(&self) -> Result<Vec<Arc<dyn File>>, String> {
+        let open = |&(file, tables, read): &(&str, &str, ReadRules)| {
+            let named = Named { file: Path::new(file), tables: Some(Path::new(tables)), load: Load::Map, read, options: Options::default(), trial: Trial::default(), second: None, strangers: vec![] };
+            named.open_file()
+        };
+        self.strangers.iter().map(open).collect()
     }
 
     /// The second file, its price and its gate, opened as the first is.
@@ -1765,7 +1826,7 @@ impl<'a> Named<'a> {
         if self.outside().is_some() || file.to_str().is_some_and(|x| x.starts_with(PLCP)) {
             return Err("second= is for files of our own".into());
         }
-        Ok(Some((Named { file, second: None, options: self.options.clone(), ..*self }.open_file()?, pays, gate)))
+        Ok(Some((Named { file, second: None, strangers: vec![], options: self.options.clone(), ..*self }.open_file()?, pays, gate)))
     }
 
     /// [`Named::parse`] and [`Named::open`], and `rest` may hold the words of a trial too ([`Trial::split`]). For the programs that measure: the

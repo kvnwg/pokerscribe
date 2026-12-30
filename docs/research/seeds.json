@@ -1573,6 +1573,14 @@
       "use": "Our bot at tables with five, four and three players (docs/research/runs/empty_chair/README.md), $0: lab trainings 1,320,881 to 1,320,892 (ours and the strangers for each number of players, a second one for the luck of training), the strangers' card groups 893; the cards of the counts 1,320,895 to 1,320,904, one for each number of players and kind of count as the page there says; 905 to 910 held; practice that never counts 1,320,911 to 920. Its weak tables are the tuning players of 1,316,671 (practice) and 1,316,672 to 1,316,674.",
       "registered_in": "docs/research/runs/empty_chair/README.md",
       "date": "2026-12-30"
+    },
+    {
+      "name": "strong-stranger",
+      "milestone": "later",
+      "seeds": [1320921, 1320960],
+      "use": "A THIRD ANSWER IN THE COUNCIL'S NOTES, strong but not one of us (docs/research/runs/council/strong_stranger/README.md, lab and own files, $0): 1,320,921 and 922 the lab's practice and counted evenings, 1,320,923 and 924 the real files', 1,320,925 to 958 for what follows, 1,320,959 and 960 trying the programs out, never counted. Weak players: 1,316,671 from session 140,000 on, the folk's open people of 1,317,859 from 120,000 on. The sealed people play nowhere.",
+      "registered_in": "docs/research/runs/council/strong_stranger/README.md",
+      "date": "2026-12-30"
     }
   ]
 }
