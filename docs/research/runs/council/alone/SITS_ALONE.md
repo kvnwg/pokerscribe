@@ -1,6 +1,6 @@
 # Told that it sits alone: what the council wins when it knows that nobody else at the table is one of ours
 
-**Status, 30 December 2026, 06:11 UTC: no told form holds at the strong tables, not with a steeper rise either, so the real file isn't started by this page's rule.** Told that it sits alone, A loses about 1.5 ± 0.5 bb/100 more there than untold, over both sets of cards. B loses 0.6 ± 0.5 more, and with a rise of 0.03 or 0.04 nothing that shows; but none of them is shown to stay above the exam's line of -0.75, because 240 sessions leave an error of 0.5 to 0.8. With two weak of five the word is worth about 10 bb/100 to both forms (part 1). Playing now: what B still wins at the mixed tables with the steeper rises (2c). **The manager's answer (06:11 UTC): the real file's strong tables are played with sessions enough, together with the third answer in the notes** (part 6; the kit is ready and waits for its start). Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
+**Status, 30 December 2026, 06:34 UTC: no told form holds at the strong tables, not with a steeper rise either, so the real file isn't started by this page's rule.** Told that it sits alone, A loses about 1.5 ± 0.5 bb/100 more there than untold, over both sets of cards. B loses 0.6 ± 0.5 more, and with a rise of 0.03 or 0.04 nothing that shows; but none of them is shown to stay above the exam's line of -0.75, because 240 sessions leave an error of 0.5 to 0.8. With two weak of five the word is worth about 10 bb/100 to both forms (part 1). **The steeper rises cost B nothing at tables with two weak ones** (2c): told with 0.03 or 0.04 it is still 9.8 ± 2.0 and 9.7 ± 1.9 ahead of today's bot. Three weak of five are playing now. **The manager's answer (06:11 UTC): the real file's strong tables are played with sessions enough, together with the third answer in the notes** (part 6; the kit is ready and waits for its start). Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
 
 **Like you're five.** Our helper saves its tricks up when it fears that some of the others at the table are its own brothers, because then a thief could rob all of them at once. At a real table there are no brothers, and we know that, because we sat the robot down. So we tell it: you are alone. Then it needn't save. We look at how much more it wins, and at what a thief gets if we told it wrong.
 
@@ -112,6 +112,20 @@ bb/100, priced, 72,000 hands an arm:
 ### Part 2c: what a steeper rise leaves of the winnings (written down 06:10 UTC; its first hands began at 06:09, none was looked at)
 
 The two steeper B forms at the mixed tables of part 1, on its cards, 40 sessions a kind: two weak ones first, then three. B and not A, chosen before this table was looked at: B lost less at both strong sets, and it gives a cheat a tenth. It decides nothing by itself, because no form holds in part 2. It says what is at stake: whether a B that is safer at strong tables is still ahead of today's bot by more than two errors (rule 1). Three weak ones for the forms of part 1 follow as planned.
+
+**What came out with two weak of five (read once, 06:33 UTC, all 200 sessions).** bb/100, priced, 60,000 hands an arm:
+
+| | folk | formula | amateur | learned | gut | **all five** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| B told, less today's bot (part 1) | +10.9 ± 4.6 | +11.5 ± 3.1 | -4.8 ± 3.4 | +0.7 ± 3.5 | +31.0 ± 7.1 | +9.85 ± 2.04 |
+| **with `rise=0.03`** | +10.0 ± 4.6 | +9.2 ± 3.1 | -3.4 ± 3.3 | -0.3 ± 3.6 | +33.5 ± 7.0 | **+9.81 ± 2.02** |
+| **with `rise=0.04`** | +11.4 ± 4.1 | +8.3 ± 3.1 | -1.2 ± 3.2 | -2.5 ± 3.2 | +32.5 ± 6.9 | **+9.71 ± 1.94** |
+| 0.03 less 0.02, both told | -0.8 ± 1.1 | -2.4 ± 1.3 | +1.5 ± 1.0 | -0.9 ± 1.0 | +2.5 ± 2.3 | -0.05 ± 0.64 |
+| 0.04 less 0.02, both told | +0.5 ± 1.5 | -3.2 ± 1.6 | +3.6 ± 1.7 | -3.1 ± 1.4 | +1.5 ± 3.3 | -0.14 ± 0.90 |
+
+- **Both hold by rule 1 here** (less today's told +7.2 ± 2.1 and +7.1 ± 2.0), and in chips they are 11.2 ± 2.9 and 12.1 ± 3.0 ahead of today's bot.
+- **I was wrong that a steeper rise wins less there.** It loses about 3 at `formula` and `learned`, and at `amateur`, the weak spot, it gains as much back. All kinds together it is level, to within 1.3 (0.03) and 1.8 (0.04) at two errors.
+- **So one reason in part 6 falls:** "the gentler rise goes first, because it wins more at the mixed tables" isn't what these rows say. The rule there stays as it is written. But 0.04 is open in fewer hands among strong strangers, so its error there is smaller (0.51 for 0.64 in 2b) and it can be shown sooner. **Whether `trim-rise-0.04-told` sits in as a seventh form is a word in the start line;** it would cost about one session in seven.
 
 ## Part 4: a cheat, on paper (03:45 UTC)
 
