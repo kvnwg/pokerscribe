@@ -2,7 +2,7 @@
 # "How much to bring" in ../README.md: today's council (and its told form) with 50, 100 and 200 blinds. Blocks that are files of their own; the same command goes on after a stop. $0.
 #   L=folder of train.sh BIN=target/release OUT=folder T=4 bash bring.sh STEP...
 # two-own, two-all, five-own, five-all: PARTS (8) blocks of 25 sessions a kind, all three depths in every block; the told form plays in two-own alone. strike: SETS (5) blocks of 4 sessions a depth.
-# shallow: today's council over o50 and over o100, everybody with 100 blinds, twice as many blocks; its first half is five-all's row for 100. PRACTICE=2: blocks of two sessions on practice cards, never counted.
+# shallow: today's council over o100, o50 and o75, everybody with 100 blinds, twice as many blocks; its first half is five-all's row for 100. PRACTICE=2: blocks of two sessions on practice cards, never counted.
 set -uo pipefail
 L=${L:?}; BIN=${BIN:?}; OUT=${OUT:?}; T=${T:-4}; . "$(dirname "$0")/names.sh"; mkdir -p "$OUT"
 OWN=drawn:20,35,50,70,85,95,100,100,100,105,115,130,160,200,250
@@ -25,7 +25,7 @@ for step in "$@"; do
     done; done; done;;
   shallow)
     for ((p = 0; p < 2 * PARTS; p++)); do for k in formula:1316672 amateur:1316673 learned:1316674; do
-      block "five-all-${k%%:*}-100-$(printf %03d $p)" "${k#*:}" $((p * EACH)) --stream "$stream" --table "${k%%:*}" --stacks 100 --arms "$(plain o100),$(today o100),$(today o50)"
+      block "five-all-${k%%:*}-100-$(printf %03d $p)" "${k#*:}" $((p * EACH)) --stream "$stream" --table "${k%%:*}" --stacks 100 --arms "$(plain o100),$(today o100),$(today o50),$(today o75)"
     done; done;;
   strike)
     for ((p = 0; p < SETS; p++)); do for d in 100 200 50; do f="$OUT/strike-$d-$(printf %03d $p)"; [ -s "$f-trim.csv" ] && continue; x="$L/s$d.bps?$(words "s$d")"

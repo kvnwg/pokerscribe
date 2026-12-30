@@ -111,6 +111,10 @@ Both are above the 2 that were asked, by more than 2.5 errors. So the council is
 
 **Changed at 12:53 UTC, before the first hand with the council:** a session with a council takes 11 core seconds, where the plain file takes a twentieth of one. Three councils with 800 sessions a kind would take nearly seven hours. So it is `o50` against `o100` alone (a real book for 50 is what the trainings are to make, nobody plans one for 75), with 400 sessions a kind. Expected error: 1.5. **That is a look and no proof:** a lead of 2 or more there means that the real files are worth asking, a lead under 2 that the council has eaten it. Its cards are 1,321,422, and its first half is also the row "everybody 100" of the next section. Beside it, for the price of being wrong about the table: the same three plain files among five strangers with 100 blinds, 6,000 sessions, cards 1,321,427.
 
+**What a shallower book costs among strangers (12:58 UTC, read once, `results/shallow.txt`).** Everybody with 100 blinds: `o50` minus `o100` **-3.26 ± 0.69**, `o75` minus `o100` **-0.19 ± 0.56**. So the 50-book is only good for a table that is surely weak, while the 75-book seems to cost nothing even if we are wrong about the table.
+
+**Changed at 13:00 UTC because of that figure:** `o75` gets the council too, beside the other two. The count had run for a minute and was begun again from its first hand; nobody has looked at that minute.
+
 ## How much to bring to the table? (asked on 30 December, 11:52 UTC)
 
 **The question.** The plain file wins more at weak tables the more chips there are: 22.5, 30.3 and 32.7 bb/100 with 75, 150 and 200 blinds. Is that so for our best bot too, whose council does most of the winning there? And what if only *we* bring 50 or 200, while the others have what they have?

@@ -26,3 +26,10 @@ weak-shallow: 7200 sessions, 712 s, moves that aren't allowed: [0, 0, 0]
   o50 minus o75                   +0.53 ± 0.61   z +0.9   a session spreads 51.6
   o50 minus o100                  +2.81 ± 0.64   z +4.4   a session spreads 54.2
   o75 minus o100                  +2.28 ± 0.55   z +4.1   a session spreads 46.8
+strong-shallow: 6000 sessions, 311 s, moves that aren't allowed: [0, 0, 0]
+  o50                             -3.29 ± 0.72
+  o75                             -0.21 ± 0.73
+  o100                            -0.03 ± 0.74
+  o50 minus o75                   -3.08 ± 0.64   z -4.8   a session spreads 49.3
+  o50 minus o100                  -3.26 ± 0.69   z -4.7   a session spreads 53.4
+  o75 minus o100                  -0.19 ± 0.56   z -0.3   a session spreads 43.5

@@ -49,10 +49,11 @@ def show(name, figures):
 def shallow(folder):
     rows = [row(folder, "five-all", k, 100, 2 * PARTS) for k in KINDS]
     print(f"shallow: everybody 100 blinds, five weak players, {len(rows[0][0])} sessions a kind ({', '.join(KINDS)})")
-    for i, name in enumerate(("the plain 100-file", "the council over it", "the council over the 50-file")):
+    for i, name in enumerate(("the plain 100-file", "the council over it", "the council over the 50-file", "the council over the 75-file")):
         show(name, [figure(r[i]) for r in rows])
-    show("council over 50 minus over 100", [figure(minus(r[2], r[1])) for r in rows])
-    print(f"  a session of that difference spreads {', '.join(f'{stdev(minus(r[2], r[1])):.0f}' for r in rows)}")
+    for i, name in ((2, "50"), (3, "75")):
+        show(f"council over {name} minus over 100", [figure(minus(r[i], r[1])) for r in rows])
+        print(f"  a session of that difference spreads {', '.join(f'{stdev(minus(r[i], r[1])):.0f}' for r in rows)}")
 
 
 def bring(folder, steps):
