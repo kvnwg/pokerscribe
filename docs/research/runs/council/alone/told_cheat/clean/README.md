@@ -1,6 +1,27 @@
 # The clean purse: a told council that a cheat can't fill by striking
 
-**Status, 30 December 2026, 13:58 UTC: the rule, written before any hand of this page was played or counted.** $0, one container. It adopts nothing.
+**Status, 30 December 2026, 14:43 UTC: LEANS TO NO, with 84 of 240 sessions of our side and the bookkeeper beside one of two strangers. Not the answer yet.** $0, one container. The rule below was written at 13:58 UTC, before any hand of this page was played or counted. It adopts nothing.
+
+- **The purse can't tell a cheat from a weak player.** A gift that counts is made to us while we play our file. Real weak players hardly make any: 0.00 to 0.02 blinds a hand. `trap-all` makes 0.011 ± 0.013, and the bookkeeper, who plays for it, 0.044 ± 0.015, at no loss that we can see (-0.011 ± 0.047 a hand). So every purse is only a cap on the number of hands, the same for both.
+- **Then it can keep 43% of the gain at most,** because that is the share of the hands that a cheat may have. The endless purse is 10.9 ± 3.6 (72 sessions) ahead of B untold; the purses that hold against the bookkeeper too keep 2 to 3 ± 2.5 of that. +5 is asked.
+- **After the credit is gone nearly nothing is left:** gifts of 0.01 a hand pay for one open hand in twenty. So in a session longer than 300 hands the gain runs out.
+
+**What does tell them apart, found in the same rows: how sure the notes get.** Read off after the fact, so it needs its own rule and its own attacker:
+
+| How much surer the notes get of a player, a hand (after 100 hands; lowest twentieth, middle, highest twentieth) | |
+| --- | ---: |
+| `trap-all` among strangers (80 evenings) | 0.8, 0.9, 1.1 |
+| Real weak players at the mixed tables, by kind | 0.0 to 0.1, 0.1 to 0.3, 0.2 to 0.9 |
+
+Somebody who strikes isn't a little unlike us, he is wildly unlike us, more than weak players are. The gate has only a lower line. **An upper line** would shut the told door to whoever is over it when a hand starts (B's door stays as it is). On the 84 sessions:
+
+| The told door is shut above | It costs us | Left over B untold |
+| --- | ---: | ---: |
+| 6 + 0.7 a hand | 0.4 ± 0.7 | +12.6 ± 3.4 |
+| 6 + 0.5 a hand | 3.7 ± 1.2 | +9.3 ± 3.1 |
+| 6 + 0.4 a hand | 4.3 ± 1.7 | +8.7 ± 3.0 |
+
+`trap-all` as he is would be shut out after about 20 hands. **But he can adapt:** strike less often, or only where it is worth the most, and play our file in between. How much he keeps then is not measured, and it decides everything.
 
 [`../README.md`](../README.md): the told form gives a clever cheat 6.6 bb/100 more an evening than our best bot does, and no smaller purse stops him ([`../purse/`](../purse/README.md)), because he fills it himself: his wild play is booked as a gift of 0.14 blinds a hand.
 But what he "gives" in a hand in which our council is open against him isn't a gift. It is the strike.
