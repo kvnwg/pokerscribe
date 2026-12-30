@@ -1,6 +1,6 @@
 # Two small parts, once more with the new council
 
-**Status, 30 December 2026: THE KIT IS WRITTEN, no counted hand is played.** $0, free machines, our own programs only. It adopts nothing: it says which of two parts may go into the next bot (`../exam/NEXT_VERSION.md`).
+**Status, 30 December 2026, 07:32 UTC: THE KIT IS READY, no counted hand is played.** $0, free machines, our own programs only. It adopts nothing: it says which of two parts may go into the next bot (`../exam/NEXT_VERSION.md`).
 
 ## Like you're five
 
@@ -62,7 +62,16 @@ Otherwise it stays out. A mend for something that costs nothing isn't needed.
 
 ## The sizes
 
-SIZES
+| Count | Sessions of 300 hands | What the error should be, bb/100 | So |
+| --- | ---: | ---: | --- |
+| `river` | 100 at each of five kinds | 0.055 for the five together | A true +0.24 reads at about 4 errors, and gets past 2.5 in 97 of 100 tries |
+| `strong` | 100 at each of three strangers | 0.04 or less, **not measured yet** | A loss of 0.1 reads at 2.5 errors or more. If the error comes out larger, the answer is "not yet", never a yes |
+| `bot` | 40 at each of three kinds | 0.1 to 0.2 for the three together | It sees only a large harm, and only that can stop the guess |
+| `moves` | 12 at each of six tables | nothing to average if no move differs | 21,600 hands, every one looked at |
+| `sixty` | 100 for each of his two ways | 0.6 for `fourth=60` | The first practice (below) says that this is plenty there. `jam=60` comes up more rarely |
+
+- **Where the 0.055 comes from:** at `formula`, `amateur` and `gut` a session's figure spread by 1.03, 1.11 and 1.38 in the first measurement (450 sessions looked at again, no new figure), in every lot of 50 about the same. The old council was open at 83 to 89 of 100 last cards there already, so the new one can't open many more.
+- **Question 2 is played once,** with the first form of `FORMS`: what the mend does hangs on the thinker, not on the council's words, and against the raiser the council has no notes and is shut.
 
 ## What each choice may cost, and how that shows
 
@@ -76,7 +85,17 @@ SIZES
 
 ## The start line
 
-START
+```
+git fetch -q origin COMMIT && git checkout -q --detach COMMIT && COMMIT=COMMIT MACHINE=K/N BRANCH=claude/YOUR-OWN FORMS=trim-rise-0.02 bash docs/research/runs/small_parts/free.sh
+```
+
+| FORMS | Machines | About so long each |
+| --- | ---: | ---: |
+| one council | 9 | 65 minutes |
+| both, `trim-rise-0.02+lent-rise-0.02` | 17 | 65 minutes |
+| both | 9 | 115 minutes |
+
+The minutes are worked out from the seconds of older counts and of the tiny try, on machines that do nothing else; add 5 for the build. They may be off by a third.
 
 - **Files** (each held against its sha256, another form is refused; what is missing waits, the rest goes on, and the last headline names it): `five` and its mend on every machine; the outside bot on machines 1 and 2, `second` on 3 and 4, `small` on 5 and 6. Cards that aren't there are built.
 - It comes back at once and goes on by itself. `free.sh look` says what it does. Its rows go to the machine's own branch every 15 minutes, unread. After any stop the same line goes on.
@@ -85,6 +104,12 @@ START
 
 ## The try in miniature
 
-TRY
+On practice cards, 30 December, before any counted hand:
+
+- **The whole way of the kit** with stand-ins for the two game programs, on three pretended machines that push to a folder of my own: start, pushes in between, a hard stop in the middle and the same line again, a branch with older work on it, a stranger's file that is missing (it waits, the rest is played, the last headline names it). `whole` finds what is missing and `read` refuses.
+- **The real programs, in tiny:** `river` at `gut`, `moves` at `formula`, `sixty` in both ways with this kit's engine, and `strong` at the outside bot with the exam's own. They ran without an error, and at `formula` the mend changed none of 13 decisions.
+- **He who raises to 60 is really there:** in 12,000 practice hands of `fourth=60` the mend changed the result in 23 of 40 sessions, and he won 4.2 ± 0.9 bb/100 less with it. I looked at this one practice figure for the size of the count, after the rule was written. It counts for nothing.
+- `app/tests/test_small_parts.py` (9 tests) holds the names against the exam's, the shares against each other and the rule against made-up rows; `engine/crates/exam/tests/holes.rs` holds his two habits.
+- **Not tried yet:** the real programs through the whole kit at full length, and how far the figures at the strangers spread.
 
 **Seeds:** 1,321,061 to 1,321,100 (`../../seeds.json`, `small-parts`): `river` 061 to 065, `strong` 066 to 068, `bot` 069 to 071, `moves` 072 to 077, `sixty` 078 and 079, practice 091 to 096. The people are the tuning people and open seeds of the first measurement. No judging seed, no held-out table, no sealed person.
