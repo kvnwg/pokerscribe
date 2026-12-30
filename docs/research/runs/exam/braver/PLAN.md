@@ -1,6 +1,6 @@
 # The exam of our best bot with a braver council
 
-**Status: TRY Nothing is launched, nothing counted is played.**
+**Status: READY FOR FREE MACHINES. Missing are only the words (the manager names them, step 2 below) and the word to start. Nothing is launched, nothing counted is played.**
 
 **Like you're five.** Our best bot has a small council of helpers that watches the other players. When somebody plays badly, the council tells the bot to take more from them. Today the council is careful. We have a braver one, which dares sooner and more. This exam lets both bots play the same cards and asks two things: does the braver one win clearly more from weak players, and does it stay as good as before against strong ones? If two braver ones are ready, both sit in it, and each is judged as if it were there alone. Only the council's words are missing. Until they are set, the program refuses to play a hand that counts.
 
@@ -34,7 +34,9 @@ The figure behind `rise=` is 0.02, 0.04 or 0.06, the same for both. A test choos
 - **No weak kind 2 worse.** Strong files, and the strangers alone, not 0.75 worse. One strong file alone among five of the bot wins at most 0.75 more. fcpa6 at most 5 more, wide-T at most 20 more than from the fixed file R+. Errors are included in every one of these.
 - The table limits hold against today's best, against today's bot without its thinking, and against the fixed file, so that nobody gets worse in small steps.
 - One look, when every row is there. The page says nothing before.
-- **With two candidates each is read by itself**, by the same program with the same limits, and gets a page that is line for line the one of an exam without the other (a test holds the two against each other). If one breaks a limit, the other's page doesn't change. If a look at the exam itself fails, neither page says anything. A less B stands on top with its error and decides nothing. **If both pass, the owner chooses.** Two candidates are two chances to pass by luck, so at most twice as many: for a bot that is no better at all that stays under 1 in 1,000, since the win must be there twice. The better one of two also looks a little better than it is.
+- **With two candidates each is read by itself**, by the same program with the same limits, and gets a page that is line for line the one of an exam without the other (a test holds the two against each other). If one breaks a limit, the other's page doesn't change. If a look at the exam itself fails for either of them, neither gets a verdict: it is one ruler. A less B stands on top with its error and decides nothing. **If both pass, the owner chooses.** Two candidates are two chances to pass by luck, so at most twice as many: for a bot that is no better at all that stays under 1 in 1,000, since the win must be there twice. The better one of two also looks a little better than it is.
+- **What follows if the exam "says nothing"** (written before the first hand; it happens to a healthy exam about 2 times in 100). The rows stay. The cause is looked for only in the look that failed. If it is a fault of the reader, the mended reader reads the same rows once more, and the page says what was mended. If it isn't, the parts concerned are played anew on seeds that nobody has used, under the same rules. **No figure that was seen may change a rule, a limit or the words.**
+- **The reader itself is held against the rows' commit.** If `braver.py` or `kit.py` was changed after the rows were played, the page says so in one line and names the command that shows the change.
 - **Somebody who fakes weakness** doesn't sit here. His test is its own, and how safe is safe enough is the owner's to say. Until his line is in the settings, a pass reads "not to be adopted yet".
 
 ## What the new words may break, and which part would see it
@@ -124,6 +126,8 @@ Made-up exams with these errors, read by the very program that reads the real on
 
 **So it is decided at `amateur`.** The best guess of the first looks is about 25 more than today's council over all weak kinds ([`../../council/alone/README.md`](../../council/alone/README.md)). Then the clear win is there twice over. Then the bot passes if it is truly 2 or more ahead at `amateur`. If it is level there, a pass is a coin toss, because the error counts against it. If it is 2 or more behind there, it is refused, as it should be. **Before launching, look at `amateur` alone in the looks so far.** With small leads (+4 at each) these louder words pass only six times in ten.
 
+**A bot that is better among strong files alone can hardly pass here.** The rule allows it, the number of hands doesn't: level at the weak tables and truly 0.8 better at every stranger, it passes 2 times in 100, because each weak kind must stay above -2 with its error (the outside check). So a refusal wouldn't mean "no better among strong players". For these candidates it doesn't matter: their win is expected at the weak tables.
+
 **Before the start: what may it lose among strong strangers?**
 
 | It loses this much more than today's best to each of the three strangers | Chance of a pass, +25, +10, +25 at the weak tables | One stranger alone among five of it wins this much more | Chance of a pass |
@@ -158,7 +162,7 @@ Made-up exams with these errors, read by the very program that reads the real on
 
 One rented machine with 64 cores: 2.60 hours, $3.93. Free machines with 4 cores, whose cores are 1.5 times slower: one 54 hours, 12 machines 4.8, 16 machines 3.7, 17 machines 3.5, 18 machines 3.3, 20 machines 3.0, 24 machines 2.6, from the start to the last row. With two candidates: 16 machines 6.6, 17 machines 6.2, 18 machines 5.9, 20 machines 5.4.
 
-The seconds a hand were worked out from the practice here, the practice of a relative on the real file and the last exam's rows, with a fifth on top. **Memory:** the new words take no more than today's (see "Tried here").
+The seconds a hand were worked out from the practice here, the practice of a relative on the real file and the last exam's rows, with a fifth on top. **Memory:** at most 2.7 GB in one process, so a machine with 15 GB has plenty. The manager measured it with all the real files: `bot-1` in practice with both candidates (`rise=0.04`), 4 threads.
 
 ## Trade-offs (the owner's four safeguards)
 
@@ -202,9 +206,9 @@ With `L=docs/research/runs/lab_machine/lab.py` and `J=docs/research/runs/exam/br
    **A machine that never had the strangers takes a number from 10 up.** With 20 machines too the outside bot sits on 1 and 2 alone (the large stranger then on 3 to 5, the small one on 5 to 7, `big-tree` on 7 to 9).
    - **One form of each file.** The large stranger is the small form that sat in the last exams (1bfd3fde..., 0.42 GB). His big form has the same numbers, but the reader never reads rows of two files together. So the start line refuses any other file before the first hand, and says which.
 5. **One text for all of them:** `python3 $J/braver.py start 18` prints it, filled in with the commit, the files and their sums ([`START.md`](START.md) is the form). Send it to every machine, with nothing else than its number. A machine keeps its own branch, whatever lies on it: older work is joined as history alone, and the tree is the exam's commit to the letter. **So none of these branches is ever merged into another one;** `collect` takes the rows from them. `start` refuses while the words are missing. The commit must be pushed.
-6. Each machine builds, checks its files, plays its share detached, and pushes its rows unread every 20 minutes to `rows/` on its own branch. The same line goes on after a stop, in a new container too. The headline at its end: `BRAVER EXAM, MACHINE 3 OF 18: ALL ITS ROWS ARE THERE`.
+6. Each machine builds, checks its files, plays its share detached, and pushes its rows unread every 20 minutes to `rows/` on its own branch. The same line goes on after a stop, in a new container too. The headline at its end: `BRAVER EXAM, MACHINE 3 OF 18: ALL ITS ROWS ARE THERE`, and only when the branch really holds them; if a push fails it goes on trying for an hour. If the program crashes at a piece, the others go on and it is tried once more at the end; if it dies again the headline says `A PART CRASHED` and names it, and `collect` prints the command that plays it elsewhere.
 7. **Who is through early** goes on by itself with its neighbour's share, from the end backwards (machine 3 with 4's, the last one with the one before it). The neighbour goes on forwards. The exam is whole as soon as every row is there, whoever played it. A session that both played must be the same in both, or the reader refuses it.
-8. **How far are they?** `python3 $J/braver.py collect BRANCH BRANCH ...` fetches the rows of all branches into `rows/`, unread, and says what is still missing, with the command that plays it. It can be asked at any time. When it says `nothing is missing`: commit `rows/`, then `python3 $J/braver.py read > $J/RESULTS.md`, once (with two candidates one page holds both). Before that the page names what is missing and says nothing else.
+8. **How far are they?** `python3 $J/braver.py collect BRANCH BRANCH ...` fetches the rows of all branches into `rows/`, unread, and says what is still missing, with the command that plays it. It can be asked at any time, and **once more after the last machine has stopped**, because a session that two machines played must be the same in both. When it says `nothing is missing`: commit `rows/`, then `python3 $J/braver.py read > $J/RESULTS.md`, once (with two candidates one page holds both). Before that the page names what is missing and says nothing else.
 
 **On one rented machine instead,** if the owner's Mac is awake:
 
@@ -243,8 +247,15 @@ python3 docs/research/runs/exam/braver/braver.py lab ~/braver-lab               
 python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/exam/braver try FOLDER                # build and play, about 20 minutes
 ```
 
-@@MINI@@
-- The rehearsal before it was killed hard in the middle of two parts and started again with the same command: what was there stayed as it was, and it went on with those two.
+- **30 December 2026, 00:48 to 01:09 UTC, the rented job with one candidate** (`lent-rise-0.02`): built and played to the end, all 32 parts, and the page came out whole.
+- **At the same time two machines the free way with two candidates.** Both pushed all their rows, went on with each other's share, and `collect` said `nothing is missing`. Sessions that both had played were the same in both. **The reader then crashed:** real rows leave out an empty field that the made-up ones held. Mended, and the made-up rows now look like the real ones.
+- **The two hold each other:** candidate A's rows are the same to the last digit with B beside it and without, in all 64 sessions, though the shares were cut otherwise.
+- **01:11 to 01:26 UTC, once more with `lent-rise-0.02` and `trim`.** One of the two machines had a real old branch, which clashes with the exam's commit in 28 places. It was joined as history alone, and the pushes went through without force.
+- **An outside check** read the kit, its reader and `free.sh` that night, with commands of its own ([its page](https://github.com/kvnwg/pokerscribe/blob/claude/yardstick-2/docs/research/runs/exam/braver/CHECK.md)). Of its nine findings all that could cost a night or a wrong word are mended, each with a test: two forms of one stranger, a push that failed unseen, one verdict beside a failed look, a crash that ended a machine's night, and a reader changed unseen.
+- **01:33 to 01:47 UTC, the last rehearsal, with all of that in it** (two machines, two candidates, one real old branch): all rows pushed, both headlines there, nothing missing, both pages whole, the reader the one of the rows' commit. Then one machine was killed hard and its folder and checkout deleted: the same line took all 14 parts back from its branch, played none of them again and went on with its second share.
+- **01:48 to 01:51 UTC, the counted way itself, in a copy with both candidates' words chosen** (`rise=0.04`): the real files aren't here, so machine 10 of 18 built its engine, let its parts wait, played no hand, and pushed the headline that says so. The kit's tests hold with the words in too.
+- The rehearsals of the hours before were killed hard, with their folder and their checkout gone. The same line took back what had been pushed and played only the rest.
+- On 40 hands a part the page says that the exam says nothing, as it must.
 - With parts missing, the page gives no verdict and names them, and `braver.py missing` prints the commands that play them on a free machine.
 
-**The reader** (`tools/exam/tests/test_braver.py`, 63 tests): a made-up win passes, a made-up tie isn't adopted, and each broken limit is named and refuses a clear win, the attackers' too. A missing row, a changed engine and a ruler that is 3 errors off its second count each leave the page without a verdict. No counted hand can be played while the words are missing, or while a word that stands on the list wasn't named.
+**The reader** (`tools/exam/tests/test_braver.py`, 75 tests): a made-up win passes, a made-up tie isn't adopted, and each broken limit is named and refuses a clear win, the attackers' too. A missing row, a changed engine and a ruler that is 3 errors off its second count each leave the page without a verdict. No counted hand can be played while the words are missing, or while a word that stands on the list wasn't named.
