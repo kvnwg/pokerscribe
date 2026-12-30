@@ -1506,7 +1506,7 @@
       "name": "worth-their-price",
       "milestone": "later",
       "seeds": [1320641, 1320700],
-      "use": "Which of the council's moves are worth their price (docs/research/runs/council/worth_price/README.md), $0: acting weak 1,320,641, the strikes' deals 642; practice, never counted, 691 and 692. 643 was never used, because no form got that far. For the logs of the real file (ALONE.md there, which.sh): 651 to 655 a kind of weak table each, 644 the strikes' deals, with the notes' seed 1,320,361 of the council's safer strikes; 692 is its small try. For the ladder at weak tables (docs/research/runs/council/rest/README.md): 656 to 659, practice 691 and 692. The rest held. Tables of the exam's makers from the tuning range only, gut 1,316,650, and the open people of the folk.",
+      "use": "Which of the council's moves are worth their price (docs/research/runs/council/worth_price/README.md), $0: acting weak 1,320,641, the strikes' deals 642; practice, never counted, 691 and 692. 643 was never used, because no form got that far. For the logs of the real file (ALONE.md there, which.sh): 651 to 655 a kind of weak table each, 644 the strikes' deals, with the notes' seed 1,320,361 of the council's safer strikes; 692 is its small try. For the ladder at weak tables (docs/research/runs/council/rest/README.md): 656 to 659 (sessions 0 to 35 the ladder and its parts, 32 to 79 met.sh, from 80 on held for climb.sh, with 660 for gut), practice 691 and 692; the example `answers` looks at tables 400 to 439 of 1,316,671 and of the folk's open 1,317,849. The rest held. Tables of the exam's makers from the tuning range only, gut 1,316,650, and the open people of the folk.",
       "registered_in": "docs/research/runs/council/worth_price/README.md",
       "date": "2026-12-29"
     },
@@ -1522,7 +1522,7 @@
       "name": "mixed-pots",
       "milestone": "later",
       "seeds": [1320561, 1320640],
-      "use": "Win the council's part back at tables where only some players are weak (docs/research/runs/council/mixed/README.md), $0: 1,320,561 and 562 the lab trainings, 565 to 569 the cards of step 1 by kind (folk, formula, amateur, learned, gut) and of the roof (mixed/ROOF.md) and of a council told that it sits alone (council/alone/SITS_ALONE.md, 578 its fresh strong tables; 579 to 585 the same on the real file, told_real.sh there: the five kinds in the order of 565 to 569, then five of small and five of second), 563 and 564 the second stranger's training and card groups, 571 to 590 the strong tables (docs/research/runs/council/alone/STRONG_TABLES.md; the lock they were meant for wasn't built), 591 to 620 the test, 621 to 630 repeats, 631 to 640 practice that never counts. Its people are the folk's open ones of 1,317,849 and 1,317,859 from session 100,000 on, and the tuning players of 1,316,671 from session 120,000 on.",
+      "use": "Win the council's part back at tables where only some players are weak (docs/research/runs/council/mixed/README.md), $0: 1,320,561 and 562 the lab trainings, 565 to 569 the cards of step 1 by kind (folk, formula, amateur, learned, gut) and of the roof (mixed/ROOF.md) and of a council told that it sits alone (council/alone/SITS_ALONE.md, 578 its fresh strong tables; 579 to 585 the same on the real file, told_real.sh there: the five kinds in the order of 565 to 569, then five of small, five of second and, where he is seated, five of the outside bot (586)), 563 and 564 the second stranger's training and card groups, 571 to 590 the strong tables (docs/research/runs/council/alone/STRONG_TABLES.md; the lock they were meant for wasn't built), 591 to 620 the test, 621 to 630 repeats, 631 to 640 practice that never counts. Its people are the folk's open ones of 1,317,849 and 1,317,859 from session 100,000 on, and the tuning players of 1,316,671 from session 120,000 on.",
       "registered_in": "docs/research/runs/council/mixed/README.md",
       "date": "2026-12-29"
     },
@@ -1546,7 +1546,7 @@
       "name": "unshown-gifts",
       "milestone": "later",
       "seeds": [1320701, 1320740],
-      "use": "What weak players give away in hands whose cards nobody shows (docs/research/runs/council/unshown/README.md), $0: 1,320,701 the cards of step 1, 731 to 740 practice that never counts, the rest for the steps after it as the page there says. 705 to 730 went to docs/research/runs/council/alone/BREAK_IT.md on 29 December 2026. Its weak players are tuning ones: 1,316,672 (the exam's kinds and gut) and the folk's open people of 1,317,858.",
+      "use": "What weak players give away in hands whose cards nobody shows (docs/research/runs/council/unshown/README.md), $0: 1,320,701 the cards of step 1, 731 to 740 practice that never counts, the rest for the steps after it as the page there says. 705 to 730 went to docs/research/runs/council/alone/BREAK_IT.md on 29 December 2026, and 715 to 721 of them (732 and 733 for practice) to PICKS.md beside it on 30 December, 722 and 723 to storms/README.md beside it. Its weak players are tuning ones: 1,316,672 (the exam's kinds and gut) and the folk's open people of 1,317,858.",
       "registered_in": "docs/research/runs/council/unshown/README.md",
       "date": "2026-12-29"
     },
@@ -1557,6 +1557,14 @@
       "use": "THE EXAM OF OUR BEST BOT WITH A BRAVER COUNCIL, judging (docs/research/runs/exam/braver/PLAN.md, one rented job, prepared and not launched): 1,320,481 to 1,320,520 the deals, one seed for each part in the order of its kit, what is left of them held; 1,320,521 to 1,320,540 practice and the proof of the ruler, never counted. Its weak players are 1,316,738 (test 1) and 1,316,739 (test 2) of the range exam-judging, the next free ones, on whom no exam has judged. Nobody opens them before. The row beside the exam meets the folk's open people of 1,317,857 again.",
       "registered_in": "docs/research/runs/exam/braver/PLAN.md",
       "date": "2026-12-29"
+    },
+    {
+      "name": "among-strangers",
+      "milestone": "later",
+      "seeds": [1320801, 1320840],
+      "use": "What a cheat who knows everything takes from one of our councils among four strong strangers (docs/research/runs/council/alone/among_strangers/README.md), $0, lab files: 1,320,801 the look at the strangers, 802 acting weak, 803 the strikes' deals, 804 the evenings (payers and live), 806 and 807 the acting weak and the deals on the real files by free machines (real/README.md there); 831 to 840 practice, never counted; the rest held. The files are trained with the seeds of mixed-pots, by its recipe.",
+      "registered_in": "docs/research/runs/council/alone/among_strangers/README.md",
+      "date": "2026-12-30"
     },
     {
       "name": "stack-sizes",
@@ -1604,6 +1612,22 @@
       "seeds": [1321101, 1321140],
       "use": "WHICH FILES OUR BOT SHOULD CARRY as strong but not one of us (docs/research/runs/council/carried_files/README.md, own files, $0): 1,321,101 to 106 the small schools' card groups and training, 107 and 108 the practice and counted evenings, 109 to 116 the chips, 117 to 138 held, 139 and 140 trying the programs out, never counted. Weak players: 1,316,671 from session 180,000 on, the folk's open people of 1,317,859 from 160,000 on. The sealed people play nowhere.",
       "registered_in": "docs/research/runs/council/carried_files/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "stack-training",
+      "milestone": "later",
+      "seeds": [1320781, 1320800],
+      "use": "A file of `five`'s tree at 50 and at 200 big blinds (docs/research/runs/stack_sizes/training/PLAN.md). The paid trainings, not launched: 1,320,781 and 782 (the training and its chair at 50), 785 and 786 (at 200); 789 and 790 the dry run. The free check at 50 blinds, $0 (free_check/README.md there): trainings 783 (`free50`), 784 and 787 (the strangers), practice that never counts 788; its cards 791 (the plain files among strangers), 792 (at the weak tables), 793 and 794 (the same with the thinking on), 795 (the attackers), 796 and 797 (100 blinds: what a free file lacks), 798 (the whole bot on a shelf), 799 and 800 held. Weak tables of the tuning players 1,316,672 to 1,316,674.",
+      "registered_in": "docs/research/runs/stack_sizes/training/free_check/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "small-parts",
+      "milestone": "later",
+      "seeds": [1321061, 1321100],
+      "use": "Two small parts of our next bot with the new council (docs/research/runs/small_parts/README.md), $0: the council's guess on the river, cards 1,321,061 to 1,321,065 (the five weak kinds), 066 to 068 (the three strangers), 069 to 071 (the whole bot at the three old kinds); unless=lost, cards 072 to 077 (our usual tables) and 078, 079 (he who raises to 60 on purpose); practice 091 to 096. The people are those of council-guess: tuning people 1,316,671, gut 1,317,350, folk's open 1,317,849.",
+      "registered_in": "docs/research/runs/small_parts/README.md",
       "date": "2026-12-30"
     }
   ]

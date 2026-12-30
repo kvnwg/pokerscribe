@@ -1,0 +1,14 @@
+plain files 1600 +0.981 ± 0.239 big blinds a hand
+gives6     strike +0.672 ± 0.211 (1600 deals)  {'small1': '+0.247 ± 0.157'}
+small1     strike +0.426 ± 0.213 (1600 deals)  {'gives6': '-0.247 ± 0.157'}
+stabs100   strike +1.111 ± 0.240 (1600 deals)  {'gives6': '+0.438 ± 0.234', 'small1': '+0.685 ± 0.225'}
+storms100  strike +1.736 ± 0.261 (1600 deals)  {'gives6': '+1.064 ± 0.233', 'small1': '+1.311 ± 0.223'}
+plain files 1600 +0.298 ± 0.096 big blinds a hand
+gives6     strike +0.453 ± 0.100 (1600 deals)  {'small1': '-0.006 ± 0.077'}
+small1     strike +0.459 ± 0.102 (1600 deals)  {'gives6': '+0.006 ± 0.077'}
+stabs100   strike +1.176 ± 0.132 (1600 deals)  {'gives6': '+0.723 ± 0.133', 'small1': '+0.717 ± 0.133'}
+storms100  strike +1.788 ± 0.154 (1600 deals)  {'gives6': '+1.335 ± 0.145', 'small1': '+1.329 ± 0.146'}
+trap-all storms100 less gives6 +1.001 ± 0.217 1600 [np.float64(1.11), np.float64(1.03), np.float64(1.03), np.float64(0.11), np.float64(1.71), np.float64(1.36), np.float64(1.01), np.float64(0.65)] storms100 +2.104 gives6 +1.103
+trap6 storms100 less gives6 +1.323 ± 0.148 1600 [np.float64(2.13), np.float64(0.75), np.float64(1.17), np.float64(1.12), np.float64(1.39), np.float64(1.66), np.float64(1.37), np.float64(0.99)] storms100 +2.066 gives6 +0.743
+trap-all 1600 agr strike after storms +1.167 ± 0.244 | B +1.736 ± 0.261 | less B -0.569 ± 0.113 | B after gives:6 +0.672 ± 0.211
+trap6 1600 agr strike after storms +1.161 ± 0.136 | B +1.788 ± 0.154 | less B -0.627 ± 0.082 | B after gives:6 +0.453 ± 0.100

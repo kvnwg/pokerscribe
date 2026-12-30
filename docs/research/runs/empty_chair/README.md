@@ -72,7 +72,7 @@ In bb/100, 6,000 hands a cell now. As before that is far too few for a fair figu
 
 **At six players not one move changes.** Three rows were played by the program from before the change and by the one after it, on the same cards (`results/six-same.txt`): the file, the mend and the council, 40 sessions of 300 hands among amateurs; the mend and the council, 10 sessions of 300 among strong files; the thinking and the best bot, 2 sessions of 150. Every figure is the same to the last digit; only the clock differs.
 
-**The tests** (all twelve pass, and so do the older ones of every crate that opens a bot by its name, `nlhe`, `arena`, `play`, `search`, `lbr`, `abr6`, `bank`, `folk`, `exam` and `council`, and the Python tests that seat a bot, by 08:40 UTC; the slow ones that a pull request leaves to the night weren't run):
+**The tests** (all fourteen pass). The older ones have all run, and none failed: 895 before the manager's branch was joined, of `nlhe`, `arena`, `play`, `search`, `lbr`, `abr6`, `bank`, `folk`, `exam` and `council`, and the Python tests that seat a bot; and on the joined code (c052cd6d8) once more 820 of `nlhe`, `arena`, `council`, `play`, `search` and `exam`, by 11:08 UTC on 30 December. The slow ones that a pull request leaves to the night weren't run (18 and 16). With main's shelf in (66f77b5b4) everything builds, and the 160 tests that both sides touch pass.
 
 | Test | What would break it |
 | --- | --- |
@@ -80,6 +80,7 @@ In bb/100, 6,000 hands a cell now. As before that is far too few for a fair figu
 | `arena/tests/chairs.rs` | A player sees another hand than the layout, or throws other dice, or is touched at a full table |
 | `search/tests/empty_chairs.rs` | A six-player file with fewer players only checks or calls; the thinking gives another answer than the one that sees the small table itself (they differ by 0.00) |
 | `council/tests/empty_chairs.rs` | See step 4 |
+| `search/tests/chairs_and_shelf.rs` | See "The doll and the shelf of books" |
 
 **Two players: nothing changed.** The bot still checks or calls with everything there. A layout can't help, because heads-up the small blind has the button and acts last after the flop.
 
@@ -99,17 +100,17 @@ It opens as often as at a small table of its own: in 211, 231 and 220 of 240 han
 
 **The question.** `claude/stack-sizes-1` builds a shelf: a book for each depth of the stacks, one set of notes over all of them (`../stack_sizes/README.md`, "One set of notes, many books"). What does a hand with five players and 50 blinds do when both are in?
 
-**The answer (09:12 UTC): the two fit, and it doesn't matter which comes first.** The hand is laid out for six and goes to the book for 50. I joined that branch (bd80d4e65) with this one in a folder of its own: nothing clashed.
+**The answer (09:12 UTC): the two fit, and it doesn't matter which comes first.** The hand is laid out for six and goes to the book for 50. I joined that branch (bd80d4e65) with this one in a folder of its own, and nothing clashed. Since pull request 466 the shelf is in main, and the test passes there too.
 
 | Test | What it shows | Where |
 | --- | --- | --- |
-| `five_players_with_50_blinds_get_a_sixth_chair_and_the_book_for_50` | Two small books, for 50 and for 100. First the doll and then the book, or first the book and then the doll: the same chances in 5,612 decisions with three to six players, everybody 50, everybody 100, or each one of the two. They are those of the right book in the hand laid out by hand, and that book knows the hand | `search/tests/chairs_and_shelf.rs`, on this branch. It runs with main's code as it is and with the shelf in |
+| `five_players_with_50_blinds_get_a_sixth_chair_and_the_book_for_50` | Two small books, for 50 and for 100. First the doll and then the book, or first the book and then the doll: the same chances in 5,612 decisions with three to six players, everybody 50, everybody 100, or each one of the two. They are those of the right book in the hand laid out by hand, and that book knows the hand | `search/tests/chairs_and_shelf.rs` |
 | `two_players_are_left_alone` | With two players no doll comes, in either order | the same |
 | Their `a_shelf_by_its_name`, with five players at 50 blinds put beside those at 100 | The whole bot by its name, notes and thinking on, says on the shelf what it says on the plain file for that depth | run once in that folder; their test itself asks five players only at 100 |
 
 **What had to be decided:**
 
-1. **The doll sits on the outside, the shelf below everything.** Either order gives the same moves, but only this one shows the council, its notes, the guesses and the thinking one and the same hand. Their branch does it so already.
+1. **The doll sits on the outside, the shelf below everything.** Either order gives the same moves, but only this one shows the council, its notes, the guesses and the thinking one and the same hand. The shelf does it so already.
 2. **A doll's chips never choose the book.** It gets as many as the richest player, but it has folded before anybody is asked, and the depth is reckoned from those still in.
 3. **How many chairs?** As many as the smallest table on the shelf that seats everybody (their `Sizes`). With books for six alone that is six, as before.
 4. **Two players get no doll.** The hand goes to the shelf's book for two, which `claude/trainer-average-1` trains. Without such a book it goes to one for six, which is lost there: check or call, as today.

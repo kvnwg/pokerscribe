@@ -103,3 +103,5 @@ The lab file, live councils with their real notes, accounts and count, and a che
 4. **What would the mend against two friends cost?** `pair --beside`, the three kinds, tables 1,316,671, seed 1,320,706, 40 sessions of 100 hands: what is booked for a weak player, and what would be left if a council booked only gifts from the time when it was still in the hand itself.
 
 Practice that doesn't count: seeds 1,320,733 to 735.
+
+**What came after:** the cheat who picks his cards, the cure for him, and a disguise made for B: `PICKS.md`.

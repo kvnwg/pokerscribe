@@ -6,7 +6,7 @@ use std::sync::Arc;
 use arena::{filled, Agent, View};
 use exam::tables::{players, Kind, Range, OTHERS};
 use lbr::{ActionProbs, PublicState};
-use nlhe::{Action, Rake};
+use nlhe::{Action, Rake, Sizes};
 use outside::plcp::reader;
 use search::agents::{agent, both_named, check_ante, council_named, shared_agent, strategy, visible_state, Shared};
 use search::chairs::chairs_of;
@@ -28,7 +28,7 @@ pub enum Adviser {
     /// The council with a searcher under it. It watches the session too, and thinks only when it is asked.
     Both(Box<search::both::Seated>),
     /// One whose files were made for a table of so many chairs: with fewer players it is shown the hand with empty ones (`search::chairs`).
-    Filled(Box<Adviser>, usize),
+    Filled(Box<Adviser>, Sizes),
 }
 
 impl Adviser {
@@ -46,7 +46,7 @@ impl Adviser {
             Adviser::File(_) => {}
             Adviser::Council(council) => council.begin_hand(view),
             Adviser::Both(both) => both.begin_hand(view),
-            Adviser::Filled(who, chairs) => view.filled(*chairs, |view| who.begin_hand(view)),
+            Adviser::Filled(who, chairs) => view.filled(chairs.chairs(view.num_players()), |view| who.begin_hand(view)),
         }
     }
 
@@ -55,7 +55,7 @@ impl Adviser {
             Adviser::File(_) => {}
             Adviser::Council(council) => council.end_hand(view),
             Adviser::Both(both) => both.end_hand(view),
-            Adviser::Filled(who, chairs) => view.filled(*chairs, |view| who.end_hand(view)),
+            Adviser::Filled(who, chairs) => view.filled(chairs.chairs(view.num_players()), |view| who.end_hand(view)),
         }
     }
 
@@ -66,14 +66,14 @@ impl Adviser {
             Adviser::File(_) => {}
             Adviser::Council(council) => drop(council.chances(view)),
             Adviser::Both(both) => drop(both.without_thinking(view)),
-            Adviser::Filled(who, chairs) => view.filled(*chairs, |view| who.unheard(view)),
+            Adviser::Filled(who, chairs) => view.filled(chairs.chairs(view.num_players()), |view| who.unheard(view)),
         }
     }
 
     /// Each move with a chance above 0. They add up to 1.
     pub fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
         let mut chances = match self {
-            Adviser::Filled(who, chairs) => return view.filled(*chairs, |view| who.chances(view)),
+            Adviser::Filled(who, chairs) => return view.filled(chairs.chairs(view.num_players()), |view| who.chances(view)),
             Adviser::Council(council) => council.chances(view),
             Adviser::Both(both) => both.chances(view).0,
             Adviser::File(file) => {
@@ -93,7 +93,7 @@ struct Opened {
     agent: Agent,
     ask: Option<Ask>,
     /// The chairs of the table that its files were made for, if it has any.
-    chairs: Option<usize>,
+    chairs: Option<Sizes>,
 }
 
 #[derive(Clone)]
@@ -130,7 +130,7 @@ fn open_one(name: &str) -> Result<Opened, String> {
     }
     let on_file = |agent: Agent, ask| {
         let chairs = chairs_of(name)?;
-        Ok(Opened { agent: match chairs { Some(n) => filled(agent, n), None => agent }, ask: Some(ask), chairs })
+        Ok(Opened { agent: match chairs.clone() { Some(n) => filled(agent, n), None => agent }, ask: Some(ask), chairs })
     };
     if let Some(council) = council_named(name, 0) {
         let council = council?;
@@ -176,7 +176,7 @@ pub fn open(names: &[Option<String>], adviser: Option<&str>) -> Result<(Vec<Seat
             Some(Ask::Both(both)) => Adviser::Both(Box::new(search::both::Seated::new(both))),
             None => return Err(format!("{name}: it plays, but can't say its chances for a hand")),
         };
-        Ok(match opened[name].chairs {
+        Ok(match opened[name].chairs.clone() {
             Some(chairs) => Adviser::Filled(Box::new(who), chairs),
             None => who,
         })

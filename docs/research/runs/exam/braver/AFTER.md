@@ -161,3 +161,19 @@ git fetch -q origin 55fce5545b2e8f09f01916dcd5367656b8832aba && git checkout -q 
 ```bash
 git fetch -q origin 55fce5545b2e8f09f01916dcd5367656b8832aba && git checkout -q --detach 55fce5545b2e8f09f01916dcd5367656b8832aba && COMMIT=55fce5545b2e8f09f01916dcd5367656b8832aba BRANCH=claude/anchored-1 TABLES="0" MACHINE=5/5 STRANGERS="small second" MINUTES=60 FORMS="today today-told trim-rise-0.02 trim-rise-0.04-told trim-third-rise-0.02-told trim-third-rise-0.04-told" GUESSES="small:big-tree,second second:big-tree,small bot:big-tree,second" bash docs/research/runs/council/alone/told_real.sh
 ```
+
+## One of ours among four strong strangers and a cheat (`docs/research/runs/council/alone/among_strangers/real/README.md`), about 50 minutes
+
+Three machines of six shares, ordered at 07:55 and 07:57 UTC, 30 December, as soon as each was through with the stranger's rows: 1/6 `claude/exam-thinker-lines-6`, 2/6 `claude/cheaper-safety-1`, 3/6 `claude/better-reading-1` (it has no `small`, so it plays the blocks of `second` alone). Shares 4 to 6 aren't dealt out: the list ends by the clock, and the two strangers count the same whatever their number.
+
+```
+git fetch -q origin fcae7396219df370c21144f2b1171c8f160e3322 && git checkout -q --detach fcae7396219df370c21144f2b1171c8f160e3322 && COMMIT=fcae7396219df370c21144f2b1171c8f160e3322 MACHINE=K/6 BRANCH=YOUR-OWN bash docs/research/runs/council/alone/among_strangers/real/real.sh
+```
+
+## The wild bluffer on the real file (`docs/research/runs/council/alone/storms/README.md`), about 80 minutes with 11 machines
+
+Ordered at 08:16 UTC, 30 December. It is the last of the three checks before the recommendation ([`PICK.md`](PICK.md)). 1/11 `claude/one-bot-1`, 2/11 the manager's machine, 3/11 `claude/trainer-average-1`, 4/11 `claude/one-bot-lines-amateur`, 5/11 `claude/quick-bot-1`, 6/11 `claude/next-tree-lines-2`, 7/11 `claude/next-tree-lines-4`, 8/11 `claude/exam-thinker-review-1`, 9/11 `claude/exam-thinker-lines-6`, 10/11 `claude/cheaper-safety-1`, 11/11 `claude/better-reading-1`. Each begins when its job before this is whole. Machines 1, 3 and 8 have no `second`, so their blocks beside strangers stay out.
+
+```
+git fetch -q origin claude/fresh-eyes-1 && git checkout -q --detach ddc5affae63a85ee4d43b4533dc1fb712e049178 && COMMIT=ddc5affae63a85ee4d43b4533dc1fb712e049178 MACHINE=M/11 BRANCH=YOUR-OWN bash docs/research/runs/council/alone/storms/storms_real.sh
+```

@@ -44,6 +44,14 @@ fn soft(x: f64) -> f64 {
     1.0 / (1.0 + (-x).exp())
 }
 
+/// The tilts a correction can have besides, if it may ([`Pull::tilt`]): how much more, or less, than its model the player looks at the cards. From -3 to 3, for the best hand; the
+/// worst one gets the opposite.
+const TILTS: usize = 7;
+
+fn tilt(t: usize) -> f64 {
+    t as f64 - (TILTS / 2) as f64
+}
+
 /// The chance `p` moved by `by`, for a hand that is better than a share `(1 + z) / 2` of all hands. `floor` keeps every chance away from 0 and 1.
 #[inline]
 pub fn moved(p: f64, by: f64, z: f64, floor: f64) -> f64 {
@@ -55,6 +63,13 @@ pub fn moved(p: f64, by: f64, z: f64, floor: f64) -> f64 {
     odds / (1.0 + odds)
 }
 
+/// [`moved`], and more for a good hand than for a bad one by `tilt`.
+fn tilted(p: f64, by: f64, tilt: f64, z: f64, floor: f64) -> f64 {
+    let p = floor + (1.0 - 2.0 * floor) * p;
+    let odds = p / (1.0 - p) * (by + (by.abs() + tilt) * z).exp();
+    odds / (1.0 + odds)
+}
+
 /// How strongly corrections are pulled back, and how sure a model may be.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Pull {
@@ -63,9 +78,30 @@ pub struct Pull {
     pub after: f64,
     /// No chance is nearer to 0 or 1 than this.
     pub floor: f64,
+    /// The usual size of a tilt. 0: there is none, as in every named council. Without one, a player who folds more than its model always lets go of the worst hands first, and one
+    /// who never raises is still thought to raise the best ones (`docs/research/runs/council/rest/README.md`).
+    pub tilt: f64,
+    /// Where the corrections start: 0 at nothing, as in every named council, 1 where the kind's answers to a bet would be those of the folk's open people ([`FOLK`]).
+    pub start: f64,
 }
 
+/// By kind (invented, learned, doubles, amateurs) and by street after the flop: the correction of staying in against a bet that makes the kind fold as often as the folk's open people do,
+/// who are made of real ones (`docs/research/runs/council/rest/starts.py`).
+const FOLK: [[f64; 3]; 4] = [[-1.12, -0.73, -1.33], [0.17, 0.06, 0.12], [0.58, 0.53, 0.46], [-1.06, -1.2, -2.58]];
+
 impl Pull {
+    /// Where the corrections of such a model start.
+    fn starts(&self, model: &Model) -> [f64; QUESTIONS] {
+        let of = match model {
+            Model::Invented(_) => 0,
+            Model::Learned(..) => 1,
+            Model::Double(_) => 2,
+            Model::Amateur(_) => 3,
+            _ => return [0.0; QUESTIONS],
+        };
+        std::array::from_fn(|q| if q >= BEFORE && (q - BEFORE) % 3 == 1 { self.start * FOLK[of][(q - BEFORE) / 3] } else { 0.0 })
+    }
+
     fn of(&self, question: usize) -> f64 {
         if question < BEFORE { self.before } else { self.after }
     }
@@ -76,6 +112,8 @@ impl Pull {
 pub struct Fit {
     pub by: [f64; QUESTIONS],
     pub floor: f64,
+    /// [`Pull::tilt`].
+    pub tilt: [f64; QUESTIONS],
 }
 
 impl Fit {
@@ -83,8 +121,12 @@ impl Fit {
     #[inline]
     pub fn chances(&self, street: usize, f: &Facts, fold: f64, raise: f64, z: f64) -> [f64; 4] {
         let (stay, up) = questions(street, f);
-        let stays = stay.map_or(1.0, |q| moved(1.0 - fold, self.by[q], z, self.floor));
-        let raises = up.map_or(0.0, |q| moved((raise / (1.0 - fold).max(1e-9)).min(1.0), self.by[q], z, self.floor));
+        let moved = |p: f64, q: usize| match self.tilt[q] {
+            0.0 => moved(p, self.by[q], z, self.floor),
+            tilt => tilted(p, self.by[q], tilt, z, self.floor),
+        };
+        let stays = stay.map_or(1.0, |q| moved(1.0 - fold, q));
+        let raises = up.map_or(0.0, |q| moved((raise / (1.0 - fold).max(1e-9)).min(1.0), q));
         let along = stays * (1.0 - raises);
         if f.free() { [0.0, along, 0.0, stays * raises] } else { [1.0 - stays, 0.0, along, stays * raises] }
     }
@@ -154,7 +196,7 @@ struct Quick {
 
 impl Quick {
     fn new(fit: &Fit, o: &Seen) -> Quick {
-        let of = |q: usize| std::array::from_fn(|k| (fit.by[q] + fit.by[q].abs() * (2.0 * k as f64 / FINE as f64 - 1.0)).exp());
+        let of = |q: usize| std::array::from_fn(|k| (fit.by[q] + (fit.by[q].abs() + fit.tilt[q]) * (2.0 * k as f64 / FINE as f64 - 1.0)).exp());
         let (stay, up) = questions(o.street, &o.facts);
         Quick { stay: stay.map(of), raise: up.map(of), floor: fit.floor }
     }
@@ -194,14 +236,19 @@ const BY_PLACE: usize = 8;
 /// By step, by odds and by place: the moved chance.
 fn table() -> &'static Vec<[f32; STEPS]> {
     static TABLE: OnceLock<Vec<[f32; STEPS]>> = OnceLock::new();
-    TABLE.get_or_init(|| {
-        let cell = |c: usize| {
-            let odds = -4.6 + 9.2 * (c / BY_PLACE) as f64 / (BY_ODDS - 1) as f64;
-            let z = ((c % BY_PLACE) as f64 + 0.5) / BY_PLACE as f64 * 2.0 - 1.0;
-            std::array::from_fn(|k| soft(odds + step(k) + step(k).abs() * z) as f32)
-        };
-        (0..BY_ODDS * BY_PLACE).map(cell).collect()
-    })
+    TABLE.get_or_init(|| (0..BY_ODDS * BY_PLACE).map(|c| steps(c, 0.0)).collect())
+}
+
+/// The same with every tilt.
+fn tilted_table() -> &'static Vec<[[f32; STEPS]; TILTS]> {
+    static TABLE: OnceLock<Vec<[[f32; STEPS]; TILTS]>> = OnceLock::new();
+    TABLE.get_or_init(|| (0..BY_ODDS * BY_PLACE).map(|c| std::array::from_fn(|t| steps(c, tilt(t)))).collect())
+}
+
+fn steps(c: usize, tilt: f64) -> [f32; STEPS] {
+    let odds = -4.6 + 9.2 * (c / BY_PLACE) as f64 / (BY_ODDS - 1) as f64;
+    let z = ((c % BY_PLACE) as f64 + 0.5) / BY_PLACE as f64 * 2.0 - 1.0;
+    std::array::from_fn(|k| soft(odds + step(k) + (step(k).abs() + tilt) * z) as f32)
 }
 
 /// The cell of a hand whose answer is yes with chance `p` (from 0 to 1).
@@ -221,15 +268,23 @@ fn cell(p: f64, z: f64) -> usize {
 
 /// How well each step of each question's correction would have foretold a player, as logarithms.
 #[derive(Clone, Debug, PartialEq)]
-pub struct Curves(pub [[f32; STEPS]; QUESTIONS]);
+pub struct Curves(pub [[f32; STEPS]; QUESTIONS], Option<Box<Tilted>>);
+
+/// The same for every tilt too.
+type Tilted = [[[f32; STEPS]; TILTS]; QUESTIONS];
 
 impl Default for Curves {
     fn default() -> Curves {
-        Curves([[0.0; STEPS]; QUESTIONS])
+        Curves([[0.0; STEPS]; QUESTIONS], None)
     }
 }
 
 impl Curves {
+    /// Curves for corrections that are pulled back in this way.
+    pub fn of(pull: &Pull) -> Curves {
+        Curves([[0.0; STEPS]; QUESTIONS], (pull.tilt > 0.0).then(|| Box::new([[[0.0; STEPS]; TILTS]; QUESTIONS])))
+    }
+
     /// The player did `o` with one of the hands of `range`.
     pub fn watch(&mut self, by_hand: &ByHand, o: &Seen, places: &[f64], range: &Range, floor: f64) {
         let weights = &range.0;
@@ -264,20 +319,54 @@ impl Curves {
                 *x += (if yes { p } else { 1.0 - p }).max(1e-3).ln();
             }
         }
+        let Some(tilted) = self.1.as_mut().filter(|_| all > 0.0) else { return };
+        let mut sums = [[0f32; STEPS]; TILTS];
+        for (c, moved) in cells.iter().zip(tilted_table()).filter(|(c, _)| **c > 0.0) {
+            sums.iter_mut().zip(moved).for_each(|(sums, moved)| sums.iter_mut().zip(moved).for_each(|(s, m)| *s += c * m));
+        }
+        for (x, s) in tilted[q].iter_mut().flatten().zip(sums.iter().flatten()) {
+            let p = s / all;
+            *x += (if yes { p } else { 1.0 - p }).max(1e-3).ln();
+        }
     }
 
     /// The likeliest corrections, on average, and how well the model with them foretold the player: the logarithm of the chance of all the answers,
     /// over every correction as likely as [`Pull`] has it.
     pub fn fit(&self, pull: &Pull) -> (Fit, f64) {
-        let mut fit = Fit { by: [0.0; QUESTIONS], floor: pull.floor };
+        self.fit_from(pull, &[0.0; QUESTIONS])
+    }
+
+    /// [`Curves::fit`], where the corrections are pulled back to `start` ([`Pull::start`]).
+    fn fit_from(&self, pull: &Pull, start: &[f64; QUESTIONS]) -> (Fit, f64) {
+        let mut fit = Fit { floor: pull.floor, ..Fit::default() };
         let mut told = 0.0;
+        if let Some(tilted) = self.1.as_ref().filter(|_| pull.tilt > 0.0) {
+            for (q, curves) in tilted.iter().enumerate() {
+                let usual = pull.of(q).max(1e-6);
+                let before = |t: usize, k: usize| -0.5 * (((step(k) - start[q]) / usual).powi(2) + (tilt(t) / pull.tilt).powi(2));
+                let all: [[f64; STEPS]; TILTS] = std::array::from_fn(|t| std::array::from_fn(|k| curves[t][k] as f64 + before(t, k)));
+                let top = all.iter().flatten().copied().fold(f64::MIN, f64::max);
+                let (mut sum, mut by, mut tilts) = (0.0, 0.0, 0.0);
+                for (t, row) in all.iter().enumerate() {
+                    for (k, x) in row.iter().enumerate() {
+                        let likely = (x - top).exp();
+                        sum += likely;
+                        by += step(k) * likely;
+                        tilts += tilt(t) * likely;
+                    }
+                }
+                (fit.by[q], fit.tilt[q]) = (by / sum, tilts / sum);
+                told += top + sum.ln() - (0..TILTS).map(|t| (0..STEPS).map(|k| before(t, k).exp()).sum::<f64>()).sum::<f64>().ln();
+            }
+            return (fit, told);
+        }
         for (q, curve) in self.0.iter().enumerate() {
             let usual = pull.of(q);
             if usual <= 0.0 {
                 told += curve[STEPS / 2] as f64;
                 continue;
             }
-            let before = |k: usize| -0.5 * (step(k) / usual).powi(2);
+            let before = |k: usize| -0.5 * ((step(k) - start[q]) / usual).powi(2);
             let all: Vec<f64> = (0..STEPS).map(|k| curve[k] as f64 + before(k)).collect();
             let top = all.iter().copied().fold(f64::MIN, f64::max);
             let sum: f64 = all.iter().map(|x| (x - top).exp()).sum();
@@ -331,9 +420,9 @@ fn fits(best: &[(usize, Model, f64)]) -> impl Iterator<Item = (usize, &Fit, f64)
 }
 
 impl Tailor {
-    /// Nothing learned yet, but a part of the truth is known. For measurements only ([`Halves`]).
-    pub(crate) fn told(truth: Model, part: Part) -> Tailor {
-        Tailor { truth: Some((truth, part)), ..Tailor::default() }
+    /// From the next hand it learns from, its models are told this part of the truth. What they learned stays. For measurements only ([`Halves`]).
+    pub(crate) fn hears(&mut self, truth: Model, part: Part) {
+        self.truth = Some((truth, part));
     }
 
     /// The hand is over at `s`: learns from what `seat` did in it, and fits the models anew. `who` are the models that are fitted, by kind and by
@@ -346,9 +435,10 @@ impl Tailor {
         self.best.clear();
         self.kinds.clear();
         for ((kind, who), curves) in library.iter().zip(who).zip(&mut self.curves) {
-            curves.resize_with(who.len(), Curves::default);
+            curves.resize_with(who.len(), || Curves::of(&way.pull));
             learn(&who.iter().map(|&i| &kind[i]).collect::<Vec<_>>(), s, us, seat, moods, FLOOR, curves);
-            let mut fits: Vec<(usize, Fit, f64)> = who.iter().zip(curves).map(|(&i, x)| { let (fit, told) = x.fit(&way.pull); (i, fit, told) }).collect();
+            let mut fits: Vec<(usize, Fit, f64)> =
+                who.iter().zip(curves).map(|(&i, x)| { let (fit, told) = x.fit_from(&way.pull, &way.pull.starts(&kind[i])); (i, fit, told) }).collect();
             fits.sort_by(|a, b| b.2.total_cmp(&a.2));
             let best = fits[0].2;
             self.kinds.push(best + (fits.iter().map(|x| (x.2 - best).exp()).sum::<f64>() / fits.len() as f64).ln());
@@ -368,7 +458,8 @@ impl Tailor {
     /// As words, and back, to the last digit: the way, and by kind how well it did, how many models are asked, and of each its number, how well it
     /// did and its corrections. What the models learned from isn't in it.
     pub(crate) fn words(&self) -> String {
-        let Some(Way { pull: Pull { before, after, floor }, fitted, asked, set }) = self.way else { return String::new() };
+        let Some(Way { pull: Pull { before, after, floor, tilt, start }, fitted, asked, set }) = self.way else { return String::new() };
+        assert!(tilt == 0.0 && start == 0.0, "the notes of a council whose models may be tilted, or start elsewhere, have no form on paper yet");
         let mut words = format!("{before:?}:{after:?}:{floor:?}:{fitted}:{asked}:{set}");
         for (told, best) in self.kinds.iter().zip(&self.best) {
             words += &format!(" {told:?} {}", best.len());
@@ -387,7 +478,7 @@ impl Tailor {
         }
         let (way, rest) = words.split_once(' ').unwrap_or((words, ""));
         let (way, rest) = (&mut way.split(':'), &mut rest.split(' ').filter(|x| !x.is_empty()));
-        let pull = Pull { before: next(way)?, after: next(way)?, floor: next(way)? };
+        let pull = Pull { before: next(way)?, after: next(way)?, floor: next(way)?, tilt: 0.0, start: 0.0 };
         let way = Way { pull, fitted: next(way)?, asked: next(way)?, set: next(way)? };
         let mut tailor = Tailor { way: Some(way), ..Tailor::default() };
         for kind in library {
@@ -457,6 +548,7 @@ pub fn learn(models: &[&Model], s: &State, us: usize, seat: usize, moods: &Moods
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::models::{library, Kind};
 
     #[test]
     fn a_correction_moves_the_better_hands_first() {
@@ -474,10 +566,52 @@ mod tests {
         for _ in 0..30 {
             curves.answer(5, true, &weights, 0.02, &places, |_| (1.0, 0.4));
         }
-        let strong = Pull { before: 1.0, after: 1.0, floor: 0.02 };
+        let strong = Pull { before: 1.0, after: 1.0, floor: 0.02, tilt: 0.0, start: 0.0 };
         let weak = Pull { after: 0.1, ..strong };
         let ((free, told), (held, same)) = (curves.fit(&strong), curves.fit(&weak));
         assert!(free.by[5] > 1.5 && held.by[5] < 0.3 && held.by[5] > 0.0, "{free:?} {held:?}");
         assert!(told > same && free.by[6].abs() < 1e-9);
+    }
+
+    /// With nothing seen the corrections stay where they start, each kind's own, and only those of staying in against a bet after the flop; without the word they start at nothing.
+    #[test]
+    fn corrections_start_where_real_people_answer() {
+        let of = |kind: Kind| library(&[kind], 1, None).remove(0).remove(0);
+        let pull = |start: f64| Pull { before: 1.0, after: 1.0, floor: 0.03, tilt: 0.0, start };
+        for (kind, at) in [(Kind::Invented, 0), (Kind::Learned, 1), (Kind::Doubles, 2), (Kind::Amateurs, 3)] {
+            let model = of(kind);
+            assert_eq!(pull(0.0).starts(&model), [0.0; QUESTIONS]);
+            let (fit, told) = Curves::default().fit_from(&pull(1.0), &pull(1.0).starts(&model));
+            assert!(told.abs() < 1e-9, "nothing was seen, so nothing was foretold: {told}");
+            for (street, folk) in FOLK[at].iter().enumerate() {
+                let [bet, stay, raise] = std::array::from_fn(|k| fit.by[BEFORE + street * 3 + k]);
+                assert!((stay - folk).abs() < 0.2 && bet.abs() < 1e-9 && raise.abs() < 1e-9, "{kind:?} {street}: {bet} {stay} {raise}");
+            }
+            assert!(fit.by[..BEFORE].iter().all(|x| x.abs() < 1e-9));
+        }
+    }
+
+    /// Somebody who folds good hands as often as bad ones. Without a tilt the corrections let go of the worst hands and keep the best ones; with it they see that this player doesn't look.
+    #[test]
+    fn a_tilt_says_that_a_player_does_not_look_at_the_cards() {
+        let (n, floor) = (200, 0.02);
+        let places: Vec<f64> = (0..n).map(|i| 2.0 * i as f64 / (n - 1) as f64 - 1.0).collect();
+        // The model folds the worst hands and calls with the best.
+        let by_hand = ByHand { fold: places.iter().map(|z| soft(-2.5 * z)).collect(), raise: vec![0.0; n] };
+        let of = |tilt: f64| {
+            let pull = Pull { before: 1.0, after: 1.0, floor, tilt, start: 0.0 };
+            let mut curves = Curves::of(&pull);
+            let place = |i: usize| Range((0..n).map(|k| (k == i) as u8 as f64).collect());
+            for round in 0..40 {
+                let i = round * 37 % n;
+                let answer = |yes: bool, curves: &mut Curves| curves.answer(5, yes, &place(i).0, floor, &places, |i| (1.0, 1.0 - by_hand.fold[i]));
+                answer(round % 2 == 0, &mut curves);
+            }
+            let (fit, told) = curves.fit(&pull);
+            let stays = |i: usize| if tilt > 0.0 { tilted(1.0 - by_hand.fold[i], fit.by[5], fit.tilt[5], places[i], floor) } else { moved(1.0 - by_hand.fold[i], fit.by[5], places[i], floor) };
+            (stays(n - 1) - stays(0), told)
+        };
+        let ((plain, foretold), (tilted, better)) = (of(0.0), of(1.5));
+        assert!(plain > 0.75 && tilted < 0.45 && better > foretold + 3.0, "{plain} {tilted} {foretold} {better}");
     }
 }

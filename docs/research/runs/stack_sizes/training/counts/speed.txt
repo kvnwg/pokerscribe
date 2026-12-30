@@ -1,0 +1,29 @@
+== 100 05:06:31
+{"gb":3.06,"leg":0,"per_second":5307.0,"rounds":106176,"way":"128"}
+{"gb":3.18,"leg":1,"per_second":4969.0,"rounds":99392,"way":"128"}
+{"gb":3.25,"leg":2,"per_second":4662.0,"rounds":93248,"way":"128"}
+== 50 05:08:10
+{"gb":1.46,"leg":0,"per_second":6334.0,"rounds":126720,"way":"128"}
+{"gb":1.52,"leg":1,"per_second":5894.0,"rounds":117888,"way":"128"}
+{"gb":1.56,"leg":2,"per_second":5634.0,"rounds":112704,"way":"128"}
+== 200 05:09:26
+{"gb":6.4,"leg":0,"per_second":4659.0,"rounds":93184,"way":"128"}
+{"gb":6.57,"leg":1,"per_second":4578.0,"rounds":91584,"way":"128"}
+{"gb":6.68,"leg":2,"per_second":4413.0,"rounds":88320,"way":"128"}
+== 100 05:12:12
+{"gb":3.06,"leg":0,"per_second":5300.0,"rounds":106048,"way":"128"}
+{"gb":3.17,"leg":1,"per_second":4454.0,"rounds":89152,"way":"128"}
+{"gb":3.24,"leg":2,"per_second":4473.0,"rounds":89472,"way":"128"}
+== 150 05:13:51
+{"gb":4.7,"leg":0,"per_second":4825.0,"rounds":96512,"way":"128"}
+{"gb":4.86,"leg":1,"per_second":4709.0,"rounds":94208,"way":"128"}
+{"gb":4.96,"leg":2,"per_second":4492.0,"rounds":89856,"way":"128"}
+== 50 05:16:01
+{"gb":1.47,"leg":0,"per_second":6641.0,"rounds":132864,"way":"128"}
+{"gb":1.52,"leg":1,"per_second":6006.0,"rounds":120128,"way":"128"}
+{"gb":1.56,"leg":2,"per_second":5643.0,"rounds":112896,"way":"128"}
+== 200 05:17:18
+{"gb":6.39,"leg":0,"per_second":4521.0,"rounds":90432,"way":"128"}
+{"gb":6.57,"leg":1,"per_second":4468.0,"rounds":89408,"way":"128"}
+{"gb":6.67,"leg":2,"per_second":4180.0,"rounds":83648,"way":"128"}
+END
