@@ -736,8 +736,8 @@ fn main() {
         })
         .collect();
     // By arm, session and tenth of it, for `--sure`: hands, open ones, big blinds of the priced moves, accounts charged, and of the strong and of the weak players' seats how many
-    // there were and in how many the notes were sure by 95, 99, 99.9 and 99.99% that he isn't one of us.
-    let sures: Mutex<HashMap<(usize, u64, u64), [f64; 14]>> = Mutex::default();
+    // there were and in how many the notes were sure by 95, 99, 99.9 and 99.99% that he isn't one of us; last the log odds of the strong and of the weak ones, added up.
+    let sures: Mutex<HashMap<(usize, u64, u64), [f64; 16]>> = Mutex::default();
     let config = SessionConfig {
         first: number("first", "0"),
         hands: number("hands", "300") as u32,
@@ -906,10 +906,11 @@ fn main() {
         }
         if x.arm > 0 && args.contains_key("sure") {
             let weak = tables.weak(x.session);
-            let mut row = [1.0, count.open as f64, count.priced[part] / bb, count.charged[0] as f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+            let mut row = [1.0, count.open as f64, count.priced[part] / bb, count.charged[0] as f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
             for p in (0..6).filter(|&p| p != us) {
                 let from = if weak[x.ids[p] as usize - 1] { 9 } else { 4 };
                 row[from] += 1.0;
+                row[14 + (from == 9) as usize] += played.sure[p] as f64;
                 LINES.iter().enumerate().for_each(|(k, line)| row[from + 1 + k] += (played.sure[p] as f64 >= (line / (1.0 - line)).ln()) as u8 as f64);
             }
             let mut sures = sures.lock().expect("no thread has died");
@@ -963,7 +964,7 @@ fn main() {
         let mut lines: Vec<_> = sures.into_inner().expect("no thread has died").into_iter().collect();
         lines.sort_by_key(|x| x.0);
         let mut text: String = all.iter().enumerate().map(|(arm, name)| format!("# {arm} {name}\n")).collect();
-        text += "arm,session,tenth,hands,open,bb,charged,strong,strong_95,strong_99,strong_999,strong_9999,weak,weak_95,weak_99,weak_999,weak_9999\n";
+        text += "arm,session,tenth,hands,open,bb,charged,strong,strong_95,strong_99,strong_999,strong_9999,weak,weak_95,weak_99,weak_999,weak_9999,strong_odds,weak_odds\n";
         for ((arm, session, tenth), x) in lines {
             let x: Vec<String> = x.iter().enumerate().map(|(k, v)| if k == 2 { format!("{v:.3}") } else { format!("{v}") }).collect();
             text += &format!("{arm},{session},{tenth},{}\n", x.join(","));

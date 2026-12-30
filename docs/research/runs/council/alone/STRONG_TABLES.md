@@ -1,6 +1,6 @@
 # What the new trust rule does at tables of strong strangers
 
-**Status, 30 December 2026, 00:10 UTC: 120 sessions against each of two strong strangers: no form shows a loss, and the exam's line holds for all five.** The second stranger's errors are above 0.2, so by the plan it gets 80 more sessions before the answer is given. Then come numbers 6 and 7 and the mixed tables. Seeds from `mixed-pots` in `../../../seeds.json`. Lab files, $0. Nothing here adopts anything.
+**Status, 30 December 2026, 00:25 UTC: among the lab's strong strangers no form loses, but the real file says something else, so the lab doesn't settle it.** In the lab number 5 is -0.16 ± 0.12 bb/100 against the plain file and -0.21 ± 0.15 less today's. On the real file, among real strangers, it is **-1.7 ± 0.6** less today's (the manager's rows). My strangers are not taken for "surely not us" nearly as often as the real ones, so the council is hardly ever open against them. Next: a lab that behaves like the real tables, and the mixed tables. Seeds from `mixed-pots` in `../../../seeds.json`. Lab files, $0. Nothing here adopts anything.
 
 **Like you're five.** Our robot now gets a big purse of pocket money when it sits alone among strangers, so that it can play many tricks on weak players. But a stranger can also be *strong*. Then the purse is big too, and the robot might play tricks all evening on somebody who doesn't fall for them. We look at how much that costs, and mend it if it costs something.
 
@@ -49,22 +49,40 @@ All with `salt=1&home=seat&` in front, the same cards for all of them, and our p
 
 **What this can't say.** The strangers are lab files with half an hour of training. They are weaker than a real strong player, make more mistakes that the book counts as gifts, and may be easier to tell from us. Two strangers are two opinions.
 
-## Five strong strangers, 120 sessions each
+## The answer from the lab: five strong strangers
 
-Read 00:08 UTC, 30 December. bb/100, priced, less the plain file:
+Read at 120 sessions each (00:08 UTC, 30 December), and once more at 00:21 with 80 more at the second stranger, which the plan asks for where an error is above 0.2. bb/100, priced, less the plain file:
 
-| | First stranger | Second stranger | **Both** | Less today's | Lower 97.5% bound (the exam asks for more than -0.75) | Open |
+| | First stranger (120) | Second stranger (200) | **Both** | Less today's | Lower 97.5% bound (the exam asks for more than -0.75) | Open |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1. Today's | +0.24 ± 0.17 | +0.11 ± 0.20 | **+0.18 ± 0.13** | | -0.08 | 0.6% |
-| 2. The braver one | +0.23 ± 0.17 | +0.02 ± 0.23 | **+0.13 ± 0.14** | -0.05 ± 0.12 | -0.15 | 0.5% |
-| 3. Today's way, the new counting | +0.25 ± 0.17 | +0.19 ± 0.23 | **+0.22 ± 0.14** | +0.05 ± 0.07 | -0.06 | 0.8% |
-| 4. The braver way, the new counting | +0.26 ± 0.16 | -0.02 ± 0.23 | **+0.12 ± 0.14** | -0.06 ± 0.17 | -0.16 | 0.4% |
-| 5. The same, corrected | -0.04 ± 0.13 | -0.20 ± 0.24 | **-0.12 ± 0.14** | -0.30 ± 0.17 | -0.39 | 0.4% |
+| 1. Today's | +0.24 ± 0.17 | -0.14 ± 0.16 | **+0.05 ± 0.12** | | -0.18 | 0.6% |
+| 2. The braver one | +0.23 ± 0.17 | -0.20 ± 0.18 | **+0.02 ± 0.12** | -0.03 ± 0.08 | -0.22 | 0.5% |
+| 3. Today's way, the new counting | +0.25 ± 0.17 | -0.12 ± 0.18 | **+0.07 ± 0.12** | +0.02 ± 0.04 | -0.17 | 0.8% |
+| 4. The braver way, the new counting | +0.26 ± 0.16 | -0.23 ± 0.18 | **+0.01 ± 0.12** | -0.04 ± 0.14 | -0.22 | 0.4% |
+| 5. The same, corrected | -0.04 ± 0.13 | -0.28 ± 0.20 | **-0.16 ± 0.12** | -0.21 ± 0.15 | -0.40 | 0.4% |
 
-- **No loss by the rule** at either stranger or both together, and no trend down in hands 101 to 300 (between -0.06 ± 0.13 and +0.21 ± 0.17).
-- **Number 5 is the lowest at both strangers.** That isn't shown to be more than chance.
-- **Where the changed moves lie:** the most of them just above the gate (95 to 99% sure before the hand), as the manager found on the real file. But here they cost nothing that can be seen, in no band. A few lie below it: there the hand itself pushed the council over the gate.
-- **The second stranger is taken for "surely not us" more often:** 9 to 11% of the seats between hand 31 and hand 210, 6 to 7% by 99%, and 2 to 4% even by 99.9%. The first one 1 to 4%, and nearly never by 99.9%. So how often this happens depends on the stranger.
+- **No loss by the rule**, and no trend down by it. Number 5 comes closest: -0.19 ± 0.12 in hands 101 to 300.
+- **At the second stranger all five stand below the plain file**, today's council too, each by about one error.
+- **Where the changed moves lie:** half of number 5's just above the gate (95 to 99% sure before the hand), as on the real file. No band costs more than its error.
+
+## Why this doesn't settle it
+
+**On the real file it loses** (from the manager, 30 December, 00:15 UTC; `five` among five copies of one real stranger, the same cards, priced, less today's): number 5 -1.9 ± 0.9 at `small` (56 sessions) and -1.6 ± 0.8 at `second` (40), together **-1.7 ± 0.6**; number 6 -1.3 ± 0.7, number 4 -1.0 ± 0.7. The loss sits in extra value bets. The notes on a real stranger stand at 3 to 5 all evening (log odds, the gate is 2.94) and never climb.
+
+**Are my strangers too much like us?** `nearness`, on so much of their chances two files make another move (30 to 60 sessions of 50 hands, cards 1,320,571):
+
+| | Before the flop | After it |
+| --- | ---: | ---: |
+| Our lab file and the first stranger | 9% | 18 to 21% |
+| Our lab file and the second stranger | **22%** | **37 to 39%** |
+| The real file and the real strangers (the manager's) | 11 to 14% | 27 to 30% |
+
+**The first one is too much like us, the second one isn't, and against the second one the council hardly opens either.** So this figure isn't what decides. Two things that it doesn't show:
+
+1. **It counts another size as another move, and the notes don't.** They know a fold, a check, a call and a raise. In these four words the second stranger differs by only 13% before the flop and 19 to 20% after it, the first one by 8% and 14 to 18%.
+2. **How sure our own file is of itself.** The notes weigh a move by the chance that *our* file gives it. The real file practised 818 million rounds on 200 card groups, the lab's 26 million on 60. A file with little practice mixes more, and a strange move surprises it less. If that is the cause, a stranger looks stranger to the real file with the very same play. **This is a guess until it is measured.**
+
+**For the manager, $0, a few minutes on a machine with the real files:** `nearness` on this branch now prints both (the difference in the four words, how sure each file is of itself, and how much of his play our file would make less than once in 100 times). The lab: our likeliest move has 93% before the flop and 79 to 80% after it; 1.5% and about 3% of the first stranger's play is a kind of move that ours hardly makes, 4% and 4 to 5% of the second one's.
 
 ## The first look: 40 sessions against five of the first stranger
 
