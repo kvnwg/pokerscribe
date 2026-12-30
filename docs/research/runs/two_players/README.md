@@ -6,8 +6,8 @@ Our bot learned poker at a table with six chairs. With only two people at the ta
 saw that. Today it just pays whatever the other one asks, with any cards. So we write it a second book, only for two. The book is small, because two people can do far fewer things than six, and so our
 free computer can write a very fat one in one night. Then we let it play against others and against somebody who looks for holes in it.
 
-**Status (30 December 2026, 11:20 UTC): the wide book trains.** It will be done at about 16:00 UTC (estimated), and the judging then starts by itself. The small book is ready since 08:42 UTC. No counted hand is played. **One thing in the plan changed at 11:16 UTC:** the
-wide book gets 74 million rounds and not 148, because my speed test was twice too hopeful (section 2, "What was wrong"). The trainer knows the game (section 1).
+**Status (30 December 2026, 17:15 UTC): the book is trained, and three of the eight questions are read (section 7).** The attackers play now, then the partner at 200 blinds, B0 and the thinking, by themselves until
+about 23:00 UTC (estimated). The plan was fixed before the first counted hand; one thing in it changed at 11:16 UTC, before any was played: 74 million rounds, not 148 (section 2, "What was wrong").
 Everything is offline: our own bots against each other.
 
 ## 1. Does the trainer know this game?
@@ -115,3 +115,31 @@ two named bots heads-up in pieces. `read.py` reads one question at a time and re
 
 **Seeds** (`../../seeds.json`, `two-players`): 1,321,021 the book, 022 the small book, 023 the partner at 200 blinds. Cards: 1,321,031 and 032 (d), 033 and 034 (b), 043 to 046 (a, four programs side by side; it was 035, whose next three belong to c and f), 037 and 038 (f), 040 (g),
 041 (h), 036 and 042 (c). Practice: 1,321,051 to 060. e plays its old cards again, seed 778.
+
+## 7. What came out (every question read once, when it was whole)
+
+All measured, 30 December 2026. bb/100 at 100 blinds, both chairs on the same cards, hands that are all in early scored by their equity. AIVAT beside it.
+
+| | Question | Deals | Result | AIVAT | |
+| --- | --- | ---: | ---: | ---: | --- |
+| h | Against the bot that calls everything (so plays our best six-player file at two chairs) | 400,000 | +217.10 ± 1.67 | +216.52 ± 1.39 | clearly |
+| h | Against `tag` | 400,000 | +35.01 ± 0.73 | +35.04 ± 0.59 | clearly |
+| h | Against `tag-loose` | 400,000 | +30.53 ± 0.80 | +30.45 ± 0.65 | clearly |
+| c | The wide book against the small one | 4,000,000 | +2.36 ± 0.33 | +2.44 ± 0.20 | clearly |
+| c | Again, other cards | 4,000,000 | +1.83 ± 0.33 | +2.13 ± 0.20 | clearly |
+| d | The book against itself after half of the practice | 4,000,000 | +2.95 ± 0.35 | +2.95 ± 0.21 | clearly |
+| d | Again, other cards | 4,000,000 | +2.39 ± 0.35 | +2.53 ± 0.21 | clearly |
+
+- **c: the wide menu pays**, +2.10 ± 0.24 over both sets of cards. Both books have our own kind of menu, so this isn't strength against strangers.
+- **d: the second half of the practice brought +2.67 ± 0.25.** The plan said that 0.5 or more makes more practice worth a night. So it is.
+
+**The files** (on the free machine, never in the repository):
+
+| File | Bytes | sha256 |
+| --- | ---: | --- |
+| The book, 74,000,000 rounds, done at 16:03 UTC | 1,470,325,500 | 63f3fcd0115513f3041e30ab3380d9248becaa02b35c2f4f932179e47a985c25 |
+| The same after 37,000,000 rounds | 1,470,325,500 | 3b2b46176870f733f27e0d3c51ee7de24032e9cf758dfaecc8f4750327a75689 |
+| The small book, 20,000,000 rounds | 19,062,684 | ea38c25c526c03de035359e984b0d36f184bd67fca01b587098f2278232b145d |
+| The partner at 200 blinds, 40,000,000 rounds | 36,133,087 | a2c06e258f63a32fac930a894788310d85cc7a67d2b9443a461706cc65daead2 |
+
+The programs that trained and played are built from the engine of commit 247537940.
