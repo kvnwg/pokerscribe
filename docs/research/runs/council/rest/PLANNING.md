@@ -1,6 +1,18 @@
 # Is the method the roof? The fairy that plans ahead ($0, lab file)
 
-**Status, 30 December 2026, 09:42 UTC: the plan, before its first counted hand.** Nothing here adopts anything. The folk's sealed people aren't touched.
+**Status, 30 December 2026, 10:20 UTC: the first word, not yet told.** The plan stood here before the first counted hand (09:42 UTC). Nothing here adopts anything. The folk's sealed people aren't touched.
+
+**The first word** (the folk, 32 sessions, read at 10:20 UTC; `reading-planning-first.txt`): the fairy that plans ahead wins **33.9 ± 14.0 more** than the one that doesn't, 2.4 errors. The rule asks for 40 and 2.5 errors, and "near its roof" isn't it either, so 32 more sessions play now and all 64 are read once more, at about 11:00 UTC.
+
+| The folk, bb/100 more than our file | Priced | In chips |
+| --- | ---: | ---: |
+| 6. The truth | +33.1 ± 14.2 | +27.2 ± 21.6 |
+| Beside it: our file as a fifth plan | +59.6 ± 15.1 | +78.9 ± 24.2 |
+| **7. The truth, planning ahead** | **+67.0 ± 17.9** | +106.3 ± 29.5 |
+| Rung 7 less rung 6 | +33.9 ± 14.0 | +79.1 ± 23.4 |
+
+- **So +39 wasn't the roof as it looks now:** both ways of making our own later moves more sensible stand about twice as high as rung 6. The cheap one, our file as a fifth plan, has most of it already (rung 7 less it: +7.4 ± 18.8). None of this is told yet.
+- The chips lean further the same way: 45 ± 20 more than the price says, 2.2 errors, inside the check's 2.5. Rung 6 is the ladder's own to the last digit in 32 of 32 sessions.
 
 **The question** (the manager, 08:51 UTC). At the folk, who are made of real people, somebody who knows all five players by heart wins only +39 ± 14 bb/100 more than our file (rung 6 of the [ladder](README.md)), and B has +34 ± 7 of it already. Is that all there is to win from people, or does the fairy only play badly?
 
