@@ -1,7 +1,7 @@
 """THE EXAM AT 50 BLINDS (PLAN.md): our best bot with a second book on its shelf, against itself without. Standard library only.
 
     exam50.py open                      # what is still open before the first counted hand
-    exam50.py close                     # on the day: is the base our best bot, are the seeds and the files named? Then the settings are closed, and one commit follows
+    exam50.py close                     # on the day: is the base our best bot, are the seeds and the files named? Then the settings are closed, free.sh is made anew from the told exam's, and one commit follows
     exam50.py names                     # the two bots and the lists of books word for word, as the engine gets them
     exam50.py measure [SESSIONS]        # before the commit, on a free machine: noise, seconds and moves that differ, on practice cards. Never a mean. Writes them into the settings
     exam50.py sizes                     # PLAN.md's tables: hands, errors, hours, and how likely a pass is
@@ -210,6 +210,19 @@ def still_open(cfg):
     if at := [k for k in (*cfg["knows 50"], *cfg["knows 100"]) if cfg["files"][k]["sha256"] in known]:
         sys.exit(f"NOT PLAYED: our bot carries the file of somebody who sits at a counted table: {', '.join(at)}")
     return out
+
+
+def start_script():
+    """free.sh: the told exam's own, as it is on the day, with this folder's names. So whatever is mended there is mended here."""
+    with open(os.path.join(TOLD, "free.sh"), encoding="utf-8") as f:
+        said = f.read()
+    for was, now in (("docs/research/runs/exam/told", ME), ("told.py", "exam50.py"), ("told-exam", "exam-50"), ("TOLD EXAM", "EXAM AT 50"), ("# The told exam on one", "# The exam at 50 blinds on one"),
+                     ("# It builds the engine,", "# ../../exam/told/free.sh with this folder's names, made by exam50.py. It builds the engine,"),
+                     ('KIT="engine ', 'KIT="engine docs/research/runs/exam/told/told.py '), ("for old in ", 'for old in "$HOME/told-exam" ')):
+        if was not in said:
+            sys.exit(f"the told exam's free.sh has changed: {was!r} isn't in it any more. Look at start_script in exam50.py")
+        said = said.replace(was, now)
+    return said
 
 
 def close(cfg, app=None):
@@ -461,6 +474,8 @@ if __name__ == "__main__":
     elif what == "close":
         with open(mine, encoding="utf-8") as f_:
             B.write(close(json.load(f_)), mine)
+        with open(os.path.join(HERE, "free.sh"), "w", encoding="utf-8") as f_:
+            f_.write(start_script())
         print("closed. Now one commit, and its start text: exam50.py start COMMIT BRANCH ..")
     elif what == "names":
         clean, cfg_ = lambda s: s.replace(os.path.expanduser("~"), "~").replace(K.work(), "{W}"), K.settings()

@@ -6,6 +6,7 @@ import json
 import os
 import random
 import re
+import subprocess
 
 import pytest
 
@@ -284,16 +285,17 @@ def test_the_sizes_come_out(capsys):
 
 # --- the kit ------------------------------------------------------------------------------------------
 
-def test_the_start_script_is_the_told_exams_with_other_names():
-    """Whatever is mended in the told exam's start script has to be mended here too."""
-    told, mine = (open(os.path.join(at, "free.sh"), encoding="utf-8").read() for at in (os.path.join(ROOT, "docs/research/runs/exam/told"), AT))
-    for a, b in (("docs/research/runs/exam/told", X.ME), ("told.py", "exam50.py"), ("told-exam", "exam-50"), ("TOLD EXAM", "EXAM AT 50"), ("# The told exam on one", "# The exam at 50 blinds on one"), ("# It builds the engine,", "# ../../exam/told/free.sh with this folder's names. It builds the engine,"),
-                 ('KIT="engine $J/exam50.py $J/settings.json $J/free.sh ', 'KIT="engine $J/exam50.py $J/settings.json $J/free.sh docs/research/runs/exam/told/told.py '), ('for old in "$HOME/braver-exam"', 'for old in "$HOME/told-exam" "$HOME/braver-exam"')):
-        assert told.count(a) >= 1, a
-        told = told.replace(a, b)
-    assert mine == told
-    for path in re.search(r'KIT="engine ([^"]+)"', mine)[1].split():
-        assert os.path.exists(os.path.join(ROOT, path.replace("$J", X.ME))), path
+def test_the_start_script_is_the_told_exams_with_other_names(tmp_path):
+    """It is made anew when the settings are closed, so whatever is mended in the told exam's script is mended here."""
+    made = X.start_script()
+    (tmp_path / "free.sh").write_text(made, encoding="utf-8")
+    assert subprocess.run(["bash", "-n", str(tmp_path / "free.sh")]).returncode == 0
+    assert f"\nJ={X.ME}\n" in made and "$HOME/exam-50" in made and "TOLD" not in made and "told.py" not in made.replace("exam/told/told.py", "")
+    paths = re.search(r'KIT="([^"]+)"', made)[1].split()
+    assert "docs/research/runs/exam/told/told.py" in paths and "$J/exam50.py" in paths
+    for path in paths:
+        if "$" not in path.replace("$J", ""):
+            assert os.path.exists(os.path.join(ROOT, path.replace("$J", X.ME))), path
 
 
 def test_the_start_text_names_every_machine(cfg):

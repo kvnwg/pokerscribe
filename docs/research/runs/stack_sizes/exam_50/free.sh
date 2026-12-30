@@ -2,7 +2,7 @@
 # The exam at 50 blinds on one of N free machines: 4 cores, 15 GB of memory, 15 GB of free disk. $0. `exam50.py start COMMIT BRANCH ..` prints the text that says all this to the machine.
 #   COMMIT=... MACHINE=3/18 BRANCHES="a b c .." bash docs/research/runs/stack_sizes/exam_50/free.sh         starts it detached and comes back at once. The same line goes on after any stop. Its own branch is the third
 #   bash docs/research/runs/stack_sizes/exam_50/free.sh look                                                 what it is doing, and what waits
-# ../../exam/told/free.sh with this folder's names. It builds the engine, checks every file against its sha256, plays its share, and pushes the rows UNREAD to BRANCH every 20 minutes. Then the headline, and then it helps: it
+# ../../exam/told/free.sh with this folder's names, made by exam50.py. It builds the engine, checks every file against its sha256, plays its share, and pushes the rows UNREAD to BRANCH every 20 minutes. Then the headline, and then it helps: it
 # looks at all branches, unread, and takes what is missing from whoever is furthest behind, until nothing is missing. `join` alone puts the commit and the branch together, `push TEXT` alone pushes. PRACTICE=1 SMALL=2: practice seeds. REMOTE=...: another place to push to (the try of this script).
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -75,7 +75,7 @@ if [ "${1:-}" != run ]; then
     ! runs || { echo "It runs already."; exit 0; }
     [ -z "$(git status --porcelain -uno)" ] || fail "there are changes here that aren't committed"
     git cat-file -e "$COMMIT^{commit}" 2>/dev/null || git fetch -q origin "$COMMIT" || fail "commit $COMMIT can't be fetched"
-    KIT="engine $J/exam50.py $J/settings.json $J/free.sh docs/research/runs/exam/told/told.py docs/research/runs/exam/braver/braver.py docs/research/runs/exam/thinker/kit/kit.py docs/research/runs/exam/thinker/rented/play.py"
+    KIT="engine docs/research/runs/exam/told/told.py $J/exam50.py $J/settings.json $J/free.sh docs/research/runs/exam/braver/braver.py docs/research/runs/exam/thinker/kit/kit.py docs/research/runs/exam/thinker/rented/play.py"
     join
     git diff --quiet "$COMMIT" HEAD -- $KIT || fail "the engine or the kit here isn't the one of $COMMIT"
     echo "$COMMIT" > "$W/commit"

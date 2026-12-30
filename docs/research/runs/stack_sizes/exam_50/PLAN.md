@@ -15,7 +15,8 @@
 
 - **Whoever is our best bot on the day sits in both chairs.** Today that is B of the braver exam ([`../../exam/braver/FROZEN_BRAVER.md`](../../exam/braver/FROZEN_BRAVER.md)). `exam50.py close` refuses to begin if `app/play/bots.py` plays another one than the settings name.
 - The second name is made from the first by a program: the file and its mend are taken out, the list of books is put in, and nothing else is touched. `exam50.py names` prints both.
-- **If the told exam's candidate becomes our best bot, one part of the engine is missing.** It has `hands=posterior@river` (the council tells the thinking what the others hold), and the engine refuses that word on a shelf, because the thinking has a searcher for each book there. The rest of its name plays on a shelf (tried, five practice hands). The exam's program says so by itself and stops. That part has to be built and tested before this exam can seat that bot.
+- **If a bot of the told exam becomes our best one, one part of the engine is missing.** Both that play there since 20:25 UTC on 30 December (`next` and `safe`) have `hands=posterior@river`: the council tells the thinking what the others hold on the river. The engine refuses that word on a shelf, because there the thinking has a searcher for each book. **Everything else in their names plays on a shelf:** the lock, the cap, the second door, planning ahead (`ahead=`), `unless=lost` (tried with that exam's own engine, 21:08 UTC, 6 practice hands each).
+- **The missing part is small, and I haven't built it, because engine changes aren't mine to start.** `Both` ([`both.rs`](../../../../../engine/crates/search/src/both.rs)) keeps one searcher that it tells the hands to. On a shelf it would keep one for each book and ask the one of the present depth, as `Depths` does everywhere else. With tests: on a shelf of one book it is the plain bot, and at 100 and 50 blinds a shelf of two is the bot on that book. Without the word nothing changes. `exam50.py` stops with that reason until it is there.
 
 ## Which book a hand gets, and what happens in between
 
@@ -179,10 +180,10 @@ If the answer is no, nothing here changes.
 | The shelf for the whole bot (`shelf:LIST`), tables with other stacks (`--stacks`), strangers with a shelf, weak ones beside them | was there (main) |
 | Dealing the parts to the machines, pushing, helping, checking the files, the reader's look at itself | was there: `../../exam/told/told.py`, used as it is |
 | [`exam50.py`](exam50.py): the tables, the two names, the lists of books on every machine, this rule, the page, the sizes | **new, built** |
-| [`look.py`](look.py): the free look at five `formula`. [`settings.json`](settings.json), [`free.sh`](free.sh), [`START.md`](START.md) | **new, built** (`free.sh` is the told exam's with other names, and a test holds them together) |
-| `tools/exam/tests/test_exam50.py`: a made-up win, a tie and every broken limit are read rightly; one changed move at 100 or 75 blinds refuses; no two parts have the same cards; the machines play everything once | **new, 38 tests pass** |
+| [`look.py`](look.py): the free look at five `formula`. [`settings.json`](settings.json), [`free.sh`](free.sh), [`START.md`](START.md) | **new, built** (`free.sh` is the told exam's with other names; `exam50.py close` makes it anew, so what is mended there is mended here) |
+| `tools/exam/tests/test_exam50.py`: a made-up win, a tie and every broken limit are read rightly; one changed move at 100 or 75 blinds refuses; no two parts have the same cards; the machines play everything once | **new, 38 tests pass,** on main and on the state that the told exam plays with |
 | Tried on the real files | done on 30 December: every kind of table opens and plays, 80 to 2,400 practice hands each; the file under a second name read exactly 0; with 100 and with 75 blinds no move differed in 93 decisions |
-| The council's guess told to the thinking on a shelf (`hands=`) | **missing in the engine,** only needed if the told candidate becomes our best bot |
+| The council's guess told to the thinking on a shelf (`hands=`) | **missing in the engine,** needed if `next` or `safe` of the told exam becomes our best bot |
 | Locked copies of `free50`, `mwi50`, `odd50` for the machines | **missing,** waits for the owner's own yes |
 | Seeds and people for the counted hands | **missing,** from the manager |
 | A tried start of `free.sh` on two machines | **missing:** it can only be done when the files can be fetched |
