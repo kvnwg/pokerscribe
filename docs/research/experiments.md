@@ -13800,7 +13800,8 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 
 - **No.** At the exam's three (32 sessions each) the seer that plans wins +636.2 ± 15.5, the one that doesn't +246.3 ± 9.9: **+389.9 ± 13.2** more (chips +392.9 ± 18.3).
 - **At the folk (64 sessions) +81.3 ± 12.3 against +41.7 ± 8.9: +39.7 ± 11.0 more,** 3.6 errors, a hair under the bar of 40 that was written before. So "planning is the next big project" is not told there.
-- **Our own file as a fifth plan (`plans=file`) has +30.4 ± 11.6 of that at the folk** and +125.6 ± 6.9 at the three, for 1.3 times the time instead of 44 times. Whether B gets any of it is being played (same page).
+- **Our own file as a fifth plan (`plans=file`) has +30.4 ± 11.6 of that at the folk** and +125.6 ± 6.9 at the three, for 1.3 times the time instead of 44 times. Whether B gets any of it: the next line.
+- **B gets some of it too, so the fifth plan goes on** (read once, 14:16 UTC; lab file, 64 sessions at each of the folk, `formula`, `amateur` and `learned`): **+10.4 ± 2.4** over B in their mean, 4.3 errors (chips +7.6 ± 3.4), at the folk alone +5.8 ± 4.9, at `gut` +24.6 ± 7.9. Only before the flop: +9.2 ± 2.2. It isn't tried on the real file or against a cheat, which is what stopped it on 26 December. Nothing is adopted.
 
 ## 30 December 2026: two braver councils go into an exam, one that wins most and one that is harder to cheat ($0)
 
