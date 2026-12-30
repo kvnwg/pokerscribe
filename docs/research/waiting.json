@@ -201,7 +201,7 @@
    "name": "mixed-pots",
    "worth": "big",
    "what": "The council also wins from weak players while strong ones are still in the hand: the weak ones' accounts pay for the risk",
-   "figure": "told that it sits alone (`shared=off`), A wins 10.5 ± 2.1 and B 9.9 ± 2.0 bb/100 more than today's bot with two weak ones of five (lab file, 30 December); asking nothing of the strong ones brings only about 1",
+   "figure": "told that it sits alone (`shared=off`), A wins 10.5 ± 2.1 and B 9.9 ± 2.0 bb/100 more than today's bot with two weak ones of five (lab file, 30 December), but loses 1.6 ± 0.7 and 0.8 ± 0.6 more at strong tables; steeper rises are being tried",
    "where": "docs/research/runs/council/alone/SITS_ALONE.md",
    "state": "running",
    "waits_for": [],
@@ -813,13 +813,13 @@
   },
   {
    "name": "learned-reader",
-   "worth": "middle",
+   "worth": "big",
    "what": "A network that reads a player, for the council",
-   "figure": "20 to 30 more at invented players is a guess from two points. At copies of real people even the network that made them brings only +6.3 ± 3.6 (council/people/README.md), so it can't be much there",
-   "where": "docs/research/runs/council/reading/README.md, line 115",
+   "figure": "what our four kinds of model can't say at all is the biggest step on the way from +40 to +246 bb/100 at weak tables: +142 ± 12 (`formula` +285, `amateur` +119, `learned` +22), and +57 ± 18 at copies of real people; watching the same five for 2,000 hands brings only +7 ± 10 (first word, lab file, 30 December). The whole answer comes on 30 December, 09:00 UTC, with two or three ways to climb it",
+   "where": "docs/research/runs/council/rest/README.md",
    "state": "waiting",
    "waits_for": [],
-   "look_again": "2027-01-05"
+   "look_again": "2026-12-30"
   },
   {
    "name": "bets-read-as-all-in",
@@ -1027,13 +1027,13 @@
   },
   {
    "name": "strong-stranger",
-   "worth": "small",
+   "worth": "big",
    "what": "A third answer in the council's notes: strong, but not one of ours. It could take the place of the gate that rises with every hand",
-   "figure": "the rising gate costs 3.05 ± 1.21 bb/100 at tables with three weak players of five (lab files); being told that it sits alone solves the dearer half of the same trouble, the price",
+   "figure": "told that it sits alone, the council loses 1.62 ± 0.68 (A) and 0.79 ± 0.59 (B) bb/100 more at strong tables, because its notes take a strong stranger for a weak player late in the evening; the rising gate against that costs 3.05 ± 1.21 at tables with three weak ones (lab files)",
    "where": "docs/research/runs/council/alone/README.md",
-   "state": "waiting",
+   "state": "running",
    "waits_for": [],
-   "look_again": "2027-01-02"
+   "who": "claude/search-road-1 since 30 December, 04:55 UTC"
   },
   {
    "name": "a-cheat-with-his-own-file",
