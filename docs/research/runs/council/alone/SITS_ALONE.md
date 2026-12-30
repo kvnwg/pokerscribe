@@ -1,6 +1,6 @@
 # Told that it sits alone: what the council wins when it knows that nobody else at the table is one of ours
 
-**Status, 30 December 2026, 07:54 UTC: beside weak players the word is worth 8 to 13 bb/100, among five strong strangers its price isn't settled, and the real file will settle it.** With two weak of five, both forms told are 10 ahead of today's bot; with three weak of five A told is +13.2 ± 2.2 and B told +10.8 ± 2.4 ahead (part 1, both hold). At the lab's strong tables no told form holds, not with a steeper rise either: A loses about 1.5 ± 0.5 more there than untold; B with a rise of 0.03 or 0.04 loses nothing that shows, but 240 sessions don't show that it stays above the exam's line of -0.75 (parts 2 and 2b). The steeper rises cost B nothing at either mixed table (2c). **Next: the real file's strong tables, about 1,500 sessions against three strangers, with the third answer in the notes and a rise together (part 6). The manager has ordered it on seven free machines, each starting by itself between about 08:10 and 08:20 UTC.** In the first 100 hands at weak tables the word costs nothing (part 3). The second half of the roof is being played in the lab. Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
+**Status, 30 December 2026, 08:12 UTC: beside weak players the word is worth 8 to 13 bb/100, among five strong strangers its price isn't settled, and the real file will settle it.** With two weak of five, both forms told are 10 ahead of today's bot; with three weak of five A told is +13.2 ± 2.2 and B told +10.8 ± 2.4 ahead (part 1, both hold). At the lab's strong tables no told form holds, not with a steeper rise either: A loses about 1.5 ± 0.5 more there than untold; B with a rise of 0.03 or 0.04 loses nothing that shows, but 240 sessions don't show that it stays above the exam's line of -0.75 (parts 2 and 2b). The steeper rises cost B nothing at either mixed table (2c). **Next: the real file's strong tables, about 1,500 sessions against three strangers, with the third answer in the notes and a rise together (part 6). The manager has ordered it on seven free machines, each starting by itself between about 08:10 and 08:20 UTC.** In the first 100 hands at weak tables the word costs nothing (part 3). The second half of the roof is being played in the lab. Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
 
 **Like you're five.** Our helper saves its tricks up when it fears that some of the others at the table are its own brothers, because then a thief could rob all of them at once. At a real table there are no brothers, and we know that, because we sat the robot down. So we tell it: you are alone. Then it needn't save. We look at how much more it wins, and at what a thief gets if we told it wrong.
 
@@ -280,3 +280,27 @@ For the five others the second line is `MACHINE=1/5 STRANGERS="small second" MIN
 2. **If several hold, the order is fixed** (the manager, 07:20 UTC): first `trim-third-rise-0.02-told`, then `trim-rise-0.04-told`, then `trim-third-rise-0.04-told`. Never the one with the better figure for that alone.
 3. What goes on plays the mixed tables of the real file next (`TABLES="2 3"`), read by rules 1 and 3 of part 5. If none holds, the word `shared=off` is given up for these forms.
 4. Beside it, deciding nothing: each stranger by himself, hands 1 to 100 and 101 to 300, and in how many hands each form is open.
+
+## Part 7: the mixed tables of the real file (written down 30 December, 08:12 UTC, before any hand of it and before part 6 is read)
+
+**Played only if a form holds in part 6, and then by the one form that goes on by its order.** Two and three weak ones of five, all five kinds, 300 hands, fresh cards (1,320,579 to 583). The strong chairs belong to one stranger at a time: `small` and `second` in turn on the five machines, the outside bot on the two that have him. The same seven machines, the same guesses for one stranger everywhere.
+
+**Four forms on the same cards:** `today`, `today-told`, `trim-rise-0.02` (B untold) and the one that goes on.
+
+**About 40 minutes each.** A block of 16 sessions takes about four minutes, so seven machines make about 100 sessions a kind at each of the two tables, 1,000 in all. By the lab's errors that is about ±1 for the lead over today's bot at both tables together, where the lab's lead was 10 to 13.
+
+The start line, with the form that goes on for `FORM`:
+
+```
+git fetch -q origin d93fb649c61c6e693b37f5769c2b129d83c6397c && git checkout -q --detach d93fb649c61c6e693b37f5769c2b129d83c6397c && \
+  COMMIT=d93fb649c61c6e693b37f5769c2b129d83c6397c W=$HOME/told-mixed BRANCH=YOUR-OWN-BRANCH TABLES="2 3" MINUTES=40 \
+  MACHINE=1/2 STRANGERS="bot" \
+  FORMS="today today-told trim-rise-0.02 FORM" \
+  GUESSES="small:big-tree,second second:big-tree,small bot:big-tree,second" bash docs/research/runs/council/alone/told_real.sh
+```
+
+- The five others take `MACHINE=1/5` to `5/5` and `STRANGERS="small second"`. For `trim-rise-0.04-told`, which carries no guesses, the line has no `GUESSES`.
+- **`W=$HOME/told-mixed` belongs in the line,** because a machine refuses rows of two settings in one folder. To look: `W=$HOME/told-mixed bash docs/research/runs/council/alone/told_real.sh look`.
+- **Tried in miniature,** 07:45 to 08:12 UTC, on lab files and practice cards: one machine played part 6 and then this line on the same branch, a second one and one of the five played beside it, and all 30 blocks were read together. Before it, the two groups would have played the same session numbers beside different strangers, and the reader would have refused them; the bot's group has numbers of its own now.
+
+**How it is read,** once, when all seven are done (`read_told.py FOLDER real`): rules 1 and 3 of part 5. A form that holds is worth an exam with one of ours at the table. It adopts nothing.
