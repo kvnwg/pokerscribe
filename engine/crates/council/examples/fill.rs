@@ -87,8 +87,18 @@ fn deviation(s: &State, [me, ours]: [usize; 2], mine: [nlhe::Card; 2], hands: &[
             (k, x)
         }).collect()
     }).collect();
-    let mut council = vec![vec![]; hands.len()];
-    for (k, &action) in moves.iter().enumerate() {
+    // A few hands (`--sample`): one question for each. A question about a range judges all hands there are, which takes minutes if the council plans ahead.
+    let few = hands.len() <= 8;
+    let mut council: Vec<Vec<(usize, f64)>> = vec![vec![]; hands.len()];
+    for (all, &hand) in council.iter_mut().zip(hands).filter(|_| few) {
+        probs.clear();
+        by[0].action_probs(&public, hand, &mut probs);
+        for &(action, x) in probs.as_slice().iter().filter(|x| x.1 > 0.0) {
+            let k = moves.iter().position(|&y| y == action).unwrap_or_else(|| { moves.push(action); moves.len() - 1 });
+            all.push((k, x));
+        }
+    }
+    for (k, &action) in moves.iter().enumerate().filter(|_| !few) {
         let mut chance = vec![0.0; hands.len()];
         by[0].action_prob_for_range(&public, action, hands, &mut chance);
         council.iter_mut().zip(chance).filter(|x| x.1 > 0.0).for_each(|(all, x): (&mut Vec<(usize, f64)>, _)| all.push((k, x)));
@@ -171,6 +181,11 @@ type Stood = Arc<Mutex<HashMap<(u64, u32), (bool, f64, f64, f64, Vec<f64>)>>>;
 #[derive(Clone)]
 struct Live {
     council: Arc<Council>,
+    /// What he takes it for when he reckons what it does (`--thinks`).
+    thinks: Arc<Council>,
+    /// `--sample`: with how many of the hands that we may hold our moves are priced, drawn anew at each move, and the live council itself while it is open to him.
+    sample: usize,
+    real: Option<Shared>,
     told: Told,
     stood: Stood,
     plan: Option<Arc<Vec<Vec<f64>>>>,
@@ -229,8 +244,12 @@ impl Filler {
             let plays = if open {
                 let mut all: Vec<Option<Notes>> = vec![None; 6];
                 notes.into_iter().flatten().for_each(|(&about, x)| all[about as usize] = Some(x.clone()));
-                Arc::new(Readable::new(Arc::clone(&live.council), Some(Frozen { place: self.place, notes: all }))) as Shared
+                if live.sample > 0 {
+                    live.real = Some(Arc::new(Readable::new(Arc::clone(&live.council), Some(Frozen { place: self.place, notes: all.clone() }))) as Shared);
+                }
+                Arc::new(Readable::new(Arc::clone(&live.thinks), Some(Frozen { place: self.place, notes: all }))) as Shared
             } else {
+                live.real = None;
                 Arc::clone(self.setup.play.as_ref().expect("our file"))
             };
             self.setup.opponents[self.place - 1] = plays;
@@ -297,7 +316,18 @@ impl Filler {
                 council.action_prob_for_range(&PublicState::new(&at), m.action, &hands, &mut chance);
                 if (0..6).all(|p| p == me || p == ours || at.is_folded(p)) {
                     let weight: Vec<f64> = held.iter().map(|&i| weights[i]).collect();
-                    sum += deviation(&at, [me, ours], mine, &hands, &weight, [&*council, live.council.file()], shake(view.seed(), i as u64));
+                    let seed = shake(view.seed(), i as u64);
+                    sum += if let Some(real) = live.real.as_ref() {
+                        let all = weight.iter().sum::<f64>();
+                        let draw = |k: usize| {
+                            let mut left = shake(seed ^ 0x5A3, k as u64) as f64 / u64::MAX as f64 * all;
+                            weight.iter().position(|w| { left -= w; left <= 0.0 }).unwrap_or(weight.len() - 1)
+                        };
+                        let drawn: Vec<[nlhe::Card; 2]> = (0..live.sample).map(|k| hands[draw(k)]).collect();
+                        deviation(&at, [me, ours], mine, &drawn, &vec![1.0; drawn.len()], [&**real, live.council.file()], seed)
+                    } else {
+                        deviation(&at, [me, ours], mine, &hands, &weight, [&*council, live.council.file()], seed)
+                    };
                 }
                 let share = |weights: &[f64], next: &[f64]| next.iter().sum::<f64>() / weights.iter().sum::<f64>().max(1e-300);
                 let mut next = vec![0.0; weights.len()];
@@ -478,6 +508,10 @@ fn main() {
     let place = number("place", "1") as usize;
     assert!((1..6).contains(&place), "--place: 1 to 5");
     let (told, stood) = (Told::default(), Stood::default());
+    let thinks = args.get("thinks").map(|words| {
+        let name = format!("{}&{words}", get("file", ""));
+        Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")))
+    });
     let council = args.get("council").map(|words| {
         let name = format!("{}&{words}", get("file", ""));
         Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")))
@@ -519,7 +553,7 @@ fn main() {
         let lean = number("lean", "0") == 1;
         assert!(parts[2] != "plan" || council.is_some() && plan.is_some(), "--who: a plan needs --council and --plan");
         stood.lock().expect("no thread has died").clear();
-        let live = council.as_ref().map(|x| Live { council: Arc::clone(x), told: Arc::clone(&told), stood: Arc::clone(&stood), plan: plan.clone().filter(|_| parts[2] == "plan"), hands: config.hands, open: false, age: 0 });
+        let live = council.as_ref().map(|x| Live { council: Arc::clone(x), thinks: Arc::clone(thinks.as_ref().unwrap_or(x)), sample: number("sample", "0") as usize, real: None, told: Arc::clone(&told), stood: Arc::clone(&stood), plan: plan.clone().filter(|_| parts[2] == "plan"), hands: config.hands, open: false, age: 0 });
         let him = Agent::new(who, move || {
             Box::new(Filler { setup: setup.clone(), file: Arc::clone(&file), salt: his_salt, worth, door, place, floor, core: None, seen: 0, pending: 0.0, cost: 0.0, costs: Arc::clone(&kept), session: 0, hand: 0, live: live.clone(), reading: Reading::default(), late: 0.0, twin: None, leans: vec![], lean, sum: [0.0; 2] })
         });
