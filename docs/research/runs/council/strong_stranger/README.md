@@ -93,7 +93,7 @@ At the weak tables all three files are guesses, as it would be fielded.
 - **Told beside it, deciding nothing** (`results/others_counted.txt`): with a slip of 0.02 0.7% and 82.0%. **One file alone does much of it:** `second` against the outside bot 3.5% instead of 6.8%, the outside bot against `second` 2.0% instead of 6.3%. `big-tree`, a relative of ours, helps least (4.8% and 6.1%).
 - **Why it works:** strong files trained apart make more of the same odd moves than our weak kinds do. So what is odd to our file, but not to another strong one, no longer counts as weak.
 
-**The late hands** (looked at afterwards, 06:09 UTC; it decides nothing). `../alone/SITS_ALONE.md`, "Who opens the gate late there", found that what the word "alone" costs at strong tables is lost in hands 101 to 300, against one strong player whom the notes put far above the line, so that no steeper rise mends it. On the same counted rows:
+**The late hands** (looked at afterwards, 06:08 UTC; it decides nothing). `../alone/SITS_ALONE.md`, "Who opens the gate late there", found that what the word "alone" costs at strong tables is lost in hands 101 to 300, against one strong player whom the notes put far above the line, so that no steeper rise mends it. On the same counted rows:
 
 | Hands | Strangers, `rise=0.02` | Strangers, third answer | Weak ones, `rise=0.02` | Weak ones, third answer |
 | --- | ---: | ---: | ---: | ---: |
