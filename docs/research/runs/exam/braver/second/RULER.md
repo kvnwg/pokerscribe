@@ -54,7 +54,17 @@ I read the whole way of the braver exam (`forks.rs`: `Plays::Apart`, `by_itself`
 - A leads by 3.3 on the river at `learned`. Three parts in 100 of that is **0.1**, and 0.03 over the three kinds. The gap is 4.4.
 - The whole river brings A 4.6 at `formula`, 5.2 at `amateur` and 3.3 at `learned`. To make the gap, nearly all of it would have to be wrong.
 
-**A direct look at the same way with cheap made-up bots is still running** (two bots with books of their own, in one chair, small pots looked at now and then, with and without whole rivers, beside plain chips). Its figures come here.
+**A direct look, with cheap made-up bots** (`ruler/beside.rs`, printed in `ruler/long.txt`): two bots with books of their own, in one chair, small pots looked at now and then, as in the braver exam.
+
+| Rivers | Pair at | Sessions of 100 hands | Ruler | Chips | Ruler less chips |
+| --- | --- | ---: | ---: | ---: | ---: |
+| fork by fork | `formula` | 4,000 | +49.71 ± 1.41 | +48.82 ± 1.92 | +0.89 ± 2.11 |
+| | `amateur` | 4,000 | -26.43 ± 1.37 | -24.22 ± 2.22 | -2.21 ± 2.38 |
+| | `learned` | 4,000 | +24.22 ± 1.39 | +26.37 ± 2.04 | -2.15 ± 2.34 |
+| | the second pair, all three kinds | 4,000 each | | | -1.22 ± 1.31 |
+| whole | both pairs, all three kinds | 300 each | | | +1.02 ± 3.36 |
+
+As a share of the lead: +2.6 ± 3.3 parts in 100 fork by fork (the braver exam's gap was 15.6). **So one chair, own books and small pots don't make the gap.** The part with whole rivers is too short to say much alone (+18 ± 12 parts in 100), and I stopped it for a more urgent check. For whole rivers I lean on the tests of 27 December, which hold them against the forks on the same rivers and see a few parts in 100 of the river at most.
 
 ## 4. What to claim
 
