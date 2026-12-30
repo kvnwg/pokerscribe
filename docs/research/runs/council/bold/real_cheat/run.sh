@@ -1,7 +1,7 @@
 #!/bin/bash
 # The steps of README.md, $0, offline. The same command goes on after a stop.
 #   FILE=ours.bps TABLES=its-groups HIS=his.bps HIS_TABLES=his-groups OUT=folder BIN=target/release bash run.sh STEP...
-# STEP: notes (note: only small:1), plain[:SESSIONS], strikes:WAY:FROM:TO (sessions, both cheats), gives6:FROM:TO, near, pay:SESSIONS, paybeside:SESSIONS, lone:WAY:SESSIONS, open:SESSIONS
+# STEP: notes (note: only small:1; note:fitted: the same for the fitted council, which `fitted` and `trim` need), plain[:SESSIONS], strikes:WAY:FROM:TO (sessions, both cheats), gives6:FROM:TO, near, pay:SESSIONS, paybeside:SESSIONS, lone:WAY:SESSIONS, open:SESSIONS
 # TAG=far: another file of his (HIS, HIS_TABLES), whose rows stand beside those of the first one. OUT is the one of ../safety/run.sh: the perfect cheat's trap6 and the notes come from there.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); S="$D/../safety"; mkdir -p "${OUT:?}"/{notes,strikes/1320363-300,strikes/1320363-300-his,pay/five,pay/five-his,lone,lone-his}; cd "$OUT"; export TAG=${TAG:-his}; mkdir -p strikes/1320363-300-$TAG; X="${BIN:?}/examples"
@@ -22,11 +22,11 @@ weak() { # NAME HOW WORDS: the notes of ours, and those that he works out
     if [ -s notes/$1.txt ]; then cmp notes/$1.txt notes/$1.txt2 && rm notes/$1.txt2 notes/$1.odds2 && log "$1: the same table as before"
     else mv notes/$1.txt2 notes/$1.txt; mv notes/$1.odds2 notes/$1.odds; python3 "$S/read.py" choose notes/$1.odds 16 > notes/$1.slots; log "$1: $(wc -l < notes/$1.slots) sessions opened"; fi; }; }
 for step in "$@"; do IFS=: read -r what a b c <<< "$step"; case $what in
-note) weak small1 small:1 "$(way agreed)";;
+note) [ -n "${a:-}" ] && weak small1f small:1 "$(way fitted)" || weak small1 small:1 "$(way agreed)";;
 notes) weak small1 small:1 "$(way agreed)"; weak small1f small:1 "$(way fitted)"; weak gives6 gives:6 "$(way agreed)";;
 plain) "$X/strike" --file "$F" --council plain --settings trap-all,trap6,fcpa6 --seed 1320363 --deals 300 --count ${a:-16} --books 1 --threads 4 --to strikes/1320363-300/plain >> cheat.log 2>&1; log "plain: $?"
   "$X/strike" --file "$F" --council plain --his "$H" --settings trap-all,trap6,fcpa6 --seed 1320363 --deals 300 --count ${a:-16} --books 1 --threads 4 --to strikes/1320363-300-$TAG/plain >> cheat.log 2>&1; log "plain, his: $?";;
-strikes) both $([ $a = fitted ] && echo small1f || echo small1) $a $b $c; log "$step ended";;
+strikes) case $a in fitted|trim) both small1f $a $b $c;; *) both small1 $a $b $c;; esac; log "$step ended";;
 gives6) both gives6 agreed $a $b; log "$step ended";;
 near) "$X/nearness" --file "$F" --his "$H" --seed 1320371 --sessions 400 --threads 4 > near-$TAG.txt 2>> cheat.log; log "near: $?";;
 pay|paybeside) for k in $([ $what = pay ] && echo five || echo formula amateur learned); do more=(); [ $what = pay ] || more=(--beside $k --tables 1316671); seed=$([ $what = pay ] && echo 1320364 || echo 1320365)

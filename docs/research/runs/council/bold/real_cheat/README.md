@@ -105,6 +105,19 @@ As in `../safety/README.md`, step 1b, and **on the same cards**: deals 1,320,363
 
 **The order was changed at 01:25 UTC:** at today's council 8 sessions first, then the payers and the paper, then the farther file, then the other 8 sessions and the rest. No size was changed.
 
+**The two forms that sit in the exam now, added at 03:06 UTC on 30 December, before any of their hands here.** Since 02:30 UTC an exam runs on two candidates (`../../../exam/braver/PLAN.md`): A, `lent-rise-0.02`, plays the way that is called `fitted` here, and B, `trim-rise-0.02`, plays `trim` (`agree=off&bluffs=off&sizes=agree`: no extra bluffs, another bet size only where all four models agree). B's case is that it gives a cheat less than today's council. That was counted with a cheat who has our file, so the question of this page is open for B too. Both cheats at `trim` with five of ours, 8 sessions, right after the payers, then the farther file, then `fitted`. Notes of the fitted council after `small:1`. The same rule of reading. Today's council stays at 8 sessions until all of that is in.
+
+**What was mended at 03:03 UTC, before any payer was read:** the perfect bookkeeper knows our council's private dice, and with them the errors of our book. The program had thrown them with the wrong function, so nobody had known those errors (`../../alone/BREAK_IT.md`; mended on the manager's branch, merged here). The first run of the payers was stopped after 14 minutes and is dealt anew with the mended program. The strikes don't use it: they come out the same to the last digit.
+
+**A question for the manager: may this be dealt on the real files too?** (03:10 UTC.) The lab's files are only half as unlike each other as the real one and a real stranger, and `../../alone/safer/README.md` found that the lab file is no fair stand-in for wins. The place where it counts is B with five of ours: "a cheat takes 0.9 from it and 13.5 from today's" was counted with a cheat who has our file. The program is ready and merged with your branch. `second` as his file, ours as it is, four cores:
+
+```bash
+FILE=five.bps TABLES=OUR-GROUPS HIS=second.bps HIS_TABLES=ITS-GROUPS OUT=folder BIN=target/release TAG=second bash run.sh note note:fitted plain:8 strikes:trim:0:8 strikes:today:0:8 strikes:fitted:0:8
+python3 read.py ratio folder 8 second
+```
+
+It deals the perfect cheat beside him on the same cards, goes on after a stop, and can be shared out by sessions (`strikes:trim:0:2`, `strikes:trim:2:4`, ...).
+
 ## 2. What acting weak costs him, and what is booked for it
 
 300 hands a session at five plain files of ours, 600 sessions (seed 1,320,364), and at one of ours among weak players, 100 a kind (seed 1,320,365). Who sits there: the perfect `trap6` and bookkeepers (a booked blind worth 0.5 and 1), the realistic ones, and somebody who just plays his file.
