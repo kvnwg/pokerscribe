@@ -25,22 +25,22 @@ FILES = {
     "mwi50": (f"{L}/mwi50.bps", E("K60S")), "odd50": (f"{L}/odd50.bps", E("K60S")),
     "five60": (f"{E('LAB100')}/longer-60/five/files/five-160.small.bps", f"{E('LAB100')}/longer-60/k60"), "lean100": (f"{E('LAB100')}/files/lean-1.bps", E("K60S")), "third100": (f"{E('LAB100')}/files/third-1.bps", E("K60S")),
 }
-# step: cards, blinds, the arms (each is held against `five`), tables, sessions of 300 hands or numbers of 100 hands a table, pieces
+# step: cards, blinds, the arms (each is held against `five`), tables, sessions of 300 hands or numbers of 100 hands a table, pieces (a piece costs a minute to open the files; the cards of a session or number are the same in any cut)
 PLAIN = {
-    "strangers": (1320791, 50, ("free50", "five", "half", "quarter"), ("mwi50", "odd50"), 20000, 10),
-    "weak": (1320792, 50, ("free50", "five", "half", "quarter"), tuple(KINDS), 8000, 8),
-    "at100": (1320796, 100, ("five60", "five"), ("lean100", "third100"), 20000, 10),
+    "strangers": (1320791, 50, ("free50", "five", "half", "quarter"), ("mwi50", "odd50"), 20000, 2),
+    "weak": (1320792, 50, ("free50", "five", "half", "quarter"), tuple(KINDS), 8000, 2),
+    "at100": (1320796, 100, ("five60", "five"), ("lean100", "third100"), 20000, 2),
 }
 THOUGHT = {
-    "think": (1320793, 50, ("free50", "five"), ("mwi50", "odd50"), 240, 24),
-    "think-weak": (1320794, 50, ("free50", "five"), tuple(KINDS), 120, 12),
-    "think100": (1320797, 100, ("five60", "five"), ("lean100", "third100"), 480, 48),
+    "think": (1320793, 50, ("free50", "five"), ("mwi50", "odd50"), 240, 6),
+    "think-weak": (1320794, 50, ("free50", "five"), tuple(KINDS), 120, 4),
+    "think100": (1320797, 100, ("five60", "five"), ("lean100", "third100"), 480, 8),
 }
 ATTACK = (1320795, 50, ("free50", "five"), {"fcpa6": 100000, "wide-t": 8000})
 if E("TRY"):
     FILES.update(free50=FILES["five60"], half=FILES["five60"], quarter=FILES["five"], mwi50=FILES["lean100"], odd50=FILES["third100"])
-    PLAIN = {k: (1320788, *v[1:4], 40, 2) for k, v in PLAIN.items()}
-    THOUGHT = {k: (1320788, *v[1:4], 2, 2) for k, v in THOUGHT.items()}
+    PLAIN = {k: (1320788, *v[1:4], 40, 1) for k, v in PLAIN.items()}
+    THOUGHT = {k: (1320788, *v[1:4], 2, 1) for k, v in THOUGHT.items()}
     ATTACK = (1320788, *ATTACK[1:3], {"fcpa6": 200, "wide-t": 6})
 ROWS = f"{L}/rows" + ("-try" if E("TRY") else "")
 
@@ -94,7 +94,7 @@ def play(step):
     else:
         sys.exit(f"no step {step}")
     with open(f"{L}/steps.txt", "a") as f:
-        print(time.strftime("%FT%TZ", time.gmtime()), f"played {step}", file=f)
+        print(time.strftime("%FT%TZ", time.gmtime()), ("tried" if E("TRY") else "played") + f" {step}", file=f)
 
 
 # ----- reading -----
