@@ -33,10 +33,13 @@ Read once, when the clock has ended it, priced, by session, typed form less B, e
 
 The second door is built already (`door=0.02`, `engine/crates/council/src/agent.rs`; its tests: `engine/crates/council/tests/door.rs`), and it holds what it promises: before the hand and at our turn that form is open exactly where the typed form or today's council would be, at the price of somebody who sits alone. So it is played here as well, from the second block of each kind on and on the first block's cards afterwards: **six forms**, B, the typed form and the typed form with `door=0.02`, each without and with `draws=real`. The clock runs until 14:20 UTC instead of 14:00.
 
-The rule instead of points 1 and 2 above:
+**The rule was wrong for one container, and it is changed at 13:09 UTC, before any difference between two forms was seen.** Only the spread was looked at (`five_weak.py --spread`): one hand is off by 2.5 to 4 big blinds, so by 14:20 the mean of the three kinds is off by about 1.5 bb/100. A bar of 0.7 on it would stop a good form every third time and let a bad one through as often. (While looking up what the columns mean, one row was on the screen: B's own evening 160,000 at `learned`. It says nothing about the forms.)
 
-1. **The form with the door sits, unless it wins less than the typed form in the plain mean of the three kinds.** Its hands are open in every hand in which the typed form's are, so this can only be bad luck or a mistake in it, and then the mistake is looked for first.
-2. **No machine starts if the form that would sit is behind B by more than 0.7 in the plain mean of the three kinds, or at one kind by more than 0.7 and by more than 1.3 errors.** Then the trust line has to be thought through again. (Until 13:04 UTC this said "more than 0.7 behind at any kind". One container plays 50 to 110 sessions of a kind, so its error is 1.0 to 1.6 there, and of three kinds one would be 0.7 behind by luck alone more often than not. Changed before any figure was read.)
-3. Which pair, as before.
+What the steeper line does is shut hands, and hands can be counted without that noise. Each row says in how many of its 300 hands the council was open. So:
+
+1. **The form with the door sits, if at each of the three kinds it is open in at most 2 hands of 100 fewer than B,** by session on the same cards, error included (1.96). Two hands of 100 are worth about 0.8 bb/100 there (at `learned` B wins 21.6 more than the plain file with about half of its hands open). And it may not be open in clearly fewer hands than the typed form (1.96 errors): its hands are open in every hand of that one, so then there would be a mistake in it. If one of the two isn't so, no machine starts before it is understood.
+2. **Chips are only an alarm:** no machine starts if the form that would sit is 2.5 errors behind B at one kind or in the plain mean of the three.
+3. Beside it, deciding nothing: the hands and the chips of the typed form without the door, and what real draws change.
+4. Which pair counts, as before: the one with `draws=real` if that word goes into the exam.
 
 What the door may cost, and where that would be seen: among five strong strangers B is open in 0.3% of the hands and the typed form in 1.3%, so the two together in 1.6% at most; the exam's strong tables see it. A cheat may strike in 97% of the typed form's hands already ([`../../council/alone/told_cheat/`](../../council/alone/told_cheat/)), so the door gives him at most three hands in a hundred more.
