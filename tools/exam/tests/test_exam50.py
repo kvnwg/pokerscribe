@@ -196,11 +196,14 @@ def test_a_stranger_with_a_shelf_reads_like_every_other_stranger(raw):
         assert not {K.place_of(raw, f)[0] for f in raw["shelves"]["ours"]} & {re.match(r"blueprint:([^?]+)", b)[1] for b in books}
 
 
-@pytest.mark.parametrize("name", ["both:hands=posterior@river|council:{FILE}&patch={MEND}&{COUNCIL}|over:{SEARCH}@patched:blueprint:{FILE}|{MEND}",
-                                  "both:council:{FILE}&patch={MEND}&{COUNCIL}&second={X}|over:{SEARCH}@patched:blueprint:{FILE}|{MEND}"])
-def test_a_bot_that_the_engine_refuses_on_a_shelf_is_refused_here(name):
+def test_a_bot_that_the_engine_refuses_on_a_shelf_is_refused_here():
     with pytest.raises(SystemExit, match="has to be built first"):
-        X.on_a_shelf(name)
+        X.on_a_shelf("both:council:{FILE}&patch={MEND}&{COUNCIL}&second={X}|over:{SEARCH}@patched:blueprint:{FILE}|{MEND}")
+
+
+def test_a_council_that_tells_the_thinking_what_the_others_hold_goes_on_a_shelf():
+    name = "both:hands=posterior@river:council:{FILE}&patch={MEND}&{COUNCIL}&ahead=12:2&trust=10:0.15|over:{SEARCH}&unless=lost@patched:blueprint:{FILE}|{MEND}"
+    assert X.on_a_shelf(name) == "both:hands=posterior@river:council:shelf:{LIST}?{COUNCIL}&ahead=12:2&trust=10:0.15|over:{SEARCH}&unless=lost@shelf:{LIST}"
 
 
 def test_a_bot_whose_name_nobody_knows_is_refused():

@@ -8,7 +8,6 @@
 //! over:WORDS@shelf:FILE                                            the thinking on them, each book with a searcher of its own
 //! council:shelf:FILE?kinds=GTDR&notes=on&...                       the council on them, with one set of notes
 //! both:council:shelf:FILE?WORDS|over:WORDS@shelf:FILE              the whole bot
-//! both:hands=posterior@river:council:shelf:FILE?...|over:...       the same, whose council tells the searchers what the others hold
 //! ```
 //!
 //! FILE is a small text file with one book a line, in any order: a table strategy file with its words, with a mend of its own or without.
@@ -89,11 +88,6 @@ pub fn under(name: &str) -> Option<(&str, &str)> {
     Some((words, base.strip_prefix(PREFIX)?))
 }
 
-/// The name of the searcher with these words on the book `book`.
-pub fn searcher(words: &str, book: &str) -> String {
-    format!("{}{words}@{book}", crate::over::PREFIX)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -124,7 +118,6 @@ mod tests {
     #[test]
     fn a_searcher_may_stand_on_a_shelf() {
         assert_eq!(under("over:streets=river&known=0.01@shelf:/a/b"), Some(("streets=river&known=0.01", "/a/b")));
-        assert_eq!(searcher("streets=river&known=0.01", "patched:blueprint:a.bps|p"), "over:streets=river&known=0.01@patched:blueprint:a.bps|p");
         assert!(["over:streets=river@blueprint:a.bps", "shelf:/a/b", "council:shelf:/a/b?salt=1"].iter().all(|x| under(x).is_none()));
     }
 }

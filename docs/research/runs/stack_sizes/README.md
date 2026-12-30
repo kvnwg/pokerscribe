@@ -289,7 +289,7 @@ By the names of the exam, council and thinking on (`programs/shelf.sh`, `engine/
 
 ### What doesn't work on it, and what it needs before an exam
 
-- **`hands=` (the council tells the thinking what the others hold) and `second=` are refused on a shelf,** with the reason. Neither is in today's best bot.
+- **`second=` is refused on a shelf,** with the reason. It isn't in today's best bot. `hands=` (the council tells the thinking what the others hold) was refused too until 30 December 2026, 21:55 UTC; the commit "A shelf of books bears hands=" brings it ([`exam_50/PLAN.md`](exam_50/PLAN.md)).
 - **A mend answers only where everybody has exactly 100 blinds** (`search/src/patch.rs`), whatever book it stands beside. For a book of 50 or 200 one would have to be made, and the code be told its depth.
 - **The two-player book is allowed on the list, but no such file for 100 blinds exists,** so nobody has played one. What the council's models of weak players say at a table of two nobody has checked: they were made for six.
 - **An exam's configuration can't write the list yet.** It names single files that every machine fetches. Somebody has to put the list beside them on each machine. I left that open, because nothing in the running exam may change. `shelf:` is no option of the council, so no exam's names can hold it by accident (`tools/exam/tests/test_fourth.py` passes).

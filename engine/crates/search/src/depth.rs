@@ -70,11 +70,6 @@ impl<F: ?Sized> Depths<F> {
         Depths { files, asked }
     }
 
-    /// The same list with something else in each one's place, made of it.
-    pub fn each<G>(&self, make: impl Fn(&Arc<F>) -> G) -> Depths<G> {
-        Depths::at_tables(self.files.iter().map(|x| (x.0, Arc::new(make(&x.1)))).collect())
-    }
-
     /// Whose place in the list answers for the player to act.
     pub fn which(&self, public: &PublicState<'_>) -> usize {
         if self.files.len() == 1 {

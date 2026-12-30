@@ -473,7 +473,7 @@ pub fn shelf_reader(name: &str) -> Option<Result<(Arc<crate::depth::Depths>, Chi
         Some(path) => (None, path),
         None => crate::shelf::under(name).map(|(words, path)| (Some(words), path))?,
     };
-    let named = |book: &str| words.map_or(book.to_string(), |words| crate::shelf::searcher(words, book));
+    let named = |book: &str| words.map_or(book.to_string(), |words| format!("{}{words}@{book}", crate::over::PREFIX));
     let shelf = shelved(path, |book| strategy_as_it_is(&named(book)).map(|x| x.strategy));
     Some(shelf.map(|(shelf, ante)| (Arc::new(shelf), ante)).map_err(|e| format!("{name}: {e}")))
 }
@@ -747,7 +747,7 @@ pub fn both_on(name: &str, ante: Chips, open: impl Fn(&str) -> Result<(Shared, C
     both_over(name, ante, open, |searcher| over_reader(searcher).ok_or("both:hands= needs a searcher by an over: name")?)
 }
 
-/// [`both_on`], with `over` for the searcher of a bot whose council tells it what the others hold (`hands=`). On a shelf it is asked for each book's.
+/// [`both_on`], with `over` for the searcher of a bot whose council tells it what the others hold (`hands=`).
 pub fn both_over(
     name: &str,
     ante: Chips,
@@ -759,11 +759,6 @@ pub fn both_over(
         let (words, council, searcher) = crate::both::split(rest)?;
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
         if let Some(how) = words.hands {
-            if let Some((words, shelf)) = crate::shelf::under(searcher) {
-                let (searchers, trained) = shelved(shelf, |book| over(&crate::shelf::searcher(words, book)).map(|x| x.0))?;
-                check_ante(name, trained, ante)?;
-                return Ok(Arc::new(crate::both::Both::telling_each(council, searchers, how)?));
-            }
             let (over, trained) = over(searcher)?;
             check_ante(name, trained, ante)?;
             return Ok(Arc::new(crate::both::Both::telling(council, over, how)?));
