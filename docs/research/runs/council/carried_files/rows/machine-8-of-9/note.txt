@@ -1,0 +1,5 @@
+The word "BUT: failed: schoolB" in this machine's last headline is an old note, not a hole (looked up on 30 December 2026, 11:55 UTC).
+
+Machine 2's first try at school B stopped at 10:48 UTC. Its note of that (failed.txt) lay on its branch until 11:39, and every machine that looked before then keeps the word to its end (kit.py, `Others.failed` only ever grows).
+School B was trained whole by 11:37 UTC and came in on this machine at 11:38. This machine played all of its own tables with it (folk, gut, formula).
+On the nine branches together every one of the 9 tables is there for all 7 files (63 of 63, by the files' names). No row was read.
