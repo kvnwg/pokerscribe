@@ -600,6 +600,37 @@ fn our_searcher_with_a_crowd() {
     assert!(Named::parse("streets=river&many=6/6@x").is_err(), "it goes with known=");
 }
 
+/// A mend answers before the flop, so the moves there are read by it ([`Yardstick::reading`]): by one that only ever calls with pairs, everybody who called holds a pair, and
+/// after the flop the file reads as ever.
+#[test]
+fn a_reader_of_its_own_before_the_flop() {
+    struct Pairs;
+    impl search::table::ActionModel for Pairs {
+        fn probs(&self, before: &PublicState<'_>, _: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+            assert_eq!(before.street(), Street::Preflop);
+            hands.iter().zip(out).for_each(|(h, x)| *x = f64::from(u8::from(eval_card(h[0]).rank() == eval_card(h[1]).rank())));
+        }
+    }
+    let file = file();
+    let bot = || Yardstick::new(Arc::clone(&file), Settings::crowd([4, 4], 0.05, false));
+    let (plain, mended) = (bot(), bot().reading(Arc::new(Pairs)));
+    let mut state = State::from_seed(&Config::new(&[2_000; PLAYERS], 50, 100, 0, 0).unwrap(), 11);
+    while state.street() != Street::Turn {
+        state.apply(if state.legal_actions().check { Action::Check } else { Action::Call }).unwrap();
+    }
+    let public = PublicState::new(&state);
+    let pairs = |hands: &[f64]| (0..NUM_COMBOS).filter(|&c| hands[c] > 0.0).all(|c| { let [a, b] = combo_cards(c); eval_card(a).rank() == eval_card(b).rank() });
+    for street in [Street::Flop, Street::Turn] {
+        let (a, b) = (plain.ranges(&public, street), mended.ranges(&public, street));
+        for seat in 0..PLAYERS {
+            assert!(!pairs(a.seat(seat)) && pairs(b.seat(seat)) && b.seat(seat).iter().any(|&w| w > 0.0));
+        }
+    }
+    let mut p = ActionProbs::new();
+    mended.action_probs(&public, state.hole_cards(state.current_player().unwrap()), &mut p);
+    assert!((p.total() - 1.0).abs() < 1e-6);
+}
+
 /// The judge of a decision: a long solve gives up less than the file and than a solve of a few rounds, on average over spots, and next to nothing itself.
 #[test]
 fn a_long_solve_judges_the_file() {

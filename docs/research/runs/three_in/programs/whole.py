@@ -5,7 +5,7 @@
     python3 whole.py share 3/10                 what the third of ten machines plays, a line TABLE FIRST COUNT each
                                                 with TABLES=second,amateur: all pieces of these tables, whatever its number, and `files` checks only what they need
     python3 whole.py read FILE...               the reading, once, when all rows are there
-LAB=folder: base.bps, other.bps and practice seeds in place of the real files. MANY=1000/2000. BIN: the folder of forks.
+LAB=folder: base.bps, other.bps, mend.patch if it is there, and practice seeds in place of the real files. MANY=1000/2000. BIN: the folder of forks.
 """
 import importlib.util
 import json
@@ -44,7 +44,8 @@ def file(name):
 def bots():
     """Today's best (../../exam/braver/FROZEN_BRAVER.md) and the same with `many=`."""
     ours, thinking = file("five"), CFG["searchers"]["D"]["search"]
-    mend = None if LAB else "{}?from={:g}".format(K.place_of(CFG, "patch")[0], CFG["patch from"])
+    mend = os.path.join(LAB, "mend.patch") if LAB else K.place_of(CFG, "patch")[0]
+    mend = f"{mend}?from={CFG['patch from']:g}" if not LAB or os.path.exists(mend) else None
     council = f"council:{ours}" + (f"&patch={mend}" if mend else "") + f"&{CFG['council']}&{CFG['words B']}"
     under = f"patched:blueprint:{ours}|{mend}" if mend else f"blueprint:{ours}"
     return [f"both:{council}|over:{thinking}{more}@{under}" for more in ("", f"&many={MANY}")]
