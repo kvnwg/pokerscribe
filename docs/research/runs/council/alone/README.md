@@ -104,6 +104,21 @@ Against weak players the notes climb by 0.1 to 0.25 with every hand. Against a s
 2. **Weak tables.** `rise=0.02` must keep at least 90 of 100 parts of what the same form wins over today's council in the mean of the five kinds, on the same cards.
 3. If 0.02 fails 1 and keeps 2, 0.03 is played. If no `rise` passes both, the new trust rule doesn't go to an exam as it is.
 
+**Two steeper rises, added at 00:50 UTC, before any hand with `rise=` from the free machines was looked at.** Why:
+
+- `room --track` on the real strangers (24 sessions each, seed 1,320,451 from session 5,000, today's council, not counted): after 299 hands 24% of the seats of `small` and 12% of `second` stand above the gate, and the highest tenth of `small` is at +10.7 and climbing. A helper showed that chance alone does that ([`STRONG_TABLES.md`](https://github.com/kvnwg/pokerscribe/blob/claude/mixed-pots-1/docs/research/runs/council/alone/STRONG_TABLES.md) on his branch): the notes on a strong stranger walk up and down by luck, 0.6 a hand, and the longer the evening the more seats walk over a fixed line.
+- For such a walk the right line climbs by half of what the slowest weak player climbs (0.1 a hand): about 0.05.
+- On the logs (four weak kinds, 24 sessions each; the strangers from `--track`):
+
+| The gate climbs by | 0 | 0.02 | 0.04 | 0.06 | 0.08 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| open decisions kept at the weak tables | 100% | 97% | 93% | 87% | 79% |
+| of them at `learned`, whose notes climb slowest | 100% | 95% | 86% | 71% | 53% |
+| seats of `small` above the gate | 18.6% | 10.1% | 5.0% | 2.2% | 0.9% |
+| seats of `second` above the gate | 15.0% | 8.8% | 5.2% | 2.6% | 1.2% |
+
+**So the rule becomes** (it takes the place of 2 and 3 above): on the same cards `lent` with 0.02, 0.04 and 0.06 at `formula`, `amateur` and `learned`, and at both strangers beside today's council. Taken is **the steepest rise that keeps at least 90 of 100 parts of what `lent` with 0.02 wins over today's in the mean of the three kinds.** It goes to the exam only if its strong figure (less today's, both strangers counting the same) is above -0.33 in the middle and above -0.75 with two errors taken off. -0.33 comes from the exam's own plan: with a true loss of 0.4 it still passes 9 times in 10.
+
 A gate that asks for more can't help a cheat: he has to act weak for longer to stay in.
 
 ## How it could be broken, and two mends that are being tried
