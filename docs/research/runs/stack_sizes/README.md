@@ -4,14 +4,14 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left. And we built it a shelf: one book for each size of stack, and one notebook about the other players for all of them.
 
-**Status (30 December, 12:53 UTC): the hole is real, and the thinking doesn't close it among strangers.** With the thinking on, a file that practised there wins this much more than ours in the same chair (bb/100):
+**Status (30 December, 16:38 UTC): the hole is real, and the thinking doesn't close it among strangers.** With the thinking on, a file that practised there wins this much more than ours in the same chair (bb/100):
 
 | Everybody has | Among strangers | At the weak tables |
 | --- | ---: | ---: |
 | 50 blinds | **3.6 ± 0.8** | 1.0 ± 0.7 |
 | 200 blinds | **5.8 ± 2.3** | -2.8 ± 1.7 (ours is ahead) |
 
-**So a mend is needed, and none of the cheap ones passes, at 50 or at 200.** The best, the play before the flop lent by a small file that practised at 50 (`loan`), takes 1.6 ± 0.7 off the 3.6, which is 2.3 of its errors where 2.5 were asked. A word less in the thinking (`free`) takes nothing off at 50 and makes it worse at 200 (by 6.7 ± 1.8). What closes the hole is a whole book for the depth, the one for 50 blinds first. **The 3.6 is probably too high:** the lab's 50-file was also practised about three times as well ("What may hide something"); a fair pair is being counted on `claude/next-tree-1`. Half way between two books, at 75 and at 150 blinds, the hole is small among strangers without the thinking (0.7 ± 0.5 and 1.8 ± 0.7). **At a table where every seat has another stack, as at a real one, a shelf with three books wins 1.3 ± 0.3 more than our file alone among strangers and 0.8 ± 0.3 more at the weak tables,** without the thinking. Being counted: whether a book for fewer chips is the better one at a weak table even with 100 blinds (the plain ones are, by 2.8 ± 0.6), then how much our bot should bring to the table, then whether the 200-file is the weaker one because it practised too little (`long`).
+**So a mend is needed, and none of the cheap ones passes, at 50 or at 200.** The best, the play before the flop lent by a small file that practised at 50 (`loan`), takes 1.6 ± 0.7 off the 3.6, which is 2.3 of its errors where 2.5 were asked. A word less in the thinking (`free`) takes nothing off at 50 and makes it worse at 200 (by 6.7 ± 1.8). What closes the hole is a whole book for the depth, the one for 50 blinds first. **The 3.6 is probably too high:** the lab's 50-file was also practised about three times as well ("What may hide something"); a fair pair is being counted on `claude/next-tree-1`. Half way between two books, at 75 and at 150 blinds, the hole is small among strangers without the thinking (0.7 ± 0.5 and 1.8 ± 0.7). **At a table where every seat has another stack, as at a real one, a shelf with three books wins 1.3 ± 0.3 more than our file alone among strangers and 0.8 ± 0.3 more at the weak tables,** without the thinking. **A book for fewer chips is no help at a weak table with 100 blinds:** the plain ones win 2.8 ± 0.6 more there, but with today's council nothing is left of it (-1.4 ± 1.7). Being counted: how much our bot should bring to the table, then whether the 200-file is the weaker one because it practised too little (`long`).
 
 **The whole bot can now take several files, one for each depth and number of players, with one set of notes over all of them; in 1,000 hands of the proof no move, no chance and no note differed from the plain files' ("One set of notes, many books").**
 
@@ -114,6 +114,19 @@ Both are above the 2 that were asked, by more than 2.5 errors. So the council is
 **What a shallower book costs among strangers (12:58 UTC, read once, `results/shallow.txt`).** Everybody with 100 blinds: `o50` minus `o100` **-3.26 ± 0.69**, `o75` minus `o100` **-0.19 ± 0.56**. So the 50-book is only good for a table that is surely weak, while the 75-book seems to cost nothing even if we are wrong about the table.
 
 **Changed at 12:59 UTC because of that figure:** `o75` gets the council too, beside the other two. The count had run for a minute and was begun again from its first hand; nobody has looked at that minute.
+
+**With today's council (16:36 UTC, read once, `results/shallow.txt`): the lead is gone, so the idea is dead.** 400 sessions a kind, everybody with 100 blinds, bb/100:
+
+| | `formula` | `amateur` | `learned` | All three |
+| --- | ---: | ---: | ---: | ---: |
+| The council over `o100` | +79.17 ± 3.15 | +32.53 ± 3.25 | +61.30 ± 3.22 | **+57.67 ± 1.85** |
+| **over `o50` minus over `o100`** | -6.73 ± 2.91 | -4.84 ± 2.87 | +7.37 ± 2.94 | **-1.40 ± 1.68** |
+| **over `o75` minus over `o100`** | -5.11 ± 2.83 | -0.65 ± 2.88 | +2.83 ± 2.83 | **-0.98 ± 1.64** |
+
+- By the rule of 12:53 a lead under 2 means that the council has eaten it. Here there is no lead at all. No real files are asked, and no rule for a surely weak table is needed.
+- **What the look can't exclude:** a true lead of 2 lies 2.0 errors above the figure for `o50` and 1.8 above the one for `o75`. A lead of 2.8, as without the council, lies 2.5 above.
+- **`learned` is still the one kind that likes the 50-book** (+7.4 ± 2.9), and the other two pay for it. Which kind real weak people are like isn't known.
+- **It takes something from what is said above, "At the weak tables the shallower book always wins more":** that is so for plain files. Our best bot has the council, and at 100 blinds the council finds that money with the 100-book too. At other depths this wasn't counted.
 
 ## How much to bring to the table? (asked on 30 December, 11:52 UTC)
 
