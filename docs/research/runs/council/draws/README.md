@@ -1,6 +1,6 @@
 # The false draws: G, R and our own play-outs see a strong draw where there is none
 
-**Status, 30 December 2026, 13:14 UTC: step 1 is read. The word makes the picture of people truer: the amateurs R now think that 53 of 100 bets on the flop are folded to (38 before; really 57 to 66). The invented players G move only from 36 to 39, so most of their error has another cause, and on the turn the word changes nothing. Step 2 plays since 12:24 UTC on seven free machines (commit 5d5de86e1, 80 minutes); nobody has opened a row. Step 3 is ready and waits.**
+**Status, 30 December 2026, 13:12 UTC: step 1 is read. The word makes the picture of people truer: the amateurs R now think that 53 of 100 bets on the flop are folded to (38 before; really 57 to 66). The invented players G move only from 36 to 39, so most of their error has another cause, and on the turn the word changes nothing. Step 2 plays since 12:24 UTC on seven free machines (commit 5d5de86e1, 80 minutes); nobody has opened a row. Step 3 is ready and waits.**
 
 **Like you're five.** You have one heart in your hand and two hearts lie on the table. You would need the next two cards to be hearts too, so you nearly never get your five hearts. Our helper thinks "wow, nearly five hearts!" and believes that everybody with such a hand stays in. So it believes that nobody runs away when we bet, and it doesn't dare to chase people away. Real people do run away. We tell the helper what a real "nearly" is, and look whether it wins more.
 
@@ -53,10 +53,12 @@ Two more kinds, T and D, use it as a mere name for a group of hands: their numbe
 | folk | 0.077: +0.0009 ± 0.0005 | 0.248: **-0.0071 ± 0.0012** | 0.195: **-0.0089 ± 0.0020** |
 
 1. **The audit was right, and also about `formula`.** The picture gets truer at `amateur`, `learned` and the folk, and falser at `formula`, whose players make the same mistake.
-2. **R was the one it hurt most.** On the flop the word closes about 15 of the 19 to 28 folds that R was short of. Against a bet with the cards known R alone loses 0.02 to 0.09 bits less at the three, and 0.03 more at `formula`.
-3. **G hardly changes: 2 to 4 of the 20 to 33 folds that it is short of.** So the false draws aren't why the invented players never fold on the flop. That has another cause, which nobody has named.
-4. **On the turn both kinds still fold far too little, and there are no false draws there** (four cards of a suit are needed on the turn anyway): R 25 where people fold 47 to 52, G about 33. T and D are close to the truth everywhere.
-5. **It is small.** All four kinds together lose 2 to 6 of 100 parts less in what counts most, against a bet and by the pot. One figure goes the other way: over all moves, cards unknown, R by itself is worse at the folk (+0.0127 ± 0.0026 of 0.22).
+2. **R was the one it hurt most.** On the flop the word closes about 15 of the 20 to 28 folds that R was short of. Against a bet with the cards known R alone loses 0.02 to 0.09 bits less at the three, and 0.03 more at `formula`.
+3. **G hardly changes: 2 to 4 of the 19 to 33 folds that it is short of.** So the false draws aren't why the invented players never fold on the flop. That has another cause, which nobody has named.
+4. **On the turn both kinds still fold far too little, and there are no false draws there** (four cards of a suit are needed on the turn anyway): R 25 where people fold 47 to 52, G about 33. T and D are much closer to the truth.
+5. **It is small.** All four kinds together lose 3 to 6 of 100 parts less in what counts most, against a bet and by the pot. One figure goes the other way: over all moves, cards unknown, R by itself is worse at the folk (+0.0127 ± 0.0026 of 0.22).
+
+**What is left of G's error, a guess from its code and not measured:** a G calls with every hand that beats a bar of its own, drawn from 0.2 to 0.85 of *all* hands (`Invented::call`), and about 0.75 times the price above a quarter comes on top. So a middling one calls a half-pot bet with the better half of all hands. But whoever sees a flop has thrown the worst hands away before, so far more than half of what he still holds is above that bar. A bar among the hands that people really bring to the flop would fold more on every street. The same holds for R on the turn: it calls with any pair up to a price of 0.22 or 0.34, and with top pair up to 0.40. Neither is mended by `draws=real`, and both would need a word and a plan of their own.
 
 What this foretells for step 2, said before it is read: a gain at `amateur`, less at `learned` and the folk, and a loss at `formula`. Bits have been wrong about chips before.
 
