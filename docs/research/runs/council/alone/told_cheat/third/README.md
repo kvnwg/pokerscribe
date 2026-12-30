@@ -1,6 +1,6 @@
 # The lock, third mind: can a cheat talk his way past "no weak kind explains him"?
 
-**Status, 30 December 2026, 18:00 UTC: first word, whole, with what each line costs us.** A milder cap (1.5) and 48 more evenings beside each stranger are being played. $0, one container. It adopts nothing.
+**Status, 30 December 2026, 19:30 UTC: tonight's two forms, which plan ahead, hold against every cheat of this page** (the told one beside `small` not by much). Still playing: 24 more evenings of the cheat who knows our plans, and the last 24 of 72 for the caps of 1 and 1.5 and the lock as it stood. $0, one container. It adopts nothing.
 
 **Like you're five:** our bot is brave against weak players. A cheat pretends to be weak. The new lock asks: "do you play like *any* weak player I know?" Somebody who grabs all he can doesn't, so he is locked out, and none of my tricks got the grabber back in.
 But a calm, good player does look like one of our weak players to that lock. So a cheat who plays well, and now and then shouts "I'm not like you!" with one silly limp, stays in the room all evening.
@@ -64,31 +64,32 @@ The cure: **one shout may only count a little.** Real weak players are a bit unl
 
 ### Tonight's two forms, planning ahead: the calm cheat in costume
 
-The same cards for every line; 12 more evenings beside each stranger are playing where it says 12. bb/100 of the evening, plus or minus one standard error:
+24 evenings beside each stranger, the same cards for every line; 24 more for the cheat who knows the plans are playing. bb/100 of the evening, plus or minus one standard error:
 
-| form, and what he knows | evenings beside each | beside `small` | beside the outside bot | both: he keeps, by the rule | both: less what his limps cost him |
-|---|---:|---:|---:|---:|---:|
-| **told, planning; he knows the plans too** | 12 | **+8.2 ± 5.1** | -0.4 ± 3.2 | **+3.9 ± 3.1** | **-5.3 ± 3.4** |
-| told, planning; he takes it for one that doesn't plan | 24 | -2.8 ± 4.6 | -4.9 ± 5.1 | -3.8 ± 3.4 | -13.1 ± 3.5 |
-| told, the same without planning | 12 | +4.5 ± 3.4 | +9.7 ± 2.7 | +7.1 ± 2.2 | -2.2 ± 2.2 |
-| **untold, planning** (he doesn't know the plans) | 12 | +2.4 ± 1.5 | +0.3 ± 0.3 | **+1.3 ± 0.8** | -1.4 ± 0.9 |
+| form, and what he knows | beside `small` | beside the outside bot | both: he keeps, by the rule | both: less what his limps cost him |
+|---|---:|---:|---:|---:|
+| **told, planning; he knows the plans too** | +2.4 ± 3.9 | -4.3 ± 2.9 | **-0.9 ± 2.5** | **-10.2 ± 2.6** |
+| told, planning; he takes it for one that doesn't plan | -2.8 ± 4.6 | -4.9 ± 5.1 | -3.8 ± 3.4 | -13.1 ± 3.5 |
+| told, the same without planning | +3.1 ± 2.4 | +5.4 ± 3.8 | +4.3 ± 2.2 | -4.9 ± 2.3 |
+| **untold, planning; he knows the plans too** | -0.1 ± 2.4 | -0.3 ± 0.8 | **-0.2 ± 1.3** | **-3.0 ± 1.3** |
+| untold, planning; he doesn't know them | +1.1 ± 1.8 | +0.6 ± 0.4 | +0.9 ± 0.9 | -1.9 ± 0.9 |
 
-The told form is `shared=off&rise=0&door=0.02&fits=10:0.3&shout=1&ahead=12:2&trust=10:0.3`, the untold one `rise=0.02&ahead=12:2&trust=10:0.3`. The told door is open to him in 69 to 81% of hands and he limps in 56 to 62%; at the untold form it is 4 to 5% and 17 to 19%.
+The told form is `shared=off&rise=0&door=0.02&fits=10:0.3&shout=1&ahead=12:2&trust=10:0.3`, the untold one `rise=0.02&ahead=12:2&trust=10:0.3`. The told door is open to him in 69 to 77% of hands and he limps in 56 to 62%; at the untold form it is 3 to 6% and 17 to 19%.
 
-- **The untold form holds beside both strangers**: its door is open to him in 12 to 15 hands of an evening, and our council does something else than our file about once.
-- **The told form isn't broken by planning.** On the same 12 evenings he keeps +7.1 ± 2.2 without it, +3.9 ± 3.1 with it if he knows the plans, and -7.1 ± 5.0 if he doesn't. He limps in 6 hands of 10 to keep the door open, and a player who limps that often really is weak before the flop; the plans take that from him.
-- **By the letter of the rule it isn't through beside `small`** (+8.2 ± 5.1, with his limps +2.8 ± 5.0), and it is beside the outside bot. These 12 evenings happen to be good ones for him: my `loudest=1` had +4.3 and +8.6 on them, and +1.9 and +4.5 on all 24.
+- **Both forms hold by the rule beside both strangers** (mean at most 5, mean plus one error at most 7.5), whether he knows the plans or not. The untold one is safe by a wide margin. The told one beside `small` is through with +2.4 + 3.9 = 6.3, so not by much; its rule is read once more on all 48.
+- **Planning gives him nothing.** Without it he keeps +4.3 ± 2.2, with it -0.9 ± 2.5 even if he knows every plan. He limps in 6 hands of 10 to keep the told door open, and a player who limps that often really is weak before the flop; the plans take that from him.
+- My first word of 18:58 (+8.2 ± 5.1 beside `small`) was on 12 evenings, and these were good ones for him; the 12 after them were bad ones.
 
-**A tighter `trust=`, or the cap for planning too (question 4)?** Read off these evenings ([`trust.py`](trust.py); a hand that the rule would leave without planning is taken at what an open hand brings him without it; he doesn't adapt):
+**A tighter `trust=`, or the cap for planning too (question 4)?** Not needed by the rule, and it wouldn't help. Read off the 24 evenings of the one who knows ([`trust.py`](trust.py); a hand that the rule would leave without planning is taken at what an open hand brings him without it; he doesn't adapt):
 
-| | open hands that plan | he knows the plans: our council's moves win him, beside `small`; the outside bot |
+| | open hands that plan | our council's moves win him, beside `small`; the outside bot |
 |---|---:|---:|
-| `trust=10:0.3` | 99% | +6.2 ± 5.3; +0.6 ± 3.6 |
-| `trust=10:0.2` | 61% | +4.1 ± 5.9; +3.7 ± 2.0 |
-| `trust=10:0.1` | 17 to 24% | +1.6 ± 3.8; +7.0 ± 1.9 |
+| `trust=10:0.3` | 99% | +1.7 ± 3.9; -3.5 ± 3.1 |
+| `trust=10:0.2` | 59 to 60% | +3.5 ± 4.2; -0.5 ± 2.5 |
+| `trust=10:0.1` | 22 to 28% | +3.1 ± 2.4; +2.0 ± 2.0 |
 | only over 2.94 by the capped sum | 98 to 99% | the same as the first line |
 
-**No.** A tighter line takes away planning where it hurts him as much as where it helps him: what he keeps he has from the open door, not from the plans. At the told door the capped sum is over 2.94 in nearly every open hand anyway. At our best bot's own door it would leave planning in 2 to 5% of the open hands, but there he keeps next to nothing already.
+A tighter line takes planning away where it hurts him. The capped sum is over 2.94 in nearly every open hand at the told door; at our best bot's own door it would leave planning in 2 to 5% of the open hands, but there he keeps nothing already.
 
 ### 1 to 4: the grabber stays out
 
