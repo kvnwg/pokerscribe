@@ -3,7 +3,8 @@
   kit.py pack SCHOOL        the school's first pages (up to the turn, or only up to the flop if that is over 100 MB packed) in pieces under 45 MB, into $OUT/school
   kit.py evenings           its tables of the practice evenings (or, WHICH=counted, of the counted ones), as the schools come in on the branches; then what others are late with
   kit.py collect FOLDER     every machine's rows and sizes from its branch, for carried.py. For whoever reads
-Settings, by the environment: W (work), OUT (what is pushed), K and N (this machine and how many), BRANCHES (all N, in their order), REMOTE, WHICH (practice, counted, try), BIN (programs), MINUTES."""
+A school is locked with SCHOOL_KEY before it goes into $OUT/school, because the repository is public.
+Settings, by the environment: SCHOOL_KEY, W (work), OUT (what is pushed), K and N (this machine and how many), BRANCHES (all N, in their order), REMOTE, WHICH (practice, counted, try), BIN (programs), MINUTES."""
 import hashlib, json, os, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__)); AT = "docs/research/runs/council/carried_files/rows"
@@ -94,6 +95,14 @@ def cards(word):
 def BIN(): return os.environ["BIN"]
 
 
+def key(): return hashlib.sha256(b"files to carry, which key:" + os.environ["SCHOOL_KEY"].encode()).hexdigest()[:12]      # tells two keys apart and gives none away
+
+
+def lock(old, new, back=False):
+    """AES-256 with SCHOOL_KEY. That what comes back is right is checked by its sha256."""
+    subprocess.run(["openssl", "enc", *(["-d"] if back else ["-salt"]), "-aes-256-ctr", "-pbkdf2", "-iter", "200000", "-pass", "env:SCHOOL_KEY", "-in", old, "-out", new], check=True)
+
+
 # --- the school
 
 def pack(school):
@@ -113,11 +122,12 @@ def pack(school):
         subprocess.run(f"tar -C {os.path.join(base, str(until))} --sort=name --mtime=@0 --owner=0 --group=0 -c {school} | xz -T4 -6 > {p}", shell=True, check=True)
         if os.path.getsize(p) <= MOST or until == 2: break
         about["left out"] = f"up to the turn it is {os.path.getsize(p) / 1e6:.0f} MB packed"
-    about |= {"until": until, "MB on the disk, cards too, by cut": mb, "packed": os.path.getsize(p), "sha256": sha(p)}
-    with open(p, "rb") as f:
+    about |= {"until": until, "MB on the disk, cards too, by cut": mb, "packed": os.path.getsize(p), "sha256": sha(p), "locked with": key()}
+    lock(p, p + ".locked")
+    with open(p + ".locked", "rb") as f:
         i = 0
         while part := f.read(PIECE):
-            open(os.path.join(to, f"{school}.tar.xz.{i:02}"), "wb").write(part); i += 1
+            open(os.path.join(to, f"{school}.locked.{i:02}"), "wb").write(part); i += 1
     about["pieces"] = i; json.dump(about, open(os.path.join(to, "about.json"), "w"), indent=1); shutil.rmtree(base)
     say(f"{school}: up to the {('flop', 'turn')[until - 2]}, {about['packed'] / 1e6:.1f} MB packed in {i} pieces")
 
@@ -151,11 +161,13 @@ class Others:
         to = os.path.join(W, "schools", name)
         if os.path.exists(to): return
         (k, about), (ref, at) = self.schools[name], self.ref[self.schools[name][0]]; p = os.path.join(W, name + ".tar.xz")
-        with open(p, "wb") as f:
-            for i in range(about["pieces"]): f.write(git("show", f"{ref}:{at}school/{name}.tar.xz.{i:02}", text=False))
+        locked = "locked with" in about; assert not locked or about["locked with"] == key(), f"{name} is locked with another key than the one here"      # an open one is from the first kit
+        with open(p + ".came", "wb") as f:
+            for i in range(about["pieces"]): f.write(git("show", f"{ref}:{at}school/{name}.{'locked' if locked else 'tar.xz'}.{i:02}", text=False))
+        lock(p + ".came", p, back=True) if locked else os.replace(p + ".came", p)
         assert sha(p) == about["sha256"], f"{name} came damaged"
         new = os.path.join(W, "schools.new"); shutil.rmtree(new, ignore_errors=True); os.makedirs(new)
-        subprocess.run(["tar", "-C", new, "--no-same-owner", "-xJf", p], check=True); os.makedirs(os.path.dirname(to), exist_ok=True); os.rename(os.path.join(new, name), to); os.remove(p)
+        subprocess.run(["tar", "-C", new, "--no-same-owner", "-xJf", p], check=True); os.makedirs(os.path.dirname(to), exist_ok=True); os.rename(os.path.join(new, name), to); [os.remove(x) for x in (p, p + ".came") if os.path.exists(x)]
 
 
 def deal(has, guesses):

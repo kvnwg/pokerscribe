@@ -5,6 +5,8 @@
 # BRANCHES: each machine's own branch, in the machines' order, the same line for all six. This machine pushes to its own and only reads the others. The start line comes back at once; the same line goes on after any stop.
 # Machine K looks for the strategy files that it holds (by sha256), builds the programs, trains school K (A to F), pushes its first pages, and plays its tables of the practice evenings with every school as it comes in.
 # Rows are pushed UNREAD, at least every 15 minutes. After the choice: the same line with WHICH=counted plays the counted evenings of the set in picked.txt.
+# SCHOOL_KEY: at least 32 letters or digits, the same for all six, only inline in the start line and never in a file, commit, page or log. This repository is public and a chosen school is a piece of our bot,
+# so every school is locked with it (openssl, AES-256) before it is pushed. A kit of an older commit that still runs here is stopped and taken over; a school in training trains on.
 # The try: PRACTICE=1 with MINUTES_EACH, SESSIONS, ONLY (the strangers' files it may see), LATE, BIN (programs that are built already), REMOTE. SCHOOL_AT: a folder where this machine's school is trained already or being trained.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -19,8 +21,10 @@ fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit from the start text"
 [[ "${MACHINE:-}" =~ ^([1-6])/([1-6])$ ]] && K=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$K" -le "$N" ] || fail "MACHINE=3/6"
 read -ra ALL <<< "${BRANCHES:-}"; [ ${#ALL[@]} = "$N" ] && [ "$(printf '%s\n' "${ALL[@]}" | sort -u | wc -l)" = "$N" ] || fail "BRANCHES=\"...\" $N different branches, in the machines' order"
+[[ "${SCHOOL_KEY:-}" =~ ^[0-9A-Za-z]{32,}$ ]] || fail "SCHOOL_KEY=... the key that came with the start line, not in any page"
+command -v openssl > /dev/null || fail "there is no openssl here"
 BRANCH=${ALL[$((K - 1))]}; [ "$BRANCH" != main ] || fail "main is nobody's own branch"
-export COMMIT MACHINE BRANCHES K N BRANCH; ROWS=$J/rows/machine-$K-of-$N; SCHOOL=school$(echo ABCDEF | cut -c "$K"); NAME="FILES TO CARRY, ${PRACTICE:+PRACTICE, }MACHINE $K OF $N"
+export COMMIT MACHINE BRANCHES K N BRANCH SCHOOL_KEY; ROWS=$J/rows/machine-$K-of-$N; SCHOOL=school$(echo ABCDEF | cut -c "$K"); NAME="FILES TO CARRY, ${PRACTICE:+PRACTICE, }MACHINE $K OF $N"
 
 # Our commit and the machine's own branch in one history, without force. What runs is the commit to the letter: older work of the branch stays in the history and out of the tree.
 join() {
@@ -45,7 +49,13 @@ push() ( # HEADLINE [loop]. Good only if the branch holds what is here. One at a
 [ "${1:-}" != push ] || { push "$2"; exit; }
 
 if [ "${1:-}" != run ]; then
-  ! runs || { echo "It runs already."; exit 0; }
+  if runs; then
+    P=$(cat "$W/pid"); [ "$(tr '\0' '\n' < "/proc/$P/environ" | sed -n 's/^COMMIT=//p')" != "$COMMIT" ] || { echo "It runs already."; exit 0; }
+    # An older kit: everything of it ends but the training and what hangs on it. Not in the middle of a push.
+    exec 9> "$W/lock"; flock 9
+    ps -s "$P" -o pid=,ppid=,args= | awk '{p[NR]=$1; q[NR]=$2; if ($0 ~ /schools\.sh/) keep[$1]=1} END {for (r=0; r<9; r++) for (i=1; i<=NR; i++) if (q[i] in keep) keep[p[i]]=1; for (i=1; i<=NR; i++) if (!(p[i] in keep)) print p[i]}' | xargs -r kill 2>/dev/null; exec 9>&-
+    for _ in 1 2 3 4 5; do runs || break; sleep 1; done; ! runs || fail "the older kit doesn't stop"; say "an older kit was stopped and taken over"
+  fi
   [ -z "$(git ls-files $ROWS)" ] || git checkout -q HEAD -- $ROWS      # what a stop left uncommitted: it is copied anew from $W
   rm -f "$W/over" "$W/end.txt"; [ -z "$(git status --porcelain -uno)" ] || fail "there are changes here that aren't committed"
   git cat-file -e "$COMMIT^{commit}" 2>/dev/null || git fetch -q origin "$COMMIT" || fail "commit $COMMIT can't be fetched"
