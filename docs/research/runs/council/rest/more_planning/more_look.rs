@@ -16,8 +16,8 @@ impl Strategy for File {
 }
 
 const FORM: &str = "home=seat&agree=off&pays=0.19&credit=60&copies=2&counts=now&lent=1&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02";
-/// By number: the plan and the dice. The fourth one moves at the table.
-const WHO: [(&str, u64); 9] = [("", 1), ("", 2), ("", 3), ("12:2", 1), ("12:2", 2), ("24:2", 1), ("12:4", 1), ("24:4", 1), ("24:4", 2)];
+/// By number: the words and the dice. The fourth one moves at the table. Others by the variable WHO, as `ahead=12:2@1 deals=2&ahead=12:2@1`.
+const WHO: &str = "@1 @2 @3 ahead=12:2@1 ahead=12:2@2 ahead=24:2@1 ahead=12:4@1 ahead=24:4@1 ahead=24:4@2";
 
 struct Beside {
     all: Vec<Adviser>,
@@ -74,10 +74,13 @@ fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let [file, stranger, table, players, seed, first, sessions, hands, out, threads] = &a[..] else { panic!("ten words") };
     let open = |name: &str| Arc::new(Named::open_on_trial(name).unwrap_or_else(|e| panic!("{e}")));
-    let councils: Vec<_> = WHO
-        .iter()
-        .map(|(plan, salt)| open(&format!("{file}&salt={salt}&{FORM}{}", if plan.is_empty() { String::new() } else { format!("&ahead={plan}&trust=10:0.15") })))
-        .collect();
+    let who = std::env::var("WHO").unwrap_or(WHO.into());
+    let name = |x: &str| {
+        let (words, salt) = x.split_once('@').expect("WORDS@DICE");
+        let trust = if words.contains("ahead=") { "&trust=10:0.15" } else { "" };
+        format!("{file}&salt={salt}&{FORM}{}{words}{trust}", if words.is_empty() { "" } else { "&" })
+    };
+    let councils: Vec<_> = who.split(' ').map(|x| open(&name(x))).collect();
     let to = Arc::new(Mutex::new(std::fs::File::create(out).expect("a file")));
     let us = Agent::new("beside", move || {
         Box::new(Beside { all: councils.iter().map(|x| Adviser::new(Arc::clone(x))).collect(), session: 0, hand: 0, out: Arc::clone(&to) }) as Box<dyn Player>
