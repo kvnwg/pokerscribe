@@ -1,6 +1,6 @@
 # Where the rest lies: what stands between our council and somebody who knows the weak players' ways ($0, lab file)
 
-**Status, 30 December 2026: THE ANSWER, 08:49 UTC;** `met` (09:01) and what it is worth to B (09:15) read since. The plan stood here before the first counted hand. Nothing here adopts anything.
+**Status, 30 December 2026: THE ANSWER, 08:49 UTC;** `met` (09:01) and what it is worth to B (09:15) read since. The plan stood here before the first counted hand. Nothing here adopts anything. Is somebody who knows everybody the roof, or only a fairy who can't plan? [PLANNING.md](PLANNING.md).
 
 **The rest lies in how these players answer our bets.** Our kinds of model expect the wrong folds, calls and raises, and that costs more than everything else together. Waiting, paying, learning for longer and knowing the right kind are small beside it.
 

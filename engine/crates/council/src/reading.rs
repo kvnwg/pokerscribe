@@ -18,7 +18,7 @@ pub fn turn(s: &State, us: usize) -> u64 {
 }
 
 /// What a player's moves in a hand say if the player is a copy of our own file.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(crate) struct AsFile {
     /// By hand: how likely our file would hold it and act as this player did. Empty before the first move.
     weights: Vec<f32>,

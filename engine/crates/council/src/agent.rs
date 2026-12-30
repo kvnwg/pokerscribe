@@ -27,6 +27,7 @@ use crate::reading::{turn, Reading};
 use crate::rule::{choose, HEDGE};
 use crate::shy::{ByKind, Shy};
 use crate::spot::SEATS;
+use crate::strange::Guess;
 use crate::second::{self, first_decision, Played, Second};
 use crate::ledger::Player as Read;
 use crate::{diary, ledger, unlike, File};
@@ -488,10 +489,12 @@ impl Council {
 
     /// The same council with a third answer in its notes: strong, but not one of us. Each of `files` is a guess at such a player, at its full weight beside our own file, so that
     /// nobody is surely unlike us whom any of them explains (`docs/research/runs/council/strong_stranger/README.md`). They play nothing, and nobody is taken for a copy of them.
+    /// Where one of them is lost, at a table that it wasn't made for, it is no guess (`strange.rs`).
     pub fn with_strangers(self, files: Vec<Arc<dyn File>>) -> Council {
         assert!(files.is_empty() || self.is_fixed() && self.options.notes && self.options.gate, "strangers are for a fixed council with notes and the gate");
         assert!(files.is_empty() || self.options.loudest.is_none() && self.second.is_none(), "strangers don't go with loudest= or a second file");
-        Council { strangers: files, ..self }
+        let guess = |file| Arc::new(Guess { file, ours: Arc::clone(&self.file) }) as Arc<dyn File>;
+        Council { strangers: files.into_iter().map(guess).collect(), ..self }
     }
 
     /// The same council with more types in kind T, those that a program lent as `file` ([`crate::models::lend`]). **For measurements only.** Before [`Council::on_trial`].
@@ -1677,7 +1680,8 @@ impl<'a> Named<'a> {
     /// `stranger=FILE@FOLDER[@RULES]`, as often as there are files: a strong player who isn't one of us, a third answer in the notes ([`Council::with_strangers`]). FOLDER: its
     /// card groups, RULES: how it hears bets, as `read=`; FILE may be `plcp:FILE`.
     /// `kinds=none` asks nobody: the plain file. FILE may also be `plcp:FILE`: the outside bot's, read by
-    /// our reader (`outside::plcp`); then `tables=` is its folder of card groups.
+    /// our reader (`outside::plcp`); then `tables=` is its folder of card groups. `search::agents` also takes `shelf:FILE` there, a list of books for tables
+    /// with other stacks or fewer players (`search::shelf`); then the words about the file stand in the list.
     pub fn parse(rest: &'a str) -> Result<Named<'a>, String> {
         let (file, options) = rest.split_once('?').unwrap_or((rest, ""));
         let mut named = Named {
@@ -1891,8 +1895,17 @@ impl<'a> Named<'a> {
         Ok(Named::parse(&format!("{file}?{options}"))?.open()?.on_trial(trial))
     }
 
-    /// The strategy file alone.
+    /// The strategy file alone, for a table of six.
     pub fn open_file(&self) -> Result<Arc<dyn File>, String> {
+        self.open_for(|players| players == SEATS)
+    }
+
+    /// The strategy file as one of several, each for a table of its own: it may be for fewer players.
+    pub fn open_book(&self) -> Result<Arc<dyn File>, String> {
+        self.open_for(|players| players <= SEATS)
+    }
+
+    fn open_for(&self, fits: impl Fn(usize) -> bool) -> Result<Arc<dyn File>, String> {
         let path = self.file.display();
         if let Some(file) = self.outside() {
             let tables = self.tables.ok_or(format!("{path}: tables=DIR, its folder of card groups"))?;
@@ -1904,7 +1917,7 @@ impl<'a> Named<'a> {
         }
         let spec = TableBlueprint::spec_of(self.file).map_err(|e| format!("{path}: {e}"))?;
         let spec = spec.ok_or(format!("{path}: the council needs a table strategy file"))?;
-        if spec.players != SEATS {
+        if !fits(spec.players) {
             return Err(format!("{path}: a file for {} players, the council plays six", spec.players));
         }
         let file = TableBlueprint::shared(self.file, self.tables, self.load, self.read).map_err(|e| format!("{path}: {e}"))?;

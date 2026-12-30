@@ -1,0 +1,6 @@
+1: both:council:shelf:OUT/three.shelf?kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5|over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@shelf:OUT/three.shelf
+    opened in 34.3 s, 3.50 GB of its own and 0.01 GB of files
+    300 hands, 416 moves of ours, 47 of them the council's word
+    0.26 s a hand with 1 threads; a move: half under 0.002 s, 95 in 100 under 1.16 s, the longest 5.70 s
+    3.58 GB of its own and 0.16 GB of files after the play
+    moves by book: 6 players 50 blinds: 144, 6 players 100 blinds: 229, 6 players 200 blinds: 43; hands with another book for a later move: 7 of 299 with a move of ours

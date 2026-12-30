@@ -1,0 +1,48 @@
+amateur, 50 blinds, 16 sessions of 300 hands
+  no stranger's file     called weak before  93.9 ± 0.7% of the hands; +0.000 ± 0.000 a hand; lost at 0.00% of the questions
+  as it was              called weak before  92.7 ± 0.7% of the hands; +0.030 ± 0.002 a hand; lost at 0.00% of the questions
+  where it knows         called weak before  92.7 ± 0.7% of the hands; +0.030 ± 0.002 a hand; lost at 0.25% of the questions
+  at its own table       called weak before  93.9 ± 0.7% of the hands; +0.000 ± 0.000 a hand; lost at 100.00% of the questions
+  a book for each depth  called weak before  93.4 ± 0.7% of the hands; +0.011 ± 0.002 a hand; lost at 0.00% of the questions
+formula, 50 blinds, 16 sessions of 300 hands
+  no stranger's file     called weak before  92.9 ± 1.0% of the hands; +0.000 ± 0.000 a hand; lost at 0.00% of the questions
+  as it was              called weak before  91.4 ± 1.0% of the hands; +0.019 ± 0.003 a hand; lost at 0.00% of the questions
+  where it knows         called weak before  91.4 ± 1.0% of the hands; +0.019 ± 0.003 a hand; lost at 0.15% of the questions
+  at its own table       called weak before  92.9 ± 1.0% of the hands; +0.000 ± 0.000 a hand; lost at 100.00% of the questions
+  a book for each depth  called weak before  92.2 ± 1.0% of the hands; +0.013 ± 0.003 a hand; lost at 0.00% of the questions
+learned, 50 blinds, 16 sessions of 300 hands
+  no stranger's file     called weak before  85.2 ± 1.3% of the hands; +0.000 ± 0.000 a hand; lost at 0.00% of the questions
+  as it was              called weak before  82.7 ± 1.6% of the hands; +0.003 ± 0.002 a hand; lost at 0.00% of the questions
+  where it knows         called weak before  82.7 ± 1.6% of the hands; +0.003 ± 0.002 a hand; lost at 0.29% of the questions
+  at its own table       called weak before  85.2 ± 1.3% of the hands; +0.000 ± 0.000 a hand; lost at 100.00% of the questions
+  a book for each depth  called weak before  82.5 ± 1.5% of the hands; +0.005 ± 0.002 a hand; lost at 0.00% of the questions
+strong, 50 blinds, 16 sessions of 300 hands
+  no stranger's file     called weak before   0.4 ± 0.2% of the hands; +0.000 ± 0.000 a hand; lost at 0.00% of the questions
+  as it was              called weak before   0.1 ± 0.1% of the hands; +0.003 ± 0.004 a hand; lost at 0.00% of the questions
+  where it knows         called weak before   0.1 ± 0.1% of the hands; +0.003 ± 0.004 a hand; lost at 0.00% of the questions
+  at its own table       called weak before   0.4 ± 0.2% of the hands; +0.000 ± 0.000 a hand; lost at 100.00% of the questions
+  a book for each depth  called weak before   0.0 ± 0.0% of the hands; +0.059 ± 0.003 a hand; lost at 0.00% of the questions
+amateur, every seat 50 or 100 blinds, 16 sessions of 300 hands
+  no stranger's file     called weak before  94.0 ± 0.6% of the hands; +0.000 ± 0.000 a hand; lost at 0.00% of the questions
+  as it was              called weak before  92.4 ± 0.6% of the hands; +0.022 ± 0.002 a hand; lost at 0.00% of the questions
+  where it knows         called weak before  92.4 ± 0.6% of the hands; +0.022 ± 0.002 a hand; lost at 0.22% of the questions
+  at its own table       called weak before  94.0 ± 0.6% of the hands; +0.000 ± 0.000 a hand; lost at 98.55% of the questions
+  a book for each depth  called weak before  92.9 ± 0.7% of the hands; +0.011 ± 0.002 a hand; lost at 0.26% of the questions
+formula, every seat 50 or 100 blinds, 16 sessions of 300 hands
+  no stranger's file     called weak before  92.6 ± 1.1% of the hands; +0.000 ± 0.000 a hand; lost at 0.00% of the questions
+  as it was              called weak before  91.5 ± 1.0% of the hands; +0.015 ± 0.003 a hand; lost at 0.00% of the questions
+  where it knows         called weak before  91.5 ± 1.0% of the hands; +0.015 ± 0.003 a hand; lost at 0.10% of the questions
+  at its own table       called weak before  92.6 ± 1.1% of the hands; +0.000 ± 0.000 a hand; lost at 98.52% of the questions
+  a book for each depth  called weak before  91.9 ± 1.1% of the hands; +0.011 ± 0.003 a hand; lost at 0.11% of the questions
+learned, every seat 50 or 100 blinds, 16 sessions of 300 hands
+  no stranger's file     called weak before  86.7 ± 1.0% of the hands; +0.000 ± 0.000 a hand; lost at 0.00% of the questions
+  as it was              called weak before  84.1 ± 1.3% of the hands; +0.005 ± 0.002 a hand; lost at 0.00% of the questions
+  where it knows         called weak before  84.1 ± 1.3% of the hands; +0.005 ± 0.002 a hand; lost at 0.22% of the questions
+  at its own table       called weak before  86.5 ± 0.9% of the hands; +0.000 ± 0.000 a hand; lost at 98.48% of the questions
+  a book for each depth  called weak before  83.6 ± 1.4% of the hands; +0.007 ± 0.002 a hand; lost at 0.22% of the questions
+strong, every seat 50 or 100 blinds, 16 sessions of 300 hands
+  no stranger's file     called weak before   1.0 ± 0.6% of the hands; +0.000 ± 0.000 a hand; lost at 0.00% of the questions
+  as it was              called weak before   0.0 ± 0.0% of the hands; +0.026 ± 0.003 a hand; lost at 0.00% of the questions
+  where it knows         called weak before   0.0 ± 0.0% of the hands; +0.026 ± 0.003 a hand; lost at 0.00% of the questions
+  at its own table       called weak before   1.0 ± 0.6% of the hands; +0.001 ± 0.000 a hand; lost at 98.44% of the questions
+  a book for each depth  called weak before   0.0 ± 0.0% of the hands; +0.063 ± 0.003 a hand; lost at 0.00% of the questions

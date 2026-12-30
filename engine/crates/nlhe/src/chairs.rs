@@ -13,6 +13,39 @@
 use crate::cards::{Card, Deal};
 use crate::state::{Action, Config, State};
 
+/// For how many players somebody's strategies were made: one number, or several for a shelf of them.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Sizes(Vec<usize>);
+
+impl Sizes {
+    pub fn new(players: impl IntoIterator<Item = usize>) -> Sizes {
+        let mut all: Vec<usize> = players.into_iter().collect();
+        all.sort_unstable();
+        all.dedup();
+        assert!(!all.is_empty(), "for some table or other");
+        Sizes(all)
+    }
+
+    /// How many chairs `players` are to be shown: the least number that a strategy was made for and that seats them all. With more players than any was made
+    /// for, the largest, so nothing is filled there.
+    pub fn chairs(&self, players: usize) -> usize {
+        *self.0.iter().find(|&&n| n >= players).unwrap_or(self.0.last().expect("at least one"))
+    }
+}
+
+/// `6`, or `5 or 6`.
+impl std::fmt::Display for Sizes {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0.iter().map(usize::to_string).collect::<Vec<_>>().join(" or "))
+    }
+}
+
+impl From<usize> for Sizes {
+    fn from(players: usize) -> Sizes {
+        Sizes::new([players])
+    }
+}
+
 /// Who sits where when `players` sit down at a table with more chairs. The button takes chair 0, the blinds 1 and 2, the next ones stay empty, and everybody
 /// else sits as far before the button as before.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -86,5 +119,18 @@ impl Chairs {
         debug_assert_eq!(laid.pot(), s.pot());
         debug_assert_eq!(laid.current_player(), s.current_player().map(|seat| self.at(seat)));
         laid
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_table_gets_the_least_number_of_chairs_that_seats_it() {
+        let shelf = Sizes::new([6, 5, 6]);
+        assert_eq!([3, 4, 5, 6, 7].map(|players| shelf.chairs(players)), [5, 5, 5, 6, 6]);
+        assert_eq!([3, 6, 7].map(|players| Sizes::from(6).chairs(players)), [6; 3]);
+        assert_eq!(Sizes::from(6), Sizes::new([6]));
     }
 }
