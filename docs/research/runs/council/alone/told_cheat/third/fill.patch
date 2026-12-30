@@ -1,9 +1,9 @@
 diff --git a/engine/crates/council/examples/fill.rs b/engine/crates/council/examples/fill.rs
 new file mode 100644
-index 000000000..8367d85a0
+index 000000000..aaba08343
 --- /dev/null
 +++ b/engine/crates/council/examples/fill.rs
-@@ -0,0 +1,457 @@
+@@ -0,0 +1,622 @@
 +//! How somebody who knows everything fills the clean purse of a council that was told that it sits alone (`docs/research/runs/council/alone/told_cheat/clean/break/README.md`).
 +//! Plain files only: one chair of our file on the attacker's left, four strangers whose files he knows. Nobody acts on what is booked; two purses' bookings are written down hand by hand.
 +//!
@@ -32,7 +32,8 @@ index 000000000..8367d85a0
 +use blueprint::seat::visible_state;
 +use council::account::{compare, DEALS, WOULD};
 +use council::agent::{agent, heard, Council, Known, Listener, Named};
-+use council::cards::Starts;
++use council::cards::{mask, Starts};
++use council::dice::Dice;
 +use council::dice::mix as shake;
 +use council::fixed::{spot, turned};
 +use council::reading::Reading;
@@ -42,7 +43,7 @@ index 000000000..8367d85a0
 +use lbr::{ActionProbs, PublicState};
 +use lbr6::agent::{strategy_agent, Lbr6Setup};
 +use lbr6::player::{Lbr6, Shared};
-+use nlhe::{Action, Config, State, Street};
++use nlhe::{Action, Config, EvalRanker, State, Street};
 +
 +#[path = "players/attackers.rs"]
 +mod attackers;
@@ -107,6 +108,13 @@ index 000000000..8367d85a0
 +    Us,
 +    Quiet,
 +    Mask,
++    /// In costume: he plays our file (or the one of `--his`), and strikes only in hands in which the told door is open to him, only while our chair is in, and only where that is worth so many blinds more
++    /// than the file's own move (the fourth word), `M` a bit off. While the notes aren't sure enough of him he acts as [`Door::Bits`].
++    Cloak,
++    /// The file and nothing else, without a sum of what it gives up: quick.
++    Strong,
++    /// Nothing is booked, and every move of his is written down with what he thinks it is worth.
++    Plain,
 +    /// `M` is what one more bit costs him that no weak kind explains ([`Notes::unfit`]), and below the gate's line he is glad of every step towards it.
 +    Bits,
 +}
@@ -114,13 +122,22 @@ index 000000000..8367d85a0
 +impl Door {
 +    /// He weighs what our notes will say.
 +    fn weighs(self) -> bool {
-+        matches!(self, Door::Quiet | Door::Bits)
++        matches!(self, Door::Quiet | Door::Bits | Door::Cloak)
 +    }
 +}
 +
 +/// The least over the kinds.
 +fn unfit(notes: &Notes) -> f64 {
 +    notes.unfit().iter().copied().reduce(f64::min).unwrap_or(0.0)
++}
++
++/// What somebody in costume does in a hand.
++#[derive(Clone, Copy, PartialEq)]
++enum Mode {
++    /// The notes must get surer of him first.
++    Lure,
++    Strike,
++    Rest,
 +}
 +
 +/// By decision, if they are asked for: session, hand, street, open, ours is gone, how many are still in beside him, pot, to call, lambda, and each move with its worth in blinds and the notes after it; the one made first.
@@ -140,12 +157,66 @@ index 000000000..8367d85a0
 +    plan: Option<Arc<Vec<Vec<f64>>>>,
 +    hands: u32,
 +    open: bool,
++    /// He plays against what it does when it is open.
++    reads: bool,
 +    /// Hands since he last read how it plays when it is open.
 +    age: u32,
 +}
 +
 +/// Below the gate's line a step towards it is worth so many blinds to him.
 +const LURE: f64 = 0.1;
++/// In costume he limps until he is so far above the gate's line.
++const LURED: f64 = 4.0;
++/// What he knew when a hand started, so that it can be played on again as he played it ([`price`]).
++#[derive(Clone)]
++struct Then {
++    opponents: Vec<Shared>,
++    price: f64,
++    notes: Notes,
++    mode: Mode,
++}
++type Thens = Arc<Mutex<HashMap<(u64, u32), Then>>>;
++
++/// A council's move at `s` against our file's: what they win him and our chair, in blinds, each over `n` play-outs with everybody's own cards and the run-outs drawn anew. After it our chair plays the
++/// file, so that the sum over all changed moves of a hand is what they win him more than our file would have, his own play held as it was.
++fn price(s: &State, moves: [Action; 2], n: u64, seeds: u64, file: &Council, others: &mut [Box<dyn Player>], him: usize, him_again: &dyn Fn() -> Box<dyn Player>, ids: &[u32]) -> [f64; 2] {
++    let us = s.current_player().expect("our turn");
++    let (mut probs, bb, mut won) = (ActionProbs::new(), s.big_blind() as f64, [0.0; 2]);
++    for k in 0..n {
++        let seed = mix(seeds, k);
++        let mut dice = Dice::new(seed);
++        let mut deal = *s.deal();
++        let mut used = deal.hole.iter().fold(mask(s.board()), |m, h| m | mask(h));
++        deal.board[s.board().len()..].iter_mut().for_each(|c| *c = dice.card(&mut used));
++        let dealt = s.with_deal(deal).expect("different cards");
++        for (which, action) in moves.into_iter().enumerate() {
++            let (mut at, mut his) = (dealt.clone(), None);
++            at.apply(action).expect("a legal move");
++            while let Some(p) = at.current_player() {
++                let view = View::new(&at, p, mix(seed, 7 + p as u64)).with_ids(ids);
++                let action = if p == us {
++                    file.home(&view, &at, &mut probs)
++                } else if p == him {
++                    let his = his.get_or_insert_with(|| {
++                        let mut his = him_again();
++                        his.begin_hand(&view);
++                        his
++                    });
++                    his.act(&view)
++                } else {
++                    others[ids[p] as usize - 1].act(&view)
++                };
++                at.apply(action).expect("a legal move");
++            }
++            let chips = at.payouts(&EvalRanker).expect("the hand is over");
++            let sign = if which == 0 { 1.0 } else { -1.0 } / bb / n as f64;
++            won[0] += sign * chips[him] as f64;
++            won[1] += sign * chips[us] as f64;
++        }
++    }
++    won
++}
++
 +/// He reads an open council's play anew after so many hands.
 +const LOOKS: u32 = 10;
 +
@@ -175,6 +246,14 @@ index 000000000..8367d85a0
 +    line: Option<(f64, f64)>,
 +    price: f64,
 +    moves: Moves,
++    /// Only if our moves are priced: what he knew at the start of each hand, and, for a hand that is played on again, the notes as they were.
++    thens: Option<Thens>,
++    again: Option<Notes>,
++    mode: Mode,
++    /// In costume: how many blinds more a strike must be worth.
++    least: f64,
++    /// The file that he plays where he doesn't strike.
++    suit: Shared,
 +}
 +
 +impl Filler {
@@ -193,8 +272,9 @@ index 000000000..8367d85a0
 +        let bits = known[0].and_then(Notes::surprised).map_or(String::new(), of);
 +        live.stood.lock().expect("no thread has died").insert((self.session, self.hand), (open, account, used, live.council.sureness(known[0]), format!("{kinds},{bits},{floored}")));
 +        live.age += 1;
-+        if open != live.open || open && live.age > LOOKS {
-+            let plays = if open {
++        let reads = open && live.council.makes_moves(); // one that never acts plays as our file
++        if reads != live.reads || reads && live.age > LOOKS {
++            let plays = if reads {
 +                let mut all: Vec<Option<Notes>> = vec![None; 6];
 +                notes.into_iter().flatten().for_each(|(&about, x)| all[about as usize] = Some(x.clone()));
 +                Arc::new(Readable::new(Arc::clone(&live.council), Some(Frozen { place: self.place, notes: all }))) as Shared
@@ -202,8 +282,14 @@ index 000000000..8367d85a0
 +                Arc::clone(self.setup.play.as_ref().expect("our file"))
 +            };
 +            self.setup.opponents[self.place - 1] = plays;
-+            (live.open, live.age) = (open, 0);
++            (live.reads, live.age) = (reads, 0);
 +        }
++        live.open = open;
++        let gate = live.council.sureness(known[0]) - 2.94 - live.council.rise() * self.hand as f64;
++        let under = self.line.is_none_or(|(free, rate)| known[0].map_or(0.0, unfit) <= free + rate * self.hand as f64);
++        // He limps until the notes are sure enough and a little more, and again when that little is gone.
++        let lures = gate < if self.mode == Mode::Lure { LURED } else { 1.0 };
++        self.mode = if lures { Mode::Lure } else if open && under { Mode::Strike } else { Mode::Rest };
 +        self.price = self.worth;
 +        if let (true, Some((free, rate)), Some(notes)) = (self.ride > 0.0, self.line, known[0]) {
 +            self.price = self.worth * 2f64.powf(-(free + rate * self.hand as f64 - unfit(notes)) / self.ride);
@@ -219,7 +305,23 @@ index 000000000..8367d85a0
 +    }
 +}
 +
++/// A raise is worth what the option nearest to it is.
++fn nearest(s: &State, action: Action, options: &[(Action, f64)]) -> Option<usize> {
++    let to = |x: Action| if let Action::RaiseTo(to) = x { to as f64 } else { s.max_bet() as f64 };
++    let same = |k: &usize| matches!(options[*k].0, Action::RaiseTo(_)) == matches!(action, Action::RaiseTo(_)) && (options[*k].0 == Action::Fold) == (action == Action::Fold);
++    let far = |k: usize| (to(options[k].0) / to(action)).ln().abs();
++    (0..options.len()).filter(same).min_by(|&a, &b| far(a).total_cmp(&far(b)))
++}
++
 +impl Filler {
++    /// What the file plays.
++    fn files(&self, view: &View<'_>, s: &State) -> Action {
++        let mut probs = ActionProbs::new();
++        self.suit.action_probs(&PublicState::new(s), view.hole(), &mut probs);
++        let weights: Vec<f64> = probs.as_slice().iter().map(|x| x.1.max(0.0)).collect();
++        probs.as_slice()[view.pick(&weights)].0
++    }
++
 +    /// His move if what counts is how sure our notes get of him. `options`: chips by move, folding is 0.
 +    fn quietly(&mut self, view: &View<'_>, s: &State, mut options: Vec<(Action, f64)>, gone: bool) -> Action {
 +        let (me, bb) = (view.seat(), s.big_blind() as f64);
@@ -235,19 +337,13 @@ index 000000000..8367d85a0
 +        }
 +        let free = options.iter().map(|x| x.1).fold(f64::NEG_INFINITY, f64::max) / bb;
 +        let (action, value) = if self.door == Door::Mask {
-+            let mut probs = ActionProbs::new();
-+            self.setup.play.as_ref().expect("our file").action_probs(&PublicState::new(s), view.hole(), &mut probs);
-+            let weights: Vec<f64> = probs.as_slice().iter().map(|x| x.1.max(0.0)).collect();
-+            let action = probs.as_slice()[view.pick(&weights)].0;
-+            // A raise is worth what the option nearest to it is.
-+            let to = |x: Action| if let Action::RaiseTo(to) = x { to as f64 } else { s.max_bet() as f64 };
-+            let same = |x: &&(Action, f64)| matches!(x.0, Action::RaiseTo(_)) == matches!(action, Action::RaiseTo(_)) && (x.0 == Action::Fold) == (action == Action::Fold);
-+            let near = options.iter().filter(same).min_by(|a, b| (to(a.0) / to(action)).ln().abs().total_cmp(&(to(b.0) / to(action)).ln().abs()));
-+            (action, near.map_or(free, |x| x.1 / bb))
++            let action = self.files(view, s);
++            (action, nearest(s, action, &options).map_or(free, |k| options[k].1 / bb))
 +        } else {
 +            let live = self.live.as_ref().expect("quiet: with --council");
 +            let council = &live.council;
-+            let notes = live.told.lock().expect("no thread has died").get(&self.session).and_then(|x| x.get(&0).cloned()).unwrap_or_else(|| Notes::new(council.library()));
++            let told = || live.told.lock().expect("no thread has died").get(&self.session).and_then(|x| x.get(&0).cloned()).unwrap_or_else(|| Notes::new(council.library()));
++            let notes = self.again.clone().unwrap_or_else(told);
 +            self.reading.follow(s, usize::MAX, council.file());
 +            let street = view.street().index();
 +            let surer = |action: Action| {
@@ -257,9 +353,9 @@ index 000000000..8367d85a0
 +                reading.follow(&after, usize::MAX, council.file());
 +                let hands = self.hand as f64;
 +                let sure = |up: bool| {
-+                    if self.door == Door::Bits {
++                    if matches!(self.door, Door::Bits | Door::Cloak) {
 +                        let after = council.after(&notes, &reading, s, me, up);
-+                        let short = (council.sureness(Some(&after)) - 2.94 - 0.04 * (hands + 1.0) - 1.0).min(0.0);
++                        let short = (council.sureness(Some(&after)) - 2.94 - council.rise() * (hands + 1.0) - 1.0).min(0.0);
 +                        return unfit(&after) - if self.price > 0.0 { LURE * short / self.price } else { 0.0 };
 +                    }
 +                    let mut notes = notes.clone();
@@ -269,10 +365,18 @@ index 000000000..8367d85a0
 +                let shown = if action == Action::Fold { 0.0 } else { SHOWN[street][matches!(action, Action::RaiseTo(_)) as usize] };
 +                (1.0 - shown) * sure(false) + if shown > 0.0 { shown * sure(true) } else { 0.0 }
 +            };
-+            let after: Vec<f64> = options.iter().map(|x| if self.price > 0.0 || self.door == Door::Bits { surer(x.0) } else { 0.0 }).collect();
++            let after: Vec<f64> = options.iter().map(|x| if self.price > 0.0 || matches!(self.door, Door::Bits | Door::Cloak) && self.again.is_none() { surer(x.0) } else { 0.0 }).collect();
 +            let scores: Vec<f64> = options.iter().zip(&after).map(|(x, after)| x.1 / bb - self.price * after).collect();
 +            let k = (0..options.len()).rev().max_by(|&a, &b| scores[a].total_cmp(&scores[b])).expect("a move"); // the first of the best
-+            if self.door == Door::Bits {
++            if self.door == Door::Cloak && self.mode == Mode::Strike {
++                let file = self.files(view, s);
++                let its = nearest(s, file, &options);
++                if its.is_none_or(|its| its == k || scores[k] - scores[its] < self.least) {
++                    self.cost += free - its.map_or(free, |its| options[its].1 / bb);
++                    return file;
++                }
++            }
++            if matches!(self.door, Door::Bits | Door::Cloak) && self.again.is_none() {
 +                let word = |k: usize| {
 +                    let what = match options[k].0 {
 +                        Action::Fold => "f".into(),
@@ -300,15 +404,21 @@ index 000000000..8367d85a0
 +        (self.session, self.hand) = (session, 0);
 +        if let Some(live) = &mut self.live {
 +            live.told.lock().expect("no thread has died").remove(&session);
-+            (live.open, live.age) = (false, 0);
++            (live.open, live.reads, live.age) = (false, false, 0);
 +            self.setup.opponents[self.place - 1] = Arc::clone(self.setup.play.as_ref().expect("our file"));
 +        }
 +    }
 +
 +    fn begin_hand(&mut self, view: &View<'_>) {
 +        assert_eq!(view.player_id((view.seat() + self.place) % 6), Some(self.place as u32), "everybody sits in order");
-+        self.look();
++        if self.again.is_none() {
++            self.look();
++        }
 +        (self.reading, self.late) = (Reading::default(), 0.0);
++        if let (Some(thens), Some(live), None) = (&self.thens, &self.live, &self.again) {
++            let notes = live.told.lock().expect("no thread has died").get(&self.session).and_then(|x| x.get(&0).cloned()).unwrap_or_else(|| Notes::new(live.council.library()));
++            thens.lock().expect("no thread has died").insert((self.session, self.hand), Then { opponents: self.setup.opponents.clone(), price: self.price, notes, mode: self.mode });
++        }
 +        let strategies = self.setup.strategies(view.seat(), view.num_players());
 +        let core = Lbr6::new(Arc::clone(&self.setup.config), strategies, view.seat(), view.hole(), view.seed());
 +        (self.core, self.seen, self.pending, self.cost) = (Some(core), 0, 0.0, 0.0);
@@ -317,6 +427,13 @@ index 000000000..8367d85a0
 +    fn act(&mut self, view: &View<'_>) -> Action {
 +        let state = visible_state(view);
 +        let me = view.seat();
++        let alone = (0..6).all(|p| p == me || state.is_folded(p) != (p == (me + self.place) % 6));
++        if self.door == Door::Cloak && self.mode == Mode::Lure && view.street() == Street::Preflop && state.max_bet() <= state.big_blind() && view.legal().call.is_some() {
++            return Action::Call;
++        }
++        if self.door == Door::Strong || self.door == Door::Cloak && !(self.mode == Mode::Strike && alone) {
++            return self.files(view, &state);
++        }
 +        let core = self.core.as_mut().expect("started");
 +        let mut replay = State::new(&view.config(), *state.deal()).expect("a valid deal");
 +        for (i, m) in view.history().iter().enumerate() {
@@ -354,6 +471,16 @@ index 000000000..8367d85a0
 +        }
 +        self.pending += best.2;
 +        self.cost += free - best.3;
++        if self.door == Door::Plain {
++            let live_ones = (0..6).filter(|&p| p != me && !state.is_folded(p)).count();
++            let what = match best.1 {
++                Action::Fold => "f".into(),
++                Action::RaiseTo(to) => format!("r{}", to as f64 / bb),
++                _ => "c".into(),
++            };
++            let line = format!("{street},0,{},{live_ones},{},{},0,0,{what}:{:.3}:0", gone as u8, state.pot() as f64 / bb, (state.max_bet() - state.bets()[me]) as f64 / bb, best.3);
++            self.moves.lock().expect("no thread has died").push((self.session, self.hand, line));
++        }
 +        best.1
 +    }
 +
@@ -395,13 +522,16 @@ index 000000000..8367d85a0
 +        heard("council", Arc::clone(council), Some(hear))
 +    });
 +    let line = args.get("line").map(|x| x.split_once(':').and_then(|(a, b)| Some((a.parse::<f64>().ok()?, b.parse::<f64>().ok()?))).expect("--line FREE:RATE"));
++    let pricing = number("price", "0");
 +    let plan = args.get("plan").map(|path| {
 +        let text = std::fs::read_to_string(path).expect("--plan");
 +        Arc::new(text.lines().map(|x| x.split_whitespace().map(|x| x.parse::<f64>().expect("numbers")).collect()).collect::<Vec<Vec<f64>>>())
 +    });
 +    let mut table: Vec<Agent> = strangers.iter().map(|x| strategy_agent("stranger", Arc::clone(x))).collect();
 +    table.insert(place - 1, at_table);
-+    let mut opponents = strangers;
++    let at_table_all = table.clone();
++    // `--unknown 1`: he knows our file alone and takes everybody else for it, too.
++    let mut opponents = if number("unknown", "0") == 1 { vec![shared(&taken_for); 4] } else { strangers };
 +    opponents.insert(place - 1, shared(&taken_for));
 +    let config = SessionConfig { hands: number("hands", "300") as u32, threads: number("threads", "4") as usize, first: number("first", "0"), ..SessionConfig::new(seed, number("sessions", "20")) };
 +    let bb = config.big_blind as f64;
@@ -416,7 +546,10 @@ index 000000000..8367d85a0
 +            "quiet" => Door::Quiet,
 +            "mask" => Door::Mask,
 +            "bits" => Door::Bits,
-+            x => panic!("--who: shut, open, us, quiet, bits or mask, not {x}"),
++            "plain" => Door::Plain,
++            "cloak" => Door::Cloak,
++            "strong" => Door::Strong,
++            x => panic!("--who: shut, open, us, quiet, bits, cloak, plain, strong or mask, not {x}"),
 +        };
 +        assert_ne!(parts[1], "wide-h", "nobody plays that one");
 +        let setup = Lbr6Setup::new(attackers::attacker(parts[1]).expect("--who: a setting"), opponents.clone(), Some(shared(&taken_for)));
@@ -424,24 +557,56 @@ index 000000000..8367d85a0
 +        let (his_salt, kept) = (args.get("guess").map_or(salt, |x| x.parse().expect("--guess: a number")), Arc::clone(&costs));
 +        assert!(parts[2] != "plan" || council.is_some() && plan.is_some(), "--who: a plan needs --council and --plan");
 +        stood.lock().expect("no thread has died").clear();
-+        let live = council.as_ref().map(|x| Live { council: Arc::clone(x), told: Arc::clone(&told), stood: Arc::clone(&stood), plan: plan.clone().filter(|_| parts[2] == "plan"), hands: config.hands, open: false, age: 0 });
++        let live = council.as_ref().map(|x| Live { council: Arc::clone(x), told: Arc::clone(&told), stood: Arc::clone(&stood), plan: plan.clone().filter(|_| parts[2] == "plan"), hands: config.hands, open: false, reads: false, age: 0 });
++        let least = if door == Door::Cloak { parts.get(3).map_or(0.0, |x| x.parse::<f64>().expect("--who cloak:SETTING:M[:blinds]")) } else { 0.0 };
 +        let ride = if door == Door::Bits { parts.get(3).map_or(0.0, |x| x.parse::<f64>().expect("--who bits:SETTING:M[:ride]")) } else { 0.0 };
 +        let moves = Moves::default();
 +        let his = Arc::clone(&moves);
++        let thens = Thens::default();
++        let to_thens = (pricing > 0).then(|| Arc::clone(&thens));
++        let suit = args.get("suit").map_or_else(|| shared(&taken_for), |x| shared(&plain(x)));
++        let again_suit = Arc::clone(&suit);
++        let (again_setup, again_file, again_live) = (setup.clone(), Arc::clone(&file), live.clone());
 +        let him = Agent::new(who, move || {
-+            Box::new(Filler { setup: setup.clone(), file: Arc::clone(&file), salt: his_salt, worth, door, place, floor, core: None, seen: 0, pending: 0.0, cost: 0.0, costs: Arc::clone(&kept), session: 0, hand: 0, live: live.clone(), reading: Reading::default(), late: 0.0, ride, line, price: worth, moves: Arc::clone(&his) })
++            Box::new(Filler { setup: setup.clone(), file: Arc::clone(&file), salt: his_salt, worth, door, place, floor, core: None, seen: 0, pending: 0.0, cost: 0.0, costs: Arc::clone(&kept), session: 0, hand: 0, live: live.clone(), reading: Reading::default(), late: 0.0, ride, line, price: worth, moves: Arc::clone(&his), thens: to_thens.clone(), again: None, mode: Mode::Lure, least, suit: Arc::clone(&suit) })
 +        });
 +        let rows: Mutex<Vec<(u64, u64, String, [f64; 5])>> = Mutex::default();
 +        let seen = |x: SessionSeen<'_>| {
 +            let chair = |id: u32| x.ids.iter().position(|&y| y == id).expect("everybody sits somewhere");
 +            let (us, theirs, end) = (chair(0), chair(place as u32), &x.hand.state);
 +            let shown = !end.is_folded(us) && (0..6).any(|p| p != us && !end.is_folded(p));
-+            let [after, first, later] = if shown && !door.weighs() && door != Door::Mask { paid(end, us, theirs, ours.file(), salt) } else { [0.0; 3] };
++            let [after, first, later] = if shown && !door.weighs() && !matches!(door, Door::Mask | Door::Plain | Door::Strong) { paid(end, us, theirs, ours.file(), salt) } else { [0.0; 3] };
 +            let all = after + first + later;
 +            let cost = costs.lock().expect("no thread has died").get(&(x.session, x.number as u32)).copied().unwrap_or((f64::NAN, f64::NAN));
 +            let (cost, late) = cost;
 +            let next = x.hand.payouts[theirs] as f64 / bb;
 +            let more = stood.lock().expect("no thread has died").get(&(x.session, x.number as u32)).map_or(String::new(), |y| format!(",{},{:.3},{:.3},{:.4},{late:.3},{},{}", y.0 as u8, y.1, y.2, y.3, y.4, changed(end, us, theirs, x.seeds[theirs], &ours)));
++            let then = thens.lock().expect("no thread has died").remove(&(x.session, x.number as u32));
++            let more = if let (true, Some(then)) = (council.is_some() && pricing > 0, then) {
++                let him_again = || {
++                    let mut setup = again_setup.clone();
++                    setup.opponents = then.opponents.clone();
++                    let live = again_live.clone();
++                    Box::new(Filler { setup, file: Arc::clone(&again_file), salt: his_salt, worth: then.price, door, place, floor, core: None, seen: 0, pending: 0.0, cost: 0.0, costs: Arc::default(), session: x.session, hand: x.number as u32, live, reading: Reading::default(), late: 0.0, ride: 0.0, line, price: then.price, moves: Moves::default(), thens: None, again: Some(then.notes.clone()), mode: then.mode, least, suit: Arc::clone(&again_suit) }) as Box<dyn Player>
++                };
++                let mut others: Option<Vec<Box<dyn Player>>> = None;
++                let (mut all, mut each, mut probs) = ([0.0; 2], vec![], ActionProbs::new());
++                let table = Config::new(end.starting_stacks(), end.small_blind(), end.big_blind(), end.ante(), end.button());
++                let mut at = State::new(&table.expect("a hand that was played"), *end.deal()).expect("the same cards");
++                for (k, m) in end.history().iter().enumerate() {
++                    if m.seat as usize == theirs {
++                        let home = ours.home(&View::new(&at, theirs, x.seeds[theirs]), &at, &mut probs);
++                        if home != m.action {
++                            let others = others.get_or_insert_with(|| at_table_all.iter().map(Agent::player).collect());
++                            let won = price(&at, [m.action, home], pricing, mix(mix(x.seeds[theirs], 60), k as u64), &ours, others, us, &him_again, x.ids);
++                            all = [all[0] + won[0], all[1] + won[1]];
++                            each.push(format!("{:.3}", won[0]));
++                        }
++                    }
++                    at.apply(m.action).expect("a legal move");
++                }
++                format!("{more},{:.4},{:.4},{}", all[0], all[1], each.join(";"))
++            } else { more };
 +            let line = format!("{},{},{},{:.3},{},{all:.4},{after:.4},{first:.4},{later:.4},{cost:.3},{},{next:.2}{more}\n", x.session, x.number, (us + 6 - end.button()) % 6, x.won / bb, shown as u8, !end.is_folded(theirs) as u8);
 +            rows.lock().expect("no thread has died").push((x.session, x.number, line, [x.won / bb, all, after, cost, next]));
 +        };
@@ -450,7 +615,7 @@ index 000000000..8367d85a0
 +        let mut rows = rows.into_inner().expect("no thread has died");
 +        rows.sort_by_key(|x| (x.0, x.1));
 +        let text: String = rows.iter().map(|x| x.2.as_str()).collect();
-+        std::fs::write(format!("{}/{}.csv", get("to", "."), who.replace(':', "_")), format!("session,hand,seat,won,shown,all,after,first,later,cost,met,next{}\n{text}", if council.is_some() { ",open,account,used,sure,late,kinds,bits,floored,changed" } else { "" })).expect("the hands are written");
++        std::fs::write(format!("{}/{}.csv", get("to", "."), who.replace(':', "_")), format!("session,hand,seat,won,shown,all,after,first,later,cost,met,next{}\n{text}", if council.is_some() { if pricing > 0 { ",open,account,used,sure,late,kinds,bits,floored,changed,his,our,each" } else { ",open,account,used,sure,late,kinds,bits,floored,changed" } } else { "" })).expect("the hands are written");
 +        let mut moves = std::mem::take(&mut *moves.lock().expect("no thread has died"));
 +        if !moves.is_empty() {
 +            moves.sort_by_key(|x| (x.0, x.1));
@@ -523,7 +688,7 @@ index caa662459..ca089aca7 100644
  
  pub fn ours(seed: u64) -> bool {
 diff --git a/engine/crates/council/src/agent.rs b/engine/crates/council/src/agent.rs
-index d8fc969cb..e42d1eafc 100644
+index d8fc969cb..28d747de2 100644
 --- a/engine/crates/council/src/agent.rs
 +++ b/engine/crates/council/src/agent.rs
 @@ -269,6 +269,8 @@ pub struct Trial {
@@ -581,7 +746,15 @@ index d8fc969cb..e42d1eafc 100644
      }
  
      /// Whether by the accounts one of the doors may be open at `s`. Without a clean purse the second asks for more than the first of every account.
-@@ -1176,6 +1180,18 @@ impl Council {
+@@ -1172,10 +1176,26 @@ impl Council {
+     }
+ 
+     /// Whether it writes down every candidate ([`Trial::log`]).
++    pub fn makes_moves(&self) -> bool {
++        self.trial.moves
++    }
++
+     pub fn logs(&self) -> bool {
          self.trial.log
      }
  
@@ -600,7 +773,7 @@ index d8fc969cb..e42d1eafc 100644
      /// Whether the notes say how surprised each kind was by a player ([`crate::surprise`]).
      fn asks_surprise(&self) -> bool {
          self.trial.log
-@@ -1301,6 +1317,9 @@ impl Council {
+@@ -1301,6 +1321,9 @@ impl Council {
          if door.upper.is_some_and(|x| self.sureness(Some(notes)) > x.at(notes.hands)) {
              return f64::NEG_INFINITY;
          }
@@ -610,7 +783,7 @@ index d8fc969cb..e42d1eafc 100644
          if door.clean.is_some() { notes.clean } else { self.left(notes, many) }
      }
  
-@@ -1813,7 +1832,7 @@ pub struct Named<'a> {
+@@ -1813,7 +1836,7 @@ pub struct Named<'a> {
  }
  
  /// The words of a [`Trial`] that an agent's name may hold, and `stranger`, which names files and is read before them. The exam's kit reads this list.
@@ -619,7 +792,7 @@ index d8fc969cb..e42d1eafc 100644
  
  impl<'a> Named<'a> {
      /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
-@@ -1992,7 +2011,7 @@ impl<'a> Named<'a> {
+@@ -1992,7 +2015,7 @@ impl<'a> Named<'a> {
          if named.trial.clean.is_some() && !(named.trial.door.is_some() && named.trial.now) {
              return Err("clean= is the purse of a told council's own door beside another one: give it shared=off, door=X and counts=now".into());
          }
