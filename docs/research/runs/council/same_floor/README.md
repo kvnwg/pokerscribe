@@ -137,6 +137,8 @@ The next exam's bot is told that it sits alone and has a steeper line, 2.94 + 0.
 3. At the door's line of 0.02 the new floors are open against weak ones no less often than B's, 0.5 points allowed, and at none of the five more than 2 points less.
 4. Copies no more often than with today's flat line.
 
+The reader is `floors.py ROWS second`, written at 13:48 UTC before a row of this evening was read, and tried on the rows of the evening before (without the outside bot; it gives the 0.63 times and +1.5 points above). One run, with all three strangers.
+
 **The chance to pass** if the figures above are the truth: the first ratio has an error of about 0.06 with 48 sessions, so about 0.04 with 96, and 0.75 lies almost three of them above 0.63. The outside bot is unknown. About 45 minutes on one machine and 15 on the one with the outside bot.
 
 **The outside bot's table, for a machine that has him** (96 sessions, 4 cores, about 15 minutes, $0). From this branch, whose engine has the word:

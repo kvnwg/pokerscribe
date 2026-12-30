@@ -1,4 +1,5 @@
-"""floors.py ROWS WHICH: README.md's rule on the evenings of track.sh. floors.py ROWS counted FORM KIND LINE: one form with its line, once."""
+"""floors.py ROWS WHICH: README.md's rule on the evenings of track.sh. floors.py ROWS counted FORM KIND LINE: one form with its line, once.
+floors.py ROWS second: the plan beside the next form, its first half, with all three strangers (`try-second` as WHICH: the same code on the rows of `counted`, without the outside bot)."""
 import csv, math, os, sys
 import numpy as np
 KINDS, STRONG, GATE = ("folk", "formula", "amateur", "learned", "gut"), ("strong-second", "strong-small"), math.log(19)
@@ -54,8 +55,31 @@ def table(G, form, kind, line):
     s, w = [of(t) for t in STRONG], [of(t) for t in KINDS]
     return f"second {s[0]:5.2f} small {s[1]:5.2f} mean {np.mean(s):5.2f} | weak {np.mean(w):5.1f} (" + ", ".join(f"{k} {x:.0f}" for k, x in zip(KINDS, w)) + f") | copies {of('copies'):.3f}"
 
+def first_half(folder, which):
+    """README.md, "First half: the notes": today's floors and the new ones on the same hands, at the next form's lines, 0.04 of its own and 0.02 at the door."""
+    old, new, own, door = "off:1e-3", "on:1e-5", 0.04, 0.02
+    strong = STRONG + (("strong-out",) if which == "second" else ()); which = "counted" if which == "try-second" else which
+    G = {t: load(os.path.join(folder, f"{which}-{t}.csv"), "1" if t in KINDS else "0") for t in strong + ("copies",) + KINDS}
+    print(f"{which}: players {dict((t, len(G[t][0])) for t in G)}. Open hands of 100, hands 2 to 300.")
+    of = lambda t, form, line, c=None: 100 * Look(G, (t,), form, "rise", c).share(line)
+    for name, form, line in (("B, today's floors 0.02", old, door), ("today's floors 0.04", old, own), ("new floors 0.04", new, own), ("new floors 0.02 (door)", new, door)):
+        print(f"{name:23}", ", ".join(f"{t} {of(t, form, line):.2f}" for t in G))
+    def figures(c=None):
+        s, w = [np.array([[of(t, form, line, c) for form, line in ((old, own), (new, own), (old, door), (new, door))] for t in names]) for names in (strong, KINDS)]
+        return s[:, 1].mean() / max(s[:, 0].mean(), 1e-9), (w[:, 1] - w[:, 0]).mean(), (w[:, 3] - w[:, 2]).mean(), s[:, 1] - s[:, 0], w[:, 1] - w[:, 0], w[:, 3] - w[:, 2]
+    rng = np.random.default_rng(3); times, weak, at_door, by_s, by_w, by_d = figures()
+    lo, hi = np.percentile([figures(draw(G, rng))[:3] for _ in range(1000)], [2.5, 97.5], axis=0); worst = lambda names, x: ", ".join(f"{t} {y:+.2f}" for t, y in zip(names, x))
+    copies = of("copies", new, own), 100 * Look(G, ("copies",), old, "flat").share(0.0)
+    rules = [(times <= 0.75 and hi[0] < 1 and (by_s <= 0).all(), f"strangers {times:.2f} times as often ({lo[0]:.2f} to {hi[0]:.2f}; at most 0.75, and the upper end below 1); at none more: {worst(strong, by_s)}"),
+             (weak >= -0.5 and (by_w >= -2).all(), f"weak ones {weak:+.2f} points ({lo[1]:+.2f} to {hi[1]:+.2f}; at least -0.5); at none below -2: {worst(KINDS, by_w)}"),
+             (at_door >= -0.5 and (by_d >= -2).all(), f"at the door's line {at_door:+.2f} points ({lo[2]:+.2f} to {hi[2]:+.2f}; at least -0.5); at none below -2: {worst(KINDS, by_d)}"),
+             (copies[0] <= copies[1], f"copies {copies[0]:.3f}, with today's flat line {copies[1]:.3f}")]
+    for i, (ok, words) in enumerate(rules, 1): print(f"{i}. {'holds' if ok else 'FAILS'}: {words}")
+    print("THE FIRST HALF:", "PASSED" if all(ok for ok, _ in rules) else "NOT PASSED")
+
 def main():
     folder, which = sys.argv[1:3]; path = lambda t: os.path.join(folder, f"{which}-{t}.csv")
+    if which in ("second", "try-second"): return first_half(folder, which)
     G = {t: load(path(t), "0") for t in STRONG + ("copies",)} | {t: load(path(t), "1") for t in KINDS}
     print(f"{which}: players {dict((t, len(G[t][0])) for t in G)}. Open hands of 100, hands 2 to 300.")
     print("today, flat line      ", table(G, "off:1e-3", "flat", 0.0)); print("today, rise 0.02 (B)  ", table(G, "off:1e-3", "rise", 0.02))
