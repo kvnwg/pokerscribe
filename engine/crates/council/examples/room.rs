@@ -30,7 +30,9 @@
 //!   (`players/words.rs`), `see=fine` with the price of a bet told more finely, and `see=mean` has one such table for all five: the mean of the 200 others.
 //!   `see=remembered&evenings=N&lean=X` has one such table for the crowd too, but learned only from what our chair could see on N evenings at other tables of theirs, on top of the
 //!   mean of our own learned types, which is `see=ours`. With `types=K` it sorts the people it watched into K types, a table each, and finds out who fits which.
-//!   Hands are read, moves are played out and one is chosen as in the council, by `margin=`, `deals=` and `hedge=`. **These are
+//!   Hands are read, moves are played out and one is chosen as in the council, by `margin=`, `deals=` and `hedge=`.
+//!   `later=N` (only with `see=truth&margin=0&hedge=0`) plans ahead: in the play-outs it chooses each later move of ours the same way, by N deals each
+//!   (`council::planning`, `docs/research/runs/council/rest/PLANNING.md`), instead of going on by the best of four simple plans. **These are
 //!   measuring tools. They aren't bots, they have no name outside this program, and they may never sit an exam.**
 //!
 //! `--table G`, `T`, `D` or `R` seats our own practice players (`council::practice`), on whom a council's numbers may be learned.
@@ -359,6 +361,8 @@ struct Seer {
     known: Known,
     weighing: Weighing,
     by_file: ByFile,
+    /// So many deals for each of its later decisions, if it plans ahead (`later=`, [`council::planning`]). 0: it goes on by a few simple plans.
+    later: f64,
 }
 
 /// What of the truth a seer knows (`see=`).
@@ -551,6 +555,13 @@ impl Player for SeerSeated {
             let asked = [Asked { hand, homes: vec![home] }];
             let clock = Clock::default();
             let seed = council::dice::mix(SALT, spot(&s));
+            if seer.later > 0.0 {
+                let them = std::array::from_fn(|k| still_in(k).then(|| (id(k) as usize, &self.five[id(k) as usize - 1])));
+                let inside = Weighing { deals: seer.later / 96.0, ..seer.weighing };
+                let action = council::planning::Planner::new(hand, them, followed.moods, seer.plain.file(), inside, seed).act(&s, home, &mut followed);
+                self.followed = followed;
+                return action;
+            }
             let answers = judge_by(&s, &others, &[0], &asked, &mut followed, seer.plain.file(), &Weighing { by_file: seer.by_file.at(&s), ..seer.weighing }, seed, &clock);
             answers[0][0]
         };
@@ -789,7 +800,7 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
     let word = |key: &str| rest.split('&').find_map(|x| x.strip_prefix(key));
     let number = |key: &str, usual: f64| word(key).map_or(usual, |x| x.parse().unwrap_or_else(|_| panic!("{key} a number")));
     let people = lent(word("net="), word("people=").map_or(people::PEOPLE, |x| x.parse().expect("people=: a number")));
-    let rest: Vec<&str> = rest.split('&').filter(|x| !["see=", "net=", "people=", "met=", "evenings=", "types=", "lean="].iter().any(|key| x.starts_with(key))).collect();
+    let rest: Vec<&str> = rest.split('&').filter(|x| !["see=", "net=", "people=", "met=", "evenings=", "types=", "lean=", "later="].iter().any(|key| x.starts_with(key))).collect();
     // The letter P only leads to people if somebody lends them or the council has its own, so the kinds are read here, and with them W's folder.
     let options = |text: &str| {
         let ours = |x: &str| x.starts_with("wrong=") || x.starts_with("kinds=") && x != "kinds=none";
@@ -850,7 +861,9 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
         }
         _ => Known::All,
     };
-    let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), known, weighing, by_file: trial.by_file });
+    let later = number("later=", 0.0);
+    assert!(later == 0.0 || see == "truth" && trial.margin == 0.0 && hedge == 0.0 && tables.beside.is_none(), "later= is for see=truth&margin=0&hedge=0 among five weak players");
+    let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), known, weighing, by_file: trial.by_file, later });
     let agent = Agent::new(words, move || {
         let seer = Arc::clone(&seer);
         Box::new(SeerSeated { seer, five: vec![], weak: [true; 5], notes: HashMap::new(), pasts: HashMap::new(), followed: Followed::default(), probs: ActionProbs::new() })
