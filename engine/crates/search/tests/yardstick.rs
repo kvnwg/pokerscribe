@@ -522,7 +522,7 @@ fn our_searcher_with_a_crowd() {
             None => over,
         }
     };
-    let (today, new, alone) = (bot(""), bot("&many=6/6"), Yardstick::new(Arc::clone(&file), Settings::parse("two=off&before=0&many=6/6/0&known=0.05").unwrap()));
+    let (today, new, alone) = (bot(""), Arc::new(bot("&many=6/6")), Yardstick::new(Arc::clone(&file), Settings::parse("two=off&before=0&many=6/6/0&known=0.05").unwrap()));
     // In another gear it is the searcher that the new words name, and where three or more are in the same one plays.
     let high = new.in_another_gear(&format!("over:{how}&many=6/6@x"), "blind=0.1&anchor=4&floor=0.0001").unwrap();
     let named = bot("").other(&Named::parse(&format!("{}&anchor=4&floor=0.0001@x", how.replace("blind=0.2", "blind=0.1"))).unwrap()).unwrap();
@@ -545,7 +545,7 @@ fn our_searcher_with_a_crowd() {
                 bot.action_probs(&public, hand, &mut p);
                 p
             };
-            let p = ask(&new);
+            let p = ask(&*new);
             if deal < 40 && (began > 2 || state.street() == Street::Preflop) {
                 assert_eq!(p, ask(&high));
             } else if deal < 40 && most <= 2 {

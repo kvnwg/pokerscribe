@@ -23,7 +23,11 @@ const IDS: [u32; 6] = [0, 1, 2, 3, 4, 5];
 /// Who stays in with most of what the small strategy folds.
 const LOOSE: usize = 1;
 const USUAL: &str = "over:streets=turn+river&iters=3/5&blind=0.2&known=0.01@toy";
-const WORDS: &str = "blind=0.05&anchor=4&floor=0.0001";
+/// The words of a high gear, and the whole name that has them: on every street, and on the river alone, where the two gears share what they solve before it.
+const GEARS: [(&str, &str); 2] = [
+    ("blind=0.05&anchor=4&floor=0.0001", "over:streets=turn+river&iters=3/5&blind=0.05&known=0.01&anchor=4&floor=0.0001@toy"),
+    ("blind-river=0.05&anchor=4&floor=0.0001", "over:streets=turn+river&iters=3/5&blind=0.2&blind-river=0.05&known=0.01&anchor=4&floor=0.0001@toy"),
+];
 
 fn council(words: &str) -> Arc<Council> {
     let file: Arc<dyn File> = Arc::new(toy::Toy);
@@ -39,12 +43,12 @@ fn over(name: &str) -> Over<dyn Strategy + Send + Sync> {
 }
 
 /// Who thinks how in the test: `sign` for two gears, and the usual searcher or the high one without any.
-fn bot(council: &Arc<Council>, usual: &Arc<Searcher>, sign: Option<Sign>, told: bool) -> Seated {
+fn bot(council: &Arc<Council>, usual: &Arc<Searcher>, sign: Option<Sign>, words: &str, told: bool) -> Seated {
     let both = match told {
         true => Both::telling(Arc::clone(council), Arc::clone(usual), Telling::parse("posterior@river").expect("how")),
         false => Both::new(Arc::clone(council), Arc::clone(usual) as _),
     };
-    let high = Arc::new(usual.in_another_gear(USUAL, WORDS).expect("words"));
+    let high = Arc::new(usual.in_another_gear(USUAL, words).expect("words"));
     let mut bot = Seated::new(Arc::new(both.expect("a fixed council").with_gears(sign.map(|sign| Gears { high, sign })).expect("it counts hands")));
     bot.begin_session(0);
     bot
@@ -53,15 +57,14 @@ fn bot(council: &Arc<Council>, usual: &Arc<Searcher>, sign: Option<Sign>, told: 
 #[test]
 fn each_gear_is_the_whole_bot_of_that_gear() {
     let council = council("pays=0.06&credit=60&copies=2&counts=now&asked=2&kinds=GT");
-    let high_name = "over:streets=turn+river&iters=3/5&blind=0.05&known=0.01&anchor=4&floor=0.0001@toy";
-    for told in [false, true] {
+    for (told, (words, high_name)) in [(false, GEARS[0]), (false, GEARS[1]), (true, GEARS[1])] {
         let usual = Arc::new(over(USUAL));
         let sign = Sign { most: 0.5, hands: 40 };
-        let mut low = bot(&council, &usual, None, told);
-        let mut high = bot(&council, &Arc::new(over(high_name)), None, told);
+        let mut low = bot(&council, &usual, None, words, told);
+        let mut high = bot(&council, &Arc::new(over(high_name)), None, words, told);
         // By the notes; never, for want of hands; never, because nobody is so much like us; and always, once there is a hand on the notes.
         let signs = [sign, Sign { most: 1e9, hands: 100_000 }, Sign { most: -1e9, hands: 1 }, Sign { most: 1e9, hands: 1 }];
-        let mut geared = signs.map(|sign| bot(&council, &usual, Some(sign), told));
+        let mut geared = signs.map(|sign| bot(&council, &usual, Some(sign), words, told));
         let (mut ups, mut downs, mut apart) = (0, 0, 0);
         for n in 0..240u64 {
             let table = Config::new(&[10_000; 6], 50, 100, 0, n as usize % 6).expect("a table");
@@ -105,7 +108,7 @@ fn each_gear_is_the_whole_bot_of_that_gear() {
             let end = View::finished(&s, 0, n, net).with_ids(&IDS);
             geared.iter_mut().chain([&mut low, &mut high]).for_each(|x| x.end_hand(&end));
         }
-        println!("told {told}: high {ups}, usual {downs}, the two apart {apart}");
+        println!("{words}, told {told}: high {ups}, usual {downs}, the two apart {apart}");
         assert!(ups > 3 && downs > 3 && apart > 3, "{ups} {downs} {apart}");
     }
 }
@@ -123,7 +126,7 @@ fn the_word_and_what_it_refuses() {
                 "gear=unsure/1/100/blind=0.05:rest=open:", "hands=posterior:gear=unsure/1/100/blind=0.05:", "gear=unsure/1/100/blind=0.05:gear=unsure/1/100/blind=0.05:"] {
         assert!(word(bad).is_err(), "{bad}");
     }
-    let usual = over(USUAL);
+    let usual = Arc::new(over(USUAL));
     for bad in ["streets=river", "iters=1/1", "blind", "blind=2", "many=10/10", "anchor=4&step=1", "floor=0.01", ""] {
         assert!(usual.in_another_gear(USUAL, bad).is_err(), "{bad}");
     }

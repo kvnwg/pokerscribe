@@ -384,6 +384,11 @@ fn main() -> Result<(), String> {
     if let Some(e) = wrong.into_inner().expect("no panic") {
         return Err(e);
     }
+    // A row of its own, only beside a bot with two gears: decisions after the flop with two in, and those of them in the high gear, all such bots together.
+    let [asked, high] = search::gears::asked();
+    if asked > 0 {
+        println!("{{\"gears\":[{asked},{high}]}}");
+    }
     // Leaf values on the spot: the ends whose betting the file can't follow are checked down.
     let [ends, lost] = search::live::worked();
     if ends > 0 {

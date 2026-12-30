@@ -1,9 +1,12 @@
 """Two gears inside today's best bot (../README.md, step 3), both bots in one chair, by the exams' ruler. The bots, the files and the reading of a row are ../../three_in/programs/whole.py's.
 
     python3 gears.py names                      the bots word for word
+    python3 gears.py files                      checks our file, its mend and the strong ones, and makes card tables that are missing
     python3 gears.py play TABLE FIRST COUNT     sessions of 300 hands, rows on the screen
+    python3 gears.py share 1/3                  what this machine plays; with TABLES=bot,formula all pieces of these tables
+    python3 gears.py on FILE...                 how often the high gear was on, and nothing else
     python3 gears.py read FILE...               the reading, once, when all rows are there
-LAB=folder with base.bps, other.bps, mend.patch, and SPEC=another strong file. BIN: the folder of forks. SEED: practice.
+LAB=folder with base.bps, other.bps, mend.patch, and SPEC=another strong file; without it the real files. BIN: the folder of forks. SEED: practice.
 """
 import json
 import math
@@ -12,13 +15,38 @@ import re
 import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "three_in", "programs"))
+TABLES_ = os.environ.pop("TABLES", None)      # these are our tables, not the ones of whole.py
 import whole as W
+if TABLES_ is not None:
+    os.environ["TABLES"] = TABLES_
 
 SIGN = os.environ.get("SIGN", "unsure/3/50")
 WORDS = {"doubt": "blind-river=0.05", "leaning": "anchor=4&floor=0.0001", "both": "blind-river=0.05&anchor=4&floor=0.0001", "doubt-all": "blind=0.05"}
-ARMS = os.environ.get("ARMS", "doubt,leaning,both,doubt-all").split(",")
-SEEDS = {"other": 1321943, "spec": 1321944, "formula": 1321945, "amateur": 1321946, "learned": 1321947}
-STRONG, WEAK = ("other", "spec"), ("formula", "amateur", "learned")
+WEAK = ("formula", "amateur", "learned")
+if W.LAB:
+    STRONG, FIRST, ARMS = ("other", "spec"), 1321943, "doubt,leaning,both"
+else:       # the outside bot, our own strangers
+    STRONG, FIRST, ARMS = ("bot", "second", "small"), 1321951, "doubt,leaning,both"
+ARMS = os.environ.get("ARMS", ARMS).split(",")
+SEEDS = {t: FIRST + i for i, t in enumerate(STRONG + WEAK)}
+SESSIONS = {t: int(os.environ.get("SESSIONS", 200 if t in STRONG else 60)) for t in SEEDS}
+PIECE = 10
+TABLES = tuple(filter(None, os.environ.get("TABLES", "").split(",")))
+if set(TABLES) - set(SESSIONS) or len(set(TABLES)) < len(TABLES):
+    sys.exit(f"TABLES={os.environ['TABLES']}: each once, of {', '.join(SESSIONS)}")
+
+
+def strong_file(table):
+    if W.LAB:
+        return "blueprint:" + {"other": W.file("second"), "spec": os.environ.get("SPEC", "") + "?map=1"}[table]
+    at = W.K.place_of(W.CFG, table)
+    return "plcp:{}?tables={}".format(*at) if at[0].endswith(".plcp") else "blueprint:" + W.file(table)
+
+
+def pieces():
+    """In an order that mixes the tables, so that a stop anywhere leaves some of each."""
+    out = [((i + 0.5) / math.ceil(n / PIECE), t, i * PIECE, min(PIECE, n - i * PIECE)) for t, n in SESSIONS.items() for i in range(math.ceil(n / PIECE))]
+    return [x[1:] for x in sorted(out)]
 
 
 def bots():
@@ -28,13 +56,20 @@ def bots():
 
 def play(table, first, count):
     today, new = bots()
-    file = {"other": W.file("second"), "spec": os.environ.get("SPEC", "") + "?map=1"}
     strong = table in STRONG
     cfg = W.CFG
-    words = [os.path.join(os.environ["BIN"], "forks"), "--plain", "blueprint:" + W.file("five"), "--arms", ",".join(f"more:{x} than {today}" for x in new.values()), "--table", f"strong:blueprint:{file[table]}" if strong else table,
+    words = [os.path.join(os.environ["BIN"], "forks"), "--plain", "blueprint:" + W.file("five"), "--arms", ",".join(f"more:{x} than {today}" for x in new.values()), "--table", f"strong:{strong_file(table)}" if strong else table,
              "--players", W.PLAYERS, "--seed", os.environ.get("SEED", SEEDS[table]), "--hands", cfg["session"], "--first", first, "--count", count, "--pairs", cfg["pairs"]["elsewhere" if strong else "weak"],
              "--ways", "own,all" if strong else "own", "--whole-from", cfg["whole_from"].get(table, cfg["whole_from"]["elsewhere"]), "--each", "no", "--rivers", "whole", "--threads", os.environ.get("T", 4)]
     os.execv(words[0], [str(x) for x in words])
+
+
+def on(files):
+    for t in STRONG + WEAK:
+        rows = [json.loads(x) for f in files if os.path.basename(f).startswith(t + "-") for x in open(f, encoding="utf-8")]
+        asked, high = (sum(r["gears"][i] for r in rows if "gears" in r) for i in (0, 1))
+        if asked:
+            print(f"{t:8} {asked} decisions with one other in, the high gear in {high / asked:.1%}; {sum('arms' in r for r in rows)} sessions")
 
 
 def read(files):
@@ -48,7 +83,7 @@ def read(files):
     got = {}
     for t in [t for t in STRONG + WEAK if t in rows]:
         rs, way = list(rows[t].values()), 2 if t in STRONG else 1
-        print(f"{t}: {len(rs)} sessions, {sum(r['seconds'] for r in rs) / sum(r['hands'] for r in rs):.2f} core seconds a hand")
+        print(f"{t}: {len(rs)} sessions{'' if len(rs) == SESSIONS[t] or W.LAB else f' OF {SESSIONS[t]}'}, {sum(r['seconds'] for r in rs) / sum(r['hands'] for r in rs):.2f} core seconds a hand")
         for i, arm in enumerate(ARMS):
             a = [r["arms"][i] for r in rs]
             h = rs[0]["hands"]
@@ -70,5 +105,15 @@ if __name__ == "__main__":
         print("today:", today, *(f"{k}: {v}" for k, v in new.items()), sep="\n")
     elif what == "play":
         play(*rest)
+    elif what == "files":
+        os.makedirs(W.K.work(), exist_ok=True)
+        for name in ("five", "patch", *(t for t in STRONG if t in (TABLES or STRONG))):
+            W.K.ready(W.CFG, name, os.environ["BIN"])
+    elif what == "share":
+        i, n = map(int, rest[0].split("/"))
+        for p in [p for p in pieces() if p[0] in TABLES] if TABLES else pieces()[i - 1::n]:
+            print(*p)
+    elif what == "on":
+        on(rest)
     elif what == "read":
         read(rest)

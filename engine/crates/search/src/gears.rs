@@ -10,13 +10,22 @@
 //! - **Everywhere else** it is the very searcher of the name without the word, to the last digit: without notes, with too few hands, against anybody whom the notes
 //!   begin to call unlike us, and where more than two are in.
 
+use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
 use std::sync::Arc;
 
 use council::strategy::Frozen;
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card};
+use nlhe::{Action, Card, Street};
 
 use crate::agents::Shared;
+
+/// Decisions after the flop with two in that a bot with two gears left to its thinking in this program, and those in the high gear.
+static ASKED: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
+
+/// How often the thinking was asked, and how often in the high gear: only to say how often the gear is on ([`Geared`]).
+pub fn asked() -> [u64; 2] {
+    [ASKED[0].load(Relaxed), ASKED[1].load(Relaxed)]
+}
 
 /// When the gear is high.
 #[derive(Clone, Copy, Debug, PartialEq)]
@@ -76,6 +85,10 @@ impl Geared {
 
 impl Strategy for Geared {
     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        if public.street() != Street::Preflop && (0..public.num_players()).filter(|&seat| !public.is_folded(seat)).count() == 2 {
+            ASKED[0].fetch_add(1, Relaxed);
+            ASKED[1].fetch_add(self.sign.is_high(&self.notes, public) as u64, Relaxed);
+        }
         self.at(public).action_probs(public, hole, out)
     }
 

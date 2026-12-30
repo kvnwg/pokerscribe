@@ -83,6 +83,8 @@ pub const PREFIX: &str = "over:";
 
 /// The words that [`Over::in_another_gear`] may change: how the others' hands are guessed and how near the file it stays, never what is solved or where.
 const GEARED: [&str; 7] = ["blind", "blind-turn", "blind-river", "known", "step", "anchor", "floor"];
+/// Those of them that speak of the river alone, `step=`, `anchor=` and `floor=` as long as `known=` has the streets before it.
+const RIVERS: [&str; 4] = ["blind-river", "step", "anchor", "floor"];
 
 /// Other ways to guess the others' hands. All off is today's.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
@@ -465,8 +467,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     }
 
     /// The searcher that this one's name would give with `words` in it, each in place of the same word or added ([`crate::gears`]). `name` is this one's own. Everything that `words`
-    /// don't speak of is shared: the strategy, the menus, how moves are read and who plays where three or more are in.
-    pub fn in_another_gear(&self, name: &str, words: &str) -> Result<Over<S>, String> {
+    /// don't speak of is shared: the strategy, the menus, how moves are read and who plays where three or more are in. If they speak of the river alone, so are the solves of the
+    /// streets before it ([`Over::after`]).
+    pub fn in_another_gear(self: &Arc<Self>, name: &str, words: &str) -> Result<Over<S>, String> {
         let rest = name.strip_prefix(PREFIX).ok_or("another gear is for an over: name")?;
         let (options, base) = rest.split_once('@').ok_or("over:OPTIONS@NAME")?;
         let key = |x: &str| x.split('=').next().unwrap_or(x).to_string();
@@ -477,7 +480,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         let kept = options.split('&').filter(|x| new.iter().all(|y| key(x) != key(y)));
         let named = Named::parse(&format!("{}@{base}", kept.chain(new.iter().copied()).collect::<Vec<_>>().join("&")))?;
         let over = self.other(&Named { many: None, menu: None, ..named })?;
-        Ok(Over { crowd: self.crowd.clone(), ..over })
+        let over = Over { crowd: self.crowd.clone(), ..over };
+        let late = new.iter().all(|x| RIVERS.contains(&key(x).as_str())) && (over.near_river.is_some() || over.near == self.near);
+        Ok(if late { over.after(Street::Turn, Arc::clone(self)) } else { over })
     }
 
     /// The same searcher again, with nothing remembered, for looking at **one** river. With `given` its solves start from
