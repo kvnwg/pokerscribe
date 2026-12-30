@@ -1087,7 +1087,7 @@ if __name__ == "__main__":
         clean = lambda s: s.replace(os.path.expanduser("~"), "~").replace(K.work(), "{W}")
         cfg_ = K.settings()
         all_bots = bots(cfg_)
-        print("\n\n".join(f"{words}:\n{clean(all_bots[x])}" for x, words in (("both", f"{called(cfg_)}, told"), ("both B", f"{called(cfg_, 'B') if B.two(cfg_) else ''}, told"), ("rival", "today's best")) if x in all_bots))
+        print("\n\n".join(f"{words}:\n{clean(all_bots[x])}" for x, words in (*((x, f"{called(cfg_, w)}, {'told' if is_told(cfg_, words_of(cfg_, w)) else 'not told'}") for x, w in (("both", "A"), ("both B", "B")) if w == "A" or B.two(cfg_)), ("rival", "today's best")) if x in all_bots))
     elif what == "errors":
         errors(K.settings(), load(K.settings()))
     elif what == "read":
