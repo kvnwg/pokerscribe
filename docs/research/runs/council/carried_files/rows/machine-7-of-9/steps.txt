@@ -10,3 +10,6 @@
 2026-12-30T12:06:33Z counted-folk.schoolA+schoolB+schoolD+schoolE+schoolF.csv is there
 2026-12-30T12:06:42Z plays counted-copies.schoolA+schoolB+schoolD+schoolE+schoolF.csv
 2026-12-30T12:08:21Z counted-copies.schoolA+schoolB+schoolD+schoolE+schoolF.csv is there
+2026-12-30T12:08:27Z waits for 5 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:10:05Z the evenings are whole
+2026-12-30T12:10:05Z it is over
