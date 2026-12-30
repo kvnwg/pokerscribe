@@ -1,0 +1,58 @@
+# Where the rest lies: what stands between our council and somebody who knows the weak players' ways ($0, lab file)
+
+**Status, 30 December 2026, 02:41 UTC: the plan. Written before the first counted hand.** Nothing here adopts anything.
+
+**The question** (the manager, 02:36 UTC). At weak tables somebody who knows the five players' own ways (never their cards) wins about 259 bb/100 more than our file, the average of our four kinds of model about 102 (`../room/README.md`, 25 December), and today's new forms about 30 to 45. Which step loses how much?
+
+**Like you're five.** Our robot plays against five kids who always make the same mistakes. A fairy who knows each kid's mistakes by heart wins a big pile of sweets. Our robot wins a small pile. We build a ladder from the robot to the fairy: first the robot may start at once, then it may be brave, then we tell it which picture book describes these kids best, then it may watch the same kids for thousands of games. At each rung we count the sweets. The biggest rung is where we have to work.
+
+## The ladder
+
+The same cards and players in every rung, 300 hands a session, the lab file (`mwi-1`, 60 card groups), `room --price 60`. bb/100 more than the plain file, priced: every move that isn't the file's is played out 60 times against the very players at the table, ours and the file's.
+
+| | Rung | Words behind `salt=1&home=seat&agree=off` | What the step up to it costs today |
+| --- | --- | --- | --- |
+| 1 | A, `lent` | `pays=0.19&credit=60&copies=2&counts=now&lent=1&bluffs=agree&pull=1:1:0.03&rise=0.02` | |
+| 1 | B, `trim` | the same with `bluffs=off&sizes=agree` | (beside the ladder) |
+| 2 | The same moves, open from the first hand, a purse without end | `bluffs=agree&gate=off&pull=1:1:0.03` | waiting and paying |
+| 3 | And no caution about the moves: no error taken off, no hedge, bluffs by the average too | `gate=off&margin=0&hedge=0&pull=1:1:0.03` | caution |
+| 4 | Only the right kind of model is asked, from the first hand | `kinds=K` on top of 3 | the average over the kinds |
+| 5 | And it has watched these very five for 2,000 hands before, notes and fitting | `seen=2000` on top of 4 | learning in one evening |
+| 6 | The truth: the very players as the model | `see=truth&margin=0&hedge=0` | what our kinds can't say at all |
+
+**The manager's ladder has no rung 3.** It is there because the truth plays without caution: without that rung the cost of caution would hide in "the right kind".
+
+**Beside the ladder,** on the same cards:
+
+- `gate`: rung 1 A without its purse but with its gate (`bluffs=agree&pull=1:1:0.03&rise=0.02`): splits step 2 into waiting and paying.
+- `four-seen`: rung 3 with `seen=2000`: what thousands of hands bring if nobody says which kind is right.
+- `maker`: 200 other people of the right maker, who fits found out in the evening (`see=maker&margin=0&hedge=0`; not at the folk). It splits step 6: the right sort of people, against the right person.
+- `careful-truth`: the truth with our caution (`see=truth&margin=1&hedge=0.3`). What a step costs hangs on the order, and this is caution's price at the other end of the ladder.
+
+**New for this: `seen=N`,** a word of `room` only. The arm watches N hands of the very five before the session, on other cards, with our plain file in our chair, and sees only what anybody at the table sees. It is a measuring tool like `see=`.
+
+**The right kind** isn't the best of four on the counted cards, that would flatter rung 4. It is picked on practice cards (seed 1,320,691, 8 sessions a table, all four kinds alone by rung 4's words): the one that wins most there. (02:48 UTC, before any counted hand: after 8 sessions two kinds were level at `formula`, +180 ± 21 and +183 ± 46, so `formula`, `amateur` and the folk get 24 more on the same practice seed.)
+
+**The tables:** `formula`, `amateur`, `learned` (the exam's makers, tuning tables 1,316,671) and `folk` (its open people, 1,317,849). `gut` can't be opened, so it has no truth and no ladder.
+
+**Picked (02:58 UTC, practice cards only).** One kind alone, rung 4's words, bb/100 more than the plain file:
+
+| Table | Sessions | G, invented | T, learned types | D, doubles | R, amateurs | The right kind |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `formula` | 32 (D 8) | +135 ± 16 | +146 ± 16 | +22 ± 39 | +135 ± 16 | T (three are level) |
+| `amateur` | 32 (D 8) | -7 ± 13 | -32 ± 13 | -177 ± 26 | +42 ± 15 | R |
+| `learned` | 8 | +37 ± 34 | +117 ± 23 | -145 ± 44 | -84 ± 11 | T |
+| `folk` | 32 (D 8) | -7 ± 11 | -1 ± 15 | -155 ± 29 | -157 ± 14 | T (none is right) |
+
+## How it is read (written before the first counted hand)
+
+1. **The figure of a step** is the difference of two neighbouring rungs, session by session, in the mean of `formula`, `amateur` and `learned`; each table and the folk stand beside it. One standard error.
+2. **The steps are ordered by that figure.** The biggest one is named alone if it is ahead of the next by at least two errors of their difference, else both are named. At the folk the order is read by itself.
+3. **Whole rounds only** (4 sessions at each of the four tables, all rungs). A first word from the rounds that are there at about 04:50 UTC, the answer from those at about 08:30. No rung is changed or added in between. Fewer than 16 sessions a table: no order is claimed.
+4. **A step may come out below 0.** It stays in the ladder as it is.
+5. **Chips really won** stand beside the priced figure for each rung, as a check: if rungs 3 and 6 differ between the two by more than 2.5 errors, the pricing is looked at before anything is said.
+6. **The lab file:** the ladder's rungs 3 to 6 are about the players and the models, and the file is only what they are measured against. Rungs 1 and 2 hang on the file (what the gate and the price see). They get a command for the real file if step 2 or 3 is among the two biggest.
+
+What follows from the biggest step (two or three ways to climb it, each with a test of an hour) is written after the reading and is a proposal.
+
+**Seeds:** the block `worth-their-price`: 1,320,656 `formula`, 657 `amateur`, 658 `learned`, 659 `folk`; practice 691 and 692. The folk's sealed people are played by nobody.

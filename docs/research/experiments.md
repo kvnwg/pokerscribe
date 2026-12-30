@@ -13766,6 +13766,15 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **How it could be broken** (`BREAK_IT.md`, on paper): the count of our copies can't be cheated. New names are the hole (+56 bb/100 with five of ours, today +26), and a shared credit closes it (`lent=1`: +10). A fault was found on the way: the planner that "knows the book's dice" had thrown them with another function, so nobody had ever known the book's errors. Mended; it brings the cheat nothing.
 - **A safer way** (`safer/README.md`, the plan): on the lab file extra calls and extra bluffs win 5 of 49 bb/100 and give the worst cheat 37 of 81 (`council/worth_price/README.md`). Alone, with a full account, the price no longer sorts that out, so both are left out and measured on the real file.
 
+## 30 December 2026: which moves are worth it for a council whose purse is never empty ($0, lab file)
+
+`docs/research/runs/council/worth_price/ALONE.md`. After the fact: the rows had been seen. 729 ways of choosing by kind of move (the average of the models, only where all four agree, never), each with what it wins at seven weak tables and what the worst of five strikes takes, bb/100 for one of ours.
+
+- **The best trade is `bluffs=off&sizes=agree`:** 79% of `agreed`'s win (+33.7 ± 1.7 of +42.6 ± 2.1), on paper 39% of what the worst cheat takes. Struck by cheats who know it, 16 ways of acting weak each: +6.2 ± 3.8 (`trap-all`) and +7.1 ± 2.8 (`trap6`) in place of +18.8 ± 3.8 and +17.4 ± 3.1.
+- Bluffs left out cost 1.3 ± 0.2. Calls left out cost 9.2 ± 1.0, but only 3.7 ± 0.7 at the exam's three tables: most of it is won from our own kind of model.
+- **Two mistakes of the paper, both corrected there.** It first paid a form for moves in hands which that form had already folded (24% of what "no calls, no bluffs" won). And for forms without calls it says too little of what a cheat takes who knows them (5.7 ± 2.7 and 9.5 ± 3.9 too little).
+- New words of the engine, off: `calls=agree`, `sizes=on|off|agree`. `which.sh` makes the same paper for any file.
+
 ## 30 December 2026: two braver councils go into an exam, one that wins most and one that is harder to cheat ($0)
 
 `docs/research/runs/council/alone/README.md` and `alone/safer/README.md`. The real file, free machines, about 3,000 evenings of 300 hands. Nothing is adopted; the exam ([plan](runs/exam/braver/PLAN.md)) started at 02:30 UTC on 18 free machines.

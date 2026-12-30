@@ -17,10 +17,10 @@ use outside::plcp::reader::Reader;
 use crate::account::paid;
 use crate::cards::{Starts, HANDS, STARTS};
 use crate::dice::{mix, Dice};
-use crate::fitted::{Pull, Way};
+use crate::fitted::{Pull, Tailor, Way};
 use crate::fixed::{judge_by, spot, turned, Allowed, Asked, Candidate, Clock, Followed, May, Others, Weighing, GROUP};
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
-use crate::models::{library_with, Kind, Model};
+use crate::models::{library_with, Kind, Model, Part};
 use crate::notes::{Notes, GATE};
 use crate::people::{self, Moods, Source};
 use crate::reading::{turn, Reading};
@@ -648,7 +648,7 @@ impl Council {
         for (kind, seats) in by_kind.iter_mut().enumerate() {
             for (seat, asked) in seats.iter_mut().enumerate().filter(|x| !x.1.is_empty()) {
                 let notes = known[seat].filter(|_| self.options.notes);
-                let tailor = notes.and_then(|x| x.tailor.as_deref());
+                let tailor = notes.and_then(|x| x.tailor.as_deref()).filter(|x| !x.best.is_empty());
                 let [within, between] = [within, between].map(|p| power(p, notes.map_or(0, |x| x.hands)));
                 match tailor {
                     // Their numbers are their own, as in the pot.
@@ -872,7 +872,8 @@ impl Council {
             }
         }
         if let (true, [x], [answer]) = (self.trial.log, asked, &answers[..]) {
-            assert!(!pool && between.is_none() && within == 1.0 && pull.is_none() && louder.is_none() && deals == 1.0, "a log knows only the kinds as they are");
+            // With fitted models (`pull`) too every kind has an equal say as long as `between` isn't asked for.
+            assert!(!pool && between.is_none() && within == 1.0 && louder.is_none() && deals == 1.0, "a log knows only the plain average");
             let many = self.sharing(s.num_players(), s.current_player().expect("our turn"), known);
             let players = self.read(others, followed, known, &many);
             let way = self.bold_way(s, known);
@@ -1422,6 +1423,13 @@ impl Adviser {
     /// What it knows of each player, by [`View::player_id`].
     pub fn notes(&self) -> &HashMap<u32, Notes> {
         &self.0.notes
+    }
+
+    /// From its next hand with player `id` on, the fitted models of it are told a part of the truth. **For measurements only** ([`crate::models::Halves`]): the
+    /// council has to fit models (`pull=`), and everybody it has seen no hand of is played against as ever.
+    pub fn told(&mut self, id: u32, truth: Model, part: Part) {
+        assert!(self.0.council.way().is_some(), "only fitted models can be told anything");
+        self.0.notes.entry(id).or_insert_with(|| self.0.council.nothing_known()).tailor = Some(Box::new(Tailor::told(truth, part)));
     }
 
     /// What it knows of everybody at `view`'s table, as it stands now, from its own chair.
