@@ -171,7 +171,7 @@ A form that holds in 1 and 2 is worth an exam with one of ours at the table. It 
 2. Wait for the third answer in the notes ("strong, but not one of ours"), which goes at the cause.
 3. Give the word up at tables with strong players in them, and keep it for tables where nobody is strong; but whoever seats the bot seldom knows that.
 
-## Part 6: the strong tables of the real file, with the third answer beside the rise (written down 30 December, 06:16 UTC, before any hand of it)
+## Part 6: the strong tables of the real file, with the third answer beside the rise (written down 30 December, 06:14 UTC, before any hand of it)
 
 **The manager's answer to the question: ways 1 and 2 together.** `claude/search-road-1` has built the third answer (`../strong_stranger/README.md`): the council carries other strong files as guesses, and nobody is called weak whom one of them explains. On the real files the notes then call a strong stranger weak in 1.1% of the hands and not in 4.4%, and weak players in 83.5% and not in 84.7%, without any rise.
 
