@@ -36,7 +36,7 @@ The second door is built already (`door=0.02`, `engine/crates/council/src/agent.
 The rule instead of points 1 and 2 above:
 
 1. **The form with the door sits, unless it wins less than the typed form in the plain mean of the three kinds.** Its hands are open in every hand in which the typed form's are, so this can only be bad luck or a mistake in it, and then the mistake is looked for first.
-2. **If the form that would sit is more than 0.7 behind B at any of the three kinds, no machine starts.** Then the trust line has to be thought through again.
+2. **No machine starts if the form that would sit is behind B by more than 0.7 in the plain mean of the three kinds, or at one kind by more than 0.7 and by more than 1.3 errors.** Then the trust line has to be thought through again. (Until 13:04 UTC this said "more than 0.7 behind at any kind". One container plays 50 to 110 sessions of a kind, so its error is 1.0 to 1.6 there, and of three kinds one would be 0.7 behind by luck alone more often than not. Changed before any figure was read.)
 3. Which pair, as before.
 
 What the door may cost, and where that would be seen: among five strong strangers B is open in 0.3% of the hands and the typed form in 1.3%, so the two together in 1.6% at most; the exam's strong tables see it. A cheat may strike in 97% of the typed form's hands already ([`../../council/alone/told_cheat/`](../../council/alone/told_cheat/)), so the door gives him at most three hands in a hundred more.
