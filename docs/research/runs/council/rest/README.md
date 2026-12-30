@@ -250,3 +250,11 @@ The example `answers` asks both the players' own books and our four kinds about 
 - **Played** on the ladder's cards, sessions 0 to 31, by `tilt.sh`: rung 3 (four kinds, no caution) with `tilt=1`, and the same after 2,000 watched hands. Without the tilt those hands brought +12 ± 8. Read once by `tilt.py`.
 - **With 2,000 hands the tilt brings 2.5 errors or more** in the mean of the three: the word is right, and one evening of one player is too short for it. Then the five at a table have to learn it together. **After one evening too:** it can be fielded as it is, and goes to the exam's form next.
 - **Neither:** the tilt isn't what is missing, and the numbers have to come from outside the evening.
+
+## Is there anything to climb for B? (written 09:07 UTC, before its first counted hand)
+
+The ceiling of +69 ± 5 was measured with A. By the manager's own check of this morning (`../../exam/braver/PICK.md`) A is out and B (`trim`) is recommended. B makes no extra bluffs and takes another bet size only where all four models agree, so knowing who folds may be worth much less to it.
+
+- **Played:** B with the five's true answers, on the ladder's cards, sessions 0 to 31 (`careful.sh`), less B there. Read once, when the three tables are whole, by `careful.py`.
+- **Under 10 bb/100 in the mean of the three:** the climb isn't worth the machines for B as it is, and that is said on top of the page. **10 or more:** it goes on as proposed, with B.
+- A's +69 less B's figure is what B's caution about bluffs and sizes costs on this climb.
