@@ -42,7 +42,7 @@ def make(set_, schools):
             if name == "big": continue
             p = os.path.join(work, name + ".tar.xz"); subprocess.run(f"tar -C {work} --sort=name --mtime=@0 --owner=0 --group=0 -c {name} | xz -T4 -6 > {p}", shell=True, check=True)
             out[name] |= {"packed": os.path.getsize(p), "sha256": sha(p), "pieces": 0}
-            out[name]["pieces"] = kit.pieces(p, AT, f"chosen-{name}")
+            out[name]["pieces"] = kit.pieces(p, AT, name)      # the pass holds the sha256 of the content, so the same content is the same piece as on the branches
     json.dump(out, open(os.path.join(AT, "chosen.json"), "w"), indent=1)
     for name, x in out.items(): print(f"{name}, {x['street']}: {x['bytes'] / 1e6:.1f} MB on the disk, {x.get('packed', 0) / 1e6:.1f} MB packed, first.small sha256 {x['files']['first.small'][1]}")
 
@@ -56,7 +56,7 @@ def fetch(to):
             if name == "big": big(x["until"], d)
             else:
                 p = d + ".tar.xz"
-                kit.whole(lambda i: open(os.path.join(AT, f"chosen-{name}.locked.{i:02}"), "rb").read(), x["pieces"], f"chosen-{name}", x["sha256"], p)
+                kit.whole(lambda i: open(os.path.join(AT, f"{name}.locked.{i:02}"), "rb").read(), x["pieces"], name, x["sha256"], p)
                 subprocess.run(["tar", "-C", to, "--no-same-owner", "-xJf", p], check=True); os.remove(p)
             if files(d) != x["files"]: sys.exit(f"{name} isn't the file that was chosen")
         words.append(f"stranger={d}/first.small@{d}/cards@{RULES}")
