@@ -16,6 +16,8 @@
 //!   players and hands at the table (column `switched`). With the priced changes on top that is all an arm wins more than our file, without most of the luck.
 //!   With `seen=N` it has watched the very five for N hands before the session's first one, on cards of their own and with our plain file in our chair: what learning in one
 //!   evening costs. Nothing of those hands counts, and no account is kept with it. **A measuring tool too.**
+//!   With `told=holds+answers+leads` besides, or some of the three, its fitted models are told that part of the truth: what each player holds after what it did, what it does
+//!   when it has to answer a bet, and when it may check (`council::models::Halves`; the folk's moods aside).
 //! - **`file=PATH`**: that file alone in every hand, on the same card groups as `--file`. Its chips count, and nothing of it is priced.
 //! - **Somebody who sees more than anybody at a table can** (`see=`). `see=truth` knows the strategies of the very five who sit
 //!   there, never their cards. `see=maker` has 200 others from the same maker and finds out who fits, as the council does.
@@ -69,13 +71,13 @@ use std::time::Instant;
 
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use blueprint::seat::visible_state;
-use council::agent::{agent, ByFile, Council, Named, Options, Trial};
+use council::agent::{agent, Adviser, ByFile, Council, Named, Options, Trial};
 use council::cards::{mask, OnBoard, Starts, HANDS};
 use council::diary;
 use council::dice::Dice;
 use council::ledger;
 use council::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, Others, Weighing};
-use council::models::{Kind, Model, OpenBook};
+use council::models::{Kind, Model, OpenBook, Part};
 use council::people::{self, Moods, Person, Source};
 use council::second;
 use council::spot::{Did, SEATS};
@@ -504,6 +506,32 @@ impl Player for Studied {
     }
 }
 
+/// A council whose fitted models are told a part of the truth, `told=`.
+struct Told {
+    adviser: Adviser,
+    tables: Tables,
+    part: Part,
+}
+
+impl Player for Told {
+    fn begin_session(&mut self, session: u64) {
+        self.adviser.begin_session(session);
+        self.tables.truth(session).into_iter().zip(1..).for_each(|(truth, id)| self.adviser.told(id, truth, self.part));
+    }
+
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.adviser.begin_hand(view)
+    }
+
+    fn act(&mut self, view: &View<'_>) -> Action {
+        self.adviser.act(view)
+    }
+
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.adviser.end_hand(view)
+    }
+}
+
 /// A file that plays alone, as a council that asks nobody.
 fn alone(file: Arc<dyn File>) -> Council {
     Council::new(file, Named::parse("f?kinds=none&notes=off&gate=off").expect("options").options)
@@ -534,6 +562,14 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
     }
     if let Some(path) = words.strip_prefix("file=") {
         return (agent(words, Arc::new(alone(beside(name, path)))), None);
+    }
+    if let Some(parts) = words.split('&').find_map(|x| x.strip_prefix("told=")) {
+        let has = |part: &str| parts.split('+').any(|x| x == part);
+        let part = Part { holds: has("holds"), answers: has("answers"), leads: has("leads") };
+        assert!(parts.split('+').all(|x| ["holds", "answers", "leads"].contains(&x)), "told=: holds, answers, leads, with a + between them");
+        let rest: Vec<&str> = words.split('&').filter(|x| !x.starts_with("told=")).collect();
+        let council = Arc::new(council(&rest.join("&"), file));
+        return (Agent::new(words, move || Box::new(Told { adviser: Adviser::new(Arc::clone(&council)), tables, part })), None);
     }
     let (trial, rest) = Trial::split(words).unwrap_or_else(|e| panic!("{e}"));
     let see = rest.split('&').find_map(|x| x.strip_prefix("see="));
@@ -580,6 +616,15 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
         Box::new(SeerSeated { seer, five: vec![], weak: [true; 5], notes: HashMap::new(), pasts: HashMap::new(), followed: Followed::default(), probs: ActionProbs::new() })
     });
     (agent, None)
+}
+
+/// A council by its words, without a second file and with nobody lent.
+fn council(words: &str, file: &Arc<dyn File>) -> Council {
+    let (trial, rest) = Trial::split(words).unwrap_or_else(|e| panic!("{e}"));
+    let (kinds, rest): (Vec<&str>, Vec<&str>) = rest.split('&').partition(|x| x.starts_with("kinds="));
+    let mut options = Named::parse(&format!("file?{}", rest.join("&"))).unwrap_or_else(|e| panic!("{words}: {e}")).options;
+    kinds.iter().for_each(|x| options.kinds = Kind::of_letters(&x[6..]).unwrap_or_else(|e| panic!("{words}: {e}")));
+    Council::with_people(Arc::clone(file), options, None).on_trial(trial)
 }
 
 /// Counts the time an arm thinks, and its moves.

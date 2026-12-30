@@ -11,7 +11,7 @@ use std::sync::{Arc, OnceLock};
 use nlhe::State;
 
 use crate::cards::{mask, Starts, HANDS, STARTS};
-use crate::models::{Boards, Model};
+use crate::models::{Boards, Halves, Model, Part};
 use crate::people::Moods;
 use crate::spot::{Did, Facts, Seen};
 
@@ -311,6 +311,8 @@ pub struct Tailor {
     pub(crate) best: Vec<Vec<(usize, Model, f64)>>,
     /// By kind: how well all its models did, each as likely as the others before anything was seen, as a logarithm.
     pub(crate) kinds: Vec<f64>,
+    /// For measurements only: the player itself, and which part of it the fitted models are told ([`Halves`]).
+    truth: Option<(Model, Part)>,
 }
 
 impl PartialEq for Tailor {
@@ -329,6 +331,11 @@ fn fits(best: &[(usize, Model, f64)]) -> impl Iterator<Item = (usize, &Fit, f64)
 }
 
 impl Tailor {
+    /// Nothing learned yet, but a part of the truth is known. For measurements only ([`Halves`]).
+    pub(crate) fn told(truth: Model, part: Part) -> Tailor {
+        Tailor { truth: Some((truth, part)), ..Tailor::default() }
+    }
+
     /// The hand is over at `s`: learns from what `seat` did in it, and fits the models anew. `who` are the models that are fitted, by kind and by
     /// their number in it; [`Way::asked`] of each kind are kept. `moods` are the player's in this hand.
     #[allow(clippy::too_many_arguments)]
@@ -346,7 +353,15 @@ impl Tailor {
             let best = fits[0].2;
             self.kinds.push(best + (fits.iter().map(|x| (x.2 - best).exp()).sum::<f64>() / fits.len() as f64).ln());
             fits.truncate(way.asked);
-            self.best.push(fits.into_iter().map(|(i, fit, told)| (i, Model::Fitted(Arc::new(kind[i].clone()), fit), told)).collect());
+            let truth = &self.truth;
+            let model = |i: usize, fit| {
+                let ours = Model::Fitted(Arc::new(kind[i].clone()), fit);
+                match truth {
+                    Some((truth, part)) => Model::Halves(Arc::new(Halves { ours, truth: truth.clone(), part: *part })),
+                    None => ours,
+                }
+            };
+            self.best.push(fits.into_iter().map(|(i, fit, told)| (i, model(i, fit), told)).collect());
         }
     }
 
