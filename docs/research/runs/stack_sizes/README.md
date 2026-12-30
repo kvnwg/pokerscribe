@@ -4,7 +4,7 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left. And we built it a shelf: one book for each size of stack, and one notebook about the other players for all of them.
 
-**Status (30 December, 06:58 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. None of the three cheap ones passes. The best, the play before the flop lent by a small file that practised at 50 (`loan`), takes 1.6 ± 0.7 off the 3.6, which is 2.3 of its errors where 2.5 were asked; a word less in the thinking (`free`) takes nothing off. So what closes the hole is a whole book for the depth. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.** **The whole bot can now take several files, one for each depth and number of players, with one set of notes over all of them; in 1,000 hands of the proof no move, no chance and no note differed from the plain files' ("One set of notes, many books").**
+**Status (30 December, 08:00 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. None of the three cheap ones passes. The best, the play before the flop lent by a small file that practised at 50 (`loan`), takes 1.6 ± 0.7 off the 3.6, which is 2.3 of its errors where 2.5 were asked; a word less in the thinking (`free`) takes nothing off. So what closes the hole is a whole book for the depth. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. Half way between two books, at 75 and at 150 blinds, the hole is small among strangers (0.7 ± 0.5 and 1.8 ± 0.7), and the book that the shelf takes there is at most about one behind a book made for it. The thinking at 200 blinds is being counted, then the table where every seat has another stack.** **The whole bot can now take several files, one for each depth and number of players, with one set of notes over all of them; in 1,000 hands of the proof no move, no chance and no note differed from the plain files' ("One set of notes, many books").**
 
 ## How big is the hole? (steps 2 and 3)
 
@@ -19,17 +19,22 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 | | the weak tables | **-4.85 ± 0.95** | -3.24 ± 0.85 | -1.61 ± 0.96 |
 | | `formula` / `amateur` / `learned` | -4.37 ± 1.40 / +0.23 ± 1.79 / -10.40 ± 1.71 | | |
 
-**Between the books: 150 blinds** (complete at 07:42 UTC on 30 December, read once; plain files, without the thinking):
+**Between the books: 75 and 150 blinds** (complete at 07:58 and 07:42 UTC on 30 December, each read once; plain files, without the thinking). "The rule's book" is the one the shelf asks there, the nearest by ratio: the 100-file at 75, the 200-file at 150.
 
-| Table | A file that practised at 150 minus the 100-file | Minus the 200-file, which the shelf's rule would ask there |
-| --- | ---: | ---: |
-| five strangers | **+1.83 ± 0.71** | +0.55 ± 0.65 |
-| the weak tables | **-4.03 ± 0.73** | +1.03 ± 0.71 |
-| `formula` / `amateur` / `learned` | -3.12 ± 1.08 / -3.55 ± 1.40 / -5.43 ± 1.29 | +0.87 ± 1.08 / -0.04 ± 1.33 / +2.26 ± 1.25 |
+| Everybody has | Table | A file that practised there minus the 100-file | Minus the book on the other side (50 or 200) | **So the rule costs** |
+| --- | --- | ---: | ---: | ---: |
+| **75 blinds** | five strangers | +0.72 ± 0.46 | +1.16 ± 0.52 | **+0.72 ± 0.46** |
+| | the weak tables | **+2.06 ± 0.45** | -1.45 ± 0.49 | **+2.06 ± 0.45** |
+| | `formula` / `amateur` / `learned` | +1.72 ± 0.70 / +0.67 ± 0.82 / +3.80 ± 0.79 | +1.35 ± 0.76 / -1.16 ± 0.88 / -4.55 ± 0.89 | as beside the 100-file |
+| **150 blinds** | five strangers | **+1.83 ± 0.71** | +0.55 ± 0.65 | **+0.55 ± 0.65** |
+| | the weak tables | **-4.03 ± 0.73** | +1.03 ± 0.71 | **+1.03 ± 0.71** |
+| | `formula` / `amateur` / `learned` | -3.12 ± 1.08 / -3.55 ± 1.40 / -5.43 ± 1.29 | +0.87 ± 1.08 / -0.04 ± 1.33 / +2.26 ± 1.25 | as beside the 200-file |
 
-- **The hole grows with the depth among strangers:** 1.8 at 150 blinds, 5.7 at 200. At 150 it is 2.6 errors from nothing, but doesn't stand above twice the largest luck of training that fits the check (2.1), so it isn't called clear by itself.
-- **The weak tables turn the sign at 150 too, and clearly.** So it isn't the bad luck of the one training `o200`. That both deeper files are the weaker ones, because they had the same practice for a bigger tree, stays possible (`long`).
-- **What the shelf's rule costs at 150, half way between two books, can't be told from nothing:** 0.55 ± 0.65 among strangers and 1.03 ± 0.71 at the weak tables. By this a book for 150 wouldn't be worth its training.
+- **Among strangers the hole is small at 75 and wide at 50:** 0.7 and 4.8. Upwards it is 1.8 at 150 and 5.7 at 200. The 1.8 is 2.6 errors from nothing and passes bar 1 as it is written, but it doesn't stand above twice the largest luck of training that still fits the check (2.1), so I wouldn't build on it alone.
+- **Among strangers the shelf's rule costs nothing one can see half way between two books:** 0.72 ± 0.46 and 0.55 ± 0.65. By this neither a book for 75 nor one for 150 would be worth its training.
+- **At the weak tables the shallower book always wins more,** at every depth counted: at 75 the 50-file (26.0) before the 75-file (24.6) and the 100-file (22.5), at 150 the 100-file (30.3) before the 150-file (26.2) and the 200-file (25.2), at 200 the 100-file (32.7) before the 200-file (27.9). Only 150 against 200 is within two errors. So the turned sign at 200 isn't the bad luck of the one training `o200`.
+- **Why? My guess, seen only after the counts:** a book for fewer chips puts all of them in sooner, and weak players pay that off. That the shallower books are simply better practised (as many rounds for a smaller tree) would have to show among strangers too, and there the 50-file is 0.45 ± 0.56 behind the 100-file at 75, and the 100-file 1.27 ± 0.75 behind the 200-file at 150. `long` tests the practice directly.
+- **What follows for the shelf: nothing yet.** At 75 the 50-book would win 3.52 ± 0.53 more at the weak tables than the book the rule asks, and lose 0.45 ± 0.56 among strangers. But these are plain files. At 50 blinds the thinking closed most of the difference at the weak tables (4.2 to 1.0), and against weak players the whole bot has the council. Where the border should lie is a question for the whole bot, with a count of its own.
 
 **The check, everybody at 100 blinds** (complete at 04:28 UTC, read once): two trainings of the same recipe, `o100` and `o100b`, differ by 0.10 ± 0.47 among strangers and by 0.43 ± 0.51 at the weak tables (`formula` 0.65 ± 0.80, `amateur` 0.49 ± 0.97 the other way, `learned` 1.14 ± 0.87). **So the luck of a training is no larger than about 1, and every price in bold above is clear by bar 1.** The largest luck that still fits (two errors up: 1.0 among strangers, 1.5 at the weak tables), taken twice, stays under each of them too.
 
@@ -126,7 +131,7 @@ For how many blinds and players a book is stands in the file itself, so the list
 **What the rule costs:**
 
 - **At the depths of the books: nothing** (the proof below).
-- **Between them:** a table at 75 or at 150 blinds is played by a book that is a third off. How much that is, is being counted (`75`, `150`: a file trained there against its neighbours).
+- **Between them:** a table at 75 or at 150 blinds is played by a book that is a third off. Without the thinking that costs 0.72 ± 0.46 and 0.55 ± 0.65 bb/100 among strangers, 2.06 ± 0.45 and 1.03 ± 0.71 at the weak tables ("Between the books: 75 and 150 blinds").
 - **With another stack at every seat:** the count `mix` seats exactly this rule against the 100-file. It gives what three books win there, not what a perfect rule would.
 - **A change of book in the middle of a hand:** the thinking reads the whole hand by the book it now asks, so it takes our own earlier moves for that book's. The council asks each move's own book. That happened in 7 of 299 hands with every seat's stack drawn as in `mix` (2%). What it costs isn't measured by itself; it is inside the figure of `mix`.
 
