@@ -1,6 +1,6 @@
 # How much can a realistic cheat take? ($0)
 
-**Status, 29 December 2026, 22:49 UTC: the plan. No counted hand has been dealt.** Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
+**Status, 30 December 2026, 00:10 UTC: his file is trained, his notes are written, the strikes play.** Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
 
 **Like you're five.** All our figures so far are for a cheat who has stolen our robot's whole brain. Nobody has: it is locked away. So we now build a second cheat. He is just as clever and knows how our tricks work, but he has to guess our brain from his own robot, which he trained himself. We let both cheats play the same cards and see how much less the second one takes.
 
@@ -26,9 +26,22 @@
 Lab files, as for the earlier prices: six players, 100 blinds, 60 card groups a street, 40 minutes of the fast trainer on 4 cores.
 
 - **Ours:** the file of `../safety/` (19.0 million rounds).
-- **His:** other card groups (their own seed), other cards in training (seed 1,320,370), as long. So he sorts hands differently, as the strangers in the exam do.
+- **His:** other card groups (their own seed), other cards in training (seed 1,320,370), as long: 23.5 million rounds, because nothing else ran beside it. If anything he is a little stronger than we are. So he sorts hands differently, as the strangers in the exam do.
 
 **How alike are they?** The answer must hang on that: with the same file he is the perfect cheat. `examples/nearness.rs` says at how many decisions, by weight, two files would make another move (deals 1,320,371). The manager can run it on the real file and the real strangers' files, and see whether our two lab files are more or less alike than those.
+
+**Measured at 23:56 UTC** (400 sessions of 50 hands, `near.txt`): on so much of their chances the two files make another move.
+
+| Before the flop | Flop | Turn | River |
+| ---: | ---: | ---: | ---: |
+| 4.8% | 16.1% | 16.5% | 16.2% |
+
+**For the manager, $0, a few minutes on a machine with the real files:** the same figure for the real file and each of the strangers. If they are lower there, a real cheat reads us better than the lab's does, and the ratio below is too low.
+
+```bash
+cd engine && cargo build --release -p council --example nearness
+target/release/examples/nearness --file 'OURS.bps?tables=OUR-GROUPS&read=never-all-in+near-all-in&map=1' --his 'STRANGER.bps?tables=ITS-GROUPS&read=never-all-in+near-all-in&map=1' --seed 1320371 --sessions 400
+```
 
 ## 1. What a strike wins
 
