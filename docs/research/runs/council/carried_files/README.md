@@ -72,7 +72,7 @@ The next whole bot's exam waits for these files, and on one machine it would tak
 **The start line,** the same for all six but for `MACHINE`. `BRANCHES` are the six machines' own branches in their order; each machine pushes to its own and only reads the others. Only at the manager's word:
 
 ```
-git fetch -q origin claude/search-road-1 && git checkout -q --detach COMMIT && COMMIT=COMMIT MACHINE=K/6 BRANCHES="claude/a claude/b claude/c claude/d claude/e claude/f" bash docs/research/runs/council/carried_files/free.sh
+git fetch -q origin claude/search-road-1 && git checkout -q --detach a620055d8107f477438e9a1f33b560af822098b3 && COMMIT=a620055d8107f477438e9a1f33b560af822098b3 MACHINE=K/6 BRANCHES="claude/a claude/b claude/c claude/d claude/e claude/f" bash docs/research/runs/council/carried_files/free.sh
 ```
 
 It comes back at once, and the same line goes on after any stop. `bash docs/research/runs/council/carried_files/free.sh look` says what it is doing. The headlines on each branch, in this order: `FILES TO CARRY, MACHINE K OF 6: it holds ...`; `... SCHOOL X IS THERE`; `... rows, unread`; last `... SCHOOL X IS THERE, AND ALL THE EVENINGS`. `STOPPED` or `BUT:` in one says what is wrong.
