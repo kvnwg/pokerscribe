@@ -203,6 +203,8 @@ What he doesn't know: he reckons with a council that doesn't plan (a planned ans
 
 **Added at 18:27 UTC, before its first counted hand: he knows the plans, too.** The same evenings at the told form once more, and now he asks the council that plans what it does, with 60 of our hands in mind, drawn anew for every hand (`--sample 60`, as `claude/gifted-hypatia-gvgjrh` does it for the strikes); in the play-outs that price our moves he reckons with the council that doesn't plan. Same rule.
 
+**Added at 19:09 UTC, with the first 12 evenings beside each stranger of the one who knows the plans seen (+8.2 ± 5.1 and -0.4 ± 3.2) and nothing after them:** the error beside `small` is too large to say anything by the rule, so he plays 24 more evenings beside each stranger (24 on, 1,024 on). The rule is read on all 48, the reading at 24 is shown as well. And the same cheat at the untold form, 24 evenings beside each stranger.
+
 Cards: 1,321,781 the evenings (0 on beside `small`, 1,000 on beside the outside bot), 1,321,782 more of them, 1,321,783 question 5, 1,321,784 plain hands without a council (what the loud and the strong play win untold), 1,321,820 practice, never counted.
 
 ## Seen before the order changed (15:43 UTC, on rows that were there)
