@@ -15,7 +15,7 @@
 | B | `trim-rise-0.02` |
 | **Today's, A and B, told** | the same and `&shared=off` |
 
-## What is played (`strong.sh`, sets `told`, `toldb`, `first`, `again`; 300 hands a session, 60 play-outs a changed move)
+## What is played (`strong.sh`, sets `told`, `toldb`, `early`, `again`; 300 hands a session, 60 play-outs a changed move)
 
 | | Table | Cards | Sessions |
 | --- | --- | --- | --- |
