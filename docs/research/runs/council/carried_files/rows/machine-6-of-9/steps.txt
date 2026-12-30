@@ -4,3 +4,5 @@
 2026-12-30T11:35:20Z schoolF: up to the turn, 8.7 MB packed in 1 pieces
 2026-12-30T11:49:23Z plays practice-amateur.schoolB+schoolF.csv
 2026-12-30T11:51:22Z practice-amateur.schoolB+schoolF.csv is there
+2026-12-30T11:51:28Z failed: schoolB
+2026-12-30T11:51:28Z it is over
