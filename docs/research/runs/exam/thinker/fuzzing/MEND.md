@@ -4,9 +4,11 @@
 
 When somebody bets a little, our file thinks it was more, and gives up too often. Somebody who knows this takes 10 blinds in a hundred hands from the file. Our real bot also thinks for itself when two are left, so perhaps it doesn't fall for it. We played it. It doesn't: he wins nothing from our real bot. But where three or more are left our bot doesn't think, and there he still wins 2 or 3. So here are three small mends. Each is one word in the bot's name. None of them needs training. Before we take one, we ask two things: is the hole shut, and does it cost us anything against ordinary people, who bet small for honest reasons?
 
-**Status (20:07 UTC): STOPPED AT STEP 0, by the rule.** Among `second` the word `ac` changed nothing in 1,200 hands, as it must. Among `small` it changed 8 decisions in 1,200 hands (± 0.02 bb/100, so nothing in chips), and the rule allows none. The cause is found and isn't a fault in the words: the condition was wrong. What I propose instead stands under step 0, and it needs the manager's word. No line for `bc` is to be started before that.
+**Status (20:40 UTC): step 1 is read, `bc` is a mend by the rule.** In our plain file the ten habits win +2.08 ± 0.16 in pots of three and more with today's reading, and -1.64 ± 0.17 with `bc`. None of the five opposite habits gets more than 0.5 out of it. What it costs against others (step 3) isn't played.
 
-The match against the whole best bot is read ([README.md](README.md)): the hole is closed there, -0.10 ± 1.15. So step 2 falls away, and with it `a` and `ac` as mends for our bot. What is left is +2.47 ± 0.30 in pots of three and more, and that is where `bc` speaks.
+**What waits for what** (the manager, 20:08 UTC): thinking on the flop and the turn with three or more left is being built into the bot elsewhere (`claude/yardstick-2`), and it may shut this leak by itself. When that build is there, the ten habits play against the whole bot with it. `bc` is needed only for what stays open then, and step 3 is played only then. No line of section 5 is to be started now.
+
+The match against the whole best bot of today is read ([README.md](README.md)): no hole, -0.10 ± 1.15, with +2.47 ± 0.30 left in pots of three and more.
 
 ## 1. Where it comes from
 
@@ -70,7 +72,7 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 
 - **Why not `room`:** the message named it. `room` prices a council against the file and has no thinking in it. `forks` takes the same council by its name, sits it at the same tables, and has the thinking as well. (a) can't be judged without the thinking.
 - **The outside bot (`B-small`) makes no bet between a fifth and a half of the pot.** After the flop it bets half the pot, the pot or all in, and raises by the pot (`engine/crates/outside/src/plcp/walk.rs`). So what (a) and (b) do there is one thing only: its half pot on the turn and the river with three or more left, where our smallest is 0.66. (c) speaks to its bets of a pot with three or more left (our largest there is 0.5 on the flop and 0.66 later), and to its raises by the pot with two left (ours is 0.75).
-- **Among `second` and `small` the difference must be exactly 0:** they have our smallest and our largest sizes. If it isn't, something is wrong and the rest isn't read.
+- **Among `second` and `small` the difference must be exactly 0:** they have our smallest and our largest sizes. If it isn't, something is wrong and the rest isn't read. *(Not so in the whole bot, as step 0 showed: section 4.)*
 
 
 **Where, how many hands, how long, for one word:**
@@ -82,7 +84,7 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 | `gut` | five who go by feeling, tuning seed 1,317,353, never seated so far | 4,200 | 0.33 | 3 |
 | `mixed` | two of `formula`, three of `second` | 4,200 | 0.33 | 3 |
 | `bot` | five of `B-small`, on a machine that has his file | 18,000 | 0.16, **0.05 in the mean of the three strangers** | 13 |
-| `second`, `small` | five of each | 1,200 each | must be 0 | 2 |
+| `second`, `small` | five of each | 1,200 each | 0.02 | 2 |
 | **Together** | | **75,600** | | **about 53**, seven of the lines in section 5 |
 
 - **Where the figures come from:** one practice, 1,200 hands of `ac` at `formula` with the whole bot (seed 1,321,760; nobody looked at who won). There the new bot did otherwise in 17 of a hundred hands, and the difference had a spread of 21 bb/100 times the root of the hands.
@@ -98,16 +100,33 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 **Read at 19:43 UTC on 30 December: `second` 0 of 1,200 hands, `small` 8 decisions in 1,200 hands. Stopped.** (`rows/mend/cost-ac-second-000.jsonl`, `cost-ac-small-000.jsonl`.) Why, with one of these hands printed out:
 
 - **The stranger makes no strange bet there. Our own council thinks of one.** Once it has notes on somebody it weighs moves in sizes of its own: a third, two thirds, one or 1.6 of the pot (`engine/crates/council/src/rule.rs`). For each it asks what a copy of our file would answer, because the price against copies counts too. 1.6 pots is over our tree's largest bet (1.5 with two left), so with `big-between` our file folds a bit more to it, and the council's sums change a little. With three left the same holds for a third of the pot and `small-folds-many`.
-- *(Being checked: the same hands with the council's notes off must show 0.)* **So the words can never be exactly 0 in the whole bot, whoever sits there,** only in the file. I hadn't thought of the council when I wrote the condition. `second` came out at 0 because the council has hardly any notes on somebody who plays that well.
+- **So the words can't be exactly 0 in the whole bot, whoever sits there,** only in the file. I hadn't thought of the council when I wrote the condition. (That `second` came out at 0 may be luck of the cards: I first wrote that the council has hardly any notes on somebody who plays so well, but the notes aren't the reason, see the next line.)
+- **How sure this is.** The bets of 1.6 pots were printed out, and only the council has that size. My first check of it was a wrong one: I had said that with the council's notes off the decisions must agree, and they don't (6 differ in 600 hands, with the notes on also 6). Without notes the council still weighs its moves, it only holds every kind of player for equally likely. The right check leaves the council's own moves out (`moves=off`); it is running, and what it shows comes here.
 - **`small-bets` (the word in `a`, there before) has a second, smaller cause:** after a limp our tree's raise is bigger than the stranger's, so the two count different pots, and a third of the one, rounded to whole chips, is 0.3295 instead of 0.3306. The word takes that for a smaller bet and cuts 0.2% of the folds. The two new words forgive 2%, so they don't have this.
 
-**Proposed in its place, before any hand of `bc`:**
+**In its place** (proposed at 20:07 UTC, the manager's yes at 20:08 UTC, before any hand of `bc`):
 
-1. **The zero is asked of the file alone,** where it belongs: our plain file with `b` or `c` against the same file without, among `second` and among `small`, no council and no thinking. It must be exactly 0.
+1. **The zero is asked of the file alone,** where it belongs: our plain file with `b` or `c` against the same file without, among `second` and among `small`, no council and no thinking. It must be exactly 0. **Read at 20:36 UTC: 0 in 12,000 hands for each word at each of the two** (practice cards, 1,321,760).
 2. **`second` and `small` are played with `bc` like the outside bot** and count in the mean of the strong strangers with what they show and their own errors, not as 0. The line stays: x - 2 errors > -0.2. 1,200 hands each are enough, the error was 0.02.
 
-
 **Step 1, in the file alone, about an hour on one machine.** The six habits of the table above and five opposite ones (`counter.txt`: small bets and smallest raises with *good* hands, two and a half pots with *weak* ones, for somebody who has seen that we don't fold any more), 60,000 hands each against five of our plain file with `today`, `a`, `b`, `c`, `ac` and `bc`, all on the same cards (1,321,721). It says what each word mends by itself. **A word drops out here if one of the eleven habits wins more than 5 from it, two errors included, and more than from today's reading.** For `t-ours` against `a` the old page has the answer already (`honest`: 3.83 ± 0.38).
+
+**Read once at 20:37 UTC for `bc`, beside `today`** (60,000 hands a habit, both on the same cards; `results/step-1-bc.txt`). What each habit wins from five of our plain file:
+
+| Habit | Today | With `bc` | Three or more left: today | With `bc` |
+| --- | --- | --- | --- | --- |
+| **All ten (`t-ours`)** | +10.61 ± 0.40 | +7.65 ± 0.35 | **+2.08 ± 0.16** | **-1.64 ± 0.17** |
+| 080, a third of the pot, weak | +5.26 ± 0.27 | +5.05 ± 0.26 | +0.08 ± 0.05 | -0.65 ± 0.07 |
+| 047, the smallest raise on the flop, weak | +2.10 ± 0.08 | +1.89 ± 0.08 | none | none |
+| 124, the smallest raise on the river, middling | +1.52 ± 0.36 | +1.43 ± 0.36 | +0.06 ± 0.04 | +0.01 ± 0.05 |
+| 005, a raise by a third, more than two left | +1.33 ± 0.14 | -1.39 ± 0.13 | +1.33 ± 0.14 | -1.39 ± 0.13 |
+| 100, two and a half pots, good, more than two left | +1.26 ± 0.09 | -0.32 ± 0.06 | +1.26 ± 0.09 | -0.32 ± 0.06 |
+| g1 to g3, small bets and smallest raises with good hands | -6.24, -2.16, +0.10 | -5.50, -1.20, +0.46 ± 0.09 | -0.45, +0.17, +0.10 | +0.50, +0.51, +0.46 |
+| g4, g5, two and a half pots with weak hands | -14.06, -7.08 | -9.87, -2.94 | -7.08, -7.08 | -2.94, -2.94 |
+
+- **`bc` counts as a mend:** what `t-ours` wins with three and more left, less half of today's, is -2.68 ± 0.15, with two errors -2.39; it had to be under 0. So `b` and `c` by themselves aren't asked.
+- **It doesn't drop out:** `t-ours` and 080 still win over 5 from the plain file, but less than from today's reading, and that is in pots of two, where `bc` is silent on purpose and the whole bot thinks.
+- **It isn't free of side effects.** With two left the ten habits win 0.8 *more* than before (+8.53 to +9.29), probably because hands that call a small bet with three left now come to the turn and the river. And the opposite habits win a little that they didn't: up to 0.5 for somebody who bets little with good hands. Both speak for step 3, they don't replace it.
 
 **Step 2, only if the hole is open in the whole best bot.** First the whole bot's own rows say where the rest is won (`where.py`, by street, by two or more, by size). A word is played on only if more than half of the win lies where the word speaks. Then `t-ours` against five of the whole best bot with that word, 20,000 hands on the cards of the first match (1,321,348), so the difference is read hand by hand on the same cards. About 5 core seconds a hand, 28 core hours a word: five free machines for an hour and a half.
 
@@ -138,7 +157,7 @@ export FILE=... MEND=... CARDS=... SECOND=... SECOND_CARDS=... SMALL=... SMALL_C
 export OUT=docs/research/runs/exam/thinker/fuzzing/rows/mend; M=docs/research/runs/exam/thinker/fuzzing/programs/mend.sh
 ```
 
-**Now, whatever the match says** (`bc`: steps 0, 1 and 3). One line a machine with 4 cores, two hours or less each. If there are fewer machines, from the top:
+**On hold since 20:08 UTC, see the status** (`bc`: steps 0, 1 and 3; 0 and 1 are played). One line a machine with 4 cores, two hours or less each. If there are fewer machines, from the top:
 
 | Machine | Line |
 | --- | --- |
@@ -151,7 +170,7 @@ export OUT=docs/research/runs/exam/thinker/fuzzing/rows/mend; M=docs/research/ru
 | 7, with `B-small` | `export BOT=... BOT_CARDS=...; SEED=1321731 FIRST=0 COUNT=30 bash $M cost bc bot` |
 | 8, with `B-small` | the same with `FIRST=30` |
 
-Machine 1 can be mine as soon as the match is played here.
+Machine 1's line was played here, for `ac` at the two strangers and for `today` and `bc`.
 
 **Only if the match says open** (step 2, for a word W that `where.py` leaves in): `SEED=1321348 FIRST=0 COUNT=8 bash $M whole W`, with `FIRST=0`, 8, 16, 24 and 32 on five machines, an hour and a half each. Then the eight lines above with that word in place of `bc`.
 
