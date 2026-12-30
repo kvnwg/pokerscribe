@@ -7,7 +7,7 @@
 //!         [--beside formula|amateur|learned --tables N] [--his 'FILE2?tables=DIR2&map=1']
 //! ```
 //!
-//! With `--his` the attackers don't have our file: they take it for this one, reckon with its bookings and play it before the flop. At the table our file sits as ever, and what
+//! With `--his` the attackers don't have our file: they take it for this one, reckon with its bookings and play it before the flop, and who acts weak acts on it. At the table our file sits as ever, and what
 //! is booked is booked against ours. Not for live councils.
 //!
 //! With `--beside` only one council, or one copy of our file, sits there, and the four others are the exam's weak players of that kind, whom the attacker knows
@@ -356,6 +356,8 @@ fn main() {
     let play: Shared = Arc::new(Readable::new(Arc::clone(&ours), None));
     // Our file, or what an attacker without it takes for ours.
     let taken_for = args.get("his").map_or_else(|| Arc::clone(&ours), |x| another(x));
+    // Who acts weak plays the file that he has in between.
+    let own = agent("plain", Arc::clone(&taken_for));
     let his: Option<Shared> = args.contains_key("his").then(|| Arc::new(Readable::new(Arc::clone(&taken_for), None)) as Shared);
     assert!(his.is_none() || !args.contains_key("council") && !args.contains_key("five"), "--his: with plain files only");
     // The words of a trial that no name may ask for come out first.
@@ -432,7 +434,7 @@ fn main() {
     for who in get("who", "file").split(',') {
         let from = std::time::Instant::now();
         let odd = |odd: Odd| {
-            let plain = plain.clone();
+            let plain = own.clone();
             Agent::new(who, move || Box::new(Oddly(plain.player(), odd)))
         };
         let lbr6 = |name: &str| {
@@ -444,14 +446,14 @@ fn main() {
             }
         };
         let player = match who {
-            "file" => plain.clone(),
+            "file" => own.clone(),
             "lowest" => odd(Odd::Lowest),
             "river" => odd(Odd::River),
             "tight" => odd(Odd::Tight),
             _ if who.starts_with("plays:") => agent("plays", another(&who["plays:".len()..])),
             _ => match (How::named(who), who.strip_prefix("books:").or(who.strip_prefix("plans:"))) {
                 (Some((how, until)), _) => {
-                    let plain = plain.clone();
+                    let plain = own.clone();
                     Agent::new(who, move || Box::new(Acts::new(plain.player(), how, until)))
                 }
                 (_, Some(rest)) => {

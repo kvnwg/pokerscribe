@@ -33,7 +33,7 @@ pay|paybeside) for k in $([ $what = pay ] && echo five || echo formula amateur l
   for h in "" -his; do [ -z "$h" ] || who="plays:$H,$who"; [ -s pay/$k$h/books_trap6_1.csv ] || "$X/planner" --file "$F" --books 0 --who $who "${more[@]}" $([ -z "$h" ] || printf -- '--his\n%s' "$H") --seed $seed --sessions $a --threads 4 --to pay/$k$h >> cheat.log 2>&1; log "$step $k$h: $?"; done; done;;
 lone) for k in formula amateur learned; do for h in "" -his; do f=lone$h/$a-$k.csv; more=(); [ -z "$h" ] || more=(--his "$H")
   [ -s $f ] || "$X/lone" --file "$F" --council "$O$(way $a)" --kind $k --tables 1316671 --seed 1320368 --strikes 1320369 --settings trap-all,trap6 --deals 300 --sessions $b "${more[@]}" --threads 4 --out $f >> cheat.log 2>&1; log "$step $k$h: $?"; done; done;;
-open) mkdir -p open/ours open/his; [ -s open/ours/trap6.csv ] || "$X/planner" --file "$F" --who trap6,books:trap6:0.5,books:trap6:1 --seed 1320364 --sessions $a --threads 4 --to open/ours >> cheat.log 2>&1; log "$step, ours: $?"
-  [ -s open/his/trap6.csv ] || "$X/planner" --file "$F" --his "$H" --who "plays:$H,trap6,books:trap6:0.5,books:trap6:1,small:1" --seed 1320364 --sessions $a --threads 4 --to open/his >> cheat.log 2>&1; log "$step, his: $?";;
+open) mkdir -p open/ours open/his; [ -s open/ours/books_trap6_1.csv ] || "$X/planner" --file "$F" --who trap6,books:trap6:0.5,books:trap6:1 --seed 1320364 --sessions $a --threads 4 --to open/ours >> cheat.log 2>&1; log "$step, ours: $?"
+  [ -s open/his/small_1.csv ] || "$X/planner" --file "$F" --his "$H" --who "plays:$H,trap6,books:trap6:0.5,books:trap6:1,small:1" --seed 1320364 --sessions $a --threads 4 --to open/his >> cheat.log 2>&1; log "$step, his: $?";;
 *) log "$step: no such step";;
 esac; done

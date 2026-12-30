@@ -36,7 +36,7 @@ Lab files, as for the earlier prices: six players, 100 blinds, 60 card groups a 
 | ---: | ---: | ---: | ---: |
 | 4.8% | 16.1% | 16.5% | 16.2% |
 
-**The real file and the two real strangers** (the manager's measurement, 30 December, 00:14 UTC, the same command with 100 sessions; those files aren't on this machine):
+**The real file and the two real strangers** (the manager's measurement, told on 30 December at 00:13 UTC, the same command with 100 sessions; those files aren't on this machine):
 
 | | Before the flop | Flop | Turn | River |
 | --- | ---: | ---: | ---: | ---: |
@@ -82,7 +82,7 @@ As in `../safety/README.md`, step 1b, and **on the same cards**: deals 1,320,363
 - The realistic bookkeeper reckons what a move would book *if his file were ours*. **What is really booked is reckoned with our file.**
 - So we see what a booked blind costs each of them.
 
-**And with a gate that rises** (added at 00:20 UTC on the manager's question, before any result was read): a new word, `rise=0.02`, will ask for 0.02 more certainty (the logarithm of the odds that he isn't like us) for every hand that we have seen of him. How much more must he act weak to stay open? 100 sessions of 300 hands at seed 1,320,364 with one chair that keeps notes and never acts on them: how sure it is of each kind of cheat hand by hand, so how many hands are open with the usual line (2.94) and with the rising one, and what each way of playing costs him.
+**And with a gate that rises** (added at 00:13 UTC on the manager's question, before any result was read): a new word, `rise=0.02`, will ask for 0.02 more certainty (the logarithm of the odds that he isn't like us) for every hand that we have seen of him. How much more must he act weak to stay open? 100 sessions of 300 hands at seed 1,320,364 with one chair that keeps notes and never acts on them: how sure it is of each kind of cheat hand by hand, so how many hands are open with the usual line (2.94) and with the rising one, and what each way of playing costs him.
 
 ## 3. On paper: his best plan for a whole session
 
