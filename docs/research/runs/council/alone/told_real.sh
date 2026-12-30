@@ -11,6 +11,7 @@
 #   (../strong_stranger/README.md). Or a list for each table: GUESSES="small:big-tree,second second:big-tree,small bot:big-tree,second"; a machine needs only the files of its own tables.
 #   At a stranger's own table his file is left out. small, second, big-tree and bot are known by name; any other says where it lies, its card groups
 #   (k200, k10, k200-second, or FOLDER#SHA256 of its river.abs) and its sha256.
+# BESIDE= (empty): today's bot needn't sit there. FROM_ROUND=40: later rounds, so cards that no share has played. Both the same for all machines, and again whenever the line goes on after a stop.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS, PATCH, SMALL, SMALL_CARDS, SECOND, SECOND_CARDS (any files), BIN, REMOTE, SESSIONS, HANDS, ROUNDS.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -36,7 +37,7 @@ form() { awk -F'\t' -v n="$1" '$1 == n { print $2 }' $J/forms.txt; }
 wrong_words() { # says what is wrong with the settings, or nothing
   local n x with
   [[ "$TABLES" =~ ^[023]( [023])*$ ]] || { echo 'TABLES="2 3 0"'; return; }
-  for n in $FORMS today today-told; do
+  for n in $FORMS ${BESIDE-today today-told}; do
     [ -n "$(form "$n")" ] || { echo "no form $n in forms.txt"; return; }
     [[ " $FORMS " == *" $n "* ]] || { echo "$n has to be among the forms"; return; }
     case $n in today*) continue;; *-rise-*-told) with=${n%%-*}-rise-0.02;; *-told) with=${n%-told};; *) continue;; esac
@@ -145,7 +146,7 @@ done
 # each stranger. Beside the weak ones the strangers hold the strong chairs in turn, a round each. The clock, never a figure, says where the list ends.
 blocks() {
   local r k kind people cards first at x=${SESSIONS:-16}; local -a who; read -ra who <<< "$STRANGERS"
-  for ((r = 0; r < ${ROUNDS:-200}; r++)); do
+  for ((r = ${FROM_ROUND:-0}; r < ${ROUNDS:-200}; r++)); do
     for k in 0 1 2 3 4; do
       kind=$(cut -d ' ' -f $((k + 1)) <<< "folk formula amateur learned gut"); people=1316671 first=$((130000 + x * r)) cards=$((1320579 + k)); [ $kind != folk ] || { people=1317859; first=$((110000 + x * r)); }
       [ "${who[r % ${#who[@]}]}" != bot ] || first=$((first + 5000))       # the bot's machines are a group of their own, with a list of their own: never the others' sessions

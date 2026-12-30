@@ -24,7 +24,7 @@ def read(folder, against, way=2):
     rows, odd, seconds = {}, 0, 0.0
     for path in sorted(glob.glob(f"{folder}/{against}-*.jsonl")) or sorted(glob.glob(f"{folder}/{against}-*.jsonl.gz")):
         lines = [json.loads(line) for line in (gzip.open if path.endswith(".gz") else open)(path, "rt", encoding="utf-8")]
-        head, lines = lines[0], lines[1:]
+        head, lines = lines[0], [x for x in lines[1:] if "detail" not in x]
         assert head["against"] == against
         for line in lines:
             assert line["hands"] == head["hands"] and len(line["arms"]) == len(head["habits"])

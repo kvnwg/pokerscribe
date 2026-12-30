@@ -1,0 +1,123 @@
+# The mend for small bets: the plan (30 December 2026, $0)
+
+## Like you're five
+
+When somebody bets a little, our file thinks it was more, and gives up too often. Somebody who knows this takes 10 blinds in a hundred hands from the file. Our real bot also thinks for itself when two are left, so perhaps it doesn't fall for it. That is being played now. In case it does, here are three small mends. Each is one word in the bot's name. None of them needs training. Before we take one, we ask two things: is the hole shut, and does it cost us anything against ordinary people, who bet small for honest reasons?
+
+**Status (15:21 UTC): the words are built and tested, off unless named. No counted hand is played.** The hole itself: [README.md](README.md).
+
+## 1. Where it comes from
+
+The hands of round 2 against our own file once more, the same to the last digit, with every decision written down (`programs/where.sh`, `results/where.txt`). bb/100, in brackets how often in a hundred hands he does otherwise than the file.
+
+| Habit | In all | Two left | Three or more left | First bets | Raises |
+| --- | --- | --- | --- | --- | --- |
+| **All ten (`t-ours`)** | **+10.38 ± 0.42** (39.0) | **+8.33 ± 0.38** (34.1) | **+2.06 ± 0.15** (4.9) | +9.25 ± 0.40 | +1.13 ± 0.11 |
+| 080: a third of the pot with a weak hand | +5.17 ± 0.30 (37.1) | +5.04 ± 0.29 | +0.13 ± 0.05 | all | none |
+| 047: the smallest raise on the flop with a weak hand | +2.17 ± 0.09 (5.2) | all | none | none | all |
+| 124: the smallest raise on the river with a middling hand | +1.84 ± 0.44 (2.8) | +1.75 ± 0.44 | +0.09 ± 0.03 | none | all |
+| 005: a raise by a third of the pot, more than two left | +1.25 ± 0.12 (1.6) | none | all | none | all |
+| 100: two and a half pots on the flop with a good hand, more than two left | +1.02 ± 0.07 (3.2) | none | all | all | none |
+
+`t-ours` by street:
+
+| | Two left, bet | Two left, raise | Three or more, bet | Three or more, raise |
+| --- | --- | --- | --- | --- |
+| Flop | -0.73 ± 0.06 | +0.47 ± 0.05 | **+1.19 ± 0.10** | **+0.62 ± 0.09** |
+| Turn | **+1.81 ± 0.13** | none | +0.11 ± 0.02 | 0.00 ± 0.05 |
+| River | **+6.77 ± 0.34** | none | +0.10 ± 0.05 | +0.04 ± 0.02 |
+
+- **Four fifths of the hole lie in pots of two, most of it on the river.** There our best bot thinks. So the thinking can shut at most 8.3 of the 10.4.
+- **At least 2.1 stay whatever the thinking does,** because on a street that three or more began the file alone speaks. Of these, 1.0 are the very big bets (100), the rest small bets and raises. It can be 0.5 more: a raise with "two left" may stand on a street that three began, and the rows don't say.
+- 2.1 is far under the line of 5. **So if the whole bot still has a hole over 5, it must be in pots of two, where it thinks.** That isn't what one would expect, but there is a way it can happen:
+
+**Why the thinking may not shut it: the rule `known=0.01` ties it to the file.** The thinking knows the bet's true size. But a move that the file makes less than one time in a hundred with a hand is taken out of what the thinking wants (`Over::keep_known`, `engine/crates/search/src/over.rs`). To a third of the pot the file answers as to a half. A hand that the file always folds to a half may therefore never call a third, also where the thinking would call. The same was seen before: the rule costs our best bot 91 ± 26 bb/100 against the learner of ten million hands, and all of that comes back when it rests after strange bets (`../../../adapting/README.md`, step W). But resting for the whole hand after any strange raise (`unless=odd`) cost 0.82 ± 0.12 at the weak tables and 0.32 ± 0.06 among strangers (step X), and stayed out.
+
+## 2. The candidates
+
+All of them are words in the file's `read=`, and in the searcher's too, because both names carry the same file name (`both:` refuses two that differ). Built in `engine/crates/blueprint/src/table_play.rs`, off unless named.
+
+| | The word | What it does |
+| --- | --- | --- |
+| **(a)** | `small-bets` in place of `tiny-first` (it was there) | Against every bet or raise under the menu's smallest, the file's folds are cut to what the price deserves, and what is cut is called: against a third of the pot read as a half, a quarter of the folds. On every street after the flop, whoever is in |
+| **(b)** | `tiny-first+small-folds-many` (**new**) | The same, but only on a street that three or more began, those who have folded since counted. There nobody thinks |
+| **(c)** | `tiny-first+big-between` (**new**) | A bet over the menu's largest that isn't all in was read as that largest one (`never-all-in`). It still is, but the *answer* is mixed between the file's answer to that one and its answer to an all-in, with the pseudo-harmonic shares. Two and a half pots with three left: from calling as against half a pot to folding about seven times in ten. For a first bet these shares ask for exactly the folds that the price deserves (tested), and it's the weak hands that fold, not all alike |
+
+**What each does to the pot in the file's head on the later streets: nothing, and that is on purpose.** The reading of the hand stays as it is today, only the answer changes.
+
+| The bet, called by one | Real pot after it | In the file's head, today and with every candidate | What follows |
+| --- | --- | --- | --- |
+| A third of the pot, turn or river, two left (read as a half) | 1.67 pots | 2.00 | The stacks look a sixth shorter against the pot than they are. Harmless on the river, small on the turn |
+| Two and a half pots on the flop, three left (read as a half) | 6 pots | 2 | The file plays on as if the stacks were three times as deep against the pot as they are. **(c) doesn't mend that.** It makes it rarer, because the weak hands fold at once. If two are left on the turn, the thinking takes over with the true pot |
+
+The file could only have the true pot in its head if its tree had such a bet. An all-in instead isn't one: after it the hand is over in the tree.
+
+**What each does to the thinking:**
+
+- **(a) loosens `known=` just where it hurts.** Every hand that folds to a small bet then calls it with some chance over 1%, so the thinking may call too, at its own price. The rule holds everywhere else. It is much narrower than `unless=odd`, which let go of the whole hand after any strange raise.
+- **(b) changes nothing in pots of two,** except how the moves on earlier streets are read when the thinking guesses who holds what.
+- **(c) also lets the thinking fold** to a bet over the menu's a hand that the file never folds to its largest one.
+
+**One more that I saw and don't propose yet, (d):** the searcher has a word that lets `known=` rest only where it faces a bet of up to a third of the pot (`at=lead+checked+usual+over+raised`, in `engine/crates/search/src/anchor.rs`). It touches the thinking alone. It would come into question if (a) shuts the hole and costs too much.
+
+**Tests** (`engine/crates/blueprint/tests/read_rules.rs`, four new or longer ones): the words have names; (b) answers like `small-bets` on streets that three began and like `tiny-first` everywhere else, over 6,000 random hands; (c) is the mix of the file's own two answers, for one hand and for a range, also for the second one behind the bet, and changes no reading; and **neither word changes anything, to the last bit, against somebody who makes the menu's own bets in chips.** The last one fails if the 2% that forgive rounding are taken out.
+
+## 3. What it costs against others
+
+With the whole best bot of today in our chair, council, mend and thinking (`trim-rise-0.02`), and beside it the same bot with the word: what the new one wins more, at the same decisions, on the same cards (`forks`, `more:NEW than OLD`). Only decisions where the two differ are priced, so the errors are small.
+
+- **Why not `room`:** the message named it. `room` prices a council against the file and has no thinking in it. `forks` takes the same council by its name, sits it at the same tables, and has the thinking as well. (a) can't be judged without the thinking.
+- **The outside bot (`B-small`) makes no bet between a fifth and a half of the pot.** After the flop it bets half the pot, the pot or all in, and raises by the pot (`engine/crates/outside/src/plcp/walk.rs`). So what (a) and (b) do there is one thing only: its half pot on the turn and the river with three or more left, where our smallest is 0.66. (c) speaks to its bets of a pot with three or more left (our largest there is 0.5 on the flop and 0.66 later), and to its raises by the pot with two left (ours is 0.75).
+- **Among `second` and `small` the difference must be exactly 0:** they have our smallest and our largest sizes. If it isn't, something is wrong and the rest isn't read.
+
+
+**Where, how many hands, how long** (the practice for these figures is still running; they follow in the next commit):
+
+| Table | Who sits there | Hands for each word | Error in bb/100, about | Core hours |
+| --- | --- | --- | --- | --- |
+| `folk` | five of the open folk, tuning seed 1,317,856 | follows | follows | follows |
+| `formula`, `amateur`, `learned` | the exam's three, tuning seed 1,316,690, never seated so far | follows | follows | follows |
+| `gut` | five who go by feeling, tuning seed 1,317,353, never seated so far | follows | follows | follows |
+| `mixed` | two of `formula`, three of `second` | follows | follows | follows |
+| `bot` | five of `B-small`, on a machine that has his file | follows | follows | follows |
+| `second`, `small` | five of each | 1,200 each | must be 0 | follows |
+
+## 4. The rule, written before any hand
+
+**Step 0, the zero.** Among `second` and `small` the word `ac`, which holds every change, makes no decision otherwise than today's bot: 0 of 1,200 hands each. One would be enough to stop. In the practice: 0 in 100 hands of `second`.
+
+**Step 1, in the file alone, about an hour on one machine.** The six habits of the table above and five opposite ones (`counter.txt`: small bets and smallest raises with *good* hands, two and a half pots with *weak* ones, for somebody who has seen that we don't fold any more), 60,000 hands each against five of our plain file with `today`, `a`, `b`, `c`, `ac` and `bc`, all on the same cards (1,321,721). It says what each word mends by itself. **A word drops out here if one of the eleven habits wins more than 5 from it, two errors included, and more than from today's reading.** For `t-ours` against `a` the old page has the answer already (`honest`: 3.83 ± 0.38).
+
+**Step 2, only if the hole is open in the whole best bot.** First the whole bot's own rows say where the rest is won (`where.py`, by street, by two or more, by size). A word is played on only if more than half of the win lies where the word speaks. Then `t-ours` against five of the whole best bot with that word, 20,000 hands on the cards of the first match (1,321,348), so the difference is read hand by hand on the same cards. About 5 core seconds a hand, 28 core hours a word: five free machines for an hour and a half.
+
+- **Shut:** what is left, less half of what he wins from today's whole bot, plus two errors of that difference, is under 0.
+- **080 by itself isn't played against the whole bot** (the manager, 15:17 UTC): it is the first sentence in `t-ours` and almost only in pots of two, and the machines are wanted elsewhere. Nobody waits for it.
+
+**Step 3, the cost.** `bc` goes first, because it speaks only where nobody thinks, and that rest stays open whatever the thinking does. So it is played also if the hole isn't open in the whole bot. Then `b` and `c` by themselves, if `bc` fails, to see which half is at fault. `a` and `ac` are played only if step 2 needs them. Council on, thinking on, everybody else as in the exam:
+
+- **At most 0.5 bb/100 lost at the folk, and at most 0.5 at the mean of the exam's three, two errors included** (x - 2 errors > -0.5, each of the two by itself).
+- **Among strong strangers no loss at 0.2** (the manager, 15:17 UTC), read as the exam reads it: the mean of `second`, `small` and the outside bot, two errors included (x - 2 errors > -0.2). The first two are exactly 0 by step 0, so it allows 0.6 at the outside bot by itself; his own figure is said beside it, so that nothing hides in a mean.
+- `gut` and the mixed table are reported. No line was given for them. If a word loses more than 0.5 for certain at one of them, that stands in the headline, and the manager decides.
+
+**Which word is taken:** of those that shut the hole and pass the cost, the one that loses least at the mean of the folk and the three. If the next one is within one error of the difference, the narrower one: `b`, `c`, `bc`, `a`, `ac` in this order. If none shuts it, idea (d) is the next one to build a plan for. If one shuts it and costs too much, (d) too.
+
+**Once more on fresh cards** for the word that is taken, steps 2 and 3 with the same lines (1,321,722 for the habits, 1,321,732 for the tables). This plan picks a word, it adopts nothing: our best bot changes only by the exam's rule and Kevin's yes.
+
+**Every row is read once, when its step is whole.** Nothing is left out, and what a word loses is said as plainly as what it mends.
+
+## 5. How to play it
+
+Seeds for the mend are 1,321,721 to 1,321,760: the habits 721 and 722, the tables 731 and 732, practice 760. From the repository's root, with the engine of this commit:
+
+```
+(cd engine && cargo build --release -p exam --example forks)
+export FILE=... MEND=... CARDS=... SECOND=... SECOND_CARDS=... SMALL=... SMALL_CARDS=... BIN=$PWD/engine/target/release/examples
+D=docs/research/runs/exam/thinker/fuzzing
+SEED=1321721 COUNT=120 OUT=rows/mend bash $D/programs/mend.sh hole ac                       # step 1, for today a b c ac bc
+SEED=1321348 FIRST=0 COUNT=8 OUT=rows/mend bash $D/programs/mend.sh whole a                 # step 2, FIRST=0 8 16 24 32 on five machines
+SEED=1321731 FIRST=0 COUNT=40 OUT=rows/mend bash $D/programs/mend.sh cost a folk            # step 3; FIRST=40, 80, ... on others
+```
+
+A piece that is there isn't played again. The first line of every row file says word, table and cards.
+
+**What this can't show:** how somebody does who learns against the mended bot for a long time. The habits are ten sentences and their opposites, done always. A bot that calls small bets more can be bled by small bets with good hands; the five opposite habits ask that, but only in the form in which I could think of it. And the people at the weak tables are made by us.

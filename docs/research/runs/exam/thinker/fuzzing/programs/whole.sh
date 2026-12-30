@@ -1,7 +1,7 @@
 #!/bin/bash
 # Habits alone among five of the whole best bot of 30 December 2026: council, mend and thinking (../README.md, point 5 of how it is read). $0.
 #   SEED=... HANDS=500 COUNT=40 OUT=rows/whole bash whole.sh NUMBERS OF HABITS
-# FILE, MEND, CARDS and BIN as in play.sh. Each habit gets five bots of its own with their own notes. A number that is there isn't played again.
+# FILE, MEND, CARDS and BIN as in play.sh. Every decision that counts is written down too (`--detail 1`, read by where.py); it changes no figure. Each habit gets five bots of its own with their own notes. A number that is there isn't played again.
 set -uo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 : "${SEED:?the cards}" "${COUNT:?table numbers}" "${OUT:?a folder}" "${BIN:?where forks is}" "${FILE:?our file}" "${MEND:?its mend}" "${CARDS:?its card groups}"
@@ -17,7 +17,7 @@ for n in "$@"; do
   [[ $rule == *=* ]] || rule="on=$rule"
   to="$OUT/whole-$n-$(printf %03d $FIRST).jsonl"; [ -s "$to" ] && continue
   { printf '{"against": "whole", "seed": %s, "hands": %s, "habits": ["%s"]}\n' "$SEED" "$HANDS" "$n"
-    "$BIN/forks" --plain "$ours" --arms "free:trick:$rule:$ours" --table "bot:both:$council|$thinks" --seed "$SEED" --hands "$HANDS" --first "$FIRST" --count "$COUNT" --pairs "${PAIRS:-100}" --ways own,all --each no --threads "$T" 2> "$to.err"
+    "$BIN/forks" --plain "$ours" --arms "free:trick:$rule:$ours" --table "bot:both:$council|$thinks" --seed "$SEED" --hands "$HANDS" --first "$FIRST" --count "$COUNT" --pairs "${PAIRS:-100}" --ways own,all --each no --detail 1 --threads "$T" 2> "$to.err"
   } > "$to.part" && mv "$to.part" "$to" && rm -f "$to.err" || { echo "FAILED $to" >&2; exit 1; }
   echo "$(date -u +%FT%TZ) $to"
 done

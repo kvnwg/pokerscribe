@@ -159,6 +159,11 @@ def off_the_list(cfg, one):
     return B.kept_out() & set(re.findall(r"(?:^|[:&?|@])(\w+)=", template(cfg, one)))
 
 
+def is_told(cfg, words):
+    """Whether this bot is told that it sits alone. The braver exam's two are; a typed one is too, unless its entry says ``"told": false``."""
+    return (typed(cfg, words) or {}).get("told", True)
+
+
 def right_typed(cfg, name):
     """Everything that can be wrong with a typed bot's entry, before a hand is played."""
     one = typed(cfg, TYPED + name)
@@ -170,17 +175,23 @@ def right_typed(cfg, name):
         wrong('either "words" (the council\'s, on today\'s best) or "name" (the whole bot)')
     if not one.get("parts") or not isinstance(one["parts"], list):
         wrong('"parts" is missing: a list that says in plain words what is in it. It stands on the page')
-    if re.search(r"[\s,]", re.sub(r"\{[\w-]+ cards\}", "", said)) or not said.startswith("both:"):
-        wrong("a whole bot's name begins with both: and holds no comma and no space")
+    if re.search(r"[\s,]", re.sub(r"\{[\w-]+ cards\}", "", said)) or not re.match(r"(ask:on:)?both:", said):
+        wrong("a whole bot's name begins with both:, or with ask:on:both: if it asks the one-blind question, and holds no comma and no space")
+    if said.startswith("ask:") != ("|over:tiny=check&{SEARCH}" in said):
+        wrong("ask:on: and over:tiny=check&{SEARCH} go together: a searcher has to know its own bet of one blind (council/alone/one_blind/README.md)")
     if re.search(r"~|//|(^|[:=@|&])[/.]|\.(bps|plcp|patch|abs)\b", said):
         wrong("no path stands in the name: {NAME} is a carried file, {NAME cards} its card tables, {FILE} {MEND} {COUNCIL} {SEARCH} are today's best's own")
     open_ = {m[0] for m in re.findall(r"\{([^{} ]*)( cards)?\}", said)}
     if no := open_ - {"FILE", "MEND", "COUNCIL", "SEARCH"} ^ set(carries):
         wrong(f"{', '.join(sorted(no))}: every file that it names has to stand in \"carries\", and nothing else")
     filled = said.replace("{COUNCIL}", cfg["council"])
-    twice = [w for w in ("shared", "pays", "credit") if len(re.findall(rf"[&?]{w}=", filled)) != 1]
-    if twice or "&shared=off" not in filled:
-        wrong("shared=off, pays= and credit= have to stand in it once each: this is the exam of a bot that is told that it sits alone")
+    told, many = one.get("told", True), {w: len(re.findall(rf"[&?]{w}=", filled)) for w in ("shared", "pays", "credit", "door", "upper", "clean")}
+    if told not in (True, False):
+        wrong('"told" is true or false, without quotes')
+    if many["pays"] != 1 or many["credit"] != 1 or told and (many["shared"] != 1 or "&shared=off" not in filled):
+        wrong("shared=off, pays= and credit= have to stand in it once each: this is the exam of a bot that is told that it sits alone. A bot that isn't told says so in its entry: \"told\": false")
+    if not told and (has := [w for w in ("shared", "door", "upper", "clean") if many[w]]):
+        wrong(f'its entry says "told": false, and yet {", ".join(has)}= stands in its name: only a told council has that')
     for file, f in carries.items():
         if not re.fullmatch("[0-9a-f]{64}", f.get("sha256") or "") or not f.get("at"):
             wrong(f"{file}: at, sha256 (all 64 digits) and cards")
@@ -587,8 +598,14 @@ def judged(cfg, figs, elsewhere=()):
             if K.too_much(cfg, a, f):
                 fails.append(f"{a}: he wins {f} more than from {whom}, the limit is {lim[a]:g}, error included")
     clear = all(f.z >= K.CLEAR for f in wins)
+    why = ["a clear win at the mixed tables, in both tests" if clear else f"no clear win at the mixed tables ({wins[0]} and {wins[1]})"]
+    if not is_told(cfg, words_of(cfg)):         # an ordinary bot: five weak ones are the second question of every exam before this one, so a clear win there counts too
+        five = [K.average([figs[f"{k}-{t}"] for k in cfg["weak"]]) for t in (1, 2)]
+        there = all(f.z >= K.CLEAR for f in five)
+        why.append(f"{'a clear win' if there else 'no clear win'} at five weak ones, the three kinds together ({five[0]} and {five[1]})")
+        clear = clear or there
     said = "the exam says nothing" if sick else "don't adopt" if fails or not clear else "passes"
-    return said, sick + fails + ["a clear win at the mixed tables, in both tests" if clear else f"no clear win at the mixed tables ({wins[0]} and {wins[1]})"]
+    return said, sick + fails + why
 
 
 def only(cfg, got, which):
@@ -619,9 +636,11 @@ def read(cfg, got):
         rows = [[got[n][1][i] for i in sorted(got[n][1])] for n in names]
         return K.average([K.of_sessions(x, lambda r: r["arms"][0]["ways"][best_way(cfg, all_[n])] - r["arms"][1]["ways"][best_way(cfg, all_[n])]) for n, x in zip(names, rows)])
     of = lambda kind: [n for n, p in all_.items() if p["kind"] == kind and "again" not in p and "shown" not in p]
-    top = ["# Two told councils on the same cards", "", "| Bot | Verdict |", "| --- | --- |", *[f"| **{called(cfg, x)}** | **{re.search(r'^# The told exam of .*?: (.+)$', each[x], re.M)[1]}** |" for x in "AB"], "",
+    top = [f"# Two {'told councils' if all(is_told(cfg, w) for w in sitting(cfg)) else 'bots'} on the same cards", "", "| Bot | Verdict |", "| --- | --- |", *[f"| **{called(cfg, x)}** | **{re.search(r'^# The told exam of .*?: (.+)$', each[x], re.M)[1]}** |" for x in "AB"], "",
            "Each is read by itself, with the same limits, against today's best. If both pass, the owner chooses.", "",
-           f"What {called(cfg)} wins more than {called(cfg, 'B')}, from the same sessions; it decides nothing: at the mixed tables {between(of('mixed'))}, among five strong strangers {between(of('strong'))} bb/100.", ""]
+           f"What {called(cfg)} wins more than {called(cfg, 'B')}, from the same sessions; it decides nothing: at the mixed tables {between(of('mixed'))}, among five strong strangers {between(of('strong'))}"
+           # At five weak ones a typed bot is held against today's best, one of the braver exam against itself untold: only two of a kind can be told apart there.
+           + (f", among five weak ones {between(of('weak'))}" if all(typed(cfg, w) for w in sitting(cfg)) else "") + " bb/100.", ""]
     return "\n".join(top + [f"---\n\n{each[x]}\n" for x in "AB"])
 
 
@@ -661,8 +680,10 @@ def read_one(cfg, got, elsewhere=()):
     if wrong:
         return "\n".join(top + ["**No verdict. Nothing is read until this is right:**", "", *[f"- {w}" for w in wrong]])
     said, why = judged(cfg, figs, elsewhere)
-    safe, said_of_him = K.found(cfg, "somebody who fakes weakness")
-    if said == "passes":
+    (safe, said_of_him), told = K.found(cfg, "somebody who fakes weakness"), is_told(cfg, words_of(cfg))
+    if said == "passes" and not told:
+        said = "passes: it may be adopted on the owner's word"
+    elif said == "passes":
         said = "passes: adopted on the owner's word, for tables where nobody else is ours" if safe else "passes the tables, BUT NOT TO BE ADOPTED YET: " + (
             "the owner's line says that a cheat takes too much" if said_of_him else "the owner's line on what a cheat may take isn't in the settings")
     if said.startswith("passes") and (worse := behind(cfg, figs)):
@@ -671,8 +692,9 @@ def read_one(cfg, got, elsewhere=()):
     hands, of_mixed = lambda p: p["sessions"] * p["hands"], [n for n, p in all_.items() if p["kind"] == "mixed" and "again" not in p and "shown" not in p]
     lines = top + [f"# The told exam of {called(cfg)}: {said}", "", *who_it_is(cfg), "",
                    *K.played_from(cfg, got), reader_changed(got), "", f"Try number {len(cfg['tries before']) + (2 if cfg.get('which') == 'B' else 1)} of a bot that thinks. Before it: {'; '.join(cfg['tries before'])}.", "", "Why this verdict:", "",
-                   *[f"- {w}" for w in why], "", "**The word is right only where nobody else at the table is ours.** Whoever seats the bot says it, and with a second bot of ours at the table it must stay out.", "",
-                   "**What a cheat may take** is the owner's to say. " + (said_of_him or "His line isn't there yet."), "",
+                   *[f"- {w}" for w in why], "", *(["**The word is right only where nobody else at the table is ours.** Whoever seats the bot says it, and with a second bot of ours at the table it must stay out.", "",
+                   "**What a cheat may take** is the owner's to say. " + (said_of_him or "His line isn't there yet."), ""] if told else
+                   ["**This bot isn't told that it sits alone.** It guards itself against a second bot of ours at the table as today's best does, so it may sit anywhere today's best may.", ""]),
                    f"## Mixed tables: what {called(cfg)} wins more than today's best", "", f"bb/100, one standard error after the ±. {sum(hands(p) for p in all_.values() if p['kind'] == 'mixed' and 'again' not in p and 'shown' not in p and p['test'] == 1):,} hands a test.", "", "| | Test 1 | Test 2 | Both | In plain chips |", "| --- | ---: | ---: | ---: | ---: |"]
     row = lambda words, bold="", **x: f"| {bold}{words}{bold} | {over(cfg, figs, tests=(1,), **x)} | {over(cfg, figs, tests=(2,), **x)} | {bold}{over(cfg, figs, **x)}{bold} | {over(cfg, figs, ' chips', **x)} |"
     lines += [row("All of them", "**"), *[row(f"{n} weak ones of five", ones=[n]) for n in cfg["weak ones"]], *[row(f"Beside `{k}`", kinds=[k]) for k in cfg["weak"]],
@@ -694,7 +716,7 @@ def read_one(cfg, got, elsewhere=()):
     lines += ["", "## One weak one and four strong ones: shown, and it decides nothing", ""]
     lines += ["| Table | Hands | More than today's best | In plain chips |", "| --- | ---: | ---: | ---: |"] if any(n in figs for n in alone_) else []
     lines += [f"| one {all_[n]['of']}, four {all_[n]['table']} | {hands(all_[n]):,} | {figs[n]} | {figs[n + ' chips']} |" if n in figs else f"One {all_[n]['of']}, four {all_[n]['table']}: not played whole, so not read." for n in alone_]
-    lines += ["", f"fcpa6, who knows our file and nobody's notes ({hands(all_['fcpa6']):,} hands, five of ours): " + ("the told bot and today's best are one bot to him, to the last digit. So what he and wide-T win from today's best stands, and neither was asked again." if figs["fcpa6"] else
+    lines += ["", f"fcpa6, who knows our file and nobody's notes ({hands(all_['fcpa6']):,} hands, five of ours): " + (f"{'the told bot' if told else called(cfg)} and today's best are one bot to him, to the last digit. So what he and wide-T win from today's best stands, and neither was asked again." if figs["fcpa6"] else
               f"**he meets another bot,** so both attackers were played in full. More than from today's best, fcpa6 wins {figs['fcpa6-full']} ({hands(all_['fcpa6-full']):,} hands, the limit is {cfg['limits']['fcpa6']:g}) and wide-T {figs['wide-t']} "
               f"({hands(all_['wide-t']):,} hands; the limit, {cfg['limits']['wide-t']:g}, is over the fixed file)."), "",
               "The exam's look at itself: " + ", ".join(f"{c} {figs[c]} (chips {figs[c + ' chips']})" for c in ("check-bad", "check-mixed", "check-strong")) + ".",

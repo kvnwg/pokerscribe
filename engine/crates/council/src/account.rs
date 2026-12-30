@@ -109,22 +109,41 @@ pub fn compare(s: &State, did: Action, reading: &mut Reading, file: &dyn File, s
 /// What `seat`, whose cards were turned up at the end `s`, gave away in the hand, less what it won by moves better than
 /// our file's: big blinds, below 0 if it won more.
 pub fn paid(s: &State, seat: usize, file: &dyn File, salt: u64) -> f64 {
+    whole(s, &by_move(s, seat, file, salt))
+}
+
+/// What the moves of [`by_move`] come to, in big blinds.
+fn whole(s: &State, moves: &[(usize, f64)]) -> f64 {
+    moves.iter().fold(0.0, |sum, x| sum + x.1) / s.big_blind() as f64
+}
+
+/// The same twice: all of the player's moves, and only those made after `us` had folded, which nobody gave to us ([`crate::agent::Clean`]).
+pub fn paid_apart(s: &State, seat: usize, us: usize, file: &dyn File, salt: u64) -> [f64; 2] {
+    let mut moves = by_move(s, seat, file, salt);
+    let all = whole(s, &moves);
+    let folded = s.history().iter().position(|m| m.seat as usize == us && m.action == Action::Fold).unwrap_or(usize::MAX);
+    moves.retain(|x| x.0 > folded);
+    [all, whole(s, &moves)]
+}
+
+/// By move of `seat`, with its place in the hand: what it gave away less what it won, in chips. None if the hand books nothing.
+fn by_move(s: &State, seat: usize, file: &dyn File, salt: u64) -> Vec<(usize, f64)> {
     let table = Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button());
     let mut at = State::new(&table.expect("a hand that was played"), *s.deal()).expect("the same cards");
     let mut reading = Reading::default();
     let hole = s.hole_cards(seat);
     let hand = Starts::get().at(hole) as u64;
-    let mut sum = 0.0;
-    for m in s.history() {
+    let mut moves = vec![];
+    for (place, m) in s.history().iter().enumerate() {
         if m.seat as usize == seat {
             if unstored(file, &at, &[hole])[0] {
-                return 0.0;
+                return vec![];
             }
             let seed = mix(mix(salt ^ 0x9A1D, spot(&turned(&at))), hand);
             let compared = compare(&at, m.action, &mut reading, file, seed, DEALS);
-            sum += compared.gift(WOULD).0 - compared.gain(WOULD);
+            moves.push((place, compared.gift(WOULD).0 - compared.gain(WOULD)));
         }
         at.apply(m.action).expect("a legal move");
     }
-    sum / s.big_blind() as f64
+    moves
 }

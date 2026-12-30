@@ -1,0 +1,12 @@
+3000 sessions of 60 hands a crowd, five of it beside the plain file. Percent, over all chances, and in brackets how far people differ (the median one's chances and more).
+                                             rows          large          small   large - small -
+plays a hand                          23.0 ( 6.3)    23.5 ( 6.2)    23.3 ( 6.2)      +0.5    +0.3
+raises before the flop                15.3 ( 3.4)    15.1 ( 2.9)    15.2 ( 2.5)      -0.2    -0.2
+folds to a raise before the flop      79.7 ( 8.1)    79.1 (10.0)    79.3 ( 8.3)      -0.6    -0.4
+bets the flop if it may               41.7 ( 8.8)    41.7 ( 7.5)    41.5 ( 6.8)      -0.0    -0.2
+bets the turn if it may               37.3 ( 6.0)    37.3 ( 5.2)    37.0 ( 5.5)      +0.0    -0.2
+bets the river if it may              34.3 ( 5.8)    34.9 ( 6.2)    34.2 ( 6.0)      +0.6    -0.1
+folds to a bet on the flop            58.9 ( 4.2)    58.5 ( 5.0)    59.0 ( 4.5)      -0.4    +0.1
+folds to a bet on the turn            53.5 ( 5.6)    53.3 ( 5.8)    53.3 ( 5.6)      -0.2    -0.2
+folds to a bet on the river           60.1 ( 7.4)    59.8 ( 6.5)    59.4 ( 6.9)      -0.4    -0.8
+raises a bet after the flop            9.6 ( 2.2)     9.5 ( 1.8)     9.5 ( 1.5)      -0.2    -0.1

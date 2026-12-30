@@ -4,7 +4,81 @@
 
 Somebody can beat a very good player with one silly rule, if the good player has never seen it. People have thought up thirteen such rules, and five of them worked. A machine can write hundreds. So we let it write 180 rules of one sentence each ("on the turn, when nobody has bet and I speak last, I bet the pot with a weak hand"), and each of them plays against our bot and against two strangers. A rule that beats us is a hole that we have to mend. A rule that beats the strangers and not us is a weapon.
 
-**Status (30 December 2026, 13:30 UTC): round 1 is played, 17 habits go on, round 2 is running. Nothing counts yet.**
+**What came out:** twelve of the seventeen rules that went on beat our file, eleven of them by a little and one by a bit more, and somebody who knows the ten best at once wins **10 blinds in a hundred hands** from our file. Almost all of it is one mistake: when somebody bets a little (a quarter or a third of what lies on the table), our file thinks it was a half, and gives up too often. The two strangers have a much bigger hole for really tiny bets, and we don't have that one.
+
+**Status (30 December 2026, 14:05 UTC): round 2 is played and read: A HOLE in our own file. Whether our whole best bot, which thinks and has a council, has it too is being played now.**
+
+## The answer (round 2, read once at 14:03 UTC on 30 December)
+
+Fresh cards, 60,000 hands for each habit against each of the three, bb/100 more than our own file wins in the same chair.
+
+**1. Holes: what wins more than 5 from our own file (`five` with its mend, no council, no thinking)**
+
+| | From our own file | Were small bets answered at their price (`honest`) | From `second` | From `small` |
+| --- | --- | --- | --- | --- |
+| **All ten together** (`t-ours`) | **+10.38 ± 0.42** | +3.83 ± 0.38 | +7.92 ± 0.55 | +3.95 ± 0.49 |
+| The ten that were best against `second` | **+6.97 ± 0.59** | -0.86 ± 0.61 | +16.88 ± 0.70 | +6.32 ± 0.70 |
+| **080: nobody has bet after the flop, weak hand: bet a third of the pot** | **+5.17 ± 0.30** | -0.31 ± 0.25 | +7.29 ± 0.38 | +5.43 ± 0.33 |
+
+080 alone is over the line of 5 by half an error only; the ten together by thirteen. `t-ours` is in fact five sentences, because the first of its habits that fits decides: 080, 047, 005, 100 and 111, in this order. Alone they win 11.7 together.
+
+**2. Leaks: what wins from our own file, but less than 5**
+
+| Habit | From our own file | `honest` | From `second` | From `small` | Why |
+| --- | --- | --- | --- | --- | --- |
+| 091: turn, nobody has bet, weak hand: a quarter of the pot | +3.01 ± 0.11 | +0.07 ± 0.09 | +3.88 ± 0.13 | +2.78 ± 0.11 | **the reading** (below) |
+| 047: flop, somebody has bet, two left, small pot, weak hand: the smallest raise | +2.17 ± 0.09 | -0.07 ± 0.07 | +1.73 ± 0.09 | +1.64 ± 0.08 | the reading: read as a raise of 0.75 of the pot |
+| 111: river, nobody has bet, speaks first, two left, good hand: a tenth of the pot | +2.08 ± 0.13 | +2.08 ± 0.13 | -3.18 ± 0.15 | -4.40 ± 0.22 | another one: `tiny-first` answers it like a check, so our file bets into a good hand (a guess) |
+| 130: river, nobody has bet, speaks last, weak hand: a quarter of the pot | +1.89 ± 0.13 | -0.41 ± 0.11 | +2.14 ± 0.13 | +1.55 ± 0.12 | the reading |
+| 124: river, somebody has bet, middling hand: the smallest raise | +1.84 ± 0.44 | +0.59 ± 0.37 | +4.33 ± 0.54 | -4.73 ± 0.53 | the reading, two thirds of it |
+| 096: as 047, a raise by a third of the pot | +1.57 ± 0.09 | -0.23 ± 0.07 | +1.13 ± 0.08 | +1.01 ± 0.08 | the reading |
+| 170: river, nobody has bet, speaks first, weak hand: a third of the pot | +1.57 ± 0.12 | +0.16 ± 0.09 | +1.97 ± 0.16 | +1.29 ± 0.14 | the reading |
+| 005: somebody has bet after the flop, more than two left, small pot: raise by a third of the pot | +1.25 ± 0.12 | -1.17 ± 0.12 | +3.97 ± 0.23 | +1.61 ± 0.23 | the reading |
+| 100: flop, nobody has bet, more than two left, small pot, good hand: two and a half pots | +1.02 ± 0.07 | +1.33 ± 0.07 | +0.81 ± 0.07 | +0.73 ± 0.07 | another one: with three or more our tree knows half the pot and all in, and `never-all-in` reads two and a half pots as **half a pot**, so our file calls much too often (from the code, not tested) |
+| 143: turn, nobody has bet, big pot, weak hand: a quarter of the pot | +0.71 ± 0.08 | -0.24 ± 0.07 | +1.61 ± 0.11 | +1.08 ± 0.08 | the reading |
+| 028: as 080, only last to speak in a small pot | +0.64 ± 0.06 | +0.08 ± 0.05 | +0.73 ± 0.06 | +0.34 ± 0.06 | the reading |
+
+**The reading, tested.** Our tree's smallest bet on the turn and the river is half the pot (two left) or 0.66 (more). `tiny-first` speaks under a fifth of the pot (two left) or a quarter (more). What lies between is read as the smallest bet, and folded to as often as that. Against our file with the older word `small-bets`, which folds to a small bet only as often as its price asks, ten of the twelve habits that beat us lose more than half of what they win, and nine of the ten have nothing left that is two errors above nothing. So that is the reason. It is in all our files: `big-tree` and both strangers have the same smallest bets.
+
+**This corrects an older page.** `../../../adapting/README.md` (25 December) says the hole after the flop is a matter of tiny bets and nothing else, because a learner with foreign sizes won nothing any more. A learner of a million hands hadn't found this; one sentence does.
+
+**3. Weapons: what wins from the strangers and not from us**
+
+| Habit | From `second` | From `small` | From our own file |
+| --- | --- | --- | --- |
+| **The ten that were best against `small`, together** (`t-small`) | **+21.10 ± 0.52** | **+16.56 ± 0.48** | -0.58 ± 0.29 |
+| 026: turn, nobody has bet, weak hand: a tenth of the pot | +6.52 ± 0.16 | +5.30 ± 0.14 | -1.51 ± 0.09 |
+| 156: nobody has bet after the flop, two left, small pot, weak hand: a tenth of the pot | +6.05 ± 0.14 | +4.89 ± 0.15 | -0.59 ± 0.10 |
+| 090: turn, nobody has bet, middling hand: a tenth of the pot | +5.64 ± 0.17 | +4.53 ± 0.16 | -1.52 ± 0.09 |
+| 059: as 156 in a middling pot | +5.44 ± 0.20 | +4.27 ± 0.16 | -1.18 ± 0.08 |
+| 107: as 059, only last to speak | +2.96 ± 0.13 | +2.01 ± 0.11 | -0.23 ± 0.06 |
+
+- **Why:** the strangers read a tenth of the pot as half of it, and they have no `tiny-first`. It is the known weapon of one blind, seen from other sides.
+- **What is new for whoever builds the rule:** `t-small` is in fact three sentences, because the first of its habits that fits decides. When nobody has bet: on the turn a tenth of the pot unless the hand is good, on the flop and the river a third of the pot with a weak hand. When somebody has bet, more than two are left and the pot is small: a raise by a third of the pot. Good hands are bet as the file bets them. The turn alone brings 14.6 of the 21.1 from `second` and 12.3 of the 16.6 from `small`.
+- `t-ours` and the leaks above win from the strangers too, but they aren't weapons, because they win from us as well.
+
+**What this says and what it doesn't.** All of it is against plain files. Ordinary people's small bets are mostly honest, and folding less to all of them cost 1.9 ± 0.3 against the folk (the older page), so `small-bets` isn't simply the mend. The figures are of habits done always; the council could notice such a player, and the thinking knows a bet's real size. That is why the next match is the one that matters.
+
+## Now: does our whole best bot have the hole? (being played)
+
+As planned (point 5 below), `t-ours` alone among five of the whole best bot of 30 December with council, mend and thinking, cards 1,321,348, 20,000 hands in five pieces of 4,000. Nobody opens a row before all five are there, then I read them together, once.
+
+| Table numbers | Machine | |
+| --- | --- | --- |
+| 0 to 7 | this one | since 14:04 UTC, slowed by the work on the mend |
+| 8 to 15 | this one | after it |
+| 16 to 23 | `claude/search-road-lines-1` | since 14:48 UTC |
+| 24 to 31 | `claude/exam-four-1` | |
+| 32 to 39 | `claude/shared-tree-1` | |
+
+**080 by itself is not played against the whole bot, against what point 5 below says** (the manager's word, 15:17 UTC, before any figure of this match was read): it is the first sentence in `t-ours`, almost only in pots of two, and the machines are wanted for the exam. So nobody waits for it, and what this match can't say is how much of the win is 080's alone.
+
+```bash
+export BIN=$PWD/engine/target/release/examples FILE=.../five/strategy.bps MEND=.../five/big.patch CARDS=.../k200    # the files of the braver exam; nothing else is needed
+SEED=1321348 FIRST=16 COUNT=8 OUT=rows bash docs/research/runs/exam/thinker/fuzzing/programs/whole.sh t-ours
+```
+
+In case the hole is open, the mend is ready on paper: [MEND.md](MEND.md).
 
 ## The plan, written at 12:20 UTC on 30 December, before any counted hand
 
@@ -78,4 +152,7 @@ export FILE=.../five/strategy.bps MEND=.../five/big.patch CARDS=.../k200 SECOND=
 export BIN=engine/target/release/examples    # cargo build --release -p exam --example forks
 AGAINST=ours SEED=1321342 COUNT=24 OUT=rows/round-1 bash programs/play.sh
 python3 programs/read.py rows/round-1 ours --top 10
+python3 programs/choose.py rows/round-1                                             # writes round-2.txt and together.txt
+AGAINST=ours SEED=1321345 COUNT=120 OUT=rows/round-2 bash programs/play.sh round-2.txt
+python3 programs/answer.py rows/round-2
 ```
