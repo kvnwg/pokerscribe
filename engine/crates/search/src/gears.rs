@@ -19,7 +19,7 @@ use nlhe::{Action, Card, Street};
 
 use crate::agents::Shared;
 
-/// Decisions after the flop with two in that a bot with two gears left to its thinking in this program, and those in the high gear.
+/// Questions after the flop with two in that a bot with two gears left to its thinking in this program, and those that the high gear answered. Where every hand is asked about, each is one.
 static ASKED: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
 
 /// How often the thinking was asked, and how often in the high gear: only to say how often the gear is on ([`Geared`]).

@@ -69,7 +69,7 @@ def on(files):
         rows = [json.loads(x) for f in files if os.path.basename(f).startswith(t + "-") for x in open(f, encoding="utf-8")]
         asked, high = (sum(r["gears"][i] for r in rows if "gears" in r) for i in (0, 1))
         if asked:
-            print(f"{t:8} {asked} decisions with one other in, the high gear in {high / asked:.1%}; {sum('arms' in r for r in rows)} sessions")
+            print(f"{t:8} {asked} questions to the thinking with one other in, the high gear answered {high / asked:.1%}; {sum('arms' in r for r in rows)} sessions")
 
 
 def read(files):

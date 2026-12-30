@@ -46,7 +46,7 @@ if [ "${1:-}" != run ]; then
     [ ! -e "$PACK" ] || tar -xJf "$PACK" -C "$W/rows" --skip-old-files || fail "the pushed rows can't be unpacked"
     for old in "$HOME/braver-exam" "$HOME/thinker-exam"; do [ ! -d "$old/cards" ] || [ -e "$W/cards" ] || ln -s "$old/cards" "$W/cards"; done
     setsid nohup bash $S/whole.sh run >> "$W/said.txt" 2>&1 < /dev/null 9>&- &
-    echo $! > "$W/pid"; say "machine $MACHINE started"; echo "Started. Look: bash $S/whole.sh look"; exit 0
+    echo $! > "$W/pid"; say "machine $MACHINE started"; echo "Started. Look: bash ${SELF:-$S/whole.sh} look"; exit 0
 fi
 
 # --- the detached part ---

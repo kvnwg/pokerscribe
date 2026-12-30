@@ -83,8 +83,10 @@ Today's best bot to the letter (`../exam/braver/FROZEN_BRAVER.md`) against itsel
 
 **The rule, written at 22:46 UTC on 30 December, before any hand on a real file:**
 
-1. **First, is the gear on at all?** After the first four pieces at `bot` (40 sessions) `gears.py on` is read, and nothing else. If the high gear plays fewer than 40% of the decisions with one other in there, the test stops: the lab's strangers were too much like us. (In the lab it is about 80% of all pots of an evening.)
+1. **First, is the gear on at all?** After the first four pieces at `bot` (40 sessions) `gears.py on` is read, and nothing else. If the high gear answers fewer than 40% of what the thinking is asked there (mostly last cards of two, each asked with every hand), the test stops: the lab's strangers were too much like us. (In one practice session in the lab it was 82% at `other` and 0% at `formula`.)
 2. **One question, `both`:** yes if the three strong tables together, each counting the same, are ahead by 2.5 errors, and the three weak ones together aren't behind by 2.
 3. **If `both` says no, each half by itself,** by the same two lines, but with 2.8 errors at the strong tables, because these are two more tries.
 4. `odd` has to be 0 and the chips within 3 errors of the forks. Read once, when all machines are done.
 5. **A yes** means: on to the exam, together with thinking for three and more if that passes. It adopts nothing.
+
+**The start line's program ran through once in small** on the lab files (22:57 UTC, seed 1,321,973, one session at `other` and one at `formula`): rows, pushes and headline were there, and `odd` was 0.
