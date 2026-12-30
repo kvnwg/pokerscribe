@@ -159,13 +159,36 @@ Both are above the 2 that were asked, by more than 2.5 errors. So the council is
 
 - The council does it, not the file: what it adds grows from 26 with 50 to 37 with 100 and 50 with 200.
 - This is half of the figure the bar asks for. The other half is the table with strangers.
-- **Why I don't trust the size yet.** Looked up in the code after this count: none of our weak players looks at how much is still behind when it answers a bet. `formula` and `amateur` go by their hand and the price of the call, and `learned` has its answers from hands replayed at 100 blinds. So with more chips they go on paying where real people may get careful. Of the council's own four kinds of model only `D` is told how deep the stacks are.
+- **Why I didn't trust the size at first** (answered below, "What the recorded hands say"). Looked up in the code after this count: none of our weak players looks at how much is still behind when it answers a bet. `formula` and `amateur` go by their hand and the price of the call, and `learned` has its answers from hands replayed at 100 blinds. So with more chips they go on paying where real people may get careful. Of the council's own four kinds of model only `D` is told how deep the stacks are.
+
+**A check beside it: do real loose players go on paying when there is more behind?** Written at 18:23 UTC, before any figure. $0, recorded hands with six players (July 2009, five sites, the public archive and the reader of `../council/big_bets/`), only sums leave the program, and nobody's name or hash.
+
+- **Who:** people who put money in of their own will before the flop in 35% or more of their *other* hands, with 60 hands or more. Beside them, as a ruler, those under 25%.
+- **The figure (one, read once):** after the flop somebody bets into them. How often do they stay in, when they play for 141 blinds or more (own stack or the deepest of the others still in, whichever is less) and when they play for 71 to 122? Compared only within the same street, the same pot before the bet (under 10, 10 to 20, 20 to 40, 40 to 80 blinds) and the same price (the bet up to 0.6, up to 1, up to 1.5, above 1.5 pots), each cell weighed by the smaller of its two numbers of cases. Two of our three kinds of weak player answer by the price alone, so for them the difference is about nothing.
+- **The rule:** if real loose people stay in less often when they are deep, by 3 in 100 or more and by 2.5 errors (errors by person), the +16 is too high and this page says so. If the difference is within 3 in 100 of nothing with an error of 1 in 100 or less, this reason for doubt is gone.
+- **Beside it:** what these people lose per 100 hands at both depths, the same person compared with themselves. I expect it to be too noisy to decide anything.
+- **What it can't see:** who gets deep in 2009 has often just won, so may be the better one of the loose players. Comparing each person with themselves helps only in the second figure, so the first is also given that way.
+
+**What the recorded hands say (18:38 UTC, read once, `programs/real.py`, `results/real.txt`): yes, real loose people go on paying, and with twice the chips they lose about twice as much.** 1,924,083 hands could be followed, five times what I had reckoned with.
+
+| | Playing for 71 to 122 blinds | For 141 or more | The difference |
+| --- | ---: | ---: | ---: |
+| **How often loose people stay in,** same street, pot and price | 50.8 in 100 (118,912 answers) | (27,567 answers) | **-1.4 ± 0.4** |
+| The same, tight people | 41.6 in 100 | | -2.5 ± 0.3 |
+| **What loose people win, bb/100** | -33.9 ± 4.6 (103,710 hands) | -66.1 ± 7.4 (43,987 hands) | **-32 ± 9** |
+| The same, tight people | +1.4 ± 0.8 | +3.6 ± 1.5 | +2 ± 2 |
+
+- **By the rule this reason for doubt is gone:** the difference is within 3 in 100, with an error under 1. They do get a little more careful, more so in big pots: 5.0 in 100 less in pots of 40 to 80 blinds, on 1,748 answers.
+- **The money says the same, and more clearly than I expected.** It comes from the 461 tables (one site) whose records tell for every hand who won what.
+- **One figure in the file is not to be used:** the same person compared with themselves loses 60 ± 11 more when deep. That flatters. Whoever gets deep has just won, and only people who got there are in that comparison. The table above adds up all hands, where this can't happen.
+- **What stays open:** pots over 80 blinds before the bet aren't in the first figure, and it is 2009.
+- On the way, before any figure was seen, two faults of my reader were found by comparing pots with what was paid out: a bet that nobody called was counted as won at one site, and it was taken back from the wrong player. Both are mended; now rake is 1.5% of the pots and 0.1% of the hands are odd.
 
 **What may hide something:**
 
 - The lab file stands for `five`, and it knows 100 blinds only. With 200 in front of it, it plays as if they were 100 in its book.
 - The council plays without the thinking. The thinking closed about a quarter of the hole at 50 among strangers and none at 200.
-- The weak players were made for about 100 blinds. How real weak people play with 200 in front of them isn't known, and that decides more than any count here.
+- The weak players were made for about 100 blinds. How real weak people play with 200 in front of them decides more than any count here (a check of it stands above).
 - No rake, and nobody leaves the table or buys more chips when we sit down with 200.
 - Everybody gets their stack anew for every hand, so nobody plays long with what they have won.
 
