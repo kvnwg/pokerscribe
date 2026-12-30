@@ -21,7 +21,7 @@
 1. For each of the lines 10 + 0.3, 0.2, 0.15 and 0.1: does it hold at the told door (all of a strike counts), and at our best bot's own door (what it is worth more than there)?
 2. The exam of this evening waits for this reading. Each of its two forms gets the loosest of the four lines that holds at its own door. If none holds at a form's door, that form doesn't plan ahead in it.
 
-**Changed at 17:49 UTC, before anybody had opened a row:** a block takes about 35 minutes on the machines, not the 12 that I had measured here, so 50 minutes give one block and errors about twice as large as planned. Every machine therefore plays **two** blocks: when its share ends, the same start line once more, which plays one block and stops. The reading moves to about 18:45 UTC. The rule stays as it was written.
+**Changed at 17:47 UTC, before anybody had opened a row:** a block takes about 35 minutes on the machines, not the 12 that I had measured here, so 50 minutes give one block and errors about twice as large as planned. Every machine therefore plays **two** blocks: when its share ends, the same start line once more, which plays one block and stops. The reading moves to about 18:45 UTC. The rule stays as it was written.
 
 It adopts nothing: how safe is safe enough is the owner's to say, with these figures. Cards: 1,321,841 (the hands in which he hides) and 1,321,842 (the strikes); practice 1,321,859 and 1,321,860. People beside him by 1,316,671 from session 193,000 on.
 
