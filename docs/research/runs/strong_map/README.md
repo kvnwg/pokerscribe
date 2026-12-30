@@ -39,6 +39,7 @@ The method and most of the program are the other session's (`claude/yardstick-2`
 | `many-a2`, `many-b2` | A, B: three or more in, added at 23:07 | 1,321,867, 868, from hand 20,000 on | 100,000 hands |
 | `two-a2`, `two-b2` | A, B: pots of two, added at 23:35 | 1,321,864, 865, from hand 12,000 on | 12,000 hands |
 | `two-o`, `river-o`, `many-o` | the outside bot, added at 23:35 | 1,321,872 to 874 | 12,000, 120,000 and 20,000 hands |
+| (cards and practice of `near`) | at no table | 1,321,880 and 881 | |
 | `river-a`, `river-b` | A, B: only the river in pots of two, the file plays up to it (see "The river") | 1,321,870, 871 | 120,000 hands each, and 120,000 more (`-a2`, `-b2`) if there is time |
 
 Practice that never counts: 1,321,900. Run by [`play.sh`](play.sh), read by [`read.py`](read.py); A and B count the same each. Errors: after the flop by hand; before it from the play-outs and from the chance of the rare spots.
@@ -219,5 +220,7 @@ At each table of the map two files advise that don't sit there: the other strang
 
 - *It carries over* if it is ahead of the thinking bot by 2.5 errors at `two-a2` and `two-b2` together, **and** by 2.5 errors at the outside bot's table.
 - *A finding of lab files only* if the first holds and the second doesn't. *Luck* if the first doesn't.
+- **The form that our real bot could have, added at 23:55, before any fresh hand was read (asked for by the manager).** Its second adviser may be no file that sits in the exam, for that would be knowing the opponent. What is left are `four-flopturn` (the tree of `five`, finer card groups, more practice) and `big-tree` (an older tree, the same groups): both nearer to `five` than A and B are to our lab file. So **`near`**: a third lab file, with our lab file's own tree, 60 other card groups (seed 1,321,880), an hour of practice (seed 1,321,881), at no table. The form: `near` and ours pick the same move, each ahead by more than one error, no all-in. It is judged at the same decisions and on the same draws. **It is worth building only if** it is ahead of the thinking bot by 2.5 errors at `two-a2` and `two-b2` together **and** not behind at the outside bot's table (no loss of more than one error). A near relative makes the same mistakes as we do, so I expect less of it than of the +5.0.
+- **What it costs in play** is measured too: the seconds of one core that two advisers need for a decision, by street, on a quiet machine, with 4,000 play-outs a move and with 1,000.
 - At `river-o` the forms of the second set are read by the same bar as before, and that table alone says which one a gear should have among strangers of another make.
 

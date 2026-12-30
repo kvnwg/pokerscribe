@@ -10,7 +10,8 @@
 //!      [--also 'NAME[;NAME...]']  other strategies that are asked at the same decisions and play nothing: their moves stand in `c`, and every move of theirs is paid too;
 //!                              in `w` what each helper says that every move is worth
 //!      [--from 1]              after the flop: only decisions from this street on (3: the river)
-//!      [--again ROWS]          no hands of its own: the decisions of these rows (same --seed, --part and --draws) once more, on the same draws
+//!      [--again ROWS]          no hands of its own: the decisions of these rows (same --seed, --part and --draws) once more, on the same draws;
+//!                              without --bot, against the mix `b` that stands in them, so that nobody has to think again
 //! ```
 //!
 //! The file sits in seat 0 with the button going round, `--others` in the five other seats. `--helpers` are other strong strategies: each picks a move as well, by
@@ -24,7 +25,7 @@
 //!
 //! A JSON line for each: the spot, every move with the file's chance of it (`p`, and the bot's `b`), what it is worth in big blinds (`v`, on the draws that pay), the
 //! moves picked by the others' own draws (`x`) and by each helper's (`y`), and in `file` what these win more than the file's mix (`own`, `cross`, with their errors) and how far each was
-//! ahead on the draws that picked it, with the error of that (`seen`, `helped`): a little too much, as `own` is a little too little. In `bot` the same against the bot's mix.
+//! ahead on the draws that picked it, with the error of that (`seen`, `helped`): a little too much, as `own` is a little too little. In `bot` the same against the bot's mix. `t`: seconds that the helpers took.
 
 use std::collections::HashMap;
 use std::sync::Arc;
@@ -216,18 +217,19 @@ fn name(action: Action) -> String {
 
 impl Map {
     /// What there is at a decision of seat 0. `None` if there is only one move.
-    fn look(&self, state: &State, seed: u64, race: Option<usize>) -> Option<Value> {
+    /// `played`: the bot's mix here, known from an earlier row; else the bot is asked.
+    fn look(&self, state: &State, seed: u64, race: Option<usize>, played: Option<Vec<(Action, f64)>>) -> Option<Value> {
         let public = PublicState::new(state);
         let mut probs = ActionProbs::new();
         self.file.action_probs(&public, state.hole_cards(HERO), &mut probs);
         // All the moves of the file's menu here, also those that it never makes with this hand.
         let (mut menu, mut mine) = (Vec::new(), probs.as_slice().to_vec());
         abstract_game::Offers::offer(&self.menus, state, &mut menu);
-        let bots = self.bot.as_ref().map(|bot| {
+        let bots = played.or_else(|| self.bot.as_ref().map(|bot| {
             probs.clear();
             bot.action_probs(&public, state.hole_cards(HERO), &mut probs);
             probs.as_slice().to_vec()
-        });
+        }));
         let also: Vec<Vec<(Action, f64)>> = self.also.iter().map(|its| {
             probs.clear();
             its.action_probs(&public, state.hole_cards(HERO), &mut probs);
@@ -263,7 +265,9 @@ impl Map {
         };
         let (x, n, seen, seen_bot, _) = pick(&self.others, mix(seed ^ 1))?;
         // Somebody else's idea of the same spot. If it says that nobody could come here, the file's move stands.
+        let asking = std::time::Instant::now();
         let helped: Vec<_> = self.helpers.iter().enumerate().map(|(i, them)| pick(them, mix(seed ^ 2 ^ (i as u64) << 8))).collect();
+        let asking = asking.elapsed().as_secs_f64();
         let mut asked: Vec<usize> = used.iter().copied().chain([x]).chain(helped.iter().flatten().map(|h| h.0)).collect();
         asked.sort_unstable();
         asked.dedup();
@@ -293,7 +297,7 @@ impl Map {
             "cards": cards(&state.hole_cards(HERO)), "board": cards(state.board()), "line": state.history().iter().map(|m| name(m.action)).collect::<Vec<_>>().join(" "),
             "moves": moves.iter().map(|&a| name(a)).collect::<Vec<_>>(), "p": mine.iter().map(|m| round(m.1)).collect::<Vec<_>>(),
             "v": every.iter().map(|&a| if asked.contains(&a) && asked.len() > 1 { json!(round(pays.mean(a))) } else { Value::Null }).collect::<Vec<_>>(),
-            "x": x, "y": helped.iter().map(|h| h.as_ref().map(|h| h.0)).collect::<Vec<_>>(), "n": n, "file": against(&file, seen, true),
+            "x": x, "y": helped.iter().map(|h| h.as_ref().map(|h| h.0)).collect::<Vec<_>>(), "n": n, "t": round(asking), "file": against(&file, seen, true),
         });
         if let Some(bot) = &bot {
             let mut b = vec![0.0; moves.len()];
@@ -378,7 +382,7 @@ fn main() -> Result<(), String> {
                     let hole: Vec<[Card; 2]> = (0..PLAYERS).map(|s| if s == HERO { *own } else { [free[2 * s], free[2 * s + 1]] }).collect();
                     let mut state = State::new(&cfg, Deal::new(&hole, [free[20], free[21], free[22], free[23], free[24]]).expect("no card twice")).expect("a table");
                     line.iter().for_each(|&a| state.apply(a).expect("it was played"));
-                    if let Some(mut x) = map.look(&state, mix(mix(seed ^ 0x6472_6177) ^ i as u64), Some((map.draws as f64 * (k as f64 / often as f64).sqrt().min(16.0)) as usize)) {
+                    if let Some(mut x) = map.look(&state, mix(mix(seed ^ 0x6472_6177) ^ i as u64), Some((map.draws as f64 * (k as f64 / often as f64).sqrt().min(16.0)) as usize), None) {
                         x["k"] = json!(k);
                         x["came"] = json!(came);
                         println!("{x}");
@@ -395,11 +399,18 @@ fn main() -> Result<(), String> {
                     let hand = row["hand"].as_u64().expect("a row after the flop");
                     let (mut state, _) = start(hand);
                     let mut nth = 1;
+                    let action = |word: &str| match word { "f" => Action::Fold, "x" => Action::Check, "c" => Action::Call, r => Action::RaiseTo(r[1..].parse().expect("a size")) };
                     for word in row["line"].as_str().expect("its moves").split(' ') {
                         nth += u64::from(state.current_player() == Some(HERO) && state.street() != Street::Preflop);
-                        state.apply(match word { "f" => Action::Fold, "x" => Action::Check, "c" => Action::Call, r => Action::RaiseTo(r[1..].parse().expect("a size")) }).expect("it was played");
+                        state.apply(action(word)).expect("it was played");
                     }
-                    if let Some(mut x) = map.look(&state, mix(mix(seed ^ 0x6472_6177) ^ hand) ^ nth, None) {
+                    // What the bot did there stands in the row (rounded), so it needn't think again.
+                    let played = row["b"].as_array().filter(|_| map.bot.is_none()).map(|b| {
+                        let all: Vec<(Action, f64)> = row["moves"].as_array().expect("moves").iter().zip(b).map(|(m, p)| (action(m.as_str().expect("a move")), p.as_f64().expect("a chance"))).collect();
+                        let sum: f64 = all.iter().map(|x| x.1).sum();
+                        all.into_iter().map(|(a, p)| (a, p / sum)).filter(|x| x.1 > 0.0).collect()
+                    });
+                    if let Some(mut x) = map.look(&state, mix(mix(seed ^ 0x6472_6177) ^ hand) ^ nth, None, played) {
                         x["hand"] = json!(hand);
                         println!("{x}");
                     }
@@ -417,7 +428,7 @@ fn main() -> Result<(), String> {
                         let began = rebuild(&config(&public), &state.history()[..from], board_at(state.board(), state.street())).active_mask().count_ones();
                         nth += 1;
                         if (began == 2) == (part == "two") && state.street().index() as u64 >= since {
-                            if let Some(mut x) = map.look(&state, mix(mix(seed ^ 0x6472_6177) ^ hand) ^ nth, None) {
+                            if let Some(mut x) = map.look(&state, mix(mix(seed ^ 0x6472_6177) ^ hand) ^ nth, None, None) {
                                 x["hand"] = json!(hand);
                                 println!("{x}");
                             }
