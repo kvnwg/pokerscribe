@@ -34,12 +34,12 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 - **Among strangers the hole stays,** 4.3 errors from nothing. The thinking takes back 1.2 of the 4.8, less than I expected. Whether it also stands above twice the luck of training, the check at 100 blinds must say.
 - **At the weak tables most of it closes.** What is left (0.96) can't be told from nothing, nor from 2.
 
-## The mends (step 5), written at 01:20 UTC on 30 December, before any counted hand of theirs
+## The mends (step 5), written at 01:10 UTC on 30 December, before any counted hand of theirs
 
 At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so a mend is due (bar 3). Where can it come from?
 
 - **Before the flop** the 100-file loses 1.59 of the 4.82 among strangers and 1.17 of the 4.20 at the weak tables. There the thinking never speaks.
-- **After the flop** the thinking should know better, because it counts the real chips. But `known=0.01` forbids it every move that the *100-blind* file makes less than one time in a hundred. In a pot of 5 with 47 behind, all in is nine pots for a file that believes in 100, and less than five in truth. What is rare in the file says little about what is bad at 50. **So the word that protects our best bot at 100 may hold it down everywhere else.**
+- **After the flop** the thinking should know better, because it counts the real chips. But `known=0.01` forbids it every move that the *100-blind* file makes less than one time in a hundred. In a pot of 20 with 40 behind, all in is four and a half pots for a file that believes in 100, and two pots in truth. What is rare in the file says little about what is bad at 50. **So the word that protects our best bot at 100 may hold it down everywhere else.**
 
 | Mend | What it is | What it costs |
 | --- | --- | --- |
@@ -144,7 +144,7 @@ price with thinking = price without + (what thinking adds to the D-file) - (what
 3. **A mend is tried** if the price with the thinking on is 1 bb/100 or more at any of them.
 4. Every count is read once, when it is complete. No count is made longer because of what it says.
 
-**Changed on the way.** At 01:05 UTC the training of `s100` was killed for lack of memory, by a build of mine beside it. It begins again with the same seed after `o100b`. No counted hand was touched.
+**Changed on the way.** At 01:15 UTC, before any thinking at 200 blinds was counted: the arm with `unless=lost` there is played in a run of its own, on the same deals, after the two arms that give the price (`mend.sh 200 free`). The price comes an hour sooner so. At 01:05 UTC the training of `s100` was killed for lack of memory, by a build of mine beside it. It begins again with the same seed after `o100b`. No counted hand was touched.
 
 **What may hide something**
 

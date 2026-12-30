@@ -1,11 +1,10 @@
 #!/bin/bash
 # What the thinking adds to a file at other stacks (README.md, "The sizes"), by the forks of ../../exam/thinker. In parts of ten numbers, so that it goes on after a stop. $0.
 #   L=folder of train.sh BIN=target/release OUT=folder bash think.sh DEPTH FILE [MORE=1]      for example: think.sh 50 o50
-# At 200 blinds the 100-file has a second arm, the same thinking with unless=lost.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); L=${L:?}; BIN=${BIN:?}; OUT=${OUT:?}; T=${T:-4}; DEPTH=$1; F=$2; MORE=${3:-1}; . "$D/names.sh"; mkdir -p "$OUT"
 case $DEPTH in 50) S=1320755; W=1320757;; 200) S=1320756; W=1320758;; esac
-ARMS=$(thinker "$F"); [ "$DEPTH-$F" = 200-o100 ] && ARMS="$ARMS,$(thinker "$F" | sed 's/&known=0.01/&\&unless=lost/')"
+ARMS=$(thinker "$F")
 part() { # table's name, table, seed, players, numbers
   for ((first = 0; first < $5; first += 10)); do
     f="$OUT/think-$DEPTH-$F-$1-$(printf %04d $first).jsonl"; [ -s "$f" ] && continue

@@ -1,13 +1,13 @@
 #!/bin/bash
 # The mends of README.md at one depth, on the deals of think.sh there. In parts of ten numbers, so that it goes on after a stop. $0.
 #   L=folder of train.sh BIN=target/release OUT=folder bash mend.sh DEPTH free|loan      50 or 200
-# free: the thinking over the 100-file without known=. loan: the 100-file with the D-file's play before the flop, first with today's words, then without known=.
+# free: the thinking over the 100-file without known=; at 200 blinds also with known= that rests where the file is lost (unless=lost). loan: the 100-file with the D-file's play before the flop, first with today's words, then without known=.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); L=${L:?}; BIN=${BIN:?}; OUT=${OUT:?}; T=${T:-4}; DEPTH=$1; WHAT=$2; . "$D/names.sh"; mkdir -p "$OUT"
 case $DEPTH in 50) S=1320755; W=1320757;; 200) S=1320756; W=1320758;; esac
 FREE=${THINK/&known=0.01/}
 case $WHAT in
-  free) P=$(plain o100); ARMS="over:$FREE@$P";;
+  free) P=$(plain o100); ARMS="over:$FREE@$P"; [ "$DEPTH" = 200 ] && ARMS="$ARMS,over:$THINK&unless=lost@$P";;
   loan) P="borrow:$(plain o100)|$(plain "o$DEPTH")&when=pre"; ARMS="over:$THINK@$P,over:$FREE@$P";;
 esac
 part() { # table's name, table, seed, players, numbers
