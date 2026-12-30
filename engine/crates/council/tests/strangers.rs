@@ -111,3 +111,32 @@ fn a_strong_stranger_is_not_called_weak() {
     // (The stranger is a loose file, so he explains somebody who calls everything a little too.)
     assert!(weak * 2 > weak_before && weak_before > 500, "weak ones {weak} of {weak_before}");
 }
+
+/// Only the first pages of a stranger's file, as `blueprint small cut` leaves them. Whoever asks for more has made a mistake.
+struct FirstPages(usize);
+
+impl lbr::Strategy for FirstPages {
+    fn action_probs(&self, public: &lbr::PublicState<'_>, hole: [nlhe::Card; 2], out: &mut lbr::ActionProbs) {
+        assert!(public.street().index() < self.0, "asked about a page that isn't here");
+        loose::Loose.action_probs(public, hole, out)
+    }
+}
+
+impl File for FirstPages {
+    fn until(&self) -> usize {
+        self.0
+    }
+}
+
+/// The council reads on in our own file where such a file ends: the same moves and notes as with the whole file cut there.
+#[test]
+fn a_file_with_only_its_first_pages_is_read_on_in_ours() {
+    let whole = play(council(WORDS, vec![Arc::new(loose::Loose)]));
+    for until in 1..4 {
+        let ours: Arc<dyn File> = Arc::new(toy::Toy);
+        let split = council::split::Split::new(Arc::new(loose::Loose), ours, until);
+        let (cut, pages) = (play(council(WORDS, vec![Arc::new(split)])), play(council(WORDS, vec![Arc::new(FirstPages(until))])));
+        assert!(cut == pages, "cut before street {until}");
+        assert!(pages.1 != whole.1, "it is as if nothing were missing");
+    }
+}

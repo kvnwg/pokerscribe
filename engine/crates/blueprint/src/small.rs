@@ -9,6 +9,10 @@
 //!   file is never read whole and never unpacked.
 //! - [`make`]: from the ordinary file to this one and back, and the check of one against the other.
 //!
+//! **Only the first pages.** [`make::cut`] leaves out the records of every street from the flop, the turn or the river on.
+//! Such a file says so, and whoever asks it about a street that isn't there gets a panic, never an answer
+//! ([`Small::until`]). Its card groups for those streets can stay at home too (`abstraction::Table::name_only`).
+//!
 //! [`crate::StrategyFile::open`] sees from the first bytes which kind a file is, so every program that plays a file
 //! plays both. "Decision" means a block of [`Layout`]: a decision point, or a storage group of a game that shares.
 //!
@@ -48,6 +52,8 @@ use crate::probs::{map_file, open_uncached, Advice, Load};
 
 pub const MAGIC: &[u8; 8] = b"PSBLUES\n";
 pub const VERSION: u32 = 1;
+/// A cut file ([`make::cut`]) says `VERSION` plus this many times the street before which it was cut, 1 to 3, so whoever doesn't know of cuts refuses it.
+const CUT: u32 = 256;
 /// The most moves a decision can have here: a row's bits are read as one 64-bit number that may begin inside a byte.
 pub const MOST_MOVES: usize = 56;
 
@@ -322,6 +328,8 @@ pub struct Small {
     /// The ordinary file's format and checksum.
     old_format: u32,
     old_checksum: u64,
+    /// The first street that isn't there, 4 if all are.
+    until: usize,
     pub counts: Counts,
 }
 
@@ -343,10 +351,19 @@ pub fn is_small_file(path: &Path) -> io::Result<bool> {
     Ok(is_small(&start))
 }
 
+/// Where a file of this version is cut: before no street (4), or before street 1 to 3. `None`: a version nobody knows here.
+fn cut_of(version: u32) -> Option<usize> {
+    match (version % CUT, version / CUT) {
+        (VERSION, 0) => Some(4),
+        (VERSION, until @ 1..=3) => Some(until as usize),
+        _ => None,
+    }
+}
+
 /// The header of the small file `f`, which has been read up to its first 16 bytes, `start`; and its bytes.
 pub(crate) fn header_after(start: &[u8; 16], f: &mut impl Read) -> io::Result<(Header, Vec<u8>)> {
     let version = u32::from_le_bytes(start[8..12].try_into().expect("4 bytes"));
-    if version != VERSION {
+    if cut_of(version).is_none() {
         return Err(bad(format!("small strategy file version {version}, this code reads {VERSION}")));
     }
     let h = u32::from_le_bytes(start[12..16].try_into().expect("4 bytes")) as u64;
@@ -416,6 +433,7 @@ impl Small {
             groups: [5, 6, 7, 8].map(number),
             old_format: number(0) as u32,
             old_checksum: number(1),
+            until: cut_of(u32::from_le_bytes(start[8..12].try_into().expect("4 bytes"))).expect("the header was read"),
             counts: Counts { reached: number(9), one_move: number(10), stored: number(11) },
             bytes,
         };
@@ -428,6 +446,16 @@ impl Small {
     /// The ordinary file's numbers, zeros included.
     pub fn slots(&self) -> u64 {
         self.slots
+    }
+
+    /// The first street about which the file can't be asked: 1 to 3 for a file that holds only its first pages, 4 for a whole one.
+    pub fn until(&self) -> usize {
+        self.until
+    }
+
+    #[inline]
+    fn has(&self, layout: &Layout, decision: u32) {
+        assert!(self.until > 3 || layout.block_street(decision) < self.until, "only the first {} streets of this strategy file are here", self.until);
     }
 
     pub fn is_mapped(&self) -> bool {
@@ -481,6 +509,7 @@ impl Small {
     /// The numbers of card group `group` at `decision` of `layout` into `out`, one a move.
     #[inline]
     pub fn row(&self, layout: &Layout, decision: u32, group: u64, out: &mut [u16]) {
+        self.has(layout, decision);
         out.fill(0);
         let (groups, moves) = (layout.block_buckets(decision) as usize, layout.block_actions(decision));
         assert!(group < groups as u64, "card group {group} of {groups}");
@@ -492,6 +521,7 @@ impl Small {
     /// The numbers of every card group at `decision` of `layout` into `out`, group after group.
     #[inline]
     pub fn rows(&self, layout: &Layout, decision: u32, out: &mut [u16]) {
+        self.has(layout, decision);
         self.rows_of(decision as usize, layout.block_buckets(decision) as usize, layout.block_actions(decision), out);
     }
 

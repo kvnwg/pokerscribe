@@ -63,7 +63,7 @@ impl File for Split {
 }
 
 /// The hand is over at `s`: how likely each of `others` was to act as each player did, by seat; for each file four numbers: whole, and cut before the flop, the turn and the river,
-/// with `ours` after the cut. Counted as [`crate::flat::told`] does.
+/// with `ours` after the cut. Counted as [`crate::flat::told`] does. A file that holds only its first pages counts as cut there in all four.
 pub fn told(s: &State, us: usize, up: &[bool], ours: &dyn File, others: &[&dyn File]) -> Vec<Option<Vec<[f64; 4]>>> {
     let hands = &Starts::get().hands;
     let config = nlhe::Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button());
@@ -97,7 +97,9 @@ pub fn told(s: &State, us: usize, up: &[bool], ours: &dyn File, others: &[&dyn F
             let street = public.street().index();
             let by_us = if street > 0 { ask(ours) } else { vec![1.0; held.len()] };
             for (file, all) in others.iter().zip(all) {
-                for ((four, mine), other) in all.iter_mut().zip(&by_us).zip(ask(*file)) {
+                // What a file with only its first pages doesn't say, ours says.
+                let of_file = if street < file.until() { ask(*file) } else { by_us.clone() };
+                for ((four, mine), other) in all.iter_mut().zip(&by_us).zip(of_file) {
                     four[0] *= other;
                     (1..4).for_each(|until| four[until] *= if street < until { other } else { *mine });
                 }

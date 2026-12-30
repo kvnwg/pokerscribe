@@ -801,6 +801,11 @@ impl<B: Bucketer> TableBlueprint<B> {
         read_action(self.game.tree(), &self.rules, at, abs, real, action, own)
     }
 
+    /// The first street about which the strategy can't be asked, because only its first pages are here: 1 to 3, or 4 for a whole one ([`crate::small::Small::until`]).
+    pub fn until(&self) -> usize {
+        self.probs.small().map_or(4, |x| x.until())
+    }
+
     /// The smallest raise of the menu at `at`, as a share of the pot there; infinite where it has none.
     fn smallest(&self, at: u32, abs: &State) -> f64 {
         let raises = self.game.tree().actions(at).filter_map(|a| if let Action::RaiseTo(y) = a { Some(pot_fraction(abs, y)) } else { None });

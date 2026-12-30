@@ -26,6 +26,7 @@ use crate::people::{self, Moods, Source};
 use crate::reading::{turn, Reading};
 use crate::rule::{choose, HEDGE};
 use crate::shy::{ByKind, Shy};
+use crate::split::Split;
 use crate::spot::SEATS;
 use crate::second::{self, first_decision, Played, Second};
 use crate::ledger::Player as Read;
@@ -458,10 +459,13 @@ impl Council {
 
     /// The same council with a third answer in its notes: strong, but not one of us. Each of `files` is a guess at such a player, at its full weight beside our own file, so that
     /// nobody is surely unlike us whom any of them explains (`docs/research/runs/council/strong_stranger/README.md`). They play nothing, and nobody is taken for a copy of them.
+    /// One that holds only its first pages (`blueprint small cut`) is asked about those streets, and our own file about the others ([`Split`]).
     pub fn with_strangers(self, files: Vec<Arc<dyn File>>) -> Council {
         assert!(files.is_empty() || self.is_fixed() && self.options.notes && self.options.gate, "strangers are for a fixed council with notes and the gate");
         assert!(files.is_empty() || self.options.loudest.is_none() && self.second.is_none(), "strangers don't go with loudest= or a second file");
-        Council { strangers: files, ..self }
+        // Of a file that holds only its first pages the rest is ours (`docs/research/runs/council/carried_files/README.md`).
+        let whole = |x: Arc<dyn File>| if x.until() < 4 { Arc::new(Split::new(Arc::clone(&x), Arc::clone(&self.file), x.until())) as Arc<dyn File> } else { x };
+        Council { strangers: files.into_iter().map(whole).collect(), ..self }
     }
 
     /// The same council with a second file, which plays whole hands against players who are surely unlike us and whose accounts cover `pays` big blinds,

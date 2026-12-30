@@ -63,9 +63,17 @@ fn main() {
         Some("bucket") => bucket(&args[1..]),
         Some("gap") => gap(&args[1..]),
         Some("stats") => stats(&args[1..]),
+        Some("name") => name(&args[1..]),
         Some("--help") | Some("-h") | None => print!("{USAGE}"),
         Some(other) => fail(&format!("unknown command {other}\n\n{USAGE}")),
     }
+}
+
+/// `name TABLE.abs OUT.name`: what stands in for a table whose groups stay at home (`Table::name_only`).
+fn name(args: &[String]) {
+    let [table, out] = args else { fail("name TABLE.abs OUT.name") };
+    let bytes = Table::name_only(table.as_ref()).unwrap_or_else(|e| fail(&e.to_string()));
+    std::fs::write(out, &bytes).unwrap_or_else(|e| fail(&format!("{out}: {e}")));
 }
 
 fn number<T: std::str::FromStr>(name: &str, value: &str) -> T {

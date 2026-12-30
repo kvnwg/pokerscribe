@@ -98,7 +98,8 @@ impl Abstraction {
     }
 
     /// Reads `flop.abs`, `turn.abs` and `river.abs` from a directory and checks their
-    /// checksums.
+    /// checksums. Where a table isn't there but its name is (`river.name`, [`Table::name_only`]), nobody may ask about
+    /// that street.
     pub fn load(dir: &Path) -> io::Result<Abstraction> {
         Abstraction::read(dir, true)
     }
@@ -111,6 +112,10 @@ impl Abstraction {
     fn read(dir: &Path, verify: bool) -> io::Result<Abstraction> {
         let read = |street: Street| {
             let path = dir.join(street.file_name());
+            let name = path.with_extension("name");
+            if !path.exists() && name.exists() {
+                return std::fs::read(&name).and_then(|x| Table::from_name(&x)).map_err(|e| io::Error::new(e.kind(), format!("{}: {e}", name.display())));
+            }
             if verify {
                 Table::load(&path)
             } else {

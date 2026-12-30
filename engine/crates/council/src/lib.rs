@@ -86,6 +86,11 @@ pub trait File: Strategy + Send + Sync {
         probs.as_slice()[view.pick(&weights)].0
     }
 
+    /// The first street about which the file can't be asked: 1 to 3 if only its first pages are here (`blueprint small cut`), else 4.
+    fn until(&self) -> usize {
+        4
+    }
+
     /// Whether there are hands and spots without a stored answer, so that [`File::unstored`] is worth asking.
     fn has_gaps(&self) -> bool {
         false
@@ -105,5 +110,9 @@ impl<B: abstract_game::Bucketer + Send + Sync> File for blueprint::TableBlueprin
 
     fn chances_of_each(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut ActionProbs, each: &mut dyn FnMut(usize, &ActionProbs)) {
         self.probs_of_each(public, hands, out, each)
+    }
+
+    fn until(&self) -> usize {
+        self.until()
     }
 }

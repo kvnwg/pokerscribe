@@ -1779,7 +1779,7 @@ fn small(args: &[String]) -> Result<(), String> {
     let mut wrong = None;
     match args[..] {
         ["look", file] => of_made(make::look(Path::new(file)).map_err(|e| named(file, e))?, &mut line),
-        ["make" | "undo", _, out] if Path::new(out).exists() => return Err(format!("{out} is there already")),
+        ["make" | "undo", _, out] | ["cut", _, out, _] if Path::new(out).exists() => return Err(format!("{out} is there already")),
         ["make", file, out] => {
             of_made(make::make(Path::new(file), Path::new(out)).map_err(|e| named(file, e))?, &mut line)
         }
@@ -1794,10 +1794,15 @@ fn small(args: &[String]) -> Result<(), String> {
                 wrong = Some(format!("{small} is NOT the same as {file}: {} numbers differ. {first}", found.different));
             }
         }
+        ["cut", file, out, until] => {
+            let until = until.parse().map_err(|_| "small cut IN OUT 1|2|3".to_string())?;
+            let [before, after] = make::cut(Path::new(file), Path::new(out), until).map_err(|e| named(file, e))?;
+            (line["whole_bytes"], line["bytes"], line["until"]) = (json!(before), json!(after), json!(until));
+        }
         ["undo", file, out] => {
             line["bytes"] = json!(make::undo(Path::new(file), Path::new(out)).map_err(|e| named(file, e))?);
         }
-        _ => return Err("small look IN, small make IN OUT, small check IN OUT, or small undo IN OUT".into()),
+        _ => return Err("small look IN, small make IN OUT, small check IN OUT, small undo IN OUT, or small cut IN OUT 1|2|3 (IN in the small form; only before the flop, up to the flop, up to the turn)".into()),
     }
     line["threads"] = json!(rayon::current_num_threads());
     line["seconds"] = json!(started.elapsed().as_secs_f64());

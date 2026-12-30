@@ -53,6 +53,7 @@
 //! one of us (`council::flat`, `docs/research/runs/council/strong_stranger/README.md`).
 //! `--also 'WORD=FILE?tables=DIR&map=1;...'` adds the same for other strong files, each as it is and then with every guess of `--also-flat` (`1:0.02` unless said).
 //! With `--also-flat cut` each stands there as it is, and then as WORD-1, WORD-2 and WORD-3: asked only before the flop, up to the flop and up to the turn, and `--file` after it ([`split::told`]).
+//! A file that holds only its first pages (`blueprint small cut`) has the columns of the cuts it holds, and none for itself whole.
 //!
 //! `--file 'FILE?tables=DIR&map=1&patch=PATCH'`: the file with its mend for very big raises before the flop, as our best bot has it.
 //!
@@ -750,10 +751,13 @@ fn main() {
     // What the columns after `did` say, in their order.
     let of_guess = |word: &str, x: &Flat| format!("{word}{}:{}", x.power, x.slip);
     let mut columns: Vec<String> = if flats.is_empty() && also.is_empty() { vec![] } else { std::iter::once("file".to_string()).chain(flats.iter().map(|x| of_guess("", x))).collect() };
-    also.iter().for_each(|(word, _)| {
-        columns.push(word.to_string());
+    // With `--also-flat cut`, which of the four numbers of `split::told` a file has: whole and cut before the flop, the turn and the river; of one with only its first pages, the cuts it holds.
+    let cuts = |file: &dyn File| (0..4).filter(|&k| if k == 0 { file.until() > 3 } else { k <= file.until() }).collect::<Vec<_>>();
+    also.iter().for_each(|(word, file)| {
+        assert!(cut || file.until() > 3, "{word} holds only its first pages: --also-flat cut");
+        if !cut { columns.push(word.to_string()) }
         columns.extend(also_flats.iter().map(|x| of_guess(&format!("{word}-"), x)));
-        columns.extend((1..4).filter(|_| cut).map(|k| format!("{word}-{k}")));
+        columns.extend(cuts(&**file).into_iter().filter(|_| cut).map(|k| if k == 0 { word.to_string() } else { format!("{word}-{k}") }));
     });
     let config = SessionConfig {
         first: number("first", "0"),
@@ -950,7 +954,7 @@ fn main() {
             if cut {
                 let others: Vec<&dyn File> = also.iter().map(|x| &*x.1).collect();
                 let more = split::told(s, us, &up, &*file, &others);
-                of_flats.iter_mut().zip(more).for_each(|(all, more)| if let (Some(all), Some(more)) = (all, more) { all.extend(more.concat()) });
+                of_flats.iter_mut().zip(more).for_each(|(all, more)| if let (Some(all), Some(more)) = (all, more) { all.extend(more.iter().zip(&others).flat_map(|(four, file)| cuts(*file).into_iter().map(|k| four[k]))) });
             }
             for (_, other) in also.iter().filter(|_| !cut) {
                 let more = flat::told(s, us, &up, &**other, &also_flats);
