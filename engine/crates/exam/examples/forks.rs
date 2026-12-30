@@ -3,7 +3,7 @@
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
-//!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
+//!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--own 200] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]]
 //! ```
@@ -12,7 +12,7 @@
 //! after so long; those that have begun are played to their end.
 //!
 //! `--stacks`: what everybody sits down with, in big blinds, or a list from which every seat's is drawn anew for each hand (without it, 100;
-//! `docs/research/runs/stack_sizes/README.md`).
+//! `docs/research/runs/stack_sizes/README.md`). `--own`: what the one whose chips count sits down with, whatever the others have.
 //!
 //! `--chairs`: how many sit there, the arm and the first of the others (without it, all six; `docs/research/runs/empty_chair/README.md`). A file or a searcher
 //! made for a bigger table then plays as if the empty chairs had folded.
@@ -305,6 +305,7 @@ fn main() -> Result<(), String> {
         seed: seed as u64,
         hands: number("--hands", 300.0)? as u64,
         stacks: exam::tables::stacks(args.get("--stacks").copied())?,
+        own: number("--own", 0.0).map(|x| (x > 0.0).then_some((100.0 * x) as Chips))?,
         chairs,
         pairs: number("--pairs", 200.0)? as usize,
         ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),

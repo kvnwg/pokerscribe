@@ -279,6 +279,8 @@ pub struct Job {
     pub hands: u64,
     /// What everybody sits down with in every hand. [`Stacks::Equal`]: 100 big blinds, as in the exam (others: `docs/research/runs/stack_sizes/README.md`).
     pub stacks: Stacks,
+    /// What the seat whose chips count sits down with, in chips, whatever the others have (the same page, "How much to bring"). `None`: as [`Job::stacks`] says.
+    pub own: Option<Chips>,
     /// How many sit at the table, the measured one and the first of the others: 2 to [`OTHERS`] + 1. The other chairs are empty. Every exam has all six; for
     /// fewer see `docs/research/runs/empty_chair/README.md`.
     pub chairs: usize,
@@ -731,7 +733,11 @@ impl Job {
         let mut out = Row { number, hands: self.hands, file: 0.0, arms: vec![Sums::default(); self.arms.len()], each: vec![vec![]; self.arms.len()], forks: vec![vec![]; self.arms.len()] };
         for deal in number * self.hands..(number + 1) * self.hands {
             let own = mix(mix(self.seed, 0x666f_726b), deal);
-            let config = Config::new(&self.stacks.of(10_000, chairs, own), 50, 100, 0, deal as usize % chairs).map_err(|e| e.to_string())?;
+            let mut stacks = self.stacks.of(10_000, chairs, own);
+            if let Some(ours) = self.own {
+                stacks[HERO] = ours;
+            }
+            let config = Config::new(&stacks, 50, 100, 0, deal as usize % chairs).map_err(|e| e.to_string())?;
             table.kept.borrow_mut().clear();
             let start = State::from_seed(&config, own);
             let remember = |s: &usize| matches!(self.five, Five::People(_)) && !self.measured(*s);

@@ -276,6 +276,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         seed: 1_318_966,
         hands: 50,
         stacks: arena::Stacks::Equal,
+        own: None,
         chairs: 6,
         pairs: 20,
         ways: Hands::WAYS.to_vec(),
@@ -330,6 +331,20 @@ fn at_other_stacks_the_forks_give_what_the_chips_give() {
         let same = of(PLAIN, Five::Weak(Kind::Formula)).row(0).unwrap().arms[0];
         assert!(same.decisions > 0);
         assert_eq!((same.chips, same.ways, same.forks), (0.0, [0.0; 3], 0));
+    }
+}
+
+/// The same count where the bot brings another stack than the others, and an own stack of 100 blinds among others with 100 is the usual table.
+#[test]
+fn a_bot_with_its_own_stack_gives_what_the_chips_give() {
+    for (stacks, own) in [(arena::Stacks::Equal, 2_000), (arena::Stacks::Drawn(vec![1_000, 3_000, 10_000, 25_000]), 20_000)] {
+        let of = |bot, five, own| Job { stacks: stacks.clone(), own, ..job(vec![arm(bot)], five, false) };
+        agrees(&of(OTHER, Five::Strong(Arc::new(PLAIN)), Some(own)), 400);
+        let row = |own| of(OTHER, Five::Strong(Arc::new(PLAIN)), own).row(1).map(|r| (r.file, r.arms[0].chips, r.arms[0].ways)).unwrap();
+        assert_ne!(row(Some(own)), row(None));
+        if stacks.is_equal() {
+            assert_eq!(row(Some(10_000)), row(None));
+        }
     }
 }
 

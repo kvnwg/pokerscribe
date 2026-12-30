@@ -36,6 +36,8 @@
 //! `--how HOW`: how the faker acts weak in the first part (`players::How`), `limps:1` as ever. `--every FILE`: how sure the council was of him after each hand of the first part, a line a
 //! session and count of hands: session, hands, the logarithm of the odds; WAY in it becomes the name. `--after N`: he strikes after N hands at the earliest, five as ever: a longer mask.
 //!
+//! `--stack 200`: everybody has 200 big blinds, in the first part and in the strike (100 without it; `docs/research/runs/stack_sizes/README.md`, "How much to bring").
+//!
 //! `--one FILE2`: a plain file on the same card groups sits there in place of the council, in every hand, and nobody has notes. It goes into the same column,
 //! after the name of the attacker (`docs/research/runs/council/two_files/PLAN.md`, line e).
 
@@ -83,7 +85,7 @@ impl Strategy for File {
 /// What an attacker wins on each deal, in its six hands, from `first`, whom it takes for `taken_for`, and the four others. Before the flop it plays `play`. With `books`, a salt and our file:
 /// also what it is booked a hand.
 #[allow(clippy::too_many_arguments)]
-fn strike(config: &Lbr6Config, first: &Shared, taken_for: &Shared, weak: &[Shared], play: &Shared, seed: u64, from: u64, deals: u64, threads: usize, books: Option<(u64, &Arc<Council>)>) -> (Vec<f64>, f64) {
+fn strike(config: &Lbr6Config, first: &Shared, taken_for: &Shared, weak: &[Shared], play: &Shared, seed: u64, from: u64, deals: u64, stack: u32, threads: usize, books: Option<(u64, &Arc<Council>)>) -> (Vec<f64>, f64) {
     let with = |first: &Shared| -> Vec<Shared> { std::iter::once(first).chain(weak).cloned().collect() };
     let setup = Lbr6Setup::new(config.clone(), with(taken_for), Some(Arc::clone(play)));
     let mut opponents: Vec<Opponent> = with(first).into_iter().enumerate().map(|(k, x)| Opponent::new(format!("place {}", k + 1), x)).collect();
@@ -92,7 +94,7 @@ fn strike(config: &Lbr6Config, first: &Shared, taken_for: &Shared, weak: &[Share
         clerk::seat(&mut opponents[0], first, plain, salt, &booked);
     }
     let mut arena = MatchConfig::new(&[0; 6], deals, seed).with_block(2).with_first_deal(from);
-    arena.threads = threads;
+    (arena.threads, arena.stack) = (threads, stack);
     let (_, scores, _) = lbr6::run(&setup, &opponents, None, &Lbr6Match { arena, a6: false, by_line: false }).expect("a match");
     (scores.iter().map(|x| x.plain / 100.0).collect(), if books.is_some() { clerk::sums(&booked).1 } else { 0.0 })
 }
@@ -118,6 +120,7 @@ fn main() {
     assert!(strangers.is_empty() || strangers.len() == 4 && !args.contains_key("one"), "--strangers: four files, and no --one");
     let (sessions, first, deals) = (number("sessions", "8"), number("first", "0"), number("deals", "600"));
     let (wait, threads) = (number("wait", "100") as u32, number("threads", "4") as usize);
+    let stack = 100 * number("stack", "100") as u32;
     let sep = if get("file", "").contains('?') { '&' } else { '?' };
     let open = |options: &str| {
         let name = format!("{}{sep}{options}", get("file", ""));
@@ -133,7 +136,7 @@ fn main() {
             let config = attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
             for session in first..first + sessions {
                 let weak = weak(exam::table(kind, tables, session).expect("a tuning seed"), tables, session);
-                let match_of = |x: &Shared| strike(&config, x, x, &weak, &ours, strikes, session * deals, deals, threads, None).0;
+                let match_of = |x: &Shared| strike(&config, x, x, &weak, &ours, strikes, session * deals, deals, stack, threads, None).0;
                 for (k, (a, b)) in match_of(&second).iter().zip(&match_of(&ours)).enumerate() {
                     text += &format!("{settings},{session},{},{a:.4},{b:.4}\n", session * deals + k as u64);
                 }
@@ -171,7 +174,7 @@ fn main() {
         // A council on the file that the attacker takes for ours, and what it would write down in our chair.
         let his = args.get("his").map(|x| Arc::new(Named::open_on_trial(&format!("{x}&{}", words)).unwrap_or_else(|e| panic!("--his: {e}"))));
         let his_told: Arc<Mutex<HashMap<(u64, u32), Vec<Option<Notes>>>>> = Arc::default();
-        let config = SessionConfig { hands: wait, threads, first, ..SessionConfig::new(seed, sessions) };
+        let config = SessionConfig { hands: wait, threads, first, stack, ..SessionConfig::new(seed, sessions) };
         let faker = {
             let plain = plain.clone();
             Agent::new("faker", move || Box::new(Acts::new(plain.player(), how, u32::MAX)) as Box<dyn Player>)
@@ -228,7 +231,7 @@ fn main() {
             });
             for settings in get("settings", "fcpa6").split(',') {
                 let config = attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
-                let strike = |first: &Shared, taken_for: &Shared| strike(&config, first, taken_for, &weak, &his_file, strikes, session * deals, deals, threads, books.map(|salt| (salt, &council_of)));
+                let strike = |first: &Shared, taken_for: &Shared| strike(&config, first, taken_for, &weak, &his_file, strikes, session * deals, deals, stack, threads, books.map(|salt| (salt, &council_of)));
                 let (with, more) = strike(&council, &taken_for);
                 let (plain, usual) = match &before {
                     None => at_file.entry((settings.to_string(), session)).or_insert_with(|| strike(&file, &his_file)).clone(),
@@ -275,7 +278,7 @@ fn main() {
             for settings in get("settings", "fcpa6").split(',') {
                 let config = attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
                 let from = MORE + session * more;
-                for (k, x) in strike(&config, &file, &file, &table, &file, strikes, from, more, threads, None).0.iter().enumerate() {
+                for (k, x) in strike(&config, &file, &file, &table, &file, strikes, from, more, stack, threads, None).0.iter().enumerate() {
                     text += &format!("{settings},{session},{},{x:.4}\n", from + k as u64);
                 }
             }
