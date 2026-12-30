@@ -1,6 +1,6 @@
 # Mixed tables, the roof: what could the council of the exam win beside strong players?
 
-**Status, 30 December 2026, 03:37 UTC: with two weak of five the roof is low.** Asking nothing of a strong player still in wins A only +1.34 ± 1.36 bb/100 more and B +0.68 ± 1.07. Five with two errors off was the bar. What holds the two forms down there is the **price**, and not the strong player in the hand: with no price at all A would win +12.5 ± 2.2 more, +10.4 ± 2.0 of it in hands where only weak ones are left. That arm may never be fielded. Three weak of five is running. Lab files, $0. Seeds: the cards of step 1 (`README.md` here, 1,320,565 to 569). Nothing here adopts anything.
+**Status, 30 December 2026, 03:36 UTC: with two weak of five the roof is low.** Asking nothing of a strong player still in wins A only +1.34 ± 1.36 bb/100 more and B +0.68 ± 1.07. Five with two errors off was the bar. What holds the two forms down there is the **price**, and not the strong player in the hand: with no price at all A would win +12.5 ± 2.2 more, +10.4 ± 2.0 of it in hands where only weak ones are left. That arm may never be fielded. Three weak of five is running. Lab files, $0. Seeds: the cards of step 1 (`README.md` here, 1,320,565 to 569). Nothing here adopts anything.
 
 **Like you're five.** At a real table two or three players are weak and the others are strong. Our helper stays quiet as soon as a strong one is in the hand. If it were allowed to talk then too, for free, how many more chips would it bring? That is the roof: no safe helper can bring more than that. If the roof is low, we needn't build anything.
 
@@ -62,7 +62,7 @@ In chips: +2.74 ± 1.84, +1.97 ± 1.90 and +13.74 ± 3.31.
 
 **By the rule: neither roof is clearly above 5** (two errors off: -1.4 and -1.5). They are lower than yesterday's roof of today's council (+3.2 ± 0.8, beside another stranger).
 
-**Why so low? The purse, and not the strong one in the hand.** Beside three strangers who may be copies of us a hand costs 16 times 0.19, so 3 blinds, and the shared credit keeps back three quarters of the 60 blinds. A weak one's account covers that in few hands. Letting the council talk beside a strong player opens 13% of the hands more, and next to nothing is won there (+0.2, +0.1 and -0.3 bb/100 by place).
+**Why so low? The purse, and not the strong one in the hand.** Beside three strangers who may be copies of us a hand costs up to 16 times 0.19, so 3 blinds, and the shared credit keeps back three quarters of the 60 blinds. So a weak one's account rarely covers it: A is open in 3.1% of the hands, today's council, at 4 times 0.06, in 11.2%. Letting the council talk beside a strong player opens 13% of the hands more, and next to nothing is won there (+0.2, +0.1 and -0.3 bb/100 by place).
 
 **Where the arm without a price wins its +12.5** (added after the reading, it decides nothing):
 
@@ -72,4 +72,4 @@ In chips: +2.74 ± 1.84, +1.97 ± 1.90 and +13.74 ± 3.31.
 
 So even with a free hand everywhere, five parts of six come from hands that need no new lock: the strong ones have folded, and only the price keeps us quiet.
 
-**What this doesn't say:** that a lower price would be safe. The price is what a cheat pays, or five councils of ours that feed one another. This arm shows how much lies behind it, not how much of it can be had.
+**What this doesn't say:** that a lower price would be safe. The price is what protects us from a cheat who plays weak on purpose, and from paying the same gifts to several councils of ours. This arm shows how much lies behind it, not how much of it can be had.
