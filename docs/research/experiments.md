@@ -13786,6 +13786,14 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - Having met the crowd on 100 earlier evenings brings +20.2 ± 6.0 without caution (repeated on fresh cards), but in the exam's form only +4.1 ± 2.6 (not shown). Learned this evening from nothing: -22.6 ± 10.0.
 - New words, off or for measuring only: `seen=`, `told=`, `by=`, `met=` (`room`), `tilt=`, `start=` (corrections). Proposal and one-hour test: `climb.sh`. Nothing is adopted.
 
+## 30 December 2026: is deciding one move at a time the roof at weak tables? ($0, lab file)
+
+`docs/research/runs/council/rest/PLANNING.md`. The seer that knows the five players' own ways (rung 6 of the entry above) beside one that chooses each of its later moves anew in its play-outs (`later=16`, `council::planning`, for measuring only). bb/100 over the plain file, priced.
+
+- **No.** At the exam's three (32 sessions each) the seer that plans wins +636.2 ± 15.5, the one that doesn't +246.3 ± 9.9: **+389.9 ± 13.2** more (chips +392.9 ± 18.3).
+- **At the folk (64 sessions) +81.3 ± 12.3 against +41.7 ± 8.9: +39.7 ± 11.0 more,** 3.6 errors, a hair under the bar of 40 that was written before. So "planning is the next big project" is not told there.
+- **Our own file as a fifth plan (`plans=file`) has +30.4 ± 11.6 of that at the folk** and +125.6 ± 6.9 at the three, for 1.3 times the time instead of 44 times. Whether B gets any of it is being played (same page).
+
 ## 30 December 2026: two braver councils go into an exam, one that wins most and one that is harder to cheat ($0)
 
 `docs/research/runs/council/alone/README.md` and `alone/safer/README.md`. The real file, free machines, about 3,000 evenings of 300 hands. Nothing is adopted; the exam ([plan](runs/exam/braver/PLAN.md)) started at 02:30 UTC on 18 free machines.
