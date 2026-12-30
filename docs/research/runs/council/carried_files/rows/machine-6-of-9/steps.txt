@@ -2,3 +2,5 @@
 2026-12-30T11:10:09Z files here: five patch second small big; cards: k200 k10 k200-second
 2026-12-30T11:13:18Z trains schoolF
 2026-12-30T11:35:20Z schoolF: up to the turn, 8.7 MB packed in 1 pieces
+2026-12-30T11:49:23Z plays practice-amateur.schoolB+schoolF.csv
+2026-12-30T11:51:22Z practice-amateur.schoolB+schoolF.csv is there
