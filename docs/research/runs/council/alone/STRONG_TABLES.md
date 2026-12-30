@@ -146,7 +146,7 @@ At a leak of 10% and of 2.5% the order is the same.
 
 These are shares of hands, not chips, on the lab file. The notes on `learned` may climb faster on the real file (the manager's logs say 0.1).
 
-## The second round: the loss as a curve of the rise (plan, 30 December, 00:52 UTC, before any of its hands)
+## The second round: the loss as a curve of the rise (plan, 30 December, 00:49 UTC, before any of its hands)
 
 **Forms** (`forms.txt`, `strong.sh` set `rises`): today's; `lent` (number 5 with a credit that the councils who may be there share) with a flat gate, and with `rise=0.02`, `0.04` and `0.06`: with every hand of notes on a player the gate asks for so much more.
 

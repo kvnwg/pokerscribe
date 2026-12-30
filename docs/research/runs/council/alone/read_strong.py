@@ -102,10 +102,11 @@ def main(folder, old=None):
                 print(f"priced {a:26} less rise 0  " + line(lambda s: (s[a]["priced"] - s["lent, rise 0"]["priced"]) / 3))
         for a in arms:
             print(f"played {a:26} " + line(lambda s: (s[a]["played"] - s["plain"]["played"]) / 3))
-        if part.startswith("a"):
-            for a in arms:
-                thirds = "; ".join(f"hands {w} {show(together(of(lambda s: s[a][k] / n * 100)))}" for k, w, n in (("priced_1", "1 to 30", 30), ("priced_2", "31 to 100", 70), ("priced_3", "101 to 300", 200)))
-                print(f"trend  {a:26} {thirds}")
+        for a in arms:
+            by_part = lambda less: "; ".join(f"hands {w} {show(together(of(lambda s: (s[a][k] - (s[less][k] if less else 0)) / n * 100)))}" for k, w, n in (("priced_1", "1 to 30", 30), ("priced_2", "31 to 100", 70), ("priced_3", "101 to 300", 200)))
+            print(f"trend  {a:26} {by_part(None)}")
+            if "lent, rise 0" in arms and a.startswith("lent, rise 0."):
+                print(f"trend  {a:26} less rise 0: {by_part('lent, rise 0')}")
         for a in arms:
             f = lambda key: mean(mean(x) for x in of(lambda s: s[a][key] / 3))
             print(f"open   {a:26} in {f('open'):4.1f}% of the hands, booked {f('booked'):5.1f} bb/100")
