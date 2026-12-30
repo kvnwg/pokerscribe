@@ -170,6 +170,23 @@ Beside them **`met`**: nothing is told, but the learned kind T has one more type
 - **Counting alone isn't enough: `often` brings 39 ± 7 of 100 parts,** between the plan's two lines. It is about how often and about with whose hands. Part of the reason is the base: with our types' mean hands the answers are worse than our four kinds' own by 24 ± 9, and right counts lift them by 80 ± 10.
 - **Of the three that could be learned, only `met` passes, narrowly** (2.6 errors, in chips +22 ± 9). `100` isn't shown (2.3 errors), and `tonight` points the wrong way: one evening is too short to learn a whole table from nothing.
 
+## How they answer a bet, and what our kinds expect (looked at afterwards, it decides nothing)
+
+The example `answers` asks both the players' own books and our four kinds about the same spots after the flop and the same hands (40 tables a maker that nobody counts, 200 hands each, a wild player in our chair who bets any size). Of 100 answers, how many fold, and in brackets how many raise:
+
+| | `formula` | Our four | `amateur` | Our four | `learned` | Our four |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Flop | **67** (0) | 49 (8) | **65** (3) | 47 (8) | **59** (8) | 49 (7) |
+| Turn | 52 (1) | 42 (9) | 33 (8) | 36 (9) | 50 (7) | 39 (9) |
+| River | 57 (2) | 51 (9) | **27** (10) | 44 (9) | 58 (6) | 48 (8) |
+| Good hands (the best fifth of all hands on the board) | **53 (2)** | **17 (20)** | 14 (12) | 16 (19) | 22 (16) | 16 (19) |
+| Middle | 68 (0) | 59 (3) | 66 (1) | 53 (3) | 68 (4) | 53 (3) |
+| Weak (the worse half) | 67 (0) | 70 (2) | **81** (2) | 68 (2) | **81** (3) | 69 (2) |
+
+- **On the flop all three crowds fold much more than our four kinds expect,** 59 to 67 of 100 against 47 to 49.
+- **`formula` players hardly look at their cards:** they fold good hands 53 times of 100, where we expect 17, and raise them 2 times where we expect 20.
+- **Our corrections can't say either.** A correction is one number a question, and the better hands always change their mind last: whoever folds more lets go of the worst hands, and whoever never raises is still thought to raise the best ones. That is why 2,000 watched hands bring nothing. **The missing word is how much a player looks at the cards at all** (`tilt=`, below).
+
 ## Does having met the crowd pay in the exam's form, and what does it do to strangers? (written 07:18 UTC, before its first counted hand)
 
 `met` was the best of three and passed by a hair, without caution, and with the right crowd. So it is asked again on **cards nobody has played** (the same seeds, sessions 32 to 79; at the folk 32 to 63), by `met.sh`, read once by `met.py`:
@@ -177,3 +194,11 @@ Beside them **`met`**: nothing is told, but the learned kind T has one more type
 - **A with kind T having met this crowd on 100 evenings, less A,** in the mean of the three. Ahead by 2.5 errors: it is a way to climb, and it goes to the free machines. The same without caution is the repeat.
 - **A with kind T having met only the other two crowds, less A,** and at the folk all three. That is what happens when strangers come. Behind by 2.5 errors in the mean of the three, or at the folk: it does harm, and nobody should field it like this.
 - None of the people met sits at a table that counts. What is learned comes only from moves and shown cards, seen from our chair.
+
+## Is the tilt the missing word? (written 07:50 UTC, before its first counted hand)
+
+`tilt=X` gives every correction a second number: how much more, or less, than its model a player looks at the cards. X is its usual size, 0 is off (the default, and no agent's name can hold the word). On practice cards one evening shows nothing clear (16 sessions, `tilt=1`: +16 ± 26 at `formula`, +1 ± 15 at `amateur`). So the question is asked where data isn't short:
+
+- **Played** on the ladder's cards, sessions 0 to 31, by `tilt.sh`: rung 3 (four kinds, no caution) with `tilt=1`, and the same after 2,000 watched hands. Without the tilt those hands brought +12 ± 8. Read once by `tilt.py`.
+- **With 2,000 hands the tilt brings 2.5 errors or more** in the mean of the three: the word is right, and one evening of one player is too short for it. Then the five at a table have to learn it together. **After one evening too:** it can be fielded as it is, and goes to the exam's form next.
+- **Neither:** the tilt isn't what is missing, and the numbers have to come from outside the evening.

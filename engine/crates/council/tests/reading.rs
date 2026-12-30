@@ -58,7 +58,7 @@ fn a_fitted_model_is_the_model_until_it_has_learned() {
     assert_eq!(spots.iter().map(|s| s.street().index()).collect::<Vec<_>>(), [0, 0, 0, 0, 0, 0, 1, 1, 2, 2]);
     for (kind, models) in library(&Kind::ALL, 1, None).iter().enumerate() {
         for model in [&models[0], &models[7]] {
-            let with = |by: f64, floor: f64| Model::Fitted(Arc::new(model.clone()), Fit { by: [by; QUESTIONS], floor });
+            let with = |by: f64, floor: f64| Model::Fitted(Arc::new(model.clone()), Fit { by: [by; QUESTIONS], floor, ..Fit::default() });
             let (mut more, mut less) = (0.0, 0.0);
             for s in &spots {
                 let plain = chances(model, s);
@@ -128,9 +128,9 @@ fn a_name_asks_for_no_better_reading_but_fitted_models() {
         assert!(Named::parse(&format!("file?salt=1&home=seat&{word}")).is_err(), "{word}");
     }
     let named = Named::parse("file?salt=1&home=seat&pull=1:1:0.05").expect("a name").trial;
-    assert_eq!(named, Trial { pull: Some(Pull { before: 1.0, after: 1.0, floor: 0.05 }), ..Trial::default() });
+    assert_eq!(named, Trial { pull: Some(Pull { before: 1.0, after: 1.0, floor: 0.05, tilt: 0.0 }), ..Trial::default() });
     let (trial, rest) = Trial::split("salt=1&within=0.1&between=0.2&pull=0.5:1:0.05").expect("a trial");
-    let pull = Some(Pull { before: 0.5, after: 1.0, floor: 0.05 });
+    let pull = Some(Pull { before: 0.5, after: 1.0, floor: 0.05, tilt: 0.0 });
     assert_eq!((trial, rest.as_str()), (Trial { within: 0.1, between: Some(0.2), pull, ..Trial::default() }, "salt=1"));
     assert!(["within=-2", "between=-1", "keep=2", "pull=1", "pull=1:1:0.5", "pull=1:1:a", "pull=1:1:0:1"].iter().all(|x| Trial::split(x).is_err()));
     let usual = Trial::default();
