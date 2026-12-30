@@ -1,0 +1,5 @@
+g1	on=after.free.good~0.33	The other way round: on any street after the flop, when nobody has bet, I bet a third of the pot with a good hand.
+g2	on=after.bet.good~min	The other way round: on any street after the flop, when somebody has bet, I make the smallest raise with a good hand.
+g3	on=after.bet.more.good~0.33	The other way round: on any street after the flop, when somebody has bet and more than two of us are left, I raise by a third of the pot with a good hand.
+g4	on=after.free.weak~2.5	The other way round: on any street after the flop, when nobody has bet, I bet two and a half pots with a weak hand.
+g5	on=after.free.more.weak~2.5	The same only when more than two of us are left.

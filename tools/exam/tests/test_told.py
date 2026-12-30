@@ -440,8 +440,9 @@ UNTOLD = {**WHOLE, "told": False, "name": WHOLE["name"].replace("&shared=off", "
 
 
 def test_a_typed_bot_that_isnt_told_passes_by_the_weak_tables_too(raw):
-    """An ordinary bot beside a told one. Five weak ones are the second question of every exam before this one, so a clear win there is enough for it, and nothing hangs on the owner's line about a cheat."""
+    """An ordinary bot beside a told one. Five weak ones are the second question of every exam before this one, so a clear win there is enough for it."""
     cfg = small(X.chosen(X.choose(with_typed(raw, C=WHOLE, D=UNTOLD), ["C", "D"], HAD)))
+    cfg = {**cfg, "somebody who fakes weakness": {"C": OWNER, "D": OWNER}}        # its price and credit aren't today's best's, so it needs a line of its own
     assert "shared=" not in X.bots(cfg)["both B"] and [X.is_told(cfg, w) for w in X.sitting(cfg)] == [True, False]
     text = page(cfg, {"mixed": 0.0, "weak": 6.0}, beside={"mixed": 0.0, "weak": 6.0})
     of = {x: text.split(f"# The told exam of {x}: ")[1] for x in "CD"}
@@ -455,9 +456,45 @@ def test_a_typed_bot_that_isnt_told_passes_by_the_weak_tables_too(raw):
     assert "| **D** | **don't adopt** |" in lost and "five of learned: -3.00 ± 0." in lost
 
 
+def test_an_untold_bot_with_another_shield_waits_for_the_owners_line(raw):
+    """Untold isn't enough to sit anywhere: with another price, credit or count of who may share it, a cheat may take more than from today's best."""
+    today = raw["bases"]["today"]["words"]
+    same = {"told": False, "words": today + "&agree=on", "parts": ["another way to decide"]}
+    other = {**same, "words": same["words"].replace("credit=7.5", "credit=600")}
+    for one, waits in ((same, False), (other, True)):
+        cfg = small(X.chosen(X.choose(with_typed(raw, D=one), ["D"], HAD)))
+        cfg = {**cfg, "somebody who fakes weakness": None}
+        assert X.other_shield(cfg, "typed:D") == (["credit"] if waits else [])
+        text = page(cfg, WIN)
+        assert ("NOT TO BE ADOPTED YET" in text) == waits and ("It doesn't guard itself as today's best does** (credit=)" in text) == waits
+        assert ("so it may sit anywhere" in text) != waits
+        if waits:
+            assert "passes: it may be adopted on the owner's word" in page({**cfg, "somebody who fakes weakness": OWNER}, WIN).split("\n")[0]
+    # The same for one that is guarded as today's best is, and plays its open hands in another way.
+    for more, words in (("&ahead=12:2&trust=10:0.3", ["ahead", "trust"]), ("&plans=file", ["plans"])):
+        bold = {**same, "words": same["words"] + more, "off the list": words}
+        cfg = {**small(X.chosen(X.choose(with_typed(raw, D=bold), ["D"], HAD))), "somebody who fakes weakness": None}
+        assert X.other_shield(cfg, "typed:D") == words and "NOT TO BE ADOPTED YET" in page(cfg, WIN)
+        assert "It guards itself against a second bot of ours at the table as today's best does, **but it plays its open hands in another way**" in page(cfg, WIN)
+
+
+def test_the_owners_line_about_one_bot_releases_no_other(raw):
+    """A told and an untold bot that both plan ahead: what a cheat takes from the one says nothing about the other."""
+    words = raw["bases"]["today"]["words"] + "&ahead=12:2&trust=10:0.3"
+    of = lambda extra, **more: {"words": words + extra, "parts": ["plans ahead"], "off the list": ["ahead", "trust"], **more}
+    cfg = small(X.chosen(X.choose(with_typed(raw, C=of("&shared=off"), D=of("", told=False)), ["C", "D"], HAD)))
+    waits = lambda line: ["NOT TO BE ADOPTED YET" in row for row in page({**cfg, "somebody who fakes weakness": line}, WIN, beside=WIN).split("\n") if row.startswith(("| **C** |", "| **D** |"))]
+    yes, no = {"holds": True, "said": "Enough."}, {"holds": False, "said": "Too much."}
+    assert waits(None) == [True, True] and waits(yes) == [False, True] and waits(no) == [True, True]
+    assert waits({"C": yes}) == [False, True] and waits({"D": yes}) == [True, False] and waits({"C": yes, "D": yes}) == [False, False] and waits({"C": no, "D": yes}) == [True, False]
+    with pytest.raises(SystemExit, match="speaks of E, who doesn't sit here"):
+        waits({"E": yes})
+
+
 @pytest.mark.parametrize("change, says", [
     ({"told": True}, "shared=off, pays= and credit= have to stand"), ({"told": "no"}, "without quotes"), ({"name": WHOLE["name"]}, "shared= stands in its name"),
-    ({"name": UNTOLD["name"].replace("|over:", "&door=0.02&upper=6:0.4|over:")}, "door, upper= stands in its name")])
+    ({"name": UNTOLD["name"].replace("|over:", "&door=0.02&upper=6:0.4|over:")}, "door, upper= stands in its name"),
+    ({"name": UNTOLD["name"].replace("|over:", "&fits=10:0.3|over:")}, "fits= stands in its name")])
 def test_whoever_isnt_told_says_so(raw, change, says):
     with pytest.raises(SystemExit, match=re.escape(says)):
         X.choose(with_typed(raw, D={**UNTOLD, **change}), ["D"])

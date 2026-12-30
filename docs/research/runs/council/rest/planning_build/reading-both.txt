@@ -1,0 +1,20 @@
+priced, the same sessions: folk 48, formula 64, learned 72
+  B                                             folk  +20.2 ±  5.6 | formula  +45.1 ±  4.2 | learned  +25.7 ±  2.8 | mean  +30.3 ±  2.5
+  B, the fifth plan                             folk  +31.9 ±  5.8 | formula  +62.9 ±  5.0 | learned  +35.6 ±  3.3 | mean  +43.5 ±  2.8
+  B, planning ahead                             folk  +48.5 ±  6.9 | formula  +92.8 ±  7.8 | learned  +39.1 ±  4.1 | mean  +60.1 ±  3.7
+  B, both                                       folk  +62.4 ±  7.7 | formula  +88.4 ±  7.2 | learned  +44.0 ±  6.3 | mean  +64.9 ±  4.1
+  the fifth plan alone                          folk  +11.7 ±  4.8 | formula  +17.8 ±  3.9 | learned   +9.9 ±  2.8 | mean  +13.2 ±  2.3
+  planning ahead alone                          folk  +28.3 ±  6.5 | formula  +47.7 ±  6.4 | learned  +13.4 ±  4.0 | mean  +29.8 ±  3.3
+  both together                                 folk  +42.2 ±  7.4 | formula  +43.3 ±  6.9 | learned  +18.3 ±  5.6 | mean  +34.6 ±  3.9
+  planning on top of the fifth plan             folk  +30.4 ±  6.8 | formula  +25.5 ±  7.6 | learned   +8.4 ±  5.9 | mean  +21.5 ±  3.9
+  THE RULE: the fifth plan on top of planning   folk  +13.9 ±  6.9 | formula   -4.3 ±  6.6 | learned   +5.0 ±  4.9 | mean   +4.8 ±  3.6
+chips, the same sessions: folk 48, formula 64, learned 72
+  B                                             folk  +29.2 ±  8.9 | formula  +53.3 ±  6.8 | learned  +28.2 ±  6.9 | mean  +36.9 ±  4.4
+  B, the fifth plan                             folk  +45.8 ± 11.9 | formula  +73.6 ±  8.0 | learned  +38.8 ±  7.5 | mean  +52.7 ±  5.4
+  B, planning ahead                             folk  +66.3 ± 13.5 | formula  +97.3 ± 10.1 | learned  +49.0 ±  8.7 | mean  +70.9 ±  6.3
+  B, both                                       folk  +62.7 ± 14.4 | formula  +99.2 ±  9.3 | learned  +45.5 ±  9.1 | mean  +69.2 ±  6.5
+  the fifth plan alone                          folk  +16.7 ±  8.2 | formula  +20.3 ±  5.3 | learned  +10.6 ±  5.2 | mean  +15.8 ±  3.7
+  planning ahead alone                          folk  +37.2 ± 11.1 | formula  +44.0 ±  8.5 | learned  +20.7 ±  7.3 | mean  +34.0 ±  5.3
+  both together                                 folk  +33.5 ± 12.3 | formula  +45.9 ±  9.3 | learned  +17.3 ±  8.9 | mean  +32.3 ±  6.0
+  planning on top of the fifth plan             folk  +16.9 ± 12.6 | formula  +25.6 ± 10.0 | learned   +6.7 ±  8.6 | mean  +16.4 ±  6.1
+  THE RULE: the fifth plan on top of planning   folk   -3.6 ± 12.1 | formula   +1.9 ±  7.9 | learned   -3.4 ±  8.4 | mean   -1.7 ±  5.6

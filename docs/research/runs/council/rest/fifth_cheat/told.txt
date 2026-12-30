@@ -1,0 +1,8 @@
+lean perfect B best plan +0.0 (up to +43.2) bb/100; trap-all all evening -4.5 ± 10.0, the gate open 96% of the hands, struck in 91% (8 evenings; without a council trap-all wins +44)
+lean perfect with the fifth plan best plan +11.7 (up to +58.4) bb/100; trap-all all evening +11.3 ± 8.9, the gate open 96% of the hands, struck in 91% (8 evenings; without a council trap-all wins +44)
+lean clever B best plan +0.0 (up to +21.6) bb/100; trap-all all evening -16.3 ± 9.0, the gate open 96% of the hands, struck in 90% (8 evenings; without a council trap-all wins +20)
+lean clever with the fifth plan best plan +0.0 (up to +21.6) bb/100; trap-all all evening -17.6 ± 10.0, the gate open 96% of the hands, struck in 91% (8 evenings; without a council trap-all wins +20)
+ours perfect B best plan +1.2 (up to +24.4) bb/100; trap-all all evening +1.1 ± 9.3, the gate open 95% of the hands, struck in 72% (8 evenings; without a council trap-all wins +20)
+ours perfect with the fifth plan best plan +12.3 (up to +39.6) bb/100; trap-all all evening +11.1 ± 11.2, the gate open 95% of the hands, struck in 74% (8 evenings; without a council trap-all wins +20)
+ours clever B best plan +0.0 (up to +13.6) bb/100; trap-all all evening -1.1 ± 6.8, the gate open 95% of the hands, struck in 70% (8 evenings; without a council trap-all wins -15)
+ours clever with the fifth plan best plan +4.6 (up to +20.2) bb/100; trap-all all evening +4.2 ± 7.2, the gate open 95% of the hands, struck in 70% (8 evenings; without a council trap-all wins -15)

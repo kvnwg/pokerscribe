@@ -1,0 +1,42 @@
+# Does planning ahead pay at mixed tables, too?
+
+**Status, 30 December 2026, 18:01 UTC: a first figure for the told form, 64 sessions; the round of our best bot is running.** The joined program gives the old rows of all four check runs (16 sessions at two tables) to the last digit. $0, in one container, lab files. No gate: a figure with its error. Nothing is adopted here.
+
+Another session found that a council that asks itself "and what will I do then?" (`ahead=12:2`) wins 33.1 ± 2.5 bb/100 more than our best bot's council from five weak ones. Tables are rarely all weak. So the same question where two or three of the five are weak and the rest are strong strangers.
+Planning stands behind our lock: `trust=10:0.3` lets it count only while one of our weak kinds explains everybody still in (no more than 10 + 0.3 x hands bits above what that kind expects, when the hand starts; [`../upper/`](../upper/README.md)). Against anybody else the council plays as without it. Both words are the engine's of the joined code (commit 08c0c2532).
+
+## First figure, 18:01 UTC: the told form, one round (4 sessions at each of the 16 tables)
+
+| a, bb/100 that the two words bring | all | two weak ones | three weak ones | `formula` | `folk` | `amateur` | `learned` | noise a hand |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| priced | **+10.4 ± 3.5** | +3.3 ± 4.8 | +17.4 ± 4.8 | +8.8 ± 6.8 | +19.5 ± 5.9 | +13.8 ± 9.4 | -0.7 ± 5.3 | 4.9 blinds |
+| chips won | +7.1 ± 5.6 | -2.3 ± 6.7 | +16.6 ± 8.8 | +1.2 ± 10.1 | +16.5 ± 12.8 | +13.8 ± 12.5 | -2.9 ± 8.8 | 7.7 blinds |
+
+- Over our plain file, priced: +16.0 ± 3.6 without the two words, +26.3 ± 3.7 with them.
+- It looks as if planning pays with three weak ones; with two nothing can be seen yet. The errors are wide and this isn't the reading.
+- Another move of ours in 9.5% of the hands (`folk` 12.9%, the others 8 to 9%).
+- Core seconds a hand, all in: 0.21 with planning; at the two tables of the check 0.20 against 0.07 without. That is 0.13 more and not 0.5, because the council is open less often here.
+- **The lock hardly had anything to do in this round:** it shut planning in 1 of 4,456 open hands. By chance almost nobody over the line sits in these sessions (28 of our 8,321 decisions at the `folk` tables; over all 48 sessions of `../upper/` it is 3,087 of 22,571, in about 13 of them). So what the lock costs at `folk` isn't in this figure.
+
+## What is played
+
+The 16 mixed tables of [`../upper/lines.sh`](../upper/lines.sh), on the same cards (1,320,592): `formula`, `folk`, `amateur`, `learned`, two and three weak ones, beside each of two strong strangers, 300 hands a session. [`play.sh`](play.sh):
+
+- **a.** The told form as the exam seats it (`rise=0.04&shared=off&door=0.02&fits=10:0.3`), with `ahead=12:2&trust=10:0.3`, less the same without those two words.
+- **b.** Our best bot untold (`rise=0.02`), with the two words, less itself without them.
+
+The forms without the two words were played before (`../upper/`), so they aren't played again. **First check:** at two tables, 4 sessions each, the joined program has to give their old rows to the last digit. If it doesn't, they are played again beside the new ones.
+
+Rounds of 4 sessions a table: first a at all 16 tables, then b at all 16, then the next round of both; no table is begun after 18:45 UTC. A round that isn't whole isn't read, so every table counts the same number of sessions.
+
+## How it is read, once at the end; a first figure after the first round of a
+
+By session, every kind the same weight, one standard error, [`read.py`](read.py):
+
+1. What the two words bring, bb/100: priced (each move of the council against the hand that the other really has, played on 60 times) and in chips won. All together, by number of weak ones, by kind.
+2. The noise a hand: the spread of a session's difference over the square root of 300, in blinds, for both measures.
+3. Core seconds a hand with the two words and without.
+4. The share of hands with a move of ours that differs.
+5. How often the lock shuts planning, by kind: of the hands in which the council was open to everybody in at one of our decisions, those in which somebody still in was over the line when the hand started. For a the told door is shut by the same line, so there it can only happen behind our best bot's own door.
+
+One thing to keep in mind: both forms' evenings take different paths after the first move that differs (`../upper/`, the check), so the differences carry that noise as well.

@@ -219,13 +219,13 @@ pub fn library_with(kinds: &[Kind], seed: u64, people: Option<&Source>, wrong: O
 
 /// A hand's boards so far, sorted once for everybody.
 #[derive(Clone, Default)]
-pub struct Boards([Option<OnBoard>; 3], [OnceLock<Sorted>; 3], [Card; 5]);
+pub struct Boards([Option<Arc<OnBoard>>; 3], [OnceLock<Sorted>; 3], [Card; 5]);
 
 impl Boards {
     /// Makes sure the board's cards so far are sorted.
     pub fn see(&mut self, board: &[Card]) {
         if board.len() >= 3 {
-            self.0[board.len() - 3].get_or_insert_with(|| OnBoard::new(board));
+            self.0[board.len() - 3].get_or_insert_with(|| OnBoard::shared(board));
             self.2[..board.len()].copy_from_slice(board);
         }
     }

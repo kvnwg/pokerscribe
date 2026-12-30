@@ -1,0 +1,14 @@
+1: both:council:shelf:/root/two-book/shelf/two.shelf?kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02|over:streets=river&blind=0.2&known=0.01&menu=six-lean@shelf:/root/two-book/shelf/two.shelf
+    opened in 2.0 s, 0.20 GB of its own and 0.01 GB of files
+    500 hands, 655 moves of ours, 346 of them the council's word
+    0.06 s a hand with 1 threads; a move: half under 0.015 s, 95 in 100 under 0.04 s, the longest 1.04 s
+    0.24 GB of its own and 1.37 GB of files after the play
+    moves by book: 2 players 100 blinds: 655; hands with another book for a later move: 0 of 349 with a move of ours
+2: both:council:shelf:/root/two-book/shelf/both.shelf?kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02|over:streets=river&blind=0.2&known=0.01&menu=six-lean@shelf:/root/two-book/shelf/both.shelf
+    opened in 62.9 s, 1.75 GB of its own and 0.05 GB of files
+    500 hands, 655 moves of ours, 346 of them the council's word
+    0.06 s a hand with 1 threads; a move: half under 0.014 s, 95 in 100 under 0.04 s, the longest 1.30 s
+    1.78 GB of its own and 1.41 GB of files after the play
+    moves by book: 6 players 100 blinds: 0, 2 players 100 blinds: 655; hands with another book for a later move: 0 of 349 with a move of ours
+    hands with another move, another chance or other notes than the first name's: 0
+exit 0
