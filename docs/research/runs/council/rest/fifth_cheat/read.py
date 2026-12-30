@@ -29,10 +29,10 @@ def lone(at, table, who):
             for r in csv.DictReader(open(f)): rows[form][int(r["session"])][int(r["deal"])] = (float(r["with_council"]) / 6, float(r["with_file"]) / 6)
             for line in open(f.with_suffix(".books")):
                 _, s, a, b = line.split(); extra[form].append(float(a) - float(b))
-    same = set(rows["trim"]) & set(rows["plans"])
+    same = set(rows["trim"]) & set(rows[FORMS[1]])
     if not same: return None
     g = {f: one({s: [a - b for a, b in rows[f][s].values()] for s in same}) for f in FORMS}
-    return g, one({s: [rows["plans"][s][d][0] - rows["trim"][s][d][0] for d in rows["trim"][s]] for s in same}), len(same), sum(len(rows["trim"][s]) for s in same), {f: mean(extra[f]) for f in FORMS}
+    return g, one({s: [rows[FORMS[1]][s][d][0] - rows["trim"][s][d][0] for d in rows["trim"][s]] for s in same}), len(same), sum(len(rows["trim"][s]) for s in same), {f: mean(extra[f]) for f in FORMS}
 
 
 def five(at, who):
@@ -45,15 +45,15 @@ def five(at, who):
     same = sorted(set.intersection(*(set(x) for x in rows.values())))
     if not same: return None
     less = lambda a, b: one({k: [rows[a][k][d] - rows[b][k][d] for d in rows[a][k]] for k in same})
-    return {f: less(f, "plain") for f in FORMS}, less("plans", "trim"), len(same), sum(len(rows["plain"][k]) for k in same), {f: mean(books[f]) - mean(books["plain"]) for f in FORMS}
+    return {f: less(f, "plain") for f in FORMS}, less(FORMS[1], "trim"), len(same), sum(len(rows["plain"][k]) for k in same), {f: mean(books[f]) - mean(books["plain"]) for f in FORMS}
 
 
 def line(name, x, share=None):
     g, more, n, deals, extra = x
-    print(f"{name:34} g: B {show(g['trim'])}, with the plan {show(g['plans'])}; more {show(more)} ({n} sessions, {deals} deals; booked while he strikes {extra['trim']:+.3f}, {extra['plans']:+.3f})")
+    print(f"{name:34} g: B {show(g['trim'])}, with the plan {show(g[FORMS[1]])}; more {show(more)} ({n} sessions, {deals} deals; booked while he strikes {extra['trim']:+.3f}, {extra[FORMS[1]]:+.3f})")
     if share:
         e = {f: (100 * share * g[f][0], 100 * share * (g[f][0] + 1.96 * g[f][1])) for f in FORMS}; m = 100 * share * more[0], 100 * share * more[1]
-        print(f"{'':34} an evening, struck in {share:.1%}: B {e['trim'][0]:+.1f} (up to {e['trim'][1]:+.1f}), with the plan {e['plans'][0]:+.1f} (up to {e['plans'][1]:+.1f}); more {show(m, 1)}")
+        print(f"{'':34} an evening, struck in {share:.1%}: B {e['trim'][0]:+.1f} (up to {e['trim'][1]:+.1f}), with the plan {e[FORMS[1]][0]:+.1f} (up to {e[FORMS[1]][1]:+.1f}); more {show(m, 1)}")
 
 
 if __name__ == "__main__":

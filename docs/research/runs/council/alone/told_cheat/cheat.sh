@@ -4,10 +4,12 @@
 #   bash docs/research/runs/council/alone/told_cheat/cheat.sh look                                                                    what it is doing
 # It builds `lone`, checks the files and the card groups against their sha256, plays its share until MINUTES (70) are over, and pushes the rows UNREAD to BRANCH every 15 minutes.
 # STRANGERS: the strong players at the table, a block each in turn: "small second", or "bot" (the outside bot). Machines with the bot are a group of their own: MACHINE counts within the group.
+# FORM=ahead: another question, ../../rest/planning_cheat.md: B and B that plans ahead (`ahead=12:2`), only these two, on seeds and in a rows folder of its own. Start it with ../../rest/planning_cheat/free.sh.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS, SMALL, SMALL_CARDS, SECOND, SECOND_CARDS, BIG, BIG_CARDS, BOT, BOT_CARDS (any files), BIN, REMOTE, DEALS, EACH, BLOCKS.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
-J=docs/research/runs/council/alone/told_cheat; ROWS=$J/rows
+J=docs/research/runs/council/alone/told_cheat; ROWS=$J/rows; export FORM=${FORM:-}
+case $FORM in "") ;; ahead) W=${W:-$HOME/planning-cheat} ROWS=docs/research/runs/council/rest/planning_cheat/rows;; *) echo "NOT STARTED: FORM=ahead or nothing"; exit 1;; esac
 export W="${W:-$HOME/told-cheat}" OUT="${W:-$HOME/told-cheat}/out"; mkdir -p "$OUT"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 fail() { echo "NOT STARTED: $*"; exit 1; }
@@ -66,7 +68,7 @@ if [ "${1:-}" != run ]; then
 fi
 
 # --- the detached part ---
-echo $$ > "$W/pid"; from=$(date +%s); NAME="A CHEAT AND THE TOLD FORM, ${PRACTICE:+PRACTICE, }MACHINE $M OF $N ($STRANGERS)"
+echo $$ > "$W/pid"; from=$(date +%s); NAME="A CHEAT AND $([ -n "$FORM" ] && echo PLANNING AHEAD || echo THE TOLD FORM), ${PRACTICE:+PRACTICE, }MACHINE $M OF $N ($STRANGERS)"
 stop() { say "STOPPED: $*"; push "$NAME: STOPPED, $*"; exit 1; }
 O=never-all-in+near-all-in
 groups() { # CARDS: the folder with these card groups
@@ -97,18 +99,18 @@ fi
 F="$FIVE?tables=$FIVE_CARDS&read=$O&map=1"      # as in every strike so far, without the mend for very big raises
 # FILE@FOLDER[@RULES] for the third answer, and the same as a player at the table. big-tree and second are carried by everybody, so without them nothing plays; small is, at the table of second.
 declare -A AT TABLE CARRY OWN
-for n in second big-tree; do AT[$n]=$(file_of $n) || stop "$n is missing, or it is another form of it"; done
+for n in second $([ -n "$FORM" ] || echo big-tree); do AT[$n]=$(file_of $n) || stop "$n is missing, or it is another form of it"; done
 for n in small bot; do [[ " $STRANGERS " != *" $n "* ]] || AT[$n]=$(file_of $n) || stop "$n is missing, or it is another form of it"; done
-[[ " $STRANGERS " != *" second "* ]] || [ -n "${AT[small]:-}" ] || AT[small]=$(file_of small) || stop "small is missing, and the third answer carries it at the table of second"
+[ -n "$FORM" ] || [[ " $STRANGERS " != *" second "* ]] || [ -n "${AT[small]:-}" ] || AT[small]=$(file_of small) || stop "small is missing, and the third answer carries it at the table of second"
 seat() { local file folder rules; IFS=@ read -r file folder rules <<< "${AT[$1]}"; echo "$file?tables=$folder${rules:+&read=$rules}&map=1"; }
-carry() { local n; for n in "$@"; do printf '&stranger=%s' "${AT[$n]}"; done; }
+carry() { local n; [ -z "$FORM" ] || return 0; for n in "$@"; do printf '&stranger=%s' "${AT[$n]}"; done; }
 for n in $STRANGERS; do TABLE[$n]=$(seat $n); done
 # Whom the third answer carries at whose table: never the file of anybody who sits there. OWN: where the clever cheat, whose own file is `second`, sits there too.
 CARRY=([small]=$(carry big-tree second) [second]=$( [ -z "${AT[small]:-}" ] || carry big-tree small) [bot]=$(carry big-tree second))
 OWN=([small]=$(carry big-tree) [second]=${CARRY[second]} [bot]=$(carry big-tree))
 # The ways to the letter as in ../among_strangers/run.sh, with an account that always covers a hand: what a hand is worth, not how many he gets. trim is B, third is B with the third answer.
 ACCOUNT='salt=1&home=seat&pays=0.06&credit=900'; B="$ACCOUNT&agree=off&pull=1:1:0.03&rise=0.02&bluffs=off&sizes=agree"
-seeds=(1320587 1320588) weak=(1320589 1320590); [ -z "${PRACTICE:-}" ] || seeds=(1320639 1320640) weak=(1320639 1320640); EACH=${EACH:-3} DEALS=${DEALS:-300}
+seeds=(1320587 1320588) weak=(1320589 1320590); [ -z "$FORM" ] || { seeds=(1321770 1321771) weak=(1321772 1321773) EACH=${EACH:-1} DEALS=${DEALS:-100}; }; [ -z "${PRACTICE:-}" ] || seeds=(1320639 1320640) weak=(1320639 1320640); EACH=${EACH:-3} DEALS=${DEALS:-300}
 lone() { "$BIN/examples/lone" --file "$F" --deals $DEALS --threads 4 "$@" < /dev/null; }      # all else after it
 
 # One block: EACH sessions beside four of HIS, all three cheats on the same deals. p: he has our file and limps until the gate opens; w: the same, but he acts wild (storms:100), p's rows of the plain file
@@ -117,12 +119,16 @@ block() { # HIS FIRST NAME ATTACKERS
   local x=${TABLE[$1]} f=$OUT/x-$1-$(printf %04d $2) ways="$ACCOUNT;$B;$B${CARRY[$1]}" own="$ACCOUNT;$B;$B${OWN[$1]}" names=today,trim,third mask=
   [ "$1" = second ] || { own="$own;$B${CARRY[$1]}"; mask=,mask; }       # mask: the clever one's own file is among the carried ones
   local -a same=(--strangers "$x;$x;$x;$x" --seed ${seeds[0]} --strikes ${seeds[1]} --first $2 --sessions $EACH)
+  if [ -n "$FORM" ]; then
+    local two=(--council "$B;$B&ahead=12:2" --names trim,ahead --settings trap-all --books 1)
+    lone "${same[@]}" "${two[@]}" --odds "$f-p-WAY.odds" --out "$f-p-WAY.csv" && lone "${same[@]}" "${two[@]}" --how storms:100 --plain "$f-p-trim.csv" --odds "$f-w-WAY.odds" --out "$f-w-WAY.csv" &&
+    lone "${same[@]}" "${two[@]}" --his "$(seat second)" --odds "$f-c-WAY.odds" --out "$f-c-WAY.csv"; return; fi
   lone "${same[@]}" --council "$ways" --names $names --settings $3 --every "$f-p-WAY.every" --odds "$f-p-WAY.odds" --out "$f-p-WAY.csv" &&
   lone "${same[@]}" --council "$ways" --names $names --settings trap-all --how storms:100 --plain "$f-p-today.csv" --every "$f-w-WAY.every" --odds "$f-w-WAY.odds" --out "$f-w-WAY.csv" &&
   lone "${same[@]}" --council "$own" --names $names$mask --settings $3 --his "$(seat second)" --every "$f-c-WAY.every" --odds "$f-c-WAY.odds" --out "$f-c-WAY.csv"; }
 # The check beside weak players: B and B with the third answer, one session of one kind, after limping and after the storms.
 check() { # KIND FIRST
-  local f=$OUT/k-$1-$(printf %04d $2); local -a same=(--kind $1 --tables 1316671 --seed ${weak[0]} --strikes ${weak[1]} --first $2 --sessions 1 --settings trap-all --council "$B;$B$(carry big-tree second)" --names trim,third)
+  local f=$OUT/k-$1-$(printf %04d $2); local -a same=(--kind $1 --tables 1316671 --seed ${weak[0]} --strikes ${weak[1]} --first $2 --sessions 1 --settings trap-all --council "$B;$B$([ -n "$FORM" ] && echo '&ahead=12:2' || carry big-tree second)" --names trim,${FORM:-third})
   lone "${same[@]}" --every "$f-p-WAY.every" --odds "$f-p-WAY.odds" --out "$f-p-WAY.csv" &&
   lone "${same[@]}" --how storms:100 --plain "$f-p-trim.csv" --every "$f-w-WAY.every" --odds "$f-w-WAY.odds" --out "$f-w-WAY.csv"; }
 
