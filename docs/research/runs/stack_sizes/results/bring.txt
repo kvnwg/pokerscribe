@@ -83,3 +83,21 @@ strike: blinds a hand that an attacker wins more from the open council than from
   trap-all: 50 minus 100 -0.036 ± 0.049
   fcpa6: 200 minus 100 +0.067 ± 0.047
   fcpa6: 50 minus 100 -0.036 ± 0.031
+
+# complete at 23:41 UTC on 30 December
+five-all: 200 sessions a kind and depth (formula, amateur, learned)
+  plain file with 100                           +28.17 ± 3.77   +3.39 ± 4.19  +31.83 ± 4.09   all  +21.13 ± 2.32
+  plain file with 200                           +29.18 ± 5.45   +1.41 ± 6.27  +48.04 ± 6.03   all  +26.21 ± 3.42
+  plain file with 50                            +27.97 ± 2.65   +3.11 ± 2.69  +20.04 ± 2.90   all  +17.04 ± 1.59
+  plain file, 200 minus 100                      +1.01 ± 2.54   -1.97 ± 3.07  +16.21 ± 3.07   all   +5.08 ± 1.68  z +3.0
+  plain file, 50 minus 100                       -0.20 ± 2.10   -0.28 ± 2.24  -11.79 ± 2.47   all   -4.09 ± 1.31  z -3.1
+  council with 100                              +79.03 ± 4.66  +28.90 ± 4.82  +60.58 ± 4.22   all  +56.17 ± 2.64
+  council with 200                             +118.07 ± 7.93  +38.81 ± 7.88 +105.32 ± 7.90   all  +87.40 ± 4.56
+  council with 50                               +61.89 ± 3.26  +23.38 ± 3.01  +39.90 ± 2.83   all  +41.73 ± 1.75
+  council, 200 minus 100                        +39.04 ± 6.10   +9.91 ± 5.77  +44.74 ± 6.24   all  +31.23 ± 3.49  z +9.0
+  council, 50 minus 100                         -17.14 ± 3.77   -5.52 ± 3.42  -20.68 ± 3.50   all  -14.44 ± 2.06  z -7.0
+  council minus plain file with 100             +50.86 ± 4.62  +25.51 ± 4.09  +28.75 ± 3.60   all  +35.04 ± 2.38  z +14.7
+  council minus plain file with 200             +88.89 ± 7.90  +37.39 ± 6.77  +57.28 ± 6.77   all  +61.19 ± 4.14  z +14.8
+  council minus plain file with 50              +33.92 ± 2.89  +20.27 ± 2.62  +19.86 ± 2.29   all  +24.69 ± 1.51  z +16.4
+  plain file: 300 hands spread (blinds) 170 with 100, 251 with 200, 117 with 50
+  council: 300 hands spread (blinds) 194 with 100, 335 with 200, 129 with 50
