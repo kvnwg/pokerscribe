@@ -13783,7 +13783,7 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **Three quarters of it is how the players answer a bet** (+106.3 ± 8.2; what they hold +33.9 ± 5.3; what they do when they may check +1.7 ± 4.6). Whoever knows only the answers wins as much as whoever knows everything (+145.6 ± 8.3 more than the four kinds). In the exam's form, purse, gate and caution included, they are worth +69.2 ± 5.1 more than today's.
 - **Two of our four kinds are made wrong:** invented players and amateurs expect 34 to 40 folds of 100 on the flop, where all four crowds fold 56 to 67, the folk among them.
 - At the folk hardly anything is left: a seer with our caution wins 14.7 ± 7.8 more than today's.
-- Learned from earlier evenings with the crowd +21.0 ± 8.1, learned this evening from nothing -22.6 ± 10.0 (both without caution).
+- Having met the crowd on 100 earlier evenings brings +20.2 ± 6.0 without caution (repeated on fresh cards), but in the exam's form only +4.1 ± 2.6 (not shown). Learned this evening from nothing: -22.6 ± 10.0.
 - New words, off or for measuring only: `seen=`, `told=`, `by=`, `met=` (`room`), `tilt=`, `start=` (corrections). Proposal and one-hour test: `climb.sh`. Nothing is adopted.
 
 ## 30 December 2026: two braver councils go into an exam, one that wins most and one that is harder to cheat ($0)

@@ -1,6 +1,6 @@
 # Where the rest lies: what stands between our council and somebody who knows the weak players' ways ($0, lab file)
 
-**Status, 30 December 2026, 08:52 UTC: THE ANSWER.** The plan stood here before the first counted hand. Nothing here adopts anything.
+**Status, 30 December 2026: THE ANSWER, 08:49 UTC;** `met` read since (09:01), one more test plays (what it is worth to B, last section). The plan stood here before the first counted hand. Nothing here adopts anything.
 
 **The rest lies in how these players answer our bets.** Our kinds of model expect the wrong folds, calls and raises, and that costs more than everything else together. Waiting, paying, learning for longer and knowing the right kind are small beside it.
 
@@ -21,7 +21,7 @@
 - B (`trim`) stands at +34.0 ± 3.6, A 7.6 ± 3.4 ahead. Chips agree with the priced figures at every rung (+96 ± 8 beside +105, +250 ± 12 beside +248).
 - The first word (04:50 UTC, 32 sessions) said the same: +141.9 ± 12.2, then +50.7 ± 7.4. The ladder stood still after its ninth round (04:50) and was read again at 07:58, not at 08:30, because no more rounds could come.
 
-## How to climb the big step (a proposal, written 08:40 UTC)
+## How to climb the big step (a proposal, written 08:37 UTC, changed at 09:04 after `met` was read)
 
 **What is wrong, seen from the outside.** Two of our four kinds, G (invented) and R (amateurs), think that hardly anybody folds on the flop. Everybody does, the open folk too, who are made of real people. Folds of 100 when somebody bets on the flop (a description from 40 tables a crowd that nobody counts, `answers`; the folk by what they really did):
 
@@ -38,24 +38,25 @@ And they can't mend it in one evening. To fold as often as the crowd, G's correc
 | --- | --- | --- | --- |
 | 1. `start=1` (new, off) | The corrections start where each kind would answer bets as often as **the open folk** do. Twelve numbers, none from the exam's crowds | It mends the error above from the first hand, needs no evening, and isn't teaching to the exam | New this morning, **well argued and unproven.** Practice cards, 12 sessions each at `formula` and `amateur` (hints): in the exam's form +8.8 ± 8.9 and -1.9 ± 9.0; without caution -15 ± 26 and -42 ± 29 alone, +38 ± 25 and +13 ± 27 on top of way 2 |
 | 2. `pull=1:2:0.03` | Corrections may go twice as far after the flop | The same error, mended by hearing more of the evening | +5.8 ± 1.7 on our own practice makers (`../bold/corrections/README.md`, another session's work); here only beside way 1, since the two may do the same job |
-| 3. `met=` (measuring only) | Kind T gets one more type, learned from what our chair saw on 100 earlier evenings with such people | The crowd's ways are more than half of the big step, and nobody has to be told apart | +21.0 ± 8.1 without caution at the right crowd. Its counted test in the exam's form is still playing (below) |
+| 3. A learner for the answers alone (not built) | One small model that is asked only this: street, price, the hand and how this player has answered so far. Taught on very many kinds of players of our own making | Everything else that our kinds say is good enough, and whoever knows only the answers wins as much as whoever knows everything | No hour can build it, but an hour can say what it could bring at best: the five's answers in our types' words (`by=words`), and the crowd's mean (`by=mean`), which needs nobody told apart |
 
-- **The ceiling for all three is +69 ± 5,** what A wins more with the true answers. It plays beside them.
-- **Tried and not worth an hour** (practice cards, hints): more invented people who may hardly look at their cards (`blunt=150`), -28 ± 37 at `formula` and -42 ± 23 at `amateur` with kind G alone. Learned this evening from nothing: -23 ± 10 (counted, below).
-- **What each would teach us:** if way 1 wins, half of our models were simply made wrong and new ones should be drawn the folk's way. If only way 3 wins, the bot has to keep what it saw on other evenings.
+- **The ceiling for all three is +69 ± 5 for A,** the brave form, what it wins more with the true answers. What it is for B is being played (last section). It plays beside them in the test.
+- **Taken off the list at 09:02 UTC: a kind T that has met such people on 100 earlier evenings** (`met=`). In the exam's form it isn't shown to bring anything (+4.1 ± 2.6; its section below).
+- **Tried and not worth an hour** (practice cards, hints): more invented people who may hardly look at their cards (the word isn't kept), -28 ± 37 at `formula` and -42 ± 23 at `amateur` with kind G alone. Learned this evening from nothing: -23 ± 10 (counted, below).
+- **What each would teach us:** if way 1 wins, half of our models were simply made wrong and new ones should be drawn the folk's way. If `by=mean` alone brings half of the ceiling, way 3 can be small: it needs only the usual ways of such a crowd.
 
-**One hour, one command a machine, all three ways at once** (`climb.sh`, cards nobody has played, the real file as well as the lab's):
+**One hour, one command a machine, all of it at once** (`climb.sh`, cards nobody has played, on the real file or the lab's). It builds on B (`trim`), because A is out; `FORM=lent` in front takes A:
 
 ```
 bash docs/research/runs/council/rest/climb.sh formula FILE CARDS ROOM $(($(date +%s) + 3600))
 ```
 
-and the same with `amateur`, `learned`, `folk` and `gut`, five machines. ROOM is `cargo build --release -p council --example room` of this branch. `SMALL=1` in front tries it in a minute or two. The rows of all machines in one folder: `python3 climb.py FOLDER`.
+and the same with `amateur`, `learned`, `folk` and `gut`, five machines (the last two play ways 1 and 2 only). ROOM is `cargo build --release -p council --example room` of this branch. `SMALL=1` in front tries it in a minute or two. The rows of all machines in one folder: `python3 climb.py FOLDER`.
 
 **How it is read (written before its first hand):** once, when the machines stop, whole rounds only, at least 32 sessions a table, else nothing is claimed.
 
-- **A way goes on** if A with it is ahead of A by 2.5 errors in the mean of `formula`, `amateur` and `learned` (priced), and not behind by 2.5 errors at the folk or at `gut`. Between two ways that both go on and are less than two errors apart, the lower number is taken.
-- For way 3 the fair figure is `met others`. `met its own` has met the very crowd that the exam seats, so a win of that alone says only that knowing people pays. **Whether a bot in the exam may have met the exam's crowds is not for me to say.**
+- **Way 1 or 2 goes on** if B with it is ahead of B by 2.5 errors in the mean of `formula`, `amateur` and `learned` (priced), and not behind by 2.5 errors at the folk or at `gut`. Between two ways that both go on and are less than two errors apart, the lower number is taken.
+- **Way 3 is worth building** if B with `by=words` or `by=mean` is ahead of B by 10 bb/100 and 2.5 errors. Those two are ceilings: they know the exam's own crowds, and nothing that does may ever sit in the exam.
 - Going on means the exam's own road, with the strikes: a braver idea of who folds is also a new thing to fool. Nothing is adopted by this.
 
 **Which steps need the real file:** only waiting, paying and caution (steps 2 and 3 of the table), because the gate, the purse and the price see our file. The other steps are about the players and our models. By the plan's rule 6 caution is among the two biggest, so it should be checked, one table a machine, an hour each:
@@ -241,6 +242,17 @@ The example `answers` asks both the players' own books and our four kinds about 
 - **A with kind T having met only the other two crowds, less A,** and at the folk all three. That is what happens when strangers come. Behind by 2.5 errors in the mean of the three, or at the folk: it does harm, and nobody should field it like this.
 - None of the people met sits at a table that counts. What is learned comes only from moves and shown cards, seen from our chair.
 
+**Read once, 09:01 UTC, 48 sessions a table (folk 32): in the exam's form it isn't shown to pay.** Rows on cards nobody had played (`reading-met.txt`):
+
+| Less the same form without it | Mean of the three | `formula` | `amateur` | `learned` | `folk` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **A, having met this very crowd** | **+4.1 ± 2.6** | +9.7 ± 5.6 | +4.1 ± 3.9 | -1.7 ± 3.7 | |
+| A, having met only the others | -2.9 ± 2.5 | -3.1 ± 5.9 | -4.0 ± 4.5 | -1.7 ± 1.8 | -6.3 ± 5.5 |
+| Without caution, having met this very crowd | +20.2 ± 6.0 | +22.5 ± 11.8 | +28.4 ± 10.9 | +9.7 ± 8.3 | |
+
+- 1.6 errors, the bar was 2.5: by the rule it doesn't go to the free machines. Having met only strangers does no shown harm either.
+- **Without caution it repeated on fresh cards** (+20 ± 6 after +21 ± 8), so the knowledge is real. Caution, the gate and the purse let a fifth of it through. Of the true answers they let half through (+69 of +146). Small improvements of our models get lost there; only a large one arrives.
+
 ## Is the tilt the missing word? (written 07:50 UTC, before its first counted hand)
 
 **08:36 UTC: paused, unread,** in favour of the runs above. It goes on after them and is read once, when it is whole.
@@ -251,7 +263,7 @@ The example `answers` asks both the players' own books and our four kinds about 
 - **With 2,000 hands the tilt brings 2.5 errors or more** in the mean of the three: the word is right, and one evening of one player is too short for it. Then the five at a table have to learn it together. **After one evening too:** it can be fielded as it is, and goes to the exam's form next.
 - **Neither:** the tilt isn't what is missing, and the numbers have to come from outside the evening.
 
-## Is there anything to climb for B? (written 09:07 UTC, before its first counted hand)
+## Is there anything to climb for B? (written 09:04 UTC, before its first counted hand)
 
 The ceiling of +69 ± 5 was measured with A. By the manager's own check of this morning (`../../exam/braver/PICK.md`) A is out and B (`trim`) is recommended. B makes no extra bluffs and takes another bet size only where all four models agree, so knowing who folds may be worth much less to it.
 
