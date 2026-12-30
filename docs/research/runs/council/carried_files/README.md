@@ -1,6 +1,6 @@
 # Which files should our bot carry as "strong, but not one of us"? ($0)
 
-**Status, 30 December 2026, 10:43 UTC: six machines are at it since 10:40 UTC (manager's word); no row is read.** The plan is from 06:12 UTC, the first look at cut files from 07:25, and the kit that shares the work out from 10:18 ("Shared out over six machines" below). Seeds 1,321,101 to 1,321,140 (`carried-files` in `../../../seeds.json`). Our own programs and files, offline. Nothing here adopts anything.
+**Status, 30 December 2026, 10:43 UTC: the machines are at it since 10:40 UTC (manager's word); no row is read.** The plan is from 06:12 UTC, the first look at cut files from 07:25, and the kit that shares the work out from 10:18 ("Shared out over nine machines" below). Seeds 1,321,101 to 1,321,140 (`carried-files` in `../../../seeds.json`). Our own programs and files, offline. Nothing here adopts anything.
 
 **Like you're five.** Our robot watches the others and says "that one is weak" or "that one is like me". Last night it learned a third answer, "that one is strong, but not like me", by looking into the notebooks of three other strong robots. But two of these robots are the teachers who mark our exams, and a pupil who has read the teachers' notebooks has an easy exam. Their notebooks are also far too heavy for a laptop. So now we look for other, light notebooks that teach the robot the same thing.
 
@@ -51,9 +51,11 @@ Three examiners, 40 players each, and as guesses every full-size file that isn't
 
 **What this changes in the plan (07:27 UTC, before any school is trained):** more schools, each trained for a shorter time, since many small files before the flop cost nearly nothing. Three more trees: `schoolD` (`loose`: opens 2 blinds, everybody may limp, up to two of them), `schoolE` (`steep`: opens 4 blinds), `schoolF` (`potty`: opens 2 blinds, every raise is a pot), 20 card groups each. A and B train 45 minutes, C and D 30, E and F 20. And the choice below is made among **all sets of schools with the same cut**, not only among sets of three.
 
-## Shared out over six machines (written 30 December, 10:18 UTC, before any school was trained)
+## Shared out over nine machines (written 30 December, 10:18 UTC, before any school was trained; locked, and nine instead of six, at 10:49 UTC)
 
-The next whole bot's exam waits for these files, and on one machine it would take until the evening. So six free machines share it (`free.sh`, `kit.py`).
+The next whole bot's exam waits for these files, and on one machine it would take until the evening. So free machines share it (`free.sh`, `kit.py`): six that train a school each and play, as far as they hold files, and three more that only play.
+
+**The schools are locked.** This repository is public, and a chosen school is a piece of our bot, which stays out of it. So every piece of a school is encrypted before it is pushed (`openssl`, AES-256, a pass of its own for every piece), and the key comes only with the start line, never in a page, commit or log. The first kit (10:36 UTC) would have pushed them in the open; it was stopped here before any school was packed. Without the right key the kit doesn't start. A pass is made of the key, the school, the piece's number and the sha256 of the plain file, so the same pass never locks two different contents.
 
 **What each machine does.** It looks for the strategy files that it holds, by their sha256, and says so on its branch. It trains one school: machine 1 `schoolA`, machine 2 `schoolB`, and so on. It pushes the school's first pages. Then it plays evenings.
 
@@ -69,13 +71,13 @@ The next whole bot's exam waits for these files, and on one machine it would tak
 - `big-tree` stays a candidate where a machine has it. Its pages go into no branch.
 - Its first pages are pushed in pieces of 44 MB. If they are over 100 MB packed up to the turn, only those up to the flop go, and `about.json` says so.
 
-**The start line,** the same for all six but for `MACHINE`. `BRANCHES` are the six machines' own branches in their order; each machine pushes to its own and only reads the others. Only at the manager's word:
+**The start line,** the same for all but for `MACHINE`. `BRANCHES` are the machines' own branches in their order; each machine pushes to its own and only reads the others. The key comes from the manager. A machine where the first kit runs takes the same line: the old kit is stopped, and a school in training trains on.
 
 ```
-git fetch -q origin claude/search-road-1 && git checkout -q --detach a620055d8107f477438e9a1f33b560af822098b3 && COMMIT=a620055d8107f477438e9a1f33b560af822098b3 MACHINE=K/6 BRANCHES="claude/a claude/b claude/c claude/d claude/e claude/f" bash docs/research/runs/council/carried_files/free.sh
+git fetch -q origin claude/search-road-1 && git checkout -q --detach f75c3d48d05f7e1d52756a0277b280f479201aa0 && KEY=... COMMIT=f75c3d48d05f7e1d52756a0277b280f479201aa0 MACHINE=K/9 BRANCHES="claude/search-road-1 claude/bold-safety-1 claude/fresh-eyes-1 claude/shared-tree-lines-2 claude/week-bot-1 claude/anchored-1 claude/search-road-lines-1 claude/quick-bot-1 claude/shared-tree-1" bash docs/research/runs/council/carried_files/free.sh
 ```
 
-It comes back at once, and the same line goes on after any stop. `bash docs/research/runs/council/carried_files/free.sh look` says what it is doing. The headlines on each branch, in this order: `FILES TO CARRY, MACHINE K OF 6: it holds ...`; `... SCHOOL X IS THERE`; `... rows, unread`; last `... SCHOOL X IS THERE, AND ALL THE EVENINGS`. `STOPPED` or `BUT:` in one says what is wrong.
+It comes back at once, and the same line goes on after any stop. `bash docs/research/runs/council/carried_files/free.sh look` says what it is doing. The headlines on each branch, in this order: `FILES TO CARRY, MACHINE K OF 9: it holds ...`; `... SCHOOL X IS THERE`; `... rows, unread`; last `... SCHOOL X IS THERE, AND ALL THE EVENINGS`. `STOPPED` or `BUT:` in one says what is wrong.
 
 | Machine | School | Trains, minutes | Beside its cards |
 | --- | --- | ---: | --- |
@@ -85,18 +87,19 @@ It comes back at once, and the same line goes on after any stop. `bash docs/rese
 | 4 | D: everybody may limp, 20 groups | 30 | |
 | 5 | E: opens 4 blinds, 20 groups by winning chances | 20 | |
 | 6 | F: every raise is a pot, 20 groups | 20 | |
+| 7, 8, 9 | None, they only play | | |
 
-Which machine is which doesn't matter for the files: whoever has an examiner's file plays his table. The outside bot has to lie on at least one of the six, `small` and `second` too.
+Whoever has an examiner's file plays his table. Machines 2 and 3 hold no file, so they only train. The outside bot has to lie on at least one machine, `small` and `second` too.
 
 **The kit was tried** (10:17 to 10:35 UTC, three pretend machines on this one, throwaway schools trained for a minute, cards 1,321,139). All nine tables came in, played by whoever had the file. One machine was stopped and started again, one lost its whole disk and one turned out to hold another file: each went on, and the tables were dealt anew. One evening was played by two machines and came out the same to the byte. A cut file and its whole one say the same of every player in 1,500 rows, for all three cuts. Not tried: the building of the engine on a strange machine, and pieces (the throwaway schools were 5 to 15 MB packed).
+
+**The locked kit was tried** (10:48 to 10:50 UTC, pretend machines 1, 2 and 7 of 7, throwaway schools). Without a key it refused, with another key it refused and said so, and with the right one it stopped the old kit that was running there, left the school in training alone, packed it, locked it and pushed it. All three unlocked both schools and played. The key stood in no file and no program list.
 
 **A cut file is small now.** The first form kept the whole file's index, 76 MB of empty places for `schoolB`. Now it has only the entries that it needs: 8.8 MB before the flop, 11.7 up to the flop, 20.5 up to the turn (a school of one minute; the real ones will be longer). The sizes in the choice are those on the disk, with the card tables that such a cut needs (0, 1 and 15 MB).
 
 **Which bar decides: the one below, word for word as it was fixed at 06:12 UTC.** The choice is made once, from the practice evenings of all machines together, and the counted evenings are read once.
 
 **If nothing passes,** nothing is carried, and the next exam's bot is told that it sits alone **without files**: `trim-rise-0.04-told`, the told form with the steeper rise. That is fixed here before any row and isn't a choice made from the rows.
-
-**The six machines** (from 10:40 UTC, in their order): `claude/search-road-1`, `claude/bold-safety-1`, `claude/fresh-eyes-1`, `claude/shared-tree-lines-2`, `claude/week-bot-1`, `claude/anchored-1`.
 
 **Afterwards** the set goes into `picked.txt`, and the same start line with `WHICH=counted` shares out the counted evenings the same way.
 
@@ -118,7 +121,7 @@ As in step 1b there: before every hand, what the notes say of every player, at t
 
 ## What the next exam takes
 
-If a set passes the counted evenings, it lies in `chosen/` here, cut at its street, in pieces under 45 MB, with the sha256 of every file in `chosen/chosen.json` (`carry.py make`). On any machine `python3 carry.py fetch FOLDER` puts it together, checks every sha256 and prints the words for the council's name. The program that plays it needs commit a620055d8, which knows cut files and tables that are only a name. (If `big-tree` is in the set, its first pages are cut on the machine that has it, and only their sha256 lies here.)
+If a set passes the counted evenings, it lies in `chosen/` here, cut at its street, in locked pieces under 45 MB, with the sha256 of every file in `chosen/chosen.json` (`carry.py make`). On any machine `KEY=... python3 carry.py fetch FOLDER` puts it together, checks every sha256 and prints the words for the council's name. The program that plays it needs commit a620055d8, which knows cut files and tables that are only a name. (If `big-tree` is in the set, its first pages are cut on the machine that has it, and only their sha256 lies here.)
 
 The exam doesn't wait for the chips below, because it is that test itself (manager, 10:40 UTC).
 
@@ -126,7 +129,7 @@ The exam doesn't wait for the chips below, because it is that test itself (manag
 
 **The forms:** today's bot; B with `rise=0.02`, untold; B with the chosen files in place of the rise, untold and told that it sits alone; B told **with the files and the rise together**, which is the form for the exam (added 07:14 UTC, after the strong tables of `../strong_stranger/README.md` and before any hand of this page: there the files alone, told, lost 0.53 ± 0.26 and didn't hold); and B told with `rise=0.04` and no files, which goes on if the files don't pass.
 
-**The tables,** on fresh cards: five of each examiner, 120 sessions of 300 hands each; and two weak of five, beside three of `second`, 40 sessions of each kind on this machine alone, or 120 if the six machines share it (that is settled before the first hand). A form **holds** at the strong tables if its lower 97.5% bound over our plain file stays above -0.75, and with two weak of five if it is ahead of today's bot by more than two errors. At both it must not be below its twin without files by more than two errors: the untold form's twin is `rise=0.02` untold, the told forms' twin is `rise=0.04` told. Read once each, when all sessions are there. If nothing is chosen, only the forms without files are left, and they have been played elsewhere, so no chips are played here.
+**The tables,** on fresh cards: five of each examiner, 120 sessions of 300 hands each; and two weak of five, beside three of `second`, 40 sessions of each kind on this machine alone, or 120 if the machines share it (that is settled before the first hand). A form **holds** at the strong tables if its lower 97.5% bound over our plain file stays above -0.75, and with two weak of five if it is ahead of today's bot by more than two errors. At both it must not be below its twin without files by more than two errors: the untold form's twin is `rise=0.02` untold, the told forms' twin is `rise=0.04` told. Read once each, when all sessions are there. If nothing is chosen, only the forms without files are left, and they have been played elsewhere, so no chips are played here.
 
 | Seeds | Use |
 | --- | --- |
