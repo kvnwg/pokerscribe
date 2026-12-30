@@ -1,6 +1,6 @@
 # What planning ahead gives a clever cheat
 
-**Status, 30 December 2026, 16:45 UTC: the plan and the rule, before the first counted hand.** Planning ahead goes on ([PLANNING_BUILD.md](PLANNING_BUILD.md): +33.1 ± 2.5 more than B at the lab's weak tables), so this question, parked by the manager until then, is open. $0, lab files, this machine.
+**Status, 30 December 2026, 16:38 UTC: the plan and the rule, before the first counted hand.** Planning ahead goes on ([PLANNING_BUILD.md](PLANNING_BUILD.md): +33.1 ± 2.5 more than B at the lab's weak tables), so this question, parked by the manager until then, is open. $0, lab files, this machine.
 
 **The question.** Somebody pretends to be a bad player until our council opens, and then plays as well as he can. B that plans ahead (`ahead=12:2`) stays in more hands and makes bigger pots. Does that make the trick pay more?
 
