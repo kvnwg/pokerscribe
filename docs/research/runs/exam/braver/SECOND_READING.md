@@ -1,6 +1,6 @@
 # The braver exam, a second reading
 
-**Status, 30 December 2026, 06:20 UTC: the reader is ready, no counted row has been opened.** It waits for the manager's word. Before that, one rule of the plan needs a sentence (below).
+**Status, 30 December 2026, 06:16 UTC: the reader is ready, no counted row has been opened.** It waits for the manager's word. Before that, one rule of the plan needs a sentence (below).
 
 **Like you're five.** Two people add up the same bill, each with their own pencil. If both get the same sum, it is probably right. My pencil is sharpened. The bill stays shut until the manager says so.
 

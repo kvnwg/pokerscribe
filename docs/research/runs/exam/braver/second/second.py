@@ -235,7 +235,7 @@ def old(folder):
     heads, rows, wrong, twice = load(folder); R = Rows(rows)
     print(len(rows), "parts", sum(map(len, rows.values())), "sessions,", twice, "twice;", wrong[:3] or "nothing wrong")
     for p in sorted(rows):
-        n = len(next(iter(rows[p].values()))["arms"]); print(p, len(rows[p]), " | ".join(show(R.way(p, a, "calm")) for a in range(n)), "| 1-2:", show(R.way(p, 0, "calm", 1)) if n > 1 else "")
+        n = len(next(iter(rows[p].values()))["arms"]); print(p, len(rows[p]), " | ".join(show(R.way(p, a, "all")) for a in range(n)), "| 1-2:", show(R.way(p, 0, "all", 1)) if n > 1 else "")
 
 
 if __name__ == "__main__":
