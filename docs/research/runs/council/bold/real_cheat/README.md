@@ -1,6 +1,6 @@
 # How much can a realistic cheat take? ($0)
 
-**Status, 30 December 2026, 06:26 UTC: answered for five of ours, on the lab files, and so is the question about a gate that climbs (point 5).** One of ours alone is dealt on the real files ([`REAL_FILES.md`](REAL_FILES.md), ready since 04:26 UTC). Still being dealt here: A's own strikes, a try of `lone`, the farther file. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
+**Status, 30 December 2026, 08:28 UTC: answered.** The real files are read too, by the manager at 08:24 UTC: [`REAL_FILES_RESULTS.md`](REAL_FILES_RESULTS.md). They say how our bot fares when it sits alone, and they decide more than this page, which is the lab's: smaller files, mostly five of ours at the table. Still being dealt here at $0 because the plan has them: the rest of a try of `lone`, and a farther file. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
 
 **Like you're five.** All our figures so far were for a cheat who has stolen our robot's whole brain. Nobody has: it is locked away. So we built a second cheat. He is just as clever and knows how our tricks work, but he has to guess our brain from his own robot, which he trained himself. We let both play the same cards. The thief takes far more in all. But from our *tricks* the second one takes as much as the thief.
 
@@ -21,18 +21,21 @@
 | `agreed` at 0.19, counted as today | +11.5 (17.4) | +13.1 (19.8) |
 | `agreed` with the new rule | +4.7 (6.8) | +7.1 (8.9) |
 | **B, `trim-rise-0.02`** | **+0.9 (2.9)** | **+1.6 (2.7)** |
-| A, `lent-rise-0.02`, with `agreed`'s strikes in place of its own | +1.7 (3.4) | +2.8 (3.4) |
+| A, `lent-rise-0.02`, with its own strikes | +1.8 (3.5) | +2.8 (3.9) |
 
 - **Most of that is the shared credit, which A and B both have, and not B's tricks.** With the whole credit of 60 B would stand at +2.4 and +4.1. So with five of ours A and B lie close together, and this table doesn't choose between them.
-- A's own strikes aren't dealt in the lab yet. It plays `agreed` with models that are fitted as it plays, so its line is a stand-in.
+- A's own strikes are in since 08:28 UTC (8 sessions). Until then its line stood on `agreed`'s and said +1.7 (3.4) and +2.8 (3.4).
+- **A strike at A costs us as much as one at `agreed`, and more than one at B or today's:** +1.33 ± 0.19 a hand for the realistic cheat, against +0.75 ± 0.20 at B and +0.41 ± 0.14 at today's (8 sessions each). With five of ours the shared account hides that. Alone it doesn't.
 - The paper leaves the climbing gate out, in the cheat's favour.
 - The three rows at the top can't be told apart for the realistic cheat.
 
 **5. A gate that climbs by 0.02 a hand doesn't hold him up.** He has to act weak for about 10 hands more, once in an evening of 300, and that costs him nothing we can measure: the blow that wins him most (`trap-all`) is itself what makes us sure that he is weak. 96.4% of his hands are open with the usual gate and 96.2% with the climbing one. What holds him is the price, not the gate. The figures are in section 2.
 
-**What this doesn't say.** These are lab files, half as unlike each other as the real one and a real stranger. Today's and B's strikes have 8 sessions, so their middles are off by 0.15 to 0.24 a hand. And it is a table with five of ours. **How our bot really sits, alone among others, decides between A and B, and that is what the real files are for:** there the credit of 60 pays for a whole evening, so neither price nor acting holds anybody back.
+**6. The real files say the same, and there A and B part.** One of ours alone among four weak players, an evening of 300 hands: from our council the realistic cheat takes 6.3 bb/100 at today's, 0.0 at B and 21.1 at A, and from none of the three less than the thief does by more than the noise. The gate stood open to him in 98% of the hands, also at A and B, whose gates climb: point 5 holds there as well. With five of ours the order is the lab's: +24.6 at today's, +3.9 at B, +6.1 at A, all three rough.
 
-**For somebody who doesn't play poker:** a thief with a copy of our robot's brain would win much more than anybody else, but our robot's extra tricks can be turned around by a clever stranger just as well as by the thief, so a good lock doesn't make the tricks safe; only a price on them does.
+**What this doesn't say.** These are lab files, half as unlike each other as the real one and a real stranger. Today's and B's strikes have 8 sessions, so their middles are off by 0.15 to 0.24 a hand. And it is a table with five of ours. **How our bot really sits, alone among others, decides between A and B, and that is what the real files were for:** there the credit of 60 pays for a whole evening, so neither price nor acting holds anybody back.
+
+**For somebody who doesn't play poker:** a thief with a copy of our robot's brain would win much more than anybody else, but our robot's extra tricks can be turned around by a clever stranger just as well as by the thief, so a good lock doesn't make the tricks safe. What does is leaving out the tricks that can be turned around, and putting a price on the rest. (Until 08:28 UTC this said that only a price does. The real files showed that B, sitting alone, gives him nothing though its price holds nobody back there.)
 
 ## What a strike wins him (five of ours, full accounts, the lab files)
 
@@ -53,6 +56,14 @@ Blinds a hand (`reading-16.txt`). The first reading, after 8 sessions at `agreed
 | From five of our plain files | +1.02 ± 0.16 | +0.13 ± 0.14 | +0.57 ± 0.10 | +0.09 ± 0.07 |
 | From five open councils | +1.42 ± 0.20 | +0.54 ± 0.16 | +0.84 ± 0.10 | +0.40 ± 0.07 |
 | **More, because of the council** | **+0.41 ± 0.15** | **+0.41 ± 0.14** | **+0.27 ± 0.08** | **+0.31 ± 0.08** |
+
+**A's way (`fitted`), 8 sessions, read at 08:28 UTC (`reading-8.txt`):**
+
+| | `trap-all`: perfect | realistic | `trap6`: perfect | realistic |
+| --- | ---: | ---: | ---: | ---: |
+| From five of our plain files | +1.02 ± 0.16 | +0.13 ± 0.14 | +0.57 ± 0.10 | +0.09 ± 0.07 |
+| From five open councils | +1.97 ± 0.13 | +1.46 ± 0.10 | +1.24 ± 0.08 | +0.97 ± 0.05 |
+| **More, because of the council** | **+0.96 ± 0.19** | **+1.33 ± 0.19** | **+0.68 ± 0.10** | **+0.88 ± 0.10** |
 
 **B's way (`trim`), 8 sessions, read at 05:34 UTC:**
 
