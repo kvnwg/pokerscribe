@@ -144,7 +144,7 @@ price with thinking = price without + (what thinking adds to the D-file) - (what
 3. **A mend is tried** if the price with the thinking on is 1 bb/100 or more at any of them.
 4. Every count is read once, when it is complete. No count is made longer because of what it says.
 
-**Changed on the way.** At 01:15 UTC, before any thinking at 200 blinds was counted: the arm with `unless=lost` there is played in a run of its own, on the same deals, after the two arms that give the price (`mend.sh 200 free`). The price comes an hour sooner so. At 01:05 UTC the training of `s100` was killed for lack of memory, by a build of mine beside it. It begins again with the same seed after `o100b`. No counted hand was touched.
+**Changed on the way.** At 01:12 UTC, before any thinking at 200 blinds was counted: the arm with `unless=lost` there is played in a run of its own, on the same deals, after the two arms that give the price (`mend.sh 200 free`). The price comes an hour sooner so. At 01:05 UTC the training of `s100` was killed for lack of memory, by a build of mine beside it. It begins again with the same seed after `o100b`. No counted hand was touched.
 
 **What may hide something**
 
