@@ -2,9 +2,9 @@
 
 ## Like you're five
 
-Our bot learned poker at a table with six chairs, and somebody sat in each. At a real table a chair is often empty. We asked our bot to play there. It didn't cry and it didn't stop. It just forgot everything it knows: it pays every bet with any cards and never says a number itself. So we lay a doll on the empty chair that throws its cards away at once. Then the table looks like the one our bot knows, and it can play again.
+Our bot learned poker at a table with six chairs, and somebody sat in each. At a real table a chair is often empty. We asked our bot to play there. It didn't cry and it didn't stop. It just forgot everything it knows: it pays every bet with any cards and never says a number itself. So we lay a doll on the empty chair that throws its cards away at once. Then the table looks like the one our bot knows, and it can play again. A bot that had practised at the small table from the start would win only about half a big blind more in a hundred hands.
 
-**Status (30 December 2026, 10:20 UTC): our best bot can sit at tables with five, four and three players now (steps 1, 2 and 4). There it plays the hand it would play at six with the empty chairs folded. At six players not one move changes. What it still loses is about half a big blind in a hundred hands with three players and a little less with five, at both under the line of 1. So nothing more is needed. Open: how much of that is the luck of our six-player file's training; a second one is being trained and is counted by itself.**
+**Status (30 December 2026, 11:50 UTC): done, all four steps. Our best bot can sit at tables with five, four and three players now. There it plays the hand it would play at six with the empty chairs folded. At six players not one move changes. What it still loses is about half a big blind in a hundred hands, under the line of 1 by the rule written beforehand, so nothing more is needed. It is close at one place: at a table of three among strangers the price is 0.6 beside our first six-player file and about 0.9 beside the second. Two players are another game, and there it still calls everything until it gets a file of its own.**
 
 ## What happened until today (step 1)
 
@@ -118,7 +118,7 @@ It opens as often as at a small table of its own: in 211, 231 and 220 of 240 han
 
 ## What it still loses (step 3)
 
-Every figure is bb/100 with one standard error, read once, when its count was complete (`results/counts-3.txt`, `results/counts-5.txt`).
+Every figure is bb/100 with one standard error, read once, when its count was complete (`results/counts-3.txt`, `results/counts-5.txt`, `results/counts-luck.txt`).
 
 | Players | Table | **The price: the file that practised there minus ours with dolls** | Price plus two errors | Of it, the dolls (`e` minus `o6`) | Of it, the practice (`o` minus `e`) |
 | ---: | --- | ---: | ---: | ---: | ---: |
@@ -130,11 +130,21 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 | | `formula` / `amateur` / `learned` | +0.54 ± 0.23 / +0.28 ± 0.29 / +0.34 ± 0.28 | | | |
 | **4** | | not counted: five and three agree | | | |
 
-- **Rule 1 holds at five and at three players:** price plus two errors is under 1 at both tables. Nothing more is needed: no file of its own for five, four or three players, and no count with the thinking on. The one part that isn't in yet is the luck of `o6` (below).
+- **Rule 1 holds at five and at three players:** price plus two errors is under 1 at both tables. Nothing more is needed: no file of its own for five, four or three players, and no count with the thinking on. How far the luck of training could change that stands below.
 - **There is a price, it is only small.** At three it is about four errors from nothing at both tables, at five about three.
 - **One doll costs about as much as three:** 0.45 and 0.39 with five players, 0.61 and 0.53 with three, and those differences are smaller than their errors. So four players aren't counted, as the plan says.
 - **Among strangers the dolls cost nothing that can be seen,** with one or with three. The price there is practice, which a big file has. At the weak tables with three dolls it is the other way round; with one doll it can't be told apart.
-- **The luck of training.** The second file for three players says the same as the first (`o3b` minus `o6`: +0.59 ± 0.16 and +0.71 ± 0.13), so it is small on that side. But `o6` sits on the other side of every price here. If it was a bad throw, all prices are too high, and if it was a good one, too low. `o6b`, the same recipe again, says which; it is being trained and is counted on the same cards at three and at five players.
+- **The luck of training** (complete at 11:41 UTC, read once). Every price here has `o6` on one side. `o6b` is the same recipe with another seed, in the same chair on the same cards:
+
+| Players | Table | `o6b` minus `o6` | So the price beside `o6b` would be about | The price beside `o6` |
+| ---: | --- | ---: | ---: | ---: |
+| 3 | strangers | -0.25 ± 0.16 | **+0.86** | +0.61 ± 0.16 |
+| | the weak tables | +0.01 ± 0.12 | +0.52 | +0.53 ± 0.13 |
+| 5 | strangers | +0.15 ± 0.15 | +0.30 | +0.45 ± 0.15 |
+| | the weak tables | +0.01 ± 0.15 | +0.38 | +0.39 ± 0.15 |
+
+- **What it changes:** at the weak tables nothing. With five players among strangers the price isn't clearly above luck: up to 0.45 of luck still fits, and the price is 0.45. By rule 4 it is called no more than luck. **With three players among strangers the verdict hangs on which six-player file one takes:** beside `o6b` the price would be 0.86, and with two errors (about 0.16 each) 1.18, over the line. The rule was written for `o6`, and by it 0.93 is under 1. The two files for three players agree with each other (`o3b` minus `o6`: +0.59 ± 0.16 and +0.71 ± 0.13), so the wobble is on our side.
+- **Why I would still leave it there:** most of that price is practice (0.54 of the 0.61, or of the 0.86 beside `o6b`), and the real file has 41 times the lab's. And the real bot thinks after the flop, which these files don't. Neither was measured here. Whoever wants to know it better can put the thinking over `o3` and `o6` (`programs/think.sh`, cards 1,320,898 to 901, $0); by the rule it isn't due.
 
 ## The plan of step 3, written at 05:41 UTC on 30 December, before any counted hand
 
