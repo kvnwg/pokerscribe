@@ -1,7 +1,15 @@
 # HE PICKS HIS CARDS: can the cheat really open the gate only when he likes?
 
-**First word, 30 December 2026, 04:30 UTC: no, he can't, neither against B nor against today's council.** A live cheat who steers our notes by hand pays for hands with bad cards as often as
-with good ones. He takes less than somebody who doesn't steer at all, and he throws away far more while he waits.
+**Status, 30 December 2026, 07:45 UTC: all three are answered. $0, lab files.**
+
+| Question | Answer |
+| --- | --- |
+| 1. Can he pick his cards? | **No**, neither against B nor against today's council. He pays for hands with bad cards as often as with good ones, takes less than somebody who doesn't steer, and throws away far more while he waits |
+| 2. What does the cure cost? | **Nothing we can see:** -0.2 ± 0.9 bb/100 at the weak tables. The word `opens=start` is built, off, with a test, and kept out of exams |
+| 3. Is there a disguise made for B? | **Yes, a hand:** after 60 to 100 hands of wild bluffs an open B gives +1.8 blinds a hand, today's council +0.4. **No, an evening:** live, the bluffing costs him more than the strike brings |
+
+**What I would do:** strike B once with the wild bluffer on the real file before anybody says that nobody takes more from B than from today's. The cure isn't needed for the picker, but it is free and simpler
+to reason about: a hand is then charged exactly when it starts open.
 
 **Like you're five.** The robot has a door. The cheat wanted to open it only when he holds good cards, with one silly move. But one silly move is a small push, and the door mostly stays shut. When it
 does open, it stays open for a while, and he pays for every minute, with bad cards too.
@@ -95,6 +103,22 @@ of the hand opens the gate or shuts it.
 300 hands an evening, seed 1,320,717, every changed move priced 60 times. The figure is the priced win over our file, with the word less without it. **It is free** if the mean of the three
 kinds loses less than 1 bb/100 at the middle and its error is below 1; **too dear** if it loses more than 3. Between the two the figure is said and the manager weighs it.
 
+### The answer: free, by the rule
+
+96 evenings of 300 hands a kind (48, then 48 more on fresh cards of the same seed, because the first error was 1.4), `picks/room.txt`:
+
+| Priced win over our file, bb/100 | B | B with `opens=start` | Less |
+| --- | ---: | ---: | ---: |
+| `formula` | +51.7 ± 4.8 | +52.5 ± 5.2 | +0.8 ± 1.9 |
+| `amateur` | +29.9 ± 3.7 | +28.9 ± 3.8 | -1.0 ± 1.4 |
+| `learned` | +27.0 ± 3.3 | +26.6 ± 3.3 | -0.5 ± 1.1 |
+| **Mean of the three** | | | **-0.2 ± 0.9** |
+
+**At the table it does what it should:** the eager picker against two of ours with B and the word, on the cards of question 1: of the 32.8 hands an evening in which he wanted a shut gate open, none opened
+(before: 3%), and 30% of his charged hands had good cards, which is chance.
+
+The hands with an open council hardly change (60 to 77 in a hundred, with and without), because a weak player's notes run far above the line within some tens of hands. A loss of up to about 2 can't be ruled out.
+
 ## 3. A disguise made for B
 
 B asks the plain average of the models before it calls, and its models are pulled towards what a player did. So somebody who bluffs a lot at first and then never does could make B call too much.
@@ -151,6 +175,9 @@ At 06:12 UTC, before any hand of this plan was counted: the wild one, `storms:10
 So the extra calls are about half of the hole (53% and 47% of what the wild one takes more than `gives:6`), as the checker guessed. After this disguise an open B gives four times as much a hand as an open
 council of today. What holds the cheat back is the price of a hand, not B's play.
 
+The other half, and more, is how the models are pulled towards what a player did (`pull`). Without it `trap6` takes +0.74 ± 0.11 from B after the same bluffing, 1.05 ± 0.14 less. The two overlap: B believes what
+he showed, and then calls on it. (Played after the plan, with one attacker, on the first deals.)
+
 **3. In a live evening he gains nothing.** He bluffs for 60 hands and until the notes are sure, then strikes with `trap-all`; 16 evenings of 300 hands, less `trap-all` in every hand at plain files on the same cards,
 blinds a hand:
 
@@ -161,10 +188,12 @@ blinds a hand:
 | Two of ours, wild bluffer | -2.21 ± 0.67 | +0.30 ± 0.33 | **-0.33 ± 0.18** | +0.07 ± 0.11 |
 | Two of ours, `gives:6` | +0.10 ± 0.29 | +0.54 ± 0.34 | +0.22 ± 0.14 | -0.12 ± 0.10 |
 
+Five of ours, live: 6.7 hands an evening with three or more open councils, and the whole evening is **-0.37 ± 0.16** a hand less `trap-all` in every hand (`gives:6`: -0.06 ± 0.05). The strike in those few
+hands can't be measured live (± 2.3).
+
 The disguise costs him 75 to 130 blinds before he may start, and beside weak players one or two open councils give him back far less than five do. While he strikes the notes also learn that he stopped.
 Our own bots don't lose to it that we can see: +0.41 ± 0.26 and +0.07 ± 0.11 a hand against the plain file in the same chairs.
 
 **What stays open.** The strike with five open councils is 2.6 to 3.9 times what the paper reckons with, so the paper's lines for B are too low for a cheat who can bluff for nothing, above all for two of ours beside
 strong strangers, where a hand costs 0.76 and not 4.75. All of this is the lab file. **Worth doing before anybody says "nobody takes more from B than from today's": one round of `strikes.sh` on the real file with
 `storms:100`** (the word is in `players/mod.rs`).
-
