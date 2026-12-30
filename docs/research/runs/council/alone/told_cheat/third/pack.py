@@ -1,4 +1,4 @@
-"""The rows of this page as they lie in rows.tar.xz: only the columns that its programs read, two or three digits after the point, moves left out. README.md here.
+"""The rows of this page as they lie in rows.tar.xz: only the columns that its programs read, one to three digits after the point, moves left out. README.md here.
 
     python3 pack.py FROM TO [sums|WITHOUT]      sums: one row an evening, what he won in it (all that keeps5.py reads of the plain hands); WITHOUT: columns to leave out, kinds,bits"""
 import csv, os, sys
@@ -6,6 +6,7 @@ from collections import defaultdict
 
 KEEP = ("session", "hand", "won", "cost", "open", "sure", "kinds", "bits", "floored", "changed", "his", "our", "each")
 ROUND = ("won", "cost", "sure", "kinds", "bits", "floored")
+DIGITS = {"cost": 3, "floored": 1}
 
 
 def short(x, digits):
@@ -31,7 +32,7 @@ def main(from_, to, less=""):
                     continue
                 w = csv.DictWriter(b, [k for k in keep if k in rows.fieldnames], extrasaction="ignore", lineterminator="\n")
                 w.writeheader()
-                w.writerows({k: short(v, 3 if k == "cost" else 2) if k in ROUND else v for k, v in r.items()} for r in rows)
+                w.writerows({k: short(v, DIGITS.get(k, 2)) if k in ROUND else v for k, v in r.items()} for r in rows)
 
 
 if __name__ == "__main__":
