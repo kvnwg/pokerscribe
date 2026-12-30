@@ -8,3 +8,5 @@
 2026-12-30T11:21:14Z schoolA: up to the turn, 14.0 MB packed in 1 pieces
 2026-12-30T11:36:29Z plays practice-strong-out.schoolA+schoolD+schoolF.csv
 2026-12-30T11:38:04Z practice-strong-out.schoolA+schoolD+schoolF.csv is there
+2026-12-30T11:38:18Z plays practice-strong-out.schoolB.csv
+2026-12-30T11:40:10Z practice-strong-out.schoolB.csv is there
