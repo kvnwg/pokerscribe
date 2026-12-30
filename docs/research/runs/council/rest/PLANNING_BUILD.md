@@ -55,6 +55,12 @@ A move looks at about 1,150 later spots. Half of the time goes into reading each
 
 The gate, the price and the purse stay, so the *number* of hands in which he can meet an open council stays. What may change is **what one open hand is worth to him:** pots get bigger when we plan. So before the exam: the storms and the lone cheat of [alone/BREAK_IT.md](../alone/BREAK_IT.md) and [exam/braver/PICK.md](../../exam/braver/PICK.md) on B with the plan, by the same three lines and the same 5 bb/100. The price of 0.19 is measured again, and if it has to rise, B is judged at the dearer price (that is what killed the fifth plan on 26 December). The dear part: a cheat who knows our move with every hand asks about hundreds of hands at once. So this is only played for a form that has passed part 1.
 
+## The shares of 8: planning ahead together with the fifth plan (how they are read, written 18:10 UTC, before they are)
+
+Three machines have played `plans=file` with and without `ahead=12:2` on the first cards of the shares above: the folk (6 rounds of 8 sessions), `formula` (8) and `learned` (9). So on the same sessions there are four forms: B, B with the fifth plan, B that plans ahead, B with both. Read once with `planning_build/both.py`, priced, session by session.
+
+**The rule:** both together are worth sending on instead of planning ahead alone if they are ahead of it by 2.5 errors in the mean of the three tables and not behind by more than one error at the folk. Else planning ahead goes on alone: it is one word less, and the fifth plan has its own trouble with the cheat ([fifth_cheat.md](fifth_cheat.md)). `amateur` isn't there, so the mean isn't the one of the answer above.
+
 ## 4. Shares for free machines, from about 13:45 UTC, 90 minutes each
 
 | Share | Table | Forms |
