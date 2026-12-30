@@ -1,0 +1,15 @@
+# 0 plain
+# 1 salt=1&home=seat&pays=0.06&credit=7.5
+# 2 salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02
+# 3 salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.04
+# 4 salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.06
+arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb
+1,337,208,3,1,1650,0,0,X,R545,0.126,-0.000,2475,-5.4500
+1,338,127,2,1,8079,0,0,R4040,R6667,0.887,0.193,6667,-39.9990
+1,338,7,3,1,6000,0,0,X,R7000,0.998,0.098,7000,16.6667
+1,343,139,2,1,996,0,0,X,R329,0.711,-0.000,996,-0.5247
+1,343,140,2,1,600,0,0,X,R396,0.713,-0.000,300,2.5830
+2,338,7,2,1,4200,2700,900,C,R9700,0.926,0.000,9700,-30.1667
+2,340,128,3,1,600,0,0,R600,R198,0.037,-0.000,900,-2.8530
+3,338,7,2,1,4200,2700,900,C,R9700,0.926,0.000,9700,-30.1667
+4,338,7,2,1,4200,2700,900,C,R9700,0.926,0.000,9700,-30.1667
