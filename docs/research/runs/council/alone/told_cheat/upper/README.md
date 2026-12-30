@@ -59,6 +59,12 @@ The manager's, of 16:14 UTC. One run gives all lines, because our side doesn't a
 - Without the line the told form is the same as the endless purse of `../clean/`: 12 sessions, no difference at all.
 - B untold was played before at six of these tables (`../clean/`), and it is the same to the last bit; those rows are used again. The told form is played without the fifth plan (`plans=file`), so that they fit beside it.
 
+**The check, 16:26 UTC, before any figure of a line was read: the reading is right move by move, but it doesn't agree to a few hundredths over a whole evening, and it can't.** 10 + 0.1 was really played at two tables (24 sessions).
+
+- `formula`, 12 sessions: the same to the last bit (nobody is over the line there).
+- `folk`, 12 sessions: up to the first hand before which the notes differ, every move and every price is the same (none of the 12 sessions differs; 362 moves at the two tables together). After it the two evenings take different paths: a hand that we play another way is answered another way, so the notes on that player are others, and so are later moves. Over the whole evening the reading is 3.2 ± 5.0 bb/100 above the played line, with single evenings up to 36 apart: a few big hands on different paths.
+- So the reading compares the lines with each other on one path, which is the sharper way to do that. What it says about one line against B carries that noise of the paths besides its own error. The rule stays as it is written. Whatever line it names is then really played at the same tables, and both figures are shown.
+
 ## The rule, before any hand of it was counted
 
 Lines: 6 + 0.3, 6 + 0.4, 6 + 0.5 a hand, and no others. The rule is the manager's of 14:44 UTC. **A line sits if**
