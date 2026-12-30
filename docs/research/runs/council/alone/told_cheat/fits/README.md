@@ -1,11 +1,11 @@
 # Fits: what does a cheat keep who has to look like one of our weak kinds?
 
-**Status, 30 December 2026, 17:20 UTC: FIRST WORD: on the edge. It leans to "holds by the worth measured", not to "holds" by the ceiling, and the whole gap is one of the four kinds: the doubles (D).** The rule stood here at 15:54 UTC, before any hand was counted. $0, one container and the lab's small files. It adopts nothing. The lock is built by `claude/mixed-pots-1` (`fits=FREE:RATE`, `../upper/README.md` there).
+**Status, 30 December 2026, 17:15 UTC: FIRST WORD: on the edge. It leans to "holds by the worth measured", not to "holds" by the ceiling, and the whole gap is one of the four kinds: the doubles (D).** The rule stood here at 15:54 UTC, before any hand was counted. $0, one container and the lab's small files. It adopts nothing. The lock is built by `claude/mixed-pots-1` (`fits=FREE:RATE`, `../upper/README.md` there).
 
 **Like you're five:** our bot may be brave against weak players. A cheat isn't weak, but he wants us to be brave, because he knows how to win from it. The new lock asks: "Do you play like any weak player I know?" A cheat who takes all he can doesn't, so the door stays shut.
 So he has to put on a costume: play like a weak player most of the time. A costume costs him chips. How many, and what is left?
 
-## First word, 17:20 UTC (6 evenings for each way beside each stranger; the second 6 of the best costume are being played)
+## First word, 17:15 UTC (6 evenings for each way beside each stranger; the second 6 of the best costume are being played)
 
 What the best cheat in costume keeps over 300 hands, in bb/100 above what he has at our best bot untold. In brackets by the upper worth of a strike. Asked: at most 5 (7.5).
 
