@@ -1,0 +1,21 @@
+                                                        G             T             D             R       formula       amateur       learned     together
+average                       +128.4 ±  8.6  +59.4 ±  2.7  +20.7 ±  1.5  +32.7 ±  6.6  +70.7 ±  3.9  +15.4 ±  3.1  +19.0 ±  1.7  +49.5 ±  1.8    27.9 errors
+regression on its own data, less average -31.1 ±  4.0  -23.3 ±  1.6   -7.7 ±  1.0  +18.3 ±  2.7  -35.3 ±  2.0   -1.9 ±  1.8   -5.3 ±  1.0  -12.3 ±  0.8   -14.6 errors
+regression for each table alone  -0.4 ±  2.6  -11.0 ±  1.6  +28.0 ±  1.5  +32.1 ±  3.6   -1.3 ±  4.1   +1.7 ±  1.8   +2.8 ±  1.2   +7.4 ±  1.0     7.7 errors
+knobs on its own data, less average  -1.3 ±  1.6   +4.2 ±  0.8   +1.2 ±  0.6   +3.1 ±  1.5   -1.0 ±  0.7   +0.2 ±  0.7   +3.0 ±  0.6   +1.3 ±  0.4     3.5 errors
+knobs for each table alone     +21.9 ±  3.6  +11.6 ±  1.6  +13.6 ±  1.0  +18.5 ±  2.5  +12.8 ±  1.6   +3.5 ±  1.3   +8.3 ±  1.1  +12.9 ±  0.8    17.0 errors
+truth for 1 promised: every candidate                0.95          0.40          0.13          0.90          0.45          0.56          0.21
+  bluff                                              1.26          0.39          0.00          1.75          0.38          0.56          0.31
+  bluff with a draw                                  1.07          0.52          0.28          1.36          0.66          0.87          0.17
+  raise                                              0.86          0.23          0.02          0.68          0.39          0.42          0.05
+  fold                                               0.98          0.68          0.40          1.19          0.95          0.88          0.29
+  call                                               0.66          0.53          0.33          0.76          0.13          0.74          0.42
+  quiet                                              0.77          0.34          0.10          0.53          0.77          0.58          0.09
+  bigger                                             0.53          0.19          0.05          0.10          0.21          0.08          0.23
+  smaller                                            0.59          0.52          0.12         -0.13          0.62          0.16          0.13
+  the kinds less surprised by the player             0.88          0.41          0.15          1.01          0.56          0.57          0.18
+  in the middle                                      1.00          0.38          0.13          0.82          0.34          0.55          0.22
+  more surprised                                     0.96          0.41          0.13          0.90          0.46          0.55          0.23
+surprise a move, bits, the kinds' mean               0.21          0.09         -0.03          0.11          0.04          0.04          0.10
+the average's choices: promised, big blinds each         4.22          3.41          3.22          5.63          3.00          3.43          4.32
+the average's choices: brought, big blinds each         3.67          2.12          0.76          0.80          2.04          0.46          1.43
