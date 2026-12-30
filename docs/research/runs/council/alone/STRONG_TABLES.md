@@ -233,7 +233,7 @@ Bold: more than two errors.
 
 **By the rule: here every rise costs something against the flat gate** (2.5, 3.3 and 3.2 errors). The kinds that lose more than two errors less the flat gate: at 0.02 amateur (-5.2 ± 2.1), learned (-2.4 ± 1.0) and gut (-8.8 ± 3.8); at 0.04 amateur (-6.2 ± 3.0); at 0.06 gut (-10.7 ± 4.6).
 
-**When:** mostly after hand 100 (-3.6 ± 1.6, -6.2 ± 1.7, -5.9 ± 1.6). By then a rise asks for so much that a weak player's notes no longer keep up.
+**When:** mostly after hand 100 (-3.6 ± 1.6, -6.2 ± 1.7, -5.9 ± 1.6). Why isn't measured. On paper the notes on four of the five weak kinds climb faster than any of these rises, so it is hardly the gate for the weak ones. A guess: the price. With a rise a strong one counts as a possible copy of us again for longer, and the price of a hand goes with the square of the possible copies. The arm without a price in `../mixed/ROOF.md` will say more.
 
 **The extra question, written before this was read** (the four kinds without `gut`, less today's): shown for 0.04 and, by a hair, for 0.06. They play worse than today's bot against those four kinds. **Not shown for 0.02 or for the flat gate:** what I saw at two weak ones didn't come again for these two.
 

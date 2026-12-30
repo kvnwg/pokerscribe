@@ -13766,6 +13766,21 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **How it could be broken** (`BREAK_IT.md`, on paper): the count of our copies can't be cheated. New names are the hole (+56 bb/100 with five of ours, today +26), and a shared credit closes it (`lent=1`: +10). A fault was found on the way: the planner that "knows the book's dice" had thrown them with another function, so nobody had ever known the book's errors. Mended; it brings the cheat nothing.
 - **A safer way** (`safer/README.md`, the plan): on the lab file extra calls and extra bluffs win 5 of 49 bb/100 and give the worst cheat 37 of 81 (`council/worth_price/README.md`). Alone, with a full account, the price no longer sorts that out, so both are left out and measured on the real file.
 
+## 30 December 2026: a gate that rises with every hand, at strong and at mixed tables of the lab ($0)
+
+`docs/research/runs/council/alone/STRONG_TABLES.md`, rows in `strong_rows.tar.xz` there. Lab file, `room`, 300 hands a session, bb/100 priced by 60 play-outs a changed move, each table kind read once by a rule written before. Forms: `lent` with a flat gate and with `rise=0.02`, `0.04`, `0.06`.
+
+| | Flat gate | 0.02 | 0.04 | 0.06 |
+| --- | ---: | ---: | ---: | ---: |
+| Five strong strangers (like the real ones), 240 sessions, over the plain file | -0.52 ± 0.31 | -0.09 ± 0.29 | -0.20 ± 0.10 | -0.17 ± 0.10 |
+| Two weak of five, 200 sessions, less today's | +1.55 ± 1.30 | +0.46 ± 1.25 | +0.16 ± 1.11 | +0.42 ± 1.13 |
+| Three weak of five, 200 sessions, less today's | +4.28 ± 1.93 | +1.24 ± 1.82 | -0.50 ± 1.72 | -0.27 ± 1.79 |
+| Three weak of five, less the flat gate | | -3.05 ± 1.21 | -4.79 ± 1.44 | -4.55 ± 1.42 |
+
+- **At strong tables every rise holds the exam's -0.75, the flat gate doesn't.** Its loss less today's (-0.60 ± 0.48) isn't shown in the lab; the real file shows it (-1.7 ± 0.6).
+- **At mixed tables a rise has a price,** shown with three weak ones, and steeper is worse. `rise=0.02`, taken for the exam, is level with today's bot there.
+- **On paper a straight rise is as good a line as any** (by the root of the hands, from a lower start, by hands played). No new word is proposed.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
