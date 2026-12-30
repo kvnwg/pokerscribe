@@ -98,7 +98,7 @@ fifth of the pot, two pots, the smallest raise. Weak people of the exam's kinds 
 ## 6. The programs
 
 `two.sh` has every step: `build` (with the tests), `room` (old files in their small form, to make room on the disk), `try` (the whole way on a tiny scale, practice seeds), `speed`, `train`, `judge`. `match.py` plays
-two named bots heads-up in pieces. The whole way ran on a tiny scale at 07:40 UTC (`two.sh try`, practice seeds): every program takes a file of two players. `places.py` counts trees. `engine/crates/blueprint/examples/heads_up_lbr.rs` points November's attacker at a table file.
+two named bots heads-up in pieces. `read.py` reads one question at a time and refuses a match that isn't whole. The whole way ran on a tiny scale at 07:40 UTC (`two.sh try`): every program takes a file of two players. The training there had a practice seed. The matches took the first few deals of the counted seeds, but with that throwaway file. `places.py` counts trees. `engine/crates/blueprint/examples/heads_up_lbr.rs` points November's attacker at a table file.
 
-**Seeds** (`../../seeds.json`, `two-players`): 1,321,021 the book, 022 the small book, 023 the partner at 200 blinds. Cards: 1,321,031 and 032 (d), 033 and 034 (b), 035 (a), 037 and 038 (f), 040 (g),
+**Seeds** (`../../seeds.json`, `two-players`): 1,321,021 the book, 022 the small book, 023 the partner at 200 blinds. Cards: 1,321,031 and 032 (d), 033 and 034 (b), 043 to 046 (a, four programs side by side; it was 035, whose next three belong to c and f), 037 and 038 (f), 040 (g),
 041 (h), 036 and 042 (c). Practice: 1,321,051 to 060. e plays its old cards again, seed 778.

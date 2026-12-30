@@ -79,7 +79,7 @@ judge() {
       "$PY" "$D/match.py" --out "$rows/thinking" --a "$think$book" --b "$book" --deals "$([ -z "$small" ] && echo "${THINKDEALS:-20000}" || echo 8)" --seed 1321040 --threads "$T" --piece "${PIECE:-500}" && say "judge thinking: whole" || { say "judge thinking FAILED"; return 1; };;
     bots) # today's best file as it plays at two chairs (it calls everything), and the arena's own simple bots
       for bot in call tag tag-loose; do "$PY" "$D/match.py" --out "$rows/bot-$bot" --a "blueprint:$full?tables=$CARDS&$READ&map=1" --b "$bot" --deals $((400000 / few)) --seed 1321041 --threads "$T" || { say "judge bots FAILED"; return 1; }; done; say "judge bots: whole";;
-    b0) "$PY" "$ROOT/tools/b0_arena.py" "blueprint:$full?tables=$CARDS&$READ&map=1" --deals "${B0DEALS:-60000}" --seed 1321035 --processes "$T" --out "$rows/b0.json" > "$rows/b0.txt" 2>&1 && say "judge b0: whole" || { say "judge b0 FAILED: $(tail -c 300 "$rows/b0.txt")"; return 1; };;
+    b0) "$PY" "$ROOT/tools/b0_arena.py" "blueprint:$full?tables=$CARDS&$READ&map=1" --deals "${B0DEALS:-60000}" --seed 1321043 --processes "$T" --out "$rows/b0.json" > "$rows/b0.txt" 2>&1 && say "judge b0: whole" || { say "judge b0 FAILED: $(tail -c 300 "$rows/b0.txt")"; return 1; };;
     *) echo "which step? $step"; return 1;;
   esac || return 1; done
 }
