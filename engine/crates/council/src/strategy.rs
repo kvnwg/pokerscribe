@@ -25,6 +25,7 @@ use nlhe::{Action, Card, Config, Deal, State};
 
 use crate::agent::{Council, Known, Named};
 use crate::cards::{mask, Starts, HANDS};
+use crate::dice::mix;
 use crate::fixed::{spot, Asked, Clock, Followed};
 use crate::notes::Notes;
 use crate::second::first_decision;
@@ -114,7 +115,15 @@ pub struct Readable {
     /// By the spot of our first decision: whether the second file plays the hand.
     seconds: Mutex<HashMap<u64, bool>>,
     counts: Counts,
+    /// Of a range it judges only the hands that it is asked about ([`Readable::only_asked`]). The last answers, by the spot and these hands.
+    few: Option<Mutex<VecDeque<(u64, Arc<ByHand>)>>>,
 }
+
+/// For each hand that was asked about: our moves with it, and their chances.
+type ByHand = Vec<Vec<(Action, f64)>>;
+
+/// How many of these answers are kept: whoever asks about a raise and then makes it asks twice in a row.
+const MOST_FEW: usize = 64;
 
 /// The hand as the table sees it, with the button in the first chair and any cards where none are seen.
 fn seen(public: &PublicState<'_>) -> State {
@@ -167,12 +176,36 @@ impl Readable {
     /// `frozen`: the notes, for a council that keeps some; without them it knows nobody.
     pub fn new(council: Arc<Council>, frozen: Option<Frozen>) -> Readable {
         assert!(council.is_fixed(), "only a fixed council can be read: give it a salt");
-        Readable { council, frozen, seldom: SELDOM, kept: Mutex::default(), seconds: Mutex::default(), counts: Counts::default() }
+        Readable { council, frozen, seldom: SELDOM, kept: Mutex::default(), seconds: Mutex::default(), counts: Counts::default(), few: None }
     }
 
     /// Another bar than [`SELDOM`]; 0 judges every hand.
     pub fn with_seldom(self, seldom: f64) -> Readable {
         Readable { seldom, ..self }
+    }
+
+    /// Asked about a range, it judges the hands of that range and no others, for a council that takes long and an attacker that has only some of our hands in mind.
+    /// What it says about a hand stays the same.
+    pub fn only_asked(self) -> Readable {
+        Readable { few: Some(Mutex::default()), ..self }
+    }
+
+    /// Our moves with each of `hands` at `s`, made by [`seen`], of [`Readable::only_asked`].
+    fn few(&self, few: &Mutex<VecDeque<(u64, Arc<ByHand>)>>, s: &State, hands: &[[Card; 2]]) -> Arc<ByHand> {
+        let at = spot(s);
+        let key = hands.iter().fold(at, |key, hand| mix(key, Starts::get().at(*hand) as u64));
+        if let Some((_, answers)) = few.lock().expect("no thread has died").iter().rev().find(|x| x.0 == key) {
+            return Arc::clone(answers);
+        }
+        let (second, mut probs) = (self.takes_second(s), ActionProbs::new());
+        let homes = hands.iter().map(|&hand| self.homes(s, second, at, hand, &mut probs)).collect();
+        let answers = Arc::new(self.judge(s, hands, homes));
+        let mut few = few.lock().expect("no thread has died");
+        few.push_back((key, Arc::clone(&answers)));
+        if few.len() > MOST_FEW {
+            few.pop_front();
+        }
+        answers
     }
 
     /// Who sits where, for whoever is to act at `s`: us.
@@ -378,6 +411,11 @@ impl Strategy for Readable {
     }
 
     fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        if let Some(few) = &self.few {
+            let answers = self.few(few, &seen(public), hands);
+            out.iter_mut().zip(&*answers).for_each(|(slot, moves)| *slot = moves.iter().filter(|x| x.0 == action).map(|x| x.1).sum());
+            return;
+        }
         let answers = self.all(&seen(public));
         let chances = answers.of(action);
         for (hand, slot) in hands.iter().zip(out) {

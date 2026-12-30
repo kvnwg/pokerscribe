@@ -29,6 +29,6 @@ It adopts nothing: how safe is safe enough is the owner's to say, with these fig
 git fetch -q origin COMMIT && git checkout -q --detach COMMIT && COMMIT=COMMIT MACHINE=K/N STRANGERS="formula amateur learned" BRANCH=YOUR-OWN-BRANCH bash docs/research/runs/council/rest/planning_cheat_real/strike.sh
 ```
 
-It plays for at most 60 minutes (`MINUTES=45` in front for less) and pushes its rows unread; `strike.sh look` says what it is doing. Its last headline: "PLANNING AHEAD AND THE CHEAT ON THE REAL FILE, MACHINE K OF N (...): ALL ITS ROWS ARE THERE".
+It plays for at most 50 minutes (`MINUTES=40` in front for less) and pushes its rows unread; `strike.sh look` says what it is doing. Its last headline: "PLANNING AHEAD AND THE CHEAT ON THE REAL FILE, MACHINE K OF N (...): ALL ITS ROWS ARE THERE".
 
 **What this can't say:** somebody who keeps coming back under new names (for that a late name isn't planned against for 30 hands, `LATE`); our bot with its thinking; a cheat with all 1,326 hands in mind; the strong player in costume, who plays well and limps now and then ([`third/`](https://github.com/kvnwg/pokerscribe/blob/claude/one-bot-1/docs/research/runs/council/alone/told_cheat/third/README.md)): he doesn't strike, and he is asked there.

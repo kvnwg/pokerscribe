@@ -235,11 +235,15 @@ fn main() {
             let known = notes.iter().enumerate().filter(|x| x.0 != 1 && sure(x.1) >= line(if x.0 == 0 { hands } else { wait })).count();
             odds += &format!("{session} {hands}{}\n", notes.iter().enumerate().filter(|x| x.0 != 1).map(|(_, x)| format!(" {:.3}", sure(x))).collect::<String>());
             let weak = if read_by.is_empty() { weak(table(session), tables, session) } else { read_by.clone() };
-            let council: Shared = Arc::new(Readable::new(Arc::clone(&council), Some(Frozen { place: 1, notes })));
+            let reads = |council: &Arc<Council>, notes| -> Shared {
+                let read = Readable::new(Arc::clone(council), Some(Frozen { place: 1, notes }));
+                Arc::new(if sample.is_some() { read.only_asked() } else { read })
+            };
+            let council = reads(&council, notes);
             let taken_for: Shared = his.as_ref().map_or_else(|| Arc::clone(&council), |his| {
                 let mut notes = his_told[&(session, wait)].clone();
                 notes[0] = his_told[&(session, hands)][0].clone();
-                Arc::new(Readable::new(Arc::clone(his), Some(Frozen { place: 1, notes })))
+                reads(his, notes)
             });
             for settings in get("settings", "fcpa6").split(',') {
                 let config = attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
