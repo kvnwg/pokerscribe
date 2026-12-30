@@ -1,0 +1,11 @@
+2026-12-30T11:10:02Z machine 6/9, practice: started from f75c3d48d05f7e1d52756a0277b280f479201aa0
+2026-12-30T11:10:09Z files here: five patch second small big; cards: k200 k10 k200-second
+2026-12-30T11:13:18Z trains schoolF
+2026-12-30T11:35:20Z schoolF: up to the turn, 8.7 MB packed in 1 pieces
+2026-12-30T11:49:23Z plays practice-amateur.schoolB+schoolF.csv
+2026-12-30T11:51:22Z practice-amateur.schoolB+schoolF.csv is there
+2026-12-30T11:51:28Z failed: schoolB
+2026-12-30T11:51:28Z it is over
+2026-12-30T11:51:30Z DONE AND PUSHED
+2026-12-30T12:03:30Z machine 6/9, counted: started from 64b73ccd6ba8f15b965ea739231c31d62cc98775
+2026-12-30T12:03:38Z files here: five patch second small big; cards: k200 k10 k200-second
