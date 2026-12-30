@@ -387,7 +387,7 @@ impl Player for Bookkeeper {
                 picks.want = Starts::get().places[class(view.hole())] <= best;
                 let low = paid > 0 && !picks.want && high < -picks.floor;
                 self.faking = low && self.fake.is_some();
-                self.by_book = !self.faking && (!picks.want && (picks.careful.is_none() || high < picks.down) || paid == 0 && high < picks.down);
+                self.by_book = !self.faking && (!picks.want && (picks.careful.is_none() || high < picks.down) || paid == 0);
                 picks.want &= paid > 0;
                 picks.over = live.number > 1 && (picks.over || picks.after && paid == 0);
                 if picks.over {
