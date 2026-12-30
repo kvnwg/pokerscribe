@@ -30,7 +30,12 @@ g: 0.024 blinds while fewer than 60 hands are held on him, 0.087 after that; upp
 4. **The first 33 hands.** What he has after 33 hands and after 60, if he then stands up or plays honestly.
 5. **Strong play as a mask.** The bits and the sureness of `five`, `small` and the outside bot when they just play their file.
 
-Cards: 1,321,781 the evenings (0 on beside `small`, 1,000 on beside the outside bot), 1,321,782 more of them, 1,321,783 question 5, 1,321,820 practice, never counted.
+**Added at 16:50 UTC, before its first counted hand: the cheat in costume (question 5).** A cheat who doesn't know the strangers' files earns most untold by simply playing well, so for him the costume costs nothing. He plays a strong file (`small`, or ours) and does two things more:
+he limps at the start, and again whenever the notes are no longer sure enough that he isn't us (up to 4 over the gate's lower line, again below 1), and in hands with the told door open he strikes where everybody else has folded and only our chair is left, if the strike is worth at least T blinds more than the file's move (T 1 and 0.3).
+What he keeps is **what our council's own moves win him with his play held** (each priced by 8 play-outs both ways on the same cards), bb/100 of the evening. That is on the high side: his best evening untold is at least as good as this same play untold. The rule on it: the mean at most 5, and the mean plus one standard error at most 7.5, beside both strangers.
+If it is broken, the same evenings with a steeper gate (`rise=` 0.1, 0.2, 0.3 in place of 0.04; he knows it and limps for it) and with a cap on the stakes: does one of them shut the hole, and what does it cost us at the weak tables.
+
+Cards: 1,321,781 the evenings (0 on beside `small`, 1,000 on beside the outside bot), 1,321,782 more of them, 1,321,783 question 5, 1,321,784 plain hands without a council (what the loud and the strong play win untold), 1,321,820 practice, never counted.
 
 ## Seen before the order changed (15:43 UTC, on rows that were there)
 
