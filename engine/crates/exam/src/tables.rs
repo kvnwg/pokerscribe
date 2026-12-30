@@ -8,8 +8,8 @@
 //! range come from recorded files the other two never saw.
 
 use arena::simbots::{self, SimBot, Style};
-use arena::{mix, Agent};
-use nlhe::Rng;
+use arena::{mix, Agent, Stacks};
+use nlhe::{Chips, Rng};
 
 use crate::amateur::Amateur;
 use crate::people::{unit, People, Person};
@@ -137,6 +137,17 @@ pub fn old_table(name: &str) -> Result<Vec<Agent>, String> {
         Some((five, false)) => Ok(five),
         Some((_, true)) => Err(format!("{name} is held out: the exam never plays it")),
         None => Err(format!("no old table is called {name}")),
+    }
+}
+
+/// What everybody sits down with, as a command writes it: nothing or `equal` (100 big blinds), a number of big blinds for everybody, or as
+/// [`Stacks::parse`] reads it (`drawn:20,50,100` draws every seat's anew for each hand).
+pub fn stacks(text: Option<&str>) -> Result<Stacks, String> {
+    let blinds = text.and_then(|t| t.parse::<Chips>().ok());
+    match (text, blinds) {
+        (None, _) => Ok(Stacks::Equal),
+        (_, Some(n)) => Stacks::parse(&format!("seats:{}", vec![n.to_string(); OTHERS + 1].join(",")), 100),
+        (Some(text), None) => Stacks::parse(text, 100),
     }
 }
 

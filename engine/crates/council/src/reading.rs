@@ -10,7 +10,7 @@ use crate::spot::{Did, Facts, Seen, SEATS};
 use crate::File;
 
 /// The least chance our own file gives to anything another player does.
-const LEAST_OF_FILE: f64 = 0.002;
+pub(crate) const LEAST_OF_FILE: f64 = 0.002;
 
 /// Which of our moves in the hand is next (the first is 1).
 pub fn turn(s: &State, us: usize) -> u64 {
@@ -18,7 +18,7 @@ pub fn turn(s: &State, us: usize) -> u64 {
 }
 
 /// What a player's moves in a hand say if the player is a copy of our own file.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub(crate) struct AsFile {
     /// By hand: how likely our file would hold it and act as this player did. Empty before the first move.
     weights: Vec<f32>,

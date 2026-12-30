@@ -104,6 +104,18 @@ fn a_host_opens_the_hand_and_pays_for_it() {
     assert_ne!(usual.moves, more.moves);
 }
 
+/// A guest is our file also where the list of models is made anew, for `pull=`. Before 30 December 2026 he was a weak model there, so the second pair of
+/// councils played alike.
+#[test]
+fn a_guest_is_our_file_on_other_terms_too() {
+    for words in ["", "&pull=1:1:0.03"] {
+        let of = |are: &str| play(&format!("{TODAY}{words}&guests=0:0&company={are}"), 60);
+        let (file, models) = (of("file"), of("models"));
+        assert!(file.open[1] > 5, "{words}");
+        assert_ne!(file.moves, models.moves, "{words}");
+    }
+}
+
 /// The fullest host pays the guests' price once, whoever stays in, and as many times as there may be councils to share his gifts.
 #[test]
 fn the_fullest_host_pays_once() {
@@ -141,6 +153,11 @@ fn the_fullest_host_pays_once() {
     let square = self::council("toy?salt=9&home=seat&pays=0.06&copies=2&guests=0.1:2");
     assert!(near(square.guests_cost(6, 0, &known(&some(&[(1, "poor"), (2, "poor"), (3, "rich"), (4, "rich")]))), 3, 0.4));
     assert_eq!(square.guests_cost(6, 0, &known(&some(&[(1, "poor"), (2, "poor"), (3, "poor"), (4, "poor")]))), None);
+    // With `lent=1` four councils keep back three quarters of the credit: 9.0 less 3.0 doesn't cover 4 x (0.06 + 0.1 + 2), 9.0 does.
+    for (words, pays) in [("", true), ("&lent=1", false)] {
+        let lent = self::council(&format!("toy?salt=9&home=seat&pays=0.06&credit=4&counts=now{words}&guests=0.1:2"));
+        assert_eq!(lent.guests_cost(6, 0, &known(&some(&[(2, "poor"), (4, "rich")]))).is_some(), pays, "{words}");
+    }
     // What `room --sure` writes down is what the gate weighs.
     assert_eq!(council.sureness(None), 0.0);
     assert!(council.sureness(Some(&nobody)).abs() < 1e-9 && council.sureness(Some(&rich)) > (0.95f64 / 0.05).ln());

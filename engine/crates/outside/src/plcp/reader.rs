@@ -27,6 +27,8 @@ use crate::NOT_STORED;
 pub const PREFIX: &str = "plcp:";
 /// The blinds its file was trained with.
 const BLINDS: (u32, u32) = (50, 100);
+/// Everybody's stack there.
+const STACK: u32 = 10_000;
 
 /// Situations and boards one thread keeps (powers of two).
 const NODES: usize = 256;
@@ -261,6 +263,11 @@ impl Reader {
     /// Drops what this thread keeps (for a measurement).
     pub fn forget() {
         KEPT.with_borrow_mut(|k| *k = Kept::default());
+    }
+
+    /// Whether this is the table its file was made for.
+    pub fn made_for(public: &PublicState<'_>) -> bool {
+        public.starting_stacks() == [STACK; 6] && (public.small_blind(), public.big_blind()) == BLINDS && public.ante() == 0
     }
 
     /// Finds the situation in the bot's game. Its file is for six players, blinds of 50 and 100 and
@@ -705,6 +712,25 @@ mod tests {
         std::fs::remove_file(path).unwrap();
         std::fs::remove_dir_all(dir).unwrap();
         readers
+    }
+
+    /// It is asked at its own table alone: it stops at any other, one player with another stack is enough.
+    #[test]
+    fn it_knows_its_own_table() {
+        let at = |stacks: &[u32], blinds: (u32, u32), ante| {
+            let state = State::from_seed(&Config::new(stacks, blinds.0, blinds.1, ante, 0).unwrap(), 1);
+            Reader::made_for(&PublicState::new(&state))
+        };
+        assert!(at(&[10_000; 6], (50, 100), 0));
+        for (stacks, blinds, ante) in [(vec![5_000; 6], (50, 100), 0), (vec![10_000; 5], (50, 100), 0), (vec![10_000; 6], (100, 200), 0), (vec![10_000; 6], (50, 100), 10),
+            (vec![10_000, 10_000, 9_900, 10_000, 10_000, 10_000], (50, 100), 0)] {
+            assert!(!at(&stacks, blinds, ante), "{stacks:?} {blinds:?} {ante}");
+        }
+        let first = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).unwrap(), 1);
+        let reader = &made_up("own-table", &first)[0];
+        let other = State::from_seed(&Config::new(&[10_000, 10_000, 9_900, 10_000, 10_000, 10_000], 50, 100, 0, 0).unwrap(), 1);
+        let stops = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| reader.action_probs(&PublicState::new(&other), [0, 1], &mut ActionProbs::new())));
+        assert!(stops.is_err());
     }
 
     #[test]

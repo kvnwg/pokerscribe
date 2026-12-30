@@ -73,6 +73,7 @@ pub(crate) fn sort(hand: [Card; 2], board: &[Card]) -> u8 {
 }
 
 /// The hands on a board as the network sorts them.
+#[derive(Clone)]
 pub struct Sorted {
     /// By hand; [`DEAD`] if it has a card of the board.
     sort: Vec<u8>,

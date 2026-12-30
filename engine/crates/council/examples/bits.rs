@@ -396,7 +396,7 @@ fn main() {
         .filter(|x| !x.is_empty())
         .map(|x| {
             let n: Vec<f64> = x.split(':').map(|x| x.parse().expect("--fit: numbers")).collect();
-            Pull { before: n[0], after: n[1], floor: n[2], share: 0.0, cut: 0.0 }
+            Pull { before: n[0], after: n[1], floor: n[2], tilt: 0.0, start: 0.0 }
         })
         .collect();
     let threads = number("threads", "4") as usize;
@@ -497,7 +497,7 @@ fn main() {
             lived(&mut pasts, &hands[n]);
             if !pulls.is_empty() {
                 for seat in (0..s.num_players()).filter(|&p| p != us) {
-                    learn(&library, s, us, seat, &moods[seat], FLOOR, 0.0, &mut curves[ids[seat] as usize - 1]);
+                    learn(&library, s, us, seat, &moods[seat], FLOOR, &mut curves[ids[seat] as usize - 1]);
                 }
             }
         }

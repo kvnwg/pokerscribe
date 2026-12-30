@@ -64,9 +64,10 @@ def gather(to, *archives):
                         if f.endswith(".csv") and lines[0] != was[0]:
                             sys.exit(f"{a}: {f} has another head")
                         lines = lines[1:] if f.endswith(".csv") else lines
-                        fresh = [x for x in lines if x not in set(was)]
+                        seen = set(was)
+                        fresh = [x for x in lines if x not in seen]
                         open(b, "a", encoding="utf-8").writelines(fresh)
-                    elif open(b, encoding="utf-8").read().splitlines(True) != lines:
+                    elif sorted(open(b, encoding="utf-8").read().splitlines()) != sorted(x.rstrip("\n") for x in lines):      # the threads print in any order
                         sys.exit(f"{a}: {f} says something else than the row that is there")
     print("strikes:", len(os.listdir(os.path.join(to, "safety", "strikes", SEED))), "files; alone:", len(os.listdir(os.path.join(to, "safety", "lone"))), "files")
 
@@ -106,48 +107,68 @@ def way_of(words):
     x = dict(w.split("=") for w in words.split("&"))
     fitted = "pull" in x
     if x.get("sizes") == "agree":
-        return "safestcalls" if x.get("calls") == "agree" else "safest"
+        if "calls" not in x:
+            return "trim" if x.get("bluffs") == "off" else None
+        return "safest" if x["calls"] == "off" else "careful" if x.get("bluffs") == "agree" else "safestcalls"
+    if x.get("calls") == "agree" and x.get("bluffs") == "off":
+        return "callers"
     if x.get("calls") == "off" and x.get("bluffs") == "off":
         return "safer"
     usual = "today" if x.get("agree") != "off" else "agreed" if x.get("bluffs") == "agree" else None
     return {"today": "todayfitted", "agreed": "fitted"}.get(usual) if fitted else usual
 
 
+def beside_weak(folder):
+    """What each attacker wins a hand beside weak players with our plain file in the chair, less what the best attacker wins there, over the three kinds: {(way, attacker): at most 0}."""
+    by = defaultdict(lambda: defaultdict(list))
+    for f in sorted(os.listdir(folder)):
+        if f.endswith(".csv") and not f.startswith("."):
+            way, kind = f[:-4].split("-")
+            for r in csv.DictReader(open(os.path.join(folder, f), encoding="utf-8")):
+                by[way, r["attacker"]][kind].append(float(r["with_file"]) / 6)
+    wins = {k: mean(mean(x) for x in v.values()) for k, v in by.items()}
+    return {(way, who): x - max(y for (w, _), y in wins.items() if w == way) for (way, who), x in wins.items()}
+
+
+def plans(at):
+    """{"five" | "two" | "alone": {way: [(the plan, what it is worth a hand and its error, what it is booked more and its error)]}}.
+    Every plan is docked what another one wins more at our plain file: a cheat who wins 3 a hand from the weak players beside us doesn't leave that lying for 0.1 of ours. Beside one of ours alone that was forgotten until 30 December, 02:24 UTC."""
+    s, out = R.Strikes(os.path.join(at, "safety", "strikes", SEED)), {"five": {}, "two": {}, "alone": {}}
+    for key in s.rows:
+        x, two = s.worth(key), key[1].endswith("two")
+        out["two" if two else "five"].setdefault(key[1][:-3] if two else key[1], []).append((f"{key[2]} after {key[0]}", x["worth"], x["booked"]))
+    folder = os.path.join(at, "safety", "lone")
+    alone, measured, behind = SUMS.alone(folder), SUMS.booked(folder), beside_weak(folder)
+    for way, who in sorted({k[:2] for k in alone}):
+        if all((way, who, k) in alone for k in SUMS.KINDS):
+            m, e = SUMS.T.together([alone[way, who, k] for k in SUMS.KINDS])
+            lent = max((x for x in out["five"].get(way, [])), key=lambda x: x[1][0], default=(None, None, (0.0, 0.0)))[2]
+            out["alone"].setdefault(way, []).append((who, (m + behind[way, who], e), measured.get((way, who), lent)))
+    return out
+
+
 def menu(at, *names):
     show = lambda x, d=3: f"{x[0]:+.{d}f} ± {x[1]:.{d}f}"
-    s = R.Strikes(os.path.join(at, "safety", "strikes", SEED))
-    worst, books = {}, {}
-    for way in R.WAYS:
-        if keys := [k for k in s.rows if k[1] == way]:
-            key = max(keys, key=lambda k: s.worth(k)["worth"][0])
-            x, many = s.worth(key), 2 if way.endswith("two") else 5
-            worst[way], books[way] = x["worth"], x["booked"]
-            print(f"{way:12} {many} of ours: {key[2]} after {key[0]}: {show(x['worth'])} a hand, booked {show(x['booked'])} more: a price of {math.ceil((x['worth'][0] + 2 * x['worth'][1]) / many * 100 - 1e-9) / 100:.2f} for each")
-    folder = os.path.join(at, "safety", "lone")
-    alone, measured, one, its = SUMS.alone(folder), SUMS.booked(folder), {}, {}
-    for way in R.WAYS:
-        by = {who: [alone[way, who, k] for k in SUMS.KINDS] for who in {k[1] for k in alone if k[0] == way} if all((way, who, k) in alone for k in SUMS.KINDS)}
-        if by:
-            all_ = {who: SUMS.T.together(x) for who, x in by.items()}
-            who = max(all_, key=lambda w: all_[w][0])
-            one[way], its[way] = all_[who], measured.get((way, who), books.get(way, (0.0, 0.0)))
-            print(f"{way:12} alone: {who} {show(one[way])} a hand, booked {show(its[way])} more")
+    every = plans(at)
+    for seat, ways in every.items():
+        for way, all_ in ways.items():
+            plan, worth, more = max(all_, key=lambda x: x[1][0])
+            print(f"{way:12} {seat}: {plan} {show(worth)} a hand, booked {show(more)} more")
     pay = lambda *x: SUMS.Q.Paper(",".join(os.path.join(at, "safety", "pay", y) for y in x))
-    seats = {"five": (pay("five"), 5, worst, books), "two": (pay("five"), 2, {w[:-3]: y for w, y in worst.items() if w.endswith("two")}, {w[:-3]: y for w, y in books.items() if w.endswith("two")}),
-             "alone": (pay(*SUMS.KINDS), 1, one, its)}
+    papers = {"five": (pay("five"), 5), "two": (pay("five"), 2), "alone": (pay(*SUMS.KINDS), 1)}
     forms = dict(x.rstrip("\n").split("\t") for x in open(os.path.join(HERE, "..", "forms.txt"), encoding="utf-8") if x.strip())
     forms["today"] = "salt=1&home=seat&pays=0.06&credit=7.5"
     for name in names or ["today"]:
         words, cells = dict(w.split("=") for w in forms[name].split("&")), []
         way = way_of(forms[name])
-        for seat, (paper, many, strike, more) in seats.items():
-            if way not in strike:
-                cells.append(f"{seat}: not struck")
-                continue
-            form = {**SUMS.Q.form_of(name), "pays": float(words["pays"]) * many ** (float(words.get("copies", 1)) - 1), "credit": float(words["credit"]) / many ** float(words.get("lent", 0)),
-                    "many": many, "strike": strike[way], "books": more[way]}
-            m, u = paper.worth(form)[0][:2]
-            cells.append(f"{seat}: {m:+.1f} ({u:+.1f})")
+        for seat, (paper, many) in papers.items():
+            best = None
+            for plan, strike, more in every[seat].get(way, []):
+                form = {**SUMS.Q.form_of(name), "pays": float(words["pays"]) * many ** (float(words.get("copies", 1)) - 1), "credit": float(words["credit"]) / many ** float(words.get("lent", 0)),
+                        "many": many, "strike": strike, "books": more}
+                m, u = paper.worth(form)[0][:2]
+                best = max(best or (m, u, plan), (m, u, plan))      # the cheat takes the plan whose whole evening is worth most
+            cells.append(f"{seat}: not struck" if best is None else f"{seat}: {best[0]:+.1f} ({best[1]:+.1f}) by {best[2]}")
         print(f"{name:20} {way:10} " + ", ".join(cells), flush=True)
 
 

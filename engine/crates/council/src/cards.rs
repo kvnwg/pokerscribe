@@ -248,6 +248,7 @@ pub fn kind(hole: [Card; 2], board: &[Card]) -> u8 {
 }
 
 /// Every hand on one board, as each kind of model looks at it.
+#[derive(Clone)]
 pub struct OnBoard {
     pub draw: Vec<u8>,
     /// The share of the other hands beaten.

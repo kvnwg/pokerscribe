@@ -35,11 +35,13 @@
 #![allow(clippy::needless_range_loop)]
 
 pub mod cards;
+pub mod chairs;
 pub mod history;
 pub mod rake;
 pub mod ranker;
 pub mod state;
 
+pub use chairs::{Chairs, Sizes};
 pub use cards::{card, card_string, parse_card, Card, Deal, DealError, Rng};
 pub use history::Move;
 pub use rake::Rake;

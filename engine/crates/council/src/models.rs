@@ -89,6 +89,39 @@ pub enum Model {
     Fitted(Arc<Model>, Fit),
     /// One of the others who folds to big bets more often than it says ([`crate::shy`]). Only in a council that a trial asks for it.
     Shy(Arc<Model>, Shy),
+    /// For measurements only ([`Halves`]).
+    Halves(Arc<Halves>),
+}
+
+/// A model that is told a part of the truth about its player: what a council would win if that part of its models were right. **For measurements only,** as [`OpenBook`]
+/// (`docs/research/runs/council/rest/README.md`).
+#[derive(Clone, Debug)]
+pub struct Halves {
+    pub ours: Model,
+    pub truth: Model,
+    pub part: Part,
+}
+
+/// Which part comes from the truth.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct Part {
+    /// What the player holds after what it did in this hand.
+    pub holds: bool,
+    /// What it does when it has to answer a bet, in the hand played out.
+    pub answers: bool,
+    /// What it does when it may check.
+    pub leads: bool,
+}
+
+impl Halves {
+    fn act(&self, s: &State, held: &Held, moods: &Moods, dice: &mut Dice) -> Action {
+        if if Facts::of(s).free() { self.part.leads } else { self.part.answers } {
+            let held = self.truth.hold(s.hole_cards(s.current_player().expect("its turn")), s.board(), dice);
+            self.truth.act_feeling(s, &held, moods, dice)
+        } else {
+            self.ours.act_feeling(s, held, moods, dice)
+        }
+    }
 }
 
 /// The files the models come from, in the program itself (`data/README.md`).
@@ -115,6 +148,27 @@ fn files() -> &'static Files {
             doubles: doubles.expect("the file in the repo is whole").unlike(DOUBLES),
         }
     })
+}
+
+/// Types that a program lends besides the two files. **For measurements only:** no agent's name leads to one ([`lend`]).
+static LENT: [OnceLock<Types>; 8] = [const { OnceLock::new() }; 8];
+
+/// Lends the learned types of `types` for as long as the program runs. The number is that of [`Model::Learned`] and [`crate::agent::Council::with_types`].
+pub fn lend(types: Types) -> usize {
+    let free = LENT.iter().position(|x| x.get().is_none()).expect("a program lends eight sets of types at most");
+    LENT[free].set(types).expect("one at a time");
+    files().types.len() + free
+}
+
+/// The learned types behind a number.
+pub(crate) fn types(file: usize) -> &'static Types {
+    let ours = &files().types;
+    ours.get(file).unwrap_or_else(|| LENT[file - ours.len()].get().expect("types that were lent"))
+}
+
+/// How high the learned types raise: ours all alike, those that were lent in their own way.
+fn sizes(file: usize) -> &'static crate::doubles::Sizes {
+    &types(if file < files().types.len() { 0 } else { file }).sizes
 }
 
 /// Every model of the kinds asked for, kind by kind. `wrong`: the folder of kind W, which has to be a good one if it is asked for
@@ -146,7 +200,7 @@ pub fn library_with(kinds: &[Kind], seed: u64, people: Option<&Source>, wrong: O
 }
 
 /// A hand's boards so far, sorted once for everybody.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Boards([Option<OnBoard>; 3], [OnceLock<Sorted>; 3], [Card; 5]);
 
 impl Boards {
@@ -184,7 +238,7 @@ impl Model {
                 m.chances(&o.facts, &holds, false)[o.did as usize]
             }),
             Model::Learned(file, t) => {
-                let t = &files().types[*file].types[*t];
+                let t = &types(*file).types[*t];
                 std::array::from_fn(|k| t.chance(o, k as u8))
             }
             Model::Double(person) => files().doubles.before(*person, o),
@@ -192,6 +246,7 @@ impl Model {
             Model::Person(m) => m.before(o),
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
             Model::Shy(m, _) => m.before(o),
+            Model::Halves(_) => unreachable!("{NEEDS_STATE}"),
             Model::Fitted(..) => {
                 let mut range = Range(vec![1.0; STARTS]);
                 self.weigh_fitted(&Boards::default(), o, &mut range);
@@ -256,14 +311,14 @@ impl Model {
                 }
             }
             Model::Learned(file, t) => {
-                let t = &files().types[*file].types[*t];
+                let t = &types(*file).types[*t];
                 let chances: [f64; cards::KINDS] = std::array::from_fn(|k| t.chance(o, k as u8));
                 weights.iter_mut().zip(&b.kind).for_each(|(w, &c)| *w *= chances[c as usize]);
             }
             Model::Double(person) => files().doubles.weigh(*person, o, b, weights),
             Model::Wrong(w) => w.weigh(&o.at, b, o.did, weights),
             Model::Person(m) => m.weigh(o, boards.sorted(o.street), weights),
-            Model::Open(_) => unreachable!("{NEEDS_STATE}"),
+            Model::Open(_) | Model::Halves(_) => unreachable!("{NEEDS_STATE}"),
             Model::Shy(..) => unreachable!("it was asked above"),
             Model::Fitted(..) => {
                 let mut range = Range(weights.to_vec());
@@ -297,6 +352,7 @@ impl Model {
     pub fn weigh_at(&self, boards: &Boards, o: &Seen, s: &State, weights: &mut [f64]) {
         match self {
             Model::Open(book) => book.weigh(s, o.did, weights),
+            Model::Halves(x) => if x.part.holds { &x.truth } else { &x.ours }.weigh_at(boards, o, s, weights),
             _ => self.weigh(boards, o, weights),
         }
     }
@@ -323,11 +379,11 @@ impl Model {
             Model::Amateur(m) => m.chances(&o.facts, &holds(boards, o.street, i), o.street == 3)[o.did as usize],
             Model::Learned(file, t) => {
                 let column = on.map_or(Starts::get().start[i], |b| b.kind[i]);
-                files().types[*file].types[*t].chance(o, column)
+                types(*file).types[*t].chance(o, column)
             }
             Model::Double(person) => files().doubles.chance(*person, o, i, on.map(|b| (b.place[i], b.kind[i]))),
             Model::Person(m) => m.chance(o, people::sort(Starts::get().hands[i], if o.street == 0 { &[] } else { boards.cards(o.street) })),
-            Model::Open(_) => unreachable!("{NEEDS_STATE}"),
+            Model::Open(_) | Model::Halves(_) => unreachable!("{NEEDS_STATE}"),
             Model::Shy(m, shy) => {
                 let chance = m.chance(boards, o, i);
                 let left = shy.at(&o.facts).map_or(1.0, |c| left(c, boards.on(o.street).place[i] as f64));
@@ -388,6 +444,9 @@ impl Model {
     /// What `hand` is to this player on this board (none before the flop). Some guess its place from
     /// a few random hands of `dice`.
     pub(crate) fn hold(&self, hand: [Card; 2], board: &[Card], dice: &mut Dice) -> Held {
+        if let Model::Halves(x) = self {
+            return x.ours.hold(hand, board, dice);
+        }
         let (Model::Fitted(model, _) | Model::Shy(model, _)) = self else { return Held(self.what(hand, board, dice), f64::NAN) };
         let what = model.what(hand, board, dice);
         let starts = Starts::get();
@@ -410,7 +469,7 @@ impl Model {
             Model::Double(_) => What::Double(doubles::holding(hand, board, dice)),
             Model::Person(_) => What::Sort(people::sort(hand, board)),
             Model::Open(_) | Model::Wrong(_) => What::Open(hand),
-            Model::Fitted(..) | Model::Shy(..) => unreachable!("a corrected model of a corrected model"),
+            Model::Fitted(..) | Model::Shy(..) | Model::Halves(_) => unreachable!("a corrected model of a corrected model"),
         }
     }
 
@@ -426,12 +485,13 @@ impl Model {
             (Model::Invented(m), What::Worth(x)) => m.act(s, &f, *x, dice),
             (Model::Amateur(m), What::Amateur(h)) => m.act(s, &f, h, dice),
             (Model::Learned(file, t), What::Column(c)) => {
-                files().types[*file].types[*t].act(&files().types[0].sizes, s, &f, *c, dice)
+                types(*file).types[*t].act(sizes(*file), s, &f, *c, dice)
             }
             (Model::Double(person), What::Double(h)) => files().doubles.act(*person, s, &f, h, dice),
             (Model::Person(m), What::Sort(x)) => m.act(s, &f, *x, moods, dice),
             (Model::Wrong(w), What::Open(hand)) => w.act(s, *hand, dice),
             (Model::Open(book), What::Open(_)) => book.act(s, dice.next()),
+            (Model::Halves(x), _) => x.act(s, held, moods, dice),
             (Model::Fitted(model, fit), what) => model.act_corrected(s, &f, what, held.1, fit, moods, dice),
             (Model::Shy(model, shy), _) => {
                 let action = model.act_feeling(s, held, moods, dice);
@@ -452,7 +512,7 @@ impl Model {
         let all = match (self, held) {
             (Model::Invented(m), What::Worth(x)) => m.chances(f, *x),
             (Model::Amateur(m), What::Amateur(h)) => m.chances(f, h, s.street() == Street::River),
-            (Model::Learned(file, t), What::Column(c)) => files().types[*file].types[*t].chances(s, *c),
+            (Model::Learned(file, t), What::Column(c)) => types(*file).types[*t].chances(s, *c),
             (Model::Double(person), What::Double(h)) => files().doubles.chances_at(*person, s, h),
             (Model::Person(m), What::Sort(x)) => m.chances(s, f, *x, moods),
             _ => unreachable!("a hand held by another kind of model"),
@@ -465,7 +525,7 @@ impl Model {
             _ => match (self, held) {
                 (Model::Invented(m), _) => m.raise(s, f, dice.unit()),
                 (Model::Amateur(m), What::Amateur(h)) => m.raise(s, f, h, dice),
-                (Model::Learned(..), _) => files().types[0].sizes.raise(s, f, dice),
+                (Model::Learned(file, _), _) => sizes(*file).raise(s, f, dice),
                 (Model::Person(m), What::Sort(x)) => m.raise(s, *x, moods, dice),
                 _ => files().doubles.sizes.raise(s, f, dice),
             },
@@ -474,7 +534,11 @@ impl Model {
 
     /// Without the correction for big bets, if it has one.
     fn as_it_was(&self) -> &Model {
-        if let Model::Shy(model, _) = self { model } else { self }
+        match self {
+            Model::Shy(model, _) => model,
+            Model::Halves(x) => x.ours.as_it_was(),
+            _ => self,
+        }
     }
 
     /// The move of a player of this model holding `hand`. `dice` is new at every decision.
@@ -613,5 +677,45 @@ mod tests {
         }
         assert!(told.chunks(3).any(|x| apart(&x[1].0, &x[2].0) > 0.1), "a correction does something");
         assert!(told.chunks(3).any(|x| apart(&x[1].0, &x[1].1) > 0.02), "moods do something to a fitted one");
+    }
+
+    /// Told nothing, a model is ours; told everything, it is the truth: in what it holds and in what it does, with the same dice.
+    #[test]
+    fn a_model_that_is_told_a_part_takes_that_part_from_the_truth() {
+        let all = library(&[Kind::Invented, Kind::Amateurs], 5, None);
+        let (ours, truth) = (all[0][3].clone(), all[1][7].clone());
+        let told = |holds, answers, leads| Model::Halves(Arc::new(Halves { ours: ours.clone(), truth: truth.clone(), part: Part { holds, answers, leads } }));
+        let table = Config::new(&[10_000; 6], 50, 100, 0, 5).expect("a table");
+        let mut apart = [0, 0];
+        for deal in 0..40 {
+            let mut s = State::new(&table, Deal::from_seed(deal, 6, 5)).expect("cards");
+            let mut turns = 0;
+            while let Some(p) = s.current_player() {
+                let (hand, free) = (s.hole_cards(p), Facts::of(&s).free());
+                let moves = |m: &Model| (0..12).map(|k| m.act(&s, hand, &mut Memo::default(), &mut m.dice(k, p, 0))).collect::<Vec<_>>();
+                let (a, b) = (moves(&ours), moves(&told(true, false, false)));
+                assert_eq!(a, b, "its moves are ours unless it is told them");
+                // The truth looks at its hand after ours did, so its dice are others: it is asked for what it does, not for the same draw.
+                let by = moves(&told(false, true, true));
+                assert_eq!(moves(&told(false, !free, free)), by, "only the part that is asked for here counts");
+                assert_eq!(moves(&told(false, free, !free)), a, "and the other part doesn't");
+                apart[0] += (by != a) as usize;
+                let legal = s.legal_actions();
+                let next = if turns % 5 == 4 && legal.raise.is_some() { Action::RaiseTo(legal.raise.expect("one").min_to) } else if legal.check { Action::Check } else { Action::Call };
+                let (o, mut boards) = (Seen::new(&s, next), Boards::default());
+                boards.see(s.board());
+                let weights = |m: &Model| {
+                    let mut all = vec![1.0; HANDS];
+                    m.weigh_at(&boards, &o, &s, &mut all);
+                    all
+                };
+                assert_eq!(weights(&told(true, false, false)), weights(&truth));
+                assert_eq!(weights(&told(false, true, true)), weights(&ours));
+                apart[1] += (weights(&truth) != weights(&ours)) as usize;
+                s.apply(next).expect("a legal move");
+                turns += 1;
+            }
+        }
+        assert!(apart[0] > 50 && apart[1] > 50, "the two differ, or this says nothing: {apart:?}");
     }
 }

@@ -1,0 +1,28 @@
+the perfect cheat, from five plain files: fcpa6 +0.530 ± 0.062, trap-all +0.896 ± 0.129, trap-half +0.521 ± 0.059, trap6 +0.498 ± 0.058
+the realistic cheat, from five plain files: fcpa6 +0.063 ± 0.063, trap-all +0.122 ± 0.133, trap6 +0.074 ± 0.058
+
+                          n     perfect: more            worth    realistic: more            worth   ratio of the worths
+small1.today trap-all     8    +0.408 ± 0.149   +0.408 ± 0.149     +0.413 ± 0.143   +0.401 ± 0.151   0.98 ± 0.50
+                             in all, from open councils: +1.424 ± 0.198 and +0.544 ± 0.155, ratio 0.38 ± 0.08; from plain files, same sessions: +1.016 ± 0.156 and +0.131 ± 0.141
+                             the realistic one wins -0.006 ± 0.202 less from the council; booked more than at plain files: +0.102 and +0.044
+small1.today trap6        8    +0.273 ± 0.084   -0.176 ± 0.140     +0.310 ± 0.079   +0.259 ± 0.079   not told: the perfect one's isn't two errors above 0
+                             in all, from open councils: +0.840 ± 0.095 and +0.402 ± 0.069, ratio 0.48 ± 0.08; from plain files, same sessions: +0.567 ± 0.097 and +0.092 ± 0.067
+                             the realistic one wins -0.037 ± 0.102 less from the council; booked more than at plain files: +0.043 and +0.015
+small1.agreed trap-all    8    +0.724 ± 0.179   +0.724 ± 0.179     +1.170 ± 0.225   +1.157 ± 0.225   1.60 ± 0.20
+                             in all, from open councils: +1.740 ± 0.220 and +1.301 ± 0.152, ratio 0.75 ± 0.07; from plain files, same sessions: +1.016 ± 0.156 and +0.131 ± 0.141
+                             the realistic one wins -0.445 ± 0.123 less from the council; booked more than at plain files: +0.068 and -0.065
+small1.agreed trap6       8    +0.656 ± 0.102   +0.207 ± 0.154     +0.931 ± 0.114   +0.880 ± 0.114   not told: the perfect one's isn't two errors above 0
+                             in all, from open councils: +1.223 ± 0.088 and +1.023 ± 0.101, ratio 0.84 ± 0.06; from plain files, same sessions: +0.567 ± 0.097 and +0.092 ± 0.067
+                             the realistic one wins -0.275 ± 0.069 less from the council; booked more than at plain files: +0.027 and -0.018
+small1f.fitted trap-all   8    +0.958 ± 0.194   +0.958 ± 0.194     +1.331 ± 0.187   +1.318 ± 0.187   1.38 ± 0.24
+                             in all, from open councils: +1.974 ± 0.127 and +1.462 ± 0.102, ratio 0.74 ± 0.04; from plain files, same sessions: +1.016 ± 0.156 and +0.131 ± 0.141
+                             the realistic one wins -0.372 ± 0.163 less from the council; booked more than at plain files: +0.054 and -0.062
+small1f.fitted trap6      8    +0.675 ± 0.103   +0.225 ± 0.155     +0.879 ± 0.103   +0.827 ± 0.103   not told: the perfect one's isn't two errors above 0
+                             in all, from open councils: +1.241 ± 0.084 and +0.971 ± 0.054, ratio 0.78 ± 0.04; from plain files, same sessions: +0.567 ± 0.097 and +0.092 ± 0.067
+                             the realistic one wins -0.204 ± 0.091 less from the council; booked more than at plain files: +0.013 and -0.014
+small1f.trim trap-all     8    +0.434 ± 0.218   +0.434 ± 0.218     +0.750 ± 0.199   +0.737 ± 0.199   not told: the perfect one's isn't two errors above 0
+                             in all, from open councils: +1.450 ± 0.152 and +0.881 ± 0.142, ratio 0.61 ± 0.05; from plain files, same sessions: +1.016 ± 0.156 and +0.131 ± 0.141
+                             the realistic one wins -0.316 ± 0.196 less from the council; booked more than at plain files: +0.088 and +0.000
+small1f.trim trap6        8    +0.500 ± 0.091   +0.050 ± 0.157     +0.630 ± 0.096   +0.579 ± 0.096   not told: the perfect one's isn't two errors above 0
+                             in all, from open councils: +1.066 ± 0.086 and +0.722 ± 0.064, ratio 0.68 ± 0.03; from plain files, same sessions: +0.567 ± 0.097 and +0.092 ± 0.067
+                             the realistic one wins -0.130 ± 0.076 less from the council; booked more than at plain files: +0.025 and -0.022

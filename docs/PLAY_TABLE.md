@@ -184,7 +184,7 @@ On the command line, with the same names as everywhere in the engine:
 ```
 
 `FILE.bps?tables=FOLDER` is one of our files with its card groups, `plcp:FILE?tables=FOLDER` the outside bot's, and a whole `council:...` name
-is taken as it is, and so is a whole `both:COUNCIL|SEARCHER` name with `--against both`. `both` is our best bot, as frozen in `docs/research/runs/exam/thinker/FROZEN_FIVE.md` (with the file `five`; with `big-tree` it is the one before it, `FROZEN_EVERY_STREET.md` there); `council` is the same without the thinking (`docs/research/runs/council/FROZEN_TINY_FIRST.md`). With `big-raises.patch` beside the file both play with it (`FROZEN_BIG_RAISES.md` there). A file is read from the
+is taken as it is, and so is a whole `both:COUNCIL|SEARCHER` name with `--against both`. `both` is our best bot, as frozen in `docs/research/runs/exam/braver/FROZEN_BRAVER.md` (with the file `five`; with `big-tree` it is the one before it, `FROZEN_EVERY_STREET.md` there); `council` is the same without the thinking (`docs/research/runs/council/FROZEN_TINY_FIRST.md`). With `big-raises.patch` beside the file both play with it (`FROZEN_BIG_RAISES.md` there). A file is read from the
 disk piece by piece, never loaded whole, so its size matters for the disk and not for the memory.
 
 ### Our full-size bot, in the small form

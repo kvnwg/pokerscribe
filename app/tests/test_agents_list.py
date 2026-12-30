@@ -17,6 +17,8 @@ PLAIN = {"sim:": "sim:wildcard#3", "overfold:": "overfold:0.5", "no-own-limp:": 
          "force:": "force:limp-utg:lbr-call", "cut:": "cut:0.1:lbr-call", "over:": "over:streets=river@lbr-call"}
 OTHER_FILES = {"route:": "route:/no/such.bps;/no/patch.bps", "plcp:": "plcp:/no/such.plcp?tables=/no/such",
                "borrow:": "borrow:blueprint:/no/such.bps|lbr-call&when=river",
+               "depth:": "depth:50+100@blueprint:/no/such.bps|blueprint:/no/other.bps",
+               "shelf:": "shelf:/no/such.shelf",
                "nearer:": "nearer:blueprint:/no/such.bps|blueprint:/no/other.bps",
                "both:": "both:council:/no/such.bps?salt=1|over:streets=river@blueprint:/no/such.bps",
                "yardstick:": "yardstick:many=9/9/9@blueprint:/no/such.bps",
