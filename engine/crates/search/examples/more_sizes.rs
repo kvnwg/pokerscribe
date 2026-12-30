@@ -3,7 +3,7 @@
 //!
 //! ```text
 //! more_sizes --over over:OPTIONS@FILE --table NAME[,NAME] --hands N --turns N --rivers N --sets "b0.25;b0.33;b0.25+b2+r0.5" --seed N --threads N
-//!            [--first N] [--stop SHARE] [--iters N] [--menu lead|answer]
+//!            [--first N] [--done FILE] [--stop SHARE] [--iters N] [--menu lead|answer]
 //! ```
 //!
 //! Every seat plays hands by its file (the bot's is seat 0's; the other five are one NAME each hand, in turn). Each time a turn or a river begins with two players, the bot
@@ -14,7 +14,8 @@
 //! rivers, whose bets are the usual ones for both.
 //!
 //! What the game is worth to the bot lies between what it wins for sure and what a perfect answer to the other one's play wins. The middle of the two is the value, and
-//! `gap` how far they are apart, both in blinds. One line of JSON a spot; the first line says how many hands were played and how often there was a spot.
+//! `gap` how far they are apart, both in blinds. One line of JSON a spot; the first line says how many hands were played and how often there was a spot. `--done`: what an
+//! earlier run with the same words wrote; its spots aren't solved again.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
@@ -178,12 +179,22 @@ fn main() -> Result<(), String> {
     println!("{}", json!({"hands": hands, "turns": count[0], "rivers": count[1], "pots": pots, "chosen": chosen.len(), "sets": names}));
 
     let first = number("--first", 0.0)? as usize;
+    let done: Vec<usize> = match args.get("--done") {
+        Some(file) => {
+            let text = std::fs::read_to_string(file).map_err(|e| format!("{file}: {e}"))?;
+            text.lines().filter_map(|l| Some(serde_json::from_str::<serde_json::Value>(l).ok()?["spot"].as_u64()? as usize)).collect()
+        }
+        None => vec![],
+    };
     let at = AtomicUsize::new(first);
     std::thread::scope(|s| {
         for _ in 0..threads {
             s.spawn(|| loop {
                 let i = at.fetch_add(1, Relaxed);
                 let Some(&(n, k, p)) = chosen.get(i) else { break };
+                if done.contains(&i) {
+                    continue;
+                }
                 let street = [Street::Turn, Street::River][k];
                 let state = spots(seed, n, &own, &others).into_iter().find(|x| x.street() == street).expect("the same hand");
                 let from = Instant::now();
