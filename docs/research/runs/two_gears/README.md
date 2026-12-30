@@ -1,6 +1,6 @@
 # Two gears for the thinking: a high one while nobody still in looks weak
 
-**Status, 30 December 2026, 21:52 UTC: the sign asked for fails, another one from the same notes works.** "Explained by no weak kind" tells nothing: strong strangers are explained as well as weak players are. "The notes don't lean to *unlike us*" does it: after 50 hands the gear is high in 97% of the pots at two strong lab tables and in 1.2% at five weak ones. The check on fresh cards is running. The switch is built, off unless named. $0, one container, lab files. It adopts nothing.
+**Status, 30 December 2026, 21:49 UTC: the sign asked for fails, another one from the same notes works.** "Explained by no weak kind" tells nothing: strong strangers are explained as well as weak players are. "The notes don't lean to *unlike us*" does it: after 50 hands the gear is high in 97% of the pots at two strong lab tables and in 1.2% at five weak ones. The check on fresh cards is running. The switch is built, off unless named. $0, one container, lab files. It adopts nothing.
 
 **Like you're five.** Our bot thinks a hand through with some doubt: "maybe he plays quite unlike me". Against strong players less doubt wins a little more. Against weak ones it loses. So it needs two gears, and somebody who says which gear is right. The council keeps a notebook on everybody at the table. We ask it: "Does anybody still in look weak?" If nobody does, and it has seen each of them long enough, the bot takes the high gear.
 
@@ -42,3 +42,26 @@ Both only once so many hands are held on each of them: 30, 50, 100, 150.
 - X = 3 with 50 and with 100 hands are on equally often after hand 100. The rule didn't say what then. I take 50, because it is on earlier in the evening and also under the 2%; both are looked at in the check.
 - **What `unsure` measures:** the logarithm of the odds that a player isn't like our file, by all that the notes hold, with the council's four weak kinds on the other side. It is the number behind the council's own gate (2.94 and more). So where the high gear is on, the council is as good as always shut, and where the council opens, the usual gear thinks.
 - **What isn't known:** both strong lab files were trained by our own program. The outside bot wasn't, and [`../council/alone/STRONG_TABLES.md`](../council/alone/STRONG_TABLES.md) says that the notes stand still about a real stranger and wander over the line now and then. So on the real files the notes alone are counted first.
+
+## Step 2: the word (built, off unless named)
+
+`both:gear=unsure/MOST/HANDS/WORDS:COUNCIL|SEARCHER`, alone or in front of `hands=...:` ([`gears.rs`](../../../../engine/crates/search/src/gears.rs)). WORDS stand in place of the same words of the searcher or on top: `blind=0.05`, or `anchor=4&floor=0.0001`, which beside `known=` is the river's alone.
+
+- **High:** a round of two, HANDS hands or more on the notes about the other one, and their leaning to "unlike us" at most MOST, both as they were when the hand began. So the gear never changes while the same two play a hand on, and each gear reads its own earlier moves by its own solves.
+- **Everywhere else** the searcher of the name without the word plays, the very same one, so nothing is solved twice.
+- **Tests** (`cargo test --release -p search --test gears`, and `our_searcher_with_a_crowd` in `yardstick`): with too many hands asked for, or with a leaning that nobody has, every chance of every decision is the one of the bot without the word; always high, it is the bot that has the new words in its own name; by the notes, it is the one or the other as they say; read by somebody else it is what it plays in its chair. All of it with and without `hands=posterior@river`, and beside `many=` where three or more are in.
+
+## Step 3: a look on the lab files, both bots in one chair
+
+Today's best bot in its lab form (`../three_in/programs/whole.py`, our lab file with its mend) against the same with a gear, both asked at every decision, and only the moves in which they differ priced, as in the exams (`more:NEW than TODAY`). Three forms on the same cards: `doubt` (`blind=0.05`), `leaning` (`anchor=4&floor=0.0001` on the river) and `both`.
+
+| Table, five of | Cards | Sessions of 300 hands |
+| --- | --- | ---: |
+| `other`, `spec` | 1,321,943 and 944 | 240 each |
+| `formula`, `amateur`, `learned` | 1,321,945 to 947 | 48 each |
+
+**The rule, written at 22:10 UTC, before the first counted hand. Read once, at full length:**
+
+- **Weak tables:** a form passes if the three together, two errors added, aren't behind by more than 0.3, and `odd` is 0.
+- **Strong tables:** a form goes on to the real files unless the two together are behind by two errors. "It still wins" is said only at 2.5 errors.
+- **What this can see:** in two practice sessions a form was off by 2 to 3 bb/100 a session. So 480 sessions have an error of 0.10 to 0.14. A true +0.3 would be seen at about two errors, +0.2 hardly. And neither lab stranger is the outside bot, at whose table both changes won. The answer comes from the real files; this look is there to find a fault.
