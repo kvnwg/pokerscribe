@@ -13777,6 +13777,24 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **A dead end, and a wrong paper.** Leaving out the extra calls too keeps only 57 of 100 parts of the win. The paper had said 93: where a form folds instead of calling, the rest of the hand is gone, and the paper went on counting it (`council/worth_price/ALONE.md`).
 - The rented job that was to price these forms ($2.72, cap $4.50) isn't needed any more: free machines did it.
 
+## 30 December 2026: trying to break the new trust rule ($0)
+
+**Page:** `docs/research/runs/council/alone/BREAK_IT.md`. The lab file, a cheat who reads the councils' notes, seeds 1,320,705 to 714.
+
+- **Nothing that was played breaks it.** He takes +3 ± 1 bb/100 from five of ours in an evening, +12 ± 3 from three, +17 ± 4 from two, +14 ± 3 from one alone (open councils times what one loses). In chips he won clearly in no cell. Whether two of ours lose more than with today's council (+8 ± 10) can't be told. The paper's figures (+5, +13, +21, +23) are bounds: its councils don't learn from his strong hands.
+- Two or three of ours beside weak players rule each other out in 0.0 to 2.0% of the hands, so the count can't be waited out.
+- **New names are the weak side** (+56 on paper with five of ours). The mend, `lent=1`: the credit is shared among the councils that may be there. It costs one of ours alone 1.3 ± 1.4 of 35.0 bb/100 in the first 100 hands and nothing later.
+- The planner's cheat had never known the errors of the book, because he threw its dice with another function. Mended; knowing them brings nothing. Buying trust before the flop is cheaper than any payer known so far (0.55 ± 0.12 a booked blind), which lifts today's council on paper from +13.6 to +23.5.
+
+## 30 December 2026: other stack sizes than 100 blinds, the first answer, and a fault with deep stacks mended ($0)
+
+**Page:** `docs/research/runs/stack_sizes/README.md`. Lab files that practised at 50 and at 200 blinds beside ours (100), seeds 1,320,741 to 780. Our files have only ever practised with 100.
+
+- **At 50 blinds each our file is behind one that practised there:** by 4.82 ± 0.42 bb/100 among strangers and 4.20 ± 0.40 at weak tables without the thinking, by **3.58 ± 0.84 and 0.96 ± 0.69 with it**. More than the bar of 1, so a mend is tried ($0).
+- **At 200 blinds** without the thinking: 5.72 ± 0.91 behind among strangers, 4.85 ± 0.95 ahead at weak tables. With the thinking it is still being counted.
+- **A fault, mended:** with 200 blinds a raise to 60 is an all-in for our file. When it was called, the file thought that the hand was over and answered "check or call" for every hand, and `known=0.01` took that for the only moves that aren't rare. So the bot called any bet with any hand. Now a file that can't follow the hand forbids the thinking nothing, as soon as anybody sat down with other stacks than it was trained at. Regression test: `where_the_file_is_lost_the_searchers_own_moves_stay`.
+- **At exactly 100 blinds not one move changes** (3,000 hands by both builds), so our best bot and the running exam are untouched. The same fault exists there after a fourth raise to 60 that is called. `unless=lost` mends it, is off, and waits for the next version.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
