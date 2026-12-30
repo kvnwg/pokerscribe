@@ -85,7 +85,7 @@ if [ "${1:-}" != run ]; then
   said="FORMS=$(echo $FORMS)
 STRANGERS=$(echo $STRANGERS)
 GUESSES=$(echo $GUESSES)"
-  [ ! -s "$OUT/settings" ] || [ "$(cat "$OUT/settings")" = "$said" ] || fail "this machine has rows of other settings: $(paste -sd' ' "$OUT/settings"). Another W= for these"
+  ! ls "$OUT"/*.csv > /dev/null 2>&1 || [ ! -s "$OUT/settings" ] || [ "$(cat "$OUT/settings")" = "$said" ] || fail "this machine has rows of other settings: $(paste -sd' ' "$OUT/settings"). Another W= for these"
   echo "$said" > "$OUT/settings"; echo "$TABLES" > "$W/tables"
   setsid nohup bash $J/told_real.sh run >> "$W/said.txt" 2>&1 < /dev/null & echo $! > "$W/pid"
   say "machine $MACHINE: started from $COMMIT"; exit 0
