@@ -10,3 +10,6 @@
 2026-12-30T11:43:35Z practice-strong-second.schoolA+schoolB+schoolC+schoolD+schoolE+schoolF.csv is there
 2026-12-30T11:43:45Z plays practice-copies.schoolB+schoolD+schoolF.csv
 2026-12-30T11:45:35Z practice-copies.schoolB+schoolD+schoolF.csv is there
+2026-12-30T11:45:43Z waits for 4 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T11:51:00Z plays practice-amateur.schoolF.csv
+2026-12-30T11:51:55Z practice-amateur.schoolF.csv is there
