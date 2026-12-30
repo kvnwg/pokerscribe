@@ -2,7 +2,7 @@
 
 **Like you're five.** Our next robot is told "you are the only one of us here", so it dares more. So that it doesn't fall for strong strangers, it has to be surer and surer of a player the longer it watches them. But some weak players look nearly like strong ones. Against those it may now wait so long that it wins less than today's robot. The big exam says no to a robot that is worse against any kind of weak player. So we look at that first, before 18 computers play for six hours.
 
-**Status, 30 December 2026: written at 12:44 UTC, before its first hand.** It adopts nothing.
+**Status, 30 December 2026, 14:25 UTC: read once. The form as it was doesn't start: at `amateur` it may be open in up to 2.5 hands of 100 fewer than our best bot, 2 are allowed.** The next form has a purse of its own for that and is asked again. (Written at 12:44 UTC, before its first hand.) It adopts nothing.
 
 ## Why
 
@@ -43,3 +43,19 @@ What the steeper line does is shut hands, and hands can be counted without that 
 4. Which pair counts, as before: the one with `draws=real` if that word goes into the exam.
 
 What the door may cost, and where that would be seen: among five strong strangers B is open in 0.3% of the hands and the typed form in 1.3%, so the two together in 1.6% at most; the exam's strong tables see it. A cheat may strike in 97% of the typed form's hands already ([`../../council/alone/told_cheat/`](../../council/alone/told_cheat/)), so the door gives him at most three hands in a hundred more.
+
+## The answer (read once, 14:25 UTC on 30 December): NO MACHINE STARTS with the form as it was
+
+48 sessions at `formula`, 48 at `amateur`, 112 at `learned`, 300 hands each, the real file, without the thinking. Hands of 100 in which the council was open, beside our best bot's on the same cards:
+
+| | `formula` | `amateur` | `learned` | mean |
+| --- | ---: | ---: | ---: | ---: |
+| `trim-rise-0.04-told` less B | -0.67 ± 0.61 | -2.11 ± 0.88 | **-5.82 ± 1.06** | -2.87 ± 0.50 |
+| **the same with `door=0.02`, less B** | +0.40 ± 0.57 | **-0.84 ± 0.86** | +0.46 ± 0.91 | +0.00 ± 0.46 |
+| what the door alone brings | +1.07 ± 0.31 | +1.27 ± 0.46 | +6.28 ± 0.72 | +2.87 ± 0.30 |
+
+- **The door does what it is for:** the 5.8 hands lost at `learned` are back. In the mean the form is open as often as B.
+- **It fails all the same, at `amateur`:** 0.84 fewer, and with the error it could be 2.5, where 2 are allowed. 48 sessions are too few to tell that from nothing.
+- **Why it can be open less often than B at all:** both doors pay from one purse, and the told door is open in more hands, so the purse is empty sooner. The clean purse ([`../../council/alone/told_cheat/clean/README.md`](../../council/alone/told_cheat/clean/README.md)) gives B's door a purse of its own, charged as B's is, so this reason goes away. **The question is asked again with that form,** with enough sessions at every kind.
+- **Chips** (priced, bb/100, only an alarm): with the door less B -0.28 ± 2.03, +1.41 ± 2.37, +2.16 ± 2.10, mean +1.10 ± 1.25. No alarm. With real draws the picture is the same (they stay out by their own test).
+- The whole reading is what `five_weak.py` prints on the rows; those lie on the manager's machine.
