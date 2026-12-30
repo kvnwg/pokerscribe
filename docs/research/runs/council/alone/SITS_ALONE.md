@@ -88,3 +88,23 @@ In chips, less today's bot: A told +8.8 ± 2.9, B told +11.9 ± 2.9, today's tol
 
 **How far to trust these:** the paper is an upper bound. At the table a live cheat got about half of it and less (`BREAK_IT.md` on `claude/fresh-eyes-1`: one of ours +14 where the paper says +23). Four things push the other way or are unknown. What a strike itself is booked is left out here, so today's figures for two and five are lower than on the other pages (6 and 9 for 8 and 13.5); it changes nothing in the told rows of A and B, whose account is full. B alone: another attacker gets 0.108 a hand and not 0.018 from it, but wins far less at that table; who had both would take up to +11. A alone rests on two of the three weak kinds. And nobody has struck one of ours alone among strong strangers, where the word matters most.
 
+## Part 5: the real file, one command a machine (written down 30 December, before any hand of it; it waits for parts 1 and 2)
+
+**It is started only if a form holds in part 1 with two and with three weak ones and in part 2.** Free machines, $0, an hour at most each, six of them or more. `told_real.sh` does it all: it builds `room`, checks every file and card group against its sha256, plays, and pushes the rows unread.
+
+```
+git fetch -q origin COMMIT && git checkout -q --detach COMMIT && COMMIT=COMMIT MACHINE=NUMBER/N BRANCH=YOUR-OWN-BRANCH bash docs/research/runs/council/alone/told_real.sh
+```
+
+- **Who plays:** `five` in its small form with its mend for very big raises, 200 card groups (`room` takes `patch=` since tonight, off unless asked for). Six forms on the same cards: today's, A and B, each untold and told.
+- **At which tables,** in one list for all machines, 8 sessions of 300 hands a block: two and three weak of five at each of the five kinds, with `small` in the strong chairs in the even rounds and `second` in the odd ones; and five of `small`, five of `second`. Fresh cards: 1,320,579 to 583 (folk, formula, amateur, learned, gut), 1,320,584 and 585. People: 1,316,671 from session 130,000 on, 1,317,859 from 110,000 on.
+- **How long:** 50 minutes each; the clock says where the list ends, never a figure. By the lab's speed six machines make about 400 sessions and more at each of the two mixed tables and about 300 against each stranger. More machines only make the errors smaller.
+- **A machine without `small` or `second`** leaves out that one's blocks and says so. Without `five` or its mend it stops and says so.
+
+**How it is read,** once, when all machines are done (`read_told.py FOLDER real`), bb/100 and priced as above:
+
+1. **Mixed tables:** two and three weak ones together, half each. A told form holds if it is ahead of today's bot as it is by more than two errors, isn't behind it by two errors at either of the two, and isn't behind today's told by two errors.
+2. **Strong tables:** the two strangers count the same. A told form holds by the rule of part 2: not below itself untold by more than two errors, and the lower 97.5% bound over the plain file above -0.75.
+3. **`amateur` by itself,** because it was the weak spot in the lab: if a told form is behind there by more than two errors, less today's or less today's told, that stands in the headline beside whatever else holds, and the manager decides whether it goes on.
+
+A form that holds in 1 and 2 is worth an exam with one of ours at the table. It adopts nothing.

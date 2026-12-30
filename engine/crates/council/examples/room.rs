@@ -49,6 +49,8 @@
 //! `--track` gets a row for each player every 30 hands: how sure the notes were of him, and in how many hands so far he did more than fold, acted after the flop and showed his cards. `did` is what he
 //! does in the hand of the row, `r/cx` for a raise before the flop, a call and a check on it. `--every 1` writes every hand.
 //!
+//! `--file 'FILE?tables=DIR&map=1&patch=PATCH'`: the file with its mend for very big raises before the flop, as our best bot has it.
+//!
 //! At the end it prints how long a decision took, by arm and by street, as `lab` does.
 //!
 //! With `--weak` a row of `--moves` also says who was still in: weak and strong ones, strong ones who hadn't acted, how sure the notes were of the least sure
@@ -89,6 +91,7 @@ use gut::Gut;
 use lbr::ActionProbs;
 use nlhe::{Action, Config, EvalRanker, State};
 use nlhe::Rng;
+use search::patch::{Patch, Patched};
 
 #[path = "players/books.rs"]
 mod books;
@@ -106,14 +109,27 @@ mod loose;
 impl File for toy::Toy {}
 impl File for loose::Loose {}
 
-/// A strategy file, or one of the two small ones by formula that the tests use: `toy`, and `loose`, a second file beside it.
+/// A strategy file, or one of the two small ones by formula that the tests use: `toy`, and `loose`, a second file beside it. With `patch=PATCH` among its options the
+/// file with that mend, as our best bot plays it (`search::agents`).
 fn open(name: &str) -> Arc<dyn File> {
     match name {
         "toy" => return Arc::new(toy::Toy),
         "loose" => return Arc::new(loose::Loose),
         _ => {}
     }
-    Named::parse(name).and_then(|named| named.open_file()).unwrap_or_else(|e| panic!("{name}: {e}"))
+    let (path, options) = name.split_once('?').unwrap_or((name, ""));
+    let (patch, others): (Vec<&str>, Vec<&str>) = options.split('&').partition(|x| x.starts_with("patch="));
+    let rest = format!("{path}?{}", others.join("&"));
+    let opened = || -> Result<Arc<dyn File>, String> {
+        let named = Named::parse(&rest)?;
+        let file = named.open_file()?;
+        let Some(patch) = patch.first() else { return Ok(file) };
+        let patch = Patch::open(&patch["patch=".len()..])?;
+        let spec = blueprint::TableBlueprint::spec_of(named.file).map_err(|e| e.to_string())?;
+        patch.fits(&spec.ok_or("a mend is for a table strategy file")?.menus()?)?;
+        Ok(Arc::new(Patched::<dyn File> { file, patch }))
+    };
+    opened().unwrap_or_else(|e| panic!("{name}: {e}"))
 }
 
 /// The hands of a session where its three parts begin: before 30 hands, 100, and the rest.

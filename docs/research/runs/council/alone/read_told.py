@@ -1,4 +1,5 @@
-"""Reads SITS_ALONE.md's rows: read_told.py FOLDER PART (m2, m3, a3, a5 or m5). Written before any counted row was looked at. bb/100, ± one standard error by session; the kinds count the same."""
+"""Reads SITS_ALONE.md's rows: read_told.py FOLDER PART (m2, m3, a3, a5 or m5; of the real file, once told_real.sh's packs are unpacked under FOLDER, `real`). Written before any
+counted row was looked at. bb/100, ± one standard error by session; the kinds count the same, and so do the two real strangers."""
 import csv, glob, math, os, re, sys
 from collections import defaultdict
 from statistics import mean, stdev
@@ -32,22 +33,23 @@ def show(x):
 def read(folder, part):
     """{kind: {session: {arm: row}}} and {arm: {place: {(kind, session): bb}}}. The plain file must play the same in every set."""
     rows, moves, count = defaultdict(lambda: defaultdict(dict)), defaultdict(lambda: defaultdict(lambda: defaultdict(float))), defaultdict(lambda: defaultdict(int))
-    for path in sorted(glob.glob(os.path.join(folder, f"{part}-*.csv"))):
+    for path in sorted(glob.glob(os.path.join(folder, "**" if part[0] == "r" else "", f"{part}-*.csv"), recursive=True)):
         if path.endswith((".moves.csv", ".sure.csv")):
             continue
         text = open(path[:-4] + ".moves.csv").read().splitlines()
+        kind = os.path.basename(path)[:-4].split("-")[4 if part == "r0" else 2]      # at the real strong tables a table is one of the two strangers
         new = set()
         for r in csv.DictReader(open(path)):
             assert int(r["illegal"]) == 0 and r["weak"] == {"a": "0"}.get(part[0], part[1]), path
             arm = name(r["arm"])
             if arm:
                 got = {k: float(r[k]) for k in ("played", "priced", "priced_1", "priced_2", "priced_3", "open", "booked")}
-                at = rows[r["table"]][int(r["session"])]
+                at = rows[kind][int(r["session"])]
                 if arm not in at:
                     at[arm] = got
                     new.add((arm, int(r["session"])))
                 assert at[arm]["played"] == got["played"], (path, r["arm"], r["session"])
-        kind, arms = os.path.basename(path).split("-")[2], {x.split(" ", 2)[1]: name(x.split(" ", 2)[2]) for x in text if x.startswith("#")}
+        arms = {x.split(" ", 2)[1]: name(x.split(" ", 2)[2]) for x in text if x.startswith("#")}
         for m in csv.DictReader([x for x in text if not x.startswith("#")]):
             arm = arms[m["arm"]]
             if (arm, int(m["session"])) in new:
@@ -59,7 +61,7 @@ def read(folder, part):
 def main(folder, part):
     rows, moves, count = read(folder, part)
     hundreds = 1 if part == "m5" else 3
-    kinds = [k for k in KINDS if k in rows]
+    kinds = [k for k in [*KINDS, "small", "second"] if k in rows]
     arms = [a for a in NAMES.values() if a != "plain" and all(a in s for k in kinds for s in rows[k].values())]
     print(f"== {part}: " + ", ".join(f"{k} {len(rows[k])}" for k in kinds) + " sessions" + (" | all" if len(kinds) > 1 else "") + "; arms: " + "; ".join(arms))
     of = lambda f: [[f(s) / hundreds for s in rows[k].values()] for k in kinds]
@@ -85,16 +87,33 @@ def main(folder, part):
         print(f"where  {a} less {b}: " + "; ".join(f"{w} {show(together([[x - y for x, y in zip(p, q)] for p, q in zip(by(a, w), by(b, w))]))}" for w in PLACES))
     less = lambda a, b: together(of(lambda s: s[a]["priced"] - s[b]["priced"]))
     ahead, behind = lambda x: x[0] - 2 * x[1] > 0, lambda x: x[0] + 2 * x[1] < 0
+    said = {}
     for a in [x for x in told if x[0] in "AB"]:
-        if part in ("m2", "m3"):
+        if part in ("m2", "m3", "r2", "r3"):
             now, fair = less(a, "today"), less(a, "today, told")
+            said[a] = now, fair, {k: [[(s[a]["priced"] - s[b]["priced"]) / hundreds for s in rows[k].values()] for b in ("today", "today, told")] for k in kinds}
             print(f"RULE 1 {a}: less today's {show(now)}, less today's told {show(fair)}: " + ("HOLDS" if ahead(now) and not behind(fair) else "doesn't hold"))
-        if part in ("a3", "a5"):
+        if part in ("a3", "a5", "r0"):
             m, e = together(of(lambda s: s[a]["priced"] - s["plain"]["priced"]))
             un, low = less(a, a[0]), m - 1.96 * e
-            print(f"RULE 2 {a}: less untold {show(un)}, over the plain file {show((m, e))}, lower bound {low:+.2f}: " + ("CLEARLY MORE LOST THAN UNTOLD" if behind(un) else "not clearly more lost") + ", " + ("the -0.75 holds" if low > -0.75 else "the -0.75 isn't shown") + ": " + ("HOLDS" if not behind(un) and low > -0.75 else "doesn't hold"))
+            said[a] = not behind(un) and low > -0.75
+            print(f"RULE 2 {a}: less untold {show(un)}, over the plain file {show((m, e))}, lower bound {low:+.2f}: " + ("CLEARLY MORE LOST THAN UNTOLD" if behind(un) else "not clearly more lost") + ", " + ("the -0.75 holds" if low > -0.75 else "the -0.75 isn't shown"))
         if part == "m5":
             print(f"RULE 3 {a}: less untold {show(less(a, a[0]))}: " + ("A SURPRISE, STOP" if behind(less(a, a[0])) else "no loss"))
+    return said
 
 
-main(*sys.argv[1:])
+def real(folder):
+    """Part 5: the three tables, and its rule."""
+    two, three, strong = (main(folder, part) for part in ("r2", "r3", "r0"))
+    half = lambda x, y: (mean((x[0], y[0])), math.hypot(x[1], y[1]) / 2)
+    for a in two:
+        now, fair = (half(two[a][i], three[a][i]) for i in (0, 1))
+        behind = [w for w, x in (("two", two), ("three", three)) if x[a][0][0] + 2 * x[a][0][1] < 0]
+        holds = now[0] > 2 * now[1] and not behind and fair[0] + 2 * fair[1] >= 0
+        print(f"RULE 5 {a}: two and three weak together, less today's {show(now)}, less today's told {show(fair)}: " + ("HOLDS" if holds else "doesn't hold") + " at the mixed tables, " + ("HOLDS" if strong[a] else "doesn't hold") + " at the strong ones")
+        for k in two[a][2]:
+            one = [half(stat(two[a][2][k][i]), stat(three[a][2][k][i])) for i in (0, 1)]
+            print(f"       {a} at {k}: less today's {show(one[0])}, less today's told {show(one[1])}" + (", CLEARLY BEHIND" if any(x[0] + 2 * x[1] < 0 for x in one) else ""))
+
+real(sys.argv[1]) if sys.argv[2] == "real" else main(*sys.argv[1:])
