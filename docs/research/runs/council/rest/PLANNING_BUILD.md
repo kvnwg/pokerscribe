@@ -4,7 +4,7 @@
 
 **The question.** A fairy who knows the weak players and plans her later moves wins +636 ± 16 bb/100 at the exam's three and +81 ± 12 at the folk; without a plan +246 ± 10 and +42 ± 9. Our bot doesn't know the players, it guesses. How much is left for it?
 
-**What is built: one more plan in the council's own judge** (`ahead=N:K`, off, `engine/crates/council/src/again.rs`). Today each move is played out with four simple plans for our later moves and counts by the best of them. The new plan is "we ask the council again": at each later decision in the play-out it judges anew, by N deals of each kind (16) and only K of its models for each player and kind (4), drawn by what it believes at the root and weighed anew by what they did on the way. It never learns which model the play-out was drawn from, else it would plan as if it could see them. Everything else stays: the average over the four kinds, the caution, the gate, the price, the purse, `bluffs=off&sizes=agree` (for the later moves too).
+**What is built: one more plan in the council's own judge** (`ahead=N:K`, off, `engine/crates/council/src/again.rs`). Today each move is played out with four simple plans for our later moves and counts by the best of them. The new plan is "we ask the council again": at each later decision in the play-out it judges anew, by N deals of each kind (12) and only K of its models for each player and kind (2; the first idea was 16 and 4, which costs nearly twice as much), drawn by what it believes at the root and weighed anew by what they did on the way. It never learns which model the play-out was drawn from, else it would plan as if it could see them. Everything else stays: the average over the four kinds, the caution, the gate, the price, the purse, `bluffs=off&sizes=agree` (for the later moves too).
 
 ## 1. How much of +636 is left, measured first
 
@@ -28,9 +28,9 @@ The ladder again, each rung with and without the plan on the same cards. What is
 | --- | ---: | ---: |
 | B today | 77 ms | 61 ms |
 | The fairy without a plan, with one | 7.5 ms, 333 ms | 0.8 ms, 92 ms |
-| B with the plan | **not known;** the prototype says it before a share starts | |
+| **B with the plan** (`ahead=12:2`; this machine, three times loaded) | **about 0.6 to 0.8 s** | about the same |
 
-Where the time goes: reading each model's 1,326 hands anew at each later spot. What can be made faster, in this order: fewer models (`few=2`), the plan only for moves that survive the first look, later spots shared between deals (they are remembered already), four cores for the four kinds. And if the plan pays: a small network that has learned the later move from many planned hands, so that it costs one lookup. Speed is reported, it is no bar.
+A move looks at about 1,150 later spots. Half of the time goes into reading each model's 1,326 hands anew at each of them, a third into the play-outs. Boards that come again are kept since 12:56 (14 parts of 100 faster, the same moves). What can be made faster, in this order: fewer models (`few=2`), the plan only for moves that survive the first look, later spots shared between deals (they are remembered already), four cores for the four kinds. And if the plan pays: a small network that has learned the later move from many planned hands, so that it costs one lookup. Speed is reported, it is no bar.
 
 ## 3. What a cheat takes
 
@@ -44,4 +44,14 @@ The gate, the price and the purse stay, so the *number* of hands in which he can
 | 6 to 8 | `formula`, `amateur`, `learned` | What explains it, each without and with the plan: the truth, the five in our types' words, our four kinds without caution |
 | 9 to 16, if there are more | the same again | Later cards |
 
-One line a machine, `planning_build/free.sh` (made from the climb's), packs unread to `planning_build/rows/`; `python3 planning_build/read.py FOLDER...` reads them by the rule above. **Before that, here:** the plan built and tested (off changes no move; it sees no cards; told the truth it wins what the fairy wins), a miniature on practice cards for the time and for a warning. If B with the plan loses clearly on practice cards at both `formula` and the folk, no share starts and this page says why.
+One line a machine, `planning_build/free.sh` (made from the climb's), packs unread to `planning_build/rows/`; `python3 planning_build/read.py FOLDER...` reads them by the rule above. **Before that, here** (done, 13:01 UTC): the plan is built and tested. Off it changes no move (B's rows are the old ones to the last digit), it sees no cards, a hand gets the same answer alone and among others, and told the truth it wins what the fairy wins (practice cards, `formula`: +1295 ± 205 beside her +1325 ± 175). Every test of the council passes on the programs that the shares play (149, 13:24 UTC).
+
+**The practice check: no warning, so the shares may start.** It was to stop them if B with the plan lost clearly at both tables. Practice cards, 4 sessions each, hints that decide nothing:
+
+| B with the plan less B | |
+| --- | ---: |
+| The folk, `ahead=12:2` | +79 ± 26 |
+| The folk, both with `draws=real` | +26 ± 22 |
+| `formula`, `ahead=16:4` | +39 ± 47 |
+
+**What a share brings:** about ten rounds of 8 sessions in 90 minutes at shares 1 to 5, so about 80 sessions a table. From session to session the lead walks by about 90 bb/100, so the mean of four tables gets an error of about 5: a true lead of 20 is seen, one of 10 isn't.

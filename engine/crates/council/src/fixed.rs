@@ -6,6 +6,7 @@
 //! exactly the one it gets alone ([`crate::deals`] says why).
 
 use std::cell::{Cell, OnceCell};
+use std::sync::Arc;
 use std::time::{Duration, Instant};
 
 use nlhe::{Action, Card, Config, Deal, State};
@@ -609,8 +610,8 @@ impl Default for Allowed {
 
 impl Allowed {
     /// The hands on the board, where [`Allowed::bluff`] needs them; `anyway`: something else needs it too.
-    fn place(&self, board: &[Card], anyway: bool) -> Option<OnBoard> {
-        ((anyway || self.bluffs != May::Yes) && !board.is_empty()).then(|| OnBoard::new(board))
+    fn place(&self, board: &[Card], anyway: bool) -> Option<Arc<OnBoard>> {
+        ((anyway || self.bluffs != May::Yes) && !board.is_empty()).then(|| OnBoard::shared(board))
     }
 
     /// Whether move `a` bets or raises with a weak `hand` where the file makes `home`, neither of the two.
@@ -793,7 +794,7 @@ pub fn judge_by<'a>(
                 all.push(*home);
                 all.len() - 1
             });
-            let others = (0..tried).filter(|&a| a != home && allowed.may(x.hand, place.as_ref(), all[home], all[a]) != May::No);
+            let others = (0..tried).filter(|&a| a != home && allowed.may(x.hand, place.as_deref(), all[home], all[a]) != May::No);
             Race { home, others: others.map(|a| (a, f64::MAX)).collect() }
         };
         races.push(x.homes.iter().map(&mut race).collect());
@@ -803,7 +804,7 @@ pub fn judge_by<'a>(
     let hands: Vec<[Card; 2]> = asked.iter().map(|x| x.hand).collect();
     // The moves about which the average decides although every kind has its say about the others.
     let averaged = |hand: usize, home: usize, a: usize| {
-        raises && all[home] == Action::Call && matches!(all[a], Action::RaiseTo(_)) && !allowed.bluff(hands[hand], place.as_ref(), all[home], all[a])
+        raises && all[home] == Action::Call && matches!(all[a], Action::RaiseTo(_)) && !allowed.bluff(hands[hand], place.as_deref(), all[home], all[a])
     };
     let masks: Vec<u64> = hands.iter().map(|h| mask(h)).collect();
     let mut ours = Ours::new(&hands, real_draws);
@@ -897,7 +898,7 @@ pub fn judge_by<'a>(
                         return true;
                     }
                     let gains = kinds.iter().zip(&shares).map(|((_, _, results), &share)| (share, results.gain(hand, *a, r.home)));
-                    let every = allowed.may(hands[hand], place.as_ref(), all[r.home], all[*a]) == May::Agreed;
+                    let every = allowed.may(hands[hand], place.as_deref(), all[r.home], all[*a]) == May::Agreed;
                     if every {
                         let worst = gains.map(|(_, (mean, se))| mean + if first { 1.5 } else { -margin } * se).fold(f64::MAX, f64::min);
                         if !first {

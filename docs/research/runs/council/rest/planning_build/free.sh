@@ -4,7 +4,7 @@
 #   bash docs/research/runs/council/rest/planning_build/free.sh look                                              what it is doing
 # Of every eight machines 1 to 5 play B without and with the plan at one table each: formula, amateur, learned, folk, gut. 6 to 8 play what explains it at formula, amateur, learned.
 # From the ninth on the same again on later rounds, so no session is played twice by the same form.
-# WORDS='draws=real' in front: those words in both forms of the pair. AHEAD=16:4: how it asks again. The same words in front whenever the line goes on after a stop.
+# WORDS='draws=real' in front: those words in both forms of the pair. AHEAD=12:2: how it asks again. The same words in front whenever the line goes on after a stop.
 # It builds one program, checks the file and its card groups against their sha256, plays whole rounds of 8 sessions (play.sh) and pushes the rows UNREAD to BRANCH every 15 minutes. After MINUTES (90) it begins no new round.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS (any file), ROOM (the program) and, if you like, REMOTE.
 set -uo pipefail
@@ -20,7 +20,7 @@ fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit from the start text"
 [[ "${MACHINE:-}" =~ ^([0-9]+)/([0-9]+)$ ]] && M=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$M" -ge 1 ] && [ "$M" -le "$N" ] && [ "$N" -le 20 ] || fail "MACHINE=3/8"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
-export COMMIT MACHINE BRANCH WORDS="${WORDS:-}" AHEAD="${AHEAD:-16:4}"
+export COMMIT MACHINE BRANCH WORDS="${WORDS:-}" AHEAD="${AHEAD:-12:2}"
 
 # Our commit and the machine's own branch in one history, without force. What plays is the commit to the letter: older work of the branch stays in the history and out of the tree.
 join() {

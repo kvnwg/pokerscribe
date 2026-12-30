@@ -5,7 +5,7 @@
 # PART=bot: B without and with the plan, the pair that is judged. PART=why: where the fairy's lead is lost, each without and with the plan: the truth, the five in our types' words, our four kinds without caution.
 set -uo pipefail
 t=${1:?}; F="${2:?}?tables=${3:?}&read=never-all-in+near-all-in+tiny-first&map=1"; X=${4:?}; UNTIL=${5:?}; O=${OUT:-$HOME/rest}; mkdir -p "$O/build"
-P="&ahead=${AHEAD:-16:4}" P1="&ahead=16:1" WORDS=${WORDS:-} TAG= W=1316671 n=8 hands=300; [ "${SMALL:-0}" = 1 ] && n=1 hands=20
+P="&ahead=${AHEAD:-12:2}" P1="&ahead=16:1" WORDS=${WORDS:-} TAG= W=1316671 n=8 hands=300; [ "${SMALL:-0}" = 1 ] && n=1 hands=20
 [ -z "$WORDS" ] || { TAG=-$(tr -cd 'a-z0-9' <<< "$WORDS") WORDS="&${WORDS#&}"; }
 B='salt=1&home=seat&agree=off&pays=0.19&credit=60&copies=2&counts=now&lent=1&bluffs=off&sizes=agree&rise=0.02&pull=1:1:0.03'$WORDS
 FREE='salt=1&home=seat&agree=off&gate=off&margin=0&hedge=0&pull=1:1:0.03'$WORDS TRUTH='see=truth&margin=0&hedge=0'$WORDS TYPES='see=words&margin=0&hedge=0'$WORDS
