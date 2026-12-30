@@ -13792,6 +13792,21 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **At mixed tables a rise has a price,** shown with three weak ones, and steeper is worse. `rise=0.02`, taken for the exam, is level with today's bot there.
 - **On paper a straight rise is as good a line as any** (by the root of the hands, from a lower start, by hands played). No new word is proposed.
 
+## 30 December 2026: files that our bot could carry as "strong, but not one of us": no, by a hair ($0)
+
+`docs/research/runs/council/carried_files/README.md`. The third answer in the council's notes works with the examiners' own files as guesses, but those judge our exams and are too heavy. So six small files of other recipes were trained (20 to 60 card groups, 20 to 45 minutes each) and asked only up to a street (before the flop, up to the flop, up to the turn). Nine free machines, 92 minutes. The bar was written before any row: open against strong strangers in at most half as many hands as `rise=0.02`, and against weak players at most 2 points less often.
+
+| Hands in which the notes are open | Strangers, practice | Weak, practice | Strangers, counted | Weak, counted |
+| --- | ---: | ---: | ---: | ---: |
+| Today's flat line | 16.3% | 86.5% | 16.1% | 87.2% |
+| `rise=0.02` | 9.0% | 83.2% | 9.8% | 84.2% |
+| The chosen set: five schools up to the turn, 225 MB | 3.7% | 81.4% | 4.9% | 81.9% |
+
+- **Counted: 0.51 times `rise=0.02` (0.50 allowed), weak ones 2.3 points less (2 allowed). Not passed,** so nothing is carried. The next exam's bot is told that it sits alone without files, with `rise=0.04`, as fixed before.
+- **The best of 319 sets flattered itself** on the evenings it was chosen on (0.41 and 1.9).
+- **Asked only before the flop, no set comes near** (0.57 with all six and `big-tree`). Nothing within 100 MB passed even on the practice evenings (best 0.52).
+- **What stays:** files that hold only their first pages (`blueprint small cut`), schools that are locked before they go into this public repository, and a kit that shares such a question over nine machines.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
