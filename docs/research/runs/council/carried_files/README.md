@@ -48,7 +48,7 @@ As in step 1b there: before every hand, what the notes say of every player, at t
 
 **How the choice is made on the practice evenings:** among all sets of at most three candidates, whole or cut, that stay within 400 MB and pass the bar there, the one that is open least often against the examiners; but a set of at most 100 MB is taken instead if it passes too and is open at most 1.25 times as often. **If nothing passes, nothing is counted, and the answer is no,** with the best figure beside it. Many sets are compared, so the practice figure of the best one flatters it. That is why only the counted evenings decide.
 
-**Then the chips:** B with the chosen files in place of its rise, told that it sits alone and untold, and told **with the files and the rise together** (added 07:15 UTC, after the strong tables of `../strong_stranger/README.md` and before any hand of this page: there the files alone, told, lost 0.53 ± 0.26 and didn't hold), beside today's bot and B with its rise, at five strong strangers (each examiner) and at two weak of five, on fresh cards, read by the rules of step 2 there.
+**Then the chips:** B with the chosen files in place of its rise, told that it sits alone and untold, and told **with the files and the rise together** (added 07:14 UTC, after the strong tables of `../strong_stranger/README.md` and before any hand of this page: there the files alone, told, lost 0.53 ± 0.26 and didn't hold), beside today's bot and B with its rise, at five strong strangers (each examiner) and at two weak of five, on fresh cards, read by the rules of step 2 there.
 
 | Seeds | Use |
 | --- | --- |
