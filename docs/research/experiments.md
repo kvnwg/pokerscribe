@@ -13861,7 +13861,16 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 
 - **All three told forms stay above the exam's line of -0.75.** Over the plain file: with the third answer in the notes and `rise=0.02` -0.17 ± 0.10 (lower end -0.37), B with `rise=0.04` -0.05 ± 0.17 (-0.39), the third answer with `rise=0.04` -0.09 ± 0.07 (-0.23). None is clearly below B untold (+0.00 ± 0.07).
 - **By the order fixed before, `trim-third-rise-0.02-told` goes on** to the mixed tables of the real file, two and three weak of five.
-- **Beside it:** at `small` it loses 0.46 ± 0.21, and it is 0.50 ± 0.17 behind today's bot told, which is at +0.32 ± 0.16. What it wins beside weak players isn't measured yet. Nothing is adopted.
+- **Beside it:** at `small` it loses 0.46 ± 0.21, and it is 0.50 ± 0.17 behind today's bot told, which is at +0.32 ± 0.16. Nothing is adopted.
+
+## 30 December 2026: and at the real mixed tables it wins about 11 bb/100 over today's bot ($0)
+
+**Page:** `docs/research/runs/council/alone/SITS_ALONE.md`, part 7. Seeds 1,320,579 to 583, five free machines, 1,056 sessions of 300 hands a form, two and three weak ones of five beside `small`, `second` or the outside bot, priced by play-outs, read once by rules written before.
+
+- **`trim-third-rise-0.02-told` holds.** Over today's bot +10.88 ± 0.84 (with two weak ones +8.44 ± 1.07, with three +13.32 ± 1.30), over today's bot told +9.00 ± 0.86, over B untold +11.81 ± 0.83. With the two tables of one evening taken together the errors are about 1.0.
+- **At all five kinds of weak player,** and without `gut`, the best one, still +8.76 ± 0.84.
+- **B untold isn't ahead of today's bot there:** -1.50 ± 0.65 with two weak ones, -0.36 ± 1.01 with three. It is the word that wins.
+- **By the rule it is worth an exam with one of ours at the table.** Open: nobody thinks the hand through here, as our best bot does; the form didn't sit in the braver exam; the files that it carries are the exam's strangers; what a cheat takes from it isn't worked out. Nothing is adopted.
 
 ## 30 December 2026: an empty chair, mended ($0)
 
