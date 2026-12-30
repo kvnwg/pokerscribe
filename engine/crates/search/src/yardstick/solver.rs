@@ -456,6 +456,8 @@ pub struct Solver<'a> {
     fixed: Option<Table>,
     /// A hand whose moves stand: holder, its place in the list, and by spot the chances.
     pub held: Option<(usize, usize, Vec<(u32, Vec<f32>)>)>,
+    /// Everybody plays the average and nothing is learned ([`Solver::moves_worth`]).
+    judging: bool,
 }
 
 /// Regret matching in rows: `out` [by move][by key], from the regrets in the same form. Each row of `out` is `stride` long, at least the
@@ -554,6 +556,7 @@ impl<'a> Solver<'a> {
             deck: vec![],
             fixed: None,
             held: None,
+            judging: false,
         })
     }
 
@@ -631,15 +634,31 @@ impl<'a> Solver<'a> {
         let numbers = if average { &self.sum } else { &self.regret };
         let from = &numbers[spot.at..spot.at + n * spot.keys];
         let first = spot.street == self.tree.node(0).street.index();
+        // For the judge: a hand that the average never brings here plays what it learned here, as in [`Solver::strategy`], and not any move alike.
+        let regret = &self.regret[spot.at..spot.at + n * spot.keys];
+        let learned = |by_key: &mut [f32], stride: usize| {
+            if !(average && self.judging) {
+                return;
+            }
+            for key in (0..spot.keys).filter(|k| (0..n).all(|a| from[a * spot.keys + k] == 0.0)) {
+                let good = |a: usize| regret[a * spot.keys + key].max(0.0);
+                let all: f32 = (0..n).map(good).sum();
+                if all > 0.0 {
+                    (0..n).for_each(|a| by_key[a * stride + key] = good(a) / all);
+                }
+            }
+        };
         let mut out = if first && !self.board.is_empty() {
             let mut by_key = self.rows.take(n * spot.keys);
             matched(from, spot.keys, &mut by_key, spot.keys);
+            learned(&mut by_key, spot.keys);
             by_key
         } else {
             // One number more in every row: 0, for the blocked hands.
             let stride = spot.keys + 1;
             let mut by_key = self.rows.take(n * stride);
             matched(from, spot.keys, &mut by_key, stride);
+            learned(&mut by_key, stride);
             let mut out = self.rows.take(n * hands);
             let keys = self.keys(table, spot, &self.holders[spot.who].key);
             for (o, k) in out.chunks_exact_mut(hands).zip(by_key.chunks_exact(stride)) {
@@ -675,7 +694,7 @@ impl<'a> Solver<'a> {
             Kind::Leaf => self.leaf(table, me, id, own, reach, scale, out),
             Kind::Decision if who == me => {
                 let hands = own.len();
-                let p = self.chances(table, id, false);
+                let p = self.chances(table, id, self.judging);
                 let mut values = self.rows.take(n * hands);
                 for a in 0..n {
                     let (next, folds) = (self.spots[id as usize].next[a], self.spots[id as usize].fold == Some(a));
@@ -692,6 +711,11 @@ impl<'a> Solver<'a> {
                 out.fill(0.0);
                 for (v, p) in values.chunks_exact(hands).zip(p.chunks_exact(hands)) {
                     out.iter_mut().zip(v).zip(p).for_each(|((o, v), p)| *o += v * p);
+                }
+                if self.judging {
+                    self.rows.give(values);
+                    self.rows.give(p);
+                    return;
                 }
                 let (spot, w) = (&self.spots[id as usize], self.done as f32);
                 let range = spot.at..spot.at + n * spot.keys;
@@ -723,7 +747,7 @@ impl<'a> Solver<'a> {
             }
             Kind::Decision => {
                 let hands = self.holders[who].len();
-                let p = self.chances(table, id, false);
+                let p = self.chances(table, id, self.judging);
                 let mut mass = [0f32; 16];
                 for a in 0..n {
                     mass[a] = reach[who].iter().zip(&p[a * hands..(a + 1) * hands]).map(|(r, p)| r * p).sum();
@@ -825,6 +849,10 @@ impl<'a> Solver<'a> {
         for (v, p) in values.chunks_exact(hands).zip(picks[me].chunks_exact(hands)) {
             out.iter_mut().zip(v).zip(p).for_each(|((o, v), p)| *o += v * p);
         }
+        if self.judging {
+            self.rows.give(values);
+            return;
+        }
         let (h, w) = (&self.holders[me], self.done as f32);
         let regret = &mut self.leaf_regret[at[me]..at[me] + LANES * h.keys];
         for (row, v) in regret.chunks_exact_mut(h.keys).zip(values.chunks_exact(hands)) {
@@ -833,6 +861,63 @@ impl<'a> Solver<'a> {
             }
         }
         self.rows.give(values);
+    }
+
+    /// What every move of the player who decides at `node` is worth to each of his hands, all others and his own later moves by the averages of
+    /// the solve: his place in the holders, then sums over `boards` drawn boards, [by move][by hand], in chips times the others' chances, and by hand
+    /// those chances. A worth in chips is the one over the other. Behind a leaf everybody plays on in his last way.
+    pub fn moves_worth(&mut self, node: u32, boards: u32) -> (usize, Vec<Vec<f64>>, Vec<f64>) {
+        let mut path = vec![];
+        let mut at = node;
+        while at != 0 {
+            let up = (0..at).rev().find(|&i| self.spots[i as usize].next.contains(&at)).expect("a tree");
+            path.push((up, self.spots[up as usize].next.iter().position(|&n| n == at).expect("its child")));
+            at = up;
+        }
+        path.reverse();
+        let (me, n) = (self.spots[node as usize].who, self.spots[node as usize].next.len());
+        let hands = self.holders[me].len();
+        let (mut worths, mut mass) = (vec![vec![0f64; hands]; n], vec![0f64; hands]);
+        self.judging = true;
+        for _ in 0..boards {
+            let board = self.draw();
+            let table = Table::new(&self.holders, self.groups, &board, self.board.len(), self.streets);
+            let mut reach: Vec<Vec<f32>> = self.holders.iter().zip(&table.free).map(|(h, f)| h.weight.iter().zip(f).map(|(w, f)| w * f).collect()).collect();
+            let mut scale = table.free[me].clone();
+            for &(id, a) in &path {
+                let (who, folds) = (self.spots[id as usize].who, self.spots[id as usize].fold == Some(a));
+                if self.spots[id as usize].kind != Kind::Decision || who == me {
+                    continue;
+                }
+                let p = self.chances(&table, id, true);
+                let theirs = self.holders[who].len();
+                reach[who].iter_mut().zip(&p[a * theirs..]).for_each(|(r, p)| *r *= p);
+                if folds {
+                    Against::new(&self.holders, &self.same, me, who).mass(&reach[who], &mut scale);
+                }
+                self.rows.give(p);
+            }
+            let own = std::mem::take(&mut reach[me]);
+            let mut all = scale.clone();
+            let state = self.tree.state(node);
+            for k in (0..self.holders.len()).filter(|&k| k != me && !state.is_folded(self.holders[k].seat)) {
+                Against::new(&self.holders, &self.same, me, k).mass(&reach[k], &mut all);
+            }
+            mass.iter_mut().zip(&all).for_each(|(m, x)| *m += *x as f64);
+            for (a, worth) in worths.iter_mut().enumerate() {
+                let next = self.spots[node as usize].next[a];
+                let mut v = self.rows.take(hands);
+                self.path = 1.0;
+                match self.spots[node as usize].fold == Some(a) {
+                    true => self.given_up(me, next, &reach, &scale, &mut v),
+                    false => self.walk(&table, me, next, &own, &mut reach, &mut scale, &mut v),
+                }
+                worth.iter_mut().zip(&v).for_each(|(w, v)| *w += *v as f64);
+                self.rows.give(v);
+            }
+        }
+        self.judging = false;
+        (me, worths, mass)
     }
 
     pub fn iterations(&self) -> u32 {

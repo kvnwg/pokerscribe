@@ -47,6 +47,9 @@
 //!   word (`docs/research/runs/stack_sizes/README.md`);
 //! - `tiny=check`: a first bet of its own of a seventh of the pot at most, which its solve doesn't have, was a check of its own ([`crate::ask`]). Without
 //!   it the file plays the rest of the round after such a bet, and in the next one its own hands are as they were before the bet;
+//! - `many=FLOP/TURN`: rounds of a solve where three or more are in when the flop or the turn is dealt, 0 for a street that the strategy plays
+//!   ([`Crowd`], by [`crate::yardstick`]; `docs/research/runs/three_in/README.md`). Only on our own files and with `known=`, whose share is the brake there too.
+//!   The doubt (`blind=`) isn't for these solves, `unless=odd` doesn't let their brake rest, and the river with three and more stays the strategy's;
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
 //! `blind=X/Y`, `odd=` and `safe=` guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
@@ -146,6 +149,8 @@ pub struct Named {
     pub told: Option<String>,
     /// Play near the file, when it is asked for ([`crate::anchor`]).
     pub near: Option<Near>,
+    /// Rounds of a solve of the flop and of the turn with three or more in, when it is asked for.
+    pub many: Option<[u32; 2]>,
     /// The menu, when one is named.
     pub menu: Option<String>,
     /// The strategy's own name.
@@ -157,7 +162,7 @@ impl Named {
     pub fn parse(rest: &str) -> Result<Named, String> {
         let (options, base) = rest.split_once('@').ok_or("over:OPTIONS@NAME, NAME the strategy to search on")?;
         let (mut streets, mut settings, mut menu, mut seen) = (None, SixSettings::gate().two, None, Vec::new());
-        let (mut guess, mut told, mut near, mut least, mut rule) = (Guess::default(), None, None, None, None::<Rule>);
+        let (mut guess, mut told, mut near, mut least, mut rule, mut many) = (Guess::default(), None, None, None, None::<Rule>, None);
         for option in options.split('&') {
             let (key, value) = option.split_once('=').ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
             if seen.contains(&key) {
@@ -228,12 +233,17 @@ impl Named {
                 }
                 "tiny" if value == "check" => guess.own_tiny = true,
                 "tiny" => return Err(format!("tiny={value}: check")),
+                "many" => {
+                    let rounds: Option<Vec<u32>> = value.split('/').map(|n| n.parse().ok()).collect();
+                    let rounds = rounds.and_then(|v| <[u32; 2]>::try_from(v).ok()).filter(|v| *v != [0; 2]);
+                    many = Some(rounds.ok_or(format!("many={value}: FLOP/TURN, numbers of rounds, such as 1000/2000"))?);
+                }
                 "menu" => menu = Some(value.to_string()),
                 "told" => told = Some(value.to_string()),
                 "stop" => settings.read_stops(value)?,
                 "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
                 "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
-                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, blind-turn, blind-river, odd, safe, told, step, anchor, known, floor, only, at, upto, unless, tiny, live, live-turn and menu")),
+                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, blind-turn, blind-river, odd, safe, told, step, anchor, known, floor, only, at, upto, unless, tiny, many, live, live-turn and menu")),
             }
         }
         let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
@@ -254,13 +264,19 @@ impl Named {
         if near.is_some_and(|n| n.way != Way::Known && (guess.safe.is_some() || flop || turn)) {
             return Err("step= and anchor= are for streets=river, and neither goes with safe=".into());
         }
+        if many.is_some() && !near.is_some_and(|n| n.way == Way::Known && (Rule { unless_odd: false, unless_lost: false, ..n.rule }) == Rule::default()) {
+            return Err("many= goes with known=, and with no only=, at= or upto= beside it: its solves have that brake and no other".into());
+        }
+        if many.is_some() && (told.is_some() || menu.is_some()) {
+            return Err("many= goes with the file's own menu, and not with told=".into());
+        }
         if flop != settings.live.is_some() || settings.live_turn.is_some() && !turn {
             return Err("live= goes with a searched flop, which needs it, and live-turn= with a searched turn".into());
         }
         if told.is_some() && (settings.guesses() || guess != Guess::default()) {
             return Err("told= is in place of a guess: no blind=, odd= or safe= beside it".into());
         }
-        Ok(Named { flop, turn, settings, guess, told, near, menu, base: base.to_string() })
+        Ok(Named { flop, turn, settings, guess, told, near, many, menu, base: base.to_string() })
     }
 }
 
@@ -274,6 +290,12 @@ pub trait Helper: Send + Sync {
 
     /// What it says that `seat` holds at `start`, where a round begins, as seen from the seat `me`: a weight for each of the 1,326 combos.
     fn hands(&self, start: &State, me: usize, seat: usize) -> Vec<f64>;
+}
+
+/// Who plays the rounds in which three or more are in ([`Over::with_a_crowd`]).
+pub trait Crowd: Strategy + Send + Sync {
+    /// Whether it thinks for itself in the round of `street`, one that has begun.
+    fn thinks_in(&self, public: &PublicState<'_>, street: Street) -> bool;
 }
 
 /// How often it searched, and what became of it ([`Over::counts`]).
@@ -319,6 +341,8 @@ pub struct Over<S: ?Sized> {
     told: Option<Arc<dyn Strategy + Send + Sync>>,
     /// The ranges every solve starts from, in place of its own ([`Over::beside`]).
     given: Option<Arc<TableRanges>>,
+    /// Who plays where three or more are in ([`Over::with_a_crowd`]).
+    crowd: Option<Arc<dyn Crowd>>,
     /// Whom it asks about the others' hands ([`Over::helped_by`]).
     helper: Option<Arc<dyn Helper>>,
     /// The searcher without the helper. It plays a hand for as long as the helper knows nothing, so nothing is solved twice.
@@ -338,7 +362,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         if settings.grow.is_some() || settings.range_floor.is_some() {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
-        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, usual: None, first: None, caches: Caches::new(), asked: Default::default() })
+        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, crowd: None, helper: None, usual: None, first: None, caches: Caches::new(), asked: Default::default() })
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
@@ -359,6 +383,18 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     pub fn looking_on(mut self, leaves: Arc<dyn LeafWorker + Send + Sync>) -> Over<S> {
         self.leaves = Some(leaves);
         self
+    }
+
+    /// The same, with `crowd` in the rounds where it thinks: those with three or more in. When two are left on the next street, its own hands
+    /// are read by what it played there.
+    pub fn with_a_crowd(mut self, crowd: Arc<dyn Crowd>) -> Over<S> {
+        self.crowd = Some(crowd);
+        self
+    }
+
+    /// Who plays the round of `street`, if that isn't this searcher and the strategy.
+    fn crowd_in(&self, public: &PublicState<'_>, street: Street) -> Option<&dyn Crowd> {
+        self.crowd.as_deref().filter(|c| c.thinks_in(public, street))
     }
 
     /// The same, guessing the others' hands as `guess` says.
@@ -403,6 +439,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         if named.menu.is_some() {
             return Err("another searcher on the same strategy keeps its menu".into());
         }
+        if named.many.is_some() {
+            return Err("many= isn't for another searcher on the same strategy".into());
+        }
         if named.told.is_some() {
             return Err("told= isn't for another searcher on the same strategy".into());
         }
@@ -426,6 +465,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             leaves: self.leaves.clone().filter(|_| given.is_none()),
             reader: self.reader.clone(),
             told: self.told.clone(),
+            crowd: self.crowd.clone().filter(|_| given.is_none()),
             given,
             helper: None,
             usual: None,
@@ -519,12 +559,14 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         }
         let mut r = (*self.ranges(public, prev, me)).clone();
         let own_by_solve = self.searches(public, prev);
+        let crowd = self.crowd_in(public, prev).map(Crowded);
         let mut state = rebuild(&config(public), &history[..from], public.board());
         for m in &history[from..to] {
             let before = PublicState::new(&state);
             let said = self.told.as_deref().filter(|_| m.seat as usize != me).map(Said);
             let model: &dyn ActionModel = match &self.reader {
                 _ if own_by_solve && m.seat as usize == me => &Own(self),
+                _ if crowd.is_some() && m.seat as usize == me => crowd.as_ref().expect("asked"),
                 _ if said.is_some() => said.as_ref().expect("asked"),
                 Some(reader) => &**reader,
                 None => &Nearest(&*self.base),
@@ -871,6 +913,15 @@ impl<S: Strategy + Send + Sync + ?Sized> ActionModel for Own<'_, S> {
     }
 }
 
+/// Its own moves in a round that the crowd played for it.
+struct Crowded<'a>(&'a dyn Crowd);
+
+impl ActionModel for Crowded<'_> {
+    fn probs(&self, before: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        self.0.action_prob_for_range(before, action, hands, out)
+    }
+}
+
 /// Moves read by [`nearest`].
 struct Nearest<'a, S: ?Sized>(&'a S);
 
@@ -993,6 +1044,9 @@ fn small_share(before: &PublicState<'_>, a: Chips, b: Chips, x: Chips) -> f64 {
 /// One solve answers for every hand, so it is looked for once.
 impl<S: Strategy + Send + Sync + ?Sized> Moves for Over<S> {
     fn moves(&self, public: &PublicState<'_>, hands: &[[Card; 2]], weights: &[f64]) -> Vec<(Action, Vec<f64>)> {
+        if let Some(crowd) = self.crowd_in(public, public.street()) {
+            return by_hand(hands, weights, &mut |hand, out| crowd.action_probs(public, hand, out));
+        }
         let plan = self.plan(public);
         by_hand(hands, weights, &mut |hand, out| {
             if !plan.as_ref().is_some_and(|plan| plan_probs(plan, public, hand, out)) {
@@ -1006,6 +1060,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Moves for Over<S> {
 impl<S: Strategy + Send + Sync + ?Sized> Strategy for Over<S> {
     fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
         self.asked[0].fetch_add(1, Relaxed);
+        if let Some(crowd) = self.crowd_in(public, public.street()) {
+            return crowd.action_probs(public, hole, out);
+        }
         if self.plan(public).is_some_and(|plan| plan_probs(&plan, public, hole, out)) {
             self.asked[1].fetch_add(1, Relaxed);
             return;
@@ -1019,6 +1076,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Strategy for Over<S> {
 
     /// One solve answers for every hand. A hand it left out is the strategy's, as in play.
     fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        if let Some(crowd) = self.crowd_in(public, public.street()) {
+            return crowd.action_prob_for_range(public, action, hands, out);
+        }
         let Some(plan) = self.plan(public) else {
             return self.base.action_prob_for_range(public, action, hands, out);
         };

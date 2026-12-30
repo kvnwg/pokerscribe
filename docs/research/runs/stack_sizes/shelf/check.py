@@ -5,13 +5,14 @@
     L=... python3 check.py read two-50|six-25 STEP [STEP ...]        only what is complete, each figure once
 
 L is book.sh's folder: BOOK.bps, k200. Steps: strangers, weak (plain files); think, think-weak (the thinking over them); fcpa6, wide-t (the attackers); menu (two-50 only: the wide menu against the small one).
-JUDGE is the arm that is judged: the book itself, or `small-50` for `two-50` (CHECK.md says when). Every step goes on after a stop. TRY=1: tiny sizes and practice cards. With STAND=file and STANDCARDS=its card groups that file takes the place of every one that isn't there."""
+JUDGE is the arm that is judged: the book itself, or `small-50` for `two-50` (CHECK.md says when). ONLY=arm plays that arm's half of think, think-weak, fcpa6 and wide-t: the other half can follow later, on the same cards. Every step goes on after a stop. TRY=1: tiny sizes and practice cards. With STAND=file and STANDCARDS=its card groups that file takes the place of every one that isn't there."""
 import glob, json, math, os, subprocess, sys, time
 
 E, HERE = os.environ.get, os.path.dirname(os.path.abspath(__file__))
 L, TRY, T = os.environ["L"], bool(E("TRY")), E("T", "4")
 READ = "read=never-all-in+near-all-in+tiny-first"
 THINK = "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01"      # our best bot's (../../exam/thinker/FROZEN_FIVE.md)
+RIVER = "streets=river&blind=0.2&known=0.01&menu=six-lean"      # the river thinker of the first two-player book's question g: with two players the full thinking can't be counted (CHECK.md)
 KINDS = {"formula": 1316672, "amateur": 1316673, "learned": 1316674}
 K200, K60S = f"{L}/k200", f"{L}/k60s"
 # The strangers' menus: sizes that our books don't have. ODD is free_check/train.sh's; THIRD bets a third, two thirds and more than the pot
@@ -26,18 +27,19 @@ BOOKS = {
         "files": {"two-50": (f"{L}/two-50.bps", K200), "half": (f"{L}/two-50-20000000.small.bps", K200), "two-100": (E("TWO100"), K200), "small-50": (f"{L}/small-50.bps", K200), "small-100": (f"{L}/small-100.bps", K200), "odd2": (f"{L}/odd2.bps", K60S), "third2": (f"{L}/third2.bps", K60S)},
         "train": {"small-50": (SMALL, K200, 1321233, 20000000, {}), "small-100": (SMALL, K200, 1321250, 20000000, {"stack_bb": 100}), "odd2": (TWO["odd2"], K60S, 1321234, 10000000, {}), "third2": (TWO["third2"], K60S, 1321235, 10000000, {})},
         "strangers": (1321238, ("odd2", "third2"), 40000, 10), "weak": (1321239, tuple(KINDS), 40000, 10),
-        "think": (1321240, ("odd2", "third2"), 160, 16), "think-weak": (1321241, tuple(KINDS), 90, 9), "attack": (1321242, {"fcpa6": 400000, "wide-t": 40000}), "menu": ((1321243, 1321244), 40000, 10)},
+        "think": (1321240, ("odd2", "third2"), 2000, 20), "think-weak": (1321241, tuple(KINDS), 1000, 10), "thinker": RIVER, "attack": (1321242, {"fcpa6": 400000, "wide-t": 40000}), "menu": ((1321243, 1321244), 40000, 10)},
     "six-25": {
         "chairs": 6, "blinds": 25, "base": E("BASE", "free50"), "arms": ("six-25", "free50", "five", "half"),
         "files": {"six-25": (f"{L}/six-25.bps", K200), "half": (f"{L}/six-25-80000000.small.bps", K200), "free50": (E("FREE50"), E("K90")), "five": (E("FIVE"), K200), "mwi25": (f"{L}/mwi25.bps", K60S), "odd25": (f"{L}/odd25.bps", K60S)},
         "train": {"mwi25": ("six-mwi", K60S, 1321236, 30000000, {"limp": "merged"}), "odd25": (ODD, K60S, 1321237, 30000000, {})},
         "strangers": (1321245, ("mwi25", "odd25"), 20000, 10), "weak": (1321246, tuple(KINDS), 8000, 8),
-        "think": (1321247, ("mwi25", "odd25"), 240, 24), "think-weak": (1321248, tuple(KINDS), 120, 12), "attack": (1321249, {"fcpa6": 100000, "wide-t": 8000})}}
+        "think": (1321247, ("mwi25", "odd25"), 240, 24), "think-weak": (1321248, tuple(KINDS), 120, 12), "thinker": THINK, "attack": (1321249, {"fcpa6": 100000, "wide-t": 8000})}}
 MAY_BE_MISSING = {"two-100": "TWO100", "five": "FIVE"}      # an arm that is only shown beside the others when it isn't the base: without its file the rows are played without it
 for _b in BOOKS.values():
     _b["arms"] = tuple(a for a in _b["arms"] if a == _b["base"] or a not in MAY_BE_MISSING or E(MAY_BE_MISSING[a]))
 PRACTICE = 1321256
 JUDGE = E("JUDGE")
+ONLY = E("ONLY")
 ROWS = f"{L}/check-rows" + ("-try" if TRY else "")
 
 
@@ -114,11 +116,11 @@ def play(book, step):
         cards, tables, n, pieces = sizes(b, step)
         for p in range(pieces):                 # both files and all tables in turn: a stop leaves pairs
             for k, t in enumerate(tables):
-                for a in (JUDGE or book, b["base"]):
-                    run(f"{ROWS}/{book}-{step}-{t}-{a}-{p:03}.jsonl", f"{bin_}/examples/forks", "--plain", name(b, a), "--arms", f"over:{THINK}@{name(b, a)}", "--seed", cards, "--table", table(t)[0], "--players", table(t)[1],
+                for a in ([ONLY] if ONLY else (JUDGE or book, b["base"])):
+                    run(f"{ROWS}/{book}-{step}-{t}-{a}-{p:03}.jsonl", f"{bin_}/examples/forks", "--plain", name(b, a), "--arms", f"over:{b['thinker']}@{name(b, a)}", "--seed", cards, "--table", table(t)[0], "--players", table(t)[1],
                         "--ways", "own,all", "--whole-from", 20 if b["chairs"] == 6 else 10, "--pairs", 300, "--hands", 5 if TRY else 100, "--first", k * 100000 + p * (n // pieces), "--count", n // pieces, "--each", "no", *seats)
     elif step in b["attack"][1]:
-        for a in (JUDGE or book, b["base"]):
+        for a in ([ONLY] if ONLY else (JUDGE or book, b["base"])):
             out = f"{ROWS}/{book}-{step}-{a}.csv"
             run(out, f"{bin_}/trainer", "lbr6", "--against", name(b, a, False), "--settings", step, "--players", b["chairs"], "--deals", (200 if step == "fcpa6" else 6) if TRY else b["attack"][1][step], "--seed", PRACTICE if TRY else b["attack"][0],
                 "--threads", T, "--tables", path(b, a)[1], "--play", name(b, a, False), "--stack-bb", b["blinds"], "--out", out + ".json", "--deal-rows", out + ".made", made=True)
@@ -219,6 +221,8 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     if JUDGE and (sys.argv[2], JUDGE) != ("two-50", "small-50"):
         sys.exit("only small-50 may be judged in two-50's place")
+    if ONLY and (sys.argv[1] != "play" or {"strangers", "weak", "menu"} & set(sys.argv[3:])):
+        sys.exit("ONLY is for playing the steps whose rows are one book's alone")
     if sys.argv[1] == "train":
         train(sys.argv[2])
     for s in sys.argv[3:]:
