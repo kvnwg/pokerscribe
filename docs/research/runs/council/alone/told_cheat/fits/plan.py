@@ -129,10 +129,11 @@ def main():
         line, out = args[args.index("--write") + 1:][:2]
         line = tuple(float(x) for x in line.split(":"))
         for at, by in alls.items():
-            scores = {k: evening(*[ways(by, k, None)] * 2, r, line, G["middle"]) for k in KINDS}
+            mine = lambda k: {w: x for w, x in by.items() if name(w)[2] == k or name(w)[1] == 0}  # the live program wears one costume all evening
+            scores = {k: evening(*[ways(mine(k), k, None)] * 2, r, line, G["middle"]) for k in KINDS}
             k = max(scores, key=lambda k: scores[k][0])
             plan = []
-            evening(*[ways(by, k, None)] * 2, r, line, G["middle"], plan)
+            evening(*[ways(mine(k), k, None)] * 2, r, line, G["middle"], plan)
             Path(f"{out}-{at}.txt").write_text("\n".join(" ".join(f"{name(w)[1]:g}" for w in x) for x in plan[::-1]) + "\n")
             print(f"{at}: costume {k}, by its own sum {scores[k][1]:+.2f}, open {scores[k][2]:.0%}")
         return
