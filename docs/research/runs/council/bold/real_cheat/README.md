@@ -1,6 +1,6 @@
 # How much can a realistic cheat take? ($0)
 
-**Status, 30 December 2026, 05:37 UTC: answered for five of ours, on the lab files.** One of ours alone is dealt on the real files ([`REAL_FILES.md`](REAL_FILES.md), ready since 04:26 UTC), and the line about a gate that climbs follows when the whole evenings are in. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
+**Status, 30 December 2026, 06:28 UTC: answered for five of ours, on the lab files, and so is the question about a gate that climbs (point 5).** One of ours alone is dealt on the real files ([`REAL_FILES.md`](REAL_FILES.md), ready since 04:26 UTC). Still being dealt here: A's own strikes, a try of `lone`, the farther file. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
 
 **Like you're five.** All our figures so far were for a cheat who has stolen our robot's whole brain. Nobody has: it is locked away. So we built a second cheat. He is just as clever and knows how our tricks work, but he has to guess our brain from his own robot, which he trained himself. We let both play the same cards. The thief takes far more in all. But from our *tricks* the second one takes as much as the thief.
 
@@ -21,13 +21,14 @@
 | `agreed` at 0.19, counted as today | +11.5 (17.4) | +13.1 (19.8) |
 | `agreed` with the new rule | +4.7 (6.8) | +7.1 (8.9) |
 | **B, `trim-rise-0.02`** | **+0.9 (2.9)** | **+1.6 (2.7)** |
-
 | A, `lent-rise-0.02`, with `agreed`'s strikes in place of its own | +1.7 (3.4) | +2.8 (3.4) |
 
 - **Most of that is the shared credit, which A and B both have, and not B's tricks.** With the whole credit of 60 B would stand at +2.4 and +4.1. So with five of ours A and B lie close together, and this table doesn't choose between them.
 - A's own strikes aren't dealt in the lab yet. It plays `agreed` with models that are fitted as it plays, so its line is a stand-in.
 - The paper leaves the climbing gate out, in the cheat's favour.
 - The three rows at the top can't be told apart for the realistic cheat.
+
+**5. A gate that climbs by 0.02 a hand doesn't hold him up.** He has to act weak for about 10 hands more, once in an evening of 300, and that costs him nothing we can measure: the blow that wins him most (`trap-all`) is itself what makes us sure that he is weak. 96.4% of his hands are open with the usual gate and 96.2% with the climbing one. What holds him is the price, not the gate. The figures are in section 2.
 
 **What this doesn't say.** These are lab files, half as unlike each other as the real one and a real stranger. Today's and B's strikes have 8 sessions, so their middles are off by 0.15 to 0.24 a hand. And it is a table with five of ours. **How our bot really sits, alone among others, decides between A and B, and that is what the real files are for:** there the credit of 60 pays for a whole evening, so neither price nor acting holds anybody back.
 
@@ -183,6 +184,24 @@ It deals the perfect cheat beside him on the same cards, goes on after a stop, a
 - But he is booked a little without wanting to (0.036 a hand), because to our book he looks like a player who errs.
 
 **And with a gate that rises** (added at 00:13 UTC on the manager's question, before any result was read): a new word, `rise=0.02`, will ask for 0.02 more certainty (the logarithm of the odds that he isn't like us) for every hand that we have seen of him. How much more must he act weak to stay open? 100 sessions of 300 hands at seed 1,320,364 with one chair that keeps notes and never acts on them: how sure it is of each kind of cheat hand by hand, so how many hands are open with the usual line (2.94) and with the rising one, and what each way of playing costs him.
+
+**Read at 06:26 UTC on 30 December** (`python read.py rise OUT`, all of it in `reading-rise.txt`). Dealt so far are 16 evenings with five of ours and 8 at each weak table, half of what the changed order says and far fewer than the 100 above. Hands that are open, and how long he must act weak:
+
+| Who, and how he plays | Table | Open, usual gate | Open, climbing by 0.02 | Hands until the usual gate opens | More hands to be past the climbing one for the whole evening |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Realistic, `trap-all` | five of ours | 96.4 ± 0.4% | 96.2 ± 0.4% | 10 | 11 ± 2 |
+| Perfect, `trap-all` | five of ours | 96.3 ± 0.6% | 96.2 ± 0.6% | 10 | 9 ± 2 |
+| Realistic, `trap6` | five of ours | 45 ± 8% | 37 ± 9% | 90 | 96 ± 25 |
+| Perfect, `trap6` | five of ours | 37 ± 9% | 29 ± 8% | 90 | 119 ± 28 |
+| Realistic, `trap-all` | one of ours, formula | 97.2 ± 0.5% | 97.0 ± 0.5% | 8 | 9 ± 3 |
+| Realistic, `trap-all` | one of ours, amateur | 97.9 ± 0.3% | 97.9 ± 0.3% | 6 | 8 ± 2 |
+| Realistic, `trap-all` | one of ours, learned | 96.3 ± 0.5% | 96.2 ± 0.5% | 11 | 6 ± 1 |
+
+- **Why so little:** the climbing gate asks for 6 more in a whole evening, and `trap-all` alone gives about 0.7 a hand. After 299 hands we are at 223 (the middle evening with five of ours), and 8.9 is asked. Twice as steep a climb (0.04) changes nothing either: 96.0%.
+- **What it costs him:** those 10 hands are hands of his best blow, so nothing. From five plain files of ours he wins +0.12 ± 0.13 a hand with it (the strikes above), so even while he only opens the gate he doesn't lose.
+- **Whom it does hold up:** somebody who plays `trap6`, the quieter way. He loses about a fifth of his open hands. But `trap-all` is there for him as well, and it wins more.
+- This is the gate alone. The account isn't in it: with five of ours it runs dry long before the evening is over, and alone it pays for a whole evening.
+- An evening in which he never gets there counts as 300 hands, so the two `trap6` figures at the right are a little too low.
 
 ## 3. On paper: his best plan for a whole session
 

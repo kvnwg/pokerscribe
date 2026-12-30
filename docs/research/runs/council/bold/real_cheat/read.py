@@ -4,7 +4,7 @@
     python read.py ratio OUT [SESSIONS [far]]     five of ours: what each wins from plain files and from open councils, what a strike is worth to each, and the ratio
     python read.py lone OUT                  the same with one of ours among weak players
     python read.py paper OUT [SESSIONS]      each cheat's best plan of a whole session, on paper: against five of ours, and against one alone where `lone` was dealt
-    python read.py rise OUT                  how many hands a gate that rises leaves open to each way of playing, and what that way costs a hand
+    python read.py rise OUT [TABLE...]       how many hands a gate that climbs leaves open to each way of playing, evening by evening, and what that way wins
 
 Big blinds a hand, ± one standard error (by session or by deal, the larger one; the ratio's by leaving one session out).
 """
@@ -125,17 +125,29 @@ def paper(out, most=99):
             print(f"  {name:24} {key[2]:9} {show(*x['worth'])} a hand (n {x['n']}), booked {show(*x['booked'])}: best plan {middle:+.1f} (up to {top:+.1f}) more than from plain files; in all about {100 * mean(flat(best)) + middle:+.1f}")
 
 
-def rise(out, step=0.02, line=math.log(19)):
-    """The chair keeps notes and never acts on them. Hand h of a session has h hands of notes behind it."""
-    for who, sub in (("ours", "ours"), ("his", "his")):
-        for f in sorted((Path(out) / "open" / sub).glob("*.csv")):
-            usual, rising, won, booked = (defaultdict(list) for _ in range(4))
-            with open(f, newline="") as file:
-                for r in csv.DictReader(file):
-                    s, h, sure = r["session"], int(r["hand"]), float(r["sure"] or "-inf")
-                    usual[s].append(sure >= line); rising[s].append(sure >= line + float(step) * h); won[s].append(float(r["won"])); booked[s].append(float(r["booked"]))
-            cell = lambda x, k=100: show(*(k * y for y in (mean(map(mean, x.values())), P.error([mean(v) for v in x.values()]))))
-            print(f"{who:5}{f.stem:20} {len(usual):3} sessions: open {cell(usual)}% of the hands, with the rise {cell(rising)}%; wins {cell(won)} bb/100, booked {cell(booked, 1)} a hand")
+def rise(out, *tables):
+    """Whole evenings (`evening`): one chair keeps notes, as A and B do, and never acts on them. Before hand h it has h hands of notes. What part of the hands is open with the usual gate, and
+    with one that climbs by 0.02 or 0.04 a hand; and in the evening's last hundred hands."""
+    line = math.log(19)
+    for table in tables or ("five", "formula", "amateur", "learned"):
+        for h, who in (("", "perfect"), ("-his", "realistic")):
+            by = defaultdict(lambda: defaultdict(list))
+            for f in sorted((Path(out) / "evening" / f"{table}{h}").glob("*/*.csv")):
+                if not (f.parent / "done").exists(): continue
+                with open(f, newline="") as file:
+                    for r in csv.DictReader(file): by[f.stem][int(r["session"])].append((int(r["hand"]), float(r["sure"] or "-inf"), float(r["won"]), float(r["booked"])))
+            for name, evenings in by.items():
+                part = lambda up, first=0: show(*(100 * x for x in P_of([mean(s >= line + up * k for k, s, *_ in v if k >= first) for v in evenings.values()]))).replace("+", "")
+                print(f"{table:8} {who:10}{name:20}{len(evenings):3} evenings: open {part(0)}%, climbing by 0.02 {part(0.02)}%, by 0.04 {part(0.04)}%; from hand 200 on {part(0, 200)}%, {part(0.02, 200)}%, {part(0.04, 200)}%; "
+                      f"wins {show(*(100 * x for x in P_of([mean(x[2] for x in v) for v in evenings.values()])))} bb/100, booked {show(*P_of([mean(x[3] for x in v) for v in evenings.values()]))} a hand")
+                # The first hand that is open with the usual gate, and the first at which he's sure enough for the climbing gate's last hand (an evening that never gets there counts as 300).
+                first = lambda bar: [next((k for k, s, *_ in v if s >= bar), 300) for v in evenings.values()]
+                usual, last = first(line), first(line + 0.02 * 299)
+                print(f"{'':39}he acts weak for {mean(usual):.0f} hands to open the usual gate, {show(*P_of([b - a for a, b in zip(usual, last)]))} more to be past the climbing one for the whole evening")
+
+
+def P_of(x):
+    return mean(x), P.error(x)
 
 
 def stat(sheet, folder, name, k):
