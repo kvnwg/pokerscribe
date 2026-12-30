@@ -6,7 +6,8 @@ Our bot learned poker at a table with six chairs. With only two people at the ta
 saw that. Today it just pays whatever the other one asks, with any cards. So we write it a second book, only for two. The book is small, because two people can do far fewer things than six, and so our
 free computer can write a very fat one in one night. Then we let it play against others and against somebody who looks for holes in it.
 
-**Status (30 December 2026, 07:45 UTC): the plan stands since 05:14 UTC, the programs are built and tested, and no counted hand is played.** The trainer knows the game (section 1).
+**Status (30 December 2026, 08:30 UTC): the training runs.** The small book first, about 25 minutes, then the wide one for 6 hours. The plan stands since 05:14 UTC and no counted hand is played. The trainer
+knows the game (section 1).
 Everything is offline: our own bots against each other.
 
 ## 1. Does the trainer know this game?
@@ -39,6 +40,16 @@ With six players `five` has 5,497 million places. With two, the same menu has 57
 
 **Which one, fixed now:** the widest of `wide`, `wide-post` and `rich` that gets at least 148 rounds for every thousand places in 6 hours at the speed measured here (`five` had 148.8), and fits into 13 GB.
 It then trains for 6 hours, not less, even if it reaches 148 earlier.
+
+**Measured on 30 December, 08:19 to 08:28 UTC** (`blueprint bench`, 4 threads, 120 seconds after a minute of warming up):
+
+| Menu | Rounds a second | In 6 hours, million | Rounds for every thousand places |
+| --- | ---: | ---: | ---: |
+| `rich` | 9,389 | 202.8 | 1,560 |
+| `wide-post` | 6,875 | 148.5 | 409 |
+| **`wide`** | **6,831** | **147.5** | **201** |
+
+**So by the rule it is `wide`:** 148 million rounds, a file kept at 74 million. The small book gets 20 million, one kept at 10 million.
 
 **And a small book first:** `five`'s own menu, about 25 minutes. It is there early, and it shows whether the wide menu pays.
 
