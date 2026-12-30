@@ -1,0 +1,82 @@
+$ python3 paper.py weak
+A less B on the real file, priced, 300 hands: formula +17.8 ± 2.2 (336 evenings; by hands 1 to 30, to 100, to 300: +1.4, +3.2, +13.2; a player is booked 0.119 blinds a hand); amateur -2.3 ± 1.9 (368 evenings; by hands 1 to 30, to 100, to 300: -0.1, -1.2, -1.1; a player is booked 0.147 blinds a hand); learned +13.9 ± 1.4 (368 evenings; by hands 1 to 30, to 100, to 300: +0.2, +2.2, +11.4; a player is booked 0.089 blinds a hand)
+the exam's: formula +15.09, amateur +0.56, learned +14.21, mean +9.95
+
+every open hand is charged, all must have booked: what comes back of 10.0, by the price a hand
+   0.06:  +4.5 ± 0.3   (formula 45%, amateur 43%, learned 44%)
+   0.19:  +2.1 ± 0.2   (formula 19%, amateur 27%, learned 23%)
+   0.50:  +1.0 ± 0.1   (formula 7%, amateur 12%, learned 12%)
+   1.00:  +0.5 ± 0.1   (formula 3%, amateur 5%, learned 7%)
+   2.00:  +0.3 ± 0.0   (formula 2%, amateur 2%, learned 4%)
+   4.00:  +0.1 ± 0.0   (formula 1%, amateur 1%, learned 1%)
+the same, one of them must: what comes back of 10.0, by the price a hand
+   0.06:  +6.1 ± 0.2   (formula 72%, amateur 71%, learned 49%)
+   0.19:  +4.0 ± 0.2   (formula 51%, amateur 58%, learned 28%)
+   0.50:  +2.3 ± 0.1   (formula 28%, amateur 37%, learned 17%)
+   1.00:  +1.3 ± 0.1   (formula 16%, amateur 22%, learned 10%)
+   2.00:  +0.7 ± 0.1   (formula 8%, amateur 12%, learned 5%)
+   4.00:  +0.3 ± 0.0   (formula 4%, amateur 6%, learned 3%)
+only who is in is charged, all must: what comes back of 10.0, by the price a hand
+   0.06:  +5.1 ± 0.3   (formula 52%, amateur 46%, learned 51%)
+   0.19:  +2.8 ± 0.2   (formula 27%, amateur 33%, learned 30%)
+   0.50:  +1.3 ± 0.1   (formula 10%, amateur 16%, learned 16%)
+   1.00:  +0.7 ± 0.1   (formula 5%, amateur 7%, learned 9%)
+   2.00:  +0.4 ± 0.0   (formula 2%, amateur 3%, learned 5%)
+   4.00:  +0.2 ± 0.0   (formula 1%, amateur 1%, learned 2%)
+the same, one must: what comes back of 10.0, by the price a hand
+   0.06:  +6.7 ± 0.2   (formula 76%, amateur 73%, learned 56%)
+   0.19:  +4.7 ± 0.2   (formula 59%, amateur 62%, learned 35%)
+   0.50:  +2.9 ± 0.2   (formula 37%, amateur 45%, learned 21%)
+   1.00:  +1.8 ± 0.1   (formula 22%, amateur 29%, learned 14%)
+   2.00:  +1.0 ± 0.1   (formula 12%, amateur 16%, learned 8%)
+   4.00:  +0.5 ± 0.0   (formula 6%, amateur 8%, learned 4%)
+only a hand with such a move (8% of them), all must: what comes back of 10.0, by the price a hand
+   0.19:  +6.6 ± 0.3   (formula 66%, amateur 56%, learned 67%)
+   1.00:  +4.7 ± 0.3   (formula 46%, amateur 44%, learned 50%)
+   2.00:  +3.4 ± 0.3   (formula 33%, amateur 36%, learned 36%)
+   5.00:  +2.0 ± 0.2   (formula 19%, amateur 22%, learned 22%)
+   8.00:  +1.5 ± 0.2   (formula 14%, amateur 17%, learned 15%)
+  10.00:  +1.2 ± 0.1   (formula 12%, amateur 15%, learned 12%)
+  20.00:  +0.5 ± 0.1   (formula 7%, amateur 8%, learned 4%)
+the same, one must: what comes back of 10.0, by the price a hand
+   0.19:  +8.1 ± 0.2   (formula 83%, amateur 78%, learned 80%)
+   1.00:  +6.4 ± 0.2   (formula 74%, amateur 69%, learned 55%)
+   2.00:  +5.5 ± 0.2   (formula 67%, amateur 65%, learned 42%)
+   5.00:  +3.9 ± 0.2   (formula 53%, amateur 55%, learned 24%)
+   8.00:  +3.1 ± 0.2   (formula 43%, amateur 48%, learned 17%)
+  10.00:  +2.6 ± 0.2   (formula 37%, amateur 44%, learned 14%)
+  20.00:  +1.5 ± 0.1   (formula 22%, amateur 30%, learned 7%)
+
+$ python3 paper.py cheats TO REAL
+the clever stranger alone with one of ours: A gives him +0.229 ± 0.031 blinds a hand more than B; his own strike is booked 0.318 ± 0.018 blinds a hand on his account
+the perfect cheat after limping, trap-all: A gives him +0.159 ± 0.020 a hand more than B; his own strike is booked 0.266 ± 0.016
+the perfect cheat after limping, trap6: A gives him +0.038 ± 0.014 a hand more than B; his own strike is booked 0.071 ± 0.006
+the wild bluffer, trap-all: A gives him +0.248 ± 0.020 a hand more than B; his own strike is booked 0.261 ± 0.016
+the wild bluffer, trap6: A gives him +0.052 ± 0.013 a hand more than B; his own strike is booked 0.072 ± 0.006
+
+What A's two habits still give him in an evening of 300 hands if they live on booked money alone (no loan), his best plan; in brackets one error more. Every open hand is charged:
+   0.06: clever stranger +21.9 (+27.9); after limping +13.3 (+15.0); wild bluffer +23.1 (+25.0)
+   0.19: clever stranger +21.4 (+27.2); after limping +12.2 (+13.7); wild bluffer +20.4 (+22.1)
+   0.50: clever stranger +19.4 (+25.1); after limping  +5.2 (+5.9); wild bluffer  +8.0 (+8.7)
+   1.00: clever stranger +14.4 (+19.2); after limping  +2.4 (+2.7); wild bluffer  +3.6 (+3.9)
+   2.00: clever stranger  +8.4 (+11.4); after limping  +1.1 (+1.2); wild bluffer  +1.7 (+1.8)
+   4.00: clever stranger  +4.4 (+5.9); after limping  +0.5 (+0.6); wild bluffer  +0.8 (+0.8)
+
+the clever stranger's own evenings against our plain file, blinds a hand: trap-all wins 2.43, booked 0.35; books_trap-all_1 wins 2.89, booked 0.76
+the same sum for him as below, every open hand charged 0.19: +21.4 (must be the figure above)
+
+Only a hand with such a move is charged, and he is there in so many of 100 hands:
+   3.0,  0.19: clever stranger +22.0 (+25.0); after limping +12.7 (+14.3); wild bluffer +22.0 (+23.8)
+   3.0,  1.00: clever stranger +21.8 (+24.7); after limping +11.3 (+12.7); wild bluffer +18.6 (+20.1)
+   3.0,  2.00: clever stranger +21.5 (+24.4); after limping  +9.8 (+11.1); wild bluffer +15.2 (+16.4)
+   3.0,  5.00: clever stranger +20.7 (+23.5); after limping  +6.8 (+7.6); wild bluffer +10.4 (+11.2)
+   3.0,  8.00: clever stranger +19.7 (+22.4); after limping  +4.8 (+5.5); wild bluffer  +7.4 (+8.0)
+   3.0, 10.00: clever stranger +18.8 (+21.4); after limping  +4.0 (+4.5); wild bluffer  +6.1 (+6.6)
+   3.0, 20.00: clever stranger +13.5 (+15.3); after limping  +1.8 (+2.0); wild bluffer  +2.7 (+3.0)
+  11.5,  0.19: clever stranger +22.0 (+25.0); after limping +12.7 (+14.3); wild bluffer +21.9 (+23.7)
+  11.5,  1.00: clever stranger +21.6 (+24.5); after limping  +9.2 (+10.4); wild bluffer +14.5 (+15.7)
+  11.5,  2.00: clever stranger +21.0 (+23.8); after limping  +6.5 (+7.3); wild bluffer  +9.9 (+10.8)
+  11.5,  5.00: clever stranger +17.7 (+20.1); after limping  +3.0 (+3.3); wild bluffer  +4.6 (+4.9)
+  11.5,  8.00: clever stranger +13.6 (+15.5); after limping  +1.8 (+2.0); wild bluffer  +2.8 (+3.0)
+  11.5, 10.00: clever stranger +11.5 (+13.0); after limping  +1.4 (+1.6); wild bluffer  +2.1 (+2.3)
+  11.5, 20.00: clever stranger  +5.9 (+6.7); after limping  +0.6 (+0.6); wild bluffer  +0.9 (+0.9)

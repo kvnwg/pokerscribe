@@ -1,9 +1,9 @@
 #!/bin/bash
 # The mends of README.md at one depth, on the deals of think.sh there. In parts of ten numbers, so that it goes on after a stop. $0.
-#   L=folder of train.sh BIN=target/release OUT=folder bash mend.sh DEPTH free|loan      50 or 200
+#   L=folder of train.sh BIN=target/release OUT=folder bash mend.sh DEPTH free|loan [strong]      50 or 200; strong: the strangers alone
 # free: the thinking over the 100-file without known=; at 200 blinds also with known= that rests where the file is lost (unless=lost). loan: the 100-file with the D-file's play before the flop, first with today's words, then without known=.
 set -uo pipefail
-D=$(cd "$(dirname "$0")" && pwd); L=${L:?}; BIN=${BIN:?}; OUT=${OUT:?}; T=${T:-4}; DEPTH=$1; WHAT=$2; . "$D/names.sh"; mkdir -p "$OUT"
+D=$(cd "$(dirname "$0")" && pwd); L=${L:?}; BIN=${BIN:?}; OUT=${OUT:?}; T=${T:-4}; DEPTH=$1; WHAT=$2; ONLY=${3:-}; . "$D/names.sh"; mkdir -p "$OUT"
 case $DEPTH in 50) S=1320755; W=1320757;; 200) S=1320756; W=1320758;; esac
 FREE=${THINK/&known=0.01/}
 case $WHAT in
@@ -17,5 +17,6 @@ part() { # table's name, table, seed, players, numbers
       --first $first --count 10 --threads "$T" --each no > "$f.part" 2> "$f.err" && mv "$f.part" "$f" && rm -f "$f.err" || echo "$(date -u +%FT%TZ) $f FAILED: $(tail -c 300 "$f.err")"
   done; }
 part strong "strong:$(plain "s$DEPTH")" $S 1316601 240
+[ "$ONLY" = strong ] && { echo "$(date -u +%FT%TZ) mended $DEPTH $WHAT among strangers" | tee -a "$OUT/steps.txt"; exit 0; }
 part formula formula $W 1316672 150; part amateur amateur $W 1316673 150; part learned learned $W 1316674 150
 echo "$(date -u +%FT%TZ) mended $DEPTH $WHAT" | tee -a "$OUT/steps.txt"

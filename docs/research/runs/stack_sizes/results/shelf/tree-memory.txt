@@ -1,0 +1,6 @@
+o100.json at 50 blinds: 2.32 billion numbers at 200 card groups; the map takes 0.26 GB, 0.26 GB while it is built
+o100.json at 100 blinds: 8.25 billion numbers at 200 card groups; the map takes 0.84 GB, 0.97 GB while it is built
+o100.json at 200 blinds: 20.29 billion numbers at 200 card groups; the map takes 2.04 GB, 2.04 GB while it is built
+one-tree-full.json at 50 blinds: 1.78 billion numbers at 200 card groups; the map takes 0.38 GB, 0.57 GB while it is built
+one-tree-full.json at 100 blinds: 5.50 billion numbers at 200 card groups; the map takes 1.34 GB, 1.95 GB while it is built
+one-tree-full.json at 200 blinds: 13.87 billion numbers at 200 card groups; the map takes 4.02 GB, 5.26 GB while it is built

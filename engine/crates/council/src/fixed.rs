@@ -59,6 +59,7 @@ pub fn spot(s: &State) -> u64 {
 }
 
 /// What a model makes of a player's moves so far.
+#[derive(Clone)]
 struct Range {
     seat: usize,
     /// Its kind and its place in the library.
@@ -69,7 +70,7 @@ struct Range {
 }
 
 /// One hand as the table sees it, read as far as it has gone, and only what is asked for.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Followed {
     boards: Boards,
     /// By seat, with the hand before each move.
@@ -84,6 +85,10 @@ pub struct Followed {
     as_strange: Vec<[(usize, AsFile); SEATS]>,
     /// By seat: whether the council was open against it at one of our decisions.
     pub open: [bool; SEATS],
+    /// The same by door ([`crate::agent::Trial::clean`]): where only that of a council which is told that it sits alone was open, and where the other one was.
+    pub found: [[bool; SEATS]; 2],
+    /// Which of the two was open at the decision asked about last.
+    pub doors: [bool; 2],
     /// Whether the council was open at the decision asked about last: it judged the moves, whatever it said then.
     pub judged: bool,
     /// Whether it was open at one of our decisions beside somebody who hasn't paid or isn't surely unlike us ([`crate::agent::Trial::guests`]).
@@ -492,6 +497,8 @@ pub struct Weighing {
     /// After the flop, a raise with a good hand (not a weak one by [`Allowed::weak`]) where the file calls: the average over the kinds decides, as without
     /// [`Weighing::agree`], still [`Weighing::margin`] off. Every other move as [`Weighing::agree`] has it.
     pub raises: bool,
+    /// The four plans count a draw as people mean it ([`crate::agent::Trial::real_draws`]).
+    pub real_draws: bool,
 }
 
 impl Weighing {
@@ -501,7 +508,7 @@ impl Weighing {
     }
 
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false }
+        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false, real_draws: false }
     }
 }
 
@@ -709,7 +716,7 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
-    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file, raises } = weighing;
+    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file, raises, real_draws } = weighing;
     let raises = raises && agree && !s.board().is_empty();
     let times = |n: usize| (n as f64 * deals).round() as usize;
     let looks = [times(FIRST), times(SECOND)];
@@ -737,7 +744,7 @@ pub fn judge_by<'a>(
         raises && all[home] == Action::Call && matches!(all[a], Action::RaiseTo(_)) && !allowed.bluff(hands[hand], place.as_ref(), all[home], all[a])
     };
     let masks: Vec<u64> = hands.iter().map(|h| mask(h)).collect();
-    let mut ours = Ours::new(&hands);
+    let mut ours = Ours::new(&hands, real_draws);
     let mut probs = lbr::ActionProbs::new();
     let mut ways: Vec<Way> = vec![];
     let folded = lost(s, us) as i32;

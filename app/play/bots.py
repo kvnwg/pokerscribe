@@ -12,8 +12,10 @@ from app.config.settings import app_data_dir
 # How our own files read a bet they don't know. `tiny-first` is the mend for tiny bets (the owner, 26 December 2026): a street's first bet
 # that is far smaller than any the file learned is no longer answered with the folds that belong to its smallest one.
 READ = "read=never-all-in+near-all-in+tiny-first"
-# The safer council, as it was frozen, with that reading (docs/research/runs/council/FROZEN_TINY_FIRST.md). A test holds the two together.
-COUNCIL = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5"
+# The braver council (the owner, 30 December 2026): it trusts longer and dares more against players who are surely weak
+# (docs/research/runs/exam/braver/FROZEN_BRAVER.md). A test holds the page, the exam it passed and this line together.
+COUNCIL = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&" \
+          "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02"
 # The mend for very big raises before the flop (the owner, 26 December 2026): answers learned beside the finished file, in a small file of their
 # own. If it lies beside the strategy file under this name, our bot plays with it once somebody raises to 1.6 times our largest size or more
 # (docs/research/runs/council/FROZEN_BIG_RAISES.md).

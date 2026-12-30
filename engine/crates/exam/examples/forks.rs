@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
-//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|bot:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
+//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]]
@@ -38,11 +38,16 @@
 //! `bot:NAME` as the table: each arm alone among five of that bot, and what it wins from them (`exam::forks::Five::Bot`). Every seat's forks count, so the two
 //! may stand on different files; the plain file is best the five's own. A council, or one with a searcher, sits there with five sets of notes.
 //!
+//! `mixed:2:formula:NAME` as the table: two of these weak players (those of the table `formula` at the same number) and three copies of that strategy; the weak ones move on
+//! by a chair from one table number to the next (`exam::forks::Five::Mixed`).
+//!
 //! `more:NAME than NAME`: two councils, each with a searcher or without, in one chair, and what the first wins more than the second (`exam::forks::Plays::Versus`): far
 //! calmer than two arms, because both judge the same hands. Its `chips` are twice what the one who played the hand won more than the file, with
 //! a minus for the second. `--rivers whole`: there a river that starts with two players is worked out over every hand of both, not fork by fork
 //! (`exam::forks::Job::rivers`). On the last card a fork is the whole pot or nothing, so this takes most of the noise away. A weak player is asked `--draws` times
 //! with each hand, and lines rarer than `--rare` are played on by the file.
+//!
+//! `ask:WORDS:NAME`: a council, one with a searcher or a file that also puts the one-blind question (`search::ask`). It keeps its notes for a table number.
 //!
 //! `apart:NAME than NAME`: the same for two that don't keep the same books, such as councils with other prices. Each plays the whole session by itself on the same
 //! cards, and each hand is judged in one chair with the notes that each has come to it with (`exam::forks::Plays::Apart`). Its `chips` are what the first wins in its
@@ -59,7 +64,7 @@ use std::time::Instant;
 use arena::{Agent, View};
 use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Rivers, Shared, Sums};
 use exam::holes::Cut2;
-use exam::minds::{Both, Noted};
+use exam::minds::{Asking, Both, Noted};
 use exam::moods::{Keeps, Moody, Sits};
 use exam::tiny::Tiny;
 use exam::tricks::Trick;
@@ -124,13 +129,13 @@ fn main() -> Result<(), String> {
     };
     let chairs = number("--chairs", 6.0)? as usize;
     let filled = |name: &str, strategy: Shared| -> Result<Shared, String> {
-        Ok(match search::chairs::chairs_of(name)?.filter(|&c| c > chairs) {
+        Ok(match search::chairs::chairs_of(name)?.filter(|made_for| made_for.chairs(chairs) > chairs) {
             Some(made_for) => Arc::new(search::chairs::Filled::new(name, strategy, made_for)),
             None => strategy,
         })
     };
     let with_ante = |name: &str| -> Result<(Shared, Chips), String> {
-        if name.starts_with(search::over::PREFIX) {
+        if name.starts_with(search::over::PREFIX) && search::shelf::under(name).is_none() {
             let (searcher, ante) = over(name)?;
             // The other names get their empty chairs filled where they are opened.
             return Ok((filled(name, searcher)?, ante));
@@ -167,20 +172,25 @@ fn main() -> Result<(), String> {
         if chairs < 6 {
             return Err(format!("{name}: a bot with a memory sits here at a full table alone (--chairs)"));
         }
+        if let Some(ask) = search::agents::ask_over(name, 0, with_ante, over) {
+            let (words, under) = ask?;
+            return Ok(Arc::new(move || Box::new(Asking::new(words, &under))));
+        }
         Ok(match search::agents::both_over(name, 0, with_ante, over) {
             Some(both) => {
                 let both = both?;
                 Arc::new(move || Box::new(Both::new(Arc::clone(&both))))
             }
             None => {
-                let council = search::agents::council_named(name, 0).ok_or(format!("{name}: a council, or both:"))??;
+                let council = search::agents::council_named(name, 0).ok_or(format!("{name}: a council, both: or ask:"))??;
                 Arc::new(move || Box::new(Noted::new(Arc::clone(&council))))
             }
         })
     };
+    let memory = |name: &str| ["council:", search::both::PREFIX, search::ask::PREFIX].iter().any(|x| name.starts_with(x));
     // A bot that says its chances for every hand, with its notes if it keeps any.
     let bot = |name: &str| -> Result<Arm, String> {
-        if name.starts_with("council:") || name.starts_with(search::both::PREFIX) {
+        if memory(name) {
             return Ok(Arm { plays: Plays::Remembers(remembering(name)?), same_before_flop: false });
         }
         let (free, name) = name.strip_prefix("free:").map_or((false, name), |x| (true, x));
@@ -211,7 +221,7 @@ fn main() -> Result<(), String> {
             arms.push(Arm { plays: Plays::Seats(open_notes(rest)?), same_before_flop: false });
             continue;
         }
-        if name.starts_with("council:") || name.starts_with(search::both::PREFIX) {
+        if memory(name) {
             if stranger {
                 arms.push(Arm { plays: Plays::Every(open(name)?), same_before_flop: false });
                 continue;
@@ -263,6 +273,11 @@ fn main() -> Result<(), String> {
         None if table == "gut" => {
             let seed = need("--players")?.parse().map_err(|_| "--players: a seed of gut's")?;
             Five::People(Arc::new(move |number| Ok((0..5).map(|seat| Agent::of("gut", Anew(gut::Gut::new(gut::tables::traits(seed, number, seat))))).collect())))
+        }
+        None if table.starts_with("mixed:") => {
+            let bad = || format!("{table}: mixed:N:KIND:NAME");
+            let [weak, kind, name] = table["mixed:".len()..].splitn(3, ':').collect::<Vec<_>>()[..] else { return Err(bad()) };
+            Five::Mixed(Kind::named(kind).ok_or_else(bad)?, weak.parse().map_err(|_| bad())?, open(name)?)
         }
         None if table.starts_with("bot:") => Five::Bot(Arc::new(bot(&table["bot:".len()..])?)),
         None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),

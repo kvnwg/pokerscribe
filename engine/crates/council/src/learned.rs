@@ -11,8 +11,8 @@ use crate::invented::LEAST;
 use crate::spot::{Did, Facts, Seen};
 
 /// Kinds of spot before the flop and after it.
-const BEFORE: usize = 62;
-const AFTER: usize = 57;
+pub const BEFORE: usize = 62;
+pub const AFTER: usize = 57;
 
 /// One type of player: its chances of each action by spot and hand.
 #[derive(Clone, Debug)]
@@ -57,6 +57,15 @@ impl Reader<'_> {
 }
 
 impl Types {
+    /// Types from rows of chances, as [`Type::row`] gives them: `row(type, cell, column)`. For programs that learn types of their own.
+    pub fn of(count: usize, row: impl Fn(usize, usize, u8) -> [f32; 4], sizes: Sizes) -> Types {
+        let of = |t: usize| {
+            let cells = (0..BEFORE + AFTER).flat_map(|cell| (0..if cell < BEFORE { STARTS } else { KINDS }).map(move |column| (cell, column as u8)));
+            Type { chances: cells.map(|(cell, column)| row(t, cell, column)).collect() }
+        };
+        Types { types: (0..count).map(of).collect(), sizes }
+    }
+
     pub fn from_bytes(bytes: &[u8]) -> Result<Types, String> {
         let mut r = Reader(bytes);
         let types = (0..r.count()?)
@@ -157,7 +166,8 @@ pub fn column(hand: [Card; 2], board: &[Card]) -> u8 {
 }
 
 impl Type {
-    fn row(&self, cell: usize, column: u8) -> &[f32; 4] {
+    /// The chances as the file has them, in the order of [`Did`].
+    pub fn row(&self, cell: usize, column: u8) -> &[f32; 4] {
         let c = column as usize;
         &self.chances[match cell.checked_sub(BEFORE) {
             None => cell * STARTS + c,
@@ -203,5 +213,33 @@ impl Type {
             2 => Action::Call,
             _ => sizes.raise(s, f, dice),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ours() -> Types {
+        Types::from_bytes(include_bytes!("../data/types-small.bin")).unwrap()
+    }
+
+    #[test]
+    fn types_come_back_from_their_rows() {
+        let ours = ours();
+        let again = Types::of(ours.types.len(), |t, cell, column| *ours.types[t].row(cell, column), ours.sizes.clone());
+        assert_eq!(again.types.len(), ours.types.len());
+        assert!(again.types.iter().zip(&ours.types).all(|(a, b)| a.chances == b.chances));
+    }
+
+    #[test]
+    fn sizes_that_were_seen_come_back_as_sizes() {
+        // Two sizes for one kind of bet, one twice as often. The other kinds never came up and stay ours.
+        let mut seen: [Vec<f32>; 6] = Default::default();
+        seen[2] = vec![1.0, 0.5, 0.5];
+        let sizes = format!("{:?}", Sizes::of(seen, &ours().sizes));
+        assert_eq!((sizes.matches("0.5,").count() >= 42, sizes.matches("1.0").count() >= 21), (true, true), "{sizes}");
+        let nothing = Sizes::of(Default::default(), &ours().sizes);
+        assert_eq!(format!("{nothing:?}"), format!("{:?}", ours().sizes));
     }
 }

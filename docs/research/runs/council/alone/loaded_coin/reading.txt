@@ -1,0 +1,54 @@
+## B with the coin less B, bb/100, priced, ± one standard error by session
+
+| `coin=0.2` less `B` | folk | formula | amateur | learned | gut | **All** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Two weak | +11.10 ± 1.97 | +7.65 ± 1.97 | +9.24 ± 2.19 | +4.82 ± 1.49 | +10.83 ± 2.33 | **+8.73 ± 0.90** |
+| Three weak | +8.54 ± 2.37 | +9.79 ± 1.97 | +9.78 ± 2.26 | +7.81 ± 1.65 | +17.21 ± 4.10 | **+10.63 ± 1.17** |
+| Five weak | -4.04 ± 4.68 | -3.33 ± 6.42 | +1.24 ± 6.63 | +10.10 ± 4.34 | +3.50 ± 10.14 | **+1.50 ± 3.02** |
+| **Two and three** | +9.82 ± 1.54 | +8.72 ± 1.39 | +9.51 ± 1.57 | +6.31 ± 1.11 | +14.02 ± 2.36 | **+9.68 ± 0.74** |
+
+Five strong ones: small +5.14 ± 0.48, second +4.12 ± 0.55, bot +2.85 ± 0.60, **all +4.04 ± 0.32**
+
+| `coin=0.1` less `B` | folk | formula | amateur | learned | gut | **All** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Two weak | +15.82 ± 2.86 | +10.17 ± 2.32 | +8.98 ± 2.27 | +7.89 ± 1.94 | +15.21 ± 2.71 | **+11.61 ± 1.09** |
+| Three weak | +9.22 ± 2.80 | +13.57 ± 2.62 | +11.52 ± 2.29 | +10.01 ± 1.94 | +17.02 ± 4.59 | **+12.27 ± 1.34** |
+| Five weak | -1.81 ± 6.18 | +1.39 ± 7.53 | +8.80 ± 6.73 | +8.61 ± 6.11 | -9.23 ± 8.28 | **+1.55 ± 3.14** |
+| **Two and three** | +12.52 ± 2.00 | +11.87 ± 1.75 | +10.25 ± 1.61 | +8.95 ± 1.37 | +16.11 ± 2.67 | **+11.94 ± 0.86** |
+
+Five strong ones: small +5.39 ± 0.52, second +3.51 ± 0.60, bot +3.16 ± 0.74, **all +4.02 ± 0.36**
+
+| `coin=0.1` less `coin=0.2` | folk | formula | amateur | learned | gut | **All** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Two weak | +4.72 ± 2.23 | +2.53 ± 2.05 | -0.26 ± 1.96 | +3.07 ± 1.49 | +4.38 ± 2.40 | **+2.89 ± 0.92** |
+| Three weak | +0.68 ± 2.17 | +3.79 ± 2.31 | +1.74 ± 1.64 | +2.20 ± 1.45 | -0.20 ± 3.20 | **+1.64 ± 1.00** |
+| Five weak | +2.22 ± 5.64 | +4.72 ± 5.49 | +7.56 ± 4.71 | -1.50 ± 3.80 | -12.73 ± 9.09 | **+0.05 ± 2.69** |
+| **Two and three** | +2.70 ± 1.56 | +3.16 ± 1.55 | +0.74 ± 1.28 | +2.64 ± 1.04 | +2.09 ± 2.00 | **+2.26 ± 0.68** |
+
+Five strong ones: small +0.25 ± 0.42, second -0.61 ± 0.55, bot +0.31 ± 0.50, **all -0.02 ± 0.28**
+
+## Beside it, deciding nothing
+
+- priced B less plain: two +3.18 ± 0.65, three +8.67 ± 1.18, five +38.44 ± 3.91, strong +0.12 ± 0.12
+- played B less plain: two +2.10 ± 1.02, three +9.21 ± 1.69, five +39.68 ± 6.01, strong -0.05 ± 0.19
+- priced coin=0.2 less plain: two +11.91 ± 1.01, three +19.30 ± 1.49, five +39.94 ± 3.31, strong +5.33 ± 0.60
+- played coin=0.2 less plain: two +12.82 ± 2.06, three +20.14 ± 2.56, five +29.22 ± 6.43, strong +5.72 ± 1.43
+- priced coin=0.2 less B: two +8.73 ± 0.90, three +10.63 ± 1.17, five +1.50 ± 3.02, strong +5.22 ± 0.61
+- played coin=0.2 less B: two +10.72 ± 1.93, three +10.93 ± 2.36, five -10.46 ± 5.62, strong +5.77 ± 1.44
+- the strong tables once more with the cards that lay there: +5.22 ± 0.61
+- by hour of the evening (hands 1 to 30, 31 to 100, 101 to 300), in bb/100 of all 300: two +1.02 ± 0.31, +1.92 ± 0.50, +5.78 ± 0.75; three +1.10 ± 0.30, +2.48 ± 0.57, +7.05 ± 0.93; five +0.17 ± 0.76, +1.84 ± 1.61, -0.51 ± 2.37; strong +0.56 ± 0.20, +0.92 ± 0.30, +3.74 ± 0.51
+- two, by street: before the flop +1.57 ± 0.32, flop +1.42 ± 0.37, turn +1.77 ± 0.50, river +3.97 ± 0.60
+- two, by change: RF +0.87 ± 0.18, RC +1.00 ± 0.17, RX +0.52 ± 0.18, RR +0.39 ± 0.22, CF +0.65 ± 0.29, CR +0.83 ± 0.30, XR +1.06 ± 0.39, FC +2.76 ± 0.55, FR +0.65 ± 0.27
+- two, by who is still in: weak +4.98 ± 0.63, strong +3.75 ± 0.65
+- three, by street: before the flop +1.85 ± 0.42, flop +2.94 ± 0.58, turn +2.23 ± 0.63, river +3.61 ± 0.69
+- three, by change: RF +1.27 ± 0.20, RC +1.06 ± 0.20, RX +0.47 ± 0.18, RR +1.05 ± 0.25, CF +1.34 ± 0.29, CR +0.40 ± 0.47, XR +2.03 ± 0.55, FC +2.97 ± 0.59, FR +0.03 ± 0.41
+- three, by who is still in: weak +7.26 ± 0.98, strong +3.36 ± 0.60
+- five, by street: before the flop +1.26 ± 1.34, flop +0.22 ± 1.80, turn +0.09 ± 1.71, river -0.08 ± 1.78
+- five, by change: RF +1.62 ± 0.83, RC +0.53 ± 0.57, RX -1.04 ± 0.70, RR -0.21 ± 0.81, CF +0.85 ± 0.69, CR +0.37 ± 1.31, XR -0.68 ± 1.93, FC +0.52 ± 1.09, FR -0.47 ± 1.26
+- strong, by street: before the flop +0.25 ± 0.06, flop +0.57 ± 0.08, turn +1.20 ± 0.12, river +2.02 ± 0.27
+- strong, by change: RF +0.59 ± 0.08, RC +0.49 ± 0.05, RX +0.45 ± 0.06, RR +0.28 ± 0.08, CF +0.56 ± 0.13, CR -0.12 ± 0.07, XR +0.40 ± 0.10, FC +1.20 ± 0.20, FR +0.17 ± 0.07
+- `B`: 1.6% of its moves aren't the file's; one decision in ms, the middle piece's median, 95% and 99%: 0.23, 2.1, 5.6; the slowest of 662,454: 51
+- `coin=0.2`: 6.5% of its moves aren't the file's; one decision in ms, the middle piece's median, 95% and 99%: 0.48, 8.0, 11.9; the slowest of 657,189: 66
+- `coin=0.1`: 8.5% of its moves aren't the file's; one decision in ms, the middle piece's median, 95% and 99%: 0.70, 8.8, 12.8; the slowest of 653,577: 92
+
+**YES: the second step comes next.**

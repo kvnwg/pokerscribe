@@ -1,0 +1,14 @@
+decisions 840466
+flops 46574
+flops of two 35192
+hands 98433
+hands, all six in one band 6708
+post: answers a short all-in with a deeper file 350
+post: answers an all-in 4915
+post: decisions 234348
+post: somebody else still in plays for another band 23507
+pre: answers a short all-in with a deeper file 3317
+pre: answers an all-in 9801
+pre: decisions 606118
+pre: somebody else still in plays for another band 259428
+the file changes in the middle 17617

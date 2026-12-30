@@ -72,16 +72,16 @@ def judge(files):
 def forks(files):
     rows = sorted(lines(files), key=lambda r: r.get("number", -1)); rows = [r for r in rows if "arms" in r]
     assert len({r["number"] for r in rows}) == len(rows)
-    h = rows[0]["hands"]; k = len(rows[0]["arms"])
+    h = rows[0]["hands"]; k = len(rows[0]["arms"]); name = ("as it is", "brake") if k == 2 else SET
     print(f"{h * len(rows)} hands, table numbers {rows[0]['number']} to {rows[-1]['number']}; odd {sum(a['odd'] for r in rows for a in r['arms'])}; {sum(a['thinking'] + a['pricing'] for r in rows for a in r['arms']) / 3600:.1f} core hours")
     way = lambda r, a, w=2: r["arms"][a]["ways"][w] / h
     for a in range(k):
         x = [way(r, a) for r in rows]; gap = mean([r["arms"][a]["chips"] / h - way(r, a) for r in rows]); m = mean(x)
         s = [mean([r["arms"][a]["streets"][t] / h for r in rows]) for t in (1, 2)]
         halves = [mean(x[i::2])[0] for i in (0, 1)]
-        print(f"{(SET if k != 2 else ["as it is", "brake"])[a]:32} {show(m)} (two errors off {m[0] - 2 * m[1]:+.2f}, on {m[0] + 2 * m[1]:+.2f}); flop {show(s[0])}, turn {show(s[1])}; halves {halves[0]:+.2f} {halves[1]:+.2f}; "
+        print(f"{name[a]:32} {show(m)} (two errors off {m[0] - 2 * m[1]:+.2f}, on {m[0] + 2 * m[1]:+.2f}); flop {show(s[0])}, turn {show(s[1])}; halves {halves[0]:+.2f} {halves[1]:+.2f}; "
               f"chips less forks {show(gap)}; {sum(r['arms'][a]['forks'] for r in rows) / len(rows) / h * 100:.1f} forks in 100 hands; {sum(r['arms'][a]['thinking'] for r in rows) / len(rows) / h:.2f} s a hand; a hand spreads {m[1] * math.sqrt(len(rows) * h) / 100:.2f} bb")
-    for a in range(1, k): print(f"  {(SET if k != 2 else ["as it is", "brake"])[a]} less as it is: {show(mean([way(r, a) - way(r, 0) for r in rows]))}")
+    for a in range(1, k): print(f"  {name[a]} less as it is: {show(mean([way(r, a) - way(r, 0) for r in rows]))}")
 
 
 {"size": size, "judge": judge, "forks": forks}[sys.argv[1]](sys.argv[2:])

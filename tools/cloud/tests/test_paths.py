@@ -98,7 +98,8 @@ def test_taken_away_in_the_last_upload_and_no_capacity_after_it(tmp_path, word):
         control.recover(ctx)
     assert fake.verbs().count("start") == 9 and not {"delete", "create"} & set(fake.verbs())
     # In the middle of the training the bucket's checkpoint is enough: a new machine may take over, as before.
-    said(ctx, stop_reason="preempted", unsent=[])
+    # (Its word is younger than its last start. A minute old, it would lie on the border of what still counts.)
+    said(ctx, ago=0, stop_reason="preempted", unsent=[])
     fake.instances[NAME]["status"] = "TERMINATED"
     assert control.decide(control.snapshot(ctx), ctx.s, failed_starts=30)[0] == "recreate"
 

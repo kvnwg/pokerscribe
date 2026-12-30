@@ -1,0 +1,14 @@
+64 sessions a table; the mean of folk, formula, amateur and learned, then each
+priced
+B, `trim`                                   +32.0 ±  2.3 | folk  +29.7 ±  5.2 | formula  +47.7 ±  4.5 | amateur  +18.8 ±  4.8 | learned  +31.9 ±  3.7 | gut  +76.0 ±  9.3
+the fifth plan on every street              +42.5 ±  2.8 | folk  +35.5 ±  6.0 | formula  +67.0 ±  6.4 | amateur  +30.4 ±  5.5 | learned  +36.9 ±  4.6 | gut +100.6 ± 10.0
+the fifth plan before the flop only         +41.2 ±  2.8 | folk  +36.7 ±  6.9 | formula  +62.7 ±  5.8 | amateur  +27.0 ±  5.0 | learned  +38.4 ±  4.4 | gut  +77.3 ± 10.2
+the fifth plan on every street, less B      +10.4 ±  2.4 | folk   +5.8 ±  4.9 | formula  +19.3 ±  5.7 | amateur  +11.6 ±  5.1 | learned   +5.1 ±  3.7 | gut  +24.6 ±  7.9
+the fifth plan before the flop only, less B   +9.2 ±  2.2 | folk   +7.0 ±  4.9 | formula  +15.0 ±  4.8 | amateur   +8.2 ±  4.6 | learned   +6.5 ±  3.1 | gut   +1.3 ±  7.5
+chips
+B, `trim`                                   +34.7 ±  3.8 | folk  +38.5 ± 10.3 | formula  +50.4 ±  6.1 | amateur  +21.3 ±  6.5 | learned  +28.3 ±  6.8 | gut  +70.3 ± 10.0
+the fifth plan on every street              +42.3 ±  4.1 | folk  +55.5 ± 10.2 | formula  +54.8 ±  7.0 | amateur  +28.1 ±  7.2 | learned  +30.8 ±  7.7 | gut  +94.0 ± 12.0
+the fifth plan before the flop only         +40.9 ±  4.0 | folk  +43.1 ±  9.9 | formula  +66.3 ±  6.9 | amateur  +25.3 ±  7.3 | learned  +29.0 ±  7.5 | gut  +84.5 ± 11.3
+the fifth plan on every street, less B       +7.6 ±  3.4 | folk  +16.9 ±  6.7 | formula   +4.4 ±  7.4 | amateur   +6.8 ±  6.6 | learned   +2.4 ±  6.8 | gut  +23.7 ± 10.9
+the fifth plan before the flop only, less B   +6.2 ±  3.3 | folk   +4.5 ±  7.6 | formula  +15.9 ±  6.1 | amateur   +3.9 ±  6.7 | learned   +0.6 ±  5.8 | gut  +14.2 ±  8.3
+the rule: +10.4 ± 2.4, 4.3 errors; behind by more than one error at: nowhere; GOES ON
