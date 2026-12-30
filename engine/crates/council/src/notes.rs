@@ -55,6 +55,8 @@ pub struct Notes {
     pub past: Past,
     /// How surprised each kind was by the player, if a trial asks for it ([`crate::surprise`]).
     pub(crate) surprises: Option<Box<Surprises>>,
+    /// Nobody sits there ([`Notes::on_nobody`]). Not in [`Notes::line`]: nobody writes down what is known of an empty chair.
+    pub(crate) nobody: bool,
 }
 
 impl Notes {
@@ -70,7 +72,14 @@ impl Notes {
             hands: 0,
             past: Past::default(),
             surprises: None,
+            nobody: false,
         }
+    }
+
+    /// What is known of an empty chair ([`arena::View::is_empty_chair`]). It is not the same as knowing nothing: a player we know nothing of may be one of us,
+    /// who shares what the others give, and a hand in which such a player still is waits for the notes. An empty chair is neither.
+    pub fn on_nobody(library: &[Vec<Model>]) -> Notes {
+        Notes { nobody: true, ..Notes::new(library) }
     }
 
     /// With `credit` big blinds in the account.
