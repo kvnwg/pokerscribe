@@ -9,6 +9,11 @@ from math import sqrt
 FORMS = ["a: blind=0.05", "b: leaning=river", "c: both", "d: known=0", "e1: blind=0, known=0", "s4: step=4", "s16: step=16", "s4a: step=4, blind=0.05"]
 
 
+def all_in(x, i):
+    m = x["moves"][i]
+    return m[0] == "r" and x["behind"] * 100 <= float(m[1:]) + 0.01
+
+
 def errors(by_hand, hands):
     m = sum(by_hand.values()) / hands
     return 100 * m, 100 * sqrt(max(sum(x * x for x in by_hand.values()) / hands - m * m, 0) / hands)
@@ -37,6 +42,12 @@ def read(path, whole):
                 mix = list(x["b"])
                 mix[f], mix[c] = (0.0, mix[f] + mix[c]) if w[c] > w[f] else (mix[f] + mix[c], 0.0)
                 got["e3: fold or call by our file's idea"] = worth(mix) - now
+            # e4: e2, but all in only where today's thinker goes all in too. e5: the move that both files' ideas put ahead of today's, by the smaller of the two leads.
+            aims = [i for i in range(len(x["moves"])) if x["v"][i] is not None]
+            lead = [[a[i] - sum(p * y for p, y in zip(x["b"], a)) for i in range(len(a))] if a else None for a in x["w"]]
+            for name, of, ones in (("e4: e2 without its all-ins", lead[-1:], [i for i in aims if not all_in(x, i) or x["b"][i] >= 0.01]), ("e5: both files' ideas", lead, aims)):
+                best = max(ones, key=lambda i: min(a[i] for a in of)) if all(of) and ones else None
+                got[name] = v[best] - now if best is not None and min(a[best] for a in of) > 0 else 0.0
         old = whole.get((x["hand"], x["line"]))
         if old:
             got["the whole bot of today"] = worth([old.get(m, 0.0) for m in x["moves"]]) - now

@@ -116,9 +116,12 @@ The manager's question. At the same river decisions in pots of two, on the same 
 | e3 | fold or call by our file's idea of who bets like that; raises stay as today's | |
 | s4, s16 | the soft form of e2, "A. Step" of `../anchored/`: `blind=0.2&step=4`, `&step=16` | at the outside bot +2.39 ± 0.35 and +1.29 ± 0.19 over the file, where the search of that day won +0.83 and `leaning=river` +1.94; **loses 4.94 and 0.99 at amateurs** |
 | s4a | `blind=0.05&step=4` | |
+| *added at 23:06, after the map of B's table, before any fresh river hand of B's table was read:* | | |
+| e4 | e2, but all in only where today's thinker goes all in as well | at B's table our file's idea loses, and by its all-ins |
+| e5 | the move that two files' ideas (ours and the other stranger's) both put ahead of today's, by the smaller of the two leads | |
 
 - **Two sets of hands.** First the river decisions of `two-a` and `two-b` once more (the hands where e2's +6.7 was found, so that figure is flattered). Then fresh hands, `river-a` and `river-b`, where the file plays up to the river: no thinking there, so many more hands. **What counts is the fresh set**, A and B the same; the first set stands beside it.
-- **How it is read:** each form's moves against today's, split into facing a bet and nothing to call. Errors by hand. Eleven forms are compared, so the best of them looks a little better than it is; "ahead" is 2.5 errors at the two tables together, and no loss of more than one error at either.
+- **How it is read:** each form's moves against today's, split into facing a bet and nothing to call. Errors by hand. Thirteen forms are compared, so the best of them looks a little better than it is; "ahead" is 2.5 errors at the two tables together, and no loss of more than one error at either.
 - All forms think on the river only (`streets=river`), so that they differ in one word. The whole bot, which has also thought on the flop and the turn, answers a little differently on the river; on the first set it stands beside them.
 - **What it can't say:** nothing about weak tables, where a, b lost before; nothing about somebody who answers us (e2 would be easy to read: it never mixes); and it is a coarse lab file.
 

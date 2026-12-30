@@ -3,7 +3,7 @@
 //! be by their own strategy, every move of the file's menu is played out on the same draws, and the move is picked on other draws than those that pay for it.
 //!
 //! ```text
-//! strong_map --file NAME --others NAME --helpers 'NAME[;NAME...]' --part before|two|many --seed N [--first 0] [--hands 1000] [--threads 4]
+//! strong_map --file NAME --others NAME --helpers 'NAME[;NAME...]' --part before|two|many|played --seed N [--first 0] [--hands 1000] [--threads 4]
 //!      [--draws 4000]          before the flop the most play-outs a move for a spot of --often (more by the root of how often it comes, up to 16 times), after it as many as this
 //!      [--often 100]           before the flop: a spot that came up more rarely is taken by chance and counts for this often
 //!      [--bot NAME]            after the flop: plays seat 0, and the map also says what is left by its moves; the file plays on in the play-outs
@@ -20,6 +20,7 @@
 //! - `before`: `--hands` hands are played before the flop without any play-outs, and every spot (all moves so far, and the two cards but for their suits) is counted. Then
 //!   each spot is judged once, with play-outs that stop early where the answer is plain. `k` is how often it counts, `came` how often it came.
 //! - `two`, `many`: every decision after the flop on a street that began with two players in, or with more, is judged where it comes up.
+//! - `played`: nothing is judged, the file plays the same hands to the end, a line for each: where its first move before the flop was and what it won (`check.py`).
 //!
 //! A JSON line for each: the spot, every move with the file's chance of it (`p`, and the bot's `b`), what it is worth in big blinds (`v`, on the draws that pay), the
 //! moves picked by the others' own draws (`x`) and by each helper's (`y`), and in `file` what these win more than the file's mix (`own`, `cross`, with their errors) and how far each was
@@ -428,7 +429,25 @@ fn main() -> Result<(), String> {
                 count_won(&state);
             });
         }),
-        _ => return Err("--part before, two or many".into()),
+        // The same hands simply played to the end by the file, as a check of the figures above.
+        "played" => pool.install(|| {
+            (first..first + count).into_par_iter().for_each(|hand| {
+                let ((mut state, mut rng), mut probs) = (start(hand), ActionProbs::new());
+                let mut spot = Value::Null;
+                while let Some(seat) = state.current_player() {
+                    if seat == HERO && state.street() == Street::Preflop && spot.is_null() {
+                        spot = json!(state.history().iter().map(|m| name(m.action)).collect::<Vec<_>>().join(" "));
+                    }
+                    let action = plays(if seat == HERO { &map.file } else { &map.others.plays }, &state, seat, &mut rng, &mut probs);
+                    state.apply(action).expect("a move");
+                }
+                count_won(&state);
+                let [a, b] = state.hole_cards(HERO);
+                println!("{}", json!({"hand": hand, "at": (HERO + PLAYERS - state.button()) % PLAYERS, "line": spot, "cards": [a.max(b) / 4, a.min(b) / 4, u8::from(a % 4 == b % 4)],
+                    "won": state.payouts(&EvalRanker).expect("over")[HERO] as f64 / 100.0}));
+            });
+        }),
+        _ => return Err("--part before, two, many or played".into()),
     }
     let won = won.into_inner().expect("no thread has died");
     println!("{}", json!({"done": true, "part": part, "first": first, "hands": count, "seconds": begun.elapsed().as_secs_f64(), "won": won.0, "squares": won.1}));
