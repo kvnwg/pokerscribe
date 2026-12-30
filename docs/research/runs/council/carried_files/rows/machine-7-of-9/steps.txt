@@ -8,3 +8,5 @@
 2026-12-30T12:03:41Z files here: five patch second small big; cards: k200 k10 k200-second
 2026-12-30T12:04:10Z plays counted-folk.schoolA+schoolB+schoolD+schoolE+schoolF.csv
 2026-12-30T12:06:33Z counted-folk.schoolA+schoolB+schoolD+schoolE+schoolF.csv is there
+2026-12-30T12:06:42Z plays counted-copies.schoolA+schoolB+schoolD+schoolE+schoolF.csv
+2026-12-30T12:08:21Z counted-copies.schoolA+schoolB+schoolD+schoolE+schoolF.csv is there
