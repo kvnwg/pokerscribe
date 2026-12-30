@@ -1,6 +1,4 @@
-"""DRAFT, not launched and not on main (../PLAN.md). Its place will be tools/full_size/stack_job.py.
-
-tools/full_size's job for a file that practised at another stack than 100 big blinds, run by tools/cloud (``TRAINER_PYTHON_MODULE``) or by hand::
+"""tools/full_size's job for a file that practised at another stack than 100 big blinds, run by tools/cloud (``TRAINER_PYTHON_MODULE``) or by hand::
 
     python3 -m tools.full_size.stack_job --config F --checkpoint-dir D [--resume]
 

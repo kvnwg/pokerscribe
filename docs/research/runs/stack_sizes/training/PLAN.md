@@ -52,9 +52,10 @@ Our bot has a book. All the stories in it are about players with 100 chips. At r
 | --- | --- |
 | `stack-50.json`, `stack-200.json` | The plans as the machine will read them |
 | `cloud-stack-50-1.env.example`, `cloud-stack-200-1.env.example` | The settings, without names |
-| `draft/stack_tree.py`, `draft/stack_job.py` | The two programs, still drafts. They move to `tools/full_size/` in the pull request that closes the kit |
-| `draft/test_stack_tree.py`, `draft/fake_stack.py` | 25 tests, all pass here: only the stack and what hangs on it differs from `five`'s plan; time, cap, disk and memory fit; the whole run and its stops. To run them, copy the drafts to `tools/full_size/` and the last two to its `tests/` |
-| `draft/rehearse.py` | The dry run. **Not run yet** |
+| `tools/full_size/stack_tree.py`, `stack_job.py` | The two programs, there since the fresh reading (`REVIEW.md`) |
+| `prepare.py`, `LAUNCH.md` | The launch's steps on the owner's Mac |
+| `tools/full_size/tests/test_stack_tree.py`, `fake_stack.py` | The tests: only the stack and what hangs on it differs from `five`'s plan; time, cap, disk and memory fit; the whole run and its stops; the launch's steps |
+| `dry_run/rehearse.py` | The dry run. What came out: `REVIEW.md` |
 | `price.py`, `counts/`, `depths/` | The sums, the counts of places and speeds, the recorded depths |
 
 **The kit that trained `five` can't be used as it is.** After its first file it plays matches with `table-match`, and that refuses two files with different stacks (`engine/crates/blueprint/src/table_match.rs:353`). The run would have failed on paid time, after about half an hour. No engine code has to change: `trainer exam play --stacks` can do it, and it is on main. So the new job does this:

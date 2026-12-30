@@ -1,5 +1,5 @@
-"""DRAFT, not launched and not on main (../PLAN.md). Its place will be tools/full_size/stack_tree.py. Writes the config of a full-size training of `five`'s tree at
-another stack than 100 big blinds::
+"""Writes the config of a full-size training of `five`'s tree at
+another stack than 100 big blinds (docs/research/runs/stack_sizes/training/PLAN.md; launched only after its free check and the owner's yes)::
 
     python3 -m tools.full_size.stack_tree 50 OUT              # the plan, committed
     python3 -m tools.full_size.stack_tree 50 OUT --launch     # with this checkout's commit and the digests of the code
@@ -24,12 +24,12 @@ from tools.full_size import stack_job as S
 
 M = 1000000
 ABOUT = ("`five`'s tree trained with {} big blinds: docs/research/runs/stack_sizes/training/PLAN.md. Written by tools/full_size/stack_tree.py; never changed once launched.")
-# Before the flop, on the flop, turn and river: how many bets, calls and folds have a number for each card group there. ../counts/counts.txt; at 100 it gives `five`'s own.
+# Before the flop, on the flop, turn and river: how many bets, calls and folds have a number for each card group there. docs/research/runs/stack_sizes/training/counts/counts.txt; at 100 it gives `five`'s own.
 ACTIONS = {50: (773211, 359536, 2122680, 5785248), 100: O.ACTIONS["five"], 150: (2432643, 915807, 9677128, 35794402), 200: (2809959, 1123131, 13325807, 52505160)}
 CHAIR, WEAK = {"sessions": 100000, "least": 0}, {"tables": list(S.S.KINDS), "sessions": 100000, "seed": 1316696}      # 300 hands a session
 # ``at``: the rounds of the three files. ``linear``: the discounts, for the same share of the training as `five`'s. ``slowest``: rounds a second with the saves,
 # and without them in the first stretch. ``read_after``: seconds of training after which the speed is read, well before the first file.
-# The rest are the settings file's. ../price.py reckons with these very lines.
+# The rest are the settings file's. price.py in that folder reckons with these very lines.
 AT = {
     50: {"at": [102.25, 204.5, 408.75], "linear": [3.25, 130], "scale": None, "read_after": 360, "slowest": 90000, "slowest_start": 100000, "end_by": 105, "every": 15.0,
          "reserve": 40, "match": (4, 4.7), "cap": 4.00, "seeds": (1320781, 1320782),

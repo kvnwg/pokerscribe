@@ -1,4 +1,4 @@
-"""DRAFT, never run yet (../PLAN.md, part 1, "The dry run"). Its place will be ../dry_run/. The dry run of the training at another stack, against a small file of `five`'s tree that
+"""The dry run of the training at another stack, against a small file of `five`'s tree that
 practised with 100 blinds (tools/full_size/rehearsal.py says what it does)::
 
     python3 docs/research/runs/stack_sizes/training/dry_run/rehearse.py --root DIR --tables K5 [--stack 50] [--groups 5] [--at 80000,160000,282000]

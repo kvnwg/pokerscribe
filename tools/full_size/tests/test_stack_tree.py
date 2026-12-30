@@ -1,5 +1,6 @@
-"""DRAFT, beside stack_job.py; its place will be tools/full_size/tests/. The kit that trains `five`'s tree at 50 and at 200 big blinds: what differs from `five`'s own training
+"""The kit that trains `five`'s tree at 50 and at 200 big blinds: what differs from `five`'s own training
 and nothing else, that time, cap and disk fit together, the whole run and its stops on a stand-in program."""
+import importlib.util
 import json
 import os
 
@@ -109,6 +110,50 @@ def test_time_cap_and_disk_fit_together(stack):
     assert (ck + file) / 0.075 <= float(s.values["FINAL_UPLOAD_SECONDS"]) <= 60 * float(s.values["BUDGET_MARGIN_MINUTES"])
     assert ck / 0.075 / 60 < t["trainer"]["every_minutes"]
     assert 1.15 * ck * 1000 / float(s.values["DISK_THROUGHPUT_MBPS"]) < 100        # a Spot stop gives 120 seconds
+
+
+# --- the launch's steps --------------------------------------------------------------------------
+
+def steps():
+    spec = importlib.util.spec_from_file_location("stack_prepare", os.path.join(FOLDER, "prepare.py"))
+    P = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(P)
+    return P
+
+
+@pytest.fixture
+def conf(tmp_path):
+    (tmp_path / "conf").mkdir()
+    (tmp_path / "conf" / "cloud-fast64.env").write_text("PROJECT=p\nBUCKET=b\nSERVICE_ACCOUNT=a\nBUDGET_USD=99\n")
+    return str(tmp_path / "conf")
+
+
+def test_the_settings_need_a_yes_and_a_price_that_fits_under_the_cap(conf):
+    P = steps()
+    assert P.settings("1.45", "", conf).startswith("NOTHING WRITTEN") and P.settings("1.51", "a page", conf).startswith("NO LAUNCH") and os.listdir(conf) == ["cloud-fast64.env"]
+    assert P.settings("1.48", "a page", conf) == "ready: `five`'s tree with 50 blinds, 408.75 million rounds, cap $4.00, from a page"
+    s = cloud.load(os.path.join(conf, "cloud-stack-50-1.env"), environ={}, require_file=True)
+    assert (s.values["PROJECT"], float(s.values["BUDGET_USD"]), float(s.values["SPOT_PRICE_PER_HOUR"])) == ("p", 4.0, 1.48)
+    with open(s.values["TRAINER_CONFIG"]) as f:
+        cfg = json.load(f)
+    assert MC.same_plan(cfg, MC.plan(50)) and cfg["build"]
+    # At the dearest machine that the step takes, the training's last minute, its own time after it and the machine's margin still fit under the cap.
+    minutes = 60 * 4.0 / (P.DEAREST + s.price_per_hour - 1.48)
+    assert cfg["training"]["end_by"] + J.AFTER / 60 + float(s.values["BUDGET_MARGIN_MINUTES"]) <= minutes
+    assert "already exists" in P.settings("1.48", "a page", conf)
+
+
+@pytest.mark.parametrize("chair, seen, words", [
+    ("plain=0,p1=9,p2=9,p3=9", True, ["over `five`; at `formula`", "DONE. The file: stack-50-408750000.bps", "NO SMALL FORM", "`five` never practised at 50 blinds"]),
+    ("plain=0,p1=9,p2=9,p3=9", False, ["TRAINED, BUT NOT DONE: stack-50-102250000.bps"]),
+    ("plain=0,p1=0,p2=9,p3=9", True, ["STOPPED EARLY at p1: among five of `five` it reads", "something is broken"])])
+def test_the_result_says_what_the_training_wrote(tmp_path, conf, monkeypatch, chair, seen, words):
+    P, m = steps(), Machine(str(tmp_path))
+    assert m.run(FAKE_CHAIR=chair).returncode == 0 and P.settings("1.45", "a page", conf).startswith("ready")
+    monkeypatch.setattr(P.STEPS, "holds", lambda *a: seen)
+    said = P.result(m.dir, conf)
+    assert not [w for w in words if w not in said], said
+    assert "big-tree" not in said and ("DONE. The" in said) == (words[0].startswith("over"))
 
 
 # --- the run -----------------------------------------------------------------------------------

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DRAFT, beside stack_job.py; its place will be tools/full_size/tests/. Stand-in for the ``trainer`` that stack_job.py runs: tools/full_size/tests/fake_tools.py, which knows this
+"""Stand-in for the ``trainer`` that stack_job.py runs: tools/full_size/tests/fake_tools.py, which knows this
 kit's files, and plays the exam's tables with ``--stacks`` and says so. FAKE_CHAIR ``plain=1,p1=5``: what each file wins in the
 chair among five of `five`. FAKE_DEAF: the program doesn't know ``--stacks`` and plays with 100 blinds."""
 import json
