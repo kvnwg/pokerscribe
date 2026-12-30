@@ -4,7 +4,7 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left. And we built it a shelf: one book for each size of stack, and one notebook about the other players for all of them.
 
-**Status (30 December, 06:39 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. The first one tried, a word less in the thinking (`free`), costs nothing and takes nothing off the price among strangers; it wins 1.5 at the weak tables. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.** **The whole bot can now take several files, one for each depth and number of players, with one set of notes over all of them; in 1,000 hands of the proof no move, no chance and no note differed from the plain files' ("One set of notes, many books").**
+**Status (30 December, 06:58 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. None of the three cheap ones passes. The best, the play before the flop lent by a small file that practised at 50 (`loan`), takes 1.6 ± 0.7 off the 3.6, which is 2.3 of its errors where 2.5 were asked; a word less in the thinking (`free`) takes nothing off. So what closes the hole is a whole book for the depth. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.** **The whole bot can now take several files, one for each depth and number of players, with one set of notes over all of them; in 1,000 hands of the proof no move, no chance and no note differed from the plain files' ("One set of notes, many books").**
 
 ## How big is the hole? (steps 2 and 3)
 
@@ -58,7 +58,7 @@ At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so
 
 **The rule.** A mend works in the lab if it takes at least 2.5 of its errors off today's price among strangers and doesn't add 2 errors at the weak tables. What is left of the price is reported beside it. The same words are then tried at 200 blinds.
 
-**What they bring at 50 blinds** (`results/mend-50.txt`; `free` complete at 04:12 UTC, read once; `loan` and `both` are being counted):
+**What they bring at 50 blinds** (`results/mend-50.txt`; `free` complete at 04:12 UTC, `loan` and `both` at 06:55, each read once):
 
 | Mend | Table | It wins more than today's thinking | What it leaves of the price |
 | --- | --- | ---: | ---: |
@@ -67,6 +67,17 @@ At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so
 | **`free`** | five strangers | **-0.04 ± 0.68** | +3.62 ± 0.93 |
 | | the weak tables | **+1.49 ± 0.49** | -0.53 ± 0.72 |
 | | `formula` / `amateur` / `learned` | +2.29 ± 0.91 / -0.75 ± 0.90 / +2.93 ± 0.75 | -3.98 ± 1.23 / +1.93 ± 1.28 / +0.45 ± 1.21 |
+| **`loan`** | five strangers | **+1.64 ± 0.71** | +1.94 ± 0.78 |
+| | the weak tables | **+0.50 ± 0.54** | +0.45 ± 0.61 |
+| | `formula` / `amateur` / `learned` | -1.26 ± 1.00 / +0.74 ± 0.92 / +2.02 ± 0.91 | -0.43 ± 0.99 / +0.44 ± 1.19 / +1.36 ± 0.97 |
+| **`both`** | five strangers | **+0.50 ± 0.74** | +3.08 ± 0.77 |
+| | the weak tables | **+2.02 ± 0.65** | -1.06 ± 0.68 |
+| | `formula` / `amateur` / `learned` | +1.71 ± 1.31 / -0.02 ± 1.03 / +4.37 ± 1.04 | -3.40 ± 1.19 / +1.20 ± 1.23 / -0.99 ± 1.10 |
+
+- **By the rule none of the three is a mend.** `loan` comes closest: 2.3 of its errors off the price among strangers, and 2.5 were asked. It isn't called one, and the bar isn't moved.
+- **What `loan` takes off, 1.64, is what the play before the flop cost without the thinking (1.59).** So the two figures agree, and what is left (1.94 ± 0.78) is the play after the flop, which the thinking alone doesn't put right.
+- **`both` doesn't add up among strangers:** `free` on top of `loan` takes 1.14 ± 0.58 away again. Two errors, one comparison of several: it may be luck, but it is no reason to try `free` further for this hole. At the weak tables the two do add up (1.49 and 0.50 against 2.02).
+- **What is left as the answer is the whole book for a depth,** which closes the lab's price by definition, and which the shelf now lets the bot use.
 
 - **By the rule `free` is no mend: among strangers it takes nothing off the price.** My idea above, that `known=0.01` holds the thinking down away from 100 blinds, doesn't show there. A gain of up to about 1.3 would still fit the figure, a gain of 3.6 wouldn't.
 - **At the weak tables it wins 1.5 more,** three errors from nothing. That may have nothing to do with the depth: nobody has counted here what the word costs at the same tables with 100 blinds. It is a hint for the thinking's words in general, not a mend for this hole.
