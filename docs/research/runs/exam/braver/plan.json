@@ -6,10 +6,11 @@
  "brings": ["docs/research/runs/exam/braver/braver.py", "docs/research/runs/exam/braver/settings.json", "docs/research/runs/exam/thinker/kit/kit.py", "docs/research/runs/exam/thinker/kit/small_forms.json", "docs/research/runs/exam/thinker/rented/play.py"],
  "may name judging seeds": {"seeds": [1316738, 1316739], "why": "This job is the exam, and it plays them: the two rooms of weak players that are registered for it (docs/research/seeds.json, braver-exam), with the deals from 1,320,481. No other job may"},
  "must hold": "docs/research/runs/exam/braver/braver.py closed",
- "files": ["five-small", "five-mend", "big-tree-small", "stranger", "second", "b"],
+ "files": ["five-small", "five-mend", "big-tree-small", "stranger", "second-small", "b"],
  "its own files": {
   "five-small": {"run": "one-tree-1", "file": "small-one-tree-817750000.bps", "bytes": 749941327, "sha256": "8853ca444a6bdbfa706f3cd0fdb15a483031cd77f7fab29582faca110f606c1d", "cards": "k200"},
-  "five-mend": {"run": "one-tree-1", "file": "big-1320003.patch", "bytes": 18115954, "sha256": "53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b", "cards": "k200"}
+  "five-mend": {"run": "one-tree-1", "file": "big-1320003.patch", "bytes": 18115954, "sha256": "53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b", "cards": "k200"},
+  "second-small": {"run": "stranger2", "file": "small-second.bps", "bytes": 416376195, "sha256": "1bfd3fde9bfd7a19dee45108dd55ed88c937592451fd31b64b78959054edcb64", "cards": "second"}
  },
  "env": {"MADE_FROM": "{made from}", "ENGINE": "2f2a57ff2c512899608fbac59fa9b2118aed721b", "NAMES": "{names}", "EACH": "4", "MINUTES": "15"},
  "keep": ["rows/*.tar.xz", "steps.txt", "times.txt"],
@@ -17,10 +18,10 @@
  "steps": [
   {"name": "build", "about": "The engine's programs, as the kit builds them", "run": "build", "files": [], "expects": 3, "limit": 15, "each machine": true, "if it fails": "stops the job"},
   {"name": "play", "about": "Every part. First what a free machine could hardly play afterwards, because it needs a file that few have, last what decides nothing", "run": "play second-1 second-2 alone-second-1 alone-second-2 small-1 small-2 alone-small-1 alone-small-2 bot-1 bot-2 alone-bot-1 alone-bot-2 big-tree-1 big-tree-2 alone-big-tree-1 alone-big-tree-2 check-direct fcpa6 wide-t check-bad:10 check-strong:10 check-weak:10 formula-1 formula-2 learned-1 learned-2 amateur-1 amateur-2 again-big-tree-1:10 again-formula-1:10 tiny:10 fcpa6-long:10", "env": {"BOT": "{file:b}", "BOT_CARDS": "{cards:b}"}, "expects": 144, "limit": 160, "starts with": 15, "if it fails": "goes on"},
-  {"name": "rest", "about": "Only if the step before failed, for example because the outside bot's file didn't come: everything that is missing and doesn't need that file", "run": "play second-1 second-2 alone-second-1 alone-second-2 small-1 small-2 alone-small-1 alone-small-2 bot-1 bot-2 alone-bot-1 alone-bot-2 big-tree-1 big-tree-2 alone-big-tree-1 alone-big-tree-2 check-direct fcpa6 wide-t check-bad:10 check-strong:10 check-weak:10 formula-1 formula-2 learned-1 learned-2 amateur-1 amateur-2 again-big-tree-1:10 again-formula-1:10 tiny:10 fcpa6-long:10", "env": {"WITHOUT": "bot"}, "files": ["five-small", "five-mend", "big-tree-small", "stranger", "second"], "expects": 1, "limit": 160, "if it fails": "goes on"}
+  {"name": "rest", "about": "Only if the step before failed, for example because the outside bot's file didn't come: everything that is missing and doesn't need that file", "run": "play second-1 second-2 alone-second-1 alone-second-2 small-1 small-2 alone-small-1 alone-small-2 bot-1 bot-2 alone-bot-1 alone-bot-2 big-tree-1 big-tree-2 alone-big-tree-1 alone-big-tree-2 check-direct fcpa6 wide-t check-bad:10 check-strong:10 check-weak:10 formula-1 formula-2 learned-1 learned-2 amateur-1 amateur-2 again-big-tree-1:10 again-formula-1:10 tiny:10 fcpa6-long:10", "env": {"WITHOUT": "bot"}, "files": ["five-small", "five-mend", "big-tree-small", "stranger", "second-small"], "expects": 1, "limit": 160, "if it fails": "goes on"}
  ],
  "here": {
-  "files": {"five-small": ["~/braver-lab/B.bps", "~/braver-lab/k10"], "five-mend": ["~/braver-lab/mend.patch", "~/braver-lab/k10"], "big-tree-small": ["~/braver-lab/B.bps", "~/braver-lab/k10"], "stranger": ["~/braver-lab/S.bps", "~/braver-lab/k10s"], "second": ["~/braver-lab/S.bps", "~/braver-lab/k10s"], "b": ["~/braver-lab/S.bps", "~/braver-lab/k10s"]},
+  "files": {"five-small": ["~/braver-lab/B.bps", "~/braver-lab/k10"], "five-mend": ["~/braver-lab/mend.patch", "~/braver-lab/k10"], "big-tree-small": ["~/braver-lab/B.bps", "~/braver-lab/k10"], "stranger": ["~/braver-lab/S.bps", "~/braver-lab/k10s"], "second-small": ["~/braver-lab/S.bps", "~/braver-lab/k10s"], "b": ["~/braver-lab/S.bps", "~/braver-lab/k10s"]},
   "env": {"PRACTICE": "1", "SMALL": "2", "EACH": "2", "LAB": "1", "WORDS_B": ""},
   "slower": 3
  }

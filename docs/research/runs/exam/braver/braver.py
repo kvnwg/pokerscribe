@@ -10,6 +10,7 @@
     braver.py free PART ..              # on a free machine (braver.sh builds the engine first): plays them and packs the rows unread into rows/
     braver.py machines 18               # what each of 18 free machines with 4 cores plays, its hours and the files that it needs
     braver.py start 18 [COMMIT]         # the one text that starts all of them (START.md, filled in). free.sh does the rest: machine 3/18, then second 3/18, its neighbour's from the end
+    braver.py files 3/18                # are machine 3's files the exam's own, to the byte? A second form is refused, before anything starts (free.sh asks it)
     braver.py collect BRANCH ..         # the rows of all machines' branches into rows/, unread, and what is still missing
     braver.py build | play PART[:MINUTES] .. | closed | times | look | missing FROM | gather FROM TO      # as ../thinker/rented/play.py says, on a rented machine and on a free one
 
@@ -41,9 +42,8 @@ def program(name, *path):
 
 
 K, P = program("braver_kit", "kit", "kit.py"), program("braver_play", "rented", "play.py")
-SMALL_FORMS = os.path.join(K.HERE, "small_forms.json")
 K.HERE = HERE           # its settings and its rows are this folder's
-P.CALLED = {"five": "five-small", "big-tree": "big-tree-small", "small": "stranger", "second": "second"}
+P.CALLED = {"five": "five-small", "big-tree": "big-tree-small", "small": "stranger", "second": "second-small"}
 MEND = "five-mend"
 TODAY = "pays=0.06&credit=7.5"
 STREETS = ("before the flop", "flop", "turn", "river")
@@ -126,9 +126,8 @@ LONG = "fcpa6-long"     # fcpa6 in sessions of 300 hands, beside the exam
 
 
 def small_forms(name):
-    with open(SMALL_FORMS, encoding="utf-8") as f:
-        x = json.load(f).get(name)
-    return [x] if x else []
+    """None: one file for each name, the one in the settings. With two forms of one stranger on two machines the reader would refuse the whole night."""
+    return []
 
 
 def chosen(cfg, word=None):
@@ -284,7 +283,27 @@ def play_all(cfg, work):
     return waiting
 
 
-SIZES = {"five": "0.75 GB", "patch": "18 MB", "big-tree": "1 GB", "small": "0.4 GB", "second": "5.9 GB", "bot": "4.2 GB"}
+SIZES = {"five": "0.75 GB", "patch": "18 MB", "big-tree": "1 GB", "small": "0.4 GB", "second": "0.42 GB", "bot": "4.2 GB"}
+
+
+def right_files(cfg, i, n):
+    """Asked before anything starts on machine i of n: every file of its share and of its second share that is here is the exam's own, to the byte. What isn't here yet makes its parts wait."""
+    seen, wrong = os.path.join(K.work(), "seen.json"), []
+    known = json.load(open(seen)) if os.path.exists(seen) else {}
+    for name in dict.fromkeys(files_for(cfg, machines(cfg, n)[i - 1][1]) + files_for(cfg, second(cfg, i, n))):
+        at = K.place_of(cfg, name)[0]
+        if not os.path.exists(at):
+            print(f"{name} isn't at {at} yet. " + ("The program makes it before its first part" if name == "bot" else "Its parts wait, the others play"))
+            continue
+        mark = f"{at} {os.path.getsize(at)} {os.stat(at).st_mtime_ns}"
+        known[mark] = known.get(mark) or K.sha256(at)
+        if known[mark] != cfg["files"][name]["sha256"]:
+            wrong.append(f"{at} is another file or another form of it: its sha256 is {known[mark][:8]}..., and `{name}` is {cfg['files'][name]['sha256'][:8]}... here ({SIZES[name]})")
+    os.makedirs(K.work(), exist_ok=True)
+    with open(seen, "w") as f:
+        json.dump(known, f)
+    if wrong:
+        sys.exit("; ".join(wrong) + ". Move it away and ask for the right one")
 
 
 def start_text(cfg, n, commit_):
@@ -362,7 +381,7 @@ def measured(cfg, got, all_):
     if heads and heads[0]["settings"] != K.made_by(cfg)["settings"]:
         wrong.append("the rows were made with other settings than these")
     for name, files in K.played_with(got).items():
-        if len(files) > 1 or files - {cfg["files"][name]["sha256"], *small_forms(name)}:
+        if len(files) > 1 or files - {cfg["files"][name]["sha256"]}:
             wrong.append(f"{name}: rows of {' and '.join(sorted(x[:8] for x in files))}, and only one file of its own may have played")
     for name, part in all_.items():
         rows = got.get(name, ([], {}))[1]
@@ -596,6 +615,8 @@ if __name__ == "__main__":
         if left := play_all(cfg_, machines(cfg_, n_)[i_ - 1][1] if what == "machine" else second(cfg_, i_, n_)):
             sys.exit(f"DONE BUT FOR {', '.join(left)}: the same command again when the file is here")
         K.say(f"machine {rest[0]}: ALL DONE" + (", and its second share too" if what == "second" else ""))
+    elif what == "files" and len(rest) == 1:
+        right_files(K.settings(), *map(int, rest[0].split("/")))
     elif what == "machines" and len(rest) == 1:
         cfg_ = K.settings()
         for i, (h, work) in enumerate(machines(cfg_, int(rest[0])), 1):

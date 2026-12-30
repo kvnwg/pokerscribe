@@ -405,7 +405,7 @@ def test_few_machines_need_a_file_that_few_have(raw):
     assert sum(set(x) == {"five", "patch"} for x in need) == 9          # a machine that never had a stranger plays one of these
 
 
-@pytest.mark.parametrize("n", [16, 17, 18])
+@pytest.mark.parametrize("n", [16, 17, 18, 20])
 def test_one_start_text_for_all_machines(raw, n):
     with pytest.raises(SystemExit, match="isn't closed: "):
         B.start_text(raw, n, "c" * 40)
@@ -413,6 +413,81 @@ def test_one_start_text_for_all_machines(raw, n):
     text = B.start_text(chosen, n, "c" * 40)
     assert not re.search(r"\{[A-Z]+\}", text) and f"COMMIT={'c' * 40} MACHINE=NUMBER/{n} BRANCH=YOUR-OWN-BRANCH bash docs/research/runs/exam/braver/free.sh" in text
     assert all(f["sha256"] in text for f in raw["files"].values()) and f"   - {n} of {n} (" in text and "\u2014" not in text
+
+
+def test_a_second_form_of_a_file_is_refused_at_the_start(raw, tmp_path, monkeypatch, capsys):
+    """The bigger stranger has two forms with the same numbers. If one machine sat the big one and another the small one, the reader would refuse the whole night. So one form stands in the settings,
+    no other counts as right, and a machine is told so before its first hand."""
+    assert raw["files"]["second"]["sha256"].startswith("1bfd3fde") and [f["sha256"][:8] for f in raw["files"].values()] == ["8853ca44", "05a2ae68", "ae30338d", "1bfd3fde", "53f720e7", "5f436fba"]
+    assert not any(B.K.small_forms(x) for x in raw["files"])
+    monkeypatch.setenv("W", str(tmp_path / "w"))
+    files = {}
+    for x, f in raw["files"].items():
+        at = tmp_path / x
+        at.write_bytes(x.encode())
+        files[x] = {**f, "at": str(at), "sha256": K.sha256(str(at))}
+    cfg = {**raw, "words": V2, "open": [], "files": files}
+    for i in range(1, 19):
+        B.right_files(cfg, i, 18)
+    (tmp_path / "second").write_bytes(b"the big form")
+    for i in range(1, 19):
+        if "second" not in B.files_for(cfg, B.machines(cfg, 18)[i - 1][1]) + B.files_for(cfg, B.second(cfg, i, 18)):
+            B.right_files(cfg, i, 18)
+            continue
+        with pytest.raises(SystemExit, match="another form of it"):
+            B.right_files(cfg, i, 18)
+        assert i <= 4
+    with pytest.raises(K.Waits, match="another file"):      # and if it came later: no hand either
+        K.ready(cfg, "second", "nowhere")
+    (tmp_path / "second").unlink()
+    capsys.readouterr()
+    B.right_files(cfg, 3, 18)
+    assert "second isn't at" in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("branch, kept", [("older", False), ("rows", True), ("rows-of-another-exam", False), ("new", False)])
+def test_a_machines_own_branch_joins_the_exams_commit(tmp_path, branch, kept):
+    """20 of 21 machines' branches clash with the exam's commit (the manager's try, 30 December 2026). Such a branch is joined as history alone; one that holds the commit brings its rows along."""
+    import subprocess
+    J = "docs/research/runs/exam/braver"
+    env = {**{k: v for k, v in os.environ.items() if k not in ("PRACTICE", "W")}, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@example.com", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@example.com"}
+    git = lambda at, *x: subprocess.run(["git", "-C", str(at), *x], check=True, capture_output=True, text=True, env=env).stdout.strip()
+    there, here, away = tmp_path / "there.git", tmp_path / "here", tmp_path / "away"
+    subprocess.run(["git", "init", "-q", "--bare", str(there)], check=True)
+    subprocess.run(["git", "init", "-q", "-b", "main", str(here)], check=True)
+
+    def write(name, text):
+        (here / name).parent.mkdir(parents=True, exist_ok=True)
+        (here / name).write_text(text)
+        git(here, "add", "-A")
+        git(here, "commit", "-q", "-m", name)
+        return git(here, "rev-parse", "HEAD")
+    write("page.md", "first")
+    git(here, "checkout", "-q", "-b", "older")
+    write("page.md", "the machine's")
+    git(here, "checkout", "-q", "main")
+    before = write(f"{J}/free.sh", open(os.path.join(ROOT, J, "free.sh"), encoding="utf-8").read())
+    git(here, "checkout", "-q", "-b", "rows-of-another-exam")
+    write(f"{J}/rows/bot-1.from-0.tar.xz", "old rows")
+    git(here, "checkout", "-q", "main")
+    commit = write("page.md", "the exam's")
+    git(here, "checkout", "-q", "-b", "rows")
+    write(f"{J}/rows/bot-1.from-0.tar.xz", "rows")
+    git(here, "remote", "add", "origin", str(there))
+    git(here, "push", "-q", "origin", "main", "older", "rows", "rows-of-another-exam")
+    assert before != commit
+    subprocess.run(["git", "clone", "-q", str(there), str(away), "-b", "main"], check=True)
+    if branch != "new":
+        git(away, "checkout", "-q", branch)       # a container starts on its own branch
+    git(away, "checkout", "-q", "--detach", commit)       # so does the start line
+    said = subprocess.run(["bash", f"{J}/free.sh", "join"], cwd=away, capture_output=True, text=True, env={**env, "COMMIT": commit, "MACHINE": "3/18", "BRANCH": branch, "W": str(tmp_path / "w")})
+    assert said.returncode == 0, said.stdout + said.stderr
+    git(away, "merge-base", "--is-ancestor", commit, "HEAD")
+    if branch != "new":
+        git(away, "merge-base", "--is-ancestor", f"origin/{branch}", "HEAD")
+    changed = git(away, "diff", "--name-only", commit, "HEAD")
+    assert changed == (f"{J}/rows/bot-1.from-0.tar.xz" if kept else "")
+    git(away, "push", "-q", "origin", f"HEAD:refs/heads/{branch}")       # without force
 
 
 def test_the_rows_of_all_branches_come_together(raw, tmp_path, monkeypatch, capsys):
