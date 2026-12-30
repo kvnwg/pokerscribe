@@ -1,10 +1,10 @@
 # Three in: is it worth thinking on the flop and the turn when three or more players are still in?
 
-**The answer (30 December 2026, 18:10 UTC): yes in the lab, with the brake. On our real file nobody has measured it yet.** On a coarse lab file, thinking on the flop and the turn with three or more in wins **+1.60 ± 0.40 bb/100** among five strangers when it has the brake (never a move that the file makes less than 1 time in 100 with that hand), and it isn't behind among copies (+1.86 ± 0.81). That passes the bar that was written down before. The brake with the doubt passes too (+1.49 ± 0.38). Without the brake the lead isn't certain enough. The doubt about the others' cards brought nothing we could see. The next step is the real file `five` on free machines, for $0; its start line is ready (part 3).
+**The answer (30 December 2026, 19:33 UTC): yes, on our real file too, but it is small.** With the brake (never a move that the file makes less than 1 time in 100 with that hand), thinking on the flop and the turn with three or more in wins **+0.31 ± 0.04 bb/100** for `five` among two real strangers (8.8 errors, 90,400 hands), and +0.36 ± 0.09 among copies of itself. By the rule that was written down before, it is worth building into the bot. **Without the brake it wins nothing among strangers** (+0.04 ± 0.12). That is measured on the file alone, not yet in the whole bot, and nothing is adopted.
 
-**Don't carry the +1.60 over to our bot.** The lab file is little trained, and there is far more to mend in it than in `five`. A win over a file also isn't yet a win of the whole bot.
+**In the lab first:** the same on a coarse lab file won +1.60 ± 0.40 with the brake. There is less to mend in `five`, so the real win is a fifth of that.
 
-**The size (part 1, 30 December 2026, 12:41 UTC): big enough to go on.** Among five strangers our seat has 13.7 such decisions in 100 hands (in 7.5 of 100 hands), in pots of 7.7 big blinds on average. Somebody who knew the strangers' book exactly would win at most +7.0 ± 0.5 bb/100 more there than the lab file does. The end was set at 0.3. **That isn't what thinking would win:** the lab file is coarse and little trained, and `five` leaves far less lying. Against a long solve the lab file gives up about 2% of the pot, roughly 2 bb/100, and 300 rounds a solve, as the yardstick had, are no better than the file. Part 2, the four settings at the forks, comes next.
+**The size (part 1, 30 December 2026, 12:41 UTC): big enough to go on.** Among five strangers our seat has 13.7 such decisions in 100 hands (in 7.5 of 100 hands), in pots of 7.7 big blinds on average. Somebody who knew the strangers' book exactly would win at most +7.0 ± 0.5 bb/100 more there than the lab file does. The end was set at 0.3. **That isn't what thinking would win:** the lab file is coarse and little trained. Against a long solve the lab file gives up about 2% of the pot, roughly 2 bb/100, and 300 rounds a solve, as the yardstick had, are no better than the file. Part 2, the four settings at the forks, comes next.
 
 **The plan, 30 December 2026, 10:16 UTC, written before the first counted hand.** $0, one free machine with 4 cores, lab files only. It measures at forks, puts nothing in a bot, changes no gate, and `tools/multiway_guard.py` stays as it is. ± is one standard error, wins are bb/100 (big blinds per 100 hands).
 
@@ -135,6 +135,24 @@ It is played only if the brake passes part 2 at both rows, and only when the man
 - **How long:** at the lab file's speed about 19 hours on one machine, so about 2 hours on ten, building not counted. The real file may be slower.
 - **Tried:** on lab files into a local copy of the repository: a whole run, a start after a lost container, a branch with older work. Not tried: the real files, which aren't on this machine.
 - **Not in it:** the council and the thinking in pots of two. They play other hands or other streets, so what is won here should add to theirs, but nobody measured that.
+
+### What came out of part 3
+
+Ten free machines, 18:40 to 19:30 UTC, engine and programs of commit 3c87fc5e4, all 152 pieces there, each row read once (`results/real-*.txt`, rows in `real/`). Ahead of `five` by itself, bb/100:
+
+| Table | Hands | **With the brake** | Flop / turn | As it is | Decisions that were priced, in 100 hands |
+| --- | --- | --- | --- | --- | --- |
+| Five of `second` | 60,000 | **+0.29 ± 0.04** | +0.20 ± 0.02 / +0.09 ± 0.04 | +0.06 ± 0.10 | 4.5 |
+| Five of `small` | 30,400 | **+0.36 ± 0.06** | +0.24 ± 0.04 / +0.11 ± 0.05 | +0.00 ± 0.30 | 4.3 |
+| **Both strangers together** | 90,400 | **+0.31 ± 0.04**, 8.8 errors | | +0.04 ± 0.12 | |
+| Five copies | 30,400 | +0.36 ± 0.09 | +0.26 ± 0.03 / +0.10 ± 0.08 | +0.36 ± 0.10 | 7.7 |
+
+- **The rule:** both strangers together 2.5 errors ahead: yes, 8.8. Copies not behind by two errors: yes, they are ahead. So: worth building into the bot.
+- **Two thirds of it is the flop.** The halves agree at every table (+0.31 and +0.28, +0.31 and +0.40, +0.37 and +0.34).
+- **The brake makes the difference among strangers** (+0.23 ± 0.09 at `second`), and none among copies (0.00 ± 0.08). That is how it was in pots of two as well: thinking believes that the others play like our file, and strangers don't.
+- **I had written that `five` leaves far less lying than the lab file. That was wrong.** Somebody who knew the stranger's book exactly would win at most +6.8 ± 0.5 bb/100 more in these decisions, as much as in the lab (+7.0), though there are only a third as many (4.5 in 100 hands, in pots of 14.2 bb). Thinking takes about a twentieth of it. What is left is probably mostly about how the stranger plays, which our bot doesn't know.
+- **Checks:** `odd` is 0. The plain chips lie 1.6, 0.1 and 2.1 errors from the forks (3 allowed).
+- **Speed:** 0.3 s of thinking a hand among strangers on one core, about 7 s a decision.
 
 ## Seeds
 

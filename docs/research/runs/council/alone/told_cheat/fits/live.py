@@ -1,4 +1,4 @@
-"""live.py LIVE: the rows of live.sh: the best plan of each costume at the built lock, and on the same cards the one who takes all at the same council without it.
+"""live.py LIVE [LOUD]: the rows of live.sh or ahead.sh: the best plan of each costume at the built lock, and on the same cards the one who takes all at the same council without it (from LOUD if it is given).
 
 r: what our council gave him in an open hand against what it gave the one who takes all, no ceiling. `keeps`: open hands times g times r, less what he gives up, bb/100. One standard error by evening; that of `keeps` by drawing the
 evenings again, r's own error in it.
@@ -22,11 +22,11 @@ def evenings(paths):
 
 
 def main():
-    live, dice = Path(sys.argv[1]), np.random.default_rng(1)
+    live, loud, dice = Path(sys.argv[1]), Path(sys.argv[-1]), np.random.default_rng(1)
     say = lambda x: f"{np.mean(x):+.2f} ± {np.std(x, ddof=1) / len(x) ** 0.5:.2f}"
     for at, kind in (("small", "G"), ("second", "D"), ("second", "G")):
-        of = lambda word, done: [next((x.parent).glob(f"fits*_{word}.csv")) for x in sorted((live / at).glob(f"*/{done}.done")) if (x.parent / f"{kind}.done").exists() and (x.parent / "0.done").exists()]
-        x, y = evenings(of(f"plan_{kind}", kind)), evenings(of("0_G", "0"))
+        of = lambda where, word, done: evenings([next(x.parent.glob(f"fits*_{word}.csv")) for x in sorted((where / at).glob(f"*/{done}.done"))])
+        x, y = of(live, f"plan_{kind}", kind), of(loud, "0_G", "0")
         both = sorted(set(x) & set(y))
         if not both:
             continue

@@ -2,7 +2,9 @@
 
 **Like you're five:** before we pay $1.70 for a book about playing with 50 chips, we print a cheap one ourselves, for nothing. It is as well practised as our real book, only its card pictures are a bit blurry. Then the cheap book and our real book sit in the same chair, with the same cards, and everybody has 50 chips. If the cheap one wins clearly, the paid one is worth asking for. If the cheap one already wins nearly everything there is, we say so, and nobody has to pay.
 
-**ANSWER (15:08 UTC): GO. All four rows hold, so the free book `free50` is good enough for the shelf, and it costs nothing.** With the thinking on it is +1.53 ± 0.56 bb/100 ahead of our real file among strangers at 50 blinds and +1.79 ± 0.68 at the weak tables, and both attackers take far less from it. **Whether the paid book is worth $1.70 on top is the second rule's question: being counted, about 19:45 UTC.** $0.
+**ANSWER (15:08 UTC): GO. All four rows hold, so the free book `free50` is good enough for the shelf, and it costs nothing.** With the thinking on it is +1.53 ± 0.56 bb/100 ahead of our real file among strangers at 50 blinds and +1.79 ± 0.68 at the weak tables, and both attackers take far less from it. $0.
+
+**THE SECOND ANSWER (20:12 UTC): THE PAID FILE ISN'T ASKED FOR.** The rule wanted 0.5 bb/100 *and* two errors. The finer file is **+0.60 ± 0.61** ahead once both think: one error. So `free50` is the book for the shelf, and nothing is bought ("What the paid file would add").
 
 | Row | Asked | Counted | |
 | --- | --- | --- | --- |
@@ -83,7 +85,21 @@ The lab had +4.20 ± 0.40 there.
 
 - **So our real file is twice as easy to take money from at 50 blinds as a file that practised there.** Both play without the thinking here, as always with this attacker.
 
-Figures: `results/strangers.txt` (read once at 12:18 UTC), `results/weak.txt`, `results/think.txt`, `results/think-weak.txt`, `results/fcpa6.txt`, `results/wide-t.txt`.
+### What the paid file would add: too little to see
+
+Everybody has **100** blinds here, because only there both kinds of file exist: `five` (200 card groups) and its smaller brother `five60` (60 groups, about a quarter of the practice). Among five of `lean` and five of `third`, both counts complete at 20:11 UTC and read once:
+
+| `five` ahead of `five60`, bb/100 | Both tables | Among `lean` | Among `third` |
+| --- | ---: | ---: | ---: |
+| Without the thinking | **+1.54 ± 0.23** | +1.75 ± 0.34 | +1.33 ± 0.32 |
+| **With the thinking on** | **+0.60 ± 0.61** | +0.24 ± 0.97 | +0.96 ± 0.74 |
+
+- **By the second rule: no.** 0.60 is over the 0.5 that was asked, but it is one error from nothing and two were asked.
+- **It is a ceiling.** `five60` lacks more than `free50` does (60 groups instead of 90, a quarter of the practice instead of four fifths). What the paid file would really add at 50 blinds is less than whatever is true here, so probably less than 0.6.
+- **The thinking closes more than half of the gap again** (it adds 5.44 ± 0.43 to the small file and 4.50 ± 0.41 to `five`). The same happened with `four-flopturn` on 29 December.
+- **What it doesn't say: that the paid file adds nothing.** The error came out at 0.61 where I had expected 0.4, so only a lead of 1.2 or more could have reached two errors. A true lead between 0.5 and 1 isn't ruled out. By the rule the count isn't made longer.
+
+Figures: `results/strangers.txt` (read once at 12:18 UTC), `results/weak.txt`, `results/think.txt`, `results/think-weak.txt`, `results/fcpa6.txt`, `results/wide-t.txt`, `results/at100.txt`, `results/think100.txt`.
 
 ## The rule: GO or NO
 

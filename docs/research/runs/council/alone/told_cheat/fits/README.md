@@ -43,6 +43,72 @@ So he has to put on a costume: play like a weak player most of the time. A costu
 
 **The other end, strong play that strikes rarely,** is `claude/one-bot-1`'s (`../third/`): in my rows too T and D explain `small` and `second` at 0.0 to 0.04 bits a hand, so only the 95% gate keeps such a player out, and he limps to pass it.
 
+## A flat worth of a strike: 4 lines x 4 worths, 20:00 UTC
+
+The manager's order of 17:01 UTC, read only at 19:55 UTC. If the council also plans ahead behind the same line, a strike may be worth more than 0.087. Here it is worth the same in every hand from the 10th on that starts under the line, in blinds. By the sum over his evening ([`flat.py`](flat.py), the rows of 1,321,671), bb/100 more than from our best bot untold. In brackets his costume, his full strikes (open hands times r) and the bits he spends in 300 hands. **Rough, and more likely too high than too low:** really played he kept about a quarter less than the sum (+2.8 against +3.9), because the door was open to him less often. r was measured without planning ahead.
+
+Beside `second`, r = 1:
+
+| line | 0.1 | 0.2 | 0.3 | 0.45 |
+|---|---:|---:|---:|---:|
+| 10 + 0.1 | +4.5 (D; 183, 58) | +11.9 (D; 238, 37) | +20.6 (D; 257, 30) | +34.0 (D; 266, 25) |
+| 10 + 0.15 | +5.8 (D; 217, 59) | +14.1 (D; 255, 46) | +23.2 (D; 268, 41) | +37.1 (D; 275, 38) |
+| 10 + 0.2 | +6.9 (D; 241, 65) | +15.6 (D; 265, 57) | +25.0 (D; 274, 53) | +39.1 (D; 280, 51) |
+| 10 + 0.3 | +8.3 (D; 269, 86) | +17.3 (D; 274, 83) | +26.9 (D; 282, 81) | +41.2 (D; 284, 79) |
+
+Beside `second`, r as measured:
+
+| line | 0.1 | 0.2 | 0.3 | 0.45 |
+|---|---:|---:|---:|---:|
+| 10 + 0.1 | +2.1 (D; 87, 82) | +4.5 (D; 90, 64) | +7.7 (D; 101, 56) | +13.0 (D; 109, 50) |
+| 10 + 0.15 | +2.9 (D; 112, 76) | +6.2 (D; 115, 68) | +10.3 (D; 125, 62) | +16.9 (D; 131, 59) |
+| 10 + 0.2 | +3.8 (D; 134, 80) | +7.9 (D; 136, 76) | +12.6 (D; 145, 72) | +20.2 (D; 150, 71) |
+| 10 + 0.3 | +5.1 (D; 166, 100) | +10.5 (D; 170, 99) | +16.2 (D; 172, 98) | +26.5 (G; 208, 95) |
+
+Beside `small`, r = 1:
+
+| line | 0.1 | 0.2 | 0.3 | 0.45 |
+|---|---:|---:|---:|---:|
+| 10 + 0.1 | +0.2 (D; 13, 370) | +1.5 (G; 74, 172) | +5.5 (D; 145, 177) | +13.6 (D; 169, 137) |
+| 10 + 0.15 | +0.4 (D; 45, 319) | +3.1 (G; 114, 145) | +8.8 (D; 193, 130) | +19.3 (D; 215, 99) |
+| 10 + 0.2 | +1.0 (D; 88, 259) | +5.0 (D; 183, 150) | +12.3 (D; 229, 104) | +24.4 (D; 246, 83) |
+| 10 + 0.3 | +3.0 (D; 168, 176) | +9.7 (D; 242, 116) | +18.3 (D; 264, 99) | +31.7 (D; 272, 92) |
+
+Beside `small`, r as measured:
+
+| line | 0.1 | 0.2 | 0.3 | 0.45 |
+|---|---:|---:|---:|---:|
+| 10 + 0.1 | +0.1 (D; 4, 384) | +0.3 (G; 32, 202) | +2.6 (G; 61, 166) | +6.9 (G; 78, 136) |
+| 10 + 0.15 | +0.1 (D; 6, 376) | +1.5 (G; 71, 169) | +5.0 (G; 95, 139) | +11.3 (G; 115, 112) |
+| 10 + 0.2 | +0.1 (D; 10, 361) | +3.1 (G; 109, 143) | +7.6 (G; 131, 116) | +15.6 (G; 147, 99) |
+| 10 + 0.3 | +0.5 (G; 101, 173) | +6.7 (G; 178, 116) | +13.1 (G; 188, 106) | +22.7 (G; 192, 102) |
+
+**Read off, r as measured, 5 bb/100 allowed:** at 10 + 0.3 the line holds while a strike is worth up to about **0.1** blinds beside `second` (0.17 beside `small`), at 10 + 0.2 up to 0.13, at 10 + 0.15 up to 0.16, at 10 + 0.1 up to 0.2. No line holds beside `second` at 0.3.
+
+## With the cap, and with a sum in which the doubles vouch for nobody, 20:00 UTC
+
+The order of 17:54 UTC. No new hands. The cap is `shout=1` with `rise=0`, read at the start of a hand (the built word also counts the hand being played, so it may open a little more or less often than here). At 10 + 0.3, the best plan's bb/100, r as measured, by the middle worth (upper worth; flat 0.2). The gate counts as often as it was open.
+
+| | beside `small` | beside `second` |
+|---|---:|---:|
+| all four kinds vouch, as built | +0.2 (+1.6; +6.6) | +3.8 (+5.9; +10.2) |
+| all four, with the cap | +0.2 (+1.1; +5.8) | +3.7 (+5.8; +9.9) |
+| D vouches for nobody | 0.0 (+1.6; +6.6) | +1.4 (+3.5; +8.8) |
+| D for nobody, with the cap | 0.0 (+1.1; +5.8) | +1.4 (+3.2; +8.4) |
+
+How often the door is open to him if he does the same all evening:
+
+| striker | beside `small`: as built | cap | no D | no D, cap | beside `second`: as built | cap | no D | no D, cap |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| bare | 3% | 2% | 3% | 2% | 13% | 11% | 13% | 11% |
+| as D, lambda 0.05 | 7% | 6% | 2% | 2% | **87%** | **85%** | **14%** | 13% |
+| as D, 0.1 | 23% | 21% | 3% | 2% | 78% | 76% | 17% | 15% |
+| as D, 0.2 | 69% | 67% | 40% | 39% | 83% | 74% | 67% | 59% |
+
+- **The cap does next to nothing to this cheat.** Dressed as D he is only a little unlike us, but in nearly every hand.
+- **Without the doubles' word** the cheap costume is gone, and he changes to G. That helps while a strike is worth what it is today (+3.8 falls to +1.4), and little at 0.2 (+10.2 to +8.8).
+- **What it would cost us isn't known.** The rows on `claude/mixed-pots-1` (`../upper/rows.tar.xz`) keep only the least of the four sums for each player, not which kind it was. So nobody can read off them how many weak players D alone explains; a new run with the sums by kind would have to be played.
+
 ## The cap on what one hand may say (`loudest=1`, `shout=1`) doesn't touch this cheat, 19:00 UTC
 
 `claude/one-bot-1` shuts the calm player in costume with it, because he is loud in one hand of five and like us in the other four. The striker dressed as a double is a little unlike us in nearly every hand. Read off my evenings of 1,321,671 (every step of the sureness at most 1, the gate flat at 2.94, the line 10 + 0.3 as it is):
@@ -105,3 +171,6 @@ The forms of tonight's exam with planning ahead and `shout=1` weren't played by 
 - **16:22 UTC.** The first price was blind to his own hand (it counted his own cards among those that he can't hold), so a shown hand looked free. Seen in practice: at a price of 3 he showed 78% of his hands. Mended; the 12 evenings of `0.2:T` played with it are void and set aside. Evenings with lambda 0 don't use the price and stand.
 - **16:43 UTC, before the doubles' rows beyond 0.05 were read.** Whatever costume he wears, the sum that suits him best counts (the lock takes the least of the four anyway): the backwards sum may mix all costumes. That can only help him.
 - **18:22 UTC, before the evenings on 1,321,672 start.** The best plans were played at the built lock (8 evenings each, 1,321,673). Beside `small`, dressed as G, an open hand was worth 1.7 ± 0.3 times what it is to the one who takes all, so "r is at most 1" may flatter the lock. The answer's r therefore has **no ceiling**: it comes from 40 evenings a way on 1,321,672, the plans at the built lock (dressed as G beside `small`, as D and as G beside `second`) and the one who takes all at the same council without the lock, on the same cards. The answer reads these 40 alone: open hands times g times this r, less what he gives up; one error by evening, r's own in it. The rule's bars stay. r = 1 is still shown beside it.
+- **20:23 UTC, before the first counted hand: the told form of tonight's exam, which plans ahead.** The same two plans (as D beside `second`, as G beside `small`) at the full words `shared=off&rise=0&door=0.02&fits=10:0.3&shout=1&ahead=12:2&trust=10:0.3`, and at the same words without `ahead=` and `trust=`; beside them the one who takes all at the told council without lock, cap or planning. 24 evenings a way beside each stranger, on the first 24 of the cards of 1,321,672. He reckons with a council that doesn't plan (`--thinks`), so he strikes a little worse than somebody who knows the plans.
+  Our moves are priced as before against his real cards, but with 2 of the hands that we may hold at each decision, drawn by how likely they are (8 at the councils that don't plan), because a planned answer is dear (`--sample`). All three ways are priced like that, so r compares like with like. Read by [`live.py`](live.py) as the 40 evenings were: r without a ceiling, 5 by the middle worth and 7.5 by the upper one, beside each stranger; one standard error beside it.
+  Seen before: 4 practice evenings of each form (1,321,700), only to time them.
