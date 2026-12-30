@@ -1,0 +1,13 @@
+sessions: formula 48, amateur 48, learned 48, folk 48; moves without a decision in the book: 0; the moves' sum is off the session's by 0.0003 at most, the old endless purse's by 0.0000
+line | over B: formula, amateur, learned, folk | the exam's three | all | kept: the exam's three, folk, all | open hands kept
+no line | +15.51 ± 3.95, +13.42 ± 3.31, +13.71 ± 2.96, +14.82 ± 4.74 | +14.21 ± 1.98 | +14.37 ± 1.90
+10 + 0.1 | +16.05 ± 4.00, +12.66 ± 2.86, +13.65 ± 2.66, +4.81 ± 3.40 | +14.12 ± 1.86 | +11.79 ± 1.63 | 99%, 32%, 82% | formula 96%, amateur 86%, learned 88%, folk 56% | it costs +2.57 ± 1.06, the exam's three +0.09 ± 0.58, folk +10.01 ± 3.86
+10 + 0.15 | +16.03 ± 3.91, +12.29 ± 3.03, +13.86 ± 2.86, +7.54 ± 3.77 | +14.06 ± 1.90 | +12.43 ± 1.71 | 99%, 51%, 87% | formula 98%, amateur 95%, learned 96%, folk 65% | it costs +1.94 ± 0.96, the exam's three +0.16 ± 0.51, folk +7.28 ± 3.50
+10 + 0.2 | +15.34 ± 3.98, +13.56 ± 3.29, +13.50 ± 2.99, +8.52 ± 3.72 | +14.13 ± 1.99 | +12.73 ± 1.76 | 99%, 57%, 89% | formula 99%, amateur 98%, learned 99%, folk 72% | it costs +1.64 ± 0.86, the exam's three +0.08 ± 0.16, folk +6.31 ± 3.41
+10 + 0.3 | +15.51 ± 3.95, +13.42 ± 3.31, +13.71 ± 2.96, +9.78 ± 3.73 | +14.21 ± 1.98 | +13.11 ± 1.75 | 100%, 66%, 91% | formula 100%, amateur 100%, learned 100%, folk 83% | it costs +1.26 ± 0.73, the exam's three +0.00 ± 0.00, folk +5.04 ± 2.93
+6 + 0.1 | +14.24 ± 3.77, +12.14 ± 2.83, +12.79 ± 2.62, +4.22 ± 3.35 | +13.05 ± 1.80 | +10.84 ± 1.59 | 92%, 28%, 75% | formula 93%, amateur 78%, learned 82%, folk 49% | it costs +3.52 ± 1.14, the exam's three +1.16 ± 0.70, folk +10.60 ± 4.03
+played, fits=10:0.3, amateur, 48 sessions, over B: read off +13.42 ± 3.31, played +13.42 ± 3.31, the difference -0.00 ± 0.00
+played, fits=10:0.3, folk, 48 sessions, over B: read off +9.78 ± 3.73, played +10.45 ± 3.62, the difference -0.66 ± 1.27
+played, fits=10:0.3, formula, 48 sessions, over B: read off +15.51 ± 3.95, played +15.51 ± 3.95, the difference +0.00 ± 0.00
+played, fits=10:0.3, learned, 48 sessions, over B: read off +13.71 ± 2.96, played +13.71 ± 2.96, the difference +0.00 ± 0.00
+played, fits=10:0.3, together, 192 sessions, over B: read off +13.11 ± 1.75, played +13.27 ± 1.74, the difference -0.17 ± 0.32
