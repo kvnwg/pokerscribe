@@ -27,3 +27,8 @@
 2026-12-30T11:44:10Z practice-copies.schoolD.csv is there
 2026-12-30T11:44:15Z plays practice-amateur.schoolD.csv
 2026-12-30T11:45:14Z practice-amateur.schoolD.csv is there
+2026-12-30T11:45:18Z waits for 6 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T11:45:51Z waits for 4 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T11:50:44Z waits for 2 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T11:51:17Z plays practice-amateur.schoolF.csv
+2026-12-30T11:52:04Z practice-amateur.schoolF.csv is there
