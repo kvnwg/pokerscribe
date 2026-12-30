@@ -2,7 +2,7 @@
 
 ## The answer (read once, 30 December 2026, 16:35 UTC): IT GOES ON
 
-**B that plans ahead (`ahead=12:2`) wins +33.1 ± 2.5 bb/100 more than B in the mean of the folk and the exam's three.** The rule asked for 10, and for 2.5 errors; it is 13.4 errors. It is ahead at every table. $0, lab file, seven free machines, 520 sessions of 300 hands, one start line (`7d406a13`).
+**B that plans ahead (`ahead=12:2`) wins +33.1 ± 2.5 bb/100 more than B in the mean of the folk and the exam's three.** The rule asked for 10, and for 2.5 errors; it is 13.4 errors. It is ahead at every table. $0, **the real file `five`** (its small form), seven free machines, 520 sessions of 300 hands, one start line (`7d406a13`).
 
 | bb/100 more than our plain file, priced | Folk (96) | `formula` (184) | `amateur` (72) | `learned` (112) | `gut` (56) | Mean of the first four |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
@@ -14,7 +14,8 @@
 - **Like you're five:** our robot used to choose each move as if it would play the rest of the hand by the book. Now it asks itself first "and what will I do then?". Against weak players that doubles what its braver play wins.
 - **The chips say the same.** They know nothing of our way of pricing, so the pricing doesn't fool itself here.
 - **It plays more poker:** 583 moves a session in place of 451, and it leaves our file's move in 22 of 100 in place of 12. The council is open in as many hands as before. No illegal move in 303,253.
-- **What this isn't:** the real file, a table with strong players, or a clever cheat. Bigger pots may be worth more to a cheat too; that is asked next (section 3). The time for a move is about ten times B's (section 2). Nothing is adopted.
+- **Correction, 17:20 UTC:** this page first said "lab file". That was wrong. The kit takes `five` itself and checks it by its sha256 (`free.sh`, line 69), and the manager has laid 608 of the rows (the plain file and B, 38 blocks) beside the ones of `fifth_real/`: the same to the last digit. So this is the lead over our best bot's council on its own file. Only the practice check in section 4 was played on the lab file.
+- **What this isn't:** a table with strong players, or a clever cheat. Bigger pots may be worth more to a cheat too; that is asked next (section 3). The time for a move is about ten times B's (section 2). Nothing is adopted.
 
 [reading.txt](planning_build/reading.txt), the seven packs in [rows/](planning_build/rows). The shares "of 8" (does it still help on top of the fifth plan?) are read by themselves when they are whole.
 

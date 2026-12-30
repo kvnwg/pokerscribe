@@ -1,6 +1,6 @@
 # What the fifth plan gives a clever cheat
 
-**Status, 30 December 2026, 16:30 UTC: IT FAILS AT B's PRICE, narrowly and by one cheat of three.** With the price `pays=0.28` in place of 0.19 it holds, by count, and that price eats about half of what the plan wins. The manager's order of 14:31 UTC, $0, lab files, this machine. Seeds 1,321,761 to 1,321,780 (practice 1,321,779 and 1,321,780).
+**Status, 30 December 2026, 16:30 UTC: IT FAILS AT B's PRICE, narrowly and by one cheat of three.** With the price `pays=0.28` in place of 0.19 it holds, by count; whether that price eats the plan's win is being played. The manager's order of 14:31 UTC, $0, lab files, this machine. Seeds 1,321,761 to 1,321,780 (practice 1,321,779 and 1,321,780).
 
 | An evening of 300 hands brings him, bb/100 (upper end) | From B | With the fifth plan | More | By the rule |
 | --- | ---: | ---: | ---: | --- |
@@ -30,15 +30,14 @@ What he takes in a hand (g) doesn't depend on the price. The price decides **how
 | **0.28** | **7.4%** | **+4.6** | **+1.7** | **holds** |
 | 0.30 | 6.9% | +4.3 | +1.6 | holds, with more room |
 
-- **What it costs at the weak tables: about 5 of the 10.4 bb/100 that the plan brings** (first figures, 16:48 UTC; my guess of 16:26, "next to nothing", was wrong). The purse does run dry there. Played on the fifth plan's own cards, 8 sessions each at the folk, `formula`, `amateur` and `learned`, more are coming:
+- **What it costs at the weak tables: between nothing and half of the +10.4 that the plan brings; not settled** (17:15 UTC). The purse does run dry there, against my first guess. By count (every hand that stays shut is worth an average one) it is about 5; played, it doesn't show yet. The fifth plan's own cards, 16 sessions each at the folk, `formula`, `amateur` and `learned`:
 
-| `pays=` | Hands in which the council stays shut that were open at 0.19 | So by count it costs | Played, less 0.19, mean of the four |
+| `pays=` | Hands in which the council stays shut that were open at 0.19 | By count | Played, less 0.19, mean of the four |
 | ---: | ---: | ---: | ---: |
-| 0.25 | 8 of 100 | about 3 bb/100 | 0.0 ± 4.3 |
-| 0.28 | about 11 of 100 | **about 5** | |
-| 0.30 | 14 of 100 | about 6 | -4.0 ± 4.1 |
+| 0.25 | 8 of 100 | about -3 bb/100 | +1.9 ± 3.7 |
+| 0.30 | 14 of 100 | about -6 | +1.1 ± 3.9 |
 
-- **So at a price that holds, the fifth plan keeps about +5 of its +10.4 ± 2.4 over B.** That is what ate it on 26 December too, only not all of it this time.
+- **What settles it, playing since 17:12 UTC:** the plan at 0.28 on all 64 sessions a table on which B has played ([dear.sh](fifth_cheat/dear.sh)). Read once, at the end: **at 0.28 it goes on if it is ahead of B (at 0.19) by 2.5 errors in the mean of the four and not behind by more than one error at the folk**, the bar that it passed at 0.19.
 - **The weak spot:** the price is picked on the same rows that failed. Whoever wants to take it for the real file should strike once more on fresh cards there.
 
 **How often he meets an open council among four strong players:** with both forms in 10.5% of the hands (B 10.4 to 10.7%, the plan 10.4 to 10.7%), for the gate, the price and the purse are the same. What keeps him out is that B takes strong strangers for copies of itself and pays for all of them. If it is told that it sits alone, the gate is open to him in 96% of the hands and he can strike in 70 to 91% (32 evenings of this lab, [told.txt](fifth_cheat/told.txt)): then every figure of the table is seven to nine times as big. So the plan must not go together with telling it that.
