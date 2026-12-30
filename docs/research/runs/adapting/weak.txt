@@ -1,0 +1,36 @@
+Step P (seed 1,319,773, 10,000 sessions of 300 hands a kind):
+amateur  plain     +16.31 ± 0.59 (10000 sessions)
+amateur  check     +16.30 ± 0.59 (10000 sessions); more than plain: -0.01 ± 0.04, other than it in 1011 sessions
+amateur  tiny      +16.15 ± 0.59 (10000 sessions); more than plain: -0.16 ± 0.05, other than it in 1483 sessions
+folk     plain     +23.38 ± 0.67 (10000 sessions)
+folk     check     +24.14 ± 0.67 (10000 sessions); more than plain: +0.76 ± 0.13, other than it in 5864 sessions
+folk     tiny      +23.43 ± 0.68 (10000 sessions); more than plain: +0.05 ± 0.17, other than it in 7525 sessions
+formula  plain     +29.14 ± 0.49 (10000 sessions)
+formula  check     +29.14 ± 0.49 (10000 sessions); more than plain: +0.00 ± 0.00, other than it in 0 sessions
+formula  tiny      +29.14 ± 0.49 (10000 sessions); more than plain: +0.00 ± 0.00, other than it in 0 sessions
+learned  plain     +33.48 ± 0.59 (10000 sessions)
+learned  check     +33.67 ± 0.59 (10000 sessions); more than plain: +0.19 ± 0.05, other than it in 2112 sessions
+learned  tiny      +33.67 ± 0.60 (10000 sessions); more than plain: +0.19 ± 0.08, other than it in 3833 sessions
+check: mean over amateur, folk, formula, learned +0.24 ± 0.04; behind by 2 errors at: none
+tiny: mean over amateur, folk, formula, learned +0.02 ± 0.05; behind by 2 errors at: amateur
+
+Step Q (seed 1,319,774, other cards and players):
+amateur  plain     +16.39 ± 0.58 (10000 sessions)
+amateur  check     +16.33 ± 0.58 (10000 sessions); more than plain: -0.06 ± 0.05, other than it in 1043 sessions
+amateur  first     +16.35 ± 0.58 (10000 sessions); more than plain: -0.04 ± 0.05, other than it in 1352 sessions
+amateur  tiny      +16.18 ± 0.58 (10000 sessions); more than plain: -0.21 ± 0.06, other than it in 1529 sessions
+folk     plain     +22.77 ± 0.67 (10000 sessions)
+folk     check     +23.75 ± 0.67 (10000 sessions); more than plain: +0.98 ± 0.13, other than it in 5807 sessions
+folk     first     +23.90 ± 0.67 (10000 sessions); more than plain: +1.13 ± 0.14, other than it in 6448 sessions
+folk     tiny      +22.82 ± 0.68 (10000 sessions); more than plain: +0.05 ± 0.17, other than it in 7404 sessions
+formula  plain     +29.73 ± 0.48 (10000 sessions)
+formula  check     +29.73 ± 0.48 (10000 sessions); more than plain: +0.00 ± 0.00, other than it in 0 sessions
+formula  first     +29.73 ± 0.48 (10000 sessions); more than plain: +0.00 ± 0.00, other than it in 0 sessions
+formula  tiny      +29.73 ± 0.48 (10000 sessions); more than plain: +0.00 ± 0.00, other than it in 0 sessions
+learned  plain     +32.67 ± 0.58 (10000 sessions)
+learned  check     +32.91 ± 0.58 (10000 sessions); more than plain: +0.24 ± 0.06, other than it in 2134 sessions
+learned  first     +32.99 ± 0.58 (10000 sessions); more than plain: +0.33 ± 0.06, other than it in 2801 sessions
+learned  tiny      +32.88 ± 0.58 (10000 sessions); more than plain: +0.21 ± 0.08, other than it in 3839 sessions
+check: mean over amateur, folk, formula, learned +0.29 ± 0.04; behind by 2 errors at: none
+first: mean over amateur, folk, formula, learned +0.35 ± 0.04; behind by 2 errors at: none
+tiny: mean over amateur, folk, formula, learned +0.01 ± 0.05; behind by 2 errors at: amateur

@@ -1,0 +1,9 @@
+2026-12-25T17:59:12Z v2/folk-200.csv
+2026-12-25T18:03:19Z v2/formula-200.csv
+2026-12-25T18:07:50Z v2/amateur-200.csv
+2026-12-25T18:10:51Z v2/learned-200.csv
+2026-12-25T18:19:26Z v2/gut-200.csv
+2026-12-25T18:19:26Z tables ended
+2026-12-25T18:20:36Z plain files
+2026-12-25T18:35:08Z live V2
+2026-12-25T18:35:08Z live ended

@@ -1,55 +1,17 @@
 //! `exam::truth`: what a wrong guess of the others' hands costs search on the river.
 
+mod strangers;
+
 use std::sync::Arc;
 
 use arena::{mix, Agent, Player, View};
 use exam::truth::{grouped, Five, Job, River, Shared, Weak, PAIRS};
 use exam::{table, Kind};
 use lbr::{ActionProbs, PublicState, Strategy};
-use nlhe::{Action, Card, Config, State, Street};
+use nlhe::{Action, Config, State, Street};
 use search::over::{Named, Over};
 use search::quality::rest::{Hands, Moves};
-use search::six::Limit;
-
-/// Bets and calls by how high its two cards are. `turned`: it likes low cards instead.
-#[derive(Clone, Copy)]
-struct Cards {
-    turned: bool,
-}
-
-impl Cards {
-    fn likes(self, hole: [Card; 2]) -> f64 {
-        let high = (hole[0] / 4 + hole[1] / 4) as f64 / 24.0;
-        if self.turned { 1.0 - high } else { high }
-    }
-}
-
-impl Strategy for Cards {
-    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
-        let (legal, likes) = (public.legal_actions(), self.likes(hole));
-        let mut left = 1.0;
-        let bets = public.history().iter().filter(|m| m.street == public.street() && matches!(m.action, Action::RaiseTo(_))).count();
-        if let (Some(raise), true) = (legal.raise, bets < 2) {
-            let to = public.max_bet() + public.pot().max(200) / 2;
-            let p = 0.6 * likes * likes;
-            out.push(Action::RaiseTo(to.max(raise.min_to).min(raise.max_to)), p);
-            left -= p;
-        }
-        if legal.check {
-            return out.push(Action::Check, left);
-        }
-        let call = left * likes.powi(if public.street() == Street::Preflop { 4 } else { 1 });
-        out.push(Action::Call, call);
-        out.push(Action::Fold, left - call);
-    }
-}
-
-fn over(blind: &str) -> Arc<Over<dyn Strategy + Send + Sync>> {
-    let named = Named::parse(&format!("streets=river&iters=100/200{blind}@x")).unwrap();
-    let menus = Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap());
-    let base: Shared = Arc::new(Cards { turned: false });
-    Arc::new(Over::new(base, menus, named.settings, Limit::default(), false).unwrap())
-}
+use strangers::{over, Cards};
 
 fn rivers(over: Arc<Over<dyn Strategy + Send + Sync>>, five: Five, numbers: u64, draws: u64) -> Vec<River> {
     beside(over, &[], five, numbers, draws)
@@ -57,9 +19,27 @@ fn rivers(over: Arc<Over<dyn Strategy + Send + Sync>>, five: Five, numbers: u64,
 
 /// The same with other searchers on the same rivers, by their options.
 fn beside(over: Arc<Over<dyn Strategy + Send + Sync>>, others: &[&str], five: Five, numbers: u64, draws: u64) -> Vec<River> {
-    let others = others.iter().map(|o| over.other(&Named::parse(&format!("streets=river&iters=100/200&{o}@")).unwrap()).unwrap()).collect();
-    let job = Job { over, others, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002 };
+    beside_and_told(over, others, &[], five, numbers, draws)
+}
+
+/// And with others that know the real chances of the other player's hands.
+fn beside_and_told(over: Arc<Over<dyn Strategy + Send + Sync>>, others: &[&str], told: &[&str], five: Five, numbers: u64, draws: u64) -> Vec<River> {
+    let all = |x: &[&str]| x.iter().map(|o| over.other(&Named::parse(&format!("streets=river&iters=100/200&{o}@")).unwrap()).unwrap()).collect();
+    let (others, told) = (all(others), all(told));
+    let job = Job { over, others, told, reads: Vec::new(), library: Vec::new(), solver: None, five, players: 1_316_660, seed: 1_316_660, hands: 20, draws, rare: 0.002, attack: false, sizes: false };
     (0..numbers).flat_map(|n| job.row(n).unwrap().rivers).collect()
+}
+
+#[test]
+fn a_searcher_that_is_told_the_hands_is_the_third_way() {
+    let five = Five::Strong(Arc::new(Cards { turned: true }));
+    let all = beside_and_told(over("&blind=0.2"), &["blind=0.2"], &["blind=0.2", "anchor=1&blind=0.2"], five, 3, 1);
+    assert!(all.len() >= 3, "{}", all.len());
+    for r in &all {
+        let v = &r.worked.values;
+        assert_eq!((v.len(), v[3], v[4]), (6, v[1], v[2]));
+    }
+    assert!(all.iter().any(|r| r.worked.values[1] != r.worked.values[2] && r.worked.values[5] != r.worked.values[2]));
 }
 
 #[test]
@@ -153,6 +133,72 @@ fn a_player_asked_many_times_shows_its_chances() {
     let mut some = all.clone();
     some[7] = 0.0;
     assert_eq!(silent.chances(&public, Action::Check, &hands.list, &some)[7], 0.0);
+}
+
+/// It bets with high cards and checks with low ones, a big bet with the highest and a small one otherwise. And it goes on playing the first hand it was
+/// asked about, whatever it holds later.
+#[derive(Clone)]
+struct Stuck(Option<[u8; 2]>);
+
+const HIGH: u8 = 13;
+
+fn height(hand: [u8; 2]) -> u8 {
+    hand[0] / 4 + hand[1] / 4
+}
+
+/// Its chances with a hand: of a bet, and of each size.
+fn stuck(view: &View<'_>, hand: [u8; 2]) -> (f64, Vec<Action>) {
+    let to = |share: f64| view.raise_to(view.max_bet() + (share * view.pot() as f64) as u32);
+    let from = if height(hand) > HIGH { 8 } else { 3 };
+    (if height(hand) > 8 { 0.5 } else { 0.0 }, (from..from + 5).map(|k| to(k as f64 / 10.0)).collect())
+}
+
+impl Player for Stuck {
+    fn act(&mut self, view: &View<'_>) -> Action {
+        let hand = *self.0.get_or_insert(view.hole());
+        let (bet, sizes) = stuck(view, hand);
+        let mut rng = view.rng();
+        if (rng.next_u64() >> 11) as f64 / (1u64 << 53) as f64 >= bet { view.check_or_fold() } else { sizes[rng.below(5) as usize] }
+    }
+}
+
+#[test]
+fn a_player_with_moods_is_asked_anew_each_time_and_its_sizes_tell_its_hand() {
+    let state = river();
+    let public = PublicState::new(&state);
+    let hands = Hands::on(state.board());
+    let agent = || Agent::of("stuck", Stuck(None));
+    let says = |view: &View<'_>| {
+        let (bet, sizes) = stuck(view, view.hole());
+        std::iter::once((view.check_or_fold(), 1.0 - bet)).chain(sizes.into_iter().map(|a| (a, bet / 5.0))).collect()
+    };
+    let (asked, told) = (Weak::moody(agent(), 400, 5), Weak::says(agent(), Arc::new(says)));
+    let weights: Vec<f64> = hands.list.iter().map(|&h| if height(h) == 5 { 0.0 } else { 1.0 + (h[0] % 3) as f64 }).collect();
+    let (a, b) = (asked.moves(&public, &hands.list, &weights), told.moves(&public, &hands.list, &weights));
+    assert_eq!(a.iter().map(|m| m.0).collect::<Vec<_>>(), b.iter().map(|m| m.0).collect::<Vec<_>>());
+    // Ten sizes, five of them only with high hands, became three.
+    assert_eq!(b.len(), 4);
+    let mut all = [0.0; 4];
+    for (h, &hand) in hands.list.iter().enumerate() {
+        let sum: f64 = b.iter().map(|m| m.1[h]).sum();
+        assert!((sum - (weights[h] > 0.0) as u8 as f64).abs() < 1e-9, "{hand:?} {sum}");
+        for (k, (x, y)) in a.iter().zip(&b).enumerate() {
+            assert!((x.1[h] - y.1[h]).abs() < 5.0 * (0.25f64 / 400.0).sqrt(), "{hand:?} {k}: {} {}", x.1[h], y.1[h]);
+            all[k] += weights[h] * y.1[h];
+        }
+        // The smallest third of the bets never comes with a high hand, the biggest never with a low one.
+        assert!(if height(hand) > HIGH { b[1].1[h] == 0.0 } else { b[3].1[h] == 0.0 }, "{hand:?}");
+    }
+    let bets: f64 = all[1..].iter().sum();
+    assert!(all[1..].iter().all(|x| (x / bets - 1.0 / 3.0).abs() < 1e-9), "each a third of the bets: {all:?}");
+    // What it says of a bet that was made: only the hands that bet about so much, each by its own chance.
+    let sized = |share: f64| Action::RaiseTo((share * state.pot() as f64) as u32);
+    let (small, big) = (told.chances(&public, sized(0.3), &hands.list, &weights), told.chances(&public, sized(1.3), &hands.list, &weights));
+    assert!(hands.list.iter().enumerate().all(|(h, &x)| (small[h] > 0.0) == (weights[h] > 0.0 && (9..=HIGH).contains(&height(x)))));
+    assert!(hands.list.iter().enumerate().all(|(h, &x)| (big[h] > 0.0) == (weights[h] > 0.0 && height(x) > HIGH)));
+    // Without moods every hand counts the same for every size: that is what the three kinds of the exam are asked by.
+    let plain = Weak::new(agent(), 400, 5);
+    assert_eq!(plain.chances(&public, sized(0.3), &hands.list, &weights), plain.chances(&public, sized(1.3), &hands.list, &weights));
 }
 
 #[test]

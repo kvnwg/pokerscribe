@@ -919,6 +919,164 @@ def test_a_big_artifact_that_never_goes_up_is_named_in_the_final_state(tmp_path,
     assert (mdir / "powered-off").exists()
 
 
+def bucket_that_refuses(tmp_path, monkeypatch, tries=99, **over):
+    """A run whose big file the bucket refuses ``tries`` times, and whose machine deletes itself at the end."""
+    monkeypatch.setattr(sup, "SMALL_ARTIFACT_BYTES", 1000)
+    gone = tmp_path / "deleted"
+    cmd = [sys.executable, "-c", "import sys; open(sys.argv[1], 'a').write('gone\\n')", str(gone)]
+    run_json, store, mdir = make_run(tmp_path, fake=fake_config(tmp_path, iterations=30), artifact_patterns=["new-*"], delete_when_finished=True,
+                                     self_delete=cmd, **over)
+    (mdir / "checkpoints").mkdir(parents=True, exist_ok=True)
+    (mdir / "checkpoints" / "new-30.bps").write_bytes(b"f" * 5000)
+    refused = []
+
+    def boot():
+        """One start of the machine, by the real supervisor."""
+        (mdir / "powered-off").unlink(missing_ok=True)
+        s = sup.Supervisor(sup.load_run_config(run_json))
+        put_file = s.store.inner.put_file
+
+        def put(name, path):
+            if name == sup.ARTIFACTS + "new-30.bps" and len(refused) < tries:
+                refused.append(name)
+                raise sup.StoreError("the network went away")
+            return put_file(name, path)
+        monkeypatch.setattr(s.store.inner, "put_file", put)
+        assert s.run(install_signals=False) == 0
+        return read_json(store, STATE), read_json(store, STATUS), gone.exists(), (mdir / "powered-off").exists()
+    return boot, store, mdir, refused
+
+
+def test_a_finished_file_that_didnt_go_up_isnt_deleted_with_the_machine(tmp_path, monkeypatch):
+    # The one tree's kit, a reader's finding of 26 December 2026: three failed tries, and the machine deleted the disk with the only copy.
+    boot, store, mdir, refused = bucket_that_refuses(tmp_path, monkeypatch, tries=5)
+    state, status, gone, off = boot()
+    assert (state, status["stop_reason"], status["outcome"], gone, off) == (None, "unsent", None, False, True) and len(refused) >= 3
+    for _ in range(2):                                              # recover starts the same machine again until it is up
+        if state is None:
+            state, status, gone, off = boot()
+    assert (state["state"], gone, off) == ("done", True, False) and "unsent" not in state
+    assert store.get_bytes(sup.ARTIFACTS + "new-30.bps") == b"f" * 5000
+
+
+@pytest.mark.parametrize("word", ["stopped", "budget"])
+def test_no_final_state_deletes_the_only_copy(tmp_path, monkeypatch, word):
+    boot, store, mdir, refused = bucket_that_refuses(tmp_path, monkeypatch)
+    assert boot()[0] is None
+    if word == "stopped":
+        store.put_bytes(STOP_MARKER, b"{}")
+    else:
+        monkeypatch.setattr(sup.Supervisor, "budget_reached", lambda self, now=None: True)
+    state, status, gone, off = boot()                               # it ends before it looks at any file
+    assert (state["state"], state["unsent"], gone, off) == (word, ["new-30.bps"], False, True)
+    assert "NOT deleted, only its disk has new-30.bps (5000 bytes)" in state["detail"]
+    # Once the bucket has it at its size, by whatever way, the machine may go.
+    store.put_bytes(sup.ARTIFACTS + "new-30.bps", b"f" * 5000)
+    state, status, gone, off = boot()
+    assert (state["state"], gone) == (word, True) and "unsent" not in state
+
+
+LAST = """import json, os, subprocess, sys, time
+if "--extra" not in sys.argv:
+    os.execv(sys.executable, [sys.executable, {fake!r}, *sys.argv[1:]])
+folder = sys.argv[sys.argv.index("--checkpoint-dir") + 1]
+assert sys.argv[-2:] == ["--extra", "a b"] and "--resume" not in sys.argv
+there = set(os.listdir({bucket!r}))         # everything the run needs is in the bucket by now
+open(os.path.join(folder, "new-word.json"), "w").write(json.dumps(sorted(there)))
+open(os.path.join(folder, "new-extra.bps"), "wb").write(b"e" * 4000)
+{then}
+"""
+
+
+def with_a_last_step(tmp_path, monkeypatch, then="", **over):
+    """bucket_that_refuses' run with ``last_args``: a program that writes a word and a big file, and ends with ``then``."""
+    program = tmp_path / "trainer.py"
+    program.write_text(LAST.format(fake=FAKE, bucket=str(tmp_path / "bucket" / "runs" / "r" / "artifacts"), then=then))
+    return bucket_that_refuses(tmp_path, monkeypatch, **{"tries": 0, "trainer": [sys.executable, str(program)], "last_args": ["--extra", "a b"], "last_seconds": 20.0, **over})
+
+
+def test_the_last_step_comes_after_everything_and_its_files_go_up_too(tmp_path, monkeypatch):
+    # The one tree's kit: the training's machine makes the small form of its last file before it deletes itself.
+    boot, store, mdir, _ = with_a_last_step(tmp_path, monkeypatch)
+    state, status, gone, off = boot()
+    assert (state["state"], state["detail"], gone, off) == ("done", "the trainer finished; the last step: done", True, False)
+    assert "new-30.bps" in json.loads(store.get_bytes(sup.ARTIFACTS + "new-word.json"))         # the run's own file was up before it began
+    assert store.get_bytes(sup.ARTIFACTS + "new-extra.bps") == b"e" * 4000 and status["outcome"] == "done"
+
+
+@pytest.mark.parametrize("then, over, why", [
+    ("sys.exit(3)", {}, "it ended with code 3"),
+    ("subprocess.Popen(['sleep', '61.75']); time.sleep(60)", {"last_seconds": 1.5}, "it isn't done after 0 minutes"),
+    ("", {"trainer_gone": True}, "FileNotFoundError"),
+])
+def test_a_last_step_that_comes_to_nothing_changes_nothing(tmp_path, monkeypatch, then, over, why):
+    boot, store, mdir, _ = with_a_last_step(tmp_path, monkeypatch, then, **{k: v for k, v in over.items() if k != "trainer_gone"})
+    if "trainer_gone" in over:
+        command = sup.Supervisor.trainer_command
+        monkeypatch.setattr(sup.Supervisor, "_last_program", lambda self, _over: subprocess.run([str(tmp_path / "no-such-program")]) and command(self, False))
+    state, status, gone, off = boot()
+    assert (state["state"], gone, off) == ("done", True, False) and "unsent" not in state
+    assert state["detail"].startswith("the trainer finished; the last step: nothing, ") and why in state["detail"]
+    kept = {x[len(sup.ARTIFACTS):] for x, _size in store.list(sup.ARTIFACTS)}
+    assert "new-30.bps" in kept and "new-extra.bps" not in kept and not (mdir / "checkpoints" / "new-extra.bps").exists()
+    assert ("new-word.json" in kept) == ("trainer_gone" not in over)                            # its small record says what became of it
+    assert not subprocess.run(["pgrep", "-f", "sleep 61.75"], capture_output=True).stdout      # what it started went with it
+
+
+def test_a_last_step_whose_file_the_bucket_refuses_doesnt_keep_the_machine(tmp_path, monkeypatch):
+    boot, store, mdir, _ = with_a_last_step(tmp_path, monkeypatch)
+    upload = sup.Supervisor.upload_artifact
+    monkeypatch.setattr(sup.Supervisor, "upload_artifact", lambda self, name, st=None: name != "new-extra.bps" and upload(self, name, st))
+    monkeypatch.setattr(sup.time, "sleep", lambda s, sleep=time.sleep: sleep(min(s, 0.1)))
+    state, status, gone, off = boot()
+    assert (state["state"], gone, off) == ("done", True, False) and "unsent" not in state
+    assert "new-extra.bps didn't get through to the bucket" in state["detail"]
+
+
+@pytest.mark.parametrize("sign", ["preempted", "stop"])
+def test_a_last_step_gives_way_when_the_machine_goes_down_or_a_stop_is_asked_for(tmp_path, monkeypatch, sign):
+    # The run is over and safe: a Spot stop here must not cost another start.
+    boot, store, mdir, _ = with_a_last_step(tmp_path, monkeypatch, "time.sleep(60)", last_seconds=60.0)
+    program = sup.Supervisor._last_program
+
+    def meanwhile(self, over):
+        if sign == "stop":
+            store.put_bytes(STOP_MARKER, b"{}")
+        else:
+            self._shutdown.set()
+        return program(self, over)
+    monkeypatch.setattr(sup.Supervisor, "_last_program", meanwhile)
+    t0 = time.time()
+    state, status, gone, off = boot()
+    assert time.time() - t0 < 40 and (state["state"], gone, off) == ("done", True, False)
+    assert ("the machine is going down" if sign == "preempted" else "a stop was asked for") in state["detail"]
+
+
+def test_no_last_step_without_room_under_the_cap_or_with_a_file_that_isnt_up(tmp_path, monkeypatch):
+    # $1.00 an hour and 14 minutes left: less than the ten that stay free and the five it needs at least.
+    boot, store, mdir, _ = with_a_last_step(tmp_path, monkeypatch, machine_per_hour=1.0, ip_per_hour=0.0, disk_per_hour=0.0, budget_usd=14 / 60, budget_margin_seconds=0.0,
+                                            session_tail_seconds=0.0, last_seconds=900.0)
+    state, status, gone, off = boot()
+    assert (state["state"], gone) == ("done", True) and "no last step: 4 minutes of room under the cap" in state["detail"]
+    assert store.get_bytes(sup.ARTIFACTS + "new-extra.bps") is None and store.get_bytes(sup.ARTIFACTS + "new-30.bps") is not None
+
+
+def test_a_last_step_waits_for_the_start_that_sends_the_runs_own_file(tmp_path, monkeypatch):
+    boot, store, mdir, refused = with_a_last_step(tmp_path, monkeypatch, tries=4)
+    state, status, gone, off = boot()
+    assert (state, status["stop_reason"], gone, off) == (None, "unsent", False, True) and not (mdir / "checkpoints" / "new-word.json").exists()
+    state, status, gone, off = boot()
+    assert (state["state"], gone) == ("done", True) and state["detail"].endswith("the last step: done")
+    assert store.get_bytes(sup.ARTIFACTS + "new-extra.bps") == b"e" * 4000
+
+
+def test_a_file_of_another_run_doesnt_keep_the_machine(tmp_path, monkeypatch):
+    boot, store, mdir, refused = bucket_that_refuses(tmp_path, monkeypatch, reuse_artifacts=[{"run": "other", "pattern": "new-3*.bps"}])
+    store.sibling("other").put_bytes(sup.ARTIFACTS + "new-30.bps", b"f" * 5000)
+    state, status, gone, off = boot()
+    assert (state["state"], gone, refused) == ("done", True, [])
+
+
 def test_a_finished_runs_small_results_dont_wait_for_a_checkpoint(tmp_path, monkeypatch):
     # The first checkpoint's upload lasts until the result is in the bucket, as one of 137 GB
     # that the cap would cut off. The run ends meanwhile, and its result goes up beside it.

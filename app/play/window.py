@@ -22,7 +22,8 @@ from .small import Choice, FitLabel, Tick
 from .table_view import Picture, TableView
 
 NEXT_HAND_MS = {"at once": 1500, "normal": 4000, "slow": 7000}
-NO_ENGINE = f"The table needs the engine part of PokerScribe, and it isn't built yet.\nIn {bots.TERMINAL}, in PokerScribe's folder:  {bots.ENGINE}"
+NO_ENGINE = (f"The table needs the engine part of PokerScribe. It isn't built yet, or it is older than the table.\n"
+             f"In {bots.TERMINAL}, in PokerScribe's folder:  {bots.ENGINE}")
 
 
 class SettingsDialog(QDialog):
@@ -206,18 +207,23 @@ class PlayWindow(QMainWindow):
             self.bar.shut("No table yet")
             return
         strategy, problem = bots.find(self.prefs.strategy)
-        key = self.prefs.lineup if self.prefs.lineup in bots.BY_KEY else "council"
+        key = self.prefs.lineup if self.prefs.lineup in bots.BY_KEY else "both"
         if strategy is None:
             if bots.BY_KEY[key].needs_file:
                 key = "learned"
             self.problem.setText(f"{problem}\n\nTo make a small one, type this in {bots.TERMINAL}, in PokerScribe's folder:\n{bots.MAKE}\n\n"
                                  "Or choose a file in the settings. The weak players need none.")
+        elif not bots.can_sit(key, strategy):
+            key = "council"
         self.problem.setVisible(strategy is None)
         self.advice_card.setVisible(strategy is not None)
         for k, x in enumerate(bots.LINEUPS):
-            self.lineup.model().item(k).setEnabled(strategy is not None or not x.needs_file)
+            self.lineup.model().item(k).setEnabled(bots.can_sit(x.key, strategy))
         self.lineup.setCurrentIndex(self.lineup.findData(key))
-        self.about.setText(bots.BY_KEY[key].about)
+        about = bots.BY_KEY[key].about
+        if bots.BY_KEY[key].needs_file and strategy.mend:
+            about += " Its mend for very big raises is in."
+        self.about.setText(about)
         dice = random.Random(self.seed) if self.seed is not None else random.SystemRandom()
         chairs = bots.table(key, strategy, dice)
         self.labels = ["", *(c.label for c in chairs)] if key == "mix" else [""] * 6

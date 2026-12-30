@@ -358,7 +358,7 @@ def test_recover_deletes_a_finished_runs_machine_with_delete_when_finished(tmp_p
     # disk billing, so recover deletes it (S1b Route L, PLAN.md section 4, "Clean-up").
     ctx, fake, out = make_ctx(tmp_path, DELETE_WHEN_FINISHED="true")
     fake.add("ps-hu-test", status="TERMINATED")
-    write_json(ctx.store, STATE, {"state": "done", "detail": "finished"})
+    write_json(ctx.store, STATE, {"state": "done", "detail": "finished", "session": "s1"})        # as the supervisor writes it
     assert control.recover(ctx, once=True) == 0
     assert "ps-hu-test" not in fake.instances and "start" not in fake.verbs()
     delete = next(c for c in fake.calls if "delete" in c)
@@ -369,6 +369,33 @@ def test_recover_deletes_a_finished_runs_machine_with_delete_when_finished(tmp_p
     fake.add("ps-hu-test", status="TERMINATED")
     write_json(ctx.store, STATE, {"state": "done", "detail": "finished"})
     assert control.recover(ctx, once=True) == 0 and "ps-hu-test" in fake.instances
+
+
+def test_recover_starts_a_machine_whose_last_uploads_failed(tmp_path):
+    # It went off by itself, and only its disk has the file: the same machine again, never a new one in its place.
+    ctx, fake, out = make_ctx(tmp_path, DELETE_WHEN_FINISHED="true", ZONES="us-central1-a,us-central1-b", RECREATE_AFTER_FAILED_STARTS="1")
+    fake.add("ps-hu-test", status="TERMINATED", started=time.time() - 3600)
+    write_json(ctx.store, STATUS, {"updated_at": time.time() - 60, "stop_reason": "unsent", "cost": {"total_usd": 10.0}})
+    snap = control.snapshot(ctx)
+    assert snap["unsent"] and control.decide(snap, ctx.s, failed_starts=5)[0] == "start"
+    assert control.recover(ctx, once=True) == 0
+    assert fake.verbs()[-1] == "start" and "delete" not in fake.verbs()
+    # A later start that never reported leaves that word standing: it is the same disk. A machine made since has a new one.
+    fake.instances["ps-hu-test"].update(creationTimestamp=iso(time.time() - 9000), lastStartTimestamp=iso(time.time() - 60), status="TERMINATED")
+    write_json(ctx.store, STATUS, {"updated_at": time.time() - 7200, "stop_reason": "unsent", "cost": {"total_usd": 10.0}})
+    assert control.snapshot(ctx)["unsent"]
+    fake.instances["ps-hu-test"].update(creationTimestamp=iso(time.time() - 60))
+    assert not control.snapshot(ctx)["unsent"]
+
+
+def test_recover_doesnt_delete_the_only_copy(tmp_path):
+    ctx, fake, out = make_ctx(tmp_path, DELETE_WHEN_FINISHED="true")
+    fake.add("ps-hu-test", status="TERMINATED")
+    write_json(ctx.store, STATE, {"state": "budget", "detail": "the cap", "unsent": ["one-tree-817750000.bps"]})
+    assert control.recover(ctx, once=True) == 1
+    assert "ps-hu-test" in fake.instances and "delete" not in fake.verbs()
+    assert "NOT deleted: ps-hu-test" in out[-1] and "one-tree-817750000.bps" in out[-1]
+    assert control.cleanup(ctx, ask=lambda q: "n") == 1 and "ONLY copy of one-tree-817750000.bps" in "".join(out[-3:]) and "ps-hu-test" in fake.instances
 
 
 def test_a_restart_keeps_the_time_limits_delete_action(tmp_path):

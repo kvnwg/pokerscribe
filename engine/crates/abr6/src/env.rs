@@ -8,6 +8,13 @@
 //! decision: the same seed gives the same hands and the same answers, bit for bit. Only the
 //! learner's decisions leave the environment ([`TableEnv::observe`], [`TableEnv::step`]); the
 //! target's are played inside it. A hand's reward is the learner's real chips won or lost.
+//!
+//! A slow target (a bot that thinks) can be asked by several threads at once
+//! ([`TableEnv::set_threads`]): then the hands of a batch are played side by side, each with a
+//! generator of its own that the environment's one starts. The hands are other ones than with one
+//! thread, but the same for any number of threads above one.
+
+use std::sync::Mutex;
 
 use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, Card, Chips, Config, Deal, EvalRanker, State, MAX_PLAYERS};
@@ -24,6 +31,42 @@ struct Game {
     state: State,
     me: usize,
     done: bool,
+}
+
+/// Plays `target` in `g` until the learner is to act or the hand is over: the learner's payoff if it
+/// ended now, and how many of the target's actions weren't legal.
+fn play_on(target: &SharedTarget, g: &mut Game, rng: &mut cfr::Rng, probs: &mut ActionProbs) -> (Option<f64>, u64) {
+    let mut illegal = 0;
+    loop {
+        if g.done {
+            return (None, illegal);
+        }
+        if g.state.is_terminal() {
+            g.done = true;
+            let pay = g.state.payouts(&EvalRanker).expect("the hand is over")[g.me];
+            return (Some(pay as f64), illegal);
+        }
+        let seat = g.state.current_player().expect("someone is to act");
+        if seat == g.me {
+            return (None, illegal);
+        }
+        let hole = g.state.hole_cards(seat);
+        probs.clear();
+        target.action_probs(&PublicState::new(&g.state), hole, probs);
+        let u = rng.next_f64();
+        let legal = g.state.legal_actions();
+        let fallback = if legal.check {
+            Action::Check
+        } else {
+            Action::Fold
+        };
+        let mut action = probs.sample(u).unwrap_or(fallback);
+        if !legal.allows(action) {
+            illegal += 1;
+            action = fallback;
+        }
+        g.state.apply(action).expect("a legal action");
+    }
 }
 
 /// A hand that ended: the game's index and the learner's payoff in chips.
@@ -46,6 +89,7 @@ pub struct TableEnv {
     waiting: Vec<(usize, Vec<Option<Action>>)>,
     probs: ActionProbs,
     illegal_target: u64,
+    threads: usize,
 }
 
 impl TableEnv {
@@ -92,7 +136,13 @@ impl TableEnv {
             waiting: Vec::new(),
             probs: ActionProbs::new(),
             illegal_target: 0,
+            threads: 1,
         })
+    }
+
+    /// How many threads ask the target, one hand each (module docs). 1, as it starts: one after the other.
+    pub fn set_threads(&mut self, threads: usize) {
+        self.threads = threads.max(1);
     }
 
     pub fn players(&self) -> usize {
@@ -170,52 +220,52 @@ impl TableEnv {
             };
         }
         self.resets += 1;
-        let mut ended = Vec::new();
-        for e in 0..self.games.len() {
-            self.settle(e, &mut ended);
-        }
+        let all: Vec<usize> = (0..self.games.len()).collect();
+        let ended = self.settle(&all);
         self.collect_waiting();
         ended
     }
 
-    /// Plays the target in game `e` until the learner is to act or the hand is over.
-    fn settle(&mut self, e: usize, ended: &mut Vec<Ended>) {
-        loop {
-            let g = &mut self.games[e];
-            if g.done {
-                return;
+    /// Plays the target in these games (in index order) until each is the learner's turn or over. Returns the hands that ended.
+    fn settle(&mut self, which: &[usize]) -> Vec<Ended> {
+        let mut ended = Vec::new();
+        if self.threads == 1 {
+            for &game in which {
+                let (payoff, illegal) = play_on(&self.target, &mut self.games[game], &mut self.rng, &mut self.probs);
+                self.illegal_target += illegal;
+                ended.extend(payoff.map(|payoff| Ended { game, payoff }));
             }
-            if g.state.is_terminal() {
-                g.done = true;
-                let pay = g.state.payouts(&EvalRanker).expect("the hand is over")[g.me];
-                ended.push(Ended {
-                    game: e,
-                    payoff: pay as f64,
-                });
-                return;
-            }
-            let seat = g.state.current_player().expect("someone is to act");
-            if seat == g.me {
-                return;
-            }
-            let hole = g.state.hole_cards(seat);
-            self.probs.clear();
-            self.target
-                .action_probs(&PublicState::new(&g.state), hole, &mut self.probs);
-            let u = self.rng.next_f64();
-            let legal = g.state.legal_actions();
-            let fallback = if legal.check {
-                Action::Check
-            } else {
-                Action::Fold
-            };
-            let mut action = self.probs.sample(u).unwrap_or(fallback);
-            if !legal.allows(action) {
-                self.illegal_target += 1;
-                action = fallback;
-            }
-            g.state.apply(action).expect("a legal action");
+            return ended;
         }
+        let seeds: Vec<u64> = which.iter().map(|_| self.rng.next_u64()).collect();
+        let mut next = which.iter().zip(seeds).peekable();
+        let mut jobs = Vec::with_capacity(which.len());
+        for (e, g) in self.games.iter_mut().enumerate() {
+            if let Some((_, seed)) = next.next_if(|(w, _)| **w == e) {
+                jobs.push((e, seed, g));
+            }
+        }
+        assert_eq!(jobs.len(), which.len(), "games in index order, each once");
+        let (jobs, results) = (Mutex::new(jobs.into_iter()), Mutex::new((Vec::new(), 0)));
+        std::thread::scope(|s| {
+            for _ in 0..self.threads.min(which.len()) {
+                s.spawn(|| {
+                    let mut probs = ActionProbs::new();
+                    loop {
+                        let job = jobs.lock().expect("not poisoned").next();
+                        let Some((game, seed, g)) = job else { break };
+                        let (payoff, illegal) = play_on(&self.target, g, &mut cfr::Rng::new(seed), &mut probs);
+                        let mut r = results.lock().expect("not poisoned");
+                        r.0.extend(payoff.map(|payoff| Ended { game, payoff }));
+                        r.1 += illegal;
+                    }
+                });
+            }
+        });
+        let (mut ended, illegal) = results.into_inner().expect("not poisoned");
+        self.illegal_target += illegal;
+        ended.sort_by_key(|x: &Ended| x.game);
+        ended
     }
 
     fn collect_waiting(&mut self) {
@@ -257,6 +307,11 @@ impl TableEnv {
         self.waiting.iter().map(|(e, o)| (*e, o.as_slice()))
     }
 
+    /// The hand of each waiting game, in order, every card in it: for tests and measurements, never for the learner.
+    pub fn waiting_states(&self) -> impl Iterator<Item = &State> {
+        self.waiting.iter().map(|(e, _)| &self.games[*e].state)
+    }
+
     /// One column for each waiting game, in order. Plays them, then the target until each
     /// game is the learner's turn again or over. Returns the hands that ended.
     pub fn step(&mut self, actions: &[u32]) -> Result<Vec<Ended>, String> {
@@ -275,14 +330,14 @@ impl TableEnv {
             }
         }
         self.waiting.clear();
-        let mut ended = Vec::new();
-        for (e, action) in chosen {
+        for &(e, action) in &chosen {
             self.games[e]
                 .state
                 .apply(action)
                 .map_err(|err| format!("game {e}: {err:?}"))?;
-            self.settle(e, &mut ended);
         }
+        let which: Vec<usize> = chosen.iter().map(|c| c.0).collect();
+        let ended = self.settle(&which);
         self.collect_waiting();
         Ok(ended)
     }

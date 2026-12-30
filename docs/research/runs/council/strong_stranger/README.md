@@ -1,0 +1,50 @@
+# A strong stranger in the notes: a third answer beside "weak" and "one of us" ($0)
+
+**Status, 30 December 2026: the plan, written before any hand.** Lab files and our own bots, offline, $0. Seeds 1,320,921 to 1,320,960 (`strong-stranger` in `../../../seeds.json`). Nothing here adopts anything.
+
+**Like you're five.** Our robot has a notebook. For every player it asks one question: "Is that a weak player, or is it my own brother?" If it is surely a weak one, the robot plays tricks to win more from him. But some players are neither: they are strong, only not our brothers. The notebook has no word for them, so it guesses, and now and then it writes "weak" beside somebody strong. Then the robot plays tricks on somebody who doesn't fall for them, and loses. We give the notebook a third word, "strong stranger", and look at how much less often it is wrong.
+
+## The question
+
+The notes weigh two answers against each other: one of our four kinds of weak model, or our own file (`engine/crates/council/src/notes.rs`). They stand still for a strong stranger, and chance alone takes some of them over the line (`../alone/STRONG_TABLES.md`). `rise=0.02` asks for more with every hand. That holds at strong tables, but at tables with weak players it costs part of what the council wins. Told that it sits alone, the council wins about 10 bb/100 more beside two weak players, and loses 0.8 to 1.6 more among five strong strangers (`../alone/SITS_ALONE.md`).
+
+## The third answer
+
+**"Our own file, less sure of itself"** (`engine/crates/council/src/flat.rs`): the chances that our file gives a fold, a check, a call and a raise, each to a power below 1, made to add up to one again, and a small part (the slip) for every move that the rules allow. It needs no second file. A player is unlike us only if he is unlike the better of the two, our file and the flat one, each at its full weight, as `second=` does it with a second file. So nobody whom our file explains can look stranger than today: copies of us are as safe as before.
+
+## Step 1: measure it before anything is built into the council
+
+**One council sits at the table, plays our plain file's moves and keeps notes** (`room --track --every 1 --flat ...`, `moves=off`). After every hand the program writes down, for every other player, how sure today's notes are, and how well our file and each guess explain all he did. Everything else is reckoned from these rows (`stranger.py`).
+
+| Table | Who | Practice cards | Counted cards |
+| --- | --- | --- | --- |
+| Strong | Five of one stranger | lab 1,320,921, real 1,320,923 | lab 1,320,922, real 1,320,924 |
+| Weak | Three weak of five beside two of that stranger; folk (open people), formula, amateur, learned, gut, a table each | the same | the same |
+| Copies | Five that play our own file | the same | the same |
+
+- **Lab:** ours is the tree of today's best file with 60 card groups, the stranger is the third one of `STRONG_TABLES.md` (10 card groups), whose notes look like the real ones'. Made by the commands of `../mixed/files.sh`. These trainings stop by the clock, so my files aren't the very ones of `claude/mixed-pots-1`.
+- **Real:** `five` in its small form, with its mend for very big raises, beside the real `second`, 200 card groups each. **These go first,** because they lie on this machine and the lab's training takes an hour and a half.
+- **People:** the weak ones of 1,316,671 from session 140,000 (practice) and 150,000 (counted), the folk's open people of 1,317,859 from 120,000 and 130,000. The kind of model from the players' own workshop is left out, as on the other pages. The sealed people play nowhere.
+- **Sizes:** practice 24 sessions of 300 hands at the strong table (120 strangers), 8 with copies, 20 for each weak kind (60 weak players). Counted: twice as many.
+
+**The guesses:** power 1, 0.8, 0.6 and 0.4, slip 0, 0.02, 0.05 and 0.1, each with each. (1 and 0 together is today's.)
+
+## How it is read, fixed now
+
+1. **Open hands** are counted for each player: the share of hands 2 to 300 before which the notes stand at or above the line. The five weak kinds count the same.
+2. **Today's lines:** flat at 95% (2.94), and `rise=` 0.02, 0.03 and 0.04, all without a third answer.
+3. **Each guess** gets a line that is open as often against the weak players as `rise=0.02` is: once a flat line at 2.94 or above, once 2.94 with a rise. Then: how often is it open against the strangers? The same at the weak shares of 0.03 and 0.04.
+4. **A line under 2.94 isn't allowed.** If a guess at 2.94 is already open less often against weak players than `rise=0.02`, it can't be compared there, and it is told as a figure only.
+5. **Picked on the practice evenings:** the guess and the kind of line with the fewest open hands against strangers, by point 3 at `rise=0.02`. Its line is fixed there as well.
+6. **Counted once** on the other cards, that one guess with that line. **The bar to go on: open against strangers in at most half as many hands as `rise=0.02`, while it is open against weak players at least as often, less two points.** Lab and real files each by themselves; the errors go by session.
+7. **Copies** may not be open more often than with today's flat line. By the way it is built they can't be.
+
+**If the lab passes and the real files don't, the real ones decide.**
+
+## Step 2, only if it passes
+
+A word for the engine, off by default and in `NOT_IN_AN_EXAM`, with tests. Then A and B (`../alone/forms.txt`) with it in place of `rise=`, told and untold, at strong, mixed and weak tables on the cards of `SITS_ALONE.md`, beside the old forms on the same files. The told B comes first.
+
+## Step 3: a cheat
+
+He looks weak on purpose. How soon and how surely the gate opens for him, and what he takes, is measured with `warm`, not argued.

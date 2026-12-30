@@ -714,6 +714,18 @@ fn a_save_waits_for_room_on_the_disk() {
     });
     run.wait_for_room("a file", 1_001).unwrap();
     assert!(start.elapsed() > Duration::from_millis(1_400));
+
+    // While it waits it goes on saying so, with JSON lines: the job that reads them ends a silent trainer.
+    let mut lines = Vec::new();
+    run.wait_for_room_saying("a file", 1_001, Duration::from_millis(100), &mut |line| lines.push(line.clone())).unwrap();
+    assert!(lines.is_empty(), "there is room");
+    std::thread::spawn(|| {
+        std::thread::sleep(Duration::from_millis(1_500));
+        FREE.store(1_002, SeqCst);
+    });
+    run.wait_for_room_saying("a file", 1_002, Duration::from_millis(100), &mut |line| lines.push(line.clone())).unwrap();
+    assert!((5..=15).contains(&lines.len()), "{}", lines.len());
+    assert!(lines.iter().all(|x| x["event"] == "waiting for room" && x["what"] == "a file" && x["bytes"] == 1_002 && x.get("iterations").is_none()));
 }
 
 /// The cloud trainer's contract and the commands on its files, on built tables: a run stopped

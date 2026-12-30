@@ -120,8 +120,8 @@ impl Table {
         };
         let mut players: Vec<_> = seats.iter().map(player).collect();
         players.iter_mut().flatten().for_each(|p| p.begin_session(settings.session));
-        if let Some(Adviser::Council(council)) = &mut adviser {
-            council.begin_session(settings.session);
+        if let Some(adviser) = &mut adviser {
+            adviser.begin_session(settings.session);
         }
         Ok(Table { game, settings, seats, players, adviser, dealt: 0, hand: None })
     }
@@ -161,8 +161,8 @@ impl Table {
             match &mut self.players[place] {
                 Some(player) => player.begin_hand(&hand.view(seat)),
                 None => {
-                    if let Some(Adviser::Council(council)) = &mut self.adviser {
-                        council.begin_hand(&hand.view(seat));
+                    if let Some(adviser) = &mut self.adviser {
+                        adviser.begin_hand(&hand.view(seat));
                     }
                 }
             }
@@ -204,11 +204,12 @@ impl Table {
         if !hand.state.legal_actions().allows(action) {
             return Err(format!("{action} isn't allowed here"));
         }
-        if matches!(self.adviser, Some(Adviser::Council(_))) {
-            // It is asked at every decision, heard or not (`council::agent::Adviser::chances`).
-            self.advice()?;
+        let hand = self.hand.as_mut().expect("it is running");
+        let heard = hand.advice.as_ref().is_some_and(|(at, _)| *at == hand.state.history().len());
+        if let Some(adviser) = self.adviser.as_mut().filter(|_| !heard) {
+            adviser.unheard(&hand.view(hand.state.current_player().expect("the person's turn")));
         }
-        self.hand.as_mut().expect("it is running").state.apply(action).expect("a legal move");
+        hand.state.apply(action).expect("a legal move");
         self.after_a_move();
         Ok(())
     }
@@ -260,8 +261,8 @@ impl Table {
             match &mut self.players[hand.places[seat] as usize] {
                 Some(player) => player.end_hand(&hand.view(seat)),
                 None => {
-                    if let Some(Adviser::Council(council)) = &mut self.adviser {
-                        council.end_hand(&hand.view(seat));
+                    if let Some(adviser) = &mut self.adviser {
+                        adviser.end_hand(&hand.view(seat));
                     }
                 }
             }

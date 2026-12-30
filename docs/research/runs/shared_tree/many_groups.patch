@@ -1,0 +1,468 @@
+diff --git a/engine/crates/abstract_game/src/hands.rs b/engine/crates/abstract_game/src/hands.rs
+index 53792ac..377da0a 100644
+--- a/engine/crates/abstract_game/src/hands.rs
++++ b/engine/crates/abstract_game/src/hands.rs
+@@ -10,7 +10,7 @@
+ //!
+ //! **Buckets of every hand at once.** Asking the bucket tables for each of up to 990 hands on
+ //! three streets costs more than the rest of a traversal. [`BoardRows`] holds the answers for
+-//! every board up to a renaming of the suits: 152,646 rows of 1,326 bytes, 202 MB, made in a
++//! every board up to a renaming of the suits: 152,646 rows of 1,326 numbers, 405 MB, made in a
+ //! few seconds from the tables and shared by all threads. Without it
+ //! ([`TableGame::with_board_rows`] not called) the tables are asked hand by hand: the same
+ //! run, slower.
+@@ -34,7 +34,7 @@ const HANDS: usize = 1326;
+ /// players.
+ const MOST_HANDS: usize = 990;
+ /// In a row, a hand that shares a card with the board.
+-const BLOCKED: u8 = 255;
++const BLOCKED: u16 = u16::MAX;
+ 
+ /// The number of a hand, 0 to 1,325, `a` and `b` in either order.
+ #[inline]
+@@ -74,8 +74,8 @@ impl Hasher for Mix {
+ pub struct BoardRows {
+     /// For the flop, turn and river: a renamed board's row.
+     boards: [HashMap<u64, u32, BuildHasherDefault<Mix>>; 3],
+-    rows: [Vec<u8>; 3],
+-    preflop: Vec<u8>,
++    rows: [Vec<u16>; 3],
++    preflop: Vec<u16>,
+     /// For each renaming of the suits, each hand's new number.
+     renamed: Vec<[u16; HANDS]>,
+ }
+@@ -113,14 +113,14 @@ fn renamed_card(c: Card, to: [u8; 4]) -> Card {
+     c & !3 | to[(c & 3) as usize]
+ }
+ 
+-fn small(bucket: u64) -> u8 {
++fn small(bucket: u64) -> u16 {
+     assert!(
+-        bucket < cfr::hands::ROW as u64,
++        bucket < cfr::hands::MAX_BUCKETS as u64,
+         "the every-hand traversal takes at most {} buckets a street, and a hand is in bucket \
+          {bucket}",
+-        cfr::hands::ROW
++        cfr::hands::MAX_BUCKETS
+     );
+-    bucket as u8
++    bucket as u16
+ }
+ 
+ /// Calls `f` for every set of `k` cards, in order.
+@@ -142,7 +142,7 @@ impl BoardRows {
+     /// Asks `buckets` about every hand on every board, on `threads` threads.
+     pub fn build<B: Bucketer + Sync>(buckets: &B, threads: usize) -> BoardRows {
+         let mut boards: [HashMap<_, _, _>; 3] = Default::default();
+-        let mut rows: [Vec<u8>; 3] = Default::default();
++        let mut rows: [Vec<u16>; 3] = Default::default();
+         for (s, k) in [3, 4, 5].into_iter().enumerate() {
+             let mut list: Vec<Vec<Card>> = Vec::new();
+             let map = &mut boards[s];
+@@ -156,7 +156,7 @@ impl BoardRows {
+             rows[s] = vec![BLOCKED; list.len() * HANDS];
+             let (list, next) = (&list, AtomicUsize::new(0));
+             // Which thread fills which row doesn't matter: a row is its board's alone.
+-            let mut free: Vec<Option<&mut [u8]>> =
++            let mut free: Vec<Option<&mut [u16]>> =
+                 rows[s].chunks_mut(HANDS * 64).map(Some).collect();
+             let free = std::sync::Mutex::new(&mut free);
+             std::thread::scope(|scope| {
+@@ -200,9 +200,9 @@ impl BoardRows {
+ 
+     /// Bytes the rows take.
+     pub fn bytes(&self) -> usize {
+-        self.rows.iter().map(Vec::len).sum::<usize>()
++        2 * self.rows.iter().map(Vec::len).sum::<usize>()
+             + self.renamed.len() * std::mem::size_of::<[u16; HANDS]>()
+-            + self.preflop.len()
++            + 2 * self.preflop.len()
+     }
+ 
+     /// The boards told apart on the flop, turn and river.
+@@ -212,8 +212,8 @@ impl BoardRows {
+ 
+     /// Calls `f` with a way to look hands up on `board` by their number.
+     #[inline]
+-    fn on(&self, board: &[Card]) -> impl Fn(usize) -> u8 + '_ {
+-        let (row, renamed): (&[u8], Option<&[u16; HANDS]>) = if board.is_empty() {
++    fn on(&self, board: &[Card]) -> impl Fn(usize) -> u16 + '_ {
++        let (row, renamed): (&[u16], Option<&[u16; HANDS]>) = if board.is_empty() {
+             (&self.preflop, None)
+         } else {
+             let (key, to) = rename(board);
+@@ -392,7 +392,7 @@ impl<B: Bucketer + Sync> HandGame for TableGame<B> {
+         deal.ids.truncate(keep);
+     }
+ 
+-    fn hand_buckets(&self, deal: &HandDeal, round: usize, out: &mut [u8]) {
++    fn hand_buckets(&self, deal: &HandDeal, round: usize, out: &mut [u16]) {
+         let board = &deal.board[..Street::ALL[round].board_len()];
+         match self.board_rows() {
+             Some(rows) => {
+diff --git a/engine/crates/abstract_game/tests/hands.rs b/engine/crates/abstract_game/tests/hands.rs
+index b5a5e93..1331afd 100644
+--- a/engine/crates/abstract_game/tests/hands.rs
++++ b/engine/crates/abstract_game/tests/hands.rs
+@@ -342,6 +342,62 @@ fn board_rows_change_nothing_but_the_speed() {
+     assert_eq!(bits(&plain), bits(&quick));
+ }
+ 
++/// [`Made`]'s groups with 36 empty ones after each: 740 a street, more than a row has places.
++struct Spread;
++
++impl Bucketer for Spread {
++    fn num_buckets(&self, street: Street) -> u64 {
++        Made.num_buckets(street) * if street == Street::Preflop { 1 } else { 37 }
++    }
++    fn bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
++        Made.bucket(hole, board) * if board.is_empty() { 1 } else { 37 }
++    }
++}
++
++/// More groups than a row has places are the same run to the bit, with few hands a deal, asked
++/// table by table or all at once. With all the hands such a game is refused.
++#[test]
++fn many_buckets_are_the_same_run() {
++    let wide = || TableGame::with_rules(4, 10, rules(false, 0), &menus(), Spread, 1 << 24).unwrap();
++    let mut cfg = MccfrConfig::new(Sampling::EveryHand, 9).compact(100.0);
++    assert!(cfr::hands::fits(&wide(), &layout(&wide()), None).is_err());
++    assert!(cfr::hands::fits(&wide(), &layout(&wide()), Some(257)).is_err());
++    cfg.hands_per_deal = Some(64);
++    let few_game = game(4, 10, rules(false, 0));
++    let street: Vec<bool> = (0..few_game.groups() as u32).map(|g| few_game.group_shape(g).street == Street::Preflop).collect();
++    let groups = few_game.groups() as u64;
++    let mut few = train(few_game, cfg);
++    few.run(150);
++    let small: std::collections::HashMap<u64, Vec<u64>> = {
++        let mut all = std::collections::HashMap::new();
++        few.for_each_set(|key, r, sums| {
++            let (bucket, group) = (key / groups, key % groups);
++            let bucket = bucket * if street[group as usize] { 1 } else { 37 };
++            all.insert(bucket * groups + group, r.iter().chain(sums).map(|x| x.to_bits()).collect());
++        });
++        all
++    };
++    let rows = Arc::new(BoardRows::build(&Spread, 4));
++    for quick in [false, true] {
++        let game = if quick { wide().with_board_rows(rows.clone()) } else { wide() };
++        let layout = layout(&game);
++        let mut many = Mccfr::every_hand(game, cfg, layout);
++        many.run(150);
++        let mut same = 0;
++        many.for_each_set(|key, r, sums| {
++            let got: Vec<u64> = r.iter().chain(sums).map(|x| x.to_bits()).collect();
++            match small.get(&key) {
++                Some(x) => {
++                    assert_eq!(x, &got);
++                    same += got.iter().any(|&x| x != 0) as u32;
++                }
++                None => assert!(got.iter().all(|&x| f64::from_bits(x) == 0.0)),
++            }
++        });
++        assert!(same > 1000, "{same}");
++    }
++}
++
+ /// Push-or-fold with 10 big blinds, whose exact solution is `fixtures/push_fold_10bb.txt`
+ /// (see `push_fold.rs`). The bars are that test's; today's trainer needs 40 million
+ /// iterations for them.
+diff --git a/engine/crates/blueprint/src/program.rs b/engine/crates/blueprint/src/program.rs
+index 3b94715..166ea2f 100644
+--- a/engine/crates/blueprint/src/program.rs
++++ b/engine/crates/blueprint/src/program.rs
+@@ -805,7 +805,7 @@ fn bench(a: &Args) -> Result<(), String> {
+                     .filter(|_| spec.training.dense.is_some())
+                 {
+                     Some(layout) if spec.training.every_hand => {
+-                        cfr::hands::fits(&game, &layout)?;
++                        cfr::hands::fits(&game, &layout, spec.training.hands_per_deal)?;
+                         let rows = BoardRows::build(&buckets, rayon::current_num_threads());
+                         Mccfr::every_hand(game.with_board_rows(Arc::new(rows)), cfg, layout)
+                     }
+diff --git a/engine/crates/blueprint/src/train.rs b/engine/crates/blueprint/src/train.rs
+index dec21f3..c57f99a 100644
+--- a/engine/crates/blueprint/src/train.rs
++++ b/engine/crates/blueprint/src/train.rs
+@@ -147,7 +147,7 @@ impl RunSpec for TableSpec {
+             return Ok(game);
+         }
+         if let Some(layout) = dense_layout(self, &game)? {
+-            cfr::hands::fits(&game, &layout).map_err(bad)?;
++            cfr::hands::fits(&game, &layout, self.training.hands_per_deal).map_err(bad)?;
+         }
+         let rows = BoardRows::build(buckets, rayon::current_num_threads());
+         Ok(game.with_board_rows(Arc::new(rows)))
+@@ -166,7 +166,7 @@ impl RunSpec for TableSpec {
+                 let mut solver = match saved {
+                     Some(path) => Mccfr::resume_every_hand(game, layout, path)?,
+                     None => {
+-                        cfr::hands::fits(&game, &layout).map_err(bad)?;
++                        cfr::hands::fits(&game, &layout, self.training.hands_per_deal).map_err(bad)?;
+                         Mccfr::every_hand(game, cfg, layout)
+                     }
+                 };
+diff --git a/engine/crates/cfr/src/checkpoint.rs b/engine/crates/cfr/src/checkpoint.rs
+index 01fa70c..d6bf3a6 100644
+--- a/engine/crates/cfr/src/checkpoint.rs
++++ b/engine/crates/cfr/src/checkpoint.rs
+@@ -467,13 +467,16 @@ impl<G: Game> Mccfr<G> {
+     where
+         G: HandGame,
+     {
+-        crate::hands::fits(&game, &layout).map_err(bad)?;
++        let wide = crate::hands::wide(&layout);
+         let mut solver = Self::load(game, Some(layout), path.as_ref())?;
++        if let Places::Dense(layout) = &solver.core.places {
++            crate::hands::fits(&solver.core.game, layout, solver.core.cfg.hands_per_deal).map_err(bad)?;
++        }
+         if solver.core.cfg.sampling != Sampling::EveryHand {
+             return Err(bad("a checkpoint of a run that updates one hand a \
+                             traversal, not every hand"));
+         }
+-        solver.core.every_hand = Some(EveryHand::new());
++        solver.core.every_hand = Some(EveryHand::new(wide));
+         Ok(solver)
+     }
+ 
+diff --git a/engine/crates/cfr/src/hands.rs b/engine/crates/cfr/src/hands.rs
+index 524c53a..f4af35e 100644
+--- a/engine/crates/cfr/src/hands.rs
++++ b/engine/crates/cfr/src/hands.rs
+@@ -45,8 +45,10 @@ use crate::game::Game;
+ use crate::mccfr::{Core, Places, Worker};
+ use crate::rng::Rng;
+ 
+-/// Buckets a decision point can have: a bucket is a byte.
++/// Places in a row, each a byte: a round's buckets with all the hands, the buckets the hands fall into with some of them.
+ pub const ROW: usize = 256;
++/// Buckets a round can have when at most [`ROW`] hands play a deal. With all the hands it is [`ROW`].
++pub const MAX_BUCKETS: usize = u16::MAX as usize;
+ /// Hands a player can hold in one deal: 990 in hold'em with two players.
+ pub const MAX_HANDS: usize = 4 * ROW;
+ /// Betting rounds a game can have.
+@@ -101,7 +103,7 @@ pub trait HandGame: Game + Sync {
+     /// traversing player.
+     type Deal: Default + Send + Sync + 'static;
+ 
+-    /// Buckets in a betting round, at most [`ROW`].
++    /// Buckets in a betting round, at most [`ROW`], or [`MAX_BUCKETS`] with few hands a deal ([`fits`]).
+     fn buckets(&self, round: usize) -> usize;
+ 
+     /// The first decision point.
+@@ -122,7 +124,7 @@ pub trait HandGame: Game + Sync {
+ 
+     /// The bucket of each of `player`'s hands in `round`, `out` being as long as there are
+     /// hands. Called at most once a round for each deal.
+-    fn hand_buckets(&self, deal: &Self::Deal, round: usize, out: &mut [u8]);
++    fn hand_buckets(&self, deal: &Self::Deal, round: usize, out: &mut [u16]);
+ 
+     /// The bucket of another player's hand in `round`.
+     fn other_bucket(&self, deal: &Self::Deal, seat: usize, round: usize) -> usize;
+@@ -150,21 +152,22 @@ pub fn draw_hands(hands: usize, keep: usize, rng: &mut Rng, mut swap: impl FnMut
+     }
+ }
+ 
+-/// Whether the traversal can run `game` with `layout`: rows of at most [`ROW`] buckets, and
+-/// no more actions, players or rounds than it has room for.
+-pub fn fits<G: HandGame>(game: &G, layout: &DenseLayout) -> Result<(), String> {
++/// Whether the traversal can run `game` with `layout` and `hands` hands a deal (`None`: all): rows of at most [`ROW`] places,
++/// and no more actions, players or rounds than it has room for.
++pub fn fits<G: HandGame>(game: &G, layout: &DenseLayout, hands: Option<u32>) -> Result<(), String> {
+     let seats = game.num_players();
+     if seats > MAX_SEATS {
+         return Err(format!(
+             "{seats} players, and the every-hand traversal takes {MAX_SEATS}"
+         ));
+     }
++    let most = if hands.is_some_and(|k| k as usize <= ROW) { MAX_BUCKETS } else { ROW };
+     for g in 0..layout.groups() {
+         let group = layout.group(g);
+-        if group.sets > ROW as u64 || group.actions > MAX_ACTIONS {
++        if group.sets > most as u64 || group.actions > MAX_ACTIONS {
+             return Err(format!(
+                 "decision point {g} has {} buckets and {} actions: the every-hand traversal \
+-                 takes at most {ROW} and {MAX_ACTIONS}",
++                 takes at most {most} and {MAX_ACTIONS} with {hands:?} hands a deal",
+                 group.sets, group.actions
+             ));
+         }
+@@ -172,6 +175,11 @@ pub fn fits<G: HandGame>(game: &G, layout: &DenseLayout) -> Result<(), String> {
+     Ok(())
+ }
+ 
++/// Whether a round of `layout` has more buckets than a row has places.
++pub(crate) fn wide(layout: &DenseLayout) -> bool {
++    (0..layout.groups()).any(|g| layout.group(g).sets > ROW as u64)
++}
++
+ /// How the threads of an every-hand run share the rows that all of them want. One thread alone
+ /// shares nothing, and its run is the same with any of these.
+ #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
+@@ -337,9 +345,15 @@ struct Round {
+     /// Places in use.
+     places: usize,
+     /// With some of the hands: the bucket at each place.
+-    of: [u8; ROW],
++    of: [u16; ROW],
++    /// Each hand's bucket, and each bucket's place while they are sorted ([`NONE`] otherwise).
++    wide: [u16; MAX_HANDS],
++    place: Vec<u16>,
+ }
+ 
++/// No place yet.
++const NONE: u16 = u16::MAX;
++
+ /// The hands against one rank to beat.
+ struct Cut {
+     best: u32,
+@@ -372,6 +386,8 @@ impl<D: Default> Scratch<D> {
+                     count: [0.0; ROW],
+                     places: 0,
+                     of: [0; ROW],
++                    wide: [0; MAX_HANDS],
++                    place: Vec::new(),
+                 })
+                 .collect(),
+             ranks: vec![0; MAX_HANDS],
+@@ -399,17 +415,20 @@ pub(crate) struct EveryHand<G: Game> {
+     pub locks: Locks,
+     /// [`Sharing::merge_every`].
+     pub merge_every: u32,
++    /// Some round has more buckets than a row has places.
++    pub wide: bool,
+     pub tremble: Option<Tremble>,
+     /// An `Arc<dyn Visitors<G>>`, seen by [`iteration_with_visitors`] only.
+     pub visitors: Option<Box<dyn Any + Send + Sync>>,
+ }
+ 
+ impl<G: HandGame> EveryHand<G> {
+-    pub fn new() -> Self {
++    pub fn new(wide: bool) -> Self {
+         EveryHand {
+             iteration: iteration::<G>,
+             locks: Locks::new(false),
+             merge_every: 0,
++            wide,
+             tremble: None,
+             visitors: None,
+         }
+@@ -492,12 +511,15 @@ fn round<G: HandGame>(core: &Core<G>, w: &mut Worker, mut visiting: Option<&mut
+         let s = &mut *scratch;
+         let mut hands = core.game.deal_others(&mut s.deal, player, &mut w.rng);
+         assert!(hands <= MAX_HANDS, "at most {MAX_HANDS} hands");
++        let every = core.every_hand.as_ref().expect("an every-hand run");
+         let keep = core.cfg.hands_per_deal.map_or(hands, |k| k as usize);
+         let some = keep < hands;
+         if some {
+             core.game.keep_hands(&mut s.deal, hands, keep, &mut w.rng);
+             hands = keep;
+         }
++        // More buckets than a row has places: the few hands there are take the places, all of them or not.
++        let some = some || every.wide;
+         s.rounds.iter_mut().for_each(|r| r.ready = false);
+         let visitors = match &mut visiting {
+             None => 0,
+@@ -506,7 +528,6 @@ fn round<G: HandGame>(core: &Core<G>, w: &mut Worker, mut visiting: Option<&mut
+         let Places::Dense(layout) = &core.places else {
+             unreachable!("every-hand runs have the dense layout");
+         };
+-        let every = core.every_hand.as_ref().expect("an every-hand run");
+         let together = core.cfg.threads > 1;
+         let mut t = Traversal {
+             game: &core.game,
+@@ -654,25 +675,30 @@ impl<G: HandGame> Traversal<'_, G> {
+             return;
+         }
+         r.ready = true;
+-        let bucket = &mut r.bucket[..self.hands];
+-        self.game.hand_buckets(self.deal, round, bucket);
++        let (bucket, wide) = (&mut r.bucket[..self.hands], &mut r.wide[..self.hands]);
++        self.game.hand_buckets(self.deal, round, wide);
+         if self.some {
+-            const NONE: u16 = u16::MAX;
+-            let mut place = [NONE; ROW];
++            r.place.resize(self.game.buckets(round), NONE);
+             r.places = 0;
+-            for b in bucket {
+-                let p = &mut place[*b as usize];
++            for (b, &wide) in bucket.iter_mut().zip(wide.iter()) {
++                let p = &mut r.place[wide as usize];
+                 if *p == NONE {
+                     *p = r.places as u16;
+-                    r.of[r.places] = *b;
++                    r.of[r.places] = wide;
+                     r.count[r.places] = 0.0;
+                     r.places += 1;
+                 }
+                 *b = *p as u8;
+                 r.count[*b as usize] += 1.0;
+             }
++            for &wide in &r.of[..r.places] {
++                r.place[wide as usize] = NONE;
++            }
+             return;
+         }
++        for (b, &wide) in bucket.iter_mut().zip(wide.iter()) {
++            *b = wide as u8;
++        }
+         r.places = self.game.buckets(round);
+         let ones = [1.0; MAX_HANDS];
+         r.count = [0.0; ROW];
+diff --git a/engine/crates/cfr/src/mccfr.rs b/engine/crates/cfr/src/mccfr.rs
+index 0508cf2..c64ad94 100644
+--- a/engine/crates/cfr/src/mccfr.rs
++++ b/engine/crates/cfr/src/mccfr.rs
+@@ -732,11 +732,12 @@ impl<G: Game> Mccfr<G> {
+             "`Mccfr::every_hand` runs `Sampling::EveryHand`"
+         );
+         Self::check(&cfg);
+-        if let Err(e) = crate::hands::fits(&game, &layout) {
++        if let Err(e) = crate::hands::fits(&game, &layout, cfg.hands_per_deal) {
+             panic!("{e}");
+         }
++        let wide = crate::hands::wide(&layout);
+         let mut solver = Self::from_parts(game, cfg, Places::Dense(layout));
+-        solver.core.every_hand = Some(EveryHand::new());
++        solver.core.every_hand = Some(EveryHand::new(wide));
+         solver
+     }
+ 
+diff --git a/engine/crates/cfr/src/store.rs b/engine/crates/cfr/src/store.rs
+index 00779e6..8b91135 100644
+--- a/engine/crates/cfr/src/store.rs
++++ b/engine/crates/cfr/src/store.rs
+@@ -695,7 +695,7 @@ impl Regrets {
+         &self,
+         offset: usize,
+         sets: usize,
+-        of: &[u8],
++        of: &[u16],
+         out: &mut [Row],
+         total: &mut Row,
+     ) {
+@@ -726,7 +726,7 @@ impl Regrets {
+     /// [`Regrets::add_rows`] for some of the `sets` sets: row place `m` is set `of[m]`, no set
+     /// twice.
+     #[inline]
+-    pub fn add_some(&self, offset: usize, sets: usize, of: &[u8], delta: &[Row]) {
++    pub fn add_some(&self, offset: usize, sets: usize, of: &[u16], delta: &[Row]) {
+         let n = delta.len();
+         match self {
+             Regrets::F64 { cells, floor } => {
+diff --git a/engine/crates/toygames/src/hands.rs b/engine/crates/toygames/src/hands.rs
+index 3697b62..efede61 100644
+--- a/engine/crates/toygames/src/hands.rs
++++ b/engine/crates/toygames/src/hands.rs
+@@ -227,9 +227,9 @@ impl<G: ToyCards> HandGame for Toy<G> {
+         deal.hands.truncate(keep);
+     }
+ 
+-    fn hand_buckets(&self, deal: &ToyDeal, round: usize, out: &mut [u8]) {
++    fn hand_buckets(&self, deal: &ToyDeal, round: usize, out: &mut [u16]) {
+         for (b, &card) in out.iter_mut().zip(&deal.hands) {
+-            *b = self.bucket(card, deal.public, round) as u8;
++            *b = self.bucket(card, deal.public, round) as u16;
+         }
+     }
+ 

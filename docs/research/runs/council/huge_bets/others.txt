@@ -1,0 +1,4 @@
+formula  4258 moves, 513 of them not in the second run, which has 442 others; of the huge bets 462, 27 and 27
+amateur  4603 moves, 531 of them not in the second run, which has 469 others; of the huge bets 637, 35 and 37
+learned  1559 moves, 105 of them not in the second run, which has 60 others; of the huge bets 144, 3 and 5
+folk     6024 moves, 492 of them not in the second run, which has 467 others; of the huge bets 954, 44 and 54

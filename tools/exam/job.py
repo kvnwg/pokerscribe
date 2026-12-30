@@ -73,7 +73,8 @@ SKIP = shutil.ignore_patterns("target", ".git", "__pycache__")
 ABS = ("river.abs", "turn.abs", "flop.abs")
 # BR6 in another betting tree: the memory it must find free (GB, and times the file: all that it reserves, so more than it
 # ever uses, docs/research/runs/exam/first/PLAN.md), how long it may take, and how often it is started.
-OWN_TREE = {"gb": 3.0, "times": 6.7, "seconds": 3600, "tries": 2}
+# For a file whose lines share their copies: an hour for this many bytes of the exact tree, if that is more. `big-tree`'s 16.5 GB took 34 minutes.
+OWN_TREE = {"gb": 3.0, "times": 6.7, "seconds": 3600, "tries": 2, "hour of a shared tree": 12e9}
 BEFORE = "before the flop"      # the config's key for the last step
 MORE = "one more attacker"      # and for the step before it: {"setting", "against" (two agents or more), "deals", "seed"}
 BEST_FILE = "best file"         # the plain file under today's best, where that is a file with a council on it
@@ -84,7 +85,7 @@ POTS = ("all", "flops of three or more", "limped pots of three or more")
 
 def groups(cfg: dict) -> Dict[str, dict]:
     """Versions that sit at the same tables on the same cards are played by one command. Its arms:
-    those versions, then the files they are measured against."""
+    those versions, then the files they are measured against, and any that take a seat so that a version can be read through them (``seats``)."""
     out: Dict[str, dict] = {}
     for name in cfg["rows"]:
         r = R.row_config(cfg, name)
@@ -93,7 +94,7 @@ def groups(cfg: dict) -> Dict[str, dict]:
         g["arms"] += [r["agent"]]
     for name in cfg["rows"]:
         r = R.row_config(cfg, name)
-        out[r["group"]]["arms"] += [*([r["base"]] if r["base"] else []), r["best"], r["fixed"]]
+        out[r["group"]]["arms"] += [*([r["base"]] if r["base"] else []), r["best"], r["fixed"], *r["seats"]]
     for g in out.values():
         g["arms"] = list(dict.fromkeys(g["arms"]))
     return out
@@ -224,16 +225,40 @@ def faulty(agent: str) -> bool:
     return bool(multiway_guard.find([re.sub(r"{[^}.]*}", "FILE?tables=DIR", agent)]))
 
 
-def tree_of(path: str) -> Optional[str]:
-    """The betting tree a strategy file plays, from its own header: the game without its card groups and
-    without how the file stores it. None if it isn't a strategy file. A file in the small form
+def game_of(path: str) -> Optional[dict]:
+    """The game of a strategy file, from its own header. None if it isn't a strategy file. A file in the small form
     (`blueprint small`) has the same header in the same place."""
     try:
         with open(path, "rb") as f:
             if f.read(8) not in (b"PSBLUEP\n", b"PSBLUES\n"):
                 return None
-            game = json.loads(f.read(struct.unpack("<II", f.read(8))[1]))["game"]
+            return json.loads(f.read(struct.unpack("<II", f.read(8))[1]))["game"]
     except (OSError, ValueError, KeyError, struct.error):
+        return None
+
+
+def br6_bytes(path: str) -> float:
+    """How large a strategy file is for BR6. A plain file: its size. A file whose lines share their copies (``groups`` in its header): what it
+    would be with a copy for every line, since that is what BR6 trains (`respond.rs`, "A file that shares storage"). Two bytes for every
+    action of its game in every card group. It takes the street with the most groups for all of them, so it is never too little: 0.6% too much
+    for the tree `six` with 200 groups, and far too much for a lab's file with fewer groups than the 169 before the flop. Reckoned with the
+    file's own size, BR6 would train too short and could miss a hole."""
+    game, size = game_of(path) or {}, os.path.getsize(path)
+    return max(size, 2 * max(game["buckets"]) * game["actions"]) if game.get("groups") else size
+
+
+def own_tree_needs(path: str, fixed: str) -> dict:
+    """What BR6 needs against the file at ``path`` in that file's own tree: how many times as many rounds as against the ``fixed`` file, the
+    memory that must be free, and the time after which it is stopped."""
+    size, other = br6_bytes(path), br6_bytes(fixed)
+    hours = max(1.0, size / OWN_TREE["hour of a shared tree"]) if size > os.path.getsize(path) else 1
+    return {"times": max(1.0, size / other), "gb": OWN_TREE["gb"] + OWN_TREE["times"] * size / 1e9, "seconds": round(OWN_TREE["seconds"] * hours)}
+
+
+def tree_of(path: str) -> Optional[str]:
+    """The betting tree a strategy file plays: the game without its card groups and without how the file stores it."""
+    game = game_of(path)
+    if game is None:
         return None
     game = {k: v for k, v in game.items() if k not in ("buckets", "groups")}
     return hashlib.sha256(json.dumps(game, sort_keys=True).encode()).hexdigest()[:16]
@@ -342,6 +367,13 @@ def check_config(cfg: dict) -> None:
                  f"through: {n} sits wherever {r['through']} does, on the same cards, its base plays there, and {r['through']} plays at least as many sessions")
         else:
             need(r["base"] is None, f"base: {n} isn't read through anybody")
+        if r["three_steps"]:        # a file with a council against today's best, which is another file with one
+            sat = groups(cfg)[r["group"]]["arms"]
+            need(bool(r["through"]) and r["three_steps"] == cfg.get(BEST_FILE) == R.row_config(cfg, r["through"])["best"] and r["best"] == cfg["best"] and r["base"] == R.row_config(cfg, r["through"])["agent"]
+                 and r["base"] != r["three_steps"], f"three_steps: {n} is read through a new file's own row, and names the plain file under today's best, which that file is measured against")
+            need(r["three_steps"] in sat, f"three_steps: {r['three_steps']} has no seat in {n}'s own sessions (seats), so they can't be read in three steps")
+            need(r["group"] in cfg.get("keep", ()), f"three_steps: {n}'s sessions have to be kept one by one (keep)")
+        need(isinstance(r["seats"], list) and set(r["seats"]) <= {r["three_steps"]}, f"seats: {n} is read in three steps through whoever gets a seat, or nobody gets one")
         if r["measures"]:
             need(r["measures"] is True and not (r["bad"] or r["same"]) and n in [x.get("through") for x in cfg["rows"].values()], f"measures: somebody is read through {n}")
     need(all(r.get(x) in (None, True) for r in cfg["rows"].values() for x in ("strict", "searches")), "strict and searches are true, or left out")
@@ -800,14 +832,15 @@ class Job:
     def own_tree(self) -> None:
         """BR6 against a file with another betting tree, in that tree. Nothing rests on it: the page is written before,
         and a failure is written down instead of stopping the job. A larger tree gets more training in proportion, or
-        BR6 would find less there. If memory runs out, the machine stops the whole job and starts it again, so the
-        starts are counted and the third one gives up."""
+        BR6 would find less there. A file whose lines share their copies counts as its exact tree (``br6_bytes``). If
+        memory runs out, the machine stops the whole job and starts it again, so the starts are counted and the third one
+        gives up."""
         for who, fixed in self.own_trees().items():
             had = read_json(self.dir, R.br6_name(who)) or {"tries": 0}
             if "tries" not in had:
                 continue
-            size, other = (os.path.getsize(self.where(R.plain_file(self.cfg, x))["path"]) for x in (who, fixed))
-            need_gb, free_gb = OWN_TREE["gb"] + OWN_TREE["times"] * size / 1e9, free_memory() / 1e9
+            needs = own_tree_needs(*(self.where(R.plain_file(self.cfg, x))["path"] for x in (who, fixed)))
+            need_gb, free_gb = needs["gb"], free_memory() / 1e9
             if had["tries"] >= OWN_TREE["tries"]:
                 got = {"why": f"it was started {had['tries']} times and never came to its end"}
             elif need_gb > free_gb:
@@ -815,7 +848,7 @@ class Job:
             else:
                 write_json(self.dir, R.br6_name(who), {"tries": had["tries"] + 1})
                 try:
-                    got = self.respond(who, max(1.0, size / other), limit=OWN_TREE["seconds"])
+                    got = self.respond(who, needs["times"], limit=needs["seconds"])
                 except (Failed, OSError, ValueError, KeyError) as e:
                     self.log(f"br6-{who}: {e}")
                     got = {"why": "it failed (" + " ".join(str(e).split())[:200].replace("|", "/") + ")"}

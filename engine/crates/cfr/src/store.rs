@@ -695,7 +695,7 @@ impl Regrets {
         &self,
         offset: usize,
         sets: usize,
-        of: &[u8],
+        of: &[u16],
         out: &mut [Row],
         total: &mut Row,
     ) {
@@ -726,7 +726,7 @@ impl Regrets {
     /// [`Regrets::add_rows`] for some of the `sets` sets: row place `m` is set `of[m]`, no set
     /// twice.
     #[inline]
-    pub fn add_some(&self, offset: usize, sets: usize, of: &[u8], delta: &[Row]) {
+    pub fn add_some(&self, offset: usize, sets: usize, of: &[u16], delta: &[Row]) {
         let n = delta.len();
         match self {
             Regrets::F64 { cells, floor } => {

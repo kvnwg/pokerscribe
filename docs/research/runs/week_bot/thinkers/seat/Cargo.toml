@@ -1,0 +1,11 @@
+[package]
+name = "weekseat"
+version = "0.1.0"
+edition = "2021"
+description = "The sealed week bot as a strategy that says its chances for any hand, for the exam's fork program."
+publish = false
+
+[dependencies]
+serde_json = "1"
+lbr = { path = "../../../../../../engine/crates/lbr" }
+nlhe = { path = "../../../../../../engine/crates/nlhe" }

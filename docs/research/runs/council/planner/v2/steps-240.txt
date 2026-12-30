@@ -1,0 +1,14 @@
+2026-12-25T17:53:07Z (the program: built from cf6c0b9d, engine/ the same as in 1e3a783d, the answer's commit, which holds 5903579d0)
+2026-12-25T17:53:40Z v2/folk-900.csv
+2026-12-25T17:54:09Z v2/formula-900.csv
+2026-12-25T17:54:36Z v2/amateur-900.csv
+2026-12-25T17:54:58Z v2/learned-900.csv
+2026-12-25T17:55:31Z v2/gut-900.csv
+2026-12-25T17:55:31Z tables ended
+2026-12-25T17:55:31Z (practice, session 900, all five kinds played; its files are deleted, unread)
+2026-12-25T18:01:25Z v2/folk-240.csv
+2026-12-25T18:05:27Z v2/formula-240.csv
+2026-12-25T18:09:06Z v2/amateur-240.csv
+2026-12-25T18:11:12Z v2/learned-240.csv
+2026-12-25T18:17:58Z v2/gut-240.csv
+2026-12-25T18:17:58Z tables ended

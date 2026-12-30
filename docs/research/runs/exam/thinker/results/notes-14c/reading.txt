@@ -1,0 +1,8 @@
+| Table | Hands | The council: small pots less often minus every hand looked at | `cut` over it, the same | `cut` minus council: the lean | Errors | Hands with another figure, council and `cut` |
+| --- | --- | --- | --- | --- | --- | --- |
+| `formula` | 54,000 | +0.000 ± 0.000 | -0.104 ± 0.139 | -0.104 ± 0.139 | 0.7 | 0, 2374 |
+| `amateur` | 54,000 | -0.000 ± 0.000 | +0.069 ± 0.180 | +0.070 ± 0.180 | 0.4 | 0, 2716 |
+| `learned` | 54,000 | -0.000 ± 0.000 | +0.344 ± 0.203 | +0.344 ± 0.203 | 1.7 | 0, 2249 |
+
+Over the 3 together: +0.103 ± 0.101. The gap plus 2 errors is 0.31 (below 0.5 is asked), at the worst table 0.75 (below 1.0 is asked).
+**Holds.**

@@ -1,0 +1,12 @@
+(27 December 2026: the best bot on `five` with its own mend. Only `amateur` was played: the outside bot's file isn't on that machine, so the reader says "not shown" for the whole. The counts 2,713, 287 and 109 are the same as on D's page by chance: 285 of the 287 hands and 91 of the 109 are the same ones.)
+
+# D with the patch: NOT SHOWN
+
+## amateur: 3,000 hands
+
+- **Line 1, the thinking alone: holds.** 0 of 2,713 hands without a very big raise differ. In 109 of them it plays otherwise than the file.
+- **Line 2, under the council: holds.** In 10 of 10 sessions the two differ somewhere. The first time it is a hand with a very big raise in 6, one where the council alone differs too in 4, any other in 0.
+- **Hands with a very big raise: 287.** There thinking adds +2.4 ± 7.2 big blinds per 100 of them more with the patch than without. It decides nothing.
+- `odd`: 0 (0 is asked).
+
+Not all is here: amateur, bot are asked.

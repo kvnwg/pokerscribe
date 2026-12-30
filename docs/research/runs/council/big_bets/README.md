@@ -108,15 +108,27 @@ V1b with the correction less V1b, on the same cards, 120 sessions of 300 hands a
 
 **The rule says stop:** behind by 2.7 errors at formula, 2.5 were the limit. It isn't played again in another shape here.
 
+**Both sides had V1b's first weighing of bluffs** (by the average of the kinds). Main has weighed them by the kind that sees the least since commit `5903579d0`. So this is a fair comparison of `shy=`, but its V1b isn't quite the one that would be bought. Step 3's V1b had the first weighing too.
+
 Thinking time: 3% more at formula, 10% more at amateur, 19% more at the folk (23 to 28 ms a move).
+
+**Beside it, played after the stop and without power to lift it** (`beside.txt`, read once, 16:59 UTC; why so late: `PLAN.md`, last part). The learned table, and all tables with all four kinds of model sitting, as in the exam:
+
+| | Formula | Amateur | Learned | Folk, open people | Plain mean |
+| --- | --- | --- | --- | --- | --- |
+| Without the related kinds | -7.53 ± 2.78 | +5.20 ± 2.40 | -1.51 ± 1.46 | -2.61 ± 3.28 | -1.61 ± 1.28 |
+| All four kinds, as in the exam | -5.77 ± 2.50 | +3.43 ± 2.56 | **-4.27 ± 1.69** | -2.61 ± 3.28 | -2.30 ± 1.28 |
+
+It says the same. In the exam's seating the correction helps only at the amateurs, and there not surely. The folk's figure is the same in both rows, because its table always had all four kinds. No safe price was measured, because no version is left to give one to.
 
 **A look afterwards, deciding nothing** (`chips.txt`, bets of more than three pots after the flop):
 
-- **It does what it was made for.** After the flop there are half as many bets of more than three pots, or fewer: 462 become 234 at formula, 637 become 262 at amateur, 954 become 437 at the folk.
+- **It does what it was made for.** After the flop there are about half as many bets of more than three pots, or fewer: 462 become 234 at formula, 637 become 262 at amateur, 954 become 437 at the folk.
 - **But it doesn't pick out the bad ones.** On the flop the bets that are left win as much apiece as all of them did before: +8.7 bb after +9.2 at formula, -3.0 after -2.8 at amateur, +2.3 after +1.7 at the folk. On the turn and the river there are too few to say. So it takes away chips where huge bets win and gives them back where they lose.
 - **At the folk huge bets won without the correction too,** +8.9 bb/100 after the flop, and half as many won 4.4 ± 2.0 less. About 2 of it came back elsewhere, most of it in smaller bets. So my guess in step 3, that the wrong belief makes such bets come too often, isn't borne out there.
 - **It is the second time.** The say (`../say/README.md`) also knew better how often huge bets are called, made fewer of them, and won less, there at our own invented players.
 - **What may be behind it, untested:** V1b bluffs only where all kinds agree. If people fold more, a good hand has less reason to bet huge and a bad hand has more. The correction may take away the first without giving the second.
+- **The next look is in `../huge_bets/`:** what the council believed that its huge bets would win, and what they won. At the folk people stay in against them as often as believed.
 
 ## Can the way itself be trusted?
 
@@ -143,6 +155,7 @@ python3 read.py draw OUT OUT/cases.txt && big ask LINES/hands.txt OUT/cases.txt 
 python3 read.py halves OUT LEARN CHECK && big learn LINES/hands.txt LEARN OUT/curves.csv && python3 read.py learned OUT OUT/curves.csv
 big ask LINES/hands.txt CHECK OUT/check.csv --shy WORDS && python3 read.py check OUT OUT/asked.csv OUT/check.csv
 SHY=WORDS bash chips.sh LAB PROGRAMS CHIPS && python3 read.py chips CHIPS && python3 read.py streets CHIPS
+WHICH=beside SHY=WORDS bash chips.sh LAB PROGRAMS CHIPS && python3 read.py beside CHIPS
 ```
 
 `big` is `engine/crates/council/examples/big.rs`, and its head says how the control is played. No line, no case and no hash of a person is in the repo. `rows.tgz` has step 3's rows, `rows-chips.tgz` step 4's.
