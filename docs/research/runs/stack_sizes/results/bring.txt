@@ -1,0 +1,19 @@
+# How much to bring (programs/bring.sh, read_bring.py; bb/100; each row read once, when it was complete)
+
+# complete at 18:19 UTC on 30 December
+five-own: 200 sessions a kind and depth (formula, amateur, learned)
+  plain file with 100                           +26.67 ± 3.18  +11.50 ± 4.20  +30.43 ± 4.34   all  +22.87 ± 2.28
+  plain file with 200                           +27.76 ± 3.60  +15.23 ± 4.88  +34.60 ± 5.30   all  +25.86 ± 2.69
+  plain file with 50                            +24.86 ± 2.57   +5.68 ± 3.03  +19.18 ± 3.20   all  +16.57 ± 1.70
+  plain file, 200 minus 100                      +1.09 ± 1.05   +3.73 ± 1.60   +4.17 ± 1.85   all   +3.00 ± 0.89  z +3.4
+  plain file, 50 minus 100                       -1.81 ± 1.56   -5.82 ± 1.88  -11.26 ± 2.01   all   -6.29 ± 1.05  z -6.0
+  council with 100                              +73.88 ± 3.92  +41.86 ± 4.39  +62.78 ± 4.31   all  +59.51 ± 2.43
+  council with 200                              +81.90 ± 4.61  +61.68 ± 5.54  +83.09 ± 5.29   all  +75.55 ± 2.98
+  council with 50                               +57.42 ± 2.94  +27.97 ± 2.74  +43.22 ± 2.99   all  +42.87 ± 1.67
+  council, 200 minus 100                         +8.01 ± 3.81  +19.82 ± 4.19  +20.31 ± 3.92   all  +16.05 ± 2.29  z +7.0
+  council, 50 minus 100                         -16.46 ± 3.16  -13.89 ± 3.42  -19.56 ± 3.54   all  -16.64 ± 1.95  z -8.5
+  council minus plain file with 100             +47.21 ± 3.99  +30.36 ± 3.71  +32.34 ± 3.60   all  +36.64 ± 2.18  z +16.8
+  council minus plain file with 200             +54.14 ± 4.47  +46.45 ± 4.62  +48.49 ± 4.23   all  +49.69 ± 2.56  z +19.4
+  council minus plain file with 50              +32.56 ± 2.83  +22.28 ± 2.43  +24.04 ± 2.67   all  +26.30 ± 1.53  z +17.2
+  plain file: 300 hands spread (blinds) 166 with 100, 195 with 200, 124 with 50
+  council: 300 hands spread (blinds) 179 with 100, 218 with 200, 123 with 50

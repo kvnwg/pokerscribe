@@ -147,6 +147,20 @@ Both are above the 2 that were asked, by more than 2.5 errors. So the council is
 5. **Also said:** how far a session swings at each depth (more chips are more luck), the plain file's own figure, and what being told is worth at each depth.
 6. **The cheat's strike.** Somebody acts weak until the council's gate opens, then strikes, among four strangers, everybody with 50, 100 or 200 blinds: what `trap6`, `trap-all` and `fcpa6` win more from the open council than from the plain file on the same deals, in blinds a hand (20 sessions of 300 deals a depth; cards 1,321,431 and 1,321,432). The account asks 0.19 blinds for an open hand at any stack. **If the worst strike at 200 is above 0.19, or above the one at 100 by two errors, the price has to follow the stack.** The guess was twice as much.
 
+**The first of the four tables (complete at 18:19 UTC, read once, `results/bring.txt`): against five weak players our best bot wins far more with 200 in front of it.** Only our own stack changes; the others have 20 to 250, drawn for each hand. bb/100, 200 sessions a kind and depth:
+
+| We bring | `formula` | `amateur` | `learned` | All three | A session of 300 hands swings by |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 100, the council | +73.88 ± 3.92 | +41.86 ± 4.39 | +62.78 ± 4.31 | **+59.51 ± 2.43** | 179 blinds |
+| **200 minus 100, the council** | +8.01 ± 3.81 | +19.82 ± 4.19 | +20.31 ± 3.92 | **+16.05 ± 2.29** | 218 with 200 |
+| **50 minus 100, the council** | -16.46 ± 3.16 | -13.89 ± 3.42 | -19.56 ± 3.54 | **-16.64 ± 1.95** | 123 with 50 |
+| 200 minus 100, the plain file | +1.09 ± 1.05 | +3.73 ± 1.60 | +4.17 ± 1.85 | +3.00 ± 0.89 | |
+| 50 minus 100, the plain file | -1.81 ± 1.56 | -5.82 ± 1.88 | -11.26 ± 2.01 | -6.29 ± 1.05 | |
+
+- The council does it, not the file: what it adds grows from 26 with 50 to 37 with 100 and 50 with 200.
+- This is half of the figure the bar asks for. The other half is the table with strangers.
+- **Why I don't trust the size yet.** Looked up in the code after this count: none of our weak players looks at how much is still behind when it answers a bet. `formula` and `amateur` go by their hand and the price of the call, and `learned` has its answers from hands replayed at 100 blinds. So with more chips they go on paying where real people may get careful. Of the council's own four kinds of model only `D` is told how deep the stacks are.
+
 **What may hide something:**
 
 - The lab file stands for `five`, and it knows 100 blinds only. With 200 in front of it, it plays as if they were 100 in its book.
