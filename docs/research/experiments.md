@@ -14098,6 +14098,15 @@ Beside it: the steeper line (`rise=0.04`) doesn't keep a cheat out, he may strik
 - **Our own file as a fifth plan** (`plans=file`; `runs/council/rest/PLANNING.md`, `claude/council-judge-1`, lab file, 64 sessions a table, read once at 14:16 UTC): **+10.4 ± 2.4 over our best bot's council** in the mean of the folk and the exam's three, +5.8 ± 4.9 at the folk alone, +24.6 ± 7.9 at `gut`, in the same time a move. On 26 December it had stopped at the clever cheat. Now the same pair plays on the real file (`runs/council/rest/fifth_real/`), and the cheat is asked again.
 - **The told form at five weak ones** (`runs/exam/told/FIVE_WEAK.md`, the manager's machine, 208 sessions, read once at 14:25 UTC): with the second door the council is open in as many hands as our best bot's (+0.00 ± 0.46 of 100), but at `amateur` it may be 2.5 fewer, where 2 are allowed. That form doesn't sit an exam; the next one has a purse of its own for the second door.
 
+## 30 December 2026: a free book for 50 blinds is good enough for the shelf, and the paid one isn't bought ($0)
+
+`docs/research/runs/stack_sizes/training/free_check/README.md`; cards 1,320,791 to 797. `free50` is `five`'s tree with 50 blinds, 90 card groups, 161 million rounds, four hours on a free machine. Everybody has 50 blinds, both files in the same chair on the same cards.
+
+- **GO:** `free50` is ahead of `five` by +3.79 ± 0.17 among two strangers who practised at 50, and by +1.53 ± 0.56 with the thinking on (1.0 and 2.5 errors were asked, so narrowly). At the weak tables +4.34 ± 0.22, with the thinking +1.79 ± 0.68. fcpa6 wins 23.25 ± 1.07 less from it, wide-T 61.19 ± 7.16 less.
+- **`formula` with the thinking on: -1.36 ± 1.10.** The lab had -1.69 ± 1.19 there with other files. An exam may fail on it.
+- **The paid file isn't asked for:** at 100 blinds the finer of two files of one tree is +1.54 ± 0.23 ahead alone and +0.60 ± 0.61 with the thinking on, where 0.5 and two errors were asked.
+- Nothing is adopted. The exam that would put it on the shelf: `docs/research/runs/stack_sizes/exam_50/PLAN.md`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
