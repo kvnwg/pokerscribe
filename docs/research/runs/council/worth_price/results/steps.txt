@@ -1,0 +1,42 @@
+2026-12-29T21:45:53Z books G average: 30137 lines
+2026-12-29T21:49:28Z books G agree: 29851 lines
+2026-12-29T21:51:53Z books T average: 29769 lines
+2026-12-29T21:52:11Z notes small1: 16 sessions
+2026-12-29T21:54:06Z books T agree: 30048 lines
+2026-12-29T21:54:31Z notes gives6: 16 sessions
+2026-12-29T21:54:31Z notes ended
+2026-12-29T21:54:46Z plain from 0: 101
+2026-12-29T21:55:07Z books D average: 28311 lines
+2026-12-29T21:56:16Z books D agree: 28727 lines
+2026-12-29T22:00:42Z strikes gives6 trap6 from 0: 0
+2026-12-29T22:01:37Z books R average: 31490 lines
+2026-12-29T22:07:16Z books R agree: 31775 lines
+2026-12-29T22:08:24Z strikes gives6 trap-half from 0: 0
+2026-12-29T22:09:56Z books formula average: 28846 lines
+2026-12-29T22:12:34Z books formula agree: 29403 lines
+2026-12-29T22:14:18Z strikes small1 trap6 from 0: 0
+2026-12-29T22:15:04Z books amateur average: 28697 lines
+2026-12-29T22:17:32Z books amateur agree: 29650 lines
+2026-12-29T22:18:55Z books learned average: 29600 lines
+2026-12-29T22:18:59Z strikes small1 fcpa6 from 0: 0
+2026-12-29T22:19:10Z plain from 8: 0
+2026-12-29T22:20:16Z books learned agree: 29494 lines
+2026-12-29T22:20:16Z books ended
+2026-12-29T22:24:22Z strikes gives6 trap6 from 8: 0
+2026-12-29T22:29:16Z strikes gives6 trap-half from 8: 0
+2026-12-29T22:33:13Z strikes small1 trap6 from 8: 0
+2026-12-29T22:36:48Z strikes small1 fcpa6 from 8: 0
+2026-12-29T22:37:03Z plain from 4: 0
+2026-12-29T22:41:56Z strikes gives6 trap6 from 4: 0
+2026-12-29T22:47:00Z strikes gives6 trap-half from 4: 0
+2026-12-29T22:51:38Z strikes small1 trap6 from 4: 0
+2026-12-29T22:55:22Z strikes small1 fcpa6 from 4: 0
+2026-12-29T22:55:33Z plain from 12: 0
+2026-12-29T23:00:21Z strikes gives6 trap6 from 12: 0
+2026-12-29T23:05:43Z strikes gives6 trap-half from 12: 0
+2026-12-29T23:10:46Z strikes small1 trap6 from 12: 0
+2026-12-29T23:14:56Z strikes small1 fcpa6 from 12: 0
+2026-12-29T23:14:56Z strikes ended
+2026-12-29T23:16:21Z check formula: 0
+2026-12-29T23:17:52Z check amateur: 0
+2026-12-29T23:17:52Z check ended

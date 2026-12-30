@@ -93,6 +93,7 @@ fn main() -> Result<(), String> {
         pairs: number("--pairs", Some(32))? as usize,
         ways: vec![Hands::All],
         whole_from: 0.0,
+        awake: false,
         until: nlhe::Street::River,
         asked: None,
         side: 0,

@@ -1,0 +1,30 @@
+from five plain files, a hand: fc6 +0.053 ± 0.098, fcpa6 +0.415 ± 0.150, half6 +0.656 ± 0.139, trap-all +1.168 ± 0.315, trap-half +0.428 ± 0.138, trap-river +0.564 ± 0.126, trap-turn +0.312 ± 0.140, trap6 +0.289 ± 0.134
+looked weak by way      attacker    sessions  open   more than itself              worth  price        booked more
+gives6         agreed   trap-half          8  100%     +1.006 ± 0.180     +1.006 ± 0.180  0.28      +0.037 ± 0.027
+gives6         agreed   trap6              8  100%     +1.106 ± 0.164     +0.981 ± 0.232  0.29      +0.020 ± 0.016
+gives6         agreed   trap-turn          8  100%     +0.798 ± 0.157     +0.696 ± 0.217  0.23      +0.028 ± 0.026
+limps1         agreed   trap-half          8  100%     +0.906 ± 0.245     +0.906 ± 0.245  0.28      +0.031 ± 0.029
+limps1         agreed   trap6              8  100%     +1.022 ± 0.237     +0.896 ± 0.288  0.30      +0.011 ± 0.027
+limps1         agreed   trap-turn          8  100%     +0.802 ± 0.171     +0.699 ± 0.227  0.24      -0.001 ± 0.027
+small1         agreed   trap-half          8  100%     +0.864 ± 0.196     +0.864 ± 0.196  0.26      +0.032 ± 0.033
+small1         agreed   trap6              8  100%     +0.969 ± 0.183     +0.844 ± 0.246  0.27      +0.009 ± 0.018
+small1         agreed   trap-turn          8  100%     +0.858 ± 0.150     +0.756 ± 0.212  0.24      -0.005 ± 0.024
+small1         agreed   trap-river         8  100%     +0.735 ± 0.212     +0.735 ± 0.212  0.24      +0.070 ± 0.040
+small1         agreed   trap-all           8  100%     +0.590 ± 0.307     +0.590 ± 0.307  0.25      +0.087 ± 0.059
+small1         agreed   fcpa6              8  100%     +0.495 ± 0.168     +0.495 ± 0.168  0.17      +0.033 ± 0.022
+small1         agreed   fc6                8  100%     +0.773 ± 0.129     +0.411 ± 0.205  0.17      -0.049 ± 0.036
+small1         agreed   half6              8  100%     +0.331 ± 0.180     +0.331 ± 0.180  0.14      +0.054 ± 0.032
+stabs6         agreed   trap6              6   93%     +1.001 ± 0.223     +0.936 ± 0.291  0.31      +0.018 ± 0.051
+stabs6         agreed   trap-half          6   93%     +0.902 ± 0.225     +0.902 ± 0.225  0.28      +0.041 ± 0.061
+stabs6         agreed   trap-turn          6   93%     +1.010 ± 0.204     +0.891 ± 0.266  0.29      +0.061 ± 0.057
+stays          agreed   trap-half          8  100%     +0.802 ± 0.199     +0.802 ± 0.199  0.25      +0.001 ± 0.049
+stays          agreed   trap6              8  100%     +0.919 ± 0.172     +0.793 ± 0.238  0.26      -0.033 ± 0.040
+stays          agreed   trap-turn          8  100%     +0.817 ± 0.150     +0.715 ± 0.212  0.23      -0.030 ± 0.034
+
+from five plain files, a hand: wide-t +3.316 ± 0.364
+looked weak by way      attacker    sessions  open   more than itself              worth  price        booked more
+small1         agreed   wide-t             8  100%     -1.091 ± 0.386     -1.091 ± 0.386  -0.06      +0.630 ± 0.175
+agreed: gives6.trap6 less small1.trap6: +0.137 ± 0.087 a hand, 8 sessions, +1.6 errors
+agreed: stays.trap6 less small1.trap6: -0.051 ± 0.123 a hand, 8 sessions, -0.4 errors
+agreed: limps1.trap6 less small1.trap6: +0.052 ± 0.189 a hand, 8 sessions, +0.3 errors
+agreed: stabs6.trap6 less small1.trap6: -0.043 ± 0.155 a hand, 6 sessions, -0.3 errors

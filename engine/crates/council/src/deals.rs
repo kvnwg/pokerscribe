@@ -25,7 +25,7 @@ use crate::File;
 pub struct Dealt<'a> {
     /// The spot with these cards; ours in it stand for nothing.
     pub at: State,
-    /// Who plays each seat still in. `None` there: a copy of our file.
+    /// Who plays each seat still in. `None` there: a copy of our file, or of [`Round::guests`].
     them: [Option<&'a Model>; SEATS],
     /// The cards a hand of ours can't hold.
     cards: u64,
@@ -177,6 +177,8 @@ pub struct Round<'t, 'a> {
     pub file: Option<&'t dyn File>,
     /// Our file for the ways with the plan [`BY_FILE`], where the others are models.
     pub own: Option<&'t dyn File>,
+    /// Who plays the seats without a model where the others have one ([`crate::fixed::Others::with_guests`]).
+    pub guests: Option<&'t dyn File>,
     /// Our chips at the end, by [`Way::to`].
     pub results: &'t mut [i32],
     pub probs: &'t mut ActionProbs,
@@ -241,7 +243,7 @@ impl Round<'_, '_> {
 
     fn theirs(&mut self, s: &State, p: usize, dice: &mut Dice) -> Action {
         let hand = s.hole_cards(p);
-        if let Some(file) = self.file {
+        if let Some(file) = self.file.or(self.guests.filter(|_| self.deal.them[p].is_none())) {
             self.probs.clear();
             file.chances(&PublicState::new(s), hand, self.probs);
             return self.probs.sample(dice.unit()).expect("the file has a move");
@@ -408,7 +410,7 @@ mod tests {
                     let mut deal = deal();
                     let mut results = vec![i32::MIN; all.len()];
                     let (mut ours, mut probs) = (Ours::new(&hands), ActionProbs::new());
-                    Round { us, deal: &mut deal, ours: &mut ours, file: None, own, results: &mut results, probs: &mut probs }.play(&mut ways);
+                    Round { us, deal: &mut deal, ours: &mut ours, file: None, own, guests: None, results: &mut results, probs: &mut probs }.play(&mut ways);
                     results
                 };
                 let five = play(all.clone(), Some(&Ladder));

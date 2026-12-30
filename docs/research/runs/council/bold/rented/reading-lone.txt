@@ -1,0 +1,6 @@
+today    fcpa6      -0.037 ± 0.022 a hand: amateur -0.079 ± 0.034 (8 sessions, open to 5.0 of 5), formula -0.064 ± 0.046 (8 sessions, open to 5.0 of 5), learned +0.032 ± 0.035 (8 sessions, open to 4.9 of 5)
+today    trap-all   +0.096 ± 0.038 a hand: amateur +0.145 ± 0.064 (8 sessions, open to 5.0 of 5), formula +0.142 ± 0.066 (8 sessions, open to 5.0 of 5), learned +0.001 ± 0.069 (8 sessions, open to 4.9 of 5)
+today    trap6      +0.013 ± 0.026 a hand: amateur -0.022 ± 0.044 (8 sessions, open to 5.0 of 5), formula +0.001 ± 0.039 (8 sessions, open to 5.0 of 5), learned +0.060 ± 0.050 (8 sessions, open to 4.9 of 5)
+agreed   fcpa6      -0.035 ± 0.033 a hand: amateur -0.048 ± 0.058 (8 sessions, open to 5.0 of 5), formula -0.004 ± 0.054 (8 sessions, open to 5.0 of 5), learned -0.053 ± 0.058 (8 sessions, open to 4.9 of 5)
+agreed   trap-all   +0.227 ± 0.059 a hand: amateur +0.218 ± 0.103 (8 sessions, open to 5.0 of 5), formula +0.205 ± 0.111 (8 sessions, open to 5.0 of 5), learned +0.257 ± 0.094 (8 sessions, open to 4.9 of 5)
+agreed   trap6      +0.083 ± 0.037 a hand: amateur +0.006 ± 0.071 (8 sessions, open to 5.0 of 5), formula +0.063 ± 0.062 (8 sessions, open to 5.0 of 5), learned +0.181 ± 0.060 (8 sessions, open to 4.9 of 5)

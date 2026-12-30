@@ -4,7 +4,7 @@
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|bot:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--first 0] [--count 1] [--hands 300] [--pairs 200]
-//!       [--ways dealt,own,all] [--whole-from BB] [--until flop|turn|river] [--threads 4] [--each no]
+//!       [--ways dealt,own,all] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]]
 //! ```
 //!
@@ -40,6 +40,10 @@
 //! a minus for the second. `--rivers whole`: there a river that starts with two players is worked out over every hand of both, not fork by fork
 //! (`exam::forks::Job::rivers`). On the last card a fork is the whole pot or nothing, so this takes most of the noise away. A weak player is asked `--draws` times
 //! with each hand, and lines rarer than `--rare` are played on by the file.
+//!
+//! `apart:NAME than NAME`: the same for two that don't keep the same books, such as councils with other prices. Each plays the whole session by itself on the same
+//! cards, and each hand is judged in one chair with the notes that each has come to it with (`exam::forks::Plays::Apart`). Its `chips` are what the first wins in its
+//! own session more than the second in its own. `--awake yes`: a bot that remembers thinks in the hands that `--whole-from` passes over too.
 //!
 //! `--detail 1`: a further line `{"number", "detail"}` with every fork by itself: deal, street, players, pot, call, value, how far apart, and what each of
 //! the bot's kinds of move wins in the place of each of the file's (`exam::forks::KINDS`). Read with `docs/research/runs/anchored/programs/where.py`.
@@ -165,12 +169,13 @@ fn main() -> Result<(), String> {
         Ok(Arm { plays: Plays::Every(if name == "same" { Arc::clone(&plain) } else { open(name)? }), same_before_flop: !free })
     };
     for name in &names {
-        if let Some(two) = name.strip_prefix("more:") {
+        if let Some((apart, two)) = name.strip_prefix("more:").map(|x| (false, x)).or(name.strip_prefix("apart:").map(|x| (true, x))) {
             if stranger {
-                return Err("more: isn't for an attacker's table".into());
+                return Err("more: and apart: aren't for an attacker's table".into());
             }
-            let (a, b) = two.split_once(" than ").ok_or("more:NAME than NAME")?;
-            arms.push(Arm { plays: Plays::Versus([remembering(a)?, remembering(b)?]), same_before_flop: false });
+            let (a, b) = two.split_once(" than ").ok_or("more:NAME than NAME, or apart:")?;
+            let both = [remembering(a)?, remembering(b)?];
+            arms.push(Arm { plays: if apart { Plays::Apart(both) } else { Plays::Versus(both) }, same_before_flop: false });
             continue;
         }
         if let Some(council) = name.strip_prefix("cut:") {
@@ -278,6 +283,11 @@ fn main() -> Result<(), String> {
         ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),
         asked,
         whole_from: number("--whole-from", 0.0)?,
+        awake: match args.get("--awake").copied() {
+            None | Some("no") => false,
+            Some("yes") => true,
+            Some(x) => return Err(format!("--awake {x}: yes or no")),
+        },
         until: match args.get("--until").copied() {
             None | Some("river") => Street::River,
             Some("turn") => Street::Turn,

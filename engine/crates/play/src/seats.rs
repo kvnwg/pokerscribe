@@ -29,7 +29,7 @@ pub enum Adviser {
 }
 
 impl Adviser {
-    pub(crate) fn begin_session(&mut self, session: u64) {
+    pub fn begin_session(&mut self, session: u64) {
         match self {
             Adviser::File(_) => {}
             Adviser::Council(council) => council.begin_session(session),
@@ -37,7 +37,7 @@ impl Adviser {
         }
     }
 
-    pub(crate) fn begin_hand(&mut self, view: &View<'_>) {
+    pub fn begin_hand(&mut self, view: &View<'_>) {
         match self {
             Adviser::File(_) => {}
             Adviser::Council(council) => council.begin_hand(view),

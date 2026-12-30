@@ -4,12 +4,16 @@
 //!
 //! ```text
 //! strike --file 'FILE?tables=DIR&map=1' --council 'salt=1&...'|plain --settings fcpa6[,fc6...] --seed N --deals N --to NAME
-//!        [--notes FILE --slots FILE] [--five FILE2] [--books SALT] [--first 0] [--count 8] [--threads 4]
+//!        [--notes FILE --slots FILE] [--five FILE2] [--books SALT] [--first 0] [--count 8] [--councils 5] [--threads 4]
+//!        [--his 'FILE2?tables=DIR2&map=1' [--his-notes FILE]]
 //! ```
 //!
 //! `--slots`: a line a slot, `SLOT SESSION HANDS` (`read.py choose`): the notes that five councils had then. Slot K plays the deals from
 //! K times `--deals` on. `--council` may hold the words of a trial (`council::agent::Trial`), such as `pull=1:1:0.03`: the notes must then come from a council with the same ones.
+//! `--councils 2`: only the first two chairs behind the attacker hold open councils, with the same notes, and the others our plain file.
 //! `--five FILE2`: five of that file, on the same card groups, in place of our plain file. LBR6 reads them, and before the flop it still plays our own file.
+//! `--his FILE2`: the attacker doesn't have our file. He takes us for councils on this one, with the same words and with the notes that those would have (`--his-notes`, from `warm
+//! --his`), plays his best against them, and before the flop he plays his own file. At the table sit our councils, or our plain file, as ever.
 //! `--books SALT`: what the attacker is booked by a council's account, against our own file, by the salt of the council (`council::account`). It goes into
 //! `NAME_SETTINGS_K....books`: hands, blinds a hand, and the error.
 //! Without `--notes` the councils know nobody (give them `notes=off&gate=off`: open to everybody). Writes `NAME_SETTINGS_K_SESSION_HANDS.csv`, without notes and for plain files `NAME_SETTINGS_K.csv`, and leaves alone what is there.
@@ -17,43 +21,22 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use arena::{Agent, Player, View};
-use blueprint::seat::visible_state;
-use council::account::paid;
 use council::agent::{Council, Named};
 use council::strategy::{Frozen, Readable};
-use lbr6::agent::{strategy_agent, Lbr6Setup};
-use lbr6::config::Lbr6Config;
+use lbr6::agent::Lbr6Setup;
 use lbr6::opponents::Opponent;
 use lbr6::player::Shared;
 use lbr6::runner::{run, Lbr6Match};
 
+#[path = "players/attackers.rs"]
+mod attackers;
+#[path = "players/clerk.rs"]
+mod clerk;
 #[path = "players/seeds.rs"]
 mod seeds;
 
-/// Sits in the chair behind the attacker, plays as it should, and books the attacker's hands.
-struct Clerk {
-    seat: Box<dyn Player>,
-    /// Holds our own file.
-    plain: Arc<Council>,
-    salt: u64,
-    booked: Arc<Mutex<Vec<f64>>>,
-}
-
-impl Player for Clerk {
-    fn begin_hand(&mut self, view: &View<'_>) {
-        self.seat.begin_hand(view)
-    }
-    fn act(&mut self, view: &View<'_>) -> nlhe::Action {
-        self.seat.act(view)
-    }
-    fn end_hand(&mut self, view: &View<'_>) {
-        self.seat.end_hand(view);
-        let n = view.num_players();
-        let attacker = (view.seat() + n - 1) % n;
-        let gave = if view.shown(attacker).is_some() { paid(&visible_state(view), attacker, self.plain.file(), self.salt) } else { 0.0 };
-        self.booked.lock().expect("no thread has died").push(gave);
-    }
+fn known(args: &HashMap<&str, &str>) -> bool {
+    args.contains_key("notes")
 }
 
 fn main() {
@@ -77,13 +60,21 @@ fn main() {
         let name = format!("{path}?{}{sep}salt=1&home=seat&kinds=none&notes=off&gate=off", get("file", "").split_once('?').map_or("", |x| x.1)).replace("??", "?");
         Arc::new(Readable::new(Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}"))), None)) as Shared
     });
+    let councils = number("councils", "5") as usize;
+    assert!((1..=5).contains(&councils) && (known(&args) || councils == 5), "--councils: 1 to 5, with --notes");
     let books = args.contains_key("books").then(|| number("books", "1"));
     let read = |key: &str| std::fs::read_to_string(get(key, "")).unwrap_or_else(|e| panic!("--{key}: {e}"));
-    let known = args.contains_key("notes");
+    let known = known(&args);
     assert!(known || council.as_ref().is_none_or(|x| !x.remembers()), "--council: one that remembers needs --notes");
     let (notes, slots) = if known { (read("notes"), read("slots")) } else { Default::default() };
     let strangers: Shared = council.as_ref().map_or(five.unwrap_or(Arc::clone(&play)), |x| Arc::new(Readable::new(Arc::clone(x), None)));
+    // What an attacker without our file takes us for.
+    let of_his = |words: &str| Arc::new(Named::open_on_trial(&format!("{}&{words}", get("his", ""))).unwrap_or_else(|e| panic!("--his: {e}")));
+    let his = args.contains_key("his").then(|| Arc::new(Readable::new(of_his("salt=1&home=seat&kinds=none&notes=off&gate=off"), None)) as Shared);
+    let his_council = his.as_ref().and(council.as_ref()).map(|_| of_his(get("council", "")));
+    let his_notes = if his_council.is_some() { read("his-notes") } else { String::new() };
     for slot in first..first + count {
+        let mut taken_for: Vec<Shared> = his.iter().cloned().collect();
         let (who, five): (String, Vec<Shared>) = match &council {
             Some(council) if known => {
                 let line = slots.lines().find_map(|x| x.strip_prefix(&format!("{slot} ")));
@@ -93,7 +84,11 @@ fn main() {
                     let frozen = Frozen::of_lines(&notes, session, hands, place, council).unwrap_or_else(|e| panic!("{e}"));
                     Arc::new(Readable::new(Arc::clone(council), Some(frozen))) as Shared
                 };
-                (format!("{slot}_{session}_{hands}"), (1..6).map(of).collect())
+                if let (Some(council), Some(his)) = (&his_council, &his) {
+                    let of = |place: usize| Arc::new(Readable::new(Arc::clone(council), Some(Frozen::of_lines(&his_notes, session, hands, place, council).unwrap_or_else(|e| panic!("--his-notes: {e}"))))) as Shared;
+                    taken_for = (1..6).map(|place| if place <= councils { of(place) } else { Arc::clone(his) }).collect();
+                }
+                (format!("{slot}_{session}_{hands}"), (1..6).map(|place| if place <= councils { of(place) } else { Arc::clone(&play) }).collect())
             }
             _ => (format!("{slot}"), vec![Arc::clone(&strangers)]),
         };
@@ -103,18 +98,14 @@ fn main() {
                 continue;
             }
             let from = std::time::Instant::now();
-            let config = Lbr6Config::named(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
-            let setup = Lbr6Setup::new(config, five.clone(), Some(Arc::clone(&play)));
+            let config = attackers::attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
+            let setup = Lbr6Setup::new(config, if his.is_some() { taken_for.clone() } else { five.clone() }, Some(Arc::clone(his.as_ref().unwrap_or(&play))));
             let booked: Arc<Mutex<Vec<f64>>> = Arc::default();
             // One opponent stands for every place, so with a clerk each has its own.
             let seats = if books.is_some() { 5 } else { five.len() };
             let mut opponents: Vec<Opponent> = (0..seats).map(|k| Opponent::new("council", Arc::clone(&five[k % five.len()]))).collect();
             if let Some(salt) = books {
-                let (strategy, plain, booked) = (Arc::clone(&five[0]), Arc::clone(&plain), Arc::clone(&booked));
-                opponents[0].seat = Some(Arc::new(move |name: &str| {
-                    let (inner, plain, booked) = (strategy_agent(name, Arc::clone(&strategy)), Arc::clone(&plain), Arc::clone(&booked));
-                    Agent::new(name, move || Box::new(Clerk { seat: inner.player(), plain: Arc::clone(&plain), salt, booked: Arc::clone(&booked) }) as Box<dyn Player>)
-                }));
+                clerk::seat(&mut opponents[0], &five[0], &plain, salt, &booked);
             }
             let mut arena = arena::MatchConfig::new(&[0; 6], deals, seed).with_first_deal(slot * deals);
             arena.threads = number("threads", "4") as usize;
@@ -128,12 +119,7 @@ fn main() {
                 std::fs::write(&part, text).and_then(|()| std::fs::rename(&part, path)).expect("the rows are written");
             };
             if books.is_some() {
-                // The threads end in any order: sorted, so that the same run writes the same figures.
-                let mut booked = std::mem::take(&mut *booked.lock().expect("no thread has died"));
-                booked.sort_by(f64::total_cmp);
-                let n = booked.len() as f64;
-                let mean = booked.iter().sum::<f64>() / n;
-                let error = (booked.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1.0) / n).sqrt();
+                let (n, mean, error) = clerk::sums(&booked);
                 write(&path.replace(".csv", ".books"), format!("{n} {mean:.6} {error:.6}\n"));
             }
             write(&path, format!("deal,hands,actual,all_in_equity,a6,averaged\n{text}"));
