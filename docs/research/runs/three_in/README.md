@@ -1,6 +1,6 @@
 # Three in: is it worth thinking on the flop and the turn when three or more players are still in?
 
-**The answer (30 December 2026, 19:40 UTC): yes, on our real file too, but it is small.** With the brake (never a move that the file makes less than 1 time in 100 with that hand), thinking on the flop and the turn with three or more in wins **+0.31 ± 0.04 bb/100** for `five` among two real strangers (8.8 errors, 90,400 hands), and +0.36 ± 0.09 among copies of itself. By the rule that was written down before, it is worth building into the bot. **Without the brake it wins nothing among strangers** (+0.04 ± 0.12). That is measured on the file alone, not yet in the whole bot, and nothing is adopted.
+**The answer (30 December 2026, 19:33 UTC): yes, on our real file too, but it is small.** With the brake (never a move that the file makes less than 1 time in 100 with that hand), thinking on the flop and the turn with three or more in wins **+0.31 ± 0.04 bb/100** for `five` among two real strangers (8.8 errors, 90,400 hands), and +0.36 ± 0.09 among copies of itself. By the rule that was written down before, it is worth building into the bot. **Without the brake it wins nothing among strangers** (+0.04 ± 0.12). That is measured on the file alone, not yet in the whole bot, and nothing is adopted.
 
 **In the lab first:** the same on a coarse lab file won +1.60 ± 0.40 with the brake. There is less to mend in `five`, so the real win is a fifth of that.
 
@@ -150,7 +150,7 @@ Ten free machines, 18:40 to 19:30 UTC, engine and programs of commit 3c87fc5e4, 
 - **The rule:** both strangers together 2.5 errors ahead: yes, 8.8. Copies not behind by two errors: yes, they are ahead. So: worth building into the bot.
 - **Two thirds of it is the flop.** The halves agree at every table (+0.31 and +0.28, +0.31 and +0.40, +0.37 and +0.34).
 - **The brake makes the difference among strangers** (+0.23 ± 0.09 at `second`), and none among copies (0.00 ± 0.08). That is how it was in pots of two as well: thinking believes that the others play like our file, and strangers don't.
-- **I had written that `five` leaves far less lying than the lab file. That was wrong.** Somebody who knew the stranger's book exactly would win at most +6.8 ± 0.5 bb/100 more in these decisions, as much as in the lab (+7.0), though there are only a third as many (4.5 in 100 hands, in pots of 14.2 bb). Thinking takes about a twentieth of it. What is left is mostly about how the stranger plays, which our bot doesn't know.
+- **I had written that `five` leaves far less lying than the lab file. That was wrong.** Somebody who knew the stranger's book exactly would win at most +6.8 ± 0.5 bb/100 more in these decisions, as much as in the lab (+7.0), though there are only a third as many (4.5 in 100 hands, in pots of 14.2 bb). Thinking takes about a twentieth of it. What is left is probably mostly about how the stranger plays, which our bot doesn't know.
 - **Checks:** `odd` is 0. The plain chips lie 1.6, 0.1 and 2.1 errors from the forks (3 allowed).
 - **Speed:** 0.3 s of thinking a hand among strangers on one core, about 7 s a decision.
 

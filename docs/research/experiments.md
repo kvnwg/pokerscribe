@@ -13661,7 +13661,7 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 
 - There are 13.7 such decisions in 100 hands, in pots of 7.7 big blinds. At most +7.0 ± 0.5 bb/100 lies there on the lab file.
 - 300 rounds a solve, as the yardstick had, were no better than the file against a long solve. Here: 1,000 on the flop, 2,000 on the turn.
-- **On the real file `five`, ten free machines (19:40 UTC): with the brake +0.31 ± 0.04 among two real strangers (90,400 hands, 8.8 errors), +0.36 ± 0.09 among copies.** Without the brake +0.04 ± 0.12 among strangers. By the rule worth building into the bot; the whole bot with it isn't measured yet.
+- **On the real file `five`, ten free machines (19:33 UTC): with the brake +0.31 ± 0.04 among two real strangers (90,400 hands, 8.8 errors), +0.36 ± 0.09 among copies.** Without the brake +0.04 ± 0.12 among strangers. By the rule worth building into the bot; the whole bot with it isn't measured yet.
 
 ## 28 December 2026: the check for holes of `four-flopturn`: A HOLE, by a hair
 
