@@ -27,6 +27,8 @@ use crate::NOT_STORED;
 pub const PREFIX: &str = "plcp:";
 /// The blinds its file was trained with.
 const BLINDS: (u32, u32) = (50, 100);
+/// Everybody's stack there.
+const STACK: u32 = 10_000;
 
 /// Situations and boards one thread keeps (powers of two).
 const NODES: usize = 256;
@@ -261,6 +263,11 @@ impl Reader {
     /// Drops what this thread keeps (for a measurement).
     pub fn forget() {
         KEPT.with_borrow_mut(|k| *k = Kept::default());
+    }
+
+    /// Whether this is the table its file was made for.
+    pub fn made_for(public: &PublicState<'_>) -> bool {
+        public.starting_stacks() == [STACK; 6] && (public.small_blind(), public.big_blind()) == BLINDS && public.ante() == 0
     }
 
     /// Finds the situation in the bot's game. Its file is for six players, blinds of 50 and 100 and

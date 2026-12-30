@@ -27,6 +27,7 @@ use crate::reading::{turn, Reading};
 use crate::rule::{choose, HEDGE};
 use crate::shy::{ByKind, Shy};
 use crate::spot::SEATS;
+use crate::strange::Guess;
 use crate::second::{self, first_decision, Played, Second};
 use crate::ledger::Player as Read;
 use crate::{diary, ledger, unlike, File};
@@ -473,10 +474,12 @@ impl Council {
 
     /// The same council with a third answer in its notes: strong, but not one of us. Each of `files` is a guess at such a player, at its full weight beside our own file, so that
     /// nobody is surely unlike us whom any of them explains (`docs/research/runs/council/strong_stranger/README.md`). They play nothing, and nobody is taken for a copy of them.
+    /// Where one of them is lost, at a table that it wasn't made for, it is no guess (`strange.rs`).
     pub fn with_strangers(self, files: Vec<Arc<dyn File>>) -> Council {
         assert!(files.is_empty() || self.is_fixed() && self.options.notes && self.options.gate, "strangers are for a fixed council with notes and the gate");
         assert!(files.is_empty() || self.options.loudest.is_none() && self.second.is_none(), "strangers don't go with loudest= or a second file");
-        Council { strangers: files, ..self }
+        let guess = |file| Arc::new(Guess { file, ours: Arc::clone(&self.file) }) as Arc<dyn File>;
+        Council { strangers: files.into_iter().map(guess).collect(), ..self }
     }
 
     /// The same council with a second file, which plays whole hands against players who are surely unlike us and whose accounts cover `pays` big blinds,

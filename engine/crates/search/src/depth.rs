@@ -134,6 +134,10 @@ impl council::File for Depths<dyn council::File> {
     fn unstored(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut [bool]) {
         self.at(public).unstored(public, hands, out)
     }
+
+    fn is_lost(&self, public: &PublicState<'_>) -> bool {
+        self.at(public).is_lost(public)
+    }
 }
 
 #[cfg(test)]

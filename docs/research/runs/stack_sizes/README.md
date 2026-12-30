@@ -106,7 +106,7 @@ For how many blinds and players a book is stands in the file itself, so the list
 
 **First the number of players, then the depth.**
 
-1. **Players:** the books for as many as were dealt in. If there is none, those for the least number above it, and if there is none above either, those for the largest table. So on a shelf with books for six and for two, tables of five, four and three ask a six-player book, and a table of two asks its own. **That is where the doll of `claude/big-pots-1` fits:** it makes a six-player book readable with empty chairs, inside the book. The shelf knows nothing of it, and neither of us needs the other's code.
+1. **Players:** the books for as many as were dealt in. If there is none, those for the least number above it, and if there is none above either, those for the largest table. So on a shelf with books for six and for two, tables of five, four and three ask a six-player book, and a table of two asks its own. **The folding doll on an empty chair (pull request 463) works with it since the two were joined:** the table is shown to the whole bot with as many chairs as the nearest of the books has. Four players at a shelf with books for five and six get one doll and the book for five (`search/tests/empty_chairs.rs`, `a_shelf_gets_as_many_chairs_as_its_book_has`).
 2. **Depth:** the nearest by ratio to what the player to act plays for: their own stack at the start of the hand, or the deepest of the others still in if that is less. Between 50 and 100 the border is 71, between 100 and 200 it is 141.
 
 **It isn't fixed at the start of a hand, which is another way than you wrote.** The question is asked anew at every decision, and for the player who is to act there, not only for us. With equal stacks that is the same book from the first card to the last. With different stacks a player with 50 is judged by the book for 50 and one with 200 by the book for 200 in the same hand, and when the last other deep stack folds, the rest of the hand goes to a shallower book.
@@ -131,6 +131,8 @@ By the names of the exam, council and thinking on (`programs/shelf.sh`, `engine/
 | Three books, `o50`, `o100`, `o200` | `o50` | 50 blinds | 100 | 148 | 19 | **0** |
 | | `o200` | 200 blinds | 100 | 137 | 10 | **0** |
 | **Together** | | | **1,000** | **1,422** | **149** | **0** |
+
+**Played once more after the third answer in the notes and the doll came in from main (pull request 463; 07:31 UTC):** the same 1,000 hands, all rows, 0 differ, and in every row as many moves, and as many of them the council's, as before. The table and `results/shelf/` are from this second time.
 
 **The notes are one set** (`engine/crates/search/tests/shelf.rs`, in every pull request, with small files made by a formula):
 
@@ -181,7 +183,7 @@ By the names of the exam, council and thinking on (`programs/shelf.sh`, `engine/
 - **The outside bot's file stops the program** as soon as two players have different stacks: its reader takes only six equal ones. So a bot with it as a guess can't sit down at a real table.
 - **A bot on a shelf wouldn't open at all beside the folding doll of 463** (`search::chairs`), because the doll looks for one file in the name.
 
-**What is changed, ready for the merge:** a guess that is lost at a table it wasn't made for is no guess there. Our own file answers in its place, the book of that hand, so that hand speaks neither for him nor against him beside us (`council/src/strange.rs`). The outside bot's file is asked at its own table alone. At exactly 100 blinds nothing is touched, because the third answer was measured there. The doll reads a shelf, and gives a table as many chairs as the nearest of its books has.
+**What is changed** (the two are joined on this branch): a guess that is lost at a table it wasn't made for is no guess there. Our own file answers in its place, the book of that hand, so that hand speaks neither for him nor against him beside us (`council/src/strange.rs`). The outside bot's file is asked at its own table alone. At exactly 100 blinds nothing is touched, because the third answer was measured there. The doll reads a shelf, and gives a table as many chairs as the nearest of its books has.
 
 **A look at the notes alone** (`programs/guess.sh`, `exam/examples/guess_look.rs`; the lab files, a shelf with `o50` and `o100`, the guess `s100`, practice cards 1,320,780, 16 evenings of 300 hands a row; written at 07:05 UTC, after two evenings that only tried the program). One council keeps notes on five strangers (`s50` and `s100`, by the depth) or five weak ones, everybody with 50, then every seat with 50 or 100. The same hands are read without the guess, with it as it was, with it where it knows its way (the change), with it at 100 blinds alone, and with a book of the stranger for each depth. **What it decides:** whether the guess may speak at other depths at all while it isn't lost. It may if the notes call weak players weak in at most 2 points fewer of the hands than without it, which is what the third answer's own page allows; else it is asked at its own table alone.
 

@@ -1,11 +1,12 @@
 1: both:council:L/o100.bps?tables=L/k30&read=never-all-in+near-all-in+tiny-first&map=1&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5|over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@blueprint:L/o100.bps?tables=L/k30&read=never-all-in+near-all-in+tiny-first&map=1
-    opened in 9.2 s, 0.97 GB of its own and 0.01 GB of files
+    opened in 11.2 s, 0.97 GB of its own and 0.01 GB of files
     200 hands, 286 moves of ours, 25 of them the council's word
-    0.46 s a hand with 1 threads; a move: half under 0.002 s, 95 in 100 under 1.79 s, the longest 11.68 s
-    1.10 GB of its own and 0.19 GB of files after the play
-2: both:council:shelf:L/shelf/one.shelf?kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5|over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@shelf:L/shelf/one.shelf
-    opened in 9.4 s, 1.09 GB of its own and 0.01 GB of files
+    0.47 s a hand with 1 threads; a move: half under 0.003 s, 95 in 100 under 1.58 s, the longest 10.86 s
+    1.09 GB of its own and 0.01 GB of files after the play
+2: both:council:shelf:OUT/one.shelf?kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5|over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@shelf:OUT/one.shelf
+    opened in 12.5 s, 1.07 GB of its own and 0.01 GB of files
     200 hands, 286 moves of ours, 25 of them the council's word
-    0.41 s a hand with 1 threads; a move: half under 0.002 s, 95 in 100 under 1.46 s, the longest 9.28 s
-    1.09 GB of its own and 0.25 GB of files after the play
+    0.49 s a hand with 1 threads; a move: half under 0.003 s, 95 in 100 under 1.78 s, the longest 10.83 s
+    1.07 GB of its own and 0.01 GB of files after the play
+    moves by book: 6 players 100 blinds: 286; hands with another book for a later move: 0 of 199 with a move of ours
     hands with another move, another chance or other notes than the first name's: 0

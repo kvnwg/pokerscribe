@@ -1,11 +1,12 @@
 1: both:council:L/o100.bps?tables=L/k30&read=never-all-in+near-all-in+tiny-first&map=1&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5|over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@blueprint:L/o100.bps?tables=L/k30&read=never-all-in+near-all-in+tiny-first&map=1
-    opened in 9.3 s, 0.97 GB of its own and 0.01 GB of files
+    opened in 9.4 s, 0.97 GB of its own and 0.01 GB of files
     150 hands, 215 moves of ours, 21 of them the council's word
-    0.35 s a hand with 1 threads; a move: half under 0.004 s, 95 in 100 under 1.69 s, the longest 3.51 s
-    1.08 GB of its own and 0.05 GB of files after the play
-2: both:council:shelf:L/shelf/two.shelf?kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5|over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@shelf:L/shelf/two.shelf
-    opened in 12.1 s, 1.42 GB of its own and 0.00 GB of files
+    0.36 s a hand with 1 threads; a move: half under 0.003 s, 95 in 100 under 1.76 s, the longest 3.59 s
+    1.08 GB of its own and 0.25 GB of files after the play
+2: both:council:shelf:OUT/two.shelf?kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5|over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@shelf:OUT/two.shelf
+    opened in 12.1 s, 1.41 GB of its own and 0.01 GB of files
     150 hands, 215 moves of ours, 21 of them the council's word
-    0.34 s a hand with 1 threads; a move: half under 0.003 s, 95 in 100 under 1.60 s, the longest 3.52 s
-    1.45 GB of its own and 0.16 GB of files after the play
+    0.34 s a hand with 1 threads; a move: half under 0.003 s, 95 in 100 under 1.68 s, the longest 4.38 s
+    1.45 GB of its own and 0.15 GB of files after the play
+    moves by book: 6 players 50 blinds: 0, 6 players 100 blinds: 215; hands with another book for a later move: 0 of 149 with a move of ours
     hands with another move, another chance or other notes than the first name's: 0

@@ -83,6 +83,8 @@ In bb/100, 6,000 hands a cell now. As before that is far too few for a fair figu
 
 **Two players: nothing changed.** The bot still checks or calls with everything there. A layout can't help, because heads-up the small blind has the button and acts last after the flop.
 
+**A bot with several files** (a shelf, `../stack_sizes/README.md`, "One set of notes, many books", since 30 December): the table gets as many chairs as the nearest of its books has. With books for five and for six, five players sit as they are, four and three get one or two dolls, and six are shown to the book for six (`search/tests/empty_chairs.rs`).
+
 **Where the dolls aren't yet.** Research programs that open a council or a searcher by a side door (most examples in `exam` and `council`) seat six and are right only there. `exam play` and `forks` know empty chairs since today (`--chairs`).
 
 ## The council and the empty chairs (step 4)

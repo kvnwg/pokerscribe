@@ -455,7 +455,7 @@ pub fn shelf_reader(name: &str) -> Option<Result<(Arc<crate::depth::Depths>, Chi
         None => crate::shelf::under(name).map(|(words, path)| (Some(words), path))?,
     };
     let named = |book: &str| words.map_or(book.to_string(), |words| format!("{}{words}@{book}", crate::over::PREFIX));
-    let shelf = shelved(path, |book| strategy(&named(book)).map(|x| x.strategy));
+    let shelf = shelved(path, |book| strategy_as_it_is(&named(book)).map(|x| x.strategy));
     Some(shelf.map(|(shelf, ante)| (Arc::new(shelf), ante)).map_err(|e| format!("{name}: {e}")))
 }
 

@@ -289,6 +289,19 @@ fn a_shelf_by_its_name() {
     assert_ne!(evenings(&shelf("one"), FIFTY), at_50, "the book for 100 says something else there");
     assert!(at_100.iter().flatten().any(|h| !h.moves.is_empty()));
 
+    // Five at the table: the shelf is shown the empty chair as the plain file is.
+    let mut five = State::from_seed(&Config::new(&[10_000; 5], 50, 100, 0, 0).expect("a table"), 1_320_776_900);
+    let (on_shelf, alone) = (search::agents::strategy(&shelf("two")), search::agents::strategy(&plain(100, "a.patch")));
+    for action in [Action::Fold, Action::RaiseTo(250), Action::Fold] {
+        let [a, b] = [&on_shelf, &alone].map(|x| {
+            let mut out = ActionProbs::new();
+            x.as_ref().unwrap_or_else(|e| panic!("{e}")).strategy.action_probs(&PublicState::new(&five), five.hole_cards(five.current_player().expect("somebody")), &mut out);
+            out.as_slice().to_vec()
+        });
+        assert_eq!(a, b);
+        five.apply(action).expect("a move");
+    }
+
     // Every name that ends in a shelf opens, as an agent and as a strategy, and says what the mend says where it belongs.
     let after = |stacks: &[Chips; 6]| {
         let mut s = State::from_seed(&Config::new(stacks, 50, 100, 0, 0).expect("a table"), 1_320_776_900);

@@ -124,7 +124,7 @@ fn main() -> Result<(), String> {
     };
     let chairs = number("--chairs", 6.0)? as usize;
     let filled = |name: &str, strategy: Shared| -> Result<Shared, String> {
-        Ok(match search::chairs::chairs_of(name)?.filter(|&c| c > chairs) {
+        Ok(match search::chairs::chairs_of(name)?.filter(|made_for| made_for.chairs(chairs) > chairs) {
             Some(made_for) => Arc::new(search::chairs::Filled::new(name, strategy, made_for)),
             None => strategy,
         })
