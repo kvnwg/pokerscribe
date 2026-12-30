@@ -1,6 +1,6 @@
 # Told that it sits alone: what the council wins when it knows that nobody else at the table is one of ours
 
-**Status, 30 December 2026, 03:39 UTC: planned, no hand of it played.** Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
+**Status, 30 December 2026, 04:05 UTC: with two weak of five the word is worth about 10 bb/100, and both forms hold there.** Told that it sits alone, A wins +10.0 ± 1.8 more than untold and +10.5 ± 2.1 more than today's bot; B +9.7 ± 1.8 and +9.9 ± 2.0. Today's bot, told, wins only +2.6 ± 0.7 more. Not at every kind: at `amateur` nothing is won. The strong tables, where the word takes a shield away, are playing, and nothing goes on without them. The cheat's side is reckoned on paper (part 4 below). Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
 
 **Like you're five.** Our helper saves its tricks up when it fears that some of the others at the table are its own brothers, because then a thief could rob all of them at once. At a real table there are no brothers, and we know that, because we sat the robot down. So we tell it: you are alone. Then it needn't save. We look at how much more it wins, and at what a thief gets if we told it wrong.
 
@@ -38,6 +38,29 @@ bb/100, priced, ± one standard error by session; the five kinds count the same;
 **The real file comes next only if a form holds in 1 and in 2.**
 
 **Order:** two weak, strong, three weak, first hands. The second half of the roof (three weak of five) waits until these are through.
+
+## Part 1: two weak of five (read once, 04:04 UTC, all 200 sessions)
+
+bb/100, priced, 60,000 hands an arm, beside three of the third stranger; the last column is all five kinds counted the same:
+
+| | folk | formula | amateur | learned | gut | **all five** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **A told, less today's bot** | +7.3 ± 4.9 | +12.9 ± 3.9 | -2.6 ± 3.9 | +5.8 ± 3.3 | +29.0 ± 6.3 | **+10.48 ± 2.06** |
+| **B told, less today's bot** | +10.9 ± 4.6 | +11.5 ± 3.1 | -4.8 ± 3.4 | +0.7 ± 3.5 | +31.0 ± 7.1 | **+9.85 ± 2.04** |
+| A told, less A | +11.1 ± 4.3 | +16.2 ± 3.4 | -2.7 ± 4.1 | +7.5 ± 3.0 | +18.1 ± 5.1 | +10.03 ± 1.81 |
+| B told, less B | +13.7 ± 4.4 | +13.4 ± 2.8 | -3.1 ± 3.4 | +2.8 ± 3.1 | +21.6 ± 6.0 | +9.68 ± 1.84 |
+| Today's told, less today's | +4.2 ± 1.4 | +3.1 ± 1.5 | +2.3 ± 1.6 | -0.4 ± 1.1 | +4.1 ± 1.8 | +2.64 ± 0.67 |
+| A told, less today's told | +3.1 ± 5.3 | +9.9 ± 4.2 | -4.9 ± 4.3 | +6.2 ± 3.3 | +24.9 ± 6.3 | +7.85 ± 2.14 |
+| B told, less today's told | +6.7 ± 5.1 | +8.5 ± 3.3 | **-7.1 ± 3.5** | +1.1 ± 3.4 | +26.9 ± 7.2 | +7.22 ± 2.12 |
+
+In chips, less today's bot: A told +8.8 ± 2.9, B told +11.9 ± 2.9, today's told +2.1 ± 1.2.
+
+**By rule 1 A and B both hold here;** three weak ones still have to say the same.
+
+- **The manager's guess was right.** A gets +9.8 ± 1.8 more in hands with only weak ones left, nearly all of the +10.4 that lay there. With a strong one still in there is nothing either way (+0.2 ± 0.4, B -0.4 ± 0.4).
+- **It is won all evening,** and most after hand 100: A told less A +3.4 ± 2.8, +7.1 ± 3.0 and +12.0 ± 2.5 in hands 1 to 30, 31 to 100 and 101 to 300. The council is open in 15.7% of the hands and not in 3.1%.
+- **`amateur` is the weak spot.** Both forms are behind there, B by two errors less today's told. One of ten figures that far off can be luck, but the real file has to look at this kind by itself.
+- **A and B are level** (+0.6 ± 1.7), so here B's smaller gift to a cheat costs nothing that shows.
 
 ## Part 4: a cheat, on paper (03:45 UTC)
 
