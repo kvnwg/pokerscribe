@@ -1,6 +1,6 @@
 #!/bin/bash
 # The rows of README.md here. play.sh OUT ROW... Lab files in $W (../council/mixed/files.sh), the program in $MAP (cargo build --release -p exam --example strong_map). A row that is there isn't played again.
-set -uo pipefail
+set -uo pipefail; HERE=$(cd "$(dirname "$0")" && pwd)
 L=${W:-$HOME/mixed-lab}; O=${1:?}; shift; M=${MAP:-$(git rev-parse --show-toplevel)/engine/target/release/examples/strong_map}; mkdir -p "$O"; R="read=never-all-in+near-all-in&map=1"
 OURS="patched:blueprint:$L/ours.bps?tables=$L/k60&$R|$L/real/mend.patch?from=1.6"; A="blueprint:$L/stranger.bps?tables=$L/k60s&$R"; B="blueprint:$L/stranger4.bps?tables=$L/k40t&$R"
 C=${OUTSIDE:-$HOME/outside}; C="plcp:$C/weights/B-local-2e10.plcp?tables=$C/data/buckets-200"  # the outside bot, after ../outside_bot/download.sh
@@ -19,5 +19,10 @@ for row in "$@"; do f=$O/$row; [ ! -s "$f.jsonl" ] || continue
     river-*2) p=(--part two --from 3 --hands 120000 --first 120000 --draws 4000 --bot "$NOW" --also "$ALSO2");;
     river-o) p=(--part two --from 3 --hands 120000 --draws 4000 --bot "$NOW" --also "$ALSO2");;
     river-*) p=(--part two --from 3 --hands 120000 --draws 4000 --bot "$NOW" --also "$ALSO");; esac
-  "$M" --file "$OURS" "${t[@]}" --seed $s "${p[@]}" --threads ${THREADS:-4} > "$f.new" 2> "$f.err" < /dev/null && mv "$f.new" "$f.jsonl" && echo "$(date -u +%T) $row $(cat "$f.err")"
+  # After the flop a row can be played in pieces of $PIECE hands: what is there is kept when the program is stopped, and the hands are the same.
+  h=0; b=0; for ((i = 0; i < ${#p[@]}; i++)); do case ${p[i]} in --hands) h=${p[i+1]};; --first) b=${p[i+1]};; esac; done
+  k=${PIECE:-$h}; [[ $row != before-* && $h -gt 0 ]] || { h=1; k=1; b=-1; }
+  for ((at = b; at < b + h; at += k)); do g=$f.$at; [ ! -s "$g.piece" ] || continue; q=(); [ "$b" -lt 0 ] || q=(--first $at --hands $k)
+    "$M" --file "$OURS" "${t[@]}" --seed $s "${p[@]}" "${q[@]}" --threads ${THREADS:-4} > "$g.new" 2> "$f.err" < /dev/null && mv "$g.new" "$g.piece" || exit 1; done
+  python3 "$HERE/join.py" "$f".*.piece > "$f.new" && mv "$f.new" "$f.jsonl" && rm "$f".*.piece && echo "$(date -u +%T) $row $(cat "$f.err")"
 done
