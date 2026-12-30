@@ -148,6 +148,39 @@
  },
  "items": [
   {
+   "name": "three-in",
+   "worth": "big",
+   "what": "Thinking after the flop with three or more players still in the hand, as Pluribus does; our bot stops and thinks only when one other player is left",
+   "figure": "on the river it was worth +0.13 ± 0.05 bb/100 among strangers and nothing at weak tables; on the flop and the turn it was never measured for our bot. An older try in the yardstick lost 0.80 ± 0.43 and 1.20 ± 0.30 there, without the doubt about the others' cards and without the rule on rare moves",
+   "where": "docs/research/runs/three_in/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/yardstick-2 since 30 December, 09:40 UTC: first the size, then four settings on a lab file",
+   "look_again": "2026-12-31"
+  },
+  {
+   "name": "the-house-cut",
+   "worth": "big",
+   "what": "Tables where the house takes its cut of each pot (5%, at most 3 big blinds, nothing without a flop): every real table has it, our file, its thinking and its council never practised it",
+   "figure": "not measured; the engine can train and play with it since 1 December (Phase 10, F0)",
+   "where": "docs/research/runs/house_cut/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/shared-tree-lines-4 since 30 December, 10:03 UTC: two small files of one recipe, with and without the cut, in the same chair",
+   "look_again": "2026-12-31"
+  },
+  {
+   "name": "plan-ahead",
+   "worth": "big",
+   "what": "Does somebody who plans several of our own moves ahead win more from weak players than the council, which weighs only the move at hand?",
+   "figure": "against copies of real people the council is about 15 bb/100 from the most that its one-step method can win; whether the method itself is the roof is being played",
+   "where": "docs/research/runs/council/rest/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/council-judge-1 since 30 December, 09:42 UTC, read after 32 sessions",
+   "look_again": "2026-12-31"
+  },
+  {
    "name": "bold-council",
    "worth": "big",
    "what": "A memory part that is braver against players whose accounts are full",
@@ -211,11 +244,11 @@
    "name": "the-told-exam",
    "worth": "big",
    "what": "The exam of the braver councils told that they sit alone (`shared=off`), with tables of two and three weak players beside strong ones, which no exam of ours has had",
-   "figure": "+10 bb/100 over today's bot with two weak ones of five (lab file)",
+   "figure": "the kit is ready (30 December, 09:54 UTC): a bot typed into the settings, work shared until nothing is missing, 18 free machines, 4.2 hours for new council words and about 6 with carried files, the guess on the river and the last 40 blinds. Who sits is chosen when the real file's mixed tables, the small parts and the climb are read",
    "where": "docs/research/runs/exam/told/",
    "state": "running",
    "waits_for": [],
-   "who": "claude/shared-tree-lines-4 builds it since 30 December, 04:08 UTC; it plays on 18 free machines after the braver exam, with what passed there"
+   "who": "claude/shared-tree-lines-4"
   },
   {
    "name": "the-next-whole-bot",
@@ -232,12 +265,11 @@
    "name": "many-books",
    "worth": "big",
    "what": "One set of notes about the players, and a book for each stack size and each number of players",
-   "figure": "the shelf is built (claude/stack-sizes-1, ab83833e0): one council, one set of notes, a file for each depth and number of players; 1,000 hands with council and thinking on, not one of 1,422 moves differs from the plain files'. Without it no file for 50 or 200 blinds can sit in the whole bot, because the council keeps its notes in one file's words",
+   "figure": "the shelf is in main: one council, one set of notes, a file for each depth and number of players; 1,000 hands with council and thinking on, twice, and not one move or note differs from the plain files'. It waits for books: 50 blinds (`other-stack-depths`), two players (`two-players`)",
    "where": "docs/research/runs/stack_sizes/README.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
-   "who": "claude/stack-sizes-1 since 30 December, 05:07 UTC",
-   "look_again": "2026-12-30"
+   "who": "claude/stack-sizes-1, 30 December"
   },
   {
    "name": "two-players",
