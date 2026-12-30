@@ -4,7 +4,7 @@
 use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, Card, Deal, EvalRanker, State};
 
-use crate::cards::{mask, strength, Starts, GUTSHOT, HANDS, STRONG_DRAW};
+use crate::cards::{draw_of, made, mask, Starts, GUTSHOT, HANDS, STRONG_DRAW};
 use crate::dice::{mix, Dice};
 use crate::models::{Drawer, Memo, Model};
 use crate::spot::{check_or_call, check_or_fold, drawn, raise_to, Did, Facts, SEATS};
@@ -41,11 +41,10 @@ pub const PLANS: [Plan; 4] = [
 /// The number of the plan after [`PLANS`]: we play on by our own file ([`crate::fixed::Weighing::by_file`]).
 pub const BY_FILE: u8 = PLANS.len() as u8;
 
-/// A hand's strength as the plans count it.
-pub(crate) fn counted(hand: [Card; 2], board: &[Card]) -> f64 {
-    let (made, draw) = strength(hand, board);
-    let made = made.powf(2.2);
-    match draw {
+/// A hand's strength as the plans count it. `real`: with the draws that people mean ([`crate::fixed::Weighing::real_draws`]).
+pub(crate) fn counted(real: bool, hand: [Card; 2], board: &[Card]) -> f64 {
+    let made = made(hand, board).powf(2.2);
+    match draw_of(real, hand, board) {
         STRONG_DRAW => made.max(0.45),
         GUTSHOT => made.max(0.3),
         _ => made,
@@ -161,7 +160,7 @@ pub fn against_models(mut s: State, us: usize, plan: &Plan, them: &[Option<&Mode
             let x = &mut ours[s.street().index()];
             if x.is_nan() {
                 let starts = Starts::get();
-                *x = if f.preflop { starts.place[starts.at(hand)] } else { counted(hand, s.board()) };
+                *x = if f.preflop { starts.place[starts.at(hand)] } else { counted(false, hand, s.board()) };
             }
             let mut dice = Dice::new(mix(seed, (p as u64) << 8 | (turns[p] + 1)));
             let action = plan.act(&s, &f, *x, (dice.unit(), dice.unit()));

@@ -47,7 +47,8 @@ def raw():
     with open(os.path.join(AT, "settings.json"), encoding="utf-8") as f:
         now = {**json.load(f), "base": "today"}
     out = {k: v for k, v in X.chosen({**now, "words": now["words"] and None}).items() if k not in ("who sits", "off the list", "off the list B")}
-    return {**out, "base": "today", "open": ["which of the two sit"], "words": None, "words B": None, "somebody who fakes weakness": None, X.WHO: {**out[X.WHO], "A": None, "B": None}}
+    return {**out, "base": "today", "open": ["which of the two sit"], "words": None, "words B": None, "somebody who fakes weakness": None, X.WHO: {**out[X.WHO], "A": None, "B": None},
+            "typed": {"about": out["typed"]["about"]}}
 
 
 def small(cfg):

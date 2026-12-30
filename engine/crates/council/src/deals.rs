@@ -131,6 +131,8 @@ pub struct Way {
 /// Our hands on the boards of the deal being played.
 pub struct Ours<'a> {
     hands: &'a [[Card; 2]],
+    /// [`crate::fixed::Weighing::real_draws`].
+    real_draws: bool,
     /// What a hand is to the plans, by street. Not a number until it is asked for.
     worth: [Vec<f64>; 4],
     /// At the showdown; 0 until it is asked for.
@@ -138,9 +140,10 @@ pub struct Ours<'a> {
 }
 
 impl<'a> Ours<'a> {
-    pub fn new(hands: &'a [[Card; 2]]) -> Ours<'a> {
+    pub fn new(hands: &'a [[Card; 2]], real_draws: bool) -> Ours<'a> {
         Ours {
             hands,
+            real_draws,
             worth: std::array::from_fn(|_| vec![f64::NAN; hands.len()]),
             rank: vec![0; hands.len()],
         }
@@ -157,7 +160,7 @@ impl<'a> Ours<'a> {
         if x.is_nan() {
             let starts = Starts::get();
             let cards = self.hands[hand];
-            *x = if s.board().is_empty() { starts.place[starts.at(cards)] } else { counted(cards, s.board()) };
+            *x = if s.board().is_empty() { starts.place[starts.at(cards)] } else { counted(self.real_draws, cards, s.board()) };
         }
         *x
     }
@@ -344,7 +347,7 @@ mod tests {
     impl Strategy for Ladder {
         fn action_probs(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
             let (legal, starts) = (public.legal_actions(), Starts::get());
-            let x = if public.board().is_empty() { 1.0 - starts.place[starts.at(hand)] } else { counted(hand, public.board()) };
+            let x = if public.board().is_empty() { 1.0 - starts.place[starts.at(hand)] } else { counted(false, hand, public.board()) };
             let raise = if legal.raise.is_some() { x * x * 0.6 } else { 0.0 };
             if legal.check {
                 out.push(Action::Check, 1.0 - raise);
@@ -418,7 +421,7 @@ mod tests {
                 let play = |mut ways: Vec<Way>, own: Option<&dyn File>| {
                     let mut deal = deal();
                     let mut results = vec![i32::MIN; all.len()];
-                    let (mut ours, mut probs) = (Ours::new(&hands), ActionProbs::new());
+                    let (mut ours, mut probs) = (Ours::new(&hands, false), ActionProbs::new());
                     Round { us, deal: &mut deal, ours: &mut ours, file: None, own, guests: None, results: &mut results, probs: &mut probs }.play(&mut ways);
                     results
                 };
