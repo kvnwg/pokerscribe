@@ -6,8 +6,8 @@ Our bot learned poker at a table with six chairs. With only two people at the ta
 saw that. Today it just pays whatever the other one asks, with any cards. So we write it a second book, only for two. The book is small, because two people can do far fewer things than six, and so our
 free computer can write a very fat one in one night. Then we let it play against others and against somebody who looks for holes in it.
 
-**Status (30 December 2026, 17:15 UTC): the book is trained, and three of the eight questions are read (section 7).** The attackers play now, then the partner at 200 blinds, B0 and the thinking, by themselves until
-about 23:00 UTC (estimated). The plan was fixed before the first counted hand; one thing in it changed at 11:16 UTC, before any was played: 74 million rounds, not 148 (section 2, "What was wrong").
+**Status (30 December 2026, 18:10 UTC): the book is trained, and six of the eight questions are read (section 7); all six are good.** B0 plays now, then the river thinking, by themselves until about 23:00 UTC (estimated).
+The plan was fixed before the first counted hand; one thing in it changed at 11:16 UTC, before any was played: 74 million rounds, not 148 (section 2, "What was wrong").
 Everything is offline: our own bots against each other.
 
 ## 1. Does the trainer know this game?
@@ -144,8 +144,23 @@ All measured, 30 December 2026. bb/100 at 100 blinds, both chairs on the same ca
 | c | Again, other cards | 4,000,000 | +1.83 ± 0.33 | +2.13 ± 0.20 | clearly |
 | d | The book against itself after half of the practice | 4,000,000 | +2.95 ± 0.35 | +2.95 ± 0.21 | clearly |
 | d | Again, other cards | 4,000,000 | +2.39 ± 0.35 | +2.53 ± 0.21 | clearly |
+| b | Against our own partner who believes in 200 blinds | 1,000,000 | +6.54 ± 0.66 | +6.31 ± 0.39 | clearly |
+| b | Again, other cards | 1,000,000 | +5.36 ± 0.66 | +6.17 ± 0.40 | clearly |
+
+What an attacker wins who knows the book and looks for holes. Less is better:
+
+| | Attacker | From the book | From the book after half of the practice | From November's best book at 100 blinds, the same cards |
+| --- | --- | ---: | ---: | ---: |
+| e | November's, pot or all in, 100,000 hands | 56.6 ± 7.6 | 39.5 ± 7.7 | 111.4 ± 6.8 |
+| e | November's, 56 sizes, 100,000 hands | 175.0 ± 6.5 | 187.1 ± 6.5 | 592.9 ± 7.7 |
+| f | `fcpa6`, 400,000 deals | 85.4 ± 1.7 | 86.0 ± 1.7 | not measured |
+| f | `wide-t`, 40,000 deals | 92.4 ± 5.4 | 111.8 ± 5.5 | not measured |
 
 - **c: the wide menu pays**, +2.10 ± 0.24 over both sets of cards. Both books have our own kind of menu, so this isn't strength against strangers.
+- **b: believing in the wrong stacks costs about 6 bb/100** (+5.95 ± 0.47 over both sets of cards). The partner stands in for the old book of Phase 6, so this doesn't say that we beat our old book.
+- **e: the attacker wins clearly less** than from November's best book: 54.8 less with two bets (5.4 errors), 417.9 less with 56 sizes (41 errors). So a wide menu closes most of the hole that odd bet sizes tore.
+- **f: more practice didn't make it easier to attack.** Deal by deal, the whole book against the half-trained one: `fcpa6` wins 0.63 ± 1.74 less, `wide-t` 19.45 ± 4.64 less.
+- **An attacker who holds this very file still wins a lot from it**, 57 to 175 bb/100. That is much more than from our six-player files, because with two players nearly every hand is played.
 - **d: the second half of the practice brought +2.67 ± 0.25.** The plan said that 0.5 or more makes more practice worth a night. So it is.
 
 **The files** (on the free machine, never in the repository):
@@ -158,3 +173,21 @@ All measured, 30 December 2026. bb/100 at 100 blinds, both chairs on the same ca
 | The partner at 200 blinds, 40,000,000 rounds | 36,133,087 | a2c06e258f63a32fac930a894788310d85cc7a67d2b9443a461706cc65daead2 |
 
 The programs that trained and played are built from the engine of commit 247537940.
+
+## 8. Its place in the bot: the shelf holds it, and nothing else changes
+
+Checked on 30 December, 18:02 UTC, with main's engine (commit e5cc58666) and practice cards (seed 1,321,056). The whole bot of today (its council with one set of notes, here with the river thinking) sat down twice in the same chair with the
+same cards, once on each of two shelves (`shelf.sh`, rows in `results/shelf/`). Every move, every chance and every note was compared:
+
+| Table | The two shelves | Hands | What differs |
+| --- | --- | ---: | --- |
+| Two chairs | this book alone, or `five` with its mend and this book | 500 | nothing; all 655 moves asked this book |
+| Three chairs | `five` with its mend, or both | 60 | nothing; no move asked this book |
+| Six chairs | `five` with its mend, or both | 60 | nothing; no move asked this book |
+
+Three things to know before it goes into the bot:
+
+1. **The thinking on every street is too slow over this book.** One move took 124 seconds (one core, on a busy machine). The bot uses the same thinking words for every book on its shelf. So either the thinking gets words of its own for each book, or a
+   table of two thinks on the river alone (0.066 seconds a hand).
+2. **What the council is worth at two chairs is not measured.** It moved away from the book in 346 of the 655 moves there, against the simulator's simple bots. All its exams were at six chairs.
+3. **The council takes this file only from a shelf.** Named alone, it refuses it ("the council plays six"). A shelf with one line is enough.
