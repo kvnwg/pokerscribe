@@ -62,6 +62,19 @@ The cure: **one shout may only count a little.** Real weak players are a bit unl
 - Nothing decides by the uncapped figure any more; it is still what the notes' `sure` in the log says (`Read.sure`, `sureness`), so a reader of the log sees the full sum. `upper=` goes by the full sum too, and isn't in tonight's words.
 - All nine tests of `upper.rs` pass.
 
+### Tonight's told form, planning ahead: the calm cheat in costume, first word
+
+The first 12 evenings beside each stranger (24 and he who knows the plans are playing). bb/100 of the evening, plus or minus one standard error:
+
+| told form with `ahead=12:2&trust=10:0.3` | he keeps, by the rule | less what his limps cost him | told door open | our moves otherwise than the file |
+|---|---:|---:|---:|---:|
+| beside `small` | +1.0 ± 7.6 | -4.3 ± 7.6 | 78% | 10.5 an evening (7.6 without planning) |
+| beside the outside bot | -15.1 ± 5.8 | -28.5 ± 5.8 | 70% | 7.4 (6.9) |
+| both | **-7.1 ± 5.0** | **-16.4 ± 5.3** | 74% | |
+
+- **No sign that planning gives him anything: so far its moves cost him.** He limps in 56 to 62% of his hands to keep the door open, and a player who limps that often really is weak before the flop; the plans take that from him.
+- The errors are twice those without planning (single plans win or lose much), so this doesn't pass the rule yet beside `small`, and it doesn't break it.
+
 ### 1 to 4: the grabber stays out
 
 | lambda | gives up a hand | bits a hand | told door open | keeps, middle g; upper g |
@@ -172,6 +185,8 @@ The same cheat, who knows it, reads our notes and limps as much as it takes; the
 **Added at 18:20 UTC, before its first counted hand: tonight's two forms, which plan ahead.** The same cheat at the two forms of the exam, the told one first: `shared=off&rise=0&door=0.02&fits=10:0.3&shout=1&ahead=12:2&trust=10:0.3` and `rise=0.02&ahead=12:2&trust=10:0.3`, both beside our best bot's own words. Costume `small`, T 0.3, the same cards as the lines above: 24 evenings beside each stranger (0 on, 1,000 on), both forms.
 The rule doesn't change: what our council's moves win him with his play held, its plans among them, less the same at our best bot untold, which doesn't plan; mean at most 5, mean plus one standard error at most 7.5, beside both strangers; with his limps charged beside it. The same evenings at the told form without `ahead=` and `trust=` say what planning adds.
 What he doesn't know: he reckons with a council that doesn't plan (a planned answer takes 0.26 s for each hand he has in mind). So his strikes are a little worse than they could be; the build is `ahead.patch` on 24e27782a (`--thinks`).
+
+**Added at 18:27 UTC, before its first counted hand: he knows the plans, too.** The same evenings at the told form once more, and now he asks the council that plans what it does, with 60 of our hands in mind, drawn anew for every hand (`--sample 60`, as `claude/gifted-hypatia-gvgjrh` does it for the strikes); in the play-outs that price our moves he reckons with the council that doesn't plan. Same rule.
 
 Cards: 1,321,781 the evenings (0 on beside `small`, 1,000 on beside the outside bot), 1,321,782 more of them, 1,321,783 question 5, 1,321,784 plain hands without a council (what the loud and the strong play win untold), 1,321,820 practice, never counted.
 
