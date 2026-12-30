@@ -34,7 +34,7 @@
 
 Beside it, deciding nothing: a perfect cheat, who has our file, sits with four real strong strangers and one of ours that isn't told anything (read 09:05 UTC, [`among_strangers/real/README.md`](../../council/alone/among_strangers/real/README.md)). An evening brings him +0.4 (at most +1.1) from B, +1.1 (at most +1.9) from A, +1.3 (at most +5.1) from today's bot.
 
-**A fails two of the three lines, B holds all three. By the rule written before any of them was opened, B, the careful one (`trim-rise-0.02`), is recommended.** A second reader, with programs of their own, has every figure of the first two lines the same and says the same about A ([`second/CHECKS.md`](second/CHECKS.md), 08:40 UTC); the third is with them.
+**A fails two of the three lines, B holds all three. By the rule written before any of them was opened, B, the careful one (`trim-rise-0.02`), is recommended.** A second reader, with programs of their own, has every figure of all three lines the same (nothing differs by more than 0.2 bb/100) and says the same about both ([`second/CHECKS.md`](second/CHECKS.md), 08:40 and 09:40 UTC).
 
 **What is soft in the third line** (its page says it all): one of ours alone was struck at the moment when it opens to him, after about 10 hands of wild bluffs, never after a longer mask. That is being looked at on the lab file. And as in every strike so far the bot played without its mend for very big raises and without the thinking.
 
