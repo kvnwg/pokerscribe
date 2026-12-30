@@ -15,6 +15,7 @@ use crate::agent::{extras_for, row_probs, Bounded};
 use crate::anchor::known;
 use crate::cards::{blocked, card_mask, combo_cards, combo_index, mix, NUM_COMBOS};
 use crate::floor;
+use crate::live::LeafWorker;
 use crate::multi::ladder::choose;
 use crate::multi::tree::{DepthRule, Kind, MultiTree};
 use crate::quality::spots::on_tree;
@@ -56,6 +57,8 @@ pub struct Settings {
     pub known: f64,
     /// The others' moves of a solved round are read by the file and not by the solve. By the recipe: no.
     pub by_file: bool,
+    /// The brake rests wherever the file can't follow the hand ([`crate::anchor::Rule::unless_lost`]), and not only at other stacks than its own.
+    pub unless_lost: bool,
 }
 
 impl Default for Settings {
@@ -65,6 +68,11 @@ impl Default for Settings {
 }
 
 impl Settings {
+    /// Only flops and turns with three and more, by these many rounds, with the brake: what `many=` in an `over:` name asks for ([`crate::over`]).
+    pub fn crowd(rounds: [u32; 2], known: f64, unless_lost: bool) -> Settings {
+        Settings { pairs: false, many: [rounds[0], rounds[1], 0], before: 0, known, unless_lost, ..Settings::default() }
+    }
+
     /// Reads the options of a name (what stands between [`PREFIX`] and `@`).
     pub fn parse(text: &str) -> Result<Settings, String> {
         let (mut many, mut before, mut last, mut prune, mut rare, mut trigger) = ([300; 3], 200, [true, false], 0.001, 0.1, 1.0);
@@ -111,7 +119,7 @@ impl Settings {
         two.play = if last[0] { solve::Play::Final } else { solve::Play::Average };
         two.leaf_choice = LeafChoice::Both;
         two.prune = prune;
-        Ok(Settings { two, many, before, last, prune, rare, trigger, pairs, blind, known: brake, by_file })
+        Ok(Settings { two, many, before, last, prune, rare, trigger, pairs, blind, known: brake, by_file, unless_lost: false })
     }
 }
 
@@ -242,6 +250,8 @@ pub struct Yardstick<B = Arc<Buckets>> {
     pub settings: Settings,
     kept: Arc<Kept>,
     tally: Tally,
+    /// Who reads the moves before the flop, if not the file: a patch answers there ([`Yardstick::reading`]).
+    first: Option<Arc<dyn ActionModel + Send + Sync>>,
 }
 
 /// Solves and ranges that are done. Bots that differ only in the brake can share them ([`Yardstick::sharing`]).
@@ -264,7 +274,13 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
     /// One whose solves lie with those of others on the same file, whose settings may differ in nothing but [`Settings::known`]: that one only says
     /// what is played of a solve, so the same round is thought through once for all of them.
     pub fn sharing(file: Arc<TableBlueprint<B>>, settings: Settings, kept: Arc<Kept>) -> Yardstick<B> {
-        Yardstick { file, settings, kept, tally: Tally::default() }
+        Yardstick { file, settings, kept, tally: Tally::default(), first: None }
+    }
+
+    /// The same, with the moves before the flop read by `first`. It doesn't share its solves with one that reads them otherwise.
+    pub fn reading(mut self, first: Arc<dyn ActionModel + Send + Sync>) -> Yardstick<B> {
+        self.first = Some(first);
+        self
     }
 
     pub fn counts(&self) -> Counts {
@@ -582,7 +598,8 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
     fn read(&self, public: &PublicState<'_>, moves: std::ops::Range<usize>, ranges: &mut TableRanges) {
         for i in moves {
             let before = Self::at(public, i);
-            ranges.update(&PublicState::new(&before), public.history()[i].action, &*self.file as &dyn ActionModel);
+            let first = self.first.as_deref().filter(|_| before.street() == Street::Preflop);
+            ranges.update(&PublicState::new(&before), public.history()[i].action, first.map_or(&*self.file as &dyn ActionModel, |x| x));
         }
     }
 
@@ -624,10 +641,12 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
         solved.row(at, combo, last).map(|r| r.into_iter().map(|x| x as f32).collect())
     }
 
-    /// The row that is played: the solve's, held to the moves that the file knows. The brake is only for three and more.
+    /// The row that is played: the solve's, held to the moves that the file knows. The brake is only for three and more. Where the file can't
+    /// follow the hand it only checks and calls, and its silence holds nothing back at other stacks than its own, as in [`crate::over`].
     fn played(&self, public: &PublicState<'_>, solved: &Solved, at: usize, combo: usize) -> Option<Vec<f32>> {
         let mut row = self.row(solved, at, combo)?;
-        if self.settings.known > 0.0 && matches!(solved, Solved::More(_)) {
+        let silent = || (self.settings.unless_lost || !self.file.own_stacks(public)) && !self.file.follows(public);
+        if self.settings.known > 0.0 && matches!(solved, Solved::More(_)) && !silent() {
             let file = self.file_row(public, &solved.actions(at), combo);
             known(&mut row, &file, file.len(), self.settings.known);
         }
@@ -641,6 +660,12 @@ impl<B: Bucketer + Sync + Send + 'static> Yardstick<B> {
         let mut out = vec![0.0; actions.len()];
         on_tree(&probs, actions, &mut out);
         out
+    }
+}
+
+impl<B: Bucketer + Sync + Send + 'static> crate::over::Crowd for Yardstick<B> {
+    fn thinks_in(&self, public: &PublicState<'_>, street: Street) -> bool {
+        self.root(public, street).is_some()
     }
 }
 

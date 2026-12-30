@@ -308,6 +308,19 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
             }
         };
         let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near);
+        let crowd = named.many.map(|rounds| {
+            let file = base.table.as_ref().or(base.patched.as_ref().map(|x| &x.1)).ok_or("many= thinks on one of our own files, blueprint:FILE")?;
+            let near = named.near.expect("the name was checked");
+            let crowd = crate::yardstick::Yardstick::new(Arc::clone(file), crate::yardstick::Settings::crowd(rounds, near.floor, near.rule.unless_lost));
+            Ok::<_, String>(match &base.patched {
+                Some((patched, file)) => crowd.reading(Arc::new(crate::patch::Reader { patched: Arc::clone(patched), file: Arc::clone(file) as _ })),
+                None => crowd,
+            })
+        });
+        let over = match crowd {
+            Some(crowd) => over.with_a_crowd(Arc::new(crowd?)),
+            None => over,
+        };
         let over = match (base.table, base.patched, base.borrowed) {
             (Some(file), ..) => over.read_by(file),
             (None, Some((patched, file)), _) => over.read_by(Arc::new(crate::patch::Reader { patched, file })),

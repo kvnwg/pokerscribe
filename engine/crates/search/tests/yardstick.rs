@@ -506,6 +506,100 @@ fn the_doubt_and_the_brake() {
     assert!(thought > 30 && held > 0 && doubted > 5);
 }
 
+/// `many=` in an `over:` name: our searcher for pots of two with the yardstick's solves for three and more. Where three or more came to the flop or the
+/// turn it plays as the yardstick by itself; in pots of two that were so from the first card on it is the searcher without the word, to the last digit;
+/// and where the third left on the flop, its own hands on the turn are those that made its moves there, everybody else's as ever.
+#[test]
+fn our_searcher_with_a_crowd() {
+    let file = file();
+    let how = "streets=flop+turn+river&live=4/2/s8&live-turn=4/2/s8&iters=12/12/12&stop=0.001&blind=0.2&known=0.05";
+    let bot = |more: &str| {
+        let named = Named::parse(&format!("{how}{more}@x")).unwrap();
+        let over = Over::new(Arc::clone(&file), Arc::new(file.game().menus().clone()), named.settings, Limit::default(), true).unwrap();
+        let over = over.guessing(named.guess).unwrap().staying(named.near).read_by(file.clone()).looking_on(file.clone());
+        match named.many {
+            Some(n) => over.with_a_crowd(Arc::new(Yardstick::new(Arc::clone(&file), Settings::crowd(n, 0.05, false)))),
+            None => over,
+        }
+    };
+    let (today, new, alone) = (bot(""), bot("&many=6/6"), Yardstick::new(Arc::clone(&file), Settings::parse("two=off&before=0&many=6/6/0&known=0.05").unwrap()));
+    let config = Config::new(&[2_000; PLAYERS], 50, 100, 0, 0).unwrap();
+    let mut rng = Rng::new(79);
+    // Decisions with three and more, in pots of two all along, and in those where the third left on the flop; there: hands whose chance is another one.
+    let (mut crowd, mut two, mut later, mut moved) = (0, 0, 0, 0);
+    for deal in 0..150u64 {
+        let mut state = State::from_seed(&config, 1_900 + deal);
+        let (mut began, mut most) = (0, 0);
+        while let Some(seat) = state.current_player() {
+            let public = PublicState::new(&state);
+            if public.history().last().is_none_or(|m| m.street != state.street()) {
+                began = state.active_mask().count_ones();
+                most = if state.street() == Street::Preflop { 0 } else { most.max(began) };
+            }
+            let hand = state.hole_cards(seat);
+            let ask = |bot: &dyn lbr::Strategy| {
+                let mut p = ActionProbs::new();
+                bot.action_probs(&public, hand, &mut p);
+                p
+            };
+            let p = ask(&new);
+            assert!((p.total() - 1.0).abs() < 1e-6);
+            for &(a, x) in p.as_slice() {
+                let mut one = [0.0];
+                new.action_prob_for_range(&public, a, &[hand], &mut one);
+                assert!((one[0] - x).abs() < 1e-6, "one hand and a range get the same answer");
+            }
+            if began > 2 && matches!(state.street(), Street::Flop | Street::Turn) {
+                assert_eq!(p, ask(&alone));
+                assert!(alone.thinks(&public));
+                crowd += 1;
+            } else if most <= 2 || state.street() == Street::Preflop {
+                assert_eq!(p, ask(&today));
+                two += usize::from(state.street() != Street::Preflop);
+            } else if began == 2 && state.street() == Street::Turn {
+                let (a, b) = (new.guess_at(&public, Street::Turn, seat), today.guess_at(&public, Street::Turn, seat));
+                for other in (0..PLAYERS).filter(|&s| s != seat) {
+                    assert_eq!(a.seat(other), b.seat(other), "the others are read as ever");
+                }
+                moved += (0..NUM_COMBOS).filter(|&c| (a.seat(seat)[c] - b.seat(seat)[c]).abs() > 1e-6).count();
+                // Its own hands at the flop's start, times the chances of its own moves there.
+                let mut mine = new.guess_at(&public, Street::Flop, seat).seat(seat).to_vec();
+                let mut then = State::from_seed(&config, 1_900 + deal);
+                for m in public.history().iter().take_while(|m| m.street != Street::Turn) {
+                    if m.street == Street::Flop && m.seat as usize == seat {
+                        for c in (0..NUM_COMBOS).filter(|&c| card_mask(&combo_cards(c)) & card_mask(then.board()) == 0) {
+                            let mut p = ActionProbs::new();
+                            alone.action_probs(&PublicState::new(&then), combo_cards(c), &mut p);
+                            mine[c] *= p.prob(m.action);
+                        }
+                    }
+                    then.apply(m.action).unwrap();
+                }
+                (0..NUM_COMBOS).filter(|&c| card_mask(&combo_cards(c)) & card_mask(state.board()) != 0).for_each(|c| mine[c] = 0.0);
+                let (sum, all) = (mine.iter().sum::<f64>(), a.seat(seat).iter().sum::<f64>());
+                if sum > 0.0 {
+                    (0..NUM_COMBOS).for_each(|c| assert!((mine[c] / sum - a.seat(seat)[c] / all).abs() < 2e-3, "{} {}", mine[c] / sum, a.seat(seat)[c] / all));
+                }
+                later += 1;
+            }
+            let legal = state.legal_actions();
+            let action = match legal.raise {
+                _ if state.street() == Street::Preflop && rng.next_f64() < 0.6 => if legal.check { Action::Check } else { Action::Call },
+                _ => p.sample(rng.next_f64()).unwrap(),
+            };
+            state.apply(action).unwrap();
+        }
+    }
+    println!("with three and more {crowd}, two all along {two}, two after three {later}, where {moved} chances of its own hands moved");
+    assert!(crowd > 30 && two > 20 && later > 5 && moved > 100);
+    for (words, refused) in [
+        ("&many=6/6", false), ("&many=6/0&unless=odd", false), ("&many=0/0", true), ("&many=6", true), ("&many=6/6/6", true), ("&many=6/6&upto=0.05", true), ("&many=6/6&menu=six-lean", true),
+    ] {
+        assert_eq!(Named::parse(&format!("{how}{words}@x")).is_err(), refused, "{words}");
+    }
+    assert!(Named::parse("streets=river&many=6/6@x").is_err(), "it goes with known=");
+}
+
 /// The judge of a decision: a long solve gives up less than the file and than a solve of a few rounds, on average over spots, and next to nothing itself.
 #[test]
 fn a_long_solve_judges_the_file() {
