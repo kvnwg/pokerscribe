@@ -1,6 +1,6 @@
 # After the braver exam: one line for each free machine
 
-**Status: written 30 December 2026, 07:23 UTC. A machine starts its line when the manager's message comes. $0.**
+**Status: 30 December 2026, 07:26 UTC. The exam is whole and read ([`RESULTS.md`](RESULTS.md)): both councils passed. A machine starts its line when the manager's message comes. $0.**
 
 Like you're five: the big test is over. Now each computer gets one more small job. Some let a clever cheat play against our bot, some let real people's ways of playing sit down that nobody has met yet.
 
@@ -86,4 +86,32 @@ git fetch -q origin 08a262c407230e4373f15bfdf8527dc2645d7621 && git checkout -q 
 
 ```bash
 git fetch -q origin 08a262c407230e4373f15bfdf8527dc2645d7621 && git checkout -q --detach 08a262c407230e4373f15bfdf8527dc2645d7621 && COMMIT=08a262c407230e4373f15bfdf8527dc2645d7621 MACHINE=13/13 BRANCH=claude/next-tree-lines-2 bash docs/research/runs/council/bold/real_cheat/stranger.sh
+```
+
+## The sealed people (`docs/research/runs/council/sealed/README.md`), about 25 minutes a block
+
+They are opened once, by the manager's word: the exam is read, and both councils passed. `look`: `bash docs/research/runs/council/sealed/sealed.sh look`. The end: `SEALED PEOPLE, BLOCKS ... ALL THERE, unread`.
+
+**claude/one-bot-lines-amateur**
+
+```bash
+git fetch -q origin ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 && git checkout -q --detach ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 && WORD="the exam is read, both councils passed" CHOSEN=trim-rise-0.02 OTHER=lent-rise-0.02 COMMIT=ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 BLOCKS="0 100 400" BRANCH=claude/one-bot-lines-amateur bash docs/research/runs/council/sealed/sealed.sh
+```
+
+**claude/exam-thinker-review-1**
+
+```bash
+git fetch -q origin ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 && git checkout -q --detach ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 && WORD="the exam is read, both councils passed" CHOSEN=trim-rise-0.02 OTHER=lent-rise-0.02 COMMIT=ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 BLOCKS="200 300 500" BRANCH=claude/exam-thinker-review-1 bash docs/research/runs/council/sealed/sealed.sh
+```
+
+**claude/one-bot-1**
+
+```bash
+git fetch -q origin ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 && git checkout -q --detach ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 && WORD="the exam is read, both councils passed" CHOSEN=trim-rise-0.02 OTHER=lent-rise-0.02 COMMIT=ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 BLOCKS="600 700" BRANCH=claude/one-bot-1 bash docs/research/runs/council/sealed/sealed.sh
+```
+
+**claude/trainer-average-1**
+
+```bash
+git fetch -q origin ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 && git checkout -q --detach ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 && WORD="the exam is read, both councils passed" CHOSEN=trim-rise-0.02 OTHER=lent-rise-0.02 COMMIT=ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 BLOCKS="800 900" BRANCH=claude/trainer-average-1 bash docs/research/runs/council/sealed/sealed.sh
 ```
