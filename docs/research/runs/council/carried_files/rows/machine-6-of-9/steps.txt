@@ -9,3 +9,5 @@
 2026-12-30T11:51:30Z DONE AND PUSHED
 2026-12-30T12:03:30Z machine 6/9, counted: started from 64b73ccd6ba8f15b965ea739231c31d62cc98775
 2026-12-30T12:03:38Z files here: five patch second small big; cards: k200 k10 k200-second
+2026-12-30T12:03:48Z plays counted-amateur.schoolA+schoolB+schoolD+schoolE+schoolF.csv
+2026-12-30T12:06:42Z counted-amateur.schoolA+schoolB+schoolD+schoolE+schoolF.csv is there
