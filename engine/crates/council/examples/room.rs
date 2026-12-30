@@ -21,6 +21,8 @@
 //! - **`file=PATH`**: that file alone in every hand, on the same card groups as `--file`. Its chips count, and nothing of it is priced.
 //! - **Somebody who sees more than anybody at a table can** (`see=`). `see=truth` knows the strategies of the very five who sit
 //!   there, never their cards. `see=maker` has 200 others from the same maker and finds out who fits, as the council does.
+//!   `see=strangers` has the same others and never finds out. `see=words` knows each of the five as well as our learned types' tables can say it, and no better
+//!   (`players/words.rs`), `see=fine` with the price of a bet told more finely, and `see=mean` has one such table for all five: the mean of the 200 others.
 //!   Hands are read, moves are played out and one is chosen as in the council, by `margin=`, `deals=` and `hedge=`. **These are
 //!   measuring tools. They aren't bots, they have no name outside this program, and they may never sit an exam.**
 //!
@@ -97,6 +99,8 @@ mod pages;
 mod seeds;
 #[path = "players/own.rs"]
 mod own;
+#[path = "players/words.rs"]
+mod words;
 #[path = "../tests/common/toy.rs"]
 mod toy;
 #[path = "../tests/common/loose.rs"]
@@ -319,8 +323,54 @@ struct Seer {
     tables: Tables,
     /// Empty: it knows the five themselves.
     crowd: Arc<Vec<Model>>,
+    known: Known,
     weighing: Weighing,
     by_file: ByFile,
+}
+
+/// What of the truth a seer knows (`see=`).
+enum Known {
+    /// Everything about the five, or about the crowd and by and by who in it fits.
+    All,
+    /// The crowd, and never who fits.
+    Strangers,
+    /// Each of the five in the words of our learned types.
+    Words(words::Cut, Arc<words::Table>),
+    /// The same one for all five: the crowd's mean in those words.
+    Mean(Model),
+}
+
+/// Hands of the five that go into their tables, and tables of the crowd that go into its one, with the hands at each.
+const COUNTED: u64 = 20_000;
+const CROWDED: (u64, u64) = (40, 4000);
+
+/// The five of a session in words. What a player hardly ever has to answer comes from the crowd's mean.
+fn in_words(tables: &Tables, plain: &Arc<Council>, session: u64, cut: words::Cut, crowd: &words::Table) -> Vec<Model> {
+    let books = tables.truth(session);
+    let mut counting = words::Counting::new(5);
+    let five = tables.open(session).into_iter().map(|x| x.agent("open")).collect();
+    counting.play(agent("plain", Arc::clone(plain)), five, &books, COUNTED, mix(mix(tables.seed, session), WATCHED + 1));
+    counting.tables(cut, Some(crowd)).into_iter().zip(books).map(|(table, book)| Model::Open(Arc::new(words::InWords { table, sizes: vec![book] }))).collect()
+}
+
+/// The mean of the crowd in words.
+fn mean(tables: &Tables, plain: &Arc<Council>, seed: u64, crowd: &[Model]) -> Arc<words::Table> {
+    let kind = tables.kind.unwrap_or(exam::Kind::Amateur);
+    let part = |tables: std::ops::Range<u64>| {
+        let mut counting = words::Counting::new(1);
+        for table in tables {
+            let which = |i: u64| (table * 5 + i) % CROWD;
+            let five = (0..5).map(|i| Open::drawn(kind, &mut Rng::new(mix(seed, which(i)))).agent("open")).collect();
+            let books: Vec<Model> = (0..5).map(|i| crowd[which(i) as usize].clone()).collect();
+            counting.play(agent("plain", Arc::clone(plain)), five, &books, CROWDED.1, mix(mix(seed, table), WATCHED + 2));
+        }
+        counting
+    };
+    let all = std::thread::scope(|scope| {
+        let parts: Vec<_> = (0..4).map(|k| scope.spawn(move || part(CROWDED.0 * k / 4..CROWDED.0 * (k + 1) / 4))).collect();
+        parts.into_iter().map(|x| x.join().expect("a part of the crowd")).reduce(words::Counting::and).expect("four parts")
+    });
+    all.tables(words::Cut::Types, None).remove(0)
 }
 
 struct SeerSeated {
@@ -357,7 +407,11 @@ impl Player for SeerSeated {
     fn begin_session(&mut self, session: u64) {
         self.notes.clear();
         self.pasts.clear();
-        self.five = self.seer.tables.truth(session);
+        self.five = match &self.seer.known {
+            Known::Words(cut, crowd) => in_words(&self.seer.tables, &self.seer.plain, session, *cut, crowd),
+            Known::Mean(model) => vec![model.clone(); 5],
+            Known::All | Known::Strangers => self.seer.tables.truth(session),
+        };
         self.weak = self.seer.tables.weak(session);
     }
 
@@ -409,7 +463,7 @@ impl Player for SeerSeated {
                 past.add(nets[seat] as f32 / s.big_blind() as f32, entered(s.history(), seat));
             }
         }
-        if self.seer.crowd.is_empty() {
+        if self.seer.crowd.is_empty() || matches!(self.seer.known, Known::Strangers) {
             return;
         }
         let starts = Starts::get();
@@ -605,12 +659,29 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
     };
     let crowd = match see {
         "truth" => vec![],
-        "maker" => tables.crowd(crowd_seed),
-        _ => panic!("see=truth or see=maker"),
+        "maker" | "strangers" => tables.crowd(crowd_seed),
+        "words" | "fine" | "mean" => {
+            assert!(!tables.folk && tables.own.is_none() && tables.beside.is_none(), "see={see} is for the exam's three kinds");
+            vec![]
+        }
+        _ => panic!("see=truth, maker, strangers, words, fine or mean"),
     };
     let weighing = Weighing { agree: true, margin: trial.margin, hedge, keep: 0.0, deals: trial.deals, allowed: trial.allowed, by_file: false, raises: trial.raises };
     let plain = Arc::new(alone(Arc::clone(file)));
-    let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), weighing, by_file: trial.by_file });
+    let known = match see {
+        "strangers" => Known::Strangers,
+        "words" | "fine" | "mean" => {
+            let people = tables.crowd(crowd_seed);
+            let table = mean(&tables, &plain, crowd_seed, &people);
+            match see {
+                "words" => Known::Words(words::Cut::Types, table),
+                "fine" => Known::Words(words::Cut::Fine, table),
+                _ => Known::Mean(Model::Open(Arc::new(words::InWords { table, sizes: people }))),
+            }
+        }
+        _ => Known::All,
+    };
+    let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), known, weighing, by_file: trial.by_file });
     let agent = Agent::new(words, move || {
         let seer = Arc::clone(&seer);
         Box::new(SeerSeated { seer, five: vec![], weak: [true; 5], notes: HashMap::new(), pasts: HashMap::new(), followed: Followed::default(), probs: ActionProbs::new() })

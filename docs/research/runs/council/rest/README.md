@@ -82,3 +82,19 @@ Our models are asked three things: **what a player holds** after what it did, **
 - **Played:** the six ways between, by `split.sh`, on the ladder's cards of rounds 0 to 7 (32 sessions each at `formula`, `amateur`, `learned`). Not at the folk: its moods can't be told.
 - **Read once, when the eight rounds are whole,** by `split.py`: a part's share is its mean gain over the six orders in which the three can be told, session by session, in the mean of the three tables. The biggest is named alone if it is ahead of the next by two errors of their difference, else both are named. What a part brings told first and told last stands beside it.
 - **The ladder stands still meanwhile** (after round 8) and goes on afterwards with the time that is left. Its leading step is ahead by 6.5 errors, so more rounds only make errors finer. It is still read at about 08:30 by the rounds that are there.
+
+## New numbers, or new words? (written 05:04 UTC, before its first counted hand)
+
+Watching 2,000 hands brings our models nothing. Either their numbers are wrong and thirteen corrections are too few to mend them, or their words are too few for such a player. Our learned types have the most words: a table with one row for each of 119 kinds of spot and each kind of hand (`council::learned`). So `room` can now fill that very table with **the right numbers,** counted from the open book over 20,000 hands with every hand the player could hold (`examples/players/words.rs`, measuring only), and let a seer play by it:
+
+| `see=` | What it knows |
+| --- | --- |
+| `strangers` | 12 others by the right maker, and it never finds out who fits |
+| `mean` | One table for all five: the mean of 200 others by the right maker |
+| `words` | Each of the five, as well as such a table can say it |
+| `fine` | The same, with the price of a bet in steps of a fortieth |
+
+- **The check** (practice cards): at the learned players, who are made of such tables, `words` wins what the truth wins (+130 and +130, 8 sessions). A first try with 4,000 hands did not (+59): rare spots stayed empty, so they now lean on the crowd's mean, and every second hand a wild player sits in our chair while counting.
+- **Played** on the ladder's cards, sessions 0 to 31, by `words.sh`. **Read once** by `words.py`, in the mean of `formula` and `amateur` (at the learned players there is hardly a gap): how much of the way from rung 5 to rung 6 each seer goes.
+- **`words` goes at least 75 of 100 parts of the way: the words do, the numbers are wrong.** Then the climb is better numbers: types learned from the right sort of people. **Under 50: the words are too few,** and the climb is a richer form. Between: both, and it is said so.
+- **`mean`** says how much of it needs nobody told apart at all, only the crowd's usual ways. `fine` less `words` says whether prices have to be told more finely.
