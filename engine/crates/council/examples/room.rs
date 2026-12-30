@@ -69,7 +69,7 @@ use std::time::Instant;
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use blueprint::seat::visible_state;
 use council::agent::{agent, ByFile, Council, Named, Options, Trial};
-use council::cards::{mask, OnBoard, Starts, HANDS, NO_DRAW};
+use council::cards::{mask, OnBoard, Starts, HANDS};
 use council::diary;
 use council::dice::Dice;
 use council::ledger;

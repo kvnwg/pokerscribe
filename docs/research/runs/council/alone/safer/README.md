@@ -31,4 +31,14 @@ The words exist already: `calls=off` and `bluffs=off`. Besides, a helper found t
 4. **The safer way takes the place of `alone-fitted` as the candidate** if its worst strike is lower by a third or more, and it keeps at least 85 of 100 parts of `alone-fitted`'s lead over today's at the five kinds together. If it does neither, `alone-fitted` with `lent=1` stays the candidate.
 5. Whatever is chosen after this needs fresh cards: the sealed people and the exam.
 
+## A third step: another size only where all four agree (`safest`)
+
+**Written at 00:33 UTC on 30 December, before any hand of it on the real file was looked at.** On the lab file nearly all of what is left for a cheat comes from one more kind of move, another bet size than the file's (`../../worth_price/ALONE.md`). Allowed only where all four models want it, the form keeps 72% of the win of `agreed` and leaves a cheat 18% of his part, as little as today's careful way. Words: `sizes=agree` (`safest`); with extra calls where all agree too (`safest-calls`); and `safest` at a price of 0.10 instead of 0.19 (`safest-cheap`), because a cheat takes less from these moves.
+
+1. All of them with the rising gate, `rise=0.02` (`../README.md`), and `safer` with it beside them on the same cards.
+2. Wins: over the file, less today's and less `safer-rise-0.02`, in the mean of the five kinds, priced.
+3. Strikes: `strikes.sh ... safest`, on the deals that `safer` had, before the `fitted` way gets its turn.
+4. **What goes to the exam:** `safer` and one `safest` side by side on the same cards, if the kit can hold two, each read by the same rules on its own. The owner chooses between those that pass, with a cheat's figures beside them. If it can hold only one: `safest`, if it keeps at least 70 of 100 parts of `safer`'s lead over today's council and a cheat takes no more from it on paper than from today's; otherwise `safer`.
+5. Which `safest`: the plain one, unless `safest-calls` or `safest-cheap` wins more by two errors in pairs. `safest-cheap` only if the strikes on the real file give a price of 0.10 or less.
+
 **Seeds:** none new. The first job's cards 1,320,422 to 1,320,426 (sessions 70,000 to 70,399) and the second job's 1,320,361, 1,320,363, 1,320,368, 1,320,369. The folk's sealed people are played by nobody.
