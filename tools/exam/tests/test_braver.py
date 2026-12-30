@@ -398,6 +398,14 @@ def test_free_machines_play_every_session_once(raw, n):
             assert sessions_of(raw, work) == sessions_of(raw, dealt[i if i < n else n - 2][1]) and work[0][0] == dealt[i if i < n else n - 2][1][-1][0]
 
 
+@pytest.mark.parametrize("n", [16, 17, 18, 20])
+@pytest.mark.parametrize("b", [None, SAFER])
+def test_two_machines_alone_need_the_outside_bot(raw, n, b):
+    dealt = B.machines({**raw, "words": V2, "words B": b, "open": []}, n)
+    assert [i for i, (_, work) in enumerate(dealt, 1) if "bot" in B.files_for(raw, work)] == [1, 2]
+    assert max(h for h, _ in dealt) - min(h for h, _ in dealt) < 0.4
+
+
 def test_few_machines_need_a_file_that_few_have(raw):
     need = [B.files_for(raw, work) for _, work in B.machines(raw, 18)]
     assert all({"five", "patch"} <= set(x) for x in need)

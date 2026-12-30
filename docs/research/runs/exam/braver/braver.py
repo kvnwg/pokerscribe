@@ -251,6 +251,12 @@ def machines(cfg, n, left_out=()):
         load, work = K.dealt(slow, main, n, [K.SETUP + float(os.environ.get("FETCH", 0)) * (i < few) for i in range(n)])
         if sum(any("bot" in K.needs(cfg, main[name]) for name, _ in w) for w in work) <= few:
             break
+    # Hardly anybody has the outside bot's file. If a third machine would need it only for a little, two take it all, and the night is a few minutes longer.
+    of_bot = {k: p for k, p in main.items() if "bot" in K.needs(cfg, p)}
+    if few > 2 and sum(hours_of(slow, p) for p in of_bot.values()) / 2 + K.SETUP + float(os.environ.get("FETCH", 0)) < 1.1 * max(load):
+        two_, first = K.dealt(slow, of_bot, 2, [K.SETUP + float(os.environ.get("FETCH", 0))] * 2)
+        others, then = K.dealt(slow, {k: p for k, p in main.items() if k not in of_bot}, n - 2, [K.SETUP] * (n - 2))
+        load, work = two_ + others, first + then
     load, end = K.dealt(slow, {k: p for k, p in parts(slow, K.small()).items() if p["kind"] in ("beside", "long")}, n, load)
     return list(zip(load, [a + b for a, b in zip(work, end)]))
 
