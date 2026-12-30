@@ -11,7 +11,6 @@ rows() { # name, stacks, stream, strangers (or no: weak tables only), arms...
   echo "$(date -u +%FT%TZ) counted $n" | tee -a "$OUT/steps.txt"
 }
 pre() { echo "pre=borrow:$(plain "$1")|$(plain "$2")&when=pre"; }
-depth() { echo "depth:50+100+200@$(plain "$1"50)|$(plain "$1"100)|$(plain "$1"200)"; }
 for n in ${*:-50 200 100 mix}; do case $n in
   50)  wait_for s50 o50 o100;   rows 50 50 1320752 strong:s50 o50 o100 "$(pre o100 o50)";;
   200) wait_for s200 o200 o100; rows 200 200 1320753 strong:s200 o200 o100 "$(pre o100 o200)";;
@@ -20,6 +19,7 @@ for n in ${*:-50 200 100 mix}; do case $n in
   150) wait_for s150 o150 o100 o200; rows 150 150 1320769 strong:s150 o150 o100 o200;;
   long) wait_for s200 o200long o200 o100; rows long 200 1320753 strong:s200 o200long o200 o100;;      # on the deals of 200
   shallow) wait_for o50 o75 o100; rows shallow 100 1321421 no o50 o75 o100;;                         # a shallower book for weak tables?
+  shallow-strong) wait_for s100 o50 o75 o100; bash "$D/play.sh" strong-shallow 6000 12 strong:s100 100 1321427 o50 o75 o100;;
   mix) wait_for s50 s100 s200 o50 o100 o200
        rows mix drawn:20,35,50,70,85,95,100,100,100,105,115,130,160,200,250 1320754 "strong=$(depth s)" "near=$(depth o)" o100;;
 esac; done
