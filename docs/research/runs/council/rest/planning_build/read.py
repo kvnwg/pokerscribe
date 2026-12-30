@@ -15,7 +15,7 @@ FORMS = [("B, `trim`", "B"), ("the truth", "see=truth"), ("the five in our types
 
 def form(arm):
     who = arm.split("&")[0] if arm.startswith("see=") else "B" if "pays=" in arm else "free"
-    return who, "ahead=" in arm
+    return who + (" draws=real" if "draws=real" in arm else ""), "ahead=" in arm
 
 
 def main():
@@ -38,7 +38,7 @@ def main():
         a, b = (np.array([x[k] for k in both]) for x in (with_it, without))
         return {"without": b, "with": a, "the plan brings": a - b}[ahead]
 
-    for who_told, who in FORMS:
+    for who_told, who in FORMS + [(f"{a}, with real draws", f"{b} draws=real") for a, b in FORMS]:
         tables = [t for t in TABLES if len(rows_of("priced", t, who, "with")) > 1]
         if not tables:
             continue
@@ -55,14 +55,21 @@ def main():
             return None
         return np.mean([x.mean() for x in d]), np.sqrt(sum(x.var(ddof=1) / len(x) for x in d)) / len(d)
 
-    b = {name: lead("B", ts) for name, ts in (("four", FOUR), ("three", THREE), ("folk", FOUR[:1]), ("gut", TABLES[4:]))}
+    for words in ("", " draws=real"):
+        if any(("priced", t, "B" + words, True) in v for t in TABLES):
+            print(f"B{words}: ", end="")
+            rule(lead, words)
+
+
+def rule(lead, extra):
+    b = {name: lead("B" + extra, ts) for name, ts in (("four", FOUR), ("three", THREE), ("folk", FOUR[:1]), ("gut", TABLES[4:]))}
     if any(x is None for x in b.values()):
         print("the rule: fewer than 32 sessions at a table, nothing is claimed")
         return
     clear = lambda x: x[0] >= 10 and x[0] >= 2.5 * x[1]
     behind = [name for name in ("folk", "gut") if b[name][0] < -b[name][1]]
     print(f"the rule: {b['four'][0]:+.1f} ± {b['four'][1]:.1f} in the mean of the folk and the three, {b['four'][0] / b['four'][1]:.1f} errors; behind by more than one error at: {', '.join(behind) or 'neither'}")
-    words = lead("see=words", THREE)
+    words = lead("see=words" + extra, THREE)
     if clear(b["four"]) and not behind:
         print("THE PLAN GOES ON IN B")
     elif words and clear(words):

@@ -4,6 +4,7 @@
 #   bash docs/research/runs/council/rest/planning_build/free.sh look                                              what it is doing
 # Of every eight machines 1 to 5 play B without and with the plan at one table each: formula, amateur, learned, folk, gut. 6 to 8 play what explains it at formula, amateur, learned.
 # From the ninth on the same again on later rounds, so no session is played twice by the same form.
+# WORDS='draws=real' in front: those words in both forms of the pair. AHEAD=16:4: how it asks again. The same words in front whenever the line goes on after a stop.
 # It builds one program, checks the file and its card groups against their sha256, plays whole rounds of 8 sessions (play.sh) and pushes the rows UNREAD to BRANCH every 15 minutes. After MINUTES (90) it begins no new round.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS (any file), ROOM (the program) and, if you like, REMOTE.
 set -uo pipefail
@@ -19,7 +20,7 @@ fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit from the start text"
 [[ "${MACHINE:-}" =~ ^([0-9]+)/([0-9]+)$ ]] && M=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$M" -ge 1 ] && [ "$M" -le "$N" ] && [ "$N" -le 20 ] || fail "MACHINE=3/8"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
-export COMMIT MACHINE BRANCH
+export COMMIT MACHINE BRANCH WORDS="${WORDS:-}" AHEAD="${AHEAD:-16:4}"
 
 # Our commit and the machine's own branch in one history, without force. What plays is the commit to the letter: older work of the branch stays in the history and out of the tree.
 join() {
@@ -71,7 +72,7 @@ if [ -z "${PRACTICE:-}" ]; then
   ROOM=$PWD/engine/target/release/examples/room
 else export SMALL=1; fi
 (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
-say "it plays $TABLE ($PART) from round $FROM on"; until=$(($(date +%s) + ${MINUTES:-90} * 60)); wrong=
+say "it plays $TABLE ($PART) from round $FROM on, ahead=$AHEAD, words: ${WORDS:-none}"; until=$(($(date +%s) + ${MINUTES:-90} * 60)); wrong=
 for again in 1 2; do FROM=$FROM PART=$PART OUT=$OUT bash $J/planning_build/play.sh $TABLE "$FIVE" "$FIVE_CARDS" "$ROOM" $until >> "$W/said-$TABLE.txt" 2>&1 < /dev/null && { wrong=; break; } || { wrong=$(tail -c 200 "$W/said-$TABLE.txt" | tr '\n' ' '); say "CRASHED: $wrong"; }; done
 have=$(ls "$OUT"/build/*.csv 2>/dev/null | wc -l); cp "$W/steps.txt" "$OUT/steps.txt"; say "its time is over: $have rounds"; touch "$W/over"
 for _ in $(seq 60); do push "$NAME: ALL ITS ROWS ARE THERE, $have rounds of $TABLE, $PART$([ -z "$wrong" ] || echo ", AND THEN IT CRASHED: ${wrong:0:120}")" && { say "DONE AND PUSHED"; exit 0; }; sleep 60; done
