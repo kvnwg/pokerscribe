@@ -4,7 +4,7 @@ use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
 use arena::{play_sessions, Agent, SessionConfig, SessionSeen, View};
-use council::agent::{agent, heard, Council, Named};
+use council::agent::{agent, heard, Council, Named, Trial};
 use council::cards::{mask, Starts};
 use council::notes::Notes;
 use council::strategy::{Frozen, Readable, SELDOM};
@@ -156,6 +156,30 @@ fn it_reads_as_it_plays() {
         assert!(probs.prob(at_the_table(&seated, s)) > 0.0);
         assert!((probs.total() - 1.0).abs() < 1e-9);
     });
+}
+
+/// A page of the log for each move of the file, with its chance: added up by what the council makes of them, they are the council's chances.
+#[test]
+fn the_pages_of_a_hand_add_up_to_its_chances() {
+    let (trial, rest) = Trial::split("salt=5&home=seat&notes=off&gate=off&agree=off&log=on").expect("a trial");
+    let council = Council::new(Arc::new(toy::Toy), Named::parse(&format!("toy?{rest}")).expect("options").options).on_trial(trial);
+    let read = Readable::new(Arc::new(council), None);
+    let (mut pages, mut changed) = (0, 0);
+    for s in spots(12) {
+        let hand = s.hole_cards(s.current_player().expect("a turn"));
+        let written = read.pages(&s, hand);
+        if written.is_empty() {
+            continue;
+        }
+        let probs = alone(&read, &s, hand);
+        for &(action, chance) in probs.as_slice() {
+            let sum: f64 = written.iter().filter(|x| x.1.chosen == action).map(|x| x.0).sum();
+            assert!((sum - chance).abs() < 1e-9, "{action:?}: {sum} by the pages, {chance} as it plays");
+        }
+        pages += written.len();
+        changed += written.iter().filter(|x| x.1.chosen != x.1.home).count();
+    }
+    assert!(pages > 20 && changed > 0, "{pages} pages, {changed} changed moves");
 }
 
 /// Nobody asked: the file itself.

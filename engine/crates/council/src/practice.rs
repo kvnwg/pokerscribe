@@ -10,7 +10,7 @@ use std::sync::Arc;
 use nlhe::{Action, Card, State};
 
 use crate::amateur::{Amateur, Holds};
-use crate::cards::{Starts, HANDS, NO_DRAW};
+use crate::cards::{OneHand, Starts, HANDS, NO_DRAW};
 use crate::dice::Dice;
 use crate::doubles::{self, Doubles};
 use crate::invented::Invented;
@@ -122,29 +122,27 @@ impl OpenBook for Practice {
         let i = Starts::get().at(hand);
         debug_assert!(i < HANDS);
         let mut dice = Dice::new(seed);
-        on_board(s.board(), |boards| {
-            let on = (!s.board().is_empty()).then(|| boards.on(s.street().index()));
-            match self {
-                Practice::Invented(m) => {
-                    let x = on.map_or(Starts::get().place[i], |b| m.worth(b.place[i] as f64, b.draw[i]));
-                    m.act(s, &f, x, &mut dice)
-                }
-                Practice::Amateur(m) => {
-                    let holds = match on {
-                        None => Holds { place: Starts::get().looks[i], ..Holds::default() },
-                        Some(b) => Holds { place: 0.0, made: b.amateur[i], draw: b.draw[i] != NO_DRAW },
-                    };
-                    m.act(s, &f, &holds, &mut dice)
-                }
-                Practice::Between(types, who, part) => {
-                    let t = who[(dice.unit() >= *part) as usize];
-                    types.types[t].act(&types.sizes, s, &f, column(hand, s.board()), &mut dice)
-                }
-                Practice::Double(doubles, person) => {
-                    let h = on.map_or_else(|| doubles::before(hand), |b| doubles::after(b.place[i], b.kind[i]));
-                    doubles.act(*person, s, &f, &h, &mut dice)
-                }
+        let on = (!s.board().is_empty()).then(|| OneHand::on(Starts::get().hands[i], s.board()));
+        match self {
+            Practice::Invented(m) => {
+                let x = on.map_or(Starts::get().place[i], |b| m.worth(b.place as f64, b.draw));
+                m.act(s, &f, x, &mut dice)
             }
-        })
+            Practice::Amateur(m) => {
+                let holds = match on {
+                    None => Holds { place: Starts::get().looks[i], ..Holds::default() },
+                    Some(b) => Holds { place: 0.0, made: b.amateur, draw: b.draw != NO_DRAW },
+                };
+                m.act(s, &f, &holds, &mut dice)
+            }
+            Practice::Between(types, who, part) => {
+                let t = who[(dice.unit() >= *part) as usize];
+                types.types[t].act(&types.sizes, s, &f, column(hand, s.board()), &mut dice)
+            }
+            Practice::Double(doubles, person) => {
+                let h = on.map_or_else(|| doubles::before(hand), |b| doubles::after(b.place, b.kind));
+                doubles.act(*person, s, &f, &h, &mut dice)
+            }
+        }
     }
 }
