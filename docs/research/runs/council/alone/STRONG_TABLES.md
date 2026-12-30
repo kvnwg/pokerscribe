@@ -1,6 +1,6 @@
 # What the new trust rule does at tables of strong strangers
 
-**Status, 30 December 2026, 02:12 UTC: the loss by rise is read, and every rise passes at the lab's strong tables.** Against the stranger that looks like the real ones, 240 sessions, over the plain file: `lent` with a flat gate -0.52 ± 0.31 bb/100, with `rise=0.02` -0.09 ± 0.29, `0.04` -0.20 ± 0.10, `0.06` -0.17 ± 0.10. The flat gate's loss less today's is -0.60 ± 0.48: **not shown by our rule, so the curve is a figure and no proof.** The real file still says -1.7 ± 0.6 for it, and that is what counts. **With two weak players of five beside him** (200 sessions) the rises are 1.1 to 1.4 ± 0.8 to 1.0 below the flat gate, **not shown**, and level with today's (+0.2 to +0.5 ± 1.1 to 1.3); all the gain there comes from one kind, `gut`. Running: three weak of five. Seeds from `mixed-pots` in `../../../seeds.json`. Lab files, $0. Nothing here adopts anything.
+**Status, 30 December 2026, 02:55 UTC: the loss by rise is read, and every rise passes at the lab's strong tables.** Against the stranger that looks like the real ones, 240 sessions, over the plain file: `lent` with a flat gate -0.52 ± 0.31 bb/100, with `rise=0.02` -0.09 ± 0.29, `0.04` -0.20 ± 0.10, `0.06` -0.17 ± 0.10. The flat gate's loss less today's is -0.60 ± 0.48: **not shown by our rule, so the curve is a figure and no proof.** The real file still says -1.7 ± 0.6 for it, and that is what counts. **At mixed tables a rise does cost something:** with three weak of five every rise is below the flat gate by more than two errors (0.02 -3.1 ± 1.2, 0.04 -4.8 ± 1.4, 0.06 -4.6 ± 1.4); with two of five by 1.1 to 1.4, not shown. `rise=0.02`, the one in the exam, is level with today's bot there (+0.5 ± 1.3 and +1.2 ± 1.8). Next: `../mixed/ROOF.md`. Seeds from `mixed-pots` in `../../../seeds.json`. Lab files, $0. Nothing here adopts anything.
 
 **Like you're five.** Our robot now gets a big purse of pocket money when it sits alone among strangers, so that it can play many tricks on weak players. But a stranger can also be *strong*. Then the purse is big too, and the robot might play tricks all evening on somebody who doesn't fall for them. We look at how much that costs, and mend it if it costs something.
 
@@ -216,6 +216,32 @@ By kind, less today's:
 **Seen only after looking, so no result: `gut` alone carries the gain.** Without him, the other four kinds less today's: flat gate -1.58 ± 1.18, 0.02 -2.16 ± 1.04, 0.04 -2.28 ± 0.97, 0.06 -1.83 ± 0.94. That would mean `lent`, with or without a rise, plays worse than today's bot against four kinds of weak players at a mixed table. **I ask this of m3 as well, written here before m3 is read:** the mean of the four kinds without `gut`, each form less today's; it counts as shown for a form that is two errors below in m3 alone. m3 has the same people and cards seeds, but three weak ones, so it is a second look and not wholly fresh.
 
 **Also only a look:** nearly all the chips come from moves against somebody of whom the notes are more than 99.99% sure (+4.5 of the flat gate's +5.2; the 583 moves below that bring +0.7).
+
+## Mixed tables, three weak of five (m3, read once, 02:54 UTC, all 200 sessions)
+
+Three weak players beside two of the third stranger, 60,000 hands a form. bb/100, priced; the five kinds count the same:
+
+| | Over the plain file | Less today's | Less the flat gate | The four kinds without `gut`, less today's | Hands open |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Today's | +8.16 ± 1.14 | | | | 17.9% |
+| `lent`, flat gate | +12.45 ± 1.81 | **+4.28 ± 1.93** | | +0.35 ± 1.79 | 10.4% |
+| `lent`, `rise=0.02` | +9.40 ± 1.72 | +1.24 ± 1.82 | **-3.05 ± 1.21** | -1.27 ± 1.68 | 6.2% |
+| `lent`, `rise=0.04` | +7.66 ± 1.65 | -0.50 ± 1.72 | **-4.79 ± 1.44** | **-3.38 ± 1.32** | 5.1% |
+| `lent`, `rise=0.06` | +7.90 ± 1.69 | -0.27 ± 1.79 | **-4.55 ± 1.42** | **-2.65 ± 1.31** | 4.1% |
+
+Bold: more than two errors.
+
+**By the rule: here every rise costs something against the flat gate** (2.5, 3.3 and 3.2 errors). The kinds that lose more than two errors less the flat gate: at 0.02 amateur (-5.2 ± 2.1), learned (-2.4 ± 1.0) and gut (-8.8 ± 3.8); at 0.04 amateur (-6.2 ± 3.0); at 0.06 gut (-10.7 ± 4.6).
+
+**When:** mostly after hand 100 (-3.6 ± 1.6, -6.2 ± 1.7, -5.9 ± 1.6). By then a rise asks for so much that a weak player's notes no longer keep up.
+
+**The extra question, written before this was read** (the four kinds without `gut`, less today's): shown for 0.04 and, by a hair, for 0.06. They play worse than today's bot against those four kinds. **Not shown for 0.02 or for the flat gate:** what I saw at two weak ones didn't come again for these two.
+
+**The two kinds of mixed tables together say:**
+
+- **The form in the exam, `rise=0.02`, isn't shown to win anything over today's at mixed tables:** +0.46 ± 1.25 with two weak ones, +1.24 ± 1.82 with three. Nor is it shown to lose.
+- **The rise has a price.** The flat gate is the only form shown to beat today's at any mixed table (+4.3 ± 1.9 with three weak ones). It is also the one that loses 1.7 ± 0.6 to real strong strangers. So 0.02 is a trade: about 1 bb/100 given up with two weak ones and 3 with three, against that loss.
+- **Steeper is worse here,** in both tables, so 0.02 was the right end of the four to take.
 
 ## The first look: 40 sessions against five of the first stranger
 
