@@ -11,6 +11,8 @@ declare -A HIS=([4]="$L/stranger4.bps?tables=$L/k40t&$R" [3]="$L/stranger3.bps?t
 play() { local f=$O/$1; shift; [ ! -s "$f.csv" ] || return; "$B" --file "$FILE" "$@" --hands 300 --price 60 --threads 4 --arms "$arms$BEST" --out "$f.part" --moves "$f.moves.csv" --books "$f.books" > "$f.txt" 2>&1 < /dev/null && mv "$f.part" "$f.csv" && echo "$(date -u +%T) $(basename "$f")"; }
 if [ -n "${WEAK:-}" ]; then
   cards=1320596 n=16; [ -z "${PRACTICE:-}" ] || cards=1320638 n=2
+  declare -A STRONG=([stranger3]="${HIS[3]}" [stranger4]="${HIS[4]}" [ours]="$L/ours.bps?tables=$L/k60&$R")      # five of these, for the look at who a striker could hide behind
+  for him in stranger3 stranger4 ours; do play "w0-$him-0" --strong "${STRONG[$him]}" --weak 0 --table formula --tables 1316671 --seed $cards --first 156000 --sessions $n; done
   for kind in gut folk formula amateur learned; do
     people=1316671 first=156000; [ $kind != folk ] || people=1317859 first=141000
     play "w5-$kind-0" --table $kind --tables $people --seed $cards --first $first --sessions $n

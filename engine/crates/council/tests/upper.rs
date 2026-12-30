@@ -1,4 +1,5 @@
-//! `upper=FREE:RATE`: the door of a council that is told that it sits alone is shut to whoever its notes are too sure of, and the other door knows nothing of it
+//! `upper=FREE:RATE`: the door of a council that is told that it sits alone is shut to whoever its notes are too sure of, `fits=FREE:RATE`: to whoever no weak kind explains.
+//! The other door knows nothing of either
 //! (`docs/research/runs/council/alone/told_cheat/upper/README.md`).
 
 use std::collections::HashMap;
@@ -52,6 +53,10 @@ fn the_word_is_read_with_its_rules() {
     for wrong in ["6", "6:", ":0.4", "6:0.4:1", "-1:0.4", "6:-0.4", "101:0.4", "6:nan", "on"] {
         assert!(upper(&format!("&shared=off&door=0.02&upper={wrong}")).is_err(), "{wrong}");
     }
+    let fits = |more: &str| Named::parse(&format!("{RULE}&rise=0.04{more}")).map(|x| x.trial.fits);
+    assert_eq!(fits("&shared=off&door=0.02&upper=6:0.4"), Ok(None));
+    assert_eq!(fits("&shared=off&door=0.02&fits=10:0.3"), Ok(Some(Upper { free: 10.0, rate: 0.3 })));
+    assert!(fits("&shared=off&door=0.02&fits=10").is_err() && fits("&shared=off&fits=10:0.3").is_err() && fits("&fits=10:0.3").is_err());
     for alone in ["&upper=6:0.4", "&shared=off&upper=6:0.4", "&shared=off&door=0.02&counts=then&upper=6:0.4"] {
         assert!(upper(alone).is_err(), "{alone}");
     }
@@ -61,6 +66,7 @@ fn the_word_is_read_with_its_rules() {
 #[test]
 fn its_purse_is_endless_unless_one_is_named() {
     assert_eq!(council(&format!("{TOLD}&upper=6:0.4")).clean(), Some(Clean::ENDLESS));
+    assert_eq!(council(&format!("{TOLD}&fits=10:0.3")).clean(), Some(Clean::ENDLESS));
     assert_eq!(council(&format!("{TOLD}&upper=6:0.4&clean=5:0.3")).clean(), Some(Clean { credit: 5.0, price: 0.3, debts: false }));
     assert_eq!(council(TOLD).clean(), None);
     assert_eq!(council(&format!("{BEST}&upper=6:0.4")).clean(), None);
@@ -97,13 +103,45 @@ fn the_told_door_lies_between_two_lines() {
     assert!(count[1] == 0 && [0, 2, 3].iter().all(|&k| count[k] > 10), "{count:?}");
 }
 
+/// The same for the line over how badly the weak kinds explain somebody: the kind that fits best decides. With both words each of them shuts. A late name, without the purse of those who sat
+/// there first, finds the told door shut.
+#[test]
+fn the_told_door_is_open_to_those_whom_a_weak_kind_explains() {
+    let (fits, both, best) = (council(&format!("{TOLD}&fits=10:0.3")), council(&format!("{TOLD}&fits=10:0.3&upper=6:0.4")), council(BEST));
+    let kinds = fits.library().len();
+    let mut count = [0; 4];
+    for hands in [1, 10, 100, 299] {
+        for odds in [2.0, 5.0, 9.0, 20.0, 60.0, 130.0] {
+            for far in [0.0, 10.2, 10.4, 12.9, 13.1, 39.9, 40.1, 99.6, 99.8] {
+                let words: Vec<String> = (0..kinds).map(|k| format!("9.0,1.0,1.0,2.0,3.0,1.0,{far:?}").replace(&format!("{far:?}"), &format!("{:?}", far + 7.0 * (k != 1) as u8 as f64))).collect();
+                let line = |clean: &str| format!("{}{clean} surprised={}", notes(&best, odds, hands, 0.0).line().split(" clean=").next().expect("a line"), words.join(";"));
+                let one = fits.recall(&line(" clean=900.0"), hands).expect("notes");
+                assert_eq!(one.least_surprise(), Some(far));
+                assert_eq!(fits.recall(&one.line(), hands).expect("notes"), one);
+                let known: Known = std::array::from_fn(|p| (p == 3).then_some(&one));
+                let over_gate = odds >= 19f64.ln() + 0.04 * hands as f64;
+                let (explained, near) = (far <= 10.0 + 0.3 * hands as f64, odds <= 6.0 + 0.4 * hands as f64);
+                assert_eq!(fits.open_against(6, 0, &known)[3].is_some(), over_gate && explained, "{odds}, {far} after {hands} hands");
+                assert_eq!(both.open_against(6, 0, &known)[3].is_some(), over_gate && explained && near, "{odds}, {far} after {hands} hands");
+                let late = fits.recall(&line(""), hands).expect("notes");
+                assert_eq!(fits.open_against(6, 0, &std::array::from_fn(|p| (p == 3).then_some(&late))), [None; 6]);
+                count[explained as usize + 2 * near as usize] += over_gate as u32;
+            }
+        }
+    }
+    assert!(count.iter().all(|&x| x > 5), "{count:?}");
+}
+
 /// Today's best council plays. Behind the same chair sit the told one with an endless purse and the same with an upper line, and say what they would do.
 struct Beside {
+    /// What the line is over.
+    what: fn(&Council, &Notes) -> f64,
     best: Adviser,
     endless: Adviser,
     upper: Adviser,
     line: Upper,
     hands: u32,
+    bits: HashMap<u32, Vec<[f64; 2]>>,
     out: Arc<Mutex<[u32; 5]>>,
 }
 
@@ -111,6 +149,7 @@ impl Player for Beside {
     fn begin_session(&mut self, session: u64) {
         [&mut self.best, &mut self.endless, &mut self.upper].into_iter().for_each(|x| x.begin_session(session));
         self.hands = 0;
+        self.bits.clear();
     }
 
     fn begin_hand(&mut self, view: &View<'_>) {
@@ -122,7 +161,7 @@ impl Player for Beside {
         let state = blueprint::seat::visible_state(view);
         let live = (0..view.num_players()).filter(|&p| p != view.seat() && !state.is_folded(p));
         let over = live.filter_map(|p| self.upper.notes().get(&view.player_id(p).expect("a session")));
-        let over = over.filter(|x| self.upper.council().sureness(Some(x)) > self.line.at(self.hands)).count();
+        let over = over.filter(|x| (self.what)(self.upper.council(), x) > self.line.at(self.hands)).count();
         // Open where today's best one is, and beyond that where the told one is and nobody still in is over the line.
         assert_eq!(self.upper.judged(), self.best.judged() || self.endless.judged() && over == 0);
         assert_eq!(upper, if self.upper.judged() { endless } else { best });
@@ -143,28 +182,75 @@ impl Player for Beside {
         let bits = |x: &Notes| (x.paid().to_bits(), x.left(1.0).to_bits(), x.left(25.0).to_bits());
         let of = |x: &Adviser| x.notes().iter().map(|x| (*x.0, bits(x.1))).collect::<HashMap<_, _>>();
         assert_eq!(of(&self.upper), of(&self.best), "the account behind the other door");
+        // By player and kind: all bits so far, and those that count, which are never below 0.
+        let bits = |line: &str| -> Option<Vec<[f64; 2]>> {
+            let kind = |x: &str| {
+                let x: Vec<f64> = x.split(',').map(|x| x.parse().expect("a number")).collect();
+                [x[1] + x[4], x[6]]
+            };
+            Some(line.split_once(" surprised=")?.1.split(' ').next()?.split(';').map(kind).collect())
+        };
+        for (id, notes) in self.upper.notes() {
+            let Some(now) = bits(&notes.line()) else { continue };
+            let before = self.bits.insert(*id, now.clone()).unwrap_or(vec![[0.0; 2]; now.len()]);
+            for ([all, counts], [all_before, counted]) in now.iter().zip(before) {
+                assert!((counts - (counted + all - all_before).max(0.0)).abs() < 1e-6, "{counts} after {counted}, with {all} after {all_before}");
+            }
+            assert_eq!(notes.least_surprise(), now.iter().map(|x| x[1]).reduce(f64::min));
+        }
     }
 }
 
-/// For 300 hands, at two tables and with three lines.
+/// How many decisions there were of each sort: both open with everybody still in under the line, with somebody over it; only the told one, the same two; both shut.
+fn beside(word: &str, line: &str, what: fn(&Council, &Notes) -> f64, table: fn() -> Vec<Agent>) -> [u32; 5] {
+    let out: Arc<Mutex<[u32; 5]>> = Arc::default();
+    let councils = [council(BEST), council(&format!("{TOLD}&clean=900:0.19")), council(&format!("{TOLD}&{word}={line}"))];
+    let (to, (free, rate)) = (Arc::clone(&out), line.split_once(':').expect("two numbers"));
+    let line_of = Upper { free: free.parse().expect("a number"), rate: rate.parse().expect("a number") };
+    let us = Agent::new("beside", move || {
+        let [best, endless, upper] = councils.each_ref().map(|x| Adviser::new(Arc::clone(x)));
+        Box::new(Beside { what, best, endless, upper, line: line_of, hands: 0, bits: HashMap::new(), out: Arc::clone(&to) }) as Box<dyn Player>
+    });
+    let config = SessionConfig { hands: 300, threads: 4, ..SessionConfig::new(1_317_111, 2) };
+    play_sessions(&config, &[us], &|_| table(), &|_| {}).expect("a table");
+    let seen = *out.lock().expect("no thread has died");
+    println!("{word}={line}: both open under the line {}, over it {}; the told one alone under it {}, over it {}; shut {}", seen[0], seen[1], seen[2], seen[3], seen[4]);
+    seen
+}
+
+fn mixed() -> Vec<Agent> {
+    vec![caller(), file(), file(), caller(), file()]
+}
+
+fn weak() -> Vec<Agent> {
+    vec![caller(), caller(), caller(), file(), caller()]
+}
+
+/// For 300 hands each.
 #[test]
 fn it_is_open_where_the_best_one_is_and_to_those_under_the_line() {
-    let mut all = [0; 5];
-    let tables: [fn() -> Vec<Agent>; 2] = [|| vec![caller(), file(), file(), caller(), file()], || vec![caller(), caller(), caller(), file(), caller()]];
-    for (word, table) in [("6:3.5", tables[0]), ("6:0.4", tables[0]), ("6:3.3", tables[1])] {
-        let out: Arc<Mutex<[u32; 5]>> = Arc::default();
-        let councils = [council(BEST), council(&format!("{TOLD}&clean=900:0.19")), council(&format!("{TOLD}&upper={word}"))];
-        let (to, (free, rate)) = (Arc::clone(&out), word.split_once(':').expect("two numbers"));
-        let line = Upper { free: free.parse().expect("a number"), rate: rate.parse().expect("a number") };
-        let us = Agent::new("beside", move || {
-            let [best, endless, upper] = councils.each_ref().map(|x| Adviser::new(Arc::clone(x)));
-            Box::new(Beside { best, endless, upper, line, hands: 0, out: Arc::clone(&to) }) as Box<dyn Player>
-        });
-        let config = SessionConfig { hands: 300, threads: 4, ..SessionConfig::new(1_317_111, 2) };
-        play_sessions(&config, &[us], &|_| table(), &|_| {}).expect("a table");
-        let seen = *out.lock().expect("no thread has died");
-        println!("{word}: both open under the line {}, over it {}; the told one alone under it {}, over it {}; shut {}", seen[0], seen[1], seen[2], seen[3], seen[4]);
-        all.iter_mut().zip(seen).for_each(|(a, b)| *a += b);
-    }
-    assert!(all.iter().all(|&x| x > 5), "{all:?}");
+    let sure: fn(&Council, &Notes) -> f64 = |council, notes| council.sureness(Some(notes));
+    let all = [beside("upper", "6:3.5", sure, mixed), beside("upper", "6:0.4", sure, mixed), beside("upper", "6:3.3", sure, weak)];
+    assert!((0..5).all(|k| all.iter().map(|x| x[k]).sum::<u32>() > 5), "{all:?}");
+}
+
+/// The same where the line is over how badly the best of the weak kinds explains somebody.
+#[test]
+fn it_is_open_to_those_whom_a_weak_kind_explains() {
+    let far: fn(&Council, &Notes) -> f64 = |_, notes| notes.least_surprise().expect("the notes say how surprised the kinds are");
+    let all = [beside("fits", "0:0", far, mixed), beside("fits", "10:0.3", far, mixed), beside("fits", "0:0.6", far, weak)];
+    assert!((0..5).all(|k| all.iter().map(|x| x[k]).sum::<u32>() > 5), "{all:?}");
+}
+
+/// Somebody whom no weak kind explains and who is unlike our file, like a player who strikes: here one who moves by the dice. The told door is soon shut to such a player, and today's best
+/// council isn't touched by that.
+#[test]
+fn whoever_no_weak_kind_explains_is_shut_out() {
+    let far: fn(&Council, &Notes) -> f64 = |_, notes| notes.least_surprise().expect("the notes say how surprised the kinds are");
+    let table = || {
+        let odd = Agent::new("random", || arena::bots::builtin("random").expect("a bot").player());
+        vec![odd.clone(), file(), file(), odd, file()]
+    };
+    let [best_under, best_over, told_under, told_over, _] = beside("fits", "10:0.3", far, table);
+    assert!(best_over > 50 && told_over > 50 && best_under + told_under < 20);
 }
