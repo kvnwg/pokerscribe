@@ -13,6 +13,15 @@ import told as X      # noqa: E402
 K, TRIES = X.K, int(os.environ.get("TRIES", 4000))
 AMATEUR = (4.0, 1.31)       # what the bot is made to have won there untold, with its exam's error
 UNTOLD = {"formula": (25.0, 1.73), "amateur": AMATEUR, "learned": (15.0, 1.43)}
+OVER_B = {"A": {"formula": (15.09, 1.69), "amateur": (0.56, 0.92), "learned": (14.21, 1.34)}, "B": dict.fromkeys(UNTOLD, (0.0, 0.0))}      # ../braver/RESULTS.md: what A won more than B, and B more than itself
+
+
+def untold(cfg):
+    """What the bot is made to have won there untold, more than the base. A typed bot in place of B is made to win nothing there: that is the hard case."""
+    if X.base(cfg) == "today":
+        return UNTOLD
+    said = X.words_of(cfg)
+    return OVER_B["B" if X.typed(cfg, said) or said.startswith(X.base_words(cfg)) else "A"]
 
 
 def off(cfg, p):
@@ -29,7 +38,7 @@ def made_up(cfg, se, mixed, strong=0.0, weak=0.0, rng=random):
     f, new = {}, bool(X.typed(cfg, X.words_of(cfg)))      # a typed bot is held against today's best itself, so what it wins there is in these very figures
     for n, p in X.parts(cfg).items():
         if n in se:
-            f[n] = K.Fig(rng.gauss({"mixed": mixed.get(p.get("of"), 0.0), "strong": strong, "weak": weak + (UNTOLD[p["table"]][0] if new and p["kind"] == "weak" else 0.0)}[p["kind"]], se[n]), se[n])
+            f[n] = K.Fig(rng.gauss({"mixed": mixed.get(p.get("of"), 0.0), "strong": strong, "weak": weak + (untold(cfg)[p["table"]][0] if new and p["kind"] == "weak" else 0.0)}[p["kind"]], se[n]), se[n])
             f[n + " apart"] = K.Fig(0.0, 1.0)
     return {**f, "fcpa6": True, "check-bad": K.Fig(-50.0, 2.0), **{c + " apart": K.Fig(0.0, 1.0) for c in ("check-bad", "check-mixed", "check-strong")}}
 
@@ -37,7 +46,7 @@ def made_up(cfg, se, mixed, strong=0.0, weak=0.0, rng=random):
 def chance(cfg, se, *true):
     rng, passed, why, seen = random.Random(1), 0, {}, 0
     for _ in range(TRIES):
-        had = {k: [round(rng.gauss(m, e), 4), e] for k, (m, e) in UNTOLD.items()}
+        had = {k: [round(rng.gauss(m, e), 4), e] for k, (m, e) in untold(cfg).items()}
         figs = made_up(cfg, se, *true, rng=rng)
         said, reasons = X.judged({**cfg, X.WHO: {"A": had}, "who sits": ["A"]}, figs)
         seen += bool(X.behind(cfg, figs))
@@ -72,9 +81,9 @@ def main():
     print("\n| Part | Core hours on a free machine |\n| --- | ---: |\n" + "\n".join(f"| {k} | {v:.1f} |" for k, v in h.items()) + f"\n| **all** | **{sum(h.values()):.0f}** |\n| both attackers in full, only if fcpa6 meets another bot | {4 * sum(K.hours_of(cfg, p) for p in parts.values() if 'if' in p):.1f} |")
     print("\n| Free machines | Hours from the start to the last row |\n| ---: | ---: |\n" + "\n".join(f"| {n} | {max(x for x, _ in X.machines(cfg, n)):.1f} |" for n in (20, 18, 17, 16, 14)))
     print("\n| The bot truly wins this much more at mixed tables (formula, amateur, learned) | Chance of a pass | What refuses it most often | Chance that the headline says CLEARLY BEHIND |\n| --- | ---: | --- | ---: |")
-    for x in ((10, 0, 10), (16, -3, 6), (16, -5, 1), (5, 5, 5), (7, 1, 7), (4, 4, 4), (3, 3, 3), (2, 2, 2), (0, 0, 0)):
+    for x in ((13, 10, 11), (10, 0, 10), (16, -3, 6), (16, -5, 1), (5, 5, 5), (7, 1, 7), (4, 4, 4), (3, 3, 3), (2, 2, 2), (0, 0, 0)):
         print("| {:+}, {:+}, {:+} | {} | {} | {} |".format(*x, *chance(cfg, se, dict(zip(cfg["weak"], x)))))
-    good = dict(zip(cfg["weak"], (12, 3, 9)))
+    good = dict(zip(cfg["weak"], (13, 10, 11) if X.base(cfg) != "today" else (12, 3, 9)))        # 13, 10 and 11: the told form over B at the real mixed tables, without the thinking (SITS_ALONE.md, part 7)
     print("\n| It loses this much more than today's best to each of three strong strangers | Chance of a pass | The word costs this much at five weak ones of each kind | Chance of a pass |\n| ---: | ---: | ---: | ---: |")
     for x, y in ((0.0, 0.0), (0.1, 0.25), (0.2, 0.5), (0.3, 0.75), (0.4, 1.0), (0.5, 1.5), (0.6, 2.0), (0.8, 3.0), (1.6, 4.0)):
         print(f"| {x:.2f} | {chance(cfg, se, good, -x)[0]} | {y:.2f} | {chance(cfg, se, good, 0.0, -y)[0]} |")

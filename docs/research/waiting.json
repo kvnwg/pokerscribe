@@ -144,6 +144,14 @@
   "the-braver-exam-read": {
    "what": "The exam with both candidates is read (docs/research/runs/exam/braver/)",
    "happened": "2026-12-30"
+  },
+  "the-cheat-and-the-told-form-read": {
+   "what": "What a cheat takes from the form that is told that it sits alone is read (runs/council/alone/told_cheat/README.md)",
+   "happened": null
+  },
+  "the-false-draws-read": {
+   "what": "Today's council with real draws against itself without them is read (runs/council/draws/README.md, on claude/bold-safety-1)",
+   "happened": null
   }
  },
  "items": [
@@ -172,12 +180,12 @@
   {
    "name": "plan-ahead",
    "worth": "big",
-   "what": "Does somebody who plans several of our own moves ahead win more from weak players than the council, which weighs only the move at hand?",
-   "figure": "against copies of real people the council is about 15 bb/100 from the most that its one-step method can win; whether the method itself is the roof is being played",
-   "where": "docs/research/runs/council/rest/README.md",
+   "what": "Our bot plans its own later moves when it judges a move against weak players, instead of trying four simple plans",
+   "figure": "somebody who knows the players and plans wins 636 ± 16 bb/100 at the exam's three kinds instead of 246 ± 10, and 81 ± 12 instead of 42 ± 9 at copies of real people (a hair under the bar of 40; the manager goes on with it all the same, 30 December, 11:48 UTC). First question: how much is left with our own models",
+   "where": "docs/research/runs/council/rest/PLANNING_BUILD.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/council-judge-1 since 30 December, 09:42 UTC, read after 32 sessions",
+   "who": "claude/council-judge-1 builds it; eight free machines from about 13:45 UTC on 30 December",
    "look_again": "2026-12-31"
   },
   {
@@ -224,42 +232,47 @@
    "name": "where-the-rest-lies",
    "worth": "big",
    "what": "From the 30 to 45 bb/100 that the council wins at weak tables to the 259 that somebody wins who knows the players: which step loses how much",
-   "figure": "answered (30 December, 09:15 UTC, lab file): how weak players answer a bet is the whole step, +52 ± 4 bb/100 to B and +69 ± 5 to A if it were known; two of our four kinds of model expect 34 to 40 folds of 100 on the flop where people fold 56 to 67. At copies of real people little is left (14.7 ± 7.8). Now two ways to mend it play on the real file (shares 1 to 5 of eight, 90 minutes), then what a learner for the answers could bring at most (6 to 8)",
-   "where": "docs/research/runs/council/rest/README.md",
-   "state": "running",
+   "figure": "answered (30 December, 11:49 UTC): how weak players answer a bet is the whole step. Two small ways to mend it don't pay on the real file (-1.6 ± 0.8 and +1.8 ± 0.9); a learner for the answers could bring at most 24.2 ± 1.6 (17.6 ± 1.6 if nobody is told apart)",
+   "where": "docs/research/runs/council/rest/climb/README.md",
+   "state": "done",
    "waits_for": [],
-   "who": "claude/council-judge-1; the climb plays on free machines since 30 December, 09:32 UTC"
+   "who": null
   },
   {
    "name": "mixed-pots",
    "worth": "big",
    "what": "The council also wins from weak players while strong ones are still in the hand: the weak ones' accounts pay for the risk",
-   "figure": "told that it sits alone (`shared=off`), A wins 10.5 ± 2.1 and B 9.9 ± 2.0 bb/100 more than today's bot with two weak ones of five, and 13.2 ± 2.2 and 10.8 ± 2.4 with three (lab file, 30 December), but at strong tables A loses 1.5 ± 0.5 more and B 0.6 ± 0.5. On the real file, 1,360 evenings among strong strangers, three told forms hold; the one that goes on (third answer and `rise=0.02`) is at -0.17 ± 0.10 over the plain file. At the real mixed tables, 1,056 evenings, it wins 10.9 ± 0.8 over today's bot, 9.0 ± 0.9 over today's told and 11.8 ± 0.8 over B untold, at all five kinds (30 December, 10:21 UTC). By its rule it is worth an exam with one of ours at the table; the manager decides how it gets there",
+   "figure": "told that it sits alone (`shared=off`) with a third answer the careful council wins 10.9 ± 0.8 more than the council before it at the real mixed tables, 11.8 ± 0.8 more than our best bot of today; `rise=0.04` without files holds among strong strangers (-0.05 ± 0.17) and goes to the exam",
    "where": "docs/research/runs/council/alone/SITS_ALONE.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/mixed-pots-1, with the chosen forms"
+   "who": "claude/mixed-pots-1; what is left is the cheat's question",
+   "look_again": "2026-12-31"
   },
   {
    "name": "the-told-exam",
    "worth": "big",
    "what": "The exam of our next whole bot: the careful council told that it sits alone (`shared=off`) with the third answer in its notes, and tables of two and three weak players beside strong ones, which no exam of ours has had",
-   "figure": "without the thinking it wins 10.9 ± 0.8 bb/100 over today's best bot at the real mixed tables and is level with the plain file among five strong ones (-0.17 ± 0.10). The kit is ready: 18 free machines, 4 to 6 hours. It waits for files to carry that are no examiner's (`files-to-carry`) and for what a cheat takes from the told form (claude/mixed-pots-1)",
+   "figure": "the form is `trim-rise-0.04-told`, with the guess on the river and `unless=lost`, and with real draws if they pass. The kit is ready: 18 free machines, 4 to 6 hours. $0",
    "where": "docs/research/runs/exam/told/",
-   "state": "running",
-   "waits_for": [],
-   "who": "claude/shared-tree-lines-4 built the kit; the manager starts it"
+   "state": "waiting",
+   "waits_for": [
+    "the-cheat-and-the-told-form-read",
+    "the-false-draws-read"
+   ],
+   "who": null,
+   "look_again": "2026-12-30"
   },
   {
    "name": "the-next-whole-bot",
    "worth": "big",
    "what": "One exam for our next whole bot, with every part in it that has passed a test of its own by then",
-   "figure": "on the list with B's council: its guess on the river and the last 40 blinds (both playing now), the shelf of books (built), the third answer and the rising gate together (hold at the real strong tables), a way of the climb",
+   "figure": "passed and on the list: told that it sits alone with `rise=0.04`, the guess on the river, the last 40 blinds, the doll on an empty chair, the shelf of books (empty until a book passes). Being tested: real draws",
    "where": "docs/research/runs/exam/NEXT_VERSION.md",
    "state": "running",
    "waits_for": [],
    "who": "the manager keeps the list; claude/shared-tree-lines-4 builds the exam's kit since 30 December, 04:08 UTC",
-   "look_again": "2026-12-30"
+   "look_again": "2026-12-31"
   },
   {
    "name": "many-books",
@@ -347,12 +360,12 @@
    "name": "best-of-both",
    "worth": "middle",
    "what": "B's council with A's two habits (extra bluffs, bet sizes that not all kinds of model agree on), but only with money that a player has already given away at showdowns (the owner's question, 30 December)",
-   "figure": "A wins 10 bb/100 more than B from the three weak kinds, 4 less from copies of real people, and loses 21 to the clever stranger and the wild bluffer. Asked: 3 more than B and 2.5 errors, no attacker more than 2 above B. On paper first.",
-   "where": "docs/research/runs/council/alone/forms.txt",
-   "state": "running",
+   "figure": "no, on paper: 2.1 ± 0.2 of A's 10 bb/100 would come back at the usual price, and the cheats keep nearly all (the clever stranger 21.4, the wild bluffer 20.4)",
+   "where": "docs/research/runs/council/alone/BEST_OF_BOTH.md",
+   "state": "done",
    "waits_for": [],
-   "who": "claude/fresh-eyes-1 since 30 December, 10:53 UTC",
-   "look_again": "2026-12-31"
+   "who": "claude/fresh-eyes-1, 30 December",
+   "look_again": null
   },
   {
    "name": "full-search",
@@ -896,12 +909,13 @@
   {
    "name": "learned-reader",
    "worth": "big",
-   "what": "A network that reads a player, for the council",
-   "figure": "how players answer a bet is the whole step: +69 ± 5 bb/100 in A's form if it were known, +52 ± 4 in B's (lab file, 30 December). At copies of real people there is far less to win. The climb's shares 6 to 8 say what such a learner could bring at most on the real file; it is worth building if that is 10 bb/100 and 2.5 errors",
-   "where": "docs/research/runs/council/rest/README.md",
-   "state": "waiting",
+   "what": "A small formula that learns at the table how each player answers a bet, by its size, for the council",
+   "figure": "at best +24.2 ± 1.6 bb/100 over today's council on the real file, +17.6 ± 1.6 if nobody is told apart",
+   "where": "docs/research/runs/council/answers/README.md",
+   "state": "running",
    "waits_for": [],
-   "look_again": "2026-12-31"
+   "look_again": "2026-12-31",
+   "who": "claude/bold-fielded-1 since 30 December, 11:53 UTC"
   },
   {
    "name": "bets-read-as-all-in",
@@ -994,11 +1008,11 @@
    "name": "other-stack-depths",
    "worth": "big",
    "what": "Our bot when the stacks are not 100 blinds: 25 to 300, and a different one at every seat",
-   "figure": "at 50 blinds each our file is 3.58 ± 0.84 bb/100 behind one that practised there among strangers and 0.96 ± 0.69 at weak tables, with the thinking on; at 200 blinds 5.76 ± 2.27 behind among strangers and 2.79 ± 1.65 ahead at weak tables, with it too. None of three cheap mends passes; a small file that lends the play before the flop comes closest (+1.64 ± 0.71). A training of our tree at 50 blinds would cost about $1.70, at most $4; first a free check on one machine, then the owner is asked. 200 blinds: about $9, not asked for before three free readings. After the fresh reading (training/REVIEW.md): a GO speaks for the free file, and that one goes on the shelf for nothing. The paid one is asked for only if the finer of two files still leads by 0.5 bb/100 and 2 errors when both think (`think100`, 480 numbers a table and file).",
-   "where": "docs/research/runs/stack_sizes/README.md",
+   "figure": "first word on the free book for 50 blinds (12:18 UTC, 30 December): +3.79 ± 0.17 ahead of our real file among strangers there, without the thinking; 1.0 was asked. A paid book (about $1.70) is asked for only if the finer of two files still leads by 0.5 with the thinking on",
+   "where": "docs/research/runs/stack_sizes/training/free_check/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/next-tree-1 plays the free check for 50 blinds (first word about 12:20 UTC on 30 December, GO or NO about 16:30); claude/stack-sizes-1 counts tables where every seat has another stack"
+   "who": "claude/next-tree-1 plays the free check for 50 blinds (GO or NO about 17:00 UTC on 30 December); claude/bold-rented-1 trains two-50 and six-25"
   },
   {
    "name": "training-luck",
@@ -1089,12 +1103,12 @@
    "name": "lost-at-100-blinds",
    "worth": "middle",
    "what": "Mend the same fault at exactly 100 blinds: after a fourth raise to 60 that is called, the bot calls the last 40 with any hand. The word is `unless=lost`",
-   "figure": "never happens among our own files; somebody who raises so on purpose wins from it. First a check on the real file, $0: no change at the exam's tables, and what the raise to 60 wins before and after",
-   "where": "docs/research/runs/stack_sizes/README.md",
-   "state": "running",
+   "figure": "yes: `unless=lost` goes into the next whole bot. Somebody who raises to 60 on purpose wins 5.75 ± 2.16 less (3.65 ± 0.51 without one session), and 11 of 32,228 usual decisions change",
+   "where": "docs/research/runs/small_parts/README.md",
+   "state": "done",
    "waits_for": [],
-   "look_again": "2026-12-30",
-   "who": "claude/one-bot-1; it plays together with the council's guess on the river under B on nine free machines since 30 December, 09:08 UTC, and is read once when all nine are there"
+   "look_again": null,
+   "who": null
   },
   {
    "name": "empty-chair",
@@ -1110,33 +1124,33 @@
    "name": "strong-stranger",
    "worth": "big",
    "what": "A third answer in the council's notes: strong, but not one of ours. It could take the place of the gate that rises with every hand",
-   "figure": "**yes** (real files, 30 December, 05:52 UTC): with other strong files as the third answer, never the stranger's own, the notes call a strong stranger weak in 1.1% of the hands instead of 4.4% with `rise=0.02`, and weak players in 83.5% instead of 84.7%; our own file made flatter does nothing. Now what that is worth in chips, told and untold, and whether it helps somebody who fakes weakness. In chips (real files, 240 evenings, 07:13 UTC): told that it sits alone B loses 0.53 ± 0.26 with it instead of 0.82 ± 0.43 at tables full of strong strangers, so by itself it isn't enough; untold it costs nothing (-0.05 ± 0.06). Next: the third answer and the rising gate together",
+   "figure": "the third answer works with the examiners' own files (1.1% of the hands instead of 4.4%), but no set of files that the bot may carry passed (`files-to-carry`). It stays in the code, off",
    "where": "docs/research/runs/council/strong_stranger/README.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
-   "who": "claude/search-road-1 since 30 December, 04:55 UTC"
+   "who": null
   },
   {
    "name": "files-to-carry",
    "worth": "big",
    "what": "Which small files our bot carries as \"strong, but not one of us\": none that an exam judges with, and at most 400 MB, better 100",
-   "figure": "`big-tree`, `second` and the outside bot's together do the job (a quarter of the wrong calls), but two of them are our exams' strangers and one weighs 4.2 GB. Three small schools are to be trained for it, and files cut after the first cards are tried",
-   "where": "docs/research/runs/council/strong_stranger/README.md",
-   "state": "running",
+   "figure": "no, by a hair: five small files are open against strong strangers 0.51 times as often as `rise=0.02` (0.50 allowed) and against weak ones 2.3 points less (2 allowed). The next exam's bot carries none and has `rise=0.04`",
+   "where": "docs/research/runs/council/carried_files/README.md",
+   "state": "done",
    "waits_for": [],
-   "who": "claude/search-road-1 keeps the kit; since 30 December, 10:40 UTC, six machines train a school each and three more play. The schools leave a machine only locked",
-   "look_again": "2026-12-30"
+   "who": "claude/search-road-1, nine free machines, 30 December",
+   "look_again": null
   },
   {
    "name": "a-cheat-and-the-told-form",
    "worth": "big",
    "what": "What somebody takes who knows how the council works, from the form that is told that it sits alone and carries strange files",
-   "figure": "Not measured on the real file. On paper, one of ours told rightly, B gives 1.7 (at most 6.5) in an evening, today's bot 8.3 (at most 14.8). Asked: at most 5 bb/100 more than from today's best bot, upper end against upper end.",
-   "where": "docs/research/runs/council/alone/SITS_ALONE.md, part 7",
+   "figure": "on paper 3.6 (at most 10.3) bb/100 an evening among strong strangers against 0.4 (1.1) from our best bot untold; beside weak players no difference. Asked: at most 5 more, middle and upper end, for three cheats. Seven free machines strike since 11:57 UTC on 30 December",
+   "where": "docs/research/runs/council/alone/told_cheat/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/mixed-pots-1 since 30 December, 10:34 UTC: paper first, then a kit for free machines",
-   "look_again": null
+   "who": "claude/mixed-pots-1 reads once when all seven are whole, about 13:45 UTC",
+   "look_again": "2026-12-30"
   },
   {
    "name": "a-cheat-with-his-own-file",
@@ -1148,6 +1162,116 @@
    "waits_for": [],
    "who": "claude/bold-safety-1, finished on 30 December, 10:16 UTC; the real files were read by claude/fresh-eyes-1",
    "look_again": null
+  },
+  {
+   "name": "the-false-draws",
+   "worth": "big",
+   "what": "Two of the council's four kinds of model and our play-outs call one card beside two of its suit a strong draw",
+   "figure": "35.8 of 100 random flop hands are called one, 7.4 are one; the hand-written models fold 34 instead of 52 of 100 to a half-pot bet on the flop. Asked: +3 bb/100 and 2.5 errors at the exam's three kinds",
+   "where": "docs/research/runs/brainstorm/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/bold-safety-1 reads; seven free machines since 12:24 UTC on 30 December, whole about 13:55",
+   "look_again": "2026-12-30"
+  },
+  {
+   "name": "one-blind",
+   "worth": "middle",
+   "what": "After the flop one single blind where the file would check, with a count for each player that switches it off",
+   "figure": "+16.9 ± 1.1 bb/100 among five of the outside bot, -9.6 ± 3.1 among copies of real people if it is never switched off. It beats bots that play from a book, not strength",
+   "where": "docs/research/runs/brainstorm/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/fresh-eyes-1 since 30 December, 11:53 UTC",
+   "look_again": "2026-12-31"
+  },
+  {
+   "name": "loaded-coin",
+   "worth": "middle",
+   "what": "Where the file mixes two moves the council's kinds choose, without gate or price",
+   "figure": "4.3 of the council's 17.2 bb/100 at mixed tables come from such moves",
+   "where": "docs/research/runs/brainstorm/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/one-bot-1 since 30 December, 11:54 UTC",
+   "look_again": "2026-12-31"
+  },
+  {
+   "name": "fuzzing",
+   "worth": "middle",
+   "what": "180 habits written by a program against strangers and against our whole bot: holes and weapons",
+   "figure": "nothing seen yet; earlier hand-picked habits won 16.8 to 43.5 bb/100 from an unmended file",
+   "where": "docs/research/runs/exam/thinker/fuzzing/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/big-pots-1 since 30 December, 11:55 UTC",
+   "look_again": "2026-12-31"
+  },
+  {
+   "name": "how-much-to-bring",
+   "worth": "middle",
+   "what": "More chips where the others are weak, and the book for fewer chips at weak tables",
+   "figure": "the book for fewer chips won 3.5 to 4.8 bb/100 more at weak tables with 75, 150 and 200 blinds (small files)",
+   "where": "docs/research/runs/brainstorm/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/stack-sizes-1 since 30 December, 11:58 UTC",
+   "look_again": "2026-12-31"
+  },
+  {
+   "name": "the-company",
+   "worth": "middle",
+   "what": "Believe sooner that a player is weak when the others at the table surely are",
+   "figure": "waiting for the gate costs 9.0 ± 4.1 bb/100 at all-weak tables: that is the most it can bring",
+   "where": "docs/research/runs/brainstorm/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/one-bot-lines-amateur since 30 December, 11:58 UTC",
+   "look_again": "2026-12-31"
+  },
+  {
+   "name": "free-books",
+   "worth": "middle",
+   "what": "Books for two players with 50 blinds and for six with 25, trained on a free machine",
+   "figure": "with two players the wrong depth costs 9.3 ± 0.5 bb/100 at 50 blinds (small files, no thinking)",
+   "where": "docs/research/runs/stack_sizes/SHELF_PLAN.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/bold-rented-1 since 30 December, 12:20 UTC",
+   "look_again": "2026-12-31"
+  },
+  {
+   "name": "smooth-d",
+   "worth": "small",
+   "what": "A distribution instead of a row for each of 283 recorded people in one of the council's four kinds of model",
+   "figure": "the rule is no file on any identifiable person; these rows are nameless, six numbers and a number of hands. No play is expected to change",
+   "where": "docs/research/runs/brainstorm/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/search-road-1 since 30 December, 12:24 UTC",
+   "look_again": "2026-12-31"
+  },
+  {
+   "name": "same-floor",
+   "worth": "small",
+   "what": "One least chance of a shown move for our file and for the models in the council's notes",
+   "figure": "with equal floors a strong stranger's sureness falls by 5.6 ± 0.4 and a learned weak player's by 5.8 ± 1.3: a trade, unless it beats moving the line",
+   "where": "docs/research/runs/brainstorm/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/search-road-lines-2 since 30 December, 12:10 UTC",
+   "look_again": "2026-12-31"
+  },
+  {
+   "name": "two-gears",
+   "worth": "middle",
+   "what": "Think with less doubt about the others' cards, and lean on the river, while everybody at the table looks strong",
+   "figure": "+0.26 ± 0.06 and +0.31 ± 0.09 bb/100 apart, at the outside bot; both fell only at weak players",
+   "where": "docs/research/runs/brainstorm/README.md",
+   "state": "waiting",
+   "waits_for": [],
+   "who": null,
+   "look_again": "2026-12-31"
   }
  ]
 }

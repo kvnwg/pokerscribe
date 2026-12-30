@@ -13990,6 +13990,62 @@ The owner's "Switch to careful" at 10:54 UTC. `trim-rise-0.02` takes the place o
 - **Known weakness:** with only two weak players of five it is 1.50 ± 0.65 behind the bot before, because nobody tells it that it sits alone. The next version is told, and wins 10.88 ± 0.84 more there; its exam is being prepared (`docs/research/runs/exam/told/`).
 - The play table asks for a new engine part (`PLAY_TABLE` 4), because an older one doesn't know the council's words. A test plays the table against the exam's arena, move for move, for both councils.
 
+## 30 December 2026: what our code knows about players, an audit, and a wrong draw in today's bot ($0)
+
+Asked for by the owner. Six fresh readers went through the statistics of the app, the readers of recorded hands, the council, `oppmodel`, the invented and learned players and all measuring tools; every main claim was checked again in the source. No code was changed for it, and the report went to the owner. What follows for the work:
+
+- **Two of the council's four kinds of model, and our own play-outs, see a strong draw where there is none** (`engine/crates/council/src/cards.rs`, `draw`): one card of ours beside two of its suit on the flop is enough. Of 100 random hands on random flops 35.8 are called one; 7.4 have four to a flush or two ways to a straight. The hand-written models fold 33.9 ± 0.5% to a half-pot bet on the flop, 52.1 ± 0.6% with real draws; recorded people about 56%. This may be a good part of the largest gap at weak tables ("how they answer a bet"). The word `draws=real`, off by default, is played against today's council on seven free machines since 12:24 UTC (`claude/bold-safety-1`, `runs/council/draws/`).
+- **The test that should hold today's council at the table played another one:** `engine/crates/play/tests/as_the_exam.rs` threw away the eight words that a name keeps apart as a trial (`rise=`, `copies=`, `pull=` and five more). The app and the exam always read them. Repaired, with a test that the words matter.
+- **Today's council stops at a showdown where cards stay hidden** (`council/src/agent.rs`, "models are fitted only where every showdown is seen"). At our own tables all are shown; it matters as soon as it looks at recorded hands.
+- **One misread card of a shown hand moves the notes by 2 to 3, nearly the whole line of 2.94.** Two players mixed up in one hand of twenty move them by 1.4 in an evening.
+- **An odd move of a shown hand counts ten times as much against our file as against a model** (0.002 against 0.02). With equal floors a strong stranger's sureness falls by 5.6 ± 0.4, but a learned weak player's by 5.8 ± 1.3 too: a trade. A paper look says whether it is better than moving the line (`claude/search-road-lines-2`).
+- **The account ranks the exam's three kinds in the reverse order of what they lose.** It is a safety limit, no rating. The log odds tell the sorts apart within an evening (82 / 93 / 98 pairs of 100 after 30 / 100 / 300 hands), the account doesn't (51 / 65 / 66).
+- **One of our model files holds a row for each of 283 recorded people,** nameless, six numbers and a number of hands. That is nearer to a file on a person than the rule wants. A distribution in its place, as the folk has, is being planned (`claude/search-road-1`, `runs/council/smooth_d/`).
+- **The app's old style labels were never shown to help** (-2.0 ± 6.4 bb/100 in a small check, 6,603 hands).
+
+## 30 December 2026: a brainstorm, five lists from five fresh heads ($0)
+
+`docs/research/runs/brainstorm/README.md`. The owner's wish. All five came first to the same idea: after the flop bet one single blind where the file would check. Among five of the outside bot it wins 16.9 ± 1.1 bb/100 more than the plain file (12,000 hands, a first look); against people who don't fold to it it loses. It beats bots that play from a book and nobody who thinks, so it is reported apart from strength. Seven ideas are being tested on free machines, each with a figure that kills it.
+
+## 30 December 2026: two small parts go into the next whole bot ($0, real files)
+
+`docs/research/runs/small_parts/README.md`. 1,192 sessions, 357,600 hands, nine free machines, read once by the rule written before.
+
+- **The council's guess of the others' cards on the river wins +0.13 ± 0.04 bb/100** with the careful council at five weak kinds (3.7 errors; +0.24 ± 0.03 with the old one), and costs nothing among three strong strangers, where it almost never speaks. **It goes in.**
+- **`unless=lost`** (after a fourth raise that is called the bot no longer calls the last 40 blinds with anything): somebody who raises to 60 on purpose wins 5.75 ± 2.16 less, 3.65 ± 0.51 without the one session that sticks out. At usual tables 11 of 32,228 decisions change. **It goes in.**
+- Not asked: somebody who fakes weakness, with the careful council and the guess together; and the two parts were never played together. The exam does that.
+
+## 30 December 2026: the best of both, B's safety with A's wins: NO, on paper ($0, no hand played)
+
+Could A's two extra habits (extra bluffs, bet sizes that not all kinds of model agree on) live on booked money alone, without the loan? Page, sums and the rule to stop: `runs/council/alone/BEST_OF_BOTH.md`.
+
+At the usual price of 0.19 blinds a hand +2.1 ± 0.2 of the 10 bb/100 comes back (under 3: stop), and the cheats keep nearly all: the clever stranger +21.4 (up to +27.2), the wild bluffer +20.4 (+22.1), the perfect cheat who only limps +12.2 (+13.7). The stranger's own strike is booked as a gift of 0.318 ± 0.018 blinds a hand, a weak player's play 0.09 to 0.15, so no price and no way of charging that we tried gives 3 back and leaves a cheat 2. After the fact, from rows that exist; what comes back rests on the lab file's bookings, scaled to the real file's. Not built, seeds 1,321,221 to 1,321,260 unused.
+
+## 30 December 2026: files that our bot could carry as "strong, but not one of us": no, by a hair ($0)
+
+`docs/research/runs/council/carried_files/README.md`. The third answer in the council's notes works with the examiners' own files as guesses, but those judge our exams and are too heavy. So six small files of other recipes were trained (20 to 60 card groups, 20 to 45 minutes each) and asked only up to a street (before the flop, up to the flop, up to the turn). Nine free machines, 92 minutes. The bar was written before any row: open against strong strangers in at most half as many hands as `rise=0.02`, and against weak players at most 2 points less often.
+
+| Hands in which the notes are open | Strangers, practice | Weak, practice | Strangers, counted | Weak, counted |
+| --- | ---: | ---: | ---: | ---: |
+| Today's flat line | 16.3% | 86.5% | 16.1% | 87.2% |
+| `rise=0.02` | 9.0% | 83.2% | 9.8% | 84.2% |
+| The chosen set: five schools up to the turn, 225 MB | 3.7% | 81.4% | 4.9% | 81.9% |
+
+- **Counted: 0.51 times `rise=0.02` (0.50 allowed), weak ones 2.3 points less (2 allowed). Not passed,** so nothing is carried. The next exam's bot is told that it sits alone without files, with `rise=0.04`, as fixed before.
+- **The best of 319 sets flattered itself** on the evenings it was chosen on (0.41 and 1.9).
+- **Asked only before the flop, no set comes near** (0.57 with all six and `big-tree`). Nothing within 100 MB passed even on the practice evenings (best 0.52).
+- **What stays:** files that hold only their first pages (`blueprint small cut`), schools that are locked before they go into this public repository, and a kit that shares such a question over nine machines.
+
+## 30 December 2026: an empty chair, the last step; corrections of the models, closed ($0)
+
+- **`docs/research/runs/empty_chair/README.md`: done.** With five, four or three players our bot loses about half a big blind in 100 hands against one that practised there, under the line of 1 that was written before. No file of its own is needed. With three players among strangers the verdict hangs on the luck of training: beside a second training of the six-player file the price would be 0.86 instead of 0.61.
+- **`docs/research/runs/council/bold/corrections/README.md`: closed.** `pull=1:1:0.03` stays. Corrections twice as far won 5.8 ± 1.7 at our own practice players and 1.8 ± 0.9 on the real file.
+- **Every seat its own stack** (`docs/research/runs/stack_sizes/README.md`, "A real table"): three books on a shelf win 1.31 ± 0.32 bb/100 more than the 100-file alone among strangers and 0.78 ± 0.31 at weak tables, without the thinking.
+
+## 30 December 2026: which books are worth printing for nothing ($0)
+
+`docs/research/runs/stack_sizes/SHELF_PLAN.md`. Every book up to 50 blinds and every book for two players fits a free machine; 150 or 200 blinds with six players doesn't. With two players the wrong depth costs 9.3 ± 0.5 bb/100 at 50 blinds, 11.9 ± 0.9 at 200 and 27.7 ± 0.3 at 25 (small files, no thinking). `two-50` and then `six-25` train on a free machine since 12:20 UTC. More hours buy little, and one saves on cards, never on bet sizes.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
