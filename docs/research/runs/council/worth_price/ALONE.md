@@ -1,6 +1,16 @@
 # Alone, which moves? What each kind of move brings, and what a cheat makes of it, when the purse is never empty ($0, lab file)
 
-**Status, 30 December 2026, 00:30 UTC: step 1 stands (the edge, 23:59 UTC), and the engine knows the words. The worst cheat of the real file (`trap-all`) is being played against `agreed`, then against the best forms themselves.** After the fact: the rows had been seen when the question came. Nothing here adopts anything.
+**Status, 30 December 2026, 01:00 UTC: THE WIN SIDE OF THE EDGE BELOW IS WRONG FOR CALLS. Don't choose by it.** It is being counted anew. After the fact, and nothing here adopts anything.
+
+**What was wrong.** The paper takes each decision by itself. If a form folds where the logged council called, the hand is over, and the moves on later streets never come. The paper went on counting them. With those later moves taken out (the 280 sessions in which the council that goes by the average was logged):
+
+| bb/100 less than `agreed`, seven tables | The paper below | Later moves of folded hands gone | The real file, really played (`../alone/safer/README.md`) |
+| --- | ---: | ---: | ---: |
+| No extra calls | -1.2 ± 0.6 | **-9.2 ± 1.0** | -11.5 ± 1.5 |
+| No extra bluffs | -1.5 ± 0.2 | -1.3 ± 0.2 | -1.2 ± 1.2 |
+| Neither | -3.3 ± 0.7 | **-11.4 ± 1.1** | -12.7 ± 1.5 |
+
+**So the lab file wasn't wrong about the calls, my sum was.** An extra call earns little on the spot (3 bb/100) and opens the door to the bets and folds of the next streets, which earn three times as much. The same holds for `README.md` beside this: "a call where the file folds wins +3.3" is what the call wins by itself. The cheat's side has the same flaw the other way round: with fewer calls a cheat takes less than it says there.
 
 **The question** (the manager, 29 December, 23:40 UTC): with `pays=0.19&credit=60&copies=2&counts=now` one of ours alone has money nearly all evening. So it gets a move's whole gain, and a perfect cheat gets that move's whole strike. Which moves should go?
 
