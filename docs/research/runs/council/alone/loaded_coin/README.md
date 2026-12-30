@@ -64,6 +64,20 @@ lines of the rule, +1.5 and 0.2, are the manager's and older than that. The size
 **Is the sharper ruler straight?** 72 practice sessions at five strong ones (`small` and the outside bot, cards 1,321,339): the cards that lay there say 1.2 ± 1.3 more than the 200 deals. So no
 sign that it is bent, and if it were, then against the coin.
 
+**And a coin that knows nothing** (the manager's question of 13:50 UTC, answered at 14:56 UTC, before any counted row was opened). `coin=0.2:blind` asks nobody. It draws the side anew, by the file's own
+chances, among the same moves. So it can't win anything, and whatever the ruler shows for it is the ruler's own.
+
+| Five strong ones, practice, cards 1,321,339 | The coin | The blind coin |
+| --- | ---: | ---: |
+| Sessions (half `small`, half the outside bot) | 72 | 84 |
+| Decisions turned a session of 300 hands, of about 455 | 25 | 38 |
+| **On 200 deals of cards they may hold, bb/100** | **+5.2 ± 0.9** | **+0.3 ± 0.6** |
+| On the cards that lay there | +6.4 ± 1.6 | -0.1 ± 1.2 |
+| Blinds for each turned decision | +0.60 | +0.01 |
+
+The ruler isn't bent. What the coin wins in the practice comes from what the models know. (Neither says that it is strength against anybody: these three strangers are weaker files than ours, and none of them
+answers to what the coin does.)
+
 ## The rule, fixed before the first counted hand
 
 Read once, by `coin.py read`, when every session is there. bb/100, priced, **B with `coin=0.2` less B**, one standard error by session. The five kinds count the same, two weak and three weak the same, the

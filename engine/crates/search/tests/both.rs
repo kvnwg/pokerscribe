@@ -331,6 +331,102 @@ fn a_searcher_that_rests_plays_so_at_the_table() {
     }
 }
 
+/// The bot whose council has the words of a trial, too.
+fn with_words(words: &str) -> Arc<Both> {
+    let name = format!("{SEAT}&{words}");
+    let named = Named::parse(&name).expect("options");
+    let council = Council::new(Arc::new(Paper { thinks: false }), named.options).on_trial(named.trial);
+    Arc::new(Both::new(Arc::new(council), Arc::new(Paper { thinks: true })).expect("a fixed council"))
+}
+
+/// A loaded coin that falls among the thinking's own moves (`coin=0.2@thinking`): before the flop the bot is the one whose coin falls there only. After it every answer is the
+/// searcher's, with chances moved to moves that the searcher itself makes at least one time in five. With `coin=0.2` it is the file's moves instead, and where one is turned the
+/// searcher isn't heard.
+#[test]
+fn a_coin_falls_among_the_moves_of_the_thinking() {
+    let [thinking, before, file] = ["coin=0.2@thinking", "coin=0.2@before", "coin=0.2"].map(|x| Read::new(with_words(x)));
+    let searcher = Paper { thinks: true };
+    let (mut spots, mut turned, mut fell, mut other) = (0, 0, 0, 0);
+    for number in 0..40u64 {
+        let config = Config::new(&[10_000; 6], 50, 100, 0, number as usize % 6).expect("a table");
+        let mut s = State::from_seed(&config, 1_319_487_700 + number);
+        for turn in 0.. {
+            if s.current_player().is_none() {
+                break;
+            }
+            let public = PublicState::new(&s);
+            let free: Vec<[Card; 2]> = council::cards::Starts::get().hands.iter().copied().filter(|h| h.iter().all(|c| !s.board().contains(c))).step_by(61).collect();
+            let of = |x: &(dyn Strategy + Send + Sync)| in_rows(x, &public, &free);
+            let (thrown, quiet, search) = (of(&thinking), of(&before), of(&searcher));
+            if s.street() == Street::Preflop {
+                assert!(thrown.iter().zip(&quiet).all(|(a, b)| same(a, b)));
+                turned += thrown.iter().zip(&search).filter(|(a, b)| !same(a, b)).count();
+            } else {
+                assert!(quiet.iter().zip(&search).all(|(a, b)| same(a, b)), "a coin for before the flop only");
+                for (k, (a, b)) in thrown.iter().zip(&search).enumerate() {
+                    let share = |x: &[(Action, f64)], action| x.iter().filter(|y| y.0 == action).map(|y| y.1).sum::<f64>();
+                    assert!((a.iter().map(|x| x.1).sum::<f64>() - 1.0).abs() < 1e-9);
+                    for &(action, _) in a {
+                        assert!(share(a, action) <= share(b, action) + 1e-9 || share(b, action) >= 0.2 - 1e-9, "{action:?} of {b:?} became {a:?}");
+                    }
+                    let mut alone = ActionProbs::new();
+                    Read::new(thinking.bot().clone()).action_probs(&public, free[k], &mut alone);
+                    assert!(k % 5 > 0 || same(alone.as_slice(), a), "asked about one hand it says the same");
+                    spots += 1;
+                    fell += !same(a, b) as usize;
+                }
+                other += of(&file).iter().zip(&thrown).filter(|(a, b)| !same(a, b)).count();
+            }
+            let passive = if s.legal_actions().check { Action::Check } else { Action::Call };
+            s.apply(if arena::mix(number, turn) % 100 < 85 { passive } else { Action::Fold }).unwrap_or_else(|_| s.apply(passive).expect("a legal move"));
+        }
+    }
+    assert!(spots > 300 && turned > 100 && fell * 50 > spots && other > 0, "{spots} after the flop, {fell} of them turned, {other} other ones by the file's mix; before it {turned}");
+}
+
+/// Reads itself, as it was when the hand began, at every decision.
+struct ReadsItself {
+    bot: Seated,
+    read: Option<Read>,
+    turned: Arc<Mutex<usize>>,
+}
+
+impl Player for ReadsItself {
+    fn begin_session(&mut self, session: u64) {
+        Player::begin_session(&mut self.bot, session);
+    }
+    fn begin_hand(&mut self, view: &View<'_>) {
+        Player::begin_hand(&mut self.bot, view);
+        self.read = Some(self.bot.laid_open(view));
+    }
+    fn act(&mut self, view: &View<'_>) -> Action {
+        let action = self.bot.act(view);
+        let state = search::agents::visible_state(view);
+        let (public, mut probs, mut thought) = (PublicState::new(&state), ActionProbs::new(), ActionProbs::new());
+        self.read.as_ref().expect("a hand").action_probs(&public, view.hole(), &mut probs);
+        let played = Player::probabilities(&self.bot).expect("its chances").to_vec();
+        assert!(same(&played, probs.as_slice()), "{played:?} at the table, {:?} read", probs.as_slice());
+        Paper { thinks: true }.action_probs(&public, view.hole(), &mut thought);
+        *self.turned.lock().unwrap() += (self.bot.from() == From::Searcher && !same(&played, thought.as_slice())) as usize;
+        action
+    }
+    fn end_hand(&mut self, view: &View<'_>) {
+        Player::end_hand(&mut self.bot, view);
+    }
+}
+
+/// The coin at the table, with the notes of the session, is the one that an attacker reads.
+#[test]
+fn a_coin_among_the_thinkings_moves_is_read_as_it_falls() {
+    let turned = Arc::new(Mutex::new(0));
+    let agent = {
+        let (both, turned) = (with_words("coin=0.2@thinking"), Arc::clone(&turned));
+        Agent::new("reads itself", move || Box::new(ReadsItself { bot: Seated::new(Arc::clone(&both)), read: None, turned: Arc::clone(&turned) }) as Box<dyn Player>)
+    };
+    play(&[agent], 8);
+    assert!(*turned.lock().unwrap() > 10, "{}", turned.lock().unwrap());
+}
+
 #[test]
 fn a_name_has_two_and_they_stand_on_one_file() {
     use search::both::split;

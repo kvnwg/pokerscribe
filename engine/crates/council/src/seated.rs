@@ -81,6 +81,15 @@ impl AsSeated {
     }
 
     /// Makes sure that these hands have been asked about, and gives what was said about all.
+    /// [`Council::throws`] for the bot that holds this council: what becomes of its answer for each of these hands. Kept by whoever asks.
+    pub fn throws(&self, public: &PublicState<'_>, mixes: &[([Card; 2], Vec<(Action, f64)>)]) -> Vec<Vec<(Action, f64)>> {
+        let round = turned(&seen(public));
+        let known: Known = self.notes.as_ref().map_or([None; SEATS], |notes| notes.known(round.num_players(), round.current_player().expect("our turn")));
+        let mut followed = Followed::default();
+        self.council.follow(&mut followed, &round, &known);
+        self.council.throws(&round, mixes, &mut followed, &known, &Clock::default())
+    }
+
     fn ask<T>(&self, public: &PublicState<'_>, hands: &[[Card; 2]], then: impl FnOnce(bool, &[Said]) -> T) -> T {
         let s = seen(public);
         let round = turned(&s);

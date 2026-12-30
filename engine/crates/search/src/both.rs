@@ -12,6 +12,10 @@
 //!
 //! By name: `both:COUNCIL|SEARCHER`, COUNCIL a whole `council:` name with `salt=N` and SEARCHER any name that says its chances (`over:...`).
 //!
+//! **A loaded coin** (`coin=0.2@thinking` among the council's words, [`council::agent::Coin`]) falls before the flop among the file's moves. After it, where the searcher answers, it falls
+//! among the moves that this answer makes often enough. So the thinking is always heard. (With `coin=0.2` it falls among the file's moves on every street, and where it turns one, that is
+//! a changed answer: the searcher isn't asked. `docs/research/runs/council/alone/loaded_coin/README.md`.)
+//!
 //! Both may stand on a shelf of books instead of one file, the same one ([`crate::shelf`]): `both:council:shelf:LIST?...|over:...@shelf:LIST`. The notes, the
 //! accounts and the gate are one set over all hands.
 //!
@@ -31,7 +35,8 @@
 //!   the council is shut it is the searcher as ever. `equal` in place of `posterior`: every kind of model counts the same; `+0.2` behind either: with that blind
 //!   share; `@river` behind it all (`posterior@river`): on the last card only. SEARCHER must be an `over:` name. (`docs/research/runs/council_guess/README.md`.)
 
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 
 use arena::{Agent, Player, View};
 use council::agent::{Adviser, Council};
@@ -265,7 +270,7 @@ impl Seated {
         }
         let mut probs = ActionProbs::new();
         self.searcher.action_probs(&public, view.hole(), &mut probs);
-        (probs.as_slice().to_vec(), From::Searcher)
+        (self.adviser.throws(view, probs.as_slice().to_vec()), From::Searcher)
     }
 
     /// The council's chances alone, for a hand in which nobody shall think. In place of [`Seated::chances`].
@@ -276,7 +281,7 @@ impl Seated {
     /// The bot as a strategy in the hand that has just begun, `view` its first look at it: what it knows is what it knows here, and the two share their solves.
     pub fn laid_open(&self, view: &View<'_>) -> Read {
         let council = Asked::Seated(Arc::new(AsSeated::new(Arc::clone(&self.both.council), Some(self.adviser.frozen(view)))));
-        Read { both: Arc::clone(&self.both), searcher: Arc::clone(&self.searcher), council: Some(council) }
+        Read { both: Arc::clone(&self.both), searcher: Arc::clone(&self.searcher), council: Some(council), thrown: Mutex::default() }
     }
 
     /// The council behind the chair, with its notes.
@@ -337,7 +342,15 @@ pub struct Read {
     searcher: Shared,
     /// `None` if it would never say anything but the file's moves.
     council: Option<Asked>,
+    /// The searcher's answers after the loaded coin, by spot and hand.
+    thrown: Mutex<HashMap<Spot, HashMap<[Card; 2], Chances>>>,
 }
+
+/// Everything that a decision's answer hangs on beside the hand: the moves, the board and the button.
+type Spot = (Vec<Action>, Vec<Card>, usize);
+
+/// So many spots are kept: an attacker asks about one again and again, and then never more.
+const MOST: usize = 100;
 
 /// Who says what the council does with every hand.
 enum Asked {
@@ -360,7 +373,7 @@ impl Read {
     /// For somebody who sits at the table as a stranger: it knows nobody.
     pub fn new(both: Arc<Both>) -> Read {
         if both.council.is_shut_to_strangers() {
-            return Read { searcher: Arc::clone(&both.searcher), both, council: None };
+            return Read { searcher: Arc::clone(&both.searcher), both, council: None, thrown: Mutex::default() };
         }
         Read::knowing(both, None)
     }
@@ -372,13 +385,46 @@ impl Read {
     pub fn knowing(both: Arc<Both>, notes: Option<Frozen>) -> Read {
         let searcher = both.for_a_hand(notes.clone());
         let council = Asked::Seated(Arc::new(AsSeated::new(Arc::clone(&both.council), notes)));
-        Read { both, searcher, council: Some(council) }
+        Read { both, searcher, council: Some(council), thrown: Mutex::default() }
+    }
+
+    /// The bot that is read.
+    pub fn bot(&self) -> &Arc<Both> {
+        &self.both
     }
 
     /// Where `council` says what its council does with every hand, by a reading of its own. Only to hold it against [`Read::knowing`].
     pub fn by(both: Arc<Both>, council: Shared) -> Read {
         assert!(both.rests == Rests::Never, "nobody but AsSeated says whether the council is open");
-        Read { searcher: Arc::clone(&both.searcher), both, council: Some(Asked::Other(council)) }
+        assert!(!both.council.throws_at(Street::Flop), "nobody but AsSeated lets the coin fall among the searcher's moves");
+        Read { searcher: Arc::clone(&both.searcher), both, council: Some(Asked::Other(council)), thrown: Mutex::default() }
+    }
+
+    /// The searcher's answers for these hands after the coin has fallen among their moves ([`AsSeated::throws`]). `None`: no coin falls there.
+    fn thrown(&self, public: &PublicState<'_>, hands: &[[Card; 2]]) -> Option<Vec<Chances>> {
+        let Some(Asked::Seated(council)) = self.council.as_ref().filter(|_| self.both.council.throws_at(public.street())) else { return None };
+        let spot: Spot = (public.history().iter().map(|m| m.action).collect(), public.board().to_vec(), public.button());
+        let new: Vec<[Card; 2]> = {
+            let thrown = self.thrown.lock().expect("no thread has died");
+            let row = thrown.get(&spot);
+            hands.iter().copied().filter(|hand| row.is_none_or(|x| !x.contains_key(hand))).collect()
+        };
+        // Nobody waits while this thinks. Two who ask the same get the same.
+        let mixes: Vec<([Card; 2], Chances)> = if new.is_empty() { vec![] } else { new.iter().copied().zip(in_rows(&*self.searcher, public, &new)).collect() };
+        let fell = if new.is_empty() { vec![] } else { council.throws(public, &mixes) };
+        let mut thrown = self.thrown.lock().expect("no thread has died");
+        if thrown.len() >= MOST && !thrown.contains_key(&spot) {
+            thrown.clear();
+        }
+        let row = thrown.entry(spot).or_default();
+        row.extend(new.into_iter().zip(fell));
+        // What was there a moment ago may have been forgotten since.
+        let gone: Vec<[Card; 2]> = hands.iter().copied().filter(|hand| !row.contains_key(hand)).collect();
+        if !gone.is_empty() {
+            let mixes: Vec<([Card; 2], Chances)> = gone.iter().copied().zip(in_rows(&*self.searcher, public, &gone)).collect();
+            row.extend(gone.into_iter().zip(council.throws(public, &mixes)));
+        }
+        Some(hands.iter().map(|hand| row[hand].clone()).collect())
     }
 
     /// Whether the council plays this hand at `public`: it isn't the searcher's.
@@ -399,6 +445,8 @@ impl Strategy for Read {
         let Some(council) = &self.council else { return self.searcher.action_probs(public, hole, out) };
         if self.is_the_councils(council, public, hole, &mut ActionProbs::new()) {
             council.chances().action_probs(public, hole, out)
+        } else if let Some(fell) = self.thrown(public, &[hole]) {
+            fell[0].iter().for_each(|x| out.push(x.0, x.1))
         } else {
             self.searcher.action_probs(public, hole, out)
         }
@@ -413,7 +461,10 @@ impl Strategy for Read {
         if !quiet.is_empty() {
             let asked: Vec<[Card; 2]> = quiet.iter().map(|&i| hands[i]).collect();
             let mut p = vec![0.0; asked.len()];
-            self.searcher.action_prob_for_range(public, action, &asked, &mut p);
+            match self.thrown(public, &asked) {
+                Some(fell) => p.iter_mut().zip(fell).for_each(|(x, mix)| *x = mix.iter().filter(|x| x.0 == action).map(|x| x.1).sum::<f64>() / mix.iter().map(|x| x.1).sum::<f64>()),
+                None => self.searcher.action_prob_for_range(public, action, &asked, &mut p),
+            }
             quiet.into_iter().zip(p).for_each(|(i, x)| out[i] = x);
         }
     }

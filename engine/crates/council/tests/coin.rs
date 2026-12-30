@@ -3,7 +3,7 @@
 
 use std::sync::Arc;
 
-use council::agent::{Coin, Council, Known, Named, Trial};
+use council::agent::{Coin, Council, Falls, Known, Named, Trial};
 use council::cards::{mask, Starts};
 use council::dice::Dice;
 use council::fixed::{turned, Asked, Clock, Followed};
@@ -66,10 +66,13 @@ fn answers(council: &Council, s: &State, homes: &[Action]) -> (Vec<Action>, Foll
 #[test]
 fn the_word_is_read_with_its_rules() {
     let of = |x: &str| Named::parse(&format!("{B}&coin={x}")).map(|named| named.trial.coin);
-    assert_eq!(of("0.2"), Ok(Some(Coin { share: 0.2, hedge: None })));
-    assert_eq!(of("0.1:0"), Ok(Some(Coin { share: 0.1, hedge: Some(0.0) })));
+    assert_eq!(of("0.2"), Ok(Some(Coin { share: 0.2, hedge: None, blind: false, falls: Falls::Everywhere })));
+    assert_eq!(of("0.1:0"), Ok(Some(Coin { share: 0.1, hedge: Some(0.0), blind: false, falls: Falls::Everywhere })));
+    assert_eq!(of("0.2:blind"), Ok(Some(Coin { share: 0.2, hedge: None, blind: true, falls: Falls::Everywhere })));
+    assert_eq!(of("0.2@before"), Ok(Some(Coin { share: 0.2, hedge: None, blind: false, falls: Falls::Before })));
+    assert_eq!(of("0.2:0@thinking"), Ok(Some(Coin { share: 0.2, hedge: Some(0.0), blind: false, falls: Falls::Thinking })));
     assert_eq!((of("off"), Trial::default().coin), (Ok(None), None));
-    for wrong in ["", "on", "0", "0.6", "nan", "-0.2", "0.2:", "0.2:2", "0.2:0:0"] {
+    for wrong in ["", "on", "0", "0.6", "nan", "-0.2", "0.2:", "0.2:2", "0.2:0:0", "0.2:0:blind:0", "blind", "0.2@", "0.2@flop"] {
         assert!(of(wrong).is_err(), "coin={wrong} was taken");
     }
     for beside in ["second=other&second-pays=0.1"] {
@@ -163,4 +166,29 @@ fn whoever_reads_it_sees_the_coins_side() {
         }
     }
     assert!(other > 20, "{other}");
+}
+
+/// For the ruler's own test: the blind coin asks nobody, turns only among the moves that the file makes often, and leaves its mix as it is.
+#[test]
+fn a_blind_coin_turns_often_and_changes_no_mix() {
+    let blind = council(&format!("{B}&coin=0.2:blind"));
+    let (mut turned, mut asked, mut less, mut spread) = (0, 0, 0.0, 0.0);
+    for s in spots(400) {
+        let shares = shares(&s);
+        let often = |a: Action| shares.iter().any(|x| x.0 == a && x.1 >= 0.2 - 1e-9);
+        let homes: Vec<Action> = shares.iter().map(|x| x.0).collect();
+        let (moves, followed) = answers(&blind, &s, &homes);
+        assert!(followed.open == [false; 6] && !followed.judged);
+        let whole: f64 = shares.iter().filter(|x| often(x.0)).map(|x| x.1).sum();
+        let first = shares.iter().find(|x| often(x.0)).expect("one of five moves at most is rarer than that").0;
+        for ((home, _), a) in shares.iter().zip(&moves) {
+            assert!(if often(*home) { often(*a) } else { a == home }, "{home:?} became {a:?}");
+            if often(*home) && shares.iter().filter(|x| often(x.0)).count() > 1 {
+                let chance = shares.iter().find(|x| x.0 == first).expect("it is one").1 / whole;
+                (asked, turned) = (asked + 1, turned + u32::from(a != home));
+                (less, spread) = (less + f64::from(u8::from(*a == first)) - chance, spread + chance * (1.0 - chance));
+            }
+        }
+    }
+    assert!(turned * 10 > asked * 2 && less.abs() < 4.0 * spread.sqrt(), "{turned} of {asked}, off by {less} where {} is usual", spread.sqrt());
 }

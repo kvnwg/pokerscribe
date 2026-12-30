@@ -11,7 +11,7 @@ use blueprint::seat::visible_state;
 use blueprint::{Load, ReadRules, TableBlueprint};
 use folknet::past::Past;
 use lbr::{ActionProbs, PublicState};
-use nlhe::{Action, Card, State};
+use nlhe::{Action, Card, State, Street};
 use outside::plcp::reader::Reader;
 
 use crate::account::paid;
@@ -169,34 +169,72 @@ pub struct Coin {
     pub share: f64,
     /// How much a move's worth against copies of our file counts here. `None`: as much as in every other choice ([`Options::hedge`]).
     pub hedge: Option<f64>,
+    /// For measuring only: nobody is asked, and the side is drawn anew from the file's own chances among these moves. So it knows nothing, turns often and changes no mix:
+    /// whatever figure isn't 0 for it is the ruler's own (`examples/room.rs`).
+    pub blind: bool,
+    /// Where it falls.
+    pub falls: Falls,
+}
+
+/// Where a loaded coin falls ([`Coin::falls`]).
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Falls {
+    /// On every street, among the file's own moves.
+    #[default]
+    Everywhere,
+    /// Before the flop only.
+    Before,
+    /// Before the flop among the file's moves. After it the council alone leaves the file's mix as it is, and a bot that thinks lets the coin fall among the moves of its own
+    /// answer ([`Council::throws`], `search::both`).
+    Thinking,
 }
 
 impl Coin {
-    /// `SHARE` or `SHARE:HEDGE`, as `0.2` and `0.2:0`; `off`: none.
+    /// `SHARE` or `SHARE:HEDGE`, as `0.2` and `0.2:0`; `SHARE:blind`; behind either `@before` or `@thinking` ([`Falls`]); `off`: none.
     fn of_word(word: &str) -> Option<Option<Coin>> {
         if word == "off" {
             return Some(None);
         }
+        let (word, falls) = match word.split_once('@') {
+            None => (word, Falls::Everywhere),
+            Some((word, "before")) => (word, Falls::Before),
+            Some((word, "thinking")) => (word, Falls::Thinking),
+            Some(_) => return None,
+        };
+        let (word, blind) = word.strip_suffix(":blind").map_or((word, false), |x| (x, true));
         let mut parts = word.split(':').map(|x| x.parse::<f64>().ok());
         let share = parts.next()?.filter(|x| (0.01..=0.5).contains(x))?;
         let hedge = match parts.next() {
+            _ if blind => None,
             None => None,
             Some(x) => Some(x.filter(|x| (0.0..=1.0).contains(x))?),
         };
-        parts.next().is_none().then_some(Some(Coin { share, hedge }))
+        parts.next().is_none().then_some(Some(Coin { share, hedge, blind, falls }))
     }
 
-    /// The moves of `probs` that the file makes often enough, each once.
-    fn often(&self, probs: &ActionProbs) -> Vec<Action> {
+    /// The moves of `probs` that the file makes often enough, each once, with their chances.
+    fn often(&self, probs: &ActionProbs) -> Vec<(Action, f64)> {
         let whole: f64 = probs.as_slice().iter().map(|x| x.1).sum();
         let of = |a: Action| probs.as_slice().iter().filter(|x| x.0 == a).map(|x| x.1).sum::<f64>();
-        let mut moves: Vec<Action> = vec![];
+        let mut moves: Vec<(Action, f64)> = vec![];
         for &(a, _) in probs.as_slice() {
-            if !moves.contains(&a) && of(a) >= (self.share - 1e-9) * whole {
-                moves.push(a);
+            if !moves.iter().any(|x| x.0 == a) && of(a) >= (self.share - 1e-9) * whole {
+                moves.push((a, of(a)));
             }
         }
         moves
+    }
+
+    /// [`Coin::blind`]: a home that is one of `often` becomes one of them by the file's chances, each home with dice of its own.
+    fn blindly(homes: &[Action], often: &[(Action, f64)], seed: u64) -> Vec<Action> {
+        let whole: f64 = often.iter().map(|x| x.1).sum();
+        // By the move's own place, so that the answer doesn't hang on what else is asked.
+        let draw = |home: &Action| {
+            let Some(k) = often.iter().position(|x| x.0 == *home) else { return *home };
+            let mut u = Dice::new(mix(seed, k as u64)).unit() * whole;
+            often.iter().find(|x| { u -= x.1; u < 0.0 }).unwrap_or(&often[often.len() - 1]).0
+        };
+        homes.iter().map(draw).collect()
     }
 }
 
@@ -365,7 +403,7 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
-    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `coin=SHARE[:HEDGE]|off` ([`Coin`]), `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
+    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `coin=SHARE[:HEDGE|:blind][@before|@thinking]|off` ([`Coin`]), `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
     /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `bold=PAYS:FROM:WAY+...` ([`Bold`]),
     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
@@ -918,7 +956,7 @@ impl Council {
     /// same move where they see no clear gain. Everything after it takes that for the file's move. No gate and no account is asked, and nothing is written down for one:
     /// [`Followed::open`] and [`Followed::judged`] stay as they are. `None`: every move stays.
     fn loaded(&self, fixed: &Fixed, s: &State, asked: &[Asked], followed: &mut Followed, known: &Known<'_>, clock: &Clock) -> Option<Vec<Asked>> {
-        let coin = self.trial.coin.filter(|_| self.loads_the_coin())?;
+        let coin = self.trial.coin.filter(|coin| self.loads_the_coin() && (coin.falls == Falls::Everywhere || s.board().is_empty()))?;
         let (file, public) = (&*self.file, lbr::PublicState::new(s));
         let unstored = unstored(file, s, &asked.iter().map(|x| x.hand).collect::<Vec<_>>());
         let mut probs = ActionProbs::new();
@@ -929,7 +967,39 @@ impl Council {
             }
             coin.often(&probs)
         };
-        let among: Vec<Vec<Action>> = asked.iter().zip(unstored).map(&mut often).collect();
+        let often: Vec<Vec<(Action, f64)>> = asked.iter().zip(unstored).map(&mut often).collect();
+        self.thrown(coin, fixed, s, asked, &often, followed, known, clock)
+    }
+
+    /// Whether whoever holds this council and thinks lets the coin fall among the moves of its own answer on `street` ([`Falls::Thinking`]).
+    pub fn throws_at(&self, street: Street) -> bool {
+        self.loads_the_coin() && street != Street::Preflop && self.trial.coin.is_some_and(|coin| coin.falls == Falls::Thinking)
+    }
+
+    /// The loaded coin among the moves of somebody else's answer: `mixes` holds for each hand the moves with their chances, and comes back with each chance on the move that the
+    /// coin shows. `s` is [`turned`], and `followed` has followed it ([`Council::follow`]). Nothing is booked.
+    pub fn throws(&self, s: &State, mixes: &[([Card; 2], Vec<(Action, f64)>)], followed: &mut Followed, known: &Known<'_>, clock: &Clock) -> Vec<Vec<(Action, f64)>> {
+        let same = || mixes.iter().map(|x| x.1.clone()).collect();
+        let (Some(coin), Some(fixed)) = (self.trial.coin.filter(|_| self.throws_at(s.street())), self.options.fixed.as_ref()) else { return same() };
+        let asked: Vec<Asked> = mixes.iter().map(|(hand, mix)| Asked { hand: *hand, homes: mix.iter().map(|x| x.0).collect() }).collect();
+        let mut probs = ActionProbs::new();
+        let mut often = |mix: &[(Action, f64)]| {
+            probs.clear();
+            mix.iter().filter(|x| x.1 > 0.0).for_each(|x| probs.push(x.0, x.1));
+            coin.often(&probs)
+        };
+        let often: Vec<Vec<(Action, f64)>> = mixes.iter().map(|x| often(&x.1)).collect();
+        match self.thrown(coin, fixed, s, &asked, &often, followed, known, clock) {
+            None => same(),
+            Some(thrown) => thrown.into_iter().zip(mixes).map(|(x, (_, mix))| added(x.homes, mix)).collect(),
+        }
+    }
+
+    /// Each home of `asked` after the coin has fallen among the moves of `often`, by hand.
+    #[allow(clippy::too_many_arguments)]
+    fn thrown(&self, coin: Coin, fixed: &Fixed, s: &State, asked: &[Asked], often: &[Vec<(Action, f64)>], followed: &mut Followed, known: &Known<'_>, clock: &Clock) -> Option<Vec<Asked>> {
+        let file = &*self.file;
+        let among: Vec<Vec<Action>> = often.iter().map(|x| x.iter().map(|x| x.0).collect()).collect();
         if !asked.iter().zip(&among).any(|(x, among)| x.homes.iter().any(|home| among.iter().any(|a| a != home))) {
             return None;
         }
@@ -939,10 +1009,17 @@ impl Council {
         if !others.live().iter().all(|&seat| self.hand_counts(|| followed.gap(file, seat))) {
             return None;
         }
-        // The file makes these moves itself, so none of them is forbidden, and the average of the kinds decides.
+        let seed = mix(mix(fixed.salt, spot(s)), 0xC014);
+        if coin.blind {
+            let of = |(x, often): (&Asked, &Vec<(Action, f64)>)| {
+                let hand = x.hand[0] as u64 * 52 + x.hand[1] as u64;
+                Asked { hand: x.hand, homes: Coin::blindly(&x.homes, often, mix(mix(seed, 0xB11D), hand)) }
+            };
+            return Some(asked.iter().zip(often).map(of).collect());
+        }
+        // The moves are its own already, so none of them is forbidden, and the average of the kinds decides.
         let hedge = coin.hedge.unwrap_or(self.options.hedge);
         let weighing = Weighing { agree: false, margin, hedge, keep, deals, allowed: Allowed::default(), by_file: by_file.at(s), raises: false };
-        let seed = mix(mix(fixed.salt, spot(s)), 0xC014);
         let answers = judge_among(s, &others, &self.say, asked, Some(&among), followed, file, &weighing, seed, clock);
         Some(asked.iter().zip(answers).map(|(x, homes)| Asked { hand: x.hand, homes }).collect())
     }
@@ -1670,6 +1747,23 @@ impl Adviser {
         let homes: Vec<(Action, f64)> = seated.probs.as_slice().iter().copied().filter(|x| x.1 > 0.0).collect();
         let moves = seated.answers(view, &s, homes.iter().map(|x| x.0).collect());
         added(moves, &homes)
+    }
+
+    /// What becomes of `mix`, the answer of whoever sits in the chair, once the loaded coin has fallen among its moves ([`Council::throws`]). To be asked after [`Adviser::chances`] at
+    /// the same decision. Nothing is booked.
+    pub fn throws(&mut self, view: &View<'_>, mix: Vec<(Action, f64)>) -> Vec<(Action, f64)> {
+        let seated = &mut self.0;
+        let s = visible_state(view);
+        if !seated.council.throws_at(s.street()) {
+            return mix;
+        }
+        let s = turned(&s);
+        let known = seated.council.known_at(&seated.notes, view);
+        let clock = Clock::starting(seated.council.options.fixed.as_ref().and_then(|x| x.limit));
+        seated.council.follow(&mut seated.followed, &s, &known);
+        let thrown = seated.council.throws(&s, &[(view.hole(), mix)], &mut seated.followed, &known, &clock).swap_remove(0);
+        seated.council.struck.fetch_add(clock.struck() as u64, Ordering::Relaxed);
+        thrown
     }
 
     /// Every move that the file may make at `view`, its chance, and what the council makes where the file would make it. For measuring: what the council wins doesn't hang then on
