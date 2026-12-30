@@ -1,5 +1,5 @@
 #!/bin/bash
-# ahead.sh FILL OUT PLANS: the same plans at the told form of the exam of 30 December, which plans ahead, and at that form without planning; beside them who takes all at the told council alone (README.md, "Corrections", 20:25 UTC).
+# ahead.sh FILL OUT PLANS: the same plans at the told form of the exam of 30 December, which plans ahead, and at that form without planning; beside them who takes all at the told council alone (README.md, "Corrections", 20:23 UTC).
 # From outside: FULL, SMALL, SECOND, TOLD as in fits.sh; PASSES of 8 evenings. FILL: fill.rs of this branch on the engine of main at 7a16104f1.
 set -uo pipefail
 B=${1:?}; O=${2:?}; P=${3:?}
