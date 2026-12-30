@@ -118,6 +118,13 @@ python3 read.py ratio folder 8 second
 
 It deals the perfect cheat beside him on the same cards, goes on after a stop, and can be shared out by sessions (`strikes:trim:0:2`, `strikes:trim:2:4`, ...).
 
+**The manager said yes at 03:09 UTC.** The plan for the real files, with sizes, seeds and reading rule, is a page of its own: [`REAL_FILES.md`](REAL_FILES.md). It decides more than the lab can, so the lab's own order was changed at 03:32 UTC, before any of these hands were read:
+
+- The payers get 300 sessions in place of 600 (the first one had 600 already), so that the paper comes sooner.
+- `lone` and the evenings beside weak players are dealt for `trap-all` alone. On the real file it wins 1.2 to 2.3 blinds a hand more there than `trap6` or `fcpa6` (the rows of the first rented job, with our plain file in the chair), so nobody plays anything else. 4 sessions a kind, as a try of the program: the real files have 24.
+- `evening` takes the place of `open` and `paybeside`: whole evenings hand by hand, 32 at five of ours and 16 a kind beside weak players, with notes as A and B keep them.
+- Then `fitted` with five of ours, and last the farther file.
+
 ## 2. What acting weak costs him, and what is booked for it
 
 300 hands a session at five plain files of ours, 600 sessions (seed 1,320,364), and at one of ours among weak players, 100 a kind (seed 1,320,365). Who sits there: the perfect `trap6` and bookkeepers (a booked blind worth 0.5 and 1), the realistic ones, and somebody who just plays his file.

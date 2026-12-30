@@ -4,8 +4,10 @@
 //! ```text
 //! planner --file 'FILE?tables=DIR&map=1' --who NAME[,NAME...] --seed N [--sessions N] [--first 0] [--hands 300] [--threads 4] --to FOLDER
 //!         [--council 'salt=1&...' [--notes FILE --slot SESSION@HANDS]] [--salt 1] [--guess SALT] [--books 1] [--five 'FILE?tables=DIR&map=1']
-//!         [--beside formula|amateur|learned --tables N [--councils 1]] [--his 'FILE2?tables=DIR2&map=1']
+//!         [--beside formula|amateur|learned --tables N [--councils 1]] [--his 'FILE2?tables=DIR2&map=1'] [--keeps WORDS]
 //! ```
+//!
+//! `--keeps '&pull=1:1:0.03'`: the chair that keeps notes without acting on them (no `--council`, `--books 1`) keeps those of a council with these words, a trial's too.
 //!
 //! With `--his` the attackers don't have our file: they take it for this one, reckon with its bookings and play it before the flop, and who acts weak acts on it. At the table our file sits as ever, and what
 //! is booked is booked against ours. Not for live councils.
@@ -430,7 +432,8 @@ fn main() {
             let mut seats = vec![theirs.as_ref().map_or_else(|| plain.clone(), |x| agent("five", Arc::clone(x))); 5];
             if number("books", "1") == 1 {
                 // It never has enough to act, so it plays our file, and its notes are those of any council at the table.
-                let quiet = open(&format!("salt={salt}&home=seat&pays=1000000&credit=900"));
+                let name = name_of(&format!("salt={salt}&home=seat&pays=1000000&credit=900{}", get("keeps", "")));
+                let quiet = Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")));
                 let sure = Arc::clone(&sure);
                 let kinds = quiet.library().len();
                 let hear: Listener = Arc::new(move |session: u64, hands: u32, _: u32, notes: &HashMap<u32, Notes>| {

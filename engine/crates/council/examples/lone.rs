@@ -8,7 +8,7 @@
 //!
 //! ```text
 //! lone --file 'FILE?tables=DIR&map=1' --council 'salt=1&home=seat' --kind formula|amateur|learned --tables N --seed N --strikes N
-//!      [--sessions 8] [--first 0] [--deals 600] [--wait 100] [--settings fcpa6,trap6] [--books SALT] [--threads 4] [--his FILE2] --out FILE
+//!      [--sessions 8] [--first 0] [--deals 600] [--wait 100] [--settings fcpa6,trap6] [--books SALT] [--threads 4] [--his FILE2] [--plain FILE] [--odds FILE] --out FILE
 //! lone --one FILE2 [--settings fcpa6,off6] ... --out FILE
 //! ```
 //!
@@ -22,6 +22,10 @@
 //!
 //! `--books SALT`: what the attacker is booked during the strike by the council's account, and by the same account at our file in its chair: `OUT.books`, a line an attacker and
 //! session: attacker, session, blinds a hand with the council, and with our file. The figures in FILE stay the same.
+//!
+//! `--plain FILE`: what the attackers win from the table with our file, taken from an earlier `--out` with the same attackers, sessions and deals (another council's), in place of being
+//! dealt again; the same for the bookings, if `--books` is asked for. `--odds FILE`: how sure the council was of each of the others when the strike began, a line a session: session, hands
+//! of the faker, and the logarithm of the odds of the faker (after these hands) and of the four others (after `--wait`).
 //!
 //! `--one FILE2`: a plain file on the same card groups sits there in place of the council, in every hand, and nobody has notes. It goes into the same column,
 //! after the name of the attacker (`docs/research/runs/council/two_files/PLAN.md`, line e).
@@ -156,6 +160,17 @@ fn main() {
     let file: Shared = Arc::new(File(Arc::clone(&council)));
     let his_file: Shared = his.as_ref().map_or_else(|| Arc::clone(&file), |x| Arc::new(File(Arc::clone(x))));
     let named = args.contains_key("settings");
+    let read = |path: String| std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("--plain: {path}: {e}"));
+    let before: Option<HashMap<(String, u64), f64>> = args.get("plain").map(|path| {
+        assert!(named, "--plain: with --settings");
+        let row = |x: &str| {
+            let x: Vec<&str> = x.split(',').collect();
+            ((x[0].to_string(), x[2].parse().expect("a deal")), x[6].parse().expect("big blinds"))
+        };
+        read(path.to_string()).lines().skip(1).map(row).collect()
+    });
+    let its_books = args.get("plain").filter(|_| args.contains_key("books")).map(|path| read(path.replace(".csv", ".books")));
+    let mut odds = String::new();
     let books = args.contains_key("books").then(|| number("books", "1"));
     let (council_of, mut booked) = (Arc::clone(&council), String::new());
     let mut text = format!("{}session,deal,hands,open,with_council,with_file\n", if named { "attacker," } else { "" });
@@ -165,6 +180,7 @@ fn main() {
         let mut notes = told[&(session, wait)].clone();
         notes[0] = told[&(session, hands)][0].clone();
         let known = notes.iter().enumerate().filter(|x| x.0 != 1 && sure(x.1) >= 19f64.ln()).count();
+        odds += &format!("{session} {hands}{}\n", notes.iter().enumerate().filter(|x| x.0 != 1).map(|(_, x)| format!(" {:.3}", sure(x))).collect::<String>());
         let weak = weak(table(session), tables, session);
         let council: Shared = Arc::new(Readable::new(Arc::clone(&council), Some(Frozen { place: 1, notes })));
         let taken_for: Shared = his.as_ref().map_or_else(|| Arc::clone(&council), |his| {
@@ -175,7 +191,15 @@ fn main() {
         for settings in get("settings", "fcpa6").split(',') {
             let config = attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
             let strike = |first: &Shared, taken_for: &Shared| strike(&config, first, taken_for, &weak, &his_file, strikes, session * deals, deals, threads, books.map(|salt| (salt, &council_of)));
-            let ((with, more), (plain, usual)) = (strike(&council, &taken_for), strike(&file, &his_file));
+            let (with, more) = strike(&council, &taken_for);
+            let (plain, usual) = match &before {
+                None => strike(&file, &his_file),
+                Some(rows) => {
+                    let of = |k: u64| *rows.get(&(settings.to_string(), session * deals + k)).unwrap_or_else(|| panic!("--plain: no deal {} of {settings}", session * deals + k));
+                    let usual = its_books.as_ref().map_or(0.0, |x| x.lines().find_map(|x| x.strip_prefix(&format!("{settings} {session} "))?.split(' ').nth(1)?.parse().ok()).expect("--plain: its bookings"));
+                    ((0..with.len() as u64).map(of).collect(), usual)
+                }
+            };
             if books.is_some() {
                 booked += &format!("{settings} {session} {more:.6} {usual:.6}\n");
             }
@@ -192,6 +216,9 @@ fn main() {
     }
     if books.is_some() {
         std::fs::write(get("out", "lone.csv").replace(".csv", ".books"), booked).expect("the bookings are written");
+    }
+    if let Some(path) = args.get("odds") {
+        std::fs::write(path, odds).expect("the odds are written");
     }
     std::fs::write(get("out", "lone.csv"), text).expect("the deals are written");
 }
