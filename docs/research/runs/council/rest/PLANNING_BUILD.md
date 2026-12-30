@@ -55,3 +55,12 @@ One line a machine, `planning_build/free.sh` (made from the climb's), packs unre
 | `formula`, `ahead=16:4` | +39 ± 47 |
 
 **What a share brings:** about ten rounds of 8 sessions in 90 minutes at shares 1 to 5, so about 80 sessions a table. From session to session the lead walks by about 90 bb/100, so the mean of four tables gets an error of about 5: a true lead of 20 is seen, one of 10 isn't.
+
+**The start line (13:38 UTC; tried from end to end on a small file, a stop in between and the push included):**
+
+```
+git fetch origin claude/council-judge-1 && git checkout 7d406a13b51d52d90e2b115d878ff728fe03972c
+COMMIT=7d406a13b51d52d90e2b115d878ff728fe03972c MACHINE=K/8 BRANCH=the-machine's-own bash docs/research/runs/council/rest/planning_build/free.sh
+```
+
+`WORDS='draws=real'` in front of `COMMIT` puts real draws into both forms of the pair (all eight machines the same way). The same line goes on after any stop; `free.sh look` says what it is doing. A share needs our file `five` in its small form in `~/bots/five/` (sha256 `8853ca44...606c1d`) and its card groups `k200` (`2f5dad0a...85ef325`; built in about 20 minutes if they aren't there), four cores and 15 GB.
