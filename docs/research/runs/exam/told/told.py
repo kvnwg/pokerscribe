@@ -1,4 +1,4 @@
-"""THE TOLD EXAM (PLAN.md): the braver council, told that nobody else at the table is one of ours, against today's best bot. Standard library only.
+"""THE TOLD EXAM (PLAN.md): the braver council, told that nobody else at the table is one of ours, against today's best bot (the settings' "base"). Standard library only.
 
     told.py choose A [B]                # after the braver exam is read: who sits. Takes their words and what they won at five weak ones from ../braver, and refuses one that didn't pass there
     told.py choose NAME [A]             # a bot that is typed into the settings ("typed") and never sat in the braver exam, alone or beside one. `choose typed`: all that are typed there
@@ -218,7 +218,9 @@ def with_files(cfg, words):
 def chosen(cfg, word=None):
     for w in sitting(cfg):
         cfg = with_files(cfg, w)
-    return B_chosen({**cfg, "hands": {**cfg["hands"], **cfg["bases"][base(cfg)].get("hands", {})}}, word)
+    mine = cfg["bases"][base(cfg)]
+    noise = {} if cfg["words"] else mine.get("noise", {})       # choose writes it down, and from then on measure alone changes it
+    return B_chosen({**cfg, "hands": {**cfg["hands"], **mine.get("hands", {})}, "noise": {**cfg["noise"], **noise}}, word)
 
 
 def needs(cfg, part):
@@ -469,7 +471,7 @@ def choose(cfg, who, had=None, app=None):
     right_base(cfg, app, had)
     if no := [x for x in old if x not in had or not had[x]["said"].startswith("passes")]:
         sys.exit(f"{' and '.join(no)} didn't pass the braver exam ({'; '.join(had[x]['said'] if x in had else 'it did not sit there' for x in no)}), so it isn't played here")
-    out = {**cfg, "open": [], "who sits": who, WHO: {"about": cfg[WHO]["about"], **{x: untold_over(cfg, had, x) if x in old else None for x in "AB"}}}
+    out = {**cfg, "open": [], "who sits": who, "noise": {**cfg["noise"], **cfg["bases"][base(cfg)].get("noise", {})}, WHO: {"about": cfg[WHO]["about"], **{x: untold_over(cfg, had, x) if x in old else None for x in "AB"}}}
     for x, place in zip((*who, None), ("", " B")):
         out["words" + place], out["off the list" + place] = (None, []) if not x else (had[x]["words"] + TOLD, had[x]["off the list"]) if x in old else (TYPED + x, right_typed(cfg, x).get("off the list", []))
         if x in old:

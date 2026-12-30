@@ -81,9 +81,9 @@ def main():
     print("\n| Part | Core hours on a free machine |\n| --- | ---: |\n" + "\n".join(f"| {k} | {v:.1f} |" for k, v in h.items()) + f"\n| **all** | **{sum(h.values()):.0f}** |\n| both attackers in full, only if fcpa6 meets another bot | {4 * sum(K.hours_of(cfg, p) for p in parts.values() if 'if' in p):.1f} |")
     print("\n| Free machines | Hours from the start to the last row |\n| ---: | ---: |\n" + "\n".join(f"| {n} | {max(x for x, _ in X.machines(cfg, n)):.1f} |" for n in (20, 18, 17, 16, 14)))
     print("\n| The bot truly wins this much more at mixed tables (formula, amateur, learned) | Chance of a pass | What refuses it most often | Chance that the headline says CLEARLY BEHIND |\n| --- | ---: | --- | ---: |")
-    for x in ((10, 0, 10), (16, -3, 6), (16, -5, 1), (5, 5, 5), (7, 1, 7), (4, 4, 4), (3, 3, 3), (2, 2, 2), (0, 0, 0)):
+    for x in ((13, 10, 11), (10, 0, 10), (16, -3, 6), (16, -5, 1), (5, 5, 5), (7, 1, 7), (4, 4, 4), (3, 3, 3), (2, 2, 2), (0, 0, 0)):
         print("| {:+}, {:+}, {:+} | {} | {} | {} |".format(*x, *chance(cfg, se, dict(zip(cfg["weak"], x)))))
-    good = dict(zip(cfg["weak"], (12, 3, 9)))
+    good = dict(zip(cfg["weak"], (13, 10, 11) if X.base(cfg) != "today" else (12, 3, 9)))        # 13, 10 and 11: the told form over B at the real mixed tables, without the thinking (SITS_ALONE.md, part 7)
     print("\n| It loses this much more than today's best to each of three strong strangers | Chance of a pass | The word costs this much at five weak ones of each kind | Chance of a pass |\n| ---: | ---: | ---: | ---: |")
     for x, y in ((0.0, 0.0), (0.1, 0.25), (0.2, 0.5), (0.3, 0.75), (0.4, 1.0), (0.5, 1.5), (0.6, 2.0), (0.8, 3.0), (1.6, 4.0)):
         print(f"| {x:.2f} | {chance(cfg, se, good, -x)[0]} | {y:.2f} | {chance(cfg, se, good, 0.0, -y)[0]} |")

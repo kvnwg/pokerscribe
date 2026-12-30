@@ -23,7 +23,7 @@ def program(name):
 
 
 X = program("told")
-K = X.K
+K, REAL_BASE = X.K, X.right_base
 FORMS = dict(x.split(None, 1) for x in open(os.path.join(ROOT, "docs/research/runs/council/alone/forms.txt"), encoding="utf-8").read().splitlines() if len(x.split(None, 1)) == 2 and not x.startswith("#"))
 WORDS = {"A": "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02",
          "B": "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02"}
@@ -44,7 +44,9 @@ def clean(monkeypatch, tmp_path_factory):
 @pytest.fixture
 def raw():
     """As before the choice, so that every test holds on the day after it too."""
-    out = {k: v for k, v in K.settings().items() if k not in ("who sits", "off the list", "off the list B")}
+    with open(os.path.join(AT, "settings.json"), encoding="utf-8") as f:
+        now = {**json.load(f), "base": "today"}
+    out = {k: v for k, v in X.chosen({**now, "words": now["words"] and None}).items() if k not in ("who sits", "off the list", "off the list B")}
     return {**out, "base": "today", "open": ["which of the two sit"], "words": None, "words B": None, "somebody who fakes weakness": None, X.WHO: {**out[X.WHO], "A": None, "B": None}}
 
 
@@ -566,8 +568,7 @@ HAD_B = {"A": {**HAD["A"], "over": {"B": LESS}}, "B": {**HAD["B"], "lead": LEAD,
 def our_best(tmp_path, words):
     """app/play/bots.py as it is, or as it will be once our best bot is another one."""
     said = open(os.path.join(ROOT, "app/play/bots.py"), encoding="utf-8").read()
-    now = re.search(r'^COUNCIL = "(.*)"$', said, re.M)[1]
-    (tmp_path / "bots.py").write_text(said.replace(now, now[:now.index("pays=")] + words), encoding="utf-8")
+    (tmp_path / "bots.py").write_text(f'{said}\nCOUNCIL = "{K.settings()["council"]}&{words}"\n', encoding="utf-8")
     return str(tmp_path / "bots.py")
 
 
@@ -637,6 +638,22 @@ def test_the_choice_refuses_a_base_that_isnt_our_best_bot(raw, on_b, tmp_path):
     for cfg_, had, why in ((no_page, HAD_B, "frozen page isn't there"), (other, HAD_B, "doesn't have its council's words"), (settings, moved, "isn't the braver exam's at formula"), (settings, failed, "no such bot that passed"), ({**raw, "base": "C"}, HAD_B, "only these are known: today, B")):
         with pytest.raises(SystemExit, match=why):
             X.choose(cfg_, ["A"], had, plays_b)
+
+
+def test_the_kits_base_is_our_best_bot():
+    """Whoever changes our best bot before this exam has begun has to change its base too."""
+    cfg = K.settings()
+    if cfg["open"]:
+        REAL_BASE(cfg, None, X.braver_exam())
+        assert cfg["base"] == "B"
+
+
+def test_the_noise_against_b_is_written_down_by_the_choice(raw, on_b):
+    settings, app = on_b
+    out = X.choose(with_typed(settings, C=NEW), ["C"], HAD_B, app)
+    assert out["noise"]["weak direct formula"] == 3.0
+    measured = {**out, "noise": {**out["noise"], "weak direct formula": 4.4}}        # and what measure writes stays
+    assert X.chosen(measured)["noise"]["weak direct formula"] == 4.4 and X.parts(X.chosen(measured))["formula-1"]["sessions"] == 334
 
 
 def test_the_bases_lead_is_the_braver_exams_own(raw):
