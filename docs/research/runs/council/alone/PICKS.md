@@ -133,3 +133,38 @@ easier to beat than the real one; what counts is that a bluffer takes 2.6 to 3.9
    less what the disguise costs; the chips stand beside it.
 
 At 06:12 UTC, before any hand of this plan was counted: the wild one, `storms:100`, takes the place of `stabs:100` in all three points, because it came out worst.
+
+### The answer: a strong disguise a hand, no gain in an evening
+
+**1. It repeats on fresh deals.** `storms:100` less `gives:6`, a hand with five open councils: `trap-all` +1.00 ± 0.22, `trap6` +1.32 ± 0.15 (first round +1.06 ± 0.23 and +1.34 ± 0.15). Found, by the rule.
+
+**2. What it is.** Strikes after `storms:100`, first deals, less five plain files:
+
+| | `trap-all` | `trap6` |
+| --- | ---: | ---: |
+| B | +1.74 ± 0.26 | +1.79 ± 0.15 |
+| B with `calls=agree` | +1.17 ± 0.24 | +1.16 ± 0.14 |
+| less B | -0.57 ± 0.11 | -0.63 ± 0.08 |
+| Today's council | not played | +0.41 ± 0.09 |
+| B less today's | | **+1.38 ± 0.15** |
+
+So the extra calls are about half of the hole (53% and 47% of what the wild one takes more than `gives:6`), as the checker guessed. After this disguise an open B gives four times as much a hand as an open
+council of today. What holds the cheat back is the price of a hand, not B's play.
+
+**3. In a live evening he gains nothing.** He bluffs for 60 hands and until the notes are sure, then strikes with `trap-all`; 16 evenings of 300 hands, less `trap-all` in every hand at plain files on the same cards,
+blinds a hand:
+
+| B, beside weak players | First 60 hands | A hand with an open council, later | The whole evening | Each of ours less our file |
+| --- | ---: | ---: | ---: | ---: |
+| One of ours, wild bluffer | -1.25 ± 0.63 | -0.06 ± 0.19 | **-0.29 ± 0.19** | +0.41 ± 0.26 |
+| One of ours, `gives:6` | -0.30 ± 0.28 | +0.28 ± 0.21 | +0.15 ± 0.17 | -0.08 ± 0.26 |
+| Two of ours, wild bluffer | -2.21 ± 0.67 | +0.30 ± 0.33 | **-0.33 ± 0.18** | +0.07 ± 0.11 |
+| Two of ours, `gives:6` | +0.10 ± 0.29 | +0.54 ± 0.34 | +0.22 ± 0.14 | -0.12 ± 0.10 |
+
+The disguise costs him 75 to 130 blinds before he may start, and beside weak players one or two open councils give him back far less than five do. While he strikes the notes also learn that he stopped.
+Our own bots don't lose to it that we can see: +0.41 ± 0.26 and +0.07 ± 0.11 a hand against the plain file in the same chairs.
+
+**What stays open.** The strike with five open councils is 2.6 to 3.9 times what the paper reckons with, so the paper's lines for B are too low for a cheat who can bluff for nothing, above all for two of ours beside
+strong strangers, where a hand costs 0.76 and not 4.75. All of this is the lab file. **Worth doing before anybody says "nobody takes more from B than from today's": one round of `strikes.sh` on the real file with
+`storms:100`** (the word is in `players/mod.rs`).
+

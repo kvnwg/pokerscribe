@@ -1,0 +1,3 @@
+. ./forms.sh; mkdir -p rm3 nopull
+./strike2 --file "$F" --council "salt=1&home=seat&pays=0.06&credit=900&agree=off&bluffs=off&sizes=agree" --settings trap6 --seed 1320719 --deals 200 --to nopull/storms100 --notes tod/storms100.txt --slots dis/storms100.slots --count 8 --threads 4 > nopull/log 2>&1; echo "$(date -u +%T) nopull" >> chain.log
+for k in amateur formula learned; do ./room2 --file "$F" --arms "$B,$B&opens=start" --table $k --tables 1316671 --seed 1320717 --first 48 --sessions 48 --hands 300 --price 60 --threads 4 --out rm3/$k.csv > rm3/$k.txt 2>&1; echo "$(date -u +%T) room $k" >> chain.log; done
