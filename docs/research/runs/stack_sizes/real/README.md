@@ -34,11 +34,11 @@ Everybody at the table has 50 blinds (machines 1, 3, 5 ...) or 200 (machines 2, 
 
 ## One command a machine
 
-It needs `five` (the small form is enough) and its 200 card groups, 4 cores, 15 GB of memory, 20 GB of free disk. NUMBER is 1 to 18, COMMIT the whole name of the commit that the manager gives.
+It needs `five` (the small form is enough) and its 200 card groups, 4 cores, 15 GB of memory, 20 GB of free disk. NUMBER is 1 to 18; the kit is the one of commit `bcbfd7418cdca2958172afab2dcc7c43befb1403`.
 
 ```text
 echo 1 > /proc/sys/vm/overcommit_memory      # the even machines only, as root: the tree at 200 blinds reserves more memory than it touches
-git fetch -q origin COMMIT && git checkout -q --detach COMMIT && COMMIT=COMMIT MACHINE=NUMBER/18 BRANCH=YOUR-OWN-BRANCH FIVE=/path/to/five.bps CARDS=/path/to/its/card-groups bash docs/research/runs/stack_sizes/real/free.sh
+C=bcbfd7418cdca2958172afab2dcc7c43befb1403; git fetch -q origin $C && git checkout -q --detach $C && COMMIT=$C MACHINE=NUMBER/18 BRANCH=YOUR-OWN-BRANCH FIVE=/path/to/five.bps CARDS=/path/to/its/card-groups bash docs/research/runs/stack_sizes/real/free.sh
 ```
 
 **How long:** about 3 to 4 hours on a machine with 50 blinds, 6 to 7 on one with 200, an estimate from the lab's runs with four threads. Of it the building takes a quarter of an hour, the two trainings one and a half to two hours; the thinking is the rest.

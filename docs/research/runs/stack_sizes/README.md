@@ -58,6 +58,11 @@ At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so
 
 **What this can't show.** `o50` and `o100` had the same practice. For the real file `five`, a lender from the lab is a far weaker player before the flop than `five` is at 100 blinds, so what the loan brings there must be counted on the real file, which isn't here.
 
+## What the real file must answer (`real/README.md`, ready since 04:12 UTC on 30 December)
+
+- **How large the price is for `five` at 50 and at 200 blinds can't be said without a file of its size that practised there.** What can be said on the free machines is a lower bound: what a small file of that depth, trained on the spot, still wins more than `five` in the same chair.
+- **What can be answered for $0:** whether `free` and a lab lender's play before the flop (`loan`), alone or together, help `five` with the thinking on, among strangers and at the weak tables, at both depths. The odd machines play 50 blinds, the even ones 200, by one command each.
+
 ## For those who prepare a training of `five`'s tree at 50 and at 200 blinds (`claude/braver-exam-1`)
 
 **What such a file closes, in the lab** (files alike in everything but the depth, everybody at that depth):
