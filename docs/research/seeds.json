@@ -1629,6 +1629,14 @@
       "use": "Two small parts of our next bot with the new council (docs/research/runs/small_parts/README.md), $0: the council's guess on the river, cards 1,321,061 to 1,321,065 (the five weak kinds), 066 to 068 (the three strangers), 069 to 071 (the whole bot at the three old kinds); unless=lost, cards 072 to 077 (our usual tables) and 078, 079 (he who raises to 60 on purpose); practice 091 to 096. The people are those of council-guess: tuning people 1,316,671, gut 1,317,350, folk's open 1,317,849.",
       "registered_in": "docs/research/runs/small_parts/README.md",
       "date": "2026-12-30"
+    },
+    {
+      "name": "shelf",
+      "milestone": "later",
+      "seeds": [1321221, 1321260],
+      "use": "Free books for the shelf (docs/research/runs/stack_sizes/SHELF_PLAN.md), $0: 1,321,221 the training of six-25, 222 of two-50, 223 to 230 held for further books, 231 the cards of the small look at two players, 232 to 250 held for the counts of these books. Practice: 251 the tries, 252 and 253 speeds, 254 and 255 the small look's trainings, 256 to 260 held",
+      "registered_in": "docs/research/runs/stack_sizes/SHELF_PLAN.md",
+      "date": "2026-12-30"
     }
   ]
 }
