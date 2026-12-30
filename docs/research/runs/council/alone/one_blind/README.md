@@ -48,6 +48,10 @@ Eight free machines, 304 evenings of 300 hands with the whole bot, its head incl
 
 How sure is that? Not very: the figure is 1.6 of its errors from what the plain file loses there, and the two tables below it, where four of the five are ours too, say less. But the rule was written before the hands were played, and it reads the middle. That the middle lies under what the plain file loses is the third time in a row for the head (-2.9 ± 1.1 in the lab and -1.4 ± 0.8 in the first step, both without the mend). What the head loses there has to be found and not averaged away.
 
+**Where it sits** (looked at after the answer, so a hint and no result). Among five of ours the plain file has 10 decisions an evening that differ because of the word, nearly all of them the questions themselves, and they cost it 0.26. The whole bot has 15. So the question isn't dearer with the head; the five more are what the head does afterwards, when it is raised after a question or thinks on the next street. On the turn it loses 0.68 ± 0.24 and the file 0.15 ± 0.07, on the river 0.59 ± 0.58 and 0.11 ± 0.03.
+
+**What comes next for it, if anybody wants it:** (1) the same tables with every such decision written down (`--detail 1`), to see whether it is the answer to a raise; that takes free machines, because it needs a hundred evenings of thinking. (2) A smaller purse (`purse=2` instead of 4) asks our own kind less often and so loses less, at some cost at the outside bot, where there is room: 9.1 won and 5 asked for. Neither has been tried, and either needs a new rule and fresh hands.
+
 ## The second step: the whole bot with its thinking (the plan, written before a hand of it was played)
 
 **The question.** The council and the plain file are measured. The bot that would really play is the whole one: its file, its council and its head. What does the word win for it at the outside bot, does it still lose about 2 among our own, and what does somebody win who knows of the word and folds on purpose?
