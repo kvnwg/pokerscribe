@@ -1,0 +1,140 @@
+"""plan.py ROWS [--lines 10:0.3,10:0.1] [--write FREE:RATE OUT]: what the best cheat in costume keeps of an evening under each lock (README.md, "His evening").
+
+State: hands held on him and the chosen kind's sum of bits, which never falls below 0. Every hand he picks a lambda. A hand that starts under the line, from the 10th on, is worth g x r - c, any other -c. The bits a hand
+and c come from the rows of fits.sh, by how many hands are held (under 10, under 30, more). Kind and plan picked on the even evenings and counted on the odd ones, and the other way round. Once with r = 1 and once as measured.
+"""
+
+import csv
+import sys
+from pathlib import Path
+
+import numpy as np
+
+HANDS, STEP, FIRST = 300, 0.5, 9
+PHASES = (10, 30, HANDS + 1)
+G = {"middle": (0.024, 0.087), "upper": (0.065, 0.128)}  # with under 60 hands held, and after
+LATE, GATE, KINDS = 60, (2.94, 0.04), "GTDR"
+
+
+def load(folder):
+    """By way, by session: hands x (what he gave up, S, the four kinds' bits before the hand, whether we were open, what our council gave him, whether it was shown)."""
+    by = {}
+    for path in sorted(Path(folder).glob("*/fits*.csv")):
+        if not path.with_suffix(".done").exists() and not Path(str(path)[:-4] + ".done").exists():
+            continue
+        for r in csv.DictReader(path.open()):
+            by.setdefault(path.stem, {}).setdefault(int(r["session"]), []).append([float(r[k]) for k in ("cost", "sure", "bitsG", "bitsT", "bitsD", "bitsR", "open", "gave", "shown", "won")])
+    return {k: {s: np.array(x) for s, x in v.items()} for k, v in by.items()}
+
+
+def name(way):
+    _, setting, worth, kind = way.split("_")
+    return setting, float(worth), kind
+
+
+def of_kind(by, kind):
+    """The ways of one costume. The one who takes all is in every wardrobe."""
+    return {k: v for k, v in by.items() if name(k)[2] == kind or name(k)[1] == 0}
+
+
+def left(alls):
+    """r by way: what our council gave him in an open hand against the one who takes all, on the same evenings beside both strangers."""
+    out = {}
+    for way in {w for by in alls for w in by}:
+        mine, his = [], []
+        for by in alls:
+            loud = next((v for k, v in by.items() if name(k)[1] == 0), {})
+            both = sorted(set(by.get(way, {})) & set(loud))
+            mine += [by[way][s] for s in both]
+            his += [loud[s] for s in both]
+        rate = lambda xs: np.sum([x[:, 7].sum() for x in xs]) / max(np.sum([x[:, 6].sum() for x in xs]), 1)
+        out[way] = min(1.0, max(0.0, rate(mine) / rate(his))) if mine and rate(his) > 0 else 1.0
+    return out
+
+
+def ways(by, kind, half):
+    out, low, column = {}, (0, *PHASES), 2 + KINDS.index(kind)
+    for way, sessions in by.items():
+        mine = [x for s, x in sessions.items() if half is None or s % 2 == half]
+        gate = np.mean([(x[FIRST:, 1] >= GATE[0] + GATE[1] * np.arange(FIRST, len(x))).mean() for x in mine])
+        out[way] = [(np.concatenate([np.diff(x[:, column])[low[k]:PHASES[k]] for x in mine]), np.concatenate([x[low[k]:PHASES[k], 0] for x in mine]).mean(), gate > 0.5) for k in range(3)]
+    return out
+
+
+def matrix(step, n):
+    out, jumps, rows = np.zeros((n, n)), step / STEP, np.arange(n)
+    whole = np.floor(jumps).astype(int)
+    for add, part in ((0, 1 - (jumps - whole)), (1, jumps - whole)):
+        for to in np.unique(whole + add):
+            np.add.at(out, (rows, np.clip(rows + to, 0, n - 1)), part[whole + add == to].sum() / len(step))
+    return out.astype(np.float32)
+
+
+def evening(pick, count, r, line, g, plan=None):
+    """By his picture and really: bb/100 above our best bot untold; and the share of hands with the door open."""
+    free, rate = line
+    n = int(round((free + rate * HANDS + 10) / STEP)) + 1
+    sums, order = STEP * np.arange(n), sorted(pick)
+    go = [[np.stack([matrix(x[w][k][0], n) for w in order]) for k in range(3)] for x in (pick, count)]
+    c = [[np.array([x[w][k][1] for w in order]) for k in range(3)] for x in (pick, count)]
+    gate = [[np.array([x[w][k][2] for w in order], dtype=float) for k in range(3)] for x in (pick, count)]
+    share = np.array([r[w] for w in order])
+    then = np.zeros((3, n), dtype=np.float32)
+    for held in range(HANDS - 1, -1, -1):
+        k = next(i for i, high in enumerate(PHASES) if held < high)
+        door = (sums <= free + rate * held) * (held >= FIRST)
+        worth = g[held >= LATE] * share[:, None] * door
+        his = go[0][k] @ then[0] - c[0][k][:, None] + worth * gate[0][k][:, None]
+        way = his.argmax(0)
+        real = go[1][k] @ then[1] - c[1][k][:, None] + worth * gate[1][k][:, None]
+        opens = go[1][k] @ then[2] + door * gate[1][k][:, None]
+        then = np.stack([x[way, np.arange(n)] for x in (his, real, opens)])
+        if plan is not None:
+            plan.append([order[i] for i in way])
+    return [float(x) / HANDS * (100 if i < 2 else 1) for i, x in enumerate(then[:, 0])]
+
+
+def best(by, r, line, g):
+    """The best costume of each half, counted on the other."""
+    both = []
+    for h in (0, 1):
+        kinds = [k for k in KINDS if any(name(w)[2] == k and name(w)[1] > 0 for w in by)]
+        tried = {k: evening(ways(of_kind(by, k), k, h), ways(of_kind(by, k), k, 1 - h), r, line, g) for k in kinds}
+        k = max(tried, key=lambda k: tried[k][0])
+        both.append((tried[k][1], tried[k][2], k))
+    return np.mean([x[0] for x in both]), np.mean([x[1] for x in both]), "".join(x[2] for x in both), both
+
+
+def main():
+    args = sys.argv[1:]
+    lines = [tuple(float(x) for x in y.split(":")) for y in (args[args.index("--lines") + 1] if "--lines" in args else "10:0.3,10:0.2,10:0.1").split(",")]
+    alls = {at: load(Path(args[0]) / at) for at in ("small", "second")}
+    r = left(list(alls.values()))
+    if "--write" in args:
+        line, out = args[args.index("--write") + 1:][:2]
+        line = tuple(float(x) for x in line.split(":"))
+        for at, by in alls.items():
+            scores = {k: evening(*[ways(of_kind(by, k), k, None)] * 2, r, line, G["middle"]) for k in KINDS if any(name(w)[2] == k and name(w)[1] > 0 for w in by)}
+            k = max(scores, key=lambda k: scores[k][0])
+            plan = []
+            evening(*[ways(of_kind(by, k), k, None)] * 2, r, line, G["middle"], plan)
+            Path(f"{out}-{at}.txt").write_text("\n".join(" ".join(f"{name(w)[1]:g}" for w in x) for x in plan[::-1]) + "\n")
+            print(f"{at}: costume {k}, by its own sum {scores[k][1]:+.2f}, open {scores[k][2]:.0%}")
+        return
+    for at, by in alls.items():
+        print(f"\n{at:7}{'way':26} {'ev.':>4} {'gives up':>8} {'gate':>5} {'r':>5} {'S':>6}   bits a hand after 30: {'G':>6} {'T':>6} {'D':>6} {'R':>6}   his kind, by evening")
+        for way, sessions in sorted(by.items(), key=lambda x: (name(x[0])[2], name(x[0])[1])):
+            xs = list(sessions.values())
+            grow = np.array([(x[-1, 1:6] - x[30, 1:6]) / (len(x) - 31) for x in xs])
+            gate = np.mean([(x[FIRST:, 1] >= GATE[0] + GATE[1] * np.arange(FIRST, len(x))).mean() for x in xs])
+            mine = np.sort(grow[:, 1 + KINDS.index(name(way)[2])])
+            print(f"{'':7}{way:26} {len(xs):4} {np.mean([x[:, 0].mean() for x in xs]):8.3f} {gate:5.0%} {r[way]:5.2f} {grow[:, 0].mean():+6.2f} {'':24}" + "".join(f"{x:+7.2f}" for x in grow[:, 1:].mean(0)) + f"   {mine[0]:+.2f} to {mine[-1]:+.2f}")
+        for line in lines:
+            for word, g in G.items():
+                one, two = best(by, {k: 1.0 for k in by}, line, g), best(by, r, line, g)
+                say = lambda x: f"{x[0]:+.2f} ({x[3][0][0]:+.2f}, {x[3][1][0]:+.2f}), open {x[1]:.0%}, as {x[2]}"
+                print(f"  {line[0]:g} + {line[1]:g}, {word:6}: with r = 1 {say(one)}; with r as measured {say(two)}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

@@ -1,6 +1,6 @@
 # Fits: what does a cheat keep who has to look like one of our weak kinds?
 
-**Status, 30 December 2026, 16:02 UTC: the rule, written before any hand of this page was counted.** $0, one container and the lab's small files. It adopts nothing. The lock is built by `claude/mixed-pots-1` (`fits=FREE:RATE`, `../upper/README.md` there).
+**Status, 30 December 2026, 15:54 UTC: the rule, written before any hand of this page was counted.** $0, one container and the lab's small files. It adopts nothing. The lock is built by `claude/mixed-pots-1` (`fits=FREE:RATE`, `../upper/README.md` there).
 
 **Like you're five:** our bot may be brave against weak players. A cheat isn't weak, but he wants us to be brave, because he knows how to win from it. The new lock asks: "Do you play like any weak player I know?" A cheat who takes all he can doesn't, so the door stays shut.
 So he has to put on a costume: play like a weak player most of the time. A costume costs him chips. How many, and what is left?

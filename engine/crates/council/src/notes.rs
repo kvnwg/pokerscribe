@@ -296,6 +296,11 @@ impl Notes {
         }
     }
 
+    /// By kind, the bits that the player's moves and shown hands have cost it above what it expected, if a trial keeps them ([`crate::surprise`]).
+    pub fn bits(&self) -> Option<Vec<f64>> {
+        self.surprises.as_ref().map(|x| x.0.iter().map(|x| x.moves.bits + x.hands.bits).collect())
+    }
+
     /// The hand is over at `s`: how likely each stranger's file was to act as `seat` did in it, counted as our own file is. `by`: a reading of the hand by each.
     pub(crate) fn add_strangers(&mut self, by: &[Reading], s: &State, us: usize, seat: usize, up: bool) {
         let hand = up.then(|| Starts::get().at(s.hole_cards(seat)));

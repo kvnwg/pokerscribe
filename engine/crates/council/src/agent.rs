@@ -638,6 +638,19 @@ impl Council {
         order.into_iter().map(|i| (i, weights[i])).collect()
     }
 
+    /// How many bits a kind loses on what `seat` does in the hand that `reading` has followed to `s`, above what it expected, as the notes would count it (`log=on`): for whoever wants
+    /// to look like that kind. `up`: his cards are turned up.
+    #[allow(clippy::too_many_arguments)]
+    pub fn bits_of(&self, kind: usize, notes: Option<&Notes>, reading: &Reading, s: &State, us: usize, seat: usize, up: bool) -> f64 {
+        let count = self.options.fixed.as_ref().map_or(ASKED, |x| x.asked);
+        let shown = up.then(|| crate::cards::Starts::get().at(s.hole_cards(seat)));
+        let dead = crate::cards::mask(&s.hole_cards(us)) | crate::cards::mask(s.board());
+        let mut sum = crate::surprise::Surprise::default();
+        let asked = self.asked_by(kind, notes, count);
+        sum.add(asked.iter().map(|&(i, weight)| (&self.library[kind][i], weight)), &reading.boards, &reading.seen[seat], dead, shown);
+        sum.moves.bits + sum.hands.bits
+    }
+
     /// The models a fixed council asks about each player: those that fit the notes best, by the fixed
     /// order where the notes don't say.
     fn asked_of_all(&self, fixed: &Fixed, s: &State, known: &Known<'_>) -> Vec<[Vec<Candidate<'_>>; SEATS]> {
