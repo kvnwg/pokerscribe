@@ -24,3 +24,15 @@
 2026-12-30T11:52:03Z DONE AND PUSHED
 2026-12-30T11:53:43Z machine 1/9, counted: started from 64b73ccd6ba8f15b965ea739231c31d62cc98775
 2026-12-30T11:53:54Z files here: five patch second small big out; cards: k200 k10 k200-second buckets-200
+2026-12-30T11:53:59Z plays counted-strong-out.schoolA+schoolB+schoolD+schoolE+schoolF.csv
+2026-12-30T11:56:34Z counted-strong-out.schoolA+schoolB+schoolD+schoolE+schoolF.csv is there
+2026-12-30T11:56:42Z waits for 40 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:06:34Z waits for 30 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:07:08Z waits for 20 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:07:40Z waits for 15 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:08:15Z waits for 10 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:08:47Z waits for 5 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:09:20Z plays counted-learned.schoolA+schoolB+schoolD+schoolE+schoolF.csv
+2026-12-30T12:12:01Z counted-learned.schoolA+schoolB+schoolD+schoolE+schoolF.csv is there
+2026-12-30T12:12:09Z the evenings are whole
+2026-12-30T12:12:09Z it is over
