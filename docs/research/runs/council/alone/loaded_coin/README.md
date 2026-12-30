@@ -1,7 +1,7 @@
 # The loaded coin: where our file itself mixes two moves, the helper picks the one that weak players answer worst
 
-**Status, 30 December 2026: built, the plan and the rule are fixed, no counted hand has been played yet.** The manager's order of 11:52 UTC, from the owner's brainstorm (two helpers proposed
-it, each by itself). $0, free machines. Cards and practice from 1,321,301 to 1,321,340. Nothing here adopts a bot.
+**Status, 30 December 2026, 13:50 UTC: built, tried, the plan and the rule are fixed, and no counted hand has been played yet. The kit waits for six free machines** (["How to start it"](#how-to-start-it)). The
+manager's order of 11:52 UTC, from the owner's brainstorm (two helpers proposed it, each by itself). $0, free machines. Cards and practice from 1,321,301 to 1,321,340. Nothing here adopts a bot.
 
 **Like you're five.** Sometimes our book says: here it doesn't matter, throw a coin. Heads you bet, tails you wait. Against strong players both are worth the same. Against weak ones they aren't:
 one of them hates bets, the other never lets go. So we let our helper look at who sits there and turn the coin to the side that hurts them most. It may only pick a side that the book itself would
@@ -58,6 +58,9 @@ neither changes a hand that is played:
 
 In the practice both together made a session's figure at a strong table half as uneven, on the same hands: 25 and 13 bb/100 before, 13 and 7 now.
 
+**What I had seen when the rule was written down:** practice only, on cards that never count: 72 sessions at five strong ones, where the coin won 5.2 ± 0.9, and about 40 at weak and mixed tables. The two
+lines of the rule, +1.5 and 0.2, are the manager's and older than that. The sizes were chosen by the error and the time alone.
+
 **Is the sharper ruler straight?** 72 practice sessions at five strong ones (`small` and the outside bot, cards 1,321,339): the cards that lay there say 1.2 ± 1.3 more than the 200 deals. So no
 sign that it is bent, and if it were, then against the coin.
 
@@ -95,6 +98,14 @@ One line for each machine, in a clone of this repository, on a machine that has 
 ```
 COMMIT=<the whole commit> MACHINE=bot:1/2 BRANCH=<the machine's own branch> bash docs/research/runs/council/alone/loaded_coin/coin.sh
 ```
+
+**The six machines, commit `c865442613cc689dc6f015c2736e8eb9a56ede9a`:**
+
+| Machine | `MACHINE=` | Needs, beside `five` with its mend and its cards |
+| --- | --- | --- |
+| 1, 2 | `bot:1/2`, `bot:2/2` | the outside bot's small file and its cards |
+| 3, 4 | `second:1/2`, `second:2/2` | the stranger `second` and its cards |
+| 5, 6 | `small:1/2`, `small:2/2` | the stranger `small` and its cards |
 
 `MACHINE`: `small`, `second` or `bot`, then which of how many machines of that group. Every group needs all of its machines. The same line goes on after a stop; `coin.sh look` says what it does. The rows are
 pushed unread every 15 minutes. `coin.py whole FOLDER` says what is missing and shows no figure. A session takes about 15 seconds on a whole machine: six machines (two of each group) need about an hour
