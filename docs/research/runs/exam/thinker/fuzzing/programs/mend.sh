@@ -5,6 +5,7 @@
 #   SEED=1321731 COUNT=100 OUT=... bash mend.sh cost WORD TABLE                     what the whole best bot wins more with WORD than without, one alone at TABLE
 # WORD: today, a, b, c, ac, bc. TABLE: formula, amateur, learned, folk, gut, mixed, second, small, bot.
 # FILE, MEND, CARDS, BIN as in play.sh (forks with the new words); SECOND, SMALL, BOT and their cards SECOND_CARDS, SMALL_CARDS, BOT_CARDS where the table wants them.
+# MANY=1000/2000: the whole bot thinks with three or more in as well (../../../../three_in/INSIDE.md); its rows go to a folder of their own.
 # HANDS: 500 for habits, 300 for the cost. FIRST: the first table number. A piece that is there isn't played again.
 set -uo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
@@ -24,7 +25,7 @@ reads() {
 file() { echo "patched:blueprint:$FILE?tables=$CARDS&read=never-all-in+near-all-in+$1&map=1|$MEND?from=1.6"; }
 whole() {
   local council="council:$FILE?tables=$CARDS&read=never-all-in+near-all-in+$1&map=1&patch=$MEND?from=1.6&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02"
-  echo "both:$council|over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@$(file "$1")"
+  echo "both:$council|over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01${MANY:+&many=$MANY}@$(file "$1")"
 }
 stranger() { echo "blueprint:$1?tables=$2&read=never-all-in+near-all-in&map=1"; }
 new=$(reads "$word") || exit 1
@@ -48,7 +49,7 @@ case $what in
       arms="$arms,free:trick:$rule:$(file $old)" names="$names,\"$n\""
     done
     table="strong:$(file $new)"; [ $what = hole ] || table="bot:$(whole $new)"
-    play "$what-$word" "$(printf '{"against": "%s-%s", "seed": %s, "hands": %s, "habits": [%s]}' $what $word $SEED $HANDS "${names#,}")" --arms "${arms#,}" --table "$table" --pairs "${PAIRS:-100}" --ways own,all;;
+    play "$what-$word" "$(printf '{"against": "%s-%s", "many": "%s", "seed": %s, "hands": %s, "habits": [%s]}' $what $word "${MANY:-}" $SEED $HANDS "${names#,}")" --arms "${arms#,}" --table "$table" --pairs "${PAIRS:-100}" --ways own,all;;
   cost)
     HANDS=${HANDS:-300} t=${1:?a table}; from=() ways=own pairs=50
     case $t in
@@ -62,6 +63,6 @@ case $what in
       bot) table="strong:plcp:${BOT:?}?tables=${BOT_CARDS:?}" ways=own,all pairs=100 from=(--whole-from 20);;
       *) echo "TABLE: formula, amateur, learned, folk, gut, mixed, second, small or bot" >&2; exit 1;;
     esac
-    play "cost-$word-$t" "$(printf '{"cost": "%s", "table": "%s", "seed": %s, "hands": %s}' $word $t $SEED $HANDS)" --arms "more:$(whole $new) than $(whole $old)" --table "$table" "${from[@]}" --ways $ways --pairs "${PAIRS:-$pairs}";;
+    play "cost-$word-$t" "$(printf '{"cost": "%s", "table": "%s", "many": "%s", "seed": %s, "hands": %s}' $word $t "${MANY:-}" $SEED $HANDS)" --arms "more:$(whole $new) than $(whole $old)" --table "$table" "${from[@]}" --ways $ways --pairs "${PAIRS:-$pairs}";;
   *) echo "hole, whole or cost" >&2; exit 1;;
 esac
