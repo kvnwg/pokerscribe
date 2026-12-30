@@ -13800,7 +13800,6 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **At strong tables every rise holds the exam's -0.75, the flat gate doesn't.** Its loss less today's (-0.60 ± 0.48) isn't shown in the lab; the real file shows it (-1.7 ± 0.6).
 - **At mixed tables a rise has a price,** shown with three weak ones, and steeper is worse. `rise=0.02`, taken for the exam, is level with today's bot there.
 - **On paper a straight rise is as good a line as any** (by the root of the hands, from a lower start, by hands played). No new word is proposed.
-
 ## 30 December 2026: trying to break the new trust rule ($0)
 
 **Page:** `docs/research/runs/council/alone/BREAK_IT.md`. The lab file, a cheat who reads the councils' notes, seeds 1,320,705 to 714.
@@ -13818,7 +13817,6 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **At 200 blinds** without the thinking: 5.72 ± 0.91 behind among strangers, 4.85 ± 0.95 ahead at weak tables. With the thinking it is still being counted.
 - **A fault, mended:** with 200 blinds a raise to 60 is an all-in for our file. When it was called, the file thought that the hand was over and answered "check or call" for every hand, and `known=0.01` took that for the only moves that aren't rare. So the bot called any bet with any hand. Now a file that can't follow the hand forbids the thinking nothing, as soon as anybody sat down with other stacks than it was trained at. Regression test: `where_the_file_is_lost_the_searchers_own_moves_stay`.
 - **At exactly 100 blinds not one move changes** (3,000 hands by both builds), so our best bot and the running exam are untouched. The same fault exists there after a fourth raise to 60 that is called. `unless=lost` mends it, is off, and waits for the next version.
-
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
