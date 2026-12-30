@@ -440,7 +440,7 @@ def only(cfg, got, which):
     for name, (heads, rows) in got.items():
         who = names_of(cfg, parts(cfg, K.small())[name])
         i = [k for k, x in enumerate(who) if x.endswith(" B") == (which == "B") or not (x.endswith(" B") or x + " B" in who)]
-        out[name] = ([{**h, "settings": mine if h["settings"] == stamp else h["settings"]} for h in heads], {n: {**r, "arms": [r["arms"][k] for k in i], "each": [r["each"][k] for k in i]} for n, r in rows.items()})
+        out[name] = ([{**h, "settings": mine if h["settings"] == stamp else h["settings"]} for h in heads], {n: {**r, "arms": [r["arms"][k] for k in i], "each": [r["each"][k] for k in i if r["each"]]} for n, r in rows.items()})
     return one, out
 
 

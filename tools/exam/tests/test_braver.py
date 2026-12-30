@@ -64,7 +64,7 @@ def rows(cfg, better, spread=0.3, beside=None):
             by = {"more B": {**arm(y + noise[k]), "forks": 6}, "both B": arm(y + noise[k] + 7), "more": arm(lead), "thinker": arm(lead), "same": zero, "both": arm(lead + 7), "rival": arm(7.0), "council": arm(3.0)}
             if part["kind"] == "direct":
                 by["rival"] = arm(3.0 + lead + {**usual, **better}["two counts"])
-            out[k] = {"number": k, "hands": part["hands"], "seconds": 1.0, "file": 0.0, "arms": [json.loads(json.dumps(by[b])) for b in K.names_of(cfg, part)], "each": [[] for _ in K.names_of(cfg, part)]}
+            out[k] = {"number": k, "hands": part["hands"], "seconds": 1.0, "file": 0.0, "arms": [json.loads(json.dumps(by[b])) for b in K.names_of(cfg, part)], "each": []}       # the exam's rows leave the single hands out (--each no)
         got[name] = (head, out)
     return cfg, got
 
