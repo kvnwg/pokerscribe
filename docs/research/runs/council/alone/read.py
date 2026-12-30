@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
-"""The new trust rule at weak and strong tables: python3 read.py weak | strong | surer      (from this folder; README.md)
+"""The new trust rule at weak and strong tables (from this folder; README.md):
 
-The forms and their names are those of forms.txt; the free machines' rows lie in rows/lines/ and rows/strong*/. Every figure is bb/100 with one standard error over sessions, each changed move priced by 60 play-outs against the players at the table.
-`weak` pairs with the rows of the first rented job (../bold/rented/rows.tar.xz), which were played on the same cards."""
+    python3 read.py weak | strong | surer
+    python3 read.py keeps KIND,KIND BASE FORM...     the lead of BASE and each FORM over today's council on the evenings that all of them have, and how much of BASE's lead each keeps
+
+The forms and their names are those of forms.txt; the free machines' rows lie in rows/ or packed in rows.tar.xz. Every figure is bb/100 with one standard error over sessions, each changed move priced by
+itself, unless it says "chips". `weak` and `keeps` pair with the rows of the first rented job (../bold/rented/rows.tar.xz), which were played on the same cards."""
 import csv
+import fnmatch
 import glob
 import io
 import os
+import random
 import statistics as st
 import sys
 import tarfile
@@ -31,9 +36,15 @@ def take(rows, text, name):
 
 
 def rows(*folders):
-    out = {}
+    """The rows of these folders of rows/. A free machine may push a round again with more forms: every file is read, and `take` holds the figures against each other."""
+    out, here, packed = {}, os.path.join(HERE, 'rows'), os.path.join(HERE, 'rows.tar.xz')
+    if os.path.exists(packed):
+        with tarfile.open(packed) as tar:
+            for m in sorted(tar, key=lambda m: m.name):
+                if m.name.endswith('.csv') and any(fnmatch.fnmatch(os.path.dirname(m.name), 'rows/' + x) for x in folders):
+                    take(out, io.TextIOWrapper(tar.extractfile(m)), os.path.basename(m.name))
     for folder in folders:
-        for path in sorted(glob.glob(os.path.join(HERE, 'rows', folder, '*.csv'))):
+        for path in sorted(glob.glob(os.path.join(here, folder, '*.csv'))):
             with open(path) as f:
                 take(out, f, os.path.basename(path))
     return out
@@ -69,15 +80,44 @@ def less(a, b=None, what=1):
     return lambda at: None if a not in at or (b and b not in at) else at[a][what] - (at[b][what] if b else 0)
 
 
+def everything(kinds):
+    """The rows of these kinds, the weak ones with the rented job's beside them."""
+    data = {}
+    if any(k in STRONG for k in kinds):
+        data.update(rows('strong*', 'surer'))
+    if any(k in WEAK for k in kinds):
+        weak = rows('weak', 'surer', 'lines/*')
+        for key, at in rented().items():
+            assert key not in weak or abs(at['plain'][0] - weak[key]['plain'][0]) < 1e-3, ('other cards', key)
+            if key in weak:
+                weak[key] = {**at, **weak[key]}
+        data.update(weak)
+    return {k: v for k, v in data.items() if k[0] in kinds}
+
+
+def keeps(kinds, base, *names):
+    """On the evenings that today's, `base` and all of `names` have: each one's lead over today's, and its part of base's lead. The errors of the last two columns: 400 times other evenings drawn."""
+    kinds, forms, every = kinds.split(','), [base, *names], {**OLD, **FORMS}
+    at = {k: [x for (kind, _), x in sorted(everything(kinds).items()) if kind == k and all(every[n] in x for n in ['today', *forms])] for k in kinds}
+    print('evenings:', {k: len(x) for k, x in at.items()})
+    if any(len(x) < 8 for x in at.values()):
+        return print('too few')
+    rng = random.Random(1)
+    draws = [{k: [rng.randrange(len(x)) for _ in x] for k, x in at.items()} for _ in range(400)]
+    for text, what in (('priced', 1), ('chips', 0)):
+        lead = {n: {k: [y[every[n]][what] - y[every['today']][what] for y in x] for k, x in at.items()} for n in forms}
+        whole = {n: st.mean(st.mean(x) for x in lead[n].values()) for n in forms}
+        drawn = {n: [st.mean(st.mean(lead[n][k][j] for j in d[k]) for k in kinds) for d in draws] for n in forms}
+        print(f"less today's council, {text}")
+        for n in forms:
+            part = [100 * a / b for a, b in zip(drawn[n], drawn[base])]
+            print(f'{n:24}' + ' '.join(f'{k} {m:+6.1f} ± {e:4.1f} |' for k, (m, e) in ((k, mean(x)) for k, x in lead[n].items()))
+                  + f' together {whole[n]:+6.1f} ± {st.stdev(drawn[n]):4.1f} | keeps {100 * whole[n] / whole[base]:.0f} ± {st.stdev(part):.0f} of 100')
+
+
 def main(which):
     kinds = STRONG if which != 'weak' else WEAK
-    data = rows('strong*', 'surer') if which != 'weak' else rows('weak', 'surer', 'lines/*')
-    data = {k: v for k, v in data.items() if k[0] in kinds}
-    if which == 'weak':
-        for key, at in rented().items():
-            if key in data:
-                assert abs(at['plain'][0] - data[key]['plain'][0]) < 1e-3, ('other cards', key)
-                data[key] = {**at, **data[key]}
+    data = everything(kinds)
     print('sessions:', {k: sum(1 for x in data if x[0] == k) for k in kinds})
     every = {**OLD, **FORMS}
     print('over the plain file, priced')
@@ -93,4 +133,4 @@ def main(which):
 
 
 if __name__ == '__main__':
-    main(sys.argv[1])
+    keeps(*sys.argv[2:]) if sys.argv[1] == 'keeps' else main(sys.argv[1])
