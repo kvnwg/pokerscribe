@@ -8,6 +8,7 @@
     python3 paper.py after ROWS LOGS        after the fact: each kind of move by the average, only where all agree, or never
     python3 paper.py bounds ROWS LOGS       what stood in the way: what a lower price can bring at all, and prices without an error
     python3 paper.py played ROWS LOGS       the paper beside today's best form really played
+    python3 paper.py struck ROWS            ALONE.md: the best forms, struck by cheats who know them
     python3 paper.py alone ROWS LOGS        ALONE.md: no account at all; the forms that nothing else beats on both sides, and what is left if a table or a strike is left out
 
 ROWS: the folder W of `run.sh`. LOGS: the packed logs of the judge (`../judge/`), TABLE-average-0.npz and TABLE-agree-0.npz. One standard error after the ±.
@@ -160,6 +161,31 @@ class Weak:
             share += [sure.sum(), (sure & (level > 0)).sum(), (sure & (level == 2)).sum()]
         return levels, share
 
+    def counted_anew(self, way, price, credit=60.0):
+        """bb/100 by session with `pays=PRICE&credit=60&copies=2&counts=now`: a hand costs the price times the square of the councils that may share, and what was
+        used before is counted anew at every look."""
+        out = []
+        for k, (p, worth) in enumerate(zip(self.parts, way)):
+            if (k, price, credit) not in self.known:
+                paid, used, opened = np.full((p["sessions"], 5), credit), np.zeros((p["sessions"], 5)), np.zeros(len(p["session"]), bool)
+                order = np.argsort(p["hand"], kind="stable")
+                ends = np.searchsorted(p["hand"][order], np.arange(p["hands"] + 1))
+                for hand in range(p["hands"]):
+                    sure = p["many"][:, hand] > 0
+                    times = np.where(sure, p["many"][:, hand], 5) ** 2
+                    covers = paid - times * used >= price * times
+                    here = order[ends[hand]:ends[hand + 1]]
+                    its, live = p["session"][here], p["live"][here]
+                    opened[here] = (covers[its] | ~live).all(1)
+                    found = np.zeros_like(sure)
+                    np.logical_or.at(found, its, live & opened[here][:, None])
+                    used += np.where((sure | found) & covers, price, 0.0)
+                    gave = p["gave"][:, hand]
+                    paid = np.where(gave >= 0, paid + gave, np.maximum(paid + gave, np.minimum(paid, times * used)))
+                self.known[k, price, credit] = opened
+            out.append(np.bincount(p["session"], np.where(self.known[k, price, credit], worth, 0.0), p["sessions"]) * 100 / p["hands"])
+        return np.concatenate(out)
+
     def wins(self, ways, prices):
         """bb/100 by session: `ways` are what the usual way and the braver one win at each decision, by part. No prices: every hand is open to the braver one."""
         out = []
@@ -187,14 +213,15 @@ FRAMES = {
 class Strike:
     """One cheat after one way of acting weak: what the forms' moves bring, by deal."""
 
-    def __init__(self, who, notes, rows):
+    def __init__(self, who, notes, rows, at="strikes"):
+        """`at`: the folder of the councils' side; the plain files' is always in strikes/."""
         self.who, self.notes, rows = who, notes, Path(rows)
         slots = [tuple(map(int, x.split())) for x in open(rows / "notes" / f"{notes}.slots", encoding="utf-8")]
         told = P.councils(rows / "notes" / f"{notes}.odds")
         self.parts, self.rest, self.won, self.plain, self.share, self.slots = [], [], [], [], [], []
         for slot, session, hands in slots:
-            path = rows / "strikes" / f"{notes}_{who}_{slot}.csv"
-            if not path.exists():
+            path = rows / at / f"{notes}_{who}_{slot}.csv"
+            if not path.exists() or not (rows / "strikes" / f"plain_{who}_{slot}.csv").exists():
                 continue
             plain = P.deals(rows / "strikes" / f"plain_{who}_{slot}.csv")
             by = {k: np.zeros(DEALS) for k in ("equity", "moves", "told", "own")}
@@ -202,7 +229,7 @@ class Strike:
                 for r in csv.DictReader(f):
                     for k in by:
                         by[k][int(r["deal"]) - slot * DEALS] += float(r[k]) / SEATS
-            packed = rows / "strikes" / f"{notes}_{who}_{slot}.npz"
+            packed = rows / at / f"{notes}_{who}_{slot}.npz"
             if not packed.exists():
                 np.savez_compressed(packed, **J.pack(J.LETTERS, path.with_suffix(".log")))
             log = J.Log(str(packed))
@@ -441,7 +468,7 @@ def edge(wins, takes):
 
 def alone(rows, logs):
     """No accounts: a form gets all that its moves win, and the worst strike takes all that they give. Take: a fifth of the bill at five open councils."""
-    strikes, weak = [s for s in strikes_of(rows, STRIKES + MORE) if len(s.slots) == SLOTS], [Weak(t, logs, rows) for t in TABLES]
+    strikes, weak = strikes_of(rows, STRIKES + [x for x in MORE if all((Path(rows) / "strikes" / f"{y}_{x[0]}_{k}.csv").exists() for y in (x[1], "plain") for k in range(SLOTS))]), [Weak(t, logs, rows) for t in TABLES]
     forms = list(dict.fromkeys([*(tuple(f) for _, f in KNOWN), *itertools.product("ac-", repeat=6), *FORMS]))
     less, many, exam = behind(strikes), range(len(TABLES)), [TABLES.index(t) for t in ("formula", "amateur", "learned")]
     wins, bills = {}, {}
@@ -471,6 +498,10 @@ def alone(rows, logs):
     for label, f in KNOWN:
         line(f"{f} {label}", tuple(f))
     on = edge(W.mean(1), B.max(1))
+    print("\nwith the new accounts (pays=PRICE&credit=60&copies=2&counts=now), by price; the last one: every hand open")
+    for label, f in KNOWN + [(short(forms[k]), forms[k]) for k in on[::-1] if tuple(forms[k]) not in {tuple(f) for _, f in KNOWN} and W[k].mean() > W[forms.index(tuple("cccccc"))].mean()]:
+        ways = [w.worth(tuple(f)) for w in weak]
+        print(f"{''.join(f) if len(f) == 6 else ''} {label:40} " + "  ".join("%.2f %+5.1f" % (p, np.mean([w.counted_anew(x, p).mean() for w, x in zip(weak, ways)])) for p in (0.06, 0.1, 0.19, 0.3)) + f"  {W[forms.index(tuple(f))].mean():+5.1f}")
     print(f"\nthe edge: {len(on)} forms")
     for k in on:
         line(short(forms[k]), forms[k])
@@ -495,13 +526,34 @@ def alone(rows, logs):
         print(f"{part:.0%} ({part * top:4.1f}): {short(forms[best])} {W[best].mean():+.1f} ({W[best].mean() / full:.0%}); without the table {gain:+.1f} ± {err:.1f} ({gain / full:.0%}) [{' '.join(sorted({short(forms[k]) for k in chosen}))}]\n      " + "\n      ".join(over))
 
 
+FIELDED = [("agreed", "strikes", "aaacaa"), ("both off", "forms/both", "aa--aa"), ("calls if all agree, bluffs off, sizes if all agree", "forms/ask", "aac-ac"), ("calls and bluffs off, sizes if all agree", "forms/sure", "aa--ac")]
+
+
+def struck(rows):
+    """The best forms as they are really struck: what a cheat wins who knows the form, beside what the paper said from the strikes at `agreed`. bb/100, for one of ours: a fifth of five."""
+    for who in ("trap-all", "trap6"):
+        base = Strike(who, "small1", rows)
+        for label, at, form in FIELDED:
+            s = Strike(who, "small1", rows, at)
+            if not s.slots:
+                continue
+            mine = [base.slots.index(k) for k in s.slots if k in base.slots]
+            both = [k for k, slot in enumerate(s.slots) if slot in base.slots]
+            each = 100 / 5 / s.share[:, None]
+            parts, played = sum(s.rest.values()) * each, (s.won - s.plain) * each
+            other = sum(base.rest.values())[mine] * 100 / 5 / base.share[mine][:, None]
+            paper_said = base.bill(tuple(form))[mine] * 100 / 5
+            print(f"{who:9} {label:52} {len(s.slots):2} slots  takes {told(parts, 1)}  played {told(played, 1)}  its moves {told(s.rest['moves'] * each, 1)}  told {told(s.rest['told'] * each, 1)}  own {told(s.rest['own'] * each, 1)}"
+                  f"  less agreed {told(parts[both] - other, 1)}  the paper said {told(paper_said, 1)}  taking less the paper {told(parts[both] - paper_said, 1)}")
+
+
 def main():
     what, *rest = sys.argv[1:]
     if what == "choose":
         for slot, (s, h) in enumerate(choose(rest[0], int(rest[1]))):
             print(slot, s, h)
     else:
-        {"check": check, "sides": sides, "paper": paper, "after": after, "bounds": bounds, "played": played, "alone": alone}[what](*rest)
+        {"check": check, "sides": sides, "paper": paper, "after": after, "bounds": bounds, "played": played, "alone": alone, "struck": struck}[what](*rest)
 
 
 if __name__ == "__main__":

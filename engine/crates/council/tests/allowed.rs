@@ -5,7 +5,7 @@ use std::sync::Arc;
 use council::agent::{Council, Known, Named, Trial};
 use council::cards::{OnBoard, Starts};
 use council::dice::Dice;
-use council::fixed::{turned, Allowed, Asked, Bluffs, Clock, Followed};
+use council::fixed::{turned, Allowed, Asked, Clock, Followed, May};
 use council::File;
 use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, Card, Config, State};
@@ -93,54 +93,76 @@ fn what_is_left_out_is_never_played() {
     assert!(folds == 0 && calls > 0, "{folds} {calls}");
     let [bluffs, _, calls, _] = leaves_the_file("&agree=off&calls=off", 0.6, &spots);
     assert!(calls == 0 && bluffs > 0, "{bluffs} {calls}");
+    let [bluffs, _, calls, sizes] = leaves_the_file("&agree=off&sizes=off", 0.6, &spots);
+    assert!(sizes == 0 && bluffs > 0 && calls > 0, "{bluffs} {calls} {sizes}");
     let mild = leaves_the_file("&agree=off&bluffs=off", 0.75, &spots)[0];
     assert!(mild > 0 && leaves_the_file("&agree=off&bluffs=off&weak=0.75", 0.75, &spots)[0] == 0, "{mild}");
 }
 
-/// `bluffs=agree`: a bet with a weak hand where the file makes none needs every kind, as the frozen council asks it. Everything else is the average's.
+/// `bluffs=agree`, `calls=agree`, `sizes=agree`: such a move needs every kind, as the frozen council asks it. Everything else is the average's.
 #[test]
-fn a_bluff_that_every_kind_wants_is_the_only_one() {
-    let spots = spots(40);
-    // Without a word for its worth against copies of our file, a council leaves the file as soon as one move is wanted. So the councils can be held against each other.
-    let [none, agreed, average, all_agree] =
-        ["&agree=off&bluffs=off", "&agree=off&bluffs=agree", "&agree=off", ""].map(|words| council(&format!("{words}&hedge=0")));
-    let (mut made, mut left_out, mut other) = (0, 0, 0);
-    for s in &spots {
-        let weak = beats(s, s.hole_cards(s.current_player().expect("our turn"))) < 0.6;
-        let is_bluff = |home: Action, a: Action| weak && matches!(a, Action::RaiseTo(_)) && !matches!(home, Action::RaiseTo(_));
-        let (homes, moves) = answers(&agreed, s);
-        let [none, average, all_agree] = [&none, &average, &all_agree].map(|c| answers(c, s).1);
-        for (i, (&home, &a)) in homes.iter().zip(&moves).enumerate() {
-            if is_bluff(home, a) {
-                assert!(average[i] != home, "the average wants a move there too");
-                // It is weighed by the kind that sees the least, every other move by the average, which never sees less. So it is also what the frozen way chooses.
-                assert_eq!(a, all_agree[i], "every kind wants it, and more than any other move");
-                made += 1;
-            } else {
-                assert_eq!(a, none[i], "without such a bluff it plays as the council that never makes one");
-                left_out += is_bluff(home, average[i]) as usize;
-                other += (a != home) as usize;
+fn a_move_that_every_kind_wants_is_the_only_one_of_its_sort() {
+    // Few calls are wanted by every kind here, so that sort needs more spots.
+    for (word, sort, spots) in [("bluffs", 0, spots(40)), ("calls", 1, spots(120)), ("sizes", 2, spots(40))] {
+        // Without a word for its worth against copies of our file, a council leaves the file as soon as one move is wanted. So the councils can be held against each other.
+        let [none, agreed, average, all_agree] =
+            [format!("&agree=off&{word}=off"), format!("&agree=off&{word}=agree"), "&agree=off".into(), String::new()].map(|words| council(&format!("{words}&hedge=0")));
+        let (mut made, mut left_out, mut other) = (0, 0, 0);
+        for s in &spots {
+            let weak = beats(s, s.hole_cards(s.current_player().expect("our turn"))) < 0.6;
+            let is_one = |home: Action, a: Action| match (home, a) {
+                (Action::RaiseTo(_), Action::RaiseTo(_)) => sort == 2 && home != a,
+                (_, Action::RaiseTo(_)) => sort == 0 && weak,
+                (Action::Fold, Action::Call) => sort == 1,
+                _ => false,
+            };
+            let (homes, moves) = answers(&agreed, s);
+            let [none, average, all_agree] = [&none, &average, &all_agree].map(|c| answers(c, s).1);
+            for (i, (&home, &a)) in homes.iter().zip(&moves).enumerate() {
+                if is_one(home, a) {
+                    // The average's own error is smaller than any kind's, so in the first look it may drop a move that each kind gives the benefit of the doubt. It happens
+                    // with one of these calls.
+                    assert!(sort == 1 || average[i] != home, "{word}: the average wants a move there too");
+                    // It is weighed by the kind that sees the least, every other move by the average, which never sees less. So it is also what the frozen way chooses.
+                    assert_eq!(a, all_agree[i], "{word}: every kind wants it, and more than any other move");
+                    made += 1;
+                } else {
+                    assert_eq!(a, none[i], "{word}: without such a move it plays as the council that never makes one");
+                    left_out += is_one(home, average[i]) as usize;
+                    other += (a != home) as usize;
+                }
             }
         }
+        assert!(made > 0 && left_out > 0 && other > 0, "{word}: {made} {left_out} {other}");
     }
-    assert!(made > 0 && left_out > 0 && other > 0, "{made} {left_out} {other}");
+}
+
+/// All three off at once: it still folds more, but never bluffs, calls for a fold or takes another size.
+#[test]
+fn the_words_go_together() {
+    let spots = spots(12);
+    let [together, all] = ["&agree=off&bluffs=off&calls=off&sizes=off", "&agree=off"].map(|words| leaves_the_file(words, 0.6, &spots));
+    assert_eq!((together[0], together[2], together[3]), (0, 0, 0), "{together:?} of {all:?}");
+    assert!(together[1] > 0, "folds stay: {together:?}");
 }
 
 /// The words of a name are the words of a trial, and a name without them, or with their usual values, is the council it was.
 #[test]
 fn a_name_may_ask_for_them() {
     let usual = Named::parse("file?salt=1&home=seat").expect("a name");
-    assert_eq!((usual.trial, usual.trial.allowed), (Trial::default(), Allowed { bluffs: Bluffs::Yes, folds: true, calls: true, weak: 0.6 }));
-    assert_eq!(Named::parse("file?salt=1&home=seat&agree=on&bluffs=on&folds=on&calls=on&weak=0.6"), Ok(usual));
+    assert_eq!((usual.trial, usual.trial.allowed), (Trial::default(), Allowed { bluffs: May::Yes, folds: true, calls: May::Yes, sizes: May::Yes, weak: 0.6 }));
+    assert_eq!(Named::parse("file?salt=1&home=seat&agree=on&bluffs=on&folds=on&calls=on&sizes=on&weak=0.6"), Ok(usual));
     let words = "agree=off&bluffs=off&calls=off&weak=0.75";
     let name = format!("file?salt=1&home=seat&pays=0.15&credit=7.5&{words}");
     let named = Named::parse(&name).expect("a name");
-    assert_eq!(named.trial, Trial { agree: false, allowed: Allowed { bluffs: Bluffs::No, folds: true, calls: false, weak: 0.75 }, ..Trial::default() });
+    assert_eq!(named.trial, Trial { agree: false, allowed: Allowed { bluffs: May::No, folds: true, calls: May::No, sizes: May::Yes, weak: 0.75 }, ..Trial::default() });
     assert_eq!(Trial::split(words), Ok((named.trial, String::new())));
     let between = Named::parse("file?salt=1&agree=off&bluffs=agree").expect("a name").trial;
-    assert_eq!(between, Trial { agree: false, allowed: Allowed { bluffs: Bluffs::Agreed, ..Allowed::default() }, ..Trial::default() });
+    assert_eq!(between, Trial { agree: false, allowed: Allowed { bluffs: May::Agreed, ..Allowed::default() }, ..Trial::default() });
+    let more = Named::parse("file?salt=1&agree=off&bluffs=off&calls=agree&sizes=agree").expect("a name").trial;
+    assert_eq!(more, Trial { agree: false, allowed: Allowed { bluffs: May::No, calls: May::Agreed, sizes: May::Agreed, ..Allowed::default() }, ..Trial::default() });
     // The other words of a trial aren't in reach of a name, and nothing here is without a fixed council.
-    for wrong in ["salt=1&margin=2", "salt=1&deals=4", "salt=1&pool=on", "salt=1&agree=yes", "salt=1&weak=2", "salt=1&weak=a", "salt=1&bluffs=0", "salt=1&folds=agree", "bluffs=agree", "agree=off", "bluffs=off"] {
+    for wrong in ["salt=1&margin=2", "salt=1&deals=4", "salt=1&pool=on", "salt=1&agree=yes", "salt=1&weak=2", "salt=1&weak=a", "salt=1&bluffs=0", "salt=1&folds=agree", "salt=1&sizes=yes", "bluffs=agree", "agree=off", "bluffs=off"] {
         assert!(Named::parse(&format!("file?{wrong}")).is_err(), "{wrong}");
     }
 }

@@ -1,6 +1,6 @@
 # Alone, which moves? What each kind of move brings, and what a cheat makes of it, when the purse is never empty ($0, lab file)
 
-**Status, 30 December 2026, 00:05 UTC: step 1 stands (the edge). The worst cheat of the real file (`trap-all`) is being played now, then the best forms themselves.** After the fact: the rows had been seen when the question came. Nothing here adopts anything.
+**Status, 30 December 2026, 00:30 UTC: step 1 stands (the edge, 23:59 UTC), and the engine knows the words. The worst cheat of the real file (`trap-all`) is being played against `agreed`, then against the best forms themselves.** After the fact: the rows had been seen when the question came. Nothing here adopts anything.
 
 **The question** (the manager, 29 December, 23:40 UTC): with `pays=0.19&credit=60&copies=2&counts=now` one of ours alone has money nearly all evening. So it gets a move's whole gain, and a perfect cheat gets that move's whole strike. Which moves should go?
 
@@ -31,7 +31,20 @@ In every row folds, checks and extra value bets go by the average.
 - **Both off** keeps 91% of the win and leaves the cheat 56%: not quite half.
 - **The next step is worth more: another size only where all four agree.** With calls and bluffs off it keeps 72% of the win and leaves the cheat 18%. That is as little as today's careful way gives, for 14.6 bb/100 more at the weak tables.
 - **Half the cheat's part for less than a fifth of the win** is just reached: calls, bluffs and other sizes only where all agree (81% / 47%).
-- **The hedge, the pot and the street don't help here.** None of the 576 is on the edge above today's careful way.
+- **The hedge, the pot and the street don't help here.** Of the 576 only the two that are in the 729 too (`agreed`, and calls and bluffs where all agree) are on the edge above today's careful way.
+- **The new accounts hardly matter.** With `pays=0.19&credit=60&copies=2&counts=now` counted out hand by hand, every form keeps 93% or more of its win: `agreed` +46.1, both off +41.9, the last two rows +35.9 and +33.8, today's careful way +19.8.
+
+## The words
+
+`calls=agree` and `sizes=on|off|agree` are new and off in every named council; they are built like `bluffs=agree`. `sizes` stands in `NOT_IN_AN_EXAM`, and an exam's page can't ask for `calls=agree` either.
+
+| Form | Words behind `pays=0.19&credit=60&copies=2&counts=now&agree=off` |
+| --- | --- |
+| Both off | `bluffs=off&calls=off` (no new word) |
+| Calls and other sizes only where all agree, no bluffs | `bluffs=off&calls=agree&sizes=agree` |
+| **No calls, no bluffs, other sizes only where all agree** | `bluffs=off&calls=off&sizes=agree` |
+
+With `bold=...:agreed` the braver way always has `bluffs=agree`, whatever `bluffs` says; `calls` and `sizes` go for both ways.
 
 ## What this can't say yet
 

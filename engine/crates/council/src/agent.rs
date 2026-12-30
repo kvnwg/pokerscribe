@@ -18,7 +18,7 @@ use crate::account::paid;
 use crate::cards::{Starts, HANDS, STARTS};
 use crate::dice::{mix, Dice};
 use crate::fitted::{Pull, Way};
-use crate::fixed::{judge_by, spot, turned, Allowed, Asked, Bluffs, Candidate, Clock, Followed, Others, Weighing, GROUP};
+use crate::fixed::{judge_by, spot, turned, Allowed, Asked, Candidate, Clock, Followed, May, Others, Weighing, GROUP};
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
 use crate::models::{library_with, Kind, Model};
 use crate::notes::{Notes, GATE};
@@ -188,7 +188,7 @@ impl Bravery {
     fn weigh(self, usual: Weighing) -> Weighing {
         let average = Weighing { agree: false, ..usual };
         match self {
-            Bravery::Agreed => Weighing { allowed: Allowed { bluffs: Bluffs::Agreed, ..usual.allowed }, ..average },
+            Bravery::Agreed => Weighing { allowed: Allowed { bluffs: May::Agreed, ..usual.allowed }, ..average },
             Bravery::Average => average,
             Bravery::Plain => Weighing { margin: 0.0, ..average },
             Bravery::Free => Weighing { margin: 0.0, hedge: 0.0, ..average },
@@ -315,8 +315,8 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
-    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off`,
-    /// `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `bold=PAYS:FROM:WAY+...` ([`Bold`]),
+    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
+    /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `bold=PAYS:FROM:WAY+...` ([`Bold`]),
     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest, mut company) = (Trial::default(), vec![], None);
@@ -327,6 +327,7 @@ impl Trial {
                 "off" => Ok(false),
                 _ => Err(wrong()),
             };
+            let may = |value: &str| if value == "agree" { Ok(May::Agreed) } else { on(value).map(|yes| if yes { May::Yes } else { May::No }) };
             match word.split_once('=') {
                 Some(("agree", x)) => trial.agree = on(x)?,
                 Some(("pool", x)) => trial.pool = on(x)?,
@@ -366,10 +367,10 @@ impl Trial {
                         _ => return Err(wrong()),
                     })
                 }
-                Some(("bluffs", "agree")) => trial.allowed.bluffs = Bluffs::Agreed,
-                Some(("bluffs", x)) => trial.allowed.bluffs = if on(x)? { Bluffs::Yes } else { Bluffs::No },
+                Some(("bluffs", x)) => trial.allowed.bluffs = may(x)?,
                 Some(("folds", x)) => trial.allowed.folds = on(x)?,
-                Some(("calls", x)) => trial.allowed.calls = on(x)?,
+                Some(("calls", x)) => trial.allowed.calls = may(x)?,
+                Some(("sizes", x)) => trial.allowed.sizes = may(x)?,
                 Some(("weak", x)) => trial.allowed.weak = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
                 Some(("margin", x)) => trial.margin = x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong)?,
                 Some(("within", x)) => trial.within = x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?,
@@ -1496,7 +1497,7 @@ pub struct Named<'a> {
 }
 
 /// The words of a [`Trial`] that an agent's name may hold.
-const WEIGHED: [&str; 18] = ["agree", "bluffs", "folds", "calls", "weak", "debts", "counts", "copies", "lent", "sure", "own", "shy", "moves", "plans", "raises", "bold", "pull", "guests"];
+const WEIGHED: [&str; 19] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "own", "shy", "moves", "plans", "raises", "bold", "pull", "guests"];
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
@@ -1511,7 +1512,7 @@ impl<'a> Named<'a> {
     /// `salt=N` makes it a fixed strategy, with `asked=N`, `set=N`, `home=salt|seat` and
     /// `limit=MILLISECONDS` as in [`Fixed`];
     /// for a fixed one, `agree=off`, the average of the kinds instead of all of them ([`Trial::agree`]), and `bluffs=off|agree`, `folds=off`,
-    /// `calls=off`, `weak=X`, what it leaves out ([`Allowed`]); `debts=on`, an account that may go below 0 ([`Trial::debts`]);
+    /// `calls=off|agree`, `sizes=off|agree`, `weak=X`, what it leaves out ([`Allowed`]); `debts=on`, an account that may go below 0 ([`Trial::debts`]);
     /// `counts=now`, what was used counts by who can still be a council ([`Trial::now`]), and with it `own=X` from 0 to 1 ([`Trial::own`]);
     /// `copies=X` from 1 to 4, a price that grows faster with the number of councils that there may be ([`Trial::copies`]);
     /// `lent=X` from 0 to 4 with `counts=now`, a credit that shrinks with that number ([`Trial::lent`]);
