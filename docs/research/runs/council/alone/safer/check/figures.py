@@ -230,7 +230,9 @@ def plans(at):
                         more = np.mean([v[0] - v[1] for v in b.values()]) if b else 0.0
                         rows.append((np.mean([v[0] for v in by.values()]), more, more + (his - usual["weak"] if who == "trap-all" else 0), f"{who} ({len(by)} kinds)"))
             if not rows: continue
-            strike, more, own, who = max(rows, key=lambda r: table.best(*words, many, r[0], r[1], step=0.1))
+            if many == 1 and any(r[3].startswith("trap-all") for r in rows): first = [r for r in rows if r[3].startswith("trap-all")]      # beside weak players the others leave 1.0 to 2.5 blinds a hand lying (`beside`)
+            else: first = rows
+            strike, more, own, who = max(first, key=lambda r: table.best(*words, many, r[0], r[1], step=0.1))
             go = lambda f=1, k=more, **o: table.best(*words, many, strike * f, k, **o)
             names = max((go(hands=t, wait=10), t) for t in (15, 20, 30, 40, 60, 100, 150, 300))
             before, friend = [(0.56, table.booked[0] + 1.02)], [(0.65, table.booked[0] + 4.3)]      # ../../BREAK_IT.md on claude/fresh-eyes-1, plans 5 and 4
