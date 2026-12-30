@@ -3,7 +3,7 @@
 //! ```text
 //! room --file 'FILE?tables=DIR&map=1' --arms 'see=truth&hedge=0,salt=1&home=seat&agree=off&margin=0&hedge=0&gate=off'
 //!     --table formula|amateur|learned|loose|gut|folk|G|T|D|R --tables N --seed N [--first K] [--sessions N] [--hands 300]
-//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--log LOG [--worth 240]] [--books BOOKS]
+//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--sure SURE] [--log LOG [--worth 240]] [--books BOOKS]
 //! ```
 //!
 //! Like `lab.rs`: the same cards and dice for every arm, the plain file always plays too, and every other move than the
@@ -37,6 +37,15 @@
 //!
 //! `--table files --five 'NAME;NAME;...'` seats strategy files, the same five in every session (fewer names go round). A name is `FILE?tables=DIR&map=1`,
 //! or `council:FILE?...` for a live council. Those remember, so no change can be priced beside them: `--price 0` leaves all prices out.
+//!
+//! **Only some of the five are weak**, `--weak N --strong 'FILE?tables=DIR&map=1'` (`docs/research/runs/council/mixed/README.md`): N of them are the table's own, and the
+//! others are copies of that strategy file. The weak ones move on by a chair from one session to the next. `see=truth` knows the strong ones too: they hold what
+//! their file would and play on by it. The rows then end with the hands that were open beside a guest (`guests=`), and each changed move with the weak players still in, the strong
+//! ones still in, those of them who haven't acted in the hand yet, and how sure the notes were before the hand that the least sure of all still in isn't one of us (log odds; the gate
+//! is 2.94).
+//!
+//! `--sure` gets a row for each arm, session and tenth of a session: in how many hands it was open, and how often the notes were sure of the strong players and of the weak ones
+//! that they aren't one of us (`docs/research/runs/council/alone/STRONG_TABLES.md`). `--weak 0` seats five strong ones.
 //!
 //! At the end it prints how long a decision took, by arm and by street, as `lab` does.
 //!
@@ -104,6 +113,8 @@ fn open(name: &str) -> Arc<dyn File> {
 
 /// The hands of a session where its three parts begin: before 30 hands, 100, and the rest.
 const PARTS: [u64; 3] = [0, 30, 100];
+/// How sure the notes are that somebody isn't one of us, for `--sure`. The first is the gate.
+const LINES: [f64; 4] = [0.95, 0.99, 0.999, 0.9999];
 /// Others of the same maker.
 const CROWD: u64 = 200;
 /// Of them asked about each player, as many as a council asks of a kind.
@@ -145,6 +156,24 @@ struct Tables {
     /// Strategy files, for `--table files`; empty otherwise.
     files: &'static [Agent],
     seed: u64,
+    /// Beside so many weak ones: who sits in the other chairs. `None`: all five are weak.
+    beside: Option<(usize, &'static Strong)>,
+}
+
+/// The strong one of `--strong`.
+struct Strong {
+    file: Arc<dyn File>,
+    alone: Arc<Council>,
+}
+
+/// It plays its file and remembers nothing, so it can be copied.
+#[derive(Clone)]
+struct StrongSeat(Arc<Council>);
+
+impl Player for StrongSeat {
+    fn act(&mut self, view: &View<'_>) -> Action {
+        self.0.home(view, &visible_state(view), &mut ActionProbs::new())
+    }
 }
 
 impl Tables {
@@ -160,7 +189,26 @@ impl Tables {
         folk::persons(self.seed, session, 5).expect("a tuning seed")
     }
 
-    /// The five as open books.
+    /// Which of the five are weak: spread out, one chair further in every session, so that nobody always sits behind them.
+    fn weak(&self, session: u64) -> [bool; 5] {
+        const ORDER: [usize; 5] = [0, 2, 4, 1, 3];
+        let mut weak = [false; 5];
+        ORDER[..self.beside.map_or(5, |x| x.0)].iter().for_each(|k| weak[(k + session as usize) % 5] = true);
+        weak
+    }
+
+    /// Everybody at the table, the strong ones too.
+    fn agents(&self, session: u64) -> Vec<Agent> {
+        let mut five = self.weak_agents(session);
+        if let Some((_, strong)) = self.beside {
+            let seat = || StrongSeat(Arc::clone(&strong.alone));
+            let of = || if self.gut || self.folk { Agent::of("strong", Moody(seat())) } else { Agent::of("strong", seat()) };
+            five.iter_mut().zip(self.weak(session)).filter(|x| !x.1).for_each(|x| *x.0 = of());
+        }
+        five
+    }
+
+    /// The five as open books. A strong one has none: his book is a weak one's that isn't there.
     fn truth(&self, session: u64) -> Vec<Model> {
         match self.own {
             Some(maker) => own::truth(maker, self.seed, session),
@@ -169,7 +217,7 @@ impl Tables {
         }
     }
 
-    fn agents(&self, session: u64) -> Vec<Agent> {
+    fn weak_agents(&self, session: u64) -> Vec<Agent> {
         if !self.files.is_empty() {
             return self.files.iter().cycle().take(5).cloned().collect();
         }
@@ -272,6 +320,8 @@ struct Seer {
 struct SeerSeated {
     seer: Arc<Seer>,
     five: Vec<Model>,
+    /// Which of the five are weak.
+    weak: [bool; 5],
     /// By [`View::player_id`]: how well each of the crowd foretold the player, as a logarithm.
     notes: HashMap<u32, Vec<f64>>,
     /// What everybody has been through, for the folk's moods.
@@ -302,6 +352,7 @@ impl Player for SeerSeated {
         self.notes.clear();
         self.pasts.clear();
         self.five = self.seer.tables.truth(session);
+        self.weak = self.seer.tables.weak(session);
     }
 
     fn begin_hand(&mut self, _view: &View<'_>) {
@@ -326,6 +377,10 @@ impl Player for SeerSeated {
             let id = |k: usize| view.player_id((k + button) % n).expect("a session");
             let asked: [Vec<Candidate>; SEATS] = std::array::from_fn(|k| if still_in(k) { self.who(id(k)) } else { vec![] });
             let others = Others::at(&s, vec![asked]).feeling(followed.moods);
+            let others = match seer.tables.beside {
+                Some((_, strong)) => others.with_guests(std::array::from_fn(|k| still_in(k) && !self.weak[id(k) as usize - 1]), Some(&*strong.file)),
+                None => others,
+            };
             // Before the flop the suits don't count, as in the council.
             let starts = Starts::get();
             let hand = if s.board().is_empty() { starts.stands[starts.start[starts.at(view.hole())] as usize] } else { view.hole() };
@@ -462,7 +517,7 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
     let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), weighing, by_file: trial.by_file });
     let agent = Agent::new(words, move || {
         let seer = Arc::clone(&seer);
-        Box::new(SeerSeated { seer, five: vec![], notes: HashMap::new(), pasts: HashMap::new(), followed: Followed::default(), probs: ActionProbs::new() })
+        Box::new(SeerSeated { seer, five: vec![], weak: [true; 5], notes: HashMap::new(), pasts: HashMap::new(), followed: Followed::default(), probs: ActionProbs::new() })
     });
     (agent, None)
 }
@@ -582,6 +637,8 @@ struct Count {
     /// second file's, hands charged for the second file in which it stayed out, and what the others' accounts booked, in big blinds.
     second: u64,
     open: u64,
+    /// Of them, those that were open beside a guest.
+    beside: u64,
     charged: [u64; 2],
     idle: u64,
     booked: f64,
@@ -613,7 +670,13 @@ fn main() {
     assert!(tuning, "--tables: a tuning seed, or for our own players one of ours");
     let kind = |name: &str| exam::Kind::named(name).unwrap_or_else(|| panic!("--table: no kind {name}"));
     let gut = table == "gut";
-    let tables = Tables { kind: (table != "loose" && !gut && !folk && own.is_none() && five.is_empty()).then(|| kind(&table)), own, gut, folk, files: Vec::leak(five), seed: weak };
+    let beside = args.get("weak").map(|_| {
+        let file = open(&get("strong", ""));
+        let strong: &'static Strong = Box::leak(Box::new(Strong { alone: Arc::new(alone(Arc::clone(&file))), file }));
+        (number("weak", "5") as usize, strong)
+    });
+    assert!(beside.is_none_or(|x| x.0 <= 5) && (beside.is_none() || table != "files"), "--weak: at most five, and no table of files");
+    let tables = Tables { kind: (table != "loose" && !gut && !folk && own.is_none() && five.is_empty()).then(|| kind(&table)), own, gut, folk, files: Vec::leak(five), seed: weak, beside };
     let moody = gut || folk;
     let names: Vec<String> = get("arms", "").split(',').filter(|x| !x.is_empty()).map(String::from).collect();
     let clocks: Vec<Arc<Clocked>> = (0..=names.len()).map(|_| Arc::default()).collect();
@@ -632,6 +695,9 @@ fn main() {
             Agent::new(a.name().to_string(), move || Box::new(Timed(a.player(), Arc::clone(&clock))))
         })
         .collect();
+    // By arm, session and tenth of it, for `--sure`: hands, open ones, big blinds of the priced moves, accounts charged, and of the strong and of the weak players' seats how many
+    // there were and in how many the notes were sure by 95, 99, 99.9 and 99.99% that he isn't one of us.
+    let sures: Mutex<HashMap<(usize, u64, u64), [f64; 14]>> = Mutex::default();
     let config = SessionConfig {
         first: number("first", "0"),
         hands: number("hands", "300") as u32,
@@ -662,7 +728,7 @@ fn main() {
         let mut count = Count::default();
         count.played[part] = x.won;
         let played = second::take(0).unwrap_or_default();
-        (count.second, count.open) = (played.second as u64, played.open as u64);
+        (count.second, count.open, count.beside) = (played.second as u64, played.open as u64, played.beside as u64);
         (count.charged, count.booked) = (played.charged.map(u64::from), played.booked);
         count.idle = (played.charged[1] > 0 && !played.second) as u64;
         // Whose moves were the home moves of this hand.
@@ -748,11 +814,19 @@ fn main() {
                         let chance = file.iter().filter(|x| x.0 == m.action).map(|x| x.1).sum::<f64>() / file.iter().map(|x| x.1).sum::<f64>();
                         let most = file.iter().filter_map(|x| if let Action::RaiseTo(to) = x.0 { Some(to) } else { None }).max().unwrap_or(0);
                         let live = (0..6).filter(|&p| p != us && !at.is_folded(p)).count();
-                        let line = format!(
+                        let mut line = format!(
                             "{},{},{},{},{live},{},{},{},{},{},{:.3},{:.3},{most},{:.4}",
                             x.arm, x.session, x.number, at.street().index(), at.pot(), at.max_bet(), at.bets()[us], pages::word(home), pages::word(m.action),
                             beats, chance, chips / bb
                         );
+                        if tables.beside.is_some() {
+                            let weak = tables.weak(x.session);
+                            let still = (0..6).filter(|&p| p != us && !at.is_folded(p));
+                            let least = still.clone().map(|p| played.sure[p]).fold(f32::INFINITY, f32::min);
+                            let (weak, strong): (Vec<usize>, Vec<usize>) = still.partition(|&p| weak[x.ids[p] as usize - 1]);
+                            let behind = strong.iter().filter(|&&p| at.history().iter().all(|m| m.seat as usize != p)).count();
+                            line += &format!(",{},{},{behind},{least:.2}", weak.len(), strong.len());
+                        }
                         if diaries[x.arm] {
                             let told = told.next().expect("the council wrote this move down");
                             assert_eq!(told.moves, [m.action, home], "the diary has another move");
@@ -794,6 +868,18 @@ fn main() {
         if !lines.is_empty() {
             changes.lock().expect("no thread has died").append(&mut lines);
         }
+        if x.arm > 0 && args.contains_key("sure") {
+            let weak = tables.weak(x.session);
+            let mut row = [1.0, count.open as f64, count.priced[part] / bb, count.charged[0] as f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+            for p in (0..6).filter(|&p| p != us) {
+                let from = if weak[x.ids[p] as usize - 1] { 9 } else { 4 };
+                row[from] += 1.0;
+                LINES.iter().enumerate().for_each(|(k, line)| row[from + 1 + k] += (played.sure[p] as f64 >= (line / (1.0 - line)).ln()) as u8 as f64);
+            }
+            let mut sures = sures.lock().expect("no thread has died");
+            let all = sures.entry((x.arm, x.session, x.number as u64 * 10 / config.hands as u64)).or_default();
+            all.iter_mut().zip(row).for_each(|(a, b)| *a += b);
+        }
         let mut counts = counts.lock().expect("no thread has died");
         let all = counts.entry((x.session, x.arm)).or_default();
         for part in 0..3 {
@@ -804,6 +890,7 @@ fn main() {
         all.changed += count.changed;
         all.second += count.second;
         all.open += count.open;
+        all.beside += count.beside;
         all.charged = std::array::from_fn(|k| all.charged[k] + count.charged[k]);
         all.idle += count.idle;
         all.booked += count.booked;
@@ -817,6 +904,9 @@ fn main() {
     let all: Vec<&str> = std::iter::once("plain").chain(names.iter().map(String::as_str)).collect();
     if let Some(path) = args.get("out") {
         let mut text = String::from("table,tables,seed,session,hands,arm,played,priced,played_1,played_2,played_3,priced_1,priced_2,priced_3,moves,changed,illegal,second,open,charged_p,charged_c,idle,booked,switched\n");
+        if beside.is_some() {
+            text = text.replace('\n', ",weak,beside\n");
+        }
         for row in &rows {
             for (arm, name) in all.iter().enumerate() {
                 let c = counts[&(row.session, arm)];
@@ -824,13 +914,25 @@ fn main() {
                 let parts: Vec<String> = c.played.iter().chain(&c.priced).map(|x| format!("{:.3}", x / bb)).collect();
                 let sum = |x: &[f64]| x.iter().sum::<f64>() / bb;
                 text += &format!(
-                    "{table},{weak},{seed},{},{},{name},{:.3},{:.3},{},{},{},{},{},{},{},{},{},{:.4},{:.3}\n",
+                    "{table},{weak},{seed},{},{},{name},{:.3},{:.3},{},{},{},{},{},{},{},{},{},{:.4},{:.3}",
                     row.session, config.hands, sum(&c.played), sum(&c.priced), parts.join(","), c.moves, c.changed, row.illegal[arm],
                     c.second, c.open, c.charged[0], c.charged[1], c.idle, c.booked, c.switched / bb
                 );
+                text += &beside.map_or("\n".into(), |x| format!(",{},{}\n", x.0, c.beside));
             }
         }
         std::fs::write(path, &text).expect("the rows are written");
+    }
+    if let Some(path) = args.get("sure") {
+        let mut lines: Vec<_> = sures.into_inner().expect("no thread has died").into_iter().collect();
+        lines.sort_by_key(|x| x.0);
+        let mut text: String = all.iter().enumerate().map(|(arm, name)| format!("# {arm} {name}\n")).collect();
+        text += "arm,session,tenth,hands,open,bb,charged,strong,strong_95,strong_99,strong_999,strong_9999,weak,weak_95,weak_99,weak_999,weak_9999\n";
+        for ((arm, session, tenth), x) in lines {
+            let x: Vec<String> = x.iter().enumerate().map(|(k, v)| if k == 2 { format!("{v:.3}") } else { format!("{v}") }).collect();
+            text += &format!("{arm},{session},{tenth},{}\n", x.join(","));
+        }
+        std::fs::write(path, text).expect("the rows are written");
     }
     // The pot that is ours if everybody folds, and after each move our chips and how often that happens: by the price, by the council, and by the council anew.
     let more = "at_once,won,won_home,fold,fold_home,gain,error,worth,worth_home,told_fold,told_fold_home,\
@@ -839,7 +941,7 @@ fn main() {
         let Some(path) = args.get(path) else { continue };
         let mut out = std::io::BufWriter::new(std::fs::File::create(path).expect("the moves are written"));
         all.iter().enumerate().for_each(|(arm, name)| writeln!(out, "# {arm} {name}").expect("written"));
-        writeln!(out, "arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb{more}").expect("written");
+        writeln!(out, "arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb{}{more}", if beside.is_some() { ",weak,strong,behind,sure" } else { "" }).expect("written");
         let mut lines = lines.into_inner().expect("no thread has died");
         lines.sort();
         lines.iter().for_each(|x| writeln!(out, "{x}").expect("written"));
