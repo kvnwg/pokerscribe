@@ -1,12 +1,12 @@
 #!/bin/bash
-# The question of the files to carry (README.md) on one of six machines: 4 cores, 15 GB of memory, 10 GB of free disk, about two hours. $0.
-#   COMMIT=... MACHINE=3/6 BRANCHES="claude/one claude/two claude/three claude/four claude/five claude/six" bash docs/research/runs/council/carried_files/free.sh
+# The question of the files to carry (README.md) on one of up to nine machines: 4 cores, 15 GB of memory, 10 GB of free disk, about two hours. $0.
+#   KEY=... COMMIT=... MACHINE=3/9 BRANCHES="claude/one claude/two ... claude/nine" bash docs/research/runs/council/carried_files/free.sh
 #   bash docs/research/runs/council/carried_files/free.sh look      what it is doing
-# BRANCHES: each machine's own branch, in the machines' order, the same line for all six. This machine pushes to its own and only reads the others. The start line comes back at once; the same line goes on after any stop.
-# Machine K looks for the strategy files that it holds (by sha256), builds the programs, trains school K (A to F), pushes its first pages, and plays its tables of the practice evenings with every school as it comes in.
+# BRANCHES: each machine's own branch, in the machines' order, the same line for all. This machine pushes to its own and only reads the others. The start line comes back at once; the same line goes on after any stop.
+# Machine K looks for the strategy files that it holds (by sha256), builds the programs, trains school K (A to F; machines 7 to 9 train none), pushes its first pages, and plays its tables of the practice evenings with every school as it comes in.
 # Rows are pushed UNREAD, at least every 15 minutes. After the choice: the same line with WHICH=counted plays the counted evenings of the set in picked.txt.
-# SCHOOL_KEY: at least 32 letters or digits, the same for all six, only inline in the start line and never in a file, commit, page or log. This repository is public and a chosen school is a piece of our bot,
-# so every school is locked with it (openssl, AES-256) before it is pushed. A kit of an older commit that still runs here is stopped and taken over; a school in training trains on.
+# KEY: 64 hex digits, the same for all, only inline in the start line and never in a file, commit, page, headline or log. This repository is public and a chosen school is a piece of our bot, so every piece of a
+# school is locked with it before it is pushed (openssl, AES-256). Another KEY than this job's is refused. A kit of an older commit that still runs here is stopped and taken over; a school in training trains on.
 # The try: PRACTICE=1 with MINUTES_EACH, SESSIONS, ONLY (the strangers' files it may see), LATE, BIN (programs that are built already), REMOTE. SCHOOL_AT: a folder where this machine's school is trained already or being trained.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -19,12 +19,13 @@ if [ "${1:-}" = look ]; then
   tail -n 5 "$W/steps.txt"; ls "$OUT/rows" | wc -l | sed 's/$/ files of rows/'; runs && echo "It runs." || echo "IT DOESN'T RUN. If the last line above isn't its end: the start line again."; exit 0
 fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit from the start text"
-[[ "${MACHINE:-}" =~ ^([1-6])/([1-6])$ ]] && K=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$K" -le "$N" ] || fail "MACHINE=3/6"
+[[ "${MACHINE:-}" =~ ^([1-9])/([1-9])$ ]] && K=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$K" -le "$N" ] || fail "MACHINE=3/9"
 read -ra ALL <<< "${BRANCHES:-}"; [ ${#ALL[@]} = "$N" ] && [ "$(printf '%s\n' "${ALL[@]}" | sort -u | wc -l)" = "$N" ] || fail "BRANCHES=\"...\" $N different branches, in the machines' order"
-[[ "${SCHOOL_KEY:-}" =~ ^[0-9A-Za-z]{32,}$ ]] || fail "SCHOOL_KEY=... the key that came with the start line, not in any page"
+[[ "${KEY:-}" =~ ^[0-9a-f]{64}$ ]] || fail "KEY=... 64 hex digits, which came with the start line and stand in no page"
 command -v openssl > /dev/null || fail "there is no openssl here"
+export KEY; said=$(python3 $J/kit.py key) || fail "$said"
 BRANCH=${ALL[$((K - 1))]}; [ "$BRANCH" != main ] || fail "main is nobody's own branch"
-export COMMIT MACHINE BRANCHES K N BRANCH SCHOOL_KEY; ROWS=$J/rows/machine-$K-of-$N; SCHOOL=school$(echo ABCDEF | cut -c "$K"); NAME="FILES TO CARRY, ${PRACTICE:+PRACTICE, }MACHINE $K OF $N"
+export COMMIT MACHINE BRANCHES K N BRANCH; ROWS=$J/rows/machine-$K-of-$N; SCHOOL=$(echo ABCDEF | cut -c "$K"); SCHOOL=${SCHOOL:+school$SCHOOL}; NAME="FILES TO CARRY, ${PRACTICE:+PRACTICE, }MACHINE $K OF $N"
 
 # Our commit and the machine's own branch in one history, without force. What runs is the commit to the letter: older work of the branch stays in the history and out of the tree.
 join() {
@@ -40,7 +41,7 @@ push() ( # HEADLINE [loop]. Good only if the branch holds what is here. One at a
   flock 9; [ "${2:-}" != loop ] || [ ! -e "$W/over" ] || exit 0       # nothing after the last headline
   mkdir -p $ROWS; cp "$W/steps.txt" "$OUT/steps.txt"
   for wait in 2 4 8 16 0; do
-    (cd "$OUT" && tar -c --exclude='*.part' .) | tar -x -C $ROWS; git add -f $ROWS; git commit -qm "$1" --allow-empty -- $ROWS 2>> "$W/push.txt"
+    (cd "$OUT" && tar -c --exclude='*.part' --exclude='*.tar.xz*' .) | tar -x -C $ROWS; git add -f $ROWS; git commit -qm "$1" --allow-empty -- $ROWS 2>> "$W/push.txt"
     git push -q "${REMOTE:-origin}" "HEAD:refs/heads/$BRANCH" 2>> "$W/push.txt" && [ "$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH" | cut -f 1)" = "$(git rev-parse HEAD)" ] && exit 0
     (LATER_ON=1; join) >> "$W/push.txt" 2>&1; sleep $wait
   done
@@ -68,6 +69,7 @@ fi
 
 # --- the detached part ---
 echo $$ > "$W/pid"; cd "$(git rev-parse --show-toplevel)" || exit 1
+[ ! -d "$OUT/school" ] || grep -q '"locked with"' "$OUT/school/about.json" 2>/dev/null || rm -rf "$OUT/school"      # an older kit's, unlocked: packed anew
 stop() { say "STOPPED: $*"; push "$NAME: STOPPED, $*"; exit 1; }
 (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
 python3 $J/kit.py find || stop "the search for the files crashed"
@@ -77,14 +79,14 @@ if [ -z "${BIN:-}" ] || [ -z "${PRACTICE:-}" ]; then
   BIN=${CARGO_TARGET_DIR:-$PWD/engine/target}/release
 fi
 export BIN
-if [ "$WHICH" != counted ] && [ ! -s "$OUT/school/about.json" ]; then
+if [ -n "$SCHOOL" ] && [ "$WHICH" != counted ] && [ ! -s "$OUT/school/about.json" ]; then
   T=${SCHOOL_AT:-$W/trained}; [ "$T" = "$W/trained" ] || ln -sfn "$T" "$W/trained"; rm -f "$OUT/failed.txt"; say "trains $SCHOOL"
   if bash $J/schools.sh "$T" "$SCHOOL" && python3 $J/kit.py pack "$SCHOOL"; then push "$NAME: SCHOOL ${SCHOOL#school} IS THERE"
   else echo "$SCHOOL" > "$OUT/failed.txt"; say "$SCHOOL FAILED"; push "$NAME: SCHOOL ${SCHOOL#school} FAILED: $(tail -n 1 "$T/log" 2>/dev/null | cut -c 1-150)"; fi
 fi
 wrong=; for again in 1 2; do python3 $J/kit.py evenings && { wrong=; break; } || { wrong=$(tail -n 1 "$W/said.txt" | cut -c 1-150); say "CRASHED: $wrong"; sleep "${LATER:-60}"; }; done
 E=$(cat "$W/end.txt" 2>/dev/null)${wrong:+ AND THEN IT CRASHED: $wrong}; say "it is over"; touch "$W/over"
-[ "$WHICH" = counted ] && LAST="ITS COUNTED EVENINGS ARE THERE" || LAST="SCHOOL ${SCHOOL#school} IS THERE, AND ALL THE EVENINGS"
+[ "$WHICH" = counted ] && LAST="ITS COUNTED EVENINGS ARE THERE" || LAST="${SCHOOL:+SCHOOL ${SCHOOL#school} IS THERE, AND }ALL THE EVENINGS"
 [ ! -e "$OUT/failed.txt" ] || LAST="ALL THE EVENINGS ARE THERE, WITHOUT SCHOOL ${SCHOOL#school}"
 for _ in $(seq 60); do push "$NAME: $LAST${E:+, BUT: $E}" && { say "DONE AND PUSHED"; exit 0; }; sleep 60; done
 say "NOT PUSHED for an hour. Everything is here in $W: the start line again, before this container is gone"; exit 1

@@ -1,10 +1,11 @@
-"""The work of one of N machines (README.md, "Shared out over six machines"; free.sh starts it). $0.
+"""The work of one of N machines (README.md, "Shared out over nine machines"; free.sh starts it). $0.
   kit.py find               which strategy files lie here, each held against its sha256; links to them in $W/files, their words in $OUT/has.txt
   kit.py pack SCHOOL        the school's first pages (up to the turn, or only up to the flop if that is over 100 MB packed) in pieces under 45 MB, into $OUT/school
   kit.py evenings           its tables of the practice evenings (or, WHICH=counted, of the counted ones), as the schools come in on the branches; then what others are late with
   kit.py collect FOLDER     every machine's rows and sizes from its branch, for carried.py. For whoever reads
-A school is locked with SCHOOL_KEY before it goes into $OUT/school, because the repository is public.
-Settings, by the environment: SCHOOL_KEY, W (work), OUT (what is pushed), K and N (this machine and how many), BRANCHES (all N, in their order), REMOTE, WHICH (practice, counted, try), BIN (programs), MINUTES."""
+  kit.py key                whether KEY is this job's
+A school is locked with KEY before it goes into $OUT/school, because the repository is public.
+Settings, by the environment: KEY, W (work), OUT (what is pushed), K and N (this machine and how many), BRANCHES (all N, in their order), REMOTE, WHICH (practice, counted, try), BIN (programs), MINUTES."""
 import hashlib, json, os, shutil, subprocess, sys, time
 
 HERE = os.path.dirname(os.path.abspath(__file__)); AT = "docs/research/runs/council/carried_files/rows"
@@ -95,12 +96,33 @@ def cards(word):
 def BIN(): return os.environ["BIN"]
 
 
-def key(): return hashlib.sha256(b"files to carry, which key:" + os.environ["SCHOOL_KEY"].encode()).hexdigest()[:12]      # tells two keys apart and gives none away
+# This tells this job's KEY from another one and gives nothing of it away (12 digits of a hash of 256 random bits). KEY_IS: another one, for the try.
+KEY_IS = os.environ.get("KEY_IS", "edc49538106a") if WHICH == "try" else "edc49538106a"
+def key(): return hashlib.sha256(b"files to carry, which key: " + os.environ["KEY"].encode()).hexdigest()[:12]
 
 
-def lock(old, new, back=False):
-    """AES-256 with SCHOOL_KEY. That what comes back is right is checked by its sha256."""
-    subprocess.run(["openssl", "enc", *(["-d"] if back else ["-salt"]), "-aes-256-ctr", "-pbkdf2", "-iter", "200000", "-pass", "env:SCHOOL_KEY", "-in", old, "-out", new], check=True)
+def lock(old, new, what, back=False):
+    """One piece locked or unlocked, with a pass of its own. No salt, so the pass also holds the sha256 of the whole plain file (`what`): the same pass never locks two different contents."""
+    subprocess.run(["openssl", "enc", *(["-d"] if back else []), "-aes-256-ctr", "-pbkdf2", "-iter", "200000", "-md", "sha256", "-nosalt", "-pass", "env:PASS", "-in", old, "-out", new],
+                   env=os.environ | {"PASS": f"{os.environ['KEY']}-{what}"}, check=True)
+
+
+def pieces(p, to, name):
+    """The file p in pieces under 45 MB, each locked, as to/NAME.locked.00 and so on; how many."""
+    whole, i = sha(p), 0
+    with open(p, "rb") as f:
+        while part := f.read(PIECE):
+            open(p + ".plain", "wb").write(part); lock(p + ".plain", os.path.join(to, f"{name}.locked.{i:02}"), f"{name}-{i}-{whole}"); i += 1
+    os.remove(p + ".plain"); return i
+
+
+def whole(read, n, name, right, p):
+    """The other way round: the n pieces that `read(i)` gives, unlocked and joined as p; refused if it isn't the file whose sha256 is `right`."""
+    with open(p, "wb") as f:
+        for i in range(n):
+            open(p + ".locked", "wb").write(read(i)); lock(p + ".locked", p + ".plain", f"{name}-{i}-{right}", back=True); f.write(open(p + ".plain", "rb").read())
+    [os.remove(p + x) for x in (".locked", ".plain")]
+    if sha(p) != right: os.remove(p); raise SystemExit(f"{name} came damaged, or KEY is another one")
 
 
 # --- the school
@@ -123,11 +145,7 @@ def pack(school):
         if os.path.getsize(p) <= MOST or until == 2: break
         about["left out"] = f"up to the turn it is {os.path.getsize(p) / 1e6:.0f} MB packed"
     about |= {"until": until, "MB on the disk, cards too, by cut": mb, "packed": os.path.getsize(p), "sha256": sha(p), "locked with": key()}
-    lock(p, p + ".locked")
-    with open(p + ".locked", "rb") as f:
-        i = 0
-        while part := f.read(PIECE):
-            open(os.path.join(to, f"{school}.locked.{i:02}"), "wb").write(part); i += 1
+    i = pieces(p, to, school)
     about["pieces"] = i; json.dump(about, open(os.path.join(to, "about.json"), "w"), indent=1); shutil.rmtree(base)
     say(f"{school}: up to the {('flop', 'turn')[until - 2]}, {about['packed'] / 1e6:.1f} MB packed in {i} pieces")
 
@@ -161,13 +179,10 @@ class Others:
         to = os.path.join(W, "schools", name)
         if os.path.exists(to): return
         (k, about), (ref, at) = self.schools[name], self.ref[self.schools[name][0]]; p = os.path.join(W, name + ".tar.xz")
-        locked = "locked with" in about; assert not locked or about["locked with"] == key(), f"{name} is locked with another key than the one here"      # an open one is from the first kit
-        with open(p + ".came", "wb") as f:
-            for i in range(about["pieces"]): f.write(git("show", f"{ref}:{at}school/{name}.{'locked' if locked else 'tar.xz'}.{i:02}", text=False))
-        lock(p + ".came", p, back=True) if locked else os.replace(p + ".came", p)
-        assert sha(p) == about["sha256"], f"{name} came damaged"
+        if about.get("locked with") != key(): raise SystemExit(f"{name} is locked with another KEY than the one here")
+        whole(lambda i: git("show", f"{ref}:{at}school/{name}.locked.{i:02}", text=False), about["pieces"], name, about["sha256"], p)
         new = os.path.join(W, "schools.new"); shutil.rmtree(new, ignore_errors=True); os.makedirs(new)
-        subprocess.run(["tar", "-C", new, "--no-same-owner", "-xJf", p], check=True); os.makedirs(os.path.dirname(to), exist_ok=True); os.rename(os.path.join(new, name), to); [os.remove(x) for x in (p, p + ".came") if os.path.exists(x)]
+        subprocess.run(["tar", "-C", new, "--no-same-owner", "-xJf", p], check=True); os.makedirs(os.path.dirname(to), exist_ok=True); os.rename(os.path.join(new, name), to); os.remove(p)
 
 
 def deal(has, guesses):
@@ -244,5 +259,9 @@ def collect(to):
     print(f"has: {o.has}; schools: {sorted(o.schools)}, failed: {o.failed}; rows: {o.rows}")
 
 
+def check_key():
+    if key() != KEY_IS: print("this KEY isn't this job's"); sys.exit(1)
+
+
 if __name__ == "__main__":
-    what = sys.argv[1]; dict(find=find, evenings=evenings).get(what, lambda: {"pack": pack, "collect": collect}[what](sys.argv[2]))()
+    what = sys.argv[1]; dict(find=find, evenings=evenings, key=check_key).get(what, lambda: {"pack": pack, "collect": collect}[what](sys.argv[2]))()
