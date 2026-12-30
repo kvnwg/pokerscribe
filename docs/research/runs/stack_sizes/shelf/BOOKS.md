@@ -27,3 +27,14 @@
 | `six-25-160000000.small.bps` | 91,612,936 | `7e28610fe937edf99a05004d4a497b1d012126e11dddaa9a744cadeb52fa62a0` |
 
 **The big file is the one after the last round; the `small` one with the last number is the same book in its small form.** All of them lie in `/root/shelf` on this session's machine, which isn't kept for ever: they should travel soon.
+
+**The files of the check** (settings in `check.py`, all trained by 22:20 UTC, 1 h 38 min together, $0):
+
+| File | Bytes | sha256 |
+| --- | ---: | --- |
+| `small-50.bps` | 9,048,275 | `93b181e04ea019a440de148db505289a8e460a3e68745f45e55cc9f8d3655534` |
+| `small-100.bps` | 19,062,678 | `8cf3aba299c1081067b453d77fcf92d86aa287703e14b6dc3aa5f254760b6140` |
+| `odd2.bps` | 1,759,933 | `ffe6ddb753c042295a442b53eb1855b067df7593e35f53d9a0155422b4b7355b` |
+| `third2.bps` | 2,280,749 | `6f9bb24f1d17f9e446b3401d04187bc946d2a249672579caa11c6be86346c19a` |
+| `mwi25.bps` | 517,728,365 | `e3dd469e19ede8aefff51ea67dfc1b20b28094c462b8f186dd9e80559e8b8077` |
+| `odd25.bps` | 45,515,783 | `375f15f359acd0d9224b91fdd5ece5e3ad82b38a74d2be58201c96bf4874ba25` |

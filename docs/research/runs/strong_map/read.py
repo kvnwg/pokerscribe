@@ -39,7 +39,7 @@ KEYS = {
     "facing": lambda x: ("nothing" if x["raises"] == 0 else "a raise" if x["raises"] == 1 else "a second raise" if x["raises"] == 2 else "a third or later") if x["street"] == 0 else
         ("nothing yet" if x["raises"] == 0 else "a bet" if x["raises"] == 1 else "a raise" if x["raises"] == 2 else "a third raise or later") if x["call"] > 0 or x["raises"] else "nothing yet",
     "limps": lambda x: f"{x['calls']} called" if x["street"] == 0 else "after the flop",
-    "size": lambda x: "nothing to call" if x["call"] <= 0 else "under a third" if pot_share(x) < 0.34 else "up to two thirds" if pot_share(x) < 0.67 else "up to the pot" if pot_share(x) <= 1.01 else "more than the pot",
+    "size": lambda x: ("nothing to call" if x["call"] <= 0 else f"to call, blinds: {'1 or less' if x['call'] <= 1 else '1 to 3' if x['call'] <= 3 else '3 to 8' if x['call'] <= 8 else '8 to 20' if x['call'] <= 20 else 'over 20'}") if x["street"] == 0 else "nothing to call" if x["call"] <= 0 else "under a third" if pot_share(x) < 0.34 else "up to two thirds" if pot_share(x) < 0.67 else "up to the pot" if pot_share(x) <= 1.01 else "more than the pot",
     "pot": lambda x: "under 5" if x["pot"] < 5 else "5 to 10" if x["pot"] < 10 else "10 to 20" if x["pot"] < 20 else "20 to 40" if x["pot"] < 40 else "40 and more",
     "left": lambda x: f"{x['left']} still in",
     "first": lambda x: "our first move" if x["mine"] == 0 else "we have moved before",
