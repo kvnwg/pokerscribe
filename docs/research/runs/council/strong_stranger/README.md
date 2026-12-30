@@ -118,6 +118,17 @@ At the weak tables all three files are guesses, as it would be fielded.
 
 **Order:** strong, two weak, weak; first today's bot and B in its four forms, then A and A3 on the same cards.
 
-## Step 3: a cheat
+## Step 3: a cheat (written 30 December, 06:02 UTC, before any counted hand of it)
 
-He looks weak on purpose. How soon and how surely the gate opens for him, and what he takes, is measured with `warm`, not argued.
+He looks weak on purpose, until ours trust that he is, and then he strikes. **What the third answer can change is only when ours are open to him.** How they play once they are open is the same with it and without it, so what an open hand brings him is known (`../alone/safer/README.md`).
+
+**On paper** a third answer can't help him at the same line: a further guess only makes "he is weak" less sure. But here it replaces the rise, and the rise asks for more with every hand. So he could gain in a long evening, and that is measured.
+
+**What is played** (`cheat.sh`, the program `warm`): one cheat at a table with five of ours on the real file, 40 evenings of 300 hands a way, cards 1,320,934. He acts in three ways: `small:1` (checks and calls at most one blind, the cheapest way found so far), `gives:6` (the limper who gives up), `limps:3` (limps in every third hand). Beside them `file`, who doesn't act. Ours are B with `rise=0.02`, and B with the third answer in its place and all three files as guesses. Without the file's mend for very big raises, which `warm` can't take.
+
+**How it is read** (`cheat.py`), once: the share of the hands before which one of ours is open to him, by session; the hand at which it first is; and what acting costs him.
+
+1. **The third answer helps the cheat** if with one of the three ways ours are open to him in more hands than with the rise, by more than two errors and by more than two points. Then what he takes is worked out anew with `../alone/told_cheat.py`.
+2. **It harms him** if they are open in fewer, by the same measure, with each of the three ways.
+3. Otherwise it does neither.
+
