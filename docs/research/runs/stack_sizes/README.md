@@ -170,6 +170,21 @@ By the names of the exam, council and thinking on (`programs/shelf.sh`, `engine/
 - **An exam's configuration can't write the list yet.** It names single files that every machine fetches. Somebody has to put the list beside them on each machine. I left that open, because nothing in the running exam may change. `shelf:` is no option of the council, so no exam's names can hold it by accident (`tools/exam/tests/test_fourth.py` passes).
 - **The council's accounts are one set as well, as you asked.** What it spent at one depth is spent at the other.
 
+## The third answer and a shelf (asked on 30 December, 06:40 UTC)
+
+**The question.** `stranger=FILE@CARDS` (`../council/strong_stranger/README.md`, `claude/search-road-1`; pull request 463) puts a strong file into the notes as a third answer beside "weak" and "one of us". That file is a book for 100 blinds. What do the notes make of it when the bot plays from a shelf and everybody has 50?
+
+**From the code** (read on the head of 463, before anything was changed):
+
+- **A guess can't make anybody weaker.** The notes take the best of our file and the guesses, so somebody is called weak at most as often as without them, at any depth.
+- **Where a file is lost it "calls" with every hand.** As a guess that explains every caller perfectly, so a weak one could hide behind it; and it gives a fold or a raise the least a hand can get (one in a thousand), which a strong stranger would carry with him for the rest of the evening. So it is wrong in both directions.
+- **The outside bot's file stops the program** as soon as two players have different stacks: its reader takes only six equal ones. So a bot with it as a guess can't sit down at a real table.
+- **A bot on a shelf wouldn't open at all beside the folding doll of 463** (`search::chairs`), because the doll looks for one file in the name.
+
+**What is changed, ready for the merge:** a guess that is lost at a table it wasn't made for is no guess there. Our own file answers in its place, the book of that hand, so that hand speaks neither for him nor against him beside us (`council/src/strange.rs`). The outside bot's file is asked at its own table alone. At exactly 100 blinds nothing is touched, because the third answer was measured there. The doll reads a shelf, and gives a table as many chairs as the nearest of its books has.
+
+**A look at the notes alone** (`programs/guess.sh`, `exam/examples/guess_look.rs`; the lab files, a shelf with `o50` and `o100`, the guess `s100`, practice cards 1,320,780, 16 evenings of 300 hands a row; written at 07:12 UTC, after two evenings that only tried the program). One council keeps notes on five strangers (`s50` and `s100`, by the depth) or five weak ones, everybody with 50, then every seat with 50 or 100. The same hands are read without the guess, with it as it was, with it where it knows its way (the change), with it at 100 blinds alone, and with a book of the stranger for each depth. **What it decides:** whether the guess may speak at other depths at all while it isn't lost. It may if the notes call weak players weak in at most 2 points fewer of the hands than without it, which is what the third answer's own page allows; else it is asked at its own table alone.
+
 ## What the real file must answer (`real/README.md`, ready since 04:10 UTC on 30 December)
 
 - **How large the price is for `five` at 50 and at 200 blinds can't be said without a file of its size that practised there.** What can be said on the free machines is a lower bound: what a small file of that depth, trained on the spot, still wins more than `five` in the same chair.
