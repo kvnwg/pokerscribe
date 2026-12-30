@@ -14,6 +14,8 @@
 //!   With `second=FILE2&second-pays=X` a second file plays some of its hands (`council::second`). Its moves are then the ones that the council's are priced against.
 //!   **What the switch brings** is priced too: at our first decision in each of its hands, the whole hand is played `--price` times by either file, against the very
 //!   players and hands at the table (column `switched`). With the priced changes on top that is all an arm wins more than our file, without most of the luck.
+//!   With `seen=N` it has watched the very five for N hands before the session's first one, on cards of their own and with our plain file in our chair: what learning in one
+//!   evening costs. Nothing of those hands counts, and no account is kept with it. **A measuring tool too.**
 //! - **`file=PATH`**: that file alone in every hand, on the same card groups as `--file`. Its chips count, and nothing of it is priced.
 //! - **Somebody who sees more than anybody at a table can** (`see=`). `see=truth` knows the strategies of the very five who sit
 //!   there, never their cards. `see=maker` has 200 others from the same maker and finds out who fits, as the council does.
@@ -123,6 +125,8 @@ const ASKED: usize = 12;
 const LEAST_HAND: f64 = 1e-3;
 const LEAST_SHOWN: f64 = 0.02;
 const SALT: u64 = 1;
+/// Whose hands are watched beforehand: their cards come from here.
+const WATCHED: u64 = 0x5EE9;
 
 /// One of the exam's weak players whose strategy is known.
 #[derive(Clone, Copy)]
@@ -452,6 +456,54 @@ impl Player for SeerSeated {
     }
 }
 
+/// Somebody who has watched the five for so many hands before the session begins, `seen=N`.
+struct Studied {
+    inner: Box<dyn Player>,
+    /// Sits in our chair in those hands.
+    plain: Arc<Council>,
+    tables: Tables,
+    hands: u64,
+    /// The seed of the sessions; the watched hands have others.
+    seed: u64,
+}
+
+impl Player for Studied {
+    fn begin_session(&mut self, session: u64) {
+        self.inner.begin_session(session);
+        let usual = SessionConfig::new(self.seed, 1);
+        let game = Config::new(&[usual.stack; 6], usual.small_blind, usual.big_blind, 0, 0).expect("a table");
+        // Players with moods leave copies of themselves for the counted hands only.
+        let left = MOODS.with_borrow_mut(std::mem::take);
+        let mut players: Vec<Box<dyn Player>> = std::iter::once(agent("plain", Arc::clone(&self.plain))).chain(self.tables.agents(session)).map(|x| x.player()).collect();
+        players.iter_mut().for_each(|p| p.begin_session(session));
+        let (mut ids, mut decisions) = ((0..6).collect::<Vec<u32>>(), arena::Decisions::new());
+        for h in 0..self.hands {
+            let deal = mix(mix(mix(self.seed, session), WATCHED), h);
+            let seeds: Vec<u64> = ids.iter().map(|&id| mix(mix(deal, 1), 100 + id as u64)).collect();
+            let hand = arena::play_hand_known(&game, &nlhe::Rake::NONE, nlhe::Deal::from_seed(deal, 6, 0), &mut players, &seeds, &ids, &mut decisions).expect("a seeded deal is valid");
+            let us = ids.iter().position(|&id| id == 0).expect("we sit somewhere");
+            let view = View::finished(&hand.state, us, seeds[us], hand.payouts[us]).with_ids(&ids);
+            self.inner.begin_hand(&view);
+            self.inner.end_hand(&view);
+            players.rotate_right(1);
+            ids.rotate_right(1);
+        }
+        MOODS.with_borrow_mut(|all| *all = left);
+    }
+
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.inner.begin_hand(view)
+    }
+
+    fn act(&mut self, view: &View<'_>) -> Action {
+        self.inner.act(view)
+    }
+
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.inner.end_hand(view)
+    }
+}
+
 /// A file that plays alone, as a council that asks nobody.
 fn alone(file: Arc<dyn File>) -> Council {
     Council::new(file, Named::parse("f?kinds=none&notes=off&gate=off").expect("options").options)
@@ -471,7 +523,15 @@ fn opponent(name: &str) -> Agent {
 }
 
 /// An arm by its words: a seer, or a council with its options, and beside it the file that plays some of its hands, alone. `name`: our file's.
-fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64, books: Option<usize>) -> (Agent, Option<Council>) {
+fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64, books: Option<usize>, seed: u64) -> (Agent, Option<Council>) {
+    if let Some(hands) = words.split('&').find_map(|x| x.strip_prefix("seen=")) {
+        assert!(!words.contains("pays=") && !words.starts_with("file="), "seen= is for a council that keeps no accounts, or a seer");
+        let hands = hands.parse().expect("seen=: a number of hands");
+        let rest: Vec<&str> = words.split('&').filter(|x| !x.starts_with("seen=")).collect();
+        let (known, _) = arm(&rest.join("&"), name, file, tables, crowd_seed, None, seed);
+        let plain = Arc::new(alone(Arc::clone(file)));
+        return (Agent::new(words, move || Box::new(Studied { inner: known.player(), plain: Arc::clone(&plain), tables, hands, seed })), None);
+    }
     if let Some(path) = words.strip_prefix("file=") {
         return (agent(words, Arc::new(alone(beside(name, path)))), None);
     }
@@ -683,7 +743,7 @@ fn main() {
     let judge = Arc::new(alone(Arc::clone(&file)));
     let (agents, seconds): (Vec<Agent>, Vec<Option<Council>>) =
         std::iter::once((agent("plain", Arc::clone(&judge)), None))
-            .chain(names.iter().enumerate().map(|(k, x)| arm(x, &name, &file, tables, 1_317_723, args.contains_key("books").then_some(k + 1))))
+            .chain(names.iter().enumerate().map(|(k, x)| arm(x, &name, &file, tables, 1_317_723, args.contains_key("books").then_some(k + 1), seed)))
             .unzip();
     // Another file's moves aren't changes of ours.
     let other: Vec<bool> = std::iter::once(false).chain(names.iter().map(|x| x.starts_with("file="))).collect();
