@@ -4,7 +4,8 @@
 use lbr6::config::{Bet, Lbr6Config, StreetPolicy};
 
 /// `trap-turn` waits on the flop only, `trap-river` weighs more sizes when it bets the river, `trap-all` also plays its best before the flop, `half6` bets half a pot
-/// or all in on every street, `trap-half` waits like `trap6` and then bets half a pot, a pot or all in. `trap-menu` is `trap-all` with five sizes for each of its bets. Every other name is LBR6's own.
+/// or all in on every street, `trap-half` waits like `trap6` and then bets half a pot, a pot or all in. `trap-menu` is `trap-all` with five sizes for each of its bets. `trap-quiet` is `trap-all` who may also bet on the flop and the turn if that makes
+/// him look more like us (`fill.rs`). Every other name is LBR6's own.
 pub fn attacker(name: &str) -> Option<Lbr6Config> {
     use Bet::{AllIn, MinRaise, Pot};
     let fcpa = || vec![Pot(1.0), AllIn];
@@ -15,6 +16,11 @@ pub fn attacker(name: &str) -> Option<Lbr6Config> {
         "half6" => Lbr6Config::post_grid([vec![Pot(0.5), AllIn], vec![Pot(0.5), AllIn], vec![Pot(0.5), AllIn]]),
         "trap-all" => {
             let mut config = Lbr6Config::trap6();
+            config.streets[0] = StreetPolicy::Local { bets: fcpa() };
+            config
+        }
+        "trap-quiet" => {
+            let mut config = Lbr6Config::post_grid([vec![Pot(0.5), Pot(1.0)], vec![Pot(0.5), Pot(1.0)], vec![Pot(0.5), Pot(1.0), AllIn]]);
             config.streets[0] = StreetPolicy::Local { bets: fcpa() };
             config
         }

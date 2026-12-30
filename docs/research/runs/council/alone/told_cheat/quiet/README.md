@@ -1,6 +1,25 @@
 # The quiet striker: what does a cheat keep who knows the new upper line?
 
-**Status, 30 December 2026, 14:52 UTC: the rule, written before any hand of this page was counted.** $0, one container and the lab's small files. It adopts nothing.
+**Status, 30 December 2026, 15:20 UTC: FIRST WORD, not the answer. Leans to NO LINE HOLDS.** $0, one container and the lab's small files. It adopts nothing. The rule below was written at 14:52 UTC, before any hand of this page was counted.
+
+**First word**, from 12 evenings beside each stranger and three lambdas only (0, 0.05, 0.1). He needs very little to look quiet:
+
+| | gives up a hand | S grows a hand after 30 hands: beside small, second |
+|---|---:|---:|
+| Takes all (lambda 0) | 0 | 0.80, 0.72 |
+| Lambda 0.05 | 0.008 | 0.55, 0.44 |
+| Lambda 0.1 | 0.027 | 0.33, 0.22 |
+
+What the best plan keeps above our best bot untold, bb/100 (it may keep at most 5, by the upper g at most 7.5; one name all evening, because the built word lets nobody in who comes later):
+
+| Line | beside small, middle (upper) | beside second, middle (upper) | |
+|---|---:|---:|---|
+| 6 + 0.3 | +2.1 (+4.2) | +4.2 (+7.3) | holds so far, by a hair |
+| 6 + 0.4 | +4.1 (+7.3) | **+5.5 (+9.2)** | breaks |
+| 6 + 0.5 | **+5.4 (+9.1)** | **+6.3 (+10.2)** | breaks |
+| 6 + 0.7 | **+6.7 (+10.6)** | **+7.1 (+11.0)** | breaks |
+
+More ways to be quiet can only add to that: larger lambdas and bets for looks on the flop and the turn are being played now, then the best plan live at the built word.
 
 **Like you're five:** our bot is told "you sit alone, be brave", and it plays wild against anybody who looks different from us. A cheat likes that, because he knows how to win from a wild bot. The new idea: a cheat who takes all he can looks *much too* different, more than any real weak player.
 So above an upper line the bot calms down again. But the cheat knows the line. He can take a little less and look less strange. How much does he still get?

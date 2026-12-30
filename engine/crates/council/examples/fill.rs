@@ -8,12 +8,12 @@
 //!
 //! `DOOR` says which of his moves he takes to be booked: `shut`, all of them; `open`, those after our chair has folded; `us`, those before it has. `M`: what a booked blind is worth to him in blinds.
 //! `quiet` (with `--council`): `M` is what one more in the logarithm of the odds that he isn't like us costs him, in our notes after the hand (`docs/research/runs/council/alone/told_cheat/quiet/README.md`),
-//! and nothing is worth what it books. `mask`: he makes our file's moves. `floor`: his account is empty, so what would be taken off it doesn't count. `--guess`: he takes another salt for ours, so he doesn't know the errors of the play-outs. `--his`: he hasn't got our file and
+//! and nothing is worth what it books. With the setting `trap-quiet` he may bet on the flop and the turn too, for looks. `mask`: he makes our file's moves. `floor`: his account is empty, so what would be taken off it doesn't count. `--guess`: he takes another salt for ours, so he doesn't know the errors of the play-outs. `--his`: he hasn't got our file and
 //! reckons with this one; what is booked is booked against ours. `--place K`: our chair is the K-th on his left, 1 if nothing is said.
 //!
 //! `--council WORDS`: our chair is a live council (a trial's words too), and he reads its notes before every hand, as somebody does who keeps the same books. When it is open to him he takes it for what it is,
 //! and nothing is booked in the hand. `--plan FILE` then says what a booked blind is worth to him in the other hands (`M` is `plan`): a line for each number of hands left, the last for all larger ones, and in
-//! it a number for each fifth of a blind on his account (`purse.py --plan`). Three columns more: whether we were open when the hand started, what stood on his account, and what we had charged him so far.
+//! it a number for each fifth of a blind on his account (`purse.py --plan`). For `quiet` it is a line for each hand of the evening and in it a lambda for each half step of S from -15 on (`plan.py --plan`). Three columns more: whether we were open when the hand started, what stood on his account, and what we had charged him so far.
 //! And two with `quiet` and `mask`: how sure our notes were before the hand that he isn't like us, and what he gave up in it after our fold.
 //!
 //! One line a hand, in big blinds, into `FOLDER/DOOR_SETTING_M.csv`: his seat, what he won with all-in equity, whether his cards were shown, what all his moves book (as `council::account::paid`),
@@ -146,7 +146,10 @@ impl Filler {
             self.setup.opponents[self.place - 1] = plays;
             (live.open, live.age) = (open, 0);
         }
-        if let Some(plan) = &live.plan {
+        if let Some(plan) = live.plan.as_ref().filter(|_| self.door == Door::Quiet) {
+            let line = &plan[(self.hand as usize).min(plan.len() - 1)];
+            self.worth = line[(((live.council.sureness(known[0]) + 15.0) * 2.0).round().max(0.0) as usize).min(line.len() - 1)];
+        } else if let Some(plan) = &live.plan {
             let line = &plan[((live.hands - self.hand) as usize - 1).min(plan.len() - 1)];
             self.worth = line[((account.max(0.0) * 5.0).round() as usize).min(line.len() - 1)];
         }
@@ -159,6 +162,13 @@ impl Filler {
         let (me, bb) = (view.seat(), s.big_blind() as f64);
         if view.legal().fold {
             options.push((Action::Fold, 0.0));
+        }
+        if self.setup.config.name == "trap-quiet" && matches!(view.street(), Street::Flop | Street::Turn) {
+            // LBR thinks too much of an early bet (`trap-all`, who waits, wins more), so none is worth more to him than the best of his other moves.
+            let raises = |x: &(Action, f64)| matches!(x.0, Action::RaiseTo(_));
+            let most = options.iter().filter(|x| !raises(x)).map(|x| x.1).fold(f64::NEG_INFINITY, f64::max);
+            options.iter_mut().filter(|x| raises(x)).for_each(|x| x.1 = x.1.min(most));
+            options.sort_by_key(raises); // at the same worth he waits
         }
         let free = options.iter().map(|x| x.1).fold(f64::NEG_INFINITY, f64::max) / bb;
         let (action, value) = if self.door == Door::Mask {
@@ -192,7 +202,7 @@ impl Filler {
             };
             let score = |x: &(Action, f64)| x.1 / bb - if self.worth > 0.0 { self.worth * surer(x.0) } else { 0.0 };
             let scores: Vec<f64> = options.iter().map(score).collect();
-            let k = (0..options.len()).max_by(|&a, &b| scores[a].total_cmp(&scores[b])).expect("a move");
+            let k = (0..options.len()).rev().max_by(|&a, &b| scores[a].total_cmp(&scores[b])).expect("a move"); // the first of the best
             (options[k].0, options[k].1 / bb)
         };
         self.cost += free - value;
