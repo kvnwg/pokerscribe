@@ -67,3 +67,26 @@ The figure is rung 7 less rung 6 **at the folk**, priced, session by session, af
 bash docs/research/runs/council/rest/planning.sh FILE CARDS ROOM 32          # the folk first, then the exam's three
 python3 planning.py FOLDER                                                  # the reading
 ```
+
+## The fifth plan inside the council (written 11:02 UTC, before its first counted hand)
+
+**The question.** A fairy who knows everybody wins 30.4 ± 11.6 more at the folk if she may also imagine that our own file plays on. Does B, who only guesses who sits there, get any of it? The word is there (`plans=file`), so this costs an hour of this machine and nothing else.
+
+**Like you're five.** In the robot's picture of "what happens next" we play like one of four very simple robots. Now it may also picture us as we really are. For the fairy that was worth a lot.
+
+| Form | Words |
+| --- | --- |
+| B, `trim` | `salt=1&home=seat&agree=off&pays=0.19&credit=60&copies=2&counts=now&lent=1&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02` |
+| **The fifth plan on every street** | the same with `&plans=file`. **This one is judged** |
+| Beside it, only before the flop | the same with `&plans=file-before`. It explains, it isn't judged |
+
+**What speaks against it:** on 26 December `plans=file-before` lost 1.09 ± 0.46 with the council of that day (`../own_plan/README.md`). There all kinds of model had to agree, and it was charged a dearer price because a clever cheat won a little more from it. B takes the average of its kinds and has another purse. That is a reason to ask again and no proof.
+
+**Cards:** the lab file, the ladder's seeds and sessions 0 to 63 at `folk`, `formula`, `amateur`, `learned` and `gut` (1320656 to 1320660). **Time:** about 45 minutes (practice cards at 11:01 UTC: 70 seconds of 4 cores for 4 sessions with four forms at the folk). **Hints from those 4 sessions, they decide nothing:** +49 ± 27 at the folk, +20 ± 7 at `formula`; without purse, gate and caution it was behind instead (28 ± 29 and 23 ± 48).
+
+**How it is read:** once, after 64 sessions a table. **It goes on** if it is ahead of B by 2.5 errors in the mean of the folk and the exam's three (priced, session by session), and not behind by more than one error at the folk, at `gut` or in the mean of the three. Going on means a test on the real file and then the exam's own road with the clever cheats, who aren't here: that is where it failed last time. Nothing is adopted by this.
+
+```
+bash docs/research/runs/council/rest/fifth.sh FILE CARDS ROOM 64
+python3 fifth.py FOLDER
+```
