@@ -84,11 +84,15 @@ Today's best bot to the letter (`../exam/braver/FROZEN_BRAVER.md`) against itsel
 **The rule, written at 22:46 UTC on 30 December, before any hand on a real file:**
 
 1. **First, is the gear on at all?** After the first four pieces at `bot` (40 sessions) `gears.py on` is read, and nothing else. If the high gear answers fewer than 40% of what the thinking is asked there (mostly last cards of two, each asked with every hand), the test stops: the lab's strangers were too much like us. (In one practice session in the lab it was 82% at `other` and 0% at `formula`.)
-2. **One question, `both`:** yes if the three strong tables together, each counting the same, are ahead by 2.5 errors, and the three weak ones together aren't behind by 2.
-3. **If `both` says no, each half by itself,** by the same two lines, but with 2.8 errors at the strong tables, because these are two more tries.
+2. **Two questions side by side on the same cards, `soft` and `both`.** Each gets a yes if the three strong tables together, each counting the same, are ahead by 2.8 errors (2.8 and not 2.5, because they are two tries), and the three weak ones together aren't behind by 2. If both get a yes, the one that is further ahead at the strong tables goes on.
+3. **Only if both say no, each half by itself,** `doubt` and `leaning`, by the same two lines, also with 2.8 errors.
 4. `odd` has to be 0 and the chips within 3 errors of the forks. Read once, when all machines are done.
 5. **A yes** means: on to the exam, together with thinking for three and more if that passes. It adopts nothing.
 
 **The start line's program ran through once in small** on the lab files (22:57 UTC, seed 1,321,973, one session at `other` and one at `formula`): rows, pushes and headline were there, and `odd` was 0.
 
-**A third form that may come in, `soft` (`step=4`, the river's alone; noted 23:00 UTC, 30 December):** the map of strong tables (branch `claude/mixed-pots-1`, 21:39 UTC, first set, one table) says that only a small step from the book catches what is left on the river. Alone and without a council it won 2.39 at the outside bot, `leaning` 1.94, and it lost 4.9 at the amateurs' table ([`../anchored/`](../anchored/README.md)), which is what a gear is for. The word can already have it (`ARMS=soft`). Whether it sits in step 4 hangs on the fresh hands that are played there now, and it is decided before the start line, not after a look at our own rows.
+**The third form, `soft`: `blind-river=0.05&step=4`, a small step from the book on the last card with the smaller doubt** (in since 23:50 UTC, 30 December, by the manager's word of 23:43, before any row of a real file). The map of strong tables says why (`../strong_map/README.md` on branch `claude/mixed-pots-1`, "The fresh hands, both tables", 240,000 hands at two lab strangers): on the river, over today's moves there, `step=4` with the doubt of 5% wins +2.35 ± 0.38, all of it at the stranger who is most like our file (+4.67 ± 0.53, the other +0.03 ± 0.56). `both` stands at +0.45 ± 0.21 there. Alone and without a council `step=4` lost 4.9 at the amateurs' table ([`../anchored/`](../anchored/README.md)), which is what a gear is for.
+
+- **Its own look on the lab files first,** as in step 3 and by its rule (weak tables together, two errors added, not behind by more than 0.3; strong ones together not behind by two errors; `odd` 0), on fresh cards: 1,321,966 to 970, 120 sessions at each strong table and 48 at each weak one, after the look at the other three.
+- **Its floor:** by default a move that the file makes more rarely than 1% counts as made that often. If the form with `floor=0.0001` beats this one by the map's own rule before the start line is given, `soft` takes that floor. After the start nothing changes.
+

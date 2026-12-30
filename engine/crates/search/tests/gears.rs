@@ -24,9 +24,10 @@ const IDS: [u32; 6] = [0, 1, 2, 3, 4, 5];
 const LOOSE: usize = 1;
 const USUAL: &str = "over:streets=turn+river&iters=3/5&blind=0.2&known=0.01@toy";
 /// The words of a high gear, and the whole name that has them: on every street, and on the river alone, where the two gears share what they solve before it.
-const GEARS: [(&str, &str); 2] = [
+const GEARS: [(&str, &str); 3] = [
     ("blind=0.05&anchor=4&floor=0.0001", "over:streets=turn+river&iters=3/5&blind=0.05&known=0.01&anchor=4&floor=0.0001@toy"),
     ("blind-river=0.05&anchor=4&floor=0.0001", "over:streets=turn+river&iters=3/5&blind=0.2&blind-river=0.05&known=0.01&anchor=4&floor=0.0001@toy"),
+    ("blind-river=0.05&step=4", "over:streets=turn+river&iters=3/5&blind=0.2&blind-river=0.05&known=0.01&step=4@toy"),
 ];
 
 fn council(words: &str) -> Arc<Council> {
@@ -57,7 +58,7 @@ fn bot(council: &Arc<Council>, usual: &Arc<Searcher>, sign: Option<Sign>, words:
 #[test]
 fn each_gear_is_the_whole_bot_of_that_gear() {
     let council = council("pays=0.06&credit=60&copies=2&counts=now&asked=2&kinds=GT");
-    for (told, (words, high_name)) in [(false, GEARS[0]), (false, GEARS[1]), (true, GEARS[1])] {
+    for (told, (words, high_name)) in [(false, GEARS[0]), (false, GEARS[1]), (true, GEARS[1]), (false, GEARS[2]), (true, GEARS[2])] {
         let usual = Arc::new(over(USUAL));
         let sign = Sign { most: 0.5, hands: 40 };
         let mut low = bot(&council, &usual, None, words, told);
