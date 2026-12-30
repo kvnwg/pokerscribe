@@ -13672,6 +13672,111 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **By itself the file is better** (+1.25 ± 0.12 in the fifth exam). But the thinking adds 2.65 ± 0.12 to it among strangers and 3.44 ± 0.12 to `five`: less on the flop (0.22 against 0.54), on the turn (1.00 against 1.30), and perhaps on the river (1.42 against 1.60).
 - **So a file's lead without thinking is no forecast of the whole bot's.** The file, its exam, its check for holes and this exam cost about $33. From now on a small free pair has to win with the thinking on before a full-size training is proposed.
 
+## 29 December 2026: still finer card groups: no ($2.62)
+
+**Page:** `docs/research/runs/shared_tree/finer_still/README.md`. Six sets on a rented 8-core machine, 28 December, 22:17 UTC, to 29 December, 09:09 UTC, $2.62 of $4.00, launched from 2af392593. Read once at 18:21 UTC.
+
+- **Less today's finest groups (1,000 / 550 / 200 on flop, turn and river), 100 million rounds, among strangers:** a finer turn (1,500) +0.24 ± 0.10, finer everywhere (2,000 / 1,500 / 500) +0.37 ± 0.11. About +0.46 was needed for an even chance in an exam of twice the size. **The rule says no to both.**
+- At the exam's weak kinds 0.00 ± 0.12 and +0.19 ± 0.12, at the folk -0.20 ± 0.21 and -0.44 ± 0.22. fcpa6 wins less from both.
+- The step before (200 groups to today's) had brought 0.69 ± 0.09. Each step brings less, and a file's lead shrinks once the bot thinks, so no larger training is planned.
+
+## 29 December 2026: a braver council for full accounts, the first look ($0)
+
+**Page:** `docs/research/runs/council/bold/README.md`. `five` without its mend, 40 sessions of 300 hands at each of five kinds of weak players, seeds 1,320,261 to 1,320,265, every changed move priced against the very players, the related kind of model left out. On the manager's machine, 15:45 to 17:53 UTC.
+
+- **`bold=0.19:1:agreed` less today's council, bb/100:** folk +21.5 ± 5.7, `gut` +22.2 ± 6.7, `formula` +6.7 ± 4.8, `learned` +2.4 ± 2.1, `amateur` +1.0 ± 3.6; over the five +10.8 ± 2.2. V2 of 25 December wins as much (+10.0 ± 2.1).
+- **A look, no proof.** Open: safety, the form with all four kinds of model seated, tables where only some players are weak, and the same with the thinking on.
+
+## 29 December 2026: the rematch with the yardstick: our new bot is ahead in all three questions ($4.01)
+
+**Page:** `docs/research/runs/pluribus_yardstick/again/RESULTS.md`. The whole new bot (`four-flopturn`, council, thinking, guess) against a bot by Pluribus's published recipe on `big-tree`. Launched from c3a168b45, rented on 29 December from 04:59 to 07:39 UTC ($4.01 of $4.50), the slowest table finished on the manager's machine. Read once at 19:49 UTC.
+
+- **Our new bot minus the yardstick, bb/100:** face to face +2.26 ± 0.24 (26 December: -1.40 ± 0.57), among five of the outside bot +5.07 ± 0.46, at the three weak kinds +18.70 ± 1.70. Ahead in all three by the rule.
+- **Beside the real Pluribus, an estimate and no result:** face to face -0.14 ± 1.29, among strong strangers +2.67 ± 1.35, at weak tables +16.30 ± 2.12.
+- This bot tied with today's best in the exam of the same morning, so about the same should hold for our best bot. It wasn't seated here.
+
+## 29 December 2026: fresh eyes: with only some weak players at the table the council keeps a fifth of its win ($0)
+
+**Pages:** `docs/research/runs/fresh_eyes/README.md`, `MIXED.md`. A helper that hadn't worked on the project read it from the outside and played one small look: 300 tables with five weak players (the folk's open people), 400 with two and 400 with one, the others copies of one strange file, small lab files.
+
+- **Today's council less the plain file, bb/100 in chips:** +20.3 ± 2.3 with five weak players, +4.5 ± 1.0 with two, +1.9 ± 0.8 with one. It keeps 0.22 ± 0.05 and 0.09 ± 0.04; by their number it would be 0.40 and 0.20. The likely reason: one strong player who is still in shuts it.
+- Every exam of ours seats five weak players of one kind. A worker of its own now looks for a safe way to act with a strong player in the pot (`claude/mixed-pots-1`).
+- V2 less today's council with five weak ones: +1.4 ± 3.4, less than the +8 to +10 of the older tests. The sealed people decide, once.
+
+## 29 December 2026: gifts that nobody shows: a lot is hidden, and it can't be booked safely ($0)
+
+**Page:** `docs/research/runs/council/unshown/README.md`. The lab file of `fresh_eyes/MIXED.md`, 30 tables of 300 hands at each of five kinds of weak players, every move priced with the player's own cards, cards 1,320,701. Read on 29 December, 21:32 to 22:24 UTC.
+
+- **Hidden before the flop: 32.6 ± 1.4 big blinds a session,** beside 48.6 ± 5.8 that the account books today. In chips three ways to act weak lose what the account says they give.
+- **A score for the first decision that no cheat can fake books 5.8 at best,** with the player's habits known beforehand, and would replace 7.7 of today's. The bar was 30% more in the accounts. How often somebody enters a pot proves next to nothing.
+- **Weighing shown hands by our own chances to end them** books up to 31% ± 14 more, in few big lumps, and no more hands are paid for (-0.6 ± 0.5 in 100). Nothing goes to the table.
+- **What is short is the steady flow, not the sum:** all five players are paid up in 48% of the hands today, and would be in 84% if the book saw every card before the flop.
+
+## 29 December 2026: the braver council with all four kinds of model seated, the second look ($0)
+
+**Page:** `docs/research/runs/council/bold/README.md`, step 1. The real file `five`, 40 sessions of 300 hands a kind, priced, the first look's cards. Read at 20:21 UTC. It chooses nothing.
+
+- **`bold=0.19:1:agreed` less today's council, bb/100:** `amateur` -0.8 ± 4.4, `formula` +12.9 ± 4.3, `learned` +11.1 ± 4.3, together +7.7 ± 2.5. V2: -2.6 ± 4.6, +10.6 ± 4.7, +10.9 ± 4.6, together +6.3 ± 2.7.
+- The average of the four kinds at today's price, which isn't safe, is 25.6 ± 2.9 ahead. The price of safety is the largest thing left at weak tables.
+
+## 29 December 2026: a learned judge for the council: no better than the plain average
+
+`docs/research/runs/council/judge/README.md`, $0, lab file of 70 minutes. Can the council learn from decisions with a known price how far its four kinds of model can be trusted? 560 sessions at seven kinds of table, each without the related kind of model. Every rule's choice counted with its true worth, each judge fitted without the table it is counted at. bb/100 over the plain file:
+
+- all agree +21.2 ± 1.0, the average +49.5 ± 1.8, the average with extra bluffs only if all agree +49.4 ± 1.8;
+- a judge of a few knobs +44.1 ± 1.8 (5.4 ± 0.6 behind the average), a regression on 27 numbers +29.3 ± 1.5 (20.2 ± 0.9 behind), and one look after the fact 3.9 ± 0.8 behind.
+
+**No judge goes on to a test.** A big blind that the average promises is worth 0.95 at one table and 0.13 at another, and how surprised the models are by a player doesn't tell which. `gut` and `folk` weren't touched. The log (`log=on`) stays, off unless asked for. The judge's code is taken out again, commit 37a1214c has it.
+
+## 29 December 2026: the braver council on the real file ($1.98)
+
+**Page:** `docs/research/runs/council/bold/rented/RESULTS.md`. `five` without mend and thinking, on the rented 64-core machine, 1 hour 18 minutes until 21:59 UTC, launched from f1bb1e3f5, seeds of `bold-safety` and `bold-fielded`. Read once, by the rules of the two plans.
+
+- **Six forms, all four kinds of model seated, 400 sessions at each of five kinds, less today's council, bb/100:** `bold-fitted` +14.8 ± 0.9 and `bold-agreed` +10.3 ± 0.8 pass the screen. `bold-average` +9.7 ± 0.8, V2 +9.1 ± 0.8 and `average-0.24` +8.8 ± 0.8 aren't shown to stay above -2 at `amateur`.
+- **The price of 0.19 doesn't hold.** A new strike, `trap-all`, wins +1.031 ± 0.120 a hand from open `agreed` councils (price 0.26) and +0.364 ± 0.085 from today's (0.11, in use 0.06).
+- **The best plan of somebody who knows everything, on paper, with its upper bound:** against five of ours today's +13.6 (+22.3), `bold-agreed` +14.1 (+21.8), V2 +10.2 (+14.9). Against one alone among weak players +9.3 (+16.5), +20.0 (+30.4), +18.1 (+27.6). `bold-fitted` has no strike of its own yet.
+- **A larger credit** (80 sessions a kind): 30 blinds win +11.1 ± 1.6 more for `bold-agreed` and +11.6 ± 1.6 for V2, and give five of ours' attacker about 9 to 10 more. Alone it costs 2 to 4.
+- Nothing is adopted. The form and the safety are for the manager and the owner.
+
+## 29 December 2026: with two weak players of five there is little to win by asking the strong ones nothing ($0)
+
+**Page:** `docs/research/runs/council/mixed/README.md` (on `claude/mixed-pots-1` until it is merged). Small files, 40 sessions of 300 hands at each of five kinds, two weak players and three copies of a strong stranger, priced. Read once, 22:39 UTC.
+
+- **Today's council that asks nothing of the strong players still in, less today's: +3.23 ± 0.80 bb/100.** With two errors off 1.63, and 2 were asked. Stopped before any lock was built.
+- The braver ways win 2.67 ± 1.21 more than today's there without opening a hand beside a strong player.
+
+## 29 December 2026: which of the council's moves are worth their price: no form beats today's best one
+
+`docs/research/runs/council/worth_price/README.md`, $0, the same lab file. What does each kind of move win from weak players (560 sessions, seven tables), and what does a cheat who knows everything win from it (four strikes, 7,680 hands each, taken apart decision by decision; the parts add up to what was played)? Then 576 ways of choosing moves in three frames, each at its own safe price and with real accounts, each table left out once.
+
+- The forms that the paper picks are 11.7 ± 1.1, 12.8 ± 1.1 and 0.2 ± 0.1 bb/100 behind `pays=0.06&credit=7.5&bold=0.19:1:agreed`; the bar was 4 ahead with two errors to spare. The best with everything in view is 1.0 ± 0.2 ahead.
+- **What stands in the way:** the accounts are dry only at some tables (all of `agreed`'s moves at 0.07 in place of 0.19 would bring only +5.6 ± 0.5), and the moves that win most, value bets and other sizes, are also those that a cheat wins most from.
+- Extra calls and extra bluffs win 0.15 and 0.13 for each blind that the worst cheat wins from them, all moves together 0.6. Folds and checks cost nothing one can see.
+- `agreed` costs 0.24 by this log and 0.22 by the old sum on the same strikes, not 0.19 (one lab file).
+
+Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring only.
+
+## 29 December 2026: a price that goes by the square of our copies: a first look, ways to break it, and a safer way ($0)
+
+`docs/research/runs/council/alone/README.md`. Tries of ideas, nothing adopted.
+
+- **The rule:** a hand of the braver council costs the price times the square of the number of councils that may be there (`copies=2&counts=now`), with a credit of 60 blinds. Careful among copies of ours, generous once it surely sits alone.
+- **First look at five weak kinds** (the real file, 8 sessions of 300 hands a kind, priced): `alone-fitted` +34.1 ± 7.0 bb/100 more than today's council. These cards flatter: the best guess is about 25. Less the bravest form of the first rented job: +10.1 ± 6.2. The careful way with the new counting: +4.1 ± 1.6.
+- **Among strong strangers** nothing is settled. The real file: -1.0 ± 0.7 less today's among five of `small` (16 sessions), +0.3 ± 1.1 among five of `second` (8). A lab file: +0.16 ± 0.19 (40 sessions, `STRONG_TABLES.md`). About 200 sessions more are being played. A stricter line for "surely not one of us" is built (`sure=X`).
+- **How it could be broken** (`BREAK_IT.md`, on paper): the count of our copies can't be cheated. New names are the hole (+56 bb/100 with five of ours, today +26), and a shared credit closes it (`lent=1`: +10). A fault was found on the way: the planner that "knows the book's dice" had thrown them with another function, so nobody had ever known the book's errors. Mended; it brings the cheat nothing.
+- **A safer way** (`safer/README.md`, the plan): on the lab file extra calls and extra bluffs win 5 of 49 bb/100 and give the worst cheat 37 of 81 (`council/worth_price/README.md`). Alone, with a full account, the price no longer sorts that out, so both are left out and measured on the real file.
+
+## 30 December 2026: two braver councils go into an exam, one that wins most and one that is harder to cheat ($0)
+
+`docs/research/runs/council/alone/README.md` and `alone/safer/README.md`. The real file, free machines, about 3,000 evenings of 300 hands. Nothing is adopted; the exam ([plan](runs/exam/braver/PLAN.md)) started at 02:30 UTC on 18 free machines.
+
+- **Why strong players were taken for weak ones:** the notes on a strong stranger walk up and down by luck, and the longer the evening the more seats walk over a fixed line (24 of 100 seats of `small` after 299 hands). So the line now climbs with every hand that the notes hold (`rise=X`).
+- **Candidate A, `lent-rise-0.02`:** the price goes by the square of the number of our councils that may be there, all of them share one credit of 60 blinds, and the line climbs by 0.02 a hand. **+31.4 ± 1.5 bb/100 more than today's council** at three weak kinds (920 evenings), -0.10 ± 0.11 among strong strangers (1,904 evenings that nobody had looked at before). Steeper lines keep 88 and 76 of 100 parts of the win, and 90 were asked for.
+- **Candidate B, `trim-rise-0.02`:** the same without extra bluffs, and another bet size only where all four models agree; extra calls stay. **+21.8 ± 1.2** (1,072 evenings), and more than A at `amateur` (+11.7 ± 2.1 against +9.4 ± 2.2).
+- **What a perfect cheat could take, on paper with the real file's strikes** (bb/100 of each of ours, the middle): from today's council 13.5 with five of ours at the table, 7.8 with two, 9.3 alone; from B 0.9, 3.2 and 1.7; from A 6.6 with two, about 17.5 alone so far, five are being played. **A checker from outside** went through the sums (`claude/yardstick-2`, `CHECK.md`): right for five and two, wrong for one alone, where a plan wasn't docked what a better one wins from the weak players beside us; mended the same hour (B 10.4 before, 1.7 now). His word: with five of ours B gives far less than today's bot, with two or one about as much (8 to 10 more or less can't be ruled out), and A alone clearly more, about twice as much (the first 16 sessions had said three times). He also found a plan nobody had played, a cheat who picks his cards; it is being struck now.
+- **A dead end, and a wrong paper.** Leaving out the extra calls too keeps only 57 of 100 parts of the win. The paper had said 93: where a form folds instead of calling, the rest of the hand is gone, and the paper went on counting it (`council/worth_price/ALONE.md`).
+- The rented job that was to price these forms ($2.72, cap $4.50) isn't needed any more: free machines did it.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

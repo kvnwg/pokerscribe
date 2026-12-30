@@ -1,0 +1,13 @@
+safer	&agree=off&calls=off&bluffs=off&pull=1:1:0.03
+safertwo	&agree=off&calls=off&bluffs=off&pull=1:1:0.03
+safest	&agree=off&calls=off&bluffs=off&sizes=agree&pull=1:1:0.03
+safesttwo	&agree=off&calls=off&bluffs=off&sizes=agree&pull=1:1:0.03
+safestcalls	&agree=off&calls=agree&bluffs=off&sizes=agree&pull=1:1:0.03
+safestcallstwo	&agree=off&calls=agree&bluffs=off&sizes=agree&pull=1:1:0.03
+careful	&agree=off&calls=agree&bluffs=agree&sizes=agree&pull=1:1:0.03
+carefultwo	&agree=off&calls=agree&bluffs=agree&sizes=agree&pull=1:1:0.03
+callers	&agree=off&calls=agree&bluffs=off&pull=1:1:0.03
+callerstwo	&agree=off&calls=agree&bluffs=off&pull=1:1:0.03
+trim	&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03
+trimtwo	&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03
+todaytwo	

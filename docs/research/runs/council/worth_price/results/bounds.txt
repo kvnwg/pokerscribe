@@ -1,0 +1,37 @@
+sure of the player and the account covers the braver way, by table: 0.84 0.48 0.21 0.93 0.44 0.51 0.31
+agreed in frame A at 0.07, less today's best form:  +5.6 ± 0.5   by table +7.1 +11.0 +1.7 +1.4 +13.5 +1.2 +3.2
+agreed in frame A at 0.10, less today's best form:  +3.6 ± 0.4   by table +5.6 +6.0 +0.9 +1.1 +8.5 +1.3 +1.8
+agreed in frame A at 0.13, less today's best form:  +2.3 ± 0.3   by table +3.7 +3.8 +0.5 +0.1 +5.8 +1.1 +1.2
+agreed in frame A at 0.16, less today's best form:  +0.9 ± 0.2   by table +1.2 +2.2 +0.2 -0.2 +1.8 +0.5 +0.4
+agreed in frame A at 0.19, less today's best form:  +0.0 ± 0.0   by table +0.0 +0.0 +0.0 +0.0 +0.0 +0.0 +0.0
+agreed in frame A at 0.24, less today's best form:  -1.8 ± 0.3   by table -4.4 -3.3 -0.5 -0.0 -3.5 +0.2 -0.9
+agreed in frame B at 0.03, less today's best form: +11.0 ± 0.6   by table +12.8 +21.4 +6.5 +4.2 +23.5 +1.9 +6.6
+agreed in frame B at 0.05, less today's best form:  +8.9 ± 0.6   by table +11.2 +17.5 +3.9 +3.2 +19.0 +2.3 +5.4
+agreed in frame B at 0.07, less today's best form:  +7.1 ± 0.5   by table +10.2 +13.4 +3.0 +2.0 +15.3 +2.2 +3.9
+agreed in frame B at 0.10, less today's best form:  +4.6 ± 0.5   by table +8.8 +7.7 +1.0 +0.8 +11.1 +1.7 +1.4
+agreed in frame B at 0.13, less today's best form:  +2.6 ± 0.4   by table +6.1 +5.2 +0.0 +1.0 +5.4 +0.1 +0.3
+agreed in frame B at 0.16, less today's best form:  +0.7 ± 0.3   by table +2.7 +2.8 -0.3 -0.2 +1.6 -1.4 -0.4
+agreed in frame B at 0.19, less today's best form:  -0.5 ± 0.3   by table +0.6 +0.4 -0.6 -0.6 -0.4 -2.0 -1.1
+agreed in frame B at 0.24, less today's best form:  -2.5 ± 0.4   by table -3.0 -3.2 -1.1 -0.2 -4.7 -3.5 -2.0
+prices with 2 errors: agreed 0.24, the best of 576 in frame A less today's best form  -0.9 ± 0.3   by table -3.7 -2.9 -0.6 +3.6 -2.6 +0.3 -0.3   hedge 0.30, pots to any, no bluffs, no calls, all at 0.21
+prices with 2 errors: agreed 0.24, the best of 576 in frame B less today's best form  -1.2 ± 0.4   by table -1.2 -1.7 -1.3 +3.3 -3.9 -2.0 -1.8   hedge 0.30, pots to any, no bluffs, no calls, all at 0.21
+prices with 2 errors: agreed 0.24, the best of 576 in frame C less today's best form  +1.0 ± 0.2   by table +1.5 +1.7 +0.1 +1.1 +1.1 +1.8 -0.0   hedge 0.30, pots to 40, no extra bets, all at 0.05
+prices with 0 errors: agreed 0.18, the best of 576 in frame A less today's best form  +0.9 ± 0.3   by table +0.2 +1.2 -0.3 +3.9 +0.6 +0.2 +0.1   hedge 0.30, pots to any, no bluffs, no calls, all at 0.16
+prices with 0 errors: agreed 0.18, the best of 576 in frame B less today's best form  +0.6 ± 0.4   by table +1.8 +1.8 -0.9 +3.9 +0.4 -1.7 -0.8   hedge 0.30, pots to any, no bluffs, no calls, all at 0.16
+prices with 0 errors: agreed 0.18, the best of 576 in frame C less today's best form  +2.5 ± 0.3   by table +3.1 +3.6 +1.1 +2.1 +3.6 +3.1 +0.9   hedge 0.50, pots to 40, no extra bets, all at 0.03
+the careful way
+    price 0.08   bills +0.14 ± 0.09  +0.19 ± 0.09  +0.18 ± 0.08  +0.11 ± 0.05   no price +21.2   alone, less the careful way at 0.06:  -0.9 ± 0.1   by table -0.2 -1.6 -0.9 -0.6 -1.2 -0.8 -0.8
+hedge 0.30, pots to any, all, all
+    price 0.32   bills +1.19 ± 0.18  +1.17 ± 0.15  +1.16 ± 0.13  +0.55 ± 0.11   no price +49.5   alone, less the careful way at 0.06:  +9.2 ± 1.3   by table +67.5 +4.3 -0.8 -7.9 +9.4 -5.1 -2.7
+hedge 0.30, pots to any, no bluffs, all
+    price 0.24   bills +0.87 ± 0.16  +0.82 ± 0.12  +0.81 ± 0.12  +0.47 ± 0.11   no price +49.4   alone, less the careful way at 0.06: +13.6 ± 1.3   by table +82.7 +8.0 -1.2 +0.2 +9.9 -3.3 -1.4
+average: fold, check or call for a bet, call for a fold, extra value bet, another size, careful: -, never: extra bluff
+    price 0.21   bills +0.71 ± 0.16  +0.64 ± 0.13  +0.65 ± 0.12  +0.45 ± 0.11   no price +47.6   alone, less the careful way at 0.06: +14.4 ± 1.4   by table +87.8 +9.5 -1.4 -0.1 +9.1 -2.0 -1.6
+average: fold, check or call for a bet, extra value bet, another size, careful: call for a fold, never: extra bluff
+    price 0.18   bills +0.60 ± 0.14  +0.50 ± 0.12  +0.49 ± 0.12  +0.34 ± 0.09   no price +47.0   alone, less the careful way at 0.06: +15.2 ± 1.3   by table +87.8 +10.4 -1.7 +3.8 +10.1 -2.6 -1.3
+average: fold, check or call for a bet, extra value bet, another size, careful: -, never: call for a fold, extra bluff
+    price 0.16   bills +0.49 ± 0.14  +0.42 ± 0.11  +0.41 ± 0.11  +0.27 ± 0.09   no price +44.8   alone, less the careful way at 0.06: +14.4 ± 1.4   by table +85.6 +10.8 -1.7 -1.0 +11.0 -2.7 -1.2
+average: -, careful: fold, check or call for a bet, call for a fold, extra value bet, another size, never: extra bluff
+    price 0.05   bills -0.02 ± 0.08  +0.01 ± 0.08  +0.00 ± 0.07  +0.09 ± 0.05   no price +19.1   alone, less the careful way at 0.06:  -1.2 ± 0.2   by table +2.0 -2.1 -1.5 +0.0 -5.2 -0.2 -1.4
+average: -, careful: fold, check or call for a bet, extra value bet, another size, never: call for a fold, extra bluff
+    price 0.04   bills -0.12 ± 0.05  -0.08 ± 0.07  -0.07 ± 0.06  +0.01 ± 0.04   no price +16.8   alone, less the careful way at 0.06:  -3.2 ± 0.5   by table -2.3 -3.6 -1.4 -5.2 -5.9 -1.8 -1.9

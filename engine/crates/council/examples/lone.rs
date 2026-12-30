@@ -8,7 +8,7 @@
 //!
 //! ```text
 //! lone --file 'FILE?tables=DIR&map=1' --council 'salt=1&home=seat' --kind formula|amateur|learned --tables N --seed N --strikes N
-//!      [--sessions 8] [--first 0] [--deals 600] [--wait 100] [--settings fcpa6,trap6] [--threads 4] [--his FILE2] --out FILE
+//!      [--sessions 8] [--first 0] [--deals 600] [--wait 100] [--settings fcpa6,trap6] [--books SALT] [--threads 4] [--his FILE2] --out FILE
 //! lone --one FILE2 [--settings fcpa6,off6] ... --out FILE
 //! ```
 //!
@@ -19,6 +19,9 @@
 //!
 //! `--seed`: the cards of the first part, `--strikes`: LBR6's deals. One line a deal: what LBR6 won in its six hands from the
 //! table with the council and from the table with our file, in big blinds, all-in equity.
+//!
+//! `--books SALT`: what the attacker is booked during the strike by the council's account, and by the same account at our file in its chair: `OUT.books`, a line an attacker and
+//! session: attacker, session, blinds a hand with the council, and with our file. The figures in FILE stay the same.
 //!
 //! `--one FILE2`: a plain file on the same card groups sits there in place of the council, in every hand, and nobody has notes. It goes into the same column,
 //! after the name of the attacker (`docs/research/runs/council/two_files/PLAN.md`, line e).
@@ -40,6 +43,8 @@ use nlhe::{Action, Card};
 mod players;
 #[path = "players/attackers.rs"]
 mod attackers;
+#[path = "players/clerk.rs"]
+mod clerk;
 #[path = "players/ear.rs"]
 mod ear;
 #[path = "players/seeds.rs"]
@@ -62,17 +67,21 @@ impl Strategy for File {
     }
 }
 
-/// What an attacker wins on each deal, in its six hands, from `first`, whom it takes for `taken_for`, and the four others. Before the flop it plays `play`.
+/// What an attacker wins on each deal, in its six hands, from `first`, whom it takes for `taken_for`, and the four others. Before the flop it plays `play`. With `books`, a salt and our file:
+/// also what it is booked a hand.
 #[allow(clippy::too_many_arguments)]
-fn strike(config: &Lbr6Config, first: &Shared, taken_for: &Shared, weak: &[Shared], play: &Shared, seed: u64, from: u64, deals: u64, threads: usize) -> Vec<f64> {
+fn strike(config: &Lbr6Config, first: &Shared, taken_for: &Shared, weak: &[Shared], play: &Shared, seed: u64, from: u64, deals: u64, threads: usize, books: Option<(u64, &Arc<Council>)>) -> (Vec<f64>, f64) {
     let with = |first: &Shared| -> Vec<Shared> { std::iter::once(first).chain(weak).cloned().collect() };
-    let all = with(first);
     let setup = Lbr6Setup::new(config.clone(), with(taken_for), Some(Arc::clone(play)));
-    let opponents: Vec<Opponent> = all.into_iter().enumerate().map(|(k, x)| Opponent::new(format!("place {}", k + 1), x)).collect();
+    let mut opponents: Vec<Opponent> = with(first).into_iter().enumerate().map(|(k, x)| Opponent::new(format!("place {}", k + 1), x)).collect();
+    let booked: Arc<Mutex<Vec<f64>>> = Arc::default();
+    if let Some((salt, plain)) = books {
+        clerk::seat(&mut opponents[0], first, plain, salt, &booked);
+    }
     let mut arena = MatchConfig::new(&[0; 6], deals, seed).with_block(2).with_first_deal(from);
     arena.threads = threads;
     let (_, scores, _) = lbr6::run(&setup, &opponents, None, &Lbr6Match { arena, a6: false, by_line: false }).expect("a match");
-    scores.iter().map(|x| x.plain / 100.0).collect()
+    (scores.iter().map(|x| x.plain / 100.0).collect(), if books.is_some() { clerk::sums(&booked).1 } else { 0.0 })
 }
 
 fn main() {
@@ -101,7 +110,7 @@ fn main() {
             let config = attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
             for session in first..first + sessions {
                 let weak = weak(exam::table(kind, tables, session).expect("a tuning seed"), tables, session);
-                let match_of = |x: &Shared| strike(&config, x, x, &weak, &ours, strikes, session * deals, deals, threads);
+                let match_of = |x: &Shared| strike(&config, x, x, &weak, &ours, strikes, session * deals, deals, threads, None).0;
                 for (k, (a, b)) in match_of(&second).iter().zip(&match_of(&ours)).enumerate() {
                     text += &format!("{settings},{session},{},{a:.4},{b:.4}\n", session * deals + k as u64);
                 }
@@ -147,6 +156,8 @@ fn main() {
     let file: Shared = Arc::new(File(Arc::clone(&council)));
     let his_file: Shared = his.as_ref().map_or_else(|| Arc::clone(&file), |x| Arc::new(File(Arc::clone(x))));
     let named = args.contains_key("settings");
+    let books = args.contains_key("books").then(|| number("books", "1"));
+    let (council_of, mut booked) = (Arc::clone(&council), String::new());
     let mut text = format!("{}session,deal,hands,open,with_council,with_file\n", if named { "attacker," } else { "" });
     for session in first..first + sessions {
         let ready = |hands: &u32| sure(&told[&(session, *hands)][0]) >= 19f64.ln();
@@ -163,8 +174,11 @@ fn main() {
         });
         for settings in get("settings", "fcpa6").split(',') {
             let config = attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
-            let strike = |first: &Shared, taken_for: &Shared| strike(&config, first, taken_for, &weak, &his_file, strikes, session * deals, deals, threads);
-            let (with, plain) = (strike(&council, &taken_for), strike(&file, &his_file));
+            let strike = |first: &Shared, taken_for: &Shared| strike(&config, first, taken_for, &weak, &his_file, strikes, session * deals, deals, threads, books.map(|salt| (salt, &council_of)));
+            let ((with, more), (plain, usual)) = (strike(&council, &taken_for), strike(&file, &his_file));
+            if books.is_some() {
+                booked += &format!("{settings} {session} {more:.6} {usual:.6}\n");
+            }
             let who = if named { format!("{settings},") } else { String::new() };
             for (k, (a, b)) in with.iter().zip(&plain).enumerate() {
                 text += &format!("{who}{session},{},{},{known},{a:.4},{b:.4}\n", session * deals + k as u64, hands);
@@ -175,6 +189,9 @@ fn main() {
             println!("{kind:?} {session}: after {hands} hands the gate is open to {known} of 5; {settings} wins {:+.3} a hand from the table with our file, {:+.3} ± {error:.3} more with the council; {:.0} s",
                 mean(&plain) / 6.0, mean(&less), from.elapsed().as_secs_f64());
         }
+    }
+    if books.is_some() {
+        std::fs::write(get("out", "lone.csv").replace(".csv", ".books"), booked).expect("the bookings are written");
     }
     std::fs::write(get("out", "lone.csv"), text).expect("the deals are written");
 }
