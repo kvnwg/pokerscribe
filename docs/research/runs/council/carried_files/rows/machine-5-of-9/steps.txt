@@ -5,3 +5,5 @@
 2026-12-30T10:54:05Z files here: five patch second small big; cards: k200 k10 k200-second
 2026-12-30T10:55:19Z trains schoolE
 2026-12-30T11:16:36Z schoolE: up to the turn, 7.6 MB packed in 1 pieces
+2026-12-30T11:31:56Z plays practice-strong-small.schoolA+schoolC+schoolD+schoolE.csv
+2026-12-30T11:33:42Z practice-strong-small.schoolA+schoolC+schoolD+schoolE.csv is there
