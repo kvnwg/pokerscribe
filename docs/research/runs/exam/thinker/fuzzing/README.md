@@ -61,18 +61,24 @@ Fresh cards, 60,000 hands for each habit against each of the three, bb/100 more 
 
 ## Now: does our whole best bot have the hole? (being played)
 
-As planned (point 5 below), `t-ours` and 080, each alone among five of the whole best bot of 30 December with council, mend and thinking, cards 1,321,348, at least 20,000 hands each. It takes about 5 core seconds a hand (practice on 1,321,380, no figure looked at), so 14 hours for both on this machine alone. `t-ours`, numbers 0 to 7, began here at 14:04 UTC, and I go on upwards from there.
+As planned (point 5 below), `t-ours` alone among five of the whole best bot of 30 December with council, mend and thinking, cards 1,321,348, 20,000 hands in five pieces of 4,000. Nobody opens a row before all five are there, then I read them together, once.
 
-**With free machines it is done in under two hours.** Nine pieces of about 90 minutes each on 4 cores, one line a machine:
+| Table numbers | Machine | |
+| --- | --- | --- |
+| 0 to 7 | this one | since 14:04 UTC, slowed by the work on the mend |
+| 8 to 15 | this one | after it |
+| 16 to 23 | `claude/search-road-lines-1` | since 14:48 UTC |
+| 24 to 31 | `claude/exam-four-1` | |
+| 32 to 39 | `claude/shared-tree-1` | |
+
+**080 by itself is not played against the whole bot, against what point 5 below says** (the manager's word, 15:17 UTC, before any figure of this match was read): it is the first sentence in `t-ours`, almost only in pots of two, and the machines are wanted for the exam. So nobody waits for it, and what this match can't say is how much of the win is 080's alone.
 
 ```bash
-git fetch origin claude/big-pots-1 && git checkout FETCH_HEAD && (cd engine && cargo build --release -p exam --example forks)
 export BIN=$PWD/engine/target/release/examples FILE=.../five/strategy.bps MEND=.../five/big.patch CARDS=.../k200    # the files of the braver exam; nothing else is needed
-SEED=1321348 FIRST=0 COUNT=8 OUT=rows bash docs/research/runs/exam/thinker/fuzzing/programs/whole.sh 080      # 080: FIRST = 0, 8, 16, 24, 32
-SEED=1321348 FIRST=32 COUNT=8 OUT=rows bash docs/research/runs/exam/thinker/fuzzing/programs/whole.sh t-ours  # t-ours: FIRST = 32, 24, 16, 8 (this order: I come from below)
+SEED=1321348 FIRST=16 COUNT=8 OUT=rows bash docs/research/runs/exam/thinker/fuzzing/programs/whole.sh t-ours
 ```
 
-One row file comes out of each (`rows/whole-080-000.jsonl`). Nobody opens it, only `odd` has to be 0. I read all of them together, once.
+In case the hole is open, the mend is ready on paper: [MEND.md](MEND.md).
 
 ## The plan, written at 12:20 UTC on 30 December, before any counted hand
 

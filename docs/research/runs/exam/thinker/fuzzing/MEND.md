@@ -91,12 +91,13 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 **Step 2, only if the hole is open in the whole best bot.** First the whole bot's own rows say where the rest is won (`where.py`, by street, by two or more, by size). A word is played on only if more than half of the win lies where the word speaks. Then `t-ours` against five of the whole best bot with that word, 20,000 hands on the cards of the first match (1,321,348), so the difference is read hand by hand on the same cards. About 5 core seconds a hand, 28 core hours a word: five free machines for an hour and a half.
 
 - **Shut:** what is left, less half of what he wins from today's whole bot, plus two errors of that difference, is under 0.
-- If 080 is over 5 from the whole bot too, the same for 080.
+- **080 by itself isn't played against the whole bot** (the manager, 15:17 UTC): it is the first sentence in `t-ours` and almost only in pots of two, and the machines are wanted elsewhere. Nobody waits for it.
 
-**Step 3, the cost,** for every word that shut it, and for `b`, `c` and `bc` also if the hole isn't open in the whole bot at all, because then they mend only the file's rest and must not cost anything:
+**Step 3, the cost.** `bc` goes first, because it speaks only where nobody thinks, and that rest stays open whatever the thinking does. So it is played also if the hole isn't open in the whole bot. Then `b` and `c` by themselves, if `bc` fails, to see which half is at fault. `a` and `ac` are played only if step 2 needs them. Council on, thinking on, everybody else as in the exam:
 
 - **At most 0.5 bb/100 lost at the folk, and at most 0.5 at the mean of the exam's three, two errors included** (x - 2 errors > -0.5, each of the two by itself).
-- `gut`, the mixed table and the outside bot's five are reported. No line was given for them. If a word loses more than 0.5 for certain at one of them, that stands in the headline, and the manager decides.
+- **Among strong strangers no loss at 0.2** (the manager, 15:17 UTC), read as the exam reads it: the mean of `second`, `small` and the outside bot, two errors included (x - 2 errors > -0.2). The first two are exactly 0 by step 0, so it allows 0.6 at the outside bot by itself; his own figure is said beside it, so that nothing hides in a mean.
+- `gut` and the mixed table are reported. No line was given for them. If a word loses more than 0.5 for certain at one of them, that stands in the headline, and the manager decides.
 
 **Which word is taken:** of those that shut the hole and pass the cost, the one that loses least at the mean of the folk and the three. If the next one is within one error of the difference, the narrower one: `b`, `c`, `bc`, `a`, `ac` in this order. If none shuts it, idea (d) is the next one to build a plan for. If one shuts it and costs too much, (d) too.
 
