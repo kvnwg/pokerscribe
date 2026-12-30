@@ -2,6 +2,8 @@
 
 **Status, 30 December 2026, 13:48 UTC: THE TOLD FORM FAILS. A clever cheat takes too much from it, and no purse saves it.** Real files, 132 sessions a cheat, both rounds whole, read once at 13:47 UTC. $0. Nothing is adopted; the owner decides how safe is safe enough.
 
+**What came after it, the same day:** a purse that only the told door has doesn't stop him either ([`clean/`](clean/README.md)), and a line on how unlike us somebody is can be crept under. The lock that asks whether one of our weak kinds explains him, `fits=10:0.3`, keeps all of the gain at the exam's three kinds and 71% at `folk` ([`upper/`](upper/README.md)); whether cheats get round it is another session's question (`claude/bold-safety-1`). Planning ahead behind the same lock: [`planning_mixed/`](planning_mixed/README.md).
+
 ## The answer
 
 What an evening of 300 hands brings a cheat, bb/100 more than from our plain file, one of ours among four strong strangers. In brackets the upper figure (1.96 errors):
