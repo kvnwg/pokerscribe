@@ -1,0 +1,59 @@
+second: 120 sessions, out: 120 sessions
+today    over the plain file  -0.02 ± 0.27 (lower 97.5% -0.55), chips  -0.11 ± 0.42, open 1.23%, by group second  +0.08 ± 0.52, out  -0.13 ± 0.15
+B        over the plain file  -0.12 ± 0.15 (lower 97.5% -0.42), chips  -0.17 ± 0.29, open 0.14%, by group second  +0.11 ± 0.12, out  -0.36 ± 0.27
+B3       over the plain file  -0.05 ± 0.06 (lower 97.5% -0.16), chips  -0.12 ± 0.11, open 0.04%, by group second  -0.12 ± 0.11, out  +0.02 ± 0.03
+B told   over the plain file  -0.82 ± 0.43 (lower 97.5% -1.66), chips  -1.44 ± 0.84, open 1.52%, by group second  -0.48 ± 0.62, out  -1.16 ± 0.59
+B3 told  over the plain file  -0.53 ± 0.26 (lower 97.5% -1.04), chips  -0.73 ± 0.42, open 0.49%, by group second  -0.27 ± 0.20, out  -0.79 ± 0.48
+B3 told  less B told    +0.29 ± 0.45, chips  +0.71 ± 0.80, hands 1-30, 31-100, 101 on:  +0.13 ± 0.14,  +0.38 ± 0.21,  -0.23 ± 0.37; second  +0.21 ± 0.62, out  +0.37 ± 0.64
+B3 told  less B3        -0.48 ± 0.25, chips  -0.61 ± 0.41, hands 1-30, 31-100, 101 on:  -0.07 ± 0.07,  -0.05 ± 0.08,  -0.36 ± 0.18; second  -0.15 ± 0.16, out  -0.81 ± 0.48
+B told   less B         -0.69 ± 0.40, chips  -1.27 ± 0.77, hands 1-30, 31-100, 101 on:  -0.12 ± 0.08,  -0.44 ± 0.23,  -0.13 ± 0.31; second  -0.58 ± 0.60, out  -0.80 ± 0.53
+B3       less B         +0.07 ± 0.16, chips  +0.04 ± 0.31, hands 1-30, 31-100, 101 on:  +0.08 ± 0.14,  -0.01 ± 0.07,  +0.00 ± 0.05; second  -0.23 ± 0.16, out  +0.37 ± 0.28
+B3 told  less today     -0.51 ± 0.37, chips  -0.62 ± 0.53, hands 1-30, 31-100, 101 on:  -0.07 ± 0.09,  -0.30 ± 0.23,  -0.14 ± 0.24; second  -0.36 ± 0.55, out  -0.66 ± 0.49
+B told   less today     -0.79 ± 0.46, chips  -1.33 ± 0.78, hands 1-30, 31-100, 101 on:  -0.20 ± 0.16,  -0.69 ± 0.33,  +0.09 ± 0.30; second  -0.56 ± 0.74, out  -1.02 ± 0.56
+B3       less today     -0.03 ± 0.28, chips  -0.01 ± 0.43, hands 1-30, 31-100, 101 on:  +0.00 ± 0.05,  -0.26 ± 0.21,  +0.22 ± 0.17; second  -0.20 ± 0.53, out  +0.15 ± 0.15
+B        less today     -0.10 ± 0.29, chips  -0.05 ± 0.46, hands 1-30, 31-100, 101 on:  -0.08 ± 0.14,  -0.25 ± 0.22,  +0.22 ± 0.16; second  +0.02 ± 0.53, out  -0.22 ± 0.24
+
+Looked at afterwards, decides nothing: where the told forms lose, both strangers together (B told, then B3 told)
+== B told
+  live    1                             491 moves in 139 sessions: -0.83 ± 0.43 bb/100
+  live    2                               8 moves in   7 sessions: +0.01 ± 0.02 bb/100
+  street  2                             100 moves in  69 sessions: -0.63 ± 0.30 bb/100
+  street  0                             174 moves in  89 sessions: -0.16 ± 0.15 bb/100
+  street  1                             169 moves in  91 sessions: -0.05 ± 0.22 bb/100
+  street  3                              56 moves in  46 sessions: +0.02 ± 0.13 bb/100
+  kind    first bet for X               208 moves in  99 sessions: -0.23 ± 0.23 bb/100
+  kind    F for R                         5 moves in   5 sessions: -0.18 ± 0.16 bb/100
+  kind    F for C                        19 moves in  19 sessions: -0.17 ± 0.11 bb/100
+  kind    raise for F                    15 moves in  14 sessions: -0.15 ± 0.17 bb/100
+  kind    C for F                        90 moves in  52 sessions: -0.15 ± 0.15 bb/100
+  kind    first bet for R                30 moves in  26 sessions: -0.06 ± 0.08 bb/100
+  kind    raise for C                    77 moves in  52 sessions: -0.01 ± 0.13 bb/100
+  kind    raise for X                     6 moves in   6 sessions: +0.00 ± 0.00 bb/100
+  kind    raise for R                     4 moves in   3 sessions: +0.01 ± 0.01 bb/100
+  kind    X for R                        28 moves in  22 sessions: +0.05 ± 0.09 bb/100
+  kind    C for R                        17 moves in  15 sessions: +0.07 ± 0.10 bb/100
+  late    1-100                         176 moves in  87 sessions: -0.69 ± 0.29 bb/100
+  late    101-300                       323 moves in  98 sessions: -0.12 ± 0.31 bb/100
+  worst sessions: [(-133.8, ('out', 85), 13), (-113.7, ('second', 70), 2), (-101.5, ('out', 100), 2), (-79.1, ('second', 40), 3), (-54.8, ('out', 60), 13), (-54.7, ('out', 11), 13)] best: [(37.6, ('second', 1), 6), (40.0, ('second', 63), 6), (65.5, ('second', 116), 6), (69.5, ('second', 48), 6)]
+  sure: quarter, middle, three quarters [6.2, 8.6, 11.2]
+== B3 told
+  live    1                             144 moves in  60 sessions: -0.53 ± 0.26 bb/100
+  live    2                               1 moves in   1 sessions: +0.00 ± 0.00 bb/100
+  street  3                              22 moves in  20 sessions: -0.25 ± 0.17 bb/100
+  street  1                              41 moves in  28 sessions: -0.23 ± 0.10 bb/100
+  street  2                              34 moves in  27 sessions: -0.05 ± 0.08 bb/100
+  street  0                              48 moves in  31 sessions: -0.01 ± 0.04 bb/100
+  kind    first bet for X                55 moves in  37 sessions: -0.17 ± 0.09 bb/100
+  kind    F for C                         9 moves in   9 sessions: -0.14 ± 0.07 bb/100
+  kind    X for R                         8 moves in   8 sessions: -0.09 ± 0.15 bb/100
+  kind    raise for C                    22 moves in  17 sessions: -0.09 ± 0.07 bb/100
+  kind    first bet for R                13 moves in  13 sessions: -0.07 ± 0.08 bb/100
+  kind    F for R                         1 moves in   1 sessions: -0.02 ± 0.02 bb/100
+  kind    C for F                        29 moves in  20 sessions: -0.00 ± 0.03 bb/100
+  kind    raise for X                     2 moves in   2 sessions: +0.00 ± 0.00 bb/100
+  kind    raise for F                     2 moves in   2 sessions: +0.02 ± 0.02 bb/100
+  kind    C for R                         4 moves in   4 sessions: +0.03 ± 0.03 bb/100
+  late    101-300                       104 moves in  41 sessions: -0.36 ± 0.18 bb/100
+  late    1-100                          41 moves in  28 sessions: -0.17 ± 0.12 bb/100
+  worst sessions: [(-158.1, ('out', 82), 4), (-41.0, ('second', 105), 3), (-39.6, ('second', 68), 1), (-33.0, ('out', 85), 1), (-28.3, ('out', 106), 1), (-27.8, ('second', 85), 1)] best: [(12.2, ('second', 38), 1), (13.7, ('second', 62), 1), (14.9, ('second', 103), 2), (24.1, ('out', 54), 6)]
+  sure: quarter, middle, three quarters [4.1, 5.5, 6.7]
