@@ -130,9 +130,9 @@ impl Notes {
         self.paid
     }
 
-    /// The same where the price used is kept apart, if `many` councils may share what the player gives.
-    pub fn left(&self, many: usize) -> f64 {
-        self.paid - many as f64 * self.used
+    /// The same where the price used is kept apart and counts `times`: once for every council that may share what the player gives ([`crate::agent::Council::times`]).
+    pub fn left(&self, times: f64) -> f64 {
+        self.paid - times * self.used
     }
 
     /// Whether the account covers a hand at `price`.
@@ -161,9 +161,14 @@ impl Notes {
     /// lower than 0, or even that with `debts`. An account that is below 0 because there turned out to be more possible councils than we had counted isn't
     /// lifted.
     pub fn settle_apart(&mut self, price: f64, gave: f64, times: f64, debts: bool) {
+        self.settle_lent(price, gave, times, 0.0, debts)
+    }
+
+    /// The same where `kept` of the credit is kept back as far as we know now ([`crate::agent::Trial::lent`]): the account is empty that much earlier.
+    pub fn settle_lent(&mut self, price: f64, gave: f64, times: f64, kept: f64, debts: bool) {
         self.used += price;
         let after = self.paid + gave;
-        self.paid = if gave >= 0.0 || debts { after } else { after.max(self.paid.min(times * self.used)) };
+        self.paid = if gave >= 0.0 || debts { after } else { after.max(self.paid.min(times * self.used + kept)) };
     }
 
     /// How much each model of a kind counts: 1 for the one that fits best.

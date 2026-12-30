@@ -1,0 +1,115 @@
+# Trust more when we sit alone: a price that goes by the square ($0 so far)
+
+**Status, 29 December 2026, 23:30 UTC: the rule is built and off in every named council (`copies=2`). A first look says that it wins about 25 bb/100 more than today's council at the weak tables. Whether it loses anything among strong players isn't settled; a stricter check (`sure=0.999`) that would stop it is built and being tried. Five free machines play the forms at the weak tables tonight.** Nothing here adopts anything, and how safe is safe enough is for the owner to say.
+
+**Like you're five.** Our robot plays tricks on weak players, and because one of them could be a cheat, it has pocket money: when the money is gone, the tricks stop. If five of our robots sit at one table, a cheat could rob all five, so each of them has to be careful with its money. But if our robot sits there alone, the pocket money hardly stops the cheat (the cheat is so busy with the weak players that our book thinks it is paying all the time), and it stops a lot of good tricks. So: as long as the others could be robots like us, be stingy. Once we know that we are alone, be generous.
+
+## Why
+
+From the rented rows (`../bold/rented/RESULTS.md`, the real file, `trap-all`, the worst cheat found so far):
+
+| A cheat who knows everything takes, bb/100 (upper bound) | Five of ours | One of ours alone |
+| --- | ---: | ---: |
+| Today's council | +13.6 (+22.3) | +9.3 (+16.5) |
+| V2 (`agreed` at 0.19, credit 5) | +10.2 (+14.9) | +18.1 (+27.6) |
+| ... with a credit of 30 | +20.5 (+27.1) | +22.0 (+33.2) |
+
+- **Alone, 80 to 99% of the hands are open to the cheat whatever the account says.** At weak tables the cheat's best moves against the weak players look like gifts to our file, so the book pays for it. Only a price of 0.5 a hand and more would help, and that would take most of our win.
+- **What the account costs us there is large.** With a credit of 60 instead of 7.5 the candidate wins 19.0 ± 1.9 bb/100 more in the mean of the five weak kinds.
+- **With five of ours the account is what protects us.** There a large credit costs as much as it wins.
+
+So the two cases need two prices, and the council can tell them apart: it knows at every hand how many of the others may still be councils (`sharing` in `engine/crates/council/src/agent.rs`).
+
+## The rule
+
+`copies=X`: a hand costs the price times (the number of councils that may share what a player gives) **to the power X**. Until now X was 1. With `copies=2` a hand costs 25 prices beside four unknown players, 4 prices if one other may be a council, and one price if we are surely alone. With `counts=now` what was used before is counted anew at every look, so the first hands of an evening aren't paid 25 times for good (`../cheaper_safety/README.md`, rule F). The credit is 60 blinds.
+
+**Why it is safe with several of ours.** If n of us sit there, each of the n knows that there are at least n (nobody is ruled out who is one), so each may use at most the part 1/n² of what a player gave and of the credit, and together we use at most 1/n of it. The plain price allowed all of it.
+
+On paper (`../bold/safety/paper.py`, the best plan of a whole session, `trap-all`'s strikes, the same rows as above):
+
+| bb/100 (upper bound) | Five of ours | One alone |
+| --- | ---: | ---: |
+| Today's council | +13.6 (+22.3) | +9.3 (+16.5) |
+| **`agreed` at 0.19, `copies=2&counts=now`, credit 60** | **+5.0 (+6.5)** | +22.6 (+34.0) |
+| ... credit 30 | +2.8 (+4.0) | +22.0 (+33.2) |
+| **Today's careful way at 0.06, `copies=2&counts=now`, credit 60** | **+6.0 (+8.9)** | +9.6 (+17.0) |
+| ... credit 30 | +3.5 (+5.5) | |
+
+For five of ours the paper takes `pays=0.95` (25 x 0.19 / 5) and 0.30. A test shows that five councils at `pays=0.02&copies=2` play the very hands of five at `pays=0.1` (`engine/crates/council/tests/copies.rs`).
+
+**So there are two different offers:**
+
+1. **As careful as today, for more:** today's way of listening with the new counting. With five of ours a cheat takes less than half of what it takes today, alone the same.
+2. **Braver, for much more:** the `agreed` way (with fitted models or without) with the new counting. With five of ours safer than today. Alone the cheat takes about 23 instead of 9.
+
+What each wins at the weak tables decides, and what the cheat takes from the fitted form (nobody has measured it).
+
+## What it wins at the weak tables: a first look
+
+The real file `five`, 8 sessions of 300 hands a kind (16 at `formula`), on the cards of the first rented job, so that its forms stand beside these (`python3 read.py weak`; rows in `rows/weak/`). bb/100, each changed move priced against the very players, one standard error:
+
+| | Over the plain file | Less today's council |
+| --- | ---: | ---: |
+| Today's council | +16.5 ± 3.6 | |
+| Bravest form of the first rented job (`bold-fitted`) | +40.5 ± 6.2 | +24.0 ± 5.7 |
+| **`alone-fitted`:** 0.19 a hand, credit 60, `copies=2`, models fitted to the player | **+50.6 ± 7.4** | **+34.1 ± 7.0** |
+| `alone-fitted-30`: the same with a credit of 30 | +47.2 ± 7.9 | +30.7 ± 7.5 |
+| `alone-agreed`: the same without fitted models | +44.8 ± 7.8 | +28.3 ± 6.9 |
+| `alone-today`: today's careful way at 0.06, with the new counting | +20.6 ± 3.6 | +4.1 ± 1.6 |
+
+By kind, `alone-fitted` less today's: `formula` +35 ± 11, `amateur` +23 ± 15, `learned` +41 ± 14, `gut` +63 ± 21, `folk` (copies of real people) +9 ± 16.
+
+**These cards flatter.** `bold-fitted` has +24.0 here and +14.8 ± 0.9 in the rented job's 400 sessions a kind. What the new counting adds to it is +10.1 ± 6.2. So the best guess for `alone-fitted` is **about 25 more than today's council**, not 34. The careful way gains little from the new counting: what wins is the braver way of listening to the models, and the new counting lets the council play it in more hands.
+
+## Among strong players
+
+A credit of 60 blinds could keep the council open all evening against a strong stranger, who is surely unlike us too. Two looks, five strong strangers at the table:
+
+- **The real file** among five copies of `small`, then of `second` (`strong_real.sh`, `python3 read.py strong`): `alone-fitted` less today's council -1.0 ± 0.7 (16 sessions) and +0.3 ± 1.1 (8 sessions). Not settled.
+- **A lab file** among five lab strangers ([`STRONG_TABLES.md`](STRONG_TABLES.md), 40 sessions): +0.16 ± 0.19 less today's. No loss, and the council is open in only 0.2 to 0.4% of the hands: the more it sees of a strong player, the clearer it gets that he plays more like our file than like any weak model.
+
+**Where the council is open among strong ones, it is so by luck, early, just above its line** (`sure.sh`, `sure.py`; `alone-agreed`, 13 sessions among five of `small`): of 93 open decisions 73 stood below 99%, 90 below 99.9%.
+
+**So a stricter line is a cheap mend: `sure=X`.** The council acts against a player, and takes him for no council, only once it is that sure. At the weak tables little is won just above the usual line (8 sessions a kind, what the changed moves were worth by how sure the council was):
+
+| bb/100 | 95 to 99% | 99 to 99.9% | More |
+| --- | ---: | ---: | ---: |
+| `formula` | +3.6 ± 2.0 | +1.4 ± 1.7 | +51.1 |
+| `amateur` | -1.1 ± 2.0 | 0.0 ± 0.7 | +19.0 |
+| `learned` | +1.8 ± 2.6 | +5.6 ± 3.8 | +47.9 |
+| `folk` | -3.8 ± 2.3 | +4.6 ± 5.0 | +14.7 |
+
+99% costs about nothing there, 99.9% perhaps 3 bb/100. Both are played on the same cards at the weak and strong tables now (`surer.sh`, `line.sh`).
+
+## How it could be broken, and two mends that are being tried
+
+A helper played the thief and looked for ways to get more out of the rule ([`BREAK_IT.md`](BREAK_IT.md); on paper, `trap-all`'s strikes, bb/100 more than from plain files):
+
+- **The count of councils can't be cheated,** as far as this shows: two or three of ours beside weak players rule out a mate in 0 to 2% of the hands.
+- **Two of ours together lose about as much as one alone** (+21.5, today +16.8). Five lose +5.0, three +13.2.
+- **New names are the hole.** Somebody who leaves and comes back under a new name lives on the credit alone: +56 with five of ours, where today's council gives +26. **The mend: the credit is shared as well** (`lent=1`: 60 blinds alone, 30 if two of ours may be there, 12 if five). Then +10, and every table with two of ours or more loses less than today in an evening.
+- Two friends who hand each other presents (+55) and a cheat who buys trust before the flop (+7 with five of ours, +23.5 at today's council) exist today as well.
+
+**A safer way of playing** ([`safer/README.md`](safer/README.md)). Another helper took both sides apart, move by move (`../worth_price/README.md`). Calls where the file folds and extra bluffs win us 5 of 49 bb/100, and give the worst cheat 37 of 81. In the old frame that didn't matter, because the price decided. Alone, with a full account, it does. So the rule is played without these two (`calls=off&bluffs=off`), with the shared credit, at the weak tables and against the cheat, tonight on 13 free machines.
+
+## Do five of ours go on counting five?
+
+The rule leans on it: a council that takes its mates for strangers would think that it sits alone. The braver a council plays, the less it plays like our file. Measured on the notes of the strikes (`lost.py`, `lost.txt`; the real file, `trap-all`'s and `trap6`'s warm-ups, somebody acting weak beside five open councils):
+
+| After so many hands of the braver way (`agreed`, with fitted models) | Mates taken for strangers | Fewest that anybody counted | The mean of 1/m² instead of 0.040 |
+| --- | ---: | ---: | ---: |
+| 10 | 0 to 4% | 3 | 0.040 to 0.044 |
+| 40 | 3 to 4% | 4 | 0.043 to 0.044 |
+| 100 | 5 to 8% | 3 | 0.045 to 0.048 |
+
+**Nobody ever counted one or two.** A council that has lost a mate or two asks 16 or 9 prices instead of 25, so on average a hand costs 10 to 20% less than the paper reckons with after 100 hands. That lifts the +5.0 of the table above to somewhere under +6. Sessions of 300 hands weren't looked at.
+
+## What may hide something
+
+- **One alone:** the bookings of the strikes are lent from five councils, and only 8 sessions a kind were struck (errors of 0.04 to 0.06 a hand). More are being played.
+- **Two, three or four of ours at one table** were never struck. The proof above says that together they use at most a half, a third or a quarter of what was given, so they lie between the two columns.
+- **When does the council know that it is alone?** Only when everybody else is surely unlike our file (95%). A strong stranger is hardly ever ruled out, and while he sits there hands are dear.
+- **A cheat who sits down with four real strangers** meets the "alone" case. That is the case of an ordinary table, and the second column is its price.
+- **Somebody who comes back under a new name** gets the credit of 60 again. Alone that costs little more than the column says, because nearly every hand is open there anyway.
+- **Mixed tables** (some weak, some strong) are another page's: there the gate shuts the council, not the account.

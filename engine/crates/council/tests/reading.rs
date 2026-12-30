@@ -120,12 +120,15 @@ fn every_kind_keeps_its_part_of_an_equal_say() {
     assert!([0, 2].iter().all(|&i| rows.iter().any(|r| r.bb_per_100[4] != r.bb_per_100[i])), "{rows:?}");
 }
 
-/// None of it can be asked for by a name, so none of it can sit an exam, and without its words nothing changes.
+/// Only the fitted models can be asked for by a name (29 December 2026, to measure them), and that name can't sit an exam yet (`NOT_IN_AN_EXAM` in
+/// `tools/exam/make_config.py`). Without its words nothing changes.
 #[test]
-fn no_name_asks_for_a_better_reading() {
-    for word in ["within=0.1", "between=0.1", "keep=0.25", "pull=1:1:0.05", "pull=1:1:0.05:0.5:0.75"] {
+fn a_name_asks_for_no_better_reading_but_fitted_models() {
+    for word in ["within=0.1", "between=0.1", "keep=0.25"] {
         assert!(Named::parse(&format!("file?salt=1&home=seat&{word}")).is_err(), "{word}");
     }
+    let named = Named::parse("file?salt=1&home=seat&pull=1:1:0.05").expect("a name").trial;
+    assert_eq!(named, Trial { pull: Some(Pull { before: 1.0, after: 1.0, floor: 0.05, share: 0.0, cut: 0.0 }), ..Trial::default() });
     let (trial, rest) = Trial::split("salt=1&within=0.1&between=0.2&pull=0.5:1:0.05").expect("a trial");
     let pull = Some(Pull { before: 0.5, after: 1.0, floor: 0.05, share: 0.0, cut: 0.0 });
     assert_eq!((trial, rest.as_str()), (Trial { within: 0.1, between: Some(0.2), pull, ..Trial::default() }, "salt=1"));
