@@ -37,6 +37,8 @@ The method and most of the program are the other session's (`claude/yardstick-2`
 | `two-a`, `two-b`, `two-ours` | the same: after the flop, pots of two | 1,321,864 to 866 | 12,000 hands, more if there is time |
 | `many-a`, `many-b`, `many-ours` | the same: after the flop, three or more in | 1,321,867 to 869 | 20,000 hands |
 | `many-a2`, `many-b2` | A, B: three or more in, added at 23:07 | 1,321,867, 868, from hand 20,000 on | 100,000 hands |
+| `two-a2`, `two-b2` | A, B: pots of two, added at 23:35 | 1,321,864, 865, from hand 12,000 on | 12,000 hands |
+| `two-o`, `river-o`, `many-o` | the outside bot, added at 23:35 | 1,321,872 to 874 | 12,000, 120,000 and 20,000 hands |
 | `river-a`, `river-b` | A, B: only the river in pots of two, the file plays up to it (see "The river") | 1,321,870, 871 | 120,000 hands each, and 120,000 more (`-a2`, `-b2`) if there is time |
 
 Practice that never counts: 1,321,900. Run by [`play.sh`](play.sh), read by [`read.py`](read.py); A and B count the same each. Errors: after the flop by hand; before it from the play-outs and from the chance of the rare spots.
@@ -192,4 +194,30 @@ The manager's question. At the same river decisions in pots of two, on the same 
 
 ### A second fresh set, to confirm (rule written at 23:30 UTC, before any of it was played)
 
-The best of thirteen forms looks better than it is, so 120,000 more hands at each table (`river-a2`, `river-b2`): b, c, s4, s4a, e5 once more, and one new form, **s4f: `blind=0.05&step=4&floor=0.0001`** (a move that the file never makes is as dear as in `leaning=river`). The bar is the same: 2.5 errors over today's at both tables together and no loss of more than one error at either. s4f takes s4a's place as the one to build first only if it is also ahead of s4a by 2.5 errors on the same hands; else s4a stays.
+The best of thirteen forms looks better than it is, so 120,000 more hands at each table (`river-a2`, `river-b2`): b, c, s4, s4a, e5 once more, e6 of the next section, and one new form, **s4f: `blind=0.05&step=4&floor=0.0001`** (a move that the file never makes is as dear as in `leaning=river`). The bar is the same: 2.5 errors over today's at both tables together and no loss of more than one error at either. s4f takes s4a's place as the one to build first only if it is also ahead of s4a by 2.5 errors on the same hands; else s4a stays.
+
+## Where two files agree (23:35 UTC; found after the fact, so it needs fresh hands)
+
+At each table of the map two files advise that don't sit there: the other stranger's and our own. Each alone loses at B's table. **What do the moves win that both pick, each ahead of our bot's own by more than one error, all-ins left out?** An all-in is what both advisers get wrong at B's. bb/100 over all hands, one decision at a time:
+
+| Over | Both tables | At A's table | At B's table |
+| --- | ---: | ---: | ---: |
+| **The thinking bot, pots of two after the flop** | **+5.0 ± 0.9** | +5.8 ± 1.0 | +4.2 ± 1.5 |
+| flop | +1.4 ± 0.3 | +1.7 ± 0.5 | +1.1 ± 0.4 |
+| turn | +1.9 ± 0.5 | +1.6 ± 0.4 | +2.3 ± 0.9 |
+| river | +1.7 ± 0.6 | +2.5 ± 0.7 | +0.9 ± 1.0 |
+| *the same with the all-ins* | *+3.2 ± 1.2* | *+8.2 ± 1.3* | *-1.7 ± 2.1* |
+| **The file alone, three or more in** | **+1.1 ± 0.2** | +1.5 ± 0.4 | +0.7 ± 0.3 |
+| The file alone, before the flop | +0.8 ± 0.3 | +0.8 ± 0.2 | +0.7 ± 0.5 |
+| **Fresh for this form: `river-a`, `river-b`** (its name there is e6) | **+2.40 ± 0.29** | +3.52 ± 0.39 | +1.28 ± 0.42 |
+
+- **This is the first thing on the map that wins at both strangers' tables, on every street, and that our bot could do without knowing anybody:** it needs a second file of ours with other card groups, and we have some lying idle.
+- The form was made up at 23:32 after a look at the first three blocks of rows. The river's 240,000 hands weren't looked at for it before it was fixed, and there it holds (8 errors at both together, 3 at B's alone).
+- **What it isn't yet:** the files are rough lab files, trained alike, and B and A are relatives of ours. It plays one move where the file mixes, so somebody who holds both files could read it. Nothing about weak tables.
+
+**The rule for fresh hands, written before any of them is played.** Rows `two-a2`, `two-b2`: 12,000 more hands each, with the thinking on. And a stranger who is no relative: **the outside bot's smallest file** (`../outside_bot/`, its own trainer, 200 card groups, 28 GB, read by our reader) in five seats, rows `two-o`, `river-o`, `many-o`, seeds 1,321,872 to 874, the same sizes as at A's and B's. Its two advisers are ours and stranger A's file; stranger B's is asked beside them.
+
+- *It carries over* if it is ahead of the thinking bot by 2.5 errors at `two-a2` and `two-b2` together, **and** by 2.5 errors at the outside bot's table.
+- *A finding of lab files only* if the first holds and the second doesn't. *Luck* if the first doesn't.
+- At `river-o` the forms of the second set are read by the same bar as before, and that table alone says which one a gear should have among strangers of another make.
+

@@ -47,10 +47,13 @@ def read(path, whole):
                 got["e3: fold or call by our file's idea"] = worth(mix) - now
             # e4: e2, but all in only where today's thinker goes all in too. e5: the move that both files' ideas put ahead of today's, by the smaller of the two leads.
             aims = [i for i in range(len(x["moves"])) if x["v"][i] is not None]
-            lead = [[a[i] - sum(p * y for p, y in zip(x["b"], a)) for i in range(len(a))] if a else None for a in x["w"]]
+            lead = [[a[i] - sum(p * y for p, y in zip(x["b"], a)) for i in range(len(a))] if a else None for a in x["w"][-2:]]
             for name, of, ones in (("e4: e2 without its all-ins", lead[-1:], [i for i in aims if not all_in(x, i) or x["b"][i] >= 0.01]), ("e5: both files' ideas", lead, aims)):
                 best = max(ones, key=lambda i: min(a[i] for a in of)) if all(of) and ones else None
                 got[name] = v[best] - now if best is not None and min(a[best] for a in of) > 0 else 0.0
+            # e6: the move that both files pick, each ahead of today's by more than one error, and never an all-in.
+            same = all(s and s[0] > s[1] for s in x["bot"]["helped"][-2:]) and len(set(x["y"][-2:])) == 1 and not all_in(x, x["y"][-1])
+            got["e6: two files agree, no all-in"] = v[x["y"][-1]] - now if same else 0.0
         old = whole.get((x["hand"], x["line"]))
         if old:
             got["the whole bot of today"] = worth([old.get(m, 0.0) for m in x["moves"]]) - now
