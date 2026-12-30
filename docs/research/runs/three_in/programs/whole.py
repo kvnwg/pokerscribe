@@ -63,7 +63,7 @@ def pieces():
 
 def mean(x):
     m = sum(x) / len(x)
-    return m, math.sqrt(sum((v - m) ** 2 for v in x) / (len(x) - 1) / len(x))
+    return m, math.sqrt(sum((v - m) ** 2 for v in x) / (len(x) - 1) / len(x)) if len(x) > 1 else float("nan")
 
 
 def read(files):
