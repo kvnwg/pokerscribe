@@ -1042,11 +1042,10 @@
    "what": "Mend the same fault at exactly 100 blinds: after a fourth raise to 60 that is called, the bot calls the last 40 with any hand. The word is `unless=lost`",
    "figure": "never happens among our own files; somebody who raises so on purpose wins from it. First a check on the real file, $0: no change at the exam's tables, and what the raise to 60 wins before and after",
    "where": "docs/research/runs/stack_sizes/README.md",
-   "state": "waiting",
-   "waits_for": [
-    "the-braver-exam-read"
-   ],
-   "look_again": "2026-12-31"
+   "state": "running",
+   "waits_for": [],
+   "look_again": "2026-12-30",
+   "who": "claude/one-bot-1 writes the kit since 30 December, 05:26 UTC, together with the council's guess on the river under the new councils; it plays on free machines after the braver exam"
   },
   {
    "name": "empty-chair",

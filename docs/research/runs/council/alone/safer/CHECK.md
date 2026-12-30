@@ -1,6 +1,6 @@
 # The cheat's figures, checked by somebody who didn't write them
 
-**30 December 2026. First word at 02:24 UTC, whole at 05:06 UTC.** All rows are in but one set: A's strikes with five of ours after the late disguise `small:1`. $0. Own program: `check/figures.py`, which uses nothing of `read.py`, `pays.py`, `sums.py` or `paper.py`. bb/100, one standard error after the ±. A: `lent-rise-*`. B: `trim-rise-*`.
+**30 December 2026. First word at 02:24 UTC, whole at 05:26 UTC.** All rows are in. $0. Own program: `check/figures.py`, which uses nothing of `read.py`, `pays.py`, `sums.py` or `paper.py`. bb/100, one standard error after the ±. A: `lent-rise-*`. B: `trim-rise-*`.
 
 **Like you're five.** The adding up is right. But next to one of ours alone, the sum lets the cheat play in a silly way: he takes ten more from our robot and gives up a hundred and more that the weak players beside it would have paid him. No clever cheat does that. With the attacker that wins most there, he takes about two from B, about three from today's bot and about seventeen from A.
 
@@ -76,7 +76,7 @@ Each form at its worst attacker, in the middle, `figures.py plans`:
 | A friend pays | +32.5 | +31.8 | +0.9 | +12.0 | +22.2 | +7.4 | +3.6 | +17.6 | +1.7 |
 | Roof: open all evening | +36.4 | +133.2 | +62.6 | +12.8 | +33.8 | +17.5 | +3.8 | +17.7 | +1.8 |
 
-Alone it is `trap-all` everywhere. Where picking gives less than the menu's plan he simply doesn't pick. The strikes are the real file's. What a friend and buying bring is from `BREAK_IT.md` (the lab file). A's five leave out the late `small:1`. For today's and for B that disguise was never the worst one.
+Alone it is `trap-all` everywhere. Where picking gives less than the menu's plan he simply doesn't pick. The strikes are the real file's. What a friend and buying bring is from `BREAK_IT.md` (the lab file). The last rows, A's five after the late `small:1`, came at 05:13 UTC and changed nothing: `trap-all` gets +0.843 ± 0.142 a hand there, and +1.332 ± 0.131 after the late `gives:6`, which is A's worst.
 
 - **He picks his hands: my plan, and wrong.** On paper a cheat keeps the gate just shut and opens it with one weak move when he holds good cards. claude/fresh-eyes-1 played it (`PICKS.md` there): one weak move opens the gate in 3 to 24 of 100 tries, he can't shut it again, and he pays for bad cards as often as for good ones. What is left is less than without picking, against today's and against B. That cheat is a good one, not the best possible, and A wasn't played.
 - **New names.** With five of ours three times worse for today's than for B. With two of ours B gives a little more than today's (+12.8 against +9.8), because its credit is 30 and not 7.5. The measuring error is as large as the gap.

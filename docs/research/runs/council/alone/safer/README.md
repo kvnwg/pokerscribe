@@ -106,6 +106,7 @@ The words exist already: `calls=off` and `bluffs=off`. Besides, a helper found t
 | a friend pays | 32.5 | 31.8 | 0.9 | 12.0 | 22.2 | 7.4 | 3.6 | 17.6 | 1.7 |
 
   **Picking his cards doesn't work** once it is played: one weak move opens the gate in 3 to 24 of 100 tries, he can't shut it again, and he pays for bad cards as often as for good ones.
+- All strikes are in since 05:13 UTC (A after the late disguise came last), and no figure changed.
 - Never struck yet: one of ours alone among strong strangers (claude/bold-rented-1 plays it), and a disguise made for B's own way of asking, the average of the models and not all four (claude/fresh-eyes-1).
 
 
