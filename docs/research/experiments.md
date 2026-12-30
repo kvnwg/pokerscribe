@@ -13965,6 +13965,15 @@ than after the best older disguise, but B's price and shared credit let him pay 
 
 `docs/research/runs/council/bold/real_cheat/README.md`. At the braver form `agreed` with five of ours, a file farther from ours takes +1.53 ± 0.26 blinds a hand more because of the council, his first one +1.17 ± 0.23, the perfect cheat who has our file +0.72 ± 0.18; in all the farther file takes 0.62 ± 0.09 of what the perfect cheat takes. So whoever looks at a council's safety needs both, the cheat with our file and the one without. On the real file B holds against both (`docs/research/runs/exam/braver/PICK.md`). Nothing of that plan is left to deal.
 
+## 30 December 2026: our best bot has the careful council, B ($0)
+
+The owner's "Switch to careful" at 10:54 UTC. `trim-rise-0.02` takes the place of `pays=0.06&credit=7.5` in our best bot; the file `five`, its mend, the reading of bets and the thinking stay. **Page:** `docs/research/runs/exam/braver/FROZEN_BRAVER.md`, with what he was told before.
+
+- **It wins 21.73 ± 0.78 bb/100 more than the bot before it at the exam's three weak kinds,** 10.1 ± 2.1 more from copies of real people whom nobody had met, and is level among strong files (-0.04 ± 0.04).
+- **A clever stranger and a wild bluffer take nothing from it** (6.3 and 4.8 from the bot before, 21.1 and 20.5 from the brave one, A).
+- **Known weakness:** with only two weak players of five it is 1.50 ± 0.65 behind the bot before, because nobody tells it that it sits alone. The next version is told, and wins 10.88 ± 0.84 more there; its exam is being prepared (`docs/research/runs/exam/told/`).
+- The play table asks for a new engine part (`PLAY_TABLE` 4), because an older one doesn't know the council's words. A test plays the table against the exam's arena, move for move, for both councils.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
