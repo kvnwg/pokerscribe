@@ -19,7 +19,7 @@ def read(path, whole):
     for line in open(path):
         x = json.loads(line)
         if x.get("done"):
-            hands = x["hands"]
+            hands = x["hands"] if x["squares"] else 0  # none were played: rows of `--again`
             continue
         v = [0.0 if a is None else a for a in x["v"]]
         worth = lambda mix: sum(p * a for p, a in zip(mix, v))
