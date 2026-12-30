@@ -13648,7 +13648,7 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 - **More than expected:** the lab and the direct test had said +0.58 ± 0.08.
 - **Its check for holes runs since 11:17 UTC** (BR6 in its own tree, seat by seat, cap $10.50). Our best bot changes only after that check, the exam of the whole new bot with its thinking, and the owner's word.
 
-## Thinking on the flop and the turn with three or more in: yes on a lab file, with the brake; the real file comes next (30 Dec 2026, $0)
+## Thinking on the flop and the turn with three or more in: yes with the brake, +0.31 on the real file (30 Dec 2026, $0)
 
 **`runs/three_in/README.md`.** The yardstick's solver for three and more, on a coarse lab file, ahead of the file by itself in bb/100, counted at the forks. Rule, seeds and sizes first, every row read once at full length. Nothing adopted.
 
@@ -13659,9 +13659,9 @@ Two small checks for the new file's check for holes (`docs/research/runs/next_tr
 | **With the brake (`known=0.01`)** | **+1.60 ± 0.40**, passes | +1.86 ± 0.81, not behind |
 | With both | +1.49 ± 0.38, passes | +2.35 ± 1.38 |
 
-- There are 13.7 such decisions in 100 hands, in pots of 7.7 big blinds. At most +7.0 ± 0.5 bb/100 lies there on the lab file. `five` leaves less.
+- There are 13.7 such decisions in 100 hands, in pots of 7.7 big blinds. At most +7.0 ± 0.5 bb/100 lies there on the lab file.
 - 300 rounds a solve, as the yardstick had, were no better than the file against a long solve. Here: 1,000 on the flop, 2,000 on the turn.
-- Next: `five` among two real strangers and among copies on free machines (`runs/three_in/programs/real.sh`), when the manager says so.
+- **On the real file `five`, ten free machines (19:40 UTC): with the brake +0.31 ± 0.04 among two real strangers (90,400 hands, 8.8 errors), +0.36 ± 0.09 among copies.** Without the brake +0.04 ± 0.12 among strangers. By the rule worth building into the bot; the whole bot with it isn't measured yet.
 
 ## 28 December 2026: the check for holes of `four-flopturn`: A HOLE, by a hair
 

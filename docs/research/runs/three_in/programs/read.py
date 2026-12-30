@@ -84,4 +84,14 @@ def forks(files):
     for a in range(1, k): print(f"  {name[a]} less as it is: {show(mean([way(r, a) - way(r, 0) for r in rows]))}")
 
 
-{"size": size, "judge": judge, "forks": forks}[sys.argv[1]](sys.argv[2:])
+
+def together(files):
+    """Part 3's rule: both strangers together, every hand weighing the same. The table numbers of the two are different deals."""
+    rows = [r for f in files for r in lines([f]) if "arms" in r]; h = rows[0]["hands"]
+    assert all(r["hands"] == h for r in rows)
+    for a, name in enumerate(("as it is", "brake")):
+        m = mean([r["arms"][a]["ways"][2] / h for r in rows])
+        print(f"{name:10} {show(m)} over {h * len(rows)} hands: {m[0] / m[1]:.2f} errors ahead of the file; two errors off {m[0] - 2 * m[1]:+.2f}, on {m[0] + 2 * m[1]:+.2f}")
+
+
+{"size": size, "judge": judge, "forks": forks, "together": together}[sys.argv[1]](sys.argv[2:])
