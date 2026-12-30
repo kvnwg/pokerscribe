@@ -12,7 +12,7 @@ Bots that play from a book have a blind spot: they have no page for a bet of one
 
 A word above the whole bot, off unless named: `ask:on:` before any of its names (`ask:on:both:...`, `ask:on:council:...`). Without it nothing changes, because it isn't there; with an empty purse (`ask:purse=0:`) the bot underneath plays move for move as alone (a test). The program is `engine/crates/search/src/ask.rs`, the tests `engine/crates/search/tests/ask.rs`.
 
-**When it asks:** on the turn and the river, one player left against us, seven blinds or more in the pot, nobody has bet, and the whole bot, council and head included, has decided to check. In a smaller pot one blind is a real bet, to a book as to a person. On the flop, and into two players or more, always asking won nothing worth having on the lab file.
+**When it asks:** on the turn and the river, one player left against us, seven blinds or more in the pot, nobody has bet, and the whole bot, council and head included, has decided to check. In a smaller pot one blind is a real bet, to a book as to a person. On the flop, and into two players or more, always asking won next to nothing from the lab file with the hole. (At `formula` the flop did bring something. That is left lying: his folds there are ordinary ones, which the council is for.)
 
 **Whom it asks:** for each player it keeps his answers and works out how likely he is to play from a book. It starts from "he is mended": one in five plays from a book. Three things move that:
 
@@ -22,47 +22,69 @@ A word above the whole bot, off unless named: `ask:on:` before any of its names 
 
 A question to somebody who hasn't acted yet costs next to nothing, 0.15 blinds, even against a mended bot: he answers it as he would answer our check. So the finding out is done there. After he has checked to us it is dearer (a check would have ended the street, and he may raise), up to three blinds in a big pot on the river. That one is put only to somebody who has been found out.
 
-**When it stops:** when his answers make him look mended; when the questions to him have cost four blinds more than they have won (the purse); and for the rest of the evening once he has raised three times, where every other answer takes half a raise away. How sure it can become has a bound (`top=3`), so it can't be lulled for long.
+**When it stops:** when his answers make him look mended; when the questions to him would cost four blinds more than they have won (the purse; those of the same hand count); and for the rest of the evening once he has raised three times, where every other answer takes half a raise away. How sure it can become has a bound (`top=3`), so it can't be lulled for long.
 
 **What stays as it was:** the bot underneath decides first, with its own dice, and plays on as if it had checked, because its file reads one blind as a check. Whether it asks hangs on what everybody has seen and on its notes, never on its own cards. So the question gives nothing away about them.
 
 ## What the lab file says (practice, seeds 1,321,291 to 1,321,294; these are not the answer)
 
-The two lab files are small ones of our own, trained apart. bb/100 more than without the word, ± one standard error. The first column is the plain file with the word, calm and many tables; the second the council with it (today's words), at eight tables, so only roughly.
+The two lab files are small ones of our own, trained apart. bb/100 more than without the word, ± one standard error. The first column is the plain file with the word, calm and many tables; the second the council with it (today's words); the third the whole bot with its head. The last two are noisy, because there the two bots' notes drift apart over the evening.
 
-LABTABLE
+| Five of | Plain file | Council | Whole bot with its head |
+| --- | --- | --- | --- |
+| a file with the hole | +10.3 ± 0.4 | +9.4 ± 2.5 | HEADSTRANGER |
+| our own, mended | -0.4 ± 0.04 | -0.6 ± 0.1 | HEADOURS |
+| `formula` | +9.6 ± 0.8 | +7.6 ± 3.3 | |
+| `learned` | +5.5 ± 0.5 | | |
+| `amateur` | +1.0 ± 0.5 | | |
+| the folk (1,317,841) | +1.0 ± 0.4 | | |
+| two `formula` among three with the hole | +9.1 ± 1.1 | | |
+| two `learned` among three with the hole | +7.3 ± 0.7 | | |
+| two `amateur` among three with the hole | +4.8 ± 0.7 | | |
+| two `amateur` among three mended | -0.1 ± 0.4 | | |
 
-**Asking everybody all the time**, split by where he stands (blinds a question, late streets, one player, seven blinds or more): before he has acted it wins 7.7 ± 0.5 bb/100 from a file with the hole and costs 0.7 ± 0.05 at our own; after he has checked it wins 4.4 ± 0.5 and costs 1.8 ± 0.2. The word gets 10.1 of these 12.0 and pays 0.4 of the 2.5.
+**Asking everybody all the time**, split by where he stands (blinds a question, late streets, one player, seven blinds or more): before he has acted it wins 7.7 ± 0.5 bb/100 from a file with the hole and costs 0.7 ± 0.05 at our own; after he has checked it wins 4.4 ± 0.5 and costs 1.8 ± 0.2. The word gets 10.3 of these 12.1 and pays 0.4 of the 2.5.
 
 **Somebody who folds on purpose**, played for real over whole evenings, because there he remembers what we did (`exam/examples/asks.rs`, `exam/src/bait.rs`). What our plain file wins more with the word:
 
-BAITTABLE
+| Who | What we win more |
+| --- | --- |
+| five who fold three times, then raise by the pot, by the least, or play as always | +54.5 ± 1.2, +52.7 ± 1.2, +55.2 ± 1.1 |
+| five who fold once, then raise by the least, or play as always | +15.7 ± 1.0, +21.8 ± 0.8 |
+| five who never fold and raise from the start: the pot, the least, or as always | +0.8 ± 0.7, **-1.3 ± 0.5**, -0.5 ± 0.2 |
+| one of them among four of ours: three folds and then the pot, the least, as always | +8.1 ± 0.6, +8.0 ± 0.6, +8.2 ± 0.5 |
+| five who fold bad hands alone, three times, then the least, or as always | +0.2 ± 0.3, +0.3 ± 0.3 |
+| the same, one fold only | -0.9 ± 0.4, -0.1 ± 0.3 |
+| one of those with three folds among four of ours | -0.2 ± 0.2, -0.2 ± 0.2 |
 
-Folding on purpose costs him more than he gets back. The dearest for us is the one who raises every question from the start, without folding once.
+Folding on purpose costs him more than he gets back, and at best nothing, if he gives up bad hands alone. The dearest for us are five at once who raise every question from the start by the least, without folding once.
 
 ## The plan (written before the first counted hand)
 
-**What is compared:** our best bot of today to the letter (`five` with its mend, the careful council), with `ask:on:` and without it. Council alone at all tables: it is what remembers, and the head takes seconds for a move. The whole bot with its head sits at a few tables, to see that the word goes with it. Beside it, in the same hands, the plain file with the word: calmer, for the size of things. Each of the two bots plays the whole evening by itself on the same cards (`apart:`), 300 hands, every fork priced by 40 pairs of play-outs.
+**What is compared:** our best bot of today to the letter (`five` with its mend, the careful council), with `ask:on:` and without it. Each of the two plays the whole evening by itself on the same cards (`apart:`), 300 hands, every fork priced by 40 pairs of play-outs. In the same hands, beside it, the plain file with the word: calmer, for the size of things.
+
+The council alone decides. With the head a table takes three to four times as long and is twice as noisy, so the same hour says ten times less. The head sits at two tables of its own, to see that the word goes with it: a check, with a rule of its own.
 
 | Table | Seed | Tables a round |
 | --- | --- | --- |
 | five of the outside bot | 1,321,261 | 16 |
 | the folk's open people (1,317,849; never the sealed ones) | 1,321,262 | 16 |
 | five of ours, mended | 1,321,263 | 8 |
-| five of `small`, of `second`, of `big-tree` as they are | 1,321,264 to 266 | 8 each |
-| `formula`, `learned`, `amateur` (people of 1,316,671, a tuning seed) | 1,321,267 to 269 | 8 each |
-| two weak ones among three strangers, kinds and strangers in turn | 1,321,270 | 8 |
-| one who folds on purpose among four of ours: three times and then a raise by the pot; three times only with bad hands (they beat under 30 in a hundred), then the least raise; the same, then as he always plays | 1,321,271 | 500 evenings, one of the three in turn, six rounds at most |
-| the whole bot with its head, at the outside bot and among ours in turn | 1,321,272, 273 | 1 |
+| five of `small`, of `second`, of `big-tree` as they are | 1,321,264 to 266 | 4 each |
+| `formula`, `learned`, `amateur` (people of 1,316,671, a tuning seed) | 1,321,267 to 269 | 4 each |
+| two weak ones among three strangers, kinds and strangers in turn | 1,321,270 | 4 |
+| one who folds on purpose among four of ours: three times and then a raise by the pot; three times only with bad hands (they beat under 30 in a hundred), then the least raise; the same, then as he always plays | 1,321,271 | 500 evenings each |
+| the whole bot with its head, five of the outside bot | 1,321,272 | 8 |
+| the whole bot with its head, five of ours | 1,321,273 | 4 |
 
-Table numbers start at 1,000, so none was seen in practice. The clock, never a figure, says where the list ends. Expected on four machines in 50 minutes: about four rounds, so ± 0.7 at the outside bot, ± 1.2 at the folk (± 0.3 for the plain file there).
+Table numbers start at 1,000, so none was seen in practice. The clock, never a figure, says where the list ends. With lab files a round takes 65 minutes on one machine, so four machines get through about five in their 80 minutes, and through two or three if the real files are half as fast. Three rounds give about ± 1.0 at the outside bot and ± 1.5 at the folk (guessed there: the council wasn't tried at them). So a bot that wins 1 at the folk would still fail rule 2 one time in ten.
 
 ### How it is read
 
-Once, when all machines are done, with `python3 read.py rows/*.tar.xz`, by the whole bot's column. **NO** if one of these fails:
+Once, when all machines are done, with `python3 read.py rows/*.tar.xz`, by the council's column. **NO** if one of these fails:
 
-1. it wins at least 5 at five of the outside bot, and that is clearly above 0 (2.5 standard errors);
-2. it loses at most 1 at the folk, and at most 1 among five of ours;
+1. it wins at least 5 at five of the outside bot, and that is clearly above 0 (2.5 standard errors); with its head it isn't clearly under 5 there (2 standard errors);
+2. it loses at most 1 at the folk, and at most 1 among five of ours; with its head it doesn't clearly lose more than 1 there (2 standard errors);
 3. at `small`, `second` and `big-tree` it doesn't clearly lose anything (2 standard errors);
 4. at `formula`, `learned`, `amateur` and the mixed tables it doesn't clearly lose more than 1 (2 standard errors);
 5. each of the three who fold on purpose wins at most 1 more from it than from the bot without the word (played with the plain file: at a strong table the council is silent).
@@ -73,9 +95,15 @@ A YES makes it worth a question in the next exam, with the whole bot and its hea
 
 ## For the free machines
 
-Four machines with 4 cores and 15 GB of memory, an hour at most. Each needs `five` in its small form with its mend, and as many as there are of the outside bot (it decides, so every machine should have it), `small`, `second` and `big-tree`; whoever is missing is left out and said so.
+Four machines with 4 cores and 15 GB of memory, an hour and a half at most (`MINUTES=50` in front makes it an hour). Each needs `five` in its small form with its mend, and as many as there are of the outside bot, `small`, `second` and `big-tree`; whoever is missing is left out and said so. The outside bot decides, so somebody has to hold it:
 
 ```
 COMMIT=<the commit of the headline> MACHINE=1/4 BRANCH=<the machine's own branch> bash docs/research/runs/council/alone/one_blind/play.sh
 bash docs/research/runs/council/alone/one_blind/play.sh look
+```
+
+**If only one machine holds the outside bot,** that one plays his tables and nothing else, and the four others play the rest as above (theirs then make about six rounds):
+
+```
+ONLY=outside COMMIT=<the same> MACHINE=1/1 BRANCH=<its own branch> bash docs/research/runs/council/alone/one_blind/play.sh
 ```

@@ -44,9 +44,10 @@ def gather(places):
             continue
         for line in text.splitlines():
             row = json.loads(line)
-            assert row["number"] not in rows, (name, row["number"])
             # Chips by the calmest way there is, 100 to the blind.
-            rows[row["number"]] = [arm["ways"][2] / row["hands"] for arm in row["arms"]]
+            got = [arm["ways"][2] / row["hands"] for arm in row["arms"]]
+            # Two machines may have played the same table: then to the same figure.
+            assert rows.setdefault(row["number"], got) == got, (name, row["number"])
     return {kind: rows for kind, rows in out.items() if rows}
 
 

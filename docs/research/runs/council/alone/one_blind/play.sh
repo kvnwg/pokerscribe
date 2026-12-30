@@ -1,9 +1,10 @@
 #!/bin/bash
-# The one-blind question on the real files (README.md here, "The plan"): what the whole bot wins more with the word `ask=on` than without it. One of N free machines (4 cores, 15 GB of memory), $0, an hour at most.
+# The one-blind question on the real files (README.md here, "The plan"): what our bot wins more with the word `ask:on:` than without it. One of N free machines (4 cores, 15 GB of memory), $0, an hour and a half at most.
 #   COMMIT=... MACHINE=3/4 BRANCH=claude/my-own bash docs/research/runs/council/alone/one_blind/play.sh      starts it detached and comes back at once. The same line goes on after any stop
 #   bash docs/research/runs/council/alone/one_blind/play.sh look                                              what it is doing
-# It builds `forks` and `asks`, checks the files and the card groups against their sha256, plays its share until MINUTES (50) are over, and pushes the rows UNREAD to BRANCH every 15 minutes.
-# A machine without one of the strangers leaves out his tables and says so. The outside bot decides, so at least one machine has to hold it (better all).
+# It builds `forks` and `asks`, checks the files and the card groups against their sha256, plays its share until MINUTES (80) are over, and pushes the rows UNREAD to BRANCH every 15 minutes.
+# A machine without one of the strangers leaves out his tables and says so. The outside bot decides, so somebody has to hold it. If only one machine does:
+#   ONLY=outside COMMIT=... MACHINE=1/1 BRANCH=... bash .../play.sh        there: it plays the outside bot's tables and nothing else, and the others go on as 1/4 to 4/4
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS, and any of SMALL, SECOND, BIG with their _CARDS (any files; PATCH too, if there is one), BOT=blueprint:FILE?tables=DIR&read=... in the outside bot's place, BIN, REMOTE, SIZE, HANDS, ROUNDS, EVENINGS.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -17,6 +18,7 @@ if [ "${1:-}" = look ]; then
 fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit from the start text"
 [[ "${MACHINE:-}" =~ ^([0-9]+)/([0-9]+)$ ]] && M=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$M" -ge 1 ] && [ "$M" -le "$N" ] || fail "MACHINE=3/6"
+[ -z "${ONLY:-}" ] || [ "$ONLY" = outside ] || fail "ONLY=outside, or nothing"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
 export COMMIT MACHINE BRANCH
 
@@ -70,6 +72,7 @@ if [ -z "${PRACTICE:-}" ]; then
   PATCH=$(place "the mend of five" 53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b ~/bots/five/big.patch ~/bots/five/*.patch) || stop "the mend is missing"
   FIVE_CARDS=$(cards k200 2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325 --buckets 200) || stop "the cards of five are missing"
   BOT=$(place "the outside bot" 5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03 ~/braver-exam/B/B-small.plcp ~/thinker-exam/B/B-small.plcp ~/bots/outside/*.plcp) && BOT_CARDS=${BOT%/*}/buckets-200 && [ -d "$BOT_CARDS" ] || { BOT=; say "WITHOUT the outside bot: its tables are left out"; }
+  [ -n "$BOT" ] || [ "${ONLY:-}" != outside ] || stop "the outside bot is missing"
   SMALL=$(place small ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd ~/bots/stranger/strategy.bps ~/bots/stranger/*.bps) &&
     SMALL_CARDS=$(cards k10 db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36 --buckets 10 --seed 1) || { SMALL=; say "WITHOUT small: its tables are left out"; }
   SECOND=$(place "second in its small form" 1bfd3fde9bfd7a19dee45108dd55ed88c937592451fd31b64b78959054edcb64 ~/bots/second/strategy.bps ~/bots/second/*.bps) &&
@@ -104,6 +107,7 @@ blocks() {
 (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
 i=0 have=0 longest=0 wrong=; say "it plays"
 while IFS=: read -r what seed first count; do
+  [ "${ONLY:-}" != outside ] || [[ $what =~ (^|,)bot$ ]] || continue
   mine=$(((i + i / 17) % N + 1)); i=$((i + 1)); [ $mine = "$M" ] || continue        # shifted by one each round, so that no table hangs on one machine
   IFS=, read -r kind one two <<< "$what"; pair=$COUNCIL more=(); f=$OUT/${what//[<,]/-}-$first
   [ $kind != head ] || { kind=$one; pair=$HEAD; }
@@ -117,7 +121,7 @@ while IFS=: read -r what seed first count; do
     *) table=$kind; more=(--players 1316671);;
   esac
   [ ! -s "$f.jsonl" ] || { have=$((have + 1)); continue; }
-  at=$(date +%s); [ $(((at - from + longest) / 60)) -lt "${MINUTES:-50}" ] || break
+  at=$(date +%s); [ $(((at - from + longest) / 60)) -lt "${MINUTES:-80}" ] || break
   for again in 1 2; do
     if [ $kind = bait ]; then "$BIN/examples/asks" --arms "ask:on:$FILE,$FILE" --table "$table" --seed "$seed" --first "$first" --sessions "$count" --hands "${HANDS:-300}" --threads 4 --rows "$f.rows.part" > "$f.part" 2> "$f.txt" < /dev/null
     else "$BIN/examples/forks" --plain "$FILE" --arms "apart:ask:on:$pair than $pair,ask:on:$FILE" --seed "$seed" --table "$table" "${more[@]}" --first "$first" --count "$count" --hands "${HANDS:-300}" --pairs 40 --ways all --each no --threads 4 > "$f.part" 2> "$f.txt" < /dev/null; fi
