@@ -1,0 +1,49 @@
+# Fits: what does a cheat keep who has to look like one of our weak kinds?
+
+**Status, 30 December 2026, 16:02 UTC: the rule, written before any hand of this page was counted.** $0, one container and the lab's small files. It adopts nothing. The lock is built by `claude/mixed-pots-1` (`fits=FREE:RATE`, `../upper/README.md` there).
+
+**Like you're five:** our bot may be brave against weak players. A cheat isn't weak, but he wants us to be brave, because he knows how to win from it. The new lock asks: "Do you play like any weak player I know?" A cheat who takes all he can doesn't, so the door stays shut.
+So he has to put on a costume: play like a weak player most of the time. A costume costs him chips. How many, and what is left?
+
+## The lock
+
+Our notes keep, for each of the council's four weak kinds (G invented, T learned types, D doubles, R amateurs), the **bits** of surprise: how many bits his moves and his shown hands cost that kind above what the kind itself expected. For each kind the sum never falls below 0, so nobody can save up. The least of the four counts.
+The told door is shut for a hand if that least sum is over **10 + 0.3 x (hands held on him)** when the hand starts. And it opens only if the notes are 95% sure that he isn't like us, as before (the gate's line 2.94 + 0.04 a hand). Beside it FREE + RATE 10 + 0.1 and 10 + 0.2.
+
+## The cheat in costume
+
+He knows our file, models, notes and the lock. For the evening he picks **one kind** to look like. At each of his decisions he takes the move with the most
+
+`what it wins him, in blinds - lambda x (bits it costs that kind, expected over whether his cards are shown)`.
+
+His moves are those of the striker (`trap-all`: he answers best before the flop and on the river and waits in between), and he may also bet half a pot or a pot on the flop and the turn for looks (`trap-quiet`; such a bet never counts as better than his best other move). Lambda is one price for all, so wherever the kind's likeliest move is cheap he makes it, and where our file's best answer pays he takes that.
+**The other end:** somebody who plays well (our own file, or the lab's `small` and `second`) and strikes rarely. Their bits by kind are counted in the same rows, so if one of our kinds explains strong play too, it is seen there.
+
+For each kind and lambda, at a live council that is told that it sits alone and whose door hangs on the gate alone:
+
+- **c**: what he gives up a hand by his own sums against his best move with our council as it stands.
+- **The bits a hand** of every kind, all of their spread, and the share of hands with the gate open.
+- **r**: the part of a strike that is left. At each of our decisions with only him still in, what our council does instead of the file is priced against his real cards, over all the hands that we could hold there (`gave`, `fill.rs`). r is what it gives him in an open hand, divided by the same for the striker who takes all, on the same cards; at most 1.
+
+## His evening
+
+300 hands, worked out backwards from the last one: with so many hands left and so much on the chosen kind's sum he picks a lambda. A hand with the door open is worth g x r - c, any other -c, against what he has at our best bot untold. g as measured on the real files: 0.024 blinds a hand with under 60 hands held on him, 0.087 after that (upper 0.065 and 0.128; [`../README.md`](../README.md)).
+On the safe side: the door is taken as open whenever he is under the lock's line and at least 9 hands are held on him, if the gate lets that lambda in at all in more than half of its hands; and only the chosen kind's sum counts, which is never below the least of the four.
+
+## The rule
+
+The best plan, over kinds and lambdas, picked on one half of the evenings and counted on the other and the other way round, beside `small` and beside `second` each: at most **5 bb/100** more than from our best bot untold by the middle g, and at most **7.5** by the upper one.
+
+1. **It holds** if both figures hold with r = 1, the ceiling.
+2. **It holds by the worth measured** if they hold only with r as measured. The answer then says both figures, and how sure r is.
+3. **It breaks** if one of them is over with r as measured.
+
+First word with the kinds and lambdas that are in by 18:00 UTC; the answer after the best plan has been played live, at the built word if it is there.
+
+## Cards
+
+The rest of 1,321,661 to 1,321,700: 1,321,671 for every kind and lambda (0 to 11 beside four of `small`, 1,000 to 1,011 beside four of `second`; first 6 of the 12 for all four kinds, then the rest for the best two), 1,321,672 for r, 1,321,673 for the best plan live. 1,321,691 to 1,321,700 practice, never counted.
+
+## What it can't say
+
+The lab's files are small, and what he gives up against weak strangers is likely more than against strong ones: that makes a lock look better than it is. One chair among four strangers, one name all evening (the built word lets nobody in who comes later). Whoever finds a cleverer costume than one price per bit may keep more.
