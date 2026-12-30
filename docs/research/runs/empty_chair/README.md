@@ -4,7 +4,7 @@
 
 Our bot learned poker at a table with six chairs, and somebody sat in each. At a real table a chair is often empty. We asked our bot to play there. It didn't cry and it didn't stop. It just forgot everything it knows: it pays every bet with any cards and never says a number itself. So we lay a doll on the empty chair that throws its cards away at once. Then the table looks like the one our bot knows, and it can play again.
 
-**Status (30 December 2026, 08:15 UTC): our best bot can sit at tables with five, four and three players now (steps 1, 2 and 4). There it plays the hand it would play at six with the empty chairs folded. At six players not one move changes. What it still loses with three players is about half a big blind in a hundred hands, under the line of 1, so nothing more is needed there. Five players are being counted.**
+**Status (30 December 2026, 10:20 UTC): our best bot can sit at tables with five, four and three players now (steps 1, 2 and 4). There it plays the hand it would play at six with the empty chairs folded. At six players not one move changes. What it still loses is about half a big blind in a hundred hands with three players and a little less with five, at both under the line of 1. So nothing more is needed. Open: how much of that is the luck of our six-player file's training; a second one is being trained and is counted by itself.**
 
 ## What happened until today (step 1)
 
@@ -113,23 +113,27 @@ It opens as often as at a small table of its own: in 211, 231 and 220 of 240 han
 2. **A doll's chips never choose the book.** It gets as many as the richest player, but it has folded before anybody is asked, and the depth is reckoned from those still in.
 3. **How many chairs?** As many as the smallest table on the shelf that seats everybody (their `Sizes`). With books for six alone that is six, as before.
 4. **Two players get no doll.** The hand goes to the shelf's book for two, which `claude/trainer-average-1` trains. Without such a book it goes to one for six, which is lost there: check or call, as today.
-5. **The shelf's rule "first the number of players, then the depth" is right for two and would be wrong for three to five.** Today it does no harm, because nobody plans books for three to five. But a book for five players at 100 blinds, put on the shelf alone, would also get the five-player hands with 50 blinds. By the counts here the dolls cost about half a big blind in a hundred hands (three players); by theirs the wrong depth costs 4.8 among strangers at 50 blinds, 3.6 with the thinking on. **So no book for three to five goes on the shelf unless there is one for every depth, or the rule is turned round for them first.** I changed nothing there.
+5. **The shelf's rule "first the number of players, then the depth" is right for two and would be wrong for three to five.** Today it does no harm, because nobody plans books for three to five. But a book for five players at 100 blinds, put on the shelf alone, would also get the five-player hands with 50 blinds. By the counts here empty chairs cost about half a big blind in a hundred hands, with three players as with five; by theirs the wrong depth costs 4.8 among strangers at 50 blinds, 3.6 with the thinking on. **So no book for three to five goes on the shelf unless there is one for every depth, or the rule is turned round for them first.** I changed nothing there.
 
 ## What it still loses (step 3)
 
-Every figure is bb/100 with one standard error, read once, when its count was complete (`results/counts-3.txt`).
+Every figure is bb/100 with one standard error, read once, when its count was complete (`results/counts-3.txt`, `results/counts-5.txt`).
 
 | Players | Table | **The price: the file that practised there minus ours with dolls** | Price plus two errors | Of it, the dolls (`e` minus `o6`) | Of it, the practice (`o` minus `e`) |
 | ---: | --- | ---: | ---: | ---: | ---: |
 | **3** | strangers | **+0.61 ± 0.16** | 0.93 | +0.07 ± 0.16 | +0.54 ± 0.16 |
 | | the weak tables | **+0.53 ± 0.13** | 0.80 | +0.76 ± 0.13 | -0.23 ± 0.12 |
 | | `formula` / `amateur` / `learned` | +0.72 ± 0.18 / -0.10 ± 0.24 / +0.96 ± 0.26 | | | |
-| **5** | | being counted | | | |
+| **5** | strangers | **+0.45 ± 0.15** | 0.75 | +0.03 ± 0.15 | +0.42 ± 0.15 |
+| | the weak tables | **+0.39 ± 0.15** | 0.69 | +0.29 ± 0.15 | +0.10 ± 0.15 |
+| | `formula` / `amateur` / `learned` | +0.54 ± 0.23 / +0.28 ± 0.29 / +0.34 ± 0.28 | | | |
+| **4** | | not counted: five and three agree | | | |
 
-- **Three players, rule 1 holds:** price plus two errors is under 1 at both tables. Nothing more is needed there. With three dolls at once this should be the worst case; the count at five has to show it.
-- **There is a price, it is only small.** It is about four errors from nothing at both tables.
-- **It is close to the line among strangers** (0.93 of 1). The second file for three players says the same (`o3b` minus `o6`: +0.59 ± 0.16 and +0.71 ± 0.13), so the training's luck on that side is small. What luck `o6` had isn't known until `o6b` is trained.
-- **Among strangers the dolls cost nothing that can be seen;** all of the price is practice, which a big file has. At the weak tables it is the other way round.
+- **Rule 1 holds at five and at three players:** price plus two errors is under 1 at both tables. Nothing more is needed: no file of its own for five, four or three players, and no count with the thinking on. The one part that isn't in yet is the luck of `o6` (below).
+- **There is a price, it is only small.** At three it is about four errors from nothing at both tables, at five about three.
+- **One doll costs about as much as three:** 0.45 and 0.39 with five players, 0.61 and 0.53 with three, and those differences are smaller than their errors. So four players aren't counted, as the plan says.
+- **Among strangers the dolls cost nothing that can be seen,** with one or with three. The price there is practice, which a big file has. At the weak tables with three dolls it is the other way round; with one doll it can't be told apart.
+- **The luck of training.** The second file for three players says the same as the first (`o3b` minus `o6`: +0.59 ± 0.16 and +0.71 ± 0.13), so it is small on that side. But `o6` sits on the other side of every price here. If it was a bad throw, all prices are too high, and if it was a good one, too low. `o6b`, the same recipe again, says which; it is being trained and is counted on the same cards at three and at five players.
 
 ## The plan of step 3, written at 05:41 UTC on 30 December, before any counted hand
 
