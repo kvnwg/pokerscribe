@@ -1,0 +1,25 @@
+5 sets with the turn alone
+
+| | turn minus k200 | turn minus flopturn | flopturn minus k200 |
+| --- | --- | --- | --- |
+| among strangers | +0.26 ± 0.10 | -0.17 ± 0.10 | +0.43 ± 0.11 |
+| &nbsp;&nbsp;b, both seatings | +0.36 ± 0.11 | -0.20 ± 0.12 | +0.56 ± 0.12 |
+| &nbsp;&nbsp;third, both seatings | +0.27 ± 0.12 | -0.15 ± 0.12 | +0.42 ± 0.12 |
+| &nbsp;&nbsp;lean, both seatings | +0.15 ± 0.12 | -0.17 ± 0.12 | +0.32 ± 0.12 |
+| weak tables | -0.10 ± 0.13 | +0.07 ± 0.13 | -0.17 ± 0.13 |
+| &nbsp;&nbsp;folk | -0.33 ± 0.24 | +0.69 ± 0.25 | -1.02 ± 0.26 |
+| &nbsp;&nbsp;formula | -0.21 ± 0.16 | -0.50 ± 0.16 | +0.30 ± 0.17 |
+| &nbsp;&nbsp;amateur | +0.06 ± 0.20 | +0.32 ± 0.21 | -0.26 ± 0.21 |
+| &nbsp;&nbsp;learned | +0.06 ± 0.20 | -0.23 ± 0.20 | +0.29 ± 0.21 |
+| mean of strangers and weak tables | | -0.05 ± 0.10 | |
+
+Set by set, among strangers, then the weak tables:
+  turn minus k200: +0.23 ± 0.11, +0.24 ± 0.11, +0.33 ± 0.11, +0.23 ± 0.11, +0.28 ± 0.11 | +0.12 ± 0.20, -0.16 ± 0.20, -0.17 ± 0.20, -0.19 ± 0.20, -0.12 ± 0.20
+  turn minus flopturn: -0.21 ± 0.12, -0.16 ± 0.12, -0.13 ± 0.12, -0.25 ± 0.12, -0.10 ± 0.12 | +0.06 ± 0.21, -0.04 ± 0.21, +0.13 ± 0.21, +0.03 ± 0.21, +0.16 ± 0.21
+  flopturn minus k200: +0.44 ± 0.12, +0.40 ± 0.12, +0.46 ± 0.13, +0.48 ± 0.12, +0.38 ± 0.13 | +0.06 ± 0.22, -0.12 ± 0.22, -0.30 ± 0.22, -0.22 ± 0.22, -0.29 ± 0.22
+
+  1. ahead of k200 among strangers by 2.5 errors, and not behind at the weak tables by 2: yes
+  2. the mean of its two leads over flopturn is above zero by one error: NO
+  3. among strangers not more than 0.25 behind flopturn: yes
+
+TURN ALONE: flopturn stays, 1,000 / 550 / 200

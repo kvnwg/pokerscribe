@@ -9,6 +9,7 @@ use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver};
 use lbr::PublicState;
 use nlhe::{Action, State};
 use std::sync::Arc;
+use search::anchor::Only;
 use search::cards::{combo_cards, combo_index};
 use search::leaf::{lane_of, Deal, LeafGame, Start, BOTH_LANES, MAX_LANES};
 use outside::plcp::{small::Stored, walk::Walk};
@@ -422,6 +423,121 @@ fn on_the_outside_bots_file_a_pair_of_hands_is_worth_what_playing_it_out_gives()
 }
 
 /// Search over any strategy with the flop and a turn that stops at the river card is the file's own searcher, digit for digit.
+/// `known=` on the flop, the turn and the river: no move that the file makes more rarely than that with the hand, and the others keep
+/// their shares. The shares are compared on the flop alone: later the two searchers come with other hands, as each reads its own play.
+/// With `only=raises` or `only=rest` that holds for some moves, and the others stay search's own.
+#[test]
+fn moves_the_file_hardly_makes_are_left_out_on_every_street() {
+    let bp = Arc::new(blueprint());
+    let play = |known: &str| {
+        let named = Named::parse(&format!("streets=flop+turn+river&blind=0.2&live=98/2/c40&live-turn=48/8/c40&iters=300/1000{known}@x")).unwrap();
+        let menus = Arc::new(bp.game().menus().clone());
+        Over::new(Arc::clone(&bp), menus, named.settings, Limit::default(), named.turn).unwrap().read_by(bp.clone()).looking_on(bp.clone()).staying(named.near)
+    };
+    let every = play("");
+    for (word, only) in [("", Only::All), ("&only=raises", Only::Raises), ("&only=rest", Only::Rest)] {
+        let known = play(&format!("&known=0.19{word}"));
+        for cards in [3, 4, 5] {
+            let state = deal(cards);
+            let public = PublicState::new(&state);
+            let (mut left_out, mut free, mut compared) = (0, 0, 0);
+            for c in (0..1326).step_by(11) {
+                let hole = search::cards::combo_cards(c);
+                if state.board().iter().any(|b| hole.contains(b)) {
+                    continue;
+                }
+                let mut said = [lbr::ActionProbs::new(), lbr::ActionProbs::new(), lbr::ActionProbs::new()];
+                lbr::Strategy::action_probs(&*bp, &public, hole, &mut said[0]);
+                lbr::Strategy::action_probs(&every, &public, hole, &mut said[1]);
+                lbr::Strategy::action_probs(&known, &public, hole, &mut said[2]);
+                let [file, every, known] = &said;
+                // A hand that can't be here isn't in the solve: the file plays it. Later that can be one that `known` alone never brings here.
+                if known.as_slice() == file.as_slice() || every.as_slice() == file.as_slice() {
+                    assert!(cards > 3 || known.as_slice() == every.as_slice());
+                    continue;
+                }
+                compared += 1;
+                let rare = |a: Action| only.holds(a) && file.prob(a) < 0.19;
+                let kept: f64 = every.as_slice().iter().filter(|x| !rare(x.0)).map(|x| x.1).sum();
+                assert!((known.total() - 1.0).abs() < 1e-5);
+                for &(a, p) in every.as_slice() {
+                    if rare(a) {
+                        assert_eq!(known.prob(a), 0.0, "{word}, {cards} cards, {a:?}");
+                        left_out += (p > 0.01) as usize;
+                    } else if cards == 3 && kept > 0.01 {
+                        assert!((known.prob(a) - p / kept).abs() < 1e-4, "{word}, {cards} cards, {a:?}: {} for {p} of {kept}", known.prob(a));
+                    }
+                    free += (!only.holds(a) && file.prob(a) < 0.19 && known.prob(a) > 0.01) as usize;
+                }
+            }
+            println!("{word:13} {cards} cards: {compared} hands compared, {left_out} rare moves left out, {free} rare moves left alone");
+            assert!(compared > 40, "{cards} cards: only {compared} hands are in both solves");
+            // The river has a test of its own in `search::over`, where the solve does make such moves.
+            assert!(left_out > 0 || cards == 5, "{word}, {cards} cards: the solve makes no rare move here, the test says nothing");
+            assert!(free > 0 || cards == 5 || only == Only::All, "{word}, {cards} cards: no rare move was left alone");
+        }
+    }
+}
+
+/// Where the file can't follow the hand it only checks or calls, and `known=0.01` takes that for the only moves that aren't rare. The file knows 20 big blinds.
+///
+/// - **The fault that was mended:** four have 60, a raise to 20 is the file's all-in, it is called, and the hand goes on. There the searcher plays what it has worked
+///   out: it bets, and it folds.
+/// - **At the file's own 20** a raise to 14 is read as all in as well. There nothing changes without `unless=lost`: the searcher checks or calls, whatever it knows.
+/// - Where the file can follow the hand, `known=` holds as ever, and `unless=lost` changes nothing.
+#[test]
+fn where_the_file_is_lost_the_searchers_own_moves_stay() {
+    let bp = Arc::new(blueprint());
+    let play = |known: &str| {
+        let named = Named::parse(&format!("streets=flop+turn+river&blind=0.2&live=98/2/c40&live-turn=48/8/c40&iters=300/1000{known}@x")).unwrap();
+        let menus = Arc::new(bp.game().menus().clone());
+        Over::new(Arc::clone(&bp), menus, named.settings, Limit::default(), named.turn).unwrap().read_by(bp.clone()).looking_on(bp.clone()).staying(named.near)
+    };
+    let (free, known, rests) = (play(""), play("&known=0.01"), play("&known=0.01&unless=lost"));
+    let (fold, call, check, to) = (Action::Fold, Action::Call, Action::Check, Action::RaiseTo);
+    let says = |who: &Over<TableBlueprint<Category>>, public: &PublicState<'_>, hole| {
+        let mut out = lbr::ActionProbs::new();
+        lbr::Strategy::action_probs(who, public, hole, &mut out);
+        out.as_slice().to_vec()
+    };
+    let passive = |x: &(Action, f64)| matches!(x.0, Action::Check | Action::Call);
+    for (stacks, raise, bet, own) in [(6_000, 2_000, 4_000, false), (2_000, 1_400, 600, true)] {
+        // The first seat opens, the big blind raises to what the file takes for all in, and is called. On the flop it checks, or it bets all it has.
+        let mut others = [0, 0];
+        for more in [check, to(bet)] {
+            let mut state = State::from_seed(&nlhe::Config::new(&[stacks; PLAYERS], 50, 100, 0, 0).unwrap(), 11);
+            [to(300), fold, fold, to(raise), call, more].into_iter().for_each(|a| state.apply(a).unwrap());
+            let public = PublicState::new(&state);
+            assert!(bp.decision_point(&public).is_none() && bp.trained_for(&public) == own, "{stacks}");
+            for c in (0..1326).step_by(13) {
+                let hole = combo_cards(c);
+                if state.board().iter().any(|b| hole.contains(b)) {
+                    continue;
+                }
+                let (free, known, rests) = (says(&free, &public, hole), says(&known, &public, hole), says(&rests, &public, hole));
+                assert_eq!(rests, free, "{stacks}");
+                match own {
+                    true => assert!(known.iter().all(|x| x.1 == 0.0 || passive(x)), "{known:?}"),
+                    false => assert_eq!(known, free),
+                }
+                others[(more != check) as usize] += free.iter().any(|x| x.1 > 0.5 && !passive(x)) as usize;
+            }
+        }
+        assert!(others[0] + others[1] > 10, "{stacks}: the searcher itself hardly ever bets or folds here, the test says nothing: {others:?}");
+    }
+    // An ordinary pot.
+    let state = deal(3);
+    let public = PublicState::new(&state);
+    assert!(bp.decision_point(&public).is_some() && bp.trained_for(&public));
+    for c in (0..1326).step_by(13) {
+        assert_eq!(says(&known, &public, combo_cards(c)), says(&rests, &public, combo_cards(c)));
+    }
+    // One seat with another stack is enough to be away from what the file knows. Other blinds with as many of them aren't.
+    let trained = |stacks: [u32; PLAYERS], small| bp.trained_for(&PublicState::new(&State::from_seed(&nlhe::Config::new(&stacks, small, 2 * small, 0, 0).unwrap(), 1)));
+    assert!(trained([2_000; 4], 50) && trained([4_000; 4], 100) && !trained([2_000, 2_000, 500, 2_000], 50) && !trained([2_000; 4], 100));
+    assert!(Named::parse("streets=river&known=0.01&unless=lost@x").is_err() && Named::parse("streets=flop+river&live=98/2/c40&unless=lost@x").is_err());
+}
+
 #[test]
 fn search_over_a_strategy_works_its_leaf_values_out_as_the_files_own_searcher_does() {
     let bp = Arc::new(blueprint());

@@ -1,0 +1,57 @@
+2026-12-26T01:43:53Z formula:0:50
+leaves worked out on the spot: 3126, checked down because the file can't follow: 14
+2026-12-26T02:05:00Z amateur:0:50
+leaves worked out on the spot: 2998, checked down because the file can't follow: 27
+2026-12-26T02:20:10Z learned:0:50
+leaves worked out on the spot: 3919, checked down because the file can't follow: 18
+2026-12-26T02:38:29Z formula:50:50
+leaves worked out on the spot: 3007, checked down because the file can't follow: 10
+2026-12-26T02:53:41Z amateur:50:50
+leaves worked out on the spot: 3463, checked down because the file can't follow: 19
+2026-12-26T03:10:39Z learned:50:50
+leaves worked out on the spot: 3610, checked down because the file can't follow: 28
+2026-12-26T03:27:49Z formula:100:50
+leaves worked out on the spot: 2968, checked down because the file can't follow: 15
+2026-12-26T03:41:44Z amateur:100:50
+leaves worked out on the spot: 2874, checked down because the file can't follow: 21
+2026-12-26T03:55:53Z learned:100:50
+leaves worked out on the spot: 3556, checked down because the file can't follow: 37
+2026-12-26T04:09:32Z formula:150:50
+leaves worked out on the spot: 3108, checked down because the file can't follow: 8
+2026-12-26T04:23:14Z amateur:150:50
+leaves worked out on the spot: 3156, checked down because the file can't follow: 39
+2026-12-26T04:38:36Z learned:150:50
+leaves worked out on the spot: 3570, checked down because the file can't follow: 14
+2026-12-26T04:54:19Z formula:200:50
+leaves worked out on the spot: 3477, checked down because the file can't follow: 20
+2026-12-26T05:11:10Z amateur:200:50
+leaves worked out on the spot: 2777, checked down because the file can't follow: 8
+2026-12-26T05:24:17Z learned:200:50
+leaves worked out on the spot: 3453, checked down because the file can't follow: 28
+2026-12-26T05:36:19Z formula:250:50
+leaves worked out on the spot: 2942, checked down because the file can't follow: 12
+2026-12-26T05:50:04Z amateur:250:50
+leaves worked out on the spot: 3399, checked down because the file can't follow: 41
+2026-12-26T06:05:39Z learned:250:50
+leaves worked out on the spot: 3406, checked down because the file can't follow: 30
+2026-12-26T06:18:26Z formula:300:50
+leaves worked out on the spot: 2984, checked down because the file can't follow: 16
+2026-12-26T06:33:13Z amateur:300:50
+leaves worked out on the spot: 3535, checked down because the file can't follow: 25
+2026-12-26T06:49:22Z learned:300:50
+leaves worked out on the spot: 3807, checked down because the file can't follow: 37
+2026-12-26T07:03:12Z formula:350:50
+leaves worked out on the spot: 3341, checked down because the file can't follow: 21
+2026-12-26T07:18:30Z amateur:350:50
+leaves worked out on the spot: 3313, checked down because the file can't follow: 25
+2026-12-26T07:33:49Z learned:350:50
+leaves worked out on the spot: 3489, checked down because the file can't follow: 14
+2026-12-26T07:49:09Z formula:400:50
+leaves worked out on the spot: 3075, checked down because the file can't follow: 15
+2026-12-26T08:02:45Z amateur:400:50
+leaves worked out on the spot: 3173, checked down because the file can't follow: 10
+2026-12-26T08:16:45Z learned:400:50
+leaves worked out on the spot: 3632, checked down because the file can't follow: 16
+2026-12-26T08:31:15Z formula:450:50
+leaves worked out on the spot: 3186, checked down because the file can't follow: 13
+2026-12-26T08:45:23Z amateur:450:50

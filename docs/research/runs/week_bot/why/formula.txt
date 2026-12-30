@@ -1,0 +1,42 @@
+formula:   +65.66 ±  4.87 bb/100, more than ours  +10.73 ±  5.05, illegal 0  the week bot
+formula:   +54.93 ±  4.05 bb/100, more than ours   +0.00 ±  0.00, illegal 0  ours
+formula:   +71.45 ±  5.33 bb/100, more than ours  +16.51 ±  3.73, illegal 0  ours, entering with the week bot
+formula:   +59.46 ±  4.07 bb/100, more than ours   +4.52 ±  1.47, illegal 0  k200&read=never-all-in+near-all-in&map=1&salt=1&home=seat&kinds=TDR
+formula:   +60.87 ±  4.10 bb/100, more than ours   +5.93 ±  1.92, illegal 0  k200&read=never-all-in+near-all-in&map=1&salt=1&home=seat&gate=off&kinds=TDR
+formula:   +85.39 ±  4.83 bb/100, more than ours  +30.45 ±  4.04, illegal 0  k200&read=never-all-in+near-all-in&map=1&salt=1&home=seat&pays=0.06&credit=7.5&agree=off&kinds=TDR
+formula:   +52.14 ±  3.83 bb/100, more than ours   -2.80 ±  1.81, illegal 0  k200&read=never-all-in+near-all-in&map=1&salt=1&home=seat&pays=0.06&credit=7.5
+{"asked":142159,"bad_answers":0,"blueprint":"self-play","decisions":142159,"examples":[],"mean_ms":1.3022825750603106,"model":"weekbot","notes":0,"refused":0,"server_search":"river","sizing":"own","sources":{"alike":4923,"river":6076,"rule":1592,"trained":129568},"worst_ms":91.94857900000001}
+
+7526 folds of ours where the week bot plays, in 60000 hands
+bb/100 of all hands, more than folding      folds  the week bot     entering, then us models, plans    models, our file
+all                                          7526   +16.23 ± 2.88   +13.76 ± 3.12    -7.56 ± 0.26    +1.43 ± 0.22
+shut: only the price                         2589    +5.22 ± 1.80    +4.32 ± 1.85    -2.44 ± 0.17    +0.34 ± 0.13
+shut: only 'surely not like us'               761    +2.72 ± 1.18    +1.24 ± 1.00    -0.85 ± 0.07    -0.08 ± 0.07
+shut: both                                    141    +0.54 ± 0.47    +0.19 ± 0.47    -0.14 ± 0.02    +0.00 ± 0.02
+  shut, and the rule would have played         59    +0.03 ± 0.17    +0.12 ± 0.23    +0.01 ± 0.01    +0.04 ± 0.01
+  shut, and the rule would have folded       3432    +8.45 ± 2.19    +5.63 ± 2.14    -3.44 ± 0.20    +0.22 ± 0.15
+open: the models asked, and we folded        4035    +7.76 ± 1.89    +8.01 ± 2.09    -4.13 ± 0.20    +1.17 ± 0.15
+called                                       5687   +11.23 ± 2.22   +10.15 ± 2.51    -6.12 ± 0.20    +0.59 ± 0.17
+raised                                       1839    +5.00 ± 1.66    +3.61 ± 1.55    -1.44 ± 0.15    +0.84 ± 0.15
+nobody in yet                                 579    +0.73 ± 0.24    +0.24 ± 0.33    -0.02 ± 0.03    +0.62 ± 0.04
+after callers, no raise                      2933    +7.17 ± 1.36    +7.01 ± 1.47    +0.03 ± 0.07    +0.98 ± 0.10
+facing one raise                             3942    +6.90 ± 2.35    +6.79 ± 2.43    -7.08 ± 0.21    +0.20 ± 0.16
+facing more                                    72    +1.44 ± 0.79    -0.28 ± 0.77    -0.48 ± 0.11    -0.37 ± 0.10
+hands 1 to 50                                1297    +3.39 ± 1.39    +2.09 ± 1.30    -1.40 ± 0.09    -0.07 ± 0.08
+hands 51 to 100                              1231    +4.25 ± 1.22    +3.16 ± 1.19    -1.28 ± 0.10    +0.25 ± 0.10
+hands 101 to 150                             1248    +1.24 ± 1.00    +2.65 ± 1.21    -1.31 ± 0.10    +0.28 ± 0.10
+hands 151 to 200                             1286    +1.07 ± 1.26    -0.17 ± 1.07    -1.19 ± 0.08    +0.46 ± 0.07
+hands 201 to 250                             1215    +2.70 ± 1.11    +3.99 ± 1.31    -1.19 ± 0.08    +0.16 ± 0.08
+hands 251 to 300                             1249    +3.58 ± 1.11    +2.04 ± 1.07    -1.19 ± 0.08    +0.34 ± 0.08
+
+by kind of model, all of these hands, the week bot's move:
+  T  plans  -11.65 ± 0.33   our file   +1.97 ± 0.32
+  D  plans   -5.94 ± 0.29   our file   +8.53 ± 0.29
+  R  plans   -5.09 ± 0.44   our file   -6.20 ± 0.49
+
+where the rule itself says fold (7467): kinds that see a gain in the week bot's move: {0: 2283, 1: 3014, 2: 1748, 3: 422}
+  the last move left was refused by (kind, or the price of safety): {'T': 5298, 'R': 1807, 'D': 298, 'safety': 64}
+  average of the kinds above 0: 2306, and there: week bot   +5.67 ± 1.55, entering then us   +7.21 ± 1.42
+  average of the kinds not above 0: 5161, and there: week bot  +10.54 ± 2.53, entering then us   +6.42 ± 2.73
+
+our file folds too in 7511 of 7526

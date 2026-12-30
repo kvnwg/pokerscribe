@@ -26,7 +26,7 @@ row() { # the file in the seat, the table, the seed, further options
                 arms="$FULL@$P,over:streets=flop+turn+river&live=$LIVE&stop=$STOP/0.02&iters=1000/1000/1000&blind=0.2@$P";;
     guess)      P=${BIG:?}; TABLE="strong:${B:?}"; S=1318939
                 arms="${FULL%0.2}0.05@$P,$FULL@$P,${FULL%0.2}0.5@$P,$FULL/0.6@$P";;
-    told)       P=${BIG:?}; TABLE="strong:${B:?}"; S=1318932      # the hands of `outside`; needs an engine with told.patch
+    told)       P=${BIG:?}; TABLE="strong:${B:?}"; S=1318932      # the hands of `outside`
                 arms="${FULL%&blind=0.2}&told=$B@$P";;
     *) echo "no row is called $1"; exit 1;;
   esac

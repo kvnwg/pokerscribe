@@ -1,0 +1,13 @@
+-:-  +589.9 ± 11.9 bb/100 in 100000 hands, 0 illegal moves
+5:-  +520.0 ± 12.1 bb/100 in 100000 hands, 0 illegal moves
+4:-  +483.6 ± 11.4 bb/100 in 100000 hands, 0 illegal moves
+3.5:-  +452.9 ± 10.6 bb/100 in 100000 hands, 0 illegal moves
+3:-  +425.1 ± 10.1 bb/100 in 100000 hands, 0 illegal moves
+-:5  +541.8 ± 11.2 bb/100 in 100000 hands, 0 illegal moves
+-:4  +505.4 ± 10.4 bb/100 in 100000 hands, 0 illegal moves
+-:3.5  +485.6 ± 9.9 bb/100 in 100000 hands, 0 illegal moves
+-:3  +464.3 ± 9.5 bb/100 in 100000 hands, 0 illegal moves
+5:5  +471.6 ± 11.4 bb/100 in 100000 hands, 0 illegal moves
+4:4  +398.8 ± 9.7 bb/100 in 100000 hands, 0 illegal moves
+3.5:3.5  +348.0 ± 8.6 bb/100 in 100000 hands, 0 illegal moves
+3:3  +302.3 ± 7.7 bb/100 in 100000 hands, 0 illegal moves

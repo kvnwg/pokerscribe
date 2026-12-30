@@ -1,0 +1,20 @@
+power 0.35
+   V2= .12        FILE2   0%   0%   0%   0%   0% | council +29.3  +1.0  +6.3 +29.7 +67.5 | FILE2 adds  +0.0  +0.0  +0.0  +0.0  +0.0 | less today's bot +10.3  -6.1  -1.1 +13.3 +36.1 | four +4.1 five +10.5; FILE2 alone, four: +0.0
+   T .09/.12      FILE2  29%  38%   5%  38%  43% | council +16.6  +6.6  +6.2 +14.7 +28.4 | FILE2 adds  +3.2  +4.2  +1.8 +10.4  +0.0 | less today's bot  +0.8  +3.7  +0.5  +8.7  -3.0 | four +3.4 five +2.1; FILE2 alone, four: +4.9
+   V .15/.18      FILE2  15%  25%   4%  27%  34% | council +26.4  +1.0  +5.5 +26.8 +62.9 | FILE2 adds  +1.6  +2.7  +1.2  +7.3  +0.0 | less today's bot  +9.0  -3.4  -0.7 +17.7 +31.5 | four +5.7 five +10.8; FILE2 alone, four: +3.2
+   V0 at 0.12: 14.05 of 16.26 = 86 %
+power 0.45
+   V2= .12        FILE2   0%   0%   0%   0%   0% | council +31.0  +1.1  +6.5 +30.7 +69.0 | FILE2 adds  +0.0  +0.0  +0.0  +0.0  +0.0 | less today's bot +12.0  -6.0  -0.9 +14.3 +37.6 | four +4.8 five +11.4; FILE2 alone, four: +0.0
+   T .09/.12      FILE2  29%  38%   5%  38%  43% | council +16.0  +6.4  +5.9 +14.3 +27.6 | FILE2 adds  +3.2  +4.2  +1.8 +10.4  +0.0 | less today's bot  +0.2  +3.6  +0.2  +8.2  -3.8 | four +3.0 five +1.7; FILE2 alone, four: +4.9
+   V .15/.18      FILE2  15%  25%   4%  27%  34% | council +27.1  +1.0  +5.6 +26.9 +63.1 | FILE2 adds  +1.6  +2.7  +1.2  +7.3  +0.0 | less today's bot  +9.7  -3.4  -0.7 +17.8 +31.7 | four +5.9 five +11.0; FILE2 alone, four: +3.2
+   V0 at 0.12: 13.49 of 16.26 = 83 %
+power 0.5
+   V2= .12        FILE2   0%   0%   0%   0%   0% | council +31.8  +1.1  +6.6 +31.2 +69.7 | FILE2 adds  +0.0  +0.0  +0.0  +0.0  +0.0 | less today's bot +12.8  -6.0  -0.8 +14.8 +38.3 | four +5.2 five +11.8; FILE2 alone, four: +0.0
+   T .09/.12      FILE2  29%  38%   5%  38%  43% | council +15.7  +6.4  +5.7 +14.1 +27.2 | FILE2 adds  +3.2  +4.2  +1.8 +10.4  +0.0 | less today's bot  -0.2  +3.5  +0.1  +8.0  -4.2 | four +2.9 five +1.4; FILE2 alone, four: +4.9
+   V .15/.18      FILE2  15%  25%   4%  27%  34% | council +27.4  +1.0  +5.6 +26.9 +63.1 | FILE2 adds  +1.6  +2.7  +1.2  +7.3  +0.0 | less today's bot +10.0  -3.4  -0.6 +17.8 +31.7 | four +6.0 five +11.1; FILE2 alone, four: +3.2
+   V0 at 0.12: 13.21 of 16.26 = 81 %
+power 0.55
+   V2= .12        FILE2   0%   0%   0%   0%   0% | council +32.7  +1.1  +6.7 +31.7 +70.5 | FILE2 adds  +0.0  +0.0  +0.0  +0.0  +0.0 | less today's bot +13.7  -6.0  -0.7 +15.3 +39.1 | four +5.6 five +12.3; FILE2 alone, four: +0.0
+   T .09/.12      FILE2  29%  38%   5%  38%  43% | council +15.4  +6.3  +5.6 +13.9 +26.8 | FILE2 adds  +3.2  +4.2  +1.8 +10.4  +0.0 | less today's bot  -0.5  +3.4  -0.1  +7.8  -4.6 | four +2.7 five +1.2; FILE2 alone, four: +4.9
+   V .15/.18      FILE2  15%  25%   4%  27%  34% | council +27.8  +1.0  +5.6 +27.0 +63.2 | FILE2 adds  +1.6  +2.7  +1.2  +7.3  +0.0 | less today's bot +10.4  -3.4  -0.6 +17.9 +31.8 | four +6.1 five +11.2; FILE2 alone, four: +3.2
+   V0 at 0.12: 12.95 of 16.26 = 80 %

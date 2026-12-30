@@ -7,7 +7,9 @@
 //! nobody has raised before the flop, the minimum raise, all in; moved up to the minimum raise
 //! or down to all in); a column whose amount an earlier column already raises to is masked.
 //! The `menu` grid gives the target's own menu at the decision (its raises, smallest first,
-//! up to [`MENU_RAISES`]), the way BR6 plays inside the abstract game.
+//! up to [`MENU_RAISES`]), the way BR6 plays inside the abstract game. `wide-t-before` has wide-t's
+//! sizes before the flop and the target's menu after it, `wide-t-after` the other way round: which
+//! half of a target's trouble with sizes is where (`docs/research/runs/adapting/README.md`).
 //!
 //! The size grids are LBR6's (`lbr6::config`): LBR6-wide-T's training grid and LBR6-wide-H's
 //! held-out grid (ROADMAP 2.6). **wide-h is held back for gates**: [`Grid::named`] refuses it
@@ -36,6 +38,10 @@ pub enum Raises {
     },
     /// The target's own menu at the decision.
     Menu,
+    /// Bet sizes before the flop and the target's menu after it.
+    SizesBefore { preflop: Vec<Bet> },
+    /// The target's menu before the flop and bet sizes after it.
+    SizesAfter { postflop: Vec<Bet> },
 }
 
 /// An action grid.
@@ -73,9 +79,16 @@ impl Grid {
                 }
             }
             "menu" => Raises::Menu,
+            "wide-t-before" => Raises::SizesBefore {
+                preflop: lbr6::bets_wide_preflop(),
+            },
+            "wide-t-after" => Raises::SizesAfter {
+                postflop: lbr6::bets_wide(),
+            },
             other => {
                 return Err(format!(
-                    "unknown grid {other:?}: wide-t, fcpa, menu (or wide-h for a gate)"
+                    "unknown grid {other:?}: wide-t, fcpa, menu, wide-t-before, wide-t-after (or \
+                     wide-h for a gate)"
                 ))
             }
         };
@@ -91,6 +104,20 @@ impl Grid {
         match &self.raises {
             Raises::Sizes { preflop, postflop } => 2 + preflop.len().max(postflop.len()),
             Raises::Menu => 2 + MENU_RAISES,
+            Raises::SizesBefore { preflop: bets } | Raises::SizesAfter { postflop: bets } => {
+                2 + bets.len().max(MENU_RAISES)
+            }
+        }
+    }
+
+    /// The bet sizes of a street, `None` where the target's menu is offered.
+    fn sizes(&self, street: Street) -> Option<&[Bet]> {
+        match (&self.raises, street == Street::Preflop) {
+            (Raises::Sizes { preflop, .. } | Raises::SizesBefore { preflop }, true) => Some(preflop),
+            (Raises::Sizes { postflop, .. } | Raises::SizesAfter { postflop }, false) => {
+                Some(postflop)
+            }
+            _ => None,
         }
     }
 
@@ -111,6 +138,23 @@ impl Grid {
             Raises::Menu => {
                 for j in 0..MENU_RAISES {
                     out.push(format!("menu raise {}", j + 1));
+                }
+            }
+            Raises::SizesBefore { preflop: bets } | Raises::SizesAfter { postflop: bets } => {
+                let before = matches!(self.raises, Raises::SizesBefore { .. });
+                let (here, there) = if before {
+                    ("preflop", "postflop")
+                } else {
+                    ("postflop", "preflop")
+                };
+                for j in 0..bets.len().max(MENU_RAISES) {
+                    let size = bets.get(j).map_or("-".to_string(), bet_name);
+                    let menu = if j < MENU_RAISES {
+                        format!("menu raise {}", j + 1)
+                    } else {
+                        "-".to_string()
+                    };
+                    out.push(format!("{here} {size}, {there} {menu}"));
                 }
             }
         }
@@ -135,13 +179,8 @@ impl Grid {
             return;
         };
         let mut seen: Vec<Chips> = Vec::new();
-        match &self.raises {
-            Raises::Sizes { preflop, postflop } => {
-                let bets = if state.street() == Street::Preflop {
-                    preflop
-                } else {
-                    postflop
-                };
+        match self.sizes(state.street()) {
+            Some(bets) => {
                 let me = state.current_player().expect("someone is to act");
                 let mut one = Vec::new();
                 for (j, bet) in bets.iter().enumerate() {
@@ -154,7 +193,7 @@ impl Grid {
                     }
                 }
             }
-            Raises::Menu => {
+            None => {
                 let Some(menu) = target.menu(&PublicState::new(state)) else {
                     return;
                 };

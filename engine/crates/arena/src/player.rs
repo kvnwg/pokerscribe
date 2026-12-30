@@ -91,6 +91,8 @@ pub struct View<'a> {
     net: Option<i64>,
     rake: Rake,
     ids: &'a [u32],
+    /// By seat, as bits: who threw the cards away at the showdown without turning them up.
+    mucked: u8,
 }
 
 impl<'a> View<'a> {
@@ -106,12 +108,20 @@ impl<'a> View<'a> {
             net: None,
             rake: Rake::NONE,
             ids: &[],
+            mucked: 0,
         }
     }
 
     /// The same view in a session, `ids[seat]` the player in each seat.
     pub fn with_ids(mut self, ids: &'a [u32]) -> View<'a> {
         self.ids = ids;
+        self
+    }
+
+    /// The same view of a hand at whose showdown some threw their cards away unseen: `seats` has a bit for each. In the arena's own matches nobody
+    /// may, so this is for hands that were played elsewhere (`exam::recorded`).
+    pub fn with_mucked(mut self, seats: u8) -> View<'a> {
+        self.mucked = seats;
         self
     }
 
@@ -303,13 +313,13 @@ impl<'a> View<'a> {
         self.net
     }
     /// The cards of `seat` if this seat may see them: its own, and after a showdown
-    /// those of every player who did not fold.
+    /// those of every player who did not fold, except cards that were [thrown away](View::with_mucked).
     pub fn shown(&self, seat: usize) -> Option<[Card; 2]> {
         if seat == self.seat {
             return Some(self.hole);
         }
         let showdown = self.state.is_terminal() && self.state.active_mask().count_ones() >= 2;
-        (showdown && !self.state.is_folded(seat)).then(|| self.state.hole_cards(seat))
+        (showdown && !self.state.is_folded(seat) && self.mucked >> seat & 1 == 0).then(|| self.state.hole_cards(seat))
     }
 
     // ----- building actions -----

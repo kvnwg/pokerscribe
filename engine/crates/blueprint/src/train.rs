@@ -147,7 +147,7 @@ impl RunSpec for TableSpec {
             return Ok(game);
         }
         if let Some(layout) = dense_layout(self, &game)? {
-            cfr::hands::fits(&game, &layout).map_err(bad)?;
+            cfr::hands::fits(&game, &layout, self.training.hands_per_deal).map_err(bad)?;
         }
         let rows = BoardRows::build(buckets, rayon::current_num_threads());
         Ok(game.with_board_rows(Arc::new(rows)))
@@ -166,7 +166,7 @@ impl RunSpec for TableSpec {
                 let mut solver = match saved {
                     Some(path) => Mccfr::resume_every_hand(game, layout, path)?,
                     None => {
-                        cfr::hands::fits(&game, &layout).map_err(bad)?;
+                        cfr::hands::fits(&game, &layout, self.training.hands_per_deal).map_err(bad)?;
                         Mccfr::every_hand(game, cfg, layout)
                     }
                 };
@@ -259,6 +259,8 @@ pub struct Trainer<S: RunSpec> {
 /// How long the last save of a run waits for room on the disk: an upload of a large checkpoint
 /// takes half an hour.
 const WAIT_FOR_ROOM: Duration = Duration::from_secs(3600);
+/// How often it says that it still waits: a job ends a trainer that says nothing for long.
+const SAY_WAITING: Duration = Duration::from_secs(60);
 
 /// The bytes that this process may still write on the disk of `dir`, or `None` where the system
 /// doesn't say.
@@ -867,15 +869,27 @@ impl<S: RunSpec> Trainer<S> {
 
     /// Waits up to an hour for `bytes` to be free: an upload that ends gives an older checkpoint's room back.
     pub fn wait_for_room(&self, what: &str, bytes: u64) -> io::Result<()> {
+        self.wait_for_room_saying(what, bytes, SAY_WAITING, &mut |line| println!("{line}"))
+    }
+
+    /// [`TableRun::wait_for_room`] with a line for the job every `every` (a test brings its own time and reader).
+    #[doc(hidden)]
+    pub fn wait_for_room_saying(&self, what: &str, bytes: u64, every: Duration, say: &mut dyn FnMut(&serde_json::Value)) -> io::Result<()> {
         let waiting = Instant::now();
+        let mut said = 0;
         while !self.has_room(bytes) {
-            if waiting.elapsed() > WAIT_FOR_ROOM {
+            let waited = waiting.elapsed();
+            if waited > WAIT_FOR_ROOM {
                 return Err(io::Error::other(format!("{what} needs {bytes} bytes on the disk of {}, and there was no room for an hour", self.dir.display())));
             }
-            if waiting.elapsed() < Duration::from_secs(1) {
+            if waited < Duration::from_secs(1) {
                 eprintln!("{what} waits for room on the disk");
             }
-            std::thread::sleep(Duration::from_secs(1));
+            if waited >= every * (said + 1) {
+                said += 1;
+                say(&serde_json::json!({"event": "waiting for room", "what": what, "bytes": bytes, "seconds": waited.as_secs()}));
+            }
+            std::thread::sleep(Duration::from_secs(1).min(every));
         }
         Ok(())
     }

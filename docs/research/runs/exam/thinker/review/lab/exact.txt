@@ -1,0 +1,4 @@
+cut-under-amateur 1200 numbers of 1 alike to the last digit: True largest gap 0.0 forks 1735 1735 odd 0
+cut-under-strangers 1200 numbers of 1 alike to the last digit: False largest gap 482.0 forks 1435 1435 odd 0
+file-under-amateur 4 numbers of 100 alike to the last digit: True largest gap 0.0 forks 120 120 odd 0
+file-under-lone 4 numbers of 60 alike to the last digit: True largest gap 0.0 forks 7 7 odd 0

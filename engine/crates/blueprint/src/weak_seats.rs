@@ -102,6 +102,10 @@ const RULES: ReadRules = ReadRules {
     near_all_in: true,
     multiway_raise_all_in: false,
     nearest: false,
+    tiny_check: false,
+    small_folds: false,
+    tiny_folds: false,
+    tiny_first_folds: false,
 };
 
 struct Seats<P: WeakPlayers> {

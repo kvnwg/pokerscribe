@@ -92,7 +92,7 @@ impl Hands {
     }
 
     /// For each hand, how much of `reach` it beats and how much it splits with.
-    fn against(&self, reach: &[f64]) -> (Vec<f64>, Vec<f64>) {
+    pub fn against(&self, reach: &[f64]) -> (Vec<f64>, Vec<f64>) {
         let (mut wins, mut ties) = (vec![0.0; self.list.len()], vec![0.0; self.list.len()]);
         let (mut below, mut below_card) = (0.0, [0.0; 52]);
         let mut from = 0;
@@ -224,6 +224,164 @@ impl Rest<'_> {
         let values = walk.go(start, at);
         walk.out.values = values.iter().map(|v| dot(v, mine) / all).collect();
         Some(walk.out)
+    }
+}
+
+/// An attacker on this river: somebody who knows how the seat plays in one way and answers best with every hand he may hold.
+pub struct Attack<'a> {
+    pub hands: &'a Hands,
+    /// The seat that is attacked.
+    pub me: usize,
+    pub way: &'a dyn Moves,
+    /// The plain file. Its bet sizes are those the attacker tries, beside the pot and all in.
+    pub file: &'a dyn Moves,
+    /// Lines the seat gets into more rarely than this are played on by the file: it saves their solves.
+    pub rare: f64,
+    /// More bets that he tries, in shares of the pot.
+    pub extra: &'a [f64],
+    /// He bets and raises only sizes of this kind. `None`: all of them.
+    pub only: Option<Size>,
+}
+
+/// How large a bet or raise is beside the pot, a call counted into it.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Size {
+    /// Up to a third.
+    Tiny,
+    /// Up to the pot and a tenth.
+    Usual,
+    Over,
+}
+
+impl Size {
+    pub fn of(share: f64) -> Size {
+        match share {
+            x if x <= 0.34 => Size::Tiny,
+            x if x <= 1.1 => Size::Usual,
+            _ => Size::Over,
+        }
+    }
+
+    /// The size of a raise to `to` by the player to act.
+    pub fn raise(public: &PublicState<'_>, to: Chips) -> Size {
+        let seat = public.current_player().expect("somebody to act");
+        let (bet, own) = (public.max_bet(), public.bets()[seat]);
+        Size::of(to.saturating_sub(bet) as f64 / (public.pot() + bet - own) as f64)
+    }
+}
+
+/// Where the seat stands at a decision of its own on the river.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Spot {
+    /// First to act.
+    Lead,
+    /// The other player checked.
+    Checked,
+    /// It hasn't bet, and faces a bet of this size.
+    Facing(Size),
+    /// Its bet was raised.
+    Raised,
+}
+
+impl Spot {
+    pub const ALL: [Spot; 6] = [Spot::Lead, Spot::Checked, Spot::Facing(Size::Tiny), Spot::Facing(Size::Usual), Spot::Facing(Size::Over), Spot::Raised];
+    /// What they are called in a name (`at=`, [`crate::over`]).
+    pub const NAMES: [&'static str; 6] = ["lead", "checked", "tiny", "usual", "over", "raised"];
+
+    pub fn of(public: &PublicState<'_>) -> Spot {
+        let seat = public.current_player().expect("somebody to act");
+        let (bet, own) = (public.max_bet(), public.bets()[seat]);
+        if bet == own {
+            let first = public.history().last().is_none_or(|m| m.street != public.street());
+            return if first { Spot::Lead } else { Spot::Checked };
+        }
+        match own {
+            0 => Spot::Facing(Size::of(bet as f64 / (public.pot() - bet) as f64)),
+            _ => Spot::Raised,
+        }
+    }
+}
+
+impl Attack<'_> {
+    /// For each hand of the attacker, what he wins from here on, less what he had put in, against the seat's hands `mine` at the
+    /// river's start: summed over the hands he can meet. Hand by hand he takes his best move, so his own range plays no part in it.
+    pub fn work(&self, start: &State, mine: &[f64]) -> Vec<f64> {
+        self.go(start, mine.to_vec(), mine.iter().sum::<f64>() * self.rare, false)
+    }
+
+    /// The moves the attacker may make.
+    fn tries(&self, public: &PublicState<'_>) -> Vec<Action> {
+        let legal = public.legal_actions();
+        let mut out = Vec::new();
+        if legal.check {
+            out.push(Action::Check);
+        } else {
+            out.push(Action::Fold);
+        }
+        if legal.call.is_some() {
+            out.push(Action::Call);
+        }
+        let mut sizes: Vec<Action> = self.file.moves(public, &self.hands.list, &vec![1.0; self.hands.list.len()]).into_iter().map(|m| m.0).collect();
+        if let Some(raise) = legal.raise {
+            let seat = public.current_player().expect("somebody to act");
+            let bet = public.max_bet();
+            let pot = bet + public.pot() + (bet - public.bets()[seat]);
+            let more = self.extra.iter().map(|s| bet + (s * (pot - bet) as f64).round() as Chips);
+            sizes.extend(more.chain([pot]).map(|to| Action::RaiseTo(to.clamp(raise.min_to, raise.max_to))));
+            sizes.push(Action::RaiseTo(raise.max_to));
+        }
+        for a in sizes {
+            let Action::RaiseTo(to) = a else { continue };
+            if !out.contains(&a) && self.only.is_none_or(|only| Size::raise(public, to) == only) {
+                out.push(a);
+            }
+        }
+        out
+    }
+
+    fn go(&self, state: &State, mine: Vec<f64>, rare: f64, file: bool) -> Vec<f64> {
+        let n = self.hands.list.len();
+        let after = |a: Action| {
+            let mut next = state.clone();
+            next.apply(a).expect("a legal move");
+            next
+        };
+        let Some(seat) = state.current_player() else { return self.end(state, &mine) };
+        let public = PublicState::new(state);
+        if seat != self.me {
+            let mut best = vec![f64::NEG_INFINITY; n];
+            for a in self.tries(&public) {
+                let v = self.go(&after(a), mine.clone(), rare, file);
+                best.iter_mut().zip(v).for_each(|(b, v)| *b = b.max(v));
+            }
+            return best;
+        }
+        let file = file || mine.iter().sum::<f64>() < rare;
+        let mut sum = vec![0.0; n];
+        for (a, p) in if file { self.file } else { self.way }.moves(&public, &self.hands.list, &mine) {
+            let mine = times(&mine, &p);
+            if mine.iter().any(|&x| x > 0.0) {
+                sum.iter_mut().zip(self.go(&after(a), mine, rare, file)).for_each(|(s, v)| *s += v);
+            }
+        }
+        sum
+    }
+
+    fn end(&self, state: &State, mine: &[f64]) -> Vec<f64> {
+        let him = (0..state.num_players()).find(|&s| s != self.me && !state.is_folded(s));
+        let meets = self.hands.meets(mine);
+        let pot = state.pot() as f64;
+        // Somebody who folded has lost what he put in, and it is the last thing he did here.
+        let Some(him) = him else {
+            let last = state.history().last().expect("a fold").seat as usize;
+            return meets.iter().map(|m| -(state.committed()[last] as f64) * m).collect();
+        };
+        let paid = state.committed()[him] as f64;
+        if state.is_folded(self.me) {
+            return meets.iter().map(|m| (pot - paid) * m).collect();
+        }
+        let (wins, ties) = self.hands.against(mine);
+        (0..meets.len()).map(|h| pot * (wins[h] + 0.5 * ties[h]) - paid * meets[h]).collect()
     }
 }
 

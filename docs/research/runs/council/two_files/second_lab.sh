@@ -3,7 +3,7 @@
 # the next tree's lab, and both played on the same cards. $0, 4 cores, 14 GB of memory, 12 GB of free disk, about 2 hours.
 #   echo 1 > /proc/sys/vm/overcommit_memory
 #   M=2 bash docs/research/runs/council/two_files/second_lab.sh       M is 1 to 4, the machine's number in the next tree's lab
-# It needs that lab's folder ($LAB, ~/next-tree-lab): files/mwi-2.bps, lean-1.bps, third-1.bps, tables/k60, k60s, b/. The other files there may go.
+# It needs that lab's folder ($LAB, ~/next-tree-lab): files/mwi-2.bps, lean-1.bps, third-1.bps, tables/k60, k60s, b/. Delete none of the others: later tests read them (../../next_tree/longer/PLAN.md).
 #   M=5 MWI=/path/mwi-1.bps K60=/path/k60 bash .../second_lab.sh      a machine with another lab file of the same tree and card groups, and no strangers:
 # it leaves the strong tables out, and the attackers play `mwi` itself before the flop instead of `lean`.
 # As root it turns on memory that squeezes its pages (zram), because the training needs more than a machine has (SECOND_LAB.md, "Memory").

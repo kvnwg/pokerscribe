@@ -1,0 +1,6 @@
+mended: True
+the mend wins (0, 0) (strong, weak), the thinking (1, 0): passes: adopted on the owner's word; ['a clear win against strong players, in both tests']
+the mend wins (2, 0) (strong, weak), the thinking (-1, 0): passes: adopted on the owner's word; ['a clear win against strong players, in both tests']
+the mend wins (3, 0) (strong, weak), the thinking (-2, 0): passes: adopted on the owner's word; ['a clear win against strong players, in both tests']
+the mend wins (0, 3) (strong, weak), the thinking (0, -1.9): passes: adopted on the owner's word; ['a clear win against weaker players, in both tests']
+the mend wins (0, 4) (strong, weak), the thinking (-0.4, -2.5): passes: adopted on the owner's word; ['a clear win against weaker players, in both tests']

@@ -21,11 +21,11 @@ def rows(name):
     return {int(x["session"]): x for x in r}
 
 
-for rule in ("small-bets", "none"):
+for rule in ("tiny-check", "none"):
     if not all(os.path.exists(f"{OUT}/judged-{x}-{rule}-{s}.csv") for x in FILES for s in SEEDS): continue
     d = {(x, s): rows(f"{x}-{rule}-{s}") for x in FILES for s in SEEDS}; ids = sorted(d["six", SEEDS[0]]); assert all(sorted(v) == ids for v in d.values())
     of = lambda x, s, k: [float(d[x, s][i][k]) for i in ids]
-    print(f"\n{'With the free rules for small bets' if rule != 'none' else 'As the files stand'}, {len(ids)} sessions of 1,000 hands: what the learner wins from five\n\n| | `five` | `six` | `five` less `six` |\n| --- | --- | --- | --- |")
+    print(f"\n{'With the free rule for tiny bets' if rule != 'none' else 'As the files stand'}, {len(ids)} sessions of 1,000 hands: what the learner wins from five\n\n| | `five` | `six` | `five` less `six` |\n| --- | --- | --- | --- |")
     for s in SEEDS: print(f"| Training {s} | " + " | ".join(show(mean(of(x, s, "learner"))) for x in ("five", "six")) + " | " + show(mean([a - b for a, b in zip(of("five", s, "learner"), of("six", s, "learner"))])) + " |")
     for k in ("learner", "before_flop", "checked_down", "flop", "turn", "river"):
         print(f"| {'**Both**' if k == 'learner' else k} | " + " | ".join(show(both([of(x, s, k) for s in SEEDS])) for x in ("five", "six")) + " | " + show(both([[a - b for a, b in zip(of("five", s, k), of("six", s, k))] for s in SEEDS])) + " |")

@@ -3,7 +3,7 @@
 # both on the same cards. $0, 4 cores, 14 GB of memory, about 7 hours.
 #   M=2 bash docs/research/runs/next_tree/longer/longer.sh       from a checkout of claude/next-tree-1, as root; M is 1 to 4
 # It needs that machine's folder of the next tree's first look ($LAB, ~/next-tree-lab): files/lean-1.bps, third-1.bps, tables/k60s, b/.
-# It starts only if nothing of the second lab runs, and if there is room. It deletes no old file: if the disk is short it stops and says which may go.
+# It starts only if nothing of the second lab runs, and if there is room. It deletes no old file: if the disk is short it stops. Nothing in the lab's folder may be deleted for it: other tests read those files.
 # Nothing else may run beside it: the trainings go by the clock. The same command goes on after a stop (a training that was cut off starts again).
 # The lines go to the branch claude/next-tree-lines-$M, folder next_tree/longer/lines/$M. NOPUSH=1 keeps them here. M=0 with TINY=1 is a trial.
 set -uo pipefail
@@ -34,7 +34,7 @@ runs=$(pgrep -af '^([^ ]*/)?bash ([^ ]*/)?(second_lab|two_files|run)\.sh|^[^ ]*/
 [ -z "$runs" ] || no "the start" "another part of the lab still runs here: $runs"
 for f in "$LAB/files/lean-1.bps" "$LAB/files/third-1.bps" "$LAB/tables/k60s/done" "$LAB/b/B-small.plcp" "$LAB/b/buckets-200"; do [ -s "$f" ] || no "the files it needs" "missing: $f"; done
 space() { df --output=avail -B1000000000 "$W" | tail -1 | tr -d ' '; }
-[ -s "$O/train-wide.jsonl" ] || [ "$(space)" -ge "$ROOM" ] || no "the disk" "$(space) GB free, $ROOM needed. In $LAB these may go once the second lab is over: files/mwi-*, files/wide-*, files/between-* and two/files/*"
+[ -s "$O/train-wide.jsonl" ] || [ "$(space)" -ge "$ROOM" ] || no "the disk" "$(space) GB free, $ROOM needed. Delete nothing in $LAB: other tests still read its files (PLAN.md)"
 left=$(awk '/^MemAvailable/ {printf "%d", $2 / 976563}' /proc/meminfo); [ "$left" -ge 13 ] || no "the memory" "$left GB free, 13 needed: something else runs"
 squeeze() { # as in second_lab.sh: pages that are nearly all zeros are squeezed, and the training itself gets 12 GB
   echo 1 > /proc/sys/vm/overcommit_memory
@@ -76,6 +76,7 @@ train() { # tree, seed, rounds expected
   [ -s "$O/train-$1.jsonl" ] && return
   log "train $1"
   python3 -I "$D/../spec.py" "$1" "$1" "$K" "$D/../trees.txt" $T > "$F/$1.json"
+  bash "$D/hold.sh" "$C" >> "$W/hold.txt" 2>&1 &       # the kernel kills a training that stands at its limit (PLAN.md, "The memory")
   (echo $BASHPID > "$C/cgroup.procs"; exec "$W/practise" "$F/$1.json" "$2" GR 0 "$(($3 * LONG / 9600))" 0 $LONG "$F/$1") > "$W/train.part" 2> "$W/train.err" && [ -s "$F/$1-time.bps" ] || stop "train $1" "$W/train.err"
   mv "$F/$1-time.bps" "$F/$1-160.bps"; cp "$W/train.err" "$O/minutes-$1.jsonl"; mv "$W/train.part" "$O/train-$1.jsonl"; log "$1 trained: $(tail -1 "$O/train-$1.jsonl" | cut -c1-250)"; save "$1 trained"
 }

@@ -1,0 +1,4 @@
+amateur players 1316671 cards 1318884: sessions 0 to 199, 300 hands each, 379 s
+  +10.05 ±  5.92 bb/100, rake 11.86 ± 0.20, more than the first   +0.00 ±  0.00, illegal at its table 0  ou
+  +13.65 ±  4.08 bb/100, rake  6.77 ± 0.15, more than the first   +3.60 ±  6.21, illegal at its table 0  bl
+  +23.26 ±  3.81 bb/100, rake  7.26 ± 0.15, more than the first  +13.21 ±  6.44, illegal at its table 0  co

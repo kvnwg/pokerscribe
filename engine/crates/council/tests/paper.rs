@@ -47,6 +47,7 @@ fn the_council_on_paper_makes_every_move_of_the_one_at_the_table() {
         ("", false),
         ("&pays=0.06&credit=7.5", false),
         ("&agree=off", false),
+        ("&pays=0.06&credit=7.5&guests=0.05:0", false),
         ("&pool=on", false),
         ("&agree=off&within=15&between=15", true),
         ("&pool=on&within=15", true),
@@ -56,6 +57,7 @@ fn the_council_on_paper_makes_every_move_of_the_one_at_the_table() {
         ("&agree=off&kinds=GTDRP", true),
         ("&agree=off&pays=0.06&credit=7.5&kinds=TP&voice=0.5", true),
         ("&agree=off&bluffs=agree&pays=0.15&credit=7.5&kinds=GTDRP", true),
+        ("&agree=off&log=on", false),
         ("&agree=off&bluffs=agree&pays=0.15&credit=7.5&kinds=GTDRP&pull=1:1:0.03&fitted=6", true),
     ] {
         let x = compared(&format!("{PLAIN}{words}"), 4);

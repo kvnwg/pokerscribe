@@ -403,6 +403,8 @@ pub struct StreetSolve {
     pub combos: [Vec<usize>; 2],
     /// By street-tree node: `[combo][action]` at decision nodes, empty elsewhere.
     pub strategy: Vec<Vec<f32>>,
+    /// After the flop, when the last iteration is played ([`Settings::play`]): the average, laid out as `strategy`.
+    pub average: Option<Vec<Vec<f32>>>,
     pub iterations: u32,
     pub exploitability: f64,
     pub ms: f64,
@@ -833,6 +835,8 @@ pub struct Extras<'a> {
     pub score: Option<Score<'a>>,
     /// The safeguard of a guessed range ([`Safe`]). The river only.
     pub safe: Option<Safe<'a>>,
+    /// The river is played near the plain file ([`crate::anchor`]). The river only, and nothing else of these beside it but the bound.
+    pub anchor: Option<crate::anchor::Anchor<'a>>,
     /// What works the flop's leaf values out when [`Settings::live`] asks for it. The flop only.
     pub live: Option<&'a dyn crate::live::LeafWorker>,
 }
@@ -979,6 +983,7 @@ pub fn solve_street_with<P: LeafBlueprint + ?Sized>(
         extras: inputs.extras.clone(),
         combos,
         strategy: Vec::new(),
+        average: None,
         iterations: 0,
         exploitability: 0.0,
         ms: 0.0,
@@ -1130,6 +1135,22 @@ fn solve_late(
     }
     let unit = game.tree.nodes.len() as u64 * (out.combos[0].len() + out.combos[1].len()) as u64;
     let (iterations, capped) = extras.bound.iterations(unit, iterations)?;
+    if let Some(anchor) = &extras.anchor {
+        if out.street != Street::River || extras.safe.is_some() || extras.restrict.is_some() || !settings.rake.is_none() {
+            return Err(SolveError("play near the file is for the river, without a safeguard, a restriction or a rake".into()));
+        }
+        let played = crate::anchor::play(&game, &converted.ids, tree, &out.combos, inputs.searcher, anchor, iterations, target);
+        out.strategy = (0..tree.nodes.len())
+            .map(|id| match tree.nodes[id].kind {
+                Kind::Decision { .. } => played.strategy.probs[converted.ids[id]].iter().map(|&p| p as f32).collect(),
+                _ => Vec::new(),
+            })
+            .collect();
+        (out.iterations, out.exploitability) = (played.iterations, played.gap);
+        out.solver_nodes = game.tree.nodes.len();
+        (out.work, out.work_capped) = (played.iterations as u64 * unit, capped);
+        return Ok(());
+    }
     let solution = subgame::solve_as(
         &game,
         &subgame::SolveConfig {
@@ -1150,18 +1171,18 @@ fn solve_late(
     out.work = solution.iterations as u64 * unit;
     out.work_capped = capped;
     out.clock_stopped = stopped;
-    out.strategy = tree
-        .nodes
-        .iter()
-        .enumerate()
-        .map(|(id, n)| match n.kind {
-            Kind::Decision { .. } => solution.strategy.probs[converted.ids[id]]
-                .iter()
-                .map(|&p| p as f32)
-                .collect(),
-            _ => Vec::new(),
-        })
-        .collect();
+    let rows = |of: &subgame::Strategy| -> Vec<Vec<f32>> {
+        tree.nodes
+            .iter()
+            .enumerate()
+            .map(|(id, n)| match n.kind {
+                Kind::Decision { .. } => of.probs[converted.ids[id]].iter().map(|&p| p as f32).collect(),
+                _ => Vec::new(),
+            })
+            .collect()
+    };
+    out.strategy = rows(&solution.strategy);
+    out.average = solution.average.as_ref().map(rows);
     out.iterations = solution.iterations;
     out.exploitability = solution.exploitability;
     out.solver_nodes = game.tree.nodes.len();
@@ -1537,15 +1558,18 @@ fn solve_flop<P: LeafBlueprint + ?Sized>(
     out.work = solution.iterations as u64 * unit;
     out.work_capped = capped;
     out.clock_stopped = solution.clock_stopped;
-    out.strategy = tree
-        .nodes
-        .iter()
-        .enumerate()
-        .map(|(id, n)| match n.kind {
-            Kind::Decision { .. } => solution.strategy[id].iter().map(|&p| p as f32).collect(),
-            _ => Vec::new(),
-        })
-        .collect();
+    let rows = |of: &Vec<Vec<f64>>| -> Vec<Vec<f32>> {
+        tree.nodes
+            .iter()
+            .zip(of)
+            .map(|(n, row)| match n.kind {
+                Kind::Decision { .. } => row.iter().map(|&p| p as f32).collect(),
+                _ => Vec::new(),
+            })
+            .collect()
+    };
+    out.strategy = rows(&solution.strategy);
+    out.average = solution.average.as_ref().map(rows);
     out.iterations = solution.iterations;
     out.exploitability = solution.exploitability;
     out.solver_nodes = tree.nodes.len();
@@ -1624,6 +1648,7 @@ pub(crate) fn solve_late_street(
         extras: inputs.extras.clone(),
         combos: [c0, c1],
         strategy: Vec::new(),
+        average: None,
         iterations: 0,
         exploitability: 0.0,
         ms: 0.0,
@@ -1797,6 +1822,7 @@ pub fn solve_preflop<P: LeafBlueprint + ?Sized>(
         extras: inputs.extras.clone(),
         combos,
         strategy,
+        average: None,
         iterations: solution.iterations,
         exploitability: solution.exploitability,
         ms: t0.elapsed().as_secs_f64() * 1000.0,

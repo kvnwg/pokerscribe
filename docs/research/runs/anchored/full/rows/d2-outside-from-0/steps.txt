@@ -1,0 +1,9 @@
+2026-12-26T08:53:21Z another test runs here (process 19467 ): waiting
+2026-12-26T08:54:29Z practice, never counted: outside, 4 table numbers
+practice: 80 hands, odd 0 and 0, 3.5 and 0.0 core seconds a hand, mark 212575dd504d
+2026-12-26T09:05:19Z outside:0:50 took 540 s; 11 pieces to go, about 99 minutes
+2026-12-26T09:14:22Z outside:50:50 took 543 s; 10 pieces to go, about 90 minutes
+2026-12-26T09:24:41Z outside:100:50 took 619 s; 9 pieces to go, about 92 minutes
+2026-12-26T09:37:13Z outside:150:50 took 752 s; 8 pieces to go, about 100 minutes
+practice: 80 hands, odd 0 and 0, 3.5 and 0.0 core seconds a hand, mark 212575dd504d
+2026-12-26T09:39:48Z stopped by the clock before outside:200:50

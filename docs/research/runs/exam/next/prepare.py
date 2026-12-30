@@ -139,8 +139,9 @@ def sources(conf: str = CONF) -> str:
     if git("status", "--porcelain", "--", os.path.relpath(MC.NEXT_COUNCIL, ROOT)):
         return "settings.json ISN'T COMMITTED: stop"
     top = MC.next_settings()
-    if top and top["council's code"] != (now := code()):
-        return f"THE COUNCIL'S CODE IS ANOTHER ONE ({now}) than the one that was seen to play the frozen council's hands ({top["council's code"]}): stop"
+    seen = top and top["council's code"]
+    if top and seen != (now := code()):
+        return f"THE COUNCIL'S CODE IS ANOTHER ONE ({now}) than the one that was seen to play the frozen council's hands ({seen}): stop"
     new = git("status", "--porcelain", "--", os.path.relpath(MC.NEXT, ROOT))
     return f"sources match: commit {git('log', '-1', '--format=%h')}, and the new file's file.json " + ("isn't committed yet" if new else "is in it") + (
         ". The file sits alone and with the council on top" if top else ". The council's switch is on no: the file sits alone")

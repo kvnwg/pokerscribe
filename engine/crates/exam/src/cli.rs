@@ -18,6 +18,8 @@ const USAGE: &str = "usage:
             strong: each arm alone among five of AGENT. lone: AGENT alone among five of each arm,
             and the figures are AGENT's. old: one of the simulator's seven tuning tables.
             --keep: the first so many sessions are also kept by themselves
+            --stacks 50: everybody has 50 big blinds, not 100. --stacks drawn:20,50,100,250: each seat's is
+            drawn for every hand (docs/research/runs/stack_sizes). No exam does that
   exam learn --hands LINES[,LINES...] --out FILE [--types 12] [--rounds 12]
   exam score --hands LINES[,LINES...] --people FILE[,FILE...]
   exam people --hands LINES[,LINES...] [--least 100]
@@ -111,6 +113,7 @@ fn play(args: &Args) -> Result<(), String> {
     let seen = |s: SessionSeen<'_>| by_answer.seen(&places, &s);
     let config = SessionConfig {
         first: args.number("--first", 0)?,
+        stacks: crate::tables::stacks(args.get("--stacks"))?,
         hands: args.number("--hands", 300)? as u32,
         threads: args.number("--threads", 0)? as usize,
         ..SessionConfig::new(seed, args.number("--sessions", 1)?)
@@ -126,6 +129,9 @@ fn play(args: &Args) -> Result<(), String> {
     line["opened"] = opened.into();
     line["hands"] = config.hands.into();
     line["first"] = config.first.into();
+    if let Some(stacks) = args.get("--stacks") {
+        line["stacks"] = stacks.into();
+    }
     if let keep @ 1.. = args.number("--keep", 0)? as usize {
         line["kept"] = crate::play::kept(&rows, arms.len(), keep);
     }

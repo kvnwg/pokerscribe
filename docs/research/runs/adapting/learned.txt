@@ -1,0 +1,30 @@
+goeson against think, 100 sessions
+    learner        -18.7 ± 21.2, before  -203.5 ± 38.0, more  +184.8 ± 35.4: it has learned something against it; it has NOT shown that it beats it
+    before_flop    +51.0 ±  6.3, before  +171.6 ±  9.7, more  -120.6 ±  8.9
+    checked_down   -66.0 ±  5.6, before  -336.0 ± 13.4, more  +269.9 ± 12.7
+    flop           +15.6 ± 10.1, before   +20.8 ± 20.1, more    -5.2 ± 17.2
+    turn           -15.5 ± 11.8, before   -46.5 ± 19.0, more   +31.0 ± 20.8
+    river           -3.8 ±  8.4, before   -13.5 ± 13.8, more    +9.7 ± 14.1
+goeson against today, 100 sessions
+    learner        -48.9 ± 21.9, before  -318.6 ± 35.0, more  +269.7 ± 33.4: it has learned something against it; it has NOT shown that it beats it
+    before_flop    +10.5 ±  7.6, before   -66.5 ± 14.6, more   +77.0 ± 14.2
+    checked_down   -54.2 ±  5.2, before  -214.4 ± 10.6, more  +160.2 ± 10.3
+    flop           +19.2 ± 10.5, before   +21.7 ± 18.6, more    -2.5 ± 15.3
+    turn           -21.4 ± 11.4, before   -47.9 ± 17.3, more   +26.4 ± 19.6
+    river           -3.0 ±  8.0, before   -11.4 ± 12.6, more    +8.5 ± 13.2
+nothing against think, 100 sessions
+    learner        -37.8 ± 10.6, before  -203.5 ± 38.0, more  +165.8 ± 37.1: it has learned something against it; it has NOT shown that it beats it
+    before_flop    -32.7 ±  3.2, before  +171.6 ±  9.7, more  -204.3 ± 10.0
+    checked_down    -3.0 ±  1.5, before  -336.0 ± 13.4, more  +333.0 ± 13.3
+    flop            -3.9 ±  4.6, before   +20.8 ± 20.1, more   -24.7 ± 20.1
+    turn            -3.2 ±  5.7, before   -46.5 ± 19.0, more   +43.3 ± 18.3
+    river           +5.1 ±  4.8, before   -13.5 ± 13.8, more   +18.6 ± 13.6
+nothing against today, 100 sessions
+    learner        -42.0 ± 10.8, before  -318.6 ± 35.0, more  +276.6 ± 34.9: it has learned something against it; it has NOT shown that it beats it
+    before_flop    -34.4 ±  3.3, before   -66.5 ± 14.6, more   +32.1 ± 14.5
+    checked_down    -3.0 ±  1.4, before  -214.4 ± 10.6, more  +211.4 ± 10.7
+    flop            -3.4 ±  4.3, before   +21.7 ± 18.6, more   -25.0 ± 19.0
+    turn            -6.5 ±  6.0, before   -47.9 ± 17.3, more   +41.3 ± 16.7
+    river           +5.2 ±  5.0, before   -11.4 ± 12.6, more   +16.7 ± 12.5
+thinker-goeson-100000-1319247, while it learns, by hands: 0 to 10,240: -302 ± 41, 10,240 to 20,480: -326 ± 39, 20,480 to 30,720: -262 ± 38, 30,720 to 50,176: -246 ± 26, 50,176 to 70,656: -212 ± 24, 70,656 to 100,352: -116 ± 17
+thinker-wide-100000-1319248, while it learns, by hands: 0 to 10,240: -390 ± 33, 10,240 to 20,480: -275 ± 29, 20,480 to 30,720: -213 ± 26, 30,720 to 50,176: -188 ± 17, 50,176 to 70,656: -211 ± 19, 70,656 to 100,352: -114 ± 11

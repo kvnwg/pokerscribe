@@ -1,0 +1,88 @@
+diff --git a/engine/crates/exam/src/truth.rs b/engine/crates/exam/src/truth.rs
+index 11b4ce8a5..78e8158e1 100644
+--- a/engine/crates/exam/src/truth.rs
++++ b/engine/crates/exam/src/truth.rs
+@@ -24,6 +24,8 @@ pub type Shared = Arc<dyn Strategy + Send + Sync>;
+ 
+ /// The most sizes a weak player's bets at one point are put together to.
+ pub const SIZES: usize = 3;
++/// Scratch: how many this process sorts into.
++pub static MANY: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(3);
+ 
+ /// A weak player asked many times with every hand, as it can't say its chances.
+ ///
+@@ -156,8 +158,9 @@ impl Weak {
+ 
+ /// At most [`SIZES`] sizes for these, each the middle one of its part, with the part's share.
+ pub fn grouped(sizes: &[(Chips, f64)]) -> Vec<(Chips, f64)> {
++    let many = MANY.load(std::sync::atomic::Ordering::Relaxed);
+     let all: f64 = sizes.iter().map(|s| s.1).sum();
+-    if sizes.len() <= SIZES {
++    if sizes.len() <= many {
+         return sizes.iter().map(|&(to, w)| (to, w / all)).collect();
+     }
+     // The size that the share `at` of all bets stays below.
+@@ -170,11 +173,11 @@ pub fn grouped(sizes: &[(Chips, f64)]) -> Vec<(Chips, f64)> {
+         sizes[i.unwrap_or(sizes.len() - 1)].0
+     };
+     let mut out: Vec<(Chips, f64)> = Vec::new();
+-    for k in 0..SIZES {
+-        let to = place((k as f64 + 0.5) / SIZES as f64);
++    for k in 0..many {
++        let to = place((k as f64 + 0.5) / many as f64);
+         match out.iter_mut().find(|s| s.0 == to) {
+-            Some(s) => s.1 += 1.0 / SIZES as f64,
+-            None => out.push((to, 1.0 / SIZES as f64)),
++            Some(s) => s.1 += 1.0 / many as f64,
++            None => out.push((to, 1.0 / many as f64)),
+         }
+     }
+     out
+@@ -182,8 +185,9 @@ pub fn grouped(sizes: &[(Chips, f64)]) -> Vec<(Chips, f64)> {
+ 
+ /// The sizes that [`grouped`] gives for these, in the same order, and which part of each size's bets went into each.
+ fn parted(sizes: &[(Chips, f64)]) -> Vec<(Chips, Vec<f64>)> {
++    let many = MANY.load(std::sync::atomic::Ordering::Relaxed);
+     let groups = grouped(sizes);
+-    if sizes.len() <= SIZES {
++    if sizes.len() <= many {
+         return groups.iter().enumerate().map(|(k, g)| (g.0, (0..sizes.len()).map(|i| (i == k) as u8 as f64).collect())).collect();
+     }
+     let all: f64 = sizes.iter().map(|s| s.1).sum();
+diff --git a/engine/crates/exam/tests/forks.rs b/engine/crates/exam/tests/forks.rs
+index d819d895e..fb30d32ce 100644
+--- a/engine/crates/exam/tests/forks.rs
++++ b/engine/crates/exam/tests/forks.rs
+@@ -1137,3 +1137,32 @@ fn five_that_think_play_the_hand_and_the_file_plays_it_on() {
+     assert_eq!((think.chips, think.decisions, think.forks, think.odd), (strong.chips, strong.decisions, strong.forks, 0));
+     assert!(think.forks > 0 && think.ways != strong.ways, "the play-outs are another's");
+ }
++
++/// Scratch: what the sorting of bets and the number of askings do to a river that is worked out whole.
++#[test]
++fn zz_sizes_and_draws() {
++    let count: u64 = std::env::var("RIVERS").map_or(80, |n| n.parse().unwrap());
++    let late: Shared = Arc::new(Late(Arc::new(PLAIN), Arc::new(Bold)));
++    let plain: Shared = Arc::new(PLAIN);
++    for (kind, name) in [(Kind::Learned, "learned"), (Kind::Formula, "formula"), (Kind::Amateur, "amateur")] {
++        let mut all: Vec<Vec<f64>> = vec![];
++        for (many, draws) in [(3usize, 64u64), (12, 64), (1000, 64), (3, 256)] {
++            exam::truth::MANY.store(many, std::sync::atomic::Ordering::Relaxed);
++            let mut job = job(vec![versus(Arc::clone(&late), Arc::clone(&plain))], Five::Weak(kind), false);
++            (job.pairs, job.ways, job.rivers) = (1, vec![Hands::All], Some(Rivers { draws, rare: 0.0 }));
++            let job = &job;
++            let x: Vec<(u64, f64)> = std::thread::scope(|s| {
++                let parts: Vec<_> = (0..4).map(|k| s.spawn(move || (0..count).filter(|n| n % 4 == k).map(|n| (n, job.row(n).unwrap().arms[0].streets[3])).collect::<Vec<_>>())).collect();
++                parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
++            });
++            let mut x = x; x.sort_by_key(|y| y.0);
++            let x: Vec<f64> = x.into_iter().map(|y| y.1).collect();
++            let of = |x: &[f64]| { let m = x.iter().sum::<f64>() / x.len() as f64; (m, (x.iter().map(|y| (y - m).powi(2)).sum::<f64>() / (x.len() - 1) as f64 / x.len() as f64).sqrt()) };
++            let (m, e) = of(&x);
++            all.push(x);
++            let d: Vec<f64> = all.last().unwrap().iter().zip(&all[0]).map(|(a, b)| a - b).collect();
++            let (dm, de) = of(&d);
++            println!("{name}: at most {many} sizes, asked {draws} times: {m:.1} ± {e:.1}, more than as the exam does it {dm:.2} ± {de:.2}");
++        }
++    }
++}

@@ -1,0 +1,4 @@
+over the kinds, priced, bb/100                                                                       | block    200 | block    240 | block    280 | two furthest apart, in errors
+salt=1&home=seat&pays=0.19&credit=5&agree=off&bluffs=agree  less  salt=1&home=seat&pays=0.06&credit=7.5 |  +7.1 ± 2.6 |  +8.0 ± 2.3 |  +7.8 ± 2.5 | 0.3
+salt=1&home=seat&pays=0.20&credit=7.5&agree=off&bluffs=agree  less  salt=1&home=seat&pays=0.06&credit=7.5 |  +7.7 ± 2.6 |  +6.7 ± 2.2 |  +5.8 ± 2.6 | 0.5
+salt=1&home=seat&pays=0.20&credit=7.5&agree=off&bluffs=agree  less  salt=1&home=seat&pays=0.19&credit=5&agree=off&bluffs=agree |  +0.5 ± 1.1 |  -1.3 ± 1.1 |  -2.0 ± 1.2 | 1.6

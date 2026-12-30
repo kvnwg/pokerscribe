@@ -805,7 +805,7 @@ fn bench(a: &Args) -> Result<(), String> {
                     .filter(|_| spec.training.dense.is_some())
                 {
                     Some(layout) if spec.training.every_hand => {
-                        cfr::hands::fits(&game, &layout)?;
+                        cfr::hands::fits(&game, &layout, spec.training.hands_per_deal)?;
                         let rows = BoardRows::build(&buckets, rayon::current_num_threads());
                         Mccfr::every_hand(game.with_board_rows(Arc::new(rows)), cfg, layout)
                     }

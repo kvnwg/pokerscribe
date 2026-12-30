@@ -1,0 +1,10 @@
+table numbers there: outside 2,000, strangers 1,000, formula 500, amateur 450, learned 450
+row          hands              full             river  full minus river   bb/100 over the plain file, one standard error
+outside     40,000      +2.25 ± 0.47      +1.18 ± 0.45      +1.07 ± 0.52
+strangers   20,000      +1.70 ± 0.60      +0.24 ± 0.56      +1.46 ± 0.75
+formula      9,000      +2.64 ± 1.41      +0.68 ± 0.95      +1.96 ± 1.47
+amateur      9,000      -0.45 ± 1.50      -0.53 ± 0.86      +0.08 ± 1.47
+learned      9,000      +5.48 ± 1.03      +0.44 ± 1.02      +5.05 ± 1.12
+
+YES: outside is +2.25 ± 0.47, and no brake tripped.
+At the worst, two errors below: strangers +0.49, formula -0.19, amateur -3.46, learned +3.43. The loss that the exam refuses isn't ruled out at amateur (2).

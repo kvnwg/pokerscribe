@@ -11,7 +11,7 @@ SAME = "  (one file, two readings)"
 
 
 def attacker(out, who, x, y):
-    """As read.py's, on the deals that both have: the readings of small bets play the first deals only."""
+    """As read.py's, on the deals that both have: the reading of tiny bets plays the first deals only."""
     paths = [f"{out}/{who}-{a}.csv" for a in (x, y)]
     if not all(map(os.path.exists, paths)): return None
     a, b = ({int(r["deal"]): float(r["a6"]) for r in csv.DictReader(open(p))} for p in paths); both = sorted(a.keys() & b.keys()); assert len(both) == min(len(a), len(b))
@@ -29,7 +29,7 @@ def main(how, outs):
     if how == "long":
         import decide as T
         T.attacker = attacker; against, few = T.against, "after "
-        pairs = [("six-nearest", "wide"), ("six-nearest", "six"), ("six-small", "six"), ("wide-small", "wide"), ("six-small", "wide-small")]
+        pairs = [("six-nearest", "wide"), ("six-nearest", "six"), ("six-tiny", "six"), ("wide-tiny", "wide"), ("six-tiny", "wide-tiny")]
     else:
         import six as T
         def rows(out, table):

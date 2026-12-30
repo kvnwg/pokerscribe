@@ -1,0 +1,50 @@
+# The rented job long-tree-holes
+
+## br6-2: done after 26 minutes
+
+BR6 in one seat, the big blind, against the new file in the other five, in the file's own tree. It needs the machine alone.
+
+BR6 in this seat wins -29.55 ± 0.97 from the new file, and won -30.5 from `five` (2,377,577,118 iterations, 25 minutes).
+
+
+## br6-1: done after 30 minutes
+
+BR6 in one seat, the small blind, against the new file in the other five, in the file's own tree. It needs the machine alone.
+
+BR6 in this seat wins -12.04 ± 0.84 from the new file, and won -13.2 from `five` (2,377,577,118 iterations, 28 minutes).
+
+
+## br6-3: done after 22 minutes
+
+BR6 in one seat, first to act, against the new file in the other five, in the file's own tree. It needs the machine alone.
+
+BR6 in this seat wins +11.96 ± 0.47 from the new file, and won +11.3 from `five` (2,377,577,118 iterations, 20 minutes).
+
+
+## br6-4: done after 21 minutes
+
+BR6 in one seat, second, against the new file in the other five, in the file's own tree. It needs the machine alone.
+
+BR6 in this seat wins +15.64 ± 0.52 from the new file, and won +15.7 from `five` (2,377,577,118 iterations, 19 minutes).
+
+
+## br6-5: done after 18 minutes
+
+BR6 in one seat, third, against the new file in the other five, in the file's own tree. It needs the machine alone.
+
+BR6 in this seat wins +21.74 ± 0.60 from the new file, and won +20.2 from `five` (2,377,577,118 iterations, 16 minutes).
+
+
+## br6-0: done after 15 minutes
+
+BR6 in one seat, the button, against the new file in the other five, in the file's own tree. It needs the machine alone.
+
+BR6 in this seat wins +29.68 ± 0.69 from the new file, and won +29.7 from `five` (2,377,577,118 iterations, 14 minutes).
+
+### The six seats together
+
+**A HOLE: BR6 wins +5.06 more from the new file than from R+, and only 5 are allowed.** The owner hears it at once. The file doesn't become ours without their word.
+
+The mean of the six seats: BR6 wins +6.24 ± 0.29 from the new file in its own tree, a copy for every line, +1.18 ± 0.46 from R+ in R+'s and +5.55 ± 0.54 from `five` in its own (bb/100 of play money, 14,265,462,708 iterations, 115 GB at most). The bar is on the figures as they are, errors not counted, as in every exam.
+
+**How fast it goes:** 6 of 6 seats took 125 minutes, 0.60 times what was planned. All are through.
