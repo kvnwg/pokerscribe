@@ -2,6 +2,8 @@
 
 **Ask for $4.00 at the most, about $1.70 expected: one training of `five`'s tree with 50 big blinds. Not yet for 200 blinds: $12.00 at the most, about $9.15 expected, and three free readings can still say no to it. Together $16.00.** Nothing is launched, nothing is rented, $0 so far.
 
+**Changed after a fresh reading ([`REVIEW.md`](REVIEW.md), 30 December, 10:35 UTC), decided by the manager at 10:47 UTC, before any row of the free check was read:** the free check's GO speaks for the free file, `free50`, which then goes on the shelf for nothing. The owner is asked for the paid file only if the finer of two files of one tree still leads by at least 0.5 bb/100, and by 2 errors, when both think (`think100` in [`free_check/README.md`](free_check/README.md), 480 numbers a table and file instead of 120). `four-flopturn` was such a pair and led by nothing. The programs lie in `tools/full_size/`, the dry run passed twice, [`LAUNCH.md`](LAUNCH.md) has the steps.
+
 ## Like you're five
 
 Our bot has a book. All the stories in it are about players with 100 chips. At real tables one player in three has fewer than 70. So we print a second book, for 50 chips. It is thinner, so it is cheap: about $1.70. The book for 200 chips is very thick. It costs about $9, it is too big for a small Mac, and against weak players the lab's 200-chip book did *worse* than our old one. So: the thin one first, and the thick one only if some free tests like it.
