@@ -1,6 +1,15 @@
 # What the fifth plan gives a clever cheat
 
-**Status, 30 December 2026, 15:13 UTC: the rule and the sizes are fixed, no counted hand has been played yet.** The manager's order of 14:31 UTC, $0, lab files, this machine. Seeds 1,321,761 to 1,321,780 (practice 1,321,779 and 1,321,780).
+**Status, 30 December 2026, 16:00 UTC: FIRST FIGURES, NOT THE ANSWER.** Five of ours: it holds. One of ours among four strong players: no sign that he gets more, but the upper end is still too wide, for B itself too. More of that table is playing until about 16:25 UTC. The manager's order of 14:31 UTC, $0, lab files, this machine. Seeds 1,321,761 to 1,321,780 (practice 1,321,779 and 1,321,780).
+
+| An evening of 300 hands brings him, bb/100 | From B | With the fifth plan | More |
+| --- | ---: | ---: | ---: |
+| **Five of ours**, the perfect cheat (strikes in 3 hands of 100) | +1.7 | +1.7 | **+0.1 ± 0.6** |
+| **Five of ours**, the clever one (7 of 100) | +2.2 | 0.0 | **-2.5 ± 1.5** |
+| One among four of the other file, perfect, wild, clever | +3.5, +2.9, -0.5 | +2.6, +4.4, +0.1 | -0.8 ± 1.5, +1.5 ± 3.8, +0.6 ± 1.7 |
+| One among four plain files of ours, the same | +3.2, +3.2, +0.9 | +5.7, +2.1, +2.2 | +2.4 ± 1.6, -1.1 ± 2.2, +1.3 ± 1.5 |
+
+(800 deals at five of ours, 400 for each cheat and table at one of ours; [first-reading.txt](fifth_cheat/first-reading.txt).) A change of plan at 15:59 UTC, after this look: the few hands beside weak players (c) are dropped, because they can't tell anything here, and their time goes to (a), 12 sessions a table in place of 8.
 
 **The question.** B with our own file as a fifth plan in its play-outs (`plans=file`) wins +10.4 ± 2.4 more at the weak tables of the lab ([PLANNING.md](PLANNING.md)). On 26 December the same idea stopped at the cheat: he took a little more, so it had to pay a dearer price, and that ate the gain. How is it with B?
 

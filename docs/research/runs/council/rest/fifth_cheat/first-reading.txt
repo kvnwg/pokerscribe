@@ -1,0 +1,18 @@
+one among four strangers, perfect  g: B +0.329 ± 0.205, with the plan +0.248 ± 0.168; more -0.081 ± 0.142 (4 sessions, 400 deals; booked while he strikes +0.039, +0.015)
+                                   an evening, struck in 10.5%: B +3.5 (up to +7.7), with the plan +2.6 (up to +6.1); more -0.8 ± 1.5
+one among four strangers, wild     g: B +0.280 ± 0.235, with the plan +0.420 ± 0.410; more +0.139 ± 0.360 (4 sessions, 400 deals; booked while he strikes +0.008, +0.064)
+                                   an evening, struck in 10.5%: B +2.9 (up to +7.8), with the plan +4.4 (up to +12.8); more +1.5 ± 3.8
+one among four strangers, clever   g: B -0.044 ± 0.167, with the plan +0.010 ± 0.245; more +0.054 ± 0.163 (4 sessions, 400 deals; booked while he strikes +0.044, +0.071)
+                                   an evening, struck in 10.5%: B -0.5 (up to +3.0), with the plan +0.1 (up to +5.1); more +0.6 ± 1.7
+one among four plain files of ours, perfect g: B +0.309 ± 0.222, with the plan +0.539 ± 0.191; more +0.230 ± 0.156 (4 sessions, 400 deals; booked while he strikes -0.014, +0.005)
+                                   an evening, struck in 10.5%: B +3.2 (up to +7.8), with the plan +5.7 (up to +9.6); more +2.4 ± 1.6
+one among four plain files of ours, wild g: B +0.309 ± 0.221, with the plan +0.200 ± 0.243; more -0.109 ± 0.214 (4 sessions, 400 deals; booked while he strikes -0.021, -0.034)
+                                   an evening, struck in 10.5%: B +3.2 (up to +7.8), with the plan +2.1 (up to +7.1); more -1.1 ± 2.2
+one among four plain files of ours, clever g: B +0.084 ± 0.196, with the plan +0.210 ± 0.188; more +0.126 ± 0.147 (4 sessions, 400 deals; booked while he strikes -0.020, +0.010)
+                                   an evening, struck in 10.5%: B +0.9 (up to +4.9), with the plan +2.2 (up to +6.1); more +1.3 ± 1.5
+five of ours, perfect              g: B +0.488 ± 0.294, with the plan +0.511 ± 0.296; more +0.022 ± 0.213 (8 sessions, 800 deals; booked while he strikes +0.169, +0.199)
+                                   B: best plan +1.7 (up to +13.2) bb/100; trap-all all evening +1.5 ± 0.9, the gate open 96% of the hands, struck in 3% (8 evenings; without a council trap-all wins +78)
+                                   with the fifth plan: best plan +1.7 (up to +13.8) bb/100; trap-all all evening +1.6 ± 0.9, the gate open 96% of the hands, struck in 3% (8 evenings; without a council trap-all wins +78)
+five of ours, clever               g: B +0.305 ± 0.293, with the plan -0.050 ± 0.321; more -0.355 ± 0.212 (8 sessions, 800 deals; booked while he strikes +0.034, +0.101)
+                                   B: best plan +2.2 (up to +6.4) bb/100; trap-all all evening +2.2 ± 2.1, the gate open 97% of the hands, struck in 7% (8 evenings; without a council trap-all wins -97)
+                                   with the fifth plan: best plan +0.0 (up to +4.2) bb/100; trap-all all evening -0.4 ± 2.3, the gate open 97% of the hands, struck in 7% (8 evenings; without a council trap-all wins -97)
