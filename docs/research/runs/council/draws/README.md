@@ -1,6 +1,6 @@
 # The false draws: G, R and our own play-outs see a strong draw where there is none
 
-**Status, 30 December 2026, 13:12 UTC: step 1 is read. The word makes the picture of people truer: the amateurs R now think that 53 of 100 bets on the flop are folded to (38 before; really 57 to 66). The invented players G move only from 36 to 39, so most of their error has another cause, and on the turn the word changes nothing. Step 2 plays since 12:24 UTC on seven free machines (commit 5d5de86e1, 80 minutes); nobody has opened a row. Step 3 is ready and waits.**
+**Status, 30 December 2026, 13:50 UTC: answered. The mistake was real, and mending it isn't worth taking by the rules: B with the word wins +0.80 ± 0.69 bb/100 more than B at the exam's three weak kinds, where +3 was asked. Nothing is lost anywhere. The word makes the picture truer (R folds 53 of 100 to a flop bet instead of 38, people 57 to 66), but the false draws are not the cause of the biggest gap at weak tables. `draws=real` stays off; step 3, the cheat, wasn't played.**
 
 **Like you're five.** You have one heart in your hand and two hearts lie on the table. You would need the next two cards to be hearts too, so you nearly never get your five hearts. Our helper thinks "wow, nearly five hearts!" and believes that everybody with such a hand stays in. So it believes that nobody runs away when we bet, and it doesn't dare to chase people away. Real people do run away. We tell the helper what a real "nearly" is, and look whether it wins more.
 
@@ -94,7 +94,40 @@ On seven machines (`play.sh`): the lanes 1 to 3 begin again with machines 4 and 
 
 The other seeds: 1,321,461 and 1,321,462 the tests; 1,321,463 the old program beside the new one; 1,321,464 the bits; 1,321,480 the count of open hands (`count.sh`); 1,321,481 and 1,321,482 the cheat beside weak players, 1,321,483 and 1,321,484 among strangers (the hands in which he acts weak, then the strikes); 1,321,485 to 1,321,496 the same tables with the lab's files; 1,321,498 tries that nobody counts. The sealed people of the folk (1,317,861 to 1,317,880) are never played.
 
+### The answer (read once, 13:49 UTC, all seven machines whole; `reading.txt`, rows in `rows/`)
+
+208 blocks, 3,328 sessions of 300 hands on the real file `five`, no crash. bb/100, B with the word less B, on the same cards:
+
+| | Sessions | The word, priced | In chips |
+| --- | ---: | ---: | ---: |
+| **The three, five weak ones** | 1,888 | **+0.80 ± 0.69** | +2.00 ± 0.98 |
+| `formula` | 656 | -0.37 ± 1.30 | -0.05 ± 1.71 |
+| `amateur` | 640 | +2.82 ± 1.27 | +5.13 ± 1.81 |
+| `learned` | 592 | -0.04 ± 0.96 | +0.93 ± 1.54 |
+| **The folk** (practice people) | 416 | **+2.78 ± 1.74** | +2.00 ± 2.63 |
+| `gut` | 160 | +0.72 ± 4.44 | -12.89 ± 6.19 |
+| Two and three weak ones among strangers | 480 | +0.83 ± 0.58 | +1.20 ± 0.93 |
+| **Five strong strangers** | 384 | **-0.05 ± 0.08** | +0.01 ± 0.11 |
+| Without `formula`: the four other kinds (decides nothing) | 1,808 | +1.57 ± 1.26 | -1.21 ± 1.78 |
+
+| Rule | Holds |
+| --- | --- |
+| 1. The three: +3.0 and 2.5 errors above 0 | **No.** 1.2 errors above 0, and 3.2 errors below +3 |
+| 2. The folk: not one error behind | Yes |
+| 3. Five strong ones: not one error behind | Yes |
+| 4. Nowhere else 2.5 errors behind | Yes |
+
+1. **Not worth taking, and not for want of hands.** The error of the three is 0.69, so a gain of +3 would have shown.
+2. **`formula` didn't fall.** What the audit feared, and the bits foretold, doesn't show at the table: -0.37 ± 1.30 (a loss of 2 or 3 can't be ruled out). So there is no trade to weigh between `formula` and the others.
+3. **What looks like a gain stands where R's picture got better the most:** `amateur` (2.2 errors) and the folk (1.6 errors). Neither is shown by itself, and I looked at five kinds, so one at two errors is no surprise.
+4. **`gut` in chips** is 2.1 errors behind, priced it is level. The rule reads the priced figure, and with 160 sessions either says little.
+5. **What it means for the big gap.** The council with these players' *true* answers to a bet would win about 52 more by that page's test (`../rest/README.md`). Mending the draws brings about 1 of that. The gap is elsewhere: G folds hardly more than before, and both kinds fold far too little on the turn, where there never was a false draw (step 1, points 3 and 4).
+
+**What this can't say:** whether the word would be worth more beside a mended G, or with another price. And the figures are those of the council on its file, without the thinking.
+
 ## 3: the cheat (`cheat.sh`, written 30 December, 12:45 UTC, before its first hand and before anything of step 2 was read)
+
+**Not played: step 2 said no.** The kit is ready, should anybody want the word for another reason.
 
 The question is the owner's: does a cheat get more once the council has the word? It is asked for **B**, our best bot's council, and for **`trim-rise-0.04-told`**, the form of the next exam (told that it sits alone, a line that rises twice as fast). The kit follows `../alone/told_cheat/` (on `claude/mixed-pots-1`): the same cheats, tables, accounts and way to put an evening together.
 
