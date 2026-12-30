@@ -4,7 +4,16 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left. And we built it a shelf: one book for each size of stack, and one notebook about the other players for all of them.
 
-**Status (30 December, 09:55 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. None of the three cheap ones passes. The best, the play before the flop lent by a small file that practised at 50 (`loan`), takes 1.6 ± 0.7 off the 3.6, which is 2.3 of its errors where 2.5 were asked; a word less in the thinking (`free`) takes nothing off. So what closes the hole is a whole book for the depth. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. Half way between two books, at 75 and at 150 blinds, the hole is small among strangers (0.7 ± 0.5 and 1.8 ± 0.7), and the book that the shelf takes there is less than one behind a book made for it (at the weak tables up to two). The thinking at 200 blinds is being counted, then the table where every seat has another stack.** **The whole bot can now take several files, one for each depth and number of players, with one set of notes over all of them; in 1,000 hands of the proof no move, no chance and no note differed from the plain files' ("One set of notes, many books").**
+**Status (30 December, 10:40 UTC): the hole is real, and the thinking doesn't close it among strangers.** With the thinking on, a file that practised there wins this much more than ours in the same chair (bb/100):
+
+| Everybody has | Among strangers | At the weak tables |
+| --- | ---: | ---: |
+| 50 blinds | **3.6 ± 0.8** | 1.0 ± 0.7 |
+| 200 blinds | **5.8 ± 2.3** | -2.8 ± 1.7 (ours is ahead) |
+
+**So a mend is needed, and none of the three cheap ones passes at 50.** The best, the play before the flop lent by a small file that practised at 50 (`loan`), takes 1.6 ± 0.7 off the 3.6, which is 2.3 of its errors where 2.5 were asked. A word less in the thinking (`free`) takes nothing off. What closes the hole is a whole book for the depth, the one for 50 blinds first. Half way between two books, at 75 and at 150 blinds, the hole is small among strangers without the thinking (0.7 ± 0.5 and 1.8 ± 0.7). Being counted: the table where every seat has another stack, then `free` at 200.
+
+**The whole bot can now take several files, one for each depth and number of players, with one set of notes over all of them; in 1,000 hands of the proof no move, no chance and no note differed from the plain files' ("One set of notes, many books").**
 
 ## How big is the hole? (steps 2 and 3)
 
@@ -42,7 +51,7 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 
 **At 200 blinds the weak tables turn the sign.** Against weak players our 100-file wins 32.7 ± 1.0 there, the file that practised at 200 only 27.9 ± 1.0. Two thirds of that comes before the flop. My guess, not shown yet: our file treats 200 as if it were 100, so it puts all of it in with hands that are too weak for that against a good player, and weak players pay it off. **So a mend at 200 that helps among strangers may cost at weak tables**, and each has to be counted at both. A part of it may also be that `o200` is the weaker file ("What may hide something").
 
-**With the thinking on** (`results/think-50.txt`; both counts complete at 01:01 UTC, read once):
+**With the thinking on** (`results/think-50.txt` and `think-200.txt`; complete at 01:01 and 10:32 UTC on 30 December, each read once):
 
 | Everybody has | Table | Price without | The thinking adds to the file that practised there | It adds to the 100-file | **Price with the thinking** |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -51,11 +60,17 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 | | `formula` | +0.59 ± 0.61 | -0.47 ± 0.58 | +1.81 ± 0.84 | -1.69 ± 1.19 |
 | | `amateur` | +4.08 ± 0.71 | +2.34 ± 0.59 | +5.24 ± 0.79 | +1.18 ± 1.21 |
 | | `learned` | +7.94 ± 0.72 | +2.11 ± 0.47 | +6.67 ± 0.81 | +3.38 ± 1.19 |
-| 200 blinds | | being counted | | | |
+| **200 blinds** | five strangers | +5.72 ± 0.91 | +12.71 ± 1.32 | +12.67 ± 1.60 | **+5.76 ± 2.27** |
+| | the weak tables | -4.85 ± 0.95 | +5.94 ± 1.05 | +3.88 ± 0.85 | **-2.79 ± 1.65** |
+| | `formula` | -4.37 ± 1.40 | +1.49 ± 1.04 | +0.83 ± 1.03 | -3.71 ± 2.03 |
+| | `amateur` | +0.23 ± 1.79 | +9.28 ± 2.60 | +6.05 ± 1.90 | +3.46 ± 3.68 |
+| | `learned` | -10.40 ± 1.71 | +7.04 ± 1.43 | +4.74 ± 1.38 | -8.10 ± 2.62 |
 
-- **The stop rule doesn't hold:** it asks for a price plus two errors under 1. Among strangers it is 5.26, at the weak tables 2.34.
-- **Among strangers the hole stays,** 4.3 errors from nothing. The thinking takes back 1.2 of the 4.8, less than I expected. It also stands above twice the luck of training that the check shows (0.10), and above twice the largest luck that still fits the check (1.04): 3.58 against 2.1.
-- **At the weak tables most of it closes.** What is left (0.96) can't be told from nothing, nor from 2.
+- **The stop rule doesn't hold:** it asks for a price plus two errors under 1. At 50 blinds it is 5.26 among strangers and 2.34 at the weak tables, at 200 blinds 10.30 among strangers. Only at the weak tables with 200 blinds it holds (0.51).
+- **At 200 blinds among strangers the thinking closes nothing one can see.** It helps both files a lot and by the same (12.7). The price is clear by bar 1, but only just: 2.54 of its errors, where 2.5 were asked. **How large it is, is known badly: anything from 1 to 10 fits.**
+- **At the weak tables with 200 blinds there is no hole to close.** Our 100-file is still ahead by 2.8 there, which can't be told from nothing (1.7 errors). Against `learned` alone it is ahead by 8.1 ± 2.6.
+- **At 50 blinds among strangers the hole stays,** 4.3 errors from nothing. The thinking takes back 1.2 of the 4.8, less than I expected. It also stands above twice the luck of training that the check shows (0.10), and above twice the largest luck that still fits the check (1.04): 3.58 against 2.1.
+- **At 50 blinds at the weak tables most of it closes.** What is left (0.96) can't be told from nothing, nor from 2.
 
 ## The mends (step 5), written at 01:10 UTC on 30 December, before any counted hand of theirs
 
@@ -245,9 +260,13 @@ By the names of the exam, council and thinking on (`programs/shelf.sh`, `engine/
 | | Among strangers | At the weak tables |
 | --- | --- | --- |
 | **A file for 50 blinds** | +4.82 ± 0.42 without the thinking, **+3.58 ± 0.84 with it** | +4.20 ± 0.40 without, +0.96 ± 0.69 with it |
-| **A file for 200 blinds** | +5.72 ± 0.91 without the thinking; with it: being counted | **-4.85 ± 0.95** without: there today's file is the better one |
+| **A file for 200 blinds** | +5.72 ± 0.91 without the thinking, **+5.76 ± 2.27 with it** | **-4.85 ± 0.95** without: there today's file is the better one; -2.79 ± 1.65 with it, which can't be told from nothing |
 
-**So the file for 200 needs its own look at the weak tables before it is seated there.**
+**What that means for the two trainings** (read at 10:32 UTC on 30 December; for `claude/next-tree-1` too, who has taken over the price of the trainings):
+
+- **The file for 50 blinds first.** Its gain is the surer one (4.3 errors with the thinking on), it gives nothing up at the weak tables, and it costs the least.
+- **The file for 200 blinds needs its own look at the weak tables before it is seated there.** Among strangers it wins, by how much is known badly (5.8 ± 2.3), and at the weak tables it may lose a little.
+- These are lab files with 30 card groups and the tree `six-mwi`. What a real book wins over `five` nobody has measured.
 
 **How they are seated:** `depth:50+100+200@NAME|NAME|NAME` (`engine/crates/search/src/depth.rs`), the depths in blinds and as many whole names, the shallowest first.
 
