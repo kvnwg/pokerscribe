@@ -3,7 +3,7 @@
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|bot:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
-//!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--first 0] [--count 1] [--hands 300] [--pairs 200]
+//!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]]
 //! ```
@@ -13,6 +13,9 @@
 //!
 //! `--stacks`: what everybody sits down with, in big blinds, or a list from which every seat's is drawn anew for each hand (without it, 100;
 //! `docs/research/runs/stack_sizes/README.md`).
+//!
+//! `--chairs`: how many sit there, the arm and the first of the others (without it, all six; `docs/research/runs/empty_chair/README.md`). A file or a searcher
+//! made for a bigger table then plays as if the empty chairs had folded.
 //!
 //! An arm's name may begin with `one-hand:` for a searcher that thinks about its own hand alone (`mfocus=on`), or with `free:` for a
 //! bot that doesn't play as the file before the flop. `player:` seats any agent, also one that can't say its chances. `same` is the file itself. A `council:` keeps its notes for the hands of one table
@@ -119,9 +122,18 @@ fn main() -> Result<(), String> {
         overs.insert(name.into(), new.clone());
         Ok(new)
     };
+    let chairs = number("--chairs", 6.0)? as usize;
+    let filled = |name: &str, strategy: Shared| -> Result<Shared, String> {
+        Ok(match search::chairs::chairs_of(name)?.filter(|&c| c > chairs) {
+            Some(made_for) => Arc::new(search::chairs::Filled::new(name, strategy, made_for)),
+            None => strategy,
+        })
+    };
     let with_ante = |name: &str| -> Result<(Shared, Chips), String> {
         if name.starts_with(search::over::PREFIX) && search::shelf::under(name).is_none() {
-            return over(name).map(|x| (x.0 as Shared, x.1));
+            let (searcher, ante) = over(name)?;
+            // The other names get their empty chairs filled where they are opened.
+            return Ok((filled(name, searcher)?, ante));
         }
         let mut opened = opened.lock().expect("no other thread died");
         if let Some(had) = opened.get(name) {
@@ -147,8 +159,14 @@ fn main() -> Result<(), String> {
     // The attackers ask about every hand and know nobody's notes, and the council is a stranger to them: it has no notes either.
     let table = need("--table")?;
     let stranger = matches!(table, "fcpa6" | "trap6" | "wide-t");
+    if chairs < 6 && (stranger || table == "gut" || table.starts_with("folk:")) {
+        return Err(format!("{table}: at a full table alone (--chairs)"));
+    }
     // A bot with a memory in a chair of its own.
     let remembering = |name: &str| -> Result<New, String> {
+        if chairs < 6 {
+            return Err(format!("{name}: a bot with a memory sits here at a full table alone (--chairs)"));
+        }
         Ok(match search::agents::both_over(name, 0, with_ante, over) {
             Some(both) => {
                 let both = both?;
@@ -279,6 +297,7 @@ fn main() -> Result<(), String> {
         seed: seed as u64,
         hands: number("--hands", 300.0)? as u64,
         stacks: exam::tables::stacks(args.get("--stacks").copied())?,
+        chairs,
         pairs: number("--pairs", 200.0)? as usize,
         ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),
         asked,

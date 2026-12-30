@@ -11,3 +11,13 @@ council, 3 players, formula: 0 of 5 sessions stopped; 0 moves against the rules;
 council, 2 players, formula: 0 of 5 sessions stopped; 0 moves against the rules; folds 1%, checks or calls 88%, raises 11%; -0 bb/100 over 1500 hands
 file, 3 players, formula: 0 of 20 sessions stopped; 0 moves against the rules; folds 0%, checks or calls 100%, raises 0%; -160 bb/100 over 6000 hands
 file, 2 players, formula: 0 of 20 sessions stopped; 0 moves against the rules; folds 0%, checks or calls 100%, raises 0%; -57 bb/100 over 6000 hands
+thinking, 6 players, formula: 0 of 1 sessions stopped; 0 moves against the rules; folds 39%, checks or calls 39%, raises 21%; +166 bb/100 over 100 hands
+best, 6 players, formula: 0 of 1 sessions stopped; 0 moves against the rules; folds 40%, checks or calls 34%, raises 26%; +138 bb/100 over 100 hands
+thinking, 5 players, formula: 0 of 1 sessions stopped; 0 moves against the rules; folds 0%, checks or calls 100%, raises 0%; -129 bb/100 over 100 hands
+best, 5 players, formula: 0 of 1 sessions stopped; 0 moves against the rules; folds 5%, checks or calls 89%, raises 6%; +45 bb/100 over 100 hands
+thinking, 4 players, formula: 0 of 1 sessions stopped; 0 moves against the rules; folds 0%, checks or calls 100%, raises 0%; -235 bb/100 over 100 hands
+best, 4 players, formula: 0 of 1 sessions stopped; 0 moves against the rules; folds 4%, checks or calls 87%, raises 10%; -64 bb/100 over 100 hands
+thinking, 3 players, formula: 0 of 1 sessions stopped; 0 moves against the rules; folds 0%, checks or calls 100%, raises 0%; +24 bb/100 over 100 hands
+best, 3 players, formula: 0 of 1 sessions stopped; 0 moves against the rules; folds 2%, checks or calls 90%, raises 8%; +62 bb/100 over 100 hands
+thinking, 2 players, formula: 0 of 1 sessions stopped; 0 moves against the rules; folds 0%, checks or calls 100%, raises 0%; -10 bb/100 over 100 hands
+best, 2 players, formula: 0 of 1 sessions stopped; 0 moves against the rules; folds 1%, checks or calls 83%, raises 17%; +43 bb/100 over 100 hands

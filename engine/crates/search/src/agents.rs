@@ -40,7 +40,18 @@ pub fn plain_names() -> Vec<&'static str> {
 /// The agent `name` asks for, at a table with this ante and rake; an error for a name that isn't
 /// on the list, one that plays in Python, or a file that can't be opened or was trained for
 /// another table. Load big files once: an [`Agent`] can seat any number of players.
+///
+/// With fewer players than its files were made for, it is shown the hand with empty chairs ([`crate::chairs`]).
 pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String> {
+    let made = agent_as_it_is(name, ante, rake)?;
+    Ok(match crate::chairs::chairs_of(name)? {
+        Some(chairs) => arena::filled(made, chairs),
+        None => made,
+    })
+}
+
+/// [`agent`] for the one table its files were made for.
+fn agent_as_it_is(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String> {
     let entry = names::known(name)?;
     if entry.seated_by != "engine" {
         return Err(format!("{name}: plays in Python, not in the engine"));
@@ -70,7 +81,7 @@ pub fn agent(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, String
     if let Some(agent) = bots::builtin(name) {
         return Ok(agent);
     }
-    Ok(shared_agent(name, strategy(name)?.strategy, true))
+    Ok(shared_agent(name, strategy_as_it_is(name)?.strategy, true))
 }
 
 /// A strategy opened by name.
@@ -91,7 +102,19 @@ pub struct Opened {
 /// The strategy `name` asks for, for whoever reads its chances (the attackers, the spot bank, the
 /// app's seat in the simulator). An error for a name that isn't on the list or can't say its
 /// chances, and for a file trained with a rake.
+///
+/// Its chances are also right with fewer players than its files were made for ([`crate::chairs`]). Whoever takes the file itself ([`Opened::table`] and the
+/// others) has to see to that himself.
 pub fn strategy(name: &str) -> Result<Opened, String> {
+    let opened = strategy_as_it_is(name)?;
+    Ok(match crate::chairs::chairs_of(name)? {
+        Some(chairs) => Opened { strategy: Arc::new(crate::chairs::Filled::new(name, opened.strategy, chairs)), ..opened },
+        None => opened,
+    })
+}
+
+/// [`strategy`] for the one table its files were made for.
+fn strategy_as_it_is(name: &str) -> Result<Opened, String> {
     let entry = names::known(name)?;
     if !entry.strategy {
         return Err(format!("{name}: it plays, but can't say its chances for a hand"));
@@ -117,7 +140,7 @@ pub fn strategy(name: &str) -> Result<Opened, String> {
     }
     if let Some(rest) = name.strip_prefix(lbr6::cut::PREFIX) {
         let (under, name) = lbr6::Cut::split(rest)?;
-        let of = strategy(name)?;
+        let of = strategy_as_it_is(name)?;
         return Ok(opened(Arc::new(lbr6::Cut { file: of.strategy, under }), of.ante));
     }
     if let Some(rest) = name.strip_prefix(quick::PREFIX) {
@@ -268,7 +291,7 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
         }
         let named = crate::over::Named::parse(rest)?;
         let live = named.settings.live.is_some() || named.settings.live_turn.is_some();
-        let base = strategy(&named.base)?;
+        let base = strategy_as_it_is(&named.base)?;
         // A patch changes neither the file's menu nor its reading of moves, but for the spots that it answers.
         let file = base.table.as_ref().or(base.patched.as_ref().map(|x| &x.1)).or(base.borrowed.as_ref().map(|x| &x.1));
         let menus = match (&named.menu, file) {
@@ -286,7 +309,7 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
             (None, None, None) => over,
         };
         let over = match &named.told {
-            Some(them) => over.told(strategy(them)?.strategy),
+            Some(them) => over.told(strategy_as_it_is(them)?.strategy),
             None => over,
         };
         let over = match (live, base.leaves) {
@@ -334,7 +357,7 @@ fn borrow_files(name: &str) -> Option<Result<(Arc<crate::borrow::Borrow>, Option
     let rest = name.strip_prefix(crate::borrow::PREFIX)?;
     let open = || {
         let (ours, other, kind, our_sizes) = crate::borrow::split(rest)?;
-        let (ours, other) = (strategy(ours)?, strategy(other)?);
+        let (ours, other) = (strategy_as_it_is(ours)?, strategy_as_it_is(other)?);
         let file = ours.table.ok_or("OURS is a table strategy file, blueprint:FILE")?;
         let lender = other.table.filter(|_| kind.only_preflop());
         if ours.ante != other.ante {
@@ -364,7 +387,7 @@ pub fn nearer_reader(name: &str) -> Option<Result<(Arc<crate::nearer::Nearer>, C
     let rest = name.strip_prefix(crate::nearer::PREFIX)?;
     let open = || {
         let (first, second) = rest.split_once('|').ok_or("nearer:FIRST|SECOND")?;
-        let (first, second) = (strategy(first)?, strategy(second)?);
+        let (first, second) = (strategy_as_it_is(first)?, strategy_as_it_is(second)?);
         if first.ante != second.ante {
             return Err("the two were trained with different antes".into());
         }
@@ -395,7 +418,7 @@ pub fn depth_reader(name: &str) -> Option<Result<(Arc<crate::depth::Depths>, Chi
         let mut files = Vec::new();
         let mut antes = Vec::new();
         for (depth, name) in crate::depth::split(rest)? {
-            let one = strategy(name)?;
+            let one = strategy_as_it_is(name)?;
             antes.push(one.ante);
             files.push((depth, one.strategy));
         }
@@ -461,7 +484,7 @@ fn patched_file(name: &str) -> Option<Result<(Arc<crate::patch::Patched>, Option
     let open = || {
         let (file, patch) = rest.rsplit_once('|').ok_or("patched:FILE|PATCH")?;
         let patch = crate::patch::Patch::open(patch)?;
-        let file = strategy(file)?;
+        let file = strategy_as_it_is(file)?;
         file.table.as_ref().map_or(Ok(()), |f| patch.fits(f.game().menus()))?;
         Ok((Arc::new(crate::patch::Patched { file: file.strategy, patch }), file.table, file.ante))
     };
@@ -485,7 +508,7 @@ pub fn yardstick_reader(name: &str) -> Option<Result<(Arc<crate::yardstick::Yard
     let open = || {
         let (options, base) = rest.split_once('@').ok_or("yardstick:OPTIONS@blueprint:FILE")?;
         let settings = crate::yardstick::Settings::parse(options)?;
-        let base = strategy(base)?;
+        let base = strategy_as_it_is(base)?;
         let file = base.table.ok_or("it thinks on a table strategy file, blueprint:FILE")?;
         Ok((Arc::new(crate::yardstick::Yardstick::new(file, settings)), base.ante))
     };
@@ -684,7 +707,7 @@ pub fn council_named(name: &str, ante: Chips) -> Option<Result<Arc<council::agen
 
 /// The bot a name `both:COUNCIL|SEARCHER` asks for, with or without `rest=open:`, `rest=late:` or `hands=posterior:` before the two names ([`crate::both`]), at a table with this ante. `None` for any other name.
 pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Both>, String>> {
-    both_on(name, ante, |searcher| strategy(searcher).map(|x| (x.strategy, x.ante)))
+    both_on(name, ante, |searcher| strategy_as_it_is(searcher).map(|x| (x.strategy, x.ante)))
 }
 
 /// [`both_named`] with a searcher that `open` gives, and the ante it was trained with: so several bots may think with one and the same searcher, which

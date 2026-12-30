@@ -3,7 +3,7 @@
 use std::fmt;
 use std::sync::Arc;
 
-use nlhe::{Action, Card, Chips, Config, LegalActions, Move, Rake, Rng, State, Street};
+use nlhe::{Action, Card, Chairs, Chips, Config, LegalActions, Move, Rake, Rng, State, Street, MAX_PLAYERS};
 
 use crate::mix;
 
@@ -93,6 +93,8 @@ pub struct View<'a> {
     ids: &'a [u32],
     /// By seat, as bits: who threw the cards away at the showdown without turning them up.
     mucked: u8,
+    /// By seat, as bits: the chairs where nobody sits ([`View::filled`]).
+    empty: u8,
 }
 
 impl<'a> View<'a> {
@@ -109,6 +111,7 @@ impl<'a> View<'a> {
             rake: Rake::NONE,
             ids: &[],
             mucked: 0,
+            empty: 0,
         }
     }
 
@@ -152,6 +155,29 @@ impl<'a> View<'a> {
         }
     }
 
+    /// The same view at a table with more chairs, for an agent that only knows tables of `chairs`: the players sit as [`Chairs`] says, and the empty chairs have
+    /// folded before anybody moved. What the agent does there is what it does here, chip for chip. A table that is full, one with two players and one with an ante
+    /// are shown as they are.
+    pub fn filled<T>(&self, chairs: usize, show: impl FnOnce(&View<'_>) -> T) -> T {
+        let Some(at) = Chairs::new(&self.config(), chairs) else { return show(self) };
+        let state = at.laid(self.state);
+        let of = |chair: usize| at.seat(chair);
+        let bits = |all: u8| (0..chairs).filter(|&c| of(c).is_some_and(|seat| all >> seat & 1 == 1)).fold(0, |m, c| m | 1 << c);
+        // Nobody reads the number of an empty chair ([`View::player_id`]).
+        let ids: [u32; MAX_PLAYERS] = std::array::from_fn(|c| of(c).and_then(|seat| self.ids.get(seat)).copied().unwrap_or(u32::MAX));
+        show(&View {
+            state: &state,
+            seat: at.at(self.seat),
+            hole: self.hole,
+            seed: self.seed,
+            net: self.net,
+            rake: self.rake,
+            ids: if self.ids.is_empty() { &[] } else { &ids[..chairs] },
+            mucked: bits(self.mucked),
+            empty: at.empty() | bits(self.empty),
+        })
+    }
+
     /// The whole state behind the view, hidden cards included: only for the arena's own
     /// machinery (the latency guard hands a copy to the agent's thread, which sees it only
     /// through a new [`View`]).
@@ -187,9 +213,11 @@ impl<'a> View<'a> {
         self.seed
     }
     /// A generator for this decision, seeded from [`View::seed`] and the number of
-    /// actions so far. Asking twice at the same decision gives the same numbers.
+    /// actions so far. Asking twice at the same decision gives the same numbers. An empty
+    /// chair's fold isn't an action, so more chairs don't change the dice.
     pub fn rng(&self) -> Rng {
-        Rng::new(mix(self.seed, self.state.history().len() as u64))
+        let actions = self.state.history().len() as u64 - self.empty.count_ones() as u64;
+        Rng::new(mix(self.seed, actions))
     }
 
     /// Draws an index with the given weights (any non-negative numbers, not all zero),
@@ -217,9 +245,18 @@ impl<'a> View<'a> {
     // ----- the table -----
 
     /// Who sits in `seat`: the same number for the same player in every hand of a session,
-    /// wherever the player sits. `None` in a match, where nobody is known.
+    /// wherever the player sits. `None` in a match, where nobody is known, and for an empty
+    /// chair ([`View::is_empty_chair`]).
     pub fn player_id(&self, seat: usize) -> Option<u32> {
+        if self.is_empty_chair(seat) {
+            return None;
+        }
         self.ids.get(seat).copied()
+    }
+    /// Whether nobody sits in `seat`: the hand is really one of fewer players ([`View::filled`]). An agent that
+    /// keeps count of the others must not take such a chair for a player it doesn't know.
+    pub fn is_empty_chair(&self, seat: usize) -> bool {
+        self.empty >> seat & 1 == 1
     }
     pub fn num_players(&self) -> usize {
         self.state.num_players()
@@ -416,6 +453,44 @@ impl Agent {
     /// A new player of this agent.
     pub fn player(&self) -> Box<dyn Player> {
         (self.make)()
+    }
+}
+
+/// `agent`, which only knows tables of `chairs`, at any table: with fewer players it is shown the hand with empty chairs ([`View::filled`]). At a table of
+/// `chairs` it is `agent`, move for move.
+pub fn filled(agent: Agent, chairs: usize) -> Agent {
+    let name = agent.name.clone();
+    Agent::new(name, move || Box::new(Filled { player: agent.player(), chairs }))
+}
+
+struct Filled {
+    player: Box<dyn Player>,
+    chairs: usize,
+}
+
+impl Player for Filled {
+    fn act(&mut self, view: &View<'_>) -> Action {
+        view.filled(self.chairs, |view| self.player.act(view))
+    }
+
+    fn begin_session(&mut self, session: u64) {
+        self.player.begin_session(session)
+    }
+
+    fn begin_hand(&mut self, view: &View<'_>) {
+        view.filled(self.chairs, |view| self.player.begin_hand(view))
+    }
+
+    fn end_hand(&mut self, view: &View<'_>) {
+        view.filled(self.chairs, |view| self.player.end_hand(view))
+    }
+
+    fn probabilities(&self) -> Option<&[(Action, f64)]> {
+        self.player.probabilities()
+    }
+
+    fn chances_at(&self, view: &View<'_>, out: &mut Vec<(Action, f64)>) -> bool {
+        view.filled(self.chairs, |view| self.player.chances_at(view, out))
     }
 }
 

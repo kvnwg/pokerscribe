@@ -69,6 +69,7 @@ pub mod nearer;
 pub mod depth;
 pub mod cards;
 pub mod cells;
+pub mod chairs;
 pub mod census;
 pub mod equity;
 pub mod floor;

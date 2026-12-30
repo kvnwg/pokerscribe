@@ -276,6 +276,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         seed: 1_318_966,
         hands: 50,
         stacks: arena::Stacks::Equal,
+        chairs: 6,
         pairs: 20,
         ways: Hands::WAYS.to_vec(),
         whole_from: 0.0,
@@ -329,6 +330,23 @@ fn at_other_stacks_the_forks_give_what_the_chips_give() {
         let same = of(PLAIN, Five::Weak(Kind::Formula)).row(0).unwrap().arms[0];
         assert!(same.decisions > 0);
         assert_eq!((same.chips, same.ways, same.forks), (0.0, [0.0; 3], 0));
+    }
+}
+
+/// The same count with five, four and three at the table.
+#[test]
+fn with_empty_chairs_the_forks_give_what_the_chips_give() {
+    for chairs in 3..=5 {
+        let of = |bot, five| Job { chairs, ..job(vec![arm(bot)], five, false) };
+        agrees(&of(OTHER, Five::Strong(Arc::new(PLAIN))), 400);
+        for kind in Kind::ALL {
+            let same = of(PLAIN, Five::Weak(kind)).row(0).unwrap().arms[0];
+            assert!(same.decisions > 0);
+            assert_eq!((same.chips, same.ways, same.forks), (0.0, [0.0; 3], 0));
+        }
+    }
+    for chairs in [0, 1, 7] {
+        assert!(Job { chairs, ..job(vec![arm(PLAIN)], Five::Weak(Kind::Formula), false) }.row(0).is_err());
     }
 }
 

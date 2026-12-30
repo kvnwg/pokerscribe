@@ -1,0 +1,7 @@
+real, counted: 240 strangers, 80 copies, weak ones [120, 120, 120, 120, 120]; hands 2 to 300
+today's line                       strangers 10.80%, beside weak ones  9.88%, copies 0.00% | weak 87.6% (folk 94, formula 94, amateur 94, learned 60, gut 95)
+rise=0.02                          strangers  5.37%, beside weak ones  5.64%, copies 0.00% | weak 84.5% (folk 93, formula 92, amateur 94, learned 48, gut 95)
+rise=0.03                          strangers  3.96%, beside weak ones  4.05%, copies 0.00% | weak 82.8% (folk 92, formula 92, amateur 93, learned 42, gut 95)
+rise=0.04                          strangers  2.91%, beside weak ones  2.90%, copies 0.00% | weak 81.0% (folk 92, formula 91, amateur 93, learned 35, gut 94)
+1:0.02 rise 0.0082                 strangers  5.19%, beside weak ones  5.90%, copies 0.00% | weak 84.7% (folk 93, formula 93, amateur 94, learned 49, gut 95)
+against strangers 0.97 times as often open as rise=0.02 (0.86 to 1.06), against weak ones +0.2 points: NOT PASSED
