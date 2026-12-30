@@ -1,8 +1,8 @@
 """Made-up exams with a known truth, of the real settings' size, read by the exam's own reader.
 
-    KIT=~/braver python3 docs/research/runs/exam/braver/check/verdicts.py [1 2 3 4 5 6 7]      (KIT: a checkout of the exam's branch)"""
+    KIT=~/braver python3 docs/research/runs/exam/braver/check/verdicts.py [1 2 3 4 5 6 7 8]      (KIT: a checkout of the exam's branch)"""
 from made import *
-c, WHICH = cfg(), sys.argv[1:] or list("1234567")
+c, WHICH = cfg(), sys.argv[1:] or list("12345678")
 
 
 if "1" in WHICH:
@@ -117,3 +117,27 @@ if "7" in WHICH:
                 if set(seen) != want or set(seen.values()) != {1}: bad.append(n)
                 h = [x for x, _ in work]; span.append((n, round(min(h), 1), round(max(h), 1)))
             print(f"* {'two candidates' if b else 'one'}, FETCH={fetch}: 6 to 30 machines, wrong at {bad or 'none'}; hours, shortest and longest at 16, 18, 20:", [x for x in span if x[0] in (16, 18, 20)])
+
+if "8" in WHICH:
+    print("== 8. A's page beside a B of any kind, against the page of an exam where A sits alone; and B's likewise")
+    c, one, W = cfg(**{"words B": raw["practice words B"]}), cfg(), {"weak": 12.}
+    solo = lambda words, true: B.read(cfg(words=words), rows(cfg(words=words), true, exact=True)).strip().splitlines()
+    alike = lambda page, letter, alone: [(x, y) for x, y in zip(page.strip().replace(f"# Candidate {letter}:", "# The exam of the braver council:", 1).splitlines(), alone) if x != y] + [()] * abs(len(page.strip().splitlines()) - len(alone))
+    for what, b in (("wins", W), ("level", {}), ("loses everywhere", {"weak": -20., "strong": -5., "alone": 9., "fcpa6": 40., "wide-t": 300.}), ("30 better", {"weak": 30., "strong": 5.})):
+        _, pa, pb = B.read(c, rows(c, W, exact=True, b=b)).split("\n---\n")
+        da, db = alike(pa, "A", solo(raw["practice words"], W)), alike(pb, "B", solo(raw["practice words B"], b))
+        print(f"* B {what}: lines that differ, A's page {len(da)}, B's page {len(db)}", [y[0][:60] + " ... " + y[0][-90:] for y in db if y][:2])
+    def broken(what, change):
+        g = rows(c, W, exact=True, b=W); change(g)
+        try: t = B.read(c, g); r = t[:75].replace("\n", " ") + " | " + "; ".join(l for l in t.splitlines() if l.startswith("- "))[:140]
+        except (Exception, SystemExit) as e: r = f"CRASHES: {type(e).__name__} {e}"
+        print(f"* {what}: {r}")
+    some = lambda part, how: lambda g: [how(r) for k, r in g[part][1].items() if k < 20]
+    broken("20 rows without B's arm, formula-1", some("formula-1", lambda r: r["arms"].pop(1)))
+    broken("20 rows without B's arm, alone-small-1", some("alone-small-1", lambda r: r["arms"].pop(1)))
+    broken("20 rows without B's arm, fcpa6", some("fcpa6", lambda r: r["arms"].pop(1)))
+    broken("20 rows with A and B in each other's place, formula-1", some("formula-1", lambda r: r["arms"].insert(0, r["arms"].pop(1))))
+    broken("B alone says something else than it plays", some("small-1", lambda r: r["arms"][1].__setitem__("odd", 1)))
+    broken("B alone came out different where a part is played again", some("again-formula-1", lambda r: r["arms"][1].__setitem__("chips", 1.)))
+    broken("a figure of B isn't a number", some("formula-1", lambda r: r["arms"][1]["ways"].__setitem__(1, float("nan"))))
+    broken("a figure of B isn't a number, at the attacker", some("fcpa6", lambda r: r["arms"][1].__setitem__("ways", [float("nan")] * 3)))

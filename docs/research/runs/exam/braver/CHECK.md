@@ -47,6 +47,7 @@ The same line would stand there after a refused or broken connection, and the sa
 - **A practice run has the exam's headline.** `PRACTICE=1` left in a shell: `ALL ITS ROWS ARE THERE`, and 3 to 6 hours are gone. `collect` says `NO ROWS YET`. The word PRACTICE in the headline would show it at once.
 - **A session that two machines played differently** stops the reading only if both had pushed it before `collect`. So collect once more after the last machine has stopped, and only then read.
 - **The rows don't say which cards they were played with or for how long.** Rows with 20 hands a session, and test 1's rows in test 2's place, pass as right. No machine can make such rows by itself; it would take a hand in the archives.
+- **A figure that isn't a number passes a limit.** With `NaN` in B's rows at fcpa6 both candidates pass, because every limit asks "is it too much?" and never "is it enough?". The engine has given no such figure in any try. One line in `measured` that refuses it is enough. (`verdicts.py 8`)
 - **`second`'s comment** says that the neighbour needs the same files. At some seams it doesn't (machine 1 and the bigger stranger). Those parts wait, which is harmless.
 
 ## The three questions
@@ -72,6 +73,12 @@ The same line would stand there after a refused or broken connection, and the sa
 | Two candidates: one wins and the other loses, either way round | Each by itself | Each by itself. A's page beside B is line for line the page of A alone |
 
 What today's best is worth over the bot without thinking, in `settings.json`, agrees with `../thinker/RESULTS_FIVE.md` figure by figure, signs included, and wide-T's over the fixed file with `../fourth/RESULTS.md`. The strong files' there is 2.87 ± 0.16 against +2.85 ± 0.13 on that page. The weak kinds' over the fixed file I couldn't find written anywhere, so they are **not checked**. By chance (`verdicts.py 6`): a bot that is level passes 0 times in 6,000, one that is truly at a limit 3 times in 100.
+
+**Two candidates (`verdicts.py 4 5 8`).**
+- **A's page is line for line the page of an exam where A sits alone,** whether B wins, is level, is 30 better or loses at every table and to both attackers. B's page is too, but for one line that is meant: the number of tries, which counts A. The one case where a page depends on the shared ruler is finding 3.
+- **One candidate's rows can't be missing by themselves.** Both sit in every row, and the settings in the rows say both words; `WORDS_B=` counts in a practice alone. A session that is missing is missing for both, and then neither gets a verdict.
+- **If B's rows are broken, A gets no verdict either.** B said something else than it played, or came out different where a part is played again: `No verdict` for both. That is the strict side. Rows made by hand without B's arm stop the reader with `IndexError`, which tells nobody what is wrong, but no figure comes out.
+- **If somebody had put the two arms in each other's place, nobody would see it:** a row doesn't name its arms. The program always writes them in one order.
 
 **2. Too early, twice, or in one's own favour?** Not too early: while a row that decides is missing, the page has no figure at all, for one candidate or two, and `errors` refuses counted rows. Not by order: the rows are sorted by number. Reading twice gives the same page. In one's own favour: findings 5 and 6 are the two ways left. A second candidate is a second try on the same cards, and the plan says so.
 
