@@ -13962,6 +13962,11 @@ than after the best older disguise, but B's price and shared credit let him pay 
 
 `docs/research/runs/exam/braver/second/CHECKS.md`, part 3, a program of its own on the same rows. **The same:** an evening brings the wild bluffer -2.9 bb/100 from B alone against 4.6 from today's bot, -0.8 against 24.9 from five of ours; no figure differs from the first reading by more than 0.2, and all 77 blocks lie there once. The soft spot, a longer mask before the strike at one of B alone: he would need 0.21 blinds a hand after 20 hands, 0.27 after 30 and 0.40 after 50, where 0.017 ± 0.027 was measured after about 10. The rows can't rule out 20 to 30 hands and give no sign of it.
 
+## 30 December 2026: what a cheat takes from the council that is told that it sits alone ($0, 14 packs from seven free machines)
+
+`docs/research/runs/council/alone/told_cheat/`. Real files, one of ours among four strong strangers (`small`, `second`, the outside bot), 132 sessions a cheat, 300 deals each after the first opening of the gate and again after 60 hands, read once. An evening, bb/100 more than from the plain file: the perfect cheat 3.9 (up to 7.3), the clever one with a file of his own 7.4 (up to 11.2), the wild one 0.9 (up to 4.4); from B untold, our best bot, 0.4, 0.8 and 0. **The clever one's 6.6 more (upper against upper 10.0) breaks the limit of 5: the told form fails.** Only the late strikes showed it (0.087 ± 0.021 a hand after 60 hands, 0.024 ± 0.021 after the first opening).
+Beside it: the steeper line (`rise=0.04`) doesn't keep a cheat out, he may strike in 97.0% of the hands (80 evenings); and a smaller purse hardly does (with no credit still 73%), while it costs us 3 to 6 bb/100 of 18.3 at the lab's mixed tables (240 sessions, `told_cheat/purse/`). No purse holds the limit. Nothing adopted.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

@@ -113,7 +113,7 @@ def main(at):
             (n, v), (n0, v0) = ends[way][1 - d], ends["best"][1 - d]
             word = "HOLDS" if m - m0 <= LIMIT and u - u0 <= LIMIT else "FAILS" if m - m0 > LIMIT else "THE ROWS CAN'T TELL"
             other = "if he paid for a mask" if d else "if his strikes were his mask"
-            print(f"{'RULE' if way == 'trim' else 'beside it'}: {WAYS[way]} less B untold, an evening: {m - m0:+.1f} by the middle, {u - u0:+.1f} upper against upper (limit {LIMIT:.0f}): {word}. {other} {n - n0:+.1f} and {v - v0:+.1f}. Less the council before it {m - m1:+.1f} and {u - u1:+.1f}")
+            print(f"{'RULE' if way == 'trim' else 'beside it'}: {WAYS[way]} less B untold, an evening: {m - m0:+.1f} by the middle, {u - u0:+.1f} upper against upper (limit {LIMIT:.0f}): {word if way == 'trim' else 'struck in the first round only, so it says nothing about safe'}. {other} {n - n0:+.1f} and {v - v0:+.1f}. Less the council before it (first round only) {m - m1:+.1f} and {u - u1:+.1f}")
             if way == "trim":
                 verdicts.append(word)
                 first.append(f"{name}: {m:.1f} (up to {u:.1f}); {other} {n:.1f} (up to {v:.1f})")

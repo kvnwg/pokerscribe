@@ -1,6 +1,37 @@
 # What a cheat takes from the council that is told that it sits alone
 
-**Status: the rules were written on 30 December 2026 by 10:46 UTC, before the first hand; the kit is ready since 10:58 UTC and waits for its machines.** $0, free machines, real files. It adopts nothing.
+**Status, 30 December 2026, 13:48 UTC: THE TOLD FORM FAILS. A clever cheat takes too much from it, and no purse saves it.** Real files, 132 sessions a cheat, both rounds whole, read once at 13:47 UTC. $0. Nothing is adopted; the owner decides how safe is safe enough.
+
+## The answer
+
+What an evening of 300 hands brings a cheat, bb/100 more than from our plain file, one of ours among four strong strangers. In brackets the upper figure (1.96 errors):
+
+| Cheat | **From the told form** | From B untold, our best bot | More | Rule: at most 5 |
+| --- | ---: | ---: | ---: | --- |
+| The perfect one, who has our file | **3.9 (7.3)** | 0.4 (0.8) | 3.5 (6.5) | the rows can't tell |
+| The clever one with a file of his own | **7.4 (11.2)** | 0.8 (1.2) | 6.6 (10.0) | **fails** |
+| The wild bluffer, his mask paid for | **0.9 (4.4)** | 0 (0) | 0.9 (4.4) | holds |
+
+The other reading of the mask: the perfect one 1.6 (5.1) and the clever one 6.1 (9.9) if they paid for one; the wild one 4.1 (7.6) if his strikes were his mask.
+All three had to hold, so the form fails. The figures are for `rise=0.02`; the line of 0.04 leaves a cheat the same share of the hands (97.0%, below), so they stand for `trim-rise-0.04-told` as its ceiling and very nearly as its own. No strike was dealt at 0.04.
+
+- **The second round found it.** After about 6 hands a strike of the clever cheat is worth 0.024 ± 0.021 blinds a hand, after 60 hands 0.087 ± 0.021: on the same cards 0.063 ± 0.018 more. The first round alone would have said 2.3 (6.3) for him. For the perfect cheat late and early strikes are worth the same (0.039 and 0.044).
+  A guess at the reason, not measured: the clever one judges by his own file when our gate is open, and early on he is often wrong.
+- **It hangs on who sits there.** The clever cheat's evening is 14.9 ± 3.1 beside `small`, 8.9 ± 2.9 beside `second`, and -1.6 ± 3.9 beside the outside bot. The perfect one's: 7.5 ± 2.8, 5.8 ± 2.8 and -1.7 ± 3.5.
+- **How sure is the "fails"?** The middle, 6.6 more, is less than one error (1.9) above the limit. So a true value under 5 isn't ruled out; but for a yes the upper figure would have to come down from 10.0 to 5, and more sessions alone would hardly do that.
+- **No purse holds** ([`purse/`](purse/README.md)). The clever cheat's strike is worth 0.076, at most 0.115. The ladder ends at 0.114, with no credit at all and `debts=on`: that step gives 3.3 more by the middle and 5.0 by the upper figure, a miss by a hair, and costs us 7.3 ± 1.3 of the 18.3 bb/100 that the council wins at mixed tables. By the letter of the rule, the credit alone, none holds either: 7.2 more by the upper figure with no credit at all.
+- **What it means beside the gain:** at the real mixed tables the told form won 11.8 ± 0.8 more than B untold ([`SITS_ALONE.md`](../SITS_ALONE.md), part 7), without a cheat there. This cheat has a strong file of his own, knows the strangers' files and our notes exactly, and plays the best answer in every hand.
+- **The attacker:** `trap-all` is the best at the plain file here too, 0.39 ± 0.10 a hand ahead of `trap6`.
+
+**What this can't say:**
+- The form with the third answer and the council before B were struck in the first round only. So their figures (2.2 (6.2) and 4.4 (6.8) for the clever cheat) may be too low, and don't show that either is safe.
+- The mask: with his own file among the carried ones, the clever cheat got no more out of the third answer (+0.002 ± 0.002 a hand, first round only). A carried file as a mask is no hole there.
+- Our file has no mend for very big raises here and doesn't think its hands through.
+- Beside weak players the check found nothing: in 14 sessions the third answer never opened the gate earlier.
+
+The rows: `rows/`, the reading [`reading.txt`](reading.txt). After the reading two labels of the reader were changed, because they said "holds" of a form that was struck early only; every number is the same.
+
+# The rules, as they were written before the reading
 
 The form that goes on to the exam is `trim-third-rise-0.02-told`: the careful form B, the third answer (it carries the files of other strong players and asks whether somebody is one of them), and the word that it sits alone.
 The word gives up a shield. Untold, the council suspects copies of itself among strong players and saves its money there. Told, it doesn't, so somebody who fakes weakness gets nearly every hand.

@@ -1,5 +1,7 @@
 # The fallback: a told council with a smaller purse
 
+**Looked up on 30 December 2026, 13:47 UTC: NO PURSE HOLDS.** The clever cheat's strike is worth 0.076 blinds a hand, at most 0.115 ([`../README.md`](../README.md)); the ladder below ends at 0.114. Its last step (no credit, `debts=on`) misses the limit by a hair. For the perfect cheat alone (0.040, at most 0.076) a credit of 10 with `debts=on` would do.
+
 **Status, 30 December 2026, 13:40 UTC: written, both sides, before any row of [`../`](../README.md) was read.** A smaller purse helps only if a strike is worth between 0.06 and 0.08 blinds a hand to the cheat (upper figure), and it costs us 3 to 6 of the 18 bb/100 that the told council wins at mixed tables. If the account also remembers bad luck (`debts=on`), it reaches to 0.114, for 7. Above that no purse holds him. $0, in one container. The rule was written at 12:39 UTC. It adopts nothing.
 
 If the told form `trim-rise-0.04-told` gives a cheat too much, what could hold him? Not the line: it is open to him in 97% of the hands. The manager's idea is the purse: `credit=` is what the council trusts a player with before he has given anything, 60 blinds today, and every open hand costs 0.19.

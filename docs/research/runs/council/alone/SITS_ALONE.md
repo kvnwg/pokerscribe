@@ -1,5 +1,7 @@
 # Told that it sits alone: what the council wins when it knows that nobody else at the table is one of ours
 
+**13:48 UTC: among strong strangers a clever cheat takes too much from the told form: 7.4 bb/100 an evening, up to 11.2, where our best bot (B untold) gives him 0.8. The limit was 5 more. A smaller purse doesn't save it ([`told_cheat/`](told_cheat/README.md)).**
+
 **Status, 30 December 2026, 10:22 UTC: `trim-third-rise-0.02-told` holds at the real file's mixed tables too, and wins there clearly.** Real files, 1,056 sessions of 300 hands at the mixed tables and 1,360 at the strong ones, read once each, bb/100. The three answers:
 
 1. **Does it hold and win there? Yes.** With two and three weak ones of five together **+10.88 ± 0.84 over today's best bot** (its council on the same file; nobody thinks the hand through here, see below) and **+11.81 ± 0.83 over B untold**. Over today's bot told as well it is +9.00 ± 0.86. With the more careful error, by evening, they are ± 0.98, ± 0.94 and ± 1.01.
