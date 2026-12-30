@@ -60,3 +60,10 @@
 2026-12-30T12:03:48Z files here: five patch second small big out; cards: k200 k10 k200-second buckets-200
 2026-12-30T12:04:00Z plays counted-formula.schoolA+schoolB+schoolD+schoolE+schoolF.csv
 2026-12-30T12:06:21Z counted-formula.schoolA+schoolB+schoolD+schoolE+schoolF.csv is there
+2026-12-30T12:06:33Z waits for 30 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:07:08Z waits for 20 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:07:41Z waits for 15 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:08:15Z waits for 10 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:08:50Z waits for 5 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:10:32Z the evenings are whole
+2026-12-30T12:10:32Z it is over
