@@ -95,6 +95,26 @@ In bb/100, 6,000 hands a cell now. As before that is far too few for a fair figu
 
 It opens as often as at a small table of its own: in 211, 231 and 220 of 240 hands with two, three and four others.
 
+## The doll and the shelf of books (asked on 30 December, 05:42 UTC)
+
+**The question.** `claude/stack-sizes-1` builds a shelf: a book for each depth of the stacks, one set of notes over all of them (`../stack_sizes/README.md`, "One set of notes, many books"). What does a hand with five players and 50 blinds do when both are in?
+
+**The answer (09:12 UTC): the two fit, and it doesn't matter which comes first.** The hand is laid out for six and goes to the book for 50. I joined that branch (bd80d4e65) with this one in a folder of its own: nothing clashed.
+
+| Test | What it shows | Where |
+| --- | --- | --- |
+| `five_players_with_50_blinds_get_a_sixth_chair_and_the_book_for_50` | Two small books, for 50 and for 100. First the doll and then the book, or first the book and then the doll: the same chances in 5,612 decisions with three to six players, everybody 50, everybody 100, or each one of the two. They are those of the right book in the hand laid out by hand, and that book knows the hand | `search/tests/chairs_and_shelf.rs`, on this branch. It runs with main's code as it is and with the shelf in |
+| `two_players_are_left_alone` | With two players no doll comes, in either order | the same |
+| Their `a_shelf_by_its_name`, with five players at 50 blinds put beside those at 100 | The whole bot by its name, notes and thinking on, says on the shelf what it says on the plain file for that depth | run once in that folder; their test itself asks five players only at 100 |
+
+**What had to be decided:**
+
+1. **The doll sits on the outside, the shelf below everything.** Either order gives the same moves, but only this one shows the council, its notes, the guesses and the thinking one and the same hand. Their branch does it so already.
+2. **A doll's chips never choose the book.** It gets as many as the richest player, but it has folded before anybody is asked, and the depth is reckoned from those still in.
+3. **How many chairs?** As many as the smallest table on the shelf that seats everybody (their `Sizes`). With books for six alone that is six, as before.
+4. **Two players get no doll.** The hand goes to the shelf's book for two, which `claude/trainer-average-1` trains. Without such a book it goes to one for six, which is lost there: check or call, as today.
+5. **The shelf's rule "first the number of players, then the depth" is right for two and would be wrong for three to five.** Today it does no harm, because nobody plans books for three to five. But a book for five players at 100 blinds, put on the shelf alone, would also get the five-player hands with 50 blinds. By the counts here the dolls cost about half a big blind in a hundred hands (three players); by theirs the wrong depth costs 4.8 among strangers at 50 blinds, 3.6 with the thinking on. **So no book for three to five goes on the shelf unless there is one for every depth, or the rule is turned round for them first.** I changed nothing there.
+
 ## What it still loses (step 3)
 
 Every figure is bb/100 with one standard error, read once, when its count was complete (`results/counts-3.txt`).
