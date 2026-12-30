@@ -307,7 +307,7 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
                 abstract_game::TableMenus::by_name(menu).ok_or_else(|| format!("menu={menu}: no such menu"))?
             }
         };
-        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near);
+        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near).staying_on_the_river(named.near_river);
         let crowd = named.many.map(|rounds| {
             let file = base.table.as_ref().or(base.patched.as_ref().map(|x| &x.1)).ok_or("many= thinks on one of our own files, blueprint:FILE")?;
             let near = named.near.expect("the name was checked");
@@ -744,7 +744,7 @@ pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Bot
 /// [`both_named`] with a searcher that `open` gives, and the ante it was trained with: so several bots may think with one and the same searcher, which
 /// remembers the spots it has solved.
 pub fn both_on(name: &str, ante: Chips, open: impl Fn(&str) -> Result<(Shared, Chips), String>) -> Option<Result<Arc<crate::both::Both>, String>> {
-    both_over(name, ante, open, |searcher| over_reader(searcher).ok_or("both:hands= needs a searcher by an over: name")?)
+    both_over(name, ante, open, |searcher| over_reader(searcher).ok_or("both:hands= and gear= need a searcher by an over: name")?)
 }
 
 /// [`both_on`], with `over` for the searcher of a bot whose council tells it what the others hold (`hands=`).
@@ -758,10 +758,16 @@ pub fn both_over(
     let made = || {
         let (words, council, searcher) = crate::both::split(rest)?;
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
-        if let Some(how) = words.hands {
+        if words.hands.is_some() || words.gear.is_some() {
             let (over, trained) = over(searcher)?;
             check_ante(name, trained, ante)?;
-            return Ok(Arc::new(crate::both::Both::telling(council, over, how)?));
+            let high = |gear: crate::gears::Gear<'_>| Ok::<_, String>(crate::gears::Gears { high: Arc::new(over.in_another_gear(searcher, gear.words)?), sign: gear.sign });
+            let gears = words.gear.map(high).transpose()?;
+            let both = match words.hands {
+                Some(how) => crate::both::Both::telling(council, over, how)?,
+                None => crate::both::Both::new(council, over)?,
+            };
+            return Ok(Arc::new(both.with_gears(gears)?));
         }
         let (searcher, trained) = open(searcher)?;
         check_ante(name, trained, ante)?;
@@ -778,7 +784,7 @@ pub fn both_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
 /// What a name `ask:WORDS:NAME` asks for ([`crate::ask`]): how it asks, and the bot underneath, NAME. `None` for any other name.
 pub fn ask_named(name: &str, ante: Chips) -> Option<Result<(crate::ask::Words, crate::ask::Under), String>> {
     let on = |searcher: &str| strategy_as_it_is(searcher).map(|x| (x.strategy, x.ante));
-    ask_over(name, ante, on, |searcher| over_reader(searcher).ok_or("both:hands= needs a searcher by an over: name")?)
+    ask_over(name, ante, on, |searcher| over_reader(searcher).ok_or("both:hands= and gear= need a searcher by an over: name")?)
 }
 
 /// [`ask_named`] with a file or a searcher that `open` gives, and `over` as for [`both_over`].

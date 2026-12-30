@@ -516,13 +516,16 @@ fn our_searcher_with_a_crowd() {
     let bot = |more: &str| {
         let named = Named::parse(&format!("{how}{more}@x")).unwrap();
         let over = Over::new(Arc::clone(&file), Arc::new(file.game().menus().clone()), named.settings, Limit::default(), true).unwrap();
-        let over = over.guessing(named.guess).unwrap().staying(named.near).read_by(file.clone()).looking_on(file.clone());
+        let over = over.guessing(named.guess).unwrap().staying(named.near).staying_on_the_river(named.near_river).read_by(file.clone()).looking_on(file.clone());
         match named.many {
             Some(n) => over.with_a_crowd(Arc::new(Yardstick::new(Arc::clone(&file), Settings::crowd(n, 0.05, false)))),
             None => over,
         }
     };
     let (today, new, alone) = (bot(""), bot("&many=6/6"), Yardstick::new(Arc::clone(&file), Settings::parse("two=off&before=0&many=6/6/0&known=0.05").unwrap()));
+    // In another gear it is the searcher that the new words name, and where three or more are in the same one plays.
+    let high = new.in_another_gear(&format!("over:{how}&many=6/6@x"), "blind=0.1&anchor=4&floor=0.0001").unwrap();
+    let named = bot("").other(&Named::parse(&format!("{}&anchor=4&floor=0.0001@x", how.replace("blind=0.2", "blind=0.1"))).unwrap()).unwrap();
     let config = Config::new(&[2_000; PLAYERS], 50, 100, 0, 0).unwrap();
     let mut rng = Rng::new(79);
     // Decisions with three and more, in pots of two all along, and in those where the third left on the flop; there: hands whose chance is another one.
@@ -543,6 +546,11 @@ fn our_searcher_with_a_crowd() {
                 p
             };
             let p = ask(&new);
+            if deal < 40 && (began > 2 || state.street() == Street::Preflop) {
+                assert_eq!(p, ask(&high));
+            } else if deal < 40 && most <= 2 {
+                assert_eq!(ask(&high), ask(&named));
+            }
             assert!((p.total() - 1.0).abs() < 1e-6);
             for &(a, x) in p.as_slice() {
                 let mut one = [0.0];
