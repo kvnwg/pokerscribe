@@ -2,7 +2,7 @@
 # The lab files of README.md, one after the other: one recipe, only the number of players differs. $0, 4 cores and 15 GB. A file that is there is kept, so the same command goes on after a stop.
 #   L=folder BIN=folder of abstraction-build and examples/hands_lab bash train.sh [NAME...]
 # The recipe is that of ../../stack_sizes/programs/train.sh at 100 blinds, with `players` as the only difference.
-# Ours: o6 (our bot today), o6b (another seed), o5, o4, o3 on card groups k30. e5, e3: with ROUNDS set, only as much practice as o6 had with that many players. Strangers: s5, s4, s3 on card groups of their own, k30s. o2, s2: two players.
+# Ours: o6 (our bot today), o5, o4, o3 on card groups k30; o6b, o3b: the same with another seed. e5, e3: with ROUNDS set, only as much practice as o6 had with that many players. Strangers: s5, s4, s3 on card groups of their own, k30s. o2, s2: two players.
 set -uo pipefail
 L=${L:?}; BIN=${BIN:?}; T=${T:-4}; ROUNDS=${ROUNDS:-20000000}; mkdir -p "$L"; cd "$L"
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a steps.txt; }
@@ -18,6 +18,7 @@ for name in ${*:-o6 s5 o5 s3 o3 o6b s4 o4}; do case $name in
   o5)  train o5  5 k30  1320882 1;;
   o3)  train o3  3 k30  1320883 1;;
   o6b) train o6b 6 k30  1320884 1;;
+  o3b) train o3b 3 k30  1320894 1;;
   s5)  train s5  5 k30s 1320885 1320893;;
   s3)  train s3  3 k30s 1320886 1320893;;
   o4)  train o4  4 k30  1320887 1;;
