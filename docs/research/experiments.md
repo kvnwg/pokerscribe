@@ -13817,6 +13817,28 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **At 200 blinds** without the thinking: 5.72 ± 0.91 behind among strangers, 4.85 ± 0.95 ahead at weak tables. With the thinking it is still being counted.
 - **A fault, mended:** with 200 blinds a raise to 60 is an all-in for our file. When it was called, the file thought that the hand was over and answered "check or call" for every hand, and `known=0.01` took that for the only moves that aren't rare. So the bot called any bet with any hand. Now a file that can't follow the hand forbids the thinking nothing, as soon as anybody sat down with other stacks than it was trained at. Regression test: `where_the_file_is_lost_the_searchers_own_moves_stay`.
 - **At exactly 100 blinds not one move changes** (3,000 hands by both builds), so our best bot and the running exam are untouched. The same fault exists there after a fourth raise to 60 that is called. `unless=lost` mends it, is off, and waits for the next version.
+## 30 December 2026: told that nobody else at the table is one of ours, the new councils win about 10 more at tables with two weak players ($0, lab file)
+
+**Pages:** `docs/research/runs/council/alone/SITS_ALONE.md` and `docs/research/runs/council/mixed/ROOF.md`. Seeds 1,320,565 to 576, 200 evenings of 300 hands (40 a kind of weak player), two weak of five beside three strong strangers, priced by play-outs, each part read once by rules written before.
+
+- **What holds the councils down there is the price, not the gate.** The new trust rule charges for every other player who may be one of ours, by the square of their number. Three strangers whom the notes don't know yet make a hand 16 times as dear. A council that asks nothing of a strong player still in the hand would win little more (A +1.34 ± 1.36, B +0.68 ± 1.07; the bar was 5). One that pays nothing would win +12.5 ± 2.2 more, and +10.4 ± 2.0 of it lies in hands with only weak ones left.
+- **So we tell it.** `shared=off` is an old word: count yourself only. The gate stays. Nobody at the table can fake it, because whoever seats the bot says it. It must never be said where a second bot of ours sits.
+- **A told +10.48 ± 2.06 bb/100 over today's bot, B told +9.85 ± 2.04;** told less untold +10.0 ± 1.8 and +9.7 ± 1.8; today's bot told only +2.64 ± 0.67. A and B are level there. `amateur` is the weak spot (B less today's told -7.1 ± 3.5).
+- Still to come before the real file: three weak ones of five, and strong tables, where the price was a shield too.
+
+## 30 December 2026: what a cheat takes, three more answers and a corrected figure ($0)
+
+- **He can't pick his cards** (`docs/research/runs/council/alone/PICKS.md`, lab file). On paper somebody who opens the gate only when he holds something took 8.4 bb/100 from B with two of ours. Played live with a cheat who steers our notes by hand: +2.0 with two of ours, 0.0 with five; +3.6 and +3.7 from today's. He pays for bad cards as often as for good ones.
+- **A cheat with a file of his own** (`docs/research/runs/council/bold/real_cheat/README.md`, lab files): in all he takes 0.79 ± 0.04 of what the perfect one takes at a braver form without the later locks, and 0.38 ± 0.08 at today's council. **Because of the council he takes no less**, so "more than from the plain file" for somebody with our file is no upper bound for others. But acting weak costs him three times as much: a booked blind 1.17 ± 0.14, the perfect cheat 0.40 ± 0.11. A kit for the real files is ready.
+- **All strikes on the real file are in, and one figure was wrong** (`docs/research/runs/council/alone/safer/README.md`). From one of ours alone a perfect cheat takes on paper 3.4 bb/100 (upper end 6.2) at today's bot, not 9.3: that came from 8 evenings a kind, and now there are 32. A gives him 17.3 (22.8), B 1.7 (6.5). With five of ours 13.5, 1.9 and 0.9; with two 7.8, 6.6 and 3.2.
+- The lab file is a fair stand-in about the calls after all (-11.5 ± 2.2 on the real run's own cards and kinds, the real file -12.7 ± 1.5; `docs/research/runs/council/worth_price/ALONE.md`).
+
+## 30 December 2026: an empty chair: with fewer than six players our best bot calls every bet with every hand ($0)
+
+`docs/research/runs/empty_chair/README.md`. Asked with 100 blinds each: the file, its mend, the thinking, the council and all of it together. With six players all of them play as they should. **With five, four, three and two every one of them checks or calls with everything, without an error message:** the file follows a hand only if as many players sit there as it practised with, and a lost file checks or calls. 6,000 hands among weak players: -331, -264, -160 and -57 bb/100 for the file, where six players give +13. No exam and no test of ours ever left a chair empty, so nobody saw it. The play table always seats six. The mend that is being built lays a folding player on the empty chair, so that the hand looks like one of six.
+
+**The same night, other stack sizes:** two trainings of one recipe differ by 0.10 ± 0.47 bb/100 among strangers and 0.43 ± 0.51 at the weak tables, so the hole at 50 and 200 blinds isn't luck. Letting the thinking make the file's rare moves too is no mend at 50 blinds among strangers (-0.04 ± 0.68).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
