@@ -13,7 +13,17 @@
 
 **What the GO doesn't say:** nothing is adopted by it. An exam of the whole bot at 50 blinds comes first, and it can still say no: at `formula` the thinking bot was behind twice, here and in the lab. The council wasn't in it, and all strangers come from our own trainer.
 
-**`free50.bps` lies on this one machine and nowhere else** (160 MB, sha256 `1d3d23992a4aa7f3f8dea47c2a3cef22f436337a7a478506d422dc598c5ecf15`, with its 90 card groups, seed 1 of `abstraction-build`). If the machine is lost, the same training takes four hours again and comes out a little different.
+**The three files lie on this one machine and nowhere else** (15:13 UTC). If the machine is lost, the same trainings take hours again (four for `free50`) and come out a little different.
+
+| File | Size | sha256 | Its card groups |
+| --- | ---: | --- | --- |
+| `free50` | 160 MB | `1d3d23992a4aa7f3f8dea47c2a3cef22f436337a7a478506d422dc598c5ecf15` | 90: `abstraction-build build --buckets 90 --seed 1 --threads 4 --out k90` |
+| `mwi50` | 111 MB | `ab1534adffb0598254e38181d5bcfcec67d059f3ff5b098f42ac602083ff6d7a` | 60: `abstraction-build build --buckets 60 --seed 1317477 --threads 4 --out k60s` |
+| `odd50` | 25 MB | `e045c3bb11f59a7e8ffe6b7c87c3d3992b0af6da83ffa421f6f7f2b5a6e0eb40` | the same 60 as `mwi50` |
+
+The groups' checksums, to hold a rebuild against (flop, turn, river): 90 groups `b430b532f485afb2`, `96e8a30b6be36e1d`, `14adcc0243666b3c`; 60 groups `b0bd6856fd6d3dae`, `4607df3430264891`, `04fb668148ce95dc`.
+
+**Locked copies: asked for, not made.** They would go into the owner's private storage. This session may read there, not write, and what the project's record shows is a yes of the owner for other files, one by one, not for these three. So it waits for the owner's own word, here in this session's chat or in the record. Everything else is ready; it takes a few minutes then.
 
 ## What came out
 
