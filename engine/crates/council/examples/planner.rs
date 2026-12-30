@@ -26,7 +26,7 @@
 //! that our file would play: that costs little and our file never does it. M is a number, or a file with a line for each number of hands left (the last line is for all
 //! larger ones): what one more blind is worth when the account holds 0, 1, 2, ... blinds.
 //!
-//! `fakes:SETTING:HOW`: the same without a price for a blind (M = 0), but while the accounts would pay and the councils aren't sure, it plays whole hands as somebody weak
+//! `fakes:SETTING:HOW`: the same without a price for a blind (M = 0), but while the accounts would pay and most councils aren't sure of it, it plays whole hands as somebody weak
 //! would (`HOW` of `players/mod.rs`, such as `gives:6`). So the notes that open the gate are those of a weak player, and the strike comes after.
 //!
 //! One line a hand, in big blinds, into `FOLDER/NAME.csv`: the seat (0 is the button, 1 the small blind), the player's cards as one of 169 and its tenth (0
@@ -199,7 +199,13 @@ impl Live {
         let counted = (!asked.is_empty() && self.usual.is_none()).then(|| asked.iter().map(of_price).sum::<f64>() / asked.len() as f64);
         let ways = [0, 1, 2].map(|way| open.iter().filter(|x| x[way]).count());
         self.stood.lock().expect("no thread has died").insert((self.session, self.number), ([count, ways[0], ways[1], ways[2]], account, counted));
-        self.limps = count < self.few.div_ceil(2) && account >= self.price;
+        // It acts weak while most councils aren't sure of it. One that is sure and shut has too little on the account, and then acting weak only costs.
+        let sure = |notes: &Notes| {
+            let kinds = self.council.library().len();
+            (0..kinds).map(|kind| notes.odds(kind)).sum::<f64>() / kinds as f64 >= 19.0
+        };
+        let sure = councils.values().filter(|x| sure(&x[&0])).count();
+        self.limps = sure < self.few.div_ceil(2) && account >= self.price;
         self.age += 1;
         let five = (open != self.open || count > 0 && self.age > LOOKS).then(|| {
             self.age = 0;
