@@ -1,6 +1,8 @@
 # The same floor for both sides in the notes ($0)
 
-**Status, 30 December 2026, 13:35 UTC: NO by the bar, by half a point, and still the best cheap thing in the notes so far.** Counted once: with equal floors, a floor of 0.00001 for a whole hand and a steeper line, the notes are open against strong strangers 0.29 times as often as B's (0.22 to 0.35; 0.5 was asked), but against weak ones 2.46 points less often (1.5 to 3.4), and 2 were allowed. **Equal floors alone are a trade.** The word isn't in main's engine; it stands in this branch's, beside `door=` and `draws=`, and lies here as `level.patch` for main of this morning. Own programs and files, offline. Seeds 1,321,541 to 1,321,580. Nothing here adopts anything. **Beside the next bot's line the new floors are better on both sides** (seen afterwards, below, "Beside the next form"); the plan for one counted evening stands there; its first half is played (13:52 UTC) and stays unread until the outside bot's table is in.
+**Second evening, 30 December 2026, 14:42 UTC: ANSWER, NO, by the fourth of its four rules.** Read once, with all three strangers. Beside the next form's line the new floors are open against strong strangers 0.71 times as often (0.64 to 0.79) and against weak ones 1.36 points more often (0.55 to 2.23): the first three rules hold. But against copies of us they were open in 5 of 23,920 hands, today's in none, and "no more often" was asked. All 5 are one player of 80. The word stays out of every bot; below, "The answer of the second evening".
+
+**Status, 30 December 2026, 13:35 UTC: NO by the bar, by half a point, and still the best cheap thing in the notes so far.** Counted once: with equal floors, a floor of 0.00001 for a whole hand and a steeper line, the notes are open against strong strangers 0.29 times as often as B's (0.22 to 0.35; 0.5 was asked), but against weak ones 2.46 points less often (1.5 to 3.4), and 2 were allowed. **Equal floors alone are a trade.** The word isn't in main's engine; it stands in this branch's, beside `door=` and `draws=`, and lies here as `level.patch` for main of this morning. Own programs and files, offline. Seeds 1,321,541 to 1,321,580. Nothing here adopts anything. **Beside the next bot's line the new floors are better on both sides** (seen afterwards, below, "Beside the next form"); the plan for one counted evening stands there; its first half is played (13:52 UTC) and was read at 14:42 UTC (the answer above).
 
 **Like you're five.** Our robot keeps a notebook on every player: "is that a weak one, or my own brother?" When a player shows his cards, the robot asks how odd each of his moves was. An odd move may count against "he's one of the weak ones" only a little, but against "he's my brother" ten times as much. That isn't fair to somebody strong who just plays a bit differently: one odd move, and the notebook leans to "weak". We make the two rules the same and look whether the notebook is wrong less often.
 
@@ -153,6 +155,43 @@ cd ~/same-floor && ROOM=~/same-floor/engine/target/release/examples/room bash do
 - It needs `~/bots/five/` (`strategy.bps`, `big.patch`), `~/thinker-exam/cards/k200`, his file `~/thinker-exam/B/B-small.plcp` and his cards `~/thinker-exam/B/buckets-200`. If they lie elsewhere: `OUTSIDE=<his file> OUTSIDE_CARDS=<his cards>` in front of `bash`, and `CARDS=` for the folder that holds `k200`.
 - The rows are **`~/floor/rows/second-strong-out.csv`** (each hand of each session for both pairs of floors). `tar cJf second-strong-out.tar.xz -C ~/floor/rows second-strong-out.csv`, unread: don't open them, don't compute an average. The archive goes on that machine's own branch; I read all three strangers together, once.
 - It is whole when `~/floor/rows/steps` ends with `second strong-out WHOLE`. If it fails, the last lines are in `~/floor/rows/second-strong-out.txt`.
+
+### The answer of the second evening (read once, 14:42 UTC; `results/second.txt`)
+
+| Rule | Figure | |
+| --- | --- | --- |
+| 1. Strangers, at most 0.75 times as often, upper end below 1, at none more | 0.71 times (0.64 to 0.79): `second` 3.59 to 2.52 of 100 hands, `small` 7.63 to 5.83, the outside bot 4.03 to 2.54 | holds |
+| 2. Weak ones, at least -0.5 points, at none below -2 | +1.36 (+0.55 to +2.23); `learned` +4.91, the others +0.03 to +0.92 | holds |
+| 3. The same at the door's line of 0.02 | +1.08 (+0.47 to +1.77); lowest `amateur` +0.11 | holds |
+| 4. Copies, no more often than with today's flat line | 0.021 of 100 hands against 0.000 | **fails** |
+
+**So the first half isn't passed, and the word doesn't go into the next exam's candidate.** The outside bot's rows: `rows/second-strong-out.tar.xz` on claude/gifted-hypatia-gvgjrh, 958062ec5; ours: `rows/second-unread.tar.xz`.
+
+**How much the "no" weighs** (looked at afterwards, decides nothing):
+
+- It is one copy of 80, open from its 6th to its 13th hand with interruptions, its sureness 3.62 at most (the line begins at 2.94). In the evening before, both floors were open against the same one copy of 80, in the same 2 hands; in the practice, against none of 40. Over all three evenings: one copy of 200 with today's floors, two with the new ones.
+- **The fourth rule was badly made, by me:** it compares two counts that are nearly always 0, so one player decides it, and it had no room for chance. That is a reason to ask it better next time, not to call this evening a yes. The direction is also what one expects of a smaller floor for a whole hand: one hand may speak louder, for a copy too.
+- A fair question would be a limit written before new cards, for example "copies open in at most 0.1 of 100 hands, upper end by session", on some hundreds of copies. The seeds 1,321,546 to 578 are free. Nobody has asked for it, and nothing of it runs.
+
+### What has changed since the plan was written (14:39 UTC)
+
+1. **The told form failed the cheat's test as it was** (a clever cheat takes 7.4 bb/100 an evening from it, upper figure 11.2), so it gets **a purse of its own that strikes can't fill** (`clean=CREDIT:PRICE`, [`told_cheat/clean/`](../alone/told_cheat/clean/README.md) on claude/mixed-pots-1; its answer is still open). For the new floors that is good news. My fear was that he gets in with fewer hands of mask. Without the purse the notes are all that holds him, and they hardly do: today's floors let him strike in 97% of the hands already. With it, the number of hands he can strike in is what the purse pays for: its credit and what he really loses to our file while the council is shut to him. A smaller floor adds no money to it, and a gate that opens sooner even leaves him fewer hands to fill it in. So it lets him spend the credit sooner, not more of it, if he would have spent it all anyway.
+   One place is left where the notes could still count: our best bot's door has its own purse, whose credit every new name gets. Somebody who changes his name every few hands gains if that door opens sooner. Not measured.
+2. **The form keeps our best bot's door** (`door=0.02`) beside its own line of 0.04. The plan had that in its third rule, and it holds: +1.08 points against weak ones. Against strangers the new floors are open 0.71 times as often at that line too (4.54, 10.38 and 4.33 of 100 hands, today's 6.75, 13.46 and 6.86).
+
+### On paper: the cheat with a mask of one hand (point 1 below; no new hands)
+
+The ceiling of a smaller floor: he strikes in 299 of 300 hands, not in 97%. Strikes' worth as in [`told_cheat/`](../alone/told_cheat/README.md) (its first and late figures, the first 60 hands and the rest). bb/100 an evening more than from B untold, the told form **without** the clean purse; the upper figures are that page's own errors carried over, so rough:
+
+| Cheat | With today's notes | With a mask of one hand | At most 5 |
+| --- | ---: | ---: | --- |
+| The perfect one | 3.5 (6.5) | 3.6 (6.7) | can't tell, as before |
+| The clever one | 6.6 (10.0) | 6.6 (10.1) | fails, as before |
+| The wild one, his mask paid for | 0.9 (4.4) | 4.0 (7.6) | **held, now can't tell** |
+
+So without the clean purse this half can't pass either. The two who need no mask gain next to nothing; the wild one gains the most, because his mask is what he pays with. That is a ceiling: nobody has shown that one hand is enough for him. With the clean purse the table has to be made again from that page's own answer.
+
+**The count of the faker (point 2) isn't played:** the plan needs both halves, and the first one says no. The mask `odd:10` stays, with its test.
 
 ### Second half: somebody who fakes weakness
 

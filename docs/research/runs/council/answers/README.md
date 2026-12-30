@@ -1,6 +1,6 @@
 # A learner for the answers: how will this player answer our bet? ($0)
 
-**Status, 30 December 2026, 13:25 UTC: step 1 is read and passes: the council's models with the learner's half are +0.078 ± 0.002 bits an answer ahead of the same models alone (0.03 asked), and +0.023 ± 0.003 at the folk. Step 2, which asks whether it wins, is being prepared.** Nothing here adopts anything.
+**Status, 30 December 2026, 14:14 UTC: step 1 is read and passes: the council's models with the learner's half are +0.078 ± 0.002 bits an answer ahead of the same models alone (0.03 asked), and +0.023 ± 0.003 at the folk. Step 2, which asks whether it wins, is being played since 14:14 UTC (about 3 hours for the five kinds, then 1.5 for the tables with strangers); nothing of it has been read.** Nothing here adopts anything.
 
 **Like you're five.** Our robot dares other kids: "I bet you five sweets." What will they do: give up, stay in, or dare back? Our robot's four picture books guess this badly. So we build a little helper who does only this. She has watched hundreds of made-up kids of many sorts, so she starts with a good first guess. Then she watches the five kids at the table: first what they all do alike, then what is special about each.
 

@@ -1,6 +1,6 @@
 # The upper line: a told council that shuts to whoever is too unlike us
 
-**Status, 30 December 2026, 14:58 UTC: the word is built and tested, no hand of this page has been counted.** $0. Nothing is adopted here; the owner decides.
+**Status, 30 December 2026, 15:03 UTC: the word is built (commit fe4ecbf3b) and tested; our side is being played since 14:58, 0 of 20 tables read.** $0. Nothing is adopted here; the owner decides.
 
 The told form of our council plays harder at mixed tables, because it is told that no other of ours sits there. A cheat who knows it takes too much from it ([`../README.md`](../README.md)), and no purse stops him ([`../clean/`](../clean/README.md)): a purse can't tell him from a weak player.
 **The notes can.** Real weak players play a little unlike our file; somebody who strikes plays wildly unlike it. After 100 hands the notes grow surer of `trap-all` by 0.8 to 1.1 a hand, and of real weak players by 0.1 to 0.5 (the middle half; the wildest twentieth up to 0.9). That was found on 84 of the 240 mixed sessions, after the fact.
@@ -30,3 +30,19 @@ Of several that hold: the one that keeps the most.
 The lines were found on 84 of these sessions, so the figure of the other 156 stands beside it. Eight tables of B untold were played before; the new rows have to be the same.
 
 **Who is over the lines:** for each of the five kinds, at the mixed tables and at tables of five weak ones (16 sessions a kind, cards 1,320,596, B untold): the share of their hands in which they are over each line when the hand starts, and of the people the share who are over it at the end. If one kind is shut out more than twice as often as the other four on average, the answer says so.
+
+**A second line, only looked at (the manager's idea):** a striker isn't just far from our file, no weak kind explains him either. The engine measures that already (`log=on`): how many bits a player's moves and shown hands cost the best of our weak models, above what that model itself expected. 0 on average if one of the kinds is right.
+How it is read, written before the first figure: bits a hand after 300 hands, of `trap-all` (20 evenings among the lab's strangers) and of the five kinds (16 tables of five each). It is a better line than sureness if the striker's lowest twentieth lies above the weak players' highest twentieth, which isn't so for sureness (0.8 against up to 0.9). Then it gets a rule and a word of its own; otherwise it ends here.
+
+## For whoever builds his side
+
+The planner has the cheat already, and it sees the upper line (`Council::stands` says that there is nothing left for somebody over it, and he plays our file until he is under it again):
+
+```text
+planner --file OURS --council '...&rise=0.04&shared=off&door=0.02&upper=6:0.4' --who picks:trap-all:limps:1 --best 1 --lure 0 --tidy LAMBDA
+        --beside strangers --strangers 'FILE;FILE;FILE;FILE' --councils 1 --seed N --sessions N --hands 300 --to FOLDER
+```
+
+`--tidy LAMBDA`: he gives so many blinds for a move that makes the notes surer of him by one less. In the rows, `want` 1: he strikes; `paid` 0: no door is open to him, by the accounts and the upper line; `sure`: the notes before the hand.
+Tried on practice cards only (1,320,638, one evening of 100 hands, never counted, not a result): with LAMBDA 0 he was shut out in 36 of 100 hands, with 0.05 in 17.
+`lone --council '...&upper=...'` strikes at notes that stand still, so there the line doesn't move: it says what a strike is worth, not how many he gets.

@@ -2,9 +2,30 @@
 
 **Like you're five:** before we pay $1.70 for a book about playing with 50 chips, we print a cheap one ourselves, for nothing. It is as well practised as our real book, only its card pictures are a bit blurry. Then the cheap book and our real book sit in the same chair, with the same cards, and everybody has 50 chips. If the cheap one wins clearly, the paid one is worth asking for. If the cheap one already wins nearly everything there is, we say so, and nobody has to pay.
 
-**Status (13:40 UTC): THREE OF THE FOUR ROWS ARE HALF OR WHOLLY THERE, AND ALL HOLD SO FAR, ONE OF THEM NARROWLY. With the thinking on, the free book is +1.53 ± 0.56 bb/100 ahead among strangers (2.7 errors; at least 1.0 and 2.5 errors were asked). Without it: +3.79 ± 0.17. The attackers and the thinking at the weak tables are being counted.** $0.
+**ANSWER (15:08 UTC): GO. All four rows hold, so the free book `free50` is good enough for the shelf, and it costs nothing.** With the thinking on it is +1.53 ± 0.56 bb/100 ahead of our real file among strangers at 50 blinds and +1.79 ± 0.68 at the weak tables, and both attackers take far less from it. **Whether the paid book is worth $1.70 on top is the second rule's question: being counted, about 19:45 UTC.** $0.
 
-## What came out so far
+| Row | Asked | Counted | |
+| --- | --- | --- | --- |
+| **1. Strangers** | at least +1.0, and 2.5 errors | **+3.79 ± 0.17** (22.9 errors) | holds |
+| **2. Strangers, both thinking** | the same | **+1.53 ± 0.56** (2.7 errors) | holds, **narrowly** |
+| **3. The weak kinds** | none clearly more than 2 behind | without the thinking all ahead; with it `formula` -1.36 ± 1.10, `amateur` +2.16 ± 1.25, `learned` +4.55 ± 1.16 | holds |
+| **4. The attackers** | fcpa6 at most +5, wide-T at most +20 | **-23.25 ± 1.07 and -61.19 ± 7.16** | holds, by far |
+
+**What the GO doesn't say:** nothing is adopted by it. An exam of the whole bot at 50 blinds comes first, and it can still say no: at `formula` the thinking bot was behind twice, here and in the lab. The council wasn't in it, and all strangers come from our own trainer.
+
+**The three files lie on this one machine and nowhere else** (15:13 UTC). If the machine is lost, the same trainings take hours again (four for `free50`) and come out a little different.
+
+| File | Size | sha256 | Its card groups |
+| --- | ---: | --- | --- |
+| `free50` | 160 MB | `1d3d23992a4aa7f3f8dea47c2a3cef22f436337a7a478506d422dc598c5ecf15` | 90: `abstraction-build build --buckets 90 --seed 1 --threads 4 --out k90` |
+| `mwi50` | 111 MB | `ab1534adffb0598254e38181d5bcfcec67d059f3ff5b098f42ac602083ff6d7a` | 60: `abstraction-build build --buckets 60 --seed 1317477 --threads 4 --out k60s` |
+| `odd50` | 25 MB | `e045c3bb11f59a7e8ffe6b7c87c3d3992b0af6da83ffa421f6f7f2b5a6e0eb40` | the same 60 as `mwi50` |
+
+The groups' checksums, to hold a rebuild against (flop, turn, river): 90 groups `b430b532f485afb2`, `96e8a30b6be36e1d`, `14adcc0243666b3c`; 60 groups `b0bd6856fd6d3dae`, `4607df3430264891`, `04fb668148ce95dc`.
+
+**Locked copies: asked for, not made.** They would go into the owner's private storage. This session may read there, not write, and what the project's record shows is a yes of the owner for other files, one by one, not for these three. So it waits for the owner's own word, here in this session's chat or in the record. Everything else is ready; it takes a few minutes then.
+
+## What came out
 
 | Everybody has 50 blinds, five strangers | Ahead of `five`, bb/100 | Among `mwi50` | Among `odd50` |
 | --- | ---: | ---: | ---: |
@@ -14,7 +35,7 @@
 
 - **Row 1 holds:** at least 1.0 ahead and 2.5 errors were asked. Its low end is over 1.0 as well.
 - **Practice is a small part of it, so my warning in the plan was too dark.** Four times the practice bring 0.24 ± 0.11 here, so the threefold practice of the lab's 50-file was worth about 0.2 of its +4.82. I had expected a lead of 2 to 3.
-- **It says nothing yet about the thinking,** which took a good part of the lab's price away, and nothing about whether a paid file would be better.
+- **The figure with the thinking on stands below,** and it is the one for the whole bot.
 - **The paid run's own check would pass a file with a quarter of the practice** (the fresh reader's finding 3): `quarter` is 21 errors ahead of `five`.
 
 **The same with the thinking on** (read once at 13:39 UTC). Row 2 holds, narrowly:
@@ -28,7 +49,7 @@
 
 - **The thinking closes about 60% of the hole here,** from 3.79 to 1.53. In the lab it closed a quarter (4.82 to 3.58 ± 0.84). The two figures with the thinking lie two errors apart, so one of them may simply be luck.
 - **It is 2.7 errors where 2.5 were asked.** Its low end (less 2.5 errors) is +0.1, so "ahead" is fairly sure and "at least 1.0 ahead" is not.
-- **What a book for 50 blinds is worth to the whole bot is more likely 1.5 than 3.6.**
+- **What a book for 50 blinds is worth to the whole bot is more likely 1.5 than 3.6.** Practice explains only about 0.2 of the difference. The rest is luck, or the thinking helps our real file more than it helped the lab's small one. This count can't tell the two apart.
 
 **The weak tables, without the thinking** (read once at 13:08 UTC). Row 3 asks that no kind is clearly more than 2 behind. All three are ahead:
 
@@ -37,7 +58,32 @@
 | **`free50`** | **+4.34 ± 0.22** | +2.28 ± 0.36 | +3.30 ± 0.39 | +7.45 ± 0.39 |
 | `quarter` | +4.27 ± 0.23 | +2.68 ± 0.37 | +2.41 ± 0.40 | +7.71 ± 0.40 |
 
-The lab had +4.20 ± 0.40 there. Figures: `results/strangers.txt` (read once at 12:18 UTC), `results/weak.txt`, `results/think.txt`.
+The lab had +4.20 ± 0.40 there.
+
+**The weak tables with the thinking on** (read once at 14:39 UTC). Row 3 holds: at no kind is it clearly more than 2 behind.
+
+| `free50` ahead of `five`, both thinking | bb/100 | The lab had |
+| --- | ---: | ---: |
+| All three | **+1.79 ± 0.68** | +0.96 ± 0.69 |
+| **`formula`** | **-1.36 ± 1.10** | -1.69 ± 1.19 |
+| `amateur` | +2.16 ± 1.25 | +1.18 ± 1.21 |
+| `learned` | +4.55 ± 1.16 | +3.38 ± 1.19 |
+
+- **WATCH `formula`:** twice now a file for 50 blinds has been behind there once both think, here and in the lab with other files. Neither figure is clear alone. It is the most likely thing to stop such a file in an exam.
+
+**The ordinary attacker, fcpa6** (100,000 deals, read once at 14:29 UTC). At most 5 more was allowed, and it wins far less:
+
+| fcpa6 with 50 blinds wins, bb/100 | |
+| --- | ---: |
+| From `free50` | 21.63 ± 0.79 |
+| From `five` | 44.88 ± 0.89 |
+| **More from `free50`** | **-23.25 ± 1.07** |
+
+**The attacker with every bet size, wide-T** (8,000 deals, read once at 15:08 UTC). At most 20 more was allowed: it wins 108.15 ± 6.56 from `free50` and 169.34 ± 8.75 from `five`, so **61.19 ± 7.16 less**.
+
+- **So our real file is twice as easy to take money from at 50 blinds as a file that practised there.** Both play without the thinking here, as always with this attacker.
+
+Figures: `results/strangers.txt` (read once at 12:18 UTC), `results/weak.txt`, `results/think.txt`, `results/think-weak.txt`, `results/fcpa6.txt`, `results/wide-t.txt`.
 
 ## The rule: GO or NO
 
@@ -83,8 +129,6 @@ The program is the one of a paid training (`trainer --config`), so this is also 
 | `think` | The strangers, our best bot's thinking over each file, counted at its forks | 240 numbers of 100 hands a table and file | 793 |
 | `think-weak` | The weak kinds in the same way | 120 numbers a kind and file | 794 |
 | `fcpa6`, `wide-t` | fcpa6 and wide-T with 50 blinds, against each file on the same deals | 100,000 and 8,000 deals | 795 |
-
-**When (4 cores, reckoned from trials with practice cards):** the files are there at about 12:30 UTC, the first word at about 12:45, GO or NO at about 17:00, the answer to (b) between 20:00 and 22:00.
 
 Expected errors: 0.2 among strangers, 0.5 with the thinking on; at a weak kind 0.4 and 1.2; fcpa6 1, wide-T 7. **At a weak kind the thinking's row only finds a big loss,** as in the lab.
 

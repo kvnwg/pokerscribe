@@ -1,12 +1,26 @@
 # The clean purse: a told council that a cheat can't fill by striking
 
-**Status, 30 December 2026, 14:43 UTC: LEANS TO NO, with 84 of 240 sessions of our side and the bookkeeper beside one of two strangers. Not the answer yet.** $0, one container. The rule below was written at 13:58 UTC, before any hand of this page was played or counted. It adopts nothing.
+**Status, 30 December 2026, 14:59 UTC: DROPPED for a better idea, the upper line ([`../upper/`](../upper/README.md)), before its rule was read to the end. It is no clear NO.** 96 of 240 sessions of our side; 80 evenings of `trap-all`; the bookkeeper beside one of two strangers. $0, one container. The rule below was written at 13:58 UTC, before any hand of this page was played or counted. It adopts nothing.
 
-- **The purse can't tell a cheat from a weak player.** A gift that counts is made to us while we play our file. Real weak players hardly make any: 0.00 to 0.02 blinds a hand. `trap-all` makes 0.011 ± 0.013, and the bookkeeper, who plays for it, 0.044 ± 0.015, at no loss that we can see (-0.011 ± 0.047 a hand). So every purse is only a cap on the number of hands, the same for both.
-- **Then it can keep 43% of the gain at most,** because that is the share of the hands that a cheat may have. The endless purse is 10.9 ± 3.6 (72 sessions) ahead of B untold; the purses that hold against the bookkeeper too keep 2 to 3 ± 2.5 of that. +5 is asked.
-- **After the credit is gone nearly nothing is left:** gifts of 0.01 a hand pay for one open hand in twenty. So in a session longer than 300 hands the gain runs out.
+**A correction.** At 14:42 UTC this page said that a purse that holds keeps +2 to +3 over B untold, and "leans to NO". That figure was from the first 72 sessions, though the headline spoke of 84, and the manager dropped the purse on it. With the next two tables (24 sessions; three weak ones of the folk, where the told form wins 25, and three of `formula`) it is about +5, which is what was asked:
 
-**What does tell them apart, found in the same rows: how sure the notes get.** Read off after the fact, so it needs its own rule and its own attacker:
+| Purse (price : credit) | A cheat may strike in (`trap-all`; the bookkeeper) | It costs us | Left over B untold |
+| --- | ---: | ---: | ---: |
+| 0.19 : 5, debts | 36%; 46% (43% allowed) | 7.8 ± 2.3 | +5.2 ± 2.4 |
+| 0.25 : 10, debts | 35%; 43% | 7.3 ± 2.1 | +5.8 ± 2.3 |
+| 0.30 : 15, debts | 34%; 41% | 7.4 ± 2.0 | +5.6 ± 2.4 |
+| 0.38 : 15 | 33%; 40% | 7.1 ± 2.2 | +6.0 ± 2.2 |
+| endless, holds nobody back | 97% | 0 | +13.0 ± 3.3 |
+
+So **a clean purse keeps somewhat less than half of the gain, about +5, with an error as big as the question.** Nothing in the order's own grid holds against the bookkeeper too; those that do are outside it and were picked out of many, so they look a little better than they are.
+
+What stands, whatever the last figure would have been:
+
+- **The purse can't tell a cheat from a weak player.** A gift that counts is made to us while we play our file. Real weak players hardly make any: 0.00 to 0.02 blinds a hand. `trap-all` makes 0.012 ± 0.009, and the bookkeeper, who plays for it, 0.044 ± 0.015, at no loss that we can see (-0.011 ± 0.047 a hand). So every purse is only a cap on the number of hands, the same for both.
+- **After the credit is gone nearly nothing is left:** gifts of 0.01 a hand pay for one open hand in twenty. So in an evening longer than 300 hands the gain runs out.
+- The word `clean=` stays in the engine, off, with its tests: the upper line uses its split book-keeping.
+
+**What does tell them apart, found in the same rows: how sure the notes get.** Read off after the fact, so it got its own rule and its own attacker, in [`../upper/`](../upper/README.md):
 
 | How much surer the notes get of a player, a hand (after 100 hands; lowest twentieth, middle, highest twentieth) | |
 | --- | ---: |

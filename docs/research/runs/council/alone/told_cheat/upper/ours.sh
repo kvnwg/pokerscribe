@@ -4,6 +4,7 @@
 set -uo pipefail
 L=${W:-$HOME/mixed-lab}; O=${1:?}; mkdir -p "$O"; B=${ROOM:-$(git rev-parse --show-toplevel)/engine/target/release/examples/room}; R="read=never-all-in+near-all-in&map=1"
 COUNCIL="salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03"; BEST="$COUNCIL&rise=0.02"; arms=
+[ -z "${WEAK:-}" ] || BEST="$BEST&log=on"      # and how far each player is from the weak kind that fits best
 [ -n "${WEAK:-}" ] || for x in ${LINES_:-6:0.3 6:0.4 6:0.5}; do arms="$arms$COUNCIL&rise=0.04&shared=off&door=0.02&upper=$x,"; done
 FILE="$L/ours.bps?tables=$L/k60&$R&patch=$L/real/mend.patch?from=1.6"
 declare -A HIS=([4]="$L/stranger4.bps?tables=$L/k40t&$R" [3]="$L/stranger3.bps?tables=$L/k10t&$R")

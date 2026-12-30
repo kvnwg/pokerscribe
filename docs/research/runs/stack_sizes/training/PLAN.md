@@ -2,8 +2,6 @@
 
 **Ask for $4.00 at the most, about $1.70 expected: one training of `five`'s tree with 50 big blinds. Not yet for 200 blinds: $12.00 at the most, about $9.15 expected, and three free readings can still say no to it. Together $16.00.** Nothing is launched, nothing is rented, $0 so far.
 
-**Changed after a fresh reading ([`REVIEW.md`](REVIEW.md), 30 December, 10:35 UTC), decided by the manager at 10:47 UTC, before any row of the free check was read:** the free check's GO speaks for the free file, `free50`, which then goes on the shelf for nothing. The owner is asked for the paid file only if the finer of two files of one tree still leads by at least 0.5 bb/100, and by 2 errors, when both think (`think100` in [`free_check/README.md`](free_check/README.md), 480 numbers a table and file instead of 120). `four-flopturn` was such a pair and led by nothing. The programs lie in `tools/full_size/`, the dry run passed twice, [`LAUNCH.md`](LAUNCH.md) has the steps.
-
 ## Like you're five
 
 Our bot has a book. All the stories in it are about players with 100 chips. At real tables one player in three has fewer than 70. So we print a second book, for 50 chips. It is thinner, so it is cheap: about $1.70. The book for 200 chips is very thick. It costs about $9, it is too big for a small Mac, and against weak players the lab's 200-chip book did *worse* than our old one. So: the thin one first, and the thick one only if some free tests like it.
@@ -54,10 +52,9 @@ Our bot has a book. All the stories in it are about players with 100 chips. At r
 | --- | --- |
 | `stack-50.json`, `stack-200.json` | The plans as the machine will read them |
 | `cloud-stack-50-1.env.example`, `cloud-stack-200-1.env.example` | The settings, without names |
-| `tools/full_size/stack_tree.py`, `stack_job.py` | The two programs, there since the fresh reading (`REVIEW.md`) |
-| `prepare.py`, `LAUNCH.md` | The launch's steps on the owner's Mac |
-| `tools/full_size/tests/test_stack_tree.py`, `fake_stack.py` | The tests: only the stack and what hangs on it differs from `five`'s plan; time, cap, disk and memory fit; the whole run and its stops; the launch's steps |
-| `dry_run/rehearse.py` | The dry run. What came out: `REVIEW.md` |
+| `draft/stack_tree.py`, `draft/stack_job.py` | The two programs, still drafts. They move to `tools/full_size/` in the pull request that closes the kit |
+| `draft/test_stack_tree.py`, `draft/fake_stack.py` | 25 tests, all pass here: only the stack and what hangs on it differs from `five`'s plan; time, cap, disk and memory fit; the whole run and its stops. To run them, copy the drafts to `tools/full_size/` and the last two to its `tests/` |
+| `draft/rehearse.py` | The dry run. **Not run yet** |
 | `price.py`, `counts/`, `depths/` | The sums, the counts of places and speeds, the recorded depths |
 
 **The kit that trained `five` can't be used as it is.** After its first file it plays matches with `table-match`, and that refuses two files with different stacks (`engine/crates/blueprint/src/table_match.rs:353`). The run would have failed on paid time, after about half an hour. No engine code has to change: `trainer exam play --stacks` can do it, and it is on main. So the new job does this:

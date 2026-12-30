@@ -4,6 +4,7 @@
 
 Measured: `five`'s own run of 26 December 2026 (rounds a second, minutes before and after, the price paid) and how much faster or slower the same program trains the tree at another
 stack (counts/speed.txt: 5 card groups, one core). The rest is reckoned, and says so."""
+import importlib.util
 import math
 import os
 import sys
@@ -11,6 +12,15 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, *[".."] * 5))
 sys.path.insert(0, ROOT)
+import tools.full_size as package  # noqa: E402
+
+for name in ("stack_job", "stack_tree"):        # the drafts under the names that they will have
+    if not os.path.exists(os.path.join(ROOT, "tools", "full_size", name + ".py")):
+        spec = importlib.util.spec_from_file_location("tools.full_size." + name, os.path.join(HERE, "draft", name + ".py"))
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = mod
+        setattr(package, name, mod)
+        spec.loader.exec_module(mod)
 from tools.cloud import settings as cloud  # noqa: E402
 from tools.full_size import stack_tree as T  # noqa: E402
 
