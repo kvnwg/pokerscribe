@@ -83,7 +83,8 @@ All 16 tables were whole at 16:45 UTC: 192 sessions, 48 a kind. bb/100 over B un
 - **By the rule** every line passes the first bar (85%), none the second (70% at `folk`). So it is the loosest that the attackers leave standing, 10 + 0.3 first. It misses the second bar by 4 points, far less than the error of these shares, so the rule's fallback decides here and not a clear difference.
 - Every line keeps the form well over B in all four kinds together.
 - Not covered: `gut` wasn't played here (by the table further up 10 + 0.3 shuts it out in a third of its hands); the fifth plan (`plans=file`) was off; and the paths' noise of the check above comes on top of these errors when a line is held against B.
-- **10 + 0.3 really played, `folk` (48 sessions, 16:52 UTC): +10.5 ± 3.6 over B untold, 71% of the gain without a line; the reading had said +9.8 ± 3.7.** The two are 0.7 ± 1.3 apart. So it stands right on the second bar, and by either figure it is the line that sits: the next tighter one is read at 57%. The other three kinds are being played.
+- **10 + 0.3 really played, `folk` (48 sessions, 16:52 UTC): +10.5 ± 3.6 over B untold, 71% of the gain without a line; the reading had said +9.8 ± 3.7.** The two are 0.7 ± 1.3 apart. So it stands right on the second bar, and by either figure it is the line that sits: the next tighter one is read at 57%.
+- **Really played at all 16 tables (192 sessions, 17:08 UTC): +13.3 ± 1.7 over B untold, all four kinds.** `formula`, `amateur` and `learned` come out exactly as read off (+15.5 ± 4.0, +13.4 ± 3.3, +13.7 ± 3.0): in none of those 144 sessions did the line take away a move of the told door. Read off and played are 0.2 ± 0.3 apart over all.
 
 ## The rule, before any hand of it was counted
 
