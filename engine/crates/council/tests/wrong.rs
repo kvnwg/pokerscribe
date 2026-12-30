@@ -118,7 +118,7 @@ fn a_player_does_what_is_expected_of_it() {
     let who = Arc::new(player(3));
     assert_eq!((who.goal.curious, who.name.as_str()), (0.25, "made up"));
     let plain = Model::Wrong(Arc::clone(&who));
-    let fit = Fit { by: std::array::from_fn(|i| if i % 2 == 0 { 0.6 } else { -0.5 }), floor: 0.02 };
+    let fit = Fit { by: std::array::from_fn(|i| if i % 2 == 0 { 0.6 } else { -0.5 }), floor: 0.02, ..Fit::default() };
     let fitted = Model::Fitted(Arc::new(plain.clone()), fit);
     let (mut known, mut later) = (0, 0);
     for (i, s) in spots(24).iter().enumerate() {

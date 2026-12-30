@@ -15,8 +15,8 @@ use rayon::prelude::*;
 use serde::Serialize;
 
 use super::{
-    bad, is_small, name_bytes, which, Counts, Small, Which, CUT, INDEX_BYTES, LENGTH_BYTES, MAGIC, MOST_MOVES, MOVES_BITS,
-    PLACE_BYTES, SHAPES, TAIL, TOGETHER, VERSION,
+    bad, is_small, name_bytes, which, Counts, Small, Which, INDEX_BYTES, LENGTH_BYTES, MAGIC, MOST_MOVES, MOVES_BITS,
+    PLACE_BYTES, SHAPES, TOGETHER, VERSION,
 };
 use crate::before_flop::{self, BeforeTheFlop};
 use crate::file::{self, check_format, known_format, GameInfo, Header, Layout, StrategyFile, ONE};
@@ -493,59 +493,10 @@ fn check_old(old: Old, new: &Path, layout: &Layout) -> io::Result<Checked> {
     Ok(found)
 }
 
-/// Only the first pages of the small file at `path`: every record of a street before `until` (1: only before the flop, 2: up to
-/// the flop, 3: up to the turn) as it is, and none of the others. The three counts of rows stay those of the whole file.
-/// Returns the size before and after.
-pub fn cut(path: &Path, out: &Path, until: usize) -> io::Result<[u64; 2]> {
-    if !(1..=3).contains(&until) {
-        return Err(bad("a file is cut before the flop (1), the turn (2) or the river (3)"));
-    }
-    let (_, small) = Small::open(path, Load::Map)?;
-    if small.until < until {
-        return Err(bad(format!("only its first {} streets are there", small.until)));
-    }
-    beside(out, |w| {
-        let mut out = Out::new(w);
-        out.put(MAGIC)?;
-        out.put(&(VERSION + CUT * until as u32).to_le_bytes())?;
-        out.put(&small.bytes[12..small.records])?;
-        let rows = small.decisions.div_ceil(TOGETHER);
-        let (mut there, mut index, mut at) = (vec![0u8; rows.div_ceil(64) * 8], Vec::new(), 0u64);
-        for row in 0..rows {
-            let first = row * TOGETHER;
-            let Some(mut entry) = small.entry(first).copied() else { continue };
-            let from = at;
-            for d in first..(first + TOGETHER).min(small.decisions) {
-                let Some((place, long)) = small.place(d) else { continue };
-                if small.shape(d).1 < until {
-                    out.put(&small.bytes[small.records + place..][..long])?;
-                    at += long as u64;
-                } else {
-                    entry[PLACE_BYTES + LENGTH_BYTES * (d - first)..][..LENGTH_BYTES].fill(0);
-                }
-            }
-            if at > from {
-                entry[..PLACE_BYTES].copy_from_slice(&from.to_le_bytes()[..PLACE_BYTES]);
-                there[row / 8] |= 1 << (row % 8);
-                index.extend_from_slice(&entry);
-            }
-        }
-        out.put(&there)?;
-        out.put(&index)?;
-        let mut numbers = small.bytes[small.bytes.len() - TAIL..small.bytes.len() - 8].to_vec();
-        numbers[32..40].copy_from_slice(&at.to_le_bytes());
-        out.put(&numbers)?;
-        Ok([small.bytes.len() as u64, out.end()?.1])
-    })
-}
-
 /// The ordinary file again, from the small one at `path`, byte for byte: its checksum must be the one it had. Returns
 /// its size.
 pub fn undo(path: &Path, out: &Path) -> io::Result<u64> {
     let (_, small) = Small::open(path, Load::Map)?;
-    if small.until < 4 {
-        return Err(bad("it holds only its first pages, so the whole file can't be made from it"));
-    }
     beside(out, |w| {
         let mut out = Out::new(w);
         out.put(file::MAGIC)?;
@@ -574,9 +525,6 @@ impl Small {
 
     /// The ordinary file's numbers as its bytes, from front to back, a window at a time.
     pub fn expand(&self, mut use_it: impl FnMut(&[u8]) -> io::Result<()>) -> io::Result<()> {
-        if self.until < 4 {
-            return Err(bad("only the first pages of this strategy file are here"));
-        }
         let (mut first, mut written) = (0, 0);
         while first < self.decisions {
             let (mut end, mut size) = (first, 0);
@@ -617,7 +565,7 @@ impl Small {
         for d in 0..self.decisions {
             if d % TOGETHER == 0 {
                 let mut first = [0u8; 8];
-                first[..PLACE_BYTES].copy_from_slice(&self.entry(d).expect("a whole file")[..PLACE_BYTES]);
+                first[..PLACE_BYTES].copy_from_slice(&self.entry(d)[..PLACE_BYTES]);
                 if u64::from_le_bytes(first) != at as u64 {
                     problems.push(format!("the index at decision {d} doesn't follow the records"));
                 }
@@ -642,7 +590,7 @@ impl Small {
         if counts != self.counts {
             problems.push(format!("it counts {counts:?} and says {:?}", self.counts));
         }
-        let (last, used) = (self.entry(self.decisions - 1).expect("a whole file"), (self.decisions - 1) % TOGETHER + 1);
+        let (last, used) = (self.entry(self.decisions - 1), (self.decisions - 1) % TOGETHER + 1);
         let spare = [&last[PLACE_BYTES + LENGTH_BYTES * used..SHAPES], &last[SHAPES + used..]];
         if spare.iter().any(|bytes| bytes.iter().any(|&b| b != 0)) {
             problems.push("the index has more decisions than the game".into());

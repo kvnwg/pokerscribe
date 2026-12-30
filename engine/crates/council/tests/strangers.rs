@@ -3,7 +3,7 @@
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
 
-use arena::{play_sessions, Agent, SessionConfig, SessionSeen};
+use arena::{play_sessions, Agent, SessionConfig, SessionSeen, Stacks};
 use blueprint::ReadRules;
 use council::agent::{agent, heard, Council, Named, Trial};
 use council::notes::{Notes, GATE};
@@ -17,6 +17,28 @@ mod loose;
 
 impl File for toy::Toy {}
 impl File for loose::Loose {}
+
+/// The other file, made for one table: it is lost wherever the button sat down with another stack than 100 big blinds, and then it checks or calls.
+struct ForOneTable;
+
+fn at_home(stacks: &[nlhe::Chips], button: usize) -> bool {
+    stacks[button] == 10_000
+}
+
+impl lbr::Strategy for ForOneTable {
+    fn action_probs(&self, public: &lbr::PublicState<'_>, hand: [nlhe::Card; 2], out: &mut lbr::ActionProbs) {
+        if !self.is_lost(public) {
+            return loose::Loose.action_probs(public, hand, out);
+        }
+        out.push(if public.legal_actions().check { Action::Check } else { Action::Call }, 1.0);
+    }
+}
+
+impl File for ForOneTable {
+    fn is_lost(&self, public: &lbr::PublicState<'_>) -> bool {
+        !at_home(public.starting_stacks(), public.button())
+    }
+}
 
 const WORDS: &str = "salt=9&home=seat&pays=0.3&credit=2&agree=off&bluffs=agree&rise=0.02";
 const HANDS: u32 = 60;
@@ -39,6 +61,12 @@ type Told = (HashMap<(u64, u64), Vec<Action>>, HashMap<(u64, u32, u32), Notes>);
 
 /// We sit with two who call everything and three who play another file.
 fn play(us: Council) -> Told {
+    let told = play_at(Stacks::Equal, us);
+    (told.0, told.1)
+}
+
+/// The same, everybody with the stack that `stacks` says, and by session and hand whether the button had 100 big blinds.
+fn play_at(stacks: Stacks, us: Council) -> (HashMap<(u64, u64), Vec<Action>>, HashMap<(u64, u32, u32), Notes>, HashMap<(u64, u64), bool>) {
     let told: Arc<Mutex<HashMap<(u64, u32, u32), Notes>>> = Arc::default();
     let write = Arc::clone(&told);
     let listener = move |session: u64, hands: u32, _me: u32, notes: &HashMap<u32, Notes>| {
@@ -47,14 +75,17 @@ fn play(us: Council) -> Told {
     let us = heard("council", Arc::new(us), Some(Arc::new(listener)));
     let other = || alone(Arc::new(loose::Loose));
     let others = vec![caller(), other(), caller(), other(), other()];
-    let config = SessionConfig { hands: HANDS, threads: 4, ..SessionConfig::new(1_317_111, 6) };
+    let config = SessionConfig { hands: HANDS, threads: 4, stacks, ..SessionConfig::new(1_317_111, 6) };
+    let home: Mutex<HashMap<(u64, u64), bool>> = Mutex::default();
     let moves: Mutex<HashMap<(u64, u64), Vec<Action>>> = Mutex::default();
     let seen = |x: SessionSeen<'_>| {
+        let s = &x.hand.state;
+        home.lock().expect("no thread has died").insert((x.session, x.number), at_home(s.starting_stacks(), s.button()));
         moves.lock().expect("no thread has died").insert((x.session, x.number), x.hand.state.history().iter().map(|m| m.action).collect());
     };
     play_sessions(&config, &[us], &|_| others.clone(), &seen).expect("a table");
     let told = std::mem::take(&mut *told.lock().expect("no thread has died"));
-    (moves.into_inner().expect("no thread has died"), told)
+    (moves.into_inner().expect("no thread has died"), told, home.into_inner().expect("no thread has died"))
 }
 
 #[test]
@@ -112,31 +143,36 @@ fn a_strong_stranger_is_not_called_weak() {
     assert!(weak * 2 > weak_before && weak_before > 500, "weak ones {weak} of {weak_before}");
 }
 
-/// Only the first pages of a stranger's file, as `blueprint small cut` leaves them. Whoever asks for more has made a mistake.
-struct FirstPages(usize);
-
-impl lbr::Strategy for FirstPages {
-    fn action_probs(&self, public: &lbr::PublicState<'_>, hole: [nlhe::Card; 2], out: &mut lbr::ActionProbs) {
-        assert!(public.street().index() < self.0, "asked about a page that isn't here");
-        loose::Loose.action_probs(public, hole, out)
-    }
-}
-
-impl File for FirstPages {
-    fn until(&self) -> usize {
-        self.0
-    }
-}
-
-/// The council reads on in our own file where such a file ends: the same moves and notes as with the whole file cut there.
+/// At a table that a stranger's file wasn't made for, it is no guess: what it says of such a hand is what our own file says, and it speaks up again in the next
+/// hand at its own table. So nobody hides behind a file that calls because it is lost, and nobody loses what the file knew of him.
 #[test]
-fn a_file_with_only_its_first_pages_is_read_on_in_ours() {
-    let whole = play(council(WORDS, vec![Arc::new(loose::Loose)]));
-    for until in 1..4 {
-        let ours: Arc<dyn File> = Arc::new(toy::Toy);
-        let split = council::split::Split::new(Arc::new(loose::Loose), ours, until);
-        let (cut, pages) = (play(council(WORDS, vec![Arc::new(split)])), play(council(WORDS, vec![Arc::new(FirstPages(until))])));
-        assert!(cut == pages, "cut before street {until}");
-        assert!(pages.1 != whole.1, "it is as if nothing were missing");
+fn a_guess_that_is_lost_is_no_guess() {
+    let drawn = || Stacks::parse("drawn:50,100", 100).expect("stacks");
+    let (moves, told, home) = play_at(drawn(), council(WORDS, vec![Arc::new(ForOneTable)]));
+    let (known, said, at_home) = play_at(drawn(), council(WORDS, vec![Arc::new(loose::Loose)]));
+    assert_eq!(home, at_home);
+    // What our file and the stranger's say of all somebody did so far.
+    let sums = |notes: &Notes| {
+        let line = notes.line();
+        let number = |x: &str| x.split(' ').next().expect("a number").parse::<f64>().expect("a number");
+        (number(line.split_once(' ').expect("more words").1), number(line.split_once(" strange=").expect("what the stranger's file says").1))
+    };
+    let (mut lost, mut spoke) = (0, 0);
+    for (&(session, hands, id), notes) in &told {
+        let (ours, theirs) = sums(notes);
+        let (ours_before, theirs_before) = told.get(&(session, hands - 1, id)).map_or((0.0, 0.0), sums);
+        let (one, other) = (ours - ours_before, theirs - theirs_before);
+        // The hand after which this was written; the players' numbers count from 1.
+        if home[&(session, hands as u64 - 1)] {
+            // The same guess as somebody whose file knows every table.
+            let (now, before) = (sums(&said[&(session, hands, id)]).1, said.get(&(session, hands - 1, id)).map_or(0.0, |x| sums(x).1));
+            assert!((other - (now - before)).abs() < 1e-9 || moves[&(session, hands as u64 - 1)] != known[&(session, hands as u64 - 1)]);
+            spoke += (one != other) as usize;
+        } else {
+            assert!((one - other).abs() < 1e-9, "session {session}, hand {hands}, player {id}: {one} and {other}");
+            lost += 1;
+        }
     }
+    println!("{lost} times somebody's hand told a lost guess nothing, {spoke} times the guess said another thing than our file");
+    assert!(lost > 500 && spoke > 200, "{lost} {spoke}");
 }

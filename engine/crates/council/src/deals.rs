@@ -45,6 +45,22 @@ impl Dealt<'_> {
     pub fn clashes(&self, hand: u64) -> bool {
         self.cards & hand != 0
     }
+
+    /// The dice of seat `p` for its `turn`-th move after the spot.
+    pub(crate) fn dice(&self, p: usize, turn: u8) -> Dice {
+        Dice::new(mix(self.seed, (p as u64) << 8 | turn as u64))
+    }
+
+    /// What the model in seat `p` does at `s`, this hand as it went on.
+    pub(crate) fn acts(&mut self, s: &State, p: usize, dice: &mut Dice) -> Action {
+        let model = self.them[p].expect("everybody still in has a model");
+        let (street, seed) = (s.street().index(), self.seed);
+        let held = self.held[p][street].get_or_insert_with(|| {
+            let mut dice = Dice::new(mix(seed ^ 0x4E1D, (p as u64) << 8 | street as u64));
+            model.hold(s.hole_cards(p), s.board(), &mut dice)
+        });
+        model.act_feeling(s, held, &self.moods[p], dice)
+    }
 }
 
 /// Draws that clash are thrown away; after this many a clashing hand is replaced by any other.
@@ -222,7 +238,7 @@ impl Round<'_, '_> {
     fn follow(&mut self, mut s: State, ways: &mut [Way], mut turns: [u8; SEATS]) {
         while let Some(p) = s.current_player() {
             turns[p] += 1;
-            let mut dice = Dice::new(mix(self.deal.seed, (p as u64) << 8 | turns[p] as u64));
+            let mut dice = self.deal.dice(p, turns[p]);
             let action = if p != self.us {
                 self.theirs(&s, p, &mut dice)
             } else {
@@ -248,14 +264,7 @@ impl Round<'_, '_> {
             file.chances(&PublicState::new(s), hand, self.probs);
             return self.probs.sample(dice.unit()).expect("the file has a move");
         }
-        let model = self.deal.them[p].expect("everybody still in has a model");
-        let street = s.street().index();
-        let seed = self.deal.seed;
-        let held = self.deal.held[p][street].get_or_insert_with(|| {
-            let mut dice = Dice::new(mix(seed ^ 0x4E1D, (p as u64) << 8 | street as u64));
-            model.hold(hand, s.board(), &mut dice)
-        });
-        model.act_feeling(s, held, &self.deal.moods[p], dice)
+        self.deal.acts(s, p, dice)
     }
 
     /// Fills in what each of `ways` does at `s`.

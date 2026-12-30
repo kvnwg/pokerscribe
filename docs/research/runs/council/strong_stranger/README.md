@@ -109,6 +109,8 @@ So it helps there as much as anywhere, and what it takes from the weak ones it t
 
 **The word** (`Council::with_strangers` in `engine/crates/council/src/agent.rs`): `stranger=FILE@CARDS[@RULES]`, once for each file. Off unless asked for, and in `NOT_IN_AN_EXAM`. Tests in `engine/crates/council/tests/strangers.rs`: our own file once more as the stranger changes no move and no note; somebody whose file we have is never called weak; a player who calls everything still is.
 
+**At other stacks than 100 blinds, and beside a shelf of files** (added from `../../stack_sizes/README.md`, "The third answer and a shelf", 30 December, 07:45 UTC). A guess whose file is lost at a table it wasn't made for is no guess there: our own file answers in its place, so that hand speaks neither for nor against him (`engine/crates/council/src/strange.rs`). The outside bot's file is asked at its own table alone; before, it stopped the program as soon as two players had different stacks. **At exactly 100 blinds with six players nothing is touched, so every figure on this page stands as it was counted.** Our own 100-file is hardly ever lost at 50 blinds (0 to 0.3% of the spots), and as a guess it still does its work there: strong strangers called weak before 0.1% of the hands instead of 0.4%, weak ones 1.7 points less often (lab files, notes alone).
+
 **On the real files,** not on the lab's: `five` with its mend, `second` and the outside bot as strangers, and as guesses always the full-size files that don't sit there (`play.sh`). So the figures stand beside each other on this page, but not beside those of `SITS_ALONE.md`, which are the lab's. The old forms are therefore played anew on the same cards.
 
 **The arms,** the same cards for all, 60 play-outs a changed move: today's bot; B with its rise, untold and told; **B3, the same with the third answer in place of `rise=0.02`, untold and told**; A and A3, told.
@@ -171,24 +173,6 @@ So it helps there as much as anywhere, and what it takes from the weak ones it t
 **Looked at afterwards, deciding nothing: the gain over today's bot is one kind of player.** Against `gut` B told with the third answer wins 16.1 ± 6.2 more than today's bot. The mean of the four other kinds is -0.1: +2.4, +0.5, -1.9 and -1.5, each with an error of 3 to 4. So nobody should read the +3 as "at a table with two weak ones". 
 
 **The real file wins less with the word than the lab did.** In the lab ([`../alone/SITS_ALONE.md`](../alone/SITS_ALONE.md), part 1) B told was +9.9 ± 2.0 ahead of today's bot at two weak of five: +31.0 at `gut`, +4.6 in the mean of the four others. Here it is +4.4 ± 2.1: +17.9 at `gut`, +1.1 in the mean of the four others. The strangers and the cards differ, so the two aren't a clean pair. But whoever weighs what the word costs at strong tables against what it brings at mixed ones should take the real file's figures.
-
-## Step 2, the weak tables (read once, 10:04 UTC)
-
-Five weak ones of a kind, 24 sessions each, only the first 100 hands. bb/100 over the plain file, priced (`results/weak.txt`):
-
-| | All five kinds | Hands open | folk | formula | amateur | learned | gut |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Today's bot, untold | +20.3 ± 4.1 | 44% | +37.3 | +17.1 | +15.2 | +2.1 | +30.0 |
-| B with its rise, untold | +36.1 ± 6.9 | 49% | +44.4 | +60.6 | +6.1 | +5.1 | +64.2 |
-| B with the third answer, untold | +31.5 ± 6.2 | 49% | +30.2 | +52.9 | +18.0 | +5.1 | +51.3 |
-| B with its rise, told | +33.9 ± 6.9 | 52% | +34.6 | +59.4 | +9.4 | +7.9 | +58.2 |
-| **B with the third answer, told** | **+31.7 ± 6.9** | 52% | +30.8 | +54.9 | +7.3 | +8.0 | +57.3 |
-
-- **No reason to stop here:** told, the third answer is 2.2 ± 3.5 below the rise, not more than two errors.
-- With 24 sessions a kind these errors are large. They say that the braver council wins at such tables, with either form (+11 to +16 ± 6.5 more than today's bot), and not which form is better.
-- The word "alone" brings nothing here (-2.2 ± 3.0 with the rise, +0.2 ± 3.4 with the third answer): where everybody is weak the gate opens without it.
-
-**So the answer of step 2: the third answer alone in place of the rise doesn't hold when told,** at the strong tables (-0.53 ± 0.26, lower end -1.04) and at two weak of five (+3.1 ± 1.9 over today's bot, two errors asked). Told **with** the rise it is on its way elsewhere: `trim-third-rise-0.02-told` was -0.17 ± 0.10 at the real strong tables (`../alone/SITS_ALONE.md`, part 6). That is the form for which [`../carried_files/README.md`](../carried_files/README.md) looks for files.
 
 ## Step 3: a cheat (written 30 December, 06:02 UTC, before any counted hand of it)
 

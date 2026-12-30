@@ -36,6 +36,7 @@ pub mod ledger;
 pub mod models;
 pub mod notes;
 pub mod people;
+pub mod planning;
 pub mod playout;
 pub mod population;
 pub mod practice;
@@ -44,8 +45,8 @@ pub mod rule;
 pub mod seated;
 pub mod second;
 pub mod shy;
-pub mod split;
 pub mod spot;
+mod strange;
 pub mod strategy;
 pub mod surprise;
 pub mod unlike;
@@ -86,11 +87,6 @@ pub trait File: Strategy + Send + Sync {
         probs.as_slice()[view.pick(&weights)].0
     }
 
-    /// The first street about which the file can't be asked: 1 to 3 if only its first pages are here (`blueprint small cut`), else 4.
-    fn until(&self) -> usize {
-        4
-    }
-
     /// Whether there are hands and spots without a stored answer, so that [`File::unstored`] is worth asking.
     fn has_gaps(&self) -> bool {
         false
@@ -100,6 +96,12 @@ pub trait File: Strategy + Send + Sync {
     /// somewhere else than the strategy ([`gaps`]).
     fn unstored(&self, _public: &PublicState<'_>, _hands: &[[Card; 2]], out: &mut [bool]) {
         out.fill(false);
+    }
+
+    /// Whether this is another table than the file was made for and it doesn't know where it is there, so that its answers mean nothing (`strange.rs`). Never
+    /// at its own table.
+    fn is_lost(&self, _public: &PublicState<'_>) -> bool {
+        false
     }
 }
 
@@ -112,7 +114,8 @@ impl<B: abstract_game::Bucketer + Send + Sync> File for blueprint::TableBlueprin
         self.probs_of_each(public, hands, out, each)
     }
 
-    fn until(&self) -> usize {
-        self.until()
+    fn is_lost(&self, public: &PublicState<'_>) -> bool {
+        let at_home = self.trained_for(public) && public.num_players() == self.game().players();
+        !at_home && self.decision_point(public).is_none()
     }
 }

@@ -8,7 +8,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use abstract_game::{Bucketer, Card, Menus, Street};
-use blueprint::small::make::{check, check_with, cut, layout_of, look, make, make_with, undo};
+use blueprint::small::make::{check, check_with, layout_of, look, make, make_with, undo};
 use blueprint::small::MOST_MOVES;
 use blueprint::spec::ShareRule;
 use blueprint::{
@@ -448,86 +448,4 @@ fn the_command_makes_checks_and_undoes() {
     for args in [&["make", "old.bps", "old.bps"][..], &["make", "old.bps"], &["look", "new.bps"], &["check", "old.bps", "old.bps"], &[]] {
         assert!(!run(args).0, "{args:?}");
     }
-}
-
-/// `small cut`: the first pages say what the whole file says, nobody is told anything about the others, and the whole file isn't made from them.
-#[test]
-fn the_first_pages_alone() {
-    let dir = folder("first-pages");
-    let [old, new] = ["old.bps", "new.bps"].map(|f| dir.join(f));
-    made_up(None).save(&old).unwrap();
-    make(&old, &new).unwrap();
-    let layout = layout_of(&StrategyFile::read_header(&old).unwrap()).unwrap();
-    let whole = StrategyFile::open(&new, Load::Map).unwrap();
-    assert_eq!(whole.probs.small().unwrap().until(), 4);
-    let mut sizes = vec![];
-    for until in 1..4 {
-        let [first, again] = ["first", "again"].map(|x| dir.join(format!("{x}-{until}.bps")));
-        let [before, after] = cut(&new, &first, until).unwrap();
-        assert_eq!([before, after], [&new, &first].map(|f| std::fs::metadata(f).unwrap().len()));
-        sizes.push(after);
-        for load in [Load::Read, Load::Map] {
-            let file = StrategyFile::open(&first, load).unwrap();
-            let small = file.probs.small().unwrap();
-            assert_eq!(small.until(), until);
-            small.fits(&layout).unwrap();
-            for d in 0..layout.len() as u32 {
-                let ask = || {
-                    for group in 0..layout.block_buckets(d) {
-                        let want = whole.probs.row(&layout, d, group, |x| x.to_vec());
-                        file.probs.row(&layout, d, group, |x| assert_eq!(x, want));
-                    }
-                    let want = whole.probs.rows(&layout, d, |x| x.to_vec());
-                    file.probs.rows(&layout, d, |x| assert_eq!(x, want));
-                };
-                if layout.block_street(d) < until {
-                    ask();
-                } else if d % 97 == 0 {
-                    let asked = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| file.probs.row(&layout, d, 0, |x| x.to_vec())));
-                    assert!(asked.is_err(), "decision {d} isn't there, and it says {asked:?}");
-                }
-            }
-        }
-        // Shorter, but never longer again; and it is nobody's whole file.
-        cut(&first, &again, until).unwrap();
-        assert!(std::fs::read(&first).unwrap() == std::fs::read(&again).unwrap());
-        std::fs::remove_file(&again).unwrap();
-        assert!(until == 3 || cut(&first, &again, until + 1).is_err());
-        assert!(undo(&first, &again).unwrap_err().to_string().contains("first pages") && !again.exists());
-        assert!(StrategyFile::fingerprint(&first).is_err());
-        // Whoever knows version 1 only refuses it, and a version nobody has written is refused here.
-        let mut bytes = std::fs::read(&first).unwrap();
-        assert_eq!(bytes[8..12], [1, until as u8, 0, 0]);
-        bytes[9] = 4;
-        let end = bytes.len() - 8;
-        let right = abstraction::xxh64::xxh64(&bytes[..end]).to_le_bytes();
-        bytes[end..].copy_from_slice(&right);
-        std::fs::write(&again, &bytes).unwrap();
-        assert!(StrategyFile::open(&again, Load::Read).unwrap_err().to_string().contains("version"));
-    }
-    // A damaged one never opens, and one whose checksum was made right again never answers from outside itself.
-    let first = std::fs::read(dir.join("first-2.bps")).unwrap();
-    let broken = dir.join("broken.bps");
-    for at in (0..first.len() - 8).step_by(first.len() / 90) {
-        let mut bytes = first.clone();
-        bytes[at] ^= 16;
-        std::fs::write(&broken, &bytes).unwrap();
-        assert!(StrategyFile::open(&broken, Load::Read).is_err(), "byte {at}");
-    }
-    let tail = first.len() - 8 - 96;
-    for at in tail..first.len() - 8 {
-        let mut bytes = first.clone();
-        bytes[at] ^= 0x81;
-        let end = bytes.len() - 8;
-        let right = abstraction::xxh64::xxh64(&bytes[..end]).to_le_bytes();
-        bytes[end..].copy_from_slice(&right);
-        std::fs::write(&broken, &bytes).unwrap();
-        // The format (4 bytes), the old checksum, then decisions, numbers, records and groups; what the counts of rows after them say is only told.
-        if !(4..16).contains(&(at - tail)) && at - tail < 72 {
-            let fits = |x: OpenFile| x.probs.small().unwrap().fits(&layout).is_ok();
-            assert!(!StrategyFile::open(&broken, Load::Read).is_ok_and(fits), "number {}", (at - tail) / 8);
-        }
-    }
-    assert!(sizes.windows(2).all(|x| x[0] < x[1]) && sizes[2] < std::fs::metadata(&new).unwrap().len(), "{sizes:?}");
-    assert!(cut(&new, &dir.join("none.bps"), 0).is_err() && cut(&new, &dir.join("none.bps"), 4).is_err());
 }

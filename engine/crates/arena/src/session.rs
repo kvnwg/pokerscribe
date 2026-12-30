@@ -24,7 +24,7 @@ use crate::hand::{play_hand_known, Decisions, PlayedHand};
 use crate::luck::{AllInEquity, HandRecord, Scorer};
 use crate::mix;
 use crate::player::{Agent, Player};
-use crate::runner::DEFAULT_MAX_RUNOUTS;
+use crate::runner::{Stacks, DEFAULT_MAX_RUNOUTS};
 
 /// What [`play_sessions`] plays.
 #[derive(Clone, Debug, PartialEq)]
@@ -36,6 +36,9 @@ pub struct SessionConfig {
     /// Hands a session.
     pub hands: u32,
     pub stack: Chips,
+    /// Each seat's own stack instead of [`SessionConfig::stack`]: fixed, or drawn anew for every hand from its cards' seed, the same
+    /// for every arm (`docs/research/runs/stack_sizes/README.md`). Off unless asked for: [`Stacks::Equal`].
+    pub stacks: Stacks,
     pub small_blind: Chips,
     pub big_blind: Chips,
     /// 0: every core.
@@ -51,6 +54,7 @@ impl SessionConfig {
             sessions,
             hands: 300,
             stack: 10_000,
+            stacks: Stacks::Equal,
             small_blind: 50,
             big_blind: 100,
             threads: 0,
@@ -109,9 +113,8 @@ fn session(
 ) -> Result<SessionRow, ConfigError> {
     let others = table(s);
     let n = others.len() + 1;
-    let stacks = vec![config.stack; n];
-    let blinds = (config.small_blind, config.big_blind);
-    let game = Config::new(&stacks, blinds.0, blinds.1, 0, 0)?;
+    let table = |deal_seed| Config::new(&config.stacks.of(config.stack, n, deal_seed), config.small_blind, config.big_blind, 0, 0);
+    let equal = table(0)?;
     let scorer = AllInEquity {
         max_runouts: Some(DEFAULT_MAX_RUNOUTS),
     };
@@ -136,7 +139,9 @@ fn session(
                 seeds[seat] = mix(mix(deal_seed, 1), 100 + id as u64);
             }
             let deal = Deal::from_seed(deal_seed, n, 0);
-            let hand = play_hand_known(&game, &Rake::NONE, deal, &mut players, &seeds[..n], &ids, &mut decisions)
+            let own = if config.stacks.is_equal() { None } else { Some(table(deal_seed)?) };
+            let game = own.as_ref().unwrap_or(&equal);
+            let hand = play_hand_known(game, &Rake::NONE, deal, &mut players, &seeds[..n], &ids, &mut decisions)
                 .expect("a seeded deal is valid");
             let mut scores = [0.0; MAX_PLAYERS];
             for (x, &p) in scores.iter_mut().zip(&hand.payouts) {

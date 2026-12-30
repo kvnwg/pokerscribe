@@ -114,6 +114,18 @@ impl Stacks {
         *self == Stacks::Equal
     }
 
+    /// The stacks of `seats` seats for the deal with this seed, where `equal` is everybody's if nothing else is asked for.
+    pub fn of(&self, equal: Chips, seats: usize, deal_seed: u64) -> Vec<Chips> {
+        match self {
+            Stacks::Equal => vec![equal; seats],
+            Stacks::Seats(stacks) => stacks.clone(),
+            Stacks::Drawn(choices) => {
+                let mut rng = Rng::new(mix(deal_seed, 0x5_7AC4));
+                (0..seats).map(|_| choices[below(&mut rng, choices.len() as u64) as usize]).collect()
+            }
+        }
+    }
+
     /// Reads `equal`, `uneven`, `tourney` (drawn from [`UNEVEN_BB`] or [`TOURNEY_BB`]),
     /// `seats:A,B,...` or `drawn:A,B,...`, in big blinds of `big_blind` chips.
     pub fn parse(text: &str, big_blind: Chips) -> Result<Stacks, String> {
@@ -283,17 +295,7 @@ impl MatchConfig {
 
     /// Each seat's stack for the deal with this seed.
     pub fn stacks_for(&self, deal_seed: u64) -> Vec<Chips> {
-        let n = self.lineup.len();
-        match &self.stacks {
-            Stacks::Equal => vec![self.stack; n],
-            Stacks::Seats(stacks) => stacks.clone(),
-            Stacks::Drawn(choices) => {
-                let mut rng = Rng::new(mix(deal_seed, 0x5_7AC4));
-                (0..n)
-                    .map(|_| choices[below(&mut rng, choices.len() as u64) as usize])
-                    .collect()
-            }
-        }
+        self.stacks.of(self.stack, self.lineup.len(), deal_seed)
     }
 
     /// The same match, also scored with AIVAT (the default settings).

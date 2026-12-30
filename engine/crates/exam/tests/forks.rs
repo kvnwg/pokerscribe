@@ -6,7 +6,7 @@ use std::sync::Arc;
 use arena::{Agent, Player, View};
 use cfr::{Game, Node};
 use council::agent::{Council, Fixed, Options};
-use exam::forks::{Anew, Arm, Five, Hands, Job, New, Pile, Plays, Remembers, Rivers, Row, Shared, Sums, HERO};
+use exam::forks::{weak_chairs, Anew, Arm, Five, Hands, Job, New, Pile, Plays, Remembers, Rivers, Row, Shared, Sums, HERO};
 use exam::minds::{Both, Noted};
 use exam::moods::{Keeps, Sits};
 use exam::tiny::Tiny;
@@ -275,6 +275,8 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         players: 1_316_601,
         seed: 1_318_966,
         hands: 50,
+        stacks: arena::Stacks::Equal,
+        chairs: 6,
         pairs: 20,
         ways: Hands::WAYS.to_vec(),
         whole_from: 0.0,
@@ -315,6 +317,36 @@ fn a_bot_that_changes_nothing_reads_zero() {
         let s = row.arms[0];
         assert!(s.decisions > 0);
         assert_eq!((s.chips, s.ways, s.forks), (0.0, [0.0; 3], 0));
+    }
+}
+
+/// The same count where nobody has 100 big blinds, and where every seat has its own stack.
+#[test]
+fn at_other_stacks_the_forks_give_what_the_chips_give() {
+    let list = arena::Stacks::Drawn(vec![1_000, 3_000, 10_000, 25_000]);
+    for stacks in [arena::Stacks::Seats(vec![2_000; 6]), list] {
+        let of = |bot, five| Job { stacks: stacks.clone(), ..job(vec![arm(bot)], five, false) };
+        agrees(&of(OTHER, Five::Strong(Arc::new(PLAIN))), 400);
+        let same = of(PLAIN, Five::Weak(Kind::Formula)).row(0).unwrap().arms[0];
+        assert!(same.decisions > 0);
+        assert_eq!((same.chips, same.ways, same.forks), (0.0, [0.0; 3], 0));
+    }
+}
+
+/// The same count with five, four and three at the table.
+#[test]
+fn with_empty_chairs_the_forks_give_what_the_chips_give() {
+    for chairs in 3..=5 {
+        let of = |bot, five| Job { chairs, ..job(vec![arm(bot)], five, false) };
+        agrees(&of(OTHER, Five::Strong(Arc::new(PLAIN))), 400);
+        for kind in Kind::ALL {
+            let same = of(PLAIN, Five::Weak(kind)).row(0).unwrap().arms[0];
+            assert!(same.decisions > 0);
+            assert_eq!((same.chips, same.ways, same.forks), (0.0, [0.0; 3], 0));
+        }
+    }
+    for chairs in [0, 1, 7] {
+        assert!(Job { chairs, ..job(vec![arm(PLAIN)], Five::Weak(Kind::Formula), false) }.row(0).is_err());
     }
 }
 
@@ -1372,4 +1404,84 @@ fn five_that_think_play_the_hand_and_the_file_plays_it_on() {
     let (think, strong) = (row(Five::Thinkers(other())), row(Five::Strong(other())));
     assert_eq!((think.chips, think.decisions, think.forks, think.odd), (strong.chips, strong.decisions, strong.forks, 0));
     assert!(think.forks > 0 && think.ways != strong.ways, "the play-outs are another's");
+}
+
+/// Some weak and some strong at one table: the forks say what the chips say, however they are averaged.
+#[test]
+fn at_a_mixed_table_too() {
+    let strong = || Arc::new(OTHER) as Shared;
+    for (kind, weak) in [(Kind::Formula, 2), (Kind::Amateur, 3), (Kind::Learned, 2)] {
+        agrees(&job(vec![arm(Cards { soft: true, ..PLAIN })], Five::Mixed(kind, weak, strong()), false), 400);
+    }
+    // Two in one chair, with whole rivers, small pots looked at now and then: the exam's own way.
+    for (kind, weak) in [(Kind::Formula, 3), (Kind::Learned, 2)] {
+        let new = |s: Cards| -> New { Arc::new(move || Box::new(Chair(Arc::new(s)))) };
+        let pair = Arm { plays: Plays::Apart([new(OTHER), new(Cards { soft: true, ..PLAIN })]), same_before_flop: false };
+        let mut pair = job(vec![pair], Five::Mixed(kind, weak, strong()), false);
+        (pair.pairs, pair.ways, pair.rivers, pair.whole_from) = (3, vec![Hands::Own], WHOLE, 10.0);
+        agrees(&pair, 1200);
+    }
+}
+
+/// Notes which seats it was asked to play, and plays on as another strategy.
+struct Asked(Shared, Arc<AtomicUsize>);
+
+impl Strategy for Asked {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        self.1.fetch_or(1 << public.current_player().expect("somebody decides"), Ordering::Relaxed);
+        self.0.action_probs(public, hole, out)
+    }
+}
+
+/// Every chair is weak as often as any other, and the strong one plays in the others and nowhere else.
+#[test]
+fn at_a_mixed_table_the_weak_ones_move_on() {
+    for weak in 1..5 {
+        let all: Vec<[bool; 5]> = (0..5).map(|n| weak_chairs(weak, n)).collect();
+        assert!(all.iter().all(|c| c.iter().filter(|w| **w).count() == weak));
+        assert!((0..5).all(|k| all.iter().filter(|c| c[k]).count() == weak));
+        for (n, chairs) in all.iter().enumerate() {
+            let seen = Arc::new(AtomicUsize::new(0));
+            let mut table = job(vec![arm(OTHER)], Five::Mixed(Kind::Formula, weak, Arc::new(Asked(Arc::new(PLAIN), Arc::clone(&seen)))), false);
+            (table.pairs, table.ways) = (3, vec![Hands::Own]);
+            table.row(n as u64).unwrap();
+            let strong = (0..5).filter(|&k| !chairs[k]).map(|k| 1 << (k + 1)).sum::<usize>();
+            assert_eq!(seen.load(Ordering::Relaxed), strong, "{weak} weak, number {n}");
+        }
+    }
+    for (weak, lone) in [(0, false), (5, false), (2, true)] {
+        assert!(job(vec![arm(OTHER)], Five::Mixed(Kind::Formula, weak, Arc::new(PLAIN)), lone).row(0).is_err());
+    }
+    assert!(Job { chairs: 5, ..job(vec![arm(OTHER)], Five::Mixed(Kind::Formula, 2, Arc::new(PLAIN)), false) }.row(0).is_err());
+}
+
+/// The tables from before the mixed ones, as the engine of before gave them (30 December 2026, e813b061): seating some of both changed none of them.
+#[test]
+fn the_old_tables_stay_as_they_were() {
+    let strong = || Five::Strong(Arc::new(Cards { soft: true, ..PLAIN }));
+    let new = |s: Cards| -> New { Arc::new(move || Box::new(Chair(Arc::new(s)))) };
+    let mut out = vec![];
+    for (five, lone, ways) in [
+        (Five::Weak(Kind::Formula), false, Hands::WAYS.to_vec()),
+        (Five::Weak(Kind::Amateur), false, vec![Hands::Own]),
+        (Five::Weak(Kind::Learned), false, vec![Hands::Own]),
+        (strong(), false, Hands::WAYS.to_vec()),
+        (strong(), true, vec![Hands::Own]),
+        (people(false), false, vec![Hands::Own]),
+    ] {
+        let two = Arm { plays: Plays::Apart([new(OTHER), new(PLAIN)]), same_before_flop: false };
+        let mut table = job(if lone { vec![arm(OTHER)] } else { vec![arm(OTHER), two] }, five, lone);
+        (table.ways, table.rivers, table.whole_from) = (ways, WHOLE, 10.0);
+        let row = table.row(7).unwrap();
+        out.push((row.file.round() as i64, row.arms.iter().map(|s| (s.chips.round() as i64, s.ways.map(|x| (x * 1e3).round() as i64), s.decisions, s.forks)).collect::<Vec<_>>()));
+    }
+    let was: Vec<(i64, Vec<(i64, [i64; 3], u64, u64)>)> = vec![
+        (-307, vec![(-615, [-1817763, -19910, -113280], 6, 6), (-615, [-2773919, -244783, -487570], 54, 6)]),
+        (-10520, vec![(6672, [0, 942041, 0], 13, 13), (6672, [0, -2317305, 0], 63, 12)]),
+        (-2761, vec![(2750, [0, -1070710, 0], 6, 6), (2750, [0, -731854, 0], 60, 7)]),
+        (3692, vec![(-4979, [-4321213, 1918034, -359291], 4, 4), (-4979, [-4321213, 1909241, 168113], 56, 4)]),
+        (18400, vec![(-19076, [0, 677662, 0], 13, 13)]),
+        (14288, vec![(-9619, [0, -2159172, 0], 9, 9), (-9619, [0, -2364549, 0], 62, 12)]),
+    ];
+    assert_eq!(out, was);
 }

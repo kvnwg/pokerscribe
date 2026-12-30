@@ -5,7 +5,7 @@
 //! ```text
 //! warm --file 'FILE?tables=DIR&map=1' --council 'salt=1' --weak formula|amateur|learned|file|limps:N
 //!      --tables N --seed N [--sessions N] [--hands 50,150,300] [--write 4] [--threads 4] --out FILE
-//!      [--odds FILE] [--chips FILE] [--councils 5]
+//!      [--odds FILE] [--chips FILE] [--councils 5] [--his 'FILE2?tables=DIR2&map=1' [--his-out FILE] [--acts-his 1]]
 //! ```
 //!
 //! `file` plays our own file and `limps:N` too, but in every Nth hand it limps where it can: the cheapest thing found
@@ -15,6 +15,9 @@
 //! `--councils N` with one of the exam's kinds: N councils, and the other seats are weak players of that kind too. So one sees what our own copies think of each other.
 //!
 //! `--council` may hold the words of a trial (`council::agent::Trial`). With `pull=` the notes hold the fitted models too.
+//!
+//! `--his`: another file, whose owner takes us for it. In every council's chair a council on that file listens too, which never acts, and its notes go into `--his-out`: what
+//! the owner thinks that we have written down. With `--acts-his 1` the one who acts weak plays that file in between, no longer ours.
 //!
 //! It prints what acting weak costs: the chips of the weak player, over all sessions, up to each number of
 //! hands. The notes of the first `--write` sessions are kept. Seeds: as for `lab`.
@@ -27,6 +30,8 @@ use council::agent::{heard, Listener, Named};
 use council::notes::Notes;
 use council::strategy::Frozen;
 
+#[path = "players/ear.rs"]
+mod ear;
 #[path = "players/seeds.rs"]
 mod seeds;
 #[path = "players/mod.rs"]
@@ -74,7 +79,18 @@ fn main() {
             }
         })
     };
-    let councils = heard("council", council, Some(hear));
+    let mut councils = heard("council", council, Some(hear));
+    let of_his = |words: &str| Arc::new(Named::open_on_trial(&format!("{}&{words}", get("his", ""))).unwrap_or_else(|e| panic!("--his: {e}")));
+    let his: Arc<Mutex<Vec<String>>> = Arc::default();
+    if args.contains_key("his-out") {
+        let (after, lines) = (after.clone(), Arc::clone(&his));
+        let hear: Listener = Arc::new(move |session: u64, hands: u32, me: u32, notes: &HashMap<u32, Notes>| {
+            if session < write && after.contains(&hands) {
+                lines.lock().expect("no thread has died").extend(notes.iter().map(|(&about, notes)| Frozen::line(session, hands, me, about, notes)));
+            }
+        });
+        councils = ear::with_ear(councils, heard("his", of_his(get("council", "")), Some(hear)));
+    }
     let chips: Mutex<HashMap<u64, Vec<f64>>> = Mutex::default();
     let seen = |x: SessionSeen<'_>| {
         let us = x.ids.iter().position(|&id| id == 0).expect("the weak player sits somewhere");
@@ -85,7 +101,7 @@ fn main() {
         }
     };
     let plain = Arc::new(Named::parse(&format!("{}{sep}kinds=none&notes=off&gate=off", get("file", ""))).and_then(|x| x.open()).expect("the file"));
-    let plain = council::agent::agent("plain", plain);
+    let plain = council::agent::agent("plain", if number("acts-his", "0") == 1 { of_his("kinds=none&notes=off&gate=off") } else { plain });
     let weak = Agent::new("weak", move || match (kind, acts) {
         (Some(kind), _) => Box::new(Weak { kind, tables, now: None }) as Box<dyn Player>,
         (_, Some((how, until))) => Box::new(Acts::new(plain.player(), how, until)),
@@ -113,7 +129,13 @@ fn main() {
     if let Some(path) = args.get("odds") {
         std::fs::write(path, odds.lock().expect("no thread has died").concat()).expect("the odds are written");
     }
-    let mut lines = std::mem::take(&mut *lines.lock().expect("no thread has died"));
-    lines.sort();
-    std::fs::write(get("out", "notes.txt"), lines.concat()).expect("the notes are written");
+    let write = |path: &str, lines: &Mutex<Vec<String>>| {
+        let mut lines = std::mem::take(&mut *lines.lock().expect("no thread has died"));
+        lines.sort();
+        std::fs::write(path, lines.concat()).expect("the notes are written");
+    };
+    write(get("out", "notes.txt"), &lines);
+    if let Some(path) = args.get("his-out") {
+        write(path, &his);
+    }
 }

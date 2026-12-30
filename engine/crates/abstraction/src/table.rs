@@ -25,8 +25,6 @@ use std::io::{self, Read, Write};
 use std::path::Path;
 
 pub const MAGIC: &[u8; 8] = b"PSABSTR\n";
-/// A table of which only the name is here ([`Table::name_only`]).
-const NAME_ONLY: &[u8; 8] = b"PSABSNAM";
 /// Changes when the file layout or the meaning of a field changes.
 pub const FORMAT_VERSION: u32 = 1;
 
@@ -191,8 +189,6 @@ pub struct Table {
     /// `buckets * centroid_dim` numbers.
     pub centroids: Vec<f32>,
     pub metric: MetricData,
-    /// The table's groups were left at home, and only its name is here: its file's checksum ([`Table::name_only`]).
-    name_only: Option<u64>,
 }
 
 fn bad(message: impl Into<String>) -> io::Error {
@@ -259,7 +255,6 @@ impl Table {
             equity,
             centroids,
             metric,
-            name_only: None,
         }
     }
 
@@ -310,7 +305,6 @@ impl Table {
 
     /// Feeds the file's bytes, all but the checksum at the end, to `f` in pieces.
     fn pieces(&self, mut f: impl FnMut(&[u8])) {
-        assert!(self.name_only.is_none(), "only the name of the {} table is here, not its groups", self.header.street.name());
         f(MAGIC);
         f(&FORMAT_VERSION.to_le_bytes());
         f(&(self.header_json.len() as u32).to_le_bytes());
@@ -351,9 +345,6 @@ impl Table {
 
     /// The checksum the file ends with, as 16 hex digits.
     pub fn checksum(&self) -> String {
-        if let Some(checksum) = self.name_only {
-            return format!("{checksum:016x}");
-        }
         let mut hash = Xxh64::new(0);
         self.pieces(|piece| hash.update(piece));
         format!("{:016x}", hash.finish())
@@ -498,44 +489,7 @@ impl Table {
             equity,
             centroids,
             metric,
-            name_only: None,
         })
-    }
-
-    /// What is left of the table file at `path` when its groups stay at home: its header and its checksum, some hundred
-    /// bytes in place of 124 MB. A strategy file that is cut before a street (`blueprint small cut`) needs no groups there,
-    /// but whoever opens it still sees which table it was trained with. Asking such a table for a hand's group panics.
-    pub fn name_only(path: &Path) -> io::Result<Vec<u8>> {
-        let table = Table::load(path)?;
-        let mut out = NAME_ONLY.to_vec();
-        out.extend(FORMAT_VERSION.to_le_bytes());
-        out.extend((table.header_json.len() as u32).to_le_bytes());
-        out.extend(&table.header_json);
-        out.extend(u64::from_str_radix(&table.checksum(), 16).expect("16 hex digits").to_le_bytes());
-        let own = xxh64(&out);
-        out.extend(own.to_le_bytes());
-        Ok(out)
-    }
-
-    /// Reads what [`Table::name_only`] made.
-    pub fn from_name(bytes: &[u8]) -> io::Result<Table> {
-        let (body, own) = bytes.split_at_checked(bytes.len().saturating_sub(8)).filter(|x| x.0.len() >= 24).ok_or_else(|| bad("file cut short"))?;
-        if &body[..8] != NAME_ONLY || body[8..12] != FORMAT_VERSION.to_le_bytes() || own != xxh64(body).to_le_bytes() {
-            return Err(bad("not the name of an abstraction table, or a damaged one"));
-        }
-        let header_len = u32::from_le_bytes(body[12..16].try_into().unwrap()) as usize;
-        if body.len() != 24 + header_len {
-            return Err(bad("the name's length doesn't fit"));
-        }
-        let header_json = body[16..16 + header_len].to_vec();
-        let header = serde_json::from_slice(&header_json).map_err(|e| bad(format!("bad header: {e}")))?;
-        let checksum = u64::from_le_bytes(body[16 + header_len..].try_into().unwrap());
-        Ok(Table { header, header_json, payload: vec![], sizes: vec![], equity: vec![], centroids: vec![], metric: MetricData::None, name_only: Some(checksum) })
-    }
-
-    /// Whether only the table's name is here.
-    pub fn is_name_only(&self) -> bool {
-        self.name_only.is_some()
     }
 
     /// Reads only the header of a table file.

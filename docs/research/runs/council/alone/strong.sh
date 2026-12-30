@@ -20,9 +20,9 @@ A="$LENT&rise=0.02"; B="pays=0.19&$NEW&lent=1&agree=off&bluffs=off&sizes=agree&p
 roof=("$A&guests=0:0" "$B" "$B&guests=0:0" "${A/pays=0.19/pays=0.000001}&guests=0:0")
 # SITS_ALONE.md: today's, A and B told that nobody else at the table is one of ours. BIN=room8. What they are without the word: set rises (today's, A) and roof (B).
 told=("$P&shared=off" "$A&shared=off" "$B&shared=off"); toldb=("${told[@]}" "$B")
-first=("$P" "$A" "$B" "${told[@]}")   # with HANDS=100
+early=("$P" "$A" "$B" "${told[@]}")   # with HANDS=100
 again=("$A" "$B" "${told[@]:1}" "${A/rise=0.02/rise=0.03}&shared=off" "${A/rise=0.02/rise=0.04}&shared=off" "${B/rise=0.02/rise=0.03}&shared=off" "${B/rise=0.02/rise=0.04}&shared=off")
-steep=("${again[@]:4}"); a3=("${again[4]}"); a4=("${again[5]}"); b3=("${again[6]}"); b4=("${again[7]}")   # those of them that hold at the strong tables, at the mixed ones
+steepb=("${again[@]:6}"); steep=("${again[@]:4}"); a3=("${again[4]}"); a4=("${again[5]}"); b3=("${again[6]}"); b4=("${again[7]}")   # those of them that hold at the strong tables, at the mixed ones
 S3="$W/stranger3.bps?tables=$W/k10t&$R"; S4="$W/stranger4.bps?tables=$W/k40t&$R"
 log() { echo "$(date -u +%FT%TZ) $*" >> "$W/log"; }
 play() { # weak ones, stranger, kind:letters:players:cards:from, first session

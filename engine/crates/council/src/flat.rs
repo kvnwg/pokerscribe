@@ -43,7 +43,7 @@ impl Flat {
 
 /// What our file does with each of `held` at a spot, by kind of move: the chance of `did`, and the chances of the other kinds that the rules allow. A raise is whatever isn't
 /// something else.
-pub(crate) fn by_kind(s: &State, did: Did, file: &dyn File, held: &[[Card; 2]]) -> (Vec<f64>, Vec<Vec<f64>>) {
+fn by_kind(s: &State, did: Did, file: &dyn File, held: &[[Card; 2]]) -> (Vec<f64>, Vec<Vec<f64>>) {
     let public = PublicState::new(s);
     let legal = s.legal_actions();
     let ask = |action| {

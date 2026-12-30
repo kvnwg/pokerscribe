@@ -2,9 +2,9 @@
 
 /// Blocks of `docs/research/seeds.json` that were given out after the council's own code (`council::is_ours`) had got its mark for the exam. They stand here,
 /// so that the mark doesn't change for a number: `council-fitting`, `council-bold`, `council-judge`, `bold-safety`, `bold-fielded`, `mixed-pots`, `worth-their-price`,
-/// `unshown-gifts`, `strong-stranger`, `carried-files`.
+/// `unshown-gifts`, `strong-stranger`, `among-strangers`.
 fn late(seed: u64) -> bool {
-    matches!(seed, 1_318_771..=1_318_800 | 1_320_261..=1_320_340 | 1_320_351..=1_320_480 | 1_320_561..=1_320_740 | 1_320_921..=1_320_960 | 1_321_101..=1_321_140)
+    matches!(seed, 1_318_771..=1_318_800 | 1_320_261..=1_320_340 | 1_320_351..=1_320_480 | 1_320_561..=1_320_740 | 1_320_801..=1_320_840 | 1_320_921..=1_320_960)
 }
 
 pub fn ours(seed: u64) -> bool {

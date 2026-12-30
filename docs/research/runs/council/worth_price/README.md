@@ -176,7 +176,7 @@ If no form is: that is the answer, with what stood in the way.
 
 ## Seeds
 
-`worth-their-price`, 1,320,641 to 1,320,700 (`seeds.json`): acting weak 641; the strikes' deals 642; acting weak for the fresh strikes 643 and their deals 644; the fresh sessions 651 to 655 (643 to 655 weren't needed: no form got that far); practice, never counted, 691 to 700; the rest held. The weak players of the replay and of its check are the judge's, on the judge's cards. The folk's sealed seeds and the held-out tables are played by nobody.
+`worth-their-price`, 1,320,641 to 1,320,700 (`seeds.json`): acting weak 641; the strikes' deals 642; acting weak for the fresh strikes 643 and their deals 644; the fresh sessions 651 to 655 (643 to 655 weren't needed here: no form got that far; `which.sh` takes 644 and 651 to 655 for the real file's logs, `ALONE.md`; 656 to 659 are for `../rest/README.md`); practice, never counted, 691 to 700; the rest held. The weak players of the replay and of its check are the judge's, on the judge's cards. The folk's sealed seeds and the held-out tables are played by nobody.
 
 ## The programs
 

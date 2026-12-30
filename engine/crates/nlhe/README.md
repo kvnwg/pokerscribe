@@ -66,6 +66,13 @@ Not covered: straddles, running it twice, more than 6 players. A small blind equ
 to the big blind is allowed (the button still acts first heads-up), but the reference
 fixtures only use a small blind below the big blind.
 
+## Empty chairs
+
+`Chairs::new(&config, 6)` lays a hand of three to five players out as a hand of six in which the empty chairs have folded
+first: the button is chair 0, the blinds follow, and whoever sits before the button keeps that distance. `laid(&state)` gives the
+six-seat state, `seat` and `chair` say who sits where. Blinds, bets, stacks, the pot and what is allowed are the same in
+both. There is no layout for a full table, for two players or with an ante.
+
 ## API
 
 ```rust

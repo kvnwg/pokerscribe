@@ -14,10 +14,25 @@
 //!   With `second=FILE2&second-pays=X` a second file plays some of its hands (`council::second`). Its moves are then the ones that the council's are priced against.
 //!   **What the switch brings** is priced too: at our first decision in each of its hands, the whole hand is played `--price` times by either file, against the very
 //!   players and hands at the table (column `switched`). With the priced changes on top that is all an arm wins more than our file, without most of the luck.
+//!   With `seen=N` it has watched the very five for N hands before the session's first one, on cards of their own and with our plain file in our chair: what learning in one
+//!   evening costs. Nothing of those hands counts, and no account is kept with it. **A measuring tool too.**
+//!   With `told=holds+answers+leads` besides, or some of the three, its fitted models are told that part of the truth: what each player holds after what it did, what it does
+//!   when it has to answer a bet, and when it may check (`council::models::Halves`; the folk's moods aside). `by=` says who tells it: `truth`, the five themselves; `words`, the
+//!   same as well as a table of our learned types can say it; `often`, only how often they do each thing in every kind of spot, with the hands that our types would do it with; `mean`, the
+//!   mean of 200 others by the right maker; a number, what our chair would have learned on so many earlier evenings with that crowd; `tonight`, what it learns this evening from
+//!   what everybody at the table sees, for all five together.
+//!   With `met=formula*100+amateur*30` (and `types=K`, `lean=X`) its learned kind has more types: those that our chair would have learned on so many earlier evenings with that crowd,
+//!   from the moves and the cards that were shown (`players/words.rs`). None of the people met sits at a table that counts. **A measuring tool as well.**
 //! - **`file=PATH`**: that file alone in every hand, on the same card groups as `--file`. Its chips count, and nothing of it is priced.
 //! - **Somebody who sees more than anybody at a table can** (`see=`). `see=truth` knows the strategies of the very five who sit
 //!   there, never their cards. `see=maker` has 200 others from the same maker and finds out who fits, as the council does.
-//!   Hands are read, moves are played out and one is chosen as in the council, by `margin=`, `deals=` and `hedge=`. **These are
+//!   `see=strangers` has the same others and never finds out. `see=words` knows each of the five as well as our learned types' tables can say it, and no better
+//!   (`players/words.rs`), `see=fine` with the price of a bet told more finely, and `see=mean` has one such table for all five: the mean of the 200 others.
+//!   `see=remembered&evenings=N&lean=X` has one such table for the crowd too, but learned only from what our chair could see on N evenings at other tables of theirs, on top of the
+//!   mean of our own learned types, which is `see=ours`. With `types=K` it sorts the people it watched into K types, a table each, and finds out who fits which.
+//!   Hands are read, moves are played out and one is chosen as in the council, by `margin=`, `deals=` and `hedge=`.
+//!   `later=N` (only with `see=truth&margin=0&hedge=0`) plans ahead: in the play-outs it chooses each later move of ours the same way, by N deals each
+//!   (`council::planning`, `docs/research/runs/council/rest/PLANNING.md`), instead of going on by the best of four simple plans. **These are
 //!   measuring tools. They aren't bots, they have no name outside this program, and they may never sit an exam.**
 //!
 //! `--table G`, `T`, `D` or `R` seats our own practice players (`council::practice`), on whom a council's numbers may be learned.
@@ -52,8 +67,6 @@
 //! `--flat 'POWER:SLIP;...'` adds how likely our file was to do all that he did before the hand, as a logarithm, and after it the same for each guess at a strong player who isn't
 //! one of us (`council::flat`, `docs/research/runs/council/strong_stranger/README.md`).
 //! `--also 'WORD=FILE?tables=DIR&map=1;...'` adds the same for other strong files, each as it is and then with every guess of `--also-flat` (`1:0.02` unless said).
-//! With `--also-flat cut` each stands there as it is, and then as WORD-1, WORD-2 and WORD-3: asked only before the flop, up to the flop and up to the turn, and `--file` after it ([`split::told`]).
-//! A file that holds only its first pages (`blueprint small cut`) has the columns of the cuts it holds, and none for itself whole.
 //!
 //! `--file 'FILE?tables=DIR&map=1&patch=PATCH'`: the file with its mend for very big raises before the flop, as our best bot has it.
 //!
@@ -75,22 +88,21 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::io::Write;
 use std::sync::atomic::{AtomicU64, Ordering};
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 use std::time::Instant;
 
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use blueprint::seat::visible_state;
-use council::agent::{agent, ByFile, Council, Named, Options, Trial};
+use council::agent::{agent, Adviser, ByFile, Council, Named, Options, Trial};
 use council::cards::{mask, OnBoard, Starts, HANDS};
 use council::diary;
 use council::dice::Dice;
 use council::ledger;
 use council::flat::{self, Flat};
 use council::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, Others, Weighing};
-use council::models::{Kind, Model, OpenBook};
+use council::models::{Kind, Model, OpenBook, Part};
 use council::people::{self, Moods, Person, Source};
 use council::second;
-use council::split;
 use council::spot::{Did, SEATS};
 use council::File;
 use exam::open_book::{hands, Open};
@@ -109,6 +121,8 @@ mod pages;
 mod seeds;
 #[path = "players/own.rs"]
 mod own;
+#[path = "players/words.rs"]
+mod words;
 #[path = "../tests/common/toy.rs"]
 mod toy;
 #[path = "../tests/common/loose.rs"]
@@ -152,6 +166,8 @@ const ASKED: usize = 12;
 const LEAST_HAND: f64 = 1e-3;
 const LEAST_SHOWN: f64 = 0.02;
 const SALT: u64 = 1;
+/// Whose hands are watched beforehand: their cards come from here.
+const WATCHED: u64 = 0x5EE9;
 
 /// One of the exam's weak players whose strategy is known.
 #[derive(Clone, Copy)]
@@ -342,8 +358,127 @@ struct Seer {
     tables: Tables,
     /// Empty: it knows the five themselves.
     crowd: Arc<Vec<Model>>,
+    known: Known,
     weighing: Weighing,
     by_file: ByFile,
+    /// So many deals for each of its later decisions, if it plans ahead (`later=`, [`council::planning`]). 0: it goes on by a few simple plans.
+    later: f64,
+}
+
+/// What of the truth a seer knows (`see=`).
+enum Known {
+    /// Everything about the five, or about the crowd and by and by who in it fits.
+    All,
+    /// The crowd, and never who fits.
+    Strangers,
+    /// Each of the five in the words of our learned types.
+    Words(Own),
+    /// The same one for all five: the crowd's mean in those words.
+    Mean(Model),
+}
+
+/// Hands of the five that go into their tables, and tables of the crowd that go into its one, with the hands at each.
+const COUNTED: u64 = 20_000;
+const CROWDED: (u64, u64) = (40, 4000);
+
+/// How the five of a session are put in words.
+#[derive(Clone)]
+enum Own {
+    /// As well as a table can say it. What a player hardly ever has to answer comes from the crowd's mean.
+    Whole(words::Cut, Arc<words::Table>),
+    /// Right about how often in every kind of spot, and with the hands that our own learned types would do it with.
+    Often(Arc<words::Table>),
+}
+
+/// The five of a session in words. A program plays at one kind of table, and counts each session once for all arms that don't ask for prices.
+fn in_words(tables: &Tables, plain: &Arc<Council>, session: u64, own: &Own) -> Vec<Model> {
+    static COUNTED_ONCE: Mutex<Vec<(u64, Arc<OnceLock<words::Coarse>>)>> = Mutex::new(vec![]);
+    let books = tables.truth(session);
+    let count = || {
+        let mut counting = words::Counting::new(5);
+        let five = tables.open(session).into_iter().map(|x| x.agent("open")).collect();
+        counting.play(agent("plain", Arc::clone(plain)), five, &books, COUNTED, mix(mix(tables.seed, session), WATCHED + 1));
+        counting
+    };
+    let once = || {
+        let mut all = COUNTED_ONCE.lock().expect("nobody failed");
+        match all.iter().find(|x| x.0 == session) {
+            Some(x) => Arc::clone(&x.1),
+            None => {
+                all.push((session, Arc::default()));
+                Arc::clone(&all[all.len() - 1].1)
+            }
+        }
+    };
+    let found = match own {
+        Own::Whole(words::Cut::Types, crowd) => once().get_or_init(|| count().coarsely()).tables(crowd),
+        Own::Whole(cut, crowd) => count().tables(*cut, Some(crowd)),
+        Own::Often(start) => once().get_or_init(|| count().coarsely()).often(start),
+    };
+    found.into_iter().zip(books).map(|(table, book)| Model::Open(Arc::new(words::InWords { table, sizes: words::Sizes::Books(vec![book]) }))).collect()
+}
+
+/// The mean of the crowd in words, worked out once: a program plays at one kind of table and with one seed.
+fn mean(tables: &Tables, plain: &Arc<Council>, seed: u64, crowd: &[Model]) -> Arc<words::Table> {
+    static ONCE: OnceLock<Arc<words::Table>> = OnceLock::new();
+    Arc::clone(ONCE.get_or_init(|| crowds_mean(tables, plain, seed, crowd)))
+}
+
+fn crowds_mean(tables: &Tables, plain: &Arc<Council>, seed: u64, crowd: &[Model]) -> Arc<words::Table> {
+    let kind = tables.kind.unwrap_or(exam::Kind::Amateur);
+    let part = |tables: std::ops::Range<u64>| {
+        let mut counting = words::Counting::new(1);
+        for table in tables {
+            let which = |i: u64| (table * 5 + i) % CROWD;
+            let five = (0..5).map(|i| Open::drawn(kind, &mut Rng::new(mix(seed, which(i)))).agent("open")).collect();
+            let books: Vec<Model> = (0..5).map(|i| crowd[which(i) as usize].clone()).collect();
+            counting.play(agent("plain", Arc::clone(plain)), five, &books, CROWDED.1, mix(mix(seed, table), WATCHED + 2));
+        }
+        counting
+    };
+    let all = std::thread::scope(|scope| {
+        let parts: Vec<_> = (0..4).map(|k| scope.spawn(move || part(CROWDED.0 * k / 4..CROWDED.0 * (k + 1) / 4))).collect();
+        parts.into_iter().map(|x| x.join().expect("a part of the crowd")).reduce(words::Counting::and).expect("four parts")
+    });
+    all.tables(words::Cut::Types, None).remove(0)
+}
+
+/// Tables for a crowd's types, one or more, from what our chair could see in `evenings` evenings of 300 hands, each at another table of people drawn by `seed`: none of them sits
+/// at a table that counts.
+fn remembered(kind: exam::Kind, plain: &Arc<Council>, seed: u64, evenings: u64, types: usize, lean: f64) -> (Vec<Arc<words::Table>>, council::doubles::Sizes) {
+    let part = |evenings: std::ops::Range<u64>| {
+        let mut watched = words::Watched::default();
+        for e in evenings {
+            let five = (0..5).map(|i| Open::drawn(kind, &mut Rng::new(mix(mix(seed, WATCHED + 3), e * 5 + i))).agent("open")).collect();
+            watched.watch(agent("plain", Arc::clone(plain)), five, 300, mix(mix(seed, e), WATCHED + 4));
+        }
+        watched
+    };
+    let all = std::thread::scope(|scope| {
+        let parts: Vec<_> = (0..4).map(|k| scope.spawn(move || part(evenings * k / 4..evenings * (k + 1) / 4))).collect();
+        parts.into_iter().map(|x| x.join().expect("some evenings")).reduce(words::Watched::and).expect("four parts")
+    });
+    let one = all.table(&words::ours(), lean, 12);
+    (if types == 1 { vec![one] } else { all.types(&one, types, lean, 8) }, all.sizes())
+}
+
+/// Types that our council has learned on earlier evenings, by the words of `met=`: crowds with a + between them, each as `formula*100` (its evenings). They are learned once for all
+/// arms, and lent.
+fn met(words: &str, plain: &Arc<Council>, seed: u64, types: usize, lean: f64) -> Vec<usize> {
+    static KEPT: Mutex<Vec<(String, usize)>> = Mutex::new(vec![]);
+    let mut kept = KEPT.lock().expect("nobody failed");
+    let one = |word: &str| {
+        let key = format!("{word} {types} {lean}");
+        if let Some(x) = kept.iter().find(|x| x.0 == key) {
+            return x.1;
+        }
+        let (name, evenings) = word.split_once('*').unwrap_or_else(|| panic!("met={words}: a crowd is formula*100"));
+        let (tables, sizes) = remembered(exam::Kind::named(name).unwrap_or_else(|| panic!("met={words}: no kind {name}")), plain, seed, evenings.parse().expect("a number of evenings"), types, lean);
+        let file = council::models::lend(words::as_types(&tables, sizes));
+        kept.push((key, file));
+        file
+    };
+    words.split('+').map(one).collect()
 }
 
 struct SeerSeated {
@@ -380,7 +515,11 @@ impl Player for SeerSeated {
     fn begin_session(&mut self, session: u64) {
         self.notes.clear();
         self.pasts.clear();
-        self.five = self.seer.tables.truth(session);
+        self.five = match &self.seer.known {
+            Known::Words(own) => in_words(&self.seer.tables, &self.seer.plain, session, own),
+            Known::Mean(model) => vec![model.clone(); 5],
+            Known::All | Known::Strangers => self.seer.tables.truth(session),
+        };
         self.weak = self.seer.tables.weak(session);
     }
 
@@ -416,6 +555,13 @@ impl Player for SeerSeated {
             let asked = [Asked { hand, homes: vec![home] }];
             let clock = Clock::default();
             let seed = council::dice::mix(SALT, spot(&s));
+            if seer.later > 0.0 {
+                let them = std::array::from_fn(|k| still_in(k).then(|| (id(k) as usize, &self.five[id(k) as usize - 1])));
+                let inside = Weighing { deals: seer.later / 96.0, ..seer.weighing };
+                let action = council::planning::Planner::new(hand, them, followed.moods, seer.plain.file(), inside, seed).act(&s, home, &mut followed);
+                self.followed = followed;
+                return action;
+            }
             let answers = judge_by(&s, &others, &[0], &asked, &mut followed, seer.plain.file(), &Weighing { by_file: seer.by_file.at(&s), ..seer.weighing }, seed, &clock);
             answers[0][0]
         };
@@ -432,7 +578,7 @@ impl Player for SeerSeated {
                 past.add(nets[seat] as f32 / s.big_blind() as f32, entered(s.history(), seat));
             }
         }
-        if self.seer.crowd.is_empty() {
+        if self.seer.crowd.is_empty() || matches!(self.seer.known, Known::Strangers) {
             return;
         }
         let starts = Starts::get();
@@ -481,6 +627,116 @@ impl Player for SeerSeated {
     }
 }
 
+/// Somebody who has watched the five for so many hands before the session begins, `seen=N`.
+struct Studied {
+    inner: Box<dyn Player>,
+    /// Sits in our chair in those hands.
+    plain: Arc<Council>,
+    tables: Tables,
+    hands: u64,
+    /// The seed of the sessions; the watched hands have others.
+    seed: u64,
+}
+
+impl Player for Studied {
+    fn begin_session(&mut self, session: u64) {
+        self.inner.begin_session(session);
+        let usual = SessionConfig::new(self.seed, 1);
+        let game = Config::new(&[usual.stack; 6], usual.small_blind, usual.big_blind, 0, 0).expect("a table");
+        // Players with moods leave copies of themselves for the counted hands only.
+        let left = MOODS.with_borrow_mut(std::mem::take);
+        let mut players: Vec<Box<dyn Player>> = std::iter::once(agent("plain", Arc::clone(&self.plain))).chain(self.tables.agents(session)).map(|x| x.player()).collect();
+        players.iter_mut().for_each(|p| p.begin_session(session));
+        let (mut ids, mut decisions) = ((0..6).collect::<Vec<u32>>(), arena::Decisions::new());
+        for h in 0..self.hands {
+            let deal = mix(mix(mix(self.seed, session), WATCHED), h);
+            let seeds: Vec<u64> = ids.iter().map(|&id| mix(mix(deal, 1), 100 + id as u64)).collect();
+            let hand = arena::play_hand_known(&game, &nlhe::Rake::NONE, nlhe::Deal::from_seed(deal, 6, 0), &mut players, &seeds, &ids, &mut decisions).expect("a seeded deal is valid");
+            let us = ids.iter().position(|&id| id == 0).expect("we sit somewhere");
+            let view = View::finished(&hand.state, us, seeds[us], hand.payouts[us]).with_ids(&ids);
+            self.inner.begin_hand(&view);
+            self.inner.end_hand(&view);
+            players.rotate_right(1);
+            ids.rotate_right(1);
+        }
+        MOODS.with_borrow_mut(|all| *all = left);
+    }
+
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.inner.begin_hand(view)
+    }
+
+    fn act(&mut self, view: &View<'_>) -> Action {
+        self.inner.act(view)
+    }
+
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.inner.end_hand(view)
+    }
+}
+
+/// A council whose fitted models are told a part of the truth, `told=`.
+struct Told {
+    adviser: Adviser,
+    tables: Tables,
+    part: Part,
+    by: By,
+    /// Tonight's hands, and how many there were ([`By::Tonight`]).
+    watched: words::Watched,
+    hands: usize,
+}
+
+/// Who tells it, `by=`.
+#[derive(Clone)]
+enum By {
+    /// The five themselves.
+    Truth,
+    /// The five themselves, put in words, with somebody for our chair while they are counted.
+    Own(Own, Arc<Council>),
+    /// One table for them all: the crowd's mean, or what our chair would have learned on earlier evenings with that crowd.
+    Table(Model),
+    /// Nobody: one table for all five, learned from this evening's hands so far, with what everybody at the table sees. It leans on this one, so strongly.
+    Tonight(Arc<words::Table>, f64),
+}
+
+/// After so many hands tonight's table is learned anew.
+const ANEW: usize = 10;
+
+impl Player for Told {
+    fn begin_session(&mut self, session: u64) {
+        self.adviser.begin_session(session);
+        (self.watched, self.hands) = (words::Watched::evening(), 0);
+        let five = match &self.by {
+            By::Truth => self.tables.truth(session),
+            By::Own(own, plain) => in_words(&self.tables, plain, session, own),
+            By::Table(model) => vec![model.clone(); 5],
+            By::Tonight(start, _) => vec![Model::Open(Arc::new(words::InWords { table: Arc::clone(start), sizes: words::Sizes::Seen(self.watched.sizes()) })); 5],
+        };
+        five.into_iter().zip(1..).for_each(|(truth, id)| self.adviser.told(id, truth, self.part));
+    }
+
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.adviser.begin_hand(view)
+    }
+
+    fn act(&mut self, view: &View<'_>) -> Action {
+        self.adviser.act(view)
+    }
+
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.adviser.end_hand(view);
+        let By::Tonight(start, lean) = &self.by else { return };
+        let ids: Vec<u32> = (0..view.num_players()).map(|seat| view.player_id(seat).expect("a session")).collect();
+        self.watched.see(&view.config(), &visible_state(view), &ids);
+        self.hands += 1;
+        if self.hands % ANEW == 0 {
+            let table = self.watched.table(start, *lean, 6);
+            let model = Model::Open(Arc::new(words::InWords { table, sizes: words::Sizes::Seen(self.watched.sizes()) }));
+            (1..=5).for_each(|id| self.adviser.told(id, model.clone(), self.part));
+        }
+    }
+}
+
 /// A file that plays alone, as a council that asks nobody.
 fn alone(file: Arc<dyn File>) -> Council {
     Council::new(file, Named::parse("f?kinds=none&notes=off&gate=off").expect("options").options)
@@ -500,15 +756,51 @@ fn opponent(name: &str) -> Agent {
 }
 
 /// An arm by its words: a seer, or a council with its options, and beside it the file that plays some of its hands, alone. `name`: our file's.
-fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64, books: Option<usize>) -> (Agent, Option<Council>) {
+fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64, books: Option<usize>, seed: u64) -> (Agent, Option<Council>) {
+    if let Some(hands) = words.split('&').find_map(|x| x.strip_prefix("seen=")) {
+        assert!(!words.contains("pays=") && !words.starts_with("file="), "seen= is for a council that keeps no accounts, or a seer");
+        let hands = hands.parse().expect("seen=: a number of hands");
+        let rest: Vec<&str> = words.split('&').filter(|x| !x.starts_with("seen=")).collect();
+        let (known, _) = arm(&rest.join("&"), name, file, tables, crowd_seed, None, seed);
+        let plain = Arc::new(alone(Arc::clone(file)));
+        return (Agent::new(words, move || Box::new(Studied { inner: known.player(), plain: Arc::clone(&plain), tables, hands, seed })), None);
+    }
     if let Some(path) = words.strip_prefix("file=") {
         return (agent(words, Arc::new(alone(beside(name, path)))), None);
+    }
+    if let Some(parts) = words.split('&').find_map(|x| x.strip_prefix("told=")) {
+        let has = |part: &str| parts.split('+').any(|x| x == part);
+        let part = Part { holds: has("holds"), answers: has("answers"), leads: has("leads") };
+        assert!(parts.split('+').all(|x| ["holds", "answers", "leads"].contains(&x)), "told=: holds, answers, leads, with a + between them");
+        let word = |key: &str| words.split('&').find_map(|x| x.strip_prefix(key));
+        let lean = word("lean=").map_or(4.0, |x| x.parse().expect("lean= a number"));
+        let plain = Arc::new(alone(Arc::clone(file)));
+        let by = match word("by=") {
+            None | Some("truth") => By::Truth,
+            Some("tonight") => By::Tonight(words::ours(), lean),
+            Some("mean") => {
+                let people = tables.crowd(crowd_seed);
+                By::Table(Model::Open(Arc::new(words::InWords { table: mean(&tables, &plain, crowd_seed, &people), sizes: words::Sizes::Books(people) })))
+            }
+            Some("words") => By::Own(Own::Whole(words::Cut::Types, mean(&tables, &plain, crowd_seed, &tables.crowd(crowd_seed))), plain),
+            Some("often") => By::Own(Own::Often(words::ours()), plain),
+            Some("ours") => By::Table(Model::Open(Arc::new(words::InWords { table: words::ours(), sizes: words::Sizes::Seen(words::Watched::default().sizes()) }))),
+            Some(evenings) => {
+                let kind = tables.kind.unwrap_or(exam::Kind::Amateur);
+                let (mut found, sizes) = remembered(kind, &plain, crowd_seed, evenings.parse().expect("by=: truth, words, often, mean, ours, tonight or a number of evenings"), 1, lean);
+                By::Table(Model::Open(Arc::new(words::InWords { table: found.remove(0), sizes: words::Sizes::Seen(sizes) })))
+            }
+        };
+        let rest: Vec<&str> = words.split('&').filter(|x| !["told=", "by=", "lean="].iter().any(|key| x.starts_with(key))).collect();
+        let council = Arc::new(council(&rest.join("&"), file));
+        return (Agent::new(words, move || Box::new(Told { adviser: Adviser::new(Arc::clone(&council)), tables, part, by: by.clone(), watched: words::Watched::evening(), hands: 0 })), None);
     }
     let (trial, rest) = Trial::split(words).unwrap_or_else(|e| panic!("{e}"));
     let see = rest.split('&').find_map(|x| x.strip_prefix("see="));
     let word = |key: &str| rest.split('&').find_map(|x| x.strip_prefix(key));
+    let number = |key: &str, usual: f64| word(key).map_or(usual, |x| x.parse().unwrap_or_else(|_| panic!("{key} a number")));
     let people = lent(word("net="), word("people=").map_or(people::PEOPLE, |x| x.parse().expect("people=: a number")));
-    let rest: Vec<&str> = rest.split('&').filter(|x| !["see=", "net=", "people="].iter().any(|key| x.starts_with(key))).collect();
+    let rest: Vec<&str> = rest.split('&').filter(|x| !["see=", "net=", "people=", "met=", "evenings=", "types=", "lean=", "later="].iter().any(|key| x.starts_with(key))).collect();
     // The letter P only leads to people if somebody lends them or the council has its own, so the kinds are read here, and with them W's folder.
     let options = |text: &str| {
         let ours = |x: &str| x.starts_with("wrong=") || x.starts_with("kinds=") && x != "kinds=none";
@@ -530,26 +822,62 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
     let (ours, second, strangers) = options(&rest.join("&"));
     let Options { hedge, .. } = ours;
     let Some(see) = see else {
-        let council = Council::with_people(Arc::clone(file), ours, people.as_ref()).on_trial(trial).with_strangers(strangers);
+        let types = word("met=").map_or(vec![], |x| met(x, &Arc::new(alone(Arc::clone(file))), crowd_seed, number("types=", 1.0) as usize, number("lean=", 4.0)));
+        let council = types.into_iter().fold(Council::with_people(Arc::clone(file), ours, people.as_ref()), Council::with_types).on_trial(trial).with_strangers(strangers);
         let Some((second, pays, gate)) = second else {
             let council = Arc::new(council);
             return (books.map_or_else(|| agent(words, Arc::clone(&council)), |arm| books::kept(words, &council, arm)), None);
         };
         return (agent(words, Arc::new(council.with_second(Arc::clone(&second), pays, gate))), Some(alone(second)));
     };
-    let crowd = match see {
+    let mut crowd = match see {
         "truth" => vec![],
-        "maker" => tables.crowd(crowd_seed),
-        _ => panic!("see=truth or see=maker"),
+        "maker" | "strangers" => tables.crowd(crowd_seed),
+        "words" | "fine" | "mean" | "ours" | "remembered" => {
+            assert!(!tables.folk && tables.own.is_none() && tables.beside.is_none(), "see={see} is for the exam's three kinds");
+            vec![]
+        }
+        _ => panic!("see=truth, maker, strangers, words, fine, mean, ours or remembered"),
     };
     let weighing = Weighing { agree: true, margin: trial.margin, hedge, keep: 0.0, deals: trial.deals, allowed: trial.allowed, by_file: false, raises: trial.raises };
     let plain = Arc::new(alone(Arc::clone(file)));
-    let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), weighing, by_file: trial.by_file });
+    let known = match see {
+        "strangers" => Known::Strangers,
+        "ours" => Known::Mean(Model::Open(Arc::new(words::InWords { table: words::ours(), sizes: words::Sizes::Books(tables.crowd(crowd_seed)) }))),
+        "remembered" => {
+            let kind = tables.kind.unwrap_or(exam::Kind::Amateur);
+            let (found, sizes) = remembered(kind, &plain, crowd_seed, number("evenings=", 100.0) as u64, number("types=", 1.0) as usize, number("lean=", 4.0));
+            crowd = found.into_iter().map(|table| Model::Open(Arc::new(words::InWords { table, sizes: words::Sizes::Seen(sizes.clone()) }))).collect();
+            if crowd.len() == 1 { Known::Mean(crowd.remove(0)) } else { Known::All }
+        }
+        "words" | "fine" | "mean" => {
+            let people = tables.crowd(crowd_seed);
+            let table = mean(&tables, &plain, crowd_seed, &people);
+            match see {
+                "words" => Known::Words(Own::Whole(words::Cut::Types, table)),
+                "fine" => Known::Words(Own::Whole(words::Cut::Fine, table)),
+                _ => Known::Mean(Model::Open(Arc::new(words::InWords { table, sizes: words::Sizes::Books(people) }))),
+            }
+        }
+        _ => Known::All,
+    };
+    let later = number("later=", 0.0);
+    assert!(later == 0.0 || see == "truth" && trial.margin == 0.0 && hedge == 0.0 && tables.beside.is_none(), "later= is for see=truth&margin=0&hedge=0 among five weak players");
+    let seer = Arc::new(Seer { plain, tables, crowd: Arc::new(crowd), known, weighing, by_file: trial.by_file, later });
     let agent = Agent::new(words, move || {
         let seer = Arc::clone(&seer);
         Box::new(SeerSeated { seer, five: vec![], weak: [true; 5], notes: HashMap::new(), pasts: HashMap::new(), followed: Followed::default(), probs: ActionProbs::new() })
     });
     (agent, None)
+}
+
+/// A council by its words, without a second file and with nobody lent.
+fn council(words: &str, file: &Arc<dyn File>) -> Council {
+    let (trial, rest) = Trial::split(words).unwrap_or_else(|e| panic!("{e}"));
+    let (kinds, rest): (Vec<&str>, Vec<&str>) = rest.split('&').partition(|x| x.starts_with("kinds="));
+    let mut options = Named::parse(&format!("file?{}", rest.join("&"))).unwrap_or_else(|e| panic!("{words}: {e}")).options;
+    kinds.iter().for_each(|x| options.kinds = Kind::of_letters(&x[6..]).unwrap_or_else(|e| panic!("{words}: {e}")));
+    Council::with_people(Arc::clone(file), options, None).on_trial(trial)
 }
 
 /// Counts the time an arm thinks, and its moves.
@@ -726,7 +1054,7 @@ fn main() {
     let judge = Arc::new(alone(Arc::clone(&file)));
     let (agents, seconds): (Vec<Agent>, Vec<Option<Council>>) =
         std::iter::once((agent("plain", Arc::clone(&judge)), None))
-            .chain(names.iter().enumerate().map(|(k, x)| arm(x, &name, &file, tables, 1_317_723, args.contains_key("books").then_some(k + 1))))
+            .chain(names.iter().enumerate().map(|(k, x)| arm(x, &name, &file, tables, 1_317_723, args.contains_key("books").then_some(k + 1), seed)))
             .unzip();
     // Another file's moves aren't changes of ours.
     let other: Vec<bool> = std::iter::once(false).chain(names.iter().map(|x| x.starts_with("file="))).collect();
@@ -744,21 +1072,13 @@ fn main() {
     // For `--track`: by arm, session and player, the hands in which he did more than fold, those in which he acted after the flop and those he showed.
     let track: Mutex<(HashMap<(usize, u64, u32), ([u32; 3], Vec<f64>)>, Vec<String>)> = Mutex::default();
     let guesses = |key: &str, usual: &str| -> Vec<Flat> { get(key, usual).split(';').filter(|x| !x.is_empty()).map(|x| Flat::parse(x).unwrap_or_else(|| panic!("--{key} {x}: POWER:SLIP"))).collect() };
-    let cut = get("also-flat", "") == "cut";
-    let (flats, also_flats) = (guesses("flat", ""), if cut { vec![] } else { guesses("also-flat", "1:0.02") });
+    let (flats, also_flats) = (guesses("flat", ""), guesses("also-flat", "1:0.02"));
     let also = get("also", "");
     let also: Vec<(&str, Arc<dyn File>)> = also.split(';').filter(|x| !x.is_empty()).map(|x| x.split_once('=').expect("--also WORD=FILE")).map(|(word, x)| (word, open(x))).collect();
     // What the columns after `did` say, in their order.
     let of_guess = |word: &str, x: &Flat| format!("{word}{}:{}", x.power, x.slip);
     let mut columns: Vec<String> = if flats.is_empty() && also.is_empty() { vec![] } else { std::iter::once("file".to_string()).chain(flats.iter().map(|x| of_guess("", x))).collect() };
-    // With `--also-flat cut`, which of the four numbers of `split::told` a file has: whole and cut before the flop, the turn and the river; of one with only its first pages, the cuts it holds.
-    let cuts = |file: &dyn File| (0..4).filter(|&k| if k == 0 { file.until() > 3 } else { k <= file.until() }).collect::<Vec<_>>();
-    also.iter().for_each(|(word, file)| {
-        assert!(cut || file.until() > 3, "{word} holds only its first pages: --also-flat cut");
-        if !cut { columns.push(word.to_string()) }
-        columns.extend(also_flats.iter().map(|x| of_guess(&format!("{word}-"), x)));
-        columns.extend(cuts(&**file).into_iter().filter(|_| cut).map(|k| if k == 0 { word.to_string() } else { format!("{word}-{k}") }));
-    });
+    also.iter().for_each(|(word, _)| columns.extend(std::iter::once(word.to_string()).chain(also_flats.iter().map(|x| of_guess(&format!("{word}-"), x)))));
     let config = SessionConfig {
         first: number("first", "0"),
         hands: number("hands", "300") as u32,
@@ -951,12 +1271,7 @@ fn main() {
             let s = &x.hand.state;
             let up: Vec<bool> = (0..6).map(|p| !s.is_folded(p) && s.active_mask().count_ones() > 1).collect();
             let mut of_flats = if columns.is_empty() { vec![None; 6] } else { flat::told(s, us, &up, &*file, &flats) };
-            if cut {
-                let others: Vec<&dyn File> = also.iter().map(|x| &*x.1).collect();
-                let more = split::told(s, us, &up, &*file, &others);
-                of_flats.iter_mut().zip(more).for_each(|(all, more)| if let (Some(all), Some(more)) = (all, more) { all.extend(more.iter().zip(&others).flat_map(|(four, file)| cuts(*file).into_iter().map(|k| four[k]))) });
-            }
-            for (_, other) in also.iter().filter(|_| !cut) {
+            for (_, other) in &also {
                 let more = flat::told(s, us, &up, &**other, &also_flats);
                 of_flats.iter_mut().zip(more).for_each(|(all, more)| if let (Some(all), Some(more)) = (all, more) { all.extend(more) });
             }

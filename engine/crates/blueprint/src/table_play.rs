@@ -512,6 +512,12 @@ impl<B: Bucketer> TableBlueprint<B> {
         self.place(public).node
     }
 
+    /// Whether everybody sat down with exactly the big blinds that this file was trained at.
+    pub fn trained_for(&self, public: &PublicState<'_>) -> bool {
+        let (own, blind) = (self.root.starting_stacks()[0] as u64, self.root.big_blind() as u64);
+        public.starting_stacks().iter().all(|&s| s as u64 * blind == own * public.big_blind() as u64)
+    }
+
     /// The real actions of the menu at a public state (the node's abstract actions turned
     /// into chips as in play, each once), or `None` when the abstract game can't follow the
     /// hand there. For measuring what the menu leaves out (ROADMAP S0.3's menu error).
@@ -799,11 +805,6 @@ impl<B: Bucketer> TableBlueprint<B> {
         own: bool,
     ) -> Option<Read> {
         read_action(self.game.tree(), &self.rules, at, abs, real, action, own)
-    }
-
-    /// The first street about which the strategy can't be asked, because only its first pages are here: 1 to 3, or 4 for a whole one ([`crate::small::Small::until`]).
-    pub fn until(&self) -> usize {
-        self.probs.small().map_or(4, |x| x.until())
     }
 
     /// The smallest raise of the menu at `at`, as a share of the pot there; infinite where it has none.

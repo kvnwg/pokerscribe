@@ -1,0 +1,4 @@
+B1 storms_100_60 open later 0.74 of all hands | strike an open hand -0.055 ± 0.188 (3547) | first 60 hands less trap-all -1.251 ± 0.630 (960) | evening chips, a hand -0.291 ± 0.188 (4800) | account 78.0 sure@60 52 @299 235
+B1 gives_6 open later 0.76 of all hands | strike an open hand +0.281 ± 0.205 (3660) | first 60 hands less trap-all -0.304 ± 0.282 (960) | evening chips, a hand +0.153 ± 0.166 (4800) | account 69.6 sure@60 46 @299 253
+B2 storms_100_60 open later 0.36 of all hands | strike an open hand +0.295 ± 0.332 (1752) | first 60 hands less trap-all -2.207 ± 0.668 (960) | evening chips, a hand -0.334 ± 0.181 (4800) | account 11.5 sure@60 52 @299 234
+B2 gives_6 open later 0.36 of all hands | strike an open hand +0.539 ± 0.342 (1751) | first 60 hands less trap-all +0.104 ± 0.289 (960) | evening chips, a hand +0.218 ± 0.138 (4800) | account 11.6 sure@60 49 @299 263

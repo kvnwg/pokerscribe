@@ -4,8 +4,6 @@
 
 **The question:** what is the fastest and cheapest road to full search (flop, turn, river; pots of two first, bigger pots after that) on `big-tree` that wins against strangers, not only against copies of ourselves, and what does each step cost?
 
-**Since then: the road's bot passed its exam on 26 December 2026, 22:05 UTC.** The bot that thinks on the flop, the turn and the river (`D`) was held against the one that thinks on the last card only (`C`), which had passed half an hour before. `D` wins +2.11 ± 0.16 more than `C` among strong files, +1.94 ± 0.18 at the three strangers' tables alone, and +0.73 ± 0.28 at the weak tables. No limit was broken. Over the bot that doesn't think it wins +3.85 ± 0.30 at the outside bot's table (this page's own test had said +2.25 ± 0.47, before the bot also stayed near its book; both think in pots of two only). The nearest limit is the weak table `formula`, and a finer count of it is read tonight. The owner's word on what follows a pass stands in `docs/research/MANAGER.md`, and the manager carries it out. The verdict: `docs/research/runs/exam/thinker/RESULTS_D.md` (still on the branch `claude/exam-thinker-1`). This branch's machine played its share of both exams, rows in `docs/research/runs/exam/thinker/kit/`.
-
 ## In very plain words
 
 Our best bot learned its whole play beforehand. At the table it only looks things up in one very big book. The strongest bots in the world have such a book too, but they also **stop and think**: this hand, these bets, what now? Ours can't do that yet on the flop and the turn.

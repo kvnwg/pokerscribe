@@ -362,6 +362,11 @@ impl council::File for Patched<dyn council::File> {
             hands.iter().zip(out).filter(|x| answers.row(*x.0).is_some()).for_each(|x| *x.1 = false);
         }
     }
+
+    /// The patch is for the file's own table, where nothing is lost.
+    fn is_lost(&self, public: &PublicState<'_>) -> bool {
+        self.file.is_lost(public)
+    }
 }
 
 /// How a searcher on a patched file reads the moves of a hand ([`crate::over::Over::read_by`]): where the patch answers, by its answers
