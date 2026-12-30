@@ -34,7 +34,7 @@ One council sits at the table, plays our plain file's moves and keeps its notes 
 
 "Open" is the share of hands 2 to 300 before which the notes stand at or above the line. Strangers: the mean of the two strong tables. Weak: the mean of the five kinds. Every form gets its own line, once a flat one (2.94 or more, the same all evening) and once a rising one (2.94, and so much more with every hand), and never one under 2.94.
 
-- **A.** Its line is set so that it is open against strangers as often as B is today. **It passes with at least 3 points more against weak players.**
+- **A.** Its line is set so that it is open against strangers as often as B is today. **It passes with at least 3 points more against weak players.** (If it is open less often than that at 2.94 already, 2.94 is its line.)
 - **B.** Or its line is set so that it is open against weak players 2 points less often than B is today. **It passes with at most half as many open hands against strangers**, at neither of the two more than today.
 - Copies of us may not be open more often than with today's flat line.
 - **If no form passes on the practice evenings, the answer is NO** and nothing is counted. If one does, the best one with its line goes to the counted evenings once, and those decide.
@@ -42,4 +42,4 @@ One council sits at the table, plays our plain file's moves and keeps its notes 
 
 **Trade-offs of this look:** only two strangers, both from our own trainer; the gate before the hand, not what the moves of the hand itself add; hands, not chips.
 
-`python3 floors.py ROWS practice` reads it.
+`python3 floors.py ROWS practice` reads it. Tried on made-up rows before the evenings were there (12:45 UTC): it finds a planted gain, and none where a form only makes everything louder.

@@ -72,7 +72,7 @@ def main():
             print(f"   {kind}: A, line {word(a)}: weak ones {gain:+.1f} points ({ga[0]:+.1f} to {ga[1]:+.1f}). B, line {word(b)}: strangers {times:.2f} times ({gb[0]:.2f} to {gb[1]:.2f}), weak ones {left:+.1f}")
             two = all(Look(G, (t,), form, kind).share(b or 0.0) <= Look(G, (t,), "off:1e-3", "rise").share(0.02) for t in STRONG)
             safe = lambda x: Look(G, ("copies",), form, kind).share(x or 0.0) <= Look(G, ("copies",), "off:1e-3", "flat").share(0.0)
-            if a is not None and gain >= 3 and safe(a): passed.append((gain, form, kind, a, "A"))
+            if gain >= 3 and safe(a): passed.append((gain, form, kind, a or 0.0, "A"))      # open less often against strangers already at 2.94, and still 3 points more: that passes too
             if times <= 0.5 and left >= -2.05 and two and safe(b): passed.append((1 / max(times, 1e-9), form, kind, b or 0.0, "B"))
     print("PASSED: " + "; ".join(f"{f} {k} {x:.4f} by {r}" for _, f, k, x, r in sorted(passed, reverse=True)) if passed else "NOTHING PASSES: NO")
 
