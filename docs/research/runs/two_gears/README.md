@@ -81,7 +81,7 @@ Today's best bot to the letter (`../exam/braver/FROZEN_BRAVER.md`) against itsel
 | `second` and `small`, our own strangers | 1,321,952 and 953 | strong |
 | `formula`, `amateur`, `learned` | 1,321,954 to 956 | weak, the exams' people |
 
-**The rule, written at 22:50 UTC on 30 December, before any hand on a real file:**
+**The rule, written at 22:46 UTC on 30 December, before any hand on a real file:**
 
 1. **First, is the gear on at all?** After the first four pieces at `bot` (40 sessions) `gears.py on` is read, and nothing else. If the high gear plays fewer than 40% of the decisions with one other in there, the test stops: the lab's strangers were too much like us. (In the lab it is about 80% of all pots of an evening.)
 2. **One question, `both`:** yes if the three strong tables together, each counting the same, are ahead by 2.5 errors, and the three weak ones together aren't behind by 2.
