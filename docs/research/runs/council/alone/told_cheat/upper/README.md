@@ -25,6 +25,17 @@ The same door, the same purses, the same late names; another question. Not "how 
 - `Council::bits_now` says how many bits a player would stand at if the hand ended here: for whoever builds the cheat who adapts.
 - `cargo test --release -p council --test upper`: the name is refused where it has no meaning; the kind that fits best decides; for 300 hands behind the same chair the form is open exactly where our best bot is, or where the told form is and everybody still in is under the line; the account of our best bot is the same to the last bit; the sum by kind never falls below 0; a player who moves by the dice is shut out; a late name finds the door shut.
 
+## What each line of `fits=` keeps for us: the rule, 16:19 UTC, before any of it was read
+
+The manager's, of 16:14 UTC. One run gives all lines, because our side doesn't adapt: the told form with its door and a line that shuts nobody out, with its moves and books, beside B untold on the same cards (the mixed tables of [`../purse/`](../purse/README.md), 12 sessions of 300 hands a table, two or three weak players of a kind; [`lines.sh`](lines.sh)).
+
+- **Read off:** a move of the told door counts only if everybody still in was under the line when the hand started. Else B's move takes its place: the council's own where B's door was open too, our file's where it wasn't.
+- **Lines, no others: 10 + 0.1, 10 + 0.15, 10 + 0.2, 10 + 0.3**, and 6 + 0.1 to look at.
+- Checked once against one line that was really played on the same cards: it has to agree to a few hundredths of a blind.
+- Read at 17:05 UTC with the tables that are whole then; every kind the same weight, by session, one error.
+- **The tightest line that keeps at least 85% of the told door's gain over B in the mean of the exam's three kinds (`formula`, `amateur`, `learned`) and at least 70% at the folk is the one that sits.** If none does: the loosest of them that the attackers leave standing.
+- B untold was played before at six of these tables (`../clean/`), and it is the same to the last bit; those rows are used again. The told form is played without the fifth plan (`plans=file`), so that they fit beside it.
+
 ## The rule, before any hand of it was counted
 
 Lines: 6 + 0.3, 6 + 0.4, 6 + 0.5 a hand, and no others. The rule is the manager's of 14:44 UTC. **A line sits if**
