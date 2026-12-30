@@ -1,0 +1,64 @@
+# A learner for the answers: how will this player answer our bet? ($0)
+
+**Status, 30 December 2026, 12:10 UTC: the plan. Nothing has been measured.** Nothing here adopts anything.
+
+**Like you're five.** Our robot dares other kids: "I bet you five sweets." What will they do: give up, stay in, or dare back? Our robot's four picture books guess this badly. So we build a little helper who does only this. She has watched hundreds of made-up kids of many sorts, so she starts with a good first guess. Then she watches the five kids at the table: first what they all do alike, then what is special about each.
+
+**Where it comes from.** Three quarters of what our council can't say about weak players is how they answer a bet (`../rest/README.md`). Somebody who knows how such a crowd usually answers wins B (`trim`) another +17.6 ± 1.6 bb/100 at the exam's three kinds, in our types' words +24.2 ± 1.6, and with everybody's own answers +44.8 ± 1.7 (`../rest/climb/README.md`). Moving how often our models fold didn't do it (-1.6 ± 0.8, +1.8 ± 0.9): **it matters with what and at what price they fold.**
+
+## What is built
+
+**One small formula for one player's answer** to a bet after the flop, or to a raise before it. Two questions: does he stay in? If so, does he raise? Each is a sum of a few things times this player's own numbers, turned into a chance (a logistic formula):
+
+| What it sees | Why |
+| --- | --- |
+| How good the hand is: its place among all hands on this board, bent in the middle; a draw; what an amateur calls it (a pair, top pair, more) | With what they fold. A crowd made by a formula looks at the place, amateurs at the name of the hand |
+| **The price** and the size of the bet, and place times price | At what price they fold. The size is a word here; our council only hears "raise" |
+| Street, players left, how big the pot is, whether he has already put money in | The shifts |
+
+**What it starts with (the prior):** the numbers of many made-up players of many crowds, fitted from hands where we know the cards: the mean, how unlike two crowds are, and how unlike two players of one crowd are.
+
+**What it learns tonight:** all five together. What the five have in common moves everybody's numbers, the rest is each one's own. So a new player starts where the other four stand. A player who may well be a copy of our own file has no say in what the table has in common. Entering the pot, answering and raising are three separate scores, tied together only as far as they went together among the made-up players.
+
+**A hand nobody showed** counts for every hand he could have had, by the range that the council's types give him, as today.
+
+**The interface with planning ahead** (`../rest/PLANNING_BUILD.md`): none is needed. The learner sits inside the models that the council asks. Whoever plays a hand out asks a model for its move, and against a bet it moves by the learner's numbers. A plan that "asks the council again" gets them the same way.
+
+## Step 1: bits (minutes)
+
+**The figure:** bits an answer. How much better does the learner foretell what a player does against a bet (after the flop) or a raise (before it), given the hand he really held, than B's models (four kinds of equal say, 64 of each fitted with `pull=1:1:0.03`, the best 12 asked)? One session of 300 + 60 hands: both learn from the first hands only as anybody at the table could, and foretell the last 60. The mean over what they know after 10, 30, 100 and 300 hands. The reader is `../reading/bits.py`'s, with its floors.
+
+**Whoever is foretold is of a kind it never met.** The six practice crowds are our own makers G, T, D and R, the folk's open people, and `gut`. For each, the prior comes from the others only, without its relatives (T and D both come from recorded hands; the wide crowds below are G's formula). For help, twenty and more **wide crowds** are invented: players by G's formula, but each crowd has a middle of its own, drawn from much wider bounds than G's. They are never foretold.
+
+The exam's three kinds are neither in the prior nor in this step at all.
+
+**How it is read.** The form of the formula is chosen on one set of players and cards. Then once on fresh ones, 40 sessions a crowd:
+
+- **It goes on** if the learner is ahead by **0.03 bits an answer** in the mean of the six crowds, by 2.5 errors, and isn't behind at the folk.
+- Else it stops here, and the page says why.
+- Shown beside it: after the flop alone; the move without the cards; the prior alone with nothing learned; and only the table's common part.
+
+**What this can't show:** bits aren't blinds. A big bet that comes up seldom counts for little here and for much at the table. That is step 2's.
+
+## Step 2: does it win? (only if step 1 passes)
+
+`room`, on cards nobody has played: B with the learner less B, priced, at `formula`, `amateur`, `learned`, `gut` and the folk's open people, and with two weak players among three strong strangers. The learner's prior then comes from all six practice crowds but `gut`, so `gut` stays a stranger; the folk's people of these tables aren't among those it practised on.
+
+- **Worth going on:** +5 bb/100 in the mean of the exam's three, by 2.5 errors, and not behind at the folk by more than one error.
+- The rule for the tables with strangers, the sizes and the seeds are written here before the first counted hand.
+- **Nothing that sits an exam may have met the exam's own crowds.** The prior here never has.
+
+**Not in this plan:** what a cheat could teach it. It learns from what players show, so it can be taught. The strikes come before any exam.
+
+## Choices that may hide something
+
+| Choice | What it may cost | What catches it |
+| --- | --- | --- |
+| One formula for everybody | A player who does something the formula has no word for | The bits with the true hand, crowd by crowd |
+| The prior is one bell curve over crowds of our own | Real crowds may lie far outside | Every crowd is foretold by a prior that never met it; the learner is told how unlike crowds are |
+| The range of a hidden hand comes from the types | Wrong ranges teach wrong answers | The same session learned with all cards known, beside it |
+| Trained with the plain file in our chair | Our council bets more and bigger | Step 2 plays the council itself |
+
+## Seeds
+
+1,321,381 to 1,321,420 (registered by the manager): 381, 382 and 383 are the made-up players of training, of choosing and of the counted reading; 384, 385 and 386 the cards of the same; 387 the wide crowds; 388 to 390 practice; 391 to 400 step 2's cards; 401 to 420 kept. The folk's open people from the tuning seeds, `gut` from the tuning seeds 1,316,6xx, on table numbers nobody has used. The folk's sealed people are played by nobody.

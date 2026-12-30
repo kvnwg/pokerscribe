@@ -173,8 +173,9 @@ impl Player for Faker {
         }
     }
     fn end_hand(&mut self, view: &View<'_>) {
-        if let Some(lbr6) = &mut self.lbr6 {
-            lbr6.end_hand(view);
+        match &mut self.lbr6 {
+            Some(lbr6) => lbr6.end_hand(view),
+            None => self.between().end_hand(view),
         }
     }
 }

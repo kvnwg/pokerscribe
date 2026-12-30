@@ -1,6 +1,6 @@
 # The same floor for both sides in the notes ($0)
 
-**Status, 30 December 2026, 13:35 UTC: NO by the bar, by half a point, and still the best cheap thing in the notes so far.** Counted once: with equal floors, a floor of 0.00001 for a whole hand and a steeper line, the notes are open against strong strangers 0.29 times as often as B's (0.22 to 0.35; 0.5 was asked), but against weak ones 2.46 points less often (1.5 to 3.4), and 2 were allowed. **Equal floors alone are a trade.** The word isn't in the engine; it lies here as `level.patch`. Own programs and files, offline. Seeds 1,321,541 to 1,321,580. Nothing here adopts anything. **Beside the next bot's line the new floors are better on both sides** (seen afterwards, below, "Beside the next form"); the plan for one counted evening stands there and isn't played.
+**Status, 30 December 2026, 13:35 UTC: NO by the bar, by half a point, and still the best cheap thing in the notes so far.** Counted once: with equal floors, a floor of 0.00001 for a whole hand and a steeper line, the notes are open against strong strangers 0.29 times as often as B's (0.22 to 0.35; 0.5 was asked), but against weak ones 2.46 points less often (1.5 to 3.4), and 2 were allowed. **Equal floors alone are a trade.** The word isn't in main's engine; it stands in this branch's, beside `door=` and `draws=`, and lies here as `level.patch` for main of this morning. Own programs and files, offline. Seeds 1,321,541 to 1,321,580. Nothing here adopts anything. **Beside the next bot's line the new floors are better on both sides** (seen afterwards, below, "Beside the next form"); the plan for one counted evening stands there; its first half has been playing since 13:37 UTC and stays unread until the outside bot's table is in.
 
 **Like you're five.** Our robot keeps a notebook on every player: "is that a weak one, or my own brother?" When a player shows his cards, the robot asks how odd each of his moves was. An odd move may count against "he's one of the weak ones" only a little, but against "he's my brother" ten times as much. That isn't fair to somebody strong who just plays a bit differently: one odd move, and the notebook leans to "weak". We make the two rules the same and look whether the notebook is wrong less often.
 
@@ -98,7 +98,7 @@ One council sits at the table, plays our plain file's moves and keeps its notes 
 - **What a lower floor may cost, not looked at here:** one hand can then speak louder, up to 11.5 instead of 6.9. That is what somebody wants who fakes weakness to open the gate. It has to be tested against him before such a word goes near an exam.
 - Not seen here: the outside bot, the carried files with it, and chips.
 
-## Beside the next form (13:45 UTC, seen afterwards on the same evenings, no new hands; it decides nothing)
+## Beside the next form (13:34 UTC, seen afterwards on the same evenings, no new hands; it decides nothing)
 
 The next exam's bot is told that it sits alone and has a steeper line, 2.94 + 0.04 a hand (`rise=0.04`), and a second door that is open wherever B is (`door=0.02`, [`../../exam/told/FIVE_WEAK.md`](../../exam/told/FIVE_WEAK.md)). "New floors" are 0.02 for a shown move under our file and 0.00001 for a whole hand. The counted evenings, open hands of 100 (`results/beside_next.txt`):
 
@@ -116,7 +116,7 @@ The next exam's bot is told that it sits alone and has a steeper line, 2.94 + 0.
 - **The door's promise breaks with the new floors.** The notes are kept once, so the door would read the new ones too. It would be open a little more often than B's gate (84.8 against 83.9), but not in the very same hands: at `learned` 5.2 of 100 hands in which B is open would be shut, and 8.4 others open; at the other four kinds at most 0.7. "Open wherever today's bot is" would then be true on average, not hand by hand. Keeping it to the letter takes two sets of notes.
 - **These are players, not tables:** a council opens only if everybody still in is over the line, and its price must be paid. Hands and chips of a whole table weren't looked at.
 
-## The plan for one counted evening (written 13:45 UTC, not played; the manager says whether and when)
+## The plan for one counted evening (written 13:34 UTC; the first half is GO since 13:37)
 
 **The question:** do the new floors, with nothing else changed, tell weak from strong better at the next form's line, and does somebody who fakes weakness gain by them?
 
@@ -139,6 +139,17 @@ The next exam's bot is told that it sits alone and has a steeper line, 2.94 + 0.
 
 **The chance to pass** if the figures above are the truth: the first ratio has an error of about 0.06 with 48 sessions, so about 0.04 with 96, and 0.75 lies almost three of them above 0.63. The outside bot is unknown. About 45 minutes on one machine and 15 on the one with the outside bot.
 
+**The outside bot's table, for a machine that has him** (96 sessions, 4 cores, about 15 minutes, $0). From this branch, whose engine has the word:
+
+```
+git fetch origin claude/search-road-lines-2 && git worktree add --detach ~/same-floor FETCH_HEAD && cd ~/same-floor/engine && cargo build --release -p council --example room
+cd ~/same-floor && ROOM=~/same-floor/engine/target/release/examples/room bash docs/research/runs/council/same_floor/track.sh second strong-out
+```
+
+- It needs `~/bots/five/` (`strategy.bps`, `big.patch`), `~/thinker-exam/cards/k200`, his file `~/thinker-exam/B/B-small.plcp` and his cards `~/thinker-exam/B/buckets-200`. If they lie elsewhere: `OUTSIDE=<his file> OUTSIDE_CARDS=<his cards>` in front of `bash`, and `CARDS=` for the folder that holds `k200`.
+- The rows are **`~/floor/rows/second-strong-out.csv`** (each hand of each session for both pairs of floors). `tar cJf second-strong-out.tar.xz -C ~/floor/rows second-strong-out.csv`, unread: don't open them, don't compute an average. The archive goes on that machine's own branch; I read all three strangers together, once.
+- It is whole when `~/floor/rows/steps` ends with `second strong-out WHOLE`. If it fails, the last lines are in `~/floor/rows/second-strong-out.txt`.
+
 ### Second half: somebody who fakes weakness
 
 **What the smaller floor gives him.** One hand can say up to 11.5 for "weak" instead of 6.9. So he needs fewer hands of mask, and once he is far over the line he stays over it longer while he strikes. **What it can't give him:** a better strike. The moves and the price are the same, and the gate is only opened or shut. So his ceiling is a strike in every hand, and [`../alone/told_cheat/`](../alone/told_cheat/) measures the told council very near that ceiling: from hand 5 at the earliest, in all the others.
@@ -147,11 +158,11 @@ The next exam's bot is told that it sits alone and has a steeper line, 2.94 + 0.
 2. **The count,** for how much of the ceiling he gets. `planner` keeps the notes that the next form would have on him, with both floors on the same hands: while he hides (limping, `limps:1`; wild, `storms:100`; and with one very odd shown hand in ten and our own file in between, the mask that the smaller floor invites), 40 sessions of 300 hands each; and while he strikes (`trap-all` at our plain file), 40 more. Among four of `second` and among four of `small`. Cards 1,321,544 (hiding) and 1,321,545 (striking), practice 1,321,579. Put together as told_cheat's "count for the steeper line" does it.
 3. **It passes if** (1) holds, and his counted evening with the new floors is at most 1 bb/100 above the one with today's, the upper end by session at most 2. If (1) holds and only this fails, both figures go to the owner; it isn't a yes.
 
-**The mask with one odd hand in ten has to be written first** (a new way for `players/mod.rs`, with a test). The others are there. About 40 minutes to write, 60 to play.
+**The mask with one odd hand in ten is written** (`odd:10` in `players/mod.rs`, test `tests/odd_mask.rs`): where our file folds before the flop for at most three big blinds he calls instead, checks and calls to the end, and if his cards were shown he waits ten hands. The first one is due at once. About 60 minutes to play.
 
 **What neither half sees:** chips at a whole table, and the bot with its thinking. If both halves pass, the word is only allowed to go into the next exam's candidate; the exam decides.
 
-**Before any of it:** put `level.patch` on the then current main (beside `door=` and `draws=` it collides in three places, all of them lists of words or seeds: `agent.rs`, `make_config.py`, `players/seeds.rs`), run the council's whole test suite and the exam's Python tests with it, and check once more that without the word nothing changes. Seeds 1,321,546 to 578 stay free.
+**Before any of it:** `level.patch` is put on the next exam's branch (654e73d30, beside `door=` and `draws=`) since 13:45 UTC, the three clashes solved so that both stay; the tests of the word, the notes, the readings, the strangers, the door, the draws and the mask pass there. Still to do: run the council's whole test suite and the exam's Python tests with it, and check once more that without the word nothing changes. Seeds 1,321,546 to 578 stay free.
 
 ## The word
 

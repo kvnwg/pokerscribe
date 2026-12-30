@@ -33,6 +33,8 @@ pub struct Invented {
     /// What a draw counts for.
     strong_draw: f64,
     gutshot: f64,
+    /// It sees draws as people do ([`crate::cards::real_draw`]).
+    pub(crate) real_draws: bool,
     /// Bets, in pots, from the first to the second.
     size: (f64, f64),
     kept: Arc<Kept>,
@@ -76,6 +78,7 @@ impl Invented {
             soft: u(0.02, 0.10),
             strong_draw: u(0.45, 0.9),
             gutshot: u(0.3, 0.7),
+            real_draws: false,
             size: (u(0.25, 0.65), u(0.65, 1.4)),
             kept: Arc::new(Kept {
                 before: std::array::from_fn(|_| OnceLock::new()),
