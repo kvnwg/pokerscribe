@@ -32,4 +32,6 @@
 | 2. The sealed people (read 08:30 UTC, [`council/sealed/README.md`](../../council/sealed/README.md)) | Holds: +6.3 ± 2.2, 2.9 errors | Holds: +10.1 ± 2.1, 4.8 errors |
 | 3. The wild bluffer on the real file | still playing | still playing |
 
+Beside it, deciding nothing: a perfect cheat, who has our file, sits with four real strong strangers and one of ours that isn't told anything (read 09:05 UTC, [`among_strangers/real/README.md`](../../council/alone/among_strangers/real/README.md)). An evening brings him +0.4 (at most +1.1) from B, +1.1 (at most +1.9) from A, +1.3 (at most +5.1) from today's bot.
+
 **So A is out, and B is recommended if the third line holds for it.** A second reader, with programs of their own, has every figure of the first two lines the same and says the same about A ([`second/CHECKS.md`](second/CHECKS.md), 08:40 UTC).
