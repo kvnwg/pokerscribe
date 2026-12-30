@@ -41,6 +41,20 @@ The notes weigh two answers against each other: one of our four kinds of weak mo
 
 **If the lab passes and the real files don't, the real ones decide.**
 
+## Step 1b: other strong files as the third answer (written 30 December, 05:35 UTC, before any hand of it)
+
+**Why.** On the practice evenings of the real files the flat guess explained the stranger no better than our own file does (0.000 to 0.005 a hand), but the weak players 0.02 to 0.14 a hand better. So a strong stranger is not somebody less sure of himself. He is just as sure, of other moves. Such a player is explained by another strong file, if by anything.
+
+**The guess:** our other full-size strong files, each at its full weight beside our own, as it is or with a slip of 0.02: `big` (`big-tree`, our best file until 27 December), `second` (the full-size stranger of our own trainer), `out` (the outside bot). `room --also`.
+
+**Three strangers in turn, and never his own file as the guess,** because the next stranger won't be one of ours either: five of `second` (guess: `big` and `out`), five of the outside bot (guess: `big` and `second`), five of `big-tree` (guess: `second` and `out`). Beside each: what his own file as the guess would do, which is the most there is to win this way. It is a ceiling and can't pass anything.
+
+**The rest as in step 1:** the same weak kinds and copies, three weak of five beside two of `second`. Practice cards 1,320,925, counted cards 1,320,926, the same sizes and people; at each strong table 24 and 48 sessions.
+
+**How it is read:** points 1 to 7 above, with these changes. There is one recipe for all three strangers, "every full-size file but his own", in four forms: as they are or with the slip, with a flat line or a rise. The form with the fewest open hands against strangers, the mean of the three, at the weak share of `rise=0.02`, is picked on the practice evenings. The line is fitted with **all three** files as guesses at the weak tables, because that is what would be fielded. **The bar, counted once: at most half as many open hands as `rise=0.02` in the mean of the three strangers, and at none of them more than with `rise=0.02`;** against weak players at least as often as `rise=0.02`, less two points.
+
+**What it would cost if it passed:** a second and third file of 0.4 to 4 GB at the table, and more time for the notes after a hand. That goes on the page with figures.
+
 ## Step 2, only if it passes
 
 A word for the engine, off by default and in `NOT_IN_AN_EXAM`, with tests. Then A and B (`../alone/forms.txt`) with it in place of `rise=`, told and untold, at strong, mixed and weak tables on the cards of `SITS_ALONE.md`, beside the old forms on the same files. The told B comes first.
