@@ -1,0 +1,47 @@
+# Before the flop, first to act, the best and the worst hand
+6 | | AsAd |
+5 | | AsAd |
+4 | | AsAd |
+3 | | AsAd |
+2 | | AsAd |
+6 | | 7c2d |
+5 | | 7c2d |
+4 | | 7c2d |
+3 | | 7c2d |
+2 | | 7c2d |
+# The button shoves 100 blinds, the small blind folds, we sit in the big blind with seven-deuce
+6 | f f f a f | 7c2d |
+5 | f f a f | 7c2d |
+4 | f a f | 7c2d |
+3 | a f | 7c2d |
+# The same heads-up: the button is the small blind and shoves
+2 | a | 7c2d |
+# The button raises to 2.5, we sit in the big blind with aces, then with seven-deuce
+6 | f f f r2.5 f | AsAd |
+5 | f f r2.5 f | AsAd |
+4 | f r2.5 f | AsAd |
+3 | r2.5 f | AsAd |
+2 | r2.5 | AsAd |
+6 | f f f r2.5 f | 7c2d |
+5 | f f r2.5 f | 7c2d |
+4 | f r2.5 f | 7c2d |
+3 | r2.5 f | 7c2d |
+2 | r2.5 | 7c2d |
+# On the flop: we called from the big blind, checked, the button bets 3.6 into 5.5; a set, then nothing
+6 | f f f r2.5 f c x r3.6 | 9s9d | Kh9c4d
+5 | f f r2.5 f c x r3.6 | 9s9d | Kh9c4d
+4 | f r2.5 f c x r3.6 | 9s9d | Kh9c4d
+3 | r2.5 f c x r3.6 | 9s9d | Kh9c4d
+2 | r2.5 c x r3.3 | 9s9d | Kh9c4d
+6 | f f f r2.5 f c x r3.6 | 7c2s | Kh9c4d
+5 | f f r2.5 f c x r3.6 | 7c2s | Kh9c4d
+4 | f r2.5 f c x r3.6 | 7c2s | Kh9c4d
+3 | r2.5 f c x r3.6 | 7c2s | Kh9c4d
+2 | r2.5 c x r3.3 | 7c2s | Kh9c4d
+# A raise to twenty blinds, for the mend: the button opens to 20, we have kings, then ace-five, in the big blind
+6 | f f f r20 f | KsKd |
+5 | f f r20 f | KsKd |
+3 | r20 f | KsKd |
+6 | f f f r20 f | As5d |
+5 | f f r20 f | As5d |
+3 | r20 f | As5d |

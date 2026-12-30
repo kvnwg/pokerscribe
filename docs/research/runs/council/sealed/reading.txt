@@ -1,0 +1,10 @@
+**It passes:** the chosen version wins +10.1 ± 2.1 bb/100 more than today's council, 4.8 errors, and 2.5 were asked.
+
+| The same seat at the same 1,000 tables of sealed people, 300 hands each | bb/100 | More than today's council |
+| --- | --- | --- |
+| Today's safer council | +37.7 ± 2.1 |  |
+| **The chosen version** | +47.8 ± 2.3 | +10.1 ± 2.1 |
+| The file alone | +23.5 ± 2.0 | -14.2 ± 1.2 |
+| The chosen form without the fifth kind | +44.0 ± 2.3 | +6.3 ± 2.2 |
+
+By blocks of 100 tables: +8.9, +16.1, +6.3, +6.0, +11.2, +5.8, +6.3, +10.1, +25.9, +4.1.

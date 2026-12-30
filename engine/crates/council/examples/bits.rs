@@ -18,6 +18,7 @@
 //! `--fit` asks fitted models too (`council::fitted`): the usual size of a correction before the flop and after it, and the floor.
 //! `--fitted 64`: so many of each kind are fitted, the most different ones.
 //! `--wrong DIR`: the players with a wrong goal are asked too (`council::wrong`, kind W), as a fifth kind.
+//! `--draws real`: the invented players and the amateurs read draws as the word `draws=real` has it. The models are asked in the same order as without.
 //! `--play WORDS`: the session is played by a council, in the words of `room`'s arms, and not by the plain file. Then our own big raises come up too.
 //!
 //! `--people`: single people (`council::people`) are a fifth kind, `--count` of them, by the folk's network, the council's own or one in a file. **The folk's
@@ -376,7 +377,10 @@ fn main() {
     let get = |key: &str, usual: &str| args.get(key).cloned().unwrap_or(usual.into());
     let number = |key: &str, usual: &str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let (seed, tables, name) = (number("seed", "0"), number("tables", "0"), get("maker", ""));
-    assert!(own::seed(seed) || (1_317_986..=1_318_045).contains(&seed), "--seed: one of the better reading's, of the page about more kinds or of the single people's");
+    assert!(
+        own::seed(seed) || (1_317_986..=1_318_045).contains(&seed) || (1_321_461..=1_321_500).contains(&seed),
+        "--seed: one of the better reading's, of the page about more kinds, of the single people's or of the false draws'"
+    );
     let maker = Maker::named(&name);
     match maker {
         Maker::Exam(_) | Maker::Gut => assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed"),
@@ -396,7 +400,7 @@ fn main() {
         .filter(|x| !x.is_empty())
         .map(|x| {
             let n: Vec<f64> = x.split(':').map(|x| x.parse().expect("--fit: numbers")).collect();
-            Pull { before: n[0], after: n[1], floor: n[2] }
+            Pull { before: n[0], after: n[1], floor: n[2], tilt: 0.0, start: 0.0 }
         })
         .collect();
     let threads = number("threads", "4") as usize;
@@ -439,10 +443,15 @@ fn main() {
     let wrong = args.get("wrong").map(std::path::Path::new);
     let more = source.as_ref().map(|_| Kind::People).into_iter().chain(wrong.map(|_| Kind::Wrong));
     let kinds: Vec<Kind> = Kind::ALL.into_iter().chain(more).collect();
-    let ours = library_with(&kinds, 1, source.as_ref(), wrong);
+    let old = library_with(&kinds, 1, source.as_ref(), wrong);
+    let order: Vec<Vec<usize>> = old.iter().map(|x| unlike::order(x)).collect();
+    let ours = match get("draws", "old").as_str() {
+        "old" => old,
+        "real" => old.into_iter().map(|models| models.into_iter().map(Model::with_real_draws).collect()).collect(),
+        _ => panic!("--draws: old or real"),
+    };
     let crowd = maker.crowd();
     let us_too = Model::Open(Arc::new(OurFile(Arc::clone(&file))));
-    let order: Vec<Vec<usize>> = ours.iter().map(|x| unlike::order(x)).collect();
     let sizes: Vec<usize> = ours.iter().map(Vec::len).collect();
     let most = number("fitted", "64") as usize;
     let tailored: Vec<Vec<usize>> = order.iter().map(|x| x.iter().take(most).copied().collect()).collect();
@@ -497,7 +506,8 @@ fn main() {
             lived(&mut pasts, &hands[n]);
             if !pulls.is_empty() {
                 for seat in (0..s.num_players()).filter(|&p| p != us) {
-                    learn(&library, s, us, seat, &moods[seat], FLOOR, &mut curves[ids[seat] as usize - 1]);
+                    let up = s.active_mask().count_ones() >= 2 && !s.is_folded(seat);
+                    learn(&library, s, us, seat, up, &moods[seat], FLOOR, &mut curves[ids[seat] as usize - 1]);
                 }
             }
         }

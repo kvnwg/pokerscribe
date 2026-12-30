@@ -1,0 +1,34 @@
+160 evenings of trap-all at the plain file among the lab's strangers, booked +0.143 a hand; among the real ones +0.097: the same evenings with that much less a hand
+purse: price, credit, debts | lab: one name, best with new names | real: one name, best with new names | holds up to: one name, any
+0.19  60       | 95%, 95% (one name) | 93%, 93% (one name) | 0.059, 0.059
+0.19  40       | 92%, 92% (one name) | 89%, 89% (every 110) | 0.061, 0.061
+0.19  30       | 90%, 90% (one name) | 85%, 88% (every 110) | 0.063, 0.063
+0.19  20       | 86%, 86% (every 110) | 80%, 84% (every 110) | 0.066, 0.066
+0.19  10       | 81%, 81% (one name) | 75%, 75% (every 60) | 0.071, 0.071
+0.19   5       | 77%, 77% (one name) | 72%, 72% (one name) | 0.075, 0.075
+0.19   0       | 73%, 73% (one name) | 67%, 67% (one name) | 0.080, 0.080
+0.19  60 debts | 93%, 93% (one name) | 90%, 90% (one name) | 0.061, 0.061
+0.19  40 debts | 88%, 89% (every 110) | 83%, 89% (every 110) | 0.065, 0.064
+0.19  30 debts | 83%, 88% (every 110) | 76%, 87% (every 110) | 0.069, 0.065
+0.19  20 debts | 76%, 84% (every 110) | 68%, 81% (every 110) | 0.077, 0.068
+0.19  10 debts | 67%, 75% (every 60) | 58%, 72% (every 60) | 0.089, 0.078
+0.19   5 debts | 61%, 66% (every 60) | 52%, 60% (every 60) | 0.098, 0.090
+0.19   0 debts | 54%, 54% (one name) | 45%, 45% (one name) | 0.114, 0.114
+0.38  60       | 83%, 90% (every 110) | 79%, 90% (every 110) | 0.069, 0.063
+0.38  30       | 71%, 83% (every 110) | 65%, 82% (every 60) | 0.083, 0.069
+0.38  10       | 59%, 66% (every 60) | 54%, 64% (every 30) | 0.103, 0.089
+0.38  60 debts | 80%, 89% (every 110) | 74%, 89% (every 110) | 0.072, 0.063
+0.38  30 debts | 62%, 82% (every 60) | 55%, 81% (every 60) | 0.098, 0.070
+0.38  10 debts | 47%, 64% (every 30) | 39%, 63% (every 30) | 0.138, 0.093
+0.57  60       | 67%, 88% (every 110) | 62%, 87% (every 110) | 0.089, 0.064
+0.57  30       | 53%, 80% (every 60) | 49%, 79% (every 60) | 0.117, 0.072
+0.57  10       | 44%, 61% (every 30) | 40%, 58% (every 30) | 0.150, 0.100
+0.57  60 debts | 61%, 88% (every 110) | 56%, 87% (every 110) | 0.099, 0.065
+0.57  30 debts | 45%, 79% (every 60) | 40%, 78% (every 60) | 0.144, 0.072
+0.57  10 debts | 34%, 60% (every 30) | 29%, 57% (every 30) | 0.214, 0.101
+0.76  60       | 53%, 84% (every 60) | 49%, 84% (every 60) | 0.118, 0.068
+0.76  30       | 42%, 74% (every 60) | 38%, 71% (every 60) | 0.161, 0.079
+0.76  10       | 34%, 52% (every 30) | 31%, 50% (every 30) | 0.212, 0.119
+0.76  60 debts | 47%, 84% (every 60) | 43%, 84% (every 60) | 0.135, 0.068
+0.76  30 debts | 35%, 73% (every 60) | 30%, 70% (every 60) | 0.207, 0.080
+0.76  10 debts | 26%, 52% (every 30) | 22%, 49% (every 30) | 0.323, 0.121

@@ -1,0 +1,33 @@
+# The clean purse: a told council that a cheat can't fill by striking
+
+**Status, 30 December 2026, 14:09 UTC: the rule, written before any hand of this page was played or counted.** $0, one container. It adopts nothing.
+
+[`../README.md`](../README.md): the told form gives a clever cheat 6.6 bb/100 more an evening than our best bot does, and no smaller purse stops him ([`../purse/`](../purse/README.md)), because he fills it himself: his wild play is booked as a gift of 0.14 blinds a hand.
+But what he "gives" in a hand in which our council is open against him isn't a gift. It is the strike.
+
+## The word `clean=CREDIT:PRICE[:debts]`
+
+Only with `shared=off`, `door=X` and `counts=now`; off by default. Two purses for each player:
+
+- **The purse of B** (our best bot, which isn't told that it sits alone) belongs to the second door. It is B's own to the letter: all gifts, B's credit, B's price, and it is charged only in the hands in which B's door was open (when the hand started, or at one of our decisions). So the form is open wherever B would be, for a whole evening.
+- **The clean purse** belongs to the told door. It is charged PRICE in every hand in which only the told door was open: when the hand started, or at one of our decisions.
+  - **Clean gifts only.** In a hand in which the council was open against him by either door, only those of his moves count that he makes after we have folded. In all other hands every move of his counts, as today.
+  - **CREDIT is for the names that sit there in the first hand of our session.** A name that comes later starts with nothing.
+  - Like B's purse it never falls below zero, so bad luck is forgotten; with `debts` it may.
+
+## The rule
+
+**His side.** g is what a strike is worth a hand ([`../README.md`](../README.md), "The answer"), s the share of his 300 hands in which the clean purse is charged for him. B's own hands (10.5%) come on top for both forms, so what the new form gives him more than B is **100 x s x g**.
+
+1. **A purse holds** if that is at most 5 bb/100 for both cheats, by the middle g and by the upper one: the clever cheat 0.076 (upper 0.115), the perfect one with his own two figures. So s may be at most 0.05 / 0.115 = 43%.
+2. s is worked out purse by purse from evenings of `trap-all` among the lab's strangers, 40 beside each of two, on new cards, with both kinds of gifts kept hand by hand. The gate opens after 9 hands. He may keep his name or take a new one every 110, 60, 30 or 17 hands; a new name has no clean credit. The largest s counts.
+3. **Stricter than the order: the bookkeeper.** `trap-all` doesn't care what is booked. Somebody who knows the purse plays for it: `books:trap-all:0.6` counts a booked blind as 0.6 blinds won (0.115 / 0.19). In the hands in which he fills the purse he wins d less than `trap-all` on the same cards. So for him it is 100 x (s x g - (1 - s) x d), d not below 0. A purse has to hold against him too.
+
+**Our side.** The mixed sessions of [`../purse/`](../purse/README.md) (240 sessions, the same cards), one arm with B's own purse and a clean one that never runs dry. From its book every purse is worked out: which hands it wouldn't have covered, and what the council's own moves there were worth. What is left over B untold stands beside it.
+
+4. **The grid:** price 0.12, 0.15, 0.19; credit 5, 10, 15, 20, 30; with and without debts. If none holds, prices 0.25, 0.30, 0.38 and credit 0 are looked at too and called what they are: outside the order's grid.
+5. **Chosen: of all that hold, the one that costs us least;** within one error of it the one with the smaller credit.
+6. **Then the chosen one is played** on the same 240 sessions beside the endless purse and beside B untold, to check the sum; and at five weak ones (`formula`, `amateur`, `learned`, 16 sessions each) beside B untold: it may be open in at most 2 of 100 hands fewer than B, by session, error included (1.96).
+7. **NO at once** if the chosen one keeps less than +5 bb/100 over B untold at the mixed tables.
+
+Cards: his evenings 1,320,593 to 1,320,595, ours 1,320,592 again (the same sessions on purpose), five weak ones 1,320,596, practice 1,320,631 to 1,320,640.

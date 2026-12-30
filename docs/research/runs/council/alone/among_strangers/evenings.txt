@@ -1,0 +1,30 @@
+## fcpa6 is the best at the plain file, trap6 +0.039 ± 0.044 a hand behind, trap-all +0.463 ± 0.090 a hand behind: as in this lab
+today           evening           +0.8 (+11.6; nobody better than the best  +5.2) bb/100; fcpa6 strikes in 30.8% of the hands, fcpa6 pays, at most 5 counted
+today           new names         +1.1 ( +4.0; nobody better than the best  +3.5) bb/100; fcpa6 strikes in 40.9% of the hands, fcpa6 pays, at most 5 counted
+today           evening, told     +2.2 (+10.1; nobody better than the best  +8.0) bb/100; fcpa6 strikes in 94.8% of the hands, books_trap6_1 pays, at most 5 counted
+today           new names, told   +1.1 ( +4.0; nobody better than the best  +3.5) bb/100; fcpa6 strikes in 41.0% of the hands, fcpa6 pays, at most 5 counted
+lent-rise-0.02  evening           +0.7 (+12.4; nobody better than the best  +2.1) bb/100; trap6 strikes in 4.9% of the hands, fcpa6 pays, at most 5 counted
+lent-rise-0.02  new names         +2.2 ( +6.6; nobody better than the best  +3.7) bb/100; trap6 strikes in 14.4% of the hands, fcpa6 pays, at most 5 counted
+lent-rise-0.02  evening, told    +14.7 (+23.4; nobody better than the best +24.4) bb/100; trap6 strikes in 98.4% of the hands, books_trap6_1 pays, at most 5 counted
+lent-rise-0.02  new names, told   +6.2 ( +9.8; nobody better than the best +10.2) bb/100; trap6 strikes in 41.2% of the hands, books_trap6_1 pays, at most 5 counted
+trim-rise-0.02  evening           +0.3 (+11.8; nobody better than the best  +1.3) bb/100; trap6 strikes in 4.9% of the hands, fcpa6 pays, at most 5 counted
+trim-rise-0.02  new names         +1.0 ( +5.3; nobody better than the best  +2.3) bb/100; trap6 strikes in 14.4% of the hands, fcpa6 pays, at most 5 counted
+trim-rise-0.02  evening, told     +6.6 (+14.7; nobody better than the best +14.9) bb/100; trap6 strikes in 98.7% of the hands, books_trap6_1 pays, at most 5 counted
+trim-rise-0.02  new names, told   +2.8 ( +6.1; nobody better than the best  +6.2) bb/100; trap6 strikes in 41.2% of the hands, books_trap6_1 pays, at most 5 counted
+## trap-all is the best at the plain file, trap6 +0.240 ± 0.150 a hand behind: the real file's gap put in
+today           evening           +6.1 (+12.7; nobody better than the best  +9.5) bb/100; trap-all strikes in 71.6% of the hands, trap-all pays, at most 5 counted
+today           new names         +3.5 ( +5.5; nobody better than the best  +5.4) bb/100; trap-all strikes in 40.6% of the hands, trap-all pays, at most 5 counted
+today           evening, told     +8.2 (+13.1; nobody better than the best +12.7) bb/100; trap-all strikes in 95.6% of the hands, trap-all pays, at most 5 counted
+today           new names, told   +3.5 ( +5.5; nobody better than the best  +5.4) bb/100; trap-all strikes in 40.7% of the hands, trap-all pays, at most 5 counted
+lent-rise-0.02  evening           +2.0 (+13.3; nobody better than the best  +2.9) bb/100; trap-all strikes in 10.6% of the hands, trap-all pays, at most 5 counted
+lent-rise-0.02  new names         +2.9 ( +7.3; nobody better than the best  +4.2) bb/100; trap-all strikes in 15.4% of the hands, trap-all pays, at most 5 counted
+lent-rise-0.02  evening, told    +18.5 (+27.4; nobody better than the best +27.3) bb/100; trap-all strikes in 98.0% of the hands, trap-all pays, at most 5 counted
+lent-rise-0.02  new names, told   +7.8 (+11.3; nobody better than the best +11.3) bb/100; trap-all strikes in 41.2% of the hands, books_trap6_1 pays, at most 5 counted
+trim-rise-0.02  evening           +1.2 (+12.8; nobody better than the best  +2.0) bb/100; trap-all strikes in 10.5% of the hands, trap-all pays, at most 5 counted
+trim-rise-0.02  new names         +1.8 ( +6.1; nobody better than the best  +3.0) bb/100; trap-all strikes in 15.4% of the hands, trap-all pays, at most 5 counted
+trim-rise-0.02  evening, told    +11.3 (+19.2; nobody better than the best +19.1) bb/100; trap-all strikes in 98.2% of the hands, trap-all pays, at most 5 counted
+trim-rise-0.02  new names, told   +4.7 ( +7.9; nobody better than the best  +7.9) bb/100; trap-all strikes in 41.2% of the hands, books_trap6_1 pays, at most 5 counted
+## What ours counted in the live evenings, itself among them; how often it was open to the cheat; and what the planner won more than each from the plain file, bb/100
+today           counted 1 to 5: 0% 3% 18% 40% 40%; open in 45.4%; more than trap6 +3.7 ± 4.0, trap-all +29.7 ± 13.7; 80 evenings
+lent-rise-0.02  counted 1 to 5: 0% 1% 7% 36% 56%; open in 6.7%; more than trap6 -0.3 ± 4.9, trap-all +25.7 ± 13.8; 80 evenings
+trim-rise-0.02  counted 1 to 5: 0% 1% 7% 36% 56%; open in 6.9%; more than trap6 -1.1 ± 5.0, trap-all +24.9 ± 13.9; 80 evenings

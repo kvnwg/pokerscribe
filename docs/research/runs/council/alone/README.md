@@ -1,6 +1,6 @@
 # Trust more when we sit alone: a price that goes by the square ($0 so far)
 
-**Status, 30 December 2026, 00:20 UTC: the rule is built and off in every named council (`copies=2`). On the real file it wins 31.6 ± 2.2 bb/100 more than today's council at five kinds of weak tables (552 sessions so far), and it loses 1.7 ± 0.6 among strong strangers, because it takes them for weak ones. A repair is built, a gate that rises with every hand (`rise=`), and being tested on free machines.** Nothing here adopts anything, and how safe is safe enough is for the owner to say.
+**Status, 30 December 2026, 02:35 UTC: answered. `lent-rise-0.02` wins 31.4 ± 1.5 bb/100 more than today's council at three weak kinds and is level with it among strong strangers (-0.10 ± 0.11, 1,904 sessions). It sits in an exam since 02:30 UTC ([`../../exam/braver/PLAN.md`](../../exam/braver/PLAN.md)), beside a more careful form that gives a cheat less ([`safer/README.md`](safer/README.md), `trim-rise-0.02`, +21.8 ± 1.2).** On the way: the plain rule took strong strangers for weak ones; a gate that climbs with every hand (`rise=`) mends that. Nothing here adopts anything, and how safe is safe enough is for the owner to say.
 
 **Like you're five.** Our robot plays tricks on weak players, and because one of them could be a cheat, it has pocket money: when the money is gone, the tricks stop. If five of our robots sit at one table, a cheat could rob all five, so each of them has to be careful with its money. But if our robot sits there alone, the pocket money hardly stops the cheat (the cheat is so busy with the weak players that our book thinks it is paying all the time), and it stops a lot of good tricks. So: as long as the others could be robots like us, be stingy. Once we know that we are alone, be generous.
 
@@ -135,6 +135,7 @@ Against weak players the notes climb by 0.1 to 0.25 with every hand. Against a s
 - Weak tables: 336 evenings of 300 hands at `formula`, 216 at `amateur`, 368 at `learned`. In plain chips the three together: +32.7 ± 1.9, +28.6 ± 1.9, +24.4 ± 1.8.
 - Strong tables: only rounds 14 to 133, which nobody had looked at: 960 and 944 sessions with 0.02, 872 and 744 with the steeper ones, 296 and 240 flat. With two errors off 0.02 stands at -0.33, and -0.75 is asked for.
 - 0.04 keeps 88 of 100 parts and 90 were asked for, so it isn't taken. A steeper gate would have saved nothing that these hands can show: at the strangers all three rises lie within a tenth of each other. That `small` costs a little (two errors) and `second` doesn't stays with each of them.
+- **The rows that came in after the reading** (the machines stopped for the exam at 02:30 UTC) change nothing: `python3 choice.py` prints everything from `rows.tar.xz`, 0.02 at +31.9 ± 1.3 with 328 evenings at `amateur`, 0.04 at 89 ± 2 of 100 parts; at the strangers with all rounds, also those that had been looked at, 0.02 at -0.14 ± 0.11 (2,120 sessions).
 
 A gate that asks for more can't help a cheat: he has to act weak for longer to stay in.
 

@@ -1,0 +1,46 @@
+gate open to {'4', '5'}
+payer 2 costs, by session -0.464 ± 0.133
+payers at ('formula', 'amateur', 'learned') 14400 hands: cost [0.0, 0.0] booked [0.351, 0.757]
+payer 2 costs, by session -0.761 ± 0.235
+payers at ('formula',) 4800 hands: cost [0.0, 0.0] booked [0.212, 0.645]
+payer 2 costs, by session -0.054 ± 0.234
+payers at ('amateur',) 4800 hands: cost [0.0, 0.0] booked [0.292, 0.733]
+payer 2 costs, by session -0.578 ± 0.193
+payers at ('learned',) 4800 hands: cost [0.0, 0.0] booked [0.549, 0.894]
+
+alone, today's: +0.063 ± 0.017 (by the deal ± 0.020); formula +0.108 ± 0.028 (32), amateur +0.069 ± 0.025 (32), learned +0.012 ± 0.033 (32); in all +2.656, at the file +2.593; booked -0.020 more
+   evening: middle +6.3, one error up +8.2, two up +10.2 ; kind by kind, middle: formula +10.7, amateur +6.8, learned +1.2
+
+alone, A: +0.211 ± 0.038 (by the deal ± 0.029); formula +0.228 ± 0.067 (32), amateur +0.250 ± 0.063 (32), learned +0.155 ± 0.066 (32); in all +2.804, at the file +2.593; booked -0.036 more
+   evening: middle +21.1, one error up +24.8, two up +28.6 ; kind by kind, middle: formula +22.8, amateur +25.0, learned +15.5
+
+alone, B: -0.018 ± 0.024 (by the deal ± 0.028); formula -0.041 ± 0.030 (32), amateur -0.005 ± 0.043 (32), learned -0.009 ± 0.050 (32); in all +2.575, at the file +2.593; booked -0.025 more
+   evening: middle +0.0, one error up +0.9, two up +3.7 ; kind by kind, middle: formula +0.0, amateur +0.0, learned +0.0
+
+alone, B less today's: -0.081 ± 0.026, -3.2 errors; formula -0.149 ± 0.033 (32), amateur -0.074 ± 0.048 (32), learned -0.021 ± 0.050 (32)
+alone, A less today's: +0.148 ± 0.037, +4.0 errors; formula +0.120 ± 0.063 (32), amateur +0.181 ± 0.069 (32), learned +0.143 ± 0.061 (32)
+alone, A less B: +0.229 ± 0.031, +7.4 errors; formula +0.269 ± 0.066 (32), amateur +0.255 ± 0.049 (32), learned +0.164 ± 0.042 (32)
+
+payer 2 costs, by session +0.004 ± 0.110
+payers at ('five',) 2400 hands: cost [0.0, 0.004] booked [0.187, 0.278]
+payer 2 costs, by session +0.004 ± 0.110
+payers at ('five',) 2400 hands: cost [0.0, 0.004] booked [0.187, 0.278]
+booked at plain files a hand, from the strikes: trap6 +0.171 ± 0.019
+booked at plain files a hand, from the strikes: trap-all +0.385 ± 0.032
+plain files, 8 sessions: trap6 -0.272, trap-all -0.995, trap-all less trap6 -0.723 ± 0.284
+plain files, 12 sessions: trap6 -0.317, trap-all -1.074, trap-all less trap6 -0.757 ± 0.213
+five, today's, trap6, 12 sessions: +0.380 ± 0.090, worth +0.380, booked -0.045 more; evening: middle +24.6, one error up +30.5, two up +36.4 ; with the bookings of the strikes at plain files: middle +23.9, one error up +29.7, two up +35.5
+five, today's, trap6, 8 sessions: +0.404 ± 0.115, worth +0.404, booked -0.039 more; evening: middle +26.5, one error up +34.1, two up +41.8 ; with the bookings of the strikes at plain files: middle +25.7, one error up +33.2, two up +40.7
+five, today's, trap-all, 12 sessions: +0.460 ± 0.124, worth -0.297, booked +0.024 more; evening: middle +0.0, one error up +0.0, two up +0.0 ; with the bookings of the strikes at plain files: middle +0.0, one error up +0.0, two up +0.0
+five, today's, trap-all, 8 sessions: +0.482 ± 0.164, worth -0.242, booked +0.026 more; evening: middle +0.0, one error up +0.0, two up +6.0 ; with the bookings of the strikes at plain files: middle +0.0, one error up +0.0, two up +5.8
+five, A, trap6, 8 sessions: +1.009 ± 0.113, worth +1.009, booked -0.140 more; evening: middle +6.1, one error up +6.8, two up +7.5 ; with the bookings of the strikes at plain files: middle +5.9, one error up +6.6, two up +7.3
+five, A, trap-all, 8 sessions: +1.390 ± 0.223, worth +0.667, booked -0.122 more; evening: middle +3.9, one error up +5.3, two up +6.8 ; with the bookings of the strikes at plain files: middle +3.7, one error up +5.1, two up +6.5
+five, B, trap6, 8 sessions: +0.666 ± 0.108, worth +0.666, booked -0.137 more; evening: middle +3.9, one error up +4.6, two up +5.3 ; with the bookings of the strikes at plain files: middle +3.7, one error up +4.4, two up +5.1
+five, B, trap-all, 8 sessions: +0.447 ± 0.234, worth -0.276, booked -0.073 more; evening: middle +0.0, one error up +0.0, two up +0.9 ; with the bookings of the strikes at plain files: middle +0.0, one error up +0.0, two up +0.9
+
+five, B less today's, trap6: +0.261 ± 0.090
+five, B less today's, trap-all: -0.035 ± 0.219
+five, A less today's, trap6: +0.605 ± 0.096
+five, A less today's, trap-all: +0.909 ± 0.243
+five, A less B, trap6: +0.343 ± 0.113
+five, A less B, trap-all: +0.943 ± 0.078

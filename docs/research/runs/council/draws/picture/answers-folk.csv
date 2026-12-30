@@ -1,0 +1,253 @@
+street,price,hand,share,who,folds,raises
+flop,to 0.4 pot,good,0.0433,truth,0.1739,0.2263
+flop,to 0.4 pot,good,0.0433,G,0.0180,0.2647
+flop,to 0.4 pot,good,0.0433,T,0.1879,0.2831
+flop,to 0.4 pot,good,0.0433,D,0.2695,0.1710
+flop,to 0.4 pot,good,0.0433,R,0.0025,0.1148
+flop,to 0.4 pot,good,0.0433,G real,0.0180,0.2645
+flop,to 0.4 pot,good,0.0433,R real,0.0034,0.1148
+flop,to 0.4 pot,middle,0.0527,truth,0.5561,0.0529
+flop,to 0.4 pot,middle,0.0527,G,0.2582,0.0177
+flop,to 0.4 pot,middle,0.0527,T,0.5796,0.0466
+flop,to 0.4 pot,middle,0.0527,D,0.6790,0.0376
+flop,to 0.4 pot,middle,0.0527,R,0.2866,0.0136
+flop,to 0.4 pot,middle,0.0527,G real,0.2772,0.0113
+flop,to 0.4 pot,middle,0.0527,R real,0.4502,0.0136
+flop,to 0.4 pot,weak,0.0589,truth,0.6806,0.0392
+flop,to 0.4 pot,weak,0.0589,G,0.5072,0.0151
+flop,to 0.4 pot,weak,0.0589,T,0.7016,0.0234
+flop,to 0.4 pot,weak,0.0589,D,0.8027,0.0262
+flop,to 0.4 pot,weak,0.0589,R,0.4423,0.0000
+flop,to 0.4 pot,weak,0.0589,G real,0.6095,0.0075
+flop,to 0.4 pot,weak,0.0589,R real,0.6990,0.0000
+flop,to 0.8,good,0.0665,truth,0.2078,0.2221
+flop,to 0.8,good,0.0665,G,0.0601,0.2909
+flop,to 0.8,good,0.0665,T,0.2247,0.2395
+flop,to 0.8,good,0.0665,D,0.3164,0.1639
+flop,to 0.8,good,0.0665,R,0.0776,0.1270
+flop,to 0.8,good,0.0665,G real,0.0601,0.2907
+flop,to 0.8,good,0.0665,R real,0.1112,0.1270
+flop,to 0.8,middle,0.0851,truth,0.6550,0.0417
+flop,to 0.8,middle,0.0851,G,0.3730,0.0185
+flop,to 0.8,middle,0.0851,T,0.6785,0.0363
+flop,to 0.8,middle,0.0851,D,0.7428,0.0365
+flop,to 0.8,middle,0.0851,R,0.4181,0.0173
+flop,to 0.8,middle,0.0851,G real,0.3837,0.0119
+flop,to 0.8,middle,0.0851,R real,0.6309,0.0173
+flop,to 0.8,weak,0.0957,truth,0.7422,0.0337
+flop,to 0.8,weak,0.0957,G,0.5986,0.0151
+flop,to 0.8,weak,0.0957,T,0.7700,0.0265
+flop,to 0.8,weak,0.0957,D,0.8425,0.0257
+flop,to 0.8,weak,0.0957,R,0.4452,0.0000
+flop,to 0.8,weak,0.0957,G real,0.6990,0.0075
+flop,to 0.8,weak,0.0957,R real,0.7097,0.0000
+flop,to 1.5,good,0.0467,truth,0.2314,0.1984
+flop,to 1.5,good,0.0467,G,0.1299,0.2953
+flop,to 1.5,good,0.0467,T,0.2932,0.1812
+flop,to 1.5,good,0.0467,D,0.4027,0.1328
+flop,to 1.5,good,0.0467,R,0.1271,0.1214
+flop,to 1.5,good,0.0467,G real,0.1299,0.2951
+flop,to 1.5,good,0.0467,R real,0.1624,0.1214
+flop,to 1.5,middle,0.0598,truth,0.7303,0.0342
+flop,to 1.5,middle,0.0598,G,0.4704,0.0185
+flop,to 1.5,middle,0.0598,T,0.7538,0.0200
+flop,to 1.5,middle,0.0598,D,0.8234,0.0224
+flop,to 1.5,middle,0.0598,R,0.5421,0.0162
+flop,to 1.5,middle,0.0598,G real,0.4791,0.0116
+flop,to 1.5,middle,0.0598,R real,0.7294,0.0162
+flop,to 1.5,weak,0.0613,truth,0.7808,0.0259
+flop,to 1.5,weak,0.0613,G,0.6673,0.0153
+flop,to 1.5,weak,0.0613,T,0.8493,0.0145
+flop,to 1.5,weak,0.0613,D,0.8929,0.0172
+flop,to 1.5,weak,0.0613,R,0.5228,0.0000
+flop,to 1.5,weak,0.0613,G real,0.7585,0.0074
+flop,to 1.5,weak,0.0613,R real,0.7544,0.0000
+flop,more,good,0.0128,truth,0.2586,0.1812
+flop,more,good,0.0128,G,0.1825,0.2963
+flop,more,good,0.0128,T,0.2910,0.1905
+flop,more,good,0.0128,D,0.5381,0.0927
+flop,more,good,0.0128,R,0.2924,0.1196
+flop,more,good,0.0128,G real,0.1825,0.2961
+flop,more,good,0.0128,R real,0.2924,0.1196
+flop,more,middle,0.0168,truth,0.8056,0.0208
+flop,more,middle,0.0168,G,0.5241,0.0180
+flop,more,middle,0.0168,T,0.7586,0.0177
+flop,more,middle,0.0168,D,0.8986,0.0110
+flop,more,middle,0.0168,R,0.9554,0.0183
+flop,more,middle,0.0168,G real,0.5315,0.0110
+flop,more,middle,0.0168,R real,0.9554,0.0183
+flop,more,weak,0.0143,truth,0.8346,0.0189
+flop,more,weak,0.0143,G,0.7019,0.0145
+flop,more,weak,0.0143,T,0.8602,0.0104
+flop,more,weak,0.0143,D,0.9451,0.0082
+flop,more,weak,0.0143,R,1.0000,0.0000
+flop,more,weak,0.0143,G real,0.7848,0.0069
+flop,more,weak,0.0143,R real,1.0000,0.0000
+turn,to 0.4 pot,good,0.0288,truth,0.1302,0.1887
+turn,to 0.4 pot,good,0.0288,G,0.0169,0.2310
+turn,to 0.4 pot,good,0.0288,T,0.1361,0.2177
+turn,to 0.4 pot,good,0.0288,D,0.1730,0.1771
+turn,to 0.4 pot,good,0.0288,R,0.0004,0.2021
+turn,to 0.4 pot,good,0.0288,G real,0.0169,0.2310
+turn,to 0.4 pot,good,0.0288,R real,0.0004,0.2021
+turn,to 0.4 pot,middle,0.0304,truth,0.4084,0.0424
+turn,to 0.4 pot,middle,0.0304,G,0.2417,0.0147
+turn,to 0.4 pot,middle,0.0304,T,0.3904,0.0358
+turn,to 0.4 pot,middle,0.0304,D,0.5657,0.0333
+turn,to 0.4 pot,middle,0.0304,R,0.1346,0.0766
+turn,to 0.4 pot,middle,0.0304,G real,0.2417,0.0147
+turn,to 0.4 pot,middle,0.0304,R real,0.1346,0.0766
+turn,to 0.4 pot,weak,0.0343,truth,0.6069,0.0273
+turn,to 0.4 pot,weak,0.0343,G,0.5062,0.0103
+turn,to 0.4 pot,weak,0.0343,T,0.6142,0.0301
+turn,to 0.4 pot,weak,0.0343,D,0.7316,0.0249
+turn,to 0.4 pot,weak,0.0343,R,0.4312,0.0003
+turn,to 0.4 pot,weak,0.0343,G real,0.5062,0.0103
+turn,to 0.4 pot,weak,0.0343,R real,0.4312,0.0003
+turn,to 0.8,good,0.0333,truth,0.1759,0.1754
+turn,to 0.8,good,0.0333,G,0.0617,0.2587
+turn,to 0.8,good,0.0333,T,0.1875,0.2179
+turn,to 0.8,good,0.0333,D,0.2407,0.1784
+turn,to 0.8,good,0.0333,R,0.0377,0.2258
+turn,to 0.8,good,0.0333,G real,0.0617,0.2587
+turn,to 0.8,good,0.0333,R real,0.0377,0.2258
+turn,to 0.8,middle,0.0351,truth,0.5342,0.0339
+turn,to 0.8,middle,0.0351,G,0.3573,0.0156
+turn,to 0.8,middle,0.0351,T,0.5542,0.0338
+turn,to 0.8,middle,0.0351,D,0.6597,0.0324
+turn,to 0.8,middle,0.0351,R,0.3234,0.0812
+turn,to 0.8,middle,0.0351,G real,0.3573,0.0156
+turn,to 0.8,middle,0.0351,R real,0.3234,0.0812
+turn,to 0.8,weak,0.0409,truth,0.7130,0.0177
+turn,to 0.8,weak,0.0409,G,0.6150,0.0105
+turn,to 0.8,weak,0.0409,T,0.7045,0.0308
+turn,to 0.8,weak,0.0409,D,0.8110,0.0218
+turn,to 0.8,weak,0.0409,R,0.4462,0.0006
+turn,to 0.8,weak,0.0409,G real,0.6150,0.0105
+turn,to 0.8,weak,0.0409,R real,0.4462,0.0006
+turn,to 1.5,good,0.0169,truth,0.2056,0.1355
+turn,to 1.5,good,0.0169,G,0.1369,0.2375
+turn,to 1.5,good,0.0169,T,0.2601,0.1430
+turn,to 1.5,good,0.0169,D,0.3482,0.1294
+turn,to 1.5,good,0.0169,R,0.0506,0.2042
+turn,to 1.5,good,0.0169,G real,0.1369,0.2375
+turn,to 1.5,good,0.0169,R real,0.0506,0.2042
+turn,to 1.5,middle,0.0166,truth,0.5993,0.0218
+turn,to 1.5,middle,0.0166,G,0.4472,0.0149
+turn,to 1.5,middle,0.0166,T,0.6744,0.0217
+turn,to 1.5,middle,0.0166,D,0.7626,0.0186
+turn,to 1.5,middle,0.0166,R,0.3696,0.0773
+turn,to 1.5,middle,0.0166,G real,0.4472,0.0149
+turn,to 1.5,middle,0.0166,R real,0.3696,0.0773
+turn,to 1.5,weak,0.0188,truth,0.7684,0.0072
+turn,to 1.5,weak,0.0188,G,0.6812,0.0104
+turn,to 1.5,weak,0.0188,T,0.7833,0.0112
+turn,to 1.5,weak,0.0188,D,0.8786,0.0127
+turn,to 1.5,weak,0.0188,R,0.4670,0.0007
+turn,to 1.5,weak,0.0188,G real,0.6812,0.0104
+turn,to 1.5,weak,0.0188,R real,0.4670,0.0007
+turn,more,good,0.0014,truth,0.2521,0.0950
+turn,more,good,0.0014,G,0.1992,0.1968
+turn,more,good,0.0014,T,0.2913,0.1036
+turn,more,good,0.0014,D,0.5268,0.0529
+turn,more,good,0.0014,R,0.2066,0.1518
+turn,more,good,0.0014,G real,0.1992,0.1968
+turn,more,good,0.0014,R real,0.2066,0.1518
+turn,more,middle,0.0013,truth,0.7143,0.0126
+turn,more,middle,0.0013,G,0.5127,0.0115
+turn,more,middle,0.0013,T,0.6962,0.0202
+turn,more,middle,0.0013,D,0.8734,0.0073
+turn,more,middle,0.0013,R,0.7689,0.0547
+turn,more,middle,0.0013,G real,0.5127,0.0115
+turn,more,middle,0.0013,R real,0.7689,0.0547
+turn,more,weak,0.0015,truth,0.8444,0.0039
+turn,more,weak,0.0015,G,0.7286,0.0092
+turn,more,weak,0.0015,T,0.7729,0.0075
+turn,more,weak,0.0015,D,0.9445,0.0059
+turn,more,weak,0.0015,R,1.0000,0.0000
+turn,more,weak,0.0015,G real,0.7286,0.0092
+turn,more,weak,0.0015,R real,1.0000,0.0000
+river,to 0.4 pot,good,0.0162,truth,0.1710,0.1981
+river,to 0.4 pot,good,0.0162,G,0.0178,0.2025
+river,to 0.4 pot,good,0.0162,T,0.1948,0.1520
+river,to 0.4 pot,good,0.0162,D,0.2166,0.1555
+river,to 0.4 pot,good,0.0162,R,0.0000,0.2612
+river,to 0.4 pot,good,0.0162,G real,0.0178,0.2025
+river,to 0.4 pot,good,0.0162,R real,0.0000,0.2612
+river,to 0.4 pot,middle,0.0173,truth,0.4048,0.0375
+river,to 0.4 pot,middle,0.0173,G,0.2362,0.0107
+river,to 0.4 pot,middle,0.0173,T,0.4431,0.0417
+river,to 0.4 pot,middle,0.0173,D,0.5911,0.0276
+river,to 0.4 pot,middle,0.0173,R,0.0497,0.1694
+river,to 0.4 pot,middle,0.0173,G real,0.2362,0.0107
+river,to 0.4 pot,middle,0.0173,R real,0.0497,0.1694
+river,to 0.4 pot,weak,0.0164,truth,0.7866,0.0344
+river,to 0.4 pot,weak,0.0164,G,0.7001,0.0036
+river,to 0.4 pot,weak,0.0164,T,0.8147,0.0175
+river,to 0.4 pot,weak,0.0164,D,0.8731,0.0110
+river,to 0.4 pot,weak,0.0164,R,0.7911,0.0179
+river,to 0.4 pot,weak,0.0164,G real,0.7001,0.0036
+river,to 0.4 pot,weak,0.0164,R real,0.7911,0.0179
+river,to 0.8,good,0.0145,truth,0.2404,0.1654
+river,to 0.8,good,0.0145,G,0.0671,0.2327
+river,to 0.8,good,0.0145,T,0.2669,0.1479
+river,to 0.8,good,0.0145,D,0.3023,0.1504
+river,to 0.8,good,0.0145,R,0.0004,0.3089
+river,to 0.8,good,0.0145,G real,0.0671,0.2327
+river,to 0.8,good,0.0145,R real,0.0004,0.3089
+river,to 0.8,middle,0.0193,truth,0.5726,0.0252
+river,to 0.8,middle,0.0193,G,0.3593,0.0117
+river,to 0.8,middle,0.0193,T,0.6097,0.0328
+river,to 0.8,middle,0.0193,D,0.7269,0.0197
+river,to 0.8,middle,0.0193,R,0.2419,0.1982
+river,to 0.8,middle,0.0193,G real,0.3593,0.0117
+river,to 0.8,middle,0.0193,R real,0.2419,0.1982
+river,to 0.8,weak,0.0199,truth,0.9063,0.0139
+river,to 0.8,weak,0.0199,G,0.7852,0.0037
+river,to 0.8,weak,0.0199,T,0.8821,0.0143
+river,to 0.8,weak,0.0199,D,0.9274,0.0077
+river,to 0.8,weak,0.0199,R,0.8672,0.0193
+river,to 0.8,weak,0.0199,G real,0.7852,0.0037
+river,to 0.8,weak,0.0199,R real,0.8672,0.0193
+river,to 1.5,good,0.0042,truth,0.3067,0.1640
+river,to 1.5,good,0.0042,G,0.1351,0.2481
+river,to 1.5,good,0.0042,T,0.3467,0.1102
+river,to 1.5,good,0.0042,D,0.3860,0.1149
+river,to 1.5,good,0.0042,R,0.0020,0.3279
+river,to 1.5,good,0.0042,G real,0.1351,0.2481
+river,to 1.5,good,0.0042,R real,0.0020,0.3279
+river,to 1.5,middle,0.0070,truth,0.6653,0.0177
+river,to 1.5,middle,0.0070,G,0.4512,0.0116
+river,to 1.5,middle,0.0070,T,0.7314,0.0268
+river,to 1.5,middle,0.0070,D,0.7992,0.0121
+river,to 1.5,middle,0.0070,R,0.2758,0.1980
+river,to 1.5,middle,0.0070,G real,0.4512,0.0116
+river,to 1.5,middle,0.0070,R real,0.2758,0.1980
+river,to 1.5,weak,0.0090,truth,0.9473,0.0038
+river,to 1.5,weak,0.0090,G,0.8495,0.0038
+river,to 1.5,weak,0.0090,T,0.9218,0.0150
+river,to 1.5,weak,0.0090,D,0.9521,0.0055
+river,to 1.5,weak,0.0090,R,0.8884,0.0207
+river,to 1.5,weak,0.0090,G real,0.8495,0.0038
+river,to 1.5,weak,0.0090,R real,0.8884,0.0207
+river,more,good,0.0005,truth,0.3750,0.0312
+river,more,good,0.0005,G,0.2345,0.1609
+river,more,good,0.0005,T,0.3304,0.0935
+river,more,good,0.0005,D,0.5698,0.0472
+river,more,good,0.0005,R,0.0729,0.2083
+river,more,good,0.0005,G real,0.2345,0.1609
+river,more,good,0.0005,R real,0.0729,0.2083
+river,more,middle,0.0011,truth,0.8125,0.0000
+river,more,middle,0.0011,G,0.5406,0.0089
+river,more,middle,0.0011,T,0.6605,0.0256
+river,more,middle,0.0011,D,0.9034,0.0040
+river,more,middle,0.0011,R,0.4531,0.1526
+river,more,middle,0.0011,G real,0.5406,0.0089
+river,more,middle,0.0011,R real,0.4531,0.1526
+river,more,weak,0.0013,truth,0.9732,0.0000
+river,more,weak,0.0013,G,0.8954,0.0033
+river,more,weak,0.0013,T,0.9007,0.0128
+river,more,weak,0.0013,D,0.9791,0.0036
+river,more,weak,0.0013,R,0.9554,0.0104
+river,more,weak,0.0013,G real,0.8954,0.0033
+river,more,weak,0.0013,R real,0.9554,0.0104

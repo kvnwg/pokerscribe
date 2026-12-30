@@ -1,0 +1,3 @@
+none -
+as-now pull=1:1:0.03
+wider-after pull=1:2:0.03

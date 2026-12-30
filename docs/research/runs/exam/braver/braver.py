@@ -612,10 +612,14 @@ def read_one(cfg, got, elsewhere=()):
             lines.append(f"| **The strangers alone** | | | | | **{out['strangers']}** | | {bare['strangers']} |")
     lines += ["", "Where the lead comes from, by the street of the move. It decides nothing:", "", "| | " + " | ".join(STREETS) + " |", "| --- " * 5 + "|",
               *[f"| {words} | " + " | ".join(str(K.average([figs[f'{x}-{t} street {i}'] for x in tables for t in (1, 2)])) for i in range(4)) + " |" for words, tables in (*((x, [x]) for x in cfg["weak"]), ("Strong files", cfg["strong"]))]]
+    def limit(a):
+        fixed = "" if a == "fcpa6" else f" over the fixed file, from which he wins {figs[a] + over[a] + known(cfg, 'that bot over the fixed file')[a]} more"
+        return f"{cfg['limits'][a]:g}{fixed}"
+
     lines += ["", "What one strong file wins more when it sits alone among five of the new bot (less is better), and what the attackers win more:", "", "| | More than from today's best | More than from today's bot without its thinking | Limit, error included |",
               "| --- " * 4 + "|", *[f"| {x} | {out['alone-' + x]} | | |" for x in cfg["strong"]],
               *[f"| **{words}** | **{out[k]}** | {bare[k]} | {cfg['limits']['alone']:g} |" for k, words in (("alone", "All of them"), ("alone strangers", "The strangers alone"))],
-              *[f"| {a} ({hands(a)} hands) | {figs[a]}{', the two bots are one to him' if figs[a + ' alike'] else ''} | {figs[a] + over[a]} | {f"{cfg['limits'][a]:g}" if a == 'fcpa6' else f"{cfg['limits'][a]:g} over the fixed file, from which he wins {figs[a] + over[a] + known(cfg, 'that bot over the fixed file')[a]} more"} |" for a in ("fcpa6", "wide-t")]]
+              *[f"| {a} ({hands(a)} hands) | {figs[a]}{', the two bots are one to him' if figs[a + ' alike'] else ''} | {figs[a] + over[a]} | {limit(a)} |" for a in ("fcpa6", "wide-t")]]
     lines += ["", "The exam's look at itself: " + ", ".join(f"{c} {figs[c]} (chips {figs[c + ' chips']})" for c in ("check-bad", "check-strong", "check-weak")) + ".",
               f"The ruler on what `D`'s thinking adds, at {cfg['direct']['checked at']}: {figs['check-direct']}, by two counts {figs['check-direct by two counts']}, {figs['check-direct apart']} apart.",
               f"The ruler beside the plain chips of the same sessions: {whole(cfg, figs, 'weak', ' apart')} apart at the weak tables, {whole(cfg, figs, 'strong', ' apart')} among strong files."]

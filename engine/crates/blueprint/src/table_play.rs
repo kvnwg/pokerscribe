@@ -512,6 +512,12 @@ impl<B: Bucketer> TableBlueprint<B> {
         self.place(public).node
     }
 
+    /// Whether everybody sat down with exactly the big blinds that this file was trained at.
+    pub fn trained_for(&self, public: &PublicState<'_>) -> bool {
+        let (own, blind) = (self.root.starting_stacks()[0] as u64, self.root.big_blind() as u64);
+        public.starting_stacks().iter().all(|&s| s as u64 * blind == own * public.big_blind() as u64)
+    }
+
     /// The real actions of the menu at a public state (the node's abstract actions turned
     /// into chips as in play, each once), or `None` when the abstract game can't follow the
     /// hand there. For measuring what the menu leaves out (ROADMAP S0.3's menu error).

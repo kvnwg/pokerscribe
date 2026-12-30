@@ -4,13 +4,18 @@
 //!
 //! ```text
 //! strike --file 'FILE?tables=DIR&map=1' --council 'salt=1&...'|plain --settings fcpa6[,fc6...] --seed N --deals N --to NAME
-//!        [--notes FILE --slots FILE] [--five FILE2] [--books SALT] [--first 0] [--count 8] [--councils 5] [--threads 4]
+//!        [--notes FILE --slots FILE] [--five FILE2] [--beside NAME] [--books SALT] [--first 0] [--count 8] [--councils 5] [--threads 4]
+//!        [--his 'FILE2?tables=DIR2&map=1' [--his-notes FILE]]
 //! ```
 //!
 //! `--slots`: a line a slot, `SLOT SESSION HANDS` (`read.py choose`): the notes that five councils had then. Slot K plays the deals from
 //! K times `--deals` on. `--council` may hold the words of a trial (`council::agent::Trial`), such as `pull=1:1:0.03`: the notes must then come from a council with the same ones.
 //! `--councils 2`: only the first two chairs behind the attacker hold open councils, with the same notes, and the others our plain file.
+//! `--beside NAME`: with `--councils 2` the other three chairs hold this file, whole name and its own card groups, in place of our plain one. With `--council plain` and `--councils 2`: two of our
+//! plain files and three of it. LBR6 reads them all.
 //! `--five FILE2`: five of that file, on the same card groups, in place of our plain file. LBR6 reads them, and before the flop it still plays our own file.
+//! `--his FILE2`: the attacker doesn't have our file. He takes us for councils on this one, with the same words and with the notes that those would have (`--his-notes`, from `warm
+//! --his`), plays his best against them, and before the flop he plays his own file. At the table sit our councils, or our plain file, as ever.
 //! `--books SALT`: what the attacker is booked by a council's account, against our own file, by the salt of the council (`council::account`). It goes into
 //! `NAME_SETTINGS_K....books`: hands, blinds a hand, and the error.
 //! Without `--notes` the councils know nobody (give them `notes=off&gate=off`: open to everybody). Writes `NAME_SETTINGS_K_SESSION_HANDS.csv`, without notes and for plain files `NAME_SETTINGS_K.csv`, and leaves alone what is there.
@@ -58,14 +63,22 @@ fn main() {
         Arc::new(Readable::new(Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}"))), None)) as Shared
     });
     let councils = number("councils", "5") as usize;
-    assert!((1..=5).contains(&councils) && (known(&args) || councils == 5), "--councils: 1 to 5, with --notes");
+    let beside = args.get("beside").map(|name| Arc::new(Readable::new(Arc::new(Named::open_on_trial(&format!("{name}&salt=1&home=seat&kinds=none&notes=off&gate=off")).unwrap_or_else(|e| panic!("{name}: {e}"))), None)) as Shared);
+    assert!((1..=5).contains(&councils) && (known(&args) || councils == 5 || beside.is_some()), "--councils: 1 to 5, with --notes or --beside");
+    assert!(beside.is_none() || (councils < 5 && !args.contains_key("five")), "--beside: with --councils 1 to 4");
     let books = args.contains_key("books").then(|| number("books", "1"));
     let read = |key: &str| std::fs::read_to_string(get(key, "")).unwrap_or_else(|e| panic!("--{key}: {e}"));
     let known = known(&args);
     assert!(known || council.as_ref().is_none_or(|x| !x.remembers()), "--council: one that remembers needs --notes");
     let (notes, slots) = if known { (read("notes"), read("slots")) } else { Default::default() };
     let strangers: Shared = council.as_ref().map_or(five.unwrap_or(Arc::clone(&play)), |x| Arc::new(Readable::new(Arc::clone(x), None)));
+    // What an attacker without our file takes us for.
+    let of_his = |words: &str| Arc::new(Named::open_on_trial(&format!("{}&{words}", get("his", ""))).unwrap_or_else(|e| panic!("--his: {e}")));
+    let his = args.contains_key("his").then(|| Arc::new(Readable::new(of_his("salt=1&home=seat&kinds=none&notes=off&gate=off"), None)) as Shared);
+    let his_council = his.as_ref().and(council.as_ref()).map(|_| of_his(get("council", "")));
+    let his_notes = if his_council.is_some() { read("his-notes") } else { String::new() };
     for slot in first..first + count {
+        let mut taken_for: Vec<Shared> = his.iter().cloned().collect();
         let (who, five): (String, Vec<Shared>) = match &council {
             Some(council) if known => {
                 let line = slots.lines().find_map(|x| x.strip_prefix(&format!("{slot} ")));
@@ -75,8 +88,13 @@ fn main() {
                     let frozen = Frozen::of_lines(&notes, session, hands, place, council).unwrap_or_else(|e| panic!("{e}"));
                     Arc::new(Readable::new(Arc::clone(council), Some(frozen))) as Shared
                 };
-                (format!("{slot}_{session}_{hands}"), (1..6).map(|place| if place <= councils { of(place) } else { Arc::clone(&play) }).collect())
+                if let (Some(council), Some(his)) = (&his_council, &his) {
+                    let of = |place: usize| Arc::new(Readable::new(Arc::clone(council), Some(Frozen::of_lines(&his_notes, session, hands, place, council).unwrap_or_else(|e| panic!("--his-notes: {e}"))))) as Shared;
+                    taken_for = (1..6).map(|place| if place <= councils { of(place) } else { Arc::clone(his) }).collect();
+                }
+                (format!("{slot}_{session}_{hands}"), (1..6).map(|place| if place <= councils { of(place) } else { Arc::clone(beside.as_ref().unwrap_or(&play)) }).collect())
             }
+            _ if beside.is_some() => (format!("{slot}"), (1..6).map(|place| Arc::clone(if place <= councils { &strangers } else { beside.as_ref().expect("a file") })).collect()),
             _ => (format!("{slot}"), vec![Arc::clone(&strangers)]),
         };
         for settings in get("settings", "fcpa6").split(',') {
@@ -86,7 +104,7 @@ fn main() {
             }
             let from = std::time::Instant::now();
             let config = attackers::attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
-            let setup = Lbr6Setup::new(config, five.clone(), Some(Arc::clone(&play)));
+            let setup = Lbr6Setup::new(config, if his.is_some() { taken_for.clone() } else { five.clone() }, Some(Arc::clone(his.as_ref().unwrap_or(&play))));
             let booked: Arc<Mutex<Vec<f64>>> = Arc::default();
             // One opponent stands for every place, so with a clerk each has its own.
             let seats = if books.is_some() { 5 } else { five.len() };

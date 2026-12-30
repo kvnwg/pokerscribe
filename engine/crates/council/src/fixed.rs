@@ -59,6 +59,7 @@ pub fn spot(s: &State) -> u64 {
 }
 
 /// What a model makes of a player's moves so far.
+#[derive(Clone)]
 struct Range {
     seat: usize,
     /// Its kind and its place in the library.
@@ -69,7 +70,7 @@ struct Range {
 }
 
 /// One hand as the table sees it, read as far as it has gone, and only what is asked for.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Followed {
     boards: Boards,
     /// By seat, with the hand before each move.
@@ -80,6 +81,8 @@ pub struct Followed {
     as_file: [(usize, AsFile); SEATS],
     /// The same for our second file ([`crate::second`]), if anybody asks.
     as_second: [(usize, AsFile); SEATS],
+    /// The same for each file of a strong stranger ([`crate::agent::Council::with_strangers`]), if anybody asks.
+    as_strange: Vec<[(usize, AsFile); SEATS]>,
     /// By seat: whether the council was open against it at one of our decisions.
     pub open: [bool; SEATS],
     /// Whether the council was open at the decision asked about last: it judged the moves, whatever it said then.
@@ -173,6 +176,14 @@ impl Followed {
     /// The same for our second file.
     fn chance_of_second(&mut self, file: &dyn File, seat: usize, free: &[bool]) -> f64 {
         Self::chance_of(Self::as_ours(&mut self.as_second[seat], &self.seen[seat], file), free)
+    }
+
+    /// The same for the `which`-th file of a strong stranger.
+    fn chance_of_stranger(&mut self, which: usize, file: &dyn File, seat: usize, free: &[bool]) -> f64 {
+        if self.as_strange.len() <= which {
+            self.as_strange.resize_with(which + 1, Default::default);
+        }
+        Self::chance_of(Self::as_ours(&mut self.as_strange[which][seat], &self.seen[seat], file), free)
     }
 
     fn chance_of(as_file: &AsFile, free: &[bool]) -> f64 {
@@ -359,6 +370,11 @@ impl<'a> Others<'a> {
     pub(crate) fn chance_of_second(&self, k: usize, followed: &mut Followed, file: &dyn File) -> f64 {
         followed.chance_of_second(file, self.live[k], &self.free)
     }
+
+    /// How likely the `which`-th file of a strong stranger was to act as `live()[k]` did.
+    pub(crate) fn chance_of_stranger(&self, k: usize, followed: &mut Followed, which: usize, file: &dyn File) -> f64 {
+        followed.chance_of_stranger(which, file, self.live[k], &self.free)
+    }
 }
 
 /// A hand of ours, and the moves the file may make with it.
@@ -477,6 +493,8 @@ pub struct Weighing {
     /// After the flop, a raise with a good hand (not a weak one by [`Allowed::weak`]) where the file calls: the average over the kinds decides, as without
     /// [`Weighing::agree`], still [`Weighing::margin`] off. Every other move as [`Weighing::agree`] has it.
     pub raises: bool,
+    /// The four plans count a draw as people mean it ([`crate::agent::Trial::real_draws`]).
+    pub real_draws: bool,
 }
 
 impl Weighing {
@@ -486,7 +504,7 @@ impl Weighing {
     }
 
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false }
+        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false, real_draws: false }
     }
 }
 
@@ -694,7 +712,7 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
-    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file, raises } = weighing;
+    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file, raises, real_draws } = weighing;
     let raises = raises && agree && !s.board().is_empty();
     let times = |n: usize| (n as f64 * deals).round() as usize;
     let looks = [times(FIRST), times(SECOND)];
@@ -722,7 +740,7 @@ pub fn judge_by<'a>(
         raises && all[home] == Action::Call && matches!(all[a], Action::RaiseTo(_)) && !allowed.bluff(hands[hand], place.as_ref(), all[home], all[a])
     };
     let masks: Vec<u64> = hands.iter().map(|h| mask(h)).collect();
-    let mut ours = Ours::new(&hands);
+    let mut ours = Ours::new(&hands, real_draws);
     let mut probs = lbr::ActionProbs::new();
     let mut ways: Vec<Way> = vec![];
     let folded = lost(s, us) as i32;

@@ -115,7 +115,8 @@ fn looks(hand: [Card; 2]) -> f64 {
 /// A hand's draw.
 pub const NO_DRAW: u8 = 0;
 pub const GUTSHOT: u8 = 1;
-/// Four to a flush, three with two of them ours on the flop, or two ways to a straight.
+/// Two ways to a straight or, as [`strength`] has it, four to a flush **and** on the flop three to one, even with a single card of ours: it was meant for two of ours and is five
+/// times as common as a strong draw is. The learned kinds were learned with that label ([`kind`]), so it stays; [`real_draw`] has only four to a flush.
 pub const STRONG_DRAW: u8 = 2;
 
 /// Whether these ranks hold a straight (an ace counts low too).
@@ -137,22 +138,27 @@ pub fn strength(hole: [Card; 2], board: &[Card]) -> (f64, u8) {
     (made, draw)
 }
 
+/// The draw as people mean it: strong is four to a flush with a card of ours in it, or two ways to a straight ([`crate::agent::Trial::real_draws`]).
+pub fn real_draw(hole: [Card; 2], board: &[Card]) -> u8 {
+    if matches!(board.len(), 3 | 4) { draw_from(4, hole, board, evaluated(hole, board).category()) } else { NO_DRAW }
+}
+
+/// The draw of `hole`, by [`real_draw`] or as [`strength`] has it.
+pub(crate) fn draw_of(real: bool, hole: [Card; 2], board: &[Card]) -> u8 {
+    if real { real_draw(hole, board) } else { strength(hole, board).1 }
+}
+
 fn draw(hole: [Card; 2], board: &[Card], made: Category) -> u8 {
+    draw_from(if board.len() == 3 { 3 } else { 4 }, hole, board, made)
+}
+
+/// The draw, where so many to a flush (but not five) are a strong one.
+fn draw_from(to_a_flush: u8, hole: [Card; 2], board: &[Card], made: Category) -> u8 {
     if made < Category::Flush {
         let mut suits = [0u8; 4];
-        let mut on_board = [0u8; 4];
-        for &c in board {
-            suits[(c % 4) as usize] += 1;
-            on_board[(c % 4) as usize] += 1;
-        }
-        for c in hole {
-            suits[(c % 4) as usize] += 1;
-        }
-        for c in hole {
-            let s = (c % 4) as usize;
-            if suits[s] == 4 || (suits[s] == 3 && board.len() == 3 && on_board[s] <= 2) {
-                return STRONG_DRAW;
-            }
+        board.iter().chain(&hole).for_each(|c| suits[(c % 4) as usize] += 1);
+        if hole.iter().any(|c| suits[(c % 4) as usize] >= to_a_flush) {
+            return STRONG_DRAW;
         }
     }
     if made >= Category::Straight {
@@ -248,6 +254,7 @@ pub fn kind(hole: [Card; 2], board: &[Card]) -> u8 {
 }
 
 /// Every hand on one board, as each kind of model looks at it.
+#[derive(Clone)]
 pub struct OnBoard {
     pub draw: Vec<u8>,
     /// The share of the other hands beaten.
@@ -261,6 +268,9 @@ pub struct OnBoard {
     /// The same number for hands of the same place and kind, from 0 to `alikes - 1`.
     pub alike: Vec<u16>,
     pub alikes: usize,
+    /// The board, and `draw`, `row` and `rows` with [`real_draw`], worked out when somebody asks.
+    board: Vec<Card>,
+    real: OnceLock<(Vec<u8>, Vec<u16>, Vec<u16>)>,
     /// Every hand's card group in the files of the players with a wrong goal ([`crate::wrong`]), and whose groups they are.
     groups: OnceLock<(usize, Vec<u8>)>,
 }
@@ -303,6 +313,15 @@ impl OneHand {
     }
 }
 
+/// [`OnBoard::row`] and [`OnBoard::rows`].
+fn rows_of(place: &[f32], draw: &[u8]) -> (Vec<u16>, Vec<u16>) {
+    let row: Vec<u16> = place.iter().zip(draw).map(|(p, &d)| (p * 100.0).round() as u16 + 101 * d as u16).collect();
+    let mut rows = row.clone();
+    rows.sort_unstable();
+    rows.dedup();
+    (row, rows)
+}
+
 impl OnBoard {
     pub fn new(board: &[Card]) -> OnBoard {
         let hands = &Starts::get().hands;
@@ -328,11 +347,7 @@ impl OnBoard {
             }
             from += same;
         }
-        let row: Vec<u16> =
-            place.iter().zip(&draw).map(|(p, &d)| (p * 100.0).round() as u16 + 101 * d as u16).collect();
-        let mut rows = row.clone();
-        rows.sort_unstable();
-        rows.dedup();
+        let (row, rows) = rows_of(&place, &draw);
         let kind = each(&|h| kind(h, board));
         let mut numbers = HashMap::new();
         let mut number = |(p, k): (&f32, &u8)| {
@@ -349,8 +364,24 @@ impl OnBoard {
             place,
             row,
             rows,
+            board: board.to_vec(),
+            real: OnceLock::new(),
             groups: OnceLock::new(),
         }
+    }
+
+    /// Every hand's draw, its row, and the rows there are: as in `draw`, `row` and `rows`, or with [`real_draw`].
+    pub fn draws(&self, real: bool) -> (&[u8], &[u16], &[u16]) {
+        if !real {
+            return (&self.draw, &self.row, &self.rows);
+        }
+        let (draw, row, rows) = self.real.get_or_init(|| {
+            let dead = mask(&self.board);
+            let draw: Vec<u8> = Starts::get().hands.iter().map(|h| if dead & mask(h) == 0 { real_draw(*h, &self.board) } else { NO_DRAW }).collect();
+            let (row, rows) = rows_of(&self.place, &draw);
+            (draw, row, rows)
+        });
+        (draw, row, rows)
     }
 
     /// The card group of every hand on this board, worked out once: `whose` says by which tables.
@@ -364,6 +395,86 @@ impl OnBoard {
 mod tests {
     use super::*;
     use crate::dice::Dice;
+
+    /// The label as it was when the learned kinds were learned, word for word. Not one of their numbers may change.
+    fn as_it_was(hole: [Card; 2], board: &[Card], made: Category) -> u8 {
+        if made < Category::Flush {
+            let mut suits = [0u8; 4];
+            let mut on_board = [0u8; 4];
+            for &c in board {
+                suits[(c % 4) as usize] += 1;
+                on_board[(c % 4) as usize] += 1;
+            }
+            for c in hole {
+                suits[(c % 4) as usize] += 1;
+            }
+            for c in hole {
+                let s = (c % 4) as usize;
+                if suits[s] == 4 || (suits[s] == 3 && board.len() == 3 && on_board[s] <= 2) {
+                    return STRONG_DRAW;
+                }
+            }
+        }
+        if made >= Category::Straight {
+            return NO_DRAW;
+        }
+        let theirs = board.iter().fold(0u16, |m, &c| m | 1 << rank(c));
+        let mine = hole.iter().fold(theirs, |m, &c| m | 1 << rank(c));
+        let fills = |r: &u16| mine & (1 << r) == 0 && straight(mine | 1 << r) && !straight(theirs | 1 << r);
+        match (0..13u16).filter(fills).count() {
+            0 => NO_DRAW,
+            1 => GUTSHOT,
+            _ => STRONG_DRAW,
+        }
+    }
+
+    /// The old label stays to the bit; the real one differs from it on the flop alone, only where it says "strong" for three to a flush, and never says more.
+    #[test]
+    fn a_real_draw_is_four_to_a_flush_and_the_old_label_stays() {
+        let mut dice = Dice::new(1_321_461);
+        let mut strong = [[0; 2]; 2];
+        let mut all = [0; 2];
+        for n in 0..400 {
+            let mut used = 0;
+            let board: Vec<Card> = (0..3 + n % 2).map(|_| dice.card(&mut used)).collect();
+            let on = OnBoard::new(&board);
+            let (draws, rows, there) = on.draws(true);
+            for (i, &h) in Starts::get().hands.iter().enumerate().filter(|(_, h)| used & mask(*h) == 0) {
+                let (old, real) = (strength(h, &board).1, real_draw(h, &board));
+                assert_eq!(old, as_it_was(h, &board, evaluated(h, &board).category()));
+                assert_eq!((draws[i], on.draw[i]), (real, old));
+                assert_eq!(rows[i] % 101, on.row[i] % 101);
+                assert!(rows[i] / 101 == real as u16 && there.contains(&rows[i]));
+                let most = h.iter().map(|c| board.iter().chain(&h).filter(|d| *d % 4 == c % 4).count()).max().unwrap();
+                assert!(old == real || board.len() == 3 && old == STRONG_DRAW && real < old && most == 3, "{h:?} on {board:?}");
+                strong[n % 2][0] += (old == STRONG_DRAW) as u32;
+                strong[n % 2][1] += (real == STRONG_DRAW) as u32;
+                all[n % 2] += 1;
+            }
+        }
+        let share = |street: usize, real: usize| strong[street][real] as f64 / all[street] as f64;
+        assert!((0.33..0.39).contains(&share(0, 0)) && (0.06..0.09).contains(&share(0, 1)), "{strong:?} of {all:?}");
+        assert_eq!(share(1, 0), share(1, 1));
+    }
+
+    #[test]
+    fn draws_that_people_would_name() {
+        let cards = |x: &str| -> Vec<Card> { x.split(' ').map(|x| x.parse::<eval::Card>().expect("a card").index()).collect() };
+        for (hand, board, old, real) in [
+            ("As 7d", "Ks 8s 2h", STRONG_DRAW, NO_DRAW),   // one of ours, two on the flop
+            ("As 7s", "Kd 8s 2h", STRONG_DRAW, NO_DRAW),   // two of ours, one on the flop
+            ("As 7s", "Ks 8s 2h", STRONG_DRAW, STRONG_DRAW),
+            ("As 7d", "Ks 8s 2s", STRONG_DRAW, STRONG_DRAW), // one of ours, three on the flop
+            ("Jd Tc", "9h 8s 2h", STRONG_DRAW, STRONG_DRAW), // two ways to a straight
+            ("Jd Th", "Kh 9h 7s", STRONG_DRAW, STRONG_DRAW), // an eight or a queen: two ways as well
+            ("Jd Th", "Kh 9h 2s", STRONG_DRAW, GUTSHOT),   // one way, and three to a flush
+            ("As 7s", "Ks 8d 2h 3c", NO_DRAW, NO_DRAW),
+            ("As 7s", "Ks 8s 2h 3c", STRONG_DRAW, STRONG_DRAW),
+        ] {
+            let (h, b) = (cards(hand), cards(board));
+            assert_eq!((strength([h[0], h[1]], &b).1, real_draw([h[0], h[1]], &b)), (old, real), "{hand} on {board}");
+        }
+    }
 
     /// The short way to one hand has to say what the long way says, or our practice players would become other people.
     #[test]

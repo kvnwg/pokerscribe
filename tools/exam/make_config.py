@@ -417,16 +417,17 @@ OWN_RULE = "its own rule"       # what the outside bot does where its file has n
 
 NEW = "new-council"
 # What a new council may say besides today's words: a fifth and sixth kind of model, who decides (``agree``), what it leaves out (``bluffs``, ``folds``, ``calls``, ``weak``),
-# an account that may go below 0 (``debts``) and models that fold to big bets more often than they say (``shy``). They are the words that the engine takes in an agent's name
+# an account that may go below 0 (``debts``), models that fold to big bets more often than they say (``shy``) and what they call a strong draw (``draws``). They are the words that the engine takes in an agent's name
 # (``WEIGHED`` in ENGINE_WORDS). No clock, no frozen notes and no models fitted to a player: those can't be tested against somebody who fakes weakness (exam/next/AFTER.md, "The review").
 PEOPLE_FIRST, WORD = "sealed people first", "word on them"
 _SIX = r"\d+(?:\.\d+)?(?::\d+(?:\.\d+)?){5}"      # six numbers, one for each size of bet
 NEW_COUNCIL_MORE = {"kinds": "GTDR[A-Z]{0,2}", "agree": "on|off", "bluffs": "on|off|agree", "folds": "on|off", "calls": "on|off", "weak": r"0\.\d+", "debts": "on|off",
-                    "shy": f"{_SIX}|[A-Z]{_SIX}(?:_[A-Z]{_SIX})*"}
+                    "shy": f"{_SIX}|[A-Z]{_SIX}(?:_[A-Z]{_SIX})*", "draws": "real|old"}
 # The engine knows these too, and they stay out: a council that only picks a file and never changes a move is a figure of the lab (council/two_files/PLAN.md), and another way of
 # counting the account (council/cheaper_safety/README.md), our own file in the picture of how we play on, another gate for raises (both council/own_plan/README.md), and braver ways
-# for full accounts (council/bold/README.md) have to pass their own tests first. So has the word for another size than the file's (council/worth_price/ALONE.md).
-NOT_IN_AN_EXAM = {"moves", "counts", "copies", "lent", "sure", "rise", "sizes", "own", "plans", "raises", "bold", "pull", "guests"}
+# for full accounts (council/bold/README.md) have to pass their own tests first. So has the word for another size than the file's (council/worth_price/ALONE.md),
+# and so have other strong files that say who is only strong (council/strong_stranger/README.md).
+NOT_IN_AN_EXAM = {"moves", "counts", "copies", "lent", "sure", "rise", "door", "opens", "sizes", "own", "plans", "raises", "bold", "pull", "guests", "stranger"}
 ENGINE_WORDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "agent.rs")
 ENGINE_KINDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "models.rs")
 FAKER_LIMIT = 5.0       # the council's own bar: the upper bound of the best trick over a session (council/next_version/PLAN.md, "Step 1")
