@@ -3,6 +3,8 @@
 
     python read.py ratio OUT [SESSIONS [far]]     five of ours: what each wins from plain files and from open councils, what a strike is worth to each, and the ratio
     python read.py lone OUT                  the same with one of ours among weak players
+    python read.py paper OUT [SESSIONS]      each cheat's best plan of a whole session, on paper: against five of ours, and against one alone where `lone` was dealt
+    python read.py rise OUT                  how many hands a gate that rises leaves open to each way of playing, and what that way costs a hand
 
 Big blinds a hand, ± one standard error (by session or by deal, the larger one; the ratio's by leaving one session out).
 """
@@ -15,6 +17,7 @@ from statistics import mean
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "safety"))
 import read as R
+import paper as Q
 
 P, show = R.P, R.show
 
@@ -83,6 +86,56 @@ def lone(out):
         told = f"{r:.2f} ± {e:.2f}" if cells[1][0] > 2 * cells[1][1] else "no ratio"
         less = [ours[s] - his[s] for s in some]
         print(f"{' '.join(key):20}{len(some):3}  " + "   ".join(f"{show(*cells[k]):>16} {show(*cells[k + 1]):>16}" for k in (0, 2)) + f"   {told}, {show(mean(less), P.error(less))}")
+
+
+# The forms on paper: the way it plays, what a hand costs each council alone, how that goes with the number of ours (copies=), the credit, and whether that is shared (lent=1).
+FORMS = {"today's": ("today", 0.06, 1, 7.5, 0), "agreed, a dearer price": ("agreed", 0.19, 1, 7.5, 0), "agreed, the new rule": ("agreed", 0.19, 2, 60, 0),
+         "A (lent-rise)": ("fitted", 0.19, 2, 60, 1), "B (trim-rise)": ("trim", 0.19, 2, 60, 1)}
+
+
+def payers(folder):
+    """Ways of paying, the one that wins most without a council first."""
+    won = {f.stem: mean(x[0] for s in Q.rows(f).values() for x in s) for f in Path(folder).glob("*.csv")}
+    return sorted(won, key=lambda n: -won[n])
+
+
+def paper(out, most=99):
+    out = Path(out)
+    for who, h, p in (("the perfect cheat", "", ""), ("the realistic cheat", "-his", "-his")):
+        folder = out / "pay" / f"five{p}"
+        if not any(folder.glob("*.csv")): continue
+        s, sheet = R.Strikes(out / "strikes" / f"1320363-300{h}"), Q.Paper(folder, payers=payers(folder))
+        s.rows = {k: {j: x for j, x in v.items() if j < int(most)} for k, v in s.rows.items()}
+        print(f"## {who}, five of ours ({sheet.sessions} sessions of payers)")
+        for n in sheet.payers: print(f"  {n:22} wins {show(*(100 * x for x in stat(sheet, folder, n, 0)))} bb/100 from plain files and is booked {show(*stat(sheet, folder, n, 1))} a hand")
+        flat = lambda w: [v for d in s.plain[w].values() for v in d.values()]
+        best = max(s.plain, key=lambda w: mean(flat(w)))
+        for name, (way, pays, copies, credit, lent) in FORMS.items():
+            keys = [k for k in s.rows if k[1] == way and k[0].startswith("small1") and len(s.rows[k]) > 2]
+            if not keys: continue
+            key = max(keys, key=lambda k: s.worth(k)["worth"][0])
+            x = s.worth(key)
+            form = {**Q.form_of(name), "pays": pays * 5 ** (copies - 1), "credit": credit / 5 ** lent, "strike": x["worth"], "books": x["booked"]}
+            middle, top, simple = sheet.worth(form)[0]
+            print(f"  {name:24} {key[2]:9} {show(*x['worth'])} a hand (n {x['n']}), booked {show(*x['booked'])}: best plan {middle:+.1f} (up to {top:+.1f}) more than from plain files; in all about {100 * mean(flat(best)) + middle:+.1f}")
+
+
+def rise(out, step=0.02, line=math.log(19)):
+    """The chair keeps notes and never acts on them. Hand h of a session has h hands of notes behind it."""
+    for who, sub in (("ours", "ours"), ("his", "his")):
+        for f in sorted((Path(out) / "open" / sub).glob("*.csv")):
+            usual, rising, won, booked = (defaultdict(list) for _ in range(4))
+            with open(f, newline="") as file:
+                for r in csv.DictReader(file):
+                    s, h, sure = r["session"], int(r["hand"]), float(r["sure"] or "-inf")
+                    usual[s].append(sure >= line); rising[s].append(sure >= line + float(step) * h); won[s].append(float(r["won"])); booked[s].append(float(r["booked"]))
+            cell = lambda x, k=100: show(*(k * y for y in (mean(map(mean, x.values())), P.error([mean(v) for v in x.values()]))))
+            print(f"{who:5}{f.stem:20} {len(usual):3} sessions: open {cell(usual)}% of the hands, with the rise {cell(rising)}%; wins {cell(won)} bb/100, booked {cell(booked, 1)} a hand")
+
+
+def stat(sheet, folder, name, k):
+    x = [mean(y[k] for y in v) for v in Q.rows(Path(folder) / f"{name}.csv").values()]
+    return mean(x), P.error(x)
 
 
 if __name__ == "__main__":
