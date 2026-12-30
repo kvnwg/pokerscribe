@@ -1578,7 +1578,7 @@
       "name": "empty-chair",
       "milestone": "later",
       "seeds": [1320881, 1320920],
-      "use": "Our bot at tables with five, four and three players (docs/research/runs/empty_chair/README.md), $0: lab trainings 1,320,881 to 1,320,892 (ours and the strangers for each number of players, a second one for the luck of training), the strangers' card groups 893; the cards of the counts 1,320,895 to 1,320,904, one for each number of players and kind of count as the page there says; 905 to 910 held; practice that never counts 1,320,911 to 920. Its weak tables are the tuning players of 1,316,671 (practice) and 1,316,672 to 1,316,674.",
+      "use": "Our bot at tables with five, four and three players (docs/research/runs/empty_chair/README.md), $0: lab trainings 1,320,881 to 1,320,892 and 1,320,894 (ours and the strangers for each number of players, second ones for the luck of training, and two with less practice), the strangers' card groups 893; the cards of the counts 1,320,895 to 1,320,904, one for each number of players and kind of count as the page there says; 905 to 910 held; practice that never counts 1,320,911 to 920. Its weak tables are the tuning players of 1,316,671 (practice) and 1,316,672 to 1,316,674.",
       "registered_in": "docs/research/runs/empty_chair/README.md",
       "date": "2026-12-30"
     },

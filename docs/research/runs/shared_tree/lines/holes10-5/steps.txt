@@ -1,0 +1,15 @@
+2026-12-27T21:49:06Z set 5, ten times the rounds, seats 0 2 5 1 4 3
+2026-12-27T21:49:06Z stopped long_holes.sh (13222), it goes on at the end
+2026-12-27T21:56:16Z seat 0 against k200-25 done, 181152355 rounds
+2026-12-27T22:04:58Z seat 0 against flopturn-100 done, 213420752 rounds
+2026-12-27T22:17:13Z seat 2 against k200-25 done, 181152355 rounds
+2026-12-27T22:31:41Z seat 2 against flopturn-100 done, 213420752 rounds
+2026-12-27T22:38:15Z seat 5 against k200-25 done, 181152355 rounds
+2026-12-27T22:46:53Z seat 5 against flopturn-100 done, 213420752 rounds
+2026-12-27T22:59:15Z seat 1 against k200-25 done, 181152355 rounds
+2026-12-27T23:13:31Z seat 1 against flopturn-100 done, 213420752 rounds
+2026-12-27T23:20:51Z seat 4 against k200-25 done, 181152355 rounds
+2026-12-27T23:30:23Z seat 4 against flopturn-100 done, 213420752 rounds
+2026-12-27T23:37:50Z seat 3 against k200-25 done, 181152355 rounds
+2026-12-27T23:48:07Z seat 3 against flopturn-100 done, 213420752 rounds
+2026-12-27T23:48:09Z set 5, ten times the rounds: finished
