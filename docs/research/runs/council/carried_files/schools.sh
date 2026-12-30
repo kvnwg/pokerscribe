@@ -6,7 +6,7 @@ W=${1:?}; shift; ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel); B=$
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/log"; }
 # name | tree | card groups | how they are sorted | seed of the groups | seed of the training | rounds expected in an hour, which set the discounts | minutes
 SCHOOLS="schoolA|third|40|--river-feature equity --turn-histogram equity|1321101|1321104|45000000|45
-schoolB|between|20||1321102|1321105|25000000|45
+schoolB|between|60||1321102|1321105|25000000|45
 schoolC|mwi-s|20|--river-feature equity --turn-histogram equity|1321103|1321106|30000000|30
 schoolD|loose|20||1321117|1321120|30000000|30
 schoolE|steep|20|--river-feature equity --turn-histogram equity|1321118|1321121|45000000|20
@@ -14,7 +14,7 @@ schoolF|potty|20||1321119|1321122|45000000|20"
 one() {
   IFS='|' read -r name tree groups sorted cards seed rounds minutes <<< "$1"; local k=$W/k-$name
   exec 8> "$W/$name.lock"; flock 8; [ -s "$W/$name.small" ] && return; minutes=${MINUTES_EACH:-$minutes}
-  # Cards made for another number of groups are made anew. (60 groups for schoolB were a mistake: its table would take 34 GB.)
+  # Cards made for another number of groups are made anew. (schoolB asks for 34 GB at once and touches about 12 of them: free.sh lets it.)
   [ ! -s "$k/done" ] || grep -q "\"buckets_asked\":$groups," "$k/build_log.jsonl" || rm -rf "$k"
   [ -s "$k/done" ] || { $B/abstraction-build build --buckets "$groups" $sorted --seed "$cards" --threads 4 --out "$k" > "$k.txt" 2>&1 && echo 1 > "$k/done" || { log "CARDS $name FAILED"; exit 1; }; log "cards of $name"; }
   python3 "$ROOT/docs/research/runs/shared_tree/spec.py" "$tree" "$k" "$(dirname "$0")/trees.txt" 4 > "$W/$name.json"

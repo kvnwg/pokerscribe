@@ -81,6 +81,8 @@ fi
 export BIN
 if [ -n "$SCHOOL" ] && [ "$WHICH" != counted ] && [ ! -s "$OUT/school/about.json" ]; then
   T=${SCHOOL_AT:-$W/trained}; [ "$T" = "$W/trained" ] || ln -sfn "$T" "$W/trained"; rm -f "$OUT/failed.txt"; say "trains $SCHOOL"
+  # Linux refuses one request that is larger than the memory, even if most of it is never touched (school B's table).
+  [ "$(cat /proc/sys/vm/overcommit_memory 2>/dev/null)" = 1 ] || { echo 1 > /proc/sys/vm/overcommit_memory; } 2>/dev/null || say "large requests of memory stay refused here"
   if bash $J/schools.sh "$T" "$SCHOOL" && python3 $J/kit.py pack "$SCHOOL"; then push "$NAME: SCHOOL ${SCHOOL#school} IS THERE"
   else echo "$SCHOOL" > "$OUT/failed.txt"; say "$SCHOOL FAILED"; push "$NAME: SCHOOL ${SCHOOL#school} FAILED: $(tail -n 1 "$T/log" 2>/dev/null | cut -c 1-150)"; fi
 fi

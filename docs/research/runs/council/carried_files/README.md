@@ -82,14 +82,14 @@ It comes back at once, and the same line goes on after any stop. `bash docs/rese
 | Machine | School | Trains, minutes | Beside its cards |
 | --- | --- | ---: | --- |
 | 1 | A: opens 3 blinds, 40 groups by winning chances | 45 | this branch's own machine, which has all six files |
-| 2 | B: like ours before the flop, 20 groups | 45 | starts with commit 186575af3, see below |
+| 2 | B: like ours before the flop, 60 groups | 45 | began anew at 10:50 UTC, see below |
 | 3 | C: 20 groups by winning chances | 30 | |
 | 4 | D: everybody may limp, 20 groups | 30 | |
 | 5 | E: opens 4 blinds, 20 groups by winning chances | 20 | |
 | 6 | F: every raise is a pot, 20 groups | 20 | |
 | 7, 8, 9 | None, they only play | | |
 
-**School B has 20 card groups, not 60** (changed at 10:55 UTC, before any row). With 60 its table would take 34 GB of memory, and machine 2 stopped at 10:48 for that. My one-minute try had used 20 groups for every school, so it didn't show this. With 20 it takes 11.3 GB. The others, all counted now: A 3.4 GB, C 7.7, D 2.9, E 1.3, F 2.0. Only machine 2 needs the newer commit; the rest of the programs is the same.
+**School B keeps its 60 card groups.** Its first training on machine 2 stopped at 10:48 UTC, because Linux refused one request of 16 GB. The whole table would be 34 GB, but only what the training touches takes memory: 7.3 GB after 190 seconds, about 12 at the end. That machine's session found this and let such requests through (`overcommit_memory`), and B trains again since 10:50. (I had taken the 34 GB for the memory that it needs, and pushed a version with 20 groups at 10:55, commit 186575af3. It isn't used, unless B isn't there by 12:00.) The others' whole tables: A 3.4 GB, C 7.7, D 2.9, E 1.3, F 2.0. `free.sh` lets such requests through by itself in every later version.
 
 Whoever has an examiner's file plays his table. Machines 2 and 3 hold no file, so they only train. The outside bot has to lie on at least one machine, `small` and `second` too.
 
