@@ -250,7 +250,8 @@ SAFER = "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluf
 
 
 @pytest.mark.parametrize("words", [SAFER, SAFER.replace("calls=off&bluffs=off", "bluffs=agree"), SAFER.replace("&lent=1", ""), SAFER.replace("&lent=1", "").replace("calls=off&bluffs=off", "bluffs=agree"),
-                                   SAFER.replace("pays=0.19&credit=60", "pays=0.12&credit=30") + "&sure=0.99", SAFER.replace("&pull=1:1:0.03", "")])
+                                   SAFER.replace("pays=0.19&credit=60", "pays=0.12&credit=30") + "&sure=0.99", SAFER.replace("&pull=1:1:0.03", ""),
+                                   SAFER + "&rise=0.02", SAFER + "&sizes=agree&rise=0.02", SAFER.replace("calls=off", "calls=agree") + "&sizes=agree&rise=0.03"])
 def test_every_choice_that_is_likely_can_be_made(raw, words):
     """Each word that stands on the list by its name, the others without: `calls`, `bluffs` and `agree` stand on none. The engine that this checkout holds knows every one of them."""
     need = B.off_the_list(words)

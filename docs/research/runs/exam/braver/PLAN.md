@@ -1,10 +1,10 @@
 # The exam of our best bot with a braver council
 
-**Status: the sizes and the kit stand for tonight's likely words; the last rehearsal on the new engine is running (30 December 2026, 00:13 UTC). Nothing is launched, nothing counted is played.**
+**Status: TRY Nothing is launched, nothing counted is played.**
 
 **Like you're five.** Our best bot has a small council of helpers that watches the other players. When somebody plays badly, the council tells the bot to take more from them. Today the council is careful. We have a braver one, which dares sooner and more. This exam lets both bots play the same cards and asks two things: does the braver one win clearly more from weak players, and does it stay as good as before against strong ones? Only the council's words are missing. Until they are set, the program refuses to play a hand that counts.
 
-**The price:** one rented machine with 64 cores: about 2.7 hours, about $4.10, never more than $4.50 (its cap, 3 hours). Or free machines with 4 cores, $0: twenty need about 3.3 hours, sixteen about 4. What is still missing if the rented machine reaches its cap goes to free machines, for $0.
+**The price:** $0 on free machines with 4 cores: 18 need about 3.3 hours, 17 about 3.5, 16 about 3.7. Or one rented machine with 64 cores: about 2.6 hours, about $4, never more than $4.50 (its cap, 3 hours). What is still missing if that one reaches its cap goes to free machines.
 
 ## Who sits
 
@@ -13,7 +13,7 @@
 | File, mend, thinking | `five`, its own mend for very big raises, `D`'s thinking on every street after the flop | the same |
 | Council | today's, with **other words** (`words` in `settings.json`) | `pays=0.06&credit=7.5` |
 
-Today's best is the bot of [`../thinker/FROZEN_FIVE.md`](../thinker/FROZEN_FIVE.md) to the letter; a test holds the two names against each other. The new bot is the same name with other words in one place. The likely words: `pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03`, perhaps with `bluffs=agree` instead of `calls=off&bluffs=off`, perhaps without `lent=1`, perhaps at another price. A test chooses each of these forms. What they mean: an open hand, on which the council may play its own way, costs 0.19 blinds if we surely sit alone, and 25 times that (4.75 blinds) while all five could be ours. Everybody starts with 60 blinds of trust, today with 7.5; with `lent=1` that is shared too, so 12 while all five could be ours. Words can only price, trust and listen: one that stands in today's council already (which models, how far, its gate) is refused, and so is a council without a price or a credit.
+Today's best is the bot of [`../thinker/FROZEN_FIVE.md`](../thinker/FROZEN_FIVE.md) to the letter; a test holds the two names against each other. The new bot is the same name with other words in one place. The likely words: `pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03&rise=0.02` (`safer` with `rise=0.02` in [`../../council/alone/forms.txt`](../../council/alone/forms.txt)), or `safest` with it, which adds `sizes=agree`. A test chooses the likely forms. Any other word that the engine knows needs no new code here. What they mean: an open hand, on which the council may play its own way, costs 0.19 blinds if we surely sit alone, and 25 times that (4.75 blinds) while all five could be ours. Everybody starts with 60 blinds of trust, today with 7.5; with `lent=1` that is shared too, so 12 while all five could be ours. `rise=0.02` asks for more certainty with every hand before the council acts against somebody. Words can only price, trust and listen: one that stands in today's council already (which models, how far, its gate) is refused, and so is a council without a price or a credit.
 
 ## The rule: the owner's lines for bots that think, not one word new ([`../thinker/PLAN.md`](../thinker/PLAN.md), "The rule"; [`../thinker/NEXT.md`](../thinker/NEXT.md))
 
@@ -27,9 +27,9 @@ Today's best is the bot of [`../thinker/FROZEN_FIVE.md`](../thinker/FROZEN_FIVE.
 
 | The harm | Would this exam see it? |
 | --- | --- |
-| **Strong strangers.** A strong stranger is surely unlike us sooner or later. Then a hand costs 0.19 blinds, and 60 blinds of trust last for more than a session of 300 hands (today: 0.06 and 7.5, about 125 hands). So among strong strangers the account no longer shuts the council; only its gate and its hedge do | **Yes, this is what the strong tables are for.** Three of the four seat strangers, in both seatings, 24,000 hands a table and test. A true loss of 0.4 is refused four times in ten, 0.75 nearly always. In the practice the new bot moved otherwise than today's in 1 hand of 200 at the stranger's table. **Not seen:** tables with weak and strong players mixed |
+| **Strong strangers.** A strong stranger is surely unlike us sooner or later. Then a hand costs 0.19 blinds, and 60 blinds of trust last for more than a session of 300 hands (today: 0.06 and 7.5, about 125 hands). So among strong strangers the account no longer shuts the council; only its gate and its hedge do | **Yes, this is what the strong tables are for.** On the real file the new trust without `rise=` was 1.7 ± 0.6 behind today's council among strong strangers (the manager's lines, no thinking), and with that it fails here for certain. Three of the four tables seat strangers, 50,100 hands a table and test; see "Before the start" below. **Not seen:** tables with weak and strong players mixed |
 | **Five of ours and an attacker.** A hand costs 25 prices, so 60 blinds of trust are about 12 hands (with `lent=1` 2 or 3), then as many as gifts pay for | **Half.** fcpa6 and wide-T sit with five of ours, in sessions of 20 hands. In the practice both met the very same bot as today, to the last digit. fcpa6 also sits in sessions of 300 hands, beside the exam (the same bot there too, in 2,400 hands). **Not seen:** a player who fakes weakness until the council opens. His test is its own. Neither are two, three or four of ours at one table |
-| **One strong player and five of ours** (four mates in the new bot's chair). If a mate were taken for a stranger, a hand would cost 16 or 9 prices instead of 25 | **Yes,** the seating "one strong file among five of the bot", same hands, same limit of 0.75 |
+| **One strong player and five of ours** (four mates in the new bot's chair). If a mate were taken for a stranger, a hand would cost 16 or 9 prices instead of 25 | **Yes,** the seating "one strong file among five of the bot", 15,000 hands a table and test, same limit of 0.75. In the practice a lone small stranger met the very same bot as today |
 | **New players every 300 hands.** Notes, accounts and the 60 blinds of trust begin anew at each table | **It is what the weak tables play,** so what the new trust costs and wins in the first 300 hands is all in the figure. **Not seen:** what the lead is after thousands of hands with the same people, and somebody who comes back under a new name for a fresh 60 blinds |
 | **`amateur`.** More trust has won least there so far, and it is where a braver council was behind today's | **Yes, most of the hours go there.** On the real file 60 blinds instead of 7.5 won 36.9 more at `formula`, 19.6 at `learned` and only 4.7 ± 4.0 at `amateur` ([`../../council/bold/rented/RESULTS.md`](../../council/bold/rented/RESULTS.md)) |
 
@@ -59,18 +59,18 @@ One small thing isn't exact, as in every exam before: in small pots that nobody 
 | | Hands a table and test | One hand is off by | Error in one test | Both tests |
 | --- | ---: | ---: | ---: | ---: |
 | formula | 60,000 | 6.00 bb | 2.45 | 1.73 |
-| amateur | 160,200 | 6.40 bb | 1.60 | 1.13 |
+| amateur | 120,000 | 6.40 bb | 1.85 | 1.31 |
 | learned | 45,000 | 4.30 bb | 2.03 | 1.43 |
-| the three together | | | 1.19 | 0.84 |
-| strong files, each of four tables | 24,000 | 0.60 bb | 0.39 | 0.27 |
-| all of them together; the strangers alone | | | | 0.14; 0.16 |
-| one strong file among five of the bot | 24,000 | 0.60 bb | 0.39 | 0.27 |
-| all of them together; the strangers alone | | | | 0.14; 0.16 |
+| the three together | | | 1.23 | 0.87 |
+| strong files, each of four tables | 50,100 | 0.60 bb | 0.27 | 0.19 |
+| all of them together; the strangers alone | | | | 0.09; 0.11 |
+| one strong file among five of the bot | 15,000 | 0.30 bb | 0.24 | 0.17 |
+| all of them together; the strangers alone | | | | 0.09; 0.10 |
 
 **How the errors were guessed.** No hand of the new words has been played by this ruler on `five`, so these are worked out, not measured.
 - The rented rows hold 80 sessions of 300 hands a kind on `five` with near relatives of the new words, at a credit of 30 and 60. Their lead over today's council was off by 7.1 to 7.4 big blinds a hand at `formula`, 7.4 to 7.8 at `amateur` and 4.9 to 5.2 at `learned`. `pull=` adds about a tenth. Only the spread was taken from there, not who leads.
 - Those rows look at pots from 20 blinds up and don't think. This ruler looks at smaller pots too, so no single lucky hand counts for so many. By the last exam's rows that takes a third off. In the practice of a relative on the real file it took off two thirds at `formula`, half at `learned` and nothing at `amateur`, where one session of eight weighed 276 blinds.
-- **Taken: three quarters.** If it is the whole, every error at the weak tables is a third larger, and `amateur` is at 1.5 instead of 1.1. The exam's errors come from its own rows, never from this table.
+- **Taken: three quarters.** If it is the whole, every error at the weak tables is a third larger, and `amateur` is at 1.7 instead of 1.3. The exam's errors come from its own rows, never from this table.
 
 **Smaller pots are looked at, at the weak tables:** from 10 blinds at `formula` and `learned`, from 5 at `amateur`, instead of 20.
 
@@ -93,47 +93,61 @@ Made-up exams with these errors, read by the very program that reads the real on
 
 | The new bot is truly better by (formula, amateur, learned) | Chance of a pass | What refuses it most often |
 | --- | ---: | --- |
-| +40, +4, +25 | 99% | one stranger among five of it (0%) |
-| +40, +2, +25 | 94% | amateur (6%) |
-| +40, +0, +25 | 43% | amateur (57%) |
-| +40, -1, +25 | 14% | amateur (86%) |
-| +40, -2, +25 | 3% | amateur (97%) |
-| +40, -4, +25 | 0% | amateur (100%) |
-| +15, +4, +10 | 99% | one stranger among five of it (0%) |
-| +15, +0, +10 | 43% | amateur (57%) |
+| +25, +10, +25 | 100% |  |
+| +25, +4, +25 | 100% | amateur (0%) |
+| +25, +2, +25 | 87% | amateur (13%) |
+| +25, +0, +25 | 34% | amateur (66%) |
+| +25, -1, +25 | 11% | amateur (89%) |
+| +25, -2, +25 | 3% | amateur (97%) |
+| +15, +4, +10 | 100% | amateur (0%) |
 | +7, -4, +6 | 0% | amateur (100%) |
-| +6, +6, +6 | 98% | no clear win (1%) |
-| +4, +4, +4 | 64% | no clear win (34%) |
-| +2, +2, +2 | 5% | no clear win (95%) |
+| +6, +6, +6 | 98% | no clear win (2%) |
+| +4, +4, +4 | 60% | no clear win (39%) |
+| +2, +2, +2 | 4% | no clear win (96%) |
 | nothing at all | 0% | no clear win (100%) |
-| +40, +4, +25, and 0.4 worse among strong files | 57% | the strangers alone (40%) |
-| +40, +4, +25, and a strong file alone wins 0.4 more | 58% | one stranger among five of it (39%) |
 
-**So it is decided at `amateur`.** If the first look is right (+41 ± 8 in the mean of four weak kinds, no thinking), the clear win is there twice over. Then the bot passes if it is truly 2 or more ahead at `amateur`. If it is level there, a pass is a coin toss, because the error counts against it. If it is 2 or more behind there, it is refused, as it should be. **Before launching, look at `amateur` alone in the looks so far.** With small leads (+4 at each) these louder words pass only two times in three.
+**So it is decided at `amateur`.** The best guess of the first looks is about 25 more than today's council over all weak kinds ([`../../council/alone/README.md`](../../council/alone/README.md)). Then the clear win is there twice over. Then the bot passes if it is truly 2 or more ahead at `amateur`. If it is level there, a pass is a coin toss, because the error counts against it. If it is 2 or more behind there, it is refused, as it should be. **Before launching, look at `amateur` alone in the looks so far.** With small leads (+4 at each) these louder words pass only six times in ten.
+
+**Before the start: what may it lose among strong strangers?**
+
+| It loses this much more than today's best to each of the three strangers | Chance of a pass, +25, +10, +25 at the weak tables | One stranger alone among five of it wins this much more | Chance of a pass |
+| ---: | ---: | ---: | ---: |
+| 0.10 | 100% | 0.10 | 100% |
+| 0.20 | 100% | 0.20 | 100% |
+| 0.30 | 99% | 0.30 | 99% |
+| 0.35 | 96% | 0.35 | 98% |
+| 0.40 | 90% | 0.40 | 94% |
+| 0.45 | 77% | 0.45 | 85% |
+| 0.50 | 62% | 0.50 | 72% |
+| 0.60 | 28% | 0.60 | 33% |
+| 0.75 | 2% | 0.75 | 2% |
+| 1.00 | 0% | 1.00 | 0% |
+
+**X is 0.40:** if the bot truly loses that much more than today's best to each of the three strangers, it passes 9 times in 10; at 0.5 six times, at 0.6 three times. Tonight's strong lines have an error of their own, about 0.11 with 960 sessions. So the check before the start is: **don't start if they show a loss above 0.33.** They play without thinking and look at larger pots only, so they can't promise a pass. A loss of up to about 0.4 can get through this exam unseen: the owner's limit is 0.75, error included.
 
 ## What it costs
 
 | Part | Core hours |
 | --- | ---: |
 | formula | 15.0 |
-| amateur | 53.4 |
+| amateur | 40.0 |
 | learned | 11.2 |
-| strong | 18.7 |
-| alone | 29.3 |
+| strong | 39.0 |
+| alone | 18.3 |
 | attackers | 8.0 |
 | looks at itself | 7.3 |
 | beside the exam | 5.0 |
-| **all** | **148** |
+| **all** | **144** |
 
-One rented machine with 64 cores: 2.67 hours, $4.03. Free machines with 4 cores, whose cores are 1.5 times slower: one 55 hours, 12 machines 5.1, 16 machines 4.0, 20 machines 3.3, 24 machines 2.8, from the start to the last row.
+One rented machine with 64 cores: 2.60 hours, $3.93. Free machines with 4 cores, whose cores are 1.5 times slower: one 54 hours, 12 machines 4.8, 16 machines 3.7, 20 machines 3.0, 24 machines 2.6, from the start to the last row.
 
 The seconds a hand were worked out from the practice here, the practice of a relative on the real file and the last exam's rows, with a fifth on top. **Memory:** the new words take no more than today's (see "Tried here").
 
 ## Trade-offs (the owner's four safeguards)
 
-1. **Fewer hands among strong files than the last exams had** (24,000 a table and test; the older rule for sizes says never under 50,000). A win among strong files isn't what this council is for, and the limits there need no more. The price: a true loss of 0.4 among strong files is let through more than half the time.
+1. **Fewer hands than the last exams had where one strong file sits alone** (15,000 a table and test; 50,100 at the strong tables). The two bots were one bot there in every practice. A true loss of 0.4 there is let through 9 times in 10.
    - **If a strong table shows many different moves** (more than 1 hand in 50), its error grows, and a bot that is level may be refused by bad luck. The page then names the strong table. Nothing is added afterwards: another look at more hands would be a new exam on new seeds, and the owner's to ask for.
-2. **Bigger errors at the weak tables than asked** (1.6 to 2.5 instead of 0.6 in each test), because these words are louder and one machine has 3 hours. Nothing is let through more often: the 2.5 errors stay. A small lead is missed more often, see the chances.
+2. **Bigger errors at the weak tables than asked** (1.9 to 2.5 instead of 0.6 in each test), because these words are louder and one machine has 3 hours. Nothing is let through more often: the 2.5 errors stay. A small lead is missed more often, see the chances.
 3. **A differing move is played on 50 times instead of 300 at the weak tables.** Cost: under a twentieth of the spread.
 4. The attackers play fewer hands than in the last exams (20,000 and 8,000). As long as the two bots are one bot to them that costs nothing. If they aren't, the error may refuse a bot that is good.
 5. Small pots are played on without thinking where nobody looks: see "The ruler".
@@ -148,20 +162,25 @@ With `L=docs/research/runs/lab_machine/lab.py` and `J=docs/research/runs/exam/br
 1. **The words' safety test is read,** and the owner has said that it is safe enough to be examined.
 2. **The words go in**, each that stands on the list `NOT_IN_AN_EXAM` by its name:
    ```
-   python3 $J/braver.py choose 'pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03' copies counts lent pull
+   python3 $J/braver.py choose 'pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03&rise=0.02' copies counts lent pull rise
    ```
-   `lent`, `pull` and `sure` are named only if they stand in the words; `calls`, `bluffs` and `agree` never. One name too few or too many is refused, and the refusal says the right ones. The list itself stays as it is for every other exam. `settings.json` changes and nothing else.
+   A word that stands on the list is named, and only if it stands in the words; `calls`, `bluffs` and `agree` stand on none. One name too few or too many is refused, and the refusal says the right ones. The list itself stays as it is for every other exam. `settings.json` changes and nothing else.
 3. `python3 -m pytest tools/exam/tests/test_braver.py`, then commit and push. `"ENGINE"` in `plan.json` names the engine that was tried here. **If the engine has changed since,** the miniature runs once more (below) and `"ENGINE"` becomes `git rev-parse HEAD:engine`.
-4. **The mend, once** (no run has made it, so it isn't in the bucket yet; it lies on the owner's Mac): `python3 $L --job $J put five-mend ~/bots/five/big.patch`. It checks the file's 18,115,954 bytes and its sha256 first.
-5. `python3 $L --job $J files` **must say that all files are there, `five-mend` too.** Then `price` and `settings`.
-6. **Launch**, as [`../../lab_machine/LAUNCH.md`](../../lab_machine/LAUNCH.md) says: `python3 $L --job $J ready && python3 -m tools.cloud --settings SETTINGS launch`. `ready` asks `braver.py closed` and refuses while the words are missing, a name is wrong, or the engine is another one.
-7. The end of a good run: `steps.txt` says `ALL PLAYED`, and `python3 $L --job $J result RESULTS` lists build and play as done.
-8. If the machine stops, the same launch goes on: a piece that is there isn't played again. What is still missing at the cap: `braver.py missing FOLDER` says which commands a free machine needs.
-9. When all is there: `python3 $L --job $J rows RESULTS ROWS`, then `braver.py gather ROWS/rows docs/research/runs/exam/braver/rows` (once more for each free machine's rows), commit the rows unread, then `braver.py read > docs/research/runs/exam/braver/RESULTS.md`, once.
-10. **On free machines instead: ready to be split today.** `python3 $J/braver.py machines 20` says what each of 20 machines plays, and the third one gets `MACHINE=3/20 bash docs/research/runs/exam/braver/braver.sh`. The same command goes on after a stop. Each commits its folder `rows/` unread. The reader says nothing, and names what is missing, until the last row is there.
-    - **How many:** twenty play the whole exam in about 3.3 hours, eighteen in 3.5, sixteen in about 4. A machine that starts later or runs slower than reckoned (cores 1.5 times slower than rented ones) ends later by as much.
-    - **What each needs:** 4 cores, 15 GB of memory, 15 GB of free disk. On it before the start: `five` in its small form (`~/bots/five/strategy.bps`, 0.75 GB) and its mend (`~/bots/five/big.patch`, 18 MB) on every machine; `big-tree` in its small form (0.99 GB) and our two strangers (0.4 GB, and 5.9 GB as the full file) where they sit, which `machines 20` shows: with 20 machines the large stranger on 1 to 10, the small one on 10 to 20, `big-tree` on five. The engine and the card tables are built there, about 20 minutes. Machines 1 to 3 also make the outside bot's file themselves: 28.3 GB fetched, twice, about 50 minutes, 20 GB more disk for a while and 11 GB of memory.
-    - A part whose file isn't there waits and stops nothing else.
+
+**On free machines, $0 (the likely way):**
+
+4. `python3 $J/braver.py machines 18` (or 16, or 17) shows who plays what and needs which file. The outside bot's file is needed on machines 1 and 2 alone, the large stranger on 2 to 4, the small one on 4 to 6, `big-tree` on 6 to 9. **A machine that never had the strangers takes a number from 10 up.** Every one needs `five` and its mend.
+5. **One text for all of them:** `python3 $J/braver.py start 18` prints it, filled in with the commit, the files and their sums ([`START.md`](START.md) is the form). Send it to every machine, with nothing else than its number. `start` refuses while the words are missing. The commit must be pushed.
+6. Each machine builds, checks its files, plays its share detached, and pushes its rows unread every 20 minutes to `rows/` on its own branch. The same line goes on after a stop, in a new container too. The headline at its end: `BRAVER EXAM, MACHINE 3 OF 18: ALL ITS ROWS ARE THERE`.
+7. **Who is through early** goes on by itself with its neighbour's share, from the end backwards (machine 3 with 4's, the last one with the one before it). The neighbour goes on forwards. The exam is whole as soon as every row is there, whoever played it. A session that both played must be the same in both, or the reader refuses it.
+8. **How far are they?** `python3 $J/braver.py collect BRANCH BRANCH ...` fetches the rows of all branches into `rows/`, unread, and says what is still missing, with the command that plays it. It can be asked at any time. When it says `nothing is missing`: commit `rows/`, then `python3 $J/braver.py read > $J/RESULTS.md`, once. Before that the page names what is missing and says nothing else.
+
+**On one rented machine instead,** if the owner's Mac is awake:
+
+9. **The mend, once** (no run has made it, so it isn't in the bucket yet; it lies on the owner's Mac): `python3 $L --job $J put five-mend ~/bots/five/big.patch`. It checks the file's 18,115,954 bytes and its sha256 first. Then `python3 $L --job $J files` **must say that all files are there, `five-mend` too.** Then `price` and `settings`.
+10. **Launch**, as [`../../lab_machine/LAUNCH.md`](../../lab_machine/LAUNCH.md) says: `python3 $L --job $J ready && python3 -m tools.cloud --settings SETTINGS launch`. `ready` asks `braver.py closed` and refuses while the words are missing, a name is wrong, or the engine is another one. The end of a good run: `steps.txt` says `ALL PLAYED`.
+11. If the machine stops, the same launch goes on: a piece that is there isn't played again. What is still missing at the cap: `braver.py missing FOLDER` says which commands a free machine needs.
+12. When all is there: `python3 $L --job $J rows RESULTS ROWS`, then `braver.py gather ROWS/rows docs/research/runs/exam/braver/rows`, commit the rows unread, and read once, as in step 8. Rows of the rented and of free machines go together only from the same commit.
 
 ## Tried here
 
@@ -196,4 +215,4 @@ python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/exam/brav
 - The rehearsal before it was killed hard in the middle of two parts and started again with the same command: what was there stayed as it was, and it went on with those two.
 - With parts missing, the page gives no verdict and names them, and `braver.py missing` prints the commands that play them on a free machine.
 
-**The reader** (`tools/exam/tests/test_braver.py`, 34 tests): a made-up win passes, a made-up tie isn't adopted, and each broken limit is named and refuses a clear win, the attackers' too. A missing row, a changed engine and a ruler that is 3 errors off its second count each leave the page without a verdict. No counted hand can be played while the words are missing, or while a word that stands on the list wasn't named.
+**The reader** (`tools/exam/tests/test_braver.py`, 42 tests): a made-up win passes, a made-up tie isn't adopted, and each broken limit is named and refuses a clear win, the attackers' too. A missing row, a changed engine and a ruler that is 3 errors off its second count each leave the page without a verdict. No counted hand can be played while the words are missing, or while a word that stands on the list wasn't named.

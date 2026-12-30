@@ -3,7 +3,7 @@
  "open": ["words"],
  "words": null,
  "off the list": [],
- "practice words": "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03&rise=0.02",
+ "practice words": "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02",
  "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat",
  "candidate": "D",
  "searchers": {"about": "The thinking of today's best, in both bots", "D": {"search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01"}},
