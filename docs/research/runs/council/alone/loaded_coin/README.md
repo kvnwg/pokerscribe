@@ -89,6 +89,10 @@ three strangers the same. "Clearly" is 2.5 standard errors.
 4. **YES** if none of these holds and a loss of more than 0.2 among five strong ones is ruled out: its mean less 2.5 errors is above -0.2. Then the second step comes.
 5. **NOT YET** if only that last part is missing: then the strong tables get more sessions, their number by the error alone, on cards 1,321,319 to 321, and are read once more, all together.
 
+**Noticed at 15:05 UTC, before any row was opened:** in this kit the council has all four kinds of models at every table. At `formula`, `amateur` and `learned` one or two of them come from the same maker as
+the players who sit there, so the models know those people from home, and the exams leave such kinds out (`../../../small_parts/small.py`, `KINDS`). So the figures of these three flatter the coin, by how much isn't
+known. `gut` and `folk` were written blind, and no kind of model comes from them. The rule stays as it was written. The answer shows `gut` and `folk` by themselves beside it.
+
 Everything else that `read` prints decides nothing: `coin=0.1`, the streets, the hours of the evening, who was still in, chips.
 
 **A YES adopts nothing.** It is a lead over B among bots that don't think, at tables of our own making.
