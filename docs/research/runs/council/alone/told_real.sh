@@ -4,6 +4,7 @@
 #   bash docs/research/runs/council/alone/told_real.sh look                                              what it is doing
 # It builds `room`, checks the files and the card groups against their sha256, plays its share until MINUTES (50) are over, and pushes the rows UNREAD to BRANCH every 15 minutes.
 # FORMS="today trim-rise-0.02 today-told trim-rise-0.03-told": other forms, by their names in forms.txt; the same for all machines. Without it A and B, untold and told.
+# TABLES="0": only the tables of five strong ones ("2 3": only the mixed ones). Without it all.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS, PATCH, SMALL, SMALL_CARDS, SECOND, SECOND_CARDS (any files), BIN, REMOTE, SESSIONS, HANDS, ROUNDS.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -23,6 +24,7 @@ export COMMIT MACHINE BRANCH
 
 # The forms by their names in forms.txt. Told ones are read against today's as it is, today's told and themselves untold, so those have to sit there too.
 FORMS=${FORMS:-today lent-rise-0.02 trim-rise-0.02 today-told lent-rise-0.02-told trim-rise-0.02-told}
+TABLES=${TABLES:-2 3 0}
 words() { # the words of all of them, for room; or what is wrong with them
   local n got all=
   for n in $FORMS today today-told; do
@@ -69,9 +71,9 @@ if [ "${1:-}" != run ]; then
   git cat-file -e "$COMMIT^{commit}" 2>/dev/null || git fetch -q origin "$COMMIT" || fail "commit $COMMIT can't be fetched"
   join; git diff --quiet "$COMMIT" HEAD -- engine $J/told_real.sh $J/forms.txt || fail "the programs here aren't those of $COMMIT"
   [ ! -e $ROWS/machine-$M-of-$N.tar.xz ] || tar -xJf $ROWS/machine-$M-of-$N.tar.xz -C "$OUT" --skip-old-files || fail "the rows of before can't be unpacked"
-  said=$(words) || fail "$said"; FORMS=$(echo $FORMS)
+  said=$(words) || fail "$said"; FORMS=$(echo $FORMS); [[ "$TABLES" =~ ^[023]( [023])*$ ]] || fail "TABLES=\"2 3 0\""
   [ ! -s "$OUT/forms" ] || [ "$(cat "$OUT/forms")" = "$FORMS" ] || fail "this machine has rows of other forms: $(cat "$OUT/forms"). Another W= for these"
-  echo "$FORMS" > "$OUT/forms"
+  echo "$FORMS" > "$OUT/forms"; echo "$TABLES" > "$W/tables"
   setsid nohup bash $J/told_real.sh run >> "$W/said.txt" 2>&1 < /dev/null & echo $! > "$W/pid"
   say "machine $MACHINE: started from $COMMIT"; exit 0
 fi
@@ -94,18 +96,19 @@ if [ -z "${PRACTICE:-}" ]; then
 fi
 O=read=never-all-in+near-all-in; F="$FIVE?tables=$FIVE_CARDS&$O+tiny-first&map=1&patch=$PATCH?from=1.6"
 declare -A HIS=([small]="${SMALL:+$SMALL?tables=${SMALL_CARDS:-}&$O&map=1}" [second]="${SECOND:+$SECOND?tables=${SECOND_CARDS:-}&$O&map=1}")
-FORMS=$(cat "$OUT/forms"); ARMS=$(words) || stop "$ARMS"
+FORMS=$(cat "$OUT/forms"); TABLES=$(cat "$W/tables"); ARMS=$(words) || stop "$ARMS"
 
 # The blocks, 16 sessions each (every start of the program costs half a minute), in one list for all machines: WEAK:KIND:PEOPLE:CARDS:FIRST:STRANGER. A round is two and three weak of five at every kind, and two blocks of five strong ones for
 # each stranger. In the even rounds `small` holds the strong chairs beside the weak ones, in the odd ones `second`. The clock, never a figure, says where the list ends.
 blocks() {
   local r k kind people cards first at x=${SESSIONS:-16}
-  for ((r = 0; r < ${ROUNDS:-60}; r++)); do
+  for ((r = 0; r < ${ROUNDS:-200}; r++)); do
     for k in 0 1 2 3 4; do
       kind=$(cut -d ' ' -f $((k + 1)) <<< "folk formula amateur learned gut"); people=1316671 first=$((130000 + x * r)) cards=$((1320579 + k)); [ $kind != folk ] || { people=1317859; first=$((110000 + x * r)); }
       [ -z "${PRACTICE:-}" ] || { cards=1320638; first=$((first + 60000)); }
-      for at in 2 3; do echo "$at:$kind:$people:$cards:$first:$([ $((r % 2)) = 0 ] && echo small || echo second)"; done
+      for at in 2 3; do [[ " $TABLES " != *" $at "* ]] || echo "$at:$kind:$people:$cards:$first:$([ $((r % 2)) = 0 ] && echo small || echo second)"; done
     done
+    [[ " $TABLES " == *" 0 "* ]] || continue
     for k in 0 1; do for at in small:1320584 second:1320585; do cards=${at#*:}; [ -z "${PRACTICE:-}" ] || cards=1320638; echo "0:folk:1317859:$cards:$((x * (2 * r + k))):${at%:*}"; done; done
   done
 }
