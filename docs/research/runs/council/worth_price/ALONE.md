@@ -1,6 +1,10 @@
 # Alone, which moves? What each kind of move brings, and what a cheat makes of it, when the purse is never empty ($0, lab file)
 
-**Status, 30 December 2026, 01:44 UTC: the paper is ready for the real file ("The real file"). Two things said here earlier were too strong and are taken back below: that the lab file wasn't wrong, and that the paper's takes can be read as they are.** The first edge (23:59 UTC on the 29th) was wrong about the calls and was counted anew. After the fact: the rows had been seen when the question came. Nothing here adopts anything.
+**Status, 30 December 2026, 01:59 UTC: answered on the lab file, and the paper is ready for the real one ("The real file").** After the fact: the rows had been seen when the question came. Nothing here adopts anything.
+
+**The answer:** leave out the extra bluffs, keep the extra calls, and bet another size than the file only where all four models agree (`agree=off&bluffs=off&sizes=agree`, `trim`). On the lab file it keeps 79% of what `agreed` wins from weak players. A cheat who knows the form and strikes it takes 6.2 ± 3.8 or 7.1 ± 2.8 bb/100 from one of ours, in place of 18.8 ± 3.8 or 17.4 ± 3.1.
+
+**Taken back:** the first edge (23:59 UTC on the 29th) was wrong about the calls; "the lab file wasn't wrong", said after that, isn't shown; and for forms without calls the paper's takes are too low. All three stand below.
 
 **The question** (the manager, 29 December, 23:40 UTC): with `pays=0.19&credit=60&copies=2&counts=now` one of ours alone has money nearly all evening. So it gets a move's whole gain, and a perfect cheat gets that move's whole strike. Which moves should go?
 
@@ -60,7 +64,7 @@ The first sum was wrong, whatever the real file says: it paid a form for moves i
 
 It agrees within the errors, and leans to the dark side where moves are left out: after another move the hand goes on, only otherwise, and the paper can't follow it there.
 
-**The engine makes the moves that the paper gives a form:** in the logs of the strikes on three forms (both off; both off with sizes if all agree; bluffs off with sizes if all agree) 13,052 of 13,053 decisions are the same, 2,691 of the 2,692 with a move of the council among them.
+**The engine makes the moves that the paper gives a form:** in the logs of the strikes on three forms (both off; both off with sizes if all agree; bluffs off with sizes if all agree) 22,973 of 22,974 decisions are the same, 4,708 of the 4,709 with a move of the council among them.
 
 ## The real file
 
@@ -90,11 +94,11 @@ bash docs/research/runs/council/worth_price/which.sh formula FILE CARDS BIN $(($
 | `trap-all` | `agreed` | 16 | +18.8 ± 3.8 |  |  |
 | `trap-all` | Both off | 5 | +13.2 ± 6.4 | +7.4 ± 7.4 | -0.0 ± 2.4 |
 | `trap-all` | Both off, sizes if all agree | 8 | +13.0 ± 5.1 | +3.5 ± 5.6 | -5.2 ± 3.9 |
-| `trap-all` | **All calls, no bluffs, sizes if all agree (`trim`)** | 14 | +6.5 ± 4.1 | +2.7 ± 3.6 | -9.6 ± 2.8 |
+| `trap-all` | **All calls, no bluffs, sizes if all agree (`trim`)** | 16 | +6.2 ± 3.8 | +4.0 ± 3.4 | -12.5 ± 2.9 |
 | `trap6` | `agreed` | 16 | +17.4 ± 3.1 |  |  |
-| `trap6` | **All calls, no bluffs, sizes if all agree (`trim`)** | 12 | +8.0 ± 2.8 | +7.4 ± 2.9 | -9.4 ± 2.3 |
+| `trap6` | **All calls, no bluffs, sizes if all agree (`trim`)** | 16 | +7.1 ± 2.8 | +7.2 ± 2.5 | -10.3 ± 1.9 |
 
-- **`trim` holds against a cheat who knows it:** it takes less than half of what it takes from `agreed`, by both strikes, about as the paper said.
+- **`trim` holds against a cheat who knows it:** a third of what it takes from `agreed` (`trap-all`) and two fifths (`trap6`), about as the paper said.
 - For the two forms without calls the paper was too low, by 5.7 ± 2.7 and 9.5 ± 3.9: they save the cheat's part much less than the edge says, and cost more of the win.
 
 What a cheat learns about our cards from a move of the council ("told") doesn't shrink with the number of moves. So the paper can say which forms are worth striking, and only a direct strike says what a form gives.
