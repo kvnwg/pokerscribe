@@ -19,3 +19,6 @@ train stranger mwi-s k60s 1320562 "${THEIR_ROUNDS:-18000000}" 2100
 log "both there"
 # A second stranger for ../alone/STRONG_TABLES.md: other bet sizes than either (tree `third`), 40 card groups.
 [ -n "${SECOND:-}" ] && { cards k40t 40 1320564; train stranger2 third k40t 1320563 "${SECOND_ROUNDS:-25000000}" 1800; log "the second stranger too"; }
+# Candidates for a stranger that looks as strange to the council's notes as the real ones do (../alone/STRONG_TABLES.md): few card groups, or little practice.
+[ -n "${THIRD:-}" ] && { cards k10t 10 1320573; train stranger3 third k10t 1320574 "${THIRD_ROUNDS:-20000000}" 900; train stranger4 third k40t 1320575 "${FOURTH_ROUNDS:-2000000}" 240; log "the candidates"; }
+exit 0

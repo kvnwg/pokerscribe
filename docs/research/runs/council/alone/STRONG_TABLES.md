@@ -1,6 +1,6 @@
 # What the new trust rule does at tables of strong strangers
 
-**Status, 30 December 2026, 00:25 UTC: among the lab's strong strangers no form loses, but the real file says something else, so the lab doesn't settle it.** In the lab number 5 is -0.16 ± 0.12 bb/100 against the plain file and -0.21 ± 0.15 less today's. On the real file, among real strangers, it is **-1.7 ± 0.6** less today's (the manager's rows). My strangers are not taken for "surely not us" nearly as often as the real ones, so the council is hardly ever open against them. Next: a lab that behaves like the real tables, and the mixed tables. Seeds from `mixed-pots` in `../../../seeds.json`. Lab files, $0. Nothing here adopts anything.
+**Status, 30 December 2026, 00:30 UTC: among the lab's strong strangers no form loses, but the real file says something else, so the lab doesn't settle it.** In the lab number 5 is -0.16 ± 0.12 bb/100 against the plain file and -0.21 ± 0.15 less today's. On the real file, among real strangers, it is **-1.7 ± 0.6** less today's (the manager's rows). My strangers are not taken for "surely not us" nearly as often as the real ones, so the council is hardly ever open against them. Next: a lab that behaves like the real tables, and the mixed tables. Seeds from `mixed-pots` in `../../../seeds.json`. Lab files, $0. Nothing here adopts anything.
 
 **Like you're five.** Our robot now gets a big purse of pocket money when it sits alone among strangers, so that it can play many tricks on weak players. But a stranger can also be *strong*. Then the purse is big too, and the robot might play tricks all evening on somebody who doesn't fall for them. We look at how much that costs, and mend it if it costs something.
 
@@ -83,6 +83,22 @@ Read at 120 sessions each (00:08 UTC, 30 December), and once more at 00:21 with 
 2. **How sure our own file is of itself.** The notes weigh a move by the chance that *our* file gives it. The real file practised 818 million rounds on 200 card groups, the lab's 26 million on 60. A file with little practice mixes more, and a strange move surprises it less. If that is the cause, a stranger looks stranger to the real file with the very same play. **This is a guess until it is measured.**
 
 **For the manager, $0, a few minutes on a machine with the real files:** `nearness` on this branch now prints both (the difference in the four words, how sure each file is of itself, and how much of his play our file would make less than once in 100 times). The lab: our likeliest move has 93% before the flop and 79 to 80% after it; 1.5% and about 3% of the first stranger's play is a kind of move that ours hardly makes, 4% and 4 to 5% of the second one's.
+
+## What does decide: which way the notes go
+
+`room --track` writes down every 30 hands how sure the notes are of each player (log odds, the gate is 2.94). Practice cards 1,320,633, 24 sessions, five of the stranger, today's council, nothing priced, not counted:
+
+| After so many hands | 30 | 60 | 120 | 180 | 240 | 299 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| First stranger: mean | -3.8 | -6.8 | -11.9 | -17.6 | -23.5 | -29.3 |
+| above the gate | 2% | 3% | 3% | 0% | 0% | 0% |
+| Second stranger: mean | -2.1 | -3.3 | -5.1 | -7.3 | -9.6 | -11.4 |
+| the highest tenth of the players | +1.8 | +3.0 | +4.4 | +3.4 | +4.4 | +3.2 |
+| above the gate | 4% | 10% | 12% | 10% | 10% | 11% |
+
+**Every hand says a little more clearly that a lab stranger is like us and not like a weak one:** by 0.10 a hand for the first, 0.04 for the second. The highest tenth of the second one's players does what the manager sees on the real file, it stands at 3 to 4 all evening. So a lab stranger is right for this question if his notes hardly fall, and that is what I'm making now (10 card groups, or very little practice).
+
+**For the manager, $0:** `room ... --weak 0 --strong REAL-STRANGER --price 0 --sessions 24 --track FILE` on the real file gives the same table for the real strangers in a few minutes. That is the target I should hit; until I have it I aim at a mean that stays between -5 and +3.
 
 ## The first look: 40 sessions against five of the first stranger
 
