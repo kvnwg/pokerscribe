@@ -1,6 +1,6 @@
 # Two gears for the thinking: a high one while nobody still in looks weak
 
-**Status, 30 December 2026, 21:20 UTC: the plan of step 1 stands, and nothing of it is counted yet.** $0, one container, lab files. It adopts nothing.
+**Status, 30 December 2026, 21:52 UTC: the sign asked for fails, another one from the same notes works.** "Explained by no weak kind" tells nothing: strong strangers are explained as well as weak players are. "The notes don't lean to *unlike us*" does it: after 50 hands the gear is high in 97% of the pots at two strong lab tables and in 1.2% at five weak ones. The check on fresh cards is running. The switch is built, off unless named. $0, one container, lab files. It adopts nothing.
 
 **Like you're five.** Our bot thinks a hand through with some doubt: "maybe he plays quite unlike me". Against strong players less doubt wins a little more. Against weak ones it loses. So it needs two gears, and somebody who says which gear is right. The council keeps a notebook on everybody at the table. We ask it: "Does anybody still in look weak?" If nobody does, and it has seen each of them long enough, the bot takes the high gear.
 
@@ -30,3 +30,15 @@ Both only once so many hands are held on each of them: 30, 50, 100, 150.
 - **Wrong:** the share of all pots of an evening with the gear high at a weak table. It may be at most 2% in the mean of the five kinds; each kind is shown by itself.
 - **Picked** on 1,321,941: of the lines with at most 2% wrong, the one that is on most often. **Checked** on 1,321,942, that line alone, by the same two numbers.
 - If the first sign fails, the manager hears it at once, as asked. If only the second passes, that is said in the same headline.
+
+### Picked on 1,321,941 (read 21:49 UTC, 24 sessions a table; [`results/pick.txt`](results/pick.txt))
+
+| Sign | Its best line | High at strong tables, hands 101 to 300 | High at weak tables, all evening | |
+| --- | --- | ---: | ---: | --- |
+| `explained`, with at most 2% wrong | none | | | **fails** |
+| the same, its least wrong line of those that are on in half the pots | FREE 0, RATE 0.02, 100 hands | 84% | 47% | |
+| **`unsure`** | **X = 3, 50 hands** | **97%** | **1.2%** | passes |
+
+- X = 3 with 50 and with 100 hands are on equally often after hand 100. The rule didn't say what then. I take 50, because it is on earlier in the evening and also under the 2%; both are looked at in the check.
+- **What `unsure` measures:** the logarithm of the odds that a player isn't like our file, by all that the notes hold, with the council's four weak kinds on the other side. It is the number behind the council's own gate (2.94 and more). So where the high gear is on, the council is as good as always shut, and where the council opens, the usual gear thinks.
+- **What isn't known:** both strong lab files were trained by our own program. The outside bot wasn't, and [`../council/alone/STRONG_TABLES.md`](../council/alone/STRONG_TABLES.md) says that the notes stand still about a real stranger and wander over the line now and then. So on the real files the notes alone are counted first.
