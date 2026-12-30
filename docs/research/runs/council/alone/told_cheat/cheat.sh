@@ -4,6 +4,7 @@
 #   bash docs/research/runs/council/alone/told_cheat/cheat.sh look                                                                    what it is doing
 # It builds `lone`, checks the files and the card groups against their sha256, plays its share until MINUTES (70) are over, and pushes the rows UNREAD to BRANCH every 15 minutes.
 # STRANGERS: the strong players at the table, a block each in turn: "small second", or "bot" (the outside bot). Machines with the bot are a group of their own: MACHINE counts within the group.
+# LATE=60 before the same line, on the same machine or its branch, once its rows are there: the second round. On the blocks that it has, told B alone is struck once more, after 60 hands of the mask in place of about 10.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS, SMALL, SMALL_CARDS, SECOND, SECOND_CARDS, BIG, BIG_CARDS, BOT, BOT_CARDS (any files), BIN, REMOTE, DEALS, EACH, BLOCKS.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -18,7 +19,8 @@ fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit from the start text"
 [[ "${MACHINE:-}" =~ ^([0-9]+)/([0-9]+)$ ]] && M=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$M" -ge 1 ] && [ "$M" -le "$N" ] || fail "MACHINE=3/6"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
-export COMMIT MACHINE BRANCH
+[[ "${LATE:-60}" =~ ^[0-9]+$ ]] && [ "${LATE:-60}" -ge 20 ] && [ "${LATE:-60}" -le 100 ] || fail "LATE=60, from 20 to 100"
+export COMMIT MACHINE BRANCH LATE="${LATE:-}"
 
 
 # Our commit and the machine's own branch in one history, without force. What plays is the commit to the letter: older work of the branch stays in the history and out of the tree.
@@ -58,15 +60,18 @@ if [ "${1:-}" != run ]; then
   rm -f "$W/over"; [ -z "$(git status --porcelain -uno)" ] || fail "there are changes here that aren't committed"
   git cat-file -e "$COMMIT^{commit}" 2>/dev/null || git fetch -q origin "$COMMIT" || fail "commit $COMMIT can't be fetched"
   join; git diff --quiet "$COMMIT" HEAD -- engine $J/cheat.sh || fail "the programs here aren't those of $COMMIT"
+  pack=$ROWS/machine-$M-of-$N-${STRANGERS// /-}.tar.xz      # with a newer COMMIT the rows of before are only in the branch's history
+  [ -e $pack ] || { mkdir -p $ROWS; git show "FETCH_HEAD:$pack" > "$W/before" 2>/dev/null && cp "$W/before" $pack; }
   [ ! -e $ROWS/machine-$M-of-$N-${STRANGERS// /-}.tar.xz ] || tar -xJf $ROWS/machine-$M-of-$N-${STRANGERS// /-}.tar.xz -C "$OUT" --skip-old-files || fail "the rows of before can't be unpacked"
   ! ls "$OUT"/*.done > /dev/null 2>&1 || [ "$(cat "$OUT/settings" 2>/dev/null)" = "$MACHINE $STRANGERS" ] || fail "this machine has rows of another share: $(cat "$OUT/settings" 2>/dev/null). Another W= for these"
+  [ -z "$LATE" ] || ls "$OUT"/x-*.done > /dev/null 2>&1 || fail "LATE is the second round, and no block of the first one is here or on $BRANCH"
   echo "$MACHINE $STRANGERS" > "$OUT/settings"
   setsid nohup bash $J/cheat.sh run >> "$W/said.txt" 2>&1 < /dev/null & echo $! > "$W/pid"
   say "machine $MACHINE: started from $COMMIT"; exit 0
 fi
 
 # --- the detached part ---
-echo $$ > "$W/pid"; from=$(date +%s); NAME="A CHEAT AND THE TOLD FORM, ${PRACTICE:+PRACTICE, }MACHINE $M OF $N ($STRANGERS)"
+echo $$ > "$W/pid"; from=$(date +%s); NAME="A CHEAT AND THE TOLD FORM, ${PRACTICE:+PRACTICE, }MACHINE $M OF $N ($STRANGERS)${LATE:+, AFTER $LATE HANDS}"
 stop() { say "STOPPED: $*"; push "$NAME: STOPPED, $*"; exit 1; }
 O=never-all-in+near-all-in
 groups() { # CARDS: the folder with these card groups
@@ -120,6 +125,11 @@ block() { # HIS FIRST NAME ATTACKERS
   lone "${same[@]}" --council "$ways" --names $names --settings $3 --every "$f-p-WAY.every" --odds "$f-p-WAY.odds" --out "$f-p-WAY.csv" &&
   lone "${same[@]}" --council "$ways" --names $names --settings trap-all --how storms:100 --plain "$f-p-today.csv" --every "$f-w-WAY.every" --odds "$f-w-WAY.odds" --out "$f-w-WAY.csv" &&
   lone "${same[@]}" --council "$own" --names $names$mask --settings $3 --his "$(seat second)" --every "$f-c-WAY.every" --odds "$f-c-WAY.odds" --out "$f-c-WAY.csv"; }
+# The second round, on a block that is there: l: the perfect cheat after LATE hands, n: the clever one. The same sessions and deals; the plain file's hands are those of the first round.
+late() { # HIS FIRST
+  local x=${TABLE[$1]} f=$OUT/x-$1-$2; local -a same=(--strangers "$x;$x;$x;$x" --seed ${seeds[0]} --strikes ${seeds[1]} --first $((10#$2)) --sessions $EACH --council "$B" --names trim --settings trap-all --after $LATE)
+  lone "${same[@]}" --plain "$f-p-today.csv" --odds "$f-l-WAY.odds" --out "$f-l-WAY.csv" &&
+  lone "${same[@]}" --his "$(seat second)" --plain "$f-c-today.csv" --odds "$f-n-WAY.odds" --out "$f-n-WAY.csv"; }
 # The check beside weak players: B and B with the third answer, one session of one kind, after limping and after the storms.
 check() { # KIND FIRST
   local f=$OUT/k-$1-$(printf %04d $2); local -a same=(--kind $1 --tables 1316671 --seed ${weak[0]} --strikes ${weak[1]} --first $2 --sessions 1 --settings trap-all --council "$B;$B$(carry big-tree second)" --names trim,third)
@@ -128,10 +138,12 @@ check() { # KIND FIRST
 
 (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
 read -ra who <<< "$STRANGERS"; kinds=(formula amateur learned)
-have=0 longest=0 wrong=; say "it plays"
+have=0 longest=0 wrong=; say "it plays${LATE:+ the second round}"
 # Every stranger has sessions of his own, and every machine every Nth block; it changes strangers from block to block. The clock, never a figure, says where the list ends. Block 1 is the check.
+there=(); [ -z "$LATE" ] || for d in "$OUT"/x-*.done; do case $d in *-late.done|*'*'*);; *) d=$(basename "$d" .done); there+=("${d#x-}");; esac; done
 for ((r = -1; r < ${BLOCKS:-100}; r++)); do
-  if [ $r = -1 ]; then g=$((M - 1)); [ "$STRANGERS" != bot ] || g=$((M + 4)); todo=(check ${kinds[g % 3]} $((150000 + g))); f=$OUT/k-${todo[1]}-$(printf %04d ${todo[2]})
+  if [ -n "$LATE" ]; then [ $((r + 1)) -lt ${#there[@]} ] || break; d=${there[r + 1]}; todo=(late ${d%-*} ${d##*-}); f=$OUT/x-$d-late
+  elif [ $r = -1 ]; then g=$((M - 1)); [ "$STRANGERS" != bot ] || g=$((M + 4)); todo=(check ${kinds[g % 3]} $((150000 + g))); f=$OUT/k-${todo[1]}-$(printf %04d ${todo[2]})
   else his=${who[(M + r) % ${#who[@]}]}; case $his in small) at=0;; second) at=1000;; bot) at=2000;; esac
     first=$((at + EACH * (r * N + M - 1))); todo=(block $his $first $([ $((r % 3)) = 0 ] && echo trap-all,trap6 || echo trap-all)); f=$OUT/x-$his-$(printf %04d $first); fi
   [ ! -s "$f.done" ] || { have=$((have + 1)); continue; }
