@@ -1,6 +1,6 @@
 # Which files should our bot carry as "strong, but not one of us"? ($0)
 
-**Status, 30 December 2026, 11:53 UTC: chosen on the practice evenings, not counted yet.** Five of our own small schools (A, B, D, E, F), each asked up to the turn, 225 MB together: open against strong strangers 0.41 times as often as with `rise=0.02` (at most 0.5 was asked), and against weak players 1.9 points less often (at most 2). The counted evenings decide. The plan is from 06:12 UTC, the first look at cut files from 07:25, and the kit that shares the work out from 10:18 ("Shared out over nine machines" below). Seeds 1,321,101 to 1,321,140 (`carried-files` in `../../../seeds.json`). Our own programs and files, offline. Nothing here adopts anything.
+**Status, 30 December 2026, 12:13 UTC: THE ANSWER IS NO, by a hair on both sides.** Five of our own small schools were chosen on the practice evenings. On the counted ones our notes were open against strong strangers 0.51 times as often as with `rise=0.02` (at most 0.50 was allowed), and against weak players 2.3 points less often (at most 2). So nothing is carried, and the next exam's bot is told that it sits alone without files: `trim-rise-0.04-told`, as fixed before any row. The plan is from 06:12 UTC, the first look at cut files from 07:25, and the kit that shares the work out from 10:18 ("Shared out over nine machines" below). Seeds 1,321,101 to 1,321,140 (`carried-files` in `../../../seeds.json`). Our own programs and files, offline. Nothing here adopts anything.
 
 **Like you're five.** Our robot watches the others and says "that one is weak" or "that one is like me". Last night it learned a third answer, "that one is strong, but not like me", by looking into the notebooks of three other strong robots. But two of these robots are the teachers who mark our exams, and a pupil who has read the teachers' notebooks has an easy exam. Their notebooks are also far too heavy for a laptop. So now we look for other, light notebooks that teach the robot the same thing.
 
@@ -137,13 +137,44 @@ All nine tables are there for all six schools and `big-tree`, about 72 minutes a
 - `big-tree` up to the turn would do more (0.32 with four schools), but it takes 374 MB alone.
 - Weak players of the kind `learned` lose the most hands, 39% open instead of 42%.
 
-## What the next exam takes
+## The answer (12:12 UTC, read once; `results/counted.txt`)
 
-If a set passes the counted evenings, it lies in `chosen/` here, cut at its street, in locked pieces under 45 MB, with the sha256 of every file in `chosen/chosen.json` (`carry.py make`). On any machine `KEY=... python3 carry.py fetch FOLDER` puts it together, checks every sha256 and prints the words for the council's name. The program that plays it needs commit a620055d8, which knows cut files and tables that are only a name. (If `big-tree` is in the set, its first pages are cut on the machine that has it, and only their sha256 lies here.)
+Fresh cards and other people, twice as many: 240 players of each examiner, 120 of each weak kind, 80 copies. Hands in which the notes are open:
+
+| | `second` | `small` | Outside bot | **Strangers** | **Weak ones** | Copies |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Today's flat line | 13.9% | 23.2% | 11.2% | **16.1%** | **87.2%** | 0.08% |
+| `rise=0.02` | 8.7% | 13.8% | 6.7% | **9.8%** | **84.2%** | 0.03% |
+| **The five schools up to the turn** | 4.7% | 8.8% | 1.3% | **4.9%** | **81.9%** | 0.05% |
+
+| The bar | Asked | Practice | Counted | |
+| --- | ---: | ---: | ---: | --- |
+| Open against strangers, times `rise=0.02` | at most 0.50 | 0.41 | **0.51** (0.43 to 0.58) | missed |
+| At no examiner in more hands | none | none | none | met |
+| Weak players, points less than `rise=0.02` | at most 2 | 1.9 | **2.3** | missed |
+| Copies no more often than today | no more | same | fewer | met |
+
+**So: no files.** The best of 319 sets looked better on the evenings it was chosen on than it is, as the plan had warned. What goes on is `trim-rise-0.04-told`. Nobody chooses another set from these rows: the counted evenings are used up.
+
+**Looked at afterwards, decides nothing** (`results/afterwards.txt`, counted evenings). The bar was written for files that *replace* the rise. Beside each other:
+
+| | Strangers | Times `rise=0.02` | Weak ones | Points less |
+| --- | ---: | ---: | ---: | ---: |
+| `rise=0.04`, no files | 5.7% | 0.59 | 80.8% | 3.4 |
+| The five files, no rise | 4.9% | 0.51 | 81.9% | 2.3 |
+| The five files and `rise=0.02` | 2.1% | 0.21 | 78.5% | 5.7 |
+
+The files do a little better than the steeper rise on both sides, so what goes on without them would miss this bar too. Whether that is worth chips is another question than the one asked here. It would need its own rule, written first, and fresh cards (seeds 1,321,123 to 138 are held).
+
+What stays: six small files of other recipes than ours or an examiner's, 25 to 103 MB up to the turn, locked on the machines' branches; files that hold only their first pages; and a kit that measured six files at nine tables on nine machines in 90 minutes.
+
+## What the next exam would have taken
+
+Nothing was packed, because nothing passed. If a set had passed, it would lie in `chosen/` here, cut at its street, in locked pieces under 45 MB, with the sha256 of every file in `chosen/chosen.json` (`carry.py make`). On any machine `KEY=... python3 carry.py fetch FOLDER` puts it together, checks every sha256 and prints the words for the council's name. The program that plays it needs commit a620055d8, which knows cut files and tables that are only a name. (If `big-tree` is in the set, its first pages are cut on the machine that has it, and only their sha256 lies here.)
 
 The exam doesn't wait for the chips below, because it is that test itself (manager, 10:40 UTC).
 
-## Then the chips (`chips.sh`, `chips.py`; rules written at 10:43 UTC, before any practice row was read)
+## Then the chips (not played, because nothing was chosen; `chips.sh`, `chips.py`; rules written at 10:43 UTC, before any practice row was read)
 
 **The forms:** today's bot; B with `rise=0.02`, untold; B with the chosen files in place of the rise, untold and told that it sits alone; B told **with the files and the rise together**, which is the form for the exam (added 07:14 UTC, after the strong tables of `../strong_stranger/README.md` and before any hand of this page: there the files alone, told, lost 0.53 ± 0.26 and didn't hold); and B told with `rise=0.04` and no files, which goes on if the files don't pass.
 
