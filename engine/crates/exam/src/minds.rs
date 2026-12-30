@@ -1,4 +1,4 @@
-//! Bots with a memory for [`crate::forks`]: the council, and the council with a searcher under it.
+//! Bots with a memory for [`crate::forks`]: the council, the council with a searcher under it, and either with the one-blind question ([`search::ask`]).
 //!
 //! A council remembers from hand to hand, not within one: with its notes as they were when the hand began, it is a strategy that
 //! says its chances for every hand it could hold ([`council::seated::AsSeated`]). So its own hand can be averaged like that of a bot without a memory,
@@ -84,6 +84,48 @@ impl Remembers for Both {
 
     fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
         if self.rests { self.seat.without_thinking(view) } else { self.seat.chances(view).0 }
+    }
+
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.seat.end_hand(view)
+    }
+
+    fn this_hand(&self) -> Option<Shared> {
+        self.now.clone()
+    }
+
+    fn rest(&mut self) {
+        self.rests = true;
+    }
+}
+
+/// A bot with the one-blind question ([`search::ask`]) in a chair, its notes laid open.
+pub struct Asking {
+    seat: search::ask::Seated,
+    now: Option<Shared>,
+    /// In this hand the bot underneath doesn't think.
+    rests: bool,
+}
+
+impl Asking {
+    pub fn new(words: search::ask::Words, under: &search::ask::Under) -> Asking {
+        Asking { seat: search::ask::Seated::new(words, under), now: None, rests: false }
+    }
+}
+
+impl Remembers for Asking {
+    fn begin_session(&mut self, session: u64) {
+        self.seat.begin_session(session)
+    }
+
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.seat.begin_hand(view);
+        self.rests = false;
+        self.now = self.seat.laid_open(view).map(|laid| Arc::new(laid) as Shared);
+    }
+
+    fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
+        if self.rests { self.seat.without_thinking(view) } else { self.seat.chances(view) }
     }
 
     fn end_hand(&mut self, view: &View<'_>) {
