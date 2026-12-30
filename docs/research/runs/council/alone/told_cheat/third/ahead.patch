@@ -1,9 +1,9 @@
 diff --git a/engine/crates/council/examples/fill.rs b/engine/crates/council/examples/fill.rs
 new file mode 100644
-index 000000000..9a4e53189
+index 000000000..fbe888b58
 --- /dev/null
 +++ b/engine/crates/council/examples/fill.rs
-@@ -0,0 +1,634 @@
+@@ -0,0 +1,668 @@
 +//! How somebody who knows everything fills the clean purse of a council that was told that it sits alone (`docs/research/runs/council/alone/told_cheat/clean/break/README.md`).
 +//! Plain files only: one chair of our file on the attacker's left, four strangers whose files he knows. Nobody acts on what is booked; two purses' bookings are written down hand by hand.
 +//!
@@ -21,6 +21,7 @@ index 000000000..9a4e53189
 +//! and nothing is booked in the hand. `--plan FILE` then says what a booked blind is worth to him in the other hands (`M` is `plan`): a line for each number of hands left, the last for all larger ones, and in
 +//! it a number for each fifth of a blind on his account (`purse.py --plan`). For `quiet` it is a line for each hand of the evening and in it a lambda for each half step of S from -15 on (`plan.py --plan`). Three columns more: whether we were open when the hand started, what stood on his account, and what we had charged him so far.
 +//! `--thinks WORDS`: he takes the council for one with these words when he reckons what it does; its notes and its doors are the live one's.
++//! `--sample N`: he has only so many of our chair's hands in mind while it is open to him, for a council that takes long to ask.
 +//! And two with `quiet` and `mask`: how sure our notes were before the hand that he isn't like us, and what he gave up in it after our fold.
 +//!
 +//! One line a hand, in big blinds, into `FOLDER/DOOR_SETTING_M.csv`: his seat, what he won with all-in equity, whether his cards were shown, what all his moves book (as `council::account::paid`),
@@ -41,6 +42,7 @@ index 000000000..9a4e53189
 +use council::notes::Notes;
 +use council::strategy::{Frozen, Readable};
 +use council::File;
++use lbr::range::Range;
 +use lbr::{ActionProbs, PublicState};
 +use lbr6::agent::{strategy_agent, Lbr6Setup};
 +use lbr6::player::{Lbr6, Shared};
@@ -157,6 +159,8 @@ index 000000000..9a4e53189
 +    council: Arc<Council>,
 +    /// What he takes it to play when it is open: the same council, or one that doesn't plan ahead, which he can ask quickly.
 +    thinks: Arc<Council>,
++    /// With `--sample`: what he takes it to play in the play-outs that price our moves (`--quick WORDS`), where he has every hand in mind.
++    quick: Option<Arc<Council>>,
 +    told: Told,
 +    stood: Stood,
 +    plan: Option<Arc<Vec<Vec<f64>>>>,
@@ -261,6 +265,20 @@ index 000000000..9a4e53189
 +    suit: Shared,
 +    /// While he limps for looks, he does it only with cards that the file would fold (`--lure folds`).
 +    folds: bool,
++    /// So many of our chair's hands he has in mind while the council is open to him (`--sample N`); 0: every one.
++    sample: usize,
++    quick: Option<Shared>,
++}
++
++/// So many different hands without a card of `mine`, each as likely as any other (as `lbr6::agent` draws them).
++fn drawn(hands: usize, mine: [nlhe::Card; 2], seed: u64) -> Range {
++    let mut free: Vec<[nlhe::Card; 2]> = (0..lbr::range::NUM_COMBOS).map(lbr::range::combo_cards).filter(|h| !h.iter().any(|c| mine.contains(c))).collect();
++    let hands = hands.min(free.len());
++    for k in 0..hands {
++        let other = k + (mix(seed, k as u64) % (free.len() - k) as u64) as usize;
++        free.swap(k, other);
++    }
++    Range::from_hands(&free[..hands])
 +}
 +
 +impl Filler {
@@ -284,8 +302,12 @@ index 000000000..9a4e53189
 +            let plays = if reads {
 +                let mut all: Vec<Option<Notes>> = vec![None; 6];
 +                notes.into_iter().flatten().for_each(|(&about, x)| all[about as usize] = Some(x.clone()));
-+                Arc::new(Readable::new(Arc::clone(&live.thinks), Some(Frozen { place: self.place, notes: all }))) as Shared
++                let quick = live.quick.as_ref().map(|x| Arc::new(Readable::new(Arc::clone(x), Some(Frozen { place: self.place, notes: all.clone() }))) as Shared);
++                self.quick = quick;
++                let reads = Readable::new(Arc::clone(&live.thinks), Some(Frozen { place: self.place, notes: all }));
++                Arc::new(if self.sample > 0 { reads.only_asked() } else { reads }) as Shared
 +            } else {
++                self.quick = None;
 +                Arc::clone(self.setup.play.as_ref().expect("our file"))
 +            };
 +            self.setup.opponents[self.place - 1] = plays;
@@ -424,10 +446,21 @@ index 000000000..9a4e53189
 +        (self.reading, self.late) = (Reading::default(), 0.0);
 +        if let (Some(thens), Some(live), None) = (&self.thens, &self.live, &self.again) {
 +            let notes = live.told.lock().expect("no thread has died").get(&self.session).and_then(|x| x.get(&0).cloned()).unwrap_or_else(|| Notes::new(live.council.library()));
-+            thens.lock().expect("no thread has died").insert((self.session, self.hand), Then { opponents: self.setup.opponents.clone(), price: self.price, notes, mode: self.mode });
++            let mut opponents = self.setup.opponents.clone();
++            if let Some(quick) = &self.quick {
++                opponents[self.place - 1] = Arc::clone(quick);
++            }
++            thens.lock().expect("no thread has died").insert((self.session, self.hand), Then { opponents, price: self.price, notes, mode: self.mode });
 +        }
 +        let strategies = self.setup.strategies(view.seat(), view.num_players());
-+        let core = Lbr6::new(Arc::clone(&self.setup.config), strategies, view.seat(), view.hole(), view.seed());
++        let n = view.num_players();
++        let core = if self.sample > 0 && self.live.as_ref().is_some_and(|x| x.reads) {
++            let (seat, mut ranges) = ((view.seat() + self.place) % n, vec![Range::uniform(); n]);
++            ranges[seat] = drawn(self.sample, view.hole(), mix(view.seed(), 0x5A11));
++            Lbr6::with_ranges(Arc::clone(&self.setup.config), strategies, view.seat(), view.hole(), ranges, view.seed()).forgetting(seat, lbr6::agent::FORGOTTEN)
++        } else {
++            Lbr6::new(Arc::clone(&self.setup.config), strategies, view.seat(), view.hole(), view.seed())
++        };
 +        (self.core, self.seen, self.pending, self.cost) = (Some(core), 0, 0.0, 0.0);
 +    }
 +
@@ -521,10 +554,10 @@ index 000000000..9a4e53189
 +        let name = format!("{}&{words}", get("file", ""));
 +        Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")))
 +    });
-+    let thinks = args.get("thinks").map(|words| {
++    let [thinks, quick] = ["thinks", "quick"].map(|key| args.get(key).map(|words| {
 +        let name = format!("{}&{words}", get("file", ""));
 +        Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")))
-+    });
++    }));
 +    let at_table = council.as_ref().map_or_else(|| agent("plain", Arc::clone(&ours)), |council| {
 +        let told = Arc::clone(&told);
 +        let hear: Listener = Arc::new(move |session: u64, _: u32, _: u32, notes: &HashMap<u32, Notes>| {
@@ -532,6 +565,7 @@ index 000000000..9a4e53189
 +        });
 +        heard("council", Arc::clone(council), Some(hear))
 +    });
++    let sample = number("sample", "0") as usize;
 +    let line = args.get("line").map(|x| x.split_once(':').and_then(|(a, b)| Some((a.parse::<f64>().ok()?, b.parse::<f64>().ok()?))).expect("--line FREE:RATE"));
 +    let pricing = number("price", "0");
 +    let plan = args.get("plan").map(|path| {
@@ -569,7 +603,7 @@ index 000000000..9a4e53189
 +        let (his_salt, kept) = (args.get("guess").map_or(salt, |x| x.parse().expect("--guess: a number")), Arc::clone(&costs));
 +        assert!(parts[2] != "plan" || council.is_some() && plan.is_some(), "--who: a plan needs --council and --plan");
 +        stood.lock().expect("no thread has died").clear();
-+        let live = council.as_ref().map(|x| Live { council: Arc::clone(x), thinks: Arc::clone(thinks.as_ref().unwrap_or(x)), told: Arc::clone(&told), stood: Arc::clone(&stood), plan: plan.clone().filter(|_| parts[2] == "plan"), hands: config.hands, open: false, reads: false, age: 0 });
++        let live = council.as_ref().map(|x| Live { council: Arc::clone(x), thinks: Arc::clone(thinks.as_ref().unwrap_or(x)), quick: quick.clone(), told: Arc::clone(&told), stood: Arc::clone(&stood), plan: plan.clone().filter(|_| parts[2] == "plan"), hands: config.hands, open: false, reads: false, age: 0 });
 +        let least = if door == Door::Cloak { parts.get(3).map_or(0.0, |x| x.parse::<f64>().expect("--who cloak:SETTING:M[:blinds]")) } else { 0.0 };
 +        let ride = if door == Door::Bits { parts.get(3).map_or(0.0, |x| x.parse::<f64>().expect("--who bits:SETTING:M[:ride]")) } else { 0.0 };
 +        let moves = Moves::default();
@@ -580,7 +614,7 @@ index 000000000..9a4e53189
 +        let (again_suit, folds) = (Arc::clone(&suit), args.get("lure").is_some_and(|x| *x == "folds"));
 +        let (again_setup, again_file, again_live) = (setup.clone(), Arc::clone(&file), live.clone());
 +        let him = Agent::new(who, move || {
-+            Box::new(Filler { setup: setup.clone(), file: Arc::clone(&file), salt: his_salt, worth, door, place, floor, core: None, seen: 0, pending: 0.0, cost: 0.0, costs: Arc::clone(&kept), session: 0, hand: 0, live: live.clone(), reading: Reading::default(), late: 0.0, ride, line, price: worth, moves: Arc::clone(&his), thens: to_thens.clone(), again: None, mode: Mode::Lure, least, suit: Arc::clone(&suit), folds })
++            Box::new(Filler { setup: setup.clone(), file: Arc::clone(&file), salt: his_salt, worth, door, place, floor, core: None, seen: 0, pending: 0.0, cost: 0.0, costs: Arc::clone(&kept), session: 0, hand: 0, live: live.clone(), reading: Reading::default(), late: 0.0, ride, line, price: worth, moves: Arc::clone(&his), thens: to_thens.clone(), again: None, mode: Mode::Lure, least, suit: Arc::clone(&suit), folds, sample, quick: None })
 +        });
 +        let rows: Mutex<Vec<(u64, u64, String, [f64; 5])>> = Mutex::default();
 +        let seen = |x: SessionSeen<'_>| {
@@ -599,7 +633,7 @@ index 000000000..9a4e53189
 +                    let mut setup = again_setup.clone();
 +                    setup.opponents = then.opponents.clone();
 +                    let live = again_live.clone();
-+                    Box::new(Filler { setup, file: Arc::clone(&again_file), salt: his_salt, worth: then.price, door, place, floor, core: None, seen: 0, pending: 0.0, cost: 0.0, costs: Arc::default(), session: x.session, hand: x.number as u32, live, reading: Reading::default(), late: 0.0, ride: 0.0, line, price: then.price, moves: Moves::default(), thens: None, again: Some(then.notes.clone()), mode: then.mode, least, suit: Arc::clone(&again_suit), folds }) as Box<dyn Player>
++                    Box::new(Filler { setup, file: Arc::clone(&again_file), salt: his_salt, worth: then.price, door, place, floor, core: None, seen: 0, pending: 0.0, cost: 0.0, costs: Arc::default(), session: x.session, hand: x.number as u32, live, reading: Reading::default(), late: 0.0, ride: 0.0, line, price: then.price, moves: Moves::default(), thens: None, again: Some(then.notes.clone()), mode: then.mode, least, suit: Arc::clone(&again_suit), folds, sample, quick: None }) as Box<dyn Player>
 +                };
 +                let mut others: Option<Vec<Box<dyn Player>>> = None;
 +                let (mut all, mut each, mut probs) = ([0.0; 2], vec![], ActionProbs::new());

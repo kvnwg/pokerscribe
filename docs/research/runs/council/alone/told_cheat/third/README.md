@@ -206,6 +206,9 @@ What he doesn't know: he reckons with a council that doesn't plan (a planned ans
 
 **Added at 19:09 UTC, with the first 12 evenings beside each stranger of the one who knows the plans seen (+8.2 ± 5.1 and -0.4 ± 3.2) and nothing after them:** the error beside `small` is too large to say anything by the rule, so he plays 24 more evenings beside each stranger (24 on, 1,024 on). The rule is read on all 48, the reading at 24 is shown as well. And the same cheat at the untold form, 24 evenings beside each stranger.
 
+**Added at 19:32 UTC, before their first counted hand: the same evenings on more machines** ([`more.sh`](more.sh)). The one figure that the owner decides by: what does the calm cheat keep at tonight's told form, if he knows our plans (`--sample 60`)? Beside it, on the same cards, our best bot untold. Fresh evenings, the 100th on beside `small` (he wears `small`), the 1,100th on beside the outside bot and the 2,100th on beside `second` (he wears `second` at both).
+**The rule is the old one, read once, when the manager says that the machines stop:** the mean at most 5 bb/100 and the mean plus one standard error at most 7.5, beside each stranger. Every evening counts that is there whole at both forms ([`more.py`](more.py)). **The evenings that were played here before (0 to 47 and 1,000 to 1,047) don't count in it**; all of them together are shown beside it.
+
 Cards: 1,321,781 the evenings (0 on beside `small`, 1,000 on beside the outside bot), 1,321,782 more of them, 1,321,783 question 5, 1,321,784 plain hands without a council (what the loud and the strong play win untold), 1,321,820 practice, never counted.
 
 ## Seen before the order changed (15:43 UTC, on rows that were there)
