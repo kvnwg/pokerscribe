@@ -26,7 +26,8 @@ M = 1000000
 ABOUT = ("`five`'s tree trained with {} big blinds: docs/research/runs/stack_sizes/training/PLAN.md. Written by tools/full_size/stack_tree.py; never changed once launched.")
 # Before the flop, on the flop, turn and river: how many bets, calls and folds have a number for each card group there. docs/research/runs/stack_sizes/training/counts/counts.txt; at 100 it gives `five`'s own.
 ACTIONS = {50: (773211, 359536, 2122680, 5785248), 100: O.ACTIONS["five"], 150: (2432643, 915807, 9677128, 35794402), 200: (2809959, 1123131, 13325807, 52505160)}
-CHAIR, WEAK = {"sessions": 100000, "least": 0}, {"tables": list(S.S.KINDS), "sessions": 100000, "seed": 1316696}      # 300 hands a session
+CHAIR, WEAK = {"sessions": 100000, "seed": 1316601, "least": 0}, {"tables": list(S.S.KINDS), "sessions": 100000, "seed": 1316696}      # 300 hands a session
+# The exam's program takes only its own seeds. So the chair has one of those, as the free check has, and the block's own number ("stream") makes its cards new.
 # ``at``: the rounds of the three files. ``linear``: the discounts, for the same share of the training as `five`'s. ``slowest``: rounds a second with the saves,
 # and without them in the first stretch. ``read_after``: seconds of training after which the speed is read, well before the first file.
 # The rest are the settings file's. price.py in that folder reckons with these very lines.
@@ -78,7 +79,7 @@ def plan(stack: int) -> dict:
     cfg["agents"]["plain"] = plain["file"]
     threads, gb = x["match"]
     cfg.update(format=S.FORMAT, kind=kind(stack), about=ABOUT.format(stack), stacks=stack, matches={}, match_threads=threads,
-               chair={**CHAIR, "seed": chair}, weak=dict(WEAK))
+               chair={**CHAIR, "stream": chair}, weak=dict(WEAK))
     cfg["memory"].update(reserve_gb=x["reserve"], shard_gb={"arena": gb, "lbr6": gb})
     t = cfg["training"]
     t.update(at=[round(a * M) for a in x["at"]], slowest=x["slowest"], slowest_start=x["slowest_start"], end_by=x["end_by"], places=places(stack), change="menu")

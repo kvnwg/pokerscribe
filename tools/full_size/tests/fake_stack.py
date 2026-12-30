@@ -32,6 +32,9 @@ def exam(argv):
     strong = table.startswith("strong:")
     table = "strong:" + label(table[len("strong:blueprint:"):]) if strong else table
     W.T.log("exam", f"{table} {o['seed']} {o['stream']} {n} {o['stacks']} {','.join(arms)}")
+    if not 1316601 <= int(o["seed"]) <= 1316900:          # as the real one
+        print(f"seed {o['seed']} is not one of the exam's (1316601 to 1316900)", file=sys.stderr)
+        return 1
     if table == os.environ.get("FAKE_WEAK_FAILS"):
         print("no such file", file=sys.stderr)
         return 1

@@ -45,7 +45,8 @@ def check_config(cfg: dict) -> None:
     stacks, c, w = (cfg.get(k) for k in ("stacks", "chair", "weak"))
     need(type(stacks) is int and STACKS[0] <= stacks <= STACKS[1] and stacks != 100, "stacks: what everybody sits down with, in big blinds, and not 100")
     need(cfg["training"]["trainer"]["spec"]["stack_bb"] == stacks, "the training and the tables have the same stack")
-    need(table(c, "least") and type(c["least"]) in (int, float), "chair: the sessions, a seed, and the least that an early file has to win more than `five`")
+    need(table(c, "stream", "least") and type(c["stream"]) is int and c["seed"] in S.TUNING and type(c["least"]) in (int, float),
+         "chair: the sessions, a tuning seed of the exam's (its program refuses any other), the cards' own number, and the least that an early file has to win more than `five`")
     need(table(w, "tables") and tuple(w["tables"]) == S.KINDS and w["seed"] in S.TUNING, "weak: the exam's three weak kinds, the sessions of each, and a tuning seed")
 
 
@@ -91,7 +92,7 @@ class Job(J.Job):
                 rec[-1][name + "_failed"] = str(e)
             write()
 
-        report("chair", lambda: self.seat("chair-" + x["label"], "strong:" + R.compare_agent(self.cfg, "plain"), self.cfg["chair"], x["label"]))
+        report("chair", lambda: self.seat("chair-" + x["label"], "strong:" + R.compare_agent(self.cfg, "plain"), self.cfg["chair"], x["label"], self.cfg["chair"]["stream"]))
         if x["label"] == LABELS[-1]:
             for n, kind in enumerate(self.cfg["weak"]["tables"]):
                 report(kind, lambda: self.seat(f"weak-{kind}", kind, self.cfg["weak"], x["label"], n))

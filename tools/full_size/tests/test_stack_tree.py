@@ -84,7 +84,7 @@ def test_the_count_of_places_gives_fives_own_at_100():
 def test_the_seeds_are_new_and_apart(stack):
     seeds = [s for x in MC.AT.values() for s in x["seeds"]]
     assert len(set(seeds)) == len(seeds) and all(1320781 <= s <= 1320788 for s in seeds)
-    assert MC.WEAK["seed"] in S.S.TUNING
+    assert MC.WEAK["seed"] in S.S.TUNING and MC.CHAIR["seed"] in S.S.TUNING
 
 
 @pytest.mark.parametrize("stack", STACKS)
@@ -164,7 +164,7 @@ def test_the_whole_run(machine):
     assert r.returncode == 0, r.err
     s = machine.read("summary")
     assert s["points"]["at"] == at and s["complete"] and s["outcome"] == {"end": "trained", "exam": f"{kind}-{at[-1]}.bps"}
-    chairs = [["strong:plain", str(machine.cfg["chair"]["seed"]), "0", "100", stack, f"{p},plain"] for p in J.LABELS]
+    chairs = [["strong:plain", "1316601", str(MC.AT[machine.stack]["seeds"][1]), "100", stack, f"{p},plain"] for p in J.LABELS]
     weak = [[k, "1316696", str(i), "100", stack, "p3,plain"] for i, k in enumerate(S.S.KINDS)]
     assert sorted(machine.calls("exam")) == sorted(chairs + weak)
     last = s["curve"][-1]
@@ -204,7 +204,7 @@ def test_only_the_edges_of_the_memory_may_be_missing():
 
 
 @pytest.mark.parametrize("change", [lambda c: c.update(stacks=100), lambda c: c["training"]["trainer"]["spec"].update(stack_bb=100), lambda c: c["weak"].update(seed=1316701),
-                                    lambda c: c["chair"].pop("least")])
+                                    lambda c: c["chair"].pop("least"), lambda c: c["chair"].update(seed=1320782)])
 def test_a_config_that_isnt_this_kits_is_refused(change):
     cfg = MC.launch(50)
     change(cfg)
