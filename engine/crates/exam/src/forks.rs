@@ -511,8 +511,12 @@ impl Two {
 }
 
 /// In which of `parts` parts a hand lies ([`Job::own_parts`]). The 169 starting hands stand in a row, pairs, suited and not suited, each from the highest down, and are
-/// given out one by one like cards: so every part has as many good ones as bad ones, and every suit of each.
+/// given out one by one like cards: so every part has as many good ones as bad ones, and every suit of each. With more parts than that the two cards themselves are given
+/// out: at 1,326, one part for every hand there is, nobody asks about another hand than the one that was dealt.
 fn part_of(hand: [Card; 2], parts: usize) -> usize {
+    if parts > 169 {
+        return combo_index(hand[0], hand[1]) % parts;
+    }
     let [a, b] = hand.map(|c| c as usize / 4);
     let (high, low) = (12 - a.max(b), 12 - a.min(b));
     // The hands with a higher high card: 12 with an ace, 11 with a king, ...

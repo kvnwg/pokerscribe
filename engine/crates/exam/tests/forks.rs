@@ -11,7 +11,7 @@ use exam::minds::{Both, Noted};
 use exam::moods::{Keeps, Sits};
 use exam::tiny::Tiny;
 use exam::Kind;
-use lbr::{ActionProbs, PublicState, Strategy};
+use lbr::{ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use lbr6::{Cut, Lbr6Config};
 use nlhe::{Action, Card, Chips, Config, State, Street};
 use toygames::{Kuhn, Leduc};
@@ -1449,12 +1449,12 @@ fn a_part_of_our_own_hands_says_the_same_with_fewer_questions() {
             let bots = [OTHER, PLAIN].map(|c| new(Arc::new(Counted(Arc::new(c), Arc::clone(&asked)))));
             let mut table = job(vec![Arm { plays: Plays::Apart(bots), same_before_flop: false }], five.clone(), false);
             (table.pairs, table.ways, table.rivers, table.whole_from, table.own_parts) = (10, vec![Hands::Own], rivers, 10.0, own_parts);
-            let rows = many(&table, 600);
+            let rows = many(&table, 900);
             assert!(rows.iter().flatten().all(|s| s.odd == 0));
             (rows, asked.load(Ordering::Relaxed) as f64)
         };
         let (all, every) = played(1);
-        for parts in [4, 13] {
+        for parts in [4, NUM_COMBOS] {
             let (some, few) = played(parts);
             assert!(all.iter().zip(&some).all(|(a, b)| (a[0].chips, a[0].decisions) == (b[0].chips, b[0].decisions)), "nobody plays another move");
             assert!((0.7..1.4).contains(&(few * parts as f64 / every)), "{few} of {every} hands asked about, one part in {parts}");

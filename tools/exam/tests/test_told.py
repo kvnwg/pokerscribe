@@ -292,7 +292,7 @@ def test_the_parts_and_what_the_engine_gets(raw, both):
             for n in range(first, first + p["sessions"]):
                 assert seen.setdefault((seed, n), name) == name
         # Fewer questions about our own hands only where a weak one sits, and nowhere else.
-        assert said.get("--own-parts") == ("4" if p.get("weak") else "13" if kind == "weak" else None) and (not p.get("weak") or said["--ways"] == "own")
+        assert said.get("--own-parts") == ("4" if p.get("weak") else "1326" if kind == "weak" else None) and (not p.get("weak") or said["--ways"] == "own")
     weak = lambda n: K.command(both, all_[n], 0, 4, both["judging"], "forks", 2)
     assert weak("formula-1")[weak("formula-1").index("--whole-from") + 1] == "10" and weak("amateur-2-bot-1")[weak("amateur-2-bot-1").index("--whole-from") + 1] == "5"
 
