@@ -14,3 +14,5 @@
 2026-12-30T11:42:16Z practice-learned.schoolA+schoolB+schoolD+schoolF.csv is there
 2026-12-30T11:42:25Z plays practice-strong-second.schoolA+schoolC+schoolD+schoolE.csv
 2026-12-30T11:44:50Z practice-strong-second.schoolA+schoolC+schoolD+schoolE.csv is there
+2026-12-30T11:44:56Z plays practice-amateur.schoolD.csv
+2026-12-30T11:46:22Z practice-amateur.schoolD.csv is there
