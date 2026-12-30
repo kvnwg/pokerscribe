@@ -145,3 +145,35 @@ Beside them **`met`**: nothing is told, but the learned kind T has one more type
 - **`100`, `tonight` and `met` are ways to climb only if they are ahead of rung 3 by 2.5 errors.** Behind by 2.5: not in this form. Else: not shown.
 - **What A gains from the true answers** is the most that this climb can bring the bot as it sits in the exam. If that is under 10 bb/100, caution comes first, whatever the ladder says.
 - **Known from practice cards** (16 sessions, hints): `often` +115 ± 30 of `truth` +180 ± 47 at `formula`; `tonight` +44 ± 20 at `formula`, but -73 ± 38 at `amateur`, and `100` -56 ± 27 there. So I expect learned answers to fail in the mean as they are.
+
+**Read once, 07:15 UTC, 32 sessions a table: the true answers alone are the whole step.**
+
+| Four kinds without caution (rung 3, +105.0 ± 6.5), and more than that if their answers to a bet come from | Mean of the three | `formula` | `amateur` | `learned` |
+| --- | ---: | ---: | ---: | ---: |
+| **The five themselves** | **+145.6 ± 8.3** | +253 ± 19 | +143 ± 12 | +41 ± 10 |
+| The five, in our types' words | +71.8 ± 10.3 | +140 ± 20 | +31 ± 20 | +45 ± 12 |
+| How often is right, with whose hands is ours | +56.7 ± 10.7 | +121 ± 21 | +19 ± 21 | +30 ± 11 |
+| The crowd's mean | +54.7 ± 9.2 | +105 ± 19 | +27 ± 17 | +32 ± 10 |
+| Learned on 100 evenings with the crowd | +24.7 ± 10.7 | +97 ± 21 | -39 ± 21 | +16 ± 12 |
+| **Nothing told, but kind T has met the crowd on 100 evenings** (`met`) | **+21.0 ± 8.1** | +28 ± 15 | +24 ± 15 | +10 ± 12 |
+| Our types' mean | -23.6 ± 9.2 | -14 ± 16 | -87 ± 19 | +30 ± 12 |
+| Learned this evening, all five together | -22.6 ± 10.0 | +6 ± 18 | -76 ± 21 | +3 ± 11 |
+
+| In the exam's form: purse, gate, caution | Mean of the three | `formula` | `amateur` | `learned` |
+| --- | ---: | ---: | ---: | ---: |
+| A as it is | +40.3 ± 3.7 | +66 ± 7 | +10 ± 6 | +46 ± 6 |
+| **With the five's own answers, more than A** | **+69.2 ± 5.1** | +104 ± 10 | +83 ± 10 | +21 ± 7 |
+| With how often right, more than A | +30.4 ± 5.6 | +39 ± 12 | +28 ± 10 | +24 ± 6 |
+
+- **Whoever knows only how these players answer a bet wins as much as whoever knows everything** (+251 against +246). Everything else our models say is good enough.
+- **It is worth +69 ± 5 in the exam's form too,** purse and caution included. That is more than A wins altogether, and far over the 10 that the plan asked for.
+- **Counting alone isn't enough: `often` brings 39 ± 7 of 100 parts,** between the plan's two lines. It is about how often and about with whose hands. Part of the reason is the base: with our types' mean hands the answers are worse than our four kinds' own by 24 ± 9, and right counts lift them by 80 ± 10.
+- **Of the three that could be learned, only `met` passes, narrowly** (2.6 errors, in chips +22 ± 9). `100` isn't shown (2.3 errors), and `tonight` points the wrong way: one evening is too short to learn a whole table from nothing.
+
+## Does having met the crowd pay in the exam's form, and what does it do to strangers? (written 07:18 UTC, before its first counted hand)
+
+`met` was the best of three and passed by a hair, without caution, and with the right crowd. So it is asked again on **cards nobody has played** (the same seeds, sessions 32 to 79; at the folk 32 to 63), by `met.sh`, read once by `met.py`:
+
+- **A with kind T having met this crowd on 100 evenings, less A,** in the mean of the three. Ahead by 2.5 errors: it is a way to climb, and it goes to the free machines. The same without caution is the repeat.
+- **A with kind T having met only the other two crowds, less A,** and at the folk all three. That is what happens when strangers come. Behind by 2.5 errors in the mean of the three, or at the folk: it does harm, and nobody should field it like this.
+- None of the people met sits at a table that counts. What is learned comes only from moves and shown cards, seen from our chair.
