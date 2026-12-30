@@ -1557,6 +1557,14 @@
       "use": "THE EXAM OF OUR BEST BOT WITH A BRAVER COUNCIL, judging (docs/research/runs/exam/braver/PLAN.md, one rented job, prepared and not launched): 1,320,481 to 1,320,520 the deals, one seed for each part in the order of its kit, what is left of them held; 1,320,521 to 1,320,540 practice and the proof of the ruler, never counted. Its weak players are 1,316,738 (test 1) and 1,316,739 (test 2) of the range exam-judging, the next free ones, on whom no exam has judged. Nobody opens them before. The row beside the exam meets the folk's open people of 1,317,857 again.",
       "registered_in": "docs/research/runs/exam/braver/PLAN.md",
       "date": "2026-12-29"
+    },
+    {
+      "name": "stack-training",
+      "milestone": "later",
+      "seeds": [1320781, 1320800],
+      "use": "A file of `five`'s tree at 50 and at 200 big blinds (docs/research/runs/stack_sizes/training/PLAN.md). The paid trainings, not launched: 1,320,781 and 782 (the training and its chair at 50), 785 and 786 (at 200); 789 and 790 the dry run. The free check at 50 blinds, $0 (free_check/README.md there): trainings 783 (`free50`), 784 and 787 (the strangers), practice that never counts 788; its cards 791 (the plain files among strangers), 792 (at the weak tables), 793 and 794 (the same with the thinking on), 795 (the attackers), 796 and 797 (100 blinds: what a free file lacks), 798 (the whole bot on a shelf), 799 and 800 held. Weak tables of the tuning players 1,316,672 to 1,316,674.",
+      "registered_in": "docs/research/runs/stack_sizes/training/free_check/README.md",
+      "date": "2026-12-30"
     }
   ]
 }
