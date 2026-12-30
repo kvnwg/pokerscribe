@@ -1,6 +1,6 @@
 # The same floor for both sides in the notes ($0)
 
-**Status, 30 December 2026, 13:35 UTC: NO by the bar, by half a point, and still the best cheap thing in the notes so far.** Counted once: with equal floors, a floor of 0.00001 for a whole hand and a steeper line, the notes are open against strong strangers 0.29 times as often as B's (0.22 to 0.35; 0.5 was asked), but against weak ones 2.46 points less often (1.5 to 3.4), and 2 were allowed. **Equal floors alone are a trade.** The word isn't in the engine; it lies here as `level.patch`. Own programs and files, offline. Seeds 1,321,541 to 1,321,580. Nothing here adopts anything.
+**Status, 30 December 2026, 13:35 UTC: NO by the bar, by half a point, and still the best cheap thing in the notes so far.** Counted once: with equal floors, a floor of 0.00001 for a whole hand and a steeper line, the notes are open against strong strangers 0.29 times as often as B's (0.22 to 0.35; 0.5 was asked), but against weak ones 2.46 points less often (1.5 to 3.4), and 2 were allowed. **Equal floors alone are a trade.** The word isn't in the engine; it lies here as `level.patch`. Own programs and files, offline. Seeds 1,321,541 to 1,321,580. Nothing here adopts anything. **Beside the next bot's line the new floors are better on both sides** (seen afterwards, below, "Beside the next form"); the plan for one counted evening stands there and isn't played.
 
 **Like you're five.** Our robot keeps a notebook on every player: "is that a weak one, or my own brother?" When a player shows his cards, the robot asks how odd each of his moves was. An odd move may count against "he's one of the weak ones" only a little, but against "he's my brother" ten times as much. That isn't fair to somebody strong who just plays a bit differently: one odd move, and the notebook leans to "weak". We make the two rules the same and look whether the notebook is wrong less often.
 
@@ -97,6 +97,61 @@ One council sits at the table, plays our plain file's moves and keeps its notes 
 - **A new question, not a repair of this one:** the same form with a line of about 0.04, fixed before, on fresh cards. By the figures above it should hold both sides, but that line would be chosen after these evenings were seen, so only new ones can say. About 45 minutes on one free machine (`track.sh` with other cards and people). Whether it is asked is the manager's word.
 - **What a lower floor may cost, not looked at here:** one hand can then speak louder, up to 11.5 instead of 6.9. That is what somebody wants who fakes weakness to open the gate. It has to be tested against him before such a word goes near an exam.
 - Not seen here: the outside bot, the carried files with it, and chips.
+
+## Beside the next form (13:45 UTC, seen afterwards on the same evenings, no new hands; it decides nothing)
+
+The next exam's bot is told that it sits alone and has a steeper line, 2.94 + 0.04 a hand (`rise=0.04`), and a second door that is open wherever B is (`door=0.02`, [`../../exam/told/FIVE_WEAK.md`](../../exam/told/FIVE_WEAK.md)). "New floors" are 0.02 for a shown move under our file and 0.00001 for a whole hand. The counted evenings, open hands of 100 (`results/beside_next.txt`):
+
+| Floors and line | `second` | `small` | **Strangers** | **Weak ones** | folk | formula | amateur | learned | gut |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Today's, 0.02 (B) | 5.3 | 16.0 | 10.6 | 83.9 | 92 | 93 | 95 | 46 | 95 |
+| **Today's, 0.04 (the next form's own line)** | 2.9 | 8.8 | **5.9** | **80.8** | 90 | 91 | 94 | 35 | 94 |
+| **New, 0.04** | 1.8 | 5.6 | **3.7** | **82.3** | 91 | 91 | 94 | 40 | 95 |
+| New, 0.0466 | 1.5 | 4.6 | 3.1 | 81.4 | 91 | 91 | 94 | 37 | 95 |
+| New, 0.02 (at the door's line) | 3.8 | 10.6 | 7.2 | 84.8 | 93 | 93 | 95 | 49 | 95 |
+
+- **At the same line of 0.04 the new floors are better on both sides:** against strangers 0.63 times as often open (0.52 to 0.76 by session), against weak ones 1.5 points more (0.9 to 2.1). The practice evenings say 0.65 times and +1.8 points.
+- **At 0.0466** 0.52 times (0.42 to 0.62) and +0.6 points (-0.1 to +1.3); practice 0.52 and +0.9. So 0.04 is the line to ask for: nothing has to be chosen, only the floors change.
+- **With the second door the gain on the weak side is smaller.** The door gives the next form B's open hands back wherever its accounts pay, and those are 83.9 already. What stays is the strangers' side.
+- **The door's promise breaks with the new floors.** The notes are kept once, so the door would read the new ones too. It would be open a little more often than B's gate (84.8 against 83.9), but not in the very same hands: at `learned` 5.2 of 100 hands in which B is open would be shut, and 8.4 others open; at the other four kinds at most 0.7. "Open wherever today's bot is" would then be true on average, not hand by hand. Keeping it to the letter takes two sets of notes.
+- **These are players, not tables:** a council opens only if everybody still in is over the line, and its price must be paid. Hands and chips of a whole table weren't looked at.
+
+## The plan for one counted evening (written 13:45 UTC, not played; the manager says whether and when)
+
+**The question:** do the new floors, with nothing else changed, tell weak from strong better at the next form's line, and does somebody who fakes weakness gain by them?
+
+### First half: the notes
+
+`track.sh` once more, new cards and people, three forms on the same hands: today's floors, the new ones (`level=on:1e-5`), and B's line read from the first. Lines 0.04 (own) and 0.02 (door).
+
+| Table | Players | Sessions of 300 hands | Cards |
+| --- | --- | ---: | --- |
+| Five of `second`; of `small`; of the outside bot (on a machine that has it) | | 96 each | 1,321,543 |
+| Three weak of five beside two of `second`, the five kinds | 1,316,671 from session 240,000, folk's open people of 1,317,859 from 220,000 | 40 each | 1,321,543 |
+| Five copies of us | | 16 | 1,321,543 |
+
+**It passes if all of these hold** (new floors against today's, both at 0.04):
+
+1. Against strangers, the mean of the three, open at most 0.75 times as often, the upper end by session below 1, and at none of the three more often.
+2. Against weak ones, the mean of the five, not less often, 0.5 points allowed, and at none of the five more than 2 points less.
+3. At the door's line of 0.02 the new floors are open against weak ones no less often than B's, 0.5 points allowed, and at none of the five more than 2 points less.
+4. Copies no more often than with today's flat line.
+
+**The chance to pass** if the figures above are the truth: the first ratio has an error of about 0.06 with 48 sessions, so about 0.04 with 96, and 0.75 lies almost three of them above 0.63. The outside bot is unknown. About 45 minutes on one machine and 15 on the one with the outside bot.
+
+### Second half: somebody who fakes weakness
+
+**What the smaller floor gives him.** One hand can say up to 11.5 for "weak" instead of 6.9. So he needs fewer hands of mask, and once he is far over the line he stays over it longer while he strikes. **What it can't give him:** a better strike. The moves and the price are the same, and the gate is only opened or shut. So his ceiling is a strike in every hand, and [`../alone/told_cheat/`](../alone/told_cheat/) measures the told council very near that ceiling: from hand 5 at the earliest, in all the others.
+
+1. **On paper, no new hands:** the evening of each of the three cheats there, reckoned anew with a mask of one hand (299 strikes, not 295). If all three still hold that page's limit (at most 5 bb/100 more than from B untold, the upper figure too), **the new floors can't break it, whatever the count below says.** If that page's own answer is "the rows can't tell" or no, this half can't pass either, and waits for it.
+2. **The count,** for how much of the ceiling he gets. `planner` keeps the notes that the next form would have on him, with both floors on the same hands: while he hides (limping, `limps:1`; wild, `storms:100`; and with one very odd shown hand in ten and our own file in between, the mask that the smaller floor invites), 40 sessions of 300 hands each; and while he strikes (`trap-all` at our plain file), 40 more. Among four of `second` and among four of `small`. Cards 1,321,544 (hiding) and 1,321,545 (striking), practice 1,321,579. Put together as told_cheat's "count for the steeper line" does it.
+3. **It passes if** (1) holds, and his counted evening with the new floors is at most 1 bb/100 above the one with today's, the upper end by session at most 2. If (1) holds and only this fails, both figures go to the owner; it isn't a yes.
+
+**The mask with one odd hand in ten has to be written first** (a new way for `players/mod.rs`, with a test). The others are there. About 40 minutes to write, 60 to play.
+
+**What neither half sees:** chips at a whole table, and the bot with its thinking. If both halves pass, the word is only allowed to go into the next exam's candidate; the exam decides.
+
+**Before any of it:** put `level.patch` on the then current main (beside `door=` and `draws=` it collides in three places, all of them lists of words or seeds: `agent.rs`, `make_config.py`, `players/seeds.rs`), run the council's whole test suite and the exam's Python tests with it, and check once more that without the word nothing changes. Seeds 1,321,546 to 578 stay free.
 
 ## The word
 
