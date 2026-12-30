@@ -21,7 +21,7 @@
 //! its moves under 10%, the exam's known bad file. `open:NOTES@SESSION@HANDS:NAME` is a council, or one with a searcher, with its notes as they
 //! stood after somebody acted weak, for an attacker who knows them. `cut2:SHARE:NAME` is NAME without its moves under SHARE after the flop in pots of two
 //! alone (`exam::holes`). `trick:RULES:NAME` is NAME with a habit that anybody can have, such as `bet=1bb` (`exam::tricks`). `--his`: what fcpa6 plays before the flop, a whole file or one cut down to that play
-//! (as `search lbr6 --play`; without it, the plain file). `--side K`: K hands more beside each one of a session, which nobody remembers
+//! (as `search lbr6 --play`; without it, the plain file), or `trick:RULES:NAME`. `--side K`: K hands more beside each one of a session, which nobody remembers
 //! (`exam::forks::Job::side`); small pots are then skipped there alone. `--whole-from`: a hand with less in the pot at the flop is looked at less often
 //! and counts more. `--until turn`: the river isn't looked at, and a bot that remembers doesn't think there: what it wins by its moves on the flop and the turn,
 //! while its chips are no longer its own. `think:NAME` seats five that take seconds for a move: in the play-outs they play on as the file does, so its figures are near the
@@ -220,6 +220,8 @@ fn main() -> Result<(), String> {
     };
     let his = match args.get("--his") {
         Some(_) if !attacker.as_ref().is_some_and(Lbr6Config::plays_only_before_the_flop) => return Err("--his is for fcpa6: nobody else here plays a file before the flop alone".into()),
+        // Before the flop he may have a habit that somebody made up, such as a raise to 60 in place of the last one (`exam::tricks`).
+        Some(name) if name.starts_with("trick:") => Some(open(name)?),
         Some(name) => Some(lbr6::opponents::play_before_the_flop(name, None, blueprint::Load::Map)?.strategy),
         None => None,
     };

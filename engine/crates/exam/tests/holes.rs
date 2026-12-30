@@ -383,6 +383,7 @@ fn a_habit_changes_what_it_names() {
     // Six at the table, the button is seat 0: seat 3 is first before the flop, seat 1 after it.
     let first = play(&[]);
     let raised = play(&[RaiseTo(250)]);
+    let third = play(&[RaiseTo(250), RaiseTo(800), RaiseTo(2_200)]);
     let limped = play(&[Call, Fold, RaiseTo(400), Fold, Fold, Fold]);
     let into_him = play(&[Fold, Fold, RaiseTo(250), Fold, Fold, Call]);
     let from_him = play(&[Fold, Fold, RaiseTo(250), Fold, Fold, Call, Check]);
@@ -391,6 +392,9 @@ fn a_habit_changes_what_it_names() {
         ("open=6", &first, RaiseTo(250), RaiseTo(600)),
         ("limp", &first, RaiseTo(250), Call),
         ("three=5", &raised, RaiseTo(750), RaiseTo(1_250)),
+        ("jam=60", &third, RaiseTo(10_000), RaiseTo(6_000)),
+        ("fourth=60", &third, Fold, RaiseTo(6_000)),
+        ("fourth=60", &third, Call, RaiseTo(6_000)),
         ("limp=4", &limped, Fold, RaiseTo(1_600)),
         ("limp=4", &limped, Call, RaiseTo(1_600)),
         ("bet=1bb", &into_him, Check, RaiseTo(100)),
@@ -401,6 +405,10 @@ fn a_habit_changes_what_it_names() {
         ("bet=1bb+raise=min", &bet, Fold, RaiseTo(600)),
         // Nothing of the kind here.
         ("open=6", &raised, RaiseTo(750), RaiseTo(750)),
+        ("jam=60", &third, RaiseTo(5_000), RaiseTo(5_000)),
+        ("jam=60", &third, Call, Call),
+        ("fourth=60", &raised, Fold, Fold),
+        ("fourth=60", &bet, Call, Call),
         ("limp", &raised, RaiseTo(750), RaiseTo(750)),
         ("three=5", &first, RaiseTo(250), RaiseTo(250)),
         ("limp=4", &raised, Fold, Fold),

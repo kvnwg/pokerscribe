@@ -8,6 +8,9 @@
 //! - `big=SIZE`: after the flop, wherever the file would make the first bet, he makes it SIZE.
 //! - `raise=SIZE`: after the flop, he raises by SIZE wherever the file would fold, once a street.
 //! - `open=N`: the first raise before the flop is to N big blinds. `three=X`: a later raise before the flop is to X times the bet.
+//! - `jam=N`: before the flop, wherever the file would go all in, he raises to N big blinds and keeps the rest. `fourth=N`: he answers every third raise before the
+//!   flop with a raise to N big blinds, whatever he holds. Both are for `docs/research/runs/small_parts/README.md`: a file whose only fourth raise is all in takes
+//!   such a raise for one, and plays on as if nothing were left behind.
 //! - `limp`: he calls where the file would raise first. `limp=X`: and raises everybody who then raises to X times his bet.
 //!
 //! SIZE: `1bb` (one big blind, only where nobody has bet), `min` (the least there is), or a share of the pot after a call.
@@ -28,6 +31,8 @@ pub enum Rule {
     Raise(Size),
     Open(f64),
     Three(f64),
+    Jam(f64),
+    Fourth(f64),
     Limp(Option<f64>),
 }
 
@@ -56,9 +61,11 @@ pub fn rules(text: &str) -> Result<Vec<Rule>, String> {
             Some(("raise", x)) => size(x).map(Rule::Raise),
             Some(("open", x)) => number(x).map(Rule::Open),
             Some(("three", x)) => number(x).map(Rule::Three),
+            Some(("jam", x)) => number(x).map(Rule::Jam),
+            Some(("fourth", x)) => number(x).map(Rule::Fourth),
             Some(("limp", x)) => number(x).map(|x| Rule::Limp(Some(x))),
             None if rule == "limp" => Ok(Rule::Limp(None)),
-            _ => Err(format!("{rule}: bet=, donk=, big=, raise=, open=, three=, limp or limp=")),
+            _ => Err(format!("{rule}: bet=, donk=, big=, raise=, open=, three=, jam=, fourth=, limp or limp=")),
         })
         .collect()
 }
@@ -88,6 +95,8 @@ fn instead(rules: &[Rule], state: &State, action: Action) -> Action {
             Rule::Raise(size) if street != Street::Preflop && action == Action::Fold && !his => size.at(state),
             Rule::Open(n) if street == Street::Preflop && first => to(state, n * state.big_blind() as f64),
             Rule::Three(x) if street == Street::Preflop && matches!(action, Action::RaiseTo(_)) && bet.is_some() => to(state, x * state.max_bet() as f64),
+            Rule::Jam(n) if street == Street::Preflop && state.legal_actions().raise.is_some_and(|r| action == Action::RaiseTo(r.max_to)) => to(state, n * state.big_blind() as f64),
+            Rule::Fourth(n) if street == Street::Preflop && raises(street).count() == 3 => to(state, n * state.big_blind() as f64),
             Rule::Limp(_) if street == Street::Preflop && first => Some(if state.max_bet() == state.bets()[seat] { Action::Check } else { Action::Call }),
             Rule::Limp(Some(x)) if street == Street::Preflop && bet.is_some() && !his => {
                 let limped = state.history().iter().take_while(|m| !matches!(m.action, Action::RaiseTo(_))).any(|m| m.seat as usize == seat && m.action == Action::Call);
