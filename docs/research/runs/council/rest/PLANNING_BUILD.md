@@ -1,5 +1,23 @@
 # Planning ahead: the build's plan ($0, 11:51 UTC, 30 December 2026, before anything of it is played)
 
+## The answer (read once, 30 December 2026, 16:35 UTC): IT GOES ON
+
+**B that plans ahead (`ahead=12:2`) wins +33.1 ± 2.5 bb/100 more than B in the mean of the folk and the exam's three.** The rule asked for 10, and for 2.5 errors; it is 13.4 errors. It is ahead at every table. $0, lab file, seven free machines, 520 sessions of 300 hands, one start line (`7d406a13`).
+
+| bb/100 more than our plain file, priced | Folk (96) | `formula` (184) | `amateur` (72) | `learned` (112) | `gut` (56) | Mean of the first four |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| B | +21.8 ± 3.8 | +47.7 ± 3.1 | +16.7 ± 5.2 | +26.2 ± 2.2 | +76.9 ± 9.8 | +28.1 ± 1.9 |
+| B that plans ahead | +48.1 ± 6.1 | +95.3 ± 4.5 | +60.1 ± 6.5 | +41.6 ± 3.4 | +139.3 ± 18.0 | +61.3 ± 2.6 |
+| **The plan brings** | **+26.2 ± 5.8** | **+47.5 ± 3.6** | **+43.4 ± 6.4** | **+15.4 ± 3.3** | **+62.5 ± 13.0** | **+33.1 ± 2.5** |
+| The same in chips won | +29.0 ± 8.3 | +43.1 ± 5.2 | +44.8 ± 8.9 | +19.4 ± 5.9 | +67.1 ± 13.4 | +34.1 ± 3.6 |
+
+- **Like you're five:** our robot used to choose each move as if it would play the rest of the hand by the book. Now it asks itself first "and what will I do then?". Against weak players that doubles what its braver play wins.
+- **The chips say the same.** They know nothing of our way of pricing, so the pricing doesn't fool itself here.
+- **It plays more poker:** 583 moves a session in place of 451, and it leaves our file's move in 22 of 100 in place of 12. The council is open in as many hands as before. No illegal move in 303,253.
+- **What this isn't:** the real file, a table with strong players, or a clever cheat. Bigger pots may be worth more to a cheat too; that is asked next (section 3). The time for a move is about ten times B's (section 2). Nothing is adopted.
+
+[reading.txt](planning_build/reading.txt), the seven packs in [rows/](planning_build/rows). The shares "of 8" (does it still help on top of the fifth plan?) are read by themselves when they are whole.
+
 **Decided by the manager (11:48 UTC):** planning ahead is the next big project, although the folk's figure missed the page's bar by 0.3 ([PLANNING.md](PLANNING.md)). Nothing here adopts anything.
 
 **The question.** A fairy who knows the weak players and plans her later moves wins +636 ± 16 bb/100 at the exam's three and +81 ± 12 at the folk; without a plan +246 ± 10 and +42 ± 9. Our bot doesn't know the players, it guesses. How much is left for it?

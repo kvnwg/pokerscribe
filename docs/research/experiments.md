@@ -13803,6 +13803,13 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **Our own file as a fifth plan (`plans=file`) has +30.4 ± 11.6 of that at the folk** and +125.6 ± 6.9 at the three, for 1.3 times the time instead of 44 times. Whether B gets any of it: the next line.
 - **B gets some of it too, so the fifth plan goes on** (read once, 14:16 UTC; lab file, 64 sessions at each of the folk, `formula`, `amateur` and `learned`): **+10.4 ± 2.4** over B in their mean, 4.3 errors (chips +7.6 ± 3.4), at the folk alone +5.8 ± 4.9, at `gut` +24.6 ± 7.9. Only before the flop: +9.2 ± 2.2. It isn't tried on the real file or against a cheat, which is what stopped it on 26 December. Nothing is adopted.
 
+## 30 December 2026: the council that plans ahead, and what the fifth plan gives a cheat ($0, lab file)
+
+`docs/research/runs/council/rest/PLANNING_BUILD.md` and `rest/fifth_cheat.md`. Rules written before the first hand, each read once.
+
+- **Planning ahead goes on.** B asks the council again at its later decisions in every play-out (`ahead=12:2`). 520 sessions of 300 hands on seven free machines: **+33.1 ± 2.5 bb/100 over B** in the mean of the folk (+26.2 ± 5.8), `formula` (+47.5 ± 3.6), `amateur` (+43.4 ± 6.4) and `learned` (+15.4 ± 3.3), at `gut` +62.5 ± 13.0; in chips +34.1 ± 3.6. B itself wins +28.1 ± 1.9 there, so it doubles. About ten times the time for a move. Not tried yet: the real file, mixed tables, a cheat.
+- **The fifth plan (`plans=file`) fails the cheat at B's price, narrowly.** One of ours among four strong strangers, an evening of 300 hands: the wild cheat takes +2.5 ± 1.3 more than from B (2 allowed) and up to 5.8 (5 allowed); the perfect one +1.8 ± 0.8, the clever one -0.1 ± 0.9. Five of ours hold (+0.1 ± 0.6, -2.5 ± 1.5). With `pays=0.28` instead of 0.19 all of them hold, by count from the same rows.
+
 ## 30 December 2026: two braver councils go into an exam, one that wins most and one that is harder to cheat ($0)
 
 `docs/research/runs/council/alone/README.md` and `alone/safer/README.md`. The real file, free machines, about 3,000 evenings of 300 hands. Nothing is adopted; the exam ([plan](runs/exam/braver/PLAN.md)) started at 02:30 UTC on 18 free machines.
