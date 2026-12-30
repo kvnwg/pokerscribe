@@ -9,7 +9,7 @@
 //! ```text
 //! lone --file 'FILE?tables=DIR&map=1' --council 'salt=1&home=seat' --kind formula|amateur|learned --tables N --seed N --strikes N
 //!      [--sessions 8] [--first 0] [--deals 600] [--wait 100] [--settings fcpa6,trap6] [--books SALT] [--threads 4] [--his FILE2] [--plain FILE] [--odds FILE] --out FILE
-//!      [--strangers 'FILE;FILE;FILE;FILE'] [--names today,trim] [--more 0] [--how limps:1] [--after 5] [--every FILE] [--sample N]
+//!      [--strangers 'FILE;FILE;FILE;FILE'] [--names today,trim] [--more 0] [--how limps:1] [--after 5] [--every FILE] [--sample N] [--notes first]
 //! lone --one FILE2 [--settings fcpa6,off6] ... --out FILE
 //! ```
 //!
@@ -38,6 +38,7 @@
 //!
 //! `--sample N`: he has only N of the hands in mind that our chair may hold, drawn anew for every hand, with the council and with our file there alike. For a council that takes long to answer,
 //! such as one that plans ahead: he asks it for every hand that he has in mind. He strikes a little worse for it, so the same N goes with whatever it is held against.
+//! `--notes first`: the first council's notes go for all of them, for councils that differ in how they move and not in what they write down. The first part is played once.
 //!
 //! `--one FILE2`: a plain file on the same card groups sits there in place of the council, in every hand, and nobody has notes. It goes into the same column,
 //! after the name of the attacker (`docs/research/runs/council/two_files/PLAN.md`, line e).
@@ -160,6 +161,8 @@ fn main() {
     let ways: Vec<&str> = get("names", "").split(',').collect();
     let councils: Vec<&str> = get("council", "").split(';').collect();
     assert_eq!(ways.len(), councils.len(), "--names: one for each council");
+    type Told = Arc<Mutex<HashMap<(u64, u32), Vec<Option<Notes>>>>>;
+    let mut of_the_first: Option<(Told, Told)> = None;
     for (way, words) in ways.into_iter().zip(councils) {
         let out = get("out", "lone.csv").replace("WAY", way);
         let council = open(words);
@@ -168,8 +171,8 @@ fn main() {
         let line = |hands: u32| 19f64.ln() + rise * hands as f64;
 
         // The council's notes on everybody after each hand.
-        let told: Arc<Mutex<HashMap<(u64, u32), Vec<Option<Notes>>>>> = Arc::default();
-        let hear = |told: &Arc<Mutex<HashMap<(u64, u32), Vec<Option<Notes>>>>>| -> Listener {
+        let (told, his_told): (Told, Told) = of_the_first.clone().unwrap_or_default();
+        let hear = |told: &Told| -> Listener {
             let told = Arc::clone(told);
             Arc::new(move |session: u64, hands: u32, _: u32, notes: &HashMap<u32, Notes>| {
                 let all = (0..6).map(|about| notes.get(&about).cloned()).collect();
@@ -178,7 +181,6 @@ fn main() {
         };
         // A council on the file that the attacker takes for ours, and what it would write down in our chair.
         let his = args.get("his").map(|x| Arc::new(Named::open_on_trial(&format!("{x}&{}", words)).unwrap_or_else(|e| panic!("--his: {e}"))));
-        let his_told: Arc<Mutex<HashMap<(u64, u32), Vec<Option<Notes>>>>> = Arc::default();
         let config = SessionConfig { hands: wait, threads, first, ..SessionConfig::new(seed, sessions) };
         let faker = {
             let plain = plain.clone();
@@ -196,7 +198,12 @@ fn main() {
             heard_by = ear::with_ear(heard_by, heard("his", Arc::clone(his), Some(hear(&his_told))));
         }
         let others = |session: u64| [vec![heard_by.clone()], table(session)].concat();
-        play_sessions(&config, &[faker], &others, &|_| {}).expect("a table");
+        if of_the_first.is_none() {
+            play_sessions(&config, &[faker], &others, &|_| {}).expect("a table");
+        }
+        if get("notes", "own") == "first" {
+            of_the_first = Some((Arc::clone(&told), Arc::clone(&his_told)));
+        }
         let (told, his_told) = (told.lock().expect("no thread has died"), his_told.lock().expect("no thread has died"));
 
         let sure = |notes: &Option<Notes>| {

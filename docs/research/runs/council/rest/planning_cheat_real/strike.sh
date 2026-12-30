@@ -2,10 +2,10 @@
 # README.md here: what three cheats take in a hand from our council that plans ahead (ahead=12:2) and from the one that doesn't, on the real files. One of N free machines (4 cores), $0.
 #   COMMIT=... MACHINE=3/5 STRANGERS="small second" BRANCH=claude/my-own bash docs/research/runs/council/rest/planning_cheat_real/strike.sh      starts it detached and comes back at once. The same line goes on after any stop
 #   bash docs/research/runs/council/rest/planning_cheat_real/strike.sh look                                                                    what it is doing
-# It builds `lone`, checks the files and the card groups against their sha256, plays its share until MINUTES (65) are over, and pushes the rows UNREAD to BRANCH every 15 minutes.
+# It builds `lone`, checks the files and the card groups against their sha256, plays its share until MINUTES (60) are over, and pushes the rows UNREAD to BRANCH every 15 minutes.
 # STRANGERS: who else sits at the table, a block each in turn: "small second" or "bot" (the outside bot), four of the same strong one; or "formula amateur learned", four weak ones.
 # Machines with the same list are a group of their own: MACHINE counts within the group.
-# Made from ../fifth_cheat_real/strike.sh: the same strikes, all after 60 hands of the mask, two councils on the same deals. He has 200 of our 1,326 hands in mind (--sample), or a deal would take a minute.
+# Made from ../fifth_cheat_real/strike.sh: the same strikes, all after 60 hands of the mask, two councils on the same deals. He has 100 of our 1,326 hands in mind (--sample), or a deal would take minutes, and the first council's notes go for both.
 # The try: PRACTICE=1 with SAMPLE, FIVE, FIVE_CARDS, SMALL, SMALL_CARDS, SECOND, SECOND_CARDS, BOT, BOT_CARDS (any files), BIN, REMOTE, DEALS, EACH, BLOCKS.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -105,7 +105,7 @@ seat() { local file folder rules; IFS=@ read -r file folder rules <<< "${AT[$1]}
 for n in $STRANGERS; do case $n in formula|amateur|learned);; *) TABLE[$n]=$(seat $n);; esac; done
 # The ways of our best bot's council to the letter as in ../../alone/told_cheat/cheat.sh, with an account that always covers a hand: what a hand is worth, not how many he gets.
 B='salt=1&home=seat&pays=0.06&credit=900&agree=off&pull=1:1:0.03&rise=0.02&bluffs=off&sizes=agree'
-seeds=(1321841 1321842); [ -z "${PRACTICE:-}" ] || seeds=(1321859 1321860); EACH=${EACH:-2} DEALS=${DEALS:-40} SAMPLE=${SAMPLE:-200}
+seeds=(1321841 1321842); [ -z "${PRACTICE:-}" ] || seeds=(1321859 1321860); EACH=${EACH:-1} DEALS=${DEALS:-16} SAMPLE=${SAMPLE:-100}
 lone() { "$BIN/examples/lone" --file "$F" --deals $DEALS --threads 4 "$@" < /dev/null; }      # all else after it
 
 # One block: EACH sessions beside four of HIS, all three cheats on the same deals, each after 60 hands of his mask. l: he has our file and limps; w: the same, but he acts wild (storms:100), the plain
@@ -113,7 +113,7 @@ lone() { "$BIN/examples/lone" --file "$F" --deals $DEALS --threads 4 "$@" < /dev
 block() { # HIS FIRST
   local x=${TABLE[$1]:-} f=$OUT/x-$1-$(printf %04d $2); local -a table
   case $1 in formula|amateur|learned) table=(--kind $1 --tables 1316671);; *) table=(--strangers "$x;$x;$x;$x");; esac
-  local -a same=("${table[@]}" --seed ${seeds[0]} --strikes ${seeds[1]} --first $2 --sessions $EACH --council "$B;$B&ahead=12:2" --names trim,ahead --settings trap-all --after $LATE --sample $SAMPLE)
+  local -a same=("${table[@]}" --seed ${seeds[0]} --strikes ${seeds[1]} --first $2 --sessions $EACH --notes first --council "$B;$B&ahead=12:2" --names trim,ahead --settings trap-all --after $LATE --sample $SAMPLE)
   lone "${same[@]}" --odds "$f-l-WAY.odds" --out "$f-l-WAY.csv" &&
   lone "${same[@]}" --how storms:100 --plain "$f-l-trim.csv" --odds "$f-w-WAY.odds" --out "$f-w-WAY.csv" &&
   lone "${same[@]}" --his "$(seat second)" --odds "$f-n-WAY.odds" --out "$f-n-WAY.csv"; }
@@ -125,7 +125,7 @@ for ((r = 0; r < ${BLOCKS:-100}; r++)); do
   his=${who[(M + r) % ${#who[@]}]}; case $his in small) at=0;; second) at=1000;; bot) at=2000;; formula) at=193000;; amateur) at=194000;; learned) at=195000;; esac
   first=$((at + EACH * (r * N + M - 1))); todo=(block $his $first); f=$OUT/x-$his-$(printf %04d $first)
   [ ! -s "$f.done" ] || { have=$((have + 1)); continue; }
-  at=$(date +%s); [ $(((at - from + longest) / 60)) -lt "${MINUTES:-65}" ] || break
+  at=$(date +%s); [ $(((at - from + longest) / 60)) -lt "${MINUTES:-60}" ] || break
   for again in 1 2; do "${todo[@]}" > "$f.txt" 2>&1 && date -u +%FT%TZ > "$f.done" && break; done
   if [ -s "$f.done" ]; then have=$((have + 1)); echo "$(date -u +%FT%TZ) $(basename "$f")" >> "$W/steps.txt"; else wrong="$(basename "$f"): $(tail -c 150 "$f.txt" | tr '\n' ' ')"; say "CRASHED TWICE: $wrong"; fi
   took=$(($(date +%s) - at)); [ $took -le $longest ] || longest=$took

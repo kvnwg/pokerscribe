@@ -228,6 +228,8 @@ impl Lbr6Setup {
 
     /// The same setup with only `hands` of the hands of the opponent at `place` in mind, for one that
     /// takes long to answer. It asks that one so many times less often, and strikes a little worse.
+    /// After each of its moves the hands that have become unlikely, [`FORGOTTEN`] of the range
+    /// together, are forgotten too. With 1326 it is LBR as it is defined.
     pub fn with_sample(mut self, place: usize, hands: usize) -> Lbr6Setup {
         assert!((1..=lbr::range::NUM_COMBOS).contains(&hands), "1 to 1326 hands");
         self.sample = Some((place, hands));
@@ -264,6 +266,10 @@ impl Lbr6Setup {
     }
 }
 
+/// How much of the range of a player of whom it has only some hands in mind is forgotten after
+/// each of its moves: the lightest hands ([`Lbr6::forgetting`]).
+pub const FORGOTTEN: f64 = 0.02;
+
 /// So many different hands without a card of `mine`, each as likely as any other.
 fn drawn(hands: usize, mine: [Card; 2], seed: u64) -> Range {
     let mut free: Vec<[Card; 2]> = (0..lbr::range::NUM_COMBOS)
@@ -290,9 +296,12 @@ impl Lbr6Player {
     fn start(&mut self, view: &View<'_>) {
         let (me, n) = (view.seat(), view.num_players());
         let mut ranges = vec![Range::uniform(); n];
-        if let Some((place, hands)) = self.setup.sample {
-            let seat = (me + 1 + place) % n;
+        let sample = self.setup.sample.filter(|x| x.1 < lbr::range::NUM_COMBOS);
+        let sampled = sample.map(|(place, hands)| {
             assert!(place + 1 < n, "nobody sits at that place");
+            ((me + 1 + place) % n, hands)
+        });
+        if let Some((seat, hands)) = sampled {
             ranges[seat] = drawn(hands, view.hole(), arena::mix(view.seed(), 0x5A11));
         }
         let core = Lbr6::with_ranges(
@@ -304,6 +313,10 @@ impl Lbr6Player {
             view.seed(),
         )
         .with_rake(view.rake());
+        let core = match sampled {
+            Some((seat, _)) => core.forgetting(seat, FORGOTTEN),
+            None => core,
+        };
         self.core = Some(core);
         self.seen = 0;
     }
