@@ -26,7 +26,7 @@ Two more kinds, T and D, use it as a mere name for a group of hands: their numbe
 
 1. **Is the picture truer?** In minutes, on this container (`folds.sh`): how often G and R fold to a bet on the flop and the turn, with the word and without, on the same spots and hands, beside what the exam's kinds and the folk's practice people really do and the recorded figures (`engine/crates/gut/README.md`: 56 of 100 on the flop, 46 on the turn). And how many bits a decision G, R and all four kinds together lose against the players themselves. 400 tables of 300 hands a crowd for the folds, 40 sessions a crowd for the bits (the notes after 30, 100 and 300 hands of an evening, then 60 hands foretold; the lab's file in our chair). Tried on 4 tables (12:40 UTC), counted on others.
 2. **Does it win more?** `room`: our best bot's council B (`trim-rise-0.02`, `../alone/forms.txt`) with the word less B without it, on the same cards.
-3. **What does a cheat get from it?** Prepared after 2, played only if 2 says that the word is worth taking.
+3. **What does a cheat get from it?** Prepared now, played when 2 says that the word is worth taking, or when the manager says so.
 
 ## 2: the rules, written before its first hand
 
@@ -58,7 +58,19 @@ On seven machines (`play.sh`): the lanes 1 to 3 begin again with machines 4 and 
 | two and three weak of five | the same five kinds, among `small` or `second` | 1,321,470 to 1,321,474 | the same |
 | five strong | `small`, `second` | 1,321,475 and 1,321,476 | |
 
-The other seeds: 1,321,461 and 1,321,462 the tests; 1,321,463 the old program beside the new one; 1,321,464 the bits; 1,321,481 to 1,321,484 the cheat; 1,321,485 to 1,321,496 the same tables with the lab's files; 1,321,498 tries that nobody counts. The sealed people of the folk (1,317,861 to 1,317,880) are never played.
+The other seeds: 1,321,461 and 1,321,462 the tests; 1,321,463 the old program beside the new one; 1,321,464 the bits; 1,321,481 and 1,321,482 the cheat beside weak players, 1,321,483 and 1,321,484 among strangers (the hands in which he acts weak, then the strikes); 1,321,485 to 1,321,496 the same tables with the lab's files; 1,321,498 tries that nobody counts. The sealed people of the folk (1,317,861 to 1,317,880) are never played.
+
+## 3: the cheat (`cheat.sh`, written 30 December, 12:45 UTC, before its first hand and before anything of step 2 was read)
+
+The question is the owner's: does a cheat get more once the council has the word? It is asked for **B**, our best bot's council, and for **`trim-rise-0.04-told`**, the form of the next exam (told that it sits alone, a line that rises twice as fast). The kit follows `../alone/told_cheat/` (on `claude/mixed-pots-1`): the same cheats, tables, accounts and way to put an evening together.
+
+- **Two ways are struck on the same deals: B, and B with the word.** They serve the told form too: being told changes how often ours is open, and the steeper line changes neither a move nor, against this cheat, how long the gate is open (that page counted it).
+- **The cheats:** *perfect* (has our file, limps until the gate opens, then takes the best answer to a council whose notes he reads), *wild* (the same, but he bluffs wildly first), *clever* (his file is `second`, he takes ours for one on it). The perfect and the clever one strike after about 10 hands and once more after 60. The attacker is `trap-all`.
+- **The tables:** four of `small`, four of `second`, and in every fifth block four weak ones of `formula`, `amateur` or `learned`. 300 deals a session from each of six seats.
+- **What decides, for each cheat:** the evening (300 hands) from the told form with the word less the evening from B untold, as it is today, is at most **5 bb/100**, by the middle and by upper figure against upper figure (1.96 errors). All three have to hold. That is the owner's limit for the told form itself, so the word has to fit into it, and not beside it. If only the upper figure misses, the rows can't tell.
+- **Shown first:** what the word adds to a strike, on the same deals, among strangers and beside weak ones. For B untold among strangers it hardly counts, because he may strike in 10.5% of the hands; for a told form it counts nearly whole (97%).
+- **Read once,** when all its machines are done, by `cheat_read.py`.
+- **What this can't say:** the shares of open hands were counted without the word. The word changes what G and R say of a player, so it may open the gate sooner or later: the kit writes how many hands that takes. If it differs by more than a hand or two, the shares are counted anew. The strikes of `storms.rs` (a bluffer who goes on bluffing) aren't here.
 
 ### What may hide something
 
