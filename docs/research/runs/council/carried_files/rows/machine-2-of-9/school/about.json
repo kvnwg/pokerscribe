@@ -1,0 +1,15 @@
+{
+ "school": "schoolB",
+ "whole": 293841452,
+ "whole_sha256": "5cd67091157ca4dbfc56523cbbcdbad03e7520dbd5a96473329092c30b05f02f",
+ "until": 3,
+ "MB on the disk, cards too, by cut": {
+  "3": 102.560114,
+  "2": 34.465971,
+  "1": 21.907292
+ },
+ "packed": 63535424,
+ "sha256": "6da9cd0183df93defc2c906b5c11e35f2f5b1defcc02ee4531d47c186e6eb7b3",
+ "locked with": "edc49538106a",
+ "pieces": 2
+}

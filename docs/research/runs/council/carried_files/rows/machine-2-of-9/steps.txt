@@ -8,3 +8,4 @@
 2026-12-30T10:57:04Z machine 2/9, practice: started from f75c3d48d05f7e1d52756a0277b280f479201aa0
 2026-12-30T10:57:05Z files here: ; cards: 
 2026-12-30T10:57:08Z trains schoolB
+2026-12-30T11:37:44Z schoolB: up to the turn, 63.5 MB packed in 2 pieces
