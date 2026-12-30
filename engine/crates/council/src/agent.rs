@@ -23,7 +23,7 @@ use crate::gaps::{unstored, Untold, PLCP, QUIET};
 use crate::models::{library_with, Kind, Model, Part};
 use crate::notes::{Notes, GATE};
 use crate::people::{self, Moods, Source};
-use crate::reading::{turn, Reading};
+use crate::reading::{turn, Level, Reading};
 use crate::rule::{choose, HEDGE};
 use crate::shy::{ByKind, Shy};
 use crate::spot::SEATS;
@@ -257,6 +257,8 @@ pub struct Trial {
     /// all evening, as in every named council. Against weak players the notes grow surer by 0.1 to 0.25 a hand; a strong player who isn't one of us stays just above
     /// the usual line all evening (`docs/research/runs/council/alone/README.md`).
     pub rise: f64,
+    /// How small a chance may be in the notes, our file's beside the models' (`docs/research/runs/council/same_floor/README.md`).
+    pub level: Level,
     /// The gate as the notes had it when the hand started, as the price and the count of councils always are: no move of the hand being played opens it or shuts it. Else
     /// somebody who holds the notes just under the line can open the gate with one weak move whenever the cards are good, and is charged for those hands only
     /// (`docs/research/runs/council/alone/PICKS.md`).
@@ -324,7 +326,7 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
-    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
+    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `level=on|off[:HAND]` ([`Level`]), `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
     /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `bold=PAYS:FROM:WAY+...` ([`Bold`]),
     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
@@ -347,6 +349,7 @@ impl Trial {
                 Some(("copies", x)) => trial.copies = x.parse().ok().filter(|m| (1.0..=4.0).contains(m)).ok_or_else(wrong)?,
                 Some(("sure", x)) => trial.sure = x.parse().ok().filter(|m| (GATE..1.0).contains(m)).ok_or_else(wrong)?,
                 Some(("rise", x)) => trial.rise = x.parse().ok().filter(|m| (0.0..=0.5).contains(m)).ok_or_else(wrong)?,
+                Some(("level", x)) => trial.level = Level::of_word(x).ok_or_else(wrong)?,
                 Some(("opens", "start")) => trial.start = true,
                 Some(("opens", "any")) => trial.start = false,
                 Some(("opens", _)) => return Err(wrong()),
@@ -425,7 +428,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, bold: [None; BOLD], guests: None }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, level: Level::default(), start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, bold: [None; BOLD], guests: None }
     }
 }
 
@@ -1384,7 +1387,7 @@ impl Seated {
         if let Some(second) = &self.council.second {
             self.by_second.follow(&s, view.seat(), &*second.file);
         }
-        self.by_strangers.resize_with(self.council.strangers.len(), Reading::default);
+        self.by_strangers.resize_with(self.council.strangers.len(), || Reading::with(self.council.trial.level));
         self.by_strangers.iter_mut().zip(&self.council.strangers).for_each(|(by, file)| by.follow(&s, view.seat(), &**file));
         s
     }
@@ -1454,8 +1457,8 @@ impl Player for Seated {
     }
 
     fn begin_hand(&mut self, _view: &View<'_>) {
-        self.reading = Reading::default();
-        self.by_second = Reading::default();
+        self.reading = Reading::with(self.council.trial.level);
+        self.by_second = Reading::with(self.council.trial.level);
         self.by_strangers.clear();
         self.followed = Followed::default();
         (self.second, self.met) = (None, [false; SEATS]);
@@ -1648,7 +1651,7 @@ pub struct Named<'a> {
 }
 
 /// The words of a [`Trial`] that an agent's name may hold, and `stranger`, which names files and is read before them. The exam's kit reads this list.
-const WEIGHED: [&str; 22] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "opens", "own", "shy", "moves", "plans", "raises", "bold", "pull", "guests", "stranger"];
+const WEIGHED: [&str; 23] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "level", "opens", "own", "shy", "moves", "plans", "raises", "bold", "pull", "guests", "stranger"];
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
@@ -1667,6 +1670,8 @@ impl<'a> Named<'a> {
     /// `counts=now`, what was used counts by who can still be a council ([`Trial::now`]), and with it `own=X` from 0 to 1 ([`Trial::own`]);
     /// `copies=X` from 1 to 4, a price that grows faster with the number of councils that there may be ([`Trial::copies`]);
     /// `lent=X` from 0 to 4 with `counts=now`, a credit that shrinks with that number ([`Trial::lent`]);
+    /// `level=on`, the same floor under our own file as under a model for a move whose cards were shown, and `level=on:HAND` or `level=off:HAND`, another floor for a
+    /// whole hand on both sides than 0.001 ([`Trial::level`]);
     /// `rise=X` from 0 to 0.5, a gate that asks for more with every hand seen ([`Trial::rise`]); `opens=start`, a gate that nothing in the hand being played opens or
     /// shuts ([`Trial::start`]);
     /// `pull=BEFORE:AFTER:FLOOR`, models that are corrected towards what a player did ([`Trial::pull`]);
@@ -1811,6 +1816,9 @@ impl<'a> Named<'a> {
         }
         if named.trial.debts && named.options.pays.is_none() {
             return Err("debts= is for a council with an account: give it pays=X".into());
+        }
+        if named.trial.level != Level::default() && !named.options.notes {
+            return Err("level= is for a council with notes".into());
         }
         if named.trial.start && !(named.options.notes && named.options.gate) {
             return Err("opens=start is for a council with notes and the gate".into());

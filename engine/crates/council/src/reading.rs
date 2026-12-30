@@ -12,6 +12,39 @@ use crate::File;
 /// The least chance our own file gives to anything another player does.
 pub(crate) const LEAST_OF_FILE: f64 = 0.002;
 
+/// With the cards shown, a single move can't speak louder than this against a model.
+pub(crate) const LEAST_SHOWN: f64 = 0.02;
+/// A single hand can't speak louder than this, against a model or our file.
+pub(crate) const LEAST_HAND: f64 = 1e-3;
+
+/// How small the chance of what a player did may be in the notes (`level=`, `docs/research/runs/council/same_floor/README.md`).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Level {
+    /// Once the cards are shown, a move counts at least [`LEAST_SHOWN`] under our file too, as under a model. Off in every named council: there it is [`LEAST_OF_FILE`].
+    pub shown: bool,
+    /// The least that a whole hand counts, under a model and under our file.
+    pub hand: f64,
+}
+
+impl Default for Level {
+    fn default() -> Level {
+        Level { shown: false, hand: LEAST_HAND }
+    }
+}
+
+impl Level {
+    /// `on|off[:HAND]`.
+    pub fn of_word(word: &str) -> Option<Level> {
+        let (shown, hand) = word.split_once(':').map_or((word, Some(LEAST_HAND)), |(shown, hand)| (shown, hand.parse().ok()));
+        let shown = match shown {
+            "on" => true,
+            "off" => false,
+            _ => return None,
+        };
+        hand.filter(|x| (1e-9..=LEAST_HAND).contains(x)).map(|hand| Level { shown, hand })
+    }
+}
+
 /// Which of our moves in the hand is next (the first is 1).
 pub fn turn(s: &State, us: usize) -> u64 {
     1 + s.history().iter().filter(|m| m.seat as usize == us).count() as u64
@@ -25,6 +58,8 @@ pub(crate) struct AsFile {
     /// The same if every move without a stored answer counts as 1: the most it can be, whatever somebody
     /// put in the gap. `None` while every answer was stored.
     most: Option<Vec<f32>>,
+    /// [`AsFile::most`] where every move counts at least [`LEAST_SHOWN`]. Empty before the first move.
+    level: Vec<f32>,
     /// See [`AsFile::gap`].
     gap: f64,
 }
@@ -39,6 +74,7 @@ impl AsFile {
         let weights = &mut self.weights;
         if weights.is_empty() {
             weights.resize(HANDS, 1.0);
+            self.level.resize(HANDS, 1.0);
         }
         for (w, h) in weights.iter_mut().zip(hands) {
             if board & mask(h) != 0 {
@@ -75,6 +111,9 @@ impl AsFile {
             let x = if did == Did::Raise { 1.0 - x } else { x };
             let x = x.max(LEAST_OF_FILE) as f32;
             weights[i] *= x;
+            if !gap {
+                self.level[i] *= x.max(LEAST_SHOWN as f32);
+            }
             if let Some(most) = self.most.as_mut().filter(|_| !gap) {
                 most[i] *= x;
             }
@@ -89,6 +128,11 @@ impl AsFile {
     /// The most that [`AsFile::weight`] can be, whatever fills the gaps. The same number without any.
     pub(crate) fn most(&self, i: usize) -> Option<f32> {
         self.most.as_ref().unwrap_or(&self.weights).get(i).copied()
+    }
+
+    /// The same where every move counts at least [`LEAST_SHOWN`].
+    pub(crate) fn level(&self, i: usize) -> Option<f32> {
+        self.level.get(i).copied()
     }
 
     /// The largest part, at one of the player's moves, of the hands the player could hold for which our file has
@@ -108,9 +152,16 @@ pub struct Reading {
     pub(crate) as_file: [AsFile; SEATS],
     /// Moves of the hand already read.
     read: usize,
+    /// How small a chance may be once the hand is over.
+    pub(crate) level: Level,
 }
 
 impl Reading {
+    /// Of a new hand, for notes with these floors.
+    pub fn with(level: Level) -> Reading {
+        Reading { level, ..Reading::default() }
+    }
+
     /// What `seat` had been through before the hand, for the moves read so far.
     pub fn feel(&mut self, seat: usize, moods: &Moods) {
         self.seen[seat].iter_mut().for_each(|o| people::feel(&mut o.sight, o.street, moods));
@@ -149,7 +200,8 @@ impl Reading {
 
     /// The chance our file had of acting as this seat did: with hand `shown` if its cards were turned up, else over all hands without a card of `dead`.
     pub(crate) fn as_copy(&self, shown: Option<usize>, seat: usize, dead: u64) -> f64 {
-        shown.and_then(|i| self.as_file[seat].most(i)).map_or_else(|| self.chance_of_file(seat, dead), |x| x as f64)
+        let of = |i| if self.level.shown { self.as_file[seat].level(i) } else { self.as_file[seat].most(i) };
+        shown.and_then(of).map_or_else(|| self.chance_of_file(seat, dead), |x| x as f64)
     }
 
     /// How much of what a seat could hold met a gap in our file at one of its moves ([`crate::gaps`]).
