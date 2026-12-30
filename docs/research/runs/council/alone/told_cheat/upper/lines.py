@@ -59,7 +59,7 @@ def figure(by):
 def main(folders, played=None):
     folders = folders.split(",")
     alone, real = priced(folders), priced([played]) if played else {}
-    gain, left, shares, checks, wrong, unmatched = defaultdict(list), defaultdict(lambda: defaultdict(list)), defaultdict(lambda: defaultdict(lambda: [0, 0])), defaultdict(list), [0, 0], 0
+    gain, left, shares, checks, wrong, unmatched = defaultdict(list), defaultdict(lambda: defaultdict(list)), defaultdict(lambda: defaultdict(lambda: [0, 0])), defaultdict(lambda: defaultdict(list)), [0, 0], 0
     for f in sorted(glob.glob(os.path.join(folders[0], "m*.csv"))):
         if f.endswith(".moves.csv"):
             continue
@@ -89,7 +89,7 @@ def main(folders, played=None):
                 n[1] += sum(bool(at) for _, at in opened)
                 word = f"fits={line[0]}:{line[1]:g}"
                 if word in real.get((table, s), {}):
-                    checks[word].append((kept, real[table, s][word]))
+                    checks[word][kind].append((kept - two["B"], real[table, s][word] - two["B"]))
     kinds = [k for k in (*EXAM, "folk", "gut") if k in gain]
     exam = lambda by: figure({k: by[k] for k in EXAM if k in by})
     print("sessions: " + ", ".join(f"{k} {len(gain[k])}" for k in kinds) + f"; moves without a decision in the book: {unmatched}; the moves' sum is off the session's by {wrong[0]:.4f} at most, the old endless purse's by {wrong[1]:.4f}")
@@ -102,8 +102,10 @@ def main(folders, played=None):
         part = lambda a, b: f"{a[0] / b[0]:.0%}"
         print(f"{line[0]} + {line[1]:g} | " + ", ".join(say(figure({k: by[k]})) for k in kinds) + f" | {say(exam(by))} | {say(figure(by))} | {part(exam(by), exam(gain))}, "
               + (part(figure({'folk': by['folk']}), figure({'folk': gain['folk']})) if "folk" in kinds else "-") + f", {part(figure(by), figure(gain))} | " + ", ".join(f"{k} {n[k][0] / max(n[k][1], 1):.0%}" for k in kinds) + f" | it costs {say(figure(lost))}, the exam's three {say(exam(lost))}" + (f", folk {say(figure({'folk': lost['folk']}))}" if "folk" in kinds else ""))
-    for word, x in checks.items():
-        print(f"played, {word}, {len(x)} sessions: read off {mean(a for a, _ in x):+.3f}, played {mean(b for _, b in x):+.3f}, the widest gap in a session {max(abs(a - b) for a, b in x):.3f}")
+    for word, by in checks.items():
+        for name, part in [(k, {k: x}) for k, x in by.items()] + [("together", by)]:
+            a, b, c = (say(figure({k: [f(y) for y in x] for k, x in part.items()})) for f in (lambda y: y[0], lambda y: y[1], lambda y: y[0] - y[1]))
+            print(f"played, {word}, {name}, {sum(map(len, part.values()))} sessions, over B: read off {a}, played {b}, the difference {c}")
 
 
 if __name__ == "__main__":

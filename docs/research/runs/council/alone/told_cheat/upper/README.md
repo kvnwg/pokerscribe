@@ -79,11 +79,11 @@ All 16 tables were whole at 16:45 UTC: 192 sessions, 48 a kind. bb/100 over B un
 | 6 + 0.1, to look at | +13.1 ± 1.8 | +4.2 ± 3.4 | +10.8 ± 1.6 | 92%, 28% | 93%, 78%, 82%, 49% |
 
 - **At the exam's three kinds even the tightest line costs nothing that can be seen:** 10 + 0.1 costs 0.1 ± 0.6 there, 10 + 0.3 nothing at all.
-- **All of the price is paid at `folk`, the tables made of single real people:** 10.0 ± 3.9 at 10 + 0.1, 7.3 ± 3.5 at 0.15, 6.3 ± 3.4 at 0.2, 5.0 ± 2.9 at 0.3. The hands shut there are the dear ones: 10 + 0.3 shuts 17% of the open hands and loses a third of the gain. The people whom our kinds explain worst are the ones who give most.
+- **All of the price is paid at `folk`, the tables made of single real people:** 10.0 ± 3.9 at 10 + 0.1, 7.3 ± 3.5 at 0.15, 6.3 ± 3.4 at 0.2, 5.0 ± 2.9 at 0.3. 10 + 0.3 shuts 17% of the open hands and loses a third of the gain, so the people whom our kinds explain worst may be the ones who give most; the error is too wide to say so.
 - **By the rule** every line passes the first bar (85%), none the second (70% at `folk`). So it is the loosest that the attackers leave standing, 10 + 0.3 first. It misses the second bar by 4 points, far less than the error of these shares, so the rule's fallback decides here and not a clear difference.
 - Every line keeps the form well over B in all four kinds together.
 - Not covered: `gut` wasn't played here (by the table further up 10 + 0.3 shuts it out in a third of its hands); the fifth plan (`plans=file`) was off; and the paths' noise of the check above comes on top of these errors when a line is held against B.
-- 10 + 0.3 is being really played at the same 16 tables since 16:46 UTC, `folk` first.
+- **10 + 0.3 really played, `folk` (48 sessions, 16:52 UTC): +10.5 ± 3.6 over B untold, 71% of the gain without a line; the reading had said +9.8 ± 3.7.** The two are 0.7 ± 1.3 apart. So it stands right on the second bar, and by either figure it is the line that sits: the next tighter one is read at 57%. The other three kinds are being played.
 
 ## The rule, before any hand of it was counted
 
