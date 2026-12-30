@@ -139,7 +139,7 @@
   },
   "owner-on-the-braver-exam": {
    "what": "The owner says yes to the braver bot's exam (at most $4.50 on a rented machine) and to how safe is safe enough",
-   "happened": null
+   "happened": "2026-12-30"
   },
   "the-braver-exam-read": {
    "what": "The exam with both candidates is read (docs/research/runs/exam/braver/)",
@@ -337,13 +337,22 @@
    "name": "adopt-the-braver-bot",
    "worth": "big",
    "what": "Our best bot with the careful one of the two new councils (B)",
-   "figure": "both councils passed the exam on 30 December: +31.68 ± 0.94 (A) and +21.73 ± 0.78 (B) at weak tables, level among strong files. By the rule written before the three last checks B, the careful one, is recommended: a clever stranger takes 0.0 bb/100 from it (today's bot 6.3, A 21.1), people whom nobody had met pay it 10.1 ± 2.1 more, and a wild bluffer takes nothing from it (today's bot 4.8, A 20.5). A fails two of the three lines. The owner was asked on 30 December, 07:50 UTC. Found since (30 December, 10:21 UTC): where only two of five are weak and nobody tells it that it sits alone, B wins 1.50 ± 0.65 less than today's bot; with three weak ones -0.4 ± 1.0. The next version mends that.",
+   "figure": "both councils passed the exam on 30 December: +31.68 ± 0.94 (A) and +21.73 ± 0.78 (B) at weak tables, level among strong files. By the rule written before the three last checks B, the careful one, is recommended: a clever stranger takes 0.0 bb/100 from it (today's bot 6.3, A 21.1), people whom nobody had met pay it 10.1 ± 2.1 more, and a wild bluffer takes nothing from it (today's bot 4.8, A 20.5). A fails two of the three lines. The owner's yes: \"Switch to careful\", 30 December, 10:54 UTC (runs/exam/braver/FROZEN_BRAVER.md). His Mac gets it the next time it is on. Found since (30 December, 10:21 UTC): where only two of five are weak and nobody tells it that it sits alone, B wins 1.50 ± 0.65 less than today's bot; with three weak ones -0.4 ± 1.0. The next version mends that.",
    "where": "docs/research/runs/exam/braver/PICK.md",
-   "state": "waiting",
-   "waits_for": [
-    "owner-on-the-braver-exam"
-   ],
-   "look_again": "2026-12-30"
+   "state": "done",
+   "waits_for": [],
+   "look_again": null
+  },
+  {
+   "name": "best-of-both",
+   "worth": "middle",
+   "what": "B's council with A's two habits (extra bluffs, bet sizes that not all kinds of model agree on), but only with money that a player has already given away at showdowns (the owner's question, 30 December)",
+   "figure": "A wins 10 bb/100 more than B from the three weak kinds, 4 less from copies of real people, and loses 21 to the clever stranger and the wild bluffer. Asked: 3 more than B and 2.5 errors, no attacker more than 2 above B. On paper first.",
+   "where": "docs/research/runs/council/alone/forms.txt",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/fresh-eyes-1 since 30 December, 10:53 UTC",
+   "look_again": "2026-12-31"
   },
   {
    "name": "full-search",
