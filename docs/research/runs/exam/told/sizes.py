@@ -60,8 +60,9 @@ def main():
     for k in cfg["weak"]:
         print(f"| beside {k} | {hands(lambda p: p.get('of') == k):,} | {cfg['noise']['mixed ' + k]:.2f} bb | {X.over(cfg, zero, kinds=[k], tests=(1,)).se:.2f} | {X.over(cfg, zero, kinds=[k]).se:.2f} |")
     print(f"| five strong strangers, all three | {hands(lambda p: p['kind'] == 'strong'):,} | {cfg['noise']['strong']:.2f} bb | {X.strong(cfg, zero, tests=(1,)).se:.2f} | {X.strong(cfg, zero).se:.2f} |")
+    of = "less today's best" if X.typed(cfg, X.words_of(cfg)) else "told less untold"
     for k in cfg["weak"]:
-        print(f"| five of {k}, {'less today\'s best' if X.typed(cfg, X.words_of(cfg)) else 'told less untold'} | {hands(lambda p: p['kind'] == 'weak' and p['table'] == k):,} | {off(cfg, parts[k + '-1']):.2f} bb | {se[k + '-1']:.2f} | {K.average([zero[k + '-1'], zero[k + '-2']]).se:.2f} |")
+        print(f"| five of {k}, {of} | {hands(lambda p: p['kind'] == 'weak' and p['table'] == k):,} | {off(cfg, parts[k + '-1']):.2f} bb | {se[k + '-1']:.2f} | {K.average([zero[k + '-1'], zero[k + '-2']]).se:.2f} |")
     h = {}
     for n, p in parts.items():
         if "if" in p:
