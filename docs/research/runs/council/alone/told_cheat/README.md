@@ -6,6 +6,9 @@ The form that goes on to the exam is `trim-third-rise-0.02-told`: the careful fo
 The word gives up a shield. Untold, the council suspects copies of itself among strong players and saves its money there. Told, it doesn't, so somebody who fakes weakness gets nearly every hand.
 The question of [`PICK.md`](../../../exam/braver/PICK.md), then, once more: does an evening of 300 hands bring a cheat **at most 5 bb/100 more than from today's best council**, untold, as it is?
 
+**One change, 30 December, 11:13 UTC, before any row was pushed or read:** at 10:54 UTC the owner made the careful form B (`trim-rise-0.02`) our best bot (`../../../exam/braver/FROZEN_BRAVER.md`, pull request 467). So "today's best council" in the rule is now **B untold**, no longer the council before it. The limit stays 5. That is the stricter comparison: untold, B gives a cheat next to nothing among strangers.
+The figures against the council before it stand beside, deciding nothing. The kit and its hands don't change: B untold plays the strikes of the arm `trim`, with a smaller share of the hands. The tables on paper below keep the old comparison, with the new one under each.
+
 ## On paper: beside weak players
 
 There the council counts one of its kind with or without the word, and its account covers a whole evening of strikes (57 of 60 blinds). So the told form takes what B takes, and the files of [`SITS_ALONE.md`](../SITS_ALONE.md), part 4, [`REAL_FILES_RESULTS.md`](../../bold/real_cheat/REAL_FILES_RESULTS.md) and [`storms/`](../storms/README.md) hold for it.
@@ -17,7 +20,7 @@ bb/100 an evening, in brackets the upper figure:
 | The clever one with a file of his own (`second`) | 6.3 (10.1) | 0.0 (3.6) | -6.3 (-6.5) |
 | The wild bluffer, his mask paid for | 4.8 (7.2) | -2.9 (0.6) | -7.6 (-6.6) |
 
-All three hold there.
+All three hold there. Against B untold there is no difference at all: the same bot, the same notes, the same account.
 
 ## On paper: among four strong strangers
 
@@ -27,7 +30,9 @@ All three hold there.
 | B, untold | 0.4 (1.1) |
 | B, told, without the third answer: 98.1% | 3.6 (10.3) |
 
-By the middle the word costs 2.3, inside the limit. Upper against upper it is 5.2, a hair outside: 40 sessions were too few to say. The clever and the wild cheat have never struck there, and nobody has struck the third answer. That is what the machines play.
+These four are with **the mask for nothing**: the notes count as open to him from the first hand. The rule below lets him pay for his mask.
+
+By the middle the word costs 2.3 more than the council before gave, and 3.2 more than B untold: inside the limit. Upper against upper it is 5.2 and 9.2: outside, but 40 sessions were too few to say. The clever and the wild cheat have never struck there, and nobody has struck the third answer. That is what the machines play.
 
 ## What the third answer does by itself (from the code)
 
@@ -50,14 +55,15 @@ Seeds: 1,320,587 (the hands in which he acts weak) and 1,320,588 (the strikes); 
 ## The rule
 
 1. A strike's worth, g: what he wins a hand from the council less what he wins from our plain file, on the same deals, a figure a session. Every table counts the same.
-2. An evening: he hides for h hands and strikes in the other 300 - h. While he hides he gives up what the best attacker wins from the plain file there. Today's council lets him strike in 71.9% of the hands (its account, from the strikes among real strangers); the told one is taken to let him strike in all of them. Below 0 he stays at home: 0.
-3. **For each of the three cheats: the told form's evening less today's is at most 5 bb/100, by the middle and upper figure against upper figure (1.96 errors).** All three must hold.
+2. An evening: he hides for h hands and strikes in the other 300 - h. While he hides he gives up what the best attacker wins from the plain file there. B untold lets him strike in 10.5% of the hands and the council before it in 71.9%: their accounts, with the strikes among real strangers and the counts of the lab's evenings ([`reading.txt`](../among_strangers/real/reading.txt), the lines "evening" of `trim-rise-0.02` and `today`; for the clever and the wild cheat the same shares are taken). The told form is taken to let him strike in all of them. Below 0 he stays at home: 0.
+3. **For each of the three cheats: the told form's evening less that of B untold is at most 5 bb/100, by the middle and upper figure against upper figure (1.96 errors).** All three must hold.
 4. If only the upper figure misses, the answer is "the rows can't tell", and more sessions are asked for, not a yes.
-5. Beside it, deciding nothing: the same with the mask for nothing, told B without the third answer, `mask`, by table, and how soon the gate opens.
-6. It is read once, when all machines are done.
+5. **What stands first in the answer is the told form's evening itself**, middle and upper figure, for each cheat: the owner decides by that. Beside it, with the mask for nothing: that is the ceiling, if his strikes themselves pass for weak play.
+6. Beside it, deciding nothing: the same less the council before B, told B without the third answer, `mask`, by table, and how soon the gate opens.
+7. It is read once, when all machines are done.
 
-**How many sessions:** a strike's error is about 0.22 a hand for one session (40 sessions gave 0.035), so 75 sessions a cheat over the three tables give about 0.025, 2.5 bb/100 an evening; for today's council about 1.4.
-A form that truly brings him nothing more passes about eight times in ten, one that brings 5 more about one time in five. At the 2.3 more that paper gives, it is about six in ten; then the likely answer is "can't tell", and further sessions settle it.
+**How many sessions:** a strike's error is about 0.22 a hand for one session (40 sessions gave 0.035), so 75 sessions a cheat over the three tables give about 0.025, 2.5 bb/100 an evening, and 110 sessions 2.1.
+B untold gives him about nothing, so the told form passes only if its own upper figure is at most about 5. With 110 sessions a form that truly gives 0 passes about two times in three, one that gives 3 about one time in six, one that gives 5 hardly ever. So "the rows can't tell" is a likely answer, and further sessions settle it.
 
 ## The start line
 
