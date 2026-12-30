@@ -4,7 +4,7 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left.
 
-**Status (30 December, 04:13 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. The first one tried, a word less in the thinking (`free`), costs nothing and takes nothing off the price among strangers; it wins 1.5 at the weak tables. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.**
+**Status (30 December, 04:30 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. The first one tried, a word less in the thinking (`free`), costs nothing and takes nothing off the price among strangers; it wins 1.5 at the weak tables. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.**
 
 ## How big is the hole? (steps 2 and 3)
 
@@ -18,6 +18,8 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 | **200 blinds** | five strangers | **+5.72 ± 0.91** | +2.56 ± 0.80 | +3.16 ± 0.94 |
 | | the weak tables | **-4.85 ± 0.95** | -3.24 ± 0.85 | -1.61 ± 0.96 |
 | | `formula` / `amateur` / `learned` | -4.37 ± 1.40 / +0.23 ± 1.79 / -10.40 ± 1.71 | | |
+
+**The check, everybody at 100 blinds** (complete at 04:28 UTC, read once): two trainings of the same recipe, `o100` and `o100b`, differ by 0.10 ± 0.47 among strangers and by 0.43 ± 0.51 at the weak tables (`formula` 0.65 ± 0.80, `amateur` 0.49 ± 0.97 the other way, `learned` 1.14 ± 0.87). **So the luck of a training is no larger than about 1, and every price in bold above is clear by bar 1.** The largest luck that still fits (two errors up: 1.0 among strangers, 1.5 at the weak tables), taken twice, stays under each of them too.
 
 "Before the flop": what the 100-file wins when it asks the file that practised there and plays on by itself (`pre`). At 50 blinds two thirds of the hole are after the flop, where the thinking can help, at 200 a little over half.
 
@@ -35,7 +37,7 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 | 200 blinds | | being counted | | | |
 
 - **The stop rule doesn't hold:** it asks for a price plus two errors under 1. Among strangers it is 5.26, at the weak tables 2.34.
-- **Among strangers the hole stays,** 4.3 errors from nothing. The thinking takes back 1.2 of the 4.8, less than I expected. Whether it also stands above twice the luck of training, the check at 100 blinds must say.
+- **Among strangers the hole stays,** 4.3 errors from nothing. The thinking takes back 1.2 of the 4.8, less than I expected. It also stands above twice the luck of training that the check shows (0.10), and above twice the largest luck that still fits the check (1.04): 3.58 against 2.1.
 - **At the weak tables most of it closes.** What is left (0.96) can't be told from nothing, nor from 2.
 
 ## The mends (step 5), written at 01:10 UTC on 30 December, before any counted hand of theirs
