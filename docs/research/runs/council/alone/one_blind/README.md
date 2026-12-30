@@ -107,3 +107,5 @@ bash docs/research/runs/council/alone/one_blind/play.sh look
 ```
 ONLY=outside COMMIT=<the same> MACHINE=1/1 BRANCH=<its own branch> bash docs/research/runs/council/alone/one_blind/play.sh
 ```
+
+Tried on 30 December on lab files (seeds from 1,321,281): a whole round, a stop in the middle and the same line again, and `ONLY=outside`. What I couldn't try here are the real files: this machine has none of them.
