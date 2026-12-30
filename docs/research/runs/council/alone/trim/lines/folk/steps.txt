@@ -17,3 +17,5 @@
 02:08:13 folk round 33
 02:12:12 folk round 32
 02:16:50 folk round 31
+02:21:11 folk round 30
+02:21:11 folk ended
