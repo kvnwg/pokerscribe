@@ -121,6 +121,8 @@ Against weak players the notes climb by 0.1 to 0.25 with every hand. Against a s
 
 **What if the one taken loses too much?** Added at 01:27 UTC, with a third of the weak rows seen (0.04 keeps 88 ± 5 of 100 parts, 0.06 keeps 74 ± 5) and before any strong row with 0.04 or 0.06 was looked at. Then the next steeper one is held against the same strong bar, and the first that holds it goes to the exam, if it still leads today's council by at least 10 in the mean of the three kinds and by at least 2 at `amateur`. If none holds it, `lent` doesn't go. The exam plays on fresh cards, so choosing here can't make a bad form pass there.
 
+**When it is read,** written at 01:57 UTC, when the exam's kit was ready earlier than planned: once, at the moment when the last strike on `trim` is in (`safer/README.md`), at the latest at 02:20 UTC. Until then the strong rows are only counted: 608 sessions of `small` and 496 of `second` hold today's council and all three rises.
+
 A gate that asks for more can't help a cheat: he has to act weak for longer to stay in.
 
 ## How it could be broken, and two mends that are being tried
