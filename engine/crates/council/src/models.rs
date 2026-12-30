@@ -6,7 +6,7 @@ use std::sync::{Arc, OnceLock};
 use nlhe::{Action, Card, State, Street};
 
 use crate::amateur::{Amateur, Holds};
-use crate::cards::{self, made, mask, seen_by_amateur, strength, OnBoard, Starts, HANDS, NO_DRAW, STARTS};
+use crate::cards::{self, draw_of, made, mask, seen_by_amateur, OnBoard, Starts, HANDS, NO_DRAW, STARTS};
 use crate::dice::{mix, Dice};
 use crate::doubles::{self, Doubles, Holding};
 use crate::fitted::{self, places, ByHand, Fit, Range};
@@ -171,6 +171,24 @@ fn sizes(file: usize) -> &'static crate::doubles::Sizes {
     &types(if file < files().types.len() { 0 } else { file }).sizes
 }
 
+impl Model {
+    /// The same player, who sees draws as people do, if it is one of those that were written by hand ([`crate::agent::Trial::real_draws`]). The learned ones, the
+    /// doubles and single people were learned with their own labels and stay as they are.
+    pub fn with_real_draws(self) -> Model {
+        match self {
+            Model::Invented(mut m) => {
+                m.real_draws = true;
+                Model::Invented(m)
+            }
+            Model::Amateur(mut m) => {
+                m.real_draws = true;
+                Model::Amateur(m)
+            }
+            other => other,
+        }
+    }
+}
+
 /// Every model of the kinds asked for, kind by kind. `wrong`: the folder of kind W, which has to be a good one if it is asked for
 /// ([`wrong::open`]).
 pub fn library(kinds: &[Kind], seed: u64, wrong: Option<&Path>) -> Vec<Vec<Model>> {
@@ -297,8 +315,9 @@ impl Model {
         let b = boards.on(o.street);
         match self {
             Model::Invented(m) => {
-                let rows = m.after(&o.facts, o.did, &b.rows);
-                weights.iter_mut().zip(&b.row).for_each(|(w, &r)| *w *= rows[r as usize]);
+                let (_, row, rows) = b.draws(m.real_draws);
+                let rows = m.after(&o.facts, o.did, rows);
+                weights.iter_mut().zip(row).for_each(|(w, &r)| *w *= rows[r as usize]);
             }
             Model::Amateur(m) => {
                 // By what it sees and whether there is a draw.
@@ -306,7 +325,7 @@ impl Model {
                     let holds = Holds { place: 0.0, made: (row / 2) as u8, draw: row % 2 == 1 };
                     m.chances(&o.facts, &holds, o.street == 3)[o.did as usize]
                 });
-                for ((w, &made), &draw) in weights.iter_mut().zip(&b.amateur).zip(&b.draw) {
+                for ((w, &made), &draw) in weights.iter_mut().zip(&b.amateur).zip(b.draws(m.real_draws).0) {
                     *w *= rows[made as usize * 2 + (draw != NO_DRAW) as usize];
                 }
             }
@@ -359,12 +378,12 @@ impl Model {
 }
 
 /// What hand `i` is to an amateur.
-fn holds(boards: &Boards, street: usize, i: usize) -> Holds {
+fn holds(m: &Amateur, boards: &Boards, street: usize, i: usize) -> Holds {
     if street == 0 {
         return Holds { place: Starts::get().looks[i], ..Holds::default() };
     }
     let b = boards.on(street);
-    Holds { place: 0.0, made: b.amateur[i], draw: b.draw[i] != NO_DRAW }
+    Holds { place: 0.0, made: b.amateur[i], draw: b.draws(m.real_draws).0[i] != NO_DRAW }
 }
 
 impl Model {
@@ -373,10 +392,10 @@ impl Model {
         let on = (o.street > 0).then(|| boards.on(o.street));
         match self {
             Model::Invented(m) => {
-                let x = on.map_or(Starts::get().place[i], |b| m.worth(b.place[i] as f64, b.draw[i]));
+                let x = on.map_or(Starts::get().place[i], |b| m.worth(b.place[i] as f64, b.draws(m.real_draws).0[i]));
                 m.chances(&o.facts, x)[o.did as usize].max(LEAST)
             }
-            Model::Amateur(m) => m.chances(&o.facts, &holds(boards, o.street, i), o.street == 3)[o.did as usize],
+            Model::Amateur(m) => m.chances(&o.facts, &holds(m, boards, o.street, i), o.street == 3)[o.did as usize],
             Model::Learned(file, t) => {
                 let column = on.map_or(Starts::get().start[i], |b| b.kind[i]);
                 types(*file).types[*t].chance(o, column)
@@ -461,8 +480,8 @@ impl Model {
             Model::Invented(_) if before => What::Worth(starts.place[starts.at(hand)]),
             Model::Invented(m) => What::Worth(worth(m, hand, board, dice)),
             Model::Amateur(_) if before => What::Amateur(Holds { place: starts.looks[starts.at(hand)], ..Holds::default() }),
-            Model::Amateur(_) => {
-                let draw = board.len() < 5 && strength(hand, board).1 != NO_DRAW;
+            Model::Amateur(m) => {
+                let draw = board.len() < 5 && draw_of(m.real_draws, hand, board) != NO_DRAW;
                 What::Amateur(Holds { place: 0.0, made: seen_by_amateur(hand, board), draw })
             }
             Model::Learned(..) => What::Column(learned::column(hand, board)),
@@ -571,7 +590,7 @@ impl Model {
 
 /// What a hand is worth to an invented player: its place among a few random hands, or its draw.
 fn worth(m: &Invented, hand: [Card; 2], board: &[Card], dice: &mut Dice) -> f64 {
-    let draw = strength(hand, board).1;
+    let draw = draw_of(m.real_draws, hand, board);
     m.worth(beaten(hand, board, dice), draw)
 }
 

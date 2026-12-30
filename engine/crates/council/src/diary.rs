@@ -63,13 +63,13 @@ pub fn at_once(s: &State, us: usize) -> i32 {
 }
 
 /// `moves` with `hand` at `s`, as [`crate::fixed::judge_by`] reckons them on the average of the kinds in `order`: with its own `seed` and `times` 1 on the
-/// very deals on which it chose. `own` is our file if it is one of the plans ([`crate::fixed::Weighing::by_file`]). `None` if a kind has too few deals that leave us our cards.
+/// very deals on which it chose. `own` is our file if it is one of the plans ([`crate::fixed::Weighing::by_file`]), `real` is [`crate::fixed::Weighing::real_draws`]. `None` if a kind has too few deals that leave us our cards.
 #[allow(clippy::too_many_arguments)]
-pub fn reckon(s: &State, others: &Others<'_>, order: &[usize], hand: [Card; 2], moves: [Action; 2], own: Option<&dyn crate::File>, followed: &mut Followed, seed: u64, times: f64) -> Option<Reckoned> {
+pub fn reckon(s: &State, others: &Others<'_>, order: &[usize], hand: [Card; 2], moves: [Action; 2], (own, real): (Option<&dyn crate::File>, bool), followed: &mut Followed, seed: u64, times: f64) -> Option<Reckoned> {
     let us = s.current_player().expect("our turn");
     let looks = LOOKS.map(|n| (n as f64 * times).round() as usize);
     let (hands, masks) = ([hand], [mask(&hand)]);
-    let (mut ours, mut probs, clock) = (Ours::new(&hands), lbr::ActionProbs::new(), Clock::default());
+    let (mut ours, mut probs, clock) = (Ours::new(&hands, real), lbr::ActionProbs::new(), Clock::default());
     let folded = crate::playout::lost(s, us) as i32;
     let pot = at_once(s, us);
     let mut all = Reckoned::default();
