@@ -13897,6 +13897,20 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 
 `runs/council/alone/among_strangers/README.md`. Lab files, 16 sessions of strikes and 40 evenings a stranger. A cheat's best evening on paper, bb/100, first at the lab table as it is, then with the real file's gap between the attackers: today's +0.8 and +6.1, A +0.7 and +2.0, B +0.3 and +1.2. If ours is told that it sits alone: today's +2.2 and +8.2, A +14.7 and +18.5, B +6.6 and +11.3. An open hand of A or B costs more than today's (A +0.139 ± 0.027, B +0.056 ± 0.018 a hand to `trap6`), but untold they are open in 7% of the hands and today's in 45%. By the rule as written neither form is shown to be no worse than today's (upper bounds a hair higher), and the lab table differs from the real one in who the best attacker is. Adopts nothing.
 
+## 30 December 2026: a clever stranger without our file against our real bot ($0)
+
+`runs/council/bold/real_cheat/REAL_FILES_RESULTS.md`. Thirteen free machines, read once at 08:24 UTC by a plan written before the first hand. He knows how our council works and holds a strong file of his own (`second`), not ours. An evening of 300 hands with one of ours alone among four weak players, best plan on paper, bb/100: today's council gives him 6.3 (up to 10.1), **B nothing (0.0, up to 3.6), A 21.1 (up to 28.5)**. On the same cards a strike of his takes 0.081 ± 0.027 blinds a hand less from B than from today's and 0.148 ± 0.037 more from A. From five of ours, few sessions: today's 24.6 (up to 48.3), B 3.9 (up to 25.6), A 6.1 (up to 27.8). Not having our file doesn't hold him back at the council: from A he takes as much of it as the perfect cheat does (+0.034 ± 0.030 a hand more).
+
+By the rule written before any row was opened (`runs/exam/braver/PICK.md`, line 1: at most 5 bb/100 more than from today's bot) **A is out.** Adopts nothing.
+
+## 30 December 2026: the sealed people, opened once ($0)
+
+`runs/council/sealed/README.md`. 1,000 tables of five people of the folk's sealed seed 1,317,861, whom nobody had met, 300 hands each, the same seat on the same cards for four bots without the thinking. Read once at 08:30 UTC by a program written on 25 December. Today's council wins +37.7 ± 2.1 bb/100 from them, **B +47.8 ± 2.3 (+10.1 ± 2.1 more, 4.8 errors; it passes)**, A +44.0 ± 2.3 (+6.3 ± 2.2 more), the file alone +23.5 ± 2.0.
+
+- **Copies of real people pay the new councils about half of what the exam's weak tables pay** (there +21.7 for B and +31.7 for A). The sentence for people is "about 10 more".
+- A isn't ahead of B here (B less A +3.8 ± 2.1).
+- The seed 1,317,861 is open from now on; 1,317,862 to 1,317,880 stay closed.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
