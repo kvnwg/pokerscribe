@@ -35,10 +35,12 @@ def main():
     folder, tables = sys.argv[1], sys.argv[2:]; all_ = {t: read(folder, t) for t in tables}
     named = {(t if t in ("second", "out") else f"{t} {k}"): v for t, kinds in all_.items() for k, v in kinds.items()}; groups = list(named.values())
     print(", ".join(f"{k}: {len(v)} sessions" for k, v in named.items()))
-    for arm in SHOWN:
+    there = [arm for arm in SHOWN if all(arm in s for g in groups for s in g.values())]   # A and A3 are played after the others
+    for arm in there:
         share = mean(mean(s[arm]["open"] / s[arm]["hands"] for s in g.values()) for g in groups); d = difference(groups, arm)
         print(f"{arm:8} over the plain file {show(d)} (lower 97.5% {d[0] - 1.96 * d[1]:+.2f}), chips {show(difference(groups, arm, None, 'played'))}, open {100 * share:.2f}%, by group " + ", ".join(f"{k} {show(difference([v], arm))}" for k, v in named.items()))
     for one, two in (("B3 told", "B told"), ("B3 told", "B3"), ("B told", "B"), ("B3", "B"), ("B3 told", "today"), ("B told", "today"), ("B3", "today"), ("B", "today"), ("A3 told", "A told"), ("A3 told", "today"), ("A told", "today")):
+        if one not in there or two not in there: continue
         print(f"{one:8} less {two:8} {show(difference(groups, one, two))}, chips {show(difference(groups, one, two, 'played'))}, hands 1-30, 31-100, 101 on: " + ", ".join(show(difference(groups, one, two, f"priced_{k}")) for k in (1, 2, 3))
               + "; " + ", ".join(f"{k} {show(difference([v], one, two))}" for k, v in named.items()))
 
