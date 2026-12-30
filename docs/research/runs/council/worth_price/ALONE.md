@@ -4,7 +4,7 @@
 
 **The answer:** leave out the extra bluffs, keep the extra calls, and bet another size than the file only where all four models agree (`agree=off&bluffs=off&sizes=agree`, `trim`). On the lab file it keeps 79% of what `agreed` wins from weak players. A cheat who knows the form and strikes it takes 6.2 ± 3.8 or 7.1 ± 2.8 bb/100 from one of ours, in place of 18.8 ± 3.8 or 17.4 ± 3.1.
 
-**Taken back:** the first edge (23:59 UTC on the 29th) was wrong about the calls; "the lab file wasn't wrong", said after that, isn't shown; and for forms without calls the paper's takes are too low. All three stand below.
+**Taken back:** the first edge (23:59 UTC on the 29th) was wrong about the calls; "the lab file wasn't wrong", said after that, wasn't shown then (it is since 03:20 UTC); and for forms without calls the paper's takes are too low. All three stand below.
 
 **The question** (the manager, 29 December, 23:40 UTC): with `pays=0.19&credit=60&copies=2&counts=now` one of ours alone has money nearly all evening. So it gets a move's whole gain, and a perfect cheat gets that move's whole strike. Which moves should go?
 
@@ -54,6 +54,18 @@ The first sum was wrong, whatever the real file says: it paid a form for moves i
 **Taken back at 01:44 UTC: "the lab file wasn't wrong".** The last two columns aren't the same tables. Mine are seven (our four kinds of model, and `formula`, `amateur`, `learned`), the real run's are five (`formula`, `amateur`, `learned`, `gut`, `folk`). On the three that both have, "neither" costs on the lab file -6.6 ± 0.9 on the new paper, -3.8 ± 0.7 on the old one and **-5.3 ± 2.1 really played**. So the likeness of -11.4 and -12.7 proves nothing, and the played hands can't even tell the old paper from the new one. The lab file is being played on the real run's own cards, kinds and forms.
 
 **How that will be read, written at 02:00 UTC before any of its sums was looked at:** once, when the run stops (about 03:20 UTC), whole rounds of all five kinds only. The figure is "neither calls nor bluffs" less `agreed`, both with `lent=1&pull=1:1:0.03`, priced, in the mean of the five kinds; the real file has -12.7 ± 1.5. The lab file is a fair stand-in about the calls if the two are within two errors of each other, and isn't if they are further apart. If the error of the difference is above 3, it stays open.
+
+**Read once at 03:20 UTC, 48 sessions a kind: the lab file is a fair stand-in about the calls.** Its figure is -11.5 ± 2.2, the real file's -12.7 ± 1.5, so they are 1.2 ± 2.7 apart. bb/100, priced (`results/lab-on-real-cards.txt`):
+
+| The mean of the five kinds, less `agreed` | The lab file | The real file |
+| --- | ---: | ---: |
+| Neither calls nor bluffs | -11.5 ± 2.2 | -12.7 ± 1.5 |
+| No extra bluffs | -1.6 ± 2.0 | -1.2 ± 1.2 |
+| `trim` (no extra bluffs, sizes if all agree) | -5.4 ± 2.5 | |
+
+- **So what I took back at 01:45 UTC holds after all, but only now with a reason:** the first sum was wrong, the lab file wasn't.
+- By kind, neither calls nor bluffs: `formula` -18.8 ± 4.8, `amateur` -6.4 ± 4.3, `learned` -15.9 ± 3.4, `gut` -4.2 ± 7.6, `folk` -12.0 ± 3.3.
+- `trim` keeps 90% of what `agreed` wins over the plain file at these five kinds (+48.1 ± 3.0 of +53.4 ± 3.0). The paper said 79% at its seven tables, where `G` weighs heavily. It costs most at `learned` (-22.7 ± 4.2).
 
 **The new sum beside really played hands** (lab file, `formula`, `amateur`, `learned`, the same 120 sessions, `pays=0.19&credit=60&copies=2&counts=now`; `results/alone-played.txt`):
 
