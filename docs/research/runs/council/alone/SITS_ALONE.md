@@ -1,6 +1,6 @@
 # Told that it sits alone: what the council wins when it knows that nobody else at the table is one of ours
 
-**Status, 30 December 2026, 06:11 UTC: no told form holds at the strong tables, not with a steeper rise either, so the real file isn't started by this page's rule.** Told that it sits alone, A loses about 1.5 ± 0.5 bb/100 more there than untold, over both sets of cards. B loses 0.6 ± 0.5 more, and with a rise of 0.03 or 0.04 nothing that shows; but none of them is shown to stay above the exam's line of -0.75, because 240 sessions leave an error of 0.5 to 0.8. With two weak of five the word is worth about 10 bb/100 to both forms (part 1). Playing now: what B still wins at the mixed tables with the steeper rises (2c). **A question for the manager stands under part 5:** the real file's strong tables could answer in an hour what the lab can't. Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
+**Status, 30 December 2026, 06:11 UTC: no told form holds at the strong tables, not with a steeper rise either, so the real file isn't started by this page's rule.** Told that it sits alone, A loses about 1.5 ± 0.5 bb/100 more there than untold, over both sets of cards. B loses 0.6 ± 0.5 more, and with a rise of 0.03 or 0.04 nothing that shows; but none of them is shown to stay above the exam's line of -0.75, because 240 sessions leave an error of 0.5 to 0.8. With two weak of five the word is worth about 10 bb/100 to both forms (part 1). Playing now: what B still wins at the mixed tables with the steeper rises (2c). **The manager's answer (06:11 UTC): the real file's strong tables are played with sessions enough, together with the third answer in the notes** (part 6; the kit is being made). Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
 
 **Like you're five.** Our helper saves its tricks up when it fears that some of the others at the table are its own brothers, because then a thief could rob all of them at once. At a real table there are no brothers, and we know that, because we sat the robot down. So we tell it: you are alone. Then it needn't save. We look at how much more it wins, and at what a thief gets if we told it wrong.
 
@@ -170,3 +170,25 @@ A form that holds in 1 and 2 is worth an exam with one of ours at the table. It 
    **Its reading, fixed now:** rule 2 by `read_told.py FOLDER real`, both strangers the same. If both rises hold, the gentler one goes on, because it wins more at the mixed tables; never the one with the better figure. One that holds plays the real mixed tables next (`TABLES="2 3"`), read by rules 1 and 3 of this part. If none holds, the word is given up for these forms, and the way on is the third answer in the notes.
 2. Wait for the third answer in the notes ("strong, but not one of ours"), which goes at the cause.
 3. Give the word up at tables with strong players in them, and keep it for tables where nobody is strong; but whoever seats the bot seldom knows that.
+
+## Part 6: the strong tables of the real file, with the third answer beside the rise (written down 30 December, 06:16 UTC, before any hand of it)
+
+**The manager's answer to the question: ways 1 and 2 together.** `claude/search-road-1` has built the third answer (`../strong_stranger/README.md`): the council carries other strong files as guesses, and nobody is called weak whom one of them explains. On the real files the notes then call a strong stranger weak in 1.1% of the hands and not in 4.4%, and weak players in 83.5% and not in 84.7%, without any rise.
+
+**Six forms on the same cards** (`forms.txt`): `today`, `trim-rise-0.02` (B), `today-told`, `trim-rise-0.03-told`, `trim-third` (B3: B with the guesses in place of the rise) and `trim-third-told`. `trim-rise-0.04-told` is left out: it would cost sessions, and the gentler rise goes first anyway.
+
+**Tables:** five of `small` and five of `second`, 300 hands a session, cards 1,320,584 and 585; the outside bot (`bot`, 1,320,586) can be seated by the start line where a machine has his file. **At a stranger's own table his file is never among the guesses,** under another name either. A machine where a guess is missing doesn't play, because its forms would be other bots; a missing stranger only leaves out his own tables. Every file is checked against its sha256. All machines take the same settings, and the reader refuses rows of two.
+
+```
+git fetch -q origin COMMIT && git checkout -q --detach COMMIT && COMMIT=COMMIT MACHINE=NUMBER/N BRANCH=YOUR-OWN-BRANCH TABLES="0" STRANGERS="small second" \
+  FORMS="today trim-rise-0.02 today-told trim-rise-0.03-told trim-third trim-third-told" GUESSES="FILES" bash docs/research/runs/council/alone/told_real.sh
+```
+
+`GUESSES` holds names that the kit knows (`big-tree`, `second`, `small`, `bot`) or `NAME=FILE@CARDS@SHA256` for any other. Which files are carried is settled by `claude/search-road-1`.
+
+**How it is read,** once, when all machines are done (`read_told.py FOLDER real`):
+
+1. **Rule 2, the strangers count the same:** a told form holds if it isn't below itself untold by more than two errors (`trim-rise-0.03-told` against B, `trim-third-told` against `trim-third`), and its lower 97.5% bound over the plain file is above -0.75.
+2. **If both told forms hold, the third answer goes on,** because it costs less at the weak tables (the manager, 06:11 UTC). If one holds, that one. Never the one with the better figure for that alone.
+3. What goes on plays the mixed tables of the real file next (`TABLES="2 3"`), read by rules 1 and 3 of part 5. If none holds, the word `shared=off` is given up for these forms.
+4. Beside it, deciding nothing: each stranger by himself, hands 1 to 100 and 101 to 300, B3 less B, and in how many hands each form is open.

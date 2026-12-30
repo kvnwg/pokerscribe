@@ -7,14 +7,20 @@ from statistics import mean, stdev
 KINDS = ["folk", "formula", "amateur", "learned", "gut"]
 A = "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02"
 B = "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02"
-NAMES = {"plain": "plain", "pays=0.06&credit=7.5": "today", A: "A", B: "B"}
+A3, B3 = (words.replace("&rise=0.02", "&stranger") for words in (A, B))      # the third answer in the notes in place of the rise (../strong_stranger/README.md)
+NAMES = {"plain": "plain", "pays=0.06&credit=7.5": "today", A: "A", B: "B", A3: "A3", B3: "B3"}
 NAMES |= {words + "&shared=off": name + ", told" for words, name in list(NAMES.items())[1:]}
 NAMES |= {words.replace("rise=0.02", f"rise={x}") + "&shared=off": f"{name}, told, rise {x}" for words, name in ((A, "A"), (B, "B")) for x in ("0.03", "0.04")}
 PLACES = ["only weak ones in", "a strong one still in"]
 
 
 def name(arm):
-    return NAMES.get(re.sub(r"^salt=1&home=seat(&kinds=[A-Z]+)?&", "", arm))
+    return NAMES.get(re.sub(r"(&stranger=[^&]*)+", "&stranger", re.sub(r"^salt=1&home=seat(&kinds=[A-Z]+)?&", "", arm)))
+
+
+def itself(told):
+    """The same form untold; for a steeper rise the one with rise 0.02."""
+    return told.split(",")[0]
 
 
 def stat(x):
@@ -67,7 +73,7 @@ def main(folder, part):
     of = lambda f: [[f(s) / hundreds for s in rows[k].values()] for k in kinds]
     line = lambda f: " | ".join(show(stat(x)) for x in of(f)) + (" | " + show(together(of(f))) if len(kinds) > 1 else "")
     told = [a for a in arms if "told" in a]
-    pairs = [(a, a[0] if a[0] in "AB" else "today") for a in told] + [(a, "today") for a in arms if a[0] in "AB"] + [(a, "today, told") for a in told if a[0] in "AB"] + [("A, told", "B, told")]
+    pairs = [(a, itself(a)) for a in told] + [(a, "today") for a in arms if a[0] in "AB"] + [(a, "today, told") for a in told if a[0] in "AB"] + [("A, told", "B, told"), ("B3", "B"), ("B3, told", "B, told, rise 0.03")]
     pairs = [p for p in dict.fromkeys(pairs) if set(p) <= set(arms)]
     for what in ("priced", "played"):
         for a in arms:
@@ -95,16 +101,19 @@ def main(folder, part):
             print(f"RULE 1 {a}: less today's {show(now)}, less today's told {show(fair)}: " + ("HOLDS" if ahead(now) and not behind(fair) else "doesn't hold"))
         if part in ("a3", "a5", "r0"):
             m, e = together(of(lambda s: s[a]["priced"] - s["plain"]["priced"]))
-            un, low = less(a, a[0]), m - 1.96 * e
+            un, low = less(a, itself(a)), m - 1.96 * e
             said[a] = not behind(un) and low > -0.75
             print(f"RULE 2 {a}: less untold {show(un)}, over the plain file {show((m, e))}, lower bound {low:+.2f}: " + ("CLEARLY MORE LOST THAN UNTOLD" if behind(un) else "not clearly more lost") + ", " + ("the -0.75 holds" if low > -0.75 else "the -0.75 isn't shown"))
         if part == "m5":
-            print(f"RULE 3 {a}: less untold {show(less(a, a[0]))}: " + ("A SURPRISE, STOP" if behind(less(a, a[0])) else "no loss"))
+            print(f"RULE 3 {a}: less untold {show(less(a, itself(a)))}: " + ("A SURPRISE, STOP" if behind(less(a, itself(a))) else "no loss"))
     return said
 
 
 def real(folder):
     """Part 5: the three tables, and its rule."""
+    settings = {open(f).read() for f in glob.glob(os.path.join(folder, "**", "settings"), recursive=True)}
+    assert len(settings) == 1, f"the machines played {len(settings)} different settings"
+    print(settings.pop().strip())
     there = lambda part: glob.glob(os.path.join(folder, "**", f"{part}-*.csv"), recursive=True)
     two, three, strong = (main(folder, part) if there(part) else {} for part in ("r2", "r3", "r0"))
     half = lambda x, y: (mean((x[0], y[0])), math.hypot(x[1], y[1]) / 2)
