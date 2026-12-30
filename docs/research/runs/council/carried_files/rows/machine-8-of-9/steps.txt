@@ -34,3 +34,5 @@
 2026-12-30T11:33:05Z practice-formula.schoolC+schoolE.csv is there
 2026-12-30T11:33:10Z plays practice-learned.schoolC+schoolE.csv
 2026-12-30T11:34:29Z practice-learned.schoolC+schoolE.csv is there
+2026-12-30T11:34:35Z plays practice-strong-out.schoolC+schoolE.csv
+2026-12-30T11:35:57Z practice-strong-out.schoolC+schoolE.csv is there
