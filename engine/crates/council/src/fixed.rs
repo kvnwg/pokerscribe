@@ -710,22 +710,42 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
+    judge_among(s, others, order, asked, None, followed, file, weighing, seed, clock)
+}
+
+/// [`judge_by`], where `among` names the moves to choose from, by hand of `asked`, in place of the council's own ([`moves`]). A home needn't be one of them.
+#[allow(clippy::too_many_arguments)]
+pub(crate) fn judge_among<'a>(
+    s: &State,
+    others: &'a Others<'a>,
+    order: &[usize],
+    asked: &[Asked],
+    among: Option<&[Vec<Action>]>,
+    followed: &mut Followed,
+    file: &dyn File,
+    weighing: &Weighing,
+    seed: u64,
+    clock: &'a Clock,
+) -> Vec<Vec<Action>> {
     let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file, raises } = weighing;
     let raises = raises && agree && !s.board().is_empty();
     let times = |n: usize| (n as f64 * deals).round() as usize;
     let looks = [times(FIRST), times(SECOND)];
-    let mut all = moves(s);
-    let tried = all.len();
+    let mut all = if among.is_some() { vec![] } else { moves(s) };
+    let tried: Vec<usize> = (0..all.len()).collect();
     let mut races: Vec<Vec<Race>> = vec![];
     let place = allowed.place(s.board(), raises);
-    for x in asked {
+    let place_of = |all: &mut Vec<Action>, a: &Action| {
+        all.iter().position(|x| x == a).unwrap_or_else(|| {
+            all.push(*a);
+            all.len() - 1
+        })
+    };
+    for (hand, x) in asked.iter().enumerate() {
+        let tried = among.map_or(tried.clone(), |among| among[hand].iter().map(|a| place_of(&mut all, a)).collect());
         let mut race = |home: &Action| {
-            let known = all.iter().position(|a| a == home);
-            let home = known.unwrap_or_else(|| {
-                all.push(*home);
-                all.len() - 1
-            });
-            let others = (0..tried).filter(|&a| a != home && allowed.may(x.hand, place.as_ref(), all[home], all[a]) != May::No);
+            let home = place_of(&mut all, home);
+            let others = tried.iter().copied().filter(|&a| a != home && allowed.may(x.hand, place.as_ref(), all[home], all[a]) != May::No);
             Race { home, others: others.map(|a| (a, f64::MAX)).collect() }
         };
         races.push(x.homes.iter().map(&mut race).collect());
