@@ -71,7 +71,7 @@ At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so
 
 **What this can't show.** `o50` and `o100` had the same practice. For the real file `five`, a lender from the lab is a far weaker player before the flop than `five` is at 100 blinds, so what the loan brings there must be counted on the real file, which isn't here.
 
-## What the real file must answer (`real/README.md`, ready since 04:12 UTC on 30 December)
+## What the real file must answer (`real/README.md`, ready since 04:10 UTC on 30 December)
 
 - **How large the price is for `five` at 50 and at 200 blinds can't be said without a file of its size that practised there.** What can be said on the free machines is a lower bound: what a small file of that depth, trained on the spot, still wins more than `five` in the same chair.
 - **What can be answered for $0:** whether `free` and a lab lender's play before the flop (`loan`), alone or together, help `five` with the thinking on, among strangers and at the weak tables, at both depths. The odd machines play 50 blinds, the even ones 200, by one command each.
@@ -104,7 +104,7 @@ At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so
 
 - **For `five`'s tree by the same shares:** at 50 about 1.5 billion places, 18 GB; at 200 about 13.5 billion, 162 GB, so not on the 128 GB machine that trained `five`. An estimate from `six-mwi`; `../next_tree/one_tree/exact_sizes.rs` counts `five`'s own tree and should be asked before a machine is named.
 - **At 200 the trainer reserves far more memory than it touches**. Without `echo 1 > /proc/sys/vm/overcommit_memory` it doesn't start on a small machine.
-- **Is `o200` the weaker file? Probably, but nothing here shows it.** It had the same rounds for 2.46 times the places, so each place was practised 2.46 times less. For the same practice a place, a file at 200 needs about 2.5 times the rounds of `five`, and one at 50 about a quarter. **A direct test, written at 04:15 UTC before it is trained:** `o200long`, the same recipe with 40 million rounds (seed 1,320,770), in the same chair as `o200` and `o100`, on the deals of the count at 200 blinds and of its size. If it beats `o200` by 2.5 errors among strangers, `o200` is the weaker file, and the price at 200 is read from `o200long` as well.
+- **Is `o200` the weaker file? Probably, but nothing here shows it.** It had the same rounds for 2.46 times the places, so each place was practised 2.46 times less. For the same practice a place, a file at 200 needs about 2.5 times the rounds of `five`, and one at 50 about a quarter. **A direct test, written at 04:13 UTC, before it is trained:** `o200long`, the same recipe with 40 million rounds (seed 1,320,770), in the same chair as `o200` and `o100`, on the deals of the count at 200 blinds and of its size. If it beats `o200` by 2.5 errors among strangers, `o200` is the weaker file, and the price at 200 is read from `o200long` as well.
 
 ## What happens today (step 1, 29 December)
 

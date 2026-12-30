@@ -2,7 +2,7 @@
 
 **Like you're five:** the lab told us that our bot loses a lot when everybody has 50 chips, and that a friend who practised with 50 can whisper the first moves to it. But that was with small practice bots. Here the real bot sits down, on 18 computers, and we look whether the whisper helps it too.
 
-**Status (30 December 2026, 04:12 UTC): ready to start; no counted hand is played.** This page and the sizes in `real.py` were written before the first one.
+**Status (30 December 2026, 04:10 UTC): ready to start; no counted hand is played.** This page and the sizes in `real.py` were written before the first one.
 
 **Tried on this machine with tiny sizes and practice cards,** with the lab's file in the place of `five`: machine 1 (50 blinds) and machine 2 (200) from the start line to the last push, against a repository of our own; the engine's build by the kit's own lines; a stop in the middle with all rows lost, after which the same start line fetched them from the branch and played the rest; and the reader on made-up rows whose right answers were known. **Not tried: `five` itself,** which isn't here. The kit checks its sha256 before it starts.
 
