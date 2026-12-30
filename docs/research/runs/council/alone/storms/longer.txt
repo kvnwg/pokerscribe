@@ -1,0 +1,5 @@
+after   5 hands at the earliest (8 in the middle), 30 sessions: +0.151 ± 0.074  (formula +0.194 ± 0.143, amateur +0.195 ± 0.125, learned +0.065 ± 0.114)
+after  20 hands at the earliest (20 in the middle), 30 sessions: +0.098 ± 0.071  (formula +0.041 ± 0.122, amateur +0.115 ± 0.125, learned +0.137 ± 0.120)
+      less the strike at the opening: -0.053 ± 0.049  (formula -0.153 ± 0.081, amateur -0.080 ± 0.088, learned +0.073 ± 0.086)
+after 100 hands at the earliest (100 in the middle), 30 sessions: +0.118 ± 0.077  (formula +0.150 ± 0.113, amateur +0.090 ± 0.154, learned +0.114 ± 0.128)
+      less the strike at the opening: -0.033 ± 0.061  (formula -0.043 ± 0.108, amateur -0.105 ± 0.115, learned +0.049 ± 0.094)
