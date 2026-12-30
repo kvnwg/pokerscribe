@@ -870,8 +870,12 @@ def measure(cfg, sessions):
     """On practice seeds, with everybody who sits: how far a hand is off, how many moves differ, the seconds a hand. No mean. Gives the settings with the new noise and seconds."""
     if not cfg["words"]:
         sys.exit("first told.py choose")
+    before_ = [K.work(), *map(os.path.expanduser, ("~/braver-exam", "~/thinker-exam"))]
     os.environ.update(PRACTICE="1", SMALL=str(sessions), W=os.path.join(K.work(), "measure-" + K.made_by(cfg)["settings"]))
     os.makedirs(K.work(), exist_ok=True)
+    for x in ("cards", "B"):        # what the exams before have made, as in free.sh. Every file is checked before it plays
+        if (there := next((os.path.join(w, x) for w in before_ if os.path.isdir(os.path.join(w, x))), None)) and not os.path.lexists(to := os.path.join(K.work(), x)):
+            os.symlink(os.path.realpath(there), to)
     bins, threads = os.environ.get("BIN") or os.path.join(K.ROOT, "engine/target/release"), int(os.environ.get("T", 4))
     out, two, tables = {**cfg, "noise": dict(cfg["noise"]), "seconds": dict(cfg["seconds"])}, B.two(cfg), {}
 
