@@ -1,14 +1,15 @@
 #!/bin/bash
-# The real file at 50 and at 200 blinds, on one of N free machines: 4 cores, 15 GB of memory, 25 GB of free disk. $0. What it asks and how it is read: README.md here.
+# The real file at 50 and at 200 blinds, on one of N free machines: 4 cores, 15 GB of memory, 20 GB of free disk. $0. What it asks and how it is read: README.md here.
 #   COMMIT=... MACHINE=3/18 BRANCH=claude/my-own FIVE=/path/five.bps CARDS=/path/k200 bash docs/research/runs/stack_sizes/real/free.sh
 #                                                                      starts it detached and comes back at once. The same line goes on after any stop
 #   bash docs/research/runs/stack_sizes/real/free.sh look              what it is doing
 # It builds the engine, checks FIVE against its sha256, trains two lab files at its depth (nobody has a file that practised there), plays its share, and pushes the rows UNREAD
-# to BRANCH every 20 minutes. PRACTICE=1: tiny sizes, practice seeds, and any file as FIVE. NOPUSH=1: the rows stay here.
+# to BRANCH every 20 minutes. PRACTICE=1: tiny sizes, practice seeds, any file as FIVE, and the rows go into rows-practice/. NOPUSH=1: the rows stay here.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 J=docs/research/runs/stack_sizes/real
 export W="${W:-$HOME/stack-sizes}"
+ROWS=$J/rows$([ -z "${PRACTICE:-}" ] || echo -practice)
 mkdir -p "$W"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 fail() { echo "NOT STARTED: $*"; exit 1; }
@@ -29,13 +30,13 @@ if [ -z "${NOPUSH:-}" ]; then
 fi
 export MACHINE FIVE CARDS PRACTICE="${PRACTICE:-}"
 
-pack() { mkdir -p "$J/rows" && tar -cJf "$J/rows/machine-${MACHINE%/*}.tar.xz" -C "$W" --exclude='*.part' --exclude='*.err' rows; }
+pack() { mkdir -p "$ROWS" && tar -cJf "$ROWS/machine-${MACHINE%/*}.tar.xz" -C "$W" --exclude='*.part' --exclude='*.err' rows; }
 push() (    # MESSAGE. One at a time
     flock 9
     pack || exit 1
     [ -z "${NOPUSH:-}" ] || exit 0
     for wait in 5 15 45 0; do
-        git add -f "$J/rows/machine-${MACHINE%/*}.tar.xz" && { git diff --cached --quiet -- "$J/rows" || git commit -qm "$1" -- "$J/rows"; }
+        git add -f "$ROWS/machine-${MACHINE%/*}.tar.xz" && { git diff --cached --quiet -- "$ROWS" || git commit -qm "$1" -- "$ROWS"; }
         [ -z "${2:-}" ] || [ "$(git log -1 --format=%s)" = "$1" ] || git commit -q --allow-empty -m "$1"
         git push -q origin "HEAD:refs/heads/$BRANCH" 2>> "$W/push.txt" && exit 0
         sleep "$wait"
@@ -55,7 +56,7 @@ if [ "${1:-}" != run ]; then
             else git merge -q -s ours --allow-unrelated-histories --no-edit FETCH_HEAD || fail "branch $BRANCH can't be joined"; fi
         fi
         git diff --quiet "$COMMIT" HEAD -- engine "$J/free.sh" "$J/real.py" || fail "the engine or the kit here isn't the one of $COMMIT"
-        [ ! -s "$J/rows/machine-${MACHINE%/*}.tar.xz" ] || tar -xJf "$J/rows/machine-${MACHINE%/*}.tar.xz" -C "$W" --skip-old-files
+        [ ! -s "$ROWS/machine-${MACHINE%/*}.tar.xz" ] || tar -xJf "$ROWS/machine-${MACHINE%/*}.tar.xz" -C "$W" --skip-old-files
     fi
     python3 $J/real.py check || fail "the line above says why"
     setsid nohup bash $J/free.sh run >> "$W/said.txt" 2>&1 < /dev/null &

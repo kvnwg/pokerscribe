@@ -1,0 +1,20 @@
+50 blinds, strong
+    the price today, the adds paired             +3.58 ± 0.78
+  free wins more than today's thinking           -0.04 ± 0.68
+    what it leaves of the price                  +3.62 ± 0.93
+50 blinds, formula
+    the price today, the adds paired             -1.69 ± 1.06
+  free wins more than today's thinking           +2.29 ± 0.91
+    what it leaves of the price                  -3.98 ± 1.23
+50 blinds, amateur
+    the price today, the adds paired             +1.18 ± 1.09
+  free wins more than today's thinking           -0.75 ± 0.90
+    what it leaves of the price                  +1.93 ± 1.28
+50 blinds, learned
+    the price today, the adds paired             +3.38 ± 1.10
+  free wins more than today's thinking           +2.93 ± 0.75
+    what it leaves of the price                  +0.45 ± 1.21
+50 blinds, weak
+    the price today, the adds paired             +0.96 ± 0.63
+  free wins more than today's thinking           +1.49 ± 0.49
+    what it leaves of the price                  -0.53 ± 0.72

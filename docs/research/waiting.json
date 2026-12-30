@@ -181,9 +181,9 @@
    "name": "a-cheat-who-picks-his-cards",
    "worth": "middle",
    "what": "A cheat who holds his notes just under the gate and opens it only when he has good cards; the likely cure is the gate as it stood when the hand began",
-   "figure": "on paper 8.4 in place of 3.2 bb/100 from B with two of ours, 17.9 in place of 6.6 from A",
-   "where": "docs/research/runs/council/alone/safer/README.md",
-   "state": "running",
+   "figure": "played live he takes +2.0 bb/100 from B with two of ours and 0.0 with five, where paper said 8.4 and 2.7: he pays for bad cards as often as for good ones",
+   "where": "docs/research/runs/council/alone/PICKS.md",
+   "state": "done",
    "waits_for": [],
    "who": "claude/fresh-eyes-1 since 30 December, 02:35 UTC"
   },
@@ -201,11 +201,21 @@
    "name": "mixed-pots",
    "worth": "big",
    "what": "The council also wins from weak players while strong ones are still in the hand: the weak ones' accounts pay for the risk",
-   "figure": "two weak of five, lab files, 29 December: a council that asks nothing of the strong ones still in wins +3.23 ± 0.80 bb/100 more than today's, 1.63 with two errors off where 2 were asked: stopped. The braver ways win 2.7 ± 1.2 of it without opening a hand beside a strong player. Look again when the new form is chosen: it may change who is asked",
-   "where": "docs/research/runs/fresh_eyes/MIXED.md",
+   "figure": "told that it sits alone (`shared=off`), A wins 10.5 ± 2.1 and B 9.9 ± 2.0 bb/100 more than today's bot with two weak ones of five (lab file, 30 December); asking nothing of the strong ones brings only about 1",
+   "where": "docs/research/runs/council/alone/SITS_ALONE.md",
    "state": "running",
    "waits_for": [],
    "who": "claude/mixed-pots-1, with the chosen forms"
+  },
+  {
+   "name": "the-told-exam",
+   "worth": "big",
+   "what": "The exam of the braver councils told that they sit alone (`shared=off`), with tables of two and three weak players beside strong ones, which no exam of ours has had",
+   "figure": "+10 bb/100 over today's bot with two weak ones of five (lab file)",
+   "where": "docs/research/runs/exam/told/",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/shared-tree-lines-4 builds it since 30 December, 04:08 UTC; it plays on 18 free machines after the braver exam, with what passed there"
   },
   {
    "name": "worth-their-price",
@@ -1007,33 +1017,33 @@
   },
   {
    "name": "empty-chair",
-   "worth": "middle",
+   "worth": "big",
    "what": "Our bot at tables with five, four or three players instead of six",
-   "figure": "never looked at; the file knows such hands only as six with folds in front",
-   "where": "docs/research/runs/",
-   "state": "waiting",
+   "figure": "with five, four, three or two players our best bot checks or calls with every hand and says nothing (30 December); the mend, a folding player on the empty chair, is being built",
+   "where": "docs/research/runs/empty_chair/README.md",
+   "state": "running",
    "waits_for": [],
-   "look_again": "2026-12-30"
+   "who": "claude/big-pots-1 since 30 December, 04:06 UTC"
   },
   {
    "name": "strong-stranger",
-   "worth": "middle",
+   "worth": "small",
    "what": "A third answer in the council's notes: strong, but not one of ours. It could take the place of the gate that rises with every hand",
-   "figure": "the rising gate costs 3.05 ± 1.21 bb/100 at tables with three weak players of five (lab files)",
+   "figure": "the rising gate costs 3.05 ± 1.21 bb/100 at tables with three weak players of five (lab files); being told that it sits alone solves the dearer half of the same trouble, the price",
    "where": "docs/research/runs/council/alone/README.md",
    "state": "waiting",
    "waits_for": [],
-   "look_again": "2026-12-30"
+   "look_again": "2027-01-02"
   },
   {
    "name": "a-cheat-with-his-own-file",
    "worth": "big",
    "what": "How much somebody takes from today's council and from the two new ones who knows how they work but has only a file of his own",
-   "figure": "lab files, five of ours with full accounts: 0.79 ± 0.04 of what the perfect cheat takes at a braver form without the new locks, 0.38 ± 0.08 at today's council",
+   "figure": "lab files, five of ours with full accounts: 0.79 ± 0.04 of what the perfect cheat takes at a braver form without the new locks, 0.38 ± 0.08 at today's council; acting weak costs him 1.17 ± 0.14 a booked blind, the perfect cheat 0.40 ± 0.11",
    "where": "docs/research/runs/council/bold/real_cheat/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/bold-safety-1 since 29 December; on the real files when the exam's machines are free"
+   "who": "claude/bold-safety-1; on the real files: the manager's machine since 04:48 UTC on 30 December, six more when the exam is whole"
   }
  ]
 }

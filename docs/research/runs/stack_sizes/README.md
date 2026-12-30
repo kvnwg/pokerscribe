@@ -4,7 +4,7 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left.
 
-**Status (30 December, 01:40 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.**
+**Status (30 December, 04:30 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. The first one tried, a word less in the thinking (`free`), costs nothing and takes nothing off the price among strangers; it wins 1.5 at the weak tables. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.**
 
 ## How big is the hole? (steps 2 and 3)
 
@@ -18,6 +18,8 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 | **200 blinds** | five strangers | **+5.72 ± 0.91** | +2.56 ± 0.80 | +3.16 ± 0.94 |
 | | the weak tables | **-4.85 ± 0.95** | -3.24 ± 0.85 | -1.61 ± 0.96 |
 | | `formula` / `amateur` / `learned` | -4.37 ± 1.40 / +0.23 ± 1.79 / -10.40 ± 1.71 | | |
+
+**The check, everybody at 100 blinds** (complete at 04:28 UTC, read once): two trainings of the same recipe, `o100` and `o100b`, differ by 0.10 ± 0.47 among strangers and by 0.43 ± 0.51 at the weak tables (`formula` 0.65 ± 0.80, `amateur` 0.49 ± 0.97 the other way, `learned` 1.14 ± 0.87). **So the luck of a training is no larger than about 1, and every price in bold above is clear by bar 1.** The largest luck that still fits (two errors up: 1.0 among strangers, 1.5 at the weak tables), taken twice, stays under each of them too.
 
 "Before the flop": what the 100-file wins when it asks the file that practised there and plays on by itself (`pre`). At 50 blinds two thirds of the hole are after the flop, where the thinking can help, at 200 a little over half.
 
@@ -35,7 +37,7 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 | 200 blinds | | being counted | | | |
 
 - **The stop rule doesn't hold:** it asks for a price plus two errors under 1. Among strangers it is 5.26, at the weak tables 2.34.
-- **Among strangers the hole stays,** 4.3 errors from nothing. The thinking takes back 1.2 of the 4.8, less than I expected. Whether it also stands above twice the luck of training, the check at 100 blinds must say.
+- **Among strangers the hole stays,** 4.3 errors from nothing. The thinking takes back 1.2 of the 4.8, less than I expected. It also stands above twice the luck of training that the check shows (0.10), and above twice the largest luck that still fits the check (1.04): 3.58 against 2.1.
 - **At the weak tables most of it closes.** What is left (0.96) can't be told from nothing, nor from 2.
 
 ## The mends (step 5), written at 01:10 UTC on 30 December, before any counted hand of theirs
@@ -52,11 +54,59 @@ At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so
 | **`both`** | The two together | $0 |
 | **A whole file for each depth** (`depth:50+100+200@...`) | The nearest one answers | At the size of `five`: under $5 at 50 blinds, about $7 at 200. It closes the lab's price by definition, because that is what the price is measured against |
 
-**The count.** At 50 blinds, on the same deals as the thinking's count there (1,320,755 among strangers, 240 numbers; 1,320,757 at the weak tables, 150 numbers of each kind). `free` is one more arm over `o100`; `loan` and `both` stand on `o100` with `o50`'s play before the flop, whose price without the thinking is counted already (`pre`). The same deals, so that each is held against today's thinking and against the 50-file with the least noise; none of the three was picked by what happened on them. The seeds 1,320,759 and 760 are for a repeat on fresh deals.
+**The count.** At 50 blinds, on the same deals as the thinking's count there (1,320,755 among strangers, 240 numbers; 1,320,757 at the weak tables, 150 numbers of each kind). `free` is one more arm over `o100`; `loan` and `both` stand on `o100` with `o50`'s play before the flop, whose price without the thinking is counted already (`pre`). The same deals, so that each is held against today's thinking and against the 50-file with the least noise; none of the three was picked by what happened on them. The repeat on fresh deals is the count on the real file (`real/README.md`, cards 1,320,759 to 764).
 
 **The rule.** A mend works in the lab if it takes at least 2.5 of its errors off today's price among strangers and doesn't add 2 errors at the weak tables. What is left of the price is reported beside it. The same words are then tried at 200 blinds.
 
+**What they bring at 50 blinds** (`results/mend-50.txt`; `free` complete at 04:12 UTC, read once; `loan` and `both` are being counted):
+
+| Mend | Table | It wins more than today's thinking | What it leaves of the price |
+| --- | --- | ---: | ---: |
+| today | five strangers | | +3.58 ± 0.78 |
+| | the weak tables | | +0.96 ± 0.63 |
+| **`free`** | five strangers | **-0.04 ± 0.68** | +3.62 ± 0.93 |
+| | the weak tables | **+1.49 ± 0.49** | -0.53 ± 0.72 |
+| | `formula` / `amateur` / `learned` | +2.29 ± 0.91 / -0.75 ± 0.90 / +2.93 ± 0.75 | -3.98 ± 1.23 / +1.93 ± 1.28 / +0.45 ± 1.21 |
+
+- **By the rule `free` is no mend: among strangers it takes nothing off the price.** My idea above, that `known=0.01` holds the thinking down away from 100 blinds, doesn't show there. A gain of up to about 1.3 would still fit the figure, a gain of 3.6 wouldn't.
+- **At the weak tables it wins 1.5 more,** three errors from nothing. That may have nothing to do with the depth: nobody has counted here what the word costs at the same tables with 100 blinds. It is a hint for the thinking's words in general, not a mend for this hole.
+
 **What this can't show.** `o50` and `o100` had the same practice. For the real file `five`, a lender from the lab is a far weaker player before the flop than `five` is at 100 blinds, so what the loan brings there must be counted on the real file, which isn't here.
+
+## What the real file must answer (`real/README.md`, ready since 04:10 UTC on 30 December)
+
+- **How large the price is for `five` at 50 and at 200 blinds can't be said without a file of its size that practised there.** What can be said on the free machines is a lower bound: what a small file of that depth, trained on the spot, still wins more than `five` in the same chair.
+- **What can be answered for $0:** whether `free` and a lab lender's play before the flop (`loan`), alone or together, help `five` with the thinking on, among strangers and at the weak tables, at both depths. The odd machines play 50 blinds, the even ones 200, by one command each.
+
+## For those who prepare a training of `five`'s tree at 50 and at 200 blinds (`claude/braver-exam-1`)
+
+**What such a file closes, in the lab** (files alike in everything but the depth, everybody at that depth):
+
+| | Among strangers | At the weak tables |
+| --- | --- | --- |
+| **A file for 50 blinds** | +4.82 ± 0.42 without the thinking, **+3.58 ± 0.84 with it** | +4.20 ± 0.40 without, +0.96 ± 0.69 with it |
+| **A file for 200 blinds** | +5.72 ± 0.91 without the thinking; with it: being counted | **-4.85 ± 0.95** without: there today's file is the better one |
+
+**So the file for 200 needs its own look at the weak tables before it is seated there.**
+
+**How they are seated:** `depth:50+100+200@NAME|NAME|NAME` (`engine/crates/search/src/depth.rs`), the depths in blinds and as many whole names, the shallowest first.
+
+- At every decision the file answers whose depth is nearest, by ratio, to what the player plays for: its own stack at the start of the hand, or the deepest of the others still in if that is less. Between 50 and 100 the border is 71, between 100 and 200 it is 141.
+- **Each name may be a searcher:** `depth:50+100@over:WORDS@blueprint:A?...|over:WORDS@blueprint:B?...`. The other way round, `over:WORDS@depth:...`, doesn't work: the thinking wants one file under it.
+- **A council can't sit inside it yet.** It keeps notes about the players, and those must be one set for all depths. For the whole bot, `both:council:...|over:...` has to learn to pick its file by the depth. That isn't built.
+- Every file may have another tree and other card groups. A hand that changes its depth in the middle, because the deepest one folds, is read anew by the next file from its first move on.
+
+**What the trainings here taught** (tree `six-mwi`, 30 card groups, 20 million rounds, 128 hands a deal):
+
+| Blinds | Places against 100 blinds | Memory really touched | The finished file |
+| ---: | ---: | ---: | ---: |
+| 50 | 0.28 | 3.0 GB | 0.8 GB |
+| 100 | 1 | 6.0 GB | 2.7 GB |
+| 200 | 2.46 | 11.5 GB | 6.3 GB |
+
+- **For `five`'s tree by the same shares:** at 50 about 1.5 billion places, 18 GB; at 200 about 13.5 billion, 162 GB, so not on the 128 GB machine that trained `five`. An estimate from `six-mwi`; `../next_tree/one_tree/exact_sizes.rs` counts `five`'s own tree and should be asked before a machine is named.
+- **At 200 the trainer reserves far more memory than it touches**. Without `echo 1 > /proc/sys/vm/overcommit_memory` it doesn't start on a small machine.
+- **Is `o200` the weaker file? Probably, but nothing here shows it.** It had the same rounds for 2.46 times the places, so each place was practised 2.46 times less. For the same practice a place, a file at 200 needs about 2.5 times the rounds of `five`, and one at 50 about a quarter. **A direct test, written at 04:13 UTC, before it is trained:** `o200long`, the same recipe with 40 million rounds (seed 1,320,770), in the same chair as `o200` and `o100`, on the deals of the count at 200 blinds and of its size. If it beats `o200` by 2.5 errors among strangers, `o200` is the weaker file, and the price at 200 is read from `o200long` as well.
 
 ## What happens today (step 1, 29 December)
 
