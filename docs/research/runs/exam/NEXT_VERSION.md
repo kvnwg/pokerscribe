@@ -1,0 +1,30 @@
+# What goes into our next whole bot, and what it still waits for
+
+**Like you're five.** We found several small things that make our robot better. Trying each one in a big exam of its own would take a night each. So they wait on this list until enough of them are ready. Then they all sit one big exam together.
+
+**Why one exam:** each exam of a bot that thinks costs 18 free machines about 5 hours. A part gets on the list only with a test of its own that it passed. The exam then asks whether all of them together are really better and whether nothing breaks. **Nothing here is in our best bot today**, and nobody switches it without the owner's yes.
+
+**Status (30 December 2026, 05:15 UTC):** the exam that is running ([`braver/`](braver/)) doesn't hold any of these. The next one starts when the first part below is ready.
+
+## The parts
+
+| Part | In the bot's name | What it is worth | Its own test | State |
+| --- | --- | --- | --- | --- |
+| **The braver council** | `COUNCIL` in `app/play/bots.py` | +31 (brave) or +22 bb/100 (careful) from three kinds of weak players | The exam that is running | Read this morning; the owner chooses |
+| **Told that it sits alone** | `shared=off` | About +10 with two weak ones of five, in the lab | [`../council/alone/SITS_ALONE.md`](../council/alone/SITS_ALONE.md) | **Not yet:** at five strong ones it loses 1.6 ± 0.7 (brave) and 0.8 ± 0.6 (careful). Two repairs are being tried, a steeper gate and a third answer in the notes |
+| **The council's guess of the others' cards, on the river** | `both:hands=posterior@river:...` | +0.24 ± 0.03 at five weak kinds, level among strangers | [`../council_guess/README.md`](../council_guess/README.md), and a cheat gets nothing more from it | **Ready** since 27 December. Its test was made with the older council; a short look with the new one comes first |
+| **The last 40 blinds** | `unless=lost` | Nothing among our own files; it closes a hole for somebody who raises to 60 on purpose | [`../stack_sizes/README.md`](../stack_sizes/README.md), "The same fault at exactly 100 blinds" | Waits for a check on the real file |
+| **An empty chair** | the folding doll, being built | With five players or fewer our bot calls everything today | [`../empty_chair/README.md`](../empty_chair/README.md) | Being built. Six players: not one move may change |
+| **Two players** | a file of its own | The same fault, heads-up | `../two_players/` | A free training is being prepared |
+| **50 and 200 blinds** | a file for each depth on one shelf, with one set of notes | 3.6 ± 0.8 at 50 blinds among strangers, with the thinking on; about 5.7 at 200 without it | [`../stack_sizes/README.md`](../stack_sizes/README.md) | Two paid trainings, price being worked out, the owner's yes first. The shelf is being built |
+
+## What that exam has to ask that no exam of ours has asked
+
+1. **Mixed tables:** two and three weak players beside strong ones. The council's new word lives there. The kit is being built (`told/`, on `claude/shared-tree-lines-4`).
+2. **Fewer than six players, and other stacks:** once the doll and the shelf stand. Until then the page says that they aren't tested by an exam.
+3. **One strong stranger who isn't ours, a whole evening,** once the notes have their third answer.
+4. **Somebody who fakes weakness:** his figures stand on paper and on the real file ([`../council/alone/safer/README.md`](../council/alone/safer/README.md)). How much he may take is the owner's to say.
+
+## What is out, and doesn't come back without a new reason
+
+Moves chosen by their price in the old frame, a cap on what one hand may say, no question to strong players still in the hand, a lock beside a strong player at mixed tables, `free` at 50 blinds, the rule for rare moves resting after a strange bet, calling big raises less often by a simple rule, leaning on any street. Each has its page; [`../../experiments.md`](../../experiments.md) has the figures.

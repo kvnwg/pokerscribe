@@ -218,6 +218,39 @@
    "who": "claude/shared-tree-lines-4 builds it since 30 December, 04:08 UTC; it plays on 18 free machines after the braver exam, with what passed there"
   },
   {
+   "name": "the-next-whole-bot",
+   "worth": "big",
+   "what": "One exam for our next whole bot, with every part in it that has passed a test of its own by then",
+   "figure": "seven parts on the list; two of them ready or nearly so (the council's guess on the river, the last 40 blinds)",
+   "where": "docs/research/runs/exam/NEXT_VERSION.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "the manager keeps the list; claude/shared-tree-lines-4 builds the exam's kit since 30 December, 04:08 UTC",
+   "look_again": "2026-12-30"
+  },
+  {
+   "name": "many-books",
+   "worth": "big",
+   "what": "One set of notes about the players, and a book for each stack size and each number of players",
+   "figure": "without it no file for 50 or 200 blinds can sit in the whole bot, because the council keeps its notes in one file's words",
+   "where": "docs/research/runs/stack_sizes/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/stack-sizes-1 since 30 December, 05:07 UTC",
+   "look_again": "2026-12-30"
+  },
+  {
+   "name": "two-players",
+   "worth": "middle",
+   "what": "A book of our own for two players at 100 blinds, trained on a free machine",
+   "figure": "heads-up our best bot calls every bet with every hand (30 December)",
+   "where": "docs/research/runs/empty_chair/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/trainer-average-1 since 30 December, 05:07 UTC; it trains when the braver exam's rows are all there",
+   "look_again": "2026-12-31"
+  },
+  {
    "name": "worth-their-price",
    "worth": "big",
    "what": "Which braver moves win much from weak players and give little to a cheat: only those are made, at a lower price",
@@ -916,7 +949,7 @@
    "where": "docs/research/runs/stack_sizes/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/stack-sizes-1 (repairs) and claude/braver-exam-1 (the training), since 30 December, 02:38 UTC"
+   "who": "claude/stack-sizes-1 (repairs, and the shelf of books) and claude/next-tree-1 (the price of a training), since 30 December, 02:38 UTC"
   },
   {
    "name": "training-luck",
