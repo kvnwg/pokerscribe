@@ -1,18 +1,19 @@
 # The told exam: our best bot, told that nobody else at the table is one of ours
 
-**Status: READY TO PLAY, 30 December 2026: tried in miniature with the real files. It waits for the braver exam, because only what passes there sits here, and for the word to start. No counted hand is played.**
+**Status: READY TO PLAY, 30 December 2026.** It waits for two things: who sits (a bot that is typed into the settings, or what passes the braver exam), and the word to start. No counted hand is played.
 
 **Like you're five.** Our helper saves its tricks up, because some of the others at the table might be its own brothers, and a thief could then rob all of them at once. At a real table there are no brothers, and whoever sits the robot down knows that. So we tell it: you are alone. In the lab it then wins about 10 blinds in 100 hands more at tables where weak and strong players sit together. This exam asks whether that is true of the real bot, and whether it stays as good as before where only strong ones sit.
 
 **The price:** $0 on free machines with 4 cores.
 
-| Free machines | One bot | Two bots on the same cards |
-| ---: | ---: | ---: |
-| 20 | 3.1 hours | 3.6 hours |
-| 18 | 3.5 hours | 3.9 hours |
-| 17 | 3.6 hours | 4.1 hours |
-| 16 | 3.9 hours | 4.4 hours |
+| Free machines | One bot typed in | One from the braver exam | Two bots on the same cards |
+| ---: | ---: | ---: | ---: |
+| 20 | 3.8 hours | 3.3 hours | 3.8 hours |
+| 18 | 4.2 hours | 3.7 hours | 4.1 hours |
+| 17 | 4.5 hours | 3.9 hours | 4.3 hours |
+| 16 | 4.7 hours | 4.1 hours | 4.6 hours |
 
+If fcpa6 meets another bot than today's best, both attackers are played in full, and that is 0.7 hours more on 18 machines (1.1 with two bots).
 From the start line to the last row, half an hour of building included. `forms.txt` names in this page: **A** is `lent-rise-0.02`, **B** is `trim-rise-0.02`.
 
 ## Who sits
@@ -23,17 +24,44 @@ From the start line to the last row, half an hour of building included. `forms.t
 | Council's words | `pays=0.06&credit=7.5` | A's words of the braver exam and `&shared=off` | B's words and `&shared=off` |
 
 - Today's best is [`../thinker/FROZEN_FIVE.md`](../thinker/FROZEN_FIVE.md) to the letter.
-- **Only what passes the braver exam ([`../braver/`](../braver/)) sits here.** `told.py choose A B`, `choose A` or `choose B` reads that exam's verdict with its own program and refuses who didn't pass. Its words come from there, so nobody types them.
+- **A bot of the braver exam ([`../braver/`](../braver/))** sits here only if it passed there. `told.py choose A` (or `B`, or `A B`) reads that exam's verdict with its own program and refuses who didn't pass. Its words come from there, so nobody types them.
+- **Any other bot is typed into the settings** (next part) and sits with `told.py choose NAME`, alone or beside one of those.
 - **`shared=off` is an old word of the engine.** The council then counts only itself. A hand costs 0.19 blinds from the first one on, and the whole 60 blinds of trust are there. Without the word, three strangers who may be ours make a hand 16 times as dear. The gate and the hedge stay as they are.
 - Nobody at the table can fake the word: whoever seats the bot says it. **With a second bot of ours at the table it must never be said.**
+
+## A bot that is typed in
+
+It never sat in the braver exam, so three things are different for it:
+
+1. **At five weak ones it plays against today's best itself,** with hands of its own (100,200 a test at `amateur`, 15,000 at the other two). No figure of another exam is added.
+2. **Its whole name is read from the settings,** not only its council's words. So the council's guess on the last card, `unless=lost` or files in its notes can sit too.
+3. **It isn't played if it carries its examiner.** If the sha256 of a file that it carries is that of a file at a counted table (`big-tree`, `small`, `second`, `bot`, or a known other form of one), every command stops with `NOT PLAYED` and says which.
+
+It stands in `settings.json` under `typed`, by a name of its own:
+
+```json
+"typed": {"about": "...", "C": {
+  "name": "both:hands=posterior@river:council:{FILE}&patch={MEND}&{COUNCIL}&pays=0.19&credit=60&...&stranger={far}@{far cards}@never-all-in+near-all-in&shared=off|over:{SEARCH}&unless=lost@patched:blueprint:{FILE}|{MEND}",
+  "parts": ["the braver council A", "told that it sits alone", "a third answer in its notes", "the council's guess on the river", "the last 40 blinds"],
+  "off the list": ["copies", "counts", "lent", "pull", "rise", "stranger"],
+  "carries": {"far": {"at": "~/bots/far/strategy.bps", "sha256": "all 64 digits", "cards": "k200", "size": "0.35 GB"}}}}
+```
+
+- `{FILE}`, `{MEND}`, `{COUNCIL}` and `{SEARCH}` are today's best's own file (with its card tables and its reading), mend, council and thinking. `{far}` is a carried file, `{far cards}` its card tables. No path may stand in the name.
+- **Only new council words?** Then `"words": "pays=...&shared=off"` in the place of `"name"` is enough.
+- **`parts`** is what the page says is in the bot, in plain words. The page prints the whole name below it.
+- **`off the list`** names exactly those words that stand in `NOT_IN_AN_EXAM` (`tools/exam/make_config.py`), `stranger` among them. The program says which, if they aren't the right ones. The list stays closed for every other exam.
+- **`cards`** is one of `k200`, `k10`, `k200-second`. Others need their recipe in the entry's own `"cards"`, as the settings have it for those three.
+- `shared=off`, `pays=` and `credit=` have to stand in the name once each.
+- **An empty chair:** the engine lays a folding doll on it by itself. All tables here have six players, so nothing of it is asked here. The same holds for other stacks than 100 blinds.
 
 ## The rule, written before any counted hand
 
 1. **A clear win at the mixed tables:** 2.5 errors over today's best in test 1, and 2.5 again in test 2 on fresh deals and fresh people. All 24 mixed tables count the same.
 2. **A loss at one kind of mixed table stands in the headline.** If the bot is 2 errors behind today's best, both tests together, with two weak ones, with three, or beside one of the weak kinds, a pass reads "CLEARLY BEHIND AT MIXED TABLES ..." and names it. It refuses nothing, because the order names no such limit. The owner sees it before he decides. *Whoever wants a limit there has to say so before the first hand.*
 3. **Among five strong strangers** not 0.75 worse, error included (1.96 errors), the three strangers together. The limit holds against today's best, against that bot without its thinking, and against the fixed file R+, as in every exam of a bot that thinks.
-4. **Among five weak ones** no kind 2 worse, error included, against the three bots of line 3. The figure is a sum: told less the same bot untold, played here, and what the untold bot won there over today's best in the braver exam. What the word alone costs stands beside it and decides nothing by itself.
-5. **fcpa6 must meet one and the same bot,** to the last digit (see "The attackers").
+4. **Among five weak ones** no kind 2 worse, error included, against the three bots of line 3. For a typed bot that is what it wins more than today's best, played here. For a bot of the braver exam it is a sum: told less the same bot untold, played here, and what the untold bot won there over today's best in its own exam. What the word alone costs then stands beside it and decides nothing by itself.
+5. **The attackers.** If fcpa6 meets one and the same bot in 1,000 hands, to the last digit, neither attacker is asked again. If he meets another one, both are played in full, with the braver exam's hands and limits: fcpa6 at most 5 more than from today's best, and than from it without its thinking; wide-T at most 20 more than from the fixed file, error included (see "The attackers").
 6. **One look,** when every row is there. Before that the page names what is missing and shows no figure.
 7. **Two bots are read each as if it sat there alone.** If a look at the exam itself fails for one, neither gets a verdict. If both pass, the owner chooses.
 8. **If the exam says nothing** (a look at itself failed), the rows stay and the fault is looked for in that look alone. No figure that was seen may change a rule, a limit or a word.
@@ -54,10 +82,15 @@ From the start line to the last row, half an hour of building included. `forms.t
 | five of formula, told less untold | 15,000 | 2.50 bb | 2.04 | 1.44 |
 | five of amateur, told less untold | 50,100 | 2.50 bb | 1.12 | 0.79 |
 | five of learned, told less untold | 15,000 | 2.50 bb | 2.04 | 1.44 |
+| *typed bot:* five of formula, less today's best | 15,000 | 6.00 bb | 4.90 | 3.46 |
+| *typed bot:* five of amateur, less today's best | 100,200 | 6.40 bb | 2.02 | 1.43 |
+| *typed bot:* five of learned, less today's best | 15,000 | 4.30 bb | 3.51 | 2.48 |
+| *only shown:* one weak one of five, three tables | 54,000 in all | 4.5 to 5.0 bb | | 2.0 |
 
 - **Mixed tables:** two and three weak ones of five. The weak ones are `formula`, `amateur` or `learned`, one kind a table, new people every 300 hands. The strong ones are all `small`, all `second`, all the outside bot (`bot`) or all `big-tree`, a table each. `big-tree` is our own kin: it is the stranger who might really look like one of ours. The page shows each by itself. The weak ones' chairs move round from session to session.
 - **Five strong strangers:** `small`, `second`, `bot`. `big-tree` doesn't sit here, because the limit is about strangers, and because the shield that the word takes away matters against those.
-- **Five weak ones:** told less untold and nothing else. That difference is small and calm, and it is all that is new here. What the untold bot wins over today's best there is the braver exam's own question, answered with far more hands.
+- **One weak one and four strong ones:** three tables of 18,000 hands (`formula` with `small`, `amateur` with `second`, `learned` with the outside bot). They stand on the page and decide nothing, they are played last, and nothing waits for them.
+- **Five weak ones, a bot of the braver exam:** told less untold and nothing else. That difference is small and calm, and it is all that is new here. What the untold bot wins over today's best there is the braver exam's own question, answered with far more hands.
 
 **How the noise was guessed.** From two sides, and the larger one was taken, with room above it.
 - **The lab's page** (60,000 hands an arm at two weak ones, no thinking, `claude/mixed-pots-1`): a hand is off by 4.3 blinds at `formula` and `amateur` and 3.6 at `learned`, for A.
@@ -75,6 +108,8 @@ From the start line to the last row, half an hour of building included. `forms.t
 
 The row with three `amateur` was timed beside another job, so it is a little slow. Eight sessions say little about rare loud hands, so the plan reckons with 4.5 to 5.0 at the mixed tables, 2.5 at five weak ones and 0.9 at the strong ones. The exam's errors come from its own rows, never from these.
 
+**Everything that hangs on the words is measured once more on the day:** `told.py measure` plays ten tables on practice seeds with whoever was chosen, prints how far a hand is off, how many moves differ and the seconds a hand, never a mean, and writes noise and seconds into the settings before the commit. The noise only ever goes up.
+
 **The ruler** is the braver exam's (`apart:NEW than OLD`): each bot plays its own sessions on the same cards, each move that differs is priced by playing on against the very people at the table, 20 times at tables with weak ones and 300 times among strong ones. Its proof is in [`../braver/PLAN.md`](../braver/PLAN.md), "The ruler".
 
 **The new table.** `forks` knows `--table mixed:N:KIND:NAME` since this kit: N weak ones in chairs that move round, the strong one's name in the others. Tests in `engine/crates/exam/tests/forks.rs`: the plain chips and the ruler agree there to the last digit on small games, and the old tables give the same digits as main's engine before the change (`the_old_tables_stay_as_they_were`).
@@ -85,32 +120,35 @@ The row with three `amateur` was timed beside another job, so it is a little slo
 
 ## The chances of a pass
 
-Made-up exams with these errors, read by the program that reads the real one (`sizes.py`). The figures for `amateur` at five weak ones are guessed at +4 ± 1.31 for the untold bot.
+Made-up exams with these errors, read by the program that reads the real one (`sizes.py`), for one bot typed in. It is made to win 25, 4 and 15 over today's best at five of `formula`, `amateur` and `learned`. For a bot of the braver exam every chance is up to 2 points lower.
 
 | The bot truly wins this much more at mixed tables (formula, amateur, learned) | Chance of a pass | What refuses it most often | Chance that the headline says CLEARLY BEHIND |
 | --- | ---: | --- | ---: |
-| +10, +0, +10 | 96% | five of amateur (3%) | 2% |
-| +16, -3, +6 | 96% | five of amateur (3%) | 83% |
-| +16, -5, +1 | 89% | no clear win (8%) | 100% |
-| +5, +5, +5 | 96% | five of amateur (3%) | 0% |
-| +7, +1, +7 | 96% | five of amateur (3%) | 0% |
-| +4, +4, +4 | 89% | no clear win (8%) | 0% |
-| +3, +3, +3 | 55% | no clear win (43%) | 0% |
+| +10, +0, +10 | 98% | five of amateur (1%) | 2% |
+| +16, -3, +6 | 98% | five of amateur (1%) | 83% |
+| +16, -5, +1 | 90% | no clear win (8%) | 100% |
+| +5, +5, +5 | 98% | five of amateur (1%) | 0% |
+| +7, +1, +7 | 98% | five of amateur (1%) | 0% |
+| +4, +4, +4 | 90% | no clear win (8%) | 0% |
+| +3, +3, +3 | 56% | no clear win (43%) | 0% |
 | +2, +2, +2 | 13% | no clear win (87%) | 0% |
 | +0, +0, +0 | 0% | no clear win (100%) | 9% |
 
 | It loses this much more than today's best to each of three strong strangers | Chance of a pass | The word costs this much at five weak ones of each kind | Chance of a pass |
 | ---: | ---: | ---: | ---: |
-| 0.00 | 96% | 0.00 | 96% |
-| 0.10 | 94% | 0.25 | 95% |
-| 0.20 | 89% | 0.50 | 94% |
-| 0.30 | 76% | 0.75 | 92% |
-| 0.40 | 55% | 1.00 | 90% |
-| 0.50 | 31% | 1.50 | 83% |
-| 0.60 | 13% | 2.00 | 74% |
-| 0.75 | 2% | 3.00 | 49% |
+| 0.00 | 98% | 0.00 | 98% |
+| 0.10 | 96% | 0.25 | 98% |
+| 0.20 | 90% | 0.50 | 96% |
+| 0.30 | 77% | 0.75 | 95% |
+| 0.40 | 56% | 1.00 | 93% |
+| 0.50 | 31% | 1.50 | 87% |
+| 0.60 | 13% | 2.00 | 79% |
+| 0.80 | 1% | 3.00 | 54% |
+| 1.60 | 0% | 4.00 | 29% |
 
-(The second table: with a true gain of 12, 3 and 9 at the mixed tables.)
+(The second table: with a true gain of 12, 3 and 9 at the mixed tables. Its right half: what is lost of those 25, 4 and 15.)
+
+**The same for a true loss among strong strangers, in short: 0 passes 98 times in 100, 0.4 passes 56, 0.8 passes 1, 1.6 never.**
 
 - **A true gain of 5 is seen about 19 times in 20.** What stops it then is luck elsewhere. A gain of 4 passes 9 times in 10, a gain of 3 about every second time, and no gain never.
 - **`amateur` decides nothing alone, but it is never hidden.** If the bot truly loses 3 there and wins 16 beside `formula`, as the lab's page would have it for A, it passes, and the headline very likely says CLEARLY BEHIND beside the verdict.
@@ -122,10 +160,12 @@ Made-up exams with these errors, read by the program that reads the real one (`s
 | --- | --- |
 | **Among strong strangers a shield is gone.** Untold, a stranger who may be ours makes a hand up to 25 times as dear, so the council soon shuts. Told, only its gate and its hedge hold it back | **Yes:** the strong tables, and the strong seats of the mixed ones |
 | **`amateur` at mixed tables.** In the lab A told was -2.6 ± 3.9 there and B told -4.8 ± 3.4 | **Yes, but it refuses nothing:** the page shows the figure, and the headline names a loss of 2 errors |
-| **Weak tables:** the council opens sooner, on fewer notes | **Yes,** told less untold |
+| **Weak tables:** the council opens sooner, on fewer notes | **Yes:** told less untold, or against today's best itself |
 | **A second bot of ours at the table** | **No, and it can't.** The word is then wrong. On paper two told ones lose a cheat 31 an evening with A and 16 with B, and five lose him 96 and 58. A rule for whoever seats the bot has to prevent it, not an exam |
 | **A cheat against one of ours, told** | **No.** Paper figures below; the owner's line decides |
-| **Two or more weak kinds at one table; one weak one or four of five** | **No** |
+| **Two or more weak kinds at one table; four weak ones of five** | **No.** One weak one of five is shown and decides nothing |
+| **Fewer than six players, other stacks than 100 blinds** | **No** |
+| **Strong strangers whose files the bot carries in its notes** | **No, on purpose:** who carries a file of a counted table isn't played |
 | **The same people for more than 300 hands** | **No.** In the lab most was won after hand 100, so 300 hands should say too little rather than too much |
 
 ## The attackers: why nothing new is asked
@@ -133,8 +173,9 @@ Made-up exams with these errors, read by the program that reads the real one (`s
 The exams' attackers sit against **five** of ours. There the word would be wrong five times over, and nobody will ever say it there. So their old tables can't be asked about a told bot, except for one thing:
 
 - **fcpa6 and wide-T know our file and nobody's notes.** They play without a history of the council's notes, so the council never opens against them. Told, untold and today's best are then one and the same bot to them. In the braver exam's practice both met the same bot to the last digit.
-- **So a small part checks just that** (1,000 hands of fcpa6). If he meets another bot, the reason above is wrong, and the exam refuses the pass instead of guessing.
-- What they win from today's best stands in its own exam and stays as it is.
+- **So a small part checks just that** (1,000 hands of fcpa6, among the first pieces that are played). The program only asks whether the two bots were the same: a yes or a no, no figure.
+- **If it is the same bot,** what both attackers win from today's best stands in its own exam and stays as it is.
+- **If he meets another bot,** the machines put both attackers in full on their list by themselves: 20,000 hands of fcpa6 and 8,000 of wide-T, as in the braver exam, with its limits. A new way of guessing cards on the river or another rule for the last 40 blinds may well do that.
 
 **What would be new with one of ours at the table is a cheat:** somebody who plays badly until the council opens, and then strikes. No attacker of ours does that, and building one is a job of its own. There are paper figures (`SITS_ALONE.md`, part 4, on `claude/mixed-pots-1`), bb/100 that a perfect cheat takes from one of ours, told and rightly so:
 
@@ -147,24 +188,37 @@ They are an upper bound: at the table a live cheat got about half of what the pa
 
 ## What it costs
 
-| Part | Core hours, one bot | Two bots |
-| --- | ---: | ---: |
-| mixed | 133.9 | 145.6 |
-| strong | 50.1 | 58.5 |
-| weak | 37.5 | 50.1 |
-| looks at itself | 3.0 | 3.2 |
-| **all** | **225** | **257** |
+| Part | Core hours, one bot typed in | One from the braver exam | Two from there |
+| --- | ---: | ---: | ---: |
+| mixed | 133.9 | 133.9 | 145.6 |
+| strong | 50.1 | 50.1 | 58.5 |
+| weak | 76.2 | 37.5 | 50.1 |
+| looks at itself | 3.0 | 3.0 | 3.2 |
+| one weak one, only shown | 14.2 | 14.2 | 15.5 |
+| **all** | **277** | **239** | **273** |
+| both attackers in full, only if fcpa6 meets another bot | 52.2 | 52.2 | 78.3 |
 
-The seconds a hand were measured on a free machine with the real files (below), with a tenth on top. A machine that is slower by a quarter still ends inside five hours at 18 machines.
+The seconds a hand were measured on a free machine with the real files (below), with a tenth on top. A carried file and a guess more make a bot slower, so the day's `measure` has the last word.
+
+## Until nothing is missing
+
+- **Every machine has a share of its own,** cut into pieces of about ten minutes, at most 15 as reckoned.
+- **Whoever is through looks at the branches of all others.** Beside the rows of each lies a small list: which pieces are there, which one it is playing, how fast its tables really are. Only the lists are fetched, never a row.
+- **It takes a piece from the machine that owes the most minutes,** the one which that machine would reach last, says so on its own branch, plays it and pushes. Again and again, until nothing is missing.
+- **A machine that dies** owes the most after a while, so the others take its pieces over. What somebody says he is playing counts for an hour.
+- **Two that play the same piece** do no harm: the rows have to be the same, and the reader holds them against each other.
+- **A piece whose file a machine lacks** goes to one that has it. So at least two machines should hold each file.
+- **A piece that crashes twice on a machine** is left to others, and after two machines nobody tries it again. The headline names it.
 
 ## Trade-offs (the owner's four safeguards)
 
 1. **Errors at the mixed tables** are larger than a small gain needs. A true gain of 3 is often missed. Nothing false gets through more often. Cost to play: none.
 2. **`big-tree` left out of the five strong ones.** If the word costs something against our own kin alone, only the mixed tables show it. Expected cost below 0.2 bb/100: untold, the council never opened against it in the practice.
-3. **Told less untold instead of told less today's best at five weak ones.** It leans on the braver exam's figures, played on other cards. Both errors are in the sum, so nothing is hidden.
+3. **For a bot of the braver exam, told less untold instead of told less today's best at five weak ones.** It leans on the braver exam's figures, played on other cards. Both errors are in the sum, so nothing is hidden.
 4. **No second count of the ruler (`check-direct`)** as in the braver exam: the same ruler with the same thinking is judged there. The comparison with plain chips stays.
 5. **A move that differs is played on 20 times** at tables with weak ones, 50 times in the braver exam. In the practice more than half of the hours at five weak ones went into these play-outs. With 20 a hand there takes 0.6 of the time, and its error grows by at most a fifth. The mean stays the same. Cost to play: none.
-6. **Not measured, so over the line of 2 bb/100 by the rule on unknown costs: the cheat.** That is why a pass isn't an adoption.
+6. **At five weak ones a typed bot has fewer hands than in the braver exam** (45,000 a test at `formula`, 30,000 at `learned` and 19,800 at `amateur` less). It is enough only for a bot that wins clearly there. One that merely draws level with today's best at `amateur` would be refused 7 times in 10. Cost to play: none, it errs on the safe side.
+7. **Not measured, so over the line of 2 bb/100 by the rule on unknown costs: the cheat.** That is why a pass isn't an adoption.
 
 **The free check before:** the lab's page for all five weak kinds, and `told_real.sh` on the real file if the manager wants it first. **Coverage:** three weak kinds, two mixtures, four strong files, one attacker. **Review:** not asked for, nothing is paid.
 
@@ -178,8 +232,7 @@ The seconds a hand were measured on a free machine with the real files (below), 
 | `big-tree` | 13 to 15 | 12 to 15 |
 | `five` alone, with its mend | 16 to 18 | 16 to 18 |
 
-A machine that goes on with its neighbour's share needs that one's files too, or it leaves those parts.
-
+The table was cut for bots of the braver exam. `told.py machines 18` prints it for whoever was chosen. **A file that a typed bot carries is needed on every machine.** A machine that helps takes only pieces whose files it has.
 
 - **`five` and its mend** lie on every machine that played the braver exam. The table above says who needs what else, by number. **The numbers are free to give out:** let the machines that hold a stranger from the braver exam take the numbers that need it.
 - `small` 0.4 GB, `second` in its small form 0.42 GB, `big-tree` 1 GB. The outside bot's file (4.2 GB) needs no delivery: the machine makes it itself in about 50 minutes (`docs/research/runs/outside_bot/small/get.sh`).
@@ -189,12 +242,12 @@ A machine that goes on with its neighbour's share needs that one's files too, or
 
 With `J=docs/research/runs/exam/told`, from the repository's root:
 
-1. The braver exam's rows are all there and its page is read.
-2. `python3 $J/told.py choose A B` (or one of them). It changes `settings.json` and nothing else.
-3. `python3 -m pytest tools/exam/tests/test_told.py`, then commit and push. **From here on no rule, limit or size changes.**
-4. `python3 $J/told.py machines 18` shows who needs which file, `python3 $J/told.py start 18` prints the one text for all machines. Each gets its number and nothing else.
-5. Each machine builds, checks its files, plays detached and pushes its rows unread every 20 minutes. The same line goes on after a stop. Who is through early takes its neighbour's share from the end.
-6. `python3 $J/told.py collect BRANCH BRANCH ...` says what is missing, with the command that plays it.
+1. **Who sits.** A typed bot: write its entry into `settings.json` under `typed` (one line for each key of the settings), then `python3 $J/told.py choose NAME`. A bot of the braver exam: when that exam's rows are all there and its page is read, `python3 $J/told.py choose A`. Both at once: `choose A NAME`.
+2. `python3 $J/told.py names` prints the bots word for word. Look at them.
+3. On a machine with all files and a built engine: `python3 $J/told.py measure` (about an hour). It writes noise and seconds into the settings. `sizes.py` (with `PRACTICE=1 SMALL=99999`) then says what they do to the errors.
+4. `python3 -m pytest tools/exam/tests/test_told.py`, then commit and push. **From here on no rule, limit or size changes.**
+5. `python3 $J/told.py machines 18` shows who needs which file. `python3 $J/told.py start COMMIT BRANCH BRANCH ...` prints the one text for all machines, with every machine's branch in the order of the numbers. Each gets its number and nothing else.
+6. Each machine builds, checks its files, plays detached, pushes its rows unread every 20 minutes, and then helps until nothing is missing. The same line goes on after a stop. `python3 $J/told.py collect BRANCH BRANCH ...` fetches the rows and says what is missing, with the command that plays it.
 7. When it says `nothing is missing`: commit `rows/`, then once `python3 $J/told.py read > $J/RESULTS.md`.
 
 ## Tried here

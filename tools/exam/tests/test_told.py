@@ -400,7 +400,7 @@ def test_a_typed_bot_sits_with_its_whole_name(raw, new, monkeypatch):
     assert who["both"] == who["rival"].replace(X.B.TODAY, WORDS["A"] + f"&stranger={far}@never-all-in&shared=off") and who["word"] == who["more"] == f"apart:{who['both']} than {who['rival']}"
     other = X.choose(with_typed(raw, D=WHOLE), ["typed"])
     whole = X.bots(X.chosen(other))["both"]
-    assert X.called(other) == "D" and whole.startswith("both:hands=posterior@river:council:/") and "&unless=lost&" in whole and "{" not in whole and other["open"] == [] and X.closed(other).startswith("closed: D")
+    assert X.called(other) == "D" and whole.startswith("both:hands=posterior@river:council:/") and "&unless=lost@patched:" in whole and "{" not in whole and other["open"] == [] and X.closed(other).startswith("closed: D")
     parts = X.parts(new)
     assert "far" in K.needs(new, parts["formula-1"]) and "far" in K.needs(new, parts["fcpa6"]) and "far" not in K.needs(new, parts["check-bad"]) and new["files"]["far"]["sha256"] == "ab" * 32
     assert "| `far` | `~/bots/far/strategy.bps` | 0.4 GB |" in X.start_text(X.chosen(X.choose(with_typed(raw, C=NEW), ["C"])), "c" * 40, list("abc"))

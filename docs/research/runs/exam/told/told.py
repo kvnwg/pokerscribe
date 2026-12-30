@@ -855,9 +855,10 @@ def turns(cfg, i, n, own_only):
 
 
 def nothing_missing(cfg, i, n):
-    """After the last turn: is every piece on some branch or here?"""
+    """After the last turn: is every piece on some branch or here? What is only shown doesn't count."""
     here, others = my_list(cfg, i), Others(cfg, i, os.environ.get("BRANCHES", "").split()).look()
-    return next_piece(cfg, n, i, {**here, "died": []}, {j: {**x, "playing": None, "died": []} for j, x in others.lists.items()}, time.time()) is None
+    p = next_piece(cfg, n, i, {**here, "died": []}, {j: {**x, "playing": None, "died": []} for j, x in others.lists.items()}, time.time())
+    return p is None or "shown" in parts(cfg, K.small())[p[0]]
 
 
 # --- everything that hangs on the words, measured in one go -------------------------------------------------
@@ -901,7 +902,7 @@ def measure(cfg, sessions):
                 print(f"| {name} | {n:,} | {called(cfg, 'AB'[k])} | {off[-1]:.2f} | {100 * sum(r['arms'][k]['forks'] for r in rows) / n:.1f} | {seconds:.2f} |")
             if p["kind"] == "attack":
                 print(f"| {name} | {n:,} | all | | | {seconds:.2f} |")
-        out["seconds"][table] = [round(1.1 * sum(x[3] for x in some) / len(some), 3) if j == two else x for j, x in enumerate(cfg["seconds"][table])]
+        out["seconds"][table] = [round(1.2 * sum(x[3] for x in some) / len(some), 3) if j == two else x for j, x in enumerate(cfg["seconds"][table])]
         if off:
             out["noise"][table] = max(cfg["noise"][table], round(max(off), 2))
     print("\nfcpa6 meets " + ("ANOTHER BOT than today's best: both attackers will be played in full" if differs(cfg, rows) else "one and the same bot: the attackers aren't asked again"))
@@ -917,7 +918,7 @@ if __name__ == "__main__":
     os.environ["W"] = os.environ.get("W") or os.path.expanduser("~/told-exam")
     what, rest = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     os.makedirs(K.work(), exist_ok=True)
-    mine = os.path.join(HERE, "settings.json")
+    mine = os.environ.get("SETTINGS") or os.path.join(HERE, "settings.json")
     if what == "choose" and rest:
         with open(mine, encoding="utf-8") as f_:
             B.write(choose(json.load(f_), rest, braver_exam), mine)
@@ -926,7 +927,7 @@ if __name__ == "__main__":
         out_ = measure(K.settings(), int(rest[0]) if rest else 8)
         with open(mine, encoding="utf-8") as f_:
             B.write({**json.load(f_), "noise": out_["noise"], "seconds": out_["seconds"]}, mine)
-        print("written into the settings: the noise (only ever larger than planned) and the seconds, a tenth on top. sizes.py says what they do to the errors")
+        print("written into the settings: the noise (only ever larger than planned) and the seconds, a fifth on top: a tenth for loading the files before every piece, a tenth for a slower machine. sizes.py says what they do to the errors")
     elif what == "free" and rest:
         K.play(K.settings(), rest)
     elif what in ("machine", "help") and len(rest) == 1:
