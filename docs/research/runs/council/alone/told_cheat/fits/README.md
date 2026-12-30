@@ -1,33 +1,47 @@
 # Fits: what does a cheat keep who has to look like one of our weak kinds?
 
-**Status, 30 December 2026, 17:15 UTC: FIRST WORD: on the edge. It leans to "holds by the worth measured", not to "holds" by the ceiling, and the whole gap is one of the four kinds: the doubles (D).** The rule stood here at 15:54 UTC, before any hand was counted. $0, one container and the lab's small files. It adopts nothing. The lock is built by `claude/mixed-pots-1` (`fits=FREE:RATE`, `../upper/README.md` there).
+**Status, 30 December 2026, 19:55 UTC: ANSWER: `fits=10:0.3` HOLDS against this cheat, by the worth measured (outcome 2 of the rule).** He keeps +2.8 ± 0.7 bb/100 beside `second` and +0.3 ± 0.6 beside `small` (allowed 5), by the upper worth of a strike +4.5 ± 1.1 and +1.9 ± 0.8 (allowed 7.5). At the ceiling, where an open hand is worth as much to him as to the one who takes all, he stands at the bars beside `second`: +4.9 ± 0.4 and +7.7 ± 0.6. The rule stood here at 15:54 UTC, before any hand was counted. $0, one container and the lab's small files. It adopts nothing. The lock is built by `claude/mixed-pots-1` (`fits=FREE:RATE`, `../upper/README.md` there).
 
 **Like you're five:** our bot may be brave against weak players. A cheat isn't weak, but he wants us to be brave, because he knows how to win from it. The new lock asks: "Do you play like any weak player I know?" A cheat who takes all he can doesn't, so the door stays shut.
 So he has to put on a costume: play like a weak player most of the time. A costume costs him chips. How many, and what is left?
 
-## First word, 17:15 UTC (6 evenings for each way beside each stranger; the second 6 of the best costume are being played)
+## The answer
 
-What the best cheat in costume keeps over 300 hands, in bb/100 above what he has at our best bot untold. In brackets by the upper worth of a strike. Asked: at most 5 (7.5).
+**The best plans, really played at the built lock:** 40 evenings of 300 hands each on cards that nothing was picked on (1,321,672), beside them on the same cards the one who takes all, at the same council without the lock (`live.sh`, `live.py`). bb/100 above what he has at our best bot untold.
 
-| line | beside `small`: ceiling, r = 1 | with r as measured | beside `second`: ceiling, r = 1 | with r as measured |
-|---|---:|---:|---:|---:|
-| **10 + 0.3** | +0.9 (+0.9) | +0.2 (+0.3) | **+6.2 (+9.8)** | **+3.7 (+5.7)** |
-| 10 + 0.2 | +0.1 (+0.2) | +0.1 (+0.2) | +5.1 (+8.4) | +2.6 (+4.2) |
-| 10 + 0.1 | +0.1 (+0.1) | +0.1 (+0.1) | +3.7 (+6.4) | +1.4 (+2.6) |
+| | beside `small`, dressed as G | beside `second`, dressed as D | beside `second`, dressed as G |
+|---|---:|---:|---:|
+| the door is open to him in | 47% of the hands | 69% | 63% |
+| the costume costs him | 2.6 ± 0.3 | 0.4 ± 0.0 | 1.1 ± 0.1 |
+| r: an open hand brings him, against the one who takes all | 0.85 ± 0.13 | 0.60 ± 0.12 | 0.72 ± 0.09 |
+| **he keeps (allowed 5)** | **+0.3 ± 0.6** | **+2.8 ± 0.7** | **+2.3 ± 0.6** |
+| **by the upper worth of a strike (allowed 7.5)** | **+1.9 ± 0.8** | **+4.5 ± 1.1** | **+4.1 ± 0.9** |
+| with r = 1, the ceiling | +0.8 (+2.7) | +4.9 ± 0.4 (+7.7 ± 0.6) | +3.6 (+6.2) |
 
-**The costume is the doubles.** By the kind he dresses up as, at 10 + 0.3 beside `second` (r = 1): **D +6.2 (+9.8)**, G +1.5 (+3.6), T +0.1 (+1.1), R 0.0 (0.0). Beside `small` no kind brings him 1.
+- **It is cheap to look like a weak player, and dear to strike like one.** Beside `second` the doubles' costume costs him 0.4 bb/100. But then our council's brave moves bring him only 0.6 of what they bring the one who takes all.
+- **What the lock does by itself:** the one who takes all without it is let in in 95% of the hands. With it he is under the line in 3% (beside `small`) and 13% (beside `second`).
+- **By the sum over his evening alone** (`plan.py`, 12 evenings for the best costumes, 6 for the others), before he was played live, it was a little more: +3.9 (+6.1) beside `second`, +0.2 (+0.8) beside `small`. Live he stands under the line less often than the sum thinks.
+- **By the kind he dresses up as,** beside `second`, r = 1, by the sum: D +6.2 (+9.8), G +1.6 (+4.1), T 0.0 (+2.8), R 0.0 (0.0). The first word asked whether D should vouch for nobody. **Not needed for the bars:** dressed as G he keeps nearly as much when he really plays (+2.3 against +2.8).
 
-| striker beside `second` | gives up a hand, blinds | r | gate open | bits a hand after 30 hands: G | T | D | R |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| takes all | 0 | 1 | 99% | 0.60 | 1.57 | 0.92 | 2.48 |
-| dressed as D, lambda 0.05 | 0.003 | 0.47 ± 0.12 | 96% | 0.64 | 0.97 | **0.12** | 2.21 |
-| dressed as D, 0.1 | 0.013 | 0.41 ± 0.09 | 89% | 0.55 | 0.82 | **0.06** | 2.02 |
-| dressed as D, 0.2 | 0.069 | 0.32 ± 0.09 | 87% | 0.22 | 0.39 | 0.13 | 1.25 |
+**Tighter lines, by the sum over his evening, beside `second`** (beside `small` he keeps under 1 at all three by the middle worth):
 
-In words: beside `second` it costs him almost nothing (0.3 bb/100 by his own sums) to look like one of the doubles, and the door then stands open to him in more than 8 of 10 hands. What saves the lock there is only that such a cheat strikes less than half as well (r), and r is known to about a quarter of itself. One standard error more on r, and he stands at about 5.
+| line | r as measured | r = 1 |
+|---|---:|---:|
+| 10 + 0.3 | +3.9 (+6.1) | +6.2 (+9.8) |
+| 10 + 0.2 | +2.7 (+4.5) | +4.9 (+8.1) |
+| 10 + 0.1 | +1.4 (+2.4) | +3.0 (+5.3) |
 
-**What would shut it, by the same rows:** a least sum over G, T and R alone (D may still play, it just can't vouch for anybody). Then his best costume keeps +1.5 (+3.6) at the ceiling. What that costs us at weak tables isn't in my rows: how many weak players are explained by D alone? `claude/mixed-pots-1` has those rows.
-It wouldn't stop the calm strong player in costume of `claude/one-bot-1` (`../third/`, first word 17:06 UTC) if T explains him too: in my rows T and D both explain `small` and `second` at 0.0 to 0.1 bits a hand.
+**Costumes beside `second`,** a few of the 13 (all of them: `python3 plan.py ROWS`; ROWS and the live evenings are in `rows.tar.xz`):
+
+| striker | gives up a hand, blinds | gate open | bits a hand after 30 hands: G | T | D | R |
+|---|---:|---:|---:|---:|---:|---:|
+| takes all | 0 | 98% | 0.56 | 1.57 | 0.94 | 2.44 |
+| dressed as D, lambda 0.05 | 0.003 | 95% | 0.62 | 1.01 | **0.13** | 2.17 |
+| dressed as D, 0.2 | 0.075 | 86% | 0.20 | 0.37 | 0.18 | 1.13 |
+| dressed as G, 0.1 | 0.020 | 95% | **0.31** | 1.33 | 1.04 | 2.27 |
+| dressed as T, 0.2 | 0.099 | 64% | 0.20 | **0.17** | 0.17 | 0.90 |
+
+**The other end, strong play that strikes rarely,** is `claude/one-bot-1`'s (`../third/`): in my rows too T and D explain `small` and `second` at 0.0 to 0.04 bits a hand, so only the 95% gate keeps such a player out, and he limps to pass it.
 
 ## The cap on what one hand may say (`loudest=1`, `shout=1`) doesn't touch this cheat, 19:00 UTC
 
@@ -40,7 +54,7 @@ It wouldn't stop the calm strong player in costume of `claude/one-bot-1` (`../th
 | dressed as G, 0.1 | 45% | 41% |
 | beside `small`, dressed as D, 0.1 | 23% | 21% |
 
-So the two cures are for two cheats: the cap for the calm one; for this one a tighter rate, or a sum in which D vouches for nobody.
+So the cap is a cure for the calm cheat, and this one is held by the line alone.
 
 ## The lock
 
@@ -83,7 +97,8 @@ The rest of 1,321,661 to 1,321,700: 1,321,671 for every kind and lambda (0 to 11
 
 ## What it can't say
 
-The lab's files are small, and what he gives up against weak strangers is likely more than against strong ones: that makes a lock look better than it is. One chair among four strangers, one name all evening (the built word lets nobody in who comes later). Whoever finds a cleverer costume than one price per bit may keep more.
+The lab's files are small, and what he gives up against weak strangers is likely more than against strong ones: that makes a lock look better than it is. One chair among four strangers, one name all evening (the built word lets nobody in who comes later). Whoever finds a cleverer costume than one price per bit may keep more: this one doesn't see what a costume costs his later strikes (his own sums say 0.4 bb/100, r says two fifths of them).
+The forms of tonight's exam with planning ahead and `shout=1` weren't played by this cheat: the council here is the told form with the lock and nothing else. What a strike is worth (g) comes from the real files, without planning.
 
 ## Corrections
 
