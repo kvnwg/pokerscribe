@@ -31,7 +31,7 @@ join() {
 push() ( # HEADLINE. Good only if the branch holds the rows. One at a time
   flock 9; [ "${2:-}" != loop ] || [ ! -e "$W/over" ] || exit 0       # nothing after the last headline
   mkdir -p $ROWS; f=$ROWS/machine-$M-of-$N.tar.xz
-  tar -C "$OUT" --exclude='*.part' --exclude='*.txt2' --exclude='*.odds2' --exclude='notes/*.txt' --exclude='notes/*.his' -cJf "$W/rows.part" . && mv "$W/rows.part" $f || { say "the rows couldn't be packed"; exit 1; }
+  tar -C "$OUT" --exclude='*.part' --exclude='*.txt2' --exclude='*.odds2' --exclude='notes/*.txt' --exclude='notes/*.his' -cJf "$W/rows.part" . 2>> "$W/push.txt"; [ $? -le 1 ] && mv "$W/rows.part" $f || { say "the rows couldn't be packed"; exit 1; }      # 1: a file grew meanwhile
   for wait in 2 4 8 16 0; do
     git add -f $f; git commit -qm "$1" --allow-empty -- $f 2>> "$W/push.txt"
     git push -q "${REMOTE:-origin}" "HEAD:refs/heads/$BRANCH" 2>> "$W/push.txt" && [ "$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH" | cut -f 1)" = "$(git rev-parse HEAD)" ] && [ "$(git hash-object $f)" = "$(git rev-parse -q --verify "HEAD:$f")" ] && exit 0
