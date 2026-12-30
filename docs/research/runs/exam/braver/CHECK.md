@@ -1,5 +1,35 @@
 # The braver exam, checked from outside before it is played
 
+## Checked again at acb28bee5, "READY FOR FREE MACHINES" (30 December 2026, 01:52 to 02:00 UTC)
+
+**Nothing is left that should hold up the start. Every cure does what it says, and none of them breaks something else that I could find.** The engine hasn't changed since the first check.
+
+| Finding | Now | Seen in |
+| --- | --- | --- |
+| 1. Two forms of one stranger | Machine 2 is refused before anything starts | `machines.sh forms` |
+| 2. `PUSHED`, and it wasn't | Somebody else's commit on the branch comes along, and the rows go out. The place to push to gone for half a minute: it says so, tries on, and then both headlines are there. Gone for good: `NOT PUSHED`, and no word of being done | `machines.sh moved refused` |
+| 3. One verdict beside a failed look | Both say nothing, and A's page names B's look as the reason | `verdicts.py 5` |
+| 4. One crash, one lost machine | Died once: named with its signal, the others go on, played at the end, all rows there. Dies every time: the nine other parts are played and pushed, the headline names the four dead ones, and the second share follows | `machines.sh crash` |
+| 5. A changed reader | The page says which program was changed, and the command that shows it. Unchanged: "the one of that commit, to the letter" | a copy with a line added to `braver.py` after the rows |
+| 6. After "says nothing" | The rule is in the plan, before the first hand | `PLAN.md` |
+| 8. `FETCH` | `start` refuses it | |
+| 9. Number 0, or 4 of 3; practice; two `pack`s | Refused; the headline says PRACTICE; each archive is moved into its place whole | `machines.sh numbers` |
+
+**What a cure could have broken, and didn't:**
+- All made-up exams give the same verdicts as before, for one candidate and for two, and A's page is still line for line the page of A alone (`verdicts.py 1 2 4 7 8`).
+- A container that dies in the middle comes back with everything that was pushed. A branch with older work that clashes joins, and the kit stays the commit's to the letter. Both also from a shallow clone, as cloud containers have (`SHALLOW=1 machines.sh container older`).
+- **The step that is still to come:** in a copy I put in both candidates' words with `rise=0.04`. `choose` takes them with their names and changes `settings.json` alone, all 75 tests hold, and `start 18` prints its text. Without words it refuses.
+
+**Left, both small and none worth a delay:**
+- **A figure that isn't a number still passes a limit,** and rows without B's arm still stop the reader with a bare `IndexError` (`verdicts.py 8`). The engine has made neither in any try. If the page ever shows `nan`, it is no verdict.
+- **While the last push fails, the machine doesn't help its neighbour,** up to an hour and a half. That costs time and no rows.
+
+**Not tried by me:** the real files, and another kind of processor.
+
+---
+
+# The first check, up to ba8df84b5
+
 30 December 2026, 00:44 to 01:30 UTC, $0. Read and tried at `claude/braver-exam-1`, 4f102a235, 85692527f's two candidates (c677ac5f9, 14a189a6c) and **ba8df84b5, the newest then**. Nothing in the kit was changed. Made-up rows, practice seeds and small lab files alone.
 
 **In one paragraph.** The reader does what the plan says in every made-up exam but one: with two candidates it can give a verdict on one while the exam's look at itself has failed for the other. No figure can be seen before every row that decides is there. One thing could have cost the night, two forms of the bigger stranger; it is cured. The thing most likely to go wrong unseen now is a machine that says `PUSHED` when its push failed.

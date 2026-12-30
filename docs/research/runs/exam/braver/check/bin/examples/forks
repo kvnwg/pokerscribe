@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Stands in for the game program: rows that depend on the seed, the table and the session alone. DIE=word: the first call at a table with that word is killed, once."""
+"""Stands in for the game program: rows that depend on the seed, the table and the session alone. DIE=word: the first call at a table with that word is killed, once; ALWAYS=1: every one."""
 import re, sys, json, random, time, os
 a = dict(zip(sys.argv[1:], sys.argv[2:]))
 g = lambda k: a["--" + k]
 first, count, hands = int(g("first")), int(g("count")), int(g("hands"))
 arms = g("arms").split(",")
 die = os.environ.get("DIE")
-if die and die in g("table") and not os.path.exists(os.environ["W"] + "/died"):
+if die and die in g("table") and (os.environ.get("ALWAYS") or not os.path.exists(os.environ["W"] + "/died")):
     open(os.environ["W"] + "/died", "w").close()
     os.kill(os.getpid(), 9)
 time.sleep(float(os.environ.get("NAP", "0.3")))
