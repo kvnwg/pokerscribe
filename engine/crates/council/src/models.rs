@@ -200,7 +200,7 @@ pub fn library_with(kinds: &[Kind], seed: u64, people: Option<&Source>, wrong: O
 }
 
 /// A hand's boards so far, sorted once for everybody.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Boards([Option<OnBoard>; 3], [OnceLock<Sorted>; 3], [Card; 5]);
 
 impl Boards {
