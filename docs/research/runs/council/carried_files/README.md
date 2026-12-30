@@ -21,6 +21,15 @@ With `big-tree` and the examiners' files as guesses, the notes are open against 
 | **c** | The schools together, two and three | |
 | **d** | **Only the first pages of a file.** The guess plays the hand by the other file up to a street, and after it by our own file: only before the flop, up to the flop, up to the turn. Such a cut file needs no card tables for what is left out. Before the flop a file of ours is 28 MB and packs to a few | If most of what is strange about a strong stranger shows before the flop, one could carry ten schools in the room of one |
 
+**What a cut would save** (`sizes.py`, 06:19 UTC), MB on the disk in the small form, up to and with each street:
+
+| | Before the flop (packed) | Flop | Turn | Whole |
+| --- | ---: | ---: | ---: | ---: |
+| `second`, full size, today's lean tree | 8 (4) | 57 | 171 | 416 |
+| `big-tree` | 19 (15) | 92 | 356 | 989 |
+| `five` | 61 (49) | 95 | 268 | 750 |
+| Card tables of its own | none | 1 | 15 | 139 |
+
 Whoever trains more than a quarter of an hour writes the time here. If a tree doesn't fit this machine's 15 GB, it gets fewer card groups, and that stands here too.
 
 ## How it is measured
