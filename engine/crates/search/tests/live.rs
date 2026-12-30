@@ -479,9 +479,12 @@ fn moves_the_file_hardly_makes_are_left_out_on_every_street() {
     }
 }
 
-/// `known=0.01&unless=lost`. Four have 60 big blinds, the file knows 20: a raise to 20 is its all-in, so once that is called its hand is over while the
-/// real one goes on. There it only checks or calls, and `known=` takes that for the only moves that aren't rare: the searcher can't bet or fold any more. With
-/// `unless=lost` it plays there what it has worked out, and where the file can follow the hand it plays as with `known=` alone.
+/// Where the file can't follow the hand it only checks or calls, and `known=0.01` takes that for the only moves that aren't rare. The file knows 20 big blinds.
+///
+/// - **The fault that was mended:** four have 60, a raise to 20 is the file's all-in, it is called, and the hand goes on. There the searcher plays what it has worked
+///   out: it bets, and it folds.
+/// - **At the file's own 20** a raise to 14 is read as all in as well. There nothing changes without `unless=lost`: the searcher checks or calls, whatever it knows.
+/// - Where the file can follow the hand, `known=` holds as ever, and `unless=lost` changes nothing.
 #[test]
 fn where_the_file_is_lost_the_searchers_own_moves_stay() {
     let bp = Arc::new(blueprint());
@@ -491,50 +494,47 @@ fn where_the_file_is_lost_the_searchers_own_moves_stay() {
         Over::new(Arc::clone(&bp), menus, named.settings, Limit::default(), named.turn).unwrap().read_by(bp.clone()).looking_on(bp.clone()).staying(named.near)
     };
     let (free, known, rests) = (play(""), play("&known=0.01"), play("&known=0.01&unless=lost"));
-    let start = State::from_seed(&nlhe::Config::new(&[6_000; PLAYERS], 50, 100, 0, 0).unwrap(), 11);
-    let line = |moves: &[Action]| {
-        let mut state = start.clone();
-        moves.iter().for_each(|&a| state.apply(a).unwrap());
-        state
-    };
     let (fold, call, check, to) = (Action::Fold, Action::Call, Action::Check, Action::RaiseTo);
-    // The first seat opens, the big blind raises to 20 and is called. On the flop it checks, or it bets all it has.
-    let before = [to(300), fold, fold, to(2_000), call];
-    let mut bets = 0.0;
-    for (more, lost) in [(&[check][..], true), (&[to(4_000)][..], true)] {
-        let state = line(&[&before[..], more].concat());
-        let public = PublicState::new(&state);
-        assert_eq!(bp.decision_point(&public).is_none(), lost);
-        let mut other = 0;
-        for c in (0..1326).step_by(13) {
-            let hole = combo_cards(c);
-            if state.board().iter().any(|b| hole.contains(b)) {
-                continue;
+    let says = |who: &Over<TableBlueprint<Category>>, public: &PublicState<'_>, hole| {
+        let mut out = lbr::ActionProbs::new();
+        lbr::Strategy::action_probs(who, public, hole, &mut out);
+        out.as_slice().to_vec()
+    };
+    let passive = |x: &(Action, f64)| matches!(x.0, Action::Check | Action::Call);
+    for (stacks, raise, bet, own) in [(6_000, 2_000, 4_000, false), (2_000, 1_400, 600, true)] {
+        // The first seat opens, the big blind raises to what the file takes for all in, and is called. On the flop it checks, or it bets all it has.
+        let mut others = [0, 0];
+        for more in [check, to(bet)] {
+            let mut state = State::from_seed(&nlhe::Config::new(&[stacks; PLAYERS], 50, 100, 0, 0).unwrap(), 11);
+            [to(300), fold, fold, to(raise), call, more].into_iter().for_each(|a| state.apply(a).unwrap());
+            let public = PublicState::new(&state);
+            assert!(bp.decision_point(&public).is_none() && bp.trained_for(&public) == own, "{stacks}");
+            for c in (0..1326).step_by(13) {
+                let hole = combo_cards(c);
+                if state.board().iter().any(|b| hole.contains(b)) {
+                    continue;
+                }
+                let (free, known, rests) = (says(&free, &public, hole), says(&known, &public, hole), says(&rests, &public, hole));
+                assert_eq!(rests, free, "{stacks}");
+                match own {
+                    true => assert!(known.iter().all(|x| x.1 == 0.0 || passive(x)), "{known:?}"),
+                    false => assert_eq!(known, free),
+                }
+                others[(more != check) as usize] += free.iter().any(|x| x.1 > 0.5 && !passive(x)) as usize;
             }
-            let says = |who: &Over<TableBlueprint<Category>>| {
-                let mut out = lbr::ActionProbs::new();
-                lbr::Strategy::action_probs(who, &public, hole, &mut out);
-                out.as_slice().to_vec()
-            };
-            let (free, known, rests) = (says(&free), says(&known), says(&rests));
-            assert_eq!(rests, free);
-            assert!(known.iter().all(|x| x.1 == 0.0 || matches!(x.0, Action::Check | Action::Call)), "{known:?}");
-            other += (free.iter().any(|x| x.1 > 0.5 && !matches!(x.0, Action::Check | Action::Call))) as usize;
         }
-        bets += other as f64;
+        assert!(others[0] + others[1] > 10, "{stacks}: the searcher itself hardly ever bets or folds here, the test says nothing: {others:?}");
     }
-    assert!(bets > 10.0, "the searcher itself hardly ever bets or folds here, the test says nothing");
     // An ordinary pot.
     let state = deal(3);
     let public = PublicState::new(&state);
-    assert!(bp.decision_point(&public).is_some());
+    assert!(bp.decision_point(&public).is_some() && bp.trained_for(&public));
     for c in (0..1326).step_by(13) {
-        let hole = combo_cards(c);
-        let mut said = [lbr::ActionProbs::new(), lbr::ActionProbs::new()];
-        lbr::Strategy::action_probs(&known, &public, hole, &mut said[0]);
-        lbr::Strategy::action_probs(&rests, &public, hole, &mut said[1]);
-        assert_eq!(said[0].as_slice(), said[1].as_slice());
+        assert_eq!(says(&known, &public, combo_cards(c)), says(&rests, &public, combo_cards(c)));
     }
+    // One seat with another stack is enough to be away from what the file knows. Other blinds with as many of them aren't.
+    let trained = |stacks: [u32; PLAYERS], small| bp.trained_for(&PublicState::new(&State::from_seed(&nlhe::Config::new(&stacks, small, 2 * small, 0, 0).unwrap(), 1)));
+    assert!(trained([2_000; 4], 50) && trained([4_000; 4], 100) && !trained([2_000, 2_000, 500, 2_000], 50) && !trained([2_000; 4], 100));
     assert!(Named::parse("streets=river&known=0.01&unless=lost@x").is_err() && Named::parse("streets=flop+river&live=98/2/c40&unless=lost@x").is_err());
 }
 

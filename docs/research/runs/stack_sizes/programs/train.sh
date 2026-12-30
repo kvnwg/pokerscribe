@@ -1,7 +1,7 @@
 #!/bin/bash
 # The lab files of README.md, one after the other: one recipe, only the stack differs. $0, 4 cores and 15 GB. A file that is there is kept, so the same command goes on after a stop.
 #   L=folder BIN=target/release bash train.sh [NAME...]
-# Ours: o100, o100b (another seed), o50, o200 on card groups k30. Strangers: s100, s50, s200 on card groups of their own, k30s.
+# Ours: o100, o100b (another seed), o50, o75, o150, o200 on card groups k30. Strangers: s100, s50, s75, s150, s200 on card groups of their own, k30s.
 # The 200-blind tree reserves more memory than the machine has and touches a third of it: echo 1 > /proc/sys/vm/overcommit_memory first.
 set -uo pipefail
 L=${L:?}; BIN=${BIN:?}; T=${T:-4}; ROUNDS=${ROUNDS:-20000000}; cd "$L"
@@ -21,6 +21,10 @@ for name in ${*:-o100 s100 s50 o50 s200 o200 o100b}; do case $name in
   s100)  train s100  100 k30s 1320745 1320748;;
   s50)   train s50    50 k30s 1320746 1320748;;
   s200)  train s200  200 k30s 1320747 1320748;;
+  o75)   train o75    75 k30  1320749 1;;
+  s75)   train s75    75 k30s 1320750 1320748;;
+  o150)  train o150  150 k30  1320766 1;;
+  s150)  train s150  150 k30s 1320767 1320748;;
   *) log "no recipe for $name";;
 esac; done
 log "train.sh ended"

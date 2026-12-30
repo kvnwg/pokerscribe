@@ -43,7 +43,8 @@
 //!   `over`), or was raised (`raised`), several with `+`; `upto=SHARE`: a rare move
 //!   isn't left out but keeps up to this share of the hand's play; `unless=odd`: `known=` rests from the first raise on that somebody else
 //!   makes by a size the strategy doesn't make there ([`oddness`]), in this hand (`docs/research/runs/adapting/README.md`); `unless=lost`: it rests
-//!   where the file's own game can't follow the hand, and the file only checks or calls (`docs/research/runs/stack_sizes/README.md`);
+//!   where the file's own game can't follow the hand, and the file only checks or calls. With other stacks than the file was trained at it does so without the
+//!   word (`docs/research/runs/stack_sizes/README.md`);
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
 //! `blind=X/Y`, `odd=` and `safe=` guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
@@ -680,7 +681,12 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
 
     /// `known=`: takes the moves that the strategy makes more rarely than `least` out of the searcher's play ([`known_by`]). A decision that was
     /// already played stays as it was played.
+    ///
+    /// Where the file can't follow the hand it only checks or calls, and that says nothing about what is rare. With other stacks than those it was trained at, its
+    /// silence therefore holds nothing back (`docs/research/runs/stack_sizes/README.md`, "The fault"). At its own stacks it still does, unless the name has
+    /// `unless=lost`: our best bot passed its exam so.
     fn keep_known(&self, solve: &mut StreetSolve, inputs: &Inputs<'_>, least: f64, rule: Rule) {
+        let silent = self.leaves.as_ref().filter(|l| rule.unless_lost || !l.own_stacks(&PublicState::new(inputs.start)));
         let Some(odd) = (if rule.unless_odd { self.odd_raises(&solve.tree, inputs) } else { Some(Vec::new()) }) else { return };
         for (id, node) in solve.tree.nodes.iter().enumerate() {
             if odd.iter().any(|x| node.path.starts_with(&x.path) && node.path.get(x.path.len()) == Some(&x.action)) {
@@ -693,7 +699,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             if !rule.at.holds(Spot::of(&PublicState::new(&node.state))) {
                 continue;
             }
-            if rule.unless_lost && self.leaves.as_ref().is_some_and(|l| !l.follows(&PublicState::new(&node.state))) {
+            if silent.is_some_and(|l| !l.follows(&PublicState::new(&node.state))) {
                 continue;
             }
             let file = self.read_rows(&solve.tree, &inputs.extras, id, &solve.combos[*player]);

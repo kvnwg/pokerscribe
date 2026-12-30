@@ -270,6 +270,11 @@ pub trait LeafWorker: Sync {
     fn follows(&self, _public: &lbr::PublicState<'_>) -> bool {
         true
     }
+
+    /// Whether everybody sat down with exactly the big blinds that the file was trained at.
+    fn own_stacks(&self, _public: &lbr::PublicState<'_>) -> bool {
+        true
+    }
 }
 
 impl<B: Bucketer + Sync + Send> LeafWorker for TableBlueprint<B> {
@@ -282,6 +287,10 @@ impl<B: Bucketer + Sync + Send> LeafWorker for TableBlueprint<B> {
 
     fn follows(&self, public: &lbr::PublicState<'_>) -> bool {
         self.decision_point(public).is_some()
+    }
+
+    fn own_stacks(&self, public: &lbr::PublicState<'_>) -> bool {
+        self.trained_for(public)
     }
 }
 

@@ -56,9 +56,9 @@ pub struct Rule {
     /// The rule rests at every decision before which somebody else has raised, in this hand, by a size that the strategy doesn't make there
     /// (`quality::rest::oddness`): its chances are then those of another bet and don't say what is rare.
     pub unless_odd: bool,
-    /// The rule rests at every decision that the file's own game can't follow (stacks deeper than it was trained at: somebody has called what it
-    /// takes for an all-in, and the hand goes on). There the file only checks or calls, which says nothing about what is rare
-    /// (`docs/research/runs/stack_sizes/README.md`).
+    /// The rule rests at every decision that the file's own game can't follow (somebody has called what it takes for an all-in, and the hand goes on). There
+    /// the file only checks or calls, which says nothing about what is rare (`docs/research/runs/stack_sizes/README.md`). With other stacks than the file was
+    /// trained at the rule rests there without this word; it is for the file's own stacks.
     pub unless_lost: bool,
 }
 

@@ -4,10 +4,14 @@
 //! ```text
 //! stack_look FILE.bps TABLES RULES [--ask NAME] < hands.txt
 //! stack_look FILE.bps TABLES RULES STACKS HANDS SEED
+//! stack_look FILE.bps TABLES RULES --moves STACKS HANDS SEED NAME [NAME...]
 //! ```
 //!
 //! The second form lets the file play all six seats with STACKS big blinds each (a number, or a list with commas from which every seat's is drawn anew for
 //! each hand) and counts how often it misreads the hand (`count`).
+//!
+//! The third form is for comparing two builds: one seat, another one each hand, raises to any size it likes, the agents take the others in turns, and every hand is a line
+//! with its stacks, its moves and a sum over all chances that the agents gave, to the last digit ([`moves`]).
 //!
 //! A line of `hands.txt`: `STACKS | MOVES | HAND | BOARD`, for example `50 | f f r2.5 f f a | AhKd |`. STACKS is one number of big blinds for everybody
 //! or six, from the button on. MOVES are everybody's, from the seat after the big blind on: `f` fold, `x` check, `c` call, `r7.5` a raise to 7.5 big
@@ -101,6 +105,58 @@ fn count(bp: &TableBlueprint<std::sync::Arc<blueprint::Buckets>>, stacks: &Stack
         share(lost, decisions), share(lost_hands, hands), 100.0 * lost_chips / chips, share(wrong_price, calls), share(much_wrong, shoves), share(wrong_jams, jams));
 }
 
+/// A player without a plan: folds, calls, or raises to any size between the least and all in, small ones more often.
+fn wild(state: &State, draw: u64) -> Action {
+    let legal = state.legal_actions();
+    let passive = if legal.check { Action::Check } else { Action::Call };
+    let part = |k: u64| (mix(draw, k) >> 11) as f64 / (1u64 << 53) as f64;
+    match (part(1), legal.raise) {
+        (x, Some(r)) if x < 0.6 => {
+            let (low, high) = ((r.min_to as f64).ln(), (r.max_to as f64).ln());
+            Action::RaiseTo(((low + part(2) * (high - low)).exp().round() as u32).clamp(r.min_to, r.max_to))
+        }
+        (x, _) if x < 0.7 && !legal.check => Action::Fold,
+        _ => passive,
+    }
+}
+
+/// Prints the hands as lines, and at the end how many of the agents' decisions after the flop in pots of two were made where the file can't follow.
+fn moves(bp: &TableBlueprint<std::sync::Arc<blueprint::Buckets>>, stacks: &Stacks, hands: u64, seed: u64, names: &[String]) {
+    let agents: Vec<_> = names.iter().map(|n| search::agents::strategy(n).expect("an agent that says its chances").strategy).collect();
+    let (mut after_flop, mut lost) = (0u64, 0u64);
+    for hand in 0..hands {
+        let deal = mix(seed, hand);
+        let table = stacks.of(10_000, 6, deal);
+        let mut state = State::from_seed(&Config::new(&table, 50, 100, 0, 0).expect("a table"), deal);
+        let (mut line, mut sum, mut turn) = (String::new(), 0xcbf29ce484222325u64, 0u64);
+        while let Some(us) = state.current_player() {
+            turn += 1;
+            let draw = mix(deal, turn);
+            let move_ = if us as u64 == hand % 6 {
+                wild(&state, draw)
+            } else {
+                let public = PublicState::new(&state);
+                let mut says = ActionProbs::new();
+                agents[us % agents.len()].action_probs(&public, state.hole_cards(us), &mut says);
+                for (a, p) in says.as_slice() {
+                    for word in [word(*a).bytes().fold(0, |h, b| mix(h, b as u64)), p.to_bits()] {
+                        sum = mix(sum, word);
+                    }
+                }
+                if state.street() != nlhe::Street::Preflop && (0..6).filter(|&s| !state.is_folded(s)).count() == 2 {
+                    after_flop += 1;
+                    lost += bp.decision_point(&public).is_none() as u64;
+                }
+                says.sample((draw >> 11) as f64 / (1u64 << 53) as f64).expect("a move")
+            };
+            line += &format!(" {us}:{}", word(move_).replace("to ", "r"));
+            state.apply(move_).expect("a legal move");
+        }
+        println!("{hand} {:?}{line} {sum:016x}", table.iter().map(|&x| blinds(x)).collect::<Vec<_>>());
+    }
+    eprintln!("{hands} hands; the agents' decisions after the flop in pots of two: {after_flop}, of them where the file can't follow: {lost}");
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [file, tables, rules, rest @ ..] = &args[..] else { panic!("stack_look FILE.bps TABLES RULES [STACKS HANDS SEED]") };
@@ -109,9 +165,13 @@ fn main() {
         [flag, name] if flag == "--ask" => Some(search::agents::strategy(name).expect("an agent that says its chances").strategy),
         _ => None,
     };
+    let list = |stacks: &str| Stacks::Drawn(stacks.split(',').map(|x| x.parse::<u32>().expect("big blinds") * 100).collect());
     if let [stacks, hands, seed] = rest {
-        let list: Vec<u32> = stacks.split(',').map(|x| x.parse::<u32>().expect("big blinds") * 100).collect();
-        return count(&bp, &Stacks::Drawn(list), hands.parse().expect("a number of hands"), seed.parse().expect("a seed"));
+        return count(&bp, &list(stacks), hands.parse().expect("a number of hands"), seed.parse().expect("a seed"));
+    }
+    if let [flag, stacks, hands, seed, names @ ..] = rest {
+        assert!(flag == "--moves" && !names.is_empty(), "--moves STACKS HANDS SEED NAME [NAME...]");
+        return moves(&bp, &list(stacks), hands.parse().expect("a number of hands"), seed.parse().expect("a seed"), names);
     }
     for line in std::io::stdin().lock().lines() {
         let line = line.expect("text");
