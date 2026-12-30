@@ -1,6 +1,6 @@
 # A strong stranger in the notes: a third answer beside "weak" and "one of us" ($0)
 
-**Status, 30 December 2026, 05:57 UTC: yes for the third answer, if it is another strong file.** With our other full-size files as guesses at "strong, but not one of us", and never the stranger's own, the notes call a strong stranger weak a quarter as often as with `rise=0.02` (0.17 to 0.33; at most half was asked), and weak players 1.1 points less often. The cheap form, our own file made flatter, does nothing (0.97 times). Now step 2 plays: what that is worth in chips, told that the bot sits alone and untold. Our own bots and the outside bot, offline, $0. Seeds 1,320,921 to 1,320,960 (`strong-stranger` in `../../../seeds.json`). Nothing here adopts anything.
+**Status, 30 December 2026, 07:15 UTC: a third answer from other strong files cuts the wrong "he is weak" to a quarter, but told that it sits alone B still doesn't hold at the strong tables.** It loses 0.53 ± 0.26 bb/100 there instead of 0.82 ± 0.43. The lower end of its range is -1.04, and -0.75 was the line. **Untold it holds** (-0.05 ± 0.06). The cheap form, our own file made flatter, did nothing (0.97 times). The tables with two weak players are next, then the weak ones. Our own bots and the outside bot, offline, $0. Seeds 1,320,921 to 1,320,960 (`strong-stranger` in `../../../seeds.json`). Nothing here adopts anything.
 
 **Like you're five.** Our robot has a notebook. For every player it asks one question: "Is that a weak player, or is it my own brother?" If it is surely a weak one, the robot plays tricks to win more from him. But some players are neither: they are strong, only not our brothers. The notebook has no word for them, so it guesses, and now and then it writes "weak" beside somebody strong. Then the robot plays tricks on somebody who doesn't fall for them, and loses. We give the notebook a third word, "strong stranger", and look at how much less often it is wrong.
 
@@ -129,6 +129,28 @@ So it helps there as much as anywhere, and what it takes from the weak ones it t
 **Order:** strong, two weak, weak; first today's bot and B in its four forms, then A and A3 on the same cards.
 
 (06:16 UTC, before any row was looked at: A and A3, which decide nothing, are played after the next question, [`../carried_files/README.md`](../carried_files/README.md), because the next exam waits for that one.)
+
+## Step 2, the strong tables (read once, 07:13 UTC)
+
+240 sessions of 300 hands, 120 with five of `second` and 120 with five of the outside bot, the same cards for all. bb/100 more than our plain file in the same seat, priced by 60 play-outs a changed move (`results/strong_tables.txt`):
+
+| | Over the plain file | Lower 97.5% bound (must stay above -0.75) | Hands open | `second` | Outside bot |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Today's bot, untold | -0.02 ± 0.27 | -0.55 | 1.2% | +0.08 ± 0.52 | -0.13 ± 0.15 |
+| B with its rise, untold | -0.12 ± 0.15 | -0.42 | 0.1% | +0.11 ± 0.12 | -0.36 ± 0.27 |
+| **B with the third answer, untold** | **-0.05 ± 0.06** | **-0.16: holds** | 0.04% | -0.12 ± 0.11 | +0.02 ± 0.03 |
+| B with its rise, told | -0.82 ± 0.43 | -1.66 | 1.5% | -0.48 ± 0.62 | -1.16 ± 0.59 |
+| **B with the third answer, told** | **-0.53 ± 0.26** | **-1.04: doesn't hold** | 0.5% | -0.27 ± 0.20 | -0.79 ± 0.48 |
+
+- **The question of the day is answered with no.** Told, the third answer closes two of three open hands and takes a third off the loss (+0.29 ± 0.45 against B told, so even that isn't clear). By the rule that isn't enough.
+- **The hands that are left are the dear ones:** an open hand costs about 1.1 blinds with the third answer and 0.5 without it.
+- **Untold, both forms of B hold,** and the third answer costs nothing there.
+
+**Looked at afterwards, deciding nothing:**
+
+- **Nearly all of it is one evening and its like.** One session (outside bot, 82) gives 158 of the 380 blinds lost. 60 of 240 sessions have a changed move at all.
+- **The manager's second cure can't help here.** It was: no push against the last player if the third answer doesn't call them surely weak. But then the gate is shut to them anyway. All 145 moves that are left are against somebody whom the notes call surely weak even beside two other strong files.
+- **What changed is how sure the notes are.** B told moved at log odds of 8.6 in the middle, far above any line. With the third answer it is 5.5, and three quarters of the moves lie below 6.7. The rise asks for 5 at hand 100 and 9 at hand 300, so **the third answer and the rise together** would now shut most of them. In step 1b that pair was open against strangers in 0.5% of the hands instead of 1.1%, and against weak ones in 80.4% instead of 83.5%. It is one more arm for the chips of [`../carried_files/README.md`](../carried_files/README.md), on fresh cards, and nothing is claimed for it here.
 
 ## Step 3: a cheat (written 30 December, 06:02 UTC, before any counted hand of it)
 
