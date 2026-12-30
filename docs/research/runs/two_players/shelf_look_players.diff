@@ -1,0 +1,62 @@
+diff --git a/engine/crates/search/examples/shelf_look.rs b/engine/crates/search/examples/shelf_look.rs
+index 15ede2cb7..8453e0eb8 100644
+--- a/engine/crates/search/examples/shelf_look.rs
++++ b/engine/crates/search/examples/shelf_look.rs
+@@ -10,6 +10,8 @@
+ //! long opening and a hand took, and the memory after opening and after the play (a file that is mapped counts under "of files" as far as it was touched, and
+ //! the machine takes that back when it needs it). For a name on a shelf also: how many of our moves each book was asked for, and in how many hands another
+ //! book was asked for a later move than for the first, because somebody had folded.
++//!
++//! `PLAYERS=2` before the line sits us down with one other instead of five: the other bots take turns by session.
+ 
+ use std::sync::{Arc, Mutex};
+ use std::time::Instant;
+@@ -71,6 +73,11 @@ impl Player for Watched {
+     }
+ }
+ 
++/// How many sit at the table, 2 to 6.
++fn players() -> usize {
++    std::env::var("PLAYERS").map_or(6, |n| n.parse().ok().filter(|n| (2..=6).contains(n)).expect("PLAYERS: 2 to 6"))
++}
++
+ /// How deep everybody sits in a hand with these cards.
+ enum Table {
+     Each(Vec<Chips>),
+@@ -88,8 +95,8 @@ impl Table {
+     }
+     fn at(&self, seed: u64) -> Vec<Chips> {
+         match self {
+-            Table::Each(list) => vec![list[(mix(seed, 3) % list.len() as u64) as usize]; 6],
+-            Table::Arena(stacks) => stacks.of(10_000, 6, seed),
++            Table::Each(list) => vec![list[(mix(seed, 3) % list.len() as u64) as usize]; players()],
++            Table::Arena(stacks) => stacks.of(10_000, players(), seed),
+         }
+     }
+ }
+@@ -105,15 +112,20 @@ fn session(bot: &Arc<Both>, shelf: &Option<Arc<Depths>>, seed: u64, number: u64,
+     let out = Arc::<Mutex<Vec<Hand>>>::default();
+     let watched = Watched { bot: Seated::new(Arc::clone(bot)), now: Hand::default(), hands: Arc::clone(&out), shelf: shelf.clone() };
+     let mut players: Vec<Box<dyn Player>> = vec![Box::new(watched)];
+-    let others = ["sim:station", "sim:nit", "sim:tag#2", "sim:lag", "sim:maniac"].map(|name| arena::simbots::agent(name).expect("a bot"));
+-    players.extend(others.iter().map(Agent::player));
++    let mut others = ["sim:station", "sim:nit", "sim:tag#2", "sim:lag", "sim:maniac"].map(|name| arena::simbots::agent(name).expect("a bot"));
++    let seats = self::players();
++    if seats < 6 {
++        others.rotate_left(number as usize % 5);
++    }
++    players.extend(others.iter().take(seats - 1).map(Agent::player));
+     players.iter_mut().for_each(|p| p.begin_session(number));
+     let mut decisions = Decisions::new();
+     for h in 0..hands {
+         let deal = mix(mix(seed, number), h);
+-        let config = Config::new(&table.at(deal), 50, 100, 0, h as usize % 6).expect("a table");
+-        let seeds: [u64; 6] = std::array::from_fn(|seat| mix(deal, 100 + seat as u64));
+-        let hand = play_hand_known(&config, &Rake::NONE, Deal::from_seed(deal, 6, 0), &mut players, &seeds, &[0, 1, 2, 3, 4, 5], &mut decisions).expect("a deal");
++        let config = Config::new(&table.at(deal), 50, 100, 0, h as usize % seats).expect("a table");
++        let seeds: Vec<u64> = (0..seats as u64).map(|seat| mix(deal, 100 + seat)).collect();
++        let order: Vec<u32> = (0..seats as u32).collect();
++        let hand = play_hand_known(&config, &Rake::NONE, Deal::from_seed(deal, seats, 0), &mut players, &seeds, &order, &mut decisions).expect("a deal");
+         assert_eq!(hand.illegal[0], 0, "an illegal move of ours in session {number}, hand {h}");
+     }
+     drop(players);

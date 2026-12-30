@@ -33,3 +33,14 @@ strong-shallow: 6000 sessions, 311 s, moves that aren't allowed: [0, 0, 0]
   o50 minus o75                   -3.08 ± 0.64   z -4.8   a session spreads 49.3
   o50 minus o100                  -3.26 ± 0.69   z -4.7   a session spreads 53.4
   o75 minus o100                  -0.19 ± 0.56   z -0.3   a session spreads 43.5
+
+# With today's council (trim-rise-0.02) over each file, cards 1,321,422, complete at 16:36 UTC on 30 December, read once (programs/read_bring.py):
+shallow: everybody 100 blinds, five weak players, 400 sessions a kind (formula, amateur, learned)
+  the plain 100-file                            +27.36 ± 2.54   +6.50 ± 2.92  +32.06 ± 3.05   all  +21.97 ± 1.64
+  the council over it                           +79.17 ± 3.15  +32.53 ± 3.25  +61.30 ± 3.22   all  +57.67 ± 1.85
+  the council over the 50-file                  +72.44 ± 2.98  +27.69 ± 2.96  +68.67 ± 3.07   all  +56.27 ± 1.73
+  the council over the 75-file                  +74.06 ± 3.19  +31.88 ± 3.20  +64.13 ± 3.18   all  +56.69 ± 1.84
+  council over 50 minus over 100                 -6.73 ± 2.91   -4.84 ± 2.87   +7.37 ± 2.94   all   -1.40 ± 1.68  z -0.8
+  a session of that difference spreads 58, 57, 59
+  council over 75 minus over 100                 -5.11 ± 2.83   -0.65 ± 2.88   +2.83 ± 2.83   all   -0.98 ± 1.64  z -0.6
+  a session of that difference spreads 57, 58, 57

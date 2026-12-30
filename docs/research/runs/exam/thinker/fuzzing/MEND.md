@@ -2,9 +2,9 @@
 
 ## Like you're five
 
-When somebody bets a little, our file thinks it was more, and gives up too often. Somebody who knows this takes 10 blinds in a hundred hands from the file. Our real bot also thinks for itself when two are left, so perhaps it doesn't fall for it. That is being played now. In case it does, here are three small mends. Each is one word in the bot's name. None of them needs training. Before we take one, we ask two things: is the hole shut, and does it cost us anything against ordinary people, who bet small for honest reasons?
+When somebody bets a little, our file thinks it was more, and gives up too often. Somebody who knows this takes 10 blinds in a hundred hands from the file. Our real bot also thinks for itself when two are left, so perhaps it doesn't fall for it. We played it. It doesn't: he wins nothing from our real bot. But where three or more are left our bot doesn't think, and there he still wins 2 or 3. So here are three small mends. Each is one word in the bot's name. None of them needs training. Before we take one, we ask two things: is the hole shut, and does it cost us anything against ordinary people, who bet small for honest reasons?
 
-**Status (15:21 UTC): the words are built and tested, off unless named. No counted hand is played.** The hole itself: [README.md](README.md).
+**Status (19:20 UTC): the plan is ready, no counted hand is played.** The match against the whole best bot is read ([README.md](README.md)): **the hole is closed there, -0.10 ± 1.15.** So step 2 falls away, and with it `a` and `ac` as mends for our bot. What is left is +2.47 ± 0.30 in pots of three and more, and that is where `bc` speaks: steps 0, 1 and 3 for `bc` stay as written, with the eight lines in section 5. The words are built, off unless named.
 
 ## 1. Where it comes from
 
@@ -60,7 +60,7 @@ The file could only have the true pot in its head if its tree had such a bet. An
 
 **One more that I saw and don't propose yet, (d):** the searcher has a word that lets `known=` rest only where it faces a bet of up to a third of the pot (`at=lead+checked+usual+over+raised`, in `engine/crates/search/src/anchor.rs`). It touches the thinking alone. It would come into question if (a) shuts the hole and costs too much.
 
-**Tests** (`engine/crates/blueprint/tests/read_rules.rs`, four new or longer ones): the words have names; (b) answers like `small-bets` on streets that three began and like `tiny-first` everywhere else, over 6,000 random hands; (c) is the mix of the file's own two answers, for one hand and for a range, also for the second one behind the bet, and changes no reading; and **neither word changes anything, to the last bit, against somebody who makes the menu's own bets in chips.** The last one fails if the 2% that forgive rounding are taken out.
+**Tests** (`engine/crates/blueprint/tests/read_rules.rs`, four new or longer ones): the words have names; (b) answers like `small-bets` on streets that three began and like `tiny-first` everywhere else, over 6,000 random hands; (c) is the mix of the file's own two answers, for one hand and for a range, also for the second one behind the bet, and changes no reading; and **neither word changes anything, to the last bit, against somebody who makes the menu's own bets in chips.** The last one fails if the 2% that forgive rounding are taken out. All of `blueprint`'s tests pass; those of `council`, `play`, `abr6`, `search` and `exam` wait until the match is played, because it needs the machine.
 
 ## 3. What it costs against others
 
@@ -71,16 +71,23 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 - **Among `second` and `small` the difference must be exactly 0:** they have our smallest and our largest sizes. If it isn't, something is wrong and the rest isn't read.
 
 
-**Where, how many hands, how long** (the practice for these figures is still running; they follow in the next commit):
+**Where, how many hands, how long, for one word:**
 
-| Table | Who sits there | Hands for each word | Error in bb/100, about | Core hours |
+| Table | Who sits there | Hands | Error in bb/100, about | Core hours, about |
 | --- | --- | --- | --- | --- |
-| `folk` | five of the open folk, tuning seed 1,317,856 | follows | follows | follows |
-| `formula`, `amateur`, `learned` | the exam's three, tuning seed 1,316,690, never seated so far | follows | follows | follows |
-| `gut` | five who go by feeling, tuning seed 1,317,353, never seated so far | follows | follows | follows |
-| `mixed` | two of `formula`, three of `second` | follows | follows | follows |
-| `bot` | five of `B-small`, on a machine that has his file | follows | follows | follows |
-| `second`, `small` | five of each | 1,200 each | must be 0 | follows |
+| `folk` | five of the open folk, tuning seed 1,317,856 | 21,600 | 0.14 | 15 |
+| `formula`, `amateur`, `learned` | the exam's three, tuning seed 1,316,690, never seated so far | 8,400 each | 0.23 each, **0.13 their mean** | 18 |
+| `gut` | five who go by feeling, tuning seed 1,317,353, never seated so far | 4,200 | 0.33 | 3 |
+| `mixed` | two of `formula`, three of `second` | 4,200 | 0.33 | 3 |
+| `bot` | five of `B-small`, on a machine that has his file | 18,000 | 0.16, **0.05 in the mean of the three strangers** | 13 |
+| `second`, `small` | five of each | 1,200 each | must be 0 | 2 |
+| **Together** | | **75,600** | | **about 53**, seven of the lines in section 5 |
+
+- **Where the figures come from:** one practice, 1,200 hands of `ac` at `formula` with the whole bot (seed 1,321,760; nobody looked at who won). There the new bot did otherwise in 17 of a hundred hands, and the difference had a spread of 21 bb/100 times the root of the hands.
+- **What is only assumed:** that the spread is the same at the other tables. The folk's practice was put on hold so that the match against the whole bot has the machine. For `bc` the errors should be smaller, because it speaks less often: with the council alone its spread was 14.
+- **The seconds are rough:** about 2.5 core seconds a hand, taken on a machine that did three other things. It may be 1.5 or 3.5.
+- **What these sizes can tell:** a word that costs nothing passes the folk's line with a chance of about 94%, the line of the three with 97%, the strangers' with 96%. A word that costs 0.5 passes a line of 0.5 with about 2%.
+- **If an error comes out over 0.18** at the folk or at the mean of the three, or over 0.22 at the outside bot, the same number of hands is played once more there, on the next table numbers, before anybody looks at who won. `cost.py --errors` shows the errors alone.
 
 ## 4. The rule, written before any hand
 
@@ -99,6 +106,8 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 - **Among strong strangers no loss at 0.2** (the manager, 15:17 UTC), read as the exam reads it: the mean of `second`, `small` and the outside bot, two errors included (x - 2 errors > -0.2). The first two are exactly 0 by step 0, so it allows 0.6 at the outside bot by itself; his own figure is said beside it, so that nothing hides in a mean.
 - `gut` and the mixed table are reported. No line was given for them. If a word loses more than 0.5 for certain at one of them, that stands in the headline, and the manager decides.
 
+**When `bc` counts as a mend** (added at 19:15 UTC, after the match against the whole bot and before any hand of the mend, because step 2 fell away and with it the line that said "shut"): in step 1, what `t-ours` wins in pots of three and more from the plain file that reads with `bc`, less half of what he wins there from today's reading, plus two errors of that difference, is under 0. The same cards, `where.py`. Today it is +2.06 ± 0.15 there. If `bc` doesn't reach it, `b` and `c` by themselves are asked the same.
+
 **Which word is taken:** of those that shut the hole and pass the cost, the one that loses least at the mean of the folk and the three. If the next one is within one error of the difference, the narrower one: `b`, `c`, `bc`, `a`, `ac` in this order. If none shuts it, idea (d) is the next one to build a plan for. If one shuts it and costs too much, (d) too.
 
 **Once more on fresh cards** for the word that is taken, steps 2 and 3 with the same lines (1,321,722 for the habits, 1,321,732 for the tables). This plan picks a word, it adopts nothing: our best bot changes only by the exam's rule and Kevin's yes.
@@ -107,17 +116,31 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 
 ## 5. How to play it
 
-Seeds for the mend are 1,321,721 to 1,321,760: the habits 721 and 722, the tables 731 and 732, practice 760. From the repository's root, with the engine of this commit:
+Seeds for the mend are 1,321,721 to 1,321,760: the habits 721 and 722, the tables 731 and 732, practice 760. From the repository's root, with the engine of this branch, once on each machine:
 
 ```
 (cd engine && cargo build --release -p exam --example forks)
 export FILE=... MEND=... CARDS=... SECOND=... SECOND_CARDS=... SMALL=... SMALL_CARDS=... BIN=$PWD/engine/target/release/examples
-D=docs/research/runs/exam/thinker/fuzzing
-SEED=1321721 COUNT=120 OUT=rows/mend bash $D/programs/mend.sh hole ac                       # step 1, for today a b c ac bc
-SEED=1321348 FIRST=0 COUNT=8 OUT=rows/mend bash $D/programs/mend.sh whole a                 # step 2, FIRST=0 8 16 24 32 on five machines
-SEED=1321731 FIRST=0 COUNT=40 OUT=rows/mend bash $D/programs/mend.sh cost a folk            # step 3; FIRST=40, 80, ... on others
+export OUT=docs/research/runs/exam/thinker/fuzzing/rows/mend; M=docs/research/runs/exam/thinker/fuzzing/programs/mend.sh
 ```
 
-A piece that is there isn't played again. The first line of every row file says word, table and cards.
+**Now, whatever the match says** (`bc`: steps 0, 1 and 3). One line a machine with 4 cores, two hours or less each. If there are fewer machines, from the top:
+
+| Machine | Line |
+| --- | --- |
+| 1 | `for w in today a b c ac bc; do SEED=1321721 COUNT=120 bash $M hole $w; done; for t in second small; do SEED=1321731 COUNT=4 bash $M cost ac $t; done` |
+| 2 | `SEED=1321731 FIRST=0 COUNT=36 bash $M cost bc folk` |
+| 3 | `SEED=1321731 FIRST=36 COUNT=36 bash $M cost bc folk` |
+| 4 | `SEED=1321731 COUNT=28 bash $M cost bc formula` |
+| 5 | `SEED=1321731 COUNT=28 bash $M cost bc amateur; SEED=1321731 COUNT=14 bash $M cost bc gut` |
+| 6 | `SEED=1321731 COUNT=28 bash $M cost bc learned; SEED=1321731 COUNT=14 bash $M cost bc mixed` |
+| 7, with `B-small` | `export BOT=... BOT_CARDS=...; SEED=1321731 FIRST=0 COUNT=30 bash $M cost bc bot` |
+| 8, with `B-small` | the same with `FIRST=30` |
+
+Machine 1 can be mine as soon as the match is played here.
+
+**Only if the match says open** (step 2, for a word W that `where.py` leaves in): `SEED=1321348 FIRST=0 COUNT=8 bash $M whole W`, with `FIRST=0`, 8, 16, 24 and 32 on five machines, an hour and a half each. Then the eight lines above with that word in place of `bc`.
+
+A piece that is there isn't played again. The first line of every row file says word, table and cards. The rows go unread to the branch of whoever played them; I read each step once, when it is whole, with `programs/cost.py` (`FOLDER WORD hole`, `FOLDER WORD whole`, `FOLDER WORD`).
 
 **What this can't show:** how somebody does who learns against the mended bot for a long time. The habits are ten sentences and their opposites, done always. A bot that calls small bets more can be bled by small bets with good hands; the five opposite habits ask that, but only in the form in which I could think of it. And the people at the weak tables are made by us.

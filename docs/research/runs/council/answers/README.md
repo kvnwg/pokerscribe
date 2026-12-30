@@ -1,6 +1,6 @@
 # A learner for the answers: how will this player answer our bet? ($0)
 
-**Status, 30 December 2026, 14:14 UTC: step 1 is read and passes: the council's models with the learner's half are +0.078 ± 0.002 bits an answer ahead of the same models alone (0.03 asked), and +0.023 ± 0.003 at the folk. Step 2, which asks whether it wins, is being played since 14:14 UTC (about 3 hours for the five kinds, then 1.5 for the tables with strangers); nothing of it has been read.** Nothing here adopts anything.
+**Status, 30 December 2026, 19:22 UTC: step 2 is read and FAILS, and the learner stops here. With the learner's half of the say B wins 2.0 ± 1.4 bb/100 less at the exam's three kinds (+5 was asked); at the folk (-1.3 ± 2.7) and among strangers (+0.1 ± 0.3) nothing is lost and nothing won. Step 1 had passed (+0.078 ± 0.002 bits an answer; +0.023 ± 0.003 at the folk): guessing the answers a little better didn't win a chip.** Nothing here adopts anything.
 
 **Like you're five.** Our robot dares other kids: "I bet you five sweets." What will they do: give up, stay in, or dare back? Our robot's four picture books guess this badly. So we build a little helper who does only this. She has watched hundreds of made-up kids of many sorts, so she starts with a good first guess. Then she watches the five kids at the table: first what they all do alike, then what is special about each.
 
@@ -87,6 +87,31 @@ Chosen on 24 sessions a crowd of the choosing players, after two mistakes in the
 
 **Not in this plan:** what a cheat could teach it. It learns from what players show, so it can be taught. The strikes come before any exam.
 
+### Step 2's answer (read once, 19:21 UTC, when every table was there): it fails
+
+`reading-step2.txt`; the rows are `rows-step2.tar.xz` (unpack, then `python3 step2.py FOLDER`). bb/100, B with the learner's half less B, the same cards and dice:
+
+| | formula | amateur | learned | **The exam's three** | folk | `gut` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Priced (the rule's figure)** | -7.0 ± 2.6 | -3.3 ± 2.7 | +4.4 ± 2.1 | **-2.0 ± 1.4** | -1.3 ± 2.7 | +3.5 ± 4.0 |
+| The chips | -8.4 ± 3.3 | -1.8 ± 3.7 | +3.6 ± 3.5 | | +2.8 ± 3.9 | -2.4 ± 5.6 |
+| For size: B over the plain file, priced | +53.7 ± 3.5 | +24.0 ± 2.7 | +33.8 ± 2.2 | | +37.7 ± 3.5 | +77.5 ± 5.0 |
+
+| The rule | What came out | |
+| --- | --- | --- |
+| +5 or more at the exam's three, by 2.5 errors | -2.0 ± 1.4 | **fails** |
+| Not behind at the folk by more than one error | -1.3 ± 2.7 | holds |
+| Not behind among strangers (six tables) by more than one error | +0.1 ± 0.3 | holds |
+
+- **This is a clear no to the +5, not a lack of hands:** +5 lies five errors away. Whether the learner is really a little worse or just level isn't settled (1.4 errors).
+- **The kinds don't agree:** behind at `formula` by 2.7 errors, ahead at `learned` by 2.1. With five kinds looked at, neither is a finding by itself.
+- **It doesn't get better the longer it watches** (looked at after the reading, so no more than a hint). At the exam's three, priced, in hands 1 to 30, 31 to 100 and 101 to 300: -0.7 ± 2.0, -2.9 ± 2.6 and -1.9 ± 2.0 bb/100. If too little learning were the trouble, the last should be the best.
+- **Bits were no forecast of blinds.** Step 1 said so beforehand: a big bet that comes up seldom counts for little in bits. It also said that the learner finds only about a tenth of what is missing at the folk, and that with all four kinds in the council the gain was only +0.011 ± 0.001. Why it loses at `formula` isn't known.
+
+**What this doesn't show.** Our lab file played, not the real one. One form was tried at the table, half of the say. The climb's figures (+17.6 to +44.8 for somebody who knows the answers) stand: the answers are worth a lot, but this learner doesn't find the part that pays.
+
+**What follows.** The learner isn't built further and no form of it goes to an exam. Other shares of the say aren't tried on these tables: picking one after this reading would be fishing. `answers=X` stays in the engine as a measurement's word that no agent's name can hold. Whoever tries again should first measure the thing that pays, namely how much our choice of a bet loses for want of the right answer, and not bits an answer. Cards 1,321,399 to 420 are unplayed.
+
 ## Choices that may hide something
 
 | Choice | What it may cost | What catches it |
@@ -98,4 +123,4 @@ Chosen on 24 sessions a crowd of the choosing players, after two mistakes in the
 
 ## Seeds
 
-1,321,381 to 1,321,420 (registered by the manager): 381, 382 and 383 are the made-up players of training, of choosing and of the counted reading; 384, 385 and 386 the cards of the same; 387 the wide crowds; 388 to 390 practice; 391 to 400 step 2's cards; 401 to 420 kept. The folk's open people from the tuning seeds, `gut` from the tuning seeds 1,316,6xx, on table numbers nobody has used. The folk's sealed people are played by nobody.
+1,321,381 to 1,321,420 (registered by the manager): 381, 382 and 383 are the made-up players of training, of choosing and of the counted reading; 384, 385 and 386 the cards of the same; 387 the wide crowds; 388 to 390 practice; 391 to 398 step 2's cards; 399 to 420 not played. The folk's open people from the tuning seeds, `gut` from the tuning seeds 1,316,6xx, on table numbers nobody has used. The folk's sealed people are played by nobody.

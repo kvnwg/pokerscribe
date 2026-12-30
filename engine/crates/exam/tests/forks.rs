@@ -11,7 +11,7 @@ use exam::minds::{Both, Noted};
 use exam::moods::{Keeps, Sits};
 use exam::tiny::Tiny;
 use exam::Kind;
-use lbr::{ActionProbs, PublicState, Strategy};
+use lbr::{ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use lbr6::{Cut, Lbr6Config};
 use nlhe::{Action, Card, Chips, Config, State, Street};
 use toygames::{Kuhn, Leduc};
@@ -279,6 +279,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         chairs: 6,
         pairs: 20,
         ways: Hands::WAYS.to_vec(),
+        own_parts: 1,
         whole_from: 0.0,
         awake: false,
         until: Street::River,
@@ -1420,6 +1421,50 @@ fn at_a_mixed_table_too() {
         let mut pair = job(vec![pair], Five::Mixed(kind, weak, strong()), false);
         (pair.pairs, pair.ways, pair.rivers, pair.whole_from) = (3, vec![Hands::Own], WHOLE, 10.0);
         agrees(&pair, 1200);
+    }
+}
+
+/// Counts the hands that it is asked about at once, and plays on as another strategy.
+struct Counted(Shared, Arc<AtomicUsize>);
+
+impl Strategy for Counted {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        self.0.action_probs(public, hole, out)
+    }
+    fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        self.1.fetch_add(hands.len(), Ordering::Relaxed);
+        self.0.action_prob_for_range(public, action, hands, out)
+    }
+}
+
+/// Two bots are asked about one part of the hands that they could hold, the part of the hand they were dealt: every chip and move is the same to the last digit, the
+/// mean is the same, and that costs a part of the questions. At a table of weak players, at a mixed one and among strong ones, with whole rivers and without.
+#[test]
+fn a_part_of_our_own_hands_says_the_same_with_fewer_questions() {
+    let new = |s: Shared| -> New { Arc::new(move || Box::new(Chair(Arc::clone(&s)))) };
+    let tables = [(Five::Weak(Kind::Formula), WHOLE), (Five::Weak(Kind::Amateur), None), (Five::Mixed(Kind::Learned, 2, Arc::new(OTHER)), WHOLE), (Five::Strong(Arc::new(PLAIN)), WHOLE)];
+    for (five, rivers) in tables {
+        let played = |own_parts: usize| {
+            let asked = Arc::new(AtomicUsize::new(0));
+            let bots = [OTHER, PLAIN].map(|c| new(Arc::new(Counted(Arc::new(c), Arc::clone(&asked)))));
+            let mut table = job(vec![Arm { plays: Plays::Apart(bots), same_before_flop: false }], five.clone(), false);
+            (table.pairs, table.ways, table.rivers, table.whole_from, table.own_parts) = (10, vec![Hands::Own], rivers, 10.0, own_parts);
+            let rows = many(&table, 900);
+            assert!(rows.iter().flatten().all(|s| s.odd == 0));
+            (rows, asked.load(Ordering::Relaxed) as f64)
+        };
+        let (all, every) = played(1);
+        for parts in [4, NUM_COMBOS] {
+            let (some, few) = played(parts);
+            assert!(all.iter().zip(&some).all(|(a, b)| (a[0].chips, a[0].decisions) == (b[0].chips, b[0].decisions)), "nobody plays another move");
+            assert!((0.7..1.4).contains(&(few * parts as f64 / every)), "{few} of {every} hands asked about, one part in {parts}");
+            let ((value, by), (off, off_by)) = (mean(&some, &|r| r[0].ways[1]), mean(&some, &|r| r[0].ways[1] - r[0].chips));
+            let both: Vec<Vec<Sums>> = all.iter().zip(&some).map(|(a, b)| vec![a[0], b[0]]).collect();
+            let ((apart, apart_by), (_, whole_by)) = (mean(&both, &|r| r[1].ways[1] - r[0].ways[1]), mean(&both, &|r| r[0].ways[1]));
+            println!("one part in {parts}: {value:.0} ± {by:.0} (all hands: ± {whole_by:.0}), from all hands {apart:.0} ± {apart_by:.0}, from the chips {off:.0} ± {off_by:.0}");
+            assert!(apart.abs() < 4.0 * apart_by && off.abs() < 4.0 * off_by);
+            assert!(value.abs() > 4.0 * by, "there is something to see: {value} ± {by}");
+        }
     }
 }
 

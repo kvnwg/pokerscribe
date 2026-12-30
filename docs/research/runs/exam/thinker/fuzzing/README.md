@@ -6,7 +6,9 @@ Somebody can beat a very good player with one silly rule, if the good player has
 
 **What came out:** twelve of the seventeen rules that went on beat our file, eleven of them by a little and one by a bit more, and somebody who knows the ten best at once wins **10 blinds in a hundred hands** from our file. Almost all of it is one mistake: when somebody bets a little (a quarter or a third of what lies on the table), our file thinks it was a half, and gives up too often. The two strangers have a much bigger hole for really tiny bets, and we don't have that one.
 
-**Status (30 December 2026, 14:05 UTC): round 2 is played and read: A HOLE in our own file. Whether our whole best bot, which thinks and has a council, has it too is being played now.**
+**And our whole best bot?** It doesn't have the hole. The same man wins nothing from it. When only two are left it thinks for itself, and there he loses what he wins elsewhere. A small rest stays where three or more are left, because there it doesn't think.
+
+**Status (30 December 2026, 19:20 UTC): everything is played and read. Our own file has A HOLE (+10.38 ± 0.42). OUR WHOLE BEST BOT DOESN'T: the ten habits win -0.10 ± 1.15 from it. A rest of about 2.5 stays in pots of three and more; the mend for that is [MEND.md](MEND.md).**
 
 ## The answer (round 2, read once at 14:03 UTC on 30 December)
 
@@ -59,17 +61,34 @@ Fresh cards, 60,000 hands for each habit against each of the three, bb/100 more 
 
 **What this says and what it doesn't.** All of it is against plain files. Ordinary people's small bets are mostly honest, and folding less to all of them cost 1.9 ± 0.3 against the folk (the older page), so `small-bets` isn't simply the mend. The figures are of habits done always; the council could notice such a player, and the thinking knows a bet's real size. That is why the next match is the one that matters.
 
-## Now: does our whole best bot have the hole? (being played)
+## Does our whole best bot have the hole? No (read once at 19:10 UTC on 30 December)
 
-As planned (point 5 below), `t-ours` alone among five of the whole best bot of 30 December with council, mend and thinking, cards 1,321,348, 20,000 hands in five pieces of 4,000. Nobody opens a row before all five are there, then I read them together, once.
+As planned (point 5 below): `t-ours`, the player with all ten habits, alone among five of the whole best bot of 30 December with council, mend and thinking, cards 1,321,348, 20,000 hands.
 
-| Table numbers | Machine | |
-| --- | --- | --- |
-| 0 to 7 | this one | since 14:04 UTC, slowed by the work on the mend |
-| 8 to 15 | this one | after it |
-| 16 to 23 | `claude/search-road-lines-1` | since 14:48 UTC |
-| 24 to 31 | `claude/exam-four-1` | |
-| 32 to 39 | `claude/shared-tree-1` | |
+| `t-ours` alone among five of | He wins, bb/100 |
+| --- | --- |
+| our plain file (round 2) | +10.38 ± 0.42 |
+| **our whole best bot** | **-0.10 ± 1.15** |
+
+**By the rule: closed.** What he wins from the whole bot, less half of what he wins from the file, is -5.29 ± 1.16, and with two errors -2.96; it had to be under 0. It is also under the manager's line of 5 for a hole: -0.10 and two errors are 2.2.
+
+**Where it comes from** (`results/whole.txt`, 32 of the 40 table numbers; the first eight were begun before the details were written down). His moves and the bots' own together, all in his chips:
+
+| | bb/100 |
+| --- | --- |
+| Two left | -2.67 ± 1.38 |
+| Three or more left | **+2.47 ± 0.30** |
+
+- **The thinking shuts it where it speaks.** In pots of two he won 8.33 from the plain file; from the whole bot he loses there.
+- **Where nobody thinks the leak is as it was:** +2.47 here, +2.06 against the plain file. That is what `MEND.md` said before the match (section 1), and `bc` is the word for just this place.
+
+**What this doesn't say:**
+
+- **Not that the habits are worth nothing against us.** Whoever plays just as our plain file and sits alone among five thinking bots loses there: 5.56 ± 0.40 with the file before this one (`../results/D/first-page.md`), and strong files do 3.90 ± 0.20 worse among five of today's bot than among five that don't think (`../../braver/RESULTS.md`). So he does about 4 to 5 better than our own file would do in his chair, but he doesn't win. Our rule asks what he *wins from us*, because that is what a hole costs. Read the other way, as what the habits add to our file's play, the figure would be about half of the 10.38, and the rule would be a close call. That other figure isn't measured on these cards, only put together from older pages.
+- **Not that he can't win with a better mix.** The ten were picked against the plain file. Somebody who picks only habits for pots of three and more would keep the +2.5 and leave out what costs him. That is another reason for the mend.
+- **The error is 1.15, and the plan said "more hands if the error is over 1".** I haven't played more, and I say so openly: another 20,000 hands would have to come out over +7 to turn the answer. If the manager wants them, they are table numbers 40 to 79.
+
+Who played what: 0 to 11 this machine, 12 to 15 `claude/cheaper-safety-1`, 16 to 23 `claude/search-road-lines-1`, 24 to 31 `claude/exam-four-1`, 32 to 39 `claude/shared-tree-1`. All 40 numbers are there once, no answer disagreed with itself, and nobody opened a row before.
 
 **080 by itself is not played against the whole bot, against what point 5 below says** (the manager's word, 15:17 UTC, before any figure of this match was read): it is the first sentence in `t-ours`, almost only in pots of two, and the machines are wanted for the exam. So nobody waits for it, and what this match can't say is how much of the win is 080's alone.
 
@@ -78,7 +97,7 @@ export BIN=$PWD/engine/target/release/examples FILE=.../five/strategy.bps MEND=.
 SEED=1321348 FIRST=16 COUNT=8 OUT=rows bash docs/research/runs/exam/thinker/fuzzing/programs/whole.sh t-ours
 ```
 
-In case the hole is open, the mend is ready on paper: [MEND.md](MEND.md).
+The mend for what is left: [MEND.md](MEND.md).
 
 ## The plan, written at 12:20 UTC on 30 December, before any counted hand
 

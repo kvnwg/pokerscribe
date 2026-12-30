@@ -1,0 +1,7 @@
+
+think100
+  WITH THE THINKING, five60 minus five, ALL TABLES                 -0.60 ± 0.61   (-1.0 errors)
+    lean100                                                        -0.24 ± 0.97   (-0.3 errors)
+    third100                                                       -0.96 ± 0.74   (-1.3 errors)
+  the thinking adds to five60                                      +5.44 ± 0.43   (+12.5 errors)
+  the thinking adds to five                                        +4.50 ± 0.41   (+11.0 errors)
