@@ -164,7 +164,7 @@ def is_told(cfg, words):
     return (typed(cfg, words) or {}).get("told", True)
 
 
-ONLY_TOLD = ("shared", "door", "upper", "fits", "clean")      # words of the council that mean something only if it is told that it sits alone
+ONLY_TOLD = ("shared", "door", "upper", "fits", "shout", "clean")      # words of the council that mean something only if it is told that it sits alone
 
 
 # The council's words that say what somebody who fakes weakness may take: what a hand costs, how much trust there is, who may share it, and from when on it opens.
