@@ -20,3 +20,7 @@
 2026-12-30T12:03:53Z files here: five patch second small big out; cards: k200 k10 k200-second buckets-200
 2026-12-30T12:04:40Z plays counted-strong-small.schoolA+schoolB+schoolD+schoolE+schoolF.csv
 2026-12-30T12:07:36Z counted-strong-small.schoolA+schoolB+schoolD+schoolE+schoolF.csv is there
+2026-12-30T12:07:48Z waits for 10 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:08:59Z waits for 5 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:10:12Z the evenings are whole
+2026-12-30T12:10:12Z it is over
