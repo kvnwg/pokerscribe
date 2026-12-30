@@ -123,6 +123,19 @@ Against weak players the notes climb by 0.1 to 0.25 with every hand. Against a s
 
 **When it is read,** written at 01:57 UTC, when the exam's kit was ready earlier than planned: once, at the moment when the last strike on `trim` is in (`safer/README.md`), at the latest at 02:20 UTC. Until then the strong rows are only counted: 608 sessions of `small` and 496 of `second` hold today's council and all three rises.
 
+**Read at 02:23 UTC. `lent` with a rise of 0.02 is taken, and it holds the strong bar.** All priced, bb/100 less today's council, on the same cards:
+
+| | `formula` | `amateur` | `learned` | the three together | keeps, of 100 | `small` | `second` | both strangers |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `lent`, flat | | | | | | -0.31 ± 0.37 | -0.35 ± 0.28 | -0.33 ± 0.23 |
+| **0.02** | **+50.0 ± 2.9** | **+8.9 ± 2.9** | **+35.4 ± 1.8** | **+31.4 ± 1.5** | 100 | -0.35 ± 0.17 | +0.14 ± 0.15 | **-0.10 ± 0.11** |
+| 0.04 | +45.8 ± 2.8 | +8.7 ± 2.9 | +28.6 ± 1.7 | +27.7 ± 1.4 | 88 ± 3 | -0.35 ± 0.18 | +0.22 ± 0.17 | -0.07 ± 0.12 |
+| 0.06 | +43.1 ± 2.8 | +7.1 ± 2.8 | +21.3 ± 1.6 | +23.8 ± 1.4 | 76 ± 3 | -0.35 ± 0.17 | +0.27 ± 0.17 | -0.04 ± 0.12 |
+
+- Weak tables: 336 evenings of 300 hands at `formula`, 216 at `amateur`, 368 at `learned`. In plain chips the three together: +32.7 ± 1.9, +28.6 ± 1.9, +24.4 ± 1.8.
+- Strong tables: only rounds 14 to 133, which nobody had looked at: 960 and 944 sessions with 0.02, 872 and 744 with the steeper ones, 296 and 240 flat. With two errors off 0.02 stands at -0.33, and -0.75 is asked for.
+- 0.04 keeps 88 of 100 parts and 90 were asked for, so it isn't taken. A steeper gate would have saved nothing that these hands can show: at the strangers all three rises lie within a tenth of each other. That `small` costs a little (two errors) and `second` doesn't stays with each of them.
+
 A gate that asks for more can't help a cheat: he has to act weak for longer to stay in.
 
 ## How it could be broken, and two mends that are being tried

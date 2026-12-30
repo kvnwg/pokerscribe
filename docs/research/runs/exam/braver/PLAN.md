@@ -176,7 +176,7 @@ The seconds a hand were worked out from the practice here, the practice of a rel
 
 With `L=docs/research/runs/lab_machine/lab.py` and `J=docs/research/runs/exam/braver`, from the repository's root:
 
-1. **The words' safety test is read,** and the owner has said that it is safe enough to be examined.
+1. **The words' safety test is read** (`../../council/alone/safer/README.md`). On free machines the exam costs nothing and changes nothing, so the owner isn't asked before it (his standing rule of 18 December). A rented run needs his yes. Either way a pass reads "not to be adopted yet" until his line on how safe is safe enough stands in the settings.
 2. **The words go in**, each that stands on the list `NOT_IN_AN_EXAM` by its name:
    ```
    python3 $J/braver.py choose 'pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02' copies counts lent pull rise
