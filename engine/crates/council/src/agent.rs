@@ -17,7 +17,7 @@ use outside::plcp::reader::Reader;
 use crate::account::paid;
 use crate::cards::{Starts, HANDS, STARTS};
 use crate::dice::{mix, Dice};
-use crate::fitted::{Pull, Tailor, Way};
+use crate::fitted::{Pull, Way};
 use crate::fixed::{judge_by, spot, turned, Allowed, Asked, Candidate, Clock, Followed, May, Others, Weighing, GROUP};
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
 use crate::models::{library_with, Kind, Model, Part};
@@ -431,6 +431,18 @@ pub struct Council {
 /// What is known of each seat's player. `None`: nothing.
 pub type Known<'a> = [Option<&'a Notes>; SEATS];
 
+/// By kind, in which order its models are asked before anything is known of a player: each as unlike the ones before it as can be. For a fixed council.
+fn orders(library: &[Vec<Model>], options: &Options) -> Vec<Vec<usize>> {
+    options.fixed.as_ref().map_or(vec![], |fixed| {
+        let of_kind = |models: &Vec<Model>| {
+            let mut order = unlike::order(models);
+            order.rotate_left(fixed.set * fixed.asked % models.len());
+            order
+        };
+        library.iter().map(of_kind).collect()
+    })
+}
+
 impl Council {
     pub fn new(file: Arc<dyn File>, options: Options) -> Council {
         let own = if options.kinds.contains(&Kind::People) { people::own() } else { None };
@@ -440,18 +452,20 @@ impl Council {
     /// [`Council::new`], where the single people come from `people`: for the programs that measure.
     pub fn with_people(file: Arc<dyn File>, options: Options, people: Option<&Source>) -> Council {
         let library = library_with(&options.kinds, options.library_seed, people, options.wrong.as_deref());
-        let order = options.fixed.as_ref().map_or(vec![], |fixed| {
-            let of_kind = |models: &Vec<Model>| {
-                let mut order = unlike::order(models);
-                order.rotate_left(fixed.set * fixed.asked % models.len());
-                order
-            };
-            library.iter().map(of_kind).collect()
-        });
+        let order = orders(&library, &options);
         let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Wrong, Kind::Doubles, Kind::People];
         let file: Arc<dyn File> = if options.quiet.is_none() && file.has_gaps() { Arc::new(Untold(file)) } else { file };
         let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
         Council { file, library, order, say, options, trial: Trial::default(), fitted: vec![], struck: AtomicU64::new(0), second: None }
+    }
+
+    /// The same council with more types in kind T, those that a program lent as `file` ([`crate::models::lend`]). **For measurements only.** Before [`Council::on_trial`].
+    pub fn with_types(mut self, file: usize) -> Council {
+        assert!(self.trial == Trial::default(), "the trial comes after the types");
+        let kind = self.options.kinds.iter().position(|k| *k == Kind::Learned).expect("a council with learned types");
+        self.library[kind].extend((0..crate::models::types(file).types.len()).map(|i| Model::Learned(file, i)));
+        self.order = orders(&self.library, &self.options);
+        self
     }
 
     /// The same council with a second file, which plays whole hands against players who are surely unlike us and whose accounts cover `pays` big blinds,
@@ -1420,7 +1434,7 @@ impl Adviser {
     /// council has to fit models (`pull=`), and everybody it has seen no hand of is played against as ever.
     pub fn told(&mut self, id: u32, truth: Model, part: Part) {
         assert!(self.0.council.way().is_some(), "only fitted models can be told anything");
-        self.0.notes.entry(id).or_insert_with(|| self.0.council.nothing_known()).tailor = Some(Box::new(Tailor::told(truth, part)));
+        self.0.notes.entry(id).or_insert_with(|| self.0.council.nothing_known()).tailor.get_or_insert_default().hears(truth, part);
     }
 
     /// What it knows of everybody at `view`'s table, as it stands now, from its own chair.

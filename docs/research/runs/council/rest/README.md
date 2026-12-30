@@ -83,7 +83,18 @@ Our models are asked three things: **what a player holds** after what it did, **
 - **Read once, when the eight rounds are whole,** by `split.py`: a part's share is its mean gain over the six orders in which the three can be told, session by session, in the mean of the three tables. The biggest is named alone if it is ahead of the next by two errors of their difference, else both are named. What a part brings told first and told last stands beside it.
 - **The ladder stands still meanwhile** (after round 8) and goes on afterwards with the time that is left. Its leading step is ahead by 6.5 errors, so more rounds only make errors finer. It is still read at about 08:30 by the rounds that are there.
 
-## New numbers, or new words? (written 05:04 UTC, before its first counted hand)
+**Read once, 05:45 UTC, 32 sessions a table: it is how they answer a bet.**
+
+| Each part's share of the step | Mean of the three | `formula` | `amateur` | `learned` | Told first | Told last |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **How they answer a bet** | **+106.3 ± 8.2** | +217 ± 18 | +89 ± 13 | +13 ± 10 | +108 ± 11 | +111 ± 11 |
+| What they hold | +33.9 ± 5.3 | +45 ± 11 | +46 ± 9 | +11 ± 8 | +35 ± 9 | +40 ± 8 |
+| What they do when they may check | +1.7 ± 4.6 | +24 ± 9 | -16 ± 8 | -2 ± 7 | +1 ± 8 | +9 ± 7 |
+
+- **Three quarters of the biggest step, 72.5 ± 8.8 ahead of the next part.** It hardly matters whether it is told first or last, so it can be worked on by itself.
+- That is a much smaller thing to learn than a whole player: who folds, calls or raises when we bet, by street, price and hand. And anybody at the table sees it.
+
+## New numbers, or new words? (written 05:02 UTC, before its first counted hand)
 
 Watching 2,000 hands brings our models nothing. Either their numbers are wrong and thirteen corrections are too few to mend them, or their words are too few for such a player. Our learned types have the most words: a table with one row for each of 119 kinds of spot and each kind of hand (`council::learned`). So `room` can now fill that very table with **the right numbers,** counted from the open book over 20,000 hands with every hand the player could hold (`examples/players/words.rs`, measuring only), and let a seer play by it:
 
@@ -98,3 +109,39 @@ Watching 2,000 hands brings our models nothing. Either their numbers are wrong a
 - **Played** on the ladder's cards, sessions 0 to 31, by `words.sh`. **Read once** by `words.py`, in the mean of `formula` and `amateur` (at the learned players there is hardly a gap): how much of the way from rung 5 to rung 6 each seer goes.
 - **`words` goes at least 75 of 100 parts of the way: the words do, the numbers are wrong.** Then the climb is better numbers: types learned from the right sort of people. **Under 50: the words are too few,** and the climb is a richer form. Between: both, and it is said so.
 - **`mean`** says how much of it needs nobody told apart at all, only the crowd's usual ways. `fine` less `words` says whether prices have to be told more finely.
+
+**Read once, 05:33 UTC, 32 sessions a table: both, two thirds of it wrong numbers.**
+
+| bb/100 more than the plain file | `formula` and `amateur` | Of the way | `formula` | `amateur` | `learned` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Rung 5, our best kind, 2,000 hands watched | +110.8 ± 13.3 | 0 | +164 ± 22 | +58 ± 15 | +92 ± 13 |
+| The crowd's mean, in our types' words | +187.0 ± 12.7 | 38 ± 7 | +309 ± 21 | +65 ± 14 | +107 ± 15 |
+| 12 strangers of the right crowd, nobody told apart | +224.7 ± 13.8 | 56 ± 7 | +361 ± 23 | +89 ± 16 | +107 ± 11 |
+| **Each of the five, in our types' words** | +245.2 ± 15.9 | **67 ± 6** | +361 ± 30 | +129 ± 12 | +115 ± 14 |
+| The same, prices told finely | +261.4 ± 13.8 | 75 ± 6 | +371 ± 24 | +152 ± 13 | +123 ± 14 |
+| 200 of the crowd, and who fits | +261.6 ± 13.5 | 75 ± 6 | +399 ± 23 | +125 ± 15 | +115 ± 11 |
+| Rung 6, the truth | +312.9 ± 13.4 | 100 | +449 ± 23 | +177 ± 14 | +113 ± 12 |
+
+- 67 lies between the two lines (50 and 75), so by the rule it is both: **two thirds of the way needs only better numbers in the tables we have,** the last third finer words. That finer prices help is not shown (+16.2 ± 10.3).
+- **More than half of the way needs nobody told apart:** 12 strangers of the right crowd do it from the first hand on. What we lack is mostly how such a crowd plays, not who sits where.
+
+## Where could the right answers come from? (written 06:12 UTC, before its first counted hand)
+
+The answers to a bet are three quarters of the big step. This asks who could tell them to us. Our own four kinds of model stay as they are, each with its own idea of what a player holds and what it does when it may check. Only what a player does **when it has to answer a bet** comes from somebody else (`told=answers&by=`):
+
+| `by=` | Whose answers |
+| --- | --- |
+| `truth` | The five's own: the ceiling |
+| `words` | The five's own, as well as a table of our learned types can say it |
+| `often` | **How often** they fold, call and raise in each of the 119 kinds of spot is right. **With which hands** is what our learned types would do |
+| `ours`, `mean` | The mean of our learned types, and the mean of 200 others by the right maker |
+| `100` | A table learned on 100 earlier evenings with that crowd at other tables, by what our chair sees: all moves, and the cards that were shown. Hidden cards are worked out as likely hands, going round 12 times |
+| `tonight` | The same, but learned only this evening and for all five together, anew every 10 hands. **It needs nothing from before** |
+
+Beside them **`met`**: nothing is told, but the learned kind T has one more type, the table of `100`, and the notes decide who fits. And the exam's form, A with purse, gate and caution: with the true answers, and with `often`.
+
+- **Played** on the ladder's cards, sessions 0 to 31, at `formula`, `amateur` and `learned`, by `answers.sh`. Read once when all three are whole, by `answers.py`, in the mean of the three. Rung 3 (four kinds, no caution) is what everything without A is measured against.
+- **If `often` brings at least two thirds of what the true answers bring, counting is enough:** no shown cards are needed, only enough spots. Under one third, it is about the hands.
+- **`100`, `tonight` and `met` are ways to climb only if they are ahead of rung 3 by 2.5 errors.** Behind by 2.5: not in this form. Else: not shown.
+- **What A gains from the true answers** is the most that this climb can bring the bot as it sits in the exam. If that is under 10 bb/100, caution comes first, whatever the ladder says.
+- **Known from practice cards** (16 sessions, hints): `often` +115 ± 30 of `truth` +180 ± 47 at `formula`; `tonight` +44 ± 20 at `formula`, but -73 ± 38 at `amateur`, and `100` -56 ± 27 there. So I expect learned answers to fail in the mean as they are.

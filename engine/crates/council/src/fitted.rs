@@ -331,9 +331,9 @@ fn fits(best: &[(usize, Model, f64)]) -> impl Iterator<Item = (usize, &Fit, f64)
 }
 
 impl Tailor {
-    /// Nothing learned yet, but a part of the truth is known. For measurements only ([`Halves`]).
-    pub(crate) fn told(truth: Model, part: Part) -> Tailor {
-        Tailor { truth: Some((truth, part)), ..Tailor::default() }
+    /// From the next hand it learns from, its models are told this part of the truth. What they learned stays. For measurements only ([`Halves`]).
+    pub(crate) fn hears(&mut self, truth: Model, part: Part) {
+        self.truth = Some((truth, part));
     }
 
     /// The hand is over at `s`: learns from what `seat` did in it, and fits the models anew. `who` are the models that are fitted, by kind and by
