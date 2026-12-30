@@ -1642,7 +1642,7 @@
       "name": "three-in",
       "milestone": "later",
       "seeds": [1321141, 1321180],
-      "use": "Thinking on the flop and the turn with three or more players in (docs/research/runs/three_in/README.md): 1,321,141 to 144 the two lab files and their card groups, 145 to 149 the size, 151 to 165 the four settings, 171 to 180 practice, never counted; the page has the list.",
+      "use": "Thinking on the flop and the turn with three or more players in (docs/research/runs/three_in/README.md): 1,321,141 to 144 the two lab files and their card groups, 145 to 149 the size, 151 to 165 the four settings, the real file (148, 153 to 155) and the whole bot (156 to 162), 171 to 180 practice, never counted; the page has the list.",
       "registered_in": "docs/research/runs/three_in/README.md",
       "date": "2026-12-30"
     },

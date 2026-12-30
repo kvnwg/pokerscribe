@@ -23,8 +23,10 @@ with open(os.path.join(EXAM, "braver", "settings.json"), encoding="utf-8") as f:
     CFG = json.load(f)
 LAB, MANY = os.environ.get("LAB"), os.environ.get("MANY", "1000/2000")
 STRONG, WEAK = ("second", "small", "big-tree"), ("formula", "amateur", "learned")
-SESSIONS = {"second": 200, "small": 200, "big-tree": 200, "formula": 100, "amateur": 200, "learned": 100}
+SESSIONS = {"second": 100, "small": 100, "big-tree": 100, "formula": 250, "amateur": 250, "learned": 250}
 PIECE = 10              # sessions a piece
+if LAB:
+    SESSIONS = dict.fromkeys(SESSIONS, int(os.environ.get("LAB_SESSIONS", 1)))
 SEEDS = {t: 1321157 + i for i, t in enumerate(STRONG + WEAK)}
 PLAYERS = 1316700       # who sits at the weak tables, as in the exams
 
