@@ -135,7 +135,8 @@ fn it_plans_only_against_those_whom_a_weak_kind_explains() {
         council.recall(&format!("{} surprised={}", Notes::new(council.library()).line().split(" surprised=").next().expect("a line"), by_kind.join(";")), hands).expect("notes")
     };
     let mut count = [0; 3];
-    for s in (0..24).filter_map(went_on) {
+    // By chairs as the council counts them, from the button on: so the notes lie by chair, too.
+    for s in (0..24).filter_map(went_on).map(|s| turned(&s)) {
         let us = s.current_player().expect("our turn");
         let live: Vec<usize> = (0..6).filter(|&p| p != us && !s.is_folded(p)).collect();
         let odd = live[0];
