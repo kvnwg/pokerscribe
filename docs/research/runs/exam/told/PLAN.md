@@ -13,7 +13,7 @@
 | 17 | 4.5 hours | 6.2 to 6.8 hours | 3.9 hours | 4.3 hours |
 | 16 | 4.7 hours | 6.6 to 7.2 hours | 4.1 hours | 4.6 hours |
 
-**A bot with everything new in it is slower:** with a carried file in its notes, the guess on the river and `unless=lost` together, playing on after a move that differs costs three times as much (0.62 core seconds a hand instead of 0.21, two `formula` beside `second`). **On 18 machines that is over the five hours of the order.** Which of the three parts it is isn't known yet. Nothing was cut for it: that is the manager's to decide before the first hand.
+**A bot with everything new in it is slower:** with a carried file in its notes, the guess on the river and `unless=lost` together, playing on after a move that differs costs three times as much (0.62 core seconds a hand instead of 0.21, two `formula` beside `second`). **On 18 machines that is over the five hours of the order.** By itself the guess on the river costs 0.26 and the carried file 0.25, so what is left as the slow part is `unless=lost`, or all three together; `unless=lost` by itself wasn't timed. Nothing was cut for it: that is the manager's to decide before the first hand.
 
 If fcpa6 meets another bot than today's best, both attackers are played in full, and that is 0.7 hours more on 18 machines (1.1 with two bots).
 From the start line to the last row, half an hour of building included. `forms.txt` names in this page: **A** is `lent-rise-0.02`, **B** is `trim-rise-0.02`.

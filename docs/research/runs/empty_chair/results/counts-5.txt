@@ -1,0 +1,36 @@
+Step 3, five players, cards 1,320,895 (programs/count.sh 5 60000 24000 12), read once at 10:15 UTC on 30 December 2026. bb/100 with one standard error.
+strong-5: 60000 sessions, 843 s, moves that aren't allowed: [0, 0, 0]
+  o5                              +0.93 ± 0.24
+  o6                              +0.48 ± 0.24
+  e5                              +0.51 ± 0.24
+  o5 minus o6                     +0.45 ± 0.15   z +2.9   a session spreads 37.6
+  o5 minus e5                     +0.42 ± 0.15   z +2.8   a session spreads 37.5
+  o6 minus e5                     -0.03 ± 0.15   z -0.2   a session spreads 37.8
+weak-5: 72000 sessions, 768 s, moves that aren't allowed: [0, 0, 0]
+  o5                             +28.24 ± 0.21
+  o6                             +27.85 ± 0.21
+  e5                             +28.14 ± 0.21
+  o5 minus o6                     +0.39 ± 0.15   z +2.5   a session spreads 41.1
+  o5 minus e5                     +0.10 ± 0.15   z +0.7   a session spreads 39.5
+  o6 minus e5                     -0.29 ± 0.15   z -1.9   a session spreads 41.6
+formula-5: 24000 sessions, 252 s, moves that aren't allowed: [0, 0, 0]
+  o5                             +32.52 ± 0.31
+  o6                             +31.97 ± 0.31
+  e5                             +32.25 ± 0.31
+  o5 minus o6                     +0.54 ± 0.23   z +2.4   a session spreads 35.6
+  o5 minus e5                     +0.27 ± 0.22   z +1.2   a session spreads 34.8
+  o6 minus e5                     -0.27 ± 0.23   z -1.2   a session spreads 36.0
+amateur-5: 24000 sessions, 257 s, moves that aren't allowed: [0, 0, 0]
+  o5                             +16.89 ± 0.39
+  o6                             +16.61 ± 0.39
+  e5                             +16.65 ± 0.39
+  o5 minus o6                     +0.28 ± 0.29   z +1.0   a session spreads 44.4
+  o5 minus e5                     +0.24 ± 0.28   z +0.9   a session spreads 42.7
+  o6 minus e5                     -0.04 ± 0.29   z -0.1   a session spreads 45.1
+learned-5: 24000 sessions, 259 s, moves that aren't allowed: [0, 0, 0]
+  o5                             +35.32 ± 0.38
+  o6                             +34.98 ± 0.39
+  e5                             +35.53 ± 0.39
+  o5 minus o6                     +0.34 ± 0.28   z +1.2   a session spreads 42.8
+  o5 minus e5                     -0.22 ± 0.26   z -0.8   a session spreads 40.7
+  o6 minus e5                     -0.55 ± 0.28   z -2.0   a session spreads 43.1
