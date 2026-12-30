@@ -100,6 +100,11 @@ def main(folder, old=None):
         for a in arms:
             if "lent, rise 0" in arms and a.startswith("lent, rise 0."):
                 print(f"priced {a:26} less rise 0  " + line(lambda s: (s[a]["priced"] - s["lent, rise 0"]["priced"]) / 3))
+        # Added after m2 was read and before m3 was: the mean of the four kinds without gut, who alone carries m2's gain.
+        if part.startswith("m") and "gut" in kinds and len(kinds) == 5:
+            four = lambda f: show(together([[f(s) for s in every[k]] for k in kinds if k != "gut"]))
+            for a in arms:
+                print(f"four   {a:26} without gut {four(lambda s: s[a]['priced'] / 3)}" + "".join(f"; less {less} {four(lambda s: (s[a]['priced'] - s[less]['priced']) / 3)}" for less in ("1 today", "lent, rise 0") if less in arms and a != less and a != "1 today"))
         for a in arms:
             print(f"played {a:26} " + line(lambda s: (s[a]["played"] - s["plain"]["played"]) / 3))
         for a in arms:
