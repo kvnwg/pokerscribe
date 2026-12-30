@@ -23,6 +23,8 @@ def program(name):
 B = program("braver")
 K = B.K
 
+SAFER = "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03"
+
 
 @pytest.fixture
 def raw(monkeypatch):
@@ -35,12 +37,12 @@ def raw(monkeypatch):
 def cfg(raw):
     """As on the day after: the words are chosen, the other test is read, and forty sessions a part."""
     n = {**{k: 40 for k in raw["sessions"] if k != "about"}}
-    return {**raw, "words": V2, "open": [], "sessions": n, "somebody who fakes weakness": {"holds": True, "said": "He wins 1."}}
+    return {**raw, "words": V2, "words B": None, "open": [], "sessions": n, "somebody who fakes weakness": {"holds": True, "said": "He wins 1."}}
 
 
-def rows(cfg, better, spread=0.3):
+def rows(cfg, better, spread=0.3, beside=None):
     """Rows of every part. ``better``: what the new bot wins more than today's best at a table, a part or a kind of table, in bb/100; of the attackers and of one strong file alone what THEY win more.
-    The noise is made to have the mean 0 in each part."""
+    The noise is made to have the mean 0 in each part. ``beside``: the same of a second candidate."""
     cfg = {**cfg, "sessions": dict.fromkeys([*cfg["weak"], "strong", "alone", *cfg["sessions"]], 40)}
     usual, got, rng = {"weak": 0.0, "strong": 0.0, "alone": 0.0, "attack": 0.0, "beside": 0.0, "long": 0.0, "check-bad": -60.0, "check-strong": 3.0, "check-weak": 8.0, "check-direct": 4.0, "two counts": 0.0}, {}, random.Random(1)
     head = [{**K.made_by(cfg), "commit": "c" * 40, "files": {}}]
@@ -48,7 +50,8 @@ def rows(cfg, better, spread=0.3):
         if "again" in part:
             got[name] = (head, {k: {**copy.deepcopy(got[part["again"]][1][k]), "seconds": 9.0} for k in range(part["sessions"])})
             continue
-        x = next({**usual, **better}[k] for k in (name, name[:-2], part["table"] if part["kind"] == "weak" else name, part["kind"]) if k in {**usual, **better})
+        lead_of = lambda better: next({**usual, **better}[k] for k in (name, name[:-2], part["table"] if part["kind"] == "weak" else name, part["kind"]) if k in {**usual, **better})
+        x, y = lead_of(better), lead_of(beside or {})
         noise = [rng.gauss(0, 0.0 if part["kind"] in ("attack", "long") else spread) for _ in range(40)]
         noise, out = [n - sum(noise) / 40 for n in noise], {}
         for k in range(40):
@@ -57,7 +60,7 @@ def rows(cfg, better, spread=0.3):
                 return {"chips": won, "ways": [0.0, won, won], "forks": 3, "odd": 0, "thinking": rng.random(), "pricing": rng.random(), "streets": [0.0, 0.0, 0.0, won]}
             zero = {**arm(0.0), "ways": [0, 0, 0], "chips": 0, "forks": 0}
             lead = x + noise[k]
-            by = {"more": arm(lead), "thinker": arm(lead), "same": zero, "both": arm(lead + 7), "rival": arm(7.0), "council": arm(3.0)}
+            by = {"more B": {**arm(y + noise[k]), "forks": 6}, "both B": arm(y + noise[k] + 7), "more": arm(lead), "thinker": arm(lead), "same": zero, "both": arm(lead + 7), "rival": arm(7.0), "council": arm(3.0)}
             if part["kind"] == "direct":
                 by["rival"] = arm(3.0 + lead + {**usual, **better}["two counts"])
             out[k] = {"number": k, "hands": part["hands"], "seconds": 1.0, "file": 0.0, "arms": [json.loads(json.dumps(by[b])) for b in K.names_of(cfg, part)], "each": [[] for _ in K.names_of(cfg, part)]}
@@ -84,7 +87,7 @@ WIN = {"weak": 4.0}
 def test_a_made_up_win_passes(cfg):
     text = page(cfg, WIN)
     assert word(text) == "passes: adopted on the owner's word" and "- a clear win against weaker players, in both tests" in text
-    assert re.search(r"\| formula \| 12,000 (\| \+4\.00 ± 0\.0\d ){4}\| \+4\.56 ± 0\.35 \|", text)      # and over the bot without its thinking 0.56 ± 0.35 more
+    assert re.search(r"\| formula \| 12,000 \| 1\.0; 1\.0 (\| \+4\.00 ± 0\.0\d ){4}\| \+4\.56 ± 0\.35 \|", text)      # and over the bot without its thinking 0.56 ± 0.35 more
     assert f"its council's words are `{V2}` instead of `pays=0.06&credit=7.5`" in text
     # Among strong files alone too, if the strangers say it as well.
     assert word(page(cfg, {"strong": 0.4})).startswith("passes") and word(page(cfg, {"big-tree": 1.6})) == "don't adopt"
@@ -121,6 +124,69 @@ def test_the_limits_hold_against_the_bot_without_thinking_and_the_fixed_file_too
     assert word(text) == "don't adopt" and f"fcpa6: he wins +4.00 ± 1.00 more than from {B.WITHOUT}, the limit is 5, error included" in text
     text = page({**cfg, fixed: {**cfg[fixed], "wide-t": [40.0, 3.0]}}, WIN)
     assert word(text) == "don't adopt" and f"wide-t: he wins +15.79 ± 3.85 more than from {B.FIXED}, the limit is 20" in text
+
+
+# --- two candidates on the same cards ----------------------------------------------------------------
+
+def alone_too(text):
+    """A candidate's page without the lines that may differ: its words, its place among the tries."""
+    return [x for x in text.splitlines() if not x.startswith(("# ", "Today's best is", "Try number")) and x.strip("- ")]
+
+
+def test_two_candidates_are_read_each_as_if_it_sat_there_alone(cfg):
+    both = {**cfg, "words B": SAFER}
+    a, b = {**WIN, "amateur": 9.0}, {**WIN, "learned": -3.0, "small": -0.2, "alone-bot": 0.3, "fcpa6": 1.0}
+    text = page(both, a, beside=b)
+    parts_ = re.split(r"^---$", text, flags=re.M)
+    assert len(parts_) == 3 and f"| **A** | `{V2}` | **passes: adopted on the owner's word** |" in parts_[0] and f"| **B** | `{SAFER}` | **don't adopt** |" in parts_[0]
+    # Line for line what the reader says of each when nobody sits beside it, the errors too.
+    assert alone_too(parts_[1]) == alone_too(page(cfg, a))
+    one = page({**cfg, "words": SAFER}, b).replace("| 1.0; 1.0 |", "| 2.0; 2.0 |")
+    assert alone_too(parts_[2]) == alone_too(one) and "- learned: -3.00 ± 0.03 against today's best, the limit is -2, error included" in parts_[2]
+    assert f"its council's words are `{SAFER}`" in parts_[2] and "the first of the two candidates on these very cards" in parts_[2] and "the first of the two" not in parts_[1]
+    assert "| amateur | +5.00 ± 0.00 |" in parts_[0] and "| learned | +7.00 ± 0.00 |" in parts_[0]
+    # What B breaks isn't held against A, nor the other way round.
+    said = page(both, b, beside=a)
+    assert "| **don't adopt** |" in said.splitlines()[4] and "passes" in said.splitlines()[5]
+
+
+def test_with_two_candidates_nothing_is_read_before_all_is_there(cfg):
+    both = {**cfg, "words B": SAFER}
+    text = page(both, WIN, lambda got: got["alone-bot-2"][1].pop(3), beside=WIN)
+    assert "No verdict" in text and "alone-bot-2: 39 of 40 sessions are here" in text and "passes" not in text
+    # Rows of an exam with one candidate aren't rows of this one.
+    _, got = rows(cfg, WIN)
+    assert "No verdict" in B.read({**cfg, "words B": None, "words": SAFER}, got)
+
+
+def test_what_the_engine_gets_with_two_candidates(cfg, raw):
+    both = {**cfg, "words B": SAFER}
+    for name, p in B.parts(raw).items():
+        arms = lambda c: (lambda said: said[said.index("--arms") + 1])(K.command(c, p, 0, 4, cfg["judging"], "forks", 2)).split(",")
+        one, now = arms(cfg), arms(both)
+        if p["kind"] in ("check", "direct"):
+            assert now == one and B.hours_of(both, p) == B.hours_of(cfg, p)
+        else:
+            assert now == [one[0], one[0].replace(V2, SAFER), *one[1:]] and now[1] != now[0]
+            assert B.hours_of(both, p) == B.hours_of(cfg, p) * (1.5 if "rival" in B.names_of(cfg, p) else 2)
+    for n in (16, 17, 18):
+        dealt = B.machines({**raw, "words": V2, "words B": SAFER, "open": []}, n)
+        assert sessions_of(raw, [x for _, work in dealt for x in work]) == {name: list(range(p["sessions"])) for name, p in B.parts(raw).items()} and max(h for h, _ in dealt) < 8
+
+
+def test_two_candidates_are_chosen_with_their_own_names(raw):
+    off = sorted(B.off_the_list(SAFER))
+    out = B.choose(raw, V2, (), SAFER, off)
+    assert (out["words"], out["off the list"], out["words B"], out["off the list B"], out["open"]) == (V2, [], SAFER, off, [])
+    B.checked(out)
+    with pytest.raises(SystemExit, match="don't fit into this job's cap"):
+        B.closed(out)
+    with pytest.raises(SystemExit, match="with the same words"):
+        B.choose(raw, SAFER, off, SAFER, off)
+    with pytest.raises(SystemExit, match="^pull: these words"):
+        B.choose(raw, V2, (), SAFER, [x for x in off if x != "pull"])
+    with pytest.raises(SystemExit, match="not the words that were taken off"):
+        B.checked({**out, "off the list B": []})
 
 
 # --- the exam's look at itself ---------------------------------------------------------------------
@@ -246,9 +312,6 @@ def test_a_word_comes_off_the_list_by_its_name_and_for_this_exam_alone(raw):
             B.closed({**out, **hand})
 
 
-SAFER = "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03"
-
-
 @pytest.mark.parametrize("words", [SAFER, SAFER.replace("calls=off&bluffs=off", "bluffs=agree"), SAFER.replace("&lent=1", ""), SAFER.replace("&lent=1", "").replace("calls=off&bluffs=off", "bluffs=agree"),
                                    SAFER.replace("pays=0.19&credit=60", "pays=0.12&credit=30") + "&sure=0.99", SAFER.replace("&pull=1:1:0.03", ""),
                                    SAFER + "&rise=0.02", SAFER + "&sizes=agree&rise=0.02", SAFER.replace("calls=off", "calls=agree") + "&sizes=agree&rise=0.03"])
@@ -341,7 +404,7 @@ def test_few_machines_need_a_file_that_few_have(raw):
 
 @pytest.mark.parametrize("n", [16, 17, 18])
 def test_one_start_text_for_all_machines(raw, n):
-    with pytest.raises(SystemExit, match="words aren't set"):
+    with pytest.raises(SystemExit, match="isn't closed: "):
         B.start_text(raw, n, "c" * 40)
     chosen = {**raw, "words": V2, "open": []}
     text = B.start_text(chosen, n, "c" * 40)

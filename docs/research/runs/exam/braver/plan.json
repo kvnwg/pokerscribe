@@ -11,7 +11,7 @@
   "five-small": {"run": "one-tree-1", "file": "small-one-tree-817750000.bps", "bytes": 749941327, "sha256": "8853ca444a6bdbfa706f3cd0fdb15a483031cd77f7fab29582faca110f606c1d", "cards": "k200"},
   "five-mend": {"run": "one-tree-1", "file": "big-1320003.patch", "bytes": 18115954, "sha256": "53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b", "cards": "k200"}
  },
- "env": {"MADE_FROM": "{made from}", "ENGINE": "f988efb2a59c659a0e0bbef2b6b4bc439e0e7f4d", "NAMES": "{names}", "EACH": "4", "MINUTES": "15"},
+ "env": {"MADE_FROM": "{made from}", "ENGINE": "2f2a57ff2c512899608fbac59fa9b2118aed721b", "NAMES": "{names}", "EACH": "4", "MINUTES": "15"},
  "keep": ["rows/*.tar.xz", "steps.txt", "times.txt"],
  "page": ["steps.txt", "said-play.txt", "said-rest.txt"],
  "steps": [
@@ -21,7 +21,7 @@
  ],
  "here": {
   "files": {"five-small": ["~/braver-lab/B.bps", "~/braver-lab/k10"], "five-mend": ["~/braver-lab/mend.patch", "~/braver-lab/k10"], "big-tree-small": ["~/braver-lab/B.bps", "~/braver-lab/k10"], "stranger": ["~/braver-lab/S.bps", "~/braver-lab/k10s"], "second": ["~/braver-lab/S.bps", "~/braver-lab/k10s"], "b": ["~/braver-lab/S.bps", "~/braver-lab/k10s"]},
-  "env": {"PRACTICE": "1", "SMALL": "2", "EACH": "2", "LAB": "1"},
+  "env": {"PRACTICE": "1", "SMALL": "2", "EACH": "2", "LAB": "1", "WORDS_B": ""},
   "slower": 3
  }
 }
