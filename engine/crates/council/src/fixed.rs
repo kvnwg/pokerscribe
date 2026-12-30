@@ -6,7 +6,8 @@
 //! exactly the one it gets alone ([`crate::deals`] says why).
 
 use std::cell::{Cell, OnceCell};
-use std::sync::Arc;
+use std::collections::HashMap;
+use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
 use nlhe::{Action, Card, Config, Deal, State};
@@ -60,6 +61,9 @@ pub fn spot(s: &State) -> u64 {
     sum
 }
 
+/// A move that was seen, and the model that is asked about it: its kind and its place in the library.
+type Told = (u64, (usize, usize));
+
 /// What a model makes of a player's moves so far.
 #[derive(Clone)]
 struct Range {
@@ -68,15 +72,18 @@ struct Range {
     model: (usize, usize),
     /// Moves read.
     read: usize,
-    weights: Vec<f64>,
+    /// Shared with the hand that this one goes on from ([`crate::again`]) until another move is read.
+    weights: Arc<Vec<f64>>,
 }
 
 /// One hand as the table sees it, read as far as it has gone, and only what is asked for.
 #[derive(Clone, Default)]
 pub struct Followed {
     boards: Boards,
-    /// By seat, with the hand before each move.
-    seen: [Vec<(Seen, State)>; SEATS],
+    /// By seat, each with a number for the spot and the action.
+    seen: [Vec<(u64, Arc<Seen>)>; SEATS],
+    /// What the models said about moves ([`Model::told`]), by that number and by the model's kind and place, for all the hands that go on from one ([`crate::again`]).
+    told: Option<Arc<Mutex<HashMap<Told, Arc<Vec<f64>>>>>>,
     read: usize,
     ranges: Vec<Range>,
     /// By seat: moves read, and what they say if it plays our own file.
@@ -104,7 +111,8 @@ impl Followed {
             for (k, m) in s.history().iter().enumerate() {
                 if k >= self.read && m.seat as usize != us {
                     self.boards.see(at.board());
-                    self.seen[m.seat as usize].push((Seen::new(&at, m.action).feeling(&self.moods[m.seat as usize]), at.clone()));
+                    let o = Seen::new(&at, m.action).feeling(&self.moods[m.seat as usize]);
+                    self.seen[m.seat as usize].push((mix(spot(&at), o.did as u64), Arc::new(o)));
                 }
                 at.apply(m.action).expect("a legal move");
             }
@@ -126,14 +134,30 @@ impl Followed {
     pub(crate) fn weights(&mut self, model: &Model, id: (usize, usize), seat: usize) -> &[f64] {
         let known = self.ranges.iter().position(|r| (r.seat, r.model) == (seat, id));
         let at = known.unwrap_or_else(|| {
-            self.ranges.push(Range { seat, model: id, read: 0, weights: vec![1.0; HANDS] });
+            self.ranges.push(Range { seat, model: id, read: 0, weights: Arc::new(vec![1.0; HANDS]) });
             self.ranges.len() - 1
         });
         let range = &mut self.ranges[at];
-        for (o, before) in &self.seen[seat][range.read..] {
-            model.weigh_at(&self.boards, o, before, &mut range.weights);
+        if range.read < self.seen[seat].len() {
+            for (number, o) in &self.seen[seat][range.read..] {
+                let told = self.told.as_ref().and_then(|all| {
+                    let known = all.lock().expect("no thread has died").get(&(*number, id)).cloned();
+                    known.or_else(|| {
+                        let told = Arc::new(model.told(&self.boards, o)?);
+                        all.lock().expect("no thread has died").insert((*number, id), Arc::clone(&told));
+                        Some(told)
+                    })
+                });
+                match told {
+                    Some(told) => Model::weigh_told(&self.boards, o, &told, &mut range.weights),
+                    None => {
+                        let weights: &mut Vec<f64> = Arc::make_mut(&mut range.weights);
+                        model.weigh_at(&self.boards, o, &o.at, weights);
+                    }
+                }
+            }
+            range.read = self.seen[seat].len();
         }
-        range.read = self.seen[seat].len();
         &range.weights
     }
 
@@ -142,9 +166,9 @@ impl Followed {
         Self::as_ours(&mut self.as_file[seat], &self.seen[seat], file)
     }
 
-    fn as_ours<'a>((read, as_file): &'a mut (usize, AsFile), seen: &[(Seen, State)], file: &dyn File) -> &'a AsFile {
-        for (o, before) in &seen[*read..] {
-            as_file.weigh(before, o.did, file);
+    fn as_ours<'a>((read, as_file): &'a mut (usize, AsFile), seen: &[(u64, Arc<Seen>)], file: &dyn File) -> &'a AsFile {
+        for (_, o) in &seen[*read..] {
+            as_file.weigh(&o.at, o.did, file);
         }
         *read = seen.len();
         as_file
@@ -394,7 +418,7 @@ impl<'a> Others<'a> {
             }
             asked.push(by_seat);
         }
-        let followed = Followed { boards: followed.boards.clone(), seen: followed.seen.clone(), read: followed.read, ranges, moods: followed.moods, ..Followed::default() };
+        let followed = Followed { boards: followed.boards.clone(), seen: followed.seen.clone(), read: followed.read, ranges, moods: followed.moods, told: Some(Arc::default()), ..Followed::default() };
         (asked, followed)
     }
 
