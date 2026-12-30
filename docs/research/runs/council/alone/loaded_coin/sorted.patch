@@ -1,0 +1,1256 @@
+diff --git a/engine/crates/blueprint/src/table_play.rs b/engine/crates/blueprint/src/table_play.rs
+index f74fb60ef..f169003a5 100644
+--- a/engine/crates/blueprint/src/table_play.rs
++++ b/engine/crates/blueprint/src/table_play.rs
+@@ -1293,6 +1293,14 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
+         }
+     }
+ 
++    /// The card group that answers for each of `holes` at `public`: hands with the same number get the same answer there. `out` gets one number for each.
++    /// Where nothing answers they are all in one group, because then all check or call.
++    pub fn groups_of(&self, public: &PublicState<'_>, holes: &[[Card; 2]], out: &mut Vec<u64>) {
++        let place = self.place(public);
++        let shown = self.answering(&place, public).map(|x| x.2);
++        out.extend(holes.iter().map(|&hole| shown.map_or(0, |shown| self.game.bucketer().bucket(hole, &public.board()[..shown]))));
++    }
++
+     /// [`Strategy::action_probs`], counted when `count`.
+     fn probs_of(
+         &self,
+diff --git a/engine/crates/council/examples/players/seeds.rs b/engine/crates/council/examples/players/seeds.rs
+index 9a52a01a6..cf521ce96 100644
+--- a/engine/crates/council/examples/players/seeds.rs
++++ b/engine/crates/council/examples/players/seeds.rs
+@@ -4,7 +4,7 @@
+ /// so that the mark doesn't change for a number: `council-fitting`, `council-bold`, `council-judge`, `bold-safety`, `bold-fielded`, `mixed-pots`, `worth-their-price`,
+ /// `unshown-gifts`, `strong-stranger`, `among-strangers`, `loaded-coin`.
+ fn late(seed: u64) -> bool {
+-    matches!(seed, 1_318_771..=1_318_800 | 1_320_261..=1_320_340 | 1_320_351..=1_320_480 | 1_320_561..=1_320_740 | 1_320_801..=1_320_840 | 1_320_921..=1_320_960 | 1_321_301..=1_321_340)
++    matches!(seed, 1_318_771..=1_318_800 | 1_320_261..=1_320_340 | 1_320_351..=1_320_480 | 1_320_561..=1_320_740 | 1_320_801..=1_320_840 | 1_320_921..=1_320_960 | 1_321_301..=1_321_340 | 1_321_781..=1_321_820)
+ }
+ 
+ pub fn ours(seed: u64) -> bool {
+diff --git a/engine/crates/council/src/agent.rs b/engine/crates/council/src/agent.rs
+index 6fd62123a..6a0c19372 100644
+--- a/engine/crates/council/src/agent.rs
++++ b/engine/crates/council/src/agent.rs
+@@ -18,7 +18,7 @@ use crate::account::paid;
+ use crate::cards::{Starts, HANDS, STARTS};
+ use crate::dice::{mix, Dice};
+ use crate::fitted::{Pull, Way};
+-use crate::fixed::{judge_among, judge_by, spot, turned, Allowed, Asked, Candidate, Clock, Followed, May, Others, Weighing, GROUP};
++use crate::fixed::{judge_among, judge_by, spot, turned, worths, Allowed, Asked, Candidate, Clock, Followed, May, Others, Weighing, GROUP};
+ use crate::gaps::{unstored, Untold, PLCP, QUIET};
+ use crate::models::{library_with, Kind, Model, Part};
+ use crate::notes::{Notes, GATE};
+@@ -26,6 +26,7 @@ use crate::people::{self, Moods, Source};
+ use crate::reading::{turn, Reading};
+ use crate::rule::{choose, HEDGE};
+ use crate::shy::{ByKind, Shy};
++use crate::sorted::{self, Mix, Sorter};
+ use crate::spot::SEATS;
+ use crate::strange::Guess;
+ use crate::second::{self, first_decision, Played, Second};
+@@ -174,6 +175,9 @@ pub struct Coin {
+     pub blind: bool,
+     /// Where it falls.
+     pub falls: Falls,
++    /// **The sorted coin** ([`crate::sorted`]): it doesn't turn a hand's mix to one side, it gives the file's moves out among the hands of the file's own card group, so that the group
++    /// as a whole makes each move as often as the file says. The number: how many times the usual number of deals the hands are judged on. After the flop only.
++    pub sorted: Option<f64>,
+ }
+ 
+ /// Where a loaded coin falls ([`Coin::falls`]).
+@@ -187,10 +191,13 @@ pub enum Falls {
+     /// Before the flop among the file's moves. After it the council alone leaves the file's mix as it is, and a bot that thinks lets the coin fall among the moves of its own
+     /// answer ([`Council::throws`], `search::both`).
+     Thinking,
++    /// A sorted coin only: after the flop where two or more others are still in. Our thinking isn't asked there.
++    More,
+ }
+ 
+ impl Coin {
+-    /// `SHARE` or `SHARE:HEDGE`, as `0.2` and `0.2:0`; `SHARE:blind`; behind either `@before` or `@thinking` ([`Falls`]); `off`: none.
++    /// `SHARE` or `SHARE:HEDGE`, as `0.2` and `0.2:0`; `SHARE:blind`; behind either `@before` or `@thinking` ([`Falls`]); `off`: none. `SHARE:sorted`, `SHARE:HEDGE:sorted` and
++    /// `SHARE:blind:sorted`, and behind it `*TIMES` and then `@more`: [`Coin::sorted`].
+     fn of_word(word: &str) -> Option<Option<Coin>> {
+         if word == "off" {
+             return Some(None);
+@@ -199,8 +206,17 @@ impl Coin {
+             None => (word, Falls::Everywhere),
+             Some((word, "before")) => (word, Falls::Before),
+             Some((word, "thinking")) => (word, Falls::Thinking),
++            Some((word, "more")) => (word, Falls::More),
+             Some(_) => return None,
+         };
++        let (word, sorted) = match word.split_once(":sorted") {
++            None => (word, None),
++            Some((word, "")) => (word, Some(1.0)),
++            Some((word, times)) => (word, Some(times.strip_prefix('*')?.parse().ok().filter(|x| (0.5..=100.0).contains(x))?)),
++        };
++        if !matches!((sorted, falls), (None, Falls::Everywhere | Falls::Before | Falls::Thinking) | (Some(_), Falls::Everywhere | Falls::More)) {
++            return None;
++        }
+         let (word, blind) = word.strip_suffix(":blind").map_or((word, false), |x| (x, true));
+         let mut parts = word.split(':').map(|x| x.parse::<f64>().ok());
+         let share = parts.next()?.filter(|x| (0.01..=0.5).contains(x))?;
+@@ -209,7 +225,13 @@ impl Coin {
+             None => None,
+             Some(x) => Some(x.filter(|x| (0.0..=1.0).contains(x))?),
+         };
+-        parts.next().is_none().then_some(Some(Coin { share, hedge, blind, falls }))
++        parts.next().is_none().then_some(Some(Coin { share, hedge, blind, falls, sorted }))
++    }
++
++    /// Whether a sorted coin falls at `s`.
++    pub(crate) fn sorts_at(&self, s: &State) -> bool {
++        let left = (0..s.num_players()).filter(|&p| !s.is_folded(p)).count();
++        self.sorted.is_some() && !s.board().is_empty() && (self.falls != Falls::More || left > 2)
+     }
+ 
+     /// The moves of `probs` that the file makes often enough, each once, with their chances.
+@@ -403,7 +425,7 @@ fn power(p: f64, hands: u32) -> f64 {
+ 
+ impl Trial {
+     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
+-    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `coin=SHARE[:HEDGE|:blind][@before|@thinking]|off` ([`Coin`]), `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
++    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `coin=SHARE[:HEDGE|:blind][@before|@thinking]|off` or `coin=SHARE[:HEDGE|:blind]:sorted[*TIMES][@more]` ([`Coin`]), `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
+     /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `bold=PAYS:FROM:WAY+...` ([`Bold`]),
+     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
+     pub fn split(words: &str) -> Result<(Trial, String), String> {
+@@ -691,12 +713,47 @@ impl Council {
+     /// ([`Council::everybody_paid`]). Without it a council may open within one hand, by what is done there. With [`Trial::guests`] it may open beside a stranger,
+     /// but only against somebody it knows: whoever knows nobody still plays the file. A loaded coin ([`Trial::coin`]) falls among strangers too.
+     pub fn is_shut_to_strangers(&self) -> bool {
+-        self.options.pays.is_some() && !self.loads_the_coin()
++        self.options.pays.is_some() && !self.loads_the_coin() && self.sorts().is_none()
+     }
+ 
+     /// Whether the models may choose among the file's own moves before the gate is asked ([`Trial::coin`]).
+     fn loads_the_coin(&self) -> bool {
+-        self.trial.coin.is_some() && self.trial.moves && !self.library.is_empty()
++        self.trial.coin.is_some_and(|coin| coin.sorted.is_none()) && self.trial.moves && !self.library.is_empty()
++    }
++
++    /// The coin that gives the file's moves out among the hands of its groups ([`Coin::sorted`]), if there is one.
++    pub fn sorts(&self) -> Option<Coin> {
++        self.trial.coin.filter(|coin| coin.sorted.is_some() && self.trial.moves && !self.library.is_empty())
++    }
++
++    /// What each of `among` is worth with each of `hands` at `s`, [`turned`], for a sorted coin ([`crate::sorted`]). Nothing is booked.
++    pub(crate) fn worths(&self, coin: Coin, s: &State, hands: &[[Card; 2]], among: &[Vec<Action>], followed: &mut Followed, known: &Known<'_>, clock: &Clock) -> Vec<Option<Vec<f64>>> {
++        let (file, fixed) = (&*self.file, self.options.fixed.as_ref().expect("a fixed council"));
++        let hedge = coin.hedge.unwrap_or(self.options.hedge);
++        let Trial { deals, within, between, keep, pull, by_file, .. } = self.trial;
++        let others = if hedge >= 1.0 {
++            Others::at(s, vec![])
++        } else if within != 1.0 || between.is_some() || pull.is_some() {
++            self.on_other_terms(fixed, s, known)
++        } else {
++            Others::at(s, self.asked_of_all(fixed, s, known))
++        };
++        let others = others.feeling(followed.moods).louder(self.louder());
++        if !others.live().iter().all(|&seat| self.hand_counts(|| followed.gap(file, seat))) {
++            return vec![None; hands.len()];
++        }
++        let seed = mix(mix(fixed.salt, spot(s)), 0x5027);
++        if coin.blind {
++            let of = |hand: &[Card; 2], moves: &Vec<Action>| {
++                let mut dice = Dice::new(mix(mix(seed, 0xB11D), hand[0] as u64 * 52 + hand[1] as u64));
++                Some(moves.iter().map(|_| dice.unit()).collect())
++            };
++            return hands.iter().zip(among).map(|(hand, moves)| of(hand, moves)).collect();
++        }
++        let weighing = Weighing { agree: false, hedge, keep, deals: deals * coin.sorted.unwrap_or(1.0), by_file: by_file.at(s), ..Weighing::usual(hedge) };
++        let worths = worths(s, &others, &self.say, hands, among, followed, file, &weighing, seed, clock);
++        // A hand for which the file has no answer of its own has no group either.
++        worths.into_iter().zip(unstored(file, s, hands)).map(|(x, gap)| x.filter(|_| !gap)).collect()
+     }
+ 
+     pub fn is_fixed(&self) -> bool {
+@@ -1534,6 +1591,8 @@ struct Seated {
+     /// Whether the second file plays the hand, once we have had a decision, and against whom, counted from the button.
+     second: Option<bool>,
+     met: [bool; SEATS],
++    /// Our own mixes in this hand after a sorted coin ([`Coin::sorted`]).
++    sorter: Sorter,
+ }
+ 
+ impl Seated {
+@@ -1561,6 +1620,7 @@ impl Seated {
+             probs: ActionProbs::new(),
+             second: None,
+             met: [false; SEATS],
++            sorter: Sorter::default(),
+         }
+     }
+ 
+@@ -1585,6 +1645,32 @@ impl Seated {
+         self.council.home_of(second, view, s, &mut self.probs)
+     }
+ 
++    /// The file's mix at `view`, after [`Seated::home`], and the same after a sorted coin; `None` where none falls.
++    fn sorted(&self, view: &View<'_>, s: &State) -> Option<(Mix, Mix)> {
++        let coin = self.council.sorts().filter(|coin| coin.sorts_at(s))?;
++        let known = self.council.known_at(&self.notes, view);
++        let clock = Clock::starting(self.council.options.fixed.as_ref().and_then(|x| x.limit));
++        let sorted = self.sorter.mixes(&self.council, coin, s, &[view.hole()], &known, &clock).swap_remove(0);
++        Some((sorted::whole(&self.probs), sorted))
++    }
++
++    /// The file's moves at `view`, after [`Seated::home`], with their chances; after a sorted coin its own.
++    fn homes(&self, view: &View<'_>, s: &State) -> Mix {
++        self.sorted(view, s).map_or_else(|| self.probs.as_slice().iter().copied().filter(|x| x.1 > 0.0).collect(), |x| x.1.into_iter().filter(|x| x.1 > 0.0).collect())
++    }
++
++    /// What a sorted coin makes of `home`, the move that the file's dice picked at `view`: mostly the same move.
++    fn after_the_coin(&self, view: &View<'_>, s: &State, home: Action) -> Action {
++        let Some((mix, sorted)) = self.sorted(view, s) else { return home };
++        let lines: Vec<(Action, f64, Action)> = sorted::lines(&mix, &sorted).into_iter().filter(|x| x.0 == home).collect();
++        let mut u = Dice::new(crate::dice::mix(crate::dice::mix(view.seed(), 0x5027), s.history().len() as u64)).unit() * lines.iter().map(|x| x.1).sum::<f64>();
++        let found = lines.iter().find(|x| {
++            u -= x.1;
++            u < 0.0
++        });
++        found.or(lines.last()).map_or(home, |x| x.2)
++    }
++
+     /// Our move at `view` for each move the file may make there. `s` is what the view shows.
+     fn answers(&mut self, view: &View<'_>, s: &State, homes: Vec<Action>) -> Vec<Action> {
+         if self.council.library.is_empty() {
+@@ -1618,11 +1704,13 @@ impl Player for Seated {
+         self.by_strangers.clear();
+         self.followed = Followed::default();
+         (self.second, self.met) = (None, [false; SEATS]);
++        self.sorter.forget();
+     }
+ 
+     fn act(&mut self, view: &View<'_>) -> Action {
+         let s = visible_state(view);
+         let home = self.home(view, &s);
++        let home = self.after_the_coin(view, &s, home);
+         self.answers(view, &s, vec![home])[0]
+     }
+ 
+@@ -1744,7 +1832,7 @@ impl Adviser {
+         }
+         let s = visible_state(view);
+         seated.home(view, &s);
+-        let homes: Vec<(Action, f64)> = seated.probs.as_slice().iter().copied().filter(|x| x.1 > 0.0).collect();
++        let homes = seated.homes(view, &s);
+         let moves = seated.answers(view, &s, homes.iter().map(|x| x.0).collect());
+         added(moves, &homes)
+     }
+@@ -1773,6 +1861,18 @@ impl Adviser {
+         assert!(!matches!(seated.council.options.fixed, Some(Fixed { home: true, .. })), "every= is for home=seat");
+         let s = visible_state(view);
+         seated.home(view, &s);
++        if let Some((mix, sorted)) = seated.sorted(view, &s) {
++            let lines = sorted::lines(&mix, &sorted);
++            let moves = seated.answers(view, &s, lines.iter().map(|x| x.2).collect());
++            let mut out: Vec<(Action, f64, Action)> = vec![];
++            for ((home, chance, _), a) in lines.into_iter().zip(moves) {
++                match out.iter_mut().find(|x| (x.0, x.2) == (home, a)) {
++                    Some(x) => x.1 += chance,
++                    None => out.push((home, chance, a)),
++                }
++            }
++            return out;
++        }
+         let homes: Vec<(Action, f64)> = seated.probs.as_slice().iter().copied().filter(|x| x.1 > 0.0).collect();
+         let whole: f64 = homes.iter().map(|x| x.1).sum();
+         let moves = seated.answers(view, &s, homes.iter().map(|x| x.0).collect());
+@@ -2032,6 +2132,9 @@ impl<'a> Named<'a> {
+         if named.trial.coin.is_some() && (named.second.is_some() || named.trial.pool) {
+             return Err("coin= doesn't go with second=, whose file has a mix of its own, nor with pool=on".into());
+         }
++        if named.trial.coin.is_some_and(|coin| coin.sorted.is_some()) && matches!(named.options.fixed, Some(Fixed { home: true, .. }) | None) {
++            return Err("coin=X:sorted is for a fixed council whose dice are its seat's: salt=N&home=seat".into());
++        }
+         if named.trial.own.is_some() && !named.trial.now {
+             return Err("own= goes with counts=now".into());
+         }
+diff --git a/engine/crates/council/src/fixed.rs b/engine/crates/council/src/fixed.rs
+index 49ec014cf..cc9d45871 100644
+--- a/engine/crates/council/src/fixed.rs
++++ b/engine/crates/council/src/fixed.rs
+@@ -657,6 +657,103 @@ impl Results {
+     }
+ }
+ 
++/// What each of `among` (by hand of `hands`) is worth with it, in chips: the average over the kinds, each move played on by the best of the plans, and `hedge` of what it brings
++/// where everybody, we too, plays on by our file (1: that alone, and no model is asked). All hands and moves on the same deals. No move is preferred and no error is taken off: for
++/// whoever compares the hands of a group with each other ([`crate::sorted`]). `None`: too few deals share no card with the hand.
++#[allow(clippy::too_many_arguments)]
++pub(crate) fn worths<'a>(
++    s: &State,
++    others: &'a Others<'a>,
++    order: &[usize],
++    hands: &[[Card; 2]],
++    among: &[Vec<Action>],
++    followed: &mut Followed,
++    file: &dyn File,
++    weighing: &Weighing,
++    seed: u64,
++    clock: &'a Clock,
++) -> Vec<Option<Vec<f64>>> {
++    let &Weighing { hedge, keep, deals, by_file, .. } = weighing;
++    let times = |n: usize| (n as f64 * deals).round() as usize;
++    let mut all: Vec<Action> = vec![];
++    among.iter().flatten().for_each(|a| if !all.contains(a) { all.push(*a) });
++    let played: Vec<Vec<usize>> = among.iter().map(|x| x.iter().map(|a| all.iter().position(|b| a == b).expect("it is there")).collect()).collect();
++    let (us, count, folded) = (others.us, hands.len(), lost(s, others.us) as i32);
++    let masks: Vec<u64> = hands.iter().map(|h| mask(h)).collect();
++    let (mut ours, mut probs, mut ways) = (Ours::new(hands), lbr::ActionProbs::new(), vec![]);
++    let mut open = vec![true; count];
++    let mut worth: Vec<Vec<f64>> = played.iter().map(|x| vec![0.0; x.len()]).collect();
++    if hedge < 1.0 {
++        let looks = [times(FIRST), times(SECOND)];
++        let mut results: Vec<Results> = vec![];
++        for &kind in order {
++            let suspects = &others.of_kind(kind, followed).suspects;
++            let deal = |seed| {
++                dealt(s, &others.live, seed, |k, dice| {
++                    let (model, hands) = pick(&suspects[k], dice);
++                    (Some(model), hands)
++                })
++                .feeling(others.moods)
++            };
++            let mut stream = Stream { deals: vec![], seed: mix(seed, 1 + kind as u64), deal, clock, most: times(MOST) };
++            let (mut from, mut of_kind) = (vec![0; count], Results::new(count, all.len(), weighing.plans(), folded, looks));
++            for (second, look) in looks.into_iter().enumerate() {
++                if second == 1 {
++                    for (hand, moves) in played.iter().enumerate() {
++                        moves.iter().for_each(|&a| of_kind.look_again(of_kind.slot(hand, a), folded));
++                    }
++                }
++                each(&mut stream, &masks, &mut open, &mut from, look, |deal, with| {
++                    ways.clear();
++                    for &(hand, had) in with {
++                        for &a in played[hand].iter().filter(|&&a| all[a] != Action::Fold) {
++                            for (plan, place) in of_kind.places(of_kind.slot(hand, a)) {
++                                ways.push(Way { hand: hand as u32, plan, to: (place + had) as u32, next: all[a] });
++                            }
++                        }
++                    }
++                    let results = &mut of_kind.chips;
++                    Round { us, deal, ours: &mut ours, file: None, own: by_file.then_some(file), guests: None, results, probs: &mut probs }.play(&mut ways);
++                });
++            }
++            results.push(of_kind);
++        }
++        let shares: Vec<f64> = order.iter().map(|&kind| others.share(kind)).collect();
++        let most = shares.iter().copied().fold(f64::MIN, f64::max);
++        let shares: Vec<f64> = shares.iter().map(|x| (x - most).exp()).collect();
++        let shares = if keep > 0.0 { kept(shares, keep) } else { shares };
++        let whole = shares.iter().sum::<f64>() * (looks[0] + looks[1]) as f64;
++        for (hand, (worth, moves)) in worth.iter_mut().zip(&played).enumerate() {
++            for (worth, &a) in worth.iter_mut().zip(moves) {
++                let chips: f64 = results.iter().zip(&shares).map(|(x, share)| share * sum(x.best(x.slot(hand, a))) as f64).sum();
++                *worth = (1.0 - hedge) * chips / whole;
++            }
++        }
++    }
++    if hedge > 0.0 {
++        let copies = others.copies(followed, file);
++        let deal = |seed| dealt(s, &others.live, seed, |k, _: &mut Dice| (None, &copies[k]));
++        let mut stream = Stream { deals: vec![], seed: mix(seed, 0x57A0), deal, clock, most: times(MOST) };
++        let (mut chips, look) = (vec![], times(HEDGE_HANDS as usize));
++        each(&mut stream, &masks, &mut open, &mut vec![0; count], look, |deal, with| {
++            ways.clear();
++            chips.clear();
++            let moves = || with.iter().flat_map(|&(hand, _)| (0..played[hand].len()).map(move |k| (hand, k)));
++            for (hand, k) in moves() {
++                let next = all[played[hand][k]];
++                if next != Action::Fold {
++                    ways.push(Way { hand: hand as u32, plan: 0, to: chips.len() as u32, next });
++                }
++                chips.push(folded);
++            }
++            let results = &mut chips;
++            Round { us, deal, ours: &mut ours, file: Some(file), own: None, guests: None, results, probs: &mut probs }.play(&mut ways);
++            moves().zip(&chips).for_each(|((hand, k), &x)| worth[hand][k] += hedge * x as f64 / look as f64);
++        });
++    }
++    worth.into_iter().zip(open).map(|(worth, open)| open.then_some(worth)).collect()
++}
++
+ /// The moves still in the race against one of the file's, with one hand of ours.
+ struct Race {
+     home: usize,
+diff --git a/engine/crates/council/src/gaps.rs b/engine/crates/council/src/gaps.rs
+index ee035472a..20ef7e3f9 100644
+--- a/engine/crates/council/src/gaps.rs
++++ b/engine/crates/council/src/gaps.rs
+@@ -79,6 +79,10 @@ impl File for Untold {
+         self.0.chances(public, hand, out)
+     }
+ 
++    fn groups(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut Vec<u64>) {
++        self.0.groups(public, hands, out)
++    }
++
+     fn draw(&self, view: &View<'_>, probs: &ActionProbs) -> Action {
+         self.0.draw(view, probs)
+     }
+diff --git a/engine/crates/council/src/lib.rs b/engine/crates/council/src/lib.rs
+index a279370c4..1f4d68d1d 100644
+--- a/engine/crates/council/src/lib.rs
++++ b/engine/crates/council/src/lib.rs
+@@ -45,6 +45,7 @@ pub mod rule;
+ pub mod seated;
+ pub mod second;
+ pub mod shy;
++pub mod sorted;
+ pub mod spot;
+ mod strange;
+ pub mod strategy;
+@@ -80,6 +81,23 @@ pub trait File: Strategy + Send + Sync {
+         }
+     }
+ 
++    /// The card group of each of `hands` at one spot, a number for each in `out`: two hands with the same number get the same answer there. A file that doesn't say puts hands
++    /// together whose chances are the same to the last digit.
++    fn groups(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut Vec<u64>) {
++        self.chances_of_each(public, hands, &mut ActionProbs::new(), &mut |_, probs| {
++            let number = |sum, x: &(Action, f64)| {
++                let action = match x.0 {
++                    Action::Fold => 1,
++                    Action::Check => 2,
++                    Action::Call => 3,
++                    Action::RaiseTo(to) => 4 + to as u64,
++                };
++                dice::mix(dice::mix(sum, action), x.1.to_bits())
++            };
++            out.push(probs.as_slice().iter().filter(|x| x.1 > 0.0).fold(0, number));
++        });
++    }
++
+     /// The move that the file's own player draws from its chances at `view`. A council that makes the file's move then plays the same hand as the
+     /// file alone in the same seat, until it first makes another.
+     fn draw(&self, view: &View<'_>, probs: &ActionProbs) -> Action {
+@@ -114,6 +132,10 @@ impl<B: abstract_game::Bucketer + Send + Sync> File for blueprint::TableBlueprin
+         self.probs_of_each(public, hands, out, each)
+     }
+ 
++    fn groups(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut Vec<u64>) {
++        self.groups_of(public, hands, out)
++    }
++
+     fn is_lost(&self, public: &PublicState<'_>) -> bool {
+         let at_home = self.trained_for(public) && public.num_players() == self.game().players();
+         !at_home && self.decision_point(public).is_none()
+diff --git a/engine/crates/council/src/seated.rs b/engine/crates/council/src/seated.rs
+index f6b8aaa29..5a3d36d10 100644
+--- a/engine/crates/council/src/seated.rs
++++ b/engine/crates/council/src/seated.rs
+@@ -19,6 +19,7 @@ use nlhe::{Action, Card, Config, Deal, State};
+ use crate::agent::{added, Council, Known};
+ use crate::cards::{mask, Starts, HANDS};
+ use crate::fixed::{spot, turned, Asked, Clock, Followed};
++use crate::sorted::Sorter;
+ use crate::spot::SEATS;
+ use crate::strategy::Frozen;
+ 
+@@ -47,19 +48,25 @@ pub struct AsSeated {
+     notes: Option<Frozen>,
+     /// By spot and button: whether the council is open there, and what it said by hand.
+     said: Mutex<HashMap<(u64, usize), (bool, Vec<Said>)>>,
++    /// Our own mixes after a sorted coin ([`crate::agent::Coin::sorted`]).
++    sorter: Sorter,
+ }
+ 
+ impl AsSeated {
+     /// `notes`: what it knows of the others; without them it knows nobody.
+     pub fn new(council: Arc<Council>, notes: Option<Frozen>) -> AsSeated {
+         assert!(council.is_fixed(), "only a fixed council can be read: give it a salt");
+-        AsSeated { council, notes, said: Mutex::default() }
++        AsSeated { council, notes, said: Mutex::default(), sorter: Sorter::default() }
+     }
+ 
+     /// Our moves with each of `hands` at `s`, and their chances, and whether the council is open at `s`.
+     fn judge(&self, s: &State, round: &State, hands: &[[Card; 2]]) -> (bool, Vec<Vec<(Action, f64)>>) {
+         let mut probs = ActionProbs::new();
+-        let homes: Vec<Vec<(Action, f64)>> = hands
++        let (n, us) = (s.num_players(), round.current_player().expect("our turn"));
++        // Seats of the turned hand are counted from the button on, the notes' places from the chair they are told from.
++        let known: Known = self.notes.as_ref().map_or([None; SEATS], |notes| notes.known(n, us));
++        let sorted = self.council.sorts().filter(|coin| coin.sorts_at(s)).map(|coin| self.sorter.mixes(&self.council, coin, s, hands, &known, &Clock::default()));
++        let homes: Vec<Vec<(Action, f64)>> = if let Some(mixes) = sorted { mixes.into_iter().map(|x| x.into_iter().filter(|x| x.1 > 0.0).collect()).collect() } else { hands
+             .iter()
+             .map(|&hand| {
+                 probs.clear();
+@@ -69,10 +76,7 @@ impl AsSeated {
+                     None => probs.as_slice().iter().copied().filter(|x| x.1 > 0.0).collect(),
+                 }
+             })
+-            .collect();
+-        let (n, us) = (s.num_players(), round.current_player().expect("our turn"));
+-        // Seats of the turned hand are counted from the button on, the notes' places from the chair they are told from.
+-        let known: Known = self.notes.as_ref().map_or([None; SEATS], |notes| notes.known(n, us));
++            .collect() };
+         let asked: Vec<Asked> = hands.iter().zip(&homes).map(|(&hand, x)| Asked { hand, homes: x.iter().map(|x| x.0).collect() }).collect();
+         let mut followed = Followed::default();
+         self.council.follow(&mut followed, round, &known);
+@@ -80,7 +84,6 @@ impl AsSeated {
+         (followed.judged, answers.into_iter().zip(&homes).map(|(moves, homes)| added(moves, homes)).collect())
+     }
+ 
+-    /// Makes sure that these hands have been asked about, and gives what was said about all.
+     /// [`Council::throws`] for the bot that holds this council: what becomes of its answer for each of these hands. Kept by whoever asks.
+     pub fn throws(&self, public: &PublicState<'_>, mixes: &[([Card; 2], Vec<(Action, f64)>)]) -> Vec<Vec<(Action, f64)>> {
+         let round = turned(&seen(public));
+@@ -90,6 +93,7 @@ impl AsSeated {
+         self.council.throws(&round, mixes, &mut followed, &known, &Clock::default())
+     }
+ 
++    /// Makes sure that these hands have been asked about, and gives what was said about all.
+     fn ask<T>(&self, public: &PublicState<'_>, hands: &[[Card; 2]], then: impl FnOnce(bool, &[Said]) -> T) -> T {
+         let s = seen(public);
+         let round = turned(&s);
+diff --git a/engine/crates/council/src/sorted.rs b/engine/crates/council/src/sorted.rs
+new file mode 100644
+index 000000000..a7872de61
+--- /dev/null
++++ b/engine/crates/council/src/sorted.rs
+@@ -0,0 +1,336 @@
++//! The sorted coin (`coin=X:sorted`, [`crate::agent::Coin::sorted`]): a finer file without a new training.
++//!
++//! Our file has one answer for a whole group of hands (its card group), say "bet half the time". It throws a die. Here somebody looks at each hand of the group and says in which
++//! ones the bet is worth more than in their brothers, and those take the bets until the file's share is used up. The hand on the border still throws a die. **So the group as a
++//! whole makes each move exactly as often as the file says**: to whoever reads us by the file's groups nothing has changed.
++//!
++//! - Every hand of the group counts by how often we would be here with it, by all we did before in the hand ([`Spot::reach`]), with the coin already in it.
++//! - All are judged on the same deals ([`crate::fixed::worths`]), so most of the luck is the same for all brothers.
++//! - Who judges: the council's models as for every other choice, our own file in every seat, or a part of each ([`crate::agent::Coin::hedge`]).
++//! - It falls after the flop only. Before it a group of the file is one starting hand, whose brothers differ in nothing but the suits.
++//! - No gate, no price, no account. What the council does then where its gate is open comes after it, as after the file's own dice, and isn't in the weights.
++//!
++//! `docs/research/runs/council/alone/sorted_coin/README.md`.
++
++use std::collections::HashMap;
++use std::sync::{Arc, Mutex};
++
++use lbr::{ActionProbs, PublicState};
++use nlhe::{Action, Card, Config, State};
++
++use crate::agent::{Coin, Council, Known};
++use crate::cards::{mask, Starts, HANDS};
++use crate::fixed::{spot, turned, Clock, Followed};
++
++/// The chance of each move, each move once.
++pub type Mix = Vec<(Action, f64)>;
++
++/// A hand that comes to a spot less than this often, against the likeliest of its group, keeps the file's mix. Then its group's sums are still the file's: it brings its own part.
++const SELDOM: f64 = 1e-3;
++
++/// Spots kept. When there are more all are forgotten: that costs time only.
++const MOST: usize = 2000;
++
++/// The spots of ours that were asked about, for one set of notes. Whoever plays forgets them after each hand.
++#[derive(Default)]
++pub struct Sorter {
++    spots: Mutex<HashMap<(u64, usize), Arc<Mutex<Spot>>>>,
++}
++
++/// One of our decisions, and what is known of each hand there so far.
++struct Spot {
++    /// The table as it is, which the file is asked about, and [`turned`], for the judges.
++    real: State,
++    round: State,
++    /// Our decision before this one in the hand, and what we did.
++    before: Option<(Arc<Mutex<Spot>>, Action)>,
++    followed: Followed,
++    /// By hand: the file's group. `None`: it shares a card with the board.
++    groups: Vec<Option<u64>>,
++    /// By hand, once asked: how often we come here with it, if we are dealt it, and our mix.
++    reach: Vec<Option<f64>>,
++    mixes: Vec<Option<Mix>>,
++}
++
++/// The same hand after its first `moves` moves.
++fn first(s: &State, moves: usize) -> State {
++    let config = Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button()).expect("a hand that was played");
++    let mut at = State::new(&config, *s.deal()).expect("the same cards");
++    s.history()[..moves].iter().for_each(|m| at.apply(m.action).expect("a legal move"));
++    at
++}
++
++impl Sorter {
++    pub fn forget(&self) {
++        self.spots.lock().expect("no thread has died").clear();
++    }
++
++    /// The decision at `s`, the table as it is, with those before it.
++    fn spot(&self, council: &Council, s: &State, known: &Known<'_>) -> Arc<Mutex<Spot>> {
++        let us = s.current_player().expect("our turn");
++        let turns: Vec<usize> = (0..=s.history().len()).filter(|&k| s.history().get(k).map_or(k == s.history().len(), |m| m.seat as usize == us)).collect();
++        let mut before: Option<(Arc<Mutex<Spot>>, Action)> = None;
++        for (i, &k) in turns.iter().enumerate() {
++            let real = first(s, k);
++            let round = turned(&real);
++            let key = (spot(&round), real.button());
++            let known_already = self.spots.lock().expect("no thread has died").get(&key).cloned();
++            let at = known_already.unwrap_or_else(|| {
++                let mut followed = before.as_ref().map_or_else(Followed::default, |x| x.0.lock().expect("no thread has died").followed.clone());
++                council.follow(&mut followed, &round, known);
++                let board = mask(real.board());
++                let (places, hands): (Vec<usize>, Vec<[Card; 2]>) = Starts::get().hands.iter().copied().enumerate().filter(|x| board & mask(&x.1) == 0).unzip();
++                let (mut groups, mut numbers) = (vec![None; HANDS], vec![]);
++                if !real.board().is_empty() {
++                    council.file().groups(&PublicState::new(&real), &hands, &mut numbers);
++                    places.iter().zip(&numbers).for_each(|(&i, &group)| groups[i] = Some(group));
++                }
++                let new = Spot { real, round, before: before.clone(), followed, groups, reach: vec![None; HANDS], mixes: vec![None; HANDS] };
++                let mut spots = self.spots.lock().expect("no thread has died");
++                if spots.len() >= MOST {
++                    spots.clear();
++                }
++                Arc::clone(spots.entry(key).or_insert_with(|| Arc::new(Mutex::new(new))))
++            });
++            match s.history().get(k) {
++                Some(m) => before = Some((at, m.action)),
++                None => {
++                    debug_assert_eq!(i + 1, turns.len());
++                    return at;
++                }
++            }
++        }
++        unreachable!("our turn comes after the last move")
++    }
++
++    /// What we do at `s`, the table as it is, with each of `hands` after the coin: the file's mix, sorted among the hands of its group.
++    pub fn mixes(&self, council: &Council, coin: Coin, s: &State, hands: &[[Card; 2]], known: &Known<'_>, clock: &Clock) -> Vec<Mix> {
++        let at = self.spot(council, s, known);
++        let mut at = at.lock().expect("no thread has died");
++        let places: Vec<usize> = hands.iter().map(|&h| Starts::get().at(h)).collect();
++        at.ask(council, coin, &places, known, clock);
++        places.iter().map(|&i| at.mixes[i].clone().expect("it was asked")).collect()
++    }
++}
++
++impl Spot {
++    /// How often we come here with each of these hands.
++    fn reach(&mut self, council: &Council, coin: Coin, places: &[usize], known: &Known<'_>, clock: &Clock) {
++        let new: Vec<usize> = places.iter().copied().filter(|&i| self.reach[i].is_none()).collect();
++        let Some((before, action)) = self.before.clone() else {
++            new.iter().for_each(|&i| self.reach[i] = Some(1.0));
++            return;
++        };
++        let mut before = before.lock().expect("no thread has died");
++        before.reach(council, coin, &new, known, clock);
++        let came: Vec<usize> = new.iter().copied().filter(|&i| before.reach[i] > Some(0.0)).collect();
++        before.ask(council, coin, &came, known, clock);
++        for i in new {
++            let made = before.mixes[i].as_ref().filter(|_| before.reach[i] > Some(0.0)).map_or(0.0, |mix| mix.iter().filter(|x| x.0 == action).map(|x| x.1).sum());
++            self.reach[i] = Some(before.reach[i].expect("it was asked") * made);
++        }
++    }
++
++    /// Our mix with each of these hands, and so with every hand of their groups.
++    fn ask(&mut self, council: &Council, coin: Coin, places: &[usize], known: &Known<'_>, clock: &Clock) {
++        let hands = &Starts::get().hands;
++        let mut wanted: Vec<u64> = places.iter().filter(|&&i| self.mixes[i].is_none()).filter_map(|&i| self.groups[i]).collect();
++        wanted.sort_unstable();
++        wanted.dedup();
++        let sorts = coin.sorts_at(&self.real);
++        // All the brothers with them where the coin falls, and else only those who are asked about.
++        let new: Vec<usize> = if sorts {
++            (0..HANDS).filter(|&i| self.mixes[i].is_none() && self.groups[i].is_some_and(|group| wanted.binary_search(&group).is_ok())).collect()
++        } else {
++            let mut new: Vec<usize> = places.iter().copied().filter(|&i| self.mixes[i].is_none()).collect();
++            new.sort_unstable();
++            new.dedup();
++            new
++        };
++        if new.is_empty() {
++            return;
++        }
++        let of_new: Vec<[Card; 2]> = new.iter().map(|&i| hands[i]).collect();
++        let mixes = &mut self.mixes;
++        council.file().chances_of_each(&PublicState::new(&self.real), &of_new, &mut ActionProbs::new(), &mut |k, probs| mixes[new[k]] = Some(whole(probs)));
++        if !sorts {
++            return;
++        }
++        // By group: who is in it, and the moves among which the coin may fall there.
++        let mut groups: Vec<(u64, Vec<usize>)> = wanted.iter().map(|&group| (group, vec![])).collect();
++        for &i in &new {
++            let at = wanted.binary_search(&self.groups[i].expect("a group")).expect("it is wanted");
++            groups[at].1.push(i);
++        }
++        let mut open: Vec<(Vec<usize>, Vec<(Action, f64)>)> = groups
++            .into_iter()
++            .map(|(_, members)| {
++                let often = self.mixes[members[0]].as_ref().expect("the file's").iter().copied().filter(|x| x.1 >= coin.share - 1e-9).collect::<Vec<_>>();
++                (members, often)
++            })
++            .filter(|(members, often)| members.len() > 1 && often.len() > 1)
++            .collect();
++        let all: Vec<usize> = open.iter().flat_map(|x| x.0.iter().copied()).collect();
++        self.reach(council, coin, &all, known, clock);
++        for (members, _) in &mut open {
++            let most = members.iter().map(|&i| self.reach[i].expect("it was asked")).fold(0.0, f64::max);
++            members.retain(|&i| self.reach[i].expect("it was asked") > most * SELDOM);
++        }
++        // A group with which our own coin never comes here, or with one hand only, has nobody to share with.
++        open.retain(|x| x.0.len() > 1);
++        if open.is_empty() {
++            return;
++        }
++        let asked: Vec<[Card; 2]> = open.iter().flat_map(|x| x.0.iter().map(|&i| hands[i])).collect();
++        let among: Vec<Vec<Action>> = open.iter().flat_map(|x| x.0.iter().map(|_| x.1.iter().map(|x| x.0).collect())).collect();
++        let worth = council.worths(coin, &self.round, &asked, &among, &mut self.followed, known, clock);
++        let mut at = 0;
++        for (members, often) in open {
++            // Whoever couldn't be judged keeps the file's mix.
++            let judged: Vec<(usize, &Vec<f64>)> = members.iter().zip(&worth[at..]).filter_map(|(&i, worth)| Some((i, worth.as_ref()?))).collect();
++            at += members.len();
++            let weights: Vec<f64> = judged.iter().map(|x| self.reach[x.0].expect("it was asked")).collect();
++            let worths: Vec<&[f64]> = judged.iter().map(|x| &x.1[..]).collect();
++            let chances: Vec<f64> = often.iter().map(|x| x.1).collect();
++            for ((i, _), row) in judged.iter().zip(shared_out(&weights, &chances, &worths)) {
++                let mix = self.mixes[*i].as_mut().expect("the file's");
++                for ((action, _), chance) in often.iter().zip(row) {
++                    mix.iter_mut().find(|x| x.0 == *action).expect("the file makes it").1 = chance;
++                }
++            }
++        }
++    }
++}
++
++/// The file's chances as shares of 1, each move once.
++pub(crate) fn whole(probs: &ActionProbs) -> Mix {
++    let all: f64 = probs.as_slice().iter().map(|x| x.1.max(0.0)).sum();
++    let mut mix: Mix = vec![];
++    for &(action, chance) in probs.as_slice().iter().filter(|x| x.1 > 0.0) {
++        match mix.iter_mut().find(|x| x.0 == action) {
++            Some(x) => x.1 += chance / all,
++            None => mix.push((action, chance / all)),
++        }
++    }
++    mix
++}
++
++/// Gives the moves of a group out among its hands: `weights` by hand, `chances` by move how often every hand makes it in the file, `worths` by hand and move. Each row of the
++/// answer adds up to what `chances` do, and each move is made as often by all of them together as before. Among all such ways it is one in which no two hands gain by changing
++/// moves with each other, and no three by handing them round: with two moves the best there is.
++pub fn shared_out(weights: &[f64], chances: &[f64], worths: &[&[f64]]) -> Vec<Vec<f64>> {
++    let (n, m) = (weights.len(), chances.len());
++    let mut x: Vec<Vec<f64>> = vec![chances.to_vec(); n];
++    // Who wins most, for each unit of weight, by making move b in place of a.
++    let best = |x: &[Vec<f64>], a: usize, b: usize| {
++        let who = (0..n).filter(|&h| x[h][a] > 0.0);
++        who.map(|h| (h, worths[h][b] - worths[h][a])).fold(None, |best: Option<(usize, f64)>, y| if best.is_none_or(|z| y.1 > z.1) { Some(y) } else { best })
++    };
++    let rings: Vec<Vec<usize>> = (0..m)
++        .flat_map(|a| (a + 1..m).map(move |b| vec![a, b]))
++        .chain((0..m).flat_map(|a| (a + 1..m).flat_map(move |b| (a + 1..m).filter(move |&c| c != b).map(move |c| vec![a, b, c]))))
++        .collect();
++    // Every turn takes a move from somebody for good or makes the whole worth more; the bound is for a tie of roundings.
++    for _ in 0..200 * n * m {
++        let mut found: Option<(f64, Vec<(usize, usize, usize)>)> = None;
++        for ring in &rings {
++            let steps: Option<Vec<(usize, usize, usize, f64)>> =
++                (0..ring.len()).map(|k| (ring[k], ring[(k + 1) % ring.len()])).map(|(a, b)| best(&x, a, b).map(|(h, gain)| (h, a, b, gain))).collect();
++            let Some(steps) = steps else { continue };
++            let gain: f64 = steps.iter().map(|s| s.3).sum();
++            if gain > 1e-9 && found.as_ref().is_none_or(|x| gain > x.0) {
++                found = Some((gain, steps.iter().map(|s| (s.0, s.1, s.2)).collect()));
++            }
++        }
++        let Some((_, steps)) = found else { break };
++        let much = steps.iter().map(|&(h, a, _)| weights[h] * x[h][a]).fold(f64::MAX, f64::min);
++        for (h, a, b) in steps {
++            let part = much / weights[h];
++            // The one that has the least of its move gives all of it, to the last digit.
++            let gives = if part >= x[h][a] * (1.0 - 1e-12) { x[h][a] } else { part };
++            x[h][a] -= gives;
++            x[h][b] += gives;
++        }
++    }
++    x
++}
++
++/// How a hand goes from the file's `mix` to the `sorted` one, move by move, so that it keeps the file's own move as often as it can: the file's move, what is made of it, and the
++/// chance of the two. So whoever throws the file's die first plays most hands as the file would.
++pub fn lines(mix: &[(Action, f64)], sorted: &[(Action, f64)]) -> Vec<(Action, f64, Action)> {
++    let of = |x: &[(Action, f64)], action: Action| x.iter().filter(|x| x.0 == action).map(|x| x.1).sum::<f64>();
++    let more: Vec<(Action, f64)> = sorted.iter().map(|&(a, chance)| (a, chance - of(mix, a))).filter(|x| x.1 > 0.0).collect();
++    let all: f64 = more.iter().map(|x| x.1).sum();
++    let mut out = vec![];
++    for &(home, chance) in mix.iter().filter(|x| x.1 > 0.0) {
++        let stays = of(sorted, home).min(chance);
++        if stays > 0.0 || all <= 0.0 {
++            out.push((home, if all > 0.0 { stays } else { chance }, home));
++        }
++        if chance > stays && all > 0.0 {
++            out.extend(more.iter().map(|&(a, part)| (home, (chance - stays) * part / all, a)));
++        }
++    }
++    out
++}
++
++#[cfg(test)]
++mod tests {
++    use super::*;
++    use crate::dice::Dice;
++
++    fn worth(x: &[Vec<f64>], weights: &[f64], worths: &[Vec<f64>]) -> f64 {
++        x.iter().zip(weights).zip(worths).map(|((row, w), worths)| w * row.iter().zip(worths).map(|(p, v)| p * v).sum::<f64>()).sum()
++    }
++
++    /// Two moves: the hands that win most by betting bet, until the file's bets are used up, and one on the border mixes.
++    #[test]
++    fn two_moves_are_sorted_by_what_they_win() {
++        let worths = [vec![0.0, 5.0], vec![0.0, -1.0], vec![0.0, 2.0], vec![0.0, 1.0]];
++        let x = shared_out(&[1.0; 4], &[0.6, 0.4], &worths.each_ref().map(|x| &x[..]));
++        let bets: Vec<f64> = x.iter().map(|row| row[1]).collect();
++        for (bet, right) in bets.iter().zip([1.0, 0.0, 0.6, 0.0]) {
++            assert!((bet - right).abs() < 1e-12, "{bets:?}");
++        }
++    }
++
++    #[test]
++    fn every_move_is_made_as_often_as_before_and_none_can_change_for_the_better() {
++        let mut dice = Dice::new(7);
++        for _ in 0..500 {
++            let (n, m) = (2 + dice.below(12), 2 + dice.below(4));
++            let weights: Vec<f64> = (0..n).map(|_| dice.unit().powi(3) + 1e-6).collect();
++            let parts: Vec<f64> = (0..m).map(|_| dice.unit() + 0.05).collect();
++            let whole = parts.iter().sum::<f64>() / (0.5 + 0.5 * dice.unit());
++            let chances: Vec<f64> = parts.iter().map(|x| x / whole).collect();
++            let worths: Vec<Vec<f64>> = (0..n).map(|_| (0..m).map(|_| dice.unit() * 100.0).collect()).collect();
++            let x = shared_out(&weights, &chances, &worths.iter().map(|x| &x[..]).collect::<Vec<_>>());
++            let all: f64 = weights.iter().sum();
++            for (a, chance) in chances.iter().enumerate() {
++                let made: f64 = x.iter().zip(&weights).map(|(row, w)| w * row[a]).sum();
++                assert!((made / all - chance).abs() < 1e-12, "a move is made {made} of {all}, not {chance}");
++            }
++            for row in &x {
++                assert!(row.iter().all(|p| *p >= 0.0) && (row.iter().sum::<f64>() - chances.iter().sum::<f64>()).abs() < 1e-12, "{row:?}");
++            }
++            assert!(worth(&x, &weights, &worths) >= worth(&vec![chances.clone(); n], &weights, &worths) - 1e-9);
++            // At most this many hands mix: in the best sharing-out of n hands and m moves n + m - 1 chances aren't nothing.
++            assert!(x.iter().flatten().filter(|p| **p > 1e-12).count() < n + m, "{x:?}");
++        }
++    }
++
++    #[test]
++    fn a_hand_keeps_the_files_move_as_often_as_it_can() {
++        let (a, b, c) = (Action::Check, Action::RaiseTo(200), Action::RaiseTo(300));
++        let (mix, sorted) = (vec![(a, 0.5), (b, 0.3), (c, 0.2)], vec![(a, 0.1), (b, 0.7), (c, 0.2)]);
++        let lines = lines(&mix, &sorted);
++        assert_eq!(lines.iter().map(|x| (x.0, x.2)).collect::<Vec<_>>(), [(a, a), (a, b), (b, b), (c, c)]);
++        for (action, chance) in sorted {
++            assert!((lines.iter().filter(|x| x.2 == action).map(|x| x.1).sum::<f64>() - chance).abs() < 1e-12);
++        }
++        for (action, chance) in mix.clone() {
++            assert!((lines.iter().filter(|x| x.0 == action).map(|x| x.1).sum::<f64>() - chance).abs() < 1e-12);
++        }
++        assert_eq!(super::lines(&mix, &mix), [(a, 0.5, a), (b, 0.3, b), (c, 0.2, c)]);
++    }
++}
+diff --git a/engine/crates/council/src/strange.rs b/engine/crates/council/src/strange.rs
+index 013fb0d4c..2ecca5fb0 100644
+--- a/engine/crates/council/src/strange.rs
++++ b/engine/crates/council/src/strange.rs
+@@ -47,6 +47,10 @@ impl File for Guess {
+         self.at(public).chances(public, hand, out)
+     }
+ 
++    fn groups(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut Vec<u64>) {
++        self.at(public).groups(public, hands, out)
++    }
++
+     fn draw(&self, view: &View<'_>, probs: &ActionProbs) -> Action {
+         self.file.draw(view, probs)
+     }
+diff --git a/engine/crates/council/src/strategy.rs b/engine/crates/council/src/strategy.rs
+index 0b19e3e20..3de58328f 100644
+--- a/engine/crates/council/src/strategy.rs
++++ b/engine/crates/council/src/strategy.rs
+@@ -28,6 +28,7 @@ use crate::cards::{mask, Starts, HANDS};
+ use crate::fixed::{spot, Asked, Clock, Followed};
+ use crate::notes::Notes;
+ use crate::second::first_decision;
++use crate::sorted::{Mix, Sorter};
+ use crate::spot::SEATS;
+ 
+ /// Notes that stay as they are, for a test in which the attacker has a seat of its own.
+@@ -113,6 +114,8 @@ pub struct Readable {
+     kept: Mutex<Kept>,
+     /// By the spot of our first decision: whether the second file plays the hand.
+     seconds: Mutex<HashMap<u64, bool>>,
++    /// Our own mixes after a sorted coin ([`crate::agent::Coin::sorted`]).
++    sorter: Sorter,
+     counts: Counts,
+ }
+ 
+@@ -167,7 +170,7 @@ impl Readable {
+     /// `frozen`: the notes, for a council that keeps some; without them it knows nobody.
+     pub fn new(council: Arc<Council>, frozen: Option<Frozen>) -> Readable {
+         assert!(council.is_fixed(), "only a fixed council can be read: give it a salt");
+-        Readable { council, frozen, seldom: SELDOM, kept: Mutex::default(), seconds: Mutex::default(), counts: Counts::default() }
++        Readable { council, frozen, seldom: SELDOM, kept: Mutex::default(), seconds: Mutex::default(), sorter: Sorter::default(), counts: Counts::default() }
+     }
+ 
+     /// Another bar than [`SELDOM`]; 0 judges every hand.
+@@ -200,8 +203,17 @@ impl Readable {
+         second
+     }
+ 
++    /// Our own mixes with these hands where a sorted coin falls at `s`. It keeps them.
++    fn sorted(&self, s: &State, hands: &[[Card; 2]]) -> Option<Vec<Mix>> {
++        let coin = self.council.sorts().filter(|coin| coin.sorts_at(s))?;
++        Some(self.sorter.mixes(&self.council, coin, s, hands, &self.known(s), &Clock::default()))
++    }
++
+     /// The home moves with `hand` at `s`, from the file that plays the hand, and their chances.
+     fn homes(&self, s: &State, second: bool, spot: u64, hand: [Card; 2], probs: &mut ActionProbs) -> Vec<(Action, f64)> {
++        if let Some(mut mixes) = self.sorted(s, &[hand]) {
++            return mixes.swap_remove(0).into_iter().filter(|x| x.1 > 0.0).collect();
++        }
+         probs.clear();
+         self.council.file_of(second).chances(&PublicState::new(s), hand, probs);
+         match self.council.drawn(spot, hand, probs) {
+@@ -295,6 +307,8 @@ impl Readable {
+         };
+         let (board, second, mut probs) = (mask(s.board()), self.takes_second(s), ActionProbs::new());
+         let (mut places, mut hands, mut homes) = (vec![], vec![], vec![]);
++        // All at once, which is much quicker than hand by hand.
++        self.sorted(s, &Starts::get().hands.iter().copied().filter(|h| board & mask(h) == 0).collect::<Vec<_>>());
+         for (i, &hand) in Starts::get().hands.iter().enumerate().filter(|x| board & mask(x.1) == 0) {
+             let home = self.homes(s, second, spot, hand, &mut probs);
+             if answers.judged[i] {
+diff --git a/engine/crates/council/tests/coin.rs b/engine/crates/council/tests/coin.rs
+index b9f076b9e..8065f0236 100644
+--- a/engine/crates/council/tests/coin.rs
++++ b/engine/crates/council/tests/coin.rs
+@@ -66,11 +66,11 @@ fn answers(council: &Council, s: &State, homes: &[Action]) -> (Vec<Action>, Foll
+ #[test]
+ fn the_word_is_read_with_its_rules() {
+     let of = |x: &str| Named::parse(&format!("{B}&coin={x}")).map(|named| named.trial.coin);
+-    assert_eq!(of("0.2"), Ok(Some(Coin { share: 0.2, hedge: None, blind: false, falls: Falls::Everywhere })));
+-    assert_eq!(of("0.1:0"), Ok(Some(Coin { share: 0.1, hedge: Some(0.0), blind: false, falls: Falls::Everywhere })));
+-    assert_eq!(of("0.2:blind"), Ok(Some(Coin { share: 0.2, hedge: None, blind: true, falls: Falls::Everywhere })));
+-    assert_eq!(of("0.2@before"), Ok(Some(Coin { share: 0.2, hedge: None, blind: false, falls: Falls::Before })));
+-    assert_eq!(of("0.2:0@thinking"), Ok(Some(Coin { share: 0.2, hedge: Some(0.0), blind: false, falls: Falls::Thinking })));
++    assert_eq!(of("0.2"), Ok(Some(Coin { share: 0.2, hedge: None, blind: false, falls: Falls::Everywhere, sorted: None })));
++    assert_eq!(of("0.1:0"), Ok(Some(Coin { share: 0.1, hedge: Some(0.0), blind: false, falls: Falls::Everywhere, sorted: None })));
++    assert_eq!(of("0.2:blind"), Ok(Some(Coin { share: 0.2, hedge: None, blind: true, falls: Falls::Everywhere, sorted: None })));
++    assert_eq!(of("0.2@before"), Ok(Some(Coin { share: 0.2, hedge: None, blind: false, falls: Falls::Before, sorted: None })));
++    assert_eq!(of("0.2:0@thinking"), Ok(Some(Coin { share: 0.2, hedge: Some(0.0), blind: false, falls: Falls::Thinking, sorted: None })));
+     assert_eq!((of("off"), Trial::default().coin), (Ok(None), None));
+     for wrong in ["", "on", "0", "0.6", "nan", "-0.2", "0.2:", "0.2:2", "0.2:0:0", "0.2:0:blind:0", "blind", "0.2@", "0.2@flop"] {
+         assert!(of(wrong).is_err(), "coin={wrong} was taken");
+diff --git a/engine/crates/council/tests/sorted.rs b/engine/crates/council/tests/sorted.rs
+new file mode 100644
+index 000000000..0a61ee85a
+--- /dev/null
++++ b/engine/crates/council/tests/sorted.rs
+@@ -0,0 +1,274 @@
++//! `coin=X:sorted`: our file's moves given out among the hands of its own card group, so that the group as a whole makes each move as often as the file says
++//! (`docs/research/runs/council/alone/sorted_coin/README.md`).
++
++use std::collections::HashMap;
++use std::sync::Arc;
++
++use arena::View;
++use council::agent::{Adviser, Coin, Council, Falls, Named, Trial};
++use council::cards::{mask, Starts};
++use council::dice::Dice;
++use council::fixed::turned;
++use council::seated::AsSeated;
++use council::strategy::Readable;
++use council::File;
++use lbr::{ActionProbs, PublicState, Strategy};
++use nlhe::{Action, Card, Config, State};
++
++/// A file of a few card groups: after the flop a hand is one of nine by its strength, and each group mixes in its own way.
++struct Grouped;
++
++fn group(hand: [Card; 2], board: &[Card]) -> u32 {
++    if board.is_empty() {
++        return Starts::get().start[Starts::get().at(hand)] as u32;
++    }
++    let cards = hand.iter().chain(board);
++    let value = cards.fold(eval::Hand::new(), |h, &c| h.add(eval::Card::from_index(c).unwrap())).eval().value();
++    (value as u32 - 1) * 9 / 7462
++}
++
++impl Strategy for Grouped {
++    fn action_probs(&self, public: &PublicState<'_>, hand: [Card; 2], out: &mut ActionProbs) {
++        let legal = public.legal_actions();
++        let before = public.board().is_empty();
++        let x = if before { 1.0 - arena::simbots::preflop_percentile(hand) } else { (group(hand, public.board()) as f64 + 1.0) / 9.5 };
++        let raise = if legal.raise.is_none() { 0.0 } else if before { 0.4 * x * x } else { 0.1 + 0.6 * x };
++        let stay = if before { x.sqrt() } else { 0.2 + 0.8 * x };
++        if legal.check {
++            out.push(Action::Check, 1.0 - raise);
++        } else {
++            out.push(Action::Fold, (1.0 - raise) * (1.0 - stay));
++            out.push(Action::Call, (1.0 - raise) * stay);
++        }
++        if let Some(r) = legal.raise {
++            let (small, big) = (r.min_to.max(public.max_bet() + public.pot() / 2).min(r.max_to), r.max_to.min(public.max_bet() + public.pot()));
++            out.push(Action::RaiseTo(small), raise * 0.6);
++            out.push(Action::RaiseTo(big.max(small)), raise * 0.4);
++        }
++    }
++}
++
++impl File for Grouped {}
++
++const B: &str = "file?salt=1&home=seat&kinds=TD&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02";
++
++fn council(name: &str) -> Arc<Council> {
++    let (trial, rest) = Trial::split(name.strip_prefix("file?").expect("a file")).unwrap_or_else(|e| panic!("{name}: {e}"));
++    let named = format!("file?{rest}");
++    let options = Named::parse(&named).unwrap_or_else(|e| panic!("{name}: {e}")).options;
++    Arc::new(Council::new(Arc::new(Grouped), options).on_trial(trial))
++}
++
++/// The decisions after the flop in hands between six who play the file and stay in more often. The button goes round.
++fn spots(hands: u64) -> Vec<State> {
++    let mut all = vec![];
++    for number in 0..hands {
++        let game = Config::new(&[10_000; 6], 50, 100, 0, number as usize % 6).expect("a table");
++        let (mut s, mut dice) = (State::from_seed(&game, 1_318_270_000 + number), Dice::new(number));
++        while let Some(p) = s.current_player() {
++            if !s.board().is_empty() {
++                all.push(s.clone());
++            }
++            let action = chances(&Grouped, &s, s.hole_cards(p)).sample(dice.unit()).expect("a move");
++            let stays = action == Action::Fold && dice.unit() < 0.5;
++            s.apply(if stays { Action::Call } else { action }).expect("a legal move");
++        }
++    }
++    all
++}
++
++fn chances(who: &dyn Strategy, s: &State, hand: [Card; 2]) -> ActionProbs {
++    let mut probs = ActionProbs::new();
++    who.action_probs(&PublicState::new(s), hand, &mut probs);
++    probs
++}
++
++fn of(probs: &ActionProbs, action: Action) -> f64 {
++    probs.as_slice().iter().filter(|x| x.0 == action).map(|x| x.1).sum::<f64>() / probs.total()
++}
++
++/// The hand after its first moves.
++fn first(s: &State, moves: usize) -> State {
++    let config = Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button()).unwrap();
++    let mut at = State::new(&config, *s.deal()).unwrap();
++    s.history()[..moves].iter().for_each(|m| at.apply(m.action).unwrap());
++    at
++}
++
++/// How often `who`, read from outside, comes to `s` with each of these hands.
++fn comes(who: &dyn Strategy, s: &State, hands: &[[Card; 2]]) -> Vec<f64> {
++    let us = s.current_player().unwrap();
++    let mut reach = vec![1.0; hands.len()];
++    for (k, m) in s.history().iter().enumerate().filter(|x| x.1.seat as usize == us) {
++        let at = first(s, k);
++        let mut made = vec![0.0; hands.len()];
++        who.action_prob_for_range(&PublicState::new(&at), m.action, hands, &mut made);
++        reach.iter_mut().zip(made).for_each(|(x, made)| *x *= made);
++    }
++    reach
++}
++
++fn free(s: &State) -> Vec<[Card; 2]> {
++    let board = mask(s.board());
++    Starts::get().hands.iter().copied().filter(|h| board & mask(h) == 0).collect()
++}
++
++#[test]
++fn the_word_is_read_with_its_rules() {
++    let of = |x: &str| Named::parse(&format!("{B}&coin={x}")).map(|named| named.trial.coin);
++    let coin = |share, hedge, blind, falls, times| Ok(Some(Coin { share, hedge, blind, falls, sorted: Some(times) }));
++    assert_eq!(of("0.05:sorted"), coin(0.05, None, false, Falls::Everywhere, 1.0));
++    assert_eq!(of("0.05:1:sorted*4"), coin(0.05, Some(1.0), false, Falls::Everywhere, 4.0));
++    assert_eq!(of("0.2:0:sorted*2@more"), coin(0.2, Some(0.0), false, Falls::More, 2.0));
++    assert_eq!(of("0.2:blind:sorted"), coin(0.2, None, true, Falls::Everywhere, 1.0));
++    for wrong in ["sorted", "0.2:sorted:0", "0.2:sorted*", "0.2:sorted*0", "0.2:sorted4", "0.2:sorted@before", "0.2:sorted@thinking", "0.2@more"] {
++        assert!(of(wrong).is_err(), "coin={wrong} was taken");
++    }
++    // The seat's dice throw for the hand on the border, so the salt can't.
++    assert!(Named::parse(&format!("{}&coin=0.2:sorted", B.replace("&home=seat", ""))).is_err());
++}
++
++/// The heart of it. Whoever reads the bot from outside finds in each of the file's groups each move exactly as often as in the file, each hand counted by how often the bot itself comes there with it.
++#[test]
++fn every_group_makes_each_move_exactly_as_often_as_the_file() {
++    let mut spots = spots(45);
++    spots.truncate(300);
++    for (word, all) in [("0.05:1:sorted", 300), ("0.05:sorted", 60), ("0.2:0:sorted", 40)] {
++        let bot = AsSeated::new(council(&format!("{B}&coin={word}")), None);
++        let (mut groups, mut hands_changed, mut widest) = (0, 0, 0.0f64);
++        for s in spots.iter().take(all) {
++            let hands = free(s);
++            let reach = comes(&bot, s, &hands);
++            let mut by_group: HashMap<u32, Vec<(f64, [Card; 2])>> = HashMap::new();
++            hands.iter().zip(&reach).for_each(|(&h, &w)| by_group.entry(group(h, s.board())).or_default().push((w, h)));
++            for members in by_group.values() {
++                let whole: f64 = members.iter().map(|x| x.0).sum();
++                if whole <= 0.0 {
++                    continue;
++                }
++                let file = chances(&Grouped, s, members[0].1);
++                let ours: Vec<ActionProbs> = members.iter().map(|x| chances(&bot, s, x.1)).collect();
++                for &(action, _) in file.as_slice().iter().filter(|x| x.1 > 0.0) {
++                    let made: f64 = members.iter().zip(&ours).map(|(x, probs)| x.0 * of(probs, action)).sum();
++                    widest = widest.max((made / whole - of(&file, action)).abs());
++                }
++                for probs in &ours {
++                    assert!((probs.total() - 1.0).abs() < 1e-9 && probs.as_slice().iter().all(|x| of(&file, x.0) > 0.0), "a move that the file doesn't make");
++                    hands_changed += file.as_slice().iter().any(|x| (of(probs, x.0) - of(&file, x.0)).abs() > 1e-6) as usize;
++                }
++                groups += 1;
++            }
++        }
++        assert!(widest < 1e-11, "{word}: a group's sums are off by {widest}");
++        assert!(groups > 5 * all && hands_changed > 20 * groups, "{word}: {groups} groups, {hands_changed} hands");
++    }
++}
++
++/// The one who plays, the one who is read at the table as it is, and the one who is read by an attacker with the button in the first chair.
++#[test]
++fn the_seat_plays_what_the_strategy_says() {
++    let council = council(&format!("{B}&coin=0.05:sorted"));
++    let (seated, readable) = (AsSeated::new(Arc::clone(&council), None), Readable::new(Arc::clone(&council), None));
++    let mut mixes = 0;
++    for (number, s) in spots(10).iter().enumerate() {
++        let us = s.current_player().unwrap();
++        let hand = s.hole_cards(us);
++        let read = chances(&seated, s, hand);
++        let view = View::new(s, us, 77);
++        let mut adviser = Adviser::new(Arc::clone(&council));
++        adviser.begin_hand(&view);
++        let said = adviser.chances(&view);
++        assert!((said.iter().map(|x| x.1).sum::<f64>() - 1.0).abs() < 1e-9);
++        for &(action, chance) in &said {
++            assert!((of(&read, action) - chance).abs() < 1e-12, "in the chair {said:?}, read {:?}", read.as_slice());
++        }
++        // Every move of the file with what becomes of it: as often as the file makes it, and together what the bot does.
++        let (every, file) = (adviser.every(&view), chances(&Grouped, s, hand));
++        for &(action, _) in file.as_slice() {
++            let sum = |f: &dyn Fn(&(Action, f64, Action)) -> bool| every.iter().filter(|x| f(x)).map(|x| x.1).sum::<f64>();
++            assert!((sum(&|x| x.0 == action) - of(&file, action)).abs() < 1e-12 && (sum(&|x| x.2 == action) - of(&read, action)).abs() < 1e-12, "{every:?}");
++        }
++        // With the button in the first chair the cards lie in other seats, and nothing else is different.
++        let round = turned(s);
++        for x in chances(&readable, &round, hand).as_slice() {
++            assert!((x.1 - of(&chances(&seated, &round, hand), x.0)).abs() < 1e-12);
++        }
++        if number % 4 == 0 && read.as_slice().iter().filter(|x| x.1 > 0.05).count() > 1 {
++            mixes += 1;
++            let made: Vec<Action> = (0..600).map(|seed| adviser.act(&View::new(s, us, seed))).collect();
++            for &(action, chance) in read.as_slice() {
++                let often = made.iter().filter(|a| **a == action).count() as f64 / 600.0;
++                assert!((often - chance).abs() < 4.5 * (chance * (1.0 - chance) / 600.0).sqrt() + 1e-9, "{action:?} was made {often} of the time, said {chance}");
++            }
++        }
++    }
++    assert!(mixes > 3, "{mixes}");
++}
++
++/// What a move brings with `hand` on the river against one player who plays the file, as we do afterwards: over every hand that he may hold by his moves, each played out once.
++fn brings(s: &State, hand: [Card; 2], action: Action, his: &[([Card; 2], f64)]) -> f64 {
++    let (us, mut probs) = (s.current_player().unwrap(), ActionProbs::new());
++    let him = (0..6).find(|&p| p != us && !s.is_folded(p)).unwrap();
++    let (mut sum, mut all) = (0.0, 0.0);
++    for (k, (other, weight)) in his.iter().enumerate().filter(|x| mask(&x.1.0) & mask(&hand) == 0) {
++        let mut deal = *s.deal();
++        (deal.hole[us], deal.hole[him]) = (hand, *other);
++        let mut spare = (0..52 as Card).filter(|c| (mask(&hand) | mask(other) | mask(s.board())) >> c & 1 == 0);
++        (0..6).filter(|p| ![us, him].contains(p)).for_each(|p| deal.hole[p] = [spare.next().unwrap(), spare.next().unwrap()]);
++        let mut at = s.with_deal(deal).unwrap();
++        at.apply(action).unwrap();
++        sum += weight * council::playout::against_copies(at, us, &Grouped, 5_000 + k as u64, &mut probs);
++        all += weight;
++    }
++    sum / all
++}
++
++/// The point of it all: with each move as often as before the hands of a group win more, on other cards than those that sorted them.
++#[test]
++fn a_group_wins_more_than_by_the_files_die() {
++    let bots = ["0.05:1:sorted", "0.05:blind:sorted"].map(|word| AsSeated::new(council(&format!("{B}&coin={word}")), None));
++    let mut wins: [Vec<f64>; 2] = [vec![], vec![]];
++    for s in spots(90).iter().filter(|s| s.board().len() == 5 && (0..6).filter(|&p| !s.is_folded(p)).count() == 2).take(24) {
++        let (hands, us) = (free(s), s.current_player().unwrap());
++        let him = (0..6).find(|&p| p != us && !s.is_folded(p)).unwrap();
++        let mut his = vec![1.0; hands.len()];
++        for (k, m) in s.history().iter().enumerate().filter(|x| x.1.seat as usize == him) {
++            let at = first(s, k);
++            his.iter_mut().zip(&hands).for_each(|(w, &h)| *w *= of(&chances(&Grouped, &at, h), m.action));
++        }
++        let his: Vec<([Card; 2], f64)> = hands.iter().copied().zip(his).step_by(3).collect();
++        // The widest group in the middle, a few of its hands.
++        let members: Vec<[Card; 2]> = hands.iter().copied().filter(|h| group(*h, s.board()) == 6).step_by(4).collect();
++        for (bot, wins) in bots.iter().zip(&mut wins) {
++            let reach = comes(bot, s, &members);
++            for (&h, w) in members.iter().zip(reach).filter(|x| x.1 > 0.0) {
++                let (file, ours) = (chances(&Grouped, s, h), chances(bot, s, h));
++                wins.push(w * ours.as_slice().iter().map(|x| (x.1 - of(&file, x.0)) * if x.1 == of(&file, x.0) { 0.0 } else { brings(s, h, x.0, &his) }).sum::<f64>());
++            }
++        }
++    }
++    let of = |x: &Vec<f64>| {
++        let mean = x.iter().sum::<f64>() / x.len() as f64;
++        (mean, (x.iter().map(|y| (y - mean).powi(2)).sum::<f64>()).sqrt() / x.len() as f64)
++    };
++    let [(sorted, error), (blind, blind_error)] = [of(&wins[0]), of(&wins[1])];
++    assert!(sorted > 4.0 * error && blind.abs() < 4.0 * blind_error, "sorted {sorted} ± {error}, by blind luck {blind} ± {blind_error}");
++}
++
++/// With `@more` only where two or more others are still in, where our thinking isn't asked.
++#[test]
++fn it_may_fall_only_beside_two_or_more() {
++    let bot = AsSeated::new(council(&format!("{B}&coin=0.05:sorted@more")), None);
++    let (mut alone, mut beside) = (0, 0);
++    for s in spots(12) {
++        let left = (0..6).filter(|&p| !s.is_folded(p)).count();
++        let changed = free(&s).iter().step_by(9).filter(|h| chances(&Grouped, &s, **h).as_slice().iter().any(|x| (of(&chances(&bot, &s, **h), x.0) - of(&chances(&Grouped, &s, **h), x.0)).abs() > 1e-9)).count();
++        if left == 2 {
++            assert_eq!(changed, 0);
++            alone += 1;
++        } else {
++            beside += changed;
++        }
++    }
++    assert!(alone > 3 && beside > 50, "{alone} {beside}");
++}
+diff --git a/engine/crates/search/src/depth.rs b/engine/crates/search/src/depth.rs
+index 7c85b23db..ad1303aca 100644
+--- a/engine/crates/search/src/depth.rs
++++ b/engine/crates/search/src/depth.rs
+@@ -123,6 +123,10 @@ impl council::File for Depths<dyn council::File> {
+         self.at(public).chances_of_each(public, hands, out, each)
+     }
+ 
++    fn groups(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut Vec<u64>) {
++        self.at(public).groups(public, hands, out)
++    }
++
+     fn draw(&self, view: &View<'_>, probs: &ActionProbs) -> Action {
+         self.at(&PublicState::new(&visible_state(view))).draw(view, probs)
+     }
+diff --git a/engine/crates/search/src/patch.rs b/engine/crates/search/src/patch.rs
+index a1638863e..d1a049f9d 100644
+--- a/engine/crates/search/src/patch.rs
++++ b/engine/crates/search/src/patch.rs
+@@ -348,6 +348,11 @@ impl council::File for Patched<dyn council::File> {
+         }
+     }
+ 
++    /// A hand that the patch answers for keeps the file's group: for whoever asks after the flop, where no patch says anything.
++    fn groups(&self, public: &PublicState<'_>, hands: &[[Card; 2]], out: &mut Vec<u64>) {
++        self.file.groups(public, hands, out)
++    }
++
+     fn draw(&self, view: &arena::View<'_>, probs: &ActionProbs) -> Action {
+         self.file.draw(view, probs)
+     }
