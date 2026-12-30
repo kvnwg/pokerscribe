@@ -116,7 +116,7 @@ fn main() -> Result<(), String> {
         Ok(new)
     };
     let with_ante = |name: &str| -> Result<(Shared, Chips), String> {
-        if name.starts_with(search::over::PREFIX) {
+        if name.starts_with(search::over::PREFIX) && search::shelf::under(name).is_none() {
             return over(name).map(|x| (x.0 as Shared, x.1));
         }
         let mut opened = opened.lock().expect("no other thread died");

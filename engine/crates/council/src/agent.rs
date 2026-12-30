@@ -1267,7 +1267,8 @@ impl<'a> Named<'a> {
     /// `second=FILE2&second-pays=X`, a second file on the same card groups for hands against players who are surely unlike us, and its price in big blinds
     /// ([`crate::second`]); `second-gate=X`, how sure it must be of that (0.95, as the council itself); `moves=off`, a council that chooses the file and never changes a move ([`Trial::moves`]).
     /// `kinds=none` asks nobody: the plain file. FILE may also be `plcp:FILE`: the outside bot's, read by
-    /// our reader (`outside::plcp`); then `tables=` is its folder of card groups.
+    /// our reader (`outside::plcp`); then `tables=` is its folder of card groups. `search::agents` also takes `shelf:FILE` there, a list of books for tables
+    /// with other stacks or fewer players (`search::shelf`); then the words about the file stand in the list.
     pub fn parse(rest: &'a str) -> Result<Named<'a>, String> {
         let (file, options) = rest.split_once('?').unwrap_or((rest, ""));
         let mut named = Named {
@@ -1438,8 +1439,17 @@ impl<'a> Named<'a> {
         Ok(Named::parse(&format!("{file}?{options}"))?.open()?.on_trial(trial))
     }
 
-    /// The strategy file alone.
+    /// The strategy file alone, for a table of six.
     pub fn open_file(&self) -> Result<Arc<dyn File>, String> {
+        self.open_for(|players| players == SEATS)
+    }
+
+    /// The strategy file as one of several, each for a table of its own: it may be for fewer players.
+    pub fn open_book(&self) -> Result<Arc<dyn File>, String> {
+        self.open_for(|players| players <= SEATS)
+    }
+
+    fn open_for(&self, fits: impl Fn(usize) -> bool) -> Result<Arc<dyn File>, String> {
         let path = self.file.display();
         if let Some(file) = self.outside() {
             let tables = self.tables.ok_or(format!("{path}: tables=DIR, its folder of card groups"))?;
@@ -1451,7 +1461,7 @@ impl<'a> Named<'a> {
         }
         let spec = TableBlueprint::spec_of(self.file).map_err(|e| format!("{path}: {e}"))?;
         let spec = spec.ok_or(format!("{path}: the council needs a table strategy file"))?;
-        if spec.players != SEATS {
+        if !fits(spec.players) {
             return Err(format!("{path}: a file for {} players, the council plays six", spec.players));
         }
         let file = TableBlueprint::shared(self.file, self.tables, self.load, self.read).map_err(|e| format!("{path}: {e}"))?;
