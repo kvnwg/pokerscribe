@@ -30,3 +30,16 @@ Of several that hold: the one that keeps the most.
 The lines were found on 84 of these sessions, so the figure of the other 156 stands beside it. Eight tables of B untold were played before; the new rows have to be the same.
 
 **Who is over the lines:** for each of the five kinds, at the mixed tables and at tables of five weak ones (16 sessions a kind, cards 1,320,596, B untold): the share of their hands in which they are over each line when the hand starts, and of the people the share who are over it at the end. If one kind is shut out more than twice as often as the other four on average, the answer says so.
+
+## For whoever builds his side
+
+The planner has the cheat already, and it sees the upper line (`Council::stands` says that there is nothing left for somebody over it, and he plays our file until he is under it again):
+
+```text
+planner --file OURS --council '...&rise=0.04&shared=off&door=0.02&upper=6:0.4' --who picks:trap-all:limps:1 --best 1 --lure 0 --tidy LAMBDA
+        --beside strangers --strangers 'FILE;FILE;FILE;FILE' --councils 1 --seed N --sessions N --hands 300 --to FOLDER
+```
+
+`--tidy LAMBDA`: he gives so many blinds for a move that makes the notes surer of him by one less. In the rows, `want` 1: he strikes; `paid` 0: no door is open to him, by the accounts and the upper line; `sure`: the notes before the hand.
+Tried on practice cards only (1,320,638, one evening of 100 hands, never counted, not a result): with LAMBDA 0 he was shut out in 36 of 100 hands, with 0.05 in 17.
+`lone --council '...&upper=...'` strikes at notes that stand still, so there the line doesn't move: it says what a strike is worth, not how many he gets.
