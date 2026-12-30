@@ -1,2 +1,3 @@
 2026-12-30T11:10:02Z machine 6/9, practice: started from f75c3d48d05f7e1d52756a0277b280f479201aa0
 2026-12-30T11:10:09Z files here: five patch second small big; cards: k200 k10 k200-second
+2026-12-30T11:13:18Z trains schoolF
