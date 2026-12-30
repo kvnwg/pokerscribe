@@ -1,6 +1,6 @@
 # Does planning ahead pay at mixed tables, too?
 
-**Status, 30 December 2026, 17:17 UTC: the rule, before anything is played.** $0, in one container, lab files. No gate: a figure with its error. Nothing is adopted here.
+**Status, 30 December 2026, 17:29 UTC: running; no figure read.** The joined program gives the old rows of three check runs (12 sessions at two tables) to the last digit. $0, in one container, lab files. No gate: a figure with its error. Nothing is adopted here.
 
 Another session found that a council that asks itself "and what will I do then?" (`ahead=12:2`) wins 33.1 ± 2.5 bb/100 more than our best bot's council from five weak ones. Tables are rarely all weak. So the same question where two or three of the five are weak and the rest are strong strangers.
 Planning stands behind our lock: `trust=10:0.3` lets it count only while one of our weak kinds explains everybody still in (no more than 10 + 0.3 x hands bits above what that kind expects, when the hand starts; [`../upper/`](../upper/README.md)). Against anybody else the council plays as without it. Both words are the engine's of the joined code (commit 08c0c2532).
