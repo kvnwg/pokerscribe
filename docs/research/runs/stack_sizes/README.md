@@ -34,6 +34,26 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 - **Among strangers the hole stays,** 4.3 errors from nothing. The thinking takes back 1.2 of the 4.8, less than I expected. Whether it also stands above twice the luck of training, the check at 100 blinds must say.
 - **At the weak tables most of it closes.** What is left (0.96) can't be told from nothing, nor from 2.
 
+## The mends (step 5), written at 01:20 UTC on 30 December, before any counted hand of theirs
+
+At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so a mend is due (bar 3). Where can it come from?
+
+- **Before the flop** the 100-file loses 1.59 of the 4.82 among strangers and 1.17 of the 4.20 at the weak tables. There the thinking never speaks.
+- **After the flop** the thinking should know better, because it counts the real chips. But `known=0.01` forbids it every move that the *100-blind* file makes less than one time in a hundred. In a pot of 5 with 47 behind, all in is nine pots for a file that believes in 100, and less than five in truth. What is rare in the file says little about what is bad at 50. **So the word that protects our best bot at 100 may hold it down everywhere else.**
+
+| Mend | What it is | What it costs |
+| --- | --- | --- |
+| **`free`** | The thinking without `known=0.01` away from 100 blinds | Nothing: a word |
+| **`loan`** | Before the flop a file answers that practised at this depth; from the flop on our file, with the thinking on it (`over:...@borrow:o100\|o50&when=pre`, new). Of the lender only the play before the flop is needed, a few megabytes | $0: the lab's small files are such lenders, trained in 1 to 2 hours on 4 cores |
+| **`both`** | The two together | $0 |
+| **A whole file for each depth** (`depth:50+100+200@...`) | The nearest one answers | At the size of `five`: under $5 at 50 blinds, about $7 at 200. It closes the lab's price by definition, because that is what the price is measured against |
+
+**The count.** At 50 blinds, on the same deals as the thinking's count there (1,320,755 among strangers, 240 numbers; 1,320,757 at the weak tables, 150 numbers of each kind). `free` is one more arm over `o100`; `loan` and `both` stand on `o100` with `o50`'s play before the flop, whose price without the thinking is counted already (`pre`). The same deals, so that each is held against today's thinking and against the 50-file with the least noise; none of the three was picked by what happened on them. The seeds 1,320,759 and 760 are for a repeat on fresh deals.
+
+**The rule.** A mend works in the lab if it takes at least 2.5 of its errors off today's price among strangers and doesn't add 2 errors at the weak tables. What is left of the price is reported beside it. The same words are then tried at 200 blinds.
+
+**What this can't show.** `o50` and `o100` had the same practice. For the real file `five`, a lender from the lab is a far weaker player before the flop than `five` is at 100 blinds, so what the loan brings there must be counted on the real file, which isn't here.
+
 ## What happens today (step 1, 29 December)
 
 **It plays at every size, and nothing stops.** The whole bot (council, thinking, file; here on the lab file `o100`) played at 25, 50, 75, 150, 200 and 300 blinds and at a table where every seat has another stack: 330 hands a size, 2,310 in all: 180 among weak players, 150 among strong files (practice cards 1,320,771 and 772). No move was against the rules. But the file believes that everybody has 100, and this is where that shows. All examples are the lab file's, from `programs/hands.txt`; its answers are in `results/today.txt`.
@@ -123,6 +143,8 @@ price with thinking = price without + (what thinking adds to the D-file) - (what
 2. **The stop rule of the brief:** if with the thinking on the price plus two errors is under 1 bb/100 at 50 and at 200 blinds, among strangers and at the weak tables, no mend is needed.
 3. **A mend is tried** if the price with the thinking on is 1 bb/100 or more at any of them.
 4. Every count is read once, when it is complete. No count is made longer because of what it says.
+
+**Changed on the way.** At 01:05 UTC the training of `s100` was killed for lack of memory, by a build of mine beside it. It begins again with the same seed after `o100b`. No counted hand was touched.
 
 **What may hide something**
 
