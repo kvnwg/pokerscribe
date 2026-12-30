@@ -1,6 +1,6 @@
 # The false draws: G, R and our own play-outs see a strong draw where there is none
 
-**Status, 30 December 2026: the plan. No hand of it has been counted yet.**
+**Status, 30 December 2026, 12:40 UTC: the plan stands, and step 2 plays since 12:24 UTC on seven free machines (commit 5d5de86e1, 80 minutes). Nobody has opened a row. Step 1 runs here.**
 
 **Like you're five.** You have one heart in your hand and two hearts lie on the table. You would need the next two cards to be hearts too, so you nearly never get your five hearts. Our helper thinks "wow, nearly five hearts!" and believes that everybody with such a hand stays in. So it believes that nobody runs away when we bet, and it doesn't dare to chase people away. Real people do run away. We tell the helper what a real "nearly" is, and look whether it wins more.
 
@@ -20,11 +20,11 @@ Two more kinds, T and D, use it as a mere name for a group of hands: their numbe
 
 ## The word
 
-**`draws=real`** (`Trial::real_draws`): for G, R and the play-outs a strong draw is four to a flush with a card of theirs in it, or two ways to a straight. Three to a flush is nothing, or a gutshot if there is one way to a straight. T and D don't change by a bit. Off unless a name asks for it; without it every move is the old one, bit for bit (`engine/crates/council/tests/draws.rs`, and rows of the old program and the new one side by side, below). It may sit in an exam (`tools/exam/make_config.py`).
+**`draws=real`** (`Trial::real_draws`): for G, R and the play-outs a strong draw is four to a flush with a card of theirs in it, or two ways to a straight. Three to a flush is nothing, or a gutshot if there is one way to a straight. T and D don't change by a bit. Off unless a name asks for it; without it every move is the old one, bit for bit: `engine/crates/council/tests/draws.rs`, and at `amateur` and at the folk the rows and the changed moves of the program before and after are the same files (B, A and today's council, 4 sessions of 100 hands a table and form, 295 changed moves; 12:28 UTC). It may sit in an exam (`tools/exam/make_config.py`).
 
 ## What is asked
 
-1. **Is the picture truer?** In minutes, on this container (`folds.sh`): how often G and R fold to a bet on the flop and the turn, with the word and without, on the same spots and hands, beside what the exam's kinds and the folk's practice people really do and the recorded figures (`engine/crates/gut/README.md`: 56 of 100 on the flop, 46 on the turn). And how many bits a decision G, R and all four kinds together lose against the players themselves.
+1. **Is the picture truer?** In minutes, on this container (`folds.sh`): how often G and R fold to a bet on the flop and the turn, with the word and without, on the same spots and hands, beside what the exam's kinds and the folk's practice people really do and the recorded figures (`engine/crates/gut/README.md`: 56 of 100 on the flop, 46 on the turn). And how many bits a decision G, R and all four kinds together lose against the players themselves. 400 tables of 300 hands a crowd for the folds, 40 sessions a crowd for the bits (the notes after 30, 100 and 300 hands of an evening, then 60 hands foretold; the lab's file in our chair). Tried on 4 tables (12:40 UTC), counted on others.
 2. **Does it win more?** `room`: our best bot's council B (`trim-rise-0.02`, `../alone/forms.txt`) with the word less B without it, on the same cards.
 3. **What does a cheat get from it?** Prepared after 2, played only if 2 says that the word is worth taking.
 
@@ -39,7 +39,18 @@ Two more kinds, T and D, use it as a mere name for a group of hands: their numbe
 - **Read once,** when all machines have said that they are done, whole blocks only, and only if each of the three has at least 96 sessions. `read.py` prints no figure before that (`--count` says how many there are). If the error of the three is above 1.2 and the figure can't pass or fail by it (between 0 and 2.5 errors, or below +3 with +3 inside one error), it is said as it is: not shown. More hands then need the manager's word, and the bar for the second and last reading is 2.8 errors.
 - A win here is a win against weak players of ours. It adopts nothing: the exam does.
 
+### `formula` stands apart (12:40 UTC, from the audit by way of the manager, before anything was read)
+
+**The exam's `formula` players make the very same mistake.** Their rule (`draw` in `engine/crates/arena/src/simbots.rs`) gives a hand with a backdoor flush draw 0.45 too, on purpose, as the old simulator read its label. So at that table the wrong picture is right by accident, and the word may cost something. The exam's `amateur` and `learned` players ask for four to a flush (`draw` in `engine/crates/exam/src/spot.rs`), the folk are made of real people's moves, and nobody here has looked into `gut`.
+
+- The bar on "the three" and all other rules stay as they are above.
+- `read.py` shows `formula` by itself, and beside it the mean of the four others (`amateur`, `learned`, `gut`, `folk`). That mean decides nothing.
+- **If `formula` falls and the others rise,** it means: the word makes the picture of people truer, and it loses the one table whose players share our mistake. A loss there says nothing about people, but the exam does ask `formula` for a third of its second question, so it costs a third of its size there. By the rules the word is then worth taking or not by "the three" alone, and the owner sees both figures side by side.
+- If `formula` rises as well, the word is no trade at all. If the others don't rise, the truer picture isn't worth anything to the council, whatever `formula` does.
+
 ### The tables
+
+On seven machines (`play.sh`): the lanes 1 to 3 begin again with machines 4 and 7, on later sessions. The miniature with the lab's files (all three lanes, 12:28 to 12:39 UTC, seed 1,321,498) played every kind of table and `read.py` read it.
 
 | | Table | Seeds of the cards | Players |
 | --- | --- | --- | --- |
