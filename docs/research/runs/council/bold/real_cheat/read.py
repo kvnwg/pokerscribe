@@ -53,6 +53,10 @@ def ratio(out, most=99):
         r, e = jackknife(lambda x: of(his, key, x, True)[1] / of(ours, key, x, False)[1], slots)
         told = f"{r:.2f} ± {e:.2f}" if cells[0][2] > 2 * cells[0][3] else "not told: the perfect one's isn't two errors above 0"
         print(f"{text:24}{len(slots):3}  " + "   ".join(f"{show(a, b):>16} {show(c, d):>16}" for a, b, c, d in cells) + f"   {told}")
+        took = [[mean(x.deals[(*key, k)].values()) for k in slots] for x in (ours, his)]
+        there = [[mean(x.plain[key[2]][k].values()) for k in slots] for x in (ours, his)]
+        r, e = jackknife(lambda x: sum(took[1][slots.index(k)] for k in x) / sum(took[0][slots.index(k)] for k in x), slots)
+        print(f"{'':29}in all, from open councils: {show(mean(took[0]), P.error(took[0]))} and {show(mean(took[1]), P.error(took[1]))}, ratio {r:.2f} ± {e:.2f}; from plain files, same sessions: {show(mean(there[0]), P.error(there[0]))} and {show(mean(there[1]), P.error(there[1]))}")
         diff = [(ours.rows[key][k][0] - his.rows[key][k][0]) / ours.rows[key][k][1] for k in slots]
         booked = [mean(s.books[key][k][0] - s.books["plain", key[2]][k][0] for k in slots) for s in (ours, his)]
         print(f"{'':29}the realistic one wins {show(mean(diff), P.error(diff))} less from the council; booked more than at plain files: {booked[0]:+.3f} and {booked[1]:+.3f}")
