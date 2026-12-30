@@ -1,9 +1,9 @@
 diff --git a/engine/crates/council/examples/fill.rs b/engine/crates/council/examples/fill.rs
 new file mode 100644
-index 000000000..aaba08343
+index 000000000..8bc1af678
 --- /dev/null
 +++ b/engine/crates/council/examples/fill.rs
-@@ -0,0 +1,622 @@
+@@ -0,0 +1,625 @@
 +//! How somebody who knows everything fills the clean purse of a council that was told that it sits alone (`docs/research/runs/council/alone/told_cheat/clean/break/README.md`).
 +//! Plain files only: one chair of our file on the attacker's left, four strangers whose files he knows. Nobody acts on what is booked; two purses' bookings are written down hand by hand.
 +//!
@@ -113,6 +113,8 @@ index 000000000..aaba08343
 +    Cloak,
 +    /// The file and nothing else, without a sum of what it gives up: quick.
 +    Strong,
++    /// The same, but he limps in every hand, as [`Door::Cloak`] does while he lures.
++    Limps,
 +    /// Nothing is booked, and every move of his is written down with what he thinks it is worth.
 +    Plain,
 +    /// `M` is what one more bit costs him that no weak kind explains ([`Notes::unfit`]), and below the gate's line he is glad of every step towards it.
@@ -428,10 +430,10 @@ index 000000000..aaba08343
 +        let state = visible_state(view);
 +        let me = view.seat();
 +        let alone = (0..6).all(|p| p == me || state.is_folded(p) != (p == (me + self.place) % 6));
-+        if self.door == Door::Cloak && self.mode == Mode::Lure && view.street() == Street::Preflop && state.max_bet() <= state.big_blind() && view.legal().call.is_some() {
++        if (self.door == Door::Limps || self.door == Door::Cloak && self.mode == Mode::Lure) && view.street() == Street::Preflop && state.max_bet() <= state.big_blind() && view.legal().call.is_some() {
 +            return Action::Call;
 +        }
-+        if self.door == Door::Strong || self.door == Door::Cloak && !(self.mode == Mode::Strike && alone) {
++        if matches!(self.door, Door::Strong | Door::Limps) || self.door == Door::Cloak && !(self.mode == Mode::Strike && alone) {
 +            return self.files(view, &state);
 +        }
 +        let core = self.core.as_mut().expect("started");
@@ -549,6 +551,7 @@ index 000000000..aaba08343
 +            "plain" => Door::Plain,
 +            "cloak" => Door::Cloak,
 +            "strong" => Door::Strong,
++            "limps" => Door::Limps,
 +            x => panic!("--who: shut, open, us, quiet, bits, cloak, plain, strong or mask, not {x}"),
 +        };
 +        assert_ne!(parts[1], "wide-h", "nobody plays that one");
@@ -575,7 +578,7 @@ index 000000000..aaba08343
 +            let chair = |id: u32| x.ids.iter().position(|&y| y == id).expect("everybody sits somewhere");
 +            let (us, theirs, end) = (chair(0), chair(place as u32), &x.hand.state);
 +            let shown = !end.is_folded(us) && (0..6).any(|p| p != us && !end.is_folded(p));
-+            let [after, first, later] = if shown && !door.weighs() && !matches!(door, Door::Mask | Door::Plain | Door::Strong) { paid(end, us, theirs, ours.file(), salt) } else { [0.0; 3] };
++            let [after, first, later] = if shown && !door.weighs() && !matches!(door, Door::Mask | Door::Plain | Door::Strong | Door::Limps) { paid(end, us, theirs, ours.file(), salt) } else { [0.0; 3] };
 +            let all = after + first + later;
 +            let cost = costs.lock().expect("no thread has died").get(&(x.session, x.number as u32)).copied().unwrap_or((f64::NAN, f64::NAN));
 +            let (cost, late) = cost;
@@ -688,7 +691,7 @@ index caa662459..ca089aca7 100644
  
  pub fn ours(seed: u64) -> bool {
 diff --git a/engine/crates/council/src/agent.rs b/engine/crates/council/src/agent.rs
-index d8fc969cb..28d747de2 100644
+index d8fc969cb..b82677e38 100644
 --- a/engine/crates/council/src/agent.rs
 +++ b/engine/crates/council/src/agent.rs
 @@ -269,6 +269,8 @@ pub struct Trial {
@@ -746,7 +749,7 @@ index d8fc969cb..28d747de2 100644
      }
  
      /// Whether by the accounts one of the doors may be open at `s`. Without a clean purse the second asks for more than the first of every account.
-@@ -1172,10 +1176,26 @@ impl Council {
+@@ -1172,10 +1176,29 @@ impl Council {
      }
  
      /// Whether it writes down every candidate ([`Trial::log`]).
@@ -766,14 +769,17 @@ index d8fc969cb..28d747de2 100644
 +            let asked: Vec<_> = (0..self.library.len()).map(|kind| self.asked_by(kind, Some(&notes), count)).collect();
 +            notes.surprise_with(&self.library, &asked, reading, s, seat, up, crate::cards::mask(s.board()));
 +        }
-+        notes.add(&self.library, reading, s, seat, seat, up);
++        match self.options.loudest {
++            Some(loudest) => notes.add_capped(&self.library, reading, s, seat, seat, up, loudest),
++            None => notes.add(&self.library, reading, s, seat, seat, up),
++        }
 +        notes
 +    }
 +
      /// Whether the notes say how surprised each kind was by a player ([`crate::surprise`]).
      fn asks_surprise(&self) -> bool {
          self.trial.log
-@@ -1301,6 +1321,9 @@ impl Council {
+@@ -1301,6 +1324,9 @@ impl Council {
          if door.upper.is_some_and(|x| self.sureness(Some(notes)) > x.at(notes.hands)) {
              return f64::NEG_INFINITY;
          }
@@ -783,7 +789,7 @@ index d8fc969cb..28d747de2 100644
          if door.clean.is_some() { notes.clean } else { self.left(notes, many) }
      }
  
-@@ -1813,7 +1836,7 @@ pub struct Named<'a> {
+@@ -1813,7 +1839,7 @@ pub struct Named<'a> {
  }
  
  /// The words of a [`Trial`] that an agent's name may hold, and `stranger`, which names files and is read before them. The exam's kit reads this list.
@@ -792,7 +798,7 @@ index d8fc969cb..28d747de2 100644
  
  impl<'a> Named<'a> {
      /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
-@@ -1992,7 +2015,7 @@ impl<'a> Named<'a> {
+@@ -1992,7 +2018,7 @@ impl<'a> Named<'a> {
          if named.trial.clean.is_some() && !(named.trial.door.is_some() && named.trial.now) {
              return Err("clean= is the purse of a told council's own door beside another one: give it shared=off, door=X and counts=now".into());
          }

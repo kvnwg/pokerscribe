@@ -9,7 +9,7 @@ GATE, KINDS = 2.94, "GTDR"
 
 def main(at, word, rise="0.04"):
     rise = float(rise)
-    for f in sorted(glob.glob(os.path.join(at, f"*-{word}", "*", "0", "*.csv"))):
+    for f in sorted(glob.glob(os.path.join(at, f"*-{word}", "*", "*", "*.csv"))):
         if f.endswith(".moves.csv"):
             continue
         by = {}

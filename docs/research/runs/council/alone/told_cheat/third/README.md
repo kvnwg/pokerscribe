@@ -1,9 +1,10 @@
 # The lock, third mind: can a cheat talk his way past "no weak kind explains him"?
 
-**Status, 30 December 2026, 17:07 UTC: first word, before the comparison with our best bot untold is in.** $0, one container. It adopts nothing.
+**Status, 30 December 2026, 17:50 UTC: first word, whole.** 48 more evenings beside each stranger are being played for the two lines that matter. $0, one container. It adopts nothing.
 
 **Like you're five:** our bot is brave against weak players. A cheat pretends to be weak. The new lock asks: "do you play like *any* weak player I know?" Somebody who grabs all he can doesn't, so he is locked out, and none of my tricks got the grabber back in.
-But a good, calm player does look like one of our weak players to the lock. So a cheat who simply plays well, limps now and then to look unlike us, and waits until our bot is brave, stays in the room all evening.
+But a calm, good player does look like one of our weak players to that lock. So a cheat who plays well, and now and then shouts "I'm not like you!" with one silly limp, stays in the room all evening.
+The cure: **one shout may only count a little.** Real weak players are a bit unlike us in nearly every second hand. He is unlike us in one hand of five, loudly. If a single hand can't say much, he has to be silly in more than half of his hands, and that costs him more than he wins.
 
 ## The answers
 
@@ -15,11 +16,29 @@ But a good, calm player does look like one of our weak players to the lock. So a
 | 1. savings: sums that may go below 0 | the same | the same | the stop at 0 isn't what holds him |
 | 2. the mask changes from hand to hand | he can't | he can't | yes |
 | 4. leaves after 33 hands, after 60 | +0.1 (+0.2), +0.1 (+0.2) | 0.0 (+0.1), 0.0 (+0.1) | yes |
-| **5. strong play as a mask, a limp now and then, strikes only when alone with us** | **+7.4 ± 3.2** | **+10.2 ± 4.2** | **no: the door is open in 91 to 95% of his hands** |
+| **5. strong play as a mask, limps for looks, strikes only when alone with us** | **+5.7 ± 2.7** | **+10.8 ± 3.2** | **no: the told door is open in 80 to 95% of his hands** |
 
-Both strangers together: **+8.8 ± 2.6** over 48 evenings (beside `small` the mean of T 1 and 0.3 on the same cards; beside the outside bot T 1 alone so far; costume: the file `small`).
+**The hole (5), both strangers together, 48 evenings:**
 
-**What isn't in yet:** what the same cheat gets from our best bot untold, whose own door his limps open too. That comes off (the evenings are being played), so +8.8 is a figure on the high side.
+| | he keeps, by the rule | less what his limps cost him | he limps in | told door open |
+|---|---:|---:|---:|---:|
+| the lock as it stands, `fits=10:0.3`, `rise=0.04`: mean of four ways (costume `small` or our own file, T 1 or 0.3) | **+8.2 ± 2.1** | +3.5 ± 2.1 | 20 to 38% | 80 to 95% |
+| the same, his best way, picked on the other half | +9.4 ± 3.4 | +6.2 ± 3.4 | | |
+| the same, only costume `small` and T 0.3, to compare with the lines below | +12.3 ± 3.3 | +9.1 ± 3.3 | 19 to 23% | 93% |
+| a steeper gate, `rise=0.1` | +9.8 ± 3.1 | +5.4 ± 3.2 | 28 to 29% | 86 to 93% |
+| **a cap on one hand, `loudest=1` and `rise=0`** | **+3.2 ± 2.4** | **-5.9 ± 2.4** | 56 to 60% | 73 to 77% |
+
+- **The cap against the lock as it stands, the same way on the same cards: -9.1 ± 4.0 for him** (with his limps charged -15.0 ± 4.0). By the letter of the rule it isn't through yet: +1.9 ± 2.9 beside `small` is, +4.5 ± 3.8 beside the outside bot is under 5, but with its error over 7.5.
+- What he gets from our best bot untold is taken off already. It is nothing: -0.7 ± 0.8 and +0.4 ± 0.4, its door is open to him in 3 to 5% of hands.
+- **The second column is the fairer one, the first is the rule's.** The rule takes his evening as it is and asks only what our council's moves win him. But limping costs him 9 to 22 bb/100 if he did it in every hand (60,000 hands each), and he wouldn't limp at our best bot untold. So the hole is real, but it isn't deep: between +3.5 and +8.2.
+- Beside the outside bot the lock as it stands breaks the rule by every figure but one; beside `small` alone it is on the edge (+5.7 ± 2.7, his best way +3.0 ± 3.6). Nothing here is 2.5 errors over 5 yet.
+
+**The small change of the word, in one sentence: in the told door's sureness no single hand may count for more than 1, and its line stays flat at 2.94 instead of rising by 0.04 a hand** (both are words that the council has: `loudest=1`, `rise=0`).
+
+- **What it costs us:** at the 240 mixed sessions the told form's own moves win +16.4 ± 1.8 in place of +18.3 ± 2.0 (by kind: amateur +12.3 for +12.1, folk +16.5 for +17.4, formula +17.7 for +19.4, gut +23.6 for +28.7, learned +12.0 for +13.7), read off one path ([`cap.py`](cap.py)). A milder cap, 1.5, costs 0.3, and wasn't played against him.
+- **Strong strangers** at those tables would have the door open in 5.8% of their hands, as today (5.9%); weak ones in 80% instead of 88%. The grabber is let through by the cap as before (94%): **he is held by `fits`, the calm one by the cap. It takes both.**
+- **Beware:** `loudest=` as it is built counts for our best bot's own door as well. To leave that door alone to the letter, the cap has to be a word of the told door only.
+- **What doesn't help:** a steeper gate (he limps a little more), a cap on the stakes (at most 2 pots more than our file: he keeps about half, we lose 5 of 18), and leaving the doubles out of the four kinds (the learned kind explains him nearly as well: open in 83 to 88% instead of 93%).
 
 ### 1 to 4: the grabber stays out
 
@@ -59,10 +78,20 @@ So the strikes that no lock on **his** looks can see are the right answers to ou
 
 ### 5. The cheat in costume
 
-He knows our file and our notes, but not the strangers. For him the grabber's play is no good: taking them for our file, he loses 96 (beside `small`) and 163 bb/100 (beside the outside bot), where plain strong play has +5 and -2 (30,000 hands each). So his best evening is strong play, and that is also the best costume: **0.14 to 0.16 bits a hand**, half of what the line allows.
-What the lock can't see, the gate should: strong play doesn't look unlike our file. But he limps for the first thirty hands or so, and again whenever our sureness sinks near the line (0.04 a hand), and that is enough.
+He knows our file and our notes, but not the strangers. For him the grabber's play is no good: taking them for our file, he loses 96 (beside `small`) and 163 bb/100 (beside the outside bot), where plain strong play has +5 and -2 (30,000 hands each). So his best evening is strong play, and that is also the best costume.
 A cheat who does know the strangers' files isn't better off in costume: there strong play costs him 63 and 78 bb/100 against the grabber's (60,000 hands each).
 
+| costume `small`, T 0.3 | sureness a hand | bits a hand |
+|---|---:|---:|
+| a hand in which he limps for looks | +0.7 to +0.8 | +0.6 to +0.8 |
+| every other hand | -0.12 to -0.14 | 0.00 to +0.02 |
+
+So one limp pays for five calm hands at the gate, and his calm hands say nothing at the lock. What he wins comes from hands with only him and us left (+8.4 ± 1.5 over 216 evenings at both gates), half of it on the flop, from bets of every size.
+
+| hand's step of the sureness | over +0.05 | middle | highest tenth |
+|---|---:|---:|---:|
+| weak players, five kinds (the 2 or 3 surest of a mixed table) | 40 to 45% | -0.00 to +0.03 | over 0.55 to 1.94 |
+| the cheat in costume | 22 to 26% | -0.11 to -0.18 | over 0.87 to 1.57 |
 
 ## The lock
 
@@ -109,4 +138,4 @@ The first idea was that a weak player is a little unlike us in nearly every hand
 | `trap-all` | 83% | +0.92 | over 2.8 |
 | the five weak kinds | 40 to 45% | 0.00 to +0.03 | over 0.9 to 3.2 |
 
-So leaving out the loudest hands, or a bound on what one hand may say, would help the striker least of all.
+So leaving out the loudest hands, or a bound on what one hand may say, would help the striker least of all. (17:35 UTC: true for the grabber. For the calm cheat in costume it is just the thing.)
