@@ -66,7 +66,7 @@ def gather(to, *archives):
                         lines = lines[1:] if f.endswith(".csv") else lines
                         fresh = [x for x in lines if x not in set(was)]
                         open(b, "a", encoding="utf-8").writelines(fresh)
-                    elif open(b, encoding="utf-8").read().splitlines(True) != lines:
+                    elif sorted(open(b, encoding="utf-8").read().splitlines()) != sorted(x.rstrip("\n") for x in lines):      # the threads print in any order
                         sys.exit(f"{a}: {f} says something else than the row that is there")
     print("strikes:", len(os.listdir(os.path.join(to, "safety", "strikes", SEED))), "files; alone:", len(os.listdir(os.path.join(to, "safety", "lone"))), "files")
 
@@ -106,7 +106,9 @@ def way_of(words):
     x = dict(w.split("=") for w in words.split("&"))
     fitted = "pull" in x
     if x.get("sizes") == "agree":
-        return "safest" if x.get("calls") == "off" else "careful" if x.get("bluffs") == "agree" else "safestcalls"
+        if "calls" not in x:
+            return "trim" if x.get("bluffs") == "off" else None
+        return "safest" if x["calls"] == "off" else "careful" if x.get("bluffs") == "agree" else "safestcalls"
     if x.get("calls") == "agree" and x.get("bluffs") == "off":
         return "callers"
     if x.get("calls") == "off" and x.get("bluffs") == "off":

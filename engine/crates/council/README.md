@@ -108,6 +108,7 @@ Off unless a name asks for them, and only with `salt=N` (a fixed council). Witho
 | `bluffs=agree` | The same, unless every kind of model sees the gain. Then the bluff is weighed by the kind that sees the least, as in the frozen council. For `agree=off` |
 | `folds=off` | Never folds where the file stays in |
 | `calls=off` | Never calls where the file folds. A raise there is `bluffs=off`'s matter |
+| `calls=agree`, `sizes=agree` | Like `bluffs=agree`, for calls where the file folds and for another size where the file bets or raises too. `sizes=off`: never another size (`docs/research/runs/council/worth_price/ALONE.md`) |
 | `weak=X` (0.6) | For `bluffs=`: a hand is weak if it beats less than this share of all hands |
 | `debts=on` | The account of `pays=` may go below 0. Usually it stops there, so bad luck in the bookings is forgotten and good luck counts (`docs/research/runs/council/planner/ACCOUNT.md`) |
 | `counts=now` | With `pays=` or `second-pays=`: what was used on a player counts once for everybody who can still be a council **now**, not for as many as could be in the hand in which it was used. The same against five councils, cheaper among weak players once we know them (`docs/research/runs/council/cheaper_safety/README.md`) |
