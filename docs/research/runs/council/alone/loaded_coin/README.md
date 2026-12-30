@@ -91,6 +91,22 @@ Somebody who has our file sees the coin's side. So with the word B may give no m
 
 And the question of the third trade-off: the whole bot with the word against the whole bot without it, both thinking.
 
+### The cheat's early look (rule written at 14:30 UTC on 30 December, before its first hand)
+
+While the machines are awaited this one is free, and in a practice of 900 deals (cards 1,321,335 to 338) the attacker `trap-all` won 0.80 ± 0.27 blinds **a hand** more from five coins than from five plain
+files (`fcpa6` 0.09 ± 0.12, `trap6` 0.06 ± 0.13). That is the best of three and practice, so it proves nothing. But if it is true, the coin can't pass its second step, whatever it wins from weak players.
+So the cheat is asked now, on fresh cards.
+
+- **The council:** B with `coin=0.2`, but without credit (`credit=0`), so that its gate stays shut and only the coin plays. What an open B gives him is known (+0.4 bb/100 an evening among strangers).
+- **The cheat** has our file, our words and our notes. He knows the coin's side for every hand we may hold, not our cards. The notes stand still, as in every strike of ours before. Three ways to
+  strike: `trap-all`, `trap6`, `fcpa6`.
+- **Table 1:** five of ours, whose notes know him from 20 hands in which he played like our file, which costs him nothing. `strike`, 20 sets of notes, 150 deals of six hands with each (cards 1,321,322; the notes
+  1,321,323).
+- **Table 2:** one of ours among four of the stranger `small`. `lone --strangers`, 20 sessions, 150 deals each (the cards of the notes 1,321,324, of the strikes 1,321,325).
+- **What a strike is worth:** what he wins more from the coin than the same attacker from our plain file on the same deals, less how far he is behind the best of the three at the plain file.
+- **The rule:** the limit is the manager's, 2 bb/100, so 0.02 blinds a hand, because the coin falls in every hand and no account shuts it. **If one of the six (three attackers, two tables) is above 0.02 by three errors, the
+  coin has failed its second step.** (Three, because the worst of six is read.) If none is, nothing has been shown yet, and the full second step comes in its turn.
+
 ## How to start it
 
 One line for each machine, in a clone of this repository, on a machine that has our best bot's file with its mend and the stranger's file of its group (as for the exams before):
