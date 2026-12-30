@@ -115,3 +115,49 @@ git fetch -q origin ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 && git checkout -q 
 ```bash
 git fetch -q origin ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 && git checkout -q --detach ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 && WORD="the exam is read, both councils passed" CHOSEN=trim-rise-0.02 OTHER=lent-rise-0.02 COMMIT=ee34b9a689ecc3c82cc8f2904fcf5ce6f81423d9 BLOCKS="800 900" BRANCH=claude/trainer-average-1 bash docs/research/runs/council/sealed/sealed.sh
 ```
+
+## The strong tables of the real file (`docs/research/runs/council/alone/SITS_ALONE.md`, part 6, at the commit below), 60 to 75 minutes
+
+**Seven machines, each as soon as its run against the clever stranger has said that all its rows are there.** `look`: `bash docs/research/runs/council/alone/told_real.sh look`. Six forms of the council, told and untold, at tables of five strong strangers. The end is the script's own last headline. The file `big-tree` has to lie in `~/bots/big-tree/` first; the manager's message says how it comes there.
+
+**claude/shared-tree-1**
+
+```bash
+git fetch -q origin 55fce5545b2e8f09f01916dcd5367656b8832aba && git checkout -q --detach 55fce5545b2e8f09f01916dcd5367656b8832aba && COMMIT=55fce5545b2e8f09f01916dcd5367656b8832aba BRANCH=claude/shared-tree-1 TABLES="0" MACHINE=1/2 STRANGERS="bot" MINUTES=75 FORMS="today today-told trim-rise-0.02 trim-rise-0.04-told trim-third-rise-0.02-told trim-third-rise-0.04-told" GUESSES="small:big-tree,second second:big-tree,small bot:big-tree,second" bash docs/research/runs/council/alone/told_real.sh
+```
+
+**claude/exam-four-1**
+
+```bash
+git fetch -q origin 55fce5545b2e8f09f01916dcd5367656b8832aba && git checkout -q --detach 55fce5545b2e8f09f01916dcd5367656b8832aba && COMMIT=55fce5545b2e8f09f01916dcd5367656b8832aba BRANCH=claude/exam-four-1 TABLES="0" MACHINE=2/2 STRANGERS="bot" MINUTES=75 FORMS="today today-told trim-rise-0.02 trim-rise-0.04-told trim-third-rise-0.02-told trim-third-rise-0.04-told" GUESSES="small:big-tree,second second:big-tree,small bot:big-tree,second" bash docs/research/runs/council/alone/told_real.sh
+```
+
+**claude/shared-tree-lines-2**
+
+```bash
+git fetch -q origin 55fce5545b2e8f09f01916dcd5367656b8832aba && git checkout -q --detach 55fce5545b2e8f09f01916dcd5367656b8832aba && COMMIT=55fce5545b2e8f09f01916dcd5367656b8832aba BRANCH=claude/shared-tree-lines-2 TABLES="0" MACHINE=1/5 STRANGERS="small second" MINUTES=60 FORMS="today today-told trim-rise-0.02 trim-rise-0.04-told trim-third-rise-0.02-told trim-third-rise-0.04-told" GUESSES="small:big-tree,second second:big-tree,small bot:big-tree,second" bash docs/research/runs/council/alone/told_real.sh
+```
+
+**claude/search-road-lines-2**
+
+```bash
+git fetch -q origin 55fce5545b2e8f09f01916dcd5367656b8832aba && git checkout -q --detach 55fce5545b2e8f09f01916dcd5367656b8832aba && COMMIT=55fce5545b2e8f09f01916dcd5367656b8832aba BRANCH=claude/search-road-lines-2 TABLES="0" MACHINE=2/5 STRANGERS="small second" MINUTES=60 FORMS="today today-told trim-rise-0.02 trim-rise-0.04-told trim-third-rise-0.02-told trim-third-rise-0.04-told" GUESSES="small:big-tree,second second:big-tree,small bot:big-tree,second" bash docs/research/runs/council/alone/told_real.sh
+```
+
+**claude/search-road-lines-1**
+
+```bash
+git fetch -q origin 55fce5545b2e8f09f01916dcd5367656b8832aba && git checkout -q --detach 55fce5545b2e8f09f01916dcd5367656b8832aba && COMMIT=55fce5545b2e8f09f01916dcd5367656b8832aba BRANCH=claude/search-road-lines-1 TABLES="0" MACHINE=3/5 STRANGERS="small second" MINUTES=60 FORMS="today today-told trim-rise-0.02 trim-rise-0.04-told trim-third-rise-0.02-told trim-third-rise-0.04-told" GUESSES="small:big-tree,second second:big-tree,small bot:big-tree,second" bash docs/research/runs/council/alone/told_real.sh
+```
+
+**claude/week-bot-1**
+
+```bash
+git fetch -q origin 55fce5545b2e8f09f01916dcd5367656b8832aba && git checkout -q --detach 55fce5545b2e8f09f01916dcd5367656b8832aba && COMMIT=55fce5545b2e8f09f01916dcd5367656b8832aba BRANCH=claude/week-bot-1 TABLES="0" MACHINE=4/5 STRANGERS="small second" MINUTES=60 FORMS="today today-told trim-rise-0.02 trim-rise-0.04-told trim-third-rise-0.02-told trim-third-rise-0.04-told" GUESSES="small:big-tree,second second:big-tree,small bot:big-tree,second" bash docs/research/runs/council/alone/told_real.sh
+```
+
+**claude/anchored-1**
+
+```bash
+git fetch -q origin 55fce5545b2e8f09f01916dcd5367656b8832aba && git checkout -q --detach 55fce5545b2e8f09f01916dcd5367656b8832aba && COMMIT=55fce5545b2e8f09f01916dcd5367656b8832aba BRANCH=claude/anchored-1 TABLES="0" MACHINE=5/5 STRANGERS="small second" MINUTES=60 FORMS="today today-told trim-rise-0.02 trim-rise-0.04-told trim-third-rise-0.02-told trim-third-rise-0.04-told" GUESSES="small:big-tree,second second:big-tree,small bot:big-tree,second" bash docs/research/runs/council/alone/told_real.sh
+```
