@@ -1,5 +1,5 @@
 #!/bin/bash
-# live.sh FILL OUT PLANS: the best plans at the built lock and the one who takes all without it, on the same cards (README.md, "Corrections", 18:23 UTC). PLANS: a folder with plan-STRANGER-KIND.txt (plan.py --write).
+# live.sh FILL OUT PLANS: the best plans at the built lock and the one who takes all without it, on the same cards (README.md, "Corrections", 18:22 UTC). PLANS: a folder with plan-STRANGER-KIND.txt (plan.py --write).
 # From outside: FULL, SMALL, SECOND, TOLD as in fits.sh; PASSES of 8 evenings. FILL: fill.rs on the engine of claude/mixed-pots-1, d55288a3e, which has the word fits=.
 set -uo pipefail
 B=${1:?}; O=${2:?}; P=${3:?}
