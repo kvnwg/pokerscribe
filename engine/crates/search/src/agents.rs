@@ -63,7 +63,6 @@ fn agent_as_it_is(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, S
         .or_else(|| search6_agent(name, ante))
         .or_else(|| council_agent(name, ante))
         .or_else(|| both_agent(name, ante))
-        .or_else(|| ask_agent(name, ante))
         .or_else(|| think_agent(name, ante, rake))
         .or_else(|| outside_agent(name, ante))
         .or_else(|| shelf_agent(name, ante))
@@ -180,11 +179,6 @@ fn strategy_as_it_is(name: &str) -> Result<Opened, String> {
     }
     if let Some(both) = both_named(name, 0) {
         return both.map(|both| opened(Arc::new(crate::both::Read::new(both)), 0));
-    }
-    if let Some(rest) = name.strip_prefix(crate::ask::PREFIX) {
-        let (words, under) = crate::ask::split(rest)?;
-        let under = strategy_as_it_is(under)?;
-        return Ok(opened(Arc::new(crate::ask::Laid::to_strangers(words, under.strategy)), under.ante));
     }
     if let Some(shelf) = shelf_reader(name) {
         return shelf.map(|(shelf, ante)| opened(shelf, ante));
@@ -748,41 +742,6 @@ pub fn both_over(
 /// [`both_named`]'s bot at the table.
 pub fn both_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     Some(both_named(name, ante)?.map(|both| crate::both::agent(name, both)))
-}
-
-/// What a name `ask:WORDS:NAME` asks for ([`crate::ask`]): how it asks, and the bot underneath, NAME. `None` for any other name.
-pub fn ask_named(name: &str, ante: Chips) -> Option<Result<(crate::ask::Words, crate::ask::Under), String>> {
-    let on = |searcher: &str| strategy_as_it_is(searcher).map(|x| (x.strategy, x.ante));
-    ask_over(name, ante, on, |searcher| over_reader(searcher).ok_or("both:hands= needs a searcher by an over: name")?)
-}
-
-/// [`ask_named`] with a file or a searcher that `open` gives, and `over` as for [`both_over`].
-pub fn ask_over(
-    name: &str,
-    ante: Chips,
-    open: impl Fn(&str) -> Result<(Shared, Chips), String>,
-    over: impl Fn(&str) -> Result<(Arc<crate::both::Searcher>, Chips), String>,
-) -> Option<Result<(crate::ask::Words, crate::ask::Under), String>> {
-    use crate::ask::Under;
-    let rest = name.strip_prefix(crate::ask::PREFIX)?;
-    let made = || {
-        let (words, under) = crate::ask::split(rest)?;
-        if let Some(both) = both_over(under, ante, &open, over) {
-            return Ok((words, Under::Both(both?)));
-        }
-        if let Some(council) = council_named(under, ante) {
-            return Ok((words, Under::Council(council?)));
-        }
-        let (file, trained) = open(under)?;
-        check_ante(under, trained, ante)?;
-        Ok((words, Under::File(file)))
-    };
-    Some(made().map_err(|e: String| format!("{name}: {e}")))
-}
-
-/// [`ask_named`]'s bot at the table.
-pub fn ask_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
-    Some(ask_named(name, ante)?.map(|(words, under)| crate::ask::agent(name, words, under)))
 }
 
 /// What follows `council:` without its option `patch=`, and what that said.

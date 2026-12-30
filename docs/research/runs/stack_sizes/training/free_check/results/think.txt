@@ -1,7 +1,0 @@
-
-think
-  WITH THE THINKING, free50 minus five, ALL TABLES                 +1.53 ± 0.56   (+2.7 errors)
-    mwi50                                                          +0.87 ± 0.85   (+1.0 errors)
-    odd50                                                          +2.18 ± 0.73   (+3.0 errors)
-  the thinking adds to free50                                      +2.54 ± 0.31   (+8.1 errors)
-  the thinking adds to five                                        +4.81 ± 0.46   (+10.5 errors)

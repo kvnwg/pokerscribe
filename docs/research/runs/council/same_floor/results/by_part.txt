@@ -1,6 +1,0 @@
-2 30 B second,small [5.1, 5.4] weak 44.0 learned 18.9
-2 30 new second,small [2.5, 3.5] weak 44.1 learned 19.5
-31 100 B second,small [8.0, 12.7] weak 81.4 learned 33.7
-31 100 new second,small [3.7, 5.3] weak 78.3 learned 27.4
-101 300 B second,small [4.4, 18.7] weak 90.5 learned 53.6
-101 300 new second,small [0.6, 4.5] weak 87.9 learned 42.8

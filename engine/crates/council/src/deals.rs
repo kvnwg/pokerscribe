@@ -17,8 +17,7 @@ use crate::cards::{mask, Starts, HANDS};
 use crate::dice::{mix, Dice};
 use crate::models::{Drawer, Held, Model};
 use crate::people::Moods;
-use crate::again::Again;
-use crate::playout::{counted, lost, ANEW, BY_FILE, PLANS};
+use crate::playout::{counted, lost, BY_FILE, PLANS};
 use crate::spot::{Facts, SEATS};
 use crate::File;
 
@@ -121,7 +120,7 @@ pub fn dealt<'a, 'd>(
 pub struct Way {
     /// Which of the hands asked about.
     pub hand: u32,
-    /// How we play on, one of [`PLANS`], [`BY_FILE`] or [`ANEW`].
+    /// How we play on, one of [`PLANS`] or [`BY_FILE`].
     pub plan: u8,
     /// Where the result goes.
     pub to: u32,
@@ -197,8 +196,6 @@ pub struct Round<'t, 'a> {
     pub file: Option<&'t dyn File>,
     /// Our file for the ways with the plan [`BY_FILE`], where the others are models.
     pub own: Option<&'t dyn File>,
-    /// Who is asked at each later decision of ours, for the ways with the plan [`ANEW`].
-    pub anew: Option<&'t Again<'t>>,
     /// Who plays the seats without a model where the others have one ([`crate::fixed::Others::with_guests`]).
     pub guests: Option<&'t dyn File>,
     /// Our chips at the end, by [`Way::to`].
@@ -293,15 +290,9 @@ impl Round<'_, '_> {
             own.chances_of_each(&PublicState::new(s), &hands, self.probs, &mut |i, probs| {
                 by_it[i].next = probs.sample(luck.0).expect("the file has a move");
             });
-        }
-        if ways.iter().any(|w| w.plan == ANEW) {
-            let anew = self.anew.expect("somebody to ask, for the ways that ask again");
-            let mut again: Vec<&mut Way> = ways.iter_mut().filter(|w| w.plan == ANEW).collect();
-            let hands: Vec<usize> = again.iter().map(|w| w.hand as usize).collect();
-            again.iter_mut().zip(anew.moves(s, &hands)).for_each(|(w, action)| w.next = action);
-        }
-        if ways.iter().all(|w| w.plan >= BY_FILE) {
-            return;
+            if ways.iter().all(|w| w.plan == BY_FILE) {
+                return;
+            }
         }
         let f = Facts::of(s);
         if let [w] = ways {
@@ -309,7 +300,7 @@ impl Round<'_, '_> {
             return;
         }
         let moves = PLANS.each_ref().map(|plan| plan.moves(s, &f, luck));
-        for w in ways.iter_mut().filter(|w| w.plan < BY_FILE) {
+        for w in ways.iter_mut().filter(|w| w.plan != BY_FILE) {
             w.next = moves[w.plan as usize].with(self.ours.worth(s, w.hand as usize));
         }
     }
@@ -431,7 +422,7 @@ mod tests {
                     let mut deal = deal();
                     let mut results = vec![i32::MIN; all.len()];
                     let (mut ours, mut probs) = (Ours::new(&hands, false), ActionProbs::new());
-                    Round { us, deal: &mut deal, ours: &mut ours, file: None, own, anew: None, guests: None, results: &mut results, probs: &mut probs }.play(&mut ways);
+                    Round { us, deal: &mut deal, ours: &mut ours, file: None, own, guests: None, results: &mut results, probs: &mut probs }.play(&mut ways);
                     results
                 };
                 let five = play(all.clone(), Some(&Ladder));

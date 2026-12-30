@@ -5,7 +5,7 @@
 use std::sync::{Arc, Mutex};
 
 use arena::{mix, Agent, SessionConfig};
-use council::agent::{agent, Council, Fixed, Named, Trial};
+use council::agent::{agent, Council, Fixed, Named};
 use council::File;
 use exam::play::{play_seen, Others};
 use exam::tables::{table, Kind};
@@ -24,25 +24,12 @@ const STREAM: u64 = 9;
 const SAFER: &str = include_str!("../../../../docs/research/runs/council/FROZEN_PAYS.md");
 const BRAVER: &str = include_str!("../../../../docs/research/runs/exam/braver/FROZEN_BRAVER.md");
 
-/// One of them on a small strategy that needs no file, with every word of its name: the options and those of a trial
-/// (`rise=`, `copies=`, `pull=` and the like), which the name keeps apart. The mend for big raises belongs to the file, so it stays out.
+/// One of them on a small strategy that needs no file. The mend for big raises belongs to the file, so it stays out.
 fn council(page: &str, home: bool) -> Arc<Council> {
-    let name = page.lines().find_map(|x| x.strip_prefix("council:")).expect("the frozen name on a line of its own").replace("&patch=MEND?from=1.6", "");
-    let Named { mut options, trial, .. } = Named::parse(&name).unwrap();
+    let name = page.lines().find_map(|x| x.strip_prefix("council:")).expect("the frozen name on a line of its own");
+    let mut options = Named::parse(&name.replace("&patch=MEND?from=1.6", "")).unwrap().options;
     options.fixed = options.fixed.map(|fixed| Fixed { home, ..fixed });
-    Arc::new(Council::new(Arc::new(toy::Toy), options).on_trial(trial))
-}
-
-/// The council of our best bot has words of a trial, and `council` above plays with them: without them it makes other moves.
-#[test]
-fn the_words_of_a_trial_are_played_too() {
-    let name = BRAVER.lines().find_map(|x| x.strip_prefix("council:")).unwrap().replace("&patch=MEND?from=1.6", "");
-    let Named { options, trial, .. } = Named::parse(&name).unwrap();
-    assert_ne!(trial, Trial::default());
-    let without = Arc::new(Council::new(Arc::new(toy::Toy), options));
-    let hands = |council: Arc<Council>| in_the_arena(&agent("council", council), &Others::Weak(Kind::Formula), 300);
-    let (ours, other) = (hands(council(BRAVER, true)), hands(without));
-    assert!(ours.iter().zip(&other).any(|(a, b)| a.0 != b.0), "another council");
+    Arc::new(Council::new(Arc::new(toy::Toy), options))
 }
 
 /// A hand as the arena played it: how it ended, and what the arm won with the all-in luck taken out.

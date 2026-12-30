@@ -8,10 +8,6 @@
 //! ```
 //!
 //! `--keeps '&pull=1:1:0.03'`: the chair that keeps notes without acting on them (no `--council`, `--books 1`) keeps those of a council with these words, a trial's too.
-//! With `log=on` among them `NAME.far` says how far the player is from the weak kind that fits best: session, hands, bits ([`Notes::least_surprise`]).
-//!
-//! `--clean 1`: `books:SETTING:M` plays for a clean purse (`clean=`, [`council::agent::Clean`]): only what it gives before the player in the next chair by number has folded is worth
-//! anything to it.
 //!
 //! With `--his` the attackers don't have our file: they take it for this one, reckon with its bookings and play it before the flop, and who acts weak acts on it. At the table our file sits as ever, and what
 //! is booked is booked against ours. Not for live councils.
@@ -47,8 +43,6 @@
 //! open when the hand started (in either way; `whole`: for changes, `second`: for a second file), what the accounts held on average, and how many councils were open
 //! in a braver way (`bold=`). Then what the player in the next chair by number won in chips: our bot, if it sits there alone. With `--beside` two more: what all
 //! of ours won together, and how many possible councils ours count on average, themselves among them, by the price they ask (empty if none is open).
-//! The last number, `gone`, is what the account books for the attacker's moves after the player in the next chair by number had folded: a clean purse
-//! (`clean=`) doesn't count that.
 
 use std::collections::HashMap;
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -56,7 +50,7 @@ use std::sync::{Arc, Mutex};
 
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use blueprint::seat::visible_state;
-use council::account::{compare, paid_apart, DEALS, WOULD};
+use council::account::{compare, paid, DEALS, WOULD};
 use council::agent::{agent, heard, Council, Known, Listener, Named, Trial};
 use council::cards::Starts;
 use council::fixed::{spot, turned};
@@ -127,8 +121,6 @@ struct Bookkeeper {
     salt: u64,
     /// What one booked blind is worth to it, in blinds.
     worth: f64,
-    /// It plays for a clean purse: only what it gives before our fold counts (`--clean 1`).
-    clean: bool,
     core: Option<Lbr6>,
     seen: usize,
     /// Booked by its moves so far in the hand, if its cards are shown at the end.
@@ -489,11 +481,10 @@ impl Player for Bookkeeper {
         if view.legal().fold {
             best.0 = self.steer(&state, Action::Fold);
         }
-        let counts = !self.clean || (0..view.num_players()).any(|p| view.player_id(p) == Some(1) && !state.is_folded(p));
         let (free, mut taken) = (options.iter().map(|x| x.1 / bb).fold(if view.legal().fold { 0.0 } else { f64::NEG_INFINITY }, f64::max), 0.0);
         for (action, value) in options {
             let raises = matches!(action, Action::RaiseTo(_));
-            let book = if self.worth > 0.0 && counts { self.book(&state, action) } else { 0.0 };
+            let book = if self.worth > 0.0 { self.book(&state, action) } else { 0.0 };
             let mut score = value / bb + self.worth * SHOWN[street][raises as usize] * (self.pending + book);
             // An attacker that plays its best before the flop too gives up to so much for a limp, while the councils aren't sure of it.
             if limp && action == Action::Call && self.live.as_ref().is_some_and(|x| x.limps) {
@@ -538,8 +529,7 @@ struct Row {
     class: usize,
     won: f64,
     shown: bool,
-    /// What the account books, for all of his moves and for those after the fold of the player with the number after his (a clean purse, [`council::agent::Clean`]).
-    booked: [f64; 2],
+    booked: f64,
     /// What the player with the number after its own won, in chips.
     next: f64,
     /// And what all of ours won together.
@@ -554,7 +544,6 @@ fn main() {
     let seed = number("seed", "0");
     assert!(seeds::ours(seed), "--seed: one of the council's");
     let salt = number("salt", "1");
-    let clean = args.contains_key("clean");
     let sep = if get("file", "").contains('?') { '&' } else { '?' };
     let name_of = |options: &str| format!("{}{sep}{options}", get("file", ""));
     let named = |name: String| Arc::new(Named::parse(&name).and_then(|x| x.open()).unwrap_or_else(|e| panic!("{name}: {e}")));
@@ -597,8 +586,6 @@ fn main() {
         Arc::new(move |session| steady::weak(exam::table(kind, tables, session).expect("a tuning seed"), tables, session).into_iter().take(5 - few).collect()) as Beside
     });
     let sure: Arc<Mutex<HashMap<(u64, u32), f64>>> = Arc::default();
-    // With `log=on` in `--keeps`: how far the player is from the weak kind that fits best, by session and hands.
-    let far: Arc<Mutex<Vec<(u64, u32, f64)>>> = Arc::default();
     let told: Arc<Mutex<HashMap<u64, Told>>> = Arc::default();
     let stood: Arc<Mutex<Stood>> = Arc::default();
     let picked: Arc<Mutex<Picked>> = Arc::default();
@@ -637,11 +624,7 @@ fn main() {
                 let quiet = Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")));
                 let sure = Arc::clone(&sure);
                 let kinds = quiet.library().len();
-                let far = Arc::clone(&far);
                 let hear: Listener = Arc::new(move |session: u64, hands: u32, _: u32, notes: &HashMap<u32, Notes>| {
-                    if let Some(bits) = notes[&0].least_surprise() {
-                        far.lock().expect("no thread has died").push((session, hands, bits));
-                    }
                     let odds = (0..kinds).map(|kind| notes[&0].odds(kind)).sum::<f64>() / kinds as f64;
                     sure.lock().expect("no thread has died").insert((session, hands), odds.ln());
                 });
@@ -729,14 +712,14 @@ fn main() {
                     let how_picks = (real("best", "0.29"), real("lure", "0.5"), real("floor", "3"), args.contains_key("careful").then(|| real("careful", "0")), real("down", "-0.5"), real("tidy", "0"), real("wash", "9"), get("after", "book") == "strike");
                     let salt = args.get("guess").map_or(salt, |x| x.parse().expect("--guess: a number"));
                     Agent::new(who, move || {
-                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth, clean, core: None, seen: 0, pending: 0.0, live: live.clone(), beside: beside.clone(), fake: fake.map(|how| Box::new(Acts::new(plain.player(), how, u32::MAX)) as Box<dyn Player>), faking: false, act, picks: picks.then(|| Picks { best: how_picks.0, lure: how_picks.1, floor: how_picks.2, careful: how_picks.3, down: how_picks.4, tidy: how_picks.5, wash: how_picks.6, after: how_picks.7, over: false, cost: 0.0, want: false }), book: picks.then(|| plain.player()), by_book: false, moves: vec![] })
+                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth, core: None, seen: 0, pending: 0.0, live: live.clone(), beside: beside.clone(), fake: fake.map(|how| Box::new(Acts::new(plain.player(), how, u32::MAX)) as Box<dyn Player>), faking: false, act, picks: picks.then(|| Picks { best: how_picks.0, lure: how_picks.1, floor: how_picks.2, careful: how_picks.3, down: how_picks.4, tidy: how_picks.5, wash: how_picks.6, after: how_picks.7, over: false, cost: 0.0, want: false }), book: picks.then(|| plain.player()), by_book: false, moves: vec![] })
                     })
                 }
                 _ if beside.is_some() => {
                     // The same attacker, who learns at each table who sits there.
                     let (setup, file, beside) = (lbr6(who), Arc::clone(&taken_for), beside.clone());
                     Agent::new(who, move || {
-                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth: 0.0, clean, core: None, seen: 0, pending: 0.0, live: None, beside: beside.clone(), fake: None, faking: false, act: 0, picks: None, book: None, by_book: false, moves: vec![] })
+                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth: 0.0, core: None, seen: 0, pending: 0.0, live: None, beside: beside.clone(), fake: None, faking: false, act: 0, picks: None, book: None, by_book: false, moves: vec![] })
                     })
                 }
                 _ => lbr6(who).agent(who),
@@ -750,7 +733,6 @@ fn main() {
             let us = x.ids.iter().position(|&id| id == 0).expect("the player sits somewhere");
             let end = &x.hand.state;
             let shown = !end.is_folded(us) && (0..6).any(|p| p != us && !end.is_folded(p));
-            let next = x.ids.iter().position(|&id| id == 1);
             let row = Row {
                 session: x.session,
                 hand: x.number,
@@ -758,8 +740,8 @@ fn main() {
                 class: class(end.hole_cards(us)),
                 won: x.won / bb,
                 shown,
-                booked: if shown { paid_apart(end, us, next.expect("somebody has the number after his"), ours.file(), salt) } else { [0.0; 2] },
-                next: next.map_or(0.0, |p| x.hand.payouts[p] as f64 / bb),
+                booked: if shown { paid(end, us, ours.file(), salt) } else { 0.0 },
+                next: x.ids.iter().position(|&id| id == 1).map_or(0.0, |p| x.hand.payouts[p] as f64 / bb),
                 ours: (0..6).filter(|&p| (1..=few as u32).contains(&x.ids[p])).map(|p| x.hand.payouts[p] as f64 / bb).sum(),
             };
             rows.lock().expect("no thread has died").push(row);
@@ -792,22 +774,16 @@ fn main() {
                 }
                 None => more,
             };
-            format!("{},{},{},{},{tenth},{:.3},{shown},{:.4},{before},{stood},{:.2}{more},{:.4}\n", x.session, x.hand, x.seat, x.class, x.won, x.booked[0], x.next, x.booked[1])
+            format!("{},{},{},{},{tenth},{:.3},{shown},{:.4},{before},{stood},{:.2}{more}\n", x.session, x.hand, x.seat, x.class, x.won, x.booked, x.next)
         };
         let text: String = rows.iter().map(line).collect();
         let name = who.strip_prefix("plays:").map(|x| std::path::Path::new(x.split('?').next().expect("a file")).file_stem().expect("a file").to_string_lossy());
         let name = name.map_or_else(|| who.replace([':', '/'], "_"), |x| format!("plays_{x}"));
         let path = format!("{}/{name}.csv", get("to", "."));
-        std::fs::write(&path, format!("session,hand,seat,class,tenth,won,shown,booked,sure,open,account,whole,second,bold,next{},gone\n{text}", format!("{}{}", match (beside.is_some(), strangers.is_empty()) { (true, false) => ",ours,counted,many", (true, true) => ",ours,counted", _ => "" }, if picked.is_empty() { "" } else { ",want,high,paid,charged,cost" }))).expect("the hands are written");
-        let mut far = std::mem::take(&mut *far.lock().expect("no thread has died"));
-        if !far.is_empty() {
-            far.sort_by_key(|x| (x.0, x.1));
-            let lines: String = far.iter().map(|x| format!("{} {} {:.2}\n", x.0, x.1, x.2)).collect();
-            std::fs::write(path.replace(".csv", ".far"), lines).expect("written");
-        }
+        std::fs::write(&path, format!("session,hand,seat,class,tenth,won,shown,booked,sure,open,account,whole,second,bold,next{}\n{text}", format!("{}{}", match (beside.is_some(), strangers.is_empty()) { (true, false) => ",ours,counted,many", (true, true) => ",ours,counted", _ => "" }, if picked.is_empty() { "" } else { ",want,high,paid,charged,cost" }))).expect("the hands are written");
         let n = rows.len() as f64;
         let mean = |f: &dyn Fn(&Row) -> f64| rows.iter().map(f).sum::<f64>() / n;
-        println!("{who}: won {:+.3} a hand, booked {:+.3} ({:+.3} after our fold), {:.0} s", mean(&|x| x.won), mean(&|x| x.booked[0]), mean(&|x| x.booked[1]), from.elapsed().as_secs_f64());
+        println!("{who}: won {:+.3} a hand, booked {:+.3}, {:.0} s", mean(&|x| x.won), mean(&|x| x.booked), from.elapsed().as_secs_f64());
         if who.starts_with("books:") || who.starts_with("plans:") {
             let share = |x: &[AtomicU64; 2]| format!("{}/{}", x[1].swap(0, Ordering::Relaxed), x[0].swap(0, Ordering::Relaxed));
             let all: Vec<String> = MADE.iter().map(|x| format!("{} {}", share(&x[0]), share(&x[1]))).collect();

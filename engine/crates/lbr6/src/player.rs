@@ -82,9 +82,6 @@ pub struct Lbr6 {
     /// Observations a strategy gave no probability with any hand of the range (the range
     /// was then left as it was).
     unexplained: u64,
-    /// The seat whose lightest hands it forgets after each of its moves, and how much of the
-    /// range that may be ([`Lbr6::forgetting`]).
-    forgets: Option<(usize, f64)>,
     // Buffers.
     live: Vec<u16>,
     hands: Vec<[Card; 2]>,
@@ -165,7 +162,6 @@ impl Lbr6 {
             rng: Rng::new(seed),
             boards: None,
             unexplained: 0,
-            forgets: None,
             live: Vec::new(),
             hands: Vec::new(),
             probs: Vec::new(),
@@ -176,30 +172,6 @@ impl Lbr6 {
     pub fn with_rake(mut self, rake: Rake) -> Lbr6 {
         self.rake = rake;
         self
-    }
-
-    /// The same player, but after each move of `seat` it forgets the lightest hands of its range
-    /// that together make up less than `part` of it. LBR as it is defined forgets none; this is
-    /// for a strategy that takes long to answer, which is asked about every hand of the range.
-    pub fn forgetting(mut self, seat: usize, part: f64) -> Lbr6 {
-        assert!((0.0..0.5).contains(&part), "a small part");
-        self.forgets = Some((seat, part));
-        self
-    }
-
-    /// The lightest hands of `seat` that together make up less than `part` of its range go.
-    fn forget(&mut self, seat: usize, part: f64) {
-        let weights = self.ranges[seat].weights_mut();
-        let mut order: Vec<usize> = (0..weights.len()).filter(|&i| weights[i] > 0.0).collect();
-        order.sort_by(|&a, &b| weights[a].total_cmp(&weights[b]).then(a.cmp(&b)));
-        let mut left = part * order.iter().map(|&i| weights[i]).sum::<f64>();
-        for i in order {
-            left -= weights[i];
-            if left < 0.0 {
-                break;
-            }
-            weights[i] = 0.0;
-        }
     }
 
     /// New random numbers for the boards drawn before the flop (a seed per decision keeps
@@ -280,9 +252,6 @@ impl Lbr6 {
         if total > 0.0 {
             for (&i, &p) in self.live.iter().zip(&self.probs) {
                 weights[i as usize] *= p / total;
-            }
-            if let Some((_, part)) = self.forgets.filter(|x| x.0 == seat) {
-                self.forget(seat, part);
             }
         } else {
             self.unexplained += 1;

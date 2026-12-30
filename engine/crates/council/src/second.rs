@@ -58,19 +58,6 @@ pub struct Played {
     pub charged: [u8; 2],
     /// What the accounts of the others booked, all together, in big blinds.
     pub booked: f64,
-    /// Only with a clean purse ([`crate::agent::Trial::clean`]), by seat.
-    pub purses: [Purses; SEATS],
-}
-
-/// What a hand did to a player's two purses, for the programs that measure.
-#[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Purses {
-    /// By door, first the one of the council that is told that it sits alone, whose clean purse pays, then the other: whether it was open against the player when the hand
-    /// started, and whether it was at one of our decisions (the first one: and the other wasn't).
-    pub started: [bool; 2],
-    pub found: [bool; 2],
-    /// What the player gave with all moves, and with those after our fold.
-    pub gave: [f64; 2],
 }
 
 thread_local! {

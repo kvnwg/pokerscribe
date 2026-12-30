@@ -158,23 +158,3 @@ weak-150: 7200 sessions, 1868 s, moves that aren't allowed: [0, 0, 0]
   o150 minus o100                 -4.03 ± 0.73   z -5.5   a session spreads 61.9
   o150 minus o200                 +1.03 ± 0.71   z +1.5   a session spreads 60.0
   o100 minus o200                 +5.07 ± 0.77   z +6.6   a session spreads 65.1
-strong-mix: 6000 sessions, 879 s, moves that aren't allowed: [0, 0]
-  near                            +1.05 ± 0.63
-  o100                            -0.27 ± 0.63
-  near minus o100                 +1.31 ± 0.32   z +4.1   a session spreads 24.9
-formula-mix: 2400 sessions, 456 s, moves that aren't allowed: [0, 0]
-  near                           +26.53 ± 0.92
-  o100                           +26.83 ± 0.93
-  near minus o100                 -0.30 ± 0.48   z -0.6   a session spreads 23.3
-amateur-mix: 2400 sessions, 567 s, moves that aren't allowed: [0, 0]
-  near                           +10.53 ± 1.10
-  o100                            +9.58 ± 1.08
-  near minus o100                 +0.95 ± 0.57   z +1.7   a session spreads 27.8
-learned-mix: 2400 sessions, 520 s, moves that aren't allowed: [0, 0]
-  near                           +28.21 ± 1.07
-  o100                           +26.52 ± 1.10
-  near minus o100                 +1.70 ± 0.56   z +3.0   a session spreads 27.4
-weak-mix: 7200 sessions, 1543 s, moves that aren't allowed: [0, 0]
-  near                           +21.76 ± 0.60
-  o100                           +20.98 ± 0.60
-  near minus o100                 +0.78 ± 0.31   z +2.5   a session spreads 26.2

@@ -425,10 +425,10 @@ impl Tailor {
         self.truth = Some((truth, part));
     }
 
-    /// The hand is over at `s`: learns from what `seat` did in it, and fits the models anew. The cards of `seat` count if they were turned `up`. `who` are the models that are
-    /// fitted, by kind and by their number in it; [`Way::asked`] of each kind are kept. `moods` are the player's in this hand.
+    /// The hand is over at `s`: learns from what `seat` did in it, and fits the models anew. `who` are the models that are fitted, by kind and by
+    /// their number in it; [`Way::asked`] of each kind are kept. `moods` are the player's in this hand.
     #[allow(clippy::too_many_arguments)]
-    pub fn add(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], way: &Way, s: &State, us: usize, seat: usize, up: bool, moods: &Moods) {
+    pub fn add(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], way: &Way, s: &State, us: usize, seat: usize, moods: &Moods) {
         assert!(self.way.is_none() || !self.curves.is_empty(), "notes from paper don't say what the models learned from");
         self.way = Some(*way);
         self.curves.resize_with(library.len(), Vec::new);
@@ -436,7 +436,7 @@ impl Tailor {
         self.kinds.clear();
         for ((kind, who), curves) in library.iter().zip(who).zip(&mut self.curves) {
             curves.resize_with(who.len(), || Curves::of(&way.pull));
-            learn(&who.iter().map(|&i| &kind[i]).collect::<Vec<_>>(), s, us, seat, up, moods, FLOOR, curves);
+            learn(&who.iter().map(|&i| &kind[i]).collect::<Vec<_>>(), s, us, seat, moods, FLOOR, curves);
             let mut fits: Vec<(usize, Fit, f64)> =
                 who.iter().zip(curves).map(|(&i, x)| { let (fit, told) = x.fit_from(&way.pull, &way.pull.starts(&kind[i])); (i, fit, told) }).collect();
             fits.sort_by(|a, b| b.2.total_cmp(&a.2));
@@ -505,11 +505,11 @@ impl Tailor {
     }
 }
 
-/// What `models` learn from a hand that is over at `s`: `curves` are theirs for the player in `seat`. The player's cards count if they were turned `up`. If not, because the player
-/// folded or threw them away unseen at the end, ours tell which hands it can't have held.
-#[allow(clippy::too_many_arguments)]
-pub fn learn(models: &[&Model], s: &State, us: usize, seat: usize, up: bool, moods: &Moods, floor: f64, curves: &mut [Curves]) {
+/// What `models` learn from a hand that is over at `s`: `curves` are theirs for the player in `seat`. The player's cards count if they were turned up;
+/// ours tell which hands it can't have held.
+pub fn learn(models: &[&Model], s: &State, us: usize, seat: usize, moods: &Moods, floor: f64, curves: &mut [Curves]) {
     let starts = Starts::get();
+    let up = s.active_mask().count_ones() >= 2 && !s.is_folded(seat);
     let hand = starts.at(s.hole_cards(seat));
     let config = nlhe::Config::new(s.starting_stacks(), s.small_blind(), s.big_blind(), s.ante(), s.button());
     let mut at = State::new(&config.expect("a hand that was played"), *s.deal()).expect("the same cards");

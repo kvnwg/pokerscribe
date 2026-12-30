@@ -1,8 +1,0 @@
-
-think-weak
-  WITH THE THINKING, free50 minus five, ALL TABLES                 +1.79 ± 0.68   (+2.6 errors)
-    formula                                                        -1.36 ± 1.10   (-1.2 errors)
-    amateur                                                        +2.16 ± 1.25   (+1.7 errors)
-    learned                                                        +4.55 ± 1.16   (+3.9 errors)
-  the thinking adds to free50                                      +1.57 ± 0.38   (+4.2 errors)
-  the thinking adds to five                                        +4.13 ± 0.55   (+7.5 errors)

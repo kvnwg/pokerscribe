@@ -1,8 +1,6 @@
 # Where the rest lies: what stands between our council and somebody who knows the weak players' ways ($0, lab file)
 
-**Status, 30 December 2026: THE ANSWER, 08:49 UTC;** `met` (09:01) and what it is worth to B (09:15) read since. The plan stood here before the first counted hand. Nothing here adopts anything. 
-
-**Correction, 11:25 UTC ([PLANNING.md](PLANNING.md)):** the top rung isn't the roof. It knows everybody but plans no further than one move. If it plans ahead, it wins +636 ± 16 instead of +246 ± 10 at the exam's three, and +81 ± 12 instead of +42 ± 9 at the folk. So "at the folk little is left" holds only for somebody who can't plan.
+**Status, 30 December 2026: THE ANSWER, 08:49 UTC;** `met` (09:01) and what it is worth to B (09:15) read since. The plan stood here before the first counted hand. Nothing here adopts anything. Is somebody who knows everybody the roof, or only a fairy who can't plan? [PLANNING.md](PLANNING.md).
 
 **The rest lies in how these players answer our bets.** Our kinds of model expect the wrong folds, calls and raises, and that costs more than everything else together. Waiting, paying, learning for longer and knowing the right kind are small beside it.
 
@@ -22,8 +20,6 @@
 - **At the folk little is left:** somebody who knows them, with our caution, wins 14.7 ± 7.8 more than A; at the exam's three 106.5 ± 5.2. So most of the 100 and more is there because the exam's weak players play like nobody we expect, not because our bot reads people badly.
 - B (`trim`) stands at +34.0 ± 3.6, A 7.6 ± 3.4 ahead. Chips agree with the priced figures at every rung (+96 ± 8 beside +105, +250 ± 12 beside +248).
 - The first word (04:50 UTC, 32 sessions) said the same: +141.9 ± 12.2, then +50.7 ± 7.4. The ladder stood still after its ninth round (04:50) and was read again at 07:58, not at 08:30, because no more rounds could come.
-
-**The climb is read (11:49 UTC, the real file; [climb/README.md](climb/README.md)):** ways 1 and 2 don't go on (-1.6 ± 0.8 and +1.8 ± 0.9). Way 3, a learner for the answers, is worth building: at best +24.2 ± 1.6 more than B, and +17.6 ± 1.6 of that from the crowd's usual answers alone.
 
 ## How to climb the big step (a proposal, written 08:37 UTC, changed at 09:04 after `met` was read)
 

@@ -3,7 +3,7 @@
 use std::borrow::Cow;
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::sync::{Arc, OnceLock};
+use std::sync::OnceLock;
 
 use eval::{Category, Hand};
 use nlhe::Card;
@@ -368,23 +368,6 @@ impl OnBoard {
             real: OnceLock::new(),
             groups: OnceLock::new(),
         }
-    }
-
-    /// The same, kept by each thread for the last few hundred boards: it hangs on nothing but the cards, and hands that are played out again and again
-    /// ([`crate::again`]) come to the same boards over and over.
-    pub fn shared(board: &[Card]) -> Arc<OnBoard> {
-        thread_local!(static KEPT_BOARDS: RefCell<HashMap<Vec<Card>, Arc<OnBoard>>> = RefCell::default());
-        KEPT_BOARDS.with_borrow_mut(|kept| {
-            if let Some(known) = kept.get(board) {
-                return Arc::clone(known);
-            }
-            if kept.len() >= 512 {
-                kept.clear();
-            }
-            let new = Arc::new(OnBoard::new(board));
-            kept.insert(board.to_vec(), Arc::clone(&new));
-            new
-        })
     }
 
     /// Every hand's draw, its row, and the rows there are: as in `draw`, `row` and `rows`, or with [`real_draw`].

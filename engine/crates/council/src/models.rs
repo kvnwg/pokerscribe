@@ -8,7 +8,7 @@ use nlhe::{Action, Card, State, Street};
 use crate::amateur::{Amateur, Holds};
 use crate::cards::{self, draw_of, made, mask, seen_by_amateur, OnBoard, Starts, HANDS, NO_DRAW, STARTS};
 use crate::dice::{mix, Dice};
-use crate::doubles::{self, Doubles, Holding};
+use crate::doubles::{self, furthest, Doubles, Holding, Style, Styles};
 use crate::fitted::{self, places, ByHand, Fit, Range};
 use crate::invented::{Invented, LEAST};
 use crate::learned::{self, Types};
@@ -127,11 +127,56 @@ impl Halves {
 /// The files the models come from, in the program itself (`data/README.md`).
 struct Files {
     types: [Types; 2],
+    /// The sixteen of the rows, and after them sixteen of each smooth crowd ([`Smooth::from`]).
     doubles: Doubles,
 }
 
 /// People the doubles' network copies.
 const DOUBLES: usize = 16;
+/// Of so many people they are the ones who differ most: as many as the network learned from.
+pub const CROWD: usize = 283;
+/// The seeds of the smooth crowds. The first one's is the crowd that may go into a bot, the others only say how much hangs on the draw.
+pub const CROWDS: [u64; 4] = [1_321_581, 1_321_582, 1_321_583, 1_321_584];
+
+/// Doubles of people whom nobody ever was, drawn from a smooth distribution of styles, in place of the rows of real ones ([`crate::agent::Trial::smooth`],
+/// `docs/research/runs/council/smooth_d/README.md`).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Smooth {
+    /// Two full bells, or one bell in fewer figures.
+    pub large: bool,
+    /// Which of [`CROWDS`].
+    pub crowd: usize,
+}
+
+impl Smooth {
+    const ALL: usize = 2 * CROWDS.len();
+
+    /// `large` or `small`, and `:1` to `:3` after it for one of the other crowds.
+    pub fn of_word(word: &str) -> Option<Smooth> {
+        let (shape, crowd) = word.split_once(':').unwrap_or((word, "0"));
+        let crowd = crowd.parse().ok().filter(|x| *x < CROWDS.len())?;
+        ["small", "large"].iter().position(|x| *x == shape).map(|k| Smooth { large: k == 1, crowd })
+    }
+
+    fn number(k: usize) -> Smooth {
+        Smooth { large: k < CROWDS.len(), crowd: k % CROWDS.len() }
+    }
+
+    /// Where its sixteen begin among the doubles.
+    fn from(self) -> usize {
+        DOUBLES * (1 + self.crowd + if self.large { 0 } else { CROWDS.len() })
+    }
+
+    /// The distribution.
+    pub fn styles(self) -> Styles {
+        Styles::read(include_str!("../data/styles.txt"), if self.large { "large" } else { "small" }).expect("the file in the repo is whole")
+    }
+
+    /// Everybody of the crowd.
+    pub fn people(self) -> Vec<Style> {
+        self.styles().crowd(CROWD, CROWDS[self.crowd])
+    }
+}
 const INVENTED: usize = 300;
 const AMATEURS: usize = 200;
 
@@ -139,13 +184,14 @@ fn files() -> &'static Files {
     static FILES: OnceLock<Files> = OnceLock::new();
     FILES.get_or_init(|| {
         let types = |b: &[u8]| Types::from_bytes(b).expect("the file in the repo is whole");
-        let doubles = Doubles::from_bytes(include_bytes!("../data/doubles.bin"));
+        let doubles = Doubles::from_bytes(include_bytes!("../data/doubles.bin")).expect("the file in the repo is whole").unlike(DOUBLES);
+        let smooth = (0..Smooth::ALL).flat_map(|k| furthest(&Smooth::number(k).people(), DOUBLES));
         Files {
             types: [
                 types(include_bytes!("../data/types-small.bin")),
                 types(include_bytes!("../data/types-big.bin")),
             ],
-            doubles: doubles.expect("the file in the repo is whole").unlike(DOUBLES),
+            doubles: doubles.and(smooth),
         }
     })
 }
@@ -187,6 +233,14 @@ impl Model {
             other => other,
         }
     }
+
+    /// In place of a double of the rows, the one with the same number in a smooth crowd. Everybody else stays.
+    pub fn with_smooth(self, smooth: Smooth) -> Model {
+        match self {
+            Model::Double(person) if person < DOUBLES => Model::Double(smooth.from() + person),
+            other => other,
+        }
+    }
 }
 
 /// Every model of the kinds asked for, kind by kind. `wrong`: the folder of kind W, which has to be a good one if it is asked for
@@ -203,7 +257,7 @@ pub fn library_with(kinds: &[Kind], seed: u64, people: Option<&Source>, wrong: O
     let amateurs = (0..AMATEURS).map(|_| Model::Amateur(Amateur::drawn(&mut dice))).collect();
     let types = files.types.iter().enumerate();
     let learned = types.flat_map(|(f, t)| (0..t.types.len()).map(move |i| Model::Learned(f, i))).collect();
-    let doubles = (0..files.doubles.len()).map(Model::Double).collect();
+    let doubles = (0..DOUBLES).map(Model::Double).collect();
     let mut all: [Vec<Model>; 4] = [invented, learned, doubles, amateurs];
     let at = |k: &Kind| Kind::ALL.iter().position(|x| x == k).expect("one of the four");
     let of = |k: &Kind| match k {
@@ -219,13 +273,13 @@ pub fn library_with(kinds: &[Kind], seed: u64, people: Option<&Source>, wrong: O
 
 /// A hand's boards so far, sorted once for everybody.
 #[derive(Clone, Default)]
-pub struct Boards([Option<Arc<OnBoard>>; 3], [OnceLock<Sorted>; 3], [Card; 5]);
+pub struct Boards([Option<OnBoard>; 3], [OnceLock<Sorted>; 3], [Card; 5]);
 
 impl Boards {
     /// Makes sure the board's cards so far are sorted.
     pub fn see(&mut self, board: &[Card]) {
         if board.len() >= 3 {
-            self.0[board.len() - 3].get_or_insert_with(|| OnBoard::shared(board));
+            self.0[board.len() - 3].get_or_insert_with(|| OnBoard::new(board));
             self.2[..board.len()].copy_from_slice(board);
         }
     }

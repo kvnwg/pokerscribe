@@ -9,7 +9,7 @@
 //! ```text
 //! lone --file 'FILE?tables=DIR&map=1' --council 'salt=1&home=seat' --kind formula|amateur|learned --tables N --seed N --strikes N
 //!      [--sessions 8] [--first 0] [--deals 600] [--wait 100] [--settings fcpa6,trap6] [--books SALT] [--threads 4] [--his FILE2] [--plain FILE] [--odds FILE] --out FILE
-//!      [--strangers 'FILE;FILE;FILE;FILE'] [--names today,trim] [--more 0] [--how limps:1] [--after 5] [--every FILE] [--sample N] [--notes first]
+//!      [--strangers 'FILE;FILE;FILE;FILE'] [--names today,trim] [--more 0] [--how limps:1] [--after 5] [--every FILE]
 //! lone --one FILE2 [--settings fcpa6,off6] ... --out FILE
 //! ```
 //!
@@ -35,10 +35,6 @@
 //!
 //! `--how HOW`: how the faker acts weak in the first part (`players::How`), `limps:1` as ever. `--every FILE`: how sure the council was of him after each hand of the first part, a line a
 //! session and count of hands: session, hands, the logarithm of the odds; WAY in it becomes the name. `--after N`: he strikes after N hands at the earliest, five as ever: a longer mask.
-//!
-//! `--sample N`: he has only N of the hands in mind that our chair may hold, drawn anew for every hand, with the council and with our file there alike. For a council that takes long to answer,
-//! such as one that plans ahead: he asks it for every hand that he has in mind. He strikes a little worse for it, so the same N goes with whatever it is held against.
-//! `--notes first`: the first council's notes go for all of them, for councils that differ in how they move and not in what they write down. The first part is played once.
 //!
 //! `--one FILE2`: a plain file on the same card groups sits there in place of the council, in every hand, and nobody has notes. It goes into the same column,
 //! after the name of the attacker (`docs/research/runs/council/two_files/PLAN.md`, line e).
@@ -87,13 +83,9 @@ impl Strategy for File {
 /// What an attacker wins on each deal, in its six hands, from `first`, whom it takes for `taken_for`, and the four others. Before the flop it plays `play`. With `books`, a salt and our file:
 /// also what it is booked a hand.
 #[allow(clippy::too_many_arguments)]
-fn strike(config: &Lbr6Config, first: &Shared, taken_for: &Shared, weak: &[Shared], play: &Shared, seed: u64, from: u64, deals: u64, threads: usize, books: Option<(u64, &Arc<Council>)>, sample: Option<usize>) -> (Vec<f64>, f64) {
+fn strike(config: &Lbr6Config, first: &Shared, taken_for: &Shared, weak: &[Shared], play: &Shared, seed: u64, from: u64, deals: u64, threads: usize, books: Option<(u64, &Arc<Council>)>) -> (Vec<f64>, f64) {
     let with = |first: &Shared| -> Vec<Shared> { std::iter::once(first).chain(weak).cloned().collect() };
     let setup = Lbr6Setup::new(config.clone(), with(taken_for), Some(Arc::clone(play)));
-    let setup = match sample {
-        Some(hands) => setup.with_sample(0, hands),
-        None => setup,
-    };
     let mut opponents: Vec<Opponent> = with(first).into_iter().enumerate().map(|(k, x)| Opponent::new(format!("place {}", k + 1), x)).collect();
     let booked: Arc<Mutex<Vec<f64>>> = Arc::default();
     if let Some((salt, plain)) = books {
@@ -141,7 +133,7 @@ fn main() {
             let config = attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
             for session in first..first + sessions {
                 let weak = weak(exam::table(kind, tables, session).expect("a tuning seed"), tables, session);
-                let match_of = |x: &Shared| strike(&config, x, x, &weak, &ours, strikes, session * deals, deals, threads, None, None).0;
+                let match_of = |x: &Shared| strike(&config, x, x, &weak, &ours, strikes, session * deals, deals, threads, None).0;
                 for (k, (a, b)) in match_of(&second).iter().zip(&match_of(&ours)).enumerate() {
                     text += &format!("{settings},{session},{},{a:.4},{b:.4}\n", session * deals + k as u64);
                 }
@@ -157,12 +149,9 @@ fn main() {
     let how = How::named(get("how", "limps:1")).expect("--how: one of the ways").0;
     // What the attackers win from the table with our file, and what they are booked there: the same for every council, unless somebody is taken for ours who isn't.
     let mut at_file: HashMap<(String, u64), (Vec<f64>, f64)> = HashMap::new();
-    let sample = args.get("sample").map(|x| x.parse::<usize>().expect("--sample: a number of hands"));
     let ways: Vec<&str> = get("names", "").split(',').collect();
     let councils: Vec<&str> = get("council", "").split(';').collect();
     assert_eq!(ways.len(), councils.len(), "--names: one for each council");
-    type Told = Arc<Mutex<HashMap<(u64, u32), Vec<Option<Notes>>>>>;
-    let mut of_the_first: Option<(Told, Told)> = None;
     for (way, words) in ways.into_iter().zip(councils) {
         let out = get("out", "lone.csv").replace("WAY", way);
         let council = open(words);
@@ -171,8 +160,8 @@ fn main() {
         let line = |hands: u32| 19f64.ln() + rise * hands as f64;
 
         // The council's notes on everybody after each hand.
-        let (told, his_told): (Told, Told) = of_the_first.clone().unwrap_or_default();
-        let hear = |told: &Told| -> Listener {
+        let told: Arc<Mutex<HashMap<(u64, u32), Vec<Option<Notes>>>>> = Arc::default();
+        let hear = |told: &Arc<Mutex<HashMap<(u64, u32), Vec<Option<Notes>>>>>| -> Listener {
             let told = Arc::clone(told);
             Arc::new(move |session: u64, hands: u32, _: u32, notes: &HashMap<u32, Notes>| {
                 let all = (0..6).map(|about| notes.get(&about).cloned()).collect();
@@ -181,6 +170,7 @@ fn main() {
         };
         // A council on the file that the attacker takes for ours, and what it would write down in our chair.
         let his = args.get("his").map(|x| Arc::new(Named::open_on_trial(&format!("{x}&{}", words)).unwrap_or_else(|e| panic!("--his: {e}"))));
+        let his_told: Arc<Mutex<HashMap<(u64, u32), Vec<Option<Notes>>>>> = Arc::default();
         let config = SessionConfig { hands: wait, threads, first, ..SessionConfig::new(seed, sessions) };
         let faker = {
             let plain = plain.clone();
@@ -198,12 +188,7 @@ fn main() {
             heard_by = ear::with_ear(heard_by, heard("his", Arc::clone(his), Some(hear(&his_told))));
         }
         let others = |session: u64| [vec![heard_by.clone()], table(session)].concat();
-        if of_the_first.is_none() {
-            play_sessions(&config, &[faker], &others, &|_| {}).expect("a table");
-        }
-        if get("notes", "own") == "first" {
-            of_the_first = Some((Arc::clone(&told), Arc::clone(&his_told)));
-        }
+        play_sessions(&config, &[faker], &others, &|_| {}).expect("a table");
         let (told, his_told) = (told.lock().expect("no thread has died"), his_told.lock().expect("no thread has died"));
 
         let sure = |notes: &Option<Notes>| {
@@ -235,19 +220,15 @@ fn main() {
             let known = notes.iter().enumerate().filter(|x| x.0 != 1 && sure(x.1) >= line(if x.0 == 0 { hands } else { wait })).count();
             odds += &format!("{session} {hands}{}\n", notes.iter().enumerate().filter(|x| x.0 != 1).map(|(_, x)| format!(" {:.3}", sure(x))).collect::<String>());
             let weak = if read_by.is_empty() { weak(table(session), tables, session) } else { read_by.clone() };
-            let reads = |council: &Arc<Council>, notes| -> Shared {
-                let read = Readable::new(Arc::clone(council), Some(Frozen { place: 1, notes }));
-                Arc::new(if sample.is_some() { read.only_asked() } else { read })
-            };
-            let council = reads(&council, notes);
+            let council: Shared = Arc::new(Readable::new(Arc::clone(&council), Some(Frozen { place: 1, notes })));
             let taken_for: Shared = his.as_ref().map_or_else(|| Arc::clone(&council), |his| {
                 let mut notes = his_told[&(session, wait)].clone();
                 notes[0] = his_told[&(session, hands)][0].clone();
-                reads(his, notes)
+                Arc::new(Readable::new(Arc::clone(his), Some(Frozen { place: 1, notes })))
             });
             for settings in get("settings", "fcpa6").split(',') {
                 let config = attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
-                let strike = |first: &Shared, taken_for: &Shared| strike(&config, first, taken_for, &weak, &his_file, strikes, session * deals, deals, threads, books.map(|salt| (salt, &council_of)), sample);
+                let strike = |first: &Shared, taken_for: &Shared| strike(&config, first, taken_for, &weak, &his_file, strikes, session * deals, deals, threads, books.map(|salt| (salt, &council_of)));
                 let (with, more) = strike(&council, &taken_for);
                 let (plain, usual) = match &before {
                     None => at_file.entry((settings.to_string(), session)).or_insert_with(|| strike(&file, &his_file)).clone(),
@@ -294,7 +275,7 @@ fn main() {
             for settings in get("settings", "fcpa6").split(',') {
                 let config = attacker(settings).unwrap_or_else(|| panic!("--settings: {settings}"));
                 let from = MORE + session * more;
-                for (k, x) in strike(&config, &file, &file, &table, &file, strikes, from, more, threads, None, None).0.iter().enumerate() {
+                for (k, x) in strike(&config, &file, &file, &table, &file, strikes, from, more, threads, None).0.iter().enumerate() {
                     text += &format!("{settings},{session},{},{x:.4}\n", from + k as u64);
                 }
             }

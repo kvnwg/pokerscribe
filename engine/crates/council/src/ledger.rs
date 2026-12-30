@@ -105,7 +105,7 @@ pub(crate) fn says(s: &State, others: &Others<'_>, kind: usize, hand: [Card; 2],
             for (slot, &next) in moves.iter().enumerate().filter(|x| *x.1 != Action::Fold) {
                 ways.extend(results.places(slot).map(|(plan, place)| Way { hand: 0, plan, to: (place + with[0].1) as u32, next }));
             }
-            Round { us, deal, ours: &mut ours, file: None, own, anew: None, guests: None, results: &mut results.chips, probs: &mut probs }.play(&mut ways);
+            Round { us, deal, ours: &mut ours, file: None, own, guests: None, results: &mut results.chips, probs: &mut probs }.play(&mut ways);
         });
         said.iter_mut().enumerate().for_each(|(a, x)| x[second] = results.gain(0, a, 0));
     }
@@ -162,7 +162,7 @@ fn played<'a>(
         let plan = if own.is_some() { BY_FILE } else { 0 };
         let mut ways: Vec<Way> =
             moves.iter().enumerate().filter(|x| *x.1 != Action::Fold).map(|(to, &next)| Way { hand: 0, plan, to: to as u32, next }).collect();
-        Round { us, deal, ours: &mut ours, file, own, anew: None, guests: None, results: &mut chips, probs: &mut probs }.play(&mut ways);
+        Round { us, deal, ours: &mut ours, file, own, guests: None, results: &mut chips, probs: &mut probs }.play(&mut ways);
         for (sum, &x) in sums.iter_mut().zip(&chips) {
             let more = (x - chips[0]) as f64;
             *sum = (sum.0 + x as f64, sum.1 + more, sum.2 + more * more);

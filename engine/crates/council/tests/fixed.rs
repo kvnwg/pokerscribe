@@ -1,10 +1,8 @@
 //! The council as a fixed strategy: the same spot always gets the same answer, and nothing hidden has
 //! a say in it.
 
-use std::path::{Path, PathBuf};
 use std::sync::Arc;
 
-use blueprint::{Buckets, TableRun, TableSpec, Training};
 use council::agent::{Council, Fixed, Known, Named, Options};
 use council::cards::{mask, Starts};
 use council::dice::Dice;
@@ -208,40 +206,18 @@ fn all_hands_of_a_kind_get_one_answer_before_the_flop() {
     assert!(changed > 50, "too little to say anything");
 }
 
-/// A small strategy file for six on built card tables, for whoever has no other: a few seconds of training.
-fn small_file(tables: &Path, dir: &Path) -> PathBuf {
-    const MENU: &str = "spec:pre_hu=2.5x,a/3x,a/a pre_mw=2.5x,a/3x,a/a open_sb=2.5x,a limp=none flop_hu=0.5,1/3x flop_mw=1 turn_hu=1/3x turn_mw=1 river_hu=1,a/3x river_mw=1";
-    let training = Training { threads: 4, ..Training::default() };
-    let spec = TableSpec { players: 6, stack_bb: 100, menu: MENU.into(), abstraction: tables.into(), training, ante: 0, rake: Default::default(), limp: None, share: None };
-    let mut run = TableRun::open_with(spec, &dir.join("run"), Arc::new(Buckets::load(tables).expect("the card tables"))).expect("a training");
-    run.train(20_000, None).expect("its rounds");
-    let path = dir.join("small.bps");
-    run.export().expect("the file").file.save(&path).expect("it is written");
-    path
-}
-
-/// All of it on a strategy file: `COUNCIL_FILE` as in the agent's name, or else a small one trained here on the card tables in `BLUEPRINT_TABLES`. The nightly run has those.
+/// All of it on a real strategy file: `COUNCIL_FILE` as in the agent's name.
 #[test]
-#[ignore = "needs a strategy file or built tables: set COUNCIL_FILE, or BLUEPRINT_TABLES to their directory"]
+#[ignore = "needs a strategy file: set COUNCIL_FILE"]
 fn all_of_it_on_a_strategy_file() {
-    let dir = std::env::temp_dir().join(format!("council-file-{}", std::process::id()));
-    let name = match (std::env::var("COUNCIL_FILE"), std::env::var_os("BLUEPRINT_TABLES").map(PathBuf::from)) {
-        (Ok(name), _) => name,
-        (_, Some(tables)) => {
-            let _ = std::fs::remove_dir_all(&dir);
-            std::fs::create_dir_all(&dir).expect("a folder");
-            format!("{}?tables={}&read=never-all-in&map=1", small_file(&tables, &dir).display(), tables.display())
-        }
-        _ => {
-            eprintln!("COUNCIL_FILE and BLUEPRINT_TABLES are not set: nothing to check");
-            return;
-        }
+    let Ok(name) = std::env::var("COUNCIL_FILE") else {
+        eprintln!("COUNCIL_FILE is not set: nothing to check");
+        return;
     };
     let named = Named::parse(&name).expect("a name");
     let file = blueprint::TableBlueprint::open(named.file, named.tables, named.load).expect("a file");
     let file: Arc<dyn File> = Arc::new(file.with_read_rules(named.read));
-    // Fewer hands on the small one: it is there every night, and the night has only so many minutes.
-    let hands = hands(&*file, if dir.exists() { 350 } else { 900 });
+    let hands = hands(&*file, 900);
     for with in [false, true] {
         let council = council(&file, 5, with);
         let notes = if with { notes(&council, &hands[..200]) } else { vec![] };
@@ -249,7 +225,6 @@ fn all_of_it_on_a_strategy_file() {
         nothing_hidden_counts(&council, &notes, &spots);
         all_at_once_count(&council, &notes, &spots.into_iter().step_by(101).collect::<Vec<_>>());
     }
-    let _ = std::fs::remove_dir_all(&dir);
 }
 
 /// What it says somebody holds: for every hand the chance to have done all that was done, each kind's models counted by the notes.

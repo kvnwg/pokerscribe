@@ -41,9 +41,6 @@ pub const PLANS: [Plan; 4] = [
 /// The number of the plan after [`PLANS`]: we play on by our own file ([`crate::fixed::Weighing::by_file`]).
 pub const BY_FILE: u8 = PLANS.len() as u8;
 
-/// The number after that: we ask the council again at each later decision ([`crate::again`]).
-pub const ANEW: u8 = BY_FILE + 1;
-
 /// A hand's strength as the plans count it. `real`: with the draws that people mean ([`crate::fixed::Weighing::real_draws`]).
 pub(crate) fn counted(real: bool, hand: [Card; 2], board: &[Card]) -> f64 {
     let made = made(hand, board).powf(2.2);

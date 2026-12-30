@@ -1,4 +1,4 @@
-"""THE TOLD EXAM (PLAN.md): the braver council, told that nobody else at the table is one of ours, against today's best bot (the settings' "base"). Standard library only.
+"""THE TOLD EXAM (PLAN.md): the braver council, told that nobody else at the table is one of ours, against today's best bot. Standard library only.
 
     told.py choose A [B]                # after the braver exam is read: who sits. Takes their words and what they won at five weak ones from ../braver, and refuses one that didn't pass there
     told.py choose NAME [A]             # a bot that is typed into the settings ("typed") and never sat in the braver exam, alone or beside one. `choose typed`: all that are typed there
@@ -17,7 +17,6 @@
 
 It is ../braver/braver.py with other tables, other bots and another rule: what isn't written here is that program's, word for word (the ruler, the machines, the pushes, the files). PRACTICE=1 plays practice
 seeds with both candidates, SMALL=2 sessions a part; WORDS_B= nothing: one alone."""
-import ast
 import importlib.util
 import json
 import math
@@ -47,60 +46,6 @@ KIT = [os.path.join(HERE, "told.py"), os.path.join(HERE, "settings.json"), os.pa
 READERS = [os.path.join(HERE, "told.py"), os.path.join(BRAVER, "braver.py"), K.__file__]
 TYPED = "typed:"            # before a typed bot's name, where the braver exam's bots have their council's words
 FAR = 100_000       # sessions between two parts that share a seed: other cards, other people, other chairs
-
-
-# --- today's best: the bot that everybody is held against ---------------------------------------------
-
-def base(cfg):
-    """Which bot is today's best, as the settings say it."""
-    if (b := cfg.get("base")) not in cfg["bases"] or b == "about":
-        sys.exit(f'"base" is {b!r}, and only these are known: {", ".join(k for k in cfg["bases"] if k != "about")}')
-    return b
-
-
-def base_words(cfg):
-    """Its council's words, in the place of the price and the credit."""
-    return cfg["bases"][base(cfg)]["words"]
-
-
-def base_lead(cfg):
-    """What it wins more than the best bot of 27 December, whose lead over the bot without its thinking and over the fixed file is known. Nothing where it is that very bot."""
-    return {k: K.Fig(*v) for k, v in cfg["bases"][base(cfg)].get("lead", {}).items()}
-
-
-def without_thinking(cfg):
-    """What today's best wins more than the bot without its thinking: the known figure, and on top what a later best bot won more than the one that it was measured with."""
-    lead = base_lead(cfg)
-    return {k: f + lead[k] if k in lead else f for k, f in B.known(cfg, "today's best over the bot without its thinking").items()}
-
-
-def right_base(cfg, app=None, had=None):
-    """The base is our best bot as the program plays it (app/play/bots.py), its frozen page is there and has its words, and its lead is the one in the braver exam's rows."""
-    b, words = base(cfg), base_words(cfg)
-    wrong = lambda why: sys.exit(f'the base "{b}" isn\'t our best bot, so nobody is held against it: {why}')
-    with open(app or os.path.join(K.ROOT, "app/play/bots.py"), encoding="utf-8") as f:
-        said = {}
-        for x in ast.parse(f.read()).body:
-            if isinstance(x, ast.Assign):
-                for to, value in zip(x.targets[0].elts, x.value.elts) if isinstance(x.targets[0], ast.Tuple) and isinstance(x.value, ast.Tuple) else [(x.targets[0], x.value)]:
-                    if isinstance(to, ast.Name) and isinstance(value, ast.Constant):
-                        said[to.id] = value.value
-    ours = {"COUNCIL": f"{cfg['council']}&{words}", "SEARCH": cfg["searchers"]["D"]["search"], "READ": f"read={cfg['read']}", "MEND_FROM": f"from={cfg['patch from']:g}"}
-    for k, v in ours.items():
-        if said.get(k) != v:
-            wrong(f"{k} in app/play/bots.py is {said.get(k)}, and here it is {v}")
-    page = os.path.normpath(os.path.join(HERE, cfg["bases"][b]["page"]))
-    if not os.path.exists(page):
-        wrong(f"its frozen page isn't there: {os.path.relpath(page, K.ROOT)}")
-    with open(page, encoding="utf-8") as f:
-        if words not in f.read():
-            wrong(f"{os.path.relpath(page, K.ROOT)} doesn't have its council's words, {words}")
-    if lead := base_lead(cfg):
-        there = (had or {}).get(b)
-        if not there or there["words"] != words or not there["said"].startswith("passes"):
-            wrong("the braver exam has no such bot that passed")
-        if off := [k for k, f in lead.items() if max(abs(x - y) for x, y in zip(there["lead"][k], (f.mean, f.se))) > 0.0002]:
-            wrong(f"its lead in the settings isn't the braver exam's at {', '.join(off)}")
 
 
 # --- a bot that is typed into the settings -----------------------------------------------------------
@@ -159,27 +104,6 @@ def off_the_list(cfg, one):
     return B.kept_out() & set(re.findall(r"(?:^|[:&?|@])(\w+)=", template(cfg, one)))
 
 
-def is_told(cfg, words):
-    """Whether this bot is told that it sits alone. The braver exam's two are; a typed one is too, unless its entry says ``"told": false``."""
-    return (typed(cfg, words) or {}).get("told", True)
-
-
-ONLY_TOLD = ("shared", "door", "upper", "fits", "clean")      # words of the council that mean something only if it is told that it sits alone
-
-
-# The council's words that say what somebody who fakes weakness may take: what a hand costs, how much trust there is, who may share it, and from when on it opens.
-SHIELD = ("pays", "credit", "copies", "counts", "lent", "debts", "bold", "sure", "rise", "opens")
-# And those that make an open hand win more from the weak, so that it may be worth more to whoever only pretends to be weak: our own file as a plan, planning ahead, and for whom the two are.
-BOLDER = ("plans", "ahead", "trust")
-
-
-def other_shield(cfg, words):
-    """The words by which a cheat may take something else from this bot than from today's best. An untold bot goes without the owner's line about a cheat only if there are none."""
-    has = lambda text: {w: re.findall(rf"[&?]{w}=([^&|@]*)", "&" + text) for w in (*SHIELD, *BOLDER)}
-    mine, best = has(template(cfg, typed(cfg, words))), has(base_words(cfg))
-    return [w for w in (*SHIELD, *BOLDER) if mine[w] != best[w]]
-
-
 def right_typed(cfg, name):
     """Everything that can be wrong with a typed bot's entry, before a hand is played."""
     one = typed(cfg, TYPED + name)
@@ -191,23 +115,17 @@ def right_typed(cfg, name):
         wrong('either "words" (the council\'s, on today\'s best) or "name" (the whole bot)')
     if not one.get("parts") or not isinstance(one["parts"], list):
         wrong('"parts" is missing: a list that says in plain words what is in it. It stands on the page')
-    if re.search(r"[\s,]", re.sub(r"\{[\w-]+ cards\}", "", said)) or not re.match(r"(ask:on:)?both:", said):
-        wrong("a whole bot's name begins with both:, or with ask:on:both: if it asks the one-blind question, and holds no comma and no space")
-    if said.startswith("ask:") != ("|over:tiny=check&{SEARCH}" in said):
-        wrong("ask:on: and over:tiny=check&{SEARCH} go together: a searcher has to know its own bet of one blind (council/alone/one_blind/README.md)")
+    if re.search(r"[\s,]", re.sub(r"\{[\w-]+ cards\}", "", said)) or not said.startswith("both:"):
+        wrong("a whole bot's name begins with both: and holds no comma and no space")
     if re.search(r"~|//|(^|[:=@|&])[/.]|\.(bps|plcp|patch|abs)\b", said):
         wrong("no path stands in the name: {NAME} is a carried file, {NAME cards} its card tables, {FILE} {MEND} {COUNCIL} {SEARCH} are today's best's own")
     open_ = {m[0] for m in re.findall(r"\{([^{} ]*)( cards)?\}", said)}
     if no := open_ - {"FILE", "MEND", "COUNCIL", "SEARCH"} ^ set(carries):
         wrong(f"{', '.join(sorted(no))}: every file that it names has to stand in \"carries\", and nothing else")
     filled = said.replace("{COUNCIL}", cfg["council"])
-    told, many = one.get("told", True), {w: len(re.findall(rf"[&?]{w}=", filled)) for w in ("pays", "credit", *ONLY_TOLD)}
-    if told not in (True, False):
-        wrong('"told" is true or false, without quotes')
-    if many["pays"] != 1 or many["credit"] != 1 or told and (many["shared"] != 1 or "&shared=off" not in filled):
-        wrong("shared=off, pays= and credit= have to stand in it once each: this is the exam of a bot that is told that it sits alone. A bot that isn't told says so in its entry: \"told\": false")
-    if not told and (has := [w for w in ONLY_TOLD if many[w]]):
-        wrong(f'its entry says "told": false, and yet {", ".join(has)}= stands in its name: only a told council has that')
+    twice = [w for w in ("shared", "pays", "credit") if len(re.findall(rf"[&?]{w}=", filled)) != 1]
+    if twice or "&shared=off" not in filled:
+        wrong("shared=off, pays= and credit= have to stand in it once each: this is the exam of a bot that is told that it sits alone")
     for file, f in carries.items():
         if not re.fullmatch("[0-9a-f]{64}", f.get("sha256") or "") or not f.get("at"):
             wrong(f"{file}: at, sha256 (all 64 digits) and cards")
@@ -245,9 +163,7 @@ def with_files(cfg, words):
 def chosen(cfg, word=None):
     for w in sitting(cfg):
         cfg = with_files(cfg, w)
-    mine = cfg["bases"][base(cfg)]
-    noise = {} if cfg["words"] else mine.get("noise", {})       # choose writes it down, and from then on measure alone changes it
-    return B_chosen({**cfg, "hands": {**cfg["hands"], **mine.get("hands", {})}, "noise": {**cfg["noise"], **noise}}, word)
+    return B_chosen(cfg, word)
 
 
 def needs(cfg, part):
@@ -326,11 +242,11 @@ def untold(words):
 
 
 def bots(cfg):
-    """Everybody word for word. Today's best is the one of the settings' "base", as its frozen page has it. ``word``: what is played at five weak ones."""
+    """Everybody word for word, as ../thinker/FROZEN_FIVE.md has today's best. ``word``: what is played at five weak ones."""
     words_of(cfg)
     said_ = pieces_of_name(cfg)
     whole_ = lambda words: "both:council:{FILE}&patch={MEND}&{COUNCIL}&WORDS|over:{SEARCH}@patched:blueprint:{FILE}|{MEND}".replace("WORDS", words).format(**said_)
-    out = {"file": "blueprint:" + said_["FILE"], "rival": whole_(base_words(cfg)), "same": "same", "thinker": "player:think:" + said_["FILE"]}
+    out = {"file": "blueprint:" + said_["FILE"], "rival": whole_(B.TODAY), "same": "same", "thinker": "player:think:" + said_["FILE"]}
     for x, said in zip(("", " B"), sitting(cfg)):
         one = typed(cfg, said)
         out["both" + x] = whole_name(cfg, one) if one else whole_(said)
@@ -465,27 +381,11 @@ def braver_exam():
         if wrong:
             sys.exit("the braver exam can't be read yet: " + "; ".join(wrong[:3]))
         said, _, pooled, _ = U.judged(one, figs)
-        lead = {k: [round(f.mean, 4), round(f.se, 4)] for k, f in {**{t: pooled[t] for t in ("strangers", *cfg["weak"])}, "fcpa6": figs["fcpa6"], "wide-t": figs["wide-t"]}.items()}
-        out[x] = {"lead": lead, "words": U.words_of(cfg, x), "off the list": cfg["off the list" + (" B" if x == "B" else "")], "said": said, "weak": {t: [round(pooled[t].mean, 4), round(pooled[t].se, 4)] for t in cfg["weak"]}}
-    if U.two(cfg):      # one against the other, from the same sessions: closer than by way of the old best bot
-        all_ = U.parts(cfg)
-
-        def between(table):
-            rows = {n: got[n][1] for n in (f"{table}-1", f"{table}-2")}
-            f = U.K.average([U.K.of_sessions([r[i] for i in sorted(r)], lambda x, w=U.K.best_way(cfg, all_[n]): x["arms"][0]["ways"][w] - x["arms"][1]["ways"][w]) for n, r in rows.items()])
-            return [round(f.mean, 4), round(f.se, 4)]
-        less = {t: between(t) for t in cfg["weak"]}
-        out["A"]["over"], out["B"]["over"] = {"B": less}, {"A": {t: [-m, e] for t, (m, e) in less.items()}}
+        out[x] = {"words": U.words_of(cfg, x), "off the list": cfg["off the list" + (" B" if x == "B" else "")], "said": said, "weak": {t: [round(pooled[t].mean, 4), round(pooled[t].se, 4)] for t in cfg["weak"]}}
     return out
 
 
-def untold_over(cfg, had, x):
-    """What a bot of the braver exam won there more than the base, by weak kind. The base itself, untold, is the base."""
-    b = base(cfg)
-    return had[x]["weak"] if b == "today" else {t: [0.0, 0.0] for t in cfg["weak"]} if x == b else had[x]["over"][b]
-
-
-def choose(cfg, who, had=None, app=None):
+def choose(cfg, who, had=None):
     """Who sits: one or two bots. A and B are the braver exam's candidates, with their words there and ``shared=off``, and only who passed there; any other name is a bot that is typed into the settings."""
     if not cfg["open"]:
         sys.exit("it is chosen already: git checkout settings.json first")
@@ -494,11 +394,10 @@ def choose(cfg, who, had=None, app=None):
         sys.exit(f"choose A, choose B, choose A B, or a bot that is typed into the settings ({', '.join(names_typed(cfg)) or 'there is none'}), and no more than two")
     who = sorted(who, key=lambda x: (x not in "AB", x))
     old = [x for x in who if x in "AB"]
-    had = had() if callable(had) and (old or base(cfg) != "today") else {} if callable(had) else had or {}
-    right_base(cfg, app, had)
+    had = had() if callable(had) and old else had or {}
     if no := [x for x in old if x not in had or not had[x]["said"].startswith("passes")]:
         sys.exit(f"{' and '.join(no)} didn't pass the braver exam ({'; '.join(had[x]['said'] if x in had else 'it did not sit there' for x in no)}), so it isn't played here")
-    out = {**cfg, "open": [], "who sits": who, "noise": {**cfg["noise"], **cfg["bases"][base(cfg)].get("noise", {})}, WHO: {"about": cfg[WHO]["about"], **{x: untold_over(cfg, had, x) if x in old else None for x in "AB"}}}
+    out = {**cfg, "open": [], "who sits": who, WHO: {"about": cfg[WHO]["about"], **{x: had[x]["weak"] if x in old else None for x in "AB"}}}
     for x, place in zip((*who, None), ("", " B")):
         out["words" + place], out["off the list" + place] = (None, []) if not x else (had[x]["words"] + TOLD, had[x]["off the list"]) if x in old else (TYPED + x, right_typed(cfg, x).get("off the list", []))
         if x in old:
@@ -519,7 +418,7 @@ def called(cfg, which="A"):
 
 
 def before(cfg):
-    """What the bot, untold, won more than today's best at five weak ones in the braver exam, by kind. In a practice nobody knows, and the page is a dry run."""
+    """What the bot, untold, won more than today's best at five weak ones, by kind. In a practice nobody knows, and the page is a dry run."""
     if typed(cfg, words_of(cfg)):       # it is played against today's best itself, so there is nothing to add
         return {t: K.Fig(0.0, 0.0) for t in cfg["weak"]}
     x = cfg[WHO][called(cfg)]
@@ -597,7 +496,7 @@ def judged(cfg, figs, elsewhere=()):
     """PLAN.md, "The rule". Gives the verdict and the reasons."""
     lim, sick, fails = cfg["limits"], looks(cfg, figs) + list(elsewhere), []
     wins = [over(cfg, figs, tests=(t,)) for t in (1, 2)]
-    known = without_thinking(cfg), B.known(cfg, "that bot over the fixed file")
+    known = B.known(cfg, "today's best over the bot without its thinking"), B.known(cfg, "that bot over the fixed file")
     among = strong(cfg, figs)
     for whom, f in (("today's best", among), (B.WITHOUT, among + known[0]["strangers"]), (B.FIXED, among + known[0]["strangers"] + known[1]["strangers"])):
         if f.low <= lim["strong"]:
@@ -614,14 +513,8 @@ def judged(cfg, figs, elsewhere=()):
             if K.too_much(cfg, a, f):
                 fails.append(f"{a}: he wins {f} more than from {whom}, the limit is {lim[a]:g}, error included")
     clear = all(f.z >= K.CLEAR for f in wins)
-    why = ["a clear win at the mixed tables, in both tests" if clear else f"no clear win at the mixed tables ({wins[0]} and {wins[1]})"]
-    if not is_told(cfg, words_of(cfg)):         # an ordinary bot: five weak ones are the second question of every exam before this one, so a clear win there counts too
-        five = [K.average([figs[f"{k}-{t}"] for k in cfg["weak"]]) for t in (1, 2)]
-        there = all(f.z >= K.CLEAR for f in five)
-        why.append(f"{'a clear win' if there else 'no clear win'} at five weak ones, the three kinds together ({five[0]} and {five[1]})")
-        clear = clear or there
     said = "the exam says nothing" if sick else "don't adopt" if fails or not clear else "passes"
-    return said, sick + fails + why
+    return said, sick + fails + ["a clear win at the mixed tables, in both tests" if clear else f"no clear win at the mixed tables ({wins[0]} and {wins[1]})"]
 
 
 def only(cfg, got, which):
@@ -652,11 +545,9 @@ def read(cfg, got):
         rows = [[got[n][1][i] for i in sorted(got[n][1])] for n in names]
         return K.average([K.of_sessions(x, lambda r: r["arms"][0]["ways"][best_way(cfg, all_[n])] - r["arms"][1]["ways"][best_way(cfg, all_[n])]) for n, x in zip(names, rows)])
     of = lambda kind: [n for n, p in all_.items() if p["kind"] == kind and "again" not in p and "shown" not in p]
-    top = [f"# Two {'told councils' if all(is_told(cfg, w) for w in sitting(cfg)) else 'bots'} on the same cards", "", "| Bot | Verdict |", "| --- | --- |", *[f"| **{called(cfg, x)}** | **{re.search(r'^# The told exam of .*?: (.+)$', each[x], re.M)[1]}** |" for x in "AB"], "",
+    top = ["# Two told councils on the same cards", "", "| Bot | Verdict |", "| --- | --- |", *[f"| **{called(cfg, x)}** | **{re.search(r'^# The told exam of .*?: (.+)$', each[x], re.M)[1]}** |" for x in "AB"], "",
            "Each is read by itself, with the same limits, against today's best. If both pass, the owner chooses.", "",
-           f"What {called(cfg)} wins more than {called(cfg, 'B')}, from the same sessions; it decides nothing: at the mixed tables {between(of('mixed'))}, among five strong strangers {between(of('strong'))}"
-           # At five weak ones a typed bot is held against today's best, one of the braver exam against itself untold: only two of a kind can be told apart there.
-           + (f", among five weak ones {between(of('weak'))}" if all(typed(cfg, w) for w in sitting(cfg)) else "") + " bb/100.", ""]
+           f"What {called(cfg)} wins more than {called(cfg, 'B')}, from the same sessions; it decides nothing: at the mixed tables {between(of('mixed'))}, among five strong strangers {between(of('strong'))} bb/100.", ""]
     return "\n".join(top + [f"---\n\n{each[x]}\n" for x in "AB"])
 
 
@@ -676,11 +567,9 @@ def reader_changed(got):
 
 def who_it_is(cfg):
     """What today's best is and what the other one has more, in the page's words."""
-    best, one, old = "Today's best is `five` with its mend, the council and `D`'s thinking.", typed(cfg, words_of(cfg)), base_words(cfg)
-    if base(cfg) != "today":
-        best = f"Today's best is `{base(cfg)}` of the braver exam, untold ([its frozen page]({cfg['bases'][base(cfg)]['page']})): `five` with its mend, `D`'s thinking and the council with the words `{old}`. What it won there over the best bot before it is added wherever somebody is held against that bot without its thinking or against the fixed file, with its error."
+    best, one = "Today's best is `five` with its mend, the council and `D`'s thinking.", typed(cfg, words_of(cfg))
     if not one:
-        return [f"{best} {called(cfg)} is the same, and its council's words are `{words_of(cfg)}` instead of `{old}`."]
+        return [f"{best} {called(cfg)} is the same, and its council's words are `{words_of(cfg)}` instead of `{B.TODAY}`."]
     carries = [f"`{k}` ({f['sha256'][:8]}...)" for k, f in one.get("carries", {}).items()]
     return [f"{best} {called(cfg)} is a bot that never sat in the braver exam. **What is in it,** as it was typed into the settings:", "", *[f"- {x}" for x in one["parts"]], "",
             f"Files that it carries: {', '.join(carries) or 'none'}. None of them sits at a counted table.", "", "Its whole name, in which {FILE}, {MEND}, {COUNCIL} and {SEARCH} are today's best's own:", "", f"`{template(cfg, one)}`"]
@@ -696,11 +585,8 @@ def read_one(cfg, got, elsewhere=()):
     if wrong:
         return "\n".join(top + ["**No verdict. Nothing is read until this is right:**", "", *[f"- {w}" for w in wrong]])
     said, why = judged(cfg, figs, elsewhere)
-    (safe, said_of_him), told = K.found(cfg, "somebody who fakes weakness"), is_told(cfg, words_of(cfg))
-    other = [] if told else other_shield(cfg, words_of(cfg))
-    if said == "passes" and not told and (not other or safe):
-        said = "passes: it may be adopted on the owner's word"
-    elif said == "passes":
+    safe, said_of_him = K.found(cfg, "somebody who fakes weakness")
+    if said == "passes":
         said = "passes: adopted on the owner's word, for tables where nobody else is ours" if safe else "passes the tables, BUT NOT TO BE ADOPTED YET: " + (
             "the owner's line says that a cheat takes too much" if said_of_him else "the owner's line on what a cheat may take isn't in the settings")
     if said.startswith("passes") and (worse := behind(cfg, figs)):
@@ -709,10 +595,8 @@ def read_one(cfg, got, elsewhere=()):
     hands, of_mixed = lambda p: p["sessions"] * p["hands"], [n for n, p in all_.items() if p["kind"] == "mixed" and "again" not in p and "shown" not in p]
     lines = top + [f"# The told exam of {called(cfg)}: {said}", "", *who_it_is(cfg), "",
                    *K.played_from(cfg, got), reader_changed(got), "", f"Try number {len(cfg['tries before']) + (2 if cfg.get('which') == 'B' else 1)} of a bot that thinks. Before it: {'; '.join(cfg['tries before'])}.", "", "Why this verdict:", "",
-                   *[f"- {w}" for w in why], "", *(["**The word is right only where nobody else at the table is ours.** Whoever seats the bot says it, and with a second bot of ours at the table it must stay out.", "",
-                   "**What a cheat may take** is the owner's to say. " + (said_of_him or "His line isn't there yet."), ""] if told else
-                   ["**This bot isn't told that it sits alone.** " + ("It guards itself against a second bot of ours at the table as today's best does, so it may sit anywhere today's best may." if not other else
-                    f"**It doesn't guard itself as today's best does** ({', '.join(w + '=' for w in other)}), so what a cheat may take is the owner's to say. " + (said_of_him or "His line isn't there yet.")), ""]),
+                   *[f"- {w}" for w in why], "", "**The word is right only where nobody else at the table is ours.** Whoever seats the bot says it, and with a second bot of ours at the table it must stay out.", "",
+                   "**What a cheat may take** is the owner's to say. " + (said_of_him or "His line isn't there yet."), "",
                    f"## Mixed tables: what {called(cfg)} wins more than today's best", "", f"bb/100, one standard error after the ±. {sum(hands(p) for p in all_.values() if p['kind'] == 'mixed' and 'again' not in p and 'shown' not in p and p['test'] == 1):,} hands a test.", "", "| | Test 1 | Test 2 | Both | In plain chips |", "| --- | ---: | ---: | ---: | ---: |"]
     row = lambda words, bold="", **x: f"| {bold}{words}{bold} | {over(cfg, figs, tests=(1,), **x)} | {over(cfg, figs, tests=(2,), **x)} | {bold}{over(cfg, figs, **x)}{bold} | {over(cfg, figs, ' chips', **x)} |"
     lines += [row("All of them", "**"), *[row(f"{n} weak ones of five", ones=[n]) for n in cfg["weak ones"]], *[row(f"Beside `{k}`", kinds=[k]) for k in cfg["weak"]],
@@ -734,7 +618,7 @@ def read_one(cfg, got, elsewhere=()):
     lines += ["", "## One weak one and four strong ones: shown, and it decides nothing", ""]
     lines += ["| Table | Hands | More than today's best | In plain chips |", "| --- | ---: | ---: | ---: |"] if any(n in figs for n in alone_) else []
     lines += [f"| one {all_[n]['of']}, four {all_[n]['table']} | {hands(all_[n]):,} | {figs[n]} | {figs[n + ' chips']} |" if n in figs else f"One {all_[n]['of']}, four {all_[n]['table']}: not played whole, so not read." for n in alone_]
-    lines += ["", f"fcpa6, who knows our file and nobody's notes ({hands(all_['fcpa6']):,} hands, five of ours): " + (f"{'the told bot' if told else called(cfg)} and today's best are one bot to him, to the last digit. So what he and wide-T win from today's best stands, and neither was asked again." if figs["fcpa6"] else
+    lines += ["", f"fcpa6, who knows our file and nobody's notes ({hands(all_['fcpa6']):,} hands, five of ours): " + ("the told bot and today's best are one bot to him, to the last digit. So what he and wide-T win from today's best stands, and neither was asked again." if figs["fcpa6"] else
               f"**he meets another bot,** so both attackers were played in full. More than from today's best, fcpa6 wins {figs['fcpa6-full']} ({hands(all_['fcpa6-full']):,} hands, the limit is {cfg['limits']['fcpa6']:g}) and wide-T {figs['wide-t']} "
               f"({hands(all_['wide-t']):,} hands; the limit, {cfg['limits']['wide-t']:g}, is over the fixed file)."), "",
               "The exam's look at itself: " + ", ".join(f"{c} {figs[c]} (chips {figs[c + ' chips']})" for c in ("check-bad", "check-mixed", "check-strong")) + ".",
@@ -1089,7 +973,7 @@ if __name__ == "__main__":
         clean = lambda s: s.replace(os.path.expanduser("~"), "~").replace(K.work(), "{W}")
         cfg_ = K.settings()
         all_bots = bots(cfg_)
-        print("\n\n".join(f"{words}:\n{clean(all_bots[x])}" for x, words in (*((x, f"{called(cfg_, w)}, {'told' if is_told(cfg_, words_of(cfg_, w)) else 'not told'}") for x, w in (("both", "A"), ("both B", "B")) if w == "A" or B.two(cfg_)), ("rival", "today's best")) if x in all_bots))
+        print("\n\n".join(f"{words}:\n{clean(all_bots[x])}" for x, words in (("both", f"{called(cfg_)}, told"), ("both B", f"{called(cfg_, 'B') if B.two(cfg_) else ''}, told"), ("rival", "today's best")) if x in all_bots))
     elif what == "errors":
         errors(K.settings(), load(K.settings()))
     elif what == "read":

@@ -1,6 +1,6 @@
 # Two small parts, once more with the new council
 
-**Status, 30 December 2026, 11:20 UTC: ANSWERED, both parts pass with the careful council (`trim-rise-0.02`). The whisper wins +0.13 ± 0.04 bb/100 at five weak kinds (3.7 errors) and costs nothing among strong strangers. The mend stops somebody who raises to 60 on purpose: he wins 5.75 ± 2.16 less (3.65 ± 0.51 without the one session that sticks out).** Both may go into the next bot (`../exam/NEXT_VERSION.md`). $0, free machines, our own programs only. This page adopts nothing.
+**Status, 30 December 2026, 07:32 UTC: THE KIT IS READY, no counted hand is played.** $0, free machines, our own programs only. It adopts nothing: it says which of two parts may go into the next bot (`../exam/NEXT_VERSION.md`).
 
 ## Like you're five
 
@@ -8,71 +8,6 @@ Our bot has a brave new helper, the **council**. It speaks up much more often th
 
 1. **The whisper.** On the last card the council whispers to the thinker what cards it believes the other one holds. That helped a little. Now the council whispers far more often. Does it help more, or does it lead us astray more often?
 2. **The last 40 chips.** Somebody raises to 60 of his 100 chips. Our bot thinks "that's everything", and later throws in the last 40 with any cards at all. The mend stops that. Does it, and does it change anything else?
-
-**What came out:** the whisper still helps, but only about half as much as with the old helper. The mend works, and at normal tables it changes almost nothing. So both tricks go on the list for the next bot.
-
-## The answer
-
-Read once, by the rule below, on 30 December at 11:17 UTC, when all 1,192 sessions of the nine machines were there (357,600 hands, all from `4cae9da9d`; no last card failed). Big blinds per 100 hands. The rows are in `rows/`.
-
-### 1. The whisper: it goes in
-
-| Five of | Last cards | The council open | **With the whisper less without it** | As a whole bot | If it knew the true hands |
-| --- | ---: | ---: | ---: | ---: | ---: |
-| `formula` | 2,206 | 0.88 | +0.19 ± 0.10 | +0.47 ± 0.16 | +0.23 ± 0.10 |
-| `amateur` | 1,855 | 0.90 | +0.12 ± 0.05 | +0.01 ± 0.13 | +0.27 ± 0.05 |
-| `learned` | 2,076 | 0.18 | -0.00 ± 0.01 | -0.07 ± 0.05 | +0.01 ± 0.01 |
-| `gut` | 1,578 | 0.93 | +0.16 ± 0.08 | | +0.33 ± 0.09 |
-| `folk` | 2,071 | 0.89 | +0.18 ± 0.11 | | +0.24 ± 0.07 |
-| **Mean** | | | **+0.13 ± 0.04** | +0.14 ± 0.07 | +0.21 ± 0.03 |
-
-| Five strong strangers | Decisions | Played otherwise | With the whisper less without it |
-| --- | ---: | ---: | ---: |
-| `second` | 36,702 | 5 | +0.00 ± 0.00 |
-| `small` | 36,564 | 11 | +0.00 ± 0.00 |
-| The outside bot | 36,390 | 4 | +0.01 ± 0.01 |
-
-| The rule | What came out | |
-| --- | --- | --- |
-| **1a.** The five weak kinds together, 2.5 errors | +0.13 ± 0.04, 3.7 errors | yes |
-| **1b.** No weak kind 2 errors behind | none is | yes |
-| **1c.** The strangers together not 2 errors behind | they aren't; the error is far below the 0.04 allowed | yes |
-| **1d.** The whole bot at the three old kinds not 2 errors behind | +0.14 ± 0.07 | yes |
-
-- **It is worth less than with the old council:** +0.13 ± 0.04 instead of +0.24 ± 0.03. There is also less to win. Somebody who knew the true hands would win only 0.21 more on the last card, where it was 0.68. The whisper brings a bit more than half of that.
-- **At the strangers it almost never speaks,** 20 of 109,656 decisions. So "costs nothing" there means that the council stays shut, not that its guess is good.
-- **At `learned` it does nothing:** the council is open for only 18 of 100 questions there.
-
-### 2. The last 40 chips: the mend goes in
-
-| He raises to 60 | What he wins less with the mend | Sessions in which it changed something |
-| --- | ---: | --- |
-| at every third raise, with any hand (`fourth=60`) | **+5.75 ± 2.16** (2.7 errors) | 48 of 100: less for him in 45, more in 3 |
-| where our file would go all in (`jam=60`) | +0.88 ± 0.36 (just under 2.5 errors) | 11 of 100: less for him in all 11 |
-
-| Usual tables, five of | Decisions | Played otherwise | Worth |
-| --- | ---: | ---: | ---: |
-| `formula` | 5,332 | 1 | +0.19 ± 0.19 |
-| `amateur` | 5,216 | 2 | -0.34 ± 0.33 |
-| `learned` | 5,155 | 7 | -0.21 ± 0.81 |
-| `second`, `small`, the outside bot | 16,525 | 1 | -0.00 ± 0.00 |
-| **Together** | 32,228 | 11 | -0.06 ± 0.15 |
-
-| The rule | What came out | |
-| --- | --- | --- |
-| **2a.** He wins less, 2.5 errors, in at least one way | in one of the two, 2.7 errors | yes |
-| **2b.** He wins 2 errors more in neither | in neither | yes |
-| **2c.** At the usual tables nothing changes, or not 2 errors behind | 11 decisions change, -0.06 ± 0.15 | yes |
-
-- **Don't quote the 5.75 as its size.** One session of the 100 shows 214 bb/100 and makes up 2.1 of the 5.75. It also makes the error 2.16, where 0.6 was planned. Without that session it is 3.65 ± 0.51 (7 errors), so the yes doesn't hang on it. This look came after the reading and decides nothing.
-- **That session is luck of the draw, not a fault in the count.** Played again with every decision written out, it gave the same row. The whole 214 is one decision on the turn: our file goes all in, the bot with the mend checks. The pot was small on the flop. The ruler looks at such hands less often and lets each count for more (`--whole-from 100`), and this one was drawn.
-- **The usual tables can't show a small loss:** 11 decisions are too few. They say that the mend is rare there, not that it is free.
-
-### What this doesn't say
-
-- **Nobody faked weakness here.** Under the old council the whisper gave such a player nothing more (`../council_guess/README.md`, "The third answer"). With the careful one that isn't asked yet.
-- The figures belong to `trim-rise-0.02` alone. Another form of the council, such as the one told that it sits alone, opens at other moments.
-- The two parts were never played together.
 
 ## What is asked
 
@@ -166,8 +101,6 @@ The minutes are worked out from the seconds of older counts and of the tiny try,
 - It comes back at once and goes on by itself. `free.sh look` says what it does. Its rows go to the machine's own branch every 15 minutes, unread. After any stop the same line goes on.
 - The end is the headline `SMALL PARTS, MACHINE K OF N: ALL ITS ROWS ARE THERE`.
 - Then: `FORMS=... python3 docs/research/runs/small_parts/small.py whole FOLDER` says whether anything is missing, and `read FOLDER` gives the tables and the answer. FOLDER holds the machines' `machine-K-of-N.tar.xz`.
-
-**What it really took:** 35 to 100 minutes of playing for a share, where 60 to 64 were planned. `moves` took 400 to 640 core seconds a session (150 were planned), because every hand is looked at there; the other counts took as long as planned or less.
 
 ## The try in miniature
 

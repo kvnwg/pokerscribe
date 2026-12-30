@@ -44,9 +44,6 @@ impl Sum {
 pub struct Surprise {
     pub moves: Sum,
     pub hands: Sum,
-    /// The bits of both, added up hand by hand and never below 0. A player who always makes the likeliest move of a kind loses fewer bits than the kind expects; what is saved that way
-    /// pays for nothing later ([`crate::agent::Trial::fits`]).
-    pub far: f64,
 }
 
 /// The surprises of a player, by kind.
@@ -71,12 +68,6 @@ impl Surprise {
     /// A hand is over in which the player was `seen` doing all this. `asked`: the models of the kind and how much each counted before the hand. `dead`: cards
     /// the player can't have held. `shown`: the hand, by its number, if it was turned up.
     pub fn add<'a>(&mut self, asked: impl Iterator<Item = (&'a Model, f64)>, boards: &Boards, seen: &[Seen], dead: u64, shown: Option<usize>) {
-        let before = self.moves.bits + self.hands.bits;
-        self.see(asked, boards, seen, dead, shown);
-        self.far = (self.far + (self.moves.bits + self.hands.bits - before)).max(0.0);
-    }
-
-    fn see<'a>(&mut self, asked: impl Iterator<Item = (&'a Model, f64)>, boards: &Boards, seen: &[Seen], dead: u64, shown: Option<usize>) {
         if seen.is_empty() {
             return;
         }
@@ -123,22 +114,17 @@ impl Surprise {
 }
 
 impl Surprises {
-    /// As one word, and back: seven numbers for each kind. A word of before December 30, 2026 has six, without [`Surprise::far`], and there the sums say how far it is.
+    /// As one word, and back: six numbers for each kind.
     pub fn words(&self) -> String {
-        let of = |x: &Surprise| [x.moves, x.hands].iter().map(|s| format!("{:?},{:?},{:?}", s.count, s.bits, s.variance)).chain([format!("{:?}", x.far)]).collect::<Vec<_>>().join(",");
+        let of = |x: &Surprise| [x.moves, x.hands].iter().map(|s| format!("{:?},{:?},{:?}", s.count, s.bits, s.variance)).collect::<Vec<_>>().join(",");
         self.0.iter().map(of).collect::<Vec<_>>().join(";")
     }
 
     pub fn of_words(words: &str) -> Option<Surprises> {
         let kind = |x: &str| {
             let numbers: Vec<f64> = x.split(',').map(|x| x.trim().parse().ok()).collect::<Option<_>>()?;
-            let &[a, b, c, d, e, f, ref far @ ..] = &numbers[..] else { return None };
-            let far = match far {
-                [] => (b + e).max(0.0),
-                &[far] => far,
-                _ => return None,
-            };
-            Some(Surprise { moves: Sum { count: a, bits: b, variance: c }, hands: Sum { count: d, bits: e, variance: f }, far })
+            let &[a, b, c, d, e, f] = &numbers[..] else { return None };
+            Some(Surprise { moves: Sum { count: a, bits: b, variance: c }, hands: Sum { count: d, bits: e, variance: f } })
         };
         words.split(';').map(kind).collect::<Option<Vec<_>>>().map(Surprises)
     }
@@ -165,12 +151,9 @@ mod tests {
 
     #[test]
     fn words_are_read_back() {
-        let one = Surprise { moves: Sum { count: 3.0, bits: -0.25, variance: 1.5 }, hands: Sum { count: 1.0, bits: 1.0 / 3.0, variance: 0.1 }, far: 0.7 };
+        let one = Surprise { moves: Sum { count: 3.0, bits: -0.25, variance: 1.5 }, hands: Sum { count: 1.0, bits: 1.0 / 3.0, variance: 0.1 } };
         let all = Surprises(vec![one, Surprise::default()]);
         assert_eq!(Surprises::of_words(&all.words()), Some(all));
         assert_eq!(Surprises::of_words("1,2,3"), None);
-        assert_eq!(Surprises::of_words("1,2,3,4,5,6,7,8"), None);
-        let far = |words| Surprises::of_words(words).map(|x| x.0[0].far);
-        assert_eq!((far("1,2,3,4,5,6"), far("1,2,3,4,-5,6"), far("1,2,3,4,5,6,1.5")), (Some(7.0), Some(0.0), Some(1.5)));
     }
 }

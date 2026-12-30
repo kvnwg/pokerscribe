@@ -839,7 +839,7 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
         }
         _ => panic!("see=truth, maker, strangers, words, fine, mean, ours or remembered"),
     };
-    let weighing = Weighing { agree: true, margin: trial.margin, hedge, keep: 0.0, deals: trial.deals, allowed: trial.allowed, by_file: false, raises: trial.raises, real_draws: trial.real_draws, ahead: trial.ahead };
+    let weighing = Weighing { agree: true, margin: trial.margin, hedge, keep: 0.0, deals: trial.deals, allowed: trial.allowed, by_file: false, raises: trial.raises, real_draws: trial.real_draws };
     let plain = Arc::new(alone(Arc::clone(file)));
     let known = match see {
         "strangers" => Known::Strangers,
@@ -1241,7 +1241,7 @@ fn main() {
         }
         assert!(told.next().is_none(), "the diary has more moves than were made");
         if let Some(books) = books.as_ref().filter(|_| x.arm > 0) {
-            books.write(&x, us, &played);
+            books.write(&x, us);
         }
         assert!(pages.next().is_none(), "the log has more decisions than were made");
         if let Some(log) = log.as_ref().filter(|_| !pages_text.is_empty()) {
