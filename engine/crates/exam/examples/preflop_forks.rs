@@ -89,6 +89,8 @@ fn main() -> Result<(), String> {
         players: number("--players", Some(1_316_601))?,
         seed: number("--seed", None)?,
         hands: number("--hands", Some(1000))?,
+        stacks: arena::Stacks::Equal,
+        chairs: 6,
         pairs: number("--pairs", Some(32))? as usize,
         ways: vec![Hands::All],
         whole_from: 0.0,

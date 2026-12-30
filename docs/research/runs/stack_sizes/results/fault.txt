@@ -1,0 +1,43 @@
+# The page's examples of the fault, the thinking of our best bot over the lab file o100, before and after the fix of 30 December (programs/hands.txt; stack_look --ask)
+
+== before
+200 | f f f r2.5 f r11 r25 r60 c r50 | JsJd | AcKd7h
+    thinking call 100%
+200 | f f f r2.5 f r11 r25 r60 c a | JsJd | AcKd7h
+    thinking call 100%
+200 | f f f r2.5 f r11 r25 r60 c a | AsAd | 2c7dTh
+    thinking call 100%
+200 | f f f r2.5 f r11 r25 r60 c x | AsAd | 2c7dTh
+    thinking check 100%
+200 | f f f r2.5 f r11 r25 r60 c x x x | AsAd | 2c7dTh3s
+    thinking check 100%
+100 | f f f r2.5 f r11 r25 r60 c a | JsJd | AcKd7h
+    thinking call 100%
+100 | f f f r2.5 f r11 r25 r60 c a | 5s4s | AcKd7h
+    thinking call 100%
+100 | f f f r2.5 f r11 r25 r60 c x | AsAd | 2c7dTh
+    thinking check 100%
+
+== after
+200 | f f f r2.5 f r11 r25 r60 c r50 | JsJd | AcKd7h
+    thinking fold 99%, call 1%
+200 | f f f r2.5 f r11 r25 r60 c a | JsJd | AcKd7h
+    thinking fold 100%
+200 | f f f r2.5 f r11 r25 r60 c a | AsAd | 2c7dTh
+    thinking call 100%
+200 | f f f r2.5 f r11 r25 r60 c x | AsAd | 2c7dTh
+    thinking to 140 86%, to 90.38 12%, to 39.77 2%
+200 | f f f r2.5 f r11 r25 r60 c x x x | AsAd | 2c7dTh3s
+    thinking check 100%
+100 | f f f r2.5 f r11 r25 r60 c a | JsJd | AcKd7h
+    thinking call 100%
+100 | f f f r2.5 f r11 r25 r60 c a | 5s4s | AcKd7h
+    thinking call 100%
+100 | f f f r2.5 f r11 r25 r60 c x | AsAd | 2c7dTh
+    thinking check 100%
+
+# The same hands played by both builds (stack_look --moves: one seat raises to any size, five play o100 with a quick form of the thinking; cards 1,320,780)
+100 blinds, after: 3000 hands; the agents' decisions after the flop in pots of two: 4785, of them where the file can't follow: 410
+100 blinds, before: 3000 hands; the agents' decisions after the flop in pots of two: 4785, of them where the file can't follow: 410
+100 blinds: hands with another move or another chance: 0 of 3000
+200 blinds: hands with another move or another chance: 15 of 300

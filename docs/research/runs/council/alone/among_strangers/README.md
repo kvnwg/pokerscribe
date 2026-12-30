@@ -44,6 +44,10 @@
 
 **What the real files would need:** the real `five`, `small` and `second` with their card tables, and nothing new to write: `run.sh` takes them in place of the lab files. The one figure that is missing is who is best at the plain file among real strangers, and by how much; the strikes themselves are known well enough. 32 sessions a stranger would halve the variance of these here. This run took 3 hours on 4 cores, about 12 core hours; the same with 32 sessions would be about 21 at the lab files' speed. I haven't timed a real file, so there is no price here.
 
+**After the merge with main (07:39 UTC)** a practice run gave the strikes, the payers and today's evenings again to the letter. The live evenings of A and B can't be repeated to the letter: main's `planner` has since learned that acting weak towards a council that is sure of him and has nothing left on the account only costs him. These here were played by the older one.
+
+**On the real files:** the plan and the kit are in `real/README.md`.
+
 Rows: `rows.tar.xz`; the reader's output: `strikes.txt`, `evenings.txt`.
 
 ## The question

@@ -47,8 +47,10 @@ class Strikes:
         # by form or "file", attacker and stranger: a figure a session, by session
         self.won, self.books = defaultdict(lambda: defaultdict(dict)), defaultdict(lambda: defaultdict(dict))
         self.hands, self.open = defaultdict(list), defaultdict(list)
-        for f in sorted(glob.glob(os.path.join(at, "strikes-?-???-*.csv"))):
+        for f in sorted(glob.glob(os.path.join(at, "strikes-?-*-*.csv"))):
             s, way = re.match(r"strikes-(.)-\d+-(.*)\.csv", os.path.basename(f)).groups()
+            if way == "more":
+                continue        # deals of the plain file only (real/)
             one = defaultdict(list)
             for r in csv.DictReader(open(f)):
                 one[r["attacker"], int(r["session"])].append((float(r["with_council"]) / 6, float(r["with_file"]) / 6))
@@ -127,17 +129,22 @@ def least(cost):
     return max(0.0, cost[0] - Z * cost[1])
 
 
-def evenings(at):
-    """Every way to pay, every attacker who strikes and every K: the form's figure is the best middle, and its bound the highest upper end of all of them."""
-    x = Strikes(at)
+def evenings(at, real=None):
+    """`real`: the strikes on the real files and who is how far behind there (real/read.py), with the lab's evenings.
+    Every way to pay, every attacker who strikes and every K: the form's figure is the best middle, and its bound the highest upper end of all of them."""
+    x, tables = Strikes(at), [(None, False), (None, True)]
+    if real:
+        x, tables = real[0], [(real[1], True)]
     rows = {n: evenings_of(at, "file", n) for n in PAYERS}
     won = {n: {s: {k: mean(float(r["won"]) for r in e) for k, e in rows[n][s].items()} for s in STRANGERS} for n in PAYERS}
     gives = {n: both({s: [won["trap6"][s][k] - v for k, v in won[n][s].items()] for s in STRANGERS}) for n in PAYERS[1:3]}      # what a bookkeeper pays beside trap6
-    for real in (False, True):
+    for gaps, real in tables:
         best = "trap-all" if real else x.best
-        behind = {w: (0.0, 0.0) if w == best else (GAP, 0.15) if real else x.less(("file", best), ("file", w)) for w in (("trap6", "trap-all") if real else ATTACKERS)}
+        if gaps:
+            best = min(gaps, key=lambda w: gaps[w][0])
+        behind = gaps or {w: (0.0, 0.0) if w == best else (GAP, 0.15) if real else x.less(("file", best), ("file", w)) for w in (("trap6", "trap-all") if real else ATTACKERS)}
         cost = {**{w: behind[w] for w in behind}, **{n: (behind["trap6"][0] + g[0], behind["trap6"][1] + g[1]) for n, g in gives.items()}}
-        print(f"## {best} is the best at the plain file, " + ", ".join(f"{w} {show(b)} a hand behind" for w, b in behind.items() if w != best) + (": the real file's gap put in" if real else ": as in this lab"))
+        print(f"## {best} is the best at the plain file, " + ", ".join(f"{w} {show(b)} a hand behind" for w, b in behind.items() if w != best) + (": the real files' strikes and gaps, the lab's evenings" if gaps else ": the real file's gap put in" if real else ": as in this lab"))
         for form, way in FORMS.items():
             live, found = evenings_of(at, form, "plans_trap6_0.5"), defaultdict(list)
             for who in behind:

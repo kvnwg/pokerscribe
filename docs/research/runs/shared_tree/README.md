@@ -13,6 +13,7 @@
 - **A learner who only plays and learns** (09:26 UTC, `GAIN.md`) wins 126 ± 6 bb/100 from five of `five` when the free rule for tiny bets is on, and 298 ± 4 without it. The raise to 6 doesn't take a clear part of the 126. What is left is before the flop.
 - **The three trees side by side, for the proposal:** `CHOICE.md`.
 - **Four times the practice pays with finer cards, not alone** (17:28 UTC, 27 December, `LONG.md`): on the small tree +1.12 ± 0.10 among strangers with 1,000 / 550 / 200 card groups, +0.44 ± 0.09 with 200. After the same 100 million rounds the finer cards alone are worth +0.69 ± 0.09.
+- **Finer cards and more practice open no hole on the small tree** (00:40 UTC, 28 December, `LONG.md`, "Holes and finer cards"): BR6 wins 3.26 ± 0.31 less from that file than from the stand-in for `five`.
 
 | Minus today's tree (`mwi`), 40 minutes each, bb/100 | `mwi-s`: shared, same sizes | **`rich`: shared, more sizes** | `rich2`: and a second open |
 | --- | --- | --- | --- |
