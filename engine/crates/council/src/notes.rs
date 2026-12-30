@@ -214,6 +214,12 @@ impl Notes {
         self.models[kind].iter().map(|x| (x - best).exp()).collect()
     }
 
+    /// How far the player is from the kind that fits best: the least over the kinds of the bits lost above what the kind itself expected, by the moves and the hands turned up,
+    /// added up hand by hand and never below 0 ([`crate::surprise::Surprise::far`]). `None` unless a trial asks for it ([`crate::agent::Trial::fits`], `log=on`).
+    pub fn least_surprise(&self) -> Option<f64> {
+        self.surprises.as_ref()?.0.iter().map(|x| x.far).reduce(f64::min)
+    }
+
     /// How much better a kind foretold the player than our own file did, before this hand.
     pub fn odds(&self, kind: usize) -> f64 {
         self.log_odds(kind).exp()

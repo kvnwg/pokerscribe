@@ -8,6 +8,7 @@
 //! ```
 //!
 //! `--keeps '&pull=1:1:0.03'`: the chair that keeps notes without acting on them (no `--council`, `--books 1`) keeps those of a council with these words, a trial's too.
+//! With `log=on` among them `NAME.far` says how far the player is from the weak kind that fits best: session, hands, bits ([`Notes::least_surprise`]).
 //!
 //! `--clean 1`: `books:SETTING:M` plays for a clean purse (`clean=`, [`council::agent::Clean`]): only what it gives before the player in the next chair by number has folded is worth
 //! anything to it.
@@ -596,6 +597,8 @@ fn main() {
         Arc::new(move |session| steady::weak(exam::table(kind, tables, session).expect("a tuning seed"), tables, session).into_iter().take(5 - few).collect()) as Beside
     });
     let sure: Arc<Mutex<HashMap<(u64, u32), f64>>> = Arc::default();
+    // With `log=on` in `--keeps`: how far the player is from the weak kind that fits best, by session and hands.
+    let far: Arc<Mutex<Vec<(u64, u32, f64)>>> = Arc::default();
     let told: Arc<Mutex<HashMap<u64, Told>>> = Arc::default();
     let stood: Arc<Mutex<Stood>> = Arc::default();
     let picked: Arc<Mutex<Picked>> = Arc::default();
@@ -634,7 +637,11 @@ fn main() {
                 let quiet = Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")));
                 let sure = Arc::clone(&sure);
                 let kinds = quiet.library().len();
+                let far = Arc::clone(&far);
                 let hear: Listener = Arc::new(move |session: u64, hands: u32, _: u32, notes: &HashMap<u32, Notes>| {
+                    if let Some(bits) = notes[&0].least_surprise() {
+                        far.lock().expect("no thread has died").push((session, hands, bits));
+                    }
                     let odds = (0..kinds).map(|kind| notes[&0].odds(kind)).sum::<f64>() / kinds as f64;
                     sure.lock().expect("no thread has died").insert((session, hands), odds.ln());
                 });
@@ -792,6 +799,12 @@ fn main() {
         let name = name.map_or_else(|| who.replace([':', '/'], "_"), |x| format!("plays_{x}"));
         let path = format!("{}/{name}.csv", get("to", "."));
         std::fs::write(&path, format!("session,hand,seat,class,tenth,won,shown,booked,sure,open,account,whole,second,bold,next{},gone\n{text}", format!("{}{}", match (beside.is_some(), strangers.is_empty()) { (true, false) => ",ours,counted,many", (true, true) => ",ours,counted", _ => "" }, if picked.is_empty() { "" } else { ",want,high,paid,charged,cost" }))).expect("the hands are written");
+        let mut far = std::mem::take(&mut *far.lock().expect("no thread has died"));
+        if !far.is_empty() {
+            far.sort_by_key(|x| (x.0, x.1));
+            let lines: String = far.iter().map(|x| format!("{} {} {:.2}\n", x.0, x.1, x.2)).collect();
+            std::fs::write(path.replace(".csv", ".far"), lines).expect("written");
+        }
         let n = rows.len() as f64;
         let mean = |f: &dyn Fn(&Row) -> f64| rows.iter().map(f).sum::<f64>() / n;
         println!("{who}: won {:+.3} a hand, booked {:+.3} ({:+.3} after our fold), {:.0} s", mean(&|x| x.won), mean(&|x| x.booked[0]), mean(&|x| x.booked[1]), from.elapsed().as_secs_f64());
