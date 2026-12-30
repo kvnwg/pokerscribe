@@ -1051,7 +1051,7 @@
    "name": "empty-chair",
    "worth": "big",
    "what": "Our bot at tables with five, four or three players instead of six",
-   "figure": "with five, four, three or two players our best bot checks or calls with every hand and says nothing (30 December); the mend, a folding player on the empty chair, is being built",
+   "figure": "with five, four, three or two players our best bot called every bet with every hand; since 30 December, 05:41 UTC a folding doll sits on each empty chair, so with five, four and three it plays the six-player hand it knows, and at six not one move changes. What it still loses there is being counted; two players are another item",
    "where": "docs/research/runs/empty_chair/README.md",
    "state": "running",
    "waits_for": [],

@@ -14,14 +14,14 @@
 | **Told that it sits alone** | `shared=off` | About +10 with two weak ones of five, in the lab | [`../council/alone/SITS_ALONE.md`](../council/alone/SITS_ALONE.md) | **Not yet:** at five strong ones it loses 1.6 ± 0.7 (brave) and 0.8 ± 0.6 (careful). Two repairs are being tried, a steeper gate and a third answer in the notes |
 | **The council's guess of the others' cards, on the river** | `both:hands=posterior@river:...` | +0.24 ± 0.03 at five weak kinds, level among strangers | [`../council_guess/README.md`](../council_guess/README.md), and a cheat gets nothing more from it | **Ready** since 27 December. Its test was made with the older council; a short look with the new one comes first |
 | **The last 40 blinds** | `unless=lost` | Nothing among our own files; it closes a hole for somebody who raises to 60 on purpose | [`../stack_sizes/README.md`](../stack_sizes/README.md), "The same fault at exactly 100 blinds" | Waits for a check on the real file |
-| **An empty chair** | the folding doll, being built | With five players or fewer our bot calls everything today | [`../empty_chair/README.md`](../empty_chair/README.md) | Being built. Six players: not one move may change |
+| **An empty chair** | on by itself wherever fewer sit there than the file was made for: a folding doll on each empty chair | With five, four or three players our bot called everything; laid out so it plays the six-player hand it knows | [`../empty_chair/README.md`](../empty_chair/README.md): its answers are those of the six-player hand, and at six players not one move changes | **Built** (30 December, 05:41 UTC, claude/big-pots-1), a plain repair with tests; it joins main when they have all run. What it still loses there is being counted |
 | **Two players** | a file of its own | The same fault, heads-up | `../two_players/` | A free training is being prepared |
 | **50 and 200 blinds** | a file for each depth on one shelf, with one set of notes | 3.6 ± 0.8 at 50 blinds among strangers, with the thinking on; about 5.7 at 200 without it | [`../stack_sizes/README.md`](../stack_sizes/README.md) | Two paid trainings, price being worked out, the owner's yes first. The shelf is being built |
 
 ## What that exam has to ask that no exam of ours has asked
 
 1. **Mixed tables:** two and three weak players beside strong ones. The council's new word lives there. The kit is being built (`told/`, on `claude/shared-tree-lines-4`).
-2. **Fewer than six players, and other stacks:** once the doll and the shelf stand. Until then the page says that they aren't tested by an exam.
+2. **Fewer than six players, and other stacks:** the doll stands, the shelf is being built. Until an exam has such tables, its page says that they aren't tested by it.
 3. **One strong stranger who isn't ours, a whole evening,** once the notes have their third answer.
 4. **Somebody who fakes weakness:** his figures stand on paper and on the real file ([`../council/alone/safer/README.md`](../council/alone/safer/README.md)). How much he may take is the owner's to say.
 
