@@ -128,6 +128,8 @@ So it helps there as much as anywhere, and what it takes from the weak ones it t
 
 **Order:** strong, two weak, weak; first today's bot and B in its four forms, then A and A3 on the same cards.
 
+(06:16 UTC, before any row was looked at: A and A3, which decide nothing, are played after the next question, [`../carried_files/README.md`](../carried_files/README.md), because the next exam waits for that one.)
+
 ## Step 3: a cheat (written 30 December, 06:02 UTC, before any counted hand of it)
 
 He looks weak on purpose, until ours trust that he is, and then he strikes. **What the third answer can change is only when ours are open to him.** How they play once they are open is the same with it and without it, so what an open hand brings him is known (`../alone/safer/README.md`).

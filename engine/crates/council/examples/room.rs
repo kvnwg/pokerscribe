@@ -52,6 +52,7 @@
 //! `--flat 'POWER:SLIP;...'` adds how likely our file was to do all that he did before the hand, as a logarithm, and after it the same for each guess at a strong player who isn't
 //! one of us (`council::flat`, `docs/research/runs/council/strong_stranger/README.md`).
 //! `--also 'WORD=FILE?tables=DIR&map=1;...'` adds the same for other strong files, each as it is and then with every guess of `--also-flat` (`1:0.02` unless said).
+//! With `--also-flat cut` each stands there as it is, and then as WORD-1, WORD-2 and WORD-3: asked only before the flop, up to the flop and up to the turn, and `--file` after it ([`split::told`]).
 //!
 //! `--file 'FILE?tables=DIR&map=1&patch=PATCH'`: the file with its mend for very big raises before the flop, as our best bot has it.
 //!
@@ -88,6 +89,7 @@ use council::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, 
 use council::models::{Kind, Model, OpenBook};
 use council::people::{self, Moods, Person, Source};
 use council::second;
+use council::split;
 use council::spot::{Did, SEATS};
 use council::File;
 use exam::open_book::{hands, Open};
@@ -741,13 +743,18 @@ fn main() {
     // For `--track`: by arm, session and player, the hands in which he did more than fold, those in which he acted after the flop and those he showed.
     let track: Mutex<(HashMap<(usize, u64, u32), ([u32; 3], Vec<f64>)>, Vec<String>)> = Mutex::default();
     let guesses = |key: &str, usual: &str| -> Vec<Flat> { get(key, usual).split(';').filter(|x| !x.is_empty()).map(|x| Flat::parse(x).unwrap_or_else(|| panic!("--{key} {x}: POWER:SLIP"))).collect() };
-    let (flats, also_flats) = (guesses("flat", ""), guesses("also-flat", "1:0.02"));
+    let cut = get("also-flat", "") == "cut";
+    let (flats, also_flats) = (guesses("flat", ""), if cut { vec![] } else { guesses("also-flat", "1:0.02") });
     let also = get("also", "");
     let also: Vec<(&str, Arc<dyn File>)> = also.split(';').filter(|x| !x.is_empty()).map(|x| x.split_once('=').expect("--also WORD=FILE")).map(|(word, x)| (word, open(x))).collect();
     // What the columns after `did` say, in their order.
     let of_guess = |word: &str, x: &Flat| format!("{word}{}:{}", x.power, x.slip);
     let mut columns: Vec<String> = if flats.is_empty() && also.is_empty() { vec![] } else { std::iter::once("file".to_string()).chain(flats.iter().map(|x| of_guess("", x))).collect() };
-    also.iter().for_each(|(word, _)| columns.extend(std::iter::once(word.to_string()).chain(also_flats.iter().map(|x| of_guess(&format!("{word}-"), x)))));
+    also.iter().for_each(|(word, _)| {
+        columns.push(word.to_string());
+        columns.extend(also_flats.iter().map(|x| of_guess(&format!("{word}-"), x)));
+        columns.extend((1..4).filter(|_| cut).map(|k| format!("{word}-{k}")));
+    });
     let config = SessionConfig {
         first: number("first", "0"),
         hands: number("hands", "300") as u32,
@@ -940,7 +947,12 @@ fn main() {
             let s = &x.hand.state;
             let up: Vec<bool> = (0..6).map(|p| !s.is_folded(p) && s.active_mask().count_ones() > 1).collect();
             let mut of_flats = if columns.is_empty() { vec![None; 6] } else { flat::told(s, us, &up, &*file, &flats) };
-            for (_, other) in &also {
+            if cut {
+                let others: Vec<&dyn File> = also.iter().map(|x| &*x.1).collect();
+                let more = split::told(s, us, &up, &*file, &others);
+                of_flats.iter_mut().zip(more).for_each(|(all, more)| if let (Some(all), Some(more)) = (all, more) { all.extend(more.concat()) });
+            }
+            for (_, other) in also.iter().filter(|_| !cut) {
                 let more = flat::told(s, us, &up, &**other, &also_flats);
                 of_flats.iter_mut().zip(more).for_each(|(all, more)| if let (Some(all), Some(more)) = (all, more) { all.extend(more) });
             }

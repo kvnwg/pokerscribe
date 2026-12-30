@@ -44,6 +44,7 @@ pub mod rule;
 pub mod seated;
 pub mod second;
 pub mod shy;
+pub mod split;
 pub mod spot;
 pub mod strategy;
 pub mod surprise;
