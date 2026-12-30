@@ -20,7 +20,7 @@ use crate::dice::{mix, Dice};
 use crate::fitted::{Pull, Way};
 use crate::fixed::{judge_by, spot, turned, Allowed, Asked, Candidate, Clock, Followed, May, Others, Weighing, GROUP};
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
-use crate::models::{library_with, Kind, Model, Part};
+use crate::models::{library_with, Kind, Model, Part, Smooth};
 use crate::notes::{Notes, GATE};
 use crate::people::{self, Moods, Source};
 use crate::reading::{turn, Reading};
@@ -213,7 +213,7 @@ impl Bold {
 
 /// Another way of weighing the kinds' words, for a trial. A council gets it from [`Council::on_trial`], as in `examples/room.rs`. What it
 /// measured: `docs/research/runs/council/room/README.md`. An agent's name may ask for [`Trial::agree`], [`Trial::allowed`],
-/// [`Trial::debts`], [`Trial::now`], [`Trial::lent`], [`Trial::own`], [`Trial::shy`], [`Trial::by_file`], [`Trial::raises`], [`Trial::real_draws`], [`Trial::bold`], [`Trial::guests`] and [`Trial::moves`] only ([`Named::trial`]): they may become the next version (`docs/research/runs/council/next_version/PLAN.md`).
+/// [`Trial::debts`], [`Trial::now`], [`Trial::lent`], [`Trial::own`], [`Trial::shy`], [`Trial::by_file`], [`Trial::raises`], [`Trial::real_draws`], [`Trial::smooth`], [`Trial::bold`], [`Trial::guests`] and [`Trial::moves`] only ([`Named::trial`]): they may become the next version (`docs/research/runs/council/next_version/PLAN.md`).
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Trial {
     /// [`Weighing::agree`], [`Weighing::margin`], [`Weighing::deals`].
@@ -285,6 +285,9 @@ pub struct Trial {
     /// 2026, three to a flush on the flop is a strong draw to them, even with a single card of theirs, so that they stay in with a third of all hands for nothing
     /// (`docs/research/runs/council/draws/README.md`). The learned kinds keep the label that they were learned with.
     pub real_draws: bool,
+    /// The doubles copy people drawn from a smooth distribution, whom nobody ever was, and no longer sixteen rows of real ones
+    /// (`docs/research/runs/council/smooth_d/README.md`). `None`: the rows.
+    pub smooth: Option<Smooth>,
     /// With `pays`: braver ways for hands in which everybody still in has a fuller account, the dearer ones last. Each hand is charged by the dearest way
     /// that a player's account covers, whether it was used or not, as a hand that starts open always is
     /// (`docs/research/runs/council/bold/README.md`).
@@ -329,7 +332,7 @@ fn power(p: f64, hands: u32) -> f64 {
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
     /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
-    /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `draws=real|old`, `bold=PAYS:FROM:WAY+...` ([`Bold`]),
+    /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `draws=real|old`, `doubles=rows|large|small` ([`Smooth`]), `bold=PAYS:FROM:WAY+...` ([`Bold`]),
     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
         let (mut trial, mut rest, mut company, mut tilt, mut start) = (Trial::default(), vec![], None, 0.0, 0.0);
@@ -368,6 +371,8 @@ impl Trial {
                 Some(("draws", "real")) => trial.real_draws = true,
                 Some(("draws", "old")) => trial.real_draws = false,
                 Some(("draws", _)) => return Err(wrong()),
+                Some(("doubles", "rows")) => trial.smooth = None,
+                Some(("doubles", x)) => trial.smooth = Some(Smooth::of_word(x).ok_or_else(wrong)?),
                 Some(("bold", x)) => {
                     let ways = x.split('+').map(|x| Bold::of_word(x).ok_or_else(wrong)).collect::<Result<Vec<Bold>, _>>()?;
                     // The account that covers a dearer way covers the cheaper ones too.
@@ -432,7 +437,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, bold: [None; BOLD], guests: None }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, smooth: None, bold: [None; BOLD], guests: None }
     }
 }
 
@@ -532,8 +537,13 @@ impl Council {
         let plain = trial.within == 1.0 && trial.between.is_none() && !trial.pool && trial.diary == 0.0;
         assert!(trial.guests.is_none() || (plain && self.options.gate && self.options.notes && self.options.pays.is_some()), "guests= is for a council with notes, the gate and an account, and with the usual say of the kinds");
         let fitted = self.order.iter().map(|x| x.iter().take(trial.fitted).copied().collect()).collect();
+        // The sixteen of a smooth crowd come in the order they are asked in, as those of the rows do.
+        let library = match trial.smooth {
+            Some(smooth) => self.library.into_iter().map(|kind| kind.into_iter().map(|m| m.with_smooth(smooth)).collect()).collect(),
+            None => self.library,
+        };
         // The order stays that of the models as they were.
-        let library = if trial.real_draws { self.library.into_iter().map(|kind| kind.into_iter().map(Model::with_real_draws).collect()).collect() } else { self.library };
+        let library = if trial.real_draws { library.into_iter().map(|kind| kind.into_iter().map(Model::with_real_draws).collect()).collect() } else { library };
         let library = match trial.shy {
             Some(shy) => corrected(library, &self.options.kinds, &shy),
             None => library,
@@ -1656,7 +1666,7 @@ pub struct Named<'a> {
 }
 
 /// The words of a [`Trial`] that an agent's name may hold, and `stranger`, which names files and is read before them. The exam's kit reads this list.
-const WEIGHED: [&str; 23] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "opens", "own", "shy", "moves", "plans", "raises", "draws", "bold", "pull", "guests", "stranger"];
+const WEIGHED: [&str; 24] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "opens", "own", "shy", "moves", "plans", "raises", "draws", "doubles", "bold", "pull", "guests", "stranger"];
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
@@ -1682,6 +1692,7 @@ impl<'a> Named<'a> {
     /// tried out, and `plans=file-before`, the same at our decisions before the flop only ([`Trial::by_file`]);
     /// `raises=average`, the average of the kinds decides about a raise with a good hand after the flop where the file calls ([`Trial::raises`]).
     /// `draws=real`, invented players, amateurs and play-outs of ours that see draws as people do ([`Trial::real_draws`]);
+    /// `doubles=large|small`, doubles of people drawn from a smooth distribution ([`Trial::smooth`]);
     /// `bold=PAYS:FROM:WAY+...`, braver ways for hands against players with fuller accounts ([`Trial::bold`]): `agreed`, `average`, `plain` or `free` ([`Bravery`]);
     /// `guests=PAYS:FROM[:WAY]`, hands with somebody still in who hasn't paid or isn't surely unlike us, at the price of those who have and are ([`Trial::guests`]);
     /// `second=FILE2&second-pays=X`, a second file on the same card groups for hands against players who are surely unlike us, and its price in big blinds

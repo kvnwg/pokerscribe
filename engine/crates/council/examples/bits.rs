@@ -3,7 +3,7 @@
 //! ```text
 //! bits --file 'FILE?tables=DIR&map=1' --maker formula|amateur|learned|G|T|D|R|folk|gut --tables N --seed N [--first K]
 //!     [--sessions 40] [--before 300] [--test 60] [--at 0,10,30,100,300] [--fit 0.5:0.5:0.02,...] [--play WORDS] [--threads 4]
-//!     [--people folk|own|FILE.bin] [--count 200] [--wrong DIR] --out DIR
+//!     [--people folk|own|FILE.bin] [--count 200] [--wrong DIR] [--doubles large,small,large:1] --out DIR
 //! ```
 //!
 //! The plain file sits with five players of one maker: the exam's (tuning seeds only) or our own practice players
@@ -24,6 +24,9 @@
 //! `--people`: single people (`council::people`) are a fifth kind, `--count` of them, by the folk's network, the council's own or one in a file. **The folk's
 //! network is lent for measuring only** (`data/README.md`), and at `--maker folk` (tuning people) it is the right maker.
 //!
+//! `--doubles large,small:2,...`: the doubles of these smooth crowds are asked too, each as a kind of its own with the letters a, b, c, ... in this order
+//! (`docs/research/runs/council/smooth_d/README.md`). One run then holds the old doubles and the new ones, on the same moves.
+//!
 //! `--maker gut`: the blind kind (`engine/crates/gut`). Nobody looks into it, so there is no truth and no crowd: the truth's numbers are those of somebody who
 //! says nothing (1 for everything), and only the difference of two forecasts means something there.
 //!
@@ -37,7 +40,7 @@ use arena::{mix, play_sessions, Agent, SessionConfig, SessionSeen, View};
 use council::agent::{agent, Council, Named, Trial};
 use council::cards::{mask, Starts, HANDS};
 use council::fitted::{learn, places, FLOOR, weigh, ByHand, Curves, Fit, Pull, Range};
-use council::models::{library_with, Boards, Kind, Model, OpenBook};
+use council::models::{library_with, Boards, Kind, Model, OpenBook, Smooth};
 use council::notes::Notes;
 use council::reading::Reading;
 use council::people::{self, Moods, Person, Source};
@@ -378,8 +381,8 @@ fn main() {
     let number = |key: &str, usual: &str| get(key, usual).parse::<u64>().unwrap_or_else(|_| panic!("--{key}: a number"));
     let (seed, tables, name) = (number("seed", "0"), number("tables", "0"), get("maker", ""));
     assert!(
-        own::seed(seed) || (1_317_986..=1_318_045).contains(&seed) || (1_321_461..=1_321_500).contains(&seed),
-        "--seed: one of the better reading's, of the page about more kinds, of the single people's or of the false draws'"
+        own::seed(seed) || (1_317_986..=1_318_045).contains(&seed) || (1_321_461..=1_321_500).contains(&seed) || (1_321_581..=1_321_620).contains(&seed),
+        "--seed: one of the better reading's, of the page about more kinds, of the single people's, of the false draws' or of the smooth D's"
     );
     let maker = Maker::named(&name);
     match maker {
@@ -443,7 +446,12 @@ fn main() {
     let wrong = args.get("wrong").map(std::path::Path::new);
     let more = source.as_ref().map(|_| Kind::People).into_iter().chain(wrong.map(|_| Kind::Wrong));
     let kinds: Vec<Kind> = Kind::ALL.into_iter().chain(more).collect();
-    let old = library_with(&kinds, 1, source.as_ref(), wrong);
+    let mut old = library_with(&kinds, 1, source.as_ref(), wrong);
+    let smooth: Vec<Smooth> = get("doubles", "").split(',').filter(|x| !x.is_empty()).map(|x| Smooth::of_word(x).unwrap_or_else(|| panic!("--doubles {x}"))).collect();
+    assert!(smooth.is_empty() || pulls.is_empty(), "--fit: not with --doubles");
+    let doubles = old[kinds.iter().position(|k| *k == Kind::Doubles).expect("one of the four")].clone();
+    old.extend(smooth.iter().map(|x| doubles.iter().map(|m| m.clone().with_smooth(*x)).collect()));
+    let letters: String = kinds.iter().map(|x| x.letter()).chain('a'..='z').take(old.len()).collect();
     let order: Vec<Vec<usize>> = old.iter().map(|x| unlike::order(x)).collect();
     let ours = match get("draws", "old").as_str() {
         "old" => old,
@@ -458,7 +466,7 @@ fn main() {
     std::fs::write(
         format!("{out}/{name}.json"),
         format!("{{\"maker\":\"{name}\",\"tables\":{tables},\"seed\":{seed},\"at\":{when:?},\"test\":{test},\"kinds\":{sizes:?},\"letters\":\"{}\",\"crowd\":{},\"kept\":{KEPT},\"fits\":[{}],\"order\":{order:?}}}\n",
-            kinds.iter().map(|x| x.letter()).collect::<String>(), crowd.len(), pulls.iter().map(|p| format!("[{},{},{}]", p.before, p.after, p.floor)).collect::<Vec<_>>().join(",")),
+            letters, crowd.len(), pulls.iter().map(|p| format!("[{},{},{}]", p.before, p.after, p.floor)).collect::<Vec<_>>().join(",")),
     )
     .expect("written");
     let us_at = |ids: &[u32]| ids.iter().position(|&id| id == 0).expect("we sit somewhere");
