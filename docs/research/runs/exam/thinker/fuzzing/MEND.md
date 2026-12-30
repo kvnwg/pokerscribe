@@ -4,7 +4,7 @@
 
 When somebody bets a little, our file thinks it was more, and gives up too often. Somebody who knows this takes 10 blinds in a hundred hands from the file. Our real bot also thinks for itself when two are left, so perhaps it doesn't fall for it. That is being played now. In case it does, here are three small mends. Each is one word in the bot's name. None of them needs training. Before we take one, we ask two things: is the hole shut, and does it cost us anything against ordinary people, who bet small for honest reasons?
 
-**Status (16:55 UTC): the plan is ready, with sizes and a line for each machine (section 5). The words are built, off unless named. No counted hand is played.** The hole itself: [README.md](README.md). The match that says whether the whole best bot has it is read at about 20:40 UTC (19:15 if a free machine takes its last four table numbers, see there); steps 0, 1 and 3 for `bc` don't wait for it.
+**Status (16:55 UTC): the plan is ready, with sizes and a line for each machine (section 5). The words are built, off unless named. No counted hand is played.** The hole itself: [README.md](README.md). The match that says whether the whole best bot has it is read at about 19:15 UTC; steps 0, 1 and 3 for `bc` don't wait for it.
 
 ## 1. Where it comes from
 
