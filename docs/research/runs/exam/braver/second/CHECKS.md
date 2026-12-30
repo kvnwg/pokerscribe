@@ -42,3 +42,41 @@ On the same cards, a hand: B less today's **-0.081 ± 0.026** (3.2 errors), A le
 On the same 8 sessions, a hand, before any price: B less today's +0.261 ± 0.090, A less today's +0.605 ± 0.096, A less B +0.343 ± 0.113.
 
 **One choice of mine:** in the evenings beside weak players the bookkeeper of `trap-all` won 0.46 ± 0.13 a hand *more* than `trap-all` itself. My sum first gave that to the council (+52.7, +67.5, +46.4). It is won from the weak players, so a payer costs at least 0 now.
+
+## Beside the manager's pages, opened at 08:40 UTC
+
+**SAME.** Every figure in the four pages that I had worked out agrees.
+
+| | Theirs | Mine |
+| --- | --- | --- |
+| Sealed: B, A, plain file less today's | +10.1 ± 2.1, +6.3 ± 2.2, -14.2 ± 1.2 | the same |
+| Sealed: B less A, by the ten blocks | +3.8 ± 2.1 | the same |
+| Alone, a strike: today's, B, A | +0.063 ± 0.020, -0.018 ± 0.028, +0.211 ± 0.038 | the same |
+| Alone, B less today's | -0.081 ± 0.027, 3.0 errors | -0.081 ± 0.026, 3.2 errors |
+| Alone, A less today's, A less B | +0.148 ± 0.037, +0.229 ± 0.031 | the same |
+| Alone, an evening: today's, B, A | 6.3, 0.0, 21.1 | the same |
+| ... "up to" | 10.1, 3.6, 28.5 | 10.2, 3.7, 28.6 (two errors up) |
+| Five, a strike: today's, B, A | +0.380 ± 0.090, +0.666 ± 0.108, +1.009 ± 0.113 | the same |
+| Five, an evening | 24.6, 3.9, 6.1 | the same |
+| Five, "up to" | 48.3, 25.6, 27.8 | 36.4, 5.3, 7.5: **another sum, not a mistake** |
+
+The last line: my upper figure is two errors on the strike and nothing else. Theirs must hold more, and I take it for the error of the eight evenings (about ± 11 each) without having read `real.py`. Theirs is the more careful one. Against today's it changes nothing: B stays below in both.
+
+## Do the rows carry the three sentences?
+
+1. **"He takes nothing from B when it sits alone (0.0, up to 3.6)": yes, for the cheat who was played, and it should say so.**
+   - It is one attacker (`trap-all`), one stranger's file, and one way of acting weak. The other attacker, `trap6`, wasn't dealt at this table. The perfect cheat's `trap6` did get 0.108 ± 0.018 a hand from B alone, though he leaves 1.0 to 2.5 a hand lying elsewhere (`../../../council/alone/safer/CHECK.md`).
+   - "Up to 3.6" is two measuring errors up. It is no roof on what a cleverer cheat could take.
+   - 0.0 is where the sum stops: the strike itself lost him 1.8 ± 2.8 bb/100.
+   - `trap-all` isn't the best way to play that table: the one who acts weak now and then (`books_trap-all_1`) won 0.46 ± 0.13 a hand more there, on 48 evenings. No strike of his own was dealt. All three councils were held against the same cheat, so the order stands.
+   - Better words: "The clever cheat that we played took nothing from B alone that we could measure; at most about 4."
+2. **"21.1 from A, 6.3 from today's": yes.** The gap is 14.8 ± 3.7 on the same cards, it points the same way at each of the three kinds, and A breaks the line of 5 also if the gap is one or two errors smaller (11.1, 7.4). The two figures alone are softer: 21 ± 4 and 6 ± 2.
+3. **"Sealed people pay B 10.1 ± 2.1 more": yes, and "than today's council" belongs to it.**
+   - B is ahead in all ten blocks. One block gives +25.9; without it the mean is +8.3, and the middle block is +7.6. So "about 10" is right and "at least 10" would not be.
+   - They are 1,000 tables of one seed, made from online tables of July 2009, and the bots didn't think there.
+   - "Real people pay less than the weak tables, about 10 and not about 20" holds in plain chips too: +10.1 ± 2.1 here and +17.1 ± 1.9 there, 2.5 errors apart. Chips against chips it is "about 10, not about 17".
+   - B isn't shown to be better than A here (+3.8 ± 2.1, 1.8 errors). The page says only that A isn't ahead, which is right.
+
+**By the rule in `PICK.md`: A is out on the first line, B holds the first two.** That follows from my figures as well. The third line, the wild bluffer, is still open and I haven't seen it.
+
+**What I couldn't check:** whether the hands were dealt as the plan says (rows only, the files aren't here), and the "one way all evening" column (+6.1, -1.8, +20.6), which I didn't work out.
