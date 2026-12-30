@@ -34,7 +34,7 @@ OWNER = {"holds": True, "said": "He wins 1."}
 
 @pytest.fixture(autouse=True)
 def clean(monkeypatch):
-    for name in ("PRACTICE", "SMALL", "SETTINGS", "SHARE", "W", "WORDS", "WORDS_B", "EXAM", "ENGINE", "MADE_FROM"):
+    for name in ("PRACTICE", "SMALL", "SETTINGS", "SHARE", "W", "WORDS", "WORDS_B", "BRANCHES", "BRANCH", "MACHINE", "REMOTE", "EXAM", "ENGINE", "MADE_FROM"):
         monkeypatch.delenv(name, raising=False)
 
 
@@ -153,11 +153,32 @@ def test_a_sick_exam_says_nothing(cfg):
         assert word(text) == "the exam says nothing" and says in text
 
 
-def test_the_attacker_must_meet_one_and_the_same_bot(cfg):
-    def forks(got):
-        got["fcpa6"][1][0]["arms"][0]["forks"] += 1
+def forks(got):
+    got["fcpa6"][1][0]["arms"][0]["forks"] += 1
+
+
+def test_the_attackers_are_asked_in_full_only_if_he_meets_another_bot(cfg):
+    def none(got):
+        del got["fcpa6-full"], got["wide-t"]
+    assert word(page(cfg, WIN, none)).startswith("passes") and "neither was asked again" in page(cfg, WIN, none)
+    text = page(cfg, WIN, lambda got: (none(got), forks(got)))
+    assert text.startswith("**No verdict.") and "fcpa6-full: 0 of 10" in text and "wide-t: 0 of 10" in text
     text = page(cfg, WIN, forks)
-    assert word(text) == "don't adopt" and "fcpa6 tells the told bot from today's best" in text
+    assert word(text).startswith("passes") and "both attackers were played in full" in text
+    text = page(cfg, {**WIN, "fcpa6-full": 9.0}, forks)
+    assert word(text) == "don't adopt" and "- fcpa6: he wins +9.00 ± 0.00 more than from today's best, the limit is 5, error included" in text
+    over_, fixed = (cfg[k]["wide-t"][0] for k in ("today's best over the bot without its thinking", "that bot over the fixed file"))
+    text = page(cfg, {**WIN, "wide-t": 20 - over_ - fixed}, forks)
+    assert word(text) == "don't adopt" and re.search(r"- wide-t: he wins \+20\.00 ± .* more than from the fixed file, the limit is 20", text)
+
+
+def test_one_weak_one_is_shown_and_decides_nothing(cfg):
+    def lost(got):
+        del got["amateur-1-second"][1][3]
+    text = page(cfg, {**WIN, 1: -50.0})
+    assert word(text) == "passes: adopted on the owner's word, for tables where nobody else is ours" and re.search(r"\| one formula, four small \| 3,000 \| -50\.00", text)
+    text = page(cfg, WIN, lost)
+    assert word(text).startswith("passes") and "One amateur, four second: not played whole, so not read." in text
 
 
 def test_nothing_is_read_before_all_is_there_and_right(cfg):
@@ -221,7 +242,7 @@ def test_only_who_passed_sits(raw):
     assert two["who sits"] == ["A", "B"] and two["words"].startswith(WORDS["A"]) and two["words B"].startswith(WORDS["B"]) and X.closed(two).startswith("closed: A and B")
     failed = {**HAD, "B": {**HAD["B"], "said": "don't adopt"}}
     assert X.choose(raw, ["A"], failed)["who sits"] == ["A"]
-    for who, had, why in ((["A", "B"], failed, "B didn't pass the braver exam"), (["B"], {"A": HAD["A"]}, "didn't pass"), ([], HAD, "choose A"), (["C"], HAD, "choose A"), (["A", "A"], HAD, "choose A")):
+    for who, had, why in ((["A", "B"], failed, "B didn't pass the braver exam"), (["B"], {"A": HAD["A"]}, "didn't pass"), ([], HAD, "choose A"), (["C"], HAD, "choose A"), (["typed"], HAD, "there is none"), (["A", "A"], HAD, "choose A")):
         with pytest.raises(SystemExit, match=why):
             X.choose(raw, who, had)
     with pytest.raises(SystemExit, match="chosen already"):
@@ -230,7 +251,7 @@ def test_only_who_passed_sits(raw):
 
 def test_without_a_choice_no_counted_hand(raw, tmp_path, monkeypatch):
     monkeypatch.setenv("W", str(tmp_path))
-    for do in (lambda: X.closed(raw), lambda: X.bots(raw), lambda: K.begin(raw, ["formula-1"], "nowhere"), lambda: X.start_text(raw, 18, "c" * 40)):
+    for do in (lambda: X.closed(raw), lambda: X.bots(raw), lambda: K.begin(raw, ["formula-1"], "nowhere"), lambda: X.start_text(raw, "c" * 40, ["a", "b"])):
         with pytest.raises(SystemExit):
             do()
 
@@ -252,13 +273,13 @@ def test_the_bots_differ_in_the_councils_words_alone(both, monkeypatch):
 
 def test_the_parts_and_what_the_engine_gets(raw, both):
     all_, seen = X.parts(raw), {}
-    assert sum(p["kind"] == "mixed" for n, p in all_.items() if "again" not in p) == 48
+    assert sum(p["kind"] == "mixed" for n, p in all_.items() if "again" not in p and "shown" not in p) == 48
     for name, p in all_.items():
         said = K.command(both, p, 0, 4, both["judging"], "forks", 2)
         said = dict(zip(said[1::2], said[2::2]))
         kind, seed, first = p["kind"], int(said["--seed"]), int(said["--first"])
         assert 1320961 <= seed <= 1321008 and int(said["--players"]) == 1316739 + p["test"] and said["--hands"] == ("20" if kind == "attack" else "300")
-        assert said["--table"].startswith({"mixed": f"mixed:{p.get('weak')}:{p.get('of')}:", "strong": "strong:", "weak": p["table"], "attack": "fcpa6", "check": "mixed:" if p.get("weak") else "strong:"}[kind])
+        assert said["--table"].startswith({"mixed": f"mixed:{p.get('weak')}:{p.get('of')}:", "strong": "strong:", "weak": p["table"], "attack": p["table"], "check": "mixed:" if p.get("weak") else "strong:"}[kind])
         assert len(said["--arms"].split(",")) == {"mixed": 3, "strong": 3, "weak": 3, "attack": 3, "check": 1}[kind] and ("--rivers" in said) == (kind in ("mixed", "strong", "weak"))
         assert all((new.count("&shared=off"), old.count("&shared=off"), new.replace("&shared=off", "") == old) == (1, 0, kind == "weak") for new, old in (x.removeprefix("apart:").split(" than ") for x in said["--arms"].split(",") if " than " in x)) and said["--pairs"] == ("20" if kind in ("mixed", "weak") else "100" if kind in ("check", "attack") else "300")
         if "again" not in p:        # no two parts play the same table number of one seed and one set of people
@@ -282,7 +303,7 @@ def test_todays_best_is_the_braver_exams(raw):
     for k in ("council", "file", "files", "cards", "patch", "patch from", "candidate", "searchers", "read", "strangers read", "whole_from", "today's best over the bot without its thinking", "that bot over the fixed file", "session", "attack session"):
         bare_ = lambda x: {i: v for i, v in x.items() if i != "about"} if isinstance(x, dict) else x
         assert bare_(raw[k]) == bare_(theirs[k]), k
-    assert raw["limits"] == {k: theirs["limits"][k] for k in ("weak", "strong")}
+    assert raw["limits"] == {k: theirs["limits"][k] for k in ("weak", "strong", "fcpa6", "wide-t")}
 
 
 def sessions_of(cfg, work):
@@ -298,16 +319,20 @@ def sessions_of(cfg, work):
 def test_free_machines_play_every_session_once(raw, n, who):
     cfg = X.choose(raw, who, HAD)
     dealt = X.machines(cfg, n)
-    assert sessions_of(cfg, [x for _, work in dealt for x in work]) == {name: list(range(p["sessions"])) for name, p in X.parts(cfg).items()}
+    assert sessions_of(cfg, [x for _, work in dealt for x in work]) == {name: list(range(p["sessions"])) for name, p in X.parts(cfg).items() if "if" not in p and "shown" not in p}
     hours = [h for h, _ in dealt]
     assert max(hours) - min(hours) < 0.4 and (n < 16 or max(hours) <= 5)
-    for i in range(1, n + 1) if n > 1 else ():
-        assert sessions_of(cfg, X.B.second(cfg, i, n)) == sessions_of(cfg, dealt[i if i < n else n - 2][1])
+    pieces = [x for heap in X.heaps(cfg, n, True)[0].values() for x in heap]
+    assert len(set(pieces)) == len(pieces) and max(K.hours_of(cfg, X.parts(cfg)[name]) * 60 * count / X.parts(cfg)[name]["sessions"] for name, _, count in pieces) <= 15
 
 
 def test_one_start_text_for_all_machines(raw):
-    text = X.start_text(X.choose(raw, ["A"], HAD), 18, "c" * 40)
-    assert not re.search(r"\{[A-Z]+\}", text) and f"COMMIT={'c' * 40} MACHINE=NUMBER/18 BRANCH=YOUR-OWN-BRANCH bash docs/research/runs/exam/told/free.sh" in text
+    names = [f"claude/m-{i}" for i in range(1, 19)]
+    text = X.start_text(X.choose(raw, ["A"], HAD), "c" * 40, names)
+    assert not re.search(r"\{[A-Z]+\}", text) and f"COMMIT={'c' * 40} MACHINE=NUMBER/18 BRANCHES=\"{' '.join(names)}\" bash docs/research/runs/exam/told/free.sh" in text
+    for wrong in ([], ["a", "a"], ["main"], ["a b"]):
+        with pytest.raises(SystemExit, match="every machine's own branch"):
+            X.start_text(X.choose(raw, ["A"], HAD), "c" * 40, wrong)
     assert "exam/braver/free.sh" not in text and "~/told-exam" in text and "   - 18 of 18 (" in text and "\u2014" not in text
 
 
@@ -351,3 +376,178 @@ def test_who_sits_is_read_out_of_the_braver_exams_own_rows(raw, monkeypatch):
     got["learned-2"][1].pop(3)
     with pytest.raises(SystemExit, match="can't be read yet"):
         X.braver_exam()
+
+
+# --- a bot that is typed in ----------------------------------------------------------------------------
+
+NEW = {"words": WORDS["A"] + "&stranger={far}@{far cards}@never-all-in&shared=off", "parts": ["the braver council", "the third answer in its notes, with one file"], "off the list": sorted(HAD["A"]["off the list"] + ["stranger"]),
+       "carries": {"far": {"at": "~/bots/far/strategy.bps", "sha256": "ab" * 32, "cards": "k200", "size": "0.4 GB"}}}
+WHOLE = {**NEW, "words": None, "name": "both:hands=posterior@river:council:{FILE}&patch={MEND}&{COUNCIL}&" + NEW["words"] + "|over:{SEARCH}&unless=lost@patched:blueprint:{FILE}|{MEND}"}
+
+
+def with_typed(raw, **who):
+    return {**raw, "typed": {"about": "", **who}}
+
+
+@pytest.fixture
+def new(raw):
+    return small(X.chosen(X.choose(with_typed(raw, C=NEW), ["C"], HAD)))
+
+
+def test_a_typed_bot_sits_with_its_whole_name(raw, new, monkeypatch):
+    monkeypatch.setenv("W", "/w")
+    who, far = X.bots(new), os.path.expanduser("~/bots/far/strategy.bps") + "@/w/cards/k200"
+    assert who["both"] == who["rival"].replace(X.B.TODAY, WORDS["A"] + f"&stranger={far}@never-all-in&shared=off") and who["word"] == who["more"] == f"apart:{who['both']} than {who['rival']}"
+    other = X.choose(with_typed(raw, D=WHOLE), ["typed"])
+    whole = X.bots(X.chosen(other))["both"]
+    assert X.called(other) == "D" and whole.startswith("both:hands=posterior@river:council:/") and "&unless=lost&" in whole and "{" not in whole and other["open"] == [] and X.closed(other).startswith("closed: D")
+    parts = X.parts(new)
+    assert "far" in K.needs(new, parts["formula-1"]) and "far" in K.needs(new, parts["fcpa6"]) and "far" not in K.needs(new, parts["check-bad"]) and new["files"]["far"]["sha256"] == "ab" * 32
+    assert "| `far` | `~/bots/far/strategy.bps` | 0.4 GB |" in X.start_text(X.chosen(X.choose(with_typed(raw, C=NEW), ["C"])), "c" * 40, list("abc"))
+
+
+def test_a_typed_bot_is_held_against_todays_best_at_five_weak_ones(new):
+    text = page(new, {**WIN, "weak": 6.0})
+    assert word(text).startswith("passes: adopted") and "- the third answer in its notes, with one file" in text and "Files that it carries: `far` (abababab...)" in text and "{far cards}" in text
+    assert re.search(r"\| amateur \| 3,000 \| \+6\.00 ± 0\.\d+ \| \+6\.00 ± 0\.\d+ \| \+6\.00 ± 0\.\d+ \|", text) and "untold" not in text.split("## Among five weak ones")[1].split("##")[0]
+    text = page(new, {**WIN, "learned": -3.0})
+    assert word(text) == "don't adopt" and "five of learned: -3.00 ± 0." in text
+
+
+def test_a_typed_bot_beside_the_braver_exams(raw):
+    cfg = small(X.chosen(X.choose(with_typed(raw, C=NEW), ["C", "A"], HAD)))
+    assert cfg["who sits"] == ["A", "C"] and cfg["words B"] == "typed:C"
+    text = page(cfg, {**WIN, "weak": 0.0}, beside={**WIN, "weak": -9.0})
+    assert "| **A** | **passes" in text and "| **C** | **don't adopt** |" in text and "What A wins more than C" in text
+    a = X.only(cfg, rows(cfg, WIN), "B")[0]
+    assert X.called(a) == "C" and X.before(a)["amateur"].mean == 0.0
+
+
+@pytest.mark.parametrize("table", ["big-tree", "small", "second", "bot"])
+def test_who_carries_its_examiner_isnt_played(raw, table, tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    for sha in [raw["files"][table]["sha256"], *raw["other forms"].get(table, [])]:
+        cfg = with_typed(raw, C={**NEW, "carries": {"far": {**NEW["carries"]["far"], "sha256": sha}}})
+        with pytest.raises(SystemExit, match=f"NOT PLAYED: C carries `far` .* that is `{table}`"):
+            X.choose(cfg, ["C"])
+        with pytest.raises(SystemExit, match="NOT PLAYED"):       # typed in behind choose's back
+            X.chosen({**cfg, "open": [], "words": "typed:C"})
+        with pytest.raises(SystemExit, match="NOT PLAYED"):
+            X.closed({**cfg, "open": [], "words": "typed:C", "off the list": []})
+
+
+@pytest.mark.parametrize("change, says", [
+    ({"off the list": HAD["A"]["off the list"]}, "stranger: the words of its name that stand in NOT_IN_AN_EXAM"),
+    ({"words": NEW["words"].replace("&shared=off", "")}, "once each"), ({"words": NEW["words"].replace("&credit=60", "")}, "once each"),
+    ({"words": NEW["words"].replace("{far}", "~/bots/far.bps")}, "no path stands"), ({"words": NEW["words"].replace("{far}", "/bots/far")}, "no path stands"),
+    ({"words": NEW["words"].replace("{far}", "{near}")}, "has to stand in"), ({"carries": {}}, "has to stand in"), ({"words": NEW["words"] + ",x=1"}, "no comma"), ({"parts": []}, "parts"),
+    ({"name": WHOLE["name"]}, "either"), ({"words": None}, "either"), ({"carries": {"far": {**NEW["carries"]["far"], "sha256": "ab"}}}, "all 64 digits"),
+    ({"carries": {"far": {**NEW["carries"]["far"], "cards": "k7"}}}, "nobody knows the card tables k7")])
+def test_what_is_typed_wrong_is_refused(raw, change, says):
+    with pytest.raises(SystemExit, match=re.escape(says)):
+        X.choose(with_typed(raw, C={**NEW, **change}), ["C"])
+
+
+# --- until nothing is missing ----------------------------------------------------------------------------
+
+def nothing(cfg, i):
+    return {"machine": i, "of": K.made_by(cfg), "playing": None, "died": [], "fcpa6 differs": False, "speed": {}, "done": []}
+
+
+def night(cfg, n, minutes_of, dead=(), files=lambda i, name: True, differs=False):
+    """A night by next_piece alone, each machine seeing all lists at once. ``minutes_of``: how long a piece takes. ``dead``: {machine: minute} from which on it says and does nothing more. Gives who played what, and when each was through."""
+    lists, at, played, over = {i: nothing(cfg, i) for i in range(1, n + 1)}, {i: 0.0 for i in range(1, n + 1)}, [], {}
+    own = dict.fromkeys(at, True)
+    while at:
+        i = min(at, key=at.get)
+        now = at[i]
+        for j, x in lists.items():
+            if x["playing"] and x["playing"][3] + 60 * x["playing"][4] <= 60 * now + 1e-6 and not (j in dead and x["playing"][3] / 60 + x["playing"][4] > dead[j]):
+                x["done"].append(x["playing"][:3])
+                x["fcpa6 differs"] |= differs and x["playing"][0] == "fcpa6"
+                x["playing"] = None
+        if i in dead and now >= dead[i]:
+            del at[i]
+            continue
+        p = X.next_piece(cfg, n, i, lists[i], {j: x for j, x in lists.items() if j != i}, 60 * now, lambda name: files(i, name), own[i])
+        if p is None and own[i]:
+            own[i] = False
+        elif p is None:
+            over[i] = at.pop(i)
+        elif p == "wait":
+            at[i] += 5
+        else:
+            played.append((i, p, now))
+            lists[i]["playing"] = [*p, 60 * now, minutes_of(i, p)]
+            at[i] += minutes_of(i, p)
+    return played, over
+
+
+def sessions_played(played):
+    out = {}
+    for _, (name, first, count), _ in played:
+        out.setdefault(name, set()).update(range(first, first + count))
+    return out
+
+
+def test_the_machines_help_each_other_until_nothing_is_missing(raw):
+    cfg = X.choose(raw, ["A"], HAD)
+    all_, wanted = X.parts(cfg), {k: set(range(p["sessions"])) for k, p in X.parts(cfg).items() if "if" not in p}
+    usual = lambda i, p: K.hours_of(cfg, all_[p[0]]) * 60 * p[2] / all_[p[0]]["sessions"]
+    played, over = night(cfg, 6, usual)
+    assert sessions_played(played) == wanted and max(over.values()) - min(over.values()) < 30
+    # One kind of table takes four times as long as reckoned, and one machine half as fast as the others: still everybody is through at about the same time.
+    slow = lambda i, p: usual(i, p) * (4 if "formula" in p[0] else 1) * (2 if i == 3 else 1)
+    played, over = night(cfg, 6, slow)
+    assert sessions_played(played) == wanted and max(over.values()) - min(over.values()) < 90 and len(played) < 1.03 * len({p for _, p, _ in played})
+    # Two machines die, one of them in the middle of a piece: the others take everything over.
+    played, over = night(cfg, 6, usual, dead={2: 100, 5: 0})
+    assert set(over) == {1, 3, 4, 6} and sessions_played([x for x in played if x[0] not in (2, 5)] + [x for x in played if x[0] == 2 and x[2] + usual(2, x[1]) <= 100]) == wanted
+    # Whoever lacks a file leaves its parts to the others.
+    played, over = night(cfg, 6, usual, files=lambda i, name: "bot" not in K.needs(cfg, all_[name]) or i in (4, 5))
+    assert sessions_played(played) == wanted and {i for i, p, _ in played if "bot" in K.needs(cfg, all_[p[0]])} <= {4, 5}
+
+
+def test_the_full_attackers_are_dealt_out_only_if_he_meets_another_bot(raw):
+    cfg = X.choose(raw, ["A"], HAD)
+    all_ = X.parts(cfg)
+    usual = lambda i, p: K.hours_of(cfg, all_[p[0]]) * 60 * p[2] / all_[p[0]]["sessions"]
+    played, over = night(cfg, 18, usual, differs=True)
+    assert len(sessions_played(played)["wide-t"]) == 400 and len(sessions_played(played)["fcpa6-full"]) == 1000 and max(over.values()) < 60 * 5
+    assert next(p[0] for i, p, _ in played if i == 18) == "fcpa6" and "wide-t" not in sessions_played(night(cfg, 18, usual)[0])
+    twice = {name: {i for i, p, _ in played if p[0] == name and p[1] < 8} for name in ("second-1", "again-second-1")}
+    assert not twice["second-1"] & twice["again-second-1"]
+
+
+def test_a_piece_that_dies_everywhere_ends(raw):
+    cfg = X.choose(raw, ["A"], HAD)
+    own = X.heaps(cfg, 2, False)[0]
+    done = [list(p) for h in (*own.values(), X.heaps(cfg, 2, False)[2]) for p in h if p != own[1][0]]
+    mine, theirs = {**nothing(cfg, 1), "done": done}, nothing(cfg, 2)
+    ask = lambda died, others=(), own_only=False: X.next_piece(cfg, 2, 1, {**mine, "died": [list(own[1][0])] * died}, {2: {**theirs, "died": [list(own[1][0])] * len(others)}}, 0, own_only=own_only)
+    assert ask(0) == ask(1) == ask(1, "xx") == own[1][0] and ask(2) is None and ask(2, own_only=True) is None
+    claimed = {**theirs, "playing": [*own[1][0], 100]}
+    assert X.next_piece(cfg, 2, 1, mine, {2: claimed}, 200) == "wait" and X.next_piece(cfg, 2, 1, mine, {2: claimed}, 100 + X.STALE) == own[1][0]
+
+
+@pytest.mark.skipif(shutil.which("git") is None, reason="needs git")
+def test_the_lists_come_from_the_branches(raw, tmp_path, monkeypatch):
+    cfg = X.choose(raw, ["A"], HAD)
+    monkeypatch.setenv("W", str(tmp_path / "w"))
+    os.makedirs(tmp_path / "w")
+    git = lambda *x: subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", *x], check=True, capture_output=True)
+    git("init", "-q", "--bare", str(tmp_path / "there"))
+    at = tmp_path / "here"
+    os.makedirs(at / "docs/research/runs/exam/told/rows")
+    git("init", "-q", str(at))
+    for i, x in ((2, {**nothing(cfg, 2), "done": [["formula-1", 0, 8]]}), (3, {**nothing(cfg, 3), "of": {"settings": "others"}})):
+        with open(at / f"docs/research/runs/exam/told/rows/machine-{i}.json", "w") as f:
+            json.dump(x, f)
+        git("-C", str(at), "add", "-A")
+        git("-C", str(at), "commit", "-qm", "x")
+        git("-C", str(at), "push", "-q", str(tmp_path / "there"), f"HEAD:refs/heads/m{i}")
+    monkeypatch.setenv("REMOTE", str(tmp_path / "there"))
+    seen = X.Others(cfg, 1, ["m1", "m2", "m3", "m4"]).look()      # m1 is its own, m3 played something else, m4 isn't there yet
+    assert list(seen.lists) == [2] and seen.lists[2]["done"] == [["formula-1", 0, 8]]
+    shutil.rmtree(tmp_path / "there")
+    assert list(seen.look().lists) == [2]

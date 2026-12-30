@@ -16,11 +16,11 @@ AMATEUR = (4.0, 1.31)       # what the bot is made to have won there untold, wit
 
 def off(cfg, p):
     """How far one hand is off, in big blinds."""
-    return cfg["noise"][f"{p['kind']} {p['of'] if p.get('weak') else p['table']}" if p["kind"] != "strong" else "strong"]
+    return cfg["noise"][X.key_of(cfg, p)]
 
 
 def errors_of(cfg):
-    return {n: 100 * off(cfg, p) / (p["sessions"] * p["hands"]) ** 0.5 for n, p in X.parts(cfg).items() if p["kind"] in ("mixed", "strong", "weak") and "again" not in p}
+    return {n: 100 * off(cfg, p) / (p["sessions"] * p["hands"]) ** 0.5 for n, p in X.parts(cfg).items() if p["kind"] in ("mixed", "strong", "weak") and not {"again", "shown"} & set(p)}
 
 
 def made_up(cfg, se, mixed, strong=0.0, weak=0.0, rng=random):
