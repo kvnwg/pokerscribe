@@ -1,6 +1,6 @@
 # Can the new rule be broken? ($0, on the lab file)
 
-**Status, 30 December 2026, 02:53 UTC: done. Nothing that we played breaks the rule. Two friends who pay each other would, on paper, and today's council as well. New names are its weak side, on paper far more than at the table, and a small mend (`lent=1`, the credit is shared too) closes most of it for almost nothing.**
+**Status, 30 December 2026, 02:50 UTC: done. Nothing that we played breaks the rule. Two friends who pay each other would, on paper, and today's council as well. New names are its weak side, on paper far more than at the table, and a small mend (`lent=1`, the credit is shared too) closes most of it for almost nothing.**
 
 **Like you're five.** Our robots hand a stranger some pocket money of trust. The new rule makes every robot stingy while it thinks that other robots of ours sit around the table. We played the thief and looked for ways to get more. Counting the robots can't be cheated. But a thief who leaves and comes back with a new hat gets the pocket money again each time, and two friends who hand each other presents look very generous. The first hole closes with one small change: share the pocket money too.
 
