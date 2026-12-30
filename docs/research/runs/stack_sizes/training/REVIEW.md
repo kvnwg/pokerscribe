@@ -1,8 +1,8 @@
-# A fresh reading of the training at 50 big blinds (30 December 2026, @TIME@ UTC, $0)
+# A fresh reading of the training at 50 big blinds (30 December 2026, 10:35 UTC, $0)
 
 **Like you're five:** we want to buy a second book for players with 50 chips. We print a cheap one ourselves first, to see whether such a book helps. I looked at the shop, the till and the printing press: all three work. But the cheap book can only show that *a* book for 50 chips helps. It can't show that the dear one is better than the cheap one. The last time we bought a finer book of the same kind, it won nothing more once our bot was thinking.
 
-**NOT YET, for one reason: the free check's GO speaks for the free file, not for the paid one (finding 1). The same machine can answer that the same evening, for $0. Everything else is ready:** the programs lie in their places, the tests pass, @DRY@, the dry launch goes through. After that answer a yes can be carried out within minutes (`LAUNCH.md`).
+**NOT YET, for one reason: the free check's GO speaks for the free file, not for the paid one (finding 1). The same machine can answer that the same evening, for $0. Everything else is ready:** the programs lie in their places, the tests pass, the dry run has passed twice, the dry launch goes through. After that answer a yes can be carried out within minutes (`LAUNCH.md`).
 
 I read the plan at d0411a1c0 and had no hand in it. One line of `stack-50.json` had to change (finding 2).
 
@@ -96,9 +96,9 @@ I read the plan at d0411a1c0 and had no hand in it. One line of `stack-50.json` 
 | --- | --- |
 | **The programs** | `tools/full_size/stack_tree.py`, `stack_job.py`, their tests in `tools/full_size/tests/`, the dry run in `dry_run/`. The seeds stood in `docs/research/seeds.json` already |
 | **Missing in the draft, now here** | `prepare.py` (`settings`, `sources`, `bucket`, `result`) and `LAUNCH.md`. `one_tree`'s steps don't fit: their settings hang on a form this run doesn't have, and their `result` reads matches this run doesn't play |
-| **Tests** | @TESTS@ |
+| **Tests** | 1,135 pass, none skipped: the kits, the going-on kit, the bigger tree's kit and the exam's. 31 of them are this kit's own. The rest of the repo's tests weren't run here |
 | **`launch --dry-run`** | Goes through on this machine with made-up names and empty card files: `cap $4.00 buys about 2.6 h`, `(dry run) would have created` ... `(c4a-highcpu-64, SPOT)`. **Not tried:** the owner's Mac, the real bucket, today's price |
-| **The dry run** | @DRYROW@ |
+| **The dry run** | **Passed, 5 card groups, on the real engine under the real cloud program, the new code of finding 2 and 6 in it** (`dry_run/report-outage.json`, `report-cap.json`). First: machine 1 stopped as at a Spot stop, machine 2 with an empty disk, the last file kept from the bucket and sent at the next start, trained nothing twice. Second: the same disk with half a save on it, and a cap that comes before the last file; that file was then written at 1,013,000 of 6,000,000 rounds and the run ended whole. Both times all chairs and weak tables with 50 blinds, every sha256, every header's stack, the small form without one other number. Not run: 200 blinds |
 
 **Still open before a launch:** this branch on main with green checks, finding 1's answer, the free check's GO, the owner's yes. From the yes to `created` it is then `LAUNCH.md`, A1 to B: about 20 minutes, half of it the upload.
 
