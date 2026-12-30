@@ -4,7 +4,7 @@
 
 **NOT YET, for one reason: the free check's GO speaks for the free file, not for the paid one (finding 1). The same machine can answer that the same evening, for $0. Everything else is ready:** the programs lie in their places, the tests pass, @DRY@, the dry launch goes through. After that answer a yes can be carried out within minutes (`LAUNCH.md`).
 
-I read the plan at d0411a1c0 and had no hand in it. No part of `stack-50.json` had to change.
+I read the plan at d0411a1c0 and had no hand in it. One line of `stack-50.json` had to change (finding 2).
 
 ## The findings, by weight
 
@@ -17,31 +17,38 @@ I read the plan at d0411a1c0 and had no hand in it. No part of `stack-50.json` h
 - **How to see it before paying:** the free check already has the count, as `think100` (question b): `five` against `five60`, both thinking, at 100 blinds. `five` has more over `five60` (200 groups against 60, four times the practice) than the paid file has over `free50`, so it is about a ceiling, at another depth. Today it "decides nothing". **I would let it decide:** ask the owner only if `five` is ahead of `five60` by at least 0.5 bb/100 with the thinking on, and by 2 errors. Else take `free50` and buy nothing. As planned (240 numbers) its error is about 0.7 by my estimate, too large for that bar. Four times as many bring it to about 0.35. By my guess that takes two to three hours more on the same machine, or none on a second free one.
 - **How to see it after paying:** the paid file and `free50` in one chair among `mwi50` and `odd50`, 20,000 sessions each, then with the thinking, on a free machine. If the paid one isn't clearly ahead with the thinking on, `free50` goes on the shelf and into the exam.
 
-### 2. The paid run's own check would let a clearly worse file through *(quality)*
+### 2. The paid run would have failed after its first file *(money, mended)*
+
+- **What was wrong:** after each file the job plays the chair with the exam's program, and gave it the seed 1,320,782. That program takes only the exam's own seeds, 1,316,601 to 1,316,900, and refuses any other. The 25 tests didn't see it, because their stand-in took any seed.
+- **What it would have cost:** the job fails at about minute 32, is started again three times, and ends "failed" with a third of the practice done: about $0.90 to $1, no file, and a second yes to ask for.
+- **How it was seen:** by the dry run, which had never been run. The real program said so at the first chair.
+- **Mended:** the chair has the tuning seed 1,316,601, as the free check does it, and 1,320,782 is the number of its cards (`--stream`). The job refuses a config with another seed before anything is trained, and the stand-in now refuses what the real program refuses. `stack-50.json` and `stack-200.json` are written anew, in this line only.
+
+### 3. The paid run's own check would let a clearly worse file through *(quality)*
 
 - After each file the new one sits in `five`'s chair among five of `five` at 50 blinds and has to be clearly over 0. `five` is a stranger to that depth: in the lab a file that had practised there won 4.8 more. So a file that lost 1 or 2 bb/100 through some fault still passes, and the job says `DONE`.
 - The first two files don't stop a mild fault either. They only stop a broken one. That is what the plan says they are for.
 - **What it could cost:** a wrong file in the exam, 3 hours of 18 free machines. The exam would probably see it.
 - **How to see it:** the comparison after paying in finding 1. `prepare.py result` says it in its last line, and it is `LAUNCH.md`, D5. A look for free: if the free check's `quarter` (a quarter of the practice) is also clearly ahead of `five`, then a quarter-trained file would have passed the paid run's check.
 
-### 3. A machine that Google stops waits for the owner's Mac *(money)*
+### 4. A machine that Google stops waits for the owner's Mac *(money)*
 
 - **What ends the machine in every other case** is in the table below. After a Spot stop, or if Google's own time limit comes first, the machine is off and its disk stays: **about $1.72 a day, and no cap ends that.** Only `recover` on the Mac starts it again, and only `leftovers` finds a forgotten disk.
 - `recover` is also what ends a setup that hangs, after 30 minutes. Without it that costs the whole cap.
 - **How to see it:** `recover` runs in its own window from the first minute, and `leftovers` the same day (`LAUNCH.md`, B and D3).
 
-### 4. What leaves Google's network is billed outside the cap *(money)*
+### 5. What leaves Google's network is billed outside the cap *(money)*
 
 - 18 free machines that each fetch the 3.6 GB file are 64 GB. At about $0.12 a GB (the list price as I remember it, not looked up) that is about $8, more than the training. With the small form, 0.24 GB, it is about $0.50.
 - **How to avoid it:** only the small form leaves the bucket (`LAUNCH.md`, D4).
 
-### 5. The dry run had never been run, and it stopped at the first line *(the path, mended)*
+### 6. The memory check was too tight for the dry run *(the path, mended)*
 
-- The job looks whether the trainer took the memory of the right tree, and allowed 1% to be missing. The edges of the arrays aren't counted, about 40 to 63 MB whatever the size. At the dry run's 2 GB that is 2%. **At the paid size it is about 0.3%, so the paid run would have passed.**
+- The dry run stopped at its first line. The job looks whether the trainer took the memory of the right tree, and allowed 1% to be missing. The edges of the arrays aren't counted, about 40 to 63 MB whatever the size. At the dry run's 2 GB that is 2%. **At the paid size it is about 0.3%, so the paid run would have passed.**
 - Measured: 40 MB with 5 card groups, 51 MB with 60, 63 MB in `five`'s own training. 1% of the paid tree is 214 MB.
 - `tools/full_size/job.py` now allows 100 MB or 1%, whichever is more. For every full-size tree that is the same rule as before.
 
-### 6. Smaller things, none of them a reason to wait
+### 7. Smaller things, none of them a reason to wait
 
 - **One training, no repeat.** The luck of one was 0.1 to 0.4 in the lab. The exam judges this very file.
 - **The speed was measured on one core.** A tree a third as large has more threads waiting for the same place. None of their work is lost, it only takes longer. Under 100,000 rounds a second the run ends itself; at 90,000 it would still get all its rounds, for about $2.70.
@@ -81,7 +88,7 @@ I read the plan at d0411a1c0 and had no hand in it. No part of `stack-50.json` h
 | The supervisor itself fails | Google's own limit, given at every start: what is left of $4.00 | $4.00, and then the disk |
 | A Spot stop in the middle | `recover` starts the same machine, and it goes on from its last saved state. What was spent counts, and the new limit is what is left | some $0.20 to $0.50 more |
 
-**The cap holds in every case but the disk's (finding 3).** The step that writes the settings refuses a machine over $1.50 an hour. At that price the training's last minute, its own work after it and the margin still fit (147 of 152 minutes).
+**The cap holds in every case but the disk's (finding 4).** The step that writes the settings refuses a machine over $1.50 an hour. At that price the training's last minute, its own work after it and the margin still fit (147 of 152 minutes).
 
 ## 3. The path to a launch
 

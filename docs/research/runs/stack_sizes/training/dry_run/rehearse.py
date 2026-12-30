@@ -1,10 +1,10 @@
 """The dry run of the training at another stack, against a small file of `five`'s tree that
 practised with 100 blinds (tools/full_size/rehearsal.py says what it does)::
 
-    python3 docs/research/runs/stack_sizes/training/dry_run/rehearse.py --root DIR --tables K5 [--stack 50] [--groups 5] [--at 80000,160000,282000]
+    python3 docs/research/runs/stack_sizes/training/dry_run/rehearse.py --root DIR --tables K5 [--stack 50] [--groups 5] --at 200000,400000,700000
         [--room 1000] [--cap 14] [--same-disk] [--outage]
 
-At 50 blinds with 5 card groups it takes about 5 GB. At 200 the tree alone has 3.2 GB and 5 groups take another 9.7: 2 groups (7.3) are what a container with 15 GB holds."""
+At 50 blinds with 5 card groups it takes about 5 GB. The first file has to come later than the 20 seconds in which the speed is read, hence ``--at``. At 200 the tree alone has 3.2 GB and 5 groups take another 9.7: 2 groups (7.3) are what a container with 15 GB holds."""
 import json
 import os
 import subprocess
