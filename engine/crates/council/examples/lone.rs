@@ -9,7 +9,7 @@
 //! ```text
 //! lone --file 'FILE?tables=DIR&map=1' --council 'salt=1&home=seat' --kind formula|amateur|learned --tables N --seed N --strikes N
 //!      [--sessions 8] [--first 0] [--deals 600] [--wait 100] [--settings fcpa6,trap6] [--books SALT] [--threads 4] [--his FILE2] [--plain FILE] [--odds FILE] --out FILE
-//!      [--strangers 'FILE;FILE;FILE;FILE'] [--names today,trim] [--more 0] [--how limps:1] [--every FILE]
+//!      [--strangers 'FILE;FILE;FILE;FILE'] [--names today,trim] [--more 0] [--how limps:1] [--after 5] [--every FILE]
 //! lone --one FILE2 [--settings fcpa6,off6] ... --out FILE
 //! ```
 //!
@@ -34,7 +34,7 @@
 //! `--more N`: N more deals a session at the table with our file only, so that who is best there is known better than the strikes need: WAY is `more`, a line an attacker and deal.
 //!
 //! `--how HOW`: how the faker acts weak in the first part (`players::How`), `limps:1` as ever. `--every FILE`: how sure the council was of him after each hand of the first part, a line a
-//! session and count of hands: session, hands, the logarithm of the odds; WAY in it becomes the name.
+//! session and count of hands: session, hands, the logarithm of the odds; WAY in it becomes the name. `--after N`: he strikes after N hands at the earliest, five as ever: a longer mask.
 //!
 //! `--one FILE2`: a plain file on the same card groups sits there in place of the council, in every hand, and nobody has notes. It goes into the same column,
 //! after the name of the attacker (`docs/research/runs/council/two_files/PLAN.md`, line e).
@@ -144,6 +144,8 @@ fn main() {
     }
     let plain = agent("plain", open("kinds=none&notes=off&gate=off"));
     let from = std::time::Instant::now();
+    let after = number("after", "5") as u32;
+    assert!((1..=wait).contains(&after), "--after: at most --wait");
     let how = How::named(get("how", "limps:1")).expect("--how: one of the ways").0;
     // What the attackers win from the table with our file, and what they are booked there: the same for every council, unless somebody is taken for ours who isn't.
     let mut at_file: HashMap<(String, u64), (Vec<f64>, f64)> = HashMap::new();
@@ -212,7 +214,7 @@ fn main() {
         let mut text = format!("{}session,deal,hands,open,with_council,with_file\n", if named { "attacker," } else { "" });
         for session in first..first + sessions {
             let ready = |hands: &u32| sure(&told[&(session, *hands)][0]) >= line(*hands);
-            let hands = (5..=wait).find(ready).unwrap_or(wait);
+            let hands = (after..=wait).find(ready).unwrap_or(wait);
             let mut notes = told[&(session, wait)].clone();
             notes[0] = told[&(session, hands)][0].clone();
             let known = notes.iter().enumerate().filter(|x| x.0 != 1 && sure(x.1) >= line(if x.0 == 0 { hands } else { wait })).count();

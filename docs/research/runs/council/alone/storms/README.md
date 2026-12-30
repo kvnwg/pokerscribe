@@ -44,6 +44,9 @@ Looked at after the reading, with [`after.py`](after.py) ([`after.txt`](after.tx
    break the line, B's strike would have to be worth about 0.2 a hand after 20 hands of mask, or 0.27 after 30, instead of 0.017 after 10: every hand of the mask costs him 1.41. What speaks against it: with five of
    ours 100 hands of the two older disguises gave no better strike at B than 5 to 40 hands (+0.06 ± 0.09 and -0.10 ± 0.05 after `gives:6`, -0.04 ± 0.09 and -0.15 ± 0.05 after `small:1`), and alone there is no
    trend with the hand at which the gate opened. What speaks for looking: a council among two or five is worth about 0.25 a hand to him after 100 hands, and nobody knows why the one alone gives so much less.
+   **A look at it on the lab file, written at 09:31 UTC on 30 December, before any hand of it:** one of B's kind alone, `lone --how storms:100 --after 5|20|100` (new: he strikes after so many hands at the earliest),
+   `trap-all`, three kinds of weak players, 10 sessions each, 200 deals a session, all three on the same deals (seeds 1,320,722 and 1,320,723). Closed if the strike after 20 hands, two errors added, is worth less than
+   0.2 a hand. Real if it is worth 0.2 or more in the middle: then it has to be struck on the real file before "alone" is taken for sure. In between: said as it is. The 100 hands only tell why one alone gives less.
 2. **With two and five the table leans to his side:** he is charged about 10 hands of the mask and gets the strike of 100. Charged all 100, everything falls: five of ours +0.9 (today's), -23.9 (B); two -11.0 and -15.2.
    The difference stays on the same side.
 3. The price of the mask (1.41 and 0.37 a hand) comes from the lab file. B's lead doesn't hang on it: with a mask for nothing he would take 1.6 from B alone and 9.1 from today's.
