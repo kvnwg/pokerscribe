@@ -92,7 +92,7 @@ On seven machines (`play.sh`): the lanes 1 to 3 begin again with machines 4 and 
 | two and three weak of five | the same five kinds, among `small` or `second` | 1,321,470 to 1,321,474 | the same |
 | five strong | `small`, `second` | 1,321,475 and 1,321,476 | |
 
-The other seeds: 1,321,461 and 1,321,462 the tests; 1,321,463 the old program beside the new one; 1,321,464 the bits; 1,321,481 and 1,321,482 the cheat beside weak players, 1,321,483 and 1,321,484 among strangers (the hands in which he acts weak, then the strikes); 1,321,485 to 1,321,496 the same tables with the lab's files; 1,321,498 tries that nobody counts. The sealed people of the folk (1,317,861 to 1,317,880) are never played.
+The other seeds: 1,321,461 and 1,321,462 the tests; 1,321,463 the old program beside the new one; 1,321,464 the bits; 1,321,480 the count of open hands (`count.sh`); 1,321,481 and 1,321,482 the cheat beside weak players, 1,321,483 and 1,321,484 among strangers (the hands in which he acts weak, then the strikes); 1,321,485 to 1,321,496 the same tables with the lab's files; 1,321,498 tries that nobody counts. The sealed people of the folk (1,317,861 to 1,317,880) are never played.
 
 ## 3: the cheat (`cheat.sh`, written 30 December, 12:45 UTC, before its first hand and before anything of step 2 was read)
 
@@ -105,7 +105,8 @@ The question is the owner's: does a cheat get more once the council has the word
 - **Shown first:** what the word adds to a strike, on the same deals, among strangers and beside weak ones. For B untold among strangers it hardly counts, because he may strike in 10.5% of the hands; for a told form it counts nearly whole (97%).
 - **Read once,** when all its machines are done, by `cheat_read.py`.
 - **How many hands:** the clever cheat costs three times as much time as the others and strikes in every other round only. By the lab's times a machine plays about 14 to 18 sessions in its two hours. A strike's error is about 0.22 blinds a hand for one session, and an evening from a told form counts it 97 times: 60 sessions among strangers give ± 2.8 bb/100, 120 give ± 2.0. B untold gives next to nothing, so a form that truly gives 2 to 3 needs about 120 sessions to pass more often than not. What the word adds is known better, because both ways play the same deals.
-- **What this can't say:** the shares of open hands were counted without the word. The word changes what G and R say of a player, so it may open the gate sooner or later: the kit writes how many hands that takes. If it differs by more than a hand or two, the shares are counted anew. The strikes of `storms.rs` (a bluffer who goes on bluffing) aren't here.
+- **The share of open hands with the word** is counted here, on the lab's files (`count.sh`, 13:18 UTC, before its first evening): the same 40 evenings beside each of two strangers, `trap-all` at our plain file, B's notes on him with the word and without. If the two shares are within one point of each other at both lines (`rise` 0.02 and 0.04), the 97% above stands for both; else each form gets its own.
+- **What this can't say:** B untold keeps its 10.5% with the word, because its account doesn't ask the models. The strikes of `storms.rs` (a bluffer who goes on bluffing) aren't here.
 
 ### What may hide something
 
