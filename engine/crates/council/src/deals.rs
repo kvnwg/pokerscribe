@@ -32,7 +32,7 @@ pub struct Dealt<'a> {
     cards: u64,
     seed: u64,
     /// What each player's hand is to them, by seat and street, once looked at.
-    held: Box<[[Option<Held>; 4]; SEATS]>,
+    held: Vec<((usize, usize), Held)>,
     /// What each player has been through at the table, by seat; 0 if nobody knows.
     moods: [Moods; SEATS],
 }
@@ -56,11 +56,12 @@ impl Dealt<'_> {
     pub(crate) fn acts(&mut self, s: &State, p: usize, dice: &mut Dice) -> Action {
         let model = self.them[p].expect("everybody still in has a model");
         let (street, seed) = (s.street().index(), self.seed);
-        let held = self.held[p][street].get_or_insert_with(|| {
+        let at = self.held.iter().position(|x| x.0 == (p, street)).unwrap_or_else(|| {
             let mut dice = Dice::new(mix(seed ^ 0x4E1D, (p as u64) << 8 | street as u64));
-            model.hold(s.hole_cards(p), s.board(), &mut dice)
+            self.held.push(((p, street), model.hold(s.hole_cards(p), s.board(), &mut dice)));
+            self.held.len() - 1
         });
-        model.act_feeling(s, held, &self.moods[p], dice)
+        model.act_feeling(s, &self.held[at].1, &self.moods[p], dice)
     }
 }
 
@@ -111,7 +112,7 @@ pub fn dealt<'a, 'd>(
         them,
         cards: used,
         seed: mix(seed, 0xABCD),
-        held: Box::default(),
+        held: vec![],
         moods: Default::default(),
     }
 }
