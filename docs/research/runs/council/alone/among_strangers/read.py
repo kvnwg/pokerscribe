@@ -20,6 +20,7 @@ STRANGERS, ATTACKERS = ["3", "4"], ["trap6", "trap-all", "fcpa6"]
 FORMS = {"today": "today", "lent-rise-0.02": "fitted", "trim-rise-0.02": "trim"}
 WORDS = {"today": dict(pays=.06, credit=7.5, copies=1, lent=0, now=False), **{f: dict(pays=.19, credit=60, copies=2, lent=1, now=True) for f in ("lent-rise-0.02", "trim-rise-0.02")}}
 PAYERS = ["trap6", "books_trap6_0.5", "books_trap6_1", "trap-all"]
+TERM, GATE = 17, 10        # as SITS_ALONE.md has them: a new name every 17 hands, of which 10 go to open the gate, for nothing
 GAP, Z = 0.24, 1.96        # how far trap6 is behind the best at the real file
 show = lambda x, d=3: f"{x[0]:+.{d}f} ± {x[1]:.{d}f}"
 
@@ -157,9 +158,29 @@ def evenings(at):
                             best = got
                         if not counts and got[0] > alone[0]:
                             alone = got
-            best = max(best, (0.0, 0.0, "nobody strikes", 0, 0.0))
+            best, alone = (max(v, (0.0, 0.0, "nobody strikes", 0, 0.0)) for v in (best, alone))
+            # A new name every TERM hands: GATE quiet ones to open the gate, then the credit from the start, with the counts of those hands or told that it is alone.
+            short = {}
+            for told in (False, True):
+                ways = [(0.0, 0.0, "nobody strikes", 0.0)]
+                for payer in PAYERS:
+                    share, cost = [], []
+                    for s in STRANGERS:
+                        some = sorted(set(live[s]) & set(rows[payer][s]))
+                        get = lambda t, key: np.array([[float(r[key]) for r in t[s][k]] for k in some])
+                        b, m = get(rows[payer], "booked"), get(live, "many")[:, GATE:TERM]
+                        parts = [struck(form, b[:, k:k + TERM - GATE], np.ones_like(m) if told else m, 5, extra).mean() for k in range(0, b.shape[1] - TERM + GATE + 1, TERM - GATE)]
+                        share.append(mean(parts) * (TERM - GATE) / TERM)
+                        cost.append((get(rows["trap6"], "won") - get(rows[payer], "won")).mean(1))
+                    paying = both({s: list(c) for s, c in zip(STRANGERS, cost)}) if payer not in ("trap6", "trap-all") else (0.0, 0.0)
+                    paying = (paying[0] + behind[0], paying[1]) if payer != x.best and not (real and payer == "trap-all") else (0.0, 0.0)
+                    share, rest = mean(share), (TERM - GATE) / TERM - mean(share)       # he pays only once the gate is open
+                    middle = share * worth[0] - rest * paying[0]
+                    ways.append((100 * middle, 100 * (middle + Z * math.hypot(share * worth[1], rest * paying[1])), payer, share))
+                short[told] = max(ways)
             print(f"{form:15} {who} worth {show(worth)}: best evening {best[0]:+.1f} ({best[1]:+.1f}) bb/100, {best[2]}, strikes in {best[4]:.1%} of the hands where at most {best[3]} are counted; "
-                  f"if ours knew that it is alone {alone[0]:+.1f} ({alone[1]:+.1f}), {alone[4]:.1%}; every hand open {100 * worth[0]:+.1f}")
+                  f"told that it is alone {alone[0]:+.1f} ({alone[1]:+.1f}), {alone[4]:.1%}; every hand open {100 * worth[0]:+.1f}; "
+                  + "a new name every 17 hands: " + ", ".join(f"{'told' if t else 'untold'} {v[0]:+.1f} ({v[1]:+.1f}), {v[3]:.1%}" for t, v in short.items()))
     print("## What ours counted in the live evenings, itself among them; how often it was open to the cheat; and what the planner won more than each from the plain file, bb/100")
     for form in FORMS:
         live = evenings_of(at, form, "plans_trap6_0.5")

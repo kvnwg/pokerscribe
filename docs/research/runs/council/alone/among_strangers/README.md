@@ -35,6 +35,7 @@ Both strangers count the same. The error is by session.
 4. **"No more than today's":** neither the middle nor the upper bound of a form is higher than today's.
 5. **The live evenings** stand beside it: what the planner wins more than the best attacker wins from the plain file on the same cards. If a form's live figure is above its upper bound by two errors, the paper is wrong, and the live one counts.
 6. **When the lab can't answer:** if at the plain file `trap6` is behind the best one by more than 0.54 a hand or ahead of it by more than 0.06 (the real figure and two errors), the table isn't the real one in the very thing that was asked. Then the worth is told as it is and once more with the real gap of 0.24 put in, and the page says what the real files would need.
+7. **Told that it sits alone** (asked for at 04:11 UTC, written before any strike was read). The word `shared=off` makes ours count one from the first hand. The strikes are the same, so the reader works out six forms: today's, A and B, untold (rule 2) and told (rule 3's ceiling is the told evening). Each for an evening under one name, and for a new name every 17 hands, of which ten go to open the gate for nothing, as in `SITS_ALONE.md`; there the credit is whole at each new name, and the untold count is the one seen in the live evenings at those hands.
 
 ## The look at the strangers (04:09 UTC, before the first counted hand)
 
