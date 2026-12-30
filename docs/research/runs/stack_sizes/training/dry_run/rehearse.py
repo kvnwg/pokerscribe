@@ -37,7 +37,7 @@ class Rehearsal(rehearsal.Rehearsal):
     def checks(self, first: list, second: list, log: list, infos: list) -> None:
         """Every start took all of its memory first, every file has the tree and the stack that were asked for, and `five`'s stand-in has 100 blinds."""
         spec, memory = self.trainer()["spec"], [x["written_first"]["bytes"] for x in first + second]
-        assert all(0.99 < x / (12 * self.PLACES) <= 1 for x in memory), (memory, self.PLACES)
+        assert all(rehearsal.J.whole_tree(x, self.PLACES) for x in memory), (memory, self.PLACES)
         five = json.loads(subprocess.run([self.engine, "info", self.beside], check=True, capture_output=True).stdout)
         stacks = [x["table"]["stack_bb"] for x in [five, *infos]]
         assert stacks == [100] + [STACK] * len(infos), stacks

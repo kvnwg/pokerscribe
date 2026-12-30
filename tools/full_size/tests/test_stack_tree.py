@@ -196,6 +196,13 @@ def test_another_tree_is_killed_at_the_first_line(machine):
     assert r.returncode != 0 and "the trainer's tree isn't the one that was asked for" in r.err
 
 
+def test_only_the_edges_of_the_memory_may_be_missing():
+    paid, dry = MC.places(50), MC.places(50, 5)
+    assert J.whole_tree(65900904448, MC.places(100)) and J.whole_tree(2023751680, dry)      # what `five`'s training and this kit's dry run said
+    assert J.whole_tree(12 * paid - 63e6, paid) and not J.whole_tree(12 * paid + 12, paid) and not J.whole_tree(0.98 * 12 * paid, paid)
+    assert not any(J.whole_tree(12 * MC.places(x), paid) for x in (100, 150, 200)) and not J.whole_tree(12 * MC.places(100, 5), dry)
+
+
 @pytest.mark.parametrize("change", [lambda c: c.update(stacks=100), lambda c: c["training"]["trainer"]["spec"].update(stack_bb=100), lambda c: c["weak"].update(seed=1316701),
                                     lambda c: c["chair"].pop("least")])
 def test_a_config_that_isnt_this_kits_is_refused(change):
