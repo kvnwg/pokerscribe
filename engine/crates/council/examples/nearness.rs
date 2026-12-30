@@ -4,6 +4,10 @@
 //! ```text
 //! nearness --file 'FILE?tables=DIR&map=1' --his 'FILE2?tables=DIR2&map=1' --seed N [--sessions 200] [--hands 50] [--threads 4]
 //! ```
+//!
+//! It also says how sure of itself each file is (the mean chance of its likeliest move), and how much of his play our file would make less than once in a hundred times. The
+//! council's notes weigh a move by the chance our file gives it, so those are the moves that make a stranger look unlike us. The notes don't look at sizes: they know a fold, a
+//! check, a call and a raise. "By kind" are the same two figures in those four words (`docs/research/runs/council/alone/STRONG_TABLES.md`).
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};
@@ -11,6 +15,7 @@ use std::sync::{Arc, Mutex};
 use arena::{play_sessions, Agent, Player, SessionConfig, View};
 use blueprint::seat::visible_state;
 use council::agent::{agent, Named};
+use council::spot::Did;
 use council::strategy::Readable;
 use lbr::{ActionProbs, PublicState};
 use lbr6::player::Shared;
@@ -19,8 +24,9 @@ use nlhe::Action;
 #[path = "players/seeds.rs"]
 mod seeds;
 
-/// By street: decisions, and the sums of the difference and of its square.
-type Sums = [[f64; 3]; 4];
+/// By street: decisions, and the sums of the difference, of its square, of either file's likeliest move, and of his play that ours hardly ever makes; the first and the last again by
+/// kind of move ([`Did`]).
+type Sums = [[f64; 8]; 4];
 
 struct Asks {
     plays: Box<dyn Player>,
@@ -43,7 +49,17 @@ impl Player for Asks {
         let mut sums = self.sums.lock().expect("no thread has died");
         let row = &mut sums[view.street().index()];
         let far = 1.0 - common;
-        (row[0], row[1], row[2]) = (row[0] + 1.0, row[1] + far, row[2] + far * far);
+        let most = |x: &[(Action, f64)]| x.iter().map(|x| x.1).fold(0.0, f64::max);
+        let rare: f64 = b.iter().filter(|x| of(&a, x.0) < 0.01).map(|x| x.1).sum();
+        let kinds = |x: &[(Action, f64)]| {
+            let mut kinds = [0.0; 4];
+            x.iter().for_each(|x| kinds[Did::of(x.0) as usize] += x.1);
+            kinds
+        };
+        let by_kind: Vec<(f64, f64)> = kinds(&a).into_iter().zip(kinds(&b)).collect();
+        let far_kinds = 1.0 - by_kind.iter().map(|x| x.0.min(x.1)).sum::<f64>();
+        let rare_kinds: f64 = by_kind.iter().filter(|x| x.0 < 0.01).map(|x| x.1).sum();
+        row.iter_mut().zip([1.0, far, far * far, most(&a), most(&b), rare, far_kinds, rare_kinds]).for_each(|(sum, x)| *sum += x);
         drop(sums);
         self.plays.act(view)
     }
@@ -67,8 +83,9 @@ fn main() {
     let config = SessionConfig { hands: number("hands", "50") as u32, threads: number("threads", "4") as usize, ..SessionConfig::new(seed, number("sessions", "200")) };
     play_sessions(&config, &[asks.clone()], &|_| vec![asks.clone(); 5], &|_| {}).expect("a table");
     let sums = *sums.lock().expect("no thread has died");
-    for (street, [n, far, square]) in ["before the flop", "flop", "turn", "river"].iter().zip(sums) {
+    for (street, [n, far, square, ours, his, rare, far_kinds, rare_kinds]) in ["before the flop", "flop", "turn", "river"].iter().zip(sums) {
         let mean = far / n;
-        println!("{street}: {:.1}% ± {:.1} of the chances on other moves, {n} decisions", 100.0 * mean, 100.0 * ((square / n - mean * mean) / n).sqrt());
+        println!("{street}: {:.1}% ± {:.1} of the chances on other moves, {n} decisions; the likeliest move has {:.1}% with ours and {:.1}% with his; {:.1}% of his play is what ours does less than once in 100. By kind: {:.1}% and {:.1}%",
+            100.0 * mean, 100.0 * ((square / n - mean * mean) / n).sqrt(), 100.0 * ours / n, 100.0 * his / n, 100.0 * rare / n, 100.0 * far_kinds / n, 100.0 * rare_kinds / n);
     }
 }

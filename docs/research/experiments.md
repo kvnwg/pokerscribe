@@ -13777,6 +13777,21 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **A dead end, and a wrong paper.** Leaving out the extra calls too keeps only 57 of 100 parts of the win. The paper had said 93: where a form folds instead of calling, the rest of the hand is gone, and the paper went on counting it (`council/worth_price/ALONE.md`).
 - The rented job that was to price these forms ($2.72, cap $4.50) isn't needed any more: free machines did it.
 
+## 30 December 2026: a gate that rises with every hand, at strong and at mixed tables of the lab ($0)
+
+`docs/research/runs/council/alone/STRONG_TABLES.md`, rows in `strong_rows.tar.xz` there. Lab file, `room`, 300 hands a session, bb/100 priced by 60 play-outs a changed move, each table kind read once by a rule written before. Forms: `lent` with a flat gate and with `rise=0.02`, `0.04`, `0.06`.
+
+| | Flat gate | 0.02 | 0.04 | 0.06 |
+| --- | ---: | ---: | ---: | ---: |
+| Five strong strangers (like the real ones), 240 sessions, over the plain file | -0.52 ± 0.31 | -0.09 ± 0.29 | -0.20 ± 0.10 | -0.17 ± 0.10 |
+| Two weak of five, 200 sessions, less today's | +1.55 ± 1.30 | +0.46 ± 1.25 | +0.16 ± 1.11 | +0.42 ± 1.13 |
+| Three weak of five, 200 sessions, less today's | +4.28 ± 1.93 | +1.24 ± 1.82 | -0.50 ± 1.72 | -0.27 ± 1.79 |
+| Three weak of five, less the flat gate | | -3.05 ± 1.21 | -4.79 ± 1.44 | -4.55 ± 1.42 |
+
+- **At strong tables every rise holds the exam's -0.75, the flat gate doesn't.** Its loss less today's (-0.60 ± 0.48) isn't shown in the lab; the real file shows it (-1.7 ± 0.6).
+- **At mixed tables a rise has a price,** shown with three weak ones, and steeper is worse. `rise=0.02`, taken for the exam, is level with today's bot there.
+- **On paper a straight rise is as good a line as any** (by the root of the hands, from a lower start, by hands played). No new word is proposed.
+
 ## 30 December 2026: trying to break the new trust rule ($0)
 
 **Page:** `docs/research/runs/council/alone/BREAK_IT.md`. The lab file, a cheat who reads the councils' notes, seeds 1,320,705 to 714.

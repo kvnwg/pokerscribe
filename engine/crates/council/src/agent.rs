@@ -469,7 +469,7 @@ impl Council {
         assert!(trial.keep == 0.0 || (trial.between.is_some() && !trial.pool), "keep= is a floor for the kinds' say in an average, with between=");
         assert!(trial.voice.is_none() || (!trial.agree && !trial.pool && self.options.kinds.contains(&Kind::People)), "voice= is the part of single people in an average");
         assert!(trial.shy.is_none() || trial.pull.is_none(), "shy= and pull= are two ways to correct a model");
-        let plain = trial.within == 1.0 && trial.between.is_none() && !trial.pool && trial.pull.is_none() && trial.diary == 0.0;
+        let plain = trial.within == 1.0 && trial.between.is_none() && !trial.pool && trial.diary == 0.0;
         assert!(trial.guests.is_none() || (plain && self.options.gate && self.options.notes && self.options.pays.is_some()), "guests= is for a council with notes, the gate and an account, and with the usual say of the kinds");
         let fitted = self.order.iter().map(|x| x.iter().take(trial.fitted).copied().collect()).collect();
         // The order stays that of the models as they were.
@@ -754,8 +754,17 @@ impl Council {
         let guests = self.guests_at(s, known)?;
         let are = self.trial.guests?.are;
         let others = Others::at(s, self.asked_of_all(fixed, s, known)).feeling(followed.moods).louder(self.louder());
-        let others = if matches!(are, Company::File | Company::Unsure) { others.with_guests(guests, None) } else { others };
+        let others = self.beside(others, Some(guests));
         self.open_to(&others, followed, known, self.trial.sure, |seat| are == Company::Unpaid || !guests[seat]).then_some((others, Some(guests)))
+    }
+
+    /// `others` with our file in the guests' seats, unless a trial takes them for weak models ([`Company`]). Every list of models needs it, also one that is made
+    /// anew for [`Trial::pull`] and its like.
+    fn beside<'a>(&self, others: Others<'a>, guests: Option<[bool; SEATS]>) -> Others<'a> {
+        match (guests, self.trial.guests) {
+            (Some(seats), Some(Guests { are: Company::File | Company::Unsure, .. })) => others.with_guests(seats, None),
+            _ => others,
+        }
     }
 
     /// Who is a guest at `s`, if by the notes the council may be open beside them: everybody still in who is no host, where at least one is.
@@ -781,7 +790,7 @@ impl Council {
     fn hosts(&self, players: usize, us: usize, known: &Known<'_>) -> [bool; SEATS] {
         let (Some(guests), Some(pays)) = (self.trial.guests, self.options.pays) else { return [false; SEATS] };
         let (many, prices) = (self.sharing(players, us, known), self.council_prices(pays, players, us, known));
-        let covers = |p: usize| known[p].is_some_and(|x| x.left(self.times(many[p])) >= prices[p] + (guests.pays + guests.from) * self.times(many[p]));
+        let covers = |p: usize| known[p].is_some_and(|x| self.left(x, many[p]) >= prices[p] + (guests.pays + guests.from) * self.times(many[p]));
         std::array::from_fn(|p| p < players && p != us && covers(p) && self.known_unlike_us(known[p], self.trial.sure))
     }
 
@@ -793,7 +802,7 @@ impl Council {
             return None;
         }
         let many = self.sharing(players, us, known);
-        let left = |p: usize| known[p].map_or(0.0, |x| x.left(self.times(many[p])));
+        let left = |p: usize| known[p].map_or(0.0, |x| self.left(x, many[p]));
         // Counted clockwise from us, so that no chair's number decides between two accounts as full.
         let payer = (1..players).map(|k| (us + k) % players).filter(|&p| hosts[p]).reduce(|a, b| if left(b) > left(a) { b } else { a })?;
         Some((payer, guests.pays * self.times(many[payer])))
@@ -837,7 +846,7 @@ impl Council {
         let weighing = braver.map_or(weighing, |x| x.weigh(weighing));
         let pooled;
         let (others, say) = if within != 1.0 || between.is_some() || pull.is_some() {
-            pooled = self.on_other_terms(fixed, s, known).feeling(followed.moods).louder(louder);
+            pooled = self.beside(self.on_other_terms(fixed, s, known).feeling(followed.moods).louder(louder), guests);
             (&pooled, if pool { &[0][..] } else { &self.say[..] })
         } else if pool {
             pooled = Others::at(s, vec![self.pooled(fixed, s, known)]).feeling(followed.moods);

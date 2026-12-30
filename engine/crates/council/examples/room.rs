@@ -3,7 +3,7 @@
 //! ```text
 //! room --file 'FILE?tables=DIR&map=1' --arms 'see=truth&hedge=0,salt=1&home=seat&agree=off&margin=0&hedge=0&gate=off'
 //!     --table formula|amateur|learned|loose|gut|folk|G|T|D|R --tables N --seed N [--first K] [--sessions N] [--hands 300]
-//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--sure SURE] [--log LOG [--worth 240]] [--books BOOKS]
+//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--sure SURE] [--track TRACK [--every 30]] [--log LOG [--worth 240]] [--books BOOKS]
 //! ```
 //!
 //! Like `lab.rs`: the same cards and dice for every arm, the plain file always plays too, and every other move than the
@@ -46,8 +46,15 @@
 //!
 //! `--sure` gets a row for each arm, session and tenth of a session: in how many hands it was open, and how often the notes were sure of the strong players and of the weak ones
 //! that they aren't one of us (`docs/research/runs/council/alone/STRONG_TABLES.md`). `--weak 0` seats five strong ones.
+//! `--track` gets a row for each player every 30 hands: how sure the notes were of him, and in how many hands so far he did more than fold, acted after the flop and showed his cards. `did` is what he
+//! does in the hand of the row, `r/cx` for a raise before the flop, a call and a check on it. `--every 1` writes every hand.
+//!
+//! `--file 'FILE?tables=DIR&map=1&patch=PATCH'`: the file with its mend for very big raises before the flop, as our best bot has it.
 //!
 //! At the end it prints how long a decision took, by arm and by street, as `lab` does.
+//!
+//! With `--weak` a row of `--moves` also says who was still in: weak and strong ones, strong ones who hadn't acted, how sure the notes were of the least sure
+//! one (`sure`), and the part of `bb` from play-outs in which no strong one was left when the flop came (`bb_alone`).
 //!
 //! `--out` gets a row for each session and arm, `--moves` one for each move that isn't the file's. `--diary` gets the same moves of every arm that has the
 //! word `diary=X`, with what the council believed when it chose, what it says asked anew on X times the deals, and what the price is made of.
@@ -84,6 +91,7 @@ use gut::Gut;
 use lbr::ActionProbs;
 use nlhe::{Action, Config, EvalRanker, State};
 use nlhe::Rng;
+use search::patch::{Patch, Patched};
 
 #[path = "players/books.rs"]
 mod books;
@@ -101,14 +109,27 @@ mod loose;
 impl File for toy::Toy {}
 impl File for loose::Loose {}
 
-/// A strategy file, or one of the two small ones by formula that the tests use: `toy`, and `loose`, a second file beside it.
+/// A strategy file, or one of the two small ones by formula that the tests use: `toy`, and `loose`, a second file beside it. With `patch=PATCH` among its options the
+/// file with that mend, as our best bot plays it (`search::agents`).
 fn open(name: &str) -> Arc<dyn File> {
     match name {
         "toy" => return Arc::new(toy::Toy),
         "loose" => return Arc::new(loose::Loose),
         _ => {}
     }
-    Named::parse(name).and_then(|named| named.open_file()).unwrap_or_else(|e| panic!("{name}: {e}"))
+    let (path, options) = name.split_once('?').unwrap_or((name, ""));
+    let (patch, others): (Vec<&str>, Vec<&str>) = options.split('&').partition(|x| x.starts_with("patch="));
+    let rest = format!("{path}?{}", others.join("&"));
+    let opened = || -> Result<Arc<dyn File>, String> {
+        let named = Named::parse(&rest)?;
+        let file = named.open_file()?;
+        let Some(patch) = patch.first() else { return Ok(file) };
+        let patch = Patch::open(&patch["patch=".len()..])?;
+        let spec = blueprint::TableBlueprint::spec_of(named.file).map_err(|e| e.to_string())?;
+        patch.fits(&spec.ok_or("a mend is for a table strategy file")?.menus()?)?;
+        Ok(Arc::new(Patched::<dyn File> { file, patch }))
+    };
+    opened().unwrap_or_else(|e| panic!("{name}: {e}"))
 }
 
 /// The hands of a session where its three parts begin: before 30 hands, 100, and the rest.
@@ -588,12 +609,16 @@ struct Priced<const N: usize> {
     chips: [i64; N],
     /// Play-outs in which the pot was ours just as it is.
     at_once: [u64; N],
+    /// By play-out: the seats, as bits, that were still in when the flop came after the first of the moves (at the end, if it never came), and the chips
+    /// that it brought more than the last one.
+    stayed: Vec<(u8, i64)>,
 }
 
 /// By `files` each: who plays on for us after the first of the moves, after the second and so on. No move: that file makes this one too, by its own dice.
 fn price<const N: usize>(s: &State, moves: [Option<Action>; N], seeds: u64, n: u64, files: [&Council; N], others: &mut Rest<'_>, ids: &[u32]) -> Priced<N> {
     let us = s.current_player().expect("our turn");
-    let mut all = Priced { chips: [0; N], at_once: [0; N] };
+    let mut all = Priced { chips: [0; N], at_once: [0; N], stayed: vec![] };
+    let still_in = |s: &State| (0..s.num_players()).filter(|&p| !s.is_folded(p)).fold(0u8, |seats, p| seats | 1 << p);
     let pot = diary::at_once(s, us) as i64;
     let mut probs = ActionProbs::new();
     for k in 0..n {
@@ -603,6 +628,7 @@ fn price<const N: usize>(s: &State, moves: [Option<Action>; N], seeds: u64, n: u
         let mut used = deal.hole.iter().fold(mask(s.board()), |m, h| m | mask(h));
         deal.board[s.board().len()..].iter_mut().for_each(|c| *c = dice.card(&mut used));
         let dealt = s.with_deal(deal).expect("different cards");
+        let (mut stayed, mut brought) = (None, [0; N]);
         for (which, action) in moves.into_iter().enumerate() {
             let mut at = dealt.clone();
             let mut moods = if let Rest::Moody(all) = others { copies(all) } else { vec![] };
@@ -610,6 +636,9 @@ fn price<const N: usize>(s: &State, moves: [Option<Action>; N], seeds: u64, n: u
                 at.apply(action).expect("a legal move");
             }
             while let Some(p) = at.current_player() {
+                if which == 0 && at.street().index() > 0 {
+                    stayed.get_or_insert_with(|| still_in(&at));
+                }
                 let view = View::new(&at, p, mix(seed, 7 + p as u64));
                 let action = match others {
                     _ if p == us => files[which].home(&view, &at, &mut probs),
@@ -619,9 +648,14 @@ fn price<const N: usize>(s: &State, moves: [Option<Action>; N], seeds: u64, n: u
                 at.apply(action).expect("a legal move");
             }
             let chips = at.payouts(&EvalRanker).expect("the hand is over")[us] as i64;
+            if which == 0 {
+                stayed.get_or_insert_with(|| still_in(&at));
+            }
+            brought[which] = chips;
             all.chips[which] += chips;
             all.at_once[which] += (chips == pot) as u64;
         }
+        all.stayed.push((stayed.expect("a hand was played"), brought[0] - brought[N - 1]));
     }
     all
 }
@@ -696,8 +730,10 @@ fn main() {
         })
         .collect();
     // By arm, session and tenth of it, for `--sure`: hands, open ones, big blinds of the priced moves, accounts charged, and of the strong and of the weak players' seats how many
-    // there were and in how many the notes were sure by 95, 99, 99.9 and 99.99% that he isn't one of us.
-    let sures: Mutex<HashMap<(usize, u64, u64), [f64; 14]>> = Mutex::default();
+    // there were and in how many the notes were sure by 95, 99, 99.9 and 99.99% that he isn't one of us; last the log odds of the strong and of the weak ones, added up.
+    let sures: Mutex<HashMap<(usize, u64, u64), [f64; 16]>> = Mutex::default();
+    // For `--track`: by arm, session and player, the hands in which he did more than fold, those in which he acted after the flop and those he showed.
+    let track: Mutex<(HashMap<(usize, u64, u32), [u32; 3]>, Vec<String>)> = Mutex::default();
     let config = SessionConfig {
         first: number("first", "0"),
         hands: number("hands", "300") as u32,
@@ -705,6 +741,7 @@ fn main() {
         ..SessionConfig::new(seed, number("sessions", "8"))
     };
     let pricing = number("price", "60");
+    let every = number("every", "30").max(1);
     let counts: Mutex<HashMap<(u64, usize), Count>> = Mutex::default();
     let changes: Mutex<Vec<String>> = Mutex::default();
     let written: Mutex<Vec<String>> = Mutex::default();
@@ -825,7 +862,10 @@ fn main() {
                             let least = still.clone().map(|p| played.sure[p]).fold(f32::INFINITY, f32::min);
                             let (weak, strong): (Vec<usize>, Vec<usize>) = still.partition(|&p| weak[x.ids[p] as usize - 1]);
                             let behind = strong.iter().filter(|&&p| at.history().iter().all(|m| m.seat as usize != p)).count();
-                            line += &format!(",{},{},{behind},{least:.2}", weak.len(), strong.len());
+                            // The part of `bb` that came where no strong one was still in at the flop.
+                            let seats = strong.iter().fold(0u8, |seats, p| seats | 1 << p);
+                            let alone: i64 = priced.stayed.iter().filter(|x| x.0 & seats == 0).map(|x| x.1).sum();
+                            line += &format!(",{},{},{behind},{least:.2},{:.4}", weak.len(), strong.len(), alone as f64 / pricing as f64 / bb);
                         }
                         if diaries[x.arm] {
                             let told = told.next().expect("the council wrote this move down");
@@ -870,15 +910,40 @@ fn main() {
         }
         if x.arm > 0 && args.contains_key("sure") {
             let weak = tables.weak(x.session);
-            let mut row = [1.0, count.open as f64, count.priced[part] / bb, count.charged[0] as f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+            let mut row = [1.0, count.open as f64, count.priced[part] / bb, count.charged[0] as f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
             for p in (0..6).filter(|&p| p != us) {
                 let from = if weak[x.ids[p] as usize - 1] { 9 } else { 4 };
                 row[from] += 1.0;
+                row[14 + (from == 9) as usize] += played.sure[p] as f64;
                 LINES.iter().enumerate().for_each(|(k, line)| row[from + 1 + k] += (played.sure[p] as f64 >= (line / (1.0 - line)).ln()) as u8 as f64);
             }
             let mut sures = sures.lock().expect("no thread has died");
             let all = sures.entry((x.arm, x.session, x.number as u64 * 10 / config.hands as u64)).or_default();
             all.iter_mut().zip(row).for_each(|(a, b)| *a += b);
+        }
+        if x.arm > 0 && args.contains_key("track") {
+            let weak = tables.weak(x.session);
+            let mut track = track.lock().expect("no thread has died");
+            let (told, lines) = &mut *track;
+            for p in (0..6).filter(|&p| p != us) {
+                let id = x.ids[p];
+                let so_far = told.entry((x.arm, x.session, id)).or_insert([0; 3]);
+                if x.number as u64 % every == 0 || x.number as u64 + 1 == config.hands as u64 {
+                    let [in_it, after, shown] = *so_far;
+                    // What he does in this hand, street by street: f, x, c, r. The notes above are those from before it.
+                    let mut did = String::new();
+                    for (k, m) in x.hand.state.history().iter().enumerate().filter(|x| x.1.seat as usize == p) {
+                        let before = x.hand.state.history()[..k].iter().rev().find(|m| m.seat as usize == p).map_or(0, |m| m.street.index());
+                        (before..m.street.index()).for_each(|_| did.push('/'));
+                        did.push(['f', 'x', 'c', 'r'][Did::of(m.action) as usize]);
+                    }
+                    lines.push(format!("{},{},{id},{},{:03},{:.3},{in_it},{after},{shown},{did}", x.arm, x.session, weak[id as usize - 1] as u8, x.number, played.sure[p]));
+                }
+                let mine = || x.hand.state.history().iter().filter(|m| m.seat as usize == p);
+                let after = mine().any(|m| m.street.index() > 0);
+                *so_far = [so_far[0] + mine().any(|m| m.action != Action::Fold) as u32, so_far[1] + after as u32,
+                    so_far[2] + (!x.hand.state.is_folded(p) && x.hand.state.active_mask().count_ones() > 1) as u32];
+            }
         }
         let mut counts = counts.lock().expect("no thread has died");
         let all = counts.entry((x.session, x.arm)).or_default();
@@ -923,11 +988,17 @@ fn main() {
         }
         std::fs::write(path, &text).expect("the rows are written");
     }
+    if let Some(path) = args.get("track") {
+        let mut lines = track.into_inner().expect("no thread has died").1;
+        lines.sort();
+        let head: String = all.iter().enumerate().map(|(arm, name)| format!("# {arm} {name}\n")).collect();
+        std::fs::write(path, head + "arm,session,player,weak,hand,sure,in_it,after_flop,shown,did\n" + &lines.join("\n") + "\n").expect("the rows are written");
+    }
     if let Some(path) = args.get("sure") {
         let mut lines: Vec<_> = sures.into_inner().expect("no thread has died").into_iter().collect();
         lines.sort_by_key(|x| x.0);
         let mut text: String = all.iter().enumerate().map(|(arm, name)| format!("# {arm} {name}\n")).collect();
-        text += "arm,session,tenth,hands,open,bb,charged,strong,strong_95,strong_99,strong_999,strong_9999,weak,weak_95,weak_99,weak_999,weak_9999\n";
+        text += "arm,session,tenth,hands,open,bb,charged,strong,strong_95,strong_99,strong_999,strong_9999,weak,weak_95,weak_99,weak_999,weak_9999,strong_odds,weak_odds\n";
         for ((arm, session, tenth), x) in lines {
             let x: Vec<String> = x.iter().enumerate().map(|(k, v)| if k == 2 { format!("{v:.3}") } else { format!("{v}") }).collect();
             text += &format!("{arm},{session},{tenth},{}\n", x.join(","));
@@ -941,7 +1012,7 @@ fn main() {
         let Some(path) = args.get(path) else { continue };
         let mut out = std::io::BufWriter::new(std::fs::File::create(path).expect("the moves are written"));
         all.iter().enumerate().for_each(|(arm, name)| writeln!(out, "# {arm} {name}").expect("written"));
-        writeln!(out, "arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb{}{more}", if beside.is_some() { ",weak,strong,behind,sure" } else { "" }).expect("written");
+        writeln!(out, "arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb{}{more}", if beside.is_some() { ",weak,strong,behind,sure,bb_alone" } else { "" }).expect("written");
         let mut lines = lines.into_inner().expect("no thread has died");
         lines.sort();
         lines.iter().for_each(|x| writeln!(out, "{x}").expect("written"));
