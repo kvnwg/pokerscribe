@@ -1106,11 +1106,11 @@
    "name": "other-stack-depths",
    "worth": "big",
    "what": "Our bot when the stacks are not 100 blinds: 25 to 300, and a different one at every seat",
-   "figure": "the free book for 50 blinds: GO on all four rows (15:08 UTC on 30 December). With the thinking on +1.53 ± 0.56 ahead of our real file among strangers there and +1.79 ± 0.68 at the weak tables (`formula` -1.36 ± 1.10), both attackers take far less. A paid file would add 0.60 ± 0.61 at most with the thinking on and isn't asked for (20:12 UTC). Next: an exam of the whole bot at 50 blinds. What the paid book ($1.72) adds: about 19:45 UTC",
+   "figure": "the free book for 50 blinds: GO on all four rows (15:08 UTC on 30 December). With the thinking on +1.53 ± 0.56 ahead of our real file among strangers there and +1.79 ± 0.68 at the weak tables (`formula` -1.36 ± 1.10), both attackers take far less. A paid file would add 0.60 ± 0.61 at most with the thinking on and isn't asked for (20:12 UTC). The exam of the whole bot at 50 blinds is written and tried (`stack_sizes/exam_50/PLAN.md`, about 8 hours on 16 free machines); it is played after tonight's two exams, with the bot that is our best then. What the paid book ($1.72) adds: about 19:45 UTC",
    "where": "docs/research/runs/stack_sizes/training/free_check/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/next-tree-1: the exam's plan at 50 blinds; claude/bold-rented-1 trains one more free book"
+   "who": "claude/next-tree-1: a shelf that bears `hands=`; the exam's machines are busy until about 09:00 UTC on 31 December"
   },
   {
    "name": "training-luck",
@@ -1340,7 +1340,7 @@
    "name": "free-books",
    "worth": "middle",
    "what": "Books for two players with 50 blinds and for six with 25, trained on a free machine",
-   "figure": "with two players the wrong depth costs 9.3 ± 0.5 bb/100 at 50 blinds (small files, no thinking)",
+   "figure": "both books are whole (two players with 50 blinds, 40 million rounds; six with 25, 160 million rounds, 30 December, 20:31 UTC). Their check needs two books that lie on other machines, and letting books travel in locked form is the owner's word: asked, open",
    "where": "docs/research/runs/stack_sizes/SHELF_PLAN.md",
    "state": "running",
    "waits_for": [],

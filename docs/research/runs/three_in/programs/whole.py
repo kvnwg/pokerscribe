@@ -3,8 +3,9 @@
     python3 whole.py files                      checks five, its mend, second, small and big-tree, and makes the card tables that are missing
     python3 whole.py play TABLE FIRST COUNT     FIRST and COUNT: session numbers, 300 hands each; the rows go to the screen
     python3 whole.py share 3/10                 what the third of ten machines plays, a line TABLE FIRST COUNT each
+                                                with TABLES=second,amateur: all pieces of these tables, whatever its number, and `files` checks only what they need
     python3 whole.py read FILE...               the reading, once, when all rows are there
-LAB=folder: base.bps, other.bps and practice seeds in place of the real files. MANY=1000/2000. BIN: the folder of forks.
+LAB=folder: base.bps, other.bps, mend.patch if it is there, and practice seeds in place of the real files. MANY=1000/2000. BIN: the folder of forks.
 """
 import importlib.util
 import json
@@ -23,9 +24,14 @@ with open(os.path.join(EXAM, "braver", "settings.json"), encoding="utf-8") as f:
     CFG = json.load(f)
 LAB, MANY = os.environ.get("LAB"), os.environ.get("MANY", "1000/2000")
 STRONG, WEAK = ("second", "small", "big-tree"), ("formula", "amateur", "learned")
-SESSIONS = {"second": 200, "small": 200, "big-tree": 200, "formula": 100, "amateur": 200, "learned": 100}
+SESSIONS = {"second": 100, "small": 100, "big-tree": 100, "formula": 250, "amateur": 250, "learned": 250}
 PIECE = 10              # sessions a piece
+if LAB:
+    SESSIONS = dict.fromkeys(SESSIONS, int(os.environ.get("LAB_SESSIONS", 1)))
 SEEDS = {t: 1321157 + i for i, t in enumerate(STRONG + WEAK)}
+TABLES = tuple(filter(None, os.environ.get("TABLES", "").split(",")))
+if set(TABLES) - set(SESSIONS) or len(set(TABLES)) < len(TABLES):
+    sys.exit(f"TABLES={os.environ['TABLES']}: each once, of {', '.join(SESSIONS)}")
 PLAYERS = 1316700       # who sits at the weak tables, as in the exams
 
 
@@ -38,7 +44,8 @@ def file(name):
 def bots():
     """Today's best (../../exam/braver/FROZEN_BRAVER.md) and the same with `many=`."""
     ours, thinking = file("five"), CFG["searchers"]["D"]["search"]
-    mend = None if LAB else "{}?from={:g}".format(K.place_of(CFG, "patch")[0], CFG["patch from"])
+    mend = os.path.join(LAB, "mend.patch") if LAB else K.place_of(CFG, "patch")[0]
+    mend = f"{mend}?from={CFG['patch from']:g}" if not LAB or os.path.exists(mend) else None
     council = f"council:{ours}" + (f"&patch={mend}" if mend else "") + f"&{CFG['council']}&{CFG['words B']}"
     under = f"patched:blueprint:{ours}|{mend}" if mend else f"blueprint:{ours}"
     return [f"both:{council}|over:{thinking}{more}@{under}" for more in ("", f"&many={MANY}")]
@@ -48,7 +55,7 @@ def command(table, first, count):
     today, new = bots()
     strong = table in STRONG
     return [str(x) for x in [os.path.join(os.environ["BIN"], "forks"), "--plain", "blueprint:" + file("five"), "--arms", f"more:{new} than {today}", "--table", f"strong:blueprint:{file(table)}" if strong else table,
-                             "--players", PLAYERS, "--seed", 1321180 if LAB else SEEDS[table], "--hands", CFG["session"], "--first", first, "--count", count,
+                             "--players", PLAYERS, "--seed", 1321180 if LAB else SEEDS[table], "--hands", os.environ.get("LAB_HANDS", CFG["session"]) if LAB else CFG["session"], "--first", first, "--count", count,
                              "--pairs", CFG["pairs"]["elsewhere" if strong else "weak"], "--ways", "own,all" if strong else "own", "--whole-from", CFG["whole_from"].get(table, CFG["whole_from"]["elsewhere"]),
                              "--each", "no", "--rivers", "whole", "--threads", os.environ.get("T", 4)]]
 
@@ -61,7 +68,7 @@ def pieces():
 
 def mean(x):
     m = sum(x) / len(x)
-    return m, math.sqrt(sum((v - m) ** 2 for v in x) / (len(x) - 1) / len(x))
+    return m, math.sqrt(sum((v - m) ** 2 for v in x) / (len(x) - 1) / len(x)) if len(x) > 1 else float("nan")
 
 
 def read(files):
@@ -92,14 +99,14 @@ if __name__ == "__main__":
     what, rest = sys.argv[1], sys.argv[2:]
     if what == "files":
         os.makedirs(K.work(), exist_ok=True)
-        for name in ("five", "patch", *STRONG):
+        for name in ("five", "patch", *(t for t in STRONG if t in (TABLES or STRONG))):
             K.ready(CFG, name, os.environ["BIN"])
     elif what == "play":
         c = command(*rest)
         os.execv(c[0], c)
     elif what == "share":
         i, n = map(int, rest[0].split("/"))
-        for p in pieces()[i - 1::n]:
+        for p in [p for p in pieces() if p[0] in TABLES] if TABLES else pieces()[i - 1::n]:
             print(*p)
     elif what == "read":
         read(rest)

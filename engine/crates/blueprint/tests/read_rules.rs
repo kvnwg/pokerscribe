@@ -23,7 +23,7 @@ use abstract_game::{
     pot_fraction, pseudo_harmonic, table_root_with_ante, Bucketer, Menus, Size, TableGame,
     TableMenus, TableNext,
 };
-use blueprint::{commits, ReadRules, StrategyFile, TableBlueprint};
+use blueprint::{commits, ReadRules, StrategyFile, TableBlueprint, SAME_SIZE};
 use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver};
 use common::{deal, real_table, table_play, table_trained, Category};
 use lbr::{ActionProbs, PublicState, Strategy};
@@ -44,6 +44,8 @@ fn rules_are_named_and_split_from_a_file_name() {
             small_folds: false,
             tiny_folds: false,
             tiny_first_folds: false,
+            small_folds_many: false,
+            big_between: false,
         }
     );
     let near = ReadRules {
@@ -1049,7 +1051,7 @@ fn the_small_bet_rules_keep_the_hand_on_the_tree_and_change_only_what_they_say()
 
 #[test]
 fn the_small_bet_rules_have_names() {
-    for words in ["tiny-check", "tiny-folds", "small-folds", "tiny-bets", "small-bets", "tiny-first-folds", "tiny-first", "small-folds+tiny-folds", "small-bets+tiny-folds", "never-all-in+near-all-in+tiny-bets"] {
+    for words in ["tiny-check", "tiny-folds", "small-folds", "tiny-bets", "small-bets", "tiny-first-folds", "tiny-first", "small-folds+tiny-folds", "small-bets+tiny-folds", "never-all-in+near-all-in+tiny-bets", "tiny-first+small-folds-many", "never-all-in+near-all-in+tiny-first+small-folds-many+big-between"] {
         assert_eq!(ReadRules::parse(words).unwrap().name(), words);
     }
     assert_eq!(ReadRules::parse("tiny-check+tiny-folds").unwrap().name(), "tiny-bets");
@@ -1099,4 +1101,221 @@ fn the_folds_are_cut_to_what_the_price_of_the_bet_deserves() {
         }
     }
     assert!(bets > 50 && raises > 50, "{bets} {raises}");
+}
+
+/// A random hand for the two tests below: large pots, so that the least bet is tiny, small bets, and bets over the menu.
+fn any_size(real: &State, rng: &mut Rng) -> Action {
+    let legal = real.legal_actions();
+    let passive = if legal.check { Action::Check } else { Action::Call };
+    match (legal.raise, rng.below(12)) {
+        (Some(r), 0..=4) if real.street() == nlhe::Street::Preflop && real.max_bet() == 100 => Action::RaiseTo(r.min_to + rng.below(400) as u32),
+        (Some(r), 0..=4) if real.street() != nlhe::Street::Preflop => {
+            let share = [0.1, 0.3, 0.5, 1.3, 1.8, 2.6][rng.below(6)];
+            let pot = real.pot() + real.max_bet() - real.bets()[real.current_player().unwrap()];
+            Action::RaiseTo((real.max_bet() + (share * pot as f64) as u32).clamp(r.min_to, r.max_to))
+        }
+        (_, 5) if legal.fold => Action::Fold,
+        _ => passive,
+    }
+}
+
+/// `small_folds_many`: on a street that three began, also when one of them has folded since, the answers are those of `small_folds`, and everywhere else
+/// those of the name without it; the hand is read as without it, and a question about many hands gets play's answers.
+#[test]
+fn small_folds_many_folds_less_only_on_a_street_that_three_began() {
+    let n = 3;
+    let solver = table_trained(n, 40, if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let with = |words: &str| table_play(&solver).with_read_rules(ReadRules::parse(words).unwrap());
+    let (first, all, many) = (with("tiny-first"), with("small-bets"), with("tiny-first+small-folds-many"));
+    let mut rng = Rng::new(53);
+    let (mut three, mut one_left_since, mut two) = (0, 0, 0);
+    for hand in 0..6_000 {
+        let cards = deal(&mut rng, 2 * n + 5);
+        let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+        let mut real = real_table(4_000, hand % n, &hole, cards[2 * n..].try_into().unwrap());
+        let mut began = n;
+        let mut street = real.street();
+        while !real.is_terminal() {
+            let left = (0..n).filter(|&s| !real.is_folded(s)).count();
+            if real.street() != street {
+                (began, street) = (left, real.street());
+            }
+            let public = PublicState::new(&real);
+            assert_eq!(many.reading(&public), first.reading(&public));
+            let hole = real.hole_cards(real.current_player().unwrap());
+            let other = if began > 2 { &all } else { &first };
+            assert_eq!(probs_of(&many, &real, hole).as_slice(), probs_of(other, &real, hole).as_slice());
+            let folds = |bp: &TableBlueprint<Category>| probs_of(bp, &real, hole).prob(Action::Fold);
+            if folds(&all) != folds(&first) {
+                match (began, left) {
+                    (2, _) => two += 1,
+                    (_, 2) => one_left_since += 1,
+                    _ => three += 1,
+                }
+            }
+            for action in [Action::Fold, Action::Call] {
+                let (mut a, mut b) = ([0.0], [0.0]);
+                many.action_prob_for_range(&public, action, &[hole], &mut a);
+                other.action_prob_for_range(&public, action, &[hole], &mut b);
+                assert_eq!(a, b);
+            }
+            let action = any_size(&real, &mut rng);
+            real.apply(action).unwrap();
+        }
+    }
+    assert!([three, one_left_since, two].iter().all(|&k| k > 100), "{three} {one_left_since} {two}");
+}
+
+/// `big_between`: a bet or raise over the menu's largest that isn't all in is answered between what the file says to that largest one and what it says
+/// where the same player has gone all in, with the mapping's shares, also by the second one behind it. For a first bet these shares ask for just the folds
+/// that its price deserves. Nothing else changes: not the reading, not any other answer, nothing before the flop, and nothing without `never_all_in`.
+#[test]
+fn big_between_answers_a_bet_over_the_menu_between_the_largest_and_all_in() {
+    use Size::*;
+    // The small tree of the other tests, and one with a raise after the flop that isn't all in.
+    let raises = Menus { streets: [vec![vec![Times(3.0), AllIn], vec![AllIn]], vec![vec![Pot(0.5), AllIn], vec![Pot(0.5), AllIn], vec![AllIn]], vec![vec![Pot(0.5), AllIn], vec![AllIn]], vec![vec![AllIn]]], limp: true };
+    for (n, menus) in [(2, common::table_menus()), (3, common::table_menus()), (3, TableMenus::from_menus(&raises))] {
+        let game = || TableGame::new(n, 40, &menus, Category, 1 << 24).unwrap();
+        let mut solver = Mccfr::new(game(), MccfrConfig::new(Sampling::External, 5));
+        solver.run(if cfg!(debug_assertions) { 300 } else { 3_000 });
+        let with = |words: &str| TableBlueprint::new(game(), StrategyFile::from_table_solver(&solver, None, None, 0.0).file).unwrap().with_read_rules(ReadRules::parse(words).unwrap());
+        let (off, on) = (with("never-all-in+near-all-in"), with("never-all-in+near-all-in+big-between"));
+        let (drawn, drawn_too) = (with("near-all-in"), with("near-all-in+big-between"));
+        let mut rng = Rng::new(59 + n as u64);
+        let (mut bets, mut raises, mut behind, mut same, mut moved) = (0, 0, 0, 0, 0);
+        let raise = |bp: &TableBlueprint<Category>| (0..bp.game().tree().len() as u32).any(|at| bp.game().tree().node(at).street != nlhe::Street::Preflop && bp.game().tree().actions(at).any(|a| a == Action::Call) && raises_at(bp, at).len() > 1);
+        let may_raise = raise(&off);
+        for hand in 0..6_000 {
+            let cards = deal(&mut rng, 2 * n + 5);
+            let hole: Vec<[Card; 2]> = (0..n).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+            let mut real = real_table(4_000, hand % n, &hole, cards[2 * n..].try_into().unwrap());
+            // The same hand with the last bet over the menu played as all in, and the share of its answer.
+            let mut beside: Option<(State, f64)> = None;
+            while !real.is_terminal() {
+                let public = PublicState::new(&real);
+                assert_eq!(on.reading(&public), off.reading(&public));
+                assert_eq!(on.decision_points_mapped(&public), off.decision_points_mapped(&public));
+                let seat = real.current_player().unwrap();
+                let hole = real.hole_cards(seat);
+                assert_eq!(probs_of(&drawn, &real, hole).as_slice(), probs_of(&drawn_too, &real, hole).as_slice());
+                let (a, b) = (probs_of(&off, &real, hole), probs_of(&on, &real, hole));
+                // Where the hand has left the tree there is no answer to mix.
+                let there = beside.as_ref().filter(|_| off.decision_point(&public).is_some());
+                match there {
+                    None => assert_eq!(a.as_slice(), b.as_slice(), "{:?}", public.history()),
+                    Some((all_in, share)) => {
+                        assert_eq!(all_in.current_player(), Some(seat));
+                        let c = probs_of(&off, all_in, hole);
+                        assert!((c.prob(Action::Fold) + c.prob(Action::Call) - 1.0).abs() < 1e-9);
+                        for &(action, p) in a.as_slice().iter().chain(c.as_slice()) {
+                            let expected = if a.as_slice().iter().any(|x| x.0 == action) { a.prob(action) } else { 0.0 } * (1.0 - share) + share * c.prob(action);
+                            assert!((b.prob(action) - expected).abs() < 1e-9, "{action:?} {p}: {} not {expected}", b.prob(action));
+                        }
+                        moved += ((a.prob(Action::Fold) - b.prob(Action::Fold)).abs() > 0.01) as usize;
+                    }
+                }
+                // A question about many hands, in one go and hand by hand, gets play's answers.
+                let rest: Vec<Card> = (0..52).filter(|c| !real.board().contains(c)).collect();
+                let hands: Vec<[Card; 2]> = (0..rest.len() - 1).map(|i| [rest[i], rest[i + 1]]).collect();
+                for &(action, _) in b.as_slice().iter().take(4) {
+                    let (mut all, mut mapped) = (vec![0.0; hands.len()], vec![0.0; hands.len()]);
+                    on.action_prob_for_range(&public, action, &hands, &mut all);
+                    on.mapped_action_prob_for_range(&public, action, &hands, &mut mapped);
+                    for (i, &h) in hands.iter().enumerate() {
+                        let mut one = [0.0];
+                        on.action_prob_for_range(&public, action, &[h], &mut one);
+                        let play = probs_of(&on, &real, h).prob(action);
+                        assert!((all[i] - play).abs() < 1e-3 && (one[0] - all[i]).abs() < 1e-12 && (mapped[i] - all[i]).abs() < 1e-9, "{action:?}: {} {} {} {play}", all[i], one[0], mapped[i]);
+                    }
+                }
+                let action = any_size(&real, &mut rng);
+                let mut over = None;
+                if let (Action::RaiseTo(to), (Some(at), abs, _), false) = (action, off.walk(&public), real.street() == nlhe::Street::Preflop) {
+                    let legal = real.legal_actions().raise.unwrap();
+                    let menu = raises_at(&off, at);
+                    let all_in = abs.legal_actions().raise.map(|r| Action::RaiseTo(r.max_to));
+                    if let ([.., Action::RaiseTo(y), top], true) = (&menu[..], to < legal.max_to && !commits(&real, to)) {
+                        let (x, y, Action::RaiseTo(top_to)) = (pot_fraction(&real, to), pot_fraction(&abs, *y), *top) else { unreachable!() };
+                        let top_share = pot_fraction(&abs, top_to);
+                        if all_in == Some(*top) && x > y * (1.0 + SAME_SIZE) {
+                            let share = if x >= top_share { 1.0 } else { 1.0 - pseudo_harmonic(y, top_share, x) };
+                            if real.max_bet() == 0 && share < 1.0 {
+                                let folds = |x: f64| x / (1.0 + x);
+                                assert!(((1.0 - share) * folds(y) + share * folds(top_share) - folds(x)).abs() < 1e-12);
+                            }
+                            let mut all = real.clone();
+                            all.apply(Action::RaiseTo(legal.max_to)).unwrap();
+                            over = Some((all, share));
+                            if real.max_bet() == 0 { bets += 1 } else { raises += 1 }
+                        }
+                    }
+                }
+                beside = match (action, beside.take()) {
+                    (Action::RaiseTo(_), _) => over,
+                    (_, Some((mut all, share))) => {
+                        all.apply(action).unwrap();
+                        (!all.is_terminal() && all.street() == real.street()).then(|| {
+                            behind += 1;
+                            (all, share)
+                        })
+                    }
+                    _ => None,
+                };
+                same += beside.is_none() as usize;
+                real.apply(action).unwrap();
+                if real.is_terminal() || beside.as_ref().is_some_and(|(all, _)| all.street() != real.street()) {
+                    beside = None;
+                }
+            }
+        }
+        assert!(bets > 200 && same > 1_000 && moved > 100, "{n}: {bets} {raises} {behind} {same} {moved}");
+        assert_eq!(raises > 100, may_raise, "{raises}");
+        assert!(n == 2 || behind > 50, "{n}: {bets} {raises} {behind} {same} {moved}");
+        eprintln!("{n} players: over the menu {bets} bets and {raises} raises, {behind} times one behind it, {moved} folds changed");
+    }
+}
+
+/// Against somebody who bets the menu's sizes after the flop, in chips and from other pots than the tree's, because it raises otherwise before the flop,
+/// neither of the two new words changes anything, to the last bit.
+#[test]
+fn the_new_words_say_nothing_to_the_menus_own_bets() {
+    use Size::*;
+    let menus = |open| {
+        let after = |size| vec![vec![Pot(size), AllIn], vec![Pot(1.0), AllIn], vec![AllIn]];
+        TableMenus::from_menus(&Menus { streets: [vec![vec![Times(open), AllIn], vec![AllIn]], after(0.5), vec![vec![Pot(0.66), AllIn], vec![AllIn]], vec![vec![AllIn]]], limp: true })
+    };
+    let trained = |open| {
+        let game = move || TableGame::new(3, 40, &menus(open), Category, 1 << 24).unwrap();
+        let mut solver = Mccfr::new(game(), MccfrConfig::new(Sampling::External, 5));
+        solver.run(if cfg!(debug_assertions) { 300 } else { 2_000 });
+        move |words: &str| TableBlueprint::new(game(), StrategyFile::from_table_solver(&solver, None, None, 0.0).file).unwrap().with_read_rules(ReadRules::parse(words).unwrap())
+    };
+    let (ours, other) = (trained(2.5), trained(3.3));
+    let (off, on) = (ours("never-all-in+near-all-in+tiny-first"), ours("never-all-in+near-all-in+tiny-first+small-folds-many+big-between"));
+    let stranger = other("never-all-in+near-all-in");
+    let mut rng = Rng::new(67);
+    let (mut bets, mut off_by_chips) = (0, 0);
+    for hand in 0..20_000 {
+        let cards = deal(&mut rng, 11);
+        let hole: Vec<[Card; 2]> = (0..3).map(|k| [cards[2 * k], cards[2 * k + 1]]).collect();
+        let mut real = real_table(4_000, hand % 3, &hole, cards[6..].try_into().unwrap());
+        while !real.is_terminal() {
+            let public = PublicState::new(&real);
+            let hole = real.hole_cards(real.current_player().unwrap());
+            assert_eq!(probs_of(&on, &real, hole).as_slice(), probs_of(&off, &real, hole).as_slice(), "{:?}", public.history());
+            let Some(menu) = stranger.menu_actions(&public) else { break };
+            let action = menu[rng.below(menu.len())];
+            // Folds end most hands early.
+            let action = if action == Action::Fold && rng.below(3) > 0 { Action::Call } else { action };
+            if let (Action::RaiseTo(to), (Some(at), abs, _), true) = (action, off.walk(&public), real.street() != nlhe::Street::Preflop) {
+                if let [Action::RaiseTo(y), Action::RaiseTo(_)] = raises_at(&off, at)[..] {
+                    bets += 1;
+                    let (x, y) = (pot_fraction(&real, to), pot_fraction(&abs, y));
+                    off_by_chips += (x != y && (x / y - 1.0).abs() < SAME_SIZE) as usize;
+                }
+            }
+            real.apply(action).unwrap();
+        }
+    }
+    assert!(bets > 1_000 && off_by_chips > 300, "{bets} {off_by_chips}");
 }
