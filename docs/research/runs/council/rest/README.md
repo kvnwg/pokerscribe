@@ -1,6 +1,6 @@
 # Where the rest lies: what stands between our council and somebody who knows the weak players' ways ($0, lab file)
 
-**Status, 30 December 2026, 04:55 UTC: the first word, from 32 sessions a table.** The plan below stood here before the first counted hand. The answer comes by 09:00 UTC. Nothing here adopts anything.
+**Status, 30 December 2026, 04:50 UTC: the first word, from 32 sessions a table.** The plan below stood here before the first counted hand. The answer comes by 09:00 UTC. Nothing here adopts anything.
 
 **First word: the rest lies in what our kinds of model can't say at all.** That step is worth +141.9 ± 12.2 bb/100 of the way from A (+40) to the truth (+246). Our caution is second with +50.7 ± 7.4, 91 ± 14 behind.
 
@@ -74,3 +74,11 @@ The same cards and players in every rung, 300 hands a session, the lab file (`mw
 What follows from the biggest step (two or three ways to climb it, each with a test of an hour) is written after the reading and is a proposal.
 
 **Seeds:** the block `worth-their-price`: 1,320,656 `formula`, 657 `amateur`, 658 `learned`, 659 `folk`; practice 691 and 692. The folk's sealed people are played by nobody.
+
+## The big step in its parts (written 04:53 UTC, before its first counted hand, after the first word)
+
+Our models are asked three things: **what a player holds** after what it did, **how it answers a bet,** and **what it does when it may check.** `room` can tell the models of rung 5 one or two of these from the truth (`told=`). Told nothing it is rung 5, told all three it is rung 6 (checked on practice cards, move for move).
+
+- **Played:** the six ways between, by `split.sh`, on the ladder's cards of rounds 0 to 7 (32 sessions each at `formula`, `amateur`, `learned`). Not at the folk: its moods can't be told.
+- **Read once, when the eight rounds are whole,** by `split.py`: a part's share is its mean gain over the six orders in which the three can be told, session by session, in the mean of the three tables. The biggest is named alone if it is ahead of the next by two errors of their difference, else both are named. What a part brings told first and told last stands beside it.
+- **The ladder stands still meanwhile** (after round 8) and goes on afterwards with the time that is left. Its leading step is ahead by 6.5 errors, so more rounds only make errors finer. It is still read at about 08:30 by the rounds that are there.
