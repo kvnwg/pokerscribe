@@ -1,0 +1,39 @@
+2026-12-30T10:52:00Z machine 5/6, practice: started from a620055d8107f477438e9a1f33b560af822098b3
+2026-12-30T10:52:09Z files here: five patch second small big; cards: k200 k10 k200-second
+2026-12-30T10:54:02Z an older kit was stopped and taken over
+2026-12-30T10:54:02Z machine 5/9, practice: started from f75c3d48d05f7e1d52756a0277b280f479201aa0
+2026-12-30T10:54:05Z files here: five patch second small big; cards: k200 k10 k200-second
+2026-12-30T10:55:19Z trains schoolE
+2026-12-30T11:16:36Z schoolE: up to the turn, 7.6 MB packed in 1 pieces
+2026-12-30T11:31:56Z plays practice-strong-small.schoolA+schoolC+schoolD+schoolE.csv
+2026-12-30T11:33:42Z practice-strong-small.schoolA+schoolC+schoolD+schoolE.csv is there
+2026-12-30T11:33:47Z plays practice-learned.schoolC+schoolE.csv
+2026-12-30T11:34:53Z practice-learned.schoolC+schoolE.csv is there
+2026-12-30T11:34:58Z plays practice-copies.schoolC+schoolE.csv
+2026-12-30T11:36:03Z practice-copies.schoolC+schoolE.csv is there
+2026-12-30T11:36:09Z plays practice-strong-small.schoolF.csv
+2026-12-30T11:37:12Z practice-strong-small.schoolF.csv is there
+2026-12-30T11:37:17Z plays practice-amateur.schoolA+schoolC+schoolE.csv
+2026-12-30T11:38:45Z practice-amateur.schoolA+schoolC+schoolE.csv is there
+2026-12-30T11:38:57Z plays practice-strong-small.schoolB.csv
+2026-12-30T11:40:25Z practice-strong-small.schoolB.csv is there
+2026-12-30T11:40:30Z plays practice-copies.schoolA.csv
+2026-12-30T11:41:08Z practice-copies.schoolA.csv is there
+2026-12-30T11:41:13Z plays practice-formula.schoolA+schoolD.csv
+2026-12-30T11:42:15Z practice-formula.schoolA+schoolD.csv is there
+2026-12-30T11:42:20Z plays practice-learned.schoolA+schoolD.csv
+2026-12-30T11:43:17Z practice-learned.schoolA+schoolD.csv is there
+2026-12-30T11:43:22Z plays practice-copies.schoolD.csv
+2026-12-30T11:44:10Z practice-copies.schoolD.csv is there
+2026-12-30T11:44:15Z plays practice-amateur.schoolD.csv
+2026-12-30T11:45:14Z practice-amateur.schoolD.csv is there
+2026-12-30T11:45:18Z waits for 6 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T11:45:51Z waits for 4 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T11:50:44Z waits for 2 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T11:51:17Z plays practice-amateur.schoolF.csv
+2026-12-30T11:52:04Z practice-amateur.schoolF.csv is there
+2026-12-30T11:52:10Z failed: schoolB
+2026-12-30T11:52:10Z it is over
+2026-12-30T11:52:12Z DONE AND PUSHED
+2026-12-30T12:03:33Z machine 5/9, counted: started from 64b73ccd6ba8f15b965ea739231c31d62cc98775
+2026-12-30T12:03:41Z files here: five patch second small big; cards: k200 k10 k200-second
