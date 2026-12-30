@@ -122,65 +122,49 @@ def struck(form, booked, many, most, extra):
     return hits / booked.shape[1]
 
 
+def least(cost):
+    """The least that somebody can be behind the best one: never less than nothing. Without it the bound counts as a cheat's gain what a payer may win from the plain file."""
+    return max(0.0, cost[0] - Z * cost[1])
+
+
 def evenings(at):
+    """Every way to pay, every attacker who strikes and every K: the form's figure is the best middle, and its bound the highest upper end of all of them."""
     x = Strikes(at)
     rows = {n: evenings_of(at, "file", n) for n in PAYERS}
-    gap = x.less(("file", x.best), ("file", "trap6")) if x.best != "trap6" else (0.0, 0.0)
+    won = {n: {s: {k: mean(float(r["won"]) for r in e) for k, e in rows[n][s].items()} for s in STRANGERS} for n in PAYERS}
+    gives = {n: both({s: [won["trap6"][s][k] - v for k, v in won[n][s].items()] for s in STRANGERS}) for n in PAYERS[1:3]}      # what a bookkeeper pays beside trap6
     for real in (False, True):
-        behind = (GAP, 0.15) if real else gap
-        print(f"## trap6 is {show(behind)} a hand behind the best at the plain file" + (", as on the real file" if real else f" ({x.best}), as in this lab"))
+        best = "trap-all" if real else x.best
+        behind = {w: (0.0, 0.0) if w == best else (GAP, 0.15) if real else x.less(("file", best), ("file", w)) for w in (("trap6", "trap-all") if real else ATTACKERS)}
+        cost = {**{w: behind[w] for w in behind}, **{n: (behind["trap6"][0] + g[0], behind["trap6"][1] + g[1]) for n, g in gives.items()}}
+        print(f"## {best} is the best at the plain file, " + ", ".join(f"{w} {show(b)} a hand behind" for w, b in behind.items() if w != best) + (": the real file's gap put in" if real else ": as in this lab"))
         for form, way in FORMS.items():
-            live = evenings_of(at, form, "plans_trap6_0.5")
-            who = "trap6" if real else x.worst[way]
-            own = x.less((way, "trap6"), ("file", "trap6"))
-            worth = (own[0] - GAP, math.hypot(own[1], 0.15)) if real else x.worth(way, who)
-            if real and (other := x.less((way, "trap-all"), ("file", "trap-all")))[0] > worth[0]:
-                who, worth = "trap-all", other
-            extra = x.booked(way, who)[0]
-            best, alone = (-9e9,), (-9e9,)
-            for payer in PAYERS:
-                part, cost = [], []
-                for s in STRANGERS:
-                    some = sorted(set(live[s]) & set(rows[payer][s]))
-                    get = lambda t, key: np.array([[float(r[key]) for r in t[s][k]] for k in some])
-                    part.append((get(rows[payer], "booked"), get(live, "many")))
-                    cost.append((get(rows["trap6"], "won") - get(rows[payer], "won")).mean(1))
-                paying = both({s: list(c) for s, c in zip(STRANGERS, cost)}) if payer not in ("trap6", "trap-all") else (0.0, 0.0)
-                paying = (paying[0] + behind[0], paying[1]) if payer != x.best and not (real and payer == "trap-all") else (0.0, 0.0)
-                for most in range(1, 6):
-                    for top, counts in ((best, True), (alone, False)):
-                        if not counts and most > 1:
-                            continue
-                        share = mean(struck(form, b, m if counts else np.ones_like(m), most, extra).mean() for b, m in part)
-                        middle = share * worth[0] - (1 - share) * paying[0] if share else -paying[0]
-                        got = (100 * middle, 100 * (middle + Z * math.hypot(share * worth[1], (1 - share) * paying[1])), payer, most, share)
-                        if counts and got[0] > best[0]:
-                            best = got
-                        if not counts and got[0] > alone[0]:
-                            alone = got
-            best, alone = (max(v, (0.0, 0.0, "nobody strikes", 0, 0.0)) for v in (best, alone))
-            # A new name every TERM hands: GATE quiet ones to open the gate, then the credit from the start, with the counts of those hands or told that it is alone.
-            short = {}
-            for told in (False, True):
-                ways = [(0.0, 0.0, "nobody strikes", 0.0)]
-                for payer in PAYERS:
-                    share, cost = [], []
+            live, found = evenings_of(at, form, "plans_trap6_0.5"), defaultdict(list)
+            for who in behind:
+                own, extra = x.less((way, who), ("file", who)), x.booked(way, who)[0]
+                worth = (own[0] - behind[who][0], math.hypot(own[1], behind[who][1])) if real else x.worth(way, who)
+                for payer in cost:
+                    book = rows[payer if payer in rows else "trap6"]        # fcpa6 has no evenings of its own: it gives what trap6 gives
+                    part = []
                     for s in STRANGERS:
-                        some = sorted(set(live[s]) & set(rows[payer][s]))
+                        some = sorted(set(live[s]) & set(book[s]))
                         get = lambda t, key: np.array([[float(r[key]) for r in t[s][k]] for k in some])
-                        b, m = get(rows[payer], "booked"), get(live, "many")[:, GATE:TERM]
-                        parts = [struck(form, b[:, k:k + TERM - GATE], np.ones_like(m) if told else m, 5, extra).mean() for k in range(0, b.shape[1] - TERM + GATE + 1, TERM - GATE)]
-                        share.append(mean(parts) * (TERM - GATE) / TERM)
-                        cost.append((get(rows["trap6"], "won") - get(rows[payer], "won")).mean(1))
-                    paying = both({s: list(c) for s, c in zip(STRANGERS, cost)}) if payer not in ("trap6", "trap-all") else (0.0, 0.0)
-                    paying = (paying[0] + behind[0], paying[1]) if payer != x.best and not (real and payer == "trap-all") else (0.0, 0.0)
-                    share, rest = mean(share), (TERM - GATE) / TERM - mean(share)       # he pays only once the gate is open
-                    middle = share * worth[0] - rest * paying[0]
-                    ways.append((100 * middle, 100 * (middle + Z * math.hypot(share * worth[1], rest * paying[1])), payer, share))
-                short[told] = max(ways)
-            print(f"{form:15} {who} worth {show(worth)}: best evening {best[0]:+.1f} ({best[1]:+.1f}) bb/100, {best[2]}, strikes in {best[4]:.1%} of the hands where at most {best[3]} are counted; "
-                  f"told that it is alone {alone[0]:+.1f} ({alone[1]:+.1f}), {alone[4]:.1%}; every hand open {100 * worth[0]:+.1f}; "
-                  + "a new name every 17 hands: " + ", ".join(f"{'told' if t else 'untold'} {v[0]:+.1f} ({v[1]:+.1f}), {v[3]:.1%}" for t, v in short.items()))
+                        part.append((get(book, "booked"), get(live, "many")))
+
+                    def add(name, share, hands=1.0, most=5):
+                        rest = hands - share
+                        found[name].append((100 * (share * worth[0] - rest * cost[payer][0]), 100 * (share * (worth[0] + Z * worth[1]) - rest * (cost[payer][0] - Z * cost[payer][1])), who, payer, most, share,
+                                            100 * (share * (own[0] + Z * own[1] - least(behind[who])) - rest * least(cost[payer]))))
+
+                    for most in range(1, 6):
+                        add("evening", mean(struck(form, b, m, most, extra).mean() for b, m in part), most=most)
+                    add("evening, told", mean(struck(form, b, np.ones_like(m), 5, extra).mean() for b, m in part))
+                    for told in (False, True):
+                        shares = [struck(form, b[:, k:k + TERM - GATE], (np.ones_like(m) if told else m)[:, GATE:TERM], 5, extra).mean() for b, m in part for k in range(0, b.shape[1] - TERM + GATE + 1, TERM - GATE)]
+                        add("new names, told" if told else "new names", mean(shares) * (TERM - GATE) / TERM, (TERM - GATE) / TERM)
+            for name in ("evening", "new names", "evening, told", "new names, told"):
+                top = max(found[name] + [(0.0, 0.0, "nobody", "nobody", 0, 0.0, 0.0)])
+                print(f"{form:15} {name:16} {top[0]:+5.1f} ({max(0, *(f[1] for f in found[name])):+5.1f}; nobody better than the best {max(0, *(f[6] for f in found[name])):+5.1f}) bb/100; {top[2]} strikes in {top[5]:.1%} of the hands, {top[3]} pays, at most {top[4]} counted")
     print("## What ours counted in the live evenings, itself among them; how often it was open to the cheat; and what the planner won more than each from the plain file, bb/100")
     for form in FORMS:
         live = evenings_of(at, form, "plans_trap6_0.5")

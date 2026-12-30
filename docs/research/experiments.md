@@ -13766,6 +13766,10 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **How it could be broken** (`BREAK_IT.md`, on paper): the count of our copies can't be cheated. New names are the hole (+56 bb/100 with five of ours, today +26), and a shared credit closes it (`lent=1`: +10). A fault was found on the way: the planner that "knows the book's dice" had thrown them with another function, so nobody had ever known the book's errors. Mended; it brings the cheat nothing.
 - **A safer way** (`safer/README.md`, the plan): on the lab file extra calls and extra bluffs win 5 of 49 bb/100 and give the worst cheat 37 of 81 (`council/worth_price/README.md`). Alone, with a full account, the price no longer sorts that out, so both are left out and measured on the real file.
 
+## 30 December 2026: one of ours alone among four strong strangers, and a perfect cheat ($0)
+
+`runs/council/alone/among_strangers/README.md`. Lab files, 16 sessions of strikes and 40 evenings a stranger. A cheat's best evening on paper, bb/100, first at the lab table as it is, then with the real file's gap between the attackers: today's +0.8 and +6.1, A +0.7 and +2.0, B +0.3 and +1.2. If ours is told that it sits alone: today's +2.2 and +8.2, A +14.7 and +18.5, B +6.6 and +11.3. An open hand of A or B costs more than today's (A +0.139 ± 0.027, B +0.056 ± 0.018 a hand to `trap6`), but untold they are open in 7% of the hands and today's in 45%. By the rule as written neither form is shown to be no worse than today's (upper bounds a hair higher), and the lab table differs from the real one in who the best attacker is. Adopts nothing.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
