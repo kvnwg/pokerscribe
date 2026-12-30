@@ -38,3 +38,5 @@
 2026-12-30T11:35:57Z practice-strong-out.schoolC+schoolE.csv is there
 2026-12-30T11:36:05Z plays practice-folk.schoolF.csv
 2026-12-30T11:37:12Z practice-folk.schoolF.csv is there
+2026-12-30T11:37:20Z plays practice-gut.schoolF.csv
+2026-12-30T11:38:28Z practice-gut.schoolF.csv is there
