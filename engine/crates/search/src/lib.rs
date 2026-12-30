@@ -66,6 +66,7 @@ pub mod borrow;
 pub mod both;
 pub mod council_river;
 pub mod nearer;
+pub mod depth;
 pub mod cards;
 pub mod cells;
 pub mod census;
