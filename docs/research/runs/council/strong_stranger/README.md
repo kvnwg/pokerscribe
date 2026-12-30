@@ -72,6 +72,8 @@ The notes weigh two answers against each other: one of our four kinds of weak mo
 
 **What it would cost if it passed:** a second and third file of 0.4 to 4 GB at the table, and more time for the notes after a hand. That goes on the page with figures.
 
+**What the practice evenings said, and a change to the reading (05:41 UTC, before any counted hand of step 1b).** `results/others_practice.txt`. The rule above **picks nothing**: with two more files as guesses the plain line of 2.94 is already open a little less often against weak players than `rise=0.02` (83.8% as they are, 82.5% with the slip, against 84.9%), and I had asked for the same share. But the bar itself allows two points less, so the two sentences didn't fit together. **What is counted now:** the files as they are, at today's flat line of 2.94, with no number of its own (`plain flat 0`). It is the only form within the two points. On the practice evenings it was open against strangers 0.25 times as often as `rise=0.02`. **The bar stays word for word.** Told beside it, and deciding nothing: the form with the slip, and one file alone (`second`) against the outside bot and `big-tree`.
+
 ## Step 2, only if it passes
 
 A word for the engine, off by default and in `NOT_IN_AN_EXAM`, with tests. Then A and B (`../alone/forms.txt`) with it in place of `rise=`, told and untold, at strong, mixed and weak tables on the cards of `SITS_ALONE.md`, beside the old forms on the same files. The told B comes first.
