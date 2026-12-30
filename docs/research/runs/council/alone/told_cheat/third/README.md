@@ -62,18 +62,19 @@ The cure: **one shout may only count a little.** Real weak players are a bit unl
 - Nothing decides by the uncapped figure any more; it is still what the notes' `sure` in the log says (`Read.sure`, `sureness`), so a reader of the log sees the full sum. `upper=` goes by the full sum too, and isn't in tonight's words.
 - All nine tests of `upper.rs` pass.
 
-### Tonight's told form, planning ahead: the calm cheat in costume, first word
+### Tonight's two forms, planning ahead: the calm cheat in costume
 
-The first 12 evenings beside each stranger (24 and he who knows the plans are playing). bb/100 of the evening, plus or minus one standard error:
+The first 12 evenings beside each stranger, the same cards for every line (12 more each and the cheat who knows the plans are playing). bb/100 of the evening, plus or minus one standard error:
 
-| told form with `ahead=12:2&trust=10:0.3` | he keeps, by the rule | less what his limps cost him | told door open | our moves otherwise than the file |
-|---|---:|---:|---:|---:|
-| beside `small` | +1.0 ± 7.6 | -4.3 ± 7.6 | 78% | 10.5 an evening (7.6 without planning) |
-| beside the outside bot | -15.1 ± 5.8 | -28.5 ± 5.8 | 70% | 7.4 (6.9) |
-| both | **-7.1 ± 5.0** | **-16.4 ± 5.3** | 74% | |
+| form | beside `small` | beside the outside bot | both: he keeps, by the rule | both: less what his limps cost him | his door open | he limps in |
+|---|---:|---:|---:|---:|---:|---:|
+| **told, planning** (`…&shout=1&ahead=12:2&trust=10:0.3`) | +1.0 ± 7.6 | -15.1 ± 5.8 | **-7.1 ± 5.0** | **-16.4 ± 5.3** | 70 to 78% | 56 to 62% |
+| told, the same without planning | +4.5 ± 3.4 | +9.7 ± 2.7 | +7.1 ± 2.2 | -2.2 ± 2.2 | | 58 to 61% |
+| **untold, planning** (`rise=0.02&ahead=12:2&trust=10:0.3`) | +2.4 ± 1.5 | +0.3 ± 0.3 | **+1.3 ± 0.8** | -1.4 ± 0.9 | 4 to 5% | 17 to 19% |
 
-- **No sign that planning gives him anything: so far its moves cost him.** He limps in 56 to 62% of his hands to keep the door open, and a player who limps that often really is weak before the flop; the plans take that from him.
-- The errors are twice those without planning (single plans win or lose much), so this doesn't pass the rule yet beside `small`, and it doesn't break it.
+- **The untold form holds beside both strangers**: its door is open to him in 12 to 15 hands of an evening, and our council does something else than our file about once.
+- **At the told form planning takes from him instead of giving him more: -14.2 ± 5.5 on the same 24 evenings.** He limps in 6 hands of 10 to keep the door open, and a player who limps that often really is weak before the flop; the plans take that from him.
+- The told form's errors are large, because single plans win or lose much (beside `small` ± 7.6), so by the letter it isn't through beside `small` yet. These 12 evenings happen to be good ones for him: my `loudest=1` had +4.3 and +8.6 on them, and +1.9 and +4.5 on all 24.
 
 ### 1 to 4: the grabber stays out
 
