@@ -427,7 +427,7 @@ NEW_COUNCIL_MORE = {"kinds": "GTDR[A-Z]{0,2}", "agree": "on|off", "bluffs": "on|
 # counting the account (council/cheaper_safety/README.md), our own file in the picture of how we play on, another gate for raises (both council/own_plan/README.md), and braver ways
 # for full accounts (council/bold/README.md) have to pass their own tests first. So has the word for another size than the file's (council/worth_price/ALONE.md),
 # and so have other strong files that say who is only strong (council/strong_stranger/README.md).
-NOT_IN_AN_EXAM = {"moves", "counts", "copies", "lent", "sure", "rise", "opens", "sizes", "own", "plans", "raises", "bold", "pull", "guests", "stranger"}
+NOT_IN_AN_EXAM = {"moves", "counts", "copies", "lent", "sure", "rise", "door", "opens", "sizes", "own", "plans", "raises", "bold", "pull", "guests", "stranger"}
 ENGINE_WORDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "agent.rs")
 ENGINE_KINDS = os.path.join(J.ROOT, "engine", "crates", "council", "src", "models.rs")
 FAKER_LIMIT = 5.0       # the council's own bar: the upper bound of the best trick over a session (council/next_version/PLAN.md, "Step 1")
