@@ -2,7 +2,7 @@
 
 **The plan was written on 30 December 2026, before any card was dealt for it.** $0, offline, our own programs only.
 
-**Step 1 is passed by both shapes (12:50 UTC):** the made-up crowd lies like the recorded one, and it plays like it. The largest difference in ten habits is 0.8 points, and 2 were allowed. Step 2 is next. Nothing is adopted.
+**Step 1 is passed by both shapes (12:50 UTC):** the made-up crowd lies like the recorded one, and it plays like it. The largest difference in ten habits is 0.8 points, and 2 were allowed. **The small shape goes on (14:04 UTC):** on step 2's practice evenings it foretells players as well as the large one, with 21 figures instead of 58. The counted evenings are playing. Nothing is adopted.
 
 **Changed at 12:40 UTC, before anything was read, after the manager's answer:** step 3 is a screen and adopts nothing. What passes goes along in the next whole bot, and that bot's own exam, with its usual bars, takes it or not. So step 3 is read once instead of twice, and nobody's bar is stretched. The rows leave only when our best bot no longer reads them.
 
@@ -86,6 +86,13 @@ How far people differ from each other is alike too (`results/step1_habits.txt`),
 - **The choice of the shape, on the practice evenings only:** the small one, if it loses at most 0.003 bits more than the large one. Otherwise the large one. Only the chosen one is read on the counted evenings.
 - Three more crowds of the chosen shape (seeds 1,321,582 to 584) are told beside it, to show how much hangs on the draw. They decide nothing.
 
+**The practice evenings chose the small shape** (14:04 UTC, 40 sessions a kind, `results/step2_practice.txt`). It loses 0.0001 ± 0.0004 bits more than the large one, and 0.003 were allowed. The large one was better at foretelling the rows themselves, but nothing of that is left at the table. More bits lost than with the rows, by the average of the four kinds:
+
+| | Formula | Amateur | Learned | Folk | `gut` | All alike |
+| --- | --- | --- | --- | --- | --- | --- |
+| Large | +0.0028 ± 0.0010 | +0.0010 ± 0.0008 | -0.0007 ± 0.0010 | -0.0007 ± 0.0011 | -0.0002 ± 0.0015 | +0.0004 ± 0.0005 |
+| **Small** | +0.0011 ± 0.0012 | +0.0012 ± 0.0009 | +0.0002 ± 0.0010 | +0.0013 ± 0.0011 | -0.0012 ± 0.0013 | **+0.0005 ± 0.0005** |
+
 ### 3. Chips, a screen (the long one: `free.sh`, `play.sh`, `read.py`)
 
 B with the new D against B with the old one, the same cards, the same players. B is `trim-rise-0.02`, or the form our best bot has by then. **Passes if the difference less 2.5 errors stays above -2.0 bb/100 at the weak tables and above -0.5 among strangers.** This is no promotion and doesn't use the no-worse bar of 29 November, which stays what it is: for changes that save memory or time.
@@ -158,6 +165,6 @@ Weak players come from the open ranges only: the exam's tuning seed 1,316,671 fr
 
 ## Where it stands
 
-- **The program is written and its tests pass**, on `main` of 30 December with the word `draws=real` in it. The engine's part is pushed when the false draws have left this machine, since their kit has to find the engine as it was.
-- **Step 1 is passed by both shapes.** Step 2 begins after the false draws: practice, then the counted evenings.
+- **The program is written and its tests pass**, on `main` of 30 December with the word `draws=real` in it. It is off unless a name asks for it.
+- **Step 1 is passed by both shapes, and step 2's practice chose the small one.** The counted evenings are playing.
 - Then the practice evening of step 3, and its kit is ready to start at any hour.
