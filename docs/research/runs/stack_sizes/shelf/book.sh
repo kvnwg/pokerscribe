@@ -1,7 +1,7 @@
 #!/bin/bash
 # A free book for the shelf (../SHELF_PLAN.md) on one free machine: 4 cores, 15 GB of memory, 30 GB of disk. $0. The same line goes on after any stop: what is there isn't made again.
 #   L=folder bash docs/research/runs/stack_sizes/shelf/book.sh six-25 [two-50]          in the background, with a wait open
-#   L=folder TRY=1 bash .../book.sh six-25                                              the whole way with 400,000 rounds and a practice seed, about 6 minutes after the card groups
+#   L=folder TRY=1 bash .../book.sh six-25                                              the whole way with 400,000 rounds and a practice seed, about 3 minutes a book after the card groups
 # CARDS: `five`'s 200 card groups, if they are there; else they are built (12 minutes) and their sums compared. It ends with NAME.bps, its small form and both sums in steps.txt.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
