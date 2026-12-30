@@ -105,13 +105,14 @@ def main(folder, part):
 
 def real(folder):
     """Part 5: the three tables, and its rule."""
-    two, three, strong = (main(folder, part) for part in ("r2", "r3", "r0"))
+    there = lambda part: glob.glob(os.path.join(folder, "**", f"{part}-*.csv"), recursive=True)
+    two, three, strong = (main(folder, part) if there(part) else {} for part in ("r2", "r3", "r0"))
     half = lambda x, y: (mean((x[0], y[0])), math.hypot(x[1], y[1]) / 2)
     for a in two:
         now, fair = (half(two[a][i], three[a][i]) for i in (0, 1))
         behind = [w for w, x in (("two", two), ("three", three)) if x[a][0][0] + 2 * x[a][0][1] < 0]
         holds = now[0] > 2 * now[1] and not behind and fair[0] + 2 * fair[1] >= 0
-        print(f"RULE 5 {a}: two and three weak together, less today's {show(now)}, less today's told {show(fair)}: " + ("HOLDS" if holds else "doesn't hold") + " at the mixed tables, " + ("HOLDS" if strong[a] else "doesn't hold") + " at the strong ones")
+        print(f"RULE 5 {a}: two and three weak together, less today's {show(now)}, less today's told {show(fair)}: " + ("HOLDS" if holds else "doesn't hold") + " at the mixed tables, " + ("not played" if a not in strong else "HOLDS" if strong[a] else "doesn't hold") + " at the strong ones")
         for k in two[a][2]:
             one = [half(stat(two[a][2][k][i]), stat(three[a][2][k][i])) for i in (0, 1)]
             print(f"       {a} at {k}: less today's {show(one[0])}, less today's told {show(one[1])}" + (", CLEARLY BEHIND" if any(x[0] + 2 * x[1] < 0 for x in one) else ""))

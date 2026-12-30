@@ -13839,6 +13839,22 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 
 **The same night, other stack sizes:** two trainings of one recipe differ by 0.10 ± 0.47 bb/100 among strangers and 0.43 ± 0.51 at the weak tables, so the hole at 50 and 200 blinds isn't luck. Letting the thinking make the file's rare moves too is no mend at 50 blinds among strangers (-0.04 ± 0.68).
 
+## 30 December 2026: "strong, but not one of us", a third answer in the council's notes, and why a steeper gate isn't enough ($0)
+
+**Pages:** `docs/research/runs/council/strong_stranger/README.md` (real files) and `docs/research/runs/council/alone/SITS_ALONE.md`, part 2b (lab files). Seeds 1,320,921 to 926 and 1,320,578. Every rule was written before its hands, each table read once.
+
+**The trouble.** Told that it sits alone, the council wins about 10 bb/100 more beside two weak players and loses at tables full of strong strangers, because the notes know only two answers, "weak" and "one of us", and take some strong strangers for weak.
+
+- **A steeper gate, lab file, 240 evenings on fresh cards:** A told -1.33 ± 0.73 less itself untold, over both sets of cards -1.5 ± 0.5. B told -0.44 ± 0.68, over both sets -0.6 ± 0.5. With `rise=0.03` +0.12 ± 0.61 and with 0.04 -0.17 ± 0.52 for B. **None is shown to stay above -0.75,** so by the rule none holds.
+- **Our own file made flatter as a third answer: no.** Strong strangers are called weak 0.97 times as often as with `rise=0.02`; at most half was asked. A strong stranger isn't somebody less sure of himself. He is just as sure, of other moves.
+- **Other strong files as a third answer: yes.** `big-tree`, `second` and the outside bot's file, never the stranger's own. Strangers are called weak in **1.1%** of the hands and not in 4.4% (0.25 times, 0.17 to 0.33 by session), weak players in 83.5% and not in 84.7%, copies of us as seldom as today. In hands 101 to 300, where the loss lies: 1.0% and not 4.1%.
+- **The trap in it:** two of these three files are our exams' strangers. A bot that carries them knows its examiners. So it is being asked now which small files, no examiner's, do the same.
+- The word `stranger=` is in the engine, off unless named, and in no exam. What it is worth in chips is being played.
+
+## 30 December 2026: an empty chair, mended ($0)
+
+`docs/research/runs/empty_chair/README.md`. **A folding doll sits on every empty chair now,** laid out once on the outside, so the file, its mend, the thinking and the council see the six-player hand that they practised. It is on by itself, for three to five players and without antes. With five, four and three players they answer every asked hand exactly as in that six-player hand. Among weak ones over 6,000 hands a cell the file goes from -331, -264 and -160 to +21, +36 and +42 bb/100. **At six players not one move changes:** three rows played by the program from before and after it are the same to the last digit. An empty chair isn't counted as a player who may be one of ours, and nobody shares an account with it. Two players stay another game; a book of its own is planned (`docs/research/runs/two_players/`). What the doll still loses against files that practised at five and three players is being counted.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

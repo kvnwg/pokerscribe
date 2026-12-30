@@ -3,7 +3,7 @@
 //! ```text
 //! room --file 'FILE?tables=DIR&map=1' --arms 'see=truth&hedge=0,salt=1&home=seat&agree=off&margin=0&hedge=0&gate=off'
 //!     --table formula|amateur|learned|loose|gut|folk|G|T|D|R --tables N --seed N [--first K] [--sessions N] [--hands 300]
-//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--sure SURE] [--track TRACK [--every 30]] [--log LOG [--worth 240]] [--books BOOKS]
+//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--sure SURE] [--track TRACK [--every 30] [--flat '0.6:0.02;...' [--also 'WORD=FILE;...']]] [--log LOG [--worth 240]] [--books BOOKS]
 //! ```
 //!
 //! Like `lab.rs`: the same cards and dice for every arm, the plain file always plays too, and every other move than the
@@ -53,6 +53,10 @@
 //! `--track` gets a row for each player every 30 hands: how sure the notes were of him, and in how many hands so far he did more than fold, acted after the flop and showed his cards. `did` is what he
 //! does in the hand of the row, `r/cx` for a raise before the flop, a call and a check on it. `--every 1` writes every hand.
 //!
+//! `--flat 'POWER:SLIP;...'` adds how likely our file was to do all that he did before the hand, as a logarithm, and after it the same for each guess at a strong player who isn't
+//! one of us (`council::flat`, `docs/research/runs/council/strong_stranger/README.md`).
+//! `--also 'WORD=FILE?tables=DIR&map=1;...'` adds the same for other strong files, each as it is and then with every guess of `--also-flat` (`1:0.02` unless said).
+//!
 //! `--file 'FILE?tables=DIR&map=1&patch=PATCH'`: the file with its mend for very big raises before the flop, as our best bot has it.
 //!
 //! At the end it prints how long a decision took, by arm and by street, as `lab` does.
@@ -83,6 +87,7 @@ use council::cards::{mask, OnBoard, Starts, HANDS};
 use council::diary;
 use council::dice::Dice;
 use council::ledger;
+use council::flat::{self, Flat};
 use council::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, Others, Weighing};
 use council::models::{Kind, Model, OpenBook, Part};
 use council::people::{self, Moods, Person, Source};
@@ -603,6 +608,7 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
         let (kinds, words): (Vec<&str>, Vec<&str>) = text.split('&').partition(|x| ours(x));
         let words = format!("file?{}", words.join("&"));
         let named = Named::parse(&words).unwrap_or_else(|e| panic!("{text}: {e}"));
+        let strangers = named.open_strangers().unwrap_or_else(|e| panic!("{text}: {e}"));
         let (second, mut options) = (named.second.map(|(path, pays, gate)| (beside(name, path.to_str().expect("a path")), pays, gate)), named.options);
         for x in kinds {
             match x.split_once('=') {
@@ -612,12 +618,12 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
             }
         }
         assert_eq!(options.kinds.contains(&Kind::Wrong), options.wrong.is_some(), "{text}: kind W and wrong=DIR go together");
-        (options, second)
+        (options, second, strangers)
     };
-    let (ours, second) = options(&rest.join("&"));
+    let (ours, second, strangers) = options(&rest.join("&"));
     let Options { hedge, .. } = ours;
     let Some(see) = see else {
-        let council = Council::with_people(Arc::clone(file), ours, people.as_ref()).on_trial(trial);
+        let council = Council::with_people(Arc::clone(file), ours, people.as_ref()).on_trial(trial).with_strangers(strangers);
         let Some((second, pays, gate)) = second else {
             let council = Arc::new(council);
             return (books.map_or_else(|| agent(words, Arc::clone(&council)), |arm| books::kept(words, &council, arm)), None);
@@ -838,7 +844,15 @@ fn main() {
     // there were and in how many the notes were sure by 95, 99, 99.9 and 99.99% that he isn't one of us; last the log odds of the strong and of the weak ones, added up.
     let sures: Mutex<HashMap<(usize, u64, u64), [f64; 16]>> = Mutex::default();
     // For `--track`: by arm, session and player, the hands in which he did more than fold, those in which he acted after the flop and those he showed.
-    let track: Mutex<(HashMap<(usize, u64, u32), [u32; 3]>, Vec<String>)> = Mutex::default();
+    let track: Mutex<(HashMap<(usize, u64, u32), ([u32; 3], Vec<f64>)>, Vec<String>)> = Mutex::default();
+    let guesses = |key: &str, usual: &str| -> Vec<Flat> { get(key, usual).split(';').filter(|x| !x.is_empty()).map(|x| Flat::parse(x).unwrap_or_else(|| panic!("--{key} {x}: POWER:SLIP"))).collect() };
+    let (flats, also_flats) = (guesses("flat", ""), guesses("also-flat", "1:0.02"));
+    let also = get("also", "");
+    let also: Vec<(&str, Arc<dyn File>)> = also.split(';').filter(|x| !x.is_empty()).map(|x| x.split_once('=').expect("--also WORD=FILE")).map(|(word, x)| (word, open(x))).collect();
+    // What the columns after `did` say, in their order.
+    let of_guess = |word: &str, x: &Flat| format!("{word}{}:{}", x.power, x.slip);
+    let mut columns: Vec<String> = if flats.is_empty() && also.is_empty() { vec![] } else { std::iter::once("file".to_string()).chain(flats.iter().map(|x| of_guess("", x))).collect() };
+    also.iter().for_each(|(word, _)| columns.extend(std::iter::once(word.to_string()).chain(also_flats.iter().map(|x| of_guess(&format!("{word}-"), x)))));
     let config = SessionConfig {
         first: number("first", "0"),
         hands: number("hands", "300") as u32,
@@ -1028,11 +1042,18 @@ fn main() {
         }
         if x.arm > 0 && args.contains_key("track") {
             let weak = tables.weak(x.session);
+            let s = &x.hand.state;
+            let up: Vec<bool> = (0..6).map(|p| !s.is_folded(p) && s.active_mask().count_ones() > 1).collect();
+            let mut of_flats = if columns.is_empty() { vec![None; 6] } else { flat::told(s, us, &up, &*file, &flats) };
+            for (_, other) in &also {
+                let more = flat::told(s, us, &up, &**other, &also_flats);
+                of_flats.iter_mut().zip(more).for_each(|(all, more)| if let (Some(all), Some(more)) = (all, more) { all.extend(more) });
+            }
             let mut track = track.lock().expect("no thread has died");
             let (told, lines) = &mut *track;
             for p in (0..6).filter(|&p| p != us) {
                 let id = x.ids[p];
-                let so_far = told.entry((x.arm, x.session, id)).or_insert([0; 3]);
+                let (so_far, likely) = told.entry((x.arm, x.session, id)).or_insert(([0; 3], vec![0.0; columns.len()]));
                 if x.number as u64 % every == 0 || x.number as u64 + 1 == config.hands as u64 {
                     let [in_it, after, shown] = *so_far;
                     // What he does in this hand, street by street: f, x, c, r. The notes above are those from before it.
@@ -1042,7 +1063,10 @@ fn main() {
                         (before..m.street.index()).for_each(|_| did.push('/'));
                         did.push(['f', 'x', 'c', 'r'][Did::of(m.action) as usize]);
                     }
-                    lines.push(format!("{},{},{id},{},{:03},{:.3},{in_it},{after},{shown},{did}", x.arm, x.session, weak[id as usize - 1] as u8, x.number, played.sure[p]));
+                    lines.push(format!("{},{},{id},{},{:03},{:.3},{in_it},{after},{shown},{did}{}", x.arm, x.session, weak[id as usize - 1] as u8, x.number, played.sure[p], likely.iter().map(|x| format!(",{x:.3}")).collect::<String>()));
+                }
+                if let Some(now) = &of_flats[p] {
+                    likely.iter_mut().zip(now).for_each(|(sum, x)| *sum += x.max(LEAST_HAND).ln());
                 }
                 let mine = || x.hand.state.history().iter().filter(|m| m.seat as usize == p);
                 let after = mine().any(|m| m.street.index() > 0);
@@ -1097,7 +1121,8 @@ fn main() {
         let mut lines = track.into_inner().expect("no thread has died").1;
         lines.sort();
         let head: String = all.iter().enumerate().map(|(arm, name)| format!("# {arm} {name}\n")).collect();
-        std::fs::write(path, head + "arm,session,player,weak,hand,sure,in_it,after_flop,shown,did\n" + &lines.join("\n") + "\n").expect("the rows are written");
+        let names: String = columns.iter().map(|x| format!(",{x}")).collect();
+        std::fs::write(path, head + "arm,session,player,weak,hand,sure,in_it,after_flop,shown,did" + &names + "\n" + &lines.join("\n") + "\n").expect("the rows are written");
     }
     if let Some(path) = args.get("sure") {
         let mut lines: Vec<_> = sures.into_inner().expect("no thread has died").into_iter().collect();
