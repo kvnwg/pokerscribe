@@ -75,7 +75,8 @@ fn by_the_page(page: &Page, all_agree: bool) -> Action {
 
 #[test]
 fn a_log_changes_no_move_and_holds_what_the_council_decided_by() {
-    let plain = ["salt=1&home=seat&gate=off", "salt=1&home=seat&gate=off&agree=off", "salt=1&home=seat&pays=0.06&credit=7.5&bold=0.19:1:average"];
+    let plain = ["salt=1&home=seat&gate=off", "salt=1&home=seat&gate=off&agree=off", "salt=1&home=seat&pays=0.06&credit=7.5&bold=0.19:1:average",
+        "salt=1&home=seat&gate=off&agree=off&pull=1:1:0.03&fitted=6"];
     let logged = plain.map(|x| format!("{x}&log=on"));
     let words: Vec<&str> = plain.into_iter().chain(logged.iter().map(String::as_str)).collect();
     let (moves, pages) = play(&words, 14);
@@ -83,15 +84,15 @@ fn a_log_changes_no_move_and_holds_what_the_council_decided_by() {
         assert_eq!(moves[k], moves[k + plain.len()], "{}: the log changed a move", plain[k]);
         assert!(pages[k].is_empty(), "only who keeps a log writes one");
     }
-    let (agree, average, bold) = (&pages[3], &pages[4], &pages[5]);
-    for (pages, all_agree) in [(agree, true), (average, false)] {
+    let (agree, average, bold, fitted) = (&pages[4], &pages[5], &pages[6], &pages[7]);
+    for (pages, all_agree) in [(agree, true), (average, false), (fitted, false)] {
         assert!(pages.len() > 60, "{}", pages.len());
         pages.iter().for_each(|page| assert_eq!(by_the_page(page, all_agree), page.chosen, "{page:?}"));
         assert!(pages.iter().filter(|x| x.home != x.chosen).count() > 3, "it plays other moves than the file");
     }
     // A braver hand is judged in its own way, and the page says which.
     bold.iter().for_each(|page| assert_eq!(by_the_page(page, page.bold.is_none()), page.chosen, "{page:?}"));
-    for page in agree.iter().chain(average).chain(bold) {
+    for page in agree.iter().chain(average).chain(bold).chain(fitted) {
         assert!(!page.players.is_empty() && page.lines.iter().all(|x| x.action != page.home && x.kinds.len() == 4 && (0.0..=1.0).contains(&x.file)));
         for x in &page.players {
             assert!(x.told.len() == 4 && x.surprises.len() == 4);

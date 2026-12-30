@@ -27,6 +27,8 @@ pub enum Others {
     Strong(Agent),
     /// The same five players every session: an old table ([`crate::tables::old_table`]).
     Five(Vec<Agent>),
+    /// The first so many of those, and the other chairs are empty (`docs/research/runs/empty_chair/README.md`). No exam plays it.
+    Few(Box<Others>, usize),
 }
 
 impl Others {
@@ -35,6 +37,29 @@ impl Others {
         match name.strip_prefix("old:") {
             Some(old) => old_table(old).map(Others::Five),
             None => Kind::named(name).map(Others::Weak).ok_or(format!("no kind is called {name}")),
+        }
+    }
+
+    /// These at a table with so many chairs taken, the arm's own among them.
+    pub fn at(self, chairs: usize) -> Result<Others, String> {
+        match chairs {
+            c if c == OTHERS + 1 => Ok(self),
+            c if (2..=OTHERS).contains(&c) => Ok(Others::Few(Box::new(self), c - 1)),
+            c => Err(format!("{c} players: a table seats 2 to {}", OTHERS + 1)),
+        }
+    }
+
+    /// Who sits there in session `s`, clockwise from the arm's left. `seed`: the exam's, which names the weak ones.
+    fn seated(&self, seed: u64, s: u64) -> Vec<Agent> {
+        match self {
+            Others::Weak(kind) => table(*kind, seed, s).expect("the seed was checked"),
+            Others::Strong(agent) => vec![agent.clone(); OTHERS],
+            Others::Five(five) => five.clone(),
+            Others::Few(these, few) => {
+                let mut these = these.seated(seed, s);
+                these.truncate(*few);
+                these
+            }
         }
     }
 }
@@ -134,12 +159,7 @@ pub fn play_seen(
 ) -> Result<Vec<SessionRow>, String> {
     let seed = config.seed;
     let config = SessionConfig { seed: mix(mix(seed, 7), stream), ..config.clone() };
-    let five = |s: u64| match others {
-        Others::Weak(kind) => table(*kind, seed, s).expect("the seed was checked"),
-        Others::Strong(agent) => vec![agent.clone(); OTHERS],
-        Others::Five(five) => five.clone(),
-    };
-    play_sessions(&config, arms, &five, seen).map_err(|e| e.to_string())
+    play_sessions(&config, arms, &|s| others.seated(seed, s), seen).map_err(|e| e.to_string())
 }
 
 /// The other seating: `one` sits alone among five copies of each arm, every arm on the same cards.

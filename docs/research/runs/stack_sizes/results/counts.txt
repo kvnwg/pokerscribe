@@ -1,3 +1,23 @@
+strong-100: 6000 sessions, 353 s, moves that aren't allowed: [0, 0]
+  o100                            +0.49 ± 0.74
+  o100b                           +0.59 ± 0.73
+  o100 minus o100b                -0.10 ± 0.47   z -0.2   a session spreads 36.7
+formula-100: 2400 sessions, 205 s, moves that aren't allowed: [0, 0]
+  o100                           +27.54 ± 1.06
+  o100b                          +26.89 ± 1.04
+  o100 minus o100b                +0.65 ± 0.80   z +0.8   a session spreads 39.3
+amateur-100: 2400 sessions, 206 s, moves that aren't allowed: [0, 0]
+  o100                           +13.22 ± 1.28
+  o100b                          +13.71 ± 1.25
+  o100 minus o100b                -0.49 ± 0.97   z -0.5   a session spreads 47.6
+learned-100: 2400 sessions, 217 s, moves that aren't allowed: [0, 0]
+  o100                           +34.58 ± 1.20
+  o100b                          +33.44 ± 1.22
+  o100 minus o100b                +1.14 ± 0.87   z +1.3   a session spreads 42.6
+weak-100: 7200 sessions, 628 s, moves that aren't allowed: [0, 0]
+  o100                           +25.12 ± 0.68
+  o100b                          +24.68 ± 0.68
+  o100 minus o100b                +0.43 ± 0.51   z +0.9   a session spreads 43.3
 strong-50: 6000 sessions, 203 s, moves that aren't allowed: [0, 0, 0]
   o50                             +1.07 ± 0.48
   o100                            -3.75 ± 0.49

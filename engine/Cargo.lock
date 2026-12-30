@@ -230,6 +230,7 @@ dependencies = [
  "nlhe",
  "outside",
  "rayon",
+ "search",
  "serde_json",
 ]
 

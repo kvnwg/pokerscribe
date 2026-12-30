@@ -276,6 +276,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         seed: 1_318_966,
         hands: 50,
         stacks: arena::Stacks::Equal,
+        chairs: 6,
         pairs: 20,
         ways: Hands::WAYS.to_vec(),
         whole_from: 0.0,
@@ -329,6 +330,23 @@ fn at_other_stacks_the_forks_give_what_the_chips_give() {
         let same = of(PLAIN, Five::Weak(Kind::Formula)).row(0).unwrap().arms[0];
         assert!(same.decisions > 0);
         assert_eq!((same.chips, same.ways, same.forks), (0.0, [0.0; 3], 0));
+    }
+}
+
+/// The same count with five, four and three at the table.
+#[test]
+fn with_empty_chairs_the_forks_give_what_the_chips_give() {
+    for chairs in 3..=5 {
+        let of = |bot, five| Job { chairs, ..job(vec![arm(bot)], five, false) };
+        agrees(&of(OTHER, Five::Strong(Arc::new(PLAIN))), 400);
+        for kind in Kind::ALL {
+            let same = of(PLAIN, Five::Weak(kind)).row(0).unwrap().arms[0];
+            assert!(same.decisions > 0);
+            assert_eq!((same.chips, same.ways, same.forks), (0.0, [0.0; 3], 0));
+        }
+    }
+    for chairs in [0, 1, 7] {
+        assert!(Job { chairs, ..job(vec![arm(PLAIN)], Five::Weak(Kind::Formula), false) }.row(0).is_err());
     }
 }
 
@@ -1434,6 +1452,7 @@ fn at_a_mixed_table_the_weak_ones_move_on() {
     for (weak, lone) in [(0, false), (5, false), (2, true)] {
         assert!(job(vec![arm(OTHER)], Five::Mixed(Kind::Formula, weak, Arc::new(PLAIN)), lone).row(0).is_err());
     }
+    assert!(Job { chairs: 5, ..job(vec![arm(OTHER)], Five::Mixed(Kind::Formula, 2, Arc::new(PLAIN)), false) }.row(0).is_err());
 }
 
 /// The tables from before the mixed ones, as the engine of before gave them (30 December 2026, e813b061): seating some of both changed none of them.

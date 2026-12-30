@@ -1,6 +1,6 @@
 # What does somebody win who knows everything, if the council is braver against full accounts? ($0, on a lab file)
 
-**Status, 29 December 2026, 20:10 UTC: the search is read (1a), the prices play on fresh deals (1b).** Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
+**Status, 29 December 2026, 23:20 UTC: closed. The answers stand elsewhere now:** what a cheat who knows everything takes, on the real file, in `../rented/RESULTS.md`, and what a realistic one takes in `../real_cheat/README.md`. Here stand the lab's strikes; steps 3 to 5 weren't played here (see the end). Nothing here adopts anything.
 
 **Like you're five.** Our robot dares more against somebody who has already lost a lot to us. So somebody could lose a little on purpose, or just use the trust that every newcomer gets, and then hit back while the robot is daring. We play that somebody, as clever as we can make them, and count what they get.
 
@@ -45,6 +45,17 @@ Five councils with notes that stand still, open to the attacker in every hand (a
 - **What a strike is worth:** its win at open councils less its own win at plain files on the same deals, divided by the share of councils that are open, plus how far it is behind the better one of `trap6` and `fcpa6` at plain files (as in `../../room_safety/`). Who isn't behind there gets nothing on top: they would play that strike at plain files too (made clear at 19:44 UTC, after the first reading of 1a and before any price). Beside it the first part alone, which is never less than what a clever attacker gains who may choose among all of them.
 - **A new strike is better** if it is ahead of `trap6` by two errors on the fresh deals. If so, it takes `trap6`'s place in everything below.
 
+**Read at 23:16 UTC (`reading-prices.txt`; blinds a hand, 16 sessions of 300 deals, all five councils open):**
+
+| Way of playing | The worst strike of these three | Worth | Price by the rule | Price in use |
+| --- | --- | ---: | ---: | ---: |
+| Today's | `trap-half` after `gives:6` | +0.389 ± 0.085 | **0.12** | 0.06 |
+| `agreed`, only after `small:1` | `trap-half` | +0.662 ± 0.094 | **0.17** | 0.19 |
+
+- **Today's price is too low on the lab file as well,** by every strike with `trap6` or `trap-half`, also after `small:1` alone (0.09 and 0.10).
+- **For `agreed` 0.19 would just hold against these,** but the strike that breaks it on the real file isn't among them: `trap-all`, which lies in wait before the flop too. My search had seen it (+0.59 ± 0.31 in 8 short sessions), found it level with the others inside that error, and passed over it. **That was the hidden loss that this search was for, and it missed it:** eight sessions of 100 deals were too few to put it aside.
+- **`trap-half` isn't clearly better than `trap6`:** ahead by 0.033 ± 0.024 at `agreed`, 1.4 errors. By the plan's rule it doesn't take its place.
+
 ## Step 2: the price of each way
 
 The old rule: the worst strike's worth and two errors, divided by five, rounded up to the next cent. Do 0.19 for `agreed` and 0.24 for `average` still hold? `plain` gets its first price.
@@ -86,3 +97,7 @@ Which floor, which price or which credit makes it as safe (`paper.py floor`). Fo
 New in `engine/crates/council/examples`, for measuring only: more attackers (`players/attackers.rs`), somebody who bets at every small pot (`stabs:N`), one council among weak players in `planner` (`--beside`), and in its rows how many councils were open in a braver way. `run.sh` plays the steps, `paper.py` does the sums, `read.py` reads the strikes.
 
 `paper.py` without a braver way gives the figures of `../../planner/read.py` (`Paper`) to the fourth digit, on made-up rows.
+
+## What wasn't played here
+
+At 22:41 UTC the manager moved the work to `../real_cheat/README.md`, because the rented machine had answered the same questions on the real file. **Not dealt:** `agreed` after `gives:6` and the prices of `average` and `plain` on fresh deals (step 1b), the planner (step 3), the credits (step 4), and what would make a form as safe as today's (step 5). The rented page has all of these but the last one in full, with these programs. The payers of step 3 (seeds 1,320,364 and 365) and `lone` (368 and 369) are played for the new page.

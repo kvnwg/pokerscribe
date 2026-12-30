@@ -3,3 +3,5 @@ agreed	&agree=off&bluffs=agree
 average	&agree=off
 plain	&agree=off&margin=0
 free	&agree=off&margin=0&hedge=0
+fitted	&agree=off&bluffs=agree&pull=1:1:0.03
+trim	&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03
