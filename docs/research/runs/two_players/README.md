@@ -6,7 +6,7 @@ Our bot learned poker at a table with six chairs. With only two people at the ta
 saw that. Today it just pays whatever the other one asks, with any cards. So we write it a second book, only for two. The book is small, because two people can do far fewer things than six, and so our
 free computer can write a very fat one in one night. Then we let it play against others and against somebody who looks for holes in it.
 
-**Status (30 December 2026, 18:10 UTC): the book is trained, and six of the eight questions are read (section 7); all six are good.** B0 plays now, then the river thinking, by themselves until about 23:00 UTC (estimated).
+**Status (30 December 2026, 20:05 UTC): the book is trained, and seven of the eight questions are read (section 7); all seven are good.** The river thinking plays now, until about 22:50 UTC (estimated).
 The plan was fixed before the first counted hand; one thing in it changed at 11:16 UTC, before any was played: 74 million rounds, not 148 (section 2, "What was wrong").
 Everything is offline: our own bots against each other.
 
@@ -137,6 +137,7 @@ All measured, 30 December 2026. bb/100 at 100 blinds, both chairs on the same ca
 
 | | Question | Deals | Result | AIVAT | |
 | --- | --- | ---: | ---: | ---: | --- |
+| a | Against B0, our old rule bot | 60,000 | +15.19 ± 2.42 | +14.82 ± 1.89 | clearly |
 | h | Against the bot that calls everything (so plays our best six-player file at two chairs) | 400,000 | +217.10 ± 1.67 | +216.52 ± 1.39 | clearly |
 | h | Against `tag` | 400,000 | +35.01 ± 0.73 | +35.04 ± 0.59 | clearly |
 | h | Against `tag-loose` | 400,000 | +30.53 ± 0.80 | +30.45 ± 0.65 | clearly |
@@ -156,6 +157,7 @@ What an attacker wins who knows the book and looks for holes. Less is better:
 | f | `fcpa6`, 400,000 deals | 85.4 ± 1.7 | 86.0 ± 1.7 | not measured |
 | f | `wide-t`, 40,000 deals | 92.4 ± 5.4 | 111.8 ± 5.5 | not measured |
 
+- **a: the book beats B0 clearly** (6.3 errors), with no illegal move in 120,000 hands. The book of Phase 6 beat B0 by +16.3 ± 4.1, but with 200 blinds, so the two figures don't compare the two books.
 - **c: the wide menu pays**, +2.10 ± 0.24 over both sets of cards. Both books have our own kind of menu, so this isn't strength against strangers.
 - **b: believing in the wrong stacks costs about 6 bb/100** (+5.95 ± 0.47 over both sets of cards). The partner stands in for the old book of Phase 6, so this doesn't say that we beat our old book.
 - **e: the attacker wins clearly less** than from November's best book: 54.8 less with two bets (5.4 errors), 417.9 less with 56 sizes (41 errors). So a wide menu closes most of the hole that odd bet sizes tore.

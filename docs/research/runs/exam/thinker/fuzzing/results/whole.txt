@@ -1,0 +1,18 @@
+whole: 1 habits, 40 table numbers or more, 142419 thread seconds, answers that don't agree with themselves: 0
+t-ours    -0.10 ± 1.15  z  -0.1   89.0 forks/100  streets +0.01 +0.77 -1.85 +0.97  on=after.free.weak~0.33+on=turn.free.weak~0.25+on=flop.bet.two.small.weak~min+on=after.bet.more.small~0.33+on=river.free.last.weak~0.25+on=flop.bet.two.small.weak~0.33+on=flop.free.more.small.good~2.5+on=river.free.first.two.good~0.1+on=river.free.first.weak~0.33+on=after.free.last.small.weak~0.33: All ten habits together that were best against ours in round 1, the best first.
+
+32 table numbers with details, of 500 hands each
+all                                       -0.20 ± 1.38    89.3 in a hundred hands
+three or more left                        +2.47 ± 0.30     5.1 in a hundred hands
+three or more left, facing a bet          +1.10 ± 0.25     0.8 in a hundred hands
+three or more left, flop                  +2.03 ± 0.28     4.3 in a hundred hands
+three or more left, nobody has bet        +1.37 ± 0.20     4.3 in a hundred hands
+three or more left, river                 +0.14 ± 0.06     0.2 in a hundred hands
+three or more left, turn                  +0.29 ± 0.14     0.7 in a hundred hands
+two left                                  -2.67 ± 1.38    84.1 in a hundred hands
+two left, before the flop                 +0.01 ± 0.01     0.0 in a hundred hands
+two left, facing a bet                    -8.97 ± 1.15    24.0 in a hundred hands
+two left, flop                            -1.18 ± 0.31    36.6 in a hundred hands
+two left, nobody has bet                  +6.30 ± 0.97    60.1 in a hundred hands
+two left, river                           +0.62 ± 1.02    20.3 in a hundred hands
+two left, turn                            -2.12 ± 0.57    27.2 in a hundred hands

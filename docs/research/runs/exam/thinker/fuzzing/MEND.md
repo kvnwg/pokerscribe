@@ -2,9 +2,9 @@
 
 ## Like you're five
 
-When somebody bets a little, our file thinks it was more, and gives up too often. Somebody who knows this takes 10 blinds in a hundred hands from the file. Our real bot also thinks for itself when two are left, so perhaps it doesn't fall for it. That is being played now. In case it does, here are three small mends. Each is one word in the bot's name. None of them needs training. Before we take one, we ask two things: is the hole shut, and does it cost us anything against ordinary people, who bet small for honest reasons?
+When somebody bets a little, our file thinks it was more, and gives up too often. Somebody who knows this takes 10 blinds in a hundred hands from the file. Our real bot also thinks for itself when two are left, so perhaps it doesn't fall for it. We played it. It doesn't: he wins nothing from our real bot. But where three or more are left our bot doesn't think, and there he still wins 2 or 3. So here are three small mends. Each is one word in the bot's name. None of them needs training. Before we take one, we ask two things: is the hole shut, and does it cost us anything against ordinary people, who bet small for honest reasons?
 
-**Status (16:55 UTC): the plan is ready, with sizes and a line for each machine (section 5). The words are built, off unless named. No counted hand is played.** The hole itself: [README.md](README.md). The match that says whether the whole best bot has it is read at about 19:15 UTC; steps 0, 1 and 3 for `bc` don't wait for it.
+**Status (19:20 UTC): the plan is ready, no counted hand is played.** The match against the whole best bot is read ([README.md](README.md)): **the hole is closed there, -0.10 ± 1.15.** So step 2 falls away, and with it `a` and `ac` as mends for our bot. What is left is +2.47 ± 0.30 in pots of three and more, and that is where `bc` speaks: steps 0, 1 and 3 for `bc` stay as written, with the eight lines in section 5. The words are built, off unless named.
 
 ## 1. Where it comes from
 
@@ -105,6 +105,8 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 - **At most 0.5 bb/100 lost at the folk, and at most 0.5 at the mean of the exam's three, two errors included** (x - 2 errors > -0.5, each of the two by itself).
 - **Among strong strangers no loss at 0.2** (the manager, 15:17 UTC), read as the exam reads it: the mean of `second`, `small` and the outside bot, two errors included (x - 2 errors > -0.2). The first two are exactly 0 by step 0, so it allows 0.6 at the outside bot by itself; his own figure is said beside it, so that nothing hides in a mean.
 - `gut` and the mixed table are reported. No line was given for them. If a word loses more than 0.5 for certain at one of them, that stands in the headline, and the manager decides.
+
+**When `bc` counts as a mend** (added at 19:15 UTC, after the match against the whole bot and before any hand of the mend, because step 2 fell away and with it the line that said "shut"): in step 1, what `t-ours` wins in pots of three and more from the plain file that reads with `bc`, less half of what he wins there from today's reading, plus two errors of that difference, is under 0. The same cards, `where.py`. Today it is +2.06 ± 0.15 there. If `bc` doesn't reach it, `b` and `c` by themselves are asked the same.
 
 **Which word is taken:** of those that shut the hole and pass the cost, the one that loses least at the mean of the folk and the three. If the next one is within one error of the difference, the narrower one: `b`, `c`, `bc`, `a`, `ac` in this order. If none shuts it, idea (d) is the next one to build a plan for. If one shuts it and costs too much, (d) too.
 

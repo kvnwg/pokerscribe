@@ -286,6 +286,11 @@ pub struct Job {
     pub pairs: usize,
     /// The ways of averaging that are worked out. The others read 0.
     pub ways: Vec<Hands>,
+    /// Of the hands that a bot could hold in the chair of two ([`Plays::Apart`], [`Plays::Versus`]) only those of one part in so many are asked about: the part in which the
+    /// hand lies that it was dealt ([`part_of`]). 1: all of them. The mean stays what it is: the parts are fixed before a card is dealt, so once it is known in which of
+    /// them the dealt hand lies, every hand of that part is as likely as it was. What is left out only makes a figure a little less sure, and a bot that plans its next
+    /// moves needs nearly all its time for these questions. Every chip, move and pot stays the same.
+    pub own_parts: usize,
     /// The people of [`Five::People`] once more, for [`Hands::All`]: they go through the same hands in the same chairs, so they are in the same mood, and are
     /// asked with every hand what they would have done, [`ASKED`] times if they can't say their chances. **Nearly exact:** their chances of having each
     /// hand are then counted, not known. `None`: their hands stay as they were dealt.
@@ -503,6 +508,25 @@ impl Two {
     fn mean(&self) -> Vec<f64> {
         self.weights[0].iter().zip(&self.weights[1]).map(|(a, b)| 0.5 * (a + b)).collect()
     }
+}
+
+/// In which of `parts` parts a hand lies ([`Job::own_parts`]). The 169 starting hands stand in a row, pairs, suited and not suited, each from the highest down, and are
+/// given out one by one like cards: so every part has as many good ones as bad ones, and every suit of each. With more parts than that the two cards themselves are given
+/// out: at 1,326, one part for every hand there is, nobody asks about another hand than the one that was dealt.
+fn part_of(hand: [Card; 2], parts: usize) -> usize {
+    if parts > 169 {
+        return combo_index(hand[0], hand[1]) % parts;
+    }
+    let [a, b] = hand.map(|c| c as usize / 4);
+    let (high, low) = (12 - a.max(b), 12 - a.min(b));
+    // The hands with a higher high card: 12 with an ace, 11 with a king, ...
+    let place = high * (25 - high) / 2 + low.max(high + 1) - high - 1;
+    let start = match (a == b, hand[0] % 4 == hand[1] % 4) {
+        (true, _) => high,
+        (_, true) => 13 + place,
+        _ => 13 + 78 + place,
+    };
+    start % parts
 }
 
 /// How far the chances of a hand may be from adding up to 1, and two answers about one hand from each other.
@@ -827,9 +851,11 @@ impl Job {
             None => None,
         };
         let bots = std::array::from_fn(bot_at);
+        let dealt = part_of(start.hole_cards(HERO), self.own_parts);
+        let could = |h: usize| (part_of(combo_cards(h), self.own_parts) == dealt) as u8 as f64;
         let two = minds.get_mut(HERO).and_then(|m| m.as_mut()?.two()).map(|v| Two {
             bots: std::array::from_fn(|k| v.minds[k].this_hand().expect("both say how they play every hand they could hold")),
-            weights: std::array::from_fn(|_| vec![1.0; NUM_COMBOS]),
+            weights: std::array::from_fn(|_| (0..NUM_COMBOS).map(could).collect()),
             known: 0,
         });
         let mut seen = Seen { before: vec![], known: [0; MAX_PLAYERS], weights: std::array::from_fn(|_| vec![]), bots, two, forks: vec![] };
