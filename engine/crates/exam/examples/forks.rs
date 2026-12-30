@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
-//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|bot:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
+//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]]
@@ -34,6 +34,9 @@
 //!
 //! `bot:NAME` as the table: each arm alone among five of that bot, and what it wins from them (`exam::forks::Five::Bot`). Every seat's forks count, so the two
 //! may stand on different files; the plain file is best the five's own. A council, or one with a searcher, sits there with five sets of notes.
+//!
+//! `mixed:2:formula:NAME` as the table: two of these weak players (those of the table `formula` at the same number) and three copies of that strategy; the weak ones move on
+//! by a chair from one table number to the next (`exam::forks::Five::Mixed`).
 //!
 //! `more:NAME than NAME`: two councils, each with a searcher or without, in one chair, and what the first wins more than the second (`exam::forks::Plays::Versus`): far
 //! calmer than two arms, because both judge the same hands. Its `chips` are twice what the one who played the hand won more than the file, with
@@ -245,6 +248,11 @@ fn main() -> Result<(), String> {
         None if table == "gut" => {
             let seed = need("--players")?.parse().map_err(|_| "--players: a seed of gut's")?;
             Five::People(Arc::new(move |number| Ok((0..5).map(|seat| Agent::of("gut", Anew(gut::Gut::new(gut::tables::traits(seed, number, seat))))).collect())))
+        }
+        None if table.starts_with("mixed:") => {
+            let bad = || format!("{table}: mixed:N:KIND:NAME");
+            let [weak, kind, name] = table["mixed:".len()..].splitn(3, ':').collect::<Vec<_>>()[..] else { return Err(bad()) };
+            Five::Mixed(Kind::named(kind).ok_or_else(bad)?, weak.parse().map_err(|_| bad())?, open(name)?)
         }
         None if table.starts_with("bot:") => Five::Bot(Arc::new(bot(&table["bot:".len()..])?)),
         None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
