@@ -1,6 +1,6 @@
 # A safer way for the new trust rule: no extra calls, no extra bluffs ($0, on free machines)
 
-**Status, 29 December 2026: the plan, written before any hand of it.** An idea test. It adopts nothing and changes no gate. How safe is safe enough is the owner's to say.
+**Status, 30 December 2026, 02:35 UTC: answered, but not as planned. Leaving out the extra calls costs more than half of the win, so `safer` is out. The form that holds is `trim`: no extra bluffs, another bet size only where all four models agree, and the calls stay.** With the gate that climbs it wins 21.8 ± 1.2 bb/100 more than today's council, and a perfect cheat takes far less from it than from today's with five of ours at the table, about as much with two or one ("Candidate B is `trim`", below). It sits in an exam since 02:30 UTC. An idea test: it adopts nothing and changes no gate, and how safe is safe enough is the owner's to say.
 
 **Like you're five.** Our robot plays small tricks on weak players. A very clever cheat could act weak and turn the tricks around. A helper looked at every kind of trick (`../../worth_price/README.md`): two kinds win us almost nothing, but the cheat gets nearly half of all they take from exactly these two. So we leave these two out and look at what is left.
 

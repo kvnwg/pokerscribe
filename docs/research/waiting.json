@@ -135,10 +135,14 @@
   },
   "the-braver-form-is-chosen": {
    "what": "One form of the braver council is chosen from the rented test, the safety test and the fielded test, with its price",
-   "happened": null
+   "happened": "2026-12-30"
   },
   "owner-on-the-braver-exam": {
    "what": "The owner says yes to the braver bot's exam (at most $4.50 on a rented machine) and to how safe is safe enough",
+   "happened": null
+  },
+  "the-braver-exam-read": {
+   "what": "The exam with both candidates is read (docs/research/runs/exam/braver/)",
    "happened": null
   }
  },
@@ -147,7 +151,7 @@
    "name": "bold-council",
    "worth": "big",
    "what": "A memory part that is braver against players whose accounts are full",
-   "figure": "on the real file with all four kinds of model seated, 400 sessions a kind (rented, 29 December, $1.98): over five kinds of weak players +10.3 ± 0.8 bb/100 more than today's council for the candidate `bold-agreed`, +14.8 ± 0.9 with models pulled towards the player (`bold-fitted`). Its price of 0.19 doesn't hold (a new strike, `trap-all`: 0.26). Somebody who knows everything takes 14.1 instead of 13.6 from five of ours, 20.0 instead of 9.3 from one of ours alone. A learned judge: no. Gifts that nobody shows: can't be booked safely (council/unshown/README.md)",
+   "figure": "on the real file with all four kinds of model seated, 400 sessions a kind (rented, 29 December, $1.98): over five kinds of weak players +10.3 ± 0.8 bb/100 more than today's council for the candidate `bold-agreed`, +14.8 ± 0.9 with models pulled towards the player (`bold-fitted`). Its price of 0.19 doesn't hold (a new strike, `trap-all`: 0.26). Somebody who knows everything takes 14.1 instead of 13.6 from five of ours, 20.0 instead of 9.3 from one of ours alone. A learned judge: no. Gifts that nobody shows: can't be booked safely (council/unshown/README.md). Since 30 December the two best forms sit in an exam (`the-braver-exam`); the helpers go on with better corrections and a real cheat",
    "where": "docs/research/runs/council/bold/rented/RESULTS.md",
    "state": "running",
    "waits_for": [],
@@ -157,21 +161,41 @@
    "name": "trust-alone",
    "worth": "big",
    "what": "A price that goes by the square of the number of councils that there may be, and a large credit (`copies=2`): careful among copies of ours, generous when we sit alone",
-   "figure": "first look on the real file, 8 sessions a kind of weak player: +34.1 ± 7.0 bb/100 more than today's council, on cards that flatter (best guess about 25). On paper somebody who knows everything takes +5.0 (+6.5) from five of ours instead of today's +13.6 (+22.3), about +22 from two and from one alone. Coming back under new names is the hole, and a shared credit (`lent=1`) closes it. Among strong strangers not settled",
+   "figure": "`lent-rise-0.02`: +31.4 ± 1.5 more than today's council at three weak kinds, -0.10 ± 0.11 among strong strangers. In the exam since 30 December",
    "where": "docs/research/runs/council/alone/README.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
-   "who": "five free machines (weak tables), the manager's container and claude/mixed-pots-1 (strong strangers), claude/fresh-eyes-1 (the ways to break it at the table), claude/bold-rented-1 (the second rented job, ready, waits for the owner's Mac)"
+   "who": "the manager"
   },
   {
    "name": "safer-alone",
    "worth": "big",
    "what": "The new trust rule without extra calls and extra bluffs, and with a shared credit: nearly the same win, and much less for a cheat",
-   "figure": "on the lab file these two kinds of moves are a tenth of the win and nearly half of what the worst cheat takes. On the real file: not known yet",
+   "figure": "`trim-rise-0.02`: +21.8 ± 1.2; a perfect cheat takes far less from it than from today's council with five of ours (0.9 against 13.5 on paper), about as much with two or one. In the exam since 30 December",
+   "where": "docs/research/runs/council/alone/safer/README.md",
+   "state": "done",
+   "waits_for": [],
+   "who": "the manager"
+  },
+  {
+   "name": "a-cheat-who-picks-his-cards",
+   "worth": "middle",
+   "what": "A cheat who holds his notes just under the gate and opens it only when he has good cards; the likely cure is the gate as it stood when the hand began",
+   "figure": "on paper 8.4 in place of 3.2 bb/100 from B with two of ours, 17.9 in place of 6.6 from A",
    "where": "docs/research/runs/council/alone/safer/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "13 free machines since 29 December, 23:50 UTC: five kinds of weak tables, eight shares of the cheat"
+   "who": "claude/fresh-eyes-1 since 30 December, 02:35 UTC"
+  },
+  {
+   "name": "where-the-rest-lies",
+   "worth": "big",
+   "what": "From the 30 to 45 bb/100 that the council wins at weak tables to the 259 that somebody wins who knows the players: which step loses how much",
+   "figure": "+259 with the players known, +102 with our four kinds and an open gate, 30 to 45 really won",
+   "where": "docs/research/runs/council/worth_price/ALONE.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/council-judge-1 since 30 December, 02:36 UTC"
   },
   {
    "name": "mixed-pots",
@@ -179,11 +203,9 @@
    "what": "The council also wins from weak players while strong ones are still in the hand: the weak ones' accounts pay for the risk",
    "figure": "two weak of five, lab files, 29 December: a council that asks nothing of the strong ones still in wins +3.23 ± 0.80 bb/100 more than today's, 1.63 with two errors off where 2 were asked: stopped. The braver ways win 2.7 ± 1.2 of it without opening a hand beside a strong player. Look again when the new form is chosen: it may change who is asked",
    "where": "docs/research/runs/fresh_eyes/MIXED.md",
-   "state": "waiting",
-   "waits_for": [
-    "the-braver-form-is-chosen"
-   ],
-   "look_again": "2027-01-02"
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/mixed-pots-1, with the chosen forms"
   },
   {
    "name": "worth-their-price",
@@ -209,11 +231,11 @@
    "name": "the-sealed-people-once",
    "worth": "big",
    "what": "The chosen braver form, today's council and V2 play the folk's sealed people, whom nobody has met. They can be asked only once",
-   "figure": "about 2.5 hours on 4 cores, $0; the program is tools/council/sealed.py",
+   "figure": "about 2.5 hours on 4 cores, $0; the program is tools/council/sealed.py. On the 18 machines of the exam it takes a quarter of an hour, so it waits for the exam and is played only for what passes",
    "where": "docs/research/runs/fresh_eyes/BRIEF.md",
    "state": "waiting",
    "waits_for": [
-    "the-braver-form-is-chosen"
+    "the-braver-exam-read"
    ],
    "look_again": "2026-12-31"
   },
@@ -221,11 +243,21 @@
    "name": "the-braver-exam",
    "worth": "big",
    "what": "The exam of our best bot with the braver council against today's best bot",
-   "figure": "about 2.9 hours on one rented machine, at most $4.50; the kit is being tested on claude/braver-exam-1",
+   "figure": "two candidates, `lent-rise-0.02` and `trim-rise-0.02`; $0; 5 to 6 hours",
    "where": "docs/research/runs/council/bold/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "18 free machines since 02:30 UTC on 30 December, about 6 hours"
+  },
+  {
+   "name": "adopt-the-braver-bot",
+   "worth": "big",
+   "what": "Our best bot with one of the two braver councils",
+   "figure": "about 20 to 30 bb/100 more from weak players, if the exam says so",
+   "where": "docs/research/runs/exam/braver/PLAN.md",
    "state": "waiting",
    "waits_for": [
-    "the-braver-form-is-chosen",
+    "the-braver-exam-read",
     "owner-on-the-braver-exam"
    ],
    "look_again": "2026-12-31"
@@ -555,7 +587,7 @@
    "where": "docs/research/runs/strong_guess/README.md",
    "state": "waiting",
    "waits_for": [],
-   "look_again": "2026-12-30"
+   "look_again": "2027-01-03"
   },
   {
    "name": "safe-thinking",
@@ -959,7 +991,7 @@
    "where": "docs/research/runs/anchored/README.md",
    "state": "waiting",
    "waits_for": [],
-   "look_again": "2026-12-30"
+   "look_again": "2027-01-10"
   }
  ]
 }
