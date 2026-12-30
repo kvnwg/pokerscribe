@@ -77,4 +77,32 @@ The words exist already: `calls=off` and `bluffs=off`. Besides, a helper found t
    Then the owner has a real choice: A wins most, B gives nobody more than today's bot does. If B fails one of the two, A goes alone.
 3. Strikes on the real file: `fitted` (A's way), then `trim`.
 
+**Read at 02:30 UTC. `trim-rise-0.02` holds both and sits in the exam beside `lent-rise-0.02`.** But the second condition needed a mended sum; both stand here.
+
+- **It wins:** +21.8 ± 1.2 bb/100 more than today's council in the mean of the three kinds (`formula` +32.2 ± 2.5, `amateur` +11.7 ± 2.1, `learned` +21.6 ± 1.6; 1,072 evenings, priced), 69 ± 3 of 100 parts of A's lead. Among the strong strangers +0.06 ± 0.29 (144 and 136 sessions only).
+- **What a perfect cheat takes from each of ours,** bb/100 on paper, the middle and in brackets the upper end:
+
+| | five of ours | two | one alone |
+| --- | ---: | ---: | ---: |
+| today's council | 13.5 (22.3) | 7.8 (16.2) | 9.3 (16.6) |
+| **B, `trim-rise-0.02`** | **0.9 (1.8)** | **3.2 (6.1)** | **1.7 (6.5)** |
+| A, `lent-rise-0.02` | being played | 6.6 (10.0) | being played |
+
+- **The mend, and why it is allowed to count.** Before it, the column "one alone" said 10.4 for B and 9.3 for today's, so B would have failed by 1.1. A checker from outside, who had written none of this, found the fault at 02:24 UTC, before B's last strikes were in ([his page](https://github.com/kvnwg/pokerscribe/blob/claude/yardstick-2/docs/research/runs/council/alone/safer/CHECK.md)). At a table with four weak players `trap6` gets 0.108 ± 0.018 blinds a hand more from B than from our plain file, but he wins 1.4 a hand there in all, and `trap-all` wins 3.0. No perfect cheat gives up 1.6 for 0.1. With five and two of ours a plan was docked for that all along; alone it had been forgotten. `trap-all` gets 0.018 ± 0.025 more from B, and 0.096 ± 0.038 more from today's council. A count by hand from the raw rows says the same.
+- A second, smaller mend: the cheat's plan is now picked by what his whole evening is worth, not by the strike alone. That moves only today's figure with two of ours, from 6.3 to 7.8.
+- Today's figure alone comes from 8 sessions a kind, B's from 32. Today's other 24 are being played on the same deals.
+- **What may be said, by the checker's word** ([his page](https://github.com/kvnwg/pokerscribe/blob/claude/yardstick-2/docs/research/runs/council/alone/safer/CHECK.md), 02:33 UTC): with five of ours B gives a cheat far less than today's bot, under every plan he could think of. **With two or one it is "about as much": the rows can't rule out 8 to 10 more or less.** On the same cards B less today's is -0.024 ± 0.051 a hand for `trap-all` alone. A alone gives about three times as much as today's (+0.325 ± 0.067 a hand more on the same cards, `learned` only so far).
+- **Plans that this sum leaves out,** each at its best, the middle, from his table:
+
+| | today, five | B, five | today, two | A, two | B, two | today, alone | A, alone | B, alone |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| buys trust before the flop | 24.8 | 0.9 | 10.5 | 6.6 | 3.2 | 9.0 | 26.8 | 1.8 |
+| comes back under new names | 24.7 | 8.5 | 9.8 | 24.7 | 12.8 | 8.1 | 25.6 | 1.8 |
+| **picks his cards** (new) | 22.8 | 2.7 | 9.0 | 17.9 | 8.4 | 7.9 | 23.4 | 1.8 |
+| a friend pays | 32.5 | 0.9 | 12.0 | 22.2 | 7.4 | 9.3 | 26.9 | 1.8 |
+
+  **Picking his cards** is new: a hand is charged only if the council is open, so he keeps the gate just shut and opens it with one weak move when he holds something. Nobody has played it. The likely cure: the gate as it stood when the hand began.
+- Never struck: one of ours alone among strong strangers, and a disguise made for B's own way of asking (the average of the models, not all four).
+
+
 **Seeds:** none new. The first job's cards 1,320,422 to 1,320,426 (sessions 70,000 to 70,399) and the second job's 1,320,361, 1,320,363, 1,320,368, 1,320,369. The folk's sealed people are played by nobody.
