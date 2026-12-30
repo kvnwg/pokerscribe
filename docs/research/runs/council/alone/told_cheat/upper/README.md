@@ -55,6 +55,8 @@ The manager's, of 16:14 UTC. One run gives all lines, because our side doesn't a
 - Checked once against one line that was really played on the same cards: it has to agree to a few hundredths of a blind.
 - Read at 17:05 UTC with the tables that are whole then; every kind the same weight, by session, one error.
 - **The tightest line that keeps at least 85% of the told door's gain over B in the mean of the exam's three kinds (`formula`, `amateur`, `learned`) and at least 70% at the folk is the one that sits.** If none does: the loosest of them that the attackers leave standing.
+- The reader is [`lines.py`](lines.py), written before any figure was read. "Open hands kept": of the hands in which only the told door was open to everybody in at one of our decisions, those that the line leaves open.
+- Without the line the told form is the same as the endless purse of `../clean/`: 12 sessions, no difference at all.
 - B untold was played before at six of these tables (`../clean/`), and it is the same to the last bit; those rows are used again. The told form is played without the fifth plan (`plans=file`), so that they fit beside it.
 
 ## The rule, before any hand of it was counted
