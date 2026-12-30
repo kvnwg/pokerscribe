@@ -21,3 +21,6 @@
 2026-12-30T11:51:56Z practice-amateur.schoolF.csv is there
 2026-12-30T11:52:01Z failed: schoolB
 2026-12-30T11:52:01Z it is over
+2026-12-30T11:52:03Z DONE AND PUSHED
+2026-12-30T11:53:43Z machine 1/9, counted: started from 64b73ccd6ba8f15b965ea739231c31d62cc98775
+2026-12-30T11:53:54Z files here: five patch second small big out; cards: k200 k10 k200-second buckets-200
