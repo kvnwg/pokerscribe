@@ -93,6 +93,16 @@ At the weak tables all three files are guesses, as it would be fielded.
 - **Told beside it, deciding nothing** (`results/others_counted.txt`): with a slip of 0.02 0.7% and 82.0%. **One file alone does much of it:** `second` against the outside bot 3.5% instead of 6.8%, the outside bot against `second` 2.0% instead of 6.3%. `big-tree`, a relative of ours, helps least (4.8% and 6.1%).
 - **Why it works:** strong files trained apart make more of the same odd moves than our weak kinds do. So what is odd to our file, but not to another strong one, no longer counts as weak.
 
+**The late hands** (looked at afterwards, 06:09 UTC; it decides nothing). `../alone/SITS_ALONE.md`, "Who opens the gate late there", found that what the word "alone" costs at strong tables is lost in hands 101 to 300, against one strong player whom the notes put far above the line, so that no steeper rise mends it. On the same counted rows:
+
+| Hands | Strangers, `rise=0.02` | Strangers, third answer | Weak ones, `rise=0.02` | Weak ones, third answer |
+| --- | ---: | ---: | ---: | ---: |
+| 1 to 30 | 3.6% | 1.1% | 43.7% | 39.5% |
+| 31 to 100 | 5.7% | 1.4% | 81.0% | 79.3% |
+| **101 to 300** | **4.1%** | **1.0%** | **92.1%** | **91.7%** |
+
+So it helps there as much as anywhere, and what it takes from the weak ones it takes at the start of an evening. **If it isn't enough in chips,** the manager's second, cheaper cure is measured beside it on the same cards: with one player left whom the third answer doesn't call surely weak, no push (no bet where nobody has bet, no raise that the file doesn't make), and everything else as today.
+
 **A trap for whoever examines such a bot:** the strangers in our exams are `second`, `small` and the outside bot. A bot that carries two of these files knows its examiners. Its strong tables must seat somebody whose file it doesn't carry, as here.
 
 ## Step 2, only if step 1b passes: what it wins and loses at the table (written 30 December, 05:46 UTC, before the counted figures of step 1b and before any hand of this step)
