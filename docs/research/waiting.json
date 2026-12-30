@@ -295,11 +295,11 @@
    "name": "the-wild-bluffer",
    "worth": "big",
    "what": "Somebody who bluffs wildly on purpose to look weak and then strikes, against today's council, A and B on the real file",
-   "figure": "lab files: after 100 hands of storms an open B gives him 1.79 ± 0.15 blinds a hand, today's 0.41 ± 0.09, but over an evening he gained nothing from B (-0.29 ± 0.19 to -0.37 ± 0.16)",
+   "figure": "real file, an evening on paper with the bluffing paid for, B less today's council: -7.6 bb/100 alone (upper figure -6.6), -8.1 with two, -25.7 with five (5 allowed), so B holds; A less today's +15.8 alone, so A fails",
    "where": "docs/research/runs/council/alone/storms/README.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
-   "who": "eleven free machines since 08:16 UTC on 30 December; claude/fresh-eyes-1 reads it once, about 10:15 UTC"
+   "who": "read once by claude/fresh-eyes-1 at 09:25 UTC on 30 December"
   },
   {
    "name": "adopt-the-braver-bot",

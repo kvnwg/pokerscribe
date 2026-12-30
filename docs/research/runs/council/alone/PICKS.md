@@ -26,7 +26,7 @@ our file's moves when they aren't. On paper he then takes, in bb/100 over an eve
 
 The paper lets him steer for nothing and shut the gate at will. Nobody had played it.
 
-**The same disguise on the real file, at today's council, A and B:** [`storms/README.md`](storms/README.md), a kit for free machines, ready since 30 December 2026, not played yet.
+**The same disguise on the real file, read at 09:25 UTC on 30 December 2026** ([`storms/README.md`](storms/README.md)): it works there too, but over an evening he takes less from B than from today's council at every seat (alone -2.9 against +4.8 bb/100, five of ours -0.8 against +24.9), and far more from A alone (+20.5).
 
 ## 1. The cheat, played
 

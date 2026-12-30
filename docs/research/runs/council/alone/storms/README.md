@@ -1,6 +1,59 @@
 # The wild disguise on the real file: what a cheat takes from today's council, from A and from B ($0, 16 free machines, about an hour)
 
-**Status, 30 December 2026: the kit is ready, no hand of it on the real file has been played.** Until it is read, nobody says "nobody takes more from B than from today's bot".
+**Status, 30 December 2026, read once at 09:25 UTC: B holds line 3 of [`../../../exam/braver/PICK.md`](../../../exam/braver/PICK.md).** Over an evening, the bluffing paid for, the wild bluffer takes less from B than from today's
+council, at every seat, by the middle and by the upper figure. A fails it with one of ours alone.
+
+## The answer
+
+What he takes in an evening of 300 hands, blinds per 100 hands, on paper; in brackets the upper figure:
+
+| | One of ours alone among weak players | Two of ours | Five of ours |
+| --- | ---: | ---: | ---: |
+| today's council | +4.8 (+7.2) | +15.5 (+22.2) | +24.9 (+31.3) |
+| **B**, `trim-rise-0.02` | **-2.9 (+0.6)** | **+7.3 (+9.4)** | **-0.8 (+0.1)** |
+| A, `lent-rise-0.02` | +20.5 (+24.1) | +18.3 (+22.1) | +0.2 (+1.2) |
+| **B less today's** (5 allowed) | **-7.6 (-6.6)** | **-8.1 (-12.8)** | **-25.7 (-31.1)** |
+| A less today's (5 allowed) | **+15.8 (+16.9)** | +2.8 (-0.1) | -24.8 (-30.1) |
+
+Below nought means that the bluffing costs him more than the strike brings; then he leaves it. With his best disguise of before he takes 1.7 from B alone, 3.2 from two and 0.9 from five, from today's 3.3, 7.7 and
+13.6. So by rule 4 the sentence **"nobody we have takes more from B than from today's bot" stands at all three seats** (B 1.7, 7.3 and 0.9; today's 4.8, 15.5 and 24.9, each with the better one of his disguises).
+
+**What a strike brings,** blinds a hand less our plain file, on the same deals:
+
+| After `storms:100` | today's | B | A | B less today's |
+| --- | ---: | ---: | ---: | ---: |
+| alone, `trap-all` (the attacker that he takes there) | +0.103 ± 0.018 | +0.017 ± 0.027 | +0.264 ± 0.028 | **-0.086 ± 0.028** |
+| alone, `trap6` (gives up more than 1 a hand at the weak players) | +0.037 ± 0.010 | +0.109 ± 0.019 | +0.161 ± 0.019 | +0.072 ± 0.018 |
+| two, `trap-all` / `trap6` | +0.26 / +0.24 | +0.45 / +0.54 | +0.87 / +0.80 | +0.19 ± 0.09 / +0.30 ± 0.06 |
+| two beside three strong strangers, `trap-all` / `trap6` | +0.30 / +0.25 | +0.49 / +0.53 | +0.90 / +0.78 | +0.19 ± 0.09 / +0.29 ± 0.06 |
+| five, `trap-all` / `trap6` | +0.57 / +0.54 | +1.22 / +1.34 | +1.83 / +1.80 | +0.64 ± 0.14 / +0.80 ± 0.09 |
+
+- **The disguise is real** (rule 2). With five and two of ours it makes the strike at every form better, at B by +0.93 ± 0.08 (`trap6`, five), 11 errors, as on the lab file. An open hand of B is worth more to
+  him than one of today's there.
+- **But he can't pay for many open hands of B.** B's price grows with the square of how many of ours sit there, and its credit is shared among them. With five he runs dry after a few hands.
+- **Alone** B's account would last the whole evening, so there only the strike's worth counts, and it isn't there: +0.017 ± 0.027, no more than after limping (-0.001 ± 0.026). Today's and A give him more than
+  after limping (+0.065 ± 0.016 and +0.087 ± 0.033).
+- **Beside strong strangers** two of ours give him what they give beside plain files. That weak spot is closed.
+- Ours open to him after about 10 hands of storms (half of them after 6 to 12).
+
+### The soft spots
+
+Looked at after the reading, with [`after.py`](after.py) ([`after.txt`](after.txt)). They decide nothing.
+
+1. **Alone, the strike was measured at the moment when the gate opens, after about 10 hands of storms; with two and five of ours after 100.** Nobody has struck one of B's kind alone after a longer mask. For it to
+   break the line, B's strike would have to be worth about 0.2 a hand after 20 hands of mask, or 0.27 after 30, instead of 0.017 after 10: every hand of the mask costs him 1.41. What speaks against it: with five of
+   ours 100 hands of the two older disguises gave no better strike at B than 5 to 40 hands (+0.06 ± 0.09 and -0.10 ± 0.05 after `gives:6`, -0.04 ± 0.09 and -0.15 ± 0.05 after `small:1`), and alone there is no
+   trend with the hand at which the gate opened. What speaks for looking: a council among two or five is worth about 0.25 a hand to him after 100 hands, and nobody knows why the one alone gives so much less.
+   **A look at it on the lab file, written at 09:31 UTC on 30 December, before any hand of it:** one of B's kind alone, `lone --how storms:100 --after 5|20|100` (new: he strikes after so many hands at the earliest),
+   `trap-all`, three kinds of weak players, 10 sessions each, 200 deals a session, all three on the same deals (seeds 1,320,722 and 1,320,723). Closed if the strike after 20 hands, two errors added, is worth less than
+   0.2 a hand. Real if it is worth 0.2 or more in the middle: then it has to be struck on the real file before "alone" is taken for sure. In between: said as it is. The 100 hands only tell why one alone gives less.
+2. **With two and five the table leans to his side:** he is charged about 10 hands of the mask and gets the strike of 100. Charged all 100, everything falls: five of ours +0.9 (today's), -23.9 (B); two -11.0 and -15.2.
+   The difference stays on the same side.
+3. The price of the mask (1.41 and 0.37 a hand) comes from the lab file. B's lead doesn't hang on it: with a mask for nothing he would take 1.6 from B alone and 9.1 from today's.
+4. As in all strikes before: without the mend for very big raises, without `tiny-first`, without the thinking.
+
+**The rows:** the twelve packs of [`rows/`](rows/), each from the commit with its machine's last headline; no block lies in two packs. Pack 12 holds the four blocks beside strangers that machines 1, 3 and 8 couldn't play.
+The check came first: plain files and one of ours alone gave the same rows as before, to the last digit, and every one of the 77 blocks is there. The whole reading: [`reading.txt`](reading.txt).
 
 ## Why
 
@@ -19,6 +72,8 @@ bash docs/research/runs/council/alone/storms/storms_real.sh look        # what i
 ```
 
 It ends with the headline "STORMS ON THE REAL FILE, MACHINE M OF 16: ALL ITS ROWS ARE THERE", and pushes the rows unread every 15 minutes to `docs/research/runs/council/alone/storms/rows/`.
+
+**If blocks are missing** in another round: `python3 read.py check TO` names them by their rows, and from commit bf5e8111 on the start line takes `ONLY="strangers:today:12"` and a share of its own (`MACHINE=12/12`).
 
 ## What is played
 
@@ -63,6 +118,8 @@ their rows. Fed with the old rows in place of the new ones, the reader gives the
    - it **falls** if B's figure is above today's and the strike at B less the one at today's, after storms, on the same deals, is 2.5 errors above nought with the attacker that he takes;
    - in between it says **"about as much, the rows can't tell"**, with both figures.
    For A only the figure is told, beside its 17.3 of before.
+   The manager's own rule for B ([`../../../exam/braver/PICK.md`](../../../exam/braver/PICK.md), line 3) reads the same figures: at most 5 bb/100 more an evening than from today's, by the middle and by the upper
+   one. `read.py evening` prints both differences (added at 08:38 UTC, before any row was opened).
 5. **These figures are on paper and lean to the cheat's side:** he knows everything but our cards, and ours never learn from the strikes. In the lab's live evenings the same disguise lost 0.29 ± 0.19 blinds a
    hand to one of B alone. That stands beside the table, whatever comes out.
 6. Beside strangers: the same strikes, less two plain files there. They get a figure a hand and no evening.
