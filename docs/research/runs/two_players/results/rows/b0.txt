@@ -1,0 +1,8 @@
+2 players [b0 blueprint:/root/two-book/book/strategy-74000000.bps?tables=/root/abstraction/k200&read=never-all-in+near-all-in&map=1], 4 processes, seeds 1321043 to 1321046: 60000 deals, 120000 hands
+agent          seats     bb/100       SE       z   plain SE  sd a deal deals for 2.5 SE at 10  illegal
+b0                 1     -15.19     2.42    -6.3       3.11      592.8                 21,963        0
+  AIVAT                  -14.82     1.89   minus the above +0.37 +- 1.18, decisions corrected 0 of 255452
+blueprint:/root/two-book/book/strategy-74000000.bps?tables=/root/abstraction/k200&read=never-all-in+near-all-in&map=1     1     +15.19     2.42    +6.3       3.11      592.8                 21,963        0
+  AIVAT                  +14.82     1.89   minus the above -0.37 +- 1.18, decisions corrected 206866 of 206866
+4660.3 s, 25.7 hands/s in all
+b0: 255452 instructions in 120000 hands; not legal as said: none; the simulator's always-wrong checks: none
