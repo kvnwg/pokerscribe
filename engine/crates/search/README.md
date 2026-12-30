@@ -1956,6 +1956,7 @@ method.
 - `src/play.rs`: a `Strategy` seated in the arena.
 - `src/both.rs`: the council with a searcher under it, by name `both:COUNCIL|SEARCHER`, and two words that are off unless named: `rest=` (where the searcher
   isn't asked) and `hands=posterior:` (the council tells the searcher what the others hold; `posterior@river`: on the last card only).
+  Both words go with a shelf of books too (`src/shelf.rs`): each book has a searcher of its own, and every one of them hears the council.
 - `src/council_river.rs`: rivers of two under the council, worked out once for each way to guess the other's hands; the word behind `hands=`
   (`docs/research/runs/council_guess/README.md`).
 - `src/netleaf.rs`: leaf values from a value network (Phase 9): the query, the conversion to
