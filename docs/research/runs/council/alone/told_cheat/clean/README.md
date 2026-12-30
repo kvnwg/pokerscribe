@@ -1,6 +1,27 @@
 # The clean purse: a told council that a cheat can't fill by striking
 
-**Status, 30 December 2026, 14:09 UTC: the rule, written before any hand of this page was played or counted.** $0, one container. It adopts nothing.
+**Status, 30 December 2026, 14:43 UTC: LEANS TO NO, with 84 of 240 sessions of our side and the bookkeeper beside one of two strangers. Not the answer yet.** $0, one container. The rule below was written at 13:58 UTC, before any hand of this page was played or counted. It adopts nothing.
+
+- **The purse can't tell a cheat from a weak player.** A gift that counts is made to us while we play our file. Real weak players hardly make any: 0.00 to 0.02 blinds a hand. `trap-all` makes 0.011 ± 0.013, and the bookkeeper, who plays for it, 0.044 ± 0.015, at no loss that we can see (-0.011 ± 0.047 a hand). So every purse is only a cap on the number of hands, the same for both.
+- **Then it can keep 43% of the gain at most,** because that is the share of the hands that a cheat may have. The endless purse is 10.9 ± 3.6 (72 sessions) ahead of B untold; the purses that hold against the bookkeeper too keep 2 to 3 ± 2.5 of that. +5 is asked.
+- **After the credit is gone nearly nothing is left:** gifts of 0.01 a hand pay for one open hand in twenty. So in a session longer than 300 hands the gain runs out.
+
+**What does tell them apart, found in the same rows: how sure the notes get.** Read off after the fact, so it needs its own rule and its own attacker:
+
+| How much surer the notes get of a player, a hand (after 100 hands; lowest twentieth, middle, highest twentieth) | |
+| --- | ---: |
+| `trap-all` among strangers (80 evenings) | 0.8, 0.9, 1.1 |
+| Real weak players at the mixed tables, by kind | 0.0 to 0.1, 0.1 to 0.3, 0.2 to 0.9 |
+
+Somebody who strikes isn't a little unlike us, he is wildly unlike us, more than weak players are. The gate has only a lower line. **An upper line** would shut the told door to whoever is over it when a hand starts (B's door stays as it is). On the 84 sessions:
+
+| The told door is shut above | It costs us | Left over B untold |
+| --- | ---: | ---: |
+| 6 + 0.7 a hand | 0.4 ± 0.7 | +12.6 ± 3.4 |
+| 6 + 0.5 a hand | 3.7 ± 1.2 | +9.3 ± 3.1 |
+| 6 + 0.4 a hand | 4.3 ± 1.7 | +8.7 ± 3.0 |
+
+`trap-all` as he is would be shut out after about 20 hands. **But he can adapt:** strike less often, or only where it is worth the most, and play our file in between. How much he keeps then is not measured, and it decides everything.
 
 [`../README.md`](../README.md): the told form gives a clever cheat 6.6 bb/100 more an evening than our best bot does, and no smaller purse stops him ([`../purse/`](../purse/README.md)), because he fills it himself: his wild play is booked as a gift of 0.14 blinds a hand.
 But what he "gives" in a hand in which our council is open against him isn't a gift. It is the strike.
@@ -11,9 +32,24 @@ Only with `shared=off`, `door=X` and `counts=now`; off by default. Two purses fo
 
 - **The purse of B** (our best bot, which isn't told that it sits alone) belongs to the second door. It is B's own to the letter: all gifts, B's credit, B's price, and it is charged only in the hands in which B's door was open (when the hand started, or at one of our decisions). So the form is open wherever B would be, for a whole evening.
 - **The clean purse** belongs to the told door. It is charged PRICE in every hand in which only the told door was open: when the hand started, or at one of our decisions.
-  - **Clean gifts only.** In a hand in which the council was open against him by either door, only those of his moves count that he makes after we have folded. In all other hands every move of his counts, as today.
+  - **Clean gifts only.** As ordered: in a hand in which the council was open against him by either door, only those of his moves count that he makes after we have folded; in all other hands every move of his. *Changed below, before our side was read: only gifts made to us while we play the file.*
   - **CREDIT is for the names that sit there in the first hand of our session.** A name that comes later starts with nothing.
   - Like B's purse it never falls below zero, so bad luck is forgotten; with `debts` it may.
+
+## A change, 30 December, 14:13 UTC, before any hand of our side was read: which gifts count
+
+The first half of his side (40 evenings among one of the two strangers) says that the purse as ordered can't hold him, whatever it costs us:
+
+| `trap-all` at our plain file, booked a hand | |
+| --- | ---: |
+| with all his moves | +0.168 |
+| with those after our own fold | **+0.157** |
+| so with those before it | +0.011 ± 0.013 |
+
+**Nearly all his "gifts" are made after our cards are gone.** They aren't his strikes: he plays against the strangers, whose files he knows, and our file takes that for bad play. We get nothing from them. So with the gifts counted as ordered he may strike in 65 to 90% of the hands, for every price and credit of the grid. 43% is the limit.
+
+**So the clean purse counts the other half:** a gift counts only if it was made **to us while we played our file**. That is: a move that he makes before we fold, in a hand in which the council was open at none of our decisions. What he does after our fold never counts, and a hand in which we were open to him counts nothing.
+He can fill the purse only by really losing chips to our file, and the price is above what a strike is worth. Everything else stays as ordered, and so does the rule below. The variants stand beside it in his.py.
 
 ## The rule
 

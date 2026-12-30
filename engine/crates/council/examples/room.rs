@@ -1241,7 +1241,7 @@ fn main() {
         }
         assert!(told.next().is_none(), "the diary has more moves than were made");
         if let Some(books) = books.as_ref().filter(|_| x.arm > 0) {
-            books.write(&x, us);
+            books.write(&x, us, &played);
         }
         assert!(pages.next().is_none(), "the log has more decisions than were made");
         if let Some(log) = log.as_ref().filter(|_| !pages_text.is_empty()) {

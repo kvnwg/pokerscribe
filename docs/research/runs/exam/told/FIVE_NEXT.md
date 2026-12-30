@@ -4,7 +4,7 @@
 
 [`FIVE_WEAK.md`](FIVE_WEAK.md) asked this of the form without a lock, and it didn't pass: at `amateur` it might be open in up to 2.5 hands of 100 fewer, because both doors paid from one purse. The new form's told door is shut against whoever is more unlike us than weak players ever are ([`../../council/alone/told_cheat/clean/README.md`](../../council/alone/told_cheat/clean/README.md), "an upper line"), and our best bot's door stays beside it.
 
-**What is played** ([`five_next.sh`](five_next.sh)): the real file without the thinking, five weak ones of one kind, sessions of 300 hands on cards nobody has played (1,320,844 to 846): 64 sessions at `formula`, 96 at `amateur`, 144 at `learned`. Those numbers come from the last count, so that the error is about 0.6 hands of 100. Three arms on the same cards: our best bot's council, the new form, and the new form with our own file as a fifth plan (`plans=file`), which is only a candidate if its own tests pass.
+**What is played** ([`five_next.sh`](five_next.sh)): the real file without the thinking, five weak ones of one kind, sessions of 300 hands on cards nobody has played (1,320,844 to 846): 64 sessions at `formula`, 96 at `amateur`, 144 at `learned`. Those numbers come from the last count, so that the error is about 0.6 hands of 100. The lock is the strictest of its three lines, `upper=6:0.3`: a higher line shuts the told door less often, so what holds for this one holds for the others. Three arms on the same cards: our best bot's council, the new form, and the new form with our own file as a fifth plan (`plans=file`), which is only a candidate if its own tests pass.
 
 **The rule, for each of the two forms by itself, read once when every session is there** ([`five_next.py`](five_next.py)):
 
