@@ -1,6 +1,6 @@
 """README.md: carried.py ROWS look | pick SIZES | count SET. ROWS: the folder of track.sh.
 look: the `try` evenings; for each file, whole and cut, how much it closes against each examiner whose own file it isn't. Decides nothing.
-pick: the practice evenings: every set of at most three guesses, whole or cut. SIZES: a file with lines `GUESS MB`, a guess being NAME or NAME-1, -2, -3 (cut before the flop, the turn, the river).
+pick: the practice evenings: every set of files that are all cut at the same street, or all whole. SIZES: a file with lines `GUESS MB`, a guess being NAME or NAME-1, -2, -3 (cut before the flop, the turn, the river).
 count: the counted evenings, once, for one set, its guesses joined by +."""
 import csv, itertools, math, os, sys
 import numpy as np
@@ -72,10 +72,11 @@ def look(e):
 def pick(e, sizes):
     mb = {x.split()[0]: float(x.split()[1]) for x in open(sizes) if x.strip() and not x.startswith("#")}
     e.show("today's line", []); e.show("rise=0.02", [], 0.02); got = []
-    for k in (1, 2, 3):
-        for s in itertools.combinations(mb, k):
-            if len({x.split("-")[0] for x in s}) < k: continue    # one form of a file is enough
-            got.append((*e.bar(list(s)), sum(mb[x] for x in s), s))
+    cut = lambda x: x[-2:] if x[-2:] in ("-1", "-2", "-3") else ""
+    for c in ("", "-3", "-2", "-1"):
+        same = [x for x in mb if cut(x) == c]
+        for s in (s for k in range(1, len(same) + 1) for s in itertools.combinations(same, k)):
+            if len({x.split("-")[0] for x in s}) == len(s): got.append((*e.bar(list(s)), sum(mb[x] for x in s), s))    # a school's early copy never beside the school
     got.sort(key=lambda x: x[0])
     for limit in (100, 400, 1e9):
         inside = [x for x in got if x[3] <= limit]

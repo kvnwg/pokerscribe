@@ -1,3 +1,6 @@
 third own pre_hu=3x,a/3.75x,a/2.6x,a/a pre_mw=3x,a/3.75x,a/2.6x,a/a open_sb=4x,a flop_hu=0.41,0.62,1.22,a/0.6,a/a turn_hu=0.4,0.87,1.8,a/0.6,a/a river_hu=0.4,0.87,1.8,a/0.6,a/a flop_mw=0.65,a/a/- turn_mw=0.5,a/a/- river_mw=0.5,a/a/-
 between spr13 pre_hu=2x+1l,3.5x+1.5l,a/4.3x,a/3x,a/a pre_mw=2x+1l,3.5x+1.5l,a/4.3x,a/3x,a/a open_sb=2x+1l,4x+1.5l,a flop_hu=0.5,1,a/0.4,1,a/a turn_hu=0.3,0.75,1.25,a/0.4,1,a/a river_hu=0.3,0.75,1.25,a/0.4,1,a/a flop_mw=0.85,a/1,a/- turn_mw=0.4,a/1,a/- river_mw=0.4,a/1,a/- limp=merged
 mwi-s spr13 six-mwi
+loose spr13 pre_hu=2x+1l,a/3x,a/2.25x,a/a pre_mw=2x+1l,a/3x,a/2.25x,a/a open_sb=3x+1l,a flop_hu=0.5,1,a/1,a/a turn_hu=0.75,a/1,a/a river_hu=0.75,a/1,a/a flop_mw=0.75,a/a/- turn_mw=0.75,a/a/- river_mw=0.75,a/a/- limp=limited:all:2
+steep own pre_hu=4x+1l,a/3x,a/2.5x,a/a pre_mw=4x+1l,a/3x,a/2.5x,a/a open_sb=4x+1l,a flop_hu=0.33,1,a/0.75,a/a turn_hu=0.6,1.2,a/0.75,a/a river_hu=0.6,1.2,a/0.75,a/a flop_mw=0.6,a/a/- turn_mw=0.6,a/a/- river_mw=0.6,a/a/-
+potty own pre_hu=2x,a/1,a/1,a/a pre_mw=2x,a/1,a/1,a/a open_sb=2x,a flop_hu=0.5,a/a/a turn_hu=0.5,1,a/a/a river_hu=0.5,1,a/a/a flop_mw=0.5,a/a/- turn_mw=0.5,a/a/- river_mw=0.5,a/a/-

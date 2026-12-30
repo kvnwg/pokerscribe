@@ -10,7 +10,7 @@ file() { case $1 in
   second) echo "${SECOND:-$HOME/bots/second/strategy.bps}?tables=$C/k200-second&$R";;
   small) echo "${SMALL:-$HOME/bots/small/strategy.bps}?tables=$C/k10&$R";;
   out) echo "plcp:${OUTSIDE:-$HOME/thinker-exam/B/B-small.plcp}?tables=${OUTSIDE_CARDS:-$HOME/thinker-exam/B/buckets-200}&map=1";;
-  schoolA*|schoolB*|schoolC*) echo "$W/$1.small?tables=$W/k-${1%-early}&$R";;
+  school[A-F]*) echo "$W/$1.small?tables=$W/k-${1%-early}&$R";;
   *) echo "who is $1?" >&2; exit 1;; esac; }
 case $WHICH in try) n=8; card=1321139; exam=180000; folk=160000;; practice) n=24; card=1321107; exam=190000; folk=170000;; counted) n=48; card=1321108; exam=200000; folk=180000;; *) echo "try, practice or counted"; exit 1;; esac
 ALSO=; for g in "$@"; do case $WHICH/$g in try/*) ;; */second|*/small|*/out) echo "$g is an examiner and never a guess"; exit 1;; esac; f=$(file "$g") || exit 1; ALSO="$ALSO${ALSO:+;}$g=$f"; done
