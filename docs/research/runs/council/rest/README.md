@@ -1,6 +1,6 @@
 # Where the rest lies: what stands between our council and somebody who knows the weak players' ways ($0, lab file)
 
-**Status, 30 December 2026: THE ANSWER, 08:49 UTC;** `met` read since (09:01), one more test plays (what it is worth to B, last section). The plan stood here before the first counted hand. Nothing here adopts anything.
+**Status, 30 December 2026: THE ANSWER, 08:49 UTC;** `met` (09:01) and what it is worth to B (09:15) read since. The plan stood here before the first counted hand. Nothing here adopts anything.
 
 **The rest lies in how these players answer our bets.** Our kinds of model expect the wrong folds, calls and raises, and that costs more than everything else together. Waiting, paying, learning for longer and knowing the right kind are small beside it.
 
@@ -15,7 +15,7 @@
 | All of it, somebody who knows them | +248.3 ± 9.6 | +453 ± 22 | +182 ± 14 | +111 ± 12 | +39 ± 14 |
 
 - **The order is clear at the top:** the first step is 89.6 ± 12.9 ahead of the second. The last two aren't told apart, nor from 0.
-- **It counts in the exam's form too,** with purse, gate and caution: A with these players' true answers to a bet wins +69.2 ± 5.1 more than A. That alone is more than A wins today.
+- **It counts in the exam's form too,** with purse, gate and caution: with these players' true answers to a bet **B wins +52.0 ± 4.4 more than B** (in chips +38.9 ± 5.9) and A +69.2 ± 5.1 more than A. Either is more than the form wins today.
 - **Caution isn't simply a cost.** It costs at the exam's three and it is right at the folk, who are made of real people. Whoever takes it away wins the exam and loses among people. So it isn't the next thing to climb.
 - **At the folk little is left:** somebody who knows them, with our caution, wins 14.7 ± 7.8 more than A; at the exam's three 106.5 ± 5.2. So most of the 100 and more is there because the exam's weak players play like nobody we expect, not because our bot reads people badly.
 - B (`trim`) stands at +34.0 ± 3.6, A 7.6 ± 3.4 ahead. Chips agree with the priced figures at every rung (+96 ± 8 beside +105, +250 ± 12 beside +248).
@@ -40,7 +40,7 @@ And they can't mend it in one evening. To fold as often as the crowd, G's correc
 | 2. `pull=1:2:0.03` | Corrections may go twice as far after the flop | The same error, mended by hearing more of the evening | +5.8 ± 1.7 on our own practice makers (`../bold/corrections/README.md`, another session's work); here only beside way 1, since the two may do the same job |
 | 3. A learner for the answers alone (not built) | One small model that is asked only this: street, price, the hand and how this player has answered so far. Taught on very many kinds of players of our own making | Everything else that our kinds say is good enough, and whoever knows only the answers wins as much as whoever knows everything | No hour can build it, but an hour can say what it could bring at best: the five's answers in our types' words (`by=words`), and the crowd's mean (`by=mean`), which needs nobody told apart |
 
-- **The ceiling for all three is +69 ± 5 for A,** the brave form, what it wins more with the true answers. What it is for B is being played (last section). It plays beside them in the test.
+- **The ceiling for all three is +52 ± 4 for B and +69 ± 5 for A,** what the form wins more with the true answers. It plays beside them in the test.
 - **Taken off the list at 09:02 UTC: a kind T that has met such people on 100 earlier evenings** (`met=`). In the exam's form it isn't shown to bring anything (+4.1 ± 2.6; its section below).
 - **Tried and not worth an hour** (practice cards, hints): more invented people who may hardly look at their cards (the word isn't kept), -28 ± 37 at `formula` and -42 ± 23 at `amateur` with kind G alone. Learned this evening from nothing: -23 ± 10 (counted, below).
 - **What each would teach us:** if way 1 wins, half of our models were simply made wrong and new ones should be drawn the folk's way. If `by=mean` alone brings half of the ceiling, way 3 can be small: it needs only the usual ways of such a crowd.
@@ -270,3 +270,8 @@ The ceiling of +69 ± 5 was measured with A. By the manager's own check of this 
 - **Played:** B with the five's true answers, on the ladder's cards, sessions 0 to 31 (`careful.sh`), less B there. Read once, when the three tables are whole, by `careful.py`.
 - **Under 10 bb/100 in the mean of the three:** the climb isn't worth the machines for B as it is, and that is said on top of the page. **10 or more:** it goes on as proposed, with B.
 - A's +69 less B's figure is what B's caution about bluffs and sizes costs on this climb.
+
+**Read once, 09:15 UTC, 32 sessions a table: yes, +52.0 ± 4.4** (`reading-careful.txt`; `formula` +82.5 ± 7.8, `amateur` +50.4 ± 8.7, `learned` +23.1 ± 5.9). Far over 10, so the climb goes on as proposed, with B.
+
+- **In chips it is +38.9 ± 5.9.** The two ways of counting lie 9.8 ± 5.9 apart in this form (1.7 errors), no more than luck over the 35 forms counted here, and the plan's line for a look at the pricing is 2.5. Whoever wants to be careful says 39 to 52.
+- What B gives away on this climb by making no extra bluffs and by asking all four about sizes is about a quarter of what A would get (+69 ± 5).
