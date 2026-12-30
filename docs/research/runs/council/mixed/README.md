@@ -2,6 +2,8 @@
 
 **Status, 29 December 2026, 22:40 UTC: too little to win by the rule, so this work stops after step 1.** With two weak of five, a council that asks nothing of the strong players still in wins +3.23 ± 0.80 bb/100 more than today's; the rule asked for 2 with two errors taken off, and that leaves 1.63. The tables with one weak player and the four measuring arms were stopped before their first block, because a more urgent question came (`../alone/STRONG_TABLES.md`, which also has one weak of five). No lock, no strikes and no test were made. Nothing here adopts anything. Seeds 1,320,561 to 1,320,640 (`mixed-pots` in `../../../seeds.json`); lab files, $0.
 
+**Asked again for the forms in the exam:** [`ROOF.md`](ROOF.md), 30 December.
+
 **Like you're five.** Our robot has a helper that takes extra chips from weak players. The helper only speaks when *everybody* in the hand is weak and has already lost some chips to pay for a mistake of ours. At a real table a strong player often sits in the same hand, and then the helper says nothing. We want it to speak then too: the weak one pays, and the strong one is treated as a strong one.
 
 ## The words used here

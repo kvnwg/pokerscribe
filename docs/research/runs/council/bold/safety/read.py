@@ -20,7 +20,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import pays as P
 
 COUNTS, MOST = (5, 10, 20, 40), 3
-WAYS = ["today", "agreed", "average", "plain", "free"]
+WAYS = ["today", "agreed", "fitted", "trim", "average", "plain", "free"]
 USUAL = ("trap6", "fcpa6")
 show = lambda m, e, d=3: f"{m:+.{d}f} ± {e:.{d}f}"
 is_open = lambda councils: sum(c[0] for c in councils)

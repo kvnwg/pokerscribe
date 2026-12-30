@@ -48,8 +48,12 @@ type File = TableBlueprint<Category>;
 
 /// Six at the table, 100 big blinds each, trained for a moment.
 fn file() -> Arc<File> {
+    trained(5)
+}
+
+fn trained(seed: u64) -> Arc<File> {
     let game = || TableGame::new(6, 100, &table_menus(OURS).unwrap(), Category, 1 << 24).unwrap();
-    let mut solver = Mccfr::new(game(), MccfrConfig::new(Sampling::External, 5));
+    let mut solver = Mccfr::new(game(), MccfrConfig::new(Sampling::External, seed));
     solver.run(if cfg!(debug_assertions) { 300 } else { 3_000 });
     let file = StrategyFile::from_table_solver(&solver, None, None, 0.0).file;
     Arc::new(TableBlueprint::new(game(), file).unwrap())
@@ -131,6 +135,45 @@ fn searcher(base: Arc<dyn Strategy + Send + Sync>, reader: Arc<dyn ActionModel +
     let named = search::over::Named::parse("streets=river&iters=100/200&blind=0.2@x").unwrap();
     let menus = Arc::new(table_menus(OURS).unwrap());
     Over::new(base, menus, named.settings, Limit::default(), named.turn).unwrap().read_by(reader)
+}
+
+/// `over:...@borrow:OURS|OTHER&when=pre`: what is done before the flop is read and played by the other file, all that follows by ours. A loan from
+/// itself is the file itself.
+#[test]
+fn a_searcher_on_a_loan_reads_the_play_before_the_flop_by_the_lender() {
+    let (ours, other) = (file(), trained(6));
+    let loan = |other: &Arc<File>| {
+        let pre = || search::borrow::Kind::parse("pre").unwrap();
+        let borrow = Arc::new(search::borrow::Borrow::new(ours.clone(), other.clone(), Arc::new(table_menus(OURS).unwrap()), pre(), search::borrow::Kind::parse("none").unwrap()));
+        let reader = Arc::new(search::borrow::Reader { borrow: Arc::clone(&borrow), ours: ours.clone(), other: other.clone() });
+        (borrow, reader)
+    };
+    let (borrow, reader) = loan(&other);
+    let all = hands(&BOARD);
+    let probs = |model: &dyn ActionModel, state: &State, action| {
+        let mut out = vec![0.0; all.len()];
+        model.probs(&PublicState::new(state), action, &all, &mut out);
+        out
+    };
+    let open = after(&[0, 0, 0], &[]);
+    let raise = Action::RaiseTo(250);
+    assert_eq!(probs(&*reader, &open, raise), probs(&*other, &open, raise));
+    assert_ne!(probs(&*reader, &open, raise), probs(&*ours, &open, raise));
+    // The button opens, the big blind calls; checked through to the river.
+    let river = after(&[0, 0, 0, 250, 0, 1, 1, 1, 1, 1], &BOARD);
+    assert_eq!(river.street(), Street::River);
+    assert_eq!(probs(&*reader, &river, Action::Check), probs(&*ours, &river, Action::Check));
+    let hand = all[700];
+    assert_eq!((chances(&*borrow, &open, hand), chances(&*borrow, &river, hand)), (chances(&*other, &open, hand), chances(&*ours, &river, hand)));
+
+    let plays = |base: Arc<dyn Strategy + Send + Sync>, reader: Arc<dyn ActionModel + Send + Sync>| {
+        let over = searcher(base, reader);
+        [all[700], all[40], all[1000]].map(|h| chances(&over, &river, h))
+    };
+    let alone = plays(ours.clone(), ours.clone());
+    let (itself, itself_reads) = loan(&ours);
+    assert_eq!(plays(itself, itself_reads), alone);
+    assert_ne!(plays(borrow, reader), alone);
 }
 
 #[test]

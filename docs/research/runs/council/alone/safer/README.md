@@ -1,6 +1,6 @@
 # A safer way for the new trust rule: no extra calls, no extra bluffs ($0, on free machines)
 
-**Status, 29 December 2026: the plan, written before any hand of it.** An idea test. It adopts nothing and changes no gate. How safe is safe enough is the owner's to say.
+**Status, 30 December 2026, 02:35 UTC: answered, but not as planned. Leaving out the extra calls costs more than half of the win, so `safer` is out. The form that holds is `trim`: no extra bluffs, another bet size only where all four models agree, and the calls stay.** With the gate that climbs it wins 21.8 ± 1.2 bb/100 more than today's council, and a perfect cheat takes far less from it than from today's with five of ours at the table, about as much with two or one ("Candidate B is `trim`", below). It sits in an exam since 02:30 UTC. An idea test: it adopts nothing and changes no gate, and how safe is safe enough is the owner's to say.
 
 **Like you're five.** Our robot plays small tricks on weak players. A very clever cheat could act weak and turn the tricks around. A helper looked at every kind of trick (`../../worth_price/README.md`): two kinds win us almost nothing, but the cheat gets nearly half of all they take from exactly these two. So we leave these two out and look at what is left.
 
@@ -76,5 +76,38 @@ The words exist already: `calls=off` and `bluffs=off`. Besides, a helper found t
    - and with the real file's strikes a perfect cheat takes on paper no more from it than from today's council, in the middle, whether five of ours sit there, two, or one alone.
    Then the owner has a real choice: A wins most, B gives nobody more than today's bot does. If B fails one of the two, A goes alone.
 3. Strikes on the real file: `fitted` (A's way), then `trim`.
+
+**Read at 02:30 UTC. `trim-rise-0.02` holds both and sits in the exam beside `lent-rise-0.02`.** But the second condition needed a mended sum; both stand here.
+
+- **It wins:** +21.8 ± 1.2 bb/100 more than today's council in the mean of the three kinds (`formula` +32.2 ± 2.5, `amateur` +11.7 ± 2.1, `learned` +21.6 ± 1.6; 1,072 evenings, priced), 69 ± 3 of 100 parts of A's lead. Among the strong strangers +0.06 ± 0.29 (144 and 136 sessions only).
+- **What a perfect cheat takes from each of ours,** bb/100 on paper, the middle and in brackets the upper end:
+
+| | five of ours | two | one alone |
+| --- | ---: | ---: | ---: |
+| today's council | 13.5 (22.3) | 7.8 (16.2) | **3.4 (6.2)** |
+| **B, `trim-rise-0.02`** | **0.9 (1.8)** | **3.2 (6.1)** | **1.7 (6.5)** |
+| A, `lent-rise-0.02` | 1.9 (3.1) | 6.6 (10.0) | 17.3 (22.8) |
+
+  **Whole since 04:48 UTC** (all rows in `rows/`; only A's strikes after the late disguise with fitted models are still to come). **Today's figure alone is corrected: it said 9.3 (16.6) from 8 sessions a kind, and with 32 it is 3.4 (6.2).** Strikes of `trap-all` alone, in pairs on the same cards, blinds a hand: A less today's +0.11 ± 0.04, +0.17 ± 0.05 and +0.13 ± 0.04 at the three kinds; B less today's -0.03 ± 0.04, -0.03 ± 0.05 and -0.01 ± 0.04. So alone at the table A gives a perfect cheat about 14 bb/100 more than today's bot, and B nothing more. With five of ours both give far less than today's.
+
+- **The mend, and why it is allowed to count.** Before it, the column "one alone" said 10.4 for B and 9.3 for today's, so B would have failed by 1.1. A checker from outside, who had written none of this, found the fault at 02:24 UTC, before B's last strikes were in ([`CHECK.md`](CHECK.md)). At a table with four weak players `trap6` gets 0.108 ± 0.018 blinds a hand more from B than from our plain file, but he wins 1.4 a hand there in all, and `trap-all` wins 3.0. No perfect cheat gives up 1.6 for 0.1. With five and two of ours a plan was docked for that all along; alone it had been forgotten. `trap-all` gets 0.018 ± 0.025 more from B, and 0.096 ± 0.038 more from today's council. A count by hand from the raw rows says the same.
+- A second, smaller mend: the cheat's plan is now picked by what his whole evening is worth, not by the strike alone. That moves only today's figure with two of ours, from 6.3 to 7.8.
+- At 02:30 UTC today's figure alone came from 8 sessions a kind, B's from 32. Today's other 24 came at 04:44 UTC, on the same deals.
+- **What may be said, by the checker's word** ([`CHECK.md`](CHECK.md), whole since 05:06 UTC, 30 December): with five of ours B gives a cheat far less than today's bot, under every plan he could think of. **With two "about as much": the rows can't rule out 8 to 10 more or less.** One of ours alone beside weak players: +1.7 from B, +3.3 from today's bot, +17.3 from A (five times today's, not twice as he had thought at 02:44).
+- **B's weak spot, in his words:** somebody who had `trap-all`'s gain from the weak players and `trap6`'s from B at once would take up to +10.8 from B alone. The two differ before the flop only, so he can hardly have both in one hand. **The honest range for B alone is +2 to +11,** with +2 the figure of the best attacker we have; for today's bot it is +3 to +4.
+- **Plans that this sum leaves out,** each at its best, the middle, from his table:
+
+| | today, five | A, five | B, five | today, two | A, two | B, two | today, alone | A, alone | B, alone |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| buys trust before the flop | 24.8 | 2.0 | 0.9 | 10.5 | 6.6 | 3.2 | 3.4 | 17.4 | 1.7 |
+| comes back under new names | 24.7 | 18.0 | 8.5 | 9.8 | 24.7 | 12.8 | 3.2 | 16.7 | 1.7 |
+| picks his cards, on paper | 22.8 | 6.7 | 2.7 | 9.0 | 17.9 | 8.4 | 3.1 | 15.3 | 1.5 |
+| picks his cards, played (lab file, claude/fresh-eyes-1) | 3.7 | | 0.0 | 3.6 | | 2.0 | | | |
+| a friend pays | 32.5 | 31.8 | 0.9 | 12.0 | 22.2 | 7.4 | 3.6 | 17.6 | 1.7 |
+
+  **Picking his cards doesn't work** once it is played: one weak move opens the gate in 3 to 24 of 100 tries, he can't shut it again, and he pays for bad cards as often as for good ones.
+- All strikes are in since 05:13 UTC (A after the late disguise came last), and no figure changed.
+- Never struck yet: one of ours alone among strong strangers (claude/bold-rented-1 plays it), and a disguise made for B's own way of asking, the average of the models and not all four (claude/fresh-eyes-1).
+
 
 **Seeds:** none new. The first job's cards 1,320,422 to 1,320,426 (sessions 70,000 to 70,399) and the second job's 1,320,361, 1,320,363, 1,320,368, 1,320,369. The folk's sealed people are played by nobody.

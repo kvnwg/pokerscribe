@@ -7,6 +7,7 @@ use std::sync::Mutex;
 use arena::simbots::{SimBot, Style, HELD_OUT};
 use arena::{play_sessions, Agent, SessionConfig, SessionSeen, View};
 use exam::people::People;
+use exam::play::{play_seen, Others};
 use exam::shares::Counts;
 use exam::spot::{cell, draw, kind_of_hand, row, KINDS, POST, PRE, ROWS, STARTS};
 use exam::tables::{formula, old_table, players, table, Kind, Range, OTHERS};
@@ -88,6 +89,45 @@ fn a_table_repeats_and_no_two_tables_are_the_same() {
     }
 }
 
+/// With empty chairs the first of the same others sit there, and nobody breaks a rule. With all six it is the table as it always was.
+#[test]
+fn a_table_with_empty_chairs_seats_the_first_of_the_others() {
+    let arm = Agent::of("arm", SimBot::new(Style::plain([0.25, 0.15, 0.05, 0.5, 0.5, 0.5, 0.2])));
+    let config = SessionConfig { hands: 60, ..SessionConfig::new(1_316_603, 4) };
+    let hands = |others: &Others| {
+        let seen = Mutex::new(Vec::new());
+        let note = |s: SessionSeen<'_>| {
+            let mut chairs = s.ids.to_vec();
+            chairs.sort();
+            seen.lock().unwrap().push((s.session, s.number, chairs, format!("{:?}", s.hand.state.history())));
+        };
+        let rows = play_seen(&config, 0, others, std::slice::from_ref(&arm), &note).unwrap();
+        assert!(rows.iter().all(|r| r.illegal[0] == 0));
+        let mut seen = seen.into_inner().unwrap();
+        seen.sort();
+        seen
+    };
+    for kind in Kind::ALL {
+        let full = hands(&Others::Weak(kind));
+        assert_eq!(full, hands(&Others::Weak(kind).at(6).unwrap()));
+        for n in 2..=5 {
+            let few = hands(&Others::Weak(kind).at(n).unwrap());
+            assert_eq!(few.len(), full.len());
+            assert!(few.iter().all(|h| h.2 == (0..n as u32).collect::<Vec<_>>()));
+            // The same people: those of a table that is handed over by name.
+            let one = SessionConfig { sessions: 1, ..config.clone() };
+            let mut these = table(kind, 1_316_603, 0).unwrap();
+            these.truncate(n - 1);
+            let by_name = play_seen(&one, 0, &Others::Five(these), std::slice::from_ref(&arm), &|_| {}).unwrap();
+            let by_count = play_seen(&one, 0, &Others::Weak(kind).at(n).unwrap(), std::slice::from_ref(&arm), &|_| {}).unwrap();
+            assert_eq!(by_name[0].bb_per_100, by_count[0].bb_per_100);
+        }
+    }
+    for n in [0, 1, 7] {
+        assert!(Others::Weak(Kind::Formula).at(n).is_err());
+    }
+}
+
 #[test]
 fn weak_players_act_about_as_often_as_people() {
     // Wide bands: a kind far outside them isn't a person of any sort.
@@ -162,4 +202,14 @@ fn an_unknown_seed_makes_no_table() {
     assert!(table(Kind::Learned, 1, 0).is_err());
     let names: Vec<String> = table(Kind::Amateur, 1_316_603, 4).unwrap().iter().map(Agent::name).map(String::from).collect();
     assert_eq!(names[2], "amateur:1316603/4#2");
+}
+
+#[test]
+fn a_command_says_what_everybody_sits_down_with() {
+    use arena::Stacks;
+    use exam::tables::stacks;
+    assert_eq!(stacks(None), Ok(Stacks::Equal));
+    assert_eq!(stacks(Some("50")), Ok(Stacks::Seats(vec![5_000; 6])));
+    assert_eq!(stacks(Some("drawn:20,100")), Ok(Stacks::Drawn(vec![2_000, 10_000])));
+    assert!(stacks(Some("deep")).is_err());
 }
