@@ -2,7 +2,7 @@
 
 **Like you're five:** before we pay $1.70 for a book about playing with 50 chips, we print a cheap one ourselves, for nothing. It is as well practised as our real book, only its card pictures are a bit blurry. Then the cheap book and our real book sit in the same chair, with the same cards, and everybody has 50 chips. If the cheap one wins clearly, the paid one is worth asking for. If the cheap one already wins nearly everything there is, we say so, and nobody has to pay.
 
-**Status (13:40 UTC): THREE OF THE FOUR ROWS ARE HALF OR WHOLLY THERE, AND ALL HOLD SO FAR, ONE OF THEM NARROWLY. With the thinking on, the free book is +1.53 ± 0.56 bb/100 ahead among strangers (2.7 errors; at least 1.0 and 2.5 errors were asked). Without it: +3.79 ± 0.17. The attackers and the thinking at the weak tables are being counted.** $0.
+**Status (14:40 UTC): ROWS 1, 2 AND 3 HOLD, AND HALF OF ROW 4. Only the wide attacker is left before GO or NO, about 15:45 UTC. With the thinking on, the free book is +1.53 ± 0.56 bb/100 ahead among strangers and +1.79 ± 0.68 at the weak tables; fcpa6 wins 23 less from it than from our real file.** $0.
 
 ## What came out so far
 
@@ -37,7 +37,30 @@
 | **`free50`** | **+4.34 ± 0.22** | +2.28 ± 0.36 | +3.30 ± 0.39 | +7.45 ± 0.39 |
 | `quarter` | +4.27 ± 0.23 | +2.68 ± 0.37 | +2.41 ± 0.40 | +7.71 ± 0.40 |
 
-The lab had +4.20 ± 0.40 there. Figures: `results/strangers.txt` (read once at 12:18 UTC), `results/weak.txt`, `results/think.txt`.
+The lab had +4.20 ± 0.40 there.
+
+**The weak tables with the thinking on** (read once at 14:39 UTC). Row 3 holds: at no kind is it clearly more than 2 behind.
+
+| `free50` ahead of `five`, both thinking | bb/100 | The lab had |
+| --- | ---: | ---: |
+| All three | **+1.79 ± 0.68** | +0.96 ± 0.69 |
+| **`formula`** | **-1.36 ± 1.10** | -1.69 ± 1.19 |
+| `amateur` | +2.16 ± 1.25 | +1.18 ± 1.21 |
+| `learned` | +4.55 ± 1.16 | +3.38 ± 1.19 |
+
+- **WATCH `formula`:** twice now a file for 50 blinds has been behind there once both think, here and in the lab with other files. Neither figure is clear alone. It is the most likely thing to stop such a file in an exam.
+
+**The ordinary attacker, fcpa6** (100,000 deals, read once at 14:29 UTC). At most 5 more was allowed, and it wins far less:
+
+| fcpa6 with 50 blinds wins, bb/100 | |
+| --- | ---: |
+| From `free50` | 21.63 ± 0.79 |
+| From `five` | 44.88 ± 0.89 |
+| **More from `free50`** | **-23.25 ± 1.07** |
+
+- **So our real file is twice as easy to take money from at 50 blinds as a file that practised there.** Both play without the thinking here, as always with this attacker.
+
+Figures: `results/strangers.txt` (read once at 12:18 UTC), `results/weak.txt`, `results/think.txt`, `results/think-weak.txt`, `results/fcpa6.txt`.
 
 ## The rule: GO or NO
 
