@@ -1503,6 +1503,14 @@
       "date": "2026-12-29"
     },
     {
+      "name": "worth-their-price",
+      "milestone": "later",
+      "seeds": [1320641, 1320700],
+      "use": "Which of the council's moves are worth their price (docs/research/runs/council/worth_price/README.md), $0: acting weak 1,320,641, the strikes' deals 642; practice, never counted, 691 and 692. Never used, because no form got that far: 643 and 644 for fresh strikes, 651 to 655 for fresh sessions. The rest held. Tables of the exam's makers from the tuning range only, gut 1,316,650, and the open people of the folk.",
+      "registered_in": "docs/research/runs/council/worth_price/README.md",
+      "date": "2026-12-29"
+    },
+    {
       "name": "fresh-eyes",
       "milestone": "later",
       "seeds": [1320341, 1320350],
@@ -1511,10 +1519,18 @@
       "date": "2026-12-29"
     },
     {
+      "name": "mixed-pots",
+      "milestone": "later",
+      "seeds": [1320561, 1320640],
+      "use": "Win the council's part back at tables where only some players are weak (docs/research/runs/council/mixed/README.md), $0: 1,320,561 and 562 the lab trainings, 565 to 569 the cards of step 1 by kind (folk, formula, amateur, learned, gut), 563 and 564 the second stranger's training and card groups, 571 to 590 the strong tables (docs/research/runs/council/alone/STRONG_TABLES.md; the lock they were meant for wasn't built), 591 to 620 the test, 621 to 630 repeats, 631 to 640 practice that never counts. Its people are the folk's open ones of 1,317,849 and 1,317,859 from session 100,000 on, and the tuning players of 1,316,671 from session 120,000 on.",
+      "registered_in": "docs/research/runs/council/mixed/README.md",
+      "date": "2026-12-29"
+    },
+    {
       "name": "bold-fielded",
       "milestone": "later",
       "seeds": [1320421, 1320480],
-      "use": "Which braver council wins with all four kinds of model seated (docs/research/runs/council/bold/fielded/PLAN.md), $0: 1,320,421 the training of the lab file; step 1's cards 1,320,422 (formula), 423 (amateur), 424 (learned), 425 (gut), 426 (folk); the repair's cards 1,320,432 to 436 in the same order; looks that choose nothing 1,320,441 to 450; practice that never counts 1,320,471 to 480; the rest held. Its tables are tuning players of 1,316,671 and the open people of 1,317,849, sessions 70,000 and up.",
+      "use": "Which braver council wins with all four kinds of model seated (docs/research/runs/council/bold/fielded/PLAN.md), $0: 1,320,421 the training of the lab file; step 1's cards 1,320,422 (formula), 423 (amateur), 424 (learned), 425 (gut), 426 (folk); the repair's cards 1,320,432 to 436 in the same order; looks that choose nothing 1,320,441 to 450; 1,320,451 and 452 the new trust rule among five copies of a strong stranger (docs/research/runs/council/alone/README.md); practice that never counts 1,320,471 to 480; the rest held. Its tables are tuning players of 1,316,671 and the open people of 1,317,849, sessions 70,000 and up.",
       "registered_in": "docs/research/runs/council/bold/fielded/PLAN.md",
       "date": "2026-12-29"
     },
@@ -1530,7 +1546,7 @@
       "name": "unshown-gifts",
       "milestone": "later",
       "seeds": [1320701, 1320740],
-      "use": "What weak players give away in hands whose cards nobody shows (docs/research/runs/council/unshown/README.md), $0: 1,320,701 the cards of step 1, 731 to 740 practice that never counts, the rest for the steps after it as the page there says. Its weak players are tuning ones: 1,316,672 (the exam's kinds and gut) and the folk's open people of 1,317,858.",
+      "use": "What weak players give away in hands whose cards nobody shows (docs/research/runs/council/unshown/README.md), $0: 1,320,701 the cards of step 1, 731 to 740 practice that never counts, the rest for the steps after it as the page there says. 705 to 730 went to docs/research/runs/council/alone/BREAK_IT.md on 29 December 2026. Its weak players are tuning ones: 1,316,672 (the exam's kinds and gut) and the folk's open people of 1,317,858.",
       "registered_in": "docs/research/runs/council/unshown/README.md",
       "date": "2026-12-29"
     }

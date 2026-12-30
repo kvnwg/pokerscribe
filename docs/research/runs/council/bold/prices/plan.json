@@ -1,6 +1,6 @@
 {
  "name": "bold-prices",
- "about": "THE PRICES OF THE BRAVER COUNCILS (README.md): seven more forms at the tables of bold-real, strikes at a council with fitted models, early and late, and one of ours alone with more sessions. An idea test: it adopts nothing. One queue of small pieces for 16 workers with 4 cores each",
+ "about": "THE PRICES OF THE BRAVER COUNCILS (README.md): the forms that trust more where one of ours sits alone, at the tables of bold-real; strikes at councils with fitted models and at two of ours; one of ours alone with more sessions. An idea test: it adopts nothing. One queue of small pieces for 16 workers with 4 cores each",
  "cap": 4.50, "start": 9, "disk": 100,
  "script": "docs/research/runs/council/bold/prices/play.sh",
  "brings": ["docs/research/runs/council/bold/prices/play.py",
@@ -24,7 +24,7 @@
  "page": ["steps.txt", "said-play.txt"],
  "steps": [
   {"name": "build", "about": "The council's programs", "run": "build", "files": [], "expects": 4, "limit": 15, "each machine": true, "if it fails": "stops the job"},
-  {"name": "play", "about": "Every piece: one of each kind, then the strikes and one of ours alone, last the seven forms", "run": "play", "expects": 72, "limit": 155, "starts with": 5, "if it fails": "goes on"}
+  {"name": "play", "about": "Every piece: one of each kind, then the strikes and one of ours alone, last the seven forms", "run": "play", "expects": 92, "limit": 155, "starts with": 5, "if it fails": "goes on"}
  ],
  "here": {
   "files": {"five-small": ["~/lab/lab/five-time.bps", "~/lab/lab/k60"]},

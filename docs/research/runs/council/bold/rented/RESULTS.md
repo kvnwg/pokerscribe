@@ -77,10 +77,12 @@ The worst strikes on fresh deals, 16 sessions of 300 deals from all six seats (`
 | ... at 0.26, and 0.11 for its usual hands | +6.2 (+10.5) | |
 | V2, at 0.19 | +10.2 (+14.9) | +18.1 (+27.6) |
 | ... at the price that holds, 0.26 | +5.7 (+9.1) | +14.2 (+21.8) |
+| ... at 0.35 | +3.9 (+5.6) | +10.9 (+16.8) |
 
 - **With five of ours** V2 is as safe as today's from 0.17 on, the candidate from 0.21 on.
 - **Alone, a higher price helps V2 only from about 0.5 on, and the candidate not even at 1.00** (+10.6). There a hand is paid once, not five times, and the attacker is booked enough in passing to keep nearly every hand open.
-- **What a higher price would cost at the weak tables wasn't played.** The wins in the first table are those at 0.19.
+- **What a higher price would cost at the weak tables wasn't played.** The wins in the first table are those at 0.19. The second job plays them (`../prices/`).
+- **Alone, by kind, with no bookings lent:** at `learned` today's +8.6 (+15.2), V2 at 0.35 +9.8 (+15.2); at `formula` +8.2 (+14.6) and +7.2 (+11.0). So V2 at 0.35 is about as safe as today's there, and with the bookings lent a little less safe. The second job has four times the sessions for this.
 - **Two more forms, with five:** `bold-average` +16.0 (+25.6), `average-0.24` +14.6 (+21.2).
 - **Somebody who comes back under a new name** brings a fresh credit each time. With five of ours, leaving after 20 hands: today's +35 (+51), the candidate +44 (+61), V2 +30 (+37). After 5 hands: +36, +64 and +102. That is far too kind to them, because the paper opens the councils at once, and in truth they first have to be convinced.
 
