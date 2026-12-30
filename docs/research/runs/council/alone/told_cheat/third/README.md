@@ -91,6 +91,19 @@ The told form is `shared=off&rise=0&door=0.02&fits=10:0.3&shout=1&ahead=12:2&tru
 
 A tighter line takes planning away where it hurts him. The capped sum is over 2.94 in nearly every open hand at the told door; at our best bot's own door it would leave planning in 2 to 5% of the open hands, but there he keeps nothing already.
 
+### On more machines
+
+[`more.sh`](more.sh) plays fresh evenings of the cheat who knows our plans at tonight's told form, and the same evenings at our best bot untold; the rule is below ("Added at 19:32 UTC"). One evening at both forms takes about 45 seconds on 4 free cores, a block of 8 about 6 minutes, and the engine is built first (2 to 4 minutes). It plays 90 minutes (`MINUTES=60` in front for less); `more.sh look` says what it is doing, `more.sh stop` ends it and pushes the whole blocks. The same line goes on after a stop. With about 80 evenings an hour and machine the error beside `small` is about 1.1 after an hour on four machines (19 / the root of the evenings).
+
+```
+git fetch -q origin 6a7352e5e5d4fe75f88bc16141917d5987cd045c && git checkout -q --detach 6a7352e5e5d4fe75f88bc16141917d5987cd045c && COMMIT=6a7352e5e5d4fe75f88bc16141917d5987cd045c MACHINE=1/4 STRANGERS="small" BRANCH=claude/exam-thinker-review-1 bash docs/research/runs/council/alone/told_cheat/third/more.sh
+git fetch -q origin 6a7352e5e5d4fe75f88bc16141917d5987cd045c && git checkout -q --detach 6a7352e5e5d4fe75f88bc16141917d5987cd045c && COMMIT=6a7352e5e5d4fe75f88bc16141917d5987cd045c MACHINE=2/4 STRANGERS="small" BRANCH=claude/cheaper-safety-1 bash docs/research/runs/council/alone/told_cheat/third/more.sh
+git fetch -q origin 6a7352e5e5d4fe75f88bc16141917d5987cd045c && git checkout -q --detach 6a7352e5e5d4fe75f88bc16141917d5987cd045c && COMMIT=6a7352e5e5d4fe75f88bc16141917d5987cd045c MACHINE=3/4 STRANGERS="small" BRANCH=claude/next-tree-lines-2 bash docs/research/runs/council/alone/told_cheat/third/more.sh
+git fetch -q origin 6a7352e5e5d4fe75f88bc16141917d5987cd045c && git checkout -q --detach 6a7352e5e5d4fe75f88bc16141917d5987cd045c && COMMIT=6a7352e5e5d4fe75f88bc16141917d5987cd045c MACHINE=4/4 STRANGERS="small" BRANCH=claude/one-bot-lines-amateur bash docs/research/runs/council/alone/told_cheat/third/more.sh
+git fetch -q origin 6a7352e5e5d4fe75f88bc16141917d5987cd045c && git checkout -q --detach 6a7352e5e5d4fe75f88bc16141917d5987cd045c && COMMIT=6a7352e5e5d4fe75f88bc16141917d5987cd045c MACHINE=1/2 STRANGERS="bot second" BRANCH=claude/shared-tree-1 bash docs/research/runs/council/alone/told_cheat/third/more.sh
+git fetch -q origin 6a7352e5e5d4fe75f88bc16141917d5987cd045c && git checkout -q --detach 6a7352e5e5d4fe75f88bc16141917d5987cd045c && COMMIT=6a7352e5e5d4fe75f88bc16141917d5987cd045c MACHINE=2/2 STRANGERS="bot second" BRANCH=claude/exam-four-1 bash docs/research/runs/council/alone/told_cheat/third/more.sh
+```
+
 ### 1 to 4: the grabber stays out
 
 | lambda | gives up a hand | bits a hand | told door open | keeps, middle g; upper g |
