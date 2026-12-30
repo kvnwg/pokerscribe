@@ -49,6 +49,8 @@ Arms in every count: `plain`, `cut`, `plain2`, `cut2`. All files read bets with 
 
 **The practice (11:17 to 11:21 UTC, 200 sessions at `formula` and at five `plain`):** the results without the cut are to the last digit those of a run without the word; net and what the house took add up to the result without the cut; no move that isn't allowed. A pair is off by 40 to 41 bb/100 a session, as guessed. Only checks and spreads were looked at, no mean was printed. With a training beside it, 100 sessions of two files took 30 to 35 seconds, so the five counts take perhaps 3 to 6 hours. The sizes and bars stay as written. The error of the three weak kinds together takes them as independent, though they share the cards; the players differ.
 
+**A stop (12:22 UTC):** the disk was full when `splain` was to be written, so that training is played again from its start with the same command, after `cut2`. Nothing else was touched by it, and no count had begun. The counts begin about half an hour later, at about 14:00 UTC.
+
 ## What may hide something
 
 - **Small files.** 30 card groups and short practice. What a weak file gets wrong hides part of what a better one would do with the cut, or adds to it.
