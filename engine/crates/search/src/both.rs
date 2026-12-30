@@ -12,6 +12,9 @@
 //!
 //! By name: `both:COUNCIL|SEARCHER`, COUNCIL a whole `council:` name with `salt=N` and SEARCHER any name that says its chances (`over:...`).
 //!
+//! Both may stand on a shelf of books instead of one file, the same one ([`crate::shelf`]): `both:council:shelf:LIST?...|over:...@shelf:LIST`. The notes, the
+//! accounts and the gate are one set over all hands.
+//!
 //! **When the searcher rests** ([`Rests`]), one word before the two names, off unless named:
 //!
 //! - `both:rest=open:COUNCIL|SEARCHER`: the searcher is asked only where the council is shut. Where the council is open it has judged the moves against
@@ -99,6 +102,10 @@ pub fn split(rest: &str) -> Result<(Words, &str, &str), String> {
         Some(rest) => rest.rsplit_once('|').map(|(file, patch)| (file, Some(patch))).ok_or("patched:FILE|PATCH")?,
         None => (base, None),
     };
+    let shelf = council.strip_prefix(council::agent::PREFIX).and_then(|a| a.split('?').next()?.strip_prefix(crate::shelf::PREFIX));
+    if shelf != searcher.split_once('@').and_then(|x| x.1.strip_prefix(crate::shelf::PREFIX)) {
+        return Err("the council and the searcher stand on one and the same shelf, or neither on any".into());
+    }
     if let (Some(a), Some(b)) = (council.strip_prefix(council::agent::PREFIX), base.strip_prefix("blueprint:")) {
         let (a, patch) = crate::agents::without_patch(a);
         let a = council::agent::Named::parse(&a)?;

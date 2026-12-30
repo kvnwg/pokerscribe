@@ -55,9 +55,16 @@ bash docs/research/runs/council/rest/climb.sh formula FILE CARDS ROOM $(($(date 
 
 and the same with `amateur`, `learned`, `folk` and `gut`, five machines (the last two play ways 1 and 2 only). ROOM is `cargo build --release -p council --example room` of this branch. `SMALL=1` in front tries it in a minute or two. The rows of all machines in one folder: `python3 climb.py FOLDER`.
 
+**On the free machines, on the real file (the manager, 09:30 UTC, before the first hand of it):** eight shares, one line a machine, 90 minutes, in `climb/free.sh`. Shares 1 to 5 play the form as it is and ways 1 and 2 at `formula`, `amateur`, `learned`, `folk` and `gut` (a round of 8 sessions takes about ten minutes, so about 64 sessions each). Shares 6 to 8 play the three ceilings of way 3 on the very same cards at `formula`, `amateur` and `learned` (about half an hour a round, so about 32 sessions). `climb.py` puts them side by side session by session; tried here with the real file, the two halves and the whole gave the same rows to the last digit. The packs come to `climb/rows/` on the machines' own branches, unread:
+
+```
+git fetch -q origin COMMIT && git checkout -q --detach COMMIT && COMMIT=COMMIT MACHINE=1/8 BRANCH=YOUR-OWN-BRANCH bash docs/research/runs/council/rest/climb/free.sh
+```
+
 **How it is read (written before its first hand):** once, when the machines stop, whole rounds only, at least 32 sessions a table, else nothing is claimed.
 
-- **Way 1 or 2 goes on** if B with it is ahead of B by 2.5 errors in the mean of `formula`, `amateur` and `learned` (priced), and not behind by 2.5 errors at the folk or at `gut`. Between two ways that both go on and are less than two errors apart, the lower number is taken.
+- **Way 1 or 2 goes on** if B with it is ahead of B by 2.5 errors in the mean of `formula`, `amateur` and `learned` (priced), and not behind by more than **one** error at the folk or at `gut` (the manager, 09:30 UTC, before its first hand; it said 2.5). Between two ways that both go on and are less than two errors apart, the lower number is taken.
+- **At the folk's table way 1 meets the very people its twelve numbers come from,** so there it can only show harm, not gain. `gut` was written blind and is the fair witness beside the three. The folk's sealed people aren't used here: their twenty seeds are twenty sets of tables of **the same** sealed people, one of which was opened on 30 December (`../sealed/README.md`), and whoever builds on them would have no such people left to ask. A way that goes on meets them once, at its end.
 - **Way 3 is worth building** if B with `by=words` or `by=mean` is ahead of B by 10 bb/100 and 2.5 errors. Those two are ceilings: they know the exam's own crowds, and nothing that does may ever sit in the exam.
 - Going on means the exam's own road, with the strikes: a braver idea of who folds is also a new thing to fool. Nothing is adopted by this.
 

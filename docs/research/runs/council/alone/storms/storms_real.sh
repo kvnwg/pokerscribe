@@ -3,6 +3,7 @@
 #   COMMIT=... MACHINE=3/16 BRANCH=claude/my-own bash docs/research/runs/council/alone/storms/storms_real.sh      starts it detached and comes back at once. The same line goes on after any stop
 #   bash docs/research/runs/council/alone/storms/storms_real.sh look                                                what it is doing
 # It builds three programs, checks the file and its card groups against their sha256, plays its share (shares.py) and pushes the rows UNREAD to BRANCH every 15 minutes. After MINUTES (80) it begins nothing new.
+# ONLY="strangers:trim:0 strangers:trim:4": these blocks and no others, whatever its share is and whether they are marked as done.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS (any file), and if you like SECOND, SECOND_CARDS, BIN, REMOTE.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -68,7 +69,7 @@ if [ -z "${PRACTICE:-}" ]; then
   FIVE=$(place "five in its small form" 8853ca444a6bdbfa706f3cd0fdb15a483031cd77f7fab29582faca110f606c1d ~/bots/five/strategy.bps ~/bots/five/small.bps ~/bots/five/*.bps) || stop "five is missing"
   FIVE_CARDS=$(cards k200 2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325 --buckets 200) || stop "the cards of five are missing"
   SECOND=$(place "second in its small form" 1bfd3fde9bfd7a19dee45108dd55ed88c937592451fd31b64b78959054edcb64 ~/bots/second/strategy.bps ~/bots/second/*.bps) &&
-    SECOND_CARDS=$(for d in ~/abstraction/k200-second ~/braver-exam/cards/k200-second ~/thinker-exam/cards/k200-second ~/told-alone/cards/k200-second; do
+    SECOND_CARDS=$(for d in ~/abstraction/k200-second ~/braver-exam/cards/k200-second ~/thinker-exam/cards/k200-second ~/told-alone/cards/k200-second ~/real-cheat/cards/k200-second; do
       [ "$(sha256sum "$d/river.abs" 2>/dev/null | cut -d ' ' -f 1)" = c1935a365f254a5bb190029fccbc8aad6472d7d6d56ec793fdab0b7548c89eb8 ] && { echo "$d"; break; }; done; true)
   [ -n "${SECOND_CARDS:-}" ] || { SECOND=; say "WITHOUT second: the blocks beside strangers are left out"; }
   (cd engine && cargo build -q --release -p council --example warm --example strike --example lone) || stop "the engine didn't build"
@@ -101,18 +102,19 @@ play() { # one block
   check) EACH=1 struck plain 5 0 "$OUT/check/plain" && SESSIONS=1 alone today formula 0 "$OUT/check/today-formula" limps:1 trap-all;;
   five) struck $a 5 $b "$OUT/strikes/storms100-late.$a";;
   two) struck $a 2 $b "$OUT/strikes/storms100-late.${a}two";;
-  strangers) [ -z "$HIS" ] || struck $a 2 $b "$OUT/strikes/storms100-late.${a}strangers" --beside "$HIS";;
+  strangers) [ -n "$HIS" ] || { echo "second isn't here"; return 1; }; struck $a 2 $b "$OUT/strikes/storms100-late.${a}strangers" --beside "$HIS";;
   alone) local more=(--plain "$W/usual/$b.csv"); [ -z "${PRACTICE:-}" ] || more=(); alone $a $b $c "$OUT/lone/$a-$b-$c" storms:100 trap-all,trap6 "${more[@]}";;
   esac; }
 (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
 i=0 have=0 wrong=; say "it plays"
+for x in ${ONLY:-}; do rm -f "$OUT/done-${x//:/-}"; done        # strikes that are there stay
 while read -r name minutes; do
   i=$((i + 1)); done=$OUT/done-${name//:/-}; [ ! -e "$done" ] || { have=$((have + 1)); continue; }
   [ $((($(date +%s) - from) / 60)) -lt "${MINUTES:-80}" ] || { say "no time for $name"; continue; }
   at=$(date +%s)
   for again in 1 2; do play "$name" >> "$W/said-${name//:/-}.txt" 2>&1 < /dev/null && touch "$done" && break; done
   if [ -e "$done" ]; then have=$((have + 1)); echo "$(date -u +%FT%TZ) $name: $(($(date +%s) - at)) s of $((minutes * 60))" >> "$W/steps.txt"; else wrong="$name: $(tail -c 150 "$W/said-${name//:/-}.txt" | tr '\n' ' ')"; say "CRASHED TWICE: $wrong"; fi
-done < <(python3 $J/shares.py "$M" "$N")
+done < <(if [ -n "${ONLY:-}" ]; then for x in $ONLY; do echo "$x 10"; done; else python3 $J/shares.py "$M" "$N"; fi)
 cp "$W/steps.txt" "$OUT/steps.txt"
 say "its time is over: $have blocks of $i"; touch "$W/over"
 for _ in $(seq 60); do push "$NAME: ALL ITS ROWS ARE THERE, $have blocks$([ -z "$wrong" ] || echo ", ONE CRASHED: ${wrong:0:120}")" && { say "DONE AND PUSHED"; exit 0; }; sleep 60; done

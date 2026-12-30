@@ -1,0 +1,4 @@
+one of ours alone     n     perfect: file             more    realistic: file             more   the ratio, the realistic one's loss
+today trap-all       12    +3.006 ± 0.294   +0.091 ± 0.055     +2.865 ± 0.296   -0.028 ± 0.065   no ratio, +0.119 ± 0.062
+fitted trap-all      12    +3.006 ± 0.294   +0.068 ± 0.093     +2.865 ± 0.296   -0.008 ± 0.084   no ratio, +0.077 ± 0.057
+trim trap-all        12    +3.006 ± 0.294   -0.016 ± 0.077     +2.865 ± 0.296   -0.111 ± 0.080   no ratio, +0.095 ± 0.066
