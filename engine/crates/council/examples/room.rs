@@ -3,7 +3,7 @@
 //! ```text
 //! room --file 'FILE?tables=DIR&map=1' --arms 'see=truth&hedge=0,salt=1&home=seat&agree=off&margin=0&hedge=0&gate=off'
 //!     --table formula|amateur|learned|loose|gut|folk|G|T|D|R --tables N --seed N [--first K] [--sessions N] [--hands 300]
-//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--sure SURE] [--track TRACK [--every 30]] [--log LOG [--worth 240]] [--books BOOKS]
+//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--sure SURE] [--track TRACK [--every 30] [--flat '0.6:0.02;...' [--also 'WORD=FILE;...']]] [--log LOG [--worth 240]] [--books BOOKS]
 //! ```
 //!
 //! Like `lab.rs`: the same cards and dice for every arm, the plain file always plays too, and every other move than the
@@ -14,6 +14,10 @@
 //!   With `second=FILE2&second-pays=X` a second file plays some of its hands (`council::second`). Its moves are then the ones that the council's are priced against.
 //!   **What the switch brings** is priced too: at our first decision in each of its hands, the whole hand is played `--price` times by either file, against the very
 //!   players and hands at the table (column `switched`). With the priced changes on top that is all an arm wins more than our file, without most of the luck.
+//!   With `seen=N` it has watched the very five for N hands before the session's first one, on cards of their own and with our plain file in our chair: what learning in one
+//!   evening costs. Nothing of those hands counts, and no account is kept with it. **A measuring tool too.**
+//!   With `told=holds+answers+leads` besides, or some of the three, its fitted models are told that part of the truth: what each player holds after what it did, what it does
+//!   when it has to answer a bet, and when it may check (`council::models::Halves`; the folk's moods aside).
 //! - **`file=PATH`**: that file alone in every hand, on the same card groups as `--file`. Its chips count, and nothing of it is priced.
 //! - **Somebody who sees more than anybody at a table can** (`see=`). `see=truth` knows the strategies of the very five who sit
 //!   there, never their cards. `see=maker` has 200 others from the same maker and finds out who fits, as the council does.
@@ -49,6 +53,10 @@
 //! `--track` gets a row for each player every 30 hands: how sure the notes were of him, and in how many hands so far he did more than fold, acted after the flop and showed his cards. `did` is what he
 //! does in the hand of the row, `r/cx` for a raise before the flop, a call and a check on it. `--every 1` writes every hand.
 //!
+//! `--flat 'POWER:SLIP;...'` adds how likely our file was to do all that he did before the hand, as a logarithm, and after it the same for each guess at a strong player who isn't
+//! one of us (`council::flat`, `docs/research/runs/council/strong_stranger/README.md`).
+//! `--also 'WORD=FILE?tables=DIR&map=1;...'` adds the same for other strong files, each as it is and then with every guess of `--also-flat` (`1:0.02` unless said).
+//!
 //! `--file 'FILE?tables=DIR&map=1&patch=PATCH'`: the file with its mend for very big raises before the flop, as our best bot has it.
 //!
 //! At the end it prints how long a decision took, by arm and by street, as `lab` does.
@@ -74,13 +82,14 @@ use std::time::Instant;
 
 use arena::{mix, play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
 use blueprint::seat::visible_state;
-use council::agent::{agent, ByFile, Council, Named, Options, Trial};
+use council::agent::{agent, Adviser, ByFile, Council, Named, Options, Trial};
 use council::cards::{mask, OnBoard, Starts, HANDS};
 use council::diary;
 use council::dice::Dice;
 use council::ledger;
+use council::flat::{self, Flat};
 use council::fixed::{judge_by, spot, turned, Asked, Candidate, Clock, Followed, Others, Weighing};
-use council::models::{Kind, Model, OpenBook};
+use council::models::{Kind, Model, OpenBook, Part};
 use council::people::{self, Moods, Person, Source};
 use council::second;
 use council::spot::{Did, SEATS};
@@ -144,6 +153,8 @@ const ASKED: usize = 12;
 const LEAST_HAND: f64 = 1e-3;
 const LEAST_SHOWN: f64 = 0.02;
 const SALT: u64 = 1;
+/// Whose hands are watched beforehand: their cards come from here.
+const WATCHED: u64 = 0x5EE9;
 
 /// One of the exam's weak players whose strategy is known.
 #[derive(Clone, Copy)]
@@ -473,6 +484,80 @@ impl Player for SeerSeated {
     }
 }
 
+/// Somebody who has watched the five for so many hands before the session begins, `seen=N`.
+struct Studied {
+    inner: Box<dyn Player>,
+    /// Sits in our chair in those hands.
+    plain: Arc<Council>,
+    tables: Tables,
+    hands: u64,
+    /// The seed of the sessions; the watched hands have others.
+    seed: u64,
+}
+
+impl Player for Studied {
+    fn begin_session(&mut self, session: u64) {
+        self.inner.begin_session(session);
+        let usual = SessionConfig::new(self.seed, 1);
+        let game = Config::new(&[usual.stack; 6], usual.small_blind, usual.big_blind, 0, 0).expect("a table");
+        // Players with moods leave copies of themselves for the counted hands only.
+        let left = MOODS.with_borrow_mut(std::mem::take);
+        let mut players: Vec<Box<dyn Player>> = std::iter::once(agent("plain", Arc::clone(&self.plain))).chain(self.tables.agents(session)).map(|x| x.player()).collect();
+        players.iter_mut().for_each(|p| p.begin_session(session));
+        let (mut ids, mut decisions) = ((0..6).collect::<Vec<u32>>(), arena::Decisions::new());
+        for h in 0..self.hands {
+            let deal = mix(mix(mix(self.seed, session), WATCHED), h);
+            let seeds: Vec<u64> = ids.iter().map(|&id| mix(mix(deal, 1), 100 + id as u64)).collect();
+            let hand = arena::play_hand_known(&game, &nlhe::Rake::NONE, nlhe::Deal::from_seed(deal, 6, 0), &mut players, &seeds, &ids, &mut decisions).expect("a seeded deal is valid");
+            let us = ids.iter().position(|&id| id == 0).expect("we sit somewhere");
+            let view = View::finished(&hand.state, us, seeds[us], hand.payouts[us]).with_ids(&ids);
+            self.inner.begin_hand(&view);
+            self.inner.end_hand(&view);
+            players.rotate_right(1);
+            ids.rotate_right(1);
+        }
+        MOODS.with_borrow_mut(|all| *all = left);
+    }
+
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.inner.begin_hand(view)
+    }
+
+    fn act(&mut self, view: &View<'_>) -> Action {
+        self.inner.act(view)
+    }
+
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.inner.end_hand(view)
+    }
+}
+
+/// A council whose fitted models are told a part of the truth, `told=`.
+struct Told {
+    adviser: Adviser,
+    tables: Tables,
+    part: Part,
+}
+
+impl Player for Told {
+    fn begin_session(&mut self, session: u64) {
+        self.adviser.begin_session(session);
+        self.tables.truth(session).into_iter().zip(1..).for_each(|(truth, id)| self.adviser.told(id, truth, self.part));
+    }
+
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.adviser.begin_hand(view)
+    }
+
+    fn act(&mut self, view: &View<'_>) -> Action {
+        self.adviser.act(view)
+    }
+
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.adviser.end_hand(view)
+    }
+}
+
 /// A file that plays alone, as a council that asks nobody.
 fn alone(file: Arc<dyn File>) -> Council {
     Council::new(file, Named::parse("f?kinds=none&notes=off&gate=off").expect("options").options)
@@ -492,9 +577,25 @@ fn opponent(name: &str) -> Agent {
 }
 
 /// An arm by its words: a seer, or a council with its options, and beside it the file that plays some of its hands, alone. `name`: our file's.
-fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64, books: Option<usize>) -> (Agent, Option<Council>) {
+fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed: u64, books: Option<usize>, seed: u64) -> (Agent, Option<Council>) {
+    if let Some(hands) = words.split('&').find_map(|x| x.strip_prefix("seen=")) {
+        assert!(!words.contains("pays=") && !words.starts_with("file="), "seen= is for a council that keeps no accounts, or a seer");
+        let hands = hands.parse().expect("seen=: a number of hands");
+        let rest: Vec<&str> = words.split('&').filter(|x| !x.starts_with("seen=")).collect();
+        let (known, _) = arm(&rest.join("&"), name, file, tables, crowd_seed, None, seed);
+        let plain = Arc::new(alone(Arc::clone(file)));
+        return (Agent::new(words, move || Box::new(Studied { inner: known.player(), plain: Arc::clone(&plain), tables, hands, seed })), None);
+    }
     if let Some(path) = words.strip_prefix("file=") {
         return (agent(words, Arc::new(alone(beside(name, path)))), None);
+    }
+    if let Some(parts) = words.split('&').find_map(|x| x.strip_prefix("told=")) {
+        let has = |part: &str| parts.split('+').any(|x| x == part);
+        let part = Part { holds: has("holds"), answers: has("answers"), leads: has("leads") };
+        assert!(parts.split('+').all(|x| ["holds", "answers", "leads"].contains(&x)), "told=: holds, answers, leads, with a + between them");
+        let rest: Vec<&str> = words.split('&').filter(|x| !x.starts_with("told=")).collect();
+        let council = Arc::new(council(&rest.join("&"), file));
+        return (Agent::new(words, move || Box::new(Told { adviser: Adviser::new(Arc::clone(&council)), tables, part })), None);
     }
     let (trial, rest) = Trial::split(words).unwrap_or_else(|e| panic!("{e}"));
     let see = rest.split('&').find_map(|x| x.strip_prefix("see="));
@@ -507,6 +608,7 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
         let (kinds, words): (Vec<&str>, Vec<&str>) = text.split('&').partition(|x| ours(x));
         let words = format!("file?{}", words.join("&"));
         let named = Named::parse(&words).unwrap_or_else(|e| panic!("{text}: {e}"));
+        let strangers = named.open_strangers().unwrap_or_else(|e| panic!("{text}: {e}"));
         let (second, mut options) = (named.second.map(|(path, pays, gate)| (beside(name, path.to_str().expect("a path")), pays, gate)), named.options);
         for x in kinds {
             match x.split_once('=') {
@@ -516,12 +618,12 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
             }
         }
         assert_eq!(options.kinds.contains(&Kind::Wrong), options.wrong.is_some(), "{text}: kind W and wrong=DIR go together");
-        (options, second)
+        (options, second, strangers)
     };
-    let (ours, second) = options(&rest.join("&"));
+    let (ours, second, strangers) = options(&rest.join("&"));
     let Options { hedge, .. } = ours;
     let Some(see) = see else {
-        let council = Council::with_people(Arc::clone(file), ours, people.as_ref()).on_trial(trial);
+        let council = Council::with_people(Arc::clone(file), ours, people.as_ref()).on_trial(trial).with_strangers(strangers);
         let Some((second, pays, gate)) = second else {
             let council = Arc::new(council);
             return (books.map_or_else(|| agent(words, Arc::clone(&council)), |arm| books::kept(words, &council, arm)), None);
@@ -541,6 +643,15 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
         Box::new(SeerSeated { seer, five: vec![], weak: [true; 5], notes: HashMap::new(), pasts: HashMap::new(), followed: Followed::default(), probs: ActionProbs::new() })
     });
     (agent, None)
+}
+
+/// A council by its words, without a second file and with nobody lent.
+fn council(words: &str, file: &Arc<dyn File>) -> Council {
+    let (trial, rest) = Trial::split(words).unwrap_or_else(|e| panic!("{e}"));
+    let (kinds, rest): (Vec<&str>, Vec<&str>) = rest.split('&').partition(|x| x.starts_with("kinds="));
+    let mut options = Named::parse(&format!("file?{}", rest.join("&"))).unwrap_or_else(|e| panic!("{words}: {e}")).options;
+    kinds.iter().for_each(|x| options.kinds = Kind::of_letters(&x[6..]).unwrap_or_else(|e| panic!("{words}: {e}")));
+    Council::with_people(Arc::clone(file), options, None).on_trial(trial)
 }
 
 /// Counts the time an arm thinks, and its moves.
@@ -717,7 +828,7 @@ fn main() {
     let judge = Arc::new(alone(Arc::clone(&file)));
     let (agents, seconds): (Vec<Agent>, Vec<Option<Council>>) =
         std::iter::once((agent("plain", Arc::clone(&judge)), None))
-            .chain(names.iter().enumerate().map(|(k, x)| arm(x, &name, &file, tables, 1_317_723, args.contains_key("books").then_some(k + 1))))
+            .chain(names.iter().enumerate().map(|(k, x)| arm(x, &name, &file, tables, 1_317_723, args.contains_key("books").then_some(k + 1), seed)))
             .unzip();
     // Another file's moves aren't changes of ours.
     let other: Vec<bool> = std::iter::once(false).chain(names.iter().map(|x| x.starts_with("file="))).collect();
@@ -733,7 +844,15 @@ fn main() {
     // there were and in how many the notes were sure by 95, 99, 99.9 and 99.99% that he isn't one of us; last the log odds of the strong and of the weak ones, added up.
     let sures: Mutex<HashMap<(usize, u64, u64), [f64; 16]>> = Mutex::default();
     // For `--track`: by arm, session and player, the hands in which he did more than fold, those in which he acted after the flop and those he showed.
-    let track: Mutex<(HashMap<(usize, u64, u32), [u32; 3]>, Vec<String>)> = Mutex::default();
+    let track: Mutex<(HashMap<(usize, u64, u32), ([u32; 3], Vec<f64>)>, Vec<String>)> = Mutex::default();
+    let guesses = |key: &str, usual: &str| -> Vec<Flat> { get(key, usual).split(';').filter(|x| !x.is_empty()).map(|x| Flat::parse(x).unwrap_or_else(|| panic!("--{key} {x}: POWER:SLIP"))).collect() };
+    let (flats, also_flats) = (guesses("flat", ""), guesses("also-flat", "1:0.02"));
+    let also = get("also", "");
+    let also: Vec<(&str, Arc<dyn File>)> = also.split(';').filter(|x| !x.is_empty()).map(|x| x.split_once('=').expect("--also WORD=FILE")).map(|(word, x)| (word, open(x))).collect();
+    // What the columns after `did` say, in their order.
+    let of_guess = |word: &str, x: &Flat| format!("{word}{}:{}", x.power, x.slip);
+    let mut columns: Vec<String> = if flats.is_empty() && also.is_empty() { vec![] } else { std::iter::once("file".to_string()).chain(flats.iter().map(|x| of_guess("", x))).collect() };
+    also.iter().for_each(|(word, _)| columns.extend(std::iter::once(word.to_string()).chain(also_flats.iter().map(|x| of_guess(&format!("{word}-"), x)))));
     let config = SessionConfig {
         first: number("first", "0"),
         hands: number("hands", "300") as u32,
@@ -923,11 +1042,18 @@ fn main() {
         }
         if x.arm > 0 && args.contains_key("track") {
             let weak = tables.weak(x.session);
+            let s = &x.hand.state;
+            let up: Vec<bool> = (0..6).map(|p| !s.is_folded(p) && s.active_mask().count_ones() > 1).collect();
+            let mut of_flats = if columns.is_empty() { vec![None; 6] } else { flat::told(s, us, &up, &*file, &flats) };
+            for (_, other) in &also {
+                let more = flat::told(s, us, &up, &**other, &also_flats);
+                of_flats.iter_mut().zip(more).for_each(|(all, more)| if let (Some(all), Some(more)) = (all, more) { all.extend(more) });
+            }
             let mut track = track.lock().expect("no thread has died");
             let (told, lines) = &mut *track;
             for p in (0..6).filter(|&p| p != us) {
                 let id = x.ids[p];
-                let so_far = told.entry((x.arm, x.session, id)).or_insert([0; 3]);
+                let (so_far, likely) = told.entry((x.arm, x.session, id)).or_insert(([0; 3], vec![0.0; columns.len()]));
                 if x.number as u64 % every == 0 || x.number as u64 + 1 == config.hands as u64 {
                     let [in_it, after, shown] = *so_far;
                     // What he does in this hand, street by street: f, x, c, r. The notes above are those from before it.
@@ -937,7 +1063,10 @@ fn main() {
                         (before..m.street.index()).for_each(|_| did.push('/'));
                         did.push(['f', 'x', 'c', 'r'][Did::of(m.action) as usize]);
                     }
-                    lines.push(format!("{},{},{id},{},{:03},{:.3},{in_it},{after},{shown},{did}", x.arm, x.session, weak[id as usize - 1] as u8, x.number, played.sure[p]));
+                    lines.push(format!("{},{},{id},{},{:03},{:.3},{in_it},{after},{shown},{did}{}", x.arm, x.session, weak[id as usize - 1] as u8, x.number, played.sure[p], likely.iter().map(|x| format!(",{x:.3}")).collect::<String>()));
+                }
+                if let Some(now) = &of_flats[p] {
+                    likely.iter_mut().zip(now).for_each(|(sum, x)| *sum += x.max(LEAST_HAND).ln());
                 }
                 let mine = || x.hand.state.history().iter().filter(|m| m.seat as usize == p);
                 let after = mine().any(|m| m.street.index() > 0);
@@ -992,7 +1121,8 @@ fn main() {
         let mut lines = track.into_inner().expect("no thread has died").1;
         lines.sort();
         let head: String = all.iter().enumerate().map(|(arm, name)| format!("# {arm} {name}\n")).collect();
-        std::fs::write(path, head + "arm,session,player,weak,hand,sure,in_it,after_flop,shown,did\n" + &lines.join("\n") + "\n").expect("the rows are written");
+        let names: String = columns.iter().map(|x| format!(",{x}")).collect();
+        std::fs::write(path, head + "arm,session,player,weak,hand,sure,in_it,after_flop,shown,did" + &names + "\n" + &lines.join("\n") + "\n").expect("the rows are written");
     }
     if let Some(path) = args.get("sure") {
         let mut lines: Vec<_> = sures.into_inner().expect("no thread has died").into_iter().collect();

@@ -80,6 +80,8 @@ pub struct Followed {
     as_file: [(usize, AsFile); SEATS],
     /// The same for our second file ([`crate::second`]), if anybody asks.
     as_second: [(usize, AsFile); SEATS],
+    /// The same for each file of a strong stranger ([`crate::agent::Council::with_strangers`]), if anybody asks.
+    as_strange: Vec<[(usize, AsFile); SEATS]>,
     /// By seat: whether the council was open against it at one of our decisions.
     pub open: [bool; SEATS],
     /// Whether the council was open at the decision asked about last: it judged the moves, whatever it said then.
@@ -173,6 +175,14 @@ impl Followed {
     /// The same for our second file.
     fn chance_of_second(&mut self, file: &dyn File, seat: usize, free: &[bool]) -> f64 {
         Self::chance_of(Self::as_ours(&mut self.as_second[seat], &self.seen[seat], file), free)
+    }
+
+    /// The same for the `which`-th file of a strong stranger.
+    fn chance_of_stranger(&mut self, which: usize, file: &dyn File, seat: usize, free: &[bool]) -> f64 {
+        if self.as_strange.len() <= which {
+            self.as_strange.resize_with(which + 1, Default::default);
+        }
+        Self::chance_of(Self::as_ours(&mut self.as_strange[which][seat], &self.seen[seat], file), free)
     }
 
     fn chance_of(as_file: &AsFile, free: &[bool]) -> f64 {
@@ -358,6 +368,11 @@ impl<'a> Others<'a> {
     /// How likely our second file was to act as `live()[k]` did ([`crate::second`]).
     pub(crate) fn chance_of_second(&self, k: usize, followed: &mut Followed, file: &dyn File) -> f64 {
         followed.chance_of_second(file, self.live[k], &self.free)
+    }
+
+    /// How likely the `which`-th file of a strong stranger was to act as `live()[k]` did.
+    pub(crate) fn chance_of_stranger(&self, k: usize, followed: &mut Followed, which: usize, file: &dyn File) -> f64 {
+        followed.chance_of_stranger(which, file, self.live[k], &self.free)
     }
 }
 

@@ -64,7 +64,8 @@ def gather(to, *archives):
                         if f.endswith(".csv") and lines[0] != was[0]:
                             sys.exit(f"{a}: {f} has another head")
                         lines = lines[1:] if f.endswith(".csv") else lines
-                        fresh = [x for x in lines if x not in set(was)]
+                        seen = set(was)
+                        fresh = [x for x in lines if x not in seen]
                         open(b, "a", encoding="utf-8").writelines(fresh)
                     elif sorted(open(b, encoding="utf-8").read().splitlines()) != sorted(x.rstrip("\n") for x in lines):      # the threads print in any order
                         sys.exit(f"{a}: {f} says something else than the row that is there")
