@@ -41,4 +41,29 @@ The words exist already: `calls=off` and `bluffs=off`. Besides, a helper found t
 4. **What goes to the exam:** `safer` and one `safest` side by side on the same cards, if the kit can hold two, each read by the same rules on its own. The owner chooses between those that pass, with a cheat's figures beside them. If it can hold only one: `safest`, if it keeps at least 70 of 100 parts of `safer`'s lead over today's council and a cheat takes no more from it on paper than from today's; otherwise `safer`.
 5. Which `safest`: the plain one, unless `safest-calls` or `safest-cheap` wins more by two errors in pairs. `safest-cheap` only if the strikes on the real file give a price of 0.10 or less.
 
+## `safer` is out, and what is played instead
+
+**Read at 00:41 UTC on 30 December, 672 sessions in pairs.** On the real file the extra calls are worth a lot, other than on the lab file. Priced, bb/100, in the mean of the five kinds:
+
+| | Less today's council | Less `lent` | In chips, less `lent` |
+| --- | ---: | ---: | ---: |
+| `lent` (all moves, bluffs where all agree) | +29.3 ± 2.0 | | |
+| `no-bluffs` | +28.1 ± 2.0 | -1.2 ± 1.2 | -3.9 ± 1.9 |
+| `safer` (no extra calls either) | +16.7 ± 1.7 | **-12.7 ± 1.5** | -14.4 ± 2.2 |
+
+`safer` keeps 57 of 100 parts of the lead, 85 were asked for (rule 4 above), and it is behind today's council at the `amateur` table (-2.2 ± 2.9). So it is no candidate, and neither is `safest`, which leaves out more. Sharing the credit costs nothing (`lent` less `alone-fitted`: -0.7 ± 1.1). A lab file was wrong about the real one once more: there the calls were worth 3.3 ± 0.5, here 11.5 ± 1.5.
+
+**What is played now, written before any hand of these forms on the real file was looked at.** All with `lent=1` and `rise=0.02`:
+
+| Form | Extra calls | Extra bluffs | Another size | On the lab file: keeps of the win / of a cheat's part |
+| --- | --- | --- | --- | ---: |
+| `lent` | average | all agree | average | 100% / 100% |
+| `callers` | all agree | never | average | 95% / 69% |
+| `careful` | all agree | all agree | all agree | 81% / 47% |
+| `safest-calls` | all agree | never | all agree | 77% / 28% |
+
+1. **Candidate A** is `lent` with the rising gate, if the strong tables let it pass (`../README.md`).
+2. **Candidate B** is the one of the other three that gives a cheat least and still keeps at least 80 of 100 parts of A's lead over today's in the mean of the five kinds, and isn't behind today's at `amateur`. If none does, A goes alone.
+3. Strikes on the real file: `fitted` (A's way) first, then `safestcalls`, on the same deals (`strikes.sh`, `ways.txt`).
+
 **Seeds:** none new. The first job's cards 1,320,422 to 1,320,426 (sessions 70,000 to 70,399) and the second job's 1,320,361, 1,320,363, 1,320,368, 1,320,369. The folk's sealed people are played by nobody.
