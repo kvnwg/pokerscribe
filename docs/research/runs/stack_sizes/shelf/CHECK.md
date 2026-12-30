@@ -81,6 +81,8 @@ Seeds of the trainings: 1,321,232 the strangers' card groups, 233 `small-50`, 25
 
 **The order for each:** `strangers`, `weak`, `think`, `fcpa6`, `think-weak`, `wide-t`, and `menu` last. As soon as a row fails, the rest isn't played.
 
+**While the two old books are on their way (fixed at 20:42 UTC, before any hand):** `menu` is played and read, because it decides nothing. Then our own two books play their half of `think`, `fcpa6`, `think-weak` and `wide-t` (`ONLY=`). **Those halves stay unread** until the old book's half and rows 1 and 3 are there, and the cards are the same as they would be otherwise. `strangers` and `weak` need both books at one table and wait.
+
 ## What is needed from other machines
 
 | File | For | Small form |

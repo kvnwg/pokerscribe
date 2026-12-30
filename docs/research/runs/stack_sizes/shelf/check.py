@@ -5,7 +5,7 @@
     L=... python3 check.py read two-50|six-25 STEP [STEP ...]        only what is complete, each figure once
 
 L is book.sh's folder: BOOK.bps, k200. Steps: strangers, weak (plain files); think, think-weak (the thinking over them); fcpa6, wide-t (the attackers); menu (two-50 only: the wide menu against the small one).
-JUDGE is the arm that is judged: the book itself, or `small-50` for `two-50` (CHECK.md says when). Every step goes on after a stop. TRY=1: tiny sizes and practice cards. With STAND=file and STANDCARDS=its card groups that file takes the place of every one that isn't there."""
+JUDGE is the arm that is judged: the book itself, or `small-50` for `two-50` (CHECK.md says when). ONLY=arm plays that arm's half of think, think-weak, fcpa6 and wide-t: the other half can follow later, on the same cards. Every step goes on after a stop. TRY=1: tiny sizes and practice cards. With STAND=file and STANDCARDS=its card groups that file takes the place of every one that isn't there."""
 import glob, json, math, os, subprocess, sys, time
 
 E, HERE = os.environ.get, os.path.dirname(os.path.abspath(__file__))
@@ -39,6 +39,7 @@ for _b in BOOKS.values():
     _b["arms"] = tuple(a for a in _b["arms"] if a == _b["base"] or a not in MAY_BE_MISSING or E(MAY_BE_MISSING[a]))
 PRACTICE = 1321256
 JUDGE = E("JUDGE")
+ONLY = E("ONLY")
 ROWS = f"{L}/check-rows" + ("-try" if TRY else "")
 
 
@@ -115,11 +116,11 @@ def play(book, step):
         cards, tables, n, pieces = sizes(b, step)
         for p in range(pieces):                 # both files and all tables in turn: a stop leaves pairs
             for k, t in enumerate(tables):
-                for a in (JUDGE or book, b["base"]):
+                for a in ([ONLY] if ONLY else (JUDGE or book, b["base"])):
                     run(f"{ROWS}/{book}-{step}-{t}-{a}-{p:03}.jsonl", f"{bin_}/examples/forks", "--plain", name(b, a), "--arms", f"over:{b['thinker']}@{name(b, a)}", "--seed", cards, "--table", table(t)[0], "--players", table(t)[1],
                         "--ways", "own,all", "--whole-from", 20 if b["chairs"] == 6 else 10, "--pairs", 300, "--hands", 5 if TRY else 100, "--first", k * 100000 + p * (n // pieces), "--count", n // pieces, "--each", "no", *seats)
     elif step in b["attack"][1]:
-        for a in (JUDGE or book, b["base"]):
+        for a in ([ONLY] if ONLY else (JUDGE or book, b["base"])):
             out = f"{ROWS}/{book}-{step}-{a}.csv"
             run(out, f"{bin_}/trainer", "lbr6", "--against", name(b, a, False), "--settings", step, "--players", b["chairs"], "--deals", (200 if step == "fcpa6" else 6) if TRY else b["attack"][1][step], "--seed", PRACTICE if TRY else b["attack"][0],
                 "--threads", T, "--tables", path(b, a)[1], "--play", name(b, a, False), "--stack-bb", b["blinds"], "--out", out + ".json", "--deal-rows", out + ".made", made=True)
@@ -220,6 +221,8 @@ if __name__ == "__main__":
         sys.exit(__doc__)
     if JUDGE and (sys.argv[2], JUDGE) != ("two-50", "small-50"):
         sys.exit("only small-50 may be judged in two-50's place")
+    if ONLY and (sys.argv[1] != "play" or {"strangers", "weak", "menu"} & set(sys.argv[3:])):
+        sys.exit("ONLY is for playing the steps whose rows are one book's alone")
     if sys.argv[1] == "train":
         train(sys.argv[2])
     for s in sys.argv[3:]:
