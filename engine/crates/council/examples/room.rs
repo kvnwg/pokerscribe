@@ -512,6 +512,7 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
         let (kinds, words): (Vec<&str>, Vec<&str>) = text.split('&').partition(|x| ours(x));
         let words = format!("file?{}", words.join("&"));
         let named = Named::parse(&words).unwrap_or_else(|e| panic!("{text}: {e}"));
+        let strangers = named.open_strangers().unwrap_or_else(|e| panic!("{text}: {e}"));
         let (second, mut options) = (named.second.map(|(path, pays, gate)| (beside(name, path.to_str().expect("a path")), pays, gate)), named.options);
         for x in kinds {
             match x.split_once('=') {
@@ -521,12 +522,12 @@ fn arm(words: &str, name: &str, file: &Arc<dyn File>, tables: Tables, crowd_seed
             }
         }
         assert_eq!(options.kinds.contains(&Kind::Wrong), options.wrong.is_some(), "{text}: kind W and wrong=DIR go together");
-        (options, second)
+        (options, second, strangers)
     };
-    let (ours, second) = options(&rest.join("&"));
+    let (ours, second, strangers) = options(&rest.join("&"));
     let Options { hedge, .. } = ours;
     let Some(see) = see else {
-        let council = Council::with_people(Arc::clone(file), ours, people.as_ref()).on_trial(trial);
+        let council = Council::with_people(Arc::clone(file), ours, people.as_ref()).on_trial(trial).with_strangers(strangers);
         let Some((second, pays, gate)) = second else {
             let council = Arc::new(council);
             return (books.map_or_else(|| agent(words, Arc::clone(&council)), |arm| books::kept(words, &council, arm)), None);

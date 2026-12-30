@@ -72,11 +72,30 @@ The notes weigh two answers against each other: one of our four kinds of weak mo
 
 **What it would cost if it passed:** a second and third file of 0.4 to 4 GB at the table, and more time for the notes after a hand. That goes on the page with figures.
 
-**What the practice evenings said, and a change to the reading (05:41 UTC, before any counted hand of step 1b).** `results/others_practice.txt`. The rule above **picks nothing**: with two more files as guesses the plain line of 2.94 is already open a little less often against weak players than `rise=0.02` (83.8% as they are, 82.5% with the slip, against 84.9%), and I had asked for the same share. But the bar itself allows two points less, so the two sentences didn't fit together. **What is counted now:** the files as they are, at today's flat line of 2.94, with no number of its own (`plain flat 0`). It is the only form within the two points. On the practice evenings it was open against strangers 0.25 times as often as `rise=0.02`. **The bar stays word for word.** Told beside it, and deciding nothing: the form with the slip, and one file alone (`second`) against the outside bot and `big-tree`.
+**What the practice evenings said, and a change to the reading (05:39 UTC, before any counted hand of step 1b).** `results/others_practice.txt`. The rule above **picks nothing**: with two more files as guesses the plain line of 2.94 is already open a little less often against weak players than `rise=0.02` (83.8% as they are, 82.5% with the slip, against 84.9%), and I had asked for the same share. But the bar itself allows two points less, so the two sentences didn't fit together. **What is counted now:** the files as they are, at today's flat line of 2.94, with no number of its own (`plain flat 0`). It is the only form within the two points. On the practice evenings it was open against strangers 0.25 times as often as `rise=0.02`. **The bar stays word for word.** Told beside it, and deciding nothing: the form with the slip, and one file alone (`second`) against the outside bot and `big-tree`.
 
-## Step 2, only if it passes
+## Step 2, only if step 1b passes: what it wins and loses at the table (written 30 December, 05:46 UTC, before the counted figures of step 1b and before any hand of this step)
 
-A word for the engine, off by default and in `NOT_IN_AN_EXAM`, with tests. Then A and B (`../alone/forms.txt`) with it in place of `rise=`, told and untold, at strong, mixed and weak tables on the cards of `SITS_ALONE.md`, beside the old forms on the same files. The told B comes first.
+**The word** (`Council::with_strangers` in `engine/crates/council/src/agent.rs`): `stranger=FILE@CARDS[@RULES]`, once for each file. Off unless asked for, and in `NOT_IN_AN_EXAM`. Tests in `engine/crates/council/tests/strangers.rs`: our own file once more as the stranger changes no move and no note; somebody whose file we have is never called weak; a player who calls everything still is.
+
+**On the real files,** not on the lab's: `five` with its mend, `second` and the outside bot as strangers, and as guesses always the full-size files that don't sit there (`play.sh`). So the figures stand beside each other on this page, but not beside those of `SITS_ALONE.md`, which are the lab's. The old forms are therefore played anew on the same cards.
+
+**The arms,** the same cards for all, 60 play-outs a changed move: today's bot; B with its rise, untold and told; **B3, the same with the third answer in place of `rise=0.02`, untold and told**; A and A3, told.
+
+| | Table | Cards | Sessions |
+| --- | --- | --- | --- |
+| **s** | Five of `second`; five of the outside bot | 1,320,927 and 928 | 120 each, 300 hands |
+| **2** | Two weak of five beside three of `second`, the five kinds | 1,320,929 to 933 | 40 a kind, 300 hands |
+| **w** | Five weak ones of a kind | the same, other sessions | 24 a kind, the first 100 hands |
+
+**How it is read** (`read_play.py`), once each, when all its sessions are there. bb/100, priced, by session.
+
+1. **Strong tables,** the two strangers together, each counting the same. A form with the third answer **holds** if its lower 97.5% bound over the plain file stays above -0.75, the exam's line, and it isn't below the same form with its rise by more than two errors. **The question of the day:** does B3 told hold there?
+2. **Two weak of five.** B3 told **holds** if it is ahead of today's bot by more than two errors and isn't below B told by more than two errors. What it wins or loses less B told stands beside it.
+3. **Weak tables** decide nothing unless B3 told is below B told by more than two errors there. Then it doesn't hold.
+4. A3 is told beside it and decides nothing.
+
+**Order:** strong, two weak, weak.
 
 ## Step 3: a cheat
 
