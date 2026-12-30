@@ -17,3 +17,5 @@
 00:05:17 formula round 33
 00:07:21 formula round 32
 00:09:38 formula round 31
+00:12:21 formula round 30
+00:14:47 formula round 29
