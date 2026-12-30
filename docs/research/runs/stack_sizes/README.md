@@ -4,7 +4,7 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left.
 
-**Status (29 December, 23:10 UTC): at 50 blinds the hole is 4 to 5 bb/100 without the thinking. How much of it the thinking closes is being counted; 200 blinds and the check come after it.**
+**Status (30 December, 01:05 UTC): at 50 blinds the hole is 4 to 5 bb/100 without the thinking. With it, about 3.6 are left among strangers and about 1 at the weak tables. So a mend is needed. 200 blinds is being counted; the check of the luck of training comes after it.**
 
 ## How big is the hole? (steps 2 and 3)
 
@@ -18,6 +18,21 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 | 200 blinds | | the files are training | | |
 
 "Before the flop": what the 100-file wins when it asks the 50-file there and plays on by itself (`pre`). Two thirds of the hole are after the flop, where the thinking can help.
+
+**With the thinking on** (`results/think-50.txt`; both counts complete at 01:01 UTC, read once):
+
+| Everybody has | Table | Price without | The thinking adds to the file that practised there | It adds to the 100-file | **Price with the thinking** |
+| --- | --- | ---: | ---: | ---: | ---: |
+| **50 blinds** | five strangers | +4.82 ± 0.42 | +4.17 ± 0.51 | +5.40 ± 0.52 | **+3.58 ± 0.84** |
+| | the weak tables | +4.20 ± 0.40 | +1.33 ± 0.32 | +4.57 ± 0.47 | **+0.96 ± 0.69** |
+| | `formula` | +0.59 ± 0.61 | -0.47 ± 0.58 | +1.81 ± 0.84 | -1.69 ± 1.19 |
+| | `amateur` | +4.08 ± 0.71 | +2.34 ± 0.59 | +5.24 ± 0.79 | +1.18 ± 1.21 |
+| | `learned` | +7.94 ± 0.72 | +2.11 ± 0.47 | +6.67 ± 0.81 | +3.38 ± 1.19 |
+| 200 blinds | | being counted | | | |
+
+- **The stop rule doesn't hold:** it asks for a price plus two errors under 1. Among strangers it is 5.26, at the weak tables 2.34.
+- **Among strangers the hole stays,** 4.3 errors from nothing. The thinking takes back 1.2 of the 4.8, less than I expected. Whether it also stands above twice the luck of training, the check at 100 blinds must say.
+- **At the weak tables most of it closes.** What is left (0.96) can't be told from nothing, nor from 2.
 
 ## What happens today (step 1, 29 December)
 
