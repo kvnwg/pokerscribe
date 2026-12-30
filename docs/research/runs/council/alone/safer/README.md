@@ -84,13 +84,15 @@ The words exist already: `calls=off` and `bluffs=off`. Besides, a helper found t
 
 | | five of ours | two | one alone |
 | --- | ---: | ---: | ---: |
-| today's council | 13.5 (22.3) | 7.8 (16.2) | 9.3 (16.6) |
+| today's council | 13.5 (22.3) | 7.8 (16.2) | **3.4 (6.2)** |
 | **B, `trim-rise-0.02`** | **0.9 (1.8)** | **3.2 (6.1)** | **1.7 (6.5)** |
-| A, `lent-rise-0.02` | being played | 6.6 (10.0) | being played |
+| A, `lent-rise-0.02` | 1.9 (3.1) | 6.6 (10.0) | 17.3 (22.8) |
+
+  **Whole since 04:48 UTC** (all rows in `rows/`; only A's strikes after the late disguise with fitted models are still to come). **Today's figure alone is corrected: it said 9.3 (16.6) from 8 sessions a kind, and with 32 it is 3.4 (6.2).** Strikes of `trap-all` alone, in pairs on the same cards, blinds a hand: A less today's +0.11 ± 0.04, +0.17 ± 0.05 and +0.13 ± 0.04 at the three kinds; B less today's -0.03 ± 0.04, -0.03 ± 0.05 and -0.01 ± 0.04. So alone at the table A gives a perfect cheat about 14 bb/100 more than today's bot, and B nothing more. With five of ours both give far less than today's.
 
 - **The mend, and why it is allowed to count.** Before it, the column "one alone" said 10.4 for B and 9.3 for today's, so B would have failed by 1.1. A checker from outside, who had written none of this, found the fault at 02:24 UTC, before B's last strikes were in ([his page](https://github.com/kvnwg/pokerscribe/blob/claude/yardstick-2/docs/research/runs/council/alone/safer/CHECK.md)). At a table with four weak players `trap6` gets 0.108 ± 0.018 blinds a hand more from B than from our plain file, but he wins 1.4 a hand there in all, and `trap-all` wins 3.0. No perfect cheat gives up 1.6 for 0.1. With five and two of ours a plan was docked for that all along; alone it had been forgotten. `trap-all` gets 0.018 ± 0.025 more from B, and 0.096 ± 0.038 more from today's council. A count by hand from the raw rows says the same.
 - A second, smaller mend: the cheat's plan is now picked by what his whole evening is worth, not by the strike alone. That moves only today's figure with two of ours, from 6.3 to 7.8.
-- Today's figure alone comes from 8 sessions a kind, B's from 32. Today's other 24 are being played on the same deals.
+- At 02:30 UTC today's figure alone came from 8 sessions a kind, B's from 32. Today's other 24 came at 04:44 UTC, on the same deals.
 - **What may be said, by the checker's word** ([his page](https://github.com/kvnwg/pokerscribe/blob/claude/yardstick-2/docs/research/runs/council/alone/safer/CHECK.md), 02:33 UTC): with five of ours B gives a cheat far less than today's bot, under every plan he could think of. **With two or one it is "about as much": the rows can't rule out 8 to 10 more or less.** On the same cards B less today's is -0.024 ± 0.051 a hand for `trap-all` alone. A alone gives clearly more than today's: about three times as much by the first 16 sessions of `learned`, about twice (+17.5) with `amateur` and more rows (02:44 UTC). The last word comes when all its rows are there.
 - **Plans that this sum leaves out,** each at its best, the middle, from his table:
 

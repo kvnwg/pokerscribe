@@ -1,6 +1,6 @@
 #!/bin/bash
-# The folk's sealed people, once (README.md here): one of a few free machines with 4 cores, $0, about a quarter of an hour a block of 100 tables.
-#   WORD="..." CHOSEN=trim-rise-0.02 OTHER=lent-rise-0.02 COMMIT=... BLOCKS="0 100 200" BRANCH=claude/my-own bash docs/research/runs/council/sealed/sealed.sh
+# The folk's sealed people, once (README.md here): one of a few free machines with 4 cores, $0, about 25 minutes a block of 100 tables.
+#   WORD="..." CHOSEN=trim-rise-0.02 OTHER=lent-rise-0.02 COMMIT=... BLOCKS="0 100" BRANCH=claude/my-own bash docs/research/runs/council/sealed/sealed.sh
 #   bash docs/research/runs/council/sealed/sealed.sh look
 # WORD: the manager's word that the exam is read and what passed. Without it nothing is opened. It starts detached and comes back at once; the same line goes on after any stop.
 # It builds `folk`, checks the files against their sha256, plays its blocks, and pushes each block UNREAD to BRANCH. OTHER=- if only one form passed.

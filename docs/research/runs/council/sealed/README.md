@@ -15,10 +15,10 @@
 
 ## How it is played
 
-On three or four machines that hold `five`, its mend and the k200 card groups, about a quarter of an hour a block:
+On five machines that hold `five`, its mend and the k200 card groups, two blocks each, about 25 minutes a block (timed: 4 evenings against open people in 1.9 minutes on 4 cores). COMMIT stands on the exam's own commit, so the engine is the exam's to the byte:
 
 ```
-git fetch -q origin COMMIT && git checkout -q --detach COMMIT && WORD="..." CHOSEN=trim-rise-0.02 OTHER=lent-rise-0.02 COMMIT=COMMIT BLOCKS="0 100 200" BRANCH=YOUR-OWN-BRANCH bash docs/research/runs/council/sealed/sealed.sh
+git fetch -q origin COMMIT && git checkout -q --detach COMMIT && WORD="..." CHOSEN=trim-rise-0.02 OTHER=lent-rise-0.02 COMMIT=COMMIT BLOCKS="0 100" BRANCH=YOUR-OWN-BRANCH bash docs/research/runs/council/sealed/sealed.sh
 ```
 
 Then here, with the blocks of all machines in one folder:
