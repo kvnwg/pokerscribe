@@ -90,6 +90,16 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 - **At 50 blinds among strangers the hole stays,** 4.3 errors from nothing. The thinking takes back 1.2 of the 4.8, less than I expected. It also stands above twice the luck of training that the check shows (0.10), and above twice the largest luck that still fits the check (1.04): 3.58 against 2.1.
 - **At 50 blinds at the weak tables most of it closes.** What is left (0.96) can't be told from nothing, nor from 2.
 
+## A shallower book for weak tables? (asked on 30 December, 12:00 UTC)
+
+**The question.** At 75, 150 and 200 blinds the book for fewer chips won more at the weak tables than the one that fits. At 100 blinds only 100-books were counted. So would `o50` or `o75` beat `o100` there, with everybody on 100?
+
+**Written at 12:23 UTC, before the first hand:**
+
+1. **Plain files.** `o100`, `o75` and `o50` in the same chair with the same cards, everybody with 100 blinds, five weak players of each kind, 2,400 sessions of 300 hands a kind (cards 1,321,421, tuning players as before). Expected error of a difference, the three kinds counted the same: about 0.5. Read once.
+2. **The rule.** If the better of the two is less than 2 bb/100 ahead of `o100`, the idea is dead and this page says so in a line. If it is 2 or more ahead, and by 2.5 errors, the same is counted with today's council (`trim-rise-0.02`) over each file, on cards of its own (1,321,422), 800 sessions a kind.
+3. **Two things that flatter it:** the better of two is taken, and `o50` and `o75` were practised better a place than `o100`.
+
 ## The mends (step 5), written at 01:10 UTC on 30 December, before any counted hand of theirs
 
 At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so a mend is due (bar 3). Where can it come from?
