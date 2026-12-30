@@ -99,7 +99,7 @@ impl AsFile {
 }
 
 /// What the table saw in this hand.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Reading {
     pub(crate) boards: Boards,
     /// By seat.

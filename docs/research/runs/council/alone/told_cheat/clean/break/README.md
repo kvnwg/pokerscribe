@@ -1,7 +1,22 @@
 # Break the clean purse: can somebody who knows all of it fill it for less than it is worth?
 
-**Status, 30 December 2026, 14:06 UTC: the rule and the ways to try, written before any hand of this page was counted.** $0, one container and the lab's small files. It changes no gate and adopts nothing.
-It works on the clean purse of `claude/mixed-pots-1` (`clean=CREDIT:PRICE[:debts]`, its page is `../README.md` there).
+**Status, 30 December 2026, 14:46 UTC: STOPPED, its target is gone.** `claude/mixed-pots-1` found at 14:42 UTC (commit 719afb91f) that no purse can tell a cheat from a weak player, so the clean purse is dropped. The next question is [`../../quiet/README.md`](../../quiet/README.md).
+
+What the paper had said by then, 24 evenings beside each of two lab strangers, chosen on one half and counted on the other; what the best cheat with one chair keeps above B untold, g 0.076 (upper 0.115), limit 5:
+
+| | beside the small file | beside the second file |
+|---|---:|---:|
+| As ordered (his gifts after our fold count, and all in uncharged hands), credit 5, price 0.12 | +5.7 (+8.7): breaks | +5.4 (+8.3): breaks |
+| The same, credit 30, price 0.19 | +5.9 (+8.9): breaks | +5.8 (+8.8): breaks |
+| As built (only gifts to us while we play the file), credit 10, price 0.12 | +4.8 (+7.4) | +4.4 (+6.8) |
+| As built, credit 20, price 0.12 | +5.8 (+8.9): breaks | +5.5 (+8.5): breaks |
+| As built, credit 10, price 0.19 | +3.6 (+5.7) | +3.2 (+5.1) |
+| As built, credit 10, price 0.19, and only if we are there at the showdown | (without credit +1.2) | (without credit +1.0) |
+
+- **A booked blind costs him 0.1 to 0.3 of a real one** if he takes only the cheap ones (his own sums), 0.5 when he takes three times as many, 0.7 to 0.75 above that. The limit was 0.4 to 0.6, so there are always cheap ones to be had.
+- **`debts` closes nothing** (0.0 to 0.2 less): he plays for the bookings, so there is no bad luck to forget. What helps is a higher price, a small credit, and counting only hands in which we are there at the showdown: before the flop he makes "gifts to us" while we haven't acted yet, and then we fold.
+- Two chairs of one owner: one all in before the flop against the other, before our turn, books up to 40 to 50 blinds for nothing, enough for a whole evening at any price of the grid. Today's account has the same hole.
+- Not done: the salt unknown, his own file, the built word played live.
 
 **Like you're five:** our bot may be told "you sit alone, be brave". Then it plays wild against somebody only as long as that person has given us presents. A cheat wants us to be wild, because he knows how to win from it.
 The new rule says: what he does while we are wild doesn't count as a present, only what he gives when we are out of the hand or not wild. So: can he make cheap presents there, and get more back than they cost him?
