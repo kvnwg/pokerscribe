@@ -55,6 +55,25 @@ A move looks at about 1,150 later spots. Half of the time goes into reading each
 
 The gate, the price and the purse stay, so the *number* of hands in which he can meet an open council stays. What may change is **what one open hand is worth to him:** pots get bigger when we plan. So before the exam: the storms and the lone cheat of [alone/BREAK_IT.md](../alone/BREAK_IT.md) and [exam/braver/PICK.md](../../exam/braver/PICK.md) on B with the plan, by the same three lines and the same 5 bb/100. The price of 0.19 is measured again, and if it has to rise, B is judged at the dearer price (that is what killed the fifth plan on 26 December). The dear part: a cheat who knows our move with every hand asks about hundreds of hands at once. So this is only played for a form that has passed part 1.
 
+## The shares of 8: planning ahead together with the fifth plan (how they are read, written 18:10 UTC, before they are)
+
+Three machines have played `plans=file` with and without `ahead=12:2` on the first cards of the shares above: the folk (6 rounds of 8 sessions), `formula` (8) and `learned` (9). So on the same sessions there are four forms: B, B with the fifth plan, B that plans ahead, B with both. Read once with `planning_build/both.py`, priced, session by session.
+
+**The rule:** both together are worth sending on instead of planning ahead alone if they are ahead of it by 2.5 errors in the mean of the three tables and not behind by more than one error at the folk. Else planning ahead goes on alone: it is one word less, and the fifth plan has its own trouble with the cheat ([fifth_cheat.md](fifth_cheat.md)). `amateur` isn't there, so the mean isn't the one of the answer above.
+
+**The answer (18:08 UTC): PLANNING AHEAD GOES ON ALONE.** The fifth plan on top of it brings +4.8 ± 3.6, 1.3 errors where 2.5 were asked; in chips -1.7 ± 5.6. The other way round planning is worth much on top of the fifth plan: +21.5 ± 3.9.
+
+| bb/100, priced, the same sessions, the real file | Folk (48) | `formula` (64) | `learned` (72) | Mean |
+| --- | ---: | ---: | ---: | ---: |
+| The fifth plan alone, more than B | +11.7 ± 4.8 | +17.8 ± 3.9 | +9.9 ± 2.8 | +13.2 ± 2.3 |
+| Planning ahead alone, more than B | +28.3 ± 6.5 | +47.7 ± 6.4 | +13.4 ± 4.0 | **+29.8 ± 3.3** |
+| Both, more than B | +42.2 ± 7.4 | +43.3 ± 6.9 | +18.3 ± 5.6 | +34.6 ± 3.9 |
+| **The fifth plan on top of planning** | +13.9 ± 6.9 | -4.3 ± 6.6 | +5.0 ± 4.9 | **+4.8 ± 3.6** |
+
+- **Like you're five:** both tricks fix the same thing, playing the rest of the hand badly in one's head. Whoever has the better trick hardly needs the other.
+- At the folk alone both together look better (+13.9 ± 6.9, 2.0 errors), but the chips don't show it (-3.6 ± 12.1). It is a hint, no reason.
+- **A slip on the way:** my first reading had only 16 of the folk's 48 sessions, because a later fetch had put an older pack over the whole one. The figures here are from the whole packs, which lie in [rows/](planning_build/rows) and give the first answer's figures to the last digit. With the 16 sessions the rule said the same (+4.1 ± 4.8). [reading-both.txt](planning_build/reading-both.txt).
+
 ## 4. Shares for free machines, from about 13:45 UTC, 90 minutes each
 
 | Share | Table | Forms |
