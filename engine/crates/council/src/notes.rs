@@ -9,11 +9,15 @@ use crate::cards::{mask, Starts};
 use crate::fitted::{Tailor, Way};
 use crate::models::{likely_before, range, Model};
 use crate::people::Moods;
-use crate::reading::{Reading, LEAST_SHOWN};
+use crate::reading::Reading;
 use crate::surprise::{Surprise, Surprises};
 
 /// The surest a player must be unlike us before the council may act.
 pub const GATE: f64 = 0.95;
+/// A single hand can't speak louder than this against a model.
+const LEAST_HAND: f64 = 1e-3;
+/// With the cards shown, a single move can't speak louder than this.
+const LEAST_SHOWN: f64 = 0.02;
 /// Between the numbers of a line and the models fitted to the player.
 const FITTED: &str = " fitted=";
 /// Before the blinds of price that were used, if a trial keeps them apart.
@@ -269,7 +273,6 @@ impl Notes {
         let hand = up.then(|| Starts::get().at(s.hole_cards(seat)));
         let dead = mask(&s.hole_cards(us)) | mask(s.board());
         let out_early = seen.iter().all(|o| o.street == 0);
-        let least = reading.level.hand;
         for (kind, notes) in library.iter().zip(&mut self.models) {
             for (model, note) in kind.iter().zip(notes) {
                 let chance = match hand {
@@ -277,10 +280,10 @@ impl Notes {
                     None if out_early => likely_before(model, seen),
                     None => range(model, &reading.boards, seen, dead).1,
                 };
-                *note += chance.max(least).ln();
+                *note += chance.max(LEAST_HAND).ln();
             }
         }
-        self.file += reading.as_copy(hand, seat, dead).max(least).ln();
+        self.file += reading.as_copy(hand, seat, dead).max(LEAST_HAND).ln();
     }
 
     /// The hand is over at `s`, before it is added: how surprised each kind was by what `seat` did in it. `asked`: by kind, the models it would have been asked by.
@@ -298,7 +301,7 @@ impl Notes {
         let hand = up.then(|| Starts::get().at(s.hole_cards(seat)));
         let dead = mask(&s.hole_cards(us)) | mask(s.board());
         for (sum, by) in self.strange.iter_mut().zip(by).filter(|x| !x.1.seen[seat].is_empty()) {
-            *sum += by.as_copy(hand, seat, dead).max(by.level.hand).ln();
+            *sum += by.as_copy(hand, seat, dead).max(LEAST_HAND).ln();
         }
     }
 
@@ -309,8 +312,7 @@ impl Notes {
         let hand = up.then(|| Starts::get().at(s.hole_cards(seat)));
         let dead = mask(&s.hole_cards(us)) | mask(s.board());
         let [file, second] = by.map(|x| x.as_copy(hand, seat, dead));
-        let least = by[0].level.hand;
-        also[0] += second.max(least).ln();
-        also[1] += ((file + second) / 2.0).max(least).ln();
+        also[0] += second.max(LEAST_HAND).ln();
+        also[1] += ((file + second) / 2.0).max(LEAST_HAND).ln();
     }
 }

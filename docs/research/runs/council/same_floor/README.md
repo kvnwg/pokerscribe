@@ -1,6 +1,6 @@
 # The same floor for both sides in the notes ($0)
 
-**Status, 30 December 2026, 12:58 UTC: on the practice evenings a smaller floor for the whole hand passes, with a steeper line; not counted yet.** Evening out the shown moves alone does not. The counted evenings are playing and decide. Own programs and files, offline. Seeds 1,321,541 to 1,321,580. Nothing here adopts anything.
+**Status, 30 December 2026, 13:35 UTC: NO by the bar, by half a point, and still the best cheap thing in the notes so far.** Counted once: with equal floors, a floor of 0.00001 for a whole hand and a steeper line, the notes are open against strong strangers 0.29 times as often as B's (0.22 to 0.35; 0.5 was asked), but against weak ones 2.46 points less often (1.5 to 3.4), and 2 were allowed. **Equal floors alone are a trade.** The word isn't in the engine; it lies here as `level.patch`. Own programs and files, offline. Seeds 1,321,541 to 1,321,580. Nothing here adopts anything.
 
 **Like you're five.** Our robot keeps a notebook on every player: "is that a weak one, or my own brother?" When a player shows his cards, the robot asks how odd each of his moves was. An odd move may count against "he's one of the weak ones" only a little, but against "he's my brother" ten times as much. That isn't fair to somebody strong who just plays a bit differently: one odd move, and the notebook leans to "weak". We make the two rules the same and look whether the notebook is wrong less often.
 
@@ -63,3 +63,41 @@ One council sits at the table, plays our plain file's moves and keeps its notes 
 - **It is tight on one side by its making:** its line was set to lose exactly 2 points here, and 2 are allowed, so on fresh cards it can fall on either side of that. The rule was fixed before, so the line stays.
 
 (The reader got two additions before the counted evenings: what a steeper line does by itself with today's floors, and the sentence that reads the bar once.)
+
+## The answer (counted once, 13:25 UTC, `results/counted.txt`)
+
+240 players of each stranger, 120 of each weak kind, 80 copies, fresh cards and other people. The one form that went on, with its line from the practice evenings:
+
+| Open hands of 100 | `second` | `small` | **Strangers** | **Weak ones** | folk | formula | amateur | learned | gut | Copies |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Today's flat line | 9.1 | 23.7 | 16.4 | 86.5 | 93 | 93 | 95 | 56 | 95 | 0.008 |
+| B, 2.94 + 0.02 a hand | 5.3 | 16.0 | **10.6** | **83.9** | 92 | 93 | 95 | 46 | 95 | 0.008 |
+| **0.02 and 0.00001, 2.94 + 0.0466 a hand** | 1.5 | 4.6 | **3.1** | **81.4** | 91 | 91 | 94 | 37 | 95 | 0.008 |
+
+- **Not passed.** Against strangers 0.29 times as often (0.22 to 0.35), far better than asked. Against weak ones -2.46 points (-3.4 to -1.5), where 2 were allowed. The line had been set to lose exactly 2 on the practice evenings, so this side was a coin toss from the start.
+- **Nearly all that the weak side loses is `learned`,** 46 down to 37.
+- **It is late in the evening that it helps most** (looked at afterwards, `results/by_part.txt`): in hands 101 to 300 `second` 4.4 down to 0.6, `small` 18.7 down to 4.5. In the first 30 hands the weak ones lose nothing (44.0 and 44.1).
+
+**Every form with a line fitted to the counted evenings** (this decides nothing, for the line is set on the same cards that it is read on). Weak ones 2 points less often than B, a rising line:
+
+| Floors: shown move, whole hand | Strangers, practice | Strangers, counted | Line, practice and counted |
+| --- | ---: | ---: | ---: |
+| Today's, only a steeper line | 0.76 | 0.67 (0.61 to 0.74) | 0.034, 0.034 |
+| 0.02, 0.001 (equal floors alone) | 0.69 | 0.59 (0.45 to 0.71) | 0.010, 0.010 |
+| 0.002, 0.0001 | 0.52 | 0.47 (0.38 to 0.56) | 0.075, 0.072 |
+| 0.002, 0.00001 | 0.40 | 0.37 (0.27 to 0.46) | 0.103, 0.097 |
+| 0.02, 0.0001 | 0.45 | 0.38 (0.28 to 0.48) | 0.035, 0.033 |
+| 0.02, 0.00001 | 0.35 | 0.32 (0.23 to 0.42) | 0.047, 0.043 |
+
+- **Both evenings say the same:** a smaller floor for the whole hand tells weak from strong better than any line does with today's floors, and evening out the shown moves adds a little to it. The order is the same on both, and the middle 95% of the last row and of the first don't touch.
+- **Beside the files our bot might carry** (`../carried_files/README.md`): on their practice evenings those five were open against these two strangers 0.47 times as often as B, for 225 MB. This costs no file and no time. The two were not measured on the same cards, nor together.
+
+## What this leaves open
+
+- **A new question, not a repair of this one:** the same form with a line of about 0.04, fixed before, on fresh cards. By the figures above it should hold both sides, but that line would be chosen after these evenings were seen, so only new ones can say. About 45 minutes on one free machine (`track.sh` with other cards and people). Whether it is asked is the manager's word.
+- **What a lower floor may cost, not looked at here:** one hand can then speak louder, up to 11.5 instead of 6.9. That is what somebody wants who fakes weakness to open the gate. It has to be tested against him before such a word goes near an exam.
+- Not seen here: the outside bot, the carried files with it, and chips.
+
+## The word
+
+`level=on|off[:HAND]`, off unless named, and barred from exams. `git apply docs/research/runs/council/same_floor/level.patch` on main of 30 December (ab08b713b) puts it in, with its tests. Without the word the same table came out the same to the byte as with main's program (4 sessions of 100 hands with B's own words). Its three tests and those of the notes, the readings and the strangers pass. **The council's whole test suite was not run to its end with it, nor the exam's Python tests.** The rows aren't here (13 MB packed); `track.sh` deals them again.
