@@ -20,7 +20,7 @@
  "strangers read": "never-all-in+near-all-in",
  "session": 300,
  "attack session": 20,
- "pairs": {"about": "How often a move that differs is played on, as in ../braver", "mixed": 50, "weak": 50, "elsewhere": 300},
+ "pairs": {"about": "How often a move that differs is played on. ../braver has 50 at the weak tables: more than half of the hours there went into it, and it made a tenth of the spread (PLAN.md, The ruler)", "mixed": 20, "weak": 20, "elsewhere": 300},
  "whole_from": {"about": "As in ../braver: from which pot on the flop every hand is looked at", "formula": 10, "amateur": 5, "learned": 10, "elsewhere": 20},
  "awake": false,
  "ways": {"strong": "own,all", "weak": "own", "mixed": "own", "attack": "own,all"},
@@ -31,16 +31,15 @@
  "full strangers": ["second", "bot"],
  "weak": ["formula", "amateur", "learned"],
  "weak ones": [2, 3],
- "hands": {"mixed": 6000, "strong": 50100, "weak": 30000},
+ "hands": {"mixed formula": 9600, "mixed amateur": 9600, "mixed learned": 9600, "strong": 50100, "weak formula": 15000, "weak amateur": 50100, "weak learned": 15000},
  "noise": {"mixed formula": 4.5, "mixed amateur": 4.5, "mixed learned": 3.5, "strong": 1.0, "weak formula": 2.5, "weak amateur": 2.5, "weak learned": 2.5},
  "sessions": {"about": "What isn't given in hands", "fcpa6": 50, "chips": 3334, "again": 8},
- "seconds": {"about": "Core seconds a hand on a rented core", "mixed": 0.6, "strong": 0.35, "formula": 0.45, "amateur": 0.6, "learned": 0.45, "fcpa6": 0.4, "chips": 0.002},
+ "seconds": {"about": "Core seconds a hand on a free machine with 4 cores: one bot beside today's best, and two. Measured in the practice (PLAN.md, How the noise was guessed)", "mixed formula": [0.8, 0.85], "mixed amateur": [0.9, 1.0], "mixed learned": [0.8, 0.85], "strong": [0.4, 0.5], "weak formula": [0.75, 1.0], "weak amateur": [0.75, 1.0], "weak learned": [0.75, 1.0], "fcpa6": [0.6, 0.9], "chips": [0.002, 0.002]},
  "limits": {"weak": -2.0, "strong": -0.75},
  "today's best over the bot without its thinking": {"about": "bb/100, one standard error. From the rented exam of today's best (../thinker/RESULTS_FIVE.md): what D's thinking adds to five with its council, both tests together. Of alone and the attackers what they win more from it. Only the limits against that bot and against the fixed file use it, never the lead over today's best", "strong": [3.9096, 0.1014], "strangers": [3.4437, 0.117], "formula": [0.5596, 0.3499], "amateur": [1.7085, 0.3475], "learned": [1.9225, 0.3452], "alone": [-3.91, 0.19], "alone strangers": [-3.36, 0.23], "fcpa6": [-10.59, 1.7], "wide-t": [-24.21, 2.42]},
  "that bot over the fixed file": {"about": "bb/100, one standard error: five with the council over R+, as next_version.py reads it out of five's exam, and at the weak tables with what the mend did in its own test (-0.22 ± 0.21, -0.87 ± 0.32, -1.03 ± 0.28)", "strong": [2.87, 0.16], "strangers": [2.8133, 0.193], "formula": [19.49, 0.5331], "amateur": [20.34, 0.68], "learned": [9.68, 0.5644], "alone": [-2.99, 0.17], "alone strangers": [-2.86, 0.2041], "wide-t": [-131.1, 35.37]},
  "the braver exam": {"about": "bb/100, one standard error: what A and B, untold, win more than today's best at five weak ones, both tests together, from ../braver/RESULTS.md. told.py choose reads them out of that exam's rows", "A": null, "B": null},
  "somebody who fakes weakness": null,
  "practice": {"about": "1,321,009 to 1,321,012, never counted, with the tuning range's weak players", "deals": 1321009, "players": [1316601, 1316602], "people": 1317858},
- "judging": {"deals": 1320961, "players": [1316740, 1316741], "people": 1317858},
- "free machine": {"about": "How much slower a core of a free machine is than a rented one: five of big-tree took 0.53 seconds a hand on a busy free machine and 0.35 on the rented one", "slower": 1.0, "one candidate": 0.65}
+ "judging": {"deals": 1320961, "players": [1316740, 1316741], "people": 1317858}
 }

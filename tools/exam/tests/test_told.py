@@ -46,7 +46,7 @@ def raw():
 
 
 def small(cfg):
-    return {**cfg, "sessions": dict.fromkeys(["mixed", "strong", "weak", *(k for k in cfg["sessions"] if k != "about")], 10), "somebody who fakes weakness": OWNER}
+    return {**cfg, "sessions": dict.fromkeys([k for k in cfg["sessions"] if k != "about"], 10), "somebody who fakes weakness": OWNER}
 
 
 @pytest.fixture
@@ -105,7 +105,7 @@ def test_a_made_up_win_passes(cfg):
     text = page(cfg, WIN)
     assert word(text) == "passes: adopted on the owner's word, for tables where nobody else is ours" and "- a clear win at the mixed tables, in both tests" in text
     assert re.search(r"\| \*\*All of them\*\* \| \+5\.00 ± 0\.0\d \| \+5\.00 ± 0\.0\d \| \*\*\+5\.00 ± 0\.0\d\*\* \|", text) and f"words are `{WORDS['A']}&shared=off` instead of `pays=0.06&credit=7.5`" in text
-    assert re.search(r"\| amateur \| [+-]0\.00 ± 0\.0\d \| \+6\.00 ± 1\.30 \| \+6\.00 ± 1\.30 \|", text) and "one bot to him, to the last digit" in text
+    assert re.search(r"\| amateur \| 3,000 \| [+-]0\.00 ± 0\.0\d \| \+6\.00 ± 1\.30 \| \+6\.00 ± 1\.30 \|", text) and "one bot to him, to the last digit" in text
 
 
 def test_a_made_up_tie_isnt_adopted(cfg):
@@ -122,7 +122,7 @@ def test_a_made_up_tie_isnt_adopted(cfg):
     ({"mixed amateur": -1.0}, "amateur at the mixed tables: -1.00 ± 0.0"),
     ({"strong": -0.8}, "five strong strangers: -0.80 ± 0.0"),
     ({"small": -2.4}, "five strong strangers: -0.80 ± 0.0"),
-    ({"learned": -2.0}, "five of learned: -2.00 ± 0.0"),
+    ({"learned": -14.5}, "five of learned: +0.50 ± 1.40 against today's best, the limit is -2, error included"),
 ])
 def test_every_broken_limit_refuses_a_win(cfg, wrong, says):
     text = page(cfg, {**({} if 2 in wrong else WIN), **wrong})
@@ -194,7 +194,7 @@ def bare(text):
 
 
 def test_two_bots_are_read_each_as_if_it_sat_there_alone(raw, cfg, both):
-    a, b = {**WIN, "small": 0.5}, {**WIN, "learned": -3.0}
+    a, b = {**WIN, "small": 0.5}, {**WIN, "learned": -15.0}
     text = page(both, a, beside=b)
     top, one, two = re.split(r"^---$", text, flags=re.M)
     assert "| **A** | **passes: adopted on the owner's word, for tables where nobody else is ours** |" in top and "| **B** | **don't adopt** |" in top
@@ -256,7 +256,7 @@ def test_the_parts_and_what_the_engine_gets(raw, both):
         assert 1320961 <= seed <= 1321008 and int(said["--players"]) == 1316739 + p["test"] and said["--hands"] == ("20" if kind == "attack" else "300")
         assert said["--table"].startswith({"mixed": f"mixed:{p.get('weak')}:{p.get('of')}:", "strong": "strong:", "weak": p["table"], "attack": "fcpa6", "check": "mixed:" if p.get("weak") else "strong:"}[kind])
         assert len(said["--arms"].split(",")) == {"mixed": 3, "strong": 3, "weak": 3, "attack": 3, "check": 1}[kind] and ("--rivers" in said) == (kind in ("mixed", "strong", "weak"))
-        assert all((new.count("&shared=off"), old.count("&shared=off"), new.replace("&shared=off", "") == old) == (1, 0, kind == "weak") for new, old in (x.removeprefix("apart:").split(" than ") for x in said["--arms"].split(",") if " than " in x)) and said["--pairs"] == ("50" if kind in ("mixed", "weak") else "100" if kind in ("check", "attack") else "300")
+        assert all((new.count("&shared=off"), old.count("&shared=off"), new.replace("&shared=off", "") == old) == (1, 0, kind == "weak") for new, old in (x.removeprefix("apart:").split(" than ") for x in said["--arms"].split(",") if " than " in x)) and said["--pairs"] == ("20" if kind in ("mixed", "weak") else "100" if kind in ("check", "attack") else "300")
         if "again" not in p:        # no two parts play the same table number of one seed and one set of people
             for n in range(first, first + p["sessions"]):
                 assert seen.setdefault((seed, n), name) == name

@@ -69,7 +69,7 @@ def main():
     for x in ((10, 0, 10), (16, -3, 6), (16, -5, 1), (5, 5, 5), (7, 1, 7), (4, 4, 4), (3, 3, 3), (2, 2, 2), (0, 0, 0)):
         print("| {:+}, {:+}, {:+} | {} | {} |".format(*x, *chance(cfg, se, dict(zip(cfg["weak"], x)))))
     good = dict(zip(cfg["weak"], (12, 3, 9)))
-    print("\n| It loses this much more than today's best to each of three strong strangers | Chance of a pass | The word costs this much at five weak ones | Chance of a pass |\n| ---: | ---: | ---: | ---: |")
+    print("\n| It loses this much more than today's best to each of three strong strangers | Chance of a pass | The word costs this much at five weak ones of each kind | Chance of a pass |\n| ---: | ---: | ---: | ---: |")
     for x, y in ((0.0, 0.0), (0.1, 0.25), (0.2, 0.5), (0.3, 0.75), (0.4, 1.0), (0.5, 1.5), (0.6, 2.0), (0.75, 3.0)):
         print(f"| {x:.2f} | {chance(cfg, se, good, -x)[0]} | {y:.2f} | {chance(cfg, se, good, 0.0, -y)[0]} |")
 

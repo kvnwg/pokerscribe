@@ -57,11 +57,11 @@ def parts(cfg, small=None):
         for i, kind in enumerate(cfg["weak"]):
             for j, n in enumerate(cfg["weak ones"]):
                 for k, t in enumerate(strong):
-                    add(f"{kind}-{n}-{t}-{test}", 3 * (test - 1) + i, len(strong) * j + k, kind="mixed", weak=n, of=kind, table=t, test=test, sessions=s["mixed"])
+                    add(f"{kind}-{n}-{t}-{test}", 3 * (test - 1) + i, len(strong) * j + k, kind="mixed", weak=n, of=kind, table=t, test=test, sessions=s[f"mixed {kind}"])
         for k, t in enumerate(cfg["strangers"]):
             add(f"{t}-{test}", 5 + test, k, kind="strong", table=t, test=test, sessions=s["strong"])
         for i, kind in enumerate(cfg["weak"]):
-            add(f"{kind}-{test}", 3 * (test - 1) + i, 50, kind="weak", table=kind, test=test, sessions=s["weak"])
+            add(f"{kind}-{test}", 3 * (test - 1) + i, 50, kind="weak", table=kind, test=test, sessions=s[f"weak {kind}"])
     add("fcpa6", 8, kind="attack", table="fcpa6", sessions=s["fcpa6"], hands=cfg["attack session"])
     for i, (name, n, of, t) in enumerate((("check-bad", 3, "amateur", "small"), ("check-mixed", 2, "formula", "second"), ("check-strong", 0, None, "bot"))):
         add(name, 9 + i, kind="check", weak=n, of=of, table=t, sessions=s["chips"])
@@ -78,7 +78,10 @@ def names_of(cfg, part):
 
 
 def hours_of(cfg, p):
-    return B._hours_of(cfg, p) * (cfg["free machine"]["one candidate"] if not B.two(cfg) and p["kind"] != "check" else 1)
+    """How long a part takes on one free machine with 4 cores. The seconds were measured there, with one bot beside today's best and with two."""
+    kind = "chips" if p["kind"] == "check" else p["table"] if p["kind"] == "attack" else " ".join([p["kind"], *([p.get("of", p["table"])] if p["kind"] != "strong" else [])])
+    one, two = cfg["seconds"][kind]
+    return p["sessions"] * p["hands"] * (two if B.two(cfg) else one) / 3600 / 4
 
 
 def untold(words):
@@ -145,9 +148,8 @@ def line(cfg):
 
 def machines(cfg, n, left_out=()):
     """What each of n free machines with 4 cores plays, so that all end together: its hours and its (part, share)s. The outside bot's file sits on as few of the first ones as can be."""
-    slow = {**cfg, "seconds": {k: v if k == "about" else v * cfg["free machine"]["slower"] for k, v in cfg["seconds"].items()}}
-    main = {k: p for k, p in line(slow).items() if not set(K.needs(cfg, p)) & set(left_out)}
-    load, work = K.dealt(slow, main, n, [K.SETUP] * n)
+    main = {k: p for k, p in line(cfg).items() if not set(K.needs(cfg, p)) & set(left_out)}
+    load, work = K.dealt(cfg, main, n, [K.SETUP] * n)
     return list(zip(load, work))
 
 
@@ -296,7 +298,7 @@ def judged(cfg, figs, elsewhere=()):
     untold_ = before(cfg)
     for k in cfg["weak"]:
         word = K.average([figs[f"{k}-1"], figs[f"{k}-2"]])
-        for whom, f in (("itself untold", word), ("today's best", word + untold_[k]), (B.WITHOUT, word + untold_[k] + known[0][k]), (B.FIXED, word + untold_[k] + known[0][k] + known[1][k])):
+        for whom, f in (("today's best", word + untold_[k]), (B.WITHOUT, word + untold_[k] + known[0][k]), (B.FIXED, word + untold_[k] + known[0][k] + known[1][k])):
             if f.low <= lim["weak"]:
                 fails.append(f"five of {k}: {f} against {whom}, the limit is {lim['weak']:g}, error included")
     if not figs["fcpa6"]:
@@ -368,13 +370,13 @@ def read_one(cfg, got, elsewhere=()):
     if said == "passes":
         said = "passes: adopted on the owner's word, for tables where nobody else is ours" if safe else "passes the tables, BUT NOT TO BE ADOPTED YET: " + (
             "the owner's line says that a cheat takes too much" if said_of_him else "the owner's line on what a cheat may take isn't in the settings")
-    untold_, n_mixed = before(cfg), all_[f"{cfg['weak'][0]}-2-small-1"]
+    untold_ = before(cfg)
     hands = lambda p: p["sessions"] * p["hands"]
     lines = top + [f"# The told exam of {called(cfg)}: {said}", "", f"Today's best is `five` with its mend, the council and `D`'s thinking. {called(cfg)} is the same, and its council's words are `{B.words_of(cfg)}` instead of `{B.TODAY}`.", "",
                    *K.played_from(cfg, got), reader_changed(got), "", f"Try number {len(cfg['tries before']) + (2 if cfg.get('which') == 'B' else 1)} of a bot that thinks. Before it: {'; '.join(cfg['tries before'])}.", "", "Why this verdict:", "",
                    *[f"- {w}" for w in why], "", "**The word is right only where nobody else at the table is ours.** Whoever seats the bot says it, and with a second bot of ours at the table it must stay out.", "",
                    "**What a cheat may take** is the owner's to say. " + (said_of_him or "His line isn't there yet."), "",
-                   f"## Mixed tables: what {called(cfg)} wins more than today's best", "", f"bb/100, one standard error after the ±. {hands(n_mixed):,} hands a table and test.", "", "| | Test 1 | Test 2 | Both | In plain chips |", "| --- | ---: | ---: | ---: | ---: |"]
+                   f"## Mixed tables: what {called(cfg)} wins more than today's best", "", f"bb/100, one standard error after the ±. {sum(hands(p) for p in all_.values() if p['kind'] == 'mixed' and 'again' not in p and p['test'] == 1):,} hands a test.", "", "| | Test 1 | Test 2 | Both | In plain chips |", "| --- | ---: | ---: | ---: | ---: |"]
     row = lambda words, bold="", **x: f"| {bold}{words}{bold} | {over(cfg, figs, tests=(1,), **x)} | {over(cfg, figs, tests=(2,), **x)} | {bold}{over(cfg, figs, **x)}{bold} | {over(cfg, figs, ' chips', **x)} |"
     lines += [row("All of them", "**"), *[row(f"{n} weak ones of five", ones=[n]) for n in cfg["weak ones"]], *[row(f"Beside `{k}`", kinds=[k]) for k in cfg["weak"]],
               *[row(f"The others are `{t}`{'' if t in cfg['strangers'] else ', our own kin'}", files=[t]) for t in cfg["strong"]], "",
@@ -383,11 +385,11 @@ def read_one(cfg, got, elsewhere=()):
               "## Among five strong strangers: less than today's best?", "", f"{hands(all_[cfg['strangers'][0] + '-1']):,} hands a table and test. The limit is {cfg['limits']['strong']:g}, error included.", "", "| Five of | Test 1 | Test 2 | Both | In plain chips | Moves that differ in 100 hands |", "| --- | ---: | ---: | ---: | ---: | ---: |"]
     lines += [f"| {t} | {figs[t + '-1']} | {figs[t + '-2']} | {K.average([figs[t + '-1'], figs[t + '-2']])} | {K.average([figs[t + '-1 chips'], figs[t + '-2 chips']])} | {(figs[t + '-1 forks'] + figs[t + '-2 forks']) / 2:.1f} |" for t in cfg["strangers"]]
     lines += [f"| **All three** | {strong(cfg, figs, tests=(1,))} | {strong(cfg, figs, tests=(2,))} | **{strong(cfg, figs)}** | {strong(cfg, figs, ' chips')} | |", "",
-              "## Among five weak ones: does the word cost anything?", "", f"Played here: the same bot told, less itself untold, {hands(all_[cfg['weak'][0] + '-1']):,} hands a table and test. The last column adds what it won there untold in its own exam ([`../braver/`](../braver/)). The limit is {cfg['limits']['weak']:g} for both, error included.", "",
-              "| Five of | Told less untold | Untold less today's best, its own exam | Told less today's best |", "| --- | ---: | ---: | ---: |"]
+              "## Among five weak ones: does the word cost anything?", "", f"Played here: the same bot told, less itself untold. The last column adds what it won there untold in its own exam ([`../braver/`](../braver/)). The limit is {cfg["limits"]["weak"]:g} for the last column, error included.", "",
+              "| Five of | Hands a test | Told less untold | Untold less today's best, its own exam | Told less today's best |", "| --- | ---: | ---: | ---: | ---: |"]
     for k in cfg["weak"]:
         word = K.average([figs[f"{k}-1"], figs[f"{k}-2"]])
-        lines.append(f"| {k} | {word} | {untold_[k]} | {word + untold_[k]} |")
+        lines.append(f"| {k} | {hands(all_[k + '-1']):,} | {word} | {untold_[k]} | {word + untold_[k]} |")
     lines += ["", f"fcpa6, who knows our file and nobody's notes ({hands(all_['fcpa6']):,} hands, five of ours): " + ("the told bot and today's best are one bot to him, to the last digit." if figs["fcpa6"] else "**he meets another bot.**"), "",
               "The exam's look at itself: " + ", ".join(f"{c} {figs[c]} (chips {figs[c + ' chips']})" for c in ("check-bad", "check-mixed", "check-strong")) + ".",
               f"The ruler beside the plain chips of the same sessions: {over(cfg, figs, ' apart')} apart at the mixed tables, {strong(cfg, figs, ' apart')} among five strong strangers."]
