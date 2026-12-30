@@ -36,7 +36,7 @@ The method and most of the program are the other session's (`claude/yardstick-2`
 | `before-a`, `before-b`, `before-ours` | Stranger A, stranger B, five of ours | 1,321,861 to 863 | 1,000,000 hands |
 | `two-a`, `two-b`, `two-ours` | the same: after the flop, pots of two | 1,321,864 to 866 | 12,000 hands, more if there is time |
 | `many-a`, `many-b`, `many-ours` | the same: after the flop, three or more in | 1,321,867 to 869 | 20,000 hands |
-| `river-a`, `river-b` | A, B: only the river in pots of two, the file plays up to it (see "The river") | 1,321,870, 871 | as many hands as an hour a table gives, the same number at both |
+| `river-a`, `river-b` | A, B: only the river in pots of two, the file plays up to it (see "The river") | 1,321,870, 871 | 120,000 hands each, and 120,000 more (`-a2`, `-b2`) if there is time |
 
 Practice that never counts: 1,321,900. Run by [`play.sh`](play.sh), read by [`read.py`](read.py); A and B count the same each. Errors: after the flop by hand; before it from the play-outs and from the chance of the rare spots.
 
@@ -112,8 +112,28 @@ The manager's question. At the same river decisions in pots of two, on the same 
 | e1 | our own file's idea of his hands and nothing else: `blind=0`, no rule against rare moves | |
 | e2 | no thinking at all: the best move if five of ours sat there (`adviser 2`, 4,000 play-outs), today's move where it isn't ahead by one error | +6.7 ± 1.8 at A's table |
 | the file | no thinking, the file's own move | |
+| *added at 21:40, after the first set at A's table, before the fresh hands:* | | |
+| e3 | fold or call by our file's idea of who bets like that; raises stay as today's | |
+| s4, s16 | the soft form of e2, "A. Step" of `../anchored/`: `blind=0.2&step=4`, `&step=16` | at the outside bot +2.39 ± 0.35 and +1.29 ± 0.19 over the file, where the search of that day won +0.83 and `leaning=river` +1.94; **loses 4.94 and 0.99 at amateurs** |
+| s4a | `blind=0.05&step=4` | |
 
 - **Two sets of hands.** First the river decisions of `two-a` and `two-b` once more (the hands where e2's +6.7 was found, so that figure is flattered). Then fresh hands, `river-a` and `river-b`, where the file plays up to the river: no thinking there, so many more hands. **What counts is the fresh set**, A and B the same; the first set stands beside it.
-- **How it is read:** each form's moves against today's, split into facing a bet and nothing to call. Errors by hand. Seven forms are compared, so the best of them looks a little better than it is; "ahead" is 2.5 errors at the two tables together, and no loss of more than one error at either.
+- **How it is read:** each form's moves against today's, split into facing a bet and nothing to call. Errors by hand. Eleven forms are compared, so the best of them looks a little better than it is; "ahead" is 2.5 errors at the two tables together, and no loss of more than one error at either.
 - All forms think on the river only (`streets=river`), so that they differ in one word. The whole bot, which has also thought on the flop and the turn, answers a little differently on the river; on the first set it stands beside them.
 - **What it can't say:** nothing about weak tables, where a, b lost before; nothing about somebody who answers us (e2 would be easy to read: it never mixes); and it is a coarse lab file.
+
+### The first set, A's table only (21:39 UTC; the same hands as before, so e2 is flattered)
+
+| Against today's river moves | All | Facing a bet | Nothing to call |
+| --- | ---: | ---: | ---: |
+| a: `blind=0.05` | +0.13 ± 0.23 | +0.14 ± 0.18 | 0.00 ± 0.14 |
+| b: `leaning=river` | +0.26 ± 0.77 | +0.08 ± 0.65 | +0.18 ± 0.43 |
+| c: both | +0.42 ± 0.78 | +0.13 ± 0.66 | +0.29 ± 0.44 |
+| d: `known=0` | +0.05 ± 0.66 | +0.59 ± 0.58 | -0.54 ± 0.31 |
+| e1: `blind=0`, `known=0` | +0.23 ± 0.76 | +0.81 ± 0.65 | -0.58 ± 0.41 |
+| **e2: our file's idea, no thinking** | **+6.27 ± 1.77** | +3.39 ± 1.39 | +2.89 ± 1.09 |
+| the file | -2.21 ± 0.89 | -1.95 ± 0.72 | -0.27 ± 0.53 |
+| the whole bot of today | -0.43 ± 0.60 | -0.51 ± 0.43 | +0.08 ± 0.41 |
+
+- **None of the four forms catches the 6 there: together at most about 0.4 of it.** Nor does e1, which believes our file about his hands completely. So what is left isn't about his cards.
+- **What e2 has and the thinkers don't: it believes that he bets and answers as our file does.** The thinkers work out how somebody would bet who makes no mistakes. The strangers are files like ours, made by the same program and rough in the same way, so our file foretells their mistakes. How much of that holds among strangers of another make, only the outside bot can say: there the soft form won 2.39, against 1.94 for `leaning=river`.

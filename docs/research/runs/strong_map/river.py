@@ -6,7 +6,7 @@ bb/100 over all hands, one decision at a time: the form's moves against those of
 import json, sys
 from math import sqrt
 
-FORMS = ["a: blind=0.05", "b: leaning=river", "c: both", "d: known=0", "e1: blind=0, known=0"]
+FORMS = ["a: blind=0.05", "b: leaning=river", "c: both", "d: known=0", "e1: blind=0, known=0", "s4: step=4", "s16: step=16", "s4a: step=4, blind=0.05"]
 
 
 def errors(by_hand, hands):
@@ -27,6 +27,16 @@ def read(path, whole):
         ours = x["bot"]["helped"][-1]
         got = {"the file": worth(x["p"]) - now, "e2: our file's idea, no thinking": v[x["y"][-1]] - now if ours and ours[0] > ours[1] else 0.0}
         got.update({name: worth(mix) - now for name, mix in zip(FORMS, x["c"])})
+        # e3: fold or call by our file's idea of who bets like that, and raises as today.
+        at = {m: i for i, m in enumerate(x["moves"])}
+        if x.get("w"):
+            got["e3: fold or call by our file's idea"] = 0.0
+            w = x["w"][-1]
+            if w and "f" in at and x["v"][at["f"]] is not None and x["v"][at["c"]] is not None:
+                f, c = at["f"], at["c"]
+                mix = list(x["b"])
+                mix[f], mix[c] = (0.0, mix[f] + mix[c]) if w[c] > w[f] else (mix[f] + mix[c], 0.0)
+                got["e3: fold or call by our file's idea"] = worth(mix) - now
         old = whole.get((x["hand"], x["line"]))
         if old:
             got["the whole bot of today"] = worth([old.get(m, 0.0) for m in x["moves"]]) - now

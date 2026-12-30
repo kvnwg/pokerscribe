@@ -7,7 +7,8 @@
 //!      [--draws 4000]          before the flop the most play-outs a move for a spot of --often (more by the root of how often it comes, up to 16 times), after it as many as this
 //!      [--often 100]           before the flop: a spot that came up more rarely is taken by chance and counts for this often
 //!      [--bot NAME]            after the flop: plays seat 0, and the map also says what is left by its moves; the file plays on in the play-outs
-//!      [--also 'NAME[;NAME...]']  other strategies that are asked at the same decisions and play nothing: their moves stand in `c`, and every move of theirs is paid too
+//!      [--also 'NAME[;NAME...]']  other strategies that are asked at the same decisions and play nothing: their moves stand in `c`, and every move of theirs is paid too;
+//!                              in `w` what each helper says that every move is worth
 //!      [--from 1]              after the flop: only decisions from this street on (3: the river)
 //!      [--again ROWS]          no hands of its own: the decisions of these rows (same --seed, --part and --draws) once more, on the same draws
 //! ```
@@ -248,7 +249,7 @@ impl Map {
         let every: Vec<usize> = (0..moves.len()).collect();
 
         // The move that the draws of `them` pick, and how far it is ahead of the file's mix (and of the bot's) on these same draws.
-        let pick = |them: &Them, seed: u64| -> Option<(usize, usize, (f64, f64), (f64, f64))> {
+        let pick = |them: &Them, seed: u64| -> Option<(usize, usize, (f64, f64), (f64, f64), Vec<f64>)> {
             let mut its = Draws::new(state, &self.file, them, &moves, seed)?;
             let best = match race {
                 Some(most) => its.best(most, &used)?,
@@ -257,9 +258,9 @@ impl Map {
                     (0..moves.len()).max_by(|&a, &b| its.mean(a).total_cmp(&its.mean(b)))?
                 }
             };
-            Some((best, its.won[best].len(), its.ahead(best, &file), bot.as_ref().map_or((0.0, 0.0), |b| its.ahead(best, b))))
+            Some((best, its.won[best].len(), its.ahead(best, &file), bot.as_ref().map_or((0.0, 0.0), |b| its.ahead(best, b)), (0..moves.len()).map(|a| its.mean(a)).collect()))
         };
-        let (x, n, seen, seen_bot) = pick(&self.others, mix(seed ^ 1))?;
+        let (x, n, seen, seen_bot, _) = pick(&self.others, mix(seed ^ 1))?;
         // Somebody else's idea of the same spot. If it says that nobody could come here, the file's move stands.
         let helped: Vec<_> = self.helpers.iter().enumerate().map(|(i, them)| pick(them, mix(seed ^ 2 ^ (i as u64) << 8))).collect();
         let mut asked: Vec<usize> = used.iter().copied().chain([x]).chain(helped.iter().flatten().map(|h| h.0)).collect();
@@ -273,8 +274,8 @@ impl Map {
         // For a mix of moves: what the others' own pick wins more, and what each helper's does, each with how far it was ahead where it was picked.
         let two = |v: (f64, f64)| json!([round(v.0), round(v.1)]);
         let against = |mix: &[(usize, f64)], seen: (f64, f64), of_file: bool| {
-            json!({"own": two(pays.ahead(x, mix)), "seen": two(seen), "cross": helped.iter().map(|h| h.map(|h| two(pays.ahead(h.0, mix)))).collect::<Vec<_>>(),
-                "helped": helped.iter().map(|h| h.map(|h| two(if of_file { h.2 } else { h.3 }))).collect::<Vec<_>>()})
+            json!({"own": two(pays.ahead(x, mix)), "seen": two(seen), "cross": helped.iter().map(|h| h.as_ref().map(|h| two(pays.ahead(h.0, mix)))).collect::<Vec<_>>(),
+                "helped": helped.iter().map(|h| h.as_ref().map(|h| two(if of_file { h.2 } else { h.3 }))).collect::<Vec<_>>()})
         };
 
         let street = state.street();
@@ -291,7 +292,7 @@ impl Map {
             "cards": cards(&state.hole_cards(HERO)), "board": cards(state.board()), "line": state.history().iter().map(|m| name(m.action)).collect::<Vec<_>>().join(" "),
             "moves": moves.iter().map(|&a| name(a)).collect::<Vec<_>>(), "p": mine.iter().map(|m| round(m.1)).collect::<Vec<_>>(),
             "v": every.iter().map(|&a| if asked.contains(&a) && asked.len() > 1 { json!(round(pays.mean(a))) } else { Value::Null }).collect::<Vec<_>>(),
-            "x": x, "y": helped.iter().map(|h| h.map(|h| h.0)).collect::<Vec<_>>(), "n": n, "file": against(&file, seen, true),
+            "x": x, "y": helped.iter().map(|h| h.as_ref().map(|h| h.0)).collect::<Vec<_>>(), "n": n, "file": against(&file, seen, true),
         });
         if let Some(bot) = &bot {
             let mut b = vec![0.0; moves.len()];
@@ -305,6 +306,7 @@ impl Map {
                 its.iter().for_each(|&(a, p)| c[a] = round(p));
                 c
             }).collect::<Vec<_>>());
+            line["w"] = json!(helped.iter().map(|h| h.as_ref().map(|h| h.4.iter().map(|&w| round(w)).collect::<Vec<_>>())).collect::<Vec<_>>());
         }
         Some(line)
     }
