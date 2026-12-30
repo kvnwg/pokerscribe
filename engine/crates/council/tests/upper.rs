@@ -132,6 +132,55 @@ fn the_told_door_is_open_to_those_whom_a_weak_kind_explains() {
     assert!(count.iter().all(|&x| x > 5), "{count:?}");
 }
 
+/// `shout=X`: at the told door no single hand says much, neither one of before nor the one being played. The other door still counts every hand in full.
+#[test]
+fn one_loud_hand_opens_the_other_door_and_not_the_told_one() {
+    let told = "&rise=0&shared=off&door=0.02&fits=10:0.3";
+    let shout = |more: &str| Named::parse(&format!("{RULE}{more}")).map(|x| x.trial.shout);
+    assert_eq!((shout(told), shout(&format!("{told}&shout=1"))), (Ok(None), Ok(Some(1.0))));
+    for wrong in ["&shout=1", "&shared=off&shout=1", &format!("{told}&shout=0"), &format!("{told}&shout=a"), &format!("{told}&shout=1&loudest=1")] {
+        assert!(shout(wrong).is_err(), "{wrong}");
+    }
+    let (calm, plain, best) = (council(&format!("{told}&shout=1")), council(told), council(BEST));
+    let line = 19f64.ln();
+    let mut count = [0; 2];
+    for hands in [1, 10, 100, 299] {
+        for odds in [2.0, 3.5, 9.0, 60.0, 400.0] {
+            for by_little in [-3.0, 0.5, 2.9, 3.0, 30.0] {
+                let words = vec!["9.0,1.0,1.0,2.0,3.0,1.0,0.0"; calm.library().len()].join(";");
+                // The first number of the line is the sum in which no hand says much.
+                let with = |account: f64| {
+                    let all = notes(&best, odds, hands, account).line();
+                    let (first, rest) = all.split_once(' ').expect("numbers");
+                    assert_eq!(first, "0.0");
+                    calm.recall(&format!("{by_little:?} {rest} surprised={words}"), hands).expect("notes")
+                };
+                let (one, rich) = (with(0.0), with(60.0));
+                assert_eq!(calm.recall(&one.line(), hands).expect("notes"), one);
+                assert!((calm.sureness(Some(&one)) - odds).abs() < 1e-9 && calm.sure_at_our_door(Some(&one)) == by_little && (plain.sure_at_our_door(Some(&one)) - odds).abs() < 1e-9);
+                let known: Known = std::array::from_fn(|p| (p == 3).then_some(&one));
+                assert_eq!(calm.open_against(6, 0, &known)[3].is_some(), by_little >= line, "{odds}, {by_little} after {hands} hands");
+                assert_eq!(plain.open_against(6, 0, &known)[3].is_some(), odds >= line);
+                assert_eq!(calm.stands(6, 0, &known, 3)[0] >= 0.0, by_little >= line);
+                // Whoever has paid for it finds the other door open wherever it is open today.
+                let surely = with_all(&calm, 400.0, hands);
+                let known: Known = std::array::from_fn(|p| match p { 3 => Some(&rich), 1 | 2 | 4 | 5 => Some(&surely), _ => None });
+                let bests = best.open_against(6, 0, &known)[3].is_some();
+                assert_eq!(calm.open_against(6, 0, &known)[3].is_some(), bests || by_little >= line);
+                count[(bests && by_little < line) as usize] += 1;
+            }
+        }
+    }
+    assert!(count.iter().all(|&x| x > 10), "{count:?}");
+}
+
+/// Notes on somebody who is surely unlike us by either count, with a full account.
+fn with_all(council: &Council, odds: f64, hands: u32) -> Notes {
+    let line = notes(council, odds, 0, 60.0).line();
+    let words = vec!["9.0,1.0,1.0,2.0,3.0,1.0,0.0"; council.library().len()].join(";");
+    council.recall(&format!("{odds:?} {} surprised={words}", line.split_once(' ').expect("numbers").1), hands).expect("notes")
+}
+
 /// Today's best council plays. Behind the same chair sit the told one with an endless purse and the same with an upper line, and say what they would do.
 struct Beside {
     /// What the line is over.

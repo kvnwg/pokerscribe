@@ -57,7 +57,7 @@ It stands in `settings.json` under `typed`, by a name of its own:
 - **`off the list`** names exactly those words that stand in `NOT_IN_AN_EXAM` (`tools/exam/make_config.py`), `stranger` among them. The program says which, if they aren't the right ones. The list stays closed for every other exam.
 - **`cards`** is one of `k200`, `k10`, `k200-second`. Others need their recipe in the entry's own `"cards"`, as the settings have it for those three.
 - `shared=off`, `pays=` and `credit=` have to stand in the name once each.
-- **A bot that isn't told** can sit here too, alone or beside a told one, if its entry says `"told": false`. Then none of `shared=`, `door=`, `upper=`, `fits=`, `clean=` may stand in its name, and three things are different: its page doesn't ask for the owner's line about a cheat and says that it may sit wherever today's best may (both only if its price, credit and count of who may share them are today's best's own: `pays`, `credit`, `copies`, `counts`, `lent`, `debts`, `bold`, `sure`, `rise`, `opens`; and only if it neither plans ahead nor lets our own file be a plan, which makes an open hand worth more: `ahead`, `trust`, `plans`), and one more win counts (the rule, line 1). This part was written on 30 December at 15:40 UTC, and the words in brackets at 16:01 and 17:00, before any counted hand.
+- **A bot that isn't told** can sit here too, alone or beside a told one, if its entry says `"told": false`. Then none of `shared=`, `door=`, `upper=`, `fits=`, `shout=`, `clean=` may stand in its name, and three things are different: its page doesn't ask for the owner's line about a cheat and says that it may sit wherever today's best may (both only if its price, credit and count of who may share them are today's best's own: `pays`, `credit`, `copies`, `counts`, `lent`, `debts`, `bold`, `sure`, `rise`, `opens`; and only if it neither plans ahead nor lets our own file be a plan, which makes an open hand worth more: `ahead`, `trust`, `plans`), and one more win counts (the rule, line 1). This part was written on 30 December at 15:40 UTC, and the words in brackets at 16:01 and 17:00, before any counted hand. If two bots sit and it is one that has to wait for the owner's line, it waits for a line of its own: `"somebody who fakes weakness": {"NAME": {"holds": true, "said": "..."}}`.
 - **An empty chair:** the engine lays a folding doll on it by itself. All tables here have six players, so nothing of it is asked here. The same holds for other stacks than 100 blinds.
 
 ## The rule, written before any counted hand
@@ -291,6 +291,25 @@ With `J=docs/research/runs/exam/told`, from the repository's root:
 5. `python3 $J/told.py machines 18` shows who needs which file. `python3 $J/told.py start COMMIT BRANCH BRANCH ...` prints the one text for all machines, with every machine's branch in the order of the numbers. Each gets its number and nothing else.
 6. Each machine builds, checks its files, plays detached, pushes its rows unread every 20 minutes, and then helps until nothing is missing. The same line goes on after a stop. `python3 $J/told.py collect BRANCH BRANCH ...` fetches the rows and says what is missing, with the command that plays it.
 7. When it says `nothing is missing`: commit `rows/`, then once `python3 $J/told.py read > $J/RESULTS.md`.
+
+## A second exam behind it
+
+Two bots that plan ahead don't fit into one night together. So the second one, `safe`, gets an exam of its own behind the first, with the same kit, on the same machines and the same cards. `EXAM=safe` in front of any command means that exam. Without the word nothing is different.
+
+| | The first exam | `EXAM=safe` |
+| --- | --- | --- |
+| Settings | `settings.json` | `settings-safe.json` |
+| Rows, and where a machine works | `rows/`, `~/told-exam` | `rows-safe/`, `~/told-exam-safe` |
+| Headlines | `TOLD EXAM, MACHINE 3 OF 18: ...` | `TOLD EXAM, safe: MACHINE 3 OF 18: ...` |
+| Start text and line | [`START.md`](START.md) | [`START_SECOND.md`](START_SECOND.md), [`second.sh`](second.sh) |
+
+**On the day:** once the first exam's bot is chosen, `EXAM=safe python3 $J/told.py second` writes `settings-safe.json` (the same cards, sizes and limits, nobody chosen, the first bot among the tries before). Then `EXAM=safe python3 $J/told.py choose safe`, the tests, one commit, and `EXAM=safe python3 $J/told.py start COMMIT BRANCH ...` with the branches in the same order. At the end `EXAM=safe python3 $J/told.py collect BRANCH ...`, and `EXAM=safe python3 $J/told.py read > $J/RESULTS_SAFE.md`.
+
+- **Everything about it is fixed and committed before anybody reads a row of the first one.** It is judged by the same rule, by itself, whatever the first one says.
+- **Never both at once on a machine.** The line may be given early. It waits until the first exam's last headline is pushed there. If the first one stopped before its end, it waits an hour for somebody to bring it back.
+- **It never touches the checkout that the first one plays from,** and it leaves the first one's rows on the branch exactly as they were pushed.
+- **No row of one is taken for the other's:** other folders, other settings in every row's head, and the lists of the machines are compared by them.
+- **What the same cards mean:** the two bots can be compared closely, and their luck is the same luck. Two passes aren't two independent proofs.
 
 ## Tried here
 
