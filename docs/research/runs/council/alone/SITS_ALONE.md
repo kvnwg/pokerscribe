@@ -1,6 +1,6 @@
 # Told that it sits alone: what the council wins when it knows that nobody else at the table is one of ours
 
-**Status, 30 December 2026, 07:44 UTC: beside weak players the word is worth 8 to 13 bb/100, among five strong strangers its price isn't settled, and the real file will settle it.** With two weak of five, both forms told are 10 ahead of today's bot; with three weak of five A told is +13.2 ± 2.2 and B told +10.8 ± 2.4 ahead (part 1, both hold). At the lab's strong tables no told form holds, not with a steeper rise either: A loses about 1.5 ± 0.5 more there than untold; B with a rise of 0.03 or 0.04 loses nothing that shows, but 240 sessions don't show that it stays above the exam's line of -0.75 (parts 2 and 2b). The steeper rises cost B nothing at either mixed table (2c). **Next: the real file's strong tables, about 1,500 sessions against three strangers, with the third answer in the notes and a rise together (part 6). The manager has ordered it on seven free machines, each starting by itself between about 08:10 and 08:20 UTC.** The first 100 hands at weak tables follow in the lab. Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
+**Status, 30 December 2026, 07:54 UTC: beside weak players the word is worth 8 to 13 bb/100, among five strong strangers its price isn't settled, and the real file will settle it.** With two weak of five, both forms told are 10 ahead of today's bot; with three weak of five A told is +13.2 ± 2.2 and B told +10.8 ± 2.4 ahead (part 1, both hold). At the lab's strong tables no told form holds, not with a steeper rise either: A loses about 1.5 ± 0.5 more there than untold; B with a rise of 0.03 or 0.04 loses nothing that shows, but 240 sessions don't show that it stays above the exam's line of -0.75 (parts 2 and 2b). The steeper rises cost B nothing at either mixed table (2c). **Next: the real file's strong tables, about 1,500 sessions against three strangers, with the third answer in the notes and a rise together (part 6). The manager has ordered it on seven free machines, each starting by itself between about 08:10 and 08:20 UTC.** In the first 100 hands at weak tables the word costs nothing (part 3). The second half of the roof is being played in the lab. Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
 
 **Like you're five.** Our helper saves its tricks up when it fears that some of the others at the table are its own brothers, because then a thief could rob all of them at once. At a real table there are no brothers, and we know that, because we sat the robot down. So we tell it: you are alone. Then it needn't save. We look at how much more it wins, and at what a thief gets if we told it wrong.
 
@@ -155,6 +155,24 @@ The two steeper B forms at the mixed tables of part 1, on its cards, 40 sessions
 | 0.04 less 0.02, both told | +2.5 ± 3.6 | -0.6 ± 2.6 | -2.4 ± 1.7 | -2.1 ± 1.3 | +4.3 ± 2.6 | +0.34 ± 1.10 |
 
 **Both hold by rule 1 here too** (less today's told +8.3 ± 2.4 and +8.3 ± 2.3; in chips +18.9 ± 3.7 and +18.0 ± 3.5 over today's bot). The steeper rise costs nothing at either table, two weak or three. What it gained at `amateur` with two weak ones it lost there with three, so that was luck. `learned` pays about 2 to 3 at both, and that is likely real: its players' notes climb slowest. **So at mixed tables nothing speaks against 0.04, and the strong ones decide.**
+
+## Part 3: the first 100 hands at the weak tables (read once, 07:54 UTC, all 200 sessions)
+
+Five weak ones of one kind, nobody strong, 40 sessions of 100 hands at each of the five kinds, priced. **Rule 3 stops nothing: no told form loses there.** It decides nothing else.
+
+| | Over the plain file | Told less untold | Less today's as it is |
+| --- | --- | --- | --- |
+| Today's | +13.61 ± 2.71 | | |
+| A | +28.23 ± 4.45 | | +14.62 ± 4.48 |
+| B | +27.61 ± 4.61 | | +13.99 ± 4.57 |
+| Today's, told | +13.91 ± 2.72 | +0.30 ± 0.60 | +0.30 ± 0.60 |
+| A, told | +32.63 ± 4.49 | +4.40 ± 2.88 | +19.02 ± 4.61 |
+| B, told | +27.89 ± 4.87 | +0.28 ± 2.27 | +14.28 ± 4.76 |
+
+- **Among weak ones only, the word does little.** The notes find out soon that nobody there is one of ours, and then the price falls by itself. The word pays where strangers sit whom the notes can't place, so at the mixed tables. A's +4.40 is one and a half errors, no win that shows.
+- **When:** in the first 30 hands all forms are level with today's (told: A +1.08 ± 5.53, B -1.44 ± 5.38). The lead comes in hands 31 to 100: A told +26.70 ± 6.13, B told +21.02 ± 6.67.
+- **By kind,** told less today's: folk +28.47 ± 13.01 for A and +26.20 ± 10.94 for B, formula +25.59 ± 9.76 and +12.74 ± 11.27, `amateur` -14.67 ± 10.07 and -4.10 ± 9.73, `learned` +6.25 ± 4.65 and +4.09 ± 3.93, gut +49.44 ± 12.02 and +32.47 ± 14.49. `amateur` is the weak spot again, as at the mixed tables, and again it doesn't show clearly.
+- The steeper rises and the third answer didn't sit there.
 
 ## Part 4: a cheat, on paper (03:45 UTC)
 
