@@ -28,12 +28,12 @@ A question to somebody who hasn't acted yet costs next to nothing, 0.15 blinds, 
 
 ## What the lab file says (practice, seeds 1,321,291 to 1,321,294; these are not the answer)
 
-The two lab files are small ones of our own, trained apart. bb/100 more than without the word, ± one standard error. The first column is the plain file with the word, calm and many tables; the second the council with it (today's words); the third the whole bot with its head. The last two are noisy, because there the two bots' notes drift apart over the evening.
+The two lab files are small ones of our own, trained apart. bb/100 more than without the word, ± one standard error. The first column is the plain file with the word, calm and many tables; the second the council with it (today's words); the third the whole bot with its head. The last two are noisy, because there the two bots' notes drift apart over the evening: the plain file with the word, at the very same 24 tables as the head, wins 11.1 ± 1.2.
 
 | Five of | Plain file | Council | Whole bot with its head |
 | --- | --- | --- | --- |
-| a file with the hole | +10.3 ± 0.4 | +9.4 ± 2.5 | HEADSTRANGER |
-| our own, mended | -0.4 ± 0.04 | -0.6 ± 0.1 | HEADOURS |
+| a file with the hole | +10.3 ± 0.4 | +9.4 ± 2.5 | +8.0 ± 2.2 |
+| our own, mended | -0.4 ± 0.04 | -0.6 ± 0.1 | still playing |
 | `formula` | +9.6 ± 0.8 | +7.6 ± 3.3 | |
 | `learned` | +5.5 ± 0.5 | | |
 | `amateur` | +1.0 ± 0.5 | | |
@@ -43,7 +43,7 @@ The two lab files are small ones of our own, trained apart. bb/100 more than wit
 | two `amateur` among three with the hole | +4.8 ± 0.7 | | |
 | two `amateur` among three mended | -0.1 ± 0.4 | | |
 
-**Asking everybody all the time**, split by where he stands (blinds a question, late streets, one player, seven blinds or more): before he has acted it wins 7.7 ± 0.5 bb/100 from a file with the hole and costs 0.7 ± 0.05 at our own; after he has checked it wins 4.4 ± 0.5 and costs 1.8 ± 0.2. The word gets 10.3 of these 12.1 and pays 0.4 of the 2.5.
+**Asking everybody all the time**, split by where he stands (late streets, one player, seven blinds or more): before he has acted it wins 7.7 ± 0.5 bb/100 from a file with the hole and costs 0.7 ± 0.05 at our own; after he has checked it wins 4.4 ± 0.5 and costs 1.8 ± 0.2. The word gets 10.3 of these 12.1 and pays 0.4 of the 2.5.
 
 **Somebody who folds on purpose**, played for real over whole evenings, because there he remembers what we did (`exam/examples/asks.rs`, `exam/src/bait.rs`). What our plain file wins more with the word:
 
