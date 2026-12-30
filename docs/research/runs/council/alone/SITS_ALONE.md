@@ -125,7 +125,7 @@ The two steeper B forms at the mixed tables of part 1, on its cards, 40 sessions
 
 - **Both hold by rule 1 here** (less today's told +7.2 ± 2.1 and +7.1 ± 2.0), and in chips they are 11.2 ± 2.9 and 12.1 ± 3.0 ahead of today's bot.
 - **I was wrong that a steeper rise wins less there.** It loses about 3 at `formula` and `learned`, and at `amateur`, the weak spot, it gains as much back. All kinds together it is level, to within 1.3 (0.03) and 1.8 (0.04) at two errors.
-- **So one reason in part 6 falls:** "the gentler rise goes first, because it wins more at the mixed tables" isn't what these rows say. The rule there stays as it is written. But 0.04 is open in fewer hands among strong strangers, so its error there is smaller (0.51 for 0.64 in 2b) and it can be shown sooner. **Whether `trim-rise-0.04-told` sits in as a seventh form is a word in the start line;** it would cost about one session in seven.
+- **So one reason in part 6 falls:** "the gentler rise goes first, because it wins more at the mixed tables" isn't what these rows say. The rule there was changed for that, before any hand of the real file. And 0.04 is open in fewer hands among strong strangers, so its error there is smaller (0.51 for 0.64 in 2b) and it can be shown sooner. **So `trim-rise-0.04-told` sits in as a seventh form** (the manager, 06:41 UTC); it costs about one session in seven.
 
 ## Part 4: a cheat, on paper (03:45 UTC)
 
@@ -189,24 +189,24 @@ A form that holds in 1 and 2 is worth an exam with one of ours at the table. It 
 
 **The manager's answer to the question: ways 1 and 2 together.** `claude/search-road-1` has built the third answer (`../strong_stranger/README.md`): the council carries other strong files as guesses, and nobody is called weak whom one of them explains. On the real files the notes then call a strong stranger weak in 1.1% of the hands and not in 4.4%, and weak players in 83.5% and not in 84.7%, without any rise.
 
-**Six forms on the same cards** (`forms.txt`): `today`, `trim-rise-0.02` (B), `today-told`, `trim-rise-0.03-told`, `trim-third` (B3: B with the guesses in place of the rise) and `trim-third-told`. `trim-rise-0.04-told` is left out: it would cost sessions, and the gentler rise goes first anyway.
+**Seven forms on the same cards** (`forms.txt`; `trim-rise-0.04-told` came in at 06:41 UTC, by the manager's word, before any hand of the real file): `today`, `trim-rise-0.02` (B), `today-told`, `trim-rise-0.03-told`, `trim-rise-0.04-told`, `trim-third` (B3: B with the guesses in place of the rise) and `trim-third-told`.
 
 **Tables:** five of `small` and five of `second`, 300 hands a session, cards 1,320,584 and 585; the outside bot (`bot`, 1,320,586) can be seated by the start line where a machine has his file. **At a stranger's own table his file is never among the guesses,** under another name either. A machine where a guess is missing doesn't play, because its forms would be other bots; a missing stranger only leaves out his own tables. Every file is checked against its sha256. All machines take the same settings, and the reader refuses rows of two.
 
 ```
 git fetch -q origin COMMIT && git checkout -q --detach COMMIT && COMMIT=COMMIT MACHINE=NUMBER/N BRANCH=YOUR-OWN-BRANCH TABLES="0" STRANGERS="small second" \
-  FORMS="today trim-rise-0.02 today-told trim-rise-0.03-told trim-third trim-third-told" GUESSES="FILES" bash docs/research/runs/council/alone/told_real.sh
+  FORMS="today trim-rise-0.02 today-told trim-rise-0.03-told trim-rise-0.04-told trim-third trim-third-told" GUESSES="big-tree second small" MINUTES=60 bash docs/research/runs/council/alone/told_real.sh
 ```
 
-`GUESSES` holds names that the kit knows (`big-tree`, `second`, `small`, `bot`) or `NAME=FILE@CARDS@SHA256` for any other. Which files are carried is settled by `claude/search-road-1`.
+`GUESSES` holds names that the kit knows (`big-tree`, `second`, `small`, `bot`) or `NAME=FILE@CARDS@SHA256` for any other. Which files are carried is settled by `claude/search-road-1`. If its answer isn't there at the start, the list is the one above (the manager, 06:41 UTC): at the table of `small` the guesses are then `big-tree` and `second`, at that of `second` they are `big-tree` and `small`. The kit takes this line as it stands. **To keep in mind when it is read:** `small` as a guess was never measured (`../strong_stranger/README.md` had `big-tree`, `second` and the outside bot), and it has only 10 card groups.
 
-**How many machines and how long: seven machines, about 60 minutes** (`MINUTES=60` in front; without it 50). In the lab, with nothing else on the machine, a block of 16 sessions of these six forms takes a bit over four minutes, 50 seconds of them for the start of the program. That makes 13 blocks a machine with the building, about 1,400 sessions together, and by the error of part 2b about ±0.27 for a told form. The real files may be slower; the clock ends it anyway, and fewer sessions only make the error larger.
+**How many machines and how long: seven machines, about 60 minutes** (`MINUTES=60` in front; without it 50). In the lab, with nothing else on the machine, a block of 16 sessions of six forms took a bit over four minutes, 50 seconds of them for the start of the program; seven forms make it nearly five. That is about 12 blocks a machine with the building, 1,300 sessions together, and by the errors of part 2b about ±0.28 for the rise of 0.03 and ±0.22 for 0.04. The real files may be slower; the clock ends it anyway, and fewer sessions only make the error larger.
 
 **Tried in miniature** with the joined engine (6e6c3933a) on lab files and practice cards, 06:21 to 06:29 UTC: both strangers' tables were played, pushed and read; at `second`'s own table his file was left out although it stood in the list under another name; seven wrong start lines were refused; a wrong sha256 stopped the machine, and the corrected line then started it (this was a fault in the first try, mended). Any commit from `bfa3218f` on has the programs. **Not tried:** the real files, and the outside bot's.
 
 **How it is read,** once, when all machines are done (`read_told.py FOLDER real`):
 
-1. **Rule 2, the strangers count the same:** a told form holds if it isn't below itself untold by more than two errors (`trim-rise-0.03-told` against B, `trim-third-told` against `trim-third`), and its lower 97.5% bound over the plain file is above -0.75.
-2. **If both told forms hold, the third answer goes on,** because it costs less at the weak tables (the manager, 06:11 UTC). If one holds, that one. Never the one with the better figure for that alone.
+1. **Rule 2, the strangers count the same:** a told form holds if it isn't below itself untold by more than two errors (the two rises against B, `trim-third-told` against `trim-third`), and its lower 97.5% bound over the plain file is above -0.75.
+2. **If more than one holds, the order is fixed** (the manager, 06:11 and 06:41 UTC, before any hand): first the third answer, because it costs less at the weak tables; then `rise=0.04`, because with two weak ones it wins the same as 0.03 (part 2c) and is open to strong strangers in fewer hands; then `rise=0.03`. Never the one with the better figure for that alone.
 3. What goes on plays the mixed tables of the real file next (`TABLES="2 3"`), read by rules 1 and 3 of part 5. If none holds, the word `shared=off` is given up for these forms.
 4. Beside it, deciding nothing: each stranger by himself, hands 1 to 100 and 101 to 300, B3 less B, and in how many hands each form is open.

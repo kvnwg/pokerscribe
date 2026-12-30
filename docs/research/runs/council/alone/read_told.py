@@ -73,7 +73,7 @@ def main(folder, part):
     of = lambda f: [[f(s) / hundreds for s in rows[k].values()] for k in kinds]
     line = lambda f: " | ".join(show(stat(x)) for x in of(f)) + (" | " + show(together(of(f))) if len(kinds) > 1 else "")
     told = [a for a in arms if "told" in a]
-    pairs = [(a, itself(a)) for a in told] + [(a, "today") for a in arms if a[0] in "AB"] + [(a, "today, told") for a in told if a[0] in "AB"] + [("A, told", "B, told"), ("B3", "B"), ("B3, told", "B, told, rise 0.03")]
+    pairs = [(a, itself(a)) for a in told] + [(a, "today") for a in arms if a[0] in "AB"] + [(a, "today, told") for a in told if a[0] in "AB"] + [("A, told", "B, told"), ("B3", "B"), ("B3, told", "B, told, rise 0.03"), ("B3, told", "B, told, rise 0.04"), ("B, told, rise 0.04", "B, told, rise 0.03")]
     pairs = [p for p in dict.fromkeys(pairs) if set(p) <= set(arms)]
     for what in ("priced", "played"):
         for a in arms:
