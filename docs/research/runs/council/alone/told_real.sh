@@ -3,6 +3,7 @@
 #   COMMIT=... MACHINE=3/6 BRANCH=claude/my-own bash docs/research/runs/council/alone/told_real.sh      starts it detached and comes back at once. The same line goes on after any stop
 #   bash docs/research/runs/council/alone/told_real.sh look                                              what it is doing
 # It builds `room`, checks the files and the card groups against their sha256, plays its share until MINUTES (50) are over, and pushes the rows UNREAD to BRANCH every 15 minutes.
+# FORMS="today trim-rise-0.02 today-told trim-rise-0.03-told": other forms, by their names in forms.txt; the same for all machines. Without it A and B, untold and told.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS, PATCH, SMALL, SMALL_CARDS, SECOND, SECOND_CARDS (any files), BIN, REMOTE, SESSIONS, HANDS, ROUNDS.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -18,6 +19,19 @@ fi
 [[ "${MACHINE:-}" =~ ^([0-9]+)/([0-9]+)$ ]] && M=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$M" -ge 1 ] && [ "$M" -le "$N" ] || fail "MACHINE=3/6"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
 export COMMIT MACHINE BRANCH
+
+
+# The forms by their names in forms.txt. Told ones are read against today's as it is, today's told and themselves untold, so those have to sit there too.
+FORMS=${FORMS:-today lent-rise-0.02 trim-rise-0.02 today-told lent-rise-0.02-told trim-rise-0.02-told}
+words() { # the words of all of them, for room; or what is wrong with them
+  local n got all=
+  for n in $FORMS today today-told; do
+    got=$(awk -F'\t' -v n="$n" '$1 == n { print $2 }' $J/forms.txt); [ -n "$got" ] || { echo "no form $n in forms.txt"; return 1; }
+    [[ " $FORMS " == *" $n "* ]] || { echo "$n has to be among the forms"; return 1; }
+    case $n in lent-*-told) [[ " $FORMS " == *" lent-rise-0.02 "* ]] || { echo "$n needs lent-rise-0.02 beside it"; return 1; };; trim-*-told) [[ " $FORMS " == *" trim-rise-0.02 "* ]] || { echo "$n needs trim-rise-0.02 beside it"; return 1; };; esac
+  done
+  for n in $FORMS; do all=$all,$(awk -F'\t' -v n="$n" '$1 == n { print $2 }' $J/forms.txt); done; echo "${all#,}"
+}
 
 # Our commit and the machine's own branch in one history, without force. What plays is the commit to the letter: older work of the branch stays in the history and out of the tree.
 join() {
@@ -55,6 +69,9 @@ if [ "${1:-}" != run ]; then
   git cat-file -e "$COMMIT^{commit}" 2>/dev/null || git fetch -q origin "$COMMIT" || fail "commit $COMMIT can't be fetched"
   join; git diff --quiet "$COMMIT" HEAD -- engine $J/told_real.sh $J/forms.txt || fail "the programs here aren't those of $COMMIT"
   [ ! -e $ROWS/machine-$M-of-$N.tar.xz ] || tar -xJf $ROWS/machine-$M-of-$N.tar.xz -C "$OUT" --skip-old-files || fail "the rows of before can't be unpacked"
+  said=$(words) || fail "$said"; FORMS=$(echo $FORMS)
+  [ ! -s "$OUT/forms" ] || [ "$(cat "$OUT/forms")" = "$FORMS" ] || fail "this machine has rows of other forms: $(cat "$OUT/forms"). Another W= for these"
+  echo "$FORMS" > "$OUT/forms"
   setsid nohup bash $J/told_real.sh run >> "$W/said.txt" 2>&1 < /dev/null & echo $! > "$W/pid"
   say "machine $MACHINE: started from $COMMIT"; exit 0
 fi
@@ -77,8 +94,7 @@ if [ -z "${PRACTICE:-}" ]; then
 fi
 O=read=never-all-in+near-all-in; F="$FIVE?tables=$FIVE_CARDS&$O+tiny-first&map=1&patch=$PATCH?from=1.6"
 declare -A HIS=([small]="${SMALL:+$SMALL?tables=${SMALL_CARDS:-}&$O&map=1}" [second]="${SECOND:+$SECOND?tables=${SECOND_CARDS:-}&$O&map=1}")
-FORMS="today lent-rise-0.02 trim-rise-0.02 today-told lent-rise-0.02-told trim-rise-0.02-told"
-ARMS=$(for n in $FORMS; do awk -F'\t' -v n="$n" '$1 == n { print $2; found = 1 } END { exit !found }' $J/forms.txt || echo; done | paste -sd,); [ "$(tr , '\n' <<< "$ARMS" | grep -c .)" = 6 ] || stop "a form is missing in forms.txt"
+FORMS=$(cat "$OUT/forms"); ARMS=$(words) || stop "$ARMS"
 
 # The blocks, 16 sessions each (every start of the program costs half a minute), in one list for all machines: WEAK:KIND:PEOPLE:CARDS:FIRST:STRANGER. A round is two and three weak of five at every kind, and two blocks of five strong ones for
 # each stranger. In the even rounds `small` holds the strong chairs beside the weak ones, in the odd ones `second`. The clock, never a figure, says where the list ends.
