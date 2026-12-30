@@ -276,24 +276,80 @@ def second(cfg, i, n):
     return out
 
 
+class Crashed(Exception):
+    """The game program died at a piece."""
+
+
+def a_piece(cfg, part, first, count, bins, threads):
+    """The kit's, but a dead program's exit status is named, and it doesn't end the machine's night. A file of rows is whole or isn't there."""
+    name, to = part["name"], os.path.join(K.rows_at(), f"{part['name']}.{first}-{count}.jsonl")
+    if os.path.exists(to):
+        return
+    K.say(f"{name}: sessions {first} to {first + count - 1}")
+    with open(to + ".new", "w") as out, open(to + ".err", "w") as err:
+        code = subprocess.run(command(cfg, part, first, count, cfg["practice"] if K.practice() else cfg["judging"], os.path.join(bins, "examples/forks"), threads), stdout=out, stderr=err).returncode
+    if code:
+        with open(to + ".err") as f:
+            raise Crashed(f"{name}, sessions {first} to {first + count - 1}, " + (f"killed by signal {-code}" + (" (too little memory?)" if code == -9 else "") if code < 0 else f"exit status {code}") + f". {f.read()[-300:].strip()}")
+    os.replace(to + ".new", to)
+    os.remove(to + ".err")
+
+
 def play_all(cfg, work):
-    """Part after part. One whose file isn't here waits and stops nothing else. Gives the names of those that wait."""
-    waiting = []
-    for name, share in work:
-        os.environ["SHARE"] = share
-        try:
-            K.play(cfg, [name])
-        except K.Waits as why:
-            waiting += [name] * (name not in waiting)
-            K.say(f"{name} WAITS, and the others go on: {why}")
-    return waiting
+    """Part after part, piece after piece. A part whose file isn't here waits, a piece at which the program dies is tried once more at the end, and neither stops anything else. Gives the names of the
+    parts that wait and of the pieces that died twice."""
+    bins, threads, waiting = os.environ.get("BIN") or os.path.join(K.ROOT, "engine/target/release"), int(os.environ.get("T", 4)), []
+
+    def through(work, then):
+        dead = []
+        for name, share in work:
+            try:
+                for part in K.begin(cfg, [name], bins):
+                    for first, count in K.in_pieces(cfg, part, threads, share):
+                        try:
+                            a_piece(cfg, part, first, count, bins, threads)
+                        except Crashed as why:
+                            dead.append((name, f"{first}-{first + count - 1}"))
+                            K.say(f"CRASHED: {why} {then}")
+                K.say(f"{name}: done" + (", but for what crashed" if any(x == name for x, _ in dead) else ""))
+            except K.Waits as why:
+                waiting.extend([name] * (name not in waiting))
+                K.say(f"{name} WAITS, and the others go on: {why}")
+            pack()
+        return dead
+    dead = through(work, "The others go on, and it is tried once more at the end")
+    return waiting, [f"{name} {share}" for name, share in (through(dead, "Twice now") if dead else [])]
+
+
+def pack():
+    """The kit's: one archive a part and share, unread. But each is written beside its place and moved there whole, since two may pack at once."""
+    rows, to = os.path.join(K.work(), K.of_exam("practice" if K.practice() else "rows")), os.path.join(HERE, K.of_exam("rows" + ("-practice" if K.practice() else "")))
+    os.makedirs(to, exist_ok=True)
+    for head in sorted(glob.glob(os.path.join(rows, "*.json"))):
+        name = os.path.basename(head)[:-5]
+        got = sorted(glob.glob(os.path.join(rows, name + ".*.jsonl")))
+        if not got:
+            continue
+        first = min(int(os.path.basename(g)[len(name) + 1:].split("-")[0]) for g in got)
+        path = os.path.join(to, f"{name}.from-{first}.tar.xz")
+        with tarfile.open(half := f"{path}.{os.getpid()}", "w:xz") as tar:
+            for g in [head, *got]:
+                tar.add(g, os.path.basename(g))
+        os.replace(half, path)
+        print(f"packed {len(got)} pieces: {os.path.relpath(path, K.ROOT)}")
 
 
 SIZES = {"five": "0.75 GB", "patch": "18 MB", "big-tree": "1 GB", "small": "0.4 GB", "second": "0.42 GB", "bot": "4.2 GB"}
 
 
+def numbered(i, n):
+    if not 1 <= i <= n:
+        sys.exit(f"machines are numbered 1 to {n}, and there is no {i}")
+
+
 def right_files(cfg, i, n):
     """Asked before anything starts on machine i of n: every file of its share and of its second share that is here is the exam's own, to the byte. What isn't here yet makes its parts wait."""
+    numbered(i, n)
     seen, wrong = os.path.join(K.work(), "seen.json"), []
     known = json.load(open(seen)) if os.path.exists(seen) else {}
     for name in dict.fromkeys(files_for(cfg, machines(cfg, n)[i - 1][1]) + files_for(cfg, second(cfg, i, n))):
@@ -314,6 +370,8 @@ def right_files(cfg, i, n):
 
 def start_text(cfg, n, commit_):
     """START.md for n machines, the same text for all of them: the commit, who needs which file, and the files with their sums."""
+    if os.environ.get("FETCH"):
+        sys.exit("no FETCH= here: the machines would cut the shares without it, and other files would be needed than this text says")
     if not K.practice():
         checked(cfg)
     with open(os.path.join(HERE, "START.md"), encoding="utf-8") as f:
@@ -373,7 +431,7 @@ def lay_out(kit, cfg):
         P.link(os.environ["BOT"], K.place_of(cfg, "bot")[0])
 
 
-K.small_forms, K.chosen, K.parts, K.names_of, K.hours_of, K.command, K.commit, K.begin, K.machines, P.lay_out, P.missing = small_forms, chosen, parts, names_of, hours_of, command, commit, begin, machines, lay_out, missing
+K.small_forms, K.chosen, K.parts, K.names_of, K.hours_of, K.command, K.commit, K.begin, K.machines, K.pack, P.lay_out, P.missing = small_forms, chosen, parts, names_of, hours_of, command, commit, begin, machines, pack, lay_out, missing
 
 
 # --- reading ---------------------------------------------------------------------------------------
@@ -426,15 +484,10 @@ def known(cfg, which):
     return {k: K.Fig(*v) for k, v in cfg[which].items() if k != "about"}
 
 
-def judged(cfg, figs):
-    """The rule of ../thinker/PLAN.md, word for word, as NEXT.md uses it. Gives the verdict, the reasons, and the lead over today's best and over the bot without its thinking."""
-    lim, over, fixed = cfg["limits"], known(cfg, "today's best over the bot without its thinking"), known(cfg, "that bot over the fixed file")
-    out = K.pooled(cfg, figs)
-    bare = {x: out[x] + f for x, f in over.items() if x in out}
-    each = lambda x: [("today's best", out[x]), (WITHOUT, bare[x]), (FIXED, bare[x] + fixed[x])]
-    # The exam's look at itself.
+def looks(cfg, figs):
+    """The exam's look at itself: what failed. Then it says nothing."""
     sick, bad = [], figs["check-bad"]
-    if not (bad.z <= -K.CLEAR and bad.low <= lim["weak"]):
+    if not (bad.z <= -K.CLEAR and bad.low <= cfg["limits"]["weak"]):
         sick.append(f"the bot that is bad for certain wasn't refused ({bad})")
     sick += [f"{c}: the changed moves and the chips are {figs[c + ' apart']} apart" for c in ("check-bad", "check-strong", "check-weak") if abs(figs[c + " apart"].z) >= 3]
     if figs["check-direct"].z < K.CLEAR or abs(figs["check-direct apart"].z) >= 3:
@@ -443,6 +496,17 @@ def judged(cfg, figs):
         apart = whole(cfg, figs, q, " apart")
         if abs(apart.z) >= 3:
             sick.append(f"{words} the ruler and the plain chips of the two bots' own sessions are {apart} apart")
+    return sick
+
+
+def judged(cfg, figs, elsewhere=()):
+    """The rule of ../thinker/PLAN.md, word for word, as NEXT.md uses it. Gives the verdict, the reasons, and the lead over today's best and over the bot without its thinking. ``elsewhere``: what a look
+    at the exam found wrong with the other candidate on the same cards. It is one ruler, so neither gets a verdict."""
+    lim, over, fixed = cfg["limits"], known(cfg, "today's best over the bot without its thinking"), known(cfg, "that bot over the fixed file")
+    out = K.pooled(cfg, figs)
+    bare = {x: out[x] + f for x, f in over.items() if x in out}
+    each = lambda x: [("today's best", out[x]), (WITHOUT, bare[x]), (FIXED, bare[x] + fixed[x])]
+    sick = looks(cfg, figs) + list(elsewhere)
     fails = K.broken(cfg, figs, out, each=each)
     for a in ("fcpa6", "wide-t"):
         for f, whom in [(figs[a], "today's best"), (figs[a] + over[a], WITHOUT)] if a == "fcpa6" else [(figs[a] + over[a] + fixed[a], FIXED)]:
@@ -473,7 +537,11 @@ def read(cfg, got):
     """The page: one exam, or one for each of two candidates on the same cards, by the same rules and the same lines of this program."""
     if not two(cfg):
         return read_one(cfg, got)
-    each = {x: read_one(*only(cfg, got, x)) for x in "AB"}
+    alone, failed = {x: only(cfg, got, x) for x in "AB"}, {}
+    for x, (one, rows) in alone.items():
+        figs, wrong = measured(one, rows, parts(one, K.small()))
+        failed[x] = [] if wrong else looks(one, figs)
+    each = {x: read_one(*alone[x], [f"candidate {y}: {w}" for w in failed[y] if w not in failed[x]]) for x, y in ("AB", "BA")}
     if "**No verdict." in each["A"] + each["B"]:
         return each["A"] if "**No verdict." in each["A"] else each["B"]
     said = {x: re.search(r"^# The exam of the braver council: (.+)$", t, re.M)[1] for x, t in each.items()}
@@ -498,7 +566,21 @@ def moves(cfg, got, part):
     return f"{100 * sum(r['arms'][first]['forks'] for r in rows) / sum(r['hands'] for r in rows):.1f}"
 
 
-def read_one(cfg, got):
+def reader_changed(got):
+    """The rows say which commit played them. The rule itself stands in two programs, so the page says it if they aren't that commit's any more."""
+    commit_, changed = next(h["commit"] for hs, _ in got.values() for h in hs), []
+    for path in (os.path.join(HERE, "braver.py"), K.__file__):
+        name = os.path.relpath(path, K.ROOT)
+        was = subprocess.run(["git", "-C", K.ROOT, "show", f"{commit_}:{name}"], capture_output=True)
+        with open(path, "rb") as f:
+            if was.returncode:
+                return f"**The reader couldn't be held against the rows' commit:** {commit_[:12]} isn't here (`git fetch origin {commit_}`)."
+            if was.stdout != f.read():
+                changed.append(f"`{os.path.basename(path)}`")
+    return f"**The reader was changed after the rows were played:** {' and '.join(changed)}. `git diff {commit_[:12]} -- {' '.join(os.path.relpath(p, K.ROOT) for p in (os.path.join(HERE, 'braver.py'), K.__file__))}` shows it." if changed else "The reader is the one of that commit, to the letter."
+
+
+def read_one(cfg, got, elsewhere=()):
     """The page of one candidate."""
     all_ = parts(cfg, K.small())
     top = ["# DRY RUN on practice seeds: no figure here means anything", ""] if K.practice() else []
@@ -507,14 +589,14 @@ def read_one(cfg, got):
         wrong.append(f"not chosen yet: {', '.join(cfg['open'])}")
     if wrong:
         return "\n".join(top + ["**No verdict. Nothing is read until this is right:**", "", *[f"- {w}" for w in wrong]])
-    said, why, out, bare = judged(cfg, figs)
+    said, why, out, bare = judged(cfg, figs, elsewhere)
     faker, said_of_him = K.found(cfg, "somebody who fakes weakness")
     if said.startswith("passes") and not faker:
         said = "passes the tables and the attackers, BUT NOT TO BE ADOPTED YET: " + ("somebody who fakes weakness wins too much by his own test" if said_of_him else "the test against somebody who fakes weakness isn't read")
     hands = lambda n: f"{all_[n]['sessions'] * all_[n]['hands']:,}"
     over = known(cfg, "today's best over the bot without its thinking")
     lines = top + [f"# The exam of the braver council: {said}", "", f"Today's best is `five` with its mend, the council and `D`'s thinking. The new bot is the same, and its council's words are `{words_of(cfg)}` instead of `{TODAY}`.", "",
-                   *K.played_from(cfg, got), f"Try number {len(cfg['tries before']) + 1} of a bot that thinks. Before it: {'; '.join(cfg['tries before'])}.", "", "Why this verdict:", "", *[f"- {w}" for w in why], "",
+                   *K.played_from(cfg, got), reader_changed(got), "", f"Try number {len(cfg['tries before']) + 1} of a bot that thinks. Before it: {'; '.join(cfg['tries before'])}.", "", "Why this verdict:", "", *[f"- {w}" for w in why], "",
                    "**Somebody who fakes weakness** doesn't sit here. How safe is safe enough is the owner's to say. " + (said_of_him or "His own test isn't read yet."), "",
                    f"**Hidden holes:** nobody has looked for them in this very bot. {cfg['holes']}", "",
                    *([f"**People who bet the least, beside the exam; it decides nothing:** the new bot wins {figs['tiny']} more from them than today's best."] if "tiny" in figs else ["**People who bet the least, beside the exam: not played whole, so not read.** They decide nothing."]), "",
@@ -617,9 +699,16 @@ if __name__ == "__main__":
         K.play(K.settings(), rest)
     elif what in ("machine", "second") and len(rest) == 1:
         cfg_, (i_, n_) = K.settings(), map(int, rest[0].split("/"))
+        numbered(i_, n_)
         words_of(cfg_)
-        if left := play_all(cfg_, machines(cfg_, n_)[i_ - 1][1] if what == "machine" else second(cfg_, i_, n_)):
-            sys.exit(f"DONE BUT FOR {', '.join(left)}: the same command again when the file is here")
+        left, died = play_all(cfg_, machines(cfg_, n_)[i_ - 1][1] if what == "machine" else second(cfg_, i_, n_))
+        if died:        # free.sh makes the headline of it
+            with open(os.path.join(K.work(), "crashed.txt"), "w") as f_:
+                f_.write(", ".join(died) + (f". And {', '.join(left)} waits for a file" if left else ""))
+            sys.exit(3)
+        if left:
+            K.say(f"DONE BUT FOR {', '.join(left)}: the same command again when the file is here")
+            sys.exit(4)
         K.say(f"machine {rest[0]}: ALL DONE" + (", and its second share too" if what == "second" else ""))
     elif what == "files" and len(rest) == 1:
         right_files(K.settings(), *map(int, rest[0].split("/")))

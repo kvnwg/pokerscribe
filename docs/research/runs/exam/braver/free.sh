@@ -14,20 +14,35 @@ say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 runs() { [ -s "$W/pid" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "free.sh run"; }      # not a dead one that nobody buried, nor another with its number
 fail() { echo "NOT STARTED: $*"; exit 1; }
 
-push() (    # one at a time: the loop and the end of a share may meet
+held() {    # does the branch really hold every row that is here?
+    local x
+    for x in "$ROWS"/*.tar.xz; do [ ! -e "$x" ] || [ "$(git hash-object "$x")" = "$(git rev-parse -q --verify "HEAD:$x")" ] || return 1; done
+    [ "$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH" 2>> "$W/push.txt" | cut -f 1)" = "$(git rev-parse HEAD)" ]
+}
+
+push() (    # MESSAGE [HEADLINE]. Good only if the branch holds the rows. One at a time: the loop and the end of a share may meet
     flock 9
-    python3 $J/braver.py pack > /dev/null 2>&1
-    [ -d "$ROWS" ] && git add -f "$ROWS" && { git diff --cached --quiet -- "$ROWS" || git commit -qm "$1" -- "$ROWS"; }
-    [ -z "${2:-}" ] || git commit -q --allow-empty -m "$2"
+    python3 $J/braver.py pack > /dev/null 2>> "$W/push.txt" || { say "the rows couldn't be packed: $(tail -n 1 "$W/push.txt")"; exit 1; }
     for wait in 2 4 8 16 0; do
-        git push -q "${REMOTE:-origin}" "HEAD:refs/heads/$BRANCH" 2>> "$W/push.txt" && exit 0
-        sleep $wait
+        ls "$ROWS"/*.tar.xz > /dev/null 2>&1 && git add -f "$ROWS"/*.tar.xz && { git diff --cached --quiet -- "$ROWS" || git commit -qm "$1" -- "$ROWS"; }
+        [ -z "${2:-}" ] || [ "$(git log -1 --format=%s)" = "$2" ] || git commit -q --allow-empty -m "$2"
+        git push -q "${REMOTE:-origin}" "HEAD:refs/heads/$BRANCH" 2>> "$W/push.txt" && held && exit 0
+        (join) >> "$W/push.txt" 2>&1       # somebody else pushed to this branch: his commit comes along
+        sleep $((wait * ${AGAIN:-60} / 60))
     done
-    say "the push didn't go through; the next one takes these rows along"
+    say "the push didn't go through; the rows are here, and the next one takes them along"
+    exit 1
 ) 9> "$W/lock"
 
+last_push() {    # MESSAGE HEADLINE. There is no next one after it, so it goes on for an hour
+    push "$@" && return 0
+    for _ in $(seq "${TRIES:-60}"); do sleep "${AGAIN:-60}"; push "$@" && return 0; done
+    say "NOT PUSHED for an hour. The rows are here in $W: the start line again, before this container is gone"
+    return 1
+}
+
 if [ "${1:-}" = look ]; then
-    tail -n 5 "$W/steps.txt"; grep -h "WAITS" "$W/said.txt" 2>/dev/null | tail -n 3
+    tail -n 5 "$W/steps.txt"; grep -h "WAITS\|CRASHED" "$W/said.txt" 2>/dev/null | tail -n 3
     if runs; then echo "It runs."; else echo "IT DOESN'T RUN. If the last line isn't its end: the start line again."; tail -n 5 "$W/said.txt"; fi
     exit 0
 fi
@@ -46,7 +61,7 @@ join() {
     if git merge-base --is-ancestor "$COMMIT" FETCH_HEAD; then
         git merge -q --no-edit FETCH_HEAD > /dev/null 2>&1 || { git merge --abort; fail "the rows on $BRANCH and the ones here don't go together"; }
     else
-        git checkout -q --detach "$COMMIT" && git merge -q -s ours --allow-unrelated-histories --no-edit FETCH_HEAD || fail "branch $BRANCH can't be joined"
+        git merge -q -s ours --allow-unrelated-histories --no-edit FETCH_HEAD || fail "branch $BRANCH can't be joined"
     fi
 }
 [ "${1:-}" != join ] || { join; exit; }
@@ -74,7 +89,7 @@ fi
 
 # --- the detached part ---
 echo $$ > "$W/pid"
-N="BRAVER EXAM, MACHINE ${MACHINE/\// OF }"
+N="BRAVER EXAM, ${PRACTICE:+PRACTICE, }MACHINE ${MACHINE/\// OF }"
 if [ -z "${BIN:-}" ] || [ -z "${PRACTICE:-}" ]; then
     unset BIN
     (cd engine && cargo build --release -p abstraction -p outside && cargo build --release -p exam --example forks) || { say "THE ENGINE DIDN'T BUILD"; exit 1; }
@@ -82,11 +97,20 @@ fi
 (while sleep "${EVERY:-1200}"; do push "$N: rows, unread"; done) &
 LOOP=$!
 trap 'kill $LOOP 2>/dev/null' EXIT
-if python3 $J/braver.py machine "$MACHINE"; then
-    push "$N: rows, unread" "$N: ALL ITS ROWS ARE THERE"
-    say "ITS SHARE IS DONE AND PUSHED. Now its second share"
-    python3 $J/braver.py second "$MACHINE" && push "$N: rows, unread" "$N: ITS SECOND SHARE IS THERE TOO" && say "BOTH SHARES ARE DONE AND PUSHED"
-else
-    push "$N: rows, unread" "$N: DONE BUT FOR WHAT WAITS, see what free.sh look says"
+python3 $J/braver.py machine "$MACHINE"
+case $? in
+0)  last_push "$N: rows, unread" "$N: ALL ITS ROWS ARE THERE" && say "ITS SHARE IS DONE AND PUSHED. Now its second share" ;;
+3)  say "A PART CRASHED TWICE: $(cat "$W/crashed.txt"). Now its second share"
+    last_push "$N: rows, unread" "$N: A PART CRASHED, $(cat "$W/crashed.txt")" ;;
+4)  last_push "$N: rows, unread" "$N: DONE BUT FOR WHAT WAITS, see what free.sh look says"
     say "STOPPED BEFORE THE END. free.sh look says what waits; then the start line again"
-fi
+    exit 1 ;;
+*)  last_push "$N: rows, unread" "$N: STOPPED, see what free.sh look says"
+    say "STOPPED: $(tail -n 1 "$W/said.txt" 2>/dev/null | cut -c 1-200)"
+    exit 1 ;;
+esac
+python3 $J/braver.py second "$MACHINE"
+case $? in
+0)  last_push "$N: rows, unread" "$N: ITS SECOND SHARE IS THERE TOO" && say "BOTH SHARES ARE DONE AND PUSHED" ;;
+*)  last_push "$N: rows, unread" && say "ITS SECOND SHARE IS DONE AS FAR AS IT GOES, AND PUSHED" ;;
+esac

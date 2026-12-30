@@ -1,6 +1,6 @@
 # The exam of our best bot with a braver council
 
-**Status: ready to be read; the last rehearsal, with two candidates on two machines, is running. Nothing is launched, nothing counted is played.**
+**Status: TRY Nothing is launched, nothing counted is played.**
 
 **Like you're five.** Our best bot has a small council of helpers that watches the other players. When somebody plays badly, the council tells the bot to take more from them. Today the council is careful. We have a braver one, which dares sooner and more. This exam lets both bots play the same cards and asks two things: does the braver one win clearly more from weak players, and does it stay as good as before against strong ones? If two braver ones are ready, both sit in it, and each is judged as if it were there alone. Only the council's words are missing. Until they are set, the program refuses to play a hand that counts.
 
@@ -8,6 +8,7 @@
 
 | Free machines | One candidate | Two candidates on the same cards |
 | ---: | ---: | ---: |
+| 20 | 3.1 hours | 5.4 hours |
 | 18 | 3.3 hours | 5.9 hours |
 | 17 | 3.5 hours | 6.2 hours |
 | 16 | 3.7 hours | 6.6 hours |
@@ -23,9 +24,9 @@ That is from the start line to the last row, building included. One candidate ca
 
 Today's best is the bot of [`../thinker/FROZEN_FIVE.md`](../thinker/FROZEN_FIVE.md) to the letter; a test holds the two names against each other. The new bot is the same name with other words in one place. The likely words (`forms.txt` in [`../../council/alone/`](../../council/alone/forms.txt)):
 - **A, `lent-rise-0.02`:** `pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02`. It changes the most moves.
-- **B:** nobody, or one of `callers-rise-0.02`, `careful-rise-0.02` and `safest-calls-rise-0.02`. They are A with a tighter rein on calls, bluffs or sizes. The rehearsal here played `careful-rise-0.02`: `pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=agree&bluffs=agree&sizes=agree&pull=1:1:0.03&rise=0.02`.
+- **B, `trim`:** nobody, or `pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02`. Calls as in A, no extra bluffs, and another bet size only where all models agree.
 
-A test chooses. Any other word that the engine knows needs no new code here. What they mean: an open hand, on which the council may play its own way, costs 0.19 blinds if we surely sit alone, and 25 times that (4.75 blinds) while all five could be ours. Everybody starts with 60 blinds of trust, today with 7.5; with `lent=1` that is shared too, so 12 while all five could be ours. `rise=0.02` asks for more certainty with every hand before the council acts against somebody. Words can only price, trust and listen: one that stands in today's council already (which models, how far, its gate) is refused, and so is a council without a price or a credit.
+The figure behind `rise=` is 0.02, 0.04 or 0.06, the same for both. A test chooses. Any other word that the engine knows needs no new code here. What they mean: an open hand, on which the council may play its own way, costs 0.19 blinds if we surely sit alone, and 25 times that (4.75 blinds) while all five could be ours. Everybody starts with 60 blinds of trust, today with 7.5; with `lent=1` that is shared too, so 12 while all five could be ours. `rise=0.02` asks for more certainty with every hand before the council acts against somebody. Words can only price, trust and listen: one that stands in today's council already (which models, how far, its gate) is refused, and so is a council without a price or a credit.
 
 ## The rule: the owner's lines for bots that think, not one word new ([`../thinker/PLAN.md`](../thinker/PLAN.md), "The rule"; [`../thinker/NEXT.md`](../thinker/NEXT.md))
 
@@ -155,7 +156,7 @@ Made-up exams with these errors, read by the very program that reads the real on
 | **all** | **144** |
 | with a second candidate | 267 |
 
-One rented machine with 64 cores: 2.60 hours, $3.93. Free machines with 4 cores, whose cores are 1.5 times slower: one 54 hours, 12 machines 4.8, 16 machines 3.7, 17 machines 3.5, 18 machines 3.3, 20 machines 3.0, 24 machines 2.6, from the start to the last row. With two candidates: 16 machines 6.6, 17 machines 6.2, 18 machines 5.9.
+One rented machine with 64 cores: 2.60 hours, $3.93. Free machines with 4 cores, whose cores are 1.5 times slower: one 54 hours, 12 machines 4.8, 16 machines 3.7, 17 machines 3.5, 18 machines 3.3, 20 machines 3.0, 24 machines 2.6, from the start to the last row. With two candidates: 16 machines 6.6, 17 machines 6.2, 18 machines 5.9, 20 machines 5.4.
 
 The seconds a hand were worked out from the practice here, the practice of a relative on the real file and the last exam's rows, with a fifth on top. **Memory:** the new words take no more than today's (see "Tried here").
 
@@ -182,10 +183,10 @@ With `L=docs/research/runs/lab_machine/lab.py` and `J=docs/research/runs/exam/br
    ```
    With two candidates, all in one line, first A with its names and then B with its names:
    ```
-   python3 $J/braver.py choose 'pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02' copies counts lent pull rise 'pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=agree&bluffs=agree&sizes=agree&pull=1:1:0.03&rise=0.02' copies counts lent pull rise sizes
+   python3 $J/braver.py choose 'pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02' copies counts lent pull rise 'pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02' copies counts lent pull rise sizes
    ```
    A word that stands on the list is named, and only if it stands in the words; `calls`, `bluffs` and `agree` stand on none. One name too few or too many is refused, and the refusal says the right ones. The list itself stays as it is for every other exam. `settings.json` changes and nothing else.
-3. `python3 -m pytest tools/exam/tests/test_braver.py`, then commit and push (all 49 tests hold before the words are chosen, with one candidate and with two). `"ENGINE"` in `plan.json` names the engine that was tried here. **If the engine has changed since,** the miniature runs once more (below) and `"ENGINE"` becomes `git rev-parse HEAD:engine`.
+3. `python3 -m pytest tools/exam/tests/test_braver.py`, then commit and push (all its tests hold before the words are chosen, with one candidate and with two). `"ENGINE"` in `plan.json` names the engine that was tried here. **If the engine has changed since,** the miniature runs once more (below) and `"ENGINE"` becomes `git rev-parse HEAD:engine`.
 
 **On free machines, $0 (the likely way):**
 
@@ -198,15 +199,16 @@ With `L=docs/research/runs/lab_machine/lab.py` and `J=docs/research/runs/exam/br
    | the small stranger | 4 to 6 | 4 to 6 |
    | `big-tree` | 6 to 9 | 5 to 8 |
 
-   **A machine that never had the strangers takes a number from 10 up.**
-5. **One text for all of them:** `python3 $J/braver.py start 18` prints it, filled in with the commit, the files and their sums ([`START.md`](START.md) is the form). Send it to every machine, with nothing else than its number. `start` refuses while the words are missing. The commit must be pushed.
+   **A machine that never had the strangers takes a number from 10 up.** With 20 machines too the outside bot sits on 1 and 2 alone (the large stranger then on 3 to 5, the small one on 5 to 7, `big-tree` on 7 to 9).
+   - **One form of each file.** The large stranger is the small form that sat in the last exams (1bfd3fde..., 0.42 GB). His big form has the same numbers, but the reader never reads rows of two files together. So the start line refuses any other file before the first hand, and says which.
+5. **One text for all of them:** `python3 $J/braver.py start 18` prints it, filled in with the commit, the files and their sums ([`START.md`](START.md) is the form). Send it to every machine, with nothing else than its number. A machine keeps its own branch, whatever lies on it: older work is joined as history alone, and the tree is the exam's commit to the letter. **So none of these branches is ever merged into another one;** `collect` takes the rows from them. `start` refuses while the words are missing. The commit must be pushed.
 6. Each machine builds, checks its files, plays its share detached, and pushes its rows unread every 20 minutes to `rows/` on its own branch. The same line goes on after a stop, in a new container too. The headline at its end: `BRAVER EXAM, MACHINE 3 OF 18: ALL ITS ROWS ARE THERE`.
 7. **Who is through early** goes on by itself with its neighbour's share, from the end backwards (machine 3 with 4's, the last one with the one before it). The neighbour goes on forwards. The exam is whole as soon as every row is there, whoever played it. A session that both played must be the same in both, or the reader refuses it.
 8. **How far are they?** `python3 $J/braver.py collect BRANCH BRANCH ...` fetches the rows of all branches into `rows/`, unread, and says what is still missing, with the command that plays it. It can be asked at any time. When it says `nothing is missing`: commit `rows/`, then `python3 $J/braver.py read > $J/RESULTS.md`, once (with two candidates one page holds both). Before that the page names what is missing and says nothing else.
 
 **On one rented machine instead,** if the owner's Mac is awake:
 
-9. **The mend, once** (no run has made it, so it isn't in the bucket yet; it lies on the owner's Mac): `python3 $L --job $J put five-mend ~/bots/five/big.patch`. It checks the file's 18,115,954 bytes and its sha256 first. Then `python3 $L --job $J files` **must say that all files are there, `five-mend` too.** Then `price` and `settings`.
+9. **The mend and the large stranger's small form, once** (no run has made them, so they may not be in the bucket yet): `python3 $L --job $J put five-mend ~/bots/five/big.patch` and `python3 $L --job $J put second-small ~/bots/second/strategy.bps`. It checks sizes and sha256s first. Then `python3 $L --job $J files` **must say that all files are there, these two too.** Then `price` and `settings`.
 10. **Launch**, as [`../../lab_machine/LAUNCH.md`](../../lab_machine/LAUNCH.md) says: `python3 $L --job $J ready && python3 -m tools.cloud --settings SETTINGS launch`. `ready` asks `braver.py closed` and refuses while the words are missing, a name is wrong, or the engine is another one. The end of a good run: `steps.txt` says `ALL PLAYED`.
 11. If the machine stops, the same launch goes on: a piece that is there isn't played again. What is still missing at the cap: `braver.py missing FOLDER` says which commands a free machine needs.
 12. When all is there: `python3 $L --job $J rows RESULTS ROWS`, then `braver.py gather ROWS/rows docs/research/runs/exam/braver/rows`, commit the rows unread, and read once, as in step 8. Rows of the rented and of free machines go together only from the same commit.
@@ -241,8 +243,8 @@ python3 docs/research/runs/exam/braver/braver.py lab ~/braver-lab               
 python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/exam/braver try FOLDER                # build and play, about 20 minutes
 ```
 
-- 30 December 2026: the rehearsal with two candidates is running; what it says comes here.
+@@MINI@@
 - The rehearsal before it was killed hard in the middle of two parts and started again with the same command: what was there stayed as it was, and it went on with those two.
 - With parts missing, the page gives no verdict and names them, and `braver.py missing` prints the commands that play them on a free machine.
 
-**The reader** (`tools/exam/tests/test_braver.py`, 49 tests): a made-up win passes, a made-up tie isn't adopted, and each broken limit is named and refuses a clear win, the attackers' too. A missing row, a changed engine and a ruler that is 3 errors off its second count each leave the page without a verdict. No counted hand can be played while the words are missing, or while a word that stands on the list wasn't named.
+**The reader** (`tools/exam/tests/test_braver.py`, 63 tests): a made-up win passes, a made-up tie isn't adopted, and each broken limit is named and refuses a clear win, the attackers' too. A missing row, a changed engine and a ruler that is 3 errors off its second count each leave the page without a verdict. No counted hand can be played while the words are missing, or while a word that stands on the list wasn't named.

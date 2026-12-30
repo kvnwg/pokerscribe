@@ -5,6 +5,7 @@ import json
 import os
 import random
 import re
+import shutil
 
 import pytest
 
@@ -149,6 +150,21 @@ def test_two_candidates_are_read_each_as_if_it_sat_there_alone(cfg):
     # What B breaks isn't held against A, nor the other way round.
     said = page(both, b, beside=a)
     assert "| **don't adopt** |" in said.splitlines()[4] and "passes" in said.splitlines()[5]
+
+
+@pytest.mark.parametrize("arm, first", [(0, "A"), (1, "B")])
+def test_one_failed_look_at_the_exam_silences_both(cfg, arm, first):
+    """The ruler is held against each candidate's own plain chips. It is one ruler on one set of cards: if it is wrong for one, the other doesn't pass by it either (the outside check, finding 3)."""
+    def off(got):
+        for t in (1, 2):
+            for r in got[f"learned-{t}"][1].values():
+                r["arms"][arm]["chips"] += 60 * r["hands"]
+    text = page({**cfg, "words B": SAFER}, WIN, off, beside=WIN)
+    assert text.count("| **the exam says nothing** |") == 2 and "passes: adopted" not in text
+    parts_ = re.split(r"^---$", text, flags=re.M)
+    own, other = (parts_[1], parts_[2]) if first == "A" else (parts_[2], parts_[1])
+    assert f"- candidate {first}: at the weak tables the ruler and the plain chips" in other and "- at the weak tables the ruler and the plain chips" in own and "- candidate" not in own
+    assert page({**cfg, "words B": SAFER}, WIN, beside=WIN).count("| **passes: adopted on the owner's word** |") == 2
 
 
 def test_with_two_candidates_nothing_is_read_before_all_is_there(cfg):
@@ -451,6 +467,118 @@ def test_a_second_form_of_a_file_is_refused_at_the_start(raw, tmp_path, monkeypa
     capsys.readouterr()
     B.right_files(cfg, 3, 18)
     assert "second isn't at" in capsys.readouterr().out
+
+
+def test_a_machine_number_from_one_to_n(raw, tmp_path, monkeypatch):
+    monkeypatch.setenv("W", str(tmp_path))
+    for i in (0, 19, -1):
+        with pytest.raises(SystemExit, match="numbered 1 to 18"):
+            B.right_files(raw, i, 18)
+    monkeypatch.setenv("FETCH", "0.9")
+    with pytest.raises(SystemExit, match="no FETCH= here"):
+        B.start_text({**raw, "words": V2, "open": []}, 18, "c" * 40)
+
+
+def test_a_crash_ends_nothing_but_its_own_piece(cfg, tmp_path, monkeypatch, capsys):
+    """The outside check, finding 4: a program that died ended the machine's night, and no reason stood there. Now it is named, the others go on, and it is tried once more at the end."""
+    monkeypatch.setenv("W", str(tmp_path))
+    monkeypatch.setattr(B, "HERE", str(tmp_path / "here"))
+    all_, order = B.parts(cfg), []
+    os.makedirs(K.rows_at())
+
+    def begin(_, which, bins):
+        if which == ["bot-1"]:
+            raise K.Waits("the file isn't here")
+        with open(os.path.join(K.rows_at(), which[0] + ".json"), "w") as f:
+            f.write("{}")
+        return [all_[which[0]]]
+
+    def command(_, part, first, count, seeds, program, threads):
+        order.append((part["name"], first))
+        dies = {("small-1", 4): "kill -9 $$", ("second-1", 0): "[ -e %s ] || { touch %s; echo no room >&2; exit 7; }" % ((tmp_path / "once",) * 2)}.get((part["name"], first), "true")
+        return ["bash", "-c", f"{dies}; echo '{{}}'"]
+    monkeypatch.setattr(K, "begin", begin)
+    monkeypatch.setattr(B, "command", command)
+    monkeypatch.setattr(K, "in_pieces", lambda cfg, part, threads, share: [(0, 4), (4, 4), (8, 4)] if share == "1/1" else [(int(share.split("-")[0]), 4)])
+    left, died = B.play_all(cfg, [("second-1", "1/1"), ("bot-1", "1/1"), ("small-1", "1/1"), ("learned-1", "1/1")])
+    assert (left, died) == (["bot-1"], ["small-1 4-7"])
+    assert order == [(p, i) for p in ("second-1", "small-1", "learned-1") for i in (0, 4, 8)] + [("second-1", 0), ("small-1", 4)]
+    said = capsys.readouterr().out
+    assert "CRASHED: second-1, sessions 0 to 3, exit status 7. no room" in said and said.count("small-1, sessions 4 to 7, killed by signal 9 (too little memory?)") == 2 and "bot-1 WAITS" in said
+    got = sorted(x for x in os.listdir(K.rows_at()) if x.endswith(".jsonl"))
+    assert got == sorted([f"{p}.{i}-4.jsonl" for p in ("second-1", "small-1", "learned-1") for i in (0, 4, 8) if (p, i) != ("small-1", 4)])
+    # Packed whole, and nothing half beside them. An archive is named after its first session, so the piece that came late made another one; reading takes the same rows twice.
+    assert sorted(os.listdir(tmp_path / "here/rows")) == ["learned-1.from-0.tar.xz", "second-1.from-0.tar.xz", "second-1.from-4.tar.xz", "small-1.from-0.tar.xz"]
+
+
+@pytest.mark.skipif(shutil.which("flock") is None, reason="free.sh runs on Linux machines")
+@pytest.mark.parametrize("how, code", [("well", 0), ("late", 0), ("never", 0), ("moved", 0), ("well", 3), ("well", 4), ("well", 1)])
+def test_pushed_is_said_only_when_the_branch_holds_the_rows(tmp_path, how, code):
+    """The outside check, finding 2: a refused push at the very end was announced as done, and the rows would have gone with the container."""
+    import subprocess
+    J = "docs/research/runs/exam/braver"
+    env = {**{k: v for k, v in os.environ.items() if k not in ("PRACTICE", "W", "BIN")}, **{f"GIT_{w}_{k}": v for w in ("AUTHOR", "COMMITTER") for k, v in (("NAME", "t"), ("EMAIL", "t@example.com"))}}
+    git = lambda at, *x: subprocess.run(["git", "-C", str(at), *x], check=True, capture_output=True, text=True, env=env).stdout.strip()
+    there, here, bin_ = tmp_path / "there.git", tmp_path / "here", tmp_path / "bin"
+    subprocess.run(["git", "init", "-q", "--bare", str(there)], check=True)
+    subprocess.run(["git", "init", "-q", "-b", "main", str(here)], check=True)
+    (here / J).mkdir(parents=True)
+    shutil.copy(os.path.join(ROOT, J, "free.sh"), here / J)
+    git(here, "add", "-A")
+    git(here, "commit", "-q", "-m", "exam")
+    commit = git(here, "rev-parse", "HEAD")
+    git(here, "remote", "add", "origin", str(there))
+    git(here, "push", "-q", "origin", "main:refs/heads/mine")
+    if how == "moved":      # the machine's keeper pushed something from another checkout
+        subprocess.run(["git", "clone", "-q", "-b", "mine", str(there), str(tmp_path / "other")], check=True)
+        git(tmp_path / "other", "commit", "-q", "--allow-empty", "-m", "A FILE IS MISSING")
+        git(tmp_path / "other", "push", "-q")
+    elif how != "well":
+        (there / "hooks/pre-receive").write_text(f"#!/bin/bash\necho x >> {tmp_path}/tries\n[ $(wc -l < {tmp_path}/tries) -gt {7 if how == 'late' else 10 ** 6} ]\n")
+        (there / "hooks/pre-receive").chmod(0o755)
+    bin_.mkdir()        # stands in for braver.py: the rows of one part, and how it ended
+    (bin_ / "python3").write_text(f"""#!/bin/bash
+case $2 in
+pack) mkdir -p {J}/rows-practice; echo "$(cat $W/played)" > {J}/rows-practice/bot-1.from-0.tar.xz ;;
+machine) echo one > $W/played; echo "small-1 4-7" > $W/crashed.txt; exit {code} ;;
+second) echo two > $W/played ;;
+esac
+""")
+    (bin_ / "python3").chmod(0o755)
+    w = tmp_path / "w"
+    subprocess.run(["bash", f"{J}/free.sh", "run"], cwd=here, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, timeout=100,
+                   env={**env, "PATH": f"{bin_}:{env['PATH']}", "COMMIT": commit, "MACHINE": "3/18", "BRANCH": "mine", "W": str(w), "PRACTICE": "1", "BIN": "x", "AGAIN": "0", "TRIES": "3", "EVERY": "100"})
+    steps, subjects = (w / "steps.txt").read_text(), git(there, "log", "--format=%s", "mine").splitlines()
+    N = "BRAVER EXAM, PRACTICE, MACHINE 3 OF 18: "
+    if how == "never":
+        assert "AND PUSHED" not in steps and steps.count("NOT PUSHED for an hour") == 2 and subjects == ["exam"]
+        return
+    held = git(there, "show", f"mine:{J}/rows-practice/bot-1.from-0.tar.xz")
+    if code in (1, 4):
+        assert held == "one" and subjects[0] == N + ("DONE BUT FOR WHAT WAITS, see what free.sh look says" if code == 4 else "STOPPED, see what free.sh look says") and "AND PUSHED" not in steps
+        return
+    assert held == "two" and subjects[0] == N + "ITS SECOND SHARE IS THERE TOO" and "BOTH SHARES ARE DONE AND PUSHED" in steps
+    assert N + ("ALL ITS ROWS ARE THERE" if code == 0 else "A PART CRASHED, small-1 4-7") in subjects and ("ITS SHARE IS DONE AND PUSHED" in steps) == (code == 0)
+    assert ("A FILE IS MISSING" in subjects) == (how == "moved") and ("didn't go through" in steps) == (how == "late")
+
+
+def test_a_reader_changed_after_the_rows_says_so(tmp_path, monkeypatch):
+    """The rule stands in braver.py and kit.py. A repair after the rows are in may be needed, but the page has to say it (the outside check, finding 5)."""
+    import subprocess
+    git = lambda *x: subprocess.run(["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@example.com", *x], check=True, capture_output=True, text=True).stdout.strip()
+    git("init", "-q")
+    for name in ("braver.py", "kit.py"):
+        (tmp_path / name).write_text("a\n")
+    git("add", "-A")
+    git("commit", "-q", "-m", "x")
+    monkeypatch.setattr(K, "ROOT", str(tmp_path))
+    monkeypatch.setattr(K, "__file__", str(tmp_path / "kit.py"))
+    monkeypatch.setattr(B, "HERE", str(tmp_path))
+    got = {"bot-1": ([{"commit": git("rev-parse", "HEAD")}], {})}
+    assert B.reader_changed(got) == "The reader is the one of that commit, to the letter."
+    (tmp_path / "kit.py").write_text("b\n")
+    assert "**The reader was changed after the rows were played:** `kit.py`." in B.reader_changed(got)
+    assert "couldn't be held against" in B.reader_changed({"bot-1": ([{"commit": "c" * 40}], {})})
 
 
 @pytest.mark.parametrize("branch, kept", [("older", False), ("rows", True), ("rows-of-another-exam", False), ("new", False)])
