@@ -1,6 +1,6 @@
 # The same floor for both sides in the notes ($0)
 
-**Status, 30 December 2026, 12:40 UTC: the plan, written before any evening was read.** Own programs and files, offline. Seeds 1,321,541 to 1,321,580. Nothing here adopts anything.
+**Status, 30 December 2026, 12:58 UTC: on the practice evenings a smaller floor for the whole hand passes, with a steeper line; not counted yet.** Evening out the shown moves alone does not. The counted evenings are playing and decide. Own programs and files, offline. Seeds 1,321,541 to 1,321,580. Nothing here adopts anything.
 
 **Like you're five.** Our robot keeps a notebook on every player: "is that a weak one, or my own brother?" When a player shows his cards, the robot asks how odd each of his moves was. An odd move may count against "he's one of the weak ones" only a little, but against "he's my brother" ten times as much. That isn't fair to somebody strong who just plays a bit differently: one odd move, and the notebook leans to "weak". We make the two rules the same and look whether the notebook is wrong less often.
 
@@ -42,4 +42,24 @@ One council sits at the table, plays our plain file's moves and keeps its notes 
 
 **Trade-offs of this look:** only two strangers, both from our own trainer; the gate before the hand, not what the moves of the hand itself add; hands, not chips.
 
-`python3 floors.py ROWS practice` reads it. Tried on made-up rows before the evenings were there (12:45 UTC): it finds a planted gain, and none where a form only makes everything louder.
+`python3 floors.py ROWS practice` reads it. Tried on made-up rows before the evenings were there (12:39 UTC): it finds a planted gain, and none where a form only makes everything louder.
+
+## The practice evenings (read 12:54 UTC, `results/practice.txt`)
+
+120 players of each stranger, 60 of each weak kind, 40 copies. B today: open against `second` 5.7%, `small` 15.6%, mean 10.6%; against weak ones 83.0%. Each form with a rising line, which was better than a flat one everywhere:
+
+| Floors: shown move under our file, whole hand | A: as often open against strangers, weak ones | B: weak ones 2 points less, strangers | Line for B, a hand |
+| --- | ---: | ---: | ---: |
+| Today's, only a steeper line | 0 | 0.76 times (0.67 to 0.83) | 0.034 |
+| 0.02, 0.001 (**equal floors alone**) | -0.2 points | 0.69 times (0.59 to 0.79) | 0.010 |
+| 0.002, 0.0001 | +1.5 | 0.52 times (0.38 to 0.66) | 0.075 |
+| 0.002, 0.00001 | +2.5 | **0.40 times** (0.25 to 0.56) | 0.103 |
+| 0.02, 0.0001 | +1.9 | **0.45 times** (0.31 to 0.60) | 0.035 |
+| **0.02, 0.00001** | +2.4 | **0.35 times** (0.22 to 0.51) | **0.0466** |
+
+- **Equal floors alone are a trade,** as the audit said: hardly better than a steeper line.
+- **The floor of the whole hand is what counts.** Without it the weak ones' notes climb much faster than the strangers', so a steeper line keeps the weak ones and drops the strangers.
+- **Bar A (3 points more) is passed by nobody, bar B (half as often) by three.** By the rule the best one goes on: **0.02 and 0.00001, line 2.94 + 0.0466 a hand.** No copy of us was ever called weak by any form.
+- **It is tight on one side by its making:** its line was set to lose exactly 2 points here, and 2 are allowed, so on fresh cards it can fall on either side of that. The rule was fixed before, so the line stays.
+
+(The reader got two additions before the counted evenings: what a steeper line does by itself with today's floors, and the sentence that reads the bar once.)

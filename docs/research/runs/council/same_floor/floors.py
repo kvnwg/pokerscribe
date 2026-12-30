@@ -61,19 +61,27 @@ def main():
     print("today, flat line      ", table(G, "off:1e-3", "flat", 0.0)); print("today, rise 0.02 (B)  ", table(G, "off:1e-3", "rise", 0.02))
     if which == "counted":
         form, kind, line = sys.argv[3], sys.argv[4], float(sys.argv[5]); print(f"{form} {kind} {line}", table(G, form, kind, line))
+        def verdict(c=None):
+            old, new = (lambda names: Look(G, names, "off:1e-3", "rise", c).share(0.02)), (lambda names: Look(G, names, form, kind, c).share(line))
+            return new(STRONG) / max(old(STRONG), 1e-9), 100 * (new(KINDS) - old(KINDS))
+        r = np.random.default_rng(2); many = np.array([verdict(draw(G, r)) for _ in range(1000)]); lo, hi = np.percentile(many, [2.5, 97.5], axis=0); times, points = verdict()
+        one = lambda t, *f: Look(G, (t,), *f[:2]).share(f[2]); worse = [t for t in STRONG if one(t, form, kind, line) > one(t, "off:1e-3", "rise", 0.02)]
+        ok = times <= 0.5 and points >= -2 and not worse and one("copies", form, kind, line) <= one("copies", "off:1e-3", "flat", 0.0)
+        print(f"THE BAR: against strangers {times:.2f} times as often open as B ({lo[0]:.2f} to {hi[0]:.2f}), against weak ones {points:+.2f} points ({lo[1]:+.1f} to {hi[1]:+.1f}): {'PASSED' if ok else 'NOT PASSED'}")
+        print("What follows decides nothing: every form with a line fitted to these evenings.")
     rng = np.random.default_rng(1); draws = [draw(G, rng) for _ in range(300)]; passed = []
     for form in G["folk"][1]:
         print(f"-- {form}; at B's line of 0.02 a hand: {table(G, form, 'rise', 0.02)}")
         for kind in ("flat", "rise"):
-            if (form, kind) == ("off:1e-3", "rise"): continue
             _, a, gain, b, times, left = rule(G, form, kind); got = [rule(G, form, kind, c) for c in draws]
             ga, gb = np.percentile([x[2] for x in got], [2.5, 97.5]), np.percentile([x[4] for x in got], [2.5, 97.5])
             word = lambda x: "2.94 (open less often already)" if x is None else f"{x:.4f}"
             print(f"   {kind}: A, line {word(a)}: weak ones {gain:+.1f} points ({ga[0]:+.1f} to {ga[1]:+.1f}). B, line {word(b)}: strangers {times:.2f} times ({gb[0]:.2f} to {gb[1]:.2f}), weak ones {left:+.1f}")
             two = all(Look(G, (t,), form, kind).share(b or 0.0) <= Look(G, (t,), "off:1e-3", "rise").share(0.02) for t in STRONG)
             safe = lambda x: Look(G, ("copies",), form, kind).share(x or 0.0) <= Look(G, ("copies",), "off:1e-3", "flat").share(0.0)
+            if (form, kind) == ("off:1e-3", "rise"): continue      # today's floors: only what a steeper line does by itself
             if gain >= 3 and safe(a): passed.append((gain, form, kind, a or 0.0, "A"))      # open less often against strangers already at 2.94, and still 3 points more: that passes too
             if times <= 0.5 and left >= -2.05 and two and safe(b): passed.append((1 / max(times, 1e-9), form, kind, b or 0.0, "B"))
-    print("PASSED: " + "; ".join(f"{f} {k} {x:.4f} by {r}" for _, f, k, x, r in sorted(passed, reverse=True)) if passed else "NOTHING PASSES: NO")
+    if which == "practice": print("PASSED: " + "; ".join(f"{f} {k} {x:.4f} by {r}" for _, f, k, x, r in sorted(passed, reverse=True)) if passed else "NOTHING PASSES: NO")
 
 main()
