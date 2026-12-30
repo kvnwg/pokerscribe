@@ -23,4 +23,6 @@ folk = { path = "../folk" }
 gut = { path = "../gut" }
 lbr6 = { path = "../lbr6" }
 rayon = "1"
+# The mend that our best bot's file has (examples/room.rs).
+search = { path = "../search" }
 serde_json = "1"

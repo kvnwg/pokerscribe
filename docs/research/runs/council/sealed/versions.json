@@ -1,0 +1,6 @@
+{
+ "today": "council:/tmp/sealed-one/five.bps?tables=/tmp/sealed-one/k200&read=never-all-in+near-all-in+tiny-first&map=1&patch=/tmp/sealed-one/mend.patch?from=1.6&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.06&credit=7.5",
+ "chosen": "council:/tmp/sealed-one/five.bps?tables=/tmp/sealed-one/k200&read=never-all-in+near-all-in+tiny-first&map=1&patch=/tmp/sealed-one/mend.patch?from=1.6&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02",
+ "plain": "patched:blueprint:/tmp/sealed-one/five.bps?tables=/tmp/sealed-one/k200&read=never-all-in+near-all-in+tiny-first&map=1|/tmp/sealed-one/mend.patch?from=1.6",
+ "other": "council:/tmp/sealed-one/five.bps?tables=/tmp/sealed-one/k200&read=never-all-in+near-all-in+tiny-first&map=1&patch=/tmp/sealed-one/mend.patch?from=1.6&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02"
+}

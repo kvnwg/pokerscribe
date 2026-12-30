@@ -36,7 +36,7 @@ And they can't mend it in one evening. To fold as often as the crowd, G's correc
 
 | Way | What it is | Why | What we know |
 | --- | --- | --- | --- |
-| 1. `start=1` (new, off) | The corrections start where each kind would answer bets as often as **the open folk** do. Twelve numbers, none from the exam's crowds | It mends the error above from the first hand, needs no evening, and isn't teaching to the exam | New this morning. On practice cards (12 sessions at `formula`, hints) nothing clear yet: +8.8 ± 8.9 in the exam's form, without caution -15 ± 26 alone and +38 ± 25 on top of way 2 |
+| 1. `start=1` (new, off) | The corrections start where each kind would answer bets as often as **the open folk** do. Twelve numbers, none from the exam's crowds | It mends the error above from the first hand, needs no evening, and isn't teaching to the exam | New this morning, **well argued and unproven.** Practice cards, 12 sessions each at `formula` and `amateur` (hints): in the exam's form +8.8 ± 8.9 and -1.9 ± 9.0; without caution -15 ± 26 and -42 ± 29 alone, +38 ± 25 and +13 ± 27 on top of way 2 |
 | 2. `pull=1:2:0.03` | Corrections may go twice as far after the flop | The same error, mended by hearing more of the evening | +5.8 ± 1.7 on our own practice makers (`../bold/corrections/README.md`, another session's work); here only beside way 1, since the two may do the same job |
 | 3. `met=` (measuring only) | Kind T gets one more type, learned from what our chair saw on 100 earlier evenings with such people | The crowd's ways are more than half of the big step, and nobody has to be told apart | +21.0 ± 8.1 without caution at the right crowd. Its counted test in the exam's form is still playing (below) |
 

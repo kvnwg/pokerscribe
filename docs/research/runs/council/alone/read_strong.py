@@ -6,7 +6,9 @@ from statistics import mean, stdev
 KINDS = ["folk", "formula", "amateur", "learned", "gut"]
 P, NEW, AVERAGE = "pays=0.06&credit=7.5", "credit=60&copies=2&counts=now", "agree=off&bluffs=agree"
 NAMES = {P: "1 today", P + "&bold=0.19:1:agreed": "2 braver", f"pays=0.06&{NEW}": "3 today's way, new count", f"pays=0.19&{NEW}&{AVERAGE}": "4 braver way, new count",
-         f"pays=0.19&{NEW}&{AVERAGE}&pull=1:1:0.03": "5 the same, corrected", f"pays=0.19&{NEW}&{AVERAGE}&pull=1:1:0.03&sure=0.999": "6 as 5, and 99.9% sure", "plain": "plain"}
+         f"pays=0.19&{NEW}&{AVERAGE}&pull=1:1:0.03": "5 the same, corrected", f"pays=0.19&{NEW}&{AVERAGE}&pull=1:1:0.03&sure=0.999": "6 as 5, and 99.9% sure", f"pays=0.19&{NEW}&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03": "7 safer", "plain": "plain"}
+LENT = f"pays=0.19&{NEW}&lent=1&{AVERAGE}&pull=1:1:0.03"
+NAMES |= {LENT: "lent, rise 0", **{f"{LENT}&rise={x}": f"lent, rise {x}" for x in ("0.02", "0.04", "0.06")}}
 WHAT = ("played", "priced", "priced_1", "priced_2", "priced_3", "open", "booked")
 
 
@@ -73,7 +75,7 @@ def bands(paths):
 
 
 def main(folder, old=None):
-    parts = {part: read(glob.glob(os.path.join(folder, f"{part}-*.csv")), defaultdict(lambda: defaultdict(dict))) for part in ("a1", "a2", "b", "c")}
+    parts = {part: read(glob.glob(os.path.join(folder, f"{part}-*.csv")), defaultdict(lambda: defaultdict(dict))) for part in ("a1", "a2", "a3", "a4", "b", "c", "m1", "m2", "m3")}
     if old and parts["b"]:
         read(glob.glob(os.path.join(old, "main2-*.csv")), parts["b"])
     if parts["a1"] and parts["a2"]:
@@ -96,11 +98,20 @@ def main(folder, old=None):
             if a != "1 today":
                 print(f"priced {a:26} less today's " + line(lambda s: (s[a]["priced"] - s["1 today"]["priced"]) / 3))
         for a in arms:
-            print(f"played {a:26} " + line(lambda s: (s[a]["played"] - s["plain"]["played"]) / 3))
-        if part.startswith("a"):
+            if "lent, rise 0" in arms and a.startswith("lent, rise 0."):
+                print(f"priced {a:26} less rise 0  " + line(lambda s: (s[a]["priced"] - s["lent, rise 0"]["priced"]) / 3))
+        # Added after m2 was read and before m3 was: the mean of the four kinds without gut, who alone carries m2's gain.
+        if part.startswith("m") and "gut" in kinds and len(kinds) == 5:
+            four = lambda f: show(together([[f(s) for s in every[k]] for k in kinds if k != "gut"]))
             for a in arms:
-                thirds = "; ".join(f"hands {w} {show(together(of(lambda s: s[a][k] / n * 100)))}" for k, w, n in (("priced_1", "1 to 30", 30), ("priced_2", "31 to 100", 70), ("priced_3", "101 to 300", 200)))
-                print(f"trend  {a:26} {thirds}")
+                print(f"four   {a:26} without gut {four(lambda s: s[a]['priced'] / 3)}" + "".join(f"; less {less} {four(lambda s: (s[a]['priced'] - s[less]['priced']) / 3)}" for less in ("1 today", "lent, rise 0") if less in arms and a != less and a != "1 today"))
+        for a in arms:
+            print(f"played {a:26} " + line(lambda s: (s[a]["played"] - s["plain"]["played"]) / 3))
+        for a in arms:
+            by_part = lambda less: "; ".join(f"hands {w} {show(together(of(lambda s: (s[a][k] - (s[less][k] if less else 0)) / n * 100)))}" for k, w, n in (("priced_1", "1 to 30", 30), ("priced_2", "31 to 100", 70), ("priced_3", "101 to 300", 200)))
+            print(f"trend  {a:26} {by_part(None)}")
+            if "lent, rise 0" in arms and a.startswith("lent, rise 0."):
+                print(f"trend  {a:26} less rise 0: {by_part('lent, rise 0')}")
         for a in arms:
             f = lambda key: mean(mean(x) for x in of(lambda s: s[a][key] / 3))
             print(f"open   {a:26} in {f('open'):4.1f}% of the hands, booked {f('booked'):5.1f} bb/100")

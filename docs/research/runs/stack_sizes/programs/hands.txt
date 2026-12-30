@@ -1,0 +1,78 @@
+# A shove that isn't 100 blinds: the button shoves, we sit in the big blind
+25 | f f f a f | AsTd |
+50 | f f f a f | AsTd |
+75 | f f f a f | AsTd |
+100 | f f f a f | AsTd |
+150 | f f f a f | AsTd |
+200 | f f f a f | AsTd |
+25 | f f f a f | 8s8d |
+50 | f f f a f | 8s8d |
+100 | f f f a f | 8s8d |
+200 | f f f a f | 8s8d |
+# We raised to 2.5, the big blind shoves
+25 | f f f r2.5 f a | AsJd |
+50 | f f f r2.5 f a | AsJd |
+100 | f f f r2.5 f a | AsJd |
+50 | f f f r2.5 f a | 9s9d |
+100 | f f f r2.5 f a | 9s9d |
+# One player with 20 blinds shoves, everybody else has 100
+100 100 100 20 100 100 | a f f f f | AsTd |
+100 100 100 20 100 100 | a f f f f | 8s8d |
+# Deep: raise, re-raise, re-re-raise, and then a raise that is all in at 100 blinds and not here
+100 | f f f r2.5 f r11 r25 a | QsQd |
+150 | f f f r2.5 f r11 r25 r100 | QsQd |
+200 | f f f r2.5 f r11 r25 r60 | QsQd |
+200 | f f f r2.5 f r11 r25 r100 | QsQd |
+200 | f f f r2.5 f r11 r25 r120 | QsQd |
+200 | f f f r2.5 f r11 r25 a | QsQd |
+300 | f f f r2.5 f r11 r25 r70 | QsQd |
+# Deep: we have re-raised and hold aces. What do we put in?
+100 | f f f r2.5 f r11 r25 | AsAd |
+200 | f f f r2.5 f r11 r25 | AsAd |
+300 | f f f r2.5 f r11 r25 | AsAd |
+# Deep: a called shove of 100 isn't the end of the hand
+200 | f f f r2.5 f r11 r25 r100 c | AsAd | 2c7dTh
+200 | f f f r2.5 f r11 r25 r100 c x x | AsAd | 2c7dTh3s
+# A re-raised pot after the flop: less, as much, or more behind than the file thinks
+25 | f f f r2.5 f r11 c x | AsQd | Qc7d2h
+50 | f f f r2.5 f r11 c x | AsQd | Qc7d2h
+100 | f f f r2.5 f r11 c x | AsQd | Qc7d2h
+200 | f f f r2.5 f r11 c x | AsQd | Qc7d2h
+300 | f f f r2.5 f r11 c x | AsQd | Qc7d2h
+# The same pot, and the other one shoves the flop
+25 | f f f r2.5 f r11 c a | JsTd | Tc7d2h
+50 | f f f r2.5 f r11 c a | JsTd | Tc7d2h
+100 | f f f r2.5 f r11 c a | JsTd | Tc7d2h
+200 | f f f r2.5 f r11 c a | JsTd | Tc7d2h
+# Short after the flop in a raised pot: 25 have little behind on the turn
+25 | f f f r2.5 f c x r2.5 c x | AsQd | Qc7d2h5s
+100 | f f f r2.5 f c x r2.5 c x | AsQd | Qc7d2h5s
+200 | f f f r2.5 f c x r2.5 c x | AsQd | Qc7d2h5s
+# Three players, a short one all in, the hand goes on beside it
+100 20 100 100 100 100 | f f f r2.5 a c | AsKd |
+100 20 100 100 100 100 | f f f r2.5 a c c x | AsKd | Kc7d2h
+100 20 100 100 100 100 | f f f r2.5 r10 c c a c | AsKd | Kc7d2h
+# Deep: the file goes all in where that is about the pot at 100 blinds. Here it puts in everything
+100 | f f f r2.5 f r11 r25 c x | KsKd | Qc7d2h
+200 | f f f r2.5 f r11 r25 c x | KsKd | Qc7d2h
+100 | f f f r2.5 f r11 r25 c x r25 c x | KsKd | Qc7d2h5s
+200 | f f f r2.5 f r11 r25 c x r25 c x | KsKd | Qc7d2h5s
+300 | f f f r2.5 f r11 r25 c x r25 c x | KsKd | Qc7d2h5s
+# Short: we want to re-raise or shove with little
+20 | f f f r2.5 f | AsKd |
+20 | f f f r2.5 f | 5s5d |
+20 | f f f | As5d |
+100 | f f f | As5d |
+50 | f f f r2.5 f | AsKd |
+100 | f f f r2.5 f | AsKd |
+# Deep, after a called raise to 60 that the file takes for an all-in: the other one bets on the flop
+200 | f f f r2.5 f r11 r25 r60 c r50 | JsJd | AcKd7h
+200 | f f f r2.5 f r11 r25 r60 c a | JsJd | AcKd7h
+200 | f f f r2.5 f r11 r25 r60 c a | AsAd | 2c7dTh
+200 | f f f r2.5 f r11 r25 r60 c x | AsAd | 2c7dTh
+200 | f f f r2.5 f r11 r25 r60 c x x x | AsAd | 2c7dTh3s
+# The same at 100 blinds: a re-raise to 60 isn't all in there either
+100 | f f f r2.5 f r11 r25 r60 c a | JsJd | AcKd7h
+100 | f f f r2.5 f r11 r25 r60 c a | 5s4s | AcKd7h
+100 | f f f r2.5 f r11 r25 r60 c x | AsAd | 2c7dTh
+100 | f f f r2.5 f r11 r25 r50 c r10 | JsJd | AcKd7h

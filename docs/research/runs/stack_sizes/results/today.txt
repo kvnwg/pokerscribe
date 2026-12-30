@@ -1,0 +1,270 @@
+# A shove that isn't 100 blinds: the button shoves, we sit in the big blind
+25 | f f f a f | AsTd |
+    pot 26.5, to call 24, behind 24; read as: seat 0 to 100
+    plays fold 100%
+    thinking fold 100%
+50 | f f f a f | AsTd |
+    pot 51.5, to call 49, behind 49; read as: seat 0 to 100
+    plays fold 100%
+    thinking fold 100%
+75 | f f f a f | AsTd |
+    pot 76.5, to call 74, behind 74; read as: seat 0 to 100
+    plays fold 100%
+    thinking fold 100%
+100 | f f f a f | AsTd |
+    pot 101.5, to call 99, behind 99; read as: seat 0 to 100
+    plays fold 100%
+    thinking fold 100%
+150 | f f f a f | AsTd |
+    pot 151.5, to call 149, behind 149; read as: seat 0 to 100
+    plays fold 100%
+    thinking fold 100%
+200 | f f f a f | AsTd |
+    pot 201.5, to call 199, behind 199; read as: seat 0 to 100
+    plays fold 100%
+    thinking fold 100%
+25 | f f f a f | 8s8d |
+    pot 26.5, to call 24, behind 24; read as: seat 0 to 100
+    plays fold 100%
+    thinking fold 100%
+50 | f f f a f | 8s8d |
+    pot 51.5, to call 49, behind 49; read as: seat 0 to 100
+    plays fold 100%
+    thinking fold 100%
+100 | f f f a f | 8s8d |
+    pot 101.5, to call 99, behind 99; read as: seat 0 to 100
+    plays fold 100%
+    thinking fold 100%
+200 | f f f a f | 8s8d |
+    pot 201.5, to call 199, behind 199; read as: seat 0 to 100
+    plays fold 100%
+    thinking fold 100%
+# We raised to 2.5, the big blind shoves
+25 | f f f r2.5 f a | AsJd |
+    pot 28, to call 22.5, behind 22.5; read as: seat 0 to 2.5, seat 2 to 100
+    plays fold 100%
+    thinking fold 100%
+50 | f f f r2.5 f a | AsJd |
+    pot 53, to call 47.5, behind 47.5; read as: seat 0 to 2.5, seat 2 to 100
+    plays fold 100%
+    thinking fold 100%
+100 | f f f r2.5 f a | AsJd |
+    pot 103, to call 97.5, behind 97.5; read as: seat 0 to 2.5, seat 2 to 100
+    plays fold 100%
+    thinking fold 100%
+50 | f f f r2.5 f a | 9s9d |
+    pot 53, to call 47.5, behind 47.5; read as: seat 0 to 2.5, seat 2 to 100
+    plays call 100%
+    thinking call 100%
+100 | f f f r2.5 f a | 9s9d |
+    pot 103, to call 97.5, behind 97.5; read as: seat 0 to 2.5, seat 2 to 100
+    plays call 100%
+    thinking call 100%
+# One player with 20 blinds shoves, everybody else has 100
+100 100 100 20 100 100 | a f f f f | AsTd |
+    pot 21.5, to call 19, behind 99; read as: seat 3 to 100
+    plays fold 100%
+    thinking fold 100%
+100 100 100 20 100 100 | a f f f f | 8s8d |
+    pot 21.5, to call 19, behind 99; read as: seat 3 to 100
+    plays fold 100%
+    thinking fold 100%
+# Deep: raise, re-raise, re-re-raise, and then a raise that is all in at 100 blinds and not here
+100 | f f f r2.5 f r11 r25 a | QsQd |
+    pot 125.5, to call 75, behind 75; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100
+    plays call 100%
+    thinking call 100%
+150 | f f f r2.5 f r11 r25 r100 | QsQd |
+    pot 125.5, to call 75, behind 125; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100
+    plays call 100%
+    thinking call 100%
+200 | f f f r2.5 f r11 r25 r60 | QsQd |
+    pot 85.5, to call 35, behind 175; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100
+    plays call 100%
+    thinking call 100%
+200 | f f f r2.5 f r11 r25 r100 | QsQd |
+    pot 125.5, to call 75, behind 175; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100
+    plays call 100%
+    thinking call 100%
+200 | f f f r2.5 f r11 r25 r120 | QsQd |
+    pot 145.5, to call 95, behind 175; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100
+    plays call 100%
+    thinking call 100%
+200 | f f f r2.5 f r11 r25 a | QsQd |
+    pot 225.5, to call 175, behind 175; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100
+    plays call 100%
+    thinking call 100%
+300 | f f f r2.5 f r11 r25 r70 | QsQd |
+    pot 95.5, to call 45, behind 275; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100
+    plays call 100%
+    thinking call 100%
+# Deep: we have re-raised and hold aces. What do we put in?
+100 | f f f r2.5 f r11 r25 | AsAd |
+    pot 36.5, to call 14, behind 89; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88
+    plays call 99%, to 100 1%
+    thinking call 99%, to 100 1%
+200 | f f f r2.5 f r11 r25 | AsAd |
+    pot 36.5, to call 14, behind 189; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88
+    plays call 99%, to 200 1%
+    thinking call 99%, to 200 1%
+300 | f f f r2.5 f r11 r25 | AsAd |
+    pot 36.5, to call 14, behind 289; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88
+    plays call 99%, to 300 1%
+    thinking call 99%, to 300 1%
+# Deep: a called shove of 100 isn't the end of the hand
+200 | f f f r2.5 f r11 r25 r100 c | AsAd | 2c7dTh
+    pot 200.5, to call 0, behind 100; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100, seat 0 call; THE FILE CAN'T FOLLOW
+    plays check 100%
+    thinking check 100%
+200 | f f f r2.5 f r11 r25 r100 c x x | AsAd | 2c7dTh3s
+    pot 200.5, to call 0, behind 100; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100, seat 0 call; THE FILE CAN'T FOLLOW
+    plays check 100%
+    thinking check 100%
+# A re-raised pot after the flop: less, as much, or more behind than the file thinks
+25 | f f f r2.5 f r11 c x | AsQd | Qc7d2h
+    pot 22.5, to call 0, behind 14; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 call, seat 2 check
+    plays to 14 53%, to 7.43 44%, check 3%
+    thinking check 95%, to 7.43 4%, to 14 2%
+50 | f f f r2.5 f r11 c x | AsQd | Qc7d2h
+    pot 22.5, to call 0, behind 39; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 call, seat 2 check
+    plays to 16.88 49%, to 7.43 44%, to 33.75 4%, check 3%
+    thinking check 98%, to 7.43 1%
+100 | f f f r2.5 f r11 c x | AsQd | Qc7d2h
+    pot 22.5, to call 0, behind 89; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 call, seat 2 check
+    plays to 16.88 49%, to 7.43 44%, to 33.75 4%, check 3%
+    thinking check 72%, to 7.43 19%, to 16.88 8%, to 33.75 1%
+200 | f f f r2.5 f r11 c x | AsQd | Qc7d2h
+    pot 22.5, to call 0, behind 189; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 call, seat 2 check
+    plays to 16.88 49%, to 7.43 44%, to 33.75 4%, check 3%
+    thinking to 33.75 40%, to 16.88 24%, check 22%, to 7.43 14%
+300 | f f f r2.5 f r11 c x | AsQd | Qc7d2h
+    pot 22.5, to call 0, behind 289; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 call, seat 2 check
+    plays to 16.88 49%, to 7.43 44%, to 33.75 4%, check 3%
+    thinking to 33.75 50%, to 7.43 30%, to 16.88 14%, check 7%
+# The same pot, and the other one shoves the flop
+25 | f f f r2.5 f r11 c a | JsTd | Tc7d2h
+    pot 36.5, to call 14, behind 14; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 call, seat 2 to 92.5
+    plays call 100%
+    thinking call 100%
+50 | f f f r2.5 f r11 c a | JsTd | Tc7d2h
+    pot 61.5, to call 39, behind 39; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 call, seat 2 to 92.5
+    plays call 100%
+    thinking call 100%
+100 | f f f r2.5 f r11 c a | JsTd | Tc7d2h
+    pot 111.5, to call 89, behind 89; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 call, seat 2 to 92.5
+    plays call 100%
+    thinking call 100%
+200 | f f f r2.5 f r11 c a | JsTd | Tc7d2h
+    pot 211.5, to call 189, behind 189; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 call, seat 2 to 92.5
+    plays call 100%
+    thinking call 100%
+# Short after the flop in a raised pot: 25 have little behind on the turn
+25 | f f f r2.5 f c x r2.5 c x | AsQd | Qc7d2h5s
+    pot 10.5, to call 0, behind 20; read as: seat 0 to 2.5, seat 2 call, seat 2 check, seat 0 to 1.82, seat 2 call, seat 2 check
+    plays to 10.5 74%, to 15.75 22%, to 5.25 4%
+    thinking to 5.25 67%, to 10.5 33%
+100 | f f f r2.5 f c x r2.5 c x | AsQd | Qc7d2h5s
+    pot 10.5, to call 0, behind 95; read as: seat 0 to 2.5, seat 2 call, seat 2 check, seat 0 to 1.82, seat 2 call, seat 2 check
+    plays to 10.5 74%, to 15.75 22%, to 5.25 4%
+    thinking to 10.5 40%, to 15.75 35%, to 5.25 25%
+200 | f f f r2.5 f c x r2.5 c x | AsQd | Qc7d2h5s
+    pot 10.5, to call 0, behind 195; read as: seat 0 to 2.5, seat 2 call, seat 2 check, seat 0 to 1.82, seat 2 call, seat 2 check
+    plays to 10.5 74%, to 15.75 22%, to 5.25 4%
+    thinking to 15.75 59%, to 5.25 23%, to 10.5 18%
+# Three players, a short one all in, the hand goes on beside it
+100 20 100 100 100 100 | f f f r2.5 a c | AsKd |
+    pot 42.5, to call 17.5, behind 97.5; read as: seat 0 to 2.5, seat 1 to 100, seat 2 call
+    plays call 100%
+    thinking call 100%
+100 20 100 100 100 100 | f f f r2.5 a c c x | AsKd | Kc7d2h
+    pot 60, to call 0, behind 80; read as: seat 0 to 2.5, seat 1 to 100, seat 2 call, seat 0 call; THE FILE CAN'T FOLLOW
+    plays check 100%
+    thinking check 100%
+100 20 100 100 100 100 | f f f r2.5 r10 c c a c | AsKd | Kc7d2h
+    pot 50, to call 10, behind 90; read as: seat 0 to 2.5, seat 1 to 7.5, seat 2 call, seat 0 call, seat 1 to 92.5, seat 2 call
+    plays call 100%
+    thinking call 100%
+# Deep: the file goes all in where that is about the pot at 100 blinds. Here it puts in everything
+100 | f f f r2.5 f r11 r25 c x | KsKd | Qc7d2h
+    pot 50.5, to call 0, behind 75; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 call, seat 2 check
+    plays to 16.67 89%, check 8%, to 37.88 3%
+    thinking to 16.67 75%, check 25%, to 37.88 1%
+200 | f f f r2.5 f r11 r25 c x | KsKd | Qc7d2h
+    pot 50.5, to call 0, behind 175; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 call, seat 2 check
+    plays to 16.67 89%, check 8%, to 37.88 3%
+    thinking to 16.67 65%, to 37.88 33%, check 1%
+100 | f f f r2.5 f r11 r25 c x r25 c x | KsKd | Qc7d2h5s
+    pot 100.5, to call 0, behind 50; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 call, seat 2 check, seat 0 to 25.7, seat 2 call, seat 2 check
+    plays check 58%, to 50 42%
+    thinking check 100%
+200 | f f f r2.5 f r11 r25 c x r25 c x | KsKd | Qc7d2h5s
+    pot 100.5, to call 0, behind 150; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 call, seat 2 check, seat 0 to 25.7, seat 2 call, seat 2 check
+    plays check 58%, to 50.25 33%, to 150 9%
+    thinking to 50.25 76%, check 23%, to 150 1%
+300 | f f f r2.5 f r11 r25 c x r25 c x | KsKd | Qc7d2h5s
+    pot 100.5, to call 0, behind 250; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 call, seat 2 check, seat 0 to 25.7, seat 2 call, seat 2 check
+    plays check 58%, to 50.25 33%, to 250 9%
+    thinking to 50.25 56%, check 44%
+# Short: we want to re-raise or shove with little
+20 | f f f r2.5 f | AsKd |
+    pot 4, to call 1.5, behind 19; read as: seat 0 to 2.5
+    plays to 7.5 100%
+    thinking to 7.5 100%
+20 | f f f r2.5 f | 5s5d |
+    pot 4, to call 1.5, behind 19; read as: seat 0 to 2.5
+    plays call 100%
+    thinking call 100%
+20 | f f f | As5d |
+    pot 1.5, to call 1, behind 20; read as: 
+    plays to 2.5 93%, call 7%
+    thinking to 2.5 93%, call 7%
+100 | f f f | As5d |
+    pot 1.5, to call 1, behind 100; read as: 
+    plays to 2.5 93%, call 7%
+    thinking to 2.5 93%, call 7%
+50 | f f f r2.5 f | AsKd |
+    pot 4, to call 1.5, behind 49; read as: seat 0 to 2.5
+    plays to 7.5 100%
+    thinking to 7.5 100%
+100 | f f f r2.5 f | AsKd |
+    pot 4, to call 1.5, behind 99; read as: seat 0 to 2.5
+    plays to 7.5 100%
+    thinking to 7.5 100%
+# Deep, after a called raise to 60 that the file takes for an all-in: the other one bets on the flop
+200 | f f f r2.5 f r11 r25 r60 c r50 | JsJd | AcKd7h
+    pot 170.5, to call 50, behind 140; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100, seat 0 call; THE FILE CAN'T FOLLOW
+    plays call 100%
+    thinking call 100%
+200 | f f f r2.5 f r11 r25 r60 c a | JsJd | AcKd7h
+    pot 260.5, to call 140, behind 140; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100, seat 0 call; THE FILE CAN'T FOLLOW
+    plays call 100%
+    thinking call 100%
+200 | f f f r2.5 f r11 r25 r60 c a | AsAd | 2c7dTh
+    pot 260.5, to call 140, behind 140; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100, seat 0 call; THE FILE CAN'T FOLLOW
+    plays call 100%
+    thinking call 100%
+200 | f f f r2.5 f r11 r25 r60 c x | AsAd | 2c7dTh
+    pot 120.5, to call 0, behind 140; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100, seat 0 call; THE FILE CAN'T FOLLOW
+    plays check 100%
+    thinking check 100%
+200 | f f f r2.5 f r11 r25 r60 c x x x | AsAd | 2c7dTh3s
+    pot 120.5, to call 0, behind 140; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100, seat 0 call; THE FILE CAN'T FOLLOW
+    plays check 100%
+    thinking check 100%
+# The same at 100 blinds: a re-raise to 60 isn't all in there either
+100 | f f f r2.5 f r11 r25 r60 c a | JsJd | AcKd7h
+    pot 160.5, to call 40, behind 40; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100, seat 0 call; THE FILE CAN'T FOLLOW
+    plays call 100%
+    thinking call 100%
+100 | f f f r2.5 f r11 r25 r60 c a | 5s4s | AcKd7h
+    pot 160.5, to call 40, behind 40; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100, seat 0 call; THE FILE CAN'T FOLLOW
+    plays call 100%
+    thinking call 100%
+100 | f f f r2.5 f r11 r25 r60 c x | AsAd | 2c7dTh
+    pot 120.5, to call 0, behind 40; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100, seat 0 call; THE FILE CAN'T FOLLOW
+    plays check 100%
+    thinking check 100%
+100 | f f f r2.5 f r11 r25 r50 c r10 | JsJd | AcKd7h
+    pot 110.5, to call 10, behind 50; read as: seat 0 to 2.5, seat 2 to 7.5, seat 0 to 16.88, seat 2 to 100, seat 0 call; THE FILE CAN'T FOLLOW
+    plays call 100%
+    thinking call 100%
