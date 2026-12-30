@@ -15,6 +15,8 @@ blueprint = { path = "../blueprint" }
 # A bot that remembers its players (exam::forks).
 council = { path = "../council" }
 eval = { path = "../eval" }
+# The house's cut of a pot (exam play --rake).
+format = { path = "../format" }
 lbr = { path = "../lbr" }
 # The attackers (exam::forks).
 lbr6 = { path = "../lbr6" }

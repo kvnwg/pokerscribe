@@ -24,6 +24,7 @@ use crate::hand::{play_hand_known, Decisions, PlayedHand};
 use crate::luck::{AllInEquity, HandRecord, Scorer};
 use crate::mix;
 use crate::player::{Agent, Player};
+use crate::ranker::EvalRanker;
 use crate::runner::{Stacks, DEFAULT_MAX_RUNOUTS};
 
 /// What [`play_sessions`] plays.
@@ -41,6 +42,9 @@ pub struct SessionConfig {
     pub stacks: Stacks,
     pub small_blind: Chips,
     pub big_blind: Chips,
+    /// What the house takes from a pot: the players see it ([`crate::View::rake`]) and the results are net of it. Off unless asked
+    /// for: [`Rake::NONE`] (`docs/research/runs/house_cut/README.md`).
+    pub rake: Rake,
     /// 0: every core.
     pub threads: usize,
 }
@@ -57,6 +61,7 @@ impl SessionConfig {
             stacks: Stacks::Equal,
             small_blind: 50,
             big_blind: 100,
+            rake: Rake::NONE,
             threads: 0,
         }
     }
@@ -68,6 +73,8 @@ pub struct SessionRow {
     pub session: u64,
     /// Each arm's result over the session in bb/100, all-in equity in place of the run-outs.
     pub bb_per_100: Vec<f64>,
+    /// What the house took from each arm over the session, in bb/100: with it back, the same hands at a table without a rake.
+    pub house: Vec<f64>,
     /// Illegal actions at the table while each arm played, its own and the others'.
     pub illegal: Vec<u64>,
 }
@@ -122,6 +129,7 @@ fn session(
     let mut row = SessionRow {
         session: s,
         bb_per_100: Vec::new(),
+        house: Vec::new(),
         illegal: Vec::new(),
     };
     let mut decisions = Decisions::new();
@@ -130,7 +138,7 @@ fn session(
             std::iter::once(agent).chain(&others).map(Agent::player).collect();
         players.iter_mut().for_each(|p| p.begin_session(s));
         let mut ids: Vec<u32> = (0..n as u32).collect();
-        let (mut chips, mut illegal) = (0.0, 0);
+        let (mut chips, mut house, mut illegal) = (0.0, 0.0, 0);
         for h in 0..config.hands as u64 {
             let deal_seed = mix(session_seed, h);
             let mut seeds = [0; MAX_PLAYERS];
@@ -141,24 +149,33 @@ fn session(
             let deal = Deal::from_seed(deal_seed, n, 0);
             let own = if config.stacks.is_equal() { None } else { Some(table(deal_seed)?) };
             let game = own.as_ref().unwrap_or(&equal);
-            let hand = play_hand_known(game, &Rake::NONE, deal, &mut players, &seeds[..n], &ids, &mut decisions)
+            let hand = play_hand_known(game, &config.rake, deal, &mut players, &seeds[..n], &ids, &mut decisions)
                 .expect("a seeded deal is valid");
-            let mut scores = [0.0; MAX_PLAYERS];
-            for (x, &p) in scores.iter_mut().zip(&hand.payouts) {
-                *x = p as f64;
-            }
-            let record = HandRecord {
-                deal: h,
-                replay: 0,
-                seed: mix(deal_seed, 99),
-                agents: &[0; MAX_PLAYERS][..n],
-                state: &hand.state,
-                payouts: &hand.payouts[..n],
-                decisions: &decisions,
-                rake: Rake::NONE,
+            let seat = ids.iter().position(|&id| id == 0).expect("the arm sits somewhere");
+            // What the arm won at a table with this rake, all-in equity in place of the run-out.
+            let won_at = |rake: Rake, payouts: &[i64]| {
+                let mut scores = [0.0; MAX_PLAYERS];
+                for (x, &p) in scores.iter_mut().zip(payouts) {
+                    *x = p as f64;
+                }
+                let record = HandRecord {
+                    deal: h,
+                    replay: 0,
+                    seed: mix(deal_seed, 99),
+                    agents: &[0; MAX_PLAYERS][..n],
+                    state: &hand.state,
+                    payouts,
+                    decisions: &decisions,
+                    rake,
+                };
+                scorer.score(&record, &mut scores[..n]);
+                scores[seat]
             };
-            scorer.score(&record, &mut scores[..n]);
-            let won = scores[ids.iter().position(|&id| id == 0).expect("the arm sits somewhere")];
+            let won = won_at(config.rake, &hand.payouts[..n]);
+            if hand.rake > 0 {
+                let plain = hand.state.payouts(&EvalRanker).expect("the hand is over");
+                house += won_at(Rake::NONE, &plain[..n]) - won;
+            }
             chips += won;
             illegal += hand.illegal.iter().map(|&x| x as u64).sum::<u64>();
             seen(SessionSeen {
@@ -173,8 +190,9 @@ fn session(
             players.rotate_right(1);
             ids.rotate_right(1);
         }
-        row.bb_per_100
-            .push(100.0 * chips / config.big_blind as f64 / config.hands as f64);
+        let per_100 = |x: f64| 100.0 * x / config.big_blind as f64 / config.hands as f64;
+        row.bb_per_100.push(per_100(chips));
+        row.house.push(per_100(house));
         row.illegal.push(illegal);
     }
     Ok(row)

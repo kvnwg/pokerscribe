@@ -5,7 +5,7 @@ use std::collections::HashMap;
 use std::sync::Mutex;
 
 use arena::{bots, play_sessions, simbots, Agent, Player, SessionConfig, Stacks, View};
-use nlhe::Action;
+use nlhe::{Action, Rake};
 
 /// Counts each player's voluntary calls and raises; plays by the count of the seat it faces.
 #[derive(Clone, Default)]
@@ -131,4 +131,34 @@ fn everybody_can_sit_down_with_another_stack() {
     assert!(sat.values().all(|arms| arms.len() == 2 && arms[0] == arms[1] && arms[0].iter().all(|s| list.contains(s))));
     let all: Vec<u32> = sat.values().flat_map(|arms| arms[0].clone()).collect();
     assert!(list.iter().all(|s| (all.iter().filter(|x| *x == s).count() as f64 / all.len() as f64 - 1.0 / 3.0).abs() < 0.07));
+}
+
+/// Who doesn't look at the rake plays the same hands with it: what they won and what the house took add up to the table without
+/// one, the house takes no more than its rule says, and nothing before the flop.
+#[test]
+fn the_house_takes_its_cut_of_a_session() {
+    let arms = [bots::builtin("call").unwrap(), Agent::of("notes", Notes::default())];
+    let k1 = Rake::new(500, Some(300), true);
+    let usual = play_sessions(&config(6), &arms, &table, &|_| {}).unwrap();
+    assert!(usual.iter().all(|r| r.house == [0.0, 0.0]));
+    let taken: Mutex<HashMap<(u64, usize), f64>> = Mutex::default();
+    let raked = play_sessions(&SessionConfig { rake: k1, ..config(6) }, &arms, &table, &|x| {
+        let (state, pot) = (&x.hand.state, x.hand.state.committed().iter().sum::<u32>());
+        assert_eq!(x.hand.rake, if state.board().is_empty() { 0 } else { (pot / 20).min(300) });
+        // Without a run-out the arm pays exactly what the table's rule takes from its seat.
+        *taken.lock().unwrap().entry((x.session, x.arm)).or_default() += x.hand.rake_paid[x.ids.iter().position(|&id| id == 0).unwrap()] as f64;
+    })
+    .unwrap();
+    let taken = taken.into_inner().unwrap();
+    for (u, r) in usual.iter().zip(&raked) {
+        assert_eq!(u.illegal, r.illegal);
+        for a in 0..arms.len() {
+            assert!((u.bb_per_100[a] - r.bb_per_100[a] - r.house[a]).abs() < 1e-9);
+            assert!(r.house[a] > 0.0);
+        }
+    }
+    // The run-outs' luck averages out: the house's take from the arms' seats is about what the cards that fell say.
+    let by_equity: f64 = raked.iter().flat_map(|r| r.house.clone()).sum();
+    let by_cards: f64 = taken.values().sum::<f64>() / 60.0;
+    assert!((by_equity / by_cards - 1.0).abs() < 0.1, "{by_equity} {by_cards}");
 }

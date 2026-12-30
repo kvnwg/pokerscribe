@@ -325,6 +325,7 @@ dependencies = [
  "council",
  "eval",
  "folk",
+ "format",
  "gut",
  "lbr",
  "lbr6",

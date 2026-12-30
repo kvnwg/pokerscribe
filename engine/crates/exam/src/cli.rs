@@ -22,6 +22,9 @@ const USAGE: &str = "usage:
             drawn for every hand (docs/research/runs/stack_sizes). No exam does that
             --chairs 5: five players sit there, the arm and the first four of the others, and the other chair is
             empty (docs/research/runs/empty_chair). No exam does that, and lone: doesn't
+            --rake 5,3,nfnd: the house takes 5% of a pot, at most 3 big blinds, nothing without a flop. Results are
+            then net of it, and the line also has what it took and the results without it (docs/research/runs/house_cut).
+            No exam does that
   exam learn --hands LINES[,LINES...] --out FILE [--types 12] [--rounds 12]
   exam score --hands LINES[,LINES...] --people FILE[,FILE...]
   exam people --hands LINES[,LINES...] [--least 100]
@@ -104,7 +107,9 @@ fn play(args: &Args) -> Result<(), String> {
     let outside = strong.or(lone).and_then(|s| s.strip_prefix("outside:"));
     let outside = outside.map(|at| outside::seat(at, lone.is_none() && !twice)).transpose()?;
     names.extend(strong.or(lone).filter(|_| outside.is_none()));
-    let mut arms = open_arms(&names)?;
+    let house = args.get("--rake").map(format::Rake::parse).transpose()?.unwrap_or(format::Rake::NONE);
+    let rake = house.at(SessionConfig::new(seed, 0).big_blind)?;
+    let mut arms = open_arms(&names, &rake)?;
     let named = strong.or(lone).map(|_| match &outside {
         Some(bot) => (bot.make)(table),
         None => arms.agents.pop().expect("it was opened last"),
@@ -118,6 +123,7 @@ fn play(args: &Args) -> Result<(), String> {
         stacks: crate::tables::stacks(args.get("--stacks"))?,
         hands: args.number("--hands", 300)? as u32,
         threads: args.number("--threads", 0)? as usize,
+        rake,
         ..SessionConfig::new(seed, args.number("--sessions", 1)?)
     };
     let opened = started.elapsed().as_secs_f64();
@@ -136,6 +142,10 @@ fn play(args: &Args) -> Result<(), String> {
     line["first"] = config.first.into();
     if let Some(stacks) = args.get("--stacks") {
         line["stacks"] = stacks.into();
+    }
+    if let Some(rake) = args.get("--rake") {
+        line["rake"] = rake.into();
+        line["cut"] = crate::play::cut(&rows, arms.len());
     }
     if chairs != OTHERS + 1 {
         line["chairs"] = chairs.into();

@@ -72,7 +72,12 @@ fn sums(values: impl Iterator<Item = f64>) -> Value {
 
 /// Opens agents by name: each name once, all at the same time (a file takes seconds to open).
 pub fn open(names: &[&str]) -> Result<Vec<Agent>, String> {
-    let one = |name: &str| search::agents::agent(name, 0, &nlhe::Rake::NONE);
+    open_at(names, &nlhe::Rake::NONE)
+}
+
+/// [`open`] for a table where the house takes `rake`: a file that practised with a rake sits only where it is the same.
+pub fn open_at(names: &[&str], rake: &nlhe::Rake) -> Result<Vec<Agent>, String> {
+    let one = |name: &str| search::agents::agent(name, 0, rake);
     let once: BTreeSet<&str> = names.iter().copied().collect();
     let opened: BTreeMap<&str, Result<Agent, String>> = std::thread::scope(|scope| {
         let going: Vec<_> = once.iter().map(|&n| (n, scope.spawn(move || one(n)))).collect();
@@ -88,11 +93,11 @@ pub struct Arms {
     pub guests: Vec<(usize, OtherSeat)>,
 }
 
-/// [`open`], where a name may also be `outside:127.0.0.1:PORT[-LAST_PORT]`: a bot of somebody else
+/// [`open_at`], where a name may also be `outside:127.0.0.1:PORT[-LAST_PORT]`: a bot of somebody else
 /// (`crates/outside`) sits where a version would.
-pub fn open_arms(names: &[&str]) -> Result<Arms, String> {
+pub fn open_arms(names: &[&str], rake: &nlhe::Rake) -> Result<Arms, String> {
     let ours: Vec<&str> = names.iter().copied().filter(|n| !n.starts_with("outside:")).collect();
-    let mut ours = open(&ours)?.into_iter();
+    let mut ours = open_at(&ours, rake)?.into_iter();
     let mut arms = Arms { agents: Vec::new(), guests: Vec::new() };
     for (i, name) in names.iter().enumerate() {
         arms.agents.push(match name.strip_prefix("outside:") {
@@ -174,6 +179,7 @@ pub fn lone(config: &SessionConfig, stream: u64, one: &Agent, arms: &[Agent]) ->
         }
         for (row, new) in rows.iter_mut().zip(of_this) {
             row.bb_per_100.extend(new.bb_per_100);
+            row.house.extend(new.house);
             row.illegal.extend(new.illegal);
         }
     }
@@ -187,15 +193,32 @@ pub fn kept(rows: &[SessionRow], arms: usize, keep: usize) -> Value {
     (0..arms).map(|a| rows.iter().take(keep).map(|r| round(r.bb_per_100[a])).collect::<Vec<_>>()).collect()
 }
 
+/// Every arm by one figure of a session (its row and the arm), and every two arms' difference (a minus b, by the same sessions).
+fn figures(rows: &[SessionRow], arms: usize, of: &dyn Fn(&SessionRow, usize) -> f64) -> (Value, Value) {
+    let each = (0..arms).map(|a| sums(rows.iter().map(|r| of(r, a))));
+    let pairs = (0..arms).flat_map(|a| (a + 1..arms).map(move |b| (a, b)));
+    let minus = pairs.map(|(a, b)| json!({"a": a, "b": b, "sums": sums(rows.iter().map(|r| of(r, a) - of(r, b)))}));
+    (each.collect(), minus.collect())
+}
+
+/// At a table with a rake: what the house took from each arm (`house`), and what each would have won had it taken nothing
+/// (`before`). A bot that doesn't look at the rake plays the same hands without it, so `before` is then the unraked table.
+pub fn cut(rows: &[SessionRow], arms: usize) -> Value {
+    let block = |of: &dyn Fn(&SessionRow, usize) -> f64| {
+        let (arms, minus) = figures(rows, arms, of);
+        json!({"arms": arms, "minus": minus})
+    };
+    json!({"house": block(&|r, a| r.house[a]), "before": block(&|r, a| r.bb_per_100[a] + r.house[a])})
+}
+
 /// The line the job keeps.
 pub fn report(rows: &[SessionRow], arms: usize, started: Instant) -> Value {
-    let of = |a: usize| rows.iter().map(move |r| r.bb_per_100[a]);
-    let pairs = (0..arms).flat_map(|a| (a + 1..arms).map(move |b| (a, b)));
+    let (each, minus) = figures(rows, arms, &|r, a| r.bb_per_100[a]);
     json!({
         "sessions": rows.len(),
-        "arms": (0..arms).map(|a| sums(of(a))).collect::<Vec<_>>(),
+        "arms": each,
         // Arm a minus arm b, by the same sessions.
-        "minus": pairs.map(|(a, b)| json!({"a": a, "b": b, "sums": sums(of(a).zip(of(b)).map(|(x, y)| x - y))})).collect::<Vec<_>>(),
+        "minus": minus,
         "illegal": (0..arms).map(|a| rows.iter().map(|r| r.illegal[a]).sum::<u64>()).collect::<Vec<_>>(),
         "seconds": started.elapsed().as_secs_f64(),
     })

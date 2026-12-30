@@ -3,7 +3,7 @@
 use std::time::Instant;
 
 use arena::{Agent, SessionConfig, SessionRow};
-use exam::play::{kept, lone, open, play, report, Others};
+use exam::play::{cut, kept, lone, open, play, report, Others};
 use exam::tables::{old_table, Kind};
 
 const SEED: u64 = 1_316_606;
@@ -109,4 +109,26 @@ fn the_first_sessions_are_kept_by_themselves() {
     // Python's pokerscribe_engine.exam_play gives these too (tools/exam/tests/test_b0.py).
     assert_eq!(kept(&rows(&others, &arms, 0, 3, 3), 2, 2), serde_json::json!([[10.867, -39.833], [-583.4, -689.067]]));
     assert!(Others::weak("old:switchers").is_err() && Others::weak("strong").is_err());
+}
+
+/// With the house's cut the line has the results net of it, what it took and the results without it, which are those of the usual table.
+#[test]
+fn the_house_takes_a_cut_and_the_line_says_how_much() {
+    let arms = open(&["lbr-call", "tag"]).unwrap();
+    let others = Others::Strong(open(&["tag"]).unwrap().remove(0));
+    let usual = SessionConfig { hands: 30, threads: 2, ..SessionConfig::new(SEED, 5) };
+    let raked = SessionConfig { rake: nlhe::Rake::new(500, Some(300), true), ..usual.clone() };
+    let line = |c: &SessionConfig| {
+        let rows = play(c, 4, &others, &arms).unwrap();
+        (report(&rows, 2, Instant::now()), cut(&rows, 2))
+    };
+    let ((plain, nothing), (net, with)) = (line(&usual), line(&raked));
+    let first = |v: &serde_json::Value| v[0].as_f64().unwrap();
+    assert_eq!(nothing["before"]["arms"], plain["arms"]);
+    for a in 0..2 {
+        assert!((first(&with["before"]["arms"][a]) - first(&plain["arms"][a])).abs() < 1e-6);
+        assert!((first(&net["arms"][a]) + first(&with["house"]["arms"][a]) - first(&plain["arms"][a])).abs() < 1e-6);
+        assert!(first(&with["house"]["arms"][a]) > 0.0 && first(&nothing["house"]["arms"][a]) == 0.0);
+    }
+    assert!((first(&with["before"]["minus"][0]["sums"]) - first(&plain["minus"][0]["sums"])).abs() < 1e-6);
 }
