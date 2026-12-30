@@ -62,3 +62,24 @@ five-own and two-own: 200 sessions a kind and depth (formula, amateur, learned)
   council minus plain file with 50               all  +13.41 ± 0.77  z +17.4
   plain file: 300 hands spread (blinds) 163 with 100, 188 with 200, 123 with 50
   council: 300 hands spread (blinds) 169 with 100, 200 with 200, 122 with 50
+
+# complete at 22:32 UTC on 30 December
+strike: blinds a hand that an attacker wins more from the open council than from the plain file, among four strangers, everybody with the same
+  50 blinds, 20 sessions; best at the plain file: trap-all
+    trap6     more +0.002 ± 0.023   from the plain file +0.319 ± 0.044   more than the best one there -0.183 ± 0.097   booked more -0.002 ± 0.005
+    trap-all  more -0.108 ± 0.038   from the plain file +0.503 ± 0.093   more than the best one there -0.108 ± 0.038   booked more +0.012 ± 0.009
+    fcpa6     more -0.062 ± 0.018   from the plain file +0.360 ± 0.031   more than the best one there -0.205 ± 0.092   booked more +0.007 ± 0.004
+  100 blinds, 20 sessions; best at the plain file: trap-all
+    trap6     more +0.086 ± 0.026   from the plain file +0.354 ± 0.045   more than the best one there -0.525 ± 0.140   booked more -0.001 ± 0.006
+    trap-all  more -0.072 ± 0.045   from the plain file +0.965 ± 0.117   more than the best one there -0.072 ± 0.045   booked more +0.013 ± 0.006
+    fcpa6     more -0.026 ± 0.029   from the plain file +0.464 ± 0.061   more than the best one there -0.526 ± 0.122   booked more +0.015 ± 0.004
+  200 blinds, 20 sessions; best at the plain file: trap-all
+    trap6     more +0.171 ± 0.044   from the plain file +0.758 ± 0.064   more than the best one there -0.786 ± 0.168   booked more -0.009 ± 0.009
+    trap-all  more +0.091 ± 0.075   from the plain file +1.715 ± 0.168   more than the best one there +0.091 ± 0.075   booked more +0.048 ± 0.021
+    fcpa6     more +0.041 ± 0.042   from the plain file +0.699 ± 0.073   more than the best one there -0.975 ± 0.176   booked more +0.031 ± 0.007
+  trap6: 200 minus 100 +0.085 ± 0.049
+  trap6: 50 minus 100 -0.084 ± 0.028
+  trap-all: 200 minus 100 +0.163 ± 0.066
+  trap-all: 50 minus 100 -0.036 ± 0.049
+  fcpa6: 200 minus 100 +0.067 ± 0.047
+  fcpa6: 50 minus 100 -0.036 ± 0.031
