@@ -347,6 +347,7 @@ fn main() -> Result<(), String> {
         won.0 += x;
         won.1 += x * x;
     };
+    let mut hands_there = count;
     match part {
         "before" => {
             type Spots = HashMap<(u8, Vec<Action>, [Card; 2]), u64>;
@@ -393,6 +394,7 @@ fn main() -> Result<(), String> {
         "two" | "many" if args.contains_key("--again") => {
             let text = std::fs::read_to_string(need("--again")?).map_err(|e| e.to_string())?;
             let rows: Vec<Value> = text.lines().map(serde_json::from_str).collect::<Result<_, _>>().map_err(|e| e.to_string())?;
+            hands_there = rows.iter().find(|x| x["done"] == json!(true)).and_then(|x| x["hands"].as_u64()).unwrap_or(count);
             let rows: Vec<&Value> = rows.iter().filter(|x| x["street"].as_u64().is_some_and(|s| s >= since)).collect();
             pool.install(|| {
                 rows.into_par_iter().with_max_len(1).for_each(|row| {
@@ -461,6 +463,6 @@ fn main() -> Result<(), String> {
         _ => return Err("--part before, two, many or played".into()),
     }
     let won = won.into_inner().expect("no thread has died");
-    println!("{}", json!({"done": true, "part": part, "first": first, "hands": count, "seconds": begun.elapsed().as_secs_f64(), "won": won.0, "squares": won.1}));
+    println!("{}", json!({"done": true, "part": part, "first": first, "hands": hands_there, "seconds": begun.elapsed().as_secs_f64(), "won": won.0, "squares": won.1}));
     Ok(())
 }
