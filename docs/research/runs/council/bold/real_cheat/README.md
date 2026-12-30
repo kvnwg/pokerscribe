@@ -1,6 +1,6 @@
 # How much can a realistic cheat take? ($0)
 
-**Status, 30 December 2026, 06:28 UTC: answered for five of ours, on the lab files, and so is the question about a gate that climbs (point 5).** One of ours alone is dealt on the real files ([`REAL_FILES.md`](REAL_FILES.md), ready since 04:26 UTC). Still being dealt here: A's own strikes, a try of `lone`, the farther file. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
+**Status, 30 December 2026, 06:26 UTC: answered for five of ours, on the lab files, and so is the question about a gate that climbs (point 5).** One of ours alone is dealt on the real files ([`REAL_FILES.md`](REAL_FILES.md), ready since 04:26 UTC). Still being dealt here: A's own strikes, a try of `lone`, the farther file. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
 
 **Like you're five.** All our figures so far were for a cheat who has stolen our robot's whole brain. Nobody has: it is locked away. So we built a second cheat. He is just as clever and knows how our tricks work, but he has to guess our brain from his own robot, which he trained himself. We let both play the same cards. The thief takes far more in all. But from our *tricks* the second one takes as much as the thief.
 
