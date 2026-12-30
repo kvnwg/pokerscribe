@@ -1,5 +1,7 @@
 # Three in: is it worth thinking on the flop and the turn when three or more players are still in?
 
+**The size (part 1, 30 December 2026, 12:41 UTC): big enough to go on.** Among five strangers our seat has 13.7 such decisions in 100 hands (in 7.5 of 100 hands), in pots of 7.7 big blinds on average. Somebody who knew the strangers' book exactly would win at most +7.0 ± 0.5 bb/100 more there than the lab file does. The end was set at 0.3. **That isn't what thinking would win:** the lab file is coarse and little trained, and `five` leaves far less lying. Against a long solve the lab file gives up about 2% of the pot, roughly 2 bb/100, and 300 rounds a solve, as the yardstick had, are no better than the file. Part 2, the four settings at the forks, comes next.
+
 **The plan, 30 December 2026, 10:16 UTC, written before the first counted hand.** $0, one free machine with 4 cores, lab files only. It measures at forks, puts nothing in a bot, changes no gate, and `tools/multiway_guard.py` stays as it is. ± is one standard error, wins are bb/100 (big blinds per 100 hands).
 
 ## Like you're five
@@ -46,6 +48,35 @@ One seat of the file among five strangers, 100 big blinds each. At each of its d
 | The long solve | 1,321,147 | about 150 decisions among strangers |
 
 **The end here:** if the larger figure of point 2, two errors added, is under 0.3 bb/100 among strangers, the answer is "too small", and part 2 isn't played.
+
+## What came out of part 1
+
+Among strangers (`results/size-strangers.txt`) and among copies (`results/size-copies.txt`), each read once.
+
+| | Decisions in 100 hands | Mean pot, bb | At most to win, bb/100 | In % of the pot |
+| --- | --- | --- | --- | --- |
+| **Strangers, all** (40,000 hands) | 13.74 | 7.7 | **+7.03 ± 0.45** to +7.36 ± 0.45 | 6.6 |
+| Flop | 10.29 | 7.1 | +4.03 ± 0.28 to +4.30 ± 0.28 | 5.5 |
+| Turn | 3.44 | 9.4 | +3.00 ± 0.35 to +3.06 ± 0.35 | 9.2 |
+| Three in | 11.88 | 7.9 | +5.93 ± 0.40 to +6.21 ± 0.40 | 6.3 |
+| Four or more | 1.86 | 6.5 | +1.10 ± 0.18 to +1.16 ± 0.18 | 9.1 |
+| Facing a bet | 5.06 | 11.8 | +4.56 ± 0.39 to +4.66 ± 0.39 | 7.7 |
+| No bet yet | 8.68 | 5.4 | +2.47 ± 0.18 to +2.70 ± 0.18 | 5.3 |
+| Pots of 40 bb and more | 0.18 | 80.4 | +1.05 ± 0.29 | 7.1 |
+| **Copies, all** (20,000 hands) | 12.61 | 8.1 | +6.56 ± 0.64 to +6.87 ± 0.64 | |
+
+It is as much among copies as among strangers. So what lies there is mostly the lab file's own mistakes, not that the strangers are strange.
+
+The long solve, 185 decisions among strangers (`results/long.txt`). How much less than the file each solve gives up:
+
+| Rounds | All, % of the pot | Flop (141) | Turn (44) |
+| --- | --- | --- | --- |
+| 300, as the yardstick had | -1.23 ± 1.15 | -1.12 ± 1.56 | -1.49 ± 0.75 |
+| 1,000 | +1.34 ± 0.79 | +1.66 ± 1.02 | +0.52 ± 0.63 |
+| 2,000, the judge's own solve, so a little too good | **+1.91 ± 0.69** | +2.14 ± 0.89 | +1.36 ± 0.68 |
+
+- **Only these differences count.** What each gives up by itself is too large on some turns: in the worst eight of the 44 the judge makes even its own solve give up 30 to 60% of the pot, and everybody else as much. The other players' answers to a bet that is hardly ever made aren't learned there, and the bet looks too good. (My plan's note further down said the mend took this away. On four practice turns it did, here it didn't.) Such a judge can also favour whoever bets more, so these figures choose the rounds and decide nothing else. The forks of part 2 don't use this judge.
+- A solve of 2,000 rounds took 48 s on a flop and 12 s on a turn, on one core with all four busy.
 
 ## Part 2: the four settings
 
