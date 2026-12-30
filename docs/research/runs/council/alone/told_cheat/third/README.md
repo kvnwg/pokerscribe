@@ -28,6 +28,7 @@ The cure: **one shout may only count a little.** Real weak players are a bit unl
 | a steeper gate, `rise=0.1` | +9.8 ± 3.1 | +5.4 ± 3.2 | 28 to 29% | 86 to 93% |
 | both older lines tighter, `rise=0.1` and `fits=10:0.1` | +0.6 ± 1.8 | -3.9 ± 1.9 | 29 to 30% | 36 to 40% |
 | **a cap on one hand, `loudest=1` and `rise=0`** | **+3.2 ± 2.4** | **-5.9 ± 2.4** | 56 to 60% | 73 to 77% |
+| a cap of 1.5, `loudest=1.5` and `rise=0` | +3.9 ± 2.4 (`small` +1.6 ± 3.8, outside bot +6.1 ± 2.9) | -1.8 ± 2.4 | 34 to 37% | |
 
 - **The cap against the lock as it stands, the same way on the same cards: -9.1 ± 4.0 for him** (with his limps charged -15.0 ± 4.0). By the letter of the rule it isn't through yet: +1.9 ± 2.9 beside `small` is, +4.5 ± 3.8 beside the outside bot is under 5, but with its error over 7.5.
 - What he gets from our best bot untold is taken off already. It is nothing: -0.7 ± 0.8 and +0.4 ± 0.4, its door is open to him in 3 to 5% of hands.
@@ -77,6 +78,26 @@ The cure: **one shout may only count a little.** Real weak players are a bit unl
 - To stay under the line he has to give up more than a strike at us is worth to him.
 - **Savings:** with the stop at 0 and without it he has the door open in the same hands, to 4 points. The best plan worked out backwards over the evening ([`plan.py`](plan.py)) gets -0.5 to +0.1 either way (upper up to +2.3).
 - **The mask changes:** G, the invented kind, is nearest in 91 to 99% of his hands. The sums of the others are 2 to 9 times larger, so nobody can hand him over from one kind to another. A line that took the best kind anew in **every** hand would be weak (+5.0 ± 1.5 upper); the built one adds up by kind, and that is right.
+
+### A strike that is worth more (planning ahead makes our mistakes bigger)
+
+What he keeps if a strike under the line is worth the same g in **every** hand, bb/100 of the evening, the gate as it stands ([`worth.py`](worth.py), the 12 evenings a way of break.sh). Two figures: his best single way, and the best plan over all his ways worked out backwards, which knows more than he can (it is the upper one).
+
+| line | room for full strikes in 300 hands | g 0.1 | g 0.2 | g 0.3 | g 0.45 |
+|---|---:|---:|---:|---:|---:|
+| beside `small`, 0.91 bits a full strike: 10 + 0.1 | 40 bits, 44 | +0.2; +0.1 | -1.7; +1.8 | +1.0; **+6.2** | **+8.2; +15.2** |
+| 10 + 0.15 | 55 bits, 61 | +0.2; 0.0 | -0.4; +3.1 | **+5.0; +9.1** | **+17.3; +20.2** |
+| 10 + 0.2 | 70 bits, 77 | +0.3; 0.0 | +0.1; +4.7 | **+7.1; +11.9** | **+20.8; +24.3** |
+| 10 + 0.3 | 100 bits, 110 | +0.3; +1.1 | **+5.6; +8.1** | **+12.8; +16.6** | **+23.6; +30.1** |
+| beside the outside bot, 1.29 bits: 10 + 0.1 | 31 | 0.1; 0.0 | 0.1; 0.1 | 0.2; 0.2 | 0.2; 1.9 |
+| 10 + 0.15 | 43 | 0.1; 0.0 | 0.1; 0.1 | 0.2; 0.6 | 0.3; 3.2 |
+| 10 + 0.2 | 54 | 0.1; 0.0 | 0.1; 0.1 | 0.2; 1.2 | -2.7; +5.2 |
+| 10 + 0.3 | 77 | 0.1; 0.1 | 0.2; 0.2 | -2.0; +3.7 | **+11.9; +11.8** |
+
+- **Up to which g he keeps 5 or less beside `small`:** 10 + 0.3 up to about 0.16 (by the plan) to 0.19 (by his best single way), 10 + 0.2 up to 0.20 to 0.27, 10 + 0.15 up to 0.23 to 0.30, 10 + 0.1 up to 0.27 to 0.38. Today's g is 0.087. In the plan he doesn't strike with full force: 233 of 300 hands under the line, but only 50 of them at lambda 0.
+- **Our best bot's own door is open to the cheat in costume in 7.5, 5.3 and 2.7% of hands 1 to 100, 101 to 200 and 201 to 300 beside `small`, and in 4.4, 3.2 and 1.5% beside the outside bot**: 15 and 9 hands of an evening. So behind that door planning has few hands to be wrong in.
+- **Late names:** waiting is cheap for a calm player. 30 quiet hands, then a new 10 + 9 bits: a new name every 60 hands would buy strikes in about half of his hands instead of a third. What stops him is that a late name has no purse at the told door, so keep that.
+- **A gate that doesn't count limps before the flop** would, I think (not measured), only make him choose another cheap shout, a smallest raise or a call too many, and we would open later to real weak players, who limp too. The cap doesn't ask what the shout was, and it costs 1.0 or nothing.
 
 ### 3. What says nothing about him
 
