@@ -97,8 +97,8 @@ git fetch -q origin COMMIT && git checkout -q --detach COMMIT && COMMIT=COMMIT M
 ```
 
 - **Who plays:** `five` in its small form with its mend for very big raises, 200 card groups (`room` takes `patch=` since tonight, off unless asked for). Six forms on the same cards: today's, A and B, each untold and told.
-- **At which tables,** in one list for all machines, 8 sessions of 300 hands a block: two and three weak of five at each of the five kinds, with `small` in the strong chairs in the even rounds and `second` in the odd ones; and five of `small`, five of `second`. Fresh cards: 1,320,579 to 583 (folk, formula, amateur, learned, gut), 1,320,584 and 585. People: 1,316,671 from session 130,000 on, 1,317,859 from 110,000 on.
-- **How long:** 50 minutes each; the clock says where the list ends, never a figure. By the lab's speed six machines make about 400 sessions and more at each of the two mixed tables and about 300 against each stranger. More machines only make the errors smaller.
+- **At which tables,** in one list for all machines, 16 sessions of 300 hands a block (`told_real.sh` starts the program anew for each, half a minute): two and three weak of five at each of the five kinds, with `small` in the strong chairs in the even rounds and `second` in the odd ones; and five of `small`, five of `second`. Fresh cards: 1,320,579 to 583 (folk, formula, amateur, learned, gut), 1,320,584 and 585. People: 1,316,671 from session 130,000 on, 1,317,859 from 110,000 on.
+- **How long:** 50 minutes each; the clock says where the list ends, never a figure. By the lab's speed a machine makes about one round, which is 80 sessions at each of the two mixed tables and 32 against each stranger; six machines make about 480 and 190. More machines only make the errors smaller.
 - **A machine without `small` or `second`** leaves out that one's blocks and says so. Without `five` or its mend it stops and says so.
 
 **How it is read,** once, when all machines are done (`read_told.py FOLDER real`), bb/100 and priced as above:

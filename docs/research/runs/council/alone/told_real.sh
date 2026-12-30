@@ -80,10 +80,10 @@ declare -A HIS=([small]="${SMALL:+$SMALL?tables=${SMALL_CARDS:-}&$O&map=1}" [sec
 FORMS="today lent-rise-0.02 trim-rise-0.02 today-told lent-rise-0.02-told trim-rise-0.02-told"
 ARMS=$(for n in $FORMS; do awk -F'\t' -v n="$n" '$1 == n { print $2; found = 1 } END { exit !found }' $J/forms.txt || echo; done | paste -sd,); [ "$(tr , '\n' <<< "$ARMS" | grep -c .)" = 6 ] || stop "a form is missing in forms.txt"
 
-# The blocks, 8 sessions each, in one list for all machines: WEAK:KIND:PEOPLE:CARDS:FIRST:STRANGER. A round is two and three weak of five at every kind, and two blocks of five strong ones for
+# The blocks, 16 sessions each (every start of the program costs half a minute), in one list for all machines: WEAK:KIND:PEOPLE:CARDS:FIRST:STRANGER. A round is two and three weak of five at every kind, and two blocks of five strong ones for
 # each stranger. In the even rounds `small` holds the strong chairs beside the weak ones, in the odd ones `second`. The clock, never a figure, says where the list ends.
 blocks() {
-  local r k kind people cards first at x=${SESSIONS:-8}
+  local r k kind people cards first at x=${SESSIONS:-16}
   for ((r = 0; r < ${ROUNDS:-60}; r++)); do
     for k in 0 1 2 3 4; do
       kind=$(cut -d ' ' -f $((k + 1)) <<< "folk formula amateur learned gut"); people=1316671 first=$((130000 + x * r)) cards=$((1320579 + k)); [ $kind != folk ] || { people=1317859; first=$((110000 + x * r)); }
@@ -100,7 +100,7 @@ while IFS=: read -r weak kind people cards first his; do
   f=$OUT/r$weak-told-$kind-$first-$his; [ ! -s "$f.csv" ] || { have=$((have + 1)); continue; }
   at=$(date +%s); [ $(((at - from + longest) / 60)) -lt "${MINUTES:-50}" ] || break
   for again in 1 2; do
-    "$BIN/examples/room" --file "$F" --strong "${HIS[$his]}" --weak $weak --table $kind --tables $people --seed $cards --first $first --sessions ${SESSIONS:-8} --hands ${HANDS:-300} --price 60 --threads 4 \
+    "$BIN/examples/room" --file "$F" --strong "${HIS[$his]}" --weak $weak --table $kind --tables $people --seed $cards --first $first --sessions ${SESSIONS:-16} --hands ${HANDS:-300} --price 60 --threads 4 \
       --arms "$ARMS" --out "$f.part" --moves "$f.moves.csv" > "$f.txt" 2>&1 < /dev/null && mv "$f.part" "$f.csv" && break
   done
   if [ -s "$f.csv" ]; then have=$((have + 1)); echo "$(date -u +%FT%TZ) $(basename "$f"): $(head -1 "$f.txt")" >> "$W/steps.txt"; else wrong="$(basename "$f"): $(tail -c 150 "$f.txt" | tr '\n' ' ')"; say "CRASHED TWICE: $wrong"; mv "$f.txt" "$f.part.txt"; rm -f "$f.moves.csv"; fi
