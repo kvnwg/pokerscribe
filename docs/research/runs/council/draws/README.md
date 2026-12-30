@@ -1,6 +1,6 @@
 # The false draws: G, R and our own play-outs see a strong draw where there is none
 
-**Status, 30 December 2026, 12:40 UTC: the plan stands, and step 2 plays since 12:24 UTC on seven free machines (commit 5d5de86e1, 80 minutes). Nobody has opened a row. Step 1 runs here.**
+**Status, 30 December 2026, 13:14 UTC: step 1 is read. The word makes the picture of people truer: the amateurs R now think that 53 of 100 bets on the flop are folded to (38 before; really 57 to 66). The invented players G move only from 36 to 39, so most of their error has another cause, and on the turn the word changes nothing. Step 2 plays since 12:24 UTC on seven free machines (commit 5d5de86e1, 80 minutes); nobody has opened a row. Step 3 is ready and waits.**
 
 **Like you're five.** You have one heart in your hand and two hearts lie on the table. You would need the next two cards to be hearts too, so you nearly never get your five hearts. Our helper thinks "wow, nearly five hearts!" and believes that everybody with such a hand stays in. So it believes that nobody runs away when we bet, and it doesn't dare to chase people away. Real people do run away. We tell the helper what a real "nearly" is, and look whether it wins more.
 
@@ -27,6 +27,38 @@ Two more kinds, T and D, use it as a mere name for a group of hands: their numbe
 1. **Is the picture truer?** In minutes, on this container (`folds.sh`): how often G and R fold to a bet on the flop and the turn, with the word and without, on the same spots and hands, beside what the exam's kinds and the folk's practice people really do and the recorded figures (`engine/crates/gut/README.md`: 56 of 100 on the flop, 46 on the turn). And how many bits a decision G, R and all four kinds together lose against the players themselves. 400 tables of 300 hands a crowd for the folds, 40 sessions a crowd for the bits (the notes after 30, 100 and 300 hands of an evening, then 60 hands foretold; the lab's file in our chair). Tried on 4 tables (12:40 UTC), counted on others.
 2. **Does it win more?** `room`: our best bot's council B (`trim-rise-0.02`, `../alone/forms.txt`) with the word less B without it, on the same cards.
 3. **What does a cheat get from it?** Prepared now, played when 2 says that the word is worth taking, or when the manager says so.
+
+## 1: is the picture truer? (read once, 13:12 UTC; `picture/reading.txt`)
+
+**Folds of 100 to a bet,** all prices, on the same spots and hands (400 tables of 300 hands a crowd). Recorded people fold 56 on the flop and 46 on the turn, loose ones 49 and 39.
+
+| | Really | G | **G with the word** | R | **R with the word** | T | D |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Flop: `formula` | 66 | 33 | **35** | 40 | **54** | 55 | 63 |
+| `amateur` | 64 | 34 | **37** | 36 | **52** | 56 | 61 |
+| `learned` | 60 | 37 | **41** | 38 | **53** | 57 | 63 |
+| folk (practice people) | 57 | 38 | **42** | 37 | **53** | 60 | 68 |
+| Turn: `formula` | 52 | 33 | 33 | 29 | 29 | 48 | 57 |
+| `amateur` | 33 | 29 | 29 | 22 | 22 | 43 | 51 |
+| `learned` | 50 | 32 | 32 | 25 | 25 | 45 | 54 |
+| folk | 47 | 35 | 35 | 26 | 26 | 48 | 58 |
+
+**Bits a decision lost against the player itself,** and what the word changes (below 0 is better), 40 evenings a crowd, notes after 30, 100 and 300 hands:
+
+| All four kinds together | A move | With the cards, against a bet | By the pot |
+| --- | ---: | ---: | ---: |
+| `formula` | 0.090: +0.0012 ± 0.0005 | 0.483: **+0.0133 ± 0.0015** | 0.511: **+0.0210 ± 0.0054** |
+| `amateur` | 0.070: **-0.0046 ± 0.0004** | 0.487: **-0.0169 ± 0.0014** | 0.411: **-0.0203 ± 0.0023** |
+| `learned` | 0.032: -0.0006 ± 0.0004 | 0.148: **-0.0038 ± 0.0009** | 0.143: **-0.0084 ± 0.0025** |
+| folk | 0.077: +0.0009 ± 0.0005 | 0.248: **-0.0071 ± 0.0012** | 0.195: **-0.0089 ± 0.0020** |
+
+1. **The audit was right, and also about `formula`.** The picture gets truer at `amateur`, `learned` and the folk, and falser at `formula`, whose players make the same mistake.
+2. **R was the one it hurt most.** On the flop the word closes about 15 of the 19 to 28 folds that R was short of. Against a bet with the cards known R alone loses 0.02 to 0.09 bits less at the three, and 0.03 more at `formula`.
+3. **G hardly changes: 2 to 4 of the 20 to 33 folds that it is short of.** So the false draws aren't why the invented players never fold on the flop. That has another cause, which nobody has named.
+4. **On the turn both kinds still fold far too little, and there are no false draws there** (four cards of a suit are needed on the turn anyway): R 25 where people fold 47 to 52, G about 33. T and D are close to the truth everywhere.
+5. **It is small.** All four kinds together lose 2 to 6 of 100 parts less in what counts most, against a bet and by the pot. One figure goes the other way: over all moves, cards unknown, R by itself is worse at the folk (+0.0127 ± 0.0026 of 0.22).
+
+What this foretells for step 2, said before it is read: a gain at `amateur`, less at `learned` and the folk, and a loss at `formula`. Bits have been wrong about chips before.
 
 ## 2: the rules, written before its first hand
 
@@ -70,6 +102,7 @@ The question is the owner's: does a cheat get more once the council has the word
 - **What decides, for each cheat:** the evening (300 hands) from the told form with the word less the evening from B untold, as it is today, is at most **5 bb/100**, by the middle and by upper figure against upper figure (1.96 errors). All three have to hold. That is the owner's limit for the told form itself, so the word has to fit into it, and not beside it. If only the upper figure misses, the rows can't tell.
 - **Shown first:** what the word adds to a strike, on the same deals, among strangers and beside weak ones. For B untold among strangers it hardly counts, because he may strike in 10.5% of the hands; for a told form it counts nearly whole (97%).
 - **Read once,** when all its machines are done, by `cheat_read.py`.
+- **How many hands:** the clever cheat costs three times as much time as the others and strikes in every other round only. By the lab's times a machine plays about 14 to 18 sessions in its two hours. A strike's error is about 0.22 blinds a hand for one session, and an evening from a told form counts it 97 times: 60 sessions among strangers give ± 2.8 bb/100, 120 give ± 2.0. B untold gives next to nothing, so a form that truly gives 2 to 3 needs about 120 sessions to pass more often than not. What the word adds is known better, because both ways play the same deals.
 - **What this can't say:** the shares of open hands were counted without the word. The word changes what G and R say of a player, so it may open the gate sooner or later: the kit writes how many hands that takes. If it differs by more than a hand or two, the shares are counted anew. The strikes of `storms.rs` (a bluffer who goes on bluffing) aren't here.
 
 ### What may hide something

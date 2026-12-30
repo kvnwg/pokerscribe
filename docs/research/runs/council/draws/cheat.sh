@@ -4,7 +4,7 @@
 #   COMMIT=... MACHINE=3/5 BRANCH=claude/my-own bash docs/research/runs/council/draws/cheat.sh      starts it detached and comes back at once. The same line goes on after any stop
 #   bash docs/research/runs/council/draws/cheat.sh look                                             what it is doing
 # Made after ../alone/told_cheat/cheat.sh: the same cheats, tables and accounts, with B and B with the word as the two forms, and both rounds in one block (after about 10 hands of the mask, and after 60).
-# It builds `lone`, checks the files and the card groups against their sha256, plays its share until MINUTES (80) are over, and pushes the rows UNREAD to BRANCH every 15 minutes. It needs `five`, `second`, and `small` for its tables.
+# It builds `lone`, checks the files and the card groups against their sha256, plays its share until MINUTES (120) are over, and pushes the rows UNREAD to BRANCH every 15 minutes. It needs `five`, `second`, and `small` for its tables.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS, SMALL, SMALL_CARDS, SECOND, SECOND_CARDS (any files), BIN, REMOTE, DEALS, EACH, BLOCKS.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -89,16 +89,16 @@ seeds=(1321483 1321484) weak=(1321481 1321482); [ -z "${PRACTICE:-}" ] || seeds=
 lone() { "$BIN/examples/lone" --file "$F" --deals $DEALS --threads "${T:-4}" --sessions $EACH --council "$B;$B&draws=real" --names trim,word "$@" < /dev/null; }
 
 # One block: EACH sessions at one table, all cheats on the same deals. p: he has our file and limps until the gate opens; w: the same, but he acts wild; c: the clever one, whose file is `second` (--his);
-# l and n: p and c once more, after 60 hands of the mask. The plain file's hands are dealt once for p, w and l, and once for c and n.
-block() { # TABLE FIRST
+# l and n: p and c once more, after 60 hands of the mask. The plain file's hands are dealt once for p, w and l, and once for c and n. The clever one costs three times as much as the others, so he strikes in every other round only.
+block() { # TABLE FIRST CLEVER(0 or 1)
   local f=$OUT/x-$1-$(printf %04d $2) s=trap-all; local -a at
   case $1 in small|second) local x=${TABLE[$1]}; at=(--strangers "$x;$x;$x;$x" --seed ${seeds[0]} --strikes ${seeds[1]});; *) at=(--kind $1 --tables 1316671 --seed ${weak[0]} --strikes ${weak[1]});; esac
   at+=(--first $2 --settings $s)
   lone "${at[@]}" --every "$f-p-WAY.every" --odds "$f-p-WAY.odds" --out "$f-p-WAY.csv" &&
   lone "${at[@]}" --plain "$f-p-trim.csv" --after 60 --odds "$f-l-WAY.odds" --out "$f-l-WAY.csv" &&
+  lone "${at[@]}" --how storms:100 --plain "$f-p-trim.csv" --every "$f-w-WAY.every" --odds "$f-w-WAY.odds" --out "$f-w-WAY.csv" && { [ $3 = 1 ] || return 0; } &&
   lone "${at[@]}" --his "$HIS" --every "$f-c-WAY.every" --odds "$f-c-WAY.odds" --out "$f-c-WAY.csv" &&
-  lone "${at[@]}" --his "$HIS" --plain "$f-c-trim.csv" --after 60 --odds "$f-n-WAY.odds" --out "$f-n-WAY.csv" &&
-  lone "${at[@]}" --how storms:100 --plain "$f-p-trim.csv" --every "$f-w-WAY.every" --odds "$f-w-WAY.odds" --out "$f-w-WAY.csv"; }
+  lone "${at[@]}" --his "$HIS" --plain "$f-c-trim.csv" --after 60 --odds "$f-n-WAY.odds" --out "$f-n-WAY.csv"; }
 
 (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
 kinds=(formula amateur learned); have=0 longest=0 wrong=; say "it plays"
@@ -107,8 +107,8 @@ for ((i = 0; i < ${BLOCKS:-1000}; i++)); do
   [ $(((i + i / 5) % N + 1)) = "$M" ] || continue; r=$((i / 5))
   case $((i % 5)) in 0|2) his=small first=$((EACH * (2 * r + i % 5 / 2)));; 1|3) his=second first=$((1000 + EACH * (2 * r + i % 5 / 2)));; 4) his=${kinds[r % 3]} first=$((150000 + EACH * r));; esac
   [ $his != small ] || [ -n "$SMALL" ] || continue; f=$OUT/x-$his-$(printf %04d $first); [ ! -s "$f.done" ] || { have=$((have + 1)); continue; }
-  at=$(date +%s); [ $(((at - from + longest) / 60)) -lt "${MINUTES:-80}" ] || break
-  for again in 1 2; do block $his $first > "$f.txt" 2>&1 && date -u +%FT%TZ > "$f.done" && break; done
+  at=$(date +%s); [ $(((at - from + longest) / 60)) -lt "${MINUTES:-120}" ] || break
+  for again in 1 2; do block $his $first $(((r + 1) % 2)) > "$f.txt" 2>&1 && date -u +%FT%TZ > "$f.done" && break; done
   if [ -s "$f.done" ]; then have=$((have + 1)); echo "$(date -u +%FT%TZ) $(basename "$f")" >> "$W/steps.txt"; else wrong="$(basename "$f"): $(tail -c 150 "$f.txt" | tr '\n' ' ')"; say "CRASHED TWICE: $wrong"; fi
   took=$(($(date +%s) - at)); [ $took -le $longest ] || longest=$took
 done
