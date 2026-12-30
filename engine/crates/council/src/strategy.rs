@@ -225,6 +225,18 @@ impl Readable {
         answers.into_iter().zip(homes).map(|(moves, x)| moves.into_iter().zip(chances(x)).collect()).collect()
     }
 
+    /// At `s` with `hole`: a page of the log for each move our file may make there, and the file's chance of it ([`crate::agent::Trial::log`]). None where the
+    /// council isn't open. For programs that measure.
+    pub fn pages(&self, s: &State, hole: [Card; 2]) -> Vec<(f64, crate::ledger::Page)> {
+        assert!(self.council.logs(), "a council that writes nothing: log=on");
+        let s = seen(&PublicState::new(s));
+        let homes = self.homes(&s, self.takes_second(&s), spot(&s), hole, &mut ActionProbs::new());
+        crate::ledger::take();
+        self.judge(&s, &[hole], vec![homes.clone()]);
+        let chance = |home: Action| homes.iter().filter(|x| x.0 == home).map(|x| x.1).sum();
+        crate::ledger::take().into_iter().map(|page| (chance(page.home), page)).collect()
+    }
+
     /// Which hands we may still hold at `s`, by our own moves so far, and how much of the whole the rest are.
     fn may_hold(&self, s: &State) -> (Vec<bool>, f64) {
         let us = s.current_player().expect("our turn");
