@@ -74,7 +74,15 @@ Chosen on 24 sessions a crowd of the choosing players, after two mistakes in the
 `room`, on cards nobody has played: B with the learner less B, priced, at `formula`, `amateur`, `learned`, `gut` and the folk's open people, and with two weak players among three strong strangers. The learner's prior then comes from all six practice crowds but `gut`, so `gut` stays a stranger; the folk's people of these tables aren't among those it practised on.
 
 - **Worth going on:** +5 bb/100 in the mean of the exam's three, by 2.5 errors, and not behind at the folk by more than one error.
-- The rule for the tables with strangers, the sizes and the seeds are written here before the first counted hand.
+- **How "+5 by 2.5 errors" is read:** the figure itself is +5 or more, and it is at least 2.5 of its errors above nothing.
+
+**Written at 13:37 UTC, before the first hand of step 2** (`step2.sh`, read by `step2.py`):
+
+- **Two forms on the same cards and dice:** B, and B with `answers=0.5`. Our lab file (`five`'s tree, 60 card groups, one hour), not the real one.
+- **Five weak ones:** 25 rounds of 8 sessions of 300 hands at each of the five kinds, 200 sessions a kind, people and cards that nobody has played (sessions from 100,000 on; cards 1,321,391 to 395). By the closed corrections' tables that gives an error of about 1.8 in the mean of three.
+- **Two weak ones among three strong strangers:** at the exam's three kinds, with either of two strangers' files (the tree of `../alone/among_strangers/`, 10 and 40 card groups), 10 rounds of 10 sessions each, 600 sessions together (cards 1,321,396 to 398). **The rule: the mean of the six tables isn't behind B by more than one error.**
+- **It passes only if all three hold:** +5 at the three, not behind at the folk, not behind among strangers. `gut` is shown and has no say. The first guess has never met `gut` or the exam's three; it has met other people of the folk.
+- Read once, when every table is there. Practice on cards 1,321,388 and 389 only shows that it runs and how long it takes.
 - **Nothing that sits an exam may have met the exam's own crowds.** The prior here never has.
 
 **Not in this plan:** what a cheat could teach it. It learns from what players show, so it can be taught. The strikes come before any exam.

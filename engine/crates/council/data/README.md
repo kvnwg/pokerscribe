@@ -5,6 +5,7 @@
 | `types-small.bin`, `types-big.bin` | 8 types of player each (small and bigger stakes): how often such a player folds, checks, calls and raises, by kind of spot and kind of hand, and 64 usual sizes for each kind of bet |
 | `doubles.bin` | One small network that copies single players, six style numbers for each player, and the bet sizes |
 | `people.bin` | One small network for single people, the bet sizes they used, and a smooth distribution of styles, from which new people are drawn. In the folk's format (`engine/crates/folk/data/README.md`): no row stands for one person |
+| `answers.bin` | The first guess of the learner for the answers (`src/answers.rs`): the usual 69 numbers of a player, and how unlike two crowds and two players of one crowd are. Made from made-up players only (our own four makers, the folk's open people, invented ones; never `gut`, never the exam's kinds) by `docs/research/runs/council/answers/answers.py` |
 
 The first three are the audit's own files, byte for byte (`docs/research/runs/audit_2026_12_23/programs/pops`:
 `small-even.bin`, `big-even.bin`, `doubles-big-even2.bin`).
