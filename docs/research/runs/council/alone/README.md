@@ -119,6 +119,8 @@ Against weak players the notes climb by 0.1 to 0.25 with every hand. Against a s
 
 **So the rule becomes** (it takes the place of 2 and 3 above): on the same cards `lent` with 0.02, 0.04 and 0.06 at `formula`, `amateur` and `learned`, and at both strangers beside today's council. Taken is **the steepest rise that keeps at least 90 of 100 parts of what `lent` with 0.02 wins over today's in the mean of the three kinds.** It goes to the exam only if its strong figure (less today's, both strangers counting the same) is above -0.33 in the middle and above -0.75 with two errors taken off. -0.33 comes from the exam's own plan: with a true loss of 0.4 it still passes 9 times in 10.
 
+**What if the one taken loses too much?** Added at 01:27 UTC, with a third of the weak rows seen (0.04 keeps 88 ± 5 of 100 parts, 0.06 keeps 74 ± 5) and before any strong row with 0.04 or 0.06 was looked at. Then the next steeper one is held against the same strong bar, and the first that holds it goes to the exam, if it still leads today's council by at least 10 in the mean of the three kinds and by at least 2 at `amateur`. If none holds it, `lent` doesn't go. The exam plays on fresh cards, so choosing here can't make a bad form pass there.
+
 A gate that asks for more can't help a cheat: he has to act weak for longer to stay in.
 
 ## How it could be broken, and two mends that are being tried
