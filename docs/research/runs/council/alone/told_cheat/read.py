@@ -15,7 +15,7 @@ from collections import defaultdict
 from statistics import mean, stdev
 
 CHEATS = {"p": "the perfect one, who has our file", "w": "the wild one, who has our file", "c": "the clever one with a file of his own"}
-WAYS = {"best": "B untold, our best bot", "today": "the council before it", "trim": "told, without the third answer", "third": "THE TOLD FORM", "mask": "the told form, and his own file is a carried one"}
+WAYS = {"best": "B untold, our best bot", "today": "the council before it", "trim": "TOLD B, the form's ceiling", "third": "told B with the third answer", "mask": "the same, and his own file is a carried one"}
 TABLES = {"small": "small", "second": "second", "bot": "the outside bot"}
 SHARE = {"best": 0.105, "today": 0.719}      # of the hands of an evening he may strike in, by the account: untold, as ../among_strangers/real/reading.txt has them; a told one never says no (0.981 there, 1 here)
 ROWS_OF = {"best": "trim"}      # B untold plays the strikes of `trim`: the word changes the account only
@@ -90,16 +90,16 @@ def main(at):
                   f"an evening {e[0]:+.1f} (up to {e[0] + Z * e[1]:+.1f}), the mask for nothing {f[0]:+.1f} (up to {f[0] + Z * f[1]:+.1f}) bb/100")
         less = lambda a, b: both({t: [v[0] - x[c, b, "trap-all"][t][k][0] for k, v in s.items() if k in x[c, b, "trap-all"][t]] for t, s in x[c, a, "trap-all"].items() if t in x[c, b, "trap-all"]})
         print("on the same cards, a hand: " + "; ".join(f"{a} less {b} {show(less(a, b))}" for a, b in (("third", "today"), ("third", "trim"), ("trim", "today"), ("mask", "third")) if (c, a, "trap-all") in x))
-        for way in ("third", "trim"):
+        for way in ("trim", "third"):
             (m, u), (m0, u0), (m1, u1) = ends[way][0], ends["best"][0], ends["today"][0]
             (n, v), (n0, v0), (n1, v1) = ends[way][1], ends["best"][1], ends["today"][1]
             word = "HOLDS" if m - m0 <= LIMIT and u - u0 <= LIMIT else "FAILS" if m - m0 > LIMIT else "THE ROWS CAN'T TELL"
-            print(f"{'RULE' if way == 'third' else 'beside it'}: {WAYS[way]} less B untold, an evening: {m - m0:+.1f} by the middle, {u - u0:+.1f} upper against upper (limit {LIMIT:.0f}): {word}. With the mask for nothing {n - n0:+.1f} and {v - v0:+.1f}. Less the council before it {m - m1:+.1f} and {u - u1:+.1f}, for nothing {n - n1:+.1f} and {v - v1:+.1f}")
-            if way == "third":
+            print(f"{'RULE' if way == 'trim' else 'beside it'}: {WAYS[way]} less B untold, an evening: {m - m0:+.1f} by the middle, {u - u0:+.1f} upper against upper (limit {LIMIT:.0f}): {word}. With the mask for nothing {n - n0:+.1f} and {v - v0:+.1f}. Less the council before it {m - m1:+.1f} and {u - u1:+.1f}, for nothing {n - n1:+.1f} and {v - v1:+.1f}")
+            if way == "trim":
                 verdicts.append(word)
                 first.append(f"{name}: {m:.1f} (up to {u:.1f}); with the mask for nothing {n:.1f} (up to {v:.1f})")
-    print("\nWHAT AN EVENING BRINGS A CHEAT FROM THE TOLD FORM, bb/100 more than from our plain file\n   " + "\n   ".join(first))
-    print("THE TOLD FORM: " + ("HOLDS against all three" if set(verdicts) == {"HOLDS"} else "; ".join(f"{c}: {v}" for c, v in zip(CHEATS, verdicts))))
+    print("\nWHAT AN EVENING BRINGS A CHEAT FROM TOLD B (the ceiling of `trim-rise-0.04-told`), bb/100 more than from our plain file\n   " + "\n   ".join(first))
+    print("TOLD B: " + ("HOLDS against all three" if set(verdicts) == {"HOLDS"} else "; ".join(f"{c}: {v}" for c, v in zip(CHEATS, verdicts))))
     k = rows(files, "k")
     print("\n== beside weak players: the third answer less without it (it may only shut the gate)")
     for c in "pw":
