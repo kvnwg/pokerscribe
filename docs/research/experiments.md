@@ -13890,6 +13890,31 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **What the exam can't see:** a table where weak and strong players sit together (untold both are level with today's bot there), somebody who fakes weakness (`docs/research/runs/council/alone/safer/README.md` and `docs/research/runs/council/bold/real_cheat/`), other stacks than 100 blinds, fewer than six players.
 - **At once after it, $0:** a clever stranger without our file against the real bots (13 machines), the folk's sealed people, opened once (4 machines), both by plans written before the exam was read (`AFTER.md` there).
 
+## 30 December 2026: a book for two players, trained and judged ($0)
+
+**Page:** `docs/research/runs/two_players/README.md`; the plan and what counts as good stood there before the first counted hand, every question was read once when it was whole. Engine of commit 247537940, one free machine, seeds 1,321,021 to 060. At a table of two our best bot calls every bet with any cards, so it needs a second file.
+
+**The file:** two players, 100 blinds, 200 card groups, a menu far wider than `five`'s (735.2 million places against 9.5), 74,000,000 rounds in 6 hours, 1,470,325,500 bytes, sha256 63f3fcd0... It isn't in the repository. A new test holds the table trainer to the two-player game (blinds, order, payments; push or fold with 10 blinds against the exact answer).
+
+bb/100, both chairs on the same cards, ± one standard error:
+
+| Against | Deals | First cards | Other cards |
+| --- | ---: | ---: | ---: |
+| B0 | 60,000 | +15.19 ± 2.42 | |
+| Our own partner who believes in 200 blinds (the book of Phase 6 isn't on the machine) | 1,000,000 | +6.54 ± 0.66 | +5.36 ± 0.66 |
+| A small book with `five`'s own menu | 4,000,000 | +2.36 ± 0.33 | +1.83 ± 0.33 |
+| Itself after half of the practice | 4,000,000 | +2.95 ± 0.35 | +2.39 ± 0.35 |
+| **The river thinking over the book, against the book alone** | 180,000 | **+7.26 ± 0.85** | **+7.36 ± 0.85** |
+| A bot that calls everything / `tag` / `tag-loose` | 400,000 each | +217.10 ± 1.67 / +35.01 ± 0.73 / +30.53 ± 0.80 | |
+
+November's heads-up attacker wins 56.6 ± 7.6 from it with two bets and 175.0 ± 6.5 with 56 sizes, against 111.4 ± 6.8 and 592.9 ± 7.7 from November's best book at 100 blinds. `fcpa6` wins 85.4 ± 1.7 and `wide-t` 92.4 ± 5.4, no more than from the half-trained book.
+
+- **By the plan it may stand on the shelf, with the river thinking over it. Nothing is adopted.** On the shelf nothing else changes: tables of three and six play the same moves, chances and notes (60 hands each), a table of two asks only this book (500 hands).
+- **Not done as asked:** the match against the old 200-blind file (a stand-in took its place), and `D`'s thinking over this book (67 processor seconds a hand; the river alone was tested instead, fixed before its first hand).
+- **A mistake on the way:** a three-minute speed test was twice too hopeful, because a round takes nearly three times as long once the book has tried most of its moves. So 101 rounds for every thousand places, not the 148 my rule asked for. Changed before any counted hand.
+- **Decision speed** (quiet free machine, one core; no guard time, so no fallbacks; ms, median / p95 / p99 / longest): the book alone 0.002 / 0.004 / 0.005 / 0.13; with the river thinking 0.004 / 166 / 355 / 710.
+- **Open:** what the council is worth at two chairs, weak people at two chairs, real strangers, other stacks, thinking words for each book of the shelf, and the next 74 million rounds.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

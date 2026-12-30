@@ -1,0 +1,33 @@
+load before: 1.44 3.24 3.74
+== the book alone, 1 threads
+blueprint:BOOK?tables=CARDS&read=never-all-in+near-all-in+tiny-first&map=1
+    opened in 0.97 s, 1 threads
+preflop   108026 moves, ms: median 0.001, p95 0.002, p99 0.003, longest 0.133
+flop       76230 moves, ms: median 0.002, p95 0.003, p99 0.004, longest 0.118
+turn       49989 moves, ms: median 0.003, p95 0.004, p99 0.005, longest 0.079
+river      36169 moves, ms: median 0.003, p95 0.004, p99 0.006, longest 0.062
+all       270414 moves, ms: median 0.002, p95 0.004, p99 0.005, longest 0.133
+== the book with the river thinking, 1 threads
+over:streets=river&blind=0.2&known=0.01&menu=six-lean@blueprint:BOOK?tables=CARDS&read=never-all-in+near-all-in+tiny-first&map=1
+    opened in 0.91 s, 1 threads
+preflop     5416 moves, ms: median 0.002, p95 0.006, p99 0.009, longest 0.082
+flop        3861 moves, ms: median 0.003, p95 0.006, p99 0.026, longest 0.067
+turn        2563 moves, ms: median 0.004, p95 0.007, p99 0.026, longest 0.060
+river       1846 moves, ms: median 131.990, p95 418.215, p99 568.083, longest 709.625
+all        13686 moves, ms: median 0.004, p95 165.846, p99 355.275, longest 709.625
+== the book with the river thinking, 4 threads
+over:streets=river&blind=0.2&known=0.01&menu=six-lean@blueprint:BOOK?tables=CARDS&read=never-all-in+near-all-in+tiny-first&map=1
+    opened in 0.97 s, 4 threads
+preflop     5416 moves, ms: median 0.002, p95 0.006, p99 0.008, longest 0.086
+flop        3861 moves, ms: median 0.003, p95 0.006, p99 0.024, longest 0.048
+turn        2563 moves, ms: median 0.004, p95 0.007, p99 0.029, longest 0.079
+river       1846 moves, ms: median 124.776, p95 412.248, p99 562.294, longest 776.263
+all        13686 moves, ms: median 0.003, p95 159.288, p99 358.067, longest 776.263
+== the whole bot (council, one book on its shelf, river thinking), 4 threads
+both:council:shelf:OUT/two.shelf?kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02|over:streets=river&blind=0.2&known=0.01&menu=six-lean@shelf:OUT/two.shelf
+    opened in 0.84 s, 4 threads
+preflop     5416 moves, ms: median 0.757, p95 1.395, p99 1.595, longest 2.784
+flop        3861 moves, ms: median 0.991, p95 2.476, p99 2.759, longest 4.780
+turn        2563 moves, ms: median 0.952, p95 2.186, p99 2.639, longest 3.312
+river       1846 moves, ms: median 130.212, p95 411.206, p99 560.993, longest 846.823
+all        13686 moves, ms: median 0.906, p95 162.294, p99 360.132, longest 846.823
