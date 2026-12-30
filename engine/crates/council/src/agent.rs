@@ -863,7 +863,8 @@ impl Council {
             }
         }
         if let (true, [x], [answer]) = (self.trial.log, asked, &answers[..]) {
-            assert!(!pool && between.is_none() && within == 1.0 && pull.is_none() && louder.is_none() && deals == 1.0, "a log knows only the kinds as they are");
+            // With fitted models (`pull`) too every kind has an equal say as long as `between` isn't asked for.
+            assert!(!pool && between.is_none() && within == 1.0 && louder.is_none() && deals == 1.0, "a log knows only the plain average");
             let many = self.sharing(s.num_players(), s.current_player().expect("our turn"), known);
             let players = self.read(others, followed, known, &many);
             let way = self.bold_way(s, known);
