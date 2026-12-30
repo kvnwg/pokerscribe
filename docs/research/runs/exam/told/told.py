@@ -180,6 +180,20 @@ def other_shield(cfg, words):
     return [w for w in (*SHIELD, *BOLDER) if mine[w] != best[w]]
 
 
+def owners_line(cfg):
+    """What the owner says about a cheat against this very bot. The settings hold one line, or one for each bot by its name: {"told": {"holds": ..., "said": ...}, ...}.
+    One line for two bots is the told ones': an untold bot beside another one needs its own, because somebody who fakes weakness takes something else from it."""
+    what = "somebody who fakes weakness"
+    line = cfg[what]
+    if isinstance(line, dict) and "holds" not in line:
+        if strange := set(line) - {called(cfg, x) for x in ("AB" if B.two(cfg) else "A")} - set(cfg.get("who sits") or []):
+            sys.exit(f'"{what}" in the settings speaks of {", ".join(sorted(strange))}, who doesn\'t sit here')
+        line = line.get(called(cfg))
+    elif cfg.get("which") and not is_told(cfg, words_of(cfg)):
+        line = None
+    return K.found({what: line}, what)
+
+
 def right_typed(cfg, name):
     """Everything that can be wrong with a typed bot's entry, before a hand is played."""
     one = typed(cfg, TYPED + name)
@@ -696,7 +710,7 @@ def read_one(cfg, got, elsewhere=()):
     if wrong:
         return "\n".join(top + ["**No verdict. Nothing is read until this is right:**", "", *[f"- {w}" for w in wrong]])
     said, why = judged(cfg, figs, elsewhere)
-    (safe, said_of_him), told = K.found(cfg, "somebody who fakes weakness"), is_told(cfg, words_of(cfg))
+    (safe, said_of_him), told = owners_line(cfg), is_told(cfg, words_of(cfg))
     other = [] if told else other_shield(cfg, words_of(cfg))
     if said == "passes" and not told and (not other or safe):
         said = "passes: it may be adopted on the owner's word"
@@ -712,7 +726,9 @@ def read_one(cfg, got, elsewhere=()):
                    *[f"- {w}" for w in why], "", *(["**The word is right only where nobody else at the table is ours.** Whoever seats the bot says it, and with a second bot of ours at the table it must stay out.", "",
                    "**What a cheat may take** is the owner's to say. " + (said_of_him or "His line isn't there yet."), ""] if told else
                    ["**This bot isn't told that it sits alone.** " + ("It guards itself against a second bot of ours at the table as today's best does, so it may sit anywhere today's best may." if not other else
-                    f"**It doesn't guard itself as today's best does** ({', '.join(w + '=' for w in other)}), so what a cheat may take is the owner's to say. " + (said_of_him or "His line isn't there yet.")), ""]),
+                    (f"**It doesn't guard itself as today's best does** ({', '.join(w + '=' for w in guard)})" if (guard := [w for w in other if w in SHIELD]) else
+                     f"It guards itself against a second bot of ours at the table as today's best does, **but it plays its open hands in another way** ({', '.join(w + '=' for w in other)})")
+                    + ", so what a cheat may take is the owner's to say. " + (said_of_him or "His line isn't there yet.")), ""]),
                    f"## Mixed tables: what {called(cfg)} wins more than today's best", "", f"bb/100, one standard error after the ±. {sum(hands(p) for p in all_.values() if p['kind'] == 'mixed' and 'again' not in p and 'shown' not in p and p['test'] == 1):,} hands a test.", "", "| | Test 1 | Test 2 | Both | In plain chips |", "| --- | ---: | ---: | ---: | ---: |"]
     row = lambda words, bold="", **x: f"| {bold}{words}{bold} | {over(cfg, figs, tests=(1,), **x)} | {over(cfg, figs, tests=(2,), **x)} | {bold}{over(cfg, figs, **x)}{bold} | {over(cfg, figs, ' chips', **x)} |"
     lines += [row("All of them", "**"), *[row(f"{n} weak ones of five", ones=[n]) for n in cfg["weak ones"]], *[row(f"Beside `{k}`", kinds=[k]) for k in cfg["weak"]],
