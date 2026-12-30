@@ -1,6 +1,6 @@
 #!/bin/bash
 # A book for two players (README.md), step by step. $0, a free machine with 4 cores and 15 GB. Every step goes on after a stop: what is there isn't made again.
-#   bash two.sh build | room FILE... | try | speed MENU... | train NAME MENU ROUNDS SEED | judge STEP...
+#   bash two.sh build | room FILE... | try | speed MENU... | train NAME MENU ROUNDS SEED | judge STEP... | after
 # L: the folder for everything that never goes into the repository. CARDS: the k200 tables. T: threads.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); ROOT=$(cd "$D" && git rev-parse --show-toplevel)
@@ -84,5 +84,17 @@ judge() {
   esac || return 1; done
 }
 
-what=${1:?build, room, try, speed, train or judge}; shift
-case $what in build|room|try|speed|train|judge) "$what" "$@";; *) echo "no step $what"; exit 1;; esac
+after() { # when the book is trained: the partner at 200 blinds, then every question of section 4, one after the other, the rows pushed unread. A step that fails doesn't stop the others
+  until grep -q "TRAINED: book," "$L/steps.txt"; do sleep 20; done
+  export OLD=${OLD:-$L/partner/strategy-40000000.bps}
+  [ -s "$OLD" ] || BRANCH= STACK=200 bash "$D/two.sh" train partner five 40000000 1321023
+  for step in ${STEPS:-bots small-book half attack attack-wide old-attack old-book b0 thinking}; do
+    if [ "$step" = thinking ]; then PIECE=${PIECE:-100} timeout "${THINKSECONDS:-14400}" bash "$D/two.sh" judge thinking; [ $? != 124 ] || say "judge thinking: its four hours are over"
+    else bash "$D/two.sh" judge "$step"; fi
+    mkdir -p "$D/results/rows"; cp "$L"/rows/*.json "$D/results/rows/"; [ ! -s "$L/rows/b0.txt" ] || cp "$L/rows/b0.txt" "$D/results/rows/"
+    [ -z "${BRANCH:-}" ] || (cd "$ROOT" && git add "$D/results/rows" && git commit -qm "A BOOK FOR TWO PLAYERS: rows of the judging, unread: $step" -- "$D/results/rows" && git push -q origin "HEAD:refs/heads/$BRANCH") 2>> "$L/push.txt" || say "the rows of $step weren't pushed; the next step takes them along"
+  done; say "AFTER: every step was tried"
+}
+
+what=${1:?build, room, try, speed, train, judge or after}; shift
+case $what in build|room|try|speed|train|judge|after) "$what" "$@";; *) echo "no step $what"; exit 1;; esac

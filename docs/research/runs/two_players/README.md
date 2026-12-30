@@ -6,7 +6,7 @@ Our bot learned poker at a table with six chairs. With only two people at the ta
 saw that. Today it just pays whatever the other one asks, with any cards. So we write it a second book, only for two. The book is small, because two people can do far fewer things than six, and so our
 free computer can write a very fat one in one night. Then we let it play against others and against somebody who looks for holes in it.
 
-**Status (30 December 2026, 11:20 UTC): the wide book trains.** It will be done at about 15:15 UTC (estimated). The small book is ready since 08:42 UTC. No counted hand is played. **One thing in the plan changed at 11:16 UTC:** the
+**Status (30 December 2026, 11:20 UTC): the wide book trains.** It will be done at about 16:00 UTC (estimated), and the judging then starts by itself. The small book is ready since 08:42 UTC. No counted hand is played. **One thing in the plan changed at 11:16 UTC:** the
 wide book gets 74 million rounds and not 148, because my speed test was twice too hopeful (section 2, "What was wrong"). The trainer knows the game (section 1).
 Everything is offline: our own bots against each other.
 
@@ -101,15 +101,16 @@ fifth of the pot, two pots, the smallest raise. Weak people of the exam's kinds 
 
 ## 5. What is missing
 
-- **The old book of Phase 6 isn't on this machine** and isn't in the private storage. If it doesn't come, a partner of our own takes its place: the same menu as the small book, trained at 200 blinds and then sat
-  down with 100. That answers the same question, what it costs to believe in the wrong stacks, but not "are we better than our old book", and it will be said that way.
+- **The old book of Phase 6 isn't on this machine** and isn't in the private storage. It didn't come, so a partner of our own takes its place (fixed at 13:20 UTC, before the first counted hand): the small book's menu, trained at 200
+  blinds and then sat down with 100. It has 18.1 million places and gets 40 million rounds, so about as many for each place as the small book. That answers the same question, what it costs to believe in the wrong
+  stacks, but not "are we better than our old book", and it will be said that way. Tried with practice cards (seeds 1,321,054 and 055): it sits down at 100 blinds and makes no illegal move.
 - **Its place in the bot** is built on `claude/stack-sizes-1` and tested there: `shelf:LIST`, a list with one book a line (`engine/crates/search/src/shelf.rs`). A book says itself for how many players and blinds it
   is, so this one becomes one more line, and a table of two asks it. The notes about the players stay one set. Whether the whole bot sits down with a shelf of a six-player book and this one is the last check here.
 - The book itself never goes into the repository. Its sha256 and size will stand here.
 
 ## 6. The programs
 
-`two.sh` has every step: `build` (with the tests), `room` (old files in their small form, to make room on the disk), `try` (the whole way on a tiny scale, practice seeds), `speed`, `train`, `judge`. `match.py` plays
+`two.sh` has every step: `build` (with the tests), `room` (old files in their small form, to make room on the disk), `try` (the whole way on a tiny scale, practice seeds), `speed`, `train`, `judge`, and `after`, which waits for the book and then does all the rest by itself, the thinking last and for four hours. `match.py` plays
 two named bots heads-up in pieces. `read.py` reads one question at a time and refuses a match that isn't whole. The whole way ran on a tiny scale at 07:40 UTC (`two.sh try`): every program takes a file of two players. The training there had a practice seed. The matches took the first few deals of the counted seeds, but with that throwaway file. `places.py` counts trees. `engine/crates/blueprint/examples/heads_up_lbr.rs` points November's attacker at a table file.
 
 **Seeds** (`../../seeds.json`, `two-players`): 1,321,021 the book, 022 the small book, 023 the partner at 200 blinds. Cards: 1,321,031 and 032 (d), 033 and 034 (b), 043 to 046 (a, four programs side by side; it was 035, whose next three belong to c and f), 037 and 038 (f), 040 (g),
