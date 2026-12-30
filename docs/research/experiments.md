@@ -13809,6 +13809,17 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **New names are the weak side** (+56 on paper with five of ours). The mend, `lent=1`: the credit is shared among the councils that may be there. It costs one of ours alone 1.3 ± 1.4 of 35.0 bb/100 in the first 100 hands and nothing later.
 - The planner's cheat had never known the errors of the book, because he threw its dice with another function. Mended; knowing them brings nothing. Buying trust before the flop is cheaper than any payer known so far (0.55 ± 0.12 a booked blind), which lifts today's council on paper from +13.6 to +23.5.
 
+## 30 December 2026: he picks his cards, the cure, and a disguise made for B ($0)
+
+**Page:** `docs/research/runs/council/alone/PICKS.md`. The lab file, seeds 1,320,715 to 721. B is `trim-rise-0.02`, the second form in the exam of 30 December.
+
+- **He can't pick his cards.** A live cheat who steers the notes by hand pays for hands with bad cards as often as with good ones (30% to 44% good, chance is 30%). He is left with +2.0 bb/100 from two of ours with B
+  (paper +8.4) and 0.0 from five (paper +2.7); today's council: +3.6 and +3.7 (paper +9.0 and +22.8). One weak move is a small push, and the gate stays open for 6 to 10 hands after it.
+- **The cure is free:** `opens=start`, the gate as the notes had it when the hand began, costs -0.2 ± 0.9 bb/100 at the weak tables (96 evenings a kind). Built, off, not allowed in an exam.
+- **There is a disguise made for B.** After 100 hands of wild bluffs `trap6` takes 1.79 ± 0.15 blinds a hand from five open councils with B, 0.41 ± 0.09 with today's; after the disguises known so far B gives 0.46. It repeats
+  on fresh deals. The causes: the models are pulled towards what he showed, and B calls on their plain average. Live he gains nothing with it: -0.29 ± 0.19, -0.33 ± 0.18 and -0.37 ± 0.16 a hand (one, two and
+  five of ours) less than with `trap-all` in every hand at plain files, because the bluffing costs him 75 to 130 blinds beside weak players. Not struck on the real file yet.
+
 ## 30 December 2026: other stack sizes than 100 blinds, the first answer, and a fault with deep stacks mended ($0)
 
 **Page:** `docs/research/runs/stack_sizes/README.md`. Lab files that practised at 50 and at 200 blinds beside ours (100), seeds 1,320,741 to 780. Our files have only ever practised with 100.
