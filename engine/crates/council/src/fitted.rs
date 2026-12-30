@@ -11,7 +11,8 @@ use std::sync::{Arc, OnceLock};
 use nlhe::State;
 
 use crate::cards::{mask, Starts, HANDS, STARTS};
-use crate::models::{Boards, Halves, Model, Part};
+use crate::answers::Numbers;
+use crate::models::{Answers, Boards, Halves, Model, Part};
 use crate::people::Moods;
 use crate::spot::{Did, Facts, Seen};
 
@@ -414,6 +415,10 @@ impl PartialEq for Tailor {
 /// The models asked of a kind: their numbers, their corrections, and how well each foretold the player.
 fn fits(best: &[(usize, Model, f64)]) -> impl Iterator<Item = (usize, &Fit, f64)> {
     best.iter().map(|(i, model, told)| {
+        let mut model = model;
+        while let Model::Answers(x) = model {
+            model = &x.ours;
+        }
         let Model::Fitted(_, fit) = model else { unreachable!("they are fitted") };
         (*i, fit, *told)
     })
@@ -455,11 +460,21 @@ impl Tailor {
         }
     }
 
+    /// The models asked get the learner beside them for a part of their answers ([`Answers`]). For the next hand: they are made anew after each.
+    pub(crate) fn beside(&mut self, numbers: &Arc<Numbers>, part: f64) {
+        for (_, model, _) in self.best.iter_mut().flatten() {
+            let ours = std::mem::replace(model, Model::Learned(0, 0));
+            let ours = if let Model::Answers(x) = ours { x.ours.clone() } else { ours };
+            *model = Model::Answers(Arc::new(Answers { ours, numbers: Arc::clone(numbers), part }));
+        }
+    }
+
     /// As words, and back, to the last digit: the way, and by kind how well it did, how many models are asked, and of each its number, how well it
     /// did and its corrections. What the models learned from isn't in it.
     pub(crate) fn words(&self) -> String {
         let Some(Way { pull: Pull { before, after, floor, tilt, start }, fitted, asked, set }) = self.way else { return String::new() };
         assert!(tilt == 0.0 && start == 0.0, "the notes of a council whose models may be tilted, or start elsewhere, have no form on paper yet");
+        assert!(self.best.iter().flatten().all(|x| !matches!(x.1, Model::Answers(_))), "the notes of a council with a learner (answers=) have no form on paper yet");
         let mut words = format!("{before:?}:{after:?}:{floor:?}:{fitted}:{asked}:{set}");
         for (told, best) in self.kinds.iter().zip(&self.best) {
             words += &format!(" {told:?} {}", best.len());

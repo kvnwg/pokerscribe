@@ -1,6 +1,6 @@
 # Better corrections for the braver council ($0, on a lab file)
 
-**Status, 30 December 2026, 11:58 UTC: CLOSED. `pull=1:1:0.03` stays. The comparison with strangers was stopped at 109 of its 125 tables on the manager's word, because the climb (`../../rest/climb/README.md`) had answered the question on the real file: corrections twice as far win +1.8 ± 0.9, too little to go on.** On our own practice players they had won 5.8 ± 1.7. Nothing here adopts anything.
+**Status, 30 December 2026, 11:54 UTC: CLOSED. `pull=1:1:0.03` stays. The comparison with strangers was stopped at 109 of its 125 tables on the manager's word, because the climb (`../../rest/climb/README.md`) had answered the question on the real file: corrections twice as far win +1.8 ± 0.9, too little to go on.** On our own practice players they had won 5.8 ± 1.7. Nothing here adopts anything.
 
 **Like you're five.** Our robot asks four advisers how a player plays. While it plays, it corrects the advisers: "this one folds more than you say". The robot with corrected advisers wins the most from weak players. We never asked how strongly it should correct them now that it dares more. We try some ways on players of our own, and then test the best one on others.
 

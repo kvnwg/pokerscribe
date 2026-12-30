@@ -26,7 +26,7 @@
 //! `--maker gut`: the blind kind (`engine/crates/gut`). Nobody looks into it, so there is no truth and no crowd: the truth's numbers are those of somebody who
 //! says nothing (1 for everything), and only the difference of two forecasts means something there.
 //!
-//! `--answers cards|table`: nothing is foretold. Every decision of every hand (the first ones too) is written down for the learner for the answers
+//! `--answers cards|table|learned`: nothing is foretold. Every decision of every hand (the first ones too) is written down for the learner for the answers
 //! (`docs/research/runs/council/answers/README.md`, `answers.py` there reads it): the spot, what the player did, what he held; with `table` also 64 hands
 //! that he could have had. `--maker wide`: a new wide crowd every session (`own::wide`), only for this.
 //!
@@ -497,6 +497,22 @@ fn main() {
     played.sort_by_key(|x| x.0);
 
     if let Some(how) = args.get("answers") {
+        if how == "learned" {
+            // What the engine's learner makes of the first hands if it sees every card, to be held against what `answers.py` makes of them.
+            for (session, hands) in &played {
+                let mut learner = council::answers::Learner::default();
+                let start = std::time::Instant::now();
+                for (s, ids) in &hands[..before] {
+                    let ids: Vec<Option<u32>> = ids.iter().map(|&id| Some(id).filter(|x| *x != 0)).collect();
+                    learner.watch(s, ids.iter().position(|x| x.is_none()).expect("we sit somewhere"), &ids, |_| true);
+                    learner.learn(council::answers::FirstGuess::get(), |_| true);
+                }
+                eprintln!("{before} hands learned in {:.2} s", start.elapsed().as_secs_f64());
+                let all: Vec<u8> = (1..6).flat_map(|id| learner.numbers(id).expect("somebody").to_vec()).flat_map(f64::to_le_bytes).collect();
+                std::fs::write(format!("{out}/{name}-{session}.learned"), all).expect("written");
+            }
+            return;
+        }
         let table = match how.as_str() { "table" => true, "cards" => false, x => panic!("--answers {x}: cards or table") };
         let us_at = |ids: &[u32]| ids.iter().position(|&id| id == 0).expect("we sit somewhere");
         let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().expect("a thread pool");

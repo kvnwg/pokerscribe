@@ -15,6 +15,7 @@ use nlhe::{Action, Card, State};
 use outside::plcp::reader::Reader;
 
 use crate::account::paid;
+use crate::answers::{FirstGuess, Learner};
 use crate::cards::{Starts, HANDS, STARTS};
 use crate::dice::{mix, Dice};
 use crate::fitted::{Pull, Way};
@@ -234,6 +235,8 @@ pub struct Trial {
     pub pull: Option<Pull>,
     /// With `pull`: so many models of each kind are fitted, the most different ones ([`crate::unlike`]).
     pub fitted: usize,
+    /// With `pull`: the part that a learner has in what the models answer to a bet or a raise ([`crate::answers`]). 0: there is none, as in every named council.
+    pub answers: f64,
     /// The part of the average that single people have ([`Kind::People`]), whatever the number of kinds. `None`: as much as every other kind.
     pub voice: Option<f64>,
     /// [`Weighing::allowed`]: what it leaves out.
@@ -324,7 +327,7 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
-    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
+    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `answers=X` ([`Trial::answers`]), `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
     /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `bold=PAYS:FROM:WAY+...` ([`Bold`]),
     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
@@ -389,6 +392,7 @@ impl Trial {
                 Some(("within", x)) => trial.within = x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?,
                 Some(("between", x)) => trial.between = Some(x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?),
                 Some(("keep", x)) => trial.keep = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
+                Some(("answers", x)) => trial.answers = x.parse().ok().filter(|x| (0.0..=1.0).contains(x)).ok_or_else(wrong)?,
                 Some(("pull", x)) => {
                     let numbers = x.split(':').map(|x| x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong));
                     let &[before, after, floor] = &numbers.collect::<Result<Vec<f64>, _>>()?[..] else { return Err(wrong()) };
@@ -425,7 +429,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, bold: [None; BOLD], guests: None }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, answers: 0.0, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, bold: [None; BOLD], guests: None }
     }
 }
 
@@ -522,6 +526,7 @@ impl Council {
         assert!(trial.keep == 0.0 || (trial.between.is_some() && !trial.pool), "keep= is a floor for the kinds' say in an average, with between=");
         assert!(trial.voice.is_none() || (!trial.agree && !trial.pool && self.options.kinds.contains(&Kind::People)), "voice= is the part of single people in an average");
         assert!(trial.shy.is_none() || trial.pull.is_none(), "shy= and pull= are two ways to correct a model");
+        assert!(trial.answers == 0.0 || trial.pull.is_some(), "answers=X stands beside fitted models: give it pull=");
         let plain = trial.within == 1.0 && trial.between.is_none() && !trial.pool && trial.diary == 0.0;
         assert!(trial.guests.is_none() || (plain && self.options.gate && self.options.notes && self.options.pays.is_some()), "guests= is for a council with notes, the gate and an account, and with the usual say of the kinds");
         let fitted = self.order.iter().map(|x| x.iter().take(trial.fitted).copied().collect()).collect();
@@ -1375,6 +1380,8 @@ struct Seated {
     /// Whether the second file plays the hand, once we have had a decision, and against whom, counted from the button.
     second: Option<bool>,
     met: [bool; SEATS],
+    /// What it learned of everybody's answers ([`Trial::answers`]).
+    learner: Learner,
 }
 
 impl Seated {
@@ -1402,6 +1409,7 @@ impl Seated {
             probs: ActionProbs::new(),
             second: None,
             met: [false; SEATS],
+            learner: Learner::default(),
         }
     }
 
@@ -1450,6 +1458,7 @@ impl Seated {
 impl Player for Seated {
     fn begin_session(&mut self, session: u64) {
         self.notes.clear();
+        self.learner = Learner::default();
         self.session = (session, 0);
     }
 
@@ -1520,6 +1529,18 @@ impl Player for Seated {
                         notes.settle_lent(costs[seat] / whole, gave, times, self.council.kept_back(many[seat]), debts);
                     } else if debts { notes.settle_with_debts(costs[seat], gave) } else { notes.settle(costs[seat], gave) }
                     booked += gave;
+                }
+            }
+        }
+        if self.council.trial.answers > 0.0 {
+            let ids: Vec<Option<u32>> = (0..n).map(|p| view.player_id(p).filter(|_| p != view.seat())).collect();
+            self.learner.watch(&s, view.seat(), &ids, |p| view.shown(p).is_some());
+            let Seated { learner, notes, council, .. } = self;
+            // Who is rather a copy of our file than anybody else has no say in what the table has in common.
+            learner.learn(FirstGuess::get(), |id| notes.get(&id).is_some_and(|x| x.unlike_us(council.library().iter().map(|_| 0.0)) > 0.0));
+            for id in ids.into_iter().flatten() {
+                if let (Some(numbers), Some(tailor)) = (learner.numbers(id), notes.get_mut(&id).and_then(|x| x.tailor.as_mut())) {
+                    tailor.beside(numbers, council.trial.answers);
                 }
             }
         }

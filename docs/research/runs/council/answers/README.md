@@ -46,6 +46,7 @@ Chosen on 24 sessions a crowd of the choosing players, after two mistakes in the
 - **A hidden hand counts by the player's own numbers over all his moves in the hand,** not by the types' range as the plan said. With the types' ranges the learner got worse the longer it watched. For that it also has a formula for betting and for entering, so it is a small model of the whole player.
 - **The first guess is tight:** the wide crowds count together as one crowd, and both spreads are 0.6 of what the made-up players had. Looser guesses were much worse.
 - **The council's models are asked without the crowd's relatives** (no G for the G players, neither T nor D for either of them, no R for R), because the learner hasn't met them either. The plan forgot that our own makers' relatives sit in the council. The comparison with all four kinds stands beside it, and there the learner alone loses at our own makers. At the folk and at `gut` both are the same.
+- **One word was taken out after 12:49 UTC, at about 13:03, before any counted hand was read:** "the raiser was us". The hands that the engine plays out in its head don't say who "us" is, so the learner that plays can't use it. The formula has 69 numbers a player without it.
 
 **The rule's figure** is the council's models with the learner's half less the same models alone; the learner alone stands beside it. The bar stays: 0.03 bits an answer in the mean of the six by 2.5 errors, and not behind at the folk.
 

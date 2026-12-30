@@ -6,6 +6,7 @@ use std::sync::{Arc, OnceLock};
 use nlhe::{Action, Card, State, Street};
 
 use crate::amateur::{Amateur, Holds};
+use crate::answers::{self, Numbers, Spot};
 use crate::cards::{self, made, mask, seen_by_amateur, strength, OnBoard, Starts, HANDS, NO_DRAW, STARTS};
 use crate::dice::{mix, Dice};
 use crate::doubles::{self, Doubles, Holding};
@@ -91,6 +92,46 @@ pub enum Model {
     Shy(Arc<Model>, Shy),
     /// For measurements only ([`Halves`]).
     Halves(Arc<Halves>),
+    /// A fitted model whose answers to a bet are partly those of the learner ([`crate::answers`]). Only in a council that a trial asks for it.
+    Answers(Arc<Answers>),
+}
+
+/// A model with the learner beside it: against a bet after the flop, or a raise before it, the player does with a chance of `part` what the learner says, else what the model says.
+#[derive(Clone, Debug)]
+pub struct Answers {
+    pub ours: Model,
+    pub numbers: Arc<Numbers>,
+    pub part: f64,
+}
+
+impl Answers {
+    fn act(&self, s: &State, held: &Held, moods: &Moods, dice: &mut Dice) -> Action {
+        let spot = Spot::of(s);
+        if !spot.answers() || dice.unit() >= self.part {
+            return self.ours.act_feeling(s, held, moods, dice);
+        }
+        let hand = answers::looks(s.board().is_empty(), ((held.1 + 1.0) / 2.0) as f32, held.2[0], held.2[1]);
+        match drawn(&spot.with(&self.numbers).chances(&hand), dice.unit(), Did::Call as usize) {
+            0 => Action::Fold,
+            2 => Action::Call,
+            _ => self.ours.raises(s, &Facts::of(s), held, moods, dice),
+        }
+    }
+
+    /// Both together, by hand: `ours` is the model's word with the weights already in it.
+    fn weigh(&self, boards: &Boards, o: &Seen, weights: &mut [f64], ours: impl FnOnce(&mut [f64])) {
+        if !Spot::of(&o.at).answers() {
+            return ours(weights);
+        }
+        let before = weights.to_vec();
+        ours(weights);
+        let theirs = answers::chances(&self.numbers, boards, o);
+        let start = &Starts::get().start;
+        for (i, (w, before)) in weights.iter_mut().zip(before).enumerate().filter(|x| x.1 .1 > 0.0) {
+            let theirs = theirs[if o.street == 0 { start[i] as usize } else { i }];
+            *w = (1.0 - self.part) * *w + self.part * before * theirs;
+        }
+    }
 }
 
 /// A model that is told a part of the truth about its player: what a council would win if that part of its models were right. **For measurements only,** as [`OpenBook`]
@@ -247,6 +288,14 @@ impl Model {
             Model::Open(_) => unreachable!("{NEEDS_STATE}"),
             Model::Shy(m, _) => m.before(o),
             Model::Halves(_) => unreachable!("{NEEDS_STATE}"),
+            Model::Answers(x) => {
+                let ours = x.ours.before(o);
+                if !Spot::of(&o.at).answers() {
+                    return ours;
+                }
+                let theirs = answers::chances(&x.numbers, &Boards::default(), o);
+                std::array::from_fn(|k| (1.0 - x.part) * ours[k] + x.part * theirs[k])
+            }
             Model::Fitted(..) => {
                 let mut range = Range(vec![1.0; STARTS]);
                 self.weigh_fitted(&Boards::default(), o, &mut range);
@@ -320,6 +369,7 @@ impl Model {
             Model::Person(m) => m.weigh(o, boards.sorted(o.street), weights),
             Model::Open(_) | Model::Halves(_) => unreachable!("{NEEDS_STATE}"),
             Model::Shy(..) => unreachable!("it was asked above"),
+            Model::Answers(x) => x.weigh(boards, o, weights, |w| x.ours.weigh(boards, o, w)),
             Model::Fitted(..) => {
                 let mut range = Range(weights.to_vec());
                 self.weigh_fitted(boards, o, &mut range);
@@ -353,6 +403,7 @@ impl Model {
         match self {
             Model::Open(book) => book.weigh(s, o.did, weights),
             Model::Halves(x) => if x.part.holds { &x.truth } else { &x.ours }.weigh_at(boards, o, s, weights),
+            Model::Answers(x) => x.weigh(boards, o, weights, |w| x.ours.weigh_at(boards, o, s, w)),
             _ => self.weigh(boards, o, weights),
         }
     }
@@ -389,7 +440,7 @@ impl Model {
                 let left = shy.at(&o.facts).map_or(1.0, |c| left(c, boards.on(o.street).place[i] as f64));
                 if o.did == Did::Fold { 1.0 - (1.0 - chance) * left } else { chance * left }
             }
-            Model::Wrong(_) | Model::Fitted(..) => {
+            Model::Wrong(_) | Model::Fitted(..) | Model::Answers(_) => {
                 let mut one: Vec<f64> = (0..HANDS).map(|k| if k == i { 1.0 } else { 0.0 }).collect();
                 self.weigh(boards, o, &mut one);
                 one[i]
@@ -422,9 +473,9 @@ pub fn likely_before(model: &Model, seen: &[Seen]) -> f64 {
 #[derive(Clone, Copy, Default)]
 pub struct Memo([Option<Held>; 4]);
 
-/// What a hand is to a player on one street, and for a corrected model how good it is, from -1 to 1.
+/// What a hand is to a player on one street, for a corrected model how good it is, from -1 to 1, and for the learner its draw and what an amateur sees.
 #[derive(Clone, Copy, Debug)]
-pub(crate) struct Held(What, f64);
+pub(crate) struct Held(What, f64, [u8; 2]);
 
 #[derive(Clone, Copy, Debug)]
 enum What {
@@ -447,11 +498,15 @@ impl Model {
         if let Model::Halves(x) = self {
             return x.ours.hold(hand, board, dice);
         }
-        let (Model::Fitted(model, _) | Model::Shy(model, _)) = self else { return Held(self.what(hand, board, dice), f64::NAN) };
+        if let Model::Answers(x) = self {
+            let held = x.ours.hold(hand, board, dice);
+            return if board.is_empty() { held } else { Held(held.0, held.1, [strength(hand, board).1, seen_by_amateur(hand, board)]) };
+        }
+        let (Model::Fitted(model, _) | Model::Shy(model, _)) = self else { return Held(self.what(hand, board, dice), f64::NAN, [0; 2]) };
         let what = model.what(hand, board, dice);
         let starts = Starts::get();
         let place = if board.is_empty() { 1.0 - starts.place[starts.at(hand)] } else { beaten(hand, board, dice) };
-        Held(what, 2.0 * place - 1.0)
+        Held(what, 2.0 * place - 1.0, [0; 2])
     }
 
     fn what(&self, hand: [Card; 2], board: &[Card], dice: &mut Dice) -> What {
@@ -469,7 +524,7 @@ impl Model {
             Model::Double(_) => What::Double(doubles::holding(hand, board, dice)),
             Model::Person(_) => What::Sort(people::sort(hand, board)),
             Model::Open(_) | Model::Wrong(_) => What::Open(hand),
-            Model::Fitted(..) | Model::Shy(..) | Model::Halves(_) => unreachable!("a corrected model of a corrected model"),
+            Model::Fitted(..) | Model::Shy(..) | Model::Halves(_) | Model::Answers(_) => unreachable!("a corrected model of a corrected model"),
         }
     }
 
@@ -492,6 +547,7 @@ impl Model {
             (Model::Wrong(w), What::Open(hand)) => w.act(s, *hand, dice),
             (Model::Open(book), What::Open(_)) => book.act(s, dice.next()),
             (Model::Halves(x), _) => x.act(s, held, moods, dice),
+            (Model::Answers(x), _) => x.act(s, held, moods, dice),
             (Model::Fitted(model, fit), what) => model.act_corrected(s, &f, what, held.1, fit, moods, dice),
             (Model::Shy(model, shy), _) => {
                 let action = model.act_feeling(s, held, moods, dice);
@@ -522,13 +578,27 @@ impl Model {
             0 => Action::Fold,
             1 => Action::Check,
             2 => Action::Call,
-            _ => match (self, held) {
-                (Model::Invented(m), _) => m.raise(s, f, dice.unit()),
-                (Model::Amateur(m), What::Amateur(h)) => m.raise(s, f, h, dice),
-                (Model::Learned(file, _), _) => sizes(*file).raise(s, f, dice),
-                (Model::Person(m), What::Sort(x)) => m.raise(s, *x, moods, dice),
-                _ => files().doubles.sizes.raise(s, f, dice),
-            },
+            _ => self.raise(s, f, held, moods, dice),
+        }
+    }
+
+    /// How high this player bets or raises if it does.
+    fn raise(&self, s: &State, f: &Facts, held: &What, moods: &Moods, dice: &mut Dice) -> Action {
+        match (self, held) {
+            (Model::Invented(m), _) => m.raise(s, f, dice.unit()),
+            (Model::Amateur(m), What::Amateur(h)) => m.raise(s, f, h, dice),
+            (Model::Learned(file, _), _) => sizes(*file).raise(s, f, dice),
+            (Model::Person(m), What::Sort(x)) => m.raise(s, *x, moods, dice),
+            _ => files().doubles.sizes.raise(s, f, dice),
+        }
+    }
+
+    /// The same of a model with corrections.
+    fn raises(&self, s: &State, f: &Facts, held: &Held, moods: &Moods, dice: &mut Dice) -> Action {
+        match self {
+            Model::Fitted(m, _) | Model::Shy(m, _) => m.raise(s, f, &held.0, moods, dice),
+            Model::Halves(x) => x.ours.raises(s, f, held, moods, dice),
+            _ => self.raise(s, f, &held.0, moods, dice),
         }
     }
 
@@ -537,6 +607,7 @@ impl Model {
         match self {
             Model::Shy(model, _) => model,
             Model::Halves(x) => x.ours.as_it_was(),
+            Model::Answers(x) => x.ours.as_it_was(),
             _ => self,
         }
     }

@@ -3,6 +3,9 @@
     python3 answers.py prior DATA/train OUT.npz [--without=G,T]                 what a made-up player's numbers usually are, from hands with known cards
     python3 answers.py bits DATA/choose PRIORDIR [--crowds=G,T] [--rows=FILE]   bits an answer against the council's own models, every crowd by a prior that never met it
 
+    python3 answers.py show ROWS.npz                                            the same table again
+    python3 answers.py file PRIOR.npz answers.bin                               a first guess for the engine
+
 `bits.rs --answers` writes the tables, data.sh runs it. Needs numpy.
 """
 
@@ -26,7 +29,7 @@ FLOOR = 0.01
 
 # The numbers of a player, by what is asked: entering the pot, answering a raise before the flop, answering a bet after it, betting himself after it. Staying in and raising each.
 ENTER, BEFORE, AFTER, LEAD = range(4)
-STAY = [6, 10, 17, 0]
+STAY = [6, 10, 16, 0]
 UP = [5, 7, 12, 13]
 SIZES = [s + u for s, u in zip(STAY, UP)]
 START = np.cumsum([0] + SIZES)
@@ -56,7 +59,7 @@ def words(block, x, place, draw, sees):
         return pack(stay), pack([one, z, top, b(size), b(again), b(more / 2), b(price)])
     top = np.maximum(z - 0.5, 0) * 2
     deep = np.log2(np.maximum(x["call"], 0.5) / 4) / 2
-    stay = [one, z, top, draw == 1, draw == 2, sees >= 1, sees >= 2, sees >= 3, b(price), b(price) * z, b(deep), b(deep) * z, b(turn), b(river), b(more / 2), b(again), b(x["ours"] > 0)]
+    stay = [one, z, top, draw == 1, draw == 2, sees >= 1, sees >= 2, sees >= 3, b(price), b(price) * z, b(deep), b(deep) * z, b(turn), b(river), b(more / 2), b(again)]
     return pack(stay), pack([one, z, top, draw == 2, sees >= 2, sees >= 3, b(price), b(deep), b(turn), b(river), b(more / 2), b(again)])
 
 
@@ -325,6 +328,9 @@ def main():
     if what == "prior":
         middle, between, within = prior(folder, [x for x in options.get("without", "").split(",") if x])
         return np.savez(plain[0], middle=middle, between=between, within=within)
+    if what == "file":  # for the engine: python3 answers.py file PRIOR.npz answers.bin
+        z = np.load(folder)
+        return np.concatenate([z[k].ravel() for k in ("middle", "between", "within")]).astype("<f4").tofile(plain[0])
     rows = {}
     with multiprocessing.Pool(4) as pool:
         for maker in options.get("crowds", ",".join(CROWDS)).split(","):
