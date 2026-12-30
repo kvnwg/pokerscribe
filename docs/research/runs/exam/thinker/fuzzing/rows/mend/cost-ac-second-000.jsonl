@@ -1,0 +1,9 @@
+{"cost": "ac", "table": "second", "seed": 1321731, "hands": 300}
+{"arms":[{"chips":-27601.11,"decisions":339,"forks":0,"noise":[0.0,0.0,0.0],"odd":0,"pricing":36.72,"streets":[0.0,0.0,0.0,0.0],"thinking":595.0,"ways":[0.0,0.0,0.0]}],"each":[],"file":6471.0,"hands":300,"number":2,"seconds":765.33}
+{"detail":[[]],"number":2}
+{"arms":[{"chips":-18177.21,"decisions":353,"forks":0,"noise":[0.0,0.0,0.0],"odd":0,"pricing":39.25,"streets":[0.0,0.0,0.0,0.0],"thinking":619.69,"ways":[0.0,0.0,0.0]}],"each":[],"file":-22471.76,"hands":300,"number":3,"seconds":794.37}
+{"detail":[[]],"number":3}
+{"arms":[{"chips":17312.59,"decisions":355,"forks":0,"noise":[0.0,0.0,0.0],"odd":0,"pricing":38.23,"streets":[0.0,0.0,0.0,0.0],"thinking":622.05,"ways":[0.0,0.0,0.0]}],"each":[],"file":1854.33,"hands":300,"number":1,"seconds":794.9}
+{"detail":[[]],"number":1}
+{"arms":[{"chips":17855.21,"decisions":358,"forks":0,"noise":[0.0,0.0,0.0],"odd":0,"pricing":34.72,"streets":[0.0,0.0,0.0,0.0],"thinking":709.71,"ways":[0.0,0.0,0.0]}],"each":[],"file":-15257.0,"hands":300,"number":0,"seconds":863.2}
+{"detail":[[]],"number":0}

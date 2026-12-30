@@ -4,7 +4,9 @@
 
 When somebody bets a little, our file thinks it was more, and gives up too often. Somebody who knows this takes 10 blinds in a hundred hands from the file. Our real bot also thinks for itself when two are left, so perhaps it doesn't fall for it. We played it. It doesn't: he wins nothing from our real bot. But where three or more are left our bot doesn't think, and there he still wins 2 or 3. So here are three small mends. Each is one word in the bot's name. None of them needs training. Before we take one, we ask two things: is the hole shut, and does it cost us anything against ordinary people, who bet small for honest reasons?
 
-**Status (19:20 UTC): the plan is ready, no counted hand is played.** The match against the whole best bot is read ([README.md](README.md)): **the hole is closed there, -0.10 ± 1.15.** So step 2 falls away, and with it `a` and `ac` as mends for our bot. What is left is +2.47 ± 0.30 in pots of three and more, and that is where `bc` speaks: steps 0, 1 and 3 for `bc` stay as written, with the eight lines in section 5. The words are built, off unless named.
+**Status (20:07 UTC): STOPPED AT STEP 0, by the rule.** Among `second` the word `ac` changed nothing in 1,200 hands, as it must. Among `small` it changed 8 decisions in 1,200 hands (± 0.02 bb/100, so nothing in chips), and the rule allows none. The cause is found and isn't a fault in the words: the condition was wrong. What I propose instead stands under step 0, and it needs the manager's word. No line for `bc` is to be started before that.
+
+The match against the whole best bot is read ([README.md](README.md)): the hole is closed there, -0.10 ± 1.15. So step 2 falls away, and with it `a` and `ac` as mends for our bot. What is left is +2.47 ± 0.30 in pots of three and more, and that is where `bc` speaks.
 
 ## 1. Where it comes from
 
@@ -93,6 +95,18 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 
 **Step 0, the zero.** Among `second` and `small` the word `ac`, which holds every change, makes no decision otherwise than today's bot: 0 of 1,200 hands each. One would be enough to stop. In the practice: 0 in 100 hands of `second`.
 
+**Read at 19:43 UTC on 30 December: `second` 0 of 1,200 hands, `small` 8 decisions in 1,200 hands. Stopped.** (`rows/mend/cost-ac-second-000.jsonl`, `cost-ac-small-000.jsonl`.) Why, with one of these hands printed out:
+
+- **The stranger makes no strange bet there. Our own council thinks of one.** Once it has notes on somebody it weighs moves in sizes of its own: a third, two thirds, one or 1.6 of the pot (`engine/crates/council/src/rule.rs`). For each it asks what a copy of our file would answer, because the price against copies counts too. 1.6 pots is over our tree's largest bet (1.5 with two left), so with `big-between` our file folds a bit more to it, and the council's sums change a little. With three left the same holds for a third of the pot and `small-folds-many`.
+- *(Being checked: the same hands with the council's notes off must show 0.)* **So the words can never be exactly 0 in the whole bot, whoever sits there,** only in the file. I hadn't thought of the council when I wrote the condition. `second` came out at 0 because the council has hardly any notes on somebody who plays that well.
+- **`small-bets` (the word in `a`, there before) has a second, smaller cause:** after a limp our tree's raise is bigger than the stranger's, so the two count different pots, and a third of the one, rounded to whole chips, is 0.3295 instead of 0.3306. The word takes that for a smaller bet and cuts 0.2% of the folds. The two new words forgive 2%, so they don't have this.
+
+**Proposed in its place, before any hand of `bc`:**
+
+1. **The zero is asked of the file alone,** where it belongs: our plain file with `b` or `c` against the same file without, among `second` and among `small`, no council and no thinking. It must be exactly 0.
+2. **`second` and `small` are played with `bc` like the outside bot** and count in the mean of the strong strangers with what they show and their own errors, not as 0. The line stays: x - 2 errors > -0.2. 1,200 hands each are enough, the error was 0.02.
+
+
 **Step 1, in the file alone, about an hour on one machine.** The six habits of the table above and five opposite ones (`counter.txt`: small bets and smallest raises with *good* hands, two and a half pots with *weak* ones, for somebody who has seen that we don't fold any more), 60,000 hands each against five of our plain file with `today`, `a`, `b`, `c`, `ac` and `bc`, all on the same cards (1,321,721). It says what each word mends by itself. **A word drops out here if one of the eleven habits wins more than 5 from it, two errors included, and more than from today's reading.** For `t-ours` against `a` the old page has the answer already (`honest`: 3.83 ± 0.38).
 
 **Step 2, only if the hole is open in the whole best bot.** First the whole bot's own rows say where the rest is won (`where.py`, by street, by two or more, by size). A word is played on only if more than half of the win lies where the word speaks. Then `t-ours` against five of the whole best bot with that word, 20,000 hands on the cards of the first match (1,321,348), so the difference is read hand by hand on the same cards. About 5 core seconds a hand, 28 core hours a word: five free machines for an hour and a half.
@@ -103,7 +117,7 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 **Step 3, the cost.** `bc` goes first, because it speaks only where nobody thinks, and that rest stays open whatever the thinking does. So it is played also if the hole isn't open in the whole bot. Then `b` and `c` by themselves, if `bc` fails, to see which half is at fault. `a` and `ac` are played only if step 2 needs them. Council on, thinking on, everybody else as in the exam:
 
 - **At most 0.5 bb/100 lost at the folk, and at most 0.5 at the mean of the exam's three, two errors included** (x - 2 errors > -0.5, each of the two by itself).
-- **Among strong strangers no loss at 0.2** (the manager, 15:17 UTC), read as the exam reads it: the mean of `second`, `small` and the outside bot, two errors included (x - 2 errors > -0.2). The first two are exactly 0 by step 0, so it allows 0.6 at the outside bot by itself; his own figure is said beside it, so that nothing hides in a mean.
+- **Among strong strangers no loss at 0.2** (the manager, 15:17 UTC), read as the exam reads it: the mean of `second`, `small` and the outside bot, two errors included (x - 2 errors > -0.2). The first two were to be exactly 0 by step 0 (now: measured, see there), so it allows about 0.6 at the outside bot by itself; his own figure is said beside it, so that nothing hides in a mean.
 - `gut` and the mixed table are reported. No line was given for them. If a word loses more than 0.5 for certain at one of them, that stands in the headline, and the manager decides.
 
 **When `bc` counts as a mend** (added at 19:15 UTC, after the match against the whole bot and before any hand of the mend, because step 2 fell away and with it the line that said "shut"): in step 1, what `t-ours` wins in pots of three and more from the plain file that reads with `bc`, less half of what he wins there from today's reading, plus two errors of that difference, is under 0. The same cards, `where.py`. Today it is +2.06 ± 0.15 there. If `bc` doesn't reach it, `b` and `c` by themselves are asked the same.
