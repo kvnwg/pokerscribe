@@ -1,0 +1,2 @@
+formula: paper   +28.0 ±  4.8, played   +26.8 ±  6.2, paper less played    +1.2 ±  3.9
+amateur: paper    +8.9 ±  2.5, played    +3.7 ±  4.3, paper less played    +5.2 ±  5.0

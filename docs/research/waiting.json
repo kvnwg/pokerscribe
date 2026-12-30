@@ -157,11 +157,21 @@
    "name": "trust-alone",
    "worth": "big",
    "what": "A price that goes by the square of the number of councils that there may be, and a large credit (`copies=2`): careful among copies of ours, generous when we sit alone",
-   "figure": "on paper somebody who knows everything takes +5.0 (+6.5) from five of ours instead of today's +13.6 (+22.3), and from one alone about as much as from the same council without it. What it wins at weak tables is being played",
+   "figure": "first look on the real file, 8 sessions a kind of weak player: +34.1 ± 7.0 bb/100 more than today's council, on cards that flatter (best guess about 25). On paper somebody who knows everything takes +5.0 (+6.5) from five of ours instead of today's +13.6 (+22.3), about +22 from two and from one alone. Coming back under new names is the hole, and a shared credit (`lent=1`) closes it. Among strong strangers not settled",
    "where": "docs/research/runs/council/alone/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "the manager's container (first look), claude/fresh-eyes-1 (tries to break it), claude/mixed-pots-1 (strong strangers), the second rented job"
+   "who": "five free machines (weak tables), the manager's container and claude/mixed-pots-1 (strong strangers), claude/fresh-eyes-1 (the ways to break it at the table), claude/bold-rented-1 (the second rented job, ready, waits for the owner's Mac)"
+  },
+  {
+   "name": "safer-alone",
+   "worth": "big",
+   "what": "The new trust rule without extra calls and extra bluffs, and with a shared credit: nearly the same win, and much less for a cheat",
+   "figure": "on the lab file these two kinds of moves are a tenth of the win and nearly half of what the worst cheat takes. On the real file: not known yet",
+   "where": "docs/research/runs/council/alone/safer/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "13 free machines since 29 December, 23:50 UTC: five kinds of weak tables, eight shares of the cheat"
   },
   {
    "name": "mixed-pots",
@@ -179,21 +189,21 @@
    "name": "worth-their-price",
    "worth": "big",
    "what": "Which braver moves win much from weak players and give little to a cheat: only those are made, at a lower price",
-   "figure": "not known yet. As long as the accounts run dry the win is (gain a hand) / (price a hand) times what is booked, so a better ratio multiplies it",
-   "where": "docs/research/runs/council/judge/README.md",
-   "state": "running",
+   "figure": "no: on the lab file the forms that the paper picks are 11.7 ± 1.1 bb/100 behind today's best form in its frame, because full accounts lose what is left out. Worth keeping: calls where the file folds and extra bluffs win 5 of 49 and give the worst cheat 37 of 81",
+   "where": "docs/research/runs/council/worth_price/README.md",
+   "state": "done",
    "waits_for": [],
-   "who": "a helper since 29 December, 20:50 UTC (claude/council-judge-1)"
+   "who": ""
   },
   {
    "name": "unshown-gifts",
    "worth": "big",
    "what": "The accounts also count the mistakes of hands where no cards are shown, by a score that nobody can fake",
-   "figure": "first look (lab file, five weak kinds): 32.6 ± 1.4 big blinds a session given away before the flop that nobody sees, beside 48.6 ± 5.8 that are booked. A bound on what is there, not a win",
-   "where": "docs/research/runs/council/PLAN.md",
-   "state": "running",
+   "figure": "a lot is hidden (32.6 ± 1.4 big blinds a session before the flop) and it can't be booked safely: at best 5.8 of it, less than today's book sees of the same decisions",
+   "where": "docs/research/runs/council/unshown/README.md",
+   "state": "done",
    "waits_for": [],
-   "who": "a helper since 29 December, 21:08 UTC (claude/fresh-eyes-1)"
+   "who": ""
   },
   {
    "name": "the-sealed-people-once",

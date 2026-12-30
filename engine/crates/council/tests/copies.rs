@@ -103,3 +103,60 @@ fn a_hand_becomes_cheap_once_we_know_that_we_are_alone() {
     assert_eq!(price(&with(20.0, 1.0), None), None);
     assert!(near(price(&with(20.0, 1.0), Some(&caller)), 0.1));
 }
+
+/// `rise=X`: the council must be surer with every hand that it has notes on a player for. What was enough after a few hands isn't enough after many.
+#[test]
+fn the_line_rises_with_the_hands() {
+    let (caller, usual) = (play("toy?salt=9&gate=off&pays=0.02&credit=1").1, (0.95f64 / 0.05).ln());
+    let open = |options: &str, hands: u32| {
+        let council = council(options);
+        let mut notes = council.recall(&caller.line(), hands).expect("the notes");
+        notes.settle(0.0, 60.0);
+        let known: Known = std::array::from_fn(|p| if p == 1 { Some(&notes) } else { None });
+        council.open_against(6, 0, &known)[1].is_some()
+    };
+    let (rule, mended) = ("toy?salt=9&pays=0.1&credit=60&counts=now", "toy?salt=9&pays=0.1&credit=60&counts=now&rise=0.02");
+    let sure = council(rule).sureness(Some(&caller));
+    assert!(sure.is_finite() && sure > usual + 0.1, "{sure}");
+    let most = ((sure - usual) / 0.02) as u32;
+    assert!(open(mended, 0) && open(mended, most) && !open(mended, most + 1), "{sure}: {most} hands");
+    assert!(open(rule, most + 1000));
+    let of = |options: &str| Named::parse(options).map(|x| x.trial.rise);
+    assert_eq!((of(rule), of(mended)), (Ok(0.0), Ok(0.02)));
+    for wrong in ["toy?salt=1&rise=-0.1", "toy?salt=1&rise=0.6", "toy?salt=1&rise=nan", "toy?salt=1&rise=on"] {
+        assert!(of(wrong).is_err(), "{wrong}");
+    }
+}
+
+/// `lent=1`: of a credit of 60 a council uses 60 when it is alone, and a fifth beside four strangers. What a player really gave counts in full.
+#[test]
+fn the_credit_is_shared_with_the_councils_that_may_be_there() {
+    let caller = play("toy?salt=9&gate=off&pays=0.02&credit=1").1;
+    let open = |options: &str, paid: f64, used: f64, others: Option<&Notes>| {
+        let mut notes = caller.clone();
+        notes.settle(notes.paid(), 0.0);
+        notes.settle_apart(used, paid, 1.0, false);
+        let known: Known = std::array::from_fn(|p| if p == 1 { Some(&notes) } else if p > 1 { others } else { None });
+        council(options).open_against(6, 0, &known)[1].is_some()
+    };
+    let (rule, mended) = ("toy?salt=9&pays=0.1&credit=60&copies=2&counts=now", "toy?salt=9&pays=0.1&credit=60&copies=2&counts=now&lent=1");
+    // A hand costs 2.5 beside four strangers: 22 used hands leave 5 of the 60, and of the 12 that a council uses with the mend four hands are all.
+    assert!(open(rule, 60.0, 2.2, None) && !open(mended, 60.0, 2.2, None));
+    assert!(open(mended, 60.0, 0.3, None) && !open(mended, 60.0, 0.4, None));
+    // Another 48 that the player gave stand for what is kept back.
+    assert!(open(mended, 108.0, 2.2, None));
+    // Alone nothing is kept back.
+    for options in [rule, mended] {
+        assert!(open(options, 60.0, 59.8, Some(&caller)) && !open(options, 60.0, 59.95, Some(&caller)), "{options}");
+    }
+    let of = |options: &str| Named::parse(options).map(|x| x.trial.lent);
+    assert_eq!((of(rule), of(mended)), (Ok(0.0), Ok(1.0)));
+    for wrong in ["toy?salt=1&lent=1", "toy?salt=1&pays=0.1&lent=1", "toy?salt=1&pays=0.1&counts=now&lent=9"] {
+        assert!(of(wrong).is_err(), "{wrong}");
+    }
+    // Bad luck in what is booked leaves the account empty, and not lower: at 48 beside strangers, where 48 are kept back.
+    let mut notes = caller.clone();
+    notes.settle(notes.paid(), 50.0);
+    notes.settle_lent(0.0, -10.0, 25.0, 48.0, false);
+    assert!((notes.paid() - 48.0).abs() < 1e-9, "{}", notes.paid());
+}
