@@ -274,9 +274,9 @@
    "name": "the-sealed-people-once",
    "worth": "big",
    "what": "The chosen braver form, today's council and V2 play the folk's sealed people, whom nobody has met. They can be asked only once",
-   "figure": "about 2.5 hours on 4 cores, $0; the program is tools/council/sealed.py. On the 18 machines of the exam it takes a quarter of an hour, so it waits for the exam and is played only for what passes",
-   "where": "docs/research/runs/fresh_eyes/BRIEF.md",
-   "state": "running",
+   "figure": "**yes** (read once, 30 December, 08:30 UTC): B wins 10.1 ± 2.1 bb/100 more from them than today's council (4.8 errors, 2.5 were asked), A 6.3 ± 2.2 more",
+   "where": "docs/research/runs/council/sealed/README.md",
+   "state": "done",
    "waits_for": [],
    "look_again": "2026-12-31",
    "who": "four free machines since 07:26 UTC on 30 December (docs/research/runs/exam/braver/AFTER.md); B is the chosen form and A the other, fixed before the exam was read"
@@ -292,11 +292,21 @@
    "who": "nobody any more"
   },
   {
+   "name": "the-wild-bluffer",
+   "worth": "big",
+   "what": "Somebody who bluffs wildly on purpose to look weak and then strikes, against today's council, A and B on the real file",
+   "figure": "lab files: after 100 hands of storms an open B gives him 1.79 ± 0.15 blinds a hand, today's 0.41 ± 0.09, but over an evening he gained nothing from B (-0.29 ± 0.19 to -0.37 ± 0.16)",
+   "where": "docs/research/runs/council/alone/storms/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "eleven free machines since 08:16 UTC on 30 December; claude/fresh-eyes-1 reads it once, about 10:15 UTC"
+  },
+  {
    "name": "adopt-the-braver-bot",
    "worth": "big",
-   "what": "Our best bot with one of the two braver councils",
-   "figure": "both councils passed the exam on 30 December: +31.68 ± 0.94 (A) and +21.73 ± 0.78 (B) at weak tables, level among strong files. The owner is asked in his morning, with what a perfect cheat takes from each",
-   "where": "docs/research/runs/exam/braver/PLAN.md",
+   "what": "Our best bot with the careful one of the two new councils (B)",
+   "figure": "both councils passed the exam on 30 December: +31.68 ± 0.94 (A) and +21.73 ± 0.78 (B) at weak tables, level among strong files. By the rule written before the three last checks A is out (a clever stranger takes 21 bb/100 from it, 6 from today's, nothing from B); people whom nobody had met pay B 10.1 ± 2.1 more. The wild bluffer is still out. The owner was asked on 30 December, 07:50 UTC",
+   "where": "docs/research/runs/exam/braver/PICK.md",
    "state": "waiting",
    "waits_for": [
     "owner-on-the-braver-exam"
@@ -1080,11 +1090,11 @@
    "name": "a-cheat-with-his-own-file",
    "worth": "big",
    "what": "How much somebody takes from today's council and from the two new ones who knows how they work but has only a file of his own",
-   "figure": "lab files, five of ours with full accounts: 0.79 ± 0.04 of what the perfect cheat takes at a braver form without the new locks, 0.38 ± 0.08 at today's council; acting weak costs him 1.17 ± 0.14 a booked blind, the perfect cheat 0.40 ± 0.11",
-   "where": "docs/research/runs/council/bold/real_cheat/README.md",
+   "figure": "real files (read once, 30 December, 08:24 UTC), one of ours alone among weak players, an evening: 6.3 bb/100 (up to 10.1) from today's council, 0.0 (up to 3.6) from B, 21.1 (up to 28.5) from A. Lab files, five of ours with full accounts: 0.79 ± 0.04 of what the perfect cheat takes at a braver form without the new locks, 0.38 ± 0.08 at today's council; acting weak costs him 1.17 ± 0.14 a booked blind, the perfect cheat 0.40 ± 0.11",
+   "where": "docs/research/runs/council/bold/real_cheat/REAL_FILES_RESULTS.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/bold-safety-1 in the lab; on the real files 13 free machines since 07:26 UTC on 30 December"
+   "who": "claude/bold-safety-1 in the lab; the real files are read"
   }
  ]
 }

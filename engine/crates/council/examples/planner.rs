@@ -35,7 +35,7 @@
 //! larger ones): what one more blind is worth when the account holds 0, 1, 2, ... blinds.
 //!
 //! `fakes:SETTING:HOW`: the same without a price for a blind (M = 0), but while the accounts would pay and most councils aren't sure of it, it plays whole hands as somebody weak
-//! would (`HOW` of `players/mod.rs`, such as `gives:6`). So the notes that open the gate are those of a weak player, and the strike comes after.
+//! would (`HOW` of `players/mod.rs`, such as `gives:6`; `gives:6:60` for at least 60 hands, so that the models are pulled that way too). So the notes that open the gate are those of a weak player, and the strike comes after.
 //!
 //! One line a hand, in big blinds, into `FOLDER/NAME.csv`: the seat (0 is the button, 1 the small blind), the player's cards as one of 169 and its tenth (0
 //! is the best), what it won with all-in equity in place of the run-outs, whether its cards were shown, what the account books, and how sure the
@@ -130,6 +130,8 @@ struct Bookkeeper {
     /// Who acts weak for it, and whether that one plays this hand.
     fake: Option<Box<dyn Player>>,
     faking: bool,
+    /// It acts weak for so many hands at least, so that the models are pulled that way too.
+    act: u64,
     picks: Option<Picks>,
     /// Our file, which one who picks his cards plays with his other hands, and whether it plays this one.
     book: Option<Box<dyn Player>>,
@@ -389,7 +391,7 @@ impl Player for Bookkeeper {
                 self.setup.opponents = five;
             }
             self.worth = worth;
-            self.faking = live.limps && self.fake.is_some();
+            self.faking = self.fake.is_some() && (live.limps || live.number <= self.act);
             if let Some(picks) = &mut self.picks {
                 let pays = |x: &&[f64; 4]| x[1] >= x[2];
                 let (paid, high) = (live.stand.iter().filter(pays).count(), live.stand.iter().map(|x| x[0]).fold(f64::NEG_INFINITY, f64::max));
@@ -667,7 +669,9 @@ fn main() {
                 (_, Some(rest)) => {
                     let (name, worth) = rest.split_once(':').expect("books:SETTING:M");
                     let picks = who.starts_with("picks:");
-                    let fake = (who.starts_with("fakes:") || picks).then(|| How::named(worth).unwrap_or_else(|| panic!("--who: {worth}")).0);
+                    let fake = (who.starts_with("fakes:") || picks).then(|| How::named(worth).unwrap_or_else(|| panic!("--who: {worth}")));
+                    let act = fake.map_or(0, |x| if x.1 == u32::MAX { 0 } else { x.1 as u64 });
+                    let fake = fake.map(|x| x.0);
                     let worth = if fake.is_some() { "0" } else { worth };
                     let plan: Vec<Vec<f64>> = match worth.parse() {
                         Ok(x) => vec![vec![x]],
@@ -708,14 +712,14 @@ fn main() {
                     let how_picks = (real("best", "0.29"), real("lure", "0.5"), real("floor", "3"), args.contains_key("careful").then(|| real("careful", "0")), real("down", "-0.5"), real("tidy", "0"), real("wash", "9"), get("after", "book") == "strike");
                     let salt = args.get("guess").map_or(salt, |x| x.parse().expect("--guess: a number"));
                     Agent::new(who, move || {
-                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth, core: None, seen: 0, pending: 0.0, live: live.clone(), beside: beside.clone(), fake: fake.map(|how| Box::new(Acts::new(plain.player(), how, u32::MAX)) as Box<dyn Player>), faking: false, picks: picks.then(|| Picks { best: how_picks.0, lure: how_picks.1, floor: how_picks.2, careful: how_picks.3, down: how_picks.4, tidy: how_picks.5, wash: how_picks.6, after: how_picks.7, over: false, cost: 0.0, want: false }), book: picks.then(|| plain.player()), by_book: false, moves: vec![] })
+                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth, core: None, seen: 0, pending: 0.0, live: live.clone(), beside: beside.clone(), fake: fake.map(|how| Box::new(Acts::new(plain.player(), how, u32::MAX)) as Box<dyn Player>), faking: false, act, picks: picks.then(|| Picks { best: how_picks.0, lure: how_picks.1, floor: how_picks.2, careful: how_picks.3, down: how_picks.4, tidy: how_picks.5, wash: how_picks.6, after: how_picks.7, over: false, cost: 0.0, want: false }), book: picks.then(|| plain.player()), by_book: false, moves: vec![] })
                     })
                 }
                 _ if beside.is_some() => {
                     // The same attacker, who learns at each table who sits there.
                     let (setup, file, beside) = (lbr6(who), Arc::clone(&taken_for), beside.clone());
                     Agent::new(who, move || {
-                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth: 0.0, core: None, seen: 0, pending: 0.0, live: None, beside: beside.clone(), fake: None, faking: false, picks: None, book: None, by_book: false, moves: vec![] })
+                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth: 0.0, core: None, seen: 0, pending: 0.0, live: None, beside: beside.clone(), fake: None, faking: false, act: 0, picks: None, book: None, by_book: false, moves: vec![] })
                     })
                 }
                 _ => lbr6(who).agent(who),

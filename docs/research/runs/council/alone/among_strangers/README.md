@@ -1,6 +1,6 @@
 # What a perfect cheat takes from one of our councils among four strong strangers
 
-**Status, 30 December 2026, 09:20 UTC: the real files have answered since (`real/README.md`), and their figures count: a cheat gets no more from A or B, untold, than from today's. What follows is the lab's reading of 07:20 UTC.** **Read once. As long as ours isn't told that it sits alone, a cheat gets little among strong strangers: about 1 to 6 bb/100 an evening from today's, 1 to 2 from A, 0 to 1 from B. Told, an evening costs 15 to 19 with A, 7 to 11 with B and 2 to 8 with today's.** The lab table differs from the real one in one thing that matters (`trap-all` is no good there), so every figure stands twice. By the rule as written neither A nor B is shown to be "no more than today's": the middles are lower, the upper bounds a hair higher. $0, lab files. Nothing here adopts anything, and how safe is safe enough is the owner's to say.
+**Status, 30 December 2026, 09:06 UTC: the real files have answered since (`real/README.md`), and their figures count: a cheat gets no more from A or B, untold, than from today's. What follows is the lab's reading of 07:20 UTC.** **Read once. As long as ours isn't told that it sits alone, a cheat gets little among strong strangers: about 1 to 6 bb/100 an evening from today's, 1 to 2 from A, 0 to 1 from B. Told, an evening costs 15 to 19 with A, 7 to 11 with B and 2 to 8 with today's.** The lab table differs from the real one in one thing that matters (`trap-all` is no good there), so every figure stands twice. By the rule as written neither A nor B is shown to be "no more than today's": the middles are lower, the upper bounds a hair higher. $0, lab files. Nothing here adopts anything, and how safe is safe enough is the owner's to say.
 
 **Like you're five.** Our robot plays tricks on people who play badly. A cheat acts badly on purpose and turns the tricks around. We know what the cheat gets when five of our robots sit there, or two, or one among bad players. Nobody has looked at one robot of ours among four *good* players and the cheat. That may well be the most usual table of all. So we sit the cheat down there.
 
@@ -46,7 +46,7 @@
 
 **After the merge with main (07:39 UTC)** a practice run gave the strikes, the payers and today's evenings again to the letter. The live evenings of A and B can't be repeated to the letter: main's `planner` has since learned that acting weak towards a council that is sure of him and has nothing left on the account only costs him. These here were played by the older one.
 
-**On the real files** (`real/README.md`, 09:20 UTC): an evening untold gives a cheat +1.3 (+5.1) from today's, +1.1 (+1.9) from A and +0.4 (+1.1) from B; told +1.7 (+6.8), +9.9 (+17.5) and +3.6 (+10.3). Those figures count, not the two rows of guesses above.
+**On the real files** (`real/README.md`, 09:06 UTC): an evening untold gives a cheat +1.3 (+5.1) from today's, +1.1 (+1.9) from A and +0.4 (+1.1) from B; told +1.7 (+6.8), +9.9 (+17.5) and +3.6 (+10.3). Those figures count, not the two rows of guesses above.
 
 Rows: `rows.tar.xz`; the reader's output: `strikes.txt`, `evenings.txt`.
 

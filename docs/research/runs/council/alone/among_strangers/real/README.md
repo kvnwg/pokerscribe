@@ -1,12 +1,12 @@
 # The same table on the real files: who is the best cheat there, and what do our open councils give him?
 
-**Status, 30 December 2026, 09:20 UTC: read once. From one B (`trim-rise-0.02`) that isn't told anything, a perfect cheat among four real strong strangers wins +0.4 bb/100 an evening (at most +1.1). From today's bot he wins +1.3 (at most +5.1). So B gives him no more than today's.** B told that it sits alone: +3.6 (at most +10.3); today's told +1.7 (at most +6.8). $0, free machines. The strikes are the real files'; how often ours is open is the lab's. Nothing here adopts anything.
+**Status, 30 December 2026, 09:06 UTC: read once. From one B (`trim-rise-0.02`) that isn't told anything, a perfect cheat among four real strong strangers wins +0.4 bb/100 an evening (at most +1.1). From today's bot he wins +1.3 (at most +5.1). So B gives him no more than today's.** B told that it sits alone: +3.6 (at most +10.3); today's told +1.7 (at most +6.8). $0, free machines. The strikes are the real files'; how often ours is open is the lab's. Nothing here adopts anything.
 
 **Like you're five.** In our toy room we sat a cheat down beside four strong players and one robot of ours. It told us nearly everything, but the toy players are not quite the real ones: another cheat was the best one there. So we play the same table once with the real robot and the real strong players, and look at two things only: which cheat is the best, and how much more he wins when our robot plays its tricks.
 
 ## The answer (read 09:05 UTC, by the rules below)
 
-40 sessions, from machines 1 to 3; the shares 4 to 6 were given up before anything was read. 14 sessions beside `small`, 26 beside `second`; both count the same. 12,000 deals of strikes and 48,000 at the plain file for each attacker.
+40 sessions, from machines 1 to 3 (the third one had only `second`); the shares 4 to 6 were given up before anything was read. 14 sessions beside `small`, 26 beside `second`; both count the same. 12,000 deals of strikes and 48,000 at the plain file for each attacker.
 
 **What a perfect cheat takes from one of ours, bb/100;** in brackets the bound.
 
