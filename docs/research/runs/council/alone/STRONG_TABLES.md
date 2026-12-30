@@ -122,6 +122,24 @@ One row per hand (`--track --every 1`), 120 seats of the third stranger, 35,880 
 
 **So a line that stays where it is will be crossed by luck by more and more seats, and one that rises won't.** That is the reason for `rise=`, from this side.
 
+## The second round: the loss as a curve of the rise (plan, 30 December, 00:52 UTC, before any of its hands)
+
+**Forms** (`forms.txt`, `strong.sh` set `rises`): today's; `lent` (number 5 with a credit that the councils who may be there share) with a flat gate, and with `rise=0.02`, `0.04` and `0.06`: with every hand of notes on a player the gate asks for so much more.
+
+| | Who sits there | Cards | Sessions |
+| --- | --- | --- | --- |
+| **a3** | Five of the third stranger (10 card groups) | 1,320,576 | 240 |
+| **a4** | Five of the fourth stranger, if time is left | 1,320,577 | 240 |
+| **m2, m3** | Two and three weak of five beside the third stranger, the five kinds with the people and cards of `../mixed` | 1,320,565 to 569 | 40 a kind each |
+
+**How a3 is read, once, when all 240 are there** (if the machine is slow: when what is there at 01:55 UTC is whole blocks, and the page says how many):
+
+1. **Does this lab show the real loss?** Yes if `lent` with a flat gate is below today's by two errors. If not, the lab still can't settle it, and the curve is told as a figure only.
+2. **The curve:** each form less the plain file and less today's, and each rise less the flat gate on the same cards.
+3. **A rise is enough at strong tables** if its lower 97.5% bound against the plain file stays above -0.75, the exam's line, and it isn't a loss by the rule of the first round (more than 0.3 with one error taken off).
+
+**How m2 and m3 are read, once each, with all 200 sessions:** each kind counts the same; each rise less the flat gate and less today's. A rise costs something there if it is below the flat gate by two errors in the mean of the five kinds, and it is named by kind where a kind loses more than two errors. By part of the session (hands 1 to 30, 31 to 100, 101 to 300), because the rise asks for little early.
+
 ## The first look: 40 sessions against five of the first stranger
 
 Read 23:13 UTC. bb/100 over the plain file, priced; hands 101 to 300 alone; and the share of hands in which the council was open:
