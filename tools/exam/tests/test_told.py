@@ -420,6 +420,20 @@ def test_a_typed_bot_is_held_against_todays_best_at_five_weak_ones(new):
     assert word(text) == "don't adopt" and "five of learned: -3.00 ± 0." in text
 
 
+ASKS = {**WHOLE, "name": "ask:on:" + WHOLE["name"].replace("|over:{SEARCH}", "|over:tiny=check&{SEARCH}"), "parts": WHOLE["parts"] + ["the one-blind question"]}
+
+
+def test_a_typed_bot_that_asks_the_one_blind_question(raw):
+    cfg = small(X.chosen(X.choose(with_typed(raw, C=WHOLE, D=ASKS), ["C", "D"], HAD)))
+    who = X.bots(cfg)
+    assert cfg["who sits"] == ["C", "D"] and who["both B"] == "ask:on:" + who["both"].replace("|over:", "|over:tiny=check&") and who["more B"] == f"apart:{who['both B']} than {who['rival']}"
+    text = page(cfg, {**WIN, "weak": 0.0}, beside={**WIN, "weak": 0.0})
+    assert "| **C** | **passes" in text and "| **D** | **passes" in text and "- the one-blind question" in text
+    for name in (ASKS["name"].replace("tiny=check&", ""), WHOLE["name"].replace("|over:{SEARCH}", "|over:tiny=check&{SEARCH}"), "asks:" + WHOLE["name"]):
+        with pytest.raises(SystemExit, match="go together|begins with both:"):
+            X.choose(with_typed(raw, D={**ASKS, "name": name}), ["D"])
+
+
 def test_a_typed_bot_beside_the_braver_exams(raw):
     cfg = small(X.chosen(X.choose(with_typed(raw, C=NEW), ["C", "A"], HAD)))
     assert cfg["who sits"] == ["A", "C"] and cfg["words B"] == "typed:C"

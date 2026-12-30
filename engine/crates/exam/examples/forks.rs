@@ -47,6 +47,8 @@
 //! (`exam::forks::Job::rivers`). On the last card a fork is the whole pot or nothing, so this takes most of the noise away. A weak player is asked `--draws` times
 //! with each hand, and lines rarer than `--rare` are played on by the file.
 //!
+//! `ask:WORDS:NAME`: a council, one with a searcher or a file that also puts the one-blind question (`search::ask`). It keeps its notes for a table number.
+//!
 //! `apart:NAME than NAME`: the same for two that don't keep the same books, such as councils with other prices. Each plays the whole session by itself on the same
 //! cards, and each hand is judged in one chair with the notes that each has come to it with (`exam::forks::Plays::Apart`). Its `chips` are what the first wins in its
 //! own session more than the second in its own. `--awake yes`: a bot that remembers thinks in the hands that `--whole-from` passes over too.
@@ -62,7 +64,7 @@ use std::time::Instant;
 use arena::{Agent, View};
 use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Rivers, Shared, Sums};
 use exam::holes::Cut2;
-use exam::minds::{Both, Noted};
+use exam::minds::{Asking, Both, Noted};
 use exam::moods::{Keeps, Moody, Sits};
 use exam::tiny::Tiny;
 use exam::tricks::Trick;
@@ -170,20 +172,25 @@ fn main() -> Result<(), String> {
         if chairs < 6 {
             return Err(format!("{name}: a bot with a memory sits here at a full table alone (--chairs)"));
         }
+        if let Some(ask) = search::agents::ask_over(name, 0, with_ante, over) {
+            let (words, under) = ask?;
+            return Ok(Arc::new(move || Box::new(Asking::new(words, &under))));
+        }
         Ok(match search::agents::both_over(name, 0, with_ante, over) {
             Some(both) => {
                 let both = both?;
                 Arc::new(move || Box::new(Both::new(Arc::clone(&both))))
             }
             None => {
-                let council = search::agents::council_named(name, 0).ok_or(format!("{name}: a council, or both:"))??;
+                let council = search::agents::council_named(name, 0).ok_or(format!("{name}: a council, both: or ask:"))??;
                 Arc::new(move || Box::new(Noted::new(Arc::clone(&council))))
             }
         })
     };
+    let memory = |name: &str| ["council:", search::both::PREFIX, search::ask::PREFIX].iter().any(|x| name.starts_with(x));
     // A bot that says its chances for every hand, with its notes if it keeps any.
     let bot = |name: &str| -> Result<Arm, String> {
-        if name.starts_with("council:") || name.starts_with(search::both::PREFIX) {
+        if memory(name) {
             return Ok(Arm { plays: Plays::Remembers(remembering(name)?), same_before_flop: false });
         }
         let (free, name) = name.strip_prefix("free:").map_or((false, name), |x| (true, x));
@@ -214,7 +221,7 @@ fn main() -> Result<(), String> {
             arms.push(Arm { plays: Plays::Seats(open_notes(rest)?), same_before_flop: false });
             continue;
         }
-        if name.starts_with("council:") || name.starts_with(search::both::PREFIX) {
+        if memory(name) {
             if stranger {
                 arms.push(Arm { plays: Plays::Every(open(name)?), same_before_flop: false });
                 continue;

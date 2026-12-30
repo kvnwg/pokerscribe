@@ -170,8 +170,10 @@ def right_typed(cfg, name):
         wrong('either "words" (the council\'s, on today\'s best) or "name" (the whole bot)')
     if not one.get("parts") or not isinstance(one["parts"], list):
         wrong('"parts" is missing: a list that says in plain words what is in it. It stands on the page')
-    if re.search(r"[\s,]", re.sub(r"\{[\w-]+ cards\}", "", said)) or not said.startswith("both:"):
-        wrong("a whole bot's name begins with both: and holds no comma and no space")
+    if re.search(r"[\s,]", re.sub(r"\{[\w-]+ cards\}", "", said)) or not re.match(r"(ask:on:)?both:", said):
+        wrong("a whole bot's name begins with both:, or with ask:on:both: if it asks the one-blind question, and holds no comma and no space")
+    if said.startswith("ask:") != ("|over:tiny=check&{SEARCH}" in said):
+        wrong("ask:on: and over:tiny=check&{SEARCH} go together: a searcher has to know its own bet of one blind (council/alone/one_blind/README.md)")
     if re.search(r"~|//|(^|[:=@|&])[/.]|\.(bps|plcp|patch|abs)\b", said):
         wrong("no path stands in the name: {NAME} is a carried file, {NAME cards} its card tables, {FILE} {MEND} {COUNCIL} {SEARCH} are today's best's own")
     open_ = {m[0] for m in re.findall(r"\{([^{} ]*)( cards)?\}", said)}
