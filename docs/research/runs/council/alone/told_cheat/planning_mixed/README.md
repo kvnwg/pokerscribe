@@ -1,6 +1,6 @@
 # Does planning ahead pay at mixed tables, too?
 
-**Status, 30 December 2026, 18:45 UTC: the told form is read (two rounds, 128 sessions): planning brings +5.8 ± 2.6 bb/100 at mixed tables, a sixth of what it brings among five weak ones.** Our best bot untold: +4.4 ± 1.8 after one round; its second is being played. The joined program gives the old rows of all four check runs (16 sessions at two tables) to the last digit. $0, in one container, lab files. No gate: a figure with its error. Nothing is adopted here.
+**Status, 30 December 2026, 19:01 UTC: read, two rounds of both forms, 128 sessions each. Planning ahead brings the told form +5.8 ± 2.6 bb/100 at mixed tables (chips +3.9 ± 4.0) and our best bot untold +1.8 ± 1.1 (chips -0.5 ± 1.9). Among five weak ones it brought our best bot's council +33.1 ± 2.5.** So at mixed tables most of it is gone, and for our best bot nothing is clear. No illegal move. The joined program gives the old rows of all four check runs (16 sessions at two tables) to the last digit. $0, in one container, lab files. No gate: a figure with its error. Nothing is adopted here.
 
 Another session found that a council that asks itself "and what will I do then?" (`ahead=12:2`) wins 33.1 ± 2.5 bb/100 more than our best bot's council from five weak ones. Tables are rarely all weak. So the same question where two or three of the five are weak and the rest are strong strangers.
 Planning stands behind our lock: `trust=10:0.3` lets it count only while one of our weak kinds explains everybody still in (no more than 10 + 0.3 x hands bits above what that kind expects, when the hand starts; [`../upper/`](../upper/README.md)). Against anybody else the council plays as without it. Both words are the engine's of the joined code (commit 08c0c2532).
@@ -16,6 +16,24 @@ Planning stands behind our lock: `trust=10:0.3` lets it count only while one of 
 - Over our plain file, priced: +16.3 ± 2.3 without the two words, +22.1 ± 2.7 with them.
 - Another move of ours in 8.4% of the hands (`folk` 10.8%, `formula` 7.9%, `amateur` 8.0%, `learned` 7.2%). Core seconds a hand 0.19; at the two tables of the check 0.20 against 0.07 without.
 - **The lock** shut planning in 262 of 2,541 open hands at `folk` (10.3%), in 1 of 1,735 at `learned` and in none at `formula` and `amateur`. That is behind our best bot's own door only; the told door is shut to the same people anyway.
+
+## Our best bot untold, 19:01 UTC: two rounds, 8 sessions at each of the 16 tables
+
+| b, bb/100 that the two words bring | all | two weak ones | three weak ones | `formula` | `folk` | `amateur` | `learned` | noise a hand |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| priced | **+1.8 ± 1.1** | -0.2 ± 1.3 | +3.7 ± 1.9 | -0.9 ± 1.5 | +4.1 ± 3.2 | +1.9 ± 2.4 | +2.1 ± 1.7 | 2.2 blinds |
+| chips won | -0.5 ± 1.9 | -3.5 ± 1.8 | +2.4 ± 3.3 | -1.5 ± 2.3 | -1.2 ± 5.8 | -1.4 ± 3.0 | +1.9 ± 3.2 | 3.7 blinds |
+
+- **The first round's +4.4 ± 1.8 didn't last;** the second alone brought about -1. The headline of 18:45 UTC ("it pays") was too early for this form.
+- Over our plain file, priced: +1.6 ± 1.0 without the two words, +3.4 ± 1.1 with them. Untold, the council is open in 2,202 of 38,400 hands here, the told form in 8,167. That is why there is so little to plan.
+- Beside two weak ones the chips say -3.5 ± 1.8, about two errors below nothing, and the priced figure -0.2 ± 1.3. It is one of many figures in this table, so it is something to look at in the exam and no finding.
+- Another move of ours in 2.3% of the hands (`folk` 5.1%, the others 1 to 1.5%). Core seconds a hand 0.10; at the two tables of the check 0.09 against 0.05 without.
+- **The lock** shut planning in 245 of 1,241 open hands at `folk` (19.7%), in 1 of 275 at `learned` and in none at `formula` and `amateur`.
+- Its second round ended at 19:00 UTC and not by 18:50, because the machine was free; that was decided at 18:45 UTC, after its first round was read and before the second was.
+
+**For the exam's size:** the noise of a session of 300 hands is what the "noise a hand" gives over 300 hands, so an error of 1 bb/100 takes about 257,000 hands a form in the told form priced (610,000 in chips) and about 50,000 for our best bot (135,000 in chips), if its tables are like these.
+
+The reading is [`reading.txt`](reading.txt); the rows are in `rows.tar.xz` (the forms without the two words in `../upper/rows.tar.xz`): `python3 read.py rows one3,lines,old`.
 
 ## First figure, 18:01 UTC: the told form, one round (4 sessions at each of the 16 tables)
 
