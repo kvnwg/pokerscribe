@@ -1,0 +1,106 @@
+real, practice: 120 strangers, 40 copies, weak ones [60, 60, 60, 60, 60]; hands 2 to 300
+today's line                       strangers  9.94%, beside weak ones 12.67%, copies 0.00% | weak 86.9% (folk 94, formula 92, amateur 95, learned 58, gut 95)
+rise=0.02                          strangers  4.18%, beside weak ones  7.81%, copies 0.00% | weak 83.9% (folk 93, formula 91, amateur 94, learned 47, gut 95)
+rise=0.03                          strangers  2.79%, beside weak ones  5.97%, copies 0.00% | weak 82.4% (folk 92, formula 90, amateur 94, learned 41, gut 95)
+rise=0.04                          strangers  1.56%, beside weak ones  4.45%, copies 0.00% | weak 81.1% (folk 92, formula 90, amateur 94, learned 36, gut 94)
+-- open against the weak ones as often as rise=0.02, 83.9%; it is open against strangers in 4.18%:
+  None      flat  1.651: strangers  5.78%, 1.38 times
+  None      rise  0.020: strangers  4.18%, 1.00 times
+  1:0.02    flat  0.688: strangers  5.21%, 1.25 times
+  1:0.02    rise  0.008: strangers  4.68%, 1.12 times
+  1:0.05    flat: open less often at 2.94 already, 83.1%, strangers 4.98%
+  1:0.05    rise: open less often at 2.94 already, 83.1%, strangers 4.98%
+  1:0.1     flat: open less often at 2.94 already, 81.4%, strangers 4.99%
+  1:0.1     rise: open less often at 2.94 already, 81.4%, strangers 4.99%
+  0.8:0     flat  1.013: strangers  5.35%, 1.28 times
+  0.8:0     rise  0.012: strangers  4.70%, 1.12 times
+  0.8:0.02  flat  0.213: strangers  5.26%, 1.26 times
+  0.8:0.02  rise  0.003: strangers  5.09%, 1.22 times
+  0.8:0.05  flat: open less often at 2.94 already, 82.3%, strangers 4.63%
+  0.8:0.05  rise: open less often at 2.94 already, 82.3%, strangers 4.63%
+  0.8:0.1   flat: open less often at 2.94 already, 80.8%, strangers 4.90%
+  0.8:0.1   rise: open less often at 2.94 already, 80.8%, strangers 4.90%
+  0.6:0     flat  0.167: strangers  5.94%, 1.42 times
+  0.6:0     rise  0.002: strangers  5.77%, 1.38 times
+  0.6:0.02  flat: open less often at 2.94 already, 83.1%, strangers 4.79%
+  0.6:0.02  rise: open less often at 2.94 already, 83.1%, strangers 4.79%
+  0.6:0.05  flat: open less often at 2.94 already, 81.5%, strangers 4.31%
+  0.6:0.05  rise: open less often at 2.94 already, 81.5%, strangers 4.31%
+  0.6:0.1   flat: open less often at 2.94 already, 80.1%, strangers 4.84%
+  0.6:0.1   rise: open less often at 2.94 already, 80.1%, strangers 4.84%
+  0.4:0     flat: open less often at 2.94 already, 82.3%, strangers 3.65%
+  0.4:0     rise: open less often at 2.94 already, 82.3%, strangers 3.65%
+  0.4:0.02  flat: open less often at 2.94 already, 81.6%, strangers 3.76%
+  0.4:0.02  rise: open less often at 2.94 already, 81.6%, strangers 3.76%
+  0.4:0.05  flat: open less often at 2.94 already, 80.2%, strangers 4.19%
+  0.4:0.05  rise: open less often at 2.94 already, 80.2%, strangers 4.19%
+  0.4:0.1   flat: open less often at 2.94 already, 78.9%, strangers 5.42%
+  0.4:0.1   rise: open less often at 2.94 already, 78.9%, strangers 5.42%
+-- open against the weak ones as often as rise=0.03, 82.4%; it is open against strangers in 2.79%:
+  None      flat  2.580: strangers  4.09%, 1.46 times
+  None      rise  0.030: strangers  2.79%, 1.00 times
+  1:0.02    flat  1.438: strangers  3.88%, 1.39 times
+  1:0.02    rise  0.019: strangers  2.84%, 1.02 times
+  1:0.05    flat  0.307: strangers  4.38%, 1.57 times
+  1:0.05    rise  0.004: strangers  4.02%, 1.44 times
+  1:0.1     flat: open less often at 2.94 already, 81.4%, strangers 4.99%
+  1:0.1     rise: open less often at 2.94 already, 81.4%, strangers 4.99%
+  0.8:0     flat  1.840: strangers  3.97%, 1.42 times
+  0.8:0     rise  0.023: strangers  2.65%, 0.95 times
+  0.8:0.02  flat  0.945: strangers  4.03%, 1.44 times
+  0.8:0.02  rise  0.011: strangers  3.44%, 1.23 times
+  0.8:0.05  flat: open less often at 2.94 already, 82.3%, strangers 4.63%
+  0.8:0.05  rise: open less often at 2.94 already, 82.3%, strangers 4.63%
+  0.8:0.1   flat: open less often at 2.94 already, 80.8%, strangers 4.90%
+  0.8:0.1   rise: open less often at 2.94 already, 80.8%, strangers 4.90%
+  0.6:0     flat  0.944: strangers  4.40%, 1.58 times
+  0.6:0     rise  0.012: strangers  3.33%, 1.19 times
+  0.6:0.02  flat  0.348: strangers  4.19%, 1.50 times
+  0.6:0.02  rise  0.004: strangers  3.82%, 1.37 times
+  0.6:0.05  flat: open less often at 2.94 already, 81.5%, strangers 4.31%
+  0.6:0.05  rise: open less often at 2.94 already, 81.5%, strangers 4.31%
+  0.6:0.1   flat: open less often at 2.94 already, 80.1%, strangers 4.84%
+  0.6:0.1   rise: open less often at 2.94 already, 80.1%, strangers 4.84%
+  0.4:0     flat: open less often at 2.94 already, 82.3%, strangers 3.65%
+  0.4:0     rise: open less often at 2.94 already, 82.3%, strangers 3.65%
+  0.4:0.02  flat: open less often at 2.94 already, 81.6%, strangers 3.76%
+  0.4:0.02  rise: open less often at 2.94 already, 81.6%, strangers 3.76%
+  0.4:0.05  flat: open less often at 2.94 already, 80.2%, strangers 4.19%
+  0.4:0.05  rise: open less often at 2.94 already, 80.2%, strangers 4.19%
+  0.4:0.1   flat: open less often at 2.94 already, 78.9%, strangers 5.42%
+  0.4:0.1   rise: open less often at 2.94 already, 78.9%, strangers 5.42%
+-- open against the weak ones as often as rise=0.04, 81.1%; it is open against strangers in 1.56%:
+  None      flat  3.416: strangers  3.02%, 1.94 times
+  None      rise  0.040: strangers  1.56%, 1.00 times
+  1:0.02    flat  2.197: strangers  2.92%, 1.88 times
+  1:0.02    rise  0.027: strangers  1.88%, 1.20 times
+  1:0.05    flat  0.978: strangers  3.34%, 2.14 times
+  1:0.05    rise  0.013: strangers  2.84%, 1.82 times
+  1:0.1     flat  0.171: strangers  4.70%, 3.02 times
+  1:0.1     rise  0.002: strangers  4.61%, 2.96 times
+  0.8:0     flat  2.597: strangers  3.05%, 1.96 times
+  0.8:0     rise  0.032: strangers  1.66%, 1.07 times
+  0.8:0.02  flat  1.611: strangers  3.08%, 1.98 times
+  0.8:0.02  rise  0.021: strangers  1.99%, 1.28 times
+  0.8:0.05  flat  0.634: strangers  3.62%, 2.32 times
+  0.8:0.05  rise  0.008: strangers  3.28%, 2.10 times
+  0.8:0.1   flat: open less often at 2.94 already, 80.8%, strangers 4.90%
+  0.8:0.1   rise: open less often at 2.94 already, 80.8%, strangers 4.90%
+  0.6:0     flat  1.686: strangers  3.09%, 1.98 times
+  0.6:0     rise  0.022: strangers  2.04%, 1.31 times
+  0.6:0.02  flat  1.027: strangers  3.08%, 1.97 times
+  0.6:0.02  rise  0.013: strangers  2.66%, 1.71 times
+  0.6:0.05  flat  0.217: strangers  3.92%, 2.52 times
+  0.6:0.05  rise  0.003: strangers  3.84%, 2.47 times
+  0.6:0.1   flat: open less often at 2.94 already, 80.1%, strangers 4.84%
+  0.6:0.1   rise: open less often at 2.94 already, 80.1%, strangers 4.84%
+  0.4:0     flat  0.619: strangers  2.79%, 1.79 times
+  0.4:0     rise  0.008: strangers  2.64%, 1.69 times
+  0.4:0.02  flat  0.281: strangers  3.38%, 2.17 times
+  0.4:0.02  rise  0.003: strangers  3.17%, 2.03 times
+  0.4:0.05  flat: open less often at 2.94 already, 80.2%, strangers 4.19%
+  0.4:0.05  rise: open less often at 2.94 already, 80.2%, strangers 4.19%
+  0.4:0.1   flat: open less often at 2.94 already, 78.9%, strangers 5.42%
+  0.4:0.1   rise: open less often at 2.94 already, 78.9%, strangers 5.42%
+PICKED: 1:0.02 rise 0.0082
+1:0.02 rise 0.008                  strangers  4.68%, beside weak ones  7.79%, copies 0.00% | weak 84.0% (folk 93, formula 91, amateur 94, learned 47, gut 95)

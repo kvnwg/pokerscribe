@@ -65,4 +65,4 @@ def main():
                 if r == RISES[0] and guess: best.append((got, guess, kind, x))
     if best: got, guess, kind, x = min(best); print(f"PICKED: {guess} {kind} {x:.4f}"); line(f"{guess} {kind} {x:.3f}", groups, (guess, kind, x))
 
-main()
+if __name__ == "__main__": main()

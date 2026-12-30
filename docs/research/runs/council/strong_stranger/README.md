@@ -1,6 +1,6 @@
 # A strong stranger in the notes: a third answer beside "weak" and "one of us" ($0)
 
-**Status, 30 December 2026: the plan, written before any hand.** Lab files and our own bots, offline, $0. Seeds 1,320,921 to 1,320,960 (`strong-stranger` in `../../../seeds.json`). Nothing here adopts anything.
+**Status, 30 December 2026, 05:29 UTC: the cheap third answer, our own file made less sure of itself, doesn't pass on the real files.** At the same share of open hands against weak players it is open against strong strangers 0.97 times as often as `rise=0.02` (0.86 to 1.06); at most half was asked. Nothing is built into the council. Now a second look: other strong files as the third answer (step 1b), playing. Our own bots, offline, $0. Seeds 1,320,921 to 1,320,960 (`strong-stranger` in `../../../seeds.json`). Nothing here adopts anything.
 
 **Like you're five.** Our robot has a notebook. For every player it asks one question: "Is that a weak player, or is it my own brother?" If it is surely a weak one, the robot plays tricks to win more from him. But some players are neither: they are strong, only not our brothers. The notebook has no word for them, so it guesses, and now and then it writes "weak" beside somebody strong. Then the robot plays tricks on somebody who doesn't fall for them, and loses. We give the notebook a third word, "strong stranger", and look at how much less often it is wrong.
 
@@ -41,7 +41,24 @@ The notes weigh two answers against each other: one of our four kinds of weak mo
 
 **If the lab passes and the real files don't, the real ones decide.**
 
-## Step 1b: other strong files as the third answer (written 30 December, 05:35 UTC, before any hand of it)
+## Step 1, what came out on the real files (counted once, 05:28 UTC)
+
+`five` with its mend beside the real `second`; 240 strangers (48 sessions), 120 weak players of each kind, 80 copies, 300 hands each. Share of the hands before which the notes call a player surely unlike us:
+
+| | Strangers | Weak ones, mean | folk | formula | amateur | learned | gut | Copies |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Today's flat line | 10.8% | 87.6% | 94 | 94 | 94 | 60 | 95 | 0 |
+| `rise=0.02` | 5.4% | 84.5% | 93 | 92 | 94 | 48 | 95 | 0 |
+| `rise=0.03` | 4.0% | 82.8% | 92 | 92 | 93 | 42 | 95 | 0 |
+| `rise=0.04` | 2.9% | 81.0% | 92 | 91 | 93 | 35 | 94 | 0 |
+| **Picked: our file with a slip of 0.02, rise 0.0082** | **5.2%** | **84.7%** | 93 | 93 | 94 | 49 | 95 | 0 |
+
+- **Not passed:** 0.97 times as often open as `rise=0.02` (0.86 to 1.06 by session), and at most 0.5 was asked. On the practice evenings none of the 15 guesses did better than 1.12 times (`results/real_practice.txt`).
+- **Why.** The guess was that a strong stranger plays like us, only less sharply. He doesn't: after every hand the flat guess explained him 0.000 to 0.005 better than our own file does, and the weak ones 0.02 to 0.14 better (practice evenings). **He is just as sure of himself, of other moves.** So a flat guess takes evidence away from the weak ones and hardly any from him.
+- **On the real files a rise costs few hands:** three points of the weak players' hands at 0.02, and nearly all of it at `learned`, whose notes climb by only 0.05 a hand. A strong stranger's stand still (-0.04 a hand, with steps of 0.7). These two are what a better third answer would have to tell apart.
+- **The lab files weren't made,** because by the plan the real files decide.
+
+## Step 1b: other strong files as the third answer (written 30 December, 05:21 UTC, before any hand of it)
 
 **Why.** On the practice evenings of the real files the flat guess explained the stranger no better than our own file does (0.000 to 0.005 a hand), but the weak players 0.02 to 0.14 a hand better. So a strong stranger is not somebody less sure of himself. He is just as sure, of other moves. Such a player is explained by another strong file, if by anything.
 
