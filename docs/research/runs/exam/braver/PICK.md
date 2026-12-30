@@ -23,3 +23,13 @@
 **Why 5:** it is the line that every exam of ours draws for an attacker ("fcpa6 at most 5 more").
 
 **What stands beside it and doesn't decide:** a perfect cheat who has our file takes about 17 bb/100 from A when it sits alone among weak players, about 3 from today's bot and about 2 from B. From five of ours he takes about 2, 13 and 1. Nobody has the file.
+
+## What came out
+
+| Line | A, the brave one | B, the careful one |
+| --- | --- | --- |
+| 1. A clever stranger without our file, an evening (read 08:24 UTC, [`REAL_FILES_RESULTS.md`](../../council/bold/real_cheat/REAL_FILES_RESULTS.md)) | **Fails.** Alone among weak players he takes 21.1 (up to 28.5), today's bot gives 6.3 (up to 10.1) | Holds: 0.0 (up to 3.6). From five of ours 3.9 (up to 25.6), today's 24.6 (up to 48.3) |
+| 2. The sealed people (read 08:30 UTC, [`council/sealed/README.md`](../../council/sealed/README.md)) | Holds: +6.3 ± 2.2, 2.9 errors | Holds: +10.1 ± 2.1, 4.8 errors |
+| 3. The wild bluffer on the real file | still playing | still playing |
+
+**So A is out, and B is recommended if the third line holds for it.**
