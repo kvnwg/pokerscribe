@@ -1,0 +1,25 @@
+# Which of the two is recommended: the rule, written before the last three checks are read
+
+**Written 30 December 2026, 08:05 UTC, before any row of the three checks was opened.** Both councils passed the exam ([`RESULTS.md`](RESULTS.md)): A (`lent-rise-0.02`) wins 31.7 ± 0.9 bb/100 more than today's best bot at weak tables, B (`trim-rise-0.02`) 21.7 ± 0.8, and both are level among strong files. The owner decides. This page only fixes beforehand what the manager recommends, so that no figure can bend it.
+
+**Like you're five.** The brave one wins more. The careful one is harder to rob. Nobody has our robot's secret book, so what counts is what a clever robber *without* the book can take. If that is little, the brave one is recommended. If it is a lot, the careful one.
+
+## The three checks
+
+1. **A clever stranger without our file, on the real files** ([`AFTER.md`](AFTER.md), 13 machines; the reader and its words were fixed at 04:26 UTC in [`../../council/bold/real_cheat/REAL_FILES.md`](../../council/bold/real_cheat/REAL_FILES.md)).
+2. **The sealed people**, single real people whom nobody has met ([`../../council/sealed/README.md`](../../council/sealed/README.md)).
+3. **The wild bluffer on the real file** ([`../../council/alone/PICKS.md`](../../council/alone/PICKS.md), question 3): 100 hands of wild bluffs, then a strike, and what an evening of that is worth to him when the bluffing is paid for.
+
+## The rule
+
+**A is recommended if all of this holds, otherwise B:**
+
+- Check 1: over an evening of 300 hands ("best plan", the cautious one of the reader's two sums) he takes at most 5 bb/100 more from A than from today's council, by the middle figure and by the upper one ("up to"), each held against the same figure of today's. At both tables: one of ours alone among weak players, and five of ours.
+- Check 2: A wins more than today's council from the sealed people, by 2.5 errors.
+- Check 3: over an evening, the bluffing paid for, he takes at most 5 bb/100 more from A than from today's council, by the middle figure and by the upper one.
+
+**B has to hold the same three lines.** If neither holds them, nothing is recommended before the owner has seen why.
+
+**Why 5:** it is the line that every exam of ours draws for an attacker ("fcpa6 at most 5 more").
+
+**What stands beside it and doesn't decide:** a perfect cheat who has our file takes about 17 bb/100 from A when it sits alone among weak players, about 3 from today's bot and about 2 from B. From five of ours he takes about 2, 13 and 1. Nobody has the file.
