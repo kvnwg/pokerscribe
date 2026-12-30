@@ -1,6 +1,6 @@
 # Better corrections for the braver council ($0, on a lab file)
 
-**Status, 29 December 2026, 23:03 UTC: round A plays since 22:52 UTC, and nothing has been read.** Nothing here adopts anything.
+**Status, 30 December 2026, 01:18 UTC: round A is read (below) and only sorts out; round B plays since 01:11 UTC (six forms, 200 sessions a maker, ends at about 07:00 UTC), and none of it has been read.** Nothing here adopts anything.
 
 **Like you're five.** Our robot asks four advisers how a player plays. While it plays, it corrects the advisers: "this one folds more than you say". The robot with corrected advisers wins the most from weak players. We never asked how strongly it should correct them now that it dares more. We try some ways on players of our own, and then test the best one on others.
 
@@ -26,7 +26,7 @@ All forms play the braver way that V2 plays (`agree=off&bluffs=agree`: the avera
 **Not tried again, because `reading/` settled it:** a floor of 0.05 or more (it won less at our own players, and 0.1 lost at the exam's tuning kinds) and saying more by fit without a floor for the kinds (it lost up to 286).
 
 **The new shape.** Until now each of 13 questions (does it bet the flop, does it stay in on the river, ...) learned alone. The river comes up seldom, so there the models hardly learn, and that is where the most chips go in. And a cheap fold taught as much about a dear bet as a dear one. The word `pull=` may have two more numbers now, `SHARE` and `CUT` (`engine/crates/council/src/fitted.rs`).
-With both at 0 it plays as before: on practice sessions the program of before and this one wrote the same rows to the last digit. No agent's name may hold `pull=` at all, so none of it can sit an exam.
+With both at 0 it plays as before: on practice sessions the program of before and this one wrote the same rows to the last digit. An agent's name may hold `pull=` since 29 December 2026, to measure it, and such a name can't sit an exam (`NOT_IN_AN_EXAM` in `tools/exam/make_config.py`).
 
 ## Step 1: tuning on our own practice players
 
@@ -36,6 +36,29 @@ The makers G, T, D and R, each table without the kind of model that made its pla
 - **Round B:** on fresh players and cards, `none`, `as-now` and the three forms with the highest means in A, 200 sessions a maker. An error of about 1.2. **If two of the three turn different things, the two together play too, as a sixth form.** Only B counts for what follows, because the best of eleven looks better than it is.
 - **The stop:** if in B no form is ahead of `as-now` by 2 bb/100 or more in the mean of the four makers, it ends here and `pull=1:1:0.03` stays.
 - Otherwise the form with the highest mean in B goes on, alone.
+
+### Round A, read at 00:57 UTC
+
+40 sessions a maker, 0 failures. bb/100 less `as-now`, with one standard error (`reading-a.txt` has the whole table, `rows-a.tar.xz` the rows):
+
+| | G | T | D | R | Mean of the four |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `none` | -30.0 ± 9.9 | -9.2 ± 5.9 | -5.0 ± 3.4 | -9.5 ± 10.7 | **-13.5 ± 4.0** |
+| **`wider-after`** | +32.1 ± 9.6 | +5.9 ± 5.1 | -4.9 ± 3.9 | -4.6 ± 7.3 | **+7.1 ± 3.4** |
+| **`softer-within`** | +15.8 ± 9.5 | +11.3 ± 7.1 | +1.0 ± 3.6 | -1.4 ± 9.9 | **+6.7 ± 4.0** |
+| **`shared-by-size`** | +17.6 ± 10.0 | +4.6 ± 4.5 | +0.7 ± 2.5 | -11.1 ± 8.9 | **+2.9 ± 3.6** |
+| `shared` | +22.7 ± 8.8 | +2.4 ± 5.3 | -1.9 ± 2.8 | -12.6 ± 7.8 | +2.6 ± 3.3 |
+| `wider` | +20.1 ± 12.2 | -2.2 ± 5.7 | +1.5 ± 3.4 | -10.3 ± 9.0 | +2.3 ± 4.1 |
+| `more-models` | +10.1 ± 9.1 | -6.9 ± 5.4 | -3.1 ± 3.3 | +4.0 ± 8.5 | +1.0 ± 3.5 |
+| `lower-floor` | +8.1 ± 9.4 | -8.9 ± 4.5 | -3.9 ± 2.9 | -2.5 ± 9.2 | -1.8 ± 3.6 |
+| `kinds-by-fit` | -8.3 ± 9.9 | +2.3 ± 5.2 | +2.0 ± 2.7 | -6.8 ± 8.0 | -2.7 ± 3.5 |
+| `narrower` | -11.1 ± 9.0 | +1.9 ± 5.2 | -0.5 ± 3.3 | -19.2 ± 10.0 | -7.2 ± 3.7 |
+
+- **Correcting the models at all is worth a lot here too** (`none` is behind by 3.3 errors). That any other way is better than `as-now` isn't shown: the best of ten stands at 2.1 errors, and chance alone gives the best of ten that much about one time in six.
+- The errors are larger than the plan guessed (3.3 to 4.1, not 2.6), so round B's will be about 1.6 to 1.8.
+- What leads does so at G, whose players give the most away. At R nearly everything is a little behind.
+- **Into round B go `wider-after`, `softer-within` and `shared-by-size`.** The third was close: `shared` and `wider` were 0.3 and 0.6 behind.
+- **The sixth form, `after-and-within`** (`pull=1:2:0.03&within=15`): all three turn different things, which the plan didn't foresee. The two highest play together, fixed here before round B's first hand.
 
 ## Step 2: one fair comparison
 
@@ -74,4 +97,4 @@ From `bold-fielded` (`docs/research/seeds.json`). The lab file is `../fielded/`'
 
 The weak players of step 2 are the tuning players of 1,316,671 and the open people of 1,317,849, from session 80,000 on. The folk's sealed seeds are played by nobody. `run.sh` plays, `read.py` reads.
 
-**Time:** about 6 seconds a form and session on 4 cores: 3 hours for A, 6 for B, 8 for step 2.
+**Time:** about 6 seconds a form and session on 4 cores: 3 hours for A, 6 for B, 8 for step 2. Round A took 2:04.
