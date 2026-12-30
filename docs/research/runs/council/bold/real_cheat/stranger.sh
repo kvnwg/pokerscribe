@@ -29,11 +29,12 @@ join() {
   else git merge -q -s ours --allow-unrelated-histories --no-edit FETCH_HEAD || fail "branch $BRANCH can't be joined"; fi
 }
 push() ( # HEADLINE. Good only if the branch holds the rows. One at a time
-  flock 9; mkdir -p $ROWS; f=$ROWS/machine-$M-of-$N.tar.xz
+  flock 9; [ "${2:-}" != loop ] || [ ! -e "$W/over" ] || exit 0       # nothing after the last headline
+  mkdir -p $ROWS; f=$ROWS/machine-$M-of-$N.tar.xz
   tar -C "$OUT" --exclude='*.part' --exclude='*.txt2' --exclude='*.odds2' --exclude='notes/*.txt' --exclude='notes/*.his' -cJf "$W/rows.part" . && mv "$W/rows.part" $f || { say "the rows couldn't be packed"; exit 1; }
   for wait in 2 4 8 16 0; do
     git add -f $f; git commit -qm "$1" --allow-empty -- $f 2>> "$W/push.txt"
-    git push -q "${REMOTE:-origin}" "HEAD:refs/heads/$BRANCH" 2>> "$W/push.txt" && [ "$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH" | cut -f 1)" = "$(git rev-parse HEAD)" ] && exit 0
+    git push -q "${REMOTE:-origin}" "HEAD:refs/heads/$BRANCH" 2>> "$W/push.txt" && [ "$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH" | cut -f 1)" = "$(git rev-parse HEAD)" ] && [ "$(git hash-object $f)" = "$(git rev-parse -q --verify "HEAD:$f")" ] && exit 0
     (join) >> "$W/push.txt" 2>&1; sleep $wait
   done
   say "the push didn't go through; the rows are here, and the next one takes them along"; exit 1
@@ -51,7 +52,8 @@ cards() { # NAME RIVER_SHA256 BUILD...: the folder with the card groups, built i
 
 if [ "${1:-}" != run ]; then
   ! runs || { echo "It runs already."; exit 0; }
-  [ -z "$(git status --porcelain -uno)" ] || fail "there are changes here that aren't committed"
+  [ -z "$(git ls-files $ROWS)" ] || git checkout -q HEAD -- $ROWS      # a pack that a stop left uncommitted: it is made anew from $W
+  rm -f "$W/over"; [ -z "$(git status --porcelain -uno)" ] || fail "there are changes here that aren't committed"
   git cat-file -e "$COMMIT^{commit}" 2>/dev/null || git fetch -q origin "$COMMIT" || fail "commit $COMMIT can't be fetched"
   join; git diff --quiet "$COMMIT" HEAD -- engine $J/run.sh $J/read.py $J/stranger.sh $J/../safety || fail "the programs here aren't those of $COMMIT"
   [ ! -e $ROWS/machine-$M-of-$N.tar.xz ] || tar -xJf $ROWS/machine-$M-of-$N.tar.xz -C "$OUT" --skip-old-files || fail "the rows of before can't be unpacked"
@@ -84,7 +86,7 @@ share() {
     [ $((i++ % few)) -ne $((M - 1)) ] || echo lone:$ways:$kind:$k:$((k + 2))
     [ $k -ne 6 ] && [ $k -ne 14 ] || [ $((i++ % few)) -ne $((M - 1)) ] || echo evening:$kind:$((k - 6)):$((k + 2)); done; done
 }
-from=$(date +%s); (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread"; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
+from=$(date +%s); (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
 say "it plays: $(share | wc -l) steps, as many as fit into ${MINUTES:-60} minutes"
 last=0; for step in $(share); do
   at=$(date +%s); [ $(((at - from + last) / 60)) -lt "${MINUTES:-60}" ] || { say "the hour is over before $step"; break; }
@@ -92,5 +94,5 @@ last=0; for step in $(share); do
   last=$(($(date +%s) - at))
 done
 grep -v ": 0$\|opened$\|ended$\|as before$" "$OUT/cheat-steps.txt" | tail -n 3 > "$W/wrong.txt"; [ ! -s "$W/wrong.txt" ] || say "NOT ALL WENT WELL: $(tail -n 1 "$W/wrong.txt")"
-for _ in $(seq 60); do push "$NAME: ALL ITS ROWS ARE THERE$([ ! -s "$W/wrong.txt" ] || echo ", BUT SOMETHING WENT WRONG: $(tail -n 1 "$W/wrong.txt" | cut -c 1-120)")" && { say "DONE AND PUSHED"; exit 0; }; sleep 60; done
+touch "$W/over"; for _ in $(seq 60); do push "$NAME: ALL ITS ROWS ARE THERE$([ ! -s "$W/wrong.txt" ] || echo ", BUT SOMETHING WENT WRONG: $(tail -n 1 "$W/wrong.txt" | cut -c 1-120)")" && { say "DONE AND PUSHED"; exit 0; }; sleep 60; done
 say "NOT PUSHED for an hour. The rows are here in $W: the start line again, before this container is gone"; exit 1

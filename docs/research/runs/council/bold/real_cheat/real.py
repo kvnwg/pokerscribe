@@ -7,6 +7,7 @@
 
 Big blinds a hand, or bb/100 where it says so, ± one standard error (by session or by deal, the larger one)."""
 import csv
+import importlib.util
 import math
 import os
 import re
@@ -18,8 +19,10 @@ from collections import defaultdict
 from pathlib import Path
 from statistics import mean
 
-sys.path.insert(0, str(Path(__file__).resolve().parent))
-import read as T  # noqa: E402
+# Two programs here are called read.py: the one beside this gets a name of its own, and finds the other one by itself.
+SPEC = importlib.util.spec_from_file_location("cheats", Path(__file__).resolve().parent / "read.py")
+T = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(T)
 
 R, Q, P, show = T.R, T.Q, T.P, T.show
 KINDS = ("formula", "amateur", "learned")
