@@ -8,6 +8,8 @@
 //! With a clean purse (`clean=`, or `upper=` alone) each of the others has `,clean,doors,gave,after` more: what was in it before the hand; four digits, whether the told door alone and the other door were
 //! open to the player when the hand started and then at one of our decisions; and what the player gave in the hand, with all moves and with those after our fold. An endless purse
 //! (`clean=900:0.19`) so says what any other would have covered (`docs/research/runs/council/alone/told_cheat/clean/ours.py`).
+//!
+//! With `log=on` the last field is how far each of them is from the weak kind that fits best, in bits ([`Notes::least_surprise`]).
 
 use std::cell::RefCell;
 use std::collections::HashMap;
@@ -68,6 +70,9 @@ impl Books {
                     let its = played.purses[seat];
                     let [a, b, c, d] = [its.started[0], its.started[1], its.found[0], its.found[1]].map(|x| x as u8);
                     text += &format!(",{:.4},{a}{b}{c}{d},{:.4},{:.4}", known[seat].map_or(f64::NAN, Notes::clean), its.gave[0], its.gave[1]);
+                }
+                if let Some(bits) = known[seat].and_then(Notes::least_surprise) {
+                    text += &format!(",{bits:.2}");
                 }
             }
         });

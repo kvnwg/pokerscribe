@@ -31,6 +31,9 @@ The lines were found on 84 of these sessions, so the figure of the other 156 sta
 
 **Who is over the lines:** for each of the five kinds, at the mixed tables and at tables of five weak ones (16 sessions a kind, cards 1,320,596, B untold): the share of their hands in which they are over each line when the hand starts, and of the people the share who are over it at the end. If one kind is shut out more than twice as often as the other four on average, the answer says so.
 
+**A second line, only looked at (the manager's idea):** a striker isn't just far from our file, no weak kind explains him either. The engine measures that already (`log=on`): how many bits a player's moves and shown hands cost the best of our weak models, above what that model itself expected. 0 on average if one of the kinds is right.
+How it is read, written before the first figure: bits a hand after 300 hands, of `trap-all` (20 evenings among the lab's strangers) and of the five kinds (16 tables of five each). It is a better line than sureness if the striker's lowest twentieth lies above the weak players' highest twentieth, which isn't so for sureness (0.8 against up to 0.9). Then it gets a rule and a word of its own; otherwise it ends here.
+
 ## For whoever builds his side
 
 The planner has the cheat already, and it sees the upper line (`Council::stands` says that there is nothing left for somebody over it, and he plays our file until he is under it again):
