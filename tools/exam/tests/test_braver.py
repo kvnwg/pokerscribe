@@ -28,9 +28,10 @@ SAFER = "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluf
 
 @pytest.fixture
 def raw(monkeypatch):
-    for name in ("PRACTICE", "SMALL", "SETTINGS", "SHARE", "W", "WORDS", "EXAM", "ENGINE", "MADE_FROM"):
+    for name in ("PRACTICE", "SMALL", "SETTINGS", "SHARE", "W", "WORDS", "WORDS_B", "EXAM", "ENGINE", "MADE_FROM"):
         monkeypatch.delenv(name, raising=False)
-    return K.settings()
+    # As before the choice, so that every test holds on the day after it too.
+    return {**K.settings(), "open": ["words"], "words": None, "off the list": [], "words B": None, "off the list B": []}
 
 
 @pytest.fixture
@@ -265,7 +266,8 @@ def test_who_fakes_weakness_is_the_owners_to_judge(cfg):
 # --- the words ---------------------------------------------------------------------------------------
 
 def test_without_words_no_counted_hand(raw, tmp_path, monkeypatch):
-    assert raw["open"] == ["words"] and raw["words"] is None
+    real = K.settings()
+    assert real["open"] == ["words"] and real["words"] is None and real["words B"] is None or not real["open"] and B.checked(real) is None
     with pytest.raises(SystemExit, match="aren't set yet"):
         B.bots(raw)
     monkeypatch.setenv("W", str(tmp_path))
@@ -382,12 +384,13 @@ def sessions_of(raw, work):
 @pytest.mark.parametrize("n", [1, 2, 7, 16, 17, 18, 20, 33])
 def test_free_machines_play_every_session_once(raw, n):
     """Dealt out so that all end together. A row that no machine plays would leave the page silent for ever, so none may be missing."""
+    stamp = K.made_by(raw)
     dealt, all_ = B.machines(raw, n), B.parts(raw)
     assert sessions_of(raw, [x for _, work in dealt for x in work]) == {name: list(range(p["sessions"])) for name, p in all_.items()}
     hours = [h for h, _ in dealt]
     assert max(hours) - min(hours) < 0.4 and (n < 16 or max(hours) < 4)
     # The dealing alone reckons with slower cores. The settings that the rows are stamped with stay the same.
-    assert K.made_by(raw) == K.made_by(B.K.settings())
+    assert K.made_by(raw) == stamp
     # Each machine's second share is one neighbour's whole share, backwards.
     if n > 1:
         for i in range(1, n + 1):

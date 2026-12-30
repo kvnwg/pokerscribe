@@ -1,19 +1,31 @@
 # The exam of our best bot with a braver council
 
-**Status: TRY Nothing is launched, nothing counted is played.**
+**Status: ready to be read; the last rehearsal, with two candidates on two machines, is running. Nothing is launched, nothing counted is played.**
 
-**Like you're five.** Our best bot has a small council of helpers that watches the other players. When somebody plays badly, the council tells the bot to take more from them. Today the council is careful. We have a braver one, which dares sooner and more. This exam lets both bots play the same cards and asks two things: does the braver one win clearly more from weak players, and does it stay as good as before against strong ones? Only the council's words are missing. Until they are set, the program refuses to play a hand that counts.
+**Like you're five.** Our best bot has a small council of helpers that watches the other players. When somebody plays badly, the council tells the bot to take more from them. Today the council is careful. We have a braver one, which dares sooner and more. This exam lets both bots play the same cards and asks two things: does the braver one win clearly more from weak players, and does it stay as good as before against strong ones? If two braver ones are ready, both sit in it, and each is judged as if it were there alone. Only the council's words are missing. Until they are set, the program refuses to play a hand that counts.
 
-**The price:** $0 on free machines with 4 cores: 18 need about 3.3 hours, 17 about 3.5, 16 about 3.7. Or one rented machine with 64 cores: about 2.6 hours, about $4, never more than $4.50 (its cap, 3 hours). What is still missing if that one reaches its cap goes to free machines.
+**The price:** $0 on free machines with 4 cores.
+
+| Free machines | One candidate | Two candidates on the same cards |
+| ---: | ---: | ---: |
+| 18 | 3.3 hours | 5.9 hours |
+| 17 | 3.5 hours | 6.2 hours |
+| 16 | 3.7 hours | 6.6 hours |
+
+That is from the start line to the last row, building included. One candidate can also go on one rented machine with 64 cores: about 2.6 hours, about $4, never more than $4.50 (its cap, 3 hours); what is missing at the cap goes to free machines. Two don't fit there, and the job refuses them.
 
 ## Who sits
 
-| | The new bot | Today's best |
+| | The new bot (one, or two: A and B) | Today's best |
 | --- | --- | --- |
 | File, mend, thinking | `five`, its own mend for very big raises, `D`'s thinking on every street after the flop | the same |
 | Council | today's, with **other words** (`words` in `settings.json`) | `pays=0.06&credit=7.5` |
 
-Today's best is the bot of [`../thinker/FROZEN_FIVE.md`](../thinker/FROZEN_FIVE.md) to the letter; a test holds the two names against each other. The new bot is the same name with other words in one place. The likely words: `pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03&rise=0.02` (`safer` with `rise=0.02` in [`../../council/alone/forms.txt`](../../council/alone/forms.txt)), or `safest` with it, which adds `sizes=agree`. A test chooses the likely forms. Any other word that the engine knows needs no new code here. What they mean: an open hand, on which the council may play its own way, costs 0.19 blinds if we surely sit alone, and 25 times that (4.75 blinds) while all five could be ours. Everybody starts with 60 blinds of trust, today with 7.5; with `lent=1` that is shared too, so 12 while all five could be ours. `rise=0.02` asks for more certainty with every hand before the council acts against somebody. Words can only price, trust and listen: one that stands in today's council already (which models, how far, its gate) is refused, and so is a council without a price or a credit.
+Today's best is the bot of [`../thinker/FROZEN_FIVE.md`](../thinker/FROZEN_FIVE.md) to the letter; a test holds the two names against each other. The new bot is the same name with other words in one place. The likely words (`forms.txt` in [`../../council/alone/`](../../council/alone/forms.txt)):
+- **A, `lent-rise-0.02`:** `pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02`. It changes the most moves.
+- **B:** nobody, or one of `callers-rise-0.02`, `careful-rise-0.02` and `safest-calls-rise-0.02`. They are A with a tighter rein on calls, bluffs or sizes. The rehearsal here played `careful-rise-0.02`: `pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=agree&bluffs=agree&sizes=agree&pull=1:1:0.03&rise=0.02`.
+
+A test chooses. Any other word that the engine knows needs no new code here. What they mean: an open hand, on which the council may play its own way, costs 0.19 blinds if we surely sit alone, and 25 times that (4.75 blinds) while all five could be ours. Everybody starts with 60 blinds of trust, today with 7.5; with `lent=1` that is shared too, so 12 while all five could be ours. `rise=0.02` asks for more certainty with every hand before the council acts against somebody. Words can only price, trust and listen: one that stands in today's council already (which models, how far, its gate) is refused, and so is a council without a price or a credit.
 
 ## The rule: the owner's lines for bots that think, not one word new ([`../thinker/PLAN.md`](../thinker/PLAN.md), "The rule"; [`../thinker/NEXT.md`](../thinker/NEXT.md))
 
@@ -21,6 +33,7 @@ Today's best is the bot of [`../thinker/FROZEN_FIVE.md`](../thinker/FROZEN_FIVE.
 - **No weak kind 2 worse.** Strong files, and the strangers alone, not 0.75 worse. One strong file alone among five of the bot wins at most 0.75 more. fcpa6 at most 5 more, wide-T at most 20 more than from the fixed file R+. Errors are included in every one of these.
 - The table limits hold against today's best, against today's bot without its thinking, and against the fixed file, so that nobody gets worse in small steps.
 - One look, when every row is there. The page says nothing before.
+- **With two candidates each is read by itself**, by the same program with the same limits, and gets a page that is line for line the one of an exam without the other (a test holds the two against each other). If one breaks a limit, the other's page doesn't change. If a look at the exam itself fails, neither page says anything. A less B stands on top with its error and decides nothing. **If both pass, the owner chooses.** Two candidates are two chances to pass by luck, so at most twice as many: for a bot that is no better at all that stays under 1 in 1,000, since the win must be there twice. The better one of two also looks a little better than it is.
 - **Somebody who fakes weakness** doesn't sit here. His test is its own, and how safe is safe enough is the owner's to say. Until his line is in the settings, a pass reads "not to be adopted yet".
 
 ## What the new words may break, and which part would see it
@@ -72,6 +85,8 @@ One small thing isn't exact, as in every exam before: in small pots that nobody 
 - Those rows look at pots from 20 blinds up and don't think. This ruler looks at smaller pots too, so no single lucky hand counts for so many. By the last exam's rows that takes a third off. In the practice of a relative on the real file it took off two thirds at `formula`, half at `learned` and nothing at `amateur`, where one session of eight weighed 276 blinds.
 - **Taken: three quarters.** If it is the whole, every error at the weak tables is a third larger, and `amateur` is at 1.7 instead of 1.3. The exam's errors come from its own rows, never from this table.
 
+**A second candidate costs no hand of the first:** it is one more arm in every row, on the same cards, against the same people. The sizes and errors above hold for each of the two. A row takes twice as long at the weak and strong tables, and half as long again where one stranger or an attacker sits.
+
 **Smaller pots are looked at, at the weak tables:** from 10 blinds at `formula` and `learned`, from 5 at `amateur`, instead of 20.
 
 **A move that differs is played on 50 times at the weak tables** (300 among strong files). Which cards come matters far more than how often one move is played on: that part made less than a twentieth of the spread, and took 4 hours in 10. The proof above holds with 60.
@@ -79,7 +94,7 @@ One small thing isn't exact, as in every exam before: in small pots that nobody 
 **What isn't as asked: 0.6 at each weak kind in each test doesn't fit in $5 and 3 hours.** The braver the council, the louder its hands: with these words it would take about 800 core hours. It isn't needed either. A lead of 20 or more shows at once, so `formula` and `learned` get few hands, and `amateur`, the one table that can refuse the bot, gets most.
 
 **Beside the tables:**
-- **The attackers** know our file and nobody's notes. fcpa6 plays 20,000 hands and wide-T 8,000, in sessions of 20 hands. If the two bots are one and the same bot to them, to the last digit, the page says so. If not, what counts is what they win more, error included, against the limits. What they win from today's best stands in its own exam ([`../thinker/RESULTS_FIVE.md`](../thinker/RESULTS_FIVE.md)): fcpa6 10.59 ± 1.70 less than from the bot without thinking, wide-T 155 ± 35 less than from R+.
+- **The attackers** know our file and nobody's notes. fcpa6 plays 20,000 hands and wide-T 8,000, in sessions of 20 hands. If the two bots are one and the same bot to them, to the last digit, the page says so. It says for every table how many moves differ in 100 hands too (how many hands the council had open isn't in the rows). If not, what counts is what they win more, error included, against the limits. What they win from today's best stands in its own exam ([`../thinker/RESULTS_FIVE.md`](../thinker/RESULTS_FIVE.md)): fcpa6 10.59 ± 1.70 less than from the bot without thinking, wide-T 155 ± 35 less than from R+.
 - **fcpa6 in sessions of 300 hands** (30,000 hands) sits beside the exam and decides nothing. In 20 hands a council has hardly begun to know him.
 - **The exam's look at itself:** a bot that is bad for certain must be refused; the count must agree with plain chips at three tables; the file under a second name must read exactly 0 everywhere; what `D`'s thinking adds must be seen, in one chair and by two counts; at the weak tables and among strong files the ruler must agree with the plain chips of the same sessions; and two parts are played twice, digit for digit. If one of these fails by 3 errors, the exam says nothing. With six such comparisons that happens to a healthy exam about 2 in 100 times.
 - **People who bet the least** (`folk:tiny`) sit beside the exam and decide nothing.
@@ -87,7 +102,7 @@ One small thing isn't exact, as in every exam before: in small pots that nobody 
 
 **Whose cards and people.** Deals 1,320,481 to 1,320,510, one seed a part. Weak players 1,316,738 in test 1 and 1,316,739 in test 2: no exam has judged on them. The folk's sealed people play nowhere. Practice: 1,320,521 to 1,320,540, with the practice people.
 
-## The chances of a pass
+## The chances of a pass (for one candidate, or for each of two)
 
 Made-up exams with these errors, read by the very program that reads the real one (`sizes.py`):
 
@@ -138,8 +153,9 @@ Made-up exams with these errors, read by the very program that reads the real on
 | looks at itself | 7.3 |
 | beside the exam | 5.0 |
 | **all** | **144** |
+| with a second candidate | 267 |
 
-One rented machine with 64 cores: 2.60 hours, $3.93. Free machines with 4 cores, whose cores are 1.5 times slower: one 54 hours, 12 machines 4.8, 16 machines 3.7, 20 machines 3.0, 24 machines 2.6, from the start to the last row.
+One rented machine with 64 cores: 2.60 hours, $3.93. Free machines with 4 cores, whose cores are 1.5 times slower: one 54 hours, 12 machines 4.8, 16 machines 3.7, 17 machines 3.5, 18 machines 3.3, 20 machines 3.0, 24 machines 2.6, from the start to the last row. With two candidates: 16 machines 6.6, 17 machines 6.2, 18 machines 5.9.
 
 The seconds a hand were worked out from the practice here, the practice of a relative on the real file and the last exam's rows, with a fifth on top. **Memory:** the new words take no more than today's (see "Tried here").
 
@@ -162,18 +178,31 @@ With `L=docs/research/runs/lab_machine/lab.py` and `J=docs/research/runs/exam/br
 1. **The words' safety test is read,** and the owner has said that it is safe enough to be examined.
 2. **The words go in**, each that stands on the list `NOT_IN_AN_EXAM` by its name:
    ```
-   python3 $J/braver.py choose 'pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03&rise=0.02' copies counts lent pull rise
+   python3 $J/braver.py choose 'pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02' copies counts lent pull rise
+   ```
+   With two candidates, all in one line, first A with its names and then B with its names:
+   ```
+   python3 $J/braver.py choose 'pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02' copies counts lent pull rise 'pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=agree&bluffs=agree&sizes=agree&pull=1:1:0.03&rise=0.02' copies counts lent pull rise sizes
    ```
    A word that stands on the list is named, and only if it stands in the words; `calls`, `bluffs` and `agree` stand on none. One name too few or too many is refused, and the refusal says the right ones. The list itself stays as it is for every other exam. `settings.json` changes and nothing else.
-3. `python3 -m pytest tools/exam/tests/test_braver.py`, then commit and push. `"ENGINE"` in `plan.json` names the engine that was tried here. **If the engine has changed since,** the miniature runs once more (below) and `"ENGINE"` becomes `git rev-parse HEAD:engine`.
+3. `python3 -m pytest tools/exam/tests/test_braver.py`, then commit and push (all 49 tests hold before the words are chosen, with one candidate and with two). `"ENGINE"` in `plan.json` names the engine that was tried here. **If the engine has changed since,** the miniature runs once more (below) and `"ENGINE"` becomes `git rev-parse HEAD:engine`.
 
 **On free machines, $0 (the likely way):**
 
-4. `python3 $J/braver.py machines 18` (or 16, or 17) shows who plays what and needs which file. The outside bot's file is needed on machines 1 and 2 alone, the large stranger on 2 to 4, the small one on 4 to 6, `big-tree` on 6 to 9. **A machine that never had the strangers takes a number from 10 up.** Every one needs `five` and its mend.
+4. `python3 $J/braver.py machines 18` (or 16, or 17) shows who plays what and needs which file, for one or two candidates as chosen. Every machine needs `five` and its mend. The strangers sit on the first ones alone:
+
+   | File | One candidate | Two candidates |
+   | --- | --- | --- |
+   | the outside bot's | 1 to 2 | 1 to 2 |
+   | the large stranger | 2 to 4 | 2 to 4 |
+   | the small stranger | 4 to 6 | 4 to 6 |
+   | `big-tree` | 6 to 9 | 5 to 8 |
+
+   **A machine that never had the strangers takes a number from 10 up.**
 5. **One text for all of them:** `python3 $J/braver.py start 18` prints it, filled in with the commit, the files and their sums ([`START.md`](START.md) is the form). Send it to every machine, with nothing else than its number. `start` refuses while the words are missing. The commit must be pushed.
 6. Each machine builds, checks its files, plays its share detached, and pushes its rows unread every 20 minutes to `rows/` on its own branch. The same line goes on after a stop, in a new container too. The headline at its end: `BRAVER EXAM, MACHINE 3 OF 18: ALL ITS ROWS ARE THERE`.
 7. **Who is through early** goes on by itself with its neighbour's share, from the end backwards (machine 3 with 4's, the last one with the one before it). The neighbour goes on forwards. The exam is whole as soon as every row is there, whoever played it. A session that both played must be the same in both, or the reader refuses it.
-8. **How far are they?** `python3 $J/braver.py collect BRANCH BRANCH ...` fetches the rows of all branches into `rows/`, unread, and says what is still missing, with the command that plays it. It can be asked at any time. When it says `nothing is missing`: commit `rows/`, then `python3 $J/braver.py read > $J/RESULTS.md`, once. Before that the page names what is missing and says nothing else.
+8. **How far are they?** `python3 $J/braver.py collect BRANCH BRANCH ...` fetches the rows of all branches into `rows/`, unread, and says what is still missing, with the command that plays it. It can be asked at any time. When it says `nothing is missing`: commit `rows/`, then `python3 $J/braver.py read > $J/RESULTS.md`, once (with two candidates one page holds both). Before that the page names what is missing and says nothing else.
 
 **On one rented machine instead,** if the owner's Mac is awake:
 
@@ -200,8 +229,9 @@ With `L=docs/research/runs/lab_machine/lab.py` and `J=docs/research/runs/exam/br
 
 - **The first practice on the real file (the manager's, 29 December) crashed the ruler:** two copies of one file that differ in the last digits looked like two different bots. That is mended, with a test that crashed the old engine (`a_rounding_is_no_fork`).
 - **At the weak tables the new bot plays another game.** That makes its hands loud, and it is why the sizes changed.
-- **Among strong files and with five of ours it is nearly today's bot.** So the limits there should hold, unless a real stranger opens the council more often than the small one did.
+- **Among strong files and with five of ours it is nearly today's bot.** But a real strong stranger opens the council more often than this small one: without `rise=` that cost 1.7 ± 0.6 on the real file ("Before the start").
 - **Memory:** 1.7 GB for the whole program at the weak tables and 2.5 GB with a stranger's file, both bots in it.
+- **With the "safer" words** (`lent=1&calls=off&bluffs=off`): 99 moves in 100 hands otherwise at `amateur`, one hand off by 4.7 blinds; 8 moves in 2,400 hands at the stranger's table; fcpa6 met the same bot.
 
 **The job in miniature** (small lab files, practice seeds, 2 sessions of 20 hands a part, 4 cores; the small stranger sits for the outside bot too):
 
@@ -211,8 +241,8 @@ python3 docs/research/runs/exam/braver/braver.py lab ~/braver-lab               
 python3 docs/research/runs/lab_machine/lab.py --job docs/research/runs/exam/braver try FOLDER                # build and play, about 20 minutes
 ```
 
-- The job in miniature with the first of the likely words is running.
+- 30 December 2026: the rehearsal with two candidates is running; what it says comes here.
 - The rehearsal before it was killed hard in the middle of two parts and started again with the same command: what was there stayed as it was, and it went on with those two.
 - With parts missing, the page gives no verdict and names them, and `braver.py missing` prints the commands that play them on a free machine.
 
-**The reader** (`tools/exam/tests/test_braver.py`, 42 tests): a made-up win passes, a made-up tie isn't adopted, and each broken limit is named and refuses a clear win, the attackers' too. A missing row, a changed engine and a ruler that is 3 errors off its second count each leave the page without a verdict. No counted hand can be played while the words are missing, or while a word that stands on the list wasn't named.
+**The reader** (`tools/exam/tests/test_braver.py`, 49 tests): a made-up win passes, a made-up tie isn't adopted, and each broken limit is named and refuses a clear win, the attackers' too. A missing row, a changed engine and a ruler that is 3 errors off its second count each leave the page without a verdict. No counted hand can be played while the words are missing, or while a word that stands on the list wasn't named.
