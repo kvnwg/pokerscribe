@@ -16,12 +16,16 @@ impl Strategy for File {
     }
 }
 
+const UNTOLD: &str = "salt=1&home=seat&agree=off&pays=0.19&credit=60&copies=2&counts=now&lent=1&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02";
+
 type Seen = HashMap<(&'static str, &'static str), [u32; 3]>;
 
 struct Beside {
     base: Adviser,
     plans: Adviser,
     trusts: Adviser,
+    /// Today's best council, which isn't told: where it is shut and ours open, only the told door is.
+    untold: Adviser,
     line: (f64, f64),
     hands: u32,
     out: Arc<Mutex<Seen>>,
@@ -29,14 +33,14 @@ struct Beside {
 
 impl Player for Beside {
     fn begin_session(&mut self, s: u64) {
-        [&mut self.base, &mut self.plans, &mut self.trusts].into_iter().for_each(|x| x.begin_session(s));
+        [&mut self.base, &mut self.plans, &mut self.trusts, &mut self.untold].into_iter().for_each(|x| x.begin_session(s));
         self.hands = 0;
     }
     fn begin_hand(&mut self, v: &View<'_>) {
-        [&mut self.base, &mut self.plans, &mut self.trusts].into_iter().for_each(|x| x.begin_hand(v));
+        [&mut self.base, &mut self.plans, &mut self.trusts, &mut self.untold].into_iter().for_each(|x| x.begin_hand(v));
     }
     fn act(&mut self, v: &View<'_>) -> Action {
-        let [base, plans, trusts] = [&mut self.base, &mut self.plans, &mut self.trusts].map(|x| x.act(v));
+        let [base, plans, trusts, _] = [&mut self.base, &mut self.plans, &mut self.trusts, &mut self.untold].map(|x| x.act(v));
         assert!(self.base.judged() == self.plans.judged() && self.plans.judged() == self.trusts.judged(), "a door hangs on the plans");
         let state = blueprint::seat::visible_state(v);
         // Counted here once more, from the words that the notes are written down in: the least over the kinds of the last of their seven numbers.
@@ -51,14 +55,14 @@ impl Player for Beside {
         let who = match (live.iter().all(|x| *x), live.iter().any(|x| *x)) { (true, _) => "all explained", (_, true) => "some of them", _ => "none explained" };
         assert_eq!(trusts, if who == "all explained" { plans } else { base }, "{who}, hand {}", self.hands);
         let mut out = self.out.lock().unwrap();
-        let at = out.entry((if self.base.judged() { "open" } else { "shut" }, who)).or_default();
+        let at = out.entry((match (self.base.judged(), self.untold.judged()) { (true, true) => "open at both doors", (true, false) => "open at the told door alone", _ => "shut" }, who)).or_default();
         at[0] += 1;
         at[1] += (plans != base) as u32;
         at[2] += (trusts != base) as u32;
         base
     }
     fn end_hand(&mut self, v: &View<'_>) {
-        [&mut self.base, &mut self.plans, &mut self.trusts].into_iter().for_each(|x| x.end_hand(v));
+        [&mut self.base, &mut self.plans, &mut self.trusts, &mut self.untold].into_iter().for_each(|x| x.end_hand(v));
         let bits = |x: &Adviser| x.notes().iter().map(|x| (*x.0, (x.1.paid().to_bits(), x.1.left(1.0).to_bits(), x.1.left(25.0).to_bits()))).collect::<HashMap<_, _>>();
         assert!(bits(&self.base) == bits(&self.plans) && bits(&self.plans) == bits(&self.trusts), "an account hangs on the plans");
         self.hands += 1;
@@ -70,13 +74,13 @@ fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let [file, stranger, form, plans, trust, table, seed, sessions, hands] = &a[..] else { panic!("nine words") };
     let open = |more: &str| Arc::new(Named::open_on_trial(&format!("{file}&{form}{more}")).unwrap_or_else(|e| panic!("{e}")));
-    let councils = [open(""), open(plans), open(&format!("{plans}&trust={trust}"))];
+    let councils = [open(""), open(plans), open(&format!("{plans}&trust={trust}")), Arc::new(Named::open_on_trial(&format!("{file}&{UNTOLD}")).unwrap_or_else(|e| panic!("{e}")))];
     let line = trust.split_once(':').map(|(a, b)| (a.parse().unwrap(), b.parse().unwrap())).unwrap();
     let out: Arc<Mutex<Seen>> = Arc::default();
     let to = Arc::clone(&out);
     let us = Agent::new("beside", move || {
-        let [base, plans, trusts] = councils.each_ref().map(|x| Adviser::new(Arc::clone(x)));
-        Box::new(Beside { base, plans, trusts, line, hands: 0, out: Arc::clone(&to) }) as Box<dyn Player>
+        let [base, plans, trusts, untold] = councils.each_ref().map(|x| Adviser::new(Arc::clone(x)));
+        Box::new(Beside { base, plans, trusts, untold, line, hands: 0, out: Arc::clone(&to) }) as Box<dyn Player>
     });
     let strong: Shared = Arc::new(File(Arc::new(Named::open_on_trial(&format!("{stranger}&kinds=none&notes=off&gate=off")).unwrap_or_else(|e| panic!("{e}")))));
     let strong = lbr6::agent::strategy_agent("stranger", strong);

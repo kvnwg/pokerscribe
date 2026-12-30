@@ -1,0 +1,48 @@
+== beside-told-ahead
+open, all explained: 105 decisions, the plans move otherwise in 21, behind trust= in 21
+shut, all explained: 232 decisions, the plans move otherwise in 0, behind trust= in 0
+shut, none explained: 1 decisions, the plans move otherwise in 0, behind trust= in 0
+== beside-told-both
+open, all explained: 11 decisions, the plans move otherwise in 2, behind trust= in 2
+open, none explained: 52 decisions, the plans move otherwise in 15, behind trust= in 0
+open, some of them: 18 decisions, the plans move otherwise in 5, behind trust= in 0
+shut, all explained: 9 decisions, the plans move otherwise in 0, behind trust= in 0
+shut, none explained: 58 decisions, the plans move otherwise in 0, behind trust= in 0
+shut, some of them: 89 decisions, the plans move otherwise in 0, behind trust= in 0
+== beside-untold-ahead
+open, all explained: 18 decisions, the plans move otherwise in 5, behind trust= in 5
+open, none explained: 25 decisions, the plans move otherwise in 9, behind trust= in 0
+open, some of them: 14 decisions, the plans move otherwise in 4, behind trust= in 0
+shut, all explained: 110 decisions, the plans move otherwise in 0, behind trust= in 0
+shut, none explained: 8 decisions, the plans move otherwise in 0, behind trust= in 0
+shut, some of them: 132 decisions, the plans move otherwise in 0, behind trust= in 0
+== beside-untold-both
+open, all explained: 3 decisions, the plans move otherwise in 1, behind trust= in 1
+open, none explained: 17 decisions, the plans move otherwise in 2, behind trust= in 0
+open, some of them: 9 decisions, the plans move otherwise in 5, behind trust= in 0
+shut, all explained: 34 decisions, the plans move otherwise in 0, behind trust= in 0
+shut, none explained: 81 decisions, the plans move otherwise in 0, behind trust= in 0
+shut, some of them: 78 decisions, the plans move otherwise in 0, behind trust= in 0
+== beside-door-1
+open at both doors, all explained: 2 decisions, the plans move otherwise in 1, behind trust= in 1
+open at both doors, none explained: 33 decisions, the plans move otherwise in 10, behind trust= in 0
+open at both doors, some of them: 12 decisions, the plans move otherwise in 0, behind trust= in 0
+open at the told door alone, all explained: 26 decisions, the plans move otherwise in 6, behind trust= in 6
+open at the told door alone, none explained: 22 decisions, the plans move otherwise in 8, behind trust= in 0
+open at the told door alone, some of them: 16 decisions, the plans move otherwise in 3, behind trust= in 0
+shut, all explained: 12 decisions, the plans move otherwise in 0, behind trust= in 0
+shut, none explained: 77 decisions, the plans move otherwise in 0, behind trust= in 0
+shut, some of them: 156 decisions, the plans move otherwise in 0, behind trust= in 0
+== beside-door-2
+open at both doors, all explained: 10 decisions, the plans move otherwise in 3, behind trust= in 3
+open at both doors, none explained: 12 decisions, the plans move otherwise in 6, behind trust= in 0
+open at both doors, some of them: 6 decisions, the plans move otherwise in 2, behind trust= in 0
+open at the told door alone, all explained: 70 decisions, the plans move otherwise in 17, behind trust= in 17
+shut, all explained: 143 decisions, the plans move otherwise in 0, behind trust= in 0
+shut, none explained: 25 decisions, the plans move otherwise in 0, behind trust= in 0
+shut, some of them: 299 decisions, the plans move otherwise in 0, behind trust= in 0
+== beside-quick-told
+open, none explained: 12 decisions, the plans move otherwise in 2, behind trust= in 0
+shut, all explained: 9 decisions, the plans move otherwise in 0, behind trust= in 0
+shut, none explained: 39 decisions, the plans move otherwise in 0, behind trust= in 0
+shut, some of them: 29 decisions, the plans move otherwise in 0, behind trust= in 0
