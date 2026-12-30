@@ -1,8 +1,29 @@
 # The braver exam, a second reading
 
-**Status, 30 December 2026, 06:16 UTC: the reader is ready, no counted row has been opened.** It waits for the manager's word. The one rule that could be read in two ways is decided (below).
+**Status, 30 December 2026, 07:26 UTC: SAME. Both candidates pass, by both readers.** Read once at 07:24 UTC, after the manager's word, from the rows at 428882209. My reading was printed and pushed (47fda2254, [`second/READ.md`](second/READ.md)) before I opened the manager's page.
 
-**Like you're five.** Two people add up the same bill, each with their own pencil. If both get the same sum, it is probably right. My pencil is sharpened. The bill stays shut until the manager says so.
+**Like you're five.** Two people added up the same bill, each with their own pencil. All 173 numbers came out the same. Both braver bots win clearly more from weak players and lose nothing we can see to strong ones.
+
+| bb/100 over today's best | A (`lent-rise-0.02`) | B (`trim-rise-0.02`) | Asked |
+| --- | ---: | ---: | --- |
+| All weak tables, test 1 and test 2 | +31.99 ± 1.25, +31.38 ± 1.41 | +21.02 ± 1.03, +22.45 ± 1.17 | 2.5 errors each: 26 and 22, 21 and 19 |
+| **All weak tables** | **+31.68 ± 0.94** | **+21.73 ± 0.78** | |
+| `formula`, `amateur`, `learned` | +50.98 ± 2.21, +8.25 ± 0.95, +35.82 ± 1.46 | +35.89 ± 1.74, +7.70 ± 0.89, +21.61 ± 1.27 | none down to -2, error included |
+| All strong files; the strangers alone | -0.06 ± 0.05; -0.06 ± 0.06 | -0.04 ± 0.04; -0.05 ± 0.05 | not down to -0.75 |
+| One strong file alone among five wins more; a stranger | +0.07 ± 0.06; +0.09 ± 0.09 | +0.01 ± 0.06; +0.02 ± 0.08 | at most +0.75 |
+| fcpa6, wide-T | the very same bot to them, to the last digit | the same | at most 5 and 20 more |
+| **Verdict** | **passes** | **passes** | |
+
+- **Side by side:** `second/beside.py` takes every figure off the exam's page and holds it against mine: 173 of 173 the same to the last digit shown, and the same two verdicts. In my printed page one figure that decides nothing stands otherwise, A less B among strong files: +0.00 ± 0.05 there, -0.02 ± 0.03 on the exam's page. I had taken the hand held there and not all hands; that is put right.
+- **No verdict hangs on a reading that the plan leaves open.** 1.96 or 2.06 errors, groups or each strong file, fcpa6 against whom: all the same. Of the 48 mixtures 10 would refuse, for both bots alike. All 10 count a changed move for the hand held alone, the rougher way that `settings.json` doesn't use among strong files, and ask for more than the plan besides (each file by itself, or 2.5 errors).
+- **All the exam's looks at itself hold.** 4,160 sessions were played by two machines, and none came out otherwise.
+
+## What to know, though it changes no verdict
+
+- **The ruler flatters the lead at the weak tables a little, perhaps.** It stands above the plain chips of the same sessions by 4.4 ± 2.0 for A (2.2 errors) and 4.6 ± 1.9 for B (2.5 errors); at 3 the exam would have said nothing. The two aren't two pieces of news: both share today's best and the cards. **By plain chips alone both still win clearly in both tests:** A +27.3 ± 2.1 (10.0 and 8.7 errors), B +17.1 ± 1.9 (6.9 and 6.0), and no weak kind comes near -2. So the honest size is "about 27 to 32" for A and "about 17 to 22" for B. (`second/chips.py`, looked at after the reading.)
+- **A wins 9.95 ± 0.78 more than B, all of it at `formula` and `learned`.** At `amateur` the two are level (+0.56 ± 0.92).
+- **What the exam doesn't see** is the cheat who first plays badly on purpose. His figures are in [`../../council/alone/safer/CHECK.md`](../../council/alone/safer/CHECK.md): alone beside weak players he takes about 17 from A, 2 from B and 3 from today's best. So the pass reads "not to be adopted yet" until the owner's line on that stands, as the plan says.
+- **What a second reading can't find:** a fault in the rows themselves. Both readers add up what one engine wrote.
 
 ## A rule with two readings: against whom do fcpa6's 5 count?
 

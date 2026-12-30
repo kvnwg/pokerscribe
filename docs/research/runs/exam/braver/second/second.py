@@ -227,7 +227,7 @@ def read(folder, cfg):
         for v, who in other.items(): print(f"- {len(who)} of 48: {v}" + ("" if len(who) > 6 else " (" + "; ".join(who) + ")"))
     if len(ab) == 2:
         print("\n## A less B (decides nothing)\n")
-        for name, kinds in (("weak", cfg["weak"]), ("strong", cfg["strong"])): print(f"- {name}: " + show(mean(R.way(f"{k}-{t}", 0, "own", 1) for k in kinds for t in "12")))
+        for name, kinds in (("weak", cfg["weak"]), ("strong", cfg["strong"])): print(f"- {name}: " + show(mean(R.way(f"{k}-{t}", 0, "all", 1) for k in kinds for t in "12")))
 
 
 def old(folder):
