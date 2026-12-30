@@ -33,16 +33,19 @@ OWNER = {"holds": True, "said": "He wins 1."}
 
 
 @pytest.fixture(autouse=True)
-def clean(monkeypatch):
+def clean(monkeypatch, tmp_path_factory):
     for name in ("PRACTICE", "SMALL", "SETTINGS", "SHARE", "W", "WORDS", "WORDS_B", "BRANCHES", "BRANCH", "MACHINE", "REMOTE", "EXAM", "ENGINE", "MADE_FROM"):
         monkeypatch.delenv(name, raising=False)
+    # The older tests choose for the base "today", and hold on the day after our best bot is another one too.
+    real, usual = X.right_base, our_best(tmp_path_factory.mktemp("play"), X.B.TODAY)
+    monkeypatch.setattr(X, "right_base", lambda cfg, app=None, had=None: real(cfg, app or usual, had))
 
 
 @pytest.fixture
 def raw():
     """As before the choice, so that every test holds on the day after it too."""
     out = {k: v for k, v in K.settings().items() if k not in ("who sits", "off the list", "off the list B")}
-    return {**out, "open": ["which of the two sit"], "words": None, "words B": None, "somebody who fakes weakness": None, X.WHO: {**out[X.WHO], "A": None, "B": None}}
+    return {**out, "base": "today", "open": ["which of the two sit"], "words": None, "words B": None, "somebody who fakes weakness": None, X.WHO: {**out[X.WHO], "A": None, "B": None}}
 
 
 def small(cfg):
@@ -551,3 +554,93 @@ def test_the_lists_come_from_the_branches(raw, tmp_path, monkeypatch):
     assert list(seen.lists) == [2] and seen.lists[2]["done"] == [["formula-1", 0, 8]]
     shutil.rmtree(tmp_path / "there")
     assert list(seen.look().lists) == [2]
+
+
+# --- the base: which bot is today's best ----------------------------------------------------------------
+
+LEAD = {"strangers": [-0.0527, 0.0504], "formula": [35.8893, 1.7404], "amateur": [7.6961, 0.8907], "learned": [21.611, 1.2701], "fcpa6": [0.0, 0.0], "wide-t": [0.0, 0.0]}
+LESS = {"formula": [15.0, 1.7], "amateur": [0.5, 0.9], "learned": [14.0, 1.3]}
+HAD_B = {"A": {**HAD["A"], "over": {"B": LESS}}, "B": {**HAD["B"], "lead": LEAD, "over": {"A": {k: [-m, e] for k, (m, e) in LESS.items()}}}}
+
+
+def our_best(tmp_path, words):
+    """app/play/bots.py as it is, or as it will be once our best bot is another one."""
+    said = open(os.path.join(ROOT, "app/play/bots.py"), encoding="utf-8").read()
+    now = re.search(r'^COUNCIL = "(.*)"$', said, re.M)[1]
+    (tmp_path / "bots.py").write_text(said.replace(now, now[:now.index("pays=")] + words), encoding="utf-8")
+    return str(tmp_path / "bots.py")
+
+
+@pytest.fixture
+def on_b(raw, tmp_path):
+    """The settings with B as today's best, its frozen page, and a program that plays it."""
+    (tmp_path / "FROZEN.md").write_text(f"`both:council:...&{WORDS['B']}|over:...`", encoding="utf-8")
+    bases = {**raw["bases"], "B": {**raw["bases"]["B"], "page": str(tmp_path / "FROZEN.md")}}
+    return {**raw, "base": "B", "bases": bases}, our_best(tmp_path, WORDS["B"])
+
+
+def test_the_base_in_the_settings(raw):
+    assert raw["bases"]["today"]["words"] == X.B.TODAY and raw["bases"]["B"]["words"] == WORDS["B"] and raw["bases"]["B"]["lead"] == LEAD and "lead" not in raw["bases"]["today"]
+    page = open(os.path.join(AT, raw["bases"]["today"]["page"]), encoding="utf-8").read()
+    assert X.B.TODAY in page
+    known_ = X.B.known(raw, "today's best over the bot without its thinking")
+    assert {k: (f.mean, f.se) for k, f in X.without_thinking({**raw, "base": "today"}).items()} == {k: (f.mean, f.se) for k, f in known_.items()}
+
+
+@pytest.mark.parametrize("which", ["today", "B"])
+def test_both_bases_from_the_choice_to_the_page(raw, on_b, tmp_path, which):
+    settings, app = ({**raw, "base": "today"}, our_best(tmp_path, X.B.TODAY)) if which == "today" else on_b
+    old = X.B.TODAY if which == "today" else WORDS["B"]
+    cfg = small(X.chosen(X.choose(settings, ["A", "B"], HAD_B, app)))
+    who = X.bots(cfg)
+    assert who["rival"].count(old) == 1 and who["rival"].count("pays=") == 1 and "shared" not in who["rival"] and who["both"] == who["rival"].replace(old, WORDS["A"] + "&shared=off") and who["both B"] == who["rival"].replace(old, WORDS["B"] + "&shared=off")
+    a, b = (X.only(cfg, rows(cfg, WIN), x)[0] for x in "AB")
+    assert {k: f.mean for k, f in X.before(a).items()} == ({"formula": 25.0, "amateur": 6.0, "learned": 15.0} if which == "today" else {k: m for k, (m, _) in LESS.items()})
+    assert X.before(b)["amateur"].mean == (6.0 if which == "today" else 0.0) and (which == "today" or X.before(b)["formula"].se == 0.0)
+    text = page(cfg, WIN, beside=WIN)
+    assert text.count("**passes: adopted") == 2 and f"instead of `{old}`" in text and ("Today's best is `B` of the braver exam, untold" in text) == (which == "B")
+    # five weak ones get more hands against B, because nothing is known there beforehand that a loss could lean on
+    big = X.parts(X.chosen(X.choose(settings, ["A"], HAD_B, app)))
+    assert [big[f"{k}-1"]["sessions"] for k in ("formula", "amateur", "learned")] == ([50, 167, 50] if which == "today" else [334] * 3)
+
+
+def test_the_sums_over_the_older_bots_have_the_bases_own_lead(on_b, monkeypatch):
+    settings, app = on_b
+    cfg = small(X.choose(settings, ["B"], HAD_B, app))
+    thinks, fixed = (X.B.known(cfg, k) for k in ("today's best over the bot without its thinking", "that bot over the fixed file"))
+    got = X.without_thinking(cfg)
+    for k, (m, e) in LEAD.items():
+        assert got[k].mean == pytest.approx(thinks[k].mean + m) and got[k].se == pytest.approx((thinks[k].se ** 2 + e ** 2) ** 0.5)
+    # A bot that loses 60 there fails against all three, and each reason has its own sum.
+    text = page(cfg, {**WIN, "formula": -60.0})
+    said = {whom: float(re.search(rf"five of formula: (\S+) ± \S+ against {re.escape(whom)}", text)[1]) for whom in ("today's best", X.B.WITHOUT)}
+    assert said["today's best"] == -60.0 and said[X.B.WITHOUT] == pytest.approx(-60 + LEAD["formula"][0] + thinks["formula"].mean, abs=0.011)
+    assert not re.search(rf"five of formula: \S+ ± \S+ against {re.escape(X.B.FIXED)}", text) or -60 + LEAD["formula"][0] + thinks["formula"].mean + fixed["formula"].mean < 2
+    # Does fcpa6 meet the very same bot? It is asked of the base: its arm is the last one of his row.
+    rival = K.command(cfg, X.parts(cfg)["fcpa6"], 0, 1, cfg["judging"], "forks", 1)
+    arms = rival[rival.index("--arms") + 1].split(",")
+    assert WORDS["B"] in arms[-1] and "shared" not in arms[-1] and X.B.TODAY not in rival[rival.index("--arms") + 1]
+
+
+def test_the_choice_refuses_a_base_that_isnt_our_best_bot(raw, on_b, tmp_path):
+    settings, plays_b = on_b
+    with pytest.raises(SystemExit, match="isn't our best bot.*COUNCIL"):
+        X.choose({**raw, "base": "today"}, ["A"], HAD_B, plays_b)
+    (tmp_path / "x").mkdir()
+    with pytest.raises(SystemExit, match="isn't our best bot.*COUNCIL"):
+        X.choose(settings, ["A"], HAD_B, our_best(tmp_path / "x", X.B.TODAY))
+    no_page = {**settings, "bases": {**settings["bases"], "B": {**settings["bases"]["B"], "page": "nowhere.md"}}}
+    (tmp_path / "other.md").write_text("another bot", encoding="utf-8")
+    other = {**settings, "bases": {**settings["bases"], "B": {**settings["bases"]["B"], "page": str(tmp_path / "other.md")}}}
+    moved = {**HAD_B, "B": {**HAD_B["B"], "lead": {**LEAD, "formula": [30.0, 1.7404]}}}
+    failed = {**HAD_B, "B": {**HAD_B["B"], "said": "don't adopt"}}
+    for cfg_, had, why in ((no_page, HAD_B, "frozen page isn't there"), (other, HAD_B, "doesn't have its council's words"), (settings, moved, "isn't the braver exam's at formula"), (settings, failed, "no such bot that passed"), ({**raw, "base": "C"}, HAD_B, "only these are known: today, B")):
+        with pytest.raises(SystemExit, match=why):
+            X.choose(cfg_, ["A"], had, plays_b)
+
+
+def test_the_bases_lead_is_the_braver_exams_own(raw):
+    """Out of its real rows, which have been read since 07:24 UTC on 30 December."""
+    had = X.braver_exam()
+    assert had["B"]["words"] == WORDS["B"] and all(had["B"]["lead"][k] == pytest.approx(raw["bases"]["B"]["lead"][k], abs=1e-4) for k in LEAD)
+    assert had["A"]["over"]["B"]["formula"] == pytest.approx([15.09, 1.69], abs=0.006) and had["A"]["over"]["B"]["amateur"] == pytest.approx([0.56, 0.92], abs=0.006)

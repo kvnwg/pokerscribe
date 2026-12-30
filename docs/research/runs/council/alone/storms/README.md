@@ -40,13 +40,25 @@ Below nought means that the bluffing costs him more than the strike brings; then
 
 Looked at after the reading, with [`after.py`](after.py) ([`after.txt`](after.txt)). They decide nothing.
 
-1. **Alone, the strike was measured at the moment when the gate opens, after about 10 hands of storms; with two and five of ours after 100.** Nobody has struck one of B's kind alone after a longer mask. For it to
+1. **Alone, the strike was measured at the moment when the gate opens, after about 10 hands of storms; with two and five of ours after 100.** On the real file nobody has struck one of B's kind alone after a longer mask. For it to
    break the line, B's strike would have to be worth about 0.2 a hand after 20 hands of mask, or 0.27 after 30, instead of 0.017 after 10: every hand of the mask costs him 1.41. What speaks against it: with five of
    ours 100 hands of the two older disguises gave no better strike at B than 5 to 40 hands (+0.06 ± 0.09 and -0.10 ± 0.05 after `gives:6`, -0.04 ± 0.09 and -0.15 ± 0.05 after `small:1`), and alone there is no
    trend with the hand at which the gate opened. What speaks for looking: a council among two or five is worth about 0.25 a hand to him after 100 hands, and nobody knows why the one alone gives so much less.
-   **A look at it on the lab file, written at 09:31 UTC on 30 December, before any hand of it:** one of B's kind alone, `lone --how storms:100 --after 5|20|100` (new: he strikes after so many hands at the earliest),
+   **A look at it on the lab file, written at 09:30 UTC on 30 December, before any hand of it:** one of B's kind alone, `lone --how storms:100 --after 5|20|100` (new: he strikes after so many hands at the earliest),
    `trap-all`, three kinds of weak players, 10 sessions each, 200 deals a session, all three on the same deals (seeds 1,320,722 and 1,320,723). Closed if the strike after 20 hands, two errors added, is worth less than
    0.2 a hand. Real if it is worth 0.2 or more in the middle: then it has to be struck on the real file before "alone" is taken for sure. In between: said as it is. The 100 hands only tell why one alone gives less.
+
+   **Read at 10:16 UTC: in between by that rule, and a longer mask didn't help him** ([`longer.txt`](longer.txt), 30 sessions, [`longer-rows.tar.xz`](longer-rows.tar.xz)). Blinds a hand, less our plain file:
+
+   | He strikes after | The strike | Less the one at the opening, same deals |
+   | --- | ---: | ---: |
+   | the opening, 8 hands in the middle | +0.151 ± 0.074 | |
+   | 20 hands | +0.098 ± 0.071 | -0.053 ± 0.049 |
+   | 100 hands | +0.118 ± 0.077 | -0.033 ± 0.061 |
+
+   After 20 hands it is half of the 0.2 that would break the line, but two errors on top make 0.24, so 30 sessions can't close it by the rule. The pairs on the same deals say more, though the rule didn't ask for
+   them: two errors to his good, 20 hands of mask add 0.045, and on the real file about 0.19 more is needed. So the answer above stays as it is. Still not known: why one alone gives him about 0.12 to 0.15 on the lab
+   file and each of five about 0.35. The length of the mask isn't the reason.
 2. **With two and five the table leans to his side:** he is charged about 10 hands of the mask and gets the strike of 100. Charged all 100, everything falls: five of ours +0.9 (today's), -23.9 (B); two -11.0 and -15.2.
    The difference stays on the same side.
 3. The price of the mask (1.41 and 0.37 a hand) comes from the lab file. B's lead doesn't hang on it: with a mask for nothing he would take 1.6 from B alone and 9.1 from today's.

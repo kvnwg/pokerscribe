@@ -25,7 +25,7 @@ From the start line to the last row, half an hour of building included. `forms.t
 | File, mend, thinking | `five`, its mend for very big raises, `D`'s thinking on every street after the flop | the same | the same |
 | Council's words | `pays=0.06&credit=7.5` | A's words of the braver exam and `&shared=off` | B's words and `&shared=off` |
 
-- Today's best is [`../thinker/FROZEN_FIVE.md`](../thinker/FROZEN_FIVE.md) to the letter.
+- Today's best is [`../thinker/FROZEN_FIVE.md`](../thinker/FROZEN_FIVE.md) to the letter (or B, by one word in the settings: "If today's best is B when the exam starts").
 - **A bot of the braver exam ([`../braver/`](../braver/))** sits here only if it passed there. `told.py choose A` (or `B`, or `A B`) reads that exam's verdict with its own program and refuses who didn't pass. Its words come from there, so nobody types them.
 - **Any other bot is typed into the settings** (next part) and sits with `told.py choose NAME`, alone or beside one of those.
 - **`shared=off` is an old word of the engine.** The council then counts only itself. A hand costs 0.19 blinds from the first one on, and the whole 60 blinds of trust are there. Without the word, three strangers who may be ours make a hand 16 times as dear. The gate and the hedge stay as they are.
@@ -132,6 +132,29 @@ The row with three `amateur` further up was timed beside another job, so it is a
 **The exam's look at itself:** a bot that is bad for certain must be refused at a mixed table; the ruler must agree with plain chips within 3 errors at two mixed tables and a strong one, and over all counted mixed and strong tables; the file under a second name must read exactly 0 everywhere; two parts are played twice, digit for digit, and one of them is a mixed one.
 
 **Whose cards and people.** Deals 1,320,961 to 1,321,008, one seed for each kind of table. Weak players 1,316,740 in test 1 and 1,316,741 in test 2: no exam has judged on them. Practice 1,321,009 to 1,321,020 with the practice people. The sealed people play nowhere. All are in [`../../../seeds.json`](../../../seeds.json), `told-exam`.
+
+## If today's best is B when the exam starts
+
+The owner may make B of the braver exam (`trim-rise-0.02`, untold) our best bot before the first hand. Then everybody is held against B. It is one word in the settings: `"base": "B"` instead of `"today"`, before `told.py choose`. `choose` refuses a base that isn't our best bot in `app/play/bots.py`, whose frozen page isn't there or has other words (`../braver/FROZEN_BRAVER.md`; it isn't written yet), or whose lead isn't the one in the braver exam's rows.
+
+| What hangs on it | With `today` | With `B` |
+| --- | --- | --- |
+| Whom each bot is held against, everywhere | [`../thinker/FROZEN_FIVE.md`](../thinker/FROZEN_FIVE.md) | B, untold |
+| The sums over the bot without its thinking and over R+ | as measured | B's own lead over the bot of 27 December is added, with its error: -0.05 ± 0.05 among strangers, +35.89 ± 1.74 at `formula`, +7.70 ± 0.89 at `amateur`, +21.61 ± 1.27 at `learned`, 0 for both attackers |
+| What a bot of the braver exam won untold at five weak ones | its lead there | A: what A won more than B on the same cards (+15.09 ± 1.69, +0.56 ± 0.92, +14.21 ± 1.34). B: nothing, it is the base |
+| fcpa6's question | is it the very same bot as today's best? | is it the very same bot as B? |
+| Hands a test at five weak ones | 15,000 / 50,100 / 15,000 (typed: 15,000 / 100,200 / 15,000) | **100,200 of each kind** |
+| Hours on 20 / 18 / 17 / 16 machines, one bot of the braver exam | 3.3 / 3.7 / 3.9 / 4.1 | 4.5 / 5.0 / 5.3 / 5.6 |
+| The same for a typed bot with new council words | 3.8 / 4.2 / 4.5 / 4.7 | 4.9 / 5.4 / 5.7 / 6.0 |
+
+**Why more hands.** Today a bot comes to five weak ones with a lead of 8 to 50, and the limit of -2 is far away. B told against B untold has no lead: with the old hands and no loss at all it would pass about 6 times in 100, because the error alone is larger than the limit. With 100,200 a kind it passes 84 times in 100 if it wins clearly at the mixed tables and loses nothing at five weak ones, and 44 times if it loses 0.5 there.
+
+**What stays hard, for whoever chooses** (`sizes.py`, a true gain of 12, 3 and 9 at the mixed tables, no loss from the word):
+
+- **A told against B passes about 66 times in 100.** At five `amateur` A leads B by only 0.56 ± 0.92, and that error is the braver exam's. More hands here don't make it smaller.
+- **A typed bot on B's words is the open one.** If a hand is off by 2.5 blinds at five weak ones, as B told and untold are, it is like B told. If it is off by 4.3 to 6.4, as a braver council against the bot of 27 December is, it passes about 6 times in 100 unless it truly wins there. Nobody knows which before `told.py measure` has printed it. The noise in the settings only goes up, so `sizes.py` then shows the worse case: look at the printed table.
+
+The noise and the seconds are those measured against the bot of 27 December. `told.py measure` measures both anew against B.
 
 ## The chances of a pass
 

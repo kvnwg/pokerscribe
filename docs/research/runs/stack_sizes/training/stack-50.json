@@ -109,8 +109,9 @@
  "matches": {},
  "chair": {
   "sessions": 100000,
+  "seed": 1316601,
   "least": 0,
-  "seed": 1320782
+  "stream": 1320782
  },
  "weak": {
   "tables": [

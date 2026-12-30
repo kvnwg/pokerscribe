@@ -13,6 +13,15 @@ import told as X      # noqa: E402
 K, TRIES = X.K, int(os.environ.get("TRIES", 4000))
 AMATEUR = (4.0, 1.31)       # what the bot is made to have won there untold, with its exam's error
 UNTOLD = {"formula": (25.0, 1.73), "amateur": AMATEUR, "learned": (15.0, 1.43)}
+OVER_B = {"A": {"formula": (15.09, 1.69), "amateur": (0.56, 0.92), "learned": (14.21, 1.34)}, "B": dict.fromkeys(UNTOLD, (0.0, 0.0))}      # ../braver/RESULTS.md: what A won more than B, and B more than itself
+
+
+def untold(cfg):
+    """What the bot is made to have won there untold, more than the base. A typed bot in place of B is made to win nothing there: that is the hard case."""
+    if X.base(cfg) == "today":
+        return UNTOLD
+    said = X.words_of(cfg)
+    return OVER_B["B" if X.typed(cfg, said) or said.startswith(X.base_words(cfg)) else "A"]
 
 
 def off(cfg, p):
@@ -29,7 +38,7 @@ def made_up(cfg, se, mixed, strong=0.0, weak=0.0, rng=random):
     f, new = {}, bool(X.typed(cfg, X.words_of(cfg)))      # a typed bot is held against today's best itself, so what it wins there is in these very figures
     for n, p in X.parts(cfg).items():
         if n in se:
-            f[n] = K.Fig(rng.gauss({"mixed": mixed.get(p.get("of"), 0.0), "strong": strong, "weak": weak + (UNTOLD[p["table"]][0] if new and p["kind"] == "weak" else 0.0)}[p["kind"]], se[n]), se[n])
+            f[n] = K.Fig(rng.gauss({"mixed": mixed.get(p.get("of"), 0.0), "strong": strong, "weak": weak + (untold(cfg)[p["table"]][0] if new and p["kind"] == "weak" else 0.0)}[p["kind"]], se[n]), se[n])
             f[n + " apart"] = K.Fig(0.0, 1.0)
     return {**f, "fcpa6": True, "check-bad": K.Fig(-50.0, 2.0), **{c + " apart": K.Fig(0.0, 1.0) for c in ("check-bad", "check-mixed", "check-strong")}}
 
@@ -37,7 +46,7 @@ def made_up(cfg, se, mixed, strong=0.0, weak=0.0, rng=random):
 def chance(cfg, se, *true):
     rng, passed, why, seen = random.Random(1), 0, {}, 0
     for _ in range(TRIES):
-        had = {k: [round(rng.gauss(m, e), 4), e] for k, (m, e) in UNTOLD.items()}
+        had = {k: [round(rng.gauss(m, e), 4), e] for k, (m, e) in untold(cfg).items()}
         figs = made_up(cfg, se, *true, rng=rng)
         said, reasons = X.judged({**cfg, X.WHO: {"A": had}, "who sits": ["A"]}, figs)
         seen += bool(X.behind(cfg, figs))
@@ -60,8 +69,9 @@ def main():
     for k in cfg["weak"]:
         print(f"| beside {k} | {hands(lambda p: p.get('of') == k):,} | {cfg['noise']['mixed ' + k]:.2f} bb | {X.over(cfg, zero, kinds=[k], tests=(1,)).se:.2f} | {X.over(cfg, zero, kinds=[k]).se:.2f} |")
     print(f"| five strong strangers, all three | {hands(lambda p: p['kind'] == 'strong'):,} | {cfg['noise']['strong']:.2f} bb | {X.strong(cfg, zero, tests=(1,)).se:.2f} | {X.strong(cfg, zero).se:.2f} |")
+    of = "less today's best" if X.typed(cfg, X.words_of(cfg)) else "told less untold"
     for k in cfg["weak"]:
-        print(f"| five of {k}, {'less today\'s best' if X.typed(cfg, X.words_of(cfg)) else 'told less untold'} | {hands(lambda p: p['kind'] == 'weak' and p['table'] == k):,} | {off(cfg, parts[k + '-1']):.2f} bb | {se[k + '-1']:.2f} | {K.average([zero[k + '-1'], zero[k + '-2']]).se:.2f} |")
+        print(f"| five of {k}, {of} | {hands(lambda p: p['kind'] == 'weak' and p['table'] == k):,} | {off(cfg, parts[k + '-1']):.2f} bb | {se[k + '-1']:.2f} | {K.average([zero[k + '-1'], zero[k + '-2']]).se:.2f} |")
     h = {}
     for n, p in parts.items():
         if "if" in p:
