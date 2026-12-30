@@ -1,6 +1,6 @@
 # How much can a realistic cheat take? ($0)
 
-**Status, 30 December 2026, 08:28 UTC: answered.** The real files are read too, by the manager at 08:24 UTC: [`REAL_FILES_RESULTS.md`](REAL_FILES_RESULTS.md). They say how our bot fares when it sits alone, and they decide more than this page, which is the lab's: smaller files, mostly five of ours at the table. Still being dealt here at $0 because the plan has them: the rest of a try of `lone`, and a farther file. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
+**Status, 30 December 2026, 10:26 UTC: finished.** Everything in the plan is dealt and read, the farther file and the try of one of ours alone last. The real files were read by the manager at 08:24 UTC: [`REAL_FILES_RESULTS.md`](REAL_FILES_RESULTS.md). They say how our bot fares when it sits alone, and they decide more than this page, which is the lab's: smaller files, mostly five of ours at the table. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
 
 **Like you're five.** All our figures so far were for a cheat who has stolen our robot's whole brain. Nobody has: it is locked away. So we built a second cheat. He is just as clever and knows how our tricks work, but he has to guess our brain from his own robot, which he trained himself. We let both play the same cards. The thief takes far more in all. But from our *tricks* the second one takes as much as the thief.
 
@@ -32,6 +32,8 @@
 **5. A gate that climbs by 0.02 a hand doesn't hold him up.** He has to act weak for about 10 hands more, once in an evening of 300, and that costs him nothing we can measure: the blow that wins him most (`trap-all`) is itself what makes us sure that he is weak. 96.4% of his hands are open with the usual gate and 96.2% with the climbing one. What holds him is the price, not the gate. The figures are in section 2.
 
 **6. The real files say the same, and there A and B part.** One of ours alone among four weak players, an evening of 300 hands: from our council the realistic cheat takes 6.3 bb/100 at today's, 0.0 at B and 21.1 at A, and from none of the three less than the thief does by more than the noise. The gate stood open to him in 98% of the hands, also at A and B, whose gates climb: point 5 holds there as well. With five of ours the order is the lab's: +24.6 at today's, +3.9 at B, +6.1 at A, all three rough.
+
+**7. How far his file is from ours hardly matters for the council.** A second file of his, nearly as unlike ours as real strangers are, wins clearly less in all, but from the council it takes as much as his first one (below, "His farther file").
 
 **What this doesn't say.** These are lab files, half as unlike each other as the real one and a real stranger. Today's and B's strikes have 8 sessions, so their middles are off by 0.15 to 0.24 a hand. And it is a table with five of ours. **How our bot really sits, alone among others, decides between A and B, and that is what the real files were for:** there the credit of 60 pays for a whole evening, so neither price nor acting holds anybody back.
 
@@ -175,6 +177,40 @@ It deals the perfect cheat beside him on the same cards, goes on after a stop, a
 - `evening` takes the place of `open` and `paybeside`: whole evenings hand by hand, 32 at five of ours and 16 a kind beside weak players, with notes as A and B keep them.
 - Then `fitted` with five of ours, and last the farther file.
 
+## His farther file, and one of ours alone in the lab
+
+Both read at 10:26 UTC on 30 December, the plan's last steps.
+
+**The farther file** (`near-far.txt`, `reading-far.txt`). On so much of their chances it makes another move than ours:
+
+| | Before the flop | Flop | Turn | River |
+| --- | ---: | ---: | ---: | ---: |
+| His first file | 4.8% | 16.1% | 16.5% | 16.2% |
+| **His farther file** | 9.0% | 21.1% | 24.1% | 25.1% |
+| A real stranger (`second`) and the real file | 10.8% | 28.2% | 27.3% | 29.7% |
+
+At `agreed`, `trap-all`, five of ours, 8 sessions, the same cards for all three, blinds a hand:
+
+| | The perfect cheat | His first file | His farther file |
+| --- | ---: | ---: | ---: |
+| From five of our plain files | +1.02 ± 0.16 | +0.13 ± 0.14 | -0.44 ± 0.17 |
+| From five open councils | +1.74 ± 0.22 | +1.30 ± 0.15 | +1.08 ± 0.22 |
+| **More, because of the council** | **+0.72 ± 0.18** | **+1.17 ± 0.23** | **+1.53 ± 0.26** |
+
+- **The planned question, does he still take more because of the council than the perfect cheat does? Yes:** 0.80 ± 0.19 a hand more. With `trap6` it is 0.11 ± 0.09 more, which is no difference.
+- Some of that is only what the council gives back to him: against our plain files this blow loses with so strange a file, so he wouldn't strike there at all. Counted from what he wins there with his better way, it is +1.02 ± 0.26 for him and +0.72 ± 0.18 for the perfect cheat.
+- **In all he takes 0.62 ± 0.09 of what the perfect cheat takes,** his first file 0.75 ± 0.07.
+
+**One of ours alone among weak players** (`reading-lone.txt`): 12 sessions, 4 a kind, only a try of the program. More because of the council, `trap-all`, blinds a hand:
+
+| | Perfect | Realistic |
+| --- | ---: | ---: |
+| Today's | +0.09 ± 0.06 | -0.03 ± 0.07 |
+| A | +0.07 ± 0.09 | -0.01 ± 0.08 |
+| B | -0.02 ± 0.08 | -0.11 ± 0.08 |
+
+None of these is two errors from nothing, and they don't tell the three apart. **The real files do, with 96 sessions,** and there A costs +0.21 ± 0.04. The lab's try doesn't show that: A stands 2.4 errors lower here. Whether that is chance or the smaller file can't be said from 12 sessions. The real files count.
+
 ## 2. What acting weak costs him, and what is booked for it
 
 300 hands a session at five plain files of ours, 600 sessions (seed 1,320,364), and at one of ours among weak players, 100 a kind (seed 1,320,365). Who sits there: the perfect `trap6` and bookkeepers (a booked blind worth 0.5 and 1), the realistic ones, and somebody who just plays his file.
@@ -232,7 +268,7 @@ The sums stand at the top of this page (`reading-paper.txt`), and B is with them
 | Choice | What it may do | What tells |
 | --- | --- | --- |
 | Two lab files, trained for 40 minutes | Little practice leaves chance in a file, so the two could have been farther apart than real ones | `nearness`: they are nearer, about half as far |
-| One file of his | Another one may be nearer or farther | A second one, if there is time |
+| One file of his | Another one may be nearer or farther | A second one, farther away: the same answer |
 | He believes his picture | Somebody clever would notice where we play differently and correct it over many hands | Nobody here. It makes the realistic figure too low |
 | `small:1` was acted on our file | The hands were already dealt, and both cheats strike after the very same ones | Part 2, where he acts weak on his own |
 | Notes that stand still | As in all strikes before | |

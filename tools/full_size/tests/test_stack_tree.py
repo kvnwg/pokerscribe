@@ -1,5 +1,6 @@
-"""DRAFT, beside stack_job.py; its place will be tools/full_size/tests/. The kit that trains `five`'s tree at 50 and at 200 big blinds: what differs from `five`'s own training
+"""The kit that trains `five`'s tree at 50 and at 200 big blinds: what differs from `five`'s own training
 and nothing else, that time, cap and disk fit together, the whole run and its stops on a stand-in program."""
+import importlib.util
 import json
 import os
 
@@ -83,7 +84,7 @@ def test_the_count_of_places_gives_fives_own_at_100():
 def test_the_seeds_are_new_and_apart(stack):
     seeds = [s for x in MC.AT.values() for s in x["seeds"]]
     assert len(set(seeds)) == len(seeds) and all(1320781 <= s <= 1320788 for s in seeds)
-    assert MC.WEAK["seed"] in S.S.TUNING
+    assert MC.WEAK["seed"] in S.S.TUNING and MC.CHAIR["seed"] in S.S.TUNING
 
 
 @pytest.mark.parametrize("stack", STACKS)
@@ -111,6 +112,50 @@ def test_time_cap_and_disk_fit_together(stack):
     assert 1.15 * ck * 1000 / float(s.values["DISK_THROUGHPUT_MBPS"]) < 100        # a Spot stop gives 120 seconds
 
 
+# --- the launch's steps --------------------------------------------------------------------------
+
+def steps():
+    spec = importlib.util.spec_from_file_location("stack_prepare", os.path.join(FOLDER, "prepare.py"))
+    P = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(P)
+    return P
+
+
+@pytest.fixture
+def conf(tmp_path):
+    (tmp_path / "conf").mkdir()
+    (tmp_path / "conf" / "cloud-fast64.env").write_text("PROJECT=p\nBUCKET=b\nSERVICE_ACCOUNT=a\nBUDGET_USD=99\n")
+    return str(tmp_path / "conf")
+
+
+def test_the_settings_need_a_yes_and_a_price_that_fits_under_the_cap(conf):
+    P = steps()
+    assert P.settings("1.45", "", conf).startswith("NOTHING WRITTEN") and P.settings("1.51", "a page", conf).startswith("NO LAUNCH") and os.listdir(conf) == ["cloud-fast64.env"]
+    assert P.settings("1.48", "a page", conf) == "ready: `five`'s tree with 50 blinds, 408.75 million rounds, cap $4.00, from a page"
+    s = cloud.load(os.path.join(conf, "cloud-stack-50-1.env"), environ={}, require_file=True)
+    assert (s.values["PROJECT"], float(s.values["BUDGET_USD"]), float(s.values["SPOT_PRICE_PER_HOUR"])) == ("p", 4.0, 1.48)
+    with open(s.values["TRAINER_CONFIG"]) as f:
+        cfg = json.load(f)
+    assert MC.same_plan(cfg, MC.plan(50)) and cfg["build"]
+    # At the dearest machine that the step takes, the training's last minute, its own time after it and the machine's margin still fit under the cap.
+    minutes = 60 * 4.0 / (P.DEAREST + s.price_per_hour - 1.48)
+    assert cfg["training"]["end_by"] + J.AFTER / 60 + float(s.values["BUDGET_MARGIN_MINUTES"]) <= minutes
+    assert "already exists" in P.settings("1.48", "a page", conf)
+
+
+@pytest.mark.parametrize("chair, seen, words", [
+    ("plain=0,p1=9,p2=9,p3=9", True, ["over `five`; at `formula`", "DONE. The file: stack-50-408750000.bps", "NO SMALL FORM", "`five` never practised at 50 blinds"]),
+    ("plain=0,p1=9,p2=9,p3=9", False, ["TRAINED, BUT NOT DONE: stack-50-102250000.bps"]),
+    ("plain=0,p1=0,p2=9,p3=9", True, ["STOPPED EARLY at p1: among five of `five` it reads", "something is broken"])])
+def test_the_result_says_what_the_training_wrote(tmp_path, conf, monkeypatch, chair, seen, words):
+    P, m = steps(), Machine(str(tmp_path))
+    assert m.run(FAKE_CHAIR=chair).returncode == 0 and P.settings("1.45", "a page", conf).startswith("ready")
+    monkeypatch.setattr(P.STEPS, "holds", lambda *a: seen)
+    said = P.result(m.dir, conf)
+    assert not [w for w in words if w not in said], said
+    assert "big-tree" not in said and ("DONE. The" in said) == (words[0].startswith("over"))
+
+
 # --- the run -----------------------------------------------------------------------------------
 
 def test_the_whole_run(machine):
@@ -119,7 +164,7 @@ def test_the_whole_run(machine):
     assert r.returncode == 0, r.err
     s = machine.read("summary")
     assert s["points"]["at"] == at and s["complete"] and s["outcome"] == {"end": "trained", "exam": f"{kind}-{at[-1]}.bps"}
-    chairs = [["strong:plain", str(machine.cfg["chair"]["seed"]), "0", "100", stack, f"{p},plain"] for p in J.LABELS]
+    chairs = [["strong:plain", "1316601", str(MC.AT[machine.stack]["seeds"][1]), "100", stack, f"{p},plain"] for p in J.LABELS]
     weak = [[k, "1316696", str(i), "100", stack, "p3,plain"] for i, k in enumerate(S.S.KINDS)]
     assert sorted(machine.calls("exam")) == sorted(chairs + weak)
     last = s["curve"][-1]
@@ -151,8 +196,15 @@ def test_another_tree_is_killed_at_the_first_line(machine):
     assert r.returncode != 0 and "the trainer's tree isn't the one that was asked for" in r.err
 
 
+def test_only_the_edges_of_the_memory_may_be_missing():
+    paid, dry = MC.places(50), MC.places(50, 5)
+    assert J.whole_tree(65900904448, MC.places(100)) and J.whole_tree(2023751680, dry)      # what `five`'s training and this kit's dry run said
+    assert J.whole_tree(12 * paid - 63e6, paid) and not J.whole_tree(12 * paid + 12, paid) and not J.whole_tree(0.98 * 12 * paid, paid)
+    assert not any(J.whole_tree(12 * MC.places(x), paid) for x in (100, 150, 200)) and not J.whole_tree(12 * MC.places(100, 5), dry)
+
+
 @pytest.mark.parametrize("change", [lambda c: c.update(stacks=100), lambda c: c["training"]["trainer"]["spec"].update(stack_bb=100), lambda c: c["weak"].update(seed=1316701),
-                                    lambda c: c["chair"].pop("least")])
+                                    lambda c: c["chair"].pop("least"), lambda c: c["chair"].update(seed=1320782)])
 def test_a_config_that_isnt_this_kits_is_refused(change):
     cfg = MC.launch(50)
     change(cfg)

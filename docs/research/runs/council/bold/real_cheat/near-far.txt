@@ -1,0 +1,4 @@
+before the flop: 9.0% ± 0.1 of the chances on other moves, 124581 decisions
+flop: 21.1% ± 0.1 of the chances on other moves, 35135 decisions
+turn: 24.1% ± 0.2 of the chances on other moves, 20691 decisions
+river: 25.1% ± 0.2 of the chances on other moves, 14140 decisions

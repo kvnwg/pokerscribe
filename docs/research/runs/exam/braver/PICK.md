@@ -1,5 +1,7 @@
 # Which of the two is recommended: the rule, written before the last three checks are read
 
+**Done: the owner switched to B on 30 December 2026, 10:54 UTC** ([`FROZEN_BRAVER.md`](FROZEN_BRAVER.md)).
+
 **Written 30 December 2026, 08:02 UTC, before any row of the three checks was opened.** Both councils passed the exam ([`RESULTS.md`](RESULTS.md)): A (`lent-rise-0.02`) wins 31.7 ± 0.9 bb/100 more than today's best bot at weak tables, B (`trim-rise-0.02`) 21.7 ± 0.8, and both are level among strong files. The owner decides. This page only fixes beforehand what the manager recommends, so that no figure can bend it.
 
 **Like you're five.** The brave one wins more. The careful one is harder to rob. Nobody has our robot's secret book, so what counts is what a clever robber *without* the book can take. If that is little, the brave one is recommended. If it is a lot, the careful one.
