@@ -5,9 +5,9 @@ set -uo pipefail
 W=${1:?}; shift; ROOT=$(git -C "$(dirname "$0")" rev-parse --show-toplevel); B=${BIN:-$ROOT/engine/target/release}; mkdir -p "$W"
 log() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/log"; }
 # name | tree | card groups | how they are sorted | seed of the groups | seed of the training | rounds expected in an hour, which set the discounts
-SCHOOLS="school-1|third|40|--river-feature equity --turn-histogram equity|1321101|1321104|45000000
-school-2|between|60||1321102|1321105|25000000
-school-3|mwi-s|20|--river-feature equity --turn-histogram equity|1321103|1321106|30000000"
+SCHOOLS="schoolA|third|40|--river-feature equity --turn-histogram equity|1321101|1321104|45000000
+schoolB|between|60||1321102|1321105|25000000
+schoolC|mwi-s|20|--river-feature equity --turn-histogram equity|1321103|1321106|30000000"
 one() {
   IFS='|' read -r name tree groups sorted cards seed rounds <<< "$1"; local k=$W/k-$name
   [ -s "$W/$name.small" ] && return
@@ -20,5 +20,5 @@ one() {
     log "${x#*:}: $(stat -c %s "$W/${x#*:}.small") bytes"
   done
 }
-while read -r line; do case " ${*:-school-1 school-2 school-3} " in *" ${line%%|*} "*) one "$line";; esac; done <<< "$SCHOOLS"
+while read -r line; do case " ${*:-schoolA schoolB schoolC} " in *" ${line%%|*} "*) one "$line";; esac; done <<< "$SCHOOLS"
 log "THERE: ${*:-all}"

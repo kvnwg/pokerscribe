@@ -16,8 +16,8 @@ With `big-tree` and the examiners' files as guesses, the notes are open against 
 
 | | File | What is known |
 | --- | --- | --- |
-| **a** | `big-tree`, kin of ours, 989 MB. `four-flopturn` and any full-size file of another recipe, if their keys come | `big-tree` alone leaves 4.8% and 6.1% of the hands open against `second` and the outside bot, where `rise=0.02` leaves 6.3% and 6.8%. That is far from half |
-| **b** | **Schools:** small files trained here for this job. `school-1`: tree `third` (opens 3 blinds, 3-bets 3.75 times, other shares of the pot), 40 card groups sorted by plain winning chances. `school-2`: tree `between` with shared late streets (opens 2 or 3.5 blinds, limps, other shares again), 60 groups sorted as ours are, with another seed. `school-3`: tree `mwi-s`, 20 groups sorted by plain winning chances. An hour each, and a copy of each after a quarter of it | None has the tree of `second`, which would be an examiner's recipe |
+| **a** | `big-tree`, kin of ours, 989 MB. (`small` came at 06:17 UTC, so all three examiners are here. `four-flopturn`, kin too, 1 GB and with finer card tables of its own, only if the schools leave time) | `big-tree` alone leaves 4.8% and 6.1% of the hands open against `second` and the outside bot, where `rise=0.02` leaves 6.3% and 6.8%. That is far from half |
+| **b** | **Schools:** small files trained here for this job. `schoolA`: tree `third` (opens 3 blinds, 3-bets 3.75 times, other shares of the pot), 40 card groups sorted by plain winning chances. `schoolB`: tree `between` with shared late streets (opens 2 or 3.5 blinds, limps, other shares again), 60 groups sorted as ours are, with another seed. `schoolC`: tree `mwi-s`, 20 groups sorted by plain winning chances. An hour each, and a copy of each after a quarter of it | None has the tree of `second`, which would be an examiner's recipe |
 | **c** | The schools together, two and three | |
 | **d** | **Only the first pages of a file.** The guess plays the hand by the other file up to a street, and after it by our own file: only before the flop, up to the flop, up to the turn. Such a cut file needs no card tables for what is left out. Before the flop a file of ours is 28 MB and packs to a few | If most of what is strange about a strong stranger shows before the flop, one could carry ten schools in the room of one |
 
@@ -27,6 +27,7 @@ Whoever trains more than a quarter of an hour writes the time here. If a tree do
 
 As in step 1b there: before every hand, what the notes say of every player, at today's line of 2.94, with the guesses beside our own file, each at its full weight. Five of each examiner; three weak of five of each of the five kinds; five copies of us. One run writes what every file and every cut of it says, so all sets are read from the same rows.
 
+- **A first look at cut files** (06:19 UTC; cards 1,321,139, which never count): the files that are here, the examiners' too, as guesses for each other, whole and cut. It only says how much of the work is done before which street, and chooses nothing. 8 sessions of each examiner and 6 a weak kind (`track.sh try`, `carried.py look`).
 - **Practice evenings** (cards 1,321,107): 24 sessions of each examiner, 20 a weak kind, 8 of copies. Here the choice is made.
 - **Counted evenings** (cards 1,321,108, twice the sessions, other people): the chosen set, once.
 
