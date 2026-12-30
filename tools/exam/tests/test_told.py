@@ -117,16 +117,20 @@ def test_a_made_up_tie_isnt_adopted(cfg):
 
 
 @pytest.mark.parametrize("wrong, says", [
-    ({3: -1.0, 2: 12.0}, "3 weak ones of five: -1.00 ± 0.0"),
-    ({2: -1.0, 3: 12.0}, "2 weak ones of five: -1.00 ± 0.0"),
-    ({"mixed amateur": -1.0}, "amateur at the mixed tables: -1.00 ± 0.0"),
     ({"strong": -0.8}, "five strong strangers: -0.80 ± 0.0"),
     ({"small": -2.4}, "five strong strangers: -0.80 ± 0.0"),
     ({"learned": -14.5}, "five of learned: +0.50 ± 1.40 against today's best, the limit is -2, error included"),
 ])
 def test_every_broken_limit_refuses_a_win(cfg, wrong, says):
-    text = page(cfg, {**({} if 2 in wrong else WIN), **wrong})
+    text = page(cfg, {**WIN, **wrong})
     assert word(text) == "don't adopt" and "- a clear win at the mixed tables, in both tests" in text and "- " + says in text, text
+
+
+@pytest.mark.parametrize("wrong, says", [({3: -1.0, 2: 12.0}, "with 3 weak ones (-1.00 ± 0.0"), ({"mixed amateur": -1.0}, "beside amateur (-1.00 ± 0.0")])
+def test_who_is_behind_at_one_kind_of_mixed_table_has_it_in_the_headline(cfg, wrong, says):
+    """A big win beside one kind mustn't hide a loss beside another one. It refuses nothing, since the order doesn't say so: the owner sees it."""
+    said = word(page(cfg, {**({} if 2 in wrong else WIN), **wrong}))
+    assert said.startswith("passes: adopted") and "CLEARLY BEHIND AT MIXED TABLES " + says in said and "BEHIND" not in word(page(cfg, WIN))
 
 
 def test_the_limits_hold_against_the_older_bots_and_with_what_it_won_untold(cfg):

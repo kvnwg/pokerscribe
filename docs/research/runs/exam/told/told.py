@@ -280,16 +280,16 @@ def looks(cfg, figs):
     return sick
 
 
+def behind(cfg, figs):
+    """Where at the mixed tables the bot is 2 errors behind today's best. It refuses nothing: it stands in the headline beside the verdict, and the owner decides."""
+    some = [(f"with {n} weak ones", over(cfg, figs, ones=[n])) for n in cfg["weak ones"]] + [(f"beside {k}", over(cfg, figs, kinds=[k])) for k in cfg["weak"]]
+    return [f"{words} ({f})" for words, f in some if f.z <= -2]
+
+
 def judged(cfg, figs, elsewhere=()):
     """PLAN.md, "The rule". Gives the verdict and the reasons."""
     lim, sick, fails = cfg["limits"], looks(cfg, figs) + list(elsewhere), []
     wins = [over(cfg, figs, tests=(t,)) for t in (1, 2)]
-    for n in cfg["weak ones"]:
-        if (f := over(cfg, figs, ones=[n])).z <= -2:
-            fails.append(f"{n} weak ones of five: {f}, clearly behind today's best")
-    for k in cfg["weak"]:
-        if (f := over(cfg, figs, kinds=[k])).z <= -2:
-            fails.append(f"{k} at the mixed tables: {f}, clearly behind today's best")
     known = B.known(cfg, "today's best over the bot without its thinking"), B.known(cfg, "that bot over the fixed file")
     among = strong(cfg, figs)
     for whom, f in (("today's best", among), (B.WITHOUT, among + known[0]["strangers"]), (B.FIXED, among + known[0]["strangers"] + known[1]["strangers"])):
@@ -370,6 +370,8 @@ def read_one(cfg, got, elsewhere=()):
     if said == "passes":
         said = "passes: adopted on the owner's word, for tables where nobody else is ours" if safe else "passes the tables, BUT NOT TO BE ADOPTED YET: " + (
             "the owner's line says that a cheat takes too much" if said_of_him else "the owner's line on what a cheat may take isn't in the settings")
+    if said.startswith("passes") and (worse := behind(cfg, figs)):
+        said += f". CLEARLY BEHIND AT MIXED TABLES {' AND '.join(worse)}"
     untold_ = before(cfg)
     hands = lambda p: p["sessions"] * p["hands"]
     lines = top + [f"# The told exam of {called(cfg)}: {said}", "", f"Today's best is `five` with its mend, the council and `D`'s thinking. {called(cfg)} is the same, and its council's words are `{B.words_of(cfg)}` instead of `{B.TODAY}`.", "",

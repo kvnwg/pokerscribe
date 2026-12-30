@@ -34,15 +34,17 @@ def made_up(cfg, se, mixed, strong=0.0, weak=0.0, rng=random):
 
 
 def chance(cfg, se, *true):
-    rng, passed, why = random.Random(1), 0, {}
+    rng, passed, why, seen = random.Random(1), 0, {}, 0
     for _ in range(TRIES):
         had = {k: [round(rng.gauss(m, e), 4), e] for k, (m, e) in {"formula": (25.0, 1.73), "amateur": AMATEUR, "learned": (15.0, 1.43)}.items()}
-        said, reasons = X.judged({**cfg, X.WHO: {"A": had}, "who sits": ["A"]}, made_up(cfg, se, *true, rng=rng))
+        figs = made_up(cfg, se, *true, rng=rng)
+        said, reasons = X.judged({**cfg, X.WHO: {"A": had}, "who sits": ["A"]}, figs)
+        seen += bool(X.behind(cfg, figs))
         passed += said == "passes"
         for x in {"no clear win" if r.startswith("no clear win") else r.split(":")[0] for r in reasons if not r.startswith("a clear win")}:
             why[x] = why.get(x, 0) + 1
     most = max(why, key=why.get) if why else ""
-    return f"{passed / TRIES:.0%}", f"{most} ({why[most] / TRIES:.0%})" if why else ""
+    return f"{passed / TRIES:.0%}", f"{most} ({why[most] / TRIES:.0%})" if why else "", f"{seen / TRIES:.0%}"
 
 
 def main():
@@ -65,9 +67,9 @@ def main():
         h[kind] = h.get(kind, 0) + 4 * K.hours_of(cfg, p)
     print("\n| Part | Core hours on a free machine |\n| --- | ---: |\n" + "\n".join(f"| {k} | {v:.1f} |" for k, v in h.items()) + f"\n| **all** | **{sum(h.values()):.0f}** |")
     print("\n| Free machines | Hours from the start to the last row |\n| ---: | ---: |\n" + "\n".join(f"| {n} | {max(x for x, _ in X.machines(cfg, n)):.1f} |" for n in (20, 18, 17, 16, 14)))
-    print("\n| The bot truly wins this much more at mixed tables (formula, amateur, learned) | Chance of a pass | What refuses it most often |\n| --- | ---: | --- |")
+    print("\n| The bot truly wins this much more at mixed tables (formula, amateur, learned) | Chance of a pass | What refuses it most often | Chance that the headline says CLEARLY BEHIND |\n| --- | ---: | --- | ---: |")
     for x in ((10, 0, 10), (16, -3, 6), (16, -5, 1), (5, 5, 5), (7, 1, 7), (4, 4, 4), (3, 3, 3), (2, 2, 2), (0, 0, 0)):
-        print("| {:+}, {:+}, {:+} | {} | {} |".format(*x, *chance(cfg, se, dict(zip(cfg["weak"], x)))))
+        print("| {:+}, {:+}, {:+} | {} | {} | {} |".format(*x, *chance(cfg, se, dict(zip(cfg["weak"], x)))))
     good = dict(zip(cfg["weak"], (12, 3, 9)))
     print("\n| It loses this much more than today's best to each of three strong strangers | Chance of a pass | The word costs this much at five weak ones of each kind | Chance of a pass |\n| ---: | ---: | ---: | ---: |")
     for x, y in ((0.0, 0.0), (0.1, 0.25), (0.2, 0.5), (0.3, 0.75), (0.4, 1.0), (0.5, 1.5), (0.6, 2.0), (0.75, 3.0)):
