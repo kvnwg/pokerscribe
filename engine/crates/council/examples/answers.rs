@@ -1,6 +1,7 @@
 //! How do the exam's weak players answer a bet after the flop, and what do our kinds of model expect? On the same spots and the same hands: at every such decision the player's own
 //! book says how likely each hand is after what it did, and how often it folds and raises with it. Each kind of ours is asked the same question about the same hands, as the mean of
-//! the 12 models that a council asks first. For looking only (`docs/research/runs/council/rest/README.md`).
+//! the 12 models that a council asks first. For looking only (`docs/research/runs/council/rest/README.md`). `G real` and `R real` are the same models with the word `draws=real`
+//! (`docs/research/runs/council/draws/README.md`).
 //!
 //! answers KIND TABLES FIRST COUNT HANDS: so many tables of formula, amateur or learned players, with a wild player in our chair, who bets and raises any size.
 //! The folk (KIND folk, the open people only) have no such book: there it counts what they really did with the hand they really held, and asks our kinds about that hand.
@@ -31,7 +32,8 @@ impl Player for Wild {
 }
 
 const PRICES: [f64; 3] = [0.222, 0.308, 0.375];
-const SOURCES: usize = 5;
+const SAYS: [&str; 7] = ["truth", "G", "T", "D", "R", "G real", "R real"];
+const SOURCES: usize = SAYS.len();
 /// By street, price, how good the hand is, and who says it: how much it counted, folded and raised.
 type Sums = Vec<[f64; 3]>;
 
@@ -106,8 +108,13 @@ fn main() {
     let [kind, tables, first, count_tables, hands] = &args[..] else { panic!("answers KIND TABLES FIRST COUNT HANDS") };
     let number = |x: &String| x.parse::<u64>().expect("a number");
     let (kind, tables, first, count_tables, hands) = ((kind != "folk").then(|| exam::Kind::named(kind).expect("formula, amateur, learned or folk")), number(tables), number(first), number(count_tables), number(hands));
-    let kinds: Vec<Vec<Model>> =
+    let mut kinds: Vec<Vec<Model>> =
         library(&Kind::ALL, 1, None).into_iter().map(|models| unlike::order(&models).into_iter().take(12).map(|i| models[i].clone()).collect()).collect();
+    // The same twelve: a council with the word asks its models in the old order.
+    for kind in [Kind::Invented, Kind::Amateurs] {
+        let models = &kinds[Kind::ALL.iter().position(|k| *k == kind).expect("one of the four")];
+        kinds.push(models.iter().map(|m| m.clone().with_real_draws()).collect());
+    }
     let usual = SessionConfig::new(tables, 1);
     let game = Config::new(&[usual.stack; 6], usual.small_blind, usual.big_blind, 0, 0).expect("a table");
     let part = |thread: u64| {
@@ -143,7 +150,7 @@ fn main() {
     for (s, street) in ["flop", "turn", "river"].iter().enumerate() {
         for (p, price) in ["to 0.4 pot", "to 0.8", "to 1.5", "more"].iter().enumerate() {
             for (c, class) in ["good", "middle", "weak"].iter().enumerate() {
-                for (k, who) in ["truth", "G", "T", "D", "R"].iter().enumerate() {
+                for (k, who) in SAYS.iter().enumerate() {
                     let [n, fold, raise] = sums[at(s, p, c, k)];
                     println!("{street},{price},{class},{:.4},{who},{:.4},{:.4}", n / all, fold / n, raise / n);
                 }

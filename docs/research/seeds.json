@@ -1575,6 +1575,14 @@
       "date": "2026-12-29"
     },
     {
+      "name": "five-weak-door",
+      "milestone": "later",
+      "seeds": [1320841, 1320880],
+      "use": "The next exam's form at five weak ones, with and without its second door (docs/research/runs/exam/told/FIVE_WEAK.md), $0: 1,320,841 learned, 842 amateur, 843 formula, 849 practice; the rest unused.",
+      "registered_in": "docs/research/runs/exam/told/FIVE_WEAK.md",
+      "date": "2026-12-30"
+    },
+    {
       "name": "empty-chair",
       "milestone": "later",
       "seeds": [1320881, 1320920],

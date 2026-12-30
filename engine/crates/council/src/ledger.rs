@@ -76,13 +76,13 @@ pub fn take() -> Vec<Page> {
 }
 
 /// What the kind of model `kind` says that each of `moves` with `hand` gains over the first of them, on the very deals on which a council decides
-/// ([`crate::fixed::judge_by`]), whatever the others say. `own`: our file, if it is one of the plans. `None` if too few deals leave us our cards.
+/// ([`crate::fixed::judge_by`]), whatever the others say. `own`: our file, if it is one of the plans; `real`: [`crate::fixed::Weighing::real_draws`]. `None` if too few deals leave us our cards.
 #[allow(clippy::too_many_arguments)]
-pub(crate) fn says(s: &State, others: &Others<'_>, kind: usize, hand: [Card; 2], moves: &[Action], own: Option<&dyn File>, followed: &mut Followed, seed: u64) -> Option<Vec<[Gain; 2]>> {
+pub(crate) fn says(s: &State, others: &Others<'_>, kind: usize, hand: [Card; 2], moves: &[Action], (own, real): (Option<&dyn File>, bool), followed: &mut Followed, seed: u64) -> Option<Vec<[Gain; 2]>> {
     let us = s.current_player().expect("our turn");
     let looks = LOOKS.map(|n| n as usize);
     let (hands, masks) = ([hand], [mask(&hand)]);
-    let (mut ours, mut probs, clock) = (Ours::new(&hands), lbr::ActionProbs::new(), Clock::default());
+    let (mut ours, mut probs, clock) = (Ours::new(&hands, real), lbr::ActionProbs::new(), Clock::default());
     let folded = crate::playout::lost(s, us) as i32;
     let suspects = &others.of_kind(kind, followed).suspects;
     let deal = |seed| {
@@ -152,7 +152,7 @@ fn played<'a>(
 ) -> Option<Vec<(f64, f64, f64)>> {
     let us = s.current_player().expect("our turn");
     let masks = [mask(&hands[0])];
-    let (mut ours, mut probs) = (Ours::new(hands), lbr::ActionProbs::new());
+    let (mut ours, mut probs) = (Ours::new(hands, false), lbr::ActionProbs::new());
     let folded = crate::playout::lost(s, us) as i32;
     let mut stream = Stream { deals: vec![], seed, deal, clock, most: MOST.max(4 * count) };
     let mut open = [true];

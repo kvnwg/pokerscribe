@@ -14051,6 +14051,16 @@ At the usual price of 0.19 blinds a hand +2.1 ± 0.2 of the 10 bb/100 comes back
 `docs/research/runs/council/alone/told_cheat/`. Real files, one of ours among four strong strangers (`small`, `second`, the outside bot), 132 sessions a cheat, 300 deals each after the first opening of the gate and again after 60 hands, read once. An evening, bb/100 more than from the plain file: the perfect cheat 3.9 (up to 7.3), the clever one with a file of his own 7.4 (up to 11.2), the wild one 0.9 (up to 4.4); from B untold, our best bot, 0.4, 0.8 and 0. **The clever one's 6.6 more (upper against upper 10.0) breaks the limit of 5: the told form fails.** Only the late strikes showed it (0.087 ± 0.021 a hand after 60 hands, 0.024 ± 0.021 after the first opening).
 Beside it: the steeper line (`rise=0.04`) doesn't keep a cheat out, he may strike in 97.0% of the hands (80 evenings); and a smaller purse hardly does (with no credit still 73%), while it costs us 3 to 6 bb/100 of 18.3 at the lab's mixed tables (240 sessions, `told_cheat/purse/`). No purse holds the limit. Nothing adopted.
 
+## 30 December 2026: before the next exam: a second door, true draws, hidden cards ($0, nothing adopted)
+
+Three words and mends in the council, all off or without effect for today's best bot until the exam has spoken.
+
+- **A second door, `door=X`** (`engine/crates/council/src/agent.rs`, `tests/door.rs`). The form that sits in the next exam is told that nobody else at the table is one of ours, and its line rises twice as steeply (`rise=0.04`). Counted on paper that keeps it shut in more hands at weak tables than today's best (36% of hands over the line against 48% at `learned`). With the door it may play its move wherever today's best would be open too: by today's line and at today's price. A hand still costs what it costs a told council. The test: 2,400 made-up tables before the hand and 400 of our turns in hands, and it was open exactly where one of the two was.
+- **Whether it is needed is being measured** (`docs/research/runs/exam/told/FIVE_WEAK.md`): five weak ones, six forms on the same cards. The rule was written before a difference was seen: the hands in which the council is open decide, chips are an alarm only.
+- **`draws=real`** (`council/src/cards.rs`): the hand-written models see a strong draw only where there is one. The mistake it mends stands above (35.8 of 100 random flop hands instead of 7.4). Off; its own test plays on seven free machines (`docs/research/runs/council/draws/README.md`).
+- **Cards that nobody shows no longer stop a council that fits its models** (`tests/mucked.rs`): it learns from such a hand as the notes do, over all cards that he may have held. At our own tables every showdown is shown, so no figure so far changes.
+- **The nightly test of the council on a strategy file ran on nothing for weeks,** because no file lay there. It now trains a small one itself. `rust-slow.yml` may take 90 minutes instead of 60 (the last nights took 52 and 57).
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

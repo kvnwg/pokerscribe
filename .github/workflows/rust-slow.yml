@@ -19,7 +19,8 @@ jobs:
   slow:
     name: cargo test --release -- --ignored
     runs-on: ubuntu-24.04
-    timeout-minutes: 60
+    # The last nights took 52 and 57 minutes.
+    timeout-minutes: 90
     defaults:
       run:
         working-directory: engine
