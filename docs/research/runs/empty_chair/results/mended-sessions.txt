@@ -1,0 +1,11 @@
+file, 6 players, formula: 0 of 20 sessions stopped; 0 moves against the rules; folds 53%, checks or calls 31%, raises 17%; +13 bb/100 over 6000 hands
+mended, 6 players, formula: 0 of 20 sessions stopped; 0 moves against the rules; folds 53%, checks or calls 31%, raises 17%; +13 bb/100 over 6000 hands
+council, 6 players, formula: 0 of 20 sessions stopped; 0 moves against the rules; folds 53%, checks or calls 27%, raises 20%; +39 bb/100 over 6000 hands
+file, 5 players, formula: 0 of 20 sessions stopped; 0 moves against the rules; folds 45%, checks or calls 35%, raises 20%; +21 bb/100 over 6000 hands
+mended, 5 players, formula: 0 of 20 sessions stopped; 0 moves against the rules; folds 45%, checks or calls 35%, raises 20%; +21 bb/100 over 6000 hands
+council, 5 players, formula: 0 of 20 sessions stopped; 0 moves against the rules; folds 45%, checks or calls 31%, raises 24%; +27 bb/100 over 6000 hands
+file, 4 players, formula: 0 of 20 sessions stopped; 0 moves against the rules; folds 37%, checks or calls 38%, raises 25%; +36 bb/100 over 6000 hands
+mended, 4 players, formula: 0 of 20 sessions stopped; 0 moves against the rules; folds 37%, checks or calls 38%, raises 25%; +36 bb/100 over 6000 hands
+council, 4 players, formula: 0 of 20 sessions stopped; 0 moves against the rules; folds 36%, checks or calls 33%, raises 30%; +45 bb/100 over 6000 hands
+file, 3 players, formula: 0 of 20 sessions stopped; 0 moves against the rules; folds 29%, checks or calls 43%, raises 29%; +42 bb/100 over 6000 hands
+mended, 3 players, formula: 0 of 20 sessions stopped; 0 moves against the rules; folds 29%, checks or calls 43%, raises 29%; +42 bb/100 over 6000 hands

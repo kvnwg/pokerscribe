@@ -4,8 +4,13 @@
 //! ```text
 //! planner --file 'FILE?tables=DIR&map=1' --who NAME[,NAME...] --seed N [--sessions N] [--first 0] [--hands 300] [--threads 4] --to FOLDER
 //!         [--council 'salt=1&...' [--notes FILE --slot SESSION@HANDS]] [--salt 1] [--guess SALT] [--books 1] [--five 'FILE?tables=DIR&map=1']
-//!         [--beside formula|amateur|learned --tables N [--councils 1]]
+//!         [--beside formula|amateur|learned --tables N [--councils 1]] [--his 'FILE2?tables=DIR2&map=1'] [--keeps WORDS]
 //! ```
+//!
+//! `--keeps '&pull=1:1:0.03'`: the chair that keeps notes without acting on them (no `--council`, `--books 1`) keeps those of a council with these words, a trial's too.
+//!
+//! With `--his` the attackers don't have our file: they take it for this one, reckon with its bookings and play it before the flop, and who acts weak acts on it. At the table our file sits as ever, and what
+//! is booked is booked against ours. Not for live councils.
 //!
 //! With `--beside` only one council, or one copy of our file, sits there, and the four others are the exam's weak players of that kind, whom the attacker knows
 //! exactly (`players/steady.rs`): how our bot really sits. Only for LBR6 settings, `books:` and `plans:`. `--councils N`: N of ours, up to four, and fewer weak players
@@ -541,6 +546,12 @@ fn main() {
     let ours = open(PLAIN);
     let plain = agent("plain", Arc::clone(&ours));
     let play: Shared = Arc::new(Readable::new(Arc::clone(&ours), None));
+    // Our file, or what an attacker without it takes for ours.
+    let taken_for = args.get("his").map_or_else(|| Arc::clone(&ours), |x| another(x));
+    // Who acts weak plays the file that he has in between.
+    let own = agent("plain", Arc::clone(&taken_for));
+    let his: Option<Shared> = args.contains_key("his").then(|| Arc::new(Readable::new(Arc::clone(&taken_for), None)) as Shared);
+    assert!(his.is_none() || !args.contains_key("council") && !args.contains_key("five"), "--his: with plain files only");
     // The words of a trial that no name may ask for come out first.
     let (trial, council_words) = Trial::split(get("council", "salt=1&pays=1")).unwrap_or_else(|e| panic!("{e}"));
     let usual = trial.bold[0].is_some().then(|| {
@@ -595,7 +606,8 @@ fn main() {
             let mut seats = vec![theirs.as_ref().map_or_else(|| plain.clone(), |x| agent("five", Arc::clone(x))); 5];
             if number("books", "1") == 1 {
                 // It never has enough to act, so it plays our file, and its notes are those of any council at the table.
-                let quiet = open(&format!("salt={salt}&home=seat&pays=1000000&credit=900"));
+                let name = name_of(&format!("salt={salt}&home=seat&pays=1000000&credit=900{}", get("keeps", "")));
+                let quiet = Arc::new(Named::open_on_trial(&name).unwrap_or_else(|e| panic!("{name}: {e}")));
                 let sure = Arc::clone(&sure);
                 let kinds = quiet.library().len();
                 let hear: Listener = Arc::new(move |session: u64, hands: u32, _: u32, notes: &HashMap<u32, Notes>| {
@@ -618,23 +630,26 @@ fn main() {
     for who in get("who", "file").split(',') {
         let from = std::time::Instant::now();
         let odd = |odd: Odd| {
-            let plain = plain.clone();
+            let plain = own.clone();
             Agent::new(who, move || Box::new(Oddly(plain.player(), odd)))
         };
         let lbr6 = |name: &str| {
             assert_ne!(name, "wide-h", "nobody plays that one");
             let config = attacker(name).unwrap_or_else(|| panic!("--who: {name}"));
-            Lbr6Setup::new(config, five.clone(), Some(Arc::clone(&play)))
+            match &his {
+                Some(his) => Lbr6Setup::new(config, vec![Arc::clone(his)], Some(Arc::clone(his))),
+                None => Lbr6Setup::new(config, five.clone(), Some(Arc::clone(&play))),
+            }
         };
         let player = match who {
-            "file" => plain.clone(),
+            "file" => own.clone(),
             "lowest" => odd(Odd::Lowest),
             "river" => odd(Odd::River),
             "tight" => odd(Odd::Tight),
             _ if who.starts_with("plays:") => agent("plays", another(&who["plays:".len()..])),
             _ => match (How::named(who), ["books:", "plans:", "fakes:", "picks:"].iter().find_map(|x| who.strip_prefix(x))) {
                 (Some((how, until)), _) => {
-                    let plain = plain.clone();
+                    let plain = own.clone();
                     Agent::new(who, move || Box::new(Acts::new(plain.player(), how, until)))
                 }
                 (_, Some(rest)) => {
@@ -677,8 +692,8 @@ fn main() {
                         weak: vec![],
                         age: 0,
                     });
-                    let (setup, worth, file, beside) = (lbr6(name), plan[0][0], Arc::clone(&ours), beside.clone());
-                    let plain = plain.clone();
+                    let (setup, worth, file, beside) = (lbr6(name), plan[0][0], Arc::clone(&taken_for), beside.clone());
+                    let plain = own.clone();
                     let real = |key: &str, usual: &'static str| get(key, usual).parse::<f64>().unwrap_or_else(|_| panic!("--{key}: a number"));
                     let how_picks = (real("best", "0.29"), real("lure", "0.5"), real("floor", "3"), args.contains_key("careful").then(|| real("careful", "0")), real("down", "-0.5"), real("tidy", "0"), real("wash", "9"), get("after", "book") == "strike");
                     let salt = args.get("guess").map_or(salt, |x| x.parse().expect("--guess: a number"));
@@ -688,7 +703,7 @@ fn main() {
                 }
                 _ if beside.is_some() => {
                     // The same attacker, who learns at each table who sits there.
-                    let (setup, file, beside) = (lbr6(who), Arc::clone(&ours), beside.clone());
+                    let (setup, file, beside) = (lbr6(who), Arc::clone(&taken_for), beside.clone());
                     Agent::new(who, move || {
                         Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth: 0.0, core: None, seen: 0, pending: 0.0, live: None, beside: beside.clone(), fake: None, faking: false, act: 0, picks: None, book: None, by_book: false, moves: vec![] })
                     })

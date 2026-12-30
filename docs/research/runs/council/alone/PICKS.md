@@ -26,6 +26,8 @@ our file's moves when they aren't. On paper he then takes, in bb/100 over an eve
 
 The paper lets him steer for nothing and shut the gate at will. Nobody had played it.
 
+**The same disguise on the real file, at today's council, A and B:** [`storms/README.md`](storms/README.md), a kit for free machines, ready since 30 December 2026, not played yet.
+
 ## 1. The cheat, played
 
 `planner`, `picks:trap-all:HOW` (`engine/crates/council/examples/planner.rs`). He knows our file, our dice, and after every hand each council's notes and accounts. Before a hand he

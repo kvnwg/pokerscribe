@@ -1,0 +1,252 @@
+# Before the flop, first to act, the best and the worst hand
+6 | | AsAd |    (pot 1.5, to call 1)
+    file      to 2.5 87%, call 13%
+    mended    to 2.5 87%, call 13%
+    thinking  to 2.5 87%, call 13%
+    council   to 2.5 87%, call 13%
+    best      to 2.5 87%, call 13%
+5 | | AsAd |    (pot 1.5, to call 1)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+4 | | AsAd |    (pot 1.5, to call 1)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+3 | | AsAd |    (pot 1.5, to call 1)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+2 | | AsAd |    (pot 1.5, to call 0.5)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+6 | | 7c2d |    (pot 1.5, to call 1)
+    file      fold 100%
+    mended    fold 100%
+    thinking  fold 100%
+    council   fold 100%
+    best      fold 100%
+5 | | 7c2d |    (pot 1.5, to call 1)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+4 | | 7c2d |    (pot 1.5, to call 1)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+3 | | 7c2d |    (pot 1.5, to call 1)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+2 | | 7c2d |    (pot 1.5, to call 0.5)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+# The button shoves 100 blinds, the small blind folds, we sit in the big blind with seven-deuce
+6 | f f f a f | 7c2d |    (pot 101.5, to call 99)
+    file      fold 100%
+    mended    fold 100%
+    thinking  fold 100%
+    council   fold 100%
+    best      fold 100%
+5 | f f a f | 7c2d |    (pot 101.5, to call 99)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+4 | f a f | 7c2d |    (pot 101.5, to call 99)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+3 | a f | 7c2d |    (pot 101.5, to call 99)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+# The same heads-up: the button is the small blind and shoves
+2 | a | 7c2d |    (pot 101, to call 99)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+# The button raises to 2.5, we sit in the big blind with aces, then with seven-deuce
+6 | f f f r2.5 f | AsAd |    (pot 4, to call 1.5)
+    file      to 13.5 90%, to 9.38 8%, to 7.5 2%
+    mended    to 13.5 90%, to 9.38 8%, to 7.5 2%
+    thinking  to 13.5 90%, to 9.38 8%, to 7.5 2%
+    council   to 13.5 90%, to 9.38 8%, to 7.5 2%
+    best      to 13.5 90%, to 9.38 8%, to 7.5 2%
+5 | f f r2.5 f | AsAd |    (pot 4, to call 1.5)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+4 | f r2.5 f | AsAd |    (pot 4, to call 1.5)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+3 | r2.5 f | AsAd |    (pot 4, to call 1.5)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+2 | r2.5 | AsAd |    (pot 3.5, to call 1.5)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+6 | f f f r2.5 f | 7c2d |    (pot 4, to call 1.5)
+    file      fold 100%
+    mended    fold 100%
+    thinking  fold 100%
+    council   fold 100%
+    best      fold 100%
+5 | f f r2.5 f | 7c2d |    (pot 4, to call 1.5)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+4 | f r2.5 f | 7c2d |    (pot 4, to call 1.5)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+3 | r2.5 f | 7c2d |    (pot 4, to call 1.5)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+2 | r2.5 | 7c2d |    (pot 3.5, to call 1.5)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+# On the flop: we called from the big blind, checked, the button bets 3.6 into 5.5; a set, then nothing
+6 | f f f r2.5 f c x r3.6 | 9s9d | Kh9c4d    (pot 9.1, to call 3.6)
+    file      to 13.13 60%, call 40%
+    mended    to 13.13 60%, call 40%
+    thinking  call 92%, to 13.13 8%
+    council   to 13.13 60%, call 40%
+    best      call 92%, to 13.13 8%
+5 | f f r2.5 f c x r3.6 | 9s9d | Kh9c4d    (pot 9.1, to call 3.6)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+4 | f r2.5 f c x r3.6 | 9s9d | Kh9c4d    (pot 9.1, to call 3.6)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+3 | r2.5 f c x r3.6 | 9s9d | Kh9c4d    (pot 9.1, to call 3.6)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+2 | r2.5 c x r3.3 | 9s9d | Kh9c4d    (pot 8.3, to call 3.3)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+6 | f f f r2.5 f c x r3.6 | 7c2s | Kh9c4d    (pot 9.1, to call 3.6)
+    file      fold 100%
+    mended    fold 100%
+    thinking  fold 100%
+    council   fold 100%
+    best      fold 100%
+5 | f f r2.5 f c x r3.6 | 7c2s | Kh9c4d    (pot 9.1, to call 3.6)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+4 | f r2.5 f c x r3.6 | 7c2s | Kh9c4d    (pot 9.1, to call 3.6)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+3 | r2.5 f c x r3.6 | 7c2s | Kh9c4d    (pot 9.1, to call 3.6)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+2 | r2.5 c x r3.3 | 7c2s | Kh9c4d    (pot 8.3, to call 3.3)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+# A raise to twenty blinds, for the mend: the button opens to 20, we have kings, then ace-five, in the big blind
+6 | f f f r20 f | KsKd |    (pot 21.5, to call 19)
+    file      to 100 93%, to 70.66 6%, to 56.82 1%
+    mended    to 60 62%, to 70.63 21%, call 16%, to 100 1%
+    thinking  to 60 62%, to 70.63 21%, call 16%, to 100 1%
+    council   to 60 62%, to 70.63 21%, call 16%, to 100 1%
+    best      to 60 62%, to 70.63 21%, call 16%, to 100 1%
+5 | f f r20 f | KsKd |    (pot 21.5, to call 19)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+3 | r20 f | KsKd |    (pot 21.5, to call 19)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+6 | f f f r20 f | As5d |    (pot 21.5, to call 19)
+    file      call 82%, to 100 16%, to 70.66 2%
+    mended    fold 89%, to 60 10%, to 70.63 1%
+    thinking  fold 89%, to 60 10%, to 70.63 1%
+    council   fold 89%, to 60 10%, to 70.63 1%
+    best      fold 89%, to 60 10%, to 70.63 1%
+5 | f f r20 f | As5d |    (pot 21.5, to call 19)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%
+3 | r20 f | As5d |    (pot 21.5, to call 19)
+    file      call 100%
+    mended    call 100%
+    thinking  call 100%
+    council   call 100%
+    best      call 100%

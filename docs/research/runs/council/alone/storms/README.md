@@ -1,0 +1,75 @@
+# The wild disguise on the real file: what a cheat takes from today's council, from A and from B ($0, 16 free machines, about an hour)
+
+**Status, 30 December 2026: the kit is ready, no hand of it on the real file has been played.** Until it is read, nobody says "nobody takes more from B than from today's bot".
+
+## Why
+
+On the lab file a cheat who acts wild for 100 hands (`storms:100`: raises any cards, bets three quarters of the pot whenever nobody has) wins far more from five open councils of B's kind afterwards
+than after the best disguise of before: +1.74 ± 0.26 blinds a hand against +0.67 ± 0.21 ([`../PICKS.md`](../PICKS.md)). All figures of [`../safer/README.md`](../safer/README.md) rest on two milder
+disguises. A was never struck after this one, today's bot only once, and nobody was struck alone at a table of weak players after it. That table is the one that the owner's figures speak of.
+
+## The start line
+
+One machine each, 4 cores and 15 GB, with `five` in its small form and the k200 cards of the exams (the script finds them by their sha256, and builds the cards in about 20 minutes if they are missing;
+it needs neither the mend nor `small`). M runs from 1 to 16. The same line goes on after any stop.
+
+```
+git fetch -q origin claude/fresh-eyes-1 && git checkout -q --detach COMMIT_OF_THE_KIT && COMMIT=COMMIT_OF_THE_KIT MACHINE=M/16 BRANCH=claude/YOUR-OWN-BRANCH bash docs/research/runs/council/alone/storms/storms_real.sh
+bash docs/research/runs/council/alone/storms/storms_real.sh look        # what it is doing
+```
+
+It ends with the headline "STORMS ON THE REAL FILE, MACHINE M OF 16: ALL ITS ROWS ARE THERE", and pushes the rows unread every 15 minutes to `docs/research/runs/council/alone/storms/rows/`.
+
+## What is played
+
+The forms: today's council, **A** (`lent-rise-0.02`, its way is called `fitted`) and **B** (`trim-rise-0.02`, `trim`). A strike is struck at councils whose notes stand still as they were after the
+disguise and whose accounts are full, by `trap-all` and by `trap6`, as in every table of `../safer`. The same people, cards, evenings and deals as there (1,320,361, 1,320,363, 1,320,368, 1,320,369; no
+new seeds), so every new row stands beside an old one on the same deals. **After `gives:6` and after limping nothing is played again:** those rows are there, and so are the ones of plain files.
+
+| In order of worth | Blocks | Minutes a block | Size |
+| --- | ---: | ---: | --- |
+| `check`: plain files and one of ours alone, as before: the same to the last digit? | 1 | 4 | |
+| `five`: five open councils after `storms:100` | 12 | 10 | 16 evenings, 300 deals each, both attackers |
+| `alone`: one of ours beside four weak players of three kinds, sessions 0 to 15 | 18 | 13 | 300 deals a session, both attackers |
+| `two`: two of ours and three plain files | 12 | 5 | as `five` |
+| `alone`, sessions 16 to 31 | 18 | 13 | |
+| `strangers`: two of ours and three of `second`, and two plain files with three of `second`. Only on machines that have `second` and its cards | 16 | 6 | as `five` |
+
+Everybody's hundred hands of storms are played before five councils (24 evenings, the first 16 that open count) or at the table of the weak players itself (there he strikes with the notes of the first hand
+that opens the gate). [`shares.py`](shares.py) shares the blocks out: 51 to 58 minutes a machine with 16 of them, 72 to 77 with 12, and about five for building the programs. The minutes come from the times of `../safer`'s machines. With fewer machines
+the ones at the bottom go last on every machine. After 80 minutes nothing new begins; the start line again plays the rest.
+
+**What it can see.** With the errors of `../safer`: one of ours alone about 0.03 blinds a hand (3 bb/100) in the mean of the three kinds, five of ours about 0.13 with `trap-all` and 0.06 with `trap6`.
+
+**What this leaves out, on purpose.** The mend for very big raises and `tiny-first`: `../safer` struck without them, and the rows have to stand side by side. The climbing line of A and B isn't in the strikes
+(an open council strikes the same moves), but it is in the count of hands that he needs. The thinking isn't there, as in every strike so far.
+
+**Tried out** at 08:04 UTC on the lab file, with practice cards and a few deals: three of the sixteen shares from the start line to the rows on their branches, a start line given twice, and the reader on
+their rows. Fed with the old rows in place of the new ones, the reader gives the table of `../safer/README.md` again (13.6, 7.7 and 3.3 for today's, 1.9, 6.6 and 17.3 for A, 0.9, 3.2 and 1.7 for B).
+
+## The rules of reading, written before any hand
+
+[`read.py`](read.py) does all of it. "An error" is the greater one of by evening and by deal.
+
+1. **First the check.** If the rows of before don't come out the same to the last digit, nothing is read until that is explained.
+2. **Does the disguise work on the real file?** For each form and seat: the strike after `storms:100` less the one after `gives:6` (five, two) or after limping (alone), on the same deals. Found if it is 2.5
+   errors above nought with either attacker. If it isn't found for B at any seat, the lab's find doesn't carry over, and the figures of `../safer` stand as they are.
+3. **His evening on paper, bb/100**, by the sum of `../safer/check/figures.py`: 300 hands, the account by its own rules, the best attacker less what he gives up at our plain file. New: he acts wild until ours open
+   (counted from these rows, with the climbing line for A and B), that costs him what it cost in the lab's live evenings, and what he gives away then is in his account. A hand in the mask costs 1.41 ± 0.28
+   blinds beside weak players (less what he could win there), and 0.37 ± 0.22 plus the best attacker's win at a table of five of ours; it is booked 0.13. The figure for a form and seat is the best over
+   both disguises, the new one and those of before.
+4. **The sentence "nobody we have takes more from B than from today's bot"** is judged for each seat by itself:
+   - it **stands** if B's figure of rule 3 is not above today's;
+   - it **falls** if B's figure is above today's and the strike at B less the one at today's, after storms, on the same deals, is 2.5 errors above nought with the attacker that he takes;
+   - in between it says **"about as much, the rows can't tell"**, with both figures.
+   For A only the figure is told, beside its 17.3 of before.
+5. **These figures are on paper and lean to the cheat's side:** he knows everything but our cards, and ours never learn from the strikes. In the lab's live evenings the same disguise lost 0.29 ± 0.19 blinds a
+   hand to one of B alone. That stands beside the table, whatever comes out.
+6. Beside strangers: the same strikes, less two plain files there. They get a figure a hand and no evening.
+
+## What is known already
+
+- **How dear the mask is, on the lab file, played live:** beside four weak players and one of ours he wins 1.41 ± 0.28 blinds a hand less in the mask than `trap-all` wins there, 1.81 ± 0.30 beside two of ours, and at
+  five of ours he loses 0.37 ± 0.22 against simply playing our file.
+- **What B would lose at weak tables with `calls=agree`,** the cure that takes about a third off the strike after storms: never played on the real file. On the lab file that form (`safest-calls`) keeps 77 of 100
+  parts of A's win, and leaving the calls out altogether cost 12.7 ± 1.5 bb/100 on the real file ([`../safer/README.md`](../safer/README.md)).
