@@ -1,6 +1,6 @@
 # A map of strong tables: where does our bot still leave money among strong players?
 
-**Status, 23:07 UTC, 30 December 2026: the map stands for both strangers' tables; the ruler after the flop and the fresh river hands at B's table are still being played.** Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
+**Status, 23:30 UTC, 30 December 2026: the map stands for both strangers' tables; the ruler after the flop and a second set of river hands are still being played.** Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. **On the river the form to build first, for a gear that is shut at weak tables, is `blind=0.05&step=4`: +2.35 ± 0.38 over today's river moves (A's table +4.67 ± 0.53, B's 0.03 ± 0.56), where `blind=0.05` alone catches 0.1, `leaning=river` 0.2, both 0.5, and `known=0` loses 1.7.** $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
 
 ## The question
 
@@ -161,3 +161,35 @@ The manager's question. At the same river decisions in pots of two, on the same 
 
 - **None of the four forms catches the 6 there: together at most about 0.4 of it.** Nor does e1, which believes our file about his hands completely. So what is left isn't about his cards.
 - **What e2 has and the thinkers don't: it believes that he bets and answers as our file does.** The thinkers work out how somebody would bet who makes no mistakes. The strangers are files like ours, made by the same program and rough in the same way, so our file foretells their mistakes. How much of that holds among strangers of another make, only the outside bot can say: there the soft form won 2.39, against 1.94 for `leaning=river`.
+
+### The fresh hands, both tables (23:27 UTC, 120,000 hands each; this is what counts)
+
+10.1 river decisions in 100 hands, 3.1 of them facing a bet. bb/100 more than today's river moves:
+
+| Form | Both tables | Facing a bet | Nothing to call | At A's table | At B's table | By the rule |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| a: `blind=0.05` | +0.12 ± 0.07 | +0.14 ± 0.06 | -0.02 ± 0.04 | +0.22 ± 0.11 | +0.01 ± 0.09 | not ahead |
+| b: `leaning=river` | +0.24 ± 0.20 | +0.31 ± 0.17 | -0.07 ± 0.10 | +0.65 ± 0.26 | -0.17 ± 0.30 | not ahead |
+| c: both | +0.45 ± 0.21 | +0.48 ± 0.18 | -0.03 ± 0.10 | +0.99 ± 0.28 | -0.09 ± 0.31 | not ahead (2.1 errors) |
+| d: `known=0` | **-1.70 ± 0.21** | -1.08 ± 0.19 | -0.62 ± 0.10 | -0.91 ± 0.29 | -2.49 ± 0.31 | loses at both |
+| e1: `blind=0`, `known=0` | -1.56 ± 0.24 | -0.94 ± 0.21 | -0.62 ± 0.11 | -0.54 ± 0.34 | -2.58 ± 0.34 | loses |
+| e2: the best move against our own file | -0.75 ± 0.59 | -0.29 ± 0.48 | -0.46 ± 0.31 | +6.09 ± 0.78 | **-7.58 ± 0.88** | loses at B's |
+| e3: fold or call by our file's idea | +1.06 ± 0.38 | +1.06 ± 0.38 | 0 | +2.70 ± 0.53 | -0.58 ± 0.56 | loses at B's by just over one error |
+| e4: e2 without its all-ins | +1.17 ± 0.50 | +0.24 ± 0.43 | +0.92 ± 0.23 | +5.08 ± 0.69 | -2.74 ± 0.72 | loses at B's |
+| **e5: both files' ideas** | **+2.87 ± 0.43** | +1.29 ± 0.35 | +1.58 ± 0.23 | +6.38 ± 0.53 | -0.64 ± 0.68 | **ahead**, just |
+| **s4: `step=4`** | **+1.98 ± 0.39** | +1.16 ± 0.35 | +0.81 ± 0.17 | +4.15 ± 0.53 | -0.19 ± 0.58 | **ahead** |
+| **s4a: `step=4` with `blind=0.05`** | **+2.35 ± 0.38** | +1.50 ± 0.34 | +0.85 ± 0.17 | +4.67 ± 0.53 | +0.03 ± 0.56 | **ahead** |
+| s16: `step=16` | -0.35 ± 0.26 | +0.04 ± 0.22 | -0.38 ± 0.14 | +0.23 ± 0.36 | -0.92 ± 0.38 | not ahead |
+| the file | -2.55 ± 0.24 | -1.80 ± 0.20 | -0.75 ± 0.14 | -2.83 ± 0.34 | -2.27 ± 0.35 | |
+
+- **Which one to build first: s4a, `blind=0.05&step=4` on the river, for the high gear.** It is the only form that wins clearly at one table and loses nothing at the other. On the same hands it wins 1.90 ± 0.33 more than c and 2.11 ± 0.33 more than b, and 0.37 ± 0.15 more than `step=4` with today's doubt.
+- **All of its gain comes from A's table**, the stranger that is most like our file (60 card groups too, more practice). At B's it is worth nothing (0.03 ± 0.56). So the honest hope among strangers of another make is between 0 and 4.7, not 2.35 for sure; and one decision at a time, on a coarse lab file.
+- `blind=0.05` and `leaning=river` alone, the two old finds, catch 0.1 and 0.2 here: small and not ahead, also not in the wrong direction.
+- **Don't take `known=0`:** the rule against moves that the file hardly ever makes is worth 1.70 ± 0.21 on the river, at both tables. That is news in the other direction: it is one of the best small parts of today's bot.
+- e2's +6 at A's table held up on fresh hands (+6.09 ± 0.78), and at B's it loses as much. Believing blindly that everybody plays like us is no good; a small step, or a second file that has to agree, is.
+- `step=` can't stand beside `known=0.01`, so s4 and s4a play without that rule. Their own guard is the floor (1%: a rare move counts as played that often). A lower floor may add some of the 1.70 back: that is tried next.
+- **Weak tables aren't measured here.** `step=4` alone lost 4.94 at amateurs. It is only for a gear that is shut there.
+
+### A second fresh set, to confirm (rule written at 23:30 UTC, before any of it was played)
+
+The best of thirteen forms looks better than it is, so 120,000 more hands at each table (`river-a2`, `river-b2`): b, c, s4, s4a, e5 once more, and one new form, **s4f: `blind=0.05&step=4&floor=0.0001`** (a move that the file never makes is as dear as in `leaning=river`). The bar is the same: 2.5 errors over today's at both tables together and no loss of more than one error at either. s4f takes s4a's place as the one to build first only if it is also ahead of s4a by 2.5 errors on the same hands; else s4a stays.

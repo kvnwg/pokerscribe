@@ -9,6 +9,9 @@ from math import sqrt
 FORMS = ["a: blind=0.05", "b: leaning=river", "c: both", "d: known=0", "e1: blind=0, known=0", "s4: step=4", "s16: step=16", "s4a: step=4, blind=0.05"]
 
 
+SECOND = ["b: leaning=river", "c: both", "s4: step=4", "s4a: step=4, blind=0.05", "s4f: s4a, floor 0.0001"]  # river-a2, river-b2
+
+
 def all_in(x, i):
     m = x["moves"][i]
     return m[0] == "r" and x["behind"] * 100 <= float(m[1:]) + 0.01
@@ -31,7 +34,7 @@ def read(path, whole):
         now = worth(x["b"])
         ours = x["bot"]["helped"][-1]
         got = {"the file": worth(x["p"]) - now, "e2: our file's idea, no thinking": v[x["y"][-1]] - now if ours and ours[0] > ours[1] else 0.0}
-        got.update({name: worth(mix) - now for name, mix in zip(FORMS, x["c"])})
+        got.update({name: worth(mix) - now for name, mix in zip(FORMS if len(x["c"]) == len(FORMS) else SECOND, x["c"])})
         # e3: fold or call by our file's idea of who bets like that, and raises as today.
         at = {m: i for i, m in enumerate(x["moves"])}
         if x.get("w"):
