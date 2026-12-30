@@ -14,6 +14,8 @@ schoolF|potty|20||1321119|1321122|45000000|20"
 one() {
   IFS='|' read -r name tree groups sorted cards seed rounds minutes <<< "$1"; local k=$W/k-$name
   exec 8> "$W/$name.lock"; flock 8; [ -s "$W/$name.small" ] && return; minutes=${MINUTES_EACH:-$minutes}
+  # Cards made for another number of groups are made anew. (schoolB asks for 34 GB at once and touches about 12 of them: free.sh lets it.)
+  [ ! -s "$k/done" ] || grep -q "\"buckets_asked\":$groups," "$k/build_log.jsonl" || rm -rf "$k"
   [ -s "$k/done" ] || { $B/abstraction-build build --buckets "$groups" $sorted --seed "$cards" --threads 4 --out "$k" > "$k.txt" 2>&1 && echo 1 > "$k/done" || { log "CARDS $name FAILED"; exit 1; }; log "cards of $name"; }
   python3 "$ROOT/docs/research/runs/shared_tree/spec.py" "$tree" "$k" "$(dirname "$0")/trees.txt" 4 > "$W/$name.json"
   "$B/examples/practise" "$W/$name.json" "$seed" GTDR 0 "$((rounds * minutes / 60))" 0 $((60 * minutes)) "$W/$name" > "$W/$name-train.txt" 2>&1 || { log "TRAINING $name FAILED: $(tail -c 300 "$W/$name-train.txt")"; exit 1; }
