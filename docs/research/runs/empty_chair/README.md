@@ -66,13 +66,13 @@ Asked: `five`, `five` with its mend for big raises, the thinking over both, the 
 | 6 | +13 | +13 | +39 | +39 |
 | 5 | -331 | **+21** | -158 | **+27** |
 | 4 | -264 | **+36** | -88 | **+45** |
-| 3 | -160 | **+42** | -25 | being played |
+| 3 | -160 | **+42** | -25 | **+58** |
 
-In bb/100, 6,000 hands a cell now. As before that is far too few for a fair figure (10 to 40 bb/100 of luck either way), and enough to see that the bot plays poker again: with five it folds 45% and raises 20% of the time, with three 29% and 29%. No session stopped, no move was against the rules. The rows of the thinking and of the best bot are still being played.
+In bb/100, 6,000 hands a cell now. As before that is far too few for a fair figure (10 to 40 bb/100 of luck either way), and enough to see that the bot plays poker again: with five it folds 45% and raises 20% of the time, with three 29% and 29%. No session stopped, no move was against the rules. The thinking and the best bot played 100 hands each with five, four and three players: they fold 27% to 40% and raise 23% to 42% of the time, where they folded 0% to 5% and raised 0% to 10% before.
 
 **At six players not one move changes.** Three rows were played by the program from before the change and by the one after it, on the same cards (`results/six-same.txt`): the file, the mend and the council, 40 sessions of 300 hands among amateurs; the mend and the council, 10 sessions of 300 among strong files; the thinking and the best bot, 2 sessions of 150. Every figure is the same to the last digit; only the clock differs.
 
-**The tests** (all twelve pass; of the older tests of the crates that changed 192 had run by 05:42 UTC and none failed, the rest are running):
+**The tests** (all twelve pass; so do the older ones of every crate that opens a bot by its name and has been run so far, 533 of `play`, `search`, `lbr`, `abr6`, `bank` and `folk` by 07:00 UTC, and 192 of `nlhe`, `arena` and a part of `council` before; `exam` and the rest of `council` are running):
 
 | Test | What would break it |
 | --- | --- |
@@ -107,7 +107,7 @@ It opens as often as at a small table of its own: in 211, 231 and 220 of 240 han
 | `s5`, `s3` | 5, 3 | 885, 886 | The strangers, with card groups of their own (893) |
 | `e5`, `e3` | 5, 3 | 892, 891 | As `o5` and `o3`, with only as much practice as `o6` had in these very hands |
 
-**Why `e5` and `e3`.** In a round every player practises once. `o3` spends all of it at three players. `o6` comes there only when the first three have folded. So `o3` is better for two reasons: no dolls, and more practice. The first stays with a big file, the second shrinks (`five` had 818 million rounds, 41 times the lab's, though in a bigger tree). `e3` gets as many rounds as `o6` had there: 20 million times the chance that the first three fold, read from `o6` itself (`chair_look folded`). It decides nothing; it says which reason it is.
+**Why `e5` and `e3`.** In a round every player practises once. `o3` spends all of it at three players. `o6` comes there only when the first three have folded. So `o3` is better for two reasons: no dolls, and more practice. The first stays with a big file, the second shrinks (`five` had 818 million rounds, 41 times the lab's, though in a bigger tree). `e3` gets as many rounds as `o6` had there: 20 million times the chance that the first three fold for `o6` (42.8%, so 8.56 million; for `e5` the chance that the first one folds, 80.7%, so 16.14 million; `chair_look folded`). It decides nothing; it says which reason it is.
 
 **The figure.** Everybody has 100 blinds. The file that practised at N players and `o6` sit in the same chair, on the same cards, against the same others. **The price of the empty chairs is what the first wins more**, in bb/100. Two kinds of table, as there: strangers (`s5` or `s3` in all other chairs), and the exam's three weak kinds (tuning players 1,316,672 to 674; the figure is the mean of the three). The weak ones play as they do at six, by how far they sit from the button; real people play more hands when fewer sit there, and these don't.
 

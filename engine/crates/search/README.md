@@ -1205,6 +1205,15 @@ likely it makes a move with each hand, and it needs no tree, no card groups and 
 - `search lbr6` reads it, one solve for all hands. The exam seats it by name (`arena/agents.json`).
 - Not in it: pots of three or more, the growing blind share, a clock. The flop only on our own files and the outside bot's, whose leaf values `live.rs` can work out (`streets=flop+turn+river&live=...`).
 
+### Empty chairs (`chairs.rs`)
+
+A strategy file only follows hands with as many players as it was trained with. With fewer it was lost from the first card
+and checked or called with everything, and so was all that stands on it. Now every agent and strategy that is opened by its name
+(`agents::agent`, `agents::strategy`) is shown a hand of three to five players as one of its own table in which the empty chairs
+have folded first (`nlhe::Chairs`; for a player at the table `arena::filled`). A full table isn't touched. Two players aren't
+laid out, nor is a table with an ante. What a program opens another way (`council_named`, `both_named`, `over_reader`) sees the
+table as it is. `docs/research/runs/empty_chair/README.md` has the figures.
+
 ### L3's X, opponent adaptation (`adapt.rs`)
 
 `Adapt` (X, ROADMAP 5.8, `docs/research/runs/l3/DESIGN.md`) wraps a `Search6` (S) and an
