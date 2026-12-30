@@ -1,0 +1,18 @@
+# who plays what of the braver exam's rest (deal.sh reads it once a minute). Written 30 December 2026, 06:06 UTC, from the rows of 05:53. A line: branch, the row file at which it leaves what it plays now, pieces
+claude/shared-tree-1 wide-t.288-32.jsonl wide-t:320-335 check-bad:0-3333
+claude/exam-four-1 wide-t.176-32.jsonl wide-t:208-223 check-weak:0-3333
+claude/search-road-lines-2 - wide-t:224-239
+claude/exam-thinker-lines-6 - wide-t:240-255
+claude/one-bot-lines-amateur - wide-t:256-271
+claude/exam-thinker-review-1 - wide-t:272-287
+claude/shared-tree-lines-2 - wide-t:336-351
+claude/trainer-average-1 amateur-1.136-8.jsonl wide-t:64-79 wide-t:352-359
+claude/better-reading-1 amateur-1.280-8.jsonl wide-t:96-111 wide-t:112-127
+claude/next-tree-lines-4 learned-1.0-12.jsonl wide-t:128-143 wide-t:368-375
+claude/search-road-lines-1 formula-2.96-8.jsonl wide-t:144-159
+claude/week-bot-1 amateur-2.48-8.jsonl wide-t:360-367
+claude/anchored-1 amateur-2.184-8.jsonl wide-t:376-383
+claude/cheaper-safety-1 amateur-2.344-8.jsonl fcpa6-long:88-99
+claude/quick-bot-1 learned-2.120-12.jsonl fcpa6-long:32-39
+claude/next-tree-lines-2 wide-t.32-32.jsonl wide-t:160-175
+claude/try-help wide-t.0-4.jsonl learned-1:60-63 wide-t:392-395 END
