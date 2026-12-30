@@ -1,0 +1,15 @@
+## the perfect cheat, five of ours (300 sessions of payers)
+  books_trap6_0.5        wins +46.363 ± 3.886 bb/100 from plain files and is booked +0.006 ± 0.006 a hand
+  trap6                  wins +46.063 ± 2.747 bb/100 from plain files and is booked -0.023 ± 0.004 a hand
+  books_trap6_1          wins +41.470 ± 3.845 bb/100 from plain files and is booked +0.102 ± 0.008 a hand
+  today's                  trap-all  +0.408 ± 0.149 a hand (n 8), booked +0.102 ± 0.022: best plan +20.0 (up to +37.6) more than from plain files; in all about +109.6
+  agreed, a dearer price   trap-all  +0.894 ± 0.139 a hand (n 16), booked +0.076 ± 0.017: best plan +11.5 (up to +17.4) more than from plain files; in all about +101.1
+  agreed, the new rule     trap-all  +0.894 ± 0.139 a hand (n 16), booked +0.076 ± 0.017: best plan +4.7 (up to +6.8) more than from plain files; in all about +94.3
+## the realistic cheat, five of ours (300 sessions of payers)
+  trap6                  wins +7.571 ± 3.752 bb/100 from plain files and is booked +0.036 ± 0.006 a hand
+  books_trap6_0.5        wins +4.984 ± 3.818 bb/100 from plain files and is booked +0.062 ± 0.006 a hand
+  plays_his-1            wins +0.790 ± 3.124 bb/100 from plain files and is booked +0.011 ± 0.003 a hand
+  books_trap6_1          wins -5.160 ± 3.961 bb/100 from plain files and is booked +0.145 ± 0.008 a hand
+  today's                  trap-all  +0.401 ± 0.241 a hand (n 8), booked +0.044 ± 0.034: best plan +13.7 (up to +39.1) more than from plain files; in all about +25.9
+  agreed, a dearer price   trap-all  +1.293 ± 0.165 a hand (n 16), booked -0.025 ± 0.024: best plan +13.1 (up to +19.8) more than from plain files; in all about +25.4
+  agreed, the new rule     trap-all  +1.293 ± 0.165 a hand (n 16), booked -0.025 ± 0.024: best plan +7.1 (up to +8.9) more than from plain files; in all about +19.3

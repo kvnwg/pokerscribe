@@ -132,6 +132,18 @@ It deals the perfect cheat beside him on the same cards, goes on after a stop, a
 - The realistic bookkeeper reckons what a move would book *if his file were ours*. **What is really booked is reckoned with our file.**
 - So we see what a booked blind costs each of them.
 
+**Read at 04:41 UTC** (300 sessions, `reading-paper.txt`). At five plain files, bb/100 and blinds a hand:
+
+| Plays | Perfect: wins | is booked | Realistic: wins | is booked |
+| --- | ---: | ---: | ---: | ---: |
+| `trap6`, no acting on purpose | +46.1 ± 2.7 | -0.023 ± 0.004 | +7.6 ± 3.8 | +0.036 ± 0.006 |
+| pays a little (a booked blind is worth 0.5) | +46.4 ± 3.9 | +0.006 ± 0.006 | +5.0 ± 3.8 | +0.062 ± 0.006 |
+| pays more (worth 1) | +41.5 ± 3.8 | +0.102 ± 0.008 | -5.2 ± 4.0 | +0.145 ± 0.008 |
+| **What one booked blind costs him**, the last row less the first, on the same cards | | **0.40 ± 0.11** | | **1.17 ± 0.14** |
+
+- **Acting weak costs the realistic cheat three times as much.** The perfect one sees which mistakes our book will take for worse than they are, because he has our file and our dice. The realistic one has to guess, and really gives away what he is booked.
+- But he is booked a little without wanting to (0.036 a hand), because to our book he looks like a player who errs.
+
 **And with a gate that rises** (added at 00:13 UTC on the manager's question, before any result was read): a new word, `rise=0.02`, will ask for 0.02 more certainty (the logarithm of the odds that he isn't like us) for every hand that we have seen of him. How much more must he act weak to stay open? 100 sessions of 300 hands at seed 1,320,364 with one chair that keeps notes and never acts on them: how sure it is of each kind of cheat hand by hand, so how many hands are open with the usual line (2.94) and with the rising one, and what each way of playing costs him.
 
 ## 3. On paper: his best plan for a whole session
