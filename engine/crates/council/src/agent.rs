@@ -17,7 +17,7 @@ use outside::plcp::reader::Reader;
 use crate::account::paid;
 use crate::cards::{Starts, HANDS, STARTS};
 use crate::dice::{mix, Dice};
-use crate::fitted::{Pull, Tailor, Way};
+use crate::fitted::{Pull, Way};
 use crate::fixed::{judge_by, spot, turned, Allowed, Asked, Candidate, Clock, Followed, May, Others, Weighing, GROUP};
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
 use crate::models::{library_with, Kind, Model, Part};
@@ -327,7 +327,7 @@ impl Trial {
     /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `bold=PAYS:FROM:WAY+...` ([`Bold`]),
     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
-        let (mut trial, mut rest, mut company) = (Trial::default(), vec![], None);
+        let (mut trial, mut rest, mut company, mut tilt, mut start) = (Trial::default(), vec![], None, 0.0, 0.0);
         for word in words.split('&') {
             let wrong = || format!("{word}: not a trial");
             let on = |value: &str| match value {
@@ -391,15 +391,25 @@ impl Trial {
                 Some(("pull", x)) => {
                     let numbers = x.split(':').map(|x| x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong));
                     let &[before, after, floor] = &numbers.collect::<Result<Vec<f64>, _>>()?[..] else { return Err(wrong()) };
-                    trial.pull = Some(Pull { before, after, floor: Some(floor).filter(|x| *x < 0.5).ok_or_else(wrong)? });
+                    trial.pull = Some(Pull { before, after, floor: Some(floor).filter(|x| *x < 0.5).ok_or_else(wrong)?, tilt: 0.0, start: 0.0 });
                 }
                 Some(("fitted", x)) => trial.fitted = x.parse().ok().filter(|n| (1..=1000).contains(n)).ok_or_else(wrong)?,
                 Some(("voice", x)) => trial.voice = Some(x.parse().ok().filter(|m| (0.01..=0.99).contains(m)).ok_or_else(wrong)?),
                 Some(("shy", x)) => trial.shy = Some(ByKind::of_words(x).ok_or_else(wrong)?),
                 Some(("diary", x)) => trial.diary = x.parse().ok().filter(|n| (0.0..=100.0).contains(n)).ok_or_else(wrong)?,
                 Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1.0..=100.0).contains(n)).ok_or_else(wrong)?,
+                // Only for measurements: no agent's name may hold it.
+                Some(("tilt", x)) => tilt = x.parse().ok().filter(|m| (0.0..=3.0).contains(m)).ok_or_else(wrong)?,
+                // Nor this one.
+                Some(("start", x)) => start = x.parse().ok().filter(|m| (0.0..=2.0).contains(m)).ok_or_else(wrong)?,
                 _ => rest.push(word),
             }
+        }
+        if tilt > 0.0 {
+            trial.pull.as_mut().ok_or("tilt=X is for models that are corrected, with pull=")?.tilt = tilt;
+        }
+        if start > 0.0 {
+            trial.pull.as_mut().ok_or("start=X is for models that are corrected, with pull=")?.start = start;
         }
         match (company, &mut trial.guests) {
             (Some(company), Some(guests)) => guests.are = company,
@@ -442,6 +452,18 @@ pub struct Council {
 /// What is known of each seat's player. `None`: nothing.
 pub type Known<'a> = [Option<&'a Notes>; SEATS];
 
+/// By kind, in which order its models are asked before anything is known of a player: each as unlike the ones before it as can be. For a fixed council.
+fn orders(library: &[Vec<Model>], options: &Options) -> Vec<Vec<usize>> {
+    options.fixed.as_ref().map_or(vec![], |fixed| {
+        let of_kind = |models: &Vec<Model>| {
+            let mut order = unlike::order(models);
+            order.rotate_left(fixed.set * fixed.asked % models.len());
+            order
+        };
+        library.iter().map(of_kind).collect()
+    })
+}
+
 /// Whether nobody sits in `seat` ([`Notes::on_nobody`]): no player, so no council that shares, no guest and no account.
 fn is_empty(known: &Known<'_>, seat: usize) -> bool {
     known[seat].is_some_and(|notes| notes.nobody)
@@ -456,14 +478,7 @@ impl Council {
     /// [`Council::new`], where the single people come from `people`: for the programs that measure.
     pub fn with_people(file: Arc<dyn File>, options: Options, people: Option<&Source>) -> Council {
         let library = library_with(&options.kinds, options.library_seed, people, options.wrong.as_deref());
-        let order = options.fixed.as_ref().map_or(vec![], |fixed| {
-            let of_kind = |models: &Vec<Model>| {
-                let mut order = unlike::order(models);
-                order.rotate_left(fixed.set * fixed.asked % models.len());
-                order
-            };
-            library.iter().map(of_kind).collect()
-        });
+        let order = orders(&library, &options);
         let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Wrong, Kind::Doubles, Kind::People];
         let file: Arc<dyn File> = if options.quiet.is_none() && file.has_gaps() { Arc::new(Untold(file)) } else { file };
         let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
@@ -477,6 +492,16 @@ impl Council {
         assert!(files.is_empty() || self.is_fixed() && self.options.notes && self.options.gate, "strangers are for a fixed council with notes and the gate");
         assert!(files.is_empty() || self.options.loudest.is_none() && self.second.is_none(), "strangers don't go with loudest= or a second file");
         Council { strangers: files, ..self }
+    }
+
+    /// The same council with more types in kind T, those that a program lent as `file` ([`crate::models::lend`]). **For measurements only.** Before [`Council::on_trial`].
+    pub fn with_types(mut self, file: usize) -> Council {
+        assert!(self.trial == Trial::default(), "the trial comes after the types");
+        let kind = self.options.kinds.iter().position(|k| *k == Kind::Learned).expect("a council with learned types");
+        self.library[kind].extend((0..crate::models::types(file).types.len()).map(|i| Model::Learned(file, i)));
+        self.order = orders(&self.library, &self.options);
+        self.nobody = Notes::on_nobody(&self.library);
+        self
     }
 
     /// The same council with a second file, which plays whole hands against players who are surely unlike us and whose accounts cover `pays` big blinds,
@@ -1524,7 +1549,7 @@ impl Adviser {
     /// council has to fit models (`pull=`), and everybody it has seen no hand of is played against as ever.
     pub fn told(&mut self, id: u32, truth: Model, part: Part) {
         assert!(self.0.council.way().is_some(), "only fitted models can be told anything");
-        self.0.notes.entry(id).or_insert_with(|| self.0.council.nothing_known()).tailor = Some(Box::new(Tailor::told(truth, part)));
+        self.0.notes.entry(id).or_insert_with(|| self.0.council.nothing_known()).tailor.get_or_insert_default().hears(truth, part);
     }
 
     /// What it knows of everybody at `view`'s table, as it stands now, from its own chair.

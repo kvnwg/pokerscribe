@@ -1,0 +1,23 @@
+8 rounds, 32 sessions a table; bb/100 priced
+told nothing (rung 5)                          +104.4 ±  9.8 | formula +163.7 ± 22.1 | amateur  +57.9 ± 14.7 | learned  +91.7 ± 12.5
+told holds                                     +139.3 ±  8.9 | formula +228.5 ± 19.1 | amateur  +83.9 ± 13.0 | learned +105.6 ± 13.4
+told answers                                   +212.5 ±  9.5 | formula +379.4 ± 18.6 | amateur +133.5 ± 17.4 | learned +124.8 ± 12.8
+told leads                                     +105.3 ±  9.9 | formula +158.6 ± 22.8 | amateur  +64.4 ± 13.9 | learned  +92.9 ± 13.1
+told holds + answers                           +237.0 ±  9.5 | formula +385.1 ± 21.4 | amateur +217.5 ± 15.1 | learned +108.5 ± 11.4
+told holds + leads                             +135.1 ± 10.1 | formula +219.0 ± 21.0 | amateur  +75.6 ± 16.1 | learned +110.6 ± 14.5
+told answers + leads                           +206.8 ±  9.5 | formula +412.8 ± 17.5 | amateur +112.9 ± 17.7 | learned  +94.8 ± 13.7
+told holds + answers + leads (rung 6)          +246.3 ±  9.9 | formula +448.9 ± 23.1 | amateur +176.8 ± 13.7 | learned +113.3 ± 12.4
+
+each part's share of the step: its mean gain over the six orders
+what they hold                                  +33.9 ±  5.3 | formula  +44.7 ± 10.8 | amateur  +45.8 ±  8.8 | learned  +11.1 ±  7.6
+    told first                                  +34.9 ±  9.2 | formula  +64.8 ± 18.9 | amateur  +25.9 ± 15.2 | learned  +13.9 ± 13.2
+    told last                                   +39.5 ±  8.3 | formula  +36.1 ± 15.7 | amateur  +63.9 ± 15.8 | learned  +18.5 ± 11.4
+how they answer a bet                          +106.3 ±  8.2 | formula +217.0 ± 18.1 | amateur  +89.3 ± 13.4 | learned  +12.7 ±  9.8
+    told first                                 +108.1 ± 11.0 | formula +215.7 ± 21.9 | amateur  +75.6 ± 18.1 | learned  +33.1 ± 16.7
+    told last                                  +111.3 ± 10.7 | formula +229.9 ± 21.7 | amateur +101.2 ± 17.3 | learned   +2.7 ± 16.4
+what they do when they may check                 +1.7 ±  4.6 | formula  +23.6 ±  9.0 | amateur  -16.2 ±  7.6 | learned   -2.2 ±  7.1
+    told first                                   +0.9 ±  8.0 | formula   -5.1 ± 14.0 | amateur   +6.5 ± 14.1 | learned   +1.2 ± 13.2
+    told last                                    +9.3 ±  6.9 | formula  +63.8 ± 13.4 | amateur  -40.7 ± 11.2 | learned   +4.8 ± 11.0
+
+the order: how they answer a bet > what they hold > what they do when they may check
+  the first less the second:  +72.5 ±  8.8

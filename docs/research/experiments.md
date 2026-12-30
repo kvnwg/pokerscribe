@@ -13775,6 +13775,17 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **Two mistakes of the paper, both corrected there.** It first paid a form for moves in hands which that form had already folded (24% of what "no calls, no bluffs" won). And for forms without calls it says too little of what a cheat takes who knows them (5.7 ± 2.7 and 9.5 ± 3.9 too little).
 - New words of the engine, off: `calls=agree`, `sizes=on|off|agree`. `which.sh` makes the same paper for any file.
 
+## 30 December 2026: where the rest lies between our council and somebody who knows the weak players ($0, lab file)
+
+`docs/research/runs/council/rest/README.md`. A ladder on the same cards from the council of today (`lent`) to a seer that plays by the five players' own books, 36 sessions a table, bb/100 over the plain file in the mean of `formula`, `amateur` and `learned`.
+
+- **The biggest step is what our four kinds of model can't say at all: +138.6 ± 11.0** of the way from +41.6 ± 3.4 to +248.3 ± 9.6. Caution +49.0 ± 6.9 (at the folk it is right: -34 ± 12), waiting and paying +14.7 ± 4.2, learning in one evening +2.8 ± 9.2, the average over the kinds +1.7 ± 9.4.
+- **Three quarters of it is how the players answer a bet** (+106.3 ± 8.2; what they hold +33.9 ± 5.3; what they do when they may check +1.7 ± 4.6). Whoever knows only the answers wins as much as whoever knows everything (+145.6 ± 8.3 more than the four kinds). In the exam's form, purse, gate and caution included, they are worth +69.2 ± 5.1 to A and +52.0 ± 4.4 to B (in chips +38.9 ± 5.9).
+- **Two of our four kinds are made wrong:** invented players and amateurs expect 34 to 40 folds of 100 on the flop, where all four crowds fold 56 to 67, the folk among them.
+- At the folk hardly anything is left: a seer with our caution wins 14.7 ± 7.8 more than today's.
+- Having met the crowd on 100 earlier evenings brings +20.2 ± 6.0 without caution (repeated on fresh cards), but in the exam's form only +4.1 ± 2.6 (not shown). Learned this evening from nothing: -22.6 ± 10.0.
+- New words, off or for measuring only: `seen=`, `told=`, `by=`, `met=` (`room`), `tilt=`, `start=` (corrections). Proposal and one-hour test: `climb.sh`. Nothing is adopted.
+
 ## 30 December 2026: two braver councils go into an exam, one that wins most and one that is harder to cheat ($0)
 
 `docs/research/runs/council/alone/README.md` and `alone/safer/README.md`. The real file, free machines, about 3,000 evenings of 300 hands. Nothing is adopted; the exam ([plan](runs/exam/braver/PLAN.md)) started at 02:30 UTC on 18 free machines.

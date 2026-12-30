@@ -33,13 +33,38 @@ impl Sizes {
         (0..Sizes::KINDS).map(|_| r.floats(Sizes::EACH)).collect::<Result<_, _>>().map(Sizes)
     }
 
-    /// A bet or raise of one of these sizes.
-    pub fn raise(&self, s: &State, f: &Facts, dice: &mut Dice) -> Action {
-        let kind = match (f.preflop, f.bet) {
+    /// The sizes that were seen, by [`Sizes::kind`], each kind as [`Sizes::EACH`] of its usual ones. A kind that never came up is `other`'s.
+    pub fn of(mut seen: [Vec<f32>; 6], other: &Sizes) -> Sizes {
+        let of = |(k, x): (usize, &mut Vec<f32>)| {
+            x.sort_by(f32::total_cmp);
+            if x.is_empty() { other.0[k].clone() } else { (0..Sizes::EACH).map(|i| x[(2 * i + 1) * x.len() / (2 * Sizes::EACH)]).collect() }
+        };
+        Sizes(seen.iter_mut().enumerate().map(of).collect())
+    }
+
+    /// Which kind of bet somebody would make here.
+    fn kind(s: &State, f: &Facts) -> usize {
+        match (f.preflop, f.bet) {
             (true, _) => !f.unraised() as usize,
             (false, 0.0) => 1 + s.street().index(),
             _ => 5,
+        }
+    }
+
+    /// Which kind of bet a raise to `to` is, and its size.
+    pub fn size(s: &State, f: &Facts, to: f64) -> (usize, f32) {
+        let kind = Sizes::kind(s, f);
+        let size = match kind {
+            0 => to / f.bb - calls(s),
+            1 | 5 => to / f.bet,
+            _ => to / f.pot,
         };
+        (kind, size as f32)
+    }
+
+    /// A bet or raise of one of these sizes.
+    pub fn raise(&self, s: &State, f: &Facts, dice: &mut Dice) -> Action {
+        let kind = Sizes::kind(s, f);
         let size = self.0[kind][dice.below(Sizes::EACH)] as f64;
         let to = match kind {
             0 => (size + calls(s)) * f.bb,
