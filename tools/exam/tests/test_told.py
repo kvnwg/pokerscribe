@@ -330,3 +330,24 @@ def test_the_made_up_figures_of_the_plan_go_through_the_same_rule(raw):
     cfg = X.choose(raw, ["A"], HAD)
     se = S.errors_of(cfg)
     assert int(S.chance(cfg, se, dict.fromkeys(cfg["weak"], 5.0))[0][:-1]) >= 75 and int(S.chance(cfg, se, {})[0][:-1]) <= 1
+
+
+def test_who_sits_is_read_out_of_the_braver_exams_own_rows(raw, monkeypatch):
+    """The step of the day: its own program reads its own rows, for two candidates or one, and nothing is chosen before all of them are there."""
+    from tools.exam.tests import test_braver as T
+    U = X.program("braver_for_a_test")
+    theirs = {**U.K.settings(os.path.join(AT, "../braver/settings.json")), "open": [], "words": WORDS["A"], "off the list": HAD["A"]["off the list"], "words B": WORDS["B"], "off the list B": HAD["B"]["off the list"]}
+    theirs["sessions"] = {k: 40 for k in theirs["sessions"] if k != "about"}
+    theirs, got = T.rows(theirs, {"weak": 9.0}, beside={"weak": 9.0, "learned": -3.0})
+    monkeypatch.setattr(X, "program", lambda name: U)
+    monkeypatch.setattr(U.K, "settings", lambda path=None: theirs)
+    monkeypatch.setattr(U.K, "load", lambda: got)
+    had = X.braver_exam()
+    assert had["A"]["said"].startswith("passes") and had["B"]["said"] == "don't adopt" and had["A"]["words"] == WORDS["A"] and had["A"]["weak"]["amateur"][0] == 9.0 and had["B"]["weak"]["learned"][0] == -3.0
+    out = X.choose(raw, ["A"], had)
+    assert out["who sits"] == ["A"] and out["words"] == WORDS["A"] + "&shared=off" and X.before(out)["amateur"].mean == 9.0
+    with pytest.raises(SystemExit, match="B didn't pass"):
+        X.choose(raw, ["A", "B"], had)
+    got["learned-2"][1].pop(3)
+    with pytest.raises(SystemExit, match="can't be read yet"):
+        X.braver_exam()

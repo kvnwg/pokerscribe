@@ -1,6 +1,6 @@
 # The told exam: our best bot, told that nobody else at the table is one of ours
 
-**Status: PLAN READY, 30 December 2026. The kit stands, the miniature with the real files is next. It waits for the braver exam: only what passes there sits here. No counted hand is played.**
+**Status: READY TO PLAY, 30 December 2026: tried in miniature with the real files. It waits for the braver exam, because only what passes there sits here, and for the word to start. No counted hand is played.**
 
 **Like you're five.** Our helper saves its tricks up, because some of the others at the table might be its own brothers, and a thief could then rob all of them at once. At a real table there are no brothers, and whoever sits the robot down knows that. So we tell it: you are alone. In the lab it then wins about 10 blinds in 100 hands more at tables where weak and strong players sit together. This exam asks whether that is true of the real bot, and whether it stays as good as before where only strong ones sit.
 
@@ -68,11 +68,12 @@ From the start line to the last row, half an hour of building included. `forms.t
 | two `formula`, three `second` | 4.2 bb | 3.85 bb | 18.4; 19.2 | 0.73; 0.79 |
 | two `amateur`, three `second` | 2.03 bb | 1.53 bb | 21.4; 22.5 | 0.99; 1.08 |
 | two `learned`, three `second` | 4.36 bb | 2.2 bb | 18.6; 18.0 | 0.69; 0.75 |
+| three `amateur`, two `small` | 2.26 bb | 2.42 bb | 35.2; 35.6 | 1.26; 1.42 |
 | five `second` | 0.41 bb | 0.3 bb | 3.4; 3.5 | 0.59; 0.67 |
 | five `formula`, told less untold | 1.61 bb | 2.04 bb | 52.4; 37.8 | 0.71; 1.00 |
 | five `amateur`, told less untold | 1.36 bb | 1.65 bb | 19.8; 20.4 | 0.85; 1.19 |
 
-Eight sessions say little about rare loud hands, so the plan reckons with 4.5 to 5.0 at the mixed tables, 2.5 at five weak ones and 0.9 at the strong ones. The exam's errors come from its own rows, never from these.
+The row with three `amateur` was timed beside another job, so it is a little slow. Eight sessions say little about rare loud hands, so the plan reckons with 4.5 to 5.0 at the mixed tables, 2.5 at five weak ones and 0.9 at the strong ones. The exam's errors come from its own rows, never from these.
 
 **The ruler** is the braver exam's (`apart:NEW than OLD`): each bot plays its own sessions on the same cards, each move that differs is priced by playing on against the very people at the table, 20 times at tables with weak ones and 300 times among strong ones. Its proof is in [`../braver/PLAN.md`](../braver/PLAN.md), "The ruler".
 
@@ -198,7 +199,15 @@ With `J=docs/research/runs/exam/told`, from the repository's root:
 
 ## Tried here
 
-- **The noise and the clock** on the real files: the table above, 30 December 2026, 04:22 to 06:05 UTC.
-- **The engine:** `cargo test --release -p exam --test forks`, 46 passed, among them the mixed tables and the old tables' pinned digits.
-- **The reader** (`tools/exam/tests/test_told.py`): a made-up win passes, a made-up tie doesn't, each broken limit is named and refuses a clear win, a missing row leaves the page without a verdict, two bots are read as if each sat alone, and nobody can be chosen who didn't pass the braver exam.
-- **Not yet:** the kit in miniature with the real files.
+Everything on 30 December 2026, on one machine with 4 cores that holds all the real files, on practice seeds.
+
+- **The kit in miniature, 05:59 to 07:10 UTC:** two pretended machines, both bots, the real files, 2 sessions of 40 hands a part, a local repository in place of GitHub. All 66 parts were played and pushed, both headlines came (`TOLD EXAM, PRACTICE, MACHINE 1 OF 2: ALL ITS ROWS ARE THERE`), and both went on with the other one's share. `collect` said `nothing is missing`, and the page came out whole for both bots. On so few hands it says that the exam says nothing, as it must.
+- **Who played twice:** sessions that both machines had played were the same in both, and so were the two parts that are played again on purpose.
+- **A crash:** machine 1 was killed hard, its folder and checkout deleted. The same line took back the 13 parts that it had pushed, played none of them again and went on. One of the two branches was an old one: it was joined as history alone, without force.
+- **One bot or two:** A's rows are the same to the last digit with B beside it and without (a mixed table, five weak ones, five strangers).
+- **fcpa6 met one and the same bot** in his 40 hands.
+- **The counted way itself,** in a copy with both bots chosen by hand and no bot files on the machine: machine 17 of 18 built its engine, let its parts wait, played no hand and pushed the headline that says so.
+- **The old tables are the old tables:** main's engine and this one gave the same rows to the last digit on the real files (five `formula`, five `small`), and the engine's tests pin it on small games (`cargo test --release -p exam --test forks`, 46 passed).
+- **The ruler at mixed tables,** a bot that is bad for certain or merely another one, a million hands a table, no council: the ruler and the plain chips were 0.63 ± 0.72 bb/100 apart at `check-bad` and 1.41 ± 0.66 at `check-mixed`. That second one is 2.1 errors, so 1.6 million fresh hands were played at the same table: 0.06 ± 0.54 apart. `check-strong` was not played whole; the braver exam's rehearsals cover strong tables.
+- **The reader** (`tools/exam/tests/test_told.py`, 36 tests): a made-up win passes, a made-up tie doesn't, each broken limit is named and refuses a clear win, a missing row or another engine leaves the page without a verdict, two bots are read as if each sat alone, `choose` reads the verdict out of made-up rows of the braver exam and refuses who didn't pass, and every number of machines plays every session once.
+- **Not tried:** a counted hand, of course, and a real night on 18 machines. The outside bot's file wasn't made anew, it lay here.
