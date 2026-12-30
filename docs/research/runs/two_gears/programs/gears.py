@@ -21,7 +21,7 @@ if TABLES_ is not None:
     os.environ["TABLES"] = TABLES_
 
 SIGN = os.environ.get("SIGN", "unsure/3/50")
-WORDS = {"doubt": "blind-river=0.05", "leaning": "anchor=4&floor=0.0001", "both": "blind-river=0.05&anchor=4&floor=0.0001", "doubt-all": "blind=0.05"}
+WORDS = {"doubt": "blind-river=0.05", "leaning": "anchor=4&floor=0.0001", "both": "blind-river=0.05&anchor=4&floor=0.0001", "soft": "step=4", "doubt-all": "blind=0.05"}
 WEAK = ("formula", "amateur", "learned")
 if W.LAB:
     STRONG, FIRST, ARMS = ("other", "spec"), 1321943, "doubt,leaning,both"

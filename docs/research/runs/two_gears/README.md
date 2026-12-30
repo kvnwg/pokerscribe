@@ -90,3 +90,5 @@ Today's best bot to the letter (`../exam/braver/FROZEN_BRAVER.md`) against itsel
 5. **A yes** means: on to the exam, together with thinking for three and more if that passes. It adopts nothing.
 
 **The start line's program ran through once in small** on the lab files (22:57 UTC, seed 1,321,973, one session at `other` and one at `formula`): rows, pushes and headline were there, and `odd` was 0.
+
+**A third form that may come in, `soft` (`step=4`, the river's alone; noted 23:00 UTC, 30 December):** the map of strong tables (branch `claude/mixed-pots-1`, 21:39 UTC, first set, one table) says that only a small step from the book catches what is left on the river. Alone and without a council it won 2.39 at the outside bot, `leaning` 1.94, and it lost 4.9 at the amateurs' table ([`../anchored/`](../anchored/README.md)), which is what a gear is for. The word can already have it (`ARMS=soft`). Whether it sits in step 4 hangs on the fresh hands that are played there now, and it is decided before the start line, not after a look at our own rows.
