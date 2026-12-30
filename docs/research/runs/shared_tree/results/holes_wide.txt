@@ -1,0 +1,22 @@
+BR6 wins, bb/100, set by set:
+  k200-25: set 1 -6.81 ± 0.20, set 3 -6.53 ± 0.21, set 5 -6.81 ± 0.20, set 6 -6.19 ± 0.21
+  flopturn-100: set 1 -9.27 ± 0.19, set 3 -9.08 ± 0.20, set 5 -9.02 ± 0.19, set 6 -9.27 ± 0.19
+  k200-100: set 1 -6.89 ± 0.21, set 3 -6.98 ± 0.21, set 5 -6.68 ± 0.21, set 6 -7.06 ± 0.21
+  flopturn-25: set 1 -8.83 ± 0.20, set 3 -8.90 ± 0.19, set 5 -8.56 ± 0.19, set 6 -9.02 ± 0.19
+
+| BR6 | Sets | Wins more, bb/100 | As a share | The full-size check would refuse |
+| --- | --- | --- | --- | --- |
+| THE FIGURE: four times as long, finer cards, less the stand-in for `five` (`flopturn-100` less `k200-25`) | 4 | -2.58 ± 0.18 | means nothing | |
+| the cards alone, after 100 million (`flopturn-100` less `k200-100`) | 4 | -2.26 ± 0.14 | means nothing | |
+| the cards alone, after 25 million (`flopturn-25` less `k200-25`) | 4 | -2.25 ± 0.23 | means nothing | |
+| practice alone, 200 groups (`k200-100` less `k200-25`) | 4 | -0.32 ± 0.22 | means nothing | |
+| practice alone, finer cards (`flopturn-100` less `flopturn-25`) | 4 | -0.33 ± 0.14 | means nothing | |
+
+Room for the full-size file over `five`: +11.4% (+0.63 bb/100). With no change at all it would be refused with a chance of 0.21.
+
+LBR6-wide-T:
+  THE FIGURE: four times as long, finer cards, less the stand-in for `five`: +0.9 ± 1.8 more, 4 sets, 22000 deals (from k200-25 outright 415)
+
+BR6 wins under 3.0 from a base: the shares mean nothing, the plain differences count, with room for +0.63 bb/100
+
+THE WORD: HELPS
