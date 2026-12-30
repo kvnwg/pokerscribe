@@ -55,7 +55,7 @@ Count: seed 1,320,715 (five of ours) and 1,320,716 (two), 16 evenings of 300 han
 
 ### The answer
 
-7 of the 8 cells (today's, five of ours, patient, comes with the next push). 16 evenings of 300 hands a cell, `picks/sums.txt`. The better way of picking was the eager one everywhere:
+8 cells, 16 evenings of 300 hands a cell, `picks/sums.txt`. The better way of picking was the eager one everywhere:
 
 | Eager, bb/100 | Today's, five | B, five | Today's, two | B, two |
 | --- | ---: | ---: | ---: | ---: |
@@ -69,13 +69,13 @@ Count: seed 1,320,715 (five of ours) and 1,320,716 (two), 16 evenings of 300 han
 | Paper, best plan without picking | +13.5 | +0.9 | +7.7 | +3.2 |
 | Paper, he picks his cards | +22.8 | +2.7 | +9.0 | +8.4 |
 
-By the rule above he **can't**: in no cell does he get above the plan without picking. The patient way pays for fewer hands (B, two: 35.6, 31% of them good) and has -2.4 left there.
+By the rule above he **can't**: in no cell does he get above the plan without picking. The patient way pays for fewer hands (today's, five: 19.7, 38% of them good; B, two: 35.6, 31%) and has +1.1 (today's, five) to -2.4 left.
 
 **Why the paper was wrong** (`picks/why.txt`):
 
 1. **One weak move is a small push.** It lifts the notes by about 0.7. He finds the gate within reach of one move only now and then.
 2. **He can't shut it again.** The hand that opens it leaves the notes 1.2 to 1.8 above the line, and a hand by the book brings them down by 0.2 to 0.4. In the middle case he pays for 6 to 10
-   more hands, whatever his cards are. So even with a gate that opened every time, a charged hand would bring him about 1.3 times the usual, not 2.8 times.
+   more hands, whatever his cards are. So even with a gate that opened every time, a charged hand would bring him about 1.2 times the usual, not 2.8 times.
 3. **Strikes lift the notes too**, by about 1 each. The more he takes, the longer the gate stays open.
 4. **The book moves cost him.** With his other cards `trap-all` wins 0.40 ± 0.19 a hand more than our lab file at five plain files, and 1.24 ± 0.16 beside three weak players. He gives that up in
    65% to 95% of the hands: about 37 bb/100 at five of ours, about 90 beside weak players. The lab file is easier to beat than the real one, so the real sums are smaller. But they are on top of the table.
@@ -102,6 +102,10 @@ B asks the plain average of the models before it calls, and its models are pulle
 **How it is played:** `warm` lets somebody act out a disguise for an hour at a table with five of B, and keeps the notes; `strike` then lets the two best cheats (`trap-all`, `trap6`), who read those
 very notes, play against councils that hold them, and against plain files on the same deals. The disguises: `gives:6` and `small:1` (known: the checker's), and bluffers: `stabs:N`, who bets half
 the pot whenever nobody has bet, in pots up to N blinds, and one who also raises before the flop with anything (`storms:N`, new). The councils' accounts are full, so this is a strike by an open council, a hand.
+
+**Settled in practice, before the count** (seeds 1,320,732 and 733, 2 evenings): somebody who only stabs at small pots (`stabs:10`) looks like one of us, and the gate stays shut, so that isn't a disguise.
+Counted are `gives:6`, `small:1`, `stabs:100` and `storms:100`, each played for 100 hands on 8 evenings (seed 1,320,718), and then 200 deals from all six seats at each evening's notes
+(seed 1,320,719, 9,600 hands an attacker and disguise). If a bluffer comes out worse, it and the worst known one are struck again on fresh deals (seed 1,320,720).
 
 **Read so (before the count):** a disguise is **worse than the known ones** if its strike is larger than the larger of the two known ones by two errors of the difference on the same deals. If it is larger by less,
 "perhaps", with the figure. What the disguise costs him in the first hour is said beside it.
