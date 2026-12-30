@@ -1,6 +1,6 @@
 # The exam of our best bot with a braver council
 
-**Status: READY FOR FREE MACHINES. Missing are only the words (the manager names them, step 2 below) and the word to start. Nothing is launched, nothing counted is played.**
+**Status: READ, 30 December 2026, 07:24 UTC ([`RESULTS.md`](RESULTS.md)): both candidates, A `lent-rise-0.02` and B `trim-rise-0.02`, pass. Not to be adopted before the owner's word. The page below stands as it was written before the first hand, but for the one sentence of 06:18 UTC that says so itself.**
 
 **Like you're five.** Our best bot has a small council of helpers that watches the other players. When somebody plays badly, the council tells the bot to take more from them. Today the council is careful. We have a braver one, which dares sooner and more. This exam lets both bots play the same cards and asks two things: does the braver one win clearly more from weak players, and does it stay as good as before against strong ones? If two braver ones are ready, both sit in it, and each is judged as if it were there alone. Only the council's words are missing. Until they are set, the program refuses to play a hand that counts.
 

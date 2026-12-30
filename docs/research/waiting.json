@@ -143,7 +143,7 @@
   },
   "the-braver-exam-read": {
    "what": "The exam with both candidates is read (docs/research/runs/exam/braver/)",
-   "happened": null
+   "happened": "2026-12-30"
   }
  },
  "items": [
@@ -191,8 +191,8 @@
    "name": "where-the-rest-lies",
    "worth": "big",
    "what": "From the 30 to 45 bb/100 that the council wins at weak tables to the 259 that somebody wins who knows the players: which step loses how much",
-   "figure": "+259 with the players known, +102 with our four kinds and an open gate, 30 to 45 really won",
-   "where": "docs/research/runs/council/worth_price/ALONE.md",
+   "figure": "answered for the most part (30 December, 07:16 UTC, lab file): whoever knows only how these players answer a bet wins as much as whoever knows everything about them, +146 ± 8 bb/100 over our four kinds without caution, and +69 ± 5 in the exam's form, more than A wins altogether. Counting how often they fold brings 4 parts of 10. Now: whether having met the crowd before pays on fresh cards, and what it does to strangers",
+   "where": "docs/research/runs/council/rest/README.md",
    "state": "running",
    "waits_for": [],
    "who": "claude/council-judge-1 since 30 December, 02:36 UTC"
@@ -201,7 +201,7 @@
    "name": "mixed-pots",
    "worth": "big",
    "what": "The council also wins from weak players while strong ones are still in the hand: the weak ones' accounts pay for the risk",
-   "figure": "told that it sits alone (`shared=off`), A wins 10.5 ± 2.1 and B 9.9 ± 2.0 bb/100 more than today's bot with two weak ones of five (lab file, 30 December), but at strong tables A loses 1.5 ± 0.5 more and B 0.6 ± 0.5. On the real file, 1,360 evenings among strong strangers, three told forms hold; the one that goes on (third answer and `rise=0.02`) is at -0.17 ± 0.10 over the plain file. Next: the real file's mixed tables, seven free machines, start lines in part 7",
+   "figure": "told that it sits alone (`shared=off`), A wins 10.5 ± 2.1 and B 9.9 ± 2.0 bb/100 more than today's bot with two weak ones of five, and 13.2 ± 2.2 and 10.8 ± 2.4 with three (lab file, 30 December), but at strong tables A loses 1.5 ± 0.5 more and B 0.6 ± 0.5. On the real file, 1,360 evenings among strong strangers, three told forms hold; the one that goes on (third answer and `rise=0.02`) is at -0.17 ± 0.10 over the plain file. Next: the real file's mixed tables, seven free machines, start lines in part 7",
    "where": "docs/research/runs/council/alone/SITS_ALONE.md",
    "state": "running",
    "waits_for": [],
@@ -232,7 +232,7 @@
    "name": "many-books",
    "worth": "big",
    "what": "One set of notes about the players, and a book for each stack size and each number of players",
-   "figure": "without it no file for 50 or 200 blinds can sit in the whole bot, because the council keeps its notes in one file's words",
+   "figure": "the shelf is built (claude/stack-sizes-1, ab83833e0): one council, one set of notes, a file for each depth and number of players; 1,000 hands with council and thinking on, not one of 1,422 moves differs from the plain files'. Without it no file for 50 or 200 blinds can sit in the whole bot, because the council keeps its notes in one file's words",
    "where": "docs/research/runs/stack_sizes/README.md",
    "state": "running",
    "waits_for": [],
@@ -276,34 +276,32 @@
    "what": "The chosen braver form, today's council and V2 play the folk's sealed people, whom nobody has met. They can be asked only once",
    "figure": "about 2.5 hours on 4 cores, $0; the program is tools/council/sealed.py. On the 18 machines of the exam it takes a quarter of an hour, so it waits for the exam and is played only for what passes",
    "where": "docs/research/runs/fresh_eyes/BRIEF.md",
-   "state": "waiting",
-   "waits_for": [
-    "the-braver-exam-read"
-   ],
-   "look_again": "2026-12-31"
+   "state": "running",
+   "waits_for": [],
+   "look_again": "2026-12-31",
+   "who": "four free machines since 07:26 UTC on 30 December (docs/research/runs/exam/braver/AFTER.md); B is the chosen form and A the other, fixed before the exam was read"
   },
   {
    "name": "the-braver-exam",
    "worth": "big",
    "what": "The exam of our best bot with the braver council against today's best bot",
-   "figure": "two candidates, `lent-rise-0.02` and `trim-rise-0.02`; $0; 5 to 6 hours",
-   "where": "docs/research/runs/council/bold/README.md",
-   "state": "running",
+   "figure": "both pass, read once at 07:24 UTC on 30 December: at weak tables A `lent-rise-0.02` +31.68 ± 0.94 and B `trim-rise-0.02` +21.73 ± 0.78 bb/100 over today's best (in plain chips +27.3 ± 2.1 and +17.1 ± 1.9), among strong files -0.06 ± 0.05 and -0.04 ± 0.04, no attacker better off; $0",
+   "where": "docs/research/runs/exam/braver/RESULTS.md",
+   "state": "done",
    "waits_for": [],
-   "who": "18 free machines since 02:30 UTC on 30 December, about 6 hours"
+   "who": "nobody any more"
   },
   {
    "name": "adopt-the-braver-bot",
    "worth": "big",
    "what": "Our best bot with one of the two braver councils",
-   "figure": "about 20 to 30 bb/100 more from weak players, if the exam says so",
+   "figure": "both councils passed the exam on 30 December: +31.68 ± 0.94 (A) and +21.73 ± 0.78 (B) at weak tables, level among strong files. The owner is asked in his morning, with what a perfect cheat takes from each",
    "where": "docs/research/runs/exam/braver/PLAN.md",
    "state": "waiting",
    "waits_for": [
-    "the-braver-exam-read",
     "owner-on-the-braver-exam"
    ],
-   "look_again": "2026-12-31"
+   "look_again": "2026-12-30"
   },
   {
    "name": "full-search",
@@ -848,7 +846,7 @@
    "name": "learned-reader",
    "worth": "big",
    "what": "A network that reads a player, for the council",
-   "figure": "what our four kinds of model can't say at all is the biggest step on the way from +40 to +246 bb/100 at weak tables: +142 ± 12 (`formula` +285, `amateur` +119, `learned` +22), and +57 ± 18 at copies of real people; watching the same five for 2,000 hands brings only +7 ± 10 (first word, lab file, 30 December). The whole answer comes on 30 December, 09:00 UTC, with two or three ways to climb it",
+   "figure": "how players answer a bet is the whole step: +69 ± 5 bb/100 in the exam's form if it were known, +30 ± 6 with how often alone (lab file, 30 December). At copies of real people there is far less to win. The plan of the next big project follows from the answer of 09:00 UTC",
    "where": "docs/research/runs/council/rest/README.md",
    "state": "waiting",
    "waits_for": [],
@@ -945,11 +943,11 @@
    "name": "other-stack-depths",
    "worth": "big",
    "what": "Our bot when the stacks are not 100 blinds: 25 to 300, and a different one at every seat",
-   "figure": "at 50 blinds each our file is 3.58 ± 0.84 bb/100 behind one that practised there among strangers and 0.96 ± 0.69 at weak tables, with the thinking on; at 200 blinds 5.72 ± 0.91 behind and 4.85 ± 0.95 ahead without it. A fault with deep stacks is mended (30 December). Free repairs are being tried, and the price of a training at 50 and 200 blinds is being worked out; it goes to the owner before anything is paid",
+   "figure": "at 50 blinds each our file is 3.58 ± 0.84 bb/100 behind one that practised there among strangers and 0.96 ± 0.69 at weak tables, with the thinking on; at 200 blinds 5.72 ± 0.91 behind and 4.85 ± 0.95 ahead without it. None of three cheap mends passes; a small file that lends the play before the flop comes closest (+1.64 ± 0.71). A training of our tree at 50 blinds would cost about $1.70, at most $4; first a free check on one machine, then the owner is asked. 200 blinds: about $9, not asked for before three free readings",
    "where": "docs/research/runs/stack_sizes/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/stack-sizes-1 (repairs, and the shelf of books) and claude/next-tree-1 (the price of a training), since 30 December, 02:38 UTC"
+   "who": "claude/next-tree-1 (the free check, since 07:01 UTC on 30 December) and claude/stack-sizes-1"
   },
   {
    "name": "training-luck",
@@ -1061,7 +1059,7 @@
    "name": "strong-stranger",
    "worth": "big",
    "what": "A third answer in the council's notes: strong, but not one of ours. It could take the place of the gate that rises with every hand",
-   "figure": "**yes** (real files, 30 December, 05:52 UTC): with other strong files as the third answer, never the stranger's own, the notes call a strong stranger weak in 1.1% of the hands instead of 4.4% with `rise=0.02`, and weak players in 83.5% instead of 84.7%; our own file made flatter does nothing. Now what that is worth in chips, told and untold, and whether it helps somebody who fakes weakness",
+   "figure": "**yes** (real files, 30 December, 05:52 UTC): with other strong files as the third answer, never the stranger's own, the notes call a strong stranger weak in 1.1% of the hands instead of 4.4% with `rise=0.02`, and weak players in 83.5% instead of 84.7%; our own file made flatter does nothing. Now what that is worth in chips, told and untold, and whether it helps somebody who fakes weakness. In chips (real files, 240 evenings, 07:13 UTC): told that it sits alone B loses 0.53 ± 0.26 with it instead of 0.82 ± 0.43 at tables full of strong strangers, so by itself it isn't enough; untold it costs nothing (-0.05 ± 0.06). Next: the third answer and the rising gate together",
    "where": "docs/research/runs/council/strong_stranger/README.md",
    "state": "running",
    "waits_for": [],
@@ -1086,7 +1084,7 @@
    "where": "docs/research/runs/council/bold/real_cheat/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/bold-safety-1; on the real files: the manager's machine since 04:48 UTC on 30 December, six more when the exam is whole"
+   "who": "claude/bold-safety-1 in the lab; on the real files 13 free machines since 07:26 UTC on 30 December"
   }
  ]
 }
