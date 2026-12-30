@@ -21,24 +21,28 @@ def main():
     for path in sorted(x for folder in sys.argv[1:] for x in Path(folder).glob("climb/*.csv")):
         table = path.stem.split("-")[0]
         with open(path, newline="", encoding="utf-8") as f:
-            rows = sorted(csv.DictReader(f), key=lambda x: int(x["session"]))
-        for x in rows:
-            if x["arm"] == "plain":
-                continue
-            for figure, key in (("priced", "priced"), ("chips", "played")):
-                v.setdefault((figure, table, way(x["arm"])), []).append(float(x[key]) * 100 / int(x["hands"]))
-    v = {k: np.array(x) for k, x in v.items()}
+            for x in csv.DictReader(f):
+                if x["arm"] == "plain":
+                    continue
+                for figure, key in (("priced", "priced"), ("chips", "played")):
+                    rows, session, value = v.setdefault((figure, table, way(x["arm"])), {}), int(x["session"]), float(x[key]) * 100 / int(x["hands"])
+                    assert rows.setdefault(session, value) == value, f"{path}: session {session} was played twice, and not alike"
+    less = lambda figure, table, w: np.array([value - v[figure, table, ""][k] for k, value in sorted(v[figure, table, w].items()) if k in v[figure, table, ""]])
+    base = lambda t: np.array(list(v["priced", t, ""].values()))
     tables = [t for t in ("formula", "amateur", "learned", "folk", "gut") if ("priced", t, "") in v]
     three = [t for t in tables if t not in ("folk", "gut")]
     print(", ".join(f"{t} {len(v['priced', t, ''])} sessions" for t in tables) + f"; bb/100, the mean of {', '.join(three)}, then each")
     if three:
-        print(f"{'As it is, over the plain file':30} {told([v['priced', t, ''] for t in three])} | " + " | ".join(f"{t} {told([v['priced', t, '']])}" for t in tables))
+        print(f"{'As it is, over the plain file':30} {told([base(t) for t in three])} | " + " | ".join(f"{t} {told([base(t)])}" for t in tables))
     for w in WAYS:
         for figure in ("priced", "chips"):
-            has = [t for t in tables if (figure, t, w) in v]
-            d = {t: v[figure, t, w] - v[figure, t, ""] for t in has}
+            d = {t: less(figure, t, w) for t in tables if (figure, t, w) in v}
+            d = {t: x for t, x in d.items() if len(x) > 1}
+            if not d:
+                continue
             mean = told([d[t] for t in three]) if three and all(t in d for t in three) else " " * 14
-            print(f"{'  ' + w + (', in chips' if figure == 'chips' else ''):30} {mean} | " + " | ".join(f"{t} {told([d[t]])}" for t in has))
+            many = "" if figure == "chips" else f"  ({', '.join(str(len(x)) for x in d.values())} sessions)"
+            print(f"{'  ' + w + (', in chips' if figure == 'chips' else ''):30} {mean} | " + " | ".join(f"{t} {told([x])}" for t, x in d.items()) + many)
 
 
 if __name__ == "__main__":

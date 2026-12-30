@@ -17,7 +17,7 @@ The same seat at the same 1,000 tables, five of the sealed people of seed 1,317,
 - **The brave one isn't ahead of the careful one here:** B less A is +3.8 ± 2.1 (by the ten blocks), on the exam's weak tables it was -10.0 ± 0.8.
 - By blocks of 100 tables B is ahead in all ten: +8.9, +16.1, +6.3, +6.0, +11.2, +5.8, +6.3, +10.1, +25.9, +4.1. A is behind in two of ten.
 - Reading: [`reading.txt`](reading.txt), by `tools/council/sealed.py` as it was written on 25 December (its last row, "without the fifth kind", is A here: the program's words are older than this use). Rows: [`rows/`](rows/), names: [`versions.json`](versions.json). The means of the ten blocks, reckoned a second time by another few lines, give the same: +10.08 ± 2.08 and +6.33 ± 2.07.
-- **The seed 1,317,861 is open from now on.** The other nineteen (1,317,862 to 1,317,880) stay closed.
+- **The seed 1,317,861 is open from now on.** The other nineteen (1,317,862 to 1,317,880) stay closed. **Put right at 09:30 UTC:** the seeds are twenty sets of tables, not twenty groups of people. All twenty draw their players from the same sealed people (`engine/crates/folk/data/folk-sealed.bin`), so with this reading those people have been met once, by three forms, and only the tables of the other nineteen seeds are new. So nobody builds or chooses on seed 1,317,861 either, although it is open: the climb, for one, stays with the open people. The next version that is asked here meets the same people at new tables, and that has to be said beside its figure.
 
 ## Before it (as it stood at 04:45 UTC)
 
