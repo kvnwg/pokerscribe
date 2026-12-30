@@ -43,7 +43,7 @@ The words exist already: `calls=off` and `bluffs=off`. Besides, a helper found t
 
 ## `safer` is out, and what is played instead
 
-**Read at 00:41 UTC on 30 December, 672 sessions in pairs.** On the real file the extra calls are worth a lot, other than on the lab file. Priced, bb/100, in the mean of the five kinds:
+**Read at 00:41 UTC on 30 December, 672 sessions in pairs.** On the real file the extra calls are worth a lot, much more than the paper above said. Priced, bb/100, in the mean of the five kinds:
 
 | | Less today's council | Less `lent` | In chips, less `lent` |
 | --- | ---: | ---: | ---: |
@@ -51,7 +51,7 @@ The words exist already: `calls=off` and `bluffs=off`. Besides, a helper found t
 | `no-bluffs` | +28.1 ± 2.0 | -1.2 ± 1.2 | -3.9 ± 1.9 |
 | `safer` (no extra calls either) | +16.7 ± 1.7 | **-12.7 ± 1.5** | -14.4 ± 2.2 |
 
-`safer` keeps 57 of 100 parts of the lead, 85 were asked for (rule 4 above), and it is behind today's council at the `amateur` table (-2.2 ± 2.9). So it is no candidate, and neither is `safest`, which leaves out more. Sharing the credit costs nothing (`lent` less `alone-fitted`: -0.7 ± 1.1). A lab file was wrong about the real one once more: there the calls were worth 3.3 ± 0.5, here 11.5 ± 1.5.
+`safer` keeps 57 of 100 parts of the lead, 85 were asked for (rule 4 above), and it is behind today's council at the `amateur` table (-2.2 ± 2.9). So it is no candidate, and neither is `safest`, which leaves out more. Sharing the credit costs nothing (`lent` less `alone-fitted`: -0.7 ± 1.1). The calls are worth 11.5 ± 1.5 here, and the paper had said 3.3 ± 0.5. **The paper was wrong, not the lab file** (`../../worth_price/ALONE.md`, "A correction"): where a form folds instead of calling, the rest of the hand is gone too, and the paper went on counting it. Counted anew the lab file says 9.2 ± 1.0 for the calls and 11.4 ± 1.1 for calls and bluffs together, the real one 11.5 ± 1.5 and 12.7 ± 1.5. So the last column below is only a first guess as well.
 
 **What is played now, written before any hand of these forms on the real file was looked at.** All with `lent=1` and `rise=0.02`:
 
@@ -65,5 +65,16 @@ The words exist already: `calls=off` and `bluffs=off`. Besides, a helper found t
 1. **Candidate A** is `lent` with the rising gate, if the strong tables let it pass (`../README.md`).
 2. **Candidate B** is the one of the other three that gives a cheat least and still keeps at least 80 of 100 parts of A's lead over today's in the mean of the five kinds, and isn't behind today's at `amateur`. If none does, A goes alone.
 3. Strikes on the real file: `fitted` (A's way) first, then `safestcalls`, on the same deals (`strikes.sh`, `ways.txt`).
+
+## Candidate B is `trim`: keep the calls
+
+**Written at 01:00 UTC on 30 December, before any hand of it on the real file was played.** The helper counted his 729 forms anew (`../../worth_price/ALONE.md`): whoever gives up a call gives up the later streets with it, so every form that takes calls away is beaten by another one. The three in the table above all do. The best trade on the lab file is **`trim`: calls as they are, no extra bluffs, another size only where all four models agree** (`bluffs=off&sizes=agree`): 79% of the win over the file, 39% of the cheat's part. So `callers`, `careful` and `safest-calls` stop, and their rows decide nothing.
+
+1. **Candidate A** as before: `lent` with the rise that `../README.md` picks.
+2. **Candidate B** is `trim` with A's rise. It goes into the exam beside A if
+   - it leads today's council by at least 10 bb/100 in the mean of `formula`, `amateur` and `learned`, and by at least 2 at `amateur` (the exam can hardly pass a form with less there), priced, on the same cards;
+   - and with the real file's strikes a perfect cheat takes on paper no more from it than from today's council, in the middle, whether five of ours sit there, two, or one alone.
+   Then the owner has a real choice: A wins most, B gives nobody more than today's bot does. If B fails one of the two, A goes alone.
+3. Strikes on the real file: `fitted` (A's way), then `trim`.
 
 **Seeds:** none new. The first job's cards 1,320,422 to 1,320,426 (sessions 70,000 to 70,399) and the second job's 1,320,361, 1,320,363, 1,320,368, 1,320,369. The folk's sealed people are played by nobody.
