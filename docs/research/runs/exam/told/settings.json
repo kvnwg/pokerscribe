@@ -24,6 +24,7 @@
  "session": 300,
  "attack session": 20,
  "pairs": {"about": "How often a move that differs is played on. ../braver has 50 at the weak tables: more than half of the hours there went into it, and it made a tenth of the spread (PLAN.md, The ruler)", "mixed": 20, "weak": 20, "elsewhere": 300},
+ "own parts": {"about": "Of the 169 starting hands that ours could have been, only one in so many is asked about, with the one it was dealt among them: every chip and move stays the same, and the mean too (PLAN.md, The ruler). Elsewhere all are", "mixed": 4, "weak": 13},
  "whole_from": {"about": "As in ../braver: from which pot on the flop every hand is looked at", "formula": 10, "amateur": 5, "learned": 10, "elsewhere": 20},
  "awake": false,
  "ways": {"strong": "own,all", "weak": "own", "mixed": "own", "attack": "own,all"},

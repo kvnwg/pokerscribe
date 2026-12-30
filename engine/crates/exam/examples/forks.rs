@@ -4,7 +4,7 @@
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
-//!       [--ways dealt,own,all] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
+//!       [--ways dealt,own,all] [--own-parts N] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]]
 //! ```
 //!
@@ -315,6 +315,7 @@ fn main() -> Result<(), String> {
         chairs,
         pairs: number("--pairs", 200.0)? as usize,
         ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),
+        own_parts: (number("--own-parts", 1.0)? as usize).max(1),
         asked,
         whole_from: number("--whole-from", 0.0)?,
         awake: match args.get("--awake").copied() {

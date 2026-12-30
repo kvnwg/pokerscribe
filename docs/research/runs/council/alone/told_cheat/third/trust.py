@@ -2,7 +2,8 @@
 
     python3 trust.py AHEAD PLAIN RISE [FREE:RATE ...]      AHEAD, PLAIN: folders STRANGER/PASS/WAY.csv of `fill --price N` at the form that plans and at the same one that doesn't
 
-A hand that the rule would leave without planning is taken at what an open hand of the same evenings brings him at PLAIN; all others as they were played. He doesn't adapt."""
+A hand that the rule would leave without planning is taken at what an open hand of the same evenings brings him at PLAIN; all others as they were played. He doesn't adapt.
+"If the door itself went by it": those hands bring him nothing."""
 import csv, glob, os, sys
 from collections import defaultdict
 from math import exp, log
@@ -48,7 +49,8 @@ def main(ahead, plain, rise, *lines):
         rules.append(("planning only over 2.94 by the capped sum", lambda r: r["cap"] >= GATE))
         for name, plans in rules:
             got = [sum(r["his"] if plans(r) or not r["open"] else usual for r in x) / 3 for x in with_.values()]
-            print(f"    {name}: open hands that plan {mean(plans(r) for x in with_.values() for r in x if r['open']):.0%}; our council's moves win him {show(got)}")
+            shut = [sum(r["his"] for r in x if plans(r)) / 3 for x in with_.values()]
+            print(f"    {name}: open hands that plan {mean(plans(r) for x in with_.values() for r in x if r['open']):.0%}; our council's moves win him {show(got)}; if the door itself went by it {show(shut)}, open {mean(plans(r) and r['open'] for x in with_.values() for r in x):.0%}")
 
 
 if __name__ == "__main__":
