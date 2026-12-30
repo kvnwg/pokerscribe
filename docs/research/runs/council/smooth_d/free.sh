@@ -1,14 +1,14 @@
 #!/bin/bash
 # Step 3 of README.md, the smooth D in chips, on the real file `five`: one of N shares of about 80 minutes on a free machine (4 cores, 15 GB of memory), $0.
 #   COMMIT=... MACHINE=1/16 BRANCH=claude/my-own bash docs/research/runs/council/smooth_d/free.sh      starts it detached and comes back at once. The same line goes on after any stop
-#   bash docs/research/runs/council/smooth_d/free.sh look                                              what it is doing
+#   bash docs/research/runs/council/smooth_d/free.sh look                                              what it is doing (with PRACTICE=1 or TRY=1 in front if it was started so)
 # Every machine needs `five`, `small` and `second`. A stranger who is missing only leaves out his own tables.
 # It builds one program, checks the files and their card groups against their sha256, plays blocks of 16 sessions (play.sh) and pushes the rows UNREAD to BRANCH every 15 minutes. After MINUTES (100) it begins no new block.
 # PRACTICE=1: the practice evening of the page, on its own cards, which may be read. The try: TRY=1 with FIVE, FIVE_CARDS, SMALL_FILE, SMALL_CARDS, SECOND_FILE, SECOND_CARDS (any files), ROOM (the program) and, if you like, REMOTE, MINUTES, EVERY.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
-J=docs/research/runs/council/smooth_d; ROWS=$J/rows
-export W="${W:-$HOME/smooth-real}"; OUT=$W/out; mkdir -p "$OUT"
+J=docs/research/runs/council/smooth_d; ROWS=$J/rows${PRACTICE:+-practice}${TRY:+-try}      # practice and tries never lie among the counted rows
+export W="${W:-$HOME/smooth-real${PRACTICE:+-practice}${TRY:+-try}}"; OUT=$W/out; mkdir -p "$OUT"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 fail() { echo "NOT STARTED: $*"; exit 1; }
 runs() { [ -s "$W/pid" ] && [ -r "/proc/$(cat "$W/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "free.sh run"; }

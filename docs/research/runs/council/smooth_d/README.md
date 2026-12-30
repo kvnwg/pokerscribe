@@ -179,4 +179,5 @@ Weak players come from the open ranges only: the exam's tuning seed 1,316,671 fr
 
 - **The program is written and its tests pass**, on `main` of 30 December with the word `draws=real` in it. It is off unless a name asks for it.
 - **Step 1 is passed by both shapes, step 2 by the small one.**
-- Then the practice evening of step 3, and its kit is ready to start at any hour.
+- **The kit for step 3 is ready** (`free.sh`, 16 shares; tried from start to pushed rows on tiny tables, and `read.py` on made-up rows that pass and fail each rule). It waits for the manager's word and for idle machines.
+- The practice evening of step 3 plays on this machine until about 16:50 UTC. It only says whether the sizes are right.
