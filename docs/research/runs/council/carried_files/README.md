@@ -1,6 +1,6 @@
 # Which files should our bot carry as "strong, but not one of us"? ($0)
 
-**Status, 30 December 2026: no school is trained and no practice row is played yet.** The plan is from 06:12 UTC, the first look at cut files from 07:25, and the kit that shares the work out over six machines from 10:18 ("Shared out over six machines" below). Seeds 1,321,101 to 1,321,140 (`carried-files` in `../../../seeds.json`). Our own programs and files, offline. Nothing here adopts anything.
+**Status, 30 December 2026, 10:43 UTC: six machines are at it since 10:40 UTC (manager's word); no row is read.** The plan is from 06:12 UTC, the first look at cut files from 07:25, and the kit that shares the work out from 10:18 ("Shared out over six machines" below). Seeds 1,321,101 to 1,321,140 (`carried-files` in `../../../seeds.json`). Our own programs and files, offline. Nothing here adopts anything.
 
 **Like you're five.** Our robot watches the others and says "that one is weak" or "that one is like me". Last night it learned a third answer, "that one is strong, but not like me", by looking into the notebooks of three other strong robots. But two of these robots are the teachers who mark our exams, and a pupil who has read the teachers' notebooks has an easy exam. Their notebooks are also far too heavy for a laptop. So now we look for other, light notebooks that teach the robot the same thing.
 
@@ -96,6 +96,8 @@ Which machine is which doesn't matter for the files: whoever has an examiner's f
 
 **If nothing passes,** nothing is carried, and the next exam's bot is told that it sits alone **without files**: `trim-rise-0.04-told`, the told form with the steeper rise. That is fixed here before any row and isn't a choice made from the rows.
 
+**The six machines** (from 10:40 UTC, in their order): `claude/search-road-1`, `claude/bold-safety-1`, `claude/fresh-eyes-1`, `claude/shared-tree-lines-2`, `claude/week-bot-1`, `claude/anchored-1`.
+
 **Afterwards** the set goes into `picked.txt`, and the same start line with `WHICH=counted` shares out the counted evenings the same way.
 
 ## How it is measured
@@ -114,7 +116,17 @@ As in step 1b there: before every hand, what the notes say of every player, at t
 
 **How the choice is made on the practice evenings:** among all sets of the schools and `big-tree` in which every file is cut at the same street, that stay within 400 MB and pass the bar there, the one that is open least often against the examiners; but a set of at most 100 MB is taken instead if it passes too and is open at most 1.25 times as often. **If nothing passes, nothing is counted, and the answer is no,** with the best figure beside it. Many sets are compared, so the practice figure of the best one flatters it. That is why only the counted evenings decide.
 
-**Then the chips:** B with the chosen files in place of its rise, told that it sits alone and untold, and told **with the files and the rise together** (added 07:14 UTC, after the strong tables of `../strong_stranger/README.md` and before any hand of this page: there the files alone, told, lost 0.53 ± 0.26 and didn't hold), beside today's bot and B with its rise, at five strong strangers (each examiner) and at two weak of five, on fresh cards, read by the rules of step 2 there.
+## What the next exam takes
+
+If a set passes the counted evenings, it lies in `chosen/` here, cut at its street, in pieces under 45 MB, with the sha256 of every file in `chosen/chosen.json` (`carry.py make`). On any machine `python3 carry.py fetch FOLDER` puts it together, checks every sha256 and prints the words for the council's name. The program that plays it needs commit a620055d8, which knows cut files and tables that are only a name. (If `big-tree` is in the set, its first pages are cut on the machine that has it, and only their sha256 lies here.)
+
+The exam doesn't wait for the chips below, because it is that test itself (manager, 10:40 UTC).
+
+## Then the chips (`chips.sh`, `chips.py`; rules written at 10:43 UTC, before any practice row was read)
+
+**The forms:** today's bot; B with `rise=0.02`, untold; B with the chosen files in place of the rise, untold and told that it sits alone; B told **with the files and the rise together**, which is the form for the exam (added 07:14 UTC, after the strong tables of `../strong_stranger/README.md` and before any hand of this page: there the files alone, told, lost 0.53 ± 0.26 and didn't hold); and B told with `rise=0.04` and no files, which goes on if the files don't pass.
+
+**The tables,** on fresh cards: five of each examiner, 120 sessions of 300 hands each; and two weak of five, beside three of `second`, 40 sessions of each kind on this machine alone, or 120 if the six machines share it (that is settled before the first hand). A form **holds** at the strong tables if its lower 97.5% bound over our plain file stays above -0.75, and with two weak of five if it is ahead of today's bot by more than two errors. At both it must not be below its twin without files by more than two errors: the untold form's twin is `rise=0.02` untold, the told forms' twin is `rise=0.04` told. Read once each, when all sessions are there. If nothing is chosen, only the forms without files are left, and they have been played elsewhere, so no chips are played here.
 
 | Seeds | Use |
 | --- | --- |
