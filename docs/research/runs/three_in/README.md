@@ -80,9 +80,10 @@ The long solve, 185 decisions among strangers (`results/long.txt`). How much les
 
 ## Part 2: the four settings
 
-Counted at the forks (`../exam/thinker/README.md`), all settings on the same hands, among five strangers (seed 1,321,151) and among five copies (seed 1,321,152): as it is, with the doubt, with the brake, with both. One more beside the four, told apart from them: both, and the others' moves are always read by the file (`read=file`), as our own bot does it.
+Counted at the forks (`../exam/thinker/README.md`), all settings on the same hands, among five strangers (seed 1,321,151) and among five copies (seed 1,321,152): as it is, with the doubt, with the brake, with both. Planned beside the four, told apart from them, and dropped before the first counted hand (below): both, and the others' moves are always read by the file (`read=file`), as our own bot does it.
 
-- **The rounds N and the size** are chosen on practice hands (seeds 1,321,171 to 180) and written here before the first counted hand.
+- **The rounds and the size, written 12:52 UTC, before the first counted hand:** 1,000 rounds on the flop and 2,000 on the turn (`many=1000/2000/0`). 2,000 on the flop too would take twice the time for perhaps half a percent of the pot. **Strangers: 8,000 hands** (tables 0 to 399, 20 hands each). **Copies: 4,000 hands** (tables 0 to 199). From 320 practice hands (seed 1,321,175): 1.7 s a hand on 4 cores, so about 6 hours in all, and an error at the strangers of about 0.3 as it is or with the doubt, 0.15 to 0.2 with the brake. Played with `programs/play.sh`, 1,000 pairs a fork.
+- **The extra one is dropped** (both, with `read=file`): it needs solves of its own and would cost half as much time again. The four that were asked for stay.
 - **Good enough for the real file:** at the strangers the setting is ahead of the file by 0.4 bb/100 with two errors taken off, and among copies it isn't behind by two errors. Then the start line for free machines is written.
 - **No:** no setting is.
 - Each row is read once, at its full length. `odd` has to be 0, and the plain chips have to lie within 3 errors of the forks.
