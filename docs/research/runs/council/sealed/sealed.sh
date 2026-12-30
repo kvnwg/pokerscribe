@@ -20,12 +20,14 @@ if [ "${1:-}" = look ]; then tail -n 4 "$W/steps.txt"; runs && echo "It runs." |
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch"
 export WORD COMMIT BLOCKS CHOSEN OTHER BRANCH
 
+same() { git diff --quiet "$COMMIT" HEAD -- engine tools/council $J/sealed.sh $J/versions.py docs/research/runs/council/alone/forms.txt; }
 join() { # our commit and the machine's own branch in one history, without force
   git merge-base --is-ancestor "$COMMIT" HEAD || git checkout -q --detach "$COMMIT" || fail "commit $COMMIT can't be checked out"
   git fetch -q "${REMOTE:-origin}" "refs/heads/$BRANCH" 2>/dev/null || return 0
   ! git merge-base --is-ancestor FETCH_HEAD HEAD || return 0
   if git merge-base --is-ancestor "$COMMIT" FETCH_HEAD; then git merge -q --no-edit FETCH_HEAD > /dev/null 2>&1 || { git merge --abort; fail "the rows on $BRANCH and the ones here don't go together"; }
-  else git merge -q -s ours --allow-unrelated-histories --no-edit FETCH_HEAD || fail "branch $BRANCH can't be joined"; fi
+  elif git merge -q --no-edit FETCH_HEAD > /dev/null 2>&1 && same; then :       # the exam's rows on the branch stay where they are
+  else git merge --abort 2> /dev/null; git checkout -q --detach "$COMMIT" && git merge -q -s ours --allow-unrelated-histories --no-edit FETCH_HEAD || fail "branch $BRANCH can't be joined"; fi
 }
 push() { # HEADLINE. Good only if the branch holds the rows
   mkdir -p $ROWS; cp "$W"/out/sealed-*.jsonl $ROWS/ 2>/dev/null
@@ -45,7 +47,7 @@ if [ "${1:-}" != run ]; then
   ! runs || { echo "It runs already."; exit 0; }
   [ -z "$(git status --porcelain -uno)" ] || fail "there are changes here that aren't committed"
   git cat-file -e "$COMMIT^{commit}" 2>/dev/null || git fetch -q origin "$COMMIT" || fail "commit $COMMIT can't be fetched"
-  join; git diff --quiet "$COMMIT" HEAD -- engine tools/council $J/sealed.sh $J/versions.py docs/research/runs/council/alone/forms.txt || fail "the programs here aren't those of $COMMIT"
+  join; same || fail "the programs here aren't those of $COMMIT"
   setsid nohup bash $J/sealed.sh run >> "$W/said.txt" 2>&1 < /dev/null & echo $! > "$W/pid"
   say "started from $COMMIT, blocks $BLOCKS"; exit 0
 fi
@@ -60,6 +62,7 @@ for d in ~/abstraction/k200 ~/braver-exam/cards/k200 ~/thinker-exam/cards/k200 ~
 [ -f $AT/k200/river.abs ] || stop "the card groups of five are missing"
 (cd engine && cargo build -q --release -p folk) || stop "the engine didn't build"
 python3 $J/versions.py "$CHOSEN" "$OTHER" "$W/versions.json" || stop "the forms' names"
+[ -n "${PRACTICE:-}" ] || for f in $ROWS/sealed-*.jsonl; do [ -s "$f" ] && [ ! -s "$W/out/$(basename "$f")" ] && cp "$f" "$W/out/"; done       # a new container finds what it had pushed
 say "it plays: $CHOSEN, $OTHER"
 for first in $BLOCKS; do
   f=$W/out/$(printf 'sealed-%04d.jsonl' "$first"); [ ! -s "$f" ] || { say "block $first is there"; continue; }
