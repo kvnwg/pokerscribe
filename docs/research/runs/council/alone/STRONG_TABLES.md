@@ -1,6 +1,6 @@
 # What the new trust rule does at tables of strong strangers
 
-**Status, 30 December 2026, 00:30 UTC: among the lab's strong strangers no form loses, but the real file says something else, so the lab doesn't settle it.** In the lab number 5 is -0.16 ± 0.12 bb/100 against the plain file and -0.21 ± 0.15 less today's. On the real file, among real strangers, it is **-1.7 ± 0.6** less today's (the manager's rows). My strangers are not taken for "surely not us" nearly as often as the real ones, so the council is hardly ever open against them. Next: a lab that behaves like the real tables, and the mixed tables. Seeds from `mixed-pots` in `../../../seeds.json`. Lab files, $0. Nothing here adopts anything.
+**Status, 30 December 2026, 01:40 UTC: the loss by rise is read, and every rise passes at the lab's strong tables.** Against the stranger that looks like the real ones, 240 sessions, over the plain file: `lent` with a flat gate -0.52 ± 0.31 bb/100, with `rise=0.02` -0.09 ± 0.29, `0.04` -0.20 ± 0.10, `0.06` -0.17 ± 0.10. The flat gate's loss less today's is -0.60 ± 0.48: **not shown by our rule, so the curve is a figure and no proof.** The real file still says -1.7 ± 0.6 for it, and that is what counts. Running: the mixed tables. Seeds from `mixed-pots` in `../../../seeds.json`. Lab files, $0. Nothing here adopts anything.
 
 **Like you're five.** Our robot now gets a big purse of pocket money when it sits alone among strangers, so that it can play many tricks on weak players. But a stranger can also be *strong*. Then the purse is big too, and the robot might play tricks all evening on somebody who doesn't fall for them. We look at how much that costs, and mend it if it costs something.
 
@@ -163,6 +163,30 @@ These are shares of hands, not chips, on the lab file. The notes on `learned` ma
 3. **A rise is enough at strong tables** if its lower 97.5% bound against the plain file stays above -0.75, the exam's line, and it isn't a loss by the rule of the first round (more than 0.3 with one error taken off).
 
 **How m2 and m3 are read, once each, with all 200 sessions:** each kind counts the same; each rise less the flat gate and less today's. A rise costs something there if it is below the flat gate by two errors in the mean of the five kinds, and it is named by kind where a kind loses more than two errors. By part of the session (hands 1 to 30, 31 to 100, 101 to 300), because the rise asks for little early.
+
+## The loss by rise: the answer (read once, 01:34 UTC, all 240 sessions of a3)
+
+Five of the third stranger, 72,000 hands a form, the same cards. bb/100, priced:
+
+| | Over the plain file | Less today's | Less the flat gate | Lower 97.5% bound (line: -0.75) | Hands open | Changed moves |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Today's | +0.08 ± 0.39 | | | -0.68 | 3.1% | 427 |
+| `lent`, flat gate | -0.52 ± 0.31 | -0.60 ± 0.48 | | **-1.13** | 1.4% | 469 |
+| `lent`, `rise=0.02` | -0.09 ± 0.29 | -0.17 ± 0.45 | +0.43 ± 0.37 | -0.66 | 0.5% | 169 |
+| `lent`, `rise=0.04` | -0.20 ± 0.10 | -0.27 ± 0.38 | +0.33 ± 0.32 | -0.40 | 0.2% | 54 |
+| `lent`, `rise=0.06` | -0.17 ± 0.10 | -0.25 ± 0.40 | +0.35 ± 0.32 | -0.37 | 0.1% | 33 |
+
+**By the three rules:**
+
+1. **Does this lab show the real loss? No.** The flat gate is 1.2 errors below today's and the rule asks for two. It points the same way as the real file (-1.7 ± 0.6 less today's) and doesn't contradict it, but it proves nothing.
+2. **The curve is therefore a figure only.** No rise is shown to be better than the flat gate either (1.0 to 1.2 errors).
+3. **Each of the three rises is enough by the rule:** the bound stays above -0.75 and none is a loss. The flat gate is the only form whose bound falls below the line.
+
+**What is solid is the count, not the chips.** A rise of 0.02 leaves 36% of the flat gate's changed moves, 0.04 12%, 0.06 7%. The small errors of 0.04 and 0.06 come from there: hardly anything is changed any more. They are also less safe than they look, because five moves make up nearly all of the loss at 0.04 (-0.18 of -0.20) and at 0.06.
+
+**What stays open can't be mended by a steeper rise.** At 0.04, 22 of the 54 moves were made against somebody of whom the notes were more than 99.99% sure, wrongly. From 0.04 to 0.06 the loss doesn't move.
+
+**Can the real machines' answer be right?** A forecast, written before that answer: if the real loss of 1.7 shrinks as the changed moves do here, 0.02 leaves about -0.6, 0.04 about -0.2 and 0.06 about -0.1 less today's. An answer near these would fit this lab. If 0.04 still loses more than 1 there, by two errors, something other than the flat gate is to blame.
 
 ## The first look: 40 sessions against five of the first stranger
 
