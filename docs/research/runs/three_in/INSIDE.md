@@ -70,4 +70,14 @@ On the lab file, among the lab's strangers, the brake with 1,000/2,000 rounds an
 
 **Who plays it (changed 20:45 UTC, before the first counted hand):** three machines, each all pieces of its own tables (`TABLES=`), because they hold the files between them: `big-tree` and `formula`; `second` and `amateur`; `small` and `learned`. Hands, seeds and rule are the same. That is about 35 core hours each, so about nine hours.
 
-**The start line,** one a machine, with its own number and its own branch (`programs/whole.sh`): it stands here with its commit once the engine's tests have passed.
+**The start line,** one a machine, from the repository's root. It comes back at once, and the same line goes on after any stop:
+
+```
+C=7d7b05c745a4704fb2a73e9eda9fc3bb7726f1db; git fetch -q origin $C && git checkout -q --detach $C && TABLES=big-tree,formula COMMIT=$C MACHINE=1/3 BRANCH=claude/next-tree-1 bash docs/research/runs/three_in/programs/whole.sh
+C=7d7b05c745a4704fb2a73e9eda9fc3bb7726f1db; git fetch -q origin $C && git checkout -q --detach $C && TABLES=second,amateur COMMIT=$C MACHINE=2/3 BRANCH=claude/bold-rented-1 bash docs/research/runs/three_in/programs/whole.sh
+C=7d7b05c745a4704fb2a73e9eda9fc3bb7726f1db; git fetch -q origin $C && git checkout -q --detach $C && TABLES=small,learned COMMIT=$C MACHINE=3/3 BRANCH=claude/one-bot-1 bash docs/research/runs/three_in/programs/whole.sh
+```
+
+`bash docs/research/runs/three_in/programs/whole.sh look` says what it is doing. Every 20 minutes it pushes its rows unread, at the end the headline "ALL ITS ROWS ARE THERE".
+
+**Checked before the start:** all 455 tests of the search crate passed (21:02 UTC), and so did one more, written after they had begun: a mend reads the moves before the flop. The council's 288 passed too. The same start line ran through once in small on the lab files (`PRACTICE=1`), and a second start played nothing again. Today's best bot plays the same digits with the old and the new program (120 hands each at `second` and `formula`, a mend in it). With the mend and the new word together, 240 hands on the lab files had no odd move.
