@@ -13836,7 +13836,7 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 **Page:** `docs/research/runs/stack_sizes/README.md`. Lab files that practised at 50 and at 200 blinds beside ours (100), seeds 1,320,741 to 780. Our files have only ever practised with 100.
 
 - **At 50 blinds each our file is behind one that practised there:** by 4.82 ± 0.42 bb/100 among strangers and 4.20 ± 0.40 at weak tables without the thinking, by **3.58 ± 0.84 and 0.96 ± 0.69 with it**. More than the bar of 1, so a mend is tried ($0).
-- **At 200 blinds** without the thinking: 5.72 ± 0.91 behind among strangers, 4.85 ± 0.95 ahead at weak tables. With the thinking it is still being counted.
+- **At 200 blinds** without the thinking: 5.72 ± 0.91 behind among strangers, 4.85 ± 0.95 ahead at weak tables. With it (read at 10:32 UTC): **5.76 ± 2.27 behind among strangers**, anything from 1 to 10 fits, and 2.79 ± 1.65 ahead at weak tables. The thinking closes nothing one can see there.
 - **A fault, mended:** with 200 blinds a raise to 60 is an all-in for our file. When it was called, the file thought that the hand was over and answered "check or call" for every hand, and `known=0.01` took that for the only moves that aren't rare. So the bot called any bet with any hand. Now a file that can't follow the hand forbids the thinking nothing, as soon as anybody sat down with other stacks than it was trained at. Regression test: `where_the_file_is_lost_the_searchers_own_moves_stay`.
 - **At exactly 100 blinds not one move changes** (3,000 hands by both builds), so our best bot and the running exam are untouched. The same fault exists there after a fourth raise to 60 that is called. `unless=lost` mends it, is off, and waits for the next version.
 ## 30 December 2026: told that nobody else at the table is one of ours, the new councils win about 10 more at tables with two weak players ($0, lab file)
@@ -13896,7 +13896,7 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 
 ## 30 December 2026: an empty chair, mended ($0)
 
-`docs/research/runs/empty_chair/README.md`. **A folding doll sits on every empty chair now,** laid out once on the outside, so the file, its mend, the thinking and the council see the six-player hand that they practised. It is on by itself, for three to five players and without antes. With five, four and three players they answer every asked hand exactly as in that six-player hand. Among weak ones over 6,000 hands a cell the file goes from -331, -264 and -160 to +21, +36 and +42 bb/100. **At six players not one move changes:** three rows played by the program from before and after it are the same to the last digit. An empty chair isn't counted as a player who may be one of ours, and nobody shares an account with it. Two players stay another game; a book of its own is planned (`docs/research/runs/two_players/`). What the doll still loses against files that practised at five and three players is being counted.
+`docs/research/runs/empty_chair/README.md`. **A folding doll sits on every empty chair now,** laid out once on the outside, so the file, its mend, the thinking and the council see the six-player hand that they practised. It is on by itself, for three to five players and without antes. With five, four and three players they answer every asked hand exactly as in that six-player hand. Among weak ones over 6,000 hands a cell the file goes from -331, -264 and -160 to +21, +36 and +42 bb/100. **At six players not one move changes:** three rows played by the program from before and after it are the same to the last digit. An empty chair isn't counted as a player who may be one of ours, and nobody shares an account with it. Two players stay another game; a book of its own is planned (`docs/research/runs/two_players/`). **What it still loses** against files that practised with fewer players (lab files, thinking off): +0.61 ± 0.16 among strangers and +0.53 ± 0.13 at the weak tables with three players, +0.45 ± 0.15 and +0.39 ± 0.15 with five. Under the line of 1 at both, so nothing more is needed at five, four or three.
 
 ## 30 December 2026: the braver exam, both councils pass ($0)
 
@@ -13961,6 +13961,10 @@ than after the best older disguise, but B's price and shared credit let him pay 
 ## 30 December 2026: a second reader of the braver councils' third check ($0)
 
 `docs/research/runs/exam/braver/second/CHECKS.md`, part 3, a program of its own on the same rows. **The same:** an evening brings the wild bluffer -2.9 bb/100 from B alone against 4.6 from today's bot, -0.8 against 24.9 from five of ours; no figure differs from the first reading by more than 0.2, and all 77 blocks lie there once. The soft spot, a longer mask before the strike at one of B alone: he would need 0.21 blinds a hand after 20 hands, 0.27 after 30 and 0.40 after 50, where 0.017 ± 0.027 was measured after about 10. The rows can't rule out 20 to 30 hands and give no sign of it.
+## 30 December 2026: the cheat with a file of his own on the lab file, finished ($0)
+
+`docs/research/runs/council/bold/real_cheat/README.md`. At the braver form `agreed` with five of ours, a file farther from ours takes +1.53 ± 0.26 blinds a hand more because of the council, his first one +1.17 ± 0.23, the perfect cheat who has our file +0.72 ± 0.18; in all the farther file takes 0.62 ± 0.09 of what the perfect cheat takes. So whoever looks at a council's safety needs both, the cheat with our file and the one without. On the real file B holds against both (`docs/research/runs/exam/braver/PICK.md`). Nothing of that plan is left to deal.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

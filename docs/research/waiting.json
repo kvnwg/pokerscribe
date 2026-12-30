@@ -243,12 +243,12 @@
   {
    "name": "the-told-exam",
    "worth": "big",
-   "what": "The exam of the braver councils told that they sit alone (`shared=off`), with tables of two and three weak players beside strong ones, which no exam of ours has had",
-   "figure": "the kit is ready (30 December, 09:54 UTC): a bot typed into the settings, work shared until nothing is missing, 18 free machines, 4.2 hours for new council words and about 6 with carried files, the guess on the river and the last 40 blinds. Who sits is chosen when the real file's mixed tables, the small parts and the climb are read",
+   "what": "The exam of our next whole bot: the careful council told that it sits alone (`shared=off`) with the third answer in its notes, and tables of two and three weak players beside strong ones, which no exam of ours has had",
+   "figure": "without the thinking it wins 10.9 ± 0.8 bb/100 over today's best bot at the real mixed tables and is level with the plain file among five strong ones (-0.17 ± 0.10). The kit is ready: 18 free machines, 4 to 6 hours. It waits for files to carry that are no examiner's (`files-to-carry`) and for what a cheat takes from the told form (claude/mixed-pots-1)",
    "where": "docs/research/runs/exam/told/",
    "state": "running",
    "waits_for": [],
-   "who": "claude/shared-tree-lines-4"
+   "who": "claude/shared-tree-lines-4 built the kit; the manager starts it"
   },
   {
    "name": "the-next-whole-bot",
@@ -985,7 +985,7 @@
    "name": "other-stack-depths",
    "worth": "big",
    "what": "Our bot when the stacks are not 100 blinds: 25 to 300, and a different one at every seat",
-   "figure": "at 50 blinds each our file is 3.58 ± 0.84 bb/100 behind one that practised there among strangers and 0.96 ± 0.69 at weak tables, with the thinking on; at 200 blinds 5.72 ± 0.91 behind and 4.85 ± 0.95 ahead without it. None of three cheap mends passes; a small file that lends the play before the flop comes closest (+1.64 ± 0.71). A training of our tree at 50 blinds would cost about $1.70, at most $4; first a free check on one machine, then the owner is asked. 200 blinds: about $9, not asked for before three free readings",
+   "figure": "at 50 blinds each our file is 3.58 ± 0.84 bb/100 behind one that practised there among strangers and 0.96 ± 0.69 at weak tables, with the thinking on; at 200 blinds 5.76 ± 2.27 behind among strangers and 2.79 ± 1.65 ahead at weak tables, with it too. None of three cheap mends passes; a small file that lends the play before the flop comes closest (+1.64 ± 0.71). A training of our tree at 50 blinds would cost about $1.70, at most $4; first a free check on one machine, then the owner is asked. 200 blinds: about $9, not asked for before three free readings",
    "where": "docs/research/runs/stack_sizes/README.md",
    "state": "running",
    "waits_for": [],
@@ -1091,11 +1091,11 @@
    "name": "empty-chair",
    "worth": "big",
    "what": "Our bot at tables with five, four or three players instead of six",
-   "figure": "with five, four, three or two players our best bot called every bet with every hand; since 30 December, 05:41 UTC a folding doll sits on each empty chair, so with five, four and three it plays the six-player hand it knows, and at six not one move changes. Joined with main's engine. With three players it is about half a blind per 100 hands behind a file that practised there (+0.61 ± 0.16 and +0.53 ± 0.13 for that file); five players are being counted, two are another item",
+   "figure": "with five, four, three or two players our best bot called every bet with every hand; since 30 December, 05:41 UTC a folding doll sits on each empty chair. What it still loses against files that practised there is about half a blind per 100 hands with three players (+0.61 ± 0.16 and +0.53 ± 0.13) and with five (+0.45 ± 0.15 and +0.39 ± 0.15): under the line of 1, nothing more is needed. Two players are another item",
    "where": "docs/research/runs/empty_chair/README.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
-   "who": "claude/big-pots-1 since 30 December, 04:06 UTC"
+   "who": "claude/big-pots-1, 30 December, 10:15 UTC"
   },
   {
    "name": "strong-stranger",
@@ -1115,7 +1115,7 @@
    "where": "docs/research/runs/council/strong_stranger/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/search-road-1 since 30 December, 06:12 UTC",
+   "who": "claude/search-road-1; shared out to six free machines from about 10:50 UTC, 30 December",
    "look_again": "2026-12-30"
   },
   {
