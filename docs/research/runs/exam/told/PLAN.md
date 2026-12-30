@@ -292,6 +292,25 @@ With `J=docs/research/runs/exam/told`, from the repository's root:
 6. Each machine builds, checks its files, plays detached, pushes its rows unread every 20 minutes, and then helps until nothing is missing. The same line goes on after a stop. `python3 $J/told.py collect BRANCH BRANCH ...` fetches the rows and says what is missing, with the command that plays it.
 7. When it says `nothing is missing`: commit `rows/`, then once `python3 $J/told.py read > $J/RESULTS.md`.
 
+## A second exam behind it
+
+Two bots that plan ahead don't fit into one night together. So the second one, `safe`, gets an exam of its own behind the first, with the same kit, on the same machines and the same cards. `EXAM=safe` in front of any command means that exam. Without the word nothing is different.
+
+| | The first exam | `EXAM=safe` |
+| --- | --- | --- |
+| Settings | `settings.json` | `settings-safe.json` |
+| Rows, and where a machine works | `rows/`, `~/told-exam` | `rows-safe/`, `~/told-exam-safe` |
+| Headlines | `TOLD EXAM, MACHINE 3 OF 18: ...` | `TOLD EXAM, safe: MACHINE 3 OF 18: ...` |
+| Start text and line | [`START.md`](START.md) | [`START_SECOND.md`](START_SECOND.md), [`second.sh`](second.sh) |
+
+**On the day:** once the first exam's bot is chosen, `EXAM=safe python3 $J/told.py second` writes `settings-safe.json` (the same cards, sizes and limits, nobody chosen, the first bot among the tries before). Then `EXAM=safe python3 $J/told.py choose safe`, the tests, one commit, and `EXAM=safe python3 $J/told.py start COMMIT BRANCH ...` with the branches in the same order. At the end `EXAM=safe python3 $J/told.py collect BRANCH ...`, and `EXAM=safe python3 $J/told.py read > $J/RESULTS_SAFE.md`.
+
+- **Everything about it is fixed and committed before anybody reads a row of the first one.** It is judged by the same rule, by itself, whatever the first one says.
+- **Never both at once on a machine.** The line may be given early. It waits until the first exam's last headline is pushed there. If the first one stopped before its end, it waits an hour for somebody to bring it back.
+- **It never touches the checkout that the first one plays from,** and it leaves the first one's rows on the branch exactly as they were pushed.
+- **No row of one is taken for the other's:** other folders, other settings in every row's head, and the lists of the machines are compared by them.
+- **What the same cards mean:** the two bots can be compared closely, and their luck is the same luck. Two passes aren't two independent proofs.
+
 ## Tried here
 
 Everything on 30 December 2026, on one machine with 4 cores that holds all the real files, on practice seeds.
