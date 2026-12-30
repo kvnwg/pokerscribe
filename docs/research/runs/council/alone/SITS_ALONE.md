@@ -1,6 +1,6 @@
 # Told that it sits alone: what the council wins when it knows that nobody else at the table is one of ours
 
-**Status, 30 December 2026, 09:14 UTC: at the real file's strong tables all three told forms hold, and `trim-third-rise-0.02-told` goes on to the real mixed tables (part 7, start lines there).** 1,360 sessions of 300 hands against three strong strangers: over the plain file it is at -0.17 ± 0.10 (lower end -0.37, the line is -0.75), and it isn't clearly below B untold (-0.18 ± 0.12). In the lab the word was worth 8 to 13 bb/100 beside weak players: with two weak of five A told +10.5 ± 2.1 and B told +9.9 ± 2.0 over today's bot, with three +13.2 ± 2.2 and +10.8 ± 2.4 (part 1); a steeper gate costs B nothing that shows there (2c), and in the first 100 hands at weak tables the word costs nothing (part 3). **What the form that goes on wins at a mixed table nobody has measured yet:** it carries the third answer in the notes, which the lab's mixed tables didn't have. Free machines, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
+**Status, 30 December 2026, 09:14 UTC: at the real file's strong tables all three told forms hold, and `trim-third-rise-0.02-told` goes on to the real mixed tables, which five free machines have been playing since about 09:25 UTC (part 7).** 1,360 sessions of 300 hands against three strong strangers: over the plain file it is at -0.17 ± 0.10 (lower end -0.37, the line is -0.75), and it isn't clearly below B untold (-0.18 ± 0.12). In the lab the word was worth 8 to 13 bb/100 beside weak players: with two weak of five A told +10.5 ± 2.1 and B told +9.9 ± 2.0 over today's bot, with three +13.2 ± 2.2 and +10.8 ± 2.4 (part 1); a steeper gate costs B nothing that shows there (2c), and in the first 100 hands at weak tables the word costs nothing (part 3). **What the form that goes on wins at a mixed table nobody has measured yet:** it carries the third answer in the notes, which the lab's mixed tables didn't have. Free machines, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
 
 **Like you're five.** Our helper saves its tricks up when it fears that some of the others at the table are its own brothers, because then a thief could rob all of them at once. At a real table there are no brothers, and we know that, because we sat the robot down. So we tell it: you are alone. Then it needn't save. We look at how much more it wins, and at what a thief gets if we told it wrong.
 
@@ -333,7 +333,19 @@ git fetch -q origin d93fb649c61c6e693b37f5769c2b129d83c6397c && git checkout -q 
 
 **How it is read,** once, when all seven are done (`read_told.py FOLDER real`): rules 1 and 3 of part 5. A form that holds is worth an exam with one of ours at the table. It adopts nothing.
 
-### The seven start lines (part 6 has named the form; each machine about 40 minutes and the last push, $0)
+### Ordered, with other shares (written down 09:23 UTC, before any row was read)
+
+**The manager ordered it at 09:23 UTC at `d93fb649`, on five machines instead of seven,** because two are busy. Forms, tables, guesses and rules are unchanged:
+
+| Machine | `MACHINE` | `STRANGERS` | `MINUTES` | Whole about |
+| --- | --- | --- | --- | --- |
+| `claude/shared-tree-lines-2`, `claude/week-bot-1`, `claude/anchored-1` | 1/3, 2/3, 3/3 | `"small second"` | 60 | 10:30 UTC |
+| `claude/shared-tree-1`, `claude/exam-four-1` | 1/2, 2/2 | `"bot"` | 40 | 10:10 UTC |
+
+- **Shares of three beside shares of two are fine:** the reader takes the rows as they lie and never counts machines, and in 30 rounds of both lists no table is played twice and no evening has two strangers (checked).
+- **Three things beside the rules, deciding nothing,** in `read_told.py` before a row was read: the form that goes on against **today's bot told**, which was the best one at the strong tables; its lead **without `gut`**, because on the cards of `claude/search-road-1` nearly all of the word's gain came from that one kind; and the error with the two tables of one evening taken together, because two and three weak ones share their people and cards there and rule 1 counts them as two. If a rule comes out otherwise by that last error, the headline says so.
+
+### The seven start lines as they were proposed (part 6 has named the form; each machine about 40 minutes and the last push, $0)
 
 `look`: `W=$HOME/told-mixed bash docs/research/runs/council/alone/told_real.sh look`. The end is the script's own last headline. **The rows of the strong tables are gathered,** so the pack of the same name on the branch may be replaced.
 

@@ -99,7 +99,7 @@ def main(folder, part):
     for a in [x for x in told if x[0] in "AB"]:
         if part in ("m2", "m3", "r2", "r3"):
             now, fair = less(a, "today"), less(a, "today, told")
-            said[a] = now, fair, {k: [[(s[a]["priced"] - s[b]["priced"]) / hundreds for s in rows[k].values()] for b in ("today", "today, told")] for k in kinds}
+            said[a] = now, fair, {k: [[(s[a]["priced"] - s[b]["priced"]) / hundreds for s in rows[k].values()] for b in ("today", "today, told")] for k in kinds}, {k: list(rows[k]) for k in kinds}
             print(f"RULE 1 {a}: less today's {show(now)}, less today's told {show(fair)}: " + ("HOLDS" if ahead(now) and not behind(fair) else "doesn't hold"))
         if part in ("a3", "a5", "r0"):
             m, e = together(of(lambda s: s[a]["priced"] - s["plain"]["priced"]))
@@ -111,6 +111,19 @@ def main(folder, part):
         if part == "m5":
             print(f"RULE 3 {a}: less untold {show(less(a, itself(a, arms)))}: " + ("A SURPRISE, STOP" if behind(less(a, itself(a, arms))) else "no loss"))
     return said
+
+
+def by_evening(two, three, i):
+    """The error of the half and half when two and three weak ones share an evening (its people and cards): by evening, not by table."""
+    total = 0
+    for k in two[2]:
+        off = defaultdict(float)
+        for table in (two, three):
+            x, evenings = table[2][k][i], table[3][k]
+            for e, v in zip(evenings, x):
+                off[e] += (v - mean(x)) / len(x) / 2
+        total += sum(v * v for v in off.values()) * len(off) / (len(off) - 1)
+    return math.sqrt(total) / len(two[2])
 
 
 def real(folder):
@@ -129,6 +142,10 @@ def real(folder):
         behind = [w for w, x in (("two", two), ("three", three)) if x[a][0][0] + 2 * x[a][0][1] < 0]
         holds = now[0] > 2 * now[1] and not behind and fair[0] + 2 * fair[1] >= 0
         print(f"RULE 5 {a}: two and three weak together, less today's {show(now)}, less today's told {show(fair)}: " + ("HOLDS" if holds else "doesn't hold") + " at the mixed tables, " + ("not played" if a not in strong else "HOLDS" if strong[a] else "doesn't hold") + " at the strong ones")
+        rest = [k for k in two[a][2] if k != "gut"]      # beside the rule, deciding nothing (the manager, 30 December, 09:22 UTC): how much of the lead is that one kind
+        one = [half(together([two[a][2][k][i] for k in rest]), together([three[a][2][k][i] for k in rest])) for i in (0, 1)]
+        print(f"BESIDE {a} with the two tables of one evening taken together: " + ", ".join(f"less {w} {show((x[0], by_evening(two[a], three[a], i)))}" for i, w, x in ((0, "today's", now), (1, "today's told", fair))))
+        print(f"BESIDE {a} without gut: less today's {show(one[0])}, less today's told {show(one[1])}")
         for k in two[a][2]:
             one = [half(stat(two[a][2][k][i]), stat(three[a][2][k][i])) for i in (0, 1)]
             print(f"       {a} at {k}: less today's {show(one[0])}, less today's told {show(one[1])}" + (", CLEARLY BEHIND" if any(x[0] + 2 * x[1] < 0 for x in one) else ""))
