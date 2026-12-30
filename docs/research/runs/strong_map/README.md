@@ -1,6 +1,6 @@
 # A map of strong tables: where does our bot still leave money among strong players?
 
-**Status, 21:12 UTC, 30 December 2026: before the flop at both strangers' tables, and pots of two after the flop at stranger A's.** Before the flop our file has no plain mistake that shows without knowing the strangers: the knower wins 9.0 ± 0.4 bb/100 more, the other stranger's idea loses 6.2 ± 0.7, our own file's idea is worth -0.1 ± 0.3. **After the flop in pots of two, at A's table and with the thinking on, the knower would win 70 ± 3 more, half of it on the river; the other stranger's idea wins nothing there (-2.8 ± 2.5), our own file's idea +5.1 ± 2.4, all of it on the river (+6.7 ± 1.8).** B's table, the pots of three or more and the ruler after the flop are being played. $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
+**Status, 23:07 UTC, 30 December 2026: the map stands for both strangers' tables; the ruler after the flop and the fresh river hands at B's table are still being played.** Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
 
 ## The question
 
@@ -36,6 +36,7 @@ The method and most of the program are the other session's (`claude/yardstick-2`
 | `before-a`, `before-b`, `before-ours` | Stranger A, stranger B, five of ours | 1,321,861 to 863 | 1,000,000 hands |
 | `two-a`, `two-b`, `two-ours` | the same: after the flop, pots of two | 1,321,864 to 866 | 12,000 hands, more if there is time |
 | `many-a`, `many-b`, `many-ours` | the same: after the flop, three or more in | 1,321,867 to 869 | 20,000 hands |
+| `many-a2`, `many-b2` | A, B: three or more in, added at 23:07 | 1,321,867, 868, from hand 20,000 on | 100,000 hands |
 | `river-a`, `river-b` | A, B: only the river in pots of two, the file plays up to it (see "The river") | 1,321,870, 871 | 120,000 hands each, and 120,000 more (`-a2`, `-b2`) if there is time |
 
 Practice that never counts: 1,321,900. Run by [`play.sh`](play.sh), read by [`read.py`](read.py); A and B count the same each. Errors: after the flop by hand; before it from the play-outs and from the chance of the rare spots.
@@ -76,25 +77,45 @@ By seat the knower finds 1.1 to 1.8 everywhere, most in the big blind; there is 
 - **The one thing that both strangers' ideas share is a bigger re-raise** (instead of a smaller one: `own` +2.4, `adviser 1` +1.9; at A's table alone 3.6 and 3.0), and that is a hole in how they read sizes. At A's table 4.7 of the knower's gain come from re-raises of 5.5 to 8 times the raise, and A's tree only has 3 times and all in; at B's it is mostly plain re-raises of 3 times (+2.4), and there nobody else agrees (+0.1 and -0.3). Our own file's idea has only +0.2 of the bigger re-raise.
 - So far: before the flop our file has no plain mistake that shows without knowing the strangers.
 
-## After the flop, pots of two, first figures (21:12 UTC, stranger A's table only, 12,000 hands)
+## After the flop, pots of two (23:07 UTC, 12,000 hands at each stranger's table, the thinking on)
 
-bb/100 more than our bot's own moves, one decision at a time. 46 decisions in 100 hands. B's table comes next, so this is half of the figure.
+bb/100 more than our bot's own moves, one decision at a time. A and B the same weight.
 
-| With the thinking on | Decisions in 100 hands | `own`: knows A | `adviser 1`: stranger B's idea | `adviser 2`: our own file's idea |
+| With the thinking on | Decisions in 100 hands | `own`: knows the strangers | `adviser 1`: the other stranger's idea | `adviser 2`: our own file's idea | `adviser 2` at A's, at B's |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **All** | 45 | **+68.5 ± 2.3** | **-13.5 ± 2.2** | **-7.2 ± 2.1** | +5.1 ± 2.4, **-19.4 ± 3.5** |
+| Flop | 21 | +13.7 ± 0.6 | -2.2 ± 0.7 | -3.7 ± 0.7 | -0.9 ± 0.9, -6.5 ± 1.0 |
+| Turn | 14 | +21.7 ± 1.0 | -6.2 ± 1.1 | -4.5 ± 1.1 | -0.7 ± 1.2, -8.3 ± 1.9 |
+| River | 10 | +33.0 ± 1.6 | -5.2 ± 1.6 | +1.0 ± 1.6 | +6.7 ± 1.8, -4.6 ± 2.5 |
+| Nothing before us | 31 | +38.3 ± 1.3 | -9.0 ± 1.4 | -6.4 ± 1.3 | +0.1 ± 1.5, -12.8 ± 2.1 |
+| Facing a bet | 13 | +26.5 ± 1.5 | -4.6 ± 1.5 | -1.4 ± 1.5 | +4.1 ± 1.6, -6.9 ± 2.5 |
+| Facing a raise | 1.4 | +3.5 ± 0.5 | -0.1 ± 0.5 | +0.4 ± 0.5 | +1.0 ± 0.7, -0.2 ± 0.6 |
+
+| Where the adviser picks | `own` | `adviser 1` | `adviser 2` | `adviser 2` at A's, at B's |
 | --- | ---: | ---: | ---: | ---: |
-| **All** | 46 | **+70.0 ± 3.0** | **-2.8 ± 2.5** | **+5.1 ± 2.4** |
-| Flop | 21 | +14.4 ± 0.9 | +1.5 ± 0.8 | -0.9 ± 0.9 |
-| Turn | 15 | +21.6 ± 1.3 | -2.9 ± 1.1 | -0.7 ± 1.2 |
-| River | 10 | +34.1 ± 2.1 | -1.4 ± 2.0 | **+6.7 ± 1.8** |
-| Nothing before us | 32 | +39.8 ± 1.9 | -4.6 ± 1.5 | +0.1 ± 1.5 |
-| Facing a bet | 13 | +26.1 ± 1.8 | +1.4 ± 1.8 | +4.1 ± 1.6 |
-| Facing a raise | 1.3 | +4.1 ± 0.8 | +0.4 ± 0.7 | +1.0 ± 0.7 |
-| *The file alone, all* | 46 | +75.5 ± 3.2 | +2.3 ± 2.5 | +10.0 ± 2.5 |
-| *The file alone, river* | 10 | +35.8 ± 2.2 | +0.4 ± 2.0 | +8.4 ± 1.8 |
+| all in | +24.7 ± 1.3 | -12.7 ± 1.5 | -10.3 ± 1.5 | -1.0 ± 1.6, **-19.6 ± 2.4** |
+| any other move | +43.7 ± 1.7 | -0.8 ± 1.6 | +3.1 ± 1.5 | +6.1 ± 1.7, +0.2 ± 2.5 |
 
-- **The 70 is a figure of lab files.** The knower has A's whole file, 35 minutes old, and sees at every board which hands it plays wrongly. One idea doesn't carry over to the next stranger: B's idea of the best move loses at A's table where nothing stands before us.
-- **The thinking is worth +5.3 ± 1.0 at A's table** (the same draws, its moves against the file's: flop +0.9 ± 0.3, turn +2.6 ± 0.6, river +1.8 ± 0.8; [`think.py`](think.py)). That is near what it won in its exam among strong files.
-- What it leaves of our own file's idea is on the river: +4.0 ± 1.4 of it facing a bet, +2.7 ± 1.1 with nothing to call. **This is so far the only place on the map where something is left that our bot could work out without knowing anybody.** A hint, from one table.
+- **A correction of 21:12.** With A's table alone our own file's idea looked worth +5 (+6.7 on the river). At B's table it loses 19. So "something is left that our bot could work out without knowing anybody" was a hint from one table, and it doesn't hold in this plain form.
+- **What loses is the all-in.** Our file folds to an all-in more often than stranger B does, so an adviser that believes everybody plays like us goes all in too often: all of the loss at B's table is that one move. The other moves are +3.1 ± 1.5, and most of it is A's table.
+- **The knower's 68 is a figure of lab files.** He has the stranger's whole file and sees at every board which hands it plays wrongly. Neither idea of him carries over to the next stranger.
+- **The thinking is worth +5.3 ± 1.0 at A's table and +6.0 ± 1.3 at B's** (the same draws, its moves against the file's: flop +0.8 ± 0.2, turn +2.9 ± 0.5, river +2.0 ± 0.6; [`think.py`](think.py)). At both tables, on every street: this carries over, the advisers don't.
+- By seat the knower finds most in the blinds (big blind +19.6, small blind +13.6, the others 7 to 10), by the pot most in the big ones (40 big blinds and more: +24.0 from 4 decisions in 100 hands). Neither adviser finds anything in any seat or pot size: all their figures lie between -5.0 and +1.8.
+
+## After the flop with three or more in (23:07 UTC, 20,000 hands at each table, the file alone)
+
+| | Decisions in 100 hands | `own` | `adviser 1` | `adviser 2` | `at most` |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **All** | 8.0 | **+6.6 ± 0.5** | -2.0 ± 0.7 | **0.0 ± 0.6** | +6.8 |
+| at A's table, at B's | 10.9, 5.1 | +7.7 ± 0.8, +5.5 ± 0.7 | -0.5 ± 0.8, -3.6 ± 1.1 | +2.0 ± 0.7, -2.0 ± 0.9 | +8.0, +5.6 |
+| Flop | 5.4 | +2.7 ± 0.2 | -0.8 ± 0.3 | -0.6 ± 0.3 | +2.8 |
+| Turn | 1.9 | +2.1 ± 0.3 | -0.6 ± 0.3 | +0.6 ± 0.3 | +2.1 |
+| River | 0.7 | +1.9 ± 0.4 | -0.7 ± 0.5 | 0.0 ± 0.4 | +1.9 |
+| *`adviser 2`, all in; any other move* | | | | -1.2 ± 0.5; +1.3 ± 0.3 | |
+
+- **The knower's +6.6 is a tenth of what he finds in pots of two (68.5),** because these pots are rare among strong players. The other session's figure on another lab file, at most +7.0 ± 0.5 on the flop and the turn, stands beside +4.9 here.
+- One decision here is worth 0.8 big blinds to the knower, one in a pot of two 1.5. So three-handed pots aren't played worse either.
+- The same picture: our own file's idea wins with its other moves (+1.3 ± 0.3) and gives it back with its all-ins.
 
 ## The river: which other way of thinking catches what is left? (written 21:29 UTC, before any of it was counted)
 
@@ -116,7 +137,7 @@ The manager's question. At the same river decisions in pots of two, on the same 
 | e3 | fold or call by our file's idea of who bets like that; raises stay as today's | |
 | s4, s16 | the soft form of e2, "A. Step" of `../anchored/`: `blind=0.2&step=4`, `&step=16` | at the outside bot +2.39 ± 0.35 and +1.29 ± 0.19 over the file, where the search of that day won +0.83 and `leaning=river` +1.94; **loses 4.94 and 0.99 at amateurs** |
 | s4a | `blind=0.05&step=4` | |
-| *added at 23:06, after the map of B's table, before any fresh river hand of B's table was read:* | | |
+| *added at 23:05, after the map of B's table, before any fresh river hand of B's table was read:* | | |
 | e4 | e2, but all in only where today's thinker goes all in as well | at B's table our file's idea loses, and by its all-ins |
 | e5 | the move that two files' ideas (ours and the other stranger's) both put ahead of today's, by the smaller of the two leads | |
 

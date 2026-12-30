@@ -10,8 +10,8 @@ NOW=$(r 'blind=0.2&known=0.01'); ALSO="$(r 'blind=0.05&known=0.01');$(r 'blind=0
 for row in "$@"; do f=$O/$row; [ ! -s "$f.jsonl" ] || continue
   case $row in *-a|*-a2) t=(--others "$A" --helpers "$B;$OURS");; *-b|*-b2) t=(--others "$B" --helpers "$A;$OURS");; *-ours) t=(--others "$OURS" --helpers "");; esac
   case $row in
-    before-a) s=1321861;; before-b) s=1321862;; before-ours) s=1321863;; two-a|again-a) s=1321864;; two-b|again-b) s=1321865;; two-ours) s=1321866;; many-a) s=1321867;; many-b) s=1321868;; many-ours) s=1321869;; river-a|river-a2) s=1321870;; river-b|river-b2) s=1321871;; *) echo "which row?"; exit 1;; esac
-  case $row in before-*) p=(--part before --hands 1000000 --often 200 --draws 16000);; two-*) p=(--part two --hands ${TWO:-12000} --draws 4000 --bot "$BOT");; many-*) p=(--part many --hands ${MANY:-20000} --draws 4000);;
+    before-a) s=1321861;; before-b) s=1321862;; before-ours) s=1321863;; two-a|again-a) s=1321864;; two-b|again-b) s=1321865;; two-ours) s=1321866;; many-a|many-a2) s=1321867;; many-b|many-b2) s=1321868;; many-ours) s=1321869;; river-a|river-a2) s=1321870;; river-b|river-b2) s=1321871;; *) echo "which row?"; exit 1;; esac
+  case $row in before-*) p=(--part before --hands 1000000 --often 200 --draws 16000);; two-*) p=(--part two --hands ${TWO:-12000} --draws 4000 --bot "$BOT");; many-*2) p=(--part many --hands 100000 --first 20000 --draws 4000);; many-*) p=(--part many --hands ${MANY:-20000} --draws 4000);;
     again-*) p=(--part two --from 3 --draws 4000 --bot "$NOW" --also "$ALSO" --again "$O/two-${row#again-}.jsonl");;
     river-*) p=(--part two --from 3 --hands 120000 --first $([[ $row != *2 ]] && echo 0 || echo 120000) --draws 4000 --bot "$NOW" --also "$ALSO");; esac
   "$M" --file "$OURS" "${t[@]}" --seed $s "${p[@]}" --threads ${THREADS:-4} > "$f.new" 2> "$f.err" < /dev/null && mv "$f.new" "$f.jsonl" && echo "$(date -u +%T) $row $(cat "$f.err")"
