@@ -1,10 +1,12 @@
 # The braver exam, a second reading
 
-**Status, 30 December 2026, 06:16 UTC: the reader is ready, no counted row has been opened.** It waits for the manager's word. Before that, one rule of the plan needs a sentence (below).
+**Status, 30 December 2026, 06:16 UTC: the reader is ready, no counted row has been opened.** It waits for the manager's word. The one rule that could be read in two ways is decided (below).
 
 **Like you're five.** Two people add up the same bill, each with their own pencil. If both get the same sum, it is probably right. My pencil is sharpened. The bill stays shut until the manager says so.
 
 ## A rule with two readings: against whom do fcpa6's 5 count?
+
+**Decided by the manager at 06:18 UTC, before any counted row was read: reading (a).** fcpa6 may win at most 5 more, error included, from the new bot than from today's best itself and than from that bot without its thinking; wide-T at most 20 more than from R+. For the attackers' error the exam's reader stays at 2.06 and mine at 1.96, and if a verdict hangs on that, both pages say so.
 
 `PLAN.md`: "fcpa6 at most 5 more, wide-T at most 20 more than from the fixed file R+." For fcpa6 it names nobody, or R+.
 
@@ -31,7 +33,7 @@ I read these so, and so does the exam's reader:
 | A changed move counted for the hand held, or averaged over all hands? | Over all hands, at the weak tables for the hand held | `ways` in `settings.json`, fixed before |
 | "One look, when every row is there": also `tiny` and fcpa6's long sessions, which decide nothing? | **I wait for them, the exam's reader doesn't** | Nothing. If they are there, it makes no difference |
 
-**Of these, only the number of errors could turn a verdict, at `amateur`.** With an error of 1.3 there a bot must lead by 0.6 with 1.96 errors and by 1.3 with 2.5. My page prints the verdict under all 36 mixtures of these readings, so everybody sees if one hangs on them.
+**Of these, only the number of errors could turn a verdict, at `amateur`.** With an error of 1.3 there a bot must lead by 0.6 with 1.96 errors and by 1.3 with 2.5. My page prints the verdict under all 48 mixtures of these readings (2.06 errors among them), so everybody sees if one hangs on them.
 
 ## The reader
 

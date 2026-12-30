@@ -220,11 +220,11 @@ def read(folder, cfg):
         other = {}
         for way in ("all", "own", "calm"):
             g = figures(cfg, R, i, way)
-            for e in (1.96, 2.0, 2.5):
+            for e in (1.96, 2.0, 2.06, 2.5):
                 for each in (False, True):
                     for whom in (BEST, "without its thinking"): other.setdefault(said(*verdict(cfg, g, e, each, (whom,))), []).append(f"{way}, {e} errors, {'each strong file too' if each else 'groups'}, fcpa6 against {whom}")
-        print("\nThe plan read in other ways (36: which hands are averaged, 1.96, 2 or 2.5 errors in a limit, groups or each strong file, fcpa6 against whom):")
-        for v, who in other.items(): print(f"- {len(who)} of 36: {v}" + ("" if len(who) > 6 else " (" + "; ".join(who) + ")"))
+        print("\nThe plan read in other ways (48: which hands are averaged, 1.96, 2, 2.06 or 2.5 errors in a limit, groups or each strong file, fcpa6 against whom):")
+        for v, who in other.items(): print(f"- {len(who)} of 48: {v}" + ("" if len(who) > 6 else " (" + "; ".join(who) + ")"))
     if len(ab) == 2:
         print("\n## A less B (decides nothing)\n")
         for name, kinds in (("weak", cfg["weak"]), ("strong", cfg["strong"])): print(f"- {name}: " + show(mean(R.way(f"{k}-{t}", 0, "own", 1) for k in kinds for t in "12")))
