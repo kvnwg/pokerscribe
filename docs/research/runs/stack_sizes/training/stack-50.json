@@ -1,0 +1,124 @@
+{
+ "format": "other-stack/1",
+ "kind": "stack-50",
+ "phase": "launch",
+ "build": null,
+ "sources": null,
+ "about": "`five`'s tree trained with 50 big blinds: docs/research/runs/stack_sizes/training/PLAN.md. Written by tools/full_size/stack_tree.py; never changed once launched.",
+ "files": {
+  "R4": {
+   "file": "strategy-4096000000.bps",
+   "bytes": 5881958700,
+   "sha256": "6941478ef58a3e9b5c624afaf9f0d3ad5a217e98c2eca12b8a8d5e1542aaecf8"
+  },
+  "plain": {
+   "file": "one-tree-817750000.bps",
+   "bytes": 10993913278,
+   "sha256": "836d65675576004277efe0c12a0a2ad554f00750efb26f654220a176e46afe7f"
+  }
+ },
+ "agents": {
+  "R4": "strategy-4096000000.bps",
+  "plain": "one-tree-817750000.bps"
+ },
+ "read": "never-all-in+near-all-in",
+ "tables": {
+  "dir": "/opt/pscloud/bundle/files/k200",
+  "files": {
+   "flop.abs": {
+    "bytes": 1449675,
+    "sha256": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc"
+   },
+   "turn.abs": {
+    "bytes": 14289343,
+    "sha256": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e"
+   },
+   "river.abs": {
+    "bytes": 123332276,
+    "sha256": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
+   }
+  }
+ },
+ "stages": [],
+ "slots": 64,
+ "training": {
+  "cores": 64,
+  "calibration": {
+   "after_seconds": 360
+  },
+  "slowest": 90000,
+  "round": 250000,
+  "max_iterations": 3312000000,
+  "trainer": {
+   "spec": {
+    "players": 6,
+    "stack_bb": 50,
+    "menu": "spec:pre_hu=2.5x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a pre_mw=2.5x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a open_sb=3x+1.5l,a flop_hu=0.33,0.5,0.75,1,1.5,a/0.75,a/a turn_hu=0.5,1,1.5,a/0.75,a/a river_hu=0.5,1,1.5,a/0.75,a/a flop_mw=0.5,a/1,a/- turn_mw=0.66,a/1,a/- river_mw=0.66,a/1,a/- limp=merged",
+    "abstraction": "/opt/pscloud/bundle/files/k200",
+    "training": {
+     "seed": 1320781,
+     "threads": 62,
+     "compact_scale": 100.0,
+     "regret_floor": -3100000.0,
+     "linear": [
+      3250000,
+      130000000
+     ],
+     "dense": {},
+     "every_hand": true,
+     "hands_per_deal": 128
+    },
+    "share": "spr13"
+   },
+   "every_minutes": 15.0,
+   "report_minutes": 2.0,
+   "huge_pages": true,
+   "streamed_export": true,
+   "sharing": {
+    "patient": true,
+    "merge_every": 64
+   },
+   "written_first": true
+  },
+  "at": [
+   102250000,
+   204500000,
+   408750000
+  ],
+  "slowest_start": 100000,
+  "least_seconds": 600,
+  "end_by": 105,
+  "change": "menu",
+  "places": 1784165459
+ },
+ "memory": {
+  "reserve_gb": 40,
+  "sample_seconds": 10,
+  "shard_gb": {
+   "arena": 4.7,
+   "lbr6": 4.7
+  }
+ },
+ "shard_env": {
+  "RAYON_NUM_THREADS": "1",
+  "MALLOC_ARENA_MAX": "2"
+ },
+ "match_threads": 4,
+ "play": "R4",
+ "stacks": 50,
+ "matches": {},
+ "chair": {
+  "sessions": 100000,
+  "least": 0,
+  "seed": 1320782
+ },
+ "weak": {
+  "tables": [
+   "formula",
+   "amateur",
+   "learned"
+  ],
+  "sessions": 100000,
+  "seed": 1316696
+ }
+}

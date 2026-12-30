@@ -4,7 +4,7 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left. And we built it a shelf: one book for each size of stack, and one notebook about the other players for all of them.
 
-**Status (30 December, 10:40 UTC): the hole is real, and the thinking doesn't close it among strangers.** With the thinking on, a file that practised there wins this much more than ours in the same chair (bb/100):
+**Status (30 December, 10:33 UTC): the hole is real, and the thinking doesn't close it among strangers.** With the thinking on, a file that practised there wins this much more than ours in the same chair (bb/100):
 
 | Everybody has | Among strangers | At the weak tables |
 | --- | ---: | ---: |
@@ -173,7 +173,7 @@ By the names of the exam, council and thinking on (`programs/shelf.sh`, `engine/
 - **What was learned at one table counts at the other.** After 40 hands with 100 blinds each and one with 50, what it knows about every player is what it knew before plus what that hand alone would have taught it, model by model, and the other way round as well.
 - **By their names,** on two small files that the test trains itself, one with a mend: each table is played as by its plain file, the mend speaks only where it belongs, and wrong lists are refused with the reason (nightly, because it needs card groups).
 
-**Ready for main (30 December, 09:55 UTC).** The branch stands on main as it is after pull request 464. On the joined code:
+**Ready for main (30 December, 09:55 UTC).** The branch stood on main as it was after pull request 464. **Joined with 465 at 10:36 UTC,** which touches the council's code but nothing of the shelf's: no conflict, everything compiles, and the shelf's and the doll's tests pass again (10 of 10); the proof wasn't played again for it. On the code joined with 464:
 
 - The tests of every Rust crate pass, none fails, and all programs and examples compile. The shelf's and the doll's own tests also ran with the ones that are otherwise nightly (10 of 10).
 - The Python module was built anew, and with it the tests of the agents' list, of the module and of the exam (`tools/exam/tests`) pass.
