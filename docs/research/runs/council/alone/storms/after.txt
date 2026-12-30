@@ -1,0 +1,28 @@
+a. five of ours, real file: late notes (100 hands) less early ones (5 to 40), same deals
+  B gives6 trap-all +0.056 ± 0.089 early +0.570 ± 0.143
+  B gives6 trap6 -0.096 ± 0.051 early +0.508 ± 0.067
+  B small1 trap-all -0.044 ± 0.088 early +0.500 ± 0.137
+  B small1 trap6 -0.147 ± 0.050 early +0.501 ± 0.064
+  A gives6 trap-all +0.186 ± 0.088 early +1.146 ± 0.127
+  A gives6 trap6 +0.053 ± 0.052 early +0.756 ± 0.079
+  A small1 trap-all -0.152 ± 0.083 early +0.995 ± 0.129
+  A small1 trap6 -0.179 ± 0.063 early +0.697 ± 0.067
+d. alone, by the hand at which it opened (storms): gain of trap-all
+  today's {'11+': '+0.110 ± 0.028 (27)', '5-6': '+0.083 ± 0.027 (27)', '7-10': '+0.111 ± 0.030 (42)'}
+  A {'11+': '+0.227 ± 0.050 (27)', '5-6': '+0.318 ± 0.050 (27)', '7-10': '+0.254 ± 0.040 (42)'}
+  B {'11+': '-0.019 ± 0.049 (27)', '5-6': '+0.031 ± 0.038 (27)', '7-10': '+0.030 ± 0.042 (42)'}
+b. the mask for all of the 100 hands that the strikes at five and two were measured after
+  today's 5 [0.9, 13.5] cost of the mask a hand 0.8
+  today's 2 [-11.0, 1.0] cost of the mask a hand 0.8
+  A 5 [-22.7, -15.0] cost of the mask a hand 0.8
+  A 2 [-4.0, 6.3] cost of the mask a hand 0.8
+  B 5 [-23.9, -16.4] cost of the mask a hand 0.8
+  B 2 [-15.2, -6.4] cost of the mask a hand 0.8
+c. B alone: his evening if a longer mask gave him a strike of g a hand (measured at the opening: 0.017)
+  g 0.017 {10: -3.1, 15: -5.5, 20: -7.8, 30: -12.6, 40: -17.3, 60: -26.9}
+  g 0.05 {10: 0.0, 15: -2.4, 20: -4.8, 30: -9.7, 40: -14.5, 60: -24.2}
+  g 0.1 {10: 4.8, 15: 2.3, 20: -0.2, 30: -5.2, 40: -10.2, 60: -20.3}
+  g 0.15 {10: 9.5, 15: 6.9, 20: 4.4, 30: -0.8, 40: -6.0, 60: -16.3}
+  g 0.2 {10: 14.2, 15: 11.6, 20: 8.9, 30: 3.6, 40: -1.7, 60: -12.4}
+  g 0.25 {10: 19.0, 15: 16.3, 20: 13.5, 30: 8.1, 40: 2.6, 60: -8.4}
+  today's, g .103 / .115 / .13 [{10: 4.3, 20: -0.6, 30: -5.5}, {10: 5.3, 20: 0.4, 30: -4.5}, {10: 6.6, 20: 1.7, 30: -3.3}]

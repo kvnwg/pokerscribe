@@ -13911,6 +13911,14 @@ By the rule written before any row was opened (`runs/exam/braver/PICK.md`, line 
 - A isn't ahead of B here (B less A +3.8 ± 2.1).
 - The seed 1,317,861 is open from now on; 1,317,862 to 1,317,880 stay closed.
 
+## 30 December 2026: the wild bluffer on the real file: B holds, A doesn't ($0, 12 packs from free machines)
+
+Somebody who raises and bets wildly to look weak and then strikes (`storms:100`), at today's council, A (`lent-rise-0.02`) and B (`trim-rise-0.02`) on `five`. Plan, rules and rows: `runs/council/alone/storms/README.md`
+(kit ddc5affa, seeds 1,320,361, 363, 368, 369 as in `runs/council/alone/safer`). Read once at 09:25 UTC. An evening of 300 hands on paper, the bluffing paid for, bb/100, in brackets the upper figure:
+one of ours alone today's +4.8 (+7.2), **B -2.9 (+0.6)**, A +20.5 (+24.1); two +15.5 (+22.2), +7.3 (+9.4), +18.3 (+22.1); five +24.9 (+31.3), -0.8 (+0.1), +0.2 (+1.2). **B less today's -7.6 (-6.6) alone and -25.7
+(-31.1) with five, 5 allowed: B holds line 3 of `runs/exam/braver/PICK.md`; A fails it alone (+15.8, +16.9).** The disguise is real there too: an open hand of B gives him +1.34 ± 0.09 blinds with five of ours, +0.93 ± 0.08 more
+than after the best older disguise, but B's price and shared credit let him pay for a few such hands only. Not struck: one of B's kind alone after more than about 10 hands of bluffing.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
