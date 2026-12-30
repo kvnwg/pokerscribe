@@ -202,6 +202,7 @@ def chosen():
 
 
 CHOICE, ALL = threading.Lock(), []
+LOOKS = ("search-file", "search-small1", "weak-small1")        # the pieces that must be whole before a strike is chosen
 
 
 # --- the queue ----------------------------------------------------------------------------------------------------
@@ -212,7 +213,7 @@ def play():
     workers = max(1, cores // each)
     there = {x["name"] for x in ALL if os.path.exists(archive(x["name"]))}
     left, turn, lost, busy = [x for x in ALL if x["name"] not in there], threading.Condition(), {}, set()
-    looks = {x["name"] for x in ALL if x["name"].startswith(("search-file", "search-small1"))} | {"weak-small1"}
+    looks = {x["name"] for x in ALL if x["name"].startswith(LOOKS)}
     say(f"{len(ALL)} pieces, {len(there)} of them there already, {workers} workers with {each} threads each")
     asks = lambda x: set().union(*(looks if n == "search" else {n} for n in x["needs"]))
 

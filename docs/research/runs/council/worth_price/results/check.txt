@@ -1,0 +1,5 @@
+Blinds a hand. The parts, their sum, and the same deals played (councils less plain files).
+trap6     small1 16 slots  moves +0.81 ± 0.12  told +0.21 ± 0.05  own -0.15 ± 0.06  sum +0.87 ± 0.16  played +0.72 ± 0.13  sum less played +0.15 ± 0.16  at plain files +0.48 ± 0.11  open 1.00  its moves again +0.81 ± 0.12
+trap6     gives6 16 slots  moves +0.75 ± 0.12  told +0.21 ± 0.04  own -0.14 ± 0.05  sum +0.82 ± 0.12  played +0.82 ± 0.13  sum less played -0.00 ± 0.17  at plain files +0.48 ± 0.11  open 1.00  its moves again +0.75 ± 0.12
+trap-half gives6 16 slots  moves +0.74 ± 0.12  told +0.24 ± 0.04  own -0.16 ± 0.05  sum +0.81 ± 0.12  played +0.74 ± 0.13  sum less played +0.07 ± 0.15  at plain files +0.60 ± 0.12  open 1.00  its moves again +0.74 ± 0.12
+fcpa6     small1 16 slots  moves +0.48 ± 0.11  told +0.09 ± 0.04  own -0.11 ± 0.05  sum +0.47 ± 0.11  played +0.45 ± 0.12  sum less played +0.03 ± 0.13  at plain files +0.42 ± 0.12  open 1.00  its moves again +0.48 ± 0.11

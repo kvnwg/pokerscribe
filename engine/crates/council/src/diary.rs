@@ -95,7 +95,7 @@ pub fn reckon(s: &State, others: &Others<'_>, order: &[usize], hand: [Card; 2], 
                 for (slot, &next) in moves.iter().enumerate().filter(|x| *x.1 != Action::Fold) {
                     ways.extend(results.places(slot).map(|(plan, place)| Way { hand: 0, plan, to: (place + with[0].1) as u32, next }));
                 }
-                Round { us, deal, ours: &mut ours, file: None, own, results: &mut results.chips, probs: &mut probs }.play(&mut ways);
+                Round { us, deal, ours: &mut ours, file: None, own, guests: None, results: &mut results.chips, probs: &mut probs }.play(&mut ways);
             });
         }
         if !open[0] {
