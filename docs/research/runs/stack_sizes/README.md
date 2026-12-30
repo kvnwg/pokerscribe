@@ -4,14 +4,14 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left. And we built it a shelf: one book for each size of stack, and one notebook about the other players for all of them.
 
-**Status (30 December, 16:36 UTC): the hole is real, and the thinking doesn't close it among strangers.** With the thinking on, a file that practised there wins this much more than ours in the same chair (bb/100):
+**Status (30 December, 22:32 UTC): the hole is real, and the thinking doesn't close it among strangers.** With the thinking on, a file that practised there wins this much more than ours in the same chair (bb/100):
 
 | Everybody has | Among strangers | At the weak tables |
 | --- | ---: | ---: |
 | 50 blinds | **3.6 ± 0.8** | 1.0 ± 0.7 |
 | 200 blinds | **5.8 ± 2.3** | -2.8 ± 1.7 (ours is ahead) |
 
-**So a mend is needed, and none of the cheap ones passes, at 50 or at 200.** The best, the play before the flop lent by a small file that practised at 50 (`loan`), takes 1.6 ± 0.7 off the 3.6, which is 2.3 of its errors where 2.5 were asked. A word less in the thinking (`free`) takes nothing off at 50 and makes it worse at 200 (by 6.7 ± 1.8). What closes the hole is a whole book for the depth, the one for 50 blinds first. **The 3.6 is probably too high:** the lab's 50-file was also practised about three times as well ("What may hide something"); a fair pair is being counted on `claude/next-tree-1`. Half way between two books, at 75 and at 150 blinds, the hole is small among strangers without the thinking (0.7 ± 0.5 and 1.8 ± 0.7). **At a table where every seat has another stack, as at a real one, a shelf with three books wins 1.3 ± 0.3 more than our file alone among strangers and 0.8 ± 0.3 more at the weak tables,** without the thinking. **A book for fewer chips is no help at a weak table with 100 blinds:** the plain ones win 2.8 ± 0.6 more there, but with today's council nothing is left of it (-1.4 ± 1.7). Being counted: how much our bot should bring to the table, then whether the 200-file is the weaker one because it practised too little (`long`).
+**So a mend is needed, and none of the cheap ones passes, at 50 or at 200.** The best, the play before the flop lent by a small file that practised at 50 (`loan`), takes 1.6 ± 0.7 off the 3.6, which is 2.3 of its errors where 2.5 were asked. A word less in the thinking (`free`) takes nothing off at 50 and makes it worse at 200 (by 6.7 ± 1.8). What closes the hole is a whole book for the depth, the one for 50 blinds first. **The 3.6 is probably too high:** the lab's 50-file was also practised about three times as well ("What may hide something"); a fair pair is being counted on `claude/next-tree-1`. Half way between two books, at 75 and at 150 blinds, the hole is small among strangers without the thinking (0.7 ± 0.5 and 1.8 ± 0.7). **At a table where every seat has another stack, as at a real one, a shelf with three books wins 1.3 ± 0.3 more than our file alone among strangers and 0.8 ± 0.3 more at the weak tables,** without the thinking. **A book for fewer chips is no help at a weak table with 100 blinds:** the plain ones win 2.8 ± 0.6 more there, but with today's council nothing is left of it (-1.4 ± 1.7). **How much to bring, the first half:** with 200 blinds instead of 100 in front of it our best bot wins 16.1 ± 2.3 more against five weak players, but only 2.3 ± 1.1 more where two of the five are weak; 50 costs it 16.6 and 6.0. A cheat's strike is worth 0.17 ± 0.04 blinds a hand at 200 and 0.09 ± 0.03 at 100, both under the price of 0.19, at 200 with no room to spare. Being counted: the tables where everybody has the same; then whether the 200-file is the weaker one because it practised too little (`long`).
 
 **The whole bot can now take several files, one for each depth and number of players, with one set of notes over all of them; in 1,000 hands of the proof no move, no chance and no note differed from the plain files' ("One set of notes, many books").**
 
@@ -183,6 +183,38 @@ Both are above the 2 that were asked, by more than 2.5 errors. So the council is
 - **One figure in the file is not to be used:** the same person compared with themselves loses 60 ± 11 more when deep. That flatters. Whoever gets deep has just won, and only people who got there are in that comparison. The table above adds up all hands, where this can't happen.
 - **What stays open:** pots over 80 blinds before the bet aren't in the first figure, and it is 2009.
 - On the way, before any figure was seen, two faults of my reader were found by comparing pots with what was paid out: a bet that nobody called was counted as won at one site, and it was taken back from the wrong player. Both are mended; now rake is 1.5% of the pots and 0.1% of the hands are odd.
+
+**The second table, and the bar for our own stack (complete at 21:28 UTC, read once): the bar is passed, but the five weak players carry it.** Two weak players of one kind and three strangers, everybody else with their own 20 to 250. bb/100, 200 sessions a kind and depth:
+
+| We bring | The plain file | Today's council | The council told that it sits alone |
+| --- | ---: | ---: | ---: |
+| 100 | +10.94 ± 2.20 | +11.88 ± 2.18 | +21.82 ± 2.26 |
+| **200 minus 100** | +1.87 ± 1.04 | **+2.29 ± 1.10** | **+9.20 ± 1.53** |
+| `formula` / `amateur` / `learned` | +2.5 / +1.7 / +1.5 | +2.5 / +2.4 / +2.0 (each ± 1.9) | +7.4 / +9.7 / +10.5 (each ± 2.7) |
+| **50 minus 100** | -5.54 ± 1.35 | **-5.96 ± 1.38** | -7.92 ± 1.58 |
+| A session of 300 hands swings by, with 50 / 100 / 200 | 121 / 161 / 180 blinds | 121 / 160 / 182 | 119 / 166 / 193 |
+
+**The upper row, both tables counted the same: 200 instead of 100 wins today's council 9.17 ± 1.27 more (7.2 errors, 4 asked), 50 instead of 100 costs it 11.30 ± 1.19.** By the rule written before the count this is worth a word to the owner. What has to be said with it:
+
+- **The two tables say different things.** +16.05 against five weak players, +2.29 ± 1.10 where only two of the five are weak. The second alone would not pass: it is under 4, and it is 2.1 of its errors. The average holds only for somebody who sits at both kinds of table equally often.
+- **Why so little at the second:** today's council hardly speaks there. It adds 0.95 ± 0.31 to the plain file with 100 and 1.36 ± 0.41 with 200, because three strangers might be ours and make every open hand dear for it. So it has little that more chips could make bigger.
+- **Told that it sits alone, more chips are worth a lot there too:** +9.20 ± 1.53, at all three kinds. Being told is worth 8.0 ± 0.8 with 50, 9.9 ± 1.2 with 100 and 16.9 ± 1.6 with 200. The told form stands beside the bar, not in it (point 1 of the plan), and it is not our best bot: its exam is being played elsewhere, with other words than the ones here.
+- **Never less than 100.** 50 costs the file and today's council at both tables, and the told one at the second (it didn't sit at the first), each by 4 to 9 errors.
+
+**What a cheat's strike is worth (complete at 22:32 UTC, read once): by the rule the price doesn't have to follow the stack, but it was close, and the guess of twice as much is what the count shows.** What the attacker wins more from the open council than from the plain file on the same deals, in blinds a hand, among four strangers, everybody with the same, 20 sessions a depth:
+
+| Everybody has | `trap6` | `trap-all` | `fcpa6` | The worst | With two errors on top |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 50 | +0.002 ± 0.023 | -0.108 ± 0.038 | -0.062 ± 0.018 | +0.00 | 0.05 |
+| 100 | +0.086 ± 0.026 | -0.072 ± 0.045 | -0.026 ± 0.029 | +0.09 | 0.14 |
+| **200** | **+0.171 ± 0.044** | +0.091 ± 0.075 | +0.041 ± 0.042 | **+0.17** | **0.26** |
+| 200 minus 100 | +0.085 ± 0.049 | +0.163 ± 0.066 | +0.067 ± 0.047 | | |
+
+- **The rule, both halves:** the worst strike at 200 is 0.171, under the 0.19 the account asks; and it is above the worst at 100 by 1.7 errors, where two were asked. Neither half says that the price has to follow.
+- **That is no proof that 0.19 is enough at 200.** With 20 sessions the true figure may be anything up to about 0.26. At 100 the same line ends at 0.14, under the price. So at 100 the price has room and at 200 it may have none. All three attackers win more at 200 than at 100, `trap-all` by 2.5 of its errors.
+- **At 50 a strike is worth nothing,** so there the price is far too dear rather than too cheap.
+- **What I would do, for whoever seats the bot with 200:** ask twice the price there (0.38), or count this line again on fresh cards with four times the sessions before 0.19 is trusted. What the double price costs at weak tables isn't counted. I don't make this count longer because of what it says.
+- The strikes are those of three attackers that exist already, against the untold council. A cheat made for 200 blinds could do more.
 
 **What may hide something:**
 
