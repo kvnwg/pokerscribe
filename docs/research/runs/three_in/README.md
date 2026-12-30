@@ -1,5 +1,9 @@
 # Three in: is it worth thinking on the flop and the turn when three or more players are still in?
 
+**The answer (30 December 2026, 18:10 UTC): yes in the lab, with the brake. On our real file nobody has measured it yet.** On a coarse lab file, thinking on the flop and the turn with three or more in wins **+1.60 ± 0.40 bb/100** among five strangers when it has the brake (never a move that the file makes less than 1 time in 100 with that hand), and it isn't behind among copies (+1.86 ± 0.81). That passes the bar that was written down before. The brake with the doubt passes too (+1.49 ± 0.38). Without the brake the lead isn't certain enough. The doubt about the others' cards brought nothing we could see. The next step is the real file `five` on free machines, for $0; its start line is ready (part 3).
+
+**Don't carry the +1.60 over to our bot.** The lab file is little trained, and there is far more to mend in it than in `five`. A win over a file also isn't yet a win of the whole bot.
+
 **The size (part 1, 30 December 2026, 12:41 UTC): big enough to go on.** Among five strangers our seat has 13.7 such decisions in 100 hands (in 7.5 of 100 hands), in pots of 7.7 big blinds on average. Somebody who knew the strangers' book exactly would win at most +7.0 ± 0.5 bb/100 more there than the lab file does. The end was set at 0.3. **That isn't what thinking would win:** the lab file is coarse and little trained, and `five` leaves far less lying. Against a long solve the lab file gives up about 2% of the pot, roughly 2 bb/100, and 300 rounds a solve, as the yardstick had, are no better than the file. Part 2, the four settings at the forks, comes next.
 
 **The plan, 30 December 2026, 10:16 UTC, written before the first counted hand.** $0, one free machine with 4 cores, lab files only. It measures at forks, puts nothing in a bot, changes no gate, and `tools/multiway_guard.py` stays as it is. ± is one standard error, wins are bb/100 (big blinds per 100 hands).
@@ -94,7 +98,25 @@ Counted at the forks (`../exam/thinker/README.md`), all settings on the same han
 - **A fault of my judge, found on practice turns and mended:** hands that the long solve never brings to a place played their later moves there at random, and the solve then seemed to give up 14% of the pot on turns. With the mend it is about 1.5%.
 - The lab files are undertrained: somebody who knew the strangers would win more than 10 bb/100 in these decisions on 1,000 practice hands. A real file leaves far less. Part 1 will be read with that in mind.
 
-## Part 3: the real file, on free machines (written 16:56 UTC, with the strangers row of part 2 read and the copies row still closed)
+## What came out of part 2
+
+Each row read once, at its full length (`results/strangers.txt`, `results/copies.txt`). Ahead of the file, bb/100, all hands of the file at a fork averaged:
+
+| Setting | Strangers, 8,000 hands | Two errors off | Copies, 4,000 hands | Two errors off / on | |
+| --- | --- | --- | --- | --- | --- |
+| As it is | +1.32 ± 0.51 | +0.29 | +0.15 ± 0.77 | -1.40 / +1.69 | under the bar of 0.4 |
+| With the doubt | +1.04 ± 0.47 | +0.09 | +1.26 ± 0.37 | +0.52 / +1.99 | under the bar |
+| **With the brake** | **+1.60 ± 0.40** | **+0.79** | +1.86 ± 0.81 | +0.23 / +3.49 | **passes** |
+| With both | +1.49 ± 0.38 | +0.74 | +2.35 ± 1.38 | -0.41 / +5.11 | passes |
+
+- **Which setting is best isn't shown.** On the same cards the brake is +0.28 ± 0.33 better than none, the doubt -0.28 ± 0.35. Where the brake shows most, on the flop: +0.66 ± 0.13 with it, +0.06 ± 0.13 without. The brake is taken on because it passes and needs no solve of its own.
+- **Flop and turn** (strangers, with the brake): +0.66 ± 0.13 and +0.93 ± 0.31.
+- **Of what lay there** (at most +7.0 in part 1), thinking takes about a quarter.
+- **Why the yardstick lost with this:** it had 300 rounds a solve and no brake. Here a solve has 1,000 on the flop and 2,000 on the turn, and even without the brake it isn't behind. The two weren't taken apart here, and that was another file at another table.
+- **Checks:** `odd` is 0. The plain chips lie within 1 error of the forks in every row. The halves of the strangers' row say +1.18 and +2.01 for the brake.
+- **Speed, for the report:** about 2.1 s of thinking a hand on one core with all four busy, for 13.7 decisions in 100 hands, so about 15 s a decision. The brake costs nothing more, the doubt has solves of its own (3.5 s a hand).
+
+## Part 3: the real file, on free machines (written 16:54 UTC, with the strangers row of part 2 read and the copies row still closed)
 
 It is played only if the brake passes part 2 at both rows, and only when the manager gives the word. $0. `programs/real.sh` holds the start line, one a machine.
 
@@ -110,6 +132,8 @@ It is played only if the brake passes part 2 at both rows, and only when the man
 - **It is not**, if the strangers together, two errors added, are under 0.2 bb/100: then there is too little in it, whatever the sign.
 - **Anything between** is told as it is, with what more hands would cost.
 - Each row is read once, when all machines are done. `odd` has to be 0, and the plain chips within 3 errors of the forks.
+- **How long:** at the lab file's speed about 19 hours on one machine, so about 2 hours on ten, building not counted. The real file may be slower.
+- **Tried:** on lab files into a local copy of the repository: a whole run, a start after a lost container, a branch with older work. Not tried: the real files, which aren't on this machine.
 - **Not in it:** the council and the thinking in pots of two. They play other hands or other streets, so what is won here should add to theirs, but nobody measured that.
 
 ## Seeds
