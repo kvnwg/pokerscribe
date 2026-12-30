@@ -80,10 +80,25 @@ rounds. It saves every 20 minutes, goes on after a stop, and pushes a sign of li
 | d | **Itself after half of the practice** | 4,000,000 deals, twice | reported. If the second half still brought 0.5 or more, clearly, more practice is worth a night |
 | e | **The heads-up attacker of November** (`crates/lbr`), pot or all in, and 56 sizes | 100,000 hands, its old cards | it wins less, clearly, than from November's best book at 100 blinds: +111.4 ± 6.8 and +592.9 ± 7.7 (`../phase5_100bb/results.md`) |
 | f | **The attackers of our gates**, `fcpa6` and `wide-t`, at two chairs | 400,000 and 40,000 deals | reported beside the same from the half-trained book: the second half must not make it clearly easier to attack |
-| g | **The book with `D`'s thinking over it**, against the book alone | 20,000 deals or what four hours give | the thinking wins clearly: then it goes over the book. If not, the book plays alone |
+| g | **The book with the river thinking over it**, against the book alone (changed before its first hand, see "Question g") | 180,000 deals, twice | the thinking wins clearly, both times: then it goes over the book. If not, the book plays alone |
 | h | Today's best file as it plays at two chairs (it calls everything), and two simple bots | 400,000 deals each | the book wins clearly. A check that nothing is upside down, not strength |
 
 **The book may stand on the shelf if a, b, e and h are good** and c isn't clearly the other way round (then the small book stands there). d, f and g say what comes next.
+
+**Question g, changed at 18:00 UTC, before any hand of it was played.** It was to be `D`'s thinking on all three streets, for four hours. Measured on practice cards (seeds 1,321,057 to 059), in seconds of one processor
+core for a hand:
+
+| The thinking over the wide book | A hand | What four hours on 4 cores give |
+| --- | ---: | --- |
+| `D`, flop, turn and river, with the book's own sizes | more than 73 (it wasn't done) | fewer than 400 deals |
+| `D`, with the sizes of `six-lean` | 67 | 430 deals, an error of about 20 to 30 bb/100: it can't decide anything |
+| The river alone, with the book's own sizes | 0.51 | 56,000 deals |
+| **The river alone, with the sizes of `six-lean`** | **0.066** | 430,000 deals |
+
+On the flop `D` plays the book on to the end from every point where its solve stops, and the wide book has very many ends. With two players nearly every hand is played, too. So g asks about the river alone, word for word the river
+thinker the exam knows (`../exam/thinker/FROZEN_RIVER.md`), with `five`'s own river sizes (half a pot, one, one and a half, all in; a raise of three quarters or all in). All of them stand in the wide book. Both bots get the same luck for their choices, so a hand where
+the thinking changes nothing cancels out (spread of a deal 372 instead of 682). **Whether `D`'s whole thinking helps at two chairs stays open:** this machine can't answer it with this book. AIVAT stands beside the result but
+doesn't decide, because it was never checked for a bot that thinks.
 
 **Who tests what.** c and d use our own menus, so they say little about strangers. b has another menu (8 opens, 5 re-raises) and believes in other stacks. a, e and f bet sizes that are not in the book: 56 sizes, a
 fifth of the pot, two pots, the smallest raise. Weak people of the exam's kinds don't sit at two chairs yet. That is a hole in this test and stands here as one.
@@ -113,7 +128,7 @@ fifth of the pot, two pots, the smallest raise. Weak people of the exam's kinds 
 `two.sh` has every step: `build` (with the tests), `room` (old files in their small form, to make room on the disk), `try` (the whole way on a tiny scale, practice seeds), `speed`, `train`, `judge`, and `after`, which waits for the book and then does all the rest by itself, the thinking last and for four hours. `match.py` plays
 two named bots heads-up in pieces. `read.py` reads one question at a time and refuses a match that isn't whole. The whole way ran on a tiny scale at 07:40 UTC (`two.sh try`): every program takes a file of two players. The training there had a practice seed. The matches took the first few deals of the counted seeds, but with that throwaway file. `places.py` counts trees. `engine/crates/blueprint/examples/heads_up_lbr.rs` points November's attacker at a table file.
 
-**Seeds** (`../../seeds.json`, `two-players`): 1,321,021 the book, 022 the small book, 023 the partner at 200 blinds. Cards: 1,321,031 and 032 (d), 033 and 034 (b), 043 to 046 (a, four programs side by side; it was 035, whose next three belong to c and f), 037 and 038 (f), 040 (g),
+**Seeds** (`../../seeds.json`, `two-players`): 1,321,021 the book, 022 the small book, 023 the partner at 200 blinds. Cards: 1,321,031 and 032 (d), 033 and 034 (b), 043 to 046 (a, four programs side by side; it was 035, whose next three belong to c and f), 037 and 038 (f), 040 and 039 (g),
 041 (h), 036 and 042 (c). Practice: 1,321,051 to 060. e plays its old cards again, seed 778.
 
 ## 7. What came out (every question read once, when it was whole)

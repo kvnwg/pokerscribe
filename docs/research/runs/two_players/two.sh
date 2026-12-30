@@ -74,9 +74,11 @@ judge() {
     old-book) # OLD: the heads-up file of Phase 6, or our own partner trained at 200 blinds. At 100 blinds each
       "$PY" "$D/match.py" --out "$rows/old-book" --a "blueprint:$full?tables=$CARDS&$READ&map=1" --b "blueprint:${OLD:?}?tables=$CARDS&map=1" --deals $((1000000 / few)) --seed 1321033 --threads "$T" \
         && "$PY" "$D/match.py" --out "$rows/old-book-again" --a "blueprint:$full?tables=$CARDS&$READ&map=1" --b "blueprint:$OLD?tables=$CARDS&map=1" --deals $((1000000 / few)) --seed 1321034 --threads "$T" && say "judge old-book: whole" || { say "judge old-book FAILED"; return 1; };;
-    thinking) # D's thinking over the book against the book alone
-      local think="over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@" book="blueprint:$full?tables=$CARDS&$READ+tiny-first&map=1"
-      "$PY" "$D/match.py" --out "$rows/thinking" --a "$think$book" --b "$book" --deals "$([ -z "$small" ] && echo "${THINKDEALS:-20000}" || echo 8)" --seed 1321040 --threads "$T" --piece "${PIECE:-500}" && say "judge thinking: whole" || { say "judge thinking FAILED"; return 1; };;
+    thinking) # the river thinking of FROZEN_RIVER.md, with six-lean's sizes, over the book against the book alone; both get the same luck. Why not D: README.md, section 4, "Question g"
+      local think="over:streets=river&blind=0.2&known=0.01&menu=six-lean@" book="blueprint:$full?tables=$CARDS&$READ+tiny-first&map=1" name seed
+      for name in river river-again; do [ $name = river ] && seed=1321040 || seed=1321039
+        "$PY" "$D/match.py" --shared --out "$rows/$name" --a "$think$book" --b "$book" --deals "$([ -z "$small" ] && echo "${THINKDEALS:-180000}" || echo 8)" --seed $seed --threads "$T" --piece 10000 || { say "judge thinking FAILED"; return 1; }
+      done; say "judge thinking: whole";;
     bots) # today's best file as it plays at two chairs (it calls everything), and the arena's own simple bots
       for bot in call tag tag-loose; do "$PY" "$D/match.py" --out "$rows/bot-$bot" --a "blueprint:$full?tables=$CARDS&$READ&map=1" --b "$bot" --deals $((400000 / few)) --seed 1321041 --threads "$T" || { say "judge bots FAILED"; return 1; }; done; say "judge bots: whole";;
     b0) "$PY" "$ROOT/tools/b0_arena.py" "blueprint:$full?tables=$CARDS&$READ&map=1" --deals "${B0DEALS:-60000}" --seed 1321043 --processes "$T" --out "$rows/b0.json" > "$rows/b0.txt" 2>&1 && say "judge b0: whole" || { say "judge b0 FAILED: $(tail -c 300 "$rows/b0.txt")"; return 1; };;
