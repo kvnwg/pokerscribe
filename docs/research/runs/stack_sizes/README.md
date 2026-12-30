@@ -58,6 +58,36 @@ At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so
 
 **What this can't show.** `o50` and `o100` had the same practice. For the real file `five`, a lender from the lab is a far weaker player before the flop than `five` is at 100 blinds, so what the loan brings there must be counted on the real file, which isn't here.
 
+## For those who prepare a training of `five`'s tree at 50 and at 200 blinds (`claude/braver-exam-1`)
+
+**What such a file closes, in the lab** (files alike in everything but the depth, everybody at that depth):
+
+| | Among strangers | At the weak tables |
+| --- | --- | --- |
+| **A file for 50 blinds** | +4.82 ± 0.42 without the thinking, **+3.58 ± 0.84 with it** | +4.20 ± 0.40 without, +0.96 ± 0.69 with it |
+| **A file for 200 blinds** | +5.72 ± 0.91 without the thinking; with it: being counted | **-4.85 ± 0.95** without: there today's file is the better one |
+
+**So the file for 200 needs its own look at the weak tables before it is seated there.**
+
+**How they are seated:** `depth:50+100+200@NAME|NAME|NAME` (`engine/crates/search/src/depth.rs`), the depths in blinds and as many whole names, the shallowest first.
+
+- At every decision the file answers whose depth is nearest, by ratio, to what the player plays for: its own stack at the start of the hand, or the deepest of the others still in if that is less. Between 50 and 100 the border is 71, between 100 and 200 it is 141.
+- **Each name may be a searcher:** `depth:50+100@over:WORDS@blueprint:A?...|over:WORDS@blueprint:B?...`. The other way round, `over:WORDS@depth:...`, doesn't work: the thinking wants one file under it.
+- **A council can't sit inside it yet.** It keeps notes about the players, and those must be one set for all depths. For the whole bot, `both:council:...|over:...` has to learn to pick its file by the depth. That isn't built.
+- Every file may have another tree and other card groups. A hand that changes its depth in the middle, because the deepest one folds, is read anew by the next file from its first move on.
+
+**What the trainings here taught** (tree `six-mwi`, 30 card groups, 20 million rounds, 128 hands a deal):
+
+| Blinds | Places against 100 blinds | Memory really touched | The finished file |
+| ---: | ---: | ---: | ---: |
+| 50 | 0.28 | 3.0 GB | 0.8 GB |
+| 100 | 1 | 6.0 GB | 2.7 GB |
+| 200 | 2.46 | 11.5 GB | 6.3 GB |
+
+- **For `five`'s tree by the same shares:** at 50 about 1.5 billion places, 18 GB; at 200 about 13.5 billion, 162 GB, so not on the 128 GB machine that trained `five`. An estimate from `six-mwi`; `../next_tree/one_tree/exact_sizes.rs` counts `five`'s own tree and should be asked before a machine is named.
+- **At 200 the trainer reserves far more memory than it touches**. Without `echo 1 > /proc/sys/vm/overcommit_memory` it doesn't start on a small machine.
+- **Is `o200` the weaker file? Probably, but nothing here shows it.** It had the same rounds for 2.46 times the places, so each place was practised 2.46 times less. For the same practice a place, a file at 200 needs about 2.5 times the rounds of `five`, and one at 50 about a quarter. A direct test (the same file at 200 with twice the rounds, against `o200`) is planned here once the machine is free.
+
 ## What happens today (step 1, 29 December)
 
 **It plays at every size, and nothing stops.** The whole bot (council, thinking, file; here on the lab file `o100`) played at 25, 50, 75, 150, 200 and 300 blinds and at a table where every seat has another stack: 330 hands a size, 2,310 in all: 180 among weak players, 150 among strong files (practice cards 1,320,771 and 772). No move was against the rules. But the file believes that everybody has 100, and this is where that shows. All examples are the lab file's, from `programs/hands.txt`; its answers are in `results/today.txt`.
