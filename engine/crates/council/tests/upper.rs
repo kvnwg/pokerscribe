@@ -177,7 +177,15 @@ impl Player for Beside {
     }
 
     fn end_hand(&mut self, view: &View<'_>) {
+        // What somebody who knows our notes would foresee, for all who show nothing.
+        let (council, state) = (Arc::clone(self.upper.council()), blueprint::seat::visible_state(view));
+        let hidden = (0..view.num_players()).filter(|&p| p != view.seat() && view.shown(p).is_none());
+        let id = |p| view.player_id(p).expect("a session");
+        let foreseen: Vec<(u32, f64)> = hidden.map(|p| (id(p), council.bits_now(&state, self.upper.notes().get(&id(p)), view.seat(), p))).collect();
         [&mut self.best, &mut self.endless, &mut self.upper].into_iter().for_each(|x| x.end_hand(view));
+        for (id, bits) in foreseen {
+            assert!(self.upper.notes()[&id].least_surprise().is_none_or(|x| (x - bits).abs() < 1e-9));
+        }
         self.hands += 1;
         let bits = |x: &Notes| (x.paid().to_bits(), x.left(1.0).to_bits(), x.left(25.0).to_bits());
         let of = |x: &Adviser| x.notes().iter().map(|x| (*x.0, bits(x.1))).collect::<HashMap<_, _>>();

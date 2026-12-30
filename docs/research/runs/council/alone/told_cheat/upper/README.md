@@ -16,6 +16,15 @@ Only with `shared=off`, `door=X` and `counts=now`; off by default.
 
 `cargo test --release -p council --test upper`: the word; the lines themselves; for 300 hands behind the same chair, the form is open exactly where B is, or where the told form is and nobody still in is over the line; B's account is the same to the last bit.
 
+## The word `fits=FREE:RATE`
+
+The same door, the same purses, the same late names; another question. Not "how unlike us is he?" but **"does one of our weak kinds explain him?"** The told door is shut to a player when a hand starts if his moves and the hands that he showed cost the weak kind that fits him best more than FREE + RATE x hands bits above what that kind itself expected ([`far`](../../../../../../../engine/crates/council/src/surprise.rs)). Both words may stand together; then each of them shuts.
+
+- **No savings** (the manager's point, 15:53 UTC). Somebody who always makes the likeliest move of a weak kind loses fewer bits than the kind expects. So the bits are added up hand by hand and each kind's sum never falls below 0; the least over the kinds is taken of those sums.
+- It counts by itself, without `log=on`. Without the word nothing is counted and nothing changes: the engine of before and this one played the plain file and 4 forms on the same practice cards (4 sessions of 200 hands), and every row, every changed move and every line of the books is the same.
+- `Council::bits_now` says how many bits a player would stand at if the hand ended here: for whoever builds the cheat who adapts.
+- `cargo test --release -p council --test upper`: the name is refused where it has no meaning; the kind that fits best decides; for 300 hands behind the same chair the form is open exactly where our best bot is, or where the told form is and everybody still in is under the line; the account of our best bot is the same to the last bit; the sum by kind never falls below 0; a player who moves by the dice is shut out; a late name finds the door shut.
+
 ## The rule, before any hand of it was counted
 
 Lines: 6 + 0.3, 6 + 0.4, 6 + 0.5 a hand, and no others. The rule is the manager's of 14:44 UTC. **A line sits if**

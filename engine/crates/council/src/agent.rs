@@ -1345,6 +1345,19 @@ impl Council {
         Some((odds.max(1e-300).ln() - (self.trial.sure / (1.0 - self.trial.sure)).ln() - self.trial.rise * hands as f64, open))
     }
 
+    /// For somebody who knows all we do: how far the player at `seat` would be from the weak kind that fits best ([`Notes::least_surprise`]), if the hand were over at `s` and nothing turned
+    /// up. `notes`: ours before the hand, of a council that keeps count (`fits=`, `log=on`). `s` as the table has it, not [`turned`].
+    pub fn bits_now(&self, s: &State, notes: Option<&Notes>, us: usize, seat: usize) -> f64 {
+        let mut notes = notes.cloned().unwrap_or_else(|| self.nothing_known());
+        let mut reading = Reading::default();
+        reading.feel(seat, &notes.past.moods());
+        reading.follow(s, us, &*self.file);
+        let count = self.options.fixed.as_ref().map_or(ASKED, |x| x.asked);
+        let asked: Vec<_> = (0..self.library.len()).map(|kind| self.asked_by(kind, Some(&notes), count)).collect();
+        notes.surprise(&self.library, &asked, &reading, s, us, seat, false);
+        notes.least_surprise().expect("just counted")
+    }
+
     /// Whose account covers a hand, by the notes as they were when it started. The one place that knows what an account is.
     fn covered(&self, door: Door, pays: f64, players: usize, us: usize, known: &Known<'_>) -> [bool; SEATS] {
         let many = self.sharing(door, players, us, known);
