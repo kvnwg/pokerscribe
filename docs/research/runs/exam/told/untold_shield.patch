@@ -1,0 +1,82 @@
+diff --git a/docs/research/runs/exam/told/PLAN.md b/docs/research/runs/exam/told/PLAN.md
+index 536085c9c..d7cec0222 100644
+--- a/docs/research/runs/exam/told/PLAN.md
++++ b/docs/research/runs/exam/told/PLAN.md
+@@ -57,7 +57,7 @@ It stands in `settings.json` under `typed`, by a name of its own:
+ - **`off the list`** names exactly those words that stand in `NOT_IN_AN_EXAM` (`tools/exam/make_config.py`), `stranger` among them. The program says which, if they aren't the right ones. The list stays closed for every other exam.
+ - **`cards`** is one of `k200`, `k10`, `k200-second`. Others need their recipe in the entry's own `"cards"`, as the settings have it for those three.
+ - `shared=off`, `pays=` and `credit=` have to stand in the name once each.
+-- **A bot that isn't told** can sit here too, alone or beside a told one, if its entry says `"told": false`. Then none of `shared=`, `door=`, `upper=`, `clean=` may stand in its name, and three things are different: its page doesn't ask for the owner's line about a cheat, it may sit wherever today's best may, and one more win counts (the rule, line 1). This part was written on 30 December at 15:40 UTC, before any counted hand.
++- **A bot that isn't told** can sit here too, alone or beside a told one, if its entry says `"told": false`. Then none of `shared=`, `door=`, `upper=`, `clean=` may stand in its name, and three things are different: its page doesn't ask for the owner's line about a cheat and says that it may sit wherever today's best may (both only if its price, credit and count of who may share them are today's best's own: `pays`, `credit`, `copies`, `counts`, `lent`, `debts`, `bold`, `sure`, `rise`, `opens`), and one more win counts (the rule, line 1). This part was written on 30 December at 15:40 UTC, and the words in brackets at 16:01, before any counted hand.
+ - **An empty chair:** the engine lays a folding doll on it by itself. All tables here have six players, so nothing of it is asked here. The same holds for other stacks than 100 blinds.
+ 
+ ## The rule, written before any counted hand
+diff --git a/docs/research/runs/exam/told/told.py b/docs/research/runs/exam/told/told.py
+index 715abbc7f..d1c884c83 100644
+--- a/docs/research/runs/exam/told/told.py
++++ b/docs/research/runs/exam/told/told.py
+@@ -164,6 +164,17 @@ def is_told(cfg, words):
+     return (typed(cfg, words) or {}).get("told", True)
+ 
+ 
++# The council's words that say what somebody who fakes weakness may take: what a hand costs, how much trust there is, who may share it, and from when on it opens.
++SHIELD = ("pays", "credit", "copies", "counts", "lent", "debts", "bold", "sure", "rise", "opens")
++
++
++def other_shield(cfg, words):
++    """The shield's words in which this bot isn't today's best. An untold bot goes without the owner's line about a cheat only if there are none."""
++    has = lambda text: {w: re.findall(rf"[&?]{w}=([^&|@]*)", "&" + text) for w in SHIELD}
++    mine, best = has(template(cfg, typed(cfg, words))), has(base_words(cfg))
++    return [w for w in SHIELD if mine[w] != best[w]]
++
++
+ def right_typed(cfg, name):
+     """Everything that can be wrong with a typed bot's entry, before a hand is played."""
+     one = typed(cfg, TYPED + name)
+@@ -681,7 +692,8 @@ def read_one(cfg, got, elsewhere=()):
+         return "\n".join(top + ["**No verdict. Nothing is read until this is right:**", "", *[f"- {w}" for w in wrong]])
+     said, why = judged(cfg, figs, elsewhere)
+     (safe, said_of_him), told = K.found(cfg, "somebody who fakes weakness"), is_told(cfg, words_of(cfg))
+-    if said == "passes" and not told:
++    other = [] if told else other_shield(cfg, words_of(cfg))
++    if said == "passes" and not told and (not other or safe):
+         said = "passes: it may be adopted on the owner's word"
+     elif said == "passes":
+         said = "passes: adopted on the owner's word, for tables where nobody else is ours" if safe else "passes the tables, BUT NOT TO BE ADOPTED YET: " + (
+@@ -694,7 +706,8 @@ def read_one(cfg, got, elsewhere=()):
+                    *K.played_from(cfg, got), reader_changed(got), "", f"Try number {len(cfg['tries before']) + (2 if cfg.get('which') == 'B' else 1)} of a bot that thinks. Before it: {'; '.join(cfg['tries before'])}.", "", "Why this verdict:", "",
+                    *[f"- {w}" for w in why], "", *(["**The word is right only where nobody else at the table is ours.** Whoever seats the bot says it, and with a second bot of ours at the table it must stay out.", "",
+                    "**What a cheat may take** is the owner's to say. " + (said_of_him or "His line isn't there yet."), ""] if told else
+-                   ["**This bot isn't told that it sits alone.** It guards itself against a second bot of ours at the table as today's best does, so it may sit anywhere today's best may.", ""]),
++                   ["**This bot isn't told that it sits alone.** " + ("It guards itself against a second bot of ours at the table as today's best does, so it may sit anywhere today's best may." if not other else
++                    f"**It doesn't guard itself as today's best does** ({', '.join(w + '=' for w in other)}), so what a cheat may take is the owner's to say. " + (said_of_him or "His line isn't there yet.")), ""]),
+                    f"## Mixed tables: what {called(cfg)} wins more than today's best", "", f"bb/100, one standard error after the ±. {sum(hands(p) for p in all_.values() if p['kind'] == 'mixed' and 'again' not in p and 'shown' not in p and p['test'] == 1):,} hands a test.", "", "| | Test 1 | Test 2 | Both | In plain chips |", "| --- | ---: | ---: | ---: | ---: |"]
+     row = lambda words, bold="", **x: f"| {bold}{words}{bold} | {over(cfg, figs, tests=(1,), **x)} | {over(cfg, figs, tests=(2,), **x)} | {bold}{over(cfg, figs, **x)}{bold} | {over(cfg, figs, ' chips', **x)} |"
+     lines += [row("All of them", "**"), *[row(f"{n} weak ones of five", ones=[n]) for n in cfg["weak ones"]], *[row(f"Beside `{k}`", kinds=[k]) for k in cfg["weak"]],
+diff --git a/tools/exam/tests/test_told.py b/tools/exam/tests/test_told.py
+index eed080424..7d238bc6f 100644
+--- a/tools/exam/tests/test_told.py
++++ b/tools/exam/tests/test_told.py
+@@ -455,6 +455,22 @@ def test_a_typed_bot_that_isnt_told_passes_by_the_weak_tables_too(raw):
+     assert "| **D** | **don't adopt** |" in lost and "five of learned: -3.00 ± 0." in lost
+ 
+ 
++def test_an_untold_bot_with_another_shield_waits_for_the_owners_line(raw):
++    """Untold isn't enough to sit anywhere: with another price, credit or count of who may share it, a cheat may take more than from today's best."""
++    today = raw["bases"]["today"]["words"]
++    same = {"told": False, "words": today + "&agree=on", "parts": ["another way to decide"]}
++    other = {**same, "words": same["words"].replace("credit=7.5", "credit=600")}
++    for one, waits in ((same, False), (other, True)):
++        cfg = small(X.chosen(X.choose(with_typed(raw, D=one), ["D"], HAD)))
++        cfg = {**cfg, "somebody who fakes weakness": None}
++        assert X.other_shield(cfg, "typed:D") == (["credit"] if waits else [])
++        text = page(cfg, WIN)
++        assert ("NOT TO BE ADOPTED YET" in text) == waits and ("It doesn't guard itself as today's best does** (credit=)" in text) == waits
++        assert ("so it may sit anywhere" in text) != waits
++        if waits:
++            assert "passes: it may be adopted on the owner's word" in page({**cfg, "somebody who fakes weakness": OWNER}, WIN).split("\n")[0]
++
++
+ @pytest.mark.parametrize("change, says", [
+     ({"told": True}, "shared=off, pays= and credit= have to stand"), ({"told": "no"}, "without quotes"), ({"name": WHOLE["name"]}, "shared= stands in its name"),
+     ({"name": UNTOLD["name"].replace("|over:", "&door=0.02&upper=6:0.4|over:")}, "door, upper= stands in its name")])
