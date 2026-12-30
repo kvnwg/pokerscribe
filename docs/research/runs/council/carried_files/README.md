@@ -1,6 +1,6 @@
 # Which files should our bot carry as "strong, but not one of us"? ($0)
 
-**Status, 30 December 2026, 11:55 UTC: chosen on the practice evenings, not counted yet.** Five of our own small schools (A, B, D, E, F), each asked up to the turn, 225 MB together: open against strong strangers 0.41 times as often as with `rise=0.02` (at most 0.5 was asked), and against weak players 1.9 points less often (at most 2). The counted evenings decide. The plan is from 06:12 UTC, the first look at cut files from 07:25, and the kit that shares the work out from 10:18 ("Shared out over nine machines" below). Seeds 1,321,101 to 1,321,140 (`carried-files` in `../../../seeds.json`). Our own programs and files, offline. Nothing here adopts anything.
+**Status, 30 December 2026, 11:53 UTC: chosen on the practice evenings, not counted yet.** Five of our own small schools (A, B, D, E, F), each asked up to the turn, 225 MB together: open against strong strangers 0.41 times as often as with `rise=0.02` (at most 0.5 was asked), and against weak players 1.9 points less often (at most 2). The counted evenings decide. The plan is from 06:12 UTC, the first look at cut files from 07:25, and the kit that shares the work out from 10:18 ("Shared out over nine machines" below). Seeds 1,321,101 to 1,321,140 (`carried-files` in `../../../seeds.json`). Our own programs and files, offline. Nothing here adopts anything.
 
 **Like you're five.** Our robot watches the others and says "that one is weak" or "that one is like me". Last night it learned a third answer, "that one is strong, but not like me", by looking into the notebooks of three other strong robots. But two of these robots are the teachers who mark our exams, and a pupil who has read the teachers' notebooks has an easy exam. Their notebooks are also far too heavy for a laptop. So now we look for other, light notebooks that teach the robot the same thing.
 
@@ -121,7 +121,7 @@ As in step 1b there: before every hand, what the notes say of every player, at t
 
 **How the choice is made on the practice evenings:** among all sets of the schools and `big-tree` in which every file is cut at the same street, that stay within 400 MB and pass the bar there, the one that is open least often against the examiners; but a set of at most 100 MB is taken instead if it passes too and is open at most 1.25 times as often. **If nothing passes, nothing is counted, and the answer is no,** with the best figure beside it. Many sets are compared, so the practice figure of the best one flatters it. That is why only the counted evenings decide.
 
-## The choice (11:53 UTC, once, by the rule above; `results/practice.txt`)
+## The choice (11:52 UTC, once, by the rule above; `results/practice.txt`)
 
 All nine tables are there for all six schools and `big-tree`, about 72 minutes after the start. Tables that two or three machines had played came out the same. 120 players of each examiner, 60 of each weak kind, 40 copies. Hands in which the notes are open:
 
