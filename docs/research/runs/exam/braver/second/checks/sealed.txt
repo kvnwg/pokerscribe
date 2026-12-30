@@ -1,0 +1,11 @@
+10 blocks, [(100, 300, 1317861, 0)]
+plain file              +23.52 ± 1.62 by the ten blocks, ± 2.01 by the tables inside them, +11.7 errors; blocks above 0: 10
+today's                 +37.68 ± 2.02 by the ten blocks, ± 2.11 by the tables inside them, +17.8 errors; blocks above 0: 10
+A                       +44.01 ± 2.31 by the ten blocks, ± 2.25 by the tables inside them, +19.5 errors; blocks above 0: 10
+B                       +47.76 ± 2.44 by the ten blocks, ± 2.29 by the tables inside them, +20.8 errors; blocks above 0: 10
+plain file less today's  -14.16 ± 1.11 by the ten blocks, ± 1.19 by the tables inside them, -11.9 errors; blocks above 0: 0
+A less today's           +6.33 ± 2.07 by the ten blocks, ± 2.19 by the tables inside them, +2.9 errors; blocks above 0: 8
+B less today's          +10.08 ± 2.08 by the ten blocks, ± 2.11 by the tables inside them, +4.8 errors; blocks above 0: 10
+B less A                 +3.75 ± 2.14 by the ten blocks; blocks above 0: 7
+A less plain            +20.49 ± 2.37 by the ten blocks; blocks above 0: 10
+B less plain            +24.24 ± 1.64 by the ten blocks; blocks above 0: 10

@@ -30,6 +30,13 @@ On the same cards: B less today's -0.081 ± 0.027 a hand (3.0 errors less), A le
 
 Once the councils are open, B and A pay him more a hand than today's does. But their accounts let him strike in 6 of 100 hands instead of 56.
 
+## A second reader
+
+Somebody who hadn't seen this page read the same rows with programs of their own ([`../../../exam/braver/second/CHECKS.md`](../../../exam/braver/second/CHECKS.md), 08:40 UTC): **the same, every figure.** Their words are better than mine in two places, and these are the ones to use:
+
+- "The clever cheat that we played took nothing from B alone that we could measure, at most about 4." He is one attacker with one file and one way of acting weak. Another cheat may find more.
+- For five of ours the upper figures above hold the error of the few evenings as well; the strikes alone say 36, 5 and 8.
+
 ## What follows
 
 - **Of the two that passed the exam, B is the one to recommend,** by the rule of [`../../../exam/braver/PICK.md`](../../../exam/braver/PICK.md) (written at 08:02 UTC, before any row was opened): A gives him 14.8 bb/100 more than today's bot does, and 5 was the line. B gives him 6.3 less. Two checks are still out: the sealed people and the wild bluffer.

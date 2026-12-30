@@ -32,4 +32,4 @@
 | 2. The sealed people (read 08:30 UTC, [`council/sealed/README.md`](../../council/sealed/README.md)) | Holds: +6.3 ± 2.2, 2.9 errors | Holds: +10.1 ± 2.1, 4.8 errors |
 | 3. The wild bluffer on the real file | still playing | still playing |
 
-**So A is out, and B is recommended if the third line holds for it.**
+**So A is out, and B is recommended if the third line holds for it.** A second reader, with programs of their own, has every figure of the first two lines the same and says the same about A ([`second/CHECKS.md`](second/CHECKS.md), 08:40 UTC).
