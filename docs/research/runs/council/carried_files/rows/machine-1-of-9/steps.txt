@@ -6,3 +6,5 @@
 2026-12-30T10:51:05Z files here: five patch second small big out; cards: k200 k10 k200-second buckets-200
 2026-12-30T10:51:08Z trains schoolA
 2026-12-30T11:21:14Z schoolA: up to the turn, 14.0 MB packed in 1 pieces
+2026-12-30T11:36:29Z plays practice-strong-out.schoolA+schoolD+schoolF.csv
+2026-12-30T11:38:04Z practice-strong-out.schoolA+schoolD+schoolF.csv is there
