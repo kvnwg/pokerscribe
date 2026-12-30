@@ -4,17 +4,16 @@
 
 **The question.** A fairy who knows the weak players and plans her later moves wins +636 ± 16 bb/100 at the exam's three and +81 ± 12 at the folk; without a plan +246 ± 10 and +42 ± 9. Our bot doesn't know the players, it guesses. How much is left for it?
 
-**What is built: one more plan in the council's own judge** (`later=N&few=K`, off). Today each move is played out with four simple plans for our later moves and counts by the best of them. The new plan is "we ask the council again": at each later decision in the play-out it judges anew, by N deals (16) and only K of its models for each player and kind (4), drawn by what it believes at the root and weighed anew by what they did on the way. It never learns which model the play-out was drawn from, else it would plan as if it could see them. Everything else stays: the average over the four kinds, the caution, the gate, the price, the purse, `bluffs=off&sizes=agree` (for the later moves too).
+**What is built: one more plan in the council's own judge** (`ahead=N:K`, off, `engine/crates/council/src/again.rs`). Today each move is played out with four simple plans for our later moves and counts by the best of them. The new plan is "we ask the council again": at each later decision in the play-out it judges anew, by N deals of each kind (16) and only K of its models for each player and kind (4), drawn by what it believes at the root and weighed anew by what they did on the way. It never learns which model the play-out was drawn from, else it would plan as if it could see them. Everything else stays: the average over the four kinds, the caution, the gate, the price, the purse, `bluffs=off&sizes=agree` (for the later moves too).
 
 ## 1. How much of +636 is left, measured first
 
-The ladder again, each rung with and without the plan on the same cards, lab file:
+The ladder again, each rung with and without the plan on the same cards. What is known is the lab file's; the shares play the real file, on cards nobody has played (from session 800 on):
 
 | Rung | Without a plan (known, mean of the three / folk) | With it |
 | --- | ---: | ---: |
 | The truth | +246 / +42 | **+636 / +81** (known) |
 | The five in our types' words (`see=words`) | played beside | ? |
-| The crowd's mean (`see=mean`) | played beside | ? |
 | Our four kinds, no caution | +105 / +3 | ? |
 | **B** | +34 / +34 | **?** this one is judged |
 
@@ -40,8 +39,8 @@ The gate, the price and the purse stay, so the *number* of hands in which he can
 
 | Share | Table | Forms |
 | --- | --- | --- |
-| 1 to 4 | `formula`, `amateur`, `learned`, folk | B, B with the plan, the four kinds without caution, the same with the plan |
-| 5 | `gut` | B, B with the plan |
-| 6 to 8 | `amateur`, `learned`, folk | `see=words` and `see=mean`, each without and with the plan |
+| 1 to 5 | `formula`, `amateur`, `learned`, folk, `gut` | **B, B with the plan** (the pair that is judged) |
+| 6 to 8 | `formula`, `amateur`, `learned` | What explains it, each without and with the plan: the truth, the five in our types' words, our four kinds without caution |
+| 9 to 16, if there are more | the same again | Later cards |
 
-One line a machine, as in `climb/free.sh`, packs unread to `planning_build/rows/`. **Before that, here:** the plan built and tested (off changes no move; it sees no cards; told the truth it wins what the fairy wins), a miniature on practice cards for the time and for a warning. If B with the plan loses clearly on practice cards at both `formula` and the folk, no share starts and this page says why.
+One line a machine, `planning_build/free.sh` (made from the climb's), packs unread to `planning_build/rows/`; `python3 planning_build/read.py FOLDER...` reads them by the rule above. **Before that, here:** the plan built and tested (off changes no move; it sees no cards; told the truth it wins what the fairy wins), a miniature on practice cards for the time and for a warning. If B with the plan loses clearly on practice cards at both `formula` and the folk, no share starts and this page says why.
