@@ -128,7 +128,7 @@ block() { # HIS FIRST NAME ATTACKERS
   lone "${same[@]}" --council "$own" --names $names$mask --settings $3 --his "$(seat second)" --every "$f-c-WAY.every" --odds "$f-c-WAY.odds" --out "$f-c-WAY.csv"; }
 # The check beside weak players: B and B with the third answer, one session of one kind, after limping and after the storms.
 check() { # KIND FIRST
-  local f=$OUT/k-$1-$(printf %04d $2); local -a same=(--kind $1 --tables 1316671 --seed ${weak[0]} --strikes ${weak[1]} --first $2 --sessions 1 --settings trap-all --council "$B;$B$([ -n "$FORM" ] && echo '&ahead=12:2' || carry big-tree second)" --names trim,${FORM:-third})
+  local f=$OUT/k-$1-$(printf %04d $2); local -a same=(--kind $1 --tables 1316671 --seed ${weak[0]} --strikes ${weak[1]} --first $2 --sessions 1 --settings trap-all --council "$B;$B$([ -n "$FORM" ] && echo '&ahead=12:2' || carry big-tree second)" --names trim,${FORM:-third} ${FORM:+--books 1})
   lone "${same[@]}" --every "$f-p-WAY.every" --odds "$f-p-WAY.odds" --out "$f-p-WAY.csv" &&
   lone "${same[@]}" --how storms:100 --plain "$f-p-trim.csv" --every "$f-w-WAY.every" --odds "$f-w-WAY.odds" --out "$f-w-WAY.csv"; }
 

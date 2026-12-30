@@ -23,6 +23,8 @@ def main(what, to, evenings):
     at = Path(to) / "strikes" if what == "lab" else Path(to); found = {}
     for table, who, name in LAB if what == "lab" else REAL:
         if x := mine.lone(at, table, who): found[name] = x; mine.line(name, x)
+    for w in mine.CHEATS[:2] if what == "real" else ():
+        if x := mine.lone(at, "k-*", w[0]): mine.line(f"beside weak players, {w} (a warning at most)", x)
     fives = [(w, x) for w in ("perfect", "clever") if what == "lab" and (x := mine.five(at, w))]
     b = {n: 100 * price.share(evenings, .19, x[4]["trim"]) * x[0]["trim"][0] for n, x in found.items()}
     print("\nAn evening among strong players, bb/100 (upper end); 'more' than from B at 0.19. The rule: at most 5.0 and at most 2.0")
