@@ -21,6 +21,8 @@
 1. For each of the lines 10 + 0.3, 0.2, 0.15 and 0.1: does it hold at the told door (all of a strike counts), and at our best bot's own door (what it is worth more than there)?
 2. The exam of this evening waits for this reading. Each of its two forms gets the loosest of the four lines that holds at its own door. If none holds at a form's door, that form doesn't plan ahead in it.
 
+**Changed at 17:49 UTC, before anybody had opened a row:** a block takes about 35 minutes on the machines, not the 12 that I had measured here, so 50 minutes give one block and errors about twice as large as planned. Every machine therefore plays **two** blocks: when its share ends, the same start line once more, which plays one block and stops. The reading moves to about 18:45 UTC. The rule stays as it was written.
+
 It adopts nothing: how safe is safe enough is the owner's to say, with these figures. Cards: 1,321,841 (the hands in which he hides) and 1,321,842 (the strikes); practice 1,321,859 and 1,321,860. People beside him by 1,316,671 from session 193,000 on.
 
 **The start line,** on any free machine with `five`, `small` and `second` in their small forms (the outside bot's group needs `five`, `second` and the outside bot):
@@ -29,6 +31,6 @@ It adopts nothing: how safe is safe enough is the owner's to say, with these fig
 git fetch -q origin COMMIT && git checkout -q --detach COMMIT && COMMIT=COMMIT MACHINE=K/N STRANGERS="formula amateur learned" BRANCH=YOUR-OWN-BRANCH bash docs/research/runs/council/rest/planning_cheat_real/strike.sh
 ```
 
-It plays for at most 50 minutes (`MINUTES=40` in front for less) and pushes its rows unread; `strike.sh look` says what it is doing. Its last headline: "PLANNING AHEAD AND THE CHEAT ON THE REAL FILE, MACHINE K OF N (...): ALL ITS ROWS ARE THERE".
+It begins no block that wouldn't end within 50 minutes, plays at least one each time it is started, and pushes its rows unread; `strike.sh look` says what it is doing. Its last headline: "PLANNING AHEAD AND THE CHEAT ON THE REAL FILE, MACHINE K OF N (...): ALL ITS ROWS ARE THERE".
 
 **What this can't say:** somebody who keeps coming back under new names (for that a late name isn't planned against for 30 hands, `LATE`); our bot with its thinking; a cheat with all 1,326 hands in mind; the strong player in costume, who plays well and limps now and then ([`third/`](https://github.com/kvnwg/pokerscribe/blob/claude/one-bot-1/docs/research/runs/council/alone/told_cheat/third/README.md)): he doesn't strike, and he is asked there.
