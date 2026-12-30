@@ -160,7 +160,8 @@ What an attacker wins who knows the book and looks for holes. Less is better:
 - **b: believing in the wrong stacks costs about 6 bb/100** (+5.95 ± 0.47 over both sets of cards). The partner stands in for the old book of Phase 6, so this doesn't say that we beat our old book.
 - **e: the attacker wins clearly less** than from November's best book: 54.8 less with two bets (5.4 errors), 417.9 less with 56 sizes (41 errors). So a wide menu closes most of the hole that odd bet sizes tore.
 - **f: more practice didn't make it easier to attack.** Deal by deal, the whole book against the half-trained one: `fcpa6` wins 0.63 ± 1.74 less, `wide-t` 19.45 ± 4.64 less.
-- **An attacker who holds this very file still wins a lot from it**, 57 to 175 bb/100. That is much more than from our six-player files, because with two players nearly every hand is played.
+- **An attacker who holds this very file still wins a lot from it:** 57 to 175 bb/100, by which bets he may make. That is the worst case, somebody who knows our chance for every move with every hand. (Corrected at 18:05 UTC: here stood "much
+  more than from our six-player files". That was my guess and it is wrong for `wide-t`; the two games can't be compared like that.)
 - **d: the second half of the practice brought +2.67 ± 0.25.** The plan said that 0.5 or more makes more practice worth a night. So it is.
 
 **The files** (on the free machine, never in the repository):
