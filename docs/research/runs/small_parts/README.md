@@ -65,6 +65,7 @@ Read once, by the rule below, on 30 December at 11:17 UTC, when all 1,192 sessio
 | **2c.** At the usual tables nothing changes, or not 2 errors behind | 11 decisions change, -0.06 ± 0.15 | yes |
 
 - **Don't quote the 5.75 as its size.** One session of the 100 shows 214 bb/100 and makes up 2.1 of the 5.75. It also makes the error 2.16, where 0.6 was planned. Without that session it is 3.65 ± 0.51 (7 errors), so the yes doesn't hang on it. This look came after the reading and decides nothing.
+- **That session is luck of the draw, not a fault in the count.** Played again with every decision written out, it gave the same row. The whole 214 is one decision on the turn: our file goes all in, the bot with the mend checks. The pot was small on the flop. The ruler looks at such hands less often and lets each count for more (`--whole-from 100`), and this one was drawn.
 - **The usual tables can't show a small loss:** 11 decisions are too few. They say that the mend is rare there, not that it is free.
 
 ### What this doesn't say
