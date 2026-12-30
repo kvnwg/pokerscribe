@@ -3,6 +3,7 @@
 //! ```text
 //! chair_look ask LABEL=NAME [LABEL=NAME...] < hands.txt
 //! chair_look sit LABEL=NAME PLAYERS KIND TABLES HANDS SEED
+//! chair_look folded LABEL=NAME [LABEL=NAME...]
 //! ```
 //!
 //! A line of `hands.txt`: `PLAYERS | MOVES | HAND | BOARD`, for example `4 | r2.5 f a | 7c2d |`. PLAYERS sit at the table, everybody with 100 big blinds; seats count
@@ -11,6 +12,9 @@
 //!
 //! `sit` puts a bot at tables of the exam's tuning players of KIND and prints how it went: sessions that stopped, moves against the rules, how often it folded,
 //! checked or called, and raised, and what it won.
+//!
+//! `folded`: how often the first one, two and three of six copies of a bot fold before anybody has done anything else, taken over all hands they can hold. That is
+//! how much of its practice at six a file had in the hands that an empty chair leaves to it.
 
 use std::io::BufRead;
 use std::panic::{catch_unwind, AssertUnwindSafe};
@@ -141,6 +145,21 @@ fn sit(label: &str, name: &str, rest: &[String]) {
     );
 }
 
+fn folded(label: &str, name: &str) {
+    let bot = search::agents::strategy(name).expect("a bot that says its chances").strategy;
+    let mut state = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).expect("a table"), 1);
+    let all: Vec<[Card; 2]> = (0..52).flat_map(|a| (0..a).map(move |b| [a, b])).collect();
+    let (mut fold, mut still) = (vec![0.0; all.len()], 1.0);
+    let mut said = Vec::new();
+    for _ in 0..3 {
+        bot.action_prob_for_range(&lbr::PublicState::new(&state), Action::Fold, &all, &mut fold);
+        still *= fold.iter().sum::<f64>() / all.len() as f64;
+        said.push(format!("{:.1}%", 100.0 * still));
+        state.apply(Action::Fold).expect("folding is allowed");
+    }
+    println!("{label}: the first folds {}, the first two {}, the first three {}", said[0], said[1], said[2]);
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let named = |x: &String| x.split_once('=').map(|(a, b)| (a.to_string(), b.to_string())).expect("LABEL=NAME");
@@ -150,6 +169,7 @@ fn main() {
             let (label, name) = named(&args[1]);
             sit(&label, &name, &args[2..])
         }
-        _ => panic!("chair_look ask LABEL=NAME... < hands.txt, or chair_look sit LABEL=NAME PLAYERS KIND TABLES HANDS SEED"),
+        Some("folded") => args[1..].iter().map(named).for_each(|(label, name)| folded(&label, &name)),
+        _ => panic!("chair_look ask LABEL=NAME... < hands.txt, chair_look sit LABEL=NAME PLAYERS KIND TABLES HANDS SEED, or chair_look folded LABEL=NAME..."),
     }
 }

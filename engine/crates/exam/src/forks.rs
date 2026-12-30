@@ -268,6 +268,9 @@ pub struct Job {
     pub hands: u64,
     /// What everybody sits down with in every hand. [`Stacks::Equal`]: 100 big blinds, as in the exam (others: `docs/research/runs/stack_sizes/README.md`).
     pub stacks: Stacks,
+    /// How many sit at the table, the measured one and the first of the others: 2 to [`OTHERS`] + 1. The other chairs are empty. Every exam has all six; for
+    /// fewer see `docs/research/runs/empty_chair/README.md`.
+    pub chairs: usize,
     /// Pairs of play-outs for each fork and way.
     pub pairs: usize,
     /// The ways of averaging that are worked out. The others read 0.
@@ -652,6 +655,10 @@ impl Job {
 
     /// Plays the hands of one table number with every bot.
     pub fn row(&self, number: u64) -> Result<Row, String> {
+        let chairs = self.chairs;
+        if !(2..=OTHERS + 1).contains(&chairs) {
+            return Err(format!("{chairs} players: a table seats 2 to {}", OTHERS + 1));
+        }
         let table = match &self.five {
             // Their books are opened only to average their hands. The other ways don't look, so they may be used on the exam's judging seeds too.
             Five::Weak(kind) => Table {
@@ -698,17 +705,17 @@ impl Job {
                     }
                     _ => None,
                 };
-                (0..OTHERS + 1).map(seat).collect()
+                (0..chairs).map(seat).collect()
             })
             .collect();
         let mut out = Row { number, hands: self.hands, file: 0.0, arms: vec![Sums::default(); self.arms.len()], each: vec![vec![]; self.arms.len()], forks: vec![vec![]; self.arms.len()] };
         for deal in number * self.hands..(number + 1) * self.hands {
             let own = mix(mix(self.seed, 0x666f_726b), deal);
-            let config = Config::new(&self.stacks.of(10_000, OTHERS + 1, own), 50, 100, 0, deal as usize % (OTHERS + 1)).map_err(|e| e.to_string())?;
+            let config = Config::new(&self.stacks.of(10_000, chairs, own), 50, 100, 0, deal as usize % chairs).map_err(|e| e.to_string())?;
             table.kept.borrow_mut().clear();
             let start = State::from_seed(&config, own);
             let remember = |s: &usize| matches!(self.five, Five::People(_)) && !self.measured(*s);
-            for s in (0..=OTHERS).filter(remember) {
+            for s in (0..chairs).filter(remember) {
                 let view = View::new(&start, s, mix(own, 2 + s as u64));
                 players[self.other(s)].begin_hand(&view);
                 if let Some(x) = sitting.get_mut(self.other(s)) {
@@ -748,7 +755,7 @@ impl Job {
                 }
                 if self.side > 0 {
                     let frozen: Option<Frozen> = remembers.then(|| std::array::from_fn(|s| minds.get(s)?.as_ref()?.this_hand()));
-                    if frozen.as_ref().is_some_and(|f| (0..OTHERS + 1).any(|s| self.measured(s) && f[s].is_none())) {
+                    if frozen.as_ref().is_some_and(|f| (0..chairs).any(|s| self.measured(s) && f[s].is_none())) {
                         return Err("hands beside the session's need a bot that says its chances for any hand, by its notes as they stand".into());
                     }
                     for (own, start, plain) in &beside {
@@ -765,7 +772,7 @@ impl Job {
                 forks.extend(new.into_iter().map(|f| Fork { deal, value: share * f.value, kinds: f.kinds.map(|row| row.map(|x| share * x)), ..f }));
             }
             // Only now, when every bot has played the hand against them as they were.
-            for s in (0..=OTHERS).filter(remember) {
+            for s in (0..chairs).filter(remember) {
                 let net = end.payouts(&EvalRanker).expect("the hand is over")[s];
                 let view = View::finished(&end, s, mix(own, 2 + s as u64), net);
                 players[self.other(s)].end_hand(&view);

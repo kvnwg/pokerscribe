@@ -435,10 +435,17 @@ pub struct Council {
     second: Option<Second>,
     /// Files of strong players who aren't us ([`Council::with_strangers`]).
     strangers: Vec<Arc<dyn File>>,
+    /// What it knows of an empty chair.
+    nobody: Notes,
 }
 
 /// What is known of each seat's player. `None`: nothing.
 pub type Known<'a> = [Option<&'a Notes>; SEATS];
+
+/// Whether nobody sits in `seat` ([`Notes::on_nobody`]): no player, so no council that shares, no guest and no account.
+fn is_empty(known: &Known<'_>, seat: usize) -> bool {
+    known[seat].is_some_and(|notes| notes.nobody)
+}
 
 impl Council {
     pub fn new(file: Arc<dyn File>, options: Options) -> Council {
@@ -460,7 +467,8 @@ impl Council {
         let quickest = [Kind::Learned, Kind::Invented, Kind::Amateurs, Kind::Wrong, Kind::Doubles, Kind::People];
         let file: Arc<dyn File> = if options.quiet.is_none() && file.has_gaps() { Arc::new(Untold(file)) } else { file };
         let say = quickest.iter().filter_map(|kind| options.kinds.iter().position(|k| k == kind)).collect();
-        Council { file, library, order, say, options, trial: Trial::default(), fitted: vec![], struck: AtomicU64::new(0), second: None, strangers: vec![] }
+        let nobody = Notes::on_nobody(&library);
+        Council { file, library, order, say, options, trial: Trial::default(), fitted: vec![], struck: AtomicU64::new(0), second: None, strangers: vec![], nobody }
     }
 
     /// The same council with a third answer in its notes: strong, but not one of us. Each of `files` is a guess at such a player, at its full weight beside our own file, so that
@@ -808,14 +816,14 @@ impl Council {
         let (Some(guests), Some(pays)) = (self.trial.guests, self.options.pays) else { return [false; SEATS] };
         let (many, prices) = (self.sharing(players, us, known), self.council_prices(pays, players, us, known));
         let covers = |p: usize| known[p].is_some_and(|x| self.left(x, many[p]) >= prices[p] + (guests.pays + guests.from) * self.times(many[p]));
-        std::array::from_fn(|p| p < players && p != us && covers(p) && self.known_unlike_us(known[p], self.trial.sure))
+        std::array::from_fn(|p| p < players && p != us && !is_empty(known, p) && covers(p) && self.known_unlike_us(known[p], self.trial.sure))
     }
 
     /// Whose account pays the guests' price in a hand, and how much: the fullest host's, whenever a guest sits at the table, whether he stays in or not.
     pub fn guests_cost(&self, players: usize, us: usize, known: &Known<'_>) -> Option<(usize, f64)> {
         let guests = self.trial.guests?;
         let (hosts, open) = (self.hosts(players, us, known), self.open_against(players, us, known));
-        if (0..players).all(|p| p == us || open[p].is_some()) {
+        if (0..players).all(|p| p == us || is_empty(known, p) || open[p].is_some()) {
             return None;
         }
         let many = self.sharing(players, us, known);
@@ -972,6 +980,23 @@ impl Council {
         !(self.file.has_gaps() && self.options.quiet.is_some_and(|quiet| gap() > quiet))
     }
 
+    /// What `notes` say of whoever sits in `seat` at `view`'s table. `None`: a player they know nothing of. An empty chair is no such player
+    /// ([`Notes::on_nobody`]).
+    fn known_of<'a>(&'a self, notes: &'a HashMap<u32, Notes>, view: &View<'_>, seat: usize) -> Option<&'a Notes> {
+        if view.is_empty_chair(seat) { Some(&self.nobody) } else { view.player_id(seat).and_then(|id| notes.get(&id)) }
+    }
+
+    /// The same for the whole table, by seat.
+    fn known_by<'a>(&'a self, notes: &'a HashMap<u32, Notes>, view: &View<'_>) -> Known<'a> {
+        std::array::from_fn(|seat| if seat < view.num_players() { self.known_of(notes, view, seat) } else { None })
+    }
+
+    /// The same by chair from the button.
+    fn known_at<'a>(&'a self, notes: &'a HashMap<u32, Notes>, view: &View<'_>) -> Known<'a> {
+        let (n, button) = (view.num_players(), view.button());
+        std::array::from_fn(|k| if k < n { self.known_of(notes, view, (k + button) % n) } else { None })
+    }
+
     /// The notes on a player we know nothing of.
     fn nothing_known(&self) -> Notes {
         let mut notes = Notes::new(&self.library);
@@ -1066,9 +1091,9 @@ impl Council {
         Ok(notes)
     }
 
-    /// Whether the notes alone say that a player is surely unlike us, as sure as `gate`.
+    /// Whether the notes alone say that a player is surely unlike us, as sure as `gate`. An empty chair is: no council sits there.
     fn known_unlike_us(&self, notes: Option<&Notes>, gate: f64) -> bool {
-        self.unlike_us(notes, self.library.iter().map(|_| 1.0), 1.0, gate)
+        notes.is_some_and(|x| x.nobody) || self.unlike_us(notes, self.library.iter().map(|_| 1.0), 1.0, gate)
     }
 
     /// How sure the notes alone are that a player is unlike us, for measuring: the logarithm of the odds that the gate weighs ([`GATE`] is 2.94 of it).
@@ -1138,8 +1163,8 @@ impl Council {
     fn covered(&self, pays: f64, players: usize, us: usize, known: &Known<'_>) -> [bool; SEATS] {
         let many = self.sharing(players, us, known);
         let left = |p: usize| known[p].map(|notes| self.left(notes, many[p]));
-        let mut covered: [bool; SEATS] = std::array::from_fn(|p| p != us && left(p).is_some_and(|x| x >= pays * self.times(many[p])));
-        let others = || (1..players).map(|k| (us + k) % players);
+        let mut covered: [bool; SEATS] = std::array::from_fn(|p| p != us && !is_empty(known, p) && left(p).is_some_and(|x| x >= pays * self.times(many[p])));
+        let others = || (1..players).map(|k| (us + k) % players).filter(|&p| !is_empty(known, p));
         let Some(own) = self.trial.own.filter(|_| others().all(|p| self.known_unlike_us(known[p], self.trial.sure))) else { return covered };
         // We are the only council here. What the table gave and we haven't used pays for those whose own account is empty: the fullest first, and
         // of two as full the next one clockwise from us.
@@ -1314,12 +1339,6 @@ struct Seated {
     met: [bool; SEATS],
 }
 
-/// What the notes say, by chair from the button.
-fn known_at<'a>(notes: &'a HashMap<u32, Notes>, view: &View<'_>) -> Known<'a> {
-    let (n, button) = (view.num_players(), view.button());
-    std::array::from_fn(|k| if k < n { view.player_id((k + button) % n).and_then(|id| notes.get(&id)) } else { None })
-}
-
 impl Seated {
     fn follow(&mut self, view: &View<'_>) -> State {
         let s = visible_state(view);
@@ -1357,7 +1376,7 @@ impl Seated {
             return second;
         }
         let s = turned(s);
-        let second = self.council.takes_second(&s, &known_at(&self.notes, view));
+        let second = self.council.takes_second(&s, &self.council.known_at(&self.notes, view));
         self.met = std::array::from_fn(|k| second && k < s.num_players() && Some(k) != s.current_player() && !s.is_folded(k));
         self.second = Some(second);
         second
@@ -1375,7 +1394,7 @@ impl Seated {
             return homes;
         }
         if self.council.options.fixed.is_some() {
-            let known = known_at(&self.notes, view);
+            let known = self.council.known_at(&self.notes, view);
             let clock = Clock::starting(self.council.options.fixed.as_ref().and_then(|x| x.limit));
             let s = turned(s);
             self.council.follow(&mut self.followed, &s, &known);
@@ -1384,7 +1403,7 @@ impl Seated {
             self.council.struck.fetch_add(clock.struck() as u64, Ordering::Relaxed);
             return answers;
         }
-        let known: Known = std::array::from_fn(|seat| view.player_id(seat).and_then(|id| self.notes.get(&id)));
+        let known = self.council.known_by(&self.notes, view);
         self.reading.follow(s, view.seat(), self.council.file());
         homes.into_iter().map(|home| self.council.choose(s, home, &self.reading, &known, view.seed())).collect()
     }
@@ -1419,7 +1438,7 @@ impl Player for Seated {
         // decisions, whether we did something with it or not. Else the second file's, by the same rule.
         let n = view.num_players();
         let (costs, many, sure) = {
-            let known: Known = std::array::from_fn(|seat| view.player_id(seat).and_then(|id| self.notes.get(&id)));
+            let known = self.council.known_by(&self.notes, view);
             let sure = known.map(|x| self.council.sureness(x) as f32);
             let chair = |seat: usize| (seat + n - s.button()) % n;
             let costs = self.council.costs(n, view.seat(), &known, |seat| self.followed.open[chair(seat)], |seat| self.met[chair(seat)]);
@@ -1500,7 +1519,7 @@ impl Adviser {
 
     /// What it knows of everybody at `view`'s table, as it stands now, from its own chair.
     pub fn frozen(&self, view: &View<'_>) -> crate::strategy::Frozen {
-        let of = |seat: usize| view.player_id(seat).filter(|_| seat != view.seat()).and_then(|id| self.notes().get(&id).cloned());
+        let of = |seat: usize| self.council().known_of(self.notes(), view, seat).filter(|_| seat != view.seat()).cloned();
         crate::strategy::Frozen { place: view.seat(), notes: (0..view.num_players()).map(of).collect() }
     }
 
