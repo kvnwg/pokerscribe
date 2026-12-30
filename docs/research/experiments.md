@@ -14071,6 +14071,15 @@ Beside it: the steeper line (`rise=0.04`) doesn't keep a cheat out, he may strik
 - **A free book for 50 blinds** (`docs/research/runs/stack_sizes/training/free_check/`): among strangers with 50 blinds each it is 3.79 ± 0.17 ahead of `five` without the thinking and 1.53 ± 0.56 with it, 4.34 ± 0.22 at weak tables without it. Three of the four rows of its rule hold so far, one narrowly.
 - **A book for fewer chips at 100 blinds** (`docs/research/runs/stack_sizes/`): among strangers the one for 75 blinds costs nothing (-0.2 ± 0.6), the one for 50 costs 3.3 ± 0.7.
 
+## 30 December 2026: a free book for 50 blinds is good enough for the shelf, and the paid one isn't bought ($0)
+
+`docs/research/runs/stack_sizes/training/free_check/README.md`; cards 1,320,791 to 797. `free50` is `five`'s tree with 50 blinds, 90 card groups, 161 million rounds, four hours on a free machine. Everybody has 50 blinds, both files in the same chair on the same cards.
+
+- **GO:** `free50` is ahead of `five` by +3.79 ± 0.17 among two strangers who practised at 50, and by +1.53 ± 0.56 with the thinking on (1.0 and 2.5 errors were asked, so narrowly). At the weak tables +4.34 ± 0.22, with the thinking +1.79 ± 0.68. fcpa6 wins 23.25 ± 1.07 less from it, wide-T 61.19 ± 7.16 less.
+- **`formula` with the thinking on: -1.36 ± 1.10.** The lab had -1.69 ± 1.19 there with other files. An exam may fail on it.
+- **The paid file isn't asked for:** at 100 blinds the finer of two files of one tree is +1.54 ± 0.23 ahead alone and +0.60 ± 0.61 with the thinking on, where 0.5 and two errors were asked.
+- Nothing is adopted. The exam that would put it on the shelf: `docs/research/runs/stack_sizes/exam_50/PLAN.md`.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open
