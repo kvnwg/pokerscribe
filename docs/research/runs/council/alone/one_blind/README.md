@@ -57,6 +57,20 @@ All five rules hold. It adopts nothing: it is worth a question in the next exam.
 
 All four: YES. Then the word is ready to be asked for in the next exam, and that exam decides, not this page. A NO on line 2 or 3 alone sends the word back to me, with its loss at the head.
 
+**Rule 3 asks less than I thought** (found in the lab at 16:40 UTC, before the rows were read). He who folds three times with bad hands alone never gets to his raise: in 400 evenings of 300 hands not one differed by what he meant to do afterwards. He isn't asked often enough. So the two forms are one and the same, in the first step too, and all that they show is what his folds cost him. The rule stays as it is, and beside it stand the impatient ones, really played with the plain file, 3,000 evenings each, one of them among four of ours (seed 1,321,295). What our bot wins more with the word than without it, bb/100:
+
+| He folds | and then | With the word |
+| --- | --- | --- |
+| never | raises by the least, every time | **-0.86 ± 0.16** |
+| once, a hand that beats less than three in ten | raises by the least | -0.36 ± 0.13 |
+| the same | plays as always | -0.25 ± 0.12 |
+| the same | raises by the pot | -0.23 ± 0.13 |
+| twice, the same | raises by the least | -0.32 ± 0.12 |
+| once, a hand that beats less than half | raises by the least | -0.27 ± 0.16 |
+| once, any hand | raises by the least | +2.31 ± 0.25 |
+
+Five of our own without any plan cost it 0.2 to 0.3, so folding on purpose brings him next to nothing. The best that somebody can do is not to fold but to raise every question: about 0.6 more, and three raises end it for the evening.
+
 **What it doesn't say.** Nobody here thinks but our own bot: five of our whole bot as the others aren't played (they take minutes for a hand, and the calm program can only guess at them). The folk and the weak tables were measured with the council alone. And the outside bot is one bot: another one with a book may have mended the hole, then the word wins nothing from it and costs what it costs among our own.
 
 **A stronger form may exist.** On the same day another session of this project found three sentences that win 21 ± 0.5 from `second` and 17 ± 0.5 from `small`, and nothing from us (`docs/research/runs/exam/thinker/fuzzing/README.md` on its branch, "Weapons"; its figures, not checked here): most of it on the turn, by betting a tenth of the pot unless the hand is good. That is another hole of the same family, small bets that a book reads as bigger ones, and it wins twice as much as one blind does. But it is a habit that is always on, and it shows the hand: whoever sees a tenth of the pot knows that we are weak. One blind says nothing about our cards. The two fit together: first the one-blind question finds out who plays from a book, then only he gets the tenth of the pot. That would be the next build, if this step says YES.
@@ -104,7 +118,7 @@ ask:on:both:council:FIVE?tables=CARDS&read=never-all-in+near-all-in+tiny-first&m
 - The word finds its place: the whole name opens and plays, with and without the head.
 - With an empty purse (`ask:purse=0:`) the bot below plays move for move as alone: 1,928 decisions of the told council in four evenings with two weak players and three strangers, 247 of the told whole bot with its head, not one different.
 - `ask.rs` looks at nothing in the council that the told form changes. It asks the bot below for its move, or its chances, and sees what the whole table sees. Its notes are its own: `shared=off` says that none of the others is our bot, and the word never thought so; what it holds likely is that those at one table are the same program, whoever's it is.
-- What it wins there is what it wins in today's form: among five of the lab's file with the hole, 10.8 ± 2.1 bb/100 (12 evenings of the told council; the plain file beside it 10.3 ± 1.6).
+- What it wins there is what it wins in today's form: among five of the lab's file with the hole, 10.8 ± 2.1 bb/100 (12 evenings of the told council; the plain file beside it 10.3 ± 1.6), and 11.6 ± 4.0 for the told whole bot with its head (8 evenings). Among five of ours the told council loses 0.26 ± 0.12.
 - Not checked: `upper=...`, which isn't on main yet.
 
 **What has to stand apart.** The strong tables with and without the word is right, and nothing speaks against it. The same is true at the weak tables: 2 to 9 bb/100 of our gain there would be the word's (the table above). So the bot without the word should answer the exam's questions, and the word gets its own line at both kinds of table. The attackers are the exception: whoever sits there has to meet the bot **with** the word, for it is a new thing to attack.
