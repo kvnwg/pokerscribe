@@ -101,6 +101,8 @@ git fetch -q origin COMMIT && git checkout -q --detach COMMIT && COMMIT=COMMIT M
 - **How long:** 50 minutes each; the clock says where the list ends, never a figure. By the lab's speed a machine makes about one round, which is 80 sessions at each of the two mixed tables and 32 against each stranger; six machines make about 480 and 190. More machines only make the errors smaller.
 - **A machine without `small` or `second`** leaves out that one's blocks and says so. Without `five` or its mend it stops and says so.
 
+- **Tried in miniature** on the lab's files with practice cards, 04:17 to 04:31 UTC: two machines played and pushed all 14 blocks, the reader read both packs, the start line given again after a lost container played nothing twice, a machine without `five` stopped and said so, and the mend changes what the file plays (18 of 20 sessions). Not tried: the real files themselves, which aren't here.
+
 **How it is read,** once, when all machines are done (`read_told.py FOLDER real`), bb/100 and priced as above:
 
 1. **Mixed tables:** two and three weak ones together, half each. A told form holds if it is ahead of today's bot as it is by more than two errors, isn't behind it by two errors at either of the two, and isn't behind today's told by two errors.
