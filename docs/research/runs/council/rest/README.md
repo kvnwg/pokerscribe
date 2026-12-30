@@ -1,24 +1,70 @@
 # Where the rest lies: what stands between our council and somebody who knows the weak players' ways ($0, lab file)
 
-**Status, 30 December 2026, 04:50 UTC: the first word, from 32 sessions a table.** The plan below stood here before the first counted hand. The answer comes by 09:00 UTC. Nothing here adopts anything.
+**Status, 30 December 2026, 08:52 UTC: THE ANSWER.** The plan stood here before the first counted hand. Nothing here adopts anything.
 
-**First word: the rest lies in what our kinds of model can't say at all.** That step is worth +141.9 ± 12.2 bb/100 of the way from A (+40) to the truth (+246). Our caution is second with +50.7 ± 7.4, 91 ± 14 behind.
+**The rest lies in how these players answer our bets.** Our kinds of model expect the wrong folds, calls and raises, and that costs more than everything else together. Waiting, paying, learning for longer and knowing the right kind are small beside it.
 
-| Step (lab file, 32 sessions a table) | Mean of the exam's three | `formula` | `amateur` | `learned` | `folk`, beside |
+| Step, in the order of size (lab file, 36 sessions a table) | Mean of the exam's three | `formula` | `amateur` | `learned` | `folk`, beside |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| What we have, A (`lent`) | +40.3 ± 3.7 | +66 ± 7 | +10 ± 6 | +46 ± 6 | +30 ± 8 |
-| Waiting and paying | +14.0 ± 4.2 | +3 ± 7 | +17 ± 8 | +22 ± 7 | +3 ± 7 |
-| Caution about the moves | +50.7 ± 7.4 | +96 ± 15 | +22 ± 13 | +34 ± 10 | **-29 ± 13** |
-| The average over the kinds | -7.2 ± 9.8 | -16 ± 20 | +10 ± 18 | -17 ± 11 | -44 ± 18 |
-| Learning in one evening | +6.6 ± 10.1 | +15 ± 21 | -2 ± 17 | +7 ± 13 | +16 ± 16 |
-| **What our kinds can't say** | **+141.9 ± 12.2** | +285 ± 26 | +119 ± 20 | +22 ± 15 | +57 ± 18 |
-| The truth, all steps together | +246.3 ± 9.9 | +449 ± 23 | +177 ± 14 | +113 ± 12 | +33 ± 14 |
+| 1. **What our kinds can't say at all** (of it, how they answer a bet: +106.3 ± 8.2) | **+138.6 ± 11.0** | +282 ± 24 | +120 ± 18 | +14 ± 14 | +64 ± 20 |
+| 2. Our caution about the moves | +49.0 ± 6.9 | +90 ± 14 | +23 ± 13 | +34 ± 9 | **-34 ± 12** |
+| 3. Waiting and paying (waiting +9.0 ± 4.1, paying +5.6 ± 3.3) | +14.7 ± 4.2 | +8 ± 7 | +13 ± 8 | +23 ± 7 | +3 ± 7 |
+| 4. Learning in one evening | +2.8 ± 9.2 | +8 ± 20 | -4 ± 16 | +4 ± 12 | +13 ± 15 |
+| 5. The average over the kinds | +1.7 ± 9.4 | -2 ± 19 | +18 ± 17 | -11 ± 11 | -42 ± 16 |
+| What we have today, A (`lent`) | +41.6 ± 3.4 | +67 ± 6 | +12 ± 6 | +46 ± 6 | +35 ± 7 |
+| All of it, somebody who knows them | +248.3 ± 9.6 | +453 ± 22 | +182 ± 14 | +111 ± 12 | +39 ± 14 |
 
-- **Knowing which kind is right brings nothing** (-7 ± 10), and neither does watching the same five for 2,000 hands (+7 ± 10, all four kinds together +12 ± 8). Our models aren't short of hands, they are short of words: they can't take the shape these players have.
-- **Most of the big step is the sort of people, not the person.** 200 other people by the right maker win +115 ± 11 more than our best kind, the very person another +34 ± 10.
-- **Caution is dear at the exam's three and right at the folk,** where playing without it costs 29 ± 13. With the true players as the model it costs 102 ± 9.
-- B (`trim`) stands at +31.7 ± 3.7, A 8.6 ± 3.4 ahead: both fit what was known.
-- The check by chips: rung 3 +98 ± 9 beside +105 priced, rung 6 +246 ± 13 beside +246. The pricing holds.
+- **The order is clear at the top:** the first step is 89.6 ± 12.9 ahead of the second. The last two aren't told apart, nor from 0.
+- **It counts in the exam's form too,** with purse, gate and caution: A with these players' true answers to a bet wins +69.2 ± 5.1 more than A. That alone is more than A wins today.
+- **Caution isn't simply a cost.** It costs at the exam's three and it is right at the folk, who are made of real people. Whoever takes it away wins the exam and loses among people. So it isn't the next thing to climb.
+- **At the folk little is left:** somebody who knows them, with our caution, wins 14.7 ± 7.8 more than A; at the exam's three 106.5 ± 5.2. So most of the 100 and more is there because the exam's weak players play like nobody we expect, not because our bot reads people badly.
+- B (`trim`) stands at +34.0 ± 3.6, A 7.6 ± 3.4 ahead. Chips agree with the priced figures at every rung (+96 ± 8 beside +105, +250 ± 12 beside +248).
+- The first word (04:50 UTC, 32 sessions) said the same: +141.9 ± 12.2, then +50.7 ± 7.4. The ladder stood still after its ninth round (04:50) and was read again at 07:58, not at 08:30, because no more rounds could come.
+
+## How to climb the big step (a proposal, written 08:40 UTC)
+
+**What is wrong, seen from the outside.** Two of our four kinds, G (invented) and R (amateurs), think that hardly anybody folds on the flop. Everybody does, the open folk too, who are made of real people. Folds of 100 when somebody bets on the flop (a description from 40 tables a crowd that nobody counts, `answers`; the folk by what they really did):
+
+| | Really | G | T | D | R |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `formula` | **67** | 34 | 56 | 64 | 40 |
+| `amateur` | **65** | 34 | 56 | 63 | 36 |
+| `learned` | **59** | 37 | 57 | 64 | 38 |
+| `folk` | **56** | 38 | 60 | 68 | 38 |
+
+And they can't mend it in one evening. To fold as often as the crowd, G's correction on the flop has to move by 1.1 (folk) to 4 (`formula`), but it is pulled back to 0 as if 1 were its usual size (`starts.py`).
+
+| Way | What it is | Why | What we know |
+| --- | --- | --- | --- |
+| 1. `start=1` (new, off) | The corrections start where each kind would answer bets as often as **the open folk** do. Twelve numbers, none from the exam's crowds | It mends the error above from the first hand, needs no evening, and isn't teaching to the exam | New this morning. On practice cards (12 sessions at `formula`, hints) nothing clear yet: +8.8 ± 8.9 in the exam's form, without caution -15 ± 26 alone and +38 ± 25 on top of way 2 |
+| 2. `pull=1:2:0.03` | Corrections may go twice as far after the flop | The same error, mended by hearing more of the evening | +5.8 ± 1.7 on our own practice makers (`../bold/corrections/README.md`, another session's work); here only beside way 1, since the two may do the same job |
+| 3. `met=` (measuring only) | Kind T gets one more type, learned from what our chair saw on 100 earlier evenings with such people | The crowd's ways are more than half of the big step, and nobody has to be told apart | +21.0 ± 8.1 without caution at the right crowd. Its counted test in the exam's form is still playing (below) |
+
+- **The ceiling for all three is +69 ± 5,** what A wins more with the true answers. It plays beside them.
+- **Tried and not worth an hour** (practice cards, hints): more invented people who may hardly look at their cards (`blunt=150`), -28 ± 37 at `formula` and -42 ± 23 at `amateur` with kind G alone. Learned this evening from nothing: -23 ± 10 (counted, below).
+- **What each would teach us:** if way 1 wins, half of our models were simply made wrong and new ones should be drawn the folk's way. If only way 3 wins, the bot has to keep what it saw on other evenings.
+
+**One hour, one command a machine, all three ways at once** (`climb.sh`, cards nobody has played, the real file as well as the lab's):
+
+```
+bash docs/research/runs/council/rest/climb.sh formula FILE CARDS ROOM $(($(date +%s) + 3600))
+```
+
+and the same with `amateur`, `learned`, `folk` and `gut`, five machines. ROOM is `cargo build --release -p council --example room` of this branch. `SMALL=1` in front tries it in a minute or two. The rows of all machines in one folder: `python3 climb.py FOLDER`.
+
+**How it is read (written before its first hand):** once, when the machines stop, whole rounds only, at least 32 sessions a table, else nothing is claimed.
+
+- **A way goes on** if A with it is ahead of A by 2.5 errors in the mean of `formula`, `amateur` and `learned` (priced), and not behind by 2.5 errors at the folk or at `gut`. Between two ways that both go on and are less than two errors apart, the lower number is taken.
+- For way 3 the fair figure is `met others`. `met its own` has met the very crowd that the exam seats, so a win of that alone says only that knowing people pays. **Whether a bot in the exam may have met the exam's crowds is not for me to say.**
+- Going on means the exam's own road, with the strikes: a braver idea of who folds is also a new thing to fool. Nothing is adopted by this.
+
+**Which steps need the real file:** only waiting, paying and caution (steps 2 and 3 of the table), because the gate, the purse and the price see our file. The other steps are about the players and our models. By the plan's rule 6 caution is among the two biggest, so it should be checked, one table a machine, an hour each:
+
+```
+ONLY=file TABLES=formula bash docs/research/runs/council/rest/ladder.sh FILE CARDS ROOM $(($(date +%s) + 3600))
+```
+
+and the same with `amateur`, `learned` and `folk`; then `python3 ladder.py FOLDER`. **First the climb, then this:** whatever caution costs, at the folk it is right.
 
 **The question** (the manager, 02:36 UTC). At weak tables somebody who knows the five players' own ways (never their cards) wins about 259 bb/100 more than our file, the average of our four kinds of model about 102 (`../room/README.md`, 25 December), and today's new forms about 30 to 45. Which step loses how much?
 
@@ -196,6 +242,8 @@ The example `answers` asks both the players' own books and our four kinds about 
 - None of the people met sits at a table that counts. What is learned comes only from moves and shown cards, seen from our chair.
 
 ## Is the tilt the missing word? (written 07:50 UTC, before its first counted hand)
+
+**08:36 UTC: paused, unread,** in favour of the runs above. It goes on after them and is read once, when it is whole.
 
 `tilt=X` gives every correction a second number: how much more, or less, than its model a player looks at the cards. X is its usual size, 0 is off (the default, and no agent's name can hold the word). On practice cards one evening shows nothing clear (16 sessions, `tilt=1`: +16 ± 26 at `formula`, +1 ± 15 at `amateur`). So the question is asked where data isn't short:
 

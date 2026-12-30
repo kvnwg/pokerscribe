@@ -3,6 +3,7 @@
 //! the 12 models that a council asks first. For looking only (`docs/research/runs/council/rest/README.md`).
 //!
 //! answers KIND TABLES FIRST COUNT HANDS: so many tables of formula, amateur or learned players, with a wild player in our chair, who bets and raises any size.
+//! The folk (KIND folk, the open people only) have no such book: there it counts what they really did with the hand they really held, and asks our kinds about that hand.
 
 use arena::{mix, Agent, Player, SessionConfig, View};
 use blueprint::seat::visible_state;
@@ -38,18 +39,22 @@ fn at(street: usize, price: usize, class: usize, source: usize) -> usize {
     ((street * 4 + price) * 3 + class) * SOURCES + source
 }
 
-fn count(sums: &mut Sums, game: &Config, s: &State, ids: &[u32], five: &[Open], kinds: &[Vec<Model>]) {
+fn count(sums: &mut Sums, game: &Config, s: &State, ids: &[u32], five: Option<&[Open]>, kinds: &[Vec<Model>]) {
     let mut now = State::new(game, *s.deal()).expect("the same cards");
     let mut held: Vec<Vec<f64>> = vec![vec![]; ids.len()];
     let mut boards = Boards::default();
     for m in s.history() {
         let seat = m.seat as usize;
         if ids[seat] > 0 {
-            let book = &five[ids[seat] as usize - 1];
+            let book = five.map(|x| &x[ids[seat] as usize - 1]);
             let view = View::new(&now, seat, 0);
             let range = &mut held[seat];
             if range.is_empty() {
                 *range = vec![1.0; HANDS];
+                if book.is_none() {
+                    let held = mask(&s.deal().hole[seat]);
+                    range.iter_mut().zip(&Starts::get().hands).for_each(|(w, x)| *w = (mask(x) == held) as u64 as f64);
+                }
             }
             let dead = mask(now.board());
             range.iter_mut().zip(&Starts::get().hands).filter(|x| dead & mask(x.1) != 0).for_each(|(w, _)| *w = 0.0);
@@ -69,7 +74,11 @@ fn count(sums: &mut Sums, game: &Config, s: &State, ids: &[u32], five: &[Open], 
                 (0..SOURCES).for_each(|source| add(source, 0, range, 1.0));
                 for (part, did, action) in [(1, Did::Fold, Action::Fold), (2, Did::Raise, Action::RaiseTo(2 * now.max_bet()))] {
                     let mut weights = range.clone();
-                    book.weigh(&view, did as usize, &mut weights);
+                    match book {
+                        Some(book) => book.weigh(&view, did as usize, &mut weights),
+                        None if Did::of(m.action) as usize == did as usize => {}
+                        None => weights.fill(0.0),
+                    }
                     add(0, part, &weights, 1.0);
                     let seen = Seen::new(&now, action);
                     if did == Did::Raise && !f.can_raise {
@@ -84,7 +93,9 @@ fn count(sums: &mut Sums, game: &Config, s: &State, ids: &[u32], five: &[Open], 
                     }
                 }
             }
-            book.weigh(&view, Did::of(m.action) as usize, range);
+            if let Some(book) = book {
+                book.weigh(&view, Did::of(m.action) as usize, range);
+            }
         }
         now.apply(m.action).expect("a legal move");
     }
@@ -94,7 +105,7 @@ fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect();
     let [kind, tables, first, count_tables, hands] = &args[..] else { panic!("answers KIND TABLES FIRST COUNT HANDS") };
     let number = |x: &String| x.parse::<u64>().expect("a number");
-    let (kind, tables, first, count_tables, hands) = (exam::Kind::named(kind).expect("formula, amateur or learned"), number(tables), number(first), number(count_tables), number(hands));
+    let (kind, tables, first, count_tables, hands) = ((kind != "folk").then(|| exam::Kind::named(kind).expect("formula, amateur, learned or folk")), number(tables), number(first), number(count_tables), number(hands));
     let kinds: Vec<Vec<Model>> =
         library(&Kind::ALL, 1, None).into_iter().map(|models| unlike::order(&models).into_iter().take(12).map(|i| models[i].clone()).collect()).collect();
     let usual = SessionConfig::new(tables, 1);
@@ -102,8 +113,8 @@ fn main() {
     let part = |thread: u64| {
         let mut sums: Sums = vec![[0.0; 3]; 3 * 4 * 3 * SOURCES];
         for table in (first..first + count_tables).filter(|t| t % 4 == thread) {
-            let five = Open::table(kind, tables, table).expect("a tuning seed");
-            let others = five.iter().map(|x| x.agent("open"));
+            let five = kind.map(|kind| Open::table(kind, tables, table).expect("a tuning seed"));
+            let others = five.as_ref().map_or_else(|| folk::tables::table(tables, table).expect("open people"), |x| x.iter().map(|x| x.agent("open")).collect());
             let mut players: Vec<Box<dyn Player>> = std::iter::once(Agent::new("wild", || Box::new(Wild))).chain(others).map(|x| x.player()).collect();
             players.iter_mut().for_each(|p| p.begin_session(0));
             let (mut ids, mut decisions) = ((0..6).collect::<Vec<u32>>(), arena::Decisions::new());
@@ -111,7 +122,7 @@ fn main() {
                 let deal = mix(mix(tables, table), 0xA25 + h);
                 let seeds: Vec<u64> = ids.iter().map(|&id| mix(mix(deal, 1), id as u64)).collect();
                 let hand = arena::play_hand_known(&game, &nlhe::Rake::NONE, nlhe::Deal::from_seed(deal, 6, 0), &mut players, &seeds, &ids, &mut decisions).expect("a seeded deal is valid");
-                count(&mut sums, &game, &hand.state, &ids, &five, &kinds);
+                count(&mut sums, &game, &hand.state, &ids, five.as_deref(), &kinds);
                 players.rotate_right(1);
                 ids.rotate_right(1);
             }

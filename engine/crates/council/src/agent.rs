@@ -323,7 +323,7 @@ impl Trial {
     /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `bold=PAYS:FROM:WAY+...` ([`Bold`]),
     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
-        let (mut trial, mut rest, mut company, mut tilt) = (Trial::default(), vec![], None, 0.0);
+        let (mut trial, mut rest, mut company, mut tilt, mut start) = (Trial::default(), vec![], None, 0.0, 0.0);
         for word in words.split('&') {
             let wrong = || format!("{word}: not a trial");
             let on = |value: &str| match value {
@@ -384,7 +384,7 @@ impl Trial {
                 Some(("pull", x)) => {
                     let numbers = x.split(':').map(|x| x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong));
                     let &[before, after, floor] = &numbers.collect::<Result<Vec<f64>, _>>()?[..] else { return Err(wrong()) };
-                    trial.pull = Some(Pull { before, after, floor: Some(floor).filter(|x| *x < 0.5).ok_or_else(wrong)?, tilt: 0.0 });
+                    trial.pull = Some(Pull { before, after, floor: Some(floor).filter(|x| *x < 0.5).ok_or_else(wrong)?, tilt: 0.0, start: 0.0 });
                 }
                 Some(("fitted", x)) => trial.fitted = x.parse().ok().filter(|n| (1..=1000).contains(n)).ok_or_else(wrong)?,
                 Some(("voice", x)) => trial.voice = Some(x.parse().ok().filter(|m| (0.01..=0.99).contains(m)).ok_or_else(wrong)?),
@@ -393,11 +393,16 @@ impl Trial {
                 Some(("deals", x)) => trial.deals = x.parse().ok().filter(|n| (1.0..=100.0).contains(n)).ok_or_else(wrong)?,
                 // Only for measurements: no agent's name may hold it.
                 Some(("tilt", x)) => tilt = x.parse().ok().filter(|m| (0.0..=3.0).contains(m)).ok_or_else(wrong)?,
+                // Nor this one.
+                Some(("start", x)) => start = x.parse().ok().filter(|m| (0.0..=2.0).contains(m)).ok_or_else(wrong)?,
                 _ => rest.push(word),
             }
         }
         if tilt > 0.0 {
             trial.pull.as_mut().ok_or("tilt=X is for models that are corrected, with pull=")?.tilt = tilt;
+        }
+        if start > 0.0 {
+            trial.pull.as_mut().ok_or("start=X is for models that are corrected, with pull=")?.start = start;
         }
         match (company, &mut trial.guests) {
             (Some(company), Some(guests)) => guests.are = company,
