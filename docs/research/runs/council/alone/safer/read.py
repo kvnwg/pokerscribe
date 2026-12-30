@@ -106,7 +106,9 @@ def way_of(words):
     x = dict(w.split("=") for w in words.split("&"))
     fitted = "pull" in x
     if x.get("sizes") == "agree":
-        return "safestcalls" if x.get("calls") == "agree" else "safest"
+        return "safest" if x.get("calls") == "off" else "careful" if x.get("bluffs") == "agree" else "safestcalls"
+    if x.get("calls") == "agree" and x.get("bluffs") == "off":
+        return "callers"
     if x.get("calls") == "off" and x.get("bluffs") == "off":
         return "safer"
     usual = "today" if x.get("agree") != "off" else "agreed" if x.get("bluffs") == "agree" else None

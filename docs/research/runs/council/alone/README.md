@@ -1,6 +1,6 @@
 # Trust more when we sit alone: a price that goes by the square ($0 so far)
 
-**Status, 29 December 2026, 23:30 UTC: the rule is built and off in every named council (`copies=2`). A first look says that it wins about 25 bb/100 more than today's council at the weak tables. Whether it loses anything among strong players isn't settled; a stricter check (`sure=0.999`) that would stop it is built and being tried. Five free machines play the forms at the weak tables tonight.** Nothing here adopts anything, and how safe is safe enough is for the owner to say.
+**Status, 30 December 2026, 00:20 UTC: the rule is built and off in every named council (`copies=2`). On the real file it wins 31.6 ± 2.2 bb/100 more than today's council at five kinds of weak tables (552 sessions so far), and it loses 1.7 ± 0.6 among strong strangers, because it takes them for weak ones. A repair is built, a gate that rises with every hand (`rise=`), and being tested on free machines.** Nothing here adopts anything, and how safe is safe enough is for the owner to say.
 
 **Like you're five.** Our robot plays tricks on weak players, and because one of them could be a cheat, it has pocket money: when the money is gone, the tricks stop. If five of our robots sit at one table, a cheat could rob all five, so each of them has to be careful with its money. But if our robot sits there alone, the pocket money hardly stops the cheat (the cheat is so busy with the weak players that our book thinks it is paying all the time), and it stops a lot of good tricks. So: as long as the others could be robots like us, be stingy. Once we know that we are alone, be generous.
 
@@ -81,6 +81,45 @@ A credit of 60 blinds could keep the council open all evening against a strong s
 | `folk` | -3.8 ± 2.3 | +4.6 ± 5.0 | +14.7 |
 
 99% costs about nothing there, 99.9% perhaps 3 bb/100. Both are played on the same cards at the weak and strong tables now (`surer.sh`, `line.sh`).
+
+## A gate that rises with every hand (`rise=X`)
+
+**What strong strangers showed** (real file, rounds 0 to 7 and the first look, 56 sessions beside `small` and 40 beside `second`, `strong_real.sh` and `strong_more.sh`, priced, less today's council): `alone-fitted` **-1.7 ± 0.6 bb/100** (-1.9 ± 0.9 and -1.6 ± 0.8), `alone-agreed` -1.0 ± 0.7, `alone-fitted` with `sure=0.999` -1.3 ± 0.7. That is a loss, and it would fail an exam. It comes from about two changed moves an evening, most of them extra value bets against one player, all through the evening.
+
+**Why a lab doesn't show it** (`STRONG_TABLES.md`: no loss, ± 0.14): by `nearness` (`../bold/real_cheat/`) the real file and the real strangers make another move on 11 to 14% of the chances before the flop and on 27 to 30% after it. Two files from the lab differ by 5% and 16%, so there the council is hardly ever open.
+
+**The cause.** The gate asks whether a player is unlike our file. A strong stranger is, only because he isn't us. How sure the notes are, in the logarithm of the odds (the gate is 2.94), at the hands at which the council was open:
+
+| Hands of the evening | 0 to 50 | 50 to 100 | 100 to 150 | 150 to 200 | 200 to 300 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `learned`, the weak kind that grows slowest: a tenth below, half below | 3.4, 4.9 | 3.9, 8.0 | 6.2, 13.2 | 11.5, 18.3 | 14.5, 26.3 |
+| `formula` | 4.1, 6.1 | 5.2, 13.2 | 14.2, 24.8 | 21.4, 38.6 | 34.2, 56.0 |
+| The strong stranger `small`: half below, nine tenths below | 3.2, 5.1 | 3.0, 8.8 | 3.9, 7.0 | 3.1, 3.4 | 3.4, 5.4 |
+
+Against weak players the notes climb by 0.1 to 0.25 with every hand. Against a strong one they hover just above the line. So the line should climb too: with `rise=0.02` the council must be surer by 0.02 for every hand that it has notes on a player for. Tried on those logs, it keeps 95 to 99% of the open decisions at the weak tables, worth the same, and 18% at the strong one.
+
+**How it will be read, written at 00:17 UTC on 30 December, before any hand with `rise=` was looked at.** Forms: `lent` and `safer`, each as it is and with `rise=0.02` (`forms.txt`), and later the same for whatever `safer/README.md` finds.
+
+1. **Strong tables.** Priced, less today's council on the same cards, `small` and `second` counting the same. A form may go to an exam only if its figure less two errors is above -0.75 bb/100. Rounds 0 to 13 on the manager's machine are a first look. **The answer is read once, from rounds 14 to 133, which four free machines play** (`strong_free/`).
+2. **Weak tables.** `rise=0.02` must keep at least 90 of 100 parts of what the same form wins over today's council in the mean of the five kinds, on the same cards.
+3. If 0.02 fails 1 and keeps 2, 0.03 is played. If no `rise` passes both, the new trust rule doesn't go to an exam as it is.
+
+**Two steeper rises, added at 00:50 UTC, before any hand with `rise=` from the free machines was looked at.** Why:
+
+- `room --track` on the real strangers (24 sessions each, seed 1,320,451 from session 5,000, today's council, not counted): after 299 hands 24% of the seats of `small` and 12% of `second` stand above the gate, and the highest tenth of `small` is at +10.7 and climbing. A helper showed that chance alone does that ([`STRONG_TABLES.md`](https://github.com/kvnwg/pokerscribe/blob/claude/mixed-pots-1/docs/research/runs/council/alone/STRONG_TABLES.md) on his branch): the notes on a strong stranger walk up and down by luck, 0.6 a hand, and the longer the evening the more seats walk over a fixed line.
+- For such a walk the right line climbs by half of what the slowest weak player climbs (0.1 a hand): about 0.05.
+- On the logs (four weak kinds, 24 sessions each; the strangers from `--track`):
+
+| The gate climbs by | 0 | 0.02 | 0.04 | 0.06 | 0.08 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| open decisions kept at the weak tables | 100% | 97% | 93% | 87% | 79% |
+| of them at `learned`, whose notes climb slowest | 100% | 95% | 86% | 71% | 53% |
+| seats of `small` above the gate | 18.6% | 10.1% | 5.0% | 2.2% | 0.9% |
+| seats of `second` above the gate | 15.0% | 8.8% | 5.2% | 2.6% | 1.2% |
+
+**So the rule becomes** (it takes the place of 2 and 3 above): on the same cards `lent` with 0.02, 0.04 and 0.06 at `formula`, `amateur` and `learned`, and at both strangers beside today's council. Taken is **the steepest rise that keeps at least 90 of 100 parts of what `lent` with 0.02 wins over today's in the mean of the three kinds.** It goes to the exam only if its strong figure (less today's, both strangers counting the same) is above -0.33 in the middle and above -0.75 with two errors taken off. -0.33 comes from the exam's own plan: with a true loss of 0.4 it still passes 9 times in 10.
+
+A gate that asks for more can't help a cheat: he has to act weak for longer to stay in.
 
 ## How it could be broken, and two mends that are being tried
 
