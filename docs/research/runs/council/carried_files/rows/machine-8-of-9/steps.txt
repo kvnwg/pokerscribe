@@ -52,3 +52,6 @@
 2026-12-30T11:46:01Z waits for 4 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
 2026-12-30T11:48:51Z plays practice-formula.schoolB+schoolF.csv
 2026-12-30T11:50:22Z practice-formula.schoolB+schoolF.csv is there
+2026-12-30T11:50:28Z waits for 2 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T11:51:36Z failed: schoolB
+2026-12-30T11:51:36Z it is over
