@@ -38,7 +38,7 @@ def look(at):
         for r in rows[1:]:
             x = dict(zip(head, r))
             by[int(x["hand"])].append(float(x["sure"]))
-        print(os.path.basename(f), "; ".join(f"{h + 1}: {mean(x):+.1f}, {sum(v >= math.log(19) for v in x) / len(x):.0%}" for h, x in sorted(by.items()) if h in (29, 59, 119, 179, 239, 298, 299)))
+        print(os.path.basename(f), "; ".join(f"{h}: {mean(x):+.1f}, {sum(v >= math.log(19) for v in x) / len(x):.0%}" for h, x in sorted(by.items()) if h in (30, 60, 120, 180, 240, 299)))
 
 
 class Strikes:

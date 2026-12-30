@@ -36,4 +36,17 @@ Both strangers count the same. The error is by session.
 5. **The live evenings** stand beside it: what the planner wins more than the best attacker wins from the plain file on the same cards. If a form's live figure is above its upper bound by two errors, the paper is wrong, and the live one counts.
 6. **When the lab can't answer:** if at the plain file `trap6` is behind the best one by more than 0.54 a hand or ahead of it by more than 0.06 (the real figure and two errors), the table isn't the real one in the very thing that was asked. Then the worth is told as it is and once more with the real gap of 0.24 put in, and the page says what the real files would need.
 
+## The look at the strangers (04:09 UTC, before the first counted hand)
+
+24 sessions, 120 seats of each. The mean of what our notes hold against a player (log odds), and the share above the gate:
+
+| After so many hands | 30 | 60 | 120 | 180 | 240 | 299 |
+| --- | --- | --- | --- | --- | --- | --- |
+| Third stranger, trained again | -1.3, 7% | -1.5, 16% | -1.9, 26% | -1.8, 32% | -2.4, 30% | -2.7, 29% |
+| Fourth stranger, trained again | -1.7, 9% | -2.5, 16% | -4.0, 15% | -5.1, 17% | -6.4, 18% | -7.6, 14% |
+| `small`, a real one | 10% | 18% | 14% | 20% | 24% | 24% |
+| `second`, a real one | 8% | 18% | 17% | 14% | 17% | 12% |
+
+At 30, 120 and 299 hands both are within 10 points of a real one, as asked (the closest call: the third at 120 hands, 9 points above `second` and 12 above `small`). The engine's tests ran beside the training at low priority for about 20 minutes, so the third stranger and our own lab file had a little less practice than the recipe gives.
+
 **Seeds:** `among-strangers` in `../../../../seeds.json`: 1,320,801 the look at the strangers, 802 acting weak, 803 the strikes' deals, 804 the evenings; practice from 831 on.
