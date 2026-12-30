@@ -63,9 +63,9 @@ mod pokerscribe_engine {
     /// What the app's play table can count on (`app/play/game.py`, `tools/play`). It goes up by one when the table can't do with an
     /// older module. 2: the reading rule `tiny-first`, which our best bot's name has since 26 December 2026. 3: the council's word `patch=` and
     /// names `patched:FILE|PATCH`, the mend for very big raises before the flop, since the same day. 4: the braver council's words (`lent=`, `rise=`,
-    /// `sizes=` and others), since 30 December 2026.
+    /// `sizes=` and others), since 30 December 2026. 5: the words of the council that is told that it sits alone (`fits=`, `shout=`, `ahead=`, `trust=`).
     #[pymodule_export]
-    const PLAY_TABLE: u32 = 4;
+    const PLAY_TABLE: u32 = 5;
 
     /// The best possible hand rank (a royal flush). The worst is 1.
     #[pymodule_export]
