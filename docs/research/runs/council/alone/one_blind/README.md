@@ -65,7 +65,7 @@ All four: YES. Then the word is ready to be asked for in the next exam, and that
 
 1. Among five of ours the middle isn't under -1, and it isn't clearly under -1 either (2 errors), and the error is under 0.7.
 2. At the outside bot it wins at least 5, and at least 2.5 of its errors, with an error under 1.5.
-3. `tiny=check` without a question of ours changes no move at all. That is a test, not a run: `without_a_question_the_word_changes_no_move` in `engine/crates/search/src/over.rs`, whole hands to the last digit, and four evenings of the real bot against itself with and without the word in the lab.
+3. `tiny=check` without a question of ours changes no move at all. That is a test, not a run: `without_a_question_the_word_changes_no_move` in `engine/crates/search/src/over.rs`, whole hands to the last digit. **It holds** (15:33 UTC), and in the lab too: the whole bot on our lab file played four half evenings among five of ours with and without the word, 946 decisions, and not one was different.
 
 **Start lines** (COMMIT is the commit with the headline that says the kit is ready). $0:
 

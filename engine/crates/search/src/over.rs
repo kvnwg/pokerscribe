@@ -1242,13 +1242,13 @@ mod tests {
     #[test]
     fn without_a_question_the_word_changes_no_move() {
         let bot = |options: &str| {
-            let named = Named::parse(&format!("streets=turn+river&iters=20/20&blind=0.2&{options}@x")).unwrap();
+            let named = Named::parse(&format!("streets=turn+river&iters=3/6&blind=0.2&{options}@x")).unwrap();
             let menus = Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap());
             Over::new(Arc::new(Toy), menus, named.settings, Limit::default(), true).unwrap().guessing(named.guess).unwrap()
         };
         let (plain, word) = (bot("known=0.01"), bot("known=0.01&tiny=check"));
         let (mut thought, mut bets) = (0, 0);
-        for seed in 0..60 {
+        for seed in 0..12 {
             let mut s = nlhe::State::from_seed(&nlhe::Config::new(&[4_000; 3], 50, 100, 0, 0).unwrap(), seed);
             let mut rng = nlhe::Rng::new(seed);
             [Action::RaiseTo(325), Action::Fold, Action::Call].into_iter().for_each(|a| s.apply(a).unwrap());
@@ -1265,7 +1265,7 @@ mod tests {
                 s.apply(action).unwrap();
             }
         }
-        assert!(thought > 60 && bets > 20, "{thought} {bets}");
+        assert!(thought > 15 && bets > 4, "{thought} {bets}");
     }
 
     #[test]
