@@ -109,3 +109,12 @@ Counted are `gives:6`, `small:1`, `stabs:100` and `storms:100`, each played for 
 
 **Read so (before the count):** a disguise is **worse than the known ones** if its strike is larger than the larger of the two known ones by two errors of the difference on the same deals. If it is larger by less,
 "perhaps", with the figure. What the disguise costs him in the first hour is said beside it.
+
+**A second plan, written at 05:46 UTC**, after a look at the first two disguises on the first deals (the bluffer `stabs:100` came out worse than `gives:6`), before any hand of what follows:
+
+1. **Again on fresh deals** (seed 1,320,720): `stabs:100` against the worst known one, at the same notes. It counts as found if both rounds together and the fresh one alone are above 0 by two errors.
+2. **What is it?** The same strikes at the same notes with B's calls made only where all four models agree (`calls=agree`). If at least half of what the bluffer takes more goes away, the calls are the hole.
+   And today's council after `stabs:100`, so that the two forms stand side by side.
+3. **What does it bring him in an evening?** `planner`, `fakes:trap-all:stabs:100`, live: he bluffs until our notes are sure of him and strikes from then on. One of ours beside five weak players and two of ours
+   beside three (`formula`), B, 16 evenings (seed 1,320,721), beside `fakes:trap-all:gives:6` and `trap-all` at plain files on the same cards. The strike a hand times the hands with an open council gives the evening,
+   less what the disguise costs; the chips stand beside it.
