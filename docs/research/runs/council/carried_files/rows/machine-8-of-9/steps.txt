@@ -1,2 +1,4 @@
 2026-12-30T10:55:18Z machine 8/9, practice: started from f75c3d48d05f7e1d52756a0277b280f479201aa0
 2026-12-30T10:55:34Z files here: five patch second small big out; cards: k200 k10 k200-second buckets-200
+2026-12-30T11:13:01Z plays practice-folk.big.csv
+2026-12-30T11:14:04Z practice-folk.big.csv is there
