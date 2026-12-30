@@ -1,6 +1,6 @@
 # Trust more when we sit alone: a price that goes by the square ($0 so far)
 
-**Status, 29 December 2026, 22:40 UTC: the rule is built and off in every named council (`copies=2`). The paper says what a cheat takes from it. What it wins at the weak tables is being played.** Nothing here adopts anything, and how safe is safe enough is for the owner to say.
+**Status, 29 December 2026, 23:30 UTC: the rule is built and off in every named council (`copies=2`). A first look says that it wins about 25 bb/100 more than today's council at the weak tables. Whether it loses anything among strong players isn't settled; a stricter check (`sure=0.999`) that would stop it is built and being tried. Five free machines play the forms at the weak tables tonight.** Nothing here adopts anything, and how safe is safe enough is for the owner to say.
 
 **Like you're five.** Our robot plays tricks on weak players, and because one of them could be a cheat, it has pocket money: when the money is gone, the tricks stop. If five of our robots sit at one table, a cheat could rob all five, so each of them has to be careful with its money. But if our robot sits there alone, the pocket money hardly stops the cheat (the cheat is so busy with the weak players that our book thinks it is paying all the time), and it stops a lot of good tricks. So: as long as the others could be robots like us, be stingy. Once we know that we are alone, be generous.
 
@@ -45,6 +45,43 @@ For five of ours the paper takes `pays=0.95` (25 x 0.19 / 5) and 0.30. A test sh
 
 What each wins at the weak tables decides, and what the cheat takes from the fitted form (nobody has measured it).
 
+## What it wins at the weak tables: a first look
+
+The real file `five`, 8 sessions of 300 hands a kind (16 at `formula`), on the cards of the first rented job, so that its forms stand beside these (`python3 read.py weak`; rows in `rows/weak/`). bb/100, each changed move priced against the very players, one standard error:
+
+| | Over the plain file | Less today's council |
+| --- | ---: | ---: |
+| Today's council | +16.5 ± 3.6 | |
+| Bravest form of the first rented job (`bold-fitted`) | +40.5 ± 6.2 | +24.0 ± 5.7 |
+| **`alone-fitted`:** 0.19 a hand, credit 60, `copies=2`, models fitted to the player | **+50.6 ± 7.4** | **+34.1 ± 7.0** |
+| `alone-fitted-30`: the same with a credit of 30 | +47.2 ± 7.9 | +30.7 ± 7.5 |
+| `alone-agreed`: the same without fitted models | +44.8 ± 7.8 | +28.3 ± 6.9 |
+| `alone-today`: today's careful way at 0.06, with the new counting | +20.6 ± 3.6 | +4.1 ± 1.6 |
+
+By kind, `alone-fitted` less today's: `formula` +35 ± 11, `amateur` +23 ± 15, `learned` +41 ± 14, `gut` +63 ± 21, `folk` (copies of real people) +9 ± 16.
+
+**These cards flatter.** `bold-fitted` has +24.0 here and +14.8 ± 0.9 in the rented job's 400 sessions a kind. What the new counting adds to it is +10.1 ± 6.2. So the best guess for `alone-fitted` is **about 25 more than today's council**, not 34. The careful way gains little from the new counting: what wins is the braver way of listening to the models, and the new counting lets the council play it in more hands.
+
+## Among strong players
+
+A credit of 60 blinds could keep the council open all evening against a strong stranger, who is surely unlike us too. Two looks, five strong strangers at the table:
+
+- **The real file** among five copies of `small`, then of `second` (`strong_real.sh`, `python3 read.py strong`): `alone-fitted` less today's council -1.0 ± 0.7 (16 sessions) and +0.3 ± 1.1 (8 sessions). Not settled.
+- **A lab file** among five lab strangers (`STRONG_TABLES.md` on its own branch, 40 sessions): +0.16 ± 0.19 less today's. No loss, and the council is open in only 0.2 to 0.4% of the hands: the more it sees of a strong player, the clearer it gets that he plays more like our file than like any weak model.
+
+**Where the council is open among strong ones, it is so by luck, early, just above its line** (`sure.sh`, `sure.py`; `alone-agreed`, 13 sessions among five of `small`): of 93 open decisions 73 stood below 99%, 90 below 99.9%.
+
+**So a stricter line is a cheap mend: `sure=X`.** The council acts against a player, and takes him for no council, only once it is that sure. At the weak tables little is won just above the usual line (8 sessions a kind, what the changed moves were worth by how sure the council was):
+
+| bb/100 | 95 to 99% | 99 to 99.9% | More |
+| --- | ---: | ---: | ---: |
+| `formula` | +3.6 ± 2.0 | +1.4 ± 1.7 | +51.1 |
+| `amateur` | -1.1 ± 2.0 | 0.0 ± 0.7 | +19.0 |
+| `learned` | +1.8 ± 2.6 | +5.6 ± 3.8 | +47.9 |
+| `folk` | -3.8 ± 2.3 | +4.6 ± 5.0 | +14.7 |
+
+99% costs about nothing there, 99.9% perhaps 3 bb/100. Both are played on the same cards at the weak and strong tables now (`surer.sh`, `line.sh`).
+
 ## Do five of ours go on counting five?
 
 The rule leans on it: a council that takes its mates for strangers would think that it sits alone. The braver a council plays, the less it plays like our file. Measured on the notes of the strikes (`lost.py`, `lost.txt`; the real file, `trap-all`'s and `trap6`'s warm-ups, somebody acting weak beside five open councils):
@@ -61,7 +98,7 @@ The rule leans on it: a council that takes its mates for strangers would think t
 
 - **One alone:** the bookings of the strikes are lent from five councils, and only 8 sessions a kind were struck (errors of 0.04 to 0.06 a hand). More are being played.
 - **Two, three or four of ours at one table** were never struck. The proof above says that together they use at most a half, a third or a quarter of what was given, so they lie between the two columns.
-- **When does the council know that it is alone?** Only when everybody else is surely unlike our file (95%). A strong stranger may take long to be ruled out, and until then hands are dear.
+- **When does the council know that it is alone?** Only when everybody else is surely unlike our file (95%). A strong stranger is hardly ever ruled out, and while he sits there hands are dear.
 - **A cheat who sits down with four real strangers** meets the "alone" case. That is the case of an ordinary table, and the second column is its price.
 - **Somebody who comes back under a new name** gets the credit of 60 again. Alone that costs little more than the column says, because nearly every hand is open there anyway.
 - **Mixed tables** (some weak, some strong) are another page's: there the gate shuts the council, not the account.
