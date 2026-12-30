@@ -1,6 +1,6 @@
 # Told that it sits alone: what the council wins when it knows that nobody else at the table is one of ours
 
-**Status, 30 December 2026, 04:05 UTC: with two weak of five the word is worth about 10 bb/100, and both forms hold there.** Told that it sits alone, A wins +10.0 ± 1.8 more than untold and +10.5 ± 2.1 more than today's bot; B +9.7 ± 1.8 and +9.9 ± 2.0. Today's bot, told, wins only +2.6 ± 0.7 more. Not at every kind: at `amateur` nothing is won. The strong tables, where the word takes a shield away, are playing, and nothing goes on without them. The cheat's side is reckoned on paper (part 4 below). Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
+**Status, 30 December 2026, 04:52 UTC: at the strong tables the word takes a shield away, and neither form holds there yet.** Told that it sits alone, A loses 1.6 ± 0.7 bb/100 more among five strong strangers than untold: clearly more, by the rule fixed before. B loses 0.8 ± 0.6 more, which isn't shown, but 240 sessions don't show either that it stays above the exam's line of -0.75. So the real file waits. Next, on fresh cards: the same with steeper rises (2b), playing. With two weak of five the word is worth about 10 bb/100 to both forms (part 1). The cheat's side is reckoned on paper (part 4). Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
 
 **Like you're five.** Our helper saves its tricks up when it fears that some of the others at the table are its own brothers, because then a thief could rob all of them at once. At a real table there are no brothers, and we know that, because we sat the robot down. So we tell it: you are alone. Then it needn't save. We look at how much more it wins, and at what a thief gets if we told it wrong.
 
@@ -62,6 +62,32 @@ In chips, less today's bot: A told +8.8 ± 2.9, B told +11.9 ± 2.9, today's tol
 - **`amateur` is the weak spot.** Both forms are behind there, B by two errors less today's told. One of ten figures that far off can be luck, but the real file has to look at this kind by itself.
 - **A and B are level** (+0.6 ± 1.7), so here B's smaller gift to a cheat costs nothing that shows.
 
+## Part 2: five strong strangers (read once, 04:51 UTC, all 240 sessions)
+
+bb/100, priced, 72,000 hands an arm; the third stranger, whose notes look like the real ones':
+
+| | Over the plain file | Less itself untold | Less today's bot | Hands in which it is open |
+| --- | ---: | ---: | ---: | ---: |
+| Today's | +0.08 ± 0.39 | | | 3.1% |
+| A | -0.09 ± 0.29 | | -0.17 ± 0.45 | 0.5% |
+| B | +0.27 ± 0.21 | | +0.20 ± 0.41 | 0.5% |
+| Today's, told | +0.47 ± 0.47 | +0.39 ± 0.41 | +0.39 ± 0.41 | 6.2% |
+| **A, told** | **-1.71 ± 0.69** | **-1.62 ± 0.68** | -1.79 ± 0.76 | 4.2% |
+| **B, told** | **-0.51 ± 0.60** | **-0.79 ± 0.59** | -0.59 ± 0.66 | 4.1% |
+
+**By rule 2 neither holds.** A loses clearly more than untold, and its lower bound over the plain file is -3.06. B isn't clearly below itself untold, but its lower bound is -1.69 where -0.75 is asked. In chips A told is 2.3 ± 1.2 behind the plain file and B told 0.5 ± 1.0.
+
+- **The manager's fear was right:** the price was the shield. Untold, both forms are open in one hand of 200 there, and told in one of 24.
+- **A loses late:** -2.3 ± 0.9 in hands 101 to 300, where the notes have had time to be sure of somebody who is only strong. A steeper rise closes just those hands, but at the mixed tables most is won there as well (+12.0 ± 2.5 for A), so it will cost something.
+- **B loses less than A** (A told less B told -1.2 ± 0.5). What B leaves out are the extra bluffs, and it is stricter with sizes.
+- **How much of this matters at a table of one's own choosing,** which decides nothing here: with +10 at tables with two weak ones and -1.6 at strong ones, the word pays for A where more than one table in seven has two weak ones; for B, with -0.8, more than one in thirteen.
+
+**Who opens the gate late there** (looked at afterwards, 04:57 UTC, for the work on a third answer in the notes, "strong, but not one of ours"; it chooses nothing here). In hands 101 to 300 the changed moves are nearly all against **one strong player who is alone in the hand with us** (96% of them), and the notes aren't just over the line but far above it: half of the moves come at log odds of 10.5 and more, where the line stands at 5 to 9. Two thirds of A's late loss (-1.0 ± 0.5 of -1.5) lie in moves more than 4 above the line, in 123 of the 240 sessions. So it isn't luck at the edge: the notes grow surer of him with every hand, because he really isn't us, and faster than the line rises.
+
+What is lost there is lost by **pushing him**: bets after the flop where nobody had bet (A -1.3 ± 0.5, B -0.7 ± 0.3) and raises before the flop where the file calls or folds (A -0.6 ± 0.2, B -0.5 ± 0.2). Everything else, calls and folds and answers to his bets, wins a little (A +0.3 ± 0.4, B +0.8 ± 0.4). Of A's late moves a line that rises by 0.03 would keep -1.5 ± 0.6 of the loss, by 0.04 -0.8 ± 0.5, by 0.06 nothing (0.0 ± 0.3). My guess for 2b is therefore that 0.03 doesn't mend A. The rows don't say which chair he sits in nor which hand of his moved the notes; `STRONG_TABLES.md` has what is known of the jumps, and `room --track F --every 1` writes it hand by hand.
+
+**What follows, by the plan:** 2b is played now, before the three weak ones: A and B, untold and told, and told with `rise=0.03` and `0.04`, on the fresh cards 1,320,578, 240 sessions, read once by the same two lines. If a steeper form holds there, it plays the mixed tables of part 1 before anything goes to the real file, because a steeper rise wins less there.
+
 ## Part 4: a cheat, on paper (03:45 UTC)
 
 `told_cheat.py`: the evening is worked out by `../bold/safety/paper.py`, the strikes are the real file's as `safer/README.md` and the checker's page give them. bb/100 that a perfect cheat takes from all of ours together, more than from plain files in the same seats, in the middle; in brackets the end of the strike's error, where a page gives one. The cheat needs the first ten hands of each new name to open the gate, for nothing.
@@ -96,12 +122,12 @@ In chips, less today's bot: A told +8.8 ± 2.9, B told +11.9 ± 2.9, today's tol
 git fetch -q origin COMMIT && git checkout -q --detach COMMIT && COMMIT=COMMIT MACHINE=NUMBER/N BRANCH=YOUR-OWN-BRANCH bash docs/research/runs/council/alone/told_real.sh
 ```
 
-- **Who plays:** `five` in its small form with its mend for very big raises, 200 card groups (`room` takes `patch=` since tonight, off unless asked for). Six forms on the same cards: today's, A and B, each untold and told.
+- **Who plays:** `five` in its small form with its mend for very big raises, 200 card groups (`room` takes `patch=` since tonight, off unless asked for). Six forms on the same cards: today's, A and B, each untold and told. **Or the forms that the start line names,** the same for all machines, by their names in `forms.txt`: `FORMS="today trim-rise-0.02 today-told trim-rise-0.03-told"` in front of `COMMIT=`. Today's as it is and told, and each told form's own untold one, have to be among them, or the line is refused; a machine with rows of other forms refuses too.
 - **At which tables,** in one list for all machines, 16 sessions of 300 hands a block (`told_real.sh` starts the program anew for each, half a minute): two and three weak of five at each of the five kinds, with `small` in the strong chairs in the even rounds and `second` in the odd ones; and five of `small`, five of `second`. Fresh cards: 1,320,579 to 583 (folk, formula, amateur, learned, gut), 1,320,584 and 585. People: 1,316,671 from session 130,000 on, 1,317,859 from 110,000 on.
 - **How long:** 50 minutes each; the clock says where the list ends, never a figure. By the lab's speed a machine makes about one round, which is 80 sessions at each of the two mixed tables and 32 against each stranger; six machines make about 480 and 190. More machines only make the errors smaller.
 - **A machine without `small` or `second`** leaves out that one's blocks and says so. Without `five` or its mend it stops and says so.
 
-- **Tried in miniature** on the lab's files with practice cards, 04:17 to 04:31 UTC: two machines played and pushed all 14 blocks, the reader read both packs, the start line given again after a lost container played nothing twice, a machine without `five` stopped and said so, and the mend changes what the file plays (18 of 20 sessions). Not tried: the real files themselves, which aren't here.
+- **Tried in miniature** on the lab's files with practice cards, 04:17 to 04:31 UTC: two machines played and pushed all 14 blocks, the reader read both packs, the start line given again after a lost container played nothing twice, a machine without `five` stopped and said so, and the mend changes what the file plays (18 of 20 sessions). With forms named in the start line it was tried again at 04:55 to 04:59: four machines of 14 played them, and three wrong lists and a change of forms on a machine that had rows were refused. Not tried: the real files themselves, which aren't here. Any commit from `ac6de63b` on has the programs.
 
 **How it is read,** once, when all machines are done (`read_told.py FOLDER real`), bb/100 and priced as above:
 
