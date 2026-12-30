@@ -1,0 +1,4 @@
+Number 12 of 18, 30 December 2026, 01:08 UTC: ready.
+five (small form, 8853ca44...) at ~/bots/five/strategy.bps; five's big-raise patch (53f720e7...) at ~/bots/five/big.patch; card tables k200 with the right sums.
+Also here, all checked at some time by their sha256: big-tree (05a2ae68...), stranger small (ae30338d...), stranger second (1bfd3fde...), the outside bot's B-small.plcp at ~/next-tree-lab/b/ with its buckets-200.
+Free disk: about 5 GB.
