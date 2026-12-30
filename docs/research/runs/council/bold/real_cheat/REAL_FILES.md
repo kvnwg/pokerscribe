@@ -1,6 +1,6 @@
 # A clever stranger against our real bot: how much does he take? (the plan, $0, on free machines)
 
-**Status: being prepared, no hand dealt.** Asked for by the manager on 30 December at 03:09 UTC. It adopts nothing and changes no gate. How safe is safe enough is for the owner to say.
+**Status, 30 December 2026, 04:26 UTC: ready for the real files, no hand of them dealt.** Asked for by the manager at 03:09 UTC. It adopts nothing and changes no gate. How safe is safe enough is for the owner to say.
 
 **Like you're five.** In our toy room we built a second clever cheat, one who doesn't have our robot's brain and has to guess it from his own. In all he takes less than the one who stole it. But from the *tricks* that our robot plays on weak players he takes just as much, or more. Now we do the same with the real robot and a real stranger's brain, and see with which of three sets of tricks he gets most.
 
@@ -75,9 +75,11 @@ They need `five` in its small form (`~/bots/five`), `second` in its small form (
 git fetch -q origin COMMIT && git checkout -q --detach COMMIT && COMMIT=COMMIT MACHINE=NUMBER/7 BRANCH=YOUR-OWN-BRANCH bash docs/research/runs/council/bold/real_cheat/stranger.sh
 ```
 
-It comes back at once and goes on by itself: a few minutes for the programs, then at most an hour of play. It pushes its rows unread every 15 minutes into `rows/` on the machine's own branch. After a stop, a new container too, the same line goes on where it was. `stranger.sh look` says what it is doing. Keep a background wait open so that the container stays awake. The end is the headline `REAL CHEAT, MACHINE NUMBER OF 7: ALL ITS ROWS ARE THERE`. Never merge such a branch: fetch `rows/` from it.
+COMMIT is the one with the headline "THE REAL CHEAT: READY FOR THE REAL FILES" on `claude/bold-safety-1`. The line comes back at once and goes on by itself: a few minutes for the programs, then at most an hour of play. It pushes its rows unread every 15 minutes into `rows/` on the machine's own branch. After a stop, a new container too, the same line goes on where it was. `stranger.sh look` says what it is doing. Keep a background wait open so that the container stays awake. The end is the headline `REAL CHEAT, MACHINE NUMBER OF 7: ALL ITS ROWS ARE THERE`. Never merge such a branch: fetch `rows/` from it.
 
 Any number of machines from 3 on works, in place of 7. The last two play five of ours, so **if only some can start, start the low numbers first.**
+
+**What was tried** (lab files, practice seeds, 6 deals in place of 300, 03:34 to 04:25 UTC): every kind of step, a stop in the middle, a new container that finds its rows on its branch and deals none of them again, a machine without the files (it says so in a headline and stops), and the reading of the packs. Not tried: how long a real step takes. By the lab's times and the first rented job's, two sessions beside weak players take about 8 minutes with all three councils, and four sessions of five of ours about 9 minutes a council.
 
 **Then, to read:**
 
