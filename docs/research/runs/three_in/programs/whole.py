@@ -50,7 +50,7 @@ def command(table, first, count):
     today, new = bots()
     strong = table in STRONG
     return [str(x) for x in [os.path.join(os.environ["BIN"], "forks"), "--plain", "blueprint:" + file("five"), "--arms", f"more:{new} than {today}", "--table", f"strong:blueprint:{file(table)}" if strong else table,
-                             "--players", PLAYERS, "--seed", 1321180 if LAB else SEEDS[table], "--hands", CFG["session"], "--first", first, "--count", count,
+                             "--players", PLAYERS, "--seed", 1321180 if LAB else SEEDS[table], "--hands", os.environ.get("LAB_HANDS", CFG["session"]) if LAB else CFG["session"], "--first", first, "--count", count,
                              "--pairs", CFG["pairs"]["elsewhere" if strong else "weak"], "--ways", "own,all" if strong else "own", "--whole-from", CFG["whole_from"].get(table, CFG["whole_from"]["elsewhere"]),
                              "--each", "no", "--rivers", "whole", "--threads", os.environ.get("T", 4)]]
 

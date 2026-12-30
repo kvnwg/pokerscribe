@@ -43,7 +43,7 @@ The test `our_searcher_with_a_crowd` (`engine/crates/search/tests/yardstick.rs`)
 
 On the lab file, among the lab's strangers, the brake with 1,000/2,000 rounds and the brake with 500/1,000 (flop/turn) on the same cards at the forks: seed 1,321,156, 12,000 hands (tables 0 to 599), 1,000 pairs a fork, read once at full length. Half the rounds are good enough if they lose less than 0.3 bb/100 with two errors added. That error will be about 0.2 to 0.3, so a no may only mean "not shown". It decides no part of the real file's row, which has begun with 1,000/2,000.
 
-## 3. The test of the whole bot (the rule, written 20:35 UTC, before the first counted hand)
+## 3. The test of the whole bot (the rule, written 20:29 UTC, before the first counted hand)
 
 **The new bot and today's best in one chair,** as the exams measure a small change (`more:NEW than TODAY`, `../exam/thinker/NEXT.md`): both are asked at every decision, both keep their notes, and only where they differ is the move priced. The files, the council's words, the pairs and the choice of hands are those of the last exam (`../exam/braver/settings.json`). Today's best is the bot of `../exam/braver/FROZEN_BRAVER.md`, mend and all.
 
