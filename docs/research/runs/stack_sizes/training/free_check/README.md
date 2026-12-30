@@ -1,8 +1,43 @@
-# A book for 50 blinds: the free check (30 December 2026, rule written at 07:18 UTC)
+# A book for 50 blinds: the free check (30 December 2026, rule written at 07:18 UTC, before the first counted hand)
 
 **Like you're five:** before we pay $1.70 for a book about playing with 50 chips, we print a cheap one ourselves, for nothing. It is as well practised as our real book, only its card pictures are a bit blurry. Then the cheap book and our real book sit in the same chair, with the same cards, and everybody has 50 chips. If the cheap one wins clearly, the paid one is worth asking for. If the cheap one already wins nearly everything there is, we say so, and nobody has to pay.
 
-**Status: the training runs since 07:12 UTC. No counted hand has been played, and nothing below is changed after the first one.** $0.
+**Status (13:40 UTC): THREE OF THE FOUR ROWS ARE HALF OR WHOLLY THERE, AND ALL HOLD SO FAR, ONE OF THEM NARROWLY. With the thinking on, the free book is +1.53 ± 0.56 bb/100 ahead among strangers (2.7 errors; at least 1.0 and 2.5 errors were asked). Without it: +3.79 ± 0.17. The attackers and the thinking at the weak tables are being counted.** $0.
+
+## What came out so far
+
+| Everybody has 50 blinds, five strangers | Ahead of `five`, bb/100 | Among `mwi50` | Among `odd50` |
+| --- | ---: | ---: | ---: |
+| **`free50`**, 161 million rounds | **+3.79 ± 0.17** | +3.34 ± 0.24 | +4.25 ± 0.23 |
+| `half`, 80.5 million | +3.67 ± 0.17 | +3.10 ± 0.24 | +4.24 ± 0.23 |
+| `quarter`, 40.25 million | +3.55 ± 0.17 | +2.84 ± 0.24 | +4.26 ± 0.23 |
+
+- **Row 1 holds:** at least 1.0 ahead and 2.5 errors were asked. Its low end is over 1.0 as well.
+- **Practice is a small part of it, so my warning in the plan was too dark.** Four times the practice bring 0.24 ± 0.11 here, so the threefold practice of the lab's 50-file was worth about 0.2 of its +4.82. I had expected a lead of 2 to 3.
+- **It says nothing yet about the thinking,** which took a good part of the lab's price away, and nothing about whether a paid file would be better.
+- **The paid run's own check would pass a file with a quarter of the practice** (the fresh reader's finding 3): `quarter` is 21 errors ahead of `five`.
+
+**The same with the thinking on** (read once at 13:39 UTC). Row 2 holds, narrowly:
+
+| Everybody has 50 blinds, five strangers | bb/100 |
+| --- | ---: |
+| **`free50` ahead of `five`, both thinking** | **+1.53 ± 0.56** |
+| Among `mwi50` / among `odd50` | +0.87 ± 0.85 / +2.18 ± 0.73 |
+| The thinking adds to `free50` | +2.54 ± 0.31 |
+| The thinking adds to `five` | +4.81 ± 0.46 |
+
+- **The thinking closes about 60% of the hole here,** from 3.79 to 1.53. In the lab it closed a quarter (4.82 to 3.58 ± 0.84). The two figures with the thinking lie two errors apart, so one of them may simply be luck.
+- **It is 2.7 errors where 2.5 were asked.** Its low end (less 2.5 errors) is +0.1, so "ahead" is fairly sure and "at least 1.0 ahead" is not.
+- **What a book for 50 blinds is worth to the whole bot is more likely 1.5 than 3.6.**
+
+**The weak tables, without the thinking** (read once at 13:08 UTC). Row 3 asks that no kind is clearly more than 2 behind. All three are ahead:
+
+| Ahead of `five`, bb/100 | All three | `formula` | `amateur` | `learned` |
+| --- | ---: | ---: | ---: | ---: |
+| **`free50`** | **+4.34 ± 0.22** | +2.28 ± 0.36 | +3.30 ± 0.39 | +7.45 ± 0.39 |
+| `quarter` | +4.27 ± 0.23 | +2.68 ± 0.37 | +2.41 ± 0.40 | +7.71 ± 0.40 |
+
+The lab had +4.20 ± 0.40 there. Figures: `results/strangers.txt` (read once at 12:18 UTC), `results/weak.txt`, `results/think.txt`.
 
 ## The rule: GO or NO
 
@@ -18,6 +53,15 @@
 **Anything else is NO.** Rows 1, 3 and 4 are the plan's (part 4). **Row 2 is new and makes it stricter:** CLAUDE.md asks that a small free pair wins with the thinking on before a full-size training is proposed, because the lead of `four-flopturn` vanished there on 29 December.
 
 Every figure is read once, when all its rows are there (`check.py` refuses earlier), and no count is made longer because of what it says. "At least 1.0 ahead" is the figure itself. Whether even its low end (less 2.5 errors) is over 1.0 is told beside it and decides nothing.
+
+## The second rule: is the paid file bought? *(decided by the manager, written here at 10:47 UTC, before any number of it was played)*
+
+**A GO above means: `free50` is good enough for the shelf. It costs nothing.** It doesn't say yet that the paid file is better than the free one. A fresh reader found that gap (`../REVIEW.md`, finding 1): `four-flopturn` was such a pair at 100 blinds, 1.25 ahead alone and level with the thinking.
+
+**So question (b) decides now. The owner is asked for the paid file only if `five` is ahead of `five60` at 100 blinds, with the thinking on, by at least 0.5 bb/100 AND by at least 2 errors. Else `free50` goes on the shelf and nothing is bought.**
+
+- `think100` gets 480 numbers a table and file for that, not 120. The first 120 are the ones planned, on the same cards. Expected error: about 0.4.
+- **A no is surer than a yes.** `five60` lacks more than `free50` does: it has 60 card groups where `free50` has 90, and a quarter of the practice of its big brother where `free50` has four fifths. So the figure is a ceiling. If the ceiling is low, there is nothing to buy. If it is high, a part of it is bought and nobody knows which.
 
 ## The files
 
@@ -40,22 +84,22 @@ The program is the one of a paid training (`trainer --config`), so this is also 
 | `think-weak` | The weak kinds in the same way | 120 numbers a kind and file | 794 |
 | `fcpa6`, `wide-t` | fcpa6 and wide-T with 50 blinds, against each file on the same deals | 100,000 and 8,000 deals | 795 |
 
-**When (4 cores, reckoned from trials with practice cards):** the files are there at about 12:05 UTC, the first word at about 12:20, the answer at about 16:30.
+**When (4 cores, reckoned from trials with practice cards):** the files are there at about 12:30 UTC, the first word at about 12:45, GO or NO at about 17:00, the answer to (b) between 20:00 and 22:00.
 
 Expected errors: 0.2 among strangers, 0.5 with the thinking on; at a weak kind 0.4 and 1.2; fcpa6 1, wide-T 7. **At a weak kind the thinking's row only finds a big loss,** as in the lab.
 
 **The order:** `strangers` (the first word), `weak`, `think`, fcpa6, `think-weak`, wide-T.
 
-## The two questions beside it, which decide nothing
+## The two questions beside it
 
-**(a) How much of the lab's +3.58 is practice and not depth?** The lab's 50-file had about three times the practice a place of its 100-file. Here both have the same, so the lead of `free50` is depth alone, less what 90 card groups lose against 200. And `quarter`, `half` and `free50` in one chair say what a doubling of practice is worth at 50 blinds.
+**(a) How much of the lab's +3.58 is practice and not depth?** This one decides nothing. The lab's 50-file had about three times the practice a place of its 100-file. Here both have the same, so the lead of `free50` is depth alone, less what 90 card groups lose against 200. And `quarter`, `half` and `free50` in one chair say what a doubling of practice is worth at 50 blinds.
 
-**(b) What would the paid file add to the free one?** It has 200 card groups instead of 90 and a quarter more practice. Nobody can measure that without buying it, but there is a ceiling: at **100** blinds both kinds of file exist. `five60` is `five`'s tree with 60 card groups and only about a quarter of the practice a place, trained on this machine on 26 December. How far it is behind `five` there, without the thinking and with it, is more than the paid file can add here, because it lacks more in both.
+**(b) What would the paid file add to the free one?** This one decides whether anything is bought (the second rule). It has 200 card groups instead of 90 and a quarter more practice. Nobody can measure that without buying it, but there is a ceiling: at **100** blinds both kinds of file exist. `five60` is `five`'s tree with 60 card groups and only about a quarter of the practice a place, trained on this machine on 26 December. How far it is behind `five` there, without the thinking and with it, is more than the paid file can add here, because it lacks more in both.
 
 | Step | Table | Size | Cards |
 | --- | --- | --- | ---: |
 | `at100` | `five60` and `five`, everybody with 100 blinds, among five of `lean` and five of `third` (60 card groups of their own) | 20,000 sessions each | 796 |
-| `think100` | The same with the thinking | 120 numbers a table and file | 797 |
+| `think100` | The same with the thinking | 480 numbers a table and file | 797 |
 
 After that, only if there is time: the whole bot on a shelf of both books (`shelf:`, `claude/stack-sizes-1`) at 50 blinds, cards 798. Its size is written here before it starts.
 

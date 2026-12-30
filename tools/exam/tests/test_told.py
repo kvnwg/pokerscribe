@@ -654,7 +654,9 @@ def test_the_noise_against_b_is_written_down_by_the_choice(raw, on_b):
     out = X.choose(with_typed(settings, C=NEW), ["C"], HAD_B, app)
     assert out["noise"]["weak direct formula"] == 3.0
     measured = {**out, "noise": {**out["noise"], "weak direct formula": 4.4}}        # and what measure writes stays
-    assert X.chosen(measured)["noise"]["weak direct formula"] == 4.4 and X.parts(X.chosen(measured))["formula-1"]["sessions"] == 334
+    # It moves no hands: those are the settings' own, and never fewer than the plan's 100,200.
+    planned = -(-settings["bases"]["B"]["hands"]["weak direct formula"] // settings["session"])
+    assert X.chosen(measured)["noise"]["weak direct formula"] == 4.4 and X.parts(X.chosen(measured))["formula-1"]["sessions"] == planned >= 334
 
 
 def test_the_bases_lead_is_the_braver_exams_own(raw):

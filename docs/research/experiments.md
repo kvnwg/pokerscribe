@@ -14056,6 +14056,21 @@ Three words and mends in the council, all off or without effect for today's best
 - **Cards that nobody shows no longer stop a council that fits its models** (`tests/mucked.rs`): it learns from such a hand as the notes do, over all cards that he may have held. At our own tables every showdown is shown, so no figure so far changes.
 - **The nightly test of the council on a strategy file ran on nothing for weeks,** because no file lay there. It now trains a small one itself. `rust-slow.yml` may take 90 minutes instead of 60 (the last nights took 52 and 57).
 
+## 30 December 2026: what a cheat takes from the council that is told that it sits alone ($0, 14 packs from seven free machines)
+
+`docs/research/runs/council/alone/told_cheat/`. Real files, one of ours among four strong strangers (`small`, `second`, the outside bot), 132 sessions a cheat, 300 deals each after the first opening of the gate and again after 60 hands, read once. An evening, bb/100 more than from the plain file: the perfect cheat 3.9 (up to 7.3), the clever one with a file of his own 7.4 (up to 11.2), the wild one 0.9 (up to 4.4); from B untold, our best bot, 0.4, 0.8 and 0. **The clever one's 6.6 more (upper against upper 10.0) breaks the limit of 5: the told form fails.** Only the late strikes showed it (0.087 ± 0.021 a hand after 60 hands, 0.024 ± 0.021 after the first opening).
+Beside it: the steeper line (`rise=0.04`) doesn't keep a cheat out, he may strike in 97.0% of the hands (80 evenings); and a smaller purse hardly does (with no credit still 73%), while it costs us 3 to 6 bb/100 of 18.3 at the lab's mixed tables (240 sessions, `told_cheat/purse/`). No purse holds the limit. Nothing adopted.
+
+## 30 December 2026: the brainstorm's first round, planning ahead is built, the free book for 50 blinds with the thinking ($0, nothing adopted)
+
+- **180 odd habits, made by a program** (`docs/research/runs/exam/thinker/fuzzing/`): round 1, 12,000 hands each against our plain file with its mends. None wins 5 bb/100 or more; the best, a third of the pot with a weak hand after the flop when nobody has bet, wins 4.4 ± 0.6 from ours and 7.8 from `second`. 17 of them and three combined ones play round 2.
+- **A learner for how players answer a bet** (`docs/research/runs/council/answers/`): step 1 passes. With its half the council's models foretell an answer 0.078 ± 0.002 bits better on crowds that it never met (0.03 was asked), 0.023 at the folk; where the council has the crowd's relatives it adds nothing. Whether it wins chips is step 2.
+- **The same floor for every likelihood in the notes** (`docs/research/runs/council/same_floor/`): NO by its bar, by half a point: 0.29 times as often open against strangers, but 2.5 points less often against weak ones (2 were allowed). At the next form's line of 0.04 it is better on both sides, which was seen afterwards and counts for nothing yet.
+- **True draws make the picture of people truer** (`docs/research/runs/council/draws/`): with `draws=real` the amateurs' models think that 53 of 100 bets on the flop are folded to (38 before, really 57 to 66), the invented ones 39 (36 before). Whether it wins is answered too: with it our best bot wins +0.80 ± 0.69 bb/100 more at the exam's three weak kinds, where +3 was asked (3,328 sessions on seven free machines, read once), +2.8 ± 1.7 at the folk and nothing among strong strangers. It stays off.
+- **Planning ahead, `ahead=N:K`** (`docs/research/runs/council/rest/PLANNING_BUILD.md`): built and tested, off. Four practice sessions a table say nothing yet (+79 ± 26 at the folk, -2 ± 22 at `formula`). Its real test plays on free machines.
+- **A free book for 50 blinds** (`docs/research/runs/stack_sizes/training/free_check/`): among strangers with 50 blinds each it is 3.79 ± 0.17 ahead of `five` without the thinking and 1.53 ± 0.56 with it, 4.34 ± 0.22 at weak tables without it. Three of the four rows of its rule hold so far, one narrowly.
+- **A book for fewer chips at 100 blinds** (`docs/research/runs/stack_sizes/`): among strangers the one for 75 blinds costs nothing (-0.2 ± 0.6), the one for 50 costs 3.3 ± 0.7.
+
 ## Research notes (paraphrased, with sources)
 
 - **Big stack pressure.** A big stack should stay active and attack short stacks: open

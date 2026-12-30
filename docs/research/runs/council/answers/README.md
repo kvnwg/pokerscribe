@@ -1,6 +1,6 @@
 # A learner for the answers: how will this player answer our bet? ($0)
 
-**Status, 30 December 2026, 12:10 UTC: the plan. Nothing has been measured.** Nothing here adopts anything.
+**Status, 30 December 2026, 13:25 UTC: step 1 is read and passes: the council's models with the learner's half are +0.078 ± 0.002 bits an answer ahead of the same models alone (0.03 asked), and +0.023 ± 0.003 at the folk. Step 2, which asks whether it wins, is being prepared.** Nothing here adopts anything.
 
 **Like you're five.** Our robot dares other kids: "I bet you five sweets." What will they do: give up, stay in, or dare back? Our robot's four picture books guess this badly. So we build a little helper who does only this. She has watched hundreds of made-up kids of many sorts, so she starts with a good first guess. Then she watches the five kids at the table: first what they all do alike, then what is special about each.
 
@@ -38,14 +38,51 @@ The exam's three kinds are neither in the prior nor in this step at all.
 - Else it stops here, and the page says why.
 - Shown beside it: after the flop alone; the move without the cards; the prior alone with nothing learned; and only the table's common part.
 
+### The form that is counted (fixed 12:49 UTC, before the first counted hand)
+
+Chosen on 24 sessions a crowd of the choosing players, after two mistakes in the program and five settings of the first guess:
+
+- **The learner has half of the say, the council's models the other half.** On the choosing players that was ahead of the council's models alone at every one of the six crowds. The learner alone was better in the mean of our makers and not at the folk.
+- **A hidden hand counts by the player's own numbers over all his moves in the hand,** not by the types' range as the plan said. With the types' ranges the learner got worse the longer it watched. For that it also has a formula for betting and for entering, so it is a small model of the whole player.
+- **The first guess is tight:** the wide crowds count together as one crowd, and both spreads are 0.6 of what the made-up players had. Looser guesses were much worse.
+- **The council's models are asked without the crowd's relatives** (no G for the G players, neither T nor D for either of them, no R for R), because the learner hasn't met them either. The plan forgot that our own makers' relatives sit in the council. The comparison with all four kinds stands beside it, and there the learner alone loses at our own makers. At the folk and at `gut` both are the same.
+- **One word was taken out after 12:49 UTC, at about 13:03, before any counted hand was read:** "the raiser was us". The hands that the engine plays out in its head don't say who "us" is, so the learner that plays can't use it. The formula has 69 numbers a player without it.
+
+**The rule's figure** is the council's models with the learner's half less the same models alone; the learner alone stands beside it. The bar stays: 0.03 bits an answer in the mean of the six by 2.5 errors, and not behind at the folk.
+
 **What this can't show:** bits aren't blinds. A big bet that comes up seldom counts for little here and for much at the table. That is step 2's.
+
+### Step 1's answer (read once, 13:21 UTC): it passes
+
+40 sessions a crowd, players and cards that nobody had met (`reading-bits.txt`). Bits an answer, ahead is +:
+
+| | G | T | D | R | folk | `gut` | Mean |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **The council without the crowd's relatives, with the learner's half (the rule's figure)** | +0.050 | +0.137 | +0.109 | +0.091 | +0.023 ± 0.003 | +0.055 ± 0.004 | **+0.078 ± 0.002** |
+| The learner alone against the same models | +0.052 | +0.144 | +0.116 | +0.139 | -0.006 ± 0.005 | +0.044 ± 0.006 | +0.082 ± 0.003 |
+| The whole council with the learner's half | -0.007 | -0.002 | +0.020 | -0.021 | +0.023 | +0.055 | +0.011 ± 0.001 |
+| How far the truth is ahead of the models, for size | 0.37 | 0.33 | 0.20 | 0.65 | 0.22 | not known | |
+
+- **The bar is met,** and the choosing players had said the same (+0.077 to +0.080).
+- **The two crowds that look most like the exam's say less: +0.023 and +0.055, +0.039 in the mean.** Only there is nobody's relative left out, so only there is it the council as it plays. The four big figures are at our own makers, with a council that lacks a book it really has. Where it has the book, the learner adds nothing (third row).
+- **The learner alone is no better than the council at the folk.** Together they are, because they are wrong about different things.
+- It pays most where it should: in pots of 15 big blinds and more the learner alone is ahead by 0.132 ± 0.009. The least it knows is after 10 hands: at the folk and `gut` it is behind there (-0.027 ± 0.008, -0.018 ± 0.010), and ahead from about 100 hands on.
+- **How much of what is missing it finds:** about a tenth at the folk. The +17.6 to +44.8 bb/100 of the climb belong to somebody who knows the answers, so the most to hope for here is a small part of them.
 
 ## Step 2: does it win? (only if step 1 passes)
 
 `room`, on cards nobody has played: B with the learner less B, priced, at `formula`, `amateur`, `learned`, `gut` and the folk's open people, and with two weak players among three strong strangers. The learner's prior then comes from all six practice crowds but `gut`, so `gut` stays a stranger; the folk's people of these tables aren't among those it practised on.
 
 - **Worth going on:** +5 bb/100 in the mean of the exam's three, by 2.5 errors, and not behind at the folk by more than one error.
-- The rule for the tables with strangers, the sizes and the seeds are written here before the first counted hand.
+- **How "+5 by 2.5 errors" is read:** the figure itself is +5 or more, and it is at least 2.5 of its errors above nothing.
+
+**Written at 13:37 UTC, before the first hand of step 2** (`step2.sh`, read by `step2.py`):
+
+- **Two forms on the same cards and dice:** B, and B with `answers=0.5`. Our lab file (`five`'s tree, 60 card groups, one hour), not the real one.
+- **Five weak ones:** 25 rounds of 8 sessions of 300 hands at each of the five kinds, 200 sessions a kind, people and cards that nobody has played (sessions from 100,000 on; cards 1,321,391 to 395). By the closed corrections' tables that gives an error of about 1.8 in the mean of three.
+- **Two weak ones among three strong strangers:** at the exam's three kinds, with either of two strangers' files (the tree of `../alone/among_strangers/`, 10 and 40 card groups), 10 rounds of 10 sessions each, 600 sessions together (cards 1,321,396 to 398). **The rule: the mean of the six tables isn't behind B by more than one error.**
+- **It passes only if all three hold:** +5 at the three, not behind at the folk, not behind among strangers. `gut` is shown and has no say. The first guess has never met `gut` or the exam's three; it has met other people of the folk.
+- Read once, when every table is there. Practice on cards 1,321,388 and 389 only shows that it runs and how long it takes.
 - **Nothing that sits an exam may have met the exam's own crowds.** The prior here never has.
 
 **Not in this plan:** what a cheat could teach it. It learns from what players show, so it can be taught. The strikes come before any exam.

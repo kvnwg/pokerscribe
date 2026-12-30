@@ -4,22 +4,22 @@
 
 **The question.** A fairy who knows the weak players and plans her later moves wins +636 ± 16 bb/100 at the exam's three and +81 ± 12 at the folk; without a plan +246 ± 10 and +42 ± 9. Our bot doesn't know the players, it guesses. How much is left for it?
 
-**What is built: one more plan in the council's own judge** (`later=N&few=K`, off). Today each move is played out with four simple plans for our later moves and counts by the best of them. The new plan is "we ask the council again": at each later decision in the play-out it judges anew, by N deals (16) and only K of its models for each player and kind (4), drawn by what it believes at the root and weighed anew by what they did on the way. It never learns which model the play-out was drawn from, else it would plan as if it could see them. Everything else stays: the average over the four kinds, the caution, the gate, the price, the purse, `bluffs=off&sizes=agree` (for the later moves too).
+**What is built: one more plan in the council's own judge** (`ahead=N:K`, off, `engine/crates/council/src/again.rs`). Today each move is played out with four simple plans for our later moves and counts by the best of them. The new plan is "we ask the council again": at each later decision in the play-out it judges anew, by N deals of each kind (12) and only K of its models for each player and kind (2; the first idea was 16 and 4, which costs nearly twice as much), drawn by what it believes at the root and weighed anew by what they did on the way. It never learns which model the play-out was drawn from, else it would plan as if it could see them. Everything else stays: the average over the four kinds, the caution, the gate, the price, the purse, `bluffs=off&sizes=agree` (for the later moves too).
 
 ## 1. How much of +636 is left, measured first
 
-The ladder again, each rung with and without the plan on the same cards, lab file:
+The ladder again, each rung with and without the plan on the same cards. What is known is the lab file's; the shares play the real file, on cards nobody has played (from session 800 on):
 
 | Rung | Without a plan (known, mean of the three / folk) | With it |
 | --- | ---: | ---: |
 | The truth | +246 / +42 | **+636 / +81** (known) |
 | The five in our types' words (`see=words`) | played beside | ? |
-| The crowd's mean (`see=mean`) | played beside | ? |
 | Our four kinds, no caution | +105 / +3 | ? |
 | **B** | +34 / +34 | **?** this one is judged |
 
 - **The first step is already playing:** B with our own file as a fifth plan, 64 sessions at five tables, read at about 13:00 UTC. It is the cheapest form of "our later moves make sense".
 - **What speaks against it:** a plan is only as good as the answers in it, and our kinds expect wrong answers to a bet. On practice cards the four kinds without caution were 28 ± 29 and 23 ± 48 *behind* with the file as fifth plan. If the plan pays with `see=words` and not with our kinds, the learner for the answers ([climb/README.md](climb/README.md), worth up to +24.2 ± 1.6 to B even without a plan) comes first.
+- **Part of the wrong answers is a mistake that another session has found** (`../draws/README.md`): two of our kinds take one heart in the hand and two on the flop for a strong draw, so they expect 34 folds of 100 where there are 56 to 67. The word `draws=real` mends it, off so far. If it is taken, the pair is judged with it in both forms (`WORDS='draws=real'` in front of the start line), by the same rule.
 - **How it is read (once, all shares in, at least 32 sessions a table, priced):** the plan goes on in B if it is ahead of B by **10 bb/100 and 2.5 errors** in the mean of the folk and the exam's three, and not behind by more than one error at the folk or at `gut`. If B fails and `see=words` with the plan is ahead of itself without it by the same bar, the learner is built first and the plan waits for it. If both fail, planning needs the truth and is dropped for the council.
 
 ## 2. Time a move
@@ -28,9 +28,9 @@ The ladder again, each rung with and without the plan on the same cards, lab fil
 | --- | ---: | ---: |
 | B today | 77 ms | 61 ms |
 | The fairy without a plan, with one | 7.5 ms, 333 ms | 0.8 ms, 92 ms |
-| B with the plan | **not known;** the prototype says it before a share starts | |
+| **B with the plan** (`ahead=12:2`; this machine, three times loaded) | **about 0.6 to 0.8 s** | about the same |
 
-Where the time goes: reading each model's 1,326 hands anew at each later spot. What can be made faster, in this order: fewer models (`few=2`), the plan only for moves that survive the first look, later spots shared between deals (they are remembered already), four cores for the four kinds. And if the plan pays: a small network that has learned the later move from many planned hands, so that it costs one lookup. Speed is reported, it is no bar.
+A move looks at about 1,150 later spots. Half of the time goes into reading each model's 1,326 hands anew at each of them, a third into the play-outs. Boards that come again are kept since 12:56 (14 parts of 100 faster, the same moves). What can be made faster, in this order: fewer models (`few=2`), the plan only for moves that survive the first look, later spots shared between deals (they are remembered already), four cores for the four kinds. And if the plan pays: a small network that has learned the later move from many planned hands, so that it costs one lookup. Speed is reported, it is no bar.
 
 ## 3. What a cheat takes
 
@@ -40,8 +40,29 @@ The gate, the price and the purse stay, so the *number* of hands in which he can
 
 | Share | Table | Forms |
 | --- | --- | --- |
-| 1 to 4 | `formula`, `amateur`, `learned`, folk | B, B with the plan, the four kinds without caution, the same with the plan |
-| 5 | `gut` | B, B with the plan |
-| 6 to 8 | `amateur`, `learned`, folk | `see=words` and `see=mean`, each without and with the plan |
+| 1 to 5 | `formula`, `amateur`, `learned`, folk, `gut` | **B, B with the plan** (the pair that is judged) |
+| 6 to 8 | `formula`, `amateur`, `learned` | What explains it, each without and with the plan: the truth, the five in our types' words, our four kinds without caution |
+| 9 to 16, if there are more | the same again | Later cards |
 
-One line a machine, as in `climb/free.sh`, packs unread to `planning_build/rows/`. **Before that, here:** the plan built and tested (off changes no move; it sees no cards; told the truth it wins what the fairy wins), a miniature on practice cards for the time and for a warning. If B with the plan loses clearly on practice cards at both `formula` and the folk, no share starts and this page says why.
+One line a machine, `planning_build/free.sh` (made from the climb's), packs unread to `planning_build/rows/`; `python3 planning_build/read.py FOLDER...` reads them by the rule above. **Before that, here** (done, 13:01 UTC): the plan is built and tested. Off it changes no move (B's rows are the old ones to the last digit), it sees no cards, a hand gets the same answer alone and among others, and told the truth it wins what the fairy wins (practice cards, `formula`: +1295 ± 205 beside her +1325 ± 175). Every test of the council passes on the programs that the shares play (149, 13:24 UTC).
+
+**The practice check: no warning, so the shares may start.** It was to stop them if B with the plan lost clearly at both tables. Practice cards, 4 sessions each, hints that decide nothing. At the folk it looks good, at `formula` like nothing:
+
+| B with the plan less B | |
+| --- | ---: |
+| The folk, `ahead=12:2` | +79 ± 26 |
+| The folk, both with `draws=real` | +26 ± 22 |
+| `formula`, `ahead=16:4` | +39 ± 47 |
+| `formula`, `ahead=12:2` (read at 13:39 UTC, after the start line) | -2 ± 22 |
+| `formula`, `ahead=12:2`, both with `draws=real` (the same) | -12 ± 50 |
+
+**What a share brings:** about ten rounds of 8 sessions in 90 minutes at shares 1 to 5, so about 80 sessions a table. From session to session the lead walks by about 90 bb/100, so the mean of four tables gets an error of about 5: a true lead of 20 is seen, one of 10 isn't.
+
+**The start line (13:38 UTC; tried from end to end on a small file, a stop in between and the push included):**
+
+```
+git fetch origin claude/council-judge-1 && git checkout 7d406a13b51d52d90e2b115d878ff728fe03972c
+COMMIT=7d406a13b51d52d90e2b115d878ff728fe03972c MACHINE=K/8 BRANCH=the-machine's-own bash docs/research/runs/council/rest/planning_build/free.sh
+```
+
+`WORDS='draws=real'` in front of `COMMIT` puts real draws into both forms of the pair (all eight machines the same way). The same line goes on after any stop; `free.sh look` says what it is doing. A share needs our file `five` in its small form in `~/bots/five/` (sha256 `8853ca44...606c1d`) and its card groups `k200` (`2f5dad0a...85ef325`; built in about 20 minutes if they aren't there), four cores and 15 GB.

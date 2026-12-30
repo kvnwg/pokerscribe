@@ -1733,6 +1733,30 @@
       "use": "A distribution instead of a row for each recorded person in the council's kind D (docs/research/runs/council/smooth_d/README.md, on claude/search-road-1), $0. Its page says which is what.",
       "registered_in": "docs/research/runs/brainstorm/README.md",
       "date": "2026-12-30"
+    },
+    {
+      "name": "more-sizes",
+      "milestone": "later",
+      "seeds": [1321621, 1321660],
+      "use": "May the thinking offer more bet sizes than our file knows (docs/research/runs/exam/thinker/more_sizes/README.md): the paper and, if it says yes, the test. $0.",
+      "registered_in": "docs/research/runs/exam/thinker/more_sizes/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "break-the-clean-purse",
+      "milestone": "later",
+      "seeds": [1321661, 1321700],
+      "use": "How somebody fills the purse of the told council for less than it is worth (docs/research/runs/council/alone/told_cheat/clean/break/, on claude/bold-safety-1), $0. Its page says which is what.",
+      "registered_in": "docs/research/runs/council/alone/told_cheat/clean/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "coin-second-look",
+      "milestone": "later",
+      "seeds": [1321701, 1321720],
+      "use": "A second look at the ruler of the loaded coin (docs/research/runs/council/alone/loaded_coin/second_look.md, on claude/council-judge-1), $0, lab files.",
+      "registered_in": "docs/research/runs/brainstorm/README.md",
+      "date": "2026-12-30"
     }
   ]
 }

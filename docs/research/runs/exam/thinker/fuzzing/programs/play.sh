@@ -1,7 +1,7 @@
 #!/bin/bash
 # Habits written by machine against five of somebody (../README.md). $0. From anywhere:
 #
-#   AGAINST=ours|second|small SEED=... HANDS=500 COUNT=20 OUT=rows/round-1 bash play.sh [NUMBERS OF HABITS, or a file with one number a line; without: all]
+#   AGAINST=ours|honest|second|small SEED=... HANDS=500 COUNT=20 OUT=rows/round-1 bash play.sh [NUMBERS OF HABITS, or a file with one number a line; without: all]
 #
 # FILE, MEND, CARDS: our file, its mend for big raises, its 200 card groups; SECOND and SMALL: the strangers' files, SECOND_CARDS and SMALL_CARDS their card groups; BIN: where `forks`
 # is. Everybody plays from the first card on; what a habit wins is what it wins MORE than our own file would in the same chair (engine/crates/exam/src/forks.rs). Sixty habits to
@@ -15,9 +15,10 @@ LIST=$(cat $HERE/habits.txt $HERE/known.txt $HERE/together.txt 2> /dev/null)
 ours="patched:blueprint:$FILE?tables=$CARDS&read=never-all-in+near-all-in+tiny-first&map=1|$MEND?from=1.6"
 case $AGAINST in
   ours) table="strong:same";;
+  honest) table="strong:${ours/tiny-first/small-bets}";; # our own file, but it folds to every small bet only as often as its price asks
   second) table="strong:blueprint:${SECOND:?}?tables=${SECOND_CARDS:?}&read=never-all-in+near-all-in&map=1";;
   small) table="strong:blueprint:${SMALL:?}?tables=${SMALL_CARDS:?}&read=never-all-in+near-all-in&map=1";;
-  *) echo "AGAINST: ours, second or small" >&2; exit 1;;
+  *) echo "AGAINST: ours, honest, second or small" >&2; exit 1;;
 esac
 if [ $# = 1 ] && [ -f "$1" ]; then mapfile -t WHICH < "$1"; elif [ $# -gt 0 ]; then WHICH=("$@"); else mapfile -t WHICH < <(cat $HERE/habits.txt $HERE/known.txt | cut -f1); fi
 mkdir -p "$OUT"
