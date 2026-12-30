@@ -2,7 +2,9 @@
 
 **Like you're five:** the lab told us that our bot loses a lot when everybody has 50 chips, and that a friend who practised with 50 can whisper the first moves to it. But that was with small practice bots. Here the real bot sits down, on 18 computers, and we look whether the whisper helps it too.
 
-**Status (30 December 2026, 03:32 UTC): written, its dry run isn't finished. Don't start it yet; no counted hand is played.** This page and the sizes in `real.py` were written before the first one.
+**Status (30 December 2026, 04:12 UTC): ready to start; no counted hand is played.** This page and the sizes in `real.py` were written before the first one.
+
+**Tried on this machine with tiny sizes and practice cards,** with the lab's file in the place of `five`: machine 1 (50 blinds) and machine 2 (200) from the start line to the last push, against a repository of our own; the engine's build by the kit's own lines; a stop in the middle with all rows lost, after which the same start line fetched them from the branch and played the rest; and the reader on made-up rows whose right answers were known. **Not tried: `five` itself,** which isn't here. The kit checks its sha256 before it starts.
 
 ## What the real file can't answer
 
@@ -39,4 +41,6 @@ echo 1 > /proc/sys/vm/overcommit_memory      # the even machines only, as root: 
 git fetch -q origin COMMIT && git checkout -q --detach COMMIT && COMMIT=COMMIT MACHINE=NUMBER/18 BRANCH=YOUR-OWN-BRANCH FIVE=/path/to/five.bps CARDS=/path/to/its/card-groups bash docs/research/runs/stack_sizes/real/free.sh
 ```
 
-It comes back at once and goes on by itself; the same line goes on after any stop. `free.sh look` says what it is doing. It pushes its rows unread to its own branch every 20 minutes, into `rows/`, and ends with the headline `STACK SIZES ON THE REAL FILE, MACHINE n OF 18: ALL ITS ROWS ARE THERE`. Nobody opens a row before all are there. A machine keeps a background wait open so that its container stays awake, and nothing else runs on it.
+**How long:** about 3 to 4 hours on a machine with 50 blinds, 6 to 7 on one with 200, an estimate from the lab's runs with four threads. Of it the building takes a quarter of an hour, the two trainings one and a half to two hours; the thinking is the rest.
+
+It comes back at once and goes on by itself; the same line goes on after any stop. `free.sh look` says what it is doing. It pushes its rows unread to its own branch every 20 minutes, into `rows/`, and ends with the headline `STACK SIZES ON THE REAL FILE, MACHINE n OF 18: ALL ITS ROWS ARE THERE`. Nobody opens a row before all are there. If a container is lost, the same line on a new one fetches the pushed rows from the branch and plays only what is missing. It trains its two files again from the same seeds; with four threads they don't come out quite the same, so that machine's rows then stand on two pairs of files. A machine keeps a background wait open so that its container stays awake, and nothing else runs on it.

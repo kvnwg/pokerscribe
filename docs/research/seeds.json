@@ -1498,7 +1498,7 @@
       "name": "stack-sizes",
       "milestone": "later",
       "seeds": [1320741, 1320780],
-      "use": "Our bot at other stack sizes than 100 blinds (docs/research/runs/stack_sizes/README.md), $0: lab trainings 1,320,741 to 747 (ours at 100, 100 again, 50, 200; the strangers at 100, 50, 200), the strangers' card groups 748, ours and the strangers at 75 blinds 749 and 750, at 150 blinds 766 and 767; the cards 751 (100 blinds, the check), 752 (50), 753 (200), 754 (every seat its own stack), 755 to 758 the same with the thinking on, 759 to 765 a mend, the cards 768 (75 blinds) and 769 (150 blinds), 770 held; practice that never counts 1,320,771 to 780. Its weak tables are the tuning players of 1,316,672 to 1,316,674.",
+      "use": "Our bot at other stack sizes than 100 blinds (docs/research/runs/stack_sizes/README.md), $0: lab trainings 1,320,741 to 747 (ours at 100, 100 again, 50, 200; the strangers at 100, 50, 200), the strangers' card groups 748, ours and the strangers at 75 blinds 749 and 750, at 150 blinds 766 and 767; the cards 751 (100 blinds, the check), 752 (50), 753 (200), 754 (every seat its own stack), 755 to 758 the same with the thinking on, 759 to 764 the counts on the real file by free machines (docs/research/runs/stack_sizes/real/README.md) and 765 with a machine's number behind it (132076501 to 132076568) the trainings there, the cards 768 (75 blinds) and 769 (150 blinds), 770 held; practice that never counts 1,320,771 to 780. Its weak tables are the tuning players of 1,316,672 to 1,316,674.",
       "registered_in": "docs/research/runs/stack_sizes/README.md",
       "date": "2026-12-29"
     }
