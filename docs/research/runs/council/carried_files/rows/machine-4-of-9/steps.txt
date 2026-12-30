@@ -8,3 +8,5 @@
 2026-12-30T11:25:21Z schoolD: up to the turn, 15.9 MB packed in 1 pieces
 2026-12-30T11:41:04Z plays practice-strong-second.schoolA+schoolB+schoolC+schoolD+schoolE+schoolF.csv
 2026-12-30T11:43:35Z practice-strong-second.schoolA+schoolB+schoolC+schoolD+schoolE+schoolF.csv is there
+2026-12-30T11:43:45Z plays practice-copies.schoolB+schoolD+schoolF.csv
+2026-12-30T11:45:35Z practice-copies.schoolB+schoolD+schoolF.csv is there
