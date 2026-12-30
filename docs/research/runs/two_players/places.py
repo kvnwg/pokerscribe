@@ -21,7 +21,7 @@ def size(word):
     if word == "min":
         return ("min",)
     if m := re.fullmatch(r"([\d.]+)x\+([\d.]+)l", word):
-        return ("iso", float(m[1]), float(m[2]))
+        return ("times", float(m[1]))              # `+1.5l` is for each limper, and a small blind that only completes counts as none (`isolated_limpers`): never with two players
     return ("times", float(word[:-1])) if word.endswith("x") else ("pot", float(word))
 
 
@@ -43,7 +43,7 @@ def count(m, stack_bb):
     stack, streets = stack_bb * BB, [m["pre_hu"], m["flop_hu"], m["turn_hu"], m["river_hu"]]
 
     @lru_cache(maxsize=None)
-    def walk(street, before, mine, his, raises, least, acted, seat, limped):
+    def walk(street, before, mine, his, raises, least, acted, seat):
         """The player to act has put `mine` in on this street, the other `his`; `before`: each one's chips of the streets before; `least`: the smallest raise on top; `acted`: the other has acted.
         (decisions, actions) by street, eight numbers."""
         total = [0] * 8
@@ -53,9 +53,9 @@ def count(m, stack_bb):
             pass                                   # somebody is all in and is called: only cards are left
         elif acted:
             if street < 3:
-                add(total, walk(street + 1, before + his, 0, 0, 0, BB, False, 1, False))
+                add(total, walk(street + 1, before + his, 0, 0, 0, BB, False, 1))
         else:                                      # the first check of a street, or the limp
-            add(total, walk(street, before, his, max(mine, his), raises, least, True, 1 - seat, street == 0))
+            add(total, walk(street, before, his, max(mine, his), raises, least, True, 1 - seat))
         # raises
         left = stack - before
         if his < left and left > his:
@@ -64,13 +64,13 @@ def count(m, stack_bb):
                 sizes = m["open_sb"][0] if street == 0 and raises == 0 and seat == 1 and "open_sb" in m else streets[street][min(raises, len(streets[street]) - 1)] if streets[street] else []
                 pot, seen = 2 * before + mine + his + (his - mine), set()
                 for s in sizes:
-                    if s[0] in ("times", "iso") and his == 0:
+                    if s[0] == "times" and his == 0:
                         continue
-                    to = {"pot": lambda: his + s[1] * pot, "times": lambda: s[1] * his, "iso": lambda: (s[1] + s[2] * (1 if limped else 0)) * his, "all": lambda: high, "min": lambda: low}[s[0]]()
+                    to = {"pot": lambda: his + s[1] * pot, "times": lambda: s[1] * his, "all": lambda: high, "min": lambda: low}[s[0]]()
                     seen.add(min(max(half_up(to), low), high))
                 for to in seen:
                     moves += 1
-                    add(total, walk(street, before, his, to, raises + 1, max(least, to - his), True, 1 - seat, False))
+                    add(total, walk(street, before, his, to, raises + 1, max(least, to - his), True, 1 - seat))
         total[street] += 1
         total[4 + street] += moves
         return tuple(total)
@@ -78,7 +78,7 @@ def count(m, stack_bb):
     def add(total, more):
         for i, x in enumerate(more):
             total[i] += x
-    return walk(0, 0, SB, BB, 0, BB, False, 0, False)
+    return walk(0, 0, SB, BB, 0, BB, False, 0)
 
 
 def places(counted, buckets):

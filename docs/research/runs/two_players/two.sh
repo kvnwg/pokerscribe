@@ -29,7 +29,7 @@ room() { # each FILE of an old job in its small form: the same numbers, a fracti
 try() { # the whole way on a tiny scale, with practice seeds: does every program take a file of two players?
   local t=$L/try; mkdir -p "$t"
   spec five 200000 1321051 > "$t/a.json"; "$BIN/blueprint" train --spec "$t/a.json" --dir "$t/a" --until 200000 --snapshots 100000 --streamed-export on --report-minutes 1 > "$t/a.txt" 2>&1 || { say "TRY: the training failed"; exit 1; }
-  L=$t FULL=$t/a/strategy.bps HALF=$t/a/strategy-100000.bps SMALL=1 bash "$D/two.sh" judge half attack attack-wide old-attack thinking bots || { say "TRY FAILED"; exit 1; }
+  L=$t FULL=$t/a/strategy-200000.bps HALF=$t/a/strategy-100000.bps SMALL=1 bash "$D/two.sh" judge half attack attack-wide old-attack thinking bots || { say "TRY FAILED"; exit 1; }
   say "try: every program takes a file of two players"
 }
 
@@ -57,7 +57,7 @@ train() { # NAME MENU ROUNDS SEED: with a file at half of the practice. Saves ev
 }
 
 judge() {
-  local full=${FULL:-$L/book/strategy.bps} half=${HALF:?} small=${SMALL:-} rows=$L/rows
+  local full=${FULL:?the book, strategy-ROUNDS.bps} half=${HALF:?the file at half} small=${SMALL:-} rows=$L/rows
   local few=1; [ -z "$small" ] || few=1000
   pair() { # NAME A B DEALS SEED: both in both chairs on the same cards
     [ -s "$rows/$1.json" ] || { "$BIN/blueprint" table-match --strategies "$2?$READ,$3?$READ" --lineup 0,1 --deals $(($4 / few)) --seed "$5" --threads "$T" --tables "$CARDS" --map on --out "$rows/$1.part" > /dev/null 2> "$rows/$1.err" && mv "$rows/$1.part" "$rows/$1.json" && say "judge $1: whole" || { say "judge $1 FAILED: $(tail -c 300 "$rows/$1.err")"; return 1; }; }; }
