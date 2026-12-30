@@ -267,6 +267,8 @@ pub struct Trial {
     pub door: Option<f64>,
     /// With `door=`: the told door has a purse of its own, and the other one keeps the usual account as if there were no told door ([`Clean`]).
     pub clean: Option<Clean>,
+    /// With `door=`: the told door is shut to whoever our notes are too sure of ([`Upper`]). Without `clean=` it then has an endless purse ([`Clean::ENDLESS`]).
+    pub upper: Option<Upper>,
     /// With `now`: of the credit, a council uses only one part of the number of councils that may be there to this power, as far as we know now, and all of it once we
     /// surely sit alone. 0: always all of it, as in every named council. Somebody who comes back again and again under new names lives on the credit alone
     /// (`docs/research/runs/council/alone/BREAK_IT.md`).
@@ -334,7 +336,7 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
-    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `door=X`, `clean=CREDIT:PRICE[:debts]` ([`Clean`]), `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
+    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `door=X`, `clean=CREDIT:PRICE[:debts]` ([`Clean`]), `upper=FREE:RATE` ([`Upper`]), `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
     /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `draws=real|old`, `bold=PAYS:FROM:WAY+...` ([`Bold`]),
     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
@@ -359,6 +361,7 @@ impl Trial {
                 Some(("rise", x)) => trial.rise = x.parse().ok().filter(|m| (0.0..=0.5).contains(m)).ok_or_else(wrong)?,
                 Some(("door", x)) => trial.door = Some(x.parse().ok().filter(|m| (0.0..=0.5).contains(m)).ok_or_else(wrong)?),
                 Some(("clean", x)) => trial.clean = Some(Clean::of_word(x).ok_or_else(wrong)?),
+                Some(("upper", x)) => trial.upper = Some(Upper::of_word(x).ok_or_else(wrong)?),
                 Some(("opens", "start")) => trial.start = true,
                 Some(("opens", "any")) => trial.start = false,
                 Some(("opens", _)) => return Err(wrong()),
@@ -440,7 +443,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, door: None, clean: None, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, bold: [None; BOLD], guests: None }
+        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, door: None, clean: None, upper: None, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, bold: [None; BOLD], guests: None }
     }
 }
 
@@ -458,6 +461,9 @@ pub struct Clean {
 }
 
 impl Clean {
+    /// More than 4,000 hands: for a told door that another rule guards. Whoever comes later still has no credit.
+    pub const ENDLESS: Clean = Clean { credit: 900.0, price: 0.19, debts: false };
+
     /// `CREDIT:PRICE[:debts]`.
     fn of_word(word: &str) -> Option<Clean> {
         let mut parts = word.split(':');
@@ -472,6 +478,29 @@ impl Clean {
     }
 }
 
+/// The upper line of the told door ([`Trial::upper`], `docs/research/runs/council/alone/told_cheat/upper/README.md`). Real weak players play a little unlike our file. Somebody who strikes
+/// at an open council plays wildly unlike it, and the notes grow sure of that much faster. So this door is shut against a player of whom they were surer than `free + rate x hands` when the
+/// hand started: the logarithm of the odds ([`Council::sureness`]) and the hands that they hold. The other door knows nothing of it.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Upper {
+    pub free: f64,
+    pub rate: f64,
+}
+
+impl Upper {
+    /// `FREE:RATE`.
+    fn of_word(word: &str) -> Option<Upper> {
+        let (free, rate) = word.split_once(':')?;
+        let number = |x: &str| x.parse().ok().filter(|x| (0.0..=100.0).contains(x));
+        Some(Upper { free: number(free)?, rate: number(rate)? })
+    }
+
+    /// Where the line is after so many hands.
+    pub fn at(self, hands: u32) -> f64 {
+        self.free + self.rate * hands as f64
+    }
+}
+
 /// One way through the gate: how much surer the notes must be with every hand, and whether everybody whom they can't rule out counts as one of us in the price.
 #[derive(Clone, Copy, Debug)]
 struct Door {
@@ -479,6 +508,8 @@ struct Door {
     shared: bool,
     /// The price of a hand, if its own clean purse pays and not the account ([`Trial::clean`]).
     clean: Option<f64>,
+    /// Whom it is shut to although the notes say that they are unlike us ([`Trial::upper`]).
+    upper: Option<Upper>,
 }
 
 /// The council, shared by every seat and thread that plays it.
@@ -851,17 +882,17 @@ impl Council {
 
     /// The gate that `rise` and `shared=` ask for.
     fn own_door(&self) -> Door {
-        Door { rise: self.trial.rise, shared: self.options.shared, clean: self.clean().map(|x| x.price) }
+        Door { rise: self.trial.rise, shared: self.options.shared, clean: self.clean().map(|x| x.price), upper: self.trial.upper }
     }
 
     /// The gate of a council that isn't told that it sits alone, if there is one beside ours ([`Trial::door`]).
     fn second_door(&self) -> Option<Door> {
-        self.trial.door.filter(|_| !self.options.shared).map(|rise| Door { rise, shared: true, clean: None })
+        self.trial.door.filter(|_| !self.options.shared).map(|rise| Door { rise, shared: true, clean: None, upper: None })
     }
 
-    /// The clean purse of our own door, if there is one beside another door ([`Trial::clean`]).
+    /// The purse of our own door, if it has one of its own beside another door ([`Trial::clean`], [`Trial::upper`]).
     pub fn clean(&self) -> Option<Clean> {
-        self.trial.clean.filter(|_| !self.options.shared && self.trial.door.is_some())
+        self.trial.clean.or(self.trial.upper.map(|_| Clean::ENDLESS)).filter(|_| !self.options.shared && self.trial.door.is_some())
     }
 
     /// Whether by the accounts one of the doors may be open at `s`. Without a clean purse the second asks for more than the first of every account.
@@ -1265,8 +1296,11 @@ impl Council {
         notes.left(self.times(many)) - self.kept_back(many)
     }
 
-    /// The same for a hand of one door: what pays for it is the account, or the clean purse ([`Trial::clean`]).
+    /// The same for a hand of one door: what pays for it is the account, or the clean purse ([`Trial::clean`]). Nothing does over the upper line ([`Trial::upper`]).
     fn left_for(&self, door: Door, notes: &Notes, many: usize) -> f64 {
+        if door.upper.is_some_and(|x| self.sureness(Some(notes)) > x.at(notes.hands)) {
+            return f64::NEG_INFINITY;
+        }
         if door.clean.is_some() { notes.clean } else { self.left(notes, many) }
     }
 
@@ -1779,7 +1813,7 @@ pub struct Named<'a> {
 }
 
 /// The words of a [`Trial`] that an agent's name may hold, and `stranger`, which names files and is read before them. The exam's kit reads this list.
-const WEIGHED: [&str; 25] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "door", "clean", "opens", "own", "shy", "moves", "plans", "raises", "draws", "bold", "pull", "guests", "stranger"];
+const WEIGHED: [&str; 26] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "door", "clean", "upper", "opens", "own", "shy", "moves", "plans", "raises", "draws", "bold", "pull", "guests", "stranger"];
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
@@ -1957,6 +1991,9 @@ impl<'a> Named<'a> {
         }
         if named.trial.clean.is_some() && !(named.trial.door.is_some() && named.trial.now) {
             return Err("clean= is the purse of a told council's own door beside another one: give it shared=off, door=X and counts=now".into());
+        }
+        if named.trial.upper.is_some() && !(named.trial.door.is_some() && named.trial.now) {
+            return Err("upper= is the upper line of a told council's own door beside another one: give it shared=off, door=X and counts=now".into());
         }
         if named.trial.now && named.options.pays.is_none() {
             return Err("counts=now is for a council with an account: give it pays=X".into());

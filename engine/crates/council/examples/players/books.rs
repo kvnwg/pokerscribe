@@ -5,7 +5,7 @@
 //! of the others as they were **when the hand began**: `many` councils may share the account, 0 if the council isn't sure of the player. Then a line
 //! `A,street,pot,bet,ours,ids` for each of our decisions, in big blinds, with the numbers of those still in one behind the other.
 //!
-//! With a clean purse (`clean=`) each of the others has `,clean,doors,gave,after` more: what was in it before the hand; four digits, whether the told door alone and the other door were
+//! With a clean purse (`clean=`, or `upper=` alone) each of the others has `,clean,doors,gave,after` more: what was in it before the hand; four digits, whether the told door alone and the other door were
 //! open to the player when the hand started and then at one of our decisions; and what the player gave in the hand, with all moves and with those after our fold. An endless purse
 //! (`clean=900:0.19`) so says what any other would have covered (`docs/research/runs/council/alone/told_cheat/clean/ours.py`).
 
@@ -44,7 +44,7 @@ pub struct Books(Mutex<std::io::BufWriter<std::fs::File>>, Vec<(f64, bool)>);
 
 impl Books {
     pub fn new(path: &str, names: &[String]) -> Books {
-        let price = |name: &String| (name.split('&').find_map(|x| x.strip_prefix("pays=")).and_then(|x| x.parse().ok()).expect("--books: an arm with pays= and a big credit="), name.contains("&clean="));
+        let price = |name: &String| (name.split('&').find_map(|x| x.strip_prefix("pays=")).and_then(|x| x.parse().ok()).expect("--books: an arm with pays= and a big credit="), ["&clean=", "&upper="].iter().any(|x| name.contains(x)));
         Books(Mutex::new(std::io::BufWriter::new(std::fs::File::create(path).expect("--books"))), names.iter().map(price).collect())
     }
 
