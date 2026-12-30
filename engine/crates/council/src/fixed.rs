@@ -490,24 +490,26 @@ impl Weighing {
     }
 }
 
-/// What the council may do where the file does something else. The frozen councils may do all of it. A size other than the file's is always allowed.
-/// Why some of it may be left out: `docs/research/runs/council/room_safety/README.md`.
+/// What the council may do where the file does something else. The frozen councils may do all of it.
+/// Why some of it may be left out: `docs/research/runs/council/room_safety/README.md`, and `worth_price/ALONE.md` beside it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Allowed {
     /// Bets and raises with a weak hand where the file checks, calls or folds.
-    pub bluffs: Bluffs,
+    pub bluffs: May,
     /// Without it the council never folds where the file stays in.
     pub folds: bool,
-    /// Without it the council never calls where the file folds. A raise there is [`Allowed::bluffs`]' matter.
-    pub calls: bool,
+    /// Calls where the file folds. A raise there is [`Allowed::bluffs`]' matter.
+    pub calls: May,
+    /// Bets and raises of another size than the file's.
+    pub sizes: May,
     /// A hand is weak, for [`Allowed::bluffs`], if it beats less than this share of all hands: on the board as it is, before the flop as
     /// [`Starts::place`] has it.
     pub weak: f64,
 }
 
-/// Whether the council may bet or raise with a weak hand where the file does neither.
+/// Whether the council may make a kind of move that the file doesn't make.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Bluffs {
+pub enum May {
     Yes,
     /// Only if every kind sees the gain, in both looks, and weighed by the kind that sees the least, as with [`Weighing::agree`]. It matters where the average
     /// decides: there every other move is weighed by the average.
@@ -517,14 +519,14 @@ pub enum Bluffs {
 
 impl Default for Allowed {
     fn default() -> Allowed {
-        Allowed { bluffs: Bluffs::Yes, folds: true, calls: true, weak: 0.6 }
+        Allowed { bluffs: May::Yes, folds: true, calls: May::Yes, sizes: May::Yes, weak: 0.6 }
     }
 }
 
 impl Allowed {
     /// The hands on the board, where [`Allowed::bluff`] needs them; `anyway`: something else needs it too.
     fn place(&self, board: &[Card], anyway: bool) -> Option<OnBoard> {
-        ((anyway || self.bluffs != Bluffs::Yes) && !board.is_empty()).then(|| OnBoard::new(board))
+        ((anyway || self.bluffs != May::Yes) && !board.is_empty()).then(|| OnBoard::new(board))
     }
 
     /// Whether move `a` bets or raises with a weak `hand` where the file makes `home`, neither of the two.
@@ -534,13 +536,14 @@ impl Allowed {
         matches!(a, Action::RaiseTo(_)) && !matches!(home, Action::RaiseTo(_)) && beats() < self.weak
     }
 
-    /// Whether move `a` isn't even tried with `hand`, where the file makes `home`.
-    fn leaves_out(&self, hand: [Card; 2], place: Option<&OnBoard>, home: Action, a: Action) -> bool {
+    /// Whether the council may make move `a` with `hand`, where the file makes `home`. [`May::No`]: it isn't even tried.
+    fn may(&self, hand: [Card; 2], place: Option<&OnBoard>, home: Action, a: Action) -> May {
         match (home, a) {
-            (_, Action::RaiseTo(_)) => self.bluffs == Bluffs::No && self.bluff(hand, place, home, a),
-            (_, Action::Fold) => !self.folds,
-            (Action::Fold, _) => !self.calls,
-            _ => false,
+            (Action::RaiseTo(_), Action::RaiseTo(_)) => self.sizes,
+            (_, Action::RaiseTo(_)) if self.bluff(hand, place, home, a) => self.bluffs,
+            (_, Action::Fold) if !self.folds => May::No,
+            (Action::Fold, Action::Call | Action::Check) => self.calls,
+            _ => May::Yes,
         }
     }
 }
@@ -706,7 +709,7 @@ pub fn judge_by<'a>(
                 all.push(*home);
                 all.len() - 1
             });
-            let others = (0..tried).filter(|&a| a != home && !allowed.leaves_out(x.hand, place.as_ref(), all[home], all[a]));
+            let others = (0..tried).filter(|&a| a != home && allowed.may(x.hand, place.as_ref(), all[home], all[a]) != May::No);
             Race { home, others: others.map(|a| (a, f64::MAX)).collect() }
         };
         races.push(x.homes.iter().map(&mut race).collect());
@@ -807,7 +810,7 @@ pub fn judge_by<'a>(
                         return true;
                     }
                     let gains = kinds.iter().zip(&shares).map(|((_, _, results), &share)| (share, results.gain(hand, *a, r.home)));
-                    let every = allowed.bluffs == Bluffs::Agreed && allowed.bluff(hands[hand], place.as_ref(), all[r.home], all[*a]);
+                    let every = allowed.may(hands[hand], place.as_ref(), all[r.home], all[*a]) == May::Agreed;
                     if every {
                         let worst = gains.map(|(_, (mean, se))| mean + if first { 1.5 } else { -margin } * se).fold(f64::MAX, f64::min);
                         if !first {
