@@ -56,6 +56,12 @@ Counted at the forks (`../exam/thinker/README.md`), all settings on the same han
 - **No:** no setting is.
 - Each row is read once, at its full length. `odd` has to be 0, and the plain chips have to lie within 3 errors of the forks.
 
+## What practice changed (11:32 UTC, before the first counted row was opened)
+
+- **The rounds matter most, as on big rivers.** On practice flops the yardstick's 300 rounds a solve gave up more than the plain file does, by 2 to 3% of the pot. 1,000 rounds were about level with the file, 2,000 a little better. So the yardstick may have lost in big pots for no other reason than that. N is chosen from the row "long solve", which now has solves of 300 and 1,000 rounds beside the judge's 2,000.
+- **A fault of my judge, found on practice turns and mended:** hands that the long solve never brings to a place played their later moves there at random, and the solve then seemed to give up 14% of the pot on turns. With the mend it is about 1.5%.
+- The lab files are undertrained: somebody who knew the strangers would win more than 10 bb/100 in these decisions on 1,000 practice hands. A real file leaves far less. Part 1 will be read with that in mind.
+
 ## Seeds
 
 Block 1,321,141 to 1,321,180, "three-in", in `../../seeds.json`. 141 and 142: the file's groups and training; 143 and 144: the strangers'; 145 to 147: part 1; 151 and 152: part 2; 171 to 180: practice, never counted; the rest is held.

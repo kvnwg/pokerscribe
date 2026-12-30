@@ -634,15 +634,31 @@ impl<'a> Solver<'a> {
         let numbers = if average { &self.sum } else { &self.regret };
         let from = &numbers[spot.at..spot.at + n * spot.keys];
         let first = spot.street == self.tree.node(0).street.index();
+        // For the judge: a hand that the average never brings here plays what it learned here, as in [`Solver::strategy`], and not any move alike.
+        let regret = &self.regret[spot.at..spot.at + n * spot.keys];
+        let learned = |by_key: &mut [f32], stride: usize| {
+            if !(average && self.judging) {
+                return;
+            }
+            for key in (0..spot.keys).filter(|k| (0..n).all(|a| from[a * spot.keys + k] == 0.0)) {
+                let good = |a: usize| regret[a * spot.keys + key].max(0.0);
+                let all: f32 = (0..n).map(good).sum();
+                if all > 0.0 {
+                    (0..n).for_each(|a| by_key[a * stride + key] = good(a) / all);
+                }
+            }
+        };
         let mut out = if first && !self.board.is_empty() {
             let mut by_key = self.rows.take(n * spot.keys);
             matched(from, spot.keys, &mut by_key, spot.keys);
+            learned(&mut by_key, spot.keys);
             by_key
         } else {
             // One number more in every row: 0, for the blocked hands.
             let stride = spot.keys + 1;
             let mut by_key = self.rows.take(n * stride);
             matched(from, spot.keys, &mut by_key, stride);
+            learned(&mut by_key, stride);
             let mut out = self.rows.take(n * hands);
             let keys = self.keys(table, spot, &self.holders[spot.who].key);
             for (o, k) in out.chunks_exact_mut(hands).zip(by_key.chunks_exact(stride)) {

@@ -4,7 +4,7 @@
 //! ```text
 //! three_in --file blueprint:FILE --others blueprint:FILE2 --seed N [--first 0] [--hands 1000] [--threads 4]
 //!      [--draws 4000]                                            play-outs a move, 0: none
-//!      [--judge 5000] [--boards 400] [--with 300,3000] [--every 1]   a solve of so many iterations as the judge, on every so-manieth decision
+//!      [--judge 5000] [--boards 400] [--with 300,3000] [--every 1] [--street 1|2]   a solve of so many iterations as the judge, on every so-manieth decision (of the flop, of the turn)
 //! ```
 //!
 //! The file sits in seat 0 with the button going round, the others' strategy in the five other seats. A JSON line for every such decision of seat 0.
@@ -133,6 +133,7 @@ fn main() -> Result<(), String> {
     let file: Shared = file.strategy;
     let (seed, first, count) = (need("--seed")?.parse::<u64>().map_err(|_| "--seed")?, number("--first", 0)?, number("--hands", 1000)?);
     let (draws, judge, boards, every) = (number("--draws", 4000)? as usize & !1, number("--judge", 0)?, number("--boards", 400)? as u32, number("--every", 1)?);
+    let only = args.get("--street").map(|x| x.parse::<u64>().map_err(|_| "--street: 1, the flop, or 2, the turn")).transpose()?;
     let bot = |n: u64| Yardstick::new(Arc::clone(&table), Settings::parse(&format!("two=off&before=0&many={n}/{n}/0")).expect("settings"));
     let judge = (judge > 0).then(|| bot(judge));
     let with: Vec<_> = args.get("--with").map_or(vec![], |x| x.split(',').map(|n| bot(n.parse().expect("--with: numbers"))).collect());
@@ -177,7 +178,7 @@ fn main() -> Result<(), String> {
                             line["most"] = json!(most / 100.0);
                             line["seen"] = json!((both[best(&both)] - plays(&both)) / 100.0);
                         }
-                        if let Some(j) = judge.as_ref().filter(|_| mix(hand ^ nth << 40) % every == 0) {
+                        if let Some(j) = judge.as_ref().filter(|_| mix(hand ^ nth << 40) % every == 0 && only.is_none_or(|s| s == street.index() as u64)) {
                             if let Some(x) = j.judge(&public, boards, &with.iter().collect::<Vec<_>>()) {
                                 line["lost"] = json!(x.lost.iter().map(|v| v / 100.0).collect::<Vec<_>>());
                                 line["solve_ms"] = json!(x.ms);
