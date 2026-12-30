@@ -4,6 +4,8 @@
 
 **Like you're five.** The adding up is right. But next to one of ours alone, the sum lets the cheat play in a silly way: he takes ten more from our robot and gives up a hundred and more that the weak players beside it would have paid him. No clever cheat does that. With the attacker that wins most there, he takes about two from B and about eight from today's bot.
 
+**Corrected at 02:46 UTC:** more of A's rows are there. One of ours alone gives A's cheat +17.5 (`learned` and `amateur`), and not +26.5 as the first 16 sessions of `learned` said: about twice today's, not three times. The tables below still have the old figure until all rows are there.
+
 ## In short
 
 1. **What a strike is worth: right.** All 42 rows for five and two of ours and all 15 for one alone come out the same, middle and error, to the last digit shown (one error by 0.001).
@@ -95,7 +97,7 @@ The strikes are the real file's. What a friend and buying bring is from `BREAK_I
 
 ## For Kevin, true whatever comes of the rest
 
-> Somebody who knows our bot inside out and first plays badly on purpose can win something back from every one of the three. From B, in our sums, about as much as from the bot we have today, and much less when five of our bots sit together; from A about three times as much when it sits alone. These are sums for the cleverest cheat we could think of, not a promise that nobody finds a cleverer one.
+> Somebody who knows our bot inside out and first plays badly on purpose can win something back from every one of the three. From B, in our sums, about as much as from the bot we have today, and much less when five of our bots sit together; from A clearly more when it sits alone, about twice as much. These are sums for the cleverest cheat we could think of, not a promise that nobody finds a cleverer one.
 
 ## What was run
 
