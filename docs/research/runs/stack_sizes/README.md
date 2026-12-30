@@ -11,7 +11,7 @@ Our bot learned poker at a table where everybody always has exactly 100 chips. A
 | 50 blinds | **3.6 ± 0.8** | 1.0 ± 0.7 |
 | 200 blinds | **5.8 ± 2.3** | -2.8 ± 1.7 (ours is ahead) |
 
-**So a mend is needed, and none of the three cheap ones passes at 50.** The best, the play before the flop lent by a small file that practised at 50 (`loan`), takes 1.6 ± 0.7 off the 3.6, which is 2.3 of its errors where 2.5 were asked. A word less in the thinking (`free`) takes nothing off. What closes the hole is a whole book for the depth, the one for 50 blinds first. Half way between two books, at 75 and at 150 blinds, the hole is small among strangers without the thinking (0.7 ± 0.5 and 1.8 ± 0.7). **At a table where every seat has another stack, as at a real one, a shelf with three books wins 1.3 ± 0.3 more than our file alone among strangers and 0.8 ± 0.3 more at the weak tables,** without the thinking. Being counted: `free` at 200 blinds, then whether the 200-file is the weaker one because it practised too little (`long`).
+**So a mend is needed, and none of the three cheap ones passes at 50.** The best, the play before the flop lent by a small file that practised at 50 (`loan`), takes 1.6 ± 0.7 off the 3.6, which is 2.3 of its errors where 2.5 were asked. A word less in the thinking (`free`) takes nothing off. What closes the hole is a whole book for the depth, the one for 50 blinds first. **The 3.6 is probably too high:** the lab's 50-file was also practised about three times as well ("What may hide something"); a fair pair is being counted on `claude/next-tree-1`. Half way between two books, at 75 and at 150 blinds, the hole is small among strangers without the thinking (0.7 ± 0.5 and 1.8 ± 0.7). **At a table where every seat has another stack, as at a real one, a shelf with three books wins 1.3 ± 0.3 more than our file alone among strangers and 0.8 ± 0.3 more at the weak tables,** without the thinking. Being counted: `free` at 200 blinds, then whether the 200-file is the weaker one because it practised too little (`long`).
 
 **The whole bot can now take several files, one for each depth and number of players, with one set of notes over all of them; in 1,000 hands of the proof no move, no chance and no note differed from the plain files' ("One set of notes, many books").**
 
@@ -58,7 +58,8 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 - **Among strangers three books are clearly better than one:** 4.1 errors from nothing, and far above twice the check's difference (bar 1).
 - **At the weak tables they are probably better, and not worse:** 2.5 errors, but 0.78 stays just under twice the check's difference there (0.86), so by bar 1 it isn't clear.
 - **Why it is less than at 50 or at 200 blinds:** in 60% of the hands the shelf asks the 100-book as well, so there is nothing to win. At the start of a hand it takes the 50-book in 27% and the 200-book in 13% (worked out from the list of stacks, not counted). With the prices of the uniform tables that would make about 2.1 among strangers and 0.5 at the weak tables. Counted were 1.3 and 0.8.
-- **How large it is at another table depends on the stacks people bring.** I made the list up; it isn't taken from real tables. Where more people sit with 20 to 70 blinds, the shelf is worth more.
+- **How large it is at another table depends on the stacks people bring.** I made the list up. In 388,662 recorded hands of 2009 (`training/PLAN.md`, part 2) 36% of the players belong to the 50-book, 51% to the 100-book and 13% to the 200-book; on my list it is 27, 60 and 13. So at such tables the shelf should be worth somewhat more than here.
+- **The books had uneven practice:** the 50-book more a place than the 100-book, the 200-book less ("What may hide something").
 - **With the thinking on this isn't counted.** At 50 blinds the thinking left 3.6 of 4.8 among strangers, at 200 all of it, so about 1 is what I'd expect here. A count of the size used at 50 and 200 couldn't tell that from nothing.
 
 **The check, everybody at 100 blinds** (complete at 04:28 UTC, read once): two trainings of the same recipe, `o100` and `o100b`, differ by 0.10 ± 0.47 among strangers and by 0.43 ± 0.51 at the weak tables (`formula` 0.65 ± 0.80, `amateur` 0.49 ± 0.97 the other way, `learned` 1.14 ± 0.87). **So the luck of a training is no larger than about 1, and every price in bold above is clear by bar 1.** The largest luck that still fits (two errors up: 1.0 among strangers, 1.5 at the weak tables), taken twice, stays under each of them too.
@@ -280,8 +281,8 @@ By the names of the exam, council and thinking on (`programs/shelf.sh`, `engine/
 
 **What that means for the two trainings** (read at 10:32 UTC on 30 December; for `claude/next-tree-1` too, who has taken over the price of the trainings):
 
-- **The file for 50 blinds first.** Its gain is the surer one (4.3 errors with the thinking on), it gives nothing up at the weak tables, and it costs the least.
-- **The file for 200 blinds needs its own look at the weak tables before it is seated there.** Among strangers it wins, by how much is known badly (5.8 ± 2.3), and at the weak tables it may lose a little.
+- **The file for 50 blinds first.** Its gain is the surer one (4.3 errors with the thinking on; a part of it is better practice), it gives nothing up at the weak tables, and it costs the least.
+- **The file for 200 blinds needs its own look at the weak tables before it is seated there.** Among strangers it wins, by how much is known badly (5.8 ± 2.3), and at the weak tables it may lose a little: against `learned` it is 8.1 ± 2.6 behind with the thinking on, against `formula` 3.7 ± 2.0.
 - **At a table where every seat has another stack** the two together win 1.31 ± 0.32 more than the 100-file alone among strangers and 0.78 ± 0.31 at the weak tables, without the thinking ("A real table"). What the 50-book alone would win there isn't counted.
 - These are lab files with 30 card groups and the tree `six-mwi`. What a real book wins over `five` nobody has measured.
 
@@ -410,6 +411,7 @@ price with thinking = price without + (what thinking adds to the D-file) - (what
 **What may hide something**
 
 - **Small files.** 30 card groups play worse than 200, and the thinking helps a coarse file more than a fine one. So the share that the thinking mends is probably too high here, and the price without it is the safer figure.
+- **`o50` has 3.6 times fewer places and the same rounds, so each place was practised about three times as often as in `o100`.** A part of the price at 50 is practice and not depth, so 3.58 and 4.82 are too high rather than too low. I hadn't written that down; `claude/next-tree-1` found it (`training/PLAN.md`) and expects 2 to 3 at full size. Its free check (`training/free_check/`) seats two files with the same practice and will say.
 - **`o200` has 2.5 times as many places and the same practice.** It is a weaker 200-file than `o100` is a 100-file, so the price at 200 is too low rather than too high.
 - **One training a file.** The luck of one training is about what the check shows, and it is in every price.
 - **The tree is `six-mwi`, not `five`'s.** `five` knows two more flop sizes and more re-raises before the flop. The reading of an all-in, which is what stack sizes change most, is the same code.
