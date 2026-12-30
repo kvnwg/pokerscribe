@@ -13,3 +13,5 @@
 2026-12-30T11:45:43Z waits for 4 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
 2026-12-30T11:51:00Z plays practice-amateur.schoolF.csv
 2026-12-30T11:51:55Z practice-amateur.schoolF.csv is there
+2026-12-30T11:52:05Z failed: schoolB
+2026-12-30T11:52:05Z it is over
