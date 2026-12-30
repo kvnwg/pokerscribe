@@ -36,7 +36,15 @@ Lab files, as for the earlier prices: six players, 100 blinds, 60 card groups a 
 | ---: | ---: | ---: | ---: |
 | 4.8% | 16.1% | 16.5% | 16.2% |
 
-**For the manager, $0, a few minutes on a machine with the real files:** the same figure for the real file and each of the strangers. If they are lower there, a real cheat reads us better than the lab's does, and the ratio below is too low.
+**The real file and the two real strangers** (the manager's measurement, 30 December, 00:14 UTC, the same command with 100 sessions; those files aren't on this machine):
+
+| | Before the flop | Flop | Turn | River |
+| --- | ---: | ---: | ---: | ---: |
+| The lab's two files | 4.8% | 16.1% | 16.5% | 16.2% |
+| The real one and `small` (coarser cards) | 13.7% | 27.0% | 28.4% | 30.1% |
+| The real one and `second` (another training, its own card groups) | 10.8% | 28.2% | 27.3% | 29.7% |
+
+**So real strangers are about twice as unlike our real file as the lab's two are unlike each other.** Whoever plays from such a file should read us worse than the lab's cheat does, and the ratio below should then be on the high side. That is reasoned, not measured: nobody has dealt the strikes with a file that is farther away.
 
 ```bash
 cd engine && cargo build --release -p council --example nearness
@@ -74,6 +82,8 @@ As in `../safety/README.md`, step 1b, and **on the same cards**: deals 1,320,363
 - The realistic bookkeeper reckons what a move would book *if his file were ours*. **What is really booked is reckoned with our file.**
 - So we see what a booked blind costs each of them.
 
+**And with a gate that rises** (added at 00:20 UTC on the manager's question, before any result was read): a new word, `rise=0.02`, will ask for 0.02 more certainty (the logarithm of the odds that he isn't like us) for every hand that we have seen of him. How much more must he act weak to stay open? 100 sessions of 300 hands at seed 1,320,364 with one chair that keeps notes and never acts on them: how sure it is of each kind of cheat hand by hand, so how many hands are open with the usual line (2.94) and with the rising one, and what each way of playing costs him.
+
 ## 3. On paper: his best plan for a whole session
 
 `../safety/paper.py`, 300 hands, the middle and the upper 95% bound, each cheat with his own strikes and his own way of paying, in bb/100 more than he would win from our plain file. Beside it what he wins in all.
@@ -91,7 +101,7 @@ Then the same with the real file's strikes, times the lab's ratio. **That is a g
 
 | Choice | What it may do | What tells |
 | --- | --- | --- |
-| Two lab files, trained for 40 minutes | Little practice leaves chance in a file. Two real files may be more alike than these, and then a real cheat reads us better than the ratio says | `nearness`, here and on the real files |
+| Two lab files, trained for 40 minutes | Little practice leaves chance in a file, so the two could have been farther apart than real ones | `nearness`: they are nearer, about half as far |
 | One file of his | Another one may be nearer or farther | A second one, if there is time |
 | He believes his picture | Somebody clever would notice where we play differently and correct it over many hands | Nobody here. It makes the realistic figure too low |
 | `small:1` was acted on our file | The hands were already dealt, and both cheats strike after the very same ones | Part 2, where he acts weak on his own |
