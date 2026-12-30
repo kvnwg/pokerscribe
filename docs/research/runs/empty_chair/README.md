@@ -4,7 +4,7 @@
 
 Our bot learned poker at a table with six chairs, and somebody sat in each. At a real table a chair is often empty. We asked our bot to play there. It didn't cry and it didn't stop. It just forgot everything it knows: it pays every bet with any cards and never says a number itself. So we lay a doll on the empty chair that throws its cards away at once. Then the table looks like the one our bot knows, and it can play again.
 
-**Status (30 December 2026): our best bot can sit at tables with five, four and three players now (steps 1, 2 and 4). There it plays the hand it would play at six with the empty chairs folded. At six players not one move changes. What it still loses is being counted (step 3).**
+**Status (30 December 2026, 08:15 UTC): our best bot can sit at tables with five, four and three players now (steps 1, 2 and 4). There it plays the hand it would play at six with the empty chairs folded. At six players not one move changes. What it still loses with three players is about half a big blind in a hundred hands, under the line of 1, so nothing more is needed there. Five players are being counted.**
 
 ## What happened until today (step 1)
 
@@ -95,7 +95,23 @@ In bb/100, 6,000 hands a cell now. As before that is far too few for a fair figu
 
 It opens as often as at a small table of its own: in 211, 231 and 220 of 240 hands with two, three and four others.
 
-## What it still loses: the plan (step 3), written at 05:41 UTC on 30 December, before any counted hand
+## What it still loses (step 3)
+
+Every figure is bb/100 with one standard error, read once, when its count was complete (`results/counts-3.txt`).
+
+| Players | Table | **The price: the file that practised there minus ours with dolls** | Price plus two errors | Of it, the dolls (`e` minus `o6`) | Of it, the practice (`o` minus `e`) |
+| ---: | --- | ---: | ---: | ---: | ---: |
+| **3** | strangers | **+0.61 ± 0.16** | 0.93 | +0.07 ± 0.16 | +0.54 ± 0.16 |
+| | the weak tables | **+0.53 ± 0.13** | 0.80 | +0.76 ± 0.13 | -0.23 ± 0.12 |
+| | `formula` / `amateur` / `learned` | +0.72 ± 0.18 / -0.10 ± 0.24 / +0.96 ± 0.26 | | | |
+| **5** | | being counted | | | |
+
+- **Three players, rule 1 holds:** price plus two errors is under 1 at both tables. Nothing more is needed there. Three players are the worst case, with three dolls at once.
+- **There is a price, it is only small.** It is about four errors from nothing at both tables.
+- **It is close to the line among strangers** (0.93 of 1). The second file for three players says the same (`o3b` minus `o6`: +0.59 ± 0.16 and +0.71 ± 0.13), so the training's luck on that side is small. What luck `o6` had isn't known until `o6b` is trained.
+- **Among strangers the dolls cost nothing that can be seen;** all of the price is practice, which a big file has. At the weak tables it is the other way round.
+
+## The plan of step 3, written at 05:41 UTC on 30 December, before any counted hand
 
 **The files.** The recipe of `../stack_sizes/README.md` at 100 blinds (tree `six-mwi` with merged limps, 128 hands a deal, 30 card groups, 20 million rounds). Only the number of players differs (`programs/train.sh`):
 
