@@ -65,11 +65,11 @@ As planned (point 5 below), `t-ours` alone among five of the whole best bot of 3
 
 | Table numbers | Machine | |
 | --- | --- | --- |
-| 0 to 7 | this one | since 14:04 UTC, slowed by the work on the mend |
-| 8 to 15 | this one | after it |
-| 16 to 23 | `claude/search-road-lines-1` | since 14:48 UTC |
-| 24 to 31 | `claude/exam-four-1` | |
-| 32 to 39 | `claude/shared-tree-1` | |
+| 0 to 7 | this one | since 14:04 UTC, slowed to half its speed by the work on the mend; half played at 16:27. Now it has the machine for itself |
+| 8 to 15 | this one, after that | about 17:10 to 18:30 UTC |
+| 16 to 23 | `claude/search-road-lines-1` | **played**, 14:49 to 16:07 UTC, rows unread |
+| 24 to 31 | `claude/exam-four-1` | **played**, 16:15 UTC, rows unread |
+| 32 to 39 | `claude/shared-tree-1` | **played**, 15:55 UTC, rows unread |
 
 **080 by itself is not played against the whole bot, against what point 5 below says** (the manager's word, 15:17 UTC, before any figure of this match was read): it is the first sentence in `t-ours`, almost only in pots of two, and the machines are wanted for the exam. So nobody waits for it, and what this match can't say is how much of the win is 080's alone.
 
