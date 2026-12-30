@@ -5,3 +5,4 @@
 2026-12-30T10:52:28Z machine 3/9, practice: started from f75c3d48d05f7e1d52756a0277b280f479201aa0
 2026-12-30T10:52:28Z files here: ; cards: 
 2026-12-30T10:52:31Z trains schoolC
+2026-12-30T11:16:11Z schoolC: up to the turn, 24.0 MB packed in 1 pieces
