@@ -39,6 +39,7 @@ use search::quality::rest::{self, Rest};
 use search::table::RoundRoot;
 
 use crate::bait::{self, Baits};
+use crate::late::{Late, Who};
 use crate::moods::Moody;
 use crate::open_book::{Open, CALL, CHECK, FOLD, RAISE};
 use crate::people::unit;
@@ -322,6 +323,21 @@ pub struct Job {
     /// both ([`search::quality::rest`]), so whether the other one happens to hold the better hand is no luck in it any more. `None`: fork by fork, as every
     /// other bot. Only against others who say their chances ([`Five::Strong`], [`Five::Minds`]) or can be asked any time ([`Five::Weak`]), or some of both ([`Five::Mixed`]).
     pub rivers: Option<Rivers>,
+    /// For two bots in one chair alone, too: a turn that starts with two players is worked out to the end of the hand, over every hand of both and every line of play ([`crate::late`]).
+    /// Nothing is priced fork by fork in such a hand any more, and it is played on without thinking (but see [`Job::awake`]). Only for two that play alike up to there, and against
+    /// others who say their chances; every other turn goes fork by fork. All of it stands under the turn in [`BotRow::streets`].
+    pub turns: Option<Turns>,
+}
+
+/// How a turn of two is worked out ([`Job::turns`]).
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Turns {
+    /// In big blinds: a turn with this much in the pot, or more, is always worked out. A smaller one is so much more seldom, and counts so many times.
+    pub pot: f64,
+    /// So many river cards, the same ones for both bots and after every line.
+    pub rivers: usize,
+    /// Lines that come up more rarely than this are played on by the file.
+    pub rare: f64,
 }
 
 /// How a river of two is worked out ([`Job::rivers`]).
@@ -620,7 +636,7 @@ fn did(action: Action) -> usize {
 }
 
 /// Each hand's weight times the chance that this strategy makes this move with it.
-fn weigh(strategy: &Shared, before: &State, action: Action, weights: &mut Vec<f64>) {
+pub(crate) fn weigh(strategy: &Shared, before: &State, action: Action, weights: &mut Vec<f64>) {
     let board = card_mask(before.board());
     let live: Vec<usize> = (0..NUM_COMBOS).filter(|&h| weights[h] > 0.0 && card_mask(&combo_cards(h)) & board == 0).collect();
     let old = std::mem::replace(weights, vec![0.0; NUM_COMBOS]);
@@ -634,7 +650,7 @@ fn weigh(strategy: &Shared, before: &State, action: Action, weights: &mut Vec<f6
 }
 
 /// A strategy's moves at a decision, asked about all its hands at once: a bot that works them out together does so only once.
-struct Together<'a>(&'a Shared);
+pub(crate) struct Together<'a>(pub(crate) &'a Shared);
 
 impl rest::Moves for Together<'_> {
     fn moves(&self, public: &PublicState<'_>, hands: &[[Card; 2]], weights: &[f64]) -> Vec<(Action, Vec<f64>)> {
@@ -887,6 +903,8 @@ impl Job {
         let (mut probs, mut weight, mut flop) = (ActionProbs::new(), 1.0, false);
         // Whether the river has begun, and whether all of it is counted already ([`Job::rivers`]).
         let (mut river, mut whole) = (false, false);
+        // The same for the turn ([`Job::turns`]): the rest of the hand is played without thinking.
+        let (mut turn, mut resting) = (false, false);
         let mut attack = match &self.five {
             Five::Attacker(config) => {
                 let knows = |who: Option<&Arm>| {
@@ -926,6 +944,20 @@ impl Job {
             if !looked {
                 minds.iter_mut().flatten().for_each(|m| m.rest());
             }
+            if state.street() == Street::Turn && !turn {
+                turn = true;
+                let two = seen.two.is_some() && looked && weight > 0.0 && !state.is_folded(HERO);
+                if let Some(how) = self.turns.filter(|_| two) {
+                    let from = Instant::now();
+                    let here = Here { state: &state, seat: HERO, seed: mix(own, 7000 + state.history().len() as u64), weight, table, attack: None };
+                    whole = self.turn_of_two(&here, how, &mut seen, sums);
+                    sums.pricing += from.elapsed().as_secs_f64();
+                    (river, resting) = (whole, whole && !self.awake);
+                    if resting {
+                        minds.iter_mut().flatten().for_each(|m| m.rest());
+                    }
+                }
+            }
             if state.street() == Street::River && !river {
                 river = true;
                 let two = seen.two.is_some() && looked && weight > 0.0 && !state.is_folded(HERO);
@@ -960,7 +992,7 @@ impl Job {
                                 let pair = minds[seat].as_mut().and_then(|m| m.two()).expect("two in this chair");
                                 // Whoever never makes a move that the other one made can't be here, and isn't asked how it would go on.
                                 let here = |w: &Vec<f64>| w.iter().any(|x| *x > 0.0);
-                                let possible = if looked && weight > 0.0 {
+                                let possible = if looked && weight > 0.0 && !resting {
                                     self.catch_up_two(&state, seat, &mut seen);
                                     seen.two.as_ref().expect("two").weights.each_ref().map(here)
                                 } else {
@@ -979,14 +1011,14 @@ impl Job {
                             let mut file = ActionProbs::new();
                             self.plain.action_probs(&public, hole, &mut file);
                             assert_eq!(file.as_slice(), probs.as_slice(), "it plays as the file before the flop");
-                        } else if whole {
+                        } else if whole && !resting {
                             // It is counted. What is left is that the bot says for the hand it holds what it says when it plays it.
                             let leads = minds[seat].as_mut().and_then(|m| m.two()).expect("two in this chair").leads;
                             let mut open = ActionProbs::new();
                             seen.two.as_ref().expect("two in this chair").bots[leads].action_probs(&public, hole, &mut open);
                             sums.decisions += 1;
                             sums.odd += !self.moves_of_one(&probs, &state, hole).agree(&self.moves_of_one(&open, &state, hole), combo_index(hole[0], hole[1])) as u64;
-                        } else if looked && !state.is_folded(HERO) && weight > 0.0 {
+                        } else if looked && !state.is_folded(HERO) && weight > 0.0 && !resting {
                             let from = Instant::now();
                             let leads = minds.get_mut(seat).and_then(|m| m.as_mut()?.two()).map_or(0, |v| v.leads);
                             self.fork(&here(attack.as_ref()), &probs, leads, &mut seen, players, sums);
@@ -1332,6 +1364,44 @@ impl Job {
         if value != 0.0 {
             sums.forks += 1;
             seen.forks.push(Fork { street: Street::River.index(), players: 2, pot: state.pot() as f64, value: weight * value, ..Fork::default() });
+        }
+        true
+    }
+
+    /// The same for a turn that has just begun, to the end of the hand ([`Job::turns`]). Whether it is counted, or left out for its small pot.
+    fn turn_of_two(&self, here: &Here, how: Turns, seen: &mut Seen, sums: &mut Sums) -> bool {
+        let Here { state, seat: me, weight, seed, .. } = *here;
+        let Some(two) = RoundRoot::at(&PublicState::new(state), Street::Turn).and_then(|r| r.heads_up()).filter(|x| x.contains(&me)) else { return false };
+        let him = two[(two[0] == me) as usize];
+        let theirs = match &self.five {
+            Five::Strong(s) | Five::Minds(s) => Who::new(Arc::clone(s)),
+            _ => return false,
+        };
+        self.catch_up_two(state, me, seen);
+        self.catch_up(here, him, seen);
+        let pair = seen.two.as_ref().expect("two in this chair");
+        if pair.weights[0] != pair.weights[1] {
+            return false;
+        }
+        let share = (state.pot() as f64 / (how.pot * state.big_blind() as f64)).min(1.0);
+        if die(seed, 52, 0) >= share {
+            return true;
+        }
+        let gone = (0..state.num_players()).filter(|&s| state.is_folded(s)).fold(card_mask(state.board()), |m, s| m | card_mask(&state.hole_cards(s)));
+        let free = |weights: &[f64]| -> Vec<f64> { weights.iter().enumerate().map(|(h, w)| w * (card_mask(&combo_cards(h)) & gone == 0) as u8 as f64).collect() };
+        let ours = pair.bots.each_ref().map(|b| Who::new(Arc::clone(b)));
+        let late = Late { file: Arc::clone(&self.plain), ours, theirs, slow: matches!(self.five, Five::Minds(_)), rivers: how.rivers, rare: how.rare };
+        let [a, b] = late.worth(state, him, gone, &free(&pair.weights[0]), &free(&seen.weights[him]), seed);
+        let (value, weight) = (a - b, weight / share);
+        for (w, way) in Hands::WAYS.iter().enumerate() {
+            if self.ways.contains(way) {
+                sums.ways[w] += weight * value;
+            }
+        }
+        sums.streets[Street::Turn.index()] += weight * value;
+        if value != 0.0 {
+            sums.forks += 1;
+            seen.forks.push(Fork { street: Street::Turn.index(), players: 2, pot: state.pot() as f64, value: weight * value, ..Fork::default() });
         }
         true
     }

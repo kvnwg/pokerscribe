@@ -286,6 +286,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         side: 0,
         pile: None,
         rivers: None,
+        turns: None,
     }
 }
 

@@ -180,6 +180,7 @@ fn table(arms: Vec<Plays>, baits: Baits) -> Job {
         side: 0,
         pile: None,
         rivers: None,
+        turns: None,
     }
 }
 

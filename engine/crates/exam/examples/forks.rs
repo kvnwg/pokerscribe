@@ -5,7 +5,7 @@
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|minds:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|bait:N:FOLDS[<SHARE]:pot|least|himself:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
-//!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]]
+//!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]] [--turns whole:POT:RIVERS:RARE]
 //! ```
 //!
 //! The numbers are begun in their order. `--done`: what an earlier run wrote, its numbers aren't played again. `--minutes`: no number is begun
@@ -67,7 +67,7 @@ use std::time::Instant;
 
 use arena::{Agent, View};
 use exam::bait::{Bait, Baits};
-use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Rivers, Shared, Sums};
+use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Rivers, Turns, Shared, Sums};
 use exam::holes::Cut2;
 use exam::minds::{Asking, Both, Noted};
 use exam::moods::{Keeps, Moody, Sits};
@@ -350,6 +350,16 @@ fn main() -> Result<(), String> {
             None | Some("forks") => None,
             Some("whole") => Some(Rivers { draws: number("--draws", 64.0)? as u64, rare: number("--rare", 0.002)? }),
             Some(x) => return Err(format!("--rivers {x}: forks or whole")),
+        },
+        turns: match args.get("--turns").map(|x| x.split(':').collect::<Vec<_>>()) {
+            None => None,
+            Some(x) if x == ["forks"] => None,
+            Some(x) => {
+                let bad = || format!("--turns {}: forks or whole:POT:RIVERS:RARE", x.join(":"));
+                let ["whole", pot, rivers, rare] = x[..] else { return Err(bad()) };
+                let number = |x: &str| x.parse::<f64>().ok().filter(|x| *x >= 0.0).ok_or_else(bad);
+                Some(Turns { pot: number(pot)?.max(1.0), rivers: number(rivers)? as usize, rare: number(rare)? })
+            }
         },
     };
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
