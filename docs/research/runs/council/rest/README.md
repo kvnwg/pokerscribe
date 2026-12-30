@@ -31,9 +31,18 @@ The same cards and players in every rung, 300 hands a session, the lab file (`mw
 
 **New for this: `seen=N`,** a word of `room` only. The arm watches N hands of the very five before the session, on other cards, with our plain file in our chair, and sees only what anybody at the table sees. It is a measuring tool like `see=`.
 
-**The right kind** isn't the best of four on the counted cards, that would flatter rung 4. It is picked on practice cards (seed 1,320,691, 8 sessions a table, all four kinds alone by rung 4's words): the one that wins most there.
+**The right kind** isn't the best of four on the counted cards, that would flatter rung 4. It is picked on practice cards (seed 1,320,691, 8 sessions a table, all four kinds alone by rung 4's words): the one that wins most there. (02:48 UTC, before any counted hand: after 8 sessions two kinds were level at `formula`, +180 ± 21 and +183 ± 46, so `formula`, `amateur` and the folk get 24 more on the same practice seed.)
 
 **The tables:** `formula`, `amateur`, `learned` (the exam's makers, tuning tables 1,316,671) and `folk` (its open people, 1,317,849). `gut` can't be opened, so it has no truth and no ladder.
+
+**Picked (02:58 UTC, practice cards only).** One kind alone, rung 4's words, bb/100 more than the plain file:
+
+| Table | Sessions | G, invented | T, learned types | D, doubles | R, amateurs | The right kind |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| `formula` | 32 (D 8) | +135 ± 16 | +146 ± 16 | +22 ± 39 | +135 ± 16 | T (three are level) |
+| `amateur` | 32 (D 8) | -7 ± 13 | -32 ± 13 | -177 ± 26 | +42 ± 15 | R |
+| `learned` | 8 | +37 ± 34 | +117 ± 23 | -145 ± 44 | -84 ± 11 | T |
+| `folk` | 32 (D 8) | -7 ± 11 | -1 ± 15 | -155 ± 29 | -157 ± 14 | T (none is right) |
 
 ## How it is read (written before the first counted hand)
 
