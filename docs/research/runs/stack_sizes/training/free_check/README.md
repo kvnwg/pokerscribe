@@ -17,7 +17,14 @@
 - **It says nothing yet about the thinking,** which took a good part of the lab's price away, and nothing about whether a paid file would be better.
 - **The paid run's own check would pass a file with a quarter of the practice** (the fresh reader's finding 3): `quarter` is 21 errors ahead of `five`.
 
-Figures: `results/strangers.txt`, read once at 12:18 UTC.
+**The weak tables, without the thinking** (read once at 13:08 UTC). Row 3 asks that no kind is clearly more than 2 behind. All three are ahead:
+
+| Ahead of `five`, bb/100 | All three | `formula` | `amateur` | `learned` |
+| --- | ---: | ---: | ---: | ---: |
+| **`free50`** | **+4.34 ± 0.22** | +2.28 ± 0.36 | +3.30 ± 0.39 | +7.45 ± 0.39 |
+| `quarter` | +4.27 ± 0.23 | +2.68 ± 0.37 | +2.41 ± 0.40 | +7.71 ± 0.40 |
+
+The lab had +4.20 ± 0.40 there. Figures: `results/strangers.txt` (read once at 12:18 UTC), `results/weak.txt`.
 
 ## The rule: GO or NO
 
