@@ -23,6 +23,8 @@
 - B (`trim`) stands at +34.0 ± 3.6, A 7.6 ± 3.4 ahead. Chips agree with the priced figures at every rung (+96 ± 8 beside +105, +250 ± 12 beside +248).
 - The first word (04:50 UTC, 32 sessions) said the same: +141.9 ± 12.2, then +50.7 ± 7.4. The ladder stood still after its ninth round (04:50) and was read again at 07:58, not at 08:30, because no more rounds could come.
 
+**The climb is read (11:49 UTC, the real file; [climb/README.md](climb/README.md)):** ways 1 and 2 don't go on (-1.6 ± 0.8 and +1.8 ± 0.9). Way 3, a learner for the answers, is worth building: at best +24.2 ± 1.6 more than B, and +17.6 ± 1.6 of that from the crowd's usual answers alone.
+
 ## How to climb the big step (a proposal, written 08:37 UTC, changed at 09:04 after `met` was read)
 
 **What is wrong, seen from the outside.** Two of our four kinds, G (invented) and R (amateurs), think that hardly anybody folds on the flop. Everybody does, the open folk too, who are made of real people. Folds of 100 when somebody bets on the flop (a description from 40 tables a crowd that nobody counts, `answers`; the folk by what they really did):

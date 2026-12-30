@@ -13786,6 +13786,14 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - Having met the crowd on 100 earlier evenings brings +20.2 ± 6.0 without caution (repeated on fresh cards), but in the exam's form only +4.1 ± 2.6 (not shown). Learned this evening from nothing: -22.6 ± 10.0.
 - New words, off or for measuring only: `seen=`, `told=`, `by=`, `met=` (`room`), `tilt=`, `start=` (corrections). Proposal and one-hour test: `climb.sh`. Nothing is adopted.
 
+## 30 December 2026: the climb, three ways to teach the council how weak players answer a bet ($0, real file)
+
+`docs/research/runs/council/rest/climb/README.md`. Form B (`trim`) with each way beside B on the same cards, free machines, 408 to 464 evenings a table at the exam's three, 272 at the folk, 216 at `gut`. Rule written before, read once. bb/100 more than B, priced, mean of the exam's three.
+
+- **Corrections that start at the folk's answers (`start=1`): -1.6 ± 0.8. Corrections that may go twice as far (`pull=1:2:0.03`): +1.8 ± 0.9,** 2.0 errors where 2.5 were asked, and behind at the folk by 1.3 errors. Both together +1.3 ± 0.9. None goes on.
+- **A learner for the answers alone is worth building.** Its ceilings: the five's answers in our types' words **+24.2 ± 1.6**, the crowd's usual answers **+17.6 ± 1.6**, the five's own answers +44.8 ± 1.7. They know the exam's own crowds and may never sit an exam.
+- B itself on the real file: +33.2 ± 1.1 over the plain file (folk +30.4 ± 2.5, `gut` +71.1 ± 4.5).
+
 ## 30 December 2026: is deciding one move at a time the roof at weak tables? ($0, lab file)
 
 `docs/research/runs/council/rest/PLANNING.md`. The seer that knows the five players' own ways (rung 6 of the entry above) beside one that chooses each of its later moves anew in its play-outs (`later=16`, `council::planning`, for measuring only). bb/100 over the plain file, priced.
