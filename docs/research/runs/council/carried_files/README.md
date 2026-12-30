@@ -82,12 +82,14 @@ It comes back at once, and the same line goes on after any stop. `bash docs/rese
 | Machine | School | Trains, minutes | Beside its cards |
 | --- | --- | ---: | --- |
 | 1 | A: opens 3 blinds, 40 groups by winning chances | 45 | this branch's own machine, which has all six files |
-| 2 | B: like ours before the flop, 60 groups | 45 | the longest: its cards take about ten minutes more |
+| 2 | B: like ours before the flop, 20 groups | 45 | starts with commit 186575af3, see below |
 | 3 | C: 20 groups by winning chances | 30 | |
 | 4 | D: everybody may limp, 20 groups | 30 | |
 | 5 | E: opens 4 blinds, 20 groups by winning chances | 20 | |
 | 6 | F: every raise is a pot, 20 groups | 20 | |
 | 7, 8, 9 | None, they only play | | |
+
+**School B has 20 card groups, not 60** (changed at 10:55 UTC, before any row). With 60 its table would take 34 GB of memory, and machine 2 stopped at 10:48 for that. My one-minute try had used 20 groups for every school, so it didn't show this. With 20 it takes 11.3 GB. The others, all counted now: A 3.4 GB, C 7.7, D 2.9, E 1.3, F 2.0. Only machine 2 needs the newer commit; the rest of the programs is the same.
 
 Whoever has an examiner's file plays his table. Machines 2 and 3 hold no file, so they only train. The outside bot has to lie on at least one machine, `small` and `second` too.
 
