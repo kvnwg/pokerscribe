@@ -2,7 +2,7 @@
 
 **Like you're five:** before we pay $1.70 for a book about playing with 50 chips, we print a cheap one ourselves, for nothing. It is as well practised as our real book, only its card pictures are a bit blurry. Then the cheap book and our real book sit in the same chair, with the same cards, and everybody has 50 chips. If the cheap one wins clearly, the paid one is worth asking for. If the cheap one already wins nearly everything there is, we say so, and nobody has to pay.
 
-**Status (12:18 UTC): THE FIRST WORD IS CLEAR. Without the thinking the free book wins +3.79 ± 0.17 bb/100 more than our real file among strangers at 50 blinds; 1.0 was asked for. That is row 1 of four. The other three are being counted.** $0.
+**Status (13:40 UTC): THREE OF THE FOUR ROWS ARE HALF OR WHOLLY THERE, AND ALL HOLD SO FAR, ONE OF THEM NARROWLY. With the thinking on, the free book is +1.53 ± 0.56 bb/100 ahead among strangers (2.7 errors; at least 1.0 and 2.5 errors were asked). Without it: +3.79 ± 0.17. The attackers and the thinking at the weak tables are being counted.** $0.
 
 ## What came out so far
 
@@ -17,6 +17,19 @@
 - **It says nothing yet about the thinking,** which took a good part of the lab's price away, and nothing about whether a paid file would be better.
 - **The paid run's own check would pass a file with a quarter of the practice** (the fresh reader's finding 3): `quarter` is 21 errors ahead of `five`.
 
+**The same with the thinking on** (read once at 13:39 UTC). Row 2 holds, narrowly:
+
+| Everybody has 50 blinds, five strangers | bb/100 |
+| --- | ---: |
+| **`free50` ahead of `five`, both thinking** | **+1.53 ± 0.56** |
+| Among `mwi50` / among `odd50` | +0.87 ± 0.85 / +2.18 ± 0.73 |
+| The thinking adds to `free50` | +2.54 ± 0.31 |
+| The thinking adds to `five` | +4.81 ± 0.46 |
+
+- **The thinking closes about 60% of the hole here,** from 3.79 to 1.53. In the lab it closed a quarter (4.82 to 3.58 ± 0.84). The two figures with the thinking lie two errors apart, so one of them may simply be luck.
+- **It is 2.7 errors where 2.5 were asked.** Its low end (less 2.5 errors) is +0.1, so "ahead" is fairly sure and "at least 1.0 ahead" is not.
+- **What a book for 50 blinds is worth to the whole bot is more likely 1.5 than 3.6.**
+
 **The weak tables, without the thinking** (read once at 13:08 UTC). Row 3 asks that no kind is clearly more than 2 behind. All three are ahead:
 
 | Ahead of `five`, bb/100 | All three | `formula` | `amateur` | `learned` |
@@ -24,7 +37,7 @@
 | **`free50`** | **+4.34 ± 0.22** | +2.28 ± 0.36 | +3.30 ± 0.39 | +7.45 ± 0.39 |
 | `quarter` | +4.27 ± 0.23 | +2.68 ± 0.37 | +2.41 ± 0.40 | +7.71 ± 0.40 |
 
-The lab had +4.20 ± 0.40 there. Figures: `results/strangers.txt` (read once at 12:18 UTC), `results/weak.txt`.
+The lab had +4.20 ± 0.40 there. Figures: `results/strangers.txt` (read once at 12:18 UTC), `results/weak.txt`, `results/think.txt`.
 
 ## The rule: GO or NO
 
