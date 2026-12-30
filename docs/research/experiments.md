@@ -13855,6 +13855,30 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 
 `docs/research/runs/empty_chair/README.md`. **A folding doll sits on every empty chair now,** laid out once on the outside, so the file, its mend, the thinking and the council see the six-player hand that they practised. It is on by itself, for three to five players and without antes. With five, four and three players they answer every asked hand exactly as in that six-player hand. Among weak ones over 6,000 hands a cell the file goes from -331, -264 and -160 to +21, +36 and +42 bb/100. **At six players not one move changes:** three rows played by the program from before and after it are the same to the last digit. An empty chair isn't counted as a player who may be one of ours, and nobody shares an account with it. Two players stay another game; a book of its own is planned (`docs/research/runs/two_players/`). What the doll still loses against files that practised at five and three players is being counted.
 
+## 30 December 2026: the braver exam, both councils pass ($0)
+
+**Page:** `docs/research/runs/exam/braver/RESULTS.md`, read once at 07:24 UTC, every row there (commit 428882209). Played from 17f17437f on 18 free machines and the manager's own, 02:30 to 07:23 UTC. Plan and rules: `PLAN.md` there, written before the first hand; the one sentence that could be read in two ways was settled at 06:18 UTC, before a row was opened.
+
+**What sat there.** Today's best bot (`five`, its mend, the council, the thinking on every street after the flop) and the same bot with other words in its council. **A** = `lent-rise-0.02`, the brave one; **B** = `trim-rise-0.02`, the careful one (`docs/research/runs/council/alone/forms.txt`). bb/100 more than today's best, 450,000 hands at weak tables and 400,800 among strong files for each:
+
+| | A | B |
+| --- | ---: | ---: |
+| Weak tables, test 1 / test 2 | +31.99 ± 1.25 / +31.38 ± 1.41 | +21.02 ± 1.03 / +22.45 ± 1.17 |
+| **Weak tables, both** | **+31.68 ± 0.94** | **+21.73 ± 0.78** |
+| `formula` / `amateur` / `learned` | +51.0 ± 2.2 / +8.3 ± 1.0 / +35.8 ± 1.5 | +35.9 ± 1.7 / +7.7 ± 0.9 / +21.6 ± 1.3 |
+| The same in plain chips | +27.3 ± 2.1 | +17.1 ± 1.9 |
+| **Four strong files** | **-0.06 ± 0.05** | **-0.04 ± 0.04** |
+| The three strangers alone | -0.06 ± 0.06 | -0.05 ± 0.05 |
+| One strong file alone among five of the bot wins more | +0.07 ± 0.06 | +0.01 ± 0.06 |
+| fcpa6 and wide-T win more | nothing: the same bot to them | nothing |
+
+- **Both pass every line of the owner's rule for bots that think:** a clear win at the weak tables twice on fresh cards, no weak kind worse, level among strong files and strangers, no attacker better off.
+- **Neither is adopted.** The owner's line on somebody who fakes weakness isn't in the settings, and switching our best bot is his word.
+- **A wins 9.95 ± 0.78 more than B at tables full of weak players,** nothing at `amateur` (+0.56 ± 0.92). That decides nothing in the exam.
+- **The two ways of counting lie 4.4 ± 2.0 (A) and 4.6 ± 1.9 (B) apart at the weak tables,** the plain chips lower. Both use the same evenings of today's bot, so it is one piece of luck and not two, or a small fault of the ruler; it is being looked at. The careful sentence is: about 27 to 32 more for A, 17 to 22 for B.
+- **What the exam can't see:** a table where weak and strong players sit together (untold both are level with today's bot there), somebody who fakes weakness (`docs/research/runs/council/alone/safer/README.md` and `docs/research/runs/council/bold/real_cheat/`), other stacks than 100 blinds, fewer than six players.
+- **At once after it, $0:** a clever stranger without our file against the real bots (13 machines), the folk's sealed people, opened once (4 machines), both by plans written before the exam was read (`AFTER.md` there).
+
 ## 30 December 2026: one of ours alone among four strong strangers, and a perfect cheat ($0)
 
 `runs/council/alone/among_strangers/README.md`. Lab files, 16 sessions of strikes and 40 evenings a stranger. A cheat's best evening on paper, bb/100, first at the lab table as it is, then with the real file's gap between the attackers: today's +0.8 and +6.1, A +0.7 and +2.0, B +0.3 and +1.2. If ours is told that it sits alone: today's +2.2 and +8.2, A +14.7 and +18.5, B +6.6 and +11.3. An open hand of A or B costs more than today's (A +0.139 ± 0.027, B +0.056 ± 0.018 a hand to `trap6`), but untold they are open in 7% of the hands and today's in 45%. By the rule as written neither form is shown to be no worse than today's (upper bounds a hair higher), and the lab table differs from the real one in who the best attacker is. Adopts nothing.
