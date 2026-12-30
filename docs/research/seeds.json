@@ -1781,6 +1781,14 @@
       "use": "The loaded coin in a form that keeps every group's frequencies (docs/research/runs/council/alone/loaded_coin/README.md), $0.",
       "registered_in": "docs/research/runs/council/alone/loaded_coin/README.md",
       "date": "2026-12-30"
+    },
+    {
+      "name": "fifth-plan-strikes",
+      "milestone": "later",
+      "seeds": [1321821, 1321840],
+      "use": "What a cheat takes in a hand from the council with our own file as a fifth plan and without, on the real files (docs/research/runs/council/rest/fifth_cheat_real/README.md), $0. Practice: 1,321,839 and 1,321,840.",
+      "registered_in": "docs/research/runs/council/rest/fifth_cheat_real/README.md",
+      "date": "2026-12-30"
     }
   ]
 }
