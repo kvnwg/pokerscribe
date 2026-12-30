@@ -215,3 +215,31 @@ impl Type {
         }
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn ours() -> Types {
+        Types::from_bytes(include_bytes!("../data/types-small.bin")).unwrap()
+    }
+
+    #[test]
+    fn types_come_back_from_their_rows() {
+        let ours = ours();
+        let again = Types::of(ours.types.len(), |t, cell, column| *ours.types[t].row(cell, column), ours.sizes.clone());
+        assert_eq!(again.types.len(), ours.types.len());
+        assert!(again.types.iter().zip(&ours.types).all(|(a, b)| a.chances == b.chances));
+    }
+
+    #[test]
+    fn sizes_that_were_seen_come_back_as_sizes() {
+        // Two sizes for one kind of bet, one twice as often. The other kinds never came up and stay ours.
+        let mut seen: [Vec<f32>; 6] = Default::default();
+        seen[2] = vec![1.0, 0.5, 0.5];
+        let sizes = format!("{:?}", Sizes::of(seen, &ours().sizes));
+        assert_eq!((sizes.matches("0.5,").count() >= 42, sizes.matches("1.0").count() >= 21), (true, true), "{sizes}");
+        let nothing = Sizes::of(Default::default(), &ours().sizes);
+        assert_eq!(format!("{nothing:?}"), format!("{:?}", ours().sizes));
+    }
+}
