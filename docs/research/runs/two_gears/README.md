@@ -55,7 +55,9 @@ Both only once so many hands are held on each of them: 30, 50, 100, 150.
 
 ## Step 3: a look on the lab files, both bots in one chair
 
-Today's best bot in its lab form (`../three_in/programs/whole.py`, our lab file with its mend) against the same with a gear, both asked at every decision, and only the moves in which they differ priced, as in the exams (`more:NEW than TODAY`). Three forms on the same cards: `doubt` (`blind=0.05`), `leaning` (`anchor=4&floor=0.0001` on the river) and `both`.
+Today's best bot in its lab form (`../three_in/programs/whole.py`, our lab file with its mend) against the same with a gear, both asked at every decision, and only the moves in which they differ priced, as in the exams (`more:NEW than TODAY`). Forms on the same cards: `doubt` (`blind-river=0.05`), `leaning` (`anchor=4&floor=0.0001`, the river's alone) and `both` of them; and beside them `doubt-all` (`blind=0.05`, on the flop and the turn too).
+
+*Changed at 22:22 UTC, five minutes after the start and before any row was looked at: the doubt won on the river alone, that is all that was ever measured. So `doubt` is the river's now, and the same on every street stands beside it as a question of its own. The run began anew.*
 
 | Table, five of | Cards | Sessions of 300 hands |
 | --- | --- | ---: |

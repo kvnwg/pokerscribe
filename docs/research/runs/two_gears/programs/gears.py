@@ -15,8 +15,8 @@ sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."
 import whole as W
 
 SIGN = os.environ.get("SIGN", "unsure/3/50")
-WORDS = {"doubt": "blind=0.05", "leaning": "anchor=4&floor=0.0001", "both": "blind=0.05&anchor=4&floor=0.0001"}
-ARMS = os.environ.get("ARMS", "doubt,leaning,both").split(",")
+WORDS = {"doubt": "blind-river=0.05", "leaning": "anchor=4&floor=0.0001", "both": "blind-river=0.05&anchor=4&floor=0.0001", "doubt-all": "blind=0.05"}
+ARMS = os.environ.get("ARMS", "doubt,leaning,both,doubt-all").split(",")
 SEEDS = {"other": 1321943, "spec": 1321944, "formula": 1321945, "amateur": 1321946, "learned": 1321947}
 STRONG, WEAK = ("other", "spec"), ("formula", "amateur", "learned")
 
@@ -54,7 +54,7 @@ def read(files):
             h = rs[0]["hands"]
             got[t, arm] = W.mean([x["ways"][way] / h for x in a])
             gap = W.mean([(x["chips"] - x["ways"][way]) / h for x in a])
-            print("  {:8} {:+.2f} ± {:.2f}; {:.2f} forks in 100 hands; odd {}; chips less forks {:+.2f} ± {:.2f}".format(arm, *got[t, arm], sum(x["forks"] for x in a) / len(a) / h * 100, sum(x["odd"] for x in a), *gap))
+            print("  {:9} {:+.2f} ± {:.2f}; {:.2f} forks in 100 hands; odd {}; chips less forks {:+.2f} ± {:.2f}".format(arm, *got[t, arm], sum(x["forks"] for x in a) / len(a) / h * 100, sum(x["odd"] for x in a), *gap))
     for name, tables in (("strong", STRONG), ("weak", WEAK)):
         if all((t, ARMS[0]) in got for t in tables):
             for arm in ARMS:
