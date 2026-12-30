@@ -11,7 +11,7 @@ export W="${W:-$HOME/braver-exam}"
 ROWS=$J/rows$([ -z "${PRACTICE:-}" ] || echo -practice)
 mkdir -p "$W"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
-runs() { [ -s "$W/pid" ] && kill -0 "$(cat "$W/pid")" 2>/dev/null; }
+runs() { [ -s "$W/pid" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "free.sh run"; }      # not a dead one that nobody buried, nor another with its number
 fail() { echo "NOT STARTED: $*"; exit 1; }
 
 push() (    # one at a time: the loop and the end of a share may meet
