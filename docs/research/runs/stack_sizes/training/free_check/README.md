@@ -1,8 +1,23 @@
-# A book for 50 blinds: the free check (30 December 2026, rule written at 07:18 UTC)
+# A book for 50 blinds: the free check (30 December 2026, rule written at 07:18 UTC, before the first counted hand)
 
 **Like you're five:** before we pay $1.70 for a book about playing with 50 chips, we print a cheap one ourselves, for nothing. It is as well practised as our real book, only its card pictures are a bit blurry. Then the cheap book and our real book sit in the same chair, with the same cards, and everybody has 50 chips. If the cheap one wins clearly, the paid one is worth asking for. If the cheap one already wins nearly everything there is, we say so, and nobody has to pay.
 
-**Status: the training runs since 07:12 UTC. No counted hand has been played, and nothing below is changed after the first one.** $0.
+**Status (12:18 UTC): THE FIRST WORD IS CLEAR. Without the thinking the free book wins +3.79 ± 0.17 bb/100 more than our real file among strangers at 50 blinds; 1.0 was asked for. That is row 1 of four. The other three are being counted.** $0.
+
+## What came out so far
+
+| Everybody has 50 blinds, five strangers | Ahead of `five`, bb/100 | Among `mwi50` | Among `odd50` |
+| --- | ---: | ---: | ---: |
+| **`free50`**, 161 million rounds | **+3.79 ± 0.17** | +3.34 ± 0.24 | +4.25 ± 0.23 |
+| `half`, 80.5 million | +3.67 ± 0.17 | +3.10 ± 0.24 | +4.24 ± 0.23 |
+| `quarter`, 40.25 million | +3.55 ± 0.17 | +2.84 ± 0.24 | +4.26 ± 0.23 |
+
+- **Row 1 holds:** at least 1.0 ahead and 2.5 errors were asked. Its low end is over 1.0 as well.
+- **Practice is a small part of it, so my warning in the plan was too dark.** Four times the practice bring 0.24 ± 0.11 here, so the threefold practice of the lab's 50-file was worth about 0.2 of its +4.82. I had expected a lead of 2 to 3.
+- **It says nothing yet about the thinking,** which took a good part of the lab's price away, and nothing about whether a paid file would be better.
+- **The paid run's own check would pass a file with a quarter of the practice** (the fresh reader's finding 3): `quarter` is 21 errors ahead of `five`.
+
+Figures: `results/strangers.txt`, read once at 12:18 UTC.
 
 ## The rule: GO or NO
 
