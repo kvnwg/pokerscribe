@@ -80,3 +80,43 @@ The last line: my upper figure is two errors on the strike and nothing else. The
 **By the rule in `PICK.md`: A is out on the first line, B holds the first two.** That follows from my figures as well. The third line, the wild bluffer, is still open and I haven't seen it.
 
 **What I couldn't check:** whether the hands were dealt as the plan says (rows only, the files aren't here), and the "one way all evening" column (+6.1, -1.8, +20.6), which I didn't work out.
+
+## Part 3: the wild bluffer, read a second time (30 December 2026, 09:40 UTC)
+
+**The same. B holds the third line as well, and A breaks it with one of ours alone.** Rows of commit dae740423, twelve packs. Own program `checks/bluffer.py`, what it prints in `checks/bluffer.txt`; the evening is the account of my own earlier `council/alone/safer/check/figures.py`. I didn't open `storms/read.py` or `after.py`, nor their output. **Not blind:** the request and the page named the figures before I worked them out.
+
+**1. The strikes,** blinds a hand less the plain file on the same deals (alone: 96 sessions of 300 deals; five: 16 evenings of 300):
+
+| After `storms:100` | today's | B | A |
+| --- | ---: | ---: | ---: |
+| alone, `trap-all` | +0.103 ± 0.018 | +0.017 ± 0.027 | +0.264 ± 0.028 |
+| alone, `trap6` | +0.037 ± 0.010 | +0.109 ± 0.019 | +0.161 ± 0.019 |
+| five, `trap-all` | +0.573 ± 0.098 | +1.215 ± 0.145 | +1.830 ± 0.149 |
+| five, `trap6` | +0.536 ± 0.069 | +1.338 ± 0.086 | +1.798 ± 0.091 |
+
+Every one is the page's figure to the last digit it tells. So are the ones with two of ours, and storms less limping alone (B -0.001 ± 0.026).
+
+**2. His evening,** bb/100, in brackets one error up on the strike and one down on the price of the mask (I had to guess that this is their "upper"; it fits everywhere):
+
+| | today's: page, mine | B: page, mine | A: page, mine | B less today's, mine |
+| --- | --- | --- | --- | ---: |
+| alone | +4.8 (+7.2), +4.6 (+7.1) | -2.9 (+0.6), the same | +20.5 (+24.1), the same | -7.5 (-6.5) |
+| two | +15.5 (+22.2), the same | +7.3 (+9.4), the same | +18.3 (+22.1), +18.2 (+22.1) | -8.2 (-12.8) |
+| five | +24.9 (+31.3), +24.9 (+31.2) | -0.8 (+0.1), the same | +0.2 (+1.2), +0.1 (+1.1) | -25.7 (-31.1) |
+
+The widest gap is 0.2, from how the mean count of masked hands is rounded (9.3 for today's, 9.5 for B and A alone). Alone B is 7.5 below today's where 5 above is allowed, and the strikes' own error on that difference is 2.7 an evening.
+
+**3. The blocks.** Every one of the 77 has all its rows, once, each strike with its 300 deals. The check rows (plain files, one of ours alone) are those of before to the last digit. One small thing: four blocks beside strangers (`plain:8`, `today:0`, `today:4`, `today:12`) carry a "done" mark in two packs. The mark on machines 1, 3 and 8 was set after 0 seconds, without a row; the rows are pack 12's. So "no block lies in two packs" is right for the rows, not for the marks. Nothing here hangs on them.
+
+**4. My opinion on soft spot 1, a longer mask against B alone.** To put his evening 5 above today's 4.6, the strike would have to bring 0.21 a hand after 20 hands of mask, 0.27 after 30 and 0.40 after 50, in place of the measured 0.017 ± 0.027: 0.19, 0.25 and 0.39 better, which is 7, 9 and 14 of its errors. **The rows can't rule out 20 to 30 hands, but they give no sign of it, and from about 30 hands on I hold it closed:** the most that one of B has been worth to him anywhere is 0.27 a hand (among five and two of ours, after 100 hands), and with that he would take 15.4 after 20 hands, 9.8 after 30 and lose 1.3 after 50.
+
+- Against it: among five of B the older disguises gave no better strike after 100 hands than after 5 to 40 (+0.06 ± 0.09 and -0.10 ± 0.05; -0.04 ± 0.09 and -0.15 ± 0.05).
+- "No trend with the hand at which the gate opened" (my slope: -0.007 ± 0.007 a hand for `trap-all`) says less than it seems. A session that opens at hand 15 is one that was slow to convince, not one with a long mask after the gate opened, and the latest opened at hand 20.
+- For it: the 0.25 a hand above, and that table is another one, so it may be the table and not the length of the mask.
+- The better of the two attackers doesn't rescue him either: if `trap6` (+0.109) cost him nothing at the weak table, which it does, he would take 5.8 from B alone, still under the line.
+
+One small run would settle it: B alone on the same sessions, struck with the notes after 25 hands. A quarter of the sessions gives an error of about 0.054 against the 0.22 it would need. It is no reason to hold the third line open.
+
+**What I couldn't check:** the price of the mask (1.41 and 0.37 a hand, from the lab file) and whether the hands were dealt as planned; the files aren't here. With the mask for nothing B alone gives 1.6 and today's 9.0, so the order doesn't hang on that price.
+
+**By the rule in `PICK.md`: B holds all three lines, A is out on the first and the third.** These are figures on paper for a cheat who knows our file. They don't say that B is safe from every other cheat.

@@ -61,6 +61,7 @@ SEATS = {"alone": "c", "plain_alone": "d"}
 ATTACK = ("settings", "deals", "shard_deals", "seed")
 EARLY = set(LABELS[:-1])
 QUIET = 15 * 60     # seconds without a line of the trainer, which says something every two minutes. Loading or saving the largest state takes under four
+EDGES = 1e8         # bytes at the edges of the trainer's arrays that aren't written first, at the most: only whole big pages are. 40 to 63 million were seen (`five` itself: 62.6)
 AFTER = 22 * 60     # seconds that a training which was cut off still needs: two saves, one more start, the file, its matches and two attackers
 
 
@@ -72,6 +73,11 @@ def asked(cfg: dict) -> dict:
     """What the trainer's first line has to say: the new word and its value. Nothing for another menu."""
     word = cfg["training"]["change"]
     return {} if word == "menu" else {word: cfg["training"]["trainer"]["spec"]["training"].get(word)}
+
+
+def whole_tree(written: float, places: int) -> bool:
+    """Whether the memory written first is that of a tree with so many numbers. The edges are under 1% in a full-size training, but not in a dry run's."""
+    return 0 <= 12 * places - written <= max(0.01 * 12 * places, EDGES)
 
 
 def whole_attack(a: dict) -> bool:
@@ -147,7 +153,7 @@ class Job(G.Job):
             self.wrong = f"the trainer trains with {json.dumps(said)}, not with {json.dumps(want)}"
             self.trainer.kill()
         places = self.cfg["training"].get("places")
-        if places and "written_first" in x and not 0.99 < x["written_first"]["bytes"] / (12 * places) <= 1:      # only whole big pages are written first
+        if places and "written_first" in x and not whole_tree(x["written_first"]["bytes"], places):
             self.wrong = f"the trainer's tree isn't the one that was asked for: {x['written_first']['bytes'] / 12:,.0f} numbers, not {places:,}"
             self.trainer.kill()
 

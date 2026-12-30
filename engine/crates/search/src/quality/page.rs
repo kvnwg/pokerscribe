@@ -198,7 +198,7 @@ impl Findings {
         }
         let _ = writeln!(
             p,
-            "\nNo cheap reference, so not checked: rivers with four or more, turns and flops with three or more. The flop's says\n\
+            "\nNo cheap reference, so not checked: rivers with five or more (of four: `--kinds river4`), turns and flops with three or more. The flop's says\n\
              nothing about the leaf tables.\n"
         );
     }
@@ -296,7 +296,7 @@ impl Findings {
             .iter()
             .map(|c| {
                 json!({"deals": c.deals, "two": pots(&c.two), "bigger": pots(&c.bigger),
-                       "rows": c.rows, "thin": c.thin_share(), "rows_pass": c.rows_pass(), "enough_rows": c.rows >= FEWEST_DECISIONS})
+                       "rows": c.rows, "thin": c.thin_share(), "rows_by_players": c.by_players, "rows_pass": c.rows_pass(), "enough_rows": c.rows >= FEWEST_DECISIONS})
             })
             .collect();
         json!({
@@ -343,6 +343,9 @@ fn page_c(p: &mut String, c: &DecisionCounts, seconds: f64) {
          | | Found | Bar C | |\n| --- | --- | --- | --- |\n\
          | Rows with under 50 updates, three or more players | {rows} |"
     );
+    for (players, [rows, thin]) in (3..).zip(c.by_players).filter(|x| x.1[0] > 0) {
+        let _ = writeln!(p, "| Of these, with {players} players at the round's start | {:.1}% of {rows} | | |", 100.0 * thin as f64 / rows as f64);
+    }
     for (name, pots) in [("two", &c.two), ("three or more", &c.bigger)] {
         let [mine, file] = pots.rates().map(|x| 100.0 * x);
         let _ = writeln!(

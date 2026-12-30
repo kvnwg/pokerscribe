@@ -1,5 +1,7 @@
 # Two braver councils on the same cards
 
+**What followed (written by hand, 30 December 2026, 10:55 UTC; everything below is the reading of 07:24 UTC, unchanged).** "Not to be adopted yet" stood for three checks that weren't read then. They are now ([`PICK.md`](PICK.md)): **B holds all three and is our best bot since the owner's yes, "Switch to careful", at 10:54 UTC** ([`FROZEN_BRAVER.md`](FROZEN_BRAVER.md)). A fails two of them and stays out.
+
 | Candidate | Its council's words | Verdict |
 | --- | --- | --- |
 | **A** | `pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02` | **passes the tables and the attackers, BUT NOT TO BE ADOPTED YET: the test against somebody who fakes weakness isn't read** |

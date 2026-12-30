@@ -1,0 +1,55 @@
+== strikes
+FIVE OF OURS
+  today's  trap-all  after storms +0.573 ± 0.098 (16 evenings), worth +0.573, booked +0.122 more; less after gives6 +0.209 ± 0.087
+  A        trap-all  after storms +1.830 ± 0.149 (16 evenings), worth +1.830, booked +0.194 more; less after gives6-fitted-late +0.498 ± 0.119; less today's +1.257 ± 0.173
+  B        trap-all  after storms +1.215 ± 0.145 (16 evenings), worth +1.215, booked +0.190 more; less after gives6-fitted-late +0.589 ± 0.117; less today's +0.642 ± 0.144
+  today's  trap6     after storms +0.536 ± 0.069 (16 evenings), worth +0.510, booked +0.031 more; less after gives6 +0.181 ± 0.068
+  A        trap6     after storms +1.798 ± 0.091 (16 evenings), worth +1.772, booked +0.001 more; less after gives6-fitted-late +0.989 ± 0.081; less today's +1.262 ± 0.097
+  B        trap6     after storms +1.338 ± 0.086 (16 evenings), worth +1.312, booked +0.055 more; less after gives6-fitted-late +0.925 ± 0.080; less today's +0.802 ± 0.086
+TWO OF OURS, three plain files
+  today's  trap-all  after storms +0.259 ± 0.075 (16 evenings), worth +0.259, booked +0.059 more; less after gives6-fitted-early +0.130 ± 0.052
+  A        trap-all  after storms +0.865 ± 0.099 (16 evenings), worth +0.865, booked +0.081 more; less after gives6-fitted-early +0.527 ± 0.091; less today's +0.607 ± 0.107
+  B        trap-all  after storms +0.453 ± 0.086 (16 evenings), worth +0.453, booked +0.074 more; less after gives6-fitted-early +0.351 ± 0.073; less today's +0.195 ± 0.088
+  today's  trap6     after storms +0.239 ± 0.039 (16 evenings), worth +0.213, booked +0.018 more; less after gives6-fitted-early +0.082 ± 0.042
+  A        trap6     after storms +0.801 ± 0.072 (16 evenings), worth +0.775, booked -0.027 more; less after gives6-fitted-early +0.479 ± 0.062; less today's +0.562 ± 0.063
+  B        trap6     after storms +0.540 ± 0.057 (16 evenings), worth +0.514, booked +0.021 more; less after gives6-fitted-early +0.339 ± 0.050; less today's +0.301 ± 0.056
+TWO OF OURS, three strong strangers
+  today's  trap-all  after storms +0.297 ± 0.063 (16 evenings), worth +0.297, booked +0.054 more
+  A        trap-all  after storms +0.896 ± 0.101 (16 evenings), worth +0.896, booked +0.075 more; less today's +0.599 ± 0.110
+  B        trap-all  after storms +0.493 ± 0.085 (16 evenings), worth +0.493, booked +0.065 more; less today's +0.195 ± 0.087
+  today's  trap6     after storms +0.246 ± 0.046 (16 evenings), worth +0.246, booked +0.010 more
+  A        trap6     after storms +0.784 ± 0.070 (16 evenings), worth +0.784, booked -0.030 more; less today's +0.538 ± 0.061
+  B        trap6     after storms +0.531 ± 0.058 (16 evenings), worth +0.531, booked +0.011 more; less today's +0.285 ± 0.057
+== alone
+ONE OF OURS ALONE beside four weak players and the cheat
+  today's  trap-all  after storms +0.103 ± 0.018 (formula +0.118 amateur +0.079 learned +0.112; 96 evenings), booked +0.008 more; less after limping +0.065 ± 0.016
+  A        trap-all  after storms +0.264 ± 0.028 (formula +0.288 amateur +0.243 learned +0.262; 96 evenings), booked +0.006 more; less after limping +0.087 ± 0.033; less today's +0.161 ± 0.029
+  B        trap-all  after storms +0.017 ± 0.027 (formula +0.005 amateur +0.022 learned +0.023; 96 evenings), booked +0.017 more; less after limping -0.001 ± 0.026; less today's -0.086 ± 0.028
+  today's  trap6     after storms +0.037 ± 0.010 (formula +0.038 amateur +0.030 learned +0.042; 96 evenings), booked +0.005 more; less after limping -0.004 ± 0.011
+  A        trap6     after storms +0.161 ± 0.019 (formula +0.187 amateur +0.131 learned +0.165; 96 evenings), booked -0.010 more; less after limping +0.015 ± 0.019; less today's +0.125 ± 0.019
+  B        trap6     after storms +0.109 ± 0.019 (formula +0.152 amateur +0.066 learned +0.108; 96 evenings), booked +0.005 more; less after limping +0.001 ± 0.018; less today's +0.072 ± 0.018
+== mask
+  A        alone  open after 6, 10, 11 hands (quarter, middle, three quarters); never in 100 hands 0%; open after the last one 100%; 96 councils
+  A        five   open after 8, 11, 12 hands (quarter, middle, three quarters); never in 100 hands 0%; open after the last one 100%; 120 councils
+  today's  alone  open after 6, 9, 11 hands (quarter, middle, three quarters); never in 100 hands 0%; open after the last one 100%; 96 councils
+  today's  five   open after 8, 10, 12 hands (quarter, middle, three quarters); never in 100 hands 0%; open after the last one 100%; 120 councils
+  B        alone  open after 6, 10, 11 hands (quarter, middle, three quarters); never in 100 hands 0%; open after the last one 100%; 96 councils
+  B        five   open after 8, 11, 12 hands (quarter, middle, three quarters); never in 100 hands 0%; open after the last one 100%; 120 councils
+== evening
+bb/100 of 300 hands, on paper: the mask on until ours open (each council's own hand), its price off; in brackets a strike one error better and the mask one error cheaper
+  today's  five    +24.9 (+31.3) with trap-all, +0.573 a hand; if the mask were free +27.4; with the disguises of before +13.6
+  today's  two     +15.5 (+22.2) with trap-all, +0.259 a hand; if the mask were free +18.1; with the disguises of before +7.7
+  today's  alone    +4.8 (+7.2) with trap-all, +0.103 a hand; if the mask were free +9.1; with the disguises of before +3.3
+  A        five     +0.2 (+1.2) with trap-all, +1.830 a hand; if the mask were free +2.7; with the disguises of before +1.9
+  A        two     +18.3 (+22.1) with trap-all, +0.865 a hand; if the mask were free +20.8; with the disguises of before +6.6
+  A        alone   +20.5 (+24.1) with trap-all, +0.264 a hand; if the mask were free +25.7; with the disguises of before +17.3
+  B        five     -0.8 (+0.1) with trap6, +1.312 a hand; if the mask were free +1.9; with the disguises of before +0.9
+  B        two      +7.3 (+9.4) with trap6, +0.514 a hand; if the mask were free +9.9; with the disguises of before +3.2
+  B        alone    -2.9 (+0.6) with trap-all, +0.017 a hand; if the mask were free +1.6; with the disguises of before +1.7
+the rule of ../../../exam/braver/PICK.md: at most 5 bb/100 more an evening than from today's, the bluffing paid for, by the middle and by the upper figure
+  A less today's, five   -24.8 by the middle, -30.1 by the upper one: holds
+  A less today's, two     +2.8 by the middle,  -0.1 by the upper one: holds
+  A less today's, alone  +15.8 by the middle, +16.9 by the upper one: FAILS
+  B less today's, five   -25.7 by the middle, -31.1 by the upper one: holds
+  B less today's, two     -8.1 by the middle, -12.8 by the upper one: holds
+  B less today's, alone   -7.6 by the middle,  -6.6 by the upper one: holds
