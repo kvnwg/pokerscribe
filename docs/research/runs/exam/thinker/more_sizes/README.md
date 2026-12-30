@@ -77,7 +77,7 @@ Measured with the lab's files on practice seeds, 600 hands a line (blinds a hand
 
 So more river cards don't pay, and 15 or 40 blinds make no difference; the kit takes 25 and 4.
 
-**Eight machines, an hour and a half at most.** A block is 4 evenings of 150 hands at one table, and the four tables take turns, moved on by one machine each round. By the table above that comes to about 20,000 hands a table, an error of about 0.11 at each stranger, 0.07 at the thinkers and **0.05 for all four together**. The real files are bigger and slower than the lab's; at half the speed it is 0.07. If the words are worth 0.2 that is about three errors; if they are worth 0.1, the kit will most likely say no.
+**Eight machines, an hour and a half at most.** A block is 4 evenings of 150 hands at one table, and the four tables take turns, moved on by one machine each round. In the try on this machine a block at a stranger took 6 minutes and one at the thinkers 10. So eight machines get through about 23 rounds, 13,800 hands a table. That is an error of about 0.12 at each table and **0.06 for all four together**. The real files are bigger than the lab's; at half the speed it is 0.085, which still can be read. If the words are worth 0.2 that is about three errors; if they are worth 0.1, the kit will most likely say no.
 
 ### For the free machines
 
@@ -92,7 +92,7 @@ The second line says what it is doing. After any stop the first line again goes 
 
 To read it: `python3 docs/research/runs/exam/thinker/more_sizes/read.py rows/*.tar.xz`, once, when all are done.
 
-Not tried in this form yet.
+Tried on 30 December with lab files (seeds from 1,321,655): 20 evenings, the clock, the pushes to a practice branch, a stop in the middle of a block and the same line again, and `read.py`. All four tables together came to +0.20 ± 0.23, which says nothing yet. The clock there, 48 moves that were thought about: a turn takes 3.2 seconds in the middle with the words and 2.1 without, the slowest 8.2 and 5.5; a river 0.17 and 0.12. What I couldn't try here are the real files: this machine has none of them.
 
 ## The plan of the paper (written before the first counted spot)
 
@@ -117,4 +117,4 @@ Not tried in this form yet.
 
 **What this can't say.** It is about the most that a perfect opponent would lose to it, with the hands guessed as our bot guesses them. Whoever answers an odd bet badly loses more, and that is no strength. What the thinking makes of it in its limited time is another question, for the kit. The lab's files are small.
 
-Program: `engine/crates/search/examples/more_sizes.rs`. Seeds 1,321,621 to 1,321,660: 621 and 622 as above, 631 the kit's clock, 632 to 635 its tables, 651 to 660 practice (651 and 652 were used to try the program: 9 spots; 653 to 657 to try the count and the kit).
+Program: `engine/crates/search/examples/more_sizes.rs`. Seeds 1,321,621 to 1,321,660: 621 and 622 as above, 631 the kit's clock, 632 to 635 its tables, 651 to 660 practice (651 and 652 were used to try the program: 9 spots; 653 to 659 to try the count and the kit).
