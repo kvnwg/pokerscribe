@@ -1,0 +1,20 @@
+2026-12-30T10:13:05Z card groups k30
+2026-12-30T10:46:10Z trained plain: {"export_took":16.0,"file":"plain-1.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_cou
+2026-12-30T11:16:06Z trained cut: {"export_took":16.0,"file":"cut-1.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count":
+2026-12-30T11:18:29Z card groups k30s
+2026-12-30T11:48:59Z trained scut: {"export_took":14.0,"file":"scut-1.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count
+2026-12-30T12:22:46Z splain FAILED: 
+thread 'main' (23741) panicked at crates/blueprint/examples/hands_lab.rs:81:134:
+called `Result::unwrap()` on an `Err` value: Os { code: 28, kind: StorageFull, message: "No space left on device" }
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+2026-12-30T13:02:29Z trained plain2: {"export_took":16.0,"file":"plain2-1.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_c
+2026-12-30T13:37:05Z trained cut2: {"export_took":20.0,"file":"cut2-1.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_count
+2026-12-30T13:37:05Z train.sh ended
+2026-12-30T14:20:52Z trained splain: {"export_took":17.0,"file":"splain-1.bps","regrets":{"ceiling":21474836.47,"floor":-3100000.0,"streets":{"flop":{"above_half":0.0,"above_quarter":0.0,"at_ceiling_c
+2026-12-30T14:20:52Z train.sh ended
+2026-12-30T14:21:11Z count scut
+2026-12-30T14:53:24Z count splain
+2026-12-30T15:29:14Z count formula
+2026-12-30T15:36:28Z count amateur
+2026-12-30T15:44:34Z count learned
+2026-12-30T15:53:51Z ALL COUNTS PLAYED

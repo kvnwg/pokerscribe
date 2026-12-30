@@ -1,0 +1,42 @@
+scut: 24000 sessions, moves that aren't allowed 0
+  with the cut, net: plain -5.38 ± 0.33, cut -4.80 ± 0.29, plain2 -5.54 ± 0.33, cut2 -5.18 ± 0.29
+    cut minus plain: +0.47 ± 0.20   by pair: +0.58 ± 0.25, +0.35 ± 0.25
+  without it: plain +2.21 ± 0.33, cut +1.16 ± 0.30, plain2 +2.03 ± 0.33, cut2 +0.76 ± 0.30
+    cut minus plain: -1.16 ± 0.21   by pair: -1.05 ± 0.25, -1.27 ± 0.26
+  the house takes: plain +7.59 ± 0.01, cut +5.96 ± 0.01, plain2 +7.57 ± 0.01, cut2 +5.95 ± 0.01
+    cut minus plain: -1.62 ± 0.01   by pair: -1.63 ± 0.01, -1.62 ± 0.01
+splain: 24000 sessions, moves that aren't allowed 0
+  with the cut, net: plain -6.65 ± 0.36, cut -7.24 ± 0.32, plain2 -7.02 ± 0.36, cut2 -7.37 ± 0.32
+    cut minus plain: -0.47 ± 0.22   by pair: -0.59 ± 0.27, -0.36 ± 0.28
+  without it: plain +2.13 ± 0.36, cut -0.07 ± 0.33, plain2 +1.76 ± 0.37, cut2 -0.20 ± 0.33
+    cut minus plain: -2.08 ± 0.23   by pair: -2.21 ± 0.28, -1.96 ± 0.28
+  the house takes: plain +8.79 ± 0.01, cut +7.17 ± 0.01, plain2 +8.77 ± 0.01, cut2 +7.17 ± 0.01
+    cut minus plain: -1.61 ± 0.01   by pair: -1.61 ± 0.01, -1.60 ± 0.01
+formula: 8000 sessions, moves that aren't allowed 0
+  with the cut, net: plain +20.41 ± 0.55, cut +16.99 ± 0.51, plain2 +20.99 ± 0.55, cut2 +16.36 ± 0.51
+    cut minus plain: -4.03 ± 0.37   by pair: -3.42 ± 0.48, -4.63 ± 0.47
+  without it: plain +28.01 ± 0.57, cut +23.34 ± 0.53, plain2 +28.60 ± 0.56, cut2 +22.69 ± 0.52
+    cut minus plain: -5.29 ± 0.38   by pair: -4.67 ± 0.49, -5.91 ± 0.48
+  the house takes: plain +7.60 ± 0.02, cut +6.35 ± 0.02, plain2 +7.61 ± 0.02, cut2 +6.34 ± 0.02
+    cut minus plain: -1.26 ± 0.01   by pair: -1.25 ± 0.02, -1.28 ± 0.02
+amateur: 8000 sessions, moves that aren't allowed 0
+  with the cut, net: plain +5.98 ± 0.68, cut +2.55 ± 0.62, plain2 +6.12 ± 0.68, cut2 +2.87 ± 0.61
+    cut minus plain: -3.34 ± 0.45   by pair: -3.43 ± 0.58, -3.25 ± 0.59
+  without it: plain +13.11 ± 0.69, cut +8.40 ± 0.63, plain2 +13.25 ± 0.70, cut2 +8.74 ± 0.63
+    cut minus plain: -4.61 ± 0.46   by pair: -4.71 ± 0.59, -4.52 ± 0.60
+  the house takes: plain +7.13 ± 0.02, cut +5.85 ± 0.02, plain2 +7.13 ± 0.02, cut2 +5.86 ± 0.02
+    cut minus plain: -1.27 ± 0.01   by pair: -1.28 ± 0.02, -1.27 ± 0.02
+learned: 8000 sessions, moves that aren't allowed 0
+  with the cut, net: plain +24.06 ± 0.65, cut +22.74 ± 0.60, plain2 +24.61 ± 0.65, cut2 +22.63 ± 0.60
+    cut minus plain: -1.65 ± 0.43   by pair: -1.32 ± 0.55, -1.98 ± 0.54
+  without it: plain +32.98 ± 0.67, cut +30.01 ± 0.61, plain2 +33.52 ± 0.66, cut2 +29.87 ± 0.62
+    cut minus plain: -3.31 ± 0.44   by pair: -2.97 ± 0.56, -3.64 ± 0.55
+  the house takes: plain +8.92 ± 0.03, cut +7.27 ± 0.02, plain2 +8.91 ± 0.03, cut2 +7.25 ± 0.02
+    cut minus plain: -1.66 ± 0.02   by pair: -1.65 ± 0.02, -1.66 ± 0.02
+weak: 24000 sessions, moves that aren't allowed 0
+  with the cut, net: plain +16.82 ± 0.36, cut +14.10 ± 0.33, plain2 +17.24 ± 0.36, cut2 +13.95 ± 0.33
+    cut minus plain: -3.00 ± 0.24   by pair: -2.72 ± 0.31, -3.29 ± 0.31
+  without it: plain +24.70 ± 0.37, cut +20.58 ± 0.34, plain2 +25.12 ± 0.37, cut2 +20.43 ± 0.34
+    cut minus plain: -4.40 ± 0.25   by pair: -4.12 ± 0.32, -4.69 ± 0.32
+  the house takes: plain +7.88 ± 0.01, cut +6.49 ± 0.01, plain2 +7.88 ± 0.01, cut2 +6.48 ± 0.01
+    cut minus plain: -1.40 ± 0.01   by pair: -1.40 ± 0.01, -1.40 ± 0.01

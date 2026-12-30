@@ -4,7 +4,44 @@
 
 At a real table the house takes a few chips out of every pot for itself. Our bot has never seen that: in all its practice the whole pot went to the winner. A pot is worth a little less when somebody nibbles at it, so perhaps our bot goes into too many small ones. We make two bots that learned in exactly the same way, one with the nibbling and one without, put each into the same chair with the same cards at a table where the house does nibble, and count who has more chips at the end.
 
-**Status: the plan is written, the files are being trained, nothing is counted yet.**
+**What came out:** the nibbling does take a lot from us, about 8 blinds in 100 hands. But having practised with it hardly helps. Among strong players that know the nibbling, the bot that practised it wins half a blind more. At tables with weak players it even wins 3 blinds less, because it stays out of pots that weak players would have paid into. So we leave our bot as it is.
+
+**Status: ANSWERED, 30 December 2026, 15:54 UTC. Both bars are missed, so by the stop rule there is no step 2.** Every count was read once, when it was complete.
+
+## The answer
+
+In bb/100 for one chair, one standard error, the mean of the two pairs. 24,000 sessions of 300 hands in each row, no move that isn't allowed.
+
+| What the file that practised the cut wins more | At a table with the cut, net | By pair | At a table without a cut |
+| --- | ---: | ---: | ---: |
+| Among five strangers that know the cut (`scut`) | **+0.47 ± 0.20** | +0.58, +0.35 | -1.16 ± 0.21 |
+| Among five strangers that never practised it (`splain`) | -0.47 ± 0.22 | -0.59, -0.36 | **-2.08 ± 0.23** |
+| At the weak tables, the three kinds together | **-3.00 ± 0.24** | -2.72, -3.29 | **-4.40 ± 0.25** |
+| `formula` | -4.03 ± 0.37 | -3.42, -4.63 | -5.29 ± 0.38 |
+| `amateur` | -3.34 ± 0.45 | -3.43, -3.25 | -4.61 ± 0.46 |
+| `learned` | -1.65 ± 0.43 | -1.32, -1.98 | -3.31 ± 0.44 |
+
+1. **The price of never having practised the cut is about half a blind among strangers that know it, and nothing at all elsewhere.** Less two errors it is +0.07 there, and the bar was 1. At the weak tables the bar was +2, and the figure is 3 below nothing.
+2. **The other way round: no, one can't always use the file that knows the cut.** At a table without one it loses 2.08 ± 0.23 among strangers and 4.40 ± 0.25 at the weak tables. With two errors on top that is far over the limits of 1 and 2.
+3. **What the house takes** from our chair, and what is left:
+
+| Table | The house takes from `plain` | from `cut` | `plain` without a cut | `plain` with it, net |
+| --- | ---: | ---: | ---: | ---: |
+| Five `scut` | 7.6 | 6.0 | +2.1 | -5.5 |
+| Five `splain` | 8.8 | 7.2 | +1.9 | -6.8 |
+| `formula` | 7.6 | 6.3 | +28.3 | +20.7 |
+| `amateur` | 7.1 | 5.9 | +13.2 | +6.1 |
+| `learned` | 8.9 | 7.3 | +33.3 | +24.3 |
+
+**What that says about real tables.** With this cut, a chair has to win about 8 blinds in 100 hands from the others just to come out level. These small files don't among strong strangers, with the cut practised or without. They do at every weak kind. Which table one sits at matters far more here than which of the two files one has.
+
+**Why practice with the cut doesn't help** (what the figures suggest, not tested): the file that knows the cut pays the house 1.3 to 1.7 less, so it plays fewer or smaller pots. Among players who do the same that is just worth it. Against people who give chips away, the pots it stays out of were worth more than the nibble.
+
+**What this doesn't say:**
+- It is about small files (30 card groups, short practice) without the council and without the thinking. A stronger file may show another figure. The rule stops here because nothing seen comes near the bars.
+- It is about one cut: 5%, at most 3 blinds. A higher cap would weigh more.
+- The error is that of the cards. Two trainings of each sort agree in every row in which they were compared, but they are only two.
+- **Our thinking can't take the cut into its sums today:** the solver supports it on the turn and the river, but where the thinking looks ahead with our file's own values (the flop, and the turn played live) it refuses a table with a cut, and the bot's name has no word to say it. So our best bot thinks about every pot as if it were whole. What that costs wasn't measured.
 
 ## The plan, written before any counted hand (10:15 UTC)
 
