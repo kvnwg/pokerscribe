@@ -4,7 +4,7 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left.
 
-**Status (30 December, 04:20 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. The first one tried, a word less in the thinking (`free`), costs nothing and takes nothing off the price among strangers; it wins 1.5 at the weak tables. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.**
+**Status (30 December, 04:13 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. The first one tried, a word less in the thinking (`free`), costs nothing and takes nothing off the price among strangers; it wins 1.5 at the weak tables. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.**
 
 ## How big is the hole? (steps 2 and 3)
 
@@ -104,7 +104,7 @@ At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so
 
 - **For `five`'s tree by the same shares:** at 50 about 1.5 billion places, 18 GB; at 200 about 13.5 billion, 162 GB, so not on the 128 GB machine that trained `five`. An estimate from `six-mwi`; `../next_tree/one_tree/exact_sizes.rs` counts `five`'s own tree and should be asked before a machine is named.
 - **At 200 the trainer reserves far more memory than it touches**. Without `echo 1 > /proc/sys/vm/overcommit_memory` it doesn't start on a small machine.
-- **Is `o200` the weaker file? Probably, but nothing here shows it.** It had the same rounds for 2.46 times the places, so each place was practised 2.46 times less. For the same practice a place, a file at 200 needs about 2.5 times the rounds of `five`, and one at 50 about a quarter. A direct test (the same file at 200 with twice the rounds, against `o200`) is planned here once the machine is free.
+- **Is `o200` the weaker file? Probably, but nothing here shows it.** It had the same rounds for 2.46 times the places, so each place was practised 2.46 times less. For the same practice a place, a file at 200 needs about 2.5 times the rounds of `five`, and one at 50 about a quarter. **A direct test, written at 04:15 UTC before it is trained:** `o200long`, the same recipe with 40 million rounds (seed 1,320,770), in the same chair as `o200` and `o100`, on the deals of the count at 200 blinds and of its size. If it beats `o200` by 2.5 errors among strangers, `o200` is the weaker file, and the price at 200 is read from `o200long` as well.
 
 ## What happens today (step 1, 29 December)
 
