@@ -99,7 +99,7 @@ def parts(cfg, small=None):
             add(f"{t}-{test}", at, k, kind="strong", by="knows 50", table=t, test=test, sessions=s["knows 50"])
             add(f"sixty-{t}-{test}", at + 1, k, kind="strong", by="sixty", table=t, test=test, sessions=s["sixty"], stacks="60")
         for k, t in enumerate(cfg["knows 100"]):
-            add(f"{t}-{test}", at + 2, k, kind="strong", by="knows 100", table=t, test=test, sessions=s["knows 100"])
+            add(f"{t}-{test}", at + 2, k, kind="strong", by="knows 100", table=t, test=test, sessions=s["the outside bot" if t == "bot" else "knows 100"])
         for k, kind in enumerate(cfg["weak"]):
             add(f"{kind}-{test}", at + 3 + k, kind="weak", by=kind, table=kind, of=kind, test=test, sessions=s[f"weak {kind}"])
         for k, t in enumerate(cfg["with a shelf"]):
@@ -125,6 +125,8 @@ def names_of(cfg, part):
 
 def key_of(cfg, p):
     """The kind of table, as the settings call it for its noise and its seconds."""
+    if p["table"] == "bot":                 # his table is three times as loud as the other strangers'
+        return "the outside bot"
     return {"itself": "chips", "the same": "the same", "sixty": "knows 50", **{k: f"weak {k}" for k in cfg["weak"]}}.get(p["by"], p["by"])
 
 
@@ -361,8 +363,11 @@ def errors(cfg, got):
 LOOKS = ["mwi50-1", "odd50-1", "small-1", "bot-1", "formula-1", "amateur-1", "learned-1", "uneven-{0}-1", "uneven-formula-{0}-1", "uneven-amateur-{1}-1", "same-100-weak", "fcpa6", "wide-t"]
 
 
+ROOM = 1.25                             # eight sessions know the noise to about a quarter, so the plan reckons with a quarter more than they say
+
+
 def measure(cfg, sessions, only=()):
-    """On practice cards: how far a hand is off, how many moves differ, the seconds a hand. No mean. Gives the noise and the seconds by the kind of table. A part whose file isn't here is left out."""
+    """On practice cards: how far a hand is off, how many moves differ, the seconds a hand. No mean. Gives the noise and the seconds by the kind of table, with some room. A part whose file isn't here is left out."""
     bins, threads, noise, seconds = os.environ.get("BIN") or os.path.join(K.ROOT, "engine/target/release"), int(os.environ.get("T", 4)), {}, {}
     print("| Part | Hands | One hand is off by, bb | In plain chips | Moves that differ in 100 hands | Core seconds a hand |\n| --- | ---: | ---: | ---: | ---: | ---: |", flush=True)
     for name in only or [x.format(*cfg["with a shelf"]) for x in LOOKS]:
@@ -379,7 +384,7 @@ def measure(cfg, sessions, only=()):
         worth = (lambda r: r["arms"][0]["ways"][w] - r["arms"][1]["ways"][w]) if p["kind"] == "attack" else (lambda r: r["arms"][0]["ways"][w])
         off, chips = (K.of_sessions(rows, x).se * n ** 0.5 / 100 for x in (worth, lambda r: r["arms"][0]["chips"]))
         took = sum(r["seconds"] for r in rows) / n
-        noise[key], seconds[key] = max(noise.get(key, 0), round(off, 2)), max(seconds.get(key, 0), round(1.2 * took, 3))
+        noise[key], seconds[key] = max(noise.get(key, 0), round(ROOM * off, 2)), max(seconds.get(key, 0), round(1.2 * took, 3))
         print(f"| {name} | {n:,} | {off:.2f} | {chips:.2f} | {100 * sum(r['arms'][0]['forks'] for r in rows) / n:.1f} | {took:.2f} |", flush=True)
     return noise, seconds
 
@@ -418,7 +423,7 @@ def sizes(cfg):
     print("| | Hands a test | One hand is off by | Error in one test | Both tests |\n| --- | ---: | ---: | ---: | ---: |")
     hands = lambda by: sum(all_[n]["sessions"] * all_[n]["hands"] for n in of(cfg, by, (1,)))
     for by, _, words in LINES:
-        print(f"| {words} | {hands(by):,} | {cfg['noise'][key_of(cfg, all_[of(cfg, by)[0]])]:.2f} bb | {over(cfg, se, by, tests=(1,)).se:.2f} | {over(cfg, se, by).se:.2f} |")
+        print(f"| {words} | {hands(by):,} | {' and '.join(f"{x:.2f}" for x in dict.fromkeys(cfg['noise'][key_of(cfg, all_[n])] for n in of(cfg, by)))} bb | {over(cfg, se, by, tests=(1,)).se:.2f} | {over(cfg, se, by).se:.2f} |")
     for k in cfg["weak"]:
         print(f"| five of `{k}` | {hands(k):,} | {cfg['noise']['weak ' + k]:.2f} bb | {over(cfg, se, k, tests=(1,)).se:.2f} | {over(cfg, se, k).se:.2f} |")
     print(f"| all three weak kinds | {sum(map(hands, cfg['weak'])):,} | | {weak(cfg, se, tests=(1,)).se:.2f} | {weak(cfg, se).se:.2f} |")

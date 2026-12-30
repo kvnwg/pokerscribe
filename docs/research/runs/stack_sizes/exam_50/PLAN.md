@@ -1,6 +1,6 @@
 # An exam at 50 blinds: may the second book go on the shelf?
 
-**Status: DRAFT, 30 December 2026, 15:55 UTC. The program is built and tried; how many hands are needed waits for the noise, which is being measured.** Nothing is played for this exam yet, nothing is adopted, and no rule of another exam changes. $0, on free machines.
+**Status: THE PLAN IS READY, 30 December 2026, 21:01 UTC.** It takes about **8 hours on 16 free machines**. It waits for the free look at five `formula` below, the seeds, the files on the machines, and the owner's word. Nothing is played for this exam yet, nothing is adopted, and no rule of another exam changes. $0, on free machines.
 
 **The warning first: at five `formula` the bot may be behind.** In the free check, with everybody at 50 blinds and the thinking on, the new book lost there what it won with the plain file: **-1.36 ± 1.10** (plain +2.28 ± 0.36). The other two weak kinds were clearly ahead. If that is true of the whole bot too, this exam refuses the book, whatever it wins elsewhere. So the first step is a free look at that one table ("Before 16 machines").
 
@@ -71,55 +71,79 @@ These are the limits of the exams before, moved to 50 blinds. **New are three, a
 ## How many hands, how long, how likely
 
 <!-- sizes: exam50.py sizes -->
-**These figures stand on GUESSED noise and seconds. They will change once the practice is through.**
-
 | | Hands a test | One hand is off by | Error in one test | Both tests |
 | --- | ---: | ---: | ---: | ---: |
-| strangers who practised with 50 blinds | 120,000 | 1.50 bb | 0.43 | 0.31 |
-| strangers who practised with 100, everybody has 50 | 90,000 | 1.50 bb | 0.50 | 0.35 |
-| strangers, everybody has 60 | 60,000 | 1.50 bb | 0.61 | 0.43 |
-| strangers with a shelf of their own, every seat its own stack | 120,000 | 2.50 bb | 0.72 | 0.51 |
-| two weak ones and three such strangers, every seat its own stack | 180,000 | 5.00 bb | 1.18 | 0.83 |
-| five of `formula` | 100,200 | 4.00 bb | 1.26 | 0.89 |
-| five of `amateur` | 100,200 | 4.00 bb | 1.26 | 0.89 |
-| five of `learned` | 100,200 | 4.00 bb | 1.26 | 0.89 |
-| all three weak kinds | 300,600 | | 0.73 | 0.52 |
-| fcpa6 | 10,000 (once) | 2.4 bb | 2.40 | |
-| wide-t | 2,000 (once) | 5.0 bb | 11.18 | |
+| strangers who practised with 50 blinds | 120,000 | 0.95 bb | 0.27 | 0.19 |
+| strangers who practised with 100, everybody has 50 | 102,000 | 1.30 and 3.21 bb | 0.61 | 0.43 |
+| strangers, everybody has 60 | 60,000 | 0.95 bb | 0.39 | 0.27 |
+| strangers with a shelf of their own, every seat its own stack | 60,000 | 0.60 bb | 0.24 | 0.17 |
+| two weak ones and three such strangers, every seat its own stack | 90,000 | 2.48 bb | 0.83 | 0.58 |
+| five of `formula` | 200,400 | 3.04 bb | 0.68 | 0.48 |
+| five of `amateur` | 100,200 | 3.06 bb | 0.97 | 0.68 |
+| five of `learned` | 60,000 | 2.11 bb | 0.86 | 0.61 |
+| all three weak kinds | 360,600 | | 0.49 | 0.34 |
+| fcpa6 | 10,000 (once) | 4.6 bb | 4.60 | |
+| wide-t | 1,000 (once) | 5.0 bb | 15.81 | |
 
 | Part | Core hours |
 | --- | ---: |
-| strangers who practised with 50 blinds | 40.4 |
-| strangers, everybody has 60 | 20.0 |
-| strangers who practised with 100, everybody has 50 | 30.0 |
-| five weak ones | 162.2 |
-| strangers with a shelf of their own, every seat its own stack | 46.7 |
-| two weak ones and three such strangers, every seat its own stack | 120.0 |
-| the attackers | 13.9 |
-| looks at itself, 100 and 75 blinds | 2.6 |
-| **all** | **436** |
+| strangers who practised with 50 blinds | 50.5 |
+| strangers, everybody has 60 | 25.0 |
+| strangers who practised with 100, everybody has 50 | 37.5 |
+| five weak ones | 263.7 |
+| strangers with a shelf of their own, every seat its own stack | 20.7 |
+| two weak ones and three such strangers, every seat its own stack | 80.5 |
+| the attackers | 27.8 |
+| looks at itself, 100 and 75 blinds | 3.7 |
+| **all** | **509** |
 
 | Free machines | Hours from the start to the last row |
 | ---: | ---: |
-| 16 | 7.2 |
-| 12 | 9.4 |
-| 8 | 13.9 |
-| 4 | 27.5 |
+| 16 | 8.3 |
+| 12 | 11.0 |
+| 8 | 16.3 |
+| 4 | 32.2 |
 
 | It truly wins this much more, bb/100 | Chance of a pass | What refuses it most often |
 | --- | ---: | --- |
-| **as I guess it**: knows 50 +1.5, knows 100 +1, sixty +1, uneven strong +0.7, uneven mixed +0.4, formula +0, amateur +1.5, learned +2 | 26% | five of formula (40%) |
-| the same, `formula` +0.5 | 35% | no clear win (28%) |
-| the same, `formula` -0.5 | 18% | five of formula (61%) |
-| the same, `formula` -1 | 9% | five of formula (79%) |
-| the same, `formula` -1.5 | 4% | five of formula (91%) |
-| the same, `formula` -2 | 1% | five of formula (97%) |
-| the same, strangers who practised with 50 +1 | 9% | no clear win (78%) |
-| the same, strangers who practised with 50 +0.75 | 5% | no clear win (91%) |
-| the same, strangers who practised with 50 +0.5 | 3% | no clear win (95%) |
-| the same, uneven stacks level | 9% | strangers with a shelf of their own, every seat its own stack (69%) |
+| **as I guess it**: knows 50 +1.5, knows 100 +1, sixty +1, uneven strong +0.7, uneven mixed +0.4, formula +0, amateur +1.5, learned +2 | 95% | five of formula (2%) |
+| the same, `formula` +0.5 | 96% | strangers who practised with 100, everybody has 50 (1%) |
+| the same, `formula` -0.5 | 84% | five of formula (12%) |
+| the same, `formula` -1 | 53% | five of formula (46%) |
+| the same, `formula` -1.5 | 18% | five of formula (81%) |
+| the same, `formula` -2 | 3% | five of formula (97%) |
+| the same, strangers who practised with 50 +1 | 78% | no clear win (18%) |
+| the same, strangers who practised with 50 +0.75 | 48% | no clear win (49%) |
+| the same, strangers who practised with 50 +0.5 | 26% | no clear win (73%) |
+| the same, uneven stacks level | 87% | two weak ones and three such strangers, every seat its own stack (8%) |
 | nothing anywhere | 0% | no clear win (100%) |
 <!-- end of sizes -->
+
+- **A pass hangs on two things: `formula`, and how far ahead the book really is among strangers who practised with 50.** If both are as I guess, it passes 95 times in 100. If `formula` is where the free check saw it (-1.4), about 1 time in 4. If nothing is won anywhere, never.
+- **My guess of the truth** is the free check's figure where there is one (+1.5 among strangers, +1.5 to +2 at `amateur` and `learned`), and 0 at `formula`, because the council plays there once it knows a player, and it wasn't in the free check. The others are guesses and nothing more.
+- **Where the hands go:** `formula` gets twice as many as `amateur` and three times as many as `learned`, because the verdict is likeliest to turn there. The outside bot's table is three times as loud as the other strangers' and gets three times their hands.
+- **The hours** are from the start line to the last row, half an hour of building included.
+
+**What was measured** (30 December, the real files, practice cards, eight sessions of 300 hands a table; no mean was printed). The plan reckons with a quarter more noise than this, because eight sessions know it no better, and a fifth more time for opening the files:
+
+| Table | One hand is off by | Moves that differ in 100 hands | Core seconds a hand |
+| --- | ---: | ---: | ---: |
+| `mwi50` / `odd50` | 0.64 / 0.76 bb | 122 / 119 | 0.49 / 0.62 |
+| the outside bot | 2.57 bb | 120 | 0.50 |
+| `formula` / `amateur` / `learned` | 2.43 / 2.45 / 1.69 bb | 126 / 133 / 122 | 1.08 / 1.18 / 0.97 |
+| every seat its own stack, five strangers | 0.31 bb | 37 | 0.51 |
+| the same, two `formula` / two `amateur` | 1.98 / 0.47 bb | 43 / 55 | 1.01 / 1.34 |
+| fcpa6 (240 hands) / wide-T (80 hands) | 3.7 / 3.7 bb | | 4.0 / 43 |
+
+**Two holes in it:** `small` and `second` aren't on this machine. Where they sit beside `mwi50` and `odd50`, two lab files stood in for them, and their own tables weren't measured at all; the plan reckons with 1.3 there. `exam50.py measure` on the first machine that has them says it before the exam is closed.
+
+**The ruler** is the one of the exams before (`apart:NEW than OLD`): each bot plays its own sessions on the same cards, and every move that differs from the plain file is priced by playing on. Here the new bot stands on another file, so nearly every move of its own is priced, more than one a hand. I tried a second way on the same practice hands at five `formula`: each bot over the file that it stands on. It is no better, and it would still need the two files' own difference on top:
+
+| Five `formula`, 2,400 practice hands | One hand is off by | Core seconds a hand |
+| --- | ---: | ---: |
+| The exam's ruler | 2.43 bb | 1.08 |
+| Each bot over its own file, the two together | 2.46 bb | 1.02 |
+| Plain chips | 5.65 bb | |
 
 **Whose cards and people.** Still open, the manager gives them: 27 seeds for the deals in one row, and the next two weak people on whom no exam has judged (test 1, test 2). Practice plays cards 1,320,788 with the practice people 1,316,601 and 602.
 
@@ -127,7 +151,15 @@ These are the limits of the exams before, moved to 50 blinds. **New are three, a
 
 The exam costs no money, but a night of 16 machines. Whether the book falls at `formula` can be seen with one machine first: the two whole bots, council and thinking on, everybody with 50 blinds, on practice cards that the exam never uses (1,320,798). It adopts nothing and it counts for nothing in the exam.
 
-How long it takes and what it can show is written here before it starts.
+**Size, fixed before its first hand:** 200 sessions of 300 hands, 60,000 in all, with the practice people 1,316,605. About 4.5 hours on one machine. Expected error: 1.0 to 1.25 bb/100. [`look.py`](look.py) plays it and says nothing before every session is there. It is read once and not made longer.
+
+**How it is read, written before its first hand:**
+
+| The shelf wins this much more at five `formula` | What I'd do |
+| --- | --- |
+| -0.5 or better | Play the exam as it stands here |
+| between -1.5 and -0.5 | The manager decides; the chances of a pass stand in the last table above |
+| -1.5 or worse | Don't spend the machines. The book would probably fall there, so something has to be mended first |
 
 ## If a book has to learn the house's cut
 
@@ -147,9 +179,9 @@ If the answer is no, nothing here changes.
 | The shelf for the whole bot (`shelf:LIST`), tables with other stacks (`--stacks`), strangers with a shelf, weak ones beside them | was there (main) |
 | Dealing the parts to the machines, pushing, helping, checking the files, the reader's look at itself | was there: `../../exam/told/told.py`, used as it is |
 | [`exam50.py`](exam50.py): the tables, the two names, the lists of books on every machine, this rule, the page, the sizes | **new, built** |
-| [`settings.json`](settings.json), [`free.sh`](free.sh), [`START.md`](START.md) | **new, built** (`free.sh` is the told exam's with other names, and a test holds them together) |
-| `tools/exam/tests/test_exam50.py`: a made-up win, a tie and every broken limit are read rightly; one changed move at 100 or 75 blinds refuses; no two parts have the same cards; the machines play everything once | **new, 37 tests pass** |
-| Tried on the real files, 20 to 30 practice hands a table | done here on 30 December: every kind of table opens and plays, the file under a second name read exactly 0, and with 100 and with 75 blinds no move differed. Two strangers that this machine doesn't have (`small`, `second`) had stand-ins, and wide-T, which is slow, was only begun |
+| [`look.py`](look.py): the free look at five `formula`. [`settings.json`](settings.json), [`free.sh`](free.sh), [`START.md`](START.md) | **new, built** (`free.sh` is the told exam's with other names, and a test holds them together) |
+| `tools/exam/tests/test_exam50.py`: a made-up win, a tie and every broken limit are read rightly; one changed move at 100 or 75 blinds refuses; no two parts have the same cards; the machines play everything once | **new, 38 tests pass** |
+| Tried on the real files | done on 30 December: every kind of table opens and plays, 80 to 2,400 practice hands each; the file under a second name read exactly 0; with 100 and with 75 blinds no move differed in 93 decisions |
 | The council's guess told to the thinking on a shelf (`hands=`) | **missing in the engine,** only needed if the told candidate becomes our best bot |
 | Locked copies of `free50`, `mwi50`, `odd50` for the machines | **missing,** waits for the owner's own yes |
 | Seeds and people for the counted hands | **missing,** from the manager |

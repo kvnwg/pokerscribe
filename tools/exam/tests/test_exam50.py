@@ -308,3 +308,34 @@ def test_no_hidden_name_stands_in_the_kit():
     for name in ("exam50.py", "settings.json", "free.sh", "START.md"):
         text = open(os.path.join(AT, name), encoding="utf-8").read()
         assert "\u2014" not in text and not re.search(r"gs://|s3://|@gmail", text), name
+
+
+# --- the free look before the exam --------------------------------------------------------------------
+
+def test_the_look_plays_cards_of_its_own_and_says_nothing_before_the_end(cfg, monkeypatch, tmp_path, capsys):
+    spec = importlib.util.spec_from_file_location("exam50_look", os.path.join(AT, "look.py"))
+    look = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(look)
+    monkeypatch.setattr(look.X.K, "ready", lambda *_: None)
+    played = []
+
+    def engine(words, stdout, stderr):
+        after = lambda k: words[words.index(k) + 1]
+        played.append((after("--seed"), after("--players"), int(after("--first"))))
+        for n in range(int(after("--first")), int(after("--first")) + int(after("--count"))):
+            won = 300 * (2.0 if n % 2 else 0.0)
+            stdout.write(json.dumps({"number": n, "hands": 300, "seconds": 1.0, "arms": [{"chips": won, "ways": [0, won, won], "odd": 0}, {"chips": 0, "ways": [0, 0, 0], "odd": 0}]}) + "\n")
+        return type("Done", (), {"returncode": 0})
+    monkeypatch.setattr(look.subprocess, "run", engine)
+    with pytest.raises(SystemExit, match="0 of 200 sessions are here. Nothing is read before"):
+        look.read(cfg)
+    look.play(cfg)
+    look.play(cfg)                     # a second start plays nothing again
+    assert played == [("1320798", "1316605", first) for first in range(0, 200, 20)] and look.SEEDS["deals"] != cfg["practice"]["deals"]
+    capsys.readouterr()
+    look.read(cfg)
+    assert "60,000 hands: the shelf wins +1.00 ± 0.07 bb/100 more" in capsys.readouterr().out
+    with open(look.at(40), "a", encoding="utf-8") as f:
+        f.write(json.dumps({"number": 41, "hands": 300, "arms": [{"chips": 0, "ways": [0, 0, 0], "odd": 0}, {"chips": 1, "ways": [0, 0, 0], "odd": 0}]}) + "\n")
+    with pytest.raises(SystemExit, match="something is wrong with the rows"):
+        look.read(cfg)
