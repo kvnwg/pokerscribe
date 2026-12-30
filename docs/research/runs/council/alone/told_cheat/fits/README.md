@@ -29,6 +29,19 @@ In words: beside `second` it costs him almost nothing (0.3 bb/100 by his own sum
 **What would shut it, by the same rows:** a least sum over G, T and R alone (D may still play, it just can't vouch for anybody). Then his best costume keeps +1.5 (+3.6) at the ceiling. What that costs us at weak tables isn't in my rows: how many weak players are explained by D alone? `claude/mixed-pots-1` has those rows.
 It wouldn't stop the calm strong player in costume of `claude/one-bot-1` (`../third/`, first word 17:06 UTC) if T explains him too: in my rows T and D both explain `small` and `second` at 0.0 to 0.1 bits a hand.
 
+## The cap on what one hand may say (`loudest=1`, `shout=1`) doesn't touch this cheat, 19:00 UTC
+
+`claude/one-bot-1` shuts the calm player in costume with it, because he is loud in one hand of five and like us in the other four. The striker dressed as a double is a little unlike us in nearly every hand. Read off my evenings of 1,321,671 (every step of the sureness at most 1, the gate flat at 2.94, the line 10 + 0.3 as it is):
+
+| hands with the door open | as built | with the cap |
+|---|---:|---:|
+| beside `second`, dressed as D, lambda 0.05 | 87% | 85% |
+| dressed as D, 0.1 | 78% | 76% |
+| dressed as G, 0.1 | 45% | 41% |
+| beside `small`, dressed as D, 0.1 | 23% | 21% |
+
+So the two cures are for two cheats: the cap for the calm one; for this one a tighter rate, or a sum in which D vouches for nobody.
+
 ## The lock
 
 Our notes keep, for each of the council's four weak kinds (G invented, T learned types, D doubles, R amateurs), the **bits** of surprise: how many bits his moves and his shown hands cost that kind above what the kind itself expected. For each kind the sum never falls below 0, so nobody can save up. The least of the four counts.
@@ -76,3 +89,4 @@ The lab's files are small, and what he gives up against weak strangers is likely
 
 - **16:22 UTC.** The first price was blind to his own hand (it counted his own cards among those that he can't hold), so a shown hand looked free. Seen in practice: at a price of 3 he showed 78% of his hands. Mended; the 12 evenings of `0.2:T` played with it are void and set aside. Evenings with lambda 0 don't use the price and stand.
 - **16:43 UTC, before the doubles' rows beyond 0.05 were read.** Whatever costume he wears, the sum that suits him best counts (the lock takes the least of the four anyway): the backwards sum may mix all costumes. That can only help him.
+- **18:22 UTC, before the evenings on 1,321,672 start.** The best plans were played at the built lock (8 evenings each, 1,321,673). Beside `small`, dressed as G, an open hand was worth 1.7 ± 0.3 times what it is to the one who takes all, so "r is at most 1" may flatter the lock. The answer's r therefore has **no ceiling**: it comes from 40 evenings a way on 1,321,672, the plans at the built lock (dressed as G beside `small`, as D and as G beside `second`) and the one who takes all at the same council without the lock, on the same cards. The answer reads these 40 alone: open hands times g times this r, less what he gives up; one error by evening, r's own in it. The rule's bars stay. r = 1 is still shown beside it.
