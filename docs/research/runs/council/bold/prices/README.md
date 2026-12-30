@@ -1,6 +1,6 @@
 # The prices of the braver councils: the second rented job
 
-**Status: ready to launch, not launched (29 December 2026).** An idea test: it adopts nothing, changes no gate, and doesn't say how safe is safe enough. That is the owner's.
+**Not launched, dropped 30 December 2026, 00:20 UTC; free machines played it (`../../alone/safer/README.md`).** An idea test: it adopts nothing, changes no gate, and doesn't say how safe is safe enough. That is the owner's.
 
 **Like you're five.** The first job showed two things: our robot wins more from weak players if it dares more, and the pocket money that should stop a cheat hardly helps where one robot of ours sits alone among strangers. So there is a new rule (`../../alone/README.md`): be stingy while the others could be robots like us, be generous once we know that we are alone. This job plays the new rule with the real robot against five kinds of weak players, and lets the cheat strike in every case that the rule leans on.
 

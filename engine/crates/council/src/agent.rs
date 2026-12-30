@@ -1119,6 +1119,16 @@ impl Council {
         std::array::from_fn(|p| 1 + like.iter().filter(|&&q| q != p).count())
     }
 
+    /// The same for whoever measures: how many councils ours counts, itself among them, by the price it asks of the player in `seat`.
+    pub fn counts(&self, players: usize, us: usize, seat: usize, known: &Known<'_>) -> usize {
+        self.sharing(players, us, known)[seat]
+    }
+
+    /// How much more the gate asks for with every hand that there are notes on ([`Trial::rise`]).
+    pub fn rise(&self) -> f64 {
+        self.trial.rise
+    }
+
     /// How many times the price a hand costs if so many councils may share what a player gives ([`Trial::copies`]).
     pub fn times(&self, many: usize) -> f64 {
         if self.trial.copies == 1.0 { many as f64 } else { (many as f64).powf(self.trial.copies) }

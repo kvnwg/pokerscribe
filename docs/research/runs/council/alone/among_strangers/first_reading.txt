@@ -1,0 +1,12 @@
+## trap6 is +0.039 ± 0.044 a hand behind the best at the plain file (fcpa6), as in this lab
+today           fcpa6 worth +0.027 ± 0.019: best evening +0.8 (+3.4) bb/100, trap-all, strikes in 70.5% of the hands where at most 5 are counted; told that it is alone +2.4 (+5.9), 95.1%; every hand open +2.7; a new name every 17 hands: untold +1.1 (+2.6), 41.0%, told +1.1 (+2.6), 41.0%
+lent-rise-0.02  trap6 worth +0.151 ± 0.044: best evening +0.0 (+0.0) bb/100, nobody strikes, strikes in 0.0% of the hands where at most 0 are counted; told that it is alone +14.7 (+23.2), 98.4%; every hand open +15.1; a new name every 17 hands: untold +1.7 (+3.5), 14.6%, told +6.2 (+9.8), 41.2%
+trim-rise-0.02  trap6 worth +0.068 ± 0.041: best evening +0.0 (+0.0) bb/100, nobody strikes, strikes in 0.0% of the hands where at most 0 are counted; told that it is alone +6.6 (+14.5), 98.7%; every hand open +6.8; a new name every 17 hands: untold +0.5 (+2.2), 14.6%, told +2.8 (+6.1), 41.2%
+## trap6 is +0.240 ± 0.150 a hand behind the best at the plain file, as on the real file
+today           trap-all worth +0.085 ± 0.024: best evening +6.1 (+9.5) bb/100, trap-all, strikes in 71.6% of the hands where at most 5 are counted; told that it is alone +8.2 (+12.7), 95.6%; every hand open +8.5; a new name every 17 hands: untold +3.5 (+5.4), 40.6%, told +3.5 (+5.4), 40.7%
+lent-rise-0.02  trap-all worth +0.189 ± 0.044: best evening +2.0 (+2.9) bb/100, trap-all, strikes in 10.6% of the hands where at most 5 are counted; told that it is alone +18.5 (+27.0), 98.0%; every hand open +18.9; a new name every 17 hands: untold +2.9 (+4.2), 15.4%, told +7.8 (+11.3), 41.2%
+trim-rise-0.02  trap-all worth +0.115 ± 0.040: best evening +1.2 (+2.0) bb/100, trap-all, strikes in 10.5% of the hands where at most 5 are counted; told that it is alone +11.3 (+18.9), 98.2%; every hand open +11.5; a new name every 17 hands: untold +1.8 (+3.0), 15.4%, told +4.7 (+7.9), 41.2%
+## What ours counted in the live evenings, itself among them; how often it was open to the cheat; and what the planner won more than each from the plain file, bb/100
+today           counted 1 to 5: 0% 3% 18% 40% 40%; open in 45.4%; more than trap6 +3.7 ± 4.0, trap-all +29.7 ± 13.7; 80 evenings
+lent-rise-0.02  counted 1 to 5: 0% 1% 7% 36% 56%; open in 6.7%; more than trap6 -0.3 ± 4.9, trap-all +25.7 ± 13.8; 80 evenings
+trim-rise-0.02  counted 1 to 5: 0% 1% 7% 36% 56%; open in 6.9%; more than trap6 -1.1 ± 5.0, trap-all +24.9 ± 13.9; 80 evenings
