@@ -47,6 +47,9 @@
 //!   word (`docs/research/runs/stack_sizes/README.md`);
 //! - `tiny=check`: a first bet of its own of a seventh of the pot at most, which its solve doesn't have, was a check of its own ([`crate::ask`]). Without
 //!   it the file plays the rest of the round after such a bet, and in the next one its own hands are as they were before the bet;
+//! - `more-turn=SIZES`, `more-river=SIZES`: on this street the searcher weighs more bets than its file knows, for its own chair alone; the other player keeps the
+//!   file's and may answer everything. SIZES are bets and raises by shares of the pot, `b0.25+b0.75+r0.5` ([`crate::sizes`]). For `known=` such a size is as
+//!   rare as the file's nearest to it ([`nearest`]);
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
 //! `blind=X/Y`, `odd=` and `safe=` guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
@@ -62,7 +65,7 @@ use abstract_game::Offers;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Chips, State, Street};
 
-use crate::anchor::{known_by, Anchor, Near, Only, Rule, Spots, Way};
+use crate::anchor::{known_as, Anchor, Near, Only, Rule, Spots, Way};
 use crate::agent::{extras_for, plan_probs, Bounded, Plan, CACHE_ENTRIES};
 use crate::cards::{blocked, card_mask, combo_cards, combo_index, NUM_COMBOS};
 use crate::floor;
@@ -70,6 +73,7 @@ use crate::quality::rest::{by_hand, oddness, Moves, Spot};
 use crate::quality::spots::on_tree;
 use crate::real::{board_at, config, rebuild, street_start};
 use crate::six::{previous, table_key, Limit, SixSettings};
+use crate::sizes::{Sizes, Wider};
 use crate::live::{How, LeafWorker};
 use crate::solve::{solve_late_street, solve_street_with, Extras, Inputs, LeafBlueprint, Safe, Settings, SolveError, StreetSolve};
 use crate::street::{find_action, player_of, pot_seats, Extra, Kind, StreetTree};
@@ -146,6 +150,8 @@ pub struct Named {
     pub told: Option<String>,
     /// Play near the file, when it is asked for ([`crate::anchor`]).
     pub near: Option<Near>,
+    /// More bets for its own chair, on the turn and on the river.
+    pub more: [Sizes; 2],
     /// The menu, when one is named.
     pub menu: Option<String>,
     /// The strategy's own name.
@@ -158,6 +164,7 @@ impl Named {
         let (options, base) = rest.split_once('@').ok_or("over:OPTIONS@NAME, NAME the strategy to search on")?;
         let (mut streets, mut settings, mut menu, mut seen) = (None, SixSettings::gate().two, None, Vec::new());
         let (mut guess, mut told, mut near, mut least, mut rule) = (Guess::default(), None, None, None, None::<Rule>);
+        let mut more = [Sizes::default(), Sizes::default()];
         for option in options.split('&') {
             let (key, value) = option.split_once('=').ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
             if seen.contains(&key) {
@@ -228,12 +235,19 @@ impl Named {
                 }
                 "tiny" if value == "check" => guess.own_tiny = true,
                 "tiny" => return Err(format!("tiny={value}: check")),
+                "more-turn" | "more-river" => {
+                    let sizes = Sizes::parse(value).map_err(|e| format!("{key}={e}"))?;
+                    if sizes.is_empty() {
+                        return Err(format!("{key}=: bets and raises, such as b0.25+b0.75+r0.5"));
+                    }
+                    more[(key == "more-river") as usize] = sizes;
+                }
                 "menu" => menu = Some(value.to_string()),
                 "told" => told = Some(value.to_string()),
                 "stop" => settings.read_stops(value)?,
                 "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
                 "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
-                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, blind-turn, blind-river, odd, safe, told, step, anchor, known, floor, only, at, upto, unless, tiny, live, live-turn and menu")),
+                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, blind-turn, blind-river, odd, safe, told, step, anchor, known, floor, only, at, upto, unless, tiny, more-turn, more-river, live, live-turn and menu")),
             }
         }
         let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
@@ -257,10 +271,16 @@ impl Named {
         if flop != settings.live.is_some() || settings.live_turn.is_some() && !turn {
             return Err("live= goes with a searched flop, which needs it, and live-turn= with a searched turn".into());
         }
+        if !more[0].is_empty() && !turn {
+            return Err("more-turn= is for a searched turn".into());
+        }
+        if more.iter().any(|x| !x.is_empty()) && (guess.safe.is_some() || near.is_some_and(|n| n.way != Way::Known)) {
+            return Err("more-turn= and more-river= don't go with safe=, step= or anchor=, which hold on to the file's own bets".into());
+        }
         if told.is_some() && (settings.guesses() || guess != Guess::default()) {
             return Err("told= is in place of a guess: no blind=, odd= or safe= beside it".into());
         }
-        Ok(Named { flop, turn, settings, guess, told, near, menu, base: base.to_string() })
+        Ok(Named { flop, turn, settings, guess, told, near, more, menu, base: base.to_string() })
     }
 }
 
@@ -292,7 +312,7 @@ struct Caches {
     solves: Bounded<Arc<StreetSolve>>,
     /// Decisions whose solve was cut short or failed: the rest of the round is the strategy's.
     short: Bounded<bool>,
-    /// Whether somebody else had raised oddly up to there ([`Over::mark`]).
+    /// Whether somebody else had raised oddly up to there ([`Over::rested`]).
     odd: Bounded<bool>,
 }
 
@@ -310,6 +330,8 @@ pub struct Over<S: ?Sized> {
     settings: Settings,
     guess: Guess,
     near: Option<Near>,
+    /// More bets for its own chair, on the turn and on the river ([`Over::offering`]).
+    more: [Sizes; 2],
     limit: Limit,
     turn: bool,
     /// Works out what the ends of a flop are worth, and of a turn that stops at the river card ([`Over::looking_on`]).
@@ -338,7 +360,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         if settings.grow.is_some() || settings.range_floor.is_some() {
             return Err("search over any strategy takes a fixed blind share, no growing one and no floor".into());
         }
-        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, usual: None, first: None, caches: Caches::new(), asked: Default::default() })
+        Ok(Over { base, menus, settings, guess: Guess::default(), near: None, more: Default::default(), limit, turn, leaves: None, reader: None, told: None, given: None, helper: None, usual: None, first: None, caches: Caches::new(), asked: Default::default() })
     }
 
     /// The same, with moves read by `reader` instead of [`nearest`].
@@ -374,6 +396,23 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         self
     }
 
+    /// The same, weighing more bets for its own chair than the menus have: `more` on the turn and on the river.
+    pub fn offering(mut self, more: [Sizes; 2]) -> Over<S> {
+        self.more = more;
+        self
+    }
+
+    /// The bets of a solve of `street` for the searcher in seat `me`: the menus', and its own beside them.
+    fn wider(&self, street: Street, me: usize) -> Wider<'_> {
+        static NONE: Sizes = Sizes { bets: Vec::new(), raises: Vec::new() };
+        let more = match street {
+            Street::Turn => &self.more[0],
+            Street::River => &self.more[1],
+            _ => &NONE,
+        };
+        Wider { own: &*self.menus, seat: me, street, more }
+    }
+
     /// The same searcher with `unless=odd`, to the last digit the one that name asks for. The two share what they have solved: up to the first raise of
     /// somebody else's by a size the strategy doesn't make they play alike, so of two that sit side by side only one thinks there.
     pub fn resting(&self) -> Result<Over<S>, String> {
@@ -381,9 +420,21 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         Ok(Over { near: Some(Near { rule: Rule { unless_odd: true, ..near.rule }, ..near }), caches: Arc::clone(&self.caches), ..self.beside(None) })
     }
 
-    /// The mark of what this searcher remembers of a hand of `me`'s after `len` moves, where its rule rests there: from then on it isn't what the one beside it
-    /// ([`Over::resting`]) remembers.
-    fn mark(&self, public: &PublicState<'_>, len: usize, street: Street, me: usize) -> &'static str {
+    /// The same searcher with `more-turn=` and `more-river=`, to the last digit the one that name asks for. The two share what they have solved before the first
+    /// street with more bets, so of two that sit side by side only one thinks there.
+    pub fn weighing(&self, more: [Sizes; 2]) -> Over<S> {
+        Over { more, caches: Arc::clone(&self.caches), ..self.beside(None) }
+    }
+
+    /// The mark of what this searcher remembers of a hand of `me`'s after `len` moves: its solves of `street`, or the hands at that street's start. Where its rule
+    /// rests or it has weighed more bets it isn't what the one beside it remembers ([`Over::resting`], [`Over::weighing`]).
+    fn mark(&self, public: &PublicState<'_>, len: usize, street: Street, me: usize, solves: bool) -> String {
+        let weighed = |at: Street| street > at || solves && street == at;
+        let more = !self.more[0].is_empty() && weighed(Street::Turn) || !self.more[1].is_empty() && weighed(Street::River);
+        format!("{}{}", self.rested(public, len, street, me), if more { "more|" } else { "" })
+    }
+
+    fn rested(&self, public: &PublicState<'_>, len: usize, street: Street, me: usize) -> &'static str {
         if !self.near.is_some_and(|n| n.rule.unless_odd) {
             return "";
         }
@@ -407,7 +458,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             return Err("told= isn't for another searcher on the same strategy".into());
         }
         let other = Over::new(Arc::clone(&self.base), Arc::clone(&self.menus), named.settings.clone(), self.limit, named.turn)?;
-        Over { reader: self.reader.clone(), leaves: self.leaves.clone(), near: named.near, ..other }.guessing(named.guess)
+        Over { reader: self.reader.clone(), leaves: self.leaves.clone(), near: named.near, more: named.more.clone(), ..other }.guessing(named.guess)
     }
 
     /// The same searcher again, with nothing remembered, for looking at **one** river. With `given` its solves start from
@@ -421,6 +472,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             // Who is given the hands guesses nothing, and needs no safeguard.
             guess: if given.is_some() { Guess::default() } else { self.guess },
             near: self.near,
+            more: self.more.clone(),
             limit: self.limit,
             turn: self.turn && given.is_none(),
             leaves: self.leaves.clone().filter(|_| given.is_none()),
@@ -513,7 +565,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         };
         let history = public.history();
         let (from, to) = (street_start(history, prev), street_start(history, street));
-        let key = format!("{}R{me}|{}", self.mark(public, to, street, me), table_key(public, to, street));
+        let key = format!("{}R{me}|{}", self.mark(public, to, street, me, false), table_key(public, to, street));
         if let Some(r) = self.caches.lock().unwrap().ranges.get(&key) {
             return r;
         }
@@ -601,14 +653,14 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         rows
     }
 
-    fn solve<'a>(&'a self, street: Street, inputs: &Inputs<'a>, mut extras: Extras<'a>) -> Result<StreetSolve, SolveError> {
+    fn solve<'a>(&'a self, street: Street, menus: &dyn Offers, inputs: &Inputs<'a>, mut extras: Extras<'a>) -> Result<StreetSolve, SolveError> {
         self.asked[2].fetch_add(1, Relaxed);
         match &self.leaves {
             Some(leaves) if street != Street::River => {
                 extras.live = Some(&**leaves);
-                solve_street_with(&NoTables, None, &extras, &*self.menus, &self.settings, inputs, None)
+                solve_street_with(&NoTables, None, &extras, menus, &self.settings, inputs, None)
             }
-            _ => solve_late_street(&*self.menus, &self.settings, inputs, &extras),
+            _ => solve_late_street(menus, &self.settings, inputs, &extras),
         }
     }
 
@@ -631,7 +683,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             frozen: Vec::new(),
             searcher: player_of(&start_state, me),
         };
-        let solve = self.solve(street, &inputs, Extras { bound: self.limit.bound(street, None), ..Extras::default() }).ok()?;
+        let solve = self.solve(street, &*self.menus, &inputs, Extras { bound: self.limit.bound(street, None), ..Extras::default() }).ok()?;
         let read = |k: usize| {
             let at = solve.tree.walk(&actions[..k]).ok()?;
             let node = &solve.tree.nodes[at];
@@ -691,7 +743,7 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// Where the file can't follow the hand it only checks or calls, and that says nothing about what is rare. With other stacks than those it was trained at, its
     /// silence therefore holds nothing back (`docs/research/runs/stack_sizes/README.md`, "The fault"). At its own stacks it still does, unless the name has
     /// `unless=lost`: our best bot passed its exam so.
-    fn keep_known(&self, solve: &mut StreetSolve, inputs: &Inputs<'_>, least: f64, rule: Rule) {
+    fn keep_known(&self, solve: &mut StreetSolve, menus: &Wider<'_>, inputs: &Inputs<'_>, least: f64, rule: Rule) {
         let silent = self.leaves.as_ref().filter(|l| rule.unless_lost || !l.own_stacks(&PublicState::new(inputs.start)));
         let Some(odd) = (if rule.unless_odd { self.odd_raises(&solve.tree, inputs) } else { Some(Vec::new()) }) else { return };
         for (id, node) in solve.tree.nodes.iter().enumerate() {
@@ -710,8 +762,28 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
             }
             let file = self.read_rows(&solve.tree, &inputs.extras, id, &solve.combos[*player]);
             let held: Vec<bool> = actions.iter().map(|&a| rule.only.holds(a)).collect();
-            known_by(&mut solve.strategy[id], &file, &held, least, rule.upto);
+            let chance = self.with_the_lent(&file, &node.state, actions, &menus.only(&node.state), &solve.combos[*player]);
+            known_as(&mut solve.strategy[id], &file, chance.as_ref().unwrap_or(&file), &held, least, rule.upto);
         }
+    }
+
+    /// The file's chances at a decision, `file`, with one for each of the sizes that the searcher has there and the file hasn't (`mine`): with each hand the
+    /// chance by which such a bet of somebody else's is read, a mix of the file's nearest smaller and nearest larger size ([`nearest`]). Nothing is taken from the
+    /// other moves for it. `None` where there is no such size.
+    fn with_the_lent(&self, file: &[f64], state: &State, actions: &[Action], mine: &[Action], combos: &[usize]) -> Option<Vec<f64>> {
+        if mine.is_empty() {
+            return None;
+        }
+        let hands: Vec<[Card; 2]> = combos.iter().map(|&c| combo_cards(c)).collect();
+        let (public, mut lent, mut rows) = (PublicState::new(state), vec![0.0; combos.len()], file.to_vec());
+        for (at, &action) in actions.iter().enumerate().filter(|x| mine.contains(x.1)) {
+            lent.fill(0.0);
+            nearest(&*self.base, &public, action, &hands, &mut lent);
+            for (row, &p) in rows.chunks_exact_mut(actions.len()).zip(&lent) {
+                row[at] = row[at].max(p);
+            }
+        }
+        Some(rows)
     }
 
     /// The solve that plays the decision at `public` and where in it that is, or `None`: the strategy plays it.
@@ -733,13 +805,14 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
         let start_state = rebuild(&config(public), &history[..start], public.board());
         let seats = pot_seats(&start_state);
         let player = player_of(&start_state, me);
+        let menus = self.wider(street, me);
         // The searcher's decisions of the round so far, and this one: each has the solve it was played from.
         let mine = (0..actions.len()).filter(|&k| history[start + k].seat as usize == me).chain([actions.len()]);
         let mut last: Option<Arc<StreetSolve>> = None;
         let mut last_helped = false;
         let mut frozen: Vec<(Vec<Action>, Vec<f32>)> = Vec::new();
         for k in mine {
-            let key = format!("{}S{me}|{}", self.mark(public, start + k, street, me), table_key(public, start + k, street));
+            let key = format!("{}S{me}|{}", self.mark(public, start + k, street, me, true), table_key(public, start + k, street));
             let (kept, short) = {
                 let c = self.caches.lock().unwrap();
                 (c.solves.get(&key), c.short.get(&key).is_some())
@@ -754,8 +827,8 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                 (None, Some(s)) if helper.is_some() == last_helped && s.tree.walk(&actions[..k]).is_ok() => Arc::clone(s),
                 _ => {
                     let extras: Vec<Extra> = last.as_ref().map(|s| s.extras.clone()).unwrap_or_default();
-                    let extras = extras_for(&start_state, &*self.menus, extras, &actions[..k])?;
-                    let frozen = if self.guess.own_tiny { with_the_tiny(&start_state, &*self.menus, &extras, &actions, &frozen) } else { frozen.clone() };
+                    let extras = extras_for(&start_state, &menus, extras, &actions[..k])?;
+                    let frozen = if self.guess.own_tiny { with_the_tiny(&start_state, &menus, &extras, &actions, &frozen) } else { frozen.clone() };
                     let ranges = helper.map_or_else(|| self.start_ranges(public, street, me), |x| self.helped_ranges(x, public, street, me));
                     let inputs = Inputs {
                         start: &start_state,
@@ -776,10 +849,10 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                         let heat = near.chips(start_state.pot() as f64, start_state.big_blind() as f64);
                         Anchor { way: near.way, heat, floor: near.floor, file: &read }
                     });
-                    match self.solve(street, &inputs, bounded) {
+                    match self.solve(street, &menus, &inputs, bounded) {
                         Ok(mut s) => {
                             if let Some(Near { floor, rule, .. }) = self.near.filter(|n| n.way == Way::Known) {
-                                self.keep_known(&mut s, &inputs, floor, rule);
+                                self.keep_known(&mut s, &menus, &inputs, floor, rule);
                             }
                             Arc::new(s)
                         }
@@ -1148,7 +1221,7 @@ mod tests {
     fn toy(options: &str) -> Over<Toy> {
         let named = Named::parse(&format!("streets=river&{options}@x")).unwrap();
         let menus = Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap());
-        Over::new(Arc::new(Toy), menus, named.settings, Limit::default(), false).unwrap().guessing(named.guess).unwrap().staying(named.near)
+        Over::new(Arc::new(Toy), menus, named.settings, Limit::default(), false).unwrap().guessing(named.guess).unwrap().staying(named.near).offering(named.more)
     }
 
     fn start(options: &str, state: &nlhe::State) -> Arc<TableRanges> {
@@ -1351,6 +1424,182 @@ mod tests {
             }
         }
         assert!(left_out > 0, "the solve makes no rare move here: the test says nothing");
+    }
+
+    #[test]
+    fn more_sizes_are_named_for_a_street() {
+        let named = |options: &str| Named::parse(&format!("streets={options}@x"));
+        let sizes = |text: &str| Sizes::parse(text).unwrap();
+        assert_eq!(named("turn+river&more-turn=b0.25+r0.5&more-river=b2").unwrap().more, [sizes("b0.25+r0.5"), sizes("b2")]);
+        assert_eq!(named("turn+river").unwrap().more, [Sizes::default(), Sizes::default()]);
+        for wrong in ["river&more-turn=b0.25", "river&more-river=", "river&more-river=0.25", "river&more-river=b0.25&safe=0.5", "river&more-river=b0.25&step=1"] {
+            assert!(named(wrong).is_err(), "{wrong}");
+        }
+    }
+
+    /// The first bet on a river, for the one who is to act there: with each hand what the searcher does and what the toy does.
+    fn first_bets(options: &str) -> (nlhe::State, Vec<(ActionProbs, ActionProbs)>) {
+        let (state, over) = (river(325), toy(options));
+        let (public, mask) = (PublicState::new(&state), card_mask(state.board()));
+        let ask = |c: usize| {
+            let (mut now, mut file) = (ActionProbs::new(), ActionProbs::new());
+            over.action_probs(&public, combo_cards(c), &mut now);
+            Toy.action_probs(&public, combo_cards(c), &mut file);
+            (now, file)
+        };
+        let all = (0..NUM_COMBOS).filter(|&c| !blocked(c, mask)).map(ask).collect();
+        (state, all)
+    }
+
+    /// Below the file's smallest bet the nearest is that one, between two of its sizes a mix of both, and a hand that makes it often enough may
+    /// make the new size, which the file never makes itself. No other hand may.
+    #[test]
+    fn a_size_the_file_does_not_know_is_as_rare_as_its_nearest() {
+        for (word, lent) in [("b0.25", [1.0, 0.0]), ("b0.75", [9.0 / 14.0, 5.0 / 14.0])] {
+            let (state, seen) = first_bets(&format!("blind=0.2&iters=300/300&known=0.17&more-river={word}"));
+            let pot = state.pot();
+            let share: f64 = word[1..].parse().unwrap();
+            let [half, big, new] = [0.5, 1.5, share].map(|x| Action::RaiseTo((x * pot as f64).round() as Chips));
+            let (mut made, mut held) = (0, 0);
+            for (now, file) in &seen {
+                assert_eq!(file.prob(new), 0.0);
+                let chance = lent[0] * file.prob(half) + lent[1] * file.prob(big);
+                if (chance - 0.17).abs() < 1e-3 {
+                    continue;
+                }
+                made += (now.prob(new) > 0.01) as u32;
+                held += (chance < 0.17) as u32;
+                assert!(chance > 0.17 || now.prob(new) == 0.0, "{chance}: {now:?}");
+                assert!((now.total() - 1.0).abs() < 1e-5);
+            }
+            assert!(made > 20 && held > 20, "{word}: {made} hands make it, {held} may not");
+        }
+    }
+
+    /// The new size takes nothing from the others: a hand may still make every move of the file's that it could.
+    #[test]
+    fn a_lent_chance_takes_nothing_from_the_file_s_own_moves() {
+        let over = toy("blind=0.2&known=0.11&more-river=b0.25");
+        let (state, combos) = (river(325), [combo_index(12, 17), combo_index(40, 45)]);
+        let new = over.wider(Street::River, state.current_player().unwrap()).only(&state);
+        let tree = StreetTree::build(&state, &over.wider(Street::River, state.current_player().unwrap()), &[]);
+        let Kind::Decision { actions, .. } = &tree.nodes[0].kind else { unreachable!() };
+        assert_eq!(new.len(), 1);
+        let file = over.file_rows(&tree, 0, &combos);
+        let lent = over.with_the_lent(&file, &state, actions, &new, &combos).unwrap();
+        let [at, half] = [new[0], Action::RaiseTo(state.pot() / 2)].map(|a| actions.iter().position(|b| *b == a).unwrap());
+        for (file, lent) in file.chunks_exact(actions.len()).zip(lent.chunks_exact(actions.len())) {
+            assert_eq!((file[at], lent[at]), (0.0, file[half]));
+            assert!((0..actions.len()).filter(|&a| a != at).all(|a| file[a] == lent[a]));
+        }
+        assert!(over.with_the_lent(&file, &state, actions, &[], &combos).is_none(), "without a size of its own nothing is worked out");
+    }
+
+    /// After a bet of its own that the file doesn't know, called on the turn, the river is searched from the hands that really made it.
+    #[test]
+    fn the_next_street_follows_a_bet_the_file_does_not_know() {
+        let over = |options: &str| {
+            let named = Named::parse(&format!("streets=turn+river&iters=8/8&blind=0.2&{options}@x")).unwrap();
+            let menus = Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap());
+            Over::new(Arc::new(Toy), menus, named.settings, Limit::default(), true).unwrap().guessing(named.guess).unwrap().staying(named.near).offering(named.more)
+        };
+        let mut s = nlhe::State::from_seed(&nlhe::Config::new(&[4_000; 3], 50, 100, 0, 0).unwrap(), 5);
+        [Action::RaiseTo(325), Action::Fold, Action::Call, Action::Check, Action::Check].into_iter().for_each(|a| s.apply(a).unwrap());
+        let me = s.current_player().unwrap();
+        let (searcher, plain) = (over("known=0.01&more-turn=b0.25&more-river=b0.25"), over("known=0.01"));
+        let bet = searcher.wider(Street::Turn, me).only(&s)[0];
+        let hands: Vec<[Card; 2]> = (0..NUM_COMBOS).map(combo_cards).collect();
+        let (turn, mut chance) = (s.clone(), vec![0.0; NUM_COMBOS]);
+        let before = searcher.ranges(&PublicState::new(&s), Street::Turn, me);
+        let mask = card_mask(s.board());
+        let live: Vec<usize> = (0..NUM_COMBOS).filter(|&c| !blocked(c, mask)).collect();
+        let asked: Vec<[Card; 2]> = live.iter().map(|&c| hands[c]).collect();
+        let mut some = vec![0.0; live.len()];
+        searcher.action_prob_for_range(&PublicState::new(&turn), bet, &asked, &mut some);
+        live.iter().zip(&some).for_each(|(&c, &p)| chance[c] = p);
+        assert!(some.iter().filter(|&&p| p > 0.05).count() > 20, "it makes the bet");
+        [bet, Action::Call].into_iter().for_each(|a| s.apply(a).unwrap());
+        assert_eq!(s.street(), Street::River);
+        let public = PublicState::new(&s);
+        let after = searcher.ranges(&public, Street::River, me);
+        let mask = card_mask(s.board());
+        let scale = |w: &[f64]| w.iter().sum::<f64>();
+        let want: Vec<f64> = (0..NUM_COMBOS).map(|c| if blocked(c, mask) { 0.0 } else { before.seat(me)[c] * chance[c] }).collect();
+        let (all, had) = (scale(&want), scale(after.seat(me)));
+        assert!(want.iter().zip(after.seat(me)).all(|(x, y)| (x / all - y / had).abs() < 1e-9));
+        // Whoever has no such bet in its solve has to take the file's word for it.
+        let other = plain.ranges(&public, Street::River, me);
+        let far: f64 = other.seat(me).iter().zip(&want).map(|(x, y)| (x / scale(other.seat(me)) - y / all).abs()).sum();
+        assert!(far > 0.05, "{far}");
+        // And the river is thought about, whoever is first to act there.
+        if s.current_player() != Some(me) {
+            s.apply(Action::Check).unwrap();
+        }
+        assert!(searcher.plan(&PublicState::new(&s)).is_some());
+        assert_eq!(searcher.counts().left, 0);
+    }
+
+    /// Two side by side think once where they think alike, and each plays to the last digit as it does alone.
+    #[test]
+    fn two_that_differ_in_their_sizes_share_what_they_solved_before() {
+        let over = |options: &str| {
+            let named = Named::parse(&format!("streets=turn+river&iters=2/20&blind=0.2&known=0.01{options}@x")).unwrap();
+            let menus = Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap());
+            Over::new(Arc::new(Toy), menus, named.settings, Limit::default(), true).unwrap().guessing(named.guess).unwrap().staying(named.near).offering(named.more)
+        };
+        for (options, together) in [("&more-river=b0.25", 3), ("&more-turn=b0.25&more-river=b0.25", 4), ("&more-turn=b0.25", 4)] {
+            let (plain, alone) = (over(""), over(options));
+            let beside = plain.weighing(Named::parse(&format!("streets=turn+river{options}@x")).unwrap().more);
+            // The first to act bets a size that the menu has, is called, and thinks about the river.
+            let mut s = nlhe::State::from_seed(&nlhe::Config::new(&[4_000; 3], 50, 100, 0, 0).unwrap(), 5);
+            [Action::RaiseTo(325), Action::Fold, Action::Call, Action::Check, Action::Check].into_iter().for_each(|a| s.apply(a).unwrap());
+            for street in [Street::Turn, Street::River] {
+                assert_eq!(s.street(), street);
+                let public = PublicState::new(&s);
+                for c in (0..NUM_COMBOS).step_by(5).filter(|&c| !blocked(c, card_mask(s.board()))) {
+                    let play = |over: &Over<Toy>| {
+                        let mut out = ActionProbs::new();
+                        over.action_probs(&public, combo_cards(c), &mut out);
+                        out
+                    };
+                    let (a, b, _) = (play(&beside), play(&alone), play(&plain));
+                    assert_eq!(a.as_slice(), b.as_slice(), "{options}");
+                }
+                if street == Street::Turn {
+                    [Action::RaiseTo(s.pot() / 2), Action::Call].into_iter().for_each(|a| s.apply(a).unwrap());
+                }
+            }
+            assert_eq!(alone.counts().solves, 2);
+            assert_eq!(plain.counts().solves + beside.counts().solves, together, "{options}");
+        }
+    }
+
+    /// With sizes that never fit (under the least bet) the searcher plays to the last digit as without the word, whole hands long.
+    #[test]
+    fn sizes_that_never_come_up_change_nothing() {
+        let over = |options: &str| {
+            let named = Named::parse(&format!("streets=turn+river&iters=2/3&blind=0.2&known=0.01{options}@x")).unwrap();
+            let menus = Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap());
+            Over::new(Arc::new(Toy), menus, named.settings, Limit::default(), true).unwrap().guessing(named.guess).unwrap().staying(named.near).offering(named.more)
+        };
+        let (plain, word, more) = (over(""), over("&more-turn=b0.0001&more-river=b0.0001+r500"), over("&more-turn=b0.25&more-river=b0.25"));
+        let (mut thought, mut other) = (0, 0);
+        for seed in 0..3 {
+            let mut s = nlhe::State::from_seed(&nlhe::Config::new(&[4_000; 3], 50, 100, 0, 0).unwrap(), seed);
+            let mut rng = nlhe::Rng::new(seed);
+            [Action::RaiseTo(325), Action::Fold, Action::Call].into_iter().for_each(|a| s.apply(a).unwrap());
+            while let Some(seat) = s.current_player() {
+                let (public, mut chances) = (PublicState::new(&s), [ActionProbs::new(), ActionProbs::new(), ActionProbs::new()]);
+                for (over, out) in [&plain, &word, &more].into_iter().zip(&mut chances) {
+                    over.action_probs(&public, s.hole_cards(seat), out);
+                }
+                assert_eq!(chances[0].as_slice(), chances[1].as_slice(), "hand {seed}");
+                other += (chances[0].as_slice() != chances[2].as_slice()) as u32;
+                thought += 1;
+                s.apply(chances[0].sample(rng.next_u64() as f64 / u64::MAX as f64).unwrap()).unwrap();
+            }
+        }
+        assert!(thought > 8 && other > 2, "{thought} {other}");
     }
 
     /// `unless=odd`: the rule rests from the first raise of somebody else's that the toy wouldn't make there, before the round or in it.

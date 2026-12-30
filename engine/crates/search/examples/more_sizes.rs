@@ -3,7 +3,7 @@
 //!
 //! ```text
 //! more_sizes --over over:OPTIONS@FILE --table NAME[,NAME] --hands N --turns N --rivers N --sets "b0.25;b0.33;b0.25+b2+r0.5" --seed N --threads N
-//!            [--first N] [--done FILE] [--stop SHARE] [--iters N] [--menu lead|answer]
+//!            [--first N] [--done FILE] [--stop SHARE] [--iters N]
 //! ```
 //!
 //! Every seat plays hands by its file (the bot's is seat 0's; the other five are one NAME each hand, in turn). Each time a turn or a river begins with two players, the bot
@@ -22,69 +22,18 @@ use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
 use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
-use abstract_game::{Offers, TableMenus};
 use cfr::Rng;
 use lbr::{ActionProbs, PublicState};
-use nlhe::{Action, Chips, Config, State, Street};
+use nlhe::{Config, State, Street};
 use search::agents::{self, Shared};
 use search::cards::mix;
 use search::solve::{solve_street_values_with, Inputs, Settings, StreetSolve};
-use search::street::{player_of, pot_seats, tolerance};
+use search::sizes::{Sizes, Wider};
+use search::street::{player_of, pot_seats};
 use serde_json::json;
 
 /// The bot's chair.
 const ME: usize = 0;
-
-#[derive(Clone, Debug, Default, PartialEq)]
-struct Set {
-    bets: Vec<f64>,
-    raises: Vec<f64>,
-}
-
-impl Set {
-    fn parse(text: &str) -> Result<Set, String> {
-        let mut set = Set::default();
-        for word in text.split('+').filter(|w| !w.is_empty()) {
-            let size = word.get(1..).and_then(|x| x.parse::<f64>().ok()).filter(|x| *x > 0.0).ok_or(format!("{word}: bX or rX"))?;
-            match &word[..1] {
-                "b" => set.bets.push(size),
-                "r" => set.raises.push(size),
-                _ => return Err(format!("{word}: bX or rX")),
-            }
-        }
-        Ok(set)
-    }
-}
-
-/// The file's own bets, and the set's beside them for one seat on one street.
-struct More<'a> {
-    own: &'a TableMenus,
-    seat: usize,
-    set: &'a Set,
-}
-
-impl Offers for More<'_> {
-    fn offer(&self, state: &State, out: &mut Vec<Action>) {
-        self.own.offer(state, out);
-        // Where the file has no raise left the bot has none either.
-        let raises = |a: &Action| matches!(a, Action::RaiseTo(_));
-        let (Some(legal), true) = (state.legal_actions().raise, state.current_player() == Some(self.seat) && out.iter().any(raises)) else { return };
-        let (pot, most) = (state.pot() as f64, state.max_bet());
-        let call = (most - state.bets()[self.seat]) as f64;
-        for share in if most == 0 { &self.set.bets } else { &self.set.raises } {
-            let to = most + (share * (pot + call)).round() as Chips;
-            let near = |a: &Action| matches!(a, Action::RaiseTo(x) if x.abs_diff(to) <= tolerance(state));
-            if to >= legal.min_to && to < legal.max_to && !out.iter().any(near) {
-                out.push(Action::RaiseTo(to));
-            }
-        }
-        out.sort_by_key(|a| if let Action::RaiseTo(x) = a { *x } else { 0 });
-    }
-
-    fn merges_limp_lines(&self) -> bool {
-        self.own.merges_limp_lines()
-    }
-}
 
 /// What the spot is worth to `me`, in chips, and how far the two bounds are apart.
 fn worth(solve: &StreetSolve, weights: &[&[f64]; 2], me: usize, pot: f64) -> [f64; 2] {
@@ -138,7 +87,7 @@ fn main() -> Result<(), String> {
     let (hands, seed, threads) = (number("--hands", 100_000.0)? as u64, number("--seed", 0.0)? as u64, number("--threads", 4.0)? as usize);
     let want = [number("--turns", 100.0)?, number("--rivers", 200.0)?];
     let names: Vec<&str> = get("--sets")?.split(';').collect();
-    let sets: Vec<Set> = names.iter().map(|x| Set::parse(x)).collect::<Result<_, _>>()?;
+    let sets: Vec<Sizes> = names.iter().map(|x| Sizes::parse(x)).collect::<Result<_, _>>()?;
     let over = agents::over_reader(get("--over")?).ok_or("--over over:OPTIONS@FILE")??.0;
     let own: Shared = Arc::clone(over.base());
     let file = get("--over")?.split_once('@').expect("over:OPTIONS@FILE").1;
@@ -202,15 +151,15 @@ fn main() -> Result<(), String> {
                 let (seats, me, pot) = (pot_seats(&state), player_of(&state, ME), state.pot() as f64);
                 let ranged = from.elapsed().as_secs_f64();
                 let weights = seats.map(|x| ranges.seat(x));
-                let solve = |set: &Set| {
-                    let menu = More { own: &menus, seat: ME, set };
+                let solve = |more: &Sizes| {
+                    let menu = Wider { own: &menus, seat: ME, street, more };
                     let inputs = Inputs { start: &state, board: state.board(), weights, extras: vec![], frozen: vec![], searcher: me };
                     solve_street_values_with(&menu, &settings, &inputs, true).map(|x| {
                         let [value, gap] = worth(&x, &weights, me, pot);
                         json!([value / 100.0, gap / 100.0, x.tree.nodes.len(), x.iterations, (x.ms / 100.0).round() / 10.0])
                     })
                 };
-                let solved: Result<Vec<_>, _> = std::iter::once(&Set::default()).chain(&sets).map(solve).collect();
+                let solved: Result<Vec<_>, _> = std::iter::once(&Sizes::default()).chain(&sets).map(solve).collect();
                 match solved {
                     Ok(rows) => println!("{}", json!({
                         "spot": i, "hand": n, "street": k, "in_position": me == 1, "times": 1.0 / p, "pot": pot / 100.0, "behind": seats.map(|x| state.stacks()[x]).into_iter().min().unwrap() as f64 / 100.0,

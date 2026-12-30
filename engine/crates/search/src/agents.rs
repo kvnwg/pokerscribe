@@ -307,7 +307,7 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
                 abstract_game::TableMenus::by_name(menu).ok_or_else(|| format!("menu={menu}: no such menu"))?
             }
         };
-        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near);
+        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near).offering(named.more);
         let over = match (base.table, base.patched, base.borrowed) {
             (Some(file), ..) => over.read_by(file),
             (None, Some((patched, file)), _) => over.read_by(Arc::new(crate::patch::Reader { patched, file })),
@@ -334,6 +334,15 @@ pub fn over_without_rest(name: &str) -> Option<String> {
     let (options, base) = name.strip_prefix(crate::over::PREFIX)?.split_once('@')?;
     let left: Vec<&str> = options.split('&').filter(|o| *o != "unless=odd").collect();
     (left.len() < options.split('&').count()).then(|| format!("{}{}@{base}", crate::over::PREFIX, left.join("&")))
+}
+
+/// The name of the searcher that `name` is but for its `more-turn=` and `more-river=`, and those, if it has them: [`crate::over::Over::weighing`] makes the one of
+/// the other, and the two think only once on the streets before.
+pub fn over_without_sizes(name: &str) -> Option<Result<(String, [crate::sizes::Sizes; 2]), String>> {
+    let rest = name.strip_prefix(crate::over::PREFIX)?;
+    let (options, base) = rest.split_once('@')?;
+    let left: Vec<&str> = options.split('&').filter(|o| !o.starts_with("more-turn=") && !o.starts_with("more-river=")).collect();
+    (left.len() < options.split('&').count()).then(|| Ok((format!("{}{}@{base}", crate::over::PREFIX, left.join("&")), crate::over::Named::parse(rest)?.more)))
 }
 
 /// [`over_reader`]'s searcher at the table, at this ante.

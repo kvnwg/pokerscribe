@@ -1406,6 +1406,59 @@ fn five_that_think_play_the_hand_and_the_file_plays_it_on() {
     assert!(think.forks > 0 && think.ways != strong.ways, "the play-outs are another's");
 }
 
+/// Five whose last street is worked out with their own play, and who think on to the end of a fork's street. If they play as the file from the next street on, that is
+/// the whole truth, to the last digit; and on a last card it always is.
+#[test]
+fn five_that_think_to_the_end_of_the_street() {
+    /// OTHER on one street, and the file elsewhere.
+    struct On(Street);
+    impl Strategy for On {
+        fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+            (if public.street() == self.0 { OTHER } else { PLAIN }).action_probs(public, hole, out)
+        }
+    }
+    let soft = || Arc::new(Cards { soft: true, ..PLAIN }) as Shared;
+    let row = |two: Shared, five: Five, rivers| {
+        let mut job = job(vec![versus(two, Arc::new(PLAIN))], five, false);
+        job.rivers = rivers;
+        job.row(3).unwrap().arms.remove(0)
+    };
+    let what = |s: &Sums| (s.chips, s.ways, s.noise, s.streets, s.decisions, s.forks, s.odd);
+    for street in [Street::Turn, Street::River] {
+        let five = || Arc::new(On(street)) as Shared;
+        let two = || Arc::new(On(street)) as Shared;
+        for rivers in [None, WHOLE] {
+            let (minds, strong) = (row(two(), Five::Minds(five()), rivers), row(two(), Five::Strong(five()), rivers));
+            assert!(strong.forks > 0);
+            assert_eq!(what(&minds), what(&strong), "{street:?} {rivers:?}");
+        }
+        let thinkers = row(two(), Five::Thinkers(five()), None);
+        assert_ne!(thinkers.ways, row(two(), Five::Strong(five()), None).ways, "the file answers for these");
+    }
+    let (minds, strong) = (row(soft(), Five::Minds(Arc::new(PLAIN)), WHOLE), row(soft(), Five::Strong(Arc::new(PLAIN)), WHOLE));
+    assert_eq!(what(&minds), what(&strong));
+}
+
+/// In a hand that the bot has left nobody of these five thinks.
+#[test]
+fn five_that_think_rest_where_the_bot_is_out() {
+    struct Counts(std::sync::atomic::AtomicU64);
+    impl Strategy for Counts {
+        fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+            self.0.fetch_add(public.is_folded(0) as u64, std::sync::atomic::Ordering::Relaxed);
+            PLAIN.action_probs(public, hole, out)
+        }
+    }
+    let asked = |five: fn(Shared) -> Five| {
+        let counts = Arc::new(Counts(Default::default()));
+        let row = job(vec![versus(Arc::new(OTHER), Arc::new(PLAIN))], five(counts.clone()), false).row(3).unwrap();
+        (counts.0.load(std::sync::atomic::Ordering::Relaxed), row.arms[0].ways)
+    };
+    let (minds, thinkers) = (asked(Five::Minds), asked(Five::Thinkers));
+    assert_eq!((minds.0, minds.1), (0, thinkers.1));
+    assert!(thinkers.0 > 0);
+}
+
 /// Some weak and some strong at one table: the forks say what the chips say, however they are averaged.
 #[test]
 fn at_a_mixed_table_too() {

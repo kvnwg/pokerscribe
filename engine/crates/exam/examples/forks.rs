@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
-//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|bait:N:FOLDS[<SHARE]:pot|least|himself:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
+//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|minds:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|bait:N:FOLDS[<SHARE]:pot|least|himself:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]]
@@ -28,7 +28,8 @@
 //! (`exam::forks::Job::side`); small pots are then skipped there alone. `--whole-from`: a hand with less in the pot at the flop is looked at less often
 //! and counts more. `--until turn`: the river isn't looked at, and a bot that remembers doesn't think there: what it wins by its moves on the flop and the turn,
 //! while its chips are no longer its own. `think:NAME` seats five that take seconds for a move: in the play-outs they play on as the file does, so its figures are near the
-//! truth and not exact (`exam::forks::Five::Thinkers`). `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of
+//! truth and not exact (`exam::forks::Five::Thinkers`). `minds:NAME` is nearer to it: they think on to the end of the street that a fork is on, and with `--rivers whole` a last card is worked out
+//! with their own play (`exam::forks::Five::Minds`). `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of
 //! the exam's). `folk:still`: five of the folk's open people, `folk:tiny`: the same who bet one big blind after the flop instead of checking. There `--players`
 //! is a tuning seed of the folk's, a table number is a session in which their mood goes up and down with the plain file at the table. The way `all`
 //! asks the still ones what they do with every hand (`exam::forks::Job::asked`); it can't be had for the tiny ones. `gut`: the same with five who go by feeling (`engine/crates/gut`, whose strategies nobody opens), and `--players` a seed of theirs; each of
@@ -121,15 +122,19 @@ fn main() -> Result<(), String> {
             overs.insert(name.into(), new.clone());
             Ok(new)
         };
-        // With `unless=odd` it thinks as the one without the word up to somebody's odd raise, so the two share that.
-        let Some(usual) = search::agents::over_without_rest(name) else { return had(name) };
-        let (usual, ante) = had(&usual)?;
-        if let Some(had) = overs.get(name) {
-            return Ok(had.clone());
-        }
-        let new = (Arc::new(usual.resting()?), ante);
-        overs.insert(name.into(), new.clone());
-        Ok(new)
+        // With `unless=odd` it thinks as the one without the word up to somebody's odd raise, and with `more-turn=` up to the turn, so the two share that.
+        let (under, more) = search::agents::over_without_sizes(name).transpose()?.map_or((name.to_string(), None), |(under, more)| (under, Some(more)));
+        let (usual, ante) = match search::agents::over_without_rest(&under) {
+            None => had(&under)?,
+            Some(usual) => {
+                let (usual, ante) = had(&usual)?;
+                let new = || Ok::<_, String>((Arc::new(usual.resting()?), ante));
+                overs.get(&under).cloned().map_or_else(new, Ok)?
+            }
+        };
+        overs.insert(under, (Arc::clone(&usual), ante));
+        let Some(more) = more else { return Ok((usual, ante)) };
+        Ok(overs.entry(name.into()).or_insert_with(|| (Arc::new(usual.weighing(more)), ante)).clone())
     };
     let chairs = number("--chairs", 6.0)? as usize;
     let filled = |name: &str, strategy: Shared| -> Result<Shared, String> {
@@ -257,9 +262,11 @@ fn main() -> Result<(), String> {
     };
     let lone = table.starts_with("lone:") || attacker.is_some();
     let thinkers = table.strip_prefix("think:").map(&open).transpose()?;
+    let minds = table.strip_prefix("minds:").map(&open).transpose()?;
     let five = match table.strip_prefix("strong:").or(table.strip_prefix("lone:")) {
         _ if attacker.is_some() => Five::Attacker(Arc::new(attacker.expect("he is"))),
         _ if thinkers.is_some() => Five::Thinkers(thinkers.expect("they are")),
+        _ if minds.is_some() => Five::Minds(minds.expect("they are")),
         Some("same") => Five::Strong(Arc::clone(&plain)),
         Some(name) => Five::Strong(open(name)?),
         None if table.starts_with("folk:") => {

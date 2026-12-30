@@ -69,6 +69,10 @@ pub enum Five {
     /// The same, for one that thinks for seconds: in the play-outs, hundreds for each fork, they play on as the plain file does. **Not exact:** a
     /// fork is then worth what it is worth against the file from there on.
     Thinkers(Shared),
+    /// The same, and nearer to the truth where two are held against each other ([`Plays::Versus`]): in the play-outs the five think on to the end of the street that the fork is on, a last
+    /// card of two is worked out with their own play ([`Job::rivers`]), and only from the next street on the file plays for them. In a hand that the bot has left
+    /// the file plays for them too, so that nobody thinks for nothing; the bot's notes then are of such hands.
+    Minds(Shared),
     /// LBR6, who knows who he plays against. Only alone among five of the bot.
     Attacker(Arc<Lbr6Config>),
     /// Five of another bot, who says its chances for every hand; it may remember, then each of the five has its own notes.
@@ -316,7 +320,7 @@ pub struct Job {
     pub pile: Option<Pile>,
     /// For two bots in one chair ([`Plays::Versus`]) alone: a river that starts with two players isn't priced fork by fork but worked out over every hand of
     /// both ([`search::quality::rest`]), so whether the other one happens to hold the better hand is no luck in it any more. `None`: fork by fork, as every
-    /// other bot. Only against others who say their chances ([`Five::Strong`]) or can be asked any time ([`Five::Weak`]), or some of both ([`Five::Mixed`]).
+    /// other bot. Only against others who say their chances ([`Five::Strong`], [`Five::Minds`]) or can be asked any time ([`Five::Weak`]), or some of both ([`Five::Mixed`]).
     pub rivers: Option<Rivers>,
 }
 
@@ -682,7 +686,7 @@ impl Job {
     /// The strategy of the one in this seat, if he isn't somebody who only makes his moves.
     fn says<'a>(&'a self, seat: usize, table: &Table) -> Option<&'a Shared> {
         match &self.five {
-            Five::Strong(s) | Five::Thinkers(s) => Some(s),
+            Five::Strong(s) | Five::Thinkers(s) | Five::Minds(s) => Some(s),
             Five::Mixed(_, _, s) => table.strong[self.other(seat)].as_ref().map(|_| s),
             Five::Baits(baits) => Some(baits.at(self.other(seat), table.number, table.folded.get()[self.other(seat)])),
             _ => None,
@@ -1085,7 +1089,8 @@ impl Job {
             Five::Attacker(_) => self.attackers_move(attacker.expect("he sits there"), state, u, probs),
             _ if self.says(seat, table).is_some() => {
                 probs.clear();
-                self.says(seat, table).expect("he does").action_probs(&PublicState::new(state), state.hole_cards(seat), probs);
+                let idle = matches!(self.five, Five::Minds(_)) && state.is_folded(HERO);
+                self.says(seat, table).filter(|_| !idle).unwrap_or(&self.plain).action_probs(&PublicState::new(state), state.hole_cards(seat), probs);
                 probs.sample(u).expect("a play")
             }
             Five::Bot(_) => unreachable!("the file sits there, or the bot"),
@@ -1101,7 +1106,7 @@ impl Job {
     #[allow(clippy::too_many_arguments)]
     fn play_on(&self, state: &State, action: Action, seed: u64, table: &Table, players: &mut [Box<dyn Player>], attack: Option<&Attack>, probs: &mut ActionProbs) -> f64 {
         let mut attacker = attack.map(|a| a.file.clone());
-        let mut state = state.clone();
+        let (mut state, street) = (state.clone(), state.street());
         let step = |state: &mut State, attacker: &mut Option<Lbr6>, action: Action| {
             if let Some(attacker) = attacker {
                 attacker.observe(state, action);
@@ -1114,7 +1119,12 @@ impl Job {
                 break;
             }
             let u = die(seed, seat, state.history().len());
-            let action = if self.files(seat) || matches!(self.five, Five::Thinkers(_)) {
+            let files = match self.five {
+                Five::Thinkers(_) => true,
+                Five::Minds(_) => state.street() != street,
+                _ => false,
+            };
+            let action = if files || self.files(seat) {
                 probs.clear();
                 self.plain.action_probs(&PublicState::new(&state), state.hole_cards(seat), probs);
                 probs.sample(u).expect("a play")
