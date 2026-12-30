@@ -2,8 +2,8 @@
 
     python3 ours.py ROWS [PLAYED]      ROWS: ours.sh with the endless purse and B untold; PLAYED: ours.sh with PURSES=..., to check the sum
 
-From the book of the endless purse: a player starts with the credit; a hand that only the told door opens, at its start or at one of our decisions, costs the price if the purse has it; in a hand
-that either door opens only the gifts after our fold count, in the others all. A move of ours is lost if at that decision somebody still in isn't covered, unless the other door was open to
+From the book of the endless purse: a player starts with the credit; a hand that only the told door opens, at its start or at one of our decisions, costs the price if the purse has it; what he
+gave before our fold counts in a hand in which the council was open to him at none of our decisions. A move of ours is lost if at that decision somebody still in isn't covered, unless the other door was open to
 everybody still in (`found`). bb/100 of all hands, one standard error by session, every kind the same."""
 import csv, glob, os, re, sys
 from collections import defaultdict
@@ -49,7 +49,7 @@ def covered(hands, price, credit, debts):
             asked += told or found
             shut += (told or found) and p not in ok
             told = (told or found) and p in ok
-            now = purse[p] - price * told + (gone if told or other or found_other else gave)
+            now = purse[p] - price * told + (0.0 if told and found or found_other else gave - gone)
             purse[p] = now if debts else max(now, 0.0)
     return out, shut / max(asked, 1)
 
@@ -90,7 +90,7 @@ def main(at, played=None):
             two = alone[kind, s]
             over[kind].append(two["900:0.19"] - two["B"])
             for told, other, found, found_other, gave, gone in (x for h in hands.values() for p, x in h[0].items() if h[0][p][0] or h[0][p][2]):
-                gifts[kind].append((gave, gone))
+                gifts[kind].append((gave, 0.0 if found or found_other else gave - gone))
             for purse in GRID + MORE:
                 if purse not in lost or len(lost[purse][kind]) < len(won[kind]):
                     ok, part = covered(hands, *purse)
@@ -102,7 +102,7 @@ def main(at, played=None):
     kinds = sorted(won)
     print("sessions: " + ", ".join(f"{t[0]} {t[1]} {len(won[t])}" for t in kinds) + f"; moves without a decision in the book: {unmatched}")
     print(f"the council's own moves with an endless purse: {show(both(won))}; over B untold: {show(both(over))} (" + ", ".join(f"{t[0]} {t[1]} {mean(over[t]):+.1f}" for t in kinds) + ")")
-    print("given a hand by those to whom only the told door was open, all moves and those after our fold: " + ", ".join(f"{t[0]} {t[1]} {mean(x[0] for x in gifts[t]):.2f} {mean(x[1] for x in gifts[t]):.2f}" for t in kinds))
+    print("given a hand by those to whom only the told door was open, all moves, and before our fold where the council was open at none of our decisions: " + ", ".join(f"{t[0]} {t[1]} {mean(x[0] for x in gifts[t]):.2f} {mean(x[1] for x in gifts[t]):.2f}" for t in kinds))
     print("price credit | it costs us; left over B untold | the told door shut for want of money")
     for title, purses in (("the order's grid", GRID), ("outside it", MORE)):
         print(title)

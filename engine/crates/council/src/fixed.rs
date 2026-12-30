@@ -85,6 +85,10 @@ pub struct Followed {
     as_strange: Vec<[(usize, AsFile); SEATS]>,
     /// By seat: whether the council was open against it at one of our decisions.
     pub open: [bool; SEATS],
+    /// The same by door ([`crate::agent::Trial::clean`]): where only that of a council which is told that it sits alone was open, and where the other one was.
+    pub found: [[bool; SEATS]; 2],
+    /// Which of the two was open at the decision asked about last.
+    pub doors: [bool; 2],
     /// Whether the council was open at the decision asked about last: it judged the moves, whatever it said then.
     pub judged: bool,
     /// Whether it was open at one of our decisions beside somebody who hasn't paid or isn't surely unlike us ([`crate::agent::Trial::guests`]).

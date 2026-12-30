@@ -11,11 +11,11 @@ Only with `shared=off`, `door=X` and `counts=now`; off by default. Two purses fo
 
 - **The purse of B** (our best bot, which isn't told that it sits alone) belongs to the second door. It is B's own to the letter: all gifts, B's credit, B's price, and it is charged only in the hands in which B's door was open (when the hand started, or at one of our decisions). So the form is open wherever B would be, for a whole evening.
 - **The clean purse** belongs to the told door. It is charged PRICE in every hand in which only the told door was open: when the hand started, or at one of our decisions.
-  - **Clean gifts only.** In a hand in which the council was open against him by either door, only those of his moves count that he makes after we have folded. In all other hands every move of his counts, as today.
+  - **Clean gifts only.** As ordered: in a hand in which the council was open against him by either door, only those of his moves count that he makes after we have folded; in all other hands every move of his. *Changed below, before our side was read: only gifts made to us while we play the file.*
   - **CREDIT is for the names that sit there in the first hand of our session.** A name that comes later starts with nothing.
   - Like B's purse it never falls below zero, so bad luck is forgotten; with `debts` it may.
 
-## A change, 30 December, 14:15 UTC, before any hand of our side was read: which gifts count
+## A change, 30 December, 14:13 UTC, before any hand of our side was read: which gifts count
 
 The first half of his side (40 evenings among one of the two strangers) says that the purse as ordered can't hold him, whatever it costs us:
 
@@ -25,7 +25,7 @@ The first half of his side (40 evenings among one of the two strangers) says tha
 | with those after our own fold | **+0.157** |
 | so with those before it | +0.011 ± 0.013 |
 
-**Nearly all his "gifts" are made after our cards are gone.** They aren't his strikes: he plays against the strangers, whose files he knows, and our file takes that for bad play. They cost him nothing. So with the gifts counted as ordered he may strike in 65 to 90% of the hands, for every price and credit of the grid. 43% is the limit.
+**Nearly all his "gifts" are made after our cards are gone.** They aren't his strikes: he plays against the strangers, whose files he knows, and our file takes that for bad play. We get nothing from them. So with the gifts counted as ordered he may strike in 65 to 90% of the hands, for every price and credit of the grid. 43% is the limit.
 
 **So the clean purse counts the other half:** a gift counts only if it was made **to us while we played our file**. That is: a move that he makes before we fold, in a hand in which the council was open at none of our decisions. What he does after our fold never counts, and a hand in which we were open to him counts nothing.
 He can fill the purse only by really losing chips to our file, and the price is above what a strike is worth. Everything else stays as ordered, and so does the rule below. The variants stand beside it in his.py.
