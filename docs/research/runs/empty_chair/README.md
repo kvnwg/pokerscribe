@@ -72,7 +72,7 @@ In bb/100, 6,000 hands a cell now. As before that is far too few for a fair figu
 
 **At six players not one move changes.** Three rows were played by the program from before the change and by the one after it, on the same cards (`results/six-same.txt`): the file, the mend and the council, 40 sessions of 300 hands among amateurs; the mend and the council, 10 sessions of 300 among strong files; the thinking and the best bot, 2 sessions of 150. Every figure is the same to the last digit; only the clock differs.
 
-**The tests** (all twelve pass; so do the older ones of every crate that opens a bot by its name and has been run so far, 648 of `play`, `search`, `lbr`, `abr6`, `bank`, `folk` and `exam` by 07:20 UTC, and 192 of `nlhe`, `arena` and a part of `council` before; the rest of `council` is running):
+**The tests** (all twelve pass, and so do the older ones of every crate that opens a bot by its name, `nlhe`, `arena`, `play`, `search`, `lbr`, `abr6`, `bank`, `folk`, `exam` and `council`, and the Python tests that seat a bot, by 08:40 UTC; the slow ones that a pull request leaves to the night weren't run):
 
 | Test | What would break it |
 | --- | --- |
@@ -106,7 +106,7 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 | | `formula` / `amateur` / `learned` | +0.72 ± 0.18 / -0.10 ± 0.24 / +0.96 ± 0.26 | | | |
 | **5** | | being counted | | | |
 
-- **Three players, rule 1 holds:** price plus two errors is under 1 at both tables. Nothing more is needed there. Three players are the worst case, with three dolls at once.
+- **Three players, rule 1 holds:** price plus two errors is under 1 at both tables. Nothing more is needed there. With three dolls at once this should be the worst case; the count at five has to show it.
 - **There is a price, it is only small.** It is about four errors from nothing at both tables.
 - **It is close to the line among strangers** (0.93 of 1). The second file for three players says the same (`o3b` minus `o6`: +0.59 ± 0.16 and +0.71 ± 0.13), so the training's luck on that side is small. What luck `o6` had isn't known until `o6b` is trained.
 - **Among strangers the dolls cost nothing that can be seen;** all of the price is practice, which a big file has. At the weak tables it is the other way round.
