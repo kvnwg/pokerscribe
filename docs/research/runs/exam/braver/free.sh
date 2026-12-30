@@ -11,7 +11,7 @@ export W="${W:-$HOME/braver-exam}"
 ROWS=$J/rows$([ -z "${PRACTICE:-}" ] || echo -practice)
 mkdir -p "$W"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
-runs() { [ -s "$W/pid" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "free.sh run"; }      # not a dead one that nobody buried, nor another with its number
+runs() { [ -s "$W/pid" ] && [ -r "/proc/$(cat "$W/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "free.sh run"; }      # not a dead one that nobody buried, nor another with its number
 fail() { echo "NOT STARTED: $*"; exit 1; }
 
 held() {    # does the branch really hold every row that is here?
@@ -77,7 +77,7 @@ if [ "${1:-}" != run ]; then
     for old in "$HOME/thinker-exam"; do      # what the exams before have made. Every file is checked before it plays
         for x in cards B; do [ ! -d "$old/$x" ] || [ -e "$W/$x" ] || ln -s "$old/$x" "$W/$x"; done
     done
-    python3 $J/braver.py files "$MACHINE" || fail "a file is another one than the exam's"
+    python3 $J/braver.py files "$MACHINE" || fail "the line above says why"
     AT=$W/$([ -z "${PRACTICE:-}" ] && echo rows || echo practice)       # what this machine pushed before a lost container isn't played again
     mkdir -p "$AT"
     for x in "$ROWS"/*.tar.xz; do [ ! -e "$x" ] || tar -xJf "$x" -C "$AT" --skip-old-files || fail "$x can't be unpacked"; done
