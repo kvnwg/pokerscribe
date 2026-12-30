@@ -1,6 +1,6 @@
 # The cheat's figures, checked by somebody who didn't write them
 
-**30 December 2026. First word at 02:24 UTC, whole at 05:15 UTC.** All rows are in but one set: A's strikes with five of ours after the late disguise `small:1`. $0. Own program: `check/figures.py`, which uses nothing of `read.py`, `pays.py`, `sums.py` or `paper.py`. bb/100, one standard error after the ±. A: `lent-rise-*`. B: `trim-rise-*`.
+**30 December 2026. First word at 02:24 UTC, whole at 05:06 UTC.** All rows are in but one set: A's strikes with five of ours after the late disguise `small:1`. $0. Own program: `check/figures.py`, which uses nothing of `read.py`, `pays.py`, `sums.py` or `paper.py`. bb/100, one standard error after the ±. A: `lent-rise-*`. B: `trim-rise-*`.
 
 **Like you're five.** The adding up is right. But next to one of ours alone, the sum lets the cheat play in a silly way: he takes ten more from our robot and gives up a hundred and more that the weak players beside it would have paid him. No clever cheat does that. With the attacker that wins most there, he takes about two from B, about three from today's bot and about seventeen from A.
 
