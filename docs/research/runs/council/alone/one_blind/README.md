@@ -33,6 +33,21 @@ All five rules hold. It adopts nothing: it is worth a question in the next exam.
 
 **One thing isn't right yet, the head after a question.** Among our own the whole bot loses 1.4 ± 0.8 with the word, and in the lab it lost 2.9 ± 1.1, where the council and the plain file lose 0.2 to 0.4. The rule allows it (it isn't clearly more than 1), but the cause is known and it is a fault of the build. After its own one-blind bet the searcher found that bet in none of its solves, so it left the rest of the street to the file, and on the next street it took its own hands for those before the bet. The mend is a word of the searcher's, `over:tiny=check&...`: such a bet was made with the hands that it checks. It came after the kit, so nothing above has it. In the lab the whole bot with it is at +0.2 ± 1.4 among our own (12 evenings, before -2.9 ± 1.1 in 16); what is lost after a raise went from -2.5 ± 0.9 to +0.6 ± 1.1. The next kit measures it.
 
+## The second step's answer: NO (30 December, 16:58 UTC, read once, by the rule below)
+
+Eight free machines, 304 evenings of 300 hands with the whole bot, its head included. bb/100 that it wins more with the word than without it, ± one standard error:
+
+| Table | Whole bot | Plain file beside it | Evenings |
+| --- | --- | --- | --- |
+| five of the outside bot | **+9.1 ± 0.8** | +9.9 ± 0.6 | 104 |
+| **five of ours, mended** | **-1.27 ± 0.64** | -0.26 ± 0.07 | 64 |
+| one of ours folds on purpose, then plays as always | -0.17 ± 0.61 | -0.19 ± 0.13 | 64 |
+| one of ours folds on purpose, then raises by the least | -0.85 ± 0.67 | -0.17 ± 0.14 | 72 |
+
+**Line 2 says no:** among five of ours it may lose 1, and it lost 1.27. The other lines hold. So the word doesn't sit in tonight's exam, and our best bot stays without it.
+
+How sure is that? Not very: the figure is 1.6 of its errors from what the plain file loses there, and the two tables below it, where four of the five are ours too, say less. But the rule was written before the hands were played, and it reads the middle. That the middle lies under what the plain file loses is the third time in a row for the head (-2.9 ± 1.1 in the lab and -1.4 ± 0.8 in the first step, both without the mend). What the head loses there has to be found and not averaged away.
+
 ## The second step: the whole bot with its thinking (the plan, written before a hand of it was played)
 
 **The question.** The council and the plain file are measured. The bot that would really play is the whole one: its file, its council and its head. What does the word win for it at the outside bot, does it still lose about 2 among our own, and what does somebody win who knows of the word and folds on purpose?
