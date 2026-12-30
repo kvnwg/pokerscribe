@@ -3,7 +3,7 @@
 //! ```text
 //! room --file 'FILE?tables=DIR&map=1' --arms 'see=truth&hedge=0,salt=1&home=seat&agree=off&margin=0&hedge=0&gate=off'
 //!     --table formula|amateur|learned|loose|gut|folk|G|T|D|R --tables N --seed N [--first K] [--sessions N] [--hands 300]
-//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--sure SURE] [--log LOG [--worth 240]] [--books BOOKS]
+//!     [--price 60] [--threads 4] [--out ROWS] [--moves MOVES] [--diary DIARY] [--sure SURE] [--track TRACK [--every 30]] [--log LOG [--worth 240]] [--books BOOKS]
 //! ```
 //!
 //! Like `lab.rs`: the same cards and dice for every arm, the plain file always plays too, and every other move than the
@@ -46,6 +46,8 @@
 //!
 //! `--sure` gets a row for each arm, session and tenth of a session: in how many hands it was open, and how often the notes were sure of the strong players and of the weak ones
 //! that they aren't one of us (`docs/research/runs/council/alone/STRONG_TABLES.md`). `--weak 0` seats five strong ones.
+//! `--track` gets a row for each player every 30 hands: how sure the notes were of him, and in how many hands so far he did more than fold, acted after the flop and showed his cards. `did` is what he
+//! does in the hand of the row, `r/cx` for a raise before the flop, a call and a check on it. `--every 1` writes every hand.
 //!
 //! At the end it prints how long a decision took, by arm and by street, as `lab` does.
 //!
@@ -696,8 +698,10 @@ fn main() {
         })
         .collect();
     // By arm, session and tenth of it, for `--sure`: hands, open ones, big blinds of the priced moves, accounts charged, and of the strong and of the weak players' seats how many
-    // there were and in how many the notes were sure by 95, 99, 99.9 and 99.99% that he isn't one of us.
-    let sures: Mutex<HashMap<(usize, u64, u64), [f64; 14]>> = Mutex::default();
+    // there were and in how many the notes were sure by 95, 99, 99.9 and 99.99% that he isn't one of us; last the log odds of the strong and of the weak ones, added up.
+    let sures: Mutex<HashMap<(usize, u64, u64), [f64; 16]>> = Mutex::default();
+    // For `--track`: by arm, session and player, the hands in which he did more than fold, those in which he acted after the flop and those he showed.
+    let track: Mutex<(HashMap<(usize, u64, u32), [u32; 3]>, Vec<String>)> = Mutex::default();
     let config = SessionConfig {
         first: number("first", "0"),
         hands: number("hands", "300") as u32,
@@ -705,6 +709,7 @@ fn main() {
         ..SessionConfig::new(seed, number("sessions", "8"))
     };
     let pricing = number("price", "60");
+    let every = number("every", "30").max(1);
     let counts: Mutex<HashMap<(u64, usize), Count>> = Mutex::default();
     let changes: Mutex<Vec<String>> = Mutex::default();
     let written: Mutex<Vec<String>> = Mutex::default();
@@ -870,15 +875,40 @@ fn main() {
         }
         if x.arm > 0 && args.contains_key("sure") {
             let weak = tables.weak(x.session);
-            let mut row = [1.0, count.open as f64, count.priced[part] / bb, count.charged[0] as f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+            let mut row = [1.0, count.open as f64, count.priced[part] / bb, count.charged[0] as f64, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
             for p in (0..6).filter(|&p| p != us) {
                 let from = if weak[x.ids[p] as usize - 1] { 9 } else { 4 };
                 row[from] += 1.0;
+                row[14 + (from == 9) as usize] += played.sure[p] as f64;
                 LINES.iter().enumerate().for_each(|(k, line)| row[from + 1 + k] += (played.sure[p] as f64 >= (line / (1.0 - line)).ln()) as u8 as f64);
             }
             let mut sures = sures.lock().expect("no thread has died");
             let all = sures.entry((x.arm, x.session, x.number as u64 * 10 / config.hands as u64)).or_default();
             all.iter_mut().zip(row).for_each(|(a, b)| *a += b);
+        }
+        if x.arm > 0 && args.contains_key("track") {
+            let weak = tables.weak(x.session);
+            let mut track = track.lock().expect("no thread has died");
+            let (told, lines) = &mut *track;
+            for p in (0..6).filter(|&p| p != us) {
+                let id = x.ids[p];
+                let so_far = told.entry((x.arm, x.session, id)).or_insert([0; 3]);
+                if x.number as u64 % every == 0 || x.number as u64 + 1 == config.hands as u64 {
+                    let [in_it, after, shown] = *so_far;
+                    // What he does in this hand, street by street: f, x, c, r. The notes above are those from before it.
+                    let mut did = String::new();
+                    for (k, m) in x.hand.state.history().iter().enumerate().filter(|x| x.1.seat as usize == p) {
+                        let before = x.hand.state.history()[..k].iter().rev().find(|m| m.seat as usize == p).map_or(0, |m| m.street.index());
+                        (before..m.street.index()).for_each(|_| did.push('/'));
+                        did.push(['f', 'x', 'c', 'r'][Did::of(m.action) as usize]);
+                    }
+                    lines.push(format!("{},{},{id},{},{:03},{:.3},{in_it},{after},{shown},{did}", x.arm, x.session, weak[id as usize - 1] as u8, x.number, played.sure[p]));
+                }
+                let mine = || x.hand.state.history().iter().filter(|m| m.seat as usize == p);
+                let after = mine().any(|m| m.street.index() > 0);
+                *so_far = [so_far[0] + mine().any(|m| m.action != Action::Fold) as u32, so_far[1] + after as u32,
+                    so_far[2] + (!x.hand.state.is_folded(p) && x.hand.state.active_mask().count_ones() > 1) as u32];
+            }
         }
         let mut counts = counts.lock().expect("no thread has died");
         let all = counts.entry((x.session, x.arm)).or_default();
@@ -923,11 +953,17 @@ fn main() {
         }
         std::fs::write(path, &text).expect("the rows are written");
     }
+    if let Some(path) = args.get("track") {
+        let mut lines = track.into_inner().expect("no thread has died").1;
+        lines.sort();
+        let head: String = all.iter().enumerate().map(|(arm, name)| format!("# {arm} {name}\n")).collect();
+        std::fs::write(path, head + "arm,session,player,weak,hand,sure,in_it,after_flop,shown,did\n" + &lines.join("\n") + "\n").expect("the rows are written");
+    }
     if let Some(path) = args.get("sure") {
         let mut lines: Vec<_> = sures.into_inner().expect("no thread has died").into_iter().collect();
         lines.sort_by_key(|x| x.0);
         let mut text: String = all.iter().enumerate().map(|(arm, name)| format!("# {arm} {name}\n")).collect();
-        text += "arm,session,tenth,hands,open,bb,charged,strong,strong_95,strong_99,strong_999,strong_9999,weak,weak_95,weak_99,weak_999,weak_9999\n";
+        text += "arm,session,tenth,hands,open,bb,charged,strong,strong_95,strong_99,strong_999,strong_9999,weak,weak_95,weak_99,weak_999,weak_9999,strong_odds,weak_odds\n";
         for ((arm, session, tenth), x) in lines {
             let x: Vec<String> = x.iter().enumerate().map(|(k, v)| if k == 2 { format!("{v:.3}") } else { format!("{v}") }).collect();
             text += &format!("{arm},{session},{tenth},{}\n", x.join(","));

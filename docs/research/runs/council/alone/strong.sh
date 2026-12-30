@@ -10,6 +10,12 @@ new=("${base[@]:2}")
 last=("${base[4]}&sure=0.999")   # the word came with eeb05d50, so this one and the mixed tables are played by BIN=room4
 newer=("${new[@]}" "${last[@]}")
 all=("${base[@]}" "${last[@]}")
+safer=("pays=0.19&$NEW&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03")   # BIN=room5, from 20db8702b
+mixed=("${new[@]}" "${safer[@]}" "${last[@]}"); mixedc=("${base[@]}" "${safer[@]}" "${last[@]}")
+# The second round: forms by their names in forms.txt, the third and the fourth stranger, BIN=room7.
+LENT="pays=0.19&$NEW&lent=1&$AVERAGE&pull=1:1:0.03"
+rises=("$P" "$LENT" "$LENT&rise=0.02" "$LENT&rise=0.04" "$LENT&rise=0.06")
+S3="$W/stranger3.bps?tables=$W/k10t&$R"; S4="$W/stranger4.bps?tables=$W/k40t&$R"
 log() { echo "$(date -u +%FT%TZ) $*" >> "$W/log"; }
 play() { # weak ones, stranger, kind:letters:players:cards:from, first session
   IFS=: read -r kind letters players cards from <<< "$3"; local first=$((from + $4)); local f=$O/$PART-$SET-$kind-$first; [ -s "$f.csv" ] && return
@@ -22,6 +28,9 @@ for ((first = 0; first < N; first += 20)); do
   case $PART in
   a1) play 0 "$S1" folk::1317859:1320571:0 $first;;   # nobody weak sits there, so the kind is only a name
   a2) play 0 "$S2" folk::1317859:1320572:0 $first;;
+  a3) play 0 "$S3" folk::1317859:1320576:0 $first;;
+  a4) play 0 "$S4" folk::1317859:1320577:0 $first;;
+  m1|m2|m3) for k in "${KINDS[@]}"; do play "${PART#m}" "$S3" "$k" $first; done;;   # one, two and three weak of five beside the third stranger
   b) for k in "${KINDS[@]}"; do play 2 "$S1" "$k" $first; done;;
   c) for k in "${KINDS[@]}"; do play 1 "$S1" "$k" $first; done;;
   esac
