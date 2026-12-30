@@ -1,6 +1,6 @@
 # Better corrections for the braver council ($0, on a lab file)
 
-**Status, 30 December 2026, 01:18 UTC: round A is read (below) and only sorts out; round B plays since 01:11 UTC (six forms, 200 sessions a maker, ends at about 07:00 UTC), and none of it has been read.** Nothing here adopts anything.
+**Status, 30 December 2026, 06:11 UTC: on our own practice players, corrections twice as wide after the flop (`wider-after`, `pull=1:2:0.03`) win 5.8 ± 1.7 bb/100 more than `pull=1:1:0.03`. The fair comparison with strangers (step 2) plays since 06:11 UTC, and none of it has been read.** Nothing here adopts anything.
 
 **Like you're five.** Our robot asks four advisers how a player plays. While it plays, it corrects the advisers: "this one folds more than you say". The robot with corrected advisers wins the most from weak players. We never asked how strongly it should correct them now that it dares more. We try some ways on players of our own, and then test the best one on others.
 
@@ -59,6 +59,23 @@ The makers G, T, D and R, each table without the kind of model that made its pla
 - What leads does so at G, whose players give the most away. At R nearly everything is a little behind.
 - **Into round B go `wider-after`, `softer-within` and `shared-by-size`.** The third was close: `shared` and `wider` were 0.3 and 0.6 behind.
 - **The sixth form, `after-and-within`** (`pull=1:2:0.03&within=15`): all three turn different things, which the plan didn't foresee. The two highest play together, fixed here before round B's first hand.
+
+### Round B, read at 06:10 UTC: `wider-after` goes on
+
+Fresh players and cards, 200 sessions a maker, 0 failures. bb/100 less `as-now` (`reading-b.txt`, `rows-b.tar.xz`):
+
+| | G | T | D | R | Mean of the four | Errors |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `none` | -49.8 ± 5.4 | -12.2 ± 2.6 | -1.8 ± 1.5 | -10.9 ± 4.8 | -18.7 ± 2.0 | -9.6 |
+| **`wider-after`** | +15.4 ± 4.8 | -1.9 ± 2.3 | +3.6 ± 1.4 | +6.2 ± 4.3 | **+5.8 ± 1.7** | **+3.3** |
+| `shared-by-size` | +3.1 ± 4.5 | +0.5 ± 2.4 | +1.4 ± 1.3 | +0.4 ± 4.9 | +1.3 ± 1.8 | +0.7 |
+| `after-and-within` | +1.4 ± 5.2 | +3.2 ± 2.5 | +0.6 ± 1.5 | -1.6 ± 5.0 | +0.9 ± 2.0 | +0.4 |
+| `softer-within` | -5.3 ± 4.1 | +1.8 ± 2.5 | +0.0 ± 1.4 | -8.1 ± 4.6 | -2.9 ± 1.7 | -1.7 |
+
+- **The stop doesn't hold:** `wider-after` is 5.8 ahead, 2 were asked. It has the highest mean of A and of B, and goes on alone.
+- **Two thirds of its lead comes from G's players**, who give the most away. The bar of step 2 is a mean over kinds that nobody tuned on, so it will show whether that carries over.
+- **The new shape (`SHARE`, `CUT`) isn't worth its words:** +1.3 ± 1.8. It stays off.
+- `softer-within` was second in A and last in B: with 40 sessions a maker the order is mostly chance.
 
 ## Step 2: one fair comparison
 
