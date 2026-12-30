@@ -4,7 +4,7 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left.
 
-**Status (30 December, 01:05 UTC): at 50 blinds the hole is 4 to 5 bb/100 without the thinking. With it, about 3.6 are left among strangers and about 1 at the weak tables. So a mend is needed. 200 blinds is being counted; the check of the luck of training comes after it.**
+**Status (30 December, 01:40 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.**
 
 ## How big is the hole? (steps 2 and 3)
 
@@ -15,9 +15,13 @@ Every figure is bb/100 with one standard error, read once, when its count was co
 | **50 blinds** | five strangers | **+4.82 ± 0.42** | +1.59 ± 0.36 | +3.22 ± 0.38 |
 | | the weak tables | **+4.20 ± 0.40** | +1.17 ± 0.35 | +3.04 ± 0.37 |
 | | `formula` / `amateur` / `learned` | +0.59 ± 0.61 / +4.08 ± 0.71 / +7.94 ± 0.72 | | |
-| 200 blinds | | the files are training | | |
+| **200 blinds** | five strangers | **+5.72 ± 0.91** | +2.56 ± 0.80 | +3.16 ± 0.94 |
+| | the weak tables | **-4.85 ± 0.95** | -3.24 ± 0.85 | -1.61 ± 0.96 |
+| | `formula` / `amateur` / `learned` | -4.37 ± 1.40 / +0.23 ± 1.79 / -10.40 ± 1.71 | | |
 
-"Before the flop": what the 100-file wins when it asks the 50-file there and plays on by itself (`pre`). Two thirds of the hole are after the flop, where the thinking can help.
+"Before the flop": what the 100-file wins when it asks the file that practised there and plays on by itself (`pre`). At 50 blinds two thirds of the hole are after the flop, where the thinking can help, at 200 a little over half.
+
+**At 200 blinds the weak tables turn the sign.** Against weak players our 100-file wins 32.7 ± 1.0 there, the file that practised at 200 only 27.9 ± 1.0. Two thirds of that comes before the flop. My guess, not shown yet: our file treats 200 as if it were 100, so it puts all of it in with hands that are too weak for that against a good player, and weak players pay it off. **So a mend at 200 that helps among strangers may cost at weak tables**, and each has to be counted at both. A part of it may also be that `o200` is the weaker file ("What may hide something").
 
 **With the thinking on** (`results/think-50.txt`; both counts complete at 01:01 UTC, read once):
 
@@ -144,7 +148,7 @@ price with thinking = price without + (what thinking adds to the D-file) - (what
 3. **A mend is tried** if the price with the thinking on is 1 bb/100 or more at any of them.
 4. Every count is read once, when it is complete. No count is made longer because of what it says.
 
-**Changed on the way.** At 01:12 UTC, before any thinking at 200 blinds was counted: the arm with `unless=lost` there is played in a run of its own, on the same deals, after the two arms that give the price (`mend.sh 200 free`). The price comes an hour sooner so. At 01:05 UTC the training of `s100` was killed for lack of memory, by a build of mine beside it. It begins again with the same seed after `o100b`. No counted hand was touched.
+**Changed on the way.** At 01:12 UTC, before any thinking at 200 blinds was counted: the arm with `unless=lost` there is played in a run of its own, on the same deals, after the two arms that give the price (`mend.sh 200 free`). The price comes an hour sooner so. At 01:40 UTC: the price without the thinking is under 2 at the weak tables with 200 blinds, so the forks there should get four times the hands. **I leave that out,** before any fork was played at a weak table there. The reason for it was that the stop rule could otherwise never say yes; but that rule has failed at 50 blinds already, and -4.85 is far enough from 1 to be judged with the usual size. It would have taken six hours. At 01:05 UTC the training of `s100` was killed for lack of memory, by a build of mine beside it. It begins again with the same seed after `o100b`. No counted hand was touched.
 
 **What may hide something**
 
