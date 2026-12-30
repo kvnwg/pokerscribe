@@ -98,7 +98,29 @@ Read at 120 sessions each (00:08 UTC, 30 December), and once more at 00:21 with 
 
 **Every hand says a little more clearly that a lab stranger is like us and not like a weak one:** by 0.10 a hand for the first, 0.04 for the second. The highest tenth of the second one's players does what the manager sees on the real file, it stands at 3 to 4 all evening. So a lab stranger is right for this question if his notes hardly fall, and that is what I'm making now (10 card groups, or very little practice).
 
-**For the manager, $0:** `room ... --weak 0 --strong REAL-STRANGER --price 0 --sessions 24 --track FILE` on the real file gives the same table for the real strangers in a few minutes. That is the target I should hit; until I have it I aim at a mean that stays between -5 and +3.
+## A lab stranger like the real ones
+
+**The target,** from the manager (30 December, 00:40 UTC): the same table for the real strangers against the real file `five`, 24 sessions, 120 players. **Two candidates of mine** (`THIRD=1 ../mixed/files.sh`), against the lab file: the third stranger, tree `third` with only 10 card groups, 15 minutes; the fourth, tree `third` with 40 groups, 4 minutes. Each cell: mean, highest tenth, share above the gate.
+
+| After so many hands | 30 | 60 | 120 | 180 | 240 | 299 |
+| --- | --- | --- | --- | --- | --- | --- |
+| **`small`, a real one** | -1.1, +3.0, 10% | -1.2, +4.9, 18% | -2.3, +4.2, 14% | -3.6, +6.6, 20% | -3.8, +9.1, 24% | -4.8, +10.7, 24% |
+| **`second`, a real one** | -2.0, +2.4, 8% | -2.7, +4.9, 18% | -5.2, +6.5, 17% | -8.1, +5.3, 14% | -9.8, +6.3, 17% | -11.9, +5.6, 12% |
+| **Third stranger** (10 card groups) | -1.5, +2.4, 8% | -1.6, +4.4, 17% | -2.5, +5.7, 17% | -2.6, +7.0, 27% | -2.5, +9.6, 29% | -1.9, +11.3, 33% |
+| **Fourth stranger** (4 minutes) | -1.9, +1.9, 6% | -2.6, +3.8, 14% | -3.5, +3.8, 13% | -4.2, +6.8, 16% | -4.9, +7.2, 21% | -6.1, +8.1, 23% |
+
+**Both are good stand-ins.** The third is a little harder than `small`, the fourth lies between `small` and `second`. They were chosen by this table alone, before any of their hands was priced. What stays different: they are weaker players than the real ones, so a council may win from them where it would lose to a real one.
+
+## What makes a seat climb: luck of the cards, no seat and no spot
+
+One row per hand (`--track --every 1`), 120 seats of the third stranger, 35,880 hands:
+
+- **The notes on a stranger go up and down by chance.** One hand moves them by 0.61 (one standard deviation) and by -0.006 in the mean. Chance alone then spreads the seats by 10.6 after 299 hands, and 10.6 is what is seen. A seat that climbed in the first half climbs hardly more in the second (correlation +0.11 ± 0.09).
+- **58% of the up and down comes from 4% of the hands,** those shown after the flop. Hands not shown after the flop bring 28%.
+- **What pushes up steadily is folding before the flop:** 74% of the hands, +0.06 each, together +12 a player over the evening. All else pulls down by the same amount.
+- The largest 1% of the steps up bring +9 a player, the largest 1% down -10. So leaving out a few spots would take from both sides.
+
+**So a line that stays where it is will be crossed by luck by more and more seats, and one that rises won't.** That is the reason for `rise=`, from this side.
 
 ## The first look: 40 sessions against five of the first stranger
 
