@@ -76,7 +76,7 @@ place() { # WHAT SHA256 PLACE...: the first place that holds the exam's own file
   echo "$what isn't here, or it is another form of it (sha256 $sha)" >&2; return 1; }
 cards() { # NAME RIVER_SHA256 BUILD...: the folder with the card groups, built if it isn't there (k200: about 20 minutes)
   local name=$1 sha=$2 d; shift 2
-  for d in "$HOME/abstraction/$name" "$HOME/braver-exam/cards/$name" "$HOME/thinker-exam/cards/$name" "$W/cards/$name"; do [ -f "$d/river.abs" ] && [ "$(sha256sum "$d/river.abs" | cut -d ' ' -f 1)" = "$sha" ] && { echo "$d"; return 0; }; done
+  for d in "$HOME/abstraction/$name" "$HOME/braver-exam/cards/$name" "$HOME/thinker-exam/cards/$name" "$W/cards/$name" "$HOME/told-alone/cards/$name"; do [ -f "$d/river.abs" ] && [ "$(sha256sum "$d/river.abs" | cut -d ' ' -f 1)" = "$sha" ] && { echo "$d"; return 0; }; done
   d=$W/cards/$name; mkdir -p "$W/cards"; (cd engine && cargo build -q --release -p abstraction && target/release/abstraction-build build "$@" --threads 4 --out "$d") > "$W/cards-$name.txt" 2>&1
   [ "$(sha256sum "$d/river.abs" 2>/dev/null | cut -d ' ' -f 1)" = "$sha" ] && echo "$d" || { echo "cards $name came out wrong" >&2; return 1; }; }
 
@@ -148,6 +148,7 @@ blocks() {
   for ((r = 0; r < ${ROUNDS:-200}; r++)); do
     for k in 0 1 2 3 4; do
       kind=$(cut -d ' ' -f $((k + 1)) <<< "folk formula amateur learned gut"); people=1316671 first=$((130000 + x * r)) cards=$((1320579 + k)); [ $kind != folk ] || { people=1317859; first=$((110000 + x * r)); }
+      [ "${who[r % ${#who[@]}]}" != bot ] || first=$((first + 5000))       # the bot's machines are a group of their own, with a list of their own: never the others' sessions
       [ -z "${PRACTICE:-}" ] || { cards=1320638; first=$((first + 60000)); }
       for at in 2 3; do [[ " $TABLES " != *" $at "* ]] || echo "$at:$kind:$people:$cards:$first:${who[r % ${#who[@]}]}"; done
     done
