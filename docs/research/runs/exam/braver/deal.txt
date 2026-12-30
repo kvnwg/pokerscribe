@@ -8,10 +8,10 @@ claude/exam-thinker-review-1 - wide-t:272-287
 claude/shared-tree-lines-2 - wide-t:264-271
 claude/trainer-average-1 amateur-1.136-8.jsonl wide-t:64-79 wide-t:120-127
 claude/better-reading-1 amateur-1.280-8.jsonl wide-t:96-111 wide-t:336-343 wide-t:160-167
-claude/next-tree-lines-4 learned-1.0-12.jsonl
+claude/next-tree-lines-4 learned-1.0-12.jsonl learned-1:0-11
 claude/search-road-lines-1 formula-2.96-8.jsonl wide-t:144-151 wide-t:168-175
 claude/week-bot-1 amateur-2.48-8.jsonl wide-t:360-367 check-bad:0-3333
-claude/anchored-1 amateur-2.184-8.jsonl wide-t:376-383
+claude/anchored-1 amateur-2.184-8.jsonl amateur-2:184-191 wide-t:376-383
 claude/cheaper-safety-1 amateur-2.344-8.jsonl fcpa6-long:88-99 wide-t:352-359
-claude/quick-bot-1 learned-2.120-12.jsonl fcpa6-long:32-39
-claude/next-tree-lines-2 wide-t.32-32.jsonl
+claude/quick-bot-1 learned-2.120-12.jsonl learned-2:120-131 fcpa6-long:32-39
+claude/next-tree-lines-2 wide-t.32-32.jsonl wide-t:32-63
