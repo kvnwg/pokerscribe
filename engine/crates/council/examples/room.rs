@@ -51,6 +51,9 @@
 //!
 //! At the end it prints how long a decision took, by arm and by street, as `lab` does.
 //!
+//! With `--weak` a row of `--moves` also says who was still in: weak and strong ones, strong ones who hadn't acted, how sure the notes were of the least sure
+//! one (`sure`), and the part of `bb` from play-outs in which no strong one was left when the flop came (`bb_alone`).
+//!
 //! `--out` gets a row for each session and arm, `--moves` one for each move that isn't the file's. `--diary` gets the same moves of every arm that has the
 //! word `diary=X`, with what the council believed when it chose, what it says asked anew on X times the deals, and what the price is made of.
 //! `docs/research/runs/council/room/room.py` reads both.
@@ -590,12 +593,16 @@ struct Priced<const N: usize> {
     chips: [i64; N],
     /// Play-outs in which the pot was ours just as it is.
     at_once: [u64; N],
+    /// By play-out: the seats, as bits, that were still in when the flop came after the first of the moves (at the end, if it never came), and the chips
+    /// that it brought more than the last one.
+    stayed: Vec<(u8, i64)>,
 }
 
 /// By `files` each: who plays on for us after the first of the moves, after the second and so on. No move: that file makes this one too, by its own dice.
 fn price<const N: usize>(s: &State, moves: [Option<Action>; N], seeds: u64, n: u64, files: [&Council; N], others: &mut Rest<'_>, ids: &[u32]) -> Priced<N> {
     let us = s.current_player().expect("our turn");
-    let mut all = Priced { chips: [0; N], at_once: [0; N] };
+    let mut all = Priced { chips: [0; N], at_once: [0; N], stayed: vec![] };
+    let still_in = |s: &State| (0..s.num_players()).filter(|&p| !s.is_folded(p)).fold(0u8, |seats, p| seats | 1 << p);
     let pot = diary::at_once(s, us) as i64;
     let mut probs = ActionProbs::new();
     for k in 0..n {
@@ -605,6 +612,7 @@ fn price<const N: usize>(s: &State, moves: [Option<Action>; N], seeds: u64, n: u
         let mut used = deal.hole.iter().fold(mask(s.board()), |m, h| m | mask(h));
         deal.board[s.board().len()..].iter_mut().for_each(|c| *c = dice.card(&mut used));
         let dealt = s.with_deal(deal).expect("different cards");
+        let (mut stayed, mut brought) = (None, [0; N]);
         for (which, action) in moves.into_iter().enumerate() {
             let mut at = dealt.clone();
             let mut moods = if let Rest::Moody(all) = others { copies(all) } else { vec![] };
@@ -612,6 +620,9 @@ fn price<const N: usize>(s: &State, moves: [Option<Action>; N], seeds: u64, n: u
                 at.apply(action).expect("a legal move");
             }
             while let Some(p) = at.current_player() {
+                if which == 0 && at.street().index() > 0 {
+                    stayed.get_or_insert_with(|| still_in(&at));
+                }
                 let view = View::new(&at, p, mix(seed, 7 + p as u64));
                 let action = match others {
                     _ if p == us => files[which].home(&view, &at, &mut probs),
@@ -621,9 +632,14 @@ fn price<const N: usize>(s: &State, moves: [Option<Action>; N], seeds: u64, n: u
                 at.apply(action).expect("a legal move");
             }
             let chips = at.payouts(&EvalRanker).expect("the hand is over")[us] as i64;
+            if which == 0 {
+                stayed.get_or_insert_with(|| still_in(&at));
+            }
+            brought[which] = chips;
             all.chips[which] += chips;
             all.at_once[which] += (chips == pot) as u64;
         }
+        all.stayed.push((stayed.expect("a hand was played"), brought[0] - brought[N - 1]));
     }
     all
 }
@@ -830,7 +846,10 @@ fn main() {
                             let least = still.clone().map(|p| played.sure[p]).fold(f32::INFINITY, f32::min);
                             let (weak, strong): (Vec<usize>, Vec<usize>) = still.partition(|&p| weak[x.ids[p] as usize - 1]);
                             let behind = strong.iter().filter(|&&p| at.history().iter().all(|m| m.seat as usize != p)).count();
-                            line += &format!(",{},{},{behind},{least:.2}", weak.len(), strong.len());
+                            // The part of `bb` that came where no strong one was still in at the flop.
+                            let seats = strong.iter().fold(0u8, |seats, p| seats | 1 << p);
+                            let alone: i64 = priced.stayed.iter().filter(|x| x.0 & seats == 0).map(|x| x.1).sum();
+                            line += &format!(",{},{},{behind},{least:.2},{:.4}", weak.len(), strong.len(), alone as f64 / pricing as f64 / bb);
                         }
                         if diaries[x.arm] {
                             let told = told.next().expect("the council wrote this move down");
@@ -977,7 +996,7 @@ fn main() {
         let Some(path) = args.get(path) else { continue };
         let mut out = std::io::BufWriter::new(std::fs::File::create(path).expect("the moves are written"));
         all.iter().enumerate().for_each(|(arm, name)| writeln!(out, "# {arm} {name}").expect("written"));
-        writeln!(out, "arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb{}{more}", if beside.is_some() { ",weak,strong,behind,sure" } else { "" }).expect("written");
+        writeln!(out, "arm,session,hand,street,live,pot,bet,ours_in,home,move,beats,file_chance,file_most,bb{}{more}", if beside.is_some() { ",weak,strong,behind,sure,bb_alone" } else { "" }).expect("written");
         let mut lines = lines.into_inner().expect("no thread has died");
         lines.sort();
         lines.iter().for_each(|x| writeln!(out, "{x}").expect("written"));

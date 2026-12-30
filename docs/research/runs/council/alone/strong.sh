@@ -15,6 +15,9 @@ mixed=("${new[@]}" "${safer[@]}" "${last[@]}"); mixedc=("${base[@]}" "${safer[@]
 # The second round: forms by their names in forms.txt, the third and the fourth stranger, BIN=room7.
 LENT="pays=0.19&$NEW&lent=1&$AVERAGE&pull=1:1:0.03"
 rises=("$P" "$LENT" "$LENT&rise=0.02" "$LENT&rise=0.04" "$LENT&rise=0.06")
+# ../mixed/ROOF.md: the two forms in the exam, A (lent-rise-0.02, its own rows are those of set rises) and B (trim-rise-0.02), and both when nothing is asked of a guest. BIN=room8.
+A="$LENT&rise=0.02"; B="pays=0.19&$NEW&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02"
+roof=("$A&guests=0:0" "$B" "$B&guests=0:0" "${A/pays=0.19/pays=0.000001}&guests=0:0")
 S3="$W/stranger3.bps?tables=$W/k10t&$R"; S4="$W/stranger4.bps?tables=$W/k40t&$R"
 log() { echo "$(date -u +%FT%TZ) $*" >> "$W/log"; }
 play() { # weak ones, stranger, kind:letters:players:cards:from, first session

@@ -104,6 +104,18 @@ fn a_host_opens_the_hand_and_pays_for_it() {
     assert_ne!(usual.moves, more.moves);
 }
 
+/// A guest is our file also where the list of models is made anew, for `pull=`. Before 30 December 2026 he was a weak model there, so the second pair of
+/// councils played alike.
+#[test]
+fn a_guest_is_our_file_on_other_terms_too() {
+    for words in ["", "&pull=1:1:0.03"] {
+        let of = |are: &str| play(&format!("{TODAY}{words}&guests=0:0&company={are}"), 60);
+        let (file, models) = (of("file"), of("models"));
+        assert!(file.open[1] > 5, "{words}");
+        assert_ne!(file.moves, models.moves, "{words}");
+    }
+}
+
 /// The fullest host pays the guests' price once, whoever stays in, and as many times as there may be councils to share his gifts.
 #[test]
 fn the_fullest_host_pays_once() {
