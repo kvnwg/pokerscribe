@@ -70,9 +70,11 @@ def main():
         print(f"| all of them together; the strangers alone | | | | {pool[k].se:.2f}; {pool['strangers' if k == 'strong' else 'alone strangers'].se:.2f} |")
     h = hours(cfg)
     all_ = sum(h.values())
+    slow = cfg["free machine"]["slower"]
     wall = all_ / CORES / 0.95 + AROUND
     print("\n| Part | Core hours |\n| --- | ---: |\n" + "\n".join(f"| {k} | {v:.1f} |" for k, v in h.items()) + f"\n| **all** | **{all_:.0f}** |")
-    print(f"\nOne rented machine with {CORES} cores: {wall:.2f} hours, ${wall * DOLLARS:.2f}. One free machine with 4 cores: {all_ / 4:.0f} hours. Of these free machines ten: {all_ / 40:.1f} hours.")
+    print(f"\nOne rented machine with {CORES} cores: {wall:.2f} hours, ${wall * DOLLARS:.2f}. Free machines with 4 cores, whose cores are {slow:g} times slower: one {all_ * slow / 4:.0f} hours, " +
+          ", ".join(f"{n} machines {max(h for h, _ in B.machines(cfg, n)):.1f}" for n in (12, 16, 20, 24)) + ", from the start to the last row.")
     print("\n| The new bot is truly better by (formula, amateur, learned) | Chance of a pass | What refuses it most often |\n| --- | ---: | --- |")
     for f, a, l in ((40, 4, 25), (40, 2, 25), (40, 0, 25), (40, -1, 25), (40, -2, 25), (40, -4, 25), (15, 4, 10), (15, 0, 10), (7, -4, 6), (6, 6, 6), (4, 4, 4), (2, 2, 2)):
         print("| {:+}, {:+}, {:+} | {} | {} |".format(f, a, l, *chance(cfg, se, {"formula": f, "amateur": a, "learned": l})))
