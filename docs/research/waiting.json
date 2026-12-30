@@ -299,6 +299,17 @@
    "look_again": "2026-12-30"
   },
   {
+   "name": "third-lock",
+   "worth": "big",
+   "what": "A better lock for the council that is told it sits alone: shut to somebody who strikes and knows the lock, open to real weak players. Lid and cap together, where the sureness comes from, whether a weak kind explains him at all",
+   "figure": "the told council wins 11.8 ± 0.8 bb/100 more at mixed tables; a cheat who knows everything takes 7.4 (upper 11.2) an evening, 5 (7.5) is allowed; asked: at least 6 of the 11.8 kept",
+   "where": "docs/research/runs/council/alone/told_cheat/README.md",
+   "state": "running",
+   "waits_for": [],
+   "who": "claude/one-bot-1 since 15:36 UTC on 30 December",
+   "look_again": "2026-12-30"
+  },
+  {
    "name": "fifth-plan",
    "worth": "big",
    "what": "In its play-outs against weak players the council may go on by our own file, a fifth plan beside four simple ones (`plans=file`)",
@@ -1259,22 +1270,20 @@
    "name": "loaded-coin",
    "worth": "middle",
    "what": "Where the file mixes two moves the council's kinds choose, without gate or price",
-   "figure": "YES by its rule (15:06 UTC on 30 December): +4.04 ± 0.32 bb/100 among five strong strangers, +9.68 ± 0.74 at mixed tables, without the thinking. Our thinking finds nearly the same by itself (+0.7 ± 0.6 left), and a cheat with our file may take a lot from it. A sorted coin that keeps every group's frequencies is being built, and the cheat is being asked",
+   "figure": "YES by its rule without the thinking (+4.04 ± 0.32 bb/100 among five strong strangers, +9.68 ± 0.74 at mixed tables), CLOSED at 15:38 UTC on 30 December: with the thinking on only about +0.4 and +1.7 of that are left, and anybody with our file could use the rest",
    "where": "docs/research/runs/council/alone/loaded_coin/README.md",
-   "state": "running",
+   "state": "done",
    "waits_for": [],
-   "who": "claude/one-bot-1 since 30 December, 11:54 UTC",
    "look_again": "2026-12-31"
   },
   {
    "name": "sorted-coin",
    "worth": "middle",
    "what": "The loaded coin in a safe form: our group of hands makes each move exactly as often as the file says, the models only choose which hands do it",
-   "figure": "nothing seen yet; asked: at least +1.0 bb/100 among five strong strangers, and no attacker takes 5 more from it",
+   "figure": "not built: before the flop our card groups are single hands, so there is nothing to sort in them, and after it our thinking finds the same by itself (15:36 UTC on 30 December)",
    "where": "docs/research/runs/council/alone/loaded_coin/README.md",
-   "state": "running",
+   "state": "dropped",
    "waits_for": [],
-   "who": "claude/one-bot-1 since 15:08 UTC on 30 December",
    "look_again": "2026-12-31"
   },
   {

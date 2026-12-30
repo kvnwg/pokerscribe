@@ -1,8 +1,9 @@
 # The loaded coin: where our file itself mixes two moves, the helper picks the one that weak players answer worst
 
-**Status, 30 December 2026, 15:06 UTC: read once, and the rule says YES. B with the coin wins +4.04 ± 0.32 bb/100 more than B among five strong strangers and +9.68 ± 0.74 at tables with two or three weak
-players.** That is a lead among bots that don't think, against players who don't answer to what we do. It adopts nothing. The second step comes next, and in the practice somebody who has our file won a lot from
-the coin, so nobody should count on it yet. $0, free machines. Cards and practice from 1,321,301 to 1,321,340. The manager's order of 11:52 UTC, from the owner's brainstorm.
+**Status, 30 December 2026, 15:40 UTC: CLOSED. Our thinking has it; a fine idea for a bot that doesn't think.** Read once, the rule said YES: B with the coin wins +4.04 ± 0.32 bb/100 more than B among five
+strong strangers and +9.68 ± 0.74 at tables with two or three weak players, among bots that don't think. But nearly all of that lies in pots of two after the flop, where our best bot thinks (see "The split").
+What is left before the flop isn't worth a door that anybody with our file can use. The word stays off, and no bot of ours plays with it. $0, free machines. Cards and practice from 1,321,301 to 1,321,340.
+The manager's order of 11:52 UTC, from the owner's brainstorm, closed by the manager at 15:36 UTC.
 
 **Like you're five.** Sometimes our book says: here it doesn't matter, throw a coin. Heads you bet, tails you wait. Against strong players both are worth the same. Against weak ones they aren't:
 one of them hates bets, the other never lets go. So we let our helper look at who sits there and turn the coin to the side that hurts them most. It may only pick a side that the book itself would
@@ -33,6 +34,20 @@ have thrown often. So it can hardly do anything silly, and that is why it needn'
   among strong ones, and four of five at mixed tables, lie on the streets on which our best bot thinks.** What is left there of the win isn't known.
 - **`coin=0.1`,** which was only shown: +2.26 ± 0.68 more at the mixed tables, the same among strong ones (-0.02 ± 0.28).
 - **It turns** about 5 moves in a hundred more than B. Time: the middle decision 0.48 ms (B 0.23), 99% 11.9 ms (5.6), the slowest of 657,189 took 66 ms.
+
+### The split: what a bot that thinks could still get (15:31 UTC, asked for by the manager)
+
+Our best bot thinks after the flop, and only where one other player is left at the start of the street. bb/100, B with the coin less B. The kept rows know the street, but not how many were still in. So the
+middle columns come from hands that also kept their moves: at the strong tables 88 practice sessions and 12 counted ones played again, at the mixed tables 32 and 24 (`split.py`; a counted session played again
+gives the same row to the last digit).
+
+| At the table | Before the flop (all counted rows) | After it, two or more others left | After it, one other left | **The whole bot could still get** |
+| --- | ---: | ---: | ---: | ---: |
+| Five strong strangers | +0.25 ± 0.06 | +0.11 ± 0.08 | +4.4 ± 0.8 | **about +0.4 of the 4.0** |
+| Two or three weak ones | +1.71 ± 0.27 | 0.0 ± 0.9 | +5.6 ± 2.3 | **about +1.7 of the 9.7** |
+
+**So nearly all of the coin's win lies in pots of two after the flop, where our best bot thinks anyway.** How much of it the thinking has already isn't measured here (at the coin's own spots on a lab file nearly
+all of it: `second_look.md` of `claude/council-judge-1`). More of the counted mixed sessions are being played again, and the middle columns will be put here once more.
 
 **What this doesn't say:**
 
@@ -159,6 +174,15 @@ So the cheat is asked now, on fresh cards.
 - **What a strike is worth:** what he wins more from the coin than the same attacker from our plain file on the same deals, less how far he is behind the best of the three at the plain file.
 - **The rule:** the limit is the manager's, 2 bb/100, so 0.02 blinds a hand, because the coin falls in every hand and no account shuts it. **If one of the six (three attackers, two tables) is above 0.02 by three errors, the
   coin has failed its second step.** (Three, because the worst of six is read.) If none is, nothing has been shown yet, and the full second step comes in its turn.
+
+### What was stopped at 15:38 UTC, unread or half done
+
+- **The cheat's early look**, with 3 of its 20 slots whole. Nobody has opened its rows, so it says nothing either way.
+- **The replays for the split:** four pieces of 12 counted sessions each, all the same as the counted rows to the last digit. Three stand in the table of the split.
+- **The sorted coin** (the manager's idea of 15:09 UTC: give the file's moves out among the hands of its own card group, the best hands first, so that the group as a whole makes each move exactly as often as
+  the file says). `sorted.patch` goes on the commit of this page and stands in no program of ours. What is known of it: at 300 spots of a toy file every group made each move as often as the file, to 11 digits, and
+  the seat played what the strategy said. **How much it wins isn't measured** (two practice sessions only), and the patch's own test of that is wrong and fails: it looks at a few hands of a group instead of all.
+  A decision took about 0.6 ms in the middle, 130 to 220 ms at the slow end (99%).
 
 ## How it was started
 

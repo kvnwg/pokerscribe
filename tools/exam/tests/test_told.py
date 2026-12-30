@@ -429,16 +429,45 @@ def test_a_typed_bot_that_asks_the_one_blind_question(raw):
     assert cfg["who sits"] == ["C", "D"] and who["both B"] == "ask:on:" + who["both"].replace("|over:", "|over:tiny=check&") and who["more B"] == f"apart:{who['both B']} than {who['rival']}"
     text = page(cfg, {**WIN, "weak": 0.0}, beside={**WIN, "weak": 0.0})
     assert "| **C** | **passes" in text and "| **D** | **passes" in text and "- the one-blind question" in text
+    text = page(cfg, {**WIN, "weak": 0.0}, beside={**WIN, "weak": 3.0})     # what the question alone brings, on a line of its own
+    assert re.search(r"What C wins more than D, from the same sessions; it decides nothing: at the mixed tables [+-]0\.\d+ ± [\d.]+, among five strong strangers [+-]0\.\d+ ± [\d.]+, among five weak ones -[23]\.\d+ ± [\d.]+ bb/100", text)
     for name in (ASKS["name"].replace("tiny=check&", ""), WHOLE["name"].replace("|over:{SEARCH}", "|over:tiny=check&{SEARCH}"), "asks:" + WHOLE["name"]):
         with pytest.raises(SystemExit, match="go together|begins with both:"):
             X.choose(with_typed(raw, D={**ASKS, "name": name}), ["D"])
+
+
+UNTOLD = {**WHOLE, "told": False, "name": WHOLE["name"].replace("&shared=off", ""), "parts": ["the braver council, not told", "the last 40 blinds"]}
+
+
+def test_a_typed_bot_that_isnt_told_passes_by_the_weak_tables_too(raw):
+    """An ordinary bot beside a told one. Five weak ones are the second question of every exam before this one, so a clear win there is enough for it, and nothing hangs on the owner's line about a cheat."""
+    cfg = small(X.chosen(X.choose(with_typed(raw, C=WHOLE, D=UNTOLD), ["C", "D"], HAD)))
+    assert "shared=" not in X.bots(cfg)["both B"] and [X.is_told(cfg, w) for w in X.sitting(cfg)] == [True, False]
+    text = page(cfg, {"mixed": 0.0, "weak": 6.0}, beside={"mixed": 0.0, "weak": 6.0})
+    of = {x: text.split(f"# The told exam of {x}: ")[1] for x in "CD"}
+    told, untold = of["C"].split("# The told exam of D")[0], of["D"]
+    assert text.startswith("# Two bots on the same cards") and "| **C** | **don't adopt** |" in text and "| **D** | **passes: it may be adopted on the owner's word** |" in text
+    assert "- a clear win at five weak ones, the three kinds together (+" in untold and "at five weak ones, the three kinds" not in told and "What a cheat may take" in told and "What a cheat may take" not in untold
+    assert "This bot isn't told that it sits alone" in untold and "The word is right only where" not in untold
+    nothing = page(cfg, WIN, beside={"mixed": 0.0, "weak": 0.0})
+    assert "| **D** | **don't adopt** |" in nothing and "- no clear win at five weak ones" in nothing
+    lost = page(cfg, WIN, beside={"mixed": 0.0, "weak": 12.0, "learned": -3.0})      # a clear win in the mean pays for no kind that is over its limit
+    assert "| **D** | **don't adopt** |" in lost and "five of learned: -3.00 ± 0." in lost
+
+
+@pytest.mark.parametrize("change, says", [
+    ({"told": True}, "shared=off, pays= and credit= have to stand"), ({"told": "no"}, "without quotes"), ({"name": WHOLE["name"]}, "shared= stands in its name"),
+    ({"name": UNTOLD["name"].replace("|over:", "&door=0.02&upper=6:0.4|over:")}, "door, upper= stands in its name")])
+def test_whoever_isnt_told_says_so(raw, change, says):
+    with pytest.raises(SystemExit, match=re.escape(says)):
+        X.choose(with_typed(raw, D={**UNTOLD, **change}), ["D"])
 
 
 def test_a_typed_bot_beside_the_braver_exams(raw):
     cfg = small(X.chosen(X.choose(with_typed(raw, C=NEW), ["C", "A"], HAD)))
     assert cfg["who sits"] == ["A", "C"] and cfg["words B"] == "typed:C"
     text = page(cfg, {**WIN, "weak": 0.0}, beside={**WIN, "weak": -9.0})
-    assert "| **A** | **passes" in text and "| **C** | **don't adopt** |" in text and "What A wins more than C" in text
+    assert "| **A** | **passes" in text and "| **C** | **don't adopt** |" in text and "What A wins more than C" in text and ", among five weak ones " not in text.split("What A wins more than C")[1].split("\n")[0]
     a = X.only(cfg, rows(cfg, WIN), "B")[0]
     assert X.called(a) == "C" and X.before(a)["amateur"].mean == 0.0
 
