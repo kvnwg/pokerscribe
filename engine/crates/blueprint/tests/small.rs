@@ -505,6 +505,29 @@ fn the_first_pages_alone() {
         std::fs::write(&again, &bytes).unwrap();
         assert!(StrategyFile::open(&again, Load::Read).unwrap_err().to_string().contains("version"));
     }
+    // A damaged one never opens, and one whose checksum was made right again never answers from outside itself.
+    let first = std::fs::read(dir.join("first-2.bps")).unwrap();
+    let broken = dir.join("broken.bps");
+    for at in (0..first.len() - 8).step_by(first.len() / 90) {
+        let mut bytes = first.clone();
+        bytes[at] ^= 16;
+        std::fs::write(&broken, &bytes).unwrap();
+        assert!(StrategyFile::open(&broken, Load::Read).is_err(), "byte {at}");
+    }
+    let tail = first.len() - 8 - 96;
+    for at in tail..first.len() - 8 {
+        let mut bytes = first.clone();
+        bytes[at] ^= 0x81;
+        let end = bytes.len() - 8;
+        let right = abstraction::xxh64::xxh64(&bytes[..end]).to_le_bytes();
+        bytes[end..].copy_from_slice(&right);
+        std::fs::write(&broken, &bytes).unwrap();
+        // The format (4 bytes), the old checksum, then decisions, numbers, records and groups; what the counts of rows after them say is only told.
+        if !(4..16).contains(&(at - tail)) && at - tail < 72 {
+            let fits = |x: OpenFile| x.probs.small().unwrap().fits(&layout).is_ok();
+            assert!(!StrategyFile::open(&broken, Load::Read).is_ok_and(fits), "number {}", (at - tail) / 8);
+        }
+    }
     assert!(sizes.windows(2).all(|x| x[0] < x[1]) && sizes[2] < std::fs::metadata(&new).unwrap().len(), "{sizes:?}");
     assert!(cut(&new, &dir.join("none.bps"), 0).is_err() && cut(&new, &dir.join("none.bps"), 4).is_err());
 }

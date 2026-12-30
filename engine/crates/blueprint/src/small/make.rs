@@ -509,10 +509,12 @@ pub fn cut(path: &Path, out: &Path, until: usize) -> io::Result<[u64; 2]> {
         out.put(MAGIC)?;
         out.put(&(VERSION + CUT * until as u32).to_le_bytes())?;
         out.put(&small.bytes[12..small.records])?;
-        let (mut index, mut at) = (small.bytes[small.index..small.bytes.len() - TAIL].to_vec(), 0u64);
-        for (k, entry) in index.chunks_exact_mut(INDEX_BYTES).enumerate() {
-            let first = k * TOGETHER;
-            entry[..PLACE_BYTES].copy_from_slice(&at.to_le_bytes()[..PLACE_BYTES]);
+        let rows = small.decisions.div_ceil(TOGETHER);
+        let (mut there, mut index, mut at) = (vec![0u8; rows.div_ceil(64) * 8], Vec::new(), 0u64);
+        for row in 0..rows {
+            let first = row * TOGETHER;
+            let Some(mut entry) = small.entry(first).copied() else { continue };
+            let from = at;
             for d in first..(first + TOGETHER).min(small.decisions) {
                 let Some((place, long)) = small.place(d) else { continue };
                 if small.shape(d).1 < until {
@@ -522,7 +524,13 @@ pub fn cut(path: &Path, out: &Path, until: usize) -> io::Result<[u64; 2]> {
                     entry[PLACE_BYTES + LENGTH_BYTES * (d - first)..][..LENGTH_BYTES].fill(0);
                 }
             }
+            if at > from {
+                entry[..PLACE_BYTES].copy_from_slice(&from.to_le_bytes()[..PLACE_BYTES]);
+                there[row / 8] |= 1 << (row % 8);
+                index.extend_from_slice(&entry);
+            }
         }
+        out.put(&there)?;
         out.put(&index)?;
         let mut numbers = small.bytes[small.bytes.len() - TAIL..small.bytes.len() - 8].to_vec();
         numbers[32..40].copy_from_slice(&at.to_le_bytes());
@@ -609,7 +617,7 @@ impl Small {
         for d in 0..self.decisions {
             if d % TOGETHER == 0 {
                 let mut first = [0u8; 8];
-                first[..PLACE_BYTES].copy_from_slice(&self.entry(d)[..PLACE_BYTES]);
+                first[..PLACE_BYTES].copy_from_slice(&self.entry(d).expect("a whole file")[..PLACE_BYTES]);
                 if u64::from_le_bytes(first) != at as u64 {
                     problems.push(format!("the index at decision {d} doesn't follow the records"));
                 }
@@ -634,7 +642,7 @@ impl Small {
         if counts != self.counts {
             problems.push(format!("it counts {counts:?} and says {:?}", self.counts));
         }
-        let (last, used) = (self.entry(self.decisions - 1), (self.decisions - 1) % TOGETHER + 1);
+        let (last, used) = (self.entry(self.decisions - 1).expect("a whole file"), (self.decisions - 1) % TOGETHER + 1);
         let spare = [&last[PLACE_BYTES + LENGTH_BYTES * used..SHAPES], &last[SHAPES + used..]];
         if spare.iter().any(|bytes| bytes.iter().any(|&b| b != 0)) {
             problems.push("the index has more decisions than the game".into());

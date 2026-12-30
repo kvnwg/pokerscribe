@@ -172,6 +172,24 @@ So it helps there as much as anywhere, and what it takes from the weak ones it t
 
 **The real file wins less with the word than the lab did.** In the lab ([`../alone/SITS_ALONE.md`](../alone/SITS_ALONE.md), part 1) B told was +9.9 ± 2.0 ahead of today's bot at two weak of five: +31.0 at `gut`, +4.6 in the mean of the four others. Here it is +4.4 ± 2.1: +17.9 at `gut`, +1.1 in the mean of the four others. The strangers and the cards differ, so the two aren't a clean pair. But whoever weighs what the word costs at strong tables against what it brings at mixed ones should take the real file's figures.
 
+## Step 2, the weak tables (read once, 10:04 UTC)
+
+Five weak ones of a kind, 24 sessions each, only the first 100 hands. bb/100 over the plain file, priced (`results/weak.txt`):
+
+| | All five kinds | Hands open | folk | formula | amateur | learned | gut |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Today's bot, untold | +20.3 ± 4.1 | 44% | +37.3 | +17.1 | +15.2 | +2.1 | +30.0 |
+| B with its rise, untold | +36.1 ± 6.9 | 49% | +44.4 | +60.6 | +6.1 | +5.1 | +64.2 |
+| B with the third answer, untold | +31.5 ± 6.2 | 49% | +30.2 | +52.9 | +18.0 | +5.1 | +51.3 |
+| B with its rise, told | +33.9 ± 6.9 | 52% | +34.6 | +59.4 | +9.4 | +7.9 | +58.2 |
+| **B with the third answer, told** | **+31.7 ± 6.9** | 52% | +30.8 | +54.9 | +7.3 | +8.0 | +57.3 |
+
+- **No reason to stop here:** told, the third answer is 2.2 ± 3.5 below the rise, not more than two errors.
+- With 24 sessions a kind these errors are large. They say that the braver council wins at such tables, with either form (+11 to +16 ± 6.5 more than today's bot), and not which form is better.
+- The word "alone" brings nothing here (-2.2 ± 3.0 with the rise, +0.2 ± 3.4 with the third answer): where everybody is weak the gate opens without it.
+
+**So the answer of step 2: the third answer alone in place of the rise doesn't hold when told,** at the strong tables (-0.53 ± 0.26, lower end -1.04) and at two weak of five (+3.1 ± 1.9 over today's bot, two errors asked). Told **with** the rise it is on its way elsewhere: `trim-third-rise-0.02-told` was -0.17 ± 0.10 at the real strong tables (`../alone/SITS_ALONE.md`, part 6). That is the form for which [`../carried_files/README.md`](../carried_files/README.md) looks for files.
+
 ## Step 3: a cheat (written 30 December, 06:02 UTC, before any counted hand of it)
 
 He looks weak on purpose, until ours trust that he is, and then he strikes. **What the third answer can change is only when ours are open to him.** How they play once they are open is the same with it and without it, so what an open hand brings him is known (`../alone/safer/README.md`).

@@ -51,7 +51,7 @@ if [ "${1:-}" != run ]; then
   git cat-file -e "$COMMIT^{commit}" 2>/dev/null || git fetch -q origin "$COMMIT" || fail "commit $COMMIT can't be fetched"
   join; git diff --quiet "$COMMIT" HEAD -- engine $J/free.sh $J/kit.py $J/track.sh $J/schools.sh $J/trees.txt || fail "the programs here aren't those of $COMMIT"
   [ "$WHICH" != counted ] || [ -s $J/picked.txt ] || fail "nothing is picked in this commit"
-  [ ! -d $ROWS ] || cp -rn $ROWS/. "$OUT/"       # a lost container: what the branch has is there again
+  [ ! -d $ROWS ] || cp -rn $ROWS/. "$OUT/" 2>/dev/null       # a lost container: what the branch has is there again
   setsid nohup bash $J/free.sh run >> "$W/said.txt" 2>&1 < /dev/null & echo $! > "$W/pid"
   say "machine $MACHINE, $WHICH: started from $COMMIT"; exit 0
 fi

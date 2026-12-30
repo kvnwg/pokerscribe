@@ -12,6 +12,8 @@
 //! **Only the first pages.** [`make::cut`] leaves out the records of every street from the flop, the turn or the river on.
 //! Such a file says so, and whoever asks it about a street that isn't there gets a panic, never an answer
 //! ([`Small::until`]). Its card groups for those streets can stay at home too (`abstraction::Table::name_only`).
+//! Its index has only the 16 decisions at a time of which any still has a record, and before them a bit for every 16 that
+//! says whether they are there (filled up to whole 8 bytes).
 //!
 //! [`crate::StrategyFile::open`] sees from the first bytes which kind a file is, so every program that plays a file
 //! plays both. "Decision" means a block of [`Layout`]: a decision point, or a storage group of a game that shares.
@@ -330,6 +332,11 @@ pub struct Small {
     old_checksum: u64,
     /// The first street that isn't there, 4 if all are.
     until: usize,
+    /// Where the index's entries begin and end. In a cut file the bits that say which are there lie before them.
+    entries: usize,
+    end: usize,
+    /// In a cut file: by 64 bits, how many entries lie before theirs.
+    before: Option<Vec<u32>>,
     pub counts: Counts,
 }
 
@@ -421,19 +428,38 @@ impl Small {
         let (decisions, len) = (number(2), number(4));
         let records = (16 + text.len()) as u64;
         let index = records.checked_add(len);
-        let tail = decisions.div_ceil(TOGETHER as u64).checked_mul(INDEX_BYTES as u64).and_then(|n| index?.checked_add(n));
-        let (Some(index), true) = (index, tail == Some((end - 8 * NUMBERS) as u64)) else {
-            return Err(bad("the small strategy file's parts don't fit its size"));
-        };
+        let unfit = || bad("the small strategy file's parts don't fit its size");
+        let (until, over) = (cut_of(u32::from_le_bytes(start[8..12].try_into().expect("4 bytes"))).expect("the header was read"), end - 8 * NUMBERS);
+        let index = index.filter(|&x| x <= over as u64).ok_or_else(unfit)? as usize;
+        let mut entries = (index, decisions.div_ceil(TOGETHER as u64));
+        let mut before = None;
+        if until < 4 {
+            let words = entries.1.div_ceil(64);
+            entries.0 = words.checked_mul(8).filter(|&n| n <= (over - index) as u64).ok_or_else(unfit)? as usize + index;
+            let mut so_far = 0;
+            let count = |k: usize| {
+                let here = so_far;
+                so_far += u64_at(&bytes, index + 8 * k).count_ones();
+                here
+            };
+            before = Some((0..words as usize).map(count).collect::<Vec<u32>>());
+            entries.1 = so_far as u64;
+        }
+        if entries.1.checked_mul(INDEX_BYTES as u64) != Some((over - entries.0) as u64) {
+            return Err(unfit());
+        }
         let small = Small {
             records: records as usize,
-            index: index as usize,
+            index,
+            entries: entries.0,
+            end: over,
+            before,
             decisions: decisions as usize,
             slots: number(3),
             groups: [5, 6, 7, 8].map(number),
             old_format: number(0) as u32,
             old_checksum: number(1),
-            until: cut_of(u32::from_le_bytes(start[8..12].try_into().expect("4 bytes"))).expect("the header was read"),
+            until,
             counts: Counts { reached: number(9), one_move: number(10), stored: number(11) },
             bytes,
         };
@@ -464,7 +490,7 @@ impl Small {
 
     /// The file's size, and of its two parts: records and index.
     pub fn sizes(&self) -> (usize, [usize; 2]) {
-        (self.bytes.len(), [self.index - self.records, self.decisions.div_ceil(TOGETHER) * INDEX_BYTES])
+        (self.bytes.len(), [self.index - self.records, self.end - self.index])
     }
 
     /// Checks that the decisions are `layout`'s, one by one.
@@ -472,29 +498,37 @@ impl Small {
         let same = self.decisions == layout.len()
             && self.groups == layout.buckets()
             && self.slots == layout.slots()
-            && (0..self.decisions).all(|d| self.shape(d) == (layout.block_actions(d as u32), layout.block_street(d as u32)));
+            && (0..self.decisions).all(|d| self.entry(d).is_none() || self.shape(d) == (layout.block_actions(d as u32), layout.block_street(d as u32)));
         same.then_some(()).ok_or_else(|| "the small strategy file's decisions are another game's".into())
     }
 
     /// A decision's number of moves, and its street.
     #[inline]
     fn shape(&self, decision: usize) -> (usize, usize) {
-        let shape = self.entry(decision)[SHAPES + decision % TOGETHER];
+        let shape = self.entry(decision).expect("a decision that is here")[SHAPES + decision % TOGETHER];
         ((shape & ((1 << MOVES_BITS) - 1)) as usize, (shape >> MOVES_BITS) as usize)
     }
 
-    /// The entry of the index that a decision shares.
+    /// The entry of the index that a decision shares. A cut file has none where no decision that shares it has a record.
     #[inline]
-    fn entry(&self, decision: usize) -> &[u8; INDEX_BYTES] {
+    fn entry(&self, decision: usize) -> Option<&[u8; INDEX_BYTES]> {
         assert!(decision < self.decisions, "decision {decision} of {}", self.decisions);
-        let at = self.index + decision / TOGETHER * INDEX_BYTES;
-        self.bytes[at..at + INDEX_BYTES].try_into().expect("its length")
+        let mut row = decision / TOGETHER;
+        if let Some(before) = &self.before {
+            let (word, bit) = (u64_at(&self.bytes, self.index + row / 64 * 8), 1u64 << (row % 64));
+            if word & bit == 0 {
+                return None;
+            }
+            row = before[row / 64] as usize + (word & (bit - 1)).count_ones() as usize;
+        }
+        let at = self.entries + row * INDEX_BYTES;
+        Some(self.bytes[at..at + INDEX_BYTES].try_into().expect("its length"))
     }
 
     /// Where in the records a decision's begins and how long it is, if training reached it.
     #[inline]
     fn place(&self, decision: usize) -> Option<(usize, usize)> {
-        let entry = self.entry(decision);
+        let entry = self.entry(decision)?;
         let length = |i: usize| u16::from_le_bytes([entry[PLACE_BYTES + 2 * i], entry[PLACE_BYTES + 2 * i + 1]]) as usize;
         let (i, first) = (decision % TOGETHER, [entry[0], entry[1], entry[2], entry[3], entry[4], 0, 0, 0]);
         let len = length(i);

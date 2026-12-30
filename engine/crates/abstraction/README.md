@@ -306,6 +306,10 @@ bytes.
 
 ## Table files (`src/table.rs`)
 
+**A table whose groups stay at home.** `abstraction-build name river.abs river.name` writes the table's header and checksum, some hundred bytes in
+place of 124 MB. A folder with `river.name` and no `river.abs` opens as before and says which table it was, for strategy files that hold only
+their first pages (`blueprint small cut`). Whoever asks it for a river hand's group gets a panic.
+
 One file per street: `flop.abs`, `turn.abs`, `river.abs`. All numbers are little-endian.
 
 | Bytes | What |
