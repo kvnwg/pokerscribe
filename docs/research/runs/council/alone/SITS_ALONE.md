@@ -1,6 +1,6 @@
 # Told that it sits alone: what the council wins when it knows that nobody else at the table is one of ours
 
-**Status, 30 December 2026, 04:05 UTC: with two weak of five the word is worth about 10 bb/100, and both forms hold there.** Told that it sits alone, A wins +10.0 ± 1.8 more than untold and +10.5 ± 2.1 more than today's bot; B +9.7 ± 1.8 and +9.9 ± 2.0. Today's bot, told, wins only +2.6 ± 0.7 more. Not at every kind: at `amateur` nothing is won. The strong tables, where the word takes a shield away, are playing, and nothing goes on without them. The cheat's side is reckoned on paper (part 4 below). Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
+**Status, 30 December 2026, 04:55 UTC: at the strong tables the word takes a shield away, and neither form holds there yet.** Told that it sits alone, A loses 1.6 ± 0.7 bb/100 more among five strong strangers than untold: clearly more, by the rule fixed before. B loses 0.8 ± 0.6 more, which isn't shown, but 240 sessions don't show either that it stays above the exam's line of -0.75. So the real file waits. Next, on fresh cards: the same with steeper rises (2b), playing. With two weak of five the word is worth about 10 bb/100 to both forms (part 1). The cheat's side is reckoned on paper (part 4). Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
 
 **Like you're five.** Our helper saves its tricks up when it fears that some of the others at the table are its own brothers, because then a thief could rob all of them at once. At a real table there are no brothers, and we know that, because we sat the robot down. So we tell it: you are alone. Then it needn't save. We look at how much more it wins, and at what a thief gets if we told it wrong.
 
@@ -61,6 +61,28 @@ In chips, less today's bot: A told +8.8 ± 2.9, B told +11.9 ± 2.9, today's tol
 - **It is won all evening,** and most after hand 100: A told less A +3.4 ± 2.8, +7.1 ± 3.0 and +12.0 ± 2.5 in hands 1 to 30, 31 to 100 and 101 to 300. The council is open in 15.7% of the hands and not in 3.1%.
 - **`amateur` is the weak spot.** Both forms are behind there, B by two errors less today's told. One of ten figures that far off can be luck, but the real file has to look at this kind by itself.
 - **A and B are level** (+0.6 ± 1.7), so here B's smaller gift to a cheat costs nothing that shows.
+
+## Part 2: five strong strangers (read once, 04:51 UTC, all 240 sessions)
+
+bb/100, priced, 72,000 hands an arm; the third stranger, whose notes look like the real ones':
+
+| | Over the plain file | Less itself untold | Less today's bot | Hands in which it is open |
+| --- | ---: | ---: | ---: | ---: |
+| Today's | +0.08 ± 0.39 | | | 3.1% |
+| A | -0.09 ± 0.29 | | -0.17 ± 0.45 | 0.5% |
+| B | +0.27 ± 0.21 | | +0.20 ± 0.41 | 0.5% |
+| Today's, told | +0.47 ± 0.47 | +0.39 ± 0.41 | +0.39 ± 0.41 | 6.2% |
+| **A, told** | **-1.71 ± 0.69** | **-1.62 ± 0.68** | -1.79 ± 0.76 | 4.2% |
+| **B, told** | **-0.51 ± 0.60** | **-0.79 ± 0.59** | -0.59 ± 0.66 | 4.1% |
+
+**By rule 2 neither holds.** A loses clearly more than untold, and its lower bound over the plain file is -3.06. B isn't clearly below itself untold, but its lower bound is -1.69 where -0.75 is asked. In chips A told is 2.3 ± 1.2 behind the plain file and B told 0.5 ± 1.0.
+
+- **The manager's fear was right:** the price was the shield. Untold, both forms are open in one hand of 200 there, and told in one of 24.
+- **A loses late:** -2.3 ± 0.9 in hands 101 to 300, where the notes have had time to be sure of somebody who is only strong. A steeper rise closes just those hands, but at the mixed tables most is won there as well (+12.0 ± 2.5 for A), so it will cost something.
+- **B loses less than A** (A told less B told -1.2 ± 0.5). What B leaves out are the extra bluffs, and it is stricter with sizes.
+- **How much of this matters at a table of one's own choosing,** which decides nothing here: with +10 at tables with two weak ones and -1.6 at strong ones, the word pays for A where more than one table in seven has two weak ones; for B, with -0.8, more than one in thirteen.
+
+**What follows, by the plan:** 2b is played now, before the three weak ones: A and B, untold and told, and told with `rise=0.03` and `0.04`, on the fresh cards 1,320,578, 240 sessions, read once by the same two lines. If a steeper form holds there, it plays the mixed tables of part 1 before anything goes to the real file, because a steeper rise wins less there.
 
 ## Part 4: a cheat, on paper (03:45 UTC)
 
