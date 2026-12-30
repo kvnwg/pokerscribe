@@ -1,6 +1,6 @@
 # The wild disguise on the real file: what a cheat takes from today's council, from A and from B ($0, 16 free machines, about an hour)
 
-**Status, 30 December 2026: the kit is ready, no hand of it on the real file has been played.** Until it is read, nobody says "nobody takes more from B than from today's bot".
+**Status, 30 December 2026, 08:40 UTC: 11 free machines play it since 08:16 to 08:50 UTC, whole about 10:15. Nobody has read a row.** Until it is read, nobody says "nobody takes more from B than from today's bot".
 
 ## Why
 
@@ -19,6 +19,9 @@ bash docs/research/runs/council/alone/storms/storms_real.sh look        # what i
 ```
 
 It ends with the headline "STORMS ON THE REAL FILE, MACHINE M OF 16: ALL ITS ROWS ARE THERE", and pushes the rows unread every 15 minutes to `docs/research/runs/council/alone/storms/rows/`.
+
+**If blocks are missing** (a machine without the cards of `second` marked its blocks beside strangers as done without playing them): `python3 read.py check TO` names them by their rows. They are played with
+the same start line and `ONLY="strangers:trim:0 strangers:trim:4"` before it, from a commit after `ddc5affa`: since then the script also looks in `~/real-cheat/cards` and no longer marks such a block.
 
 ## What is played
 
@@ -63,6 +66,8 @@ their rows. Fed with the old rows in place of the new ones, the reader gives the
    - it **falls** if B's figure is above today's and the strike at B less the one at today's, after storms, on the same deals, is 2.5 errors above nought with the attacker that he takes;
    - in between it says **"about as much, the rows can't tell"**, with both figures.
    For A only the figure is told, beside its 17.3 of before.
+   The manager's own rule for B ([`../../../exam/braver/PICK.md`](../../../exam/braver/PICK.md), line 3) reads the same figures: at most 5 bb/100 more an evening than from today's, by the middle and by the upper
+   one. `read.py evening` prints both differences (added at 08:38 UTC, before any row was opened).
 5. **These figures are on paper and lean to the cheat's side:** he knows everything but our cards, and ours never learn from the strikes. In the lab's live evenings the same disguise lost 0.29 ± 0.19 blinds a
    hand to one of B alone. That stands beside the table, whatever comes out.
 6. Beside strangers: the same strikes, less two plain files there. They get a figure a hand and no evening.

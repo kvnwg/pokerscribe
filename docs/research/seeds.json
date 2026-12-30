@@ -1522,7 +1522,7 @@
       "name": "mixed-pots",
       "milestone": "later",
       "seeds": [1320561, 1320640],
-      "use": "Win the council's part back at tables where only some players are weak (docs/research/runs/council/mixed/README.md), $0: 1,320,561 and 562 the lab trainings, 565 to 569 the cards of step 1 by kind (folk, formula, amateur, learned, gut) and of the roof (mixed/ROOF.md) and of a council told that it sits alone (council/alone/SITS_ALONE.md, 578 its fresh strong tables; 579 to 585 the same on the real file, told_real.sh there: the five kinds in the order of 565 to 569, then five of small and five of second), 563 and 564 the second stranger's training and card groups, 571 to 590 the strong tables (docs/research/runs/council/alone/STRONG_TABLES.md; the lock they were meant for wasn't built), 591 to 620 the test, 621 to 630 repeats, 631 to 640 practice that never counts. Its people are the folk's open ones of 1,317,849 and 1,317,859 from session 100,000 on, and the tuning players of 1,316,671 from session 120,000 on.",
+      "use": "Win the council's part back at tables where only some players are weak (docs/research/runs/council/mixed/README.md), $0: 1,320,561 and 562 the lab trainings, 565 to 569 the cards of step 1 by kind (folk, formula, amateur, learned, gut) and of the roof (mixed/ROOF.md) and of a council told that it sits alone (council/alone/SITS_ALONE.md, 578 its fresh strong tables; 579 to 585 the same on the real file, told_real.sh there: the five kinds in the order of 565 to 569, then five of small, five of second and, where he is seated, five of the outside bot (586)), 563 and 564 the second stranger's training and card groups, 571 to 590 the strong tables (docs/research/runs/council/alone/STRONG_TABLES.md; the lock they were meant for wasn't built), 591 to 620 the test, 621 to 630 repeats, 631 to 640 practice that never counts. Its people are the folk's open ones of 1,317,849 and 1,317,859 from session 100,000 on, and the tuning players of 1,316,671 from session 120,000 on.",
       "registered_in": "docs/research/runs/council/mixed/README.md",
       "date": "2026-12-29"
     },
@@ -1557,6 +1557,14 @@
       "use": "THE EXAM OF OUR BEST BOT WITH A BRAVER COUNCIL, judging (docs/research/runs/exam/braver/PLAN.md, one rented job, prepared and not launched): 1,320,481 to 1,320,520 the deals, one seed for each part in the order of its kit, what is left of them held; 1,320,521 to 1,320,540 practice and the proof of the ruler, never counted. Its weak players are 1,316,738 (test 1) and 1,316,739 (test 2) of the range exam-judging, the next free ones, on whom no exam has judged. Nobody opens them before. The row beside the exam meets the folk's open people of 1,317,857 again.",
       "registered_in": "docs/research/runs/exam/braver/PLAN.md",
       "date": "2026-12-29"
+    },
+    {
+      "name": "among-strangers",
+      "milestone": "later",
+      "seeds": [1320801, 1320840],
+      "use": "What a cheat who knows everything takes from one of our councils among four strong strangers (docs/research/runs/council/alone/among_strangers/README.md), $0, lab files: 1,320,801 the look at the strangers, 802 acting weak, 803 the strikes' deals, 804 the evenings (payers and live); 831 to 840 practice, never counted; the rest held. The files are trained with the seeds of mixed-pots, by its recipe.",
+      "registered_in": "docs/research/runs/council/alone/among_strangers/README.md",
+      "date": "2026-12-30"
     },
     {
       "name": "stack-sizes",

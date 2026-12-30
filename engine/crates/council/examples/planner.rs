@@ -16,6 +16,9 @@
 //! exactly (`players/steady.rs`): how our bot really sits. Only for LBR6 settings, `books:` and `plans:`. `--councils N`: N of ours, up to four, and fewer weak players
 //! (`docs/research/runs/council/alone/BREAK_IT.md`).
 //!
+//! `--beside strangers --strangers 'FILE;FILE;FILE;FILE'`: strong strangers in those chairs, plain files with their own cards, known to the attacker as well. The rows then end with
+//! `many`: how many councils ours counts at the start of the hand, itself among them, open or not (`docs/research/runs/council/alone/among_strangers/README.md`).
+//!
 //! Without `--council` five copies of our file sit at the table, and one of them keeps a council's notes and never acts on them. With it and
 //! `--notes`, five councils with those notes, which stay as they are. With `--council` alone, five live ones. With `--five` (and `--books 0`) five copies of another file, which the
 //! attackers know: what is booked is still counted against `--file`, as a council with a second file counts it.
@@ -142,7 +145,7 @@ type Told = HashMap<u32, HashMap<u32, Notes>>;
 
 /// By session and hand: how many councils were open in either way when it started, for how many the council itself was, for how many the second file, for how many in a
 /// braver way, what the accounts held, and how many possible councils the open ones count.
-type Stood = HashMap<(u64, u64), ([usize; 4], f64, Option<f64>)>;
+type Stood = HashMap<(u64, u64), ([usize; 4], f64, Option<f64>, usize)>;
 
 /// The weak players of a session, as the attacker reads them.
 type Beside = Arc<dyn Fn(u64) -> Vec<Shared> + Send + Sync>;
@@ -224,6 +227,11 @@ impl Live {
         }
         let councils = &told[&self.session];
         let asked: std::cell::RefCell<Vec<f64>> = Default::default();
+        // How many councils the first of ours counts, itself among them, by the price that it asks of the attacker, open or not.
+        let many = councils.get(&1).map_or(5, |notes| {
+            let known: Known = std::array::from_fn(|id| notes.get(&(id as u32)));
+            self.council.counts(6, 1, 0, &known)
+        });
         let is_open = |me: u32| {
             let Some(notes) = councils.get(&me) else { return [false; 3] };
             // a seat doesn't count for a price, so everybody sits on the chair with their number
@@ -246,7 +254,7 @@ impl Live {
         let asked = asked.into_inner();
         let counted = (!asked.is_empty() && self.usual.is_none()).then(|| asked.iter().map(of_price).sum::<f64>() / asked.len() as f64);
         let ways = [0, 1, 2].map(|way| open.iter().filter(|x| x[way]).count());
-        self.stood.lock().expect("no thread has died").insert((self.session, self.number), ([count, ways[0], ways[1], ways[2]], account, counted));
+        self.stood.lock().expect("no thread has died").insert((self.session, self.number), ([count, ways[0], ways[1], ways[2]], account, counted, many));
         // It acts weak while most councils aren't sure of it. One that is sure and shut has too little on the account, and then acting weak only costs.
         let sure = |notes: &Notes| {
             let kinds = self.council.library().len();
@@ -565,7 +573,13 @@ fn main() {
     // The strategies of the five others, and their seats.
     let few = number("councils", "1") as usize;
     assert!((1..5).contains(&few) && (few == 1 || args.contains_key("beside")), "--councils: up to four, and with --beside");
+    let strangers: Vec<Shared> = get("strangers", "").split(';').filter(|x| !x.is_empty()).map(|x| Arc::new(Readable::new(another(x), None)) as Shared).collect();
+    assert!(strangers.is_empty() || strangers.len() == 5 - few && get("beside", "") == "strangers", "--strangers: a file for each chair, with --beside strangers");
     let beside: Option<Beside> = args.get("beside").map(|kind| {
+        if !strangers.is_empty() {
+            let strangers = strangers.clone();
+            return Arc::new(move |_| strangers.clone()) as Beside;
+        }
         let (kind, tables) = (exam::Kind::named(kind).unwrap_or_else(|| panic!("--beside: {kind}")), number("tables", "0"));
         assert!((1_316_601..=1_316_700).contains(&tables), "--tables: a tuning seed");
         assert!(!args.contains_key("notes") && !args.contains_key("five"), "--beside: live, or our file");
@@ -746,10 +760,11 @@ fn main() {
         let line = |x: &Row| {
             let before = sure.get(&(x.session, x.hand as u32)).map_or(String::new(), |x| format!("{x:.2}"));
             let (tenth, shown) = (tenth(x.class), x.shown as u8);
-            let stood = stood.get(&(x.session, x.hand)).map_or((",,,,".into(), String::new()), |([either, whole, second, bold], account, counted)| {
+            let many = stood.get(&(x.session, x.hand)).map_or(String::new(), |x| x.3.to_string());
+            let stood = stood.get(&(x.session, x.hand)).map_or((",,,,".into(), String::new()), |([either, whole, second, bold], account, counted, _)| {
                 (format!("{either},{account:.2},{whole},{second},{bold}"), counted.map_or(String::new(), |x| format!("{x:.2}")))
             });
-            let more = if beside.is_some() { format!(",{:.2},{}", x.ours, stood.1) } else { String::new() };
+            let more = if beside.is_some() { format!(",{:.2},{}{}", x.ours, stood.1, if strangers.is_empty() { String::new() } else { format!(",{many}") }) } else { String::new() };
             let stood: String = stood.0;
             let of = |hand: u64| picked.get(&(x.session, hand));
             let more = match of(x.hand) {
@@ -765,7 +780,7 @@ fn main() {
         let name = who.strip_prefix("plays:").map(|x| std::path::Path::new(x.split('?').next().expect("a file")).file_stem().expect("a file").to_string_lossy());
         let name = name.map_or_else(|| who.replace([':', '/'], "_"), |x| format!("plays_{x}"));
         let path = format!("{}/{name}.csv", get("to", "."));
-        std::fs::write(&path, format!("session,hand,seat,class,tenth,won,shown,booked,sure,open,account,whole,second,bold,next{}\n{text}", format!("{}{}", if beside.is_some() { ",ours,counted" } else { "" }, if picked.is_empty() { "" } else { ",want,high,paid,charged,cost" }))).expect("the hands are written");
+        std::fs::write(&path, format!("session,hand,seat,class,tenth,won,shown,booked,sure,open,account,whole,second,bold,next{}\n{text}", format!("{}{}", match (beside.is_some(), strangers.is_empty()) { (true, false) => ",ours,counted,many", (true, true) => ",ours,counted", _ => "" }, if picked.is_empty() { "" } else { ",want,high,paid,charged,cost" }))).expect("the hands are written");
         let n = rows.len() as f64;
         let mean = |f: &dyn Fn(&Row) -> f64| rows.iter().map(f).sum::<f64>() / n;
         println!("{who}: won {:+.3} a hand, booked {:+.3}, {:.0} s", mean(&|x| x.won), mean(&|x| x.booked), from.elapsed().as_secs_f64());

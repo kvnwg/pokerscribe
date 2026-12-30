@@ -235,6 +235,7 @@ def evening(at):
     one, its = G.lone(at)
     five, weak = G.Evening(at, ["five"]), G.Evening(at, KINDS)
     print("bb/100 of 300 hands, on paper: the mask on until ours open (each council's own hand), its price off; in brackets a strike one error better and the mask one error cheaper")
+    told = {}
     for way in WAYS:
         words = G.FORMS[{"fitted": "lent"}.get(way, way)]
         for seat, many, table in (("five", 5, five), ("two", 2, five), ("alone", 1, weak)):
@@ -264,13 +265,42 @@ def evening(at):
                 was += [table.best(*words, many, s, b, step=0.1) for s, b in usual]
             if plans:
                 x = max(plans)
+                told[way, seat] = x[0], max(p[1] for p in plans)
                 print(f"  {NAME[way]:8} {seat:6} {x[0]:+6.1f} ({max(p[1] for p in plans):+.1f}) with {x[2]}, {x[3]:+.3f} a hand; if the mask were free {max(p[4] for p in plans):+.1f}; with the disguises of before {max(was, default=float('nan')):+.1f}", flush=True)
+    print("the rule of ../../../exam/braver/PICK.md: at most 5 bb/100 more an evening than from today's, the bluffing paid for, by the middle and by the upper figure")
+    for way, seat in told:
+        if way != "today" and ("today", seat) in told:
+            m, u = (told[way, seat][k] - told["today", seat][k] for k in (0, 1))
+            print(f"  {NAME[way]} less today's, {seat:6} {m:+5.1f} by the middle, {u:+5.1f} by the upper one: {'holds' if max(m, u) <= 5 else 'FAILS'}")
+
+
+def missing(at):
+    """The blocks whose rows aren't all there, whatever the machines' marks say: a machine without `second` marked its blocks beside strangers as done."""
+    lost, open_ = [], {}
+    for n in ("today", "fitted"):
+        f = f"{at}/storms/notes/storms100-{n}-late.slots"
+        open_[n] = sum(1 for _ in open(f, encoding="utf-8")) if os.path.exists(f) else 16
+    for name, _, notes in blocks():
+        what, *x = name.split(":")
+        if what == "check":
+            need = ["check/plain_trap-all_0.csv", "check/plain_trap6_0.csv", "check/today-formula.csv"]
+        elif what == "alone":
+            need = [f"lone/{x[0]}-{x[1]}-{x[2]}.csv"]
+        else:
+            seat = {"five": "", "two": "two", "strangers": "strangers"}[what]
+            most = 16 if x[0] == "plain" else open_["today" if x[0] == "today" else "fitted"]
+            need = [f"strikes/storms100-late.{x[0]}{seat}_{who}_{k}{'' if x[0] == 'plain' else '_*'}.csv" for who in WHO for k in range(int(x[1]), min(int(x[1]) + 4, most))]
+        if not all(glob.glob(f"{at}/storms/{f}") for f in need):
+            lost.append(name)
+    return lost
 
 
 def check(at):
     for new, old in ((f"{at}/storms/check/plain_trap-all_0.csv", f"{at}/safety/strikes/{G.SEED}/plain_trap-all_0.csv"), (f"{at}/storms/check/plain_trap6_0.csv", f"{at}/safety/strikes/{G.SEED}/plain_trap6_0.csv")):
         print(os.path.basename(new), "the same" if os.path.exists(new) and G.deals(new) == G.deals(old) else "NOT THERE OR NOT THE SAME")
     a, b = lone(at, "storms/check", "today-formula")[0], lone(at, "safety/lone", "today-formula")[0]
+    lost = missing(at)
+    print("every block's rows are there" if not lost else f"MISSING, {len(lost)} blocks: {' '.join(lost)}")
     print("one of ours alone:", "the same" if a and all(b[k] == v for k, v in a.items()) else "NOT THERE OR NOT THE SAME")
     for f in sorted(glob.glob(f"{at}/storms/*.steps")):
         print(os.path.basename(f)[:-6], re.sub(r"^\S+ ", "", open(f, encoding="utf-8").read().strip().splitlines()[-1]))
