@@ -6,7 +6,7 @@ The form that goes on to the exam is `trim-third-rise-0.02-told`: the careful fo
 The word gives up a shield. Untold, the council suspects copies of itself among strong players and saves its money there. Told, it doesn't, so somebody who fakes weakness gets nearly every hand.
 The question of [`PICK.md`](../../../exam/braver/PICK.md), then, once more: does an evening of 300 hands bring a cheat **at most 5 bb/100 more than from today's best council**, untold, as it is?
 
-**One change, 30 December, 11:13 UTC, before any row was pushed or read:** at 10:54 UTC the owner made the careful form B (`trim-rise-0.02`) our best bot (`../../../exam/braver/FROZEN_BRAVER.md`, pull request 467). So "today's best council" in the rule is now **B untold**, no longer the council before it. The limit stays 5. That is the stricter comparison: untold, B gives a cheat next to nothing among strangers.
+**One change, 30 December, 11:11 UTC, before any row was pushed or read:** at 10:54 UTC the owner made the careful form B (`trim-rise-0.02`) our best bot (`../../../exam/braver/FROZEN_BRAVER.md`, pull request 467). So "today's best council" in the rule is now **B untold**, no longer the council before it. The limit stays 5. That is the stricter comparison: untold, B gives a cheat next to nothing among strangers.
 The figures against the council before it stand beside, deciding nothing. The kit and its hands don't change: B untold plays the strikes of the arm `trim`, with a smaller share of the hands. The tables on paper below keep the old comparison, with the new one under each.
 
 ## On paper: beside weak players
