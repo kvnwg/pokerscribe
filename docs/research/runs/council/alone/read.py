@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The new trust rule at weak and strong tables: python3 read.py weak | strong | surer      (from this folder; README.md)
 
-Every figure is bb/100 with one standard error over sessions, each changed move priced by 60 play-outs against the players at the table. The forms' names are the page's.
+The forms and their names are those of forms.txt; the free machines' rows lie in rows/lines/ and rows/strong*/. Every figure is bb/100 with one standard error over sessions, each changed move priced by 60 play-outs against the players at the table.
 `weak` pairs with the rows of the first rented job (../bold/rented/rows.tar.xz), which were played on the same cards."""
 import csv
 import glob
@@ -16,9 +16,8 @@ B = 'salt=1&home=seat&'
 WAY, FIT, NEW = '&agree=off&bluffs=agree', '&pull=1:1:0.03', '&copies=2&counts=now'
 OLD = {'today': B + 'pays=0.06&credit=7.5', 'V2': B + 'pays=0.19&credit=5' + WAY, 'bold-agreed': B + 'pays=0.06&credit=7.5&bold=0.19:1:agreed',
        'bold-fitted': B + 'pays=0.06&credit=7.5&bold=0.19:1:agreed' + FIT}
-FORMS = {'alone-fitted': B + 'pays=0.19&credit=60' + NEW + WAY + FIT, 'alone-fitted, 99.9%': B + 'pays=0.19&credit=60' + NEW + WAY + FIT + '&sure=0.999',
-         'alone-fitted, 99%': B + 'pays=0.19&credit=60' + NEW + WAY + FIT + '&sure=0.99', 'alone-fitted, 99.99%': B + 'pays=0.19&credit=60' + NEW + WAY + FIT + '&sure=0.9999',
-         'alone-fitted-30': B + 'pays=0.19&credit=30' + NEW + WAY + FIT, 'alone-agreed': B + 'pays=0.19&credit=60' + NEW + WAY, 'alone-today': B + 'pays=0.06&credit=60' + NEW}
+FORMS = {name: words for name, words in (x.rstrip('\n').split('\t') for x in open(os.path.join(HERE, 'forms.txt'), encoding='utf-8') if x.strip()) if name != 'today'}
+FORMS['alone-fitted-0.9999'] = FORMS['alone-fitted'] + '&sure=0.9999'
 WEAK, STRONG = ['formula', 'amateur', 'learned', 'gut', 'folk'], ['small', 'second']
 
 
@@ -72,7 +71,7 @@ def less(a, b=None, what=1):
 
 def main(which):
     kinds = STRONG if which != 'weak' else WEAK
-    data = rows('strong', 'surer') if which != 'weak' else rows('weak', 'surer', 'lines/*')
+    data = rows('strong*', 'surer') if which != 'weak' else rows('weak', 'surer', 'lines/*')
     data = {k: v for k, v in data.items() if k[0] in kinds}
     if which == 'weak':
         for key, at in rented().items():
@@ -87,8 +86,10 @@ def main(which):
     table(kinds, data, [(n, less(a, OLD['today'])) for n, a in every.items() if n != 'today'])
     print('less alone-fitted, on the same cards, priced')
     table(kinds, data, [(n, less(a, FORMS['alone-fitted'])) for n, a in FORMS.items() if n != 'alone-fitted'])
-    print("alone-fitted less today's in chips, as the hands fell")
-    table(kinds, data, [('alone-fitted', less(FORMS['alone-fitted'], OLD['today'], 0))])
+    print('less `lent`, on the same cards, priced')
+    table(kinds, data, [(n, less(a, FORMS['lent'])) for n, a in FORMS.items() if n != 'lent'])
+    print("less today's in chips, as the hands fell")
+    table(kinds, data, [(n, less(a, OLD['today'], 0)) for n, a in FORMS.items()])
 
 
 if __name__ == '__main__':

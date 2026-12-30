@@ -1,5 +1,5 @@
 #!/bin/bash
-# strong_real.sh FIRST_ROUND LAST_ROUND: five strong strangers at the table, rounds of 8 sessions; the forms beside today's council and the plain file
+# strong.sh FIRST_ROUND LAST_ROUND: five strong strangers at the table, rounds of 8 sessions; the forms beside today's council and the plain file
 F="$HOME/bots/five/small.bps?tables=$HOME/abstraction/k200&read=never-all-in+near-all-in+tiny-first&map=1"; B='salt=1&home=seat'
 A="$B&pays=0.06&credit=7.5,$B&pays=0.19&credit=60&copies=2&counts=now&agree=off&bluffs=agree&pull=1:1:0.03,$B&pays=0.19&credit=60&copies=2&counts=now&agree=off&bluffs=agree,$B&pays=0.06&credit=60&copies=2&counts=now"
 C=$HOME/abstraction

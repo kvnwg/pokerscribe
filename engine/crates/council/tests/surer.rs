@@ -1,4 +1,4 @@
-//! `sure=X`: how sure the council must be that a player is unlike us (`docs/research/runs/council/alone/README.md`).
+//! `sure=X` and `rise=X`: how sure the council must be that a player is unlike us, at the start and more with every hand (`docs/research/runs/council/alone/README.md`).
 
 use council::agent::{Named, Trial};
 use council::notes::GATE;

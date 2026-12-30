@@ -1,2 +1,4 @@
 safer	&agree=off&calls=off&bluffs=off&pull=1:1:0.03
 safertwo	&agree=off&calls=off&bluffs=off&pull=1:1:0.03
+safest	&agree=off&calls=off&bluffs=off&sizes=agree&pull=1:1:0.03
+safesttwo	&agree=off&calls=off&bluffs=off&sizes=agree&pull=1:1:0.03
