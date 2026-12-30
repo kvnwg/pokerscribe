@@ -1,6 +1,6 @@
 # A map of strong tables: where does our bot still leave money among strong players?
 
-**Status, 20:02 UTC, 30 December 2026: first figures, before the flop, at both strangers' tables. Somebody who knew the strangers would win 9.0 ± 0.4 bb/100 more there than our lab file does. Nearly all of it is their holes: what the other stranger advises loses 6.2 ± 0.7, and what our own file would find with endless time is worth -0.1 ± 0.3.** The ruler (five of ours) and the parts after the flop are being played. $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
+**Status, 21:12 UTC, 30 December 2026: before the flop at both strangers' tables, and pots of two after the flop at stranger A's.** Before the flop our file has no plain mistake that shows without knowing the strangers: the knower wins 9.0 ± 0.4 bb/100 more, the other stranger's idea loses 6.2 ± 0.7, our own file's idea is worth -0.1 ± 0.3. **After the flop in pots of two, at A's table and with the thinking on, the knower would win 70 ± 3 more, half of it on the river; the other stranger's idea wins nothing there (-2.8 ± 2.5), our own file's idea +5.1 ± 2.4, all of it on the river (+6.7 ± 1.8).** B's table, the pots of three or more and the ruler after the flop are being played. $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
 
 ## The question
 
@@ -74,3 +74,23 @@ By seat the knower finds 1.1 to 1.8 everywhere, most in the big blind; there is 
 - **The ruler (20:13 UTC): five of ours leave our file +0.8 ± 0.3 before the flop** (at most +2.8): +0.0 where nobody has raised, +0.1 ± 0.1 facing a raise, +0.4 ± 0.2 and +0.3 ± 0.2 facing a second and a third. So against itself the lab file is nearly smooth there, and the +9.0 at the strangers' tables is what is special about them.
 - **The one thing that both strangers' ideas share is a bigger re-raise** (instead of a smaller one: `own` +2.4, `adviser 1` +1.9; at A's table alone 3.6 and 3.0), and that is a hole in how they read sizes. At A's table 4.7 of the knower's gain come from re-raises of 5.5 to 8 times the raise, and A's tree only has 3 times and all in; at B's it is mostly plain re-raises of 3 times (+2.4), and there nobody else agrees (+0.1 and -0.3). Our own file's idea has only +0.2 of the bigger re-raise.
 - So far: before the flop our file has no plain mistake that shows without knowing the strangers.
+
+## After the flop, pots of two, first figures (21:12 UTC, stranger A's table only, 12,000 hands)
+
+bb/100 more than our bot's own moves, one decision at a time. 46 decisions in 100 hands. B's table comes next, so this is half of the figure.
+
+| With the thinking on | Decisions in 100 hands | `own`: knows A | `adviser 1`: stranger B's idea | `adviser 2`: our own file's idea |
+| --- | ---: | ---: | ---: | ---: |
+| **All** | 46 | **+70.0 ± 3.0** | **-2.8 ± 2.5** | **+5.1 ± 2.4** |
+| Flop | 21 | +14.4 ± 0.9 | +1.5 ± 0.8 | -0.9 ± 0.9 |
+| Turn | 15 | +21.6 ± 1.3 | -2.9 ± 1.1 | -0.7 ± 1.2 |
+| River | 10 | +34.1 ± 2.1 | -1.4 ± 2.0 | **+6.7 ± 1.8** |
+| Nothing before us | 32 | +39.8 ± 1.9 | -4.6 ± 1.5 | +0.1 ± 1.5 |
+| Facing a bet | 13 | +26.1 ± 1.8 | +1.4 ± 1.8 | +4.1 ± 1.6 |
+| Facing a raise | 1.3 | +4.1 ± 0.8 | +0.4 ± 0.7 | +1.0 ± 0.7 |
+| *The file alone, all* | 46 | +75.5 ± 3.2 | +2.3 ± 2.5 | +10.0 ± 2.5 |
+| *The file alone, river* | 10 | +35.8 ± 2.2 | +0.4 ± 2.0 | +8.4 ± 1.8 |
+
+- **The 70 is a figure of lab files.** The knower has A's whole file, 35 minutes old, and sees at every board which hands it plays wrongly. One idea doesn't carry over to the next stranger: B's idea of the best move loses at A's table where nothing stands before us.
+- **The thinking is worth +5.3 ± 1.0 at A's table** (the same draws, its moves against the file's: flop +0.9 ± 0.3, turn +2.6 ± 0.6, river +1.8 ± 0.8; [`think.py`](think.py)). That is near what it won in its exam among strong files.
+- What it leaves of our own file's idea is on the river, mostly facing a bet. **This is so far the only place on the map where something is left that our bot could work out without knowing anybody.** A hint, from one table.
