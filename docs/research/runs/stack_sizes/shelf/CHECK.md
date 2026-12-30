@@ -2,7 +2,7 @@
 
 **Like you're five:** two new books are being printed. Before one goes on the shelf, it has to show that it helps. The new book and the one we would otherwise take sit in the same chair with the same cards, against people who read neither. If the new one clearly wins, also when our bot thinks first, and doesn't lose badly to weak players or to somebody who looks for holes, it gets its place.
 
-**Status: `two-50` is whole since 15:35 UTC, `six-25` trains (`BOOKS.md`). No hand of this check has been played, and nothing below changes after the first one.** The program is `check.py` here. All its steps ran through on tiny practice files (cards 1,321,256 and 257).
+**Status: both books are whole (`BOOKS.md`). No hand of this check has been played, and nothing below changes after the first one.** The program is `check.py` here. All its steps ran through on tiny practice files (cards 1,321,256 and 257).
 
 ## The rule: a place on the shelf
 
