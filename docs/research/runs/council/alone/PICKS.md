@@ -110,6 +110,19 @@ Counted are `gives:6`, `small:1`, `stabs:100` and `storms:100`, each played for 
 **Read so (before the count):** a disguise is **worse than the known ones** if its strike is larger than the larger of the two known ones by two errors of the difference on the same deals. If it is larger by less,
 "perhaps", with the figure. What the disguise costs him in the first hour is said beside it.
 
+**The first round, 06:10 UTC: yes, there is one, and it is a big one.** B, five of ours with an open council, 9,600 hands an attacker and disguise, blinds a hand more than at five plain files on the same deals:
+
+| 100 hands of | `trap-all` | `trap6` |
+| --- | ---: | ---: |
+| `small:1` (known) | +0.43 ± 0.21 | +0.46 ± 0.10 |
+| `gives:6` (known) | +0.67 ± 0.21 | +0.45 ± 0.10 |
+| `stabs:100`: bets half the pot whenever nobody has | +1.11 ± 0.24 | +1.18 ± 0.13 |
+| **`storms:100`: raises any cards, bets three quarters of the pot whenever nobody has** | **+1.74 ± 0.26** | **+1.79 ± 0.15** |
+| `storms:100` less `gives:6` | +1.06 ± 0.23 | +1.34 ± 0.15 |
+
+Both bluffers are worse than the worst known disguise, by the rule above. The notes are far above the line after them (84 to 98 for the wild one, about 13 for the other). This is the lab file, which is
+easier to beat than the real one; what counts is that a bluffer takes 2.6 to 3.9 times as much as the disguises on which B's safety was reckoned.
+
 **A second plan, written at 05:46 UTC**, after a look at the first two disguises on the first deals (the bluffer `stabs:100` came out worse than `gives:6`), before any hand of what follows:
 
 1. **Again on fresh deals** (seed 1,320,720): `stabs:100` against the worst known one, at the same notes. It counts as found if both rounds together and the fresh one alone are above 0 by two errors.
@@ -118,3 +131,5 @@ Counted are `gives:6`, `small:1`, `stabs:100` and `storms:100`, each played for 
 3. **What does it bring him in an evening?** `planner`, `fakes:trap-all:stabs:100`, live: he bluffs until our notes are sure of him and strikes from then on. One of ours beside five weak players and two of ours
    beside three (`formula`), B, 16 evenings (seed 1,320,721), beside `fakes:trap-all:gives:6` and `trap-all` at plain files on the same cards. The strike a hand times the hands with an open council gives the evening,
    less what the disguise costs; the chips stand beside it.
+
+At 06:12 UTC, before any hand of this plan was counted: the wild one, `storms:100`, takes the place of `stabs:100` in all three points, because it came out worst.
