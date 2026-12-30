@@ -1,0 +1,10 @@
+the perfect cheat, from five plain files: fcpa6 +0.530 ± 0.062, trap-all +0.896 ± 0.129, trap-half +0.521 ± 0.059, trap6 +0.498 ± 0.058
+the realistic cheat, from five plain files: fcpa6 -0.075 ± 0.090, trap-all -0.442 ± 0.216, trap6 +0.060 ± 0.079
+
+                          n     perfect: more            worth    realistic: more            worth   ratio of the worths
+small1.agreed trap-all    8    +0.724 ± 0.179   +0.724 ± 0.179     +1.525 ± 0.264   +1.022 ± 0.264   1.41 ± 0.25
+                             in all, from open councils: +1.740 ± 0.220 and +1.082 ± 0.218, ratio 0.62 ± 0.09; from plain files, same sessions: +1.016 ± 0.156 and -0.442 ± 0.173
+                             the realistic one wins -0.800 ± 0.185 less from the council; booked more than at plain files: +0.068 and -0.081
+small1.agreed trap6       8    +0.656 ± 0.102   +0.207 ± 0.154     +0.764 ± 0.111   +0.764 ± 0.111   not told: the perfect one's isn't two errors above 0
+                             in all, from open councils: +1.223 ± 0.088 and +0.824 ± 0.071, ratio 0.67 ± 0.06; from plain files, same sessions: +0.567 ± 0.097 and +0.060 ± 0.059
+                             the realistic one wins -0.107 ± 0.092 less from the council; booked more than at plain files: +0.027 and -0.038

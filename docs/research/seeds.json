@@ -1578,7 +1578,7 @@
       "name": "empty-chair",
       "milestone": "later",
       "seeds": [1320881, 1320920],
-      "use": "Our bot at tables with five, four and three players (docs/research/runs/empty_chair/README.md), $0: lab trainings 1,320,881 to 1,320,892 (ours and the strangers for each number of players, a second one for the luck of training), the strangers' card groups 893; the cards of the counts 1,320,895 to 1,320,904, one for each number of players and kind of count as the page there says; 905 to 910 held; practice that never counts 1,320,911 to 920. Its weak tables are the tuning players of 1,316,671 (practice) and 1,316,672 to 1,316,674.",
+      "use": "Our bot at tables with five, four and three players (docs/research/runs/empty_chair/README.md), $0: lab trainings 1,320,881 to 1,320,892 and 1,320,894 (ours and the strangers for each number of players, second ones for the luck of training, and two with less practice), the strangers' card groups 893; the cards of the counts 1,320,895 to 1,320,904, one for each number of players and kind of count as the page there says; 905 to 910 held; practice that never counts 1,320,911 to 920. Its weak tables are the tuning players of 1,316,671 (practice) and 1,316,672 to 1,316,674.",
       "registered_in": "docs/research/runs/empty_chair/README.md",
       "date": "2026-12-30"
     },
@@ -1628,6 +1628,22 @@
       "seeds": [1321061, 1321100],
       "use": "Two small parts of our next bot with the new council (docs/research/runs/small_parts/README.md), $0: the council's guess on the river, cards 1,321,061 to 1,321,065 (the five weak kinds), 066 to 068 (the three strangers), 069 to 071 (the whole bot at the three old kinds); unless=lost, cards 072 to 077 (our usual tables) and 078, 079 (he who raises to 60 on purpose); practice 091 to 096. The people are those of council-guess: tuning people 1,316,671, gut 1,317,350, folk's open 1,317,849.",
       "registered_in": "docs/research/runs/small_parts/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "three-in",
+      "milestone": "later",
+      "seeds": [1321141, 1321180],
+      "use": "Thinking on the flop and the turn with three or more players in (docs/research/runs/three_in/README.md): 1,321,141 to 144 the two lab files and their card groups, 145 to 149 the size, 151 to 165 the four settings, 171 to 180 practice, never counted; the page has the list.",
+      "registered_in": "docs/research/runs/three_in/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "house-cut",
+      "milestone": "later",
+      "seeds": [1321181, 1321220],
+      "use": "What it costs never to have practised the house's cut (docs/research/runs/house_cut/README.md), $0: training 1,321,181 and 182 (two pairs of files, with the cut and without), 183 (the strangers), 184 (the strangers' card groups); cards 191 (among strangers that know the cut), 192 (among strangers that don't), 193 (the three weak kinds), 194 to 199 step 2, if it comes; practice that never counts 211 to 220. Weak tables of the tuning players 1,316,672 to 1,316,674.",
+      "registered_in": "docs/research/runs/house_cut/README.md",
       "date": "2026-12-30"
     }
   ]

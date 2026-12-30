@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""DRAFT, beside stack_job.py; its place will be tools/full_size/tests/. Stand-in for the ``trainer`` that stack_job.py runs: tools/full_size/tests/fake_tools.py, which knows this
+"""Stand-in for the ``trainer`` that stack_job.py runs: tools/full_size/tests/fake_tools.py, which knows this
 kit's files, and plays the exam's tables with ``--stacks`` and says so. FAKE_CHAIR ``plain=1,p1=5``: what each file wins in the
 chair among five of `five`. FAKE_DEAF: the program doesn't know ``--stacks`` and plays with 100 blinds."""
 import json
@@ -32,6 +32,9 @@ def exam(argv):
     strong = table.startswith("strong:")
     table = "strong:" + label(table[len("strong:blueprint:"):]) if strong else table
     W.T.log("exam", f"{table} {o['seed']} {o['stream']} {n} {o['stacks']} {','.join(arms)}")
+    if not 1316601 <= int(o["seed"]) <= 1316900:          # as the real one
+        print(f"seed {o['seed']} is not one of the exam's (1316601 to 1316900)", file=sys.stderr)
+        return 1
     if table == os.environ.get("FAKE_WEAK_FAILS"):
         print("no such file", file=sys.stderr)
         return 1
