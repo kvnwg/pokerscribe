@@ -13837,7 +13837,8 @@ Nothing went on to fresh cards. `robbed` and `room --books` stay, for measuring 
 - **A told +10.48 ± 2.06 bb/100 over today's bot, B told +9.85 ± 2.04;** told less untold +10.0 ± 1.8 and +9.7 ± 1.8; today's bot told only +2.64 ± 0.67. A and B are level there. `amateur` is the weak spot (B less today's told -7.1 ± 3.5).
 - **Three weak of five, 200 evenings, read once: it holds there too.** Over today's bot A told +13.16 ± 2.20 and B told +10.79 ± 2.35, today's bot told only +2.80 ± 0.56.
 - **A steeper gate costs B nothing that shows at either mixed table.** With two weak of five `rise=0.03` +9.81 ± 2.02 and `rise=0.04` +9.71 ± 1.94 over today's bot, with three +11.06 ± 2.34 and +11.13 ± 2.25. Only against the kind `learned` the steepest one pays about 2 to 3.
-- The strong tables are in the entry about the third answer below; the roof with three weak of five is being played.
+- The strong tables are in the entry about the third answer below.
+- **The roof with three weak of five, 200 sessions, read once: nothing to win beside a strong player there either.** Asking nothing of him brings A +0.08 ± 1.33 and B -3.12 ± 1.64 (the bar was 5 with two errors off). So no lock for that is built. With no price at all A would win +14.2 ± 2.7 more, +11.1 ± 2.1 of it with only weak ones in.
 - **The first 100 hands at weak tables, 200 sessions, read once: the word costs nothing there, and wins little.** Told less untold A +4.40 ± 2.88, B +0.28 ± 2.27, today's +0.30 ± 0.60. Over today's bot A told +19.02 ± 4.61 and B told +14.28 ± 4.76, all of it from hand 31 on.
 
 ## 30 December 2026: what a cheat takes, three more answers and a corrected figure ($0)
