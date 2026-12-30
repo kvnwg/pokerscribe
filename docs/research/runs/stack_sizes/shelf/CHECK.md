@@ -2,7 +2,7 @@
 
 **Like you're five:** two new books are being printed. Before one goes on the shelf, it has to show that it helps. The new book and the one we would otherwise take sit in the same chair with the same cards, against people who read neither. If the new one clearly wins, also when our bot thinks first, and doesn't lose badly to weak players or to somebody who looks for holes, it gets its place.
 
-**Status: both books are whole (`BOOKS.md`). The strangers train since 20:41 UTC, about 2 hours. No hand of this check has been played, and nothing below changes after the first one.** The program is `check.py` here. All its steps ran through on tiny practice files (cards 1,321,256 and 257).
+**Status: both books are whole (`BOOKS.md`). The strangers are trained. Of the check only the two menus' face to face is played and read; our two books' halves play now, unread. The rest waits for the two old books, and the rule doesn't change any more.** The program is `check.py` here. All its steps ran through on tiny practice files (cards 1,321,256 and 257).
 
 ## The rule: a place on the shelf
 
@@ -49,6 +49,15 @@ The first two-player book plays its wide menu against the small one, `five`'s ow
 **The answer came at 18:02 UTC: the wide one wins clearly, +2.36 ± 0.33 and +1.83 ± 0.33. So `two-50` is the candidate**, and `small-50` is only shown.
 
 **The training needn't have stopped, whatever the answer was.** The candidate is fixed by that answer before a hand is played here, not by who wins here. The other one is shown beside it in rows 1 and 3, and the two meet face to face twice at 50 blinds (`menu`). If the one that isn't the candidate is clearly ahead both in row 1 and face to face both times, I say so and propose a check of its own on fresh cards. It isn't swapped in.
+
+**Face to face at 50 blinds (played 30 December, 22:20 to 22:24 UTC): the wide menu pays here too.** `two-50` against `small-50`, 40,000 sessions of 300 hands each time:
+
+| Cards | `two-50` wins, bb/100 |
+| --- | ---: |
+| 1,321,243 | **+2.95 ± 0.21** |
+| 1,321,244 | **+2.89 ± 0.21** |
+
+Both are our own books with the same card groups, so this says which menu is better among relatives, not how strong `two-50` is. It decides nothing in the rule.
 
 ## Who sits there
 
