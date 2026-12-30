@@ -1,6 +1,6 @@
 # What the new trust rule does at tables of strong strangers
 
-**Status, 30 December 2026, 01:40 UTC: the loss by rise is read, and every rise passes at the lab's strong tables.** Against the stranger that looks like the real ones, 240 sessions, over the plain file: `lent` with a flat gate -0.52 ± 0.31 bb/100, with `rise=0.02` -0.09 ± 0.29, `0.04` -0.20 ± 0.10, `0.06` -0.17 ± 0.10. The flat gate's loss less today's is -0.60 ± 0.48: **not shown by our rule, so the curve is a figure and no proof.** The real file still says -1.7 ± 0.6 for it, and that is what counts. Running: the mixed tables. Seeds from `mixed-pots` in `../../../seeds.json`. Lab files, $0. Nothing here adopts anything.
+**Status, 30 December 2026, 01:34 UTC: the loss by rise is read, and every rise passes at the lab's strong tables.** Against the stranger that looks like the real ones, 240 sessions, over the plain file: `lent` with a flat gate -0.52 ± 0.31 bb/100, with `rise=0.02` -0.09 ± 0.29, `0.04` -0.20 ± 0.10, `0.06` -0.17 ± 0.10. The flat gate's loss less today's is -0.60 ± 0.48: **not shown by our rule, so the curve is a figure and no proof.** The real file still says -1.7 ± 0.6 for it, and that is what counts. Running: the mixed tables. Seeds from `mixed-pots` in `../../../seeds.json`. Lab files, $0. Nothing here adopts anything.
 
 **Like you're five.** Our robot now gets a big purse of pocket money when it sits alone among strangers, so that it can play many tricks on weak players. But a stranger can also be *strong*. Then the purse is big too, and the robot might play tricks all evening on somebody who doesn't fall for them. We look at how much that costs, and mend it if it costs something.
 
@@ -164,7 +164,7 @@ These are shares of hands, not chips, on the lab file. The notes on `learned` ma
 
 **How m2 and m3 are read, once each, with all 200 sessions:** each kind counts the same; each rise less the flat gate and less today's. A rise costs something there if it is below the flat gate by two errors in the mean of the five kinds, and it is named by kind where a kind loses more than two errors. By part of the session (hands 1 to 30, 31 to 100, 101 to 300), because the rise asks for little early.
 
-## The loss by rise: the answer (read once, 01:34 UTC, all 240 sessions of a3)
+## The loss by rise: the answer (read once, 01:33 UTC, all 240 sessions of a3)
 
 Five of the third stranger, 72,000 hands a form, the same cards. bb/100, priced:
 
