@@ -1,0 +1,30 @@
+second: players {'strong-second': 480, 'strong-small': 480, 'strong-out': 480, 'copies': 80, 'folk': 120, 'formula': 120, 'amateur': 120, 'learned': 120, 'gut': 120}. Open hands of 100, hands 2 to 300.
+B, today's floors 0.02  strong-second 6.75, strong-small 13.46, strong-out 6.86, copies 0.00, folk 91.38, formula 91.31, amateur 93.65, learned 50.46, gut 94.77
+today's floors 0.04     strong-second 3.59, strong-small 7.63, strong-out 4.03, copies 0.00, folk 90.14, formula 89.54, amateur 92.87, learned 39.89, gut 94.27
+new floors 0.04         strong-second 2.52, strong-small 5.83, strong-out 2.54, copies 0.02, folk 90.25, formula 90.36, amateur 92.90, learned 44.80, gut 95.19
+new floors 0.02 (door)  strong-second 4.54, strong-small 10.38, strong-out 4.33, copies 0.03, folk 91.63, formula 91.94, amateur 93.76, learned 54.14, gut 95.50
+1. holds: strangers 0.71 times as often (0.64 to 0.79; at most 0.75, and the upper end below 1); at none more: strong-second -1.06, strong-small -1.80, strong-out -1.49
+2. holds: weak ones +1.36 points (+0.55 to +2.23; at least -0.5); at none below -2: folk +0.11, formula +0.82, amateur +0.03, learned +4.91, gut +0.92
+3. holds: at the door's line +1.08 points (+0.47 to +1.77; at least -0.5); at none below -2: folk +0.25, formula +0.63, amateur +0.11, learned +3.68, gut +0.73
+4. FAILS: copies 0.021, with today's flat line 0.000
+THE FIRST HALF: NOT PASSED
+
+AFTERWARDS, decides nothing: open hands against copies, by evening, floors and line
+practice off:1e-3 flat 0.0 players 40 hands 11960 open 0 by players 0 hands at [] largest sureness 1.89
+practice off:1e-3 rise 0.02 players 40 hands 11960 open 0 by players 0 hands at [] largest sureness 1.89
+practice off:1e-3 rise 0.04 players 40 hands 11960 open 0 by players 0 hands at [] largest sureness 1.89
+practice on:1e-5 flat 0.0 players 40 hands 11960 open 0 by players 0 hands at [] largest sureness 1.89
+practice on:1e-5 rise 0.02 players 40 hands 11960 open 0 by players 0 hands at [] largest sureness 1.89
+practice on:1e-5 rise 0.04 players 40 hands 11960 open 0 by players 0 hands at [] largest sureness 1.89
+counted off:1e-3 flat 0.0 players 80 hands 23920 open 2 by players 1 hands at [[1, 2]] largest sureness 3.52
+counted off:1e-3 rise 0.02 players 80 hands 23920 open 2 by players 1 hands at [[1, 2]] largest sureness 3.52
+counted off:1e-3 rise 0.04 players 80 hands 23920 open 2 by players 1 hands at [[1, 2]] largest sureness 3.52
+counted on:1e-5 flat 0.0 players 80 hands 23920 open 2 by players 1 hands at [[1, 2]] largest sureness 3.52
+counted on:1e-5 rise 0.02 players 80 hands 23920 open 2 by players 1 hands at [[1, 2]] largest sureness 3.52
+counted on:1e-5 rise 0.04 players 80 hands 23920 open 2 by players 1 hands at [[1, 2]] largest sureness 3.52
+second off:1e-3 flat 0.0 players 80 hands 23920 open 0 by players 0 hands at [] largest sureness 2.19
+second off:1e-3 rise 0.02 players 80 hands 23920 open 0 by players 0 hands at [] largest sureness 2.19
+second off:1e-3 rise 0.04 players 80 hands 23920 open 0 by players 0 hands at [] largest sureness 2.19
+second on:1e-5 flat 0.0 players 80 hands 23920 open 8 by players 1 hands at [[6, 7, 8, 9, 10, 11, 12, 13]] largest sureness 3.62
+second on:1e-5 rise 0.02 players 80 hands 23920 open 7 by players 1 hands at [[6, 7, 8, 9, 11, 12, 13]] largest sureness 3.62
+second on:1e-5 rise 0.04 players 80 hands 23920 open 5 by players 1 hands at [[6, 8, 11, 12, 13]] largest sureness 3.62
