@@ -14,7 +14,7 @@ One machine each, 4 cores and 15 GB, with `five` in its small form and the k200 
 it needs neither the mend nor `small`). M runs from 1 to 16. The same line goes on after any stop.
 
 ```
-git fetch -q origin claude/fresh-eyes-1 && git checkout -q --detach COMMIT_OF_THE_KIT && COMMIT=COMMIT_OF_THE_KIT MACHINE=M/16 BRANCH=claude/YOUR-OWN-BRANCH bash docs/research/runs/council/alone/storms/storms_real.sh
+git fetch -q origin claude/fresh-eyes-1 && git checkout -q --detach ddc5affae63a85ee4d43b4533dc1fb712e049178 && COMMIT=ddc5affae63a85ee4d43b4533dc1fb712e049178 MACHINE=M/16 BRANCH=claude/YOUR-OWN-BRANCH bash docs/research/runs/council/alone/storms/storms_real.sh
 bash docs/research/runs/council/alone/storms/storms_real.sh look        # what it is doing
 ```
 
@@ -44,7 +44,7 @@ the ones at the bottom go last on every machine. After 80 minutes nothing new be
 **What this leaves out, on purpose.** The mend for very big raises and `tiny-first`: `../safer` struck without them, and the rows have to stand side by side. The climbing line of A and B isn't in the strikes
 (an open council strikes the same moves), but it is in the count of hands that he needs. The thinking isn't there, as in every strike so far.
 
-**Tried out** at 08:04 UTC on the lab file, with practice cards and a few deals: three of the sixteen shares from the start line to the rows on their branches, a start line given twice, and the reader on
+**Tried out** between 07:56 and 08:03 UTC on the lab file, with practice cards and a few deals: three of the sixteen shares from the start line to the rows on their branches, a start line given twice, and the reader on
 their rows. Fed with the old rows in place of the new ones, the reader gives the table of `../safer/README.md` again (13.6, 7.7 and 3.3 for today's, 1.9, 6.6 and 17.3 for A, 0.9, 3.2 and 1.7 for B).
 
 ## The rules of reading, written before any hand
