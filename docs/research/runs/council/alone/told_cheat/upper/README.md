@@ -34,6 +34,32 @@ The lines were found on 84 of these sessions, so the figure of the other 156 sta
 **A second line, only looked at (the manager's idea):** a striker isn't just far from our file, no weak kind explains him either. The engine measures that already (`log=on`): how many bits a player's moves and shown hands cost the best of our weak models, above what that model itself expected. 0 on average if one of the kinds is right.
 How it is read, written before the first figure: bits a hand after 300 hands, of `trap-all` (20 evenings among the lab's strangers) and of the five kinds (16 tables of five each). It is a better line than sureness if the striker's lowest twentieth lies above the weak players' highest twentieth, which isn't so for sureness (0.8 against up to 0.9). Then it gets a rule and a word of its own; otherwise it ends here.
 
+**Read at 15:44 UTC: it is far better, so it gets its word, `fits=FREE:RATE`.** Bits a hand after 300 hands, lowest twentieth, middle, highest twentieth, and sureness beside it ([`far.py`](far.py); lab files):
+
+| | Bits from the best weak model | Sureness |
+| --- | ---: | ---: |
+| `trap-all` among strangers (20 evenings) | 1.03, **1.24**, 1.62 | 0.84, 0.96, 1.05 |
+| `folk` (single real people, 80) | -0.18, **0.05**, 0.37 | 0.09, 0.27, 0.88 |
+| `amateur` (80) | -0.20, **-0.02**, 0.18 | 0.12, 0.24, 0.49 |
+| `formula` (80) | -0.27, **-0.09**, 0.06 | 0.14, 0.29, 0.60 |
+| `learned` (80) | -0.14, **-0.01**, 0.17 | 0.07, 0.13, 0.19 |
+| `gut` (80; written by hand, blind, unlike our models on purpose) | -0.21, **0.21**, 1.04 | 0.13, 0.33, 0.72 |
+| all five kinds (400) | -0.22, **-0.01**, 0.61 | 0.09, 0.22, 0.69 |
+
+By the rule above the striker's lowest twentieth is over the highest twentieth of all weak players together (1.03 against 0.61). By single kinds it is over four of five; `gut` ends level with it. In sureness the two lie apart too if all are thrown together, but not for the real people, and by a much smaller step.
+
+What that means for a line, in shares of the hands in which the notes call a player unlike us (five weak ones), and of `trap-all`'s:
+
+| The told door is shut above | `folk` | `amateur` | `formula` | `learned` | `gut` | `trap-all`, and from which hand on |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| sureness 6 + 0.3 a hand | 37% | 29% | 31% | 0% | 43% | 97%, 20th |
+| sureness 6 + 0.5 | 20% | 4% | 6% | 0% | 20% | 94%, 25th |
+| bits 10 + 0.1 | 24% | 9% | 0% | 8% | 46% | 99%, 9th |
+| bits 10 + 0.2 | 13% | 3% | 0% | 1% | 39% | 99%, 9th |
+| bits 10 + 0.3 | 6% | 1% | 0% | 0% | 32% | 99%, 9th |
+
+**Not known: the cheat who adapts to this line.** Against sureness he only has to look a little more like us. Here he has to look like one of our weak kinds, and still strike. How dear that is hasn't been measured, and nothing here says that the line holds.
+
 ## For whoever builds his side
 
 The planner has the cheat already, and it sees the upper line (`Council::stands` says that there is nothing left for somebody over it, and he plays our file until he is under it again):
