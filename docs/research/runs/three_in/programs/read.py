@@ -79,9 +79,9 @@ def forks(files):
         x = [way(r, a) for r in rows]; gap = mean([r["arms"][a]["chips"] / h - way(r, a) for r in rows]); m = mean(x)
         s = [mean([r["arms"][a]["streets"][t] / h for r in rows]) for t in (1, 2)]
         halves = [mean(x[i::2])[0] for i in (0, 1)]
-        print(f"{SET[a] if k <= 5 else a:32} {show(m)} (two errors off {m[0] - 2 * m[1]:+.2f}, on {m[0] + 2 * m[1]:+.2f}); flop {show(s[0])}, turn {show(s[1])}; halves {halves[0]:+.2f} {halves[1]:+.2f}; "
+        print(f"{(SET if k != 2 else ["as it is", "brake"])[a]:32} {show(m)} (two errors off {m[0] - 2 * m[1]:+.2f}, on {m[0] + 2 * m[1]:+.2f}); flop {show(s[0])}, turn {show(s[1])}; halves {halves[0]:+.2f} {halves[1]:+.2f}; "
               f"chips less forks {show(gap)}; {sum(r['arms'][a]['forks'] for r in rows) / len(rows) / h * 100:.1f} forks in 100 hands; {sum(r['arms'][a]['thinking'] for r in rows) / len(rows) / h:.2f} s a hand; a hand spreads {m[1] * math.sqrt(len(rows) * h) / 100:.2f} bb")
-    for a in range(1, k): print(f"  {SET[a] if k <= 5 else a} less as it is: {show(mean([way(r, a) - way(r, 0) for r in rows]))}")
+    for a in range(1, k): print(f"  {(SET if k != 2 else ["as it is", "brake"])[a]} less as it is: {show(mean([way(r, a) - way(r, 0) for r in rows]))}")
 
 
 {"size": size, "judge": judge, "forks": forks}[sys.argv[1]](sys.argv[2:])

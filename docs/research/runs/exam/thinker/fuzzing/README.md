@@ -61,15 +61,16 @@ Fresh cards, 60,000 hands for each habit against each of the three, bb/100 more 
 
 ## Now: does our whole best bot have the hole? (being played)
 
-As planned (point 5 below), `t-ours` alone among five of the whole best bot of 30 December with council, mend and thinking, cards 1,321,348, 20,000 hands in five pieces of 4,000. Nobody opens a row before all five are there, then I read them together, once.
+As planned (point 5 below), `t-ours` alone among five of the whole best bot of 30 December with council, mend and thinking, cards 1,321,348, 20,000 hands in pieces of 2,000 or 4,000. Nobody opens a row before all are there, then I read them together, once.
 
 | Table numbers | Machine | |
 | --- | --- | --- |
-| 0 to 7 | this one | since 14:04 UTC, slowed by the work on the mend |
-| 8 to 15 | this one | after it |
-| 16 to 23 | `claude/search-road-lines-1` | since 14:48 UTC |
-| 24 to 31 | `claude/exam-four-1` | |
-| 32 to 39 | `claude/shared-tree-1` | |
+| 0 to 7 | this one | **played**, 14:04 to 17:47 UTC, rows unread. This machine is half as fast as the others: 80 to 90 minutes a table number and thread, also with nothing beside it, against 36 to 54 there |
+| 8 to 11 | this one | since 17:51 UTC, until about 19:15 |
+| 12 to 15 | `claude/cheaper-safety-1` | from 17:50 UTC, until about 18:45 |
+| 16 to 23 | `claude/search-road-lines-1` | **played**, 14:49 to 16:07 UTC, rows unread |
+| 24 to 31 | `claude/exam-four-1` | **played**, 16:15 UTC, rows unread |
+| 32 to 39 | `claude/shared-tree-1` | **played**, 15:55 UTC, rows unread |
 
 **080 by itself is not played against the whole bot, against what point 5 below says** (the manager's word, 15:17 UTC, before any figure of this match was read): it is the first sentence in `t-ours`, almost only in pots of two, and the machines are wanted for the exam. So nobody waits for it, and what this match can't say is how much of the win is 080's alone.
 

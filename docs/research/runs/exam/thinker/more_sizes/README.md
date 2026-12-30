@@ -19,6 +19,8 @@ It would be strength against anybody, and not a trick. So the first question is 
 1. All six together under +0.15 bb/100, turn and river added: stop.
 2. Otherwise the three that bring the most by themselves, turn and river added, are solved together on **fresh** spots (seed 1,321,622, as many). Under +0.15: stop. From +0.15 on it is built, off by default.
 
+**A change at 17:02 UTC, before any turn's gain was looked at.** A turn costs about 11 minutes of a core and not 4 to 8, so all 168 of them with seven sets would take another eight hours. The 446 rivers are done and read: all six sizes together are worth 0.154 ± 0.017 there alone. The turns can only add to that, for more choice never makes the game worse for the one who has it. So point 1 is passed whatever they say, and they are needed for one thing only, to choose the three. For that the first 40 of the 168 are enough (each then stands for 168 / 40 times as many). Point 2, the one that decides, stays as it is: fresh spots, 400 rivers and 160 turns, with the three chosen ones together and nothing else, which is four times cheaper a spot.
+
 **A check on the arithmetic:** 12 of the spots again, solved five times as finely: the gains must agree to 0.03 bb/100 in all.
 
 **What this can't say.** It is about the most that a perfect opponent would lose to it, with the hands guessed as our bot guesses them. Whoever answers an odd bet badly loses more, and that is no strength. What the thinking makes of it in its limited time is another question, for the kit. The lab's files are small.

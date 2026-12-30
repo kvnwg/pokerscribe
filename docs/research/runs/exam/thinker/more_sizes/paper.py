@@ -1,16 +1,25 @@
-"""What more bet sizes are worth on paper (README.md, "The plan of the paper"): python3 paper.py ROWS.jsonl [...]
+"""What more bet sizes are worth on paper (README.md, "The plan of the paper"): python3 paper.py [--turns N] ROWS.jsonl [...]
 
 ROWS are what `more_sizes` wrote, one file a street or several. Everything is in bb/100 for our bot, plus or minus one standard error over the spots.
+--turns N: of a file with turns alone only the first N spots that were drawn, each standing for as many more (all N have to be there).
 """
 import json
 import math
 import sys
 
 
-def load(path):
+def load(path, first=None):
     head, *rows = [json.loads(line) for line in open(path)]
+    if first and not head_rivers(rows):
+        rows = [r for r in rows if r["spot"] < first]
+        assert len(rows) == first, f"{path}: {len(rows)} of the first {first} spots"
+        rows = [{**r, "times": r["times"] * head["chosen"] / first} for r in rows]
     failed = [r for r in rows if "failed" in r]
     return head, [r for r in rows if "failed" not in r], failed
+
+
+def head_rivers(rows):
+    return any(r["street"] == 1 for r in rows)
 
 
 def total(rows, k, hands):
@@ -20,7 +29,8 @@ def total(rows, k, hands):
 
 
 def main(paths):
-    runs = [load(p) for p in paths]
+    first = int(paths[1]) if paths[0] == "--turns" else None
+    runs = [load(p, first) for p in (paths[2:] if first else paths)]
     names = runs[0][0]["sets"]
     assert all(h["sets"] == names for h, _, _ in runs), "the same sets in every file"
     parts = []

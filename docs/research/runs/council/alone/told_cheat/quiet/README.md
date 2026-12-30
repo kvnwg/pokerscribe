@@ -1,6 +1,28 @@
 # The quiet striker: what does a cheat keep who knows the new upper line?
 
-**Status, 30 December 2026, 14:52 UTC: the rule, written before any hand of this page was counted.** $0, one container and the lab's small files. It adopts nothing.
+**Status, 30 December 2026, 15:55 UTC: CLOSED on the manager's word (15:53 UTC), the lock changes to `fits=` ([`../fits/README.md`](../fits/README.md)).** $0, one container and the lab's small files. It adopts nothing. The rule below was written at 14:52 UTC, before any hand of this page was counted.
+
+**Result in one sentence: by the rule's sum, in which every open hand is worth the full strike to him, no line on sureness holds: with a fourth lambda (0.2, he gives up 0.05 a hand, S grows by 0.1 to 0.2) the best plan keeps +3.1 (upper +6.4) beside small and +4.6 (upper +8.3) beside second under 6 + 0.3, and +5.6 (+9.5) beside second under 6 + 0.4.**
+
+Played live at the built word `upper=6:0.3`, 8 evenings beside each (1,321,665): the door was open in 85% and 93% of the hands and he gave up 0.040 and 0.025 a hand, as the sum says. **But the full strike is likely too much for a quiet man:** beside small our council's moves gave him 12.9 ± 4.2 bb/100, and 29.1 ± 6.4 to the one who takes all, on the same cards. Our council plays less wildly against somebody who looks less wild.
+So "no line holds" is the safe side's answer, not a proven break. What a strike is really worth at each lambda is measured for the next lock.
+
+**The first word** (15:20 UTC), from 12 evenings beside each stranger and three lambdas only (0, 0.05, 0.1). He needs very little to look quiet:
+
+| | gives up a hand | S grows a hand after 30 hands: beside small, second |
+|---|---:|---:|
+| Takes all (lambda 0) | 0 | 0.80, 0.72 |
+| Lambda 0.05 | 0.008 | 0.55, 0.44 |
+| Lambda 0.1 | 0.027 | 0.33, 0.22 |
+
+What the best plan keeps above our best bot untold, bb/100 (it may keep at most 5, by the upper g at most 7.5; one name all evening, because the built word lets nobody in who comes later):
+
+| Line | beside small, middle (upper) | beside second, middle (upper) | |
+|---|---:|---:|---|
+| 6 + 0.3 | +2.1 (+4.2) | +4.2 (+7.3) | held by a hair, until the fourth lambda |
+| 6 + 0.4 | +4.1 (+7.3) | **+5.5 (+9.2)** | breaks |
+| 6 + 0.5 | **+5.4 (+9.1)** | **+6.3 (+10.2)** | breaks |
+| 6 + 0.7 | **+6.7 (+10.6)** | **+7.1 (+11.0)** | breaks |
 
 **Like you're five:** our bot is told "you sit alone, be brave", and it plays wild against anybody who looks different from us. A cheat likes that, because he knows how to win from a wild bot. The new idea: a cheat who takes all he can looks *much too* different, more than any real weak player.
 So above an upper line the bot calms down again. But the cheat knows the line. He can take a little less and look less strange. How much does he still get?

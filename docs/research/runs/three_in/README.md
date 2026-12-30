@@ -94,9 +94,27 @@ Counted at the forks (`../exam/thinker/README.md`), all settings on the same han
 - **A fault of my judge, found on practice turns and mended:** hands that the long solve never brings to a place played their later moves there at random, and the solve then seemed to give up 14% of the pot on turns. With the mend it is about 1.5%.
 - The lab files are undertrained: somebody who knew the strangers would win more than 10 bb/100 in these decisions on 1,000 practice hands. A real file leaves far less. Part 1 will be read with that in mind.
 
+## Part 3: the real file, on free machines (written 16:56 UTC, with the strangers row of part 2 read and the copies row still closed)
+
+It is played only if the brake passes part 2 at both rows, and only when the manager gives the word. $0. `programs/real.sh` holds the start line, one a machine.
+
+| Row | Table | Seed | Hands |
+| --- | --- | --- | --- |
+| How much there is | Our best bot's file `five` among five of `second` | 1,321,148 | 40,000 |
+| Forks | Among five of `second` | 1,321,153 | 60,000 |
+| Forks | Among five of `small` | 1,321,154 | 30,400 |
+| Forks | Among five copies | 1,321,155 | 30,400 |
+
+- **Two settings, one solve:** the brake, and as it is beside it for nothing. The doubt costs a solve of its own and won nothing in the lab.
+- **The brake is worth building into the bot** if both strangers together (each weighed by its hands) are ahead of the file by 2.5 errors, and copies aren't behind by two errors. That is a word for the next step, a brake inside the whole bot and its exam. It adopts nothing.
+- **It is not**, if the strangers together, two errors added, are under 0.2 bb/100: then there is too little in it, whatever the sign.
+- **Anything between** is told as it is, with what more hands would cost.
+- Each row is read once, when all machines are done. `odd` has to be 0, and the plain chips within 3 errors of the forks.
+- **Not in it:** the council and the thinking in pots of two. They play other hands or other streets, so what is won here should add to theirs, but nobody measured that.
+
 ## Seeds
 
-Block 1,321,141 to 1,321,180, "three-in", in `../../seeds.json`. 141 and 142: the file's groups and training; 143 and 144: the strangers'; 145 to 147: part 1; 151 and 152: part 2; 171 to 180: practice, never counted; the rest is held.
+Block 1,321,141 to 1,321,180, "three-in", in `../../seeds.json`. 141 and 142: the file's groups and training; 143 and 144: the strangers'; 145 to 147: part 1; 151 and 152: part 2; 148 and 153 to 155: part 3; 171 to 180: practice, never counted; the rest is held.
 
 ## What this can't say
 

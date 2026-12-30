@@ -13,7 +13,7 @@ import sys
 
 OLD = {"fcpa, rounds 1-4": (111.4, 6.8), "56 bets, rounds 1-4": (592.9, 7.7)}      # ../phase5_100bb/results.md: November's best book at 100 blinds, the same cards
 WANTED = {"half": 4_000_000, "half-again": 4_000_000, "small-book": 4_000_000, "small-book-again": 4_000_000, "old-book": 1_000_000, "old-book-again": 1_000_000,
-          "bot-call": 400_000, "bot-tag": 400_000, "bot-tag-loose": 400_000}
+          "river": 180_000, "river-again": 180_000, "bot-call": 400_000, "bot-tag": 400_000, "bot-tag-loose": 400_000}
 
 
 def load(path):
@@ -79,7 +79,7 @@ def main():
     rows, *questions = sys.argv[1:]
     for q in questions or sys.exit(__doc__):
         print({"a": "a. Against B0", "b": "b. Against the old 200-blind book, at 100 blinds", "c": "c. The wide book against the small one", "d": "d. The book against itself after half of the practice",
-               "e": "e. November's attacker, on its old cards", "f": "f. The attackers of our gates", "g": "g. The thinking over the book against the book alone", "h": "h. Against bots that must lose"}[q])
+               "e": "e. November's attacker, on its old cards", "f": "f. The attackers of our gates", "g": "g. The river thinking over the book against the book alone", "h": "h. Against bots that must lose"}[q])
         if q == "a":
             print("  " + open(os.path.join(rows, "b0.txt")).read().strip().replace("\n", "\n  "))
         elif q == "b":
@@ -99,7 +99,7 @@ def main():
             attacked(rows, "fcpa6")
             attacked(rows, "wide")
         elif q == "g":
-            match(rows, "thinking", 0)
+            both(rows, "river", "river-again")
         elif q == "h":
             for bot in ("call", "tag", "tag-loose"):
                 match(rows, f"bot-{bot}")
