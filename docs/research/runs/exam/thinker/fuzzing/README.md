@@ -65,8 +65,8 @@ As planned (point 5 below), `t-ours` alone among five of the whole best bot of 3
 
 | Table numbers | Machine | |
 | --- | --- | --- |
-| 0 to 7 | this one | since 14:04 UTC, slowed to half its speed by the work on the mend; half played at 16:27. Now it has the machine for itself |
-| 8 to 15 | this one, after that | about 17:10 to 18:30 UTC |
+| 0 to 7 | this one | **played**, 14:04 to 17:47 UTC, rows unread. This machine is half as fast as the others: 80 to 90 minutes a table number and thread, also with nothing beside it, against 36 to 54 there |
+| 8 to 15 | this one | since 17:47 UTC: 8 to 11 until about 19:15, 12 to 15 until about 20:40. **A free machine can take 12 to 15 off it** (`FIRST=12 COUNT=4`, 45 minutes): then the answer stands at about 19:15. A line on its branch is enough, and I leave them |
 | 16 to 23 | `claude/search-road-lines-1` | **played**, 14:49 to 16:07 UTC, rows unread |
 | 24 to 31 | `claude/exam-four-1` | **played**, 16:15 UTC, rows unread |
 | 32 to 39 | `claude/shared-tree-1` | **played**, 15:55 UTC, rows unread |
