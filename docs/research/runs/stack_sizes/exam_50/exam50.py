@@ -57,8 +57,8 @@ def shelf(cfg, name):
 
 def on_a_shelf(name):
     """The same bot with a shelf in the place of its file and its mend: nothing else in its name changes."""
-    if "both:hands=" in name or "&second=" in name:
-        sys.exit("this bot has a word that the engine refuses on a shelf (both:hands=, second=): that part of the engine has to be built first")
+    if "&second=" in name:
+        sys.exit("this bot has a word that the engine refuses on a shelf (second=): that part of the engine has to be built first")
     for was, now in (("council:{FILE}&patch={MEND}&", "council:shelf:{LIST}?"), ("@patched:blueprint:{FILE}|{MEND}", "@shelf:{LIST}")):
         if name.count(was) != 1:
             sys.exit(f"the best bot's name has {was} {name.count(was)} times and not once, so nobody knows how it stands on a shelf")
