@@ -38,7 +38,7 @@ The program is the one of a paid training (`trainer --config`), so this is also 
 | `weak` | `formula`, `amateur`, `learned` (tuning players 1,316,672 to 674) | 8,000 sessions each | 792 |
 | `think` | The strangers, our best bot's thinking over each file, counted at its forks | 240 numbers of 100 hands a table and file | 793 |
 | `think-weak` | The weak kinds in the same way | 120 numbers a kind and file | 794 |
-| `attack` | fcpa6 and wide-T with 50 blinds, against each file on the same deals | 100,000 and 8,000 deals | 795 |
+| `fcpa6`, `wide-t` | fcpa6 and wide-T with 50 blinds, against each file on the same deals | 100,000 and 8,000 deals | 795 |
 
 **When (4 cores, reckoned from trials with practice cards):** the files are there at about 12:05 UTC, the first word at about 12:20, the answer at about 16:30.
 
@@ -70,7 +70,7 @@ After that, only if there is time: the whole bot on a shelf of both books (`shel
 
 ```text
 L=folder BIN=target/release K60S=card-groups bash train.sh
-L=folder BIN=target/release FIVE=five.bps K200=card-groups K60S=card-groups LAB100=folder python3 check.py play strangers weak think ...
+L=folder BIN=target/release FIVE=five.bps K200=card-groups K60S=card-groups LAB100=folder python3 check.py play strangers weak think fcpa6 think-weak wide-t at100 think100
 L=folder python3 check.py read strangers
 ```
 

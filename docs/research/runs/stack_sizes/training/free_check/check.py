@@ -3,8 +3,8 @@
     L=folder of train.sh BIN=target/release FIVE=five.bps K200=its card groups K60S=the strangers' LAB100=folder python3 check.py play STEP [STEP ...]
     L=folder python3 check.py read STEP [STEP ...]          only what is complete; every figure is read once
 
-Steps: strangers, weak (the plain files); think, think-weak (the thinking over each); attack; at100, think100 (what a free file lacks at 100 blinds, where both kinds exist).
-Every step goes on after a stop. Only the standard library."""
+Steps: strangers, weak (the plain files); think, think-weak (the thinking over each); fcpa6, wide-t (the attackers); at100, think100 (what a free file lacks at 100 blinds, where both kinds exist).
+Every step goes on after a stop. TRY=1: tiny sizes, practice cards, and files of 100 blinds in the place of those that aren't trained yet. Only the standard library."""
 
 import glob
 import json
@@ -37,6 +37,12 @@ THOUGHT = {
     "think100": (1320797, 100, ("five60", "five"), ("lean100", "third100"), 120, 12),
 }
 ATTACK = (1320795, 50, ("free50", "five"), {"fcpa6": 100000, "wide-t": 8000})
+if E("TRY"):
+    FILES.update(free50=FILES["five60"], half=FILES["five60"], quarter=FILES["five"], mwi50=FILES["lean100"], odd50=FILES["third100"])
+    PLAIN = {k: (1320788, *v[1:4], 40, 2) for k, v in PLAIN.items()}
+    THOUGHT = {k: (1320788, *v[1:4], 2, 2) for k, v in THOUGHT.items()}
+    ATTACK = (1320788, *ATTACK[1:3], {"fcpa6": 200, "wide-t": 6})
+ROWS = f"{L}/rows" + ("-try" if E("TRY") else "")
 
 
 def name(file, tables=True):
@@ -62,7 +68,7 @@ def run(out, *words, to_file=True):
 
 
 def play(step):
-    rows, b, threads = f"{L}/rows", E("BIN"), E("T", "4")
+    rows, b, threads = ROWS, E("BIN"), E("T", "4")
     os.makedirs(rows, exist_ok=True)
     if step in PLAIN:
         cards, blinds, arms, tables, sessions, pieces = PLAIN[step]
@@ -79,13 +85,12 @@ def play(step):
                 for a in arms:
                     run(f"{rows}/{step}-{t}-{a}-{p:03}.jsonl", f"{b}/examples/forks", "--plain", name(a), "--arms", f"over:{THINK}@{name(a)}", "--seed", cards, "--table", table(t)[0], "--players", table(t)[1],
                         "--stacks", blinds, "--ways", "own,all", "--whole-from", 20, "--pairs", 300, "--hands", 100, "--first", k * 100000 + p * each, "--count", each, "--threads", threads, "--each", "no")
-    elif step == "attack":
+    elif step in ATTACK[3]:
         cards, blinds, arms, settings = ATTACK
-        for setting, deals in settings.items():
-            for a in arms:
-                out = f"{rows}/attack-{setting}-{a}.csv"
-                run(out, f"{b}/trainer", "lbr6", "--against", name(a, False), "--settings", setting, "--players", 6, "--deals", deals, "--seed", cards, "--threads", threads, "--tables", FILES[a][1],
-                    "--play", name(a, False), "--stack-bb", blinds, "--out", out + ".json", "--deal-rows", out + ".made", to_file=False)
+        for a in arms:
+            out = f"{rows}/{step}-{a}.csv"
+            run(out, f"{b}/trainer", "lbr6", "--against", name(a, False), "--settings", step, "--players", 6, "--deals", settings[step], "--seed", cards, "--threads", threads, "--tables", FILES[a][1],
+                "--play", name(a, False), "--stack-bb", blinds, "--out", out + ".json", "--deal-rows", out + ".made", to_file=False)
     else:
         sys.exit(f"no step {step}")
     with open(f"{L}/steps.txt", "a") as f:
@@ -108,7 +113,7 @@ def plain(step):
     _, _, arms, tables, sessions, pieces = PLAIN[step]
     out = {}
     for t in tables:
-        parts = [json.load(open(f)) for f in sorted(glob.glob(f"{L}/rows/{step}-{t}-[0-9]*.json"))]
+        parts = [json.load(open(f)) for f in sorted(glob.glob(f"{ROWS}/{step}-{t}-[0-9]*.json"))]
         n = sum(p["sessions"] for p in parts)
         if n != sessions:
             sys.exit(f"{step}, {t}: {n} of {sessions} sessions. Nothing is read before all are there")
@@ -130,7 +135,7 @@ def thought(step):
     for t in tables:
         adds = []
         for a in arms:
-            rows = [json.loads(x) for f in sorted(glob.glob(f"{L}/rows/{step}-{t}-{a}-[0-9]*.jsonl")) for x in open(f)]
+            rows = [json.loads(x) for f in sorted(glob.glob(f"{ROWS}/{step}-{t}-{a}-[0-9]*.jsonl")) for x in open(f)]
             adds.append({r["number"]: r["arms"][0]["ways"][2] / r["hands"] for r in rows})
             if len(adds[-1]) != numbers:
                 sys.exit(f"{step}, {t}, {a}: {len(adds[-1])} of {numbers} numbers. Nothing is read before all are there")
@@ -139,7 +144,7 @@ def thought(step):
 
 
 def say(what, x):
-    print(f"  {what:62} {x[0]:+7.2f} ± {x[1]:.2f}   ({x[0] / x[1]:+.1f} errors)")
+    print(f"  {what:62} {x[0]:+7.2f} ± {x[1]:.2f}   ({x[0] / x[1] if x[1] else 0:+.1f} errors)")
 
 
 def read(step):
@@ -160,15 +165,16 @@ def read(step):
             say(f"  {t}", lead[t])
         say(f"the thinking adds to {a}", together([f[t][0] for t in f]))
         say("the thinking adds to five", together([f[t][1] for t in f]))
-    elif step == "attack":
-        for setting, deals in ATTACK[3].items():
-            won = []
-            for a in ATTACK[2]:
-                rows = [x.split(",") for x in open(f"{L}/rows/attack-{setting}-{a}.csv")][1:]
-                assert len(rows) == deals
-                won.append([float(r[3]) / float(r[1]) for r in rows])      # all-in equity a hand, in hundredths of a blind: bb/100
-                say(f"{setting} wins from {a}", mean(won[-1]))
-            say(f"{setting} wins MORE from {ATTACK[2][0]}", mean([x - y for x, y in zip(*won)]))
+    elif step in ATTACK[3]:
+        won = []
+        for a in ATTACK[2]:
+            rows = [x.split(",") for x in open(f"{ROWS}/{step}-{a}.csv")][1:]
+            assert len(rows) == ATTACK[3][step], "not all deals are there"
+            won.append([float(r[3]) / float(r[1]) for r in rows])      # all-in equity a hand, in hundredths of a blind: bb/100
+            say(f"{step} wins from {a}", mean(won[-1]))
+        say(f"{step} wins MORE from {ATTACK[2][0]}", mean([x - y for x, y in zip(*won)]))
+    else:
+        sys.exit(f"no step {step}")
 
 
 if __name__ == "__main__":
