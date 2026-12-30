@@ -38,3 +38,30 @@ bb/100, priced, ± one standard error by session; the five kinds count the same;
 **The real file comes next only if a form holds in 1 and in 2.**
 
 **Order:** two weak, strong, three weak, first hands. The second half of the roof (three weak of five) waits until these are through.
+
+## Part 4: a cheat, on paper (03:45 UTC)
+
+`told_cheat.py`: the evening is worked out by `../bold/safety/paper.py`, the strikes are the real file's as `safer/README.md` and the checker's page give them. bb/100 that a perfect cheat takes from all of ours together, more than from plain files in the same seats, in the middle; in brackets the end of the strike's error, where a page gives one. The cheat needs the first ten hands of each new name to open the gate, for nothing.
+
+| Who sits there, and what each believes | | Today's | A | B |
+| --- | --- | ---: | ---: | ---: |
+| **One of ours, told: right** | an evening | +8.3 (+14.8) | +17.0 | +1.7 (+6.5) |
+| | **a new name every 17 hands** | +3.9 (+7.0) | **+7.2** | **+0.7 (+2.8)** |
+| One of ours, not told, four strangers who may be ours | an evening | +4.1 (+7.3) | +0.6 | +0.1 |
+| | a new name every 17 hands | +3.9 (+7.0) | +2.2 | +0.2 |
+| Two of ours, each counts two | an evening | +5.7 | +6.1 | +3.1 |
+| | a new name every 30 hands | +8.3 | +22.4 | +11.6 |
+| **Two of ours, both told that they are alone: wrong** | an evening | +8.3 | **+30.6** | **+15.6** |
+| | a new name every 17 hands | +5.2 | +13.9 | +7.2 |
+| Five of ours, all told that they are alone: wrong | an evening | +27.0 (+41.0) | +95.8 (+118.1) | +57.6 |
+| Five of ours, each counts five | an evening | +9.3 (+15.9) | +1.5 (+1.8) | +0.9 |
+
+**The two figures for the owner:**
+
+1. **If the word is right, new names bring a cheat less than staying.** With the count at 1 the 60 blinds last a whole evening anyway (300 hands cost 57), so nobody has to come back for more, and every new name costs him ten quiet hands. Every 17 hands: +7 from A, +1 from B, +4 from today's told. The most he gets is an evening under one name: +17, +2 and +8. That is what the pages say of one alone today, because beside weak players that we know the count is 1 without the word as well. **What the word gives up is the shield among strangers:** there A gives him about 1 today, and told about 17.
+2. **If the word is wrong, two of ours lose about five times as much an evening** (A +31 for +6, B +16 for +3), and five of ours lose sixty times as much (A +96 for +1.5). So the word must never be said at a table with a second bot of ours.
+
+**What follows for an exam:** its attackers sit against five of ours, and so does the strong file that sits alone. There the word would be wrong five times over. A told form can be examined fairly only with one of ours at the table, or with the word left out wherever several of ours sit.
+
+**How far to trust these:** the paper is an upper bound. At the table a live cheat got about half of it and less (`BREAK_IT.md` on `claude/fresh-eyes-1`: one of ours +14 where the paper says +23). Four things push the other way or are unknown. What a strike itself is booked is left out here, so today's figures for two and five are lower than on the other pages (6 and 9 for 8 and 13.5); it changes nothing in the told rows of A and B, whose account is full. B alone: another attacker gets 0.108 a hand and not 0.018 from it, but wins far less at that table; who had both would take up to +11. A alone rests on two of the three weak kinds. And nobody has struck one of ours alone among strong strangers, where the word matters most.
+
