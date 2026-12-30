@@ -1,0 +1,41 @@
+Step 3, the luck of training: our six-player file and the same recipe with another seed, both with dolls. Cards 1,320,896 (three players) and 1,320,895 (five), FILES="o6 o6b" programs/count.sh N 60000 24000 12, read once at 11:41 UTC on 30 December 2026. bb/100 with one standard error.
+strong-3b: 60000 sessions, 498 s, moves that aren't allowed: [0, 0]
+  o6                              +0.68 ± 0.27
+  o6b                             +0.43 ± 0.27
+  o6 minus o6b                    +0.25 ± 0.16   z +1.6   a session spreads 38.6
+weak-3b: 72000 sessions, 902 s, moves that aren't allowed: [0, 0]
+  o6                             +34.14 ± 0.19
+  o6b                            +34.15 ± 0.19
+  o6 minus o6b                    -0.01 ± 0.12   z -0.1   a session spreads 32.3
+formula-3b: 24000 sessions, 297 s, moves that aren't allowed: [0, 0]
+  o6                             +39.90 ± 0.27
+  o6b                            +39.98 ± 0.27
+  o6 minus o6b                    -0.08 ± 0.17   z -0.5   a session spreads 26.0
+amateur-3b: 24000 sessions, 291 s, moves that aren't allowed: [0, 0]
+  o6                             +23.31 ± 0.35
+  o6b                            +23.14 ± 0.35
+  o6 minus o6b                    +0.17 ± 0.22   z +0.8   a session spreads 34.1
+learned-3b: 24000 sessions, 314 s, moves that aren't allowed: [0, 0]
+  o6                             +39.20 ± 0.38
+  o6b                            +39.32 ± 0.38
+  o6 minus o6b                    -0.13 ± 0.23   z -0.5   a session spreads 35.9
+strong-5b: 60000 sessions, 550 s, moves that aren't allowed: [0, 0]
+  o6                              +0.48 ± 0.24
+  o6b                             +0.63 ± 0.24
+  o6 minus o6b                    -0.15 ± 0.15   z -0.9   a session spreads 37.5
+weak-5b: 72000 sessions, 904 s, moves that aren't allowed: [0, 0]
+  o6                             +27.85 ± 0.21
+  o6b                            +27.86 ± 0.21
+  o6 minus o6b                    -0.01 ± 0.15   z -0.0   a session spreads 39.8
+formula-5b: 24000 sessions, 305 s, moves that aren't allowed: [0, 0]
+  o6                             +31.97 ± 0.31
+  o6b                            +32.51 ± 0.31
+  o6 minus o6b                    -0.54 ± 0.23   z -2.4   a session spreads 35.0
+amateur-5b: 24000 sessions, 285 s, moves that aren't allowed: [0, 0]
+  o6                             +16.61 ± 0.39
+  o6b                            +16.23 ± 0.39
+  o6 minus o6b                    +0.37 ± 0.28   z +1.3   a session spreads 43.3
+learned-5b: 24000 sessions, 314 s, moves that aren't allowed: [0, 0]
+  o6                             +34.98 ± 0.39
+  o6b                            +34.83 ± 0.38
+  o6 minus o6b                    +0.15 ± 0.26   z +0.6   a session spreads 40.8

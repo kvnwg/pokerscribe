@@ -1,0 +1,34 @@
+{
+ "spec": {
+  "players": 6,
+  "stack_bb": 25,
+  "menu": "spec:pre_hu=2.5x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a pre_mw=2.5x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a open_sb=3x+1.5l,a flop_hu=0.33,0.5,0.75,1,1.5,a/0.75,a/a turn_hu=0.5,1,1.5,a/0.75,a/a river_hu=0.5,1,1.5,a/0.75,a/a flop_mw=0.5,a/1,a/- turn_mw=0.66,a/1,a/- river_mw=0.66,a/1,a/- limp=merged",
+  "abstraction": "K200",
+  "training": {
+   "seed": 1321221,
+   "threads": 4,
+   "compact_scale": 100.0,
+   "regret_floor": -3100000.0,
+   "linear": [
+    1272000,
+    50880000
+   ],
+   "dense": {},
+   "every_hand": true,
+   "hands_per_deal": 128
+  },
+  "share": "spr13"
+ },
+ "until": 160000000,
+ "strategies": {
+  "at": [
+   40000000,
+   80000000
+  ]
+ },
+ "every_minutes": 30,
+ "report_minutes": 5,
+ "streamed_export": true,
+ "stage_prefix": "six-25",
+ "written_first": true
+}

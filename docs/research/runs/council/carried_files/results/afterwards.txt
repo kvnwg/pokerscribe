@@ -1,0 +1,22 @@
+practice: strangers [120, 120, 120], weak ones [60, 60, 60, 60, 60], copies 40
+today's line                       strangers second 13.05, small 23.01, out 12.68, mean 16.25% | weak 86.5% (folk 94, formula 93, amateur 95, learned 55, gut 96) | copies 0.00%
+      over rise=0.02: strangers 1.80 times, weak +3.2
+rise=0.02                          strangers second  7.08, small 13.23, out  6.78, mean  9.03% | weak 83.2% (folk 93, formula 91, amateur 94, learned 42, gut 96) | copies 0.00%
+      over rise=0.02: strangers 1.00 times, weak +0.0
+rise=0.04                          strangers second  3.43, small  5.77, out  3.73, mean  4.31% | weak 80.5% (folk 92, formula 91, amateur 93, learned 32, gut 96) | copies 0.00%
+      over rise=0.02: strangers 0.48 times, weak -2.7
+files                              strangers second  4.41, small  5.08, out  1.62, mean  3.70% | weak 81.4% (folk 90, formula 90, amateur 92, learned 39, gut 95) | copies 0.00%
+      over rise=0.02: strangers 0.41 times, weak -1.9
+files and rise=0.02                strangers second  1.71, small  2.19, out  0.64, mean  1.51% | weak 78.1% (folk 88, formula 88, amateur 92, learned 28, gut 94) | copies 0.00%
+      over rise=0.02: strangers 0.17 times, weak -5.1
+counted: strangers [240, 240, 240], weak ones [120, 120, 120, 120, 120], copies 80
+today's line                       strangers second 13.91, small 23.15, out 11.19, mean 16.09% | weak 87.2% (folk 93, formula 93, amateur 94, learned 61, gut 95) | copies 0.08%
+      over rise=0.02: strangers 1.65 times, weak +3.1
+rise=0.02                          strangers second  8.72, small 13.84, out  6.68, mean  9.75% | weak 84.2% (folk 91, formula 92, amateur 94, learned 48, gut 95) | copies 0.03%
+      over rise=0.02: strangers 1.00 times, weak +0.0
+rise=0.04                          strangers second  5.14, small  7.99, out  4.03, mean  5.72% | weak 80.8% (folk 89, formula 91, amateur 93, learned 36, gut 95) | copies 0.03%
+      over rise=0.02: strangers 0.59 times, weak -3.4
+files                              strangers second  4.70, small  8.80, out  1.27, mean  4.92% | weak 81.9% (folk 88, formula 90, amateur 92, learned 45, gut 94) | copies 0.05%
+      over rise=0.02: strangers 0.51 times, weak -2.3
+files and rise=0.02                strangers second  1.94, small  3.85, out  0.39, mean  2.06% | weak 78.5% (folk 86, formula 89, amateur 92, learned 33, gut 93) | copies 0.02%
+      over rise=0.02: strangers 0.21 times, weak -5.7

@@ -5,7 +5,7 @@
 use std::sync::{Arc, Mutex};
 
 use arena::{mix, Agent, SessionConfig};
-use council::agent::{agent, Council, Fixed, Named};
+use council::agent::{agent, Council, Fixed, Named, Trial};
 use council::File;
 use exam::play::{play_seen, Others};
 use exam::tables::{table, Kind};
@@ -20,13 +20,29 @@ impl File for toy::Toy {}
 const SEED: u64 = 1_316_605;
 const STREAM: u64 = 9;
 
-/// The safer council as it was frozen, on a small strategy that needs no file.
-fn council(home: bool) -> Arc<Council> {
-    let page = include_str!("../../../../docs/research/runs/council/FROZEN_PAYS.md");
-    let name = page.lines().find_map(|x| x.strip_prefix("council:")).expect("the frozen name on a line of its own");
-    let mut options = Named::parse(name).unwrap().options;
+/// The council of our best bot (`BRAVER`) and the one before it (`SAFER`), as they were frozen.
+const SAFER: &str = include_str!("../../../../docs/research/runs/council/FROZEN_PAYS.md");
+const BRAVER: &str = include_str!("../../../../docs/research/runs/exam/braver/FROZEN_BRAVER.md");
+
+/// One of them on a small strategy that needs no file, with every word of its name: the options and those of a trial
+/// (`rise=`, `copies=`, `pull=` and the like), which the name keeps apart. The mend for big raises belongs to the file, so it stays out.
+fn council(page: &str, home: bool) -> Arc<Council> {
+    let name = page.lines().find_map(|x| x.strip_prefix("council:")).expect("the frozen name on a line of its own").replace("&patch=MEND?from=1.6", "");
+    let Named { mut options, trial, .. } = Named::parse(&name).unwrap();
     options.fixed = options.fixed.map(|fixed| Fixed { home, ..fixed });
-    Arc::new(Council::new(Arc::new(toy::Toy), options))
+    Arc::new(Council::new(Arc::new(toy::Toy), options).on_trial(trial))
+}
+
+/// The council of our best bot has words of a trial, and `council` above plays with them: without them it makes other moves.
+#[test]
+fn the_words_of_a_trial_are_played_too() {
+    let name = BRAVER.lines().find_map(|x| x.strip_prefix("council:")).unwrap().replace("&patch=MEND?from=1.6", "");
+    let Named { options, trial, .. } = Named::parse(&name).unwrap();
+    assert_ne!(trial, Trial::default());
+    let without = Arc::new(Council::new(Arc::new(toy::Toy), options));
+    let hands = |council: Arc<Council>| in_the_arena(&agent("council", council), &Others::Weak(Kind::Formula), 300);
+    let (ours, other) = (hands(council(BRAVER, true)), hands(without));
+    assert!(ours.iter().zip(&other).any(|(a, b)| a.0 != b.0), "another council");
 }
 
 /// A hand as the arena played it: how it ended, and what the arm won with the all-in luck taken out.
@@ -70,9 +86,9 @@ fn again(table: &mut Table, played: &[Played], mut asked: impl FnMut(&mut Table,
 #[test]
 fn one_council_among_weak_players_plays_as_in_the_exam() {
     std::thread::scope(|scope| {
-        for kind in Kind::ALL {
+        for (page, kind) in [SAFER, BRAVER].into_iter().flat_map(|page| Kind::ALL.map(|kind| (page, kind))) {
             scope.spawn(move || {
-                let council = council(false);
+                let council = council(page, false);
                 let (ours, file) = (agent("council", council.clone()), agent("file", council.clone()));
                 let played = in_the_arena(&ours, &Others::Weak(kind), 300);
                 let mut seats: Vec<Seat> = table(kind, SEED, 0).unwrap().into_iter().map(Seat::Bot).collect();
@@ -87,8 +103,8 @@ fn one_council_among_weak_players_plays_as_in_the_exam() {
 
 #[test]
 fn five_councils_around_a_person_play_as_in_the_exam() {
-    let five = agent("council", council(false));
-    for (kind, chair) in [(Kind::Learned, 3), (Kind::Amateur, 0)] {
+    for (page, kind, chair) in [(SAFER, Kind::Learned, 3), (SAFER, Kind::Amateur, 0), (BRAVER, Kind::Learned, 3), (BRAVER, Kind::Amateur, 0)] {
+        let five = agent("council", council(page, false));
         let weak = table(kind, SEED, 1).unwrap().swap_remove(chair);
         let played = in_the_arena(&weak, &Others::Strong(five.clone()), 150);
         let mut seats = vec![Seat::Bot(five.clone()); 6];
@@ -101,8 +117,8 @@ fn five_councils_around_a_person_play_as_in_the_exam() {
 /// person plays as the council did in the arena, it names their move every time.
 #[test]
 fn the_adviser_is_the_council_that_would_sit_there() {
-    for home in [true, false] {
-        let council = council(home);
+    for (page, home) in [(SAFER, true), (SAFER, false), (BRAVER, true), (BRAVER, false)] {
+        let council = council(page, home);
         let played = in_the_arena(&agent("council", council.clone()), &Others::Weak(Kind::Learned), 300);
         let plain = in_the_arena(&agent("file", Arc::new(Council::new(Arc::new(toy::Toy), Named::parse("x?kinds=none&salt=1&home=seat").unwrap().options))), &Others::Weak(Kind::Learned), 300);
         assert!(played.iter().zip(&plain).any(|(a, b)| a.0 != b.0), "the council does something of its own, or this says nothing");
@@ -144,10 +160,16 @@ impl lbr::Strategy for Stays {
 /// is heard at every third decision only gives the same answers there as one that is heard at all: what it knows doesn't depend on being heard.
 #[test]
 fn the_bot_that_thinks_too_sits_and_advises_as_in_the_exam() {
-    let both = Arc::new(search::both::Both::new(council(false), Arc::new(Stays)).unwrap());
+    for page in [SAFER, BRAVER] {
+        the_bot_that_thinks_too(page);
+    }
+}
+
+fn the_bot_that_thinks_too(page: &str) {
+    let both = Arc::new(search::both::Both::new(council(page, false), Arc::new(Stays)).unwrap());
     let bot = search::both::agent("both", both.clone());
     let played = in_the_arena(&bot, &Others::Weak(Kind::Learned), 300);
-    for other in [agent("council", council(false)), search::agents::shared_agent("searcher", Arc::new(Stays), false)] {
+    for other in [agent("council", council(page, false)), search::agents::shared_agent("searcher", Arc::new(Stays), false)] {
         let other = in_the_arena(&other, &Others::Weak(Kind::Learned), 300);
         assert!(played.iter().zip(&other).any(|(a, b)| a.0 != b.0), "each of the two does something of its own, or this says nothing");
     }

@@ -13,7 +13,7 @@ use search::agents::KnowingPlayer;
 use search::cards::{combo_cards, NUM_COMBOS};
 use search::grow::{evidence, share, Grow, Note};
 use search::over::{nearest, Over};
-use search::multi::{choose, exact_on, DepthRule, ExactHands, MultiSettings, MultiSolve, MultiSpot};
+use search::multi::{choose, exact_on, DepthRule, ExactHands, Kind, MultiSettings, MultiSolve, MultiSpot, MultiTree};
 use search::quality::hands::{file_action, play, tables, COPIES, HERO};
 use search::quality::reading::{bits, read_table};
 use search::quality::spots::{collect, score, KindReading, Reference, SpotKind};
@@ -87,10 +87,10 @@ fn multi(iterations: u64, focus: bool) -> Multiway {
     })
 }
 
-/// A checked-down limped pot of three at the river, from seed `seed`.
-fn river_of_three(seed: u64) -> State {
-    let config = Config::new(&[2_000; 3], 50, 100, 0, 0).unwrap();
-    let mut s = State::new(&config, Cards::from_seed(seed, 3, 2)).unwrap();
+/// A checked-down limped pot of `players` at the river, from seed `seed`.
+fn river_of(players: usize, seed: u64) -> State {
+    let config = Config::new(&vec![2_000; players], 50, 100, 0, 0).unwrap();
+    let mut s = State::new(&config, Cards::from_seed(seed, players, 2)).unwrap();
     while s.street() != Street::River {
         let a = if s.legal_actions().check { Action::Check } else { Action::Call };
         s.apply(a).unwrap();
@@ -98,8 +98,8 @@ fn river_of_three(seed: u64) -> State {
     s
 }
 
-/// `count` hands of each of three seats, at drawn weights.
-fn ranges(count: usize, seed: u64) -> Vec<Vec<f64>> {
+/// `count` hands of each of `players` seats, at drawn weights.
+fn ranges(players: usize, count: usize, seed: u64) -> Vec<Vec<f64>> {
     let mut rng = Rng::new(seed);
     let mut one = || {
         let mut w = vec![0.0; NUM_COMBOS];
@@ -108,13 +108,18 @@ fn ranges(count: usize, seed: u64) -> Vec<Vec<f64>> {
         }
         w
     };
-    (0..3).map(|_| one()).collect()
+    (0..players).map(|_| one()).collect()
 }
 
-/// Runs `check` on the solved river of a small spot: the solver after `passes`, and its game.
+/// Runs `check` on the solved river of a small spot of three: the solver after `passes`, and its game.
 fn on_river(passes: u32, check: &mut dyn FnMut(&River<'_>, &search::multi::MultiGame<ExactHands>)) {
-    let state = river_of_three(4);
-    let weights = ranges(60, 9);
+    on_river_of(3, 60, passes, check)
+}
+
+/// The same with `players`, each with `hands` hands.
+fn on_river_of(players: usize, hands: usize, passes: u32, check: &mut dyn FnMut(&River<'_>, &search::multi::MultiGame<ExactHands>)) {
+    let state = river_of(players, 4);
+    let weights = ranges(players, hands, 9);
     let choice = choose(&state, &[], DepthRule::END);
     let spot = MultiSpot {
         start: &state,
@@ -144,6 +149,77 @@ fn the_river_reference_nears_an_equilibrium_by_the_exact_measure() {
     let (early, late) = (share(4), share(96));
     assert!(late < 0.4 * early, "{early} then {late}");
     assert!(late < 0.05, "{late} of the pot");
+}
+
+/// What the seats can win from each other's play by best replies, together, in shares of the pot: every deal of a small spot one by one, no
+/// card twice. For any number of seats, where [`exact_on`] knows two and three.
+fn every_deal(game: &search::multi::MultiGame<ExactHands>, board: &[Card], play: &dyn Fn(u32, usize, &mut [f64])) -> f64 {
+    let (tree, seats, rank) = (game.tree(), game.ranges(), ranks_on(board));
+    // The weight of each deal left at `node`, for the hand of `me` in all of them: its best reply, and its own play.
+    #[allow(clippy::too_many_arguments)]
+    fn walk(tree: &MultiTree, node: u32, me: usize, deals: &[([usize; 6], f64)], rank: &[u32], best: bool, play: &dyn Fn(u32, usize, &mut [f64])) -> f64 {
+        let n = tree.node(node);
+        if n.kind != Kind::Decision {
+            let pays = |(hands, w): &([usize; 6], f64)| {
+                let ranks = std::array::from_fn(|s| if hands[s] < NUM_COMBOS { rank[hands[s]] } else { 0 });
+                w * tree.payoff(node, &ranks, me)
+            };
+            return deals.iter().map(pays).sum();
+        }
+        let (m, seat) = (tree.num_actions(node), n.seat as usize);
+        let mut row = vec![0.0; m];
+        let below = |a: usize, deals: &[([usize; 6], f64)]| walk(tree, tree.child(node, a), me, deals, rank, best, play);
+        if seat == me {
+            play(node, deals[0].0[me], &mut row);
+            let values: Vec<f64> = (0..m).map(|a| below(a, deals)).collect();
+            return if best { values.into_iter().fold(f64::MIN, f64::max) } else { values.iter().zip(&row).map(|(v, p)| v * p).sum() };
+        }
+        let rows: Vec<Vec<f64>> = deals.iter().map(|d| { play(node, d.0[seat], &mut row); row.clone() }).collect();
+        (0..m).map(|a| below(a, &deals.iter().zip(&rows).map(|(d, r)| (d.0, d.1 * r[a])).collect::<Vec<_>>())).sum()
+    }
+    let mut deals = vec![([NUM_COMBOS; 6], 1.0, lbr::card_mask(board))];
+    for r in seats {
+        deals = deals.iter().flat_map(|d| r.combos.iter().zip(&r.weights).filter_map(move |(&c, &w)| {
+            let mask = lbr::card_mask(&combo_cards(c as usize));
+            let mut hands = d.0;
+            hands[r.seat] = c as usize;
+            (d.2 & mask == 0).then_some((hands, d.1 * w, d.2 | mask))
+        })).collect();
+    }
+    let total: f64 = deals.iter().map(|d| d.1).sum();
+    let mut won = 0.0;
+    for r in seats {
+        for &c in &r.combos {
+            let mine: Vec<([usize; 6], f64)> = deals.iter().filter(|d| d.0[r.seat] == c as usize).map(|d| (d.0, d.1)).collect();
+            if !mine.is_empty() {
+                won += walk(tree, 0, r.seat, &mine, &rank, true, play) - walk(tree, 0, r.seat, &mine, &rank, false, play);
+            }
+        }
+    }
+    won / total / tree.state(0).pot() as f64
+}
+
+/// Four players too, by a measure that deals every hand to every seat and no card twice, which the solver itself leaves out.
+#[test]
+fn the_river_reference_nears_an_equilibrium_with_four_players_too() {
+    let share = |players: usize, hands, passes| {
+        let mut out = [f64::NAN; 2];
+        on_river_of(players, hands, passes, &mut |river, game| {
+            let policy = |n: u32, c: usize, o: &mut [f64]| river.average(n, c, o);
+            out[0] = every_deal(game, river_of(players, 4).board(), &policy);
+            if players == 3 {
+                out[1] = exact_on(game, &policy, 1).nash_conv_share();
+            }
+        });
+        out
+    };
+    // The measure itself: with three players it says what the engine's own says.
+    let [mine, engine] = share(3, 14, 8);
+    assert!(engine > 1e-3 && (mine - engine).abs() < 1e-6, "{mine} and {engine}");
+    // It doesn't go to 0: the solver lets two of the others hold the same card. With 12 hands a seat that is worth 0.072 of the pot, four
+    // seats together, after 96 passes and after 1,200 alike (with three players and 20 hands 0.03 to 0.045).
+    let ([early, _], [late, _]) = (share(4, 12, 4), share(4, 12, 96));
+    assert!(late < 0.1 * early && late < 0.1, "{early} then {late} of the pot");
 }
 
 #[test]
@@ -185,7 +261,7 @@ fn a_hand_that_always_wins_or_always_folds_is_worth_what_it_should_be() {
 
 #[test]
 fn ranks_on_a_board_are_the_evaluators() {
-    let state = river_of_three(7);
+    let state = river_of(3, 7);
     let rank = ranks_on(state.board());
     let of = |c: usize| {
         let cards: Vec<eval::Card> = combo_cards(c)
@@ -204,6 +280,13 @@ fn ranks_on_a_board_are_the_evaluators() {
     assert_eq!(seen, 47 * 46 / 2);
 }
 
+/// The page looks at rivers of four only when somebody names them.
+#[test]
+fn rivers_of_four_are_off_unless_asked_for() {
+    assert!(!SpotKind::ALL.contains(&SpotKind::River4) && SpotKind::NAMED.contains(&SpotKind::River4));
+    assert!(!search::quality::page::Plan::default().kinds.contains(&SpotKind::River4));
+}
+
 #[test]
 fn every_kind_of_spot_is_scored_the_same_on_any_number_of_threads() {
     let file = file();
@@ -218,10 +301,12 @@ fn every_kind_of_spot_is_scored_the_same_on_any_number_of_threads() {
         passes: 12,
         hands: 2,
     };
-    for kind in SpotKind::ALL {
+    for kind in SpotKind::NAMED {
         let spots = collect(&file, kind, 2, 1, 20_000, None);
         assert_eq!(spots.len(), 2, "{}", kind.name());
-        assert!(spots.iter().all(|s| kind != SpotKind::River3 || s.table == "stations"));
+        assert!(spots.iter().all(|s| !kind.multiway() || s.table == "stations"));
+        let in_it = |s: &State| (0..6).filter(|&p| !s.is_folded(p)).count();
+        assert!(spots.iter().all(|s| in_it(&s.state) == match kind { SpotKind::River3 => 3, SpotKind::River4 => 4, _ => 2 }));
         let run = |threads| {
             agents.iter().for_each(|a| a.clear());
             let pool = rayon::ThreadPoolBuilder::new().num_threads(threads).build().unwrap();
@@ -236,9 +321,9 @@ fn every_kind_of_spot_is_scored_the_same_on_any_number_of_threads() {
                 assert!(x.file > -1e-4 * a.pot && x.searcher.unwrap_or(0.0) > -1e-4 * a.pot);
             }
         }
-        // The searcher of pots of two alone leaves the river of three to the file.
+        // The searcher of pots of two alone leaves the rivers of three and four to the file.
         let left = KindReading::of(kind, &one, 0);
-        assert_eq!(left.passes().is_none(), kind == SpotKind::River3);
+        assert_eq!(left.passes().is_none(), kind.multiway());
         assert_eq!(KindReading::of(kind, &one, 1).left, 0);
     }
 }
@@ -558,6 +643,9 @@ fn the_decisions_are_counted_by_the_size_of_the_pot() {
     assert!(on.bigger.decisions >= 10 && on.rows > 0);
     assert_eq!(on.rows_pass(), Some(false));
     assert!(on.rows <= on.bigger.decisions);
+    let sum = |k: usize| on.by_players.iter().map(|x| x[k]).sum::<u64>();
+    assert_eq!((sum(0), sum(1)), (on.rows, on.thin));
+    assert!(on.by_players[0][0] > 0);
     // What has enough stops: neither size of pot runs far past it while the other is short.
     let block = 8 * tables().len() as u64;
     for pots in [on.two, on.bigger] {
@@ -690,7 +778,7 @@ impl search::multi::MultiPolicy for Averages<'_> {
 #[test]
 fn the_turn_judge_nears_an_equilibrium_by_the_exact_measure() {
     let (state, rung) = turn_of_three(4);
-    let weights = ranges(12, 9);
+    let weights = ranges(3, 12, 9);
     let spot = MultiSpot {
         start: &state,
         board: state.board(),
