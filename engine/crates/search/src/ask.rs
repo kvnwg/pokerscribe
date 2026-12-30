@@ -16,6 +16,9 @@
 //! turn into questions. It plays on as if it had checked, because its file reads one blind as a check. So does an attacker who knows it: whether it asks doesn't hang on our
 //! cards, only on what everybody has seen ([`Laid`]).
 //!
+//! **With a searcher underneath** its name should say `tiny=check` ([`crate::over`]). Without it the searcher doesn't know its own bet: it leaves the rest of the street
+//! to the file, and takes its hands on the next one for those before the bet.
+//!
 //! It is not strength: a player who thinks for himself has no such hole. What it wins from players with a book belongs on a line of its own.
 //!
 //! By name: `ask:WORDS:NAME`, NAME a `both:`, a `council:` with `salt=N` or any strategy, WORDS `on` or some of [`Words::parse`]'s joined by `&`.

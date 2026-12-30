@@ -45,6 +45,8 @@
 //!   makes by a size the strategy doesn't make there ([`oddness`]), in this hand (`docs/research/runs/adapting/README.md`); `unless=lost`: it rests
 //!   where the file's own game can't follow the hand, and the file only checks or calls. With other stacks than the file was trained at it does so without the
 //!   word (`docs/research/runs/stack_sizes/README.md`);
+//! - `tiny=check`: a first bet of its own of a seventh of the pot at most, which its solve doesn't have, was a check of its own ([`crate::ask`]). Without
+//!   it the file plays the rest of the round after such a bet, and in the next one its own hands are as they were before the bet;
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
 //! `blind=X/Y`, `odd=` and `safe=` guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
@@ -88,6 +90,8 @@ pub struct Guess {
     pub blind_late: [Option<f64>; 2],
     /// The safeguard's share ([`Safe`]).
     pub safe: Option<f64>,
+    /// Its own hands, for once: a tiny first bet that its solve doesn't have was made with the hands that it checks ([`stood_for_a_check`]).
+    pub own_tiny: bool,
 }
 
 impl Guess {
@@ -222,12 +226,14 @@ impl Named {
                     let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x < 1.0);
                     rule.get_or_insert_default().upto = share.ok_or(format!("upto={value}: a share, such as 0.05"))?;
                 }
+                "tiny" if value == "check" => guess.own_tiny = true,
+                "tiny" => return Err(format!("tiny={value}: check")),
                 "menu" => menu = Some(value.to_string()),
                 "told" => told = Some(value.to_string()),
                 "stop" => settings.read_stops(value)?,
                 "live" => settings.live = Some(How::parse(value).map_err(|e| format!("live={e}"))?),
                 "live-turn" => settings.live_turn = Some(How::parse(value).map_err(|e| format!("live-turn={e}"))?),
-                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, blind-turn, blind-river, odd, safe, told, step, anchor, known, floor, only, at, upto, unless, live, live-turn and menu")),
+                _ => return Err(format!("{key}=: the options are streets, iters, stop, blind, blind-turn, blind-river, odd, safe, told, step, anchor, known, floor, only, at, upto, unless, tiny, live, live-turn and menu")),
             }
         }
         let (flop, turn) = streets.ok_or("streets= is needed: river, turn+river, flop+river or flop+turn+river")?;
@@ -749,13 +755,14 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
                 _ => {
                     let extras: Vec<Extra> = last.as_ref().map(|s| s.extras.clone()).unwrap_or_default();
                     let extras = extras_for(&start_state, &*self.menus, extras, &actions[..k])?;
+                    let frozen = if self.guess.own_tiny { with_the_tiny(&start_state, &*self.menus, &extras, &actions, &frozen) } else { frozen.clone() };
                     let ranges = helper.map_or_else(|| self.start_ranges(public, street, me), |x| self.helped_ranges(x, public, street, me));
                     let inputs = Inputs {
                         start: &start_state,
                         board: board_at(public.board(), street),
                         weights: [ranges.seat(seats[0]), ranges.seat(seats[1])],
                         extras,
-                        frozen: frozen.clone(),
+                        frozen,
                         searcher: player,
                     };
                     let mut bounded = Extras { bound: self.limit.bound(street, None), ..Extras::default() };
@@ -799,6 +806,36 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     }
 }
 
+/// Whether `action` at `state` is a first bet of a seventh of the pot at most: the one-blind question stands where the bot checks ([`crate::ask`]).
+fn stood_for_a_check(state: &State, action: Action) -> bool {
+    matches!(action, Action::RaiseTo(x) if state.max_bet() == 0 && x * 7 <= state.pot())
+}
+
+/// Where the check is among a solve's `actions`, if `action` stands for it and isn't among them itself.
+fn check_for(state: &State, actions: &[Action], action: Action) -> Option<usize> {
+    let known = !stood_for_a_check(state, action) || find_action(state, actions, action).is_some();
+    actions.iter().position(|&a| a == Action::Check).filter(|_| !known)
+}
+
+/// The searcher's earlier decisions of the round, on the tree with `extras`: where it made a tiny bet that its solve didn't have, `actions` say, the hands that it
+/// checked there have made it, all of them, because whether it bets hangs on nobody's cards.
+fn with_the_tiny(start: &State, menus: &dyn Offers, extras: &[Extra], actions: &[Action], frozen: &[(Vec<Action>, Vec<f32>)]) -> Vec<(Vec<Action>, Vec<f32>)> {
+    let (new, old) = (StreetTree::build(start, menus, extras), StreetTree::build(start, menus, &[]));
+    let fit = |(path, rows): &(Vec<Action>, Vec<f32>)| {
+        let kept = || (path.clone(), rows.clone());
+        // Only the round's first bet can be one, so the solve that this row is from had the plain tree up to here.
+        let (Ok(a), Ok(b)) = (old.walk(path), new.walk(path)) else { return kept() };
+        let (Kind::Decision { actions: had, .. }, Kind::Decision { actions: has, .. }) = (&old.nodes[a].kind, &new.nodes[b].kind) else { return kept() };
+        let Some(check) = actions.get(path.len()).and_then(|&x| check_for(&old.nodes[a].state, had, x)) else { return kept() };
+        if rows.len() % had.len() != 0 {
+            return kept();
+        }
+        let from: Vec<Option<usize>> = has.iter().map(|x| if *x == Action::Check { None } else { Some(had.iter().position(|y| y == x).unwrap_or(check)) }).collect();
+        (path.clone(), rows.chunks_exact(had.len()).flat_map(|row| from.iter().map(|k| k.map_or(0.0, |k| row[k]))).collect())
+    };
+    frozen.iter().map(fit).collect()
+}
+
 /// A solve whose leaf values are worked out on the spot reads no leaf tables, so it asks for no place in them.
 struct NoTables;
 
@@ -825,7 +862,8 @@ impl<S: Strategy + Send + Sync + ?Sized> ActionModel for Own<'_, S> {
         };
         let node = &plan.solve.tree.nodes[plan.node];
         let Kind::Decision { actions, .. } = &node.kind else { unreachable!("a plan is at a decision") };
-        let at = find_action(&node.state, actions, action);
+        let tiny = || self.0.guess.own_tiny.then(|| check_for(&node.state, actions, action)).flatten();
+        let at = find_action(&node.state, actions, action).or_else(tiny);
         for (hand, slot) in hands.iter().zip(out.iter_mut()) {
             let row = plan.solve.position(plan.player, combo_index(hand[0], hand[1])).map(|pos| plan.solve.row(plan.node, pos));
             *slot = at.and_then(|a| row.map(|r| r[a] as f64)).unwrap_or(0.0);
@@ -1166,6 +1204,60 @@ mod tests {
     fn apart(both: &[[ActionProbs; 2]]) -> f64 {
         let one = |x: &[ActionProbs; 2]| [Action::Fold, Action::Check, Action::Call].map(|a| (x[0].prob(a) - x[1].prob(a)).abs());
         both.iter().flat_map(one).fold(0.0, f64::max)
+    }
+
+    /// The one-blind question ([`crate::ask`]): the searcher goes on thinking after it, with the hands that it checks.
+    #[test]
+    fn a_tiny_bet_of_its_own_stands_for_its_check() {
+        assert!(Named::parse("streets=river&tiny=bet@call").is_err());
+        let after = |options: &str, bet: Chips, raise: Chips| {
+            let (mut state, over) = (river(325), toy(options));
+            [Action::RaiseTo(bet), Action::RaiseTo(raise)].into_iter().for_each(|a| state.apply(a).unwrap());
+            (apart(&both(&over, &state)), over.counts().left)
+        };
+        let ((plain, all), (read, none)) = (after("blind=0.2", 100, 600), after("blind=0.2&tiny=check", 100, 600));
+        assert!(plain == 0.0 && all > 100 && read > 0.1 && none == 0, "{plain} {all}, {read} {none}");
+        // Another odd size of its own is no question.
+        assert_eq!(after("blind=0.2&tiny=check", 437, 1_500).0, 0.0);
+
+        // In the solve after it, its hands in the place of the bet are those that it checked.
+        let state = river(325);
+        let over = toy("blind=0.2&tiny=check");
+        let mut asked = state.clone();
+        [Action::RaiseTo(100), Action::RaiseTo(600)].into_iter().for_each(|a| asked.apply(a).unwrap());
+        let (first, then) = (over.plan(&PublicState::new(&state)).unwrap(), over.plan(&PublicState::new(&asked)).unwrap());
+        let of = |plan: &Plan| {
+            let Kind::Decision { actions, .. } = &plan.solve.tree.nodes[0].kind else { unreachable!() };
+            let at = |a: Action| actions.iter().position(|&x| x == a);
+            (actions.len(), at(Action::Check).unwrap(), at(Action::RaiseTo(100)))
+        };
+        let ((n, check, None), (m, zero, Some(bet))) = (of(&first), of(&then)) else { panic!("only the second has the bet") };
+        assert_eq!(m, n + 1);
+        for pos in 0..first.solve.combos[first.player].len() {
+            assert_eq!([first.solve.row(0, pos)[check], 0.0], [then.solve.row(0, pos)[bet], then.solve.row(0, pos)[zero]]);
+        }
+    }
+
+    #[test]
+    fn on_the_next_street_it_knows_its_own_hands_after_a_question_as_after_a_check() {
+        let mine = |options: &str, bet: Action, answer: Action| {
+            let named = Named::parse(&format!("streets=turn+river&iters=30/30&{options}@x")).unwrap();
+            let menus = Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap());
+            let over = Over::new(Arc::new(Toy), menus, named.settings, Limit::default(), true).unwrap().guessing(named.guess).unwrap();
+            let mut s = nlhe::State::from_seed(&nlhe::Config::new(&[4_000; 3], 50, 100, 0, 0).unwrap(), 5);
+            [Action::RaiseTo(325), Action::Fold, Action::Call, Action::Check, Action::Check].into_iter().for_each(|a| s.apply(a).unwrap());
+            let me = s.current_player().unwrap();
+            [bet, answer].into_iter().for_each(|a| s.apply(a).unwrap());
+            assert_eq!(s.street(), Street::River);
+            let r = over.ranges(&PublicState::new(&s), Street::River, me);
+            let all: f64 = r.seat(me).iter().sum();
+            r.seat(me).iter().map(|w| w / all).collect::<Vec<f64>>()
+        };
+        let far = |a: &[f64], b: &[f64]| a.iter().zip(b).map(|(x, y)| (x - y).abs()).sum::<f64>();
+        let checked = mine("blind=0.2&tiny=check", Action::Check, Action::Check);
+        assert!(far(&checked, &mine("blind=0.2&tiny=check", Action::RaiseTo(100), Action::Call)) < 1e-9);
+        let lost = far(&checked, &mine("blind=0.2", Action::RaiseTo(100), Action::Call));
+        assert!(lost > 0.05, "without the word it takes them for the hands before the bet: {lost}");
     }
 
     #[test]
