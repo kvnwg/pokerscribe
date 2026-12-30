@@ -8,3 +8,10 @@
 2026-12-30T12:03:50Z files here: five patch second big out; cards: k200 k200-second buckets-200
 2026-12-30T12:04:11Z plays counted-gut.schoolA+schoolB+schoolD+schoolE+schoolF.csv
 2026-12-30T12:06:00Z counted-gut.schoolA+schoolB+schoolD+schoolE+schoolF.csv is there
+2026-12-30T12:06:07Z waits for 35 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:06:40Z waits for 25 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:07:13Z waits for 15 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:07:46Z waits for 10 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:08:51Z waits for 5 pairs of table and file, schools there: schoolA schoolB schoolC schoolD schoolE schoolF
+2026-12-30T12:10:28Z the evenings are whole
+2026-12-30T12:10:28Z it is over
