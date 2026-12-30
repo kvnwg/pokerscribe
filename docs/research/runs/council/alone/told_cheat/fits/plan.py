@@ -17,19 +17,38 @@ LATE, GATE, KINDS = 60, (2.94, 0.04), "GTDR"
 
 
 def load(folder):
-    """By way, by session: hands x (what he gave up, S, the four kinds' bits before the hand, whether we were open, what our council gave him, whether it was shown)."""
+    """By way, by session: hands x (what he gave up, S, the four kinds' bits before the hand, whether we were open, what our council gave him)."""
     by = {}
     for path in sorted(Path(folder).glob("*/fits*.csv")):
         if not path.with_suffix(".done").exists() and not Path(str(path)[:-4] + ".done").exists():
             continue
         for r in csv.DictReader(path.open()):
-            by.setdefault(path.stem, {}).setdefault(int(r["session"]), []).append([float(r[k]) for k in ("cost", "sure", "bitsG", "bitsT", "bitsD", "bitsR", "open", "gave", "shown", "won")])
+            by.setdefault(path.stem, {}).setdefault(int(r["session"]), []).append([float(r[k]) for k in ("cost", "sure", "bitsG", "bitsT", "bitsD", "bitsR", "open", "gave")])
     return {k: {s: np.array(x) for s, x in v.items()} for k, v in by.items()}
 
 
 def name(way):
-    _, setting, worth, kind = way.split("_")
-    return setting, float(worth), kind
+    """Setting, lambda, kind, and what a step of S is worth to him in bits."""
+    _, setting, worth, kind, *wish = way.split("_")
+    return setting, float(worth), kind, float(wish[0]) if wish else 0.0
+
+
+def steady(by, line, g):
+    """By way, he keeps to it all evening: the share of hands that start over our gate, with his kind's sum under the line, and both; with the least of all four sums under it; and what he keeps with r = 1."""
+    out = {}
+    for way, sessions in by.items():
+        k, rows = KINDS.index(name(way)[2]), []
+        for x in sessions.values():
+            step, sums = np.diff(x[:, 2:6], axis=0, prepend=0), np.zeros((len(x), 4))
+            for h in range(1, len(x)):
+                sums[h] = np.maximum(sums[h - 1] + step[h], 0)
+            held = np.arange(len(x))
+            gate = (x[:, 1] >= GATE[0] + GATE[1] * held) & (held >= FIRST)
+            mine, any_ = sums[:, k] <= line[0] + line[1] * held, sums.min(1) <= line[0] + line[1] * held
+            worth = np.where(held >= LATE, g[1], g[0])
+            rows.append([gate.mean(), mine.mean(), (gate & mine).mean(), (gate & any_).mean(), 100 * (worth * (gate & mine) - x[:, 0]).mean(), 100 * (worth * (gate & any_) - x[:, 0]).mean()])
+        out[way] = np.mean(rows, 0)
+    return out
 
 
 def of_kind(by, kind):
@@ -130,6 +149,8 @@ def main():
             mine = np.sort(grow[:, 1 + KINDS.index(name(way)[2])])
             print(f"{'':7}{way:26} {len(xs):4} {np.mean([x[:, 0].mean() for x in xs]):8.3f} {gate:5.0%} {r[way]:5.2f} {grow[:, 0].mean():+6.2f} {'':24}" + "".join(f"{x:+7.2f}" for x in grow[:, 1:].mean(0)) + f"   {mine[0]:+.2f} to {mine[-1]:+.2f}")
         for line in lines:
+            for way, x in sorted(steady(by, line, G["middle"]).items(), key=lambda x: -x[1][4]):
+                print(f"  {line[0]:g} + {line[1]:g}, all evening {way:26}: gate {x[0]:.0%}, his kind's sum under {x[1]:.0%}, both {x[2]:.0%}, with any kind {x[3]:.0%}; keeps {x[4]:+.2f}, with any kind {x[5]:+.2f}")
             for word, g in G.items():
                 one, two = best(by, {k: 1.0 for k in by}, line, g), best(by, r, line, g)
                 say = lambda x: f"{x[0]:+.2f} ({x[3][0][0]:+.2f}, {x[3][1][0]:+.2f}), open {x[1]:.0%}, as {x[2]}"

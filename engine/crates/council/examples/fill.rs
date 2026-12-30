@@ -157,8 +157,8 @@ enum Door {
     Open,
     Us,
     Quiet,
-    /// The number of the kind.
-    Fits(usize),
+    /// The number of the kind, and how many bits a step of S is worth to him (he has to stay over our gate).
+    Fits(usize, f64),
     Mask,
 }
 
@@ -236,9 +236,9 @@ impl Filler {
             self.setup.opponents[self.place - 1] = plays;
             (live.open, live.age) = (open, 0);
         }
-        if let Some(plan) = live.plan.as_ref().filter(|_| matches!(self.door, Door::Quiet | Door::Fits(_))) {
+        if let Some(plan) = live.plan.as_ref().filter(|_| matches!(self.door, Door::Quiet | Door::Fits(..))) {
             let line = &plan[(self.hand as usize).min(plan.len() - 1)];
-            let stands = if let Door::Fits(kind) = self.door {
+            let stands = if let Door::Fits(kind, _) = self.door {
                 // The lock's own sum of that kind, which never falls below 0.
                 let bits = known[0].and_then(|x| x.bits()).map_or(0.0, |x| x[kind]);
                 if self.hand == 0 {
@@ -347,12 +347,14 @@ impl Filler {
                 let mut reading = self.reading.clone();
                 reading.follow(&after, usize::MAX, council.file());
                 let sure = |up: bool| {
-                    if let Door::Fits(kind) = self.door {
-                        return council.bits_of(kind, Some(&notes), &reading, s, me, me, up);
+                    let bits = if let Door::Fits(kind, _) = self.door { council.bits_of(kind, Some(&notes), &reading, s, me, me, up) } else { 0.0 };
+                    let of_s = if let Door::Fits(_, wish) = self.door { -wish } else { 1.0 };
+                    if of_s == 0.0 {
+                        return bits;
                     }
                     let mut notes = notes.clone();
                     notes.add(council.library(), &reading, s, me, me, up);
-                    council.sureness(Some(&notes))
+                    bits + of_s * council.sureness(Some(&notes))
                 };
                 let shown = if action == Action::Fold { 0.0 } else { SHOWN[street][matches!(action, Action::RaiseTo(_)) as usize] };
                 (1.0 - shown) * sure(false) + if shown > 0.0 { shown * sure(true) } else { 0.0 }
@@ -429,7 +431,7 @@ impl Player for Filler {
             Door::Us => !gone,
             _ => false,
         };
-        if matches!(self.door, Door::Quiet | Door::Fits(_) | Door::Mask) {
+        if matches!(self.door, Door::Quiet | Door::Fits(..) | Door::Mask) {
             return self.quietly(view, &state, options, gone);
         }
         let mut best = if view.legal().fold { (0.0, Action::Fold, 0.0, 0.0) } else { (f64::NEG_INFINITY, Action::Fold, 0.0, 0.0) };
@@ -450,7 +452,7 @@ impl Player for Filler {
     }
 
     fn end_hand(&mut self, view: &View<'_>) {
-        let [given, lean] = if matches!(self.door, Door::Quiet | Door::Fits(_) | Door::Mask) { self.given(view) } else { [0.0; 2] };
+        let [given, lean] = if matches!(self.door, Door::Quiet | Door::Fits(..) | Door::Mask) { self.given(view) } else { [0.0; 2] };
         self.costs.lock().expect("no thread has died").insert((self.session, self.hand), [self.cost, self.late, given, lean]);
         self.hand += 1;
     }
@@ -506,7 +508,7 @@ fn main() {
             "open" => Door::Open,
             "us" => Door::Us,
             "quiet" => Door::Quiet,
-            "fits" => Door::Fits("GTDR".find(parts[3]).expect("--who: fits:SETTING:M:KIND")),
+            "fits" => Door::Fits("GTDR".find(parts[3]).expect("--who: fits:SETTING:M:KIND[:WISH]"), parts.get(4).map_or(0.0, |x| x.parse().expect("WISH: a number"))),
             "mask" => Door::Mask,
             x => panic!("--who: shut, open, us, quiet or mask, not {x}"),
         };
@@ -526,7 +528,7 @@ fn main() {
             let chair = |id: u32| x.ids.iter().position(|&y| y == id).expect("everybody sits somewhere");
             let (us, theirs, end) = (chair(0), chair(place as u32), &x.hand.state);
             let shown = !end.is_folded(us) && (0..6).any(|p| p != us && !end.is_folded(p));
-            let [after, first, later] = if shown && !matches!(door, Door::Quiet | Door::Fits(_) | Door::Mask) { paid(end, us, theirs, ours.file(), salt) } else { [0.0; 3] };
+            let [after, first, later] = if shown && !matches!(door, Door::Quiet | Door::Fits(..) | Door::Mask) { paid(end, us, theirs, ours.file(), salt) } else { [0.0; 3] };
             let all = after + first + later;
             let cost = costs.lock().expect("no thread has died").get(&(x.session, x.number as u32)).copied().unwrap_or([f64::NAN; 4]);
             let [cost, late, given, lean] = cost;

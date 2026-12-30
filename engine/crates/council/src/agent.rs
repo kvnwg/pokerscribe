@@ -644,7 +644,9 @@ impl Council {
     pub fn bits_of(&self, kind: usize, notes: Option<&Notes>, reading: &Reading, s: &State, us: usize, seat: usize, up: bool) -> f64 {
         let count = self.options.fixed.as_ref().map_or(ASKED, |x| x.asked);
         let shown = up.then(|| crate::cards::Starts::get().at(s.hole_cards(seat)));
-        let dead = crate::cards::mask(&s.hole_cards(us)) | crate::cards::mask(s.board());
+        // Who asks about himself doesn't know anybody's cards, and his own are not cards that he can't have.
+        let known = if us == seat { 0 } else { crate::cards::mask(&s.hole_cards(us)) };
+        let dead = known | crate::cards::mask(s.board());
         let mut sum = crate::surprise::Surprise::default();
         let asked = self.asked_by(kind, notes, count);
         sum.add(asked.iter().map(|&(i, weight)| (&self.library[kind][i], weight)), &reading.boards, &reading.seen[seat], dead, shown);
