@@ -1,24 +1,34 @@
 # How much can a realistic cheat take? ($0)
 
-**Status, 30 December 2026, 01:22 UTC: the first ratio is read, after 8 of 16 sessions, and it isn't what we expected.** The rest plays on. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
+**Status, 30 December 2026, 02:55 UTC: the strikes at `agreed` are whole (16 sessions) and today's council has 8.** Because of the council a cheat with his own file takes as much as one who has ours, or more. What acting weak costs him, the paper and a farther file of his are being dealt. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
 
 **Like you're five.** All our figures so far are for a cheat who has stolen our robot's whole brain. Nobody has: it is locked away. So we now build a second cheat. He is just as clever and knows how our tricks work, but he has to guess our brain from his own robot, which he trained himself. We let both cheats play the same cards and see how much less the second one takes.
 
-## The first ratio (8 of 16 sessions, `agreed`, five of ours, full accounts, the lab files)
+## What a strike wins him (five of ours, full accounts, the lab files)
 
-Blinds a hand, read at 01:21 UTC (`reading-first.txt`):
+Blinds a hand, read at 02:50 UTC (`reading-16.txt`). The first reading, after 8 sessions at `agreed`, stands in `reading-first.txt` and said the same.
+
+**`agreed`, all 16 sessions:**
+
+| | `trap-all`: perfect | realistic | `trap6`: perfect | realistic |
+| --- | ---: | ---: | ---: | ---: |
+| From five of our plain files | +0.90 ± 0.14 | +0.12 ± 0.13 | +0.50 ± 0.06 | +0.07 ± 0.05 |
+| From five open councils | +1.79 ± 0.12 | +1.42 ± 0.09 | +1.16 ± 0.06 | +0.95 ± 0.07 |
+| **More, because of the council** | **+0.89 ± 0.14** | **+1.29 ± 0.17** | **+0.66 ± 0.07** | **+0.88 ± 0.09** |
+
+**Today's council, 8 of 16 sessions:**
 
 | | `trap-all`: perfect | realistic | `trap6`: perfect | realistic |
 | --- | ---: | ---: | ---: | ---: |
 | From five of our plain files | +1.02 ± 0.16 | +0.13 ± 0.14 | +0.57 ± 0.10 | +0.09 ± 0.07 |
-| From five open councils | +1.74 ± 0.22 | +1.30 ± 0.15 | +1.22 ± 0.09 | +1.02 ± 0.10 |
-| **More, because of the council** | **+0.72 ± 0.18** | **+1.17 ± 0.23** | **+0.66 ± 0.10** | **+0.93 ± 0.11** |
+| From five open councils | +1.42 ± 0.20 | +0.54 ± 0.16 | +0.84 ± 0.10 | +0.40 ± 0.07 |
+| **More, because of the council** | **+0.41 ± 0.15** | **+0.41 ± 0.14** | **+0.27 ± 0.08** | **+0.31 ± 0.08** |
 
-- **In all the realistic cheat takes less:** 0.75 ± 0.07 of what the perfect one takes with `trap-all`, 0.84 ± 0.06 with `trap6`.
-- **But because of the council he takes more, not less:** by 0.45 ± 0.12 and 0.28 ± 0.07 a hand (3.6 and 4 errors, on the same cards). The plan's main figure, the ratio of the worths, is **1.60 ± 0.20**.
+- **In all the realistic cheat takes less.** Of what the perfect one takes: at `agreed` 0.79 ± 0.04 with `trap-all` and 0.82 ± 0.04 with `trap6`, at today's council 0.38 ± 0.08 and 0.48 ± 0.08.
+- **But because of the council he takes no less.** At `agreed` he takes more: by 0.40 ± 0.09 and 0.22 ± 0.06 a hand (4.3 and 3.4 errors, on the same cards). At today's council the two are level. The plan's main figure, the ratio of the worths of `trap-all`, is **1.45 ± 0.12 at `agreed`** and 0.98 ± 0.50 at today's.
 - **Why, as far as the figures show:** the perfect cheat robs our plain file already, so there is less left to gain when the council opens. The realistic one wins next to nothing from our plain file. How the council strays from its file he knows as well as the perfect one does, and that carries over from his file to ours.
 - **What follows:** "more than from the plain file" for a cheat who has our file is **no upper bound** for what the council costs us against others. Our prices are built on that figure.
-- **What it doesn't say yet:** 8 sessions, one file of his, lab files, accounts that are always full. What he pays to get there is step 2. The row "in all" wasn't in the plan. It was added after the first reading, because the ratio alone would mislead.
+- **What it doesn't say yet:** one file of his, lab files, accounts that are always full. What he pays to get there is step 2. The row "in all" wasn't in the plan. It was added after the first reading, because the ratio alone would mislead.
 
 ## The two cheats
 
