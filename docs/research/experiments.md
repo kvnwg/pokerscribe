@@ -13917,7 +13917,7 @@ Somebody who raises and bets wildly to look weak and then strikes (`storms:100`)
 (kit ddc5affa, seeds 1,320,361, 363, 368, 369 as in `runs/council/alone/safer`). Read once at 09:25 UTC. An evening of 300 hands on paper, the bluffing paid for, bb/100, in brackets the upper figure:
 one of ours alone today's +4.8 (+7.2), **B -2.9 (+0.6)**, A +20.5 (+24.1); two +15.5 (+22.2), +7.3 (+9.4), +18.3 (+22.1); five +24.9 (+31.3), -0.8 (+0.1), +0.2 (+1.2). **B less today's -7.6 (-6.6) alone and -25.7
 (-31.1) with five, 5 allowed: B holds line 3 of `runs/exam/braver/PICK.md`; A fails it alone (+15.8, +16.9).** The disguise is real there too: an open hand of B gives him +1.34 ± 0.09 blinds with five of ours, +0.93 ± 0.08 more
-than after the best older disguise, but B's price and shared credit let him pay for a few such hands only. Not struck: one of B's kind alone after more than about 10 hands of bluffing.
+than after the best older disguise, but B's price and shared credit let him pay for a few such hands only. Not struck on the real file: one of B's kind alone after more than about 10 hands of bluffing. On the lab file a longer mask brought him nothing there (20 hands less the opening -0.053 ± 0.049, 100 hands -0.033 ± 0.061, 30 sessions; seeds 1,320,722 and 723), but its own rule stayed in between (+0.098 ± 0.071 against a line of 0.2).
 
 ## Research notes (paraphrased, with sources)
 
