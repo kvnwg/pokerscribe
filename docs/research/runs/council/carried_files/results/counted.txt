@@ -1,0 +1,5 @@
+counted: strangers [240, 240, 240], weak ones [120, 120, 120, 120, 120], copies 80
+today's line                       strangers second 13.91, small 23.15, out 11.19, mean 16.09% | weak 87.2% (folk 93, formula 93, amateur 94, learned 61, gut 95) | copies 0.08%
+rise=0.02                          strangers second  8.72, small 13.84, out  6.68, mean  9.75% | weak 84.2% (folk 91, formula 92, amateur 94, learned 48, gut 95) | copies 0.03%
+schoolA-3+schoolB-3+schoolD-3+schoolE-3+schoolF-3 strangers second  4.70, small  8.80, out  1.27, mean  4.92% | weak 81.9% (folk 88, formula 90, amateur 92, learned 45, gut 94) | copies 0.05%
+against strangers 0.51 times as often open as rise=0.02 (0.43 to 0.58), against weak ones -2.3 points: NOT PASSED

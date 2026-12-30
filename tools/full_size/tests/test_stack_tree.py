@@ -210,3 +210,35 @@ def test_a_config_that_isnt_this_kits_is_refused(change):
     change(cfg)
     with pytest.raises(T.J.Refused):
         S.check_config(cfg)
+
+
+@pytest.mark.parametrize("name", sorted(MC.FREE))
+def test_a_free_book_is_the_one_on_the_shelfs_page(name, tmp_path):
+    """Its settings are the committed ones; the recipe is `five`'s but for the depth, the players, the seed and the four cores."""
+    out, x = str(tmp_path / "x.json"), MC.FREE[name]
+    assert MC.main([name, out, "--cards", "K200"]) == 0
+    with open(out, encoding="utf-8") as f, open(os.path.join(K.RUNS, "stack_sizes", "shelf", f"{name}.json"), encoding="utf-8") as g:
+        got = json.load(f)
+        assert got == json.load(g)
+    spec, five = got["spec"], O.plan({"form": "five", "reading": ""})["training"]["trainer"]["spec"]
+    assert (spec["players"], spec["stack_bb"], spec["abstraction"]) == (x["players"], x["stack"], "K200")
+    assert {k: v for k, v in spec["training"].items() if k not in ("seed", "threads", "linear")} == {k: v for k, v in five["training"].items() if k not in ("seed", "threads", "linear")}
+    first, last = spec["training"]["linear"]
+    assert last == 40 * first and abs(last / got["until"] - 260 / 817.75) < 0.001 and got["strategies"]["at"][-1] < got["until"]
+    if x["players"] == 6:
+        assert (spec["menu"], spec["share"]) == (five["menu"], five["share"])
+    else:                                                                  # nobody shares: everything fits. The menu is the one of the first book for two
+        with open(os.path.join(K.RUNS, "two_players", "menus.txt"), encoding="utf-8") as f:
+            wide = next(line.split("\t")[1] for line in f if line.startswith("wide\t"))
+        assert "share" not in spec and spec["menu"].split() == f"spec:{wide}".split()
+    assert 12 * x["places"] < 8e9                                          # half of a free machine's memory
+    small = MC.free(name, "K200", small=True)
+    assert small["until"] == 400000 and small["spec"]["training"]["seed"] == MC.TRY_SEED != x["seed"]
+    with open(os.path.join(K.RUNS, "..", "seeds.json"), encoding="utf-8") as f:
+        low, high = next(a["seeds"] for a in json.load(f)["allocations"] if a["name"] == "shelf")
+    assert low <= x["seed"] <= high and low <= MC.TRY_SEED <= high
+
+
+def test_a_free_book_needs_its_card_groups():
+    with pytest.raises(SystemExit):
+        MC.main(["six-25", "out.json"])

@@ -1,0 +1,14 @@
+formula 408 sessions, amateur 440 sessions, learned 464 sessions, folk 272 sessions, gut 216 sessions; bb/100, the mean of formula, amateur, learned, then each
+As it is, over the plain file   +33.2 ±  1.1 | formula  +48.1 ±  2.3 | amateur  +22.1 ±  1.9 | learned  +29.3 ±  1.4 | folk  +30.4 ±  2.5 | gut  +71.1 ±  4.5
+  start                          -1.6 ±  0.8 | formula   -0.6 ±  1.7 | amateur   -3.2 ±  1.5 | learned   -1.0 ±  1.1 | folk   +0.2 ±  1.9 | gut   -0.2 ±  3.8  (408, 440, 464, 272, 216 sessions)
+  start, in chips                +0.6 ±  1.1 | formula   +1.7 ±  2.0 | amateur   -0.6 ±  2.0 | learned   +0.7 ±  1.8 | folk   +0.7 ±  3.2 | gut   +1.6 ±  5.1
+  wide                           +1.8 ±  0.9 | formula   +4.4 ±  1.9 | amateur   +1.2 ±  1.7 | learned   -0.1 ±  1.1 | folk   -2.6 ±  2.0 | gut   +4.4 ±  3.7  (408, 440, 464, 272, 216 sessions)
+  wide, in chips                 +3.3 ±  1.2 | formula   +7.2 ±  2.1 | amateur   +1.2 ±  2.2 | learned   +1.5 ±  1.8 | folk   -4.4 ±  3.1 | gut  +13.9 ±  5.7
+  wide+start                     +1.3 ±  0.9 | formula   +3.4 ±  1.8 | amateur   +1.6 ±  1.6 | learned   -1.2 ±  1.1 | folk   +0.3 ±  2.1 | gut   -0.8 ±  4.0  (408, 440, 464, 272, 216 sessions)
+  wide+start, in chips           +1.7 ±  1.1 | formula   +5.5 ±  2.1 | amateur   -0.3 ±  2.0 | learned   -0.1 ±  1.8 | folk   +0.9 ±  2.8 | gut   -1.8 ±  5.3
+  told: the five's own          +44.8 ±  1.7 | formula  +73.2 ±  3.4 | amateur  +41.2 ±  3.2 | learned  +20.2 ±  1.8  (256, 248, 304 sessions)
+  told: the five's own, in chips  +45.4 ±  2.1 | formula  +73.4 ±  3.9 | amateur  +45.5 ±  4.1 | learned  +17.1 ±  2.8
+  told: words                   +24.2 ±  1.6 | formula  +38.8 ±  3.6 | amateur  +10.4 ±  2.7 | learned  +23.3 ±  1.8  (256, 248, 304 sessions)
+  told: words, in chips         +23.4 ±  2.0 | formula  +37.5 ±  4.3 | amateur  +14.7 ±  3.4 | learned  +17.9 ±  2.8
+  told: mean                    +17.6 ±  1.6 | formula  +26.7 ±  3.3 | amateur   +2.2 ±  2.9 | learned  +23.8 ±  1.8  (256, 248, 304 sessions)
+  told: mean, in chips          +18.7 ±  2.1 | formula  +27.7 ±  4.4 | amateur  +10.5 ±  3.6 | learned  +17.9 ±  2.9
