@@ -7,6 +7,9 @@
 //!      [--draws 4000]          before the flop the most play-outs a move for a spot of --often (more by the root of how often it comes, up to 16 times), after it as many as this
 //!      [--often 100]           before the flop: a spot that came up more rarely is taken by chance and counts for this often
 //!      [--bot NAME]            after the flop: plays seat 0, and the map also says what is left by its moves; the file plays on in the play-outs
+//!      [--also 'NAME[;NAME...]']  other strategies that are asked at the same decisions and play nothing: their moves stand in `c`, and every move of theirs is paid too
+//!      [--from 1]              after the flop: only decisions from this street on (3: the river)
+//!      [--again ROWS]          no hands of its own: the decisions of these rows (same --seed, --part and --draws) once more, on the same draws
 //! ```
 //!
 //! The file sits in seat 0 with the button going round, `--others` in the five other seats. `--helpers` are other strong strategies: each picks a move as well, by
@@ -195,6 +198,7 @@ struct Map {
     others: Them,
     helpers: Vec<Them>,
     bot: Option<Shared>,
+    also: Vec<Shared>,
     menus: abstract_game::TableMenus,
     draws: usize,
 }
@@ -222,7 +226,12 @@ impl Map {
             bot.action_probs(&public, state.hole_cards(HERO), &mut probs);
             probs.as_slice().to_vec()
         });
-        menu.extend(bots.iter().flatten().map(|m| m.0));
+        let also: Vec<Vec<(Action, f64)>> = self.also.iter().map(|its| {
+            probs.clear();
+            its.action_probs(&public, state.hole_cards(HERO), &mut probs);
+            probs.as_slice().to_vec()
+        }).collect();
+        menu.extend(bots.iter().chain(&also).flatten().map(|m| m.0));
         for a in menu {
             if mine.iter().all(|m| m.0 != a) && state.legal_actions().allows(a) {
                 mine.push((a, 0.0));
@@ -234,7 +243,8 @@ impl Map {
         let moves: Vec<Action> = mine.iter().map(|x| x.0).collect();
         let shares = |m: &[(Action, f64)]| -> Vec<(usize, f64)> { m.iter().filter(|x| x.1 > 0.0).map(|x| (moves.iter().position(|&a| a == x.0).expect("in the list"), x.1)).collect() };
         let (file, bot) = (shares(&mine), bots.as_deref().map(shares));
-        let used: Vec<usize> = (0..moves.len()).filter(|&a| file.iter().chain(bot.iter().flatten()).any(|m| m.0 == a)).collect();
+        let also: Vec<_> = also.iter().map(|m| shares(m)).collect();
+        let used: Vec<usize> = (0..moves.len()).filter(|&a| file.iter().chain(bot.iter().chain(&also).flatten()).any(|m| m.0 == a)).collect();
         let every: Vec<usize> = (0..moves.len()).collect();
 
         // The move that the draws of `them` pick, and how far it is ahead of the file's mix (and of the bot's) on these same draws.
@@ -289,6 +299,13 @@ impl Map {
             line["b"] = json!(b);
             line["bot"] = against(bot, seen_bot, false);
         }
+        if !also.is_empty() {
+            line["c"] = json!(also.iter().map(|its| {
+                let mut c = vec![0.0; moves.len()];
+                its.iter().for_each(|&(a, p)| c[a] = round(p));
+                c
+            }).collect::<Vec<_>>());
+        }
         Some(line)
     }
 }
@@ -307,9 +324,11 @@ fn main() -> Result<(), String> {
         Ok(Them { plays: its.strategy, reads })
     }).collect::<Result<Vec<_>, String>>()?;
     let bot = args.contains_key("--bot").then(|| open("--bot")).transpose()?;
-    let map = Map { file: opened.strategy, others: Them { plays: open("--others")?, reads: None }, helpers, bot, menus: table.game().menus().clone(), draws: number("--draws", 4000)? as usize };
+    let also = args.get("--also").map_or(Ok(Vec::new()), |names| names.split(';').map(|n| search::agents::strategy(n).map(|x| x.strategy)).collect::<Result<Vec<Shared>, String>>())?;
+    let map = Map { file: opened.strategy, others: Them { plays: open("--others")?, reads: None }, helpers, bot, also, menus: table.game().menus().clone(), draws: number("--draws", 4000)? as usize };
     let (seed, first, count, often, part) = (need("--seed")?.parse::<u64>().map_err(|_| "--seed")?, number("--first", 0)?, number("--hands", 1000)?, number("--often", 100)?.max(1), need("--part")?);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4)? as usize).build().map_err(|e| e.to_string())?;
+    let since = number("--from", 1)?;
     let game = |hand: u64| Config::new(&[10_000; PLAYERS], 50, 100, 0, (hand % PLAYERS as u64) as usize).expect("a table");
     let start = |hand: u64| (State::from_seed(&game(hand), mix(mix(seed) ^ hand)), Rng::new(mix(mix(seed ^ 0x7468_7265) ^ hand)));
     let begun = std::time::Instant::now();
@@ -364,6 +383,26 @@ fn main() -> Result<(), String> {
                 })
             });
         }
+        "two" | "many" if args.contains_key("--again") => {
+            let text = std::fs::read_to_string(need("--again")?).map_err(|e| e.to_string())?;
+            let rows: Vec<Value> = text.lines().map(serde_json::from_str).collect::<Result<_, _>>().map_err(|e| e.to_string())?;
+            let rows: Vec<&Value> = rows.iter().filter(|x| x["street"].as_u64().is_some_and(|s| s >= since)).collect();
+            pool.install(|| {
+                rows.into_par_iter().with_max_len(1).for_each(|row| {
+                    let hand = row["hand"].as_u64().expect("a row after the flop");
+                    let (mut state, _) = start(hand);
+                    let mut nth = 1;
+                    for word in row["line"].as_str().expect("its moves").split(' ') {
+                        nth += u64::from(state.current_player() == Some(HERO) && state.street() != Street::Preflop);
+                        state.apply(match word { "f" => Action::Fold, "x" => Action::Check, "c" => Action::Call, r => Action::RaiseTo(r[1..].parse().expect("a size")) }).expect("it was played");
+                    }
+                    if let Some(mut x) = map.look(&state, mix(mix(seed ^ 0x6472_6177) ^ hand) ^ nth, None) {
+                        x["hand"] = json!(hand);
+                        println!("{x}");
+                    }
+                })
+            });
+        }
         "two" | "many" => pool.install(|| {
             (0..count as usize).into_par_iter().with_max_len(1).map(|i| first + i as u64).for_each(|hand| {
                 let ((mut state, mut rng), mut probs) = (start(hand), ActionProbs::new());
@@ -374,7 +413,7 @@ fn main() -> Result<(), String> {
                         let from = street_start(state.history(), state.street());
                         let began = rebuild(&config(&public), &state.history()[..from], board_at(state.board(), state.street())).active_mask().count_ones();
                         nth += 1;
-                        if (began == 2) == (part == "two") {
+                        if (began == 2) == (part == "two") && state.street().index() as u64 >= since {
                             if let Some(mut x) = map.look(&state, mix(mix(seed ^ 0x6472_6177) ^ hand) ^ nth, None) {
                                 x["hand"] = json!(hand);
                                 println!("{x}");

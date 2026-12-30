@@ -36,6 +36,7 @@ The method and most of the program are the other session's (`claude/yardstick-2`
 | `before-a`, `before-b`, `before-ours` | Stranger A, stranger B, five of ours | 1,321,861 to 863 | 1,000,000 hands |
 | `two-a`, `two-b`, `two-ours` | the same: after the flop, pots of two | 1,321,864 to 866 | 12,000 hands, more if there is time |
 | `many-a`, `many-b`, `many-ours` | the same: after the flop, three or more in | 1,321,867 to 869 | 20,000 hands |
+| `river-a`, `river-b` | A, B: only the river in pots of two, the file plays up to it (see "The river") | 1,321,870, 871 | as many hands as an hour a table gives, the same number at both |
 
 Practice that never counts: 1,321,900. Run by [`play.sh`](play.sh), read by [`read.py`](read.py); A and B count the same each. Errors: after the flop by hand; before it from the play-outs and from the chance of the rare spots.
 
@@ -93,4 +94,26 @@ bb/100 more than our bot's own moves, one decision at a time. 46 decisions in 10
 
 - **The 70 is a figure of lab files.** The knower has A's whole file, 35 minutes old, and sees at every board which hands it plays wrongly. One idea doesn't carry over to the next stranger: B's idea of the best move loses at A's table where nothing stands before us.
 - **The thinking is worth +5.3 ± 1.0 at A's table** (the same draws, its moves against the file's: flop +0.9 ± 0.3, turn +2.6 ± 0.6, river +1.8 ± 0.8; [`think.py`](think.py)). That is near what it won in its exam among strong files.
-- What it leaves of our own file's idea is on the river, mostly facing a bet. **This is so far the only place on the map where something is left that our bot could work out without knowing anybody.** A hint, from one table.
+- What it leaves of our own file's idea is on the river: +4.0 ± 1.4 of it facing a bet, +2.7 ± 1.1 with nothing to call. **This is so far the only place on the map where something is left that our bot could work out without knowing anybody.** A hint, from one table.
+
+## The river: which other way of thinking catches what is left? (written 21:29 UTC, before any of it was counted)
+
+The manager's question. At the same river decisions in pots of two, on the same draws, paid by the strangers who sit there: what are the moves of other thinkers worth against today's?
+
+**The unit, here and everywhere on this page: bb/100 over all hands, one decision at a time.** It isn't added up over a hand, and it isn't what a match would show.
+
+| Form | On the river | Known so far |
+| --- | --- | --- |
+| today | `blind=0.2&known=0.01`, thinking on the river only | |
+| a | `blind=0.05&known=0.01` | +0.20 ± 0.09 and +0.26 ± 0.06 at the outside bot, loses at one weak kind |
+| b | `leaning=river`, that is `blind=0.2&anchor=4&floor=0.0001` | +0.31 ± 0.09 at the outside bot, loses at weak tables |
+| c | both: `blind=0.05&anchor=4&floor=0.0001` | |
+| d | `known=0` in the place of 0.01, that is `blind=0.2` without the rule against rare moves | |
+| e1 | our own file's idea of his hands and nothing else: `blind=0`, no rule against rare moves | |
+| e2 | no thinking at all: the best move if five of ours sat there (`adviser 2`, 4,000 play-outs), today's move where it isn't ahead by one error | +6.7 ± 1.8 at A's table |
+| the file | no thinking, the file's own move | |
+
+- **Two sets of hands.** First the river decisions of `two-a` and `two-b` once more (the hands where e2's +6.7 was found, so that figure is flattered). Then fresh hands, `river-a` and `river-b`, where the file plays up to the river: no thinking there, so many more hands. **What counts is the fresh set**, A and B the same; the first set stands beside it.
+- **How it is read:** each form's moves against today's, split into facing a bet and nothing to call. Errors by hand. Seven forms are compared, so the best of them looks a little better than it is; "ahead" is 2.5 errors at the two tables together, and no loss of more than one error at either.
+- All forms think on the river only (`streets=river`), so that they differ in one word. The whole bot, which has also thought on the flop and the turn, answers a little differently on the river; on the first set it stands beside them.
+- **What it can't say:** nothing about weak tables, where a, b lost before; nothing about somebody who answers us (e2 would be easy to read: it never mixes); and it is a coarse lab file.
