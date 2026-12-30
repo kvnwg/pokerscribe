@@ -2,6 +2,7 @@
 
     python3 read.py rows/*.tar.xz                 (or folders with the .jsonl files)
     python3 read.py --second rows2/*.tar.xz       the whole bot with its thinking
+    python3 read.py --short rows2/short-*.tar.xz  its short form: the outside bot and five of ours alone
 
 Everything is in bb/100: what our bot (the council; in the rows "with its head" the whole bot; beside it the plain file) wins more with the word than without it,
 plus or minus one standard error over the tables.
@@ -59,11 +60,13 @@ def mean(values):
     return m, math.sqrt(sum((x - m) ** 2 for x in values) / (n - 1) / n) if n > 1 else float("inf")
 
 
-def second(places):
+def second(places, short=False):
     """The second step: the whole bot with the word against the whole bot without it."""
     rows = gather(places)
     kinds = [("head-bot", "five of the outside bot"), ("head-ours", "five of ours, mended"),
              ("head-bait-3-0.3-himself", "one folds on purpose, then as always"), ("head-bait-3-0.3-least", "one folds on purpose, then least raise")]
+    kinds = kinds[:2] if short else kinds
+    sharp = {"head-bot": 1.5, "head-ours": 0.7} if short else {}
     print(f"{'':40}{'whole bot':>18}{'plain file':>18}{'tables':>8}")
     wrong, open_ = [], []
     for kind, name in kinds:
@@ -73,7 +76,7 @@ def second(places):
             continue
         (x, se), file = mean([v[0] for v in got]), mean([v[1] for v in got])
         print(f"{name:40}{x:+10.2f} ± {se:.2f}{file[0]:+11.2f} ± {file[1]:.2f}{len(got):8}")
-        if se > SHARP:
+        if se > sharp.get(kind, SHARP):
             open_.append(f"too few tables: {name}, ± {se:.2f}")
         if kind == "head-bot" and (x < FLOOR or x < 2.5 * se):
             wrong.append(f"wins {FLOOR:.0f} at the outside bot, clearly above 0: {x:+.2f} ± {se:.2f}")
@@ -125,4 +128,7 @@ def main(places):
 
 
 if __name__ == "__main__":
-    second(sys.argv[2:]) if sys.argv[1:2] == ["--second"] else main(sys.argv[1:])
+    if sys.argv[1:2] in (["--second"], ["--short"]):
+        second(sys.argv[2:], sys.argv[1] == "--short")
+    else:
+        main(sys.argv[1:])

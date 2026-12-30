@@ -1238,6 +1238,36 @@ mod tests {
         }
     }
 
+    /// Whoever never puts the question plays to the last digit as without the word, whole hands long and with all it remembers of its own decisions.
+    #[test]
+    fn without_a_question_the_word_changes_no_move() {
+        let bot = |options: &str| {
+            let named = Named::parse(&format!("streets=turn+river&iters=20/20&blind=0.2&{options}@x")).unwrap();
+            let menus = Arc::new(abstract_game::TableMenus::by_name("six-lean").unwrap());
+            Over::new(Arc::new(Toy), menus, named.settings, Limit::default(), true).unwrap().guessing(named.guess).unwrap()
+        };
+        let (plain, word) = (bot("known=0.01"), bot("known=0.01&tiny=check"));
+        let (mut thought, mut bets) = (0, 0);
+        for seed in 0..60 {
+            let mut s = nlhe::State::from_seed(&nlhe::Config::new(&[4_000; 3], 50, 100, 0, 0).unwrap(), seed);
+            let mut rng = nlhe::Rng::new(seed);
+            [Action::RaiseTo(325), Action::Fold, Action::Call].into_iter().for_each(|a| s.apply(a).unwrap());
+            while let Some(seat) = s.current_player() {
+                let (public, mut chances) = (PublicState::new(&s), [ActionProbs::new(), ActionProbs::new(), ActionProbs::new()]);
+                Toy.action_probs(&public, s.hole_cards(seat), &mut chances[2]);
+                plain.action_probs(&public, s.hole_cards(seat), &mut chances[0]);
+                word.action_probs(&public, s.hole_cards(seat), &mut chances[1]);
+                assert_eq!(chances[0].as_slice(), chances[1].as_slice(), "hand {seed}");
+                thought += (chances[0].as_slice() != chances[2].as_slice()) as u32;
+                let action = chances[0].sample(rng.next_u64() as f64 / u64::MAX as f64).unwrap();
+                assert!(!stood_for_a_check(&s, action) || s.is_all_in(seat));
+                bets += matches!(action, Action::RaiseTo(_)) as u32;
+                s.apply(action).unwrap();
+            }
+        }
+        assert!(thought > 60 && bets > 20, "{thought} {bets}");
+    }
+
     #[test]
     fn on_the_next_street_it_knows_its_own_hands_after_a_question_as_after_a_check() {
         let mine = |options: &str, bet: Action, answer: Action| {

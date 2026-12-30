@@ -61,13 +61,43 @@ All four: YES. Then the word is ready to be asked for in the next exam, and that
 
 **A stronger form may exist.** On the same day another session of this project found three sentences that win 21 ± 0.5 from `second` and 17 ± 0.5 from `small`, and nothing from us (`docs/research/runs/exam/thinker/fuzzing/README.md` on its branch, "Weapons"; its figures, not checked here): most of it on the turn, by betting a tenth of the pot unless the hand is good. That is another hole of the same family, small bets that a book reads as bigger ones, and it wins twice as much as one blind does. But it is a habit that is always on, and it shows the hand: whoever sees a tenth of the pot knows that we are weak. One blind says nothing about our cards. The two fit together: first the one-blind question finds out who plays from a book, then only he gets the tenth of the pot. That would be the next build, if this step says YES.
 
-**Start lines** (COMMIT is in the headline of the commit that says the kit is ready). Two machines that hold the outside bot, and four others that need only our own file. 80 minutes each, $0:
+**The short form, so that tonight's exam can have the word** (asked for at 15:00 UTC, written at 15:26, before a hand of it was played). Two machines that hold the outside bot, 60 minutes, two thirds of the time among five of ours: about 60 evenings there and 40 at the outside bot, with their own table numbers (from 61,000). Nobody folds on purpose in it; that stays with the four other machines and is read when they are in, and until then only the plain file's figures speak for it (0.2 ± 0.1 for him). The rule, read once (`read.py --short`):
+
+1. Among five of ours the middle isn't under -1, and it isn't clearly under -1 either (2 errors), and the error is under 0.7.
+2. At the outside bot it wins at least 5, and at least 2.5 of its errors, with an error under 1.5.
+3. `tiny=check` without a question of ours changes no move at all. That is a test, not a run: `without_a_question_the_word_changes_no_move` in `engine/crates/search/src/over.rs`, whole hands to the last digit, and four evenings of the real bot against itself with and without the word in the lab.
+
+**Start lines** (COMMIT is the commit with the headline that says the kit is ready). $0:
+
+```
+ONLY=short STEP=2 COMMIT=... MACHINE=1/2 BRANCH=... bash docs/research/runs/council/alone/one_blind/play.sh          and 2/2: the short form, 60 minutes, both with the outside bot
+ONLY=short STEP=2 bash docs/research/runs/council/alone/one_blind/play.sh look
+```
+
+The long form: two machines that hold the outside bot, and four others that need only our own file, 80 minutes each. After the short form the two outside ones may be left out; the four others bring who folds on purpose:
 
 ```
 STEP=2 ONLY=outside COMMIT=... MACHINE=1/2 BRANCH=... bash docs/research/runs/council/alone/one_blind/play.sh        and 2/2
 STEP=2 COMMIT=... MACHINE=1/4 BRANCH=... bash docs/research/runs/council/alone/one_blind/play.sh                     to 4/4
 STEP=2 bash docs/research/runs/council/alone/one_blind/play.sh look
 ```
+
+## For the exam
+
+**The whole name** (FIVE, CARDS and MEND as in FROZEN_BRAVER.md; only `ask:on:` and `tiny=check&` are new in it):
+
+```
+ask:on:both:council:FIVE?tables=CARDS&read=never-all-in+near-all-in+tiny-first&map=1&patch=MEND?from=1.6&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02|over:tiny=check&streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@patched:blueprint:FIVE?tables=CARDS&read=never-all-in+near-all-in+tiny-first&map=1|MEND?from=1.6
+```
+
+**The lists.** Neither word belongs into `WEIGHED` (`council/src/agent.rs`) or `NOT_IN_AN_EXAM` (`tools/exam/make_config.py`). Both lists are of the council's own words, and a test holds them to each other (`tools/exam/tests/test_fourth.py`), so a stranger in them fails it. `tiny=check` is a word of the searcher's: in the exam's settings it stands in the line `"search"`. `ask:on:` stands before the whole name. Neither does anything unless named.
+
+**The files**, all of them unchanged on main since this branch left it, so they can be taken by path:
+
+- for the bot: `engine/crates/search/src/ask.rs`, `over.rs`, `agents.rs`, `lib.rs` (all in `search/src`), `engine/crates/search/tests/ask.rs`, `engine/crates/arena/agents.json`, `app/tests/test_agents_list.py`;
+- for the calm program: `engine/crates/exam/src/minds.rs`, `bait.rs`, `forks.rs`, `lib.rs`, `engine/crates/exam/examples/forks.rs`, `asks.rs`, `engine/crates/exam/tests/bait.rs`.
+
+**What has to stand apart.** The strong tables with and without the word is right, and nothing speaks against it. The same is true at the weak tables: 2 to 9 bb/100 of our gain there would be the word's (the table above). So the bot without the word should answer the exam's questions, and the word gets its own line at both kinds of table. The attackers are the exception: whoever sits there has to meet the bot **with** the word, for it is a new thing to attack.
 
 ## What is built
 
