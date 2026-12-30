@@ -1,0 +1,123 @@
+{
+  "format": "pokerscribe-arena/1",
+  "config": {
+    "lineup": [
+      0,
+      1
+    ],
+    "stack": 10000,
+    "small_blind": 50,
+    "big_blind": 100,
+    "ante": 0,
+    "deals": 10000,
+    "seed": 1321040,
+    "first_deal": 60000,
+    "duplicate": true,
+    "all_in_equity": true,
+    "max_runouts": 10000,
+    "shared_randomness": true,
+    "threads": 4,
+    "aivat": {
+      "boards": 2000,
+      "facing": "minimum-defense"
+    }
+  },
+  "scoring": "all-in equity (at most 10000 boards)",
+  "aivat_scoring": "AIVAT (check-down values, bets valued as minimum-defense or by the known answers, 2000 boards before the flop)",
+  "agents": [
+    "over:streets=river&blind=0.2&known=0.01&menu=six-lean@blueprint:/root/two-book/book/strategy-74000000.bps?tables=/root/abstraction/k200&read=never-all-in+near-all-in+tiny-first&map=1",
+    "blueprint:/root/two-book/book/strategy-74000000.bps?tables=/root/abstraction/k200&read=never-all-in+near-all-in+tiny-first&map=1"
+  ],
+  "players": 2,
+  "deals": 10000,
+  "replays_per_deal": 2,
+  "hands": 20000,
+  "adjusted_hands": 78,
+  "results": [
+    {
+      "index": 0,
+      "agent": "over:streets=river&blind=0.2&known=0.01&menu=six-lean@blueprint:/root/two-book/book/strategy-74000000.bps?tables=/root/abstraction/k200&read=never-all-in+near-all-in+tiny-first&map=1",
+      "seats": 1,
+      "hands": 20000,
+      "bb_per_100": 8.9234,
+      "se": 3.540292951955045,
+      "actual_bb_per_100": 8.9234,
+      "actual_se": 3.540292951955045,
+      "plain_se": 9.96525952404106,
+      "illegal_actions": 0,
+      "aivat": {
+        "bb_per_100": 9.574887632422824,
+        "se": 2.893127968889863,
+        "minus_main": 0.6514876324228274,
+        "minus_main_se": 3.2861967279109803,
+        "minus_actual": 0.6514876324228281,
+        "minus_actual_se": 3.2861967279109803,
+        "se_ratio": 0.8172001605946762,
+        "corrected_decisions": 52318,
+        "unknown_decisions": 0,
+        "unexplained_decisions": 0
+      },
+      "by_seat": [
+        {
+          "seat": 0,
+          "position": "BTN/SB",
+          "hands": 10000,
+          "bb_per_100": 16.127317171717173,
+          "se": 13.399084279483755
+        },
+        {
+          "seat": 1,
+          "position": "BB",
+          "hands": 10000,
+          "bb_per_100": 1.7194828282828305,
+          "se": 13.359949731276465
+        }
+      ]
+    },
+    {
+      "index": 1,
+      "agent": "blueprint:/root/two-book/book/strategy-74000000.bps?tables=/root/abstraction/k200&read=never-all-in+near-all-in+tiny-first&map=1",
+      "seats": 1,
+      "hands": 20000,
+      "bb_per_100": -8.9234,
+      "se": 3.540292951955045,
+      "actual_bb_per_100": -8.9234,
+      "actual_se": 3.540292951955045,
+      "plain_se": 9.96525952404106,
+      "illegal_actions": 0,
+      "aivat": {
+        "bb_per_100": -9.574887632422824,
+        "se": 2.893127968889863,
+        "minus_main": -0.6514876324228318,
+        "minus_main_se": 3.28619672791098,
+        "minus_actual": -0.6514876324228311,
+        "minus_actual_se": 3.28619672791098,
+        "se_ratio": 0.8172001605946762,
+        "corrected_decisions": 52211,
+        "unknown_decisions": 0,
+        "unexplained_decisions": 0
+      },
+      "by_seat": [
+        {
+          "seat": 0,
+          "position": "BTN/SB",
+          "hands": 10000,
+          "bb_per_100": -1.7194828282828283,
+          "se": 13.359949731276465
+        },
+        {
+          "seat": 1,
+          "position": "BB",
+          "hands": 10000,
+          "bb_per_100": -16.127317171717166,
+          "se": 13.399084279483755
+        }
+      ]
+    }
+  ],
+  "timing": {
+    "seconds": 356.93064851,
+    "hands_per_second": 56.03329409645713,
+    "threads": 4
+  }
+}
