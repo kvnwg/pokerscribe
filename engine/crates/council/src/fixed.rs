@@ -59,6 +59,7 @@ pub fn spot(s: &State) -> u64 {
 }
 
 /// What a model makes of a player's moves so far.
+#[derive(Clone)]
 struct Range {
     seat: usize,
     /// Its kind and its place in the library.
@@ -69,7 +70,7 @@ struct Range {
 }
 
 /// One hand as the table sees it, read as far as it has gone, and only what is asked for.
-#[derive(Default)]
+#[derive(Clone, Default)]
 pub struct Followed {
     boards: Boards,
     /// By seat, with the hand before each move.
