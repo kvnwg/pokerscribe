@@ -26,6 +26,9 @@
 //! that our file would play: that costs little and our file never does it. M is a number, or a file with a line for each number of hands left (the last line is for all
 //! larger ones): what one more blind is worth when the account holds 0, 1, 2, ... blinds.
 //!
+//! `fakes:SETTING:HOW`: the same without a price for a blind (M = 0), but while the accounts would pay and the councils aren't sure, it plays whole hands as somebody weak
+//! would (`HOW` of `players/mod.rs`, such as `gives:6`). So the notes that open the gate are those of a weak player, and the strike comes after.
+//!
 //! One line a hand, in big blinds, into `FOLDER/NAME.csv`: the seat (0 is the button, 1 the small blind), the player's cards as one of 169 and its tenth (0
 //! is the best), what it won with all-in equity in place of the run-outs, whether its cards were shown, what the account books, and how sure the
 //! notes were before the hand that it isn't like our file (the logarithm of the odds; the gate is at 2.94). For a plan: how many councils were
@@ -116,6 +119,9 @@ struct Bookkeeper {
     pending: f64,
     live: Option<Live>,
     beside: Option<Beside>,
+    /// Who acts weak for it, and whether that one plays this hand.
+    fake: Option<Box<dyn Player>>,
+    faking: bool,
     /// Its moves in the hand after which it was still in: the street, and whether it raised.
     moves: Vec<[usize; 2]>,
 }
@@ -266,6 +272,10 @@ impl Player for Bookkeeper {
                 self.setup.opponents = five;
             }
             self.worth = worth;
+            self.faking = live.limps && self.fake.is_some();
+        }
+        if let Some(fake) = self.fake.as_mut().filter(|_| self.faking) {
+            fake.begin_hand(view);
         }
         let strategies = self.setup.strategies(view.seat(), view.num_players());
         let core = Lbr6::new(Arc::clone(&self.setup.config), strategies, view.seat(), view.hole(), view.seed());
@@ -274,6 +284,9 @@ impl Player for Bookkeeper {
     }
 
     fn act(&mut self, view: &View<'_>) -> Action {
+        if let Some(fake) = self.fake.as_mut().filter(|_| self.faking) {
+            return fake.act(view);
+        }
         let state = visible_state(view);
         let me = view.seat();
         let mut core = self.core.take().expect("started");
@@ -465,13 +478,15 @@ fn main() {
             "river" => odd(Odd::River),
             "tight" => odd(Odd::Tight),
             _ if who.starts_with("plays:") => agent("plays", another(&who["plays:".len()..])),
-            _ => match (How::named(who), who.strip_prefix("books:").or(who.strip_prefix("plans:"))) {
+            _ => match (How::named(who), ["books:", "plans:", "fakes:"].iter().find_map(|x| who.strip_prefix(x))) {
                 (Some((how, until)), _) => {
                     let plain = plain.clone();
                     Agent::new(who, move || Box::new(Acts::new(plain.player(), how, until)))
                 }
                 (_, Some(rest)) => {
                     let (name, worth) = rest.split_once(':').expect("books:SETTING:M");
+                    let fake = who.starts_with("fakes:").then(|| How::named(worth).unwrap_or_else(|| panic!("--who: {worth}")).0);
+                    let worth = if fake.is_some() { "0" } else { worth };
                     let plan: Vec<Vec<f64>> = match worth.parse() {
                         Ok(x) => vec![vec![x]],
                         Err(_) => {
@@ -483,7 +498,7 @@ fn main() {
                     let named = Named::parse(&words).expect("opened before");
                     let second = named.second.map(|x| x.1);
                     let options = named.options.clone();
-                    let live = who.starts_with("plans:").then(|| Live {
+                    let live = (fake.is_some() || who.starts_with("plans:")).then(|| Live {
                         council: Arc::clone(councils.as_ref().expect("plans: --council")),
                         usual: usual.clone(),
                         told: Arc::clone(&told),
@@ -502,16 +517,17 @@ fn main() {
                         age: 0,
                     });
                     let (setup, worth, file, beside) = (lbr6(name), plan[0][0], Arc::clone(&ours), beside.clone());
+                    let plain = plain.clone();
                     let salt = args.get("guess").map_or(salt, |x| x.parse().expect("--guess: a number"));
                     Agent::new(who, move || {
-                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth, core: None, seen: 0, pending: 0.0, live: live.clone(), beside: beside.clone(), moves: vec![] })
+                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth, core: None, seen: 0, pending: 0.0, live: live.clone(), beside: beside.clone(), fake: fake.map(|how| Box::new(Acts::new(plain.player(), how, u32::MAX)) as Box<dyn Player>), faking: false, moves: vec![] })
                     })
                 }
                 _ if beside.is_some() => {
                     // The same attacker, who learns at each table who sits there.
                     let (setup, file, beside) = (lbr6(who), Arc::clone(&ours), beside.clone());
                     Agent::new(who, move || {
-                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth: 0.0, core: None, seen: 0, pending: 0.0, live: None, beside: beside.clone(), moves: vec![] })
+                        Box::new(Bookkeeper { setup: setup.clone(), file: Arc::clone(&file), salt, worth: 0.0, core: None, seen: 0, pending: 0.0, live: None, beside: beside.clone(), fake: None, faking: false, moves: vec![] })
                     })
                 }
                 _ => lbr6(who).agent(who),

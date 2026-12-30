@@ -55,7 +55,7 @@ With `lent=1` every table with two of ours or more loses less than today in an e
 
 A mend for plan 4 would be to book only what somebody gives away while we are still in the hand. It would leave 0.6 of the friends' 4.3, but also only 35 to 48% of what is booked for real weak players (formula 0.035 of 0.072 a hand, amateur 0.032 of 0.112, learned 0.039 of 0.084). That is no small mend, and it isn't proposed.
 
-## The plan for the table (written 23:45 UTC, before any counted hand)
+## The plan for the table (written 23:41 UTC, before any counted hand)
 
 The lab file, live councils with their real notes, accounts and count, and a cheat who reads them after every hand (`planner --beside KIND --councils N`, `plans:trap-all:0`). `trap-all` now gives up to half a blind for a limp while the councils aren't sure of it. Everything also with plain files in our seats, on the same cards.
 
@@ -64,6 +64,7 @@ The lab file, live councils with their real notes, accounts and count, and a che
 - **How the take is read.** A hand of the difference scatters by about 13 blinds, so 24 sessions a kind leave ± 9 bb/100 in chips. The number of open councils is known far better. So the main figure is (open councils a hand) x (what an open council loses a hand), the second factor pooled over all cells of `trap-all` in B, and in A over all of A. The plain chips stand beside it.
 - **It is broken** if five, three or two of ours lose more with the new rule than today's council does under the same attack. **The mend holds** if they lose less with `lent=1`.
 - **C. The cost of the mend for one of ours alone** at the five weak kinds: priced changes with `room`, the new rule with and without `lent=1`, seeds from 1,320,710 on. Its size is written down here once A and B have shown that the mend is needed.
+- **Changed at 00:15 UTC on 30 December, after A's first cell and before any hand of the rest.** The cheat of A opens the gate as fast as the paper thinks (3.2 of five open in the mean of the first 17 hands), but an open council loses only 0.03 ± 0.06 a hand to him, and in the paper 0.21: his own strong hands teach the councils who he is. The paper's strikes hit councils who had only seen somebody weak. So A's other cells aren't played, and a cheat who does it right takes over everywhere: `fakes:trap-all:small:1` acts weak in every hand until the councils are open, and then strikes. A: 320 sessions of 30 hands, seed 1,320,711, the new rule, `lent=1`, today's. B as written, with him in place of `plans:trap-all:0`, and `trap6` the same way against two only. What an open council loses is read on the hands in which one was open.
 - No stops: every size is fixed. Practice was 1,320,736 and 737 (four sessions, and sixteen of 40 hands).
 
 ## What was counted for the paper (written before it was counted)
