@@ -4,7 +4,7 @@
 
 Our bot learned poker at a table where everybody always has exactly 100 chips. At a real table one player has 20, one has 60, one has 300. We want to know how much our bot loses there because it never practised it. So we make a second bot that did practise with 50 chips, and a third with 200. We put each of them in the same chair as our bot, with the same cards. What they win more is the hole. Then we let our bot think before it moves, as the real one does, and look how much of the hole is left.
 
-**Status (30 December, 01:40 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.**
+**Status (30 December, 04:20 UTC): with the thinking on, about 3.6 bb/100 of the hole at 50 blinds are left among strangers and about 1 at the weak tables, so a mend is needed. The first one tried, a word less in the thinking (`free`), costs nothing and takes nothing off the price among strangers; it wins 1.5 at the weak tables. At 200 blinds, without the thinking, the hole is 5.7 among strangers; at the weak tables there is none, our file even wins more there than the one that practised. The thinking at 200 blinds is being counted.**
 
 ## How big is the hole? (steps 2 and 3)
 
@@ -55,6 +55,19 @@ At 50 blinds the price with the thinking on is over 1 bb/100 among strangers, so
 **The count.** At 50 blinds, on the same deals as the thinking's count there (1,320,755 among strangers, 240 numbers; 1,320,757 at the weak tables, 150 numbers of each kind). `free` is one more arm over `o100`; `loan` and `both` stand on `o100` with `o50`'s play before the flop, whose price without the thinking is counted already (`pre`). The same deals, so that each is held against today's thinking and against the 50-file with the least noise; none of the three was picked by what happened on them. The repeat on fresh deals is the count on the real file (`real/README.md`, cards 1,320,759 to 764).
 
 **The rule.** A mend works in the lab if it takes at least 2.5 of its errors off today's price among strangers and doesn't add 2 errors at the weak tables. What is left of the price is reported beside it. The same words are then tried at 200 blinds.
+
+**What they bring at 50 blinds** (`results/mend-50.txt`; `free` complete at 04:12 UTC, read once; `loan` and `both` are being counted):
+
+| Mend | Table | It wins more than today's thinking | What it leaves of the price |
+| --- | --- | ---: | ---: |
+| today | five strangers | | +3.58 ± 0.78 |
+| | the weak tables | | +0.96 ± 0.63 |
+| **`free`** | five strangers | **-0.04 ± 0.68** | +3.62 ± 0.93 |
+| | the weak tables | **+1.49 ± 0.49** | -0.53 ± 0.72 |
+| | `formula` / `amateur` / `learned` | +2.29 ± 0.91 / -0.75 ± 0.90 / +2.93 ± 0.75 | -3.98 ± 1.23 / +1.93 ± 1.28 / +0.45 ± 1.21 |
+
+- **By the rule `free` is no mend: among strangers it takes nothing off the price.** My idea above, that `known=0.01` holds the thinking down away from 100 blinds, doesn't show there. A gain of up to about 1.3 would still fit the figure, a gain of 3.6 wouldn't.
+- **At the weak tables it wins 1.5 more,** three errors from nothing. That may have nothing to do with the depth: nobody has counted here what the word costs at the same tables with 100 blinds. It is a hint for the thinking's words in general, not a mend for this hole.
 
 **What this can't show.** `o50` and `o100` had the same practice. For the real file `five`, a lender from the lab is a far weaker player before the flop than `five` is at 100 blinds, so what the loan brings there must be counted on the real file, which isn't here.
 
