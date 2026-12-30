@@ -20,8 +20,16 @@ bash docs/research/runs/council/alone/storms/storms_real.sh look        # what i
 
 It ends with the headline "STORMS ON THE REAL FILE, MACHINE M OF 16: ALL ITS ROWS ARE THERE", and pushes the rows unread every 15 minutes to `docs/research/runs/council/alone/storms/rows/`.
 
-**If blocks are missing** (a machine without the cards of `second` marked its blocks beside strangers as done without playing them): `python3 read.py check TO` names them by their rows. They are played with
-the same start line and `ONLY="strangers:trim:0 strangers:trim:4"` before it, from a commit after `ddc5affa`: since then the script also looks in `~/real-cheat/cards` and no longer marks such a block.
+**If blocks are missing** (a machine without the cards of `second` marked its blocks beside strangers as done without playing them): `python3 read.py check TO` names them by their rows. They are played on a
+machine that has `second` and its cards, with a share of its own (`MACHINE=12/12`, so that no pack takes another one's name) from a commit that looks in `~/real-cheat/cards` too and no longer marks such a block:
+
+```
+git fetch -q origin claude/fresh-eyes-1 && git checkout -q --detach bf5e811112179f2dc4cfd3e29dba4603f869864f && ONLY="strangers:today:12" COMMIT=$(git rev-parse HEAD) MACHINE=12/12 BRANCH=claude/YOUR-OWN-BRANCH bash docs/research/runs/council/alone/storms/storms_real.sh
+```
+
+| Read at | Missing |
+| --- | --- |
+| 08:55 UTC | **`strangers:today:12`** (machine 1 of 11 had no cards of `second`; all its other rows are there). The other machines are still playing; the script tells only at the end whether they had them |
 
 ## What is played
 
