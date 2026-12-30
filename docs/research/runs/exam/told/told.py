@@ -169,13 +169,15 @@ ONLY_TOLD = ("shared", "door", "upper", "fits", "clean")      # words of the cou
 
 # The council's words that say what somebody who fakes weakness may take: what a hand costs, how much trust there is, who may share it, and from when on it opens.
 SHIELD = ("pays", "credit", "copies", "counts", "lent", "debts", "bold", "sure", "rise", "opens")
+# And those that make an open hand win more from the weak, so that it may be worth more to whoever only pretends to be weak: our own file as a plan, planning ahead, and for whom the two are.
+BOLDER = ("plans", "ahead", "trust")
 
 
 def other_shield(cfg, words):
-    """The shield's words in which this bot isn't today's best. An untold bot goes without the owner's line about a cheat only if there are none."""
-    has = lambda text: {w: re.findall(rf"[&?]{w}=([^&|@]*)", "&" + text) for w in SHIELD}
+    """The words by which a cheat may take something else from this bot than from today's best. An untold bot goes without the owner's line about a cheat only if there are none."""
+    has = lambda text: {w: re.findall(rf"[&?]{w}=([^&|@]*)", "&" + text) for w in (*SHIELD, *BOLDER)}
     mine, best = has(template(cfg, typed(cfg, words))), has(base_words(cfg))
-    return [w for w in SHIELD if mine[w] != best[w]]
+    return [w for w in (*SHIELD, *BOLDER) if mine[w] != best[w]]
 
 
 def right_typed(cfg, name):

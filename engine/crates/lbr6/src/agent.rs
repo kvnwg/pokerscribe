@@ -15,6 +15,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use arena::{Agent, Player, View};
+use lbr::range::Range;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Deal, State, Street, MAX_PLAYERS};
 use serde::Serialize;
@@ -194,6 +195,9 @@ pub struct Lbr6Setup {
     pub stats: Arc<Stats>,
     /// Keep each local decision for `--decision-rows` (`crate::decisions`; off by default).
     pub decision_rows: bool,
+    /// Of the opponent at this place it has only so many hands in mind, drawn anew for every hand
+    /// it plays ([`Lbr6Setup::with_sample`]). `None`: every hand, as LBR is defined.
+    pub sample: Option<(usize, usize)>,
 }
 
 impl Lbr6Setup {
@@ -211,6 +215,7 @@ impl Lbr6Setup {
             play,
             stats: Arc::new(Stats::default()),
             decision_rows: false,
+            sample: None,
         }
     }
 
@@ -218,6 +223,14 @@ impl Lbr6Setup {
     /// (`crate::decisions`). It changes no decision and no figure.
     pub fn with_decision_rows(mut self) -> Lbr6Setup {
         self.decision_rows = true;
+        self
+    }
+
+    /// The same setup with only `hands` of the hands of the opponent at `place` in mind, for one that
+    /// takes long to answer. It asks that one so many times less often, and strikes a little worse.
+    pub fn with_sample(mut self, place: usize, hands: usize) -> Lbr6Setup {
+        assert!((1..=lbr::range::NUM_COMBOS).contains(&hands), "1 to 1326 hands");
+        self.sample = Some((place, hands));
         self
     }
 
@@ -251,6 +264,20 @@ impl Lbr6Setup {
     }
 }
 
+/// So many different hands without a card of `mine`, each as likely as any other.
+fn drawn(hands: usize, mine: [Card; 2], seed: u64) -> Range {
+    let mut free: Vec<[Card; 2]> = (0..lbr::range::NUM_COMBOS)
+        .map(lbr::range::combo_cards)
+        .filter(|h| !h.iter().any(|c| mine.contains(c)))
+        .collect();
+    let hands = hands.min(free.len());
+    for k in 0..hands {
+        let other = k + (arena::mix(seed, k as u64) % (free.len() - k) as u64) as usize;
+        free.swap(k, other);
+    }
+    Range::from_hands(&free[..hands])
+}
+
 /// One seat of LBR6 in the arena.
 pub struct Lbr6Player {
     setup: Lbr6Setup,
@@ -261,12 +288,19 @@ pub struct Lbr6Player {
 
 impl Lbr6Player {
     fn start(&mut self, view: &View<'_>) {
-        let me = view.seat();
-        let core = Lbr6::new(
+        let (me, n) = (view.seat(), view.num_players());
+        let mut ranges = vec![Range::uniform(); n];
+        if let Some((place, hands)) = self.setup.sample {
+            let seat = (me + 1 + place) % n;
+            assert!(place + 1 < n, "nobody sits at that place");
+            ranges[seat] = drawn(hands, view.hole(), arena::mix(view.seed(), 0x5A11));
+        }
+        let core = Lbr6::with_ranges(
             Arc::clone(&self.setup.config),
-            self.setup.strategies(me, view.num_players()),
+            self.setup.strategies(me, n),
             me,
             view.hole(),
+            ranges,
             view.seed(),
         )
         .with_rake(view.rake());

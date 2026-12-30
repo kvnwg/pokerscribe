@@ -469,6 +469,11 @@ def test_an_untold_bot_with_another_shield_waits_for_the_owners_line(raw):
         assert ("so it may sit anywhere" in text) != waits
         if waits:
             assert "passes: it may be adopted on the owner's word" in page({**cfg, "somebody who fakes weakness": OWNER}, WIN).split("\n")[0]
+    # The same for one that is guarded as today's best is, and plays its open hands in another way.
+    for more, words in (("&ahead=12:2&trust=10:0.3", ["ahead", "trust"]), ("&plans=file", ["plans"])):
+        bold = {**same, "words": same["words"] + more, "off the list": words}
+        cfg = {**small(X.chosen(X.choose(with_typed(raw, D=bold), ["D"], HAD))), "somebody who fakes weakness": None}
+        assert X.other_shield(cfg, "typed:D") == words and "NOT TO BE ADOPTED YET" in page(cfg, WIN)
 
 
 @pytest.mark.parametrize("change, says", [

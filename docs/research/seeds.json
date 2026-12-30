@@ -1789,6 +1789,14 @@
       "use": "What a cheat takes in a hand from the council with our own file as a fifth plan and without, on the real files (docs/research/runs/council/rest/fifth_cheat_real/README.md), $0. Practice: 1,321,839 and 1,321,840.",
       "registered_in": "docs/research/runs/council/rest/fifth_cheat_real/README.md",
       "date": "2026-12-30"
+    },
+    {
+      "name": "planning-strikes",
+      "milestone": "later",
+      "seeds": [1321841, 1321860],
+      "use": "What a cheat takes in a hand from the council that plans ahead (ahead=12:2) and from today's best, on the real files (docs/research/runs/council/rest/planning_cheat_real/README.md), $0. Practice: 1,321,859 and 1,321,860.",
+      "registered_in": "docs/research/runs/council/rest/planning_cheat_real/README.md",
+      "date": "2026-12-30"
     }
   ]
 }
