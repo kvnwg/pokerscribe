@@ -1546,8 +1546,7 @@ impl Player for Seated {
                 }
                 notes.hands += self.council.counts_hands() as u32;
                 if let Some(way) = self.council.way() {
-                    assert!(up || s.is_folded(seat) || s.active_mask().count_ones() < 2, "models are fitted only where every showdown is seen");
-                    notes.fit(library, &self.council.fitted, &way, &s, view.seat(), seat, &moods);
+                    notes.fit(library, &self.council.fitted, &way, &s, view.seat(), seat, up, &moods);
                 }
                 if let Some((costs, _)) = costs {
                     let salt = self.council.options.fixed.as_ref().map_or(0, |x| x.salt);

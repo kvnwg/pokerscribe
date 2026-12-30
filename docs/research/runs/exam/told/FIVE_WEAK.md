@@ -28,3 +28,15 @@ Read once, when the clock has ended it, priced, by session, typed form less B, e
 1. **If the form that would sit is more than 0.7 behind at any of the three kinds, it doesn't sit as it is.** Then it gets a second door: wherever today's council would be open, it is open too, as if it weren't told. By construction it can't play fewer hands than B then. That form needs its own proof before it sits.
 2. If no kind is more than 0.7 behind, it sits as planned.
 3. Which pair: the one with `draws=real` if that word goes into the exam, the one without if not. The other pair stands beside it and decides nothing here, and nothing here decides about the word.
+
+## Changed at 12:55 UTC, before any figure was read
+
+The second door is built already (`door=0.02`, `engine/crates/council/src/agent.rs`; its tests: `engine/crates/council/tests/door.rs`), and it holds what it promises: before the hand and at our turn that form is open exactly where the typed form or today's council would be, at the price of somebody who sits alone. So it is played here as well, from the second block of each kind on and on the first block's cards afterwards: **six forms**, B, the typed form and the typed form with `door=0.02`, each without and with `draws=real`. The clock runs until 14:20 UTC instead of 14:00.
+
+The rule instead of points 1 and 2 above:
+
+1. **The form with the door sits, unless it wins less than the typed form in the plain mean of the three kinds.** Its hands are open in every hand in which the typed form's are, so this can only be bad luck or a mistake in it, and then the mistake is looked for first.
+2. **If the form that would sit is more than 0.7 behind B at any of the three kinds, no machine starts.** Then the trust line has to be thought through again.
+3. Which pair, as before.
+
+What the door may cost, and where that would be seen: among five strong strangers B is open in 0.3% of the hands and the typed form in 1.3%, so the two together in 1.6% at most; the exam's strong tables see it. A cheat may strike in 97% of the typed form's hands already ([`../../council/alone/told_cheat/`](../../council/alone/told_cheat/)), so the door gives him at most three hands in a hundred more.

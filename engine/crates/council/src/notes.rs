@@ -252,10 +252,10 @@ impl Notes {
         self.sure += (self.before() - before).min(loudest);
     }
 
-    /// The hand is over at `s`: fits models to `seat` anew ([`Tailor::add`]).
+    /// The hand is over at `s`: fits models to `seat` anew, whose cards count if they were turned `up` ([`Tailor::add`]).
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn fit(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], way: &Way, s: &State, us: usize, seat: usize, moods: &Moods) {
-        self.tailor.get_or_insert_default().add(library, who, way, s, us, seat, moods);
+    pub(crate) fn fit(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], way: &Way, s: &State, us: usize, seat: usize, up: bool, moods: &Moods) {
+        self.tailor.get_or_insert_default().add(library, who, way, s, us, seat, up, moods);
     }
 
     /// How well all models of a kind foretold the player, each as likely as the others before anything was seen, as a logarithm.
