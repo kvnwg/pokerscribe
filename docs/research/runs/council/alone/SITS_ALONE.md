@@ -1,6 +1,6 @@
 # Told that it sits alone: what the council wins when it knows that nobody else at the table is one of ours
 
-**Status, 30 December 2026, 06:34 UTC: no told form holds at the strong tables, not with a steeper rise either, so the real file isn't started by this page's rule.** Told that it sits alone, A loses about 1.5 ± 0.5 bb/100 more there than untold, over both sets of cards. B loses 0.6 ± 0.5 more, and with a rise of 0.03 or 0.04 nothing that shows; but none of them is shown to stay above the exam's line of -0.75, because 240 sessions leave an error of 0.5 to 0.8. With two weak of five the word is worth about 10 bb/100 to both forms (part 1). **The steeper rises cost B nothing at tables with two weak ones** (2c): told with 0.03 or 0.04 it is still 9.8 ± 2.0 and 9.7 ± 1.9 ahead of today's bot. Three weak of five are playing now. **The manager's answer (06:11 UTC): the real file's strong tables are played with sessions enough, together with the third answer in the notes** (part 6; the kit is ready and waits for its start). Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
+**Status, 30 December 2026, 07:09 UTC: beside weak players the word is worth 8 to 13 bb/100, among five strong strangers its price isn't settled, and the real file will settle it.** With two weak of five, both forms told are 10 ahead of today's bot; with three weak of five A told is +13.2 ± 2.2 and B told +10.8 ± 2.4 ahead (part 1, both hold). At the lab's strong tables no told form holds, not with a steeper rise either: A loses about 1.5 ± 0.5 more there than untold; B with a rise of 0.03 or 0.04 loses nothing that shows, but 240 sessions don't show that it stays above the exam's line of -0.75 (parts 2 and 2b). The steeper rises cost B nothing with two weak ones (2c); three weak ones are playing. **Next: the real file's strong tables, about 1,300 sessions with the third answer in the notes beside the rises (part 6). The kit is ready and waits for the free machines, about 08:30 UTC.** The first 100 hands at weak tables follow in the lab. Lab files, $0. Seeds from `mixed-pots` in `../../../seeds.json`. Nothing here adopts anything.
 
 **Like you're five.** Our helper saves its tricks up when it fears that some of the others at the table are its own brothers, because then a thief could rob all of them at once. At a real table there are no brothers, and we know that, because we sat the robot down. So we tell it: you are alone. Then it needn't save. We look at how much more it wins, and at what a thief gets if we told it wrong.
 
@@ -61,6 +61,24 @@ In chips, less today's bot: A told +8.8 ± 2.9, B told +11.9 ± 2.9, today's tol
 - **It is won all evening,** and most after hand 100: A told less A +3.4 ± 2.8, +7.1 ± 3.0 and +12.0 ± 2.5 in hands 1 to 30, 31 to 100 and 101 to 300. The council is open in 15.7% of the hands and not in 3.1%.
 - **`amateur` is the weak spot.** Both forms are behind there, B by two errors less today's told. One of ten figures that far off can be luck, but the real file has to look at this kind by itself.
 - **A and B are level** (+0.6 ± 1.7), so here B's smaller gift to a cheat costs nothing that shows.
+
+### Three weak of five (read once, 07:07 UTC, all 200 sessions)
+
+bb/100, priced, 60,000 hands an arm, beside two of the third stranger:
+
+| | folk | formula | amateur | learned | gut | **all five** |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **A told, less today's bot** | +14.4 ± 4.6 | +17.7 ± 5.1 | -1.7 ± 4.9 | +6.5 ± 2.6 | +29.0 ± 6.7 | **+13.16 ± 2.20** |
+| **B told, less today's bot** | +11.8 ± 5.4 | +13.7 ± 5.5 | +0.4 ± 4.2 | +4.0 ± 2.4 | +24.0 ± 7.5 | **+10.79 ± 2.35** |
+| A told, less A | +10.8 ± 4.4 | +17.6 ± 5.3 | +3.6 ± 4.7 | +9.9 ± 2.5 | +17.8 ± 5.5 | +11.92 ± 2.06 |
+| B told, less B | +7.1 ± 4.3 | +10.4 ± 4.9 | +3.8 ± 3.3 | +6.9 ± 2.4 | +10.9 ± 5.6 | +7.82 ± 1.89 |
+| Today's told, less today's | +1.4 ± 1.2 | +4.9 ± 1.1 | +1.5 ± 1.3 | +1.4 ± 1.2 | +5.0 ± 1.5 | +2.80 ± 0.56 |
+| A told, less today's told | +13.1 ± 4.7 | +12.8 ± 5.1 | -3.2 ± 5.0 | +5.1 ± 2.7 | +24.0 ± 6.5 | +10.35 ± 2.21 |
+| B told, less today's told | +10.5 ± 5.7 | +8.9 ± 5.6 | -1.0 ± 4.3 | +2.6 ± 2.4 | +19.0 ± 7.2 | +7.99 ± 2.35 |
+
+In chips, less today's bot: A told +17.7 ± 3.7, B told +19.0 ± 3.7, today's told +4.9 ± 1.3. (Untold, A was +1.2 ± 1.8 and B +3.0 ± 1.8 ahead of today's bot, priced.)
+
+**So by rule 1 A and B hold with two and with three weak ones, each by itself.** What part 1 said stays: all of it is won in hands with only weak ones left (A told less A +12.1 ± 2.0 there, -0.1 ± 0.4 with a strong one still in), and most after hand 100. At `amateur` neither form is ahead of today's bot here either, and neither is shown to be behind.
 
 ## Part 2: five strong strangers (read once, 04:51 UTC, all 240 sessions)
 
