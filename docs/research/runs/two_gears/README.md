@@ -1,6 +1,6 @@
 # Two gears for the thinking: a high one while nobody still in looks weak
 
-**Status, 30 December 2026, 21:49 UTC: the sign asked for fails, another one from the same notes works.** "Explained by no weak kind" tells nothing: strong strangers are explained as well as weak players are. "The notes don't lean to *unlike us*" does it: after 50 hands the gear is high in 97% of the pots at two strong lab tables and in 1.2% at five weak ones. The check on fresh cards is running. The switch is built, off unless named. $0, one container, lab files. It adopts nothing.
+**Status, 30 December 2026, 21:49 UTC: the sign asked for fails, another one from the same notes works.** "Explained by no weak kind" tells nothing: strong strangers are explained as well as weak players are. "The notes don't lean to *unlike us*" does it: after 50 hands the gear is high in 97% of the pots at two strong lab tables and in 1.2% at five weak ones; on fresh cards 95% and 1.5%. The switch is built, off unless named. $0, one container, lab files. It adopts nothing.
 
 **Like you're five.** Our bot thinks a hand through with some doubt: "maybe he plays quite unlike me". Against strong players less doubt wins a little more. Against weak ones it loses. So it needs two gears, and somebody who says which gear is right. The council keeps a notebook on everybody at the table. We ask it: "Does anybody still in look weak?" If nobody does, and it has seen each of them long enough, the bot takes the high gear.
 
@@ -40,6 +40,8 @@ Both only once so many hands are held on each of them: 30, 50, 100, 150.
 | **`unsure`** | **X = 3, 50 hands** | **97%** | **1.2%** | passes |
 
 - X = 3 with 50 and with 100 hands are on equally often after hand 100. The rule didn't say what then. I take 50, because it is on earlier in the evening and also under the 2%; both are looked at in the check.
+- **Checked on 1,321,942 (read 22:16 UTC, [`results/check.txt`](results/check.txt)): it holds.** X = 3 after 50 hands: high in **95.2%** of the pots at the strong tables after hand 100, wrong in **1.5%** at the weak ones (`learned` 4.7%, `amateur` and folk 1.1%, `formula` and `gut` 0.4%). With 100 hands 95.2% and 0.3%. `explained` again: 86% and 45%.
+- Most of what is wrong is `learned` between hand 50 and 100: one pot in five there, one in twenty in the next fifty hands, none after hand 200.
 - **What `unsure` measures:** the logarithm of the odds that a player isn't like our file, by all that the notes hold, with the council's four weak kinds on the other side. It is the number behind the council's own gate (2.94 and more). So where the high gear is on, the council is as good as always shut, and where the council opens, the usual gear thinks.
 - **What isn't known:** both strong lab files were trained by our own program. The outside bot wasn't, and [`../council/alone/STRONG_TABLES.md`](../council/alone/STRONG_TABLES.md) says that the notes stand still about a real stranger and wander over the line now and then. So on the real files the notes alone are counted first.
 
