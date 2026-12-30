@@ -92,7 +92,7 @@ fn a_table_repeats_and_no_two_tables_are_the_same() {
 /// With empty chairs the first of the same others sit there, and nobody breaks a rule. With all six it is the table as it always was.
 #[test]
 fn a_table_with_empty_chairs_seats_the_first_of_the_others() {
-    let arm = Agent::of("arm", SimBot::new(Style::plain([0.25, 0.15, 0.05, 0.5, 0.5, 0.5])));
+    let arm = Agent::of("arm", SimBot::new(Style::plain([0.25, 0.15, 0.05, 0.5, 0.5, 0.5, 0.2])));
     let config = SessionConfig { hands: 60, ..SessionConfig::new(1_316_603, 4) };
     let hands = |others: &Others| {
         let seen = Mutex::new(Vec::new());
