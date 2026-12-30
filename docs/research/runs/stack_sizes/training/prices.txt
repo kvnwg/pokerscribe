@@ -1,0 +1,26 @@
+| Blinds | Places | Memory while it trains | File | Small form | Rounds a second with the saves |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 50 | 1,784,165,459 | 35 GB | 3.6 GB | 0.24 GB | 185,238 |
+| 100 | 5,496,955,745 | 80 GB | 11.0 GB | 0.75 GB | 148,500 |
+| 150 | 9,688,584,067 | 133 GB | 19.4 GB | 1.32 GB | 125,254 |
+| 200 | 13,865,702,671 | 186 GB | 27.7 GB | 1.89 GB | 121,063 |
+
+| Blinds | Million rounds | Practice a place against `five` | Training | All of it | Expected |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 50 | 204.5 | 0.62 | 18 min | 50 min | $1.26 |
+| 50 | 408.75 | 1.24 | 37 min | 68 min | $1.72 |
+| 50 | 817.75 | 2.49 | 74 min | 105 min | $2.65 |
+| 150 | 817.75 | 0.59 | 109 min | 158 min | $5.11 |
+| 150 | 1,226.5 | 0.88 | 163 min | 212 min | $6.87 |
+| 200 | 817.75 | 0.43 | 113 min | 170 min | $5.51 |
+| 200 | 1,226.5 | 0.65 | 169 min | 227 min | $7.33 |
+| 200 | 1,635.5 | 0.86 | 225 min | 283 min | $9.15 |
+| 200 | 1,931 | 1.02 | 266 min | 323 min | $10.46 |
+
+50 blinds: $1.520 an hour, the cap $4.00 buys 158 minutes, 68 expected, so 90 to spare. Training ends by minute 105. At the slowest speed that goes on (90,000) the last file has 100% of its rounds.
+As much practice a place as `five`: 329 million rounds. As many rounds a place: 265 million.
+
+200 blinds: $1.941 an hour, the cap $12.00 buys 371 minutes, 283 expected, so 88 to spare. Training ends by minute 295. At the slowest speed that goes on (80,000) the last file has 80% of its rounds.
+As much practice a place as `five`: 1,897 million rounds. As many rounds a place: 2,063 million.
+
+The same sum for `five`: 129 minutes at $1.607 an hour are $3.45; $3.46 was paid.

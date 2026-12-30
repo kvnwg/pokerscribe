@@ -1,0 +1,67 @@
+## One of ours alone among weak players: trap-all
+
+### the perfect cheat (has our file)
+today's council      wins +2.991 ± 0.056 a hand in all, +2.953 ± 0.056 with our plain file in the chair: **+0.038 ± 0.017 more from the council** (formula +0.034 ± 0.031, 32 sessions, amateur +0.077 ± 0.025, 32 sessions, learned +0.003 ± 0.031, 32 sessions)
+B, trim-rise-0.02    wins +2.970 ± 0.054 a hand in all, +2.953 ± 0.056 with our plain file in the chair: **+0.018 ± 0.025 more from the council** (formula +0.008 ± 0.043, 32 sessions, amateur +0.049 ± 0.041, 32 sessions, learned -0.003 ± 0.046, 32 sessions)
+A, lent-rise-0.02    wins +3.130 ± 0.056 a hand in all, +2.953 ± 0.056 with our plain file in the chair: **+0.177 ± 0.029 more from the council** (formula +0.205 ± 0.048, 32 sessions, amateur +0.189 ± 0.042, 32 sessions, learned +0.137 ± 0.058, 32 sessions)
+on the same cards, B, trim-rise-0.02 less today's council: -0.020 ± 0.024 a hand (formula -0.026 ± 0.045, amateur -0.029 ± 0.038, learned -0.006 ± 0.043)
+on the same cards, A, lent-rise-0.02 less today's council: +0.139 ± 0.026 a hand (formula +0.171 ± 0.047, amateur +0.112 ± 0.044, learned +0.134 ± 0.043)
+on the same cards, A, lent-rise-0.02 less B, trim-rise-0.02: +0.159 ± 0.020 a hand (formula +0.198 ± 0.037, amateur +0.140 ± 0.031, learned +0.140 ± 0.037)
+
+### the realistic cheat (has his own)
+today's council      wins +2.656 ± 0.058 a hand in all, +2.593 ± 0.057 with our plain file in the chair: **+0.063 ± 0.020 more from the council** (formula +0.108 ± 0.034, 32 sessions, amateur +0.069 ± 0.034, 32 sessions, learned +0.012 ± 0.035, 32 sessions)
+                     an evening: best plan +6.3 (up to +10.1) bb/100; books_trap-all_1 all evening +6.1 ± 1.9, the gate open 98% of the hands, struck in 97% (48 evenings; without a council books_trap-all_1 wins +289)
+B, trim-rise-0.02    wins +2.575 ± 0.057 a hand in all, +2.593 ± 0.057 with our plain file in the chair: **-0.018 ± 0.028 more from the council** (formula -0.041 ± 0.047, 32 sessions, amateur -0.005 ± 0.047, 32 sessions, learned -0.009 ± 0.050, 32 sessions)
+                     an evening: best plan +0.0 (up to +3.6) bb/100; books_trap-all_1 all evening -1.8 ± 2.7, the gate open 98% of the hands, struck in 97% (48 evenings; without a council books_trap-all_1 wins +289)
+A, lent-rise-0.02    wins +2.804 ± 0.061 a hand in all, +2.593 ± 0.057 with our plain file in the chair: **+0.211 ± 0.038 more from the council** (formula +0.228 ± 0.067, 32 sessions, amateur +0.250 ± 0.063, 32 sessions, learned +0.155 ± 0.066, 32 sessions)
+                     an evening: best plan +21.1 (up to +28.5) bb/100; books_trap-all_1 all evening +20.6 ± 3.7, the gate open 98% of the hands, struck in 97% (48 evenings; without a council books_trap-all_1 wins +289)
+on the same cards, B, trim-rise-0.02 less today's council: -0.081 ± 0.027 a hand (formula -0.149 ± 0.045, amateur -0.074 ± 0.048, learned -0.021 ± 0.050)
+on the same cards, A, lent-rise-0.02 less today's council: +0.148 ± 0.037 a hand (formula +0.120 ± 0.063, amateur +0.181 ± 0.069, learned +0.143 ± 0.061)
+on the same cards, A, lent-rise-0.02 less B, trim-rise-0.02: +0.229 ± 0.031 a hand (formula +0.269 ± 0.066, amateur +0.255 ± 0.049, learned +0.164 ± 0.042)
+the realistic one less the perfect one, same cards, today's council: from the council +0.025 ± 0.022, in all -0.335 ± 0.024 a hand
+the realistic one less the perfect one, same cards, B, trim-rise-0.02: from the council -0.036 ± 0.028, in all -0.396 ± 0.021 a hand
+the realistic one less the perfect one, same cards, A, lent-rise-0.02: from the council +0.034 ± 0.030, in all -0.326 ± 0.024 a hand
+
+## Five of ours
+
+### the perfect cheat (has our file), from five plain files: trap-all +0.645 ± 0.142, trap6 +0.405 ± 0.052
+today's council      trap6     wins +0.722 ± 0.043 a hand in all, +0.317 ± 0.052 more from the councils, worth +0.317 ± 0.052 (16 sessions)
+today's council      trap-all  wins +0.856 ± 0.137 a hand in all, +0.212 ± 0.084 more from the councils, worth +0.212 ± 0.084 (16 sessions)
+B, trim-rise-0.02    trap6     wins +0.906 ± 0.050 a hand in all, +0.501 ± 0.064 more from the councils, worth +0.501 ± 0.064 (16 sessions)
+B, trim-rise-0.02    trap-all  wins +1.145 ± 0.077 a hand in all, +0.500 ± 0.137 more from the councils, worth +0.500 ± 0.137 (16 sessions)
+A, lent-rise-0.02    trap-all  wins +1.639 ± 0.085 a hand in all, +0.995 ± 0.129 more from the councils, worth +0.995 ± 0.129 (16 sessions)
+A, lent-rise-0.02    trap6     wins +1.102 ± 0.063 a hand in all, +0.697 ± 0.067 more from the councils, worth +0.697 ± 0.067 (16 sessions)
+
+### the realistic cheat (has his own), from five plain files: trap-all -1.074 ± 0.174, trap6 -0.317 ± 0.082
+today's council      trap6     wins +0.062 ± 0.084 a hand in all, +0.380 ± 0.090 more from the councils, worth +0.380 ± 0.090 (12 sessions)
+today's council      trap-all  wins -0.614 ± 0.237 a hand in all, +0.460 ± 0.124 more from the councils, worth -0.297 ± 0.218 (12 sessions)
+                     an evening: best plan +24.6 (up to +48.3) bb/100; books_trap6_1 all evening +21.0 ± 12.1, the gate open 72% of the hands, struck in 56% (8 evenings; without a council trap6 wins -24)
+B, trim-rise-0.02    trap6     wins +0.394 ± 0.080 a hand in all, +0.666 ± 0.108 more from the councils, worth +0.666 ± 0.108 (8 sessions)
+B, trim-rise-0.02    trap-all  wins -0.548 ± 0.191 a hand in all, +0.447 ± 0.234 more from the councils, worth -0.276 ± 0.319 (8 sessions)
+                     an evening: best plan +3.9 (up to +25.6) bb/100; books_trap6_1 all evening +3.7 ± 11.0, the gate open 66% of the hands, struck in 6% (8 evenings; without a council trap6 wins -24)
+A, lent-rise-0.02    trap6     wins +0.737 ± 0.056 a hand in all, +1.009 ± 0.113 more from the councils, worth +1.009 ± 0.113 (8 sessions)
+A, lent-rise-0.02    trap-all  wins +0.395 ± 0.152 a hand in all, +1.390 ± 0.223 more from the councils, worth +0.667 ± 0.312 (8 sessions)
+                     an evening: best plan +6.1 (up to +27.8) bb/100; books_trap6_1 all evening +5.9 ± 11.0, the gate open 66% of the hands, struck in 6% (8 evenings; without a council trap6 wins -24)
+
+the perfect cheat, from five plain files: trap-all +0.645 ± 0.142, trap6 +0.405 ± 0.052
+the realistic cheat, from five plain files: trap-all -1.074 ± 0.174, trap6 -0.317 ± 0.082
+
+                          n     perfect: more            worth    realistic: more            worth   ratio of the worths
+small1.today trap-all    12    +0.253 ± 0.103   +0.253 ± 0.103     +0.460 ± 0.124   -0.614 ± 0.237   -2.43 ± 1.25
+                             in all, from open councils: +0.854 ± 0.180 and -0.614 ± 0.237, ratio -0.72 ± 0.41; from plain files, same sessions: +0.602 ± 0.179 and -1.074 ± 0.214
+                             the realistic one wins -0.207 ± 0.145 less from the council; booked more than at plain files: +0.091 and +0.024
+small1.today trap6       12    +0.365 ± 0.063   +0.108 ± 0.187     +0.380 ± 0.090   +0.062 ± 0.090   not told: the perfect one's isn't two errors above 0
+                             in all, from open councils: +0.709 ± 0.051 and +0.062 ± 0.084, ratio 0.09 ± 0.12; from plain files, same sessions: +0.345 ± 0.064 and -0.317 ± 0.039
+                             the realistic one wins -0.015 ± 0.086 less from the council; booked more than at plain files: +0.032 and -0.045
+small1f.fitted trap-all   8    +1.127 ± 0.219   +1.127 ± 0.219     +1.390 ± 0.223   +0.395 ± 0.223   0.35 ± 0.18
+                             in all, from open councils: +1.710 ± 0.131 and +0.395 ± 0.152, ratio 0.23 ± 0.08; from plain files, same sessions: +0.583 ± 0.237 and -0.995 ± 0.275
+                             the realistic one wins -0.263 ± 0.209 less from the council; booked more than at plain files: +0.106 and -0.122
+small1f.fitted trap6      8    +0.702 ± 0.103   +0.458 ± 0.223     +1.009 ± 0.113   +0.737 ± 0.113   1.61 ± 0.99
+                             in all, from open councils: +1.041 ± 0.093 and +0.737 ± 0.056, ratio 0.71 ± 0.08; from plain files, same sessions: +0.339 ± 0.086 and -0.272 ± 0.032
+                             the realistic one wins -0.307 ± 0.141 less from the council; booked more than at plain files: -0.027 and -0.140
+small1f.trim trap-all     8    +0.642 ± 0.240   +0.642 ± 0.240     +0.447 ± 0.234   -0.548 ± 0.234   -0.85 ± 0.33
+                             in all, from open councils: +1.225 ± 0.126 and -0.548 ± 0.191, ratio -0.45 ± 0.20; from plain files, same sessions: +0.583 ± 0.237 and -0.995 ± 0.275
+                             the realistic one wins +0.195 ± 0.228 less from the council; booked more than at plain files: +0.090 and -0.073
+small1f.trim trap6        8    +0.543 ± 0.103   +0.299 ± 0.198     +0.666 ± 0.108   +0.394 ± 0.108   not told: the perfect one's isn't two errors above 0
+                             in all, from open councils: +0.882 ± 0.092 and +0.394 ± 0.080, ratio 0.45 ± 0.07; from plain files, same sessions: +0.339 ± 0.086 and -0.272 ± 0.032
+                             the realistic one wins -0.122 ± 0.073 less from the council; booked more than at plain files: -0.000 and -0.137

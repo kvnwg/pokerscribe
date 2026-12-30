@@ -32,6 +32,25 @@ With `big-tree` and the examiners' files as guesses, the notes are open against 
 
 Whoever trains more than a quarter of an hour writes the time here. If a tree doesn't fit this machine's 15 GB, it gets fewer card groups, and that stands here too.
 
+## The first look at cut files (07:25 UTC, throwaway cards, decides nothing)
+
+Three examiners, 40 players each, and as guesses every full-size file that isn't their own. Open hands, as a part of those of `rise=0.02` (`results/look.txt`):
+
+| The guesses are asked | `second` | `small` | Outside bot | **Mean** | Weak ones, points less |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Not at all (today's flat line) | 1.83 | 1.47 | 1.45 | **1.55** | +1.9 |
+| Only before the flop | 0.56 | 0.62 | 0.88 | **0.69** | -0.5 |
+| Up to the flop | 0.54 | 0.51 | 0.82 | **0.62** | -1.1 |
+| Up to the turn | 0.31 | 0.27 | 0.61 | **0.40** | -0.8 |
+| In the whole hand | 0.21 | 0.24 | 0.54 | **0.33** | -2.4 |
+
+- **The river can be left out.** Up to the turn the files do nearly all of what they can, at less than half of the room and without the big card table of the river.
+- **Before the flop alone does about seven tenths of it** (from 1.55 down to 0.69, where the whole files come to 0.33). With three files that isn't enough for the bar. The question is whether many schools are.
+- **One file alone is never enough** in this look, whole or cut, against the mean of the two others that aren't its own.
+- **The outside bot is the hardest.** Few players and one table each, so all of this is rough.
+
+**What this changes in the plan (07:27 UTC, before any school is trained):** more schools, each trained for a shorter time, since many small files before the flop cost nearly nothing. Three more trees: `schoolD` (`loose`: opens 2 blinds, everybody may limp, up to two of them), `schoolE` (`steep`: opens 4 blinds), `schoolF` (`potty`: opens 2 blinds, every raise is a pot), 20 card groups each. A and B train 45 minutes, C and D 30, E and F 20. And the choice below is made among **all sets of schools with the same cut**, not only among sets of three.
+
 ## How it is measured
 
 As in step 1b there: before every hand, what the notes say of every player, at today's line of 2.94, with the guesses beside our own file, each at its full weight. Five of each examiner; three weak of five of each of the five kinds; five copies of us. One run writes what every file and every cut of it says, so all sets are read from the same rows.
@@ -46,16 +65,16 @@ As in step 1b there: before every hand, what the notes say of every player, at t
 2. Open against weak players at least as often as `rise=0.02`, less two points. That is step 1b's own bar, because B's `rise=0.02` is what the files would replace. Today's flat line stands beside it.
 3. Copies of us are called weak no more often than with today's line. The way it is built gives that.
 
-**How the choice is made on the practice evenings:** among all sets of at most three candidates, whole or cut, that stay within 400 MB and pass the bar there, the one that is open least often against the examiners; but a set of at most 100 MB is taken instead if it passes too and is open at most 1.25 times as often. **If nothing passes, nothing is counted, and the answer is no,** with the best figure beside it. Many sets are compared, so the practice figure of the best one flatters it. That is why only the counted evenings decide.
+**How the choice is made on the practice evenings:** among all sets of the schools and `big-tree` in which every file is cut at the same street or none is, that stay within 400 MB and pass the bar there, the one that is open least often against the examiners; but a set of at most 100 MB is taken instead if it passes too and is open at most 1.25 times as often. **If nothing passes, nothing is counted, and the answer is no,** with the best figure beside it. Many sets are compared, so the practice figure of the best one flatters it. That is why only the counted evenings decide.
 
-**Then the chips:** B with the chosen files in place of its rise, told that it sits alone and untold, beside today's bot and B with its rise, at five strong strangers (each examiner) and at two weak of five, on fresh cards, read by the rules of step 2 there.
+**Then the chips:** B with the chosen files in place of its rise, told that it sits alone and untold, and told **with the files and the rise together** (added 07:14 UTC, after the strong tables of `../strong_stranger/README.md` and before any hand of this page: there the files alone, told, lost 0.53 ± 0.26 and didn't hold), beside today's bot and B with its rise, at five strong strangers (each examiner) and at two weak of five, on fresh cards, read by the rules of step 2 there.
 
 | Seeds | Use |
 | --- | --- |
-| 1,321,101 to 103 | The schools' card groups |
-| 1,321,104 to 106 | The schools' training |
+| 1,321,101 to 103, 117 to 119 | The schools' card groups |
+| 1,321,104 to 106, 120 to 122 | The schools' training |
 | 1,321,107, 108 | Practice and counted evenings |
 | 1,321,109 to 111 | Chips: five of `second`, of the outside bot, of `small` |
 | 1,321,112 to 116 | Chips: two weak of five, by kind |
-| 1,321,117 to 138 | Held |
+| 1,321,123 to 138 | Held |
 | 1,321,139, 140 | Trying the programs out, never counted |

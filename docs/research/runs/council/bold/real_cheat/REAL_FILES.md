@@ -1,6 +1,6 @@
 # A clever stranger against our real bot: how much does he take? (the plan, $0, on free machines)
 
-**Status, 30 December 2026, 04:26 UTC: ready for the real files, no hand of them dealt.** Asked for by the manager at 03:09 UTC. It adopts nothing and changes no gate. How safe is safe enough is for the owner to say.
+**Status, 30 December 2026, 08:24 UTC: read once, the answer is in [`REAL_FILES_RESULTS.md`](REAL_FILES_RESULTS.md): the brave council A gives such a cheat 21 bb/100 when it sits alone, today's 6, the careful B nothing. The plan below stands as it was written at 04:26 UTC, before any hand of the real files was dealt.** Asked for by the manager at 03:09 UTC. It adopts nothing and changes no gate. How safe is safe enough is for the owner to say.
 
 **Like you're five.** In our toy room we built a second clever cheat, one who doesn't have our robot's brain and has to guess it from his own. In all he takes less than the one who stole it. But from the *tricks* that our robot plays on weak players he takes just as much, or more. Now we do the same with the real robot and a real stranger's brain, and see with which of three sets of tricks he gets most.
 

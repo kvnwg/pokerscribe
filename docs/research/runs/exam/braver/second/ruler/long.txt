@@ -1,0 +1,36 @@
+# 08:06:30 chunk 0 whole no
+no formula pair 0: 1000 sessions, ruler +50.65 ± 2.80, chips +53.83 ± 3.84, ruler less chips -3.19 ± 4.15, river +27.92 ± 2.07
+no formula pair 1: 1000 sessions, ruler -5.23 ± 2.73, chips -0.44 ± 3.66, ruler less chips -4.80 ± 4.14, river +4.05 ± 1.81
+no amateur pair 0: 1000 sessions, ruler -24.60 ± 2.80, chips -26.85 ± 4.32, ruler less chips +2.25 ± 4.79, river -15.87 ± 2.11
+no amateur pair 1: 1000 sessions, ruler -0.51 ± 3.21, chips +0.56 ± 4.73, ruler less chips -1.08 ± 5.04, river -18.11 ± 1.90
+no learned pair 0: 1000 sessions, ruler +20.49 ± 2.75, chips +25.94 ± 4.25, ruler less chips -5.44 ± 4.82, river +13.28 ± 1.87
+no learned pair 1: 1000 sessions, ruler -28.97 ± 2.96, chips -23.35 ± 4.08, ruler less chips -5.62 ± 4.78, river -2.61 ± 1.32
+# 08:12:33 chunk 1 whole no
+no formula pair 0: 1000 sessions, ruler +49.33 ± 2.73, chips +53.22 ± 3.94, ruler less chips -3.89 ± 4.37, river +26.31 ± 1.93
+no formula pair 1: 1000 sessions, ruler +1.78 ± 2.65, chips -7.27 ± 3.87, ruler less chips +9.05 ± 4.09, river +7.08 ± 1.56
+no amateur pair 0: 1000 sessions, ruler -25.96 ± 2.71, chips -29.22 ± 4.45, ruler less chips +3.26 ± 4.67, river -17.31 ± 1.91
+no amateur pair 1: 1000 sessions, ruler +2.87 ± 3.31, chips +1.06 ± 4.55, ruler less chips +1.80 ± 4.99, river -15.79 ± 1.80
+no learned pair 0: 1000 sessions, ruler +25.47 ± 2.75, chips +29.13 ± 3.99, ruler less chips -3.66 ± 4.68, river +17.49 ± 1.99
+no learned pair 1: 1000 sessions, ruler -28.36 ± 2.71, chips -25.44 ± 3.87, ruler less chips -2.93 ± 4.33, river -2.69 ± 1.22
+# 08:18:13 chunk 2 whole yes
+yes formula pair 0: 300 sessions, ruler +46.28 ± 4.00, chips +44.48 ± 6.86, ruler less chips +1.80 ± 7.39, river +25.20 ± 2.48
+yes formula pair 1: 300 sessions, ruler -5.18 ± 4.71, chips -6.58 ± 7.08, ruler less chips +1.40 ± 7.46, river +1.97 ± 2.03
+yes amateur pair 0: 300 sessions, ruler -30.95 ± 3.67, chips -21.34 ± 8.38, ruler less chips -9.62 ± 8.57, river -17.91 ± 2.01
+yes amateur pair 1: 300 sessions, ruler +8.73 ± 5.03, chips +4.10 ± 8.30, ruler less chips +4.64 ± 9.53, river -13.27 ± 1.79
+yes learned pair 0: 300 sessions, ruler +18.56 ± 3.76, chips +3.96 ± 7.60, ruler less chips +14.59 ± 8.44, river +14.48 ± 1.59
+yes learned pair 1: 300 sessions, ruler -19.96 ± 4.71, chips -13.27 ± 7.16, ruler less chips -6.69 ± 7.78, river -2.74 ± 1.00
+# 08:24:13 chunk 3 whole no
+no formula pair 0: 1000 sessions, ruler +51.20 ± 2.80, chips +43.81 ± 3.84, ruler less chips +7.40 ± 4.08, river +26.06 ± 1.97
+no formula pair 1: 1000 sessions, ruler -3.13 ± 2.65, chips -1.47 ± 3.75, ruler less chips -1.66 ± 4.05, river +4.02 ± 1.53
+no amateur pair 0: 1000 sessions, ruler -27.48 ± 2.74, chips -17.65 ± 4.43, ruler less chips -9.84 ± 4.76, river -18.84 ± 2.00
+no amateur pair 1: 1000 sessions, ruler -2.51 ± 3.20, chips -2.72 ± 4.53, ruler less chips +0.21 ± 4.91, river -18.74 ± 1.73
+no learned pair 0: 1000 sessions, ruler +25.27 ± 2.72, chips +30.51 ± 4.03, ruler less chips -5.25 ± 4.59, river +16.12 ± 1.96
+no learned pair 1: 1000 sessions, ruler -25.36 ± 2.80, chips -28.10 ± 3.96, ruler less chips +2.74 ± 4.34, river -3.45 ± 1.35
+# 08:29:44 chunk 4 whole no
+no formula pair 0: 1000 sessions, ruler +47.66 ± 2.93, chips +44.43 ± 3.75, ruler less chips +3.24 ± 4.25, river +25.70 ± 2.32
+no formula pair 1: 1000 sessions, ruler -2.10 ± 2.51, chips +3.75 ± 3.63, ruler less chips -5.84 ± 3.86, river +5.19 ± 1.52
+no amateur pair 0: 1000 sessions, ruler -27.67 ± 2.67, chips -23.16 ± 4.53, ruler less chips -4.52 ± 4.78, river -17.35 ± 1.98
+no amateur pair 1: 1000 sessions, ruler +0.69 ± 3.14, chips +3.59 ± 4.62, ruler less chips -2.90 ± 5.11, river -17.09 ± 1.74
+no learned pair 0: 1000 sessions, ruler +25.65 ± 2.87, chips +19.91 ± 4.01, ruler less chips +5.75 ± 4.65, river +18.03 ± 2.05
+no learned pair 1: 1000 sessions, ruler -28.87 ± 2.77, chips -25.26 ± 3.98, ruler less chips -3.61 ± 4.47, river -4.62 ± 1.29
+# 08:37:34 chunk 5 whole yes

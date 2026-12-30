@@ -1,0 +1,77 @@
+# A book for 50 blinds: the free check (30 December 2026, rule written at 07:18 UTC)
+
+**Like you're five:** before we pay $1.70 for a book about playing with 50 chips, we print a cheap one ourselves, for nothing. It is as well practised as our real book, only its card pictures are a bit blurry. Then the cheap book and our real book sit in the same chair, with the same cards, and everybody has 50 chips. If the cheap one wins clearly, the paid one is worth asking for. If the cheap one already wins nearly everything there is, we say so, and nobody has to pay.
+
+**Status: the training runs since 07:12 UTC. No counted hand has been played, and nothing below is changed after the first one.** $0.
+
+## The rule: GO or NO
+
+**GO only if all of this holds. Everybody at the table has 50 big blinds. `free50` is the free file, `five` our real one, in the same chair on the same cards.**
+
+| | What is asked |
+| --- | --- |
+| **1. Among strangers** | `free50` is at least 1.0 bb/100 ahead, and the lead is at least 2.5 of its errors |
+| **2. The same with the thinking on** | The same two numbers again |
+| **3. At the weak tables** | At none of `formula`, `amateur`, `learned` is it clearly more than 2 behind (the lead plus 2 is under -2.5 errors), without the thinking and with it |
+| **4. The attackers** | fcpa6 wins at most 5 bb/100 more from it than from `five`, wide-T at most 20 |
+
+**Anything else is NO.** Rows 1, 3 and 4 are the plan's (part 4). **Row 2 is new and makes it stricter:** CLAUDE.md asks that a small free pair wins with the thinking on before a full-size training is proposed, because the lead of `four-flopturn` vanished there on 29 December.
+
+Every figure is read once, when all its rows are there (`check.py` refuses earlier), and no count is made longer because of what it says. "At least 1.0 ahead" is the figure itself. Whether even its low end (less 2.5 errors) is over 1.0 is told beside it and decides nothing.
+
+## The files
+
+| File | What it is |
+| --- | --- |
+| `free50` | `five`'s tree with 50 blinds, word for word, 90 card groups instead of 200, 161 million rounds: as much practice a place as `five` had. About 3 and a half hours on 4 cores |
+| `half`, `quarter` | The same training after 80.5 and 40.25 million rounds |
+| `five` | Our real file, trained with 100 blinds, 200 card groups |
+| `mwi50`, `odd50` | **The strangers,** trained with 50 blinds: other trees, one with other bet sizes than ours, and card groups of their own (60), 30 million rounds each |
+
+The program is the one of a paid training (`trainer --config`), so this is also a try of the tree at 50 blinds in full length. The attackers play against the files without the thinking, as always.
+
+## What is counted
+
+| Step | Table | Size | Cards |
+| --- | --- | --- | ---: |
+| `strangers` | five of `mwi50`, five of `odd50` | 20,000 sessions of 300 hands each | 1,320,791 |
+| `weak` | `formula`, `amateur`, `learned` (tuning players 1,316,672 to 674) | 8,000 sessions each | 792 |
+| `think` | The strangers, our best bot's thinking over each file, counted at its forks | 240 numbers of 100 hands a table and file | 793 |
+| `think-weak` | The weak kinds in the same way | 120 numbers a kind and file | 794 |
+| `fcpa6`, `wide-t` | fcpa6 and wide-T with 50 blinds, against each file on the same deals | 100,000 and 8,000 deals | 795 |
+
+**When (4 cores, reckoned from trials with practice cards):** the files are there at about 12:05 UTC, the first word at about 12:20, the answer at about 16:30.
+
+Expected errors: 0.2 among strangers, 0.5 with the thinking on; at a weak kind 0.4 and 1.2; fcpa6 1, wide-T 7. **At a weak kind the thinking's row only finds a big loss,** as in the lab.
+
+**The order:** `strangers` (the first word), `weak`, `think`, fcpa6, `think-weak`, wide-T.
+
+## The two questions beside it, which decide nothing
+
+**(a) How much of the lab's +3.58 is practice and not depth?** The lab's 50-file had about three times the practice a place of its 100-file. Here both have the same, so the lead of `free50` is depth alone, less what 90 card groups lose against 200. And `quarter`, `half` and `free50` in one chair say what a doubling of practice is worth at 50 blinds.
+
+**(b) What would the paid file add to the free one?** It has 200 card groups instead of 90 and a quarter more practice. Nobody can measure that without buying it, but there is a ceiling: at **100** blinds both kinds of file exist. `five60` is `five`'s tree with 60 card groups and only about a quarter of the practice a place, trained on this machine on 26 December. How far it is behind `five` there, without the thinking and with it, is more than the paid file can add here, because it lacks more in both.
+
+| Step | Table | Size | Cards |
+| --- | --- | --- | ---: |
+| `at100` | `five60` and `five`, everybody with 100 blinds, among five of `lean` and five of `third` (60 card groups of their own) | 20,000 sessions each | 796 |
+| `think100` | The same with the thinking | 120 numbers a table and file | 797 |
+
+After that, only if there is time: the whole bot on a shelf of both books (`shelf:`, `claude/stack-sizes-1`) at 50 blinds, cards 798. Its size is written here before it starts.
+
+**What may hide something**
+
+- **One training of `free50`.** The luck of one was 0.1 to 0.4 in the lab, at most about 1.
+- **Our strangers are smaller than `five`,** and all three trees come from our own trainer. No outsider plays with 50 blinds.
+- **The weak kinds were made for about 100 blinds.**
+- **The council isn't in it,** only the file and the thinking.
+
+**Seeds:** block `stack-training`, 1,320,781 to 800. Trainings: 783 `free50`, 784 `mwi50`, 787 `odd50`. Practice that never counts: 788. The paid trainings keep 781, 782, 785 and 786, the dry run 789 and 790. 799 and 800 are held.
+
+```text
+L=folder BIN=target/release K60S=card-groups bash train.sh
+L=folder BIN=target/release FIVE=five.bps K200=card-groups K60S=card-groups LAB100=folder python3 check.py play strangers weak think fcpa6 think-weak wide-t at100 think100
+L=folder python3 check.py read strangers
+```
+
+The engine is the one of `claude/stack-sizes-1` at 5102bc799.
