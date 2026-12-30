@@ -1,0 +1,13 @@
+#!/bin/bash
+# The rows of README.md here. play.sh OUT ROW... Lab files in $W (../council/mixed/files.sh), the program in $MAP (cargo build --release -p exam --example strong_map). A row that is there isn't played again.
+set -uo pipefail
+L=${W:-$HOME/mixed-lab}; O=${1:?}; shift; M=${MAP:-$(git rev-parse --show-toplevel)/engine/target/release/examples/strong_map}; mkdir -p "$O"; R="read=never-all-in+near-all-in&map=1"
+OURS="patched:blueprint:$L/ours.bps?tables=$L/k60&$R|$L/real/mend.patch?from=1.6"; A="blueprint:$L/stranger.bps?tables=$L/k60s&$R"; B="blueprint:$L/stranger4.bps?tables=$L/k40t&$R"
+BOT="over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@$OURS"
+for row in "$@"; do f=$O/$row; [ ! -s "$f.jsonl" ] || continue
+  case $row in *-a) t=(--others "$A" --helpers "$B;$OURS");; *-b) t=(--others "$B" --helpers "$A;$OURS");; *-ours) t=(--others "$OURS" --helpers "");; esac
+  case $row in
+    before-a) s=1321861;; before-b) s=1321862;; before-ours) s=1321863;; two-a) s=1321864;; two-b) s=1321865;; two-ours) s=1321866;; many-a) s=1321867;; many-b) s=1321868;; many-ours) s=1321869;; *) echo "which row?"; exit 1;; esac
+  case $row in before-*) p=(--part before --hands 1000000 --often 200 --draws 16000);; two-*) p=(--part two --hands ${TWO:-12000} --draws 4000 --bot "$BOT");; many-*) p=(--part many --hands ${MANY:-20000} --draws 4000);; esac
+  "$M" --file "$OURS" "${t[@]}" --seed $s "${p[@]}" --threads 4 > "$f.new" 2> "$f.err" < /dev/null && mv "$f.new" "$f.jsonl" && echo "$(date -u +%T) $row $(cat "$f.err")"
+done
