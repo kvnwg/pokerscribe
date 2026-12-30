@@ -1,11 +1,46 @@
 # The loaded coin: where our file itself mixes two moves, the helper picks the one that weak players answer worst
 
-**Status, 30 December 2026, 13:50 UTC: built, tried, the plan and the rule are fixed, and no counted hand has been played yet. The kit waits for six free machines** (["How to start it"](#how-to-start-it)). The
-manager's order of 11:52 UTC, from the owner's brainstorm (two helpers proposed it, each by itself). $0, free machines. Cards and practice from 1,321,301 to 1,321,340. Nothing here adopts a bot.
+**Status, 30 December 2026, 15:06 UTC: read once, and the rule says YES. B with the coin wins +4.04 ± 0.32 bb/100 more than B among five strong strangers and +9.68 ± 0.74 at tables with two or three weak
+players.** That is a lead among bots that don't think, against players who don't answer to what we do. It adopts nothing. The second step comes next, and in the practice somebody who has our file won a lot from
+the coin, so nobody should count on it yet. $0, free machines. Cards and practice from 1,321,301 to 1,321,340. The manager's order of 11:52 UTC, from the owner's brainstorm.
 
 **Like you're five.** Sometimes our book says: here it doesn't matter, throw a coin. Heads you bet, tails you wait. Against strong players both are worth the same. Against weak ones they aren't:
 one of them hates bets, the other never lets go. So we let our helper look at who sits there and turn the coin to the side that hurts them most. It may only pick a side that the book itself would
 have thrown often. So it can hardly do anything silly, and that is why it needn't be sure of anybody first, and needn't save up for it.
+
+## The answer
+
+1,440 sessions of 300 hands, six machines, about 65 minutes. Everything that `read` printed: `reading.txt`. bb/100, B with `coin=0.2` less B, on the same cards:
+
+| At the table | folk | formula | amateur | learned | gut | All |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Two weak ones | +11.1 ± 2.0 | +7.7 ± 2.0 | +9.2 ± 2.2 | +4.8 ± 1.5 | +10.8 ± 2.3 | **+8.73 ± 0.90** |
+| Three weak ones | +8.5 ± 2.4 | +9.8 ± 2.0 | +9.8 ± 2.3 | +7.8 ± 1.7 | +17.2 ± 4.1 | **+10.63 ± 1.17** |
+| Five weak ones | -4.0 ± 4.7 | -3.3 ± 6.4 | +1.2 ± 6.6 | +10.1 ± 4.3 | +3.5 ± 10.1 | **+1.50 ± 3.02** |
+
+| Five strong strangers | `small` | `second` | outside bot | All |
+| --- | ---: | ---: | ---: | ---: |
+| By the rule (200 deals of what they may hold) | +5.14 ± 0.48 | +4.12 ± 0.55 | +2.85 ± 0.60 | **+4.04 ± 0.32** |
+| By the cards that lay there | | | | +5.22 ± 0.61 |
+| By the chips alone, with all their luck | | | | +5.77 ± 1.44 |
+
+- **The rule:** it asked for +1.5 at the mixed tables (there it is +9.68 ± 0.74), for no clear loss at five weak ones (none), and that a loss of more than 0.2 among five strong ones is ruled out (the lowest
+  that 2.5 errors allow is +3.2). So **YES**.
+- **The chips say the same** at the mixed tables (+10.7 ± 1.9 and +10.9 ± 2.4) and among strong ones. At five weak ones they say -10.5 ± 5.6 where the ruler says +1.5 ± 3.0. There the council is open
+  most of the time anyway, and I see no win.
+- **The blind kinds aren't behind:** `gut` and `folk` together +11.9 ± 1.4, the other three +8.2 ± 0.8. So the win doesn't come from models that know their people from home.
+- **Where it is won:** among strong ones before the flop +0.25 ± 0.06, flop +0.57 ± 0.08, turn +1.20 ± 0.12, river +2.02 ± 0.27. At the mixed tables about 1.7 before the flop and 7.9 after it. **So nine parts of ten
+  among strong ones, and four of five at mixed tables, lie on the streets on which our best bot thinks.** What is left there of the win isn't known.
+- **`coin=0.1`,** which was only shown: +2.26 ± 0.68 more at the mixed tables, the same among strong ones (-0.02 ± 0.28).
+- **It turns** about 5 moves in a hundred more than B. Time: the middle decision 0.48 ms (B 0.23), 99% 11.9 ms (5.6), the slowest of 657,189 took 66 ms.
+
+**What this doesn't say:**
+
+1. **Not "stronger against anybody".** The strangers are weaker files than ours, and each plays the same whatever we do. A coin that everybody can work out is the opposite of a secret mix. Whoever has our file and
+   knows the notes can answer to it. That is the second step, and it is open.
+2. **Not for our whole bot.** Nobody here thinks. Where the thinking already finds the better side, the coin adds nothing, and where the coin turns the file's move, the thinking isn't heard.
+3. **The two rulers among strong ones differ by 1.18 ± 0.53** (the outside bot by 2.1 ± 0.8), the dealt hands giving the coin less. In the practice it was the same 1.2 ± 1.3. So the dealt hands may be a little
+   off, and then against the coin. The blind coin saw nothing of it (0.4 ± 1.1). The answer doesn't hang on it.
 
 ## The word
 
@@ -125,7 +160,7 @@ So the cheat is asked now, on fresh cards.
 - **The rule:** the limit is the manager's, 2 bb/100, so 0.02 blinds a hand, because the coin falls in every hand and no account shuts it. **If one of the six (three attackers, two tables) is above 0.02 by three errors, the
   coin has failed its second step.** (Three, because the worst of six is read.) If none is, nothing has been shown yet, and the full second step comes in its turn.
 
-## How to start it
+## How it was started
 
 One line for each machine, in a clone of this repository, on a machine that has our best bot's file with its mend and the stranger's file of its group (as for the exams before):
 
