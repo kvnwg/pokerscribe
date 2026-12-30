@@ -6,8 +6,8 @@ Our bot learned poker at a table with six chairs. With only two people at the ta
 saw that. Today it just pays whatever the other one asks, with any cards. So we write it a second book, only for two. The book is small, because two people can do far fewer things than six, and so our
 free computer can write a very fat one in one night. Then we let it play against others and against somebody who looks for holes in it.
 
-**Status (30 December 2026, 08:30 UTC): the training runs.** The small book first, about 25 minutes, then the wide one for 6 hours. The plan stands since 05:14 UTC and no counted hand is played. The trainer
-knows the game (section 1).
+**Status (30 December 2026, 11:20 UTC): the wide book trains.** It will be done at about 15:15 UTC (estimated). The small book is ready since 08:42 UTC. No counted hand is played. **One thing in the plan changed at 11:16 UTC:** the
+wide book gets 74 million rounds and not 148, because my speed test was twice too hopeful (section 2, "What was wrong"). The trainer knows the game (section 1).
 Everything is offline: our own bots against each other.
 
 ## 1. Does the trainer know this game?
@@ -39,7 +39,7 @@ before anything was trained.)
 With six players `five` has 5,497 million places. With two, the same menu has 577 times fewer. So a free machine can hold a far wider menu.
 
 **Which one, fixed now:** the widest of `wide`, `wide-post` and `rich` that gets at least 148 rounds for every thousand places in 6 hours at the speed measured here (`five` had 148.8), and fits into 13 GB.
-It then trains for 6 hours, not less, even if it reaches 148 earlier.
+It then trains for 6 hours, not less, even if it reaches 148 earlier. (The speed was measured wrongly: see below.)
 
 **Measured on 30 December, 08:19 to 08:28 UTC** (`blueprint bench`, 4 threads, 120 seconds after a minute of warming up):
 
@@ -51,11 +51,21 @@ It then trains for 6 hours, not less, even if it reaches 148 earlier.
 
 **So by the rule it is `wide`:** 148 million rounds, a file kept at 74 million. The small book gets 20 million, one kept at 10 million.
 
+**What was wrong (written at 11:20 UTC, no counted hand played yet).** That speed didn't hold. Measured over the first two hours of the real training: 8,604 rounds a second at the start, 3,520 now. The machine does the
+same work all the time, about 12 million steps a second. But a round takes 3,580 steps now and took 1,305 at the start, because the book tries more and more of its moves in the first minutes, and three minutes of
+testing saw only that. So 148 million rounds would take 12 hours, and the job allows 6. What follows from it:
+
+- **The wide book stops at 74 million rounds, after 6 hours of training. A file is kept at 37 million.** That is about 101 rounds for every thousand places, not 201, and less than the 148 my rule asks for.
+- **With the true speed the rule would have picked `wide-post`** (it would have met the 148 even at half its tested speed). I stay with `wide`: a third of its training was done when I saw it, and question c measures directly whether
+  so wide a book is good after 6 hours. If it doesn't beat the small book clearly, `wide-post` is the next one to try.
+- **Old rounds weigh less during the first 47 million rounds, as set for 148 million.** That is 64% of this training, not 31.8%, and the file at 37 million is still inside that part. What it costs in play isn't known.
+- **The save stays.** If question d says that more practice pays, the training can go on from 74 to 148 million for another 6 hours. That doesn't start by itself, and the longer file would be judged on fresh cards.
+
 **And a small book first:** `five`'s own menu, about 25 minutes. It is there early, and it shows whether the wide menu pays.
 
 ## 3. The training
 
-`five`'s recipe: every hand at once, 128 hands a deal, old rounds weigh less during the first 31.8% in 40 steps, whole-number regrets. No shared copies, because everything fits. A file is kept at half of the
+`five`'s recipe: every hand at once, 128 hands a deal, old rounds weigh less during the first 31.8% in 40 steps (the wide book: the first 64%, section 2), whole-number regrets. No shared copies, because everything fits. A file is kept at half of the
 rounds. It saves every 20 minutes, goes on after a stop, and pushes a sign of life every 20 minutes (`two.sh train`).
 
 ## 4. Is it good? Written before the first counted hand
@@ -84,6 +94,8 @@ fifth of the pot, two pots, the smallest raise. Weak people of the exam's kinds 
 | --- | --- | --- |
 | 200 card groups | The council and the thinking read them | Unknown at 100 blinds with two players. In November 50 against 200 groups made no difference that the attacker saw |
 | No size between the menu's | Memory | e and f measure it |
+| 101 rounds for every thousand places in the wide book, not 148 | The 6 hours | d measures what the second half of the practice brought |
+| Old rounds weigh less for 64% of the wide book's training, not 31.8% | Found out on the way | Not measured |
 | One training, one seed | A night | Two of our trainings differed by 0.1 to 0.5 bb/100 with six players |
 | No rake | As all our files | Not measured |
 
