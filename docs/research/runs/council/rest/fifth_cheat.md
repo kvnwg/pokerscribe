@@ -1,15 +1,41 @@
 # What the fifth plan gives a clever cheat
 
-**Status, 30 December 2026, 16:00 UTC: FIRST FIGURES, NOT THE ANSWER.** Five of ours: it holds. One of ours among four strong players: no sign that he gets more, but the upper end is still too wide, for B itself too. More of that table is playing until about 16:25 UTC. The manager's order of 14:31 UTC, $0, lab files, this machine. Seeds 1,321,761 to 1,321,780 (practice 1,321,779 and 1,321,780).
+**Status, 30 December 2026, 16:30 UTC: IT FAILS AT B's PRICE, narrowly and by one cheat of three. With the price `pays=0.28` in place of 0.19 it holds, by count.** The manager's order of 14:31 UTC, $0, lab files, this machine. Seeds 1,321,761 to 1,321,780 (practice 1,321,779 and 1,321,780).
 
-| An evening of 300 hands brings him, bb/100 | From B | With the fifth plan | More |
-| --- | ---: | ---: | ---: |
-| **Five of ours**, the perfect cheat (strikes in 3 hands of 100) | +1.7 | +1.7 | **+0.1 ± 0.6** |
-| **Five of ours**, the clever one (7 of 100) | +2.2 | 0.0 | **-2.5 ± 1.5** |
-| One among four of the other file, perfect, wild, clever | +3.5, +2.9, -0.5 | +2.6, +4.4, +0.1 | -0.8 ± 1.5, +1.5 ± 3.8, +0.6 ± 1.7 |
-| One among four plain files of ours, the same | +3.2, +3.2, +0.9 | +5.7, +2.1, +2.2 | +2.4 ± 1.6, -1.1 ± 2.2, +1.3 ± 1.5 |
+| An evening of 300 hands brings him, bb/100 (upper end) | From B | With the fifth plan | More | By the rule |
+| --- | ---: | ---: | ---: | --- |
+| **One of ours among four of the other file:** the perfect cheat | -0.5 (+1.7) | +1.3 (+3.3) | +1.8 ± 0.8 | holds |
+| the wild one | +0.1 (+2.9) | +2.7 (**+5.8**) | **+2.5 ± 1.3** | **fails**: at most 5 and at most 2 |
+| the clever one | -1.9 (+0.2) | -2.0 (+0.2) | -0.1 ± 0.9 | holds |
+| **One of ours among four plain files of ours:** perfect | +0.2 (+2.8) | +1.6 (+4.7) | +1.4 ± 0.9 | holds |
+| wild | +2.4 (+5.6) | +3.4 (**+6.5**) | +1.1 ± 1.1 | **fails** by the upper end; so does B itself |
+| clever | -0.2 (+1.9) | +0.6 (+2.7) | +0.8 ± 0.8 | holds |
+| **Five of ours:** perfect (he strikes in 3 hands of 100) | +1.7 | +1.7 | +0.1 ± 0.6 | holds |
+| clever (7 of 100) | +2.2 | 0.0 | -2.5 ± 1.5 | holds |
 
-(800 deals at five of ours, 400 for each cheat and table at one of ours; [first-reading.txt](fifth_cheat/first-reading.txt).) A change of plan at 15:59 UTC, after this look: the few hands beside weak players (c) are dropped, because they can't tell anything here, and their time goes to (a), 12 sessions a table in place of 8.
+(1,200 deals for each cheat at each of the two tables with one of ours, 800 at five of ours. Among four strong players he strikes in 10.5% of the hands. [reading.txt](fifth_cheat/reading.txt).)
+
+- **What it means:** in five of the six boxes with one of ours he takes a little more than from B, on average about 1.3 bb/100 an evening. That is the same thing as on 26 December: a braver picture pays the pretender a little. At five of ours nothing is lost.
+- **How sure:** the wild cheat's +2.5 stands only 0.5 above the line, with an error of 1.3. So the rows don't prove that he gets more than 2. They don't clear the plan either, and the rule asks for that.
+
+## Which price makes it hold
+
+What he takes in a hand (g) doesn't depend on the price. The price decides **how often** the council may be open to him. So it can be counted from the same rows, with the account's own rule and the evenings that gave B its 10.5% ([price.py](fifth_cheat/price.py), [price.txt](fifth_cheat/price.txt); at 0.19 it gives 10.5% again).
+
+| `pays=` | He strikes in | Highest upper end of the six (at most 5) | Most more than from B (at most 2) | |
+| ---: | ---: | ---: | ---: | --- |
+| 0.19 | 10.5% | +6.7 | +2.6 | fails |
+| 0.23 | 9.0% | +5.6 | +2.1 | fails |
+| 0.25 | 8.2% | +5.1 | +1.9 | misses by 0.1 |
+| **0.28** | **7.4%** | **+4.6** | **+1.7** | **holds** |
+| 0.30 | 6.9% | +4.3 | +1.6 | holds, with more room |
+
+- **What it costs at the weak tables:** being played since 16:24 UTC (the fifth plan's own cards at 0.19, 0.25 and 0.30). A first guess: next to nothing, because there the purse of 60 is hardly ever empty in 300 hands.
+- **The weak spot:** the price is picked on the same rows that failed. Whoever wants to take it for the real file should strike once more on fresh cards there.
+
+**What this can't say:** one of ours among **weak** players, where he meets an open council nearly all evening (this machine could tell it only to ± 13; it needs free machines); and the whole bot with its thinking.
+
+**Two things decided on the way:** the first look at 15:58 UTC (400 deals a cheat; [first-reading.txt](fifth_cheat/first-reading.txt)) couldn't tell for B or for the plan, so the few hands beside weak players (c) were dropped at 15:59 and the strong tables got 12 sessions in place of 8. The rule stayed as it was.
 
 **The question.** B with our own file as a fifth plan in its play-outs (`plans=file`) wins +10.4 ± 2.4 more at the weak tables of the lab ([PLANNING.md](PLANNING.md)). On 26 December the same idea stopped at the cheat: he took a little more, so it had to pay a dearer price, and that ate the gain. How is it with B?
 
