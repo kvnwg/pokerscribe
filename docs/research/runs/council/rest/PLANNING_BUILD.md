@@ -46,13 +46,15 @@ The gate, the price and the purse stay, so the *number* of hands in which he can
 
 One line a machine, `planning_build/free.sh` (made from the climb's), packs unread to `planning_build/rows/`; `python3 planning_build/read.py FOLDER...` reads them by the rule above. **Before that, here** (done, 13:01 UTC): the plan is built and tested. Off it changes no move (B's rows are the old ones to the last digit), it sees no cards, a hand gets the same answer alone and among others, and told the truth it wins what the fairy wins (practice cards, `formula`: +1295 ± 205 beside her +1325 ± 175). Every test of the council passes on the programs that the shares play (149, 13:24 UTC).
 
-**The practice check: no warning, so the shares may start.** It was to stop them if B with the plan lost clearly at both tables. Practice cards, 4 sessions each, hints that decide nothing:
+**The practice check: no warning, so the shares may start.** It was to stop them if B with the plan lost clearly at both tables. Practice cards, 4 sessions each, hints that decide nothing. At the folk it looks good, at `formula` like nothing:
 
 | B with the plan less B | |
 | --- | ---: |
 | The folk, `ahead=12:2` | +79 ± 26 |
 | The folk, both with `draws=real` | +26 ± 22 |
 | `formula`, `ahead=16:4` | +39 ± 47 |
+| `formula`, `ahead=12:2` (read at 13:39 UTC, after the start line) | -2 ± 22 |
+| `formula`, `ahead=12:2`, both with `draws=real` (the same) | -12 ± 50 |
 
 **What a share brings:** about ten rounds of 8 sessions in 90 minutes at shares 1 to 5, so about 80 sessions a table. From session to session the lead walks by about 90 bb/100, so the mean of four tables gets an error of about 5: a true lead of 20 is seen, one of 10 isn't.
 
