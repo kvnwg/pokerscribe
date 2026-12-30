@@ -1645,6 +1645,14 @@
       "use": "What it costs never to have practised the house's cut (docs/research/runs/house_cut/README.md), $0: training 1,321,181 and 182 (two pairs of files, with the cut and without), 183 (the strangers), 184 (the strangers' card groups); cards 191 (among strangers that know the cut), 192 (among strangers that don't), 193 (the three weak kinds), 194 to 199 step 2, if it comes; practice that never counts 211 to 220. Weak tables of the tuning players 1,316,672 to 1,316,674.",
       "registered_in": "docs/research/runs/house_cut/README.md",
       "date": "2026-12-30"
+    },
+    {
+      "name": "best-of-both",
+      "milestone": "later",
+      "seeds": [1321221, 1321260],
+      "use": "A council with B's safety and most of A's wins (docs/research/runs/council/alone/BEST_OF_BOTH.md), $0. Answered on paper from rows that exist, so none of them has been played.",
+      "registered_in": "docs/research/runs/council/alone/BEST_OF_BOTH.md",
+      "date": "2026-12-30"
     }
   ]
 }

@@ -14023,3 +14023,9 @@ than after the best older disguise, but B's price and shared credit let him pay 
   - check out of position on boards that favour the raiser: `oop_lead`;
   - no bluffs into calling stations: semi-bluffs no longer go into a player labelled a
     station.
+
+## 30 December 2026: the best of both, B's safety with A's wins: NO, on paper ($0, no hand played)
+
+Could A's two extra habits (extra bluffs, bet sizes that not all kinds of model agree on) live on booked money alone, without the loan? Page, sums and the rule to stop: `runs/council/alone/BEST_OF_BOTH.md`.
+
+At the usual price of 0.19 blinds a hand +2.1 ± 0.2 of the 10 bb/100 comes back (under 3: stop), and the cheats keep nearly all: the clever stranger +21.4 (up to +27.2), the wild bluffer +20.4 (+22.1), the perfect cheat who only limps +12.2 (+13.7). The stranger's own strike is booked as a gift of 0.318 ± 0.018 blinds a hand, a weak player's play 0.09 to 0.15, so no price and no way of charging that we tried gives 3 back and leaves a cheat 2. After the fact, from rows that exist; what comes back rests on the lab file's bookings, scaled to the real file's. Not built, seeds 1,321,221 to 1,321,260 unused.
