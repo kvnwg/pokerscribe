@@ -110,6 +110,11 @@ def paper(out, most=99):
         for n in sheet.payers: print(f"  {n:22} wins {show(*(100 * x for x in stat(sheet, folder, n, 0)))} bb/100 from plain files and is booked {show(*stat(sheet, folder, n, 1))} a hand")
         flat = lambda w: [v for d in s.plain[w].values() for v in d.values()]
         best = max(s.plain, key=lambda w: mean(flat(w)))
+        worst = {way: max((s.worth(k) for k in s.rows if k[1] == way and k[0].startswith("small1") and len(s.rows[k]) > 2), key=lambda x: x["worth"][0], default=None) for way in ("today", "agreed")}
+        if all(worst.values()):      # the exam's first idea: today's way, and `agreed` for accounts with enough in them (bold=0.19:1:agreed)
+            form = {**Q.form_of("x"), "bold": (0.19, 1.0), "strike": worst["today"]["worth"], "books": worst["today"]["booked"], "strike2": worst["agreed"]["worth"], "books2": worst["agreed"]["booked"]}
+            middle, top, _ = sheet.worth(form)[0]
+            print(f"  {'the first candidate':24} today's way, and agreed at 0.19 for full accounts: best plan {middle:+.1f} (up to {top:+.1f}); in all about {100 * mean(flat(best)) + middle:+.1f}")
         for name, (way, pays, copies, credit, lent) in FORMS.items():
             keys = [k for k in s.rows if k[1] == way and k[0].startswith("small1") and len(s.rows[k]) > 2]
             if not keys: continue

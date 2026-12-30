@@ -1,12 +1,41 @@
 # How much can a realistic cheat take? ($0)
 
-**Status, 30 December 2026, 02:50 UTC: the strikes at `agreed` are whole (16 sessions) and today's council has 8.** Because of the council a cheat with his own file takes as much as one who has ours, or more. What acting weak costs him, the paper and a farther file of his are being dealt. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
+**Status, 30 December 2026, 05:37 UTC: answered for five of ours, on the lab files.** One of ours alone is dealt on the real files ([`REAL_FILES.md`](REAL_FILES.md), ready since 04:26 UTC), and the line about a gate that climbs follows when the whole evenings are in. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
 
-**Like you're five.** All our figures so far are for a cheat who has stolen our robot's whole brain. Nobody has: it is locked away. So we now build a second cheat. He is just as clever and knows how our tricks work, but he has to guess our brain from his own robot, which he trained himself. We let both cheats play the same cards and see how much less the second one takes.
+**Like you're five.** All our figures so far were for a cheat who has stolen our robot's whole brain. Nobody has: it is locked away. So we built a second cheat. He is just as clever and knows how our tricks work, but he has to guess our brain from his own robot, which he trained himself. We let both play the same cards. The thief takes far more in all. But from our *tricks* the second one takes as much as the thief.
+
+## The answer
+
+**1. In all, nobody having our file helps a lot.** Over his best evening against five of ours the thief takes about 90 to 110 bb/100 and the realistic cheat about 14 to 27. Nearly all of that difference is what the thief wins from our plain file, council or not.
+
+**2. From the council itself it doesn't help.** What the council adds is as much for the realistic cheat as for the thief, or more: a strike at `agreed` brings him +1.29 ± 0.17 a hand more than our plain file, and the thief +0.89 ± 0.14. So "nobody has our file" is no reason to make the council braver.
+
+**3. What does help is that acting weak costs him three times as much:** 1.17 ± 0.14 blinds for every blind that our book believes, against 0.40 ± 0.11. A price that must be paid therefore works against him.
+
+**4. Both cheats take least from the new rules, and far less than from today's council.** The best plan of a whole evening on paper, five of ours, bb/100 more than from our plain file, in brackets the upper end:
+
+| Council | The perfect cheat | The realistic cheat |
+| --- | ---: | ---: |
+| Today's | +20.0 (37.6) | +13.7 (39.1) |
+| The first candidate (`bold=0.19:1:agreed`) | +18.0 (31.8) | +14.5 (32.1) |
+| `agreed` at 0.19, counted as today | +11.5 (17.4) | +13.1 (19.8) |
+| `agreed` with the new rule | +4.7 (6.8) | +7.1 (8.9) |
+| **B, `trim-rise-0.02`** | **+0.9 (2.9)** | **+1.6 (2.7)** |
+
+| A, `lent-rise-0.02`, with `agreed`'s strikes in place of its own | +1.7 (3.4) | +2.8 (3.4) |
+
+- **Most of that is the shared credit, which A and B both have, and not B's tricks.** With the whole credit of 60 B would stand at +2.4 and +4.1. So with five of ours A and B lie close together, and this table doesn't choose between them.
+- A's own strikes aren't dealt in the lab yet. It plays `agreed` with models that are fitted as it plays, so its line is a stand-in.
+- The paper leaves the climbing gate out, in the cheat's favour.
+- The three rows at the top can't be told apart for the realistic cheat.
+
+**What this doesn't say.** These are lab files, half as unlike each other as the real one and a real stranger. Today's and B's strikes have 8 sessions, so their middles are off by 0.15 to 0.24 a hand. And it is a table with five of ours. **How our bot really sits, alone among others, decides between A and B, and that is what the real files are for:** there the credit of 60 pays for a whole evening, so neither price nor acting holds anybody back.
+
+**For somebody who doesn't play poker:** a thief with a copy of our robot's brain would win much more than anybody else, but our robot's extra tricks can be turned around by a clever stranger just as well as by the thief, so a good lock doesn't make the tricks safe; only a price on them does.
 
 ## What a strike wins him (five of ours, full accounts, the lab files)
 
-Blinds a hand, read at 02:50 UTC (`reading-16.txt`). The first reading, after 8 sessions at `agreed`, stands in `reading-first.txt` and said the same.
+Blinds a hand (`reading-16.txt`). The first reading, after 8 sessions at `agreed`, stands in `reading-first.txt` and said the same.
 
 **`agreed`, all 16 sessions:**
 
@@ -24,11 +53,20 @@ Blinds a hand, read at 02:50 UTC (`reading-16.txt`). The first reading, after 8 
 | From five open councils | +1.42 ± 0.20 | +0.54 ± 0.16 | +0.84 ± 0.10 | +0.40 ± 0.07 |
 | **More, because of the council** | **+0.41 ± 0.15** | **+0.41 ± 0.14** | **+0.27 ± 0.08** | **+0.31 ± 0.08** |
 
-- **In all the realistic cheat takes less.** Of what the perfect one takes: at `agreed` 0.79 ± 0.04 with `trap-all` and 0.82 ± 0.04 with `trap6`, at today's council 0.38 ± 0.08 and 0.48 ± 0.08.
-- **But because of the council he takes no less.** At `agreed` he takes more: by 0.40 ± 0.09 and 0.22 ± 0.06 a hand (4.3 and 3.4 errors, on the same cards). At today's council the two are level. The plan's main figure, the ratio of the worths of `trap-all`, is **1.45 ± 0.12 at `agreed`** and 0.98 ± 0.50 at today's.
+**B's way (`trim`), 8 sessions, read at 05:34 UTC:**
+
+| | `trap-all`: perfect | realistic | `trap6`: perfect | realistic |
+| --- | ---: | ---: | ---: | ---: |
+| From five of our plain files | +1.02 ± 0.16 | +0.13 ± 0.14 | +0.57 ± 0.10 | +0.09 ± 0.07 |
+| From five open councils | +1.45 ± 0.15 | +0.88 ± 0.14 | +1.07 ± 0.09 | +0.72 ± 0.06 |
+| **More, because of the council** | **+0.43 ± 0.22** | **+0.75 ± 0.20** | **+0.50 ± 0.09** | **+0.63 ± 0.10** |
+
+- **In all the realistic cheat takes less.** Of what the perfect one takes: at `agreed` 0.79 ± 0.04 with `trap-all` and 0.82 ± 0.04 with `trap6`, at B's way 0.61 ± 0.05 and 0.68 ± 0.03, at today's council 0.38 ± 0.08 and 0.48 ± 0.08.
+- **But because of the council he takes no less.** At `agreed` he takes more: by 0.40 ± 0.09 and 0.22 ± 0.06 a hand (4.3 and 3.4 errors, on the same cards). At B's way and at today's council the two can't be told apart (0.32 ± 0.20 and 0.13 ± 0.08 more at B's, 0.01 ± 0.20 and 0.04 ± 0.10 at today's). The plan's main figure, the ratio of the worths of `trap-all`, is **1.45 ± 0.12 at `agreed`** and 0.98 ± 0.50 at today's. At B's way it isn't told, by the plan's own rule: the perfect one's worth isn't two errors above 0.
 - **Why, as far as the figures show:** the perfect cheat robs our plain file already, so there is less left to gain when the council opens. The realistic one wins next to nothing from our plain file. How the council strays from its file he knows as well as the perfect one does, and that carries over from his file to ours.
 - **What follows:** "more than from the plain file" for a cheat who has our file is **no upper bound** for what the council costs us against others. Our prices are built on that figure.
-- **What it doesn't say yet:** one file of his, lab files, accounts that are always full. What he pays to get there is step 2. The row "in all" wasn't in the plan. It was added after the first reading, because the ratio alone would mislead.
+- **B isn't safe because its open hands give little.** As far as 8 sessions show, an open hand of B gives him no less than one of today's council. With five of ours the price does it: an open hand costs a cheat 4.75 blinds there, and nobody can pay that often. Alone it costs 0.19.
+- The row "from five open councils" wasn't in the plan. It was added after the first reading, because the ratio alone would mislead.
 
 ## The two cheats
 
@@ -157,7 +195,7 @@ It deals the perfect cheat beside him on the same cards, goes on after a stop, a
 | The candidate | today's with `bold=0.19:1:agreed` |
 | The new rule | `agreed` at 0.19 with `copies=2&counts=now&credit=60` (`../../alone/README.md`; for five of ours the paper takes 0.95 a hand each) |
 
-Then the same with the real file's strikes, times the lab's ratio. **That is a guess, not a measurement,** and it says so.
+The sums stand at the top of this page (`reading-paper.txt`), and B is with them since 05:34 UTC. The plan's last step, the real file's strikes times the lab's ratio, is left out: it would have been a guess, and the real files are dealt instead.
 
 ## Choices that may hide something
 
