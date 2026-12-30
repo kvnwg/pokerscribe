@@ -16,13 +16,13 @@ cd ~/pokerscribe && df -h ~ | tail -1 && git switch main && git -c gc.auto=0 -c 
 cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job JOB price && python3 docs/research/runs/lab_machine/lab.py --job JOB settings && python3 docs/research/runs/lab_machine/lab.py --job JOB files
 ```
 
-**3. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `c4a-highcpu-64`, Spot, and the plan's cap. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in `~/.config/pokerscribe/cloud-NAME.env`. Nothing else there may be changed.
+**3. The checks.** `leftovers` must find nothing running, `check` must pass, and the dry run must show `THE_MACHINE`, Spot, and the plan's cap. If today's Spot price is above `SPOT_PRICE_PER_HOUR`, put today's in `~/.config/pokerscribe/cloud-NAME.env`. Nothing else there may be changed.
 
 ```bash
 cd ~/pokerscribe && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-NAME.env leftovers && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-NAME.env check && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-NAME.env launch --dry-run
 ```
 
-**4. Launch.** This spends the money. In the background, never under a 10-minute limit. `ready` looks at everything once more, the cap of $5.00 and the 3 hours too, and if something isn't as planned nothing is launched.
+**4. Launch.** This spends the money. In the background, never under a 10-minute limit. `ready` looks at everything once more, the cap and the hours too, and if something isn't as planned nothing is launched.
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job JOB ready && python3 -m tools.cloud --settings ~/.config/pokerscribe/cloud-NAME.env launch
@@ -58,6 +58,12 @@ cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job JOB rows
 
 ```bash
 cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job JOB digest big-tree-small ~/bots/big-tree/strategy.bps
+```
+
+- **`files` says that one of the plan's own files is `NOT THERE`,** because no run has made it: `put` sends the copy on the Mac, once its size and sha256 are the plan's. It never writes over anything.
+
+```bash
+cd ~/pokerscribe && python3 docs/research/runs/lab_machine/lab.py --job JOB put FILE_OF_THE_PLAN ~/bots/THE_COPY
 ```
 
 - **`NOT READY` or `SOURCES DIFFER`:** if nothing was launched yet, take `cloud-NAME.env`, `NAME.json` and the folder `NAME-repo` out of `~/.config/pokerscribe`, and start again at step 1.

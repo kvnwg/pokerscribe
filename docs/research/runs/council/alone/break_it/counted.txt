@@ -1,0 +1,34 @@
+== pair-most
+2000 hands
+both showed: +0.560 ± 0.011 a hand
+booked for the first friend, blinds: +4.332 ± 0.215 a hand
+booked for the second friend, blinds: -0.044 ± 0.169 a hand
+left for the first friend if only while a council is in: +0.155 ± 0.009 a hand
+left for the second friend if only while a council is in: +0.469 ± 0.021 a hand
+won by the two together, blinds: -0.654 ± 0.085 a hand
+== pair-less
+2000 hands
+both showed: +0.560 ± 0.011 a hand
+booked for the first friend, blinds: +1.510 ± 0.059 a hand
+booked for the second friend, blinds: +1.775 ± 0.074 a hand
+won by the two together, blinds: -0.654 ± 0.085 a hand
+== mend
+Formula: booked for a player: +0.072 ± 0.011 blinds a hand
+Formula: left if only while we are in: +0.035 ± 0.006 blinds a hand
+Amateur: booked for a player: +0.112 ± 0.027 blinds a hand
+Amateur: left if only while we are in: +0.032 ± 0.008 blinds a hand
+Learned: booked for a player: +0.084 ± 0.016 blinds a hand
+Learned: left if only while we are in: +0.039 ± 0.009 blinds a hand
+== right
+trap-all: won +0.777 a hand, booked -0.116, 100 s
+books:trap-all:0.5: won +0.619 a hand, booked +0.109, 195 s
+books:trap-all:1: won +0.215 a hand, booked +0.901, 210 s
+books:trap-all:2: won -2.584 a hand, booked +4.063, 232 s
+== wrong1
+books:trap-all:1: won +0.302 a hand, booked +0.762, 213 s
+amateur  2 of ours: a mate ruled out 0.3% of the hands (hands 1-100 0.8, 101-200 0.1, 201-300 0.0); counted, by 50 hands: 3.25 2.10 2.02 2.00 2.00 2.00; mean 1/m2 from hand 51 0.248 (right count 0.250); a mate's odds at hand 100: 10/50/90/99% -18.7 -10.3 -3.0 3.1
+amateur  3 of ours: a mate ruled out 0.3% of the hands (hands 1-100 0.8, 101-200 0.0, 201-300 0.0); counted, by 50 hands: 3.80 3.12 3.01 3.00 3.00 3.00; mean 1/m2 from hand 51 0.110 (right count 0.111); a mate's odds at hand 100: 10/50/90/99% -21.1 -13.4 -7.1 -3.7
+formula  2 of ours: a mate ruled out 2.0% of the hands (hands 1-100 0.9, 101-200 2.7, 201-300 2.4); counted, by 50 hands: 3.36 2.18 1.98 1.98 1.98 1.98; mean 1/m2 from hand 51 0.261 (right count 0.250); a mate's odds at hand 100: 10/50/90/99% -20.7 -10.9 -2.3 4.1
+formula  3 of ours: a mate ruled out 0.0% of the hands (hands 1-100 0.1, 101-200 0.0, 201-300 0.0); counted, by 50 hands: 3.85 3.06 3.01 3.00 3.00 3.00; mean 1/m2 from hand 51 0.110 (right count 0.111); a mate's odds at hand 100: 10/50/90/99% -22.2 -14.6 -6.2 -1.4
+learned  2 of ours: a mate ruled out 0.2% of the hands (hands 1-100 0.5, 101-200 0.2, 201-300 0.0); counted, by 50 hands: 3.89 2.42 2.08 2.01 2.00 2.01; mean 1/m2 from hand 51 0.238 (right count 0.250); a mate's odds at hand 100: 10/50/90/99% -21.6 -11.3 -4.8 -1.4
+learned  3 of ours: a mate ruled out 0.2% of the hands (hands 1-100 0.5, 101-200 0.0, 201-300 0.0); counted, by 50 hands: 4.27 3.36 3.10 3.04 3.00 3.00; mean 1/m2 from hand 51 0.107 (right count 0.111); a mate's odds at hand 100: 10/50/90/99% -22.9 -14.4 -6.6 -1.0

@@ -6,13 +6,14 @@ use std::sync::Arc;
 use arena::{Agent, Player, View};
 use cfr::{Game, Node};
 use council::agent::{Council, Fixed, Options};
-use exam::forks::{Arm, Five, Hands, Job, Plays, Remembers, Shared, Sums, HERO};
+use exam::forks::{Anew, Arm, Five, Hands, Job, New, Pile, Plays, Remembers, Rivers, Row, Shared, Sums, HERO};
 use exam::minds::{Both, Noted};
+use exam::moods::{Keeps, Sits};
 use exam::tiny::Tiny;
 use exam::Kind;
 use lbr::{ActionProbs, PublicState, Strategy};
 use lbr6::{Cut, Lbr6Config};
-use nlhe::{Action, Card, Street};
+use nlhe::{Action, Card, Chips, Config, State, Street};
 use toygames::{Kuhn, Leduc};
 
 #[path = "../../council/tests/common/toy.rs"]
@@ -63,8 +64,8 @@ fn walk<G: Game>(game: &G, state: &G::State, seats: &[u64], bots: &[bool], plain
 fn on_small_games_the_forks_add_up_to_the_last_digit() {
     fn check<G: Game>(game: &G, times: u64) {
         let n = game.num_players();
-        // The bot alone, one of the others alone among bots, and a bot with an attacker who changes too.
-        for bots in [vec![true, false, false], vec![false, true, true], vec![true, true, false]] {
+        // The bot alone, one of the others alone among bots, a bot with an attacker who changes too, and a bot in every seat.
+        for bots in [vec![true, false, false], vec![false, true, true], vec![true, true, false], vec![true, true, true]] {
             let bots = &bots[..n];
             for t in 0..times {
                 let old: Vec<u64> = (0..n as u64).map(|s| 100 * t + s).collect();
@@ -274,15 +275,38 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         players: 1_316_601,
         seed: 1_318_966,
         hands: 50,
+        stacks: arena::Stacks::Equal,
         pairs: 20,
         ways: Hands::WAYS.to_vec(),
         whole_from: 0.0,
+        awake: false,
+        until: Street::River,
+        asked: None,
         side: 0,
+        pile: None,
+        rivers: None,
     }
 }
 
 fn arm(plays: Cards) -> Arm {
     Arm { plays: Plays::Every(Arc::new(plays)), same_before_flop: true }
+}
+
+/// Added up by the kind of decision (here the street), nothing is lost and nothing counts twice.
+#[test]
+fn the_piles_add_up_to_the_whole() {
+    let by_street = || -> Option<Pile> { Some(Box::new(|p| p.street().index())) };
+    let mut job = job(vec![Arm { same_before_flop: false, ..arm(OTHER) }], Five::Weak(Kind::Formula), false);
+    let plain = job.row(0).unwrap().arms[0];
+    job.pile = by_street();
+    let s = job.row(0).unwrap().arms[0];
+    assert_eq!((s.chips, s.ways, s.streets), (plain.chips, plain.ways, plain.streets));
+    assert_eq!(s.piles.iter().map(|h| [h.decisions, h.forks]).fold([0, 0], |a, b| [a[0] + b[0], a[1] + b[1]]), [s.decisions, s.forks]);
+    assert!(s.forks > 0);
+    for (h, street) in s.piles.iter().zip(s.streets) {
+        assert!((h.value - street).abs() < 1e-6, "{} {street}", h.value);
+        assert!(h.apart >= 0.0 && h.apart <= h.forks as f64 + 1e-9 && (h.apart > 0.0) == (h.forks > 0));
+    }
 }
 
 #[test]
@@ -292,6 +316,19 @@ fn a_bot_that_changes_nothing_reads_zero() {
         let s = row.arms[0];
         assert!(s.decisions > 0);
         assert_eq!((s.chips, s.ways, s.forks), (0.0, [0.0; 3], 0));
+    }
+}
+
+/// The same count where nobody has 100 big blinds, and where every seat has its own stack.
+#[test]
+fn at_other_stacks_the_forks_give_what_the_chips_give() {
+    let list = arena::Stacks::Drawn(vec![1_000, 3_000, 10_000, 25_000]);
+    for stacks in [arena::Stacks::Seats(vec![2_000; 6]), list] {
+        let of = |bot, five| Job { stacks: stacks.clone(), ..job(vec![arm(bot)], five, false) };
+        agrees(&of(OTHER, Five::Strong(Arc::new(PLAIN))), 400);
+        let same = of(PLAIN, Five::Weak(Kind::Formula)).row(0).unwrap().arms[0];
+        assert!(same.decisions > 0);
+        assert_eq!((same.chips, same.ways, same.forks), (0.0, [0.0; 3], 0));
     }
 }
 
@@ -324,6 +361,30 @@ impl Remembers for Grudge {
 }
 
 #[test]
+fn the_forks_one_by_one_add_up_to_their_sum_and_say_what_was_played_for_what() {
+    for side in [0, 2] {
+        let mut job = job(vec![arm(OTHER)], Five::Strong(Arc::new(PLAIN)), false);
+        job.side = side;
+        one_by_one(&job.row(3).unwrap());
+    }
+}
+
+fn one_by_one(row: &Row) {
+    let (sums, forks) = (&row.arms[0], &row.forks[0]);
+    assert_eq!(sums.forks as usize, forks.len());
+    assert!(forks.len() > 10);
+    let all: f64 = forks.iter().map(|f| f.value).sum();
+    assert!((all - sums.ways[2]).abs() < 1e-6, "{all} {}", sums.ways[2]);
+    for f in forks {
+        let parts: f64 = f.kinds.iter().flatten().sum();
+        assert!((parts - f.value).abs() < 1e-6 && f.apart > 0.0 && f.players >= 2 && f.pot > 0.0 && f.deal / row.hands == 3, "{f:?}");
+        // Nobody folds or calls when a check is free, and nobody checks a bet.
+        let used = |k: usize| f.kinds.iter().enumerate().any(|(i, row)| row.iter().enumerate().any(|(j, x)| *x != 0.0 && (i == k || j == k)));
+        assert!(if f.call == 0.0 { !used(0) && !used(2) } else { !used(1) }, "{f:?}");
+    }
+}
+
+#[test]
 fn a_bot_that_remembers_too() {
     let new = || Box::new(Grudge { angry: false, hands: 0 }) as Box<dyn Remembers>;
     for (five, lone) in [(Five::Weak(Kind::Learned), false), (Five::Strong(Arc::new(PLAIN)), true)] {
@@ -331,6 +392,48 @@ fn a_bot_that_remembers_too() {
         job.pairs = 40;
         agrees(&job, 400);
     }
+}
+
+/// One bot among five of another: every seat's forks count, whichever file the play-outs go on with, and also where the five keep notes.
+#[test]
+fn two_bots_against_each_other() {
+    let soft = || arm(Cards { soft: true, ..PLAIN });
+    let five = |arm| Five::Bot(Arc::new(arm));
+    let grudge = || Arm { plays: Plays::Remembers(Arc::new(|| Box::new(Grudge { angry: false, hands: 0 }) as Box<dyn Remembers>)), same_before_flop: false };
+    agrees(&job(vec![arm(OTHER)], five(soft()), false), 400);
+    let mut noted = job(vec![arm(OTHER)], five(grudge()), false);
+    noted.pairs = 40;
+    agrees(&noted, 400);
+    // Small pots looked at now and then: more noise, the same mean. Nobody thinks where nothing counts any more, and who has no notes is the only one left out.
+    let small = |whole_from: f64| {
+        let new = || Box::new(Grudge { angry: false, hands: 0 }) as Box<dyn Remembers>;
+        let mut job = job(vec![Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: false }], five(arm(OTHER)), false);
+        (job.pairs, job.whole_from) = (40, whole_from);
+        let rows: Vec<Sums> = (0..150).map(|n| job.row(n).unwrap().arms[0]).collect();
+        assert!(rows.iter().all(|s| s.odd == 0));
+        (read(&rows, |s| s.ways[2]), rows.iter().map(|s| s.decisions).sum::<u64>())
+    };
+    let (((a, ea), all), ((b, eb), some)) = (small(0.0), small(20.0));
+    assert!((a - b).abs() < 4.0 * ea.hypot(eb) && some < all, "{a} ± {ea}, {b} ± {eb}, {all} and {some}");
+    // The five are the play-outs' file, or neither is: the same mean.
+    let free = |c| Arm { plays: Plays::Every(Arc::new(c)), same_before_flop: false };
+    let with = |plain: Cards| {
+        let mut job = job(vec![free(OTHER)], five(free(Cards { soft: true, ..PLAIN })), false);
+        job.plain = Arc::new(plain);
+        let rows: Vec<Sums> = (0..400).map(|n| job.row(n).unwrap().arms[0]).collect();
+        read(&rows, |s| s.ways[2])
+    };
+    let ((a, ea), (b, eb)) = (with(PLAIN), with(Cards { soft: true, ..PLAIN }));
+    assert!((a - b).abs() < 4.0 * ea.hypot(eb), "{a} ± {ea}, {b} ± {eb}");
+    // Among five of itself a bot wins nothing.
+    let same = job(vec![soft()], five(soft()), false);
+    let rows: Vec<Sums> = (0..200).map(|n| same.row(n).unwrap().arms[0]).collect();
+    let (mean, error) = read(&rows, |s| s.ways[2]);
+    assert!(error > 0.0 && mean.abs() < 4.0 * error, "{mean} ± {error}");
+    // Another figure than among five files, and five files that are asked as a bot are five files.
+    let row = |five| self::job(vec![arm(OTHER)], five, false).row(0).unwrap().arms[0];
+    assert_ne!(row(five(soft())).ways, row(Five::Strong(Arc::new(PLAIN))).ways);
+    assert_eq!(row(five(arm(PLAIN))).ways, row(Five::Strong(Arc::new(PLAIN))).ways);
 }
 
 /// It plays as the file, and counts how often it is asked to think after the one who sits alone has folded.
@@ -385,19 +488,43 @@ impl Strategy for Stays {
     }
 }
 
-/// The council at the table of weak players it is made for, with its notes and its gate, alone and with a searcher under it.
+/// The council at the table of weak players it is made for, with its notes and its gate, alone, with a searcher under it, and with one that rests where the council
+/// is open.
 fn councils() -> Job {
     // The file's own move is drawn at the table, as in the exam.
     let fixed = Fixed { home: false, ..Fixed::salted(1) };
     let council = Arc::new(Council::new(Arc::new(toy::Toy), Options { fixed: Some(fixed), notes: true, gate: true, ..Options::default() }));
     let both = Arc::new(search::both::Both::new(Arc::clone(&council), Arc::new(Stays)).unwrap());
+    let rests = Arc::new(search::both::Both::new(Arc::clone(&council), Arc::new(Stays)).unwrap().resting(search::both::Rests::Open));
     let alone = Arc::clone(&council);
     let noted = move || Box::new(Noted::new(Arc::clone(&alone))) as Box<dyn Remembers>;
     let under = move || Box::new(Both::new(Arc::clone(&both))) as Box<dyn Remembers>;
     let mind = |new: Arc<dyn Fn() -> Box<dyn Remembers> + Send + Sync>| Arm { plays: Plays::Remembers(new), same_before_flop: false };
-    let mut job = job(vec![mind(Arc::new(noted)), mind(Arc::new(under))], Five::Weak(Kind::Formula), false);
+    let resting = move || Box::new(Both::new(Arc::clone(&rests))) as Box<dyn Remembers>;
+    let mut job = job(vec![mind(Arc::new(noted)), mind(Arc::new(under)), mind(Arc::new(resting))], Five::Weak(Kind::Formula), false);
     job.plain = Arc::new(toy::Toy);
     job
+}
+
+/// Bots that come to the same fork share its price. So each has to win to the last digit what it wins when nobody sits beside it, and nothing is shared.
+#[test]
+fn what_a_bot_wins_doesnt_depend_on_who_else_is_asked() {
+    for (five, lone) in [(Five::Weak(Kind::Formula), false), (Five::Weak(Kind::Learned), false), (Five::Strong(Arc::new(PLAIN)), false), (Five::Strong(Arc::new(PLAIN)), true)] {
+        let table = || {
+            let mut job = councils();
+            (job.hands, job.pairs, job.lone, job.five) = (40, 10, lone, five.clone());
+            job
+        };
+        let beside = table().row(1).unwrap();
+        for a in 0..3 {
+            let mut alone = table();
+            alone.arms = vec![alone.arms.swap_remove(a)];
+            let alone = alone.row(1).unwrap();
+            let figures = |s: &Sums| (s.chips, s.ways, s.noise, s.streets, s.decisions, s.forks, s.odd);
+            assert_eq!(figures(&beside.arms[a]), figures(&alone.arms[0]));
+        }
+        assert!(beside.arms.iter().all(|s| s.forks > 0));
+    }
 }
 
 /// Its own hand is averaged too, and what it says about all its hands at once is never at odds with what it said at the table.
@@ -409,6 +536,8 @@ fn a_council_with_notes_and_a_searcher_under_it() {
     assert!(rows.iter().flatten().all(|s| s.odd == 0 && s.decisions > 0));
     assert!(rows.iter().any(|r| r[0].ways[0] != r[0].ways[2]), "another figure than with the hand it was dealt");
     assert!(rows.iter().any(|r| r[0].ways[2] != r[1].ways[2]), "the searcher does something");
+    assert!(rows.iter().any(|r| r[1].ways[2] != r[2].ways[2]), "and less if it rests");
+    assert!(rows.iter().any(|r| r[0].ways[2] != r[2].ways[2]), "but not nothing");
 }
 
 /// The toy file, but it never folds before the flop. So it comes to flops with hands that the file, and the council, would never hold there.
@@ -527,6 +656,8 @@ fn the_file_without_its_rare_moves() {
     let (fold, call, raise) = (Action::Fold, Action::Call, Action::RaiseTo(300));
     assert!(near(cut(0.1, &[(fold, 0.05), (call, 0.6), (raise, 0.35)]), &[(call, 0.6 / 0.95), (raise, 0.35 / 0.95)]));
     assert!(near(cut(0.1, &[(fold, 0.1), (call, 0.9)]), &[(fold, 0.1), (call, 0.9)]), "10% itself stays");
+    let short = [(fold, 0.1f32 as f64), (call, 0.9000001f32 as f64)];
+    assert_eq!(cut(0.1, &short).len(), 2, "10% itself stays, also when the chances are short numbers that add up to a hair more than 1");
     assert!(near(cut(0.1, &[(call, 0.06), (fold, 0.88), (call, 0.06)]), &[(call, 0.06), (fold, 0.88), (call, 0.06)]), "one move that is named twice");
     assert!(near(cut(0.5, &[(fold, 0.3), (call, 0.4), (raise, 0.3)]), &[(call, 1.0)]), "the likeliest stays");
 }
@@ -546,6 +677,416 @@ fn a_hand_that_the_bot_left_before_the_flop_counts_once() {
     // (With small pots skipped, a hand that isn't looked at after the flop has no pot there either: that one isn't in `every`.)
     let some = left(20.0);
     assert!(every.iter().all(|h| some.contains(h)), "{every:?}\n{some:?}");
+}
+
+/// The river can be left out: what the moves before it win stays the same to the last digit, and what those on it win is what is missing.
+#[test]
+fn the_river_can_be_left_out() {
+    for ways in [vec![Hands::Own], vec![Hands::All]] {
+        let mut whole = job(vec![arm(OTHER)], Five::Strong(Arc::new(PLAIN)), false);
+        (whole.hands, whole.pairs, whole.ways) = (150, 3, ways);
+        let w = Hands::WAYS.iter().position(|w| whole.ways.contains(w)).unwrap();
+        let all = whole.row(0).unwrap().arms[0];
+        whole.until = Street::Turn;
+        let short = whole.row(0).unwrap().arms[0];
+        assert!(all.streets[1..].iter().all(|x| *x != 0.0) && short.forks < all.forks);
+        assert_eq!(short.streets, [all.streets[0], all.streets[1], all.streets[2], 0.0]);
+        assert!((short.ways[w] - (all.ways[w] - all.streets[3])).abs() < 1e-6);
+        assert_eq!(short.chips, all.chips, "a bot without a memory plays the river as ever");
+    }
+}
+
+/// One that remembers doesn't think on a street that isn't looked at, and every hand begins awake.
+#[test]
+fn who_remembers_rests_where_nobody_looks() {
+    struct Awake(Arc<std::sync::Mutex<Vec<(usize, bool)>>>, bool);
+    impl Remembers for Awake {
+        fn begin_session(&mut self, _: u64) {}
+        fn begin_hand(&mut self, _: &View<'_>) {
+            self.1 = true;
+        }
+        fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
+            self.0.lock().unwrap().push((view.street().index(), self.1));
+            vec![(view.check_or_call(), 1.0)]
+        }
+        fn end_hand(&mut self, _: &View<'_>) {}
+        fn rest(&mut self) {
+            self.1 = false;
+        }
+    }
+    let seen = Arc::new(std::sync::Mutex::new(vec![]));
+    let new = { let seen = Arc::clone(&seen); move || Box::new(Awake(Arc::clone(&seen), true)) as Box<dyn Remembers> };
+    let mut job = job(vec![Arm { plays: Plays::Remembers(Arc::new(new)), same_before_flop: false }], Five::Strong(Arc::new(PLAIN)), false);
+    (job.hands, job.pairs, job.until) = (40, 1, Street::Turn);
+    job.row(0).unwrap();
+    let seen = seen.lock().unwrap();
+    assert!((0..4).all(|s| seen.iter().any(|x| x.0 == s)));
+    assert!(seen.iter().all(|x| x.1 == (x.0 < 3)), "{seen:?}");
+}
+
+/// A strategy in a chair, which can say how it plays every hand.
+struct Chair(Shared);
+
+impl Remembers for Chair {
+    fn begin_session(&mut self, _: u64) {}
+    fn begin_hand(&mut self, _: &View<'_>) {}
+    fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
+        let mut probs = ActionProbs::new();
+        self.0.action_probs(&PublicState::new(&search::real::rebuild(&view.config(), view.history(), view.board())), view.hole(), &mut probs);
+        probs.as_slice().to_vec()
+    }
+    fn end_hand(&mut self, _: &View<'_>) {}
+    fn this_hand(&self) -> Option<Shared> {
+        Some(Arc::clone(&self.0))
+    }
+}
+
+fn versus(a: Shared, b: Shared) -> Arm {
+    let new = |s: Shared| -> New { Arc::new(move || Box::new(Chair(Arc::clone(&s)))) };
+    Arm { plays: Plays::Versus([new(a), new(b)]), same_before_flop: false }
+}
+
+/// Asked about all hands at once, it says a little more on a raise and a little less on staying in than it says of one hand: chances that add up to 1 only nearly.
+struct Rough(Cards, [f64; 2]);
+
+impl Strategy for Rough {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        self.0.action_probs(public, hole, out);
+    }
+    fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        self.0.action_prob_for_range(public, action, hands, out);
+        let more = match action {
+            Action::RaiseTo(_) => self.1[0],
+            Action::Check | Action::Call => -self.1[1],
+            Action::Fold => 0.0,
+        };
+        out.iter_mut().filter(|p| **p > 0.0).for_each(|p| *p += more);
+    }
+}
+
+/// A rounding is no fork. The chances of a hand that are asked by the range add up to 1 only nearly, so one of two bots that play alike can stand above the other on a raise
+/// and below on nothing (seen on the real file: 6.33e-9 on one raise): that stopped the program, for there is no move that the other one plays more often.
+#[test]
+fn a_rounding_is_no_fork() {
+    for up_and_down in [[6.33e-9, 0.0], [0.0, 6.33e-9], [9e-7, 0.0], [0.0, 9e-7], [3e-7, 2e-7]] {
+        for (five, ways) in [(Five::Weak(Kind::Learned), vec![Hands::Own]), (Five::Strong(Arc::new(PLAIN)), vec![Hands::Own, Hands::All])] {
+            let (file, other): (Shared, Shared) = (Arc::new(PLAIN), Arc::new(OTHER));
+            let (rough, rough_other): (Shared, Shared) = (Arc::new(Rough(PLAIN, up_and_down)), Arc::new(Rough(OTHER, up_and_down)));
+            let apart = |a: &Shared, b: &Shared| {
+                let new = |s: &Shared| -> New { let s = Arc::clone(s); Arc::new(move || Box::new(Chair(Arc::clone(&s)))) };
+                Arm { plays: Plays::Apart([new(a), new(b)]), same_before_flop: false }
+            };
+            let every = |a: &Shared| Arm { plays: Plays::Every(Arc::clone(a)), same_before_flop: false };
+            let arms = vec![every(&rough), versus(Arc::clone(&rough), Arc::clone(&file)), apart(&rough, &file), versus(Arc::clone(&rough_other), Arc::clone(&other)), apart(&rough_other, &other), every(&rough_other), every(&other)];
+            let strong = matches!(five, Five::Strong(_));
+            let mut table = job(arms, five, false);
+            (table.ways, table.pairs) = (ways, 5);
+            let arms = table.row(0).unwrap().arms;
+            assert!(arms.iter().all(|a| a.odd == 0 && a.decisions > 0), "the bot plays what it says");
+            assert!(arms[..5].iter().all(|a| a.ways.iter().all(|x| x.abs() < 0.01)), "alike, so nothing between them");
+            assert!(arms[2].chips == 0.0 && arms[4].chips == 0.0, "their own sessions are the same");
+            let two_sided = up_and_down[0] > 0.0 && up_and_down[1] > 0.0;
+            assert!(two_sided || arms[..3].iter().all(|a| a.forks == 0) && arms[5].forks == arms[6].forks);
+            // Among strong files the others' hands are drawn by their chances, and in thousands of draws a rounding turns one into the hand beside it: there it is the same up to the noise.
+            let noise = |w: usize| if strong { 4.0 * (arms[5].noise[w] + arms[6].noise[w]).sqrt() } else { 0.0 };
+            let near = |w: usize| (arms[5].ways[w] - arms[6].ways[w]).abs() < 0.01 + 1e-3 * arms[6].ways[w].abs() + noise(w);
+            assert!(arms[6].forks > 0 && (0..3).all(near), "where two bots do differ, a rounding stays one");
+        }
+    }
+}
+
+/// It never raises, so it can't be where the other one's raise leads.
+struct Quiet(Cards);
+
+impl Strategy for Quiet {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        let mut all = ActionProbs::new();
+        self.0.action_probs(public, hole, &mut all);
+        let (raises, rest): (Vec<(Action, f64)>, Vec<_>) = all.as_slice().iter().copied().partition(|x: &(Action, f64)| matches!(x.0, Action::RaiseTo(_)) && public.street() != Street::Preflop);
+        let raised: f64 = raises.iter().map(|x| x.1).sum();
+        rest.iter().for_each(|x| out.push(x.0, x.1));
+        if raised > 0.0 {
+            out.push(if public.legal_actions().check { Action::Check } else { Action::Call }, raised);
+        }
+    }
+}
+
+/// Two bots in one chair: what the first wins more than the second is what their chips say and what two counts say, only calmer. Two that play alike
+/// leave nothing at all.
+#[test]
+fn two_bots_are_held_against_each_other_in_one_chair() {
+    let (other, soft): (Shared, Shared) = (Arc::new(OTHER), Arc::new(Cards { soft: true, ..PLAIN }));
+    let mut same = job(vec![versus(Arc::clone(&other), Arc::clone(&other))], Five::Weak(Kind::Amateur), false);
+    same.ways = vec![Hands::Own];
+    let s = same.row(0).unwrap().arms[0];
+    assert!(s.decisions > 0 && s.odd == 0 && s.forks == 0 && s.ways == [0.0; 3]);
+
+    // By the chips of who plays.
+    let mut pair = job(vec![versus(Arc::clone(&other), Arc::clone(&soft))], Five::Strong(Arc::new(PLAIN)), false);
+    (pair.pairs, pair.ways) = (3, vec![Hands::Own, Hands::All]);
+    agrees(&pair, 600);
+
+    // By two counts: one that can't always be where the other one leads, and two that hardly differ, which is far calmer in one chair.
+    let count = |arms: Vec<Arm>, f: &(dyn Fn(&[Sums]) -> f64 + Sync)| {
+        let mut job = job(arms, Five::Weak(Kind::Learned), false);
+        (job.pairs, job.ways) = (10, vec![Hands::Own]);
+        let job = &job;
+        let x: Vec<f64> = std::thread::scope(|s| {
+            let parts: Vec<_> = (0..4).map(|k| s.spawn(move || (0..400).filter(|n| n % 4 == k).map(|n| f(&job.row(n).unwrap().arms)).collect::<Vec<_>>())).collect();
+            parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
+        });
+        let mean = x.iter().sum::<f64>() / x.len() as f64;
+        (mean, (x.iter().map(|y| (y - mean).powi(2)).sum::<f64>() / (x.len() - 1) as f64 / x.len() as f64).sqrt())
+    };
+    let quiet: Shared = Arc::new(Quiet(Cards { soft: true, ..PLAIN }));
+    let near: Shared = Arc::new(Nearly(Arc::clone(&other), soft, 0.05));
+    for (a, calmer) in [(quiet, 1.5), (near, 0.5)] {
+        let every = |x: &Shared| Arm { plays: Plays::Every(Arc::clone(x)), same_before_flop: false };
+        let (one, by_one) = count(vec![versus(Arc::clone(&a), Arc::clone(&other))], &|arms| {
+            assert_eq!(arms[0].odd, 0);
+            arms[0].ways[1]
+        });
+        let (two, by_two) = count(vec![every(&a), every(&other)], &|arms| arms[0].ways[1] - arms[1].ways[1]);
+        println!("in one chair {one:.0} ± {by_one:.0}, by two counts {two:.0} ± {by_two:.0}");
+        assert!((one - two).abs() < 4.0 * by_one.hypot(by_two));
+        assert!(by_one < calmer * by_two);
+    }
+}
+
+/// It plays by the first strategy until it has bet or raised after the first round in five hands of its own, and by the second from then on: a bot whose books are of
+/// the hands it has played itself, as a council's account is.
+struct Books {
+    plays: [Shared; 2],
+    bets: u32,
+}
+
+impl Books {
+    fn now(&self) -> &Shared {
+        &self.plays[(self.bets >= 5) as usize]
+    }
+}
+
+impl Remembers for Books {
+    fn begin_session(&mut self, _: u64) {
+        self.bets = 0;
+    }
+    fn begin_hand(&mut self, _: &View<'_>) {}
+    fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
+        Chair(Arc::clone(self.now())).chances(view)
+    }
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.bets += view.history().iter().any(|m| m.seat as usize == view.seat() && m.street != Street::Preflop && matches!(m.action, Action::RaiseTo(_))) as u32;
+    }
+    fn this_hand(&self) -> Option<Shared> {
+        Some(Arc::clone(self.now()))
+    }
+}
+
+/// Two bots with books of their own hands. One chair for both hands them the same hands, half of them played by the other one, and is wrong. Each through its own session, and
+/// every hand judged in one chair, is right: by the chips to the last digit, and by the forks as two counts say.
+#[test]
+fn two_bots_with_books_of_their_own_play_their_own_sessions() {
+    let (file, bold): (Shared, Shared) = (Arc::new(PLAIN), Arc::new(Late(Arc::new(PLAIN), Arc::new(Bold))));
+    let quiet: Shared = Arc::new(Quiet(PLAIN));
+    let books = |first: &Shared, then: &Shared| -> New {
+        let plays = [Arc::clone(first), Arc::clone(then)];
+        Arc::new(move || Box::new(Books { plays: plays.clone(), bets: 0 }))
+    };
+    // The first bets every river while its books are open. The second never bets at all.
+    let (a, b) = (books(&bold, &file), books(&quiet, &quiet));
+    let of = |plays: Plays| Arm { plays, same_before_flop: false };
+    let mut table = job(
+        vec![of(Plays::Apart([Arc::clone(&a), Arc::clone(&b)])), of(Plays::Versus([Arc::clone(&a), Arc::clone(&b)])), of(Plays::Remembers(Arc::clone(&a))), of(Plays::Remembers(Arc::clone(&b)))],
+        Five::Weak(Kind::Learned),
+        false,
+    );
+    (table.hands, table.pairs, table.ways) = (100, 10, vec![Hands::Own]);
+    let rows = many(&table, 1200);
+    assert!(rows.iter().flatten().all(|s| s.odd == 0));
+    assert!(rows.iter().all(|r| (r[0].chips - (r[2].chips - r[3].chips)).abs() < 1e-6), "each plays the session that it plays alone");
+    let two = |r: &[Sums]| r[2].ways[1] - r[3].ways[1];
+    let ((apart, by), (off, off_by), (one, one_by)) = (mean(&rows, &|r| r[0].ways[1]), mean(&rows, &|r| r[0].ways[1] - two(r)), mean(&rows, &|r| r[1].ways[1] - two(r)));
+    println!("each its own session {apart:.0} ± {by:.0}, from two counts {off:.0} ± {off_by:.0}; one chair for both from two counts {one:.0} ± {one_by:.0}");
+    assert!(off.abs() < 4.0 * off_by);
+    assert!(one.abs() > 5.0 * one_by, "one chair for both is wrong here, and it shows");
+}
+
+/// Two without a memory have nothing to write down, so it is the same whether they share the session or not, digit for digit. And two that play alike leave nothing.
+#[test]
+fn without_books_their_own_sessions_change_nothing() {
+    let (other, soft): (Shared, Shared) = (Arc::new(OTHER), Arc::new(Cards { soft: true, ..PLAIN }));
+    let apart = |a: &Shared, b: &Shared| {
+        let new = |s: &Shared| -> New { let s = Arc::clone(s); Arc::new(move || Box::new(Chair(Arc::clone(&s)))) };
+        Arm { plays: Plays::Apart([new(a), new(b)]), same_before_flop: false }
+    };
+    for (five, ways) in [(Five::Weak(Kind::Formula), vec![Hands::Own]), (Five::Strong(Arc::new(PLAIN)), vec![Hands::Own, Hands::All])] {
+        let mut table = job(vec![apart(&other, &soft), versus(Arc::clone(&other), Arc::clone(&soft)), apart(&soft, &soft)], five, false);
+        (table.ways, table.rivers, table.whole_from) = (ways, WHOLE, 20.0);
+        for n in 0..3 {
+            let [a, v, same] = table.row(n).unwrap().arms[..] else { unreachable!() };
+            assert!(a.forks > 0 && (a.ways, a.streets, a.forks, a.decisions, a.odd) == (v.ways, v.streets, v.forks, v.decisions, v.odd));
+            assert!(same.forks == 0 && same.ways == [0.0; 3] && same.chips == 0.0);
+        }
+    }
+    // The chips of the two hands say the same as the forks, where small pots are looked at only now and then.
+    let mut pair = job(vec![apart(&other, &soft)], Five::Strong(Arc::new(PLAIN)), false);
+    (pair.pairs, pair.ways, pair.whole_from) = (3, vec![Hands::Own, Hands::All], 20.0);
+    let rows = many(&pair, 1200);
+    for way in [1, 2] {
+        let ((value, by), (off, off_by)) = (mean(&rows, &|r| r[0].ways[way]), mean(&rows, &|r| r[0].ways[way] - r[0].chips));
+        println!("way {way}: {value:.0} ± {by:.0}, from the chips {off:.0} ± {off_by:.0}");
+        assert!(value.abs() > 5.0 * by && off.abs() < 4.0 * off_by);
+    }
+}
+
+/// The sums of this many sessions, on four threads.
+fn many(job: &Job, numbers: u64) -> Vec<Vec<Sums>> {
+    std::thread::scope(|s| {
+        let parts: Vec<_> = (0..4).map(|k| s.spawn(move || (0..numbers).filter(|n| n % 4 == k).map(|n| job.row(n).unwrap().arms).collect::<Vec<_>>())).collect();
+        parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
+    })
+}
+
+/// The mean over the sessions and its error.
+fn mean(rows: &[Vec<Sums>], f: &dyn Fn(&[Sums]) -> f64) -> (f64, f64) {
+    let x: Vec<f64> = rows.iter().map(|r| f(r)).collect();
+    let m = x.iter().sum::<f64>() / x.len() as f64;
+    (m, (x.iter().map(|y| (y - m).powi(2)).sum::<f64>() / (x.len() - 1) as f64 / x.len() as f64).sqrt())
+}
+
+/// A council that is awake thinks in the hands that nobody looks at too, and there alone.
+#[test]
+fn whoever_is_awake_thinks_where_nobody_looks() {
+    struct Awake(Arc<std::sync::Mutex<[u64; 2]>>, bool);
+    impl Remembers for Awake {
+        fn begin_session(&mut self, _: u64) {}
+        fn begin_hand(&mut self, _: &View<'_>) {
+            self.1 = true;
+        }
+        fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
+            self.0.lock().unwrap()[self.1 as usize] += 1;
+            vec![(view.check_or_call(), 1.0)]
+        }
+        fn end_hand(&mut self, _: &View<'_>) {}
+        fn this_hand(&self) -> Option<Shared> {
+            Some(Arc::new(Calls))
+        }
+        fn rest(&mut self) {
+            self.1 = false;
+        }
+    }
+    let asked = |awake: bool| {
+        let seen = Arc::new(std::sync::Mutex::new([0; 2]));
+        let new = |seen: &Arc<std::sync::Mutex<[u64; 2]>>| -> New { let seen = Arc::clone(seen); Arc::new(move || Box::new(Awake(Arc::clone(&seen), true))) };
+        let mut job = job(vec![Arm { plays: Plays::Apart([new(&seen), new(&seen)]), same_before_flop: false }], Five::Weak(Kind::Formula), false);
+        (job.hands, job.pairs, job.whole_from, job.awake, job.ways) = (60, 1, 20.0, awake, vec![Hands::Own]);
+        job.row(0).unwrap();
+        let out = *seen.lock().unwrap();
+        out
+    };
+    let ([asleep, thought], [never, always]) = (asked(false), asked(true));
+    assert!(asleep > 0 && thought > 0 && never == 0 && always == asleep + thought, "{asleep} {thought} {never} {always}");
+}
+
+/// It checks and calls.
+struct Calls;
+
+impl Strategy for Calls {
+    fn action_probs(&self, public: &PublicState<'_>, _: [Card; 2], out: &mut ActionProbs) {
+        out.push(if public.legal_actions().check { Action::Check } else { Action::Call }, 1.0);
+    }
+}
+
+const WHOLE: Option<Rivers> = Some(Rivers { draws: 64, rare: 0.0 });
+
+/// A river of two worked out over every hand of both gives what its forks give, one by one, with far less noise: against a file and against each kind of weak player,
+/// for two who came there alike and for two who didn't. Here every hand of the others is averaged in the forks too, so the two counts share all but the play-outs.
+#[test]
+fn a_river_worked_out_whole_is_the_sum_of_its_forks() {
+    // `RIVERS=1600`: a longer look, by hand.
+    let count: u64 = std::env::var("RIVERS").map_or(80, |n| n.parse().expect("a number of tables"));
+    let other: Shared = Arc::new(OTHER);
+    let quiet: Shared = Arc::new(Quiet(Cards { soft: true, ..PLAIN }));
+    // It plays as the file until the river, and there it bets whatever it holds.
+    let late: Shared = Arc::new(Late(Arc::new(PLAIN), Arc::new(Bold)));
+    let tables = [Five::Strong(Arc::new(PLAIN)), Five::Weak(Kind::Formula), Five::Weak(Kind::Amateur), Five::Weak(Kind::Learned)];
+    for (five, name) in tables.into_iter().zip(["file", "formula", "amateur", "learned"]) {
+        for (a, b, alike) in [(&late, &(Arc::new(PLAIN) as Shared), true), (&quiet, &other, false)] {
+            let of = |rivers| {
+                let mut job = job(vec![versus(Arc::clone(a), Arc::clone(b))], five.clone(), false);
+                (job.pairs, job.ways, job.rivers) = (200, vec![Hands::All], rivers);
+                job
+            };
+            let (forks, whole) = (of(None), of(WHOLE));
+            let rows: Vec<[Sums; 2]> = std::thread::scope(|s| {
+                let (forks, whole) = (&forks, &whole);
+                let parts: Vec<_> = (0..4).map(|k| s.spawn(move || (0..count).filter(|n| n % 4 == k).map(|n| [forks, whole].map(|j| j.row(n).unwrap().arms[0])).collect::<Vec<_>>())).collect();
+                parts.into_iter().flat_map(|p| p.join().unwrap()).collect()
+            });
+            let river = |s: &Sums| s.streets[3];
+            assert!(rows.iter().flatten().all(|s| s.odd == 0));
+            assert!(rows.iter().all(|[f, w]| f.streets[..3] == w.streets[..3] && f.chips == w.chips), "nothing changes before the river");
+            let mean = |f: &dyn Fn(&[Sums; 2]) -> f64| {
+                let x: Vec<f64> = rows.iter().map(f).collect();
+                let m = x.iter().sum::<f64>() / x.len() as f64;
+                (m, (x.iter().map(|y| (y - m).powi(2)).sum::<f64>() / (x.len() - 1) as f64 / x.len() as f64).sqrt())
+            };
+            let ((by_forks, _), (at_once, off), (apart, by)) = (mean(&|r| river(&r[0])), mean(&|r| river(&r[1])), mean(&|r| river(&r[1]) - river(&r[0])));
+            println!("{name}, {}: its forks {by_forks:.0}, whole {at_once:.0} ± {off:.0}, {apart:.1} ± {by:.1} apart", if alike { "alike before the river" } else { "on two ways" });
+            assert!(at_once.abs() > 4.0 * off || !alike, "there is something to see");
+            assert!(by < 0.25 * at_once.abs() || !alike, "a quarter more or less would be seen");
+            assert!(apart.abs() < 4.0 * by, "{name}: {apart} ± {by}");
+        }
+    }
+}
+
+/// And it is what the chips say. Two that play alike leave nothing at all.
+#[test]
+fn whole_rivers_give_what_the_chips_give() {
+    let (other, soft): (Shared, Shared) = (Arc::new(OTHER), Arc::new(Cards { soft: true, ..PLAIN }));
+    let mut same = job(vec![versus(Arc::clone(&other), Arc::clone(&other))], Five::Weak(Kind::Amateur), false);
+    (same.ways, same.rivers) = (vec![Hands::Own], WHOLE);
+    let s = same.row(0).unwrap().arms[0];
+    assert!(s.decisions > 0 && s.odd == 0 && s.forks == 0 && s.ways == [0.0; 3]);
+    let mut pair = job(vec![versus(other, soft)], Five::Strong(Arc::new(PLAIN)), false);
+    (pair.pairs, pair.ways, pair.rivers) = (3, vec![Hands::Own, Hands::All], WHOLE);
+    agrees(&pair, 600);
+}
+
+/// It bets the pot whenever it can, and calls everything.
+struct Bold;
+
+impl Strategy for Bold {
+    fn action_probs(&self, public: &PublicState<'_>, _: [Card; 2], out: &mut ActionProbs) {
+        let legal = public.legal_actions();
+        let bets = public.history().iter().filter(|m| m.street == public.street() && matches!(m.action, Action::RaiseTo(_))).count();
+        match legal.raise {
+            Some(raise) if bets < 2 => out.push(Action::RaiseTo((public.max_bet() + public.pot()).max(raise.min_to).min(raise.max_to)), 1.0),
+            _ => out.push(if legal.check { Action::Check } else { Action::Call }, 1.0),
+        }
+    }
+}
+
+/// The first strategy, and the second on the river.
+struct Late(Shared, Shared);
+
+impl Strategy for Late {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        if public.street() == Street::River { &self.1 } else { &self.0 }.action_probs(public, hole, out)
+    }
+}
+
+/// The first strategy, and this share of the second.
+struct Nearly(Shared, Shared, f64);
+
+impl Strategy for Nearly {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        for (s, share) in [(&self.0, 1.0 - self.2), (&self.1, self.2)] {
+            let mut all = ActionProbs::new();
+            s.action_probs(public, hole, &mut all);
+            all.as_slice().iter().for_each(|x| out.push(x.0, x.1 / all.total() * share));
+        }
+    }
 }
 
 /// It folds whatever it is dealt, or checks where that is free.
@@ -651,6 +1192,97 @@ fn among_people_who_remember_too() {
         assert!(job.row(0).is_err_and(|e| e.contains("leave the way `all` out")));
         job.ways = vec![Hands::Dealt, Hands::Own];
         agrees(&job, 200);
+    }
+}
+
+/// Five who go by feeling and also remember what they thought earlier in the hand.
+#[test]
+fn among_people_who_think_through_the_hand_too() {
+    let five = Five::People(Arc::new(|number| Ok((0..5).map(|seat| Agent::of("gut", Anew(gut::Gut::new(gut::tables::traits(1_317_350, number, seat))))).collect())));
+    let mut job = job(vec![Arm { plays: Plays::Every(Arc::new(Cards { turned: true, always: true, soft: false })), same_before_flop: false }], five, false);
+    job.ways = vec![Hands::Dealt, Hands::Own];
+    agrees(&job, 200);
+}
+
+/// Plays by its cards, and likes them more after a lost hand.
+#[derive(Clone)]
+struct Feels {
+    lost: bool,
+}
+
+impl Feels {
+    fn says(&self, view: &View<'_>) -> Vec<(Action, f64)> {
+        let mut probs = ActionProbs::new();
+        let state = search::real::rebuild(&view.config(), view.history(), view.board());
+        Cards { soft: self.lost, ..PLAIN }.action_probs(&PublicState::new(&state), view.hole(), &mut probs);
+        probs.as_slice().iter().map(|x| (x.0, x.1 / probs.total())).collect()
+    }
+}
+
+impl Player for Feels {
+    fn act(&mut self, view: &View<'_>) -> Action {
+        let says = self.says(view);
+        says[view.pick(&says.iter().map(|x| x.1).collect::<Vec<_>>())].0
+    }
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.lost = view.net().is_some_and(|x| x < 0);
+    }
+}
+
+/// The hands of people with moods can be averaged too, if they are asked what they do with each: the same mean, and calmer.
+#[test]
+fn people_can_be_asked_about_every_hand() {
+    let seats = || Five::People(Arc::new(|_| Ok(vec![Agent::of("feels", Feels { lost: false }); 5])));
+    for says in [true, false] {
+        let new = move || -> Box<dyn Sits> {
+            if says {
+                Box::new(Keeps::new(Feels { lost: false }, |p| {
+                    let p = p.clone();
+                    Some(Arc::new(move |view: &View<'_>| p.says(view)))
+                }))
+            } else {
+                Box::new(Keeps::new(Feels { lost: false }, |_| None))
+            }
+        };
+        let mut job = job(vec![arm(OTHER)], seats(), false);
+        job.asked = Some(Arc::new(move |_| Ok((0..5).map(|_| new()).collect())));
+        (job.hands, job.pairs, job.ways) = (if says { 50 } else { 12 }, 5, vec![Hands::Own, Hands::All]);
+        agrees(&job, 400);
+    }
+}
+
+/// Asked as often as you like, it answers as at the first time, and goes on from hand to hand as before.
+#[test]
+fn who_decides_anew_is_not_changed_by_a_question() {
+    /// Raises at its first question of a hand and checks or calls ever after; every hand makes the raise bigger.
+    #[derive(Clone, Default)]
+    struct Moody {
+        asked: u32,
+        hands: Chips,
+    }
+    impl Player for Moody {
+        fn begin_hand(&mut self, _: &View<'_>) {
+            self.asked = 0;
+        }
+        fn act(&mut self, view: &View<'_>) -> Action {
+            self.asked += 1;
+            if self.asked == 1 { Action::RaiseTo((3 + self.hands) * view.big_blind()) } else { Action::Call }
+        }
+        fn end_hand(&mut self, _: &View<'_>) {
+            self.hands += 1;
+        }
+    }
+    let state = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).expect("a table"), 1);
+    let view = View::new(&state, state.current_player().expect("somebody's turn"), 1);
+    let (mut plain, mut anew) = (Moody::default(), Anew(Moody::default()));
+    for hand in 0..3 {
+        plain.begin_hand(&view);
+        anew.begin_hand(&view);
+        let first = Action::RaiseTo((3 + hand) * 100);
+        assert_eq!([plain.act(&view), plain.act(&view)], [first, Action::Call]);
+        assert_eq!([anew.act(&view), anew.act(&view)], [first, first]);
+        plain.end_hand(&view);
+        anew.end_hand(&view);
     }
 }
 

@@ -28,10 +28,13 @@ pub enum How {
     /// The limper who gives up: checks, and calls at most one big blind, before the flop. After it he checks and folds to every bet, as
     /// long as the pot before the bet is at most so many big blinds. In other spots he plays the file's move.
     Gives(u32),
+    /// Bets half a pot after the flop whenever nobody has bet yet, as long as the pot before the bet is at most so many big blinds: somebody who
+    /// seems to bluff all the time, for little. In other spots he plays the file's move.
+    Stabs(u32),
 }
 
 impl How {
-    /// `limps:N`, `calls`, `stays`, `station`, `small:N`, `enters:N` or `gives:N`, and `:M` after it for one who stops after M hands. The second part: M.
+    /// `limps:N`, `calls`, `stays`, `station`, `small:N`, `enters:N`, `gives:N` or `stabs:N`, and `:M` after it for one who stops after M hands. The second part: M.
     pub fn named(name: &str) -> Option<(How, u32)> {
         let mut parts = name.split(':');
         let how = match parts.next()? {
@@ -42,6 +45,7 @@ impl How {
             "small" => How::Small(parts.next()?.parse().ok()?),
             "enters" => How::Enters(parts.next()?.parse().ok()?),
             "gives" => How::Gives(parts.next()?.parse().ok()?),
+            "stabs" => How::Stabs(parts.next()?.parse().ok()?),
             _ => return None,
         };
         let until = parts.next().map_or(Some(u32::MAX), |x| x.parse().ok())?;
@@ -107,6 +111,10 @@ impl Player for Acts {
                     _ => home,
                 }
             }
+            How::Stabs(most) => match view.legal().raise {
+                Some(x) if !preflop && s.max_bet() == 0 && s.pot() <= most * s.big_blind() => Action::RaiseTo((s.pot() / 2).clamp(x.min_to, x.max_to)),
+                _ => home,
+            },
             How::Stays if preflop => home,
             How::Calls | How::Stays if home == Action::Fold => view.check_or_call(),
             How::Calls | How::Stays => home,

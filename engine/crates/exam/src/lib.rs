@@ -8,9 +8,12 @@
 //! - [`cli`]: the program's commands, which `trainer exam` has too.
 //! - [`b0`]: the slow part of B0, the project's old rule engine, so that it can sit the weak tables.
 //! - [`truth`]: what a wrong guess of the others' hands costs search on the river.
+//! - [`reads`]: the same with only some of the others' moves read truly, to see where the guess is wrong.
+//! - [`doubt`]: how much a search should doubt its guess of the others' hands, in chips, on the turn and the river.
 //! - [`forks`]: what a bot that thinks wins more than its plain file, counted where the two play differently.
 //! - [`open_book`]: the weak players' exact chances for every hand. A measuring tool, never a bot.
 //! - [`tiny`]: anybody who bets the least there is instead of checking.
+//! - [`recorded`]: hands from somewhere else, all cards known, seen through our council, our guess and our file.
 //! - [`shares`]: how often players fold, call and raise, beside real people.
 //!
 //! See README.md.
@@ -18,13 +21,17 @@
 pub mod amateur;
 pub mod b0;
 pub mod cli;
+pub mod doubt;
 pub mod forks;
 pub mod holes;
 pub mod learn;
 pub mod minds;
+pub mod moods;
 pub mod open_book;
 pub mod people;
 pub mod play;
+pub mod reads;
+pub mod recorded;
 pub mod shares;
 pub mod spot;
 pub mod tables;

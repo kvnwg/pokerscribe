@@ -31,6 +31,7 @@ A trainer that says nothing for ``training.quiet`` seconds (``QUIET``) hangs: it
 The job then fails, and the machine's supervisor starts it again from the last saved state, three times at most.
 
 A run that has ended well deletes its last checkpoint: nobody trains on from it, and an upload that hasn't begun would cost half an hour.
+With ``--small-form`` nothing of this runs: the last file of a run that is over gets its small form (tools/full_size/small_form.py).
 
 Nothing is adopted: the longest file sits the exam (``tools/exam``), a job of its own. Standard library only.
 """
@@ -47,6 +48,7 @@ from typing import Dict, List, Optional, Sequence
 
 from tools.big_tree import job as B
 from tools.big_tree.job import CURVE, POINTS, ROOT, TRAINING, Refused, need, read_json, sha256_of, write_json
+from tools.full_size import small_form
 from tools.going_on import job as G
 from tools.going_on.job import CLOCK, LABELS  # noqa: F401 (the dry run and the tests use them here)
 from tools.s1b_bp2 import job as J
@@ -54,7 +56,7 @@ from tools.s1b_bp2 import read as R
 
 FORMAT = "full-size/1"
 CLEARLY = 2.5       # standard errors
-PYTHON_FILES = tuple(sorted({*G.PYTHON_FILES, "tools/full_size/job.py"}))
+PYTHON_FILES = tuple(sorted({*G.PYTHON_FILES, "tools/full_size/job.py", "tools/full_size/small_form.py"}))
 SEATS = {"alone": "c", "plain_alone": "d"}
 ATTACK = ("settings", "deals", "shard_deals", "seed")
 EARLY = set(LABELS[:-1])
@@ -277,6 +279,8 @@ class Job(G.Job):
 
 
 def main(argv: Optional[Sequence[str]] = None) -> int:
+    if small_form.asked(argv):
+        return small_form.main(small_form.asked(argv))
     return B.main(argv, Job, "tools.full_size.job", __doc__)
 
 

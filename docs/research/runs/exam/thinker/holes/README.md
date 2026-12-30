@@ -181,6 +181,231 @@ Whoever builds a menu on that figure has to say so when he plays `wide-h`.)
 | 7. Over-bets with the right hands | Only somebody very good | A perfect opponent gets 2 to 4 more from it on the river | No |
 | 8. Limp and re-raise | One sentence | No, it loses 9 | |
 
+### `five` with D's thinking: the plan (26 December, 23:41 UTC, before any counted deal of it)
+
+**Played whole and read once, 27 December, 07:19 UTC: no hole. The result stands right below this plan.**
+
+**In simple words:** `five` is our newest file, and it is to sit its exam with D's thinking on top. Before that somebody looks for holes that only the thinking opens. This is the same look that D on `big-tree` had, with the same limit and the same sizes, on cards of its own. $0.
+
+The bot is letter for letter the candidate in `kit/settings-FIVE.json` at c931057dc: D's words (the section below), today's reading (`tiny-first`), on the small form of `five` (sha256 `8853ca44...`), without a mend for big raises.
+
+```
+# first the instrument itself on this file, with the known bad bot: minutes
+export MACHINE=1/1 READ=never-all-in+near-all-in+tiny-first FILE=~/bots/five/strategy.bps CARDS=~/bots/k200
+CHECK=1 NAME=five-cut2 SEED=1319949 NUMBERS=100 bash docs/research/runs/exam/thinker/holes/run.sh river
+CHECK=1 NAME=five-cut2 SEED=1319949 bash docs/research/runs/exam/thinker/holes/run.sh gain       # it takes 1,319,950 by itself
+python3 docs/research/runs/exam/thinker/holes/known_bad.py five-cut2 # says FOUND, or stops
+# then the bot: the same command goes on after a stop
+WORD=five-D bash docs/research/runs/exam/thinker/holes/candidate.sh
+python3 docs/research/runs/exam/thinker/holes/candidate.py five-D-tiny
+```
+
+| | |
+| --- | --- |
+| **The limit** | The one at the top of this page, unchanged, river and turn each by itself, every size: figure + 2 errors at or below 0 is no hole; figure - 2 errors above 0 is a hole, and the bot isn't adopted before the reason is known; between: twice the deals, once, then the owner decides |
+| **The figure** | How much more his perfect play brings him against the bot than against `five` itself, less what the bot wins from copies of `five`. **It is held against `five`, not against D on `big-tree`** |
+| **The check before it** | `cut2` made from `five` must be found on the river: figure more than 0 by three errors or more, every size, 100,000 deals and 200,000 hands of its gain. Else the instrument is blind on this file: I stop and say so, and nothing of the bot is played. On `big-tree` it was +2.49 ± 0.15 |
+| **How much, in this order** | As D had: river 40,000 deals (80 table numbers of 500); the gain, 100,000 hands (200 of 500); turn 6,000 deals (240 of 25), 4 and 4 rivers |
+| **Its own cards** | Seed 1,319,947, the gain 1,319,948, the check 1,319,949 and 1,319,950: block "holes-in-five" |
+| **How long** | About 5 hours on one machine of 4 cores, if `five` costs what `big-tree` did. A share of the exam, if I get one, goes first |
+| **How sharp** | D's came out at ± 0.8 on the river and ± 1.3 on the turn. The same is expected |
+| **Reading** | Once, when both streets and the gain are whole. `candidate.py` refuses it before |
+
+- **The check, 27 December, 00:39 UTC: FOUND.** Against `cut2` made from `five` he wins +2.56 ± 0.16 more in all on the river with every size (+2.63 ± 0.16 with the file's sizes), +2.97 ± 0.16 less the 0.41 ± 0.04 that it wins among copies. On `big-tree` it was +2.49 ± 0.15. So the instrument sees on this file too, and the bot plays now.
+- **Engine:** the exam's own, c931057dc (its engine is main's).
+- **Seen before this was written:** on practice cards `five` against itself gives exactly 0, on the river (21 spots) and on the turn (25), as it must. The scripts' new word plays exactly D's calls on the new seeds; every older word's calls are unchanged; the reader gives D's rows under the new name D's figures.
+  No figure of the bot was printed.
+- **Told beside it, deciding nothing:** what his perfect play brings him from `five` alone, next to the +43.7 (river) and +61.5 (turn) from `big-tree`. Those were other cards, so only a big difference says something.
+- **What it can't see**, as with D: a hole that opens and closes on the flop alone, pots of three or more, a council that knows somebody.
+- **If a mend for big raises goes under `five` later, these rows don't count for that bot.**
+
+### `five` with D's thinking: NO HOLE, on the river and on the turn (27 December, read once at 07:19 UTC, both streets and the gain whole)
+
+**A perfect opponent wins less from the bot than from `five` itself: 13.7 ± 0.8 less on the river, 16.5 ± 1.4 less on the turn.** By the limit at the top of this page that is "no hole" on both. It is the bot that sits `five`'s exam: the words, file and reading of `../kit/settings-FIVE.json` at 005f4eb0c,
+without a mend for big raises. bb/100 with one standard error:
+
+| | River | Turn |
+| --- | --- | --- |
+| Deals, spots | 40,000 and 3,446 | 6,000 and 712 |
+| **Wins more in all from the bot than from `five`, every size** | **-13.68 ± 0.83** (two errors: -15.35 to -12.02) | **-16.51 ± 1.38** (two errors: -19.26 to -13.75) |
+| The same with the file's sizes alone | -12.39 ± 0.79 | -12.27 ± 1.22 |
+| **By the limit** | **No hole** | **No hole** |
+| What his perfect play brings him from `five`, every size: more than the file would win in his place | +39.2 ± 0.9 | +57.4 ± 2.4 |
+| What it brings him from the bot | +30.9 ± 0.8 | +46.2 ± 2.0 |
+
+- **How the figure is made up:** his perfect play brings him 8.3 ± 0.7 less against the bot on the river and 11.1 ± 1.3 less on the turn. The other 5.4 ± 0.4 is what the bot wins from copies of `five`. That is a win among relatives and **isn't called strength**.
+- **It doesn't hang on that second part.** Without it the answer is the same: -8.3 ± 0.7 and -11.1 ± 1.3.
+- **The thinking does here what it did on `big-tree`:** D there had -14.9 ± 0.8 and -16.6 ± 1.3. Four fifths of what perfect play brings are still there, on both streets, so this bot is far from unbeatable too.
+- **`five` by itself** gives him 39.2 on the river and 57.4 on the turn, `big-tree` gave him 43.7 and 61.5. Those were other cards, and nothing was planned on it, so it is a hint that `five` is no easier to beat, not a finding.
+- **Not every spot is better.** In 1,209 of the 3,446 river spots and 174 of the 712 turn spots he wins more from the bot than from `five`. The limit asks for the sum.
+
+**One open mark, for whoever reads the exam.** The gain among copies is counted at the moves where the bot differs from its file (+5.4 ± 0.4). The plain chips of the same 100,000 hands say +12.1 ± 3.0. The two are 6.7 ± 3.0 apart, 2.2 errors.
+
+- It isn't one lucky hand: without the five largest and the five smallest table numbers it stays at 6.1. D's own rows (0.8 ± 3.0 apart) and the known bad bot's here (0.7 ± 1.0) show nothing of the kind.
+- It can be chance: a gap like this comes about one time in 40 on a single look. D's exam had two of about 2 errors among seven tables, pointing both ways.
+- It can't turn this answer: with the chips in its place the bot would come out harder still to beat, and without any gain it is "no hole" too.
+- **What would settle it:** the exam's own rows, where the same two counts stand side by side over far more hands.
+
+**What this doesn't say:** nothing about a hole that opens and closes on the flop, about pots of three or more, or about a council that knows somebody. **Nothing about this bot with a mend for big raises under it:** that is another file and needs rows of its own.
+
+**Checks:** first the known bad bot was found (+2.56 ± 0.16, above). No table number is missing or double, and no hand is odd. The figures counted a second time by another program from the raw rows, with the error taken from whole table numbers: -13.68 ± 0.81 and -16.51 ± 1.43, the gain +5.38 ± 0.40.
+The container was restarted twice and the time limit stopped it once; the same command went on each time, and no table number is counted twice.
+
+**For the exam's settings**, tried with the kit of 005f4eb0c, which takes it. It can only take a yes back, never give one:
+
+```
+"hole finder": {"holds": true, "said": "On the river he wins 13.7 ± 0.8 bb/100 less from the bot than from `five` itself, on the turn 16.5 ± 1.4 less, so there is no hole by his limit. The bot isn't unbeatable: his perfect play still brings him 30.9 on the river, against 39.2 from the file. He can't see a hole that opens and closes on the flop."}
+```
+
+### D before its own exam: the plan (26 December, 12:35 UTC, before any counted deal of it)
+
+**Played whole and read once, 26 December, 19:42 UTC: no hole. The result stands right below this plan.**
+
+**D** thinks on the flop, the turn and the river, and never makes a move that its file makes less than one time in a hundred (`streets=flop+turn+river`, `live=98/16/s60`, `live-turn=48/400/s200`, `stop=0.004`, 1,000 rounds a street, `blind=0.2`, `known=0.01`): letter for letter the
+candidate in `kit/settings-D.json` at dd11e4233, with today's reading (`tiny-first`), on `big-tree`. $0.
+
+```
+WORD=D MACHINE=1/1 READ=never-all-in+near-all-in+tiny-first FILE=~/bots/big-tree/strategy.bps CARDS=~/bots/k200 bash docs/research/runs/exam/thinker/holes/candidate.sh
+python3 docs/research/runs/exam/thinker/holes/candidate.py D-tiny
+```
+
+| | |
+| --- | --- |
+| **The limit** | The one at the top of this page, unchanged, river and turn each by itself, every size: figure + 2 errors at or below 0 is no hole; figure - 2 errors above 0 is a hole, and D isn't adopted before the reason is known; between: twice the deals, once, then the owner decides |
+| **The figure** | D plays otherwise than its file before the river and the turn. So it is how much more his perfect play brings him against D than against the file, **less what D wins from copies of its file** (the top of this page, "Wins more in all"). C needed no such gain |
+| **How much, in this order** | River 40,000 deals (80 table numbers of 500); the gain among five copies of the file, 100,000 hands (200 of 500); turn 6,000 deals (240 of 25), 4 and 4 rivers |
+| **Its own cards** | Seed 1,319,747, the gain 1,319,748, from the block "holes". C played on 1,319,745 |
+| **How long** | Timed on practice cards on this machine: 0.6 core seconds a river deal, 0.13 a hand of the gain, 5.7 a turn deal. 6.6, 3.6 and 9.5 core hours: **about 5 hours on one machine of 4 cores.** It stops when the review of D's kit is due and goes on afterwards, with nothing lost but the few numbers under way |
+| **How sharp** | About ± 0.6 on the river and ± 1.2 on the turn, the gain's own ± 0.3 included. The turn's is a rough guess from 12 practice spots; C's came out half as large again as I had guessed. I printed no mean of the practice deals |
+| **Reading** | Once, when both streets and the gain are whole. `candidate.py` refuses it before |
+
+- **The faster search plays here**: `flop.rs` and `live.rs` of e607d24be, nothing else changed in the engine since C's run. The marks of D, D2 and `full` came out as with the old search, letter for letter (60 practice deals each).
+- **The gate for raises in the council** (`"second"` in D's settings) changes nothing here: the finder's opponent is somebody whom the council doesn't know.
+- **The patch for big raises would change it.** With `"patch"` on, D has another file under it, and these rows don't count for that bot. They would have to be played again.
+- **What it can't see:** the flop. D thinks there, C didn't. A hole that opens and closes on the flop alone stays hidden; what D's flop play changes for the turn and the river is seen. Pots of three or more aren't looked at either.
+- D's rows with the old reading (none is there) and `full`'s and D2's keep the older plan below.
+
+### D: NO HOLE, on the river and on the turn (26 December, read once at 19:42 UTC, both streets and the gain whole)
+
+**A perfect opponent wins less from D than from its file: 14.9 ± 0.8 less on the river, 16.6 ± 1.3 less on the turn.** By the limit at the top of this page that is "no hole" on both. D is the bot that sits the exam: the same words, file and reading as in `../kit/settings-D.json`
+at b0fd914f9, without the patch for big raises. bb/100 with one standard error:
+
+| | River | Turn |
+| --- | --- | --- |
+| Deals, spots | 40,000 and 3,594 | 6,000 and 724 |
+| **Wins more in all from D than from its file, every size** | **-14.89 ± 0.81** (two errors: -16.52 to -13.27) | **-16.62 ± 1.29** (two errors: -19.19 to -14.05) |
+| The same with the file's sizes alone | -13.46 ± 0.76 | -12.74 ± 1.08 |
+| **By the limit** | **No hole** | **No hole** |
+| What his perfect play brings him from the file, every size: more than our file would win in his place | +43.7 ± 1.0 | +61.5 ± 2.5 |
+| What it brings him from D | +34.7 ± 0.8 | +50.8 ± 2.2 |
+
+- **How the figure is made up:** his perfect play brings him 9.0 ± 0.8 less against D on the river and 10.7 ± 1.3 less on the turn. The other 5.9 ± 0.3 is what D wins from copies of its file. That is a win among relatives and **isn't called strength**; the exam's own rows decide about that, and I have
+  opened none of them.
+- **It doesn't hang on that second part.** Without it the answer is the same: -9.0 ± 0.8 and -10.7 ± 1.3.
+- **D is harder to beat, but far from unbeatable.** Four fifths of what perfect play brings are still there, on both streets.
+- **Not every spot is better.** In 1,225 of the 3,594 river spots and 198 of the 724 turn spots he wins more from D than from its file. The limit asks for the sum.
+- **D and C can't be held against each other here:** they were played on different cards, on purpose.
+
+**What this doesn't say:**
+
+- **Nothing about a hole that opens and closes on the flop.** D thinks there and C didn't. What D's flop play changes for the turn and the river is in the figures.
+- Nothing about pots of three or more, nor about a council that knows somebody.
+- **Nothing about D with the patch for big raises, and nothing about D on `five`.** Both have another file under them and need rows of their own.
+
+**Checks:** no table number is missing or double, and no hand is odd. The figures counted a second time without `candidate.py`, with the error taken from whole table numbers: -14.89 ± 0.74 and -16.62 ± 1.30, the gain +5.91 ± 0.30. The gain in plain chips, with all the luck in it, is +6.7 ± 3.1.
+The exam's engine (`b0fd914f9`) is newer than the one that played here: five counted table numbers (1 river, 3 turn, 1 of the gain) played again on it give the same digits.
+The program was stopped and started again on the way with the same command, and no table number was played twice.
+
+**For the exam's settings**, tried with the kit of 7e641e3fc, which takes it. It can only take a yes back, never give one:
+
+```
+"hole finder": {"holds": true, "said": "On the river he wins 14.9 ± 0.8 bb/100 less from D than from its file, on the turn 16.6 ± 1.3 less, so there is no hole by his limit. D isn't unbeatable: his perfect play still brings him 34.7 on the river, against 43.7 from the file. He can't see a hole that opens and closes on the flop."}
+```
+
+### C: NO HOLE, on the river and on the turn (26 December, read once at 12:03 UTC, both streets whole)
+
+**A perfect opponent wins less from C than from its file: 14.0 ± 0.4 less on the river, 13.0 ± 0.7 less on the turn.** By the limit at the top of this page that is "no hole" on both. C is `over:streets=river&blind=0.2&known=0.01` with `tiny-first`, on
+`big-tree`. bb/100 with one standard error:
+
+| | River | Turn |
+| --- | --- | --- |
+| Deals, spots | 80,000 and 6,878 | 6,000 and 724 |
+| **Wins more in all from C than from its file, every size** | **-13.96 ± 0.36** (two errors: -14.69 to -13.24) | **-12.98 ± 0.74** (two errors: -14.47 to -11.50) |
+| The same with the file's sizes alone | -12.27 ± 0.34 | -11.29 ± 0.65 |
+| **By the limit** | **No hole** | **No hole** |
+| What his perfect play brings him from the file, every size: more than our file would win in his place | +42.4 ± 0.6 | +59.9 ± 2.4 |
+| What it brings him from C | +31.5 ± 0.5 | +50.1 ± 2.1 |
+
+- **C is harder to beat, but far from unbeatable.** Three quarters of what perfect play brings on the river are still there. On the lab file search on the river took nearly all of it away; that was a searcher which may do more than C (no `known=0.01`) on a much weaker file, so I can't say
+  which of the two is the reason.
+- **How -14.0 is made up:** his perfect play brings him 10.8 ± 0.4 less against C. The other 3.1 ± 0.1 is what C wins more from somebody who simply plays on as our file. That second part is a win among relatives and **isn't called strength**; the exam's own rows decide about that. None of them has been opened here.
+- **On the turn it is the river again:** C plays the turn as its file, and he can't steer it into rivers that would pay him.
+- **Not every spot is better.** In 1,360 of the 6,878 river spots he wins more from C than from its file, in 5,518 less. The limit asks for the sum. In every one of the 80 table numbers of the river the sum was below 0.
+
+**What this doesn't say:**
+
+- Nothing about pots of three or more (C doesn't think there) and nothing about a council that knows somebody. `C-open` is C for him, so the figures count for both.
+- He comes to the street with the hands that our file would hold. Somebody who has played otherwise before, so that C believes in the wrong hands, is seen only from the turn on.
+- Nothing about C5, D, D2 or `full`. C thinks on the river alone, the others also on the flop and the turn.
+
+**Checks:** no table number is missing or double. The main figures counted a second time without `candidate.py`, with the error taken from whole table numbers: -13.96 ± 0.35 and -12.98 ± 0.73. The exam's engine (`0a654b59c`) is a little newer than the one that played here: C's mark is the same
+on both, and eight counted table numbers (2 river, 6 turn) played again on it give the same digits. The turn was stopped once by a two-hour limit and went on with the same command. The turn's error came out larger than I had guessed (0.7, not 0.5), which changes nothing.
+
+**For the exam's settings**, tried with the kit of `0a654b59c`, which takes it. It can only take a yes back, never give one:
+
+```
+"hole finder": {"holds": true, "said": "On the river he wins 14.0 ± 0.4 bb/100 less from C than from its file, on the turn 13.0 ± 0.7 less, so there is no hole by his limit. C isn't unbeatable: his perfect play still brings him 31.5 on the river, against 42.4 from the file."}
+```
+
+### C sits the exam first: river thinking alone, one machine, about 2 hours (26 December, 09:50 UTC, before any counted deal of it)
+
+**C** plays as its file before the river and thinks there alone, never making a move that the file makes less than one time in a hundred (`over:streets=river&blind=0.2&known=0.01`).
+
+```
+WORD=C MACHINE=1/1 READ=never-all-in+near-all-in+tiny-first FILE=~/bots/big-tree/strategy.bps CARDS=~/bots/k200 bash docs/research/runs/exam/thinker/holes/candidate.sh
+python3 docs/research/runs/exam/thinker/holes/candidate.py C-tiny
+```
+
+| | |
+| --- | --- |
+| **How much** | River 80,000 deals (the size of the plan for ten machines below), turn 6,000 deals, 4 and 4 rivers. Timed on practice deals of `big-tree` on this machine: 0.12 and 2.8 core seconds a deal, so 2.7 and 4.7 core hours: **about 2 hours on one machine of 4 cores** beside the exam, 1 hour on two (`MACHINE=1/2` and `2/2`) |
+| **How sharp** | About ± 0.35 on the river and ± 0.5 on the turn. From the spread of 2,000 and 275 practice deals; I printed no mean of them |
+| **The limit** | The one at the top of this page, river and turn each by itself, unchanged |
+| **The gain** | **Not needed.** C comes to the river exactly as its file, so the plain difference counts, as the top of this page says. `candidate.py` checks in every row that this is so |
+| **The reading** | `READ=` reaches all seats that matter: the bot, its file in the comparison, and the file that he plays as before the street. Checked on six practice spots with a bet of one big blind: a change at one seat alone changes that seat's figures. Without `READ=` it is the old reading. The rows of the new one are called `C-tiny`, so the two can't be mixed |
+| **One size more** | With `tiny-first` he may also bet **one big blind**, in "every size" too. Without it the finder would hardly ever make the very bet that the new reading is about: a third of the pot isn't tiny as long as the menu has a bet of up to about a pot |
+| **`C-open`** | **The same rows count.** With `rest=open` the searcher rests only where the council is open, and a council with `pays=` is shut to everybody whom it has no notes on. The finder's opponent is such a one: there the code asks the searcher and not even the council (`both.rs`, `Read::new`, at bb6455590). What somebody wins who makes the council open on purpose is fcpa6's question in the exam, not this one's |
+| **The turn** | C plays the turn as its file. What the turn shows is whether he can steer into rivers that C thinks badly about |
+
+- **The words and marks are new for all bots.** Each machine first plays 60 practice deals that need the right engine, file, card groups **and reading**; there are ten marks now, one for each bot and reading. The rows of `full`, D and D2 that were there before keep counting: with the old reading they are the same digits.
+- **`C5`** (asked for at 09:57 UTC, before any row of C was opened) is C with `blind=0.05`: it believes in 5% of "any hand" at the other seat where C believes in 20%, so an attacker who knows everything has more to find. `WORD=C5`, its rows are `C5-tiny`. It has the same size,
+  seeds and deals as C, and the same limit. **Each figure is about the bot in its name and no other:** C's rows don't clear C5, and C5's don't clear C.
+- **What the finder can't say about C**: holes in pots of three or more (C doesn't think there), and what a council that knows somebody does.
+
+### The bot that sits the exam: one word, one command (26 December, 09:30 UTC, before any row of it was opened)
+
+The owner said yes to the exam with one candidate, `full`, D or D2, chosen at about 11:15 UTC. **D2** is D for bets and raises alone: search never bets where the file does so less than one time in a hundred, but it folds and calls as it likes. The finder looks at the chosen one alone:
+
+```
+WORD=D2 MACHINE=2/3 FILE=~/bots/big-tree/strategy.bps CARDS=~/bots/k200 bash docs/research/runs/exam/thinker/holes/candidate.sh
+```
+
+| | |
+| --- | --- |
+| **How much** | River 20,000 deals, turn 2,000 deals, every size, as planned below for the two. About 27 core hours for one bot: **7 hours on one machine, 3 and a half on two, 2 and a half on three** |
+| **How sharp** | About ± 1 on the river and ± 5 on the turn, guessed from the lab file. There search takes 30 a hundred away on the river, so that is enough unless the bot is hardly better than its file |
+| **The limit** | The one at the top of this page, river and turn each by itself. Not a word of it changes with the bot |
+| **The gain** | Taken from the exam's own row of copies, when that is open: 125,000 hands instead of 50,000, so sharper and for nothing. The bot there has the council beside it, which says nothing among copies of our file (0 changed moves in 835 on the lab file). `STEPS=gain` still plays it apart (12 core hours), if the finder is wanted before the exam's page |
+| **The right bot?** | Each machine first plays 40 deals of practice (under a minute) and compares a mark. Another engine, file or card group and it stops |
+| **Reading** | `candidate.py D2 --gain MEAN SE`, all parts together, both streets at once; it refuses one that isn't whole. Its last line is what goes into the kit's settings, so that the page of the exam opens with it |
+| **Between** | `MORE=1`: twice the deals, once, as the limit says |
+
+- **The finder still finds.** On the new engine (`only=` comes from e9a48ccc6) `cut2` of `big-tree` gives +2.49 ± 0.15 again, and all 100 rows are the old ones to the last digit. Its 11 tests pass, and the 91 of `search`.
+- **What was played of `full` and D before counts.** Old and new engine give the same digits for both on the practice deals, and the seeds are the same.
+- **What is there so far, unread:** the gain of `full`, part 1 of 3, and 7 of the 27 table numbers of D2's river, part 1 of 3. Stopped at 09:35 UTC for C; the same command goes on from there.
+- **What the exact attacker of `claude/anchored-1` has said already** (407 rivers among five of the outside bot, `docs/research/runs/anchored/README.md` there): on the river all three are harder to beat than the file. He wins 14.6 ± 1.7 more from the file than from D, 28 more than
+  from D2 and 37 more than from `full`, in his own count. So for the river I expect "no hole" from all three. **The turn is the open question:** nobody has looked there.
+
 ### `full` and D on `big-tree`: the plan, written before any counted deal
 
 `full` is the searcher of the deciding test, D the same with `known=0.01` (it never makes a move that the file makes less than one time in a hundred). Both go through the finder on the same deals, for $0, on up to three free
@@ -195,7 +420,7 @@ machines: `both.sh`, one command each, seeds 1,319,745 and 746.
 - **Smaller than the plan for ten machines below, on purpose.** A good thinker isn't one or two a hundred harder to beat than its file but about 30 on the lab file, so the limit (figure + 2 errors at or below 0) is reached with far fewer deals.
   If it comes out between, more deals follow as the limit says.
 - **Unread until the deciding test is out (09:00 UTC).** The limit is the one above, for each bot, street by street. D against `full`: the difference on the same deals with its error, told and not judged.
-- **Who plays what:** three machines, all from commit ed036bef7 exactly, part 1 here since 07:52 UTC. `both.py` reads all parts together and refuses a street that isn't whole. It was written before any row was there and
+- **Out of date since 08:55 UTC:** only the chosen bot goes through the finder, see above. Parts 2 and 3 were never started. **Who was to play what:** three machines, all from commit ed036bef7 exactly, part 1 here since 07:52 UTC. `both.py` reads all parts together and refuses a street that isn't whole. It was written before any row was there and
   tried on `cut2`, where it gives the figures above (+2.49 ± 0.15).
 - What I have seen so far of the two on `big-tree`: the first practice spot of each (seed 1,319,760, printed while timing). They count nowhere.
 

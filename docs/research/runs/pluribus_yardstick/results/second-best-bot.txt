@@ -1,0 +1,9 @@
+Sums after the opening, no part of the rule. bb/100, one standard error, two errors to either side. Our best bot since 26 December: the council and D on big-tree
+(../../exam/thinker/RESULTS_D.md: over the bot that doesn't think +3.85 ± 0.30 at the outside bot's table, +1.33 ± 0.33 at the weak ones); the council alone +12.77 ± 0.53 at the weak ones
+strangers, ours minus the yardstick (council counted as nothing there)          +3.51 ± 0.75   +2.0 to +5.0   ours ahead
+strangers, ours minus the real one                                              +1.11 ± 1.48   -1.8 to +4.1   about level
+weak tables, ours minus the yardstick                                          +16.28 ± 1.14   +14.0 to +18.6   ours ahead
+weak tables, ours minus the real one                                           +13.88 ± 1.70   +10.5 to +17.3   ours ahead
+If the real one lost nothing where our copy of the recipe loses (before the flop, and big pots at the outside bot's table):
+strangers, ours minus the real one                                              -1.30 ± 1.46   -4.2 to +1.6   about level
+weak tables, ours minus the real one (before the flop only)                    +11.98 ± 1.70   +8.6 to +15.4   ours ahead

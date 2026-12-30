@@ -1,0 +1,25 @@
+sessions: formula 80, amateur 80, learned 80, gut 80, folk 80
+| bb/100 | formula | amateur | learned | gut | folk | exam's three | all |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| today, over the file | +13.1 ± 2.0 | +12.7 ± 2.5 | +12.2 ± 1.8 | +28.7 ± 2.9 | +18.1 ± 2.4 | +12.7 ± 1.2 | +17.0 ± 1.1 |
+| agreed-7.5, over the file | +18.7 ± 3.4 | +19.5 ± 3.5 | +20.2 ± 2.6 | +49.9 ± 6.0 | +29.2 ± 4.3 | +19.4 ± 1.8 | +27.5 ± 1.8 |
+| agreed-7.5, less today | +5.6 ± 3.1 | +6.8 ± 3.7 | +7.9 ± 2.3 | +21.2 ± 6.2 | +11.0 ± 4.0 | +6.8 ± 1.8 | +10.5 ± 1.8 |
+|   the exam's rule | ahead by 2.5 errors; no kind below -2 |
+| V2-5, over the file | +21.6 ± 4.6 | +14.7 ± 3.7 | +16.9 ± 2.6 | +47.0 ± 6.5 | +28.9 ± 4.2 | +17.7 ± 2.2 | +25.8 ± 2.0 |
+| V2-5, less today | +8.5 ± 4.2 | +2.0 ± 4.4 | +4.7 ± 2.6 | +18.3 ± 6.9 | +10.8 ± 4.0 | +5.1 ± 2.2 | +8.9 ± 2.1 |
+|   the exam's rule | not clearly ahead; a kind may be below -2 |
+| agreed-15, over the file | +22.3 ± 4.0 | +16.2 ± 3.7 | +21.9 ± 3.0 | +60.5 ± 6.0 | +32.7 ± 3.6 | +20.1 ± 2.1 | +30.7 ± 1.9 |
+| agreed-15, less today | +9.2 ± 3.5 | +3.5 ± 4.2 | +9.7 ± 2.4 | +31.8 ± 6.3 | +14.6 ± 3.4 | +7.5 ± 2.0 | +13.8 ± 1.9 |
+|   the exam's rule | ahead by 2.5 errors; a kind may be below -2 |
+| agreed-30, over the file | +39.1 ± 4.9 | +22.8 ± 4.0 | +30.7 ± 3.4 | +69.4 ± 6.1 | +30.7 ± 4.0 | +30.9 ± 2.4 | +38.5 ± 2.0 |
+| agreed-30, less today | +26.1 ± 4.3 | +10.1 ± 4.8 | +18.4 ± 2.7 | +40.7 ± 6.4 | +12.6 ± 4.0 | +18.2 ± 2.3 | +21.6 ± 2.1 |
+|   the exam's rule | ahead by 2.5 errors; no kind below -2 |
+| agreed-60, over the file | +55.6 ± 5.2 | +24.2 ± 4.5 | +39.8 ± 3.8 | +73.5 ± 6.5 | +39.2 ± 4.0 | +39.9 ± 2.6 | +46.5 ± 2.2 |
+| agreed-60, less today | +42.5 ± 4.8 | +11.4 ± 5.0 | +27.6 ± 3.4 | +44.8 ± 6.6 | +21.1 ± 3.9 | +27.2 ± 2.6 | +29.5 ± 2.2 |
+|   the exam's rule | ahead by 2.5 errors; no kind below -2 |
+| V2-15, over the file | +26.6 ± 4.7 | +12.1 ± 3.5 | +22.0 ± 3.1 | +59.5 ± 6.3 | +31.3 ± 4.1 | +20.3 ± 2.2 | +30.3 ± 2.0 |
+| V2-15, less today | +13.6 ± 4.3 | -0.6 ± 4.2 | +9.8 ± 2.7 | +30.8 ± 6.5 | +13.2 ± 3.9 | +7.6 ± 2.2 | +13.4 ± 2.0 |
+|   the exam's rule | ahead by 2.5 errors; a kind may be below -2 |
+| V2-30, over the file | +40.1 ± 5.1 | +18.7 ± 3.9 | +30.4 ± 3.7 | +63.7 ± 6.3 | +34.1 ± 4.6 | +29.7 ± 2.5 | +37.4 ± 2.2 |
+| V2-30, less today | +27.1 ± 4.6 | +5.9 ± 4.7 | +18.2 ± 3.1 | +35.1 ± 6.4 | +15.9 ± 4.4 | +17.1 ± 2.4 | +20.4 ± 2.1 |
+|   the exam's rule | ahead by 2.5 errors; a kind may be below -2 |

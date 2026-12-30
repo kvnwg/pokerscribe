@@ -2,6 +2,10 @@
 
     python3 read.py curve DIR             what the learner wins, by its hands of experience (evals/*.json, runs/*/purse.jsonl)
     python3 read.py whole DIR             the same learners against five of the whole best bot and five of the file (step F, whole/*.csv)
+    python3 read.py thinks DIR            the same learners against five of the file that thinks and five of the file as it is (step I, thinks/*.csv)
+    python3 read.py learned DIR           step U: who has learned from a bot that thinks, beside the ten-million learner as it was before (learned/*.csv, runs/thinker-*/purse.jsonl)
+    python3 read.py settings DIR          step V: which setting of the thinking gives the tiny bettor more (settings/ARM-FIRST.csv)
+    python3 read.py rests DIR             step W: today's best bot with the rule against rare moves, with the rule resting after odd raises, without it (rests/ARM-FIRST.csv)
     python3 read.py people CSV [CSV ...]  what the bot wins from people who learn, by hands at the table (rows of folk's example `adapting`)
     python3 read.py weak DIR              step P: the arms at the weak kinds, beside the first arm on the same cards (KIND.jsonl of folk's example `arms`)
 
@@ -27,6 +31,7 @@ def error(x):
 
 
 def show(x):
+    x = list(x)
     return f"{mean(x):+7.1f} ± {error(x):4.1f}"
 
 
@@ -66,6 +71,95 @@ def whole(folder):
     return out
 
 
+def thinks(folder):
+    """Rows come in blocks of sessions, FILE-HANDS-FIRST*.csv; a session that was played twice has to be the same. today/: step T, the best bot of 27 December on the same cards."""
+    won = defaultdict(dict)
+    for path in sorted([*Path(folder).glob("thinks/*.csv"), *Path(folder).glob("today/today-*.csv")]):
+        who, hands = path.stem.split("-")[:2]
+        for r in csv.DictReader(open(path, newline="")):
+            assert r["illegal"] == "0", f"{path}: an illegal move"
+            row = {k: float(v) for k, v in r.items() if k not in ("session", "illegal")}
+            assert won[who, int(hands)].setdefault(int(r["session"]), row) == row, f"{path}: session {r['session']} came out another"
+    for hands in sorted({h for _, h in won}):
+        five = {who: won[who, hands] for who in ("file", "think", "today") if (who, hands) in won}
+        s = sorted(five["file"])
+        assert all(sorted(x) == s for x in five.values()), "not the same sessions"
+        print(f"after {hands:>10,} hands of learning, {len(s)} sessions")
+        for part in ("learner", "before_flop", "checked_down", "flop", "turn", "river"):
+            line = [f"{who} {show([x[i][part] for i in s])}" for who, x in five.items()]
+            line += [f"{who} less {than} {show([five[who][i][part] - five[than][i][part] for i in s])}" for who, than in (("think", "file"), ("today", "file"), ("today", "think")) if who in five]
+            print(f"    {part:12} " + ", ".join(line))
+
+
+def learned(folder):
+    """Step U. Rows in blocks of sessions, BOT-LEARNER-FIRST.csv: BOT is think or today, LEARNER goeson, before or nothing. The words are the plan's: more than before by 2.5 errors, over zero by 2.5 errors."""
+    won = defaultdict(dict)
+    for path in sorted(Path(folder).glob("learned/*.csv")):
+        bot, who, _ = path.stem.split("-")
+        for r in csv.DictReader(open(path, newline="")):
+            assert r["illegal"] == "0", f"{path}: an illegal move"
+            assert int(r["session"]) not in won[bot, who], f"{path}: session {r['session']} twice"
+            won[bot, who][int(r["session"])] = {k: float(v) for k, v in r.items() if k not in ("session", "illegal")}
+    for who in ("goeson", "nothing"):
+        for bot in ("think", "today"):
+            if (bot, who) not in won:
+                continue
+            new, old = won[bot, who], won[bot, "before"]
+            s = sorted(new)
+            assert s == sorted(old), f"{bot} {who}: not the same sessions as before"
+            print(f"{who} against {bot}, {len(s)} sessions")
+            for part in ("learner", "before_flop", "checked_down", "flop", "turn", "river"):
+                x, more = [new[i][part] for i in s], [new[i][part] - old[i][part] for i in s]
+                line = f"    {part:12} {show(x)}, before {show([old[i][part] for i in s])}, more {show(more)}"
+                if part == "learner":
+                    line += f": it has {'' if mean(more) > 2.5 * error(more) else 'NOT shown that it has '}learned something against it; it {'beats it' if mean(x) > 2.5 * error(x) else 'has NOT shown that it beats it'}"
+                print(line)
+    for path in sorted(Path(folder).glob("runs/thinker-*/purse.jsonl")):
+        rows, line = [json.loads(x) for x in path.open()], []
+        for a, b in zip(rows, rows[1:]):  # the purse adds up: a stretch is what came between two points, its error is by hand
+            n, bb, squares = (b[k] - a[k] for k in ("hands", "bb", "squares"))
+            line.append(f"{a['hands']:,} to {b['hands']:,}: {100 * bb / n:+.0f} ± {100 * ((squares / n - (bb / n) ** 2) / n) ** 0.5:.0f}")
+        if line:
+            print(f"{path.parent.name}, while it learns, by hands: " + ", ".join(line))
+
+
+def settings(folder):
+    """Step V. What the learner wins from the thinking file with neither setting, with tiny-first, with known=0.01, with both. The words are the plan's, at 2.5 errors."""
+    won = defaultdict(dict)
+    for path in sorted(Path(folder).glob("settings/*.csv")):
+        arm = path.stem.split("-")[0]
+        for r in csv.DictReader(open(path, newline="")):
+            assert r["illegal"] == "0" and int(r["session"]) not in won[arm], f"{path}: session {r['session']}"
+            won[arm][int(r["session"])] = {k: float(v) for k, v in r.items() if k not in ("session", "illegal")}
+    s = sorted(won["both"])
+    assert len(won) == 4 and all(sorted(x) == s for x in won.values()), "not the same sessions"
+    print(f"{len(s)} sessions")
+    for part in ("learner", "before_flop", "checked_down", "flop", "turn", "river"):
+        n, t, k, b = ([won[arm][i][part] for i in s] for arm in ("neither", "tiny", "known", "both"))
+        more = {"both less neither": [w - z for z, w in zip(n, b)], "tiny-first's main effect": [(x - z + w - y) / 2 for z, x, y, w in zip(n, t, k, b)],
+                "known's main effect": [(y - z + w - x) / 2 for z, x, y, w in zip(n, t, k, b)]}
+        print(f"    {part:12} neither {show(n)}, tiny-first {show(t)}, known {show(k)}, both {show(b)}")
+        print("                 " + ", ".join(f"{name} {show(x)}" + (" (over 2.5 errors)" if part == "learner" and mean(x) > 2.5 * error(x) else "") for name, x in more.items()))
+
+
+def rests(folder):
+    """Step W. What the learner wins from today's best bot (rule), from it with unless=odd (odd), from it without the rule (none). The words are the plan's, at 2.5 errors."""
+    won = defaultdict(dict)
+    for path in sorted(Path(folder).glob("rests/*.csv")):
+        arm = path.stem.split("-")[0]
+        for r in csv.DictReader(open(path, newline="")):
+            assert r["illegal"] == "0" and int(r["session"]) not in won[arm], f"{path}: session {r['session']}"
+            won[arm][int(r["session"])] = {k: float(v) for k, v in r.items() if k not in ("session", "illegal")}
+    s = sorted(won["rule"])
+    assert len(won) == 3 and all(sorted(x) == s for x in won.values()), "not the same sessions"
+    print(f"{len(s)} sessions")
+    for part in ("learner", "before_flop", "checked_down", "flop", "turn", "river"):
+        x = {arm: [won[arm][i][part] for i in s] for arm in ("rule", "odd", "none")}
+        less = {f"the rule costs (rule less {arm})" if arm == "none" else f"resting mends (rule less {arm})": [a - b for a, b in zip(x["rule"], x[arm])] for arm in ("none", "odd")}
+        print(f"    {part:12} " + ", ".join(f"{arm} {show(v)}" for arm, v in x.items()))
+        print("                 " + ", ".join(f"{name} {show(v)}" + (" (over 2.5 errors)" if part == "learner" and mean(v) > 2.5 * error(v) else "") for name, v in less.items()))
+
+
 def people(paths):
     won, levels, illegal = defaultdict(dict), defaultdict(list), 0
     for path in paths:
@@ -95,6 +189,20 @@ def people(paths):
                 if len(both) > 1:
                     line.append(f"{h:,}: {show([a[s] - b[s] for s in both])}")
             print(f"  {bot:8} {sort:16} | " + " | ".join(line))
+    if "file" in bots and len(bots) > 1:
+        print("\nHow much more a bot wins than the file, on the same cards (its lead), and how much bigger that lead is than at the still people")
+        for bot in bots:
+            for sort in sorts if bot != "file" else ():
+                line = []
+                for h in ends:
+                    a, b = won.get(((bot, sort), h), {}), won.get((("file", sort), h), {})
+                    more = {s: a[s] - b[s] for s in a.keys() & b.keys()}
+                    c, d = won.get(((bot, "still"), h), {}), won.get((("file", "still"), h), {})
+                    change = [more[s] - (c[s] - d[s]) for s in sorted(more.keys() & c.keys() & d.keys())]
+                    if len(more) > 1:
+                        line.append(f"{h:,}: {show(more.values())}" + (f", the lead is bigger by {show(change)}" if sort != "still" and len(change) > 1 else ""))
+                if line:
+                    print(f"  {bot:8} {sort:16} | " + " | ".join(line))
     print("\nHow far their habits have turned (play on, raise, call, bet), mean of the five and how far tables differ")
     for (key, h), x in sorted(levels.items()):
         if key[1] in ("learn", "coin"):
@@ -124,4 +232,4 @@ def weak(folder):
 
 
 if __name__ == "__main__":
-    {"curve": lambda a: curve(a[0]), "whole": lambda a: whole(a[0]), "people": people, "weak": lambda a: weak(a[0])}[sys.argv[1]](sys.argv[2:])
+    {"curve": lambda a: curve(a[0]), "whole": lambda a: whole(a[0]), "thinks": lambda a: thinks(a[0]), "learned": lambda a: learned(a[0]), "settings": lambda a: settings(a[0]), "rests": lambda a: rests(a[0]), "people": people, "weak": lambda a: weak(a[0])}[sys.argv[1]](sys.argv[2:])

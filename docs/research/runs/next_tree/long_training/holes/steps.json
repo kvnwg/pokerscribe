@@ -1,0 +1,310 @@
+{
+ "about": "Written by ../prepare.py holes from the training's own record, after the exam's yes: docs/research/runs/exam/fifth/RESULTS.md. BR6 against the new file in that file's own tree, seat by seat, a job of ../../../exam/after/prepare.py (PLAN.md).",
+ "start": 17,
+ "an hour": 1.79,
+ "files": {
+  "four-flopturn": {
+   "run": "long-tree-1",
+   "file": "long-tree-3271000000.bps",
+   "bytes": 15957093193,
+   "sha256": "49c50ef7d6fd2477ce776522a6539d368da56ae88c7714acff7d048923134d55",
+   "cards": "k200-flopturn"
+  }
+ },
+ "steps": [
+  {
+   "name": "br6-2",
+   "about": "BR6 in one seat, the big blind, against the new file in the other five, in the file's own tree. It needs the machine alone",
+   "on": "yes",
+   "expects": 47,
+   "minutes": 53,
+   "limit": 100,
+   "needs": [
+    "four-flopturn"
+   ],
+   "build": [
+    [
+     "blueprint",
+     "bin",
+     "blueprint"
+    ]
+   ],
+   "gb": 185,
+   "whole": true,
+   "runs": [
+    {
+     "to": "answer.jsonl",
+     "cmd": [
+      "{program:blueprint}",
+      "respond",
+      "--strategy",
+      "{file:four-flopturn}",
+      "--tables",
+      "{cards:four-flopturn}",
+      "--out",
+      "{scratch}/answer.bps",
+      "--seat",
+      "2",
+      "--iterations",
+      "2377577118",
+      "--linear",
+      "79252571,1188788565",
+      "--threads",
+      "{threads}",
+      "--seed",
+      "1316735",
+      "--value-hands",
+      "4000000",
+      "--value-seed",
+      "1316735"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "br6-1",
+   "about": "BR6 in one seat, the small blind, against the new file in the other five, in the file's own tree. It needs the machine alone",
+   "on": "yes",
+   "expects": 57,
+   "minutes": 65,
+   "limit": 100,
+   "needs": [
+    "four-flopturn"
+   ],
+   "build": [
+    [
+     "blueprint",
+     "bin",
+     "blueprint"
+    ]
+   ],
+   "gb": 185,
+   "whole": true,
+   "runs": [
+    {
+     "to": "answer.jsonl",
+     "cmd": [
+      "{program:blueprint}",
+      "respond",
+      "--strategy",
+      "{file:four-flopturn}",
+      "--tables",
+      "{cards:four-flopturn}",
+      "--out",
+      "{scratch}/answer.bps",
+      "--seat",
+      "1",
+      "--iterations",
+      "2377577118",
+      "--linear",
+      "79252571,1188788565",
+      "--threads",
+      "{threads}",
+      "--seed",
+      "1316735",
+      "--value-hands",
+      "4000000",
+      "--value-seed",
+      "1316735"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "br6-3",
+   "about": "BR6 in one seat, first to act, against the new file in the other five, in the file's own tree. It needs the machine alone",
+   "on": "yes",
+   "expects": 27,
+   "minutes": 30,
+   "limit": 100,
+   "needs": [
+    "four-flopturn"
+   ],
+   "build": [
+    [
+     "blueprint",
+     "bin",
+     "blueprint"
+    ]
+   ],
+   "gb": 185,
+   "whole": true,
+   "runs": [
+    {
+     "to": "answer.jsonl",
+     "cmd": [
+      "{program:blueprint}",
+      "respond",
+      "--strategy",
+      "{file:four-flopturn}",
+      "--tables",
+      "{cards:four-flopturn}",
+      "--out",
+      "{scratch}/answer.bps",
+      "--seat",
+      "3",
+      "--iterations",
+      "2377577118",
+      "--linear",
+      "79252571,1188788565",
+      "--threads",
+      "{threads}",
+      "--seed",
+      "1316735",
+      "--value-hands",
+      "4000000",
+      "--value-seed",
+      "1316735"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "br6-4",
+   "about": "BR6 in one seat, second, against the new file in the other five, in the file's own tree. It needs the machine alone",
+   "on": "yes",
+   "expects": 26,
+   "minutes": 30,
+   "limit": 100,
+   "needs": [
+    "four-flopturn"
+   ],
+   "build": [
+    [
+     "blueprint",
+     "bin",
+     "blueprint"
+    ]
+   ],
+   "gb": 185,
+   "whole": true,
+   "runs": [
+    {
+     "to": "answer.jsonl",
+     "cmd": [
+      "{program:blueprint}",
+      "respond",
+      "--strategy",
+      "{file:four-flopturn}",
+      "--tables",
+      "{cards:four-flopturn}",
+      "--out",
+      "{scratch}/answer.bps",
+      "--seat",
+      "4",
+      "--iterations",
+      "2377577118",
+      "--linear",
+      "79252571,1188788565",
+      "--threads",
+      "{threads}",
+      "--seed",
+      "1316735",
+      "--value-hands",
+      "4000000",
+      "--value-seed",
+      "1316735"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "br6-5",
+   "about": "BR6 in one seat, third, against the new file in the other five, in the file's own tree. It needs the machine alone",
+   "on": "yes",
+   "expects": 25,
+   "minutes": 29,
+   "limit": 100,
+   "needs": [
+    "four-flopturn"
+   ],
+   "build": [
+    [
+     "blueprint",
+     "bin",
+     "blueprint"
+    ]
+   ],
+   "gb": 185,
+   "whole": true,
+   "runs": [
+    {
+     "to": "answer.jsonl",
+     "cmd": [
+      "{program:blueprint}",
+      "respond",
+      "--strategy",
+      "{file:four-flopturn}",
+      "--tables",
+      "{cards:four-flopturn}",
+      "--out",
+      "{scratch}/answer.bps",
+      "--seat",
+      "5",
+      "--iterations",
+      "2377577118",
+      "--linear",
+      "79252571,1188788565",
+      "--threads",
+      "{threads}",
+      "--seed",
+      "1316735",
+      "--value-hands",
+      "4000000",
+      "--value-seed",
+      "1316735"
+     ]
+    }
+   ]
+  },
+  {
+   "name": "br6-0",
+   "about": "BR6 in one seat, the button, against the new file in the other five, in the file's own tree. It needs the machine alone",
+   "on": "yes",
+   "expects": 26,
+   "minutes": 29,
+   "limit": 100,
+   "needs": [
+    "four-flopturn"
+   ],
+   "build": [
+    [
+     "blueprint",
+     "bin",
+     "blueprint"
+    ]
+   ],
+   "gb": 185,
+   "whole": true,
+   "runs": [
+    {
+     "to": "answer.jsonl",
+     "cmd": [
+      "{program:blueprint}",
+      "respond",
+      "--strategy",
+      "{file:four-flopturn}",
+      "--tables",
+      "{cards:four-flopturn}",
+      "--out",
+      "{scratch}/answer.bps",
+      "--seat",
+      "0",
+      "--iterations",
+      "2377577118",
+      "--linear",
+      "79252571,1188788565",
+      "--threads",
+      "{threads}",
+      "--seed",
+      "1316735",
+      "--value-hands",
+      "4000000",
+      "--value-seed",
+      "1316735"
+     ]
+    }
+   ]
+  }
+ ]
+}

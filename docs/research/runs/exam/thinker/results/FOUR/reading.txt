@@ -1,0 +1,71 @@
+# The exam of `four-flopturn` with today's council and `G`'s thinking: don't adopt
+
+Today's best is `five` with the council and `D`'s thinking.
+
+Played from commit b0f8a024ffc1346459f0fc3716ec062a0dd381e0 on every machine, by programs built from it.
+
+The rows of FIVE's exam: played from commit 005f4eb0c58a6fa2cf51b704880439fab13a786f on every machine, by programs built from it.
+
+The rows of FIVE's exam: `second` (1bfd3fde...) sat in the small form of the file, named after the exam had begun and before any hand of its own parts.
+
+Written into the settings after the first hand: "rented" (commit a9cfda176, 29 December 2026, 15:03 UTC).
+Written into the settings after the first hand: "br6 in its own tree" (commit f12450cb4, 29 December 2026, 15:06 UTC).
+
+Try number 4 of a bot that thinks. Before it: `C`, on `big-tree`, thinking on the river alone, 26 December 2026: passed (RESULTS.md); `D`, on `big-tree`, thinking on every street after the flop, 26 December 2026: passed, held against `C` (RESULTS_D.md); `five` with `D`, 27 December 2026: passed (RESULTS_FIVE.md).
+
+No bot here has the mend for very big raises, which is in our best bot since 26 December 2026. The manager's decision of 28 December 2026: no mend on either side, as in `five`'s exam, so that its rows and the rented rows fit. Each file's mend is judged by its own test.
+
+**1. The file by itself (the rented exam): NO**
+
+- four-flopturn-council: "adopt" in its own exam
+- four-flopturn alone breaks no limit there (its card says "adopt")
+- BR6 in the new file's own tree: BR6 wins 5.06 bb/100 more from `four-flopturn` in its own tree than from R+ in R+'s (6.24 ± 0.29 against 1.18 ± 0.46), and 5 are allowed: THIS LINE FAILS. `five` stood at 4.37, `big-tree` at 0.48. Read once by the manager on 28 December 2026, 19:43 UTC, before this exam's first counted hand. There is no second try This line stood here before the first hand (the launched commit, b0f8a024f). On 29 December 2026 it was committed once more by itself, before anybody had read a row, because the reader asks for that.
+
+**2. The thinking by itself, on the new file: yes**
+
+- a clear win against strong players, in both tests
+- a clear win against weaker players, in both tests
+
+**3. The whole bot against today's best: NO**
+
+- no clear win over today's best
+
+**Our hole finder (BR6) can't play against a bot that thinks.** As a check the new file without its rare moves (`cut`), which BR6 refuses in every exam when it is made from the fixed file, sat this exam as if it were a thinker, and no table refused it, but fcpa6 did (+0.62 ± 0.02 among strong files, +0.02 ± 0.12 at the weak tables):
+
+- fcpa6: he wins +4.68 ± 0.77 more from it than from today's best, the limit is 5, error included
+
+**Not played yet: somebody who knows this bot and fools the council's notes** (`runs/one_bot/README.md`, "Safety"). It has to be played before this bot is adopted.
+
+**People who bet the least, beside the exam: not played whole, so not read.** They decide nothing.
+
+bb/100 in the same seat on the same cards, one standard error after the ±. The whole bot against today's best is a sum of three pieces: the new file against today's best file, both without council and thinking (the rented exam's many sessions), plus what council and thinking add to the new file, minus what they add to today's best file. What the council alone adds comes from these rows at the strong tables, and half from these and half from the rented rows at the weak ones. The first column is the rented page's own figure, with the council on both.
+
+| Five of | The file's lead with the council, both | Thinking adds, both | The whole bot, test 1 | Test 2 | Both | Over today's file without search, both |
+| --- | --- | --- | --- | --- | --- | --- |
+| five | +1.28 ± 0.24 | +3.47 ± 0.18 | -1.90 ± 0.47 | -0.32 ± 0.47 | -1.11 ± 0.33 | +4.79 ± 0.29 |
+| small (stranger) | +0.60 ± 0.44 | +2.65 ± 0.21 | -0.47 ± 0.55 | -0.36 ± 0.54 | -0.41 ± 0.39 | +3.06 ± 0.35 |
+| second (stranger) | +0.91 ± 0.36 | +2.64 ± 0.22 | +0.36 ± 0.56 | +1.06 ± 0.56 | +0.71 ± 0.39 | +3.88 ± 0.35 |
+| bot (stranger) | +1.58 ± 0.32 | +2.66 ± 0.21 | +0.79 ± 0.54 | +0.74 ± 0.55 | +0.77 ± 0.39 | +4.46 ± 0.31 |
+| **All strong files** | +1.09 ± 0.17 | +2.86 ± 0.10 | -0.30 ± 0.27 | +0.28 ± 0.27 | **-0.01 ± 0.19** | +4.05 ± 0.16 |
+| **The strangers alone** | +1.03 ± 0.22 | +2.65 ± 0.12 | | | **+0.36 ± 0.22** | +3.80 ± 0.20 |
+| formula | +0.04 ± 0.52 | +0.57 ± 0.33 | +0.19 ± 0.85 | -0.42 ± 0.85 | -0.12 ± 0.60 | +0.44 ± 0.52 |
+| amateur | +0.65 ± 0.61 | +1.76 ± 0.34 | +1.75 ± 0.91 | -0.75 ± 0.90 | +0.50 ± 0.64 | +2.21 ± 0.58 |
+| learned | +0.60 ± 0.53 | +1.36 ± 0.30 | -0.32 ± 0.79 | -0.55 ± 0.81 | -0.44 ± 0.57 | +1.49 ± 0.47 |
+| **All weak tables** | +0.43 ± 0.32 | +1.23 ± 0.19 | +0.54 ± 0.49 | -0.57 ± 0.49 | **-0.02 ± 0.35** | +1.38 ± 0.30 |
+
+One strong file alone among five of it, what he wins more (less is better, the limit is 0.75, error included), and the attackers:
+
+| | From the thinking on the new file | From the whole bot than from today's best |
+| --- | --- | --- |
+| five | -4.06 ± 0.54 | +0.86 ± 0.71 |
+| small | -3.11 ± 0.39 | -0.61 ± 0.57 |
+| second | -2.28 ± 0.46 | -0.39 ± 0.67 |
+| bot | -2.35 ± 0.38 | -0.12 ± 0.59 |
+| **All of them** | **-2.95 ± 0.22** | **-0.06 ± 0.32** |
+| **The strangers alone** | **-2.58 ± 0.24** | **-0.37 ± 0.35** |
+| fcpa6, more than from the same bot without its thinking, the limit is 5 | -9.22 ± 1.65 | |
+| wide-t, more than from the same bot without its thinking, the limit is 20 | -27.39 ± 3.23 | |
+| wide-t, more than from the fixed file, the limit is 20 | -175.47 ± 19.62 | |
+
+The exam's look at itself: check-bad -10.03 ± 0.57 (chips -9.87 ± 0.90), check-strong +3.43 ± 0.24 (chips +1.85 ± 0.77), check-weak +7.70 ± 0.55 (chips +7.86 ± 0.76).
+The ten largest hands of a table hold at most 85% of its noise (alone-five-1).

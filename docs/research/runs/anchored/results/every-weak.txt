@@ -1,0 +1,29 @@
+read at 2026-12-27T13:00Z, the weak tables again, river (B on the river) less d (today's best bot), both under the council
+37 of 38 blocks are whole: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 29, 30, 31, 32, 33, 34, 35, 36, 37]
+formula: 296 of 304 sessions
+amateur: 592 of 608 sessions
+learned: 148 of 152 sessions
+formula  -0.33 ± 0.16 (z -2.1), 88,800 hands. Asked for: not 2 errors behind: NO
+         flop, turn, river: +0.00 ± 0.00, +0.00 ± 0.00, -0.33 ± 0.16; chips -0.2 ± 4.2
+amateur  -0.84 ± 0.14 (z -6.1), 177,600 hands. Asked for: not 2 errors behind: NO
+         flop, turn, river: +0.00 ± 0.00, +0.00 ± 0.00, -0.84 ± 0.14; chips -0.6 ± 4.5
+learned  -0.01 ± 0.21 (z -0.1), 44,400 hands. Asked for: not 2 errors behind: yes
+         flop, turn, river: +0.00 ± 0.00, +0.00 ± 0.00, -0.01 ± 0.21; chips -7.8 ± 7.5
+the mean -0.39 ± 0.10 (z -4.0). Asked for: not 2 errors behind: NO
+NO
+Beside it, deciding nothing, by whether the council was open at the decision:
+formula  in all -0.33 ± 0.16, open -0.24 ± 0.14, shut -0.09 ± 0.08
+amateur  in all -0.84 ± 0.14, open -0.68 ± 0.11, shut -0.16 ± 0.08
+learned  in all -0.01 ± 0.21, open +0.11 ± 0.14, shut -0.12 ± 0.16
+the mean in all -0.39 ± 0.10, open -0.27 ± 0.08, shut -0.12 ± 0.06
+B while the council is shut, today's rule while it is open, against today's best bot: -0.12 ± 0.06 (z -1.9), without what the council's guess wins where it is open
+
+the first rows (WHOLE=40), read after the verdict, deciding nothing:
+formula  -0.55 ± 0.40 (z -1.4), 105,000 hands. Asked for: not 2 errors behind: yes
+         flop, turn, river: +0.00 ± 0.00, +0.00 ± 0.00, -0.55 ± 0.40; chips -5.5 ± 7.4
+amateur  -0.37 ± 0.83 (z -0.4), 135,000 hands. Asked for: not 2 errors behind: yes
+         flop, turn, river: +0.00 ± 0.00, +0.00 ± 0.00, -0.37 ± 0.83; chips +13.2 ± 8.9
+learned  -0.43 ± 0.31 (z -1.4), 36,000 hands. Asked for: not 2 errors behind: yes
+         flop, turn, river: +0.00 ± 0.00, +0.00 ± 0.00, -0.43 ± 0.31; chips +1.4 ± 12.9
+the mean -0.45 ± 0.32 (z -1.4). Asked for: not 2 errors behind: yes
+YES

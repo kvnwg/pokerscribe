@@ -1,0 +1,7 @@
+alone-fitted salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&agree=off&bluffs=agree&pull=1:1:0.03
+alone-agreed salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&agree=off&bluffs=agree
+alone-today salt=1&home=seat&pays=0.06&credit=60&copies=2&counts=now
+alone-fitted-30 salt=1&home=seat&pays=0.19&credit=30&copies=2&counts=now&agree=off&bluffs=agree&pull=1:1:0.03
+alone-average-fitted salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&agree=off&pull=1:1:0.03
+V2-fitted-0.19 salt=1&home=seat&pays=0.19&credit=5&agree=off&bluffs=agree&pull=1:1:0.03
+alone-today-fitted salt=1&home=seat&pays=0.06&credit=60&copies=2&counts=now&pull=1:1:0.03

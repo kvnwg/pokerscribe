@@ -43,17 +43,17 @@ ledger line come out.
 
 | | Which file | What it does |
 | --- | --- | --- |
-| Today's best | R4, adopted by the first real exam (`docs/research/runs/exam/first/RESULTS.md`) | Plays the version's seat on the same cards. A win is a win over it. It is also the one file of ours at the strong tables |
+| Today's best | `five` since 27 December 2026 (`docs/research/runs/exam/fourth/RESULTS.md`), `big-tree` and R4 before it | Plays the version's seat on the same cards. A win is a win over it. It is also the one file of ours at the strong tables |
 | The fixed file | R+, always | Plays the same seat too. The attackers and BR6 are read against it, and the exam's checks on itself use it |
 
-- **The next adoption is one line**: `BEST` in `make_config.py`. A file that has sat the exam from `docs/research/runs/exam/next/` can be named there
-  at once.
-- **R4 has R+'s chair at the strong tables**, so there are four as before: R4, the small stranger, the outside bot and our second stranger. The rule asks
+- **The next adoption is one line**: `BEST` in `make_config.py`. A file that has sat the exam from `docs/research/runs/exam/next/`, or whose page of a later exam stands in `SAT`, can be named there
+  at once. The kit and the tests of an exam that was read keep that day's best file, pages and seeds (`THEN` and `as_of`).
+- **Today's best has R+'s chair at the strong tables** (R4 when this was written), so there are four as before: R4, the small stranger, the outside bot and our second stranger. The rule asks
   for strong files with real strangers among them. It doesn't name R+. R4 is the stronger one. With both, two of five
   tables would be files of the version's own kind, so a win among its own kind would weigh more, and the exam would cost more. The limits and the
   sizes are the same.
 - **Today's best may be a whole bot,** a file with a council on top, as our best bot is since 25 December 2026. A new council is measured against that bot, not against its plain file: the old council sits in
-  the new one's seat at every table of its, on the same cards (`councils` in `make_config.py`, `docs/research/runs/exam/fourth/PLAN.md`). New plain files are still compared with the plain file `BEST`.
+  the new one's seat at every table of its, on the same cards (`councils` in `make_config.py`, `docs/research/runs/exam/fourth/PLAN.md`; the next one is prepared in `fifth/`). New plain files are still compared with the plain file `BEST`.
   In the same exam the config names that one as `best file`. Only a plain file may be measured against it: a bot with a council is refused there, so a council can't win for the file under it.
 - **What this costs:** at that one table a version's figure isn't the same question as in the first exam. The other tables' figures over R+
   still are.
@@ -178,6 +178,9 @@ python3 -m tools.exam.read --config exam.json RUN --ledger docs/research/exam_le
 - **A version on top of another one** may be read in two steps: `through` in its row names the other version, which plays at least as many sessions in a group of its own. Then what it adds is read on its
   few sessions, and how the other one does on its many, test by test on the same cards. `docs/research/runs/exam/outside/PLAN.md`, "Two steps". `base` names the stepping stone if it isn't that other version
   itself: R4 with search is read through R4 (`"through": "b", "base": "r4"`), straight against R4, and against R+ with R4's many sessions beside `b`. A table where the other one doesn't sit is read in one step.
+- **A new file with a council, against a best bot that is another file with one,** may be read in three steps: `"three_steps": "big-tree"` in its row names the plain file under today's best, and `"seats": ["big-tree"]` gives that one a seat in the row's own
+  few sessions. Then it is what the council adds to the new file, plus the two files' step from their many sessions, minus what the council adds to the old file. Over many exams the average is the same as in one step (in a single exam the figure is another one, because more hands stand behind it), and the error comes from the single sessions (`keep`).
+  Without the seat such a config is refused (`docs/research/runs/exam/fourth/PLAN.md`, "Three steps").
 - **A file that only measures** has `"measures": true`: it sits there so that others can be read through it. Nobody judges it, no attacker plays it, and somebody must be read through it.
 - **Search on top of any file** is `over:OPTIONS@NAME` (`engine/crates/search/README.md`). It counts as a searcher, and the attackers read it through `search lbr6`.
 - **A quick searcher** may be held to a plain file's limits with `"strict": true` in its row. Nothing loosens a limit. `"searches": true` says that a version searches though its name doesn't
@@ -304,7 +307,7 @@ wildcard's ranges, so they were not taken over.
 
 A seed belongs to one range, and each range has learned players from files the others never saw.
 
-**Judging seeds that are used up:** 1,316,719 to 1,316,721 by the second exam (`docs/research/runs/exam/outside/`) and 1,316,713 to 1,316,715 by the third (`docs/research/runs/exam/next/`). **Kept for the fourth exam, two councils on one file** (`docs/research/runs/exam/fourth/`): 1,316,722 to 1,316,724. Nobody touches them before it. 1,316,716 to 1,316,718 were kept for the council on R4, which isn't needed any more, and nobody played them.
+**Judging seeds that are used up:** 1,316,719 to 1,316,721 by the second exam (`docs/research/runs/exam/outside/`) and 1,316,713 to 1,316,715 by the third (`docs/research/runs/exam/next/`), 1,316,725 and 1,316,726 by the first exam of a bot that thinks (`docs/research/runs/exam/thinker/`; 1,316,727 and 1,316,728 are kept for the second). 1,316,722 to 1,316,724 by the fourth (`docs/research/runs/exam/fourth/`). **Kept for the fifth, a longer-trained file against `five`** (`docs/research/runs/exam/fifth/`): 1,316,733 to 1,316,735. Nobody touches them before it. 1,316,716 to 1,316,718 were kept for the council on R4, which isn't needed any more, and nobody played them.
 
 **1,316,800 and 1,316,801 are left out for good.** On 24 December 2026 a check of the outside bot's file reader dealt random hands on them by mistake. No version played.
 
@@ -353,6 +356,22 @@ an attacker who knows it (LBR6), and bots that remember (the council). The idea,
 cargo run --release -p exam --example forks -- --plain blueprint:A.bps --arms search6:A.bps?OPTIONS --table formula --seed N --hands 20 --count 50 --pairs 1000 --ways all
 ```
 
+`--detail 1` adds a line with every fork by itself: where it was, and which moves the bot put in the place of which (`docs/research/runs/anchored/programs/where.py` reads it).
+`--until turn` leaves the river out: later streets aren't looked at, and a bot that remembers doesn't think there.
+**Two bots in one chair** (`--arms "more:A than B"`, `forks::Plays::Versus`): what the bot `A` wins more than `B`, both of them councils with or without a searcher. A coin at the start of each hand says who plays, both are asked and
+keep notes, and only the moves in which they differ count. It is far calmer than two counts by themselves (`docs/research/runs/council_guess/README.md`, "Every street").
+**`--rivers whole`** (for `more:` alone, `forks::Job::rivers`): a river that starts with two players is worked out over every hand of both, as the truth test does it (`search::quality::rest`). Move by move, a last card is the
+whole pot or nothing. Folded cards are left out for both. A weak player is asked `--draws` times (64) with each hand, and lines rarer than `--rare` (0.002) are played on by the file. Rivers of three and more, and all other tables, stay move by move.
+The truth test (`exam::truth`, `examples/truth.rs`) takes searchers after `told`: they know the others' real chances of every hand, so a rule can be tried with a perfect guess.
+
+**How much doubt pays** (`exam::doubt`, `examples/doubt.rs`): searchers that differ only in their blind share on the turn and the river (`blind-turn=`, `blind-river=`), on the same turns and rivers of two, worked out over all hands of both. The river as in the truth test; the turn with the
+plain file playing the rivers after it, on a few river cards that stand for all, the same for every share. From a searched turn several rivers are drawn. Tests: a turn counted card by card, and the truth test's own figures (`tests/doubt.rs`). A table may stray (`strays:0.1:NAME`): now and then its
+players act as if they held any two other cards. Rule and rows: `docs/research/runs/real_strong/DOUBT.md`.
+
+**Hands from somewhere else** (`exam::recorded`, `examples/real_strong.rs`): hands with every card known, seen through our own eyes. The council looks on behind each
+chair and never plays, our guess of a player's cards is scored against the real ones, and a file's chances against the moves really made. `deal` writes the same kind
+of hands from a table of ours, to compare. Rules, tables and how to run it: `docs/research/runs/real_strong/README.md`.
+
 ## The hole finder
 
 `src/holes.rs` and `examples/holes.rs`: what a perfect opponent wins from a bot, and from its file, at real rivers and turns of two players. For bots that think, against which BR6 can't be trained.
@@ -378,9 +397,11 @@ It isn't a part of the exam. `docs/research/runs/exam/thinker/holes/README.md` h
 | 1,316,626 to 1,316,628 | The dry run of the first real exam (`exam/first/`): test 1, test 2, the attackers |
 | 1,316,629, 1,316,630 | BR6 at several lengths on the small files (`exam/br6_length/`) |
 | 1,316,631 to 1,316,633 | The small whole run with today's best and the fixed file different: test 1, test 2, the attackers |
+| 1,316,633 again | The weak players of step X, a rule that rests after strange bets (`docs/research/runs/adapting/x/README.md`), sessions 400,000 and up. The attackers above met no weak player |
 | 1,316,634 | Its known reading |
 | 1,316,635 to 1,316,637 | The outside bot's file as a version (`exam/outside/`), small and whole: test 1, test 2, the attackers |
 | 1,316,638 | A first try at the time that river search takes in bigger pots, stopped early (`exam/outside/`) |
+| 1,316,638 again | The weak players of the yardstick's second match (`docs/research/runs/pluribus_yardstick/again/`): sessions 500,000 and up count, 490,000 and up are its practice |
 | 1,316,639 | How much one session says for search on the river, and how long the council thinks on the outside bot's file (`exam/outside/`) |
 | 1,316,641 to 1,316,649 | The council's exam (`exam/council/`): 1,316,642 its speed and the spread of a session, 1,316,649 the attackers' cost and spread; its small whole run 1,316,644 (test 1), 1,316,645 (test 2), 1,316,646 (the attackers), 1,316,647 (its known reading); its free check 1,316,648 |
 | 1,316,640 | The outside bot at the exam's table: speed, and the spread of a session (`exam/strangers/outside_bot/`) |
@@ -398,6 +419,7 @@ It isn't a part of the exam. `docs/research/runs/exam/thinker/holes/README.md` h
 | 1,316,672 to 1,316,675 | Where the outside bot's file has nothing stored, and other answers there (`runs/outside_bot/GAPS.md`): 672 the look, 673 trying answers, 674 and 675 fresh, for the answer chosen before. 672 again for the small copy of the file: does it play every hand as the original (`SMALL.md` there)? And again for the small form of our own files (`runs/small_own_file/`) |
 | 1,316,676, 1,316,677 | The first look at the attackers on the outside bot's file (`runs/outside_bot/ATTACKERS.md`) |
 | 1,316,680 | The next council against today's at the three weak kinds as the exam plays them, all four kinds of model in both (`docs/research/runs/council/next_version/EXAM_KINDS.md`) |
+| 1,316,680 again | `five` after 204, 409 and 818 million rounds in the same seat, among the strangers and at the weak tables (`docs/research/runs/next_tree/long_training/DIRECT.md`). The repeat for the bigger tree's file, which it was kept for, wasn't needed |
 | 1,316,679 | What the exam's three weak kinds would see of the next council on the real file, the step `exam-kinds` of the rented job `council-1` (`docs/research/runs/council/next_version/council_1/`) |
 | 1,316,674 again; 1,316,682 again | The same for V2, the step `exam-kinds` of the rented job `council-2` (`docs/research/runs/council/next_version/council_2/`): 674. Its other weak tables: 682. No council has met either's players before |
 | 1,316,681, 1,316,682 | The outside bot's file with search on the river against the plain file (`docs/research/runs/outside_bot/river/PLAN.md`): the match; its look and its pilot |

@@ -1,6 +1,8 @@
 # The exam for a bot that thinks (25 and 26 December 2026, $0)
 
-**Status (26 December, 07:15 UTC): the counting is shown, the plan is reviewed, and nobody has sat this exam yet.** The two ways of counting agree everywhere, now also on 24 million hands of one quick bot (rule 12 is met: a lean of 0.7 or more is ruled out). A bot that is bad by its chips is refused, on our real best file (rules 10 and 11). A fresh session reviewed all of it (`REVIEW.md` on `claude/exam-thinker-review-1`), and its last look says: confirmed, it may go to the owner as written. The programs that play the exam on free machines have practised on our real best file without an error (`kit/`). Search's own code agrees with plain chips too (rule 8, both rows). Looking at small pots less often changes nothing that can be seen, but a lean of up to 0.9 isn't ruled out yet (rule 14); a larger row plays. Nothing here is a verdict about a bot, and no rule of the exam changes by this page.
+**Four bots have sat it until 29 December 2026: `C` and `D` passed (`RESULTS.md`, `RESULTS_D.md`), `five` with `D`'s thinking passed and is our best bot (`RESULTS_FIVE.md`), `four-flopturn` with the same thinking is level with it and isn't taken (`RESULTS_FOUR.md`).**
+
+**Status (26 December, 22:10 UTC): two bots that think have passed this exam, one after the other.** `C`, which thinks on the river, over the bot that doesn't think: +2.04 ± 0.15 among strong files, nothing lost at the weak tables (`RESULTS.md`). `D`, which thinks from the flop on, over `C`: +2.11 ± 0.16 among strong files, +1.94 ± 0.18 among the strangers alone, +0.73 ± 0.28 at the weak tables, both attackers win less (`RESULTS_D.md`). After it comes the new file `five` with `D`'s thinking, planned and not closed (`FIVE.md`). Before that: The two ways of counting agree everywhere, now also on 24 million hands of one quick bot (rule 12 is met: a lean of 0.7 or more is ruled out). A bot that is bad by its chips is refused, on our real best file (rules 10 and 11). A fresh session reviewed all of it (`REVIEW.md` on `claude/exam-thinker-review-1`), and its last look says: confirmed, it may go to the owner as written. The programs that play the exam on free machines have practised on our real best file without an error (`kit/`). Search's own code agrees with plain chips too (rule 8, both rows). Looking at small pots less often changes nothing that can be seen, but a lean of up to 0.9 isn't ruled out yet (rule 14); a larger row plays. Nothing here is a verdict about a bot, and no rule of the exam changes by this page.
 
 ## In plain words
 
@@ -155,6 +157,10 @@ Rules:
 13. **The quick thinker on `big-tree` at the three weak tables**, 900,000 hands each, against the plan's limit there (the lower 97.5% bound above -2). Together with the attackers (`claude/anchored-1`) and the row of rule 9 this says whether something in the exam refuses it, or whether it is a candidate. It is a small exam on tuning seeds, so it adopts nobody.
 14. **Added on 26 December, 04:36 UTC, before it is played** (a smaller point of the review). With small pots looked at less often, the council's notes come partly from hands in which nobody thinks, the one thing here that isn't exact. How much does it change? `cut` under the council (the file without its moves under 10%, called a thinker) minus the council, at the three weak tables, 12,000 hands each, **on the same cards twice: once with every hand looked at, once with `--whole-from 20`.** The bot's own hand averaged. At each table the two must be apart by less than 3 errors of their difference. Over the three together, the gap plus 2 errors of it should be below 0.5. If only that fails, the page names what isn't ruled out. `cut` stands in for search because it is quick; it changes other moves than search does.
     - **14b, added on 26 December, 07:00 UTC, after rule 14 was read and before anything of this was played.** Rule 14's first part held and its second didn't: +0.30 ± 0.29 apart, so 0.88 isn't ruled out. The same again on fresh deals, 54,000 hands a table instead of 12,000 (seeds 1,319,546 to 1,319,548), read once and by itself, never pooled with the first. The same two lines: less than 3 errors apart at each table, and the gap plus 2 errors below 0.5 over the three. If nothing is there, that is met 9 times in 10. If the gap itself is 3 errors or more from 0, small pots are looked at in every hand at the weak tables, or the notes are kept exact by `--side`, and the hours are counted again. If it is neither, the page of the exam says what isn't ruled out.
+    - **14c, added on 26 December, 19:12 UTC, after 14b was read and before anything of this was played.** 14b measured mostly the draw of the small pots (see its result below). `notes_fine.py` puts the row in which every hand is looked at through the same draw, so a hand whose notes changed nothing is the same in both, and the council alone must read exactly 0. On 10,800 practice hands (seed 1,318,967, only the spread and the time read) it did, and the error is four to five times smaller. Fresh deals, 54,000 hands a table: 1,319,549 (`formula`), 1,319,550 (`amateur`), 1,319,534 (`learned`), the last three free ones of this block. Everything else as in 14b. Read once, when all six rows are whole, by itself.
+        - **Holds** if the gap plus 2 errors is below 0.5 over the three tables together and below 1.0 at each. Then every page says the figure found, and nothing else changes. The expected error is 0.09 over the three and 0.23 at `amateur`, more if a few hands stand out. A gap that is real but this small counts as holding, however many errors it is from 0: with a finer ruler that will happen more easily than in 14b.
+        - **Doesn't hold** otherwise. Then the exam of `five` looks at every hand at the weak tables or keeps the notes exact by `--side`, and its hours are counted again; and the pages of `C` and `D` say whether their weak tables would still hold with the lean on top. Whether that changes a verdict is a question for the manager and the owner, not for this page.
+        - **What it can't say:** `cut` sits in the thinker's place, and it changes far more moves than `C` or `D`. Their own lean should be smaller, but it isn't measured.
 
 15. **Added on 26 December, 05:05 UTC, changed at 05:20, both before anything of it was played** (the review's question about hidden holes). Do the two attackers find the holes of `cut`, which no table sees? By `kit/attackers.py`, about an hour on one machine with `big-tree`:
     - **First it repeats what is known.** 80 deals of wide-T against `big-tree`, on the deals of the exam of 25 December. Every deal must come out the same in every digit, or nothing else is played.
@@ -193,6 +199,7 @@ Rules:
 | 1,319,530 to 1,319,533 | `formula`, `amateur`, `learned`, five of S | `council` and `both`, everybody's hands averaged, small pots looked at less often (`--whole-from 20`, as an exam would): only how noisy the difference is and how long it takes | 100 | 60 | 300 |
 | 1,319,541 to 1,319,543 | `formula`, `amateur`, `learned` | `council` and `cut` under it, each table twice on the same cards (rule 14) | 300 | 40 | 300 |
 | 1,319,546 to 1,319,548 | `formula`, `amateur`, `learned` | The same (rule 14b) | 300 | 180 | 300 |
+| 1,319,549, 1,319,550, 1,319,534 | `formula`, `amateur`, `learned` | The same, with every single decision (`--detail 1`), counted by `notes_fine.py` (rule 14c) | 300 | 180 | 300 |
 | 1,319,544 | People who bet the least | `tiny-check`, `thinker` (rule 16) | 200 | 5,000 | 100 |
 | 1,319,545 | The same (read) | `council`, and `both` on the mended reading (rule 16): only how noisy and how long | 100 | 60 | 300 |
 
@@ -287,6 +294,27 @@ What it says so far:
     | The three together | | | +0.30 ± 0.29 |
 
     No table is more than 1.2 errors apart. But the gap plus 2 errors is 0.88, and below 0.5 was asked. **So a lean of up to 0.9 bb/100 at the weak tables isn't ruled out,** against a limit of 2 there. The row was too short to say more. Rule 14b plays it 4.5 times as long.
+- **Rule 14b: the same answer, the first part holds and the second doesn't** (read once on 26 December, 18:42 UTC; `results/notes-14b/`). 54,000 hands a table:
+
+    | Table | Every hand looked at | Small pots less often | Apart |
+    | --- | --- | --- | --- |
+    | `formula` | +0.18 ± 0.33 | +0.42 ± 0.45 | +0.25 ± 0.28 |
+    | `amateur` | +2.34 ± 0.40 | +3.04 ± 0.89 | +0.70 ± 0.76 |
+    | `learned` | -0.12 ± 0.28 | +0.07 ± 0.29 | +0.19 ± 0.29 |
+    | The three together | | | +0.38 ± 0.29 |
+
+    No table is more than 0.9 errors apart. The gap plus 2 errors is 0.96, and below 0.5 was asked. **By the rule every page of this exam says it: with small pots looked at less often, a lean of up to 1.0 bb/100 at the weak tables isn't ruled out.** Both rows lean to the side that would flatter a bot. **For `C` it changes nothing:** its worst weak table is `formula`, +0.02 ± 0.28, so -0.5 with the exam's own error and -1.5 with such a lean on top, and the limit is -2. (Rule 14c, below, has settled it since: 0.3 and not 1.0.)
+- **Why 4.5 times the hands gave no smaller error** (looked at after the reading). One hand of 162,000 did it. At `amateur` a pot of 3.5 big blinds at the flop grew to all the chips; in one row it counts once, in the other 5.7 times. The council lost 40 big blinds in it by its price, so there it lost 227, and that one session holds 63% of the spread at that table. Played again it is the same hand for hand, and the program weighs it as it should. **So what this comparison measures is mostly the draw of the small pots, hardly the notes.** Rule 14c counts without it.
+- **Rule 14c: holds** (read once on 26 December, 22:42 UTC, all six rows whole; `results/notes-14c/`). What the exam's shortcut reads too much for `cut` over the council, 54,000 hands a table:
+
+    | Table | Too much, bb/100 | Errors | At most (gap plus 2 errors) |
+    | --- | ---: | ---: | ---: |
+    | `formula` | -0.10 ± 0.14 | 0.7 | 0.38 |
+    | `amateur` | +0.07 ± 0.18 | 0.4 | 0.43 |
+    | `learned` | +0.34 ± 0.20 | 1.7 | 0.75 |
+    | **All three** | **+0.10 ± 0.10** | 1.0 | **0.31** (below 0.5 was asked) |
+
+    The council alone read exactly 0 on all 162,000 hands, as it must. No table reaches 1.0. **So looking at small pots less often stays, and what the exam's weak tables say can be off by about 0.3 on the whole and 0.75 at one table, not by 1.0.** It was measured with `cut`, a quick bot, on the lab's file, and not with a bot that thinks.
 - **At the table of people who bet the least one hand spreads much wider than elsewhere** (read once on 26 December, 07:05 UTC, for the spread and the time only; `odd` 0; `results/noise/tiny.txt`): 5.5 big blinds for the thinking bot on the mended reading minus today's best, against 2.6 to 4.1 at the exam's weak tables. A tiny bet at every turn makes for many changed moves in pots that go on. For the thinking alone, both on the mended reading, it is 3.7. 125,000 hands give errors of 1.6 and 1.0. The thinking takes 0.6 seconds a hand and its play-outs 0.3, on the lab file and a crowded machine.
 - **Rule 15: one of the two attackers finds hidden holes in our best file** (played by `claude/next-tree-lines-2` with the program of e34443822, read once on 26 December, 07:11 UTC; the 80 repeated deals of wide-T came out the same in every digit; rows in `kit/rows/attackers.tar.xz`). What they win more from `cut`, `big-tree` without its moves under 10%, on the same deals:
 
@@ -326,6 +354,7 @@ The block 1,318,961 to 1,319,000, "exam-thinker" in `../../../seeds.json`. Weak 
 | 1,319,530 to 1,319,533 | `both` minus `council`: how noisy it is |
 | 1,319,535 to 1,319,540 | Lab files of parts 5 and 6 |
 | 1,319,541 to 1,319,543 | The council's notes from hands without thinking (rule 14) |
+| 1,319,546 to 1,319,550, and 1,319,534 | The same, rules 14b and 14c |
 | 1,316,495 and 1,316,715 | Not ours: the exam's own seeds for its attackers, already read there. Rule 15 played `big-tree`'s `cut` on the same deals |
 | The rest | Held |
 

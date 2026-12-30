@@ -29,7 +29,7 @@ _spec = importlib.util.spec_from_file_location("exam_third_prepare", os.path.joi
 third = importlib.util.module_from_spec(_spec)      # type: ignore[arg-type]
 _spec.loader.exec_module(third)                     # type: ignore[union-attr]
 
-J, MC, R = third.J, third.MC, third.R
+J, MC, R = third.J, third.MC.as_of("fourth"), third.R          # big-tree was our best file that day. The fifth exam's kit is this one with today's (../fifth/prepare.py)
 P = MC.P        # the sealed people first (tools/exam/people_first.py)
 CONF, OLD, ACCOUNT, SECOND_RUN = third.CONF, third.OLD, third.ACCOUNT, third.SECOND_RUN
 MODULE, CAP = "TRAINER_PYTHON_MODULE=", "BUDGET_USD="
@@ -65,14 +65,15 @@ def settings(conf: str = CONF) -> str:
     made = config()
     with open(os.path.join(conf, OLD), encoding="utf-8") as f:
         old = dict(x.rstrip("\n").split("=", 1) for x in f if "=" in x and not x.startswith("#"))
-    with open(MC.NEXT, encoding="utf-8") as f:
-        ours = json.load(f)         # today's best file, and the run that trained it
+    ours = MC.our_pages()[MC.BEST]      # today's best file, and the run that trained it
     change = {k: old[k] for k in ACCOUNT} | {"TRAINER_CONFIG": cfg}
     with open(os.path.join(HERE, EXAMPLE), encoding="utf-8") as f:
         lines = [f"{k}={change[k]}\n" if (k := line.split("=", 1)[0]) in change else line for line in f]
     file = MC.new_file_settings()
     more = f",{SECOND_RUN}:{made['files']['second']['file']},{ours['run']}:{ours['file']}" + (f",{file['run']}:{file['file']}" if file else "") + "\n"
     lines = [line.rstrip() + more if line.startswith("REUSE_ARTIFACTS=") else line for line in lines]
+    if file and "cards" in file:
+        lines = [f"{line.rstrip()},~/abstraction/{file['cards']}\n" if line.startswith("TRAINER_FILES=") else line for line in lines]
     if P.SECTION in made:
         lines = [MODULE + module(made) + "\n" if line.startswith(MODULE) else f"{CAP}{WITH_PEOPLE}\n" if line.startswith(CAP) else line for line in lines]
     for path, text in ((cfg, json.dumps(made, indent=1) + "\n"), (new, "".join(lines))):
@@ -252,7 +253,7 @@ def file_and_council(cfg: dict, read: dict, name: str) -> List[str]:
 
     a, b, why = said(alone), said(top), lambda row: "; ".join(row["reasons"])
     out = [{"yes": f"**{name} is a better file than {on}.** Alone it clearly beats {on} alone {won(alone)}, twice on fresh cards, and fails nothing. Once the owner has said yes, new files are compared "
-                   "with it (`BEST` in `tools/exam/make_config.py` and the file's own page in `../next/file.json`).",
+                   "with it (`BEST` and `SAT` in `tools/exam/make_config.py`).",
             "refused": f"**{name} is refused.** Alone it breaks a limit: {why(alone)}. {on} stays the file that new ones are compared with.",
             "not shown": f"**{name} isn't shown to be a better file than {on}:** {why(alone)}. {on} stays the file that new ones are compared with, whatever the council on it did.",
             "open": f"No answer yet about the file {name}: {why(alone)}."}[a]]

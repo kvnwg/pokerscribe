@@ -12,6 +12,7 @@ from pathlib import Path
 import pytest
 
 from app.play import bots, hands, screen, words
+from app.play.prefs import Prefs
 from app.play.score import Score, error, per_100, signed, with_error
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -88,10 +89,22 @@ def test_without_a_strategy_file_the_window_says_how_to_get_one():
     assert (ROOT / bots.MAKE.split()[0]).is_file()
 
 
-def test_without_the_engine_the_window_says_how_to_build_it():
-    out = probe("no-engine")
+@pytest.mark.parametrize("engine", ["no-engine", "old-engine"])
+def test_without_the_engine_the_window_says_how_to_build_it(engine):
+    """An engine from before the last word in our bots' names is as good as none."""
+    out = probe(engine)
     assert out["game"] and not out["button"]
     assert out["says"].endswith("  " + bots.ENGINE) and (ROOT / bots.ENGINE).is_file()
+
+
+def test_everybody_asks_for_the_same_engine():
+    """The table, the module and the two scripts that build it: else an old module is taken for good and the table never opens."""
+    needed = int(re.search(r"^ENGINE = (\d+)$", (ROOT / "app/play/game.py").read_text(encoding="utf-8"), re.M)[1])
+    module = (ROOT / "engine/crates/py/src/lib.rs").read_text(encoding="utf-8")
+    assert f"const PLAY_TABLE: u32 = {needed};" in module
+    for script, places in (("setup_engine.sh", 2), ("windows.ps1", 3)):
+        text = (ROOT / "tools/play" / script).read_text(encoding="utf-8")
+        assert text.count(f"import pokerscribe_engine as p; assert p.PLAY_TABLE >= {needed}") == places, script
 
 
 def test_the_table_never_runs_beside_the_screen_reader():
@@ -171,8 +184,13 @@ def test_the_tables_code_reaches_for_no_network_and_no_other_window():
 # ----- who sits there -----
 
 def test_the_council_is_the_frozen_one():
-    frozen = (ROOT / "docs/research/runs/council/FROZEN_PAYS.md").read_text(encoding="utf-8")
-    assert f"council:FILE?tables=DIR&{bots.READ}&map=1&{bots.COUNCIL}\n" in frozen
+    """The council itself is the one of 24 December; since the 26th its file reads tiny bets as the owner decided."""
+    page = lambda name: (ROOT / "docs/research/runs/council" / name).read_text(encoding="utf-8")
+    ours = f"council:FILE?tables=DIR&{bots.READ}&map=1&{bots.COUNCIL}\n"
+    assert ours in page("FROZEN_TINY_FIRST.md")
+    assert "+tiny-first" in ours and ours.replace("+tiny-first", "") in page("FROZEN_PAYS.md")
+    mended = bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").council + "\n"
+    assert mended in page("FROZEN_BIG_RAISES.md") and mended.replace(f"&patch=MEND?{bots.MEND_FROM}", "") == ours
 
 
 @pytest.mark.parametrize("text, council, alone", [
@@ -190,11 +208,39 @@ def test_a_strategy_is_named_as_everywhere_in_the_engine(text, council, alone):
     assert str(Path("/x/_"))[:-1] in s.problem()
 
 
-def test_the_bot_that_thinks_is_the_one_that_is_measured():
-    """The same council, the same file read the same way, and the search of docs/research/runs/one_bot/rows.sh."""
-    script = (ROOT / "docs/research/runs/one_bot/rows.sh").read_text(encoding="utf-8")
-    assert f'FULL="over:{bots.SEARCH}@blueprint:$FILE"' in script and '"$COUNCIL,both:$COUNCIL|$FULL"' in script
+def test_the_mend_for_big_raises_is_played_when_it_lies_beside_the_file(tmp_path):
+    """One small file more in the bot's folder: then every form of our bot has it, the council and the search the very same."""
+    file, mend = tmp_path / "strategy.bps", tmp_path / bots.MEND
+    file.write_bytes(b"")
+    plain = bots.Strategy.of(str(file))
+    assert plain.mend is None and "patch" not in plain.council + plain.alone + plain.both and plain.problem() is None
+    mend.write_bytes(b"")
+    s = bots.Strategy.of(str(file))
+    with_it = f"{mend}?{bots.MEND_FROM}"
+    assert s.alone == f"patched:{plain.alone}|{with_it}" and s.council == plain.council.replace("&map=1", f"&map=1&patch={with_it}")
+    assert s.both == f"both:{s.council}|over:{bots.SEARCH}@{s.alone}"
+    assert (s.file, s.mend, s.problem()) == (file, mend, None)
+    # A whole name is taken as it is, and what was once named is found again.
+    assert bots.Strategy.of(plain.council).mend is None and bots.Strategy.of(s.alone).council == bots.Strategy.of(s.council).council == s.council
+    assert bots.Strategy.of(s.both).both == s.both and bots.Strategy.of(s.both).alone == s.alone
+    mend.unlink()
+    assert str(mend) in s.problem()
+    # The outside bot's file isn't ours: it never plays with a mend that was made for ours.
+    mend.write_bytes(b"")
+    assert bots.Strategy.of(f"plcp:{tmp_path / 'o.plcp'}").mend is None
+
+
+def test_our_best_bot_is_the_one_that_passed_the_exam():
+    """The candidate of the exam for bots that think: the same council, the same reading and the same thinking; and the frozen page."""
+    kit = json.loads((ROOT / "docs/research/runs/exam/thinker/kit/settings-D.json").read_text(encoding="utf-8"))
+    passed = kit["searchers"][kit["candidate"]]
+    assert (kit["file"], kit["council"], f"read={kit['read']}", passed["search"]) == ("big-tree", bots.COUNCIL, bots.READ, bots.SEARCH) and "rest" not in passed
+    page = (ROOT / "docs/research/runs/exam/thinker/FROZEN_EVERY_STREET.md").read_text(encoding="utf-8")
+    ours = f"{bots.READ}&map=1"
+    assert f"both:council:FILE?tables=DIR&{ours}&{bots.COUNCIL}|over:{bots.SEARCH}@blueprint:FILE?tables=DIR&{ours}\n" in page
+    assert bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").both + "\n" in page
     s = bots.Strategy.of("/x/s.bps?tables=/t")
+    assert s.best == s.both and bots.LINEUPS[0].key == "both" == Prefs().lineup and bots.adviser("learned", s) == s.both
     assert s.both == f"both:{s.council}|over:{bots.SEARCH}@{s.alone}"
     assert {c.name for c in bots.table("both", s, random.Random(1))} == {s.both} and bots.adviser("both", s) == s.both
     whole = "both:council:/x/s.bps?read=exact&salt=1|over:streets=river&iters=100@blueprint:/x/s.bps?read=exact"
@@ -202,9 +248,21 @@ def test_the_bot_that_thinks_is_the_one_that_is_measured():
     assert (s.both, s.council) == (whole, "council:/x/s.bps?read=exact&salt=1") and s.alone.endswith("s.bps?read=exact&map=1")
     outside = bots.Strategy.of("plcp:/x/o.plcp?tables=/t")
     assert [bots.can_sit("both", x) for x in (outside, s, None)] == [False, True, False] and bots.can_sit("learned", None)
-    assert outside.both == "" and bots.adviser("both", outside) == outside.council
+    assert outside.both == "" and outside.best == bots.adviser("both", outside) == bots.adviser("learned", outside) == outside.council
     with pytest.raises(ValueError, match="ours"):
         bots.table("both", outside, random.Random(1))
+
+
+def test_our_best_bot_since_the_27th_is_the_new_file_with_the_same_council_and_thinking():
+    """The exam it passed, its frozen page and the app hold the same bot; the mend is in the page's first name and wasn't in the exam."""
+    kit = json.loads((ROOT / "docs/research/runs/exam/thinker/kit/settings-FIVE.json").read_text(encoding="utf-8"))
+    passed = kit["searchers"][kit["candidate"]]
+    assert (kit["file"], kit["patch"], kit["council"], f"read={kit['read']}", passed["search"]) == ("five", None, bots.COUNCIL, bots.READ, bots.SEARCH) and "rest" not in passed
+    page = (ROOT / "docs/research/runs/exam/thinker/FROZEN_FIVE.md").read_text(encoding="utf-8")
+    ours = f"{bots.READ}&map=1"
+    assert f"both:council:FILE?tables=DIR&{ours}&{bots.COUNCIL}|over:{bots.SEARCH}@blueprint:FILE?tables=DIR&{ours}\n" in page
+    assert bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").both + "\n" in page
+    assert kit["files"]["five"]["sha256"] in page and kit["files"]["five"]["made from"] in page
 
 
 def test_the_home_made_bot_is_found_with_its_card_groups(tmp_path, monkeypatch):

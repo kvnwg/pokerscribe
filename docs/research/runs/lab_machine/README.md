@@ -27,10 +27,13 @@ python3 $L --job $J commands         # for the manager
 | `each machine` | For a build. After a Spot stop the new machine does it again, if something still has to play |
 | `files` | Only these of the plan's files. The outside bot's file (`b`) is some minutes on its way, so only the step that needs it waits |
 
-- **The scripts are those of the launched commit,** each with its checksum, and the engine lies beside them as in the repo. A script that names a judging or a sealed seed is refused.
+- **The scripts are those of the launched commit,** each with its checksum, and the engine lies beside them as in the repo. A script or a settings file that names a judging or a sealed seed is refused. Only an exam's own job may name judging seeds, one by one, in its plan (`"may name judging seeds"`). Sealed ones never.
 - **Files from the bucket** stand in `files.json` with run, size and sha256. Our full files, both strangers and the outside bot are known already. The script finds each under a plain name, with its card tables.
 - **What is kept:** only the files that `keep` names, as they come, and the page. On the Mac `rows` lays them out as the script had them, so any helper can read them again.
-- **The cap** is the plan's own. Never above $5.00 and never more than the cap buys in 3 hours, which is $4.53 at today's price. `settings` refuses more, and the launch command asks `ready` first.
+- **The machine** is the 64 cores, or since 28 December 2026 one with 8 that fits beside them: `"machine": "c4a-highcpu-8"` (16 GB, about 25 cents an hour), `c4a-standard-8` (32 GB) or `c4a-highmem-8` (64 GB).
+- **The cap** is the plan's own. Never above $5.00, and never more than 3 hours of the machine ($4.53 on the 64 cores), unless the plan names its own `"most hours"`, up to 24. The dollars stay as they are. `settings` refuses more, and the launch command asks `ready` first. **One exception:** an exam's own job whose plan quotes the owner's yes (`"the owner's yes"`: dollars, until when, the words) may cost up to $10.00 until that yes ends. The first is `../exam/thinker/rented/`.
+
+**Count a rented core as ONE of ours (measured on 29 December 2026).** With all 64 busy, a session of the exam's amateur table took 117 core seconds there and 125 here, on the same bots. The plans before that took a rented core for 1.6 of ours, and both big jobs of that night ran out of time: the exam left 1,548 of its 2,668 amateur sessions unplayed, and the rematch got through 255 of 800 sessions at its slowest table. And in one step two programs with 64 threads each share the cores by their order, so put the slowest row first or give it a step of its own.
 
 ## What is new, and what isn't
 
