@@ -44,11 +44,11 @@ KINDS = {"formula": "TDR", "amateur": "GTD", "learned": "GR"}
 PEOPLE = {"formula": 1316671, "amateur": 1316671, "learned": 1316671, "gut": 1317350, "folk": 1317849}
 #: count: the cards of its tables in their order, how many sessions of how many hands, core seconds a session on a busy free machine (README.md, "The sizes").
 COUNTS = {
-    "river": {"tables": WEAK, "cards": 1321061, "sessions": 200, "hands": 300, "seconds": 100},
-    "strong": {"tables": STRANGERS, "cards": 1321066, "sessions": 200, "hands": 300, "seconds": 120},
-    "bot": {"tables": OLD_THREE, "cards": 1321069, "sessions": 60, "hands": 300, "seconds": 180},
+    "river": {"tables": WEAK, "cards": 1321061, "sessions": 100, "hands": 300, "seconds": 100},
+    "strong": {"tables": STRANGERS, "cards": 1321066, "sessions": 100, "hands": 300, "seconds": 120},
+    "bot": {"tables": OLD_THREE, "cards": 1321069, "sessions": 40, "hands": 300, "seconds": 180},
     "moves": {"tables": OLD_THREE + STRANGERS, "cards": 1321072, "sessions": 12, "hands": 300, "seconds": 150},
-    "sixty": {"tables": RAISERS, "cards": 1321078, "sessions": 300, "hands": 100, "seconds": 60},
+    "sixty": {"tables": RAISERS, "cards": 1321078, "sessions": 100, "hands": 300, "seconds": 80},
 }
 PRACTICE_CARDS, PRACTICE_SESSIONS = 1321091, int(os.environ.get("SMALL", 4))
 #: Who has the strangers' files, by the machine's number: as in the exam that ran before (../exam/braver/START.md).
@@ -103,11 +103,11 @@ def stranger(name):
 # --- who plays what ------------------------------------------------------------------------------
 
 def parts():
-    """Every table of every count by its name: river.FORM.formula and so on. What doesn't hang on the form is played with the first."""
+    """Every table of every count by its name: river.FORM.formula and so on. Question 2 doesn't hang on the council's words, so the first form plays it."""
     out = {}
     for form, words in forms().items():
         for count, c in COUNTS.items():
-            if count == "sixty" and form != next(iter(forms())):
+            if count in ("moves", "sixty") and form != next(iter(forms())):
                 continue
             for place, table in enumerate(c["tables"]):
                 out[f"{count}.{form}.{table}"] = {**c, "count": count, "form": form, "words": words, "table": table, "cards": PRACTICE_CARDS + place if PRACTICE else c["cards"] + place,
@@ -314,13 +314,12 @@ def read(folders):
         print(f"| {says} (`{t}=60`) | {show(raiser[t])} |")
     print("\n| At the same tables | Decisions | Played otherwise | Worth, bb/100 |\n| --- | ---: | ---: | ---: |")
     worth, other = [], 0
-    for form in forms():
-        for t in COUNTS["moves"]["tables"]:
-            x = list(got[f"moves.{form}.{t}"].values())
-            n, d = (sum(r["arms"][0][k] for r in x) for k in ("forks", "decisions"))
-            worth.append(mean([of("moves", r) for r in x]))
-            other += n
-            print(f"| `{t}`, `{form}` | {d:,} | {n} | {show(worth[-1]) if n else 'nothing'} |")
+    for t in COUNTS["moves"]["tables"]:
+        x = list(got[f"moves.{first}.{t}"].values())
+        n, d = (sum(r["arms"][0][k] for r in x) for k in ("forks", "decisions"))
+        worth.append(mean([of("moves", r) for r in x]))
+        other += n
+        print(f"| `{t}` | {d:,} | {n} | {show(worth[-1]) if n else 'nothing'} |")
     all_ = together(worth)
     gate = [("a", "he wins less, 2.5 errors, in at least one of the two ways", any(m >= CLEAR * e and m > 0 for m, e in raiser.values())),
             ("b", "he wins 2 errors more in neither", not any(behind(x) for x in raiser.values())),

@@ -73,7 +73,7 @@ def test_the_rule(small, tmp_path, capsys, gain, loss, less, says):
 
 def test_nothing_is_read_before_it_is_whole(small, tmp_path, capsys):
     made_up(small, tmp_path, 0.24)
-    path = tmp_path / "strong.trim-rise-0.02.small.0-200.jsonl"
+    path = tmp_path / "strong.trim-rise-0.02.small.0-100.jsonl"
     path.write_text("\n".join(path.read_text().splitlines()[1:]) + "\n")
     with pytest.raises(SystemExit, match="Not whole, so nothing is read: strong.trim-rise-0.02.small lacks 1"):
         small.read([str(tmp_path)])
