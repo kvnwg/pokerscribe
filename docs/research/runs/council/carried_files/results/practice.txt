@@ -1,0 +1,36 @@
+practice: strangers [120, 120, 120], weak ones [60, 60, 60, 60, 60], copies 40
+today's line                       strangers second 13.05, small 23.01, out 12.68, mean 16.25% | weak 86.5% (folk 94, formula 93, amateur 95, learned 55, gut 96) | copies 0.00%
+rise=0.02                          strangers second  7.08, small 13.23, out  6.78, mean  9.03% | weak 83.2% (folk 93, formula 91, amateur 94, learned 42, gut 96) | copies 0.00%
+-- at most 100 MB, 210 sets, 0 pass:
+  0.52 times, weak -0.3,   96.8 MB, fails   schoolA-3+schoolD-3+schoolF-3
+  0.57 times, weak -2.2,   91.8 MB, fails   schoolA-2+schoolB-2+schoolC-2+schoolD-2+schoolE-2+schoolF-2
+  0.57 times, weak -0.6,   73.8 MB, fails   schoolA-1+schoolB-1+schoolC-1+schoolD-1+schoolE-1+schoolF-1+big-1
+  0.57 times, weak -0.5,   64.0 MB, fails   schoolA-1+schoolB-1+schoolC-1+schoolE-1+schoolF-1+big-1
+  0.58 times, weak -0.1,   61.3 MB, fails   schoolA-1+schoolB-1+schoolD-1+schoolE-1+schoolF-1+big-1
+  0.58 times, weak +0.0,   51.5 MB, fails   schoolA-1+schoolB-1+schoolE-1+schoolF-1+big-1
+  0.58 times, weak -0.4,   70.6 MB, fails   schoolA-1+schoolB-1+schoolC-1+schoolD-1+schoolF-1+big-1
+  0.58 times, weak -0.3,   60.8 MB, fails   schoolA-1+schoolB-1+schoolC-1+schoolF-1+big-1
+-- at most 400 MB, 319 sets, 22 pass:
+  0.41 times, weak -1.9,  224.5 MB, passes  schoolA-3+schoolB-3+schoolD-3+schoolE-3+schoolF-3
+  0.43 times, weak -1.7,  199.4 MB, passes  schoolA-3+schoolB-3+schoolD-3+schoolF-3
+  0.43 times, weak -1.7,  170.2 MB, passes  schoolA-2+schoolB-2+schoolD-2+schoolE-2+schoolF-2+big-2
+  0.43 times, weak -1.6,  154.3 MB, passes  schoolA-2+schoolC-2+schoolD-2+schoolE-2+schoolF-2+big-2
+  0.43 times, weak -2.0,  148.0 MB, passes  schoolA-3+schoolC-3+schoolD-3+schoolF-3
+  0.44 times, weak -1.3,  147.2 MB, passes  schoolA-2+schoolC-2+schoolD-2+schoolF-2+big-2
+  0.44 times, weak -1.4,  163.1 MB, passes  schoolA-2+schoolB-2+schoolD-2+schoolF-2+big-2
+  0.45 times, weak -1.9,  167.0 MB, passes  schoolA-2+schoolB-2+schoolC-2+schoolF-2+big-2
+-- at most 1000000000 MB, 381 sets, 52 pass:
+  0.32 times, weak -1.8,  562.2 MB, passes  schoolA-3+schoolB-3+schoolE-3+schoolF-3+big-3
+  0.32 times, weak -2.0,  571.7 MB, passes  schoolA-3+schoolB-3+schoolD-3+schoolE-3+big-3
+  0.32 times, weak -1.6,  537.1 MB, passes  schoolA-3+schoolB-3+schoolF-3+big-3
+  0.33 times, weak -1.8,  546.6 MB, passes  schoolA-3+schoolB-3+schoolD-3+big-3
+  0.33 times, weak -1.0,  496.3 MB, passes  schoolA-3+schoolD-3+schoolE-3+schoolF-3+big-3
+  0.34 times, weak -0.8,  471.2 MB, passes  schoolA-3+schoolD-3+schoolF-3+big-3
+  0.34 times, weak -1.9,  566.0 MB, passes  schoolB-3+schoolD-3+schoolE-3+schoolF-3+big-3
+  0.37 times, weak -1.8,  485.7 MB, passes  schoolA-3+schoolC-3+schoolF-3+big-3
+PICKED: schoolA-3+schoolB-3+schoolD-3+schoolE-3+schoolF-3
+schoolA-3+schoolB-3+schoolD-3+schoolE-3+schoolF-3 strangers second  4.41, small  5.08, out  1.62, mean  3.70% | weak 81.4% (folk 90, formula 90, amateur 92, learned 39, gut 95) | copies 0.00%
+
+real	0m9.789s
+user	0m9.816s
+sys	0m0.260s

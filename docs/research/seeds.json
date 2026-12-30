@@ -1645,6 +1645,86 @@
       "use": "What it costs never to have practised the house's cut (docs/research/runs/house_cut/README.md), $0: training 1,321,181 and 182 (two pairs of files, with the cut and without), 183 (the strangers), 184 (the strangers' card groups); cards 191 (among strangers that know the cut), 192 (among strangers that don't), 193 (the three weak kinds), 194 to 199 step 2, if it comes; practice that never counts 211 to 220. Weak tables of the tuning players 1,316,672 to 1,316,674.",
       "registered_in": "docs/research/runs/house_cut/README.md",
       "date": "2026-12-30"
+    },
+    {
+      "name": "shelf",
+      "milestone": "later",
+      "seeds": [1321221, 1321260],
+      "use": "Free books for the shelf (docs/research/runs/stack_sizes/SHELF_PLAN.md), $0: 1,321,221 the training of six-25, 222 of two-50, 223 to 230 held for further books, 231 the cards of the small look at two players, 232 to 250 held for the counts of these books. Practice: 251 the tries, 252 and 253 speeds, 254 and 255 the small look's trainings, 256 to 260 held. The block had been set aside for the best of both (docs/research/runs/council/alone/BEST_OF_BOTH.md), which was answered on paper and never played one of them.",
+      "registered_in": "docs/research/runs/stack_sizes/SHELF_PLAN.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "one-blind",
+      "milestone": "later",
+      "seeds": [1321261, 1321300],
+      "use": "The brainstorm's first idea: one blind after the flop where the file would check, with a count for each player that switches it off (docs/research/runs/council/alone/one_blind/README.md, on claude/fresh-eyes-1), $0. Its page says which is what.",
+      "registered_in": "docs/research/runs/brainstorm/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "loaded-coin",
+      "milestone": "later",
+      "seeds": [1321301, 1321340],
+      "use": "Where the file mixes two moves the council's kinds choose, without gate or price (docs/research/runs/council/alone/loaded_coin/README.md, on claude/one-bot-1), $0. Its page says which is what.",
+      "registered_in": "docs/research/runs/brainstorm/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "fuzzing",
+      "milestone": "later",
+      "seeds": [1321341, 1321380],
+      "use": "Habits written by a machine against strangers and against our whole bot (docs/research/runs/exam/thinker/fuzzing/README.md), $0. The page has the list.",
+      "registered_in": "docs/research/runs/exam/thinker/fuzzing/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "the-answers",
+      "milestone": "later",
+      "seeds": [1321381, 1321420],
+      "use": "A small formula for how a player answers a bet, learned at the table (docs/research/runs/council/answers/README.md), $0. The page has the list.",
+      "registered_in": "docs/research/runs/council/answers/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "how-much-to-bring",
+      "milestone": "later",
+      "seeds": [1321421, 1321460],
+      "use": "More chips where the others are weak, and a book for fewer chips at weak tables (docs/research/runs/stack_sizes/, on claude/stack-sizes-1), $0. Its page says which is what.",
+      "registered_in": "docs/research/runs/brainstorm/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "false-draws",
+      "milestone": "later",
+      "seeds": [1321461, 1321500],
+      "use": "The word draws=real of the council (docs/research/runs/council/draws/README.md, on claude/bold-safety-1), $0: 1,321,461 and 462 the tests, 463 the old program beside the new one, 464 bits, 465 to 476 the counted tables, 481 to 484 the cheat, 485 to 496 the same tables with lab files, 498 tries that nobody counts, the rest held.",
+      "registered_in": "docs/research/runs/brainstorm/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "the-company",
+      "milestone": "later",
+      "seeds": [1321501, 1321540],
+      "use": "Judge a stranger by the company they sit in: the roof first (docs/research/runs/council/company/README.md, on claude/one-bot-lines-amateur), $0. Its page says which is what.",
+      "registered_in": "docs/research/runs/brainstorm/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "same-floor",
+      "milestone": "later",
+      "seeds": [1321541, 1321580],
+      "use": "The same least chance of a shown move for our file and for the models (docs/research/runs/council/same_floor/README.md, on claude/search-road-lines-2), $0. Its page says which is what.",
+      "registered_in": "docs/research/runs/brainstorm/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "smooth-d",
+      "milestone": "later",
+      "seeds": [1321581, 1321620],
+      "use": "A distribution instead of a row for each recorded person in the council's kind D (docs/research/runs/council/smooth_d/README.md, on claude/search-road-1), $0. Its page says which is what.",
+      "registered_in": "docs/research/runs/brainstorm/README.md",
+      "date": "2026-12-30"
     }
   ]
 }

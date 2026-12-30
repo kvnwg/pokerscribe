@@ -1,0 +1,31 @@
+Thinner trees than `five`'s, counted with ../training/counts/stack_sizes.rs (6 players, 30 card groups, bands spr13; 30 December 2026). actions_by_street: x 169 before the flop, x the card groups after it, are the places.
+five pre_hu=2.5x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a pre_mw=2.5x+1.5l,a/3x,1.25,2,a/2.25x,1.1,a/a open_sb=3x+1.5l,a flop_hu=0.33,0.5,0.75,1,1.5,a/0.75,a/a turn_hu=0.5,1,1.5,a/0.75,a/a river_hu=0.5,1,1.5,a/0.75,a/a flop_mw=0.5,a/1,a/- turn_mw=0.66,a/1,a/- river_mw=0.66,a/1,a/- limp=merged
+thin pre_hu=2.5x+1.5l,a/3x,2,a/2.25x,a/a pre_mw=2.5x+1.5l,a/3x,2,a/2.25x,a/a open_sb=3x+1.5l,a flop_hu=0.33,0.75,1.5,a/0.75,a/a turn_hu=0.5,1,a/0.75,a/a river_hu=0.5,1,1.5,a/0.75,a/a flop_mw=0.5,a/a/- turn_mw=0.66,a/a/- river_mw=0.66,a/a/- limp=merged
+thinner pre_hu=2.5x+1.5l,a/3x,a/2.25x,a/a pre_mw=2.5x+1.5l,a/3x,a/2.25x,a/a open_sb=3x+1.5l,a flop_hu=0.33,0.75,1.5,a/0.75,a/a turn_hu=0.5,1,a/0.75,a/a river_hu=0.5,1,a/0.75,a/a flop_mw=0.5/- turn_mw=0.66/- river_mw=0.66,a/- limp=merged
+== 50 spr13
+name own_points_M own_slots_B shared_tree_points_M shared_groups_M preflop flop turn river shared_slots_B tree_GB places_per_group actions_by_street
+five 7.0 0.55 7.7 4.220 358606 165450 988570 2707512 0.38 0.27 1.8 [773211, 359536, 2122680, 5785248]
+thin 4.7 0.37 5.3 2.958 241604 143674 659454 1913132 0.26 0.19 1.8 [520581, 309066, 1413416, 4123320]
+thinner 3.2 0.27 3.8 1.949 211042 30855 336988 1370156 0.19 0.13 1.9 [454713, 67891, 715488, 2918430]
+== 75 spr13
+name own_points_M own_slots_B shared_tree_points_M shared_groups_M preflop flop turn river shared_slots_B tree_GB places_per_group actions_by_street
+five 16.7 1.24 17.1 8.256 607766 234890 1753976 5658892 0.72 0.60 2.1 [1311453, 511820, 3804875, 12141469]
+thin 10.9 0.80 11.0 4.909 371244 195116 1002512 3340398 0.43 0.38 2.2 [799485, 420048, 2164887, 7265273]
+thinner 7.1 0.54 7.3 3.055 289036 39890 489324 2236714 0.28 0.26 2.4 [622335, 88538, 1050699, 4809609]
+== 150 spr13
+name own_points_M own_slots_B shared_tree_points_M shared_groups_M preflop flop turn river shared_slots_B tree_GB places_per_group actions_by_street
+five 50.0 3.56 56.8 22.550 1126408 419484 4448672 16555234 1.80 2.01 2.5 [2432643, 915807, 9677128, 35794402]
+thin 25.0 1.78 29.8 11.174 496396 309112 2125500 8242982 0.88 1.05 2.7 [1070007, 665010, 4627557, 18050561]
+thinner 14.2 1.01 17.5 6.485 289036 58268 830858 5307054 0.51 0.62 2.7 [622335, 130294, 1824779, 11521575]
+== 200 spr13
+name own_points_M own_slots_B shared_tree_points_M shared_groups_M preflop flop turn river shared_slots_B tree_GB places_per_group actions_by_street
+five 77.0 5.38 89.7 32.024 1301832 514332 6105284 24103018 2.48 3.18 2.8 [2809959, 1123131, 13325807, 52505160]
+
+[killed]
+
+Two players, 200 card groups, million places (../../two_players/places.py): blinds five opens rich wide-post wide
+25: 1.9 3.7 12.7 29.4 50.1
+50: 4.5 10.0 43.9 111.7 207.2
+75: 6.9 17.0 82.3 223.8 437.7
+100: 9.5 24.2 130.0 363.2 735.2
+200: 18.1 51.7 340.7 - -

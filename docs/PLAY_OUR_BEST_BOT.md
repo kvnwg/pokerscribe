@@ -22,7 +22,7 @@ Press Cmd and the space bar, type `Terminal`, press Enter. A window opens. Copy 
 **1. Get the newest PokerScribe.**
 
 ```
-cd ~/pokerscribe && git switch main && git -c gc.auto=0 -c maintenance.auto=false pull --ff-only
+cd ~/pokerscribe && git switch main && git -c gc.auto=0 -c maintenance.auto=false pull --ff-only origin main
 ```
 
 **2. Build the engine part.** It takes a few minutes and ends with "Done". If something is missing, it says so and shows the line that installs it.
