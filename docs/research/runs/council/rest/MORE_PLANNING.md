@@ -38,7 +38,7 @@ Nine councils sit behind one chair with the same notes, and each says what it wo
 **The ruler is changed, and why.** The plan was the exam's `forks`. Two practice evenings with it: one evening's figure for `24:4` was -100 bb/100, and two single hands made most of it; the best 230 evenings that fit into the night would be off by more than 3. So [more_price.rs](more_planning/more_price.rs) does this instead:
 
 - All councils sit behind one chair with the same notes, `12:2` moves. Where they are open and differ, **each different move is played out on the same 200 deals.** The others' cards are drawn from what these very players' own ways make of everything they did in the hand (their strategies are open books; no council sees that), they move as they do, and B's council plays on for us.
-- B plays on, and not our plain file, because a planned move counts on what we do later. With the plain file it would be told that nothing comes later. In practice that turned the answer around: B's moves before the flop looked 7 better or worse than the plan's by the file and lost 20 by the council.
+- B plays on, and not our plain file, because a planned move counts on what we do later. With the plain file it would be told that nothing comes later. In one practice evening of 150 hands at `formula` that turned the answer around: by the file B's moves looked 89 bb/100 better than the plan's, by the council 10 worse (one evening, so only a hint of how much hangs on it).
 - What a plan wins more than `12:2` is the sum over the decisions, in bb/100. It is right to the first order: the spots are those that `12:2` comes to.
 - `gut` isn't priced: nobody opens its strategies. So it has only the look above.
 
