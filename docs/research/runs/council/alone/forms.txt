@@ -1,3 +1,4 @@
+today	salt=1&home=seat&pays=0.06&credit=7.5
 alone-fitted	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&agree=off&bluffs=agree&pull=1:1:0.03
 alone-fitted-0.999	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&agree=off&bluffs=agree&pull=1:1:0.03&sure=0.999
 alone-fitted-0.99	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&agree=off&bluffs=agree&pull=1:1:0.03&sure=0.99
@@ -9,4 +10,20 @@ safer	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&
 no-bluffs	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&pull=1:1:0.03
 safest	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&sizes=agree&pull=1:1:0.03
 safest-calls	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=agree&bluffs=off&sizes=agree&pull=1:1:0.03
-safest-0.10	salt=1&home=seat&pays=0.10&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&sizes=agree&pull=1:1:0.03
+safest-cheap	salt=1&home=seat&pays=0.10&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&sizes=agree&pull=1:1:0.03
+lent-0.99	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&sure=0.99
+lent-0.999	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&sure=0.999
+safer-0.99	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03&sure=0.99
+safer-0.999	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03&sure=0.999
+safest-0.99	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&sizes=agree&pull=1:1:0.03&sure=0.99
+safest-0.999	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&sizes=agree&pull=1:1:0.03&sure=0.999
+alone-fitted-rise-0.02	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02
+alone-fitted-rise-0.03	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.03
+lent-rise-0.02	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.02
+lent-rise-0.03	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=agree&pull=1:1:0.03&rise=0.03
+safer-rise-0.02	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03&rise=0.02
+safer-rise-0.03	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03&rise=0.03
+safest-rise-0.02	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02
+safest-rise-0.03	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.03
+safest-calls-rise-0.02	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=agree&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02
+safest-calls-rise-0.03	salt=1&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=agree&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.03
