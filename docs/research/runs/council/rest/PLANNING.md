@@ -1,18 +1,23 @@
 # Is the method the roof? The fairy that plans ahead ($0, lab file)
 
-**Status, 30 December 2026, 10:20 UTC: the first word, not yet told.** The plan stood here before the first counted hand (09:42 UTC). Nothing here adopts anything. The folk's sealed people aren't touched.
+**Status, 30 December 2026, 10:56 UTC: the folk is read** (64 sessions, read twice as the rule says, at 10:20 and 10:56). The exam's three tables are still playing and decide nothing. The plan stood here before the first counted hand (09:42 UTC). Nothing here adopts anything. The folk's sealed people aren't touched.
 
-**The first word** (the folk, 32 sessions, read at 10:20 UTC; `reading-planning-first.txt`): the fairy that plans ahead wins **33.9 ± 14.0 more** than the one that doesn't, 2.4 errors. The rule asks for 40 and 2.5 errors, and "near its roof" isn't it either, so 32 more sessions play now and all 64 are read once more, at about 11:00 UTC.
+**The answer at the folk: the one-step method isn't the roof, but planning misses the bar for "the next big project" by a hair.** The fairy that plans ahead wins **39.7 ± 11.0** more than the one that doesn't, 3.6 errors. The bar was 40. By the rule that is "not told", and it stays so: the bar isn't moved afterwards. What is told is that there is more to win from people than the ladder's +39: with planning the fairy stands at +81 ± 12, about twice as high.
 
-| The folk, bb/100 more than our file | Priced | In chips |
+| The folk, 64 sessions, bb/100 more than our file | Priced | In chips |
 | --- | ---: | ---: |
-| 6. The truth | +33.1 ± 14.2 | +27.2 ± 21.6 |
-| Beside it: our file as a fifth plan | +59.6 ± 15.1 | +78.9 ± 24.2 |
-| **7. The truth, planning ahead** | **+67.0 ± 17.9** | +106.3 ± 29.5 |
-| Rung 7 less rung 6 | +33.9 ± 14.0 | +79.1 ± 23.4 |
+| 6. The truth | +41.7 ± 8.9 | +47.3 ± 15.2 |
+| Beside it: our file as a fifth plan | +72.1 ± 11.7 | +83.2 ± 16.9 |
+| **7. The truth, planning ahead** | **+81.3 ± 12.3** | +74.7 ± 19.9 |
+| Rung 7 less rung 6 | **+39.7 ± 11.0** | +27.4 ± 18.8 |
+| The fifth plan less rung 6 | +30.4 ± 11.6 | +35.9 ± 16.1 |
+| Rung 7 less the fifth plan | +9.3 ± 14.3 | -8.5 ± 22.2 |
 
-- **So +39 wasn't the roof as it looks now:** both ways of making our own later moves more sensible stand about twice as high as rung 6. The cheap one, our file as a fifth plan, has most of it already (rung 7 less it: +7.4 ± 18.8). None of this is told yet.
-- The chips lean further the same way: 45 ± 20 more than the price says, 2.2 errors, inside the check's 2.5. Rung 6 is the ladder's own to the last digit in 32 of 32 sessions.
+- **The cheap change has three quarters of it.** If the fairy may simply also imagine that our own file plays on (`plans=file`, an old word, 1.3 times the time and not 44 times), she wins 30.4 ± 11.6 more. The plan said beforehand what that means: most of the step lies in our own later moves being sensible at all, not in knowing the players again at each of them. Planning proper isn't shown to add anything to it.
+- **So a big project of planning isn't what this asks for at real people.** The first thing to try is the cheap word in the council itself. It isn't new there: before the flop alone it lost on 26 December, with the council of that day (`../own_plan/README.md`). A council that only guesses who sits there may get less out of it than a fairy who knows, so it needs its own test.
+- **What room that leaves for B:** at the folk B has +34 ± 7 (36 sessions). The roof above it is now about +72 to +81 instead of +39.
+- **Checks passed:** rung 6 is the ladder's own to the last digit in 36 of 36 sessions, chips and price differ by 7 ± 18 at rung 7 and 12 ± 17 in its lead. (After 32 sessions the chips had stood 45 ± 20 above; that was luck.)
+- First word at 32 sessions: +33.9 ± 14.0 (`reading-planning-first.txt`); all 64: `reading-planning-folk.txt`.
 
 **The question** (the manager, 08:51 UTC). At the folk, who are made of real people, somebody who knows all five players by heart wins only +39 ± 14 bb/100 more than our file (rung 6 of the [ladder](README.md)), and B has +34 ± 7 of it already. Is that all there is to win from people, or does the fairy only play badly?
 
