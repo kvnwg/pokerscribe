@@ -6,12 +6,14 @@
 
 **The price:** $0 on free machines with 4 cores.
 
-| Free machines | One bot typed in | One from the braver exam | Two bots on the same cards |
-| ---: | ---: | ---: | ---: |
-| 20 | 3.8 hours | 3.3 hours | 3.8 hours |
-| 18 | 4.2 hours | 3.7 hours | 4.1 hours |
-| 17 | 4.5 hours | 3.9 hours | 4.3 hours |
-| 16 | 4.7 hours | 4.1 hours | 4.6 hours |
+| Free machines | One bot typed in, new council words only | The same with every new part at once | One from the braver exam | Two bots on the same cards |
+| ---: | ---: | ---: | ---: | ---: |
+| 20 | 3.8 hours | 5.4 to 5.8 hours | 3.3 hours | 3.8 hours |
+| 18 | 4.2 hours | 5.9 to 6.4 hours | 3.7 hours | 4.1 hours |
+| 17 | 4.5 hours | 6.2 to 6.8 hours | 3.9 hours | 4.3 hours |
+| 16 | 4.7 hours | 6.6 to 7.2 hours | 4.1 hours | 4.6 hours |
+
+**A bot with everything new in it is slower:** with a carried file in its notes, the guess on the river and `unless=lost` together, playing on after a move that differs costs three times as much (0.62 core seconds a hand instead of 0.21, two `formula` beside `second`). **On 18 machines that is over the five hours of the order.** Which of the three parts it is isn't known yet. Nothing was cut for it: that is the manager's to decide before the first hand.
 
 If fcpa6 meets another bot than today's best, both attackers are played in full, and that is 0.7 hours more on 18 machines (1.1 with two bots).
 From the start line to the last row, half an hour of building included. `forms.txt` names in this page: **A** is `lent-rise-0.02`, **B** is `trim-rise-0.02`.
@@ -106,7 +108,20 @@ It stands in `settings.json` under `typed`, by a name of its own:
 | five `formula`, told less untold | 1.61 bb | 2.04 bb | 52.4; 37.8 | 0.71; 1.00 |
 | five `amateur`, told less untold | 1.36 bb | 1.65 bb | 19.8; 20.4 | 0.85; 1.19 |
 
-The row with three `amateur` was timed beside another job, so it is a little slow. Eight sessions say little about rare loud hands, so the plan reckons with 4.5 to 5.0 at the mixed tables, 2.5 at five weak ones and 0.9 at the strong ones. The exam's errors come from its own rows, never from these.
+**The same for the trial candidate with every new part at once,** 1,200 hands a table, 20 play-outs, the machine to itself:
+
+| Table | Core seconds a hand | Planned for new council words only |
+| --- | ---: | ---: |
+| two `formula`, three `second` | 1.09 (0.72 with A's words alone) | 0.90 |
+| two `amateur`, three `small` | 1.70 | 1.15 |
+| three `learned`, two of the outside bot | 1.13 | 0.80 |
+| five `small` | 0.62 | 0.60 |
+| five `formula`, less today's best | 1.36 | 0.90 |
+| five `amateur`, less today's best | 1.45 | 1.10 |
+
+Loading the files takes 65 to 97 seconds before every piece, and isn't in these seconds. The hours at the top reckon with a tenth to a fifth on top of them.
+
+The row with three `amateur` further up was timed beside another job, so it is a little slow. Eight sessions say little about rare loud hands, so the plan reckons with 4.5 to 5.0 at the mixed tables, 2.5 at five weak ones and 0.9 at the strong ones. The exam's errors come from its own rows, never from these.
 
 **Everything that hangs on the words is measured once more on the day:** `told.py measure` plays ten tables on practice seeds with whoever was chosen, prints how far a hand is off, how many moves differ and the seconds a hand, never a mean, and writes noise and seconds into the settings before the commit. The noise only ever goes up.
 
@@ -198,7 +213,7 @@ They are an upper bound: at the table a live cheat got about half of what the pa
 | **all** | **277** | **239** | **273** |
 | both attackers in full, only if fcpa6 meets another bot | 52.2 | 52.2 | 78.3 |
 
-The seconds a hand were measured on a free machine with the real files (below), with a tenth on top. A carried file and a guess more make a bot slower, so the day's `measure` has the last word.
+The seconds a hand were measured on a free machine with the real files, with up to a tenth or two on top. The table is for a bot with new council words only: one with every new part at once needs 400 to 436 core hours. A carried file and a guess more make a bot slower, so the day's `measure` has the last word.
 
 ## Until nothing is missing
 
