@@ -3,12 +3,13 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use arena::{Agent, View};
+use arena::{filled, Agent, View};
 use exam::tables::{players, Kind, Range, OTHERS};
 use lbr::{ActionProbs, PublicState};
 use nlhe::{Action, Rake};
 use outside::plcp::reader;
 use search::agents::{agent, both_named, check_ante, council_named, shared_agent, strategy, visible_state, Shared};
+use search::chairs::chairs_of;
 
 /// A chair at the table.
 #[derive(Clone)]
@@ -26,22 +27,26 @@ pub enum Adviser {
     Council(Box<council::agent::Adviser>),
     /// The council with a searcher under it. It watches the session too, and thinks only when it is asked.
     Both(Box<search::both::Seated>),
+    /// One whose files were made for a table of so many chairs: with fewer players it is shown the hand with empty ones (`search::chairs`).
+    Filled(Box<Adviser>, usize),
 }
 
 impl Adviser {
-    pub(crate) fn begin_session(&mut self, session: u64) {
+    pub fn begin_session(&mut self, session: u64) {
         match self {
             Adviser::File(_) => {}
             Adviser::Council(council) => council.begin_session(session),
             Adviser::Both(both) => both.begin_session(session),
+            Adviser::Filled(who, _) => who.begin_session(session),
         }
     }
 
-    pub(crate) fn begin_hand(&mut self, view: &View<'_>) {
+    pub fn begin_hand(&mut self, view: &View<'_>) {
         match self {
             Adviser::File(_) => {}
             Adviser::Council(council) => council.begin_hand(view),
             Adviser::Both(both) => both.begin_hand(view),
+            Adviser::Filled(who, chairs) => view.filled(*chairs, |view| who.begin_hand(view)),
         }
     }
 
@@ -50,6 +55,7 @@ impl Adviser {
             Adviser::File(_) => {}
             Adviser::Council(council) => council.end_hand(view),
             Adviser::Both(both) => both.end_hand(view),
+            Adviser::Filled(who, chairs) => view.filled(*chairs, |view| who.end_hand(view)),
         }
     }
 
@@ -60,12 +66,14 @@ impl Adviser {
             Adviser::File(_) => {}
             Adviser::Council(council) => drop(council.chances(view)),
             Adviser::Both(both) => drop(both.without_thinking(view)),
+            Adviser::Filled(who, chairs) => view.filled(*chairs, |view| who.unheard(view)),
         }
     }
 
     /// Each move with a chance above 0. They add up to 1.
     pub fn chances(&mut self, view: &View<'_>) -> Vec<(Action, f64)> {
         let mut chances = match self {
+            Adviser::Filled(who, chairs) => return view.filled(*chairs, |view| who.chances(view)),
             Adviser::Council(council) => council.chances(view),
             Adviser::Both(both) => both.chances(view).0,
             Adviser::File(file) => {
@@ -84,6 +92,8 @@ impl Adviser {
 struct Opened {
     agent: Agent,
     ask: Option<Ask>,
+    /// The chairs of the table that its files were made for, if it has any.
+    chairs: Option<usize>,
 }
 
 #[derive(Clone)]
@@ -114,27 +124,31 @@ fn weak(name: &str) -> Option<Result<Agent, String>> {
 }
 
 fn open_one(name: &str) -> Result<Opened, String> {
-    let only = |agent| Opened { agent, ask: None };
+    let only = |agent| Opened { agent, ask: None, chairs: None };
     if let Some(agent) = weak(name) {
         return agent.map(only);
     }
+    let on_file = |agent: Agent, ask| {
+        let chairs = chairs_of(name)?;
+        Ok(Opened { agent: match chairs { Some(n) => filled(agent, n), None => agent }, ask: Some(ask), chairs })
+    };
     if let Some(council) = council_named(name, 0) {
         let council = council?;
-        return Ok(Opened { agent: council::agent::agent(name, council.clone()), ask: Some(Ask::Council(council)) });
+        return on_file(council::agent::agent(name, council.clone()), Ask::Council(council));
     }
     if let Some(both) = both_named(name, 0) {
         let both = both?;
-        return Ok(Opened { agent: search::both::agent(name, both.clone()), ask: Some(Ask::Both(both)) });
+        return on_file(search::both::agent(name, both.clone()), Ask::Both(both));
     }
     if let Some(rest) = name.strip_prefix(reader::PREFIX) {
         let file = Arc::new(reader::Reader::named(rest)?);
-        return Ok(Opened { agent: reader::agent(name, file.clone()), ask: Some(Ask::File(file)) });
+        return on_file(reader::agent(name, file.clone()), Ask::File(file));
     }
     if name.starts_with("blueprint:") {
         // As `search::agents::blueprint_agent` seats it, with one copy for the chairs and the adviser.
         let opened = strategy(name)?;
         check_ante(name, opened.ante, 0)?;
-        return Ok(Opened { agent: shared_agent(name, opened.strategy.clone(), true), ask: Some(Ask::File(opened.strategy)) });
+        return on_file(shared_agent(name, opened.strategy.clone(), true), Ask::File(opened.strategy));
     }
     let mut opened = agent(name, 0, &Rake::NONE).map(only)?;
     if !name.contains(':') {
@@ -155,11 +169,17 @@ pub fn open(names: &[Option<String>], adviser: Option<&str>) -> Result<(Vec<Seat
         }
     }
     let seat = |name: &Option<String>| name.as_deref().map_or(Seat::Person, |n| Seat::Bot(opened[n].agent.clone()));
-    let adviser = adviser.map(|name| match opened[name].ask.clone() {
-        Some(Ask::File(file)) => Ok(Adviser::File(file)),
-        Some(Ask::Council(council)) => Ok(Adviser::Council(Box::new(council::agent::Adviser::new(council)))),
-        Some(Ask::Both(both)) => Ok(Adviser::Both(Box::new(search::both::Seated::new(both)))),
-        None => Err(format!("{name}: it plays, but can't say its chances for a hand")),
+    let adviser = adviser.map(|name| {
+        let who = match opened[name].ask.clone() {
+            Some(Ask::File(file)) => Adviser::File(file),
+            Some(Ask::Council(council)) => Adviser::Council(Box::new(council::agent::Adviser::new(council))),
+            Some(Ask::Both(both)) => Adviser::Both(Box::new(search::both::Seated::new(both))),
+            None => return Err(format!("{name}: it plays, but can't say its chances for a hand")),
+        };
+        Ok(match opened[name].chairs {
+            Some(chairs) => Adviser::Filled(Box::new(who), chairs),
+            None => who,
+        })
     });
     Ok((names.iter().map(seat).collect(), adviser.transpose()?))
 }

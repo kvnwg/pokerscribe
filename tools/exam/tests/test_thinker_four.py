@@ -80,6 +80,19 @@ def test_the_second_program_comes_to_the_same_figures(cfg, monkeypatch, tmp_path
     assert second.SESSIONS == {n: p["sessions"] for n, p in parts.items() if p["kind"] != "beside" and "again" not in p}
 
 
+def test_the_hole_in_the_file_fails_its_line_and_every_other_figure_stands(cfg, monkeypatch, tmp_path):
+    """The settings' own figure, as it was read on 28 December 2026: 5.06 more, 5 allowed."""
+    held = exam(cfg, monkeypatch, tmp_path)
+    looked = K.settings()["br6 in its own tree"]
+    assert looked["holds"] is False and "5.06 bb/100 more" in looked["said"] and "THIS LINE FAILS" in looked["said"]
+    page = exam({**cfg, "br6 in its own tree": looked}, monkeypatch, tmp_path)
+    assert next(x for x in page.splitlines() if x.startswith("# The exam")).endswith("`G`'s thinking: don't adopt")
+    assert "**1. The file by itself (the rented exam): NO**" in page and f"- BR6 in the new file's own tree: {looked['said']}" in page
+    assert "**2. The thinking by itself, on the new file: yes**" in page and "**3. The whole bot against today's best: yes**" in page
+    tables = lambda x: [y for y in x.splitlines() if y.startswith("|")]
+    assert tables(page) == tables(held) and len(tables(page)) > 15 and "passes" in next(x for x in held.splitlines() if x.startswith("# The exam"))
+
+
 def test_no_lead_is_no_win(cfg, monkeypatch, tmp_path):
     page = exam(cfg, monkeypatch, tmp_path, lead=0.0, adds=2.0, best=2.0, old=2.0)
     assert "thinking: don't adopt" in page and "no clear win over today's best" in page

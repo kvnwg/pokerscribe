@@ -52,7 +52,7 @@ pub use aivat::{
 pub use equity::{all_in_equity, all_in_equity_raked, all_in_runout, Pots};
 pub use hand::{play_hand, play_hand_known, play_hand_raked, play_hand_recorded, Decisions, PlayedHand};
 pub use luck::{ActualChips, AllInEquity, HandRecord, Scorer};
-pub use player::{Agent, Player, View};
+pub use player::{filled, Agent, Player, View};
 pub use ranker::EvalRanker;
 pub use report::{
     position_name, AgentResult, AivatResult, MatchReport, RakeReport, SeatResult, Timing,

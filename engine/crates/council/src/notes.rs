@@ -10,6 +10,7 @@ use crate::fitted::{Tailor, Way};
 use crate::models::{likely_before, range, Model};
 use crate::people::Moods;
 use crate::reading::Reading;
+use crate::surprise::{Surprise, Surprises};
 
 /// The surest a player must be unlike us before the council may act.
 pub const GATE: f64 = 0.95;
@@ -23,6 +24,10 @@ const FITTED: &str = " fitted=";
 const USED: &str = " used=";
 /// Before what our second file says of it.
 const ALSO: &str = " also=";
+/// Before what the files of strong strangers say of it.
+const STRANGE: &str = " strange=";
+/// Before how surprised each kind was by the player ([`crate::surprise`]), if a trial asks for it.
+const SURPRISED: &str = " surprised=";
 /// Before what the player has been through at the table.
 const PAST: &str = " past=";
 
@@ -36,6 +41,8 @@ pub struct Notes {
     /// Only with a second file ([`crate::second`]), which may play for one of us too: the same if that file played every hand, and if either of our files
     /// did with one half in each hand.
     pub(crate) also: Option<[f64; 2]>,
+    /// By file of a strong stranger ([`crate::agent::Council::with_strangers`]): the same if that file played every hand. Whom one of them explains isn't called weak either.
+    pub(crate) strange: Vec<f64>,
     /// How sure it is that the player isn't like us, where no hand may say more than so much
     /// ([`Notes::add_capped`]): the logarithm of the odds.
     pub(crate) sure: f64,
@@ -50,6 +57,10 @@ pub struct Notes {
     pub(crate) hands: u32,
     /// What the player has been through at the table, for the moods of single people ([`crate::people`]). Kept only if they are asked.
     pub past: Past,
+    /// How surprised each kind was by the player, if a trial asks for it ([`crate::surprise`]).
+    pub(crate) surprises: Option<Box<Surprises>>,
+    /// Nobody sits there ([`Notes::on_nobody`]). Not in [`Notes::line`]: nobody writes down what is known of an empty chair.
+    pub(crate) nobody: bool,
 }
 
 impl Notes {
@@ -58,13 +69,22 @@ impl Notes {
             models: library.iter().map(|kind| vec![0.0; kind.len()]).collect(),
             file: 0.0,
             also: None,
+            strange: vec![],
             sure: 0.0,
             paid: 0.0,
             used: 0.0,
             tailor: None,
             hands: 0,
             past: Past::default(),
+            surprises: None,
+            nobody: false,
         }
+    }
+
+    /// What is known of an empty chair ([`arena::View::is_empty_chair`]). It is not the same as knowing nothing: a player we know nothing of may be one of us,
+    /// who shares what the others give, and a hand in which such a player still is waits for the notes. An empty chair is neither.
+    pub fn on_nobody(library: &[Vec<Model>]) -> Notes {
+        Notes { nobody: true, ..Notes::new(library) }
     }
 
     /// With `credit` big blinds in the account.
@@ -80,16 +100,20 @@ impl Notes {
         let all = [&self.sure, &self.file].into_iter().chain(self.models.iter().flatten()).chain(paid);
         let numbers = all.map(|x| format!("{x:?}")).collect::<Vec<_>>().join(" ");
         let also = self.also.map_or(String::new(), |x| format!("{ALSO}{:?},{:?}", x[0], x[1]));
+        let strange = if self.strange.is_empty() { String::new() } else { format!("{STRANGE}{}", self.strange.iter().map(|x| format!("{x:?}")).collect::<Vec<_>>().join(",")) };
         let past = if self.past == Past::default() { String::new() } else { format!("{PAST}{}", self.past.words()) };
         let fitted = self.tailor.as_ref().map_or(String::new(), |x| format!("{FITTED}{}", x.words()));
         let used = if self.used == 0.0 { String::new() } else { format!("{USED}{:?}", self.used) };
-        numbers + &used + &also + &past + &fitted
+        let surprised = self.surprises.as_ref().map_or(String::new(), |x| format!("{SURPRISED}{}", x.words()));
+        numbers + &used + &also + &strange + &surprised + &past + &fitted
     }
 
     /// What the line says. The notes that a council would have at the table are [`crate::agent::Council::recall`]'s.
     pub fn of_line(line: &str, library: &[Vec<Model>]) -> Result<Notes, String> {
         let (line, fitted) = line.split_once(FITTED).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, past) = line.split_once(PAST).map_or((line, None), |(line, x)| (line, Some(x)));
+        let (line, surprised) = line.split_once(SURPRISED).map_or((line, None), |(line, x)| (line, Some(x)));
+        let (line, strange) = line.split_once(STRANGE).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, also) = line.split_once(ALSO).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, used) = line.split_once(USED).map_or((line, None), |(line, x)| (line, Some(x)));
         let numbers: Result<Vec<f64>, _> = line.split_whitespace().map(str::parse).collect();
@@ -105,7 +129,11 @@ impl Notes {
         notes.used = used.map_or(Ok(0.0), |x| x.trim().parse()).map_err(|e| format!("notes: used: {e}"))?;
         let two = |x: &str| x.split_once(',').and_then(|(a, b)| Some([a.trim().parse().ok()?, b.trim().parse().ok()?]));
         notes.also = also.map(|x| two(x).ok_or("notes: not what a second file says")).transpose()?;
+        let all: Result<Vec<f64>, _> = strange.map_or(Ok(vec![]), |x| x.split(',').map(|x| x.trim().parse()).collect());
+        notes.strange = all.map_err(|e| format!("notes: strange: {e}"))?;
         notes.past = past.map_or(Some(Past::default()), Past::of_words).ok_or("notes: not what somebody has been through")?;
+        let of_kinds = |x: &str| Surprises::of_words(x).filter(|x| x.0.len() == library.len()).map(Box::new).ok_or("notes: not how surprised each kind was");
+        notes.surprises = surprised.map(of_kinds).transpose()?;
         notes.tailor = fitted.map(|x| Tailor::of_words(x, library)).transpose()?.map(Box::new);
         Ok(notes)
     }
@@ -120,9 +148,9 @@ impl Notes {
         self.paid
     }
 
-    /// The same where the price used is kept apart, if `many` councils may share what the player gives.
-    pub fn left(&self, many: usize) -> f64 {
-        self.paid - many as f64 * self.used
+    /// The same where the price used is kept apart and counts `times`: once for every council that may share what the player gives ([`crate::agent::Council::times`]).
+    pub fn left(&self, times: f64) -> f64 {
+        self.paid - times * self.used
     }
 
     /// Whether the account covers a hand at `price`.
@@ -151,9 +179,14 @@ impl Notes {
     /// lower than 0, or even that with `debts`. An account that is below 0 because there turned out to be more possible councils than we had counted isn't
     /// lifted.
     pub fn settle_apart(&mut self, price: f64, gave: f64, times: f64, debts: bool) {
+        self.settle_lent(price, gave, times, 0.0, debts)
+    }
+
+    /// The same where `kept` of the credit is kept back as far as we know now ([`crate::agent::Trial::lent`]): the account is empty that much earlier.
+    pub fn settle_lent(&mut self, price: f64, gave: f64, times: f64, kept: f64, debts: bool) {
         self.used += price;
         let after = self.paid + gave;
-        self.paid = if gave >= 0.0 || debts { after } else { after.max(self.paid.min(times * self.used)) };
+        self.paid = if gave >= 0.0 || debts { after } else { after.max(self.paid.min(times * self.used + kept)) };
     }
 
     /// How much each model of a kind counts: 1 for the one that fits best.
@@ -171,20 +204,23 @@ impl Notes {
         let models = &self.models[kind];
         let best = models.iter().copied().fold(f64::MIN, f64::max);
         let mean = models.iter().map(|x| (x - best).exp()).sum::<f64>() / models.len() as f64;
-        mean.ln() + best - self.like_us([1.0; 2])
+        mean.ln() + best - self.like_us([1.0; 2], &[])
     }
 
     /// The logarithm of the chance of all the player was seen doing if it is one of us: by the guess that explains it best. Without a second file there is one
     /// guess, our file. With one there are three, each at its full weight, so that nobody is unlike us whom any of them explains.
-    /// `now`: what both files say of a hand that isn't over yet, as chances.
-    fn like_us(&self, now: [f64; 2]) -> f64 {
+    /// The files of strong strangers are further guesses: whom one of them explains isn't one of us, but not weak either, and the council leaves him alone in the same way.
+    /// `now`: what both files say of a hand that isn't over yet, as chances, and `strange` what each stranger's file says of it (nothing: 1).
+    fn like_us(&self, now: [f64; 2], strange: &[f64]) -> f64 {
         let file = self.file + now[0].ln();
-        self.also.map_or(file, |[second, either]| file.max(second + now[1].ln()).max(either + ((now[0] + now[1]) / 2.0).ln()))
+        let ours = self.also.map_or(file, |[second, either]| file.max(second + now[1].ln()).max(either + ((now[0] + now[1]) / 2.0).ln()));
+        self.strange.iter().enumerate().fold(ours, |best, (k, x)| best.max(x + strange.get(k).copied().unwrap_or(1.0).ln()))
     }
 
-    /// How likely one of us was to act as the player did in the hand being played, beside all that was seen before: `now` as our two files say.
-    pub(crate) fn as_us(&self, now: [f64; 2]) -> f64 {
-        (self.like_us(now) - self.like_us([1.0; 2])).exp()
+    /// How likely one of us, or a strong stranger, was to act as the player did in the hand being played, beside all that was seen before: `now` as our two files say, and
+    /// `strange` as each stranger's file does.
+    pub(crate) fn as_us(&self, now: [f64; 2], strange: &[f64]) -> f64 {
+        (self.like_us(now, strange) - self.like_us([1.0; 2], &[])).exp()
     }
 
     /// The logarithm of the odds that the player isn't like our file, all kinds together. `now` is what
@@ -224,7 +260,7 @@ impl Notes {
 
     /// How well all models of a kind foretold the player, each as likely as the others before anything was seen, as a logarithm.
     pub(crate) fn told(&self, kind: usize) -> f64 {
-        self.log_odds(kind) + self.like_us([1.0; 2])
+        self.log_odds(kind) + self.like_us([1.0; 2], &[])
     }
 
     /// The hand is over at `s`: adds what `seat` did in it. Its cards count only if they were
@@ -248,6 +284,25 @@ impl Notes {
             }
         }
         self.file += reading.as_copy(hand, seat, dead).max(LEAST_HAND).ln();
+    }
+
+    /// The hand is over at `s`, before it is added: how surprised each kind was by what `seat` did in it. `asked`: by kind, the models it would have been asked by.
+    pub(crate) fn surprise(&mut self, library: &[Vec<Model>], asked: &[Vec<(usize, f64)>], reading: &Reading, s: &State, us: usize, seat: usize, up: bool) {
+        let shown = up.then(|| Starts::get().at(s.hole_cards(seat)));
+        let dead = mask(&s.hole_cards(us)) | mask(s.board());
+        let all = self.surprises.get_or_insert_with(|| Box::new(Surprises(vec![Surprise::default(); library.len()])));
+        for ((sum, models), asked) in all.0.iter_mut().zip(library).zip(asked) {
+            sum.add(asked.iter().map(|&(i, weight)| (&models[i], weight)), &reading.boards, &reading.seen[seat], dead, shown);
+        }
+    }
+
+    /// The hand is over at `s`: how likely each stranger's file was to act as `seat` did in it, counted as our own file is. `by`: a reading of the hand by each.
+    pub(crate) fn add_strangers(&mut self, by: &[Reading], s: &State, us: usize, seat: usize, up: bool) {
+        let hand = up.then(|| Starts::get().at(s.hole_cards(seat)));
+        let dead = mask(&s.hole_cards(us)) | mask(s.board());
+        for (sum, by) in self.strange.iter_mut().zip(by).filter(|x| !x.1.seen[seat].is_empty()) {
+            *sum += by.as_copy(hand, seat, dead).max(LEAST_HAND).ln();
+        }
     }
 
     /// The hand is over at `s`: what `seat` did in it if our second file may have played it ([`crate::second`]). Both readings have followed the hand, the

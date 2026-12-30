@@ -1,0 +1,16 @@
+# The first 16 letters of the sha256 of each card table: name, street, sum. k200 and flopturn are ../finer_five.txt's, k60s the strangers' (../long_practice.py), turn15 and all15 were made here on 28 December 2026.
+sum k200 river 2f5dad0a9ddcbf23
+sum k200 turn 5fca9a892093d47f
+sum k200 flop 668e7275c81d5442
+sum flopturn river 2f5dad0a9ddcbf23
+sum flopturn turn 1c093a82c1292434
+sum flopturn flop bdfcbdc2bd837cf3
+sum turn15 river 2f5dad0a9ddcbf23
+sum turn15 turn 1a7182188c4911be
+sum turn15 flop 9a0956e2e7b2ef28
+sum k60s river 1bb5508d4762b032
+sum k60s turn 91f94ce711d6afe5
+sum k60s flop 82de104bb115eb44
+sum all15 river 0cfbd2df3b9b8810
+sum all15 turn 52997f307f6c3c45
+sum all15 flop ebd6c59d3d414f47

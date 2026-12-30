@@ -1,6 +1,11 @@
 # The check for holes in the new file: BR6 in its own tree, with finer cards
 
-**STATE 28 December 2026, 01:30 UTC: THE INDEPENDENT READER FOUND NOTHING THAT STOPS THE LAUNCH, and what they asked for is repaired ("The review" below). The $0 checks and the dry run passed. Nothing is rented.**
+**STATE: READ on 28 December 2026 at 19:43 UTC, once, by the manager: A HOLE, by a hair.** BR6 wins **6.24 ± 0.29** bb/100 from the new file in its own tree and 1.18 ± 0.46 from R+. That is **5.06 more, and 5 are allowed.** So by the rule below it doesn't pass, there is no second try on another seed, and the file doesn't become ours without the owner's word. $4.04 of $10.50. All figures, seat by seat: [`RESULTS.md`](RESULTS.md).
+
+- **The rule stands as it was written:** the figures as they are, no errors counted. 0.06 over is over.
+- **Beside `five` it is +0.69 ± 0.62** (6.24 against 5.55). So nobody can say that it has a bigger hole than `five`, and nobody can say that it hasn't.
+- **Its true figure is rather a little higher than lower:** BR6 met each place 8% less often here, about 0.3 in the file's favour ("Time and price").
+- **The lab's word didn't carry over.** There BR6 won 3.26 ± 0.31 less from the finer file, here not less at all. The small tree has no shared lines, and this page had said that it doesn't replace the check. For the next file HELPS from that tree is no forecast of this check.
 
 **LAUNCHED on 28 December 2026 at 11:17 UTC, on commit 539248d59, about 243 minutes and $7.25 expected, cap $10.50,** after the file had passed its exam ([`RESULTS.md`](../../../exam/fifth/RESULTS.md)). The owner had said yes to it on two conditions (the manager's message of 27 December, 22:47 UTC): that exam, and an independent reader, who has read it now. **His yes to BR6's practice, 14.3 billion rounds, is of 28 December, 02:31 UTC** ("yes", to "Is it OK that the robber in the hole check studies as long as last time, for the playbook's size?"). Planned were about $6.80.
 
@@ -25,9 +30,9 @@
 | BR6's own unit and floor, taken from the file's header | 1/100 big blind, -3.1 million | **1/25, -80 million** |
 | Memory at the most | 117 GB | **185 GB can't be passed** |
 | Machine | c4a-standard-64 | the same |
-| BR6 with its answers | 77 minutes | **about 208** |
+| BR6 with its answers | 77 minutes | **about 223** |
 | Seed | 1,316,724 | the exam's own for its attackers, 1,316,735 |
-| Price | $2.43 of $5.00 | about $6.80 of $10.50 |
+| Price | $2.43 of $5.00 | about $7.25 of $10.50 |
 
 **The file's name, bytes, sha256 and card tables are never typed.** `../prepare.py holes` takes them from the training's own record and stops if that isn't the file on the exam's page.
 
@@ -74,11 +79,14 @@
 
 ## Time and price
 
-**At full size finer cards cost far more than the small tree's 2 to 4%** (the manager, 28 December, 00:12 UTC): the training itself does 123,226 rounds a second and 116,000 after it went on, `five` did 157,291. That is 1.28 to 1.35 times the time a round. `five`'s BR6 trained for 76 minutes, and 1.92 times the numbers make 146.
+**At full size finer cards cost far more than the small tree's 2 to 4%** (the manager, 28 December, 00:12 UTC): the training itself does 123,226 rounds a second and 116,000 after it went on, `five` did 157,291. That is 1.28 to 1.35 times the time a round. **The whole training says more** (28 December, 09:04 UTC): 3,271 million rounds in 8.16 hours are 111,300 a second, so **1.41 times** on average, and 1.46 at its slowest. The program and its page still say 1.3, 228 minutes and $6.80. Expect the row with 1.41. `five`'s BR6 trained for 76 minutes, and 1.92 times the numbers make 146.
+
+**What it really took: 122 minutes of training, 125 with the answers, and 115 GB.** That is 0.83 times `five`'s time a round, not 1.41. One seat alone goes faster a round than all six in one run, because it touches fewer places at a time (my reading, not measured). The shares of the time were 0.69, 1.38, 1.23, 0.98, 0.93 and 0.79 (button first), much nearer to the small tree than to phase 8. **For the next check: about 0.85 times `five`'s time a round, and the small tree's shares.** What follows was the plan.
 
 | Finer cards cost a round | BR6's training | The whole run | Price |
 | --- | --- | --- | --- |
-| **1.3 times (expected)** | 190 minutes | **228 minutes** | **$6.80** |
+| 1.3 times (what `price` says) | 190 minutes | 228 minutes | $6.80 |
+| **1.41 times (expected now)** | 207 | **243** | **$7.25** |
 | 1.5 times | 220 | 256 | $7.64 |
 | 2.0 times | 293 | 329 | $9.82 |
 
@@ -100,10 +108,18 @@
 - **That choice is worth more than the room to the bar.** With the formula's rounds BR6 would win about 2.3 to 3.7 bb/100 more (the independent reader; the lab's curve above gives the 3.7). **So a file just like `five` passes here and would fail there.**
 - **Why the choice stands:** R+ (0.612 rounds for each number) and `five` (0.615) were measured with the same practice as the new file here (0.612). The bar is R+'s figure plus 5, so the bar and the figure belong together. With 2.6 times the practice on one side only, the new file would be held against an R+ whose BR6 had learned less.
 
+## For a file with still finer cards
+
+Written on 28 December 2026 for [`finer_still`](../../../shared_tree/finer_still/README.md), whose lab test doesn't ask about holes. Nothing here changes its rule.
+
+- **Its check for holes would be cheaper than its page says,** by what this one really took (125 minutes for 14.3 billion rounds, 115 GB where 185 was the upper end). `turn15` (24.0 billion rounds): about 4 to 4.5 hours and $9 to $11, not $16 to $19. `all15` (34.6 billion): about 5.5 to 6.5 hours and $13 to $16, not $25 to $32. Both on c4a-highmem-64. That assumes at most 1.2 times the time a round of this run.
+- **But the check is where such a file can fail.** `four-flopturn` won clearly at the tables and stands 0.06 over the bar. Whether finer cards or longer practice brought the 0.69 ± 0.62 over `five` isn't known. A still finer file starts from here and not from `five`'s 0.63 of room.
+- **The lab can't forecast it:** it had said 3.26 less, and here it was 0.69 more. So before a full-size training is bought, the owner should hear that a yes from the lab says nothing about this check.
+
 ## The guards, and what a Spot stop costs
 
 - **Each seat's result goes to the bucket as soon as it is there.** After a stop the next machine keeps those seats and goes on with the one that was under way.
-- **A stop costs that seat and a new start,** 17 to 74 minutes, $0.50 to $2.20 (at 1.5 times up to 82). At 1.3 times the cap leaves 109 minutes for stops: one at the worst moment, and a second only if it comes early in a seat. At 1.5 it leaves 81: one, but not in the small blind's last minutes.
+- **A stop costs that seat and a new start,** 17 to 74 minutes, $0.50 to $2.20 (at 1.5 times up to 82). At 1.3 times the cap leaves 109 minutes for stops, at 1.41 it leaves 94: one at the worst moment, and a second only if it comes early in a seat. At 1.5 it leaves 81: one, but not in the small blind's last minutes.
 - **No seat starts that can't be through under the cap,** reckoned at 1.5 times. Then a shorter one that still fits may play.
 - **If a seat is missing at the end, there is no answer yet:** the page names it and says neither `No hole` nor `A HOLE`. A later run could play only the missing ones. That needs a new run name and a cap of its own, so the owner's word. Its results go into the same folder on the Mac as the first run's, and only all six together give a word.
 - **Each seat is held against its own step:** the file's name, the rounds, the discounts, the seed and the hands. If one differs, the page gives no word at all.
@@ -204,7 +220,7 @@ cd ~/pokerscribe && python3 docs/research/runs/exam/after/prepare.py --job docs/
 cd ~/pokerscribe && python3 docs/research/runs/exam/after/prepare.py --job docs/research/runs/next_tree/long_training/holes files
 ```
 
-**Today's Spot price of c4a-standard-64 in us-central1** goes into `SPOT_PRICE_PER_HOUR` of `~/.config/pokerscribe/cloud-long-tree-holes.env` if it is above 1.714176. **Above $1.90 no launch, ask first:** then a run at the expected speed with one Spot stop doesn't fit under the cap any more.
+**Today's Spot price of c4a-standard-64 in us-central1** goes into `SPOT_PRICE_PER_HOUR` of `~/.config/pokerscribe/cloud-long-tree-holes.env` if it is above 1.714176. **Above $1.79 no launch, ask first** (it said $1.90 before the training's whole speed was known)**:** then a run at the expected speed with one Spot stop doesn't fit under the cap any more.
 
 **4. The checks.** First the comparison with the dry run's commit: only `compared` may show. Then no machine and no disk, `all checks passed`, and `cap $10.50 buys about 5.9 h` with `(c4a-standard-64, SPOT)`.
 

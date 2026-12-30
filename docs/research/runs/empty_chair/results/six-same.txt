@@ -1,0 +1,12 @@
+Six players: the program from before the change (commit 59cdec6f4) and the one after it, on the same cards (1,320,912).
+Compared are the whole lines of `exam play`, without the two clocks (`opened`, `seconds`): sums and sums of squares, every session by itself, moves against the rules.
+
+files: amateur players 1,316,673; file, mended, council; 40 sessions of 300 hands: THE SAME; moves against the rules [0, 0, 0]
+  before [[1052.2251465825825, 142840.13534945063], [1143.8236651011014, 148741.3574644674], [1736.4535974004007, 207445.88187134915]]
+  after  [[1052.2251465825825, 142840.13534945063], [1143.8236651011014, 148741.3574644674], [1736.4535974004007, 207445.88187134915]]
+strong: the file itself in five chairs; mended, council; 10 sessions of 300 hands: THE SAME; moves against the rules [0, 0]
+  before [[-199.04698788788792, 36131.617792651596], [-199.04698788788792, 36131.617792651596]]
+  after  [[-199.04698788788792, 36131.617792651596], [-199.04698788788792, 36131.617792651596]]
+whole: formula players 1,316,672; thinking, best; 2 sessions of 150 hands: THE SAME; moves against the rules [0, 0]
+  before [[281.0015715715715, 99145.88129776511], [284.3575975975976, 88631.93075091667]]
+  after  [[281.0015715715715, 99145.88129776511], [284.3575975975976, 88631.93075091667]]

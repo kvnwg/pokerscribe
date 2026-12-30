@@ -1,0 +1,89 @@
+# A book for two players (from 30 December 2026, $0)
+
+## Like you're five
+
+Our bot learned poker at a table with six chairs. With only two people at the table it is another game: whoever has the button pays the small coin, speaks first at the start and last afterwards. Our bot never
+saw that. Today it just pays whatever the other one asks, with any cards. So we write it a second book, only for two. The book is small, because two people can do far fewer things than six, and so our
+free computer can write a very fat one in one night. Then we let it play against others and against somebody who looks for holes in it.
+
+**Status (30 December 2026, 05:15 UTC): the plan is written, the programs are written, nothing is trained and no counted hand is played.** This machine plays a share of the braver exam first.
+Everything is offline: our own bots against each other.
+
+## 1. Does the trainer know this game?
+
+**By reading, yes; the test runs before the training.** With two seats the engine makes the button the small blind, lets it speak first before the flop and last after it
+(`nlhe/src/state.rs`, `small_blind_seat`; the table tree walks the same states). Until now no test held the table trainer to it. `engine/crates/blueprint/tests/two_players.rs` does it in three ways:
+
+1. **The tree.** Who speaks on every street, what the button may do first, what a fold costs.
+2. **The answer.** Push or fold with 10 blinds has an exact solution, worked out by another program (`app/solver`). The trainer, set as for our big files, must find it. It can't if the blinds, the order or
+   the payments are wrong.
+3. **The play.** The file is read right whichever chair has the button.
+
+**One word means something else at two chairs:** `open_sb` in a menu is chair 1's list. With six players that is the small blind's first raise. With two it is the big blind's raise over a limp.
+
+## 2. The tree
+
+`places.py` counts without the engine. It hits four counts on record exactly (`python3 places.py --check`). 100 blinds, the cards of `five` (200 groups a street, so that the council and the thinking can read the book):
+
+| Menu (`menus.txt`) | Places, million | Memory, GB (12 bytes a place) | Rounds for 148 a thousand places, million |
+| --- | ---: | ---: | ---: |
+| `five`: today's best bot's own menu | 8.2 | 0.1 | 1.2 |
+| `opens`: more before the flop | 24.2 | 0.3 | 3.6 |
+| `rich`: more everywhere | 130.0 | 1.6 | 19.2 |
+| `wide-post`: finer after the flop | 363.2 | 4.4 | 53.8 |
+| **`wide`: finer everywhere** | **735.2** | **8.8** | **108.8** |
+
+With six players `five` has 5,497 million places. With two, the same menu has 670 times fewer. So a free machine can hold a far wider menu.
+
+**Which one, fixed now:** the widest of `wide`, `wide-post` and `rich` that gets at least 148 rounds for every thousand places in 6 hours at the speed measured here (`five` had 148.8), and fits into 13 GB.
+It then trains for 6 hours, not less, even if it reaches 148 earlier.
+
+**And a small book first:** `five`'s own menu, about 25 minutes. It is there early, and it shows whether the wide menu pays.
+
+## 3. The training
+
+`five`'s recipe: every hand at once, 128 hands a deal, old rounds weigh less during the first 31.8% in 40 steps, whole-number regrets. No shared copies, because everything fits. A file is kept at half of the
+rounds. It saves every 20 minutes, goes on after a stop, and pushes a sign of life every 20 minutes (`two.sh train`).
+
+## 4. Is it good? Written before the first counted hand
+
+"Clearly" is 2.5 standard errors, and again on fresh cards where the table says so. Everything at 100 blinds, both chairs on the same cards, without the thinking unless it says so.
+
+| | Against | How much | Good if |
+| --- | --- | --- | --- |
+| a | **B0**, our old rule bot (`--players 2`) | 60,000 deals | the book wins clearly |
+| b | **The old book of Phase 6**, which believes in 200 blinds | 1,000,000 deals, twice | the book wins clearly, both times |
+| c | **The small book** | 4,000,000 deals, twice | the wide book wins clearly both times: the wide menu pays |
+| d | **Itself after half of the practice** | 4,000,000 deals, twice | reported. If the second half still brought 0.5 or more, clearly, more practice is worth a night |
+| e | **The heads-up attacker of November** (`crates/lbr`), pot or all in, and 56 sizes | 100,000 hands, its old cards | it wins less, clearly, than from November's best book at 100 blinds: +111.4 ± 6.8 and +592.9 ± 7.7 (`../phase5_100bb/results.md`) |
+| f | **The attackers of our gates**, `fcpa6` and `wide-t`, at two chairs | 400,000 and 40,000 deals | reported beside the same from the half-trained book: the second half must not make it clearly easier to attack |
+| g | **The book with `D`'s thinking over it**, against the book alone | 20,000 deals or what four hours give | the thinking wins clearly: then it goes over the book. If not, the book plays alone |
+| h | Today's best file as it plays at two chairs (it calls everything), and two simple bots | 400,000 deals each | the book wins clearly. A check that nothing is upside down, not strength |
+
+**The book may stand on the shelf if a, b, e and h are good** and c isn't clearly the other way round (then the small book stands there). d, f and g say what comes next.
+
+**Who tests what.** c and d use our own menus, so they say little about strangers. b has another menu (8 opens, 5 re-raises) and believes in other stacks. a, e and f bet sizes that are not in the book: 56 sizes, a
+fifth of the pot, two pots, the smallest raise. Weak people of the exam's kinds don't sit at two chairs yet. That is a hole in this test and stands here as one.
+
+**What it costs in play, as far as known:**
+
+| Choice | Why | What it may cost |
+| --- | --- | --- |
+| 200 card groups | The council and the thinking read them | Unknown at 100 blinds with two players. In November 50 against 200 groups made no difference that the attacker saw |
+| No size between the menu's | Memory | e and f measure it |
+| One training, one seed | A night | Two of our trainings differed by 0.1 to 0.5 bb/100 with six players |
+| No rake | As all our files | Not measured |
+
+## 5. What is missing
+
+- **The old book of Phase 6 isn't on this machine** and isn't in the private storage. If it doesn't come, a partner of our own takes its place: the same menu as the small book, trained at 200 blinds and then sat
+  down with 100. That answers the same question, what it costs to believe in the wrong stacks, but not "are we better than our old book", and it will be said that way.
+- The book itself never goes into the repository. Its sha256 and size will stand here.
+
+## 6. The programs
+
+`two.sh` has every step: `build` (with the tests), `room` (old files in their small form, to make room on the disk), `try` (the whole way on a tiny scale, practice seeds), `speed`, `train`, `judge`. `match.py` plays
+two named bots heads-up in pieces. `places.py` counts trees. `engine/crates/blueprint/examples/heads_up_lbr.rs` points November's attacker at a table file.
+
+**Seeds** (`../../seeds.json`, `two-players`): 1,321,021 the book, 022 the small book, 023 the partner at 200 blinds. Cards: 1,321,031 and 032 (d), 033 and 034 (b), 035 (a), 037 and 038 (f), 040 (g),
+041 (h), 036 and 042 (c). Practice: 1,321,051 to 060. e plays its old cards again, seed 778.

@@ -1,0 +1,21 @@
+| Table | Hands | `unless=odd` less today's | In plain chips | Flop, turn, river | Decisions a thousand hands that differ |
+| --- | --- | --- | --- | --- | --- |
+| small | 60,000 | **-0.17 ± 0.07** | -7.53 ± 8.15 | -0.01, -0.02, -0.15 | 4.0 |
+| second | 60,000 | **-0.30 ± 0.09** | -10.10 ± 7.67 | -0.08, -0.11, -0.11 | 5.1 |
+| bot | 345,000 | **-0.50 ± 0.15** | -0.17 ± 3.57 | -0.04, +0.02, -0.48 | 75.9 |
+| formula | 303,000 | **+1.06 ± 0.22** | +0.23 ± 3.17 | +1.42, +0.30, -0.66 | 73.2 |
+| amateur | 510,000 | **-3.28 ± 0.22** | -2.59 ± 3.26 | -0.18, -1.17, -1.93 | 60.7 |
+| learned | 551,700 | **-0.24 ± 0.15** | -2.02 ± 2.98 | +0.48, +0.25, -0.97 | 90.6 |
+| still | 120,000 | **-0.95 ± 0.38** | -1.90 ± 7.45 | +0.16, -0.15, -0.96 | 64.9 |
+| tiny | 36,000 | **-5.35 ± 1.72** | -19.59 ± 13.83 | +0.10, -0.16, -5.28 | 105.1 |
+
+- the strangers together: -0.32 ± 0.06, at worst -0.48 (allowed -0.30): DOES NOT HOLD
+- the weak kinds together: -0.82 ± 0.12, at worst -1.11 (allowed -0.30): DOES NOT HOLD
+- small alone: -0.17 ± 0.07, at worst -0.34 (allowed -1.00): holds
+- second alone: -0.30 ± 0.09, at worst -0.52 (allowed -1.00): holds
+- bot alone: -0.50 ± 0.15, at worst -0.88 (allowed -1.00): holds
+- formula alone: +1.06 ± 0.22, at worst +0.50 (allowed -1.00): holds
+- amateur alone: -3.28 ± 0.22, at worst -3.83 (allowed -1.00): DOES NOT HOLD
+- learned alone: -0.24 ± 0.15, at worst -0.60 (allowed -1.00): holds
+
+**Step X says NO.** A yes counts only if step W said that resting mends something.

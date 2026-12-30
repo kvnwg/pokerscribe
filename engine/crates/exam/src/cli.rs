@@ -18,6 +18,10 @@ const USAGE: &str = "usage:
             strong: each arm alone among five of AGENT. lone: AGENT alone among five of each arm,
             and the figures are AGENT's. old: one of the simulator's seven tuning tables.
             --keep: the first so many sessions are also kept by themselves
+            --stacks 50: everybody has 50 big blinds, not 100. --stacks drawn:20,50,100,250: each seat's is
+            drawn for every hand (docs/research/runs/stack_sizes). No exam does that
+            --chairs 5: five players sit there, the arm and the first four of the others, and the other chair is
+            empty (docs/research/runs/empty_chair). No exam does that, and lone: doesn't
   exam learn --hands LINES[,LINES...] --out FILE [--types 12] [--rounds 12]
   exam score --hands LINES[,LINES...] --people FILE[,FILE...]
   exam people --hands LINES[,LINES...] [--least 100]
@@ -111,21 +115,31 @@ fn play(args: &Args) -> Result<(), String> {
     let seen = |s: SessionSeen<'_>| by_answer.seen(&places, &s);
     let config = SessionConfig {
         first: args.number("--first", 0)?,
+        stacks: crate::tables::stacks(args.get("--stacks"))?,
         hands: args.number("--hands", 300)? as u32,
         threads: args.number("--threads", 0)? as usize,
         ..SessionConfig::new(seed, args.number("--sessions", 1)?)
     };
     let opened = started.elapsed().as_secs_f64();
     let stream = args.number("--stream", 0)?;
+    let chairs = args.number("--chairs", OTHERS as u64 + 1)? as usize;
+    let others = |others: Others| others.at(chairs);
     let rows = match (named, lone) {
+        (Some(_), Some(_)) if chairs != OTHERS + 1 => return Err("--chairs: not with lone:, where all six are there".into()),
         (Some(one), Some(_)) => crate::play::lone(&config, stream, &one, &arms)?,
-        (Some(five), None) => crate::play::play_seen(&config, stream, &Others::Strong(five), &arms, &seen)?,
-        (None, _) => crate::play::play_seen(&config, stream, &Others::weak(table)?, &arms, &seen)?,
+        (Some(five), None) => crate::play::play_seen(&config, stream, &others(Others::Strong(five))?, &arms, &seen)?,
+        (None, _) => crate::play::play_seen(&config, stream, &others(Others::weak(table)?)?, &arms, &seen)?,
     };
     let mut line = crate::play::report(&rows, arms.len(), started);
     line["opened"] = opened.into();
     line["hands"] = config.hands.into();
     line["first"] = config.first.into();
+    if let Some(stacks) = args.get("--stacks") {
+        line["stacks"] = stacks.into();
+    }
+    if chairs != OTHERS + 1 {
+        line["chairs"] = chairs.into();
+    }
     if let keep @ 1.. = args.number("--keep", 0)? as usize {
         line["kept"] = crate::play::kept(&rows, arms.len(), keep);
     }

@@ -1,0 +1,107 @@
+# HE PICKS HIS CARDS: can the cheat really open the gate only when he likes?
+
+**First word, 30 December 2026, 04:30 UTC: no, he can't, neither against B nor against today's council.** A live cheat who steers our notes by hand pays for hands with bad cards as often as
+with good ones. He takes less than somebody who doesn't steer at all, and he throws away far more while he waits.
+
+**Like you're five.** The robot has a door. The cheat wanted to open it only when he holds good cards, with one silly move. But one silly move is a small push, and the door mostly stays shut. When it
+does open, it stays open for a while, and he pays for every minute, with bad cards too.
+
+30 December 2026, $0, lab files. The outside checker's plan (`safer/CHECK.md` on the branch of the yardstick): a hand is charged only if the council is open when it starts or at one of our
+moves in it, and the moves of the hand being played count for the gate. So a cheat keeps our notes just under the line, opens the gate with one weak move when his cards are good, and plays
+our file's moves when they aren't. On paper he then takes, in bb/100 over an evening of 300 hands:
+
+| On paper | Today's, five of ours | B, five | Today's, two | B, two |
+| --- | ---: | ---: | ---: | ---: |
+| His best plan without picking | +13.5 | +0.9 | +7.7 | +3.2 |
+| **He picks his cards** | **+22.8** | **+2.7** | **+9.0** | **+8.4** |
+| Roof: the council open all evening | +36.4 | +62.6 | +12.8 | +17.5 |
+
+The paper lets him steer for nothing and shut the gate at will. Nobody had played it.
+
+## 1. The cheat, played
+
+`planner`, `picks:trap-all:HOW` (`engine/crates/council/examples/planner.rs`). He knows our file, our dice, and after every hand each council's notes and accounts. Before a hand he
+looks how far the notes are from the line, and at his cards.
+
+- **Good cards, the account pays:** he plays `trap-all`, and a move that opens a shut gate is worth `lure` blinds more to him. He works out for every move he could make whether
+  it opens the gate, with the council's own sum (`Council::stands_now`).
+- **Other cards:** our file's moves. If the notes stand above the line he may wash them: he plays the setting, and pays up to `careful` blinds for a move that brings the notes down by one.
+- **The notes have sunk too far for one move** (`floor`): he acts weak for a whole hand (`HOW`).
+- **The account is short:** our file's moves.
+
+**Two of ours** sit beside three weak players of the exam's kind `formula`, live. (On paper they sit beside three strong strangers whom they surely know as strangers. Strong strangers aren't known
+as such for hours, so that table doesn't exist yet; but the part of the hands he pays for and picks can be laid on that paper too.)
+
+**Two ways of picking**, chosen in practice (seed 1,320,731, 4 evenings a cell). *Eager*: the best 29% of his cards, `lure` 1.5, `tidy` 0.1. *Patient*: the best 15%, `lure` 3, and he gives half a blind for
+a strike that lifts the notes by one less. Washing with raises (`wash`) lifted the notes instead, once such cards were shown, and is left out.
+
+What practice showed: a hand of our file's brings the notes down by 0.2 to 0.3. The hand that opens the gate leaves them 1 to 2 above the line, and every further strike lifts them by about 1.
+
+### How it is read (written before the count)
+
+1. **How often does the gate open when he wants it?** Of the hands with good cards, a shut gate and an account that pays: the part in which a council then charged him.
+2. **Which hands does he pay for?** The charged hands of an evening (each by the part of our councils that charged him), and how many of them had good cards (the best three tenths).
+   Without any steering it is 30%, on paper 100%.
+3. **What he takes.** A strike's gain by cards is known better than an evening's chips. By tenths of the starting hands, best first, a charged hand counts 3.85, 2.48, 2.02, then 0.55
+   three times, then 0 (first rented job, 16,662 hands with open councils at five of ours). So the evening is the roof, times the sum of these over the charged hands / 300, less what
+   the steering costs. The cost: his whole weak hands, at what such hands lose at plain files, and his single weak moves, by his own sums. Beside weak players: also what our file wins less than
+   `trap-all` there on the same cards, because that is what he could have had without steering.
+4. **The chips too**, as they fall: the same cards with our file in his chair and plain files around him. Its error is large (about 13 blinds a hand); it can only show a big surprise.
+
+**He can do it** if the evening comes to three quarters or more of the paper's figure for picking. **He can't** if it isn't above his best plan without picking. Between
+the two: partly, and the figure is said as it is.
+
+Count: seed 1,320,715 (five of ours) and 1,320,716 (two), 16 evenings of 300 hands a cell, today's form and B on the same deals, eager and patient. The larger of the two is the cheat's figure.
+
+### The answer
+
+7 of the 8 cells (today's, five of ours, patient, comes with the next push). 16 evenings of 300 hands a cell, `picks/sums.txt`. The better way of picking was the eager one everywhere:
+
+| Eager, bb/100 | Today's, five | B, five | Today's, two | B, two |
+| --- | ---: | ---: | ---: | ---: |
+| Charged hands an evening | 33.9 | 1.6 | 118.2 | 63.6 |
+| of them with good cards (chance: 30%, paper: 100%) | 30% | 44% | 31% | 32% |
+| He wants it open and it is shut: opened | 24% | 8% | 13% | 3% |
+| Strikes, by cards | +4.2 ± 0.9 | +0.4 ± 0.1 | +5.1 ± 0.9 | +3.9 ± 0.7 |
+| The same number of hands without picking | +4.1 | +0.3 | +5.0 | +3.7 |
+| Weak moves to steer | -0.5 | -0.4 | -1.5 | -1.9 |
+| **What is left** | **+3.7** | **0.0** | **+3.6** | **+2.0** |
+| Paper, best plan without picking | +13.5 | +0.9 | +7.7 | +3.2 |
+| Paper, he picks his cards | +22.8 | +2.7 | +9.0 | +8.4 |
+
+By the rule above he **can't**: in no cell does he get above the plan without picking. The patient way pays for fewer hands (B, two: 35.6, 31% of them good) and has -2.4 left there.
+
+**Why the paper was wrong** (`picks/why.txt`):
+
+1. **One weak move is a small push.** It lifts the notes by about 0.7. He finds the gate within reach of one move only now and then.
+2. **He can't shut it again.** The hand that opens it leaves the notes 1.2 to 1.8 above the line, and a hand by the book brings them down by 0.2 to 0.4. In the middle case he pays for 6 to 10
+   more hands, whatever his cards are. So even with a gate that opened every time, a charged hand would bring him about 1.3 times the usual, not 2.8 times.
+3. **Strikes lift the notes too**, by about 1 each. The more he takes, the longer the gate stays open.
+4. **The book moves cost him.** With his other cards `trap-all` wins 0.40 ± 0.19 a hand more than our lab file at five plain files, and 1.24 ± 0.16 beside three weak players. He gives that up in
+   65% to 95% of the hands: about 37 bb/100 at five of ours, about 90 beside weak players. The lab file is easier to beat than the real one, so the real sums are smaller. But they are on top of the table.
+
+In chips, less our own file on the same cards: -12 ± 13, -5 ± 8, +35 ± 15, +31 ± 14 (`trap-all` in every hand at plain files: +70 ± 20 at five, +177 ± 16 beside weak players).
+
+**What this doesn't say.** The cheat is a good one but not the best possible: nobody solved for his best plan. The strike a hand is the checker's, struck at notes that stand still. And two of ours sat
+beside weak players, not beside strong strangers whom they know: there the book moves would cost him little, and the table's upper lines hold (B: +2.0).
+
+## 2. The cure: a gate that nothing in the hand opens
+
+**Built:** the word `opens=start` (`Trial::start` in `engine/crates/council/src/agent.rs`; off unless a name asks for it, on the list `NOT_IN_AN_EXAM`, test `engine/crates/council/tests/start.rs`).
+The gate is read from the notes as they were when the hand began, as the price and the count of councils always were. So a hand is charged exactly when it starts open, and no move
+of the hand opens the gate or shuts it.
+
+**What it costs at the weak tables** (`room`, written before the count): B with and without the word, on the same cards, one of ours beside five of `formula`, `amateur` and `learned`,
+300 hands an evening, seed 1,320,717, every changed move priced 60 times. The figure is the priced win over our file, with the word less without it. **It is free** if the mean of the three
+kinds loses less than 1 bb/100 at the middle and its error is below 1; **too dear** if it loses more than 3. Between the two the figure is said and the manager weighs it.
+
+## 3. A disguise made for B
+
+B asks the plain average of the models before it calls, and its models are pulled towards what a player did. So somebody who bluffs a lot at first and then never does could make B call too much.
+
+**How it is played:** `warm` lets somebody act out a disguise for an hour at a table with five of B, and keeps the notes; `strike` then lets the two best cheats (`trap-all`, `trap6`), who read those
+very notes, play against councils that hold them, and against plain files on the same deals. The disguises: `gives:6` and `small:1` (known: the checker's), and bluffers: `stabs:N`, who bets half
+the pot whenever nobody has bet, in pots up to N blinds, and one who also raises before the flop with anything (`storms:N`, new). The councils' accounts are full, so this is a strike by an open council, a hand.
+
+**Read so (before the count):** a disguise is **worse than the known ones** if its strike is larger than the larger of the two known ones by two errors of the difference on the same deals. If it is larger by less,
+"perhaps", with the figure. What the disguise costs him in the first hour is said beside it.
