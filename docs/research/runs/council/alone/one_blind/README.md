@@ -99,6 +99,14 @@ ask:on:both:council:FIVE?tables=CARDS&read=never-all-in+near-all-in+tiny-first&m
 - for the bot: `engine/crates/search/src/ask.rs`, `over.rs`, `agents.rs`, `lib.rs` (all in `search/src`), `engine/crates/search/tests/ask.rs`, `engine/crates/arena/agents.json`, `app/tests/test_agents_list.py`;
 - for the calm program: `engine/crates/exam/src/minds.rs`, `bait.rs`, `forks.rs`, `lib.rs`, `engine/crates/exam/examples/forks.rs`, `asks.rs`, `engine/crates/exam/tests/bait.rs`.
 
+**In the told form** (`ask:on:both:hands=posterior@river:council:...&rise=0.04&door=0.02&shared=off|over:tiny=check&{SEARCH}&unless=lost@...`; checked in the lab at 15:49 UTC on main as of #470 with these files on top, lab files, seed 1,321,295):
+
+- The word finds its place: the whole name opens and plays, with and without the head.
+- With an empty purse (`ask:purse=0:`) the bot below plays move for move as alone: 1,928 decisions of the told council in four evenings with two weak players and three strangers, 247 of the told whole bot with its head, not one different.
+- `ask.rs` looks at nothing in the council that the told form changes. It asks the bot below for its move, or its chances, and sees what the whole table sees. Its notes are its own: `shared=off` says that none of the others is our bot, and the word never thought so; what it holds likely is that those at one table are the same program, whoever's it is.
+- What it wins there is what it wins in today's form: among five of the lab's file with the hole, 10.8 ± 2.1 bb/100 (12 evenings of the told council; the plain file beside it 10.3 ± 1.6).
+- Not checked: `upper=...`, which isn't on main yet.
+
 **What has to stand apart.** The strong tables with and without the word is right, and nothing speaks against it. The same is true at the weak tables: 2 to 9 bb/100 of our gain there would be the word's (the table above). So the bot without the word should answer the exam's questions, and the word gets its own line at both kinds of table. The attackers are the exception: whoever sits there has to meet the bot **with** the word, for it is a new thing to attack.
 
 ## What is built
