@@ -246,6 +246,24 @@ def test_a_word_comes_off_the_list_by_its_name_and_for_this_exam_alone(raw):
             B.closed({**out, **hand})
 
 
+SAFER = "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03"
+
+
+@pytest.mark.parametrize("words", [SAFER, SAFER.replace("calls=off&bluffs=off", "bluffs=agree"), SAFER.replace("&lent=1", ""), SAFER.replace("&lent=1", "").replace("calls=off&bluffs=off", "bluffs=agree"),
+                                   SAFER.replace("pays=0.19&credit=60", "pays=0.12&credit=30") + "&sure=0.99", SAFER.replace("&pull=1:1:0.03", "")])
+def test_every_choice_that_is_likely_can_be_made(raw, words):
+    """Each word that stands on the list by its name, the others without: `calls`, `bluffs` and `agree` stand on none. The engine that this checkout holds knows every one of them."""
+    need = B.off_the_list(words)
+    assert need == {x.split("=")[0] for x in words.split("&")} & B.kept_out() and {"copies", "counts"} <= need and not need & {"calls", "bluffs", "agree", "pays", "credit"}
+    out = B.choose(raw, words, sorted(need))
+    assert B.closed(out).startswith("closed") and words in B.bots(out)["both"] and words not in B.bots(out)["rival"]
+    for one in need:
+        with pytest.raises(SystemExit, match=f"^{one}: these words"):
+            B.choose(raw, words, sorted(need - {one}))
+    from tools.exam import make_config
+    assert {x.split("=")[0] for x in words.split("&")} - {"pays", "credit"} <= set(make_config.engine_words())
+
+
 def test_the_launch_asks_for_the_engine_that_was_tried(cfg, monkeypatch):
     monkeypatch.setenv("ENGINE", K.git("rev-parse", "HEAD:engine"))
     assert B.closed(cfg) == f"closed: `{V2}`, judging seeds from 1320481"
@@ -287,6 +305,22 @@ def test_the_parts_and_what_the_engine_gets(cfg, raw):
     assert "1320481" in json.dumps(seeds) and not set(range(1317861, 1317881)) & {cfg["judging"]["people"], cfg["practice"]["people"], *cfg["judging"]["players"], *cfg["practice"]["players"]}
     assert set(cfg["judging"]["players"]).isdisjoint(cfg["practice"]["players"]) and not any(str(x) in open(f, encoding="utf-8").read() for x in cfg["judging"]["players"] for f in
                                                                                          [os.path.join(AT, "../thinker/kit", s) for s in os.listdir(os.path.join(AT, "../thinker/kit")) if s.startswith("settings")])
+
+
+@pytest.mark.parametrize("n", [1, 7, 16, 20, 33])
+def test_free_machines_play_every_session_once(raw, n):
+    """Dealt out so that all end together. A row that no machine plays would leave the page silent for ever, so none may be missing."""
+    dealt, all_ = B.machines(raw, n), B.parts(raw)
+    seen = {name: [] for name in all_}
+    for _, work in dealt:
+        for name, share in work:
+            a, b = (0, all_[name]["sessions"] - 1) if share == "1/1" else map(int, share.split("-"))
+            seen[name] += range(a, b + 1)
+    assert {name: sorted(x) for name, x in seen.items()} == {name: list(range(p["sessions"])) for name, p in all_.items()}
+    hours = [h for h, _ in dealt]
+    assert max(hours) - min(hours) < 0.4 and (n != 20 or max(hours) < 4)
+    # The dealing alone reckons with slower cores. The settings that the rows are stamped with stay the same.
+    assert K.made_by(raw) == K.made_by(B.K.settings())
 
 
 def test_the_made_up_figures_of_the_plan_go_through_the_same_rule(raw):

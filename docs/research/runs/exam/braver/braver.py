@@ -7,6 +7,7 @@
     braver.py errors                    # of a practice alone (PRACTICE=1): how far one hand is off at each table, and the seconds a hand. Never a figure
     braver.py lab FOLDER                # settings.json for the job in miniature, with the lab files in FOLDER (lab.sh)
     braver.py free PART ..              # on a free machine (braver.sh builds the engine first): plays them and packs the rows unread into rows/
+    braver.py machines 20               # what each of 20 free machines with 4 cores would play, and its hours; braver.py machine 3/20 plays the third one's
     braver.py build | play PART[:MINUTES] .. | closed | times | look | missing FROM | gather FROM TO      # as ../thinker/rented/play.py says, on a rented machine and on a free one
 
 It is the kit of ../thinker/kit with four answers of its own: which bots sit in a part, which parts there are, what the engine is told, and how the rows are read. Two councils with other
@@ -192,7 +193,12 @@ def commit():
     return now
 
 
-_lay_out, _missing, _begin = P.lay_out, P.missing, K.begin
+_lay_out, _missing, _begin, _machines = P.lay_out, P.missing, K.begin, K.machines
+
+
+def machines(cfg, n, left_out=()):
+    """What each of n free machines plays, so that all end together. The seconds in the settings are a rented core's, and a free one is slower. The rows say nothing of it."""
+    return _machines({**cfg, "seconds": {k: v if k == "about" else v * cfg["free machine"]["slower"] for k, v in cfg["seconds"].items()}}, n, left_out)
 
 
 def missing(kit, cfg, from_):
@@ -215,7 +221,7 @@ def lay_out(kit, cfg):
         P.link(os.environ["BOT"], K.place_of(cfg, "bot")[0])
 
 
-K.small_forms, K.chosen, K.parts, K.names_of, K.command, K.commit, K.begin, P.lay_out, P.missing = small_forms, chosen, parts, names_of, command, commit, begin, lay_out, missing
+K.small_forms, K.chosen, K.parts, K.names_of, K.command, K.commit, K.begin, K.machines, P.lay_out, P.missing = small_forms, chosen, parts, names_of, command, commit, begin, machines, lay_out, missing
 
 
 # --- reading ---------------------------------------------------------------------------------------
@@ -401,6 +407,12 @@ if __name__ == "__main__":
         P.play(K, K.settings(), rest)
     elif what == "free" and rest:
         K.play(K.settings(), rest)
+    elif what == "machine" and rest:
+        words_of(K.settings())
+        K.machine(K.settings(), *map(int, rest[0].split("/")))
+    elif what == "machines" and len(rest) == 1:
+        for i, (h, work) in enumerate(machines(K.settings(), int(rest[0])), 1):
+            print(f"{i}/{rest[0]}: {h:.1f} hours: " + ", ".join(name + ("" if share == "1/1" else f" {share}") for name, share in work))
     elif what == "closed":
         print(closed(K.settings()))
     elif what in ("times", "look"):

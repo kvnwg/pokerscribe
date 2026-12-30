@@ -3,7 +3,7 @@
  "open": ["words"],
  "words": null,
  "off the list": [],
- "practice words": "pays=0.19&credit=60&copies=2&counts=now&agree=off&bluffs=agree&pull=1:1:0.03",
+ "practice words": "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&calls=off&bluffs=off&pull=1:1:0.03",
  "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat",
  "candidate": "D",
  "searchers": {"about": "The thinking of today's best, in both bots", "D": {"search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01"}},
@@ -40,5 +40,6 @@
  "holes": "The two exploiters that learn (BR6, and the one in the bot's own tree) can't sit against a bot with a memory; the file under both bots passed them.",
  "somebody who fakes weakness": null,
  "practice": {"about": "1,320,521 to 1,320,524, never counted, with the tuning range's weak players and practice people", "deals": 1320521, "players": [1316601, 1316602], "people": 1317858},
- "judging": {"deals": 1320481, "players": [1316738, 1316739], "people": 1317857}
+ "judging": {"deals": 1320481, "players": [1316738, 1316739], "people": 1317857},
+ "free machine": {"about": "How much slower a core of a free machine is than a rented one: five of big-tree took 0.53 seconds a hand on a busy free machine and 0.35 on the rented one", "slower": 1.5}
 }
