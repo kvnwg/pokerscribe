@@ -1,6 +1,6 @@
 # How much can a realistic cheat take? ($0)
 
-**Status, 30 December 2026, 01:30 UTC: the first ratio is read, after 8 of 16 sessions, and it isn't what we expected.** The rest plays on. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
+**Status, 30 December 2026, 01:22 UTC: the first ratio is read, after 8 of 16 sessions, and it isn't what we expected.** The rest plays on. Nothing here adopts anything or changes a gate. How safe is safe enough is for the owner to say.
 
 **Like you're five.** All our figures so far are for a cheat who has stolen our robot's whole brain. Nobody has: it is locked away. So we now build a second cheat. He is just as clever and knows how our tricks work, but he has to guess our brain from his own robot, which he trained himself. We let both cheats play the same cards and see how much less the second one takes.
 
@@ -90,6 +90,10 @@ As in `../safety/README.md`, step 1b, and **on the same cards**: deals 1,320,363
 - **The main figure** is `trap-all` at `agreed` with five. The rest stands beside it. **If the perfect cheat's own worth isn't two errors above 0, no ratio is given,** only the two figures.
 
 **Stops:** a first ratio is told after 8 sessions, and the last one after 16, whatever it says. A stop because of the clock is written down as one. Nothing is decided by either.
+
+**A second file of his, farther away** (planned at 01:25 UTC, after the first ratio and before any of its hands): 10 card groups a street in place of 60, their own seed, trained as long on other cards (seed 1,320,372). First its `nearness` to ours, then `trap-all` and `trap6` at `agreed` and at plain files, 8 sessions, the same cards and the same hands of acting weak. The question: does he still take more *because of the council* than the perfect cheat does? Told with its error, whatever it says.
+
+**The order was changed at 01:25 UTC:** at today's council 8 sessions first, then the payers and the paper, then the farther file, then the other 8 sessions and the rest. No size was changed.
 
 ## 2. What acting weak costs him, and what is booked for it
 

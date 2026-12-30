@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The realistic cheat beside the perfect one (README.md).
 
-    python read.py ratio OUT [SESSIONS]      five of ours: what each wins from plain files and from open councils, what a strike is worth to each, and the ratio
+    python read.py ratio OUT [SESSIONS [far]]     five of ours: what each wins from plain files and from open councils, what a strike is worth to each, and the ratio
     python read.py lone OUT                  the same with one of ours among weak players
 
 Big blinds a hand, ± one standard error (by session or by deal, the larger one; the ratio's by leaving one session out).
@@ -26,8 +26,8 @@ def jackknife(f, slots):
     return f(slots), (sum((v - mean(x)) ** 2 for v in x) * (n - 1) / n) ** 0.5
 
 
-def ratio(out, most=99):
-    ours, his = (R.Strikes(Path(out) / "strikes" / f"1320363-300{h}") for h in ("", "-his"))
+def ratio(out, most=99, tag="his"):
+    ours, his = (R.Strikes(Path(out) / "strikes" / f"1320363-300{h}") for h in ("", f"-{tag}"))
     flat = lambda s, who, slots: [v for k in slots for v in s.plain[who][k].values()]
     for name, s in (("the perfect cheat", ours), ("the realistic cheat", his)):
         print(f"{name}, from five plain files: " + ", ".join(f"{w} {show(mean(x), P.error(x))}" for w in s.plain for x in [flat(s, w, s.plain[w])]))
