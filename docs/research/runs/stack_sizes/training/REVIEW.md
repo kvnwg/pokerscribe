@@ -92,7 +92,15 @@ I read the plan at d0411a1c0 and had no hand in it. One line of `stack-50.json` 
 
 ## 3. The path to a launch
 
-@PATH@
+| | |
+| --- | --- |
+| **The programs** | `tools/full_size/stack_tree.py`, `stack_job.py`, their tests in `tools/full_size/tests/`, the dry run in `dry_run/`. The seeds stood in `docs/research/seeds.json` already |
+| **Missing in the draft, now here** | `prepare.py` (`settings`, `sources`, `bucket`, `result`) and `LAUNCH.md`. `one_tree`'s steps don't fit: their settings hang on a form this run doesn't have, and their `result` reads matches this run doesn't play |
+| **Tests** | @TESTS@ |
+| **`launch --dry-run`** | Goes through on this machine with made-up names and empty card files: `cap $4.00 buys about 2.6 h`, `(dry run) would have created` ... `(c4a-highcpu-64, SPOT)`. **Not tried:** the owner's Mac, the real bucket, today's price |
+| **The dry run** | @DRYROW@ |
+
+**Still open before a launch:** this branch on main with green checks, finding 1's answer, the free check's GO, the owner's yes. From the yes to `created` it is then `LAUNCH.md`, A1 to B: about 20 minutes, half of it the upload.
 
 ## 4. What the owner has to hear before the yes
 

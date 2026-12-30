@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.abspath(os.path.join(HERE, *[".."] * 6)))
@@ -19,7 +20,8 @@ STACK, GROUPS = int(rehearsal.option("--stack", "50")), int(rehearsal.option("--
 
 
 class Rehearsal(rehearsal.Rehearsal):
-    KIT, JOB, SEED, OTHERS = stack_tree, stack_job, 1320789, 1320790
+    KIT, JOB = SimpleNamespace(plan=stack_tree.plan, KIND=stack_tree.kind(STACK)), stack_job
+    SEED, OTHERS = 1320789, 1320790
     FORM, PLACES = STACK, stack_tree.places(STACK, GROUPS)      # so the engine's first line checks the count behind the real number too
 
     def plain(self, spec: dict) -> None:
