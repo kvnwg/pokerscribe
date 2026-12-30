@@ -1,6 +1,6 @@
 # The upper line: a told council that shuts to whoever is too unlike us
 
-**Status, 30 December 2026, 14:58 UTC: the word is built and tested, no hand of this page has been counted.** $0. Nothing is adopted here; the owner decides.
+**Status, 30 December 2026, 15:03 UTC: the word is built (commit fe4ecbf3b) and tested; our side is being played since 14:58, 0 of 20 tables read.** $0. Nothing is adopted here; the owner decides.
 
 The told form of our council plays harder at mixed tables, because it is told that no other of ours sits there. A cheat who knows it takes too much from it ([`../README.md`](../README.md)), and no purse stops him ([`../clean/`](../clean/README.md)): a purse can't tell him from a weak player.
 **The notes can.** Real weak players play a little unlike our file; somebody who strikes plays wildly unlike it. After 100 hands the notes grow surer of `trap-all` by 0.8 to 1.1 a hand, and of real weak players by 0.1 to 0.5 (the middle half; the wildest twentieth up to 0.9). That was found on 84 of the 240 mixed sessions, after the fact.
