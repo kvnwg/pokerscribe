@@ -1,9 +1,9 @@
-"""tighter.py costume OLD OUT | pick OLD PRACTICE PLANS | sum SETTLE | live SETTLE LIVE [LINE,...] | ours WEAK [errors] | braver WEAK DARING: README.md, "A tighter line for the told door". bb/100; one standard error by drawing the evenings again.
+"""tighter.py costume OLD OUT | pick OLD PRACTICE PLANS | sum SETTLE | live SETTLE LIVE [LINE,...] | ours WEAK [errors] | braver WEAK DARING [errors]: README.md, "A tighter line for the told door". bb/100; one standard error by drawing the evenings again.
 
 costume: which costume he wears under each line, by the backwards sum of flat.py on OLD, the rows of the 13 costumes (rows.tar.xz). OUT: his plans, for fill.rs.
 sum: the evenings of settle.sh read off at each line, hand by hand. live: the same with the evenings that were really played at it, LIVE/COSTUME/LINE/second/PASS/told, COSTUME plain or saver.
 ours: what a line costs us at the weak tables, the rows of tighter.rs, WEAK/KIND-EVENING.csv and -starts.csv.
-braver: the same for the exam's new form (deals=2, margin=0.7), beside `next` on the same evenings; no figure before all 64 are there.
+braver: the same for the exam's new form (deals=2, margin=0.7), beside `next` on the same evenings; no figure before 192 evenings are there.
 """
 
 import csv
@@ -171,11 +171,11 @@ def ours(weak, only=None):
             print(f"10 + {rate:g}: the three kinds {mean:+.2f} ± {se:.2f}, the folk {say(folk)}: {'at most 1, worth it' if worse <= 1 else 'between 1 and 2, for the owner' if worse <= 2 else 'over 2, NO'}")
 
 
-def braver(weak, daring):
+def braver(weak, daring, only=None):
     """What a line costs the braver form, and the same evenings of `next` beside it. Nothing before all 64 are there."""
     names = sorted(x.name[:-11] for x in Path(daring).glob("*-starts.csv"))
-    if len(names) < 64:
-        sys.exit(f"{len(names)} of 64 evenings")
+    if len(names) < 192 or len(names) % 64:
+        sys.exit(f"{len(names)} evenings: whole at 192, then every 64")
 
     def cost(folder, name):
         rows = [x.split(",") for x in (Path(folder) / f"{name}.csv").read_text().split()]
@@ -184,6 +184,11 @@ def braver(weak, daring):
 
     all_ = {k: np.array([cost(weak, x.name[:-11]) for x in sorted(Path(weak).glob(f"{k}-*-starts.csv"))]) for k in KINDS}
     pair = {k: np.array([[cost(daring, n), cost(weak, n)] for n in names if n.startswith(k + "-")]) for k in KINDS}
+    if only == "errors":
+        own = {k: pair[k][:, 0].std(axis=0, ddof=1) / len(pair[k]) ** 0.5 for k in KINDS}
+        for i, rate in enumerate(LINES):
+            print(f"10 + {rate:g}, errors only: the three kinds ± {sum(own[k][i] ** 2 for k in KINDS[:3]) ** 0.5 / 3:.2f}, the folk ± {own['folk'][i]:.2f}; {len(names)} evenings")
+        return
     groups = [(k, [k]) for k in KINDS[:3]] + [("the three kinds", KINDS[:3]), ("the folk", ["folk"])]
     for i, rate in enumerate(LINES):
         for name, kinds in groups:
