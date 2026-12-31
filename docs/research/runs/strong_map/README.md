@@ -336,6 +336,17 @@ The manager wants the engine's word built while `two-b2` plays; the verdict stil
 
 They aren't behind at all, so by the rule the word takes 1,000.
 
+**3. On the river the agreement stays, also over the better river form (READ, 09:24 UTC).** 120,000 hands at each table, `near` and ours, no brake, the river alone, bb/100 over today's moves:
+
+| | All three | The outside bot's | A's | B's |
+| --- | ---: | ---: | ---: | ---: |
+| `blind=0.05&step=4` alone | +2.04 ± 0.31 | +1.92 ± 0.51 | +3.43 ± 0.53 | +0.76 ± 0.58 |
+| agreed moves over today's river | +2.84 ± 0.25 | +2.36 ± 0.43 | +4.09 ± 0.43 | +2.06 ± 0.45 |
+| **agreed moves over that form** | **+3.34 ± 0.34** | +3.04 ± 0.57 | +5.28 ± 0.58 | +1.68 ± 0.62 |
+| **the last less the first** | **+1.30 ± 0.13** | +1.12 ± 0.24 | +1.86 ± 0.21 | +0.92 ± 0.23 |
+
+10 errors where 2.5 were asked, and at every table. They catch partly the same mistakes (2.04 and 2.84 would add up to 4.9; together it is 3.3), so a gear with both gets about 0.5 more on the river than the agreement alone. At 120,000 hands this is also the sharpest figure there is for the agreement itself: on the river alone it is ahead at each of the three tables by 4.6 errors or more, B's too.
+
 ### The word in the engine (built 03:45 to 04:12 UTC, off unless it is named; the verdict on it still waits)
 
 `over:adviser=FILE?tables=CARDS&...` (behind `both:COUNCIL|` as well). `agree=`, which the manager proposed, is already a word of the council's. The code: `engine/crates/search/src/adviser.rs`, and a few lines of `over.rs`.
