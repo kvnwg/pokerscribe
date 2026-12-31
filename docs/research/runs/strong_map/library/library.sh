@@ -33,9 +33,9 @@ print(json.dumps(spec))" "$GOAL" > "$D/spec.json"
 for name in ${@:-pot drip hammer quick careful caller}; do
   case $name in
     pot) one pot pot - 1322731 90000000 3600 --buckets 100 --seed 1322721 ;;
-    drip) one drip drip - 1322732 30000000 3600 --buckets 40 --seed 1322722 --river-feature equity --turn-histogram equity ;;
+    drip) one drip drip - 1322732 35000000 3600 --buckets 40 --seed 1322722 --river-feature equity --turn-histogram equity ;;
     hammer) one hammer hammer - 1322733 50000000 2700 --flop 120 --turn 60 --river 20 --seed 1322723 ;;
-    quick) one quick quick - 1322734 5000000 480 --buckets 30 --opponent-clusters 3 --seed 1322724 ;;
+    quick) one quick quick - 1322734 6000000 480 --buckets 30 --opponent-clusters 3 --seed 1322724 ;;
     careful) one careful five scared=0.3 1322735 30000000 3600 --buckets 36 --seed 1322725 ;;
     caller) one caller five curious=0.15 1322736 30000000 3600 --buckets 36 --seed 1322726 ;;
     *) echo "no recipe for $name"; exit 2 ;;
