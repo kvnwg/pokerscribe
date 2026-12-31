@@ -76,7 +76,7 @@ def main(args):
     if args[0] == "--street":
         street, args = int(args[1]), args[2:]
     if street == 2:
-        FORMS = TURN
+        FORMS, SHARES = TURN, TURN[:1]
     if args[0] == "--share":
         SHARES, args = [f for f in FORMS if f.split()[1] == args[1] and "five" not in f], args[2:]
         assert SHARES, "no such share"
