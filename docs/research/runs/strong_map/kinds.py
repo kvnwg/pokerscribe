@@ -1,54 +1,65 @@
-"""Which files help as advisers: the mean form with other files beside `near` and ours. README.md here, "Which files?".
+"""Which files help as advisers, and what a coarse stranger does to them. README.md here, "Which files?".
 
-    python3 -B kinds.py ROWS        the folder with leads-ROW.jsonl and kinds-ROW.jsonl for two-o2, two-a2 and two-b2
+    python3 -B kinds.py ROWS        the folder with leads-ROW.jsonl and kinds-ROW.jsonl for two-o2, two-a2, two-b2 and two-c
 
-Half of each figure is the outside bot's table, a quarter each stranger's. bb/100, all-ins left out, hand by hand."""
+"Three tables" is half the outside bot's and a quarter each stranger's. bb/100, all-ins left out, hand by hand."""
 import sys
 from math import sqrt
 
 from more import average, figure, rows, same
 from read import kind
 
-SETS = {"near, ours": "NO", "+ twin": "TNO", "+ older": "RNO", "+ both (like the real four)": "RTNO", "+ the lab's strangers who don't sit there": "SNO", "all of them": "SRTNO"}
+# S: the lab's strangers who don't sit there, N: near, O: ours, R: older (our cards, other bet sizes), T: twin (other cards, our bet sizes), C: coarse (12 card groups)
+PAIRS = {"pair: near": "NO", "pair: twin": "TO", "pair: older (our cards)": "RO"}
+MEANS = {"mean: near": "NO", "mean: near, twin": "TNO", "mean: near, older": "RNO", "mean: near, coarse": "CNO", "mean: near, strangers": "SNO", "mean: near, strangers, coarse": "SCNO"}
 SHARE = {"two-o2": 0.5, "two-a2": 0.25, "two-b2": 0.25}
+STREETS = {6: "flop", 8: "turn", 10: "river"}
 
 
 def table(folder, row):
     old, hands = rows(f"{folder}/leads-{row}.jsonl")
     new, again = rows(f"{folder}/kinds-{row}.jsonl")
     assert hands == again and len(old) == len(new)
-    won = {k: {} for k in ["pair", *SETS]}
-    often = dict.fromkeys(won, 0)
+    won, often = {}, {}
     for x, y in zip(old, new):
         assert (x["hand"], x["at"], x["moves"], x["v"]) == (y["hand"], y["at"], y["moves"], y["v"])
         if None in x["leads"] or None in y["leads"] or None in x["v"]:
             continue
         n = len(x["leads"])
-        x["leads"] = x["leads"] + y["leads"]  # strangers, near, ours, older, twin
-        who = {"S": list(range(n - 2)), "N": [n - 2], "O": [n - 1], "R": [n], "T": [n + 1]}
+        x["leads"], x["y"] = x["leads"] + y["leads"], x["y"] + y["y"]
+        who = {"S": list(range(n - 2)), "N": [n - 2], "O": [n - 1], "R": [n], "T": [n + 1], "C": [n + 2]}
         now = sum(p * v for p, v in zip(x["b"], x["v"]))
         moves = [m for m, a in enumerate(x["moves"]) if kind(a, x) != "all in"]
-        for name in won:
-            m = same(x, [n - 2, n - 1], 2, moves) if name == "pair" else average(x, [i for c in SETS[name] for i in who[c]], moves)
-            won[name][x["hand"]] = won[name].get(x["hand"], 0.0) + (0.0 if m is None else x["v"][m] - now)
-            often[name] += m is not None
+        for name, letters in (PAIRS | MEANS).items():
+            files = [i for c in letters for i in who[c]]
+            m = same(x, files, 2, moves) if name in PAIRS else average(x, files, moves)
+            for street in ("all", STREETS[len(x["board"])]):
+                by = won.setdefault((name, street), {})
+                by[x["hand"]] = by.get(x["hand"], 0.0) + (0.0 if m is None else x["v"][m] - now)
+            often[name] = often.get(name, 0) + (m is not None)
     return won, often, hands
 
 
 def main(folder):
-    tables = {row: table(folder, row) for row in SHARE}
-    less = lambda a, b: {k: v - b.get(k, 0.0) for k, v in a.items()}
+    tables = {row: table(folder, row) for row in [*SHARE, "two-c"]}
 
-    def cell(f, only=None):
-        es = [(1.0 if only else SHARE[r], figure(f(t[0]), t[2])) for r, t in tables.items() if only in (None, r)]
+    def cell(a, less=None, street="all", only=None):
+        es = []
+        for row, share in ({only: 1.0} if only else SHARE).items():
+            won, _, hands = tables[row]
+            by, base = won[a, street], won[less, street] if less else {}
+            es.append((share, figure({h: by.get(h, 0.0) - base.get(h, 0.0) for h in by.keys() | base.keys()}, hands)))
         return f"{sum(s * e[0] for s, e in es):+.2f} ± {sqrt(sum((s * e[1]) ** 2 for s, e in es)):.2f}"
 
-    print("| Files | in 100 hands | over today's thinking | **less the pair** | less near, ours | outside bot, less the pair | stranger A | stranger B |")
-    print("| --- |" + " ---: |" * 7)
-    for name in ["pair", *SETS]:
-        gap = lambda w: less(w[name], w["pair"])
-        print(f"| {name} | {sum(100 * SHARE[r] * t[1][name] / t[2] for r, t in tables.items()):.1f} | {cell(lambda w: w[name])} | {cell(gap)} | {cell(lambda w: less(w[name], w['near, ours']))} | " + " | ".join(cell(gap, r) for r in tables) + " |")
-    print(f"\n+ older less + twin: {cell(lambda w: less(w['+ older'], w['+ twin']))}")
+    for title, only in (("The three tables together", None), ("The coarse stranger's table", "two-c")):
+        print(f"\n{title}\n\n| Files | in 100 hands | over today's thinking | less today's pair | less mean: near | flop | turn | river |\n| --- |" + " ---: |" * 7)
+        for name in [*PAIRS, *MEANS]:
+            played = sum(100 * s * tables[r][1][name] / tables[r][2] for r, s in ({only: 1.0} if only else SHARE).items())
+            print(f"| {name} | {played:.1f} | {cell(name, None, 'all', only)} | {cell(name, 'pair: near', 'all', only)} | {cell(name, 'mean: near', 'all', only)} | " + " | ".join(cell(name, None, s, only) for s in STREETS.values()) + " |")
+        print("\nthe coarse one beside near and the strangers: " + cell("mean: near, strangers, coarse", "mean: near, strangers", "all", only))
+    print("\n| Less today's pair at | outside bot | stranger A | stranger B |\n| --- | ---: | ---: | ---: |")
+    for name in MEANS:
+        print(f"| {name} | " + " | ".join(cell(name, "pair: near", "all", r) for r in SHARE) + " |")
 
 
 if __name__ == "__main__":

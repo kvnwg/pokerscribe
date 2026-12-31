@@ -94,7 +94,7 @@ bash docs/research/runs/strong_map/kit/play.sh stop
 
 ## Several files (built 31 December, off; not to be played before the lab has said yes)
 
-**Status, 13:20 UTC: the lab says YES, it may start. Ready at commit fc043364f6de9b5078a0bbc2d3340e18ac06ee4c. Every test of the searcher, the exam and the arena passes; tried with lab files as 1/1 with `near` and as 2/2 without it. Not tried here: the real files.**
+**Status, 13:29 UTC: NOT STARTED, by the manager's word: `four-flopturn` and `big-tree` have the same river groups as `five`, so it would ask one mistake three times. A panel of files with their own cards is tested in its place. The lab said yes to the form itself. Ready at commit fc043364f6de9b5078a0bbc2d3340e18ac06ee4c. Every test of the searcher, the exam and the arena passes; tried with lab files as 1/1 with `near` and as 2/2 without it. Not tried here: the real files.**
 
 [`../README.md`](../README.md), "More advisers": in the lab the move that is ahead by the most *on average* over four files beats the pair on hands that had been looked at. On 36,000 fresh hands there it did so again (+4.1 ± 1.1 over the pair, 13:14 UTC), so this asks it of the real files.
 
