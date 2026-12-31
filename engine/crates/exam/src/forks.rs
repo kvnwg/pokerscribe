@@ -302,6 +302,11 @@ pub struct Job {
     /// them the dealt hand lies, every hand of that part is as likely as it was. What is left out only makes a figure a little less sure, and a bot that plans its next
     /// moves needs nearly all its time for these questions. Every chip, move and pot stays the same.
     pub own_parts: usize,
+    /// For two bots in one chair ([`Plays::Versus`], [`Plays::Apart`]) alone: a river that starts with two players is played with this many last cards, the dealt one and others drawn
+    /// from what is left of the deck, no card twice, each to its end with dice of its own, and each counts a part. The mean stays what it is, for any of them could as well have been dealt. On the last card a move
+    /// is worth the whole pot or nothing and hardly takes any thinking, so this is the cheapest way to a calmer figure. 1: the dealt one alone. Only among others who say their
+    /// chances ([`Five::Strong`], [`Five::Minds`]). Every chip, move and pot of the hand itself stays the same.
+    pub last_cards: usize,
     /// The people of [`Five::People`] once more, for [`Hands::All`]: they go through the same hands in the same chairs, so they are in the same mood, and are
     /// asked with every hand what they would have done, [`ASKED`] times if they can't say their chances. **Nearly exact:** their chances of having each
     /// hand are then counted, not known. `None`: their hands stay as they were dealt.
@@ -521,6 +526,7 @@ struct Here<'a> {
 }
 
 /// One hand as it goes: every state in which somebody moved, and each seat's chances to have come here with each hand.
+#[derive(Clone)]
 struct Seen {
     before: Vec<State>,
     /// How many of the moves each seat's weights know.
@@ -535,6 +541,7 @@ struct Seen {
 }
 
 /// [`Versus`] in one hand: how each of the two plays every hand it could hold, and its chances to have come here with it.
+#[derive(Clone)]
 struct Two {
     bots: [Shared; 2],
     weights: [Vec<f64>; 2],
@@ -547,6 +554,21 @@ impl Two {
     fn mean(&self) -> Vec<f64> {
         self.weights[0].iter().zip(&self.weights[1]).map(|(a, b)| 0.5 * (a + b)).collect()
     }
+}
+
+/// This river with so many other last cards, drawn from the cards that nobody was dealt, no card twice.
+fn other_rivers(state: &State, seed: u64, count: usize) -> Vec<State> {
+    let deal = state.deal();
+    let dealt = deal.hole[..state.num_players()].iter().fold(card_mask(&deal.board), |m, h| m | card_mask(h));
+    let mut left: Vec<Card> = (0..52).filter(|&c| dealt & card_mask(&[c]) == 0).collect();
+    let mut rng = Rng::new(seed);
+    (0..count.min(left.len()))
+        .map(|_| {
+            let mut other = *deal;
+            other.board[4] = left.swap_remove((unit(&mut rng) * left.len() as f64) as usize);
+            state.with_deal(other).expect("a card that nobody has")
+        })
+        .collect()
 }
 
 /// In which of `parts` parts a hand lies ([`Job::own_parts`]). The 169 starting hands stand in a row, pairs, suited and not suited, each from the highest down, and are
@@ -789,6 +811,9 @@ impl Job {
         if (self.lone || self.side > 0 || matches!(self.five, Five::Bot(_))) && self.arms.iter().any(|a| matches!(a.plays, Plays::Versus(_) | Plays::Apart(_))) {
             return Err("two bots are held against each other in one chair, without hands beside the session's".into());
         }
+        if self.last_cards > 1 && !(matches!(self.five, Five::Strong(_) | Five::Minds(_)) && self.arms.iter().all(|a| matches!(a.plays, Plays::Versus(_) | Plays::Apart(_)))) {
+            return Err("other last cards are for two bots in one chair, among others who say their chances".into());
+        }
         let mut minds: Vec<Minds> = self
             .arms
             .iter()
@@ -944,6 +969,8 @@ impl Job {
         let (mut probs, mut weight, mut flop) = (ActionProbs::new(), 1.0, false);
         // Whether the river has begun, and whether all of it is counted already ([`Job::rivers`]).
         let (mut river, mut whole) = (false, false);
+        // How much of the hand's weight is left for the last card that was dealt ([`Job::last_cards`]).
+        let mut part = 1.0;
         // The same for the turn ([`Job::turns`]): the rest of the hand is played without thinking.
         let (mut turn, mut resting) = (false, false);
         let mut attack = match &self.five {
@@ -1011,9 +1038,19 @@ impl Job {
                     whole = self.river_of_two(&here, how, &mut seen, sums);
                 }
                 sums.pricing += from.elapsed().as_secs_f64();
+                if two && !whole && self.last_cards > 1 {
+                    let leads = minds.get_mut(HERO).and_then(|m| m.as_mut()?.two()).expect("two in this chair").leads;
+                    let others = other_rivers(&state, mix(own, 60), self.last_cards - 1);
+                    part = 1.0 / (1 + others.len()) as f64;
+                    for (k, other) in others.into_iter().enumerate() {
+                        let mut its = Seen { forks: vec![], ..seen.clone() };
+                        self.another_river(other, mix(own, 6100 + k as u64), weight * part, leads, table, players, &mut its, sums);
+                        seen.forks.append(&mut its.forks);
+                    }
+                }
             }
             let u = die(own, seat, state.history().len());
-            let here = |attack| Here { state: &state, seat, seed: mix(own, 7000 + state.history().len() as u64), weight, table, attack };
+            let here = |attack| Here { state: &state, seat, seed: mix(own, 7000 + state.history().len() as u64), weight: weight * part, table, attack };
             let action = if self.files(seat) {
                 let public = PublicState::new(&state);
                 let hole = state.hole_cards(seat);
@@ -1109,6 +1146,31 @@ impl Job {
             }
         }
         (chips(&state, mix(own, 99)), weight, state, seen.forks)
+    }
+
+    /// The river of a hand of two in one chair once more, with another last card ([`Job::last_cards`]), as `leads` plays it: its forks are added up as those of the hand.
+    #[allow(clippy::too_many_arguments)]
+    fn another_river(&self, mut state: State, own: u64, weight: f64, leads: usize, table: &Table, players: &mut [Box<dyn Player>], seen: &mut Seen, sums: &mut Sums) {
+        let mut probs = ActionProbs::new();
+        while let Some(seat) = state.current_player().filter(|_| !state.is_folded(HERO)) {
+            let u = die(own, seat, state.history().len());
+            let action = if seat == HERO {
+                self.catch_up_two(&state, seat, seen);
+                let from = Instant::now();
+                probs.clear();
+                seen.two.as_ref().expect("two in this chair").bots[leads].action_probs(&PublicState::new(&state), state.hole_cards(seat), &mut probs);
+                sums.thinking += from.elapsed().as_secs_f64();
+                let from = Instant::now();
+                let here = Here { state: &state, seat, seed: mix(own, 7000 + state.history().len() as u64), weight, table, attack: None };
+                self.fork(&here, &probs, leads, seen, players, sums);
+                sums.pricing += from.elapsed().as_secs_f64();
+                probs.sample(u).expect("a play")
+            } else {
+                self.others_move(&state, seat, u, mix(own, 2 + seat as u64), table, players, None, &mut probs)
+            };
+            seen.before.push(state.clone());
+            state.apply(action).expect("a legal move");
+        }
     }
 
     /// The hand once more, as this bot plays it from its first card to its last: the same cards and dice, and it thinks where it would have if somebody had looked at

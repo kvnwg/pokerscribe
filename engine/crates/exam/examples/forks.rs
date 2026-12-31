@@ -4,7 +4,7 @@
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|minds:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|bait:N:FOLDS[<SHARE]:pot|least|himself:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--own 200] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
-//!       [--ways dealt,own,all] [--own-parts N] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
+//!       [--ways dealt,own,all] [--own-parts N] [--last-cards N] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]] [--turns whole:POT:RIVERS:RARE [--thinks NAME]]
 //! ```
 //!
@@ -51,6 +51,8 @@
 //! (`exam::forks::Job::rivers`). On the last card a fork is the whole pot or nothing, so this takes most of the noise away. A weak player is asked `--draws` times
 //! with each hand, and lines rarer than `--rare` are played on by the file. `--turns whole:25:4:0.0001`: for two that play alike up to the turn, every turn of two is worked out to the end of the
 //! hand in the same way (`exam::forks::Job::turns`); `--thinks NAME` gives a second figure, `thinks`, with NAME in his place from there on.
+//!
+//! `--last-cards 8`: for `more:`, among others who say their chances: a river of two is played with eight last cards, each an eighth (`exam::forks::Job::last_cards`).
 //!
 //! `ask:WORDS:NAME`: a council, one with a searcher or a file that also puts the one-blind question (`search::ask`). It keeps its notes for a table number.
 //!
@@ -114,6 +116,8 @@ fn main() -> Result<(), String> {
     let opened: Mutex<HashMap<String, (Shared, Chips)>> = Mutex::new(HashMap::new());
     let overs: Mutex<HashMap<String, (Arc<search::both::Searcher>, Chips)>> = Mutex::new(HashMap::new());
     let solved: Mutex<HashMap<(String, Option<String>), Arc<search::over::Solved>>> = Mutex::new(HashMap::new());
+    // Of several with `adviser=` on one file of ours only the first one has to play a file out that others ask too.
+    let played: Mutex<HashMap<String, Arc<search::adviser::PlayOuts>>> = Mutex::new(HashMap::new());
     let over = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
         let mut overs = overs.lock().expect("no other thread died");
         let mut had = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
@@ -148,6 +152,9 @@ fn main() -> Result<(), String> {
             None => usual,
         };
         let Some(adviser) = adviser else { return Ok((own, ante)) };
+        let base = whole.split_once('@').map_or("", |x| x.1);
+        let shared = Arc::clone(played.lock().expect("no other thread died").entry(base.into()).or_default());
+        let adviser = Arc::new(Arc::into_inner(adviser).expect("nobody else has it yet").sharing(shared));
         Ok(overs.entry(whole.into()).or_insert_with(|| (Arc::new(own.advised_by(adviser)), ante)).clone())
     };
     let chairs = number("--chairs", 6.0)? as usize;
@@ -348,6 +355,7 @@ fn main() -> Result<(), String> {
         pairs: number("--pairs", 200.0)? as usize,
         ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),
         own_parts: (number("--own-parts", 1.0)? as usize).max(1),
+        last_cards: (number("--last-cards", 1.0)? as usize).max(1),
         asked,
         whole_from: number("--whole-from", 0.0)?,
         awake: match args.get("--awake").copied() {

@@ -1,0 +1,18 @@
+amateur: 1008; folk: 1008; formula: 1008; gut: 1008; learned: 1008; second: 1008; small: 1008 sessions
+
+bb/100                  new less old, priced          in chips   old over the file    open, new and old, %
+formula                         +0.19 ± 1.00      -0.80 ± 1.23       +49.83 ± 1.51           81.20   81.37
+amateur                         +0.01 ± 0.94      +0.29 ± 1.25       +20.34 ± 1.22           77.76   78.13
+learned                         +1.03 ± 0.72      -0.19 ± 1.16       +31.81 ± 0.99           63.27   63.35
+folk                            +0.95 ± 1.02      -1.06 ± 1.66       +30.20 ± 1.31           74.66   74.52
+gut                             +0.84 ± 1.63      +1.90 ± 2.30       +72.76 ± 2.22           79.01   79.63
+the five weak kinds             +0.60 ± 0.49      +0.03 ± 0.71       +40.99 ± 0.67           75.18   75.40
+five strong, small              +0.11 ± 0.11      -0.02 ± 0.16        +0.01 ± 0.13            0.45    0.46
+five strong, second             -0.01 ± 0.09      +0.01 ± 0.11        -0.11 ± 0.09            0.16    0.17
+strangers, both                 +0.05 ± 0.07      -0.00 ± 0.10        -0.05 ± 0.08            0.30    0.31
+
+yes  weak tables: +0.60 less 2.5 errors above -2.0
+yes  no weak kind behind by more than 2.5 errors
+yes  strangers: +0.05 less 2.5 errors above -0.5
+yes  open against strangers 0.96 times as often, 1.1 at most
+THE SMOOTH D MAY GO ALONG IN THE NEXT WHOLE BOT

@@ -175,6 +175,7 @@ fn table(arms: Vec<Plays>, baits: Baits) -> Job {
         pairs: 20,
         ways: Hands::WAYS.to_vec(),
         own_parts: 1,
+        last_cards: 1,
         whole_from: 0.0,
         awake: false,
         until: Street::River,

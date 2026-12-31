@@ -2,7 +2,7 @@
 //! memory over a whole session. The exam's own arena plays a session. Then the table plays it again, with a person in one
 //! chair who makes the moves that chair made in the arena. Every card, every move and every result must be the same.
 
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
 
 use arena::{mix, Agent, SessionConfig};
 use council::agent::{agent, Council, Fixed, Named, Trial};
@@ -25,6 +25,17 @@ const SAFER: &str = include_str!("../../../../docs/research/runs/council/FROZEN_
 const BRAVER: &str = include_str!("../../../../docs/research/runs/exam/braver/FROZEN_BRAVER.md");
 const NEXT: &str = include_str!("../../../../docs/research/runs/exam/told/FROZEN_NEXT.md");
 
+/// The last one with doubles of people whom nobody ever was, as the next whole bot may have them (`docs/research/runs/council/smooth_d/README.md`).
+fn smooth() -> &'static str {
+    static PAGE: OnceLock<String> = OnceLock::new();
+    PAGE.get_or_init(|| {
+        // By lines, because a checkout on Windows ends them with "\r\n".
+        let own = |line: &str| line.starts_with("council:") && line.ends_with("&shared=off");
+        assert_eq!(NEXT.lines().filter(|line| own(line)).count(), 1, "the council's own line");
+        NEXT.lines().map(|line| if own(line) { format!("{line}&doubles=small\n") } else { format!("{line}\n") }).collect()
+    })
+}
+
 /// One of them on a small strategy that needs no file, with every word of its name: the options and those of a trial
 /// (`rise=`, `copies=`, `pull=` and the like), which the name keeps apart. The mend for big raises belongs to the file, so it stays out.
 fn council(page: &str, home: bool) -> Arc<Council> {
@@ -44,6 +55,14 @@ fn the_words_of_a_trial_are_played_too() {
     let hands = |council: Arc<Council>| in_the_arena(&agent("council", council), &Others::Weak(Kind::Formula), 300);
     let (ours, other) = (hands(council(BRAVER, true)), hands(without));
     assert!(ours.iter().zip(&other).any(|(a, b)| a.0 != b.0), "another council");
+}
+
+/// The word `doubles=small` is played too: some move is another one, and the bot's own words stay.
+#[test]
+fn the_word_for_people_whom_nobody_ever_was_is_played_too() {
+    let hands = |page| Kind::ALL.map(|kind| in_the_arena(&agent("council", council(page, true)), &Others::Weak(kind), 300));
+    let (ours, smooth) = (hands(NEXT), hands(smooth()));
+    assert!(ours.iter().flatten().zip(smooth.iter().flatten()).any(|(a, b)| a.0 != b.0), "another council");
 }
 
 /// A hand as the arena played it: how it ended, and what the arm won with the all-in luck taken out.
@@ -87,7 +106,7 @@ fn again(table: &mut Table, played: &[Played], mut asked: impl FnMut(&mut Table,
 #[test]
 fn one_council_among_weak_players_plays_as_in_the_exam() {
     std::thread::scope(|scope| {
-        for (page, kind) in [SAFER, BRAVER, NEXT].into_iter().flat_map(|page| Kind::ALL.map(|kind| (page, kind))) {
+        for (page, kind) in [SAFER, BRAVER, NEXT, smooth()].into_iter().flat_map(|page| Kind::ALL.map(|kind| (page, kind))) {
             scope.spawn(move || {
                 let council = council(page, false);
                 let (ours, file) = (agent("council", council.clone()), agent("file", council.clone()));
@@ -161,7 +180,7 @@ impl lbr::Strategy for Stays {
 /// is heard at every third decision only gives the same answers there as one that is heard at all: what it knows doesn't depend on being heard.
 #[test]
 fn the_bot_that_thinks_too_sits_and_advises_as_in_the_exam() {
-    for page in [SAFER, BRAVER, NEXT] {
+    for page in [SAFER, BRAVER, NEXT, smooth()] {
         the_bot_that_thinks_too(page);
     }
 }
