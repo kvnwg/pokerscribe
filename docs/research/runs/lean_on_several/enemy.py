@@ -19,12 +19,16 @@ WHAT = {
 
 
 def beside(line, more):
-    """The ways that the second run has on the same rivers, put after those of the first."""
+    """The ways that the second run has on the same rivers, put after those of the first.
+
+    What an enemy wins from the shared ways is the same to the digit. What they win from who sits there may differ by a chip or so: lines that no way of a run gets into often are played on
+    by the plain file (`rare`), and which these are hangs on all the ways in it. So a way keeps the lead that it had over today's thinking in its own run."""
     assert len(line["rivers"]) == len(more["rivers"]) and line["hands"] == more["hands"], "other hands"
     for r, m in zip(line["rivers"], more["rivers"]):
-        same = lambda x: (x["deal"], x["pot"], x["values"][:3], x["attack"][:3])
-        assert same(r) == same(m), "the same river isn't worked out the same"
-        r["values"] += m["values"][3:]
+        same = lambda x: (x["deal"], x["pot"], x["values"][0], x["attack"][:3])
+        moved = [a - b for a, b in zip(r["values"][:3], m["values"][:3])]
+        assert same(r) == same(m) and max(map(abs, moved)) < 0.02 * r["pot"], "the same river isn't worked out the same"
+        r["values"] += [x + moved[1] for x in m["values"][3:]]
         r["attack"] += m["attack"][3:]
 
 

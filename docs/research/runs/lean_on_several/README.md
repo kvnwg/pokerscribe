@@ -178,7 +178,7 @@ The control of the two runs above leaned on `five` and nobody else. At 0.5 it wo
 - **240,000 hands at each table**, `RUN=alone`, seeds 1,322,481 to 483, read once. Without the step nobody has to ask the files what each move is worth, so a block takes less time than before.
 - **On the same rivers as the enemy's test** (`RUN=enemy-alone`): what an enemy who knows everything wins from this form, beside lean 0.5 and 0.75 on all files.
 - **On the same turn decisions as the turn's test** (`RUN=turn-alone`): this form beside the others. **It decides nothing there;** the turn's own plan stays as it is.
-- The reader is `alone.py`. For the last two it lays the rows of both runs beside each other, and stops if the same river or decision isn't priced the same to the last digit.
+- The reader is `alone.py`. For the last two it lays the rows of both runs beside each other, and stops if they aren't the same decisions at the same prices, to the last digit. (On practice rows they are. One thing differs in the enemy's test: what today's thinking wins from who sits there moves by up to 1.4 chips a river, since lines that no form of a run plays often are left to the plain file. So each form is measured against today's thinking of its own run. What the enemy wins is the same to the digit.)
 
 **What it can't say:** `five` alone expects everybody to play our own book. At these three tables that was right often enough, also at `small`, where it is most wrong. Somebody further away from us than `small` isn't among them.
 
