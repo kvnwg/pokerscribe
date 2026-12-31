@@ -54,7 +54,8 @@
 //!   file's and may answer everything. SIZES are bets and raises by shares of the pot, `b0.25+b0.75+r0.5` ([`crate::sizes`]). For `known=` such a size is as
 //!   rare as the file's nearest to it ([`nearest`]). They are for a street that begins with two: with `many=` a flop or a turn of three and more is played as without them;
 //! - `adviser=FILE?tables=CARDS`: a second file of ours that sits at no table. Where it and our own agree on a move, by their play-outs, that move is played in place of
-//!   the thinking's ([`crate::adviser`], with `adviser-plays=`, `adviser-lead=`, `adviser-least=`, `adviser-salt=`, `adviser-streets=`; `docs/research/runs/strong_map/README.md`);
+//!   the thinking's ([`crate::adviser`], with `adviser-plays=`, `adviser-lead=`, `adviser-least=`, `adviser-salt=`, `adviser-streets=`; `docs/research/runs/strong_map/README.md`). More files
+//!   with `adviser-and=FILE?tables=CARDS`, once for each, and `adviser-form=mean` for the move that is ahead by the most on average over all of them;
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
 //! `blind=X/Y`, `odd=` and `safe=` guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
@@ -178,7 +179,8 @@ impl Named {
         let (mut second, mut about) = (None::<adviser::Words>, Vec::new());
         for option in options.split('&') {
             let (key, value) = option.split_once('=').ok_or_else(|| format!("{option:?}: an option is KEY=VALUE"))?;
-            if seen.contains(&key) {
+            // `adviser-and=` alone may come again, once for each file.
+            if seen.contains(&key) && key != "adviser-and" {
                 return Err(format!("{key}= is given twice"));
             }
             seen.push(key);

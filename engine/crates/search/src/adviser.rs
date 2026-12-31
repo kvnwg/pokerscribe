@@ -11,6 +11,9 @@
 //! - **The dice** hang on the hand's public moves, our two cards and [`Words::salt`] alone, so the same question always gets the same answer, whoever asks and when.
 //! - **It is one move at a time.** After an agreed move that the thinking itself makes in less than 1 of 100 the solve of this round knows nothing about our hand, so our
 //!   file plays the rest of the round, and both files are asked again. What the searcher believes about its own hands on later streets stays what its thinking says.
+//! - **Several files** (`docs/research/runs/strong_map/README.md`, "More advisers"): every `adviser-and=FILE?tables=CARDS` is one more beside the second. In the form `agree` (the one
+//!   without a word) all of them have to pick the same move. In the form `mean` the move counts that is ahead by the most *on average* over all files, our own among them, if that mean
+//!   is more than [`Words::lead`] errors of its own over nothing: nobody has to pick it, and one of them may be against it. An all-in and what the brake holds back never count.
 //! - Where a helper knows the others' hands ([`crate::over::Over::helped_by`]) nobody is asked: both files believe that the others play as files do.
 //!
 //! By name, in `over:` ([`crate::over`]): `adviser=FILE?tables=CARDS`, the second file and its card groups, read as our own file is (`read=` of the base). Beside it
@@ -52,13 +55,32 @@ pub struct Words {
     /// The flop, the turn, the river.
     pub streets: [bool; 3],
     pub cores: usize,
+    /// Files beside the second, each with its card groups.
+    pub and: Vec<(String, String)>,
+    pub form: Form,
+}
+
+/// What the files' own answers are made into.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Form {
+    /// The move that every one of them picks.
+    #[default]
+    Agree,
+    /// The move that is ahead by the most on average.
+    Mean,
+}
+
+/// `FILE?tables=CARDS`.
+fn a_file(value: &str) -> Result<(String, String), String> {
+    let (file, cards) = value.split_once("?tables=").filter(|(f, c)| !f.is_empty() && !c.is_empty() && !c.contains('?')).ok_or(format!("{value}: FILE?tables=CARDS"))?;
+    Ok((file.into(), cards.into()))
 }
 
 impl Words {
     /// `FILE?tables=CARDS`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
-        let (file, cards) = value.split_once("?tables=").filter(|(f, c)| !f.is_empty() && !c.is_empty() && !c.contains('?')).ok_or(format!("{value}: FILE?tables=CARDS"))?;
-        Ok(Words { file: file.into(), cards: cards.into(), plays: 1000, lead: 1.0, least: 0.0, salt: 1, streets: [true; 3], cores: 1 })
+        let (file, cards) = a_file(value)?;
+        Ok(Words { file, cards, plays: 1000, lead: 1.0, least: 0.0, salt: 1, streets: [true; 3], cores: 1, and: vec![], form: Form::Agree })
     }
 
     /// One of the words beside it, `key` without its `adviser-`.
@@ -69,6 +91,8 @@ impl Words {
             "lead" => self.lead = share(10.0).ok_or(format!("{value}: a number of errors, such as 1"))?,
             "least" => self.least = share(0.5).ok_or(format!("{value}: a share, such as 0.01"))?,
             "cores" => self.cores = value.parse().ok().filter(|n| (1..=256).contains(n)).ok_or(format!("{value}: a number of cores"))?,
+            "and" => self.and.push(a_file(value)?),
+            "form" => self.form = match value { "agree" => Form::Agree, "mean" => Form::Mean, _ => return Err(format!("{value}: agree or mean")) },
             "salt" => self.salt = value.parse().map_err(|_| format!("{value}: a number"))?,
             "streets" => {
                 self.streets = [false; 3];
@@ -77,7 +101,7 @@ impl Words {
                     self.streets[at] = true;
                 }
             }
-            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-least=, adviser-salt=, adviser-streets= and adviser-cores=".into()),
+            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-least=, adviser-salt=, adviser-streets=, adviser-cores=, adviser-and= and adviser-form=".into()),
         }
         Ok(())
     }
@@ -283,15 +307,15 @@ pub fn all_in(public: &PublicState<'_>, action: Action) -> bool {
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Counts {
     pub asked: u64,
-    /// Decisions at which both files agreed on a move that is played.
+    /// Decisions at which the files gave a move that is played.
     pub agreed: u64,
 }
 
-/// Our own file and a second one, asked together ([module](self)).
+/// Our own file and one or more others, asked together ([module](self)).
 pub struct Adviser {
     words: Words,
     ours: Them,
-    second: Them,
+    others: Vec<Them>,
     menus: Arc<dyn Offers + Send + Sync>,
     /// What was answered, by the decision, our cards and the mix that the thinking would play.
     had: Mutex<Bounded<Option<Action>>>,
@@ -302,9 +326,10 @@ pub struct Adviser {
 const ANSWERS: usize = 1 << 16;
 
 impl Adviser {
-    /// `menus`: our own file's bets.
-    pub fn new(words: Words, ours: Them, second: Them, menus: Arc<dyn Offers + Send + Sync>) -> Adviser {
-        Adviser { words, ours, second, menus, had: Mutex::new(Bounded::new(ANSWERS)), counts: Default::default() }
+    /// `others`: the second file and those beside it. `menus`: our own file's bets.
+    pub fn new(words: Words, ours: Them, others: Vec<Them>, menus: Arc<dyn Offers + Send + Sync>) -> Adviser {
+        assert_eq!(others.len(), 1 + words.and.len(), "as many files as the words name");
+        Adviser { words, ours, others, menus, had: Mutex::new(Bounded::new(ANSWERS)), counts: Default::default() }
     }
 
     pub fn words(&self) -> &Words {
@@ -321,7 +346,7 @@ impl Adviser {
         street != Street::Preflop && self.words.streets[street.index() - 1]
     }
 
-    /// The move that both files agree on for whoever is to act at `public` with `own`, where the thinking would play the mix `today`; `None`: `today` stands.
+    /// The move that the files give for whoever is to act at `public` with `own`, where the thinking would play the mix `today`; `None`: `today` stands.
     pub fn says(&self, public: &PublicState<'_>, own: [Card; 2], today: &ActionProbs) -> Option<Action> {
         if !self.on(public.street()) {
             return None;
@@ -338,6 +363,11 @@ impl Adviser {
             self.had.lock().unwrap().insert(key, says);
             says
         })
+    }
+
+    /// All of one file's play-outs of `moves`. `None` if it would never have come here.
+    fn played<'a>(&'a self, public: &'a PublicState<'a>, own: [Card; 2], them: &'a Them, moves: &'a [Action], seed: u64) -> Option<Draws<'a>> {
+        Draws::new(public, own, &*self.ours.plays, them, moves, seed)?.in_pieces(self.words.plays, seed, self.words.cores)
     }
 
     fn ask(&self, public: &PublicState<'_>, own: [Card; 2], today: &ActionProbs, seed: u64) -> Option<Action> {
@@ -357,15 +387,34 @@ impl Adviser {
             return None;
         }
         let mix_now: Vec<(usize, f64)> = today.as_slice().iter().filter(|x| x.1 > 0.0).filter_map(|x| Some((moves.iter().position(|&a| a == x.0)?, x.1))).collect();
-        let picks = |them: &Them, seed: u64| -> Option<usize> {
-            let draws = Draws::new(public, own, &*self.ours.plays, them, &moves, seed)?.in_pieces(self.words.plays, seed, self.words.cores)?;
-            let (best, (lead, error)) = draws.pick(&mix_now)?;
-            let fits = !all_in(public, moves[best]) && file.prob(moves[best]) >= self.words.least;
-            (fits && lead > self.words.lead * error).then_some(best)
-        };
-        // Our own file first: where it has nothing to say, the other one needn't be asked.
-        let first = picks(&self.ours, mix(seed ^ 1))?;
-        (picks(&self.second, mix(seed ^ 2))? == first).then(|| moves[first])
+        // The files with dice of their own, our own file first.
+        let mut files = std::iter::once(&self.ours).chain(&self.others).zip((1..).map(|k: u64| mix(seed ^ k)));
+        let fits = |a: usize| !all_in(public, moves[a]) && file.prob(moves[a]) >= self.words.least;
+        match self.words.form {
+            Form::Agree => {
+                let picks = |(them, seed)| {
+                    let (best, (lead, error)) = self.played(public, own, them, &moves, seed)?.pick(&mix_now)?;
+                    (fits(best) && lead > self.words.lead * error).then_some(best)
+                };
+                // Where one of them has nothing to say, the next needn't be asked.
+                let first = picks(files.next()?)?;
+                files.all(|of| picks(of) == Some(first)).then(|| moves[first])
+            }
+            Form::Mean => {
+                let may: Vec<usize> = (0..moves.len()).filter(|&a| fits(a)).collect();
+                if may.is_empty() {
+                    return None;
+                }
+                // Of every move the leads of all files summed up, and the squares of their errors.
+                let mut sums = vec![(0.0, 0.0); may.len()];
+                for (them, seed) in files {
+                    let draws = self.played(public, own, them, &moves, seed)?;
+                    sums.iter_mut().zip(&may).for_each(|(sum, &a)| { let (lead, error) = draws.ahead(a, &mix_now); *sum = (sum.0 + lead, sum.1 + error * error) });
+                }
+                let (&best, (lead, squares)) = may.iter().zip(sums).max_by(|x, y| x.1.0.total_cmp(&y.1.0))?;
+                (lead > self.words.lead * squares.sqrt()).then(|| moves[best])
+            }
+        }
     }
 }
 
@@ -381,7 +430,13 @@ mod tests {
             words.read(key, value).unwrap();
         }
         assert_eq!((words.plays, words.lead, words.least, words.salt, words.streets, words.cores), (4000, 2.5, 0.01, 7, [true, true, false], 4));
-        for (key, value) in [("plays", "10"), ("lead", "-1"), ("least", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
+        assert_eq!((words.and.len(), words.form), (0, Form::Agree));
+        for (key, value) in [("and", "a/third.bps?tables=cards/k40"), ("form", "mean"), ("and", "b?tables=c")] {
+            words.read(key, value).unwrap();
+        }
+        assert_eq!((words.and, words.form), (vec![("a/third.bps".into(), "cards/k40".into()), ("b".into(), "c".into())], Form::Mean));
+        let mut words = Words::parse("a?tables=b").unwrap();
+        for (key, value) in [("and", "third.bps"), ("form", "median"), ("plays", "10"), ("lead", "-1"), ("least", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
             assert!(words.read(key, value).is_err(), "{key}={value}");
         }
         for wrong in ["", "file", "file,", ",cards", "a,b,c"] {

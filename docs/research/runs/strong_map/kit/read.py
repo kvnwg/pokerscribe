@@ -14,10 +14,10 @@ import tarfile
 TABLES = {"bot": "the outside bot", "second": "`second`", "small": "`small`", "think": "five of ours, who think"}
 SURE = 2.8      # so many errors over nothing for a yes: there are two second files, so two chances
 BEHIND = 2.0    # and nowhere so many under it
-AHEAD = 2.5     # so many errors, hand by hand, before `near` goes in the place of four-flopturn if both hold
+AHEAD = 2.5     # so many errors, hand by hand, before a later one goes in the place of an earlier one if both hold
 SHARP = 0.5     # the error of all four together has to be this small, for each second file, before anything is read
 LEAST = 8       # evenings at each table
-ORDER = ("four-flopturn", "near")
+ORDER = ("four-flopturn", "near", "several")
 
 
 def pack(place):
@@ -103,16 +103,21 @@ def main(places):
             ready[name] = "YES" if whole[0] >= SURE * whole[1] and not behind else "NO"
             print(f"{name}: {ready[name]}, {whole[0] / whole[1]:+.1f} errors, {SURE} are asked" + (": behind at " + ", ".join(behind) if behind else ""))
     print()
-    if len(names) > 1:
-        both = {k: [(tables[names[0]][k][e][0], tables[names[1]][k][e][0]) for e in tables[names[1]].get(k, {}) if e in tables[names[0]].get(k, {})] for k in TABLES}
+    def apart(one, other):
+        """What `one` wins more than `other` on the evenings that both played, each table alike."""
+        both = {k: [(tables[other][k][e][0], tables[one][k][e][0]) for e in tables[one].get(k, {}) if e in tables[other].get(k, {})] for k in TABLES}
         parts = [mean([y - x for x, y in v]) for v in both.values() if len(v) > 1]
-        apart = together(parts) if parts else (0.0, float("inf"))
-        print(f"{names[1]} less {names[0]}, on the evenings that both played: {cell(apart, practice or all(ready.values()))}")
-        if list(ready.values()) == ["YES", "YES"]:
-            print(f"both hold: {names[1] if apart[0] >= AHEAD * apart[1] else names[0]} goes into the next exam")
-    yes = [n for n in names if ready[n] == "YES"]
-    if len(yes) == 1:
-        print(f"{yes[0]} goes into the next exam" + ("" if all(ready.values()) else ", unless the other one holds too and is ahead by the rule, when it is whole"))
+        return together(parts) if parts else (0.0, float("inf"))
+
+    for i, one in enumerate(names):
+        for other in names[:i]:
+            print(f"{one} less {other}, on the evenings that both played: {cell(apart(one, other), practice or ready[one] and ready[other])}")
+    goes = None
+    for name in names:
+        if ready[name] == "YES" and (goes is None or (lambda x: x[0] >= AHEAD * x[1])(apart(name, goes))):
+            goes = name
+    if goes:
+        print(f"{goes} goes into the next exam" + ("" if all(ready.values()) else ", unless one that isn't whole yet holds too and is ahead by the rule"))
 
     keys = set.intersection(*(set(c) for c in clock.values())) if clock else set()
     for street, word in enumerate(["flop", "turn", "river"], 1):

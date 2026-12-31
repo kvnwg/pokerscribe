@@ -8,11 +8,14 @@
 # It runs from a tree of its own that holds COMMIT to the letter (README.md, "For the free machines"), and touches no other work of the machine: a push lays the rows on top of what BRANCH holds, and nothing else.
 # It builds `forks` and `think_clock`, checks the files and the card groups against their sha256, plays its share of ROUNDS (400) and ends, or when MINUTES (600) are over, counted anew after each start, or at UNTIL (2027-01-01T06:00Z), and pushes the rows UNREAD to BRANCH every 15 minutes.
 # A machine without one of the strangers leaves out his tables and says so. The outside bot's tables alone, if too few machines hold it: ONLY=outside MACHINE=K/N.
-# The try: PRACTICE=1 with FIVE, FIVE_CARDS, ADVISER, ADVISER_CARDS, SECOND_ADVISER and SECOND_ADVISER_CARDS or neither, and any of SMALL, SECOND with their _CARDS (any files; PATCH too, if there is one), BOT=blueprint:FILE?tables=DIR&read=... in the outside bot's place, BIN, REMOTE, SIZE, HANDS, ROUNDS, CLOCK.
+# SEVERAL=1 in front of every line (README.md, "Several files"; only after the lab's yes): one arm more, four-flopturn, big-tree and near asked together (`adviser-form=mean`), on evenings of
+# its own (FROM=400), in a folder and packs of its own. It needs all three. SEVERAL=four-flopturn+big-tree: without near.
+# The try: PRACTICE=1 with FIVE, FIVE_CARDS, ADVISER, ADVISER_CARDS, SECOND_ADVISER and SECOND_ADVISER_CARDS or neither, and any of SMALL, SECOND with their _CARDS (any files; BIG and BIG_CARDS for SEVERAL; PATCH too, if there is one), BOT=blueprint:FILE?tables=DIR&read=... in the outside bot's place, BIN, REMOTE, SIZE, HANDS, ROUNDS, CLOCK.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
-J=docs/research/runs/strong_map/kit; ROWS=$J/rows-2      # rows/ and ~/two-files are those of the first kit (ce63a8097), which plays other hands: never read here
-export W="${W:-$HOME/two-files-2}"; export OUT="$W/out"; mkdir -p "$OUT"
+[ "${SEVERAL:-}" != 1 ] || SEVERAL=four-flopturn+big-tree+near
+J=docs/research/runs/strong_map/kit; OWN=two-files${SEVERAL:+-several}-2; ROWS=$J/rows${SEVERAL:+-several}-2      # rows/ and ~/two-files are those of the first kit (ce63a8097), which plays other hands: never read here
+export W="${W:-$HOME/$OWN}"; export OUT="$W/out"; mkdir -p "$OUT"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 fail() { echo "NOT STARTED: $*"; exit 1; }
 runs() { [ -s "$W/pid" ] && [ -r "/proc/$(cat "$W/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "strong_map/kit/play.sh run"; }
@@ -28,11 +31,12 @@ fi
 [[ "${MACHINE:-}" =~ ^([0-9]+)/([0-9]+)$ ]] && M=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$M" -ge 1 ] && [ "$M" -le "$N" ] || fail "MACHINE=3/8"
 [ -z "${ONLY:-}" ] || [ "$ONLY" = outside ] || fail "ONLY=outside, or nothing"
 [ -z "${UNTIL:-}" ] || date -d "$UNTIL" > /dev/null 2>&1 || fail "UNTIL=2027-01-01T06:00Z"
+case "${SEVERAL:-}" in "") ;; four-flopturn+big-tree|four-flopturn+big-tree+near) FROM=${FROM:-400}; export SEVERAL FROM;; *) fail "SEVERAL=1, or four-flopturn+big-tree";; esac
 [[ "${FROM:-0}" =~ ^[0-9]{1,4}$ ]] || fail "FROM=200, or nothing"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
 PACK=${ONLY:-machine}; export COMMIT MACHINE BRANCH
 
-KEEP=refs/kit/two-files-2; PACK=$ROWS/$PACK-$M-of-$N.tar.xz
+KEEP=refs/kit/$OWN; PACK=$ROWS/$PACK-$M-of-$N.tar.xz
 branch() { # what the branch holds now, under KEEP; without a branch yet, our commit. Fails if nobody answers
   local heads; heads=$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH") || return 1
   if [ -n "$heads" ]; then git fetch -q "${REMOTE:-origin}" "+refs/heads/$BRANCH:$KEEP"; else git update-ref $KEEP "$COMMIT"; fi; }
@@ -60,8 +64,10 @@ cards() { # NAME SHA256 BUILD...: the folder with the card groups, built if it i
 
 if [ "${1:-}" != run ]; then
   ! runs || { echo "It runs already."; exit 0; }
-  old=$HOME/two-files/pid; [ "$W" = "$HOME/two-files" ] || ! [ -s "$old" ] || ! { tr '\0' ' ' < "/proc/$(cat "$old")/cmdline"; } 2>/dev/null | grep -q "strong_map/kit/play.sh run" ||
-    fail "the first kit still runs here. From its own tree: bash docs/research/runs/strong_map/kit/play.sh stop; and then this line again"
+  for old in "$HOME/two-files" "$HOME/two-files-2" "$HOME/two-files-several-2"; do
+    [ "$W" = "$old" ] || ! [ -s "$old/pid" ] || ! { tr '\0' ' ' < "/proc/$(cat "$old/pid")/cmdline"; } 2>/dev/null | grep -q "strong_map/kit/play.sh run" ||
+      fail "another kit of this kind still runs here, in $old. From its own tree: bash docs/research/runs/strong_map/kit/play.sh stop; and then this line again"
+  done
   rm -f "$W/over"; [ -z "$(git status --porcelain -uno)" ] || fail "there are changes here that aren't committed"
   [ "$(git rev-parse HEAD)" = "$COMMIT" ] || fail "this tree isn't $COMMIT. Its own: git fetch origin $COMMIT; git worktree add --detach ~/two-files-tree-2 $COMMIT; and the start line from there"
   branch || fail "the branch $BRANCH can't be asked for"
@@ -71,7 +77,7 @@ if [ "${1:-}" != run ]; then
 fi
 
 # --- the detached part ---
-echo $$ > "$W/pid"; end=${UNTIL:+$(date -d "$UNTIL" +%s)}; end=${end:-$(($(date +%s) + ${MINUTES:-600} * 60))}; NAME="TWO FILES AGREE, ${ONLY:+$ONLY, }${PRACTICE:+PRACTICE, }MACHINE $M OF $N"
+echo $$ > "$W/pid"; end=${UNTIL:+$(date -d "$UNTIL" +%s)}; end=${end:-$(($(date +%s) + ${MINUTES:-600} * 60))}; NAME="TWO FILES AGREE, ${SEVERAL:+SEVERAL, }${ONLY:+$ONLY, }${PRACTICE:+PRACTICE, }MACHINE $M OF $N"
 stop() { say "STOPPED: $*"; push "$NAME: STOPPED, $*"; exit 1; }
 if [ -z "${PRACTICE:-}" ]; then
   unset SIZE HANDS CLOCK BOT SMALL SECOND PARTS LAST ROUNDS
@@ -85,6 +91,12 @@ if [ -z "${PRACTICE:-}" ]; then
   # An hour's practice never gives the same file twice, so there is no sha256 to check it against: it goes into the rows.
   SECOND_ADVISER=${SECOND_ADVISER:-$HOME/bots/near/near.bps} SECOND_ADVISER_CARDS=${SECOND_ADVISER_CARDS:-$HOME/abstraction/k60n}
   [ -s "$SECOND_ADVISER" ] && [ -s "$SECOND_ADVISER_CARDS/river.abs" ] && [ -s "$SECOND_ADVISER_CARDS/turn.abs" ] && [ -s "$SECOND_ADVISER_CARDS/flop.abs" ] || { SECOND_ADVISER=; say "WITHOUT near: that arm is left out"; }
+  BIG= BIG_CARDS=
+  if [ -n "${SEVERAL:-}" ]; then
+    BIG=$(place "big-tree in its small form" 05a2ae6814f43a49e8a1cc17c04909ca39b1ba1e10170a34ea6a7f74404d154c ~/bots/big-tree/strategy.bps ~/bots/big-tree/*.bps) || stop "big-tree is missing"
+    BIG_CARDS=$FIVE_CARDS      # the two have the same card groups (exam/thinker/FROZEN_FIVE.md)
+    [[ $SEVERAL != *near ]] || [ -n "$SECOND_ADVISER" ] || stop "near is missing. Without it: SEVERAL=four-flopturn+big-tree"
+  fi
   SMALL= SECOND=
   if [ -z "${ONLY:-}" ]; then
     SMALL=$(place small ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd ~/bots/stranger/strategy.bps ~/bots/stranger/*.bps) &&
@@ -102,11 +114,17 @@ COUNCIL="council:$FIVE?tables=$FIVE_CARDS&$T${P:+&patch=$P}&kinds=GTDR&notes=on&
 # The thinking, today's and with the second file asked: they differ in the one word alone.
 THINK="streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@$FILE"
 # Each arm is today's bot with a second file, less today's bot; all arms on the same cards.
-NAMES=(four-flopturn) FILES=("$ADVISER") MORE=("adviser=$ADVISER?tables=$ADVISER_CARDS&")
-[ -z "${SECOND_ADVISER:-}" ] || { NAMES+=(near); FILES+=("$SECOND_ADVISER"); MORE+=("adviser=$SECOND_ADVISER?tables=$SECOND_ADVISER_CARDS&"); }
+sha() { sha256sum "$1" | cut -d ' ' -f 1; }
+NAMES=(four-flopturn) SHAS=("$(sha "$ADVISER")") MORE=("adviser=$ADVISER?tables=$ADVISER_CARDS&")
+[ -z "${SECOND_ADVISER:-}" ] || { NAMES+=(near); SHAS+=("$(sha "$SECOND_ADVISER")"); MORE+=("adviser=$SECOND_ADVISER?tables=$SECOND_ADVISER_CARDS&"); }
+if [ -n "${SEVERAL:-}" ]; then
+  more="${MORE[0]}adviser-and=$BIG?tables=$BIG_CARDS&adviser-form=mean&" its=${SHAS[0]}+$(sha "$BIG")
+  [[ $SEVERAL != *near ]] || { more+="adviser-and=$SECOND_ADVISER?tables=$SECOND_ADVISER_CARDS&"; its+=+${SHAS[1]}; }
+  NAMES+=(several); MORE+=("$more"); SHAS+=("$its")
+fi
 ARMS=; for more in "${MORE[@]}"; do ARMS+="${ARMS:+,}more:both:$COUNCIL|over:$more$THINK than both:$COUNCIL|over:$THINK"; done
 # Who the second files are goes into the rows; a machine that has other ones than the rows from before doesn't play on.
-who=$(for i in "${!NAMES[@]}"; do echo "{\"arm\":$i,\"name\":\"${NAMES[i]}\",\"sha256\":\"$(sha256sum "${FILES[i]}" | cut -d ' ' -f 1)\"}"; done)
+who=$(for i in "${!NAMES[@]}"; do echo "{\"arm\":$i,\"name\":\"${NAMES[i]}\",\"sha256\":\"${SHAS[i]}\"}"; done)
 [ ! -s "$OUT/advisers.jsonl" ] || [ "$(cat "$OUT/advisers.jsonl")" = "$who" ] || stop "the rows from before have other second files"
 echo "$who" > "$OUT/advisers.jsonl"
 declare -A HIS=([bot]="${BOT:+plcp:$BOT?tables=${BOT_CARDS:-}}" [small]="${SMALL:+blueprint:$SMALL?tables=${SMALL_CARDS:-}&$O}" [second]="${SECOND:+blueprint:$SECOND?tables=${SECOND_CARDS:-}&$O}")

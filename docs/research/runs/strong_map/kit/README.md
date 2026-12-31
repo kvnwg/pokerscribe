@@ -92,6 +92,24 @@ bash docs/research/runs/strong_map/kit/play.sh stop
 
 **How long is enough?** `python3 -B docs/research/runs/strong_map/kit/read.py rows/*.tar.xz` says it after the first two rounds, by the errors alone. **To read it, once,** the same line when it no longer says NOT YET.
 
+## Several files (built 31 December, off; not to be played before the lab has said yes)
+
+[`../README.md`](../README.md), "More advisers": in the lab the move that is ahead by the most *on average* over four files beats the pair on hands that had been looked at. If 36,000 fresh hands there say so too, this asks it of the real files.
+
+**One arm more, `several`:** today's best bot with `five`, `four-flopturn`, `big-tree` and `near` asked together (`adviser=` for the first, `adviser-and=` for the others, `adviser-form=mean`), less today's bot, beside the pairs on the same cards. `SEVERAL=four-flopturn+big-tree` leaves `near` out, for machines without it; all machines of one reading have to ask the same files.
+
+**The rule, before anything of it is counted.** It is a question of its own on evenings that nobody has played (rounds 400 and on), read once by `read.py`, with the same NOT YET as above:
+
+- **YES** if `several` is at least 2.8 errors over nothing at all four tables together, and at no single one 2 errors behind.
+- **It goes into the exam in the place of the pair** that this kit's first reading chose only if it is ahead of that pair by **2.5 errors**, hand by hand on these new evenings. Otherwise the pair stays: it asks fewer files and takes less time.
+
+```
+SEVERAL=1 COMMIT=<COMMIT, whole> MACHINE=K/N BRANCH=<a branch of its own> SECOND_ADVISER=<near.bps> SECOND_ADVISER_CARDS=<folder k60n> UNTIL=... bash docs/research/runs/strong_map/kit/play.sh
+SEVERAL=1 bash docs/research/runs/strong_map/kit/play.sh look        (and stop)
+```
+
+`big-tree` is looked for in `~/bots/big-tree` by its sha256; its card groups are `five`'s. The folder is `~/two-files-several-2`, the packs are `kit/rows-several-2/`, and it doesn't start as long as another kit of this kind runs on the machine.
+
 ## Tried here
 
 **31 December, 06:15 to 06:45 UTC,** with the lab's files and one second file, blocks of 2 evenings of 20 hands, practice seeds, from a tree of its own, pushing to a copy of the repository: one machine with two rounds of all four tables, stopped on purpose in the middle of the clock and started again; the same once more with its folder gone (it took its rows from the branch and played nothing twice); then one round as 1/2 and 2/2, whose rows are the same to the last digit as the one machine's; then the outside bot's table alone. Every row, push and headline was there, and `read.py` showed errors and no figures.
