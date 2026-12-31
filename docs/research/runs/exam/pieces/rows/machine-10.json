@@ -1,1 +1,1 @@
-{"machine": 10, "of": {"settings": "3725c7e091c554fd", "engine": "02363b78dd2501ef20bc0e3b44ce693158dc1dbe"}, "playing": ["think-2", 72, 12, 1798758442], "died": [], "fcpa6 differs": false, "speed": {"strong think": [2160, 1665]}, "done": [["think-2", 60, 12]]}
+{"machine": 10, "of": {"settings": "3725c7e091c554fd", "engine": "02363b78dd2501ef20bc0e3b44ce693158dc1dbe"}, "playing": ["formula-2", 0, 8, 1798760697], "died": [], "fcpa6 differs": false, "speed": {"strong think": [4680, 3906]}, "done": [["think-2", 60, 12], ["think-2", 72, 12], ["think-2", 84, 2]]}
