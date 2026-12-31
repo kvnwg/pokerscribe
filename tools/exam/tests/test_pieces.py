@@ -175,7 +175,7 @@ def test_it_closes_only_when_everything_is_known_and_tried(raw, monkeypatch):
 
 def test_no_two_parts_are_dealt_the_same_cards():
     given = K.settings()
-    for case in ("a", "b", "both"):
+    for case in ("A", "C", "b"):
         its_own_cards(X.chosen({**given, "pieces": " ".join(given["lines"][case])}))
 
 
@@ -386,8 +386,8 @@ def test_a_ruler_that_is_wrong_says_nothing(cfg, wrong, says):
 
 def test_the_sizes_come_out_for_every_case(capsys):
     given = K.settings()
-    for case in ("a", "b", "both"):
-        cfg = X.chosen({**given, "pieces": " ".join(given["lines"][case])})
+    for line, case in (("A", "both"), ("B", "both"), ("C", "a"), ("b", "b")):
+        cfg = X.chosen({**given, "pieces": " ".join(given["lines"][line])})
         assert X.case_of(cfg) == case
         monkey = {X.key_of(cfg, p) for p in X.parts(cfg).values()}
         X.sizes({**cfg, "by case": {}, "noise": {k: 1.0 for k in monkey}, "seconds": {k: 0.01 for k in monkey}})

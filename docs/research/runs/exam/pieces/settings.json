@@ -418,10 +418,6 @@
  },
  "lines": {
   "about": "Made-up lines of the three cases, for `pieces.py sizes a|b|both` and the tries",
-  "a": [
-   "deals=2",
-   "margin=0.7"
-  ],
   "b": [
    "adviser=near",
    "adviser-and=elder",
@@ -429,14 +425,30 @@
    "adviser-form=mean",
    "adviser-when=shut"
   ],
-  "both": [
+  "B": [
    "deals=2",
    "margin=0.7",
-   "adviser=near",
-   "adviser-and=elder",
-   "adviser-and=other",
-   "adviser-form=mean",
-   "adviser-when=shut"
+   "fits=10:0.15",
+   "lean=0.75",
+   "lean-streets=river",
+   "lean-when=shut"
+  ],
+  "A": [
+   "deals=2",
+   "margin=0.7",
+   "fits=10:0.15",
+   "lean=0.75",
+   "lean-on=near",
+   "lean-on=elder",
+   "lean-on=other",
+   "lean-on=coarse",
+   "lean-streets=river",
+   "lean-when=shut"
+  ],
+  "C": [
+   "deals=2",
+   "margin=0.7",
+   "fits=10:0.15"
   ]
  },
  "stand-ins": {
@@ -466,9 +478,9 @@
     "strong second": 20,
     "strong bot": 20,
     "strong think": 20,
-    "weak formula": 75,
-    "weak amateur": 75,
-    "weak learned": 75,
+    "weak formula": 79,
+    "weak amateur": 79,
+    "weak learned": 79,
     "mixed": 6,
     "plain": 70,
     "dice": 12,
@@ -476,13 +488,13 @@
     "ruler chips": 2000
    },
    "noise": {
-    "weak formula": 3.5,
-    "weak amateur": 2.3,
+    "weak formula": 3.2,
+    "weak amateur": 2.8,
     "weak learned": 1.7,
     "mixed": 3.0,
     "dice formula": 3.0,
-    "dice amateur": 2.0,
-    "dice learned": 1.5,
+    "dice amateur": 2.6,
+    "dice learned": 1.6,
     "plain formula": 7,
     "plain amateur": 7,
     "plain learned": 7,
@@ -494,10 +506,10 @@
     "strong think": 0.3
    },
    "seconds": {
-    "weak formula": 4.7,
-    "weak amateur": 5.0,
-    "weak learned": 4.2,
-    "mixed": 4.7,
+    "weak formula": 4.8,
+    "weak amateur": 4.2,
+    "weak learned": 4.4,
+    "mixed": 4.5,
     "dice formula": 4,
     "dice amateur": 4,
     "dice learned": 4,
@@ -552,9 +564,9 @@
     "strong second": 86,
     "strong bot": 86,
     "strong think": 86,
-    "weak formula": 75,
-    "weak amateur": 75,
-    "weak learned": 75,
+    "weak formula": 79,
+    "weak amateur": 79,
+    "weak learned": 79,
     "mixed": 6,
     "plain": 70,
     "dice": 12,
@@ -562,13 +574,13 @@
     "ruler chips": 2000
    },
    "noise": {
-    "weak formula": 3.5,
-    "weak amateur": 2.3,
+    "weak formula": 3.2,
+    "weak amateur": 2.8,
     "weak learned": 1.7,
     "mixed": 3.0,
     "dice formula": 3.0,
-    "dice amateur": 2.0,
-    "dice learned": 1.5,
+    "dice amateur": 2.6,
+    "dice learned": 1.6,
     "plain formula": 7,
     "plain amateur": 7,
     "plain learned": 7,
@@ -580,10 +592,10 @@
     "strong think": 2.1
    },
    "seconds": {
-    "weak formula": 4.7,
-    "weak amateur": 5.0,
-    "weak learned": 4.2,
-    "mixed": 4.7,
+    "weak formula": 4.8,
+    "weak amateur": 4.2,
+    "weak learned": 4.4,
+    "mixed": 4.5,
     "dice formula": 4,
     "dice amateur": 4,
     "dice learned": 4,
