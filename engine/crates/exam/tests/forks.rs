@@ -284,6 +284,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         last_cards: 1,
         whole_from: 0.0,
         awake: false,
+        from_three: false,
         until: Street::River,
         asked: None,
         side: 0,
@@ -845,6 +846,38 @@ impl Strategy for Quiet {
             out.push(if public.legal_actions().check { Action::Check } else { Action::Call }, raised);
         }
     }
+}
+
+/// Two that differ only where a street begins with three or more in: whoever leaves the hands in which nothing can count any more finds the same, to the last digit, and asks for less.
+#[test]
+fn hands_in_which_two_cannot_differ_are_left() {
+    struct Crowd(Shared, Shared);
+    impl Strategy for Crowd {
+        fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+            let street = public.street();
+            // Who hadn't folded when the street began: whoever hasn't by now, and whoever folded on it.
+            let folded_here = public.history().iter().filter(|m| m.street == street && matches!(m.action, Action::Fold)).count();
+            let inside = (0..public.num_players()).filter(|&s| !public.is_folded(s)).count() + folded_here;
+            let other = street != Street::Preflop && inside > 2;
+            if other { &self.0 } else { &self.1 }.action_probs(public, hole, out);
+        }
+    }
+    let (other, plain): (Shared, Shared) = (Arc::new(OTHER), Arc::new(PLAIN));
+    let crowd: Shared = Arc::new(Crowd(Arc::clone(&other), Arc::clone(&plain)));
+    for five in [|| Five::Strong(Arc::new(Cards { soft: true, ..PLAIN })), || Five::Minds(Arc::new(Cards { soft: true, ..PLAIN }))] {
+        let of = |from_three: bool| {
+            let mut table = job(vec![versus(Arc::clone(&crowd), Arc::clone(&plain))], five(), false);
+            (table.hands, table.ways, table.last_cards, table.own_parts, table.from_three) = (200, vec![Hands::Own, Hands::All], 4, 5, from_three);
+            table.row(0).unwrap().arms[0]
+        };
+        let (all, some) = (of(false), of(true));
+        assert!(some.forks > 20 && some.forks == all.forks && some.ways == all.ways, "{} forks, {:?} and {:?}", some.forks, some.ways, all.ways);
+        assert!(some.odd == 0 && some.decisions < all.decisions, "{} decisions of {}", some.decisions, all.decisions);
+    }
+    // One bot by itself can't be alike with anybody.
+    let mut alone = job(vec![arm(OTHER)], Five::Weak(Kind::Amateur), false);
+    alone.from_three = true;
+    assert!(alone.row(0).is_err());
 }
 
 /// Two bots in one chair: what the first wins more than the second is what their chips say and what two counts say, only calmer. Two that play alike

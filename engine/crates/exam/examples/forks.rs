@@ -4,7 +4,7 @@
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|minds:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--own 200] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
-//!       [--ways dealt,own,all] [--own-parts N] [--last-cards N] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no] [--steps yes]
+//!       [--ways dealt,own,all] [--own-parts N] [--last-cards N] [--whole-from BB] [--awake yes] [--from-three yes] [--until flop|turn|river] [--threads 4] [--each no] [--steps yes]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]] [--turns whole:POT:RIVERS:RARE [--thinks NAME]]
 //! ```
 //!
@@ -53,6 +53,9 @@
 //!
 //! `--steps yes`: for `more:`, each arm's sum by the first step in which its two bots differ with a hand, as [street, kind, how often, chips]: kind 0 fold, 1 check, 2 call, 3 raise;
 //! how often the second of the two makes that step: 0 under 1 in 100, 1 under 1 in 10, 2 more often (`exam::forks::Sums::first`). Not for streets that are worked out as a whole.
+//!
+//! `--from-three yes`: for `more:`, two that can differ only on a street that begins with three or more in (`adviser-many=only`, and nothing else between them): a hand is
+//! left as soon as a street begins with two and both have played alike so far, for nothing can count any more (`exam::forks::Job::from_three`). Several times as fast.
 //!
 //! `ask:WORDS:NAME`: a council, one with a searcher or a file that also puts the one-blind question (`search::ask`). It keeps its notes for a table number.
 //!
@@ -356,6 +359,11 @@ fn main() -> Result<(), String> {
             None | Some("no") => false,
             Some("yes") => true,
             Some(x) => return Err(format!("--awake {x}: yes or no")),
+        },
+        from_three: match args.get("--from-three").copied() {
+            None | Some("no") => false,
+            Some("yes") => true,
+            Some(x) => return Err(format!("--from-three {x}: yes or no")),
         },
         until: match args.get("--until").copied() {
             None | Some("river") => Street::River,

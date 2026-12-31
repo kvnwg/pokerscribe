@@ -98,6 +98,7 @@ fn main() -> Result<(), String> {
         last_cards: 1,
         whole_from: 0.0,
         awake: false,
+        from_three: false,
         until: nlhe::Street::River,
         asked: None,
         side: 0,

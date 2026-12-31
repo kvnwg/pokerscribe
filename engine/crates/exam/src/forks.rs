@@ -316,6 +316,10 @@ pub struct Job {
     /// A bot that remembers thinks in the hands that aren't looked at too ([`Job::whole_from`]), so its notes are its own. Slower, and nothing is left that
     /// isn't exact for it.
     pub awake: bool,
+    /// For two bots in one chair ([`Plays::Versus`]) that can differ only on streets that begin with three or more in (`adviser-many=only`, and nothing else between them): on a street
+    /// that begins with two, if both have played the hand alike so far with every hand they could hold, nothing can count any more, and the rest is played as one that isn't looked at
+    /// ([`Job::whole_from`], [`Job::awake`]). It saves most of the thinking and changes no figure but by the notes. **Whoever asks for it has to know that they can't differ there.**
+    pub from_three: bool,
     /// The last street whose decisions are looked at. Later ones count nothing, and a bot that remembers plays them by its cheaper play
     /// ([`Remembers::rest`]), so its chips aren't its own any more. The sums of the streets that are looked at stay what they are: nothing that is
     /// played later in the hand is in them. (The notes of one that remembers come partly from hands played so, as with [`Job::whole_from`].)
@@ -826,6 +830,9 @@ impl Job {
         if self.last_cards > 1 && !(matches!(self.five, Five::Strong(_) | Five::Minds(_)) && self.arms.iter().all(|a| matches!(a.plays, Plays::Versus(_) | Plays::Apart(_)))) {
             return Err("other last cards are for two bots in one chair, among others who say their chances".into());
         }
+        if self.from_three && !self.arms.iter().all(|a| matches!(a.plays, Plays::Versus(_))) {
+            return Err("only two bots in one chair can be alike with two in".into());
+        }
         let mut minds: Vec<Minds> = self
             .arms
             .iter()
@@ -965,6 +972,8 @@ impl Job {
         let mut part = 1.0;
         // The same for the turn ([`Job::turns`]): the rest of the hand is played without thinking.
         let (mut turn, mut resting) = (false, false);
+        // The street that is played, and whether nothing can count any more ([`Job::from_three`]).
+        let (mut street, mut alike) = (Street::Preflop, false);
         let mut attack = match &self.five {
             Five::Attacker(config) => {
                 let knows = |who: Option<&Arm>| {
@@ -1003,6 +1012,20 @@ impl Job {
             let looked = state.street().index() <= self.until.index();
             if !looked {
                 minds.iter_mut().flatten().for_each(|m| m.rest());
+            }
+            if self.from_three && state.street() != street {
+                street = state.street();
+                let inside = (0..state.num_players()).filter(|&s| !state.is_folded(s)).count();
+                if seen.two.is_some() && weight > 0.0 && inside < 3 && !state.is_folded(HERO) {
+                    self.catch_up_two(&state, HERO, &mut seen);
+                    let two = seen.two.as_ref().expect("two in this chair");
+                    if two.weights[0] == two.weights[1] {
+                        (weight, alike) = (0.0, true);
+                        if !self.awake {
+                            minds.iter_mut().flatten().for_each(|m| m.rest());
+                        }
+                    }
+                }
             }
             if state.street() == Street::Turn && !turn {
                 turn = true;
@@ -1115,6 +1138,10 @@ impl Job {
                     sums.pricing += from.elapsed().as_secs_f64();
                 }
                 a
+            } else if alike && !self.awake && matches!(self.five, Five::Minds(_)) {
+                probs.clear();
+                self.plain.action_probs(&PublicState::new(&state), state.hole_cards(seat), &mut probs);
+                probs.sample(u).expect("a play")
             } else {
                 self.others_move(&state, seat, u, mix(own, 2 + seat as u64), table, players, attack.as_mut().map(|a| &mut a.file), &mut probs)
             };

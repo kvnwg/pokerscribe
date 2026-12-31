@@ -585,7 +585,7 @@ The pair won +1.1 ± 0.2 there over the file alone, found after the fact. The fr
 
 *The advisers were asked twice: the first time the program wrote no leads, since in these pots no bot was named whose mix they could be ahead of. Nothing could be read from that, and nothing was.*
 
-#### Which form goes to the real files? (the rule written 20:36 UTC, before any of these hands is asked)
+#### Which form goes to the real files? (the rule written 20:31 UTC, before any of these hands is asked)
 
 The manager wants this on the real files. The two forms are level above, and both lack the table where fine files lost in pots of two. So before anything is played on real files: 100,000 fresh hands with five of the coarse stranger (`many-c`, seed 1,321,892), and the coarse file asked at all four tables (`kinds-many-...`, [`kinds.py`](kinds.py) `ROWS many`). bb/100 over the file alone; the three tables together are half the outside bot's and a quarter each stranger's.
 
