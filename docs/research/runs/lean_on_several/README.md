@@ -66,7 +66,9 @@ This is the thing in the middle. Our bot thinks as always, but it is told: **"wi
 - it keeps mixing its moves, and it sees what a clever answer would cost it,
 - and p is one dial: 0 is today's thinking, 1 is "I'm sure he is one of these files".
 
-Leaning on **our own file alone** was tried on 30 December and lost 1.2 ± 0.2 bb/100. New here: it leans on **several files that sort cards in different ways**, so that a mistake of one of them is only a part of what the bot expects.
+New here: it leans on **several files that sort cards in different ways**, so that a mistake of one of them is only a part of what the bot expects.
+
+*Corrected at 17:45 UTC:* this page said before that leaning on our own file alone had been tried on 30 December and lost 1.2 ± 0.2 bb/100. That was something else with the same name ([`../two_gears/README.md`](../two_gears/README.md), `anchor=4`): there **both** players, we too, paid for every step away from our file. Here only the other player is expected to follow the files, now and then, and we answer as we like. What that test does say about this one: it lost at a table of strangers with another tree and other bet sizes, so whoever expects too much of our own book pays among people who don't play like it.
 
 ## The word
 
@@ -135,6 +137,8 @@ Seeds 1,322,281 to 1,322,320 (`docs/research/seeds.json`, `lean-on-several`):
 | 315 to 317 | the enemy on the river |
 | 318 to 320 | the flop, in the night after the turn |
 | the rest | held |
+| 1,322,481 to 483 | our own file alone, the river |
+| 1,322,484 to 520 | held |
 
 ## What this can't see
 
@@ -158,6 +162,25 @@ Seeds 1,322,281 to 1,322,320 (`docs/research/seeds.json`, `lean-on-several`):
 - **24,000 hands at each table**, about 5,600 flop decisions. By the spread in 33 practice decisions that is about ± 0.15 bb/100 a table for lean 0.5, ± 0.3 for 0.75 and for the step. Seeds 318 to 320.
 - **What it sees less well than the turn's:** after the flop decision our plain file plays the turn and the river, not the thinking bot. The later the street, the less this matters; here it matters most.
 - **A warning from the practice rows** (33 decisions, by what the files say and not by who sat there): leaning on the flop didn't win more even from the files themselves (-0.01 to -0.05 bb a decision, about the size of the error). On the river it plainly did. The prices at the flop's end, which don't lean, may be the reason. So I expect less here than on the river.
+
+## Our own file alone (planned at 17:45 UTC, before a figure of it was seen)
+
+The control of the two runs above leaned on `five` and nobody else. At 0.5 it won +0.77 ± 0.07 over today's river thinking, two thirds of what all the files win, and at the outside bot's table the same as they do. It needs **no other file**, so every machine and the owner's Mac could play it at once. At 0.75, where the gain was largest, it was never played. So it gets a test of its own, on fresh hands:
+
+| Form | What for |
+| --- | --- |
+| today | the zero |
+| **lean 0.75 on `five` alone** | **the only one that is judged** |
+| lean 0.75 on all files of the table | how much the other files add at 0.75 |
+| lean 1 on `five` alone | a look at the end of the dial. It decides nothing: at 1 nothing holds an enemy back any more |
+
+- **The line (the manager's):** yes if it is over today's thinking by 3 errors at the three tables together, and behind at none.
+- **240,000 hands at each table**, `RUN=alone`, seeds 1,322,481 to 483, read once. Without the step nobody has to ask the files what each move is worth, so a block takes less time than before.
+- **On the same rivers as the enemy's test** (`RUN=enemy-alone`): what an enemy who knows everything wins from this form, beside lean 0.5 and 0.75 on all files.
+- **On the same turn decisions as the turn's test** (`RUN=turn-alone`): this form beside the others. **It decides nothing there;** the turn's own plan stays as it is.
+- The reader is `alone.py`. For the last two it lays the rows of both runs beside each other, and stops if the same river or decision isn't priced the same to the last digit.
+
+**What it can't say:** `five` alone expects everybody to play our own book. At these three tables that was right often enough, also at `small`, where it is most wrong. Somebody further away from us than `small` isn't among them.
 
 ## What an enemy makes of it (written at 17:00 UTC, before a figure was seen)
 
