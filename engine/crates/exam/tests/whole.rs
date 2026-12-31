@@ -91,6 +91,13 @@ fn our_best_bot_bears_every_new_word() {
     for form in ["agree", "mean", "least"] {
         open(&shut.replace("&adviser-plays=200", &format!("&adviser-plays=200&adviser-and={third}?tables={}&adviser-form={form}", tables.display())));
     }
+    // Those that lean on files, alone and with others asked beside it, as the panel's kit writes them.
+    let on = |word: &str| [&second, &third].map(|file| format!("&{word}={file}?tables={}", tables.display())).concat();
+    for streets in ["river", "turn+river"] {
+        let lean = format!("lean=0.75&lean-streets={streets}{}&", on("lean-on"));
+        open(&real.replace("|over:", &format!("|over:{lean}lean-when=shut&")));
+        open(&real.replace("|over:", &format!("|over:adviser={second}?tables={0}&adviser-and={third}?tables={0}&adviser-form=mean&{lean}adviser-when=shut&lean-when=shut&", tables.display())));
+    }
     // Two learned players of five are weak, the others are a strong file. Each bot plays the same 200 hands, and the one with every word plays them twice.
     let all = with(&|_| true);
     let others = || Others::Mixed(Kind::Learned, 2, open(&format!("blueprint:{second}?tables={}&read=never-all-in&map=1", tables.display())));

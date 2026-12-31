@@ -13,6 +13,7 @@
 //!      [--again ROWS]          no hands of its own: the decisions of these rows (same --seed, --part and --draws) once more, on the same draws;
 //!                              without --bot, against the mix `b` that stands in them, so that nobody has to think again; the mixes `c` of `--also` as well, and `ahead`
 //!                              then says how far each helper's pick is ahead of each of these, with the error
+//!      [--leads yes]           `leads`: by helper, how far every move is ahead of the bot's mix, with the error; and every move is paid
 //! ```
 //!
 //! The file sits in seat 0 with the button going round, `--others` in the five other seats. `--helpers` are other strong strategies: each picks a move as well, by
@@ -52,6 +53,8 @@ struct Map {
     also: Vec<Shared>,
     menus: abstract_game::TableMenus,
     draws: usize,
+    /// Every move is paid, by 4,000 draws or more, and every helper says of every move how far it is ahead of the bot's mix.
+    leads: bool,
 }
 
 fn name(action: Action) -> String {
@@ -102,7 +105,7 @@ impl Map {
         let every: Vec<usize> = (0..moves.len()).collect();
 
         // The move that the draws of `them` pick, and how far it is ahead of the file's mix (and of the bot's) on these same draws.
-        let pick = |them: &Them, seed: u64| -> Option<(usize, usize, (f64, f64), (f64, f64), Vec<f64>, Vec<(f64, f64)>)> {
+        let pick = |them: &Them, seed: u64| -> Option<(usize, usize, (f64, f64), (f64, f64), Vec<f64>, Vec<(f64, f64)>, Vec<(f64, f64)>)> {
             let mut its = Draws::new(&public, state.hole_cards(HERO), &*self.file, them, &moves, seed)?;
             let best = match race {
                 Some(most) => its.best(most, &used)?,
@@ -111,19 +114,20 @@ impl Map {
                     (0..moves.len()).max_by(|&a, &b| its.mean(a).total_cmp(&its.mean(b)))?
                 }
             };
-            Some((best, its.won[best].len(), its.ahead(best, &file), bot.as_ref().map_or((0.0, 0.0), |b| its.ahead(best, b)), (0..moves.len()).map(|a| its.mean(a)).collect(), also.iter().map(|m| its.ahead(best, m)).collect()))
+            Some((best, its.won[best].len(), its.ahead(best, &file), bot.as_ref().map_or((0.0, 0.0), |b| its.ahead(best, b)), (0..moves.len()).map(|a| its.mean(a)).collect(), also.iter().map(|m| its.ahead(best, m)).collect(),
+                bot.iter().filter(|_| self.leads).flat_map(|b| every.iter().map(|&a| its.ahead(a, b)).collect::<Vec<_>>()).collect()))
         };
         let (x, n, seen, seen_bot, ..) = pick(&self.others, mix(seed ^ 1))?;
         // Somebody else's idea of the same spot. If it says that nobody could come here, the file's move stands.
         let asking = std::time::Instant::now();
         let helped: Vec<_> = self.helpers.iter().enumerate().map(|(i, them)| pick(them, mix(seed ^ 2 ^ (i as u64) << 8))).collect();
         let asking = asking.elapsed().as_secs_f64();
-        let mut asked: Vec<usize> = used.iter().copied().chain([x]).chain(helped.iter().flatten().map(|h| h.0)).collect();
+        let mut asked: Vec<usize> = used.iter().copied().chain([x]).chain(helped.iter().flatten().map(|h| h.0)).chain(every.iter().copied().filter(|_| self.leads)).collect();
         asked.sort_unstable();
         asked.dedup();
         let mut pays = Draws::new(&public, state.hole_cards(HERO), &*self.file, &self.others, &moves, mix(seed ^ 3))?;
         if asked.len() > 1 {
-            pays.more(n.max(self.draws / 2), &asked)?;
+            pays.more(n.max(self.draws / 2).max(if self.leads { 4_000 } else { 0 }), &asked)?;
         }
         let round = |x: f64| (x * 1e4).round() / 1e4;
         // For a mix of moves: what the others' own pick wins more, and what each helper's does, each with how far it was ahead where it was picked.
@@ -154,6 +158,9 @@ impl Map {
             bot.iter().for_each(|&(a, p)| b[a] = round(p));
             line["b"] = json!(b);
             line["bot"] = against(bot, seen_bot, false);
+            if self.leads {
+                line["leads"] = json!(helped.iter().map(|h| h.as_ref().map(|h| h.6.iter().map(|&l| two(l)).collect::<Vec<_>>())).collect::<Vec<_>>());
+            }
         }
         if !also.is_empty() {
             line["c"] = json!(also.iter().map(|its| {
@@ -185,7 +192,7 @@ fn main() -> Result<(), String> {
     }).collect::<Result<Vec<_>, String>>()?;
     let bot = args.contains_key("--bot").then(|| open("--bot")).transpose()?;
     let also = args.get("--also").map_or(Ok(Vec::new()), |names| names.split(';').map(|n| search::agents::strategy(n).map(|x| x.strategy)).collect::<Result<Vec<Shared>, String>>())?;
-    let map = Map { file: opened.strategy, others: Them { plays: open("--others")?, reads: None }, helpers, bot, also, menus: table.game().menus().clone(), draws: number("--draws", 4000)? as usize };
+    let map = Map { file: opened.strategy, others: Them { plays: open("--others")?, reads: None }, helpers, bot, also, menus: table.game().menus().clone(), draws: number("--draws", 4000)? as usize, leads: args.get("--leads") == Some(&"yes") };
     let (seed, first, count, often, part) = (need("--seed")?.parse::<u64>().map_err(|_| "--seed")?, number("--first", 0)?, number("--hands", 1000)?, number("--often", 100)?.max(1), need("--part")?);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4)? as usize).build().map_err(|e| e.to_string())?;
     let since = number("--from", 1)?;

@@ -85,7 +85,7 @@ pub enum Form {
 }
 
 /// `FILE?tables=CARDS`.
-fn a_file(value: &str) -> Result<(String, String), String> {
+pub(crate) fn a_file(value: &str) -> Result<(String, String), String> {
     let (file, cards) = value.split_once("?tables=").filter(|(f, c)| !f.is_empty() && !c.is_empty() && !c.contains('?')).ok_or(format!("{value}: FILE?tables=CARDS"))?;
     Ok((file.into(), cards.into()))
 }
@@ -140,14 +140,14 @@ pub fn plays(who: &(dyn Strategy + Send + Sync), state: &State, seat: usize, rng
     probs.sample(unit(rng)).expect("somebody decides")
 }
 
-/// By seat: every hand's chance to do what the seat did, summed up as it goes. `None` if one of them never does it. The seat `me` holds anything.
-fn hands(public: &PublicState<'_>, me: usize, others: &Them) -> Option<Vec<Vec<f64>>> {
+/// By seat: every hand's chance to do what the seat did in this hand of poker, if it plays as `others`. A seat that isn't among those `of` it is asked about holds anything.
+pub(crate) fn reach(public: &PublicState<'_>, of: &dyn Fn(usize) -> bool, others: &Them) -> Vec<Vec<f64>> {
     let all: Vec<[Card; 2]> = (0..NUM_COMBOS).map(combo_cards).collect();
     let mut at = rebuild(&config(public), &[], public.board());
     let mut out = vec![vec![1.0; NUM_COMBOS]; public.num_players()];
     for m in public.history() {
         let seat = m.seat as usize;
-        if seat != me {
+        if of(seat) {
             // Only hands that the board leaves are asked for.
             let board = at.board().to_vec();
             let live: Vec<usize> = (0..NUM_COMBOS).filter(|&c| out[seat][c] > 0.0 && !all[c].iter().any(|x| board.contains(x))).collect();
@@ -163,7 +163,12 @@ fn hands(public: &PublicState<'_>, me: usize, others: &Them) -> Option<Vec<Vec<f
         }
         at.apply(m.action).expect("it was played");
     }
-    let sums: Vec<Vec<f64>> = out.iter().map(|w| w.iter().scan(0.0, |s, &x| { *s += x; Some(*s) }).collect()).collect();
+    out
+}
+
+/// [`reach`] of everybody but the seat `me`, who holds anything, summed up as it goes. `None` if one of them never does what he did.
+fn hands(public: &PublicState<'_>, me: usize, others: &Them) -> Option<Vec<Vec<f64>>> {
+    let sums: Vec<Vec<f64>> = reach(public, &|seat| seat != me, others).iter().map(|w| w.iter().scan(0.0, |s, &x| { *s += x; Some(*s) }).collect()).collect();
     sums.iter().all(|s: &Vec<f64>| s[NUM_COMBOS - 1] > 1e-9).then_some(sums)
 }
 
