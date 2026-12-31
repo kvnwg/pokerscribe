@@ -89,7 +89,7 @@ Today's best bot to the letter (`../exam/braver/FROZEN_BRAVER.md`) against itsel
 4. `odd` has to be 0 and the chips within 3 errors of the forks. Read once, when all machines are done.
 5. **A yes** means: on to the exam, together with thinking for three and more if that passes. It adopts nothing.
 
-**The start line's program ran through once in small** on the lab files (22:57 UTC, seed 1,321,973, one session at `other` and one at `formula`): rows, pushes and headline were there, and `odd` was 0.
+**The start line's program ran through once in small** on the lab files (22:57 UTC, seed 1,321,973, one session at `other` and one at `formula`): rows, pushes and headline were there, and `odd` was 0. Again with all four forms at 02:20 UTC, 31 December (seed 1,321,974, never counted): the same; the high gear answered 92% of the questions at `other` and none at `formula`.
 
 **The third form, `soft`: `blind-river=0.05&step=4`, a small step from the book on the last card with the smaller doubt** (in since 23:48 UTC, 30 December, by the manager's word of 23:43, before any row of a real file). The map of strong tables says why (`../strong_map/README.md` on branch `claude/mixed-pots-1`, "The fresh hands, both tables", 240,000 hands at two lab strangers): on the river, over today's moves there, `step=4` with the doubt of 5% wins +2.35 ± 0.38, all of it at the stranger who is most like our file (+4.67 ± 0.53, the other +0.03 ± 0.56). `both` stands at +0.45 ± 0.21 there. Alone and without a council `step=4` lost 4.9 at the amateurs' table ([`../anchored/`](../anchored/README.md)), which is what a gear is for.
 
