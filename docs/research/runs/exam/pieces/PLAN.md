@@ -1,6 +1,6 @@
 # The pieces' exam: our best bot with every piece that has passed
 
-**Status, 31 December 2026, 20:15 UTC: READY BUT FOR THE WORDS.** The likeliest line, B with `fits=10:0.1` and `lean=0.5`, stands closed in two commits on top of this one, one for each form of `lean-streets=`; the headline names them. No counted hand is played.
+**Status, 31 December 2026: CLOSED, line B on the river alone:** `deals=2 margin=0.7 fits=10:0.1 lean=0.5 lean-streets=river lean-when=shut`. Tried word for word on this engine, every kind of table that `try` knows. It is played only if the manager names this commit. No counted hand is played.
 
 **Like you're five.** Several of us each built a new part for our bot, and each part was tried by itself. The parts that won go onto one bot. Then the bot with the new parts and our best bot of today sit down in the same chair with the same cards, many thousand times, and we count who has more. The new one has to be clearly better among strong players and must not be worse anywhere else.
 
