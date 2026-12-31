@@ -1,6 +1,6 @@
 # The library: six more small files that differ on purpose
 
-**Status, 31 December 2026, 22:27 UTC: one of six is there** ([below](#the-files)); all should be about 02:45 UTC. The list was written at 20:52 UTC, before any of the six was trained. $0, one container of four cores. Nothing is adopted by it. They never play a hand by themselves for us: our bot asks them while it thinks.
+**Status, 31 December 2026, 23:32 UTC: two of six are there** ([below](#the-files)); all should be about 02:45 UTC. The list was written at 20:52 UTC, before any of the six was trained. $0, one container of four cores. Nothing is adopted by it. They never play a hand by themselves for us: our bot asks them while it thinks.
 
 **Like you're five:** our robot guesses better what a strong stranger holds when it can ask friends who play like that stranger. Four friends are there already, but three of them bet much as our robot does. So we raise six more, each with a habit of its own: one bets only the whole pot, one only a little, one only a lot, one practised for eight minutes, one is afraid of big losses, one always wants to see the cards.
 
@@ -47,6 +47,7 @@ Behind `five`: what the file wins alone among five of `five`, less what `five` w
 | Name | Rounds | Small form | sha256 | Same as the big one | Behind `five`, bb/100 | Line 1 |
 | --- | --- | --- | --- | --- | --- | --- |
 | `careful` | 45.8M | 149.8 MB | `5fae4bb7073bc814cbfd2142b56b1197b51047ff07bfd18780000448f6376f9d` | all 1,232 million numbers | 5.12 ± 0.37 | passed: a strong player |
+| `caller` | 37.5M | 229.1 MB | `60ebf033a90c5b968d87c1fbba89046781c47c483a9a2fb1d7f2dfade5ab6848` | all 1,232 million numbers | 7.45 ± 0.46 | passed: a strong player |
 
 ## How it is made
 
