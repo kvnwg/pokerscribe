@@ -1,6 +1,6 @@
 # A map of strong tables: where does our bot still leave money among strong players?
 
-**Status, 00:18 UTC, 31 December 2026: the map stands for both strangers' tables; the outside bot's table, fresh hands for "where two files agree" and the ruler after the flop are still to come.** Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. **On the river the form to build first, for a gear that is shut at weak tables, is `blind=0.05&step=4`: +2.35 ± 0.38 over today's river moves, confirmed on fresh hands with +2.09 ± 0.39 (all of it at A's table, nothing lost at B's), where `blind=0.05` alone catches 0.1, `leaning=river` 0.3, both 0.5, and `known=0` loses 1.7. Level with it, and winning at both tables: the moves that two files agree on, all-ins left out, +2.34 ± 0.20.** $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
+**Status, 01:58 UTC, 31 December 2026: the map stands for both strangers' tables; the outside bot's table is being played, then come fresh hands for "where two files agree" and the ruler after the flop.** The near relative of our file is trained (an hour, 36 million rounds) and hasn't been asked yet. Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. **On the river the form to build first, for a gear that is shut at weak tables, is `blind=0.05&step=4`: +2.35 ± 0.38 over today's river moves, confirmed on fresh hands with +2.09 ± 0.39 (all of it at A's table, nothing lost at B's), where `blind=0.05` alone catches 0.1, `leaning=river` 0.3, both 0.5, and `known=0` loses 1.7. Level with it, and winning at both tables: the moves that two files agree on, all-ins left out, +2.34 ± 0.20.** $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
 
 ## The question
 
@@ -48,7 +48,15 @@ Practice that never counts: 1,321,900. Run by [`play.sh`](play.sh), read by [`re
 
 **The other session's figure for three or more in** (at most +7.0 ± 0.5 bb/100 on the flop and the turn) is on another lab file, so that part is counted again here with these files; it has the river too.
 
-**A check of the program:** what our file wins at each table by the first decisions' figures has to be what it wins when the hands are simply played.
+**A check of the program:** what our file wins at each table by the first decisions' figures has to be what it wins when the hands are simply played. Read so far with [check.py](check.py) (big blinds a hand of the kind counted, the figure less what the played hands won):
+
+| Row | Difference |
+| --- | ---: |
+| `before-a`, `before-b` | +0.015 ± 0.017, +0.028 ± 0.017 |
+| `river-a`, `river-b` | +0.03 ± 0.22, -0.02 ± 0.24 |
+| `many-a`, `many-b` | +0.77 ± 0.45, **-2.25 ± 1.06** |
+
+Five of the six are within two errors. `many-b` is 2.1 errors off on only 514 hands; it is asked again with the fresh rows `many-a2` and `many-b2`, and until then the figures for three or more in stand with that remark.
 
 **At the end:** three guesses at what would win most for the least work, each with the figure behind it, after a look at what was tried before (`waiting.json`, `KNOWLEDGE.md`).
 
