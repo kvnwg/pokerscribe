@@ -12,6 +12,8 @@ from read import kind
 # S: the lab's strangers who don't sit there, N: near, O: ours, R: older (our cards, other bet sizes), T: twin (other cards, our bet sizes), C: coarse (12 card groups)
 PAIRS = {"pair: near": "NO", "pair: twin": "TO", "pair: older (our cards)": "RO"}
 MEANS = {"mean: near": "NO", "mean: near, twin": "TNO", "mean: near, older": "RNO", "mean: near, coarse": "CNO", "mean: near, strangers": "SNO", "mean: near, strangers, coarse": "SCNO"}
+# After the fact (decides nothing): which file is it? A and B are the lab's two strangers one by one, so only where both can be asked.
+AFTER = {"after: ours, coarse": "CO", "after: near, A": "ANO", "after: near, B": "BNO", "after: strangers": "SO", "after: strangers, coarse": "SCO", "after: near, A, coarse": "ANCO", "after: near, twin, older": "TRNO"}
 SHARE = {"two-o2": 0.5, "two-a2": 0.25, "two-b2": 0.25}
 STREETS = {6: "flop", 8: "turn", 10: "river"}
 
@@ -19,6 +21,7 @@ STREETS = {6: "flop", 8: "turn", 10: "river"}
 def table(folder, row):
     old, hands = rows(f"{folder}/leads-{row}.jsonl")
     new, again = rows(f"{folder}/kinds-{row}.jsonl")
+    old, new = (sorted(half, key=lambda x: (x["hand"], x["at"], len(x["line"]), x["line"])) for half in (old, new))  # each run writes them as its cores finish
     assert hands == again and len(old) == len(new)
     won, often = {}, {}
     for x, y in zip(old, new):
@@ -28,9 +31,10 @@ def table(folder, row):
         n = len(x["leads"])
         x["leads"], x["y"] = x["leads"] + y["leads"], x["y"] + y["y"]
         who = {"S": list(range(n - 2)), "N": [n - 2], "O": [n - 1], "R": [n], "T": [n + 1], "C": [n + 2]}
+        who |= {"B": [0], "A": [1]} if n == 4 else {"A": [], "B": []}
         now = sum(p * v for p, v in zip(x["b"], x["v"]))
         moves = [m for m, a in enumerate(x["moves"]) if kind(a, x) != "all in"]
-        for name, letters in (PAIRS | MEANS).items():
+        for name, letters in (PAIRS | MEANS | AFTER).items():
             files = [i for c in letters for i in who[c]]
             m = same(x, files, 2, moves) if name in PAIRS else average(x, files, moves)
             for street in ("all", STREETS[len(x["board"])]):
@@ -57,6 +61,10 @@ def main(folder):
             played = sum(100 * s * tables[r][1][name] / tables[r][2] for r, s in ({only: 1.0} if only else SHARE).items())
             print(f"| {name} | {played:.1f} | {cell(name, None, 'all', only)} | {cell(name, 'pair: near', 'all', only)} | {cell(name, 'mean: near', 'all', only)} | " + " | ".join(cell(name, None, s, only) for s in STREETS.values()) + " |")
         print("\nthe coarse one beside near and the strangers: " + cell("mean: near, strangers, coarse", "mean: near, strangers", "all", only))
+    print("\nQuestion 4, the river of two-c: older's pair less near's " + cell("pair: older (our cards)", "pair: near", "river", "two-c") + ", less twin's " + cell("pair: older (our cards)", "pair: twin", "river", "two-c"))
+    print("\n| After the fact, over today's thinking | outside bot | its river | coarse stranger | its river |\n| --- |" + " ---: |" * 4)
+    for name in ["mean: near", "mean: near, strangers", "mean: near, strangers, coarse", *AFTER]:
+        print(f"| {name} | " + " | ".join(cell(name, None, s, r) for r in ("two-o2", "two-c") for s in ("all", "river")) + " |")
     print("\n| Less today's pair at | outside bot | stranger A | stranger B |\n| --- | ---: | ---: | ---: |")
     for name in MEANS:
         print(f"| {name} | " + " | ".join(cell(name, "pair: near", "all", r) for r in SHARE) + " |")

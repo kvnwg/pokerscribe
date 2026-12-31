@@ -43,6 +43,8 @@ struct Clock {
     hand: u32,
     asked: usize,
     kept: Arc<Mutex<Vec<Kept>>>,
+    /// The session itself runs in a pool of one thread. A move thinks on all of them.
+    pool: Arc<rayon::ThreadPool>,
 }
 
 impl Player for Clock {
@@ -64,7 +66,8 @@ impl Player for Clock {
                 continue;
             }
             let (before, second, start) = (search::gears::asked(), search::adviser::asked_and_not(), Instant::now());
-            let (chances, from) = self.bots[i].chances(view);
+            let bot = &mut self.bots[i];
+            let (chances, from) = self.pool.install(|| bot.chances(view));
             let took = start.elapsed().as_secs_f64();
             let (after, now) = (search::gears::asked(), search::adviser::asked_and_not());
             said[i] = chances;
@@ -115,11 +118,12 @@ fn main() -> Result<(), String> {
     let five = others(five)?;
     let bots = a[4..].iter().map(|name| search::agents::both_named(name, 0).ok_or(format!("{name}: a both: name"))?).collect::<Result<Vec<Arc<Both>>, String>>()?;
     let kept = Arc::new(Mutex::new(vec![Kept::default(); bots.len()]));
+    let pool = Arc::new(rayon::ThreadPoolBuilder::new().build().map_err(|e| e.to_string())?);
     let chair = {
         let (bots, kept) = (bots.clone(), Arc::clone(&kept));
         Agent::new("clock", move || {
             let bots = bots.iter().map(|b| Seated::new(Arc::clone(b))).collect();
-            Box::new(Clock { bots, from: from as u32, hand: 0, asked: 0, kept: Arc::clone(&kept) }) as Box<dyn Player>
+            Box::new(Clock { bots, from: from as u32, hand: 0, asked: 0, kept: Arc::clone(&kept), pool: Arc::clone(&pool) }) as Box<dyn Player>
         })
     };
     // One session after the other, so that nothing runs beside a move that is timed.

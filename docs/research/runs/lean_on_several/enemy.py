@@ -18,13 +18,30 @@ WHAT = {
 }
 
 
-def table(paths):
-    """For each thing in WHAT and each way: what it is in bb by river; and the hands, the rivers, and those left out."""
+def beside(line, more):
+    """The ways that the second run has on the same rivers, put after those of the first.
+
+    What an enemy wins from the shared ways is the same to the digit. What they win from who sits there may differ by a chip or so: lines that no way of a run gets into often are played on
+    by the plain file (`rare`), and which these are hangs on all the ways in it. So a way keeps the lead that it had over today's thinking in its own run."""
+    assert len(line["rivers"]) == len(more["rivers"]) and line["hands"] == more["hands"], "other hands"
+    for r, m in zip(line["rivers"], more["rivers"]):
+        same = lambda x: (x["deal"], x["pot"], x["values"][0], x["attack"][:3])
+        moved = [a - b for a, b in zip(r["values"][:3], m["values"][:3])]
+        assert same(r) == same(m) and max(map(abs, moved)) < 0.02 * r["pot"], "the same river isn't worked out the same"
+        r["values"] += [x + moved[1] for x in m["values"][3:]]
+        r["attack"] += m["attack"][3:]
+
+
+def table(paths, more=()):
+    """For each thing in WHAT and each way: what it is in bb by river; and the hands, the rivers, and those left out. `more`: a second run over the same rivers."""
+    second = {line["number"]: line for path in more for line in map(json.loads, open(path))}
     won, hands, failed, seen = {(k, w): {} for k in WHAT for w in WAYS}, 0, 0, set()
     for path in paths:
         for line in map(json.loads, open(path)):
             assert line["number"] not in seen, f"table number {line['number']} twice"
             seen.add(line["number"])
+            if more:
+                beside(line, second[line["number"]])
             hands += line["hands"]
             failed += line["failed"]
             for n, r in enumerate(line["rivers"]):
@@ -34,8 +51,12 @@ def table(paths):
     return won, hands, len(won["from who sits there", "today"]), failed
 
 
-def main(args):
-    tables = [table(a.split(",")) for a in args]
+def main(args, more=None):
+    """`more`: the same tables of a run with `five` alone (alone.py)."""
+    if more:
+        FORMS.extend(["lean 0.5 on five alone", "lean 0.75 on five alone", "lean 0.6", "lean 0.4"])
+        WAYS.update({name: 3 + i for i, name in enumerate(FORMS)})
+    tables = [table(a.split(","), more[i].split(",") if more else ()) for i, a in enumerate(args)]
     cell = lambda f: f"{f[0]:+.2f} ± {f[1]:.2f}"
     print(f"hands {', '.join(str(t[1]) for t in tables)}; rivers {', '.join(str(t[2]) for t in tables)}; not worked out {', '.join(str(t[3]) for t in tables)}")
     head = "".join(f" table {i + 1} |" for i in range(len(tables))) + " together |"

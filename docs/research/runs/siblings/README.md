@@ -1,6 +1,6 @@
 # Siblings: is a strong player's family worth knowing?
 
-**Status, 31 December 2026, 16:40 UTC: part 3 is read (section 5): the moves don't tell the families apart fast enough.** Part 2, what the sibling's idea wins, is still running and is read when it is whole. $0, one container, lab files. A look: it adopts nothing.
+**Status, 31 December 2026, 20:30 UTC: read, all four parts. The idea is worth a lot (+18.8 ± 1.1 bb/100 of the knower's 70.1, +13.4 ± 1.0 of it only because it is the right family), but the moves don't tell the families apart within 150 hands. So by the written line it isn't a project.** After the fact: waiting for 99 to 1 is what costs most (section 6). $0, one container, lab files. A look: it adopted nothing.
 
 **Like you're five.** Strong bots come out of a recipe: which bets they know, how they sort cards, how long they practise. Two bots from one recipe are like brothers. We can't have the very bot that sits across from us. But we could bake its brother ourselves. Does knowing the brother help? And can we see by the moves alone whose brother sits there?
 
@@ -93,6 +93,46 @@ Both tables whole, 12,000 hands and 200 players each. Every table of figures: [`
 **What it means for the project line:** it asked for both, 8 bb/100 and 150 hands. The second is missed at both tables. Part 2 is still read as written, because it says what a family would be worth if somebody knew it from elsewhere.
 
 **The practice of the files:** A 25.2 million rounds and A' 26.8 (35 minutes each), B 5.6 and B' 5.3 (4 minutes each). So the siblings practised alike.
+
+## 6. Read: what the sibling's idea wins (20:16 UTC, once, both rows whole)
+
+24,000 hands a table; all of it in [`results/forms.txt`](results/forms.txt). bb/100 over all hands, one decision at a time, over the thinking bot (without the council). It isn't what a match would show.
+
+| Adviser | alone | agree | least | mean |
+| --- | ---: | ---: | ---: | ---: |
+| the stranger itself (the roof) | +51.5 ± 1.3 | +15.9 ± 0.8 | +28.8 ± 1.0 | +39.7 ± 1.2 |
+| **its sibling** | +17.4 ± 1.2 | +8.0 ± 0.7 | +15.6 ± 0.9 | **+18.8 ± 1.1** |
+| the wrong sibling | -2.7 ± 1.3 | +4.1 ± 0.7 | +8.3 ± 0.9 | +5.4 ± 1.2 |
+| *the sibling less the wrong one* | *+20.1 ± 1.4* | *+3.9 ± 0.7* | *+7.4 ± 0.8* | *+13.4 ± 1.0* |
+
+Ours alone: +2.6 ± 1.3. The knower, all-ins included: +70.1 ± 1.6 (the map's 68.5 ± 2.3 comes back).
+
+1. **The manager's line for the win, 8 bb/100: yes.** Picked on one half and paid on the other, the best form is `mean` both times: **+18.77 ± 1.13** (A +17.7 ± 1.5, B +19.9 ± 1.7), about a quarter of what the knower wins.
+2. **More than any second strong file: yes.** The same form is **+13.41 ± 0.99** ahead of the wrong sibling's (A +9.2 ± 1.2, B +17.7 ± 1.6). Against the wrong sibling's own best form (`least`, +8.3) about 10 are left; that comparison wasn't planned.
+3. **The line for the hands, 150: no** (section 5). **The project asked for both, so it isn't one by the written line.**
+
+**Part 4, what the wrong family costs: next to nothing in `mean`, little in `alone`.** The share of players for whom A' looks likelier than ours at B's table, times what A' wins or loses there (bb/100):
+
+| B's table, only A' known | after 100 hands, by 0 / 4.6 | 150 | 300 |
+| --- | ---: | ---: | ---: |
+| `mean` (+2.2 ± 1.9) | +1.6 / +0.1 | +1.7 / +0.3 | +1.9 / +1.0 |
+| `alone` (-3.1 ± 2.0) | -2.3 / -0.1 | -2.4 / -0.5 | -2.8 / -1.4 |
+
+At A's table B' is rarely believed: from 100 hands on that costs at most 0.1 in `alone` and wins up to 0.5 in `mean`. So our own file as the second voice is the brake: with it the wrong family didn't lose at either table.
+
+**After the fact, not in the plan, and only an estimate** ([`worth.py`](programs/worth.py), [`results/worth.txt`](results/worth.txt)). If a mistake costs nothing, there is no reason to wait for 99 to 1. Each player judged hand by hand by his kinds of moves, the likeliest family's `mean` played, for a session of 300 hands:
+
+| bb/100 over the whole session | A, sibling known | B, sibling known | A, not known | B, not known |
+| --- | ---: | ---: | ---: | ---: |
+| ahead by 4.6 (99 to 1) | +3.1 | +12.8 | +0.1 | +0.4 |
+| ahead by 1 | +9.7 | +17.5 | +0.4 | +1.3 |
+| the likeliest, whoever it is | +12.6 | +19.0 | +0.7 | +1.7 |
+
+It takes part 2's figure as the same for every player, whether he is easy or hard to recognise. That is a guess.
+
+**What it doesn't show.** (a) The siblings are the best case: the same bets, groups and practice. Nobody has a real stranger's recipe. (b) Two families, small lab files, five of the same stranger at the table. (c) One decision at a time, on lab files. Such leads can shrink a lot: thinking with three in the hand said +1.60 in the lab and +0.31 on the real file. (d) No weak players and no attackers: whoever knows our library could play like one family and then leave it.
+
+**What I would do next, for the manager to decide, $0:** not a library yet. First the cheap finding: the second file's idea in the form `least` or `mean` instead of `agree`, without knowing anybody (the *wrong* sibling wins +8.3 ± 0.9 with `least` against +4.1 ± 0.7 with today's `agree`; seen after the fact, so it needs fresh hands). Then, if a library is wanted, a sibling with a *wrongly guessed* recipe (other bets or other groups), since that is what we would really have.
 
 ## Seeds
 

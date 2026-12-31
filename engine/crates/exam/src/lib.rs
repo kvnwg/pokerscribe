@@ -16,6 +16,7 @@
 //! - [`tricks`], [`habits`]: somebody who plays as a file but for one habit, thought up by hand or written by machine.
 //! - [`tiny`]: anybody who bets the least there is instead of checking.
 //! - [`recorded`]: hands from somewhere else, all cards known, seen through our council, our guess and our file.
+//! - [`seated_prices`]: two bots with a memory in one chair among weak players, their moves priced on deals drawn anew, nobody's book opened.
 //! - [`shares`]: how often players fold, call and raise, beside real people.
 //!
 //! See README.md.
@@ -37,6 +38,7 @@ pub mod people;
 pub mod play;
 pub mod reads;
 pub mod recorded;
+pub mod seated_prices;
 pub mod shares;
 pub mod spot;
 pub mod tables;

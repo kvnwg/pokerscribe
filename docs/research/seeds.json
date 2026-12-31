@@ -1901,6 +1901,62 @@
       "use": "A TIGHTER LINE FOR THE TOLD DOOR ($0, lab files, one container): 1,322,401 the evenings of the cheat in costume beside `second` at 10 + 0.15 and 10 + 0.1; 1,322,403 to 1,322,406 the cards of the weak tables (formula, amateur, learned, folk; people 1,316,671 and 1,317,841, 849, 859, tables 9,100 and up); 1,322,440 practice; the rest held",
       "registered_in": "docs/research/runs/council/alone/told_cheat/fits/README.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "two-cares",
+      "milestone": "later",
+      "seeds": [1322561, 1322600],
+      "use": "Two kinds of care for the council, one of its own for raising more (docs/research/runs/council/rest/CARE.md), $0, free machines, the real file: 1,322,561 the practice and the ruler's check in the lab (never counted), 562 to 565 the counted cards (formula, amateur, learned, the folk); the rest unused",
+      "registered_in": "docs/research/runs/council/rest/CARE.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "two-player-exam",
+      "milestone": "later",
+      "seeds": [1322361, 1322400],
+      "use": "THE TWO-PLAYER EXAM (docs/research/runs/two_players/exam/PLAN.md), $0: our best bot with the two-player book on its shelf against the same bot as it is, at a table for two. 1,322,361 the stranger's training; 1,322,362 to 373 the cards, two tests for each of six tables; 1,322,374 and 375 the attacker's deals; 1,322,391 to 400 practice, never counted; the rest held. Its weak people and evenings are the judging people 1,316,742 (test 1) and 1,316,743 (test 2) of the range exam-judging, the next free ones; the practice met those of 1,316,700.",
+      "registered_in": "docs/research/runs/two_players/exam/PLAN.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "cheats-more-dice",
+      "milestone": "later",
+      "seeds": [1322321, 1322360],
+      "use": "The cheats that we know at our best bot with deals=2, margin=0.7 and both (docs/research/runs/council/alone/told_cheat/dice/README.md), $0, real files: 1,322,321 the calm cheat's evenings, 322 the striker in costume, 323 and 324 the wild one's strikes (hiding, striking), 351 to 360 practice, never counted.",
+      "registered_in": "docs/research/runs/council/alone/told_cheat/dice/README.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "lean-on-our-own",
+      "milestone": "later",
+      "seeds": [1322481, 1322520],
+      "use": "Leaning on our own file alone (docs/research/runs/lean_on_several/README.md, on claude/search-road-1), $0: 1,322,481 to 483 the river at the outside bot's, second's and small's table, the rest held",
+      "registered_in": "docs/research/runs/lean_on_several/README.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "panel",
+      "milestone": "later",
+      "seeds": [1322141, 1322180],
+      "use": "Which of our files are asked beside our best bot's own, and how they are heard (docs/research/runs/strong_map/panel/README.md), $0: 1,322,141 the clock, 142 to 145 the pick's tables, 146 to 149 the check's, 161 to 170 practice, never counted; the rest is free.",
+      "registered_in": "docs/research/runs/strong_map/panel/README.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "daring",
+      "milestone": "later",
+      "seeds": [1322521, 1322560],
+      "use": "How far less care pays for the council (docs/research/runs/council/rest/DARING.md), $0, the lab file: 1,322,521 the practice (never counted), 522 to 525 the counted cards (formula, amateur, learned, the folk); the rest unused",
+      "registered_in": "docs/research/runs/council/rest/DARING.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "the-saver",
+      "milestone": "later",
+      "seeds": [1322601, 1322640],
+      "use": "The saver (a cheat in a cheap costume until his credit under fits= lasts to the end, then he takes all he can) at tonight's exam form of our best bot, three lines, and at next (docs/research/runs/council/alone/told_cheat/saver/README.md), $0, real files: 1,322,601 all counted evenings, 1,322,640 practice, never counted.",
+      "registered_in": "docs/research/runs/council/alone/told_cheat/saver/README.md",
+      "date": "2026-12-31"
     }
   ]
 }

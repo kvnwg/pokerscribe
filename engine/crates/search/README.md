@@ -1202,6 +1202,9 @@ likely it makes a move with each hand, and it needs no tree, no card groups and 
   once somebody else has raised in this hand by a size that the file doesn't make there (`docs/research/runs/adapting/README.md`; tested
   at the exam's tables on 28 December 2026 and not taken, `x/README.md` there). On the river alone also `step=HEAT` (the file's
   mix times e^(value / heat)) and `anchor=HEAT` (a solve that pays for leaving the file), both in `anchor.rs`, with `floor=SHARE`.
+- On the river (or, with `lean-streets=`, the flop and the turn) also `lean=SHARE`, `lean-on=FILE?tables=CARDS` once for each file (`lean.rs`, off unless named): a solve in which the
+  other player, with this chance, holds and plays what these files and ours would on average, and else plays as is worst for us.
+  `docs/research/runs/lean_on_several/README.md`.
 - `search lbr6` reads it, one solve for all hands. The exam seats it by name (`arena/agents.json`).
 - Not in it: pots of three or more, the growing blind share, a clock. The flop only on our own files and the outside bot's, whose leaf values `live.rs` can work out (`streets=flop+turn+river&live=...`).
 
@@ -1927,6 +1930,7 @@ method.
 - `examples/widen_leaf.rs`: a stand-in 16-lane table file from a 7-lane one (the 9 lanes where
   both players are biased made up), for measuring memory and speed only (A4).
 - `src/over.rs`: search over any strategy, on the turn and the river, and on the flop with leaf values on the spot (`over:OPTIONS@NAME`).
+- `src/lean.rs`: solves that lean on several files (`lean=`).
 - `src/live.rs`: leaf values worked out on the spot (`live=`, `live-turn=`).
 - `src/plan_job.rs`: the Phase 7 plan as one `tools/cloud` job.
 - `src/quality/`: `search quality`, the checks of a searcher without a match (`spots.rs`, `reading.rs`,

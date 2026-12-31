@@ -1,6 +1,31 @@
 # A map of strong tables: where does our bot still leave money among strong players?
 
-**Status, 13:20 UTC, 31 December 2026: the map stands for both strangers' tables and the outside bot's. (1) The moves that two files agree on carry over, by the rule written beforehand: on fresh hands +5.5 ± 1.1 bb/100 over the thinking bot at both strangers' tables, +4.3 ± 1.3 at the outside bot's. On the real files `four-flopturn` as the second one wins in all but loses at a coarse stranger's table, so it stays off. (2) Several files are better than two: the move with the largest mean lead over four files is +6.8 ± 1.3 at the outside bot's table on 36,000 fresh hands, 4.1 ± 1.1 more than two files that agree, again by a rule written beforehand. It is built, off unless named.** Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. **On the river the form to build first, for a gear that is shut at weak tables, is `blind=0.05&step=4`: +2.35 ± 0.38 over today's river moves, confirmed on fresh hands with +2.09 ± 0.39 (all of it at A's table, nothing lost at B's), where `blind=0.05` alone catches 0.1, `leaning=river` 0.3, both 0.5, and `known=0` loses 1.7. Level with it, and winning at both tables: the moves that two files agree on, all-ins left out, +2.34 ± 0.20.** $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
+**Status, 18:45 UTC, 31 December 2026: the map stands for both strangers' tables and the outside bot's. (1) The moves that two files agree on carry over, by the rule written beforehand: on fresh hands +5.5 ± 1.1 bb/100 over the thinking bot at both strangers' tables, +4.3 ± 1.3 at the outside bot's. On the real files `four-flopturn` as the second one wins in all but loses at a coarse stranger's table, so it stays off. (2) Several files are better than two: the move with the largest mean lead over four files is +6.8 ± 1.3 at the outside bot's table on 36,000 fresh hands, 4.1 ± 1.1 more than two files that agree, again by a rule written beforehand. It is built, off unless named. (3) One of the files should be a coarse one: at a coarse stranger's table it adds 5.6 ± 0.7 and nowhere does it cost anything; fine files alone lose 5 to 9 there.** Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. **On the river the form to build first, for a gear that is shut at weak tables, is `blind=0.05&step=4`: +2.35 ± 0.38 over today's river moves, confirmed on fresh hands with +2.09 ± 0.39 (all of it at A's table, nothing lost at B's), where `blind=0.05` alone catches 0.1, `leaning=river` 0.3, both 0.5, and `known=0` loses 1.7. Level with it, and winning at both tables: the moves that two files agree on, all-ins left out, +2.34 ± 0.20.** $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
+
+## The three best guesses: what would win most for the least work
+
+**Like you're five.** Somebody who knew the others by heart would win a lot more from them. We can't know them. But we can ask a few files of ours that learned the game in different ways: "what would *you* do here?" Where most of them see the same better move, it is usually really better. That is the only new thing on this whole map that wins at every kind of table. So all three guesses are the same idea in three places, with the same files in memory.
+
+bb/100 over today's bot, lab files, one move at a time, on fresh hands and by rules written beforehand where it doesn't say otherwise:
+
+| | Where | What it won | What a knower would win there | Work that is left |
+| --- | --- | ---: | ---: | --- |
+| **1** | **Pots of two after the flop: several files, one of them a coarse one** | **+8.9 ± 1.0** at the three tables, +13.8 ± 1.6 at the coarse stranger's | 65 to 83 | The files are made and three sessions are on it. The coarse one has to be in, and the safe form has to reach the flop and the turn |
+| **2** | **Three or more in: the same files** | **+1.1 ± 0.2** at both strangers', +1.0 ± 0.3 at the outside bot's | 6 to 7 | The words for it rest in these pots today, so a small change of the engine, and nobody that I know of is on it |
+| **3** | **Before the flop: the same files** | +0.8 ± 0.3 for two that agree, *found after the fact* | 9 | Our bot doesn't think there at all, so time costs nothing. Counted tonight on 8,000,000 fresh hands (at the end of this page) |
+
+**What to know about the first one.**
+
+- **More than half of it lies before the river:** +2.5 ± 0.3 on the flop, +2.4 ± 0.4 on the turn, +4.0 ± 0.9 on the river. The flop's part is the surest of all (9 errors), and it is the street where nobody has a figure on the real files yet.
+- **Without a coarse file it is dangerous.** Fine files alone lose 5 to 9 at the coarse stranger's, whatever card groups they have. On the real files it was the same: the step by the files' mean loses 4.8 ± 0.3 on the river at `small`, and wins 3.0 ± 0.3 and 2.1 ± 0.3 at the other two (`../lean_on_several/`; at `small`'s own table nobody coarse was asked). `coarse` is in the panel and in the manager's test of our own four on the river (`OWN_LEAN.md`), which also plays once without it. **My forecast for both: at `small` the coarse file makes the difference, elsewhere it costs nothing.**
+- **The form to take on is probably the leaning, not the step.** An enemy who knows our whole way of playing wins 2.2 ± 0.1 more on the river from lean 0.5 than from today's thinking, 11.2 ± 0.2 more from lean 0.75, and 12.4 from the plain file (claude/search-road-1, 18:57 UTC). Nobody has asked what he wins from the step. I'd expect it to be near the plain file's, since it is one move for sure where the thinking mixes. So the step wins more from players who don't study us, the leaning is safer, and lean 0.5 with the coarse file in it, on all three streets, is my first pick.
+- **How much of it is left in a whole evening?** One figure says that the lab's aren't air: at the outside bot's table two files that agree won +2.65 ± 0.91 here, one move at a time, and +2.24 ± 0.41 on the real files in whole evenings.
+
+**What I'd leave alone, though it looked good on this map:**
+
+- **The river form `blind=0.05&step=4`,** my first pick of last night. One move at a time it wins (+1.9 ± 0.5 at the outside bot's), but as the high gear of a whole bot it won only at a table of our own tree and lost 0.8 ± 0.2 at another's (`../two_gears/`, 12:38 UTC). That is the warning for everything in the table above: only whole evenings count in the end.
+- **Playing like somebody who knows *another* stranger** (-13.5 ± 2.2), **our own file's idea alone** (-7.2 ± 2.1), **more all-ins:** all three lose.
+- **More of the same:** a near relative as the only second voice wins nothing (`near` alone by the mean is no better than the pair, and at the coarse stranger's it loses 8.8 ± 1.9). Four times the practice and more bet sizes were tried by others and won nothing in the whole bot.
 
 ## The question
 
@@ -48,15 +73,16 @@ Practice that never counts: 1,321,900. Run by [`play.sh`](play.sh), read by [`re
 
 **The other session's figure for three or more in** (at most +7.0 ± 0.5 bb/100 on the flop and the turn) is on another lab file, so that part is counted again here with these files; it has the river too.
 
-**A check of the program:** what our file wins at each table by the first decisions' figures has to be what it wins when the hands are simply played. Read so far with [check.py](check.py) (big blinds a hand of the kind counted, the figure less what the played hands won):
+**A check of the program:** what our file wins at each table by the first decisions' figures has to be what it wins when the hands are simply played. Read so far with [check.py](check.py) (big blinds a hand of the kind counted, what the played hands won less the figure; this line had it the wrong way round until 20:03 UTC on 31 December):
 
 | Row | Difference |
 | --- | ---: |
 | `before-a`, `before-b` | +0.015 ± 0.017, +0.028 ± 0.017 |
 | `river-a`, `river-b` | +0.03 ± 0.22, -0.02 ± 0.24 |
 | `many-a`, `many-b` | +0.77 ± 0.45, **-2.25 ± 1.06** |
+| `many-a2`, `many-b2` (fresh, 5,572 and 2,449 hands) | +0.40 ± 0.23, +0.31 ± 0.49 |
 
-Five of the six are within two errors. `many-b` is 2.1 errors off on only 514 hands; it is asked again with the fresh rows `many-a2` and `many-b2`, and until then the figures for three or more in stand with that remark.
+Five of the six are within two errors. `many-b` is 2.1 errors off on only 514 hands; it was asked again with the fresh rows `many-a2` and `many-b2` (19:47 UTC, 31 December): both within two errors, so that was luck and the figures for three or more in stand.
 
 **At the end:** three guesses at what would win most for the least work, each with the figure behind it, after a look at what was tried before (`waiting.json`, `KNOWLEDGE.md`).
 
@@ -492,6 +518,47 @@ They are asked about the hands of `two-o2`, `two-a2`, `two-b2` (60,000), which t
 
 Anything between is "can't say", with its error. Read once, when all four rows are there.
 
+#### READ once, 18:41 UTC: a coarse file belongs among the advisers, and fine files alone lose at a coarse stranger's
+
+60,000 hands at the three tables together, 24,000 at the coarse stranger's. bb/100 over today's thinking, all-ins left out:
+
+| Asked, beside our own file | Three tables | Less `near` alone | **Coarse stranger's** | On its river |
+| --- | ---: | ---: | ---: | ---: |
+| *pair:* `near` | +4.06 ± 0.73 | | -0.93 ± 1.23 | -1.02 ± 0.97 |
+| *pair:* `twin` | +3.77 ± 0.68 | | -1.10 ± 1.21 | -1.72 ± 0.96 |
+| *pair:* `older` (our cards) | +3.10 ± 0.74 | | -2.36 ± 1.26 | -2.25 ± 1.00 |
+| *mean:* `near` | +4.85 ± 1.15 | | **-8.78 ± 1.88** | -6.28 ± 1.44 |
+| *mean:* `near`, `twin` | +6.58 ± 1.11 | +1.73 ± 0.76 | **-6.87 ± 1.81** | -5.54 ± 1.40 |
+| *mean:* `near`, `older` | +6.40 ± 1.14 | +1.55 ± 0.71 | **-7.13 ± 1.80** | -6.47 ± 1.39 |
+| *mean:* `near`, `coarse` | +5.90 ± 1.05 | +1.04 ± 0.79 | +6.83 ± 1.59 | +2.00 ± 1.24 |
+| *mean:* `near`, A, B | +8.61 ± 1.10 | +3.76 ± 0.65 | +8.17 ± 1.60 | +0.31 ± 1.26 |
+| ***mean:* `near`, A, B, `coarse`** | **+8.91 ± 1.04** | +4.05 ± 0.72 | **+13.82 ± 1.60** | +3.53 ± 1.25 |
+
+(At stranger A's table A isn't asked, at B's B isn't.)
+
+1. **Which kind of cheap file: can't say.** Other cards +1.73 ± 0.76 (2.3 errors), other bet sizes +1.55 ± 0.71 (2.2), 2.5 asked. They are level with each other, so there is no sign that one kind is the better one. A and B, two files with both, bring twice as much.
+2. **The coarse one: YES.** At the coarse stranger's it adds **+5.64 ± 0.74** (7.6 errors), at the three tables it costs nothing (+0.29 ± 0.54).
+3. **The mean without anybody coarse is safe there: YES,** +8.17 ± 1.60 over today's thinking. But see the next paragraph: that is B's doing.
+4. **Is it the shared cards: can't say.** On that river the pair with our own cards is behind `near`'s by 1.23 ± 0.56 (2.2 errors) and behind `twin`'s by 0.53 ± 0.74.
+
+**After the fact, so only a look, but the manager's panel should know it.** Our bot with fine files alone loses 5 to 9 bb/100 at a coarse stranger's, most of it on the river, and **it loses although their card groups are their own** (`near`, and `near` with `twin`, share no group with ours). So groups of one's own don't cure what happened at `small`. What cures it is a file that is itself *rough*:
+
+| *mean* of ours and | Outside bot's | Coarse stranger's |
+| --- | ---: | ---: |
+| `near`, `twin`, `older` (three fine ones) | +3.79 ± 1.44 | -5.72 ± 1.78 |
+| `near`, A (two fine ones) | +5.20 ± 1.37 | -5.25 ± 1.86 |
+| `near`, B (40 groups, four minutes of practice) | +4.63 ± 1.35 | +6.75 ± 1.68 |
+| `coarse` alone (12 groups) | +1.10 ± 1.30 | +7.89 ± 1.60 |
+| A, B, `coarse`, without `near` | +6.91 ± 1.28 | +16.64 ± 1.54 |
+
+B has this stranger's bet sizes, which may flatter it; `coarse` has ours, so bet sizes aren't needed for the cure. Why it should be so: a fine file believes that the others hold and do what a careful player would, and at a coarse player's table all fine files are wrong about that in the same way. One rough voice in the mean is enough to stop it.
+
+**The forecast for the panel, written before any of its figures is known** ([`panel/`](https://github.com/kvnwg/pokerscribe/blob/claude/fresh-eyes-1/docs/research/runs/strong_map/panel/README.md) on `claude/fresh-eyes-1`): at `small`, `mean-of-five` (with the coarse file) does better than `mean-of-four`, and elsewhere the two are level. Whether `mean-of-four` loses there hangs on how rough its 40-group file is. In the real test `four-flopturn` as the only second file lost 2.06 ± 0.51 at `small`; the pairs of fine files here are behind too, by 0.9 to 2.4, but with errors of 1.2.
+
+**And these are single moves,** each paid by itself, like everything on this page.
+
+*The reader first stopped at its own check, since the two halves of a row were written in the order in which the cores finished; it now sorts them by hand and line before it joins them. Nothing had been read before that.*
+
 ### The same with three or more in (the rule written 13:17 UTC, before any of these hands is played)
 
 The pair won +1.1 ± 0.2 there over the file alone, found after the fact. The fresh rows of the map ask again: `many-a2` and `many-b2` (100,000 hands each) and `many-o` (20,000, the outside bot), then `leads-` of each, and [`more.py`](more.py) reads the forms. Two forms only: **the pair**, and **the mean** of every lab file that doesn't sit there.
@@ -499,3 +566,34 @@ The pair won +1.1 ± 0.2 there over the file alone, found after the fact. The fr
 - **Several advisers belong into these pots too** if the mean is ahead of the file alone by 2.5 errors at both strangers' tables together, and at the outside bot's not behind it by more than one error. The same bar for the pair by itself.
 - These pots are rare, so this is worth a tenth of what the pots of two are. And today's bot plays the file there; the next one thinks there too (`many=`, +0.31 ± 0.04 and +0.36 ± 0.09 on the real file). What wins over the file alone needn't win over that.
 - The same rows settle the program check of `many-b` (-2.25 ± 1.06 above).
+
+#### READ once, 20:02 UTC: YES for both, and the pair does as well as the mean
+
+100,000 fresh hands at each stranger's table, 20,000 at the outside bot's. bb/100 over all hands, over the file alone, no all-in:
+
+| Form | Played in 100 hands | Both strangers together | A's, B's | Outside bot's |
+| --- | ---: | ---: | ---: | ---: |
+| **The pair** (`near` and ours) | 2.5 | **+0.89 ± 0.18** | +1.59 ± 0.19, +0.19 ± 0.30 | **+1.09 ± 0.26** |
+| **The mean** of all that don't sit there | 5.5 | **+1.12 ± 0.21** | +2.10 ± 0.23, +0.15 ± 0.35 | **+1.00 ± 0.30** |
+| *the mean less the pair* | | *+0.23 ± 0.11* | *+0.51 ± 0.14, -0.04 ± 0.18* | *-0.09 ± 0.20* |
+
+- **Several advisers belong into these pots too, by the rule:** the mean is 5.3 errors ahead at both strangers' tables together (2.5 asked) and ahead at the outside bot's as well. The pair by itself passes the same bar (4.9 errors).
+- **Here more files bring nothing that shows** (the mean less the pair is 2 errors ahead at the strangers', behind at the outside bot's). One second file is enough for these pots.
+- At B's table neither form wins anything that shows. No coarse stranger was asked here, and in pots of two that is where fine files lose. So a coarse file belongs in here as well, until somebody has looked.
+- It is over the *file*, as our best bot plays these pots today. The thinking with three or more in (`many=`) wins a part of the same money.
+- **What the knower wins there stands:** +6.58 ± 0.24 at both strangers' together on the fresh hands (+6.6 ± 0.5 before), +5.9 ± 0.6 at the outside bot's, a table that this part of the map hadn't seen.
+
+*The advisers were asked twice: the first time the program wrote no leads, since in these pots no bot was named whose mix they could be ahead of. Nothing could be read from that, and nothing was.*
+
+### And before the flop? (the rule written 18:57 UTC, before any of these spots is judged)
+
+Before the flop our bot plays the file and never thinks, and nobody has asked several files there. Two files that agree won +0.8 ± 0.3 there, found after the fact (the table under "Where two files agree"). It is the cheapest place of all: before the flop the bot has all the time in the world, and the files are the same ones that are asked after it.
+
+Rows `voices-o`, `voices-a`, `voices-b`, `voices-c`: 2,000,000 fresh hands before the flop at the outside bot's table, A's, B's and the coarse stranger's (seeds 1,321,890, 888, 889 and 891), counted spot by spot as in `before-a`, with up to 4,000 play-outs a move (more for frequent spots). Asked: the lab's strangers who don't sit there, `near`, `coarse` and our own file. No all-in. The three tables together are half the outside bot's and a quarter each stranger's; [`voices.py`](voices.py) reads them once, when all four are there.
+
+- **Two forms only:** the pair (`near` and ours have the same favourite) and the mean of all that are asked. The other lines of the reader are a look.
+- **A form belongs before the flop** if it is ahead of the file by 2.5 errors at the three tables together and not behind it by more than one error at the coarse stranger's.
+- **The mean instead of the pair** only if it is also ahead of the pair by 2 errors at the three tables.
+- The same rows fill a hole in the map: what somebody who knows the outside bot by heart would win before the flop.
+
+A practice run of 20,000 hands on seed 1,321,900 (32 spots) only showed that the programs run; it counts for nothing.

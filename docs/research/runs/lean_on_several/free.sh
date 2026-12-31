@@ -2,6 +2,7 @@
 # The blocks of README.md here that free machines play (4 cores, 15 GB of memory, $0). Rows are never read here: they go packed to the machine's own branch, and claude/search-road-1 reads them once.
 #   COMMIT=<40 letters> MACHINE=1/6 BRANCH=claude/its-own bash docs/research/runs/lean_on_several/free.sh       starts it detached and comes back at once. The same line goes on after any stop
 #   RUN=again ..., RUN=turn ... or RUN=flop ...      the river again on fresh hands, the turn, the flop: the same machines, only when the manager says so
+#   RUN=alone ...                      the river with leaning on `five` alone; RUN=turn-alone and RUN=enemy-alone: that form beside the hands of RUN=turn and RUN=enemy. Machines 1, 3 and 5 have a whole table each
 #   RUN=enemy ...                      what an enemy who knows everything wins on the river (`truth`, enemy.sh). It hangs on no other run
 #   BLOCKS="0 1 2 3" ...               other blocks of its table than its own, for when fewer than six machines share a run
 #   [RUN=...] bash .../free.sh look    what it is doing
@@ -16,18 +17,23 @@ cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 # Who plays what, by MACHINE: its table and its blocks. Block k is the hands from k x SIZE on. On the river blocks 0 and 1 of every table are played by claude/search-road-1 itself, on the turn none.
 RUN=${RUN:-river}
 TABLE_OF=(- outside outside second second small small)
-PLAY=play.sh PROGRAM=strong_map; [ "$RUN" != enemy ] || PLAY=enemy.sh PROGRAM=truth
+PLAY=play.sh PROGRAM=strong_map ALONE= WHOLE=(- "0 1 2 3 4 5" - "0 1 2 3 4 5" - "0 1 2 3 4 5" -)
+[[ "$RUN" != enemy* ]] || PLAY=enemy.sh PROGRAM=truth
+[[ "$RUN" != *alone ]] || ALONE=1
 case $RUN in
   river) SEEDS=(1322291 1322292 1322293) STREET=3 BLOCKS_OF=(- "2 3" "4 5" "2 3" "4 5" "2 3" "4 5") SIZE=${SIZE:-40000};;
   again) SEEDS=(1322301 1322302 1322303) STREET=3 BLOCKS_OF=(- "2 3" "4 5" "2 3" "4 5" "2 3" "4 5") SIZE=${SIZE:-40000};;
   turn)  SEEDS=(1322311 1322312 1322313) STREET=2 BLOCKS_OF=(- "0 1 2" "3 4 5" "0 1 2" "3 4 5" "0 1 2" "3 4 5") SIZE=${SIZE:-6000};;
   flop)  SEEDS=(1322318 1322319 1322320) STREET=1 BLOCKS_OF=(- "0 1 2" "3 4 5" "0 1 2" "3 4 5" "0 1 2" "3 4 5") SIZE=${SIZE:-4000};;
+  alone) SEEDS=(1322481 1322482 1322483) STREET=3 BLOCKS_OF=("${WHOLE[@]}") SIZE=${SIZE:-40000};;
+  turn-alone) SEEDS=(1322311 1322312 1322313) STREET=2 BLOCKS_OF=("${WHOLE[@]}") SIZE=${SIZE:-6000};;
+  enemy-alone) SEEDS=(1322315 1322316 1322317) STREET=3 BLOCKS_OF=(- "0 1 2" - "0 1 2" - "0 1 2" -) SIZE=${SIZE:-20000};;
   enemy) SEEDS=(1322315 1322316 1322317) STREET=3 BLOCKS_OF=(- "0 1 2" "3 4 5" "0 1 2" "3 4 5" "0 1 2" "3 4 5") SIZE=${SIZE:-20000};;
-  *) echo "RUN=river, again, turn, flop or enemy"; exit 1;;
+  *) echo "RUN=river, again, turn, flop, enemy, alone, turn-alone or enemy-alone"; exit 1;;
 esac
 
 J=docs/research/runs/lean_on_several
-export W=$HOME/lean-free/$RUN${PRACTICE:+-try} STREET; export O=$W/out; mkdir -p "$O"
+export W=$HOME/lean-free/$RUN${PRACTICE:+-try} STREET ALONE; export O=$W/out; mkdir -p "$O"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 fail() { echo "NOT STARTED: $*"; exit 1; }
 runs() { [ -s "$W/pid" ] && { tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline"; } 2>/dev/null | grep -q "lean_on_several/free.sh run"; }
