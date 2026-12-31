@@ -177,9 +177,12 @@ What an attacker wins who knows the book and looks for holes. Less is better:
 | File | Bytes | sha256 |
 | --- | ---: | --- |
 | The book, 74,000,000 rounds, done at 16:03 UTC | 1,470,325,500 | 63f3fcd0115513f3041e30ab3380d9248becaa02b35c2f4f932179e47a985c25 |
+| The same book in its small form (`blueprint small make`, 31 December, 00:48 UTC) | 620,186,019 | 6c6c15c6be0efc47c0ba6a203ef8f7fb28576f7f7ab19697e426f163d8ec3160 |
 | The same after 37,000,000 rounds | 1,470,325,500 | 3b2b46176870f733f27e0d3c51ee7de24032e9cf758dfaecc8f4750327a75689 |
 | The small book, 20,000,000 rounds | 19,062,684 | ea38c25c526c03de035359e984b0d36f184bd67fca01b587098f2278232b145d |
 | The partner at 200 blinds, 40,000,000 rounds | 36,133,087 | a2c06e258f63a32fac930a894788310d85cc7a67d2b9443a461706cc65daead2 |
+
+**The small form is the same book** (measured): `small check` asked all 735,161,817 numbers and found none different, and `small undo` gives the old file back byte for byte (the same sha256). It lies only on this machine; no locked copy is stored yet.
 
 The programs that trained and played are built from the engine of commit 247537940.
 
