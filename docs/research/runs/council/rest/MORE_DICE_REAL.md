@@ -48,5 +48,6 @@ COMMIT=3553ebe4dbabffdca506133fd1dc766401f5f945 MACHINE=K/12 BRANCH=claude/its-o
 - It comes back at once. `... play.sh look` says how far it is, `... play.sh stop` ends it; the same start line (with a new `UNTIL`) goes on where it stopped.
 - It looks for `five` (8853ca44...), its mend (53f720e7...) and `k200` (its `river.abs` 2f5dad0a...) by sha256 in the usual places and says so if one is missing. It builds the cards if they aren't there (about 20 minutes).
 - Four evenings at a time. No evening begins that wouldn't end before `UNTIL`.
+- **The clock** (a full-size practice on a lab file, 13:49 UTC, on a machine that was twice as full as yours will be): an evening takes about 20 minutes of a core, the folk's a little more. So a machine's 16 evenings take about an hour and a half to two hours, and twelve machines have the 48 rounds after that. The real file may be slower. If `UNTIL` comes first, the same start line with a new `UNTIL` goes on, and nothing is read before the 48 rounds are whole.
 - Every 15 minutes, and at the end, its rows go unread to `more_dice_real/rows/machine-K-of-12.tar.xz` on its own branch. No figure stands on any screen, and nobody opens the rows.
 - Reading them: all packs in one folder, `python3 -I read.py FOLDER` ([read.py](more_dice_real/read.py)).
