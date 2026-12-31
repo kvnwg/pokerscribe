@@ -201,8 +201,8 @@ struct Beside {
     players: u64,
     deals: u64,
     leads: usize,
-    /// Every council's own way through the hand is followed (`LEADS` with a `+`).
-    ways: bool,
+    /// Every council's own way through the hand is followed, on so many deals each time one leaves the table's (`LEADS+DRAWS`). 0: no.
+    ways: u64,
     /// Whose way is still that of the table, and each council as a strategy with the notes of the hand's beginning.
     here: Vec<bool>,
     alone: Vec<AsSeated>,
@@ -237,9 +237,10 @@ impl Beside {
         mix(mix(mix(self.players, self.session), self.hand), s.history().len() as u64)
     }
 
-    /// The rest of a hand that went another way than at the table: `s` with cards for everybody, and the councils (`who`) that came here together. At each of our turns each of them says its
-    /// move and the first council says its own, and what the moves bring is written down as at the table; then each goes on by its own move, against the same players.
-    fn follow(&self, mut s: State, us: usize, who: &[usize], them: &[Option<&Them>], dice: u64) {
+    /// The rest of a hand from where somebody left the table's way: `s` with cards for everybody, and the councils (`who`) that go on from here together. At each of our turns each of them says
+    /// its move and the first council says its own, and what the moves bring is written down as at the table, on a quarter of the deals; then each goes on by its own move, against the same
+    /// players. `counts`: what the row says of each council ([`Beside::write`]), where it is one of `who`.
+    fn follow(&self, mut s: State, us: usize, who: &[usize], them: &[Option<&Them>], dice: u64, counts: &[i8]) {
         let mut probs = ActionProbs::new();
         while let Some(p) = s.current_player().filter(|_| !s.is_folded(us)) {
             let now = mix(mix(dice, p as u64), s.history().len() as u64);
@@ -258,28 +259,33 @@ impl Beside {
             let said: Vec<Action> = who.iter().map(|&k| say(k)).collect();
             let took = from.elapsed().as_secs_f64() * 1e3 / (1 + who.len()) as f64;
             let moves: Vec<Option<Action>> = (0..self.all.len()).map(|k| who.iter().position(|&x| x == k).map(|i| said[i]).or((k == 0).then_some(first))).collect();
-            self.write(&s, us, &moves, them, &moves.iter().map(|x| if x.is_some() { took } else { 0.0 }).collect::<Vec<_>>(), &|k| who.contains(&k), false);
-            for m in different(said.iter()).into_iter() {
+            let took: Vec<f64> = moves.iter().map(|x| if x.is_some() { took } else { 0.0 }).collect();
+            self.write(&s, us, &moves, them, &took, counts, (self.deals.div_ceil(4), mix(self.seed(&s), dice)), false);
+            for m in different(said.iter()) {
                 let with: Vec<usize> = who.iter().zip(&said).filter(|x| *x.1 == m).map(|x| *x.0).collect();
                 let mut at = s.clone();
                 at.apply(m).expect("a legal move");
-                self.follow(at, us, &with, them, dice);
+                let counts: Vec<i8> = counts.iter().enumerate().map(|(k, x)| if *x > 0 && !with.contains(&k) { 0 } else { *x }).collect();
+                self.follow(at, us, &with, them, dice, &counts);
             }
             return;
         }
     }
 
-    /// A row of the ways: as the others, `-` for a council that doesn't come here; behind the time a 1 or a 0 for each council, whether this is on its own way, and one more: at the table.
-    fn write(&self, s: &State, us: usize, moves: &[Option<Action>], them: &[Option<&Them>], took: &[f64], here: &dyn Fn(usize) -> bool, table: bool) {
+    /// A row of the ways: as the others, `-` for a council that doesn't come here; behind the time a number for each council, whether this is at the table, and how many deals a way is followed on.
+    /// The number, at the table: 1 as long as it is on the table's way. After that: 1 where the row is on its own way, -1 where it is on the way that LEADS goes on from there, over the same deals.
+    /// So what a council wins more than LEADS is the sum of its worth less LEADS's over its rows at the table, and of its worth on its own way less LEADS's on the other, over the deals.
+    #[allow(clippy::too_many_arguments)]
+    fn write(&self, s: &State, us: usize, moves: &[Option<Action>], them: &[Option<&Them>], took: &[f64], counts: &[i8], (deals, seed): (u64, u64), table: bool) {
         let each = different(moves.iter().flatten());
         let from = std::time::Instant::now();
-        let (worth, errors, odd) = if each.len() > 1 { price(s, us, &each, self.deals, self.seed(s), them, self.now.as_ref().expect("a hand has begun")) } else { (vec![0.0], vec![0.0], 0) };
+        let (worth, errors, odd) = if each.len() > 1 { price(s, us, &each, deals, seed, them, self.now.as_ref().expect("a hand has begun")) } else { (vec![0.0], vec![0.0], 0) };
         let (took_price, bb) = (from.elapsed().as_secs_f64() * 1e3, s.big_blind() as f64);
         let at = |m: &Option<Action>| m.map_or(0, |m| each.iter().position(|x| *x == m).expect("it is there"));
         let join = |f: &dyn Fn(usize) -> String| (0..moves.len()).map(f).collect::<Vec<_>>().join(",");
         writeln!(
             self.out.lock().unwrap(),
-            "{},{},{},{},{odd},{},{},{},{},{took_price:.1},{},{}",
+            "{},{},{},{},{odd},{},{},{},{},{took_price:.1},{},{},{}",
             self.session,
             self.hand,
             s.board().len(),
@@ -288,8 +294,9 @@ impl Beside {
             join(&|k| format!("{:.4}", (worth[at(&moves[k])] - worth[0]) / bb)),
             join(&|k| format!("{:.4}", errors[at(&moves[k])] / bb)),
             join(&|k| format!("{:.1}", took[k])),
-            join(&|k| (here(k) as u8).to_string()),
-            table as u8
+            join(&|k| counts[k].to_string()),
+            table as u8,
+            self.ways
         )
         .unwrap();
     }
@@ -309,21 +316,29 @@ impl Beside {
             })
             .collect();
         let them: Vec<Option<&Them>> = (0..s.num_players()).map(|p| (p != us).then(|| &self.them[v.player_id(p).expect("a session") as usize - 1])).collect();
-        self.write(&s, us, &moves.iter().map(|m| Some(*m)).collect::<Vec<_>>(), &them, &took, &|k| self.here[k], true);
         let mut here = self.here.clone();
-        let parts: Vec<usize> = (1..moves.len()).filter(|&k| here[k] && moves[k] != moves[self.leads]).collect();
+        let counts: Vec<i8> = here.iter().map(|x| *x as i8).collect();
+        self.write(&s, us, &moves.iter().map(|m| Some(*m)).collect::<Vec<_>>(), &them, &took, &counts, (self.deals, self.seed(&s)), true);
+        let leads = moves[self.leads];
+        let parts: Vec<usize> = (1..moves.len()).filter(|&k| here[k] && moves[k] != leads).collect();
         if !parts.is_empty() {
-            let dice = mix(self.seed(&s), 0x7761_7973);
-            let dealt = drawn(&s, us, &held(&s, us, &them).0, &mut Dice::new(dice));
-            for m in different(parts.iter().map(|&k| &moves[k])) {
-                let who: Vec<usize> = parts.iter().copied().filter(|&k| moves[k] == m).collect();
-                let mut at = dealt.clone();
-                at.apply(m).expect("a legal move");
-                self.follow(at, us, &who, &them, dice);
+            let held = held(&s, us, &them).0;
+            for draw in 0..self.ways {
+                let dice = mix(mix(self.seed(&s), 0x7761_7973), draw);
+                let dealt = drawn(&s, us, &held, &mut Dice::new(dice));
+                let go = |m: Action, who: &[usize], counts: &[i8]| {
+                    let mut at = dealt.clone();
+                    at.apply(m).expect("a legal move");
+                    self.follow(at, us, who, &them, dice, counts);
+                };
+                go(leads, &[self.leads], &(0..moves.len()).map(|k| -(parts.contains(&k) as i8)).collect::<Vec<_>>());
+                for m in different(parts.iter().map(|&k| &moves[k])) {
+                    let who: Vec<usize> = parts.iter().copied().filter(|&k| moves[k] == m).collect();
+                    go(m, &who, &(0..moves.len()).map(|k| who.contains(&k) as i8).collect::<Vec<_>>());
+                }
             }
             parts.iter().for_each(|&k| here[k] = false);
         }
-        let leads = moves[self.leads];
         self.here = here;
         leads
     }
@@ -338,7 +353,7 @@ impl Player for Beside {
     fn begin_hand(&mut self, v: &View<'_>) {
         self.all.iter_mut().chain(&mut self.doors).for_each(|x| x.begin_hand(v));
         self.here = vec![true; self.all.len()];
-        if self.ways {
+        if self.ways > 0 {
             self.alone = self.all.iter().map(|x| AsSeated::new(Arc::clone(x.council()), Some(x.frozen(v)))).collect();
         }
         self.now = Some(match self.all.iter().chain(&self.doors).nth(self.on) {
@@ -347,7 +362,7 @@ impl Player for Beside {
         });
     }
     fn act(&mut self, v: &View<'_>) -> Action {
-        if self.ways {
+        if self.ways > 0 {
             return self.act_on_ways(v);
         }
         let mut took = vec![];
@@ -410,9 +425,10 @@ impl Player for Beside {
 
 /// more_price FILE TABLE PLAYERS SEED FIRST SESSIONS HANDS DEALS LEADS ON OUT THREADS WORDS@DICE...: LEADS and ON are the numbers, from 0, of the council that moves at the table and of the
 /// one that plays on in the prices (one more than the last: the plain file). A council that begins with `=` is written out in full behind it, on a FILE that may have a mend (`patch=`): neither FORM nor `trust=` is added.
-/// LEADS with a `+` behind it, for councils whose number 0 plays on: every council's own way through each hand is followed to its end, also where it leaves that of the table, and at each of its
-/// decisions its move is priced against number 0's. The sum of a council's worths over its own way is what it wins more than number 0, to the letter, although another one plays on; without
-/// the `+` a council that stays in more hands than LEADS loses what it would win there (`docs/research/runs/council/rest/THE_EXAMS_RULER.md`). The doors don't matter: a shut one plays the file's move.
+/// LEADS+DRAWS (`1+8`), for councils whose number 0 plays on: every council's own way through each hand is followed to its end. Where one leaves the table's way, both its own way and the one that
+/// LEADS goes on by are played on over the same DRAWS deals, and at each decision there the move is priced against number 0's (on a quarter of the deals). What a council wins more than LEADS by
+/// these rows is right to the letter in the mean, although another one plays on in the prices; without the `+` a council that stays in more hands than LEADS loses what it would win there
+/// (`docs/research/runs/council/rest/THE_EXAMS_RULER.md`). The doors don't matter: a shut one plays the file's move.
 /// `?` instead of `=`, behind all the others: one that is only asked whether its door is open. Then a row has the file's move behind the councils', and at its end a 1 or a 0 for each such door.
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
@@ -434,8 +450,8 @@ fn main() {
     let doors = councils.split_off(first_door);
     let to = Arc::new(Mutex::new(std::fs::File::create(out).expect("a file")));
     let (kind_, players, deals, on) = (kind.clone(), players.parse().unwrap(), deals.parse().unwrap(), on.parse().unwrap());
-    let (ways, leads) = (leads.ends_with('+'), leads.trim_end_matches('+').parse().unwrap());
-    assert!(!ways || on == 0 && doors.is_empty(), "on the ways number 0 plays on, and no doors are asked about");
+    let (leads, ways) = leads.split_once('+').map_or_else(|| (leads.parse().unwrap(), 0), |(leads, draws)| (leads.parse().unwrap(), draws.parse().unwrap()));
+    assert!(ways == 0 || on == 0 && doors.is_empty(), "on the ways number 0 plays on, and no doors are asked about");
     let us = Agent::new("beside", move || {
         let [all, doors] = [&councils, &doors].map(|x| x.iter().map(|x| Adviser::new(Arc::clone(x))).collect());
         Box::new(Beside { all, doors, file: Arc::clone(&councils[0]), kind: kind_.clone(), players, deals, leads, ways, here: vec![], alone: vec![], on, now: None, them: vec![], session: 0, hand: 0, out: Arc::clone(&to) }) as Box<dyn Player>

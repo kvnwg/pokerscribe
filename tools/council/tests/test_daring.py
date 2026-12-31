@@ -27,7 +27,7 @@ def evenings(worth, folk=None, rounds=48, noise=0.6):
         for r in range(rounds):
             swing = noise * (1 if r % 2 else -1)
             cells = [3.0 * x + (swing * i if i > 1 else 0) for i, x in enumerate(folk if folk and t == "folk" else worth)]
-            row = lambda cells, here: ["7", "1", "0", "3", "0", *["f"] * 7, *cells, *[0.1] * 7, *[10.0] * 7, 9.0, *here, 1.0]
+            row = lambda cells, here, table=1.0: ["7", "1", "0", "3", "0", *["f"] * 7, *cells, *[0.1] * 7, *[10.0] * 7, 9.0, *here, table, 2.0]
             got[t, R["FIRST"] + r] = [row(cells, [1.0] * 7), row([0.0, 0.0] + [900.0] * 5, [1.0] * 2 + [0.0] * 5)]
     return got
 
@@ -43,17 +43,22 @@ def test_the_rule():
 
 def test_a_form_counts_on_its_own_way_alone():
     rows = evenings([0, 1, 3, 0, 0, 0, 0], noise=0)["folk", 200]
-    assert abs(R["leads"](rows, 2, 1) - 2) < 1e-9 and abs(R["leads"](rows, 2, 1, own=False) - 302) < 1e-9
+    lead = lambda a, b, **x: R["leads"](rows, a, b, **x)
+    assert abs(lead(2, 1) - 2) < 1e-9 and abs(lead(2, 1, own=False) - 302) < 1e-9
+    # After it has left: 12 blinds on its own way over two deals, and 6 on the one that both went on by.
+    way = lambda cells, here: ["7", "1", "3", "3", "0", *["f"] * 7, *cells, *[0.1] * 7, *[10.0] * 7, 9.0, *here, 0.0, 2.0]
+    rows += [way([0.0, 0.0, 12.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0]), way([0.0, 6.0, 0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, -1.0, 0.0, 0.0, 0.0, 0.0])]
+    assert abs(lead(2, 1) - 3) < 1e-9 and abs(lead(1, 2) + 3) < 1e-9 and abs(lead(2, 3) - lead(2, 1) + lead(3, 1)) < 1e-9 and abs(lead(2, 1, own=False) - 302) < 1e-9
 
 
 def test_the_columns_are_the_forms_of_the_reader():
     line = next(x for x in (HOME / "day.sh").read_text().splitlines() if x.strip().startswith("./more_price"))
     said = re.findall(r'"([=$]\S+?)"', line)[1:]
     assert said == ["=$W&$TODAY", "$c&deals=2&margin=0.7", "$c&deals=2&margin=0.5", "$c&deals=2&margin=0.35", "$c&margin=0.5", "$c&margin=0.35", "=$W&$TIGHT&$P&deals=2&margin=0.7"]
-    assert " 1+ 0 $o.part " in line and len(R["FORMS"]) == 7
+    assert " 1+4 0 $o.part " in line and len(R["FORMS"]) == 7
 
 
 def test_no_figure_before_the_end(tmp_path):
-    (tmp_path / "formula-200.csv").write_text(",".join(["7", "1", "0", "3", "0", *["f"] * 7, *["1"] * 21, "9", *["1"] * 8]) + "\n")
+    (tmp_path / "formula-200.csv").write_text(",".join(["7", "1", "0", "3", "0", *["f"] * 7, *["1"] * 21, "9", *["1"] * 9]) + "\n")
     got = subprocess.run([sys.executable, "-I", str(HOME / "read.py"), str(tmp_path)], capture_output=True, text=True)
     assert got.returncode == 1 and "NOT YET" in got.stderr and "±" not in got.stdout

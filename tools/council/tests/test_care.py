@@ -24,9 +24,9 @@ def test_the_kit_plays_our_best_bots_council_to_the_letter():
 def test_the_columns_are_the_forms_of_the_reader():
     line = next(x for x in KIT.splitlines() if x.strip().startswith('"$BIN"'))
     said = re.findall(r'"=(\S+?)"', line)
-    dares = ["", "$DARES", "", "$DARES&push=1", "$DARES&push=1:people", "$DARES&push=1:stays"]
+    dares = ["", "$DARES", "$DARES&push=1", "$DARES&push=1:people", "$DARES&push=1:stays"]
     assert said == ["&".join(x for x in ("$WORDS", d, "$PLAN" * (i > 0), "$TOLD") if x) for i, d in enumerate(dares)]
-    assert ' 1+ 0 "$f.part"' in line and word("DARES") == "deals=2&margin=0.7" and len(R["FORMS"]) == 6
+    assert ' 1+8 0 "$f.part"' in line and word("DARES") == "deals=2&margin=0.7" and len(R["FORMS"]) == 5
 
 
 def test_every_machine_gets_every_table_and_nobody_the_same_evening():
@@ -43,6 +43,10 @@ def test_every_machine_gets_every_table_and_nobody_the_same_evening():
     assert cards == {"1322562", "1322563", "1322564", "1322565"}
 
 
+def row(worth, here, table):
+    return ["7", "1", "0", "3", "0", *["f"] * 5, *worth, *["0.1"] * 5, *["10"] * 5, "9", *here, table, "2"]
+
+
 def evenings(rounds, people, made, noise=0.3):
     """Rows as the ruler writes them: one decision an evening, in which each council is worth so many bb/100 at `amateur` and the folk and at the other two, give or take; and one where the last three have left."""
     got = {}
@@ -50,18 +54,20 @@ def evenings(rounds, people, made, noise=0.3):
         for r in range(rounds * R["EACH"][t]):
             swing = noise * (1 if r % 2 else -1)
             cells = [str(3 * x + (swing * i if i > 1 else 0)) for i, x in enumerate(people if t in R["PEOPLE"] else made)]
-            row = lambda worth, here, table: ["7", "1", "0", "3", "0", *["f"] * 6, *worth, *["0.1"] * 6, *["10"] * 6, "9", *here, table]
-            got[t, R["FIRST"] + r] = [row(cells, "111111", "1"), row(["0", "0", "0", "900", "900", "900"], "111000", "1")]
+            got[t, R["FIRST"] + r] = [row(cells, "11111", "1"), row(["0", "0", "900", "900", "900"], "11000", "1")]
     return got
 
 
 def test_a_council_counts_on_its_own_way_alone():
-    rows = evenings(1, [0, 1, 0, 3, 3, 3], [0] * 6, noise=0)["folk", 7200]
-    assert R["leads"](rows, 3) == 2 and R["leads"](rows, 3, own=False) == 302
+    rows, lead = evenings(1, [0, 1, 3, 3, 3], [0] * 5, noise=0)["folk", 7200], R["leads"]
+    assert lead(rows, 2) == 2 and lead(rows, 2, own=False) == 302
+    # After it has left: 12 blinds on its own way over two deals, and 6 on the one that both went on by.
+    rows += [row(["0", "0", "12", "0", "0"], ["0", "0", "1", "0", "0"], "0"), row(["0", "6", "0", "0", "0"], ["0", "0", "-1", "0", "0"], "0")]
+    assert lead(rows, 2) == 3 and lead(rows, 1, 2) == -3 and lead(rows, 2, 3) == 1 and lead(rows, 2, own=False) == 302
 
 
 def test_no_reading_before_32_whole_rounds_and_a_small_error():
-    three = [0, 0, 0, 3, 3, 3]
+    three = [0, 0, 3, 3, 3]
     assert R["enough"](evenings(31, three, three))[0] is None
     got = evenings(32, three, three)
     assert R["enough"](got)[0] == 32
@@ -72,8 +78,8 @@ def test_no_reading_before_32_whole_rounds_and_a_small_error():
 
 
 def test_the_form_that_goes_on():
-    best = lambda people, made: R["verdict"](evenings(48, [0, 0, 0, *people], [0, 0, 0, *made]), 48)[1]
-    assert best([2, 2, 2], [0, 0, 0]) == 3                  # as good: the simplest
-    assert best([2, 2, 4], [0, 0, 0]) == 5
-    assert best([4, 2, 2], [-2, 0, 0]) == 4                 # what it costs at the other two shuts it out
+    best = lambda people, made: R["verdict"](evenings(48, [0, 0, *people], [0, 0, *made]), 48)[1]
+    assert best([2, 2, 2], [0, 0, 0]) == 2                  # as good: the simplest
+    assert best([2, 2, 4], [0, 0, 0]) == 4
+    assert best([4, 2, 2], [-2, 0, 0]) == 3                 # what it costs at the other two shuts it out
     assert best([0.9, 0.5, 0.9], [3, 3, 3]) is None         # too little where it is meant to help

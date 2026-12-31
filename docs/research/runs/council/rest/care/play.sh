@@ -86,11 +86,11 @@ blocks() { local r c=1322562 at=7200; [ -z "${PRACTICE:-}" ] || c=1322561 at=620
   for ((r = 0; r < ${ROUNDS:-80}; r++)); do echo "formula:1316651:$c:$((at + r))"; echo "amateur:1316651:$((c + 1)):$((at + 2 * r))"; echo "folk:1317853:$((c + 3)):$((at + 2 * r))"
     echo "learned:1316651:$((c + 2)):$((at + r))"; echo "amateur:1316651:$((c + 1)):$((at + 2 * r + 1))"; echo "folk:1317853:$((c + 3)):$((at + 2 * r + 1))"; done; }
 mine() { local i=0 x; while read -r x; do [ $(((i + i / N) % N + 1)) != "$M" ] || echo "$x"; i=$((i + 1)); done; }      # of every N blocks each machine gets one, and each time the next, so that no table hangs on one machine
-one() { # an evening, every council on its own way (1+). Who sits, in the order of the columns: our best bot's council without its plan (it plays on in the prices), the one that dares more (it moves at the table), our best bot's, and the three with two kinds of care
+one() { # an evening, every council on its own way (1+8). Who sits, in the order of the columns: our best bot's council without its plan (it plays on in the prices), the one that dares more (it moves at the table), and the three with two kinds of care
   IFS=: read -r table people cards number <<< "$1"; local f=$OUT/$table-$number at took; took=$(cat "$W/longest" 2>/dev/null || echo 0); at=$(date +%s)
   [ ! -s "$f.csv" ] || exit 0; [ $((at + took)) -lt "$END" ] || exit 0
   for again in 1 2; do
-    "$BIN" "$FILE" "$table" "$people" "$cards" "$number" 1 "$HANDS" "$DEALS" 1+ 0 "$f.part" 1 "=$WORDS&$TOLD" "=$WORDS&$DARES&$PLAN&$TOLD" "=$WORDS&$PLAN&$TOLD" "=$WORDS&$DARES&push=1&$PLAN&$TOLD" "=$WORDS&$DARES&push=1:people&$PLAN&$TOLD" "=$WORDS&$DARES&push=1:stays&$PLAN&$TOLD" 2> "$f.txt" < /dev/null && mv "$f.part" "$f.csv" && break
+    "$BIN" "$FILE" "$table" "$people" "$cards" "$number" 1 "$HANDS" "$DEALS" 1+8 0 "$f.part" 1 "=$WORDS&$TOLD" "=$WORDS&$DARES&$PLAN&$TOLD" "=$WORDS&$DARES&push=1&$PLAN&$TOLD" "=$WORDS&$DARES&push=1:people&$PLAN&$TOLD" "=$WORDS&$DARES&push=1:stays&$PLAN&$TOLD" 2> "$f.txt" < /dev/null && mv "$f.part" "$f.csv" && break
   done
   if [ -e "$f.csv" ]; then took=$(($(date +%s) - at)); [ $took -le "$(cat "$W/longest" 2>/dev/null || echo 0)" ] || echo $took > "$W/longest"; echo "$(date -u +%FT%TZ) $table-$number $took s" >> "$W/steps.txt"
   else echo "$table-$number: $(tail -c 150 "$f.txt" | tr '\n' ' ')" >> "$W/wrong"; echo "$(date -u +%FT%TZ) CRASHED TWICE: $table-$number" >> "$W/steps.txt"; fi; }

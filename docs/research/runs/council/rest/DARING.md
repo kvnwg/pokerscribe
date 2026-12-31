@@ -22,7 +22,7 @@ The council of our best bot, word for word, on the lab file. All behind one chai
 
 **And both together with a tighter line at the told door** (`fits=10:0.1` instead of `10:0.2`), beside it and without a bar: the door shuts to a player whom none of our kinds explains, by more than 10 bits and 0.1 a hand. What does that cost?
 
-**Every form goes its own way through each hand** (`1+` of the ruler), and the council without its plan plays on after each priced move. So what a braver form wins later, in a hand in which it alone has stayed, is counted.
+**Every form goes its own way through each hand** (`1+4` of the ruler: where a form leaves the way of both together, the two ways are played on over the same four deals), and the council without its plan plays on after each priced move. So what a braver form wins later, in a hand in which it alone has stayed, is counted.
 
 **How many:** 48 rounds of four evenings of 300 hands, one each of `formula`, `amateur`, `learned` (people of 1,316,671) and the folk's open people (1,317,841, 849 and 859 in turn), tables 200 to 247, where nobody has played yet. That is 48 of each. By the last pages' rows that makes an error of about 0.6 in the mean of the three weak kinds for the forms with twice the dice and about 1.0 for the others. The number is fixed, the clock decides nothing. Cards 1,322,522 to 1,322,525; 1,322,521 is the practice. [day.sh](daring/day.sh).
 

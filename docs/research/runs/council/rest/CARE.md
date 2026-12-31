@@ -1,6 +1,6 @@
 # Two kinds of care for our next bot, on its real file ($0, free machines; the rule stands here before the first counted hand)
 
-**Status, 31 December 2026, 18:22 UTC: HELD, please don't start 88dc3d66.** Its ruler is right in the mean but swings too much for 32 rounds. A calmer one comes within the hour with a new start line. No counted hand is played.
+**Status, 31 December 2026: ready to start** (the commit and the start line are in the headline and below). No counted hand is played. A first start line (88dc3d66, 18:17 UTC) was called back five minutes later, before anybody had played: its ruler swung too much.
 
 **Like you're five:** our robot tries a move in its head before it dares it. When it asks "should I call?", what counts is which cards the other one holds, and about that it knows a lot. When it asks "should I raise?", what counts is how the other one answers, and against people it knows that badly. So: a little care for calls, more care for raises? And for all raises, or only when the others look like people?
 
@@ -29,13 +29,13 @@ So `:people` knows the folk, but not `amateur`: those are of our own making, and
 
 ## The ruler, mended first
 
-The ruler of MORE_DICE_REAL.md priced every council's move at the hands that today's bot played, and the council without its plan played on. A council that stays in more hands wins something there later, and that was never counted ([THE_EXAMS_RULER.md](THE_EXAMS_RULER.md)). For a question about raising that would lean to the side of care. So here **each council goes its own way through each hand**, with the same cards and players (`1+` in [more_price.rs](more_planning/more_price.rs)); at each of its decisions its move is priced against that of the council that plays on. The sum over its own way is what it wins more than that one, to the letter. The notes are one book for all, written from the hands that **both** played at the table.
+The ruler of MORE_DICE_REAL.md priced every council's move at the hands that today's bot played, and the council without its plan played on. A council that stays in more hands wins something there later, and that was never counted ([THE_EXAMS_RULER.md](THE_EXAMS_RULER.md)). For a question about raising that would lean to the side of care. So here **each council goes its own way through each hand** (`1+8` in [more_price.rs](more_planning/more_price.rs)). Where a form leaves the way of **both**, the two ways are played on over the same eight deals, each by its own council, and at each decision there its move is priced against that of the council without a plan. What comes out is right to the letter in the mean, whoever plays on in the prices. The notes are one book for all, written from the hands that **both** played at the table.
 
 ## How it is played
 
-- The real file `five`, its mend, 200 deals a price, evenings of 300 hands. At each table sit, as columns: the council without its plan (it plays on in the prices), **both** (it moves at the table), today's bot, and the three forms.
+- The real file `five`, its mend, 200 deals a price, evenings of 300 hands. At each table sit, as columns: the council without its plan (it plays on in the prices), **both** (it moves at the table), and the three forms.
 - **A round is six evenings:** two at `amateur`, two at the folk, one at `formula`, one at `learned`. New tables from number 7,200 on, people 1,316,651 and 1,317,853 (both open for tuning), cards 1,322,562 to 1,322,565 (practice 1,322,561).
-- **32 rounds** (192 evenings, 16 for each of twelve machines). If then a form's error in the mean of `amateur` and the folk is over 0.4, the first 48, 64 or 80 rounds are read instead: the fewest whole ones at which all three are 0.4 or less, at the latest 80. By the old rows the error is about 0.4 after 32 rounds. The machines play on until somebody stops them, `UNTIL` comes or all 80 are over. The reader shows errors and counts before that, and no figure. The clock decides nothing.
+- **32 rounds** (192 evenings, 16 for each of twelve machines). If then a form's error in the mean of `amateur` and the folk is over 0.4, the first 48, 64 or 80 rounds are read instead: the fewest whole ones at which all three are 0.4 or less, at the latest 80. By the old rows and the practice it will be about 0.45 after 32 rounds and 0.38 after 48, so 48 is what I expect. The machines play on until somebody stops them, `UNTIL` comes or all 80 are over. The reader shows errors and counts before that, and no figure. The clock decides nothing.
 
 ## The rule, read once
 
@@ -43,7 +43,7 @@ The ruler of MORE_DICE_REAL.md priced every council's move at the hands that tod
 2. **If several hold,** the simplest goes on (`push=1`, then `:people`, then `:stays`). A later one takes its place only if it is ahead of it by 2 errors in the mean of all four tables.
 3. **If none holds,** `both` stays as it is, and the word stays off.
 4. **Going on means** the next exam, not a change of the bot. Attackers, strong players and mixed tables are the exam's to read.
-5. **Beside it, no bar:** each table, by street, what the rulers before would have said on the same rows, and **both** over today's bot on these fresh evenings.
+5. **Beside it, no bar:** each table, by street, and what the rulers before would have said on the same rows.
 
 With three forms there are three chances: by luck alone one of them passes line 1 in about 1 of 60 such pages.
 
@@ -52,15 +52,15 @@ With three forms there are three chances: by luck alone one of them passes line 
 A tree of its own, then one line. Each machine takes its own K of 12 and its own branch, and keeps both.
 
 ```
-git fetch origin 88dc3d66b2fcadcbcbdd4334fa6922dce057be9e && git worktree add --detach ~/care-tree 88dc3d66b2fcadcbcbdd4334fa6922dce057be9e && cd ~/care-tree
-COMMIT=88dc3d66b2fcadcbcbdd4334fa6922dce057be9e MACHINE=K/12 BRANCH=claude/its-own UNTIL=2026-12-31T21:30Z bash docs/research/runs/council/rest/care/play.sh
+git fetch origin COMMIT && git worktree add --detach ~/care-tree COMMIT && cd ~/care-tree
+COMMIT=COMMIT MACHINE=K/12 BRANCH=claude/its-own UNTIL=2026-12-31T21:30Z bash docs/research/runs/council/rest/care/play.sh
 ```
 
 - **The first five minutes tell:** `look` says STOPPED and why if a file is missing. Otherwise it says "it plays until".
 - It comes back at once. `... play.sh look` says how far it is, `... play.sh stop` ends it; the same start line (with a new `UNTIL`) goes on where it stopped.
 - It looks for `five` (8853ca44...), its mend (53f720e7...) and `k200` (its `river.abs` 2f5dad0a...) by sha256 in the usual places and says so if one is missing. It builds the cards if they aren't there (about 20 minutes). A machine that played MORE_DICE_REAL has all of it.
 - The number of machines may be 6, 12 or 18. Four evenings at a time. No evening begins that wouldn't end before `UNTIL`.
-- **The clock:** an evening takes about 25 minutes of a core (reckoned from the practice here and the seconds of MORE_DICE_REAL). So twelve machines have 32 rounds after about 1 hour 45 minutes and 48 after 2 hours 30. A process takes 1.1 GB on the lab's file, four stand beside each other.
+- **The clock:** an evening takes about 22 minutes of a core (reckoned from the practice here and the seconds of MORE_DICE_REAL). So twelve machines have 32 rounds after about 1 hour 30 minutes and 48 after 2 hours 15. A process takes 1.1 GB on the lab's file, four stand beside each other.
 - Every 15 minutes, and at the end, its rows go unread to `care/rows/machine-K-of-12.tar.xz` on its own branch. No figure stands on any screen, and nobody opens the rows.
 - Reading them: all packs in one folder, `python3 -I read.py FOLDER` ([read.py](care/read.py)).
 

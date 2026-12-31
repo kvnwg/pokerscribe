@@ -1,11 +1,11 @@
 """The one reading of CARE.md: python3 -I read.py FOLDER, where FOLDER holds the machines' packs (*.tar.xz) or their unpacked rows, however deep.
 
 It takes the first 32 rounds (six evenings each: two at `amateur`, two at the folk, one at `formula`, one at `learned`), and only if those are too few for an error of 0.4, the first 48, 64 or 80.
-Before that it says how many evenings and errors there are, and no figure. The unit is the evening. A row counts for a council only where it is on that council's own way."""
+Before that it says how many evenings and errors there are, and no figure. The unit is the evening."""
 import csv, glob, io, math, os, re, sys, tarfile
 
-FORMS = ["no plan", "both", "today's bot", "push=1", "push=1:people", "push=1:stays"]                  # the order of the columns
-N, BASE, TODAY, ASKED = len(FORMS), 1, 2, (3, 4, 5)
+FORMS = ["no plan", "both", "push=1", "push=1:people", "push=1:stays"]                  # the order of the columns
+N, BASE, ASKED = len(FORMS), 1, (2, 3, 4)
 TABLES, EACH = ("formula", "amateur", "learned", "folk"), {"formula": 1, "amateur": 2, "learned": 1, "folk": 2}
 PEOPLE, MADE = ("amateur", "folk"), ("formula", "learned")
 FIRST, STEPS, ERROR, HANDS = 7200, (32, 48, 64, 80), 0.4, 300
@@ -29,9 +29,14 @@ def gather(folder):
     return got
 
 def leads(rows, form, base=BASE, street=None, own=True):
-    """bb/100 that `form` wins more than `base` in one evening. `own`: each on its own way through the hands (the figure that counts); else as the rulers before, at the table's decisions alone."""
-    worth = lambda r, k: float(r[5 + N + k]) * (r[6 + 4 * N + k] == "1") if own else float(r[5 + N + k])
-    return sum(worth(r, form) - worth(r, base) for r in rows if (own or r[6 + 5 * N] == "1") and (street is None or int(r[2]) == street)) * 100 / HANDS
+    """bb/100 that `form` wins more than `base` in one evening. `own`: each on its own way through the hands (the figure that counts); else as the rulers before, at the table's decisions alone.
+    Behind the prices' time a row has a number for each form, whether it is the table's, and how many deals the ways are followed on (../more_planning/more_price.rs, `write`)."""
+    def one(r, f):      # what the row says of `f` against `both`
+        at, w = int(r[6 + 4 * N + f]), lambda k: float(r[5 + N + k])
+        if r[6 + 5 * N] == "1":
+            return w(f) - w(BASE) if at or not own else 0.0
+        return (w(f) if at > 0 else -w(BASE) if at < 0 else 0.0) / int(r[7 + 5 * N]) if own and f != BASE else 0.0
+    return sum(one(r, form) - one(r, base) for r in rows if street is None or int(r[2]) == street) * 100 / HANDS
 
 def mean(x):
     m = sum(x) / len(x)
@@ -84,7 +89,7 @@ if __name__ == "__main__":
         print("    as the rulers before would say it, at the table's decisions alone:", *(f"{t} {say(old[t])} " for t in TABLES))
     for f in ASKED:
         show(f, BASE)
-    for a, b in ((4, 3), (5, 3), (5, 4), (BASE, TODAY), (BASE, 0)):
+    for a, b in ((3, 2), (4, 2), (4, 3), (BASE, 0)):
         show(a, b)
     ok, best = verdict(got, rounds)
     print("line 1 holds for:", ", ".join(FORMS[f] for f in ok if ok[f]) or "none"); print("GOES ON:", FORMS[best] if best else "none, both stays as it is")

@@ -6,7 +6,7 @@ N, BASE, DARING, TIGHT = len(FORMS), 1, (2, 3, 4, 5), 6                         
 WEAK, TABLES = ("formula", "amateur", "learned"), ("formula", "amateur", "learned", "folk")
 FIRST, ROUNDS, HANDS = 200, 48, 300
 STREETS = {0: "before the flop", 3: "flop", 4: "turn", 5: "river"}
-WORTH, MS, HERE, TABLE = 5 + N, 5 + 3 * N, 6 + 4 * N, 6 + 5 * N                 # behind session, hand, board, live, odd: moves, worths, errors and ms, the ms of the prices, whose own way it is, and whether it is the table's
+WORTH, MS, HERE, TABLE = 5 + N, 5 + 3 * N, 6 + 4 * N, 6 + 5 * N                 # behind session, hand, board, live, odd: moves, worths, errors and ms, the ms of the prices, a number for each form, whether it is the table's, and the deals of the ways
 
 def gather(folder):
     got = {}
@@ -25,9 +25,14 @@ def gather(folder):
     return got
 
 def leads(rows, form, base, street=None, own=True):
-    """bb/100 that a form wins more than another in one evening. `own`: each on its own way (the figure that counts); else as the ruler before, at the table's decisions alone."""
-    worth = lambda r, f: r[WORTH + f] * (r[HERE + f] if own else 1)
-    return sum(worth(r, form) - worth(r, base) for r in rows if (own or r[TABLE]) and (street is None or int(r[2]) == street)) * 100 / HANDS
+    """bb/100 that `form` wins more than `base` in one evening. `own`: each on its own way through the hands (the figure that counts); else as the rulers before, at the table's decisions alone.
+    Behind the prices' time a row has a number for each form, whether it is the table's, and how many deals the ways are followed on (../more_planning/more_price.rs, `write`)."""
+    def one(r, f):      # what the row says of `f` against `both`
+        at, w = r[HERE + f], lambda k: r[WORTH + k]
+        if r[TABLE]:
+            return w(f) - w(BASE) if at or not own else 0.0
+        return (w(f) if at > 0 else -w(BASE) if at < 0 else 0.0) / r[TABLE + 1] if own and f != BASE else 0.0
+    return sum(one(r, form) - one(r, base) for r in rows if street is None or int(r[2]) == street) * 100 / HANDS
 
 def mean(x):
     m = sum(x) / len(x)
