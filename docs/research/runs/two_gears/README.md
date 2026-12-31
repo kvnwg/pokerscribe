@@ -95,6 +95,8 @@ Today's best bot in its lab form (`../three_in/programs/whole.py`, our lab file 
 - **The picture is the same for all three forms that play closer to the book:** fine or good at `other`, who plays our tree and has learned what we have, and a clear loss at `spec`, another tree with ten card groups. Playing close to the book pays where the others play like the book. The map's strangers (60 and 40 groups) lay nearer to us than `spec` does. Whether the outside bot is more like the one or the other isn't known here.
 - **The sign was made to tell weak kinds from everybody else, and it does that.** It wasn't made to tell who plays like our book, and that is the question that counts for these forms.
 
+**The engine after the merge with main:** all 776 tests of `search`, `council` and `exam` pass (09:31 UTC, 31 December; 18 wait for built tables or the nightly run).
+
 ### A stricter line (written 08:34 UTC, before a hand of it; an idea after the fact, so on fresh cards)
 
 The notes know more than the sign asks. In the pots of step 1 (hands 101 to 300; both halves, 1,321,941 and 942):
