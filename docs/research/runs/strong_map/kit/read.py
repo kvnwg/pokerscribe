@@ -42,6 +42,7 @@ def gather(places):
             continue
         table = out.setdefault(re.sub(r"-\d+\.jsonl$", "", name), {})
         for r in rows:
+            assert r["arms"][0]["odd"] == 0, (name, r["number"], "the bot says something else when it is asked than when it plays")
             # Chips, 100 to the blind, averaged over our own hands (`own`).
             got = r["arms"][0]["ways"][1] / r["hands"]
             # Two machines may have played the same evening: then to the same figure.
