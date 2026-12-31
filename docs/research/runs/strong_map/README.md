@@ -423,3 +423,21 @@ Does it get better with three or four files than with two? At the outside bot's 
 **By the rule the pick is `mean 4`:** the most, and nothing else within one error of it (the next, `least 2`, is 1.55 ± 1.38 behind). It is the best of ten, so its figure is flattered.
 
 **One thing changed at 09:10 UTC, before any fresh hand:** 12,000 more hands would leave an error of 1.5 on "less the pair", and 2.5 of those is more than anybody can hope for. So **36,000 fresh hands** at the outside bot's table (`two-o2`, from hand 12,000 on), error about 0.85. The rest of the rule stays: ahead of the pair by 2.5 errors there; and at both strangers' tables together (`two-a2`, `two-b2`, `mean 3` there) not behind it by more than one. Read once, when all of them are there.
+
+### The word for it (built 09:25 to 09:50 UTC, off unless it is named; the lab's verdict still waits)
+
+The manager wants no day lost if the fresh hands say yes. So the engine knows it already, beside `adviser=FILE?tables=CARDS` (`engine/crates/search/src/adviser.rs`):
+
+- **`adviser-and=FILE?tables=CARDS`,** once for each file more. Our own file is always asked too.
+- **`adviser-form=mean`:** the move with the largest mean lead over our bot's own mix, if that mean is ahead by more than one error of its own (`adviser-lead=`). Never an all-in. Without the word (`agree`) all files have to pick the same move, which with one file is the pair of today.
+- **Left out, nothing changes:** the pair's dice and answers are the ones from before, and where nobody is asked it is today's bot to the byte (tests as for the pair; one checks by thousands of other draws that no other move is far ahead of the one that it picks).
+
+**Seconds a move,** a quiet machine, one core, the 60 hands of before, `near`, A's and B's file beside ours:
+
+| | Today: middle, 95 of 100, slowest | The pair | The mean of four |
+| --- | ---: | ---: | ---: |
+| Flop (51 moves) | 2.13, 4.96, 5.04 | 2.06, 5.15, 5.31 | 2.33, 5.18, 5.19 |
+| Turn (38) | 1.18, 3.05, 3.67 | 1.18, 3.07, 3.63 | 1.53, 3.27, 3.68 |
+| River (26) | 0.07, 0.15, 0.16 | 0.09, 0.17, 0.17 | 0.12, 0.21, 0.21 |
+
+A fifth to a third of a second more on the flop and the turn. What it does cost is memory: every file more has to be held.
