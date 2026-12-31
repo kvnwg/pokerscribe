@@ -26,7 +26,7 @@ Neither sits at any of the tables.
 
 ## The rule, written before the first counted hand
 
-It is read once, by `read.py`, when all four tables are whole. The clock, never a figure, says when a machine stops. **Before that nobody looks at a figure,** and `read.py` shows none: only how many evenings there are, and the errors.
+Each second file is read once, by `read.py`, when its own four tables are whole (09:05 UTC, before anybody saw a figure: `near` sits on one machine alone and will take hours longer, so `four-flopturn` doesn't wait for it). The clock, never a figure, says when a machine stops. **Before that nobody looks at a figure,** and `read.py` shows none: only how many evenings there are, and the errors.
 
 **For each of the two second files by itself:**
 
@@ -35,7 +35,7 @@ It is read once, by `read.py`, when all four tables are whole. The clock, never 
 
 **If both hold,** `four-flopturn` goes into the next exam, unless `near` is ahead of it by 2.5 errors, hand by hand. If one holds, that one. Never both.
 
-**NOT YET** as long as the error of all four together is over 0.5 bb/100 for either of them, or a table has fewer than 8 evenings. Then more evenings are played, and still no figure is shown.
+**NOT YET,** for a second file, as long as its error of all four together is over 0.5 bb/100, or a table has fewer than 8 evenings with it. Then more evenings are played, and still no figure is shown.
 
 **The errors alone may be looked at once after the first rounds** (the manager's word, 04:45 UTC), and again when the time that this names is over: `read.py` shows them, how many evenings there are, and how many more hours of one machine it needs, and no figure.
 
@@ -96,6 +96,6 @@ bash docs/research/runs/strong_map/kit/play.sh stop
 
 **31 December, 06:15 to 06:45 UTC,** with the lab's files and one second file, blocks of 2 evenings of 20 hands, practice seeds, from a tree of its own, pushing to a copy of the repository: one machine with two rounds of all four tables, stopped on purpose in the middle of the clock and started again; the same once more with its folder gone (it took its rows from the branch and played nothing twice); then one round as 1/2 and 2/2, whose rows are the same to the last digit as the one machine's; then the outside bot's table alone. Every row, push and headline was there, and `read.py` showed errors and no figures.
 
-TRIED
+**07:35 to 09:05 UTC,** with 24 last cards and two second files (the lab's `near` as the first, stranger A's file as the second): blocks of 4 evenings of 100 hands at three tables and of 2 at `small`; stopped in the middle and gone on with; then the shares 1/1 and 2/2, `ONLY=outside MACHINE=2/2`, `FROM=200`, a machine without the second of the files, and one where the first kit still runs (it refuses, and says how to stop that). The reader takes packs of machines with one and with two second files together, and refuses a pack of the first kit.
 
 **What couldn't be tried here:** the real files, their checks by sha256, and the building of their card groups. If one of them isn't the exam's own, the first headline says so.
