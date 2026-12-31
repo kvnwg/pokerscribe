@@ -1869,6 +1869,38 @@
       "use": "Where on the river the agreed move loses at `small` (docs/research/runs/strong_map/WHY_SMALL.md), $0, a look: 1,322,121 and 123 five of `small`, 122 and 124 five of the outside bot, 140 the try; the rest held.",
       "registered_in": "docs/research/runs/strong_map/WHY_SMALL.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "more-dice-real",
+      "milestone": "later",
+      "seeds": [1322241, 1322280],
+      "use": "The judge's own dice for our best bot on its real file (docs/research/runs/council/rest/MORE_DICE_REAL.md), $0, free machines: 1,322,241 the practice (never counted), 242 to 245 the counted cards (formula, amateur, learned, folk); the rest held. Weak players: tuning people 1,316,651, folk's open 1,317,853, tables 7,000 to 7,095.",
+      "registered_in": "docs/research/runs/council/rest/MORE_DICE_REAL.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "lean-on-several",
+      "milestone": "later",
+      "seeds": [1322281, 1322320],
+      "use": "Leaning on several files: river solves in which the others, with chance p, hold and play what the mean of several of our files says (docs/research/runs/lean_on_several/README.md, on claude/search-road-1), $0: 1,322,281 to 283 trying the programs out and the clock, never counted, 291 to 293 the river at the outside bot's, second's and small's table, 301 to 303 the same again after a yes, 311 to 313 the turn, 315 to 317 what an enemy who knows everything wins on the river, 318 to 320 the flop, the rest held",
+      "registered_in": "docs/research/runs/lean_on_several/README.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "siblings",
+      "milestone": "later",
+      "seeds": [1322201, 1322240],
+      "use": "Is a strong player's family worth knowing (docs/research/runs/siblings/README.md), lab files, $0: 1,322,201 to 204 the cards and the practice of two siblings, 211 and 212 the map's decisions at both strangers' tables, 213 and 214 how fast moves tell the families apart, 231 to 240 practice, never counted; the rest held.",
+      "registered_in": "docs/research/runs/siblings/README.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "tighter-line",
+      "milestone": "later",
+      "seeds": [1322401, 1322440],
+      "use": "A TIGHTER LINE FOR THE TOLD DOOR ($0, lab files, one container): 1,322,401 the evenings of the cheat in costume beside `second` at 10 + 0.15 and 10 + 0.1; 1,322,403 to 1,322,406 the cards of the weak tables (formula, amateur, learned, folk; people 1,316,671 and 1,317,841, 849, 859, tables 9,100 and up); 1,322,440 practice; the rest held",
+      "registered_in": "docs/research/runs/council/alone/told_cheat/fits/README.md",
+      "date": "2026-12-31"
     }
   ]
 }

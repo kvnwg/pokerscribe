@@ -7,7 +7,7 @@ use std::io::Write;
 use std::sync::{Arc, Mutex};
 
 use arena::{play_sessions, Agent, Player, SessionConfig, View};
-use council::agent::{Adviser, Council, Named};
+use council::agent::{Adviser, Council, Named, Trial};
 use council::cards::{mask, Starts};
 use council::dice::{mix, Dice};
 use council::seated::AsSeated;
@@ -274,11 +274,17 @@ impl Player for Beside {
 }
 
 /// more_price FILE TABLE PLAYERS SEED FIRST SESSIONS HANDS DEALS LEADS ON OUT THREADS WORDS@DICE...: LEADS and ON are the numbers, from 0, of the council that moves at the table and of the
-/// one that plays on in the prices (one more than the last: the plain file).
+/// one that plays on in the prices (one more than the last: the plain file). A council that begins with `=` is written out in full behind it, on a FILE that may have a mend (`patch=`): neither FORM nor `trust=` is added.
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let ([file, kind, players, seed, first, sessions, hands, deals, leads, on, out, threads], who) = a.split_first_chunk().expect("twelve words and the councils");
     let open = |x: &String| {
+        if let Some(whole) = x.strip_prefix('=') {
+            // An agent's name, mend and all, as the exam opens it; `deals=` and `margin=`, which no name holds, may stand in it too.
+            let (trial, others) = Trial::split(whole).unwrap_or_else(|e| panic!("{x}: {e}"));
+            let council = search::agents::council_named(&format!("council:{file}&{others}"), 0).expect("a council").unwrap_or_else(|e| panic!("{e}"));
+            return Arc::new(Arc::into_inner(council).expect("nobody else holds it").on_trial(trial));
+        }
         let (words, salt) = x.split_once('@').expect("WORDS@DICE");
         let (and, trust) = (if words.is_empty() { "" } else { "&" }, if words.contains("ahead=") { "&trust=10:0.15" } else { "" });
         Arc::new(Named::open_on_trial(&format!("{file}&salt={salt}&{FORM}{and}{words}{trust}")).unwrap_or_else(|e| panic!("{x}: {e}")))
