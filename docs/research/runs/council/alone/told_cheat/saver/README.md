@@ -1,8 +1,16 @@
 # The saver: what does the cleverest cheat we know keep at tonight's exam form, on the real file?
 
-**Status, 31 December 2026, 20:35 UTC: the plan and the rule, before the first counted hand. `second` has come, so its table is played first.** $0, one container. It adopts nothing.
+**Status, 31 December 2026, 21:45 UTC: the early figure is read (below). Everything else is still playing and unread.** $0, one container. It adopts nothing. The plan and the rule were on this page before the first counted hand (20:35 UTC).
 
 **Like you're five:** our robot is brave against clumsy players, and a door checks who is clumsy. The door gives everybody some credit: "you may look a little odd, but not too odd." The saver is a cheat who understands credit. He plays clumsily and cheaply for a long time and saves it up. When he sees that it lasts until bedtime, he takes his costume off and grabs all he can. Does that work at the robot that we may take tomorrow?
+
+## The early figure, read once at 21:42 UTC
+
+**Tonight's exam form at `fits=10:0.1`, beside `second`, 96 evenings: he keeps +0.6 ± 0.8 bb/100. The upper figure is +1.4. The bars are 5 and 7.5, so it HOLDS.**
+
+- It stands as it is and isn't read again for a decision.
+- It is one line beside one stranger. The exam's form at 10 + 0.2 and 10 + 0.15, `next` as the zero, the other two strangers and the lab's way of counting come with the one reading at the end.
+- **It is about this saver.** His plan was worked out in the lab, not at this table. A saver who works out his plan on the real file would be a stronger cheat, and nobody has played that one.
 
 ## Who sits
 
