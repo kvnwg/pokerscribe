@@ -88,6 +88,8 @@ pub struct Game {
     /// part, a best response treats the node as free (`exploit.rs`), and only the
     /// restricted measures read it.
     pub restricted: Vec<Option<Restriction>>,
+    /// Moves that don't exist for a hand (`[combo][action]`, true: barred), by node ([`Game::bar`]).
+    pub barred: Vec<Option<Vec<bool>>>,
     /// Hands of one player that may walk away at the start instead of playing ([`Door`]).
     /// `None` unless [`Game::with_door`] sets one.
     pub door: Option<Door>,
@@ -169,6 +171,7 @@ impl Game {
             rake: Rake::NONE,
             frozen: Vec::new(),
             restricted: Vec::new(),
+            barred: Vec::new(),
             door: None,
         };
         let mut meets = vec![0.0; game.n(0)];
@@ -282,6 +285,24 @@ impl Game {
             .get(node)
             .and_then(|r| r.as_ref())
             .map(|r| (r.p, r.fixed.as_slice()))
+    }
+
+    /// Takes moves away from hands at `node`: `rows` is `[combo][action]`, true for a move that the hand doesn't have. Every hand keeps one at least. The player's
+    /// own best response has to do without them too; the other player's is as before. A frozen or restricted node can't be barred.
+    pub fn bar(&mut self, node: NodeId, rows: Vec<bool>) {
+        let n = &self.tree.nodes[node];
+        let (player, k) = (n.player().expect("a decision"), n.actions().len());
+        assert_eq!(rows.len(), self.n(player) * k);
+        assert!(rows.chunks_exact(k).all(|r| r.iter().any(|&x| !x)), "a hand without a move");
+        assert!(self.frozen_at(node).is_none() && self.restricted_at(node).is_none());
+        if self.barred.len() < self.tree.nodes.len() {
+            self.barred.resize(self.tree.nodes.len(), None);
+        }
+        self.barred[node] = Some(rows);
+    }
+
+    pub fn barred_at(&self, node: NodeId) -> Option<&[bool]> {
+        self.barred.get(node).and_then(|b| b.as_deref())
     }
 
     /// Whether any node is restricted.

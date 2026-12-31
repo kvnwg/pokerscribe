@@ -60,6 +60,10 @@ pub struct Rule {
     /// the file only checks or calls, which says nothing about what is rare (`docs/research/runs/stack_sizes/README.md`). With other stacks than the file was
     /// trained at the rule rests there without this word; it is for the file's own stacks. A step on the river ([`Way::Step`]) and the second file ([`crate::adviser`]) rest where it does.
     pub unless_lost: bool,
+    /// `inside=river`: on the river the moves held back don't exist for the hand while the solve runs, so that the rest of its play is worked out for their
+    /// absence. Without it they are cut out of a finished solve and nothing else changes, which leaves the play open to somebody who knows it
+    /// (`docs/research/runs/lean_on_several/INSIDE.md`).
+    pub inside: bool,
 }
 
 /// The spots at which a [`Rule`] holds, a bit for each of [`Spot::ALL`]. None named: at all of them.

@@ -150,6 +150,12 @@ pub struct ReadRules {
     /// within [`SAME_SIZE`] of the largest is that one. Without
     /// `never_all_in` it says nothing: there the mapping draws one of the two.
     pub big_between: bool,
+    /// A private number for the draw that reads a raise between two of the menu's as one of them (`coin-N`). The draw hangs on the moves alone, so that a
+    /// match repeats exactly; with 0, the default, whoever runs this code can work it out for every amount and bet the one that is misread
+    /// (`docs/research/runs/review_2026_12_31/REPORT.md`, 3.10: +6.7 ± 0.6 bb/100 for him among five of our file). With a number of its own for every
+    /// session, that nobody else knows, he meets a fair coin. The two readings keep their chances, and everything told by both readings
+    /// ([`TableBlueprint::decision_points_mapped`]) stays as it is. Every part of one bot has to be given the same number, or its parts read one hand in two ways.
+    pub coin: u64,
 }
 
 /// [`ReadRules::near_all_in`]: a raise commits the raiser when what it leaves behind is at
@@ -164,7 +170,7 @@ pub const SAME_SIZE: f64 = 0.02;
 
 impl ReadRules {
     /// Rules as a name writes them: `none`, or `never-all-in`, `last-node`, `limp-hu`,
-    /// `near-all-in`, `multiway-raise-all-in`, `nearest`, `tiny-check`, `tiny-folds`, `tiny-first-folds`, `small-folds`, `small-folds-many` and `big-between` joined by `+` (not a comma, which
+    /// `near-all-in`, `multiway-raise-all-in`, `nearest`, `tiny-check`, `tiny-folds`, `tiny-first-folds`, `small-folds`, `small-folds-many`, `big-between` and `coin-NUMBER` joined by `+` (not a comma, which
     /// separates the files of a list such as `table-match --strategies`). `tiny-first` is `tiny-check` and `tiny-first-folds` together, `tiny-bets`
     /// is `tiny-check` and `tiny-folds` together, `small-bets`
     /// `tiny-check` and `small-folds`.
@@ -191,10 +197,14 @@ impl ReadRules {
                 "small-folds-many" => rules.small_folds_many = true,
                 "big-between" => rules.big_between = true,
                 _ => {
+                    if let Some(Ok(n @ 1..)) = word.strip_prefix("coin-").map(str::parse) {
+                        rules.coin = n;
+                        continue;
+                    }
                     return Err(format!(
                         "read={text}: none, or a list of never-all-in, last-node, limp-hu, \
                          near-all-in, multiway-raise-all-in, nearest, tiny-check, tiny-folds, tiny-bets, tiny-first-folds, tiny-first, small-folds, small-bets, \
-                         small-folds-many and big-between"
+                         small-folds-many, big-between and coin-NUMBER (from 1)"
                     ))
                 }
             }
@@ -209,6 +219,7 @@ impl ReadRules {
 
     /// The rules as [`ReadRules::parse`] reads them.
     pub fn name(&self) -> String {
+        let coin = format!("coin-{}", self.coin);
         let mut words = Vec::new();
         if self.never_all_in {
             words.push("never-all-in");
@@ -242,6 +253,9 @@ impl ReadRules {
         }
         if self.big_between {
             words.push("big-between");
+        }
+        if self.coin > 0 {
+            words.push(&coin);
         }
         if words.is_empty() {
             "none".into()
@@ -590,10 +604,10 @@ impl<B: Bucketer> TableBlueprint<B> {
     }
 
     /// The uniform draw for reading the raise at `index` of the history, from the public
-    /// information at that moment (as the heads-up blueprint draws it).
+    /// information at that moment (as the heads-up blueprint draws it) and the rules' private number ([`ReadRules::coin`]).
     fn draw(&self, public: &PublicState<'_>, index: usize) -> f64 {
         let history = public.history();
-        let mut h = mix(self.seed);
+        let mut h = mix(self.seed ^ self.rules.coin);
         for m in &history[..=index] {
             h = mix(h ^ action_code(m.action) ^ (m.seat as u64) << 40);
         }
