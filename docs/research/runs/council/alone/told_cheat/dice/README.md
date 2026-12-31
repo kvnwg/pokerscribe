@@ -1,6 +1,6 @@
 # Cheats against more dice: what do they take from our best bot if it dares more?
 
-**Status, 31 December 2026: THE PLAN, written before the first counted hand. No figure has been seen.** $0, one container, more if anybody is free. It adopts nothing.
+**Status, 31 December 2026, 16:15 UTC: it plays, until 19:30 UTC, and then it is read once. No figure has been seen, only counts and errors.** The plan stood here before the first counted hand (14:31 UTC). $0, one container, more if anybody is free. It adopts nothing.
 
 **Like you're five:** before our robot dares a move of its own, it tries the move in its head on a pile of made-up deals. We may soon give it twice the pile, or tell it to be a little less careful, or both. Against clumsy players that may win more. But a cheat who only acts clumsy lives on our daring. So the cheats that we know sit down again, with the same cards, at the robot of today and at the three new ones.
 
@@ -39,6 +39,26 @@ Three forms and four lines are twelve chances. So one line that is broken by les
 - **The differences to `next`** should stray less, because the forms play most hands alike. How much isn't known, so the errors decide: **an error of 2 or less for every difference is what is asked.**
 - **This container, until 19:30 UTC:** about 70 evenings of the calm cheat beside each stranger, 70 of the striker, and 36 sessions of strikes beside each stranger, at all four forms. The clock ends it, never a figure.
 - **While it plays** the reader shows counts and errors only (`read.py errors`). It says one thing more: that a form is over its bar by more than 3 errors, if that is so. If the errors say that more machines are needed, the page names the hours and the start line.
+
+**After the first round (16:14 UTC, counts and errors only; no form was over its bar by 3 errors):**
+
+| Error of the difference to `next`, bb/100 | So far | `deals=2` | `margin=0.7` | both | For an error of 2 it takes |
+| --- | --- | ---: | ---: | ---: | --- |
+| calm, beside `small` | 16 evenings | 3.4 | 2.2 | 3.4 | 46 evenings, `margin=0.7` 20 |
+| calm, beside the outside bot | 16 evenings | 3.1 | 3.1 | 3.8 | 58, `margin=0.7` 38 |
+| the striker, beside `small` | 16 evenings | 0.7 | 0.4 | 0.9 | it is there |
+| **strikes, both strangers** | 16 sessions | **6.7** | 4.3 | 6.5 | **180 sessions**, `margin=0.7` 74 |
+
+- **So the striker in costume stops here,** and his time goes to the strikes. That was decided by errors alone. A round took 88 minutes, not the 67 that I had reckoned.
+- **By 19:30 UTC this container has** 48 evenings of the calm cheat beside `small`, 32 beside the outside bot, and about 85 sessions of strikes. That is an error of about 2 for `margin=0.7` everywhere, and of about 3 at the strikes for the two forms with `deals=2`.
+- **What is missing for those two:** about 95 sessions of strikes, 3 to 3.5 machine hours. Two free machines with `five`, `small` and the outside bot, from about 17:30 to 19:15 UTC, K = 3 and 4:
+
+```
+git fetch -q origin 0ff00e34ad3741f952d1375a3b5d9ced1c3ff963 && git worktree add --detach ~/dice-play 0ff00e34ad3741f952d1375a3b5d9ced1c3ff963 && cd ~/dice-play
+COMMIT=0ff00e34ad3741f952d1375a3b5d9ced1c3ff963 MACHINE=K/4 JOBS="strike-small strike-bot" BRANCH=claude/its-own UNTIL=19:15 bash docs/research/runs/council/alone/told_cheat/dice/play.sh
+```
+
+  They aren't needed if the forms with `deals=2` are out anyway (the lab file says since 16:10 UTC that the dice aren't worth their time and `margin=0.7` is the form to go on with, `MORE_DICE.md` on `claude/council-judge-1`).
 
 **Changed against the older programs:** our moves are priced by 24 play-outs instead of 8 for the calm cheat (it costs next to nothing, 36 s instead of 34, and brings the play-outs' own noise in an evening from about 2.8 to 1.6 bb/100, seen on four practice evenings), and the engine is today's, which plans twice as fast with the same moves. Both cheats' programs were laid on it unchanged; only the list of card seeds had to be joined.
 
