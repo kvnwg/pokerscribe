@@ -1,6 +1,6 @@
 # More dice for our best bot, on its real file ($0, free machines; the rule stands here before the first counted hand)
 
-**Status, 31 December 2026, 15:36 UTC: not read yet.** The first 48 rounds are whole and sound, but the error of `deals=2` is 1.08 bb/100 there, over the 1.0 that this page asks for (`margin=0.7`: 0.75). So the first 64 rounds are read, as the rule below says. Four of their 256 evenings are still being played. No figure has been looked at.
+**Status, 31 December 2026, 15:53 UTC: not read yet, two evenings are missing.** The first 48 rounds are whole and sound, but the error of `deals=2` is 1.08 bb/100 there, over the 1.0 that this page asks for (`margin=0.7`: 0.75). So the first 64 rounds are read, as the rule below says. 254 of their 256 evenings are here. The last two (`formula` 7,059 and the folk's 7,061) belong to machine 4 of 12, whose time ran out at 15:40 UTC. Its start line with a new `UNTIL` plays these two first, in about half an hour. No figure has been looked at.
 
 **Like you're five:** before our robot dares a move of its own, it tries the move out in its head on a pile of made-up deals. With a small pile, luck decides too much, so it is careful. What if the pile is twice as big? Would it win the same by just being a little less careful, which costs no time? And what if it does both?
 
@@ -52,7 +52,7 @@ COMMIT=3553ebe4dbabffdca506133fd1dc766401f5f945 MACHINE=K/12 BRANCH=claude/its-o
 - Every 15 minutes, and at the end, its rows go unread to `more_dice_real/rows/machine-K-of-12.tar.xz` on its own branch. No figure stands on any screen, and nobody opens the rows.
 - Reading them: all packs in one folder, `python3 -I read.py FOLDER` ([read.py](more_dice_real/read.py)).
 
-## How the ruler's price is checked against plain chips (written 31 December, 15:40 UTC, before the reading; it changes nothing in the rule)
+## How the ruler's price is checked against plain chips (written 31 December, 15:35 UTC, before the reading; it changes nothing in the rule)
 
 The ruler picks who goes into an exam. **It adopts nobody: that is for chips.** Whoever brings it into the exam's kit needs this check beside it:
 
