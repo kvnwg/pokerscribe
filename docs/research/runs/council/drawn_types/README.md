@@ -35,6 +35,30 @@ How well do the four kinds together foretell what a player does, with the old T 
 - A practice evening of 24 sessions a kind comes first, on its own cards. It shows whether the reading works, and chooses nothing.
 - The models are asked as they are. The council also corrects them towards what a player did (`pull=`), which makes models more alike. Only step 3 has that in it.
 
+**The practice evening (24 sessions a kind, read 12:28 UTC, `results/step2_practice.txt`): a warning.** More bits lost than today, below 0 is better:
+
+| | Formula | Amateur | Learned | Folk | `gut` | All alike |
+| --- | --- | --- | --- | --- | --- | --- |
+| **The four kinds, with the drawn types** | -0.001 ± 0.004 | +0.003 ± 0.004 | **+0.034 ± 0.007** | -0.008 ± 0.004 | +0.014 ± 0.008 | **+0.0084 ± 0.0025** |
+| The four kinds, with `doubles=small` too | -0.002 ± 0.004 | +0.004 ± 0.004 | +0.035 ± 0.007 | -0.008 ± 0.004 | +0.015 ± 0.008 | +0.0090 ± 0.0025 |
+| G, D and R, no T at all | -0.014 ± 0.004 | -0.004 ± 0.003 | +0.060 ± 0.006 | +0.025 ± 0.004 | +0.032 ± 0.008 | +0.0198 ± 0.0024 |
+
+- **Today's T earns its place, although it is only six players.** At `learned` it foretells better alone (0.127 bits lost) than all four kinds together (0.160), and without it the others foretell worse at three kinds of five.
+- The drawn types help a little at the folk and do harm at `learned`, where nobody is left who plays like the middle of the crowd. That is the first of the two things to keep in mind above.
+- **If the counted evenings say the same, step 2 isn't passed.** The figure lies just under the bar of 0.010, and with its errors over it.
+
+**The middle way, for later** (the manager's question: keep today's different types and add drawn ones?). On the same practice evening I asked a T of the six types of today that differ (0, 3 and 6 of each file) and the ten first drawn ones (`results/step2_practice_mixed.txt`, letter b):
+
+| More bits lost than today | Formula | Amateur | Learned | Folk | `gut` | All alike |
+| --- | --- | --- | --- | --- | --- | --- |
+| The four kinds, T drawn | -0.001 ± 0.004 | +0.003 ± 0.004 | +0.034 ± 0.007 | -0.008 ± 0.004 | +0.014 ± 0.008 | +0.0084 ± 0.0025 |
+| **The four kinds, T mixed** | +0.000 ± 0.003 | +0.003 ± 0.002 | +0.014 ± 0.005 | -0.010 ± 0.004 | +0.004 ± 0.006 | **+0.0022 ± 0.0018** |
+| T alone, mixed | -0.046 ± 0.016 | -0.020 ± 0.015 | +0.006 ± 0.011 | -0.083 ± 0.016 | -0.037 ± 0.019 | -0.0359 ± 0.0070 |
+
+- **So yes, it is the better one of the two** (0.0062 ± 0.0012 bits better than the drawn T). By itself it foretells better than today's T.
+- **But the four kinds together get nothing out of it:** level with today at best. The more T knows of what D knows, the less it adds to D.
+- It is a look at practice cards and no result. The word for it isn't built.
+
 ## Step 3: chips (the long one)
 
 Our best bot's council with the new T against the same with the old one: the same cards, the same players, 300 hands a session (`free.sh`, `play.sh`, `read.py`). It is `next`'s council word for word, with its file and mend, but **without its planning** (`ahead=`, `trust=`), which takes five times as long. The thinking isn't in it either.
@@ -48,7 +72,24 @@ Our best bot's council with the new T against the same with the old one: the sam
 - **All four rules, or the word stays off.** Level is not enough here: today's T does no known harm, and a change that wins nothing isn't worth a new part.
 - **What it can see:** the smooth D's swap had an error of 0.49 over the five weak kinds. If this one is alike, a true win of 1 bb/100 is found with a chance of about 0.3, one of 1.5 with 0.7 and one of 2 with 0.94.
 - **Read once,** when all 63 rounds are there, and only if every weak kind has at least 900 sessions. `read.py` prints no figure before that. One practice round comes first, on its own cards, for the time and the spread.
-- **Time:** the kit cuts everything into 63 rounds of 7 blocks of 16 sessions. The practice round says how long a block takes; from the first try I expect 4 to 5 minutes, so **about 30 hours on this one machine, or 16 shares of about two hours**.
+- **Time:** the kit cuts everything into 63 rounds of 7 blocks of 16 sessions. A block takes about 4 minutes, so **about 30 hours on one machine, or two and a half hours on twelve**.
+
+### For the free machines
+
+One line, from any clone of this repository. K is the machine's number, and BRANCH its own branch:
+
+```
+C=38ea4ae8b66379a955772634f895c6f586dc28ac; git fetch -q origin $C && { [ -d ~/drawn-types-tree ] || git worktree add -q --detach ~/drawn-types-tree $C; } && cd ~/drawn-types-tree && COMMIT=$C MACHINE=K/12 BRANCH=claude/my-own UNTIL=2026-12-31T14:30Z bash docs/research/runs/council/drawn_types/free.sh
+```
+
+- **It comes back at once and goes on by itself,** in a folder of its own. It builds for about two minutes and then plays. `bash docs/research/runs/council/drawn_types/free.sh look` (from `~/drawn-types-tree`) says how many blocks there are, never who wins.
+- **Keep one background wait open in the session,** or the container is put to sleep and everything in it stops.
+- **At UNTIL it begins no new block.** The one that plays ends (6 minutes at most), the rows are pushed, and the last headline says "ITS TIME IS OVER" or "ALL ITS ROWS ARE THERE". The same line with a later UNTIL goes on, also in a new container.
+- **Every block is whole by itself,** and no machine waits for another. Machine K plays the rounds K, K+12, K+24 and so on. Whatever is missing at the end is played here.
+- The rows go to the machine's own branch every 15 minutes, unread, into `docs/research/runs/council/drawn_types/rows/`. **Nobody opens them.** A machine without `small` leaves out its tables and says so.
+- `free.sh pause` ends it early after the block that plays.
+- **Tried on 31 December 2026, 12:26 to 12:39 UTC,** in a clean clone, on practice cards and against a copy of the repository: it built, played two blocks, paused and pushed. Then its folder was deleted, as in a new container, and the same line found its two blocks again on the branch.
+- **A block took about 4 minutes with other work beside it.** A machine has 37 blocks of the 441 with twelve machines, so an hour and a half brings about 20 to 25 of them, and the whole question wants about twice that.
 
 ## What this may cost, and what isn't seen here
 

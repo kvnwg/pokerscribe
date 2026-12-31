@@ -61,6 +61,6 @@ All fields but the three that hold seconds, compared byte for byte, on practice 
 The exam's second file (`four-flopturn`) isn't on this machine, so `second` stood in for it.
 
 - **The test** `who_shares_the_last_solves_plays_as_alone` (`over.rs`): seven searchers that differ in one word each share one memory, on a turn with an odd bet and the river after it. Each plays to the last digit as it does alone, and solves itself just what differs.
-- **All tests** of `council`, `exam` and `play` pass, and those inside `search`: 449, none failed. The 50 files of `search/tests` are still running (11:52 UTC); this line will say how they end.
+- **All tests** of `council`, `exam` and `play` pass, and so do those of `search`: 449 inside the crates and 348 in the 49 files of `search/tests` (12:23 UTC). None failed. 14 of the last are left out as always, because they want card groups that a test machine doesn't have.
 
 What it needs: no more memory than before within what can be seen (with the new bot and four threads 3.4 GB at most, 1% more than without).

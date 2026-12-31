@@ -26,7 +26,7 @@
 //!
 //! `--doubles large,small:2,...`: the doubles of these smooth crowds are asked too, each as a kind of its own with the letters a, b, c, ... in this order
 //! (`docs/research/runs/council/smooth_d/README.md`). One run then holds the old doubles and the new ones, on the same moves. `types` among them: the sixteen that `types=drawn`
-//! puts in place of the learned types (`docs/research/runs/council/drawn_types/README.md`).
+//! puts in place of the learned types (`docs/research/runs/council/drawn_types/README.md`); `mixed`: six of the learned types that differ, and ten of those.
 //!
 //! `--maker gut`: the blind kind (`engine/crates/gut`). Nobody looks into it, so there is no truth and no crowd: the truth's numbers are those of somebody who
 //! says nothing (1 for everything), and only the difference of two forecasts means something there.
@@ -452,9 +452,15 @@ fn main() {
     let sets: Vec<&str> = sets.split(',').filter(|x| !x.is_empty()).collect();
     assert!(sets.is_empty() || pulls.is_empty(), "--fit: not with --doubles");
     let doubles = old[kinds.iter().position(|k| *k == Kind::Doubles).expect("one of the four")].clone();
+    let library = old.clone();
     old.extend(sets.iter().map(|x| -> Vec<Model> {
         if *x == "types" {
             return drawn_types();
+        }
+        if *x == "mixed" {
+            // Of each file the many alike ones once, the careful raiser and the caller, and then the ten first of the drawn ones.
+            let today = &library[kinds.iter().position(|k| *k == Kind::Learned).expect("one of the four")];
+            return [0, 3, 6, 8, 11, 14].iter().map(|&i| today[i].clone()).chain(drawn_types().into_iter().take(10)).collect();
         }
         let smooth = Smooth::of_word(x).unwrap_or_else(|| panic!("--doubles {x}"));
         doubles.iter().map(|m| m.clone().with_smooth(smooth)).collect()
