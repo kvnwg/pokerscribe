@@ -138,6 +138,36 @@ fn a_hand_alone_and_all_hands_get_the_same_chances() {
     assert!(sum(0) > 1000 && sum(1) > 1000 && sum(2) > 50, "too little to say anything");
 }
 
+/// For an attacker with only some of our hands in mind: whatever else is in the question, a hand gets the chances that it gets alone.
+#[test]
+fn asked_about_some_hands_it_judges_these_and_says_the_same() {
+    let spots: Vec<State> = spots(60).into_iter().step_by(9).collect();
+    let council = council("salt=3&home=seat");
+    let changed: usize = spots.par_iter().map(|s| {
+        let public = PublicState::new(s);
+        let (single, few) = (Readable::new(council.clone(), None), Readable::new(council.clone(), None).only_asked());
+        let hands: Vec<_> = free(s).into_iter().step_by(61).collect();
+        let judged: Vec<ActionProbs> = hands.iter().map(|&hand| alone(&single, s, hand)).collect();
+        let mut moves: Vec<Action> = judged.iter().flat_map(|x| x.as_slice().iter().map(|x| x.0)).collect();
+        moves.sort_by_key(|a| format!("{a:?}"));
+        moves.dedup();
+        let mut chances = vec![0.0; hands.len()];
+        // Twice, because the second time it only looks the answer up; and the same hands in another order are another question.
+        for turned in [false, false, true] {
+            let asked: Vec<_> = if turned { hands.iter().rev().copied().collect() } else { hands.clone() };
+            for &action in &moves {
+                few.action_prob_for_range(&public, action, &asked, &mut chances);
+                for (k, chance) in chances.iter().enumerate() {
+                    let of = if turned { hands.len() - 1 - k } else { k };
+                    assert!((chance - judged[of].prob(action)).abs() < 1e-6, "{action:?} with {:?}", hands[of]);
+                }
+            }
+        }
+        moves.len()
+    }).sum();
+    assert!(changed > spots.len(), "too few moves to say anything");
+}
+
 #[test]
 fn it_reads_as_it_plays() {
     let spots = spots(80);

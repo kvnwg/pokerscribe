@@ -1,0 +1,5 @@
+
+at100
+  five60 minus five, ALL TABLES                                    -1.54 ± 0.23   (-6.6 errors)
+    lean100                                                        -1.75 ± 0.34   (-5.2 errors)
+    third100                                                       -1.33 ± 0.32   (-4.1 errors)

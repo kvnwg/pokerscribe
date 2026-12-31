@@ -139,6 +139,17 @@ pub struct ReadRules {
     pub tiny_folds: bool,
     /// The same only against tiny first bets of a street, not against raises: weaker players' least raises are honest as well.
     pub tiny_first_folds: bool,
+    /// [`ReadRules::small_folds`] only on a street that three players or more began, those who are all in counted: there our best bot doesn't think, so
+    /// the file alone answers (`search::over`; `docs/research/runs/exam/thinker/fuzzing/MEND.md`). A bet within [`SAME_SIZE`] of the menu's smallest is
+    /// that one, rounded to chips, so nothing changes against somebody who only makes the menu's bets.
+    pub small_folds_many: bool,
+    /// After the flop, a bet or raise over the menu's largest that isn't all in, which [`ReadRules::never_all_in`] reads as that largest one: it is answered
+    /// between the answer to that one and the answer to the menu's all-in, with the pseudo-harmonic mapping's shares. So it is folded to about as often as
+    /// its price deserves, and by the weak hands, not by all alike. Only the answer changes, not the reading: the hand goes on from the
+    /// menu's largest other raise, because a hand that is all in doesn't go on. In play and in the range questions, as [`ReadRules::small_folds`]. A bet
+    /// within [`SAME_SIZE`] of the largest is that one. Without
+    /// `never_all_in` it says nothing: there the mapping draws one of the two.
+    pub big_between: bool,
 }
 
 /// [`ReadRules::near_all_in`]: a raise commits the raiser when what it leaves behind is at
@@ -147,10 +158,14 @@ pub struct ReadRules {
 /// flop (a third of the pot or more) would be all in.
 pub const NEAR_ALL_IN_BEHIND: f64 = 0.25;
 
+/// [`ReadRules::small_folds_many`] and [`ReadRules::big_between`]: a bet this near to one of the menu's, as a share of it, is that one. A bet of 0.66 of a
+/// pot of 3 big blinds is rounded by up to a four-hundredth, and once more in the tree.
+pub const SAME_SIZE: f64 = 0.02;
+
 impl ReadRules {
     /// Rules as a name writes them: `none`, or `never-all-in`, `last-node`, `limp-hu`,
-    /// `near-all-in`, `multiway-raise-all-in`, `nearest`, `tiny-check`, `tiny-folds`, `tiny-first-folds` and `small-folds` joined by `+` (not a comma, which separates
-    /// the files of a list such as `table-match --strategies`). `tiny-first` is `tiny-check` and `tiny-first-folds` together, `tiny-bets`
+    /// `near-all-in`, `multiway-raise-all-in`, `nearest`, `tiny-check`, `tiny-folds`, `tiny-first-folds`, `small-folds`, `small-folds-many` and `big-between` joined by `+` (not a comma, which
+    /// separates the files of a list such as `table-match --strategies`). `tiny-first` is `tiny-check` and `tiny-first-folds` together, `tiny-bets`
     /// is `tiny-check` and `tiny-folds` together, `small-bets`
     /// `tiny-check` and `small-folds`.
     pub fn parse(text: &str) -> Result<ReadRules, String> {
@@ -173,15 +188,23 @@ impl ReadRules {
                 "tiny-first-folds" => rules.tiny_first_folds = true,
                 "tiny-first" => (rules.tiny_check, rules.tiny_first_folds) = (true, true),
                 "small-bets" => (rules.tiny_check, rules.small_folds) = (true, true),
+                "small-folds-many" => rules.small_folds_many = true,
+                "big-between" => rules.big_between = true,
                 _ => {
                     return Err(format!(
                         "read={text}: none, or a list of never-all-in, last-node, limp-hu, \
-                         near-all-in, multiway-raise-all-in, nearest, tiny-check, tiny-folds, tiny-bets, tiny-first-folds, tiny-first, small-folds and small-bets"
+                         near-all-in, multiway-raise-all-in, nearest, tiny-check, tiny-folds, tiny-bets, tiny-first-folds, tiny-first, small-folds, small-bets, \
+                         small-folds-many and big-between"
                     ))
                 }
             }
         }
         Ok(rules)
+    }
+
+    /// Whether any of the rules that fold less to small bets is on.
+    fn cuts_folds(&self) -> bool {
+        self.small_folds || self.small_folds_many || self.tiny_folds || self.tiny_first_folds
     }
 
     /// The rules as [`ReadRules::parse`] reads them.
@@ -213,6 +236,12 @@ impl ReadRules {
         }
         if check {
             words.push("tiny-check");
+        }
+        if self.small_folds_many {
+            words.push("small-folds-many");
+        }
+        if self.big_between {
+            words.push("big-between");
         }
         if words.is_empty() {
             "none".into()
@@ -265,8 +294,17 @@ struct Place {
     /// With [`ReadRules::last_node`], where `node` is `None`: the last decision point where
     /// the seat to act acted on the tree, and the abstract line there.
     fallback: Option<(u32, State)>,
-    /// With [`ReadRules::small_folds`], [`ReadRules::tiny_folds`] or [`ReadRules::tiny_first_folds`], what is left of the file's folds here; 1 where nothing changes.
+    /// With [`ReadRules::small_folds`] or one like it, what is left of the file's folds here; 1 where nothing changes.
     left: f64,
+    /// With [`ReadRules::big_between`], against a bet or raise over the menu's.
+    over: Option<Over>,
+}
+
+/// How [`ReadRules::big_between`] answers a bet over the menu's: where the hand would be if it had been all in, and the share of that answer.
+struct Over {
+    at: u32,
+    abs: State,
+    share: f64,
 }
 
 /// How [`ReadRules::tiny_check`] reads a tiny bet: as this check, and the calls of the seats in `skip` (bits), who had acted before it, as
@@ -603,7 +641,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         // length of the abstract line there.
         let mut last = [None::<(u32, usize)>; nlhe::MAX_PLAYERS];
         let to_act = public.current_player().map(seat_of);
-        let (mut skip, mut left) = (0u16, 1.0);
+        let (mut skip, mut left, mut over) = (0u16, 1.0, None::<Over>);
         for (i, m) in public.history().iter().enumerate() {
             if i < from {
                 real.apply(m.action)
@@ -614,9 +652,13 @@ impl<B: Bucketer> TableBlueprint<B> {
                 skip &= !(1 << m.seat);
             } else if let Some(at) = node {
                 let seat = seat_of(m.seat as usize);
-                if (self.rules.small_folds || self.rules.tiny_folds || self.rules.tiny_first_folds) && matches!(m.action, Action::RaiseTo(_)) {
+                if self.rules.cuts_folds() && matches!(m.action, Action::RaiseTo(_)) {
                     left = self.folds_left(at, &abs, &real, m.action);
                 }
+                over = match m.action {
+                    Action::RaiseTo(_) => self.over_the_menu(at, &abs, &real, m.action),
+                    _ => over.and_then(|o| self.beside_it(o, m.action)),
+                };
                 node = if tree.node(at).player as usize != seat {
                     None
                 } else {
@@ -660,14 +702,16 @@ impl<B: Bucketer> TableBlueprint<B> {
         };
         // Only a bet that stands on this street counts.
         if public.history().last().is_none_or(|m| m.street != public.street()) {
-            left = 1.0;
+            (left, over) = (1.0, None);
         }
+        let over = over.filter(|o| node.is_some() && to_act == Some(tree.node(o.at).player as usize));
         Place {
             node,
             abs,
             real,
             fallback,
             left,
+            over,
         }
     }
 
@@ -813,7 +857,7 @@ impl<B: Bucketer> TableBlueprint<B> {
         raises.fold(f64::INFINITY, f64::min)
     }
 
-    /// With [`ReadRules::small_folds`], [`ReadRules::tiny_folds`] or [`ReadRules::tiny_first_folds`]: what is left of the folds to the bet `action`, made at decision point `at`.
+    /// With [`ReadRules::small_folds`] or one like it: what is left of the folds to the bet `action`, made at decision point `at`.
     fn folds_left(&self, at: u32, abs: &State, real: &State, action: Action) -> f64 {
         let Action::RaiseTo(to) = action else {
             return 1.0;
@@ -827,7 +871,9 @@ impl<B: Bucketer> TableBlueprint<B> {
         // The call that is in a raise, as a share of the pot after it; 0 for a first bet.
         let to_call = real.max_bet() - real.current_player().map_or(0, |seat| real.bets()[seat]);
         let call = to_call as f64 / (real.pot() + to_call) as f64;
-        if self.rules.small_folds || tiny && (self.rules.tiny_folds || to_call == 0) { (call + x) * (1.0 + s) / ((call + s) * (1.0 + x)) } else { 1.0 }
+        let every = self.rules.small_folds || self.rules.small_folds_many && x < s * (1.0 - SAME_SIZE) && began_with(real) > 2;
+        let first = self.rules.tiny_first_folds && to_call == 0;
+        if every || tiny && (self.rules.tiny_folds || first) { (call + x) * (1.0 + s) / ((call + s) * (1.0 + x)) } else { 1.0 }
     }
 
     /// With [`ReadRules::tiny_check`]: how move `i` of the hand is read if it is a tiny bet that may be read as a check, by all that has
@@ -867,6 +913,58 @@ impl<B: Bucketer> TableBlueprint<B> {
             return None;
         }
         Some(AsCheck { edge, skip })
+    }
+
+    /// With [`ReadRules::big_between`]: the raise `action`, made at decision point `at`, if it is over the menu's others and read as the largest of them.
+    fn over_the_menu(&self, at: u32, abs: &State, real: &State, action: Action) -> Option<Over> {
+        let Action::RaiseTo(to) = action else {
+            return None;
+        };
+        if !self.rules.big_between || !self.rules.never_all_in || real.street() == Street::Preflop || real.legal_actions().raise.map(|r| r.max_to) == Some(to) {
+            return None;
+        }
+        let tree = self.game.tree();
+        let raises: Vec<(usize, u32)> = tree.actions(at).enumerate().filter_map(|(i, a)| if let Action::RaiseTo(y) = a { Some((i, y)) } else { None }).collect();
+        let [.., (largest, y), (all_in, top)] = raises[..] else {
+            return None;
+        };
+        let x = pot_fraction(real, to);
+        if abs.legal_actions().raise.map(|r| r.max_to) != Some(top) || x <= pot_fraction(abs, y) * (1.0 + SAME_SIZE) {
+            return None;
+        }
+        // Read as all in all the same, by another rule.
+        if !matches!(self.read(at, abs, real, action, false), Some(Read::Edge(i)) if i == largest) {
+            return None;
+        }
+        let m = map_size(&[pot_fraction(abs, y), pot_fraction(abs, top)], x);
+        let share = if m.lower == m.upper { m.upper as f64 } else { 1.0 - m.p_lower };
+        let mut abs = abs.clone();
+        let at = self.follow(at, &mut abs, all_in)?;
+        Some(Over { at, abs, share })
+    }
+
+    /// The next one's fold or call, behind a bet that is taken as all in there.
+    fn beside_it(&self, mut over: Over, action: Action) -> Option<Over> {
+        let edge = self.game.tree().actions(over.at).position(|a| match action {
+            Action::Fold => a == Action::Fold,
+            _ => matches!(a, Action::Check | Action::Call),
+        })?;
+        over.at = self.follow(over.at, &mut over.abs, edge)?;
+        Some(over)
+    }
+
+    /// The chance of `action` in the answers `out`, mixed with that of the answer to an all-in.
+    fn mix_in(&self, over: &Over, action: Action, hands: &[[Card; 2]], board: &[Card], out: &mut [f64]) {
+        let edge = self.game.tree().actions(over.at).position(|a| a == action);
+        let n = self.layout.node_actions(over.at);
+        let mut there = vec![0.0; hands.len()];
+        if let Some(edge) = edge {
+            self.for_hands(over.at, hands, board, &mut there, |stored| {
+                let sum = stored[..n].iter().map(|&q| q as u32).sum::<u32>();
+                if sum == 0 { 1.0 / n as f64 } else { stored[edge] as f64 / sum as f64 }
+            });
+        }
+        out.iter_mut().zip(there).for_each(|(p, q)| *p += over.share * (q - *p));
     }
 
     /// With [`ReadRules::small_folds`]: the weights of a node's actions in a question about the stored strategy, so that the same question
@@ -1155,6 +1253,9 @@ impl<B: Bucketer> TableBlueprint<B> {
             }
             if sum == 0 { uniform } else { hit / sum as f64 }
         });
+        if let Some(over) = &place.over {
+            self.mix_in(over, action, hands, board, out);
+        }
     }
 
     /// What the file stores at `public` for the card groups `groups` of the street: the real actions of the menu there, and
@@ -1251,6 +1352,12 @@ impl TableBlueprint<Arc<Buckets>> {
     }
 }
 
+/// How many players began the street that `real` is on, those who were all in counted.
+fn began_with(real: &State) -> usize {
+    let gone = real.history().iter().filter(|m| m.street != real.street() && m.action == Action::Fold).count();
+    real.num_players() - gone
+}
+
 /// Whether a raise to `to` by the seat to act at `real` commits it ([`ReadRules::near_all_in`]):
 /// the chips it keeps behind are at most [`NEAR_ALL_IN_BEHIND`] of the pot once one player
 /// calls the raise (the pot with the raise, plus what the bet it raises takes to call it).
@@ -1331,6 +1438,16 @@ impl<B: Bucketer + Sync> TableBlueprint<B> {
                 probs[fold] *= place.left;
             }
         }
+        if let Some(over) = &place.over {
+            let mut there = [0f64; MAX_ACTIONS];
+            let m = self.layout.node_actions(over.at);
+            self.with_stored(over.at, bucket, |stored| decode(stored, &mut there[..m]));
+            probs[..n].iter_mut().for_each(|p| *p *= 1.0 - over.share);
+            for (a, q) in self.game.tree().actions(over.at).zip(there) {
+                let i = actions[..n].iter().position(|&x| x == a).expect("a bet can be folded to and called");
+                probs[i] += over.share * q;
+            }
+        }
         // Merge actions that became the same real action.
         for i in 0..n {
             if probs[i] == 0.0 {
@@ -1382,6 +1499,16 @@ impl<B: Bucketer + Sync> Strategy for TableBlueprint<B> {
         }
         let uniform = mask[..n].iter().filter(|&&m| m).count() as f64 / n as f64;
         let board = &public.board()[..shown];
+        if let Some(over) = &place.over {
+            let mut weight = [0f64; MAX_ACTIONS];
+            (0..n).filter(|&i| mask[i]).for_each(|i| weight[i] = 1.0);
+            self.for_hands(at, hands, board, out, |stored| {
+                let sum = stored[..n].iter().map(|&q| q as u32).sum::<u32>();
+                let hit = (0..n).map(|i| weight[i] * stored[i] as f64).sum::<f64>();
+                if sum == 0 { uniform } else { hit / sum as f64 }
+            });
+            return self.mix_in(over, action, hands, board, out);
+        }
         if place.left < 1.0 {
             let mut weight = [0f64; MAX_ACTIONS];
             (0..n).filter(|&i| mask[i]).for_each(|i| weight[i] = 1.0);

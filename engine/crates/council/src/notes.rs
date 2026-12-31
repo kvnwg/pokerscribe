@@ -22,6 +22,8 @@ const LEAST_SHOWN: f64 = 0.02;
 const FITTED: &str = " fitted=";
 /// Before the blinds of price that were used, if a trial keeps them apart.
 const USED: &str = " used=";
+/// Before what is in the clean purse, if a trial keeps one.
+const CLEAN: &str = " clean=";
 /// Before what our second file says of it.
 const ALSO: &str = " also=";
 /// Before what the files of strong strangers say of it.
@@ -51,6 +53,8 @@ pub struct Notes {
     /// With [`crate::agent::Trial::now`]: the blinds of price used on the player, each counted once and not once for every possible council, and not yet
     /// taken off `paid` ([`Notes::left`]). Otherwise 0.
     pub(crate) used: f64,
+    /// With [`crate::agent::Trial::clean`]: what is left in the clean purse, which only the door of a council that is told that it sits alone uses. Otherwise 0.
+    pub(crate) clean: f64,
     /// Models fitted to the player, if a trial asks for them ([`crate::fitted`]).
     pub(crate) tailor: Option<Box<Tailor>>,
     /// Hands of the session, if a trial counts them. Not in [`Notes::line`]: a line of a file says the hands itself ([`crate::strategy::Frozen::line`]).
@@ -73,6 +77,7 @@ impl Notes {
             sure: 0.0,
             paid: 0.0,
             used: 0.0,
+            clean: 0.0,
             tailor: None,
             hands: 0,
             past: Past::default(),
@@ -104,8 +109,9 @@ impl Notes {
         let past = if self.past == Past::default() { String::new() } else { format!("{PAST}{}", self.past.words()) };
         let fitted = self.tailor.as_ref().map_or(String::new(), |x| format!("{FITTED}{}", x.words()));
         let used = if self.used == 0.0 { String::new() } else { format!("{USED}{:?}", self.used) };
+        let clean = if self.clean == 0.0 { String::new() } else { format!("{CLEAN}{:?}", self.clean) };
         let surprised = self.surprises.as_ref().map_or(String::new(), |x| format!("{SURPRISED}{}", x.words()));
-        numbers + &used + &also + &strange + &surprised + &past + &fitted
+        numbers + &used + &clean + &also + &strange + &surprised + &past + &fitted
     }
 
     /// What the line says. The notes that a council would have at the table are [`crate::agent::Council::recall`]'s.
@@ -115,6 +121,7 @@ impl Notes {
         let (line, surprised) = line.split_once(SURPRISED).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, strange) = line.split_once(STRANGE).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, also) = line.split_once(ALSO).map_or((line, None), |(line, x)| (line, Some(x)));
+        let (line, clean) = line.split_once(CLEAN).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, used) = line.split_once(USED).map_or((line, None), |(line, x)| (line, Some(x)));
         let numbers: Result<Vec<f64>, _> = line.split_whitespace().map(str::parse).collect();
         let numbers = numbers.map_err(|e| format!("notes: {e}"))?;
@@ -127,6 +134,7 @@ impl Notes {
         notes.models.iter_mut().flatten().zip(&numbers[2..]).for_each(|(x, &n)| *x = n);
         notes.paid = numbers.get(places).copied().unwrap_or(0.0);
         notes.used = used.map_or(Ok(0.0), |x| x.trim().parse()).map_err(|e| format!("notes: used: {e}"))?;
+        notes.clean = clean.map_or(Ok(0.0), |x| x.trim().parse()).map_err(|e| format!("notes: clean: {e}"))?;
         let two = |x: &str| x.split_once(',').and_then(|(a, b)| Some([a.trim().parse().ok()?, b.trim().parse().ok()?]));
         notes.also = also.map(|x| two(x).ok_or("notes: not what a second file says")).transpose()?;
         let all: Result<Vec<f64>, _> = strange.map_or(Ok(vec![]), |x| x.split(',').map(|x| x.trim().parse()).collect());
@@ -151,6 +159,17 @@ impl Notes {
     /// The same where the price used is kept apart and counts `times`: once for every council that may share what the player gives ([`crate::agent::Council::times`]).
     pub fn left(&self, times: f64) -> f64 {
         self.paid - times * self.used
+    }
+
+    /// What is left in the clean purse ([`crate::agent::Trial::clean`]).
+    pub fn clean(&self) -> f64 {
+        self.clean
+    }
+
+    /// The clean purse after a hand that cost it `cost` and in which the player gave `gave` that counts there. Never below 0, unless it may have `debts`.
+    pub fn settle_clean(&mut self, cost: f64, gave: f64, debts: bool) {
+        let after = self.clean - cost + gave;
+        self.clean = if debts { after } else { after.max(0.0) };
     }
 
     /// Whether the account covers a hand at `price`.
@@ -193,6 +212,12 @@ impl Notes {
     pub fn weights(&self, kind: usize) -> Vec<f64> {
         let best = self.models[kind].iter().copied().fold(f64::MIN, f64::max);
         self.models[kind].iter().map(|x| (x - best).exp()).collect()
+    }
+
+    /// How far the player is from the kind that fits best: the least over the kinds of the bits lost above what the kind itself expected, by the moves and the hands turned up,
+    /// added up hand by hand and never below 0 ([`crate::surprise::Surprise::far`]). `None` unless a trial asks for it ([`crate::agent::Trial::fits`], `log=on`).
+    pub fn least_surprise(&self) -> Option<f64> {
+        self.surprises.as_ref()?.0.iter().map(|x| x.far).reduce(f64::min)
     }
 
     /// How much better a kind foretold the player than our own file did, before this hand.
@@ -252,10 +277,10 @@ impl Notes {
         self.sure += (self.before() - before).min(loudest);
     }
 
-    /// The hand is over at `s`: fits models to `seat` anew ([`Tailor::add`]).
+    /// The hand is over at `s`: fits models to `seat` anew, whose cards count if they were turned `up` ([`Tailor::add`]).
     #[allow(clippy::too_many_arguments)]
-    pub(crate) fn fit(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], way: &Way, s: &State, us: usize, seat: usize, moods: &Moods) {
-        self.tailor.get_or_insert_default().add(library, who, way, s, us, seat, moods);
+    pub(crate) fn fit(&mut self, library: &[Vec<Model>], who: &[Vec<usize>], way: &Way, s: &State, us: usize, seat: usize, up: bool, moods: &Moods) {
+        self.tailor.get_or_insert_default().add(library, who, way, s, us, seat, up, moods);
     }
 
     /// How well all models of a kind foretold the player, each as likely as the others before anything was seen, as a logarithm.

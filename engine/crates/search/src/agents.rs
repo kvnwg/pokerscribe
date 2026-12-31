@@ -15,7 +15,7 @@
 
 use std::collections::HashMap;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use abstract_game::Bucketer;
 use arena::{bots, names, simbots, Agent, Player, View};
@@ -307,7 +307,20 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
                 abstract_game::TableMenus::by_name(menu).ok_or_else(|| format!("menu={menu}: no such menu"))?
             }
         };
-        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near).offering(named.more);
+        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near);
+        let crowd = named.many.map(|rounds| {
+            let file = base.table.as_ref().or(base.patched.as_ref().map(|x| &x.1)).ok_or("many= thinks on one of our own files, blueprint:FILE")?;
+            let near = named.near.expect("the name was checked");
+            let crowd = crate::yardstick::Yardstick::new(Arc::clone(file), crate::yardstick::Settings::crowd(rounds, near.floor, near.rule.unless_lost));
+            Ok::<_, String>(match &base.patched {
+                Some((patched, file)) => crowd.reading(Arc::new(crate::patch::Reader { patched: Arc::clone(patched), file: Arc::clone(file) as _ })),
+                None => crowd,
+            })
+        });
+        let over = match crowd {
+            Some(crowd) => over.with_a_crowd(Arc::new(crowd?)),
+            None => over,
+        };
         let over = match (base.table, base.patched, base.borrowed) {
             (Some(file), ..) => over.read_by(file),
             (None, Some((patched, file)), _) => over.read_by(Arc::new(crate::patch::Reader { patched, file })),
@@ -334,15 +347,6 @@ pub fn over_without_rest(name: &str) -> Option<String> {
     let (options, base) = name.strip_prefix(crate::over::PREFIX)?.split_once('@')?;
     let left: Vec<&str> = options.split('&').filter(|o| *o != "unless=odd").collect();
     (left.len() < options.split('&').count()).then(|| format!("{}{}@{base}", crate::over::PREFIX, left.join("&")))
-}
-
-/// The name of the searcher that `name` is but for its `more-turn=` and `more-river=`, and those, if it has them: [`crate::over::Over::weighing`] makes the one of
-/// the other, and the two think only once on the streets before.
-pub fn over_without_sizes(name: &str) -> Option<Result<(String, [crate::sizes::Sizes; 2]), String>> {
-    let rest = name.strip_prefix(crate::over::PREFIX)?;
-    let (options, base) = rest.split_once('@')?;
-    let left: Vec<&str> = options.split('&').filter(|o| !o.starts_with("more-turn=") && !o.starts_with("more-river=")).collect();
-    (left.len() < options.split('&').count()).then(|| Ok((format!("{}{}@{base}", crate::over::PREFIX, left.join("&")), crate::over::Named::parse(rest)?.more)))
 }
 
 /// [`over_reader`]'s searcher at the table, at this ante.
@@ -523,9 +527,21 @@ pub fn yardstick_reader(name: &str) -> Option<Result<(Arc<crate::yardstick::Yard
     let open = || {
         let (options, base) = rest.split_once('@').ok_or("yardstick:OPTIONS@blueprint:FILE")?;
         let settings = crate::yardstick::Settings::parse(options)?;
+        // Names that differ only in the brake think each round through once.
+        static KEPT: Mutex<Vec<(String, std::sync::Weak<crate::yardstick::Kept>)>> = Mutex::new(Vec::new());
+        let same = format!("{base} {:?}", crate::yardstick::Settings { known: 0.0, ..settings.clone() });
+        let kept = {
+            let mut all = KEPT.lock().expect("no panics");
+            all.retain(|k| k.1.strong_count() > 0);
+            all.iter().find(|k| k.0 == same).and_then(|k| k.1.upgrade()).unwrap_or_else(|| {
+                let new = Arc::new(crate::yardstick::Kept::default());
+                all.push((same, Arc::downgrade(&new)));
+                new
+            })
+        };
         let base = strategy_as_it_is(base)?;
         let file = base.table.ok_or("it thinks on a table strategy file, blueprint:FILE")?;
-        Ok((Arc::new(crate::yardstick::Yardstick::new(file, settings)), base.ante))
+        Ok((Arc::new(crate::yardstick::Yardstick::sharing(file, settings, kept)), base.ante))
     };
     Some(open().map_err(|e: String| format!("{name}: {e}")))
 }

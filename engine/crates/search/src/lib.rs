@@ -97,7 +97,6 @@ pub mod runs;
 pub mod seat6;
 pub mod serve;
 pub mod six;
-pub mod sizes;
 pub mod shares;
 pub mod shelf;
 pub mod solve;

@@ -20,15 +20,18 @@
 //!
 //! - `live=`, `live-turn=`, `stop=`, `iters=`: the solves with two players, as in an `over:` name ([`crate::over`]); the
 //!   defaults are our own searcher's in `docs/research/runs/search_road/PLAN.md`; `live-turn=end`: the turn goes to the end of the hand;
-//! - `many=F/T/R`: iterations of a flop, a turn and a river solve with three players or more; `many=off`: the file plays there;
+//! - `many=F/T/R`: iterations of a flop, a turn and a river solve with three players or more; `many=off`, or 0 for a round: the file plays there;
 //! - `before=N`: iterations before the flop; 0: it never thinks there;
 //! - `play=last/average`: what is played with two players after the flop is dealt, and everywhere else;
 //! - `prune=SHARE`: hands under this share of a range's likeliest hand are left out;
 //! - `rare=SHARE`: in solves with three and more, lines the others play less often are followed only now and then, 0.1 by default ([`solver::How::rare`]);
-//! - `trigger=BB`: how far from every known size a raise before the flop must be, in big blinds (1).
+//! - `trigger=BB`: how far from every known size a raise before the flop must be, in big blinds (1).;
+//! - beside the recipe, for `docs/research/runs/three_in/README.md`: `two=off`: the file plays pots of two; `blind=SHARE`: the doubt, this share of
+//!   the others' hands is any hand; `known=SHARE`: the brake, no move that the file makes more rarely than this with the hand; `read=file`: the
+//!   others' moves of a solved round are read by the file and not by the solve. The doubt and the brake are for solves with three and more.
 
 pub mod beyond;
 pub mod seat;
 pub mod solver;
 
-pub use seat::{Settings, Yardstick, PREFIX};
+pub use seat::{Judged, Kept, Settings, Yardstick, PREFIX};
