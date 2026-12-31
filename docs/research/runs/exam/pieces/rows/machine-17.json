@@ -1,0 +1,1 @@
+{"machine": 17, "of": {"settings": "3725c7e091c554fd", "engine": "02363b78dd2501ef20bc0e3b44ce693158dc1dbe"}, "playing": ["check-ruler", 8, 8, 1798758565], "died": [], "fcpa6 differs": false, "speed": {"plain learned": [1485, 1332], "ruler": [540, 383]}, "done": [["check-ruler", 0, 8], ["chips-learned", 48, 6]]}
