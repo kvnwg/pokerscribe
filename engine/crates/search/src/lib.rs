@@ -75,6 +75,7 @@ pub mod chairs;
 pub mod census;
 pub mod equity;
 pub mod floor;
+pub mod gears;
 pub mod grow;
 pub mod flop;
 pub mod leaf;
