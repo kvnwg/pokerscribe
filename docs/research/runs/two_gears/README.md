@@ -73,6 +73,18 @@ Today's best bot in its lab form (`../three_in/programs/whole.py`, our lab file 
 - **Strong tables:** a form goes on to the real files unless the two together are behind by two errors. "It still wins" is said only at 2.5 errors.
 - **What this can see:** in two practice sessions a form was off by 2 to 3 bb/100 a session. So 480 sessions have an error of 0.10 to 0.14. A true +0.3 would be seen at about two errors, +0.2 hardly. And neither lab stranger is the outside bot, at whose table both changes won. The answer comes from the real files; this look is there to find a fault.
 
+**READ ONCE, 05:30 UTC, 31 December, at the length of 03:49** ([`results/look.txt`](results/look.txt); 120 sessions at each strong table, 24 at each weak one; `odd` 0 everywhere, chips within 2 errors of the forks). bb/100 more than today's bot:
+
+| | `other` | `spec` | Strong ones together | Weak ones together | By the rule |
+| --- | ---: | ---: | ---: | ---: | --- |
+| `doubt` | +0.23 ± 0.07 | -0.12 ± 0.08 | +0.05 ± 0.05 | -0.04 ± 0.03 | goes on, nothing won yet |
+| `leaning` | -0.14 ± 0.22 | -2.27 ± 0.41 | **-1.20 ± 0.23** | +0.08 ± 0.06 | **out** |
+| `both` | +0.23 ± 0.25 | -2.13 ± 0.42 | **-0.95 ± 0.24** | +0.06 ± 0.06 | **out** |
+
+- **The gear itself does what it should.** At the weak tables no form costs anything: the high gear answered 0% of the questions at `formula`, 4% at `amateur`, 8% at `learned`, against 86% and 75% at the strong ones.
+- **`leaning=river`, the whole price of 4 big blinds, loses at `spec`** and wins nothing at `other`. At the outside bot's table, without a council, it had won 1.39 ± 0.10 over today's thinking ([`../anchored/`](../anchored/README.md), B). So its lead belongs to that table, not to strong players as such.
+- **What was asked too much:** the sign can't tell strangers for whom a form is good from those for whom it isn't. It tells only weak kinds from everybody else.
+
 ## Step 4: the plan for the real files (the rule stands, the sizes come from the lab's scatter)
 
 Today's best bot to the letter (`../exam/braver/FROZEN_BRAVER.md`) against itself with `gear=unsure/3/50/...`, in one chair, by the exams' ruler, 300 hands a session. Programs: [`gears.py`](programs/gears.py) and [`real.sh`](programs/real.sh).
@@ -88,6 +100,7 @@ Today's best bot to the letter (`../exam/braver/FROZEN_BRAVER.md`) against itsel
 1. **First, is the gear on at all?** After the first four pieces at `bot` (40 sessions) `gears.py on` is read, and nothing else. If the high gear answers fewer than 40% of what the thinking is asked there (mostly last cards of two, each asked with every hand), the test stops: the lab's strangers were too much like us. (In one practice session in the lab it was 82% at `other` and 0% at `formula`.)
 2. **Two questions side by side on the same cards, `soft` and `both`.** Each gets a yes if the three strong tables together, each counting the same, are ahead by 2.8 errors (2.8 and not 2.5, because they are two tries), and the three weak ones together aren't behind by 2. If both get a yes, the one that is further ahead at the strong tables goes on.
 3. **Only if both say no, each half by itself,** `doubt` and `leaning`, by the same two lines, also with 2.8 errors.
+   - **Changed at 05:32 UTC, 31 December, before any row of a real file: `both` and `leaning` aren't asked.** Step 3's rule threw them out: at the lab's strong tables they are 3.9 and 5.1 errors behind. So `soft` is the question, if it passes its own look, and `doubt` is asked only if `soft` says no. The bar stays at 2.8 errors.
 4. `odd` has to be 0 and the chips within 3 errors of the forks. Read once, when all machines are done.
 5. **A yes** means: on to the exam, together with thinking for three and more if that passes. It adopts nothing.
 

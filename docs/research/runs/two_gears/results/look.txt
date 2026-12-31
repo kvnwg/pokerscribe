@@ -1,0 +1,32 @@
+other: 120 sessions, 0.69 core seconds a hand
+  doubt     +0.23 ± 0.07; 2.32 forks in 100 hands; odd 0; chips less forks +6.14 ± 13.48
+  leaning   -0.14 ± 0.22; 2.32 forks in 100 hands; odd 0; chips less forks +5.13 ± 11.96
+  both      +0.23 ± 0.25; 2.32 forks in 100 hands; odd 0; chips less forks +5.40 ± 12.06
+spec: 120 sessions, 0.63 core seconds a hand
+  doubt     -0.12 ± 0.08; 1.92 forks in 100 hands; odd 0; chips less forks -23.78 ± 12.34
+  leaning   -2.27 ± 0.41; 1.97 forks in 100 hands; odd 0; chips less forks -17.24 ± 12.35
+  both      -2.13 ± 0.42; 1.97 forks in 100 hands; odd 0; chips less forks -18.75 ± 12.49
+formula: 24 sessions, 1.74 core seconds a hand
+  doubt     +0.00 ± 0.00; 0.00 forks in 100 hands; odd 0; chips less forks -49.32 ± 26.12
+  leaning   +0.00 ± 0.00; 0.00 forks in 100 hands; odd 0; chips less forks -49.32 ± 26.12
+  both      +0.00 ± 0.00; 0.00 forks in 100 hands; odd 0; chips less forks -49.32 ± 26.12
+amateur: 24 sessions, 2.04 core seconds a hand
+  doubt     -0.02 ± 0.05; 0.04 forks in 100 hands; odd 0; chips less forks -3.38 ± 24.09
+  leaning   +0.20 ± 0.19; 0.04 forks in 100 hands; odd 0; chips less forks -10.79 ± 27.37
+  both      +0.21 ± 0.19; 0.04 forks in 100 hands; odd 0; chips less forks -9.28 ± 26.56
+learned: 24 sessions, 1.60 core seconds a hand
+  doubt     -0.10 ± 0.09; 0.10 forks in 100 hands; odd 0; chips less forks -57.72 ± 34.79
+  leaning   +0.03 ± 0.03; 0.10 forks in 100 hands; odd 0; chips less forks -50.26 ± 34.32
+  both      -0.03 ± 0.05; 0.10 forks in 100 hands; odd 0; chips less forks -50.21 ± 34.32
+strong, the tables alike, doubt: +0.05 ± 0.05, 1.1 errors
+strong, the tables alike, leaning: -1.20 ± 0.23, -5.1 errors
+strong, the tables alike, both: -0.95 ± 0.24, -3.9 errors
+weak, the tables alike, doubt: -0.04 ± 0.03, -1.2 errors
+weak, the tables alike, leaning: +0.08 ± 0.06, 1.2 errors
+weak, the tables alike, both: +0.06 ± 0.06, 1.0 errors
+
+other    6830125 questions to the thinking with one other in, the high gear answered 85.6%; 120 sessions
+spec     6028981 questions to the thinking with one other in, the high gear answered 75.3%; 120 sessions
+formula  356529 questions to the thinking with one other in, the high gear answered 0.0%; 24 sessions
+amateur  500820 questions to the thinking with one other in, the high gear answered 3.5%; 24 sessions
+learned  577768 questions to the thinking with one other in, the high gear answered 7.8%; 24 sessions

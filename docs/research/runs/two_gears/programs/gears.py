@@ -26,7 +26,7 @@ WEAK = ("formula", "amateur", "learned")
 if W.LAB:
     STRONG, FIRST, ARMS = ("other", "spec"), 1321943, "doubt,leaning,both"
 else:       # the outside bot, our own strangers
-    STRONG, FIRST, ARMS = ("bot", "second", "small"), 1321951, "soft,both,doubt,leaning"
+    STRONG, FIRST, ARMS = ("bot", "second", "small"), 1321951, "soft,doubt"
 ARMS = os.environ.get("ARMS", ARMS).split(",")
 if W.LAB and ARMS == ["soft"]:      # its own look, on fresh cards
     FIRST = 1321966
