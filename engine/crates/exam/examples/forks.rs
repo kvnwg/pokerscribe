@@ -2,7 +2,7 @@
 //!
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
-//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|minds:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
+//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|minds:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|bait:N:FOLDS[<SHARE]:pot|least|himself:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--own-parts N] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]] [--turns whole:POT:RIVERS:RARE [--thinks NAME]]
@@ -42,6 +42,9 @@
 //! `mixed:2:formula:NAME` as the table: two of these weak players (those of the table `formula` at the same number) and three copies of that strategy; the weak ones move on
 //! by a chair from one table number to the next (`exam::forks::Five::Mixed`).
 //!
+//! `bait:N:FOLDS[<SHARE]:pot|least|himself:NAME` as the table: five of that strategy, N of whom fold to the first FOLDS one-blind questions of the evening on purpose and then raise
+//! (`exam::bait`). Each bot has its own evening with them (`exam::forks::Five::Baits`).
+//!
 //! `more:NAME than NAME`: two councils, each with a searcher or without, in one chair, and what the first wins more than the second (`exam::forks::Plays::Versus`): far
 //! calmer than two arms, because both judge the same hands. Its `chips` are twice what the one who played the hand won more than the file, with
 //! a minus for the second. `--rivers whole`: there a river that starts with two players is worked out over every hand of both, not fork by fork
@@ -64,6 +67,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use arena::{Agent, View};
+use exam::bait::{Bait, Baits};
 use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Rivers, Shared, Sums, Turns};
 use exam::holes::Cut2;
 use exam::minds::{Asking, Both, Noted};
@@ -286,6 +290,11 @@ fn main() -> Result<(), String> {
             let bad = || format!("{table}: mixed:N:KIND:NAME");
             let [weak, kind, name] = table["mixed:".len()..].splitn(3, ':').collect::<Vec<_>>()[..] else { return Err(bad()) };
             Five::Mixed(Kind::named(kind).ok_or_else(bad)?, weak.parse().map_err(|_| bad())?, open(name)?)
+        }
+        None if table.starts_with("bait:") => {
+            let (many, rest) = table["bait:".len()..].split_once(':').ok_or("bait:N:FOLDS[<SHARE]:pot|least|himself:NAME")?;
+            let (folds, under, after, name) = Bait::named(rest)?;
+            Five::Baits(Arc::new(Baits::new(open(name)?, many.parse().ok().filter(|n| *n <= 5).ok_or("bait: how many of the five")?, folds, under, after)))
         }
         None if table.starts_with("bot:") => Five::Bot(Arc::new(bot(&table["bot:".len()..])?)),
         None => Five::Weak(Kind::named(table).ok_or(format!("no kind is called {table}"))?),
