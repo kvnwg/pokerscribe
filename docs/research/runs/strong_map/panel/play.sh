@@ -124,7 +124,7 @@ declare -A TABLE=([bot]="${BOT:+strong:plcp:$BOT?tables=${BOT_CARDS:-}}" [small]
   [think]="minds:over:$THINK")      # five of our own bot with its council shut, which among five of its kind it is
 [ -z "${LAB:-}" ] || [[ "${BOT:-}" != *.bps ]] || TABLE[bot]="strong:blueprint:$BOT?tables=$BOT_CARDS&$O"      # any file of ours in the outside bot's place
 play() { # WHAT SEED FIRST COUNT HANDS
-  "$BIN/examples/forks" --plain "$FILE" --arms "$ARMS" --seed "$2" --table "${TABLE[$1]}" --first "$3" --count "$4" --hands "$5" --pairs 150 --ways all --own-parts 40 --last-cards 24 --each no --threads 4 < /dev/null; }
+  "$BIN/examples/forks" --plain "$FILE" --arms "$ARMS" --seed "$2" --table "${TABLE[$1]}" --first "$3" --count "$4" --hands "$5" --pairs 150 --ways all --own-parts 40 --last-cards 24 --each no --steps yes --threads 4 < /dev/null; }
 declare -A SEED=([pick]=1322142 [check]=1322146 [try]=1322163)
 # Before anything else two hands of practice with every arm: a file, a card group or a word that isn't right shows here, in the first minutes.
 t=second; [ -n "${TABLE[$t]}" ] || t=think

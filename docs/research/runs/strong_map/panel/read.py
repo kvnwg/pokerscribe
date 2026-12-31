@@ -20,6 +20,7 @@ SURE, STRANGE = 2.5, 1.5        # the check: so many errors over nothing at all 
 BEHIND = 2.0            # and nowhere so many under it at a single table
 SHARP, AIM = 0.35, 0.33         # the check's error at most; what it is sized for
 SHORTEST = 200          # evenings a table, however small the pick's error was
+RARE = {"folds": (0,), "raises": (3,), "checks, calls": (1, 2)}     # steps that our bot itself makes less than once in 100, by what they are
 WAITING = 1.5           # machines' hours for each hour of playing: loading, the last evening of a block, the share that ends last
 
 
@@ -33,8 +34,8 @@ def pack(place):
 
 def gather(places):
     """The set's name and its evenings a table; by arm and table {evening: bb/100 in all, on the flop, the turn, the river}; the seconds of the evenings by table; the clock's lines; who is asked,
-    by arm {files: how many packs}; and how many packs played with copies of the files that were made on their own machine."""
-    sets, plans, out, took, clock, who, made = set(), set(), {}, {}, {}, {}, 0
+    by arm {files: how many packs}; how many packs played with copies of the files that were made on their own machine; and by arm and table {evening: SEEN}, of the evenings that say it."""
+    sets, plans, out, took, clock, who, made, steps = set(), set(), {}, {}, {}, {}, 0, {}
     for place in places:
         files = pack(place)
         plan, names = json.loads(files.pop("set.jsonl")), [json.loads(line) for line in files.pop("arms.jsonl").splitlines()]
@@ -58,9 +59,12 @@ def gather(places):
                     got = [x / r["hands"] for x in (a["ways"][2], *a["streets"][1:])]
                     # Two machines may have played the same evening: then to the same figure.
                     assert out.setdefault(w["arm"], {}).setdefault(what, {}).setdefault(r["number"], got) == got, (place, name, r["number"])
+                    if "steps" in a:
+                        rare = [sum(x for _, kind, often, x in a["steps"] if often == 0 and kind in kinds) / r["hands"] for kinds in RARE.values()]
+                        steps.setdefault(w["arm"], {}).setdefault(what, {})[r["number"]] = (*rare, got[0] - sum(rare))
                 took.setdefault(what, {})[r["number"]] = r["seconds"]
     assert len(sets) == 1 and set(who) == set(out), ("rows of more than one set, or a machine without any", sets)
-    return sets.pop(), max(plans), out, took, clock, who, made
+    return sets.pop(), max(plans), out, took, clock, who, made, steps
 
 
 def mean(values):
@@ -123,7 +127,7 @@ def check(tables):
 
 def main(places):
     lab = places[0] == "--lab"
-    name, evenings, rows, took, clock, who, made = gather(places[lab:])
+    name, evenings, rows, took, clock, who, made, steps = gather(places[lab:])
     due = set(range(FIRST, FIRST + evenings))
     print(f"{len(places) - lab} packs: {len(places) - lab - made} with the very files of advisers.txt, {made} with copies of near, elder, other and coarse that their own machine made")
     short_ = lambda asks: " ".join(f"{x.split('=')[0]} {x.split('=')[1][:8]}" for x in asks.split("+"))
@@ -169,6 +173,15 @@ def main(places):
             holds, four, strange, ks = check(tables)
             print(f"{arm}: {'YES' if holds else 'NO'}. All four tables {four[0]:+.2f} ± {four[1]:.2f}, {four[0] / four[1]:+.1f} errors ({SURE} are asked); the three strangers' "
                   f"{strange[0]:+.2f} ± {strange[1]:.2f}, {strange[0] / strange[1]:+.1f} ({STRANGE} are asked); " + ("behind at " + ", ".join(TABLES[k] for k in ks) if ks else "behind at no table"))
+    for arm, tables in steps.items() if shown else ():
+        by = {k: [mean(x) for x in zip(*tables[k].values())] for k in TABLES if len(tables.get(k, {})) > 1}
+        print(f"\n{arm + ', the rare steps':<34}{'evenings':>9}" + "".join(f"{w:>18}" for w in (*RARE, "without them")))
+        for k, x in by.items():
+            print(f"{TABLES[k]:<34}{len(tables[k]):>9}" + "".join(cell(y) for y in x))
+        if by:
+            print(f"{'all, each table alike':<34}{'':>9}" + "".join(cell(together([x[i] for x in by.values()])) for i in range(len(RARE) + 1)))
+    if shown and steps:
+        print("Rare: our bot itself makes the step less than once in 100. This decides nothing. A rule named after it needs fresh evenings.")
     keys = set.intersection(*(set(c) for c in clock.values())) if clock else set()
     for street, word in enumerate(["flop", "turn", "river"], 1):
         for who_, c in clock.items():
