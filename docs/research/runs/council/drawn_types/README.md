@@ -2,6 +2,8 @@
 
 **The plan was written on 31 December 2026, 12:13 UTC, before any card was dealt that counts.** $0, offline, our own programs only. It adopts nothing: what passes may go along in a next whole bot, and that bot's own exam decides.
 
+**Step 2 isn't passed (read once, 31 December 2026, 13:07 UTC): the 16 drawn players are out.** With them the four kinds foretell weak players 0.0089 ± 0.0016 bits worse. With 2.5 errors that is 0.0130, and 0.010 were allowed. By the plan no chips are played for them, and `types=drawn` stays off. The middle way, six of today's types and ten drawn ones, is asked the same once on fresh cards (below).
+
 **Like you're five.** Our bot has a small club of make-believe players in its head. When it meets somebody, it asks: who in my club plays like you? One corner of the club, called T, has sixteen chairs. We looked closely, and most of the sixteen are the same player in the same coat. So for that corner it is as if only six chairs were taken. We now put sixteen really different make-believe players there, and look whether the bot wins more.
 
 ## What is wrong with T today (step 1, done)
@@ -46,6 +48,19 @@ How well do the four kinds together foretell what a player does, with the old T 
 - **Today's T earns its place, although it is only six players.** At `learned` it foretells better alone (0.127 bits lost) than all four kinds together (0.160), and without it the others foretell worse at three kinds of five.
 - The drawn types help a little at the folk and do harm at `learned`, where nobody is left who plays like the middle of the crowd. That is the first of the two things to keep in mind above.
 - **If the counted evenings say the same, step 2 isn't passed.** The figure lies just under the bar of 0.010, and with its errors over it.
+
+**The counted evenings: not passed** (120 sessions a kind, read once, 13:07 UTC, `results/step2_counted.txt`). They say what the practice evening said:
+
+| More bits lost than today | Formula | Amateur | Learned | Folk | `gut` | All alike |
+| --- | --- | --- | --- | --- | --- | --- |
+| **The four kinds, with the drawn types** | -0.008 ± 0.002 | +0.007 ± 0.003 | **+0.036 ± 0.006** | -0.007 ± 0.002 | +0.017 ± 0.004 | **+0.0089 ± 0.0016** |
+| The four kinds, with `doubles=small` too | -0.009 ± 0.002 | +0.007 ± 0.003 | +0.037 ± 0.006 | -0.007 ± 0.002 | +0.018 ± 0.004 | +0.0094 ± 0.0016 |
+| G, D and R, no T at all | -0.019 ± 0.002 | -0.006 ± 0.002 | +0.067 ± 0.006 | +0.025 ± 0.002 | +0.034 ± 0.004 | +0.0203 ± 0.0015 |
+| T alone, drawn | -0.073 ± 0.008 | +0.003 ± 0.014 | +0.025 ± 0.013 | -0.082 ± 0.007 | -0.007 ± 0.011 | -0.0267 ± 0.0050 |
+
+- **Taken alone the drawn players are the better T. Beside the other three kinds they are the worse one.** They tell the council much that D tells it already, and what today's T alone could tell is gone.
+- They do help a little at `formula` and at the folk. The harm at `learned` is four times as large, and there is some at `gut` and `amateur` too.
+- **What it doesn't say:** no chips were played, and bits are only a rough rate for them.
 
 **The middle way, for later** (the manager's question: keep today's different types and add drawn ones?). On the same practice evening I asked a T of the six types of today that differ (0, 3 and 6 of each file) and the ten first drawn ones (`results/step2_practice_mixed.txt`, letter b):
 
