@@ -6,15 +6,15 @@
 
 ## Why
 
-- **The figure behind it** ([`../README.md`](../README.md), "The same with three or more in", read 20:02 UTC): on 200,000 fresh hands in the lab, over the file alone, the move that has the largest mean lead over the files wins +1.12 ± 0.21 bb/100 at both strangers' tables and +1.00 ± 0.30 at the outside bot's; the move that two files agree on +0.89 ± 0.18 and +1.09 ± 0.26.
+- **The figure behind it** ([`../README.md`](../README.md), "The same with three or more in"): in the lab, one move at a time, over the file alone, asking other files wins about 1 bb/100 at every kind of table, with the coarse file among them +1.3 ± 0.2.
 - **Our best bot leaves these hands alone today.** The panel ([`../panel/README.md`](../panel/README.md)) asks and leans where two are left, and never here. So whatever is won here comes on top.
-- **How often** (the lab's count): our bot has about 8 decisions of this kind in 100 hands. The step by the mean is another than the file's in 5.5 of 100 hands, the step that two agree on in 2.5.
+- **How often** (the lab's count): our bot has about 8 decisions of this kind in 100 hands. The step by the mean is another than the file's in 5.6 of 100 hands, the step that two agree on in 2.5.
 
 ## What is compared
 
 **The bot is our best one,** [`next`](../../exam/told/FROZEN_NEXT.md), to the letter. **The arm is this bot, which asks the other files on every street after the flop that begins with three or more in, while its council is shut** (`adviser-many=only`, `adviser-when=shut`), **less the bot itself,** in one chair on the same cards (`forks`, `more:A than B`).
 
-**The form: FORM**
+**The form: the move with the largest mean lead over all five files** (our own, `near`, `elder`, `other` and `coarse`), if that lead is more than one error of its own (`adviser-form=mean`). It was picked in the lab by a rule written beforehand ([`../README.md`](../README.md), "Which form goes to the real files?", read 22:16 UTC): **+1.34 ± 0.18 at three tables together and +1.53 ± 0.14 at a coarse stranger's,** where the step that two files agree on wins +0.99 ± 0.16 and +0.52 ± 0.10.
 
 - Asked: never an all-in, 1,000 play-outs a move for each file, as in the panel.
 - **Who they are:** the panel's four ([`../panel/advisers.txt`](../panel/advisers.txt)), made by each machine itself (`MADE=yes`, `../advisers.sh`). None of them sits at a table.
