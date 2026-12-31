@@ -21,13 +21,15 @@ if TABLES_ is not None:
     os.environ["TABLES"] = TABLES_
 
 SIGN = os.environ.get("SIGN", "unsure/3/50")
-WORDS = {"doubt": "blind-river=0.05", "leaning": "anchor=4&floor=0.0001", "both": "blind-river=0.05&anchor=4&floor=0.0001", "soft": "step=4", "doubt-all": "blind=0.05"}
+WORDS = {"doubt": "blind-river=0.05", "leaning": "anchor=4&floor=0.0001", "both": "blind-river=0.05&anchor=4&floor=0.0001", "soft": "blind-river=0.05&step=4", "doubt-all": "blind=0.05"}
 WEAK = ("formula", "amateur", "learned")
 if W.LAB:
     STRONG, FIRST, ARMS = ("other", "spec"), 1321943, "doubt,leaning,both"
 else:       # the outside bot, our own strangers
-    STRONG, FIRST, ARMS = ("bot", "second", "small"), 1321951, "doubt,leaning,both"
+    STRONG, FIRST, ARMS = ("bot", "second", "small"), 1321951, "soft,both,doubt,leaning"
 ARMS = os.environ.get("ARMS", ARMS).split(",")
+if W.LAB and ARMS == ["soft"]:      # its own look, on fresh cards
+    FIRST = 1321966
 SEEDS = {t: FIRST + i for i, t in enumerate(STRONG + WEAK)}
 SESSIONS = {t: int(os.environ.get("SESSIONS", 200 if t in STRONG else 60)) for t in SEEDS}
 PIECE = 10

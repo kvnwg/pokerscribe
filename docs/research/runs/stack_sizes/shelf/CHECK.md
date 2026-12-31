@@ -2,7 +2,7 @@
 
 **Like you're five:** two new books are being printed. Before one goes on the shelf, it has to show that it helps. The new book and the one we would otherwise take sit in the same chair with the same cards, against people who read neither. If the new one clearly wins, also when our bot thinks first, and doesn't lose badly to weak players or to somebody who looks for holes, it gets its place.
 
-**Status: both books are whole (`BOOKS.md`). The strangers are trained. Of the check only the two menus' face to face is played and read; our two books' halves play now, unread. The rest waits for the two old books, and the rule doesn't change any more.** The program is `check.py` here. All its steps ran through on tiny practice files (cards 1,321,256 and 257).
+**Status: both books are whole (`BOOKS.md`). The strangers are trained. Of the check only the two menus' face to face is played and read; our two books' halves are played too (whole at 00:36 UTC on 31 December, every row there) and unread. The rest waits for the two old books, and the rule doesn't change any more.** The program is `check.py` here. All its steps ran through on tiny practice files (cards 1,321,256 and 257).
 
 ## The rule: a place on the shelf
 
@@ -90,7 +90,9 @@ Seeds of the trainings: 1,321,232 the strangers' card groups, 233 `small-50`, 25
 
 **The order for each:** `strangers`, `weak`, `think`, `fcpa6`, `think-weak`, `wide-t`, and `menu` last. As soon as a row fails, the rest isn't played.
 
-**While the two old books are on their way (fixed at 20:42 UTC, before any hand):** `menu` is played and read, because it decides nothing. Then our own two books play their half of `think`, `fcpa6`, `think-weak` and `wide-t` (`ONLY=`). **Those halves stay unread** until the old book's half and rows 1 and 3 are there, and the cards are the same as they would be otherwise. `strangers` and `weak` need both books at one table and wait.
+**While the two old books are on their way (fixed at 20:42 UTC, before any hand):** `menu` is played and read, because it decides nothing. Then our own two books play their half of `think`, `fcpa6`, `think-weak` and `wide-t` (`ONLY=`). **Those halves stay unread** until the old book's half and rows 1 and 3 are there, and the cards are the same as they would be otherwise. `strangers` and `weak` need both books at one table and wait. The rows lie packed beside the books (`/root/shelf/halves.tgz`, 4.3 MB, sha256 `c4a706fe1ffe8d41464be9bbe43d4ad87cf24440ea519857bde6b8f1b8eaddea`).
+
+**What is left once the old books are here:** `strangers` and `weak`, then the old books' halves with `ONLY=two-100` and `ONLY=free50`. I guess 3 hours for `two-50` (mostly the river thinker over the first two-player book) and 1.5 for `six-25`.
 
 ## What is needed from other machines
 
