@@ -1,10 +1,43 @@
 # More dice for our best bot, on its real file ($0, free machines; the rule stands here before the first counted hand)
 
-**Status, 31 December 2026, 15:53 UTC: not read yet, two evenings are missing.** The first 48 rounds are whole and sound, but the error of `deals=2` is 1.08 bb/100 there, over the 1.0 that this page asks for (`margin=0.7`: 0.75). So the first 64 rounds are read, as the rule below says. 254 of their 256 evenings are here. The last two (`formula` 7,059 and the folk's 7,061) belong to machine 4 of 12, whose time ran out at 15:40 UTC. Its start line with a new `UNTIL` plays these two first, in about half an hour. No figure has been looked at.
+**Answer, 31 December 2026, 16:37 UTC, read once: yes, and both together win the most. `deals=2` with `margin=0.7` is 12.1 ± 1.1 bb/100 ahead of our best bot at the three weak kinds, and 2.9 ± 1.1 ahead at the folk.** By the rule it goes on into the next exam. It is not a change of the bot.
 
 **Like you're five:** before our robot dares a move of its own, it tries the move out in its head on a pile of made-up deals. With a small pile, luck decides too much, so it is careful. What if the pile is twice as big? Would it win the same by just being a little less careful, which costs no time? And what if it does both?
 
 The lab asks the same on a small file ([MORE_DICE.md](MORE_DICE.md), still playing). This page doesn't wait for it: it asks on the real file, with the bot that is our best one today.
+
+## The answer
+
+bb/100 more than our best bot, on its real file, 256 evenings of 300 hands (64 at each table):
+
+| | Three weak kinds | `formula` | `amateur` | `learned` | The folk | ms a move |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| `deals=2` | +7.3 ± 0.9 | +13.2 ± 2.2 | +2.4 ± 1.5 | +6.3 ± 0.9 | +3.4 ± 1.0 | 405 |
+| `margin=0.7` | +7.6 ± 0.6 | +14.8 ± 1.6 | +1.7 ± 0.8 | +6.3 ± 0.7 | -0.1 ± 0.7 | 205 |
+| **both** | **+12.1 ± 1.1** | +21.0 ± 2.5 | +4.1 ± 1.6 | +11.3 ± 1.2 | +2.9 ± 1.1 | 404 |
+| no plan (no bar) | -31.6 ± 1.4 | -39.5 ± 2.6 | -40.0 ± 2.8 | -15.1 ± 1.3 | -14.3 ± 1.6 | 6 |
+
+Our best bot takes 206 ms a move there. All times are at the decisions where the council is open.
+
+1. **Line 1:** all three hold.
+2. **Line 2:** the dice alone don't win more than `margin=0.7` (-0.3 ± 0.9). So of the two, `margin=0.7` goes on, as in the lab.
+3. **Line 3:** both together win 4.5 ± 0.9 more than `margin=0.7`, five errors. **So both together go on.**
+4. **How many evenings.** After 48 rounds the error of `deals=2` was 1.08, over the 1.0 asked for, so 64 rounds were read (0.94), as the page says. No figure was seen before that.
+
+**Beside it, no bar:**
+
+- **By street,** both together: +7.7 ± 0.6 before the flop, +1.6 ± 0.5 on the flop, +1.5 ± 0.4 on the turn, +1.4 ± 0.5 on the river. They move otherwise in 16 to 17 of 100 open decisions at the weak kinds.
+- **It leans on one kind.** `formula` makes 58% of the mean. At `amateur` the lead is only 2.6 errors.
+- **At the folk only the dice help:** `deals=2` is 3.5 ± 1.1 ahead of `margin=0.7` there, which wins nothing.
+- The even and the odd evenings say the same: +12.4 ± 1.6 and +11.8 ± 1.4.
+
+**What this doesn't say:**
+
+- **Nothing about cheats, strong players or mixed tables.** Both words make the council dare more, and that is what a cheat lives on. The exam has to read the attackers.
+- **Whether the double time is needed.** Twice the dice with 0.7 errors take off about what `margin=0.5` would with the usual dice, for no time. That form didn't sit here. At the weak kinds it may win as much; at the folk the dice did something that less care didn't.
+- **Chips haven't confirmed it.** These are the ruler's prices, right to the first order (see the last section).
+
+Rows: [rows.tar.xz](more_dice_real/rows.tar.xz) (the 256 evenings that were read; the machines played 80 more that weren't needed), everything that was read: [reading.txt](more_dice_real/reading.txt).
 
 ## Who sits
 

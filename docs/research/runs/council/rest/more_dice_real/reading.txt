@@ -1,0 +1,17 @@
+evenings: formula 83, amateur 84, learned 83, folk 86
+the first 48 rounds: an error of 1.08 (deals=2) and 0.75 (margin=0.7) in the mean of the three weak kinds
+the first 64 rounds: an error of 0.94 (deals=2) and 0.64 (margin=0.7) in the mean of the three weak kinds
+READ on the first 64 rounds; bb/100 more than our best bot, by street behind it
+deals=2     weak  +7.31 ± 0.94  formula +13.24 ± 2.23  amateur  +2.43 ± 1.47  learned  +6.26 ± 0.93  folk  +3.38 ± 1.03
+            before the flop  +3.76 ± 0.56  flop  +0.99 ± 0.43  turn  +1.37 ± 0.40  river  +1.19 ± 0.43  405 ms a move, our best bot 206
+margin=0.7  weak  +7.57 ± 0.64  formula +14.76 ± 1.59  amateur  +1.70 ± 0.79  learned  +6.26 ± 0.73  folk  -0.13 ± 0.66
+            before the flop  +5.17 ± 0.33  flop  +1.08 ± 0.30  turn  +0.72 ± 0.28  river  +0.61 ± 0.33  205 ms a move, our best bot 206
+both        weak +12.11 ± 1.05  formula +21.01 ± 2.45  amateur  +4.05 ± 1.56  learned +11.27 ± 1.19  folk  +2.87 ± 1.13
+            before the flop  +7.66 ± 0.62  flop  +1.55 ± 0.48  turn  +1.50 ± 0.41  river  +1.40 ± 0.49  404 ms a move, our best bot 206
+no plan     weak -31.56 ± 1.36  formula -39.54 ± 2.63  amateur -40.04 ± 2.80  learned -15.11 ± 1.33  folk -14.29 ± 1.57
+            before the flop -24.23 ± 0.96  flop  -3.87 ± 0.73  turn  -4.32 ± 0.73  river  +0.86 ± 0.35  6 ms a move, our best bot 206
+deals=2 over margin=0.7: weak  -0.26 ± 0.85
+both over deals=2: weak  +4.80 ± 0.52
+both over margin=0.7: weak  +4.54 ± 0.87
+line 1 holds for: deals=2, margin=0.7, both
+GOES ON: both
