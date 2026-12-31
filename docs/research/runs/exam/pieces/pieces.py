@@ -33,7 +33,7 @@ ME = "docs/research/runs/exam/pieces"
 KIT = [os.path.join(HERE, "pieces.py"), os.path.join(HERE, "settings.json"), *T.KIT]
 READERS = [os.path.join(HERE, "pieces.py"), *T.READERS]
 B.SIZES["four-flopturn"] = "1.3 GB"
-B.SIZES.update(dict.fromkeys(("near", "elder", "other", "coarse"), "small form"))
+B.SIZES.update(near="0.23 GB", elder="0.18 GB", other="0.05 GB", coarse="0.12 GB")
 FAR = T.FAR
 CLOCKS = 6          # so many machines ask the clock before they play
 
