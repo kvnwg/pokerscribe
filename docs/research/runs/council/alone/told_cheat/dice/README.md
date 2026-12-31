@@ -58,7 +58,7 @@ git fetch -q origin 0ff00e34ad3741f952d1375a3b5d9ced1c3ff963 && git worktree add
 COMMIT=0ff00e34ad3741f952d1375a3b5d9ced1c3ff963 MACHINE=K/4 JOBS="strike-small strike-bot" BRANCH=claude/its-own UNTIL=19:15 bash docs/research/runs/council/alone/told_cheat/dice/play.sh
 ```
 
-  They aren't needed if the forms with `deals=2` are out anyway (the lab file says since 16:10 UTC that the dice aren't worth their time and `margin=0.7` is the form to go on with, `MORE_DICE.md` on `claude/council-judge-1`).
+  **They are needed (16:42 UTC).** On the real file both words together hold and go on, +12.1 ± 1.1 bb/100 over our best bot at the three weak kinds (`MORE_DICE_REAL.md` on `claude/council-judge-1`, 16:37 UTC). So **both** is the form that this page is about first, and the strikes are what is known least about it. With the two machines its error there comes to about 2, without them to about 3.
 
 **Changed against the older programs:** our moves are priced by 24 play-outs instead of 8 for the calm cheat (it costs next to nothing, 36 s instead of 34, and brings the play-outs' own noise in an evening from about 2.8 to 1.6 bb/100, seen on four practice evenings), and the engine is today's, which plans twice as fast with the same moves. Both cheats' programs were laid on it unchanged; only the list of card seeds had to be joined.
 
