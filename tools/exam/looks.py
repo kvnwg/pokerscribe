@@ -26,6 +26,7 @@ import math
 import os
 import re
 import sys
+from functools import lru_cache
 
 if __package__:
     from . import bars as B
@@ -79,10 +80,15 @@ def pooled(rows, c, n):
 
 # --- the rounds ------------------------------------------------------------------------------------------------
 
+@lru_cache(maxsize=None)
+def rounds(most, first):
+    return [first + round((max(most, first) - first) * j / (ROUNDS - 1)) for j in range(ROUNDS)]
+
+
 def ends(t):
     """After how many sessions of this table each look falls. The first round is a quarter; the look at the noise may change what comes after it, never what has been played."""
-    first = t.get("first", -(-t["win"] // ROUNDS)) if t.get("win") else 0
-    return [first + round((max(t.get("win", 0), first) - first) * j / (ROUNDS - 1)) for j in range(ROUNDS)]
+    most = t.get("win", 0)
+    return rounds(most, t.get("first", -(-most // ROUNDS)) if most else 0)
 
 
 def once_by(t, j):
@@ -127,6 +133,13 @@ class State:
 
     def __init__(self, design, limits_in_looks=False):
         self.design, self.limits_in_looks, self.said, self.held, self.round, self.missing = design, limits_in_looks, {}, {}, 0, {}
+        self.known = {}
+
+    def bars(self, c):
+        """The looks of a condition and their bars, worked out once."""
+        if id(c) not in self.known:
+            self.known[id(c)] = bars_of(self.design, c)
+        return self.known[id(c)]
 
     def test(self, q, t):
         words = [self.said.get((q, t, i), (ON,))[0] for i in range(len(self.design["wins"][q][t]))]
@@ -180,7 +193,7 @@ def look(state, rows, j):
                 if not state.wanted(q, t, i):
                     continue
                 if c.get("looks"):
-                    held, bars = bars_of(d, c)
+                    held, bars = state.bars(c)
                     k = next((k for k, (r, _) in enumerate(held) if r == j), None)
                     if k is None:
                         continue
@@ -198,7 +211,7 @@ def look(state, rows, j):
         side = (lambda f: f.mean - c["above"]) if "above" in c else (lambda f: c["below"] - f.mean)
         z = lambda f: Fig(side(f), f.se).z
         if state.limits_in_looks and "above" in c:      # an attacker is read once whatever anybody says: his rare huge hands make an early look too friendly
-            held, bars = bars_of(d, c)
+            held, bars = state.bars(c)
             k = next((k for k, (r, _) in enumerate(held) if r == j), None)
             if k is not None and ((good := z(pooled(rows, c, lambda x: once_by(d["tables"][x], j))) >= bars[k]) or k == len(held) - 1):
                 state.held[i] = (YES if good else NO, j)
@@ -287,7 +300,7 @@ def last_page(state, rows):
                 then, bare = "", ""
                 if j and c.get("looks"):
                     f = pooled(rows, c, lambda x: ends(d["tables"][x])[j - 1])
-                    held, bars = bars_of(d, c)
+                    held, bars = state.bars(c)
                     k = next(k for k, (r, _) in enumerate(held) if r == j)
                     then = f"{f}"
                     if math.isfinite(f.z):

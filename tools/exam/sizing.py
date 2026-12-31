@@ -63,22 +63,32 @@ def split(d, c, error):
     return {t: w * k[t]["noise"] / math.sqrt(k[t]["seconds"]) * all_ * (100 / error) ** 2 / d["session"] for t, w in c["tables"].items()}
 
 
-def sized(d, wider=1.0, played=None):
-    """The design with new sizes. ``wider``: every wanted error is this much larger. ``played``: what the tables have already."""
-    d, need = copy.deepcopy(d), {}
+def wishes(d, first):
+    """What the conditions ask of the tables: (table, "win" or "once", sessions for the wanted error, the fewest). ``first``: these are the sizes before the first hand."""
+    out = []
     for c, error, looks in conditions(d):
+        key = "win" if looks else "once"
         if error is None:               # the plan gave these hands itself: nothing here takes them away
-            for t in c["tables"]:
-                key = (t, "win" if looks else "once")
-                need[key] = max(need.get(key, 0), d["tables"][t][key[1]])
+            out += [(t, key, 0.0, d["tables"][t][key]) for t in c["tables"] if not d["tables"][t].get("fixed")]
             continue
-        for t, n in split(d, c, error * wider).items():
-            if d["tables"][t].get("fixed") is None:
-                key, few = (t, "win" if looks else "once"), 1 if played else L.ROUNDS * FIRST / len(c["tables"])
-                need[key] = max(need.get(key, 0), math.ceil(max(few, n * (GROWTH if looks else 1)) - 1e-9))
-    for (t, key), n in need.items():
-        if not d["tables"][t].get("fixed"):
-            d["tables"][t][key] = max(n, (played or {}).get(t, {}).get(key, 0))
+        few = L.ROUNDS * FIRST / len(c["tables"]) if first else 1
+        out += [(t, key, n * (GROWTH if looks else 1), few) for t, n in split(d, c, error).items() if not d["tables"][t].get("fixed")]
+    return out
+
+
+def sizes(asked, wider=1.0, played=None):
+    """Sessions of (table, "win" or "once") if every wanted error is ``wider`` times as large. ``played``: what the tables have already."""
+    need = {}
+    for t, key, n, few in asked:
+        need[t, key] = max(need.get((t, key), 0), math.ceil(max(few, n / wider ** 2) - 1e-9))
+    return {(t, key): max(n, (played or {}).get(t, {}).get(key, 0)) for (t, key), n in need.items()}
+
+
+def sized(d, wider=1.0, played=None):
+    """The design with new sizes."""
+    d = copy.deepcopy(d)
+    for (t, key), n in sizes(wishes(d, played is None), wider, played).items():
+        d["tables"][t][key] = n
     return d
 
 
@@ -89,12 +99,20 @@ def hours(d, only=None):
 
 def within(d, total, played=None):
     """The sizes by the rule, or, if they need more than ``total`` core hours, with every error larger by one factor until they fit. The factor comes back too."""
-    of = lambda wider: sum(hours(sized(d, wider, played), lambda x: not x.get("fixed")).values())
+    asked, one = wishes(d, played is None), {t: sessions_hours(d, t, 1) for t in d["tables"]}
+
+    def of(wider):
+        most = {}
+        for (t, _), n in sizes(asked, wider, played).items():
+            most[t] = max(most.get(t, 0), n)
+        return sum(n * one[t] for t, n in most.items())
     if of(1.0) <= total:
         return sized(d, 1.0, played), 1.0
     lo, hi = 1.0, 100.0
-    if of(hi) > total + 1e-6 and played is None:
-        raise SystemExit(f"{total:g} core hours aren't enough for this design in any size")
+    if of(hi) > total + 1e-6:
+        if played is None:
+            raise SystemExit(f"{total:g} core hours aren't enough for this design in any size")
+        return sized(d, hi, played), hi
     for _ in range(40):
         mid = (lo + hi) / 2
         lo, hi = (mid, hi) if of(mid) > total else (lo, mid)

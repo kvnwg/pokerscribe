@@ -1,7 +1,7 @@
 """Old exams through the new program (README.md, "The proof"). Old rows only, no game, $0.
 
     python3.11 replay.py            # told and both bots of braver, three ways; says SAME or TURNED for every word
-    python3 replay.py luck TRIES    # the leads taken out and the sessions drawn again (needs numpy)
+    python3 replay.py luck told|braver-A|braver-B TRIES    # the leads taken out and the sessions drawn again (needs numpy)
 
 What a plan knew before its first hand stands in KNEW, with the page and line it comes from. Nothing there was taken from the rows."""
 import copy
@@ -15,6 +15,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.abspath(os.path.join(HERE, *[".."] * 5))
 sys.path.insert(0, ROOT)
+from tools.exam import bars as B       # noqa: E402
 from tools.exam import looks as L      # noqa: E402
 from tools.exam import sizing as S     # noqa: E402
 
@@ -84,7 +85,7 @@ def pooled_old(figs, K, c):
 
 
 def braver(which):
-    B = program("braver_exam", "docs/research/runs/exam/braver/braver.py")
+    B = program("braver_exam", "docs/research/runs/exam/braver/braver.py")      # noqa: N806
     K, cfg = B.K, B.K.settings()
     all_, got, knew = B.parts(cfg), K.load(), KNEW["braver"]
     one, mine = B.only(cfg, got, which)
@@ -192,7 +193,96 @@ def one(name, made, enough=False):
     return out, whole
 
 
+# --- no more luck than one look --------------------------------------------------------------------------------
+
+def luck(made, tries, seed=20261231):
+    """The leads taken out of every table and its sessions drawn again, with replacement: how often does a question pass that has nothing to find, and how often does a limit let a bot
+    through that sits right on its line? The real program reads every draw, the look at the noise too. One look reads the same draws at the plan's sizes."""
+    import numpy as np
+    from tools import sequential
+    dice, seen = np.random.default_rng(seed), {}
+
+    def bars(times, alpha, points=B.POINTS):       # the bars from tools/sequential.py itself: the same to four figures (tests/test_looks.py), and quicker
+        if (times, alpha) not in seen:
+            seen[times, alpha] = tuple(sequential.spending_bars(np.array(times), alpha, points=points)) if len(times) > 1 else (B.turned(alpha),)
+        return seen[times, alpha]
+    L.B.spending = bars
+    old, rows, *_ = made
+    plan, _ = S.within(old, old["hours"])
+    pool = {}
+    for t, r in rows.items():
+        x = np.array([[f, s, h] for f, s, h in r])
+        x[:, 0] -= x[:, 0].mean()
+        pool[t] = x
+
+    class Drawn(L.Rows):
+        """Sessions drawn as they are asked for."""
+
+        def __init__(self):
+            self.x, self.seen = {}, {}
+
+        def upto(self, t, n):
+            x = self.x.get(t)
+            if x is None or len(x) < n:
+                more = pool[t][dice.integers(0, len(pool[t]), max(n, 8) - (0 if x is None else len(x)))]
+                self.x[t] = x = more if x is None else np.concatenate([x, more])
+            return x[:n]
+
+        def fig(self, t, n):
+            if (t, n) not in self.seen:
+                y = self.upto(t, n)[:, 0]
+                self.seen[t, n] = L.Fig(float(y.mean()), float(y.std(ddof=1)) / math.sqrt(n) if n > 1 else math.inf)
+            return self.seen[t, n]
+
+        def have(self, t):
+            return 10 ** 9
+
+    def read(d, drawn, in_looks=False):
+        """The words of every win condition and every limit, each to its end, whatever the others say."""
+        wins, line = L.State({**d, "limits": []}), {**d, "wins": {}, "limits": [{**c, "above": sum(m for m, _ in c["known"])} for c in d["limits"]]}
+        limits = L.State(line, in_looks)
+        for j in range(1, L.ROUNDS + 1):
+            L.look(wins, drawn, j)
+            L.look(limits, drawn, j)
+        return {k: w == L.YES for k, (w, _) in wins.said.items()}, {i: w == L.YES for i, (w, _) in limits.held.items()}
+
+    first = {t: max(L.ends(x)[0], L.once_by(x, 1)) for t, x in plan["tables"].items()}
+    count = {}
+
+    def note(way, name, what):
+        n = count.setdefault((way, name), [0, 0])
+        n[0], n[1] = n[0] + what, n[1] + 1
+    for _ in range(tries):
+        drawn = Drawn()
+        split, _ = S.noise_look({**plan, "noise look": True}, {t: drawn.upto(t, n).tolist() for t, n in first.items()})
+        for q, tests in plan["wins"].items():
+            for t, all_ in tests.items():
+                for i, c in enumerate(all_):
+                    size = (lambda x: old["tables"][x]["win"]) if c.get("looks") else (lambda x: old["tables"][x]["once"])
+                    note("one look, old sizes", (q, t, i), L.pooled(drawn, c, size).z >= c["errors"])
+        for way, d in (("four looks, new sizes", plan), ("with the look at the noise", split)):
+            for in_looks in (False, True):
+                won, held = read(d, drawn, in_looks)
+                for k, w in won.items() if not in_looks else ():
+                    note(way, k, w)
+                for i, h in held.items():
+                    note(way + (", limits in looks" if in_looks else ""), d["limits"][i]["name"], h)
+    ways_ = ["one look, old sizes", "four looks, new sizes", "with the look at the noise"]
+    print(f"{tries:,} draws. Every bar that was used: {len(seen)} sets.\n\n| Win question, with nothing to find | " + " | ".join(ways_) + " | More than one look |\n| --- | ---: | ---: | ---: | ---: |")
+    for k in [k for w, k in count if w == ways_[0]]:
+        p = [count[w, k][0] / count[w, k][1] for w in ways_]
+        most = max(p[1:]) - p[0]
+        print(f"| {k[0]}, test {k[1]} | " + " | ".join(f"{100 * x:.3f}% ± {100 * math.sqrt(x * (1 - x) / tries):.3f}" for x in p) + f" | {100 * most:+.3f} points: {'holds' if most <= 0.001 else 'TOO MUCH'} |")
+    ways_ = [ways_[1], ways_[1] + ", limits in looks", ways_[2], ways_[2] + ", limits in looks"]
+    print("\n| A bot right on the line of this limit gets through | " + " | ".join(ways_) + " |\n| --- | ---: | ---: | ---: | ---: |")
+    for c in plan["limits"]:
+        print(f"| {c['name']} | " + " | ".join(f"{100 * count[w, c['name']][0] / count[w, c['name']][1]:.2f}%" for w in ways_) + " |")
+
+
 def main():
+    if sys.argv[1:2] == ["luck"]:
+        which, tries = sys.argv[2], int(sys.argv[3])
+        return luck(told() if which == "told" else braver(which[-1]), tries)
     made = told()
     out, _ = one("told", made)
     print("\n" + out["with the look at the noise"]["design"]["page"])
