@@ -1831,6 +1831,14 @@
       "date": "2026-12-31"
     },
     {
+      "name": "daring",
+      "milestone": "later",
+      "seeds": [1322521, 1322560],
+      "use": "How far less care pays for the council (docs/research/runs/council/rest/DARING.md), $0, the lab file: 1,322,521 the practice (never counted), 522 to 525 the counted cards (formula, amateur, learned, the folk); the rest unused",
+      "registered_in": "docs/research/runs/council/rest/DARING.md",
+      "date": "2026-12-31"
+    },
+    {
       "name": "more-dice-real",
       "milestone": "later",
       "seeds": [1322241, 1322280],

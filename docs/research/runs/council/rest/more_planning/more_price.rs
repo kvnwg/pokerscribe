@@ -4,6 +4,7 @@
 //! hands are drawn from what the players' own ways make of everything they did in this hand (their strategies are open books, and nobody else uses them), the board runs out by
 //! chance, the players move as they do, and one of the councils plays on for us, by the notes it had when the hand began (or our plain file, as in the prices of the `room`).
 use std::io::Write;
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::{Arc, Mutex};
 
 use arena::{play_sessions, Agent, Player, SessionConfig, View};
@@ -17,6 +18,9 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, EvalRanker, State};
 
 const FORM: &str = "home=seat&agree=off&pays=0.19&credit=60&copies=2&counts=now&lent=1&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02";
+
+/// Decisions at which a council has a shut door and one of those that are only asked for theirs an open one.
+static MISSED: AtomicU64 = AtomicU64::new(0);
 
 /// One of the players at the table.
 #[derive(Clone)]
@@ -187,12 +191,14 @@ fn price(s: &State, us: usize, moves: &[Action], n: u64, seed: u64, them: &[Opti
 
 struct Beside {
     all: Vec<Adviser>,
+    /// Councils that are asked only whether their door is open. If there are any, the file's own move is priced too, as one more column: it is what a council with a shut door plays.
+    doors: Vec<Adviser>,
     file: Arc<Council>,
     kind: String,
     players: u64,
     deals: u64,
     leads: usize,
-    /// The number of the council that plays on; one more than the last is the plain file.
+    /// The number of the council that plays on, those of `doors` counted behind `all`; one more than the last is the plain file.
     on: usize,
     now: Option<On>,
     them: Vec<Them>,
@@ -212,13 +218,13 @@ fn word(a: &Action) -> String {
 
 impl Player for Beside {
     fn begin_session(&mut self, s: u64) {
-        self.all.iter_mut().for_each(|x| x.begin_session(s));
+        self.all.iter_mut().chain(&mut self.doors).for_each(|x| x.begin_session(s));
         (self.session, self.hand) = (s, 0);
         self.them = Them::table(&self.kind, self.players, s);
     }
     fn begin_hand(&mut self, v: &View<'_>) {
-        self.all.iter_mut().for_each(|x| x.begin_hand(v));
-        self.now = Some(match self.all.get(self.on) {
+        self.all.iter_mut().chain(&mut self.doors).for_each(|x| x.begin_hand(v));
+        self.now = Some(match self.all.iter().chain(&self.doors).nth(self.on) {
             Some(x) => On::Council(AsSeated::new(Arc::clone(x.council()), Some(x.frozen(v)))),
             None => On::File(Arc::clone(&self.file)),
         });
@@ -231,9 +237,19 @@ impl Player for Beside {
             took.push(from.elapsed().as_secs_f64() * 1e3);
             a
         };
-        let moves: Vec<Action> = self.all.iter_mut().map(&mut say).collect();
-        if self.all.iter().all(|x| x.judged()) {
+        let mut moves: Vec<Action> = self.all.iter_mut().map(&mut say).collect();
+        let behind: Vec<Action> = self.doors.iter_mut().map(|x| x.act(v)).collect();
+        let open: Vec<bool> = self.doors.iter().map(|x| x.judged()).collect();
+        if !self.all.iter().all(|x| x.judged()) {
+            MISSED.fetch_add(open.contains(&true) as u64, Ordering::Relaxed);
+        } else {
             let (s, us) = (blueprint::seat::visible_state(v), v.seat());
+            if !self.doors.is_empty() {
+                let home = self.file.home(v, &s, &mut ActionProbs::new());
+                assert!(open.iter().zip(&behind).all(|(open, m)| *open || *m == home), "a shut council plays the file's move");
+                moves.push(home);
+                took.push(0.0);
+            }
             let mut each: Vec<Action> = vec![];
             moves.iter().for_each(|m| if !each.contains(m) { each.push(*m) });
             let bb = s.big_blind() as f64;
@@ -254,32 +270,34 @@ impl Player for Beside {
             let live = (0..s.num_players()).filter(|&p| !s.is_folded(p)).count();
             writeln!(
                 self.out.lock().unwrap(),
-                "{},{},{},{live},{odd},{},{},{},{},{took_price:.1}",
+                "{},{},{},{live},{odd},{},{},{},{},{took_price:.1}{}",
                 self.session,
                 self.hand,
                 s.board().len(),
                 words.join(","),
                 worths.join(","),
                 errors.join(","),
-                took.join(",")
+                took.join(","),
+                open.iter().map(|x| format!(",{}", *x as u8)).collect::<String>()
             )
             .unwrap();
         }
         moves[self.leads]
     }
     fn end_hand(&mut self, v: &View<'_>) {
-        self.all.iter_mut().for_each(|x| x.end_hand(v));
+        self.all.iter_mut().chain(&mut self.doors).for_each(|x| x.end_hand(v));
         self.hand += 1;
     }
 }
 
 /// more_price FILE TABLE PLAYERS SEED FIRST SESSIONS HANDS DEALS LEADS ON OUT THREADS WORDS@DICE...: LEADS and ON are the numbers, from 0, of the council that moves at the table and of the
 /// one that plays on in the prices (one more than the last: the plain file). A council that begins with `=` is written out in full behind it, on a FILE that may have a mend (`patch=`): neither FORM nor `trust=` is added.
+/// `?` instead of `=`, behind all the others: one that is only asked whether its door is open. Then a row has the file's move behind the councils', and at its end a 1 or a 0 for each such door.
 fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let ([file, kind, players, seed, first, sessions, hands, deals, leads, on, out, threads], who) = a.split_first_chunk().expect("twelve words and the councils");
     let open = |x: &String| {
-        if let Some(whole) = x.strip_prefix('=') {
+        if let Some(whole) = x.strip_prefix(['=', '?']) {
             // An agent's name, mend and all, as the exam opens it; `deals=` and `margin=`, which no name holds, may stand in it too.
             let (trial, others) = Trial::split(whole).unwrap_or_else(|e| panic!("{x}: {e}"));
             let council = search::agents::council_named(&format!("council:{file}&{others}"), 0).expect("a council").unwrap_or_else(|e| panic!("{e}"));
@@ -289,14 +307,18 @@ fn main() {
         let (and, trust) = (if words.is_empty() { "" } else { "&" }, if words.contains("ahead=") { "&trust=10:0.15" } else { "" });
         Arc::new(Named::open_on_trial(&format!("{file}&salt={salt}&{FORM}{and}{words}{trust}")).unwrap_or_else(|e| panic!("{x}: {e}")))
     };
-    let councils: Vec<_> = who.iter().map(open).collect();
+    let first_door = who.iter().position(|x| x.starts_with('?')).unwrap_or(who.len());
+    assert!(who[first_door..].iter().all(|x| x.starts_with('?')), "the doors stand behind the councils");
+    let mut councils: Vec<_> = who.iter().map(open).collect();
+    let doors = councils.split_off(first_door);
     let to = Arc::new(Mutex::new(std::fs::File::create(out).expect("a file")));
     let (kind_, players, deals, leads, on) = (kind.clone(), players.parse().unwrap(), deals.parse().unwrap(), leads.parse().unwrap(), on.parse().unwrap());
     let us = Agent::new("beside", move || {
-        let all = councils.iter().map(|x| Adviser::new(Arc::clone(x))).collect();
-        Box::new(Beside { all, file: Arc::clone(&councils[0]), kind: kind_.clone(), players, deals, leads, on, now: None, them: vec![], session: 0, hand: 0, out: Arc::clone(&to) }) as Box<dyn Player>
+        let [all, doors] = [&councils, &doors].map(|x| x.iter().map(|x| Adviser::new(Arc::clone(x))).collect());
+        Box::new(Beside { all, doors, file: Arc::clone(&councils[0]), kind: kind_.clone(), players, deals, leads, on, now: None, them: vec![], session: 0, hand: 0, out: Arc::clone(&to) }) as Box<dyn Player>
     });
     let who = |session: u64| -> Vec<Agent> { Them::table(kind, players, session).into_iter().map(Them::agent).collect() };
     let config = SessionConfig { hands: hands.parse().unwrap(), threads: threads.parse().unwrap(), first: first.parse().unwrap(), ..SessionConfig::new(seed.parse().unwrap(), sessions.parse().unwrap()) };
     play_sessions(&config, &[us], &who, &|_| {}).expect("a table");
+    eprintln!("decisions at which only a door that is asked about was open: {}", MISSED.load(Ordering::Relaxed));
 }
