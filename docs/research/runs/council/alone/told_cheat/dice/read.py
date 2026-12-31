@@ -22,14 +22,19 @@ JOBS = {"calm-small": "the calm cheat who knows the plans, beside `small`", "cal
         "striker-small": "the striker dressed as a double, beside `small`", "strike-small": "strikes of the wild one, beside `small`", "strike-bot": "the same, beside the outside bot"}
 
 
+def bits(r):
+    x = [y for y in (r["floored"].split(";") if "floored" in r else [r[k] for k in ("bitsG", "bitsT", "bitsD", "bitsR")]) if y]
+    return f"{min(map(float, x)):.2f}" if x else ""
+
+
 def keep(from_, to):
     path, = [f for f in glob.glob(os.path.join(from_, "*.csv")) if os.path.basename(f).startswith(("cloak_", "fits_")) and not f.endswith(".moves.csv")]
     calm = os.path.basename(path).startswith("cloak_")
     with open(path) as a, open(to + ".new", "w", newline="") as b:
         w = csv.writer(b, lineterminator="\n")
-        w.writerow(("session", "hand", "open", "sure", "won", "gives", "cost"))
+        w.writerow(("session", "hand", "open", "sure", "won", "gives", "cost", "bits"))      # bits: the least of the four kinds before the hand
         for r in csv.DictReader(a):
-            w.writerow((r["session"], r["hand"], r["open"], f'{float(r["sure"]):.2f}', r["won"], r["his"] or 0 if calm else r["gave"], r["cost"]))
+            w.writerow((r["session"], r["hand"], r["open"], f'{float(r["sure"]):.2f}', r["won"], r["his"] or 0 if calm else r["gave"], r["cost"], bits(r)))
     os.replace(to + ".new", to)
 
 
@@ -75,9 +80,11 @@ def gather(places):
     for (job, _), here in whole(places).items():
         for f in FORMS:
             path = os.path.join(here, f + ".csv")
+            if f == "deals" and not os.path.exists(path):      # left out since 16:50 UTC
+                continue
             got[job][f].update(strikes(path) if job.startswith("strike-") else evenings(path, job.startswith("striker")))
     for job, x in got.items():
-        assert len({frozenset(y) for y in x.values()}) == 1, f"{job}: not the same evenings at all four forms"
+        assert set(x["next"]) == set(x["margin"]) == set(x["both"]) >= set(x["deals"]), f"{job}: not the same evenings at the forms"
     return got
 
 
@@ -93,7 +100,7 @@ def figures(got):
         if n < 2:
             continue
         keeps = {f: est([v[0] for v in x[f].values()]) for f in FORMS}
-        more = {f: est([x[f][s][0] - x["next"][s][0] for s in x["next"]]) for f in FORMS[1:]}
+        more = {f: est([x[f][s][0] - x["next"][s][0] for s in x[f]]) for f in FORMS[1:]}
         out.append((JOBS[job], job, keeps, more, n))
         if job.startswith("strike-"):
             parts.append((keeps, more, n))
