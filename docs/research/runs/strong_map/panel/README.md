@@ -1,6 +1,6 @@
 # The panel: which of our files do we ask, and how do we listen?
 
-31 December 2026, $0. **Status, 18:17 UTC: ready to start. Tonight g) and h) alone are played, by a rule of their own (below). Of the first kit (commit 2727eb7ac, five arms) one machine played a part of its share; nobody looked at a row, and none of it counts here.**
+31 December 2026, $0. **Status, 19:11 UTC: ready to start. Tonight f) and k) alone are played, by a rule of their own (below); g) and h) ran from 18:44 UTC on and are stopped, their rows unread. Of the first kit (commit 2727eb7ac, five arms) one machine played a part of its share; nobody looked at a row, and none of it counts here.**
 
 **Like you're five.** Our bot thinks, and then it may ask friends: "Is there a better move?" The friends are other files of ours. A friend who sees the cards just as our bot does makes the same mistakes, so his yes is worth nothing. So we ask friends who sorted the cards in their own way. Do we do what they like best on average, or only what nobody minds? Or do we go on thinking for ourselves, and just keep in mind that the other player may well play as our friends would?
 
@@ -21,9 +21,10 @@
 | b) `mean-of-four` (the lab's) | `near`, `elder`, `other` | asked for a move: the one whose *mean* lead over our bot's own mix is the largest over all of them is played, if that is more than one error of its own. One of them may be against it |
 | c) `mean-of-five` | the three and `coarse` | the same |
 | d) `least-of-five` | the three and `coarse` | the move whose *smallest* lead is the largest, if every one of them has it ahead by more than one error. It needn't be anybody's favourite |
-| f) `lean-half` | the three and `coarse` | leant on, on the river: our bot thinks as always, but the other player is one of these files with chance 0.5 and else does what hurts us most (`lean=0.5`). It keeps mixing its moves |
+| f) `lean-half` | the three and `coarse` | leant on, on the river: our bot thinks as always, but the other player is one of these files with chance 0.5 and else does what hurts us most (`lean=0.5`); with `TURN=yes` on the turn as well. It keeps mixing its moves |
 | g) `lean-most` | the three and `coarse` | the same with chance 0.75; with `TURN=yes` on the turn as well |
 | h) `lean-own` | nobody | leant on our own file alone, with chance 0.75. It needs no other file, so any machine can play it |
+| k) `half-own` | nobody | leant on our own file alone, with chance 0.5; with `TURN=yes` on the turn as well |
 | i) `mean-on-lean` | as in b) and g) | both in one name: it leans as g) does, and the files of b) may put a move in the place of what comes out |
 
 - a) `near` alone and e) the mean with `four-flopturn` were in the first kit and are out: they would have taught the least.
@@ -38,14 +39,14 @@
 
 **Two sets, on evenings of their own.** Nobody looks at a figure before its set is whole: every evening of it at every table. Until then `read.py` shows only how many are there, the errors, and the hours that are left.
 
-**1. The pick** (all seven arms, 120 evenings of 150 hands a table).
+**1. The pick** (all arms, 120 evenings of 150 hands a table).
 
 - **`mean-of-four` goes on,** for the lab has shown it, unless another arm is ahead of it by **2 errors** over the four tables together, evening by evening on the same cards. Of several such arms the one that wins the most goes on.
 - An arm that is 2 errors behind at any single table is out, **and at `small` one that is more than 1 error behind** (the manager's change, 16:35 UTC). If that is `mean-of-four` itself, the one of the others that wins the most goes on.
-- **An arm that leans on other files (f, g, i) goes on only if it is also 2 errors ahead of `lean-own` (h);** else `lean-own` goes on in its place, because it is simpler and asks for nothing (the manager, 17:36 UTC, for g; I hold f and i to the same). This holds even if `lean-own` itself isn't 2 errors ahead of `mean-of-four`. If `lean-own` is out, it is in nobody's way.
+- **An arm that leans on other files (f, g, i) goes on only if it is also 2 errors ahead of `lean-own` (h);** else `lean-own` goes on in its place, because it is simpler and asks for nothing (the manager, 17:36 UTC, for g; I hold i to the same, and f to `half-own` (k), which leans as much as f does). This holds even if `lean-own` itself isn't 2 errors ahead of `mean-of-four`. If `lean-own` is out, it is in nobody's way.
 - If whoever goes on wins nothing at all, the answer is NO, and no check is played.
 
-The pick is whole when each of the seven arms has all its evenings. If one was never to be played, whoever decides so says it here before a figure is read, and reads with `--only`.
+The pick is whole when each of the arms has all its evenings. If one was never to be played, whoever decides so says it here before a figure is read, and reads with `--only`.
 
 **2. The check** (the picked arm alone, on fresh evenings, read once). **YES** if all of these hold, else **NO**:
 
@@ -60,21 +61,27 @@ The pick is whole when each of the seven arms has all its evenings. If one was n
 
 **What it can't say:** nothing about weak tables, where the council is open and nobody is asked, and nothing about an enemy who holds all of these files. Both belong into the exam.
 
-## Tonight: g) and h) alone (the manager's three changes, 31 December 2026, 18:06 UTC, before any hand of these arms was played)
+## Tonight: f) and k) alone (the manager, 31 December 2026, 19:12 UTC, before any row was read)
 
-**What is played tonight:** the pick's 120 evenings at each of the four tables with `lean-most` (g) and `lean-own` (h) and nobody else, both leaning on the turn and the river (`ARMS=g,h TURN=yes`). Why: in 480,000 hands a table leaning wins at every table, where the step by the mean loses 4.8 at `small`; the arms that lean are far calmer; and one set of them fits before tonight's exam (about 20 hours of machines). **b, c, d, f and i aren't dropped:** they come on the same evenings in a later run, by the rule above.
+**What is played tonight:** the pick's evenings at each of the four tables with `lean-half` (f: chance 0.5 on the four files beside our own) and `half-own` (k: chance 0.5 on `five` alone) and nobody else, both on the turn and the river (`ARMS=f,k TURN=yes`).
 
-**The rule for tonight, in the place of the one above:**
+- **Why no longer 0.75:** the enemy is read since (claude/search-road-1, 042a9ceec, 18:57 UTC). Somebody who knows everything about us wins 11.2 ± 0.2 bb/100 more on the river from a bot that leans with 0.75 than from today's thinking, and only 2.2 ± 0.1 more from one that leans with 0.5. And 0.5 still wins 1.14 ± 0.06 of the 1.88. So 0.75 is out as our bot's form.
+- **g) and h) were the plan from 18:06 UTC on** (also the manager's) and were played from 18:44 UTC until this change. They are stopped, and their figures aren't read. I have looked at their errors alone, for the number of evenings below.
+- **Why these arms and not the others:** in 480,000 hands a table leaning wins at every table, where the step by the mean loses 4.8 at `small`; the arms that lean are far calmer; and one set of them fits before tonight's exam. When b, c, d and i are played, on the same evenings, is the manager's word.
+
+**The rule for tonight, in the place of the one above** (word for word the one of 18:06 UTC, with f in g's place and k in h's):
 
 1. An arm that is more than 1 error behind at `small`, or 2 errors behind at any table, is out.
-2. g goes on over h only if it is **2 errors ahead of it,** evening by evening on the same cards; else h.
+2. f goes on over k only if it is **2 errors ahead of it,** evening by evening on the same cards; else k.
 3. What the one that goes on wins at all four tables together, each counted alike, over nothing: **at least 3 errors: straight into the exam of the pieces,** whose strong part has two tests on fresh cards of its own, and no check is played. **Between 2 and 3: the check decides,** as written above. **Less than 2: NO.**
-4. If the turn says NO on claude/search-road-1 (read there at about 20:30 UTC), these rows aren't used for the exam's form, whatever they say, and the river's own figures decide.
+4. If the turn says NO for 0.5 on claude/search-road-1 (read there at about 20:10 UTC), these rows aren't used for the exam's form, whatever they say, and the form that leans on the river alone goes into the exam on the river's own figures.
 
 - *How I read the first point (mine):* if one of the two is out, the other goes on alone and has to pass the third point by itself. If both are out, the answer is NO.
 - *What no check means (mine):* the figure that sends an arm into the exam is the pick's own, the better of two that much resemble each other, so it is flattered a little. Nothing is adopted by it; the exam decides on fresh cards.
 
-**To read it, once:** `python3 -B docs/research/runs/strong_map/panel/read.py --tonight rows/pick-2/*.tar.xz`. It refuses rows without `TURN=yes`, and shows no figure before all evenings of both arms at all four tables are there.
+**80 evenings or 120.** The manager asks for 80 if they bring the error to 0.3 at the four tables together. The rows of g and h can't say that for f and k: with 0.75 one evening has a noise of 5 to 7 bb/100 (8 evenings at `second`, 4 at `small`, errors only), so 80 would give 0.3 to 0.4; with 0.5 it was less than half of that in the lab. So their own errors say it. **The machines play 120 in order. As soon as the first 80 of both arms are there at all four tables, and each arm's error with them is at most 0.3, these 80 are the set and are read; evenings after them don't count, even if some are there. If not, the set is all 120.** `read.py --tonight` does this by itself, and says the errors without a figure.
+
+**To read it, once:** `python3 -B docs/research/runs/strong_map/panel/read.py --tonight rows/pick-2/*-fk-*.tar.xz`. It refuses rows without `TURN=yes`, and shows no figure before the set is whole.
 
 **The machines don't all hold every file,** so each says which tables it plays (`TABLES=`). The shares are counted within them:
 
@@ -86,11 +93,11 @@ The pick is whole when each of the seven arms has all its evenings. If one was n
 The start line of each, with its own K/N and its own branch:
 
 ```
-SET=pick ARMS=g,h TURN=yes MADE=yes TABLES=bot COMMIT=<COMMIT, whole> MACHINE=K/2 BRANCH=<its own> bash docs/research/runs/strong_map/panel/play.sh
-SET=pick ARMS=g,h TURN=yes MADE=yes TABLES=second,small,think COMMIT=<COMMIT, whole> MACHINE=K/7 BRANCH=<its own> bash docs/research/runs/strong_map/panel/play.sh
+SET=pick ARMS=f,k TURN=yes MADE=yes TABLES=bot COMMIT=<COMMIT, whole> MACHINE=K/2 BRANCH=<its own> bash docs/research/runs/strong_map/panel/play.sh
+SET=pick ARMS=f,k TURN=yes MADE=yes TABLES=second,small,think COMMIT=<COMMIT, whole> MACHINE=K/7 BRANCH=<its own> bash docs/research/runs/strong_map/panel/play.sh
 ```
 
-About 2 to 2.5 hours for each of the nine, if 20 hours of machines are right. For the check it is the same line with `SET=check PICK=... EVENINGS=...` in the place of `SET=pick ARMS=g,h`.
+About 2 to 2.5 hours for each of the nine for 120 evenings, 1.5 for 80 (from the first real rows: 350 seconds of one core for an evening of two arms at `second`, 330 at `small`). For the check it is the same line with `SET=check PICK=... EVENINGS=...` in the place of `SET=pick ARMS=f,k`.
 
 ## The sizes
 
@@ -124,12 +131,12 @@ SET=pick bash docs/research/runs/strong_map/panel/play.sh stop
 
 - **The check:** the same line with `SET=check PICK=<the arm> EVENINGS=<the number>`, both as `read.py` said them. Machine 1 of it first measures the seconds a move with and without the picked files (about 5 minutes).
 - **Only some arms: `ARMS=h`,** or `ARMS=b,c,d`, by letter or name. A machine needs only the files that its arms use, so **`ARMS=h` starts without `near`, `elder`, `other` and `coarse`**. The rows join the others': the same evenings, the same cards, and to the last digit the same figures, whoever sat beside them. Each group of arms has shares of its own (say `ARMS=h` 1/4 to 4/4 and `ARMS=b,c,d,f,g,i` 1/8 to 8/8). Say `ARMS=` with `look` and `stop` too.
-- **Only some tables: `TABLES=bot`,** or `TABLES=second,small,think`. Only these tables' files are asked for, the shares are counted within them, and folder and pack have their names in them (`rows/pick-2/machine-1-of-2-gh-bot.tar.xz`). Say `TABLES=` with `look` and `stop` too. Each evening's cards hang on its table and its number alone, so it doesn't matter who plays it.
+- **Only some tables: `TABLES=bot`,** or `TABLES=second,small,think`. Only these tables' files are asked for, the shares are counted within them, and folder and pack have their names in them (`rows/pick-2/machine-1-of-2-fk-bot.tar.xz`). Say `TABLES=` with `look` and `stop` too. Each evening's cards hang on its table and its number alone, so it doesn't matter who plays it.
 - **One machine may play several shares:** when `MACHINE=1/12` is over, the same line with `2/12`, and so on.
 - The rows are pushed every 15 minutes, unread, one file on top of what the branch holds (`rows/pick-2/machine-K-of-12.tar.xz`). The last headline says that they are all there.
 - A file is never played with other card groups than its own (the engine compares the checksums), and two hands with every arm are played first, so that such a thing shows in the first minutes.
 - **After any stop** the same line goes on. **If a machine is gone for good,** another takes its share over: the same `MACHINE=K/12`, its own `BRANCH=`, and `ROWS_OF=<the branch of the one that is gone>`.
-- **A try on the real files, never counted:** `SET=try` (8 evenings a table of practice, all seven arms), then `read.py` on its rows says noise and hours.
+- **A try on the real files, never counted:** `SET=try` (8 evenings a table of practice, all arms), then `read.py` on its rows says noise and hours.
 
 **To read a set, once, when every share's last headline is there:** `python3 -B docs/research/runs/strong_map/panel/read.py rows/pick-2/*.tar.xz`. It says the pick and the next start line, or for the check YES or NO.
 
@@ -150,7 +157,7 @@ SET=pick bash docs/research/runs/strong_map/panel/play.sh stop
 - **All pieces in one name:** `the_pieces_together` has the panel's form in it, and the whole name of our best bot opens with it in every form (`engine/crates/exam/tests/whole.rs`).
 - **The sum by first steps** loses nothing, and each class is what a bot with that step alone wins (`a_sum_by_first_steps_says_what_each_step_wins` in `engine/crates/exam/tests/forks.rs`). With it and without it, the kit's four tables gave the same rows to the last digit (16 evenings of practice, 1,175 decisions).
 - **`TABLES=`:** with a stand-in for the ruler that only writes down how it is called, the nine shares above (1/2 and 2/2, 1/7 to 7/7) play the same 120 blocks as one machine alone, each block once and with the same words. Files of tables that aren't named are never asked for. With the real program a share of `TABLES=bot` played on a lab machine without `second` and `small`.
-- **Tonight's rule** was tried on made-up rows for every way it can go: g far ahead, g a little ahead, one of the two out, both out, 3 errors, between 2 and 3, under 2, an evening missing, rows without `TURN=yes`.
+- **Tonight's rule** was tried on made-up rows for every way it can go: f far ahead, f a little ahead, 80 evenings enough and not enough, one of the two out, both out, 3 errors, between 2 and 3, under 2, an evening missing, rows without `TURN=yes`.
 - **The kit with lab files** (short evenings, practice, never counted): shares 1/2 and 2/2, a stop and going on, other files than before refused, the rows of a machine that is gone taken over, the check with its clock, pushes to a copy of the repository. The reader was tried on made-up rows for every branch of the rule.
 - **Memory:** with g and h, `TURN=yes`, a whole block of the kit's size took 4.5 GB after 180 seconds at the lab's five who think and was still growing slowly; a shorter one at a lab stranger's table 5.8 GB at its peak. What it keeps is bounded by number, not by time. The machines have 15 GB. If the ruler is killed for memory all the same, `ARMS=g` and `ARMS=h` one after the other need less, and their rows join.
-- **Not tried here:** the real files, for this container has none of them. Before a machine counts anything it plays two hands of practice with all its arms at its own first table; `look` then says "the first two hands of practice played". If one of the files isn't the right one, the first headline says so.
+- **The real files:** this container has none of them. The kit has played on them with g and h since 18:44 UTC on the machines above. Before a machine counts anything it plays two hands of practice with all its arms at its own first table; `look` then says "the first two hands of practice played". If one of the files isn't the right one, the first headline says so.
