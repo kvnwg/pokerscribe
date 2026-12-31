@@ -91,6 +91,7 @@ SET=pick bash docs/research/runs/strong_map/panel/play.sh stop
 ## What is new in the engine
 
 - **`adviser-form=least`** (arm d), and `adviser-and=`, `adviser-form=mean` from claude/mixed-pots-1 (fc043364f), together with `adviser-when=shut`. All off unless named.
+- **The rows say which steps the figure comes from** (`--steps yes`, `Sums::first` in `engine/crates/exam/src/forks.rs`): each hand's part stands under the first step in which the panel leaves our bot's own mix: the street, what it is (fold, check, call, raise), and how often our bot makes it itself (under 1 in 100, under 1 in 10, more often). What follows from a step stands there too. So the pick's rows can say what a bot would win that never takes the rare steps: `read.py` prints it under its answer. **It decides nothing here;** a rule named after it needs evenings that nobody has seen. It costs no time and changes no figure.
 - **The ruler plays each file out once for all arms that ask it** (`PlayOuts` in `engine/crates/search/src/adviser.rs`), instead of once for every arm.
 
 ## What shows that it works
@@ -99,5 +100,6 @@ SET=pick bash docs/research/runs/strong_map/panel/play.sh stop
 - **Shared play-outs change nothing:** six advisers in all forms say the same with and without them (`whoever_shares_the_play_outs_says_the_same`), and three evenings of the ruler with five arms give the same rows to the byte (9,777 decisions, 5,103 forks), 2.6 times faster.
 - **Old names play as before:** the program before and this one gave the same rows to the byte for `next` with a second file and `adviser-when=shut` (480 decisions).
 - **All pieces in one name:** `the_pieces_together` has the panel's form in it, and the whole name of our best bot opens with it in every form (`engine/crates/exam/tests/whole.rs`).
+- **The sum by first steps** loses nothing, and each class is what a bot with that step alone wins (`a_sum_by_first_steps_says_what_each_step_wins` in `engine/crates/exam/tests/forks.rs`). With it and without it, the kit's four tables gave the same rows to the last digit (16 evenings of practice, 1,175 decisions), so machines on the kit's first commit (2727eb7ac) and on this one play one and the same set. Rows of the first commit just don't say the steps.
 - **The kit with lab files** (short evenings, practice, never counted): shares 1/2 and 2/2, a stop and going on, other files than before refused, the rows of a machine that is gone taken over, the check with its clock, pushes to a copy of the repository. The reader was tried on made-up rows for every branch of the rule.
 - **Not tried here:** the real files. If one of them isn't the right one, the first headline says so.

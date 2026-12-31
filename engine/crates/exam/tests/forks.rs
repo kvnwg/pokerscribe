@@ -1561,6 +1561,57 @@ fn more_last_cards_say_the_same_with_less_noise() {
     assert!(table(2, Five::Weak(Kind::Formula)).row(1).is_err(), "a weak player isn't asked for a hand that he plays once more");
 }
 
+/// Plays on as the first strategy, but on the turn it always bets or raises with the lowest hands, or with high ones, and on the river it checks high ones: by the switches.
+struct Steps(Cards, [bool; 3]);
+
+impl Strategy for Steps {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        let at = out.as_slice().len();
+        self.0.action_probs(public, hole, out);
+        let (high, raise) = (hole[0] / 4 + hole[1] / 4, out.as_slice()[at..].iter().map(|x| x.0).find(|a| matches!(a, Action::RaiseTo(_))));
+        let step = match (public.street(), raise) {
+            (Street::Turn, Some(raise)) if (self.1[0] && high <= 3) || (self.1[1] && high >= 14) => raise,
+            (Street::River, _) if self.1[2] && high >= 14 && public.legal_actions().check => Action::Check,
+            _ => return,
+        };
+        assert_eq!(at, 0);
+        out.clear();
+        out.push(step, 1.0);
+    }
+}
+
+/// Added up by the first step in which two bots differ with a hand, nothing is lost, each class is what a bot with that step alone wins, and what comes after a step counts to it.
+#[test]
+fn a_sum_by_first_steps_says_what_each_step_wins() {
+    let new = |s: Shared| -> New { Arc::new(move || Box::new(Chair(Arc::clone(&s)))) };
+    let soft = Cards { soft: true, ..PLAIN };
+    let arm = |on: [bool; 3]| Arm { plays: Plays::Versus([new(Arc::new(Steps(soft, on))), new(Arc::new(soft))]), same_before_flop: false };
+    let mut table = job(vec![arm([true, true, false]), arm([true, false, false]), arm([false, true, false]), arm([true, true, true])], Five::Strong(Arc::new(PLAIN)), false);
+    (table.pairs, table.ways) = (20, vec![Hands::All]);
+    let rows = many(&table, 400);
+    // Street, then three for each kind of move: a raise that the other makes less than once in 100, or more than once in 10; a check on the river.
+    let (rare, often, check) = ((2, 9), (2, 11), (3, 5));
+    let at = |s: &Sums, class: (usize, usize)| s.first[class.0][class.1];
+    for s in rows.iter().flatten() {
+        assert!((s.first.iter().flatten().sum::<f64>() - s.ways[2]).abs() < 1e-6 * (1.0 + s.ways[2].abs()), "nothing is lost: {s:?}");
+    }
+    for row in &rows {
+        for (s, on) in row.iter().zip([vec![rare, often], vec![rare], vec![often], vec![rare, often, check]]) {
+            assert!((0..4).flat_map(|a| (0..12).map(move |b| (a, b))).all(|c| on.contains(&c) || at(s, c) == 0.0), "{s:?}");
+        }
+    }
+    for (class, alone) in [(rare, 1), (often, 2)] {
+        let (value, by) = mean(&rows, &|r| at(&r[0], class));
+        let (off, off_by) = mean(&rows, &|r| at(&r[0], class) - r[alone].ways[2]);
+        println!("{class:?}: {value:.1} ± {by:.1}, apart from the bot with that step alone {off:.1} ± {off_by:.1}");
+        assert!(value != 0.0 && off.abs() < 4.0 * off_by, "{value} ± {by}, {off} ± {off_by}");
+    }
+    // Who raised on the turn and checks the river has the river's worth under the turn's step.
+    let (late, by) = mean(&rows, &|r| r[3].streets[3] - at(&r[3], check));
+    println!("the river's worth of hands that differed before it: {late:.1} ± {by:.1}");
+    assert!(late != 0.0);
+}
+
 /// Notes which seats it was asked to play, and plays on as another strategy.
 struct Asked(Shared, Arc<AtomicUsize>);
 

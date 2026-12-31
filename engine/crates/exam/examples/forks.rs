@@ -4,7 +4,7 @@
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|minds:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|bait:N:FOLDS[<SHARE]:pot|least|himself:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--own 200] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
-//!       [--ways dealt,own,all] [--own-parts N] [--last-cards N] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
+//!       [--ways dealt,own,all] [--own-parts N] [--last-cards N] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no] [--steps yes]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]] [--turns whole:POT:RIVERS:RARE [--thinks NAME]]
 //! ```
 //!
@@ -53,6 +53,9 @@
 //! hand in the same way (`exam::forks::Job::turns`); `--thinks NAME` gives a second figure, `thinks`, with NAME in his place from there on.
 //!
 //! `--last-cards 8`: for `more:`, among others who say their chances: a river of two is played with eight last cards, each an eighth (`exam::forks::Job::last_cards`).
+//!
+//! `--steps yes`: for `more:`, each arm's sum by the first step in which its two bots differ with a hand, as [street, kind, how often, chips]: kind 0 fold, 1 check, 2 call, 3 raise;
+//! how often the second of the two makes that step: 0 under 1 in 100, 1 under 1 in 10, 2 more often (`exam::forks::Sums::first`). Not for streets that are worked out as a whole.
 //!
 //! `ask:WORDS:NAME`: a council, one with a searcher or a file that also puts the one-blind question (`search::ask`). It keeps its notes for a table number.
 //!
@@ -395,11 +398,20 @@ fn main() -> Result<(), String> {
         let kinds: Vec<_> = (0..25).filter(|i| f.kinds[i / 5][i % 5] != 0.0).map(|i| json!([i / 5, i % 5, short(f.kinds[i / 5][i % 5])])).collect();
         json!([f.deal, f.street, f.players, f.pot, f.call, short(f.value), (f.apart * 1e4).round() / 1e4, kinds, short(f.thinks)])
     };
+    let steps = args.get("--steps") == Some(&"yes");
+    if steps && (job.rivers.is_some() || job.turns.is_some()) {
+        return Err("--steps: a street that is worked out as a whole has no steps".into());
+    }
     let arm = |s: &Sums| {
-        json!({
+        let mut row = json!({
             "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short), "thinks": short(s.thinks),
             "decisions": s.decisions, "forks": s.forks, "odd": s.odd, "thinking": short(s.thinking), "pricing": short(s.pricing),
-        })
+        });
+        if steps {
+            let all = (0..48).map(|i| (i, short(s.first[i / 12][i % 12]))).filter(|x| x.1 != 0.0);
+            row["steps"] = all.map(|(i, x)| json!([i / 12, i % 12 / 3, i % 3, x])).collect();
+        }
+        row
     };
     let done = match args.get("--done") {
         Some(file) if std::path::Path::new(file).exists() => {
