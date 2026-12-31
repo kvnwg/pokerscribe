@@ -1,6 +1,6 @@
 # Two kinds of care for our next bot, on its real file ($0, free machines; the rule stands here before the first counted hand)
 
-**Status, 31 December 2026: ready to start** (the commit and the start line are in the headline and below). No counted hand is played. A first start line (88dc3d66, 18:17 UTC) was called back five minutes later, before anybody had played: its ruler swung too much.
+**Status, 31 December 2026: ready to start** (the commit and the start line are in the headline and below). No counted hand is played. A first start line (88dc3d66, 18:17 UTC) was called back three minutes later; I know of nobody who had begun: its ruler swung too much.
 
 **Like you're five:** our robot tries a move in its head before it dares it. When it asks "should I call?", what counts is which cards the other one holds, and about that it knows a lot. When it asks "should I raise?", what counts is how the other one answers, and against people it knows that badly. So: a little care for calls, more care for raises? And for all raises, or only when the others look like people?
 

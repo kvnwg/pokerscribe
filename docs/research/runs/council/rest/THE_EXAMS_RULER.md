@@ -21,11 +21,15 @@ to the letter, whoever the third one is. The coin gives the mean of `a(new) - a(
 | the old bot leads (MORE_DICE_REAL did) | 2.1 | 3.8 | 1.5 | 2.4 | 1.5 |
 | by the coin | 1.3 | 3.8 | 1.0 | **2.0** | 1.4 |
 
-This is an estimate: it takes the hands that only one of them plays for as good as the hands that both play. **I measure it now in the lab** with both ways played (below); the figure follows here.
+This is an estimate: it takes the hands that only one of them plays for as good as the hands that both play. **I measure it now in the lab** with both ways played (below), 24 evenings; the figure comes here, about 20:30 UTC.
 
 **What to do tonight:** nothing has to wait. The error goes against the new bot, so a pass stands. Say so in the plan instead of "nearly cancels", and expect the plain chips to say about 2 more than the prices.
 
-**The exact way, if there is time:** in each hand play **both** ways to the end, the new bot's and the old one's, with the same cards and dice. On each way price the bot's move and the **third bot's** move. The figure is the sum of the one minus the sum of the other. Where the two ways are the same, the third bot's price drops out and it is today's ruler; so the noise grows only in the hands in which they part. The coin then only says whose hand goes into the books.
+**The exact way, if there is time (18:50 UTC, tried in the lab):** where the two bots part, play **both** ways on to the end of the hand, over the same few deals, each way by its own bot. On each way price the bot's move and the **third bot's** move, and add the one minus the other: the new bot's way counts for it, the old one's against it. The decisions at the table count only until they part.
+
+- **Don't follow each way once only,** over cards of its own. I did that first. It is right in the mean, but an evening swings by 10 to 15 bb/100 more. Over the same **four or eight deals** it is about 3 more, for a tenth more time. A quarter of the deals is enough for the prices there.
+- It is built: `LEADS+DRAWS` in [more_price.rs](more_planning/more_price.rs) (`follow`, `write`). It needs each bot as a strategy that keeps nothing (`this_hand`), which yours have.
+- **For tonight I wouldn't touch your ruler.** What it misses goes against the new bot, and a new part an hour before an exam is the bigger risk.
 
 ## For the sizes
 
