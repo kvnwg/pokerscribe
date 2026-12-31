@@ -16,6 +16,15 @@ READ = "read=never-all-in+near-all-in+tiny-first"
 # (docs/research/runs/exam/braver/FROZEN_BRAVER.md). A test holds the page, the exam it passed and this line together.
 COUNCIL = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&" \
           "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02"
+# The same council where nobody else at the table is ours (docs/research/runs/exam/told/FROZEN_NEXT.md): it is told so (`shared=off`), behind a lock and
+# a cap against people who only pretend to be weak (`fits=`, `shout=`), and it plans its later moves against whoever plays like a weak player (`ahead=`, `trust=`).
+# Never where a second bot of ours sits. A test holds the page, the exam it passed and this line together.
+ALONE = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&" \
+        "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0&door=0.02&" \
+        "fits=10:0.2&shout=1&ahead=12:2&trust=10:0.2&shared=off"
+# What that bot does beside it: on the river its council's guess of the others' cards goes into the thinking, and after a fourth raise that is called
+# it doesn't call the last chips with anything.
+GUESS, REST = "hands=posterior@river:", "unless=lost"
 # The mend for very big raises before the flop (the owner, 26 December 2026): answers learned beside the finished file, in a small file of their
 # own. If it lies beside the strategy file under this name, our bot plays with it once somebody raises to 1.6 times our largest size or more
 # (docs/research/runs/council/FROZEN_BIG_RAISES.md).
@@ -72,6 +81,7 @@ class Strategy:
     alone: str
     label: str
     both: str = ""  # with the council on top and thinking below it: our best bot. Empty for a file that isn't ours
+    told: str = ""  # our best bot where no second one of ours sits: it is told so. Empty for a file that isn't ours, and for a bot given by its whole name
 
     @property
     def best(self) -> str:
@@ -111,7 +121,8 @@ class Strategy:
             alone = f"{PATCHED}{alone}|{mend}"
         council = whole or "council:" + name(*read, "map=1", f"patch={mend}" if mend else "", COUNCIL)
         both = thinks or ("" if outside else f"{BOTH}{council}|over:{SEARCH}@{alone}")
-        return cls(council, alone, file.name, both)
+        told = "" if whole or thinks or outside else f"{BOTH}{GUESS}{council.replace(COUNCIL, ALONE)}|over:{SEARCH}&{REST}@{alone}"
+        return cls(council, alone, file.name, both, told)
 
     @property
     def file(self) -> Path:
@@ -187,7 +198,9 @@ def can_sit(key: str, strategy: Optional[Strategy]) -> bool:
 
 
 def adviser(key: str, strategy: Optional[Strategy]) -> Optional[str]:
-    """Who answers "What would our bot do here?": the bot at the table, and our best one at a table of weak players."""
+    """Who answers "What would our bot do here?": the bot at the table, and our best one at a table of weak players, where it is the only one of ours."""
     if strategy is None:
         return None
+    if key in WEAK and strategy.told:
+        return strategy.told
     return {"file": strategy.alone, "council": strategy.council}.get(key) or strategy.best

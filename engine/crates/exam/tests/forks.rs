@@ -11,7 +11,7 @@ use exam::minds::{Both, Noted};
 use exam::moods::{Keeps, Sits};
 use exam::tiny::Tiny;
 use exam::Kind;
-use lbr::{ActionProbs, PublicState, Strategy};
+use lbr::{ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use lbr6::{Cut, Lbr6Config};
 use nlhe::{Action, Card, Chips, Config, State, Street};
 use toygames::{Kuhn, Leduc};
@@ -276,9 +276,12 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         seed: 1_318_966,
         hands: 50,
         stacks: arena::Stacks::Equal,
+        own: None,
         chairs: 6,
         pairs: 20,
         ways: Hands::WAYS.to_vec(),
+        own_parts: 1,
+        last_cards: 1,
         whole_from: 0.0,
         awake: false,
         until: Street::River,
@@ -286,6 +289,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         side: 0,
         pile: None,
         rivers: None,
+        turns: None,
     }
 }
 
@@ -330,6 +334,20 @@ fn at_other_stacks_the_forks_give_what_the_chips_give() {
         let same = of(PLAIN, Five::Weak(Kind::Formula)).row(0).unwrap().arms[0];
         assert!(same.decisions > 0);
         assert_eq!((same.chips, same.ways, same.forks), (0.0, [0.0; 3], 0));
+    }
+}
+
+/// The same count where the bot brings another stack than the others, and an own stack of 100 blinds among others with 100 is the usual table.
+#[test]
+fn a_bot_with_its_own_stack_gives_what_the_chips_give() {
+    for (stacks, own) in [(arena::Stacks::Equal, 2_000), (arena::Stacks::Drawn(vec![1_000, 3_000, 10_000, 25_000]), 20_000)] {
+        let of = |bot, five, own| Job { stacks: stacks.clone(), own, ..job(vec![arm(bot)], five, false) };
+        agrees(&of(OTHER, Five::Strong(Arc::new(PLAIN)), Some(own)), 400);
+        let row = |own| of(OTHER, Five::Strong(Arc::new(PLAIN)), own).row(1).map(|r| (r.file, r.arms[0].chips, r.arms[0].ways)).unwrap();
+        assert_ne!(row(Some(own)), row(None));
+        if stacks.is_equal() {
+            assert_eq!(row(Some(10_000)), row(None));
+        }
     }
 }
 
@@ -1406,6 +1424,59 @@ fn five_that_think_play_the_hand_and_the_file_plays_it_on() {
     assert!(think.forks > 0 && think.ways != strong.ways, "the play-outs are another's");
 }
 
+/// Five whose last street is worked out with their own play, and who think on to the end of a fork's street. If they play as the file from the next street on, that is
+/// the whole truth, to the last digit; and on a last card it always is.
+#[test]
+fn five_that_think_to_the_end_of_the_street() {
+    /// OTHER on one street, and the file elsewhere.
+    struct On(Street);
+    impl Strategy for On {
+        fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+            (if public.street() == self.0 { OTHER } else { PLAIN }).action_probs(public, hole, out)
+        }
+    }
+    let soft = || Arc::new(Cards { soft: true, ..PLAIN }) as Shared;
+    let row = |two: Shared, five: Five, rivers| {
+        let mut job = job(vec![versus(two, Arc::new(PLAIN))], five, false);
+        job.rivers = rivers;
+        job.row(3).unwrap().arms.remove(0)
+    };
+    let what = |s: &Sums| (s.chips, s.ways, s.noise, s.streets, s.decisions, s.forks, s.odd);
+    for street in [Street::Turn, Street::River] {
+        let five = || Arc::new(On(street)) as Shared;
+        let two = || Arc::new(On(street)) as Shared;
+        for rivers in [None, WHOLE] {
+            let (minds, strong) = (row(two(), Five::Minds(five()), rivers), row(two(), Five::Strong(five()), rivers));
+            assert!(strong.forks > 0);
+            assert_eq!(what(&minds), what(&strong), "{street:?} {rivers:?}");
+        }
+        let thinkers = row(two(), Five::Thinkers(five()), None);
+        assert_ne!(thinkers.ways, row(two(), Five::Strong(five()), None).ways, "the file answers for these");
+    }
+    let (minds, strong) = (row(soft(), Five::Minds(Arc::new(PLAIN)), WHOLE), row(soft(), Five::Strong(Arc::new(PLAIN)), WHOLE));
+    assert_eq!(what(&minds), what(&strong));
+}
+
+/// In a hand that the bot has left nobody of these five thinks.
+#[test]
+fn five_that_think_rest_where_the_bot_is_out() {
+    struct Counts(std::sync::atomic::AtomicU64);
+    impl Strategy for Counts {
+        fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+            self.0.fetch_add(public.is_folded(0) as u64, std::sync::atomic::Ordering::Relaxed);
+            PLAIN.action_probs(public, hole, out)
+        }
+    }
+    let asked = |five: fn(Shared) -> Five| {
+        let counts = Arc::new(Counts(Default::default()));
+        let row = job(vec![versus(Arc::new(OTHER), Arc::new(PLAIN))], five(counts.clone()), false).row(3).unwrap();
+        (counts.0.load(std::sync::atomic::Ordering::Relaxed), row.arms[0].ways)
+    };
+    let (minds, thinkers) = (asked(Five::Minds), asked(Five::Thinkers));
+    assert_eq!((minds.0, minds.1), (0, thinkers.1));
+    assert!(thinkers.0 > 0);
+}
+
 /// Some weak and some strong at one table: the forks say what the chips say, however they are averaged.
 #[test]
 fn at_a_mixed_table_too() {
@@ -1421,6 +1492,124 @@ fn at_a_mixed_table_too() {
         (pair.pairs, pair.ways, pair.rivers, pair.whole_from) = (3, vec![Hands::Own], WHOLE, 10.0);
         agrees(&pair, 1200);
     }
+}
+
+/// Counts the hands that it is asked about at once, and plays on as another strategy.
+struct Counted(Shared, Arc<AtomicUsize>);
+
+impl Strategy for Counted {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        self.0.action_probs(public, hole, out)
+    }
+    fn action_prob_for_range(&self, public: &PublicState<'_>, action: Action, hands: &[[Card; 2]], out: &mut [f64]) {
+        self.1.fetch_add(hands.len(), Ordering::Relaxed);
+        self.0.action_prob_for_range(public, action, hands, out)
+    }
+}
+
+/// Two bots are asked about one part of the hands that they could hold, the part of the hand they were dealt: every chip and move is the same to the last digit, the
+/// mean is the same, and that costs a part of the questions. At a table of weak players, at a mixed one and among strong ones, with whole rivers and without.
+#[test]
+fn a_part_of_our_own_hands_says_the_same_with_fewer_questions() {
+    let new = |s: Shared| -> New { Arc::new(move || Box::new(Chair(Arc::clone(&s)))) };
+    let tables = [(Five::Weak(Kind::Formula), WHOLE), (Five::Weak(Kind::Amateur), None), (Five::Mixed(Kind::Learned, 2, Arc::new(OTHER)), WHOLE), (Five::Strong(Arc::new(PLAIN)), WHOLE)];
+    for (five, rivers) in tables {
+        let played = |own_parts: usize| {
+            let asked = Arc::new(AtomicUsize::new(0));
+            let bots = [OTHER, PLAIN].map(|c| new(Arc::new(Counted(Arc::new(c), Arc::clone(&asked)))));
+            let mut table = job(vec![Arm { plays: Plays::Apart(bots), same_before_flop: false }], five.clone(), false);
+            (table.pairs, table.ways, table.rivers, table.whole_from, table.own_parts) = (10, vec![Hands::Own], rivers, 10.0, own_parts);
+            let rows = many(&table, 900);
+            assert!(rows.iter().flatten().all(|s| s.odd == 0));
+            (rows, asked.load(Ordering::Relaxed) as f64)
+        };
+        let (all, every) = played(1);
+        for parts in [4, NUM_COMBOS] {
+            let (some, few) = played(parts);
+            assert!(all.iter().zip(&some).all(|(a, b)| (a[0].chips, a[0].decisions) == (b[0].chips, b[0].decisions)), "nobody plays another move");
+            assert!((0.7..1.4).contains(&(few * parts as f64 / every)), "{few} of {every} hands asked about, one part in {parts}");
+            let ((value, by), (off, off_by)) = (mean(&some, &|r| r[0].ways[1]), mean(&some, &|r| r[0].ways[1] - r[0].chips));
+            let both: Vec<Vec<Sums>> = all.iter().zip(&some).map(|(a, b)| vec![a[0], b[0]]).collect();
+            let ((apart, apart_by), (_, whole_by)) = (mean(&both, &|r| r[1].ways[1] - r[0].ways[1]), mean(&both, &|r| r[0].ways[1]));
+            println!("one part in {parts}: {value:.0} ± {by:.0} (all hands: ± {whole_by:.0}), from all hands {apart:.0} ± {apart_by:.0}, from the chips {off:.0} ± {off_by:.0}");
+            assert!(apart.abs() < 4.0 * apart_by && off.abs() < 4.0 * off_by);
+            assert!(value.abs() > 4.0 * by, "there is something to see: {value} ± {by}");
+        }
+    }
+}
+
+/// A river of two played with several last cards: every chip and pot stays, the mean stays, on the flop and the turn to the last digit, and the river's figure gets calmer.
+#[test]
+fn more_last_cards_say_the_same_with_less_noise() {
+    let new = |s: Shared| -> New { Arc::new(move || Box::new(Chair(Arc::clone(&s)))) };
+    let table = |last_cards: usize, five: Five| {
+        let mut table = job(vec![Arm { plays: Plays::Versus([OTHER, PLAIN].map(|c| new(Arc::new(c)))), same_before_flop: false }], five, false);
+        (table.pairs, table.ways, table.own_parts, table.last_cards) = (10, vec![Hands::All], 4, last_cards);
+        table
+    };
+    let once = many(&table(1, Five::Strong(Arc::new(PLAIN))), 900);
+    let river = |r: &[Sums]| r[0].streets[3];
+    let (value, by) = mean(&once, &river);
+    for cards in [6, 99] {
+        let more = many(&table(cards, Five::Strong(Arc::new(PLAIN))), 900);
+        assert!(more.iter().flatten().all(|s| s.odd == 0));
+        assert!(once.iter().zip(&more).all(|(a, b)| a[0].chips == b[0].chips && a[0].streets[..3] == b[0].streets[..3]), "nobody plays another move");
+        let ((calm, calm_by), (off, off_by)) = (mean(&more, &river), mean(&once.iter().zip(&more).map(|(a, b)| vec![a[0], b[0]]).collect::<Vec<_>>(), &|r| r[1].streets[3] - r[0].streets[3]));
+        println!("{cards} last cards: {calm:.0} ± {calm_by:.0}, one alone {value:.0} ± {by:.0}, apart {off:.0} ± {off_by:.0}");
+        assert!(off.abs() < 4.0 * off_by && calm_by < 0.75 * by && calm.abs() > 4.0 * calm_by);
+    }
+    assert!(table(2, Five::Weak(Kind::Formula)).row(1).is_err(), "a weak player isn't asked for a hand that he plays once more");
+}
+
+/// Plays on as the first strategy, but on the turn it always bets or raises with the lowest hands, or with high ones, and on the river it checks high ones: by the switches.
+struct Steps(Cards, [bool; 3]);
+
+impl Strategy for Steps {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        let at = out.as_slice().len();
+        self.0.action_probs(public, hole, out);
+        let (high, raise) = (hole[0] / 4 + hole[1] / 4, out.as_slice()[at..].iter().map(|x| x.0).find(|a| matches!(a, Action::RaiseTo(_))));
+        let step = match (public.street(), raise) {
+            (Street::Turn, Some(raise)) if (self.1[0] && high <= 3) || (self.1[1] && high >= 14) => raise,
+            (Street::River, _) if self.1[2] && high >= 14 && public.legal_actions().check => Action::Check,
+            _ => return,
+        };
+        assert_eq!(at, 0);
+        out.clear();
+        out.push(step, 1.0);
+    }
+}
+
+/// Added up by the first step in which two bots differ with a hand, nothing is lost, each class is what a bot with that step alone wins, and what comes after a step counts to it.
+#[test]
+fn a_sum_by_first_steps_says_what_each_step_wins() {
+    let new = |s: Shared| -> New { Arc::new(move || Box::new(Chair(Arc::clone(&s)))) };
+    let soft = Cards { soft: true, ..PLAIN };
+    let arm = |on: [bool; 3]| Arm { plays: Plays::Versus([new(Arc::new(Steps(soft, on))), new(Arc::new(soft))]), same_before_flop: false };
+    let mut table = job(vec![arm([true, true, false]), arm([true, false, false]), arm([false, true, false]), arm([true, true, true])], Five::Strong(Arc::new(PLAIN)), false);
+    (table.pairs, table.ways) = (20, vec![Hands::All]);
+    let rows = many(&table, 400);
+    // Street, then three for each kind of move: a raise that the other makes less than once in 100, or more than once in 10; a check on the river.
+    let (rare, often, check) = ((2, 9), (2, 11), (3, 5));
+    let at = |s: &Sums, class: (usize, usize)| s.first[class.0][class.1];
+    for s in rows.iter().flatten() {
+        assert!((s.first.iter().flatten().sum::<f64>() - s.ways[2]).abs() < 1e-6 * (1.0 + s.ways[2].abs()), "nothing is lost: {s:?}");
+    }
+    for row in &rows {
+        for (s, on) in row.iter().zip([vec![rare, often], vec![rare], vec![often], vec![rare, often, check]]) {
+            assert!((0..4).flat_map(|a| (0..12).map(move |b| (a, b))).all(|c| on.contains(&c) || at(s, c) == 0.0), "{s:?}");
+        }
+    }
+    for (class, alone) in [(rare, 1), (often, 2)] {
+        let (value, by) = mean(&rows, &|r| at(&r[0], class));
+        let (off, off_by) = mean(&rows, &|r| at(&r[0], class) - r[alone].ways[2]);
+        println!("{class:?}: {value:.1} ± {by:.1}, apart from the bot with that step alone {off:.1} ± {off_by:.1}");
+        assert!(value != 0.0 && off.abs() < 4.0 * off_by, "{value} ± {by}, {off} ± {off_by}");
+    }
+    // Who raised on the turn and checks the river has the river's worth under the turn's step.
+    let (late, by) = mean(&rows, &|r| r[3].streets[3] - at(&r[3], check));
+    println!("the river's worth of hands that differed before it: {late:.1} ± {by:.1}");
+    assert!(late != 0.0);
 }
 
 /// Notes which seats it was asked to play, and plays on as another strategy.

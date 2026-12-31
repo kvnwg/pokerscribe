@@ -76,6 +76,7 @@ def main(args):
         return (np.nan, np.nan)
 
     three = line("the three, five weak", [("5", t) for t in THREE])
+    line("without formula: four kinds", [("5", t) for t in ("amateur", "learned", "gut", "folk")])      # shown, and decides nothing (README.md, "formula stands apart")
     strong = line("five strong, both", [k for k in keys if k[0] == "0"])
     line("two and three weak, all kinds", [k for k in keys if k[0] in "23"])
     for k in keys:

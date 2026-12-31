@@ -58,7 +58,7 @@ pub struct Rule {
     pub unless_odd: bool,
     /// The rule rests at every decision that the file's own game can't follow (somebody has called what it takes for an all-in, and the hand goes on). There
     /// the file only checks or calls, which says nothing about what is rare (`docs/research/runs/stack_sizes/README.md`). With other stacks than the file was
-    /// trained at the rule rests there without this word; it is for the file's own stacks.
+    /// trained at the rule rests there without this word; it is for the file's own stacks. A step on the river ([`Way::Step`]) and the second file ([`crate::adviser`]) rest where it does.
     pub unless_lost: bool,
 }
 
@@ -180,9 +180,15 @@ pub fn known(solved: &mut [f32], file: &[f64], k: usize, least: f64) {
 
 /// [`known`] with a [`Rule`]: only the moves that are `held` can be too rare, and one that is keeps up to `upto` of the hand's play.
 pub fn known_by(solved: &mut [f32], file: &[f64], held: &[bool], least: f64, upto: f64) {
+    known_as(solved, file, file, held, least, upto)
+}
+
+/// [`known_by`], but how rare a move is `chance` says, and `file` only what the file plays: a size that the file doesn't know has a chance lent to it
+/// ([`crate::over`], `more-river=`), and none in the file's play.
+pub fn known_as(solved: &mut [f32], file: &[f64], chance: &[f64], held: &[bool], least: f64, upto: f64) {
     let k = held.len();
-    for (row, file) in solved.chunks_exact_mut(k).zip(file.chunks_exact(k)) {
-        let allowed = |a: usize| !held[a] || file[a] >= least;
+    for ((row, file), chance) in solved.chunks_exact_mut(k).zip(file.chunks_exact(k)).zip(chance.chunks_exact(k)) {
+        let allowed = |a: usize| !held[a] || chance[a] >= least;
         let kept: f64 = (0..k).filter(|&a| allowed(a)).map(|a| row[a] as f64).sum();
         let own: f64 = (0..k).filter(|&a| allowed(a)).map(|a| file[a]).sum();
         if own <= 0.0 {

@@ -8,6 +8,7 @@
 //! over:WORDS@shelf:FILE                                            the thinking on them, each book with a searcher of its own
 //! council:shelf:FILE?kinds=GTDR&notes=on&...                       the council on them, with one set of notes
 //! both:council:shelf:FILE?WORDS|over:WORDS@shelf:FILE              the whole bot
+//! both:hands=posterior@river:council:shelf:FILE?...|over:...       the same, whose council tells the searchers what the others hold
 //! ```
 //!
 //! FILE is a small text file with one book a line, in any order: a table strategy file with its words, with a mend of its own or without.
@@ -88,6 +89,18 @@ pub fn under(name: &str) -> Option<(&str, &str)> {
     Some((words, base.strip_prefix(PREFIX)?))
 }
 
+/// The name of the searcher with these words on the book `book`.
+pub fn searcher(words: &str, book: &str) -> Result<String, String> {
+    // A second file knows one depth and one number of players, and the books of a shelf differ in just these.
+    if words.split('&').any(|x| x.starts_with("adviser")) {
+        return Err("adviser= is for one file: on a shelf every book would need a second one of its own".into());
+    }
+    if words.split('&').any(|x| x.starts_with("lean")) {
+        return Err("lean= is for one file: on a shelf every book would need files of its own to lean on".into());
+    }
+    Ok(format!("{}{words}@{book}", crate::over::PREFIX))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -118,6 +131,9 @@ mod tests {
     #[test]
     fn a_searcher_may_stand_on_a_shelf() {
         assert_eq!(under("over:streets=river&known=0.01@shelf:/a/b"), Some(("streets=river&known=0.01", "/a/b")));
+        assert_eq!(searcher("streets=river&known=0.01", "patched:blueprint:a.bps|p").unwrap(), "over:streets=river&known=0.01@patched:blueprint:a.bps|p");
+        assert!(searcher("streets=river&adviser=b.bps?tables=k", "blueprint:a.bps").is_err(), "a second file knows one depth");
+        assert!(searcher("streets=river&lean=0.5", "blueprint:a.bps").is_err(), "nor do files to lean on know more");
         assert!(["over:streets=river@blueprint:a.bps", "shelf:/a/b", "council:shelf:/a/b?salt=1"].iter().all(|x| under(x).is_none()));
     }
 }

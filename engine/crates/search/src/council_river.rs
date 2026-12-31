@@ -123,26 +123,34 @@ pub struct Word {
     mix: Mix,
     /// It is silent before the last card.
     river_only: bool,
+    /// It never says a hand, only whether the council is open.
+    silent: bool,
     /// By the moves so far: whether the council is open.
     open: Mutex<HashMap<Vec<Action>, bool>>,
 }
 
 impl Word {
     pub fn new(council: Arc<Council>, notes: Frozen, mix: Mix) -> Word {
-        Word { council, notes, mix, river_only: false, open: Mutex::default() }
+        Word { council, notes, mix, river_only: false, silent: false, open: Mutex::default() }
     }
 
     /// The same word, by what a name says of it.
     pub fn told(council: Arc<Council>, notes: Frozen, telling: Telling) -> Word {
         Word { river_only: telling.river_only, ..Word::new(council, notes, telling.mix) }
     }
+
+    /// Nothing about the others' hands, only whether the council is open.
+    pub fn silent(council: Arc<Council>, notes: Frozen) -> Word {
+        Word { silent: true, ..Word::new(council, notes, Mix { posterior: false, blind: 0.0 }) }
+    }
 }
 
 impl Helper for Word {
     fn knows(&self, at: &PublicState<'_>) -> bool {
-        if self.river_only && at.street() != Street::River {
-            return false;
-        }
+        !self.silent && (!self.river_only || at.street() == Street::River) && self.sure(at)
+    }
+
+    fn sure(&self, at: &PublicState<'_>) -> bool {
         let key: Vec<Action> = at.history().iter().map(|m| m.action).collect();
         if let Some(&open) = self.open.lock().unwrap().get(&key) {
             return open;

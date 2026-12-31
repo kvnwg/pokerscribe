@@ -33,6 +33,25 @@ All five rules hold. It adopts nothing: it is worth a question in the next exam.
 
 **One thing isn't right yet, the head after a question.** Among our own the whole bot loses 1.4 ± 0.8 with the word, and in the lab it lost 2.9 ± 1.1, where the council and the plain file lose 0.2 to 0.4. The rule allows it (it isn't clearly more than 1), but the cause is known and it is a fault of the build. After its own one-blind bet the searcher found that bet in none of its solves, so it left the rest of the street to the file, and on the next street it took its own hands for those before the bet. The mend is a word of the searcher's, `over:tiny=check&...`: such a bet was made with the hands that it checks. It came after the kit, so nothing above has it. In the lab the whole bot with it is at +0.2 ± 1.4 among our own (12 evenings, before -2.9 ± 1.1 in 16); what is lost after a raise went from -2.5 ± 0.9 to +0.6 ± 1.1. The next kit measures it.
 
+## The second step's answer: NO (30 December, 16:58 UTC, read once, by the rule below)
+
+Eight free machines, 304 evenings of 300 hands with the whole bot, its head included. bb/100 that it wins more with the word than without it, ± one standard error:
+
+| Table | Whole bot | Plain file beside it | Evenings |
+| --- | --- | --- | --- |
+| five of the outside bot | **+9.1 ± 0.8** | +9.9 ± 0.6 | 104 |
+| **five of ours, mended** | **-1.27 ± 0.64** | -0.26 ± 0.07 | 64 |
+| one of ours folds on purpose, then plays as always | -0.17 ± 0.61 | -0.19 ± 0.13 | 64 |
+| one of ours folds on purpose, then raises by the least | -0.85 ± 0.67 | -0.17 ± 0.14 | 72 |
+
+**Line 2 says no:** among five of ours it may lose 1, and it lost 1.27. The other lines hold. So the word doesn't sit in tonight's exam, and our best bot stays without it.
+
+How sure is that? Not very: the figure is 1.6 of its errors from what the plain file loses there, and the two tables below it, where four of the five are ours too, say less. But the rule was written before the hands were played, and it reads the middle. That the middle lies under what the plain file loses is the third time in a row for the head (-2.9 ± 1.1 in the lab and -1.4 ± 0.8 in the first step, both without the mend). What the head loses there has to be found and not averaged away.
+
+**Where it sits** (looked at after the answer, so a hint and no result). Among five of ours the plain file has 10 decisions an evening that differ because of the word, nearly all of them the questions themselves, and they cost it 0.26. The whole bot has 15. So the question isn't dearer with the head; the five more are what the head does afterwards, when it is raised after a question or thinks on the next street. On the turn it loses 0.68 ± 0.24 and the file 0.15 ± 0.07, on the river 0.59 ± 0.58 and 0.11 ± 0.03.
+
+**What comes next for it, if anybody wants it:** (1) the same tables with every such decision written down (`--detail 1`), to see whether it is the answer to a raise; that takes free machines, because it needs a hundred evenings of thinking. (2) A smaller purse (`purse=2` instead of 4) asks our own kind less often and so loses less, at some cost at the outside bot, where there is room: 9.1 won and 5 asked for. Neither has been tried, and either needs a new rule and fresh hands.
+
 ## The second step: the whole bot with its thinking (the plan, written before a hand of it was played)
 
 **The question.** The council and the plain file are measured. The bot that would really play is the whole one: its file, its council and its head. What does the word win for it at the outside bot, does it still lose about 2 among our own, and what does somebody win who knows of the word and folds on purpose?
@@ -57,17 +76,71 @@ All five rules hold. It adopts nothing: it is worth a question in the next exam.
 
 All four: YES. Then the word is ready to be asked for in the next exam, and that exam decides, not this page. A NO on line 2 or 3 alone sends the word back to me, with its loss at the head.
 
+**Rule 3 asks less than I thought** (found in the lab at 16:40 UTC, before the rows were read). He who folds three times with bad hands alone never gets to his raise: in 400 evenings of 300 hands not one differed by what he meant to do afterwards. He isn't asked often enough. So the two forms are one and the same, in the first step too, and all that they show is what his folds cost him. The rule stays as it is, and beside it stand the impatient ones, really played with the plain file, 3,000 evenings each, one of them among four of ours (seed 1,321,295). What our bot wins more with the word than without it, bb/100:
+
+| He folds | and then | With the word |
+| --- | --- | --- |
+| never | raises by the least, every time | **-0.86 ± 0.16** |
+| once, a hand that beats less than three in ten | raises by the least | -0.36 ± 0.13 |
+| the same | plays as always | -0.25 ± 0.12 |
+| the same | raises by the pot | -0.23 ± 0.13 |
+| twice, the same | raises by the least | -0.32 ± 0.12 |
+| once, a hand that beats less than half | raises by the least | -0.27 ± 0.16 |
+| once, any hand | raises by the least | +2.31 ± 0.25 |
+
+Five of our own without any plan cost it 0.2 to 0.3, so folding on purpose brings him next to nothing. The best that somebody can do is not to fold but to raise every question: about 0.6 more, and three raises end it for the evening.
+
 **What it doesn't say.** Nobody here thinks but our own bot: five of our whole bot as the others aren't played (they take minutes for a hand, and the calm program can only guess at them). The folk and the weak tables were measured with the council alone. And the outside bot is one bot: another one with a book may have mended the hole, then the word wins nothing from it and costs what it costs among our own.
 
 **A stronger form may exist.** On the same day another session of this project found three sentences that win 21 ± 0.5 from `second` and 17 ± 0.5 from `small`, and nothing from us (`docs/research/runs/exam/thinker/fuzzing/README.md` on its branch, "Weapons"; its figures, not checked here): most of it on the turn, by betting a tenth of the pot unless the hand is good. That is another hole of the same family, small bets that a book reads as bigger ones, and it wins twice as much as one blind does. But it is a habit that is always on, and it shows the hand: whoever sees a tenth of the pot knows that we are weak. One blind says nothing about our cards. The two fit together: first the one-blind question finds out who plays from a book, then only he gets the tenth of the pot. That would be the next build, if this step says YES.
 
-**Start lines** (COMMIT is in the headline of the commit that says the kit is ready). Two machines that hold the outside bot, and four others that need only our own file. 80 minutes each, $0:
+**What is really played** (written at 15:37 UTC, before a row is there). The long form, from commit a9207854d, on eight machines that come free at different times: the outside bot in three shares (`ONLY=outside`, 1/3 for 80 minutes, 2/3 and 3/3 for 50), our own three kinds in five (1/5 and 2/5 for 80 minutes, 3/5 to 5/5 for 50). The tables, the numbers and the rule are those above. It is read once, when all eight shares are in, at about 17:00 UTC, by `read.py --second`. Tonight's exam seats a second bot with the word only on a YES. The short form below was built for the case that only two machines are free, and isn't played.
+
+**The short form, so that tonight's exam can have the word** (asked for at 15:00 UTC, written at 15:26, before a hand of it was played). Two machines that hold the outside bot, 60 minutes, two thirds of the time among five of ours: about 60 evenings there and 40 at the outside bot, with their own table numbers (from 61,000). Nobody folds on purpose in it; that stays with the four other machines and is read when they are in, and until then only the plain file's figures speak for it (0.2 ± 0.1 for him). The rule, read once (`read.py --short`):
+
+1. Among five of ours the middle isn't under -1, and it isn't clearly under -1 either (2 errors), and the error is under 0.7.
+2. At the outside bot it wins at least 5, and at least 2.5 of its errors, with an error under 1.5.
+3. `tiny=check` without a question of ours changes no move at all. That is a test, not a run: `without_a_question_the_word_changes_no_move` in `engine/crates/search/src/over.rs`, whole hands to the last digit. **It holds** (15:33 UTC), and in the lab too: the whole bot on our lab file played four half evenings among five of ours with and without the word, 946 decisions, and not one was different.
+
+**Start lines** (COMMIT is the commit with the headline that says the kit is ready). $0:
+
+```
+ONLY=short STEP=2 COMMIT=... MACHINE=1/2 BRANCH=... bash docs/research/runs/council/alone/one_blind/play.sh          and 2/2: the short form, 60 minutes, both with the outside bot
+ONLY=short STEP=2 bash docs/research/runs/council/alone/one_blind/play.sh look
+```
+
+The long form: two machines that hold the outside bot, and four others that need only our own file, 80 minutes each. After the short form the two outside ones may be left out; the four others bring who folds on purpose:
 
 ```
 STEP=2 ONLY=outside COMMIT=... MACHINE=1/2 BRANCH=... bash docs/research/runs/council/alone/one_blind/play.sh        and 2/2
 STEP=2 COMMIT=... MACHINE=1/4 BRANCH=... bash docs/research/runs/council/alone/one_blind/play.sh                     to 4/4
 STEP=2 bash docs/research/runs/council/alone/one_blind/play.sh look
 ```
+
+## For the exam
+
+**The whole name** (FIVE, CARDS and MEND as in FROZEN_BRAVER.md; only `ask:on:` and `tiny=check&` are new in it):
+
+```
+ask:on:both:council:FIVE?tables=CARDS&read=never-all-in+near-all-in+tiny-first&map=1&patch=MEND?from=1.6&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02|over:tiny=check&streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@patched:blueprint:FIVE?tables=CARDS&read=never-all-in+near-all-in+tiny-first&map=1|MEND?from=1.6
+```
+
+**The lists.** Neither word belongs into `WEIGHED` (`council/src/agent.rs`) or `NOT_IN_AN_EXAM` (`tools/exam/make_config.py`). Both lists are of the council's own words, and a test holds them to each other (`tools/exam/tests/test_fourth.py`), so a stranger in them fails it. `tiny=check` is a word of the searcher's: in the exam's settings it stands in the line `"search"`. `ask:on:` stands before the whole name. Neither does anything unless named.
+
+**The files**, all of them unchanged on main since this branch left it, so they can be taken by path:
+
+- for the bot: `engine/crates/search/src/ask.rs`, `over.rs`, `agents.rs`, `lib.rs` (all in `search/src`), `engine/crates/search/tests/ask.rs`, `engine/crates/arena/agents.json`, `app/tests/test_agents_list.py`;
+- for the calm program: `engine/crates/exam/src/minds.rs`, `bait.rs`, `forks.rs`, `lib.rs`, `engine/crates/exam/examples/forks.rs`, `asks.rs`, `engine/crates/exam/tests/bait.rs`.
+
+**In the told form** (`ask:on:both:hands=posterior@river:council:...&rise=0.04&door=0.02&shared=off|over:tiny=check&{SEARCH}&unless=lost@...`; checked in the lab at 15:49 UTC on main as of #470 with these files on top, lab files, seed 1,321,295):
+
+- The word finds its place: the whole name opens and plays, with and without the head.
+- With an empty purse (`ask:purse=0:`) the bot below plays move for move as alone: 1,928 decisions of the told council in four evenings with two weak players and three strangers, 247 of the told whole bot with its head, 481 of the told council with `plans=file`, not one different.
+- `ask.rs` looks at nothing in the council that the told form changes. It asks the bot below for its move, or its chances, and sees what the whole table sees. Its notes are its own: `shared=off` says that none of the others is our bot, and the word never thought so; what it holds likely is that those at one table are the same program, whoever's it is.
+- What it wins there is what it wins in today's form: among five of the lab's file with the hole, 10.8 ± 2.1 bb/100 (12 evenings of the told council; the plain file beside it 10.3 ± 1.6), and 11.6 ± 4.0 for the told whole bot with its head (8 evenings). Among five of ours the told council loses 0.26 ± 0.12, the told whole bot 0.2 ± 1.5 (8 evenings, too few to say more).
+- Not checked: `upper=...`, which isn't on main yet.
+
+**What has to stand apart.** The strong tables with and without the word is right, and nothing speaks against it. The same is true at the weak tables: 2 to 9 bb/100 of our gain there would be the word's (the table above). So the bot without the word should answer the exam's questions, and the word gets its own line at both kinds of table. The attackers are the exception: whoever sits there has to meet the bot **with** the word, for it is a new thing to attack.
 
 ## What is built
 

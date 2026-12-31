@@ -1,0 +1,12 @@
+40000 hands, 1814 decisions in 1019 hands; 0.1 core hours
+all                              2.55% of the hands,  4.54 decisions in 100, pot  14.2 bb | most +6.75 ± 0.51, seen +6.87 ± 0.51 | 10.45% of the pot
+flop                             2.55% of the hands,  3.35 decisions in 100, pot  13.5 bb | most +4.72 ± 0.41, seen +4.83 ± 0.41 | 10.47% of the pot
+turn                             0.97% of the hands,  1.19 decisions in 100, pot  16.4 bb | most +2.03 ± 0.26, seen +2.04 ± 0.26 | 10.40% of the pot
+3 in                             2.44% of the hands,  4.35 decisions in 100, pot  14.1 bb | most +6.52 ± 0.50, seen +6.63 ± 0.50 | 10.60% of the pot
+4 in or more                     0.11% of the hands,  0.19 decisions in 100, pot  16.8 bb | most +0.23 ± 0.06, seen +0.24 ± 0.06 | 7.41% of the pot
+pot 0 to 10 bb                   1.92% of the hands,  2.67 decisions in 100, pot   6.9 bb | most +0.95 ± 0.09, seen +1.03 ± 0.09 | 5.22% of the pot
+pot 10 to 20 bb                  1.18% of the hands,  1.24 decisions in 100, pot  13.2 bb | most +2.99 ± 0.20, seen +3.01 ± 0.20 | 18.16% of the pot
+pot 20 to 40 bb                  0.27% of the hands,  0.37 decisions in 100, pot  29.5 bb | most +0.88 ± 0.14, seen +0.89 ± 0.14 | 8.03% of the pot
+pot 40 to 1e+09 bb               0.18% of the hands,  0.26 decisions in 100, pot  74.3 bb | most +1.93 ± 0.40, seen +1.94 ± 0.40 | 10.19% of the pot
+facing a bet                     1.53% of the hands,  1.58 decisions in 100, pot  21.1 bb | most +4.66 ± 0.36, seen +4.69 ± 0.36 | 14.00% of the pot
+no bet yet                       2.19% of the hands,  2.96 decisions in 100, pot  10.6 bb | most +2.08 ± 0.22, seen +2.18 ± 0.22 | 6.67% of the pot

@@ -1,0 +1,11 @@
+none -
+as-now pull=1:1:0.03
+wider pull=2:2:0.03
+narrower pull=0.5:0.5:0.03
+wider-after pull=1:2:0.03
+lower-floor pull=1:1:0.01
+more-models pull=1:1:0.03&fitted=200
+softer-within pull=1:1:0.03&within=15
+kinds-by-fit pull=1:1:0.03&between=15&keep=0.5
+shared pull=1:1:0.03:0.5:0
+shared-by-size pull=1:1:0.03:0.5:0.75

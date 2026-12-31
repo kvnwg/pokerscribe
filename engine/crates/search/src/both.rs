@@ -13,7 +13,7 @@
 //! By name: `both:COUNCIL|SEARCHER`, COUNCIL a whole `council:` name with `salt=N` and SEARCHER any name that says its chances (`over:...`).
 //!
 //! Both may stand on a shelf of books instead of one file, the same one ([`crate::shelf`]): `both:council:shelf:LIST?...|over:...@shelf:LIST`. The notes, the
-//! accounts and the gate are one set over all hands.
+//! accounts and the gate are one set over all hands. `hands=` goes with a shelf too: the searcher of the book that answers at a decision is told.
 //!
 //! **When the searcher rests** ([`Rests`]), one word before the two names, off unless named:
 //!
@@ -30,6 +30,9 @@
 //!   council's models, by its notes as they were when the hand began, not from its own reading with a blind share. On every street it searches. Where
 //!   the council is shut it is the searcher as ever. `equal` in place of `posterior`: every kind of model counts the same; `+0.2` behind either: with that blind
 //!   share; `@river` behind it all (`posterior@river`): on the last card only. SEARCHER must be an `over:` name. (`docs/research/runs/council_guess/README.md`.)
+//!
+//! **Two gears** ([`crate::gears`]), off unless named, before `hands=` if that is there, and not beside `rest=`: `both:gear=unsure/MOST/HANDS/WORDS:COUNCIL|SEARCHER`.
+//! SEARCHER must be an `over:` name here too.
 
 use std::sync::Arc;
 
@@ -42,7 +45,9 @@ use nlhe::{Action, Card, Street};
 
 use crate::agents::{visible_state, Shared};
 use crate::council_river::{Telling, Word};
-use crate::over::Over;
+use crate::depth::Depths;
+use crate::gears::{Gear, Geared, Gears};
+use crate::over::{Helper, Over};
 
 pub const PREFIX: &str = "both:";
 
@@ -71,27 +76,40 @@ impl Rests {
 
 /// What stands before the two names.
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
-pub struct Words {
+pub struct Words<'a> {
     /// `rest=`.
     pub rests: Rests,
     /// `hands=`: how the kinds of models are put together, and on which streets the searcher hears it.
     pub hands: Option<Telling>,
+    /// `gear=`: when the thinking is in its high gear, and what is other there.
+    pub gear: Option<Gear<'a>>,
 }
 
 /// What follows [`PREFIX`]: the words before the two names, and those.
-pub fn split(rest: &str) -> Result<(Words, &str, &str), String> {
+pub fn split(rest: &str) -> Result<(Words<'_>, &str, &str), String> {
+    let (gear, rest) = match rest.strip_prefix("gear=") {
+        Some(x) => x.split_once(':').ok_or("both:gear=SIGN/WORDS:COUNCIL|SEARCHER".to_string()).and_then(|(word, rest)| Ok((Some(Gear::parse(word)?), rest)))?,
+        None => (None, rest),
+    };
+    if gear.is_some() && rest.starts_with("rest=") {
+        return Err("both: gear= doesn't go with rest=".into());
+    }
     let (words, rest) = if let Some(x) = rest.strip_prefix("rest=") {
         match x.split_once(':') {
-            Some(("open", names)) => (Words { rests: Rests::Open, hands: None }, names),
-            Some(("late", names)) => (Words { rests: Rests::Late, hands: None }, names),
+            Some(("open", names)) => (Words { rests: Rests::Open, ..Words::default() }, names),
+            Some(("late", names)) => (Words { rests: Rests::Late, ..Words::default() }, names),
             _ => return Err("both:rest=open:COUNCIL|SEARCHER or both:rest=late:COUNCIL|SEARCHER".into()),
         }
     } else if let Some(x) = rest.strip_prefix("hands=") {
         let (how, names) = x.split_once(':').ok_or("both:hands=posterior:COUNCIL|SEARCHER")?;
-        (Words { rests: Rests::Never, hands: Some(Telling::parse(how)?) }, names)
+        (Words { hands: Some(Telling::parse(how)?), ..Words::default() }, names)
     } else {
         (Words::default(), rest)
     };
+    let words = Words { gear, ..words };
+    if rest.starts_with("gear=") {
+        return Err("both: gear= stands once, before hands=".into());
+    }
     if ["rest=", "hands="].iter().any(|word| rest.starts_with(word)) {
         return Err("both: takes one word, rest= or hands=, not two".into());
     }
@@ -145,8 +163,11 @@ pub struct Both {
     council: Arc<Council>,
     searcher: Shared,
     rests: Rests,
-    /// The searcher again, for whoever tells it the others' hands, and how the council does that ([`Both::telling`]).
-    told: Option<(Arc<Searcher>, Telling)>,
+    /// The searcher again, on a shelf the one of each book, for whoever tells it the others' hands, and how the council does that ([`Both::telling`]).
+    /// `None`: it only says whether it is open ([`Both::watched`]).
+    told: Option<(Arc<Depths<Searcher>>, Option<Telling>)>,
+    /// The high gear, if there is one.
+    gears: Option<Gears>,
 }
 
 /// A searcher over any strategy.
@@ -158,20 +179,53 @@ impl Both {
         if !council.is_fixed() {
             return Err("the council must be a fixed one: give it salt=N".into());
         }
-        Ok(Both { council, searcher, rests: Rests::Never, told: None })
+        Ok(Both { council, searcher, rests: Rests::Never, told: None, gears: None })
     }
 
     /// The bot whose council tells `searcher` what the others hold wherever it is open, by `how`.
     pub fn telling(council: Arc<Council>, searcher: Arc<Searcher>, how: impl Into<Telling>) -> Result<Both, String> {
-        Ok(Both { told: Some((Arc::clone(&searcher), how.into())), ..Both::new(council, searcher)? })
+        // A list of one: it answers everywhere.
+        let one = Arc::new(Depths::new(vec![(1, Arc::clone(&searcher))]));
+        Ok(Both { told: Some((one, Some(how.into()))), ..Both::new(council, searcher)? })
+    }
+
+    /// The same on a shelf of books, which has a searcher for each ([`crate::shelf`]). Which one answers is the shelf's rule, and each hears the same word.
+    pub fn telling_each(council: Arc<Council>, searchers: Depths<Searcher>, how: impl Into<Telling>) -> Result<Both, String> {
+        let searchers = Arc::new(searchers);
+        Ok(Both { told: Some((Arc::clone(&searchers), Some(how.into()))), ..Both::new(council, searchers)? })
+    }
+
+    /// The same where the council tells nothing about the hands, only whether it is open, for a second file that is asked while it isn't (`adviser-when=shut`, [`crate::adviser`]).
+    pub fn watched(council: Arc<Council>, searchers: Depths<Searcher>) -> Result<Both, String> {
+        let searchers = Arc::new(searchers);
+        Ok(Both { told: Some((Arc::clone(&searchers), None)), ..Both::new(council, searchers)? })
     }
 
     /// The searcher for a hand that begins with these notes: the one for all hands, or one that asks this council.
     fn for_a_hand(&self, notes: Option<Frozen>) -> Shared {
-        match (&self.told, notes) {
-            (Some((over, how)), Some(notes)) => Arc::new(over.helped_by(Arc::new(Word::told(Arc::clone(&self.council), notes, *how)))),
-            _ => Arc::clone(&self.searcher),
+        let Some(notes) = notes else { return Arc::clone(&self.searcher) };
+        let word = self.told.as_ref().map(|(searchers, how)| {
+            let (council, notes) = (Arc::clone(&self.council), notes.clone());
+            (searchers, Arc::new(match how { Some(how) => Word::told(council, notes, *how), None => Word::silent(council, notes) }) as Arc<dyn Helper>)
+        });
+        let usual: Shared = match &word {
+            Some((searchers, word)) => Arc::new(searchers.each(|over| over.helped_by(Arc::clone(word)))),
+            None => Arc::clone(&self.searcher),
+        };
+        let Some(Gears { high, sign }) = &self.gears else { return usual };
+        let high: Shared = match &word {
+            Some((_, word)) => Arc::new(high.each(|over| over.helped_by(Arc::clone(word)))),
+            None => Arc::clone(high) as _,
+        };
+        Arc::new(Geared { usual, high, sign: *sign, notes })
+    }
+
+    /// The same, with a high gear ([`crate::gears`]).
+    pub fn with_gears(self, gears: Option<Gears>) -> Result<Both, String> {
+        if gears.is_some() && !self.council.counts_hands() {
+            return Err("gear= needs a council whose notes count the hands: one with a word of a trial, such as counts=now".into());
         }
+        Ok(Both { gears, ..self })
     }
 
     /// The same, with a searcher that rests there.
@@ -245,7 +299,7 @@ impl Seated {
 
     pub fn begin_hand(&mut self, view: &View<'_>) {
         self.adviser.begin_hand(view);
-        if self.both.told.is_some() {
+        if self.both.told.is_some() || self.both.gears.is_some() {
             self.searcher = self.both.for_a_hand(Some(self.adviser.frozen(view)));
         }
     }

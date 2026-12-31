@@ -1,0 +1,6 @@
+none -
+as-now pull=1:1:0.03
+wider-after pull=1:2:0.03
+softer-within pull=1:1:0.03&within=15
+shared-by-size pull=1:1:0.03:0.5:0.75
+after-and-within pull=1:2:0.03&within=15

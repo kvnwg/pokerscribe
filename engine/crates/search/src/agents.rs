@@ -15,7 +15,7 @@
 
 use std::collections::HashMap;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use abstract_game::Bucketer;
 use arena::{bots, names, simbots, Agent, Player, View};
@@ -63,6 +63,7 @@ fn agent_as_it_is(name: &str, ante: Chips, rake: &nlhe::Rake) -> Result<Agent, S
         .or_else(|| search6_agent(name, ante))
         .or_else(|| council_agent(name, ante))
         .or_else(|| both_agent(name, ante))
+        .or_else(|| ask_agent(name, ante))
         .or_else(|| think_agent(name, ante, rake))
         .or_else(|| outside_agent(name, ante))
         .or_else(|| shelf_agent(name, ante))
@@ -180,10 +181,16 @@ fn strategy_as_it_is(name: &str) -> Result<Opened, String> {
     if let Some(both) = both_named(name, 0) {
         return both.map(|both| opened(Arc::new(crate::both::Read::new(both)), 0));
     }
+    if let Some(rest) = name.strip_prefix(crate::ask::PREFIX) {
+        let (words, under) = crate::ask::split(rest)?;
+        let under = strategy_as_it_is(under)?;
+        return Ok(opened(Arc::new(crate::ask::Laid::to_strangers(words, under.strategy)), under.ante));
+    }
     if let Some(shelf) = shelf_reader(name) {
         return shelf.map(|(shelf, ante)| opened(shelf, ante));
     }
     if let Some(over) = over_reader(name) {
+        needs_no_council(name)?;
         return over.map(|(agent, ante)| opened(agent, ante));
     }
     if let Some(borrow) = borrow_files(name) {
@@ -301,12 +308,35 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
                 abstract_game::TableMenus::by_name(menu).ok_or_else(|| format!("menu={menu}: no such menu"))?
             }
         };
-        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near);
+        let adviser = named.adviser.map(|words| adviser_on(words, &named.base, &base)).transpose()?;
+        let lean = named.lean.map(|words| lean_on(words, &named.base, &base)).transpose()?;
+        let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near).staying_on_the_river(named.near_river).offering(named.more);
+        let crowd = named.many.map(|rounds| {
+            let file = base.table.as_ref().or(base.patched.as_ref().map(|x| &x.1)).ok_or("many= thinks on one of our own files, blueprint:FILE")?;
+            let near = named.near.expect("the name was checked");
+            let crowd = crate::yardstick::Yardstick::new(Arc::clone(file), crate::yardstick::Settings::crowd(rounds, near.floor, near.rule.unless_lost));
+            Ok::<_, String>(match &base.patched {
+                Some((patched, file)) => crowd.reading(Arc::new(crate::patch::Reader { patched: Arc::clone(patched), file: Arc::clone(file) as _ })),
+                None => crowd,
+            })
+        });
+        let over = match crowd {
+            Some(crowd) => over.with_a_crowd(Arc::new(crowd?)),
+            None => over,
+        };
         let over = match (base.table, base.patched, base.borrowed) {
             (Some(file), ..) => over.read_by(file),
             (None, Some((patched, file)), _) => over.read_by(Arc::new(crate::patch::Reader { patched, file })),
             (None, None, Some((reader, _))) => over.read_by(reader),
             (None, None, None) => over,
+        };
+        let over = match adviser {
+            Some(adviser) => over.advised_by(Arc::new(adviser)),
+            None => over,
+        };
+        let over = match lean {
+            Some(lean) => over.leaning(Arc::new(lean)),
+            None => over,
         };
         let over = match &named.told {
             Some(them) => over.told(strategy_as_it_is(them)?.strategy),
@@ -322,6 +352,71 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
     Some(open().map_err(|e: String| format!("{name}: {e}")))
 }
 
+/// The adviser of a searcher on `opened`, which `base` names: our own file and those that `words` name, all read as `base` is, and our own
+/// file's bets.
+fn adviser_on(words: crate::adviser::Words, base: &str, opened: &Opened) -> Result<crate::adviser::Adviser, String> {
+    let others: Vec<_> = std::iter::once((words.file.clone(), words.cards.clone())).chain(words.and.iter().cloned()).collect();
+    let (ours, others, menus) = files_beside(&others, base, opened).map_err(|e| format!("adviser= {e}"))?;
+    Ok(crate::adviser::Adviser::new(words, ours, others, Arc::new(menus)))
+}
+
+/// The same for the files that its solves lean on ([`crate::lean`]).
+fn lean_on(words: crate::lean::Words, base: &str, opened: &Opened) -> Result<crate::lean::Lean, String> {
+    let (ours, others, _) = files_beside(&words.on, base, opened).map_err(|e| format!("lean= {e}"))?;
+    Ok(crate::lean::Lean::new(words, ours, others))
+}
+
+/// Our own file, `others` read as it is, and our own file's bets, for a searcher on `opened`, which `base` names.
+#[allow(clippy::type_complexity)]
+fn files_beside(others: &[(String, String)], base: &str, opened: &Opened) -> Result<(crate::adviser::Them, Vec<crate::adviser::Them>, abstract_game::TableMenus), String> {
+    let under = base.strip_prefix(crate::patch::PREFIX).map_or(base, |x| x.rsplit_once('|').map_or(x, |y| y.0));
+    let how = under.strip_prefix("blueprint:").ok_or("is for a searcher on one of our own files, blueprint:FILE?tables=DIR, with a patch or without")?;
+    let how = how.split_once("?tables=").and_then(|(_, x)| x.find('&').map(|at| &x[at..])).unwrap_or("");
+    let (ours, file): (Arc<dyn crate::table::ActionModel + Send + Sync>, _) = match (&opened.table, &opened.patched) {
+        (Some(file), _) => (file.clone(), file),
+        (None, Some((patched, file))) => (Arc::new(crate::patch::Reader { patched: Arc::clone(patched), file: Arc::clone(file) as _ }), file),
+        (None, None) => return Err("is for a searcher on a table strategy file of ours".into()),
+    };
+    let them = |plays: &Shared, reads| crate::adviser::Them { plays: Arc::clone(plays), reads: Some(reads) };
+    let open = |file: &str, cards: &str| {
+        let name = format!("blueprint:{file}?tables={cards}{how}");
+        let other = strategy_as_it_is(&name)?;
+        check_ante(&name, other.ante, opened.ante)?;
+        let reads = other.table.clone().ok_or(format!("{name}: a table strategy file is needed"))?;
+        Ok::<_, String>(them(&other.strategy, reads))
+    };
+    let others = others.iter().map(|(f, c)| open(f, c)).collect::<Result<Vec<_>, _>>()?;
+    Ok((them(&opened.strategy, ours), others, file.game().menus().clone()))
+}
+
+/// Whether the searcher `name` asks its second file, or leans on files, only while a council is shut.
+fn waits_for_a_council(name: &str) -> Result<bool, String> {
+    let Some(rest) = name.strip_prefix(crate::over::PREFIX).filter(|_| crate::shelf::under(name).is_none()) else { return Ok(false) };
+    let named = crate::over::Named::parse(rest)?;
+    Ok(named.adviser.is_some_and(|words| words.shut_only) || named.lean.is_some_and(|words| words.shut_only))
+}
+
+/// An error for a searcher that waits for a council, where it is to play without one.
+pub fn needs_no_council(name: &str) -> Result<(), String> {
+    match waits_for_a_council(name)? {
+        true => Err(format!("{name}: adviser-when=shut and lean-when=shut are for both:COUNCIL|SEARCHER, there is no council here that could be open")),
+        false => Ok(()),
+    }
+}
+
+/// The name of the searcher that `name` is but for its `adviser=` and the words beside it, and that adviser, if it has them: [`crate::over::Over::advised_by`] makes the
+/// one of the other, and the two think only once.
+pub fn over_without_adviser(name: &str) -> Option<Result<(String, Arc<crate::adviser::Adviser>), String>> {
+    let rest = name.strip_prefix(crate::over::PREFIX)?;
+    let (options, base) = rest.split_once('@')?;
+    let left: Vec<&str> = options.split('&').filter(|o| !o.starts_with("adviser=") && !o.starts_with("adviser-")).collect();
+    let open = || {
+        let words = crate::over::Named::parse(rest)?.adviser.ok_or("adviser= is missing")?;
+        Ok((format!("{}{}@{base}", crate::over::PREFIX, left.join("&")), Arc::new(adviser_on(words, base, &strategy_as_it_is(base)?)?)))
+    };
+    (left.len() < options.split('&').count()).then(|| open().map_err(|e: String| format!("{name}: {e}")))
+}
+
 /// The name of the searcher that `name` is but for its `unless=odd`, if it has that word: [`crate::over::Over::resting`] makes the one of the other, and
 /// the two think only once where they think alike.
 pub fn over_without_rest(name: &str) -> Option<String> {
@@ -330,9 +425,19 @@ pub fn over_without_rest(name: &str) -> Option<String> {
     (left.len() < options.split('&').count()).then(|| format!("{}{}@{base}", crate::over::PREFIX, left.join("&")))
 }
 
+/// The name of the searcher that `name` is but for its `more-turn=` and `more-river=`, and those, if it has them: [`crate::over::Over::weighing`] makes the one of
+/// the other, and the two think only once on the streets before.
+pub fn over_without_sizes(name: &str) -> Option<Result<(String, [crate::sizes::Sizes; 2]), String>> {
+    let rest = name.strip_prefix(crate::over::PREFIX)?;
+    let (options, base) = rest.split_once('@')?;
+    let left: Vec<&str> = options.split('&').filter(|o| !o.starts_with("more-turn=") && !o.starts_with("more-river=")).collect();
+    (left.len() < options.split('&').count()).then(|| Ok((format!("{}{}@{base}", crate::over::PREFIX, left.join("&")), crate::over::Named::parse(rest)?.more)))
+}
+
 /// [`over_reader`]'s searcher at the table, at this ante.
 pub fn over_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     over_reader(name).map(|r| {
+        needs_no_council(name)?;
         let (over, trained) = r?;
         check_ante(name, trained, ante)?;
         // On the outside bot's file it draws its moves as the bot does (`plcp:`), so that the two play the same hands
@@ -454,8 +559,8 @@ pub fn shelf_reader(name: &str) -> Option<Result<(Arc<crate::depth::Depths>, Chi
         Some(path) => (None, path),
         None => crate::shelf::under(name).map(|(words, path)| (Some(words), path))?,
     };
-    let named = |book: &str| words.map_or(book.to_string(), |words| format!("{}{words}@{book}", crate::over::PREFIX));
-    let shelf = shelved(path, |book| strategy_as_it_is(&named(book)).map(|x| x.strategy));
+    let named = |book: &str| words.map_or(Ok(book.to_string()), |words| crate::shelf::searcher(words, book));
+    let shelf = shelved(path, |book| strategy_as_it_is(&named(book)?).map(|x| x.strategy));
     Some(shelf.map(|(shelf, ante)| (Arc::new(shelf), ante)).map_err(|e| format!("{name}: {e}")))
 }
 
@@ -508,9 +613,21 @@ pub fn yardstick_reader(name: &str) -> Option<Result<(Arc<crate::yardstick::Yard
     let open = || {
         let (options, base) = rest.split_once('@').ok_or("yardstick:OPTIONS@blueprint:FILE")?;
         let settings = crate::yardstick::Settings::parse(options)?;
+        // Names that differ only in the brake think each round through once.
+        static KEPT: Mutex<Vec<(String, std::sync::Weak<crate::yardstick::Kept>)>> = Mutex::new(Vec::new());
+        let same = format!("{base} {:?}", crate::yardstick::Settings { known: 0.0, ..settings.clone() });
+        let kept = {
+            let mut all = KEPT.lock().expect("no panics");
+            all.retain(|k| k.1.strong_count() > 0);
+            all.iter().find(|k| k.0 == same).and_then(|k| k.1.upgrade()).unwrap_or_else(|| {
+                let new = Arc::new(crate::yardstick::Kept::default());
+                all.push((same, Arc::downgrade(&new)));
+                new
+            })
+        };
         let base = strategy_as_it_is(base)?;
         let file = base.table.ok_or("it thinks on a table strategy file, blueprint:FILE")?;
-        Ok((Arc::new(crate::yardstick::Yardstick::new(file, settings)), base.ante))
+        Ok((Arc::new(crate::yardstick::Yardstick::sharing(file, settings, kept)), base.ante))
     };
     Some(open().map_err(|e: String| format!("{name}: {e}")))
 }
@@ -713,10 +830,10 @@ pub fn both_named(name: &str, ante: Chips) -> Option<Result<Arc<crate::both::Bot
 /// [`both_named`] with a searcher that `open` gives, and the ante it was trained with: so several bots may think with one and the same searcher, which
 /// remembers the spots it has solved.
 pub fn both_on(name: &str, ante: Chips, open: impl Fn(&str) -> Result<(Shared, Chips), String>) -> Option<Result<Arc<crate::both::Both>, String>> {
-    both_over(name, ante, open, |searcher| over_reader(searcher).ok_or("both:hands= needs a searcher by an over: name")?)
+    both_over(name, ante, open, |searcher| over_reader(searcher).ok_or("both:hands= and gear= need a searcher by an over: name")?)
 }
 
-/// [`both_on`], with `over` for the searcher of a bot whose council tells it what the others hold (`hands=`).
+/// [`both_on`], with `over` for the searcher of a bot whose council tells it what the others hold (`hands=`). On a shelf it is asked for each book's.
 pub fn both_over(
     name: &str,
     ante: Chips,
@@ -727,10 +844,27 @@ pub fn both_over(
     let made = || {
         let (words, council, searcher) = crate::both::split(rest)?;
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
-        if let Some(how) = words.hands {
-            let (over, trained) = over(searcher)?;
+        let waits = waits_for_a_council(searcher)?;
+        if words.hands.is_some() || words.gear.is_some() || waits {
+            // A searcher in its usual gear and in the high one, if there is one; on a shelf two for each book.
+            let two = |searcher: &str| {
+                let (usual, trained) = over(searcher)?;
+                let high = words.gear.map(|gear| usual.in_another_gear(searcher, gear.words).map(Arc::new)).transpose()?;
+                Ok::<_, String>((Arc::new((usual, high)), trained))
+            };
+            let (searchers, trained) = match crate::shelf::under(searcher) {
+                Some((words, shelf)) => shelved(shelf, |book| two(&crate::shelf::searcher(words, book)?).map(|x| x.0))?,
+                None => two(searcher).map(|(one, trained)| (crate::depth::Depths::new(vec![(1, one)]), trained))?,
+            };
             check_ante(name, trained, ante)?;
-            return Ok(Arc::new(crate::both::Both::telling(council, over, how)?));
+            let gears = words.gear.map(|gear| crate::gears::Gears { high: Arc::new(searchers.take(|x| x.1.clone().expect("made above"))), sign: gear.sign });
+            let usual = searchers.take(|x| Arc::clone(&x.0));
+            let both = match words.hands {
+                Some(how) => crate::both::Both::telling_each(council, usual, how)?,
+                None if waits => crate::both::Both::watched(council, usual)?,
+                None => crate::both::Both::new(council, Arc::new(usual))?,
+            };
+            return Ok(Arc::new(both.with_gears(gears)?.resting(words.rests)));
         }
         let (searcher, trained) = open(searcher)?;
         check_ante(name, trained, ante)?;
@@ -742,6 +876,41 @@ pub fn both_over(
 /// [`both_named`]'s bot at the table.
 pub fn both_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     Some(both_named(name, ante)?.map(|both| crate::both::agent(name, both)))
+}
+
+/// What a name `ask:WORDS:NAME` asks for ([`crate::ask`]): how it asks, and the bot underneath, NAME. `None` for any other name.
+pub fn ask_named(name: &str, ante: Chips) -> Option<Result<(crate::ask::Words, crate::ask::Under), String>> {
+    let on = |searcher: &str| strategy_as_it_is(searcher).map(|x| (x.strategy, x.ante));
+    ask_over(name, ante, on, |searcher| over_reader(searcher).ok_or("both:hands= and gear= need a searcher by an over: name")?)
+}
+
+/// [`ask_named`] with a file or a searcher that `open` gives, and `over` as for [`both_over`].
+pub fn ask_over(
+    name: &str,
+    ante: Chips,
+    open: impl Fn(&str) -> Result<(Shared, Chips), String>,
+    over: impl Fn(&str) -> Result<(Arc<crate::both::Searcher>, Chips), String>,
+) -> Option<Result<(crate::ask::Words, crate::ask::Under), String>> {
+    use crate::ask::Under;
+    let rest = name.strip_prefix(crate::ask::PREFIX)?;
+    let made = || {
+        let (words, under) = crate::ask::split(rest)?;
+        if let Some(both) = both_over(under, ante, &open, over) {
+            return Ok((words, Under::Both(both?)));
+        }
+        if let Some(council) = council_named(under, ante) {
+            return Ok((words, Under::Council(council?)));
+        }
+        let (file, trained) = open(under)?;
+        check_ante(under, trained, ante)?;
+        Ok((words, Under::File(file)))
+    };
+    Some(made().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// [`ask_named`]'s bot at the table.
+pub fn ask_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
+    Some(ask_named(name, ante)?.map(|(words, under)| crate::ask::agent(name, words, under)))
 }
 
 /// What follows `council:` without its option `patch=`, and what that said.

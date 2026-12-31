@@ -1,0 +1,30 @@
+The words "shut" and "NOT SHUT" below ask for half of the whole win (the line of step 2); the line for bc is the last column of the second table.
+
+python3 programs/cost.py rows/mend bc hole
+t-ours  with bc: +7.65 ± 0.35 (120 numbers); today +10.61 ± 0.40 on the same 120; left less half of today's: +2.34 ± 0.22, and two errors +2.79: NOT SHUT
+080     with bc: +5.05 ± 0.26 (120 numbers); today +5.26 ± 0.27 on the same 120; left less half of today's: +2.42 ± 0.14, and two errors +2.71: NOT SHUT
+047     with bc: +1.89 ± 0.08 (120 numbers); today +2.10 ± 0.08 on the same 120; left less half of today's: +0.84 ± 0.04, and two errors +0.92: NOT SHUT
+124     with bc: +1.43 ± 0.36 (120 numbers); today +1.52 ± 0.36 on the same 120; left less half of today's: +0.67 ± 0.18, and two errors +1.04: NOT SHUT
+005     with bc: -1.39 ± 0.13 (120 numbers); today +1.33 ± 0.14 on the same 120; left less half of today's: -2.05 ± 0.11, and two errors -1.83: shut
+100     with bc: -0.32 ± 0.06 (120 numbers); today +1.26 ± 0.09 on the same 120; left less half of today's: -0.95 ± 0.05, and two errors -0.84: shut
+g1      with bc: -5.50 ± 0.29 (120 numbers); today -6.24 ± 0.29 on the same 120; left less half of today's: -2.39 ± 0.17, and two errors -2.04: shut
+g2      with bc: -1.20 ± 0.31 (120 numbers); today -2.16 ± 0.28 on the same 120; left less half of today's: -0.13 ± 0.21, and two errors +0.29: NOT SHUT
+g3      with bc: +0.46 ± 0.09 (120 numbers); today +0.10 ± 0.06 on the same 120; left less half of today's: +0.41 ± 0.08, and two errors +0.57: NOT SHUT
+g4      with bc: -9.87 ± 0.92 (120 numbers); today -14.06 ± 1.11 on the same 120; left less half of today's: -2.84 ± 0.73, and two errors -1.38: shut
+g5      with bc: -2.94 ± 0.16 (120 numbers); today -7.08 ± 0.31 on the same 120; left less half of today's: +0.60 ± 0.16, and two errors +0.92: NOT SHUT
+
+python3 programs/three.py FOLDER bc (rows with details, not in the repository; mend.sh hole today and bc make them again)
+
+| Habit | Two left: today | with `bc` | Three or more left: today | with `bc` | less half of today's, and two errors |
+| --- | --- | --- | --- | --- | --- |
+| t-ours | +8.53 ± 0.39 | +9.29 ± 0.37 | +2.08 ± 0.16 | -1.64 ± 0.17 | -2.68 ± 0.15, -2.39 |
+| 080 | +5.18 ± 0.26 | +5.70 ± 0.27 | +0.08 ± 0.05 | -0.65 ± 0.07 | -0.69 ± 0.06, -0.57 |
+| 047 | +2.10 ± 0.08 | +1.89 ± 0.08 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.00 ± 0.00, +0.00 |
+| 124 | +1.46 ± 0.36 | +1.42 ± 0.36 | +0.06 ± 0.04 | +0.01 ± 0.05 | -0.02 ± 0.03, +0.04 |
+| 005 | +0.00 ± 0.00 | +0.00 ± 0.00 | +1.33 ± 0.14 | -1.39 ± 0.13 | -2.05 ± 0.11, -1.83 |
+| 100 | +0.00 ± 0.00 | +0.00 ± 0.00 | +1.26 ± 0.09 | -0.32 ± 0.06 | -0.95 ± 0.05, -0.84 |
+| g1 | -5.79 ± 0.27 | -6.01 ± 0.28 | -0.45 ± 0.07 | +0.50 ± 0.09 | +0.73 ± 0.08, +0.89 |
+| g2 | -2.33 ± 0.27 | -1.71 ± 0.31 | +0.17 ± 0.06 | +0.51 ± 0.08 | +0.42 ± 0.08, +0.58 |
+| g3 | +0.00 ± 0.00 | +0.00 ± 0.00 | +0.10 ± 0.06 | +0.46 ± 0.09 | +0.41 ± 0.08, +0.57 |
+| g4 | -6.98 ± 1.13 | -6.93 ± 0.92 | -7.08 ± 0.31 | -2.94 ± 0.16 | +0.60 ± 0.16, +0.92 |
+| g5 | +0.00 ± 0.00 | +0.00 ± 0.00 | -7.08 ± 0.31 | -2.94 ± 0.16 | +0.60 ± 0.16, +0.92 |

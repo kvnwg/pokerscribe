@@ -2,17 +2,18 @@
 //!
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
-//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
-//!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
-//!       [--ways dealt,own,all] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
-//!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]]
+//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|minds:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
+//!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--own 200] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
+//!       [--ways dealt,own,all] [--own-parts N] [--last-cards N] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no] [--steps yes]
+//!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]] [--turns whole:POT:RIVERS:RARE [--thinks NAME]]
+//!       [--price-on NAME [--deals 200]]
 //! ```
 //!
 //! The numbers are begun in their order. `--done`: what an earlier run wrote, its numbers aren't played again. `--minutes`: no number is begun
 //! after so long; those that have begun are played to their end.
 //!
 //! `--stacks`: what everybody sits down with, in big blinds, or a list from which every seat's is drawn anew for each hand (without it, 100;
-//! `docs/research/runs/stack_sizes/README.md`).
+//! `docs/research/runs/stack_sizes/README.md`). `--own`: what the one whose chips count sits down with, whatever the others have.
 //!
 //! `--chairs`: how many sit there, the arm and the first of the others (without it, all six; `docs/research/runs/empty_chair/README.md`). A file or a searcher
 //! made for a bigger table then plays as if the empty chairs had folded.
@@ -28,7 +29,8 @@
 //! (`exam::forks::Job::side`); small pots are then skipped there alone. `--whole-from`: a hand with less in the pot at the flop is looked at less often
 //! and counts more. `--until turn`: the river isn't looked at, and a bot that remembers doesn't think there: what it wins by its moves on the flop and the turn,
 //! while its chips are no longer its own. `think:NAME` seats five that take seconds for a move: in the play-outs they play on as the file does, so its figures are near the
-//! truth and not exact (`exam::forks::Five::Thinkers`). `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of
+//! truth and not exact (`exam::forks::Five::Thinkers`). `minds:NAME` is nearer to it: they think on to the end of the street that a fork is on, and with `--rivers whole` a last card is worked out
+//! with their own play (`exam::forks::Five::Minds`). `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of
 //! the exam's). `folk:still`: five of the folk's open people, `folk:tiny`: the same who bet one big blind after the flop instead of checking. There `--players`
 //! is a tuning seed of the folk's, a table number is a session in which their mood goes up and down with the plain file at the table. The way `all`
 //! asks the still ones what they do with every hand (`exam::forks::Job::asked`); it can't be had for the tiny ones. `gut`: the same with five who go by feeling (`engine/crates/gut`, whose strategies nobody opens), and `--players` a seed of theirs; each of
@@ -45,7 +47,18 @@
 //! calmer than two arms, because both judge the same hands. Its `chips` are twice what the one who played the hand won more than the file, with
 //! a minus for the second. `--rivers whole`: there a river that starts with two players is worked out over every hand of both, not fork by fork
 //! (`exam::forks::Job::rivers`). On the last card a fork is the whole pot or nothing, so this takes most of the noise away. A weak player is asked `--draws` times
-//! with each hand, and lines rarer than `--rare` are played on by the file.
+//! with each hand, and lines rarer than `--rare` are played on by the file. `--turns whole:25:4:0.0001`: for two that play alike up to the turn, every turn of two is worked out to the end of the
+//! hand in the same way (`exam::forks::Job::turns`); `--thinks NAME` gives a second figure, `thinks`, with NAME in his place from there on.
+//!
+//! `--last-cards 8`: for `more:`, among others who say their chances: a river of two is played with eight last cards, each an eighth (`exam::forks::Job::last_cards`).
+//!
+//! `--price-on NAME`: for one arm `more:NAME than NAME` at a table with weak players (`formula|amateur|learned|mixed:...`): every decision at which the two differ is priced on `--deals 200` deals drawn anew,
+//! NAME playing on for both, a `council:` as our own without its plan (`exam::seated_prices`). Its figure stands in the way `own`; `file:NAME` seats a file without a memory in one of the two places.
+//! `--deals 0`: no prices, each of the two plays the session by itself in plain chips.
+//! `--steps yes`: for `more:`, each arm's sum by the first step in which its two bots differ with a hand, as [street, kind, how often, chips]: kind 0 fold, 1 check, 2 call, 3 raise;
+//! how often the second of the two makes that step: 0 under 1 in 100, 1 under 1 in 10, 2 more often (`exam::forks::Sums::first`). Not for streets that are worked out as a whole.
+//!
+//! `ask:WORDS:NAME`: a council, one with a searcher or a file that also puts the one-blind question (`search::ask`). It keeps its notes for a table number.
 //!
 //! `apart:NAME than NAME`: the same for two that don't keep the same books, such as councils with other prices. Each plays the whole session by itself on the same
 //! cards, and each hand is judged in one chair with the notes that each has come to it with (`exam::forks::Plays::Apart`). Its `chips` are what the first wins in its
@@ -60,10 +73,11 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use arena::{Agent, View};
-use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Rivers, Shared, Sums};
+use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Rivers, Shared, Sums, Turns};
 use exam::holes::Cut2;
-use exam::minds::{Both, Noted};
+use exam::minds::{Asking, Both, Noted};
 use exam::moods::{Keeps, Moody, Sits};
+use exam::seated_prices::Pricing;
 use exam::tiny::Tiny;
 use exam::tricks::Trick;
 use exam::truth::Says;
@@ -105,25 +119,47 @@ fn main() -> Result<(), String> {
     // has solved, so of two bots that think alike only the first one has to.
     let opened: Mutex<HashMap<String, (Shared, Chips)>> = Mutex::new(HashMap::new());
     let overs: Mutex<HashMap<String, (Arc<search::both::Searcher>, Chips)>> = Mutex::new(HashMap::new());
+    let solved: Mutex<HashMap<(String, Option<String>), Arc<search::over::Solved>>> = Mutex::new(HashMap::new());
+    // Of several with `adviser=` on one file of ours only the first one has to play a file out that others ask too.
+    let played: Mutex<HashMap<String, Arc<search::adviser::PlayOuts>>> = Mutex::new(HashMap::new());
     let over = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
         let mut overs = overs.lock().expect("no other thread died");
         let mut had = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
             if let Some(had) = overs.get(name) {
                 return Ok(had.clone());
             }
-            let new = search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))??;
+            let (new, ante) = search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))??;
+            // Any two on the same file and menu ask the same question again and again (`unless=lost` beside the one without it, say): the first answer serves both.
+            let named = search::over::Named::parse(name.strip_prefix(search::over::PREFIX).expect("it was opened"))?;
+            let solved = Arc::clone(solved.lock().expect("no other thread died").entry((named.base, named.menu)).or_default());
+            let new = (Arc::new(Arc::into_inner(new).expect("nobody else has it yet").remembering(solved)), ante);
             overs.insert(name.into(), new.clone());
             Ok(new)
         };
-        // With `unless=odd` it thinks as the one without the word up to somebody's odd raise, so the two share that.
-        let Some(usual) = search::agents::over_without_rest(name) else { return had(name) };
-        let (usual, ante) = had(&usual)?;
-        if let Some(had) = overs.get(name) {
-            return Ok(had.clone());
-        }
-        let new = (Arc::new(usual.resting()?), ante);
-        overs.insert(name.into(), new.clone());
-        Ok(new)
+        // With `adviser=` it thinks as the one without the word everywhere, and only its moves are others.
+        let whole = name;
+        let (name, adviser) = search::agents::over_without_adviser(name).transpose()?.map_or((name.to_string(), None), |(name, adviser)| (name, Some(adviser)));
+        let name = name.as_str();
+        // With `unless=odd` it thinks as the one without the word up to somebody's odd raise, and with `more-turn=` up to the turn, so the two share that.
+        let (under, more) = search::agents::over_without_sizes(name).transpose()?.map_or((name.to_string(), None), |(under, more)| (under, Some(more)));
+        let (usual, ante) = match search::agents::over_without_rest(&under) {
+            None => had(&under)?,
+            Some(usual) => {
+                let (usual, ante) = had(&usual)?;
+                let new = || Ok::<_, String>((Arc::new(usual.resting()?), ante));
+                overs.get(&under).cloned().map_or_else(new, Ok)?
+            }
+        };
+        overs.insert(under, (Arc::clone(&usual), ante));
+        let own = match more {
+            Some(more) => overs.entry(name.into()).or_insert_with(|| (Arc::new(usual.weighing(more)), ante)).0.clone(),
+            None => usual,
+        };
+        let Some(adviser) = adviser else { return Ok((own, ante)) };
+        let base = whole.split_once('@').map_or("", |x| x.1);
+        let shared = Arc::clone(played.lock().expect("no other thread died").entry(base.into()).or_default());
+        let adviser = Arc::new(Arc::into_inner(adviser).expect("nobody else has it yet").sharing(shared));
+        Ok(overs.entry(whole.into()).or_insert_with(|| (Arc::new(own.advised_by(adviser)), ante)).clone())
     };
     let chairs = number("--chairs", 6.0)? as usize;
     let filled = |name: &str, strategy: Shared| -> Result<Shared, String> {
@@ -134,6 +170,7 @@ fn main() -> Result<(), String> {
     };
     let with_ante = |name: &str| -> Result<(Shared, Chips), String> {
         if name.starts_with(search::over::PREFIX) && search::shelf::under(name).is_none() {
+            search::agents::needs_no_council(name)?;
             let (searcher, ante) = over(name)?;
             // The other names get their empty chairs filled where they are opened.
             return Ok((filled(name, searcher)?, ante));
@@ -167,8 +204,16 @@ fn main() -> Result<(), String> {
     }
     // A bot with a memory in a chair of its own.
     let remembering = |name: &str| -> Result<New, String> {
+        if let Some(file) = name.strip_prefix("file:") {
+            let file = open(file)?;
+            return Ok(Arc::new(move || Box::new(exam::seated_prices::Says(Arc::clone(&file)))));
+        }
         if chairs < 6 {
             return Err(format!("{name}: a bot with a memory sits here at a full table alone (--chairs)"));
+        }
+        if let Some(ask) = search::agents::ask_over(name, 0, with_ante, over) {
+            let (words, under) = ask?;
+            return Ok(Arc::new(move || Box::new(Asking::new(words, &under))));
         }
         Ok(match search::agents::both_over(name, 0, with_ante, over) {
             Some(both) => {
@@ -176,14 +221,15 @@ fn main() -> Result<(), String> {
                 Arc::new(move || Box::new(Both::new(Arc::clone(&both))))
             }
             None => {
-                let council = search::agents::council_named(name, 0).ok_or(format!("{name}: a council, or both:"))??;
+                let council = search::agents::council_named(name, 0).ok_or(format!("{name}: a council, both: or ask:"))??;
                 Arc::new(move || Box::new(Noted::new(Arc::clone(&council))))
             }
         })
     };
+    let memory = |name: &str| ["council:", search::both::PREFIX, search::ask::PREFIX].iter().any(|x| name.starts_with(x));
     // A bot that says its chances for every hand, with its notes if it keeps any.
     let bot = |name: &str| -> Result<Arm, String> {
-        if name.starts_with("council:") || name.starts_with(search::both::PREFIX) {
+        if memory(name) {
             return Ok(Arm { plays: Plays::Remembers(remembering(name)?), same_before_flop: false });
         }
         let (free, name) = name.strip_prefix("free:").map_or((false, name), |x| (true, x));
@@ -214,7 +260,7 @@ fn main() -> Result<(), String> {
             arms.push(Arm { plays: Plays::Seats(open_notes(rest)?), same_before_flop: false });
             continue;
         }
-        if name.starts_with("council:") || name.starts_with(search::both::PREFIX) {
+        if memory(name) {
             if stranger {
                 arms.push(Arm { plays: Plays::Every(open(name)?), same_before_flop: false });
                 continue;
@@ -246,9 +292,11 @@ fn main() -> Result<(), String> {
     };
     let lone = table.starts_with("lone:") || attacker.is_some();
     let thinkers = table.strip_prefix("think:").map(&open).transpose()?;
+    let minds = table.strip_prefix("minds:").map(&open).transpose()?;
     let five = match table.strip_prefix("strong:").or(table.strip_prefix("lone:")) {
         _ if attacker.is_some() => Five::Attacker(Arc::new(attacker.expect("he is"))),
         _ if thinkers.is_some() => Five::Thinkers(thinkers.expect("they are")),
+        _ if minds.is_some() => Five::Minds(minds.expect("they are")),
         Some("same") => Five::Strong(Arc::clone(&plain)),
         Some(name) => Five::Strong(open(name)?),
         None if table.starts_with("folk:") => {
@@ -295,6 +343,17 @@ fn main() -> Result<(), String> {
     if seed < 0.0 {
         return Err("--seed is missing".into());
     }
+    let priced = match args.get("--price-on") {
+        None => None,
+        Some(on) => {
+            let [Arm { plays: Plays::Versus(bots), .. }] = &arms[..] else { return Err("--price-on: one arm, more:NAME than NAME".into()) };
+            if chairs < 6 || ["--stacks", "--own", "--side", "--until"].iter().any(|x| args.contains_key(x)) {
+                return Err("--price-on: six players with 100 big blinds, and every hand of the session".into());
+            }
+            Some(Pricing { plain: Arc::clone(&plain), bots: bots.clone(), on: remembering(on)?, five: five.clone(), players: number("--players", 1_316_601.0)? as u64, seed: seed as u64, hands: number("--hands", 300.0)? as u64,
+                deals: (number("--deals", 200.0)? as usize), leads: None })
+        }
+    };
     let job = Job {
         plain,
         arms,
@@ -305,9 +364,12 @@ fn main() -> Result<(), String> {
         seed: seed as u64,
         hands: number("--hands", 300.0)? as u64,
         stacks: exam::tables::stacks(args.get("--stacks").copied())?,
+        own: number("--own", 0.0).map(|x| (x > 0.0).then_some((100.0 * x) as Chips))?,
         chairs,
         pairs: number("--pairs", 200.0)? as usize,
         ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),
+        own_parts: (number("--own-parts", 1.0)? as usize).max(1),
+        last_cards: (number("--last-cards", 1.0)? as usize).max(1),
         asked,
         whole_from: number("--whole-from", 0.0)?,
         awake: match args.get("--awake").copied() {
@@ -328,6 +390,16 @@ fn main() -> Result<(), String> {
             Some("whole") => Some(Rivers { draws: number("--draws", 64.0)? as u64, rare: number("--rare", 0.002)? }),
             Some(x) => return Err(format!("--rivers {x}: forks or whole")),
         },
+        turns: match args.get("--turns").map(|x| x.split(':').collect::<Vec<_>>()) {
+            None => None,
+            Some(x) if x == ["forks"] => None,
+            Some(x) => {
+                let bad = || format!("--turns {}: forks or whole:POT:RIVERS:RARE", x.join(":"));
+                let ["whole", pot, rivers, rare] = x[..] else { return Err(bad()) };
+                let number = |x: &str| x.parse::<f64>().ok().filter(|x| *x >= 0.0).ok_or_else(bad);
+                Some(Turns { pot: number(pot)?.max(1.0), rivers: number(rivers)? as usize, rare: number(rare)?, thinks: args.get("--thinks").map(|name| open(name)).transpose()? })
+            }
+        },
     };
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;
@@ -335,13 +407,22 @@ fn main() -> Result<(), String> {
     let (single, detail) = (args.get("--each") != Some(&"no"), args.contains_key("--detail"));
     let fork = |f: &Fork| {
         let kinds: Vec<_> = (0..25).filter(|i| f.kinds[i / 5][i % 5] != 0.0).map(|i| json!([i / 5, i % 5, short(f.kinds[i / 5][i % 5])])).collect();
-        json!([f.deal, f.street, f.players, f.pot, f.call, short(f.value), (f.apart * 1e4).round() / 1e4, kinds])
+        json!([f.deal, f.street, f.players, f.pot, f.call, short(f.value), (f.apart * 1e4).round() / 1e4, kinds, short(f.thinks)])
     };
+    let steps = args.get("--steps") == Some(&"yes");
+    if steps && (job.rivers.is_some() || job.turns.is_some()) {
+        return Err("--steps: a street that is worked out as a whole has no steps".into());
+    }
     let arm = |s: &Sums| {
-        json!({
-            "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short),
+        let mut row = json!({
+            "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short), "thinks": short(s.thinks),
             "decisions": s.decisions, "forks": s.forks, "odd": s.odd, "thinking": short(s.thinking), "pricing": short(s.pricing),
-        })
+        });
+        if steps {
+            let all = (0..48).map(|i| (i, short(s.first[i / 12][i % 12]))).filter(|x| x.1 != 0.0);
+            row["steps"] = all.map(|(i, x)| json!([i / 12, i % 12 / 3, i % 3, x])).collect();
+        }
+        row
     };
     let done = match args.get("--done") {
         Some(file) if std::path::Path::new(file).exists() => {
@@ -358,7 +439,7 @@ fn main() -> Result<(), String> {
         while start.elapsed().as_secs_f64() < 60.0 * minutes && wrong.lock().expect("no panic").is_none() {
             let Some(&n) = left.get(next.fetch_add(1, Ordering::Relaxed)) else { break };
             let from = Instant::now();
-            let row = match job.row(n) {
+            let row = match priced.as_ref().map_or_else(|| job.row(n), |x| x.row(n)) {
                 Ok(row) => row,
                 Err(e) => {
                     *wrong.lock().expect("no panic") = Some(e);
@@ -375,6 +456,11 @@ fn main() -> Result<(), String> {
     });
     if let Some(e) = wrong.into_inner().expect("no panic") {
         return Err(e);
+    }
+    // A row of its own, only beside a bot with two gears: questions to the thinking after the flop with two in, and those that the high gear answered, all such bots together.
+    let [asked, high] = search::gears::asked();
+    if asked > 0 {
+        println!("{{\"gears\":[{asked},{high}]}}");
     }
     // Leaf values on the spot: the ends whose betting the file can't follow are checked down.
     let [ends, lost] = search::live::worked();
