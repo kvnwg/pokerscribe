@@ -6,14 +6,15 @@
 //! both pick the same move, each more than [`Words::lead`] errors ahead of the mix that the thinking would play, that move is played. Everywhere else, nothing changes.
 //!
 //! - **Never an all-in** (a raise to what lies behind us or more): what both files get wrong together is how often others fold to one.
-//! - **The brake** ([`Words::least`]): nor a move that our file makes more rarely than this with the hand.
+//! - **A brake** ([`Words::least`], off by default): nor a move that our file makes more rarely than this with the hand. At 1 in 100 it cost 1.9 ± 0.6 bb/100 of 5.5 on the
+//!   lab's files, three errors, so by the rule written beforehand the word goes without it.
 //! - **The dice** hang on the hand's public moves, our two cards and [`Words::salt`] alone, so the same question always gets the same answer, whoever asks and when.
 //! - **It is one move at a time.** After an agreed move that the thinking itself makes in less than 1 of 100 the solve of this round knows nothing about our hand, so our
 //!   file plays the rest of the round, and both files are asked again. What the searcher believes about its own hands on later streets stays what its thinking says.
 //! - Where a helper knows the others' hands ([`crate::over::Over::helped_by`]) nobody is asked: both files believe that the others play as files do.
 //!
 //! By name, in `over:` ([`crate::over`]): `adviser=FILE,CARDS`, the second file and its card groups, read as our own file is (`read=` of the base). Beside it
-//! `adviser-plays=4000` (play-outs a move for each file), `adviser-lead=1`, `adviser-least=0.01` (0 for no brake), `adviser-salt=1`, `adviser-streets=flop+turn+river` and
+//! `adviser-plays=4000` (play-outs a move for each file), `adviser-lead=1`, `adviser-least=0` (`0.01`: never a move that our file makes less than once in 100), `adviser-salt=1`, `adviser-streets=flop+turn+river` and
 //! `adviser-cores=1` (as many share the play-outs of one move; the answer is the same with any number).
 //!
 //! [`Draws`] are the play-outs, shared with the map of strong tables (`engine/crates/exam/examples/strong_map.rs`), whose figures they were measured with.
@@ -57,7 +58,7 @@ impl Words {
     /// `FILE,CARDS`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
         let (file, cards) = value.split_once(',').filter(|(f, c)| !f.is_empty() && !c.is_empty() && !c.contains(',')).ok_or(format!("{value}: FILE,CARDS"))?;
-        Ok(Words { file: file.into(), cards: cards.into(), plays: 4000, lead: 1.0, least: 0.01, salt: 1, streets: [true; 3], cores: 1 })
+        Ok(Words { file: file.into(), cards: cards.into(), plays: 4000, lead: 1.0, least: 0.0, salt: 1, streets: [true; 3], cores: 1 })
     }
 
     /// One of the words beside it, `key` without its `adviser-`.
@@ -375,11 +376,11 @@ mod tests {
     #[test]
     fn the_words_are_read_and_wrong_ones_refused() {
         let mut words = Words::parse("a/second.bps,cards/k60").unwrap();
-        assert_eq!((words.file.as_str(), words.cards.as_str(), words.plays, words.lead, words.least, words.salt, words.streets), ("a/second.bps", "cards/k60", 4000, 1.0, 0.01, 1, [true; 3]));
-        for (key, value) in [("plays", "1000"), ("lead", "2.5"), ("least", "0"), ("salt", "7"), ("cores", "4"), ("streets", "flop+turn")] {
+        assert_eq!((words.file.as_str(), words.cards.as_str(), words.plays, words.lead, words.least, words.salt, words.streets), ("a/second.bps", "cards/k60", 4000, 1.0, 0.0, 1, [true; 3]));
+        for (key, value) in [("plays", "1000"), ("lead", "2.5"), ("least", "0.01"), ("salt", "7"), ("cores", "4"), ("streets", "flop+turn")] {
             words.read(key, value).unwrap();
         }
-        assert_eq!((words.plays, words.lead, words.least, words.salt, words.streets, words.cores), (1000, 2.5, 0.0, 7, [true, true, false], 4));
+        assert_eq!((words.plays, words.lead, words.least, words.salt, words.streets, words.cores), (1000, 2.5, 0.01, 7, [true, true, false], 4));
         for (key, value) in [("plays", "10"), ("lead", "-1"), ("least", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
             assert!(words.read(key, value).is_err(), "{key}={value}");
         }

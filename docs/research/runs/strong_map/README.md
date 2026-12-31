@@ -1,6 +1,6 @@
 # A map of strong tables: where does our bot still leave money among strong players?
 
-**Status, 04:32 UTC, 31 December 2026: the map stands for both strangers' tables and the outside bot's. The moves that two files agree on carry over, by the rule written beforehand: on fresh hands +5.5 ± 1.1 bb/100 over the thinking bot at both strangers' tables, +4.3 ± 1.3 at the outside bot's, and there +4.0 ± 1.2 with a near relative of our own file as the second adviser. The word for it is in the engine, off unless named; a kit for the real files is being made.** Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. **On the river the form to build first, for a gear that is shut at weak tables, is `blind=0.05&step=4`: +2.35 ± 0.38 over today's river moves, confirmed on fresh hands with +2.09 ± 0.39 (all of it at A's table, nothing lost at B's), where `blind=0.05` alone catches 0.1, `leaning=river` 0.3, both 0.5, and `known=0` loses 1.7. Level with it, and winning at both tables: the moves that two files agree on, all-ins left out, +2.34 ± 0.20.** $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
+**Status, 04:47 UTC, 31 December 2026: the map stands for both strangers' tables and the outside bot's. The moves that two files agree on carry over, by the rule written beforehand: on fresh hands +5.5 ± 1.1 bb/100 over the thinking bot at both strangers' tables, +4.3 ± 1.3 at the outside bot's. With a near relative of our own file as the second adviser, which our real bot could have, +6.2 ± 1.2 and +4.0 ± 1.2. The word for it is in the engine, off unless named; a kit for the real files is being made.** Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. **On the river the form to build first, for a gear that is shut at weak tables, is `blind=0.05&step=4`: +2.35 ± 0.38 over today's river moves, confirmed on fresh hands with +2.09 ± 0.39 (all of it at A's table, nothing lost at B's), where `blind=0.05` alone catches 0.1, `leaning=river` 0.3, both 0.5, and `known=0` loses 1.7. Level with it, and winning at both tables: the moves that two files agree on, all-ins left out, +2.34 ± 0.20.** $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
 
 ## The question
 
@@ -293,7 +293,18 @@ The other stranger's file and ours agree, no all-ins, bb/100 over the thinking b
 - **By the rule written before any of them was played: it carries over.** 4.9 errors at both strangers' together, 3.4 at the outside bot's (2.5 asked of each). The first hands, on which the form was found, gave +5.0 ± 0.9: nothing was lost on new ones.
 - At B's table alone it is 2.1 errors, as before the thinner of the two.
 - One adviser alone loses on these hands too: the other stranger's -9.8 ± 2.3, ours -6.1 ± 2.2.
-- Whether `near` holds here (the form that our real bot could have) is being played: `near-two-a2`, `near-two-b2`.
+
+**`near` and ours, the form that our real bot could have (READ, 04:47 UTC, the same decisions):**
+
+| | Both tables | At A's table | At B's table | *The outside bot's, read before* |
+| --- | ---: | ---: | ---: | ---: |
+| **All** | **+6.24 ± 1.22** | +10.90 ± 1.55 | +1.58 ± 1.89 | *+3.96 ± 1.24* |
+| flop | +1.43 ± 0.24 | +1.73 ± 0.29 | +1.13 ± 0.38 | *+0.64 ± 0.32* |
+| turn | +1.99 ± 0.44 | +3.25 ± 0.62 | +0.72 ± 0.61 | *+0.72 ± 0.51* |
+| river | +2.82 ± 1.08 | +5.92 ± 1.35 | -0.27 ± 1.70 | *+2.60 ± 1.09* |
+
+- **By the rule it is worth building:** 5.1 errors ahead at both strangers' together, and not behind at the outside bot's (ahead by 3.2 errors).
+- **It is uneven:** most of it comes from A's table, and at B's alone nothing is shown (+1.6 ± 1.9). Nowhere is it behind. All three tables alike: +5.48 ± 0.91.
 
 ### Three things to settle before it is built (written 03:43 UTC, before any of it was looked at)
 
@@ -303,12 +314,24 @@ The manager wants the engine's word built while `two-b2` plays; the verdict stil
 2. **1,000 play-outs a move instead of 4,000.** The first 1,000 of the same draws pick, the same draws as before pay. **1,000 only if it is behind by less than one error;** else 4,000. Speed alone decides nothing.
 3. **On the river, over `blind=0.05&step=4` instead of today's.** The agreed move has to be ahead of that form's own mix by more than one error. Both strangers' `river-*2` and `river-o`, 120,000 hands each. **The agreement stays on the river of a gear with that form if it is ahead of the form alone by 2.5 errors;** else it rests there.
 
+**What came out.**
+
+**1. The brake goes (READ, 04:47 UTC).** Three tables alike, `near` and ours, bb/100 over today's moves:
+
+| | All three | The outside bot's | A's | B's |
+| --- | ---: | ---: | ---: | ---: |
+| without the brake | +5.48 ± 0.91 | +3.96 ± 1.24 | +10.90 ± 1.55 | +1.58 ± 1.89 |
+| with it (never what our file makes less than once in 100) | +3.56 ± 0.66 | +3.43 ± 0.98 | +6.26 ± 1.13 | +0.99 ± 1.32 |
+| **without less with** | **+1.92 ± 0.61** | +0.53 ± 0.76 | +4.64 ± 1.00 | +0.58 ± 1.34 |
+
+3.1 errors, 2.5 asked: the word goes without it (`adviser-least=0`; `0.01` brings it back). Nearly all of the difference is at A's table. So a third of the gain comes from moves that our file as good as never makes, and those are the ones a watcher would notice first. The clever enemy's measurement below should therefore ask both forms.
+
 ### The word in the engine (built 03:45 to 04:12 UTC, off unless it is named; the verdict on it still waits)
 
 `over:adviser=FILE,CARDS&...` (behind `both:COUNCIL|` as well). `agree=`, which the manager proposed, is already a word of the council's. The code: `engine/crates/search/src/adviser.rs`, and a few lines of `over.rs`.
 
 - **What it does.** Wherever the thinking works out a move by itself (pots of two, flop to river), our own file and the named one each play every move of the menu out 4,000 times on the same draws: the other's hand by that file's chances after the hand so far, he on by that file, we on by ours. If both pick the same move, each ahead of the thinker's own mix by more than one error, and it isn't an all-in, it is played. Everything else stays the thinker's.
-- **Its numbers:** `adviser-plays=4000` (play-outs a move), `adviser-lead=1` (the lead, in errors), `adviser-least=0.01` (the brake: never a move that our file makes less than once in 100 with that hand; point 1 below decides if it stays), `adviser-streets=` (all three), `adviser-cores=1`, `adviser-salt=1`.
+- **Its numbers:** `adviser-plays=4000` (play-outs a move), `adviser-lead=1` (the lead, in errors), `adviser-least=0` (`0.01` is the brake: never a move that our file makes less than once in 100 with that hand; point 1 above took it away), `adviser-streets=` (all three), `adviser-cores=1`, `adviser-salt=1`.
 - **The same question, the same answer.** The draws come from the hand so far, our two cards and the salt, and are cut into pieces of 500 with dice of their own, so the number of cores changes nothing.
 - **What we show stays the thinker's.** On later streets the hands that we could have made our bets with are those of its solve, not of the agreed moves. After an agreed move that the solve makes less than 1 time in 100, our file plays the rest of that street, with both files asked again.
 - **An open council.** The thinker sits behind it and plays where it leaves the file's move alone. There the word works too. At weak tables it has not been measured.
