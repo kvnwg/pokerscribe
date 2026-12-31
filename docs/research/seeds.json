@@ -1829,6 +1829,14 @@
       "use": "The moves that two of our files agree on (docs/research/runs/strong_map/README.md, \"Where two files agree\"), $0: the engine's try, the real files' tables and practice; split by that page.",
       "registered_in": "docs/research/runs/strong_map/README.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "more-dice-real",
+      "milestone": "later",
+      "seeds": [1322241, 1322280],
+      "use": "The judge's own dice for our best bot on its real file (docs/research/runs/council/rest/MORE_DICE_REAL.md), $0, free machines: 1,322,241 the practice (never counted), 242 to 245 the counted cards (formula, amateur, learned, folk); the rest held. Weak players: tuning people 1,316,651, folk's open 1,317,853, tables 7,000 to 7,095.",
+      "registered_in": "docs/research/runs/council/rest/MORE_DICE_REAL.md",
+      "date": "2026-12-31"
     }
   ]
 }
