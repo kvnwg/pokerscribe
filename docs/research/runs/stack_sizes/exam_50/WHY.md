@@ -58,3 +58,15 @@ A tenth fewer at every kind. At `amateur` and `learned` the new book wins enough
 - **What it can't settle:** the error of the whole difference is about 1.3 bb/100 again, so a difference of 1 for all flops together won't show.
 
 **Beside it, the same three heaps among the strong strangers** `mwi50` and `odd50` (360,000 hands each, plain files): if most of the new book's lead there is made before the flop, the old book's play before the flop would give that lead away.
+
+**The strangers and the council's flops, read at 12:41 UTC** (the whole bots began at 12:40 and need until about 16:00):
+
+| New book ahead of the old, plain files, bb/100 | `mwi50` | `odd50` |
+| --- | ---: | ---: |
+| **all** (360,000 hands each) | **+3.29 ± 0.26** | **+4.44 ± 0.24** |
+| before the flop | +0.66 ± 0.07 | +2.31 ± 0.08 |
+| after it, three or more in the pot | -0.02 ± 0.04 | +0.03 ± 0.03 |
+| after it, two in the pot | +2.64 ± 0.24 | +2.10 ± 0.22 |
+
+- **Among strong strangers the new book's play before the flop is worth about 1.5,** and that is all of its lead that the thinking had left there (+1.53 ± 0.56). So the old book's play before the flop would be right at most where the council knows that the others are weak, and never as a rule for 50 blinds.
+- **The council makes the gap in flops smaller, it doesn't close it:** with it the bot sees 19.4 flops in 100 hands at `formula` with the new book and 20.6 with the old one, 1.15 ± 0.21 fewer (18,000 hands).
