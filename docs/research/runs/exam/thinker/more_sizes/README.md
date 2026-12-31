@@ -30,23 +30,26 @@ Two words in the searcher's name, off unless named: `more-turn=b0.25+b0.33+b0.75
 - **What the file hardly ever does (`known=0.01`):** our bot leaves out a move that the file makes less than 1 time in 100 with the hand. The file never bets a size that it doesn't know, so the new ones would never have been played. Each now borrows the chance of **the nearest size that the file knows**, by the rule that already reads other people's odd bets (`over::nearest`): below the file's smallest bet the chance of that one, between two of its sizes a mix of both, by how near each is. So a quarter and a third have the chance of half the pot, and three quarters one between half the pot and the pot. The file's own moves lose nothing by it, and where the solve leaves a hand only moves that are too rare, the file's own mix is played, without the new sizes.
 - **After such a bet:** the next street starts from the hands that really made it, by the solve that it was played from. The other player's answer and the file's play afterwards are read as after anybody's odd bet.
 - **Without the words nothing changes:** 384 decisions of the lab's whole bot at one table give the same figures to the last digit as the program before, and so does a unit test with sizes that never fit. The whole suite of the searcher passes (461 tests).
+- **Together with `many=`** (thinking with three and more in, in main since 30 December): in a pot of two our sizes, on a flop or a turn of three and more the solver of `many=` as it was measured, to the last digit as without the words (a test, `engine/crates/search/tests/yardstick.rs`). Sizes for pots of three and more aren't built: nobody has worked out what they would be worth there.
 - **Two bots that differ in the words alone share what they thought before the turn,** to the last digit what each finds by itself (a test). That makes the count a quarter faster.
 
 ## The kit
 
 `play.sh` for free machines, $0. **Our whole bot of today** (`../../braver/FROZEN_BRAVER.md`, to the letter) **with the two words, less the same bot without them,** both in one chair on the same hands (`forks`, `more:A than B`).
 
-| Five of | What it asks |
-| --- | --- |
-| the outside bot, `second`, `small` | strong strangers |
-| our own bot, thinking (`minds:`, new) | somebody who thinks about our odd bet and answers it as well as we can |
+| Five of | As files | Thinking |
+| --- | --- | --- |
+| the outside bot, `second`, `small` | as their files read our bets: a quarter or a third of the pot mostly as half a pot | the same ones, who from the turn on think by their own files, as our bot does |
+| our own bot, thinking (`minds:`) | | somebody who thinks on every street |
+
+**So every stranger is asked twice, on the same hands** (`--thinks`): what the small bets win from him as he is, and what they win from him if he answers them with a solve. The first is what an exam among files would show. Part of it is a hole of theirs. **The second one is strength, and it decides.** The other one thinks whichever of our two bots sits there.
 
 **A new way of counting (`--turns whole`, `engine/crates/exam/src/late.rs`), as the old one was far too noisy.** In a try with lab files the kit's first form, fork by fork, came to ±0.9 bb/100 after 8 evenings at each table; an error of 0.1 would have taken two days of a machine. The two bots differ from the turn on alone. So where a turn begins with two players, ours one of them, the hand is stopped, and every line of play from there to the end is worked out for both bots at once, over every hand that the two players could hold, by what they say with each. No cards of his are dealt and no dice are thrown.
 
 - A turn with 25 blinds in the pot or more is always looked at, a smaller one so much more seldom, and then it counts so many times.
 - Four river cards, drawn for each spot, the same for both bots and after every line. An all-in on the turn is worked out over all of them.
 - A line that comes up less than 1 time in 10,000 is played on by the file, for both bots, and at the thinkers' table for the other player too. That is the one thing that isn't exact, and it is small: on the same 26 spots of the thinkers' table the figure moved by 0.13 bb/100 from 1 in 200 to 1 in 1,000, and by 0.01 from there to 1 in 10,000.
-- A river of two whose turn had more players is worked out as before (`--rivers whole`).
+- A river of two whose turn had more players is worked out in the same way, always.
 
 Three tests (`engine/crates/exam/tests/late.rs`): for two single hands it gives what a count by hand of every move and every river card gives, for several hands the mean of every pair, and over 6,000 hands of simple players it says the same as the old count (-76 ± 4 beside -81 ± 7).
 
@@ -56,28 +59,34 @@ Three tests (`engine/crates/exam/tests/late.rs`): for two single hands it gives 
 
 ### The rule, written before the first counted hand
 
-It is read once, by `read.py`, when every machine has all its rows. The clock, never a figure, says when a machine stops.
+It is read once, by `read.py`, when every machine has all its rows. The clock, never a figure, says when a machine stops. All figures here are those of opponents who think.
 
 - **YES, into the next exam:** all four tables together, each counted alike, are at least 2.5 errors over nothing, and no single one is 2 errors behind.
+- **ONLY FROM FILES** if that fails, but the same tables with the strangers as files are 2.5 errors over nothing. Then the words win from who misreads small bets, and that is no strength. Whether they are wanted for that is not the kit's question.
 - **NO** otherwise.
 - **NOT YET** if the error of all four together is over 0.09 bb/100, or a table has fewer than 8 evenings. Then more evenings are played, on fresh ones, whatever the figure says.
 
-A gain at the strangers' tables alone may be their wrong reading of small bets. The figure at the thinkers' table stands beside it and is named in the answer, and **the size of the gain that we may count on is the paper's, not the kit's.**
+A perfect opponent gives up what the paper says, no more. So **the size of the gain that we may count on is the paper's, not the kit's.**
+
+**What is left out:** `many=` in our bot. It changes nothing in what the two bots differ in but the hands that come from a flop of three to a turn of two, and it would make the kit much slower.
+
+**A first form of the second question was wrong, and never counted.** There a stranger thought only once we had made a bet that our file doesn't know. In a try with lab files (4 evenings) the small bets then lost 3.3 ± 0.7 bb/100. But that is no fault of theirs: whoever makes them meets a much stronger player than whoever checks. He has to think at both or at neither.
 
 ### The sizes
 
-Measured with the lab's files on practice seeds, 600 hands a line (blinds a hand, and seconds of one core a hand):
+Measured with the lab's files on practice seeds, 600 or 1,200 hands a line (blinds a hand, and seconds of one core a hand):
 
 | Table | Noise of a hand | Time of a hand |
 | --- | --- | --- |
-| a stranger, turns from 40 blinds up always looked at, 4 river cards | 0.18 | 1.3 |
+| a stranger as his file, turns from 40 blinds up always looked at, 4 river cards | 0.18 | 1.3 |
 | the same, 16 river cards | 0.16 | 2.1 |
 | the same, from 15 blinds up, 4 river cards | 0.15 | 1.7 |
-| five that think, from 40 blinds up, 4 river cards | 0.08 | 2.6 |
+| five of ours, from 40 blinds up, 4 river cards | 0.08 | 2.6 |
+| **a stranger asked twice, from 25 blinds up, 4 river cards** | 0.10 as his file, 0.10 thinking | 4.6 |
 
-So more river cards don't pay, and 15 or 40 blinds make no difference; the kit takes 25 and 4.
+More river cards don't pay, and 15 or 40 blinds make no difference; the kit takes 25 and 4.
 
-**Eight machines, an hour and a half at most.** A block is 4 evenings of 150 hands at one table, and the four tables take turns, moved on by one machine each round. In the try on this machine a block at a stranger took 6 minutes and one at the thinkers 10. So eight machines get through about 23 rounds, 13,800 hands a table. That is an error of about 0.12 at each table and **0.06 for all four together**. The real files are bigger than the lab's; at half the speed it is 0.085, which still can be read. If the words are worth 0.2 that is about three errors; if they are worth 0.1, the kit will most likely say no.
+**Eight machines, an hour and a half at most.** A block is 4 evenings of 150 hands at one table, and the four tables take turns, moved on by one machine each round. Here a block at a stranger took 13 minutes and one at five of ours 10. So eight machines get through about 12 rounds, 7,500 hands a table. That is an error of about 0.12 at each table and **0.06 for all four together**. The real files are bigger than the lab's; at half the speed it is 0.085, which still can be read, and four machines more would be welcome then. If the words are worth 0.2 that is about three errors; if they are worth 0.1, the kit will most likely say no.
 
 ### For the free machines
 
@@ -92,7 +101,7 @@ The second line says what it is doing. After any stop the first line again goes 
 
 To read it: `python3 docs/research/runs/exam/thinker/more_sizes/read.py rows/*.tar.xz`, once, when all are done.
 
-Tried on 30 December with lab files (seeds from 1,321,655): 20 evenings, the clock, the pushes to a practice branch, a stop in the middle of a block and the same line again, and `read.py`. All four tables together came to +0.20 ± 0.23, which says nothing yet. The clock there, 48 moves that were thought about: a turn takes 3.2 seconds in the middle with the words and 2.1 without, the slowest 8.2 and 5.5; a river 0.17 and 0.12. What I couldn't try here are the real files: this machine has none of them.
+TRIED_HERE
 
 ## The plan of the paper (written before the first counted spot)
 

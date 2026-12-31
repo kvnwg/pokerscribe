@@ -89,6 +89,8 @@ COUNCIL="council:$FIVE?tables=$FIVE_CARDS&$T${P:+&patch=$P}&kinds=GTDR&notes=on&
 # The thinking, today's and with the three sizes: they differ in the two words alone.
 THINK="streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01@$FILE"
 MORE="more-turn=b0.25+b0.33+b0.75&more-river=b0.25+b0.33+b0.75&"
+# The second figure (README): the same strangers, but from the turn on they think by their own file, as our bot does. Not on the flop, where they have played as their file.
+MIND="streets=turn+river&live-turn=48/400/s200&stop=0.004&iters=1000/1000&blind=0.2&known=0.01"
 declare -A HIS=([bot]="${BOT:+plcp:$BOT?tables=${BOT_CARDS:-}}" [small]="${SMALL:+blueprint:$SMALL?tables=${SMALL_CARDS:-}&$O}" [second]="${SECOND:+blueprint:$SECOND?tables=${SECOND_CARDS:-}&$O}")
 [[ "${BOT:-}" != blueprint:* ]] || HIS[bot]=$BOT      # of the try alone: any file of ours in its place
 
@@ -115,13 +117,13 @@ while IFS=: read -r what seed first count; do
   mine=$(((i + i / 4) % N + 1)); i=$((i + 1)); [ $mine = "$M" ] || continue        # shifted by one each round, so that no table hangs on one machine
   f=$OUT/$what-$first
   case $what in
-    think) table="minds:over:$THINK";;       # our own bot with its council shut, which among five of its kind it is
-    *) table="strong:${HIS[$what]}"; [ -n "${HIS[$what]}" ] || continue;;
+    think) table="minds:over:$THINK" mind=;;       # our own bot with its council shut, which among five of its kind it is
+    *) table="strong:${HIS[$what]}" mind="over:$MIND@${HIS[$what]}"; [ -n "${HIS[$what]}" ] || continue;;
   esac
   [ ! -s "$f.jsonl" ] || { have=$((have + 1)); continue; }
   at=$(date +%s); [ $(((at - from + longest) / 60)) -lt "${MINUTES:-80}" ] || break
   for again in 1 2; do
-    "$BIN/examples/forks" --plain "$FILE" --arms "more:both:$COUNCIL|over:$MORE$THINK than both:$COUNCIL|over:$THINK" --seed "$seed" --table "$table" --first "$first" --count "$count" --hands "${HANDS:-150}" --pairs 250 --rivers whole --turns whole:25:4:0.0001 --ways all --each no --threads 4 > "$f.part" 2> "$f.txt" < /dev/null
+    "$BIN/examples/forks" --plain "$FILE" --arms "more:both:$COUNCIL|over:$MORE$THINK than both:$COUNCIL|over:$THINK" --seed "$seed" --table "$table" --first "$first" --count "$count" --hands "${HANDS:-150}" --pairs 250 --turns whole:25:4:0.0001 ${mind:+--thinks "$mind"} --ways all --each no --threads 4 > "$f.part" 2> "$f.txt" < /dev/null
     [ $? = 0 ] && [ -s "$f.part" ] && mv "$f.part" "$f.jsonl" && break
   done
   if [ -s "$f.jsonl" ]; then have=$((have + 1)); echo "$(date -u +%FT%TZ) $(basename "$f") $(($(date +%s) - at)) s" >> "$W/steps.txt"; else wrong="$(basename "$f"): $(tail -c 150 "$f.txt" | tr '\n' ' ')"; say "CRASHED TWICE: $wrong"; mv "$f.txt" "$f.part.txt"; rm -f "$f.part"; fi
