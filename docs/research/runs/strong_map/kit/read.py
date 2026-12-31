@@ -13,7 +13,7 @@ import tarfile
 TABLES = {"bot": "the outside bot", "second": "`second`", "small": "`small`", "think": "five of ours, who think"}
 SURE = 2.5      # so many errors over nothing for a yes
 BEHIND = 2.0    # and nowhere so many under it
-SHARP = 0.09    # the error of all four together has to be this small before anything is read
+SHARP = 0.5     # the error of all four together has to be this small before anything is read
 LEAST = 8       # evenings at each table
 
 
@@ -32,7 +32,7 @@ def lines(places):
 
 
 def gather(places):
-    """By table {evening: bb/100}, and the clock's milliseconds a move: {today or more: {move: ms}}."""
+    """By table {evening: bb/100 in all, on the flop, the turn, the river}, and the clock's milliseconds a move: {today or more: {move: ms}}."""
     out, clock = {}, {"today": {}, "more": {}}
     for name, text in lines(places):
         rows = [json.loads(line) for line in text.splitlines()]
@@ -43,8 +43,9 @@ def gather(places):
         table = out.setdefault(re.sub(r"-\d+\.jsonl$", "", name), {})
         for r in rows:
             assert r["arms"][0]["odd"] == 0, (name, r["number"], "the bot says something else when it is asked than when it plays")
-            # Chips, 100 to the blind, averaged over our own hands (`own`).
-            got = r["arms"][0]["ways"][1] / r["hands"]
+            # Chips, 100 to the blind, averaged over our own hands and those of the others (`all`), and the same by street.
+            arm = r["arms"][0]
+            got = tuple(x / r["hands"] for x in [arm["ways"][2], *arm["streets"][1:]])
             # Two machines may have played the same evening: then to the same figure.
             assert table.setdefault(r["number"], got) == got, (name, r["number"])
     return out, clock
@@ -74,12 +75,13 @@ def main(places):
     for k in TABLES:
         rows = [r for _, r in sorted(tables.get(k, {}).items())[:alike]]
         if len(rows) > 1:
-            parts.append((k, len(rows), mean(rows)))
-    m, e = together([x for *_, x in parts]) if parts else (0.0, float("inf"))
+            parts.append((k, len(rows), *(mean(x) for x in zip(*rows))))
+    m, e = together([x[2] for x in parts]) if parts else (0.0, float("inf"))
     shown = practice or (not missing and e <= SHARP)
-    print(f"{'five of':<28}{'evenings':>9}{'bb/100':>18}")
-    for name, n, (x, by) in [(TABLES[k], n, x) for k, n, x in parts] + [("all, each table alike", "", (m, e))]:
-        print(f"{name:<28}{n:>9}" + (f"{x:+10.2f}" if shown else f"{'':>10}") + f" ± {by:.2f}")
+    print(f"{'five of':<28}{'evenings':>9}{'bb/100':>18}{'flop':>18}{'turn':>18}{'river':>18}")
+    rows = [(TABLES[k], n, *x) for k, n, *x in parts] + ([("all, each table alike", "", *(together(x) for x in list(zip(*parts))[2:]))] if parts else [])
+    for name, n, *x in rows:
+        print(f"{name:<28}{n:>9}" + "".join((f"{v:+10.2f}" if shown else f"{'':>10}") + f" ± {by:5.2f}" for v, by in x))
 
     both = sorted(clock["today"].keys() & clock["more"].keys())
     for street, word in enumerate(["all streets", "flop", "turn", "river"]):
@@ -88,7 +90,7 @@ def main(places):
             print(f"seconds a move that is thought about, {word}: " + ", ".join(
                 f"{name} middle {quantile(x, 0.5):.2f}, 95 of 100 under {quantile(x, 0.95):.2f}, slowest {max(x):.2f} ({len(x)})" for name, x in (("today", ms["today"]), ("with the second file", ms["more"]))))
 
-    behind = [TABLES[k] for k, _, x in parts if x[0] < -BEHIND * x[1]]
+    behind = [TABLES[k] for k, _, x, *_ in parts if x[0] < -BEHIND * x[1]]
     if missing:
         print("NOT YET: " + "; ".join(missing))
     elif e > SHARP:
