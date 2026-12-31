@@ -1,4 +1,4 @@
-"""tighter.py costume OLD OUT | pick OLD PRACTICE PLANS | sum SETTLE | live SETTLE LIVE [LINE,...] | ours WEAK [errors] | braver WEAK DARING [errors] | gut GUT [EVENINGS]: README.md, "A tighter line for the told door". bb/100; one standard error by drawing the evenings again.
+"""tighter.py costume OLD OUT | pick OLD PRACTICE PLANS | sum SETTLE | live SETTLE LIVE [LINE,...] | ours WEAK [errors] | braver WEAK DARING [errors] | gut GUT [EVENINGS|errors]: README.md, "A tighter line for the told door". bb/100; one standard error by drawing the evenings again.
 
 costume: which costume he wears under each line, by the backwards sum of flat.py on OLD, the rows of the 13 costumes (rows.tar.xz). OUT: his plans, for fill.rs.
 sum: the evenings of settle.sh read off at each line, hand by hand. live: the same with the evenings that were really played at it, LIVE/COSTUME/LINE/second/PASS/told, COSTUME plain or saver.
@@ -211,6 +211,15 @@ def gut(folder, evenings=64):
         shut = [(d[:, 2] == 0) & (d[:, 3] > rate) for rate in rates]
         by.setdefault(kind, []).append([100 * d[:, 1].sum() / 300, *[100 * d[x, 1].sum() / 300 for x in shut], len(np.unique(d[:, 0])), *[len(np.unique(d[x, 0])) for x in shut]])
     by = {k: np.array(x) for k, x in by.items()}
+    if evenings == "errors":
+        worst = 0
+        for kind in ("gut", "gut+"):
+            x = by[kind]
+            errors = [(x[:, 1 + i] - x[:, 1]).std(ddof=1) / len(x) ** 0.5 for i in (1, 2)]
+            worst = max(worst, max(errors) * (len(x) / 64) ** 0.5)
+            print(f"{kind}, {len(x)} evenings, errors only: " + ", ".join(f"10 + {r:g} ± {e:.2f}" for r, e in zip(LINES, errors)))
+        print("ROUNDS", 64 if worst <= 0.8 else min(256, int(np.ceil(64 * (worst / 0.8) ** 2 / 32)) * 32))
+        return
     if min(len(by.get(k, [])) for k in ("gut", "gut+")) < int(evenings):
         sys.exit(f"{ {k: len(x) for k, x in by.items()} } evenings: nothing is read before {evenings}")
     of = lambda x: (x.mean(), x.std(ddof=1) / len(x) ** 0.5)
