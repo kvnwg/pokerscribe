@@ -4,7 +4,7 @@ What our best bot wins more with other files of ours asked, or leant on, than wi
 when the set is whole (and for the check only when its error is small enough); until then only how many evenings there are, the errors, and how long it still takes. `--lab` in front, for
 rows of lab files alone: shows them anyway. Machines may have played different arms (ARMS=): a pick is whole when every arm of arms.txt has every evening. `--only b,c,d,g,h` in front: the
 arms of this pick, by letter or name, if some were never to be played. Whoever leaves one out says so before a figure is read.
-`--tonight` in front: the evening of 31 December, g and h alone with TURN=yes, by the rule of its own in README.md.
+`--tonight` in front: the evening of 31 December, f and k alone with TURN=yes, by the rule of its own in README.md.
 """
 import json
 import math
@@ -16,14 +16,14 @@ import tarfile
 TABLES = {"bot": "the outside bot", "second": "`second`", "small": "`small`", "think": "five of ours, who think"}
 STRANGERS = ("bot", "second", "small")
 LAB = "mean-of-four"    # the arm that the lab has shown: it goes on unless another one beats it
-OWN = "lean-own"        # the simplest one that leans, on our own file alone: it goes on in the place of any other that leans, unless that one beats it
-LEANS = ("lean-half", "lean-most", "mean-on-lean")
+OWN = {"lean-half": "half-own", "lean-most": "lean-own", "mean-on-lean": "lean-own"}     # who leans on other files too: the same with our own file alone, which goes on in his place unless he beats it
 AHEAD = 2.0             # by so many errors, evening by evening
 FIRST = 1000            # the number of the first evening at every table
 SURE, STRANGE = 2.5, 1.5        # the check: so many errors over nothing at all four tables together, and at the three strangers' together
 BEHIND = 2.0            # and nowhere so many under it at a single table
 AT_SMALL = 1.0          # in the pick at `small` no more than so many
-TONIGHT, STRAIGHT, CHECKED = "g,h", 3.0, 2.0        # the evening of 31 December: these arms alone; at so many errors over nothing straight into the exam of the pieces, from so many on the check
+TONIGHT, STRAIGHT, CHECKED = "f,k", 3.0, 2.0        # the evening of 31 December: these arms alone; at so many errors over nothing straight into the exam of the pieces, from so many on the check
+SOON, FINE = 80, 0.3    # and that evening the first 80 evenings a table are the set, if with them each arm's error at all four tables together is at most 0.3; else all 120
 SHARP, AIM = 0.35, 0.33         # the check's error at most; what it is sized for
 SHORTEST = 200          # evenings a table, however small the pick's error was
 RARE = {"folds": (0,), "raises": (3,), "checks, calls": (1, 2)}     # steps that our bot itself makes less than once in 100, by what they are
@@ -127,10 +127,11 @@ def pick(rows):
         said.append(f"of the others {goes} wins the most")
     else:
         return None, said
-    if goes != OWN and goes.endswith(LEANS) and OWN in may:
-        ahead = less(rows[goes], rows[OWN])
-        said.append("{} is {:.2f} ± {:.2f} ahead of {}{}".format(goes, *ahead, OWN, "" if ahead[0] >= AHEAD * ahead[1] else f", which is not {AHEAD:.0f} errors: {OWN} goes on, it is simpler and asks for no other file"))
-        goes = goes if ahead[0] >= AHEAD * ahead[1] else OWN
+    own = OWN.get(goes)
+    if own in may:
+        ahead = less(rows[goes], rows[own])
+        said.append("{} is {:.2f} ± {:.2f} ahead of {}{}".format(goes, *ahead, own, "" if ahead[0] >= AHEAD * ahead[1] else f", which is not {AHEAD:.0f} errors: {own} goes on, it is simpler and asks for no other file"))
+        goes = goes if ahead[0] >= AHEAD * ahead[1] else own
     if figure[goes] <= 0:
         return None, said + [f"but {goes} wins nothing"]
     return goes, said
@@ -166,6 +167,16 @@ def main(places):
     if only:
         rows, steps = {a: t for a, t in rows.items() if a in only}, {a: t for a, t in steps.items() if a in only}
         print("ONLY " + ", ".join(only) + ": the other arms are left out on purpose")
+    if now:
+        # Whether the first 80 are the set hangs on their errors alone, and is said without a figure.
+        soon = lambda all_: {a: {k: {n: x for n, x in t.items() if n < FIRST + SOON} for k, t in tables.items()} for a, tables in all_.items()}
+        early = soon(rows)
+        if set(rows) == set(only) and all(len(early[a].get(k, {})) == SOON for a in only for k in TABLES):
+            errors = {a: together([mean([x[0] for x in t.values()]) for t in early[a].values()])[1] for a in only}
+            enough_ = max(errors.values()) <= FINE
+            print(f"the first {SOON} evenings a table are all there, with errors of " + ", ".join(f"{e:.2f} ({a})" for a, e in errors.items()) + f"; {FINE} is asked: " + ("THEY ARE THE SET, later ones don't count" if enough_ else "NOT ENOUGH, the set is all evenings"))
+            if enough_:
+                rows, steps, evenings = early, soon(steps), SOON
     due = set(range(FIRST, FIRST + evenings))
     print(f"{len(places)} packs: {len(places) - made} with the very files of advisers.txt, {made} with copies of near, elder, other and coarse that their own machine made")
     short_ = lambda asks: " ".join(f"{x.split('=')[0]} {x.split('=')[1][:8]}" for x in asks.split("+")) if asks else "no other"

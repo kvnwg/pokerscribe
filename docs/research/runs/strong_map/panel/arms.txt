@@ -3,7 +3,8 @@
 b  mean-of-four   mean near elder other
 c  mean-of-five   mean near elder other coarse
 d  least-of-five  least near elder other coarse
-f  lean-half      lean=0.5 near elder other coarse
+f  lean-half      lean=0.5:late near elder other coarse
 g  lean-most      lean=0.75:late near elder other coarse
 h  lean-own       lean=0.75:late
 i  mean-on-lean   mean near elder other + lean=0.75:late near elder other coarse
+k  half-own       lean=0.5:late
