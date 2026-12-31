@@ -88,6 +88,8 @@ SET=test MADE=yes TABLES=second,small,think COMMIT=<COMMIT, whole> MACHINE=K/7 B
 - **Asked where it should be, and nowhere else:** `with_the_word_they_are_asked_with_three_or_more_in` counts 266 questions with three or more in and 209 other moves, and with `only` none in pots of two; `the_pieces_together` has it beside every other piece; the nightly test opens our best bot's whole name with it, alone and with leaning in the same name.
 - **It is refused beside `many=`,** which thinks in these pots itself.
 - **The ruler leaves early:** a hand is left as soon as only two are in and both bots have played it alike, because nothing can differ any more (`--from-three yes`). In its test the figures are the same to the last digit as without it (`hands_in_which_two_cannot_differ_are_left`). With a council there is one small thing: in the hands that are left it plays on without thinking, so its notes on the others come partly from hands played so. The exams' ruler has done the same in small pots all along.
+- **The nine shares** (1/2 and 2/2, 1/7 to 7/7) were run with a stand-in that plays nothing and only writes down how it is called: together they ask for all 120 evenings at each table, none twice, the clock runs once, the rows arrive on nine branches of a copy of the repository, and the reader shows no figure before the last share is there.
+- **The kit with lab files** played 32 practice evenings with a stop and going on. What it hasn't seen are the real files: this container has none of them.
 - All 726 tests of the searcher, the exam, the arena and play pass.
 
 ## Trade-offs
