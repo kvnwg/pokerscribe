@@ -6,7 +6,7 @@
 #   bash docs/research/runs/council/rest/more_dice_real/play.sh stop      stops it: at most the evenings in play are lost
 # It runs from a tree of its own that holds COMMIT to the letter (../MORE_DICE_REAL.md, "For the free machines") and touches no other work of the machine: a push lays the rows on top of what
 # BRANCH holds, and nothing else. It builds the ruler, checks the file, its mend and the card groups against their sha256, plays its share of the evenings, four at a time, until they are
-# over, or UNTIL, or MINUTES (600) without it, and pushes the rows UNREAD every 15 minutes. MACHINE=K/N: every machine keeps its K and its N as long as this lasts.
+# over, or UNTIL, or MINUTES (600) without it, and pushes the rows UNREAD every 15 minutes. MACHINE=K/N: every machine keeps its K and its N as long as this lasts; N is a multiple of 4, so that each gets all four tables.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS and PATCH (any file of ours and a mend of it, or none), REMOTE, ROUNDS, HANDS, DEALS, EVERY.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -25,6 +25,7 @@ if [ "${1:-}" = stop ]; then
 fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit from the start text"
 [[ "${MACHINE:-}" =~ ^([0-9]+)/([0-9]+)$ ]] && M=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$M" -ge 1 ] && [ "$M" -le "$N" ] || fail "MACHINE=3/12"
+[ $((N % 4)) = 0 ] || [ "$N" = 1 ] || fail "MACHINE=K/N: N is 1 or a multiple of 4, or a machine would get only some of the tables"
 [ -z "${UNTIL:-}" ] || date -d "$UNTIL" > /dev/null 2>&1 || fail "UNTIL=2026-12-31T14:30Z"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
 export COMMIT MACHINE BRANCH
