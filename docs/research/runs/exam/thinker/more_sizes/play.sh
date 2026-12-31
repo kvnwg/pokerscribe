@@ -1,10 +1,10 @@
 #!/bin/bash
-# Thinking with more bet sizes on the real files (../README.md, "The kit"): what our whole bot wins more with the words `more-turn=` and `more-river=` than without them. One of N free machines (4 cores, 15 GB of memory),
-# $0, an hour and a half at most.
-#   COMMIT=... MACHINE=3/8 BRANCH=claude/my-own bash docs/research/runs/exam/thinker/more_sizes/play.sh      starts it detached and comes back at once. The same line goes on after any stop
-#   bash docs/research/runs/exam/thinker/more_sizes/play.sh look                                              what it is doing
-# It builds `forks` and `think_clock`, checks the files and the card groups against their sha256, plays its share until MINUTES (80) are over, and pushes the rows UNREAD to BRANCH every 15 minutes.
-# A machine without one of the strangers leaves out his tables and says so. If only one machine has the outside bot, that one is started with ONLY=outside MACHINE=1/1 and plays his tables alone; the others go on as 1/7 to 7/7.
+# Thinking with more bet sizes on the real files (../README.md, "The kit"): what our whole bot wins more with the words `more-turn=` and `more-river=` than without them. One of N free machines (4 cores, 15 GB of memory), $0.
+#   COMMIT=... MACHINE=1/1 BRANCH=claude/my-own MINUTES=600 bash docs/research/runs/exam/thinker/more_sizes/play.sh      starts it detached and comes back at once. The same line goes on after any stop
+#   bash docs/research/runs/exam/thinker/more_sizes/play.sh look                                                          what it is doing
+#   bash docs/research/runs/exam/thinker/more_sizes/play.sh stop                                                          stops it: at most the block in play is lost
+# It builds `forks` and `think_clock`, checks the files and the card groups against their sha256, plays its share until MINUTES (80) are over, counted anew after each start, or until UNTIL (2026-12-31T13:00Z), and pushes the rows UNREAD to BRANCH every 15 minutes.
+# A machine without one of the strangers leaves out his tables and says so. The outside bot's tables alone: ONLY=outside MACHINE=K/N ROUNDS=<as many rounds as the others have>; it ends when they are played.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS, and any of SMALL, SECOND with their _CARDS (any files; PATCH too, if there is one), BOT=blueprint:FILE?tables=DIR&read=... in the outside bot's place, BIN, REMOTE, SIZE, HANDS, ROUNDS, CLOCK.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -14,11 +14,18 @@ say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 fail() { echo "NOT STARTED: $*"; exit 1; }
 runs() { [ -s "$W/pid" ] && [ -r "/proc/$(cat "$W/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "more_sizes/play.sh run"; }
 if [ "${1:-}" = look ]; then
-  tail -n 4 "$W/steps.txt"; runs && echo "It runs." || echo "IT DOESN'T RUN. If the last line above isn't its end: the start line again."; exit 0
+  tail -n 4 "$W/steps.txt"; echo "whole rounds at each table: $(for t in second small think bot; do echo -n "$t $(ls "$OUT" | grep -c "^$t-[0-9]*.jsonl$"), "; done)now $(date -u +%H:%M) UTC"; runs && echo "It runs." || echo "IT DOESN'T RUN. If the last line above isn't its end: the start line again."; exit 0
+fi
+if [ "${1:-}" = stop ]; then
+  runs || { echo "It doesn't run."; exit 0; }
+  (flock 9; kill -- "-$(cat "$W/pid")") 9> "$W/lock"; sleep 2      # its whole group, and not in the middle of a push
+  runs && { echo "IT STILL RUNS"; exit 1; }; rm -f "$OUT"/*.part; say "stopped on purpose. The start line goes on"; exit 0
 fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit from the start text"
 [[ "${MACHINE:-}" =~ ^([0-9]+)/([0-9]+)$ ]] && M=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$M" -ge 1 ] && [ "$M" -le "$N" ] || fail "MACHINE=3/8"
 [ -z "${ONLY:-}" ] || [ "$ONLY" = outside ] || fail "ONLY=outside, or nothing"
+[ -z "${ONLY:-}" ] || [ -n "${PRACTICE:-}" ] || [[ "${ROUNDS:-}" =~ ^[0-9]+$ ]] || fail "ROUNDS=... as many as the others have (README.md)"
+[ -z "${UNTIL:-}" ] || date -d "$UNTIL" > /dev/null 2>&1 || fail "UNTIL=2026-12-31T13:00Z"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
 PACK=${ONLY:-machine}; export COMMIT MACHINE BRANCH
 
@@ -47,7 +54,7 @@ place() { # WHAT SHA256 PLACE...: the first place that holds the exam's own file
   echo "$what isn't here, or it is another form of it (sha256 $sha)" >&2; return 1; }
 cards() { # NAME RIVER_SHA256 BUILD...: the folder with the card groups, built if it isn't there (k200: about 20 minutes)
   local name=$1 sha=$2 d; shift 2
-  for d in "$HOME/abstraction/$name" "$HOME/braver-exam/cards/$name" "$HOME/thinker-exam/cards/$name" "$W/cards/$name"; do [ -f "$d/river.abs" ] && [ "$(sha256sum "$d/river.abs" | cut -d ' ' -f 1)" = "$sha" ] && { echo "$d"; return 0; }; done
+  for d in "$HOME/abstraction/$name" "$HOME/braver-exam/cards/$name" "$HOME/thinker-exam/cards/$name" "$HOME/told-alone/cards/$name" "$HOME/real-cheat/cards/$name" "$W/cards/$name"; do [ -f "$d/river.abs" ] && [ "$(sha256sum "$d/river.abs" | cut -d ' ' -f 1)" = "$sha" ] && { echo "$d"; return 0; }; done
   d=$W/cards/$name; mkdir -p "$W/cards"; (cd engine && cargo build -q --release -p abstraction && target/release/abstraction-build build "$@" --threads 4 --out "$d") > "$W/cards-$name.txt" 2>&1
   [ "$(sha256sum "$d/river.abs" 2>/dev/null | cut -d ' ' -f 1)" = "$sha" ] && echo "$d" || { echo "cards $name came out wrong" >&2; return 1; }; }
 
@@ -63,10 +70,10 @@ if [ "${1:-}" != run ]; then
 fi
 
 # --- the detached part ---
-echo $$ > "$W/pid"; from=$(date +%s); NAME="MORE SIZES, ${ONLY:+$ONLY, }${PRACTICE:+PRACTICE, }MACHINE $M OF $N"
+echo $$ > "$W/pid"; end=${UNTIL:+$(date -d "$UNTIL" +%s)}; end=${end:-$(($(date +%s) + ${MINUTES:-80} * 60))}; NAME="MORE SIZES, ${ONLY:+$ONLY, }${PRACTICE:+PRACTICE, }MACHINE $M OF $N"
 stop() { say "STOPPED: $*"; push "$NAME: STOPPED, $*"; exit 1; }
 if [ -z "${PRACTICE:-}" ]; then
-  unset SIZE HANDS ROUNDS CLOCK BOT SMALL SECOND
+  unset SIZE HANDS CLOCK BOT SMALL SECOND; [ -n "${ONLY:-}" ] || unset ROUNDS
   FIVE=$(place "five in its small form" 8853ca444a6bdbfa706f3cd0fdb15a483031cd77f7fab29582faca110f606c1d ~/bots/five/strategy.bps ~/bots/five/small.bps ~/bots/five/*.bps) || stop "five is missing"
   PATCH=$(place "the mend of five" 53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b ~/bots/five/big.patch ~/bots/five/*.patch) || stop "the mend is missing"
   FIVE_CARDS=$(cards k200 2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325 --buckets 200) || stop "the cards of five are missing"
@@ -112,7 +119,7 @@ blocks() {
 }
 (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
 wrong=; clock || { wrong="the clock"; say "THE CLOCK DIDN'T RUN: $(tail -c 150 "$W/clock.txt" | tr '\n' ' ')"; }
-i=0 have=0 longest=0; say "it plays"
+i=0 have=0 due=0 longest=0; say "it plays until $(date -u -d "@$end" +%FT%H:%MZ) at the latest"
 while IFS=: read -r what seed first count; do
   mine=$(((i + i / 4) % N + 1)); i=$((i + 1)); [ $mine = "$M" ] || continue        # shifted by one each round, so that no table hangs on one machine
   f=$OUT/$what-$first
@@ -120,8 +127,9 @@ while IFS=: read -r what seed first count; do
     think) table="minds:over:$THINK" mind=;;       # our own bot with its council shut, which among five of its kind it is
     *) table="strong:${HIS[$what]}" mind="over:$MIND@${HIS[$what]}"; [ -n "${HIS[$what]}" ] || continue;;
   esac
+  due=$((due + 1))
   [ ! -s "$f.jsonl" ] || { have=$((have + 1)); continue; }
-  at=$(date +%s); [ $(((at - from + longest) / 60)) -lt "${MINUTES:-80}" ] || break
+  at=$(date +%s); [ $((at + longest)) -lt "$end" ] || { [ -n "${ROUNDS:-}" ] && continue || break; }
   for again in 1 2; do
     "$BIN/examples/forks" --plain "$FILE" --arms "more:both:$COUNCIL|over:$MORE$THINK than both:$COUNCIL|over:$THINK" --seed "$seed" --table "$table" --first "$first" --count "$count" --hands "${HANDS:-150}" --pairs 250 --turns whole:25:4:0.0001 ${mind:+--thinks "$mind"} --ways all --each no --threads 4 > "$f.part" 2> "$f.txt" < /dev/null
     [ $? = 0 ] && [ -s "$f.part" ] && mv "$f.part" "$f.jsonl" && break
@@ -129,6 +137,7 @@ while IFS=: read -r what seed first count; do
   if [ -s "$f.jsonl" ]; then have=$((have + 1)); echo "$(date -u +%FT%TZ) $(basename "$f") $(($(date +%s) - at)) s" >> "$W/steps.txt"; else wrong="$(basename "$f"): $(tail -c 150 "$f.txt" | tr '\n' ' ')"; say "CRASHED TWICE: $wrong"; mv "$f.txt" "$f.part.txt"; rm -f "$f.part"; fi
   took=$(($(date +%s) - at)); [ $took -le $longest ] || longest=$took
 done < <(blocks)
-say "its time is over: $have blocks"; touch "$W/over"
-for _ in $(seq 60); do push "$NAME: ALL ITS ROWS ARE THERE, $have blocks$([ -z "$wrong" ] || echo ", ONE CRASHED: ${wrong:0:120}")" && { say "DONE AND PUSHED"; exit 0; }; sleep 60; done
+all="ALL ITS ROWS ARE THERE, $have blocks"; [ -z "${ROUNDS:-}" ] || [ $have = $due ] || all="ITS TIME IS OVER, BUT ONLY $have OF ITS $due BLOCKS ARE THERE: the start line again"
+say "over: $all"; touch "$W/over"
+for _ in $(seq 60); do push "$NAME: $all$([ -z "$wrong" ] || echo ", ONE CRASHED: ${wrong:0:120}")" && { say "DONE AND PUSHED"; exit 0; }; sleep 60; done
 say "NOT PUSHED for an hour. The rows are here in $W: the start line again, before this container is gone"; exit 1

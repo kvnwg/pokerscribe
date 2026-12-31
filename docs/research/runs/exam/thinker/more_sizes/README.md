@@ -40,7 +40,7 @@ Two words in the searcher's name, off unless named: `more-turn=b0.25+b0.33+b0.75
 | Five of | As files | Thinking |
 | --- | --- | --- |
 | the outside bot, `second`, `small` | as their files read our bets: a quarter or a third of the pot mostly as half a pot | the same ones, who from the turn on think by their own files, as our bot does |
-| our own bot, thinking (`minds:`) | | somebody who thinks on every street |
+| our own bot of today, thinking (`minds:`): the file `five` with its mend, solving on the flop, the turn and the river as our own chair does, without the new sizes and with its council shut | | he thinks anyway, on every street: both figures are the same |
 
 **So every stranger is asked twice, on the same hands** (`--thinks`): what the small bets win from him as he is, and what they win from him if he answers them with a solve. The first is what an exam among files would show. Part of it is a hole of theirs. **The second one is strength, and it decides.** The other one thinks whichever of our two bots sits there.
 
@@ -53,18 +53,20 @@ Two words in the searcher's name, off unless named: `more-turn=b0.25+b0.33+b0.75
 
 Tests (`engine/crates/exam/tests/late.rs`): for two single hands it gives what a count by hand of every move and every river card gives, for several hands the mean of every pair, and over 6,000 hands of simple players it says the same as the old count (-76 ± 4 beside -81 ± 7). A river of two comes out as in the older way, and the second figure is the first one of a table where the strangers play so.
 
-**The five thinkers have their council shut,** as it is among five of its kind.
+**The five of our own have their council shut,** as it is among five of its kind. In our own chair it is as it always is.
 
 **The clock:** every machine first asks both bots the same moves of 30 hands, one after the other with nothing beside them: the middle, 95 of 100 and the slowest.
 
 ### The rule, written before the first counted hand
 
-It is read once, by `read.py`, when every machine has all its rows. The clock, never a figure, says when a machine stops. All figures here are those of opponents who think.
+It is read once, by `read.py`, when all four tables are whole. The clock, never a figure, says when a machine stops. **Before that nobody looks at a figure,** and `read.py` shows none: only how many evenings there are, and the errors. All figures here are those of opponents who think.
 
 - **YES, into the next exam:** all four tables together, each counted alike, are at least 2.5 errors over nothing, and no single one is 2 errors behind.
 - **ONLY FROM FILES** if that fails, but the same tables with the strangers as files are 2.5 errors over nothing. Then the words win from who misreads small bets, and that is no strength. Whether they are wanted for that is not the kit's question.
 - **NO** otherwise.
-- **NOT YET** if the error of all four together is over 0.09 bb/100, or a table has fewer than 8 evenings. Then more evenings are played, on fresh ones, whatever the figure says.
+- **NOT YET** if the error of all four together is over 0.09 bb/100, a table has fewer than 8 evenings, or the outside bot's has fewer than the others. Then more evenings are played, on fresh ones, and still no figure is shown.
+
+**The four tables count alike, each with as many evenings:** as many as the one of `second`, `small` and our own that has the fewest when the first machine stops, always the first ones by their number. So the outside bot's table is played exactly as many rounds as that (`ROUNDS=`).
 
 A perfect opponent gives up what the paper says, no more. So **the size of the gain that we may count on is the paper's, not the kit's.**
 
@@ -86,20 +88,33 @@ Measured with the lab's files on practice seeds, 600 or 1,200 hands a line (blin
 
 More river cards don't pay, and 15 or 40 blinds make no difference; the kit takes 25 and 4.
 
-**Eight machines, an hour and a half at most.** A block is 4 evenings of 150 hands at one table, and the four tables take turns, moved on by one machine each round. Here a block at a stranger took 13 minutes and one at five of ours 10. So eight machines get through about 12 rounds, 7,500 hands a table. That is an error of about 0.12 at each table and **0.06 for all four together**. The real files are bigger than the lab's; at half the speed it is 0.085, which still can be read, and four machines more would be welcome then. If the words are worth 0.2 that is about three errors; if they are worth 0.1, the kit will most likely say no.
+**One machine first, a whole night, and then one to three for the outside bot** (changed on 31 December, 01:55 UTC, before a counted hand; it was to be eight machines with all four tables). A block is 4 evenings of 150 hands at one table, and a round is one block at each table. Here a block at a stranger took 13 minutes and one at five of ours 10. So a round of three tables is about 36 minutes, and ten hours are about 16 rounds, 9,600 hands a table. That is an error of about 0.10 at each table and **0.05 for all four together**. The real files are bigger than the lab's: at half the speed it is 8 rounds and 0.07, and **from 6 rounds on (0.085) it can be read.** If the words are worth 0.2 that is three or four errors; if they are worth 0.1, two or so, and the kit will most likely say no.
+
+The outside bot's table then needs **as many rounds as the first machine got through at each of its three** (`play.sh look` says how many), at 13 minutes a round here: 16 rounds are 3.5 hours of one machine, or 1.2 of three.
 
 ### For the free machines
 
-Eight machines with 4 cores and 15 GB of memory, an hour and a half at most. Each needs `five` in its small form with its mend, and as many as there are of the outside bot, `small` and `second`; whoever is missing is left out and said so, and his tables then stay with the others. $0:
+Four cores and 15 GB of memory, $0. The first one needs `five` in its small form with its mend, `small` and `second`; whoever is missing is left out and said so. The other ones need `five`, its mend and the outside bot. The program finds them by their sha256 in the exams' usual places (`~/bots/five`, `~/bots/stranger`, `~/bots/second`, `~/braver-exam/B`, `~/thinker-exam/B`, `~/bots/outside`), and builds card groups that aren't there (20 minutes each).
+
+**The first machine, all night:**
 
 ```
-COMMIT=<the commit of the headline> MACHINE=1/8 BRANCH=<the machine's own branch> bash docs/research/runs/exam/thinker/more_sizes/play.sh
+COMMIT=<the whole commit> MACHINE=1/1 BRANCH=<the machine's own branch> MINUTES=600 bash docs/research/runs/exam/thinker/more_sizes/play.sh
 bash docs/research/runs/exam/thinker/more_sizes/play.sh look
+bash docs/research/runs/exam/thinker/more_sizes/play.sh stop
 ```
 
-The second line says what it is doing. After any stop the first line again goes on where it was. The rows are pushed unread to the machine's own branch every 15 minutes, and the last headline says ALL ITS ROWS ARE THERE. **If only one machine holds the outside bot,** that one plays his tables alone with `ONLY=outside MACHINE=1/1`, and the seven others are 1/7 to 7/7. With fewer machines the same lines hold, and `MINUTES=` (80) makes it longer.
+The second line says what it is doing and how many rounds are there. The third one stops it when something else goes first; at most the block in play is lost. After that, or after any other stop, the first line goes on where it was. `MINUTES=` counts anew after each start; `UNTIL=2026-12-31T13:00Z` in its place always means the same end. The rows are pushed unread to the machine's own branch every 15 minutes, and the last headline says ALL ITS ROWS ARE THERE.
 
-To read it: `python3 docs/research/runs/exam/thinker/more_sizes/read.py rows/*.tar.xz`, once, when all are done.
+**Then the outside bot's table,** on K = 1 to N machines, with the first one's number of rounds:
+
+```
+COMMIT=<the same commit> ONLY=outside MACHINE=K/N ROUNDS=<rounds> BRANCH=<the machine's own branch> MINUTES=600 bash docs/research/runs/exam/thinker/more_sizes/play.sh
+```
+
+It ends by itself when they are played. If its time is over before that, the headline says so, and the same line goes on.
+
+**To read it, once, when all are done:** `python3 docs/research/runs/exam/thinker/more_sizes/read.py <all the packs, rows/*.tar.xz of each branch>`.
 
 TRIED_HERE
 
