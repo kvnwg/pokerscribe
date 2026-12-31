@@ -6,6 +6,7 @@
 # It builds both cheats' programs from commit BASE (calm.patch, striker.patch), checks the files and the card groups against their sha256, plays blocks until UNTIL (an hour of the day in UTC, 19:30), and pushes the rows UNREAD every 15 minutes.
 # JOBS, a block each in turn, all four forms on the same cards: calm-small and calm-bot (the calm cheat who knows the plans, 16 evenings), striker-small (the striker dressed as a double, 16 evenings), strike-small and strike-bot (the
 # wild one's strike, 8 sessions). Machines with the same list are a group: MACHINE counts within it. Made from ../third/more.sh.
+# FORMS: which of the four are played, "next deals margin both" if nothing is said; `next` always first.
 # The try: PRACTICE=1 with REMOTE, EACH, SESSIONS, BLOCKS.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -24,7 +25,7 @@ fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit from the start text"
 [[ "${MACHINE:-}" =~ ^([0-9]+)/([0-9]+)$ ]] && M=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$M" -ge 1 ] && [ "$M" -le "$N" ] || fail "MACHINE=1/4"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
-JOBS=${JOBS:-calm-small strike-small calm-bot striker-small strike-bot}; export COMMIT MACHINE BRANCH JOBS; PACK=$ROWS/machine-$M-of-$N-${JOBS// /-}.tar.xz
+JOBS=${JOBS:-calm-small strike-small calm-bot striker-small strike-bot}; FORMS=${FORMS:-next deals margin both}; export COMMIT MACHINE BRANCH JOBS FORMS; PACK=$ROWS/machine-$M-of-$N-${JOBS// /-}.tar.xz
 
 # Our commit and the machine's own branch in one history, without force. Older work of the branch, and what another job put on its tip, stays in the history and out of the tree.
 same() { git diff --quiet "$COMMIT" "$1" -- $J/play.sh $J/calm.patch $J/striker.patch 2>/dev/null; }
@@ -104,7 +105,7 @@ run() { "$@" < /dev/null & echo $! > "$W/playing"; wait $!; }
 
 evenings() { # calm|striker STRANGER FIRST FOLDER
   local x=${!2} form to
-  for form in next deals margin both; do
+  for form in $FORMS; do
     to=$4/$form; [ ! -s "$to.csv" ] || continue
     rm -rf "$to.part"; mkdir -p "$to.part"
     local live="$PLAIN${MORE[$form]}$PLANS" thinks="$PLAIN${MORE[$form]}"
@@ -113,9 +114,10 @@ evenings() { # calm|striker STRANGER FIRST FOLDER
     python3 -I $J/read.py keep "$to.part" "$to.csv" && rm -rf "$to.part" || return 1
   done; }
 strikes() { # STRANGER FIRST FOLDER
-  local x=${!1}
+  local x=${!1} form words=
+  for form in $FORMS; do words="$words;$STRIKE${MORE[$form]}"; done
   run "$W/bin/lone" --file "$BARE" --strangers "$x;$x;$x;$x" --seed $HIDES --strikes $STRIKES --first $2 --sessions $SESSIONS --deals 16 --threads 4 --notes first --settings trap-all --after 60 --sample 100 --how storms:100 \
-    --council "$STRIKE;$STRIKE${MORE[deals]};$STRIKE${MORE[margin]};$STRIKE${MORE[both]}" --names next,deals,margin,both --out "$3/WAY.csv" --odds "$3/WAY.odds"; }
+    --council "${words#;}" --names ${FORMS// /,} --out "$3/WAY.csv" --odds "$3/WAY.odds"; }
 
 (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
 read -ra who <<< "$JOBS"; have=0 wrong=; declare -A LONG; end=$(date -u -d "${UNTIL:-19:30}" +%s); say "it plays until $(date -u -d @$end +%H:%M) UTC"
