@@ -347,7 +347,8 @@ def test_leaning_on_files_and_a_tighter_door(raw):
             X.right_pieces({**raw, "pieces": line})
 
 
-def test_the_start_text_names_the_files_that_somebody_needs(raw):
+def test_the_start_text_names_the_files_that_somebody_needs(raw, monkeypatch):
+    monkeypatch.setattr(X.B, "checked", lambda cfg: cfg)        # whether these words were tried is another test's question
     alone = X.start_text(X.chosen({**raw, "open": [], "pieces": "deals=2 margin=0.7 fits=10:0.1 lean=0.5 lean-streets=turn+river lean-when=shut"}), "c" * 40, [f"claude/m{i}" for i in range(17)])
     assert "| `five` |" in alone and "| `bot` |" in alone and "`near`" not in alone and "17 of 17" in alone and "{" not in alone.split("git fetch")[1].split("\n")[0]
     with_files = X.start_text(X.chosen({**raw, "open": [], "pieces": "lean=0.5 lean-on=near lean-streets=river lean-when=shut"}), "c" * 40, ["claude/a", "claude/b"])
