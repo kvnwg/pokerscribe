@@ -112,6 +112,8 @@ So with -15 the gear is high for whoever really plays like our file, and hardly 
 
 **The rule:** it is worth a word to the manager if the two tables together are ahead by 2 errors and neither is behind by 2. It starts nothing by itself. -15 was picked from the table above and nothing else is tried on these cards. The weak tables aren't played: whatever -15 lets through, 3 let through as well, and there `soft` cost 0.02 ± 0.04.
 
+**Looked at too early (12:16 UTC, 31 December), my mistake:** the wait ran into its time limit and I took that for the end, so the figures were read with 220 of the 240 sessions at each table. The run wasn't touched and goes on to its fixed length. It is judged there, by the rule above.
+
 ## Step 4: the plan for the real files (the rule stands, the sizes come from the lab's scatter)
 
 Today's best bot to the letter ([`../exam/told/FROZEN_NEXT.md`](../exam/told/FROZEN_NEXT.md)) against itself with `gear=unsure/3/50/...`, in one chair, by the exams' ruler, 300 hands a session. Programs: [`gears.py`](programs/gears.py) and [`real.sh`](programs/real.sh).
