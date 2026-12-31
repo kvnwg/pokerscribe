@@ -118,6 +118,18 @@ So among strangers the word changes nothing, and at weak tables the second file 
 
 ## How long it thinks
 
-The clock of `next` with the second file and `adviser-when=shut` runs next, and its figures come here.
+**Measured 31 December 2026, 20:00 to 20:55 UTC, $0,** on 4 cores with nothing else running, with lab files (1.2 to 3.7 GB each): four bots asked at the same decisions, each with notes of its own, 5 sessions of 300 hands at each table, timed from hand 60 on (`whole_clock`, seed 1,321,658, the engine of the panel, fa935e3da). Seconds a decision after the flop:
 
-The one before (05:14 UTC, with two gears, more sizes and `many=`, without the second file): in the middle 0.57 s after the flop, 95 of 100 within 13.8, 99 within 17.5, the slowest 22.4, against 0.16, 1.59, 2.48 and 3.68 for the bot of 30 December. All that is slow is `many=`: a flop of three takes 13 seconds in the middle.
+| | five strong: middle | 95 of 100 | 99 | slowest | with two weak ones: middle | 95 of 100 | 99 | slowest |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| `next`, our best bot | 0.18 | 1.61 | 2.50 | 3.23 | 0.16 | 1.59 | 2.37 | 3.71 |
+| with a second file, `adviser-when=shut` | 0.22 | 1.62 | 2.47 | 3.43 | 0.17 | 1.60 | 2.29 | 3.79 |
+| leaning 0.5 on our own file (the panel's k) | 0.16 | 1.46 | 2.04 | 2.38 | 0.15 | 1.50 | 2.22 | 3.74 |
+| leaning 0.5 on four files and our own (f) | 0.26 | 1.43 | 2.11 | 2.53 | 0.22 | 1.53 | 2.19 | 3.85 |
+
+- **None of the three costs time that anybody would notice.** The second file and the four files that are leant on cost less than a tenth of a second in the middle. The slowest move of all took 3.85 s.
+- **Leaning is a little faster on the turn** (95 of 100 within 1.35 and 1.43 s among strong ones, against 2.50): probably because a solve against somebody who is half known settles sooner. With two weak ones there is hardly a difference.
+- 651 and 669 decisions for each bot, so the 99th of 100 hangs on six or seven of them, and the slowest on one. The second file was asked at 509 and 292 of them, and at 83 at the second table it wasn't, as the council was open.
+- There was no time limit in this measurement, so no move was cut short and none was late. The two that lean do it on the turn and the river, only while the council is shut. Not measured on the real files, and not for the panel's forms with a mean.
+
+**The one before** (05:14 UTC, with two gears, more sizes and `many=`, without the second file): in the middle 0.57 s after the flop, 95 of 100 within 13.8, 99 within 17.5, the slowest 22.4, against 0.16, 1.59, 2.48 and 3.68 for the bot of 30 December. All that is slow is `many=`: a flop of three takes 13 seconds in the middle.
