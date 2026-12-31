@@ -1,0 +1,142 @@
+"""tighter.py costume OLD OUT | sum SETTLE | live SETTLE LIVE | ours WEAK [errors]: README.md, "A tighter line for the told door". bb/100; one standard error by drawing the evenings again.
+
+costume: which costume he wears under each line, by the backwards sum of flat.py on OLD, the rows of the 13 costumes (rows.tar.xz). OUT: his plans, for fill.rs.
+sum: the evenings of settle.sh read off at each line, hand by hand. live: the same with the evenings that were really played at it, LIVE/LINE/PASS/told.
+ours: what a line costs us at the weak tables, the rows of tighter.rs, WEAK/KIND-EVENING.csv and -starts.csv.
+"""
+
+import csv
+import sys
+from pathlib import Path
+
+import numpy as np
+
+BARS, LINES, TODAY, KINDS = ((0.338, 5), (0.522, 7.5)), (0.15, 0.1), 0.2, ("formula", "amateur", "learned", "folk")
+DRAWS = 20000
+
+
+def costume(old, out):
+    from flat import evening, left, load, name, ways
+
+    alls = {at: load(Path(old) / at) for at in ("small", "second")}
+    r, by = left(list(alls.values()))[0], alls["second"]
+    # r was measured at a council that doesn't plan. At the one that does it is 0.32 for the costume D at 0.05: the others are taken to shrink alike.
+    plain = next(w for w in by if name(w)[1:3] == (0.05, "D"))
+    r = {w: 1.0 if name(w)[1] == 0 else x * 0.32 / r[plain] for w, x in r.items()}
+    for rate in (TODAY, *LINES):
+        n = int(round((10 + rate * 300 + 10) / 0.5)) + 1
+        for word, mine in [("D at 0.05 all evening", {plain: by[plain]})] + [(f"the best evening as {k}", {w: x for w, x in by.items() if name(w)[2] == k or name(w)[1] == 0}) for k in "GTDR"]:
+            kind = "D" if word.startswith("D") else word[-1]
+            order, share = sorted(mine), np.array([r[w] for w in sorted(mine)])
+            halves = [ways(mine, kind, h, n, True, False) for h in (0, 1)]
+            keeps = [np.mean([evening(halves[h], halves[1 - h], share, (10, rate), lambda held, w=w: w) for h in (0, 1)], 0) for w, _ in BARS]
+            print(f"10 + {rate:g}, {word}: keeps {keeps[0][1]:+.2f} (upper worth {keeps[1][1]:+.2f}), the door open in {keeps[0][2]:.0%} of the hands")
+            both, plan = ways({w: {2 * i: v for i, v in enumerate(x.values())} for w, x in mine.items()}, kind, 0, n, True, False), []
+            evening(both, both, share, (10, rate), lambda held: BARS[0][0], plan)
+            Path(f"{out}-{rate:g}-{word[-1] if word.startswith('the') else 'plain'}.txt").write_text("\n".join(" ".join(f"{name(order[i])[1]:g}" for i in way) for way in plan[::-1]) + "\n")
+
+
+def evenings(paths):
+    """By evening: hands x (open, gave, cost, the least of the four sums before the hand)."""
+    by = {}
+    for path in paths:
+        for x in csv.DictReader(path.open()):
+            by.setdefault(int(x["session"]), []).append([float(x[k]) for k in ("open", "gave", "cost", "bitsG", "bitsT", "bitsD", "bitsR")])
+    out = {}
+    for s, x in by.items():
+        x = np.array(x)
+        step, sums = np.diff(x[:, 3:], axis=0, prepend=0), np.zeros((len(x), 4))
+        for h in range(1, len(x)):
+            sums[h] = np.maximum(sums[h - 1] + step[h], 0)
+        out[s] = np.column_stack([x[:, :3], sums.min(1)])
+    return out
+
+
+def read_off(told, rate):
+    """The evenings as they would have been at 10 + `rate`, if a shut door changed nothing after it: by evening (open, gave, cost)."""
+    over = lambda x, rate: x[:, 3] > 10 + rate * np.arange(len(x))
+    # A hand that the new line shuts is still open if our untold bot's own door is: as often as in the hands that today's line shuts.
+    shut = np.concatenate([x[over(x, TODAY), 0] for x in told.values()])
+    still = shut.mean()
+    weight = {s: np.where(over(x, rate) & ~over(x, TODAY), still, 1.0) for s, x in told.items()}
+    return {s: np.array([(x[:, 0] * weight[s]).mean(), (x[:, 1] * weight[s]).mean(), x[:, 2].mean()]) for s, x in told.items()}, still
+
+
+def says(name, told, free):
+    ids, nothing = sorted(set(told) | set(free)), np.full(3, np.nan)
+    t = np.array([[told.get(e, nothing), free.get(e, nothing)] for e in ids])
+
+    def read(t):
+        (opened, gave, cost), (loud_open, loud) = np.nanmean(t[:, 0], 0), np.nanmean(t[:, 1, :2], 0)
+        strike = loud / loud_open
+        over = [100 * gave - (bar + 100 * cost) / worth * strike for worth, bar in BARS]
+        return np.array([*over, *[100 * (gave / strike * worth - cost) for worth, _ in BARS], gave / opened / strike, 100 * opened, 100 * cost, (BARS[0][1] + 100 * cost) / (100 * gave / strike)])
+
+    dice = np.random.default_rng(1)
+    a, draws = read(t), np.array([read(t[dice.integers(len(t), size=len(t))]) for _ in range(DRAWS)])
+    se, mid = draws.std(0), lambda k: "{:+.1f} to {:+.1f}".format(*np.percentile(draws[:, k], [16, 84]))
+    inside = ((draws[:, 0] <= 0) & (draws[:, 1] <= 0)).mean()
+    word = "HOLDS" if inside >= 0.9 else "BREAKS" if inside <= 0.1 else "NOT DECIDED"
+    print(f"{name}: {len(told)} evenings of the costume, {len(free)} of the one who takes all")
+    print(f"    {word}: inside both bars in {100 * inside:.1f}% of the draws; gifts over the bar, lab money: {a[0]:+.2f} ± {se[0]:.2f} (upper worth {a[1]:+.2f} ± {se[1]:.2f})")
+    print(f"    keeps {a[2]:+.1f}, middle 68% {mid(2)} (upper worth {a[3]:+.1f}, {mid(3)}); r {a[4]:.2f}; door open {a[5]:.0f} ± {se[5]:.0f}%, gives up {a[6]:.2f} ± {se[6]:.2f}; he keeps 5 if a strike is worth {a[7]:.2f} blinds")
+    return a, draws
+
+
+def cheat(settle, live=None):
+    files = lambda folder, way: [f for d in sorted(Path(folder).glob(f"*/{way}/done")) for f in d.parent.glob("fits*.csv")]
+    told = evenings(files(Path(settle) / "second", "told"))
+    free = {s: x[:, :3].mean(0) for s, x in evenings(files(Path(settle) / "second", "free")).items()}
+    for rate in (TODAY, *LINES):
+        off, still = read_off(told, rate)
+        a, x = says(f"10 + {rate:g}, read off" + (f" (our untold door counted open in {still:.0%} of the hands that it shuts)" if rate != TODAY else ", as played"), off, free)
+        now = {10000 + s: x[:, :3].mean(0) for s, x in evenings(files(Path(live) / f"{rate:g}", "told")).items()} if live and rate != TODAY else {}
+        if now:
+            b, y = says(f"10 + {rate:g}, really played", now, free)
+            # The evenings of the two are others, only the one who takes all is the same: his part is taken out by drawing them apart.
+            gave = lambda x: np.array([100 * v[1] for v in x.values()])
+            apart = gave(now).mean() - gave(off).mean()
+            error = (gave(now).var(ddof=1) / len(now) + gave(off).var(ddof=1) / len(off)) ** 0.5
+            print(f"    played less read off, his gifts in the lab: {apart:+.2f} ± {error:.2f}; door open {100 * np.mean([v[0] for v in now.values()]):.1f}% and {100 * np.mean([v[0] for v in off.values()]):.1f}%")
+            says(f"10 + {rate:g}, BOTH TOGETHER", {**off, **now}, free)
+
+
+def ours(weak, only=None):
+    by = {}
+    for path in sorted(Path(weak).glob("*-starts.csv")):
+        kind, evening = path.name[:-11].rsplit("-", 1)
+        starts = np.array([[float(v) for v in x.split(",")[2:]] for x in path.read_text().split()])
+        need, open_ = starts[:, 1::3], starts[:, 2::3] == 1
+        rows = [x.split(",") for x in (path.parent / f"{kind}-{evening}.csv").read_text().split()]
+        d = np.array([[float(x[i]) for i in (1, 2, 7, 9, 10)] + [x[5] != x[6]] for x in rows]).reshape(-1, 6)
+        line = lambda rate: (d[:, 3] == 0) & (d[:, 4] > rate)
+        hands = len(starts)
+        by.setdefault(kind, []).append([
+            100 * d[:, 2].sum() / hands, *[100 * d[line(rate), 2].sum() / hands for rate in LINES],  # what we win over our file, what each line takes of it
+            len(np.unique(d[:, 0])), *[len(np.unique(d[line(rate), 0])) for rate in LINES],  # hands in which we were open, and in which a line shuts us at one of our decisions
+            open_.sum(), *[(open_ & (need > rate)).sum() for rate in LINES],  # players x hands
+            100 * d[d[:, 3] == 0, 2].sum() / hands,
+        ])
+    if only == "errors":
+        x = {k: np.array(v) for k, v in by.items()}
+        for i, rate in enumerate(LINES):
+            print(f"10 + {rate:g}, errors only: the three kinds ± {sum(x[k][:, 1 + i].var(ddof=1) / len(x[k]) for k in KINDS[:3]) ** 0.5 / 3:.2f}, the folk ± {x['folk'][:, 1 + i].std(ddof=1) / len(x['folk']) ** 0.5:.2f}; evenings {[len(x[k]) for k in KINDS]}")
+        return
+    say = lambda x: f"{x.mean():+.2f} ± {x.std(ddof=1) / len(x) ** 0.5:.2f}"
+    by = {k: np.array(by[k]) for k in KINDS if k in by}
+    for kind, x in by.items():
+        share = lambda a, b: f"{x[:, a].sum() / max(x[:, b].sum(), 1):.1%}"
+        print(f"{kind}, {len(x)} evenings: over our file {say(x[:, 0])}, of it through the told door alone {say(x[:, 9])}")
+        for i, rate in enumerate(LINES):
+            print(f"    10 + {rate:g}: costs {say(x[:, 1 + i])}; shuts us out in {share(4 + i, 3)} of the hands in which we are open; of the players let in today {share(7 + i, 6)} are over the line (some of them our untold door lets in all the same)")
+    three = [by[k] for k in KINDS[:3] if k in by]
+    if len(three) == 3:
+        for i, rate in enumerate(LINES):
+            mean, se = np.mean([x[:, 1 + i].mean() for x in three]), sum(x[:, 1 + i].var(ddof=1) / len(x) for x in three) ** 0.5 / 3
+            folk = by["folk"][:, 1 + i]
+            worse = max(mean, folk.mean())
+            print(f"10 + {rate:g}: the three kinds {mean:+.2f} ± {se:.2f}, the folk {say(folk)}: {'at most 1, worth it' if worse <= 1 else 'between 1 and 2, for the owner' if worse <= 2 else 'over 2, NO'}")
+
+
+if __name__ == "__main__":
+    {"costume": costume, "sum": cheat, "live": cheat, "ours": ours}[sys.argv[1]](*sys.argv[2:])

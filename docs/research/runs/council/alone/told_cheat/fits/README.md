@@ -113,6 +113,36 @@ How often the door is open to him if he does the same all evening:
 - **Without the doubles' word** the cheap costume is gone, and he changes to G. That helps while a strike is worth what it is today (+3.8 falls to +1.4), and little at 0.2 (+10.2 to +8.8).
 - **What it would cost us isn't known.** The rows on `claude/mixed-pots-1` (`../upper/rows.tar.xz`) keep only the least of the four sums for each player, not which kind it was. So nobody can read off them how many weak players D alone explains; a new run with the sums by kind would have to be played.
 
+## A tighter line for the told door (the plan, 31 December, 16:20 UTC, before its first figure)
+
+The manager's order of 15:49 UTC: the next exam may bring a more daring council, and at 10 + 0.2 the line has no room left. So: **10 + 0.15 and 10 + 0.1, no others,** everything else as in `next` (told, planning ahead). Two questions, each with a rule of its own. $0, the lab's files, this container.
+
+**Like you're five:** the door asks "do you play like any weak player I know?" We could ask more strictly. Then the cheat in his costume gets in less often. But some real weak players would be sent away too, and we live on them. How many, and what do we lose?
+
+### His side: what does the costume keep beside `second`?
+
+1. **By the sum,** at once: the 352 evenings of the section below, read off hand by hand at the tighter line (`tighter.py sum`). A hand that starts over the new line is shut and brings him nothing; what the costume costs him stays. Our untold door has no line, so of the hands that the new line shuts as many count as open as in the hands that today's line shuts (3.8%).
+2. **Really played,** because a door that shuts changes the play after it: 176 fresh evenings at 10 + 0.1 and 352 at 10 + 0.15, both on the cards 1,322,401 (`tighter.sh cheat`, `tighter.py live`). The one who takes all isn't played again: he meets the council without the lock, so his 120 evenings are the same at every line.
+3. **Which costume.** A tighter line may ask for another one. Before the live evenings the backwards sum over the 13 old costumes (`tighter.py costume`, rows of 30 December) says for each line which evening is best. If D at 0.05 all evening comes within 0.3 bb/100 of it by the middle worth, he wears that; if not, he wears the best plan.
+
+**What decides,** the same figure and bars as below (5 by the worth measured, 7.5 by the upper one; 20,000 draws of the evenings; HOLDS from 90% inside both bars, BREAKS up to 10%, NOT DECIDED between): **the old evenings read off and the new ones played, thrown together,** if he wears D at 0.05 and the two differ by less than 2 errors in what he gets from us. Otherwise the new ones alone. The figure of the old ones at 10 + 0.2 is known (-0.10 ± 0.65), at the tighter lines nobody has read it. All three are shown.
+
+### Our side: what does a line cost us at the weak tables?
+
+`claude/council-judge-1`'s ruler, changed for this question ([`tighter.rs`](tighter.rs)). His program prices only decisions at which every council is open; here the hands count at which the tighter one is shut. So `next`'s council sits and moves, and at every decision at which it is open the program writes down how tight a line everybody still in would pass, and whether our untold door is open too (that one has no line and stays as it is). Where its move isn't our file's, both are played out on the same 1,000 deals against the very players, and our file plays on, because a hand that the line shuts is our file's to the end. **What a line costs is the sum of these prices over the decisions that it shuts.** One evening gives both lines on one path.
+
+- **Checked in practice** (6 evenings, 1,322,440): councils that really carry 10 + 0.15 and 10 + 0.1 sat behind the same chair. At every one of the 1,949 decisions they were open, and moved, exactly as the reading says.
+- **Tables:** five of a kind, 300 hands: `formula`, `amateur`, `learned` (people of 1,316,671) and the folk's open people (1,317,841, 849, 859), tables 9,100 and up, cards 1,322,403 to 1,322,406. The lab file `mwi-1`.
+- **How many:** 64 rounds of the four. If the error of a line's cost is over 0.5 bb/100 in the mean of the three kinds or at the folk, 96, then 128 (`tighter.py ours WEAK errors` shows errors and no figure).
+- Not in it: that the notes and the evening would run another way after a shut hand (at the mixed tables read off and played were 0.2 ± 0.3 apart), and mixed tables, where the lines were read on 30 December (over our untold bot +12.7 at 0.2, +12.4 at 0.15, +11.8 at 0.1; at the folk +8.5, +7.5, +4.8, each ± 3 to 4).
+
+### The rule (the manager's)
+
+**A line is worth taking** if at least 90% of the draws lie inside both of his bars **and** it costs us 1 bb/100 or less, both in the mean of the three kinds and at the folk. Between 1 and 2 it is shown to the owner. Over 2 it is a no. The figure itself decides, its error stands beside it. If both lines are worth taking, the tighter one, because room is what is asked for. A line that is a no on our side isn't played on his; its sum is shown.
+Beside it, no bar: how often each line shuts us out, by kind; and what a strike may be worth before he keeps 5 (the room).
+
+**Order and time** (4 cores, nothing else runs): the weak tables, about 2 and a half hours; his evenings at 10 + 0.1, about 3 and a half; then 10 + 0.15, about 7. Together **about 13 hours**, so about 05:30 UTC on 1 January; the answer for 10 + 0.1 at about 22:30 UTC. Each part is read once, when it is whole. **Other machines can't take a share of his side** (the lab files lie on no branch, see below), and ours is too short to be worth the trouble.
+
 ## The told form beside `second`, 352 evenings (played 31 December 04:35 to 15:43 UTC, read once at 15:44)
 
 **NOT DECIDED by the rule: he stands on the bar.** 49.7% of the draws lie inside both bars; HOLDS needed 90%, BREAKS 10%. Nothing here adopts or stops anything; how safe is safe enough is the owner's to say.
