@@ -1645,6 +1645,14 @@
       "use": "What it costs never to have practised the house's cut (docs/research/runs/house_cut/README.md), $0: training 1,321,181 and 182 (two pairs of files, with the cut and without), 183 (the strangers), 184 (the strangers' card groups); cards 191 (among strangers that know the cut), 192 (among strangers that don't), 193 (the three weak kinds), 194 to 199 step 2, if it comes; practice that never counts 211 to 220. Weak tables of the tuning players 1,316,672 to 1,316,674.",
       "registered_in": "docs/research/runs/house_cut/README.md",
       "date": "2026-12-30"
+    },
+    {
+      "name": "why-small",
+      "milestone": "later",
+      "seeds": [1322121, 1322140],
+      "use": "Where on the river the agreed move loses at `small` (docs/research/runs/strong_map/WHY_SMALL.md), $0, a look: 1,322,121 and 123 five of `small`, 122 and 124 five of the outside bot, 140 the try; the rest held.",
+      "registered_in": "docs/research/runs/strong_map/WHY_SMALL.md",
+      "date": "2026-12-31"
     }
   ]
 }
