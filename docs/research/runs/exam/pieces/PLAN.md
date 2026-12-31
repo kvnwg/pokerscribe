@@ -6,11 +6,11 @@
 
 ## Three cases
 
-The council's piece is known: `deals=2 margin=0.7`, and beside it probably a tighter door, `fits=10:0.15` or `10:0.1`. The thinking's piece is leaning (`lean=0.75`), on our four advisers or on our own file alone. The manager names the line.
+The council's piece is known: `deals=2 margin=0.7`, and beside it probably a tighter door, `fits=10:0.15` or `10:0.1`. The thinking's piece is leaning (`lean=0.5`), on our four advisers or on our own file alone. The share is 0.5 and not 0.75, because at 0.75 somebody who knows everything wins 11.2 bb/100 more on the river, at 0.5 only 2.2 (claude/search-road-1, 18:57 UTC). The streets, `turn+river` or `river`, are said at the start. The manager names the line.
 
 | Line | The words, as `pieces.py sizes` knows them | Weak tables | Strong tables | Files a machine needs beside the usual ones |
 | --- | --- | --- | --- | --- |
-| **A** | the council's words; `lean=0.75` with `lean-on=` once each for `near`, `elder`, `other`, `coarse`; `lean-streets=turn+river`; `lean-when=shut` | `next` in both chairs, **the ruler with new deals** | at full size | the four, in their small form |
+| **A** | the council's words; `lean=0.5` with `lean-on=` once each for `near`, `elder`, `other`, `coarse`; `lean-streets=turn+river`; `lean-when=shut` | `next` in both chairs, **the ruler with new deals** | at full size | the four, in their small form |
 | **B** | the same, leaning on our own file `five` alone: no `lean-on=` | as A | at full size | none |
 | **C** | the council's words alone | as A | **asked only for "not behind"**: a small look, since among strong players the council is shut and the two bots are nearly always one | none |
 
@@ -29,7 +29,7 @@ It is in this very commit: main (dec71b75e), the panel's engine with leaning (fa
 In [`settings.json`](settings.json), `"pieces"`: the words with a space between them, in any order. For example:
 
 ```
-deals=2 margin=0.7 fits=10:0.15 lean=0.75 lean-on=near lean-on=elder lean-on=other lean-on=coarse lean-streets=turn+river lean-when=shut
+deals=2 margin=0.7 fits=10:0.15 lean=0.5 lean-on=near lean-on=elder lean-on=other lean-on=coarse lean-streets=turn+river lean-when=shut
 ```
 
 | Word | Where the program puts it |
@@ -86,8 +86,8 @@ Any other word is refused, and so is a path, a file that is asked twice, a word 
 It is the idea of `more_price` (claude/council-judge-1), with three differences:
 
 - **Nobody's book is opened.** Which cards somebody may hold is found out by asking him: a hand stays if he would have done the same with it at each of his moves. So the exam's sealed people can sit there as before.
-- **A coin says before each hand which of the two bots plays it.** Where today's bot always plays, what the new one gains by the spots it comes to later isn't seen; where the new one always plays, it is counted twice. Half and half, it nearly cancels.
-- **A third bot plays on for both** after the tried move: our council without its plan, because a plan inside a plan would take hours. What that leaves out is the reason for the plain chips below.
+- **A coin says before each hand which of the two bots plays it.** Where today's bot always plays, what the new one gains by the spots it comes to later isn't seen; where the new one always plays, it is counted twice. Half and half, the two mistakes work against each other, but they don't cancel, because a third, weaker bot plays on (next point).
+- **A third bot plays on for both** after the tried move: our council without its plan, because a plan inside a plan would take hours. So **the ruler is about 2 bb/100 too strict with the new bot** over the three weak kinds (an estimate: `formula` 1.3, `amateur` 3.8, `learned` 1.0; docs/research/runs/council/rest/THE_EXAMS_RULER.md on claude/council-judge-1): the new one stays in more hands, and what its own later moves would win there isn't counted. A pass stands; a bare no at the weak tables wouldn't be the last word. The page says so beside the figure, no figure is corrected, and the plain chips are expected to say about 2 more than the prices.
 
 **How it is held against plain chips:**
 
@@ -124,7 +124,7 @@ Made for 17 machines and at most 8 hours, from the start line to the last row:
 
 `pieces.py sizes A` (or `B`, `C`) prints all of the below again, from the settings.
 
-**Lines A and B.** What was measured on practice cards: the weak tables with `deals=2 margin=0.7`, 1,200 hands a kind; the strong tables with line B, 600 hands a table: a hand was off by 0.45, 0.54, 0.48 and 0.27 blinds and took 0.5, 0.5, 0.5 and 1.2 core seconds. 600 hands say little about rare big pots, so **twice that stands in the tables**. For line A, which leans on four more files, the panel reckons about a tenth more time for a line; its noise isn't measured, since the files aren't here. Plain chips, mixed tables and the attackers are estimates.
+**Lines A and B.** What was measured on practice cards: the weak tables with `deals=2 margin=0.7`, 1,200 hands a kind; the strong tables with line B, still with the share 0.75, which is the less calm one, 600 hands a table: a hand was off by 0.45, 0.54, 0.48 and 0.27 blinds and took 0.5, 0.5, 0.5 and 1.2 core seconds. 600 hands say little about rare big pots, so **twice that stands in the tables**. For line A, which leans on four more files, the panel reckons about a tenth more time for a line; its noise isn't measured, since the files aren't here. Plain chips, mixed tables and the attackers are estimates.
 
 | | Hands a test | One hand is off by | Error in one test | Both tests |
 | --- | ---: | ---: | ---: | ---: |
@@ -222,7 +222,7 @@ python3 docs/research/runs/exam/pieces/pieces.py close
 
 All on one machine, on practice seeds, with the engine of this kit.
 
-- **Line B** (`lean=0.75` on `five` alone, on the turn and the river) and **line A** (on four files, `four-flopturn` and `big-tree` standing in for the four that aren't here): a few hands at every kind of table that `pieces.py try` knows, the strong four, the weak three, two mixed ones, the plain chips, the ruler's checks and fcpa6. Everything ran. Line B also ran with leaning on the river alone, and so did a line that asks two advisers. A try with stand-ins says that the program runs, nothing about the files.
+- **Line B** (`lean=0.75` on `five` alone, on the turn and the river) and **line A** (on four files, `four-flopturn` and `big-tree` standing in for the four that aren't here): a few hands at every kind of table that `pieces.py try` knows, the strong four, the weak three, two mixed ones, the plain chips, the ruler's checks and fcpa6. Everything ran. Both had the share 0.75, as the order then was; 0.5 is the same program with another number. Line B also ran with leaning on the river alone, and so did a line that asks two advisers. A try with stand-ins says that the program runs, nothing about the files.
 - **Line C** wasn't tried by itself: its words are in both.
 - **The ruler's tests** (`engine/crates/exam/tests/seated_prices.rs`, 7) and the kit's (`tools/exam/tests/test_pieces.py`, 61) pass; so does the whole council suite. The seven ran before the engine with leaning was joined; they and the search suite run again on the joined one now, and this line will say how it ended.
 - **Not tried:** wide-T with these words; more than one machine with this form of the kit; the four advisers themselves; and the exam's own words, which are tried on the day.

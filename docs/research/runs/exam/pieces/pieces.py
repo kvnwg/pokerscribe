@@ -617,6 +617,7 @@ def read(cfg, got):
     lines += [row(f"- `{k}`", lambda w, t, k=k: over(cfg, figs, k, w, t), of(cfg, k)) for k in cfg["weak"]]
     lines.append(row("Two or three weak ones among strangers", lambda w, t: over(cfg, figs, "mixed", w, t), of(cfg, "mixed")))
     if case_of(cfg) != "b":
+        lines += ["", "**The prices at weak tables are about 2 bb/100 too strict with the new bot** (an estimate made before the exam, claude/council-judge-1, THE_EXAMS_RULER.md): a third, weaker bot plays on, and the new one stays in more hands. Nothing here is corrected for it."]
         lines += ["", f"**In plain chips,** each bot by itself through the first evenings of test 1, {hands([f'chips-{k}' for k in cfg['weak']])} hands: the pieces win **{over(cfg, figs, 'chips', tests=(1,))}** more; " + ", ".join(f"`{k}` {figs['chips-' + k]}" for k in cfg["weak"])
                   + f". The prices of the same evenings are {over(cfg, figs, 'chips', ' apart', tests=(1,))} away. The same bot with other dice reads {over(cfg, figs, 'dice', tests=(1,))}; the plain file in the council's place {figs['check-ruler']}, in plain chips {figs['check-ruler-chips']}."]
     elif all(n in figs for n in of(cfg, "shown", (1,))):
