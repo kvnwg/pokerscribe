@@ -6,6 +6,7 @@
 //!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--own 200] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--own-parts N] [--last-cards N] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]] [--turns whole:POT:RIVERS:RARE [--thinks NAME]]
+//!       [--price-on NAME [--deals 200]]
 //! ```
 //!
 //! The numbers are begun in their order. `--done`: what an earlier run wrote, its numbers aren't played again. `--minutes`: no number is begun
@@ -51,6 +52,9 @@
 //!
 //! `--last-cards 8`: for `more:`, among others who say their chances: a river of two is played with eight last cards, each an eighth (`exam::forks::Job::last_cards`).
 //!
+//! `--price-on NAME`: for one arm `more:NAME than NAME` at a table with weak players (`formula|amateur|learned|mixed:...`): every decision at which the two differ is priced on `--deals 200` deals drawn anew,
+//! `--deals 0`: no prices, each of the two plays the session by itself in plain chips. NAME plays on for both, a `council:` as our own without its plan (`exam::seated_prices`). Its figure stands in the way `own`; `file:NAME` seats a file without a memory in one of the two places.
+//!
 //! `ask:WORDS:NAME`: a council, one with a searcher or a file that also puts the one-blind question (`search::ask`). It keeps its notes for a table number.
 //!
 //! `apart:NAME than NAME`: the same for two that don't keep the same books, such as councils with other prices. Each plays the whole session by itself on the same
@@ -70,6 +74,7 @@ use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, R
 use exam::holes::Cut2;
 use exam::minds::{Asking, Both, Noted};
 use exam::moods::{Keeps, Moody, Sits};
+use exam::seated_prices::Pricing;
 use exam::tiny::Tiny;
 use exam::tricks::Trick;
 use exam::truth::Says;
@@ -191,6 +196,10 @@ fn main() -> Result<(), String> {
     }
     // A bot with a memory in a chair of its own.
     let remembering = |name: &str| -> Result<New, String> {
+        if let Some(file) = name.strip_prefix("file:") {
+            let file = open(file)?;
+            return Ok(Arc::new(move || Box::new(exam::seated_prices::Says(Arc::clone(&file)))));
+        }
         if chairs < 6 {
             return Err(format!("{name}: a bot with a memory sits here at a full table alone (--chairs)"));
         }
@@ -326,6 +335,17 @@ fn main() -> Result<(), String> {
     if seed < 0.0 {
         return Err("--seed is missing".into());
     }
+    let priced = match args.get("--price-on") {
+        None => None,
+        Some(on) => {
+            let [Arm { plays: Plays::Versus(bots), .. }] = &arms[..] else { return Err("--price-on: one arm, more:NAME than NAME".into()) };
+            if chairs < 6 || ["--stacks", "--own", "--side", "--until"].iter().any(|x| args.contains_key(x)) {
+                return Err("--price-on: six players with 100 big blinds, and every hand of the session".into());
+            }
+            Some(Pricing { plain: Arc::clone(&plain), bots: bots.clone(), on: remembering(on)?, five: five.clone(), players: number("--players", 1_316_601.0)? as u64, seed: seed as u64, hands: number("--hands", 300.0)? as u64,
+                deals: (number("--deals", 200.0)? as usize), leads: None })
+        }
+    };
     let job = Job {
         plain,
         arms,
@@ -402,7 +422,7 @@ fn main() -> Result<(), String> {
         while start.elapsed().as_secs_f64() < 60.0 * minutes && wrong.lock().expect("no panic").is_none() {
             let Some(&n) = left.get(next.fetch_add(1, Ordering::Relaxed)) else { break };
             let from = Instant::now();
-            let row = match job.row(n) {
+            let row = match priced.as_ref().map_or_else(|| job.row(n), |x| x.row(n)) {
                 Ok(row) => row,
                 Err(e) => {
                     *wrong.lock().expect("no panic") = Some(e);
