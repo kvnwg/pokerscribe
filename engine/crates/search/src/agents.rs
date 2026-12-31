@@ -307,6 +307,7 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
                 abstract_game::TableMenus::by_name(menu).ok_or_else(|| format!("menu={menu}: no such menu"))?
             }
         };
+        let adviser = named.adviser.map(|words| adviser_on(words, &named.base, &base)).transpose()?;
         let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near).offering(named.more);
         let crowd = named.many.map(|rounds| {
             let file = base.table.as_ref().or(base.patched.as_ref().map(|x| &x.1)).ok_or("many= thinks on one of our own files, blueprint:FILE")?;
@@ -327,6 +328,10 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
             (None, None, Some((reader, _))) => over.read_by(reader),
             (None, None, None) => over,
         };
+        let over = match adviser {
+            Some(adviser) => over.advised_by(Arc::new(adviser)),
+            None => over,
+        };
         let over = match &named.told {
             Some(them) => over.told(strategy_as_it_is(them)?.strategy),
             None => over,
@@ -339,6 +344,38 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
         Ok((Arc::new(over), base.ante))
     };
     Some(open().map_err(|e: String| format!("{name}: {e}")))
+}
+
+/// The adviser of a searcher on `opened`, which `base` names: our own file and the second one that `words` name, both read as `base` is, and our own
+/// file's bets.
+fn adviser_on(words: crate::adviser::Words, base: &str, opened: &Opened) -> Result<crate::adviser::Adviser, String> {
+    let under = base.strip_prefix(crate::patch::PREFIX).map_or(base, |x| x.rsplit_once('|').map_or(x, |y| y.0));
+    let how = under.strip_prefix("blueprint:").ok_or("adviser= is for a searcher on one of our own files, blueprint:FILE?tables=DIR, with a patch or without")?;
+    let how = how.split_once("?tables=").and_then(|(_, x)| x.find('&').map(|at| &x[at..])).unwrap_or("");
+    let (ours, file): (Arc<dyn crate::table::ActionModel + Send + Sync>, _) = match (&opened.table, &opened.patched) {
+        (Some(file), _) => (file.clone(), file),
+        (None, Some((patched, file))) => (Arc::new(crate::patch::Reader { patched: Arc::clone(patched), file: Arc::clone(file) as _ }), file),
+        (None, None) => return Err("adviser= is for a searcher on a table strategy file of ours".into()),
+    };
+    let name = format!("blueprint:{}?tables={}{how}", words.file, words.cards);
+    let second = strategy_as_it_is(&name)?;
+    check_ante(&name, second.ante, opened.ante)?;
+    let reads = second.table.clone().ok_or(format!("{name}: a table strategy file is needed"))?;
+    let them = |plays: &Shared, reads| crate::adviser::Them { plays: Arc::clone(plays), reads: Some(reads) };
+    Ok(crate::adviser::Adviser::new(words, them(&opened.strategy, ours), them(&second.strategy, reads), Arc::new(file.game().menus().clone())))
+}
+
+/// The name of the searcher that `name` is but for its `adviser=` and the words beside it, and that adviser, if it has them: [`crate::over::Over::advised_by`] makes the
+/// one of the other, and the two think only once.
+pub fn over_without_adviser(name: &str) -> Option<Result<(String, Arc<crate::adviser::Adviser>), String>> {
+    let rest = name.strip_prefix(crate::over::PREFIX)?;
+    let (options, base) = rest.split_once('@')?;
+    let left: Vec<&str> = options.split('&').filter(|o| !o.starts_with("adviser=") && !o.starts_with("adviser-")).collect();
+    let open = || {
+        let words = crate::over::Named::parse(rest)?.adviser.ok_or("adviser= is missing")?;
+        Ok((format!("{}{}@{base}", crate::over::PREFIX, left.join("&")), Arc::new(adviser_on(words, base, &strategy_as_it_is(base)?)?)))
+    };
+    (left.len() < options.split('&').count()).then(|| open().map_err(|e: String| format!("{name}: {e}")))
 }
 
 /// The name of the searcher that `name` is but for its `unless=odd`, if it has that word: [`crate::over::Over::resting`] makes the one of the other, and

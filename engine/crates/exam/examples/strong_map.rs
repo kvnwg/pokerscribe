@@ -11,7 +11,8 @@
 //!                              in `w` what each helper says that every move is worth
 //!      [--from 1]              after the flop: only decisions from this street on (3: the river)
 //!      [--again ROWS]          no hands of its own: the decisions of these rows (same --seed, --part and --draws) once more, on the same draws;
-//!                              without --bot, against the mix `b` that stands in them, so that nobody has to think again
+//!                              without --bot, against the mix `b` that stands in them, so that nobody has to think again; the mixes `c` of `--also` as well, and `ahead`
+//!                              then says how far each helper's pick is ahead of each of these, with the error
 //! ```
 //!
 //! The file sits in seat 0 with the button going round, `--others` in the five other seats. `--helpers` are other strong strategies: each picks a move as well, by
@@ -30,9 +31,10 @@
 use std::collections::HashMap;
 use std::sync::Arc;
 
-use lbr::{combo_cards, ActionProbs, PublicState, Strategy, NUM_COMBOS};
+use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, Deal, EvalRanker, Rng, State, Street};
 use rayon::prelude::*;
+use search::adviser::{plays, Draws, Them};
 use search::cards::mix;
 use search::table::ActionModel;
 use search::real::{board_at, config, rebuild, street_start};
@@ -41,160 +43,6 @@ use serde_json::{json, Value};
 const HERO: usize = 0;
 const PLAYERS: usize = 6;
 type Shared = Arc<dyn Strategy + Send + Sync>;
-
-/// Who sits in the other seats. `reads`: how a move is read that they may not make themselves (the helper's: by its two nearest sizes); without it, by their own chance of it.
-struct Them {
-    plays: Shared,
-    reads: Option<Arc<dyn ActionModel + Send + Sync>>,
-}
-
-fn unit(rng: &mut Rng) -> f64 {
-    (rng.next_u64() >> 11) as f64 / (1u64 << 53) as f64
-}
-
-/// A move of a strategy's own, drawn by its chances.
-fn plays(who: &Shared, state: &State, seat: usize, rng: &mut Rng, probs: &mut ActionProbs) -> Action {
-    probs.clear();
-    who.action_probs(&PublicState::new(state), state.hole_cards(seat), probs);
-    probs.sample(unit(rng)).expect("somebody decides")
-}
-
-/// By seat: every hand's chance to do what the seat did, summed up as it goes. `None` if one of them never does it.
-fn hands(state: &State, others: &Them) -> Option<Vec<Vec<f64>>> {
-    let all: Vec<[Card; 2]> = (0..NUM_COMBOS).map(combo_cards).collect();
-    let mut at = rebuild(&config(&PublicState::new(state)), &[], state.board());
-    let mut out = vec![vec![1.0; NUM_COMBOS]; PLAYERS];
-    for m in state.history() {
-        let seat = m.seat as usize;
-        if seat != HERO {
-            // Only hands that the board leaves are asked for.
-            let board = at.board().to_vec();
-            let live: Vec<usize> = (0..NUM_COMBOS).filter(|&c| out[seat][c] > 0.0 && !all[c].iter().any(|x| board.contains(x))).collect();
-            let list: Vec<[Card; 2]> = live.iter().map(|&c| all[c]).collect();
-            let mut p = vec![0.0; list.len()];
-            match &others.reads {
-                Some(file) => file.probs(&PublicState::new(&at), m.action, &list, &mut p),
-                None => others.plays.action_prob_for_range(&PublicState::new(&at), m.action, &list, &mut p),
-            }
-            let mut next = vec![0.0; NUM_COMBOS];
-            live.iter().zip(&p).for_each(|(&c, p)| next[c] = out[seat][c] * p);
-            out[seat] = next;
-        }
-        at.apply(m.action).expect("it was played");
-    }
-    let sums: Vec<Vec<f64>> = out.iter().map(|w| w.iter().scan(0.0, |s, &x| { *s += x; Some(*s) }).collect()).collect();
-    sums.iter().all(|s: &Vec<f64>| s[NUM_COMBOS - 1] > 1e-9).then_some(sums)
-}
-
-/// One way the others' hands and the rest of the board can be.
-fn deal(state: &State, sums: &[Vec<f64>], rng: &mut Rng) -> Option<Deal> {
-    let (board, own) = (state.board(), state.hole_cards(HERO));
-    let before = board.iter().chain(&own).fold(0u64, |u, &c| u | 1 << c);
-    'again: for _ in 0..20_000 {
-        let (mut used, mut hole) = (before, [own; PLAYERS]);
-        for seat in 1..PLAYERS {
-            let x = unit(rng) * sums[seat][NUM_COMBOS - 1];
-            let hand = combo_cards(sums[seat].partition_point(|&s| s <= x).min(NUM_COMBOS - 1));
-            let mask = 1u64 << hand[0] | 1 << hand[1];
-            if used & mask != 0 {
-                continue 'again;
-            }
-            used |= mask;
-            hole[seat] = hand;
-        }
-        let mut five = [0; 5];
-        five[..board.len()].copy_from_slice(board);
-        for c in &mut five[board.len()..] {
-            *c = loop {
-                let x = (unit(rng) * 52.0) as Card;
-                if used & 1 << x == 0 {
-                    used |= 1 << x;
-                    break x;
-                }
-            };
-        }
-        return Deal::new(&hole, five).ok();
-    }
-    None
-}
-
-/// What each move wins, in big blinds: draw by draw, all moves on the same draws. A move that is dropped gets no more of them.
-struct Draws<'a> {
-    state: &'a State,
-    file: &'a Shared,
-    others: &'a Them,
-    sums: Vec<Vec<f64>>,
-    moves: &'a [Action],
-    rng: Rng,
-    won: Vec<Vec<f32>>,
-}
-
-impl<'a> Draws<'a> {
-    fn new(state: &'a State, file: &'a Shared, others: &'a Them, moves: &'a [Action], seed: u64) -> Option<Draws<'a>> {
-        Some(Draws { state, file, others, sums: hands(state, others)?, moves, rng: Rng::new(seed), won: vec![Vec::new(); moves.len()] })
-    }
-
-    /// `n` draws more for the moves `of`.
-    fn more(&mut self, n: usize, of: &[usize]) -> Option<()> {
-        let cfg = config(&PublicState::new(self.state));
-        let bb = self.state.big_blind() as f64;
-        let mut probs = ActionProbs::new();
-        for _ in 0..n {
-            let deal = deal(self.state, &self.sums, &mut self.rng)?;
-            let mut start = State::new(&cfg, deal).expect("a table");
-            self.state.history().iter().for_each(|m| start.apply(m.action).expect("it was played"));
-            let again = self.rng.next_u64();
-            for &a in of {
-                let (mut s, mut rng) = (start.clone(), Rng::new(again));
-                s.apply(self.moves[a]).expect("a move of its own");
-                let won = loop {
-                    if s.is_folded(HERO) {
-                        break -(s.committed()[HERO] as f64);
-                    }
-                    let Some(seat) = s.current_player() else { break s.payouts(&EvalRanker).expect("over")[HERO] as f64 };
-                    let action = plays(if seat == HERO { self.file } else { &self.others.plays }, &s, seat, &mut rng, &mut probs);
-                    s.apply(action).expect("a move");
-                };
-                self.won[a].push((won / bb) as f32);
-            }
-        }
-        Some(())
-    }
-
-    fn mean(&self, a: usize) -> f64 {
-        self.won[a].iter().map(|&x| x as f64).sum::<f64>() / self.won[a].len().max(1) as f64
-    }
-
-    /// How much more `a` wins than a mix of moves, on the draws that all of them have, and the error of that.
-    fn ahead(&self, a: usize, mix: &[(usize, f64)]) -> (f64, f64) {
-        let n = mix.iter().map(|m| self.won[m.0].len()).chain([self.won[a].len()]).min().unwrap_or(0);
-        let (mut sum, mut squares) = (0.0, 0.0);
-        for i in 0..n {
-            let x = self.won[a][i] as f64 - mix.iter().map(|&(m, p)| p * self.won[m][i] as f64).sum::<f64>();
-            sum += x;
-            squares += x * x;
-        }
-        let n = n.max(2) as f64;
-        (sum / n, ((squares / n - (sum / n).powi(2)).max(0.0) / (n - 1.0)).sqrt())
-    }
-
-    /// The best move, after no more than `most` draws a move: 500 for each, then twice as many as long as two moves are close. `keep` are played on with to the end.
-    fn best(&mut self, most: usize, keep: &[usize]) -> Option<usize> {
-        let mut left: Vec<usize> = (0..self.moves.len()).collect();
-        let mut n = 500.min(most);
-        self.more(n, &left)?;
-        loop {
-            let best = *left.iter().max_by(|&&a, &&b| self.mean(a).total_cmp(&self.mean(b))).expect("a move");
-            let close: Vec<usize> = left.iter().copied().filter(|&a| a != best && { let (d, e) = self.ahead(best, &[(a, 1.0)]); d < 4.0 * e }).collect();
-            if close.is_empty() || 2 * n > most {
-                return Some(best);
-            }
-            left = (0..self.moves.len()).filter(|a| *a == best || close.contains(a) || keep.contains(a)).collect();
-            self.more(n, &left)?;
-            n *= 2;
-        }
-    }
-}
 
 struct Map {
     file: Shared,
@@ -217,24 +65,26 @@ fn name(action: Action) -> String {
 
 impl Map {
     /// What there is at a decision of seat 0. `None` if there is only one move.
-    /// `played`: the bot's mix here, known from an earlier row; else the bot is asked.
-    fn look(&self, state: &State, seed: u64, race: Option<usize>, played: Option<Vec<(Action, f64)>>) -> Option<Value> {
+    /// `played`: the bot's mix here, and those of the strategies beside it, known from an earlier row; else they are asked.
+    fn look(&self, state: &State, seed: u64, race: Option<usize>, played: Option<Vec<Vec<(Action, f64)>>>) -> Option<Value> {
         let public = PublicState::new(state);
         let mut probs = ActionProbs::new();
         self.file.action_probs(&public, state.hole_cards(HERO), &mut probs);
         // All the moves of the file's menu here, also those that it never makes with this hand.
         let (mut menu, mut mine) = (Vec::new(), probs.as_slice().to_vec());
         abstract_game::Offers::offer(&self.menus, state, &mut menu);
-        let bots = played.or_else(|| self.bot.as_ref().map(|bot| {
+        let known = played.as_ref().map(|x| x[1..].to_vec());
+        let bots = played.map(|x| x[0].clone()).or_else(|| self.bot.as_ref().map(|bot| {
             probs.clear();
             bot.action_probs(&public, state.hole_cards(HERO), &mut probs);
             probs.as_slice().to_vec()
         }));
-        let also: Vec<Vec<(Action, f64)>> = self.also.iter().map(|its| {
+        let again = known.is_some();
+        let also: Vec<Vec<(Action, f64)>> = known.unwrap_or_else(|| self.also.iter().map(|its| {
             probs.clear();
             its.action_probs(&public, state.hole_cards(HERO), &mut probs);
             probs.as_slice().to_vec()
-        }).collect();
+        }).collect());
         menu.extend(bots.iter().chain(&also).flatten().map(|m| m.0));
         for a in menu {
             if mine.iter().all(|m| m.0 != a) && state.legal_actions().allows(a) {
@@ -252,8 +102,8 @@ impl Map {
         let every: Vec<usize> = (0..moves.len()).collect();
 
         // The move that the draws of `them` pick, and how far it is ahead of the file's mix (and of the bot's) on these same draws.
-        let pick = |them: &Them, seed: u64| -> Option<(usize, usize, (f64, f64), (f64, f64), Vec<f64>)> {
-            let mut its = Draws::new(state, &self.file, them, &moves, seed)?;
+        let pick = |them: &Them, seed: u64| -> Option<(usize, usize, (f64, f64), (f64, f64), Vec<f64>, Vec<(f64, f64)>)> {
+            let mut its = Draws::new(&public, state.hole_cards(HERO), &*self.file, them, &moves, seed)?;
             let best = match race {
                 Some(most) => its.best(most, &used)?,
                 None => {
@@ -261,9 +111,9 @@ impl Map {
                     (0..moves.len()).max_by(|&a, &b| its.mean(a).total_cmp(&its.mean(b)))?
                 }
             };
-            Some((best, its.won[best].len(), its.ahead(best, &file), bot.as_ref().map_or((0.0, 0.0), |b| its.ahead(best, b)), (0..moves.len()).map(|a| its.mean(a)).collect()))
+            Some((best, its.won[best].len(), its.ahead(best, &file), bot.as_ref().map_or((0.0, 0.0), |b| its.ahead(best, b)), (0..moves.len()).map(|a| its.mean(a)).collect(), also.iter().map(|m| its.ahead(best, m)).collect()))
         };
-        let (x, n, seen, seen_bot, _) = pick(&self.others, mix(seed ^ 1))?;
+        let (x, n, seen, seen_bot, ..) = pick(&self.others, mix(seed ^ 1))?;
         // Somebody else's idea of the same spot. If it says that nobody could come here, the file's move stands.
         let asking = std::time::Instant::now();
         let helped: Vec<_> = self.helpers.iter().enumerate().map(|(i, them)| pick(them, mix(seed ^ 2 ^ (i as u64) << 8))).collect();
@@ -271,7 +121,7 @@ impl Map {
         let mut asked: Vec<usize> = used.iter().copied().chain([x]).chain(helped.iter().flatten().map(|h| h.0)).collect();
         asked.sort_unstable();
         asked.dedup();
-        let mut pays = Draws::new(state, &self.file, &self.others, &moves, mix(seed ^ 3))?;
+        let mut pays = Draws::new(&public, state.hole_cards(HERO), &*self.file, &self.others, &moves, mix(seed ^ 3))?;
         if asked.len() > 1 {
             pays.more(n.max(self.draws / 2), &asked)?;
         }
@@ -311,6 +161,9 @@ impl Map {
                 its.iter().for_each(|&(a, p)| c[a] = round(p));
                 c
             }).collect::<Vec<_>>());
+            if again {
+                line["ahead"] = json!((0..also.len()).map(|c| helped.iter().map(|h| h.as_ref().map(|h| two(h.5[c]))).collect::<Vec<_>>()).collect::<Vec<_>>());
+            }
             line["w"] = json!(helped.iter().map(|h| h.as_ref().map(|h| h.4.iter().map(|&w| round(w)).collect::<Vec<_>>())).collect::<Vec<_>>());
         }
         Some(line)
@@ -365,7 +218,7 @@ fn main() -> Result<(), String> {
                             let own = [hi * 4, lo * 4 + u8::from(!suited)];
                             *spots.entry((state.button() as u8, state.history().iter().map(|m| m.action).collect(), own)).or_default() += 1;
                         }
-                        let action = plays(if seat == HERO { &map.file } else { &map.others.plays }, &state, seat, &mut rng, &mut probs);
+                        let action = plays(if seat == HERO { &*map.file } else { &*map.others.plays }, &state, seat, &mut rng, &mut probs);
                         state.apply(action).expect("a move");
                     }
                     spots
@@ -407,11 +260,13 @@ fn main() -> Result<(), String> {
                         state.apply(action(word)).expect("it was played");
                     }
                     // What the bot did there stands in the row (rounded), so it needn't think again.
-                    let played = row["b"].as_array().filter(|_| map.bot.is_none()).map(|b| {
-                        let all: Vec<(Action, f64)> = row["moves"].as_array().expect("moves").iter().zip(b).map(|(m, p)| (action(m.as_str().expect("a move")), p.as_f64().expect("a chance"))).collect();
+                    let mixed = |b: &Value| -> Vec<(Action, f64)> {
+                        let b = b.as_array().expect("a mix").iter().map(|p| p.as_f64().expect("a chance"));
+                        let all: Vec<(Action, f64)> = row["moves"].as_array().expect("moves").iter().map(|m| action(m.as_str().expect("a move"))).zip(b).collect();
                         let sum: f64 = all.iter().map(|x| x.1).sum();
                         all.into_iter().map(|(a, p)| (a, p / sum)).filter(|x| x.1 > 0.0).collect()
-                    });
+                    };
+                    let played = (map.bot.is_none() && row["b"].is_array()).then(|| [&row["b"]].into_iter().chain(row["c"].as_array().into_iter().flatten()).map(mixed).collect());
                     if let Some(mut x) = map.look(&state, mix(mix(seed ^ 0x6472_6177) ^ hand) ^ nth, None, played) {
                         x["hand"] = json!(hand);
                         println!("{x}");
@@ -436,7 +291,7 @@ fn main() -> Result<(), String> {
                             }
                         }
                     }
-                    let action = plays(if seat == HERO { hero } else { &map.others.plays }, &state, seat, &mut rng, &mut probs);
+                    let action = plays(if seat == HERO { &**hero } else { &*map.others.plays }, &state, seat, &mut rng, &mut probs);
                     state.apply(action).expect("a move");
                 }
                 count_won(&state);
@@ -451,7 +306,7 @@ fn main() -> Result<(), String> {
                     if seat == HERO && state.street() == Street::Preflop && spot.is_null() {
                         spot = json!(state.history().iter().map(|m| name(m.action)).collect::<Vec<_>>().join(" "));
                     }
-                    let action = plays(if seat == HERO { &map.file } else { &map.others.plays }, &state, seat, &mut rng, &mut probs);
+                    let action = plays(if seat == HERO { &*map.file } else { &*map.others.plays }, &state, seat, &mut rng, &mut probs);
                     state.apply(action).expect("a move");
                 }
                 count_won(&state);

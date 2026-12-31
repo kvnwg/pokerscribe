@@ -1,0 +1,243 @@
+//! Moves that two files agree on (`search::adviser`, `adviser=` in an `over:` name): where nobody is asked or the two don't agree it is today's searcher to the last digit, an agreed
+//! move is one that both files put ahead by their own play-outs, the same question always has the same answer, and after a move that the thinking didn't know the file plays the round out.
+
+use std::collections::HashMap;
+use std::sync::Arc;
+
+use abstract_game::{preflop_class, Bucketer, Card, Menus, Size, Street, TableGame, TableMenus};
+use blueprint::{StrategyFile, TableBlueprint};
+use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver as _};
+use lbr::{card_mask, combo_cards, ActionProbs, PublicState, Strategy, NUM_COMBOS};
+use nlhe::{Action, Config, State};
+use search::adviser::{all_in, Adviser, Draws, Them, Words, KNOWN};
+use search::cards::eval_card;
+use search::over::{Helper, Named, Over};
+use search::six::Limit;
+
+const PLAYERS: usize = 4;
+const STACK_BB: u32 = 20;
+
+/// The 169 starting hands, then the category of the best hand.
+#[derive(Clone, Copy, Debug, Default)]
+struct Category;
+
+impl Bucketer for Category {
+    fn num_buckets(&self, street: Street) -> u64 {
+        if street == Street::Preflop { 169 } else { 9 }
+    }
+    fn bucket(&self, hole: [Card; 2], board: &[Card]) -> u64 {
+        if board.is_empty() {
+            return preflop_class(hole) as u64;
+        }
+        let cards: Vec<eval::Card> = hole.iter().chain(board).map(|&c| eval_card(c)).collect();
+        eval::eval(&cards).category() as u64
+    }
+}
+
+type File = TableBlueprint<Category>;
+
+/// A table file of four at 20 big blinds, trained briefly on one thread, on other cards for every `seed`.
+fn file(seed: u64) -> Arc<File> {
+    use Size::*;
+    let menus = TableMenus::from_menus(&Menus {
+        streets: [vec![vec![Times(3.0), AllIn], vec![AllIn]], vec![vec![Pot(0.5), Pot(1.0), AllIn], vec![AllIn]], vec![vec![Pot(0.5), Pot(1.0), AllIn], vec![AllIn]], vec![vec![Pot(0.5), AllIn], vec![AllIn]]],
+        limp: true,
+    });
+    let game = || TableGame::new(PLAYERS, STACK_BB, &menus, Category, 1 << 22).unwrap();
+    let mut solver = Mccfr::new(game(), MccfrConfig::new(Sampling::External, seed));
+    solver.run(if cfg!(debug_assertions) { 300 } else { 3_000 });
+    let file = StrategyFile::from_table_solver(&solver, None, None, 0.0).file;
+    Arc::new(TableBlueprint::new(game(), file).unwrap())
+}
+
+const THINKS: &str = "streets=flop+turn+river&live=4/2/s8&live-turn=4/2/s8&iters=12/12/12&stop=0.001&blind=0.2&known=0.01";
+const PLAYS: usize = 120;
+
+fn searcher(file: &Arc<File>) -> Over<File> {
+    let named = Named::parse(&format!("{THINKS}@x")).unwrap();
+    let over = Over::new(Arc::clone(file), Arc::new(file.game().menus().clone()), named.settings, Limit::default(), true).unwrap();
+    over.guessing(named.guess).unwrap().staying(named.near).read_by(file.clone()).looking_on(file.clone())
+}
+
+fn them(file: &Arc<File>) -> Them {
+    Them { plays: file.clone(), reads: Some(file.clone()) }
+}
+
+fn adviser(ours: &Arc<File>, second: &Arc<File>, words: &[(&str, &str)]) -> Arc<Adviser> {
+    let mut its = Words::parse("second,cards").unwrap();
+    its.read("plays", &PLAYS.to_string()).unwrap();
+    words.iter().for_each(|(k, v)| its.read(k, v).unwrap());
+    Arc::new(Adviser::new(its, them(ours), them(second), Arc::new(ours.game().menus().clone())))
+}
+
+fn ask(bot: &dyn Strategy, public: &PublicState<'_>, hand: [Card; 2]) -> ActionProbs {
+    let mut p = ActionProbs::new();
+    bot.action_probs(public, hand, &mut p);
+    p
+}
+
+/// Hands of four played by `bot`, with calls before the flop more often than it would, so that streets of two come up. `each` sees every decision.
+fn play(bot: &dyn Strategy, from: u64, deals: u64, mut each: impl FnMut(&PublicState<'_>, [Card; 2], bool)) {
+    let config = Config::new(&[2_000; PLAYERS], 50, 100, 0, 0).unwrap();
+    let mut rng = Rng::new(from);
+    for deal in 0..deals {
+        let (mut state, mut began) = (State::from_seed(&config, from + deal), 0);
+        while let Some(seat) = state.current_player() {
+            let public = PublicState::new(&state);
+            if public.history().last().is_none_or(|m| m.street != state.street()) {
+                began = state.active_mask().count_ones();
+            }
+            each(&public, state.hole_cards(seat), began == 2 && state.street() != Street::Preflop);
+            let p = ask(bot, &public, state.hole_cards(seat));
+            assert!((p.total() - 1.0).abs() < 1e-6);
+            state.apply(p.sample(rng.next_f64()).unwrap()).unwrap();
+        }
+    }
+}
+
+#[test]
+fn an_agreed_move_is_one_that_both_files_put_ahead() {
+    let (ours, second) = (file(5), file(6));
+    let today = searcher(&ours);
+    let bot = today.advised_by(adviser(&ours, &second, &[]));
+    // The same bot built by itself, and one with other dice.
+    let (alone, dice) = (searcher(&ours).advised_by(adviser(&ours, &second, &[])), today.advised_by(adviser(&ours, &second, &[("salt", "2")])));
+    let (mut asked, mut agreed, mut other, mut ranges) = (0, 0, 0, 0);
+    play(&bot, 900, if cfg!(debug_assertions) { 60 } else { 200 }, |public, hand, two| {
+        let (p, was) = (ask(&bot, public, hand), ask(&today, public, hand));
+        assert_eq!(p, ask(&alone, public, hand), "side by side as alone, and asked again as before");
+        if !two {
+            assert_eq!(p, was, "nobody is asked before the flop or with three and more in");
+            return;
+        }
+        asked += 1;
+        other += usize::from(ask(&dice, public, hand) != p);
+        // One hand and a range get the same answer.
+        if asked % 10 == 0 {
+            let every: Vec<[Card; 2]> = (0..NUM_COMBOS).map(combo_cards).filter(|h| card_mask(h) & card_mask(public.board()) == 0).step_by(97).chain([hand]).collect();
+            for &(a, x) in p.as_slice() {
+                let mut row = vec![0.0; every.len()];
+                bot.action_prob_for_range(public, a, &every, &mut row);
+                assert_eq!(row[every.len() - 1], x);
+                every.iter().zip(&row).for_each(|(h, &x)| assert_eq!(ask(&bot, public, *h).prob(a), x));
+            }
+            ranges += 1;
+        }
+        if p == was {
+            return;
+        }
+        // Another play than the thinking's: one agreed move, or the file's own mix after a move that the thinking didn't know.
+        let mut own = ActionProbs::new();
+        ours.action_probs(public, hand, &mut own);
+        if p.as_slice().len() > 1 || p == own {
+            return;
+        }
+        let (action, chance) = p.as_slice()[0];
+        assert!(chance == 1.0 && !all_in(public, action) && own.prob(action) >= 0.01, "{action} {own:?}");
+        // By thousands of other draws the pick is the best or close to it for our own file as for the second one: its lead can't be far below nothing.
+        let moves: Vec<Action> = own.as_slice().iter().chain(was.as_slice()).map(|x| x.0).chain([action]).fold(Vec::new(), |mut all, a| { if !all.contains(&a) { all.push(a) } all });
+        let mix: Vec<(usize, f64)> = was.as_slice().iter().map(|x| (moves.iter().position(|&a| a == x.0).unwrap(), x.1)).collect();
+        for its in [them(&ours), them(&second)] {
+            let mut draws = Draws::new(public, hand, &*ours, &its, &moves, 77 + agreed).unwrap();
+            draws.pick(1_000, &mix).unwrap();
+            let (lead, error) = draws.ahead(moves.iter().position(|&a| a == action).unwrap(), &mix);
+            assert!(lead > -5.0 * error - 1.0, "{action}: {lead} ± {error}");
+        }
+        agreed += 1;
+    });
+    let counts = bot.adviser().unwrap().counts();
+    println!("{asked} asked, {agreed} agreed, {other} otherwise with other dice, {ranges} ranges, {counts:?}");
+    assert!(asked > 15 && agreed > 3 && other > 0 && ranges > 0 && counts.agreed >= agreed);
+}
+
+#[test]
+fn the_word_changes_nothing_where_it_has_nothing_to_say() {
+    let (ours, second) = (file(5), file(6));
+    let today = searcher(&ours);
+    // Nobody is ever ahead by so many errors but where a move is ahead on every draw; and one that is asked on the river alone.
+    let (deaf, river) = (today.advised_by(adviser(&ours, &second, &[("least", "0.5"), ("lead", "10")])), today.advised_by(adviser(&ours, &second, &[("streets", "river")])));
+    let (mut same, mut early) = (0, 0);
+    play(&today, 1_900, if cfg!(debug_assertions) { 60 } else { 300 }, |public, hand, two| {
+        let was = ask(&today, public, hand);
+        same += usize::from(two && ask(&deaf, public, hand) == was);
+        if public.street() != Street::River {
+            assert_eq!(ask(&river, public, hand), was);
+            early += usize::from(two);
+        }
+    });
+    assert!(same > 15 && early > 10, "{same} {early}");
+}
+
+/// After an agreed move that the solve makes with less than [`KNOWN`] the file plays the rest of the round, unless both files agree on something once more.
+#[test]
+fn after_a_move_that_the_thinking_does_not_know_the_file_plays_the_round_out() {
+    let (ours, second) = (file(5), file(6));
+    let today = searcher(&ours);
+    let bot = today.advised_by(adviser(&ours, &second, &[("least", "0"), ("lead", "0")]));
+    let mut made: HashMap<String, bool> = HashMap::new();
+    let (mut strayed, mut files) = (0, 0);
+    play(&bot, 2_900, if cfg!(debug_assertions) { 150 } else { 400 }, |public, hand, two| {
+        if !two {
+            return;
+        }
+        let me = public.current_player().unwrap();
+        let key = format!("{me}{hand:?}{:?}{}", public.board(), public.street() as u8);
+        let (p, was) = (ask(&bot, public, hand), ask(&today, public, hand));
+        if made.get(&key).copied().unwrap_or(false) {
+            strayed += 1;
+            let own = ask(&*ours, public, hand);
+            files += usize::from(p == own);
+            assert!(p == own || p.as_slice().len() == 1, "{p:?} {own:?}");
+        }
+        if let [(action, _)] = p.as_slice()[..] {
+            *made.entry(key).or_default() |= was.prob(action) < KNOWN;
+        }
+    });
+    println!("{strayed} decisions after one, {files} of them the file's");
+    assert!(strayed > 0);
+}
+
+/// Somebody who knows what the others hold on the river.
+struct Knows;
+
+impl Helper for Knows {
+    fn knows(&self, at: &PublicState<'_>) -> bool {
+        at.street() == Street::River
+    }
+    fn hands(&self, _: &State, _: usize, _: usize) -> Vec<f64> {
+        vec![1.0; NUM_COMBOS]
+    }
+}
+
+#[test]
+fn it_rests_where_a_helper_knows_the_hands() {
+    let (ours, second) = (file(5), file(6));
+    let today = Arc::new(searcher(&ours));
+    let bot = Arc::new(today.advised_by(adviser(&ours, &second, &[("lead", "0")])));
+    let (helped, plain) = (bot.helped_by(Arc::new(Knows)), today.helped_by(Arc::new(Knows)));
+    let (mut river, mut before) = (0, 0);
+    play(&*today, 3_900, if cfg!(debug_assertions) { 60 } else { 300 }, |public, hand, two| {
+        if !two {
+            return;
+        }
+        if public.street() == Street::River {
+            assert_eq!(ask(&helped, public, hand), ask(&plain, public, hand));
+            river += 1;
+        } else {
+            assert_eq!(ask(&helped, public, hand), ask(&*bot, public, hand));
+            before += usize::from(ask(&*bot, public, hand) != ask(&*today, public, hand));
+        }
+    });
+    assert!(river > 3 && before > 0, "{river} {before}");
+}
+
+#[test]
+fn the_name_is_read_and_wrong_ones_refused() {
+    let named = |words: &str| Named::parse(&format!("{words}@blueprint:x?tables=y"));
+    assert_eq!(named(THINKS).unwrap().adviser, None);
+    let its = named(&format!("{THINKS}&adviser-plays=1000&adviser=second.bps,cards&adviser-least=0")).unwrap().adviser.unwrap();
+    assert_eq!((its.file.as_str(), its.cards.as_str(), its.plays, its.least), ("second.bps", "cards", 1000, 0.0));
+    for wrong in ["&adviser=second.bps", "&adviser-plays=1000", "&adviser=a,b&adviser-plays=1", "&adviser=a,b&adviser-what=1", "&adviser=a,b&menu=six-lean", "&adviser=a,b&adviser=a,b"] {
+        assert!(named(&format!("{THINKS}{wrong}")).is_err(), "{wrong}");
+    }
+}

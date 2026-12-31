@@ -59,6 +59,7 @@
 //!   (`docs/research/runs/pluribus_yardstick/`).
 
 pub mod adapt;
+pub mod adviser;
 pub mod adapt_host;
 pub mod agent;
 pub mod agents;
