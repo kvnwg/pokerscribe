@@ -260,8 +260,8 @@ fn it_rests_where_a_helper_knows_the_hands() {
 fn the_name_is_read_and_wrong_ones_refused() {
     let named = |words: &str| Named::parse(&format!("{words}@blueprint:x?tables=y"));
     assert_eq!(named(THINKS).unwrap().adviser, None);
-    let its = named(&format!("{THINKS}&adviser-plays=1000&adviser=second.bps,cards&adviser-least=0.01")).unwrap().adviser.unwrap();
-    assert_eq!((its.file.as_str(), its.cards.as_str(), its.plays, its.least), ("second.bps", "cards", 1000, 0.01));
+    let its = named(&format!("{THINKS}&adviser-plays=2000&adviser=second.bps,cards&adviser-least=0.01")).unwrap().adviser.unwrap();
+    assert_eq!((its.file.as_str(), its.cards.as_str(), its.plays, its.least), ("second.bps", "cards", 2000, 0.01));
     for wrong in ["&adviser=second.bps", "&adviser-plays=1000", "&adviser=a,b&adviser-plays=1", "&adviser=a,b&adviser-what=1", "&adviser=a,b&menu=six-lean", "&adviser=a,b&adviser=a,b"] {
         assert!(named(&format!("{THINKS}{wrong}")).is_err(), "{wrong}");
     }

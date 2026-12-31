@@ -14,7 +14,7 @@
 //! - Where a helper knows the others' hands ([`crate::over::Over::helped_by`]) nobody is asked: both files believe that the others play as files do.
 //!
 //! By name, in `over:` ([`crate::over`]): `adviser=FILE,CARDS`, the second file and its card groups, read as our own file is (`read=` of the base). Beside it
-//! `adviser-plays=4000` (play-outs a move for each file), `adviser-lead=1`, `adviser-least=0` (`0.01`: never a move that our file makes less than once in 100), `adviser-salt=1`, `adviser-streets=flop+turn+river` and
+//! `adviser-plays=1000` (play-outs a move for each file; 4,000 won no more, -0.1 ± 0.3), `adviser-lead=1`, `adviser-least=0` (`0.01`: never a move that our file makes less than once in 100), `adviser-salt=1`, `adviser-streets=flop+turn+river` and
 //! `adviser-cores=1` (as many share the play-outs of one move; the answer is the same with any number).
 //!
 //! [`Draws`] are the play-outs, shared with the map of strong tables (`engine/crates/exam/examples/strong_map.rs`), whose figures they were measured with.
@@ -58,7 +58,7 @@ impl Words {
     /// `FILE,CARDS`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
         let (file, cards) = value.split_once(',').filter(|(f, c)| !f.is_empty() && !c.is_empty() && !c.contains(',')).ok_or(format!("{value}: FILE,CARDS"))?;
-        Ok(Words { file: file.into(), cards: cards.into(), plays: 4000, lead: 1.0, least: 0.0, salt: 1, streets: [true; 3], cores: 1 })
+        Ok(Words { file: file.into(), cards: cards.into(), plays: 1000, lead: 1.0, least: 0.0, salt: 1, streets: [true; 3], cores: 1 })
     }
 
     /// One of the words beside it, `key` without its `adviser-`.
@@ -376,11 +376,11 @@ mod tests {
     #[test]
     fn the_words_are_read_and_wrong_ones_refused() {
         let mut words = Words::parse("a/second.bps,cards/k60").unwrap();
-        assert_eq!((words.file.as_str(), words.cards.as_str(), words.plays, words.lead, words.least, words.salt, words.streets), ("a/second.bps", "cards/k60", 4000, 1.0, 0.0, 1, [true; 3]));
-        for (key, value) in [("plays", "1000"), ("lead", "2.5"), ("least", "0.01"), ("salt", "7"), ("cores", "4"), ("streets", "flop+turn")] {
+        assert_eq!((words.file.as_str(), words.cards.as_str(), words.plays, words.lead, words.least, words.salt, words.streets), ("a/second.bps", "cards/k60", 1000, 1.0, 0.0, 1, [true; 3]));
+        for (key, value) in [("plays", "4000"), ("lead", "2.5"), ("least", "0.01"), ("salt", "7"), ("cores", "4"), ("streets", "flop+turn")] {
             words.read(key, value).unwrap();
         }
-        assert_eq!((words.plays, words.lead, words.least, words.salt, words.streets, words.cores), (1000, 2.5, 0.01, 7, [true, true, false], 4));
+        assert_eq!((words.plays, words.lead, words.least, words.salt, words.streets, words.cores), (4000, 2.5, 0.01, 7, [true, true, false], 4));
         for (key, value) in [("plays", "10"), ("lead", "-1"), ("least", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
             assert!(words.read(key, value).is_err(), "{key}={value}");
         }

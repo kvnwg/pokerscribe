@@ -9,7 +9,7 @@ In the lab they win: +6.2 ± 1.2 bb/100 on fresh hands over our thinking bot at 
 **Our whole best bot of today** ([`../../exam/braver/FROZEN_BRAVER.md`](../../exam/braver/FROZEN_BRAVER.md), to the letter: file, mend, council, thinking) **with the word `adviser=`, less the same bot without it.** Both sit in one chair on the same hands and share each solve (`forks`, `more:A than B`), so the difference is the agreed moves alone.
 
 - **The second file is `four-flopturn`:** our file's tree, four times the practice, finer card groups on the flop and the turn, the same ones on the river. It sits at none of the tables.
-- The word's numbers are its defaults: a move that both files put ahead by more than one error, by 4,000 play-outs each; never an all-in; no brake.
+- The word's numbers are its defaults: a move that both files put ahead by more than one error, by 1,000 play-outs each; never an all-in; no brake.
 
 | Table: five of | Why |
 | --- | --- |

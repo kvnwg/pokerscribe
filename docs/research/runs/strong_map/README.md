@@ -326,12 +326,22 @@ The manager wants the engine's word built while `two-b2` plays; the verdict stil
 
 3.1 errors, 2.5 asked: the word goes without it (`adviser-least=0`; `0.01` brings it back). Nearly all of the difference is at A's table. So a third of the gain comes from moves that our file as good as never makes, and those are the ones a watcher would notice first. The clever enemy's measurement below should therefore ask both forms.
 
+**2. 1,000 play-outs a move are enough (READ, 05:07 UTC).** The same decisions, the first 1,000 of the same draws:
+
+| | All three | The outside bot's | A's | B's |
+| --- | ---: | ---: | ---: | ---: |
+| 4,000 | +5.48 ± 0.91 | +3.96 ± 1.24 | +10.90 ± 1.55 | +1.58 ± 1.89 |
+| 1,000 | +5.57 ± 0.86 | +4.24 ± 1.21 | +10.59 ± 1.52 | +1.87 ± 1.71 |
+| **4,000 less 1,000** | **-0.09 ± 0.32** | -0.28 ± 0.45 | +0.31 ± 0.30 | -0.29 ± 0.78 |
+
+They aren't behind at all, so by the rule the word takes 1,000.
+
 ### The word in the engine (built 03:45 to 04:12 UTC, off unless it is named; the verdict on it still waits)
 
 `over:adviser=FILE,CARDS&...` (behind `both:COUNCIL|` as well). `agree=`, which the manager proposed, is already a word of the council's. The code: `engine/crates/search/src/adviser.rs`, and a few lines of `over.rs`.
 
-- **What it does.** Wherever the thinking works out a move by itself (pots of two, flop to river), our own file and the named one each play every move of the menu out 4,000 times on the same draws: the other's hand by that file's chances after the hand so far, he on by that file, we on by ours. If both pick the same move, each ahead of the thinker's own mix by more than one error, and it isn't an all-in, it is played. Everything else stays the thinker's.
-- **Its numbers:** `adviser-plays=4000` (play-outs a move), `adviser-lead=1` (the lead, in errors), `adviser-least=0` (`0.01` is the brake: never a move that our file makes less than once in 100 with that hand; point 1 above took it away), `adviser-streets=` (all three), `adviser-cores=1`, `adviser-salt=1`.
+- **What it does.** Wherever the thinking works out a move by itself (pots of two, flop to river), our own file and the named one each play every move of the menu out 1,000 times on the same draws: the other's hand by that file's chances after the hand so far, he on by that file, we on by ours. If both pick the same move, each ahead of the thinker's own mix by more than one error, and it isn't an all-in, it is played. Everything else stays the thinker's.
+- **Its numbers:** `adviser-plays=1000` (play-outs a move; 4,000 until point 2 above was read), `adviser-lead=1` (the lead, in errors), `adviser-least=0` (`0.01` is the brake: never a move that our file makes less than once in 100 with that hand; point 1 above took it away), `adviser-streets=` (all three), `adviser-cores=1`, `adviser-salt=1`.
 - **The same question, the same answer.** The draws come from the hand so far, our two cards and the salt, and are cut into pieces of 500 with dice of their own, so the number of cores changes nothing.
 - **What we show stays the thinker's.** On later streets the hands that we could have made our bets with are those of its solve, not of the agreed moves. After an agreed move that the solve makes less than 1 time in 100, our file plays the rest of that street, with both files asked again.
 - **An open council.** The thinker sits behind it and plays where it leaves the file's move alone. There the word works too. At weak tables it has not been measured.
