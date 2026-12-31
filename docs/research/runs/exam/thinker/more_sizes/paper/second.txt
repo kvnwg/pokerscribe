@@ -1,0 +1,5 @@
+turns: 11.9 in 100 hands, 170 solved, 0 failed; the middle is known to about 0.180% of the pot; slowest 477 s
+rivers: 8.3 in 100 hands, 422 solved, 0 failed; the middle is known to about 0.035% of the pot; slowest 6 s
+
+                      turns, first to act      turns, last to act    rivers, first to act     rivers, last to act            in all
+b0.25+b0.33+b0.75           +0.163 ± 0.038           +0.093 ± 0.023           +0.091 ± 0.011           +0.010 ± 0.002     +0.357 ± 0.046

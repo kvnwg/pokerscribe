@@ -186,7 +186,7 @@ fn main() {
         "fcpa6" => Five::Attacker(Arc::new(Lbr6Config::fcpa6())),
         k => Five::Weak(Kind::named(k).expect("a kind")),
     };
-    let job = Job { plain: file, arms, five, his: None, lone: matches!(case, "lone" | "lone-copies" | "fcpa6"), players: 1_316_601, seed, hands, stacks: arena::Stacks::Equal, chairs: 6, pairs, ways, own_parts: 1, whole_from: whole, awake: false, until: nlhe::Street::River, asked: None, side: 0, pile: None, rivers: None };
+    let job = Job { plain: file, arms, five, his: None, lone: matches!(case, "lone" | "lone-copies" | "fcpa6"), players: 1_316_601, seed, hands, stacks: arena::Stacks::Equal, own: None, chairs: 6, pairs, ways, own_parts: 1, whole_from: whole, awake: false, until: nlhe::Street::River, asked: None, side: 0, pile: None, rivers: None, turns: None };
     let pool = rayon::ThreadPoolBuilder::new().num_threads(a.get(6).map_or(4, |x| x.parse().expect("threads"))).build().expect("threads");
     let from = std::time::Instant::now();
     let first = way("FIRST", 0.0) as u32;

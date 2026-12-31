@@ -1813,6 +1813,30 @@
       "use": "A map of strong tables: where our bot still leaves money among strong players (docs/research/runs/strong_map/README.md), lab files, $0.",
       "registered_in": "docs/research/runs/strong_map/README.md",
       "date": "2026-12-30"
+    },
+    {
+      "name": "more-planning",
+      "milestone": "later",
+      "seeds": [1321901, 1321940],
+      "use": "Does a bigger plan in the council win more (docs/research/runs/council/rest/MORE_PLANNING.md), $0, lab file: 1,321,901 the first look's cards, 902 the practice (never counted), 903, 904, 905 and 907 the counted cards (formula, amateur, learned, folk); the rest held.",
+      "registered_in": "docs/research/runs/council/rest/MORE_PLANNING.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "two-gears",
+      "milestone": "later",
+      "seeds": [1321941, 1321980],
+      "use": "Two gears for the thinking (docs/research/runs/two_gears/README.md), $0: 1,321,941 the look by which the sign is picked, 942 its check, 943 to 950 the lab's look at each half, 951 to 965 the real files, 971 to 980 practice, never counted. Weak players: tuning people 1,316,671, folk's open 1,317,859.",
+      "registered_in": "docs/research/runs/two_gears/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "two-files-agree",
+      "milestone": "later",
+      "seeds": [1321981, 1322020],
+      "use": "The moves that two of our files agree on (docs/research/runs/strong_map/README.md, \"Where two files agree\"), $0: the engine's try, the real files' tables and practice; split by that page.",
+      "registered_in": "docs/research/runs/strong_map/README.md",
+      "date": "2026-12-31"
     }
   ]
 }

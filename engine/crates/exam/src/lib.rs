@@ -26,6 +26,7 @@ pub mod cli;
 pub mod doubt;
 pub mod forks;
 pub mod holes;
+pub mod late;
 pub mod learn;
 pub mod minds;
 pub mod moods;

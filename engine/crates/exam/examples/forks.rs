@@ -2,17 +2,17 @@
 //!
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
-//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
-//!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
+//!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|minds:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
+//!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--own 200] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--own-parts N] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
-//!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]]
+//!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]] [--turns whole:POT:RIVERS:RARE [--thinks NAME]]
 //! ```
 //!
 //! The numbers are begun in their order. `--done`: what an earlier run wrote, its numbers aren't played again. `--minutes`: no number is begun
 //! after so long; those that have begun are played to their end.
 //!
 //! `--stacks`: what everybody sits down with, in big blinds, or a list from which every seat's is drawn anew for each hand (without it, 100;
-//! `docs/research/runs/stack_sizes/README.md`).
+//! `docs/research/runs/stack_sizes/README.md`). `--own`: what the one whose chips count sits down with, whatever the others have.
 //!
 //! `--chairs`: how many sit there, the arm and the first of the others (without it, all six; `docs/research/runs/empty_chair/README.md`). A file or a searcher
 //! made for a bigger table then plays as if the empty chairs had folded.
@@ -28,7 +28,8 @@
 //! (`exam::forks::Job::side`); small pots are then skipped there alone. `--whole-from`: a hand with less in the pot at the flop is looked at less often
 //! and counts more. `--until turn`: the river isn't looked at, and a bot that remembers doesn't think there: what it wins by its moves on the flop and the turn,
 //! while its chips are no longer its own. `think:NAME` seats five that take seconds for a move: in the play-outs they play on as the file does, so its figures are near the
-//! truth and not exact (`exam::forks::Five::Thinkers`). `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of
+//! truth and not exact (`exam::forks::Five::Thinkers`). `minds:NAME` is nearer to it: they think on to the end of the street that a fork is on, and with `--rivers whole` a last card is worked out
+//! with their own play (`exam::forks::Five::Minds`). `--each no` leaves the single hands out, for long rows. `--players`: whose weak tables (a tuning seed of
 //! the exam's). `folk:still`: five of the folk's open people, `folk:tiny`: the same who bet one big blind after the flop instead of checking. There `--players`
 //! is a tuning seed of the folk's, a table number is a session in which their mood goes up and down with the plain file at the table. The way `all`
 //! asks the still ones what they do with every hand (`exam::forks::Job::asked`); it can't be had for the tiny ones. `gut`: the same with five who go by feeling (`engine/crates/gut`, whose strategies nobody opens), and `--players` a seed of theirs; each of
@@ -45,7 +46,8 @@
 //! calmer than two arms, because both judge the same hands. Its `chips` are twice what the one who played the hand won more than the file, with
 //! a minus for the second. `--rivers whole`: there a river that starts with two players is worked out over every hand of both, not fork by fork
 //! (`exam::forks::Job::rivers`). On the last card a fork is the whole pot or nothing, so this takes most of the noise away. A weak player is asked `--draws` times
-//! with each hand, and lines rarer than `--rare` are played on by the file.
+//! with each hand, and lines rarer than `--rare` are played on by the file. `--turns whole:25:4:0.0001`: for two that play alike up to the turn, every turn of two is worked out to the end of the
+//! hand in the same way (`exam::forks::Job::turns`); `--thinks NAME` gives a second figure, `thinks`, with NAME in his place from there on.
 //!
 //! `ask:WORDS:NAME`: a council, one with a searcher or a file that also puts the one-blind question (`search::ask`). It keeps its notes for a table number.
 //!
@@ -62,7 +64,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use arena::{Agent, View};
-use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Rivers, Shared, Sums};
+use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Rivers, Shared, Sums, Turns};
 use exam::holes::Cut2;
 use exam::minds::{Asking, Both, Noted};
 use exam::moods::{Keeps, Moody, Sits};
@@ -117,15 +119,19 @@ fn main() -> Result<(), String> {
             overs.insert(name.into(), new.clone());
             Ok(new)
         };
-        // With `unless=odd` it thinks as the one without the word up to somebody's odd raise, so the two share that.
-        let Some(usual) = search::agents::over_without_rest(name) else { return had(name) };
-        let (usual, ante) = had(&usual)?;
-        if let Some(had) = overs.get(name) {
-            return Ok(had.clone());
-        }
-        let new = (Arc::new(usual.resting()?), ante);
-        overs.insert(name.into(), new.clone());
-        Ok(new)
+        // With `unless=odd` it thinks as the one without the word up to somebody's odd raise, and with `more-turn=` up to the turn, so the two share that.
+        let (under, more) = search::agents::over_without_sizes(name).transpose()?.map_or((name.to_string(), None), |(under, more)| (under, Some(more)));
+        let (usual, ante) = match search::agents::over_without_rest(&under) {
+            None => had(&under)?,
+            Some(usual) => {
+                let (usual, ante) = had(&usual)?;
+                let new = || Ok::<_, String>((Arc::new(usual.resting()?), ante));
+                overs.get(&under).cloned().map_or_else(new, Ok)?
+            }
+        };
+        overs.insert(under, (Arc::clone(&usual), ante));
+        let Some(more) = more else { return Ok((usual, ante)) };
+        Ok(overs.entry(name.into()).or_insert_with(|| (Arc::new(usual.weighing(more)), ante)).clone())
     };
     let chairs = number("--chairs", 6.0)? as usize;
     let filled = |name: &str, strategy: Shared| -> Result<Shared, String> {
@@ -253,9 +259,11 @@ fn main() -> Result<(), String> {
     };
     let lone = table.starts_with("lone:") || attacker.is_some();
     let thinkers = table.strip_prefix("think:").map(&open).transpose()?;
+    let minds = table.strip_prefix("minds:").map(&open).transpose()?;
     let five = match table.strip_prefix("strong:").or(table.strip_prefix("lone:")) {
         _ if attacker.is_some() => Five::Attacker(Arc::new(attacker.expect("he is"))),
         _ if thinkers.is_some() => Five::Thinkers(thinkers.expect("they are")),
+        _ if minds.is_some() => Five::Minds(minds.expect("they are")),
         Some("same") => Five::Strong(Arc::clone(&plain)),
         Some(name) => Five::Strong(open(name)?),
         None if table.starts_with("folk:") => {
@@ -312,6 +320,7 @@ fn main() -> Result<(), String> {
         seed: seed as u64,
         hands: number("--hands", 300.0)? as u64,
         stacks: exam::tables::stacks(args.get("--stacks").copied())?,
+        own: number("--own", 0.0).map(|x| (x > 0.0).then_some((100.0 * x) as Chips))?,
         chairs,
         pairs: number("--pairs", 200.0)? as usize,
         ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),
@@ -336,6 +345,16 @@ fn main() -> Result<(), String> {
             Some("whole") => Some(Rivers { draws: number("--draws", 64.0)? as u64, rare: number("--rare", 0.002)? }),
             Some(x) => return Err(format!("--rivers {x}: forks or whole")),
         },
+        turns: match args.get("--turns").map(|x| x.split(':').collect::<Vec<_>>()) {
+            None => None,
+            Some(x) if x == ["forks"] => None,
+            Some(x) => {
+                let bad = || format!("--turns {}: forks or whole:POT:RIVERS:RARE", x.join(":"));
+                let ["whole", pot, rivers, rare] = x[..] else { return Err(bad()) };
+                let number = |x: &str| x.parse::<f64>().ok().filter(|x| *x >= 0.0).ok_or_else(bad);
+                Some(Turns { pot: number(pot)?.max(1.0), rivers: number(rivers)? as usize, rare: number(rare)?, thinks: args.get("--thinks").map(|name| open(name)).transpose()? })
+            }
+        },
     };
     let (first, count) = (number("--first", 0.0)? as u64, number("--count", 1.0)? as u64);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4.0)? as usize).build().map_err(|e| e.to_string())?;
@@ -343,11 +362,11 @@ fn main() -> Result<(), String> {
     let (single, detail) = (args.get("--each") != Some(&"no"), args.contains_key("--detail"));
     let fork = |f: &Fork| {
         let kinds: Vec<_> = (0..25).filter(|i| f.kinds[i / 5][i % 5] != 0.0).map(|i| json!([i / 5, i % 5, short(f.kinds[i / 5][i % 5])])).collect();
-        json!([f.deal, f.street, f.players, f.pot, f.call, short(f.value), (f.apart * 1e4).round() / 1e4, kinds])
+        json!([f.deal, f.street, f.players, f.pot, f.call, short(f.value), (f.apart * 1e4).round() / 1e4, kinds, short(f.thinks)])
     };
     let arm = |s: &Sums| {
         json!({
-            "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short),
+            "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short), "thinks": short(s.thinks),
             "decisions": s.decisions, "forks": s.forks, "odd": s.odd, "thinking": short(s.thinking), "pricing": short(s.pricing),
         })
     };

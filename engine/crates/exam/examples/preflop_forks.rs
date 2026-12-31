@@ -90,6 +90,7 @@ fn main() -> Result<(), String> {
         seed: number("--seed", None)?,
         hands: number("--hands", Some(1000))?,
         stacks: arena::Stacks::Equal,
+        own: None,
         chairs: 6,
         pairs: number("--pairs", Some(32))? as usize,
         ways: vec![Hands::All],
@@ -101,6 +102,7 @@ fn main() -> Result<(), String> {
         side: 0,
         pile: Some(pile(blueprint::table_menus(menu).map_err(|e| format!("{menu}: {e}"))?)),
         rivers: None,
+        turns: None,
         plain,
     };
     let (first, count) = (number("--first", Some(0))?, number("--count", Some(1))?);
