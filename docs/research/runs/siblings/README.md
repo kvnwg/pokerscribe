@@ -1,6 +1,6 @@
 # Siblings: is a strong player's family worth knowing?
 
-**Status, 31 December 2026, 12:30 UTC: the plan stands, no figure is there yet.** $0, one container, lab files. A look: it adopts nothing.
+**Status, 31 December 2026, 16:40 UTC: part 3 is read (section 5): the moves don't tell the families apart fast enough.** Part 2, what the sibling's idea wins, is still running and is read when it is whole. $0, one container, lab files. A look: it adopts nothing.
 
 **Like you're five.** Strong bots come out of a recipe: which bets they know, how they sort cards, how long they practise. Two bots from one recipe are like brothers. We can't have the very bot that sits across from us. But we could bake its brother ourselves. Does knowing the brother help? And can we see by the moves alone whose brother sits there?
 
@@ -60,6 +60,39 @@ Each for three advisers: **the stranger itself** (the roof), **the sibling**, an
 Not the outside bot: its files need 31 GB and this container has 12. So B's table with only A' and ours known, and A's with only B' and ours known. From the rows of part 3: how often does the wrong sibling look likelier than our own file, by 0 and by 4.6, after 50, 100, 150 and 300 hands? From the rows of part 2: what do that sibling's forms win or lose there? **The product is what acting on the likeliest family costs** when nobody of his family is there.
 
 - **Asked beside:** can the notes see that *neither* fits? Each file also says what it would expect of a player like itself, so a wrong one should be more surprised than it ought to be. For each player: (what the file said, less what it expects) over its own spread. Line, fixed now: the file may speak only while it is less than 2 spreads too surprised. How often does that stop the wrong sibling after 100 hands, and how often the right one?
+
+## 5. Read: how fast the families part (16:35 UTC, once, both rows whole)
+
+Both tables whole, 12,000 hands and 200 players each. Every table of figures: [`results/families.txt`](results/families.txt).
+
+**The written line, by the kind of the move: no.** At B's table nine of ten players are told apart from hand **176** on. At A's it **isn't reached in 300 hands**: only 36% are.
+
+| Sibling ahead of both others by 4.6 | after 50 | 100 | 150 | 300 | 9 of 10 from |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A, kind of move (**decides**) | 2% | 7% | 20% | 36% | **not in 300** |
+| B, kind of move (**decides**) | 10% | 58% | 81% | 100% | **176** |
+| A, with shown cards too | 10% | 29% | 50% | 59% | not in 300 |
+| B, with shown cards too | 24% | 63% | 82% | 98% | 195 |
+| A, with the sizes | 33% | 74% | 90% | 100% | 155 |
+| B, with the sizes | 100% | 100% | 100% | 100% | 14 |
+
+- **What is hard at A's table is our own file, not the other family.** By kinds of moves A' is only 0.017 bits a hand ahead of ours, but 0.200 ahead of B'. At 0.017 the 6.6 bits of the line take about 390 hands for the *average* player.
+- **Most of it is told before the flop:** 0.013 of the 0.017 at A's table, 0.089 of the 0.098 at B's. The river tells next to nothing.
+- **The sibling is nearly as good as the stranger itself:** it is behind it by 0.021 bits a hand at A's table and 0.015 at B's. So the library's file isn't what is missing.
+- **The sizes tell far more** (0.10 and 1.80 bits a hand over ours). But that is the recipe's list of bets, not a style: it only helps against somebody who bets from a fixed list that we know. With 200 players 155 and 150 hands aren't really apart.
+
+**Part 4, first half: how often the wrong family looks likelier than our own file.** By kinds of moves:
+
+| Table, wrong sibling | after 50, by 0 / 4.6 | 100 | 150 | 300 |
+| --- | ---: | ---: | ---: | ---: |
+| A, only B' known | 16% / 1% | 6% / 2% | 2% / 0% | 0% / 0% |
+| B, only A' known | 66% / 0% | 74% / 4% | 78% / 15% | 88% / 44% |
+
+**The surprise doesn't catch it where it matters.** After 100 hands the line of 2 spreads stops B' at A's table for 74% of the players, where it is hardly ever believed anyway, but A' at B's table for only 1%. (The right sibling is stopped for 5% and 2%.) What believing it costs comes from part 2.
+
+**What it means for the project line:** it asked for both, 8 bb/100 and 150 hands. The second is missed at both tables. Part 2 is still read as written, because it says what a family would be worth if somebody knew it from elsewhere.
+
+**The practice of the files:** A 25.2 million rounds and A' 26.8 (35 minutes each), B 5.6 and B' 5.3 (4 minutes each). So the siblings practised alike.
 
 ## Seeds
 
