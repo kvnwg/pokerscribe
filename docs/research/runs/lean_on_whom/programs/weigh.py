@@ -50,8 +50,8 @@ def arms(table):
 
 
 def play(table, first, count):
-    words = [os.path.join(os.environ["BIN"], "forks"), "--plain", f"blueprint:{file('ours')}&map=1&read=never-all-in+near-all-in+tiny-first", "--arms", ",".join(f"more:{x} than {y}" for x, y in arms(table).values()),
-             "--table", f"strong:blueprint:{file(table)}&map=1&read=never-all-in+near-all-in", "--seed", os.environ.get("SEED", TABLES[table]), "--hands", 300, "--first", first, "--count", count, "--pairs", 300,
+    words = [os.path.join(os.environ["BIN"], "forks"), "--plain", f"blueprint:{file('ours')}&read=never-all-in+near-all-in+tiny-first&map=1", "--arms", ",".join(f"more:{x} than {y}" for x, y in arms(table).values()),
+             "--table", f"strong:blueprint:{file(table)}&read=never-all-in+near-all-in&map=1", "--seed", os.environ.get("SEED", TABLES[table]), "--hands", 300, "--first", first, "--count", count, "--pairs", 300,
              "--ways", "own,all", "--whole-from", 20, "--each", "no", "--rivers", "whole", "--threads", os.environ.get("T", 4)]
     return [str(x) for x in words]
 

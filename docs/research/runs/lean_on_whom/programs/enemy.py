@@ -20,10 +20,10 @@ WAYS = ["the plain file", "today", None, "equal", *ONLY]
 
 
 def play(table, first, count):
-    ours = f"blueprint:{file('ours')}&map=1&read=never-all-in+near-all-in+tiny-first"
+    ours = f"blueprint:{file('ours')}&read=never-all-in+near-all-in+tiny-first&map=1"
     lean = "&lean=0.5" + "".join(f"&lean-on={file(x)}" for x in LIBRARY)
     also = [f"over:{THINKS}{lean}{w}@{ours}" for w in ("", *(f"&lean-weigh={k}" for k in ONLY))]
-    words = [os.path.join(os.environ["BIN"], "truth"), "attack", f"over:{THINKS}@{ours}", f"strong:blueprint:{file(table)}&map=1&read=never-all-in+near-all-in",
+    words = [os.path.join(os.environ["BIN"], "truth"), "attack", f"over:{THINKS}@{ours}", f"strong:blueprint:{file(table)}&read=never-all-in+near-all-in&map=1",
              os.environ.get("SEED", SEEDS[table]), first, count, 1000, os.environ.get("T", 4), "also", *also]
     return [str(x) for x in words]
 
