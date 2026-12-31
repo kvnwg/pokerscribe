@@ -122,7 +122,7 @@ Leaning means to expect something of the others. Somebody who knows that can do 
 - **Beside it, from the same rivers:** how much more the leaning ones win from who really sits there. It is the gain of the first test once more, by a way that has no luck in it and looks at the whole river, not at one decision. With both figures: how many of 100 river opponents would have to be such enemies before the leaning costs more than it brings.
 - Also shown: the same enemy if he could come to the river with any hand alike, which nobody does.
 - **It decides nothing by itself.** It is for the owner, before an exam takes this up.
-- **120,000 hands at each table** if six machines play it, 60,000 if three do; whichever is started is all of it, and it is read once. Seeds 315 to 317.
+- **120,000 hands at each table** if six machines play it, 60,000 if three do; whichever is started is all of it, and it is read once. From practice rows I took the errors and nothing else: ± 0.1 to 0.2 bb/100 a table for lean 0.5 and ± 0.25 to 0.5 for 0.75, with 120,000 hands; the gain beside it to ± 0.1. A block of 20,000 hands takes a free machine about half an hour. Seeds 315 to 317.
 
 What it can't see: an enemy who also plays the streets before the river to get there with better hands. The turn would need its own figure.
 
