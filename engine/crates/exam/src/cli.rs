@@ -13,13 +13,15 @@ use crate::tables::{players, Kind, Range, OTHERS};
 
 const USAGE: &str = "usage:
   exam tables --seed N [--kind formula|amateur|learned] [--tables 20] [--hands 3000] [--open-sealed WHY]
-  exam play --seed N --table formula|amateur|learned|strong:AGENT|lone:AGENT|old:NAME --arms AGENT[,AGENT...]
+  exam play --seed N --table formula|amateur|learned|strong:AGENT|lone:AGENT|mixed:N:KIND:AGENT|old:NAME --arms AGENT[,AGENT...]
             --sessions N [--first 0] [--stream 0] [--hands 300] [--threads 0] [--keep 0] [--open-sealed WHY]
             strong: each arm alone among five of AGENT. lone: AGENT alone among five of each arm,
             and the figures are AGENT's. old: one of the simulator's seven tuning tables.
+            mixed: each arm among N weak players of KIND and copies of AGENT (stack_sizes). No exam plays it
             --keep: the first so many sessions are also kept by themselves
             --stacks 50: everybody has 50 big blinds, not 100. --stacks drawn:20,50,100,250: each seat's is
             drawn for every hand (docs/research/runs/stack_sizes). No exam does that
+            --own 200: the arm itself has 200 big blinds, whatever the others have. No exam does that
             --chairs 5: five players sit there, the arm and the first four of the others, and the other chair is
             empty (docs/research/runs/empty_chair). No exam does that, and lone: doesn't
   exam learn --hands LINES[,LINES...] --out FILE [--types 12] [--rounds 12]
@@ -97,7 +99,8 @@ fn play(args: &Args) -> Result<(), String> {
     let started = Instant::now();
     let table = args.need("--table")?;
     let mut names: Vec<&str> = args.need("--arms")?.split(',').collect();
-    let (strong, lone) = (table.strip_prefix("strong:"), table.strip_prefix("lone:"));
+    let mixed = Others::mixed(table).transpose()?;
+    let (strong, lone) = (table.strip_prefix("strong:").or(mixed.map(|x| x.2)), table.strip_prefix("lone:"));
     // One file under two names is there to read exactly 0: then a bot is really asked twice. Alone among five
     // of each arm it is asked twice too: the arms play one after the other.
     let twice = names.iter().enumerate().any(|(i, n)| names[..i].contains(n));
@@ -116,6 +119,7 @@ fn play(args: &Args) -> Result<(), String> {
     let config = SessionConfig {
         first: args.number("--first", 0)?,
         stacks: crate::tables::stacks(args.get("--stacks"))?,
+        own: args.get("--own").map(|x| x.parse().ok().filter(|n| *n > 0).map(|n: u32| n * 100).ok_or(format!("--own {x}: big blinds"))).transpose()?,
         hands: args.number("--hands", 300)? as u32,
         threads: args.number("--threads", 0)? as usize,
         ..SessionConfig::new(seed, args.number("--sessions", 1)?)
@@ -127,7 +131,13 @@ fn play(args: &Args) -> Result<(), String> {
     let rows = match (named, lone) {
         (Some(_), Some(_)) if chairs != OTHERS + 1 => return Err("--chairs: not with lone:, where all six are there".into()),
         (Some(one), Some(_)) => crate::play::lone(&config, stream, &one, &arms)?,
-        (Some(five), None) => crate::play::play_seen(&config, stream, &others(Others::Strong(five))?, &arms, &seen)?,
+        (Some(five), None) => {
+            let those = match mixed {
+                Some((weak, kind, _)) => Others::Mixed(kind, weak, five),
+                None => Others::Strong(five),
+            };
+            crate::play::play_seen(&config, stream, &others(those)?, &arms, &seen)?
+        }
         (None, _) => crate::play::play_seen(&config, stream, &others(Others::weak(table)?)?, &arms, &seen)?,
     };
     let mut line = crate::play::report(&rows, arms.len(), started);
@@ -136,6 +146,9 @@ fn play(args: &Args) -> Result<(), String> {
     line["first"] = config.first.into();
     if let Some(stacks) = args.get("--stacks") {
         line["stacks"] = stacks.into();
+    }
+    if let Some(own) = args.get("--own") {
+        line["own"] = own.into();
     }
     if chairs != OTHERS + 1 {
         line["chairs"] = chairs.into();

@@ -284,6 +284,8 @@ pub struct Job {
     pub hands: u64,
     /// What everybody sits down with in every hand. [`Stacks::Equal`]: 100 big blinds, as in the exam (others: `docs/research/runs/stack_sizes/README.md`).
     pub stacks: Stacks,
+    /// What the seat whose chips count sits down with, in chips, whatever the others have (the same page, "How much to bring"). `None`: as [`Job::stacks`] says.
+    pub own: Option<Chips>,
     /// How many sit at the table, the measured one and the first of the others: 2 to [`OTHERS`] + 1. The other chairs are empty. Every exam has all six; for
     /// fewer see `docs/research/runs/empty_chair/README.md`.
     pub chairs: usize,
@@ -340,9 +342,10 @@ pub struct Turns {
     pub rivers: usize,
     /// Lines that come up more rarely than this are played on by the file.
     pub rare: f64,
-    /// Every spot is worked out a second time ([`Sums::awake`]), with this one in his place from the first bet of ours on whose size our file doesn't make there:
-    /// somebody who thinks about it, where his own file would read it as another bet.
-    pub wakes: Option<Shared>,
+    /// Every spot is worked out a second time ([`Sums::thinks`]), with this one in his place from its first decision on, whichever of the two sits there: say a searcher on his file, who
+    /// thinks about a bet that the file would read as another one. Up to there he has played as he is. In rare lines the file plays for him. (That he thinks after such a bet alone would be
+    /// no fair question: then the one who makes it meets a stronger player than the other.)
+    pub thinks: Option<Shared>,
 }
 
 /// How a river of two is worked out ([`Job::rivers`]).
@@ -385,8 +388,8 @@ pub struct Sums {
     pub noise: [f64; 3],
     /// The last of the ways that are worked out, by street.
     pub streets: [f64; 4],
-    /// The same as the last of `ways` in the spots of [`Job::turns`], if he thinks about bets that our file doesn't make ([`Turns::wakes`]).
-    pub awake: f64,
+    /// The same as the last of `ways` in the spots of [`Job::turns`], with [`Turns::thinks`] in his place.
+    pub thinks: f64,
     /// The same way by [`Job::pile`].
     pub piles: [Heap; PILES],
     /// Decisions looked at, and those where some hand would play otherwise.
@@ -419,8 +422,8 @@ pub struct Fork {
     pub call: f64,
     /// What the bot's mix is worth more than the file's, in chips, times the weight of the hand.
     pub value: f64,
-    /// The same if he thinks about a bet that our file doesn't make ([`Sums::awake`]).
-    pub awake: f64,
+    /// The same with somebody else in his place ([`Sums::thinks`]).
+    pub thinks: f64,
     /// How far the mixes are apart, over the hands the seat may hold: 0 the same, 1 never the same move.
     pub apart: f64,
     /// The value by [`KINDS`]: the bot's move, then the file's in its place.
@@ -792,7 +795,11 @@ impl Job {
         let mut out = Row { number, hands: self.hands, file: 0.0, arms: vec![Sums::default(); self.arms.len()], each: vec![vec![]; self.arms.len()], forks: vec![vec![]; self.arms.len()] };
         for deal in number * self.hands..(number + 1) * self.hands {
             let own = mix(mix(self.seed, 0x666f_726b), deal);
-            let config = Config::new(&self.stacks.of(10_000, chairs, own), 50, 100, 0, deal as usize % chairs).map_err(|e| e.to_string())?;
+            let mut stacks = self.stacks.of(10_000, chairs, own);
+            if let Some(ours) = self.own {
+                stacks[HERO] = ours;
+            }
+            let config = Config::new(&stacks, 50, 100, 0, deal as usize % chairs).map_err(|e| e.to_string())?;
             table.kept.borrow_mut().clear();
             let start = State::from_seed(&config, own);
             let remember = |s: &usize| matches!(self.five, Five::People(_)) && !self.measured(*s);
@@ -1389,15 +1396,15 @@ impl Job {
         let gone = (0..state.num_players()).filter(|&s| state.is_folded(s)).fold(card_mask(state.board()), |m, s| m | card_mask(&state.hole_cards(s)));
         let free = |weights: &[f64]| -> Vec<f64> { weights.iter().enumerate().map(|(h, w)| w * (card_mask(&combo_cards(h)) & gone == 0) as u8 as f64).collect() };
         let ours = pair.bots.each_ref().map(|b| Who::new(Arc::clone(b)));
-        let late = Late { file: Arc::clone(&self.plain), ours, theirs, slow: matches!(self.five, Five::Minds(_)), wakes: None, rivers: how.rivers, rare: how.rare };
+        let late = Late { file: Arc::clone(&self.plain), ours, theirs, slow: matches!(self.five, Five::Minds(_)), rivers: how.rivers, rare: how.rare };
         let (mine, his, weight) = (free(&pair.weights[0]), free(&seen.weights[him]), weight / share);
         let worth = |late: &Late| {
             let [a, b] = late.worth(state, him, gone, &mine, &his, seed);
             a - b
         };
         let value = worth(&late);
-        let awake = how.wakes.as_ref().map_or(value, |who| worth(&Late { wakes: Some(Who::new(Arc::clone(who))), ..late }));
-        sums.awake += weight * awake;
+        let thinks = how.thinks.as_ref().map_or(value, |who| worth(&Late { theirs: Who::new(Arc::clone(who)), slow: true, ..late }));
+        sums.thinks += weight * thinks;
         for (w, way) in Hands::WAYS.iter().enumerate() {
             if self.ways.contains(way) {
                 sums.ways[w] += weight * value;
@@ -1406,7 +1413,7 @@ impl Job {
         sums.streets[street.index()] += weight * value;
         if value != 0.0 {
             sums.forks += 1;
-            seen.forks.push(Fork { street: street.index(), players: 2, pot: state.pot() as f64, value: weight * value, awake: weight * awake, ..Fork::default() });
+            seen.forks.push(Fork { street: street.index(), players: 2, pot: state.pot() as f64, value: weight * value, thinks: weight * thinks, ..Fork::default() });
         }
         true
     }
@@ -1512,7 +1519,7 @@ impl Job {
                 value: weight * last.mean,
                 apart: last.apart,
                 kinds: last.kinds.map(|row| row.map(|x| weight * x)),
-                awake: 0.0,
+                thinks: 0.0,
             });
         }
     }
@@ -1616,7 +1623,7 @@ impl Sums {
             self.noise[w] += x.noise[w];
         }
         self.streets.iter_mut().zip(x.streets).for_each(|(a, b)| *a += b);
-        self.awake += x.awake;
+        self.thinks += x.thinks;
         for (a, b) in self.piles.iter_mut().zip(x.piles) {
             a.decisions += b.decisions;
             a.forks += b.forks;
@@ -1633,7 +1640,7 @@ impl Sums {
     /// Makes the sum of some hands their mean: the money only. Decisions and seconds stay what they were in all.
     fn share(&mut self, of: f64) {
         self.chips *= of;
-        self.awake *= of;
+        self.thinks *= of;
         self.ways.iter_mut().chain(&mut self.streets).chain(self.piles.iter_mut().map(|h| &mut h.value)).for_each(|x| *x *= of);
         self.noise.iter_mut().for_each(|x| *x *= of * of);
     }
