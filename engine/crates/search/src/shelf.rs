@@ -95,6 +95,9 @@ pub fn searcher(words: &str, book: &str) -> Result<String, String> {
     if words.split('&').any(|x| x.starts_with("adviser")) {
         return Err("adviser= is for one file: on a shelf every book would need a second one of its own".into());
     }
+    if words.split('&').any(|x| x.starts_with("lean")) {
+        return Err("lean= is for one file: on a shelf every book would need files of its own to lean on".into());
+    }
     Ok(format!("{}{words}@{book}", crate::over::PREFIX))
 }
 
@@ -130,6 +133,7 @@ mod tests {
         assert_eq!(under("over:streets=river&known=0.01@shelf:/a/b"), Some(("streets=river&known=0.01", "/a/b")));
         assert_eq!(searcher("streets=river&known=0.01", "patched:blueprint:a.bps|p").unwrap(), "over:streets=river&known=0.01@patched:blueprint:a.bps|p");
         assert!(searcher("streets=river&adviser=b.bps?tables=k", "blueprint:a.bps").is_err(), "a second file knows one depth");
+        assert!(searcher("streets=river&lean=0.5", "blueprint:a.bps").is_err(), "nor do files to lean on know more");
         assert!(["over:streets=river@blueprint:a.bps", "shelf:/a/b", "council:shelf:/a/b?salt=1"].iter().all(|x| under(x).is_none()));
     }
 }

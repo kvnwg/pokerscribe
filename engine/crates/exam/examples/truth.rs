@@ -10,7 +10,7 @@
 //!
 //! OVER_NAME: `over:OPTIONS@NAME`, the seat's searcher and its file. TABLE: a weak kind (`learned:1316700`: its players by that seed, not by SEED), or `strong:NAME`, `strong:same` for the
 //! seat's own file. OPTIONS: other searchers on the same file, played on the same rivers, each by what an `over:` name has before the
-//! `@` (`streets=river&safe=0.5`). Those after `told` are given the other player's real chances of every hand. READS: today's search with other guesses of the others' hands, `exam::reads::Reads` (`truth=flop+raise`), which may use the FILEs of the library and a solver of the flop and the turn (OPTIONS as above). Read with `docs/research/runs/search_next/river/truth.py`.
+//! `@` (`streets=river&safe=0.5`), or by a whole name `over:...` on the same file where it asks files of its own (`lean=`, `adviser=`). Those after `told` are given the other player's real chances of every hand. READS: today's search with other guesses of the others' hands, `exam::reads::Reads` (`truth=flop+raise`), which may use the FILEs of the library and a solver of the flop and the turn (OPTIONS as above). Read with `docs/research/runs/search_next/river/truth.py`.
 
 use std::sync::Arc;
 use std::time::Instant;
@@ -65,7 +65,9 @@ fn main() -> Result<(), String> {
     };
     let other = |o: &String| over.other(&search::over::Named::parse(&format!("{o}@"))?).map_err(|e| format!("{o}: {e}"));
     let all = |x: &[String]| x.iter().map(other).collect::<Result<Vec<_>, String>>();
-    let (others, told) = (all(&also)?, all(&told)?);
+    let whole = |o: &String| open(o).map(|o| o.beside(None));
+    let others = also.iter().map(|o| if o.starts_with("over:") { whole(o) } else { other(o) }).collect::<Result<Vec<_>, String>>()?;
+    let told = all(&told)?;
     let solver = solver.first().map(|o| open(&format!("over:{o}@{}", name.split_once('@').expect("a searcher's name has a file").1))).transpose()?.map(|o| o.beside(None));
     let job = Job { over, others, told, reads, library, solver, five, players, seed, hands, draws: 64, rare, attack, sizes };
     let pool = rayon::ThreadPoolBuilder::new().num_threads(threads as usize).build().map_err(|e| e.to_string())?;

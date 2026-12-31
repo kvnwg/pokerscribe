@@ -7,16 +7,23 @@
 # The same start line goes on after any stop. It runs from a tree of its own that holds COMMIT to the letter, and touches no other work of the machine: a push lays its rows on top of what BRANCH (at REMOTE, origin if it isn't named) holds, and nothing else.
 # It builds `forks` and `think_clock`, checks the files against their sha256 (advisers.txt), plays its share of the set and ends, or when MINUTES (600) are over, counted anew after each start, or at UNTIL (2027-01-01T06:00Z). The rows go to BRANCH every 15 minutes, UNREAD.
 # MADE=yes: near, elder, other and coarse are this machine's own copies, made by ../advisers.sh; ~/bots/NAME/small.bps is taken as it is, and its sha256 goes into the rows.
+# ARMS=h (or b,c,d ...): only these arms, by letter or name. Their rows join the others': the same evenings, the same cards, the same figures. A machine needs only the files that its arms use, so h plays without near, elder, other and coarse. Folder and pack have the letters in their names: say ARMS= with look and stop too.
+# TURN=yes: the arms that lean by 0.75 do it on the turn too, and not on the river alone. All machines of a set alike; the rows say it, and read.py takes no set with both.
 # EVENINGS=...: how long the check is; read.py says it with the pick, and again if the check has to be longer. ROWS_OF=claude/another: takes the rows of the same share from the branch of a machine that is gone, and goes on from there.
 # SET=try: a few evenings of all arms on practice seeds, never counted; read.py says the noise and the hours from them.
 # The lab's try: LAB=1 with FIVE, FIVE_CARDS, PATCH, ADVISERS (a table like advisers.txt with a path in the place of the sha256 and a folder in the place of the groups' name), any of BOT, SMALL, SECOND with their _CARDS (one that isn't named is left out), BIN, and any of SIZE, HANDS, EVERY, CLOCK.
-set -uo pipefail
+set -uo pipefail; ARMS=${ARMS:-}
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 fail() { echo "NOT STARTED: $*"; exit 1; }
 case "${SET:-}" in pick) EVENINGS=${EVENINGS:-120};; check) EVENINGS=${EVENINGS:-};; try) EVENINGS=${EVENINGS:-8};; *) fail "SET=pick, SET=check or SET=try";; esac
-J=docs/research/runs/strong_map/panel; OWN=panel-$SET; KEEP=refs/kit/$OWN
-[[ "${MADE:-no}" =~ ^(yes|no)$ ]] || fail "MADE=yes, or nothing"
-export SET EVENINGS MADE=${MADE:-no} W="${W:-${HOME:?}/$OWN}"; export OUT="${W:?}/out"; mkdir -p "$OUT"
+J=docs/research/runs/strong_map/panel; rows_of() { grep -v '^#' "$1"; }
+ALL=$(rows_of $J/arms.txt | awk '{print $2}' | tr '\n' ' ') ARMS_HERE= TAG=; [ "$SET" != check ] || ARMS=
+while read -r letter arm _; do for x in ${ARMS//,/ }; do [ "$x" != "$letter" ] && [ "$x" != "$arm" ] || { ARMS_HERE+="$arm "; TAG+=$letter; }; done; done < <(rows_of $J/arms.txt)      # always in the file's order
+[ "$(wc -w <<< "$ARMS_HERE")" = "$(wc -w <<< "${ARMS//,/ }")" ] && [ -z "$(tr ' ' '\n' <<< "$ARMS_HERE" | grep . | uniq -d)" ] || fail "ARMS=h, or b,c,d: letters or names of arms.txt, each once"
+if [ -z "$ARMS_HERE" ] || [ "$ARMS_HERE" = "$ALL" ]; then ARMS_HERE=$ALL TAG=; fi
+OWN=panel-2-$SET${TAG:+-$TAG}; KEEP=refs/kit/$OWN
+[[ "${MADE:-no} ${TURN:-no}" =~ ^(yes|no)\ (yes|no)$ ]] || fail "MADE=yes and TURN=yes, or nothing"
+export SET EVENINGS MADE=${MADE:-no} TURN=${TURN:-no} W="${W:-${HOME:?}/$OWN}"; export OUT="${W:?}/out"; mkdir -p "$OUT"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 runs() { [ -s "$1/pid" ] && [ -r "/proc/$(cat "$1/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$1/pid")/cmdline" 2>/dev/null | grep -q "strong_map/.*/play.sh run"; }
 if [ "${1:-}" = look ]; then
@@ -32,10 +39,8 @@ fi
 [[ "$EVENINGS" =~ ^[0-9]+$ ]] && [ $((EVENINGS % 4)) = 0 ] || fail "EVENINGS=... as read.py said it, a multiple of 4"
 [ -z "${UNTIL:-}" ] || date -d "$UNTIL" > /dev/null 2>&1 || fail "UNTIL=2027-01-01T06:00Z"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
-rows_of() { grep -v '^#' "$1"; }
-ALL=$(rows_of $J/arms.txt | awk '{print $1}' | tr '\n' ' ')
-if [ "$SET" = check ]; then [[ " $ALL" == *" ${PICK:-none} "* ]] || fail "PICK=... the arm that read.py picked, one of: $ALL"; ARMS_HERE=$PICK; else ARMS_HERE=$ALL; fi
-export COMMIT MACHINE BRANCH; PACK=$J/rows/$SET/machine-$M-of-$N.tar.xz
+[ "$SET" != check ] || { [[ " $ALL" == *" ${PICK:-none} "* ]] || fail "PICK=... the arm that read.py picked, one of: $ALL"; ARMS_HERE=$PICK; }
+export COMMIT MACHINE BRANCH; PACK=$J/rows/$SET-2/machine-$M-of-$N${TAG:+-$TAG}.tar.xz
 
 branch() { # what a branch holds now, under KEEP; without a branch yet, our commit. Fails if nobody answers
   local heads; heads=$(git ls-remote "${REMOTE:-origin}" "refs/heads/$1") || return 1
@@ -59,7 +64,7 @@ place() { # WHAT SHA256 PLACE...: the first place that holds the very file, to t
 cards() { # NAME SHA256 BUILD...: the folder with the card groups, built if it isn't there (k200: about 20 minutes). SHA256: the river table's, or `flop:` and the flop table's; `any`: whatever that build gives (a file isn't played with other groups than its own)
   local name=$1 sha=${2#flop:} what=river d; [ "$sha" = "$2" ] && [ $sha != any ] || what=flop; shift 2
   good() { [ -f "$1/$what.abs" ] && { [ $sha = any ] || [ "$(sha256sum "$1/$what.abs" | cut -d ' ' -f 1)" = "$sha" ]; }; }
-  for d in "$HOME/abstraction" "$HOME/braver-exam/cards" "$HOME/thinker-exam/cards" "$HOME/told-alone/cards" "$HOME/real-cheat/cards" "$HOME/two-files/cards" "$HOME/two-files-2/cards" "$HOME/panel-pick/cards" "$HOME/panel-try/cards" "$W/cards"; do good "$d/$name" && { echo "$d/$name"; return 0; }; done
+  for d in "$HOME/abstraction" "$HOME/braver-exam/cards" "$HOME/thinker-exam/cards" "$HOME/told-alone/cards" "$HOME/real-cheat/cards" "$HOME/two-files/cards" "$HOME/two-files-2/cards" "$HOME"/panel-*/cards "$W/cards"; do good "$d/$name" && { echo "$d/$name"; return 0; }; done
   d=$W/cards/$name-$(date +%s); mkdir -p "$W/cards"; (cd engine && cargo build -q --release -p abstraction && target/release/abstraction-build build "$@" --threads 4 --out "$d") > "$W/cards-$name.txt" 2>&1 &&
     good "$d" && mv "$d" "$W/cards/$name" && echo "$W/cards/$name" || { echo "cards $name came out wrong" >&2; return 1; }; }
 
@@ -67,7 +72,7 @@ if [ "${1:-}" != run ]; then
   ! runs "$W" || { echo "It runs already."; exit 0; }
   for old in "$HOME"/two-files*/ "$HOME"/panel-*/; do [ "${old%/}" = "$W" ] || ! runs "${old%/}" || fail "another kit of this kind still runs here, in $old: stop that one first, by its own play.sh stop"; done
   rm -f "${W:?}/over"; [ -z "$(git status --porcelain -uno)" ] || fail "there are changes here that aren't committed"
-  [ "$(git rev-parse HEAD)" = "$COMMIT" ] || fail "this tree isn't $COMMIT. Its own: git fetch origin $COMMIT; git worktree add --detach ~/panel-tree $COMMIT; and the start line from there"
+  [ "$(git rev-parse HEAD)" = "$COMMIT" ] || fail "this tree isn't $COMMIT. Its own: git fetch origin $COMMIT; git worktree add --detach ~/panel-tree-2 $COMMIT; and the start line from there"
   for from in ${ROWS_OF:-} "$BRANCH"; do      # what is there already, here or on a branch, isn't played again
     branch "$from" || fail "the branch $from can't be asked for"
     ! git cat-file -e "$KEEP:$PACK" 2>/dev/null || git show "$KEEP:$PACK" | tar -xJ -C "$OUT" --skip-old-files || fail "the rows of before can't be unpacked"
@@ -77,7 +82,7 @@ if [ "${1:-}" != run ]; then
 fi
 
 # --- the detached part ---
-echo $$ > "$W/pid"; end=${UNTIL:+$(date -d "$UNTIL" +%s)}; end=${end:-$(($(date +%s) + ${MINUTES:-600} * 60))}; NAME="THE PANEL, ${SET^^}, ${LAB:+LAB, }MACHINE $M OF $N"
+echo $$ > "$W/pid"; end=${UNTIL:+$(date -d "$UNTIL" +%s)}; end=${end:-$(($(date +%s) + ${MINUTES:-600} * 60))}; NAME="THE PANEL, ${SET^^}, ${TAG:+ARMS $TAG, }${LAB:+LAB, }MACHINE $M OF $N"
 stop() { say "STOPPED: $*"; push "$NAME: STOPPED, $*"; exit 1; }
 if [ -z "${LAB:-}" ]; then
   unset SIZE HANDS CLOCK
@@ -95,12 +100,12 @@ fi
 # Whoever is asked in one of these arms: his file, his card groups, his sha256.
 declare -A HIS GROUPS_OF SHA
 while read -r name sum groups build; do
-  rows_of $J/arms.txt | awk -v here=" $ARMS_HERE " 'index(here, " " $1 " ")' | grep -qw -- "$name" || continue
+  rows_of $J/arms.txt | awk -v here=" $ARMS_HERE " 'index(here, " " $2 " ")' | grep -qw -- "$name" || continue
   if [ -n "${LAB:-}" ]; then HIS[$name]=$sum GROUPS_OF[$name]=$groups
   else
-    if [ "$MADE" = yes ] && [ "$name" != four-flopturn ]; then HIS[$name]=~/bots/$name/small.bps; [ -s "${HIS[$name]}" ] || stop "$name isn't made here yet: ../advisers.sh"
+    if [ "$MADE" = yes ]; then HIS[$name]=~/bots/$name/small.bps; [ -s "${HIS[$name]}" ] || stop "$name isn't made here yet: ../advisers.sh"
     else HIS[$name]=$(place "$name" "$sum" ~/bots/"$name"/small.bps ~/bots/"$name"/strategy.bps ~/bots/"$name"/*.bps) || stop "$name is missing"; fi
-    GROUPS_OF[$name]=$(cards "$groups" any ${build//FIVE/$FIVE_CARDS}) || stop "the card groups of $name are missing"
+    GROUPS_OF[$name]=$(cards "$groups" any $build) || stop "the card groups of $name are missing"
   fi
   SHA[$name]=$(sha256sum "${HIS[$name]}" | cut -d ' ' -f 1)
 done < <(rows_of "${ADVISERS:-$J/advisers.txt}")
@@ -109,27 +114,36 @@ O="read=never-all-in+near-all-in&map=1"; T="read=never-all-in+near-all-in+tiny-f
 FILE="patched:blueprint:$FIVE?tables=$FIVE_CARDS&$T|$P"
 COUNCIL="council:$FIVE?tables=$FIVE_CARDS&$T&patch=$P&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0&door=0.02&fits=10:0.2&shout=1&ahead=12:2&trust=10:0.2&shared=off"
 THINK="streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01&unless=lost@$FILE"
-# Each arm is this bot with other files asked while its council is shut, less the bot itself; all arms on the same cards.
-declare -A WORDS SHAS
-while read -r arm form who; do
-  words= shas=; for x in $who; do words+="${words:+&adviser-and=}${HIS[$x]:-}?tables=${GROUPS_OF[$x]:-}" shas+="${shas:++}$x=${SHA[$x]:-}"; done
-  WORDS[$arm]="adviser=$words&adviser-form=$form" SHAS[$arm]=$shas
+# Each arm is this bot with other files asked, or leant on, while its council is shut (SHUT), less the bot itself; all arms on the same cards.
+declare -A WORDS SHUT SHAS HOW
+while read -r _ arm all; do
+  words='' shut='' shas='' how=''
+  while read -r form who; do
+    street=river; [[ "$form" != *:late ]] || [ "$TURN" = no ] || street=turn+river
+    word=adviser-and; [[ "$form" != lean=* ]] || word=lean-on
+    its=; for x in $who; do its+="&$word=${HIS[$x]:-}?tables=${GROUPS_OF[$x]:-}"; [[ "+$shas=" == *"+$x="* ]] || shas+="${shas:++}$x=${SHA[$x]:-}"; done
+    case $form in
+      lean=*) form=${form%:late} words+="${words:+&}$form&lean-streets=$street$its" shut+="&lean-when=shut" how+="${how:+, }$form on ${street/+/ and }";;
+      *) words+="${words:+&}adviser=${its#&adviser-and=}&adviser-form=$form" shut+="&adviser-when=shut" how+="${how:+, }$form";;
+    esac
+  done <<< "${all// + /$'\n'}"
+  WORDS[$arm]=$words SHUT[$arm]=$shut SHAS[$arm]=$shas HOW[$arm]=$how
 done < <(rows_of $J/arms.txt)
-ARMS=; for a in $ARMS_HERE; do ARMS+="${ARMS:+,}more:both:hands=posterior@river:$COUNCIL|over:${WORDS[$a]}&adviser-when=shut&$THINK than both:hands=posterior@river:$COUNCIL|over:$THINK"; done
+ARMS=; for a in $ARMS_HERE; do ARMS+="${ARMS:+,}more:both:hands=posterior@river:$COUNCIL|over:${WORDS[$a]}${SHUT[$a]}&$THINK than both:hands=posterior@river:$COUNCIL|over:$THINK"; done
 # Who is asked goes into the rows; a machine that has other files than the rows from before doesn't play on.
-who=$(for a in $ARMS_HERE; do echo "{\"arm\":\"$a\",\"asks\":\"${SHAS[$a]}\"}"; done)
+who=$(for a in $ARMS_HERE; do echo "{\"arm\":\"$a\",\"how\":\"${HOW[$a]}\",\"asks\":\"${SHAS[$a]}\"}"; done)
 [ ! -s "$OUT/arms.jsonl" ] || [ "$(cat "$OUT/arms.jsonl")" = "$who" ] || stop "the rows from before asked other files"
 echo "$who" > "$OUT/arms.jsonl"; echo "{\"set\":\"$SET\",\"evenings\":$EVENINGS,\"made\":\"$MADE\"}" > "$OUT/set.jsonl"
 declare -A TABLE=([bot]="${BOT:+strong:plcp:$BOT?tables=${BOT_CARDS:-}}" [small]="${SMALL:+strong:blueprint:$SMALL?tables=${SMALL_CARDS:-}&$O}" [second]="${SECOND:+strong:blueprint:$SECOND?tables=${SECOND_CARDS:-}&$O}"
   [think]="minds:over:$THINK")      # five of our own bot with its council shut, which among five of its kind it is
 [ -z "${LAB:-}" ] || [[ "${BOT:-}" != *.bps ]] || TABLE[bot]="strong:blueprint:$BOT?tables=$BOT_CARDS&$O"      # any file of ours in the outside bot's place
 play() { # WHAT SEED FIRST COUNT HANDS
-  "$BIN/examples/forks" --plain "$FILE" --arms "$ARMS" --seed "$2" --table "${TABLE[$1]}" --first "$3" --count "$4" --hands "$5" --pairs 150 --ways all --own-parts 40 --last-cards 24 --each no --threads 4 < /dev/null; }
+  "$BIN/examples/forks" --plain "$FILE" --arms "$ARMS" --seed "$2" --table "${TABLE[$1]}" --first "$3" --count "$4" --hands "$5" --pairs 150 --ways all --own-parts 40 --last-cards 24 --each no --steps yes --threads 4 < /dev/null; }
 declare -A SEED=([pick]=1322142 [check]=1322146 [try]=1322163)
 # Before anything else two hands of practice with every arm: a file, a card group or a word that isn't right shows here, in the first minutes.
 t=second; [ -n "${TABLE[$t]}" ] || t=think
 [ -e "$W/works" ] || { play $t 1322170 0 1 2 > "$W/first.txt" 2> "$W/first-said.txt" && [ -s "$W/first.txt" ] && touch "$W/works"; } || stop "the first hands didn't play: $(tail -c 200 "$W/first-said.txt" | tr '\n' ' ')"
-# The clock, with the check, on machine 1 alone: 30 hands, one move after the other, with nothing else running. (Without the council the word `adviser-when=` has nothing to ask for: it is always shut.)
+# The clock, with the check, on machine 1 alone: 30 hands, one move after the other, with nothing else running. (Without the council the words of SHUT have nothing to ask for: it is always shut.)
 clock() {
   local n=${CLOCK:-30} f=$OUT/clock w; [ "$SET" = check ] && [ "$M" = 1 ] && [ ! -s "$f-$PICK.jsonl" ] || return 0
   "$BIN/examples/think_clock" spots "over:$THINK" 1322141 "$n" "$W/spots.jsonl" 2>> "$W/clock.txt" || return 1

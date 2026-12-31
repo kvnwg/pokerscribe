@@ -1,6 +1,9 @@
-# The arms: name, form, who is asked beside our bot's own file. In the order of the README's letters.
-near           agree  near
-mean-of-four   mean   near elder other
-mean-of-five   mean   near elder other coarse
-least-of-five  least  near elder other coarse
-mean-of-six    mean   near elder other coarse four-flopturn
+# The arms: a letter as in the README, a name, and what is done with which files beside our bot's own; two things in one arm stand on both sides of a +. Nobody named: with our own file alone.
+# mean, least: adviser-form=, the files are asked for a move. lean=SHARE: the river is thought through as if the other one were one of the files with that chance; lean=SHARE:late: with TURN=yes the turn too.
+b  mean-of-four   mean near elder other
+c  mean-of-five   mean near elder other coarse
+d  least-of-five  least near elder other coarse
+f  lean-half      lean=0.5 near elder other coarse
+g  lean-most      lean=0.75:late near elder other coarse
+h  lean-own       lean=0.75:late
+i  mean-on-lean   mean near elder other + lean=0.75:late near elder other coarse
