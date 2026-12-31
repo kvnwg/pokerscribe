@@ -95,6 +95,7 @@ fn main() -> Result<(), String> {
         pairs: number("--pairs", Some(32))? as usize,
         ways: vec![Hands::All],
         own_parts: 1,
+        last_cards: 1,
         whole_from: 0.0,
         awake: false,
         until: nlhe::Street::River,
