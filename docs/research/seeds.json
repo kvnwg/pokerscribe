@@ -1837,6 +1837,14 @@
       "use": "The moves that two of our files agree on (docs/research/runs/strong_map/README.md, \"Where two files agree\"), $0: the engine's try, the real files' tables and practice; split by that page.",
       "registered_in": "docs/research/runs/strong_map/README.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "siblings",
+      "milestone": "later",
+      "seeds": [1322201, 1322240],
+      "use": "Is a strong player's family worth knowing (docs/research/runs/siblings/README.md), lab files, $0: 1,322,201 to 204 the cards and the practice of two siblings, 211 and 212 the map's decisions at both strangers' tables, 213 and 214 how fast moves tell the families apart, 231 to 240 practice, never counted; the rest held.",
+      "registered_in": "docs/research/runs/siblings/README.md",
+      "date": "2026-12-31"
     }
   ]
 }
