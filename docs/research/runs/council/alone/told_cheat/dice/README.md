@@ -57,7 +57,18 @@ So at 10 + 0.15 `margin=0.7` alone would keep its bar as well.
 | He keeps, at both words | +0.4 ± 2.1 | +0.9 ± 1.7 | +0.8 ± 1.3 |
 | He keeps, at `next` | -3.0 ± 2.4 | -1.4 ± 1.4 | -2.2 ± 1.1 |
 
-A tighter line shuts him out of a third to more than half of his open hands. But he keeps nothing at today's line that it could take from him. He was dressed for 10 + 0.2 here; one who dresses for the tighter line would be let in more often and pay more for it. **Beside `small`, and for the striker, the older rows lack the bits: those evenings are being replayed, and their rows follow here at about 20:15 UTC.**
+A tighter line shuts him out of a third to more than half of his open hands. But he keeps nothing at today's line that it could take from him. He was dressed for 10 + 0.2 here; one who dresses for the tighter line would be let in more often and pay more for it.
+
+**Beside `small`** (the first 16 evenings of each, replayed with the bits on the same cards, the same rows to the last digit, 19:50 UTC). At both words:
+
+| | 10 + 0.2 | 10 + 0.15 | 10 + 0.1 |
+| --- | ---: | ---: | ---: |
+| The calm one is under the line in | 56 ± 9% of his hands | 38 ± 8% | 24 ± 4% |
+| He keeps | +2.8 ± 4.2 | +3.6 ± 3.8 | +2.3 ± 2.4 |
+| The striker is under the line in | 8 ± 2% | 7 ± 1% | 6 ± 1% |
+| He keeps | -2.1 ± 0.7 | -2.0 ± 0.7 | -2.0 ± 0.7 |
+
+A tighter line takes nothing from the striker here, because he is hardly under today's. In 7% of his hands he comes in through our other door, that of our best bot untold, which has no line. (The kit had written the striker's bits without the lock's stop at 0. That was put right before anybody read one. The rows: `bits-small.tar.xz`.)
 
 ## Who sits
 

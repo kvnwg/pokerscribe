@@ -22,9 +22,17 @@ JOBS = {"calm-small": "the calm cheat who knows the plans, beside `small`", "cal
         "striker-small": "the striker dressed as a double, beside `small`", "strike-small": "strikes of the wild one, beside `small`", "strike-bot": "the same, beside the outside bot"}
 
 
-def bits(r):
-    x = [y for y in (r["floored"].split(";") if "floored" in r else [r[k] for k in ("bitsG", "bitsT", "bitsD", "bitsR")]) if y]
-    return f"{min(map(float, x)):.2f}" if x else ""
+KINDS = ("bitsG", "bitsT", "bitsD", "bitsR")
+
+
+def bits(r, sums):
+    """The least of the four kinds before the hand, as the lock counts it: no kind's sum goes below 0. The calm cheat's rows have the sums so; the striker's have them without the stop (put right on 31 December, 19:50 UTC, before anybody had read one)"""
+    if "floored" in r:
+        x = [float(y) for y in r["floored"].split(";") if y]
+        return f"{min(x):.2f}" if x else ""
+    now, (session, before, kept) = [float(r[k] or 0) for k in KINDS], sums or (None, None, None)
+    sums[:] = (r["session"], now, [max(k + n - b, 0.0) for k, n, b in zip(kept, now, before)] if session == r["session"] else [max(n, 0.0) for n in now])
+    return f"{min(sums[2]):.2f}"
 
 
 def keep(from_, to):
@@ -33,8 +41,9 @@ def keep(from_, to):
     with open(path) as a, open(to + ".new", "w", newline="") as b:
         w = csv.writer(b, lineterminator="\n")
         w.writerow(("session", "hand", "open", "sure", "won", "gives", "cost", "bits"))      # bits: the least of the four kinds before the hand
+        sums = []
         for r in csv.DictReader(a):
-            w.writerow((r["session"], r["hand"], r["open"], f'{float(r["sure"]):.2f}', r["won"], r["his"] or 0 if calm else r["gave"], r["cost"], bits(r)))
+            w.writerow((r["session"], r["hand"], r["open"], f'{float(r["sure"]):.2f}', r["won"], r["his"] or 0 if calm else r["gave"], r["cost"], bits(r, sums)))
     os.replace(to + ".new", to)
 
 
