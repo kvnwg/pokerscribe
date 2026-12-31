@@ -52,8 +52,8 @@ With three forms there are three chances: by luck alone one of them passes line 
 A tree of its own, then one line. Each machine takes its own K of 12 and its own branch, and keeps both.
 
 ```
-git fetch origin COMMIT && git worktree add --detach ~/care-tree COMMIT && cd ~/care-tree
-COMMIT=COMMIT MACHINE=K/12 BRANCH=claude/its-own UNTIL=2026-12-31T21:30Z bash docs/research/runs/council/rest/care/play.sh
+git fetch origin 88dc3d66b2fcadcbcbdd4334fa6922dce057be9e && git worktree add --detach ~/care-tree 88dc3d66b2fcadcbcbdd4334fa6922dce057be9e && cd ~/care-tree
+COMMIT=88dc3d66b2fcadcbcbdd4334fa6922dce057be9e MACHINE=K/12 BRANCH=claude/its-own UNTIL=2026-12-31T21:30Z bash docs/research/runs/council/rest/care/play.sh
 ```
 
 - **The first five minutes tell:** `look` says STOPPED and why if a file is missing. Otherwise it says "it plays until".
