@@ -43,6 +43,6 @@ He has 60 of our hands in mind, not all. One name all evening. No thinking. A sa
 [`play.sh`](play.sh), [`read.py`](read.py), the program of [`../dice/`](../dice/README.md) with the new block of cards:
 
 ```
-git fetch -q origin COMMIT && git worktree add --detach ~/saver-play COMMIT && cd ~/saver-play
-COMMIT=COMMIT MACHINE=1/1 JOBS="small bot" BRANCH=claude/one-bot-1 bash docs/research/runs/council/alone/told_cheat/saver/play.sh
+git fetch -q origin 91d9f3be99378487ba68fd8147fd42e4318e5385 && git worktree add --detach ~/saver-play 91d9f3be99378487ba68fd8147fd42e4318e5385 && cd ~/saver-play
+COMMIT=91d9f3be99378487ba68fd8147fd42e4318e5385 MACHINE=1/1 JOBS="small bot" BRANCH=claude/one-bot-1 bash docs/research/runs/council/alone/told_cheat/saver/play.sh
 ```
