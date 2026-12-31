@@ -2,6 +2,24 @@
 
 31 December 2026, $0, offline, on one free machine, asked for by the manager. It adopts nothing and changes no gate. The plan below was written before the first figure; what came out stands first.
 
+## OUR OWN FILE ALONE (read once, 31 December 2026, 19:25 UTC): yes at 0.75, but there the other files are worth as much again
+
+240,000 fresh hands at each table, seeds 1,322,481 to 483. bb/100 over all hands, today's river thinking is 0 (the plan is below, "Our own file alone"):
+
+| | The outside bot | `second` | `small` | Together |
+| --- | ---: | ---: | ---: | ---: |
+| **Lean 0.75 on `five` alone** | **+1.68 ± 0.24** | **+1.38 ± 0.31** | **+0.40 ± 0.27** | **+1.15 ± 0.16** |
+| Lean 0.75 on all files | +2.02 ± 0.22 | +2.68 ± 0.29 | +1.78 ± 0.26 | +2.16 ± 0.15 |
+| Lean 1 on `five` alone (a look) | +0.74 ± 0.35 | +1.12 ± 0.42 | **-4.16 ± 0.41** | -0.77 ± 0.23 |
+
+- **By the line written before: yes.** It is 7.2 errors over today's thinking at the three tables together, and behind at none.
+- **But turning the dial from 0.5 to 0.75 brings `five` alone little:** +1.15 ± 0.16 here, +0.77 ± 0.07 at 0.5 in the runs before (other hands). At `small` it brings nothing: +0.40 ± 0.27 and +0.57 ± 0.12. With all files the same turn of the dial brought +1.0.
+- **The further we lean, the more the other files matter.** At 0.75 they add +1.01 ± 0.13. They hold back what `five` gets wrong about others, and that is what hurts at the end of the dial: leaning on `five` alone all the way loses 4 bb/100 at `small`.
+- **At the outside bot's table, the only real stranger, `five` alone does nearly as well as all files** (+0.34 ± 0.20 less).
+- **So for `five` alone too, 0.5 looks like the share:** most of the gain, and by the enemy's figures for all files a small part of the price. What the enemy wins from `five` alone is being worked out (`RUN=enemy-alone`).
+
+Output of the reader: `alone.txt`. Rows: the branches of machines 1, 3 and 5.
+
 ## THE ENEMY (read once, 31 December 2026, 18:57 UTC): 0.5 stays nearly as safe as today, 0.75 doesn't
 
 180,000 hands, 15,089 real rivers worked out over all hands, no luck of the cards. bb/100 over all hands, more than with today's river thinking (the plan is below, "What an enemy makes of it"):
