@@ -266,4 +266,11 @@ fn the_name_is_read_and_wrong_ones_refused() {
     for wrong in ["&adviser=second.bps", "&adviser-plays=1000", "&adviser=a?tables=b&adviser-plays=1", "&adviser=a?tables=b&adviser-what=1", "&adviser=a?tables=b&menu=six-lean", "&adviser=a?tables=b&adviser=a?tables=b"] {
         assert!(named(&format!("{THINKS}{wrong}")).is_err(), "{wrong}");
     }
+    // Only a council can be open or shut, so a searcher by itself is refused with the word.
+    for (when, fine) in [("", true), ("&adviser-when=always", true), ("&adviser-when=shut", false)] {
+        let name = format!("over:{THINKS}&adviser=second.bps?tables=cards{when}@blueprint:x?tables=y");
+        assert_eq!(search::agents::needs_no_council(&name).is_ok(), fine, "{when}");
+    }
+    let [left_out, always] = ["", "&adviser-when=always"].map(|when| named(&format!("{THINKS}&adviser=a?tables=b{when}")).unwrap().adviser);
+    assert_eq!(left_out, always);
 }

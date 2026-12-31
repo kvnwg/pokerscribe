@@ -29,8 +29,10 @@ const NEXT: &str = include_str!("../../../../docs/research/runs/exam/told/FROZEN
 fn smooth() -> &'static str {
     static PAGE: OnceLock<String> = OnceLock::new();
     PAGE.get_or_init(|| {
-        assert_eq!(NEXT.matches("&shared=off\n").count(), 1, "the council's own line");
-        NEXT.replace("&shared=off\n", "&shared=off&doubles=small\n")
+        // By lines, because a checkout on Windows ends them with "\r\n".
+        let own = |line: &str| line.starts_with("council:") && line.ends_with("&shared=off");
+        assert_eq!(NEXT.lines().filter(|line| own(line)).count(), 1, "the council's own line");
+        NEXT.lines().map(|line| if own(line) { format!("{line}&doubles=small\n") } else { format!("{line}\n") }).collect()
     })
 }
 

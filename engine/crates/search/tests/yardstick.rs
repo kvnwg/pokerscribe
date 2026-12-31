@@ -758,6 +758,7 @@ fn x_pot(state: &State) -> f64 {
 /// - three and more: where two were in from the flop on it is the bot without `many=`;
 /// - the second file: it isn't asked with three or more in, nor on a river where the council tells the hands, and there it is the bot without it. Elsewhere, in either gear, what is other is an
 ///   agreed move, never an all-in and never a bet that the files don't know, or the file's own mix after one that the thinking didn't know;
+/// - `adviser-when=shut`: the bot with the second file while the council isn't open, and the one without it where it is; and beside a council that is never open the bot without the word;
 /// - the council, planning ahead: when it speaks, and what it says, is the same whatever the thinking has.
 #[test]
 fn the_pieces_together() {
@@ -768,18 +769,23 @@ fn the_pieces_together() {
     use search::gears::{Gears, Sign};
     let file = file();
     let on: Arc<dyn council::File> = file.clone();
-    let council = "file?salt=1&home=seat&pays=0.06&credit=60&copies=2&counts=now&asked=2&kinds=GT&ahead=8:2&trust=10:0.3";
-    let council = Arc::new(CouncilNamed::parse(council).unwrap().open_on(on).unwrap());
+    let council = |pays: &str| {
+        let name = format!("file?salt=1&home=seat&pays={pays}&credit=60&copies=2&counts=now&asked=2&kinds=GT&ahead=8:2&trust=10:0.3");
+        Arc::new(CouncilNamed::parse(&name).unwrap().open_on(Arc::clone(&on)).unwrap())
+    };
+    // The second one is at a price that nobody ever pays.
+    let (council, never_open) = (council("0.06"), council("1000"));
     let (many, sizes, high) = ("&many=6/6", "&more-turn=b0.2+b0.8&more-river=b0.2+b0.8", "blind-river=0.05&step=4");
     let second = "&unless=lost&adviser=second?tables=cards&adviser-plays=100";
     let sign = Sign { most: 0.5, hands: 40 };
-    let bot = |words: String, gear: Option<Sign>| {
+    let with = |council: &Arc<council::agent::Council>, words: String, gear: Option<Sign>| {
         let usual = Arc::new(searcher_on(Arc::clone(&file) as Arc<dyn lbr::Strategy + Send + Sync>, &file, &words));
         let gears = gear.map(|sign| Gears { high: Arc::new(Depths::new(vec![(1, Arc::new(usual.in_another_gear(&format!("over:{THINKS}{words}@x"), high).unwrap()))])), sign });
-        let mut bot = Seated::new(Arc::new(Both::telling(Arc::clone(&council), usual, Telling::parse("posterior@river").unwrap()).unwrap().with_gears(gears).unwrap()));
+        let mut bot = Seated::new(Arc::new(Both::telling(Arc::clone(council), usual, Telling::parse("posterior@river").unwrap()).unwrap().with_gears(gears).unwrap()));
         bot.begin_session(0);
         bot
     };
+    let bot = |words: String, gear: Option<Sign>| with(&council, words, gear);
     let mut bots = [
         bot(format!("{many}{sizes}{second}"), Some(sign)),
         bot(format!("{many}{sizes}{second}"), None),
@@ -789,40 +795,49 @@ fn the_pieces_together() {
         bot(format!("{sizes}{second}"), Some(sign)),
         bot(format!("{many}{sizes}{second}"), Some(Sign { most: 1e9, hands: 100_000 })),
         bot(format!("{many}{sizes}&unless=lost"), Some(sign)),
+        bot(format!("{many}{sizes}{second}&adviser-when=shut"), Some(sign)),
     ];
+    let mut closed = ["", "&adviser-when=shut"].map(|when| with(&never_open, format!("{many}{sizes}{second}{when}"), None));
     let mut rng = Rng::new(81);
     // Decisions of the thinking with three and more, and of two in the high gear and in the usual one; those of the council; and new bets on the turn and on the river, by the gear.
     let (mut crowd, mut two, mut spoke, mut new) = (0, [0; 2], 0, [[0; 2]; 2]);
     // Agreed moves by the gear, and rivers on which the council told the hands.
     let (mut agreed, mut told) = ([0; 2], 0);
+    // Agreed moves that `adviser-when=shut` leaves out, and those that it keeps.
+    let mut left_out = [0; 2];
     for deal in 0..1_000u64 {
         let config = Config::new(&[2_000; PLAYERS], 50, 100, 0, deal as usize % PLAYERS).unwrap();
         let mut state = State::from_seed(&config, 5_100 + deal);
         let ids = [0, 1, 2, 3];
         let begin = View::new(&state, 0, deal).with_ids(&ids);
-        bots.iter_mut().for_each(|b| b.begin_hand(&begin));
+        bots.iter_mut().chain(&mut closed).for_each(|b| b.begin_hand(&begin));
         let (mut began, mut most) = (0, 0);
+        // Whether the council was open at our decisions of this round, the last one among them.
+        let mut was_open = vec![];
         while let Some(seat) = state.current_player() {
             if PublicState::new(&state).history().last().is_none_or(|m| m.street != state.street()) {
                 began = state.active_mask().count_ones();
                 most = if state.street() == Street::Preflop { 0 } else { most.max(began) };
+                was_open.clear();
             }
             let mut played = None;
             // The notes grow for a while, and with three and more in it isn't asked for ever.
             if seat == 0 && (deal < 60 || began > 2 && crowd >= 25) {
                 let view = View::new(&state, 0, deal).with_ids(&ids);
-                bots.iter_mut().for_each(|b| { b.without_thinking(&view); });
+                bots.iter_mut().chain(&mut closed).for_each(|b| { b.without_thinking(&view); });
+                was_open.push(bots[0].adviser().judged());
             } else if seat == 0 {
                 let view = View::new(&state, 0, deal).with_ids(&ids);
                 let others: Vec<usize> = (1..PLAYERS).filter(|&s| !state.is_folded(s)).collect();
                 let notes = bots[0].adviser().notes().get(&(others[0] as u32));
                 let up = others.len() == 1 && notes.is_some_and(|x| x.hands() >= sign.hands && x.leaning() <= sign.most);
-                let [(all, from), low, high, unsized_, uncrowded, never, unasked] = bots.each_mut().map(|b| b.chances(&view));
-                assert!([&low, &high, &unsized_, &uncrowded, &never, &unasked].iter().all(|x| x.1 == from), "the council speaks when it speaks");
+                let [(all, from), low, high, unsized_, uncrowded, never, unasked, shut] = bots.each_mut().map(|b| b.chances(&view));
+                was_open.push(bots[0].adviser().judged());
+                assert!([&low, &high, &unsized_, &uncrowded, &never, &unasked, &shut].iter().all(|x| x.1 == from), "the council speaks when it speaks");
                 assert_eq!(never.0, low.0, "too few hands on the notes");
                 let public = PublicState::new(&state);
                 if from == From::Council || state.street() == Street::Preflop {
-                    assert!([&low, &high, &unsized_, &uncrowded, &unasked].iter().all(|x| x.0 == all));
+                    assert!([&low, &high, &unsized_, &uncrowded, &unasked, &shut].iter().all(|x| x.0 == all));
                     spoke += usize::from(from == From::Council);
                 } else {
                     assert_eq!(all, if up { high.0 } else { low.0.clone() });
@@ -833,6 +848,12 @@ fn the_pieces_together() {
                         crowd += usize::from(crowded);
                     } else if most <= 2 {
                         assert_eq!(all, uncrowded.0, "nobody else was there");
+                    }
+                    // If it opened or shut within the round, an earlier agreed move of the one is none of the other's.
+                    let open = *was_open.last().unwrap();
+                    if was_open.iter().all(|&x| x == open) {
+                        assert_eq!(shut.0, if open { unasked.0.clone() } else { all.clone() }, "the second file is asked while the council is shut");
+                        left_out[usize::from(!open)] += usize::from(all != unasked.0);
                     }
                     if began == 2 {
                         two[usize::from(up)] += 1;
@@ -855,6 +876,9 @@ fn the_pieces_together() {
                         }
                     }
                 }
+                let [always, shut] = closed.each_mut().map(|b| b.chances(&view));
+                assert_eq!(always, shut, "a council that is never open");
+                assert!(always.1 == From::Searcher);
                 played = Some(all);
             }
             let legal = state.legal_actions();
@@ -871,10 +895,11 @@ fn the_pieces_together() {
         }
         let net = state.payouts(&nlhe::EvalRanker).unwrap()[0];
         let end = View::finished(&state, 0, deal, net).with_ids(&ids);
-        bots.iter_mut().for_each(|b| b.end_hand(&end));
+        bots.iter_mut().chain(&mut closed).for_each(|b| b.end_hand(&end));
     }
-    println!("three and more {crowd}, two in the usual gear and the high one {two:?}, the council {spoke}, new bets {new:?}, agreed moves {agreed:?}, told rivers {told}");
+    println!("three and more {crowd}, two in the usual gear and the high one {two:?}, the council {spoke}, new bets {new:?}, agreed moves {agreed:?}, told rivers {told}, agreed while open and while shut {left_out:?}");
     assert!(crowd > 20 && two.iter().all(|&n| n > 10) && spoke > 0);
     assert!(new[0].iter().all(|&n| n > 0) && new[1][0] > 0 && new[1][1] == 0, "{new:?}");
     assert!(agreed.iter().all(|&n| n > 2) && told > 0, "{agreed:?} {told}");
+    assert!(left_out.iter().all(|&n| n > 0), "{left_out:?}");
 }

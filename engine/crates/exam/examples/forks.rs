@@ -155,6 +155,7 @@ fn main() -> Result<(), String> {
     };
     let with_ante = |name: &str| -> Result<(Shared, Chips), String> {
         if name.starts_with(search::over::PREFIX) && search::shelf::under(name).is_none() {
+            search::agents::needs_no_council(name)?;
             let (searcher, ante) = over(name)?;
             // The other names get their empty chairs filled where they are opened.
             return Ok((filled(name, searcher)?, ante));
