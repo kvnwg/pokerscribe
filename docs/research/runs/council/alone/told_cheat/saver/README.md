@@ -1,15 +1,21 @@
 # The saver: what does the cleverest cheat we know keep at tonight's exam form, on the real file?
 
-**Status, 31 December 2026, 21:52 UTC: the early figure at 10 + 0.1 is read (below). Today's line, 10 + 0.2, plays now and is read as soon as its 96 evenings are there. Everything else is unread.** $0, one container. It adopts nothing. The plan and the rule were on this page before the first counted hand (20:35 UTC).
+**Status, 31 December 2026, 23:20 UTC: the two early figures beside `second` are read (below): the exam's form holds at today's line, 10 + 0.2, and at 10 + 0.1. `next` as the zero, 10 + 0.15 and the other two strangers are still playing and unread.** $0, one container. It adopts nothing. The plan and the rule were on this page before the first counted hand (20:35 UTC).
 
 **Like you're five:** our robot is brave against clumsy players, and a door checks who is clumsy. The door gives everybody some credit: "you may look a little odd, but not too odd." The saver is a cheat who understands credit. He plays clumsily and cheaply for a long time and saves it up. When he sees that it lasts until bedtime, he takes his costume off and grabs all he can. Does that work at the robot that we may take tomorrow?
 
-## The early figure, read once at 21:42 UTC
+## The two early figures, each read once
 
-**Tonight's exam form at `fits=10:0.1`, beside `second`, 96 evenings: he keeps +0.6 ± 0.8 bb/100. The upper figure is +1.4. The bars are 5 and 7.5, so it HOLDS.**
+Tonight's exam form beside `second`, on the real file, 96 evenings each, the same cards. The bars are 5 for the mean and 7.5 for the upper figure.
 
-- It stands as it is and isn't read again for a decision.
-- It is one line beside one stranger. The exam's form at 10 + 0.2 and 10 + 0.15, `next` as the zero, the other two strangers and the lab's way of counting come with the one reading at the end.
+| Line | Read at | He keeps, bb/100 | Upper | |
+| --- | --- | --- | --- | --- |
+| **`fits=10:0.2`, today's line and tonight's exam's** | 23:16 UTC | **+0.7 ± 1.3** | +2.0 | **HOLDS** |
+| `fits=10:0.1` | 21:42 UTC | +0.6 ± 0.8 | +1.4 | HOLDS |
+
+- They stand as they are and aren't read again for a decision.
+- **One stranger only.** `next` as the zero, 10 + 0.15 and the other two strangers come with the one reading at the end.
+- **The lab's rough sums said about +8 at today's line.** They count in another way: every open hand in which he takes all is a whole strike at a fixed worth. Here we count what our council's own moves give him on the very hand. Whether the gap comes from the way of counting or from the table is seen at the end, when the lab's way is reckoned on these same evenings. If it is over 5 there, that is said as loudly.
 - **It is about this saver.** His plan was worked out in the lab, not at this table. A saver who works out his plan on the real file would be a stronger cheat, and nobody has played that one.
 
 ## Who sits
