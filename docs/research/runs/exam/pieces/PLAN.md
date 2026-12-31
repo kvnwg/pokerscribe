@@ -1,6 +1,8 @@
 # The pieces' exam: our best bot with every piece that has passed
 
-**Status, 31 December 2026, 11:40 UTC: ready except for its words and its seeds.** The practice evening went through (below). No counted hand is played, nothing is adopted. $0: 17 free machines.
+**Status, 31 December 2026, 12:27 UTC: ON HOLD.** The second file `four-flopturn` got a NO on its own test at 12:15 UTC (ahead over four tables, but clearly behind at `small`), so there is no piece to examine. The kit stays for the next form of the second file. No counted hand is played, nothing is adopted.
+
+**What is left before it can start:** the words, `pieces.py measure`, `sizes` and the hands a part (the tables below are still those of the older, longer line of words and of the older rule), `try`, `close`. Measured with `adviser=near adviser-when=shut` on the joined engine, practice cards: a hand is off by 0.24 blinds at five `formula` (0.80 core seconds a hand), 0.32 at `learned` (0.70), and by 1.03 at `second` (0.99) and 0.66 at `small` (0.84), those two without `adviser-when=`. So all three weak kinds by themselves should be affordable.
 
 **Like you're five.** Several of us each built a new part for our bot, and each part was tried by itself. The parts that won go onto one bot. Then the bot with the new parts and our best bot of today sit down in the same chair with the same cards, many thousand times, and we count who has more. The new one has to be clearly better among strong players and must not be worse anywhere else.
 
