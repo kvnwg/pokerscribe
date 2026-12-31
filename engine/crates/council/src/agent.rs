@@ -22,6 +22,7 @@ use crate::fixed::{judge_by, spot, turned, Ahead, Allowed, Asked, Candidate, Clo
 use crate::gaps::{unstored, Untold, PLCP, QUIET};
 use crate::models::{library_with, Kind, Model, Part, Smooth};
 use crate::notes::{Notes, GATE};
+use crate::push::{Against, Push};
 use crate::people::{self, Moods, Source};
 use crate::reading::{turn, Reading};
 use crate::rule::{choose, HEDGE};
@@ -191,8 +192,8 @@ impl Bravery {
         match self {
             Bravery::Agreed => Weighing { allowed: Allowed { bluffs: May::Agreed, ..usual.allowed }, ..average },
             Bravery::Average => average,
-            Bravery::Plain => Weighing { margin: 0.0, ..average },
-            Bravery::Free => Weighing { margin: 0.0, hedge: 0.0, ..average },
+            Bravery::Plain => Weighing { margin: 0.0, push: None, ..average },
+            Bravery::Free => Weighing { margin: 0.0, push: None, hedge: 0.0, ..average },
         }
     }
 }
@@ -220,6 +221,8 @@ pub struct Trial {
     pub agree: bool,
     pub margin: f64,
     pub deals: f64,
+    /// Another margin for a move that raises more than the file's, everywhere or only as far as it is meant for somebody who is still in ([`crate::push`]). `None`: [`Trial::margin`] too.
+    pub push: Option<Push>,
     /// All kinds are one: a player may be any of the asked models of any kind, and each counts as much as it fits the notes.
     pub pool: bool,
     /// Within a kind, a model counts by its fit to this power. 1: as in every named council. Above 1 it is a number of hands N, and the power
@@ -352,7 +355,7 @@ fn power(p: f64, hands: u32) -> f64 {
 }
 
 impl Trial {
-    /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `pool=on|off`, `within=X`, `between=X`,
+    /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `push=X[:people|:stays]` ([`Push`]), `pool=on|off`, `within=X`, `between=X`,
     /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `door=X`, `clean=CREDIT:PRICE[:debts]` ([`Clean`]), `upper=FREE:RATE` and `fits=FREE:RATE` ([`Upper`]), `shout=X`, `ahead=N:K`, `trust=FREE:RATE`, `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
     /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `draws=real|old`, `doubles=rows|large|small` ([`Smooth`]), `bold=PAYS:FROM:WAY+...` ([`Bold`]),
     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
@@ -426,6 +429,7 @@ impl Trial {
                 Some(("sizes", x)) => trial.allowed.sizes = may(x)?,
                 Some(("weak", x)) => trial.allowed.weak = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
                 Some(("margin", x)) => trial.margin = x.parse().ok().filter(|m| (0.0..=10.0).contains(m)).ok_or_else(wrong)?,
+                Some(("push", x)) => trial.push = Some(Push::of_word(x).ok_or_else(wrong)?),
                 Some(("within", x)) => trial.within = x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?,
                 Some(("between", x)) => trial.between = Some(x.parse().ok().filter(|m| (0.0..=1000.0).contains(m)).ok_or_else(wrong)?),
                 Some(("keep", x)) => trial.keep = x.parse().ok().filter(|m| (0.0..=1.0).contains(m)).ok_or_else(wrong)?,
@@ -469,7 +473,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, door: None, clean: None, upper: None, fits: None, shout: None, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, smooth: None, ahead: None, trust: None, bold: [None; BOLD], guests: None }
+        Trial { agree, margin, deals, push: None, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, door: None, clean: None, upper: None, fits: None, shout: None, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, smooth: None, ahead: None, trust: None, bold: [None; BOLD], guests: None }
     }
 }
 
@@ -1058,10 +1062,11 @@ impl Council {
             return asked.iter().map(|x| x.homes.clone()).collect();
         }
         let seed = mix(fixed.salt, spot(s));
-        let Trial { agree, margin, deals, pool, within, between, keep, pull, allowed, by_file, raises, real_draws, ahead, .. } = self.trial;
+        let Trial { agree, margin, deals, push, pool, within, between, keep, pull, allowed, by_file, raises, real_draws, ahead, .. } = self.trial;
         let trusted = self.trial.trust.is_none_or(|line| others.live().iter().all(|&seat| explained(line, seat, known)));
         let (by_file, ahead) = (by_file.at(s) && trusted, ahead.filter(|_| trusted));
-        let weighing = Weighing { agree, margin, hedge: self.options.hedge, keep, deals, allowed, by_file, raises, real_draws, ahead };
+        let push = push.map(|x| x.margin(margin, &self.options.kinds, others.live().iter().filter_map(|&seat| known[seat])));
+        let weighing = Weighing { agree, margin, push, hedge: self.options.hedge, keep, deals, allowed, by_file, raises, real_draws, ahead };
         let braver = if guests.is_some() { self.trial.guests.and_then(|x| x.way) } else { self.bold_at(s, known).map(|x| x.way) };
         let weighing = braver.map_or(weighing, |x| x.weigh(weighing));
         let pooled;
@@ -1229,6 +1234,11 @@ impl Council {
         self.trial.log || self.trial.fits.is_some() || self.trial.trust.is_some()
     }
 
+    /// Whether the notes count how often a player gives up to a bet.
+    fn asks_gives_up(&self) -> bool {
+        self.trial.push.is_some_and(|x| x.against == Against::Stays)
+    }
+
     /// What is known of everybody still in, for a judge or a log: by seat of [`Others::live`].
     fn read(&self, others: &Others<'_>, followed: &mut Followed, known: &Known<'_>, many: &[usize; SEATS]) -> Vec<Read> {
         let of = |(k, &seat): (usize, &usize)| {
@@ -1279,6 +1289,11 @@ impl Council {
         match (self.asks_surprise(), &notes.surprises) {
             (false, _) => notes.surprises = None,
             (true, None) if hands > 0 => return Err("notes without how surprised each kind was, and the council asks for it (log=on, fits= or trust=)".into()),
+            _ => {}
+        }
+        match (self.asks_gives_up(), notes.gives_up) {
+            (false, _) => notes.gives_up = None,
+            (true, None) if hands > 0 => return Err("notes without how often the player gives up, and the council asks for it (push=X:stays)".into()),
             _ => {}
         }
         if self.trial.shout.is_some() && hands > 0 && notes.sure == 0.0 && notes.file != 0.0 {
@@ -1728,6 +1743,9 @@ impl Player for Seated {
                     let count = self.council.options.fixed.as_ref().map_or(ASKED, |x| x.asked);
                     let asked: Vec<_> = (0..library.len()).map(|kind| self.council.asked_by(kind, Some(notes), count)).collect();
                     notes.surprise(library, &asked, &self.reading, &s, view.seat(), seat, up);
+                }
+                if self.council.asks_gives_up() {
+                    notes.stood(&self.reading, seat);
                 }
                 match self.council.own_door().loudest {
                     Some(loudest) => notes.add_capped(library, &self.reading, &s, view.seat(), seat, up, loudest),

@@ -10,6 +10,7 @@ use crate::fitted::{Tailor, Way};
 use crate::models::{likely_before, range, Model};
 use crate::people::Moods;
 use crate::reading::Reading;
+use crate::spot::Did;
 use crate::surprise::{Surprise, Surprises};
 
 /// The surest a player must be unlike us before the council may act.
@@ -30,6 +31,8 @@ const ALSO: &str = " also=";
 const STRANGE: &str = " strange=";
 /// Before how surprised each kind was by the player ([`crate::surprise`]), if a trial asks for it.
 const SURPRISED: &str = " surprised=";
+/// Before how often the player stood before a bet after the flop, and how often he gave up there, if a trial asks for it.
+const GIVES_UP: &str = " gives-up=";
 /// Before what the player has been through at the table.
 const PAST: &str = " past=";
 
@@ -63,6 +66,8 @@ pub struct Notes {
     pub past: Past,
     /// How surprised each kind was by the player, if a trial asks for it ([`crate::surprise`]).
     pub(crate) surprises: Option<Box<Surprises>>,
+    /// How often the player stood before a bet or a raise after the flop, and how often he gave up there, if a trial asks for it ([`crate::push::Against::Stays`]).
+    pub(crate) gives_up: Option<[u32; 2]>,
     /// Nobody sits there ([`Notes::on_nobody`]). Not in [`Notes::line`]: nobody writes down what is known of an empty chair.
     pub(crate) nobody: bool,
 }
@@ -82,6 +87,7 @@ impl Notes {
             hands: 0,
             past: Past::default(),
             surprises: None,
+            gives_up: None,
             nobody: false,
         }
     }
@@ -111,13 +117,15 @@ impl Notes {
         let used = if self.used == 0.0 { String::new() } else { format!("{USED}{:?}", self.used) };
         let clean = if self.clean == 0.0 { String::new() } else { format!("{CLEAN}{:?}", self.clean) };
         let surprised = self.surprises.as_ref().map_or(String::new(), |x| format!("{SURPRISED}{}", x.words()));
-        numbers + &used + &clean + &also + &strange + &surprised + &past + &fitted
+        let gives_up = self.gives_up.map_or(String::new(), |[met, gave_up]| format!("{GIVES_UP}{met},{gave_up}"));
+        numbers + &used + &clean + &also + &strange + &surprised + &gives_up + &past + &fitted
     }
 
     /// What the line says. The notes that a council would have at the table are [`crate::agent::Council::recall`]'s.
     pub fn of_line(line: &str, library: &[Vec<Model>]) -> Result<Notes, String> {
         let (line, fitted) = line.split_once(FITTED).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, past) = line.split_once(PAST).map_or((line, None), |(line, x)| (line, Some(x)));
+        let (line, gives_up) = line.split_once(GIVES_UP).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, surprised) = line.split_once(SURPRISED).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, strange) = line.split_once(STRANGE).map_or((line, None), |(line, x)| (line, Some(x)));
         let (line, also) = line.split_once(ALSO).map_or((line, None), |(line, x)| (line, Some(x)));
@@ -142,6 +150,8 @@ impl Notes {
         notes.past = past.map_or(Some(Past::default()), Past::of_words).ok_or("notes: not what somebody has been through")?;
         let of_kinds = |x: &str| Surprises::of_words(x).filter(|x| x.0.len() == library.len()).map(Box::new).ok_or("notes: not how surprised each kind was");
         notes.surprises = surprised.map(of_kinds).transpose()?;
+        let counts = |x: &str| x.split_once(',').and_then(|(a, b)| Some([a.trim().parse().ok()?, b.trim().parse().ok()?]));
+        notes.gives_up = gives_up.map(|x| counts(x).ok_or("notes: not how often somebody gives up")).transpose()?;
         notes.tailor = fitted.map(|x| Tailor::of_words(x, library)).transpose()?.map(Box::new);
         Ok(notes)
     }
@@ -333,6 +343,15 @@ impl Notes {
         let all = self.surprises.get_or_insert_with(|| Box::new(Surprises(vec![Surprise::default(); library.len()])));
         for ((sum, models), asked) in all.0.iter_mut().zip(library).zip(asked) {
             sum.add(asked.iter().map(|&(i, weight)| (&models[i], weight)), &reading.boards, &reading.seen[seat], dead, shown);
+        }
+    }
+
+    /// The hand is over: how often `seat` stood before a bet or a raise after the flop in it, and whether he gave up.
+    pub(crate) fn stood(&mut self, reading: &Reading, seat: usize) {
+        let [met, gave_up] = self.gives_up.get_or_insert_default();
+        for x in reading.seen[seat].iter().filter(|x| x.street > 0 && !x.facts.free()) {
+            *met += 1;
+            *gave_up += (x.did == Did::Fold) as u32;
         }
     }
 

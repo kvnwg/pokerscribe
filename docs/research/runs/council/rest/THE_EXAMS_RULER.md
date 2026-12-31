@@ -1,6 +1,6 @@
 # The ruler for the weak tables in tonight's exam, looked at from outside
 
-**31 December 2026, 17:40 UTC.** For claude/shared-tree-lines-4. What was read: its commit 703d65c05 (`engine/crates/exam/src/seated_prices.rs`, `pieces.py`, `PLAN.md`), once, and nothing of its rows. The figures below are from the 256 evenings of [MORE_DICE_REAL.md](MORE_DICE_REAL.md) on the real file, where the council without its plan plays on too ([bias.py](exams_ruler/bias.py)).
+**31 December 2026, 17:34 UTC.** For claude/shared-tree-lines-4. What was read: its commit 703d65c05 (`engine/crates/exam/src/seated_prices.rs`, `pieces.py`, `PLAN.md`), once, and nothing of its rows. The figures below are from the 256 evenings of [MORE_DICE_REAL.md](MORE_DICE_REAL.md) on the real file, where the council without its plan plays on too ([bias.py](exams_ruler/bias.py)).
 
 **Like you're five.** To see which of two robots moves better, a third robot finishes the hand for both. The third one plays a little worse. The new robot stays in more hands than the old one, and what it would win there with its own later moves is never counted. So the ruler is a bit too strict with the new robot. It can't make a bad robot look good this way.
 

@@ -565,6 +565,8 @@ pub struct Weighing {
     pub agree: bool,
     /// Standard errors taken off a gain before it counts.
     pub margin: f64,
+    /// The same for a move that raises more than the file's: a raise where it doesn't raise, or a bigger one ([`crate::agent::Trial::push`]). `None`: [`Weighing::margin`] too.
+    pub push: Option<f64>,
     /// How much a move's worth against copies of our file counts.
     pub hedge: f64,
     /// Every kind keeps this part of an equal say in the average, however little it foretold ([`crate::agent::Trial::keep`]).
@@ -599,7 +601,7 @@ impl Weighing {
     }
 
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false, real_draws: false, ahead: None }
+        Weighing { agree: true, margin: 1.0, push: None, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false, real_draws: false, ahead: None }
     }
 }
 
@@ -794,6 +796,14 @@ fn kept(shares: Vec<f64>, keep: f64) -> Vec<f64> {
     shares.iter().map(|x| least + (1.0 - keep) * x / whole).collect()
 }
 
+/// Whether `move_` raises more than `home`: where that one doesn't raise, or to more.
+fn raises_more(home: Action, move_: Action) -> bool {
+    match (home, move_) {
+        (Action::RaiseTo(home), Action::RaiseTo(to)) => to > home,
+        (_, to) => matches!(to, Action::RaiseTo(_)),
+    }
+}
+
 /// [`judge`] by any [`Weighing`].
 #[allow(clippy::too_many_arguments)]
 pub fn judge_by<'a>(
@@ -807,7 +817,7 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
-    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file, raises, real_draws, ahead } = weighing;
+    let &Weighing { agree, margin, push, hedge, keep, deals, allowed, by_file, raises, real_draws, ahead } = weighing;
     let raises = raises && agree && !s.board().is_empty();
     let times = |n: usize| (n as f64 * deals).round() as usize;
     let looks = [times(FIRST), times(SECOND)];
@@ -834,6 +844,7 @@ pub fn judge_by<'a>(
     let averaged = |hand: usize, home: usize, a: usize| {
         raises && all[home] == Action::Call && matches!(all[a], Action::RaiseTo(_)) && !allowed.bluff(hands[hand], place.as_deref(), all[home], all[a])
     };
+    let care = |home: usize, a: usize| push.filter(|_| raises_more(all[home], all[a])).unwrap_or(margin);
     let masks: Vec<u64> = hands.iter().map(|h| mask(h)).collect();
     let mut ours = Ours::new(&hands, real_draws);
     let mut probs = lbr::ActionProbs::new();
@@ -904,7 +915,7 @@ pub fn judge_by<'a>(
                         if first {
                             return mean + 1.5 * se > 0.0;
                         }
-                        *least = least.min(mean - margin * se);
+                        *least = least.min(mean - care(r.home, *a) * se);
                         *least > 0.0
                     });
                 }
@@ -928,7 +939,7 @@ pub fn judge_by<'a>(
                     let gains = kinds.iter().zip(&shares).map(|((_, _, results), &share)| (share, results.gain(hand, *a, r.home)));
                     let every = allowed.may(hands[hand], place.as_deref(), all[r.home], all[*a]) == May::Agreed;
                     if every {
-                        let worst = gains.map(|(_, (mean, se))| mean + if first { 1.5 } else { -margin } * se).fold(f64::MAX, f64::min);
+                        let worst = gains.map(|(_, (mean, se))| mean + if first { 1.5 } else { -care(r.home, *a) } * se).fold(f64::MAX, f64::min);
                         if !first {
                             *least = worst;
                         }
@@ -941,7 +952,7 @@ pub fn judge_by<'a>(
                     if first {
                         return counted[hand] && (wanted || mean + 1.5 * se > 0.0);
                     }
-                    *least = mean - margin * se;
+                    *least = mean - care(r.home, *a) * se;
                     counted[hand] && *least > 0.0
                 });
             }

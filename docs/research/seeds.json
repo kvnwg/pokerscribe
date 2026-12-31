@@ -1831,6 +1831,14 @@
       "date": "2026-12-31"
     },
     {
+      "name": "two-cares",
+      "milestone": "later",
+      "seeds": [1322561, 1322600],
+      "use": "Two kinds of care for the council, one of its own for raising more (docs/research/runs/council/rest/CARE.md), $0, free machines, the real file: 1,322,561 the practice and the ruler's check in the lab (never counted), 562 to 565 the counted cards (formula, amateur, learned, the folk); the rest unused",
+      "registered_in": "docs/research/runs/council/rest/CARE.md",
+      "date": "2026-12-31"
+    },
+    {
       "name": "daring",
       "milestone": "later",
       "seeds": [1322521, 1322560],
