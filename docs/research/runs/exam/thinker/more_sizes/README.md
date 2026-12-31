@@ -94,7 +94,7 @@ The outside bot's table then needs **as many rounds as the first machine got thr
 
 ### For the free machines
 
-**Status, 31 December, 03:10 UTC: no hand played yet.** The start line went to the idle machine of claude/bold-rented-1 at 02:31. That machine has none of the real files (looked for by sha256 on its whole disk, its commit f8bf096f9 of 02:39), so the kit waits for a machine that has `five`, its mend, `small` and `second`. The line stays as it is.
+**Status, 31 December, 03:19 UTC: it plays, on the manager's machine since 02:41 UTC and until 12:30,** at commit fa4196f27 as `MACHINE=1/1`, with all four tables in turn, for the outside bot's file lies there too. So every table gets as many rounds and the second start line below isn't needed. (Before that the first line had gone to another idle machine, which has none of the real files.) It is read once, by the rule above, when the clock has stopped; nobody looks at a figure before.
 
 Four cores and 15 GB of memory, $0. The first one needs `five` in its small form with its mend, `small` and `second`; whoever is missing is left out and said so. The other ones need `five`, its mend and the outside bot. The program finds them by their sha256 in the exams' usual places (`~/bots/five`, `~/bots/stranger`, `~/bots/second`, `~/braver-exam/B`, `~/thinker-exam/B`, `~/bots/outside`), and builds card groups that aren't there (20 minutes each).
 
