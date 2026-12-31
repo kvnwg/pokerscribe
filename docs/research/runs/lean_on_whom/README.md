@@ -1,6 +1,6 @@
 # Leaning on whom he plays like
 
-**Status, 31 December 2026, 21:10 UTC: the word is in the engine and tested, the plan stands, no figure is there yet.** $0, one container, lab files. A look: it adopts nothing.
+**Status, 31 December 2026, 21:00 UTC: the word is in the engine and tested, the plan stands, no figure is there yet.** $0, one container, lab files. A look: it adopts nothing.
 
 **Like you're five.** When our bot thinks a hand through, it reckons that half the time the other one plays like one of our books, and is as nasty as can be the rest of the time. Today all books count the same, whoever sits there. But if somebody has played like the red book all evening, shouldn't the red book count more?
 
