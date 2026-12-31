@@ -353,5 +353,12 @@
  "last cards": {
   "about": "A river of two is played with so many last cards, each a part (claude/mixed-pots-1, bc16532cb). The mean stays",
   "strong": 24
+ },
+ "stand-in": {
+  "about": "Sits in the second file's place in `try` on a machine without that file: another file of ours, whole and real. Never in a counted hand",
+  "at": "~/bots/big-tree/strategy.bps",
+  "sha256": "05a2ae6814f43a49e8a1cc17c04909ca39b1ba1e10170a34ea6a7f74404d154c",
+  "cards": "k200",
+  "how": "big-tree"
  }
 }

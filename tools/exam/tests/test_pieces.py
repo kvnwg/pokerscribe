@@ -155,6 +155,9 @@ def test_it_closes_only_when_everything_is_known_and_tried(raw, monkeypatch):
             X.close({**full, **wrong})
     done = {**full, "tried": X.tried(full)}
     assert X.close(done)["open"] == []
+    assert X.close({**done, "tried": {**done["tried"], "not tried": [], "stand-in": "big-tree"}})["open"] == []
+    with pytest.raises(SystemExit, match="want of a file not at bot-1"):
+        X.close({**done, "tried": {**done["tried"], "not tried": ["bot-1"]}})
     with pytest.raises(SystemExit, match="haven't been tried"):
         X.close({**done, "pieces": "many=1000/2000"})
     with pytest.raises(SystemExit, match="isn't closed"):

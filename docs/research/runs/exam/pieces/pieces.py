@@ -378,8 +378,10 @@ def close(cfg, app=None):
     if left := still_open(cfg):
         sys.exit("still open: " + "; ".join(left))
     right_pieces(cfg)
-    if cfg.get("tried") != tried(cfg):
+    if {k: v for k, v in (cfg.get("tried") or {}).items() if k in tried(cfg)} != tried(cfg):
         sys.exit("these words haven't been tried on this engine: build it, pieces.py try, and then close")
+    if left := cfg["tried"].get("not tried"):
+        sys.exit(f"tried, but for want of a file not at {', '.join(left)}: once more on a machine that has all files")
     if tried(cfg)["engine"].endswith("+"):
         sys.exit("the engine has changes that aren't committed")
     return {**cfg, "open": []}
@@ -596,6 +598,10 @@ def try_all(cfg):
     """A few practice hands at every kind of table, all bots word for word, by the engine that lies here. A file that isn't here is said: that kind of table hasn't been tried."""
     bins, left = os.environ.get("BIN") or os.path.join(K.ROOT, "engine/target/release"), []
     cfg = {**cfg, "session": 12, "attack session": 1}
+    if (name := adviser_of(cfg)) and not os.path.exists(K.place_of(cfg, name)[0]):
+        if not os.path.exists(os.path.expanduser(cfg["stand-in"]["at"])):
+            sys.exit(f"{name} isn't here, nor the stand-in")
+        cfg["files"] = {**cfg["files"], name: cfg["stand-in"]}
     for name in ["think-1", "small-1", "second-1", "bot-1", *(f"{k}-1" for k in cfg["weak"]), "formula-2-bot-1", "learned-2-second-1", "next-learned", "fcpa6"]:
         p = {**parts(cfg)[name], "sessions": 4}
         try:
@@ -701,9 +707,12 @@ if __name__ == "__main__":
             now = json.load(f_)
         right_pieces(now)
         practice_folder("try-" + K.git("rev-parse", "--short", "HEAD"))
-        left_ = try_all(K.settings())
-        B.write({**now, "tried": tried(now)}, mine)
-        print("everything that could be tried ran, and it is written down" + (f". NOT TRIED, for want of a file: {', '.join(left_)}" if left_ else ""))
+        given = K.settings()
+        here = not adviser_of(given) or os.path.exists(K.place_of(given, adviser_of(given))[0])
+        left_ = try_all(given)
+        with open(mine, encoding="utf-8") as f_:        # the line may have been filled in meanwhile
+            B.write({**json.load(f_), "tried": {**tried(now), "not tried": left_, "stand-in": None if here else f"{given['stand-in']['how']}, in the place of {adviser_of(given)}, which isn't on this machine"}}, mine)
+        print("everything that could be tried ran, and it is written down" + (f". NOT TRIED, for want of a file: {', '.join(left_)}" if left_ else "") + ("" if here else ". With the stand-in for the second file"))
     elif what == "close":
         with open(mine, encoding="utf-8") as f_:
             B.write(close(json.load(f_)), mine)
