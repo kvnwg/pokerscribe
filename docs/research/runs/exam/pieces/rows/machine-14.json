@@ -1,1 +1,1 @@
-{"machine": 14, "of": {"settings": "3725c7e091c554fd", "engine": "02363b78dd2501ef20bc0e3b44ce693158dc1dbe"}, "playing": ["fcpa6", 0, 276, 1798756869], "died": [], "fcpa6 differs": false, "speed": {}, "done": []}
+{"machine": 14, "of": {"settings": "3725c7e091c554fd", "engine": "02363b78dd2501ef20bc0e3b44ce693158dc1dbe"}, "playing": ["fcpa6", 276, 276, 1798759089], "died": [], "fcpa6 differs": false, "speed": {"fcpa6": [1518, 2213]}, "done": [["fcpa6", 0, 276]]}
