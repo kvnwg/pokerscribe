@@ -1861,6 +1861,14 @@
       "use": "Which of our files are asked beside our best bot's own, and how they are heard (docs/research/runs/strong_map/panel/README.md), $0: 1,322,141 the clock, 142 to 145 the pick's tables, 146 to 149 the check's, 161 to 170 practice, never counted; the rest is free.",
       "registered_in": "docs/research/runs/strong_map/panel/README.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "review-night",
+      "milestone": "later",
+      "seeds": [1322841, 1322880],
+      "use": "How much of our best bots' lead is there among people made of real ones, without the council's cousins, and before an unknown strong bot (docs/research/runs/review_2026_12_31/night/PLAN.md), $0: 1,322,841 the folk by the ruler, 842 gut's people and plain chips, 843 gut by the ruler, 844 the week bot, 845 to 847 the exam's three kinds, 880 practice, never counted; the rest is free.",
+      "registered_in": "docs/research/runs/review_2026_12_31/night/PLAN.md",
+      "date": "2026-12-31"
     }
   ]
 }

@@ -1,9 +1,10 @@
 //! `exam::seated_prices`: two bots in one chair among players who are only asked, held against plain chips.
 
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
+use arena::{Agent, Player, View};
 use council::agent::{Council, Fixed, Options};
-use exam::forks::{Five, New, Remembers, Shared, Sums};
+use exam::forks::{Anew, Five, New, Remembers, Shared, Sums};
 use exam::minds::Noted;
 use exam::seated_prices::{Pricing, Says};
 use exam::Kind;
@@ -126,4 +127,74 @@ fn a_row_can_be_played_again() {
 #[test]
 fn strong_players_alone_have_a_better_ruler() {
     assert!(pricing([council(), council()], council(), Five::Strong(Arc::new(toy::Toy))).row(0).is_err());
+}
+
+/// People with moods: the folk's open ones and `gut`'s.
+fn moody() -> [Five; 2] {
+    let folk = |number: u64| Ok(folk::persons(1_317_844, number, 5)?.into_iter().map(|p| Agent::of("still", p)).collect());
+    let gut = |number: u64| Ok((0..5).map(|seat| Agent::of("gut", Anew(gut::Gut::new(gut::tables::traits(1_322_800, number, seat))))).collect());
+    [Five::People(Arc::new(folk)), Five::People(Arc::new(gut))]
+}
+
+/// The folk and `gut` are priced as the exam's three kinds are: what the prices say is what the chips say.
+#[test]
+fn people_with_moods_are_priced_too() {
+    for five in moody() {
+        // Asking the folk is slow: fewer hands than above.
+        agrees(&Pricing { leads: Some(0), hands: 20, deals: 10, ..pricing([says(Calls(1.0)), says(toy::Toy)], says(toy::Toy), five) }, 160, 1.2);
+    }
+}
+
+#[test]
+fn a_row_with_people_can_be_played_again() {
+    for five in moody() {
+        let job = || pricing([council(), says(toy::Toy)], council(), five.clone());
+        let figures = |s: &Sums| (s.chips, s.ways, s.decisions, s.forks);
+        assert_eq!(rows(&job(), 4).iter().map(figures).collect::<Vec<_>>(), rows(&job(), 4).iter().map(figures).collect::<Vec<_>>());
+    }
+}
+
+/// Calls everything, and writes down what the table tells him.
+#[derive(Clone)]
+struct Listens(Arc<Mutex<Vec<(char, usize, i64)>>>);
+
+impl Player for Listens {
+    fn begin_session(&mut self, _: u64) {
+        self.0.lock().unwrap().push(('s', 0, 0));
+    }
+    fn begin_hand(&mut self, view: &View<'_>) {
+        assert!(view.player_id(view.seat()).is_some(), "he has to know who sits where, or he has no evening");
+        self.0.lock().unwrap().push(('b', view.seat(), 0));
+    }
+    fn act(&mut self, view: &View<'_>) -> Action {
+        view.check_or_call()
+    }
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.0.lock().unwrap().push(('e', view.seat(), view.net().unwrap()));
+    }
+}
+
+/// Whoever has moods hears of each hand once, as it was played: not of the plain file's try at the same cards, nor of the deals of a price.
+#[test]
+fn moods_go_by_the_hands_that_are_played() {
+    let heard = Arc::new(Mutex::new(vec![]));
+    let five = {
+        let heard = Arc::clone(&heard);
+        Five::People(Arc::new(move |_| Ok((0..5).map(|_| Agent::of("listens", Listens(Arc::clone(&heard)))).collect())))
+    };
+    for (deals, evenings) in [(5, 1), (0, 2)] {
+        heard.lock().unwrap().clear();
+        let job = Pricing { deals, hands: 20, ..pricing([says(Calls(1.0)), says(toy::Toy)], says(toy::Toy), five.clone()) };
+        job.row(0).unwrap();
+        let heard = heard.lock().unwrap();
+        assert_eq!(heard.len(), evenings * (5 + 20 * 10));
+        for evening in heard.chunks(5 + 20 * 10) {
+            assert!(evening[..5].iter().all(|x| x.0 == 's'));
+            for hand in evening[5..].chunks(10) {
+                assert_eq!(hand.iter().map(|x| (x.0, x.1)).collect::<Vec<_>>(), "bbbbbeeeee".chars().zip((1..=5).cycle()).collect::<Vec<_>>());
+                // What the five win is what the seat that counts loses, and nobody can lose more than he sat down with.
+                assert!(hand[5..].iter().map(|x| x.2).sum::<i64>().abs() <= 10_000);
+            }
+        }
+    }
 }

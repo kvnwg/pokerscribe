@@ -52,7 +52,7 @@
 //!
 //! `--last-cards 8`: for `more:`, among others who say their chances: a river of two is played with eight last cards, each an eighth (`exam::forks::Job::last_cards`).
 //!
-//! `--price-on NAME`: for one arm `more:NAME than NAME` at a table with weak players (`formula|amateur|learned|mixed:...`): every decision at which the two differ is priced on `--deals 200` deals drawn anew,
+//! `--price-on NAME`: for one arm `more:NAME than NAME` at a table with weak players (`formula|amateur|learned|mixed:...|folk:still|gut`): every decision at which the two differ is priced on `--deals 200` deals drawn anew,
 //! NAME playing on for both, a `council:` as our own without its plan (`exam::seated_prices`). Its figure stands in the way `own`; `file:NAME` seats a file without a memory in one of the two places.
 //! `--deals 0`: no prices, each of the two plays the session by itself in plain chips.
 //! `--steps yes`: for `more:`, each arm's sum by the first step in which its two bots differ with a hand, as [street, kind, how often, chips]: kind 0 fold, 1 check, 2 call, 3 raise;
@@ -179,8 +179,14 @@ fn main() -> Result<(), String> {
         if let Some(had) = opened.get(name) {
             return Ok(had.clone());
         }
-        let new = search::agents::strategy(name)?;
-        let new = (new.strategy, new.ante);
+        // The sealed week bot, a stranger to everybody: week:GROUPS@FILE (docs/research/runs/week_bot/thinkers).
+        let new = match name.strip_prefix("week:") {
+            Some(files) => {
+                let (groups, file) = files.split_once('@').ok_or("week:GROUPS@FILE")?;
+                (Arc::new(weekseat::Week::load(groups, file)) as Shared, 0)
+            }
+            None => search::agents::strategy(name).map(|x| (x.strategy, x.ante))?,
+        };
         opened.insert(name.into(), new.clone());
         Ok(new)
     };
