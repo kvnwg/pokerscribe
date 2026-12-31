@@ -335,6 +335,7 @@ dependencies = [
  "serde_json",
  "subgame",
  "toygames",
+ "weekseat",
 ]
 
 [[package]]
@@ -695,6 +696,7 @@ dependencies = [
  "exam",
  "folk",
  "format",
+ "gut",
  "lbr",
  "nlhe",
  "play",
@@ -1077,6 +1079,15 @@ checksum = "d7d179596ff5ec0f6de4db64d54011bde6289cc49603d3a6e4ce3f329207ab88"
 dependencies = [
  "js-sys",
  "wasm-bindgen",
+]
+
+[[package]]
+name = "weekseat"
+version = "0.1.0"
+dependencies = [
+ "lbr",
+ "nlhe",
+ "serde_json",
 ]
 
 [[package]]

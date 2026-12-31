@@ -161,8 +161,10 @@ fn a_name_may_ask_for_them() {
     assert_eq!(between, Trial { agree: false, allowed: Allowed { bluffs: May::Agreed, ..Allowed::default() }, ..Trial::default() });
     let more = Named::parse("file?salt=1&agree=off&bluffs=off&calls=agree&sizes=agree").expect("a name").trial;
     assert_eq!(more, Trial { agree: false, allowed: Allowed { bluffs: May::No, calls: May::Agreed, sizes: May::Agreed, ..Allowed::default() }, ..Trial::default() });
+    let dice = Named::parse("file?salt=1&agree=off&deals=2&margin=0.7").expect("a name").trial;
+    assert_eq!(dice, Trial { agree: false, deals: 2.0, margin: 0.7, ..Trial::default() });
     // The other words of a trial aren't in reach of a name, and nothing here is without a fixed council.
-    for wrong in ["salt=1&margin=2", "salt=1&deals=4", "salt=1&pool=on", "salt=1&agree=yes", "salt=1&weak=2", "salt=1&weak=a", "salt=1&bluffs=0", "salt=1&folds=agree", "salt=1&sizes=yes", "bluffs=agree", "agree=off", "bluffs=off"] {
+    for wrong in ["margin=0.7", "deals=2", "salt=1&margin=11", "salt=1&margin=-1", "salt=1&deals=0", "salt=1&deals=a", "salt=1&pool=on", "salt=1&agree=yes", "salt=1&weak=2", "salt=1&weak=a", "salt=1&bluffs=0", "salt=1&folds=agree", "salt=1&sizes=yes", "bluffs=agree", "agree=off", "bluffs=off"] {
         assert!(Named::parse(&format!("file?{wrong}")).is_err(), "{wrong}");
     }
 }

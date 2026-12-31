@@ -388,6 +388,7 @@ in Rust, number for number (`engine/crates/exam/src/b0.rs`). `tools/exam/b0.py` 
 
 `folk_play(seed, agents, sessions, first=0, hands=300)` does the same at the tables of `engine/crates/folk` (weak
 players made of single real people) and returns bb/100 by agent and session. Its sealed seeds are a `ValueError`.
+With `gut=True` five of `engine/crates/gut` sit there instead (any seed).
 
 ## Toy games for learners (N0)
 

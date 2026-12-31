@@ -21,3 +21,9 @@ def test_sealed_seeds_and_strangers_are_refused():
     for seed in (1317861, 1317880, 5):
         with pytest.raises(ValueError):
             pe.folk_play(seed, ["tag"], 1)
+
+
+def test_five_of_gut_sit_there_too():
+    once = pe.folk_play(1322800, ["tag", Folds()], 3, hands=20, gut=True)
+    assert once[0] != once[1] and all(-30.0 < x < 0.0 for x in once[1]), once
+    assert pe.folk_play(1322800, ["tag"], 1, first=2, hands=20, gut=True)[0] == once[0][2:]

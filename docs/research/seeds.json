@@ -1831,6 +1831,14 @@
       "date": "2026-12-31"
     },
     {
+      "name": "pieces-exam",
+      "milestone": "later",
+      "seeds": [1322061, 1322100],
+      "use": "The pieces' exam (docs/research/runs/exam/pieces/PLAN.md): deals 1,322,061 to 1,322,087, one seed for each kind of table and test, 1,322,090 the machines' clock, the rest held. Weak players 1,316,744 in test 1 and 1,316,745 in test 2. Practice, never counted: 1,321,009 to 1,321,012 with the people 1,316,601 and 1,316,602.",
+      "registered_in": "docs/research/runs/exam/pieces/PLAN.md",
+      "date": "2026-12-31"
+    },
+    {
       "name": "exam-50",
       "milestone": "later",
       "seeds": [1322021, 1322060],
@@ -1852,6 +1860,14 @@
       "seeds": [1322141, 1322180],
       "use": "Which of our files are asked beside our best bot's own, and how they are heard (docs/research/runs/strong_map/panel/README.md), $0: 1,322,141 the clock, 142 to 145 the pick's tables, 146 to 149 the check's, 161 to 170 practice, never counted; the rest is free.",
       "registered_in": "docs/research/runs/strong_map/panel/README.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "review-night",
+      "milestone": "later",
+      "seeds": [1322841, 1322880],
+      "use": "How much of our best bots' lead is there among people made of real ones, without the council's cousins, and before an unknown strong bot (docs/research/runs/review_2026_12_31/night/PLAN.md), $0: 1,322,841 the folk by the ruler, 842 gut's people and plain chips, 843 gut by the ruler, 844 the week bot, 845 to 847 the exam's three kinds, 880 practice, never counted; the rest is free.",
+      "registered_in": "docs/research/runs/review_2026_12_31/night/PLAN.md",
       "date": "2026-12-31"
     }
   ]

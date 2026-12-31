@@ -378,6 +378,8 @@ of hands from a table of ours, to compare. Rules, tables and how to run it: `doc
 
 ## The hole finder
 
+**People with moods by the new ruler, and whole evenings** (`docs/research/runs/review_2026_12_31/night/PLAN.md`): `forks --price-on` also seats `folk:still` and `gut`, `strong:week:GROUPS@FILE` is the sealed week bot, and `examples/evenings.rs` plays whole evenings of any bots by their names in plain chips.
+
 `src/holes.rs` and `examples/holes.rs`: what a perfect opponent wins from a bot, and from its file, at real rivers and turns of two players. For bots that think, against which BR6 can't be trained.
 It isn't a part of the exam. `docs/research/runs/exam/thinker/holes/README.md` has the method, its own test and how to run it.
 
