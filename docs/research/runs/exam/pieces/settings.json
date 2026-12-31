@@ -1,0 +1,314 @@
+{
+ "about": "THE PIECES' EXAM (PLAN.md): our best bot `next` against the same bot with every piece that has passed its own test. pieces.py plays it with ../told/told.py. While \"open\" isn't empty no counted hand is played; pieces.py close empties it.",
+ "open": [
+  "the pieces",
+  "the seeds",
+  "close"
+ ],
+ "pieces": "",
+ "pieces about": "ONE line, the words with a space between them, in any order, such as: adviser=four-flopturn many=1000/2000 more-turn=b0.25+b0.33+b0.75 more-river=b0.25+b0.33+b0.75 gear=unsure/3/50/blind-river=0.05&step=4 doubles=large. pieces.py names shows where each word goes",
+ "practice pieces": "adviser=four-flopturn many=1000/2000 more-turn=b0.25+b0.33+b0.75 more-river=b0.25+b0.33+b0.75 gear=unsure/3/50/blind-river=0.05&step=4",
+ "base": "next",
+ "bots": {
+  "about": "Our best bots with their places open: {FILE} {MEND} {COUNCIL} {SEARCH}. next sits at the strong tables and before the attackers, B where weak ones sit (PLAN.md, Who sits)",
+  "next": {
+   "name": "both:hands=posterior@river:council:{FILE}&patch={MEND}&{COUNCIL}&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0&door=0.02&fits=10:0.2&shout=1&ahead=12:2&trust=10:0.2&shared=off|over:{SEARCH}&unless=lost@patched:blueprint:{FILE}|{MEND}",
+   "page": "../told/FROZEN_NEXT.md"
+  },
+  "B": {
+   "name": "both:council:{FILE}&patch={MEND}&{COUNCIL}&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02|over:{SEARCH}@patched:blueprint:{FILE}|{MEND}",
+   "page": "../braver/FROZEN_BRAVER.md"
+  }
+ },
+ "council": "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat",
+ "searchers": {
+  "about": "The thinking of today's best, in both bots",
+  "D": {
+   "search": "streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01"
+  }
+ },
+ "candidate": "D",
+ "tries before": [
+  "`next`, 31 December 2026: passed (../told/RESULTS.md)"
+ ],
+ "later": [
+  "tries before",
+  "pieces about"
+ ],
+ "patch": "everybody",
+ "patch from": 1.6,
+ "file": "five",
+ "his": null,
+ "again": [
+  "amateur-2-small-1",
+  "second-1"
+ ],
+ "read": "never-all-in+near-all-in+tiny-first",
+ "strangers read": "never-all-in+near-all-in",
+ "session": 300,
+ "attack session": 20,
+ "pairs": {
+  "mixed": 20,
+  "weak": 20,
+  "elsewhere": 300
+ },
+ "own parts": {
+  "about": "Only one part in so many of our possible hands is asked about, the dealt one's (../told/fewer_questions). The mean stays",
+  "strong": 20,
+  "mixed": 20,
+  "weak": 20,
+  "shown": 1326
+ },
+ "whole_from": {
+  "about": "As in ../braver: from which pot on the flop every hand is looked at",
+  "formula": 10,
+  "amateur": 5,
+  "learned": 10,
+  "elsewhere": 20
+ },
+ "awake": false,
+ "ways": {
+  "strong": "own,all",
+  "weak": "own",
+  "mixed": "own",
+  "attack": "own,all"
+ },
+ "files": {
+  "five": {
+   "at": "~/bots/five/strategy.bps",
+   "sha256": "8853ca444a6bdbfa706f3cd0fdb15a483031cd77f7fab29582faca110f606c1d",
+   "cards": "k200",
+   "how": "our best bot's file in its small form, in the bucket under run one-tree-1"
+  },
+  "small": {
+   "at": "~/bots/stranger/strategy.bps",
+   "sha256": "ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd",
+   "cards": "k10",
+   "how": "lies in the bucket with the exam's files, the manager has to deliver it"
+  },
+  "second": {
+   "at": "~/bots/second/strategy.bps",
+   "sha256": "1bfd3fde9bfd7a19dee45108dd55ed88c937592451fd31b64b78959054edcb64",
+   "cards": "k200-second",
+   "how": "the small form, which sat in the exams of C, D and five too. The big form (d6ae6db9..., 5.9 GB) is refused, though its numbers are the same: rows of two files are never read together"
+  },
+  "patch": {
+   "at": "~/bots/five/big.patch",
+   "sha256": "53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b",
+   "how": "five's own mend for very big raises, a piece of our bot: never in a repository, comes through the manager"
+  },
+  "bot": {
+   "at": "{W}/B/B-small.plcp",
+   "sha256": "5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03",
+   "cards": "{W}/B/buckets-200",
+   "how": "fetched and made by docs/research/runs/outside_bot/small/get.sh (28.3 GB twice, 50 minutes, 11 GB of memory)"
+  },
+  "four-flopturn": {
+   "at": "~/bots/four-flopturn/strategy.bps",
+   "sha256": "8fe20b00999dd0235ad81a3c37d8e41f8563e5831efa97cd3089cbf72e9b6ac1",
+   "made from": "49c50ef7d6fd2477ce776522a6539d368da56ae88c7714acff7d048923134d55",
+   "cards": "k200-flopturn",
+   "how": "the new file in its small form, 1,277,286,044 bytes, comes through the manager"
+  }
+ },
+ "other forms": {
+  "second": [
+   "d6ae6db9a0b06fe8acaa91ba3a00c025c59d599c670110aced88b9ac23f49287"
+  ]
+ },
+ "cards": {
+  "k200": {
+   "build": [
+    "--buckets",
+    "200"
+   ],
+   "sha256": {
+    "flop.abs": "668e7275c81d5442709820a39a7e9e7d33aab84f4abab1c52d37e99e06ab29cc",
+    "turn.abs": "5fca9a892093d47fd4259a2c93bf0d344064f032872753f4cb924900d220254e",
+    "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
+   }
+  },
+  "k10": {
+   "build": [
+    "--buckets",
+    "10",
+    "--seed",
+    "1"
+   ],
+   "sha256": {
+    "flop.abs": "222620ba24c6e719331befb06dc16c9780ba1cf60aa1f822f6e3dffbae2c2565",
+    "turn.abs": "3e4caf6920def81ad38b736f77d91d614e4b8e0105fd8ee20d762b1b8574e333",
+    "river.abs": "db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36"
+   }
+  },
+  "k200-second": {
+   "build": [
+    "--buckets",
+    "200",
+    "--seed",
+    "1317261",
+    "--river-feature",
+    "equity",
+    "--turn-histogram",
+    "equity"
+   ],
+   "sha256": {
+    "flop.abs": "b3538008788a1b661cec5438af5bff525c88e0490824d61a6fbc5418893cbea3",
+    "turn.abs": "488db7f84bf9bbe866ee4dd636582d4c447b1382033425cdf043aa9c7c222064",
+    "river.abs": "c1935a365f254a5bb190029fccbc8aad6472d7d6d56ec793fdab0b7548c89eb8"
+   }
+  },
+  "k200-flopturn": {
+   "build": [
+    "--flop",
+    "1000",
+    "--turn",
+    "550",
+    "--streets",
+    "turn,flop"
+   ],
+   "over": "k200",
+   "sha256": {
+    "flop.abs": "bdfcbdc2bd837cf3a97747e4e876e8a25e60a00c1527b8a06a92bba2557d1545",
+    "turn.abs": "1c093a82c1292434bc9b9d042c8188e2970d9be6166c1a9e551b9eb33130d7e3",
+    "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
+   }
+  }
+ },
+ "strangers": [
+  "small",
+  "second",
+  "bot"
+ ],
+ "weak": [
+  "formula",
+  "amateur",
+  "learned"
+ ],
+ "sessions": {
+  "strong small": 100,
+  "strong second": 100,
+  "strong bot": 100,
+  "strong think": 100,
+  "weak formula": 20,
+  "weak amateur": 20,
+  "weak learned": 20,
+  "mixed": 20,
+  "shown": 20,
+  "fcpa6": 50,
+  "wide-t": 20,
+  "chips": 3334,
+  "again": 8
+ },
+ "noise": {},
+ "seconds": {},
+ "limits": {
+  "weak": -2.0,
+  "mixed": -2.0,
+  "strong": -0.75,
+  "fcpa6": 5.0,
+  "wide-t": 20.0
+ },
+ "today's best over the bot without its thinking": {
+  "about": "bb/100, one standard error. From the rented exam of today's best (../thinker/RESULTS_FIVE.md): what D's thinking adds to five with its council, both tests together. Of alone and the attackers what they win more from it. Only the limits against that bot and against the fixed file use it, never the lead over today's best",
+  "strong": [
+   3.9096,
+   0.1014
+  ],
+  "strangers": [
+   3.4437,
+   0.117
+  ],
+  "formula": [
+   0.5596,
+   0.3499
+  ],
+  "amateur": [
+   1.7085,
+   0.3475
+  ],
+  "learned": [
+   1.9225,
+   0.3452
+  ],
+  "alone": [
+   -3.91,
+   0.19
+  ],
+  "alone strangers": [
+   -3.36,
+   0.23
+  ],
+  "fcpa6": [
+   -10.59,
+   1.7
+  ],
+  "wide-t": [
+   -24.21,
+   2.42
+  ]
+ },
+ "that bot over the fixed file": {
+  "about": "bb/100, one standard error: five with the council over R+, as next_version.py reads it out of five's exam, and at the weak tables with what the mend did in its own test (-0.22 ± 0.21, -0.87 ± 0.32, -1.03 ± 0.28)",
+  "strong": [
+   2.87,
+   0.16
+  ],
+  "strangers": [
+   2.8133,
+   0.193
+  ],
+  "formula": [
+   19.49,
+   0.5331
+  ],
+  "amateur": [
+   20.34,
+   0.68
+  ],
+  "learned": [
+   9.68,
+   0.5644
+  ],
+  "alone": [
+   -2.99,
+   0.17
+  ],
+  "alone strangers": [
+   -2.86,
+   0.2041
+  ],
+  "wide-t": [
+   -131.1,
+   35.37
+  ]
+ },
+ "practice": {
+  "about": "1,321,009 to 1,321,012, never counted, with the tuning range's weak players",
+  "deals": 1321009,
+  "players": [
+   1316601,
+   1316602
+  ],
+  "people": 1317858
+ },
+ "judging": null,
+ "rivers": {
+  "about": "Whole rivers where they were measured to be calmer",
+  "mixed": "whole",
+  "weak": "whole",
+  "shown": "whole"
+ },
+ "clock sessions": 2,
+ "next over B": {
+  "about": "What the attackers win more from next than from B, bb/100, one standard error (../told/RESULTS.md)",
+  "fcpa6": [
+   -1.38,
+   0.54
+  ],
+  "wide-t": [
+   -22.52,
+   3.13
+  ]
+ }
+}
