@@ -186,6 +186,8 @@ The manager's order of 15:49 UTC: the next exam may bring a more daring council,
 
 **So more rounds (21:12 UTC, by the rule on errors above: over 0.5 means more, the figure plays no part):** 48 rounds of the braver form instead of 16, 192 evenings with the 64 that are read, no more after that. Read once when whole, by the braver form's own 48 evenings of each kind (they then weigh more than the way over `next`; the other number stands beside it). The error at the folk should come to about 0.65. His evenings wait again: a line that is a no on our side needn't be played.
 
+**A question to the manager (21:14 UTC).** `claude/one-bot-1` plays the saver on the real file since 20:35 UTC, in the exam's new form at all three lines and for `next`. My evenings for him would be on the lab file and for `next` alone (in the new form the one who takes all would have to be played again too). Are they still wanted, or does this container do more good with something else? Without a word they go on after the weak rounds as the plan says, at the lines that aren't a no by then.
+
 ### The rule (the manager's)
 
 **A line is worth taking** if at least 90% of the draws lie inside both of his bars **and** it costs us 1 bb/100 or less, both in the mean of the three kinds and at the folk. Between 1 and 2 it is shown to the owner. Over 2 it is a no. The figure itself decides, its error stands beside it. If both lines are worth taking, the tighter one, because room is what is asked for. A line that is a no on our side isn't played on his; its sum is shown.
