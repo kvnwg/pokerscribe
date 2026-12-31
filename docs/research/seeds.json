@@ -1642,7 +1642,7 @@
       "name": "three-in",
       "milestone": "later",
       "seeds": [1321141, 1321180],
-      "use": "Thinking on the flop and the turn with three or more players in (docs/research/runs/three_in/README.md): 1,321,141 to 144 the two lab files and their card groups, 145 to 149 the size, 151 to 165 the four settings, 171 to 180 practice, never counted; the page has the list.",
+      "use": "Thinking on the flop and the turn with three or more players in (docs/research/runs/three_in/README.md): 1,321,141 to 144 the two lab files and their card groups, 145 to 149 the size, 151 to 165 the four settings, the real file (148, 153 to 155) and the whole bot (156 to 162), 171 to 180 practice, never counted; the page has the list.",
       "registered_in": "docs/research/runs/three_in/README.md",
       "date": "2026-12-30"
     },
@@ -1810,7 +1810,7 @@
       "name": "more-planning",
       "milestone": "later",
       "seeds": [1321901, 1321940],
-      "use": "Does a bigger plan in the council win more (docs/research/runs/council/rest/MORE_PLANNING.md), $0, lab file: 1,321,901 the first look's cards, 902 the practice (never counted), 903, 904, 905 and 907 the counted cards (formula, amateur, learned, folk); the rest held.",
+      "use": "Does a bigger plan in the council win more (docs/research/runs/council/rest/MORE_PLANNING.md), $0, lab file: 1,321,901 the first look's cards, 902 the practice (never counted), 903, 904, 905 and 907 the counted cards (formula, amateur, learned, folk); 908 the practice and 909 to 912 the counted cards of the judge's own dice (rest/MORE_DICE.md); the rest held.",
       "registered_in": "docs/research/runs/council/rest/MORE_PLANNING.md",
       "date": "2026-12-30"
     },
@@ -1836,6 +1836,22 @@
       "seeds": [1322061, 1322100],
       "use": "The pieces' exam (docs/research/runs/exam/pieces/PLAN.md): deals 1,322,061 to 1,322,087, one seed for each kind of table and test, 1,322,090 the machines' clock, the rest held. Weak players 1,316,744 in test 1 and 1,316,745 in test 2. Practice, never counted: 1,321,009 to 1,321,012 with the people 1,316,601 and 1,316,602.",
       "registered_in": "docs/research/runs/exam/pieces/PLAN.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "exam-50",
+      "milestone": "later",
+      "seeds": [1322021, 1322060],
+      "use": "THE EXAM AT 50 BLINDS, judging (docs/research/runs/stack_sizes/exam_50/PLAN.md, $0, free machines): our best bot with a second book on its shelf against itself with the first alone. 1,322,021 to 1,322,050 the deals, one seed for each kind of table in the order of its program, the rest held. The weak players' people are 1,316,742 (test 1) and 1,316,743 (test 2) of exam-judging. Given by the manager on 31 December 2026, 05:31 UTC, before any of them was used. The free look before it plays practice cards of stack-training (1,320,798; 799 a try of the scripts).",
+      "registered_in": "docs/research/runs/stack_sizes/exam_50/PLAN.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "advisers",
+      "milestone": "later",
+      "seeds": [1322181, 1322200],
+      "use": "Files of ours that our bot may ask beside its own (docs/research/runs/strong_map/kit/RESULTS.md): 1,322,181 the 12 card groups of the coarse one, 1,322,182 its practice, the rest for the next ones",
+      "registered_in": "docs/research/runs/strong_map/kit/RESULTS.md",
       "date": "2026-12-31"
     }
   ]
