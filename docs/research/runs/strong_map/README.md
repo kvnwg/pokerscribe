@@ -48,15 +48,16 @@ Practice that never counts: 1,321,900. Run by [`play.sh`](play.sh), read by [`re
 
 **The other session's figure for three or more in** (at most +7.0 ± 0.5 bb/100 on the flop and the turn) is on another lab file, so that part is counted again here with these files; it has the river too.
 
-**A check of the program:** what our file wins at each table by the first decisions' figures has to be what it wins when the hands are simply played. Read so far with [check.py](check.py) (big blinds a hand of the kind counted, the figure less what the played hands won):
+**A check of the program:** what our file wins at each table by the first decisions' figures has to be what it wins when the hands are simply played. Read so far with [check.py](check.py) (big blinds a hand of the kind counted, what the played hands won less the figure; this line had it the wrong way round until 20:10 UTC on 31 December):
 
 | Row | Difference |
 | --- | ---: |
 | `before-a`, `before-b` | +0.015 ± 0.017, +0.028 ± 0.017 |
 | `river-a`, `river-b` | +0.03 ± 0.22, -0.02 ± 0.24 |
 | `many-a`, `many-b` | +0.77 ± 0.45, **-2.25 ± 1.06** |
+| `many-a2`, `many-b2` (fresh, 5,572 and 2,449 hands) | +0.40 ± 0.23, +0.31 ± 0.49 |
 
-Five of the six are within two errors. `many-b` is 2.1 errors off on only 514 hands; it is asked again with the fresh rows `many-a2` and `many-b2`, and until then the figures for three or more in stand with that remark.
+Five of the six are within two errors. `many-b` is 2.1 errors off on only 514 hands; it was asked again with the fresh rows `many-a2` and `many-b2` (19:47 UTC, 31 December): both within two errors, so that was luck and the figures for three or more in stand.
 
 **At the end:** three guesses at what would win most for the least work, each with the figure behind it, after a look at what was tried before (`waiting.json`, `KNOWLEDGE.md`).
 
@@ -540,6 +541,24 @@ The pair won +1.1 ± 0.2 there over the file alone, found after the fact. The fr
 - **Several advisers belong into these pots too** if the mean is ahead of the file alone by 2.5 errors at both strangers' tables together, and at the outside bot's not behind it by more than one error. The same bar for the pair by itself.
 - These pots are rare, so this is worth a tenth of what the pots of two are. And today's bot plays the file there; the next one thinks there too (`many=`, +0.31 ± 0.04 and +0.36 ± 0.09 on the real file). What wins over the file alone needn't win over that.
 - The same rows settle the program check of `many-b` (-2.25 ± 1.06 above).
+
+#### READ once, 20:02 UTC: YES for both, and the pair does as well as the mean
+
+100,000 fresh hands at each stranger's table, 20,000 at the outside bot's. bb/100 over all hands, over the file alone, no all-in:
+
+| Form | Played in 100 hands | Both strangers together | A's, B's | Outside bot's |
+| --- | ---: | ---: | ---: | ---: |
+| **The pair** (`near` and ours) | 2.5 | **+0.89 ± 0.18** | +1.59 ± 0.19, +0.19 ± 0.30 | **+1.09 ± 0.26** |
+| **The mean** of all that don't sit there | 5.5 | **+1.12 ± 0.21** | +2.10 ± 0.23, +0.15 ± 0.35 | **+1.00 ± 0.30** |
+| *the mean less the pair* | | *+0.23 ± 0.11* | *+0.51 ± 0.14, -0.04 ± 0.18* | *-0.09 ± 0.20* |
+
+- **Several advisers belong into these pots too, by the rule:** the mean is 5.3 errors ahead at both strangers' tables together (2.5 asked) and ahead at the outside bot's as well. The pair by itself passes the same bar (4.9 errors).
+- **Here more files bring nothing that shows** (the mean less the pair is 2 errors ahead at the strangers', behind at the outside bot's). One second file is enough for these pots.
+- At B's table neither form wins anything that shows. No coarse stranger was asked here, and in pots of two that is where fine files lose. So a coarse file belongs in here as well, until somebody has looked.
+- It is over the *file*, as our best bot plays these pots today. The thinking with three or more in (`many=`) wins a part of the same money.
+- **What the knower wins there stands:** +6.58 ± 0.24 at both strangers' together on the fresh hands (+6.6 ± 0.5 before), +5.9 ± 0.6 at the outside bot's, a table that this part of the map hadn't seen.
+
+*The advisers were asked twice: the first time the program wrote no leads, since in these pots no bot was named whose mix they could be ahead of. Nothing could be read from that, and nothing was.*
 
 ### And before the flop? (the rule written 18:57 UTC, before any of these spots is judged)
 
