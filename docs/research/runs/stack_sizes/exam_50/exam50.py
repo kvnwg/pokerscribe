@@ -10,6 +10,7 @@
 
 It is told.py with other tables, other bots and another rule: whoever plays which piece, the pushes, the helping, the files and the ruler are that program's, word for word. PRACTICE=1 plays practice
 cards, SMALL=2 sessions a part."""
+import ast
 import importlib.util
 import json
 import math
@@ -57,8 +58,8 @@ def shelf(cfg, name):
 
 def on_a_shelf(name):
     """The same bot with a shelf in the place of its file and its mend: nothing else in its name changes."""
-    if "both:hands=" in name or "&second=" in name:
-        sys.exit("this bot has a word that the engine refuses on a shelf (both:hands=, second=): that part of the engine has to be built first")
+    if "&second=" in name:
+        sys.exit("this bot has a word that the engine refuses on a shelf (second=): that part of the engine has to be built first")
     for was, now in (("council:{FILE}&patch={MEND}&", "council:shelf:{LIST}?"), ("@patched:blueprint:{FILE}|{MEND}", "@shelf:{LIST}")):
         if name.count(was) != 1:
             sys.exit(f"the best bot's name has {was} {name.count(was)} times and not once, so nobody knows how it stands on a shelf")
@@ -66,10 +67,14 @@ def on_a_shelf(name):
     return name
 
 
+def name_of(cfg):
+    """Our best bot's name with its places open."""
+    return cfg["bases"][T.base(cfg)].get("name") or BASE.replace("WORDS", T.base_words(cfg))
+
+
 def bots(cfg):
     """Everybody word for word. ``rival``: our best bot. ``both``: the same on the shelf. ``more``: what the second wins more than the first, each in its own sessions, each hand judged in one chair."""
-    said, mine = T.pieces_of_name(cfg), cfg["bases"][T.base(cfg)]
-    was = mine.get("name") or BASE.replace("WORDS", T.base_words(cfg))
+    said, was = T.pieces_of_name(cfg), name_of(cfg)
     fill = lambda name: re.sub(r"\{(\w+)\}", lambda m: {**said, "LIST": shelf(cfg, "ours")}[m[1]], name)
     old, new = fill(was), fill(on_a_shelf(was))
     return {"file": "blueprint:" + said["FILE"], "rival": old, "both": new, "more": f"apart:{new} than {old}", "same": "same", "thinker": "player:think:" + said["FILE"]}
@@ -225,9 +230,37 @@ def start_script():
     return said
 
 
+def right_base(cfg, app=None):
+    """The bot in both chairs is, word for word, our best bot where no second one of ours sits, as app/play/bots.py builds it (``ALONE``, not ``COUNCIL``), and its frozen page has that name."""
+    b = T.base(cfg)
+    wrong = lambda why: sys.exit(f'the base "{b}" isn\'t our best bot, so nobody is held against it: {why}')
+    with open(app or os.path.join(K.ROOT, "app/play/bots.py"), encoding="utf-8") as f:
+        said = {}
+        for x in ast.parse(f.read()).body:
+            if isinstance(x, ast.Assign):
+                for to, value in zip(x.targets[0].elts, x.value.elts) if isinstance(x.targets[0], ast.Tuple) and isinstance(x.value, ast.Tuple) else [(x.targets[0], x.value)]:
+                    if isinstance(to, ast.Name) and isinstance(value, ast.Constant):
+                        said[to.id] = value.value
+    if no := [k for k in ("BOTH", "GUESS", "ALONE", "SEARCH", "REST", "PATCHED", "READ", "MEND_FROM") if k not in said]:
+        wrong(f"app/play/bots.py has no {', '.join(no)} any more. Look at right_base in exam50.py")
+    fill = lambda name, **by: re.sub(r"\{(\w+)\}", lambda m: by[m[1]], name)
+    file, mend = "FILE?tables=DIR&read={}&map=1", "MEND?from={}"
+    here = fill(name_of(cfg), COUNCIL=cfg["council"], SEARCH=cfg["searchers"]["D"]["search"], FILE=file.format(cfg["read"]), MEND=mend.format(f"{cfg['patch from']:g}"))
+    there = fill("{BOTH}{GUESS}council:{FILE}&patch={MEND}&{ALONE}|over:{SEARCH}&{REST}@{PATCHED}blueprint:{FILE}|{MEND}",
+                 **{**said, "FILE": file.format(said["READ"].removeprefix("read=")), "MEND": mend.format(said["MEND_FROM"].removeprefix("from="))})
+    if here != there:
+        wrong(f"app/play/bots.py plays\n{there}\nand here sits\n{here}")
+    page = os.path.normpath(os.path.join(HERE, cfg["bases"][b]["page"]))
+    if not os.path.exists(page):
+        wrong(f"its frozen page isn't there: {os.path.relpath(page, K.ROOT)}")
+    with open(page, encoding="utf-8") as f:
+        if here not in f.read().splitlines():
+            wrong(f"{os.path.relpath(page, K.ROOT)} doesn't have its whole name")
+
+
 def close(cfg, app=None):
     """The settings are closed: our best bot is the one that sits here, and nothing is open."""
-    T.right_base({**cfg, "bases": {k: v if k == "about" else {x: y for x, y in v.items() if x != "lead"} for k, v in cfg["bases"].items()}}, app)
+    right_base(cfg, app)
     if left := [x for x in still_open(cfg) if x not in ("close",)]:
         sys.exit("still open: " + "; ".join(left))
     return {**cfg, "open": []}
