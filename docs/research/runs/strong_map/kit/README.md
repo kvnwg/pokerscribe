@@ -1,6 +1,6 @@
 # The kit: do moves that two files agree on win on the real files too?
 
-31 December 2026, $0, free machines. **Status: being tried with lab files; the sizes and the start lines follow. Don't start it yet.**
+31 December 2026, $0, free machines. **Status: tried with lab files; the engine's tests are running. Not started.**
 
 In the lab they win: +6.2 ± 1.2 bb/100 on fresh hands over our thinking bot at two strangers' tables, +4.0 ± 1.2 at the outside bot's ([`../README.md`](../README.md), "Where two files agree"). The lab's files are coarse, and coarse files leave more behind. So: what is it worth on the real ones?
 
@@ -49,4 +49,29 @@ Measured on 31 December, 05:15 to 05:55 UTC, with the lab's files on practice se
 
 **The clock:** before its blocks every machine asks both bots the same moves of 30 hands, one after the other, with nothing beside them. In the lab the word adds a tenth of a second to a move on the flop and the turn.
 
+**How long:** a round of all four tables took 31 minutes of one machine at the lab's speed. The real files are bigger; at half the speed 48 rounds are 50 machine hours: **8 machines, about 6 hours,** at best 3.
+
 **Seeds** (block 1,321,981 to 1,322,020): the clock 1,321,981; the tables 1,321,982 (the outside bot), 983 (`second`), 984 (`small`), 985 (our own); practice 1,322,001 to 1,322,005.
+
+## For the free machines
+
+Four cores, 15 GB of memory and 5 GB of disk, $0. Each needs **`five` in its small form with its mend, `four-flopturn` in its small form, `small`, `second` and the outside bot.** Without `five`, its mend or `four-flopturn` it says so and stops; without one of the strangers it leaves out his tables and says so. The program finds them by their sha256 in the exams' usual places (`~/bots/five`, `~/bots/four-flopturn`, `~/bots/stranger`, `~/bots/second`, `~/braver-exam/B`, `~/thinker-exam/B`, `~/bots/outside`), and builds card groups that aren't there (20 minutes each).
+
+**On machine K of N:**
+
+```
+git fetch origin <COMMIT>; git worktree add --detach ~/two-files-tree <COMMIT>; cd ~/two-files-tree
+COMMIT=<COMMIT, whole> MACHINE=K/N BRANCH=<the machine's own branch> bash docs/research/runs/strong_map/kit/play.sh
+bash docs/research/runs/strong_map/kit/play.sh look
+bash docs/research/runs/strong_map/kit/play.sh stop
+```
+
+The first line, once, gives it a tree of its own, so nothing that the machine works on is touched. The second one starts it. `look` says what it is doing, `stop` stops it when something else goes first; at most the block in play is lost (10 to 20 minutes). After that, or after any other stop, the start line goes on where it was. It ends by itself when its share is played, or after 10 hours (`MINUTES=`, `UNTIL=`). The rows are pushed unread every 15 minutes, on top of what the machine's own branch holds, one file and nothing else (so before it pushes work of its own it pulls), and the last headline says ALL ITS ROWS ARE THERE.
+
+**If too few machines hold the outside bot,** its table alone goes to those that do, on fresh evenings: the same start line with `ONLY=outside MACHINE=K/N` (8 machine hours at half the lab's speed).
+
+**Tried here on 31 December, 06:15 to 06:45 UTC,** with the lab's files, blocks of 2 evenings of 20 hands, practice seeds, from a tree of its own, pushing to a copy of the repository: one machine with two rounds of all four tables, stopped on purpose in the middle of the clock and started again; the same once more with its folder gone (it took its rows from the branch and played nothing twice); then one round as 1/2 and 2/2, whose rows are the same to the last digit as the one machine's; then the outside bot's table alone. Every row, push and headline was there, and `read.py` showed errors and no figures.
+
+**What couldn't be tried here:** the real files, their checks by sha256, and the building of their card groups. If one of them isn't the exam's own, the machine's headline says so at once.
+
+**To read it, once, when all are done:** `python3 docs/research/runs/strong_map/kit/read.py <all the packs, rows/*.tar.xz of each branch>`.
