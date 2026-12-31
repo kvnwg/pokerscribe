@@ -13,6 +13,7 @@
 It is told.py with other tables, other bots and another rule: who plays which piece, the pushes, the helping, the files and the ruler are that program's, word for word. PRACTICE=1 plays practice cards,
 SMALL=2 sessions a part."""
 import ast
+import hashlib
 import importlib.util
 import json
 import math
@@ -813,7 +814,7 @@ if __name__ == "__main__":
         with open(mine, encoding="utf-8") as f_:
             now = json.load(f_)
         right_pieces(now)
-        practice_folder("try-" + K.git("rev-parse", "--short", "HEAD"))
+        practice_folder(f"try-{K.git('rev-parse', '--short', 'HEAD')}-{hashlib.sha256(now['pieces'].encode()).hexdigest()[:6]}")  # another line of words is another try
         given = K.settings()
         away = not_here(given)
         left_ = try_all(given)

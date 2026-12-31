@@ -471,7 +471,7 @@
  },
  "deals of a price": 100,
  "by case": {
-  "about": "What another line of words changes (PLAN.md, Three cases): a: the council changes, b: the thinking alone, both. pieces.py measure writes the noise and the seconds of the line that stands in \"pieces\"",
+  "about": "What another line of words changes (PLAN.md, Three cases): a: the council changes, b: the thinking alone, both. pieces.py measure writes the noise and the seconds of the line that stands in \"pieces\". The strong tables of both: leaning, twice what 600 practice hands a table said on 31 December (0.45, 0.54, 0.48, 0.27 bb and 0.5, 0.5, 0.5, 1.2 core seconds for line B)",
   "a": {
    "sessions": {
     "strong small": 20,
@@ -586,10 +586,10 @@
     "plain learned": 7,
     "ruler": 2.0,
     "ruler chips": 10,
-    "strong small": 1.8,
-    "strong second": 2.2,
-    "strong bot": 1.5,
-    "strong think": 2.1
+    "strong small": 0.9,
+    "strong second": 1.0,
+    "strong bot": 0.9,
+    "strong think": 0.6
    },
    "seconds": {
     "weak formula": 4.8,
@@ -604,10 +604,10 @@
     "plain learned": 3.3,
     "ruler": 0.9,
     "ruler chips": 0.05,
-    "strong small": 2.6,
-    "strong second": 2.8,
-    "strong bot": 2.8,
-    "strong think": 4.8
+    "strong small": 1.1,
+    "strong second": 1.1,
+    "strong bot": 1.1,
+    "strong think": 2.2
    }
   }
  }
