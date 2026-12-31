@@ -554,7 +554,7 @@ fn where_the_file_is_lost_no_step_is_taken_from_it_and_nobody_is_asked() {
     let them = || Them { plays: bp.clone(), reads: Some(bp.clone()) };
     let mut words = Words::parse("second?tables=cards").unwrap();
     words.read("plays", "100").unwrap();
-    let adviser = || Arc::new(Adviser::new(words.clone(), them(), them(), Arc::new(bp.game().menus().clone())));
+    let adviser = || Arc::new(Adviser::new(words.clone(), them(), vec![them()], Arc::new(bp.game().menus().clone())));
     let (rests, stepped, known, still) = (play("&unless=lost"), play("&unless=lost&step=4"), play(""), play("&step=4"));
     let (asking, always) = (rests.advised_by(adviser()), known.advised_by(adviser()));
     let (fold, call, check, to) = (Action::Fold, Action::Call, Action::Check, Action::RaiseTo);

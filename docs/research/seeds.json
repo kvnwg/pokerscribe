@@ -1853,6 +1853,14 @@
       "use": "Files of ours that our bot may ask beside its own (docs/research/runs/strong_map/kit/RESULTS.md): 1,322,181 the 12 card groups of the coarse one, 1,322,182 its practice, the rest for the next ones",
       "registered_in": "docs/research/runs/strong_map/kit/RESULTS.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "panel",
+      "milestone": "later",
+      "seeds": [1322141, 1322180],
+      "use": "Which of our files are asked beside our best bot's own, and how they are heard (docs/research/runs/strong_map/panel/README.md), $0: 1,322,141 the clock, 142 to 145 the pick's tables, 146 to 149 the check's, 161 to 170 practice, never counted; the rest is free.",
+      "registered_in": "docs/research/runs/strong_map/panel/README.md",
+      "date": "2026-12-31"
     }
   ]
 }

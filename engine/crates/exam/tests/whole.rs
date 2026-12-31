@@ -52,7 +52,7 @@ fn our_best_bot_bears_every_new_word() {
     let dir = std::env::temp_dir().join(format!("whole-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
     std::fs::create_dir_all(&dir).unwrap();
-    let [ours, second] = [6_000, 8_000].map(|rounds| small_file(&tables, &dir, rounds).display().to_string());
+    let [ours, second, third] = [6_000, 8_000, 7_000].map(|rounds| small_file(&tables, &dir, rounds).display().to_string());
     let mend = dir.join("mend.patch");
     let all_in = Answers { actions: vec![Action::Fold, Action::RaiseTo(10_000)], chances: [0.5, 0.5].repeat(169) };
     Patch::new(MENU, FOREIGN, [(vec![200], all_in)].into_iter().collect()).unwrap().save(&mend).unwrap();
@@ -87,6 +87,10 @@ fn our_best_bot_bears_every_new_word() {
     open(&shut.replace("gear=unsure/3/50/blind-river=0.05&step=4:hands=posterior@river:", ""));
     let alone = search::agents::agent(shut.split_once('|').unwrap().1, 0, &Rake::NONE);
     assert!(alone.err().is_some_and(|e| e.contains("adviser-when=shut")), "a searcher by itself has no council");
+    // The panel's arms (`docs/research/runs/strong_map/panel/README.md`): a third file, in every form.
+    for form in ["agree", "mean", "least"] {
+        open(&shut.replace("&adviser-plays=200", &format!("&adviser-plays=200&adviser-and={third}?tables={}&adviser-form={form}", tables.display())));
+    }
     // Two learned players of five are weak, the others are a strong file. Each bot plays the same 200 hands, and the one with every word plays them twice.
     let all = with(&|_| true);
     let others = || Others::Mixed(Kind::Learned, 2, open(&format!("blueprint:{second}?tables={}&read=never-all-in&map=1", tables.display())));

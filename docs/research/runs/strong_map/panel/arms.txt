@@ -1,0 +1,6 @@
+# The arms: name, form, who is asked beside our bot's own file. In the order of the README's letters.
+near           agree  near
+mean-of-four   mean   near elder other
+mean-of-five   mean   near elder other coarse
+least-of-five  least  near elder other coarse
+mean-of-six    mean   near elder other coarse four-flopturn

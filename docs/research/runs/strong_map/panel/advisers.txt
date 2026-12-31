@@ -1,0 +1,6 @@
+# Who may be asked: name, sha256 of its small form, its card groups (a folder in ~/abstraction), how they are built if they aren't there. FIVE: the card groups of `five`.
+near           6553e8b360dfb674a0fe019c60f9fe3634ec10a98ce3d149fbf0e708b14c7cb3  k60n           --buckets 60 --seed 1321880
+elder          83112ee50b1b970311e49048d2976e182406d04ba4098a1490696bb9e4d39c3a  k60e           --buckets 60 --seed 1322183
+other          c6b5b8c682fc57dd1550cd9119ddf3fc95cde37bfeaac6141751d6f6f732432b  k40o           --buckets 40 --seed 1322185
+coarse         2b9a8acfe312dd856d0a15c2550d8666623b7ccfb82a164a6f2558e04411344c  k12c           --buckets 12 --seed 1322181
+four-flopturn  8fe20b00999dd0235ad81a3c37d8e41f8563e5831efa97cd3089cbf72e9b6ac1  k200-flopturn  --flop 1000 --turn 550 --streets turn,flop --over FIVE

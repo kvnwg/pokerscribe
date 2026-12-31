@@ -53,7 +53,8 @@
 //! `--last-cards 8`: for `more:`, among others who say their chances: a river of two is played with eight last cards, each an eighth (`exam::forks::Job::last_cards`).
 //!
 //! `--price-on NAME`: for one arm `more:NAME than NAME` at a table with weak players (`formula|amateur|learned|mixed:...`): every decision at which the two differ is priced on `--deals 200` deals drawn anew,
-//! `--deals 0`: no prices, each of the two plays the session by itself in plain chips. NAME plays on for both, a `council:` as our own without its plan (`exam::seated_prices`). Its figure stands in the way `own`; `file:NAME` seats a file without a memory in one of the two places.
+//! NAME playing on for both, a `council:` as our own without its plan (`exam::seated_prices`). Its figure stands in the way `own`; `file:NAME` seats a file without a memory in one of the two places.
+//! `--deals 0`: no prices, each of the two plays the session by itself in plain chips.
 //!
 //! `ask:WORDS:NAME`: a council, one with a searcher or a file that also puts the one-blind question (`search::ask`). It keeps its notes for a table number.
 //!
@@ -117,6 +118,8 @@ fn main() -> Result<(), String> {
     let opened: Mutex<HashMap<String, (Shared, Chips)>> = Mutex::new(HashMap::new());
     let overs: Mutex<HashMap<String, (Arc<search::both::Searcher>, Chips)>> = Mutex::new(HashMap::new());
     let solved: Mutex<HashMap<(String, Option<String>), Arc<search::over::Solved>>> = Mutex::new(HashMap::new());
+    // Of several with `adviser=` on one file of ours only the first one has to play a file out that others ask too.
+    let played: Mutex<HashMap<String, Arc<search::adviser::PlayOuts>>> = Mutex::new(HashMap::new());
     let over = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
         let mut overs = overs.lock().expect("no other thread died");
         let mut had = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
@@ -151,6 +154,9 @@ fn main() -> Result<(), String> {
             None => usual,
         };
         let Some(adviser) = adviser else { return Ok((own, ante)) };
+        let base = whole.split_once('@').map_or("", |x| x.1);
+        let shared = Arc::clone(played.lock().expect("no other thread died").entry(base.into()).or_default());
+        let adviser = Arc::new(Arc::into_inner(adviser).expect("nobody else has it yet").sharing(shared));
         Ok(overs.entry(whole.into()).or_insert_with(|| (Arc::new(own.advised_by(adviser)), ante)).clone())
     };
     let chairs = number("--chairs", 6.0)? as usize;
