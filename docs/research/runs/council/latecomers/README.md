@@ -52,19 +52,20 @@ It is played against `next` with people who come and go, on the same evenings. F
 Somebody strong who knows all of our bot, gets up after a strike and comes back under a new name. Reckoned first, from pages that are there ([`fits`](../alone/told_cheat/fits/README.md), [`third`](../alone/told_cheat/third/README.md)):
 
 - A name starts with 10 bits at the lock and earns 0.2 a hand. In the cheapest costume (dressed as a double) they use 0.13 a hand, taking all they can about 0.94.
-- **From `next`** a new name gets nothing at the told door, only what the bot before gives too. Whoever sits there from the first hand and stays keeps about +4.8 bb/100 (5 allowed, +7.6 at most).
+- **From `next`** a new name gets nothing at the told door. Whoever sits there from the first hand and stays keeps about +4.8 bb/100 (5 allowed, +7.6 at most).
+- **But the older door has the same weakness, in the bot before too:** every new name has its own credit there (60 blinds, 0.19 a hand), and its line starts at the bottom again and has no lock. Two practice evenings (they don't count): with a new name every 41 to 60 hands `next` was open to them in 20 to 32% of their hands, the bot with the word in 32 to 36%. With one name all evening the older door is open to such a player in 3 to 5% (`fits`). So the bot before is played as well.
 - **From the cure:** 30 hands in costume, then about 16 hands of taking all until the bits are gone, then a new name. If the door were open all that time: 35 strikes in 100 hands, a strike worth 0.34 blinds, so **about +12 bb/100 of their hands, +18 at most.** Our door needs some hands more until it takes them for weak, so less in truth: two practice evenings say 23 to 26 strikes in 100 hands, +7 to +9. **That is over the 5 that were allowed so far.**
 - **How it hangs on the number:** after 60 hands instead of 30 the same sum says 24 strikes in 100 hands (+8), after 100 hands 19 (+6). Real newcomers have been seen for 30 hands in 44 seats of 100, for 60 in 27 and for 100 in 14.
 - The 10 bits that every new name gets for nothing are what they live on, not the 0.2 a hand.
 
 **Then played, in the lab** ([`cheat/play.sh`](cheat/play.sh), [`cheat/read.py`](cheat/read.py)): our lab file, four of another lab file with other card groups beside them, the council with its plan and without its thinking, 24 evenings of 300 hands a way on the same cards (1,322,890). They sit down after our first hand, so they never have the first name's credit.
 
-| Way | Today's bot | With the word |
-|---|---|---|
-| comes once and stays, in costume all evening | played | played |
-| 30 hands in costume, then takes all; a new name once the door has been shut for 4 hands after the 40th | played | played |
+| Way | The bot before | Today's bot | With the word |
+|---|---|---|---|
+| comes once and stays, in costume all evening | played | played | played |
+| 30 hands in costume, then takes all; a new name once the door has been shut for 4 hands after the 40th | played | played | played |
 
-**What they keep,** bb/100 of their hands: an open hand in which they take all counts as a whole strike, one in costume as 0.32 of it (measured, 352 evenings), a strike is worth 0.338 blinds (0.522 at most), and what the costume costs them comes off. Our gifts by the lab's own count stand beside it; they scatter too much over 24 evenings to decide anything. **No rule:** the two figures, from today's bot and from the word, go to the owner. No limit of ours is moved.
+**What they keep,** bb/100 of their hands: an open hand in which they take all counts as a whole strike, one in costume as 0.32 of it (measured, 352 evenings), a strike is worth 0.338 blinds where our council plans ahead against them (after 30 hands of the name and under the line of `trust=`) and 0.196 where it doesn't, the bot before always (0.522 and 0.380 at most: two errors more; all measured on the real file, [`fits`](../alone/told_cheat/fits/README.md)), and what the costume costs them comes off. Our gifts by the lab's own count stand beside it; they scatter too much over 24 evenings to decide anything. **No rule:** the three figures go to the owner. No limit of ours is moved.
 
 ## How long it takes
 
