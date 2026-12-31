@@ -1202,7 +1202,7 @@ likely it makes a move with each hand, and it needs no tree, no card groups and 
   once somebody else has raised in this hand by a size that the file doesn't make there (`docs/research/runs/adapting/README.md`; tested
   at the exam's tables on 28 December 2026 and not taken, `x/README.md` there). On the river alone also `step=HEAT` (the file's
   mix times e^(value / heat)) and `anchor=HEAT` (a solve that pays for leaving the file), both in `anchor.rs`, with `floor=SHARE`.
-- On the river (or the turn) also `lean=SHARE`, `lean-on=FILE?tables=CARDS` once for each file (`lean.rs`, off unless named): a solve in which the
+- On the river (or, with `lean-streets=`, the flop and the turn) also `lean=SHARE`, `lean-on=FILE?tables=CARDS` once for each file (`lean.rs`, off unless named): a solve in which the
   other player, with this chance, holds and plays what these files and ours would on average, and else plays as is worst for us.
   `docs/research/runs/lean_on_several/README.md`.
 - `search lbr6` reads it, one solve for all hands. The exam seats it by name (`arena/agents.json`).

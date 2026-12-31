@@ -10,6 +10,7 @@
 //!      [--also 'NAME[;NAME...]']  other strategies that are asked at the same decisions and play nothing: their moves stand in `c`, and every move of theirs is paid too;
 //!                              in `w` what each helper says that every move is worth
 //!      [--from 1]              after the flop: only decisions from this street on (3: the river)
+//!      [--to 3]                after the flop: only decisions up to this street (2: the turn), and a hand isn't played on after it
 //!      [--again ROWS]          no hands of its own: the decisions of these rows (same --seed, --part and --draws) once more, on the same draws;
 //!                              without --bot, against the mix `b` that stands in them, so that nobody has to think again; the mixes `c` of `--also` as well, and `ahead`
 //!                              then says how far each helper's pick is ahead of each of these, with the error
@@ -195,7 +196,7 @@ fn main() -> Result<(), String> {
     let map = Map { file: opened.strategy, others: Them { plays: open("--others")?, reads: None }, helpers, bot, also, menus: table.game().menus().clone(), draws: number("--draws", 4000)? as usize, leads: args.get("--leads") == Some(&"yes") };
     let (seed, first, count, often, part) = (need("--seed")?.parse::<u64>().map_err(|_| "--seed")?, number("--first", 0)?, number("--hands", 1000)?, number("--often", 100)?.max(1), need("--part")?);
     let pool = rayon::ThreadPoolBuilder::new().num_threads(number("--threads", 4)? as usize).build().map_err(|e| e.to_string())?;
-    let since = number("--from", 1)?;
+    let (since, upto) = (number("--from", 1)?, number("--to", 3)?);
     let game = |hand: u64| Config::new(&[10_000; PLAYERS], 50, 100, 0, (hand % PLAYERS as u64) as usize).expect("a table");
     let start = |hand: u64| (State::from_seed(&game(hand), mix(mix(seed) ^ hand)), Rng::new(mix(mix(seed ^ 0x7468_7265) ^ hand)));
     let begun = std::time::Instant::now();
@@ -285,7 +286,7 @@ fn main() -> Result<(), String> {
             (0..count as usize).into_par_iter().with_max_len(1).map(|i| first + i as u64).for_each(|hand| {
                 let ((mut state, mut rng), mut probs) = (start(hand), ActionProbs::new());
                 let mut nth = 0;
-                while let Some(seat) = state.current_player() {
+                while let Some(seat) = state.current_player().filter(|_| state.street().index() as u64 <= upto) {
                     if seat == HERO && state.street() != Street::Preflop {
                         let public = PublicState::new(&state);
                         let from = street_start(state.history(), state.street());
@@ -301,7 +302,9 @@ fn main() -> Result<(), String> {
                     let action = plays(if seat == HERO { &**hero } else { &*map.others.plays }, &state, seat, &mut rng, &mut probs);
                     state.apply(action).expect("a move");
                 }
-                count_won(&state);
+                if state.current_player().is_none() {
+                    count_won(&state);
+                }
             });
         }),
         // The same hands simply played to the end by the file, as a check of the figures above.

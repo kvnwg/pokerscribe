@@ -334,10 +334,11 @@ impl Named {
             if told.is_some() || menu.is_some() {
                 return Err("lean= goes with the file's own menu, and not with told=".into());
             }
-            if words.streets[0] && !turn {
-                return Err("lean-streets=turn is for a searched turn".into());
+            let [on_flop, on_turn, on_river] = words.streets;
+            if on_flop && !flop || on_turn && !turn {
+                return Err("lean-streets= with the flop or the turn is for a searched flop or turn".into());
             }
-            if words.streets[0] && holds(near) || words.streets[1] && holds(near_river.or(near)) {
+            if (on_flop || on_turn) && holds(near) || on_river && holds(near_river.or(near)) {
                 return Err("lean= doesn't go with step=, anchor= or safe= on the same street".into());
             }
         }
