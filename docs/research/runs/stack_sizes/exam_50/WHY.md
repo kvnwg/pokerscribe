@@ -149,3 +149,27 @@ This is about the cause. A council without its check isn't proposed: the check i
 1. **I see nothing to mend in the book, and wouldn't buy another one for this.** Another good book for 50 blinds would probably be calm in the same places.
 2. **The old book is ahead here by an accident:** it plays a game for 100 blinds, so it bets more than is right with 50, and at this table more is better. Among strong strangers the old book as a whole is 3.3 to 4.4 behind the new one (plain files).
 3. **Boldness against weak players is the council's work, not the book's.** The look's bot was that of 30 December. Since then our best bot, where it sits alone, has a council that dares far more, and one that dares more again waits for the next exam. **A bolder council should need the accident less,** so the gap should shrink with it. That can be asked for $0, and it is the bot that would really sit there.
+
+## Step 4, written at 20:37 UTC, before its first figure: does today's best bot still lose with the new book?
+
+**Why ask.** The look seated the best bot of 30 December. At a table of five weak players it is today's best bot that sits, since nobody else there is ours, and its council dares far more and plans ahead. If the old book is ahead only because it happens to be bold, a bolder council should need it less.
+
+**Why it couldn't be asked before:** two bots that plan soon play different hands, and one hand is off by 10 to 20 blinds, so counting chips would take millions of hands. **There is a sharper ruler now,** made on claude/council-judge-1 for more dice: both bots sit behind one chair, one of them moves, and wherever the other would move differently both moves are played on over the same deals against the very players at the table. I made a copy that takes two books, 50 blinds and also the decisions where the council is shut ([`why/two_books.rs`](why/two_books.rs)). The engine is untouched. If the bot with the new book moves on in these deals, the prices add up to the whole difference, not only to its first order. Two things are left out: for today's bot it plays on without its plan (with it a price takes 10 seconds instead of one), and it plays on by the notes it had when the hand began.
+
+**That ruler hasn't been checked against anything yet, so it is checked first, on the bot of 30 December's council** (five `formula`, 50 blinds, cards 1,320,800, people 1,316,672, 100 deals a price):
+
+1. **The same bot with other dice** (120 sessions of 300 hands) has to read 0 within 2.5 errors.
+2. **Both ways round** (300 sessions, the same ones): the old book moves at the table and the new one plays on, and the other way. Both measure the same difference, so they have to agree within 2.5 errors.
+3. **Beside it, no bar:** its gap next to what is known, -3.06 ± 0.96 for the whole bots, -2.43 ± 0.82 for the council alone up to the flop.
+
+If 1 or 2 fails, the figure for today's bot isn't read before the reason is found.
+
+**Then today's best bot's council** (told that it sits alone, with its plan), 240 other sessions, 64 deals a price, the old book moves at the table. By a trial of 240 hands the error will be about 1.
+
+- **The book can be asked again** if the gap, error included (1.96), is better than -2: the exam's own line for one weak kind.
+- **It stays out** if that fails and the gap is 2 errors or more behind.
+- **Otherwise it isn't decided.** Then 240 more sessions are played once, and all 480 are read by the same lines with 2.2 errors instead of 2 and 1.96.
+
+**What it can't say:** nothing about the other weak kinds, and nothing about the thinking beside the council. A yes here only opens the question again; the book would still need its whole exam.
+
+It plays on this machine only, about seven hours, until about 03:45 UTC on 1 January.
