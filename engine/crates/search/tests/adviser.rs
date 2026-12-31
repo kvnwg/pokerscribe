@@ -9,7 +9,7 @@ use blueprint::{StrategyFile, TableBlueprint};
 use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver as _};
 use lbr::{card_mask, combo_cards, ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use nlhe::{Action, Config, State};
-use search::adviser::{all_in, Adviser, Draws, Form, Them, Words, KNOWN};
+use search::adviser::{all_in, Adviser, Draws, Form, PlayOuts, Them, Words, KNOWN};
 use search::cards::eval_card;
 use search::over::{Helper, Named, Over};
 use search::six::Limit;
@@ -70,10 +70,12 @@ fn adviser(ours: &Arc<File>, second: &Arc<File>, words: &[(&str, &str)]) -> Arc<
 
 /// Our own file and all of `others`.
 fn advisers(ours: &Arc<File>, others: &[&Arc<File>], words: &[(&str, &str)]) -> Arc<Adviser> {
-    let mut its = Words::parse("second?tables=cards").unwrap();
+    // Every file under a name of its own, as on a disk.
+    let name = |x: &Arc<File>| format!("{:p}?tables=cards", Arc::as_ptr(x));
+    let mut its = Words::parse(&name(others[0])).unwrap();
     its.read("plays", &PLAYS.to_string()).unwrap();
     words.iter().for_each(|(k, v)| its.read(k, v).unwrap());
-    others[1..].iter().for_each(|_| its.read("and", "another?tables=cards").unwrap());
+    others[1..].iter().for_each(|x| its.read("and", &name(x)).unwrap());
     Arc::new(Adviser::new(its, them(ours), others.iter().map(|x| them(x)).collect(), Arc::new(ours.game().menus().clone())))
 }
 
@@ -173,6 +175,7 @@ fn an_agreed_move_is_one_that_both_files_put_ahead() {
             let (lead, error) = draws.ahead(moves.iter().position(|&a| a == action).unwrap(), &mix);
             assert!(lead > -5.0 * error - 1.0, "{action}: {lead} ± {error}");
         }
+        assert_eq!(bot.adviser().unwrap().says(public, hand, &was, &[action]), None, "nobody agrees on a bet that only the thinking has");
         agreed += 1;
     });
     let counts = bot.adviser().unwrap().counts();
@@ -220,21 +223,22 @@ fn several_files_agree_on_less_and_their_mean_is_ahead_by_the_most() {
             return;
         }
         // The third file only ever takes away from what two agree on.
-        match (pair.says(public, hand, &was), all.says(public, hand, &was)) {
+        match (pair.says(public, hand, &was, &[]), all.says(public, hand, &was, &[])) {
             (two, Some(a)) => { assert_eq!(two, Some(a)); both += 1; }
             (Some(_), None) => fewer += 1,
             _ => {}
         }
         let mut own = ActionProbs::new();
         ours.action_probs(public, hand, &mut own);
-        if let Some(a) = braked.says(public, hand, &was) {
+        if let Some(a) = braked.says(public, hand, &was, &[]) {
             assert!(own.prob(a) >= 0.2 && !all_in(public, a), "{a} {own:?}");
             held += 1;
         }
-        let Some(action) = mean.says(public, hand, &was) else { return };
+        let Some(action) = mean.says(public, hand, &was, &[]) else { return };
         assert!(!all_in(public, action), "{action}");
+        assert_ne!(mean.says(public, hand, &was, &[action]), Some(action), "a bet that only the thinking has is nobody's advice");
         said += 1;
-        alone += usize::from(pair.says(public, hand, &was) != Some(action));
+        alone += usize::from(pair.says(public, hand, &was, &[]) != Some(action));
         // By many other draws it is ahead of today's mix or close to it, and no other move but an all-in is far ahead of it.
         let moves: Vec<Action> = own.as_slice().iter().chain(was.as_slice()).map(|x| x.0).chain([action]).fold(Vec::new(), |mut all, a| { if !all.contains(&a) { all.push(a) } all });
         let leads = on_average(public, hand, &ours, &[&ours, &second, &third], &moves, &was, 99 + said as u64);
@@ -246,6 +250,80 @@ fn several_files_agree_on_less_and_their_mean_is_ahead_by_the_most() {
     });
     println!("{both} moves of all three, {fewer} of the two alone; the mean gives {said}, {alone} of them not the pair's; {held} with the brake");
     assert!(both > 0 && fewer > 0 && said > 5 && alone > 0 && held > 0);
+}
+
+/// Advisers who share their play-outs say what each says by itself, to the last digit, whoever is asked first and whichever files they have in common.
+#[test]
+fn whoever_shares_the_play_outs_says_the_same() {
+    let (ours, second, third) = (file(5), file(6), file(7));
+    let today = searcher(&ours);
+    let who: [(&[&Arc<File>], &[(&str, &str)]); 6] = [
+        (&[&second], &[]), (&[&second, &third], &[]), (&[&second, &third], &[("form", "least")]), (&[&second, &third], &[("form", "mean")]), (&[&third, &second], &[("form", "mean")]), (&[&second], &[("plays", "150")]),
+    ];
+    let shared = Arc::new(PlayOuts::default());
+    let alone = who.map(|(files, words)| advisers(&ours, files, words));
+    let beside = who.map(|(files, words)| Arc::into_inner(advisers(&ours, files, words)).unwrap().sharing(Arc::clone(&shared)));
+    let mut said = [0; 6];
+    play(&today, 6_100, if cfg!(debug_assertions) { 6 } else { 20 }, |public, hand, two| {
+        if two {
+            let was = ask(&today, public, hand);
+            for k in 0..6 {
+                let says = alone[k].says(public, hand, &was, &[]);
+                assert_eq!(says, beside[k].says(public, hand, &was, &[]), "{k}");
+                said[k] += usize::from(says.is_some());
+            }
+        }
+    });
+    println!("moves of six advisers: {said:?}");
+    assert!(said.iter().all(|&n| n > 0), "{said:?}");
+}
+
+/// The form `least`: whatever all of them pick is its answer too, it has more of them than `agree` has, and nobody who was asked has its move behind.
+#[test]
+fn the_smallest_lead_counts_and_nobody_may_be_against_it() {
+    let (ours, second, third) = (file(5), file(6), file(7));
+    let today = searcher(&ours);
+    let (pair, all) = (adviser(&ours, &second, &[]), advisers(&ours, &[&second, &third], &[]));
+    let (two, three) = (adviser(&ours, &second, &[("form", "least")]), advisers(&ours, &[&second, &third], &[("form", "least")]));
+    let braked = advisers(&ours, &[&second, &third], &[("form", "least"), ("least", "0.2")]);
+    let bot = today.advised_by(Arc::clone(&three));
+    let (mut agreed, mut of_two, mut of_three, mut held) = (0, 0, 0, 0);
+    play(&bot, 4_900, if cfg!(debug_assertions) { 12 } else { 40 }, |public, hand, heads_up| {
+        let was = ask(&today, public, hand);
+        let now = ask(&bot, public, hand);
+        if !heads_up {
+            assert_eq!(now, was, "nobody is asked before the flop or with three and more in");
+            return;
+        }
+        let (least, least_of_two) = (three.says(public, hand, &was, &[]), two.says(public, hand, &was, &[]));
+        // A move that everybody likes best has the largest lead with everybody, so also the largest smallest one.
+        for (agree, least) in [(pair.says(public, hand, &was, &[]), least_of_two), (all.says(public, hand, &was, &[]), least)] {
+            if let Some(a) = agree {
+                assert_eq!(least, Some(a));
+                agreed += 1;
+            }
+        }
+        of_two += usize::from(least_of_two.is_some());
+        let mut own = ActionProbs::new();
+        ours.action_probs(public, hand, &mut own);
+        if let Some(a) = braked.says(public, hand, &was, &[]) {
+            assert!(own.prob(a) >= 0.2 && !all_in(public, a), "{a} {own:?}");
+            held += 1;
+        }
+        let Some(action) = least else { return };
+        assert!(least_of_two.is_some() && !all_in(public, action), "a third file only ever takes away: {action}");
+        assert_ne!(three.says(public, hand, &was, &[action]), Some(action), "a bet that only the thinking has is nobody's advice");
+        of_three += 1;
+        // By many other draws none of them has it far behind today's mix.
+        let moves: Vec<Action> = own.as_slice().iter().chain(was.as_slice()).map(|x| x.0).chain([action]).fold(Vec::new(), |mut all, a| { if !all.contains(&a) { all.push(a) } all });
+        let mine = moves.iter().position(|&a| a == action).unwrap();
+        for file in [&ours, &second, &third] {
+            let (lead, error) = on_average(public, hand, &ours, &[file], &moves, &was, 77 + of_three as u64)[mine];
+            assert!(lead > -5.0 * error - 0.7, "{action}: {lead} ± {error}");
+        }
+    });
+    println!("{agreed} moves that all of them pick, {of_two} by the smallest lead of two, {of_three} of three, {held} with the brake");
+    assert!(agreed > 0 && of_two > of_three && of_three > 0 && held > 0);
 }
 
 #[test]
@@ -341,4 +419,11 @@ fn the_name_is_read_and_wrong_ones_refused() {
     for wrong in ["&adviser-and=a?tables=b", "&adviser=a?tables=b&adviser-and=c", "&adviser=a?tables=b&adviser-form=most", "&adviser=second.bps", "&adviser-plays=1000", "&adviser=a?tables=b&adviser-plays=1", "&adviser=a?tables=b&adviser-what=1", "&adviser=a?tables=b&menu=six-lean", "&adviser=a?tables=b&adviser=a?tables=b"] {
         assert!(named(&format!("{THINKS}{wrong}")).is_err(), "{wrong}");
     }
+    // Only a council can be open or shut, so a searcher by itself is refused with the word.
+    for (when, fine) in [("", true), ("&adviser-when=always", true), ("&adviser-when=shut", false)] {
+        let name = format!("over:{THINKS}&adviser=second.bps?tables=cards{when}@blueprint:x?tables=y");
+        assert_eq!(search::agents::needs_no_council(&name).is_ok(), fine, "{when}");
+    }
+    let [left_out, always] = ["", "&adviser-when=always"].map(|when| named(&format!("{THINKS}&adviser=a?tables=b{when}")).unwrap().adviser);
+    assert_eq!(left_out, always);
 }

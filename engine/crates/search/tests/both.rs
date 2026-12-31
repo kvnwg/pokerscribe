@@ -349,15 +349,15 @@ fn a_name_has_two_and_they_stand_on_one_file() {
     }
     assert!(split(council).is_err());
     let searcher = "over:streets=river@blueprint:a.bps?tables=k&read=never-all-in+near-all-in&map=1";
-    assert_eq!(split(&format!("rest=open:{council}|{searcher}")), Ok((Words { rests: Rests::Open, hands: None }, council, searcher)));
-    assert_eq!(split(&format!("rest=late:{council}|{searcher}")), Ok((Words { rests: Rests::Late, hands: None }, council, searcher)));
+    assert_eq!(split(&format!("rest=open:{council}|{searcher}")), Ok((Words { rests: Rests::Open, ..Words::default() }, council, searcher)));
+    assert_eq!(split(&format!("rest=late:{council}|{searcher}")), Ok((Words { rests: Rests::Late, ..Words::default() }, council, searcher)));
     assert!(split(&format!("rest=now:{council}|{searcher}")).is_err());
     assert_eq!(split(&format!("{council}|{searcher}")), Ok((Words::default(), council, searcher)));
-    let hands = |word: &str| split(&format!("hands={word}:{council}|{searcher}")).map(|x| (x.0, x.1.to_string(), x.2.to_string()));
-    let told = |posterior, blind| Ok((Words { rests: Rests::Never, hands: Some(Telling { mix: Mix { posterior, blind }, river_only: false }) }, council.to_string(), searcher.to_string()));
+    let hands = |word: &str| split(Box::leak(format!("hands={word}:{council}|{searcher}").into_boxed_str())).map(|x| (x.0, x.1.to_string(), x.2.to_string()));
+    let told = |posterior, blind| Ok((Words { hands: Some(Telling { mix: Mix { posterior, blind }, river_only: false }), ..Words::default() }, council.to_string(), searcher.to_string()));
     assert_eq!((hands("posterior"), hands("equal+0.2")), (told(true, 0.0), told(false, 0.2)));
     let late = Telling { mix: Mix { posterior: true, blind: 0.0 }, river_only: true };
-    assert_eq!(hands("posterior@river").map(|x| x.0), Ok(Words { rests: Rests::Never, hands: Some(late) }));
+    assert_eq!(hands("posterior@river").map(|x| x.0), Ok(Words { hands: Some(late), ..Words::default() }));
     assert!(["", "guess", "posterior+2", "posterior@turn", "@river", "posterior:rest=open"].iter().all(|x| hands(x).is_err()));
     let paper: Shared = Arc::new(Paper { thinks: true });
     assert!(Both::new(self::council("file"), paper).is_err(), "a council whose dice come from the deal can't say its chances");

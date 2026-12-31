@@ -90,6 +90,7 @@ fn main() -> Result<(), String> {
         seed: number("--seed", None)?,
         hands: number("--hands", Some(1000))?,
         stacks: arena::Stacks::Equal,
+        own: None,
         chairs: 6,
         pairs: number("--pairs", Some(32))? as usize,
         ways: vec![Hands::All],

@@ -4,6 +4,7 @@
 | --- | --- |
 | `types-small.bin`, `types-big.bin` | 8 types of player each (small and bigger stakes): how often such a player folds, checks, calls and raises, by kind of spot and kind of hand, and 64 usual sizes for each kind of bet |
 | `doubles.bin` | One small network that copies single players, six style numbers for each player, and the bet sizes |
+| `styles.txt` | Two smooth distributions of those six numbers, 58 and 21 figures, each figure fitted to over 100 people. With `doubles=large` or `doubles=small` the doubles are people drawn from one of them, whom nobody ever was, and no longer rows of `doubles.bin` (`docs/research/runs/council/smooth_d/README.md`) |
 | `people.bin` | One small network for single people, the bet sizes they used, and a smooth distribution of styles, from which new people are drawn. In the folk's format (`engine/crates/folk/data/README.md`): no row stands for one person |
 
 The first three are the audit's own files, byte for byte (`docs/research/runs/audit_2026_12_23/programs/pops`:

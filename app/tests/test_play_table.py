@@ -244,7 +244,7 @@ def test_our_best_bot_of_the_26th_passed_the_exam():
     assert f"both:council:FILE?tables=DIR&{ours}&{SAFER}|over:{bots.SEARCH}@blueprint:FILE?tables=DIR&{ours}\n" in page
     assert bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").both.replace(bots.COUNCIL, SAFER) + "\n" in page
     s = bots.Strategy.of("/x/s.bps?tables=/t")
-    assert s.best == s.both and bots.LINEUPS[0].key == "both" == Prefs().lineup and bots.adviser("learned", s) == s.both
+    assert s.best == s.both and bots.LINEUPS[0].key == "both" == Prefs().lineup and bots.adviser("learned", s) == s.told
     assert s.both == f"both:{s.council}|over:{bots.SEARCH}@{s.alone}"
     assert {c.name for c in bots.table("both", s, random.Random(1))} == {s.both} and bots.adviser("both", s) == s.both
     whole = "both:council:/x/s.bps?read=exact&salt=1|over:streets=river&iters=100@blueprint:/x/s.bps?read=exact"
@@ -278,6 +278,25 @@ def test_our_best_bot_since_the_30th_is_the_same_bot_with_the_braver_council():
     page = (ROOT / "docs/research/runs/exam/braver/FROZEN_BRAVER.md").read_text(encoding="utf-8")
     assert bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}").both + "\n" in page
     assert kit["files"]["five"]["sha256"] in page and kit["files"]["patch"]["sha256"] in page
+
+
+def test_where_it_is_the_only_one_of_ours_our_best_bot_is_told_so():
+    """The exam it passed, its frozen page and the app hold the same bot. Only the adviser at a table of weak players is told: no chair at any table is, because there it wouldn't be the only one."""
+    kit = json.loads((ROOT / "docs/research/runs/exam/told/settings.json").read_text(encoding="utf-8"))
+    assert kit["who sits"] == ["next"] and kit["file"] == "five" and kit["patch"] == "everybody"
+    s = bots.Strategy.of(f"patched:FILE?tables=DIR|MEND?{bots.MEND_FROM}")
+    ours = f"FILE?tables=DIR&read={kit['read']}&map=1"
+    name = kit["typed"]["next"]["name"].replace("&{COUNCIL}", "&" + kit["council"]).replace("{SEARCH}", kit["searchers"][kit["candidate"]]["search"])
+    name = name.replace("|{MEND}", "|MEND?" + bots.MEND_FROM).replace("&patch={MEND}", f"&patch=MEND?{bots.MEND_FROM}").replace("{FILE}", ours)
+    assert s.told == name
+    page = (ROOT / "docs/research/runs/exam/told/FROZEN_NEXT.md").read_text(encoding="utf-8")
+    assert s.told + "\n" in page and kit["files"]["five"]["sha256"] in page and kit["files"]["patch"]["sha256"] in page
+    assert "shared=off" in s.told and "shared=off" not in s.both + s.council + s.alone
+    for key in bots.BY_KEY:
+        assert not any("shared=off" in c.name for k in range(20) for c in bots.table(key, s, random.Random(k)))
+        assert (bots.adviser(key, s) == s.told) == (key in bots.WEAK)
+    for text in (s.both, s.council, "plcp:/x/o.plcp?tables=/t"):
+        assert bots.Strategy.of(text).told == ""
 
 
 def test_the_home_made_bot_is_found_with_its_card_groups(tmp_path, monkeypatch):

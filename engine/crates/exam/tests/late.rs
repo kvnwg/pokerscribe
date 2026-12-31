@@ -47,15 +47,14 @@ impl Strategy for Cards {
 
 fn late(ours: [Cards; 2], theirs: Cards, rare: f64) -> Late {
     let who = |x: Cards| Who::new(Arc::new(x) as Shared);
-    Late { file: Arc::new(PLAIN), ours: ours.map(who), theirs: who(theirs), slow: false, wakes: None, rivers: 48, rare }
+    Late { file: Arc::new(PLAIN), ours: ours.map(who), theirs: who(theirs), slow: false, rivers: 48, rare }
 }
 
 const LATE: Cards = Cards { turned: &[Street::Turn, Street::River], size: 0.25 };
 const BIG: Cards = Cards { turned: &[Street::Turn], size: 4.0 };
 
-/// What `ours` wins with one hand against one hand of his, by every move and every river card, less what it had put in. The second of `theirs` plays once ours has made a
-/// bet by another size than the file's (`awake`).
-fn by_hand(state: &State, ours: &Cards, theirs: &[Cards; 2], hands: [[Card; 2]; 2], him: usize, dead: u64, awake: bool) -> f64 {
+/// What `ours` wins with one hand against one hand of his, by every move and every river card, less what it had put in.
+fn by_hand(state: &State, ours: &Cards, theirs: &Cards, hands: [[Card; 2]; 2], him: usize, dead: u64) -> f64 {
     if state.current_player().is_none() || state.street() == Street::River && state.history().last().unwrap().street == Street::Turn {
         let paid = state.committed()[HERO] as f64;
         if state.is_folded(HERO) {
@@ -70,7 +69,7 @@ fn by_hand(state: &State, ours: &Cards, theirs: &[Cards; 2], hands: [[Card; 2]; 
             let on = |&card: &Card| {
                 let board: Vec<Card> = state.board()[..4].iter().copied().chain([card]).collect();
                 match state.current_player() {
-                    Some(_) => play(&rebuild(&config(&PublicState::new(state)), state.history(), &board), ours, theirs, hands, him, dead, awake),
+                    Some(_) => play(&rebuild(&config(&PublicState::new(state)), state.history(), &board), ours, theirs, hands, him, dead),
                     None => won(state, &board, hands),
                 }
             };
@@ -78,7 +77,7 @@ fn by_hand(state: &State, ours: &Cards, theirs: &[Cards; 2], hands: [[Card; 2]; 
         }
         return won(state, state.board(), hands);
     }
-    play(state, ours, theirs, hands, him, dead, awake)
+    play(state, ours, theirs, hands, him, dead)
 }
 
 fn won(state: &State, board: &[Card], hands: [[Card; 2]; 2]) -> f64 {
@@ -87,19 +86,14 @@ fn won(state: &State, board: &[Card], hands: [[Card; 2]; 2]) -> f64 {
     state.pot() as f64 * if a > b { 1.0 } else if a == b { 0.5 } else { 0.0 } - state.committed()[HERO] as f64
 }
 
-fn play(state: &State, ours: &Cards, theirs: &[Cards; 2], hands: [[Card; 2]; 2], him: usize, dead: u64, awake: bool) -> f64 {
+fn play(state: &State, ours: &Cards, theirs: &Cards, hands: [[Card; 2]; 2], him: usize, dead: u64) -> f64 {
     let mine = state.current_player() == Some(HERO);
     let mut probs = ActionProbs::new();
-    (if mine { ours } else { &theirs[awake as usize] }).action_probs(&PublicState::new(state), hands[!mine as usize], &mut probs);
+    (if mine { ours } else { theirs }).action_probs(&PublicState::new(state), hands[!mine as usize], &mut probs);
     let after = |&(action, p): &(Action, f64)| {
         let mut next = state.clone();
         next.apply(action).unwrap();
-        // Whatever hand it is, the file bets by one size there or not at all.
-        let mut file = ActionProbs::new();
-        PLAIN.action_probs(&PublicState::new(state), hands[0], &mut file);
-        let odd = |to: u32| !file.as_slice().iter().any(|x| matches!(x.0, Action::RaiseTo(f) if (f - state.max_bet()) as f64 / (to - state.max_bet()) as f64 > 0.9 && f <= to + to / 10));
-        let awake = awake || mine && matches!(action, Action::RaiseTo(to) if odd(to));
-        p * by_hand(&next, ours, theirs, hands, him, dead, awake)
+        p * by_hand(&next, ours, theirs, hands, him, dead)
     };
     probs.as_slice().iter().filter(|x| x.1 > 0.0).map(after).sum()
 }
@@ -128,7 +122,6 @@ fn turn(number: u64) -> (State, usize) {
 
 #[test]
 fn it_is_what_a_count_by_hand_gives() {
-    let mut moved = 0;
     for number in 0..6 {
         let (state, him) = turn(number);
         let dead = (0..6).filter(|&s| state.is_folded(s)).fold(0, |m, s| m | card_mask(&state.hole_cards(s)));
@@ -141,19 +134,10 @@ fn it_is_what_a_count_by_hand_gives() {
         let got = late([LATE, BIG], Cards { turned: &[Street::River], size: 1.0 }, 0.0).worth(&state, him, dead | card_mask(state.board()), &one(hands[0]), &one(hands[1]), 5);
         let theirs = Cards { turned: &[Street::River], size: 1.0 };
         for (got, ours) in got.into_iter().zip([LATE, BIG]) {
-            let want = by_hand(&state, &ours, &[theirs; 2], hands, him, dead, false);
+            let want = by_hand(&state, &ours, &theirs, hands, him, dead);
             assert!((got - want).abs() < 1e-6 * (1.0 + want.abs()), "{number}: {got} {want}");
         }
-        // And with somebody else in his place once ours has bet as the file never does.
-        let ours = [LATE, PLAIN];
-        let job = Late { wakes: Some(Who::new(Arc::new(BIG) as Shared)), ..late(ours, theirs, 0.0) };
-        let got = job.worth(&state, him, dead | card_mask(state.board()), &one(hands[0]), &one(hands[1]), 5);
-        let [a, b] = ours.map(|ours| by_hand(&state, &ours, &[theirs, BIG], hands, him, dead, false));
-        assert!((got[0] - a).abs() < 1e-6 * (1.0 + a.abs()) && (got[1] - b).abs() < 1e-6 * (1.0 + b.abs()), "{number}: {got:?} {a} {b}");
-        moved += u32::from((a - by_hand(&state, &LATE, &[theirs; 2], hands, him, dead, false)).abs() > 1.0);
-        assert_eq!(b, by_hand(&state, &PLAIN, &[theirs; 2], hands, him, dead, false), "the file never wakes him");
     }
-    assert!(moved > 3, "{moved}");
 }
 
 #[test]
@@ -175,7 +159,7 @@ fn over_many_hands_it_is_the_mean_of_every_pair() {
         for (a, p) in mine.iter().enumerate().filter(|x| *x.1 > 0.0) {
             for (b, q) in his.iter().enumerate().filter(|x| *x.1 > 0.0) {
                 if card_mask(&combo_cards(a)) & card_mask(&combo_cards(b)) == 0 {
-                    sum += p * q * by_hand(&state, &ours, &[BIG; 2], [combo_cards(a), combo_cards(b)], him, dead, false);
+                    sum += p * q * by_hand(&state, &ours, &BIG, [combo_cards(a), combo_cards(b)], him, dead);
                     all += p * q;
                 }
             }
@@ -224,6 +208,7 @@ fn job(ours: [Cards; 2], theirs: Cards, turns: Option<Turns>) -> Job {
         ways: vec![Hands::All],
         own_parts: 1,
         last_cards: 1,
+        own: None,
         whole_from: 0.0,
         awake: false,
         until: Street::River,
@@ -240,7 +225,7 @@ fn job(ours: [Cards; 2], theirs: Cards, turns: Option<Turns>) -> Job {
 fn it_says_what_the_forks_say() {
     let theirs = Cards { turned: &[Street::Turn], size: 1.0 };
     let count = |turns: Option<Turns>| mean(&(0..60).map(|n| job([LATE, PLAIN], theirs, turns.clone()).row(n).unwrap().arms[0].ways[2] / 100.0).collect::<Vec<f64>>());
-    let ((a, ea), (b, eb)) = (count(None), count(Some(Turns { pot: 40.0, rivers: 2, rare: 0.0, wakes: None })));
+    let ((a, ea), (b, eb)) = (count(None), count(Some(Turns { pot: 40.0, rivers: 2, rare: 0.0, thinks: None })));
     println!("forks {a} ± {ea}, whole {b} ± {eb}");
     assert!((a - b).abs() < 4.0 * (ea * ea + eb * eb).sqrt(), "forks {a} ± {ea}, whole {b} ± {eb}");
     assert!(eb < ea && b.abs() > 4.0 * eb, "it has to see something: {b} ± {eb}");
@@ -250,28 +235,54 @@ fn it_says_what_the_forks_say() {
 fn two_that_play_alike_leave_nothing_and_a_rare_line_is_the_file_s() {
     // If every line is rare, the file plays them all, whoever sits there.
     for (ours, rare) in [([LATE, LATE], 0.0), ([LATE, PLAIN], 1.1)] {
-        let job = job(ours, BIG, Some(Turns { pot: 1.0, rivers: 2, rare, wakes: None }));
+        let job = job(ours, BIG, Some(Turns { pot: 1.0, rivers: 2, rare, thinks: None }));
         let row = job.row(3).unwrap();
         assert_eq!(row.arms[0].streets[Street::Turn.index()], 0.0);
     }
     // The hands are the same whether their turns are counted whole or fork by fork, and so is what those who don't think in them see of them.
     let nets = |turns| job([LATE, PLAIN], BIG, turns).row(3).unwrap().arms[0].chips;
-    assert_eq!(nets(None), nets(Some(Turns { pot: 40.0, rivers: 2, rare: 0.0, wakes: None })));
+    assert_eq!(nets(None), nets(Some(Turns { pot: 40.0, rivers: 2, rare: 0.0, thinks: None })));
 }
 
-/// A river of two whose turn had more players: the same as the older way of working it out, and with an awake one who plays as he does the second figure is the first.
+/// A river of two whose turn had more players: the same as the older way of working it out, and if the one who thinks plays as he does, the second figure is the first.
 #[test]
 fn a_river_of_two_is_worked_out_as_before() {
     let theirs = Cards { turned: &[Street::Turn], size: 1.0 };
     let rivers = |job: Job| -> Vec<(u64, [f64; 2])> {
         let rows = (0..12).flat_map(|n| job.row(n).unwrap().forks.remove(0));
-        rows.filter(|f| f.street == Street::River.index()).map(|f| (f.deal, [f.value, f.awake])).collect()
+        rows.filter(|f| f.street == Street::River.index()).map(|f| (f.deal, [f.value, f.thinks])).collect()
     };
     let before = rivers(Job { rivers: Some(Rivers { draws: 0, rare: 0.0 }), ..job([LATE, PLAIN], theirs, None) });
-    let after = rivers(job([LATE, PLAIN], theirs, Some(Turns { pot: 1e9, rivers: 1, rare: 0.0, wakes: Some(Arc::new(theirs)) })));
+    let after = rivers(job([LATE, PLAIN], theirs, Some(Turns { pot: 1e9, rivers: 1, rare: 0.0, thinks: Some(Arc::new(theirs)) })));
     assert!(after.len() > 5, "{}", after.len());
-    for (deal, [value, awake]) in after {
+    for (deal, [value, thinks]) in after {
         let had = before.iter().find(|x| x.0 == deal).expect("the same river").1[0];
-        assert!((value - had).abs() < 1e-6 * (1.0 + had.abs()) && value == awake, "{deal}: {value} {awake} {had}");
+        assert!((value - had).abs() < 1e-6 * (1.0 + had.abs()) && value == thinks, "{deal}: {value} {thinks} {had}");
     }
+}
+
+/// The second figure is the first one of a table where the other one plays so from the turn on.
+#[test]
+fn the_one_who_thinks_sits_there_from_the_turn_on() {
+    /// As the file before the turn, and as another from there on.
+    struct From(Cards);
+    impl Strategy for From {
+        fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+            (if public.street() < Street::Turn { PLAIN } else { self.0 }).action_probs(public, hole, out)
+        }
+    }
+    let turns = |thinks| Some(Turns { pot: 40.0, rivers: 2, rare: 0.0, thinks });
+    let theirs = |who: Shared, thinks| Job { five: Five::Strong(who), ..job([LATE, PLAIN], PLAIN, turns(thinks)) };
+    let other = || Arc::new(From(Cards { turned: &[Street::Turn, Street::River], size: 1.0 })) as Shared;
+    let spots = |job: Job| job.row(3).unwrap().forks.remove(0).into_iter().filter(|f| f.players == 2).map(|f| (f.deal, f.pot, f.value, f.thinks)).collect::<Vec<_>>();
+    let (two, alone) = (spots(theirs(Arc::new(PLAIN), Some(other()))), spots(theirs(other(), None)));
+    let mut seen = 0;
+    for (deal, pot, value, thinks) in two {
+        // The same turns; a river whose turn had more players came another way.
+        if let Some(x) = alone.iter().find(|x| x.0 == deal && x.1 == pot) {
+            assert_eq!(x.2, thinks, "{deal}");
+            seen += u32::from(value != thinks);
+        }
+    }
+    assert!(seen > 5, "{seen}");
 }
