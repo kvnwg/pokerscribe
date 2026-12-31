@@ -14,8 +14,7 @@ use arena::mix;
 use lbr::{card_mask, PublicState};
 use nlhe::{Action, Card, Rng, State, Street};
 use search::cards::{combo_cards, NUM_COMBOS};
-use search::over::raises;
-use search::quality::rest::{oddness, Hands, Moves};
+use search::quality::rest::{Hands, Moves};
 use search::real::{config, rebuild};
 
 use crate::forks::{Shared, Together, HERO};
@@ -49,8 +48,6 @@ pub struct Late {
     pub theirs: Who,
     /// They think for seconds, so in rare lines the file plays for them too.
     pub slow: bool,
-    /// Who plays in his place from the first bet of ours on that our file doesn't make there ([`oddness`]), but in rare lines.
-    pub wakes: Option<Who>,
     pub rivers: usize,
     pub rare: f64,
 }
@@ -72,7 +69,7 @@ impl Late {
         }
         cards.truncate(count);
         let mut walk = Walk { job: self, him, free, cards, boards: (0..52).map(|_| None).collect(), whole: (state.street() == Street::River).then(|| Hands::on(state.board())), all };
-        let values = walk.go(state, At { theirs: theirs.to_vec(), mine: [mine.to_vec(), mine.to_vec()], file: false, awake: false });
+        let values = walk.go(state, At { theirs: theirs.to_vec(), mine: [mine.to_vec(), mine.to_vec()], file: false });
         values.map(|v| dot(&v, mine) / all)
     }
 }
@@ -92,12 +89,11 @@ struct Walk<'a> {
     all: f64,
 }
 
-/// Both players' chances to be here with each of the 1,326 hands, ours for each bot, whether the line is too rare to think about, and whether he is awake ([`Late::wakes`]).
+/// Both players' chances to be here with each of the 1,326 hands, ours for each bot, and whether the line is too rare to think about.
 struct At {
     theirs: Vec<f64>,
     mine: [Vec<f64>; 2],
     file: bool,
-    awake: bool,
 }
 
 /// For each of the two bots what each hand of ours wins from here on, against all hands of his together.
@@ -155,14 +151,10 @@ impl Walk<'_> {
         };
         let plain = Together(&job.file);
         if seat == self.him {
-            let who: &dyn Moves = match &job.wakes {
-                Some(wakes) if at.awake && !file => &*wakes.moves,
-                _ if file && job.slow => &plain,
-                _ => &*job.theirs.moves,
-            };
+            let who: &dyn Moves = if file && job.slow { &plain } else { &*job.theirs.moves };
             for (action, p) in ask(who, &at.theirs) {
                 let theirs = times(&at.theirs, &p);
-                let values = self.after(state, action, At { theirs, mine: at.mine.clone(), file, awake: at.awake });
+                let values = self.after(state, action, At { theirs, mine: at.mine.clone(), file });
                 add(&mut sum, values);
             }
             return sum;
@@ -181,17 +173,10 @@ impl Walk<'_> {
             }
         }
         let never = vec![0.0; NUM_COMBOS];
-        let known = if job.wakes.is_some() && !at.awake && !file && actions.iter().any(|a| matches!(a, Action::RaiseTo(_))) {
-            let hands: Vec<[Card; 2]> = (0..NUM_COMBOS).filter(|&h| at.mine.iter().any(|m| m[h] > 0.0)).map(combo_cards).collect();
-            Some(raises(&*job.file, &public, &hands))
-        } else {
-            None
-        };
         for action in actions {
             let chance = plays.each_ref().map(|play| play.iter().find(|x| x.0 == action).map_or(&never, |x| &x.1));
             let mine = std::array::from_fn(|k| times(&at.mine[k], chance[k]));
-            let awake = at.awake || known.as_ref().is_some_and(|known| oddness(&public, action, known.iter().copied()) > 0);
-            let values = self.after(state, action, At { theirs: at.theirs.clone(), mine, file, awake });
+            let values = self.after(state, action, At { theirs: at.theirs.clone(), mine, file });
             add(&mut sum, std::array::from_fn(|k| times(&values[k], chance[k])));
         }
         sum

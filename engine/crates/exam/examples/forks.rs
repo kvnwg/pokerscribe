@@ -5,7 +5,7 @@
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|minds:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--own-parts N] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
-//!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]] [--turns whole:POT:RIVERS:RARE [--wakes NAME]]
+//!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]] [--turns whole:POT:RIVERS:RARE [--thinks NAME]]
 //! ```
 //!
 //! The numbers are begun in their order. `--done`: what an earlier run wrote, its numbers aren't played again. `--minutes`: no number is begun
@@ -47,7 +47,7 @@
 //! a minus for the second. `--rivers whole`: there a river that starts with two players is worked out over every hand of both, not fork by fork
 //! (`exam::forks::Job::rivers`). On the last card a fork is the whole pot or nothing, so this takes most of the noise away. A weak player is asked `--draws` times
 //! with each hand, and lines rarer than `--rare` are played on by the file. `--turns whole:25:4:0.0001`: for two that play alike up to the turn, every turn of two is worked out to the end of the
-//! hand in the same way (`exam::forks::Job::turns`); `--wakes NAME` gives a second figure, `awake`, with NAME in his place once ours has bet as our file never does.
+//! hand in the same way (`exam::forks::Job::turns`); `--thinks NAME` gives a second figure, `thinks`, with NAME in his place from there on.
 //!
 //! `ask:WORDS:NAME`: a council, one with a searcher or a file that also puts the one-blind question (`search::ask`). It keeps its notes for a table number.
 //!
@@ -351,7 +351,7 @@ fn main() -> Result<(), String> {
                 let bad = || format!("--turns {}: forks or whole:POT:RIVERS:RARE", x.join(":"));
                 let ["whole", pot, rivers, rare] = x[..] else { return Err(bad()) };
                 let number = |x: &str| x.parse::<f64>().ok().filter(|x| *x >= 0.0).ok_or_else(bad);
-                Some(Turns { pot: number(pot)?.max(1.0), rivers: number(rivers)? as usize, rare: number(rare)?, wakes: args.get("--wakes").map(|name| open(name)).transpose()? })
+                Some(Turns { pot: number(pot)?.max(1.0), rivers: number(rivers)? as usize, rare: number(rare)?, thinks: args.get("--thinks").map(|name| open(name)).transpose()? })
             }
         },
     };
@@ -361,11 +361,11 @@ fn main() -> Result<(), String> {
     let (single, detail) = (args.get("--each") != Some(&"no"), args.contains_key("--detail"));
     let fork = |f: &Fork| {
         let kinds: Vec<_> = (0..25).filter(|i| f.kinds[i / 5][i % 5] != 0.0).map(|i| json!([i / 5, i % 5, short(f.kinds[i / 5][i % 5])])).collect();
-        json!([f.deal, f.street, f.players, f.pot, f.call, short(f.value), (f.apart * 1e4).round() / 1e4, kinds, short(f.awake)])
+        json!([f.deal, f.street, f.players, f.pot, f.call, short(f.value), (f.apart * 1e4).round() / 1e4, kinds, short(f.thinks)])
     };
     let arm = |s: &Sums| {
         json!({
-            "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short), "awake": short(s.awake),
+            "chips": short(s.chips), "ways": s.ways.map(short), "noise": s.noise.map(|x| x.round()), "streets": s.streets.map(short), "thinks": short(s.thinks),
             "decisions": s.decisions, "forks": s.forks, "odd": s.odd, "thinking": short(s.thinking), "pricing": short(s.pricing),
         })
     };
