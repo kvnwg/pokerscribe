@@ -156,10 +156,10 @@ Seeds 1,322,281 to 1,322,320 (`docs/research/seeds.json`, `lean-on-several`):
 
 **Its test (planned at 17:20 UTC, before any figure of the repeat, the turn or the flop):** the same as the turn's, in the night after it (`RUN=flop`).
 
-- The three tables, the files, the forms (0.5, 0.75, and 0.5 on `five` alone as the control) and the way to pay are those of the turn. The bot thinks as today's best does, on every street; only flop decisions are judged (`--from 1 --to 1`) and only they lean (`lean-streets=flop`).
-- **One share decides, the same as on the turn**, by the same line: better than the step by the mean at the three tables together by 2 errors; or as good (within one error, or ahead) and at no table under today's thinking.
+- The three tables, the files and the way to pay are those of the turn. The forms are 0.75 and 0.5 on all files and, as the control, 0.75 on `five` alone (changed at 17:50 UTC from 0.5 on `five` alone, before any figure of the flop: the control belongs at the share that decides). The bot thinks as today's best does, on every street; only flop decisions are judged (`--from 1 --to 1`) and only they lean (`lean-streets=flop`).
+- **0.75 on all files decides, as on the turn**, by the same line: better than the step by the mean at the three tables together by 2 errors; or as good (within one error, or ahead) and at no table under today's thinking.
 - **It is played whatever the turn says**, as the machines are free in the night, but it is judged alone: a yes on the turn doesn't help it.
-- **24,000 hands at each table**, about 5,600 flop decisions. By the spread in 33 practice decisions that is about ± 0.15 bb/100 a table for lean 0.5, ± 0.3 for 0.75 and for the step. Seeds 318 to 320.
+- **24,000 hands at each table**, about 5,600 flop decisions. By the spread in 33 practice decisions that is about ± 0.15 bb/100 a table for lean 0.5, ± 0.3 for 0.75 and for the step. In the practice run 200 hands took 4.7 minutes beside other work, so a block of 4,000 hands takes about an hour or a little more, and six machines three to four hours. Seeds 318 to 320.
 - **What it sees less well than the turn's:** after the flop decision our plain file plays the turn and the river, not the thinking bot. The later the street, the less this matters; here it matters most.
 - **A warning from the practice rows** (33 decisions, by what the files say and not by who sat there): leaning on the flop didn't win more even from the files themselves (-0.01 to -0.05 bb a decision, about the size of the error). On the river it plainly did. The prices at the flop's end, which don't lean, may be the reason. So I expect less here than on the river.
 
@@ -195,6 +195,19 @@ Leaning means to expect something of the others. Somebody who knows that can do 
 - **120,000 hands at each table** if six machines play it, 60,000 if three do; whichever is started is all of it, and it is read once. From practice rows I took the errors and nothing else: ± 0.1 to 0.2 bb/100 a table for lean 0.5 and ± 0.25 to 0.5 for 0.75, with 120,000 hands; the gain beside it to ± 0.1. A block of 20,000 hands takes a free machine about half an hour. Seeds 315 to 317.
 
 What it can't see: an enemy who also plays the streets before the river to get there with better hands. The turn would need its own figure.
+
+## Seconds a move (17:41 UTC, one core of a free machine, `think_clock`)
+
+30 hands, 62 solves by each: 28 flops, 20 turns, 14 rivers. Two programs ran side by side each time, so only the two of a pair compare:
+
+| Mean seconds a solve | Flop | Turn | River |
+| --- | ---: | ---: | ---: |
+| Lean 0.75 on all files, on all three streets | 2.8 | 1.8 | 0.12 |
+| today, beside it | 4.0 | 2.8 | 0.09 |
+| Lean 0.5 the same way | 4.3 | 3.0 | 0.19 |
+| today, beside it | 5.0 | 3.5 | 0.12 |
+
+Leaning costs no time where time counts: asking the files takes less than the solve saves, since the other player has less left to choose and the solve is good enough sooner. The slowest solve: 6.6 s against 8.8 s, and 10.3 s against 10.2 s.
 
 ## Checks before the first figure
 

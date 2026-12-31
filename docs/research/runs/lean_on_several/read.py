@@ -10,7 +10,8 @@ from math import sqrt
 
 FORMS = ["lean 0.25", "lean 0.5", "lean 0.5 on five alone", "lean 0.75 (a look)"]
 STEP, SHARES = "the step by the mean", FORMS[:2]
-TURN = FORMS[1:]  # the turn and the flop: no 0.25, and one share alone decides, the one that the river's repeat preferred
+TURN = FORMS[1:]  # the turn: no 0.25, and one share alone decides, the one that the river's repeat preferred
+FLOP = [TURN[0], "lean 0.75 on five alone", TURN[2]]  # the same, the control at the share that decides
 
 
 def rows(paths, street):
@@ -76,7 +77,8 @@ def main(args):
     if args[0] == "--street":
         street, args = int(args[1]), args[2:]
     if street < 3:
-        FORMS, SHARES = TURN, TURN[:1]
+        FORMS = FLOP if street == 1 else TURN
+        SHARES = FORMS[:1]
     if args[0] == "--share":
         SHARES, args = [f for f in FORMS if f.split()[1] == args[1] and "five" not in f], args[2:]
         assert SHARES, "no such share"

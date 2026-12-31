@@ -16,6 +16,7 @@ case $TABLE in
 esac
 lean() { echo "over:$THINKS&lean=$1$2&lean-streets=$ON@$FIVE"; }
 ALSO="$(lean 0.5 "$L");$(lean 0.5 "");$(lean 0.75 "$L")"; [ "$STREET" != 3 ] || ALSO="$(lean 0.25 "$L");$ALSO"      # the turn and the flop are judged by one share
+[ "$STREET" != 1 ] || ALSO="$(lean 0.5 "$L");$(lean 0.75 "");$(lean 0.75 "$L")"
 if [ -n "${ALONE:-}" ]; then HELP= ALSO="$(lean 0.75 "")"; [ "$STREET" != 3 ] || ALSO="$ALSO;$(lean 0.75 "$L");$(lean 1 "")"; fi
 $M --file "$FIVE" --others "$OTHERS" --helpers "$HELP" --part two --from "$STREET" --to "$STREET" --first "$FIRST" --hands "$HANDS" --draws 1000 --seed "$SEED" --leads yes \
   --bot "over:$THINKS@$FIVE" --also "$ALSO" > "$O/$NAME.part" && mv "$O/$NAME.part" "$O/$NAME.jsonl"
