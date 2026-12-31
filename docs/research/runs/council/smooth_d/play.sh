@@ -13,7 +13,7 @@ KINDS=(formula amateur learned folk gut); x=16 hands=300 rounds=63 more=0
 say() { echo "$(date -u +%FT%TZ) $*" >> "$OUT/steps.txt"; }
 block() { # NAME CARDS KIND PEOPLE FIRST [STRANGER]
   local f=$OUT/$1-$5 cards=$2 at=()
-  [ "$(date +%s)" -lt "$UNTIL" ] || return 9
+  [ "$(date +%s)" -lt "$UNTIL" ] && [ ! -e "${W:-$OUT}/pause" ] || return 9
   [ ! -s "$f.csv" ] || return 0
   [ -z "${PRACTICE:-}" ] || cards=1321589; [ -z "${TRY:-}" ] || cards=1321619
   [ -z "${6:-}" ] || at=(--strong "$6&map=1" --weak 0)
