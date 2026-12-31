@@ -1,10 +1,10 @@
 """Step 2 of README.md: bits a decision with the drawn types in place of the learned ones, on the same moves.
 
-    python3 bits.py DIR MAKER [MAKER ...] [--practice]
+    python3 bits.py DIR MAKER [MAKER ...] [--practice | --mixed]
 
 DIR holds what bits.sh wrote: `bits --doubles types,small`, letter a the drawn types and b the doubles of the smooth crowd. The figure: the average of the kinds, the hand's cards
 known, by the pot, after 30 to 300 hands, as in ../reading/README.md. Below 0 the drawn types are better. The error goes by session, and the five kinds of players count alike.
-Needs numpy.
+`--mixed`: letter a is the middle way of the page, which has a rule of its own at `learned`. Needs numpy.
 """
 
 import importlib.util
@@ -35,7 +35,7 @@ def of(folder, maker):
 
 
 def main(args):
-    practice, args = "--practice" in args, [x for x in args if x != "--practice"]
+    practice, mixed, args = "--practice" in args, "--mixed" in args, [x for x in args if not x.startswith("--")]
     folder, makers = args[0], args[1:]
     got = dict(zip(makers, B.side_by_side(of, [(folder, m) for m in makers])))
     print("sessions: " + ", ".join(f"{m} {len(got[m]['GTDR'])}" for m in makers) + f". Bits a decision, {MEASURE[0][2:]}")
@@ -48,11 +48,18 @@ def main(args):
     for what, (new, old) in ARMS.items():
         each = [B.mean(got[m][new] - got[m][old]) for m in makers]
         together = B.together(each)
-        first = first or together
-        print(f"{what:62}" + "".join(f"{say(x):>18}" for x in each) + f"{say(together):>18}")
-    m, e = first
+        first = first or (together, dict(zip(makers, each)))
+        print(f"{what.replace('drawn types', 'mixed types') if mixed else what:62}" + "".join(f"{say(x):>18}" for x in each) + f"{say(together):>18}")
+    (m, e), each = first
     if not practice:
-        print(f"\n{m:+.4f} + 2.5 errors = {m + 2.5 * e:+.4f}, below {WORST}: " + ("STEP 2 IS PASSED" if m + 2.5 * e < WORST else "STEP 2 IS NOT PASSED"))
+        rules = [(f"{m:+.4f} + 2.5 errors = {m + 2.5 * e:+.4f}, below {WORST}", m + 2.5 * e < WORST)]
+        if mixed:
+            m, e = each["learned"]
+            rules.append((f"learned: {m:+.4f} - 2.5 errors = {m - 2.5 * e:+.4f}, not above 0", m - 2.5 * e <= 0))
+        print()
+        for rule, holds in rules:
+            print(f"{'yes' if holds else 'NO '}  {rule}")
+        print("STEP 2 IS PASSED" if all(x[1] for x in rules) else "STEP 2 IS NOT PASSED")
 
 
 if __name__ == "__main__":

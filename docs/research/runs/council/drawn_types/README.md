@@ -59,6 +59,13 @@ How well do the four kinds together foretell what a player does, with the old T 
 - **But the four kinds together get nothing out of it:** level with today at best. The more T knows of what D knows, the less it adds to D.
 - It is a look at practice cards and no result. The word for it isn't built.
 
+**Step 2 for the middle way, written down on 31 December 2026, 12:46 UTC, before a card was dealt for it** (the manager's word of 12:41 UTC). The same question on fresh cards: `bits.sh ... mixed`, 120 sessions a kind, seed 1,322,112, weak players from session 302,000 on, read once with `bits.py --mixed`. **It passes only if both hold:**
+
+1. The average of the four kinds loses less than 0.010 bits more than today over the five kinds of players, with 2.5 errors on top. It is the bar of the drawn types.
+2. At `learned` the four kinds foretell no worse than today: they aren't behind there by more than 2.5 errors.
+
+If it passes, the word gets built and step 3's kit waits for idle machines. If not, T stays as it is. The six and the ten are those of the practice evening, and no other mixture is tried on these cards.
+
 ## Step 3: chips (the long one)
 
 Our best bot's council with the new T against the same with the old one: the same cards, the same players, 300 hands a session (`free.sh`, `play.sh`, `read.py`). It is `next`'s council word for word, with its file and mend, but **without its planning** (`ahead=`, `trust=`), which takes five times as long. The thinking isn't in it either.
@@ -111,7 +118,8 @@ C=38ea4ae8b66379a955772634f895c6f586dc28ac; git fetch -q origin $C && { [ -d ~/d
 | 105 | Chips, practice |
 | 106 to 110 | Chips, counted, the five weak kinds in the order formula, amateur, learned, folk, `gut` |
 | 111 | Chips, counted, strong strangers |
-| 112 to 117 | Held |
+| 112 | Bits, counted, the middle way |
+| 113 to 117 | Held |
 | 118 to 120 | Trying programs out, never counted |
 
 Weak players come from the open ranges only, on evenings that nobody has played: the exam's tuning seed 1,316,671 (`gut` too) and the folk's open people of 1,317,859, all from session 300,000 on. The folk's sealed people and the held-out tables play nowhere.
