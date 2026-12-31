@@ -1,5 +1,7 @@
 # Three in: is it worth thinking on the flop and the turn when three or more players are still in?
 
+**The whole bot with it (31 December 2026, 10:34 UTC): neither yes nor no.** +0.30 ± 0.22 bb/100 at strong tables, -0.14 ± 0.22 at weak ones, 315,000 hands. It stays off: `INSIDE.md`, section 4.
+
 **The answer (30 December 2026, 19:33 UTC): yes, on our real file too, but it is small.** With the brake (never a move that the file makes less than 1 time in 100 with that hand), thinking on the flop and the turn with three or more in wins **+0.31 ± 0.04 bb/100** for `five` among two real strangers (8.8 errors, 90,400 hands), and +0.36 ± 0.09 among copies of itself. By the rule that was written down before, it is worth building into the bot. **Without the brake it wins nothing among strangers** (+0.04 ± 0.12). That is measured on the file alone, not yet in the whole bot, and nothing is adopted.
 
 **In the lab first:** the same on a coarse lab file won +1.60 ± 0.40 with the brake. There is less to mend in `five`, so the real win is a fifth of that.

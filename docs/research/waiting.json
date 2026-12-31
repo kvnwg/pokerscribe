@@ -181,13 +181,12 @@
  "items": [
   {
    "name": "three-in",
-   "worth": "big",
+   "worth": "small",
    "what": "Thinking after the flop with three or more players still in the hand, as Pluribus does; our bot stops and thinks only when one other player is left",
-   "figure": "YES on the real file, but small: with the brake +0.31 ± 0.04 bb/100 among two real strangers (90,400 hands) and +0.36 ± 0.09 among copies of itself, on the file alone (30 December, 19:33 UTC; the lab file had said +1.60 ± 0.40). Built into the bot (`many=`, off unless named); the whole bot's test plays since 21:06 UTC on three machines, whole at about 06:30 UTC",
-   "where": "docs/research/runs/three_in/README.md",
-   "state": "running",
+   "figure": "YES on the real file, but small: with the brake +0.31 ± 0.04 bb/100 among two real strangers (90,400 hands) and +0.36 ± 0.09 among copies of itself, on the file alone (30 December, 19:33 UTC; the lab file had said +1.60 ± 0.40). Built into the bot (`many=`, off unless named); the whole bot's test, read once on 31 December at 10:34 UTC: BETWEEN, +0.30 ± 0.22 at strong tables (2.5 errors asked, 1.4 there), -0.14 ± 0.22 at weak ones, so it stays off. More hands: about 420 core hours, or 25 machine hours for a form that rests where a weak kind is in (not built whole)",
+   "where": "docs/research/runs/three_in/INSIDE.md",
+   "state": "waiting",
    "waits_for": [],
-   "who": "claude/yardstick-2",
    "look_again": "2026-12-31"
   },
   {
