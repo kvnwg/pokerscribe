@@ -2,7 +2,36 @@
 
 31 December 2026, $0, offline, on one free machine, asked for by the manager. It adopts nothing and changes no gate. The plan below was written before the first figure; what came out stands first.
 
-## THE RIVER, READ ONCE (31 December 2026, 16:31 UTC): YES, and the repeat has begun
+## THE RIVER STANDS (31 December 2026, 17:32 UTC): yes again on fresh hands, and 0.75 is better than 0.5
+
+The better share, 0.5, had to show itself again on 240,000 fresh hands at each table (seeds 301 to 303, read once when all 18 blocks were in). bb/100 over all hands, today's river thinking is 0. **The fresh hands alone:**
+
+| | The outside bot | `second` | `small` | Together | Less the step |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| The step by the mean | +3.04 ± 0.41 | +2.09 ± 0.47 | **-4.47 ± 0.45** | +0.22 ± 0.26 | 0 |
+| Lean 0.25 | +0.42 ± 0.08 | +0.64 ± 0.10 | +0.56 ± 0.09 | +0.54 ± 0.05 | +0.32 ± 0.25 |
+| **Lean 0.5** | **+0.98 ± 0.14** | **+1.28 ± 0.18** | **+1.41 ± 0.16** | **+1.22 ± 0.09** | **+1.00 ± 0.25** |
+| Lean 0.5 on `five` alone (the control) | +1.01 ± 0.16 | +0.90 ± 0.19 | +0.96 ± 0.17 | +0.96 ± 0.10 | +0.73 ± 0.25 |
+| **Lean 0.75** | **+2.06 ± 0.21** | **+2.42 ± 0.27** | **+2.21 ± 0.24** | **+2.23 ± 0.14** | **+2.01 ± 0.24** |
+
+**Both runs together** (480,000 hands a table):
+
+| | The outside bot | `second` | `small` | Together | Less the step |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| The step by the mean | +3.00 ± 0.29 | +2.06 ± 0.33 | -4.77 ± 0.31 | +0.09 ± 0.18 | 0 |
+| Lean 0.25 | +0.47 ± 0.06 | +0.58 ± 0.07 | +0.49 ± 0.07 | +0.51 ± 0.04 | +0.42 ± 0.18 |
+| **Lean 0.5** | **+1.04 ± 0.10** | **+1.21 ± 0.12** | **+1.17 ± 0.12** | **+1.14 ± 0.07** | **+1.05 ± 0.17** |
+| Lean 0.5 on `five` alone (the control) | +0.97 ± 0.11 | +0.76 ± 0.13 | +0.57 ± 0.12 | +0.77 ± 0.07 | +0.67 ± 0.18 |
+| **Lean 0.75** | **+1.98 ± 0.15** | **+2.15 ± 0.18** | **+1.94 ± 0.17** | **+2.02 ± 0.10** | **+1.93 ± 0.17** |
+
+- **First question, does 0.5 stand? Yes,** by the line written before: both runs together say yes, and the fresh run alone does too.
+- **Second question, is 0.75 better than 0.5? Yes, on the fresh hands alone:** +1.08 ± 0.15, +1.14 ± 0.18 and +0.80 ± 0.17, together +1.01 ± 0.10. So on the turn **0.75 decides**.
+- **Most of the gain comes from leaning at all, the smaller part from the other files.** Lean 0.5 on `five` alone wins +0.77, on all of them +1.14. At the outside bot's table, the only real stranger, the two are level (+0.97 and +1.04). The other files count most at `small`, where `five` is wrong most often. This control was only played at 0.5; how it is at 0.75 isn't known.
+- **It isn't yet a figure of the whole bot:** one river decision at a time, at three tables of which two are cousins. **And the further the dial is turned, the more somebody can win who knows it.** That is being worked out now (below, "What an enemy makes of it").
+
+Output of the reader: `again.txt`. Rows: this branch, `rows/again-search-road-1.tar.xz`, and the six machines' branches in the same folder (machine 2's pack was dropped from the tip of its branch by a merge, so it stands here too).
+
+## The river, read the first time (31 December 2026, 16:31 UTC): yes, and the repeat was begun
 
 240,000 hands and about 24,000 river decisions at each table. bb/100 over all hands, today's river thinking is 0:
 
