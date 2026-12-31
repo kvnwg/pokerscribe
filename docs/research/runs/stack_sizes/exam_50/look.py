@@ -1,8 +1,8 @@
-"""The free look at five `formula` before the exam (PLAN.md, "Before 16 machines"): the two whole bots, everybody with 50 blinds, on practice cards that no exam uses. It adopts nothing. look.sh plays it on N free machines.
+"""The free look at five `formula` before the exam (PLAN.md, "Before 16 machines"): the best bot of 30 December in both chairs, whole, everybody with 50 blinds, on practice cards that no exam uses. It adopts nothing. look.sh plays it on N free machines.
 
     look.py files                 # every file against its sha256, and the card tables
-    look.py share 3/10            # which sessions the third of ten machines plays
-    look.py play 3/10             # plays what is missing of them; the same line goes on after a stop. BIN=where the programs are, T=threads
+    look.py share 3/5             # which sessions the third of five machines plays
+    look.py play 3/5              # plays what is missing of them; the same line goes on after a stop. BIN=where the programs are, T=threads
     look.py tables 1/2            # which kinds of tables the first of two machines measures, the ones that matter most first
     look.py collect BRANCH ..     # brings the machines' rows here, unread
     look.py read                  # the figure and what follows from it, once, when all sessions are there. It says nothing before
@@ -22,13 +22,13 @@ import exam50 as X  # noqa: E402
 
 K = X.K
 os.environ.pop("PRACTICE", None)
-SESSIONS, PIECE, SEEDS = 200, 4, {"deals": 1320798, "players": [1316605, 1316605]}
-ROWS = X.ME + "/look-rows"
+SESSIONS, PIECE, SEEDS = 200, 8, {"deals": 1320798, "players": [1316605, 1316605]}
+ROWS = X.ME + "/look-B-rows"
 trying = lambda: bool(os.environ.get("TRY"))
 
 
 def folder():
-    return os.path.join(K.work(), "look-try" if trying() else "look")
+    return os.path.join(K.work(), "look-B-try" if trying() else "look-B")
 
 
 def at(first):
@@ -38,7 +38,7 @@ def at(first):
 def share(which):
     """The first sessions of the pieces that machine K of N plays: every N-th, so that all of them come forward together."""
     if not (m := re.fullmatch(r"(\d+)/(\d+)", which)) or not 1 <= int(m[1]) <= int(m[2]) <= SESSIONS // PIECE:
-        sys.exit(f"MACHINE=3/10, and at most {SESSIONS // PIECE} machines")
+        sys.exit(f"MACHINE=3/5, and at most {SESSIONS // PIECE} machines")
     return list(range(0, SESSIONS, PIECE))[int(m[1]) - 1::int(m[2])][:1 if trying() else None]
 
 
@@ -130,7 +130,7 @@ def read(cfg):
         sys.exit("something is wrong with the rows: the file under a second name didn't read 0, or a bot said something else than it played")
     fig = lambda get: K.of_sessions(all_, get)
     won = fig(lambda r: r["arms"][0]["ways"][w])
-    print(f"Five formula, everybody with 50 blinds, the two whole bots, {sum(r['hands'] for r in all_):,} hands: the shelf wins {won} bb/100 more. In plain chips {fig(lambda r: r['arms'][0]['chips'])}; "
+    print(f"Five formula, everybody with 50 blinds, the best bot of 30 December in both chairs, {sum(r['hands'] for r in all_):,} hands: the shelf wins {won} bb/100 more. In plain chips {fig(lambda r: r['arms'][0]['chips'])}; "
           f"the two are {fig(lambda r: r['arms'][0]['ways'][w] - r['arms'][0]['chips'])} apart.")
     print("THE EXAM ISN'T PLAYED: it is two errors or more behind." if won.z <= -2 else "THE EXAM STARTS: it isn't two errors behind.")
 

@@ -72,6 +72,11 @@ def name_of(cfg):
     return cfg["bases"][T.base(cfg)].get("name") or BASE.replace("WORDS", T.base_words(cfg))
 
 
+def in_the_chairs(cfg, part):
+    """The settings with the bot of ours that sits in both chairs at this kind of table ("chairs" there, and why in PLAN.md, Who sits)."""
+    return {**cfg, "base": cfg["base"] if part["by"] in ("told", "the same") else cfg["chairs"].get("mixed" if part.get("weak") else part["kind"], cfg["base"])}
+
+
 def bots(cfg):
     """Everybody word for word. ``rival``: our best bot. ``both``: the same on the shelf. ``more``: what the second wins more than the first, each in its own sessions, each hand judged in one chair."""
     said, was = T.pieces_of_name(cfg), name_of(cfg)
@@ -111,6 +116,9 @@ def parts(cfg, small=None):
             add(f"uneven-{t}-{test}", at + 6, k, kind="strong", by="uneven strong", table=t, test=test, sessions=s["uneven strong"], stacks=cfg["uneven"])
             for j, kind in enumerate(cfg["weak"]):
                 add(f"uneven-{kind}-{t}-{test}", at + 7 + j, k, kind="mixed", by="uneven mixed", weak=2, of=kind, table=t, test=test, sessions=s["uneven mixed"], stacks=cfg["uneven"])
+    # The bot that is told it sits alone, at five weak ones: too loud there for a limit by kind (PLAN.md, Who sits).
+    for k, kind in enumerate(cfg["weak"]):
+        add(f"told-{kind}", 27 + k, kind="weak", by="told", table=kind, of=kind, sessions=s["told"])
     for k, a in enumerate(("fcpa6", "wide-t")):
         add(a, 20, k, kind="attack", by=a, table=a, sessions=s[a], hands=cfg["attack session"])
     for i, (name, n, of, t, stacks) in enumerate((("check-bad", 3, "amateur", "mwi50", "50"), ("check-uneven", 2, "formula", cfg["with a shelf"][0], cfg["uneven"]), ("check-strong", 0, None, "odd50", "50"))):
@@ -132,7 +140,7 @@ def key_of(cfg, p):
     """The kind of table, as the settings call it for its noise and its seconds."""
     if p["table"] == "bot":                 # his table is three times as loud as the other strangers'
         return "the outside bot"
-    return {"itself": "chips", "the same": "the same", "sixty": "knows 50", **{k: f"weak {k}" for k in cfg["weak"]}}.get(p["by"], p["by"])
+    return {"itself": "chips", "the same": "the same", "sixty": "knows 50", "told": f"told {p.get('of')}", **{k: f"weak {k}" for k in cfg["weak"]}}.get(p["by"], p["by"])
 
 
 def hours_of(cfg, p):
@@ -172,7 +180,9 @@ def best_way(cfg, part):
 
 
 def command(cfg, part, first, count, seeds, prog, threads):
+    cfg = in_the_chairs(cfg, part)
     all_, t, kind = bots(cfg), part["table"], part["kind"]
+    asked = cfg["bases"][T.base(cfg)].get("own parts", {})
     table = t
     if t in cfg["shelves"]:
         table = "shelf:" + shelf(cfg, t)
@@ -182,7 +192,7 @@ def command(cfg, part, first, count, seeds, prog, threads):
     if table != t:
         table = f"mixed:{part['weak']}:{part['of']}:{table}" if part.get("weak") else "strong:" + table
     more = {"--stacks": part["stacks"], "--whole-from": None if kind == "check" else cfg["whole_from"].get(part.get("of") or t, cfg["whole_from"]["elsewhere"]), "--each": "no", "--rivers": "whole" if "more" in names_of(cfg, part) else None,
-            "--own-parts": cfg["own parts"]["mixed" if part.get("weak") else "weak"] if part.get("weak") or kind == "weak" else None}
+            "--own-parts": asked.get("mixed" if part.get("weak") else "weak") if part.get("weak") or kind == "weak" else None}
     return [str(x) for x in [prog, "--plain", all_["file"], "--arms", ",".join(all_[n] for n in names_of(cfg, part)), "--table", table, "--players", seeds["players"][part["test"] - 1], "--seed", seeds["deals"] + (0 if K.practice() else part["place"]),
                              "--hands", part["hands"], "--first", part["from"] + first + (part["place"] * 40 * FAR if K.practice() else 0), "--count", count, "--pairs", 100 if kind in ("check", "attack") else cfg["pairs"].get(kind, cfg["pairs"]["elsewhere"]),
                              "--ways", ways(cfg, part), "--threads", threads, *(y for k, v in more.items() if v is not None for y in (k, v))]]
@@ -262,6 +272,8 @@ def right_base(cfg, app=None):
 def close(cfg, app=None):
     """The settings are closed: our best bot is the one that sits here, and nothing is open."""
     right_base(cfg, app)
+    for b in sorted({v for k, v in cfg["chairs"].items() if k != "about"} - {cfg["base"]}):      # the one that sits where a second one of ours may: COUNCIL in the app
+        T.right_base({**cfg, "base": b, "bases": {k: v if k == "about" else {x: y for x, y in v.items() if x != "lead"} for k, v in cfg["bases"].items()}}, app)
     if left := [x for x in still_open(cfg) if x not in ("close",)]:
         sys.exit("still open: " + "; ".join(left))
     return {**cfg, "open": []}
@@ -357,6 +369,8 @@ def judged(cfg, figs):
     for k in cfg["weak"]:
         if (f := over(cfg, figs, k)).low <= lim["weak"]:
             fails.append(f"five of {k}: {f}, the limit is {lim['weak']:g}, error included")
+    if (f := over(cfg, figs, "told", tests=(1,))).z <= -2:
+        fails.append(f"the bot that is told it sits alone, over all three weak kinds: {f}, two errors or more behind")
     fails += [f"{a}: he wins {figs[a]} more, the limit is {lim[a]:g}, error included" for a in ("fcpa6", "wide-t") if K.too_much(cfg, a, figs[a])]
     wins = {"among strangers who practised with 50 blinds": [over(cfg, figs, "knows 50", tests=(t,)) for t in (1, 2)], "at the weak tables": [weak(cfg, figs, tests=(t,)) for t in (1, 2)]}
     clear = [f"a clear win {k}, in both tests" for k, two in wins.items() if all(f.z >= K.CLEAR for f in two)]
@@ -377,7 +391,7 @@ def read(cfg, got):
     said = {"passes": "passes: the 50-blind book may go on the shelf, on the owner's word"}.get(said, said)
     hands = lambda names: f"{sum(all_[n]['sessions'] * all_[n]['hands'] for n in names):,}"
     row = lambda words, f, one, two, chips, names: f"| {words} | {hands(names)} | {one} | {two} | **{f}** | {chips} |"
-    lines = top + [f"# The exam at 50 blinds: {said}", "", f"Our best bot (`{T.base(cfg)}`) with two books on its shelf, 100 and 50 blinds, against itself with the first alone. bb/100, one standard error after the ±.", "", *K.played_from(cfg, got), T.reader_changed(got), "",
+    lines = top + [f"# The exam at 50 blinds: {said}", "", f"Our best bot (`{T.base(cfg)}`{f"; at tables with weak ones `{cfg['chairs']['weak']}`" if cfg["chairs"].get("weak", cfg["base"]) != cfg["base"] else ""}) with two books on its shelf, 100 and 50 blinds, against itself with the first alone. bb/100, one standard error after the ±.", "", *K.played_from(cfg, got), T.reader_changed(got), "",
                    "Why this verdict:", "", *[f"- {w}" for w in why], "", "| Table | Hands a test | Test 1 | Test 2 | Both: the shelf wins more | In plain chips |", "| --- | ---: | ---: | ---: | ---: | ---: |"]
     for by, _, words in LINES:
         lines.append(row(f"**{words}**", over(cfg, figs, by), over(cfg, figs, by, tests=(1,)), over(cfg, figs, by, tests=(2,)), over(cfg, figs, by, " chips"), of(cfg, by, (1,))))
@@ -386,7 +400,9 @@ def read(cfg, got):
                 lines.append(row(f"- `{x}`", over(cfg, figs, by, **{key: x}), over(cfg, figs, by, tests=(1,), **{key: x}), over(cfg, figs, by, tests=(2,), **{key: x}), over(cfg, figs, by, " chips", **{key: x}), of(cfg, by, (1,), **{key: x})))
     lines.append(row("**five weak ones, all three kinds**", weak(cfg, figs), weak(cfg, figs, tests=(1,)), weak(cfg, figs, tests=(2,)), weak(cfg, figs, " chips"), [n for k in cfg["weak"] for n in of(cfg, k, (1,))]))
     lines += [row(f"- `{k}`", over(cfg, figs, k), over(cfg, figs, k, tests=(1,)), over(cfg, figs, k, tests=(2,)), over(cfg, figs, k, " chips"), of(cfg, k, (1,))) for k in cfg["weak"]]
-    lines += ["", f"The attackers win this much more from the shelf: fcpa6 {figs['fcpa6']} (at most {cfg['limits']['fcpa6']:g}), wide-T {figs['wide-t']} (at most {cfg['limits']['wide-t']:g}).", "",
+    lines += ["", f"The bot that is told it sits alone, at five weak ones ({hands(of(cfg, 'told')[:1])} hands of each kind; it decides only if it is two errors behind over all three): **{over(cfg, figs, 'told')}**; "
+              + ", ".join(f"`{k}` {figs['told-' + k]}" for k in cfg["weak"]) + ".",
+              "", f"The attackers win this much more from the shelf: fcpa6 {figs['fcpa6']} (at most {cfg['limits']['fcpa6']:g}), wide-T {figs['wide-t']} (at most {cfg['limits']['wide-t']:g}).", "",
               "With 100 and with 75 blinds: " + ("not one move differed." if all(figs[n] for n in of(cfg, "the same")) else "**moves differed.**"), "",
               "The exam's look at itself: " + ", ".join(f"{c} {figs[c]} (chips {figs[c + ' chips']})" for c in ("check-bad", "check-uneven", "check-strong")) + "."]
     return "\n".join(lines)
@@ -473,18 +489,19 @@ def sizes(cfg):
         print(f"| {words} | {hands(by):,} | {' and '.join(f"{x:.2f}" for x in dict.fromkeys(cfg['noise'][key_of(cfg, all_[n])] for n in of(cfg, by)))} bb | {over(cfg, se, by, tests=(1,)).se:.2f} | {over(cfg, se, by).se:.2f} |")
     for k in cfg["weak"]:
         print(f"| five of `{k}` | {hands(k):,} | {cfg['noise']['weak ' + k]:.2f} bb | {over(cfg, se, k, tests=(1,)).se:.2f} | {over(cfg, se, k).se:.2f} |")
+    print(f"| the told bot at all three weak kinds | {hands('told'):,} | {' and '.join(f"{cfg['noise']['told ' + k]:.1f}" for k in cfg['weak'])} bb | {over(cfg, se, 'told', tests=(1,)).se:.2f} | |")
     print(f"| all three weak kinds | {sum(map(hands, cfg['weak'])):,} | | {weak(cfg, se, tests=(1,)).se:.2f} | {weak(cfg, se).se:.2f} |")
     for a in ("fcpa6", "wide-t"):
         print(f"| {a} | {hands(a):,} (once) | {cfg['noise'][a]:.1f} bb | {se[a].se:.2f} | |")
     h = {}
     for p in all_.values():
-        words = {**{by: w for by, _, w in LINES}, **{k: "five weak ones" for k in cfg["weak"]}, "fcpa6": "the attackers", "wide-t": "the attackers"}.get(p["by"], "looks at itself, 100 and 75 blinds")
+        words = {**{by: w for by, _, w in LINES}, **{k: "five weak ones" for k in cfg["weak"]}, "told": "the told bot at five weak ones", "fcpa6": "the attackers", "wide-t": "the attackers"}.get(p["by"], "looks at itself, 100 and 75 blinds")
         h[words] = h.get(words, 0) + 4 * hours_of(cfg, p)
     print("\n| Part | Core hours |\n| --- | ---: |\n" + "\n".join(f"| {k} | {v:.1f} |" for k, v in h.items()) + f"\n| **all** | **{sum(h.values()):.0f}** |")
     print("\n| Free machines | Hours from the start to the last row |\n| ---: | ---: |\n" + "\n".join(f"| {n} | {max(x for x, _ in machines(cfg, n)):.1f} |" for n in (16, 12, 8, 4)))
-    usual = {"knows 50": 1.5, "knows 100": 1.0, "sixty": 1.0, "uneven strong": 0.7, "uneven mixed": 0.4, "formula": 0.0, "amateur": 1.5, "learned": 2.0, "fcpa6": -20.0, "wide-t": -50.0}
+    usual = {"knows 50": 1.5, "knows 100": 1.0, "sixty": 1.0, "uneven strong": 0.7, "uneven mixed": 0.4, "formula": 0.0, "amateur": 1.5, "learned": 2.0, "told": 1.0, "fcpa6": -20.0, "wide-t": -50.0}
     print("\n| It truly wins this much more, bb/100 | Chance of a pass | What refuses it most often |\n| --- | ---: | --- |")
-    for words, x in (("**as I guess it**: " + ", ".join(f"{k} {v:+g}" for k, v in list(usual.items())[:8]), {}), *((f"the same, `formula` {v:+g}", {"formula": v}) for v in (0.5, -0.5, -1.0, -1.5, -2.0)),
+    for words, x in (("**as I guess it**: " + ", ".join(f"{k} {v:+g}" for k, v in list(usual.items())[:9]), {}), *((f"the same, `formula` {v:+g}", {"formula": v}) for v in (0.5, -0.5, -1.0, -1.5, -2.0)),
                      *((f"the same, strangers who practised with 50 {v:+g}", {"knows 50": v}) for v in (1.0, 0.75, 0.5)), ("the same, uneven stacks level", {"uneven strong": 0.0, "uneven mixed": 0.0}), ("nothing anywhere", dict.fromkeys(usual, 0.0))):
         p, why = chance(cfg, {**usual, **x})
         print(f"| {words} | {p:.0%} | {why} |")
@@ -515,6 +532,9 @@ if __name__ == "__main__":
         clean, cfg_ = lambda s: s.replace(os.path.expanduser("~"), "~").replace(K.work(), "{W}"), K.settings()
         all_bots = bots(cfg_)
         print(f"our best bot:\n{clean(all_bots['rival'])}\n\nthe same with two books:\n{clean(all_bots['both'])}")
+        for b_ in sorted({v for k, v in cfg_["chairs"].items() if k != "about"} - {cfg_["base"]}):
+            other_ = bots({**cfg_, "base": b_})
+            print(f"\nat tables with weak ones, {b_}:\n{clean(other_['rival'])}\n\nthe same with two books:\n{clean(other_['both'])}")
         for name_ in cfg_["shelves"]:
             if name_ != "about":
                 print(f"\nthe list {name_}:\n{clean(open(shelf(cfg_, name_)).read())}", end="")

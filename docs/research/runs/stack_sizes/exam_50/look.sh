@@ -1,15 +1,15 @@
 #!/bin/bash
 # The free look at five `formula` with 50 blinds (PLAN.md, "Before 16 machines") on N free machines with 4 cores, 15 GB of memory, 10 GB of disk. $0. From the repository's root, with the machine's own number and branch:
-#   C=<the commit>; git fetch -q origin $C && git checkout -q --detach $C && COMMIT=$C MACHINE=3/10 BRANCH=claude/my-own bash docs/research/runs/stack_sizes/exam_50/look.sh
+#   C=<the commit>; git fetch -q origin $C && git checkout -q --detach $C && COMMIT=$C MACHINE=3/5 BRANCH=claude/my-own bash docs/research/runs/stack_sizes/exam_50/look.sh
 #   bash docs/research/runs/stack_sizes/exam_50/look.sh look            what it is doing
 #   bash docs/research/runs/stack_sizes/exam_50/look.sh stop            ends it; what is whole is pushed. The start line goes on where it was
-# It comes back at once. After any stop the same line goes on: what lies in ~/exam-50/look or was pushed isn't played again. It pushes its rows UNREAD every 15 minutes and a headline at the end.
+# It comes back at once. After any stop the same line goes on: what lies in ~/exam-50/look-B or was pushed isn't played again. It pushes its rows UNREAD every 15 minutes and a headline at the end.
 # A machine that is through may take another share: the same line with another number.
 # MACHINE=measure-1/2 instead of a share: noise and seconds of the exam's other kinds of tables, on its practice cards, never a mean (exam50.py measure). It wants all files of the exam and leaves out what isn't there.
 # Files: ~/bots/five with its mend (big.patch), as in the exams before, and ~/bots/free50/strategy.bps. Every sha256 is checked (look.py). TRY=1: one session of 10 hands, never counted.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
-R=docs/research/runs/stack_sizes/exam_50; export W=${W:-$HOME/exam-50}; O=$W/look${TRY:+-try}; mkdir -p "$O"
+R=docs/research/runs/stack_sizes/exam_50; export W=${W:-$HOME/exam-50}; O=$W/look-B${TRY:+-try}; mkdir -p "$O"
 say() { echo "$(date -u +%FT%TZ) $*" >> "$O/steps.txt"; }
 fail() { echo "NOT STARTED: $*"; exit 1; }
 runs() { [ -s "$O/pid" ] && [ -r "/proc/$(cat "$O/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$O/pid")/cmdline" | grep -q "look.sh run"; }
@@ -22,11 +22,11 @@ if [ "${1:-}" = stop ]; then
     kill -TERM -- "-$(cat "$O/pid")" && say "stopped by hand"; read -r COMMIT MACHINE BRANCH < "$O/who"; sleep 1
 fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit"
-[[ "${MACHINE:-}" =~ ^(measure-)?[0-9]+/[0-9]+$ ]] || fail "MACHINE=3/10, or measure-1/2"
+[[ "${MACHINE:-}" =~ ^(measure-)?[0-9]+/[0-9]+$ ]] || fail "MACHINE=3/5, or measure-1/2"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch"
 python3 $R/look.py share "${MACHINE#measure-}" > /dev/null || fail "the line above says why"
 I=${MACHINE%/*} OF=${MACHINE#*/}; I=${I#measure-}
-if [[ "$MACHINE" == measure-* ]]; then M=measure WHAT="MEASURING" PACK=$R/look-rows${TRY:+-try}/measured-$I-of-$OF.txt; else M="" WHAT=SHARE PACK=$R/look-rows${TRY:+-try}/share-$I-of-$OF.tar.xz; fi
+if [[ "$MACHINE" == measure-* ]]; then M=measure WHAT="MEASURING" PACK=$R/look-B-rows${TRY:+-try}/measured-$I-of-$OF.txt; else M="" WHAT=SHARE PACK=$R/look-B-rows${TRY:+-try}/share-$I-of-$OF.tar.xz; fi
 export COMMIT MACHINE BRANCH
 
 # The branch's older work stays in the history, and nothing of it in the tree. If the branch holds this commit already, its rows come along.

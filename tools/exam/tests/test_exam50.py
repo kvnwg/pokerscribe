@@ -170,8 +170,9 @@ def test_the_day_closes_only_on_our_best_bot(raw):
     for more in (f'ALONE = "{alone.replace("ahead=12:2", "ahead=12:1")}"', f'ALONE = "{raw["council"]}&{raw["bases"]["B"]["words"]}"', 'GUESS = ""', 'REST = "unless=never"', 'SEARCH = "streets=river"', 'READ = "read=never-all-in"', 'MEND_FROM = "from=2"'):
         with pytest.raises(SystemExit, match="isn't our best bot"):
             close(more)
-    # The bot that sits where a second one of ours does is another one, and it doesn't sit here.
-    assert close('COUNCIL = "pays=0.06"') == []
+    # The bot that sits beside others of ours is another one. It sits at the tables with weak ones here, so it has to be the app's too.
+    with pytest.raises(SystemExit, match='the base "B" isn\'t our best bot'):
+        close('COUNCIL = "pays=0.06"')
     with pytest.raises(SystemExit, match="isn't our best bot"):
         X.close({**ready, "base": "B"})
     frozen = {**raw["bases"], "next": {**raw["bases"]["next"], "page": "../../exam/braver/FROZEN_BRAVER.md"}}
@@ -254,7 +255,7 @@ def test_who_sits_with_which_stacks(cfg):
     assert of("uneven mixed") == {(t, drawn, 2, k) for t in cfg["with a shelf"] for k in cfg["weak"]}
     assert {(p["table"], p["stacks"]) for p in all_.values() if p["by"] in cfg["weak"]} == {(k, "50") for k in cfg["weak"]}
     assert of("the same") == {("second", "100", None, None), ("learned", "100", None, "learned"), ("formula", "75", None, "formula")}
-    assert all(1 + (p["test"] == 2) == p["test"] for p in all_.values()) and len(all_) == 2 * (2 + 2 + 3 + 3 + 2 + 6) + 2 + 3 + 3 + len(cfg["again"])
+    assert all(1 + (p["test"] == 2) == p["test"] for p in all_.values()) and len(all_) == 2 * (2 + 2 + 3 + 3 + 2 + 6) + 3 + 2 + 3 + 3 + len(cfg["again"])
 
 
 def test_the_engine_gets_every_table(cfg):
@@ -268,13 +269,33 @@ def test_the_engine_gets_every_table(cfg):
     assert after("uneven-amateur-with-small-2", "--table") == "mixed:2:amateur:shelf:" + X.shelf_at("with-small")
     assert after("fcpa6", "--table") == "fcpa6" and after("fcpa6", "--arms").split(",")[0].startswith("both:hands=posterior@river:council:shelf:") and "--rivers" not in said["fcpa6"] and after("fcpa6", "--hands") == "20"
     assert after("same-75", "--stacks") == "75" and after("same-100-strong", "--stacks") == "100" and after("check-bad", "--arms").startswith("player:think:")
-    # A bot that plans is asked about few of the hands that it could hold. Where nobody plans, among strong ones, about all.
+    # Where a bot plans, it is asked about the dealt hand alone at five weak ones. Everybody else is asked about every hand.
     asked = {n: int(after(n, "--own-parts")) if "--own-parts" in said[n] else 1 for n in said}
-    weak = {n for n, p in X.parts(cfg).items() if p["kind"] == "weak"}
-    assert {asked[n] for n in weak} == {cfg["own parts"]["weak"]} and cfg["own parts"]["weak"] > 169 and {asked[n] for n, p in X.parts(cfg).items() if p.get("weak")} == {cfg["own parts"]["mixed"]}
-    assert {asked[n] for n, p in X.parts(cfg).items() if n not in weak and not p.get("weak")} == {1}
+    assert {n for n in asked if asked[n] != 1} == {"told-formula", "told-amateur", "told-learned", "same-100-weak", "same-75"} and set(asked.values()) == {1, 1326}
     # Its cards: the exam's seed and the part's own place, and the sessions from where the part starts.
     assert after("mwi50-1", "--seed") == "1000" and after("odd50-1", "--first") == str(X.FAR + 5) and after("mwi50-2", "--seed") == "1010"
+
+
+def test_who_of_ours_sits_where(cfg, raw):
+    """At tables with weak ones the calm bot of 30 December in both chairs, everywhere else the one that is told it sits alone. Never one of each."""
+    seeds, told = {"deals": 1000, "players": [7, 8]}, "ahead=12:2"
+    for n, p in X.parts(cfg).items():
+        arms = (lambda c: c[c.index("--arms") + 1])(X.command(cfg, p, 0, 1, seeds, "forks", 4))
+        if p["kind"] == "check":
+            assert "council" not in arms
+            continue
+        weak = (p["kind"] == "weak" or p.get("weak")) and p["by"] not in ("told", "the same")
+        assert arms.count("council:") == 2 and arms.count(told) == (0 if weak else 2) and arms.count("hands=posterior@river:") == (0 if weak else 2), n
+    # On the day both have to be the app's: the one alone and the one beside others.
+    ready = {**raw, "judging": {"deals": 1, "players": [2, 3]}}
+    with pytest.raises(SystemExit, match='the base "B" isn\'t our best bot'):
+        X.close({**ready, "bases": {**raw["bases"], "B": {**raw["bases"]["B"], "words": "pays=0.06"}}})
+
+
+def test_the_told_bot_refuses_only_when_it_is_far_behind(cfg):
+    assert word(page(cfg, {**WIN, "told": 0.0})) == PASSES and word(page(cfg, {**WIN, "told-amateur": -9.0, "told-formula": 9.0, "told-learned": 5.0})) == PASSES
+    text = page(cfg, {**WIN, "told": -5.0})
+    assert word(text) == "don't adopt" and "- the bot that is told it sits alone, over all three weak kinds: -5.00" in text and "it decides only if it is two errors behind" in text
 
 
 def test_the_machines_play_everything_once_and_the_outside_bot_sits_on_few(cfg):
@@ -367,12 +388,12 @@ def look(monkeypatch):
 def test_the_look_plays_cards_of_its_own_and_says_nothing_before_the_end(cfg, look, capsys):
     with pytest.raises(SystemExit, match="0 of 200 sessions are here. Nothing is read before"):
         look.read(cfg)
-    for k in range(1, 11):
+    for k in range(1, 6):
         with pytest.raises(SystemExit, match="Nothing is read before"):
             look.read(cfg)
-        look.play(cfg, f"{k}/10")
+        look.play(cfg, f"{k}/5")
     look.play(cfg)                     # a second start plays nothing again
-    assert sorted(look.played) == [("1320798", "1316605", first) for first in range(0, 200, 4)] and look.SEEDS["deals"] != cfg["practice"]["deals"]
+    assert sorted(look.played) == [("1320798", "1316605", first) for first in range(0, 200, 8)] and look.SEEDS["deals"] != cfg["practice"]["deals"]
     capsys.readouterr()
     look.read(cfg)
     said = capsys.readouterr().out
@@ -394,11 +415,11 @@ def test_two_errors_behind_in_the_look_and_the_exam_isnt_played(cfg, look, capsy
 
 
 def test_the_looks_shares_are_every_session_once(look):
-    for n in (1, 7, 10, 16, 50):
-        assert sorted(x for k in range(1, n + 1) for x in look.share(f"{k}/{n}")) == list(range(0, 200, 4))
+    for n in (1, 5, 7, 16, 25):
+        assert sorted(x for k in range(1, n + 1) for x in look.share(f"{k}/{n}")) == list(range(0, 200, 8))
     named = {x.format(*look.K.settings()["with a shelf"]) for x in look.X.LOOKS} - {"formula-1", "same-100-weak"}
     assert sorted(look.tables("1/2") + look.tables("2/2")) == sorted(named) and look.tables("1/1")[:2] == ["amateur-1", "learned-1"] and named <= set(look.X.parts(look.K.settings()))
-    for wrong in ("0/10", "11/10", "1/51", "3"):
+    for wrong in ("0/5", "6/5", "1/26", "3"):
         with pytest.raises(SystemExit):
             look.share(wrong)
 
@@ -415,9 +436,9 @@ def test_the_looks_rows_come_from_the_branches_and_two_copies_must_agree(cfg, lo
         packs = tmp_path / name
         packs.mkdir()
         for first in firsts:
-            (packs / f"formula.{first}-4.jsonl").write_text(change(open(look.at(first), encoding="utf-8").read()), encoding="utf-8")
+            (packs / f"formula.{first}-8.jsonl").write_text(change(open(look.at(first), encoding="utf-8").read()), encoding="utf-8")
         (tmp_path / "repo" / look.ROWS / "measured-1-of-1.txt").write_text("| no rows |", encoding="utf-8")
-        subprocess.run(["tar", "-cJf", str(tmp_path / "repo" / look.ROWS / f"{name}.tar.xz"), "-C", str(packs), *(f"./formula.{first}-4.jsonl" for first in firsts)], check=True)
+        subprocess.run(["tar", "-cJf", str(tmp_path / "repo" / look.ROWS / f"{name}.tar.xz"), "-C", str(packs), *(f"./formula.{first}-8.jsonl" for first in firsts)], check=True)
         git("checkout", "-q", "--orphan", name)
         git("add", "-A")
         git("commit", "-qm", name)
@@ -431,7 +452,7 @@ def test_the_looks_rows_come_from_the_branches_and_two_copies_must_agree(cfg, lo
     monkeypatch.setenv("W", str(tmp_path / "fresh"))
     capsys.readouterr()
     look.collect(["one"])
-    assert "100 of 200 sessions are here. Unread" in capsys.readouterr().out and look.folder() != home
+    assert "104 of 200 sessions are here. Unread" in capsys.readouterr().out and look.folder() != home
     look.collect(["two", "one-again"])
     assert "200 of 200 sessions are here. Unread" in capsys.readouterr().out
     with pytest.raises(SystemExit, match="another one than the one that is here"):
