@@ -1,13 +1,14 @@
 # The pieces' exam: our best bot with every piece that has passed
 
-**Status, 31 December 2026: STATUSLINE** No counted hand is played, nothing is adopted. $0: 17 free machines.
+**Status, 31 December 2026: ready except for its words and its seeds.** No counted hand is played, nothing is adopted. $0: 17 free machines.
 
 **Like you're five.** Several of us each built a new part for our bot, and each part was tried by itself. The parts that won go onto one bot. Then the bot with the new parts and our best bot of today sit down in the same chair with the same cards, many thousand times, and we count who has more. The new one has to be clearly better among strong players and must not be worse anywhere else.
 
 ## Questions to the manager
 
 1. **Seeds, please:** a block of 40 for the deals (30 are used, 10 held), and two seeds of weak people, one a test.
-2. **A fault for the join on claude/fresh-eyes-1:** the engine refuses `adviser=` beside `gear=` ("adviser= isn't for another searcher on the same strategy"). Tried on f99ab5fcf merged with claude/mixed-pots-1 at e1ce9efb2. `Over::in_another_gear` (`engine/crates/search/src/over.rs`) hands the high gear's name with `adviser=` in it to `other()`, and that says no. In my practice engine the high gear keeps the usual one's adviser, as it keeps `crowd`; then the whole bot opens and plays. That is also what claude/mixed-pots-1 has measured to be better (2d3bf0407, 09:24 UTC: on the river the agreed moves stay, also over `step=4`).
+2. **The engine is in this very commit.** It is claude/fresh-eyes-1's join (418d45a2b, on main fd0f6d12f) and, on top of it, two commits that change no bot: (a) a river of two is played with 24 last cards (bc16532cb of claude/mixed-pots-1); without it the strong tables cost four times the hours; (b) a mend of `whole_clock`: since the join it asked every move on one core instead of four, so its seconds were far too long. **Seconds that somebody has read from the join's own `whole_clock` are wrong in the same way.** If another join comes, both have to go along.
+3. **The smooth D isn't in that join** (`doubles=small`, 716a246f0). If it shall sit too, the word has to come into the engine first, then `pieces.py measure` once more: the two bots then keep different books and play evenings of their own (`apart:`), and neither the noise nor the hours of that are measured here.
 
 ## The one line that is still open
 
@@ -85,16 +86,69 @@ Three things make a figure calmer without moving its mean:
 ## How many hands, how long, how likely
 
 <!-- sizes: pieces.py sizes -->
+
+| | Hands a test | One hand is off by | Error in one test | Both tests |
+| --- | ---: | ---: | ---: | ---: |
+| **strong players, four tables** | 207,000 |  | 0.48 | 0.34 |
+| - `small` | 60,000 | 2.2 bb | 0.90 | 0.64 |
+| - `second` | 51,000 | 2.0 bb | 0.89 | 0.63 |
+| - the outside bot | 21,000 | 1.0 bb | 0.69 | 0.49 |
+| - five of ours, thinking | 75,000 | 3.5 bb | 1.28 | 0.90 |
+| **tables with weak players, four kinds** | 144,000 |  | 0.79 | 0.56 |
+| - five of `formula` | 60,000 | 4.2 bb | 1.71 | 1.21 |
+| - five of `amateur` | 21,000 | 2.2 bb | 1.52 | 1.07 |
+| - five of `learned` | 27,000 | 2.2 bb | 1.34 | 0.95 |
+| - two or three weak ones among strangers | 36,000 | 3.2 bb | 1.69 | 1.19 |
+| shown: `next` at the three weak kinds | 9,000 (once) | 15.0 and 15.0 and 15.0 bb | 15.81 | |
+| fcpa6 | 20,000 (once) | 1.5 bb | 1.06 | |
+| wide-t | 1,200 (once) | 6.0 bb | 17.32 | |
+
+| Table | Core hours | Hours of 17 machines |
+| --- | ---: | ---: |
+| strong: `small` | 46.7 | 0.69 |
+| strong: `second` | 46.4 | 0.68 |
+| strong: the outside bot | 18.1 | 0.27 |
+| strong: five of ours, thinking | 129.2 | 1.90 |
+| five weak ones | 167.9 | 2.47 |
+| weak ones among strangers | 59.9 | 0.88 |
+| fcpa6 | 6.1 | 0.09 |
+| wide-t | 20.0 | 0.29 |
+| looks at itself | 1.7 | 0.02 |
+| shown: `next` at five weak ones | 10.8 | 0.16 |
+| **all** | **507** | **7.5** |
+
+| Free machines | Hours from the start to the last row |
+| ---: | ---: |
+| 17 | 8.0 |
+| 16 | 8.4 |
+| 12 | 11.0 |
+
+| The pieces truly win this much more, bb/100 | Chance of a pass | What refuses them most often |
+| --- | ---: | --- |
+| +3 at each strong table, level elsewhere | 93% | the four kinds of table with weak players (6%) |
+| +2 at each strong table, level elsewhere | 83% | no clear win (10%) |
+| +1.5 at each strong table, level elsewhere | 49% | no clear win (47%) |
+| +1 at each strong table, level elsewhere | 10% | no clear win (89%) |
+| +0.5 at each strong table, level elsewhere | 1% | no clear win (99%) |
+| the same +2 in the mean, all of it at two tables: `small` and `second` +4 | 81% | no clear win (10%) |
+| +2 at each strong table, -0.5 at every weak and mixed one | 67% | the four kinds of table with weak players (23%) |
+| +2 at each strong table, -1 at every weak and mixed one | 38% | the four kinds of table with weak players (55%) |
+| +2 at each strong table, -2 at every weak and mixed one | 2% | the four kinds of table with weak players (98%) |
+| nothing anywhere | 0% | no clear win (100%) |
+
 <!-- end of sizes -->
 
-SIZETEXT
+**Read it so:** a true +2 bb/100 at the strong tables passes both of their tests about nine times in ten. The whole exam is passed a little less often, because an equal bot is refused at the weak tables now and then by bad luck. A loss of 1 there is mostly caught, a loss of 2 nearly always.
+
+- **The noise is guessed with room above it.** Measured on 1,200 practice hands a table, with `near` as the second file: `small` 1.7, `second` 0.4, the outside bot 0.3, five who think 2.9, `formula` 3.5, `amateur` 1.3, `learned` 1.7, a mixed table 2.3. The noise is a few huge pots, and 1,200 hands may have met none. The errors on the page come from the exam's own rows.
+- **On the day:** `pieces.py measure` on a machine with all files writes the true words' noise and seconds into the settings, before the close. Then `pieces.py sizes`, and if the hours don't fit, fewer hands before the first row, never after.
 
 ## Trade-offs
 
 - **B and not `next` decides at weak tables** (above). Cost: a loss that only planning bots have would be seen in the shown figure alone, and only if it is big.
 - **Mixed tables: six kinds of table instead of the told exam's 24.** They are a limit here and not the question.
 - **A fortieth or a twentieth of our possible hands is asked about** instead of all. The mean stays, the noise grows; checked in [`../told/fewer_questions`](../told/fewer_questions/README.md).
-- **wide-T plays 2,000 hands** instead of 8,000, because he is asked about three bots and costs about a minute a hand. His limit is far off (R+ loses 150 more to him), and the known part of that sum is wider than his own error.
+- **wide-T plays 1,200 hands** instead of 8,000, because he is asked about three bots and costs about a minute a hand. His limit is far off (R+ loses 150 more to him), and the known part of that sum is wider than his own error.
 - **Not in it:** BR6 (it can't run on a bot that thinks), somebody who fakes weakness (the council's doors are the old ones; with `doubles=` they aren't, and the cheat of claude/search-road-1 is the only word on it), 50 blinds and uneven stacks, the hole finder.
 
 ## How to play it
