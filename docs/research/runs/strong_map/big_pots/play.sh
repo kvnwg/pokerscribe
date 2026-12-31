@@ -8,13 +8,13 @@
 # It builds `forks` and `think_clock`, checks the files against their sha256 (../panel/advisers.txt), plays its share of the set and ends, or when MINUTES (600) are over, counted anew after each start, or at UNTIL (2027-01-01T12:00Z). The rows go to BRANCH every 15 minutes, UNREAD.
 # MADE=yes: the files that are asked are this machine's own copies, made by ../advisers.sh; ~/bots/NAME/small.bps is taken as it is, and its sha256 goes into the rows.
 # TABLES=bot (or second,small,think ...): only these tables. Only their files are asked for, the shares are counted within them (1/2 and 2/2 for the machines that play `bot`, 1/7 to 7/7 for those that play the others), and folder and pack have their names in them: say TABLES= with look and stop too.
-# EVENINGS=...: how many a table. ROWS_OF=claude/another: takes the rows of the same share from the branch of a machine that is gone, and goes on from there.
+# EVENINGS=...: how many a table (the test: 120). ROWS_OF=claude/another: takes the rows of the same share from the branch of a machine that is gone, and goes on from there.
 # SET=try: a few evenings on practice seeds, never counted; read.py says the noise and the hours from them. ARMS=mean-many,pair-many: which arms of arms.txt (without it, the first).
 # The lab's try: LAB=1 with FIVE, FIVE_CARDS, PATCH, ADVISERS (a table like ../panel/advisers.txt with a path in the place of the sha256 and a folder in the place of the groups' name), any of BOT, SMALL, SECOND with their _CARDS (one that isn't named is left out), BIN, and any of SIZE, HANDS, EVERY, CLOCK.
 set -uo pipefail; ARMS=${ARMS:-} TABLES=${TABLES:-}
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 fail() { echo "NOT STARTED: $*"; exit 1; }
-case "${SET:-}" in test) EVENINGS=${EVENINGS:-EVENINGS_A_TABLE};; try) EVENINGS=${EVENINGS:-8};; *) fail "SET=test or SET=try";; esac
+case "${SET:-}" in test) EVENINGS=${EVENINGS:-120};; try) EVENINGS=${EVENINGS:-8};; *) fail "SET=test or SET=try";; esac
 J=docs/research/runs/strong_map/big_pots; rows_of() { grep -v '^#' "$1"; }
 ALL=$(rows_of $J/arms.txt | awk '{print $2}' | tr '\n' ' ') ARMS_HERE= TAG=; ARMS=${ARMS:-${ALL%% *}}
 while read -r letter arm _; do for x in ${ARMS//,/ }; do [ "$x" != "$letter" ] && [ "$x" != "$arm" ] || { ARMS_HERE+="$arm "; TAG+=$letter; }; done; done < <(rows_of $J/arms.txt)      # always in the file's order
