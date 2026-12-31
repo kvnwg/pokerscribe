@@ -182,21 +182,22 @@ def braver(weak, daring, only=None):
         d = np.array([[float(x[i]) for i in (7, 9, 10)] for x in rows]).reshape(-1, 3)
         return [100 * d[(d[:, 1] == 0) & (d[:, 2] > rate), 0].sum() / 300 for rate in LINES]
 
-    all_ = {k: np.array([cost(weak, x.name[:-11]) for x in sorted(Path(weak).glob(f"{k}-*-starts.csv"))]) for k in KINDS}
-    pair = {k: np.array([[cost(daring, n), cost(weak, n)] for n in names if n.startswith(k + "-")]) for k in KINDS}
+    own = {k: np.array([cost(daring, n) for n in names if n.startswith(k + "-")]) for k in KINDS}
     if only == "errors":
-        own = {k: pair[k][:, 0].std(axis=0, ddof=1) / len(pair[k]) ** 0.5 for k in KINDS}
+        error = {k: x.std(axis=0, ddof=1) / len(x) ** 0.5 for k, x in own.items()}
+        kinds, folk = [sum(error[k][i] ** 2 for k in KINDS[:3]) ** 0.5 / 3 for i in range(2)], error["folk"]
         for i, rate in enumerate(LINES):
-            print(f"10 + {rate:g}, errors only: the three kinds ± {sum(own[k][i] ** 2 for k in KINDS[:3]) ** 0.5 / 3:.2f}, the folk ± {own['folk'][i]:.2f}; {len(names)} evenings")
+            print(f"10 + {rate:g}, errors only: the three kinds ± {kinds[i]:.2f}, the folk ± {folk[i]:.2f}; {len(names)} evenings")
+        print("ENOUGH" if max(kinds) <= 0.5 and max(folk) <= 0.65 else "MORE")
         return
-    groups = [(k, [k]) for k in KINDS[:3]] + [("the three kinds", KINDS[:3]), ("the folk", ["folk"])]
+    all_ = {k: np.array([cost(weak, x.name[:-11]) for x in sorted(Path(weak).glob(f"{k}-*-starts.csv"))]) for k in KINDS}
+    diff_ = {k: np.array([np.subtract(cost(daring, n), cost(weak, n)) for n in names if n.startswith(k + "-") and (Path(weak) / f"{n}.csv").exists()]) for k in KINDS}
+    say = lambda f, kinds: "{:+.2f} ± {:.2f}".format(np.mean([f(k).mean() for k in kinds]), sum(f(k).var(ddof=1) / len(f(k)) for k in kinds) ** 0.5 / len(kinds))
     for i, rate in enumerate(LINES):
-        for name, kinds in groups:
-            say = lambda f: "{:+.2f} ± {:.2f}".format(np.mean([f(k).mean() for k in kinds]), sum(f(k).var(ddof=1) / len(f(k)) for k in kinds) ** 0.5 / len(kinds))
-            diff = lambda k: pair[k][:, 0, i] - pair[k][:, 1, i]
-            total = np.mean([all_[k][:, i].mean() + diff(k).mean() for k in kinds])
-            error = sum((all_[k][:, i].var(ddof=1) / len(all_[k]) + diff(k).var(ddof=1) / len(diff(k))) for k in kinds) ** 0.5 / len(kinds)
-            print(f"10 + {rate:g}, {name}: braver {say(lambda k: pair[k][:, 0, i])}, next on the same evenings {say(lambda k: pair[k][:, 1, i])}, difference {say(diff)}; next's 64 evenings and the difference {total:+.2f} ± {error:.2f}")
+        for name, kinds in [(k, [k]) for k in KINDS[:3]] + [("the three kinds", KINDS[:3]), ("the folk", ["folk"])]:
+            total = np.mean([all_[k][:, i].mean() + diff_[k][:, i].mean() for k in kinds])
+            error = sum(x[k][:, i].var(ddof=1) / len(x[k]) for k in kinds for x in (all_, diff_)) ** 0.5 / len(kinds)
+            print(f"10 + {rate:g}, {name}: braver {say(lambda k: own[k][:, i], kinds)} ({len(own[kinds[0]])} evenings); next {say(lambda k: all_[k][:, i], kinds)}, difference {say(lambda k: diff_[k][:, i], kinds)}, next and the difference {total:+.2f} ± {error:.2f}")
 
 
 if __name__ == "__main__":
