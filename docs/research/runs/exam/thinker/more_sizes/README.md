@@ -51,7 +51,7 @@ Two words in the searcher's name, off unless named: `more-turn=b0.25+b0.33+b0.75
 - A line that comes up less than 1 time in 10,000 is played on by the file, for both bots, and at the thinkers' table for the other player too. That is the one thing that isn't exact, and it is small: on the same 26 spots of the thinkers' table the figure moved by 0.13 bb/100 from 1 in 200 to 1 in 1,000, and by 0.01 from there to 1 in 10,000.
 - A river of two whose turn had more players is worked out in the same way, always.
 
-Three tests (`engine/crates/exam/tests/late.rs`): for two single hands it gives what a count by hand of every move and every river card gives, for several hands the mean of every pair, and over 6,000 hands of simple players it says the same as the old count (-76 ± 4 beside -81 ± 7).
+Tests (`engine/crates/exam/tests/late.rs`): for two single hands it gives what a count by hand of every move and every river card gives, for several hands the mean of every pair, and over 6,000 hands of simple players it says the same as the old count (-76 ± 4 beside -81 ± 7). A river of two comes out as in the older way, and the second figure is the first one of a table where the strangers play so.
 
 **The five thinkers have their council shut,** as it is among five of its kind.
 
