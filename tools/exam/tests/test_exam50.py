@@ -268,6 +268,11 @@ def test_the_engine_gets_every_table(cfg):
     assert after("uneven-amateur-with-small-2", "--table") == "mixed:2:amateur:shelf:" + X.shelf_at("with-small")
     assert after("fcpa6", "--table") == "fcpa6" and after("fcpa6", "--arms").split(",")[0].startswith("both:hands=posterior@river:council:shelf:") and "--rivers" not in said["fcpa6"] and after("fcpa6", "--hands") == "20"
     assert after("same-75", "--stacks") == "75" and after("same-100-strong", "--stacks") == "100" and after("check-bad", "--arms").startswith("player:think:")
+    # A bot that plans is asked about few of the hands that it could hold. Where nobody plans, among strong ones, about all.
+    asked = {n: int(after(n, "--own-parts")) if "--own-parts" in said[n] else 1 for n in said}
+    weak = {n for n, p in X.parts(cfg).items() if p["kind"] == "weak"}
+    assert {asked[n] for n in weak} == {cfg["own parts"]["weak"]} and cfg["own parts"]["weak"] > 169 and {asked[n] for n, p in X.parts(cfg).items() if p.get("weak")} == {cfg["own parts"]["mixed"]}
+    assert {asked[n] for n, p in X.parts(cfg).items() if n not in weak and not p.get("weak")} == {1}
     # Its cards: the exam's seed and the part's own place, and the sessions from where the part starts.
     assert after("mwi50-1", "--seed") == "1000" and after("odd50-1", "--first") == str(X.FAR + 5) and after("mwi50-2", "--seed") == "1010"
 

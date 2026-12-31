@@ -146,13 +146,15 @@ These are the limits of the exams before, moved to 50 blinds. **New are three, a
 | Each bot over its own file, the two together | 2.46 bb | 1.02 |
 | Plain chips | 5.65 bb | |
 
+**Fewer questions, as in the told exam** ([`its plan`](../../exam/told/PLAN.md), "The ruler"). At each decision the ruler asks both bots what they would do with every hand that they could hold, about a thousand, so that our own luck with the cards falls out. A bot that plans needs nearly all its time for these answers: with all of them one session at five `formula` wasn't through after 19 minutes here. So at tables with weak ones only one part of the hands is asked about, the part in which the dealt one lies (`--own-parts`). The parts are fixed before a card is dealt, so the mean stays what it is, and so does every chip and every move; only the noise grows. **At five weak ones it is one part in 170,** seven or eight hands far apart in strength, and not the dealt hand alone as in the told exam: a few more questions cost little and take out most of that noise. At mixed tables it is one part in 4, as there. Among strong ones and against the attackers nobody plans, and every hand is asked about.
+
 **Whose cards and people** (given by the manager on 31 December 2026, 05:31 UTC, in the register as `exam-50`): the deals 1,322,021 to 1,322,047, one seed for each kind of table, 048 to 060 held; the weak people 1,316,742 (test 1) and 1,316,743 (test 2). Practice plays cards 1,320,788 with the practice people 1,316,601 and 602.
 
 ## Before 16 machines: a free look at five `formula`
 
 The exam costs no money, but a day of 16 machines. Whether the book falls at `formula` can be seen with a small part of that first: the two whole bots, council, planning and thinking on, everybody with 50 blinds, on practice cards that the exam never uses (1,320,798) with the practice people 1,316,605. It adopts nothing and it counts for nothing in the exam. **Our best bot in both chairs is `next` since 31 December 2026, 05:12 UTC** ([`FROZEN_NEXT.md`](../../exam/told/FROZEN_NEXT.md)).
 
-**Size, fixed before its first hand:** 200 sessions of 300 hands, 60,000 in all, in 25 shares of at most an hour each on a free machine (two pieces of four sessions), building not counted. One session here, beside another test, took more than 17 minutes: our new best bot plans its later moves, and both bots do. A machine that is through may take another share. [`look.sh`](look.sh) plays a share, [`look.py`](look.py) reads all of them, once, and says nothing before every session is there. It is not made longer.
+**Size, fixed before its first hand:** 200 sessions of 300 hands, 60,000 in all, in 25 shares of at most an hour each on a free machine (two pieces of four sessions), building not counted. Our new best bot plans its later moves, and both bots do, so a session is slow: ten to twenty minutes of one core. A machine that is through may take another share. [`look.sh`](look.sh) plays a share, [`look.py`](look.py) reads all of them, once, and says nothing before every session is there. It is not made longer.
 
 **The line,** from the repository's root, with the share's number and the machine's own branch. It needs `five` with its mend, as every exam before, and `free50`:
 

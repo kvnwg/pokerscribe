@@ -181,7 +181,8 @@ def command(cfg, part, first, count, seeds, prog, threads):
         table = f"plcp:{at}?tables={cards}" if at.endswith(".plcp") else f"blueprint:{at}?tables={cards}&read={cfg['strangers read']}&map=1"
     if table != t:
         table = f"mixed:{part['weak']}:{part['of']}:{table}" if part.get("weak") else "strong:" + table
-    more = {"--stacks": part["stacks"], "--whole-from": None if kind == "check" else cfg["whole_from"].get(part.get("of") or t, cfg["whole_from"]["elsewhere"]), "--each": "no", "--rivers": "whole" if "more" in names_of(cfg, part) else None}
+    more = {"--stacks": part["stacks"], "--whole-from": None if kind == "check" else cfg["whole_from"].get(part.get("of") or t, cfg["whole_from"]["elsewhere"]), "--each": "no", "--rivers": "whole" if "more" in names_of(cfg, part) else None,
+            "--own-parts": cfg["own parts"]["mixed" if part.get("weak") else "weak"] if part.get("weak") or kind == "weak" else None}
     return [str(x) for x in [prog, "--plain", all_["file"], "--arms", ",".join(all_[n] for n in names_of(cfg, part)), "--table", table, "--players", seeds["players"][part["test"] - 1], "--seed", seeds["deals"] + (0 if K.practice() else part["place"]),
                              "--hands", part["hands"], "--first", part["from"] + first + (part["place"] * 40 * FAR if K.practice() else 0), "--count", count, "--pairs", 100 if kind in ("check", "attack") else cfg["pairs"].get(kind, cfg["pairs"]["elsewhere"]),
                              "--ways", ways(cfg, part), "--threads", threads, *(y for k, v in more.items() if v is not None for y in (k, v))]]
