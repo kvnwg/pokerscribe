@@ -76,9 +76,12 @@ def play(table, first, count):
     best, new = bots()
     strong = table in STRONG
     cfg = W.CFG
+    if best.startswith("both:hands="):      # the new best bot plans ahead at the weak tables, so the ruler is its own exam's: fewer pairs, and the dealt hand alone
+        with open(os.path.join(W.EXAM, "told", "settings.json"), encoding="utf-8") as f:
+            cfg = json.load(f)
     words = [os.path.join(os.environ["BIN"], "forks"), "--plain", "blueprint:" + W.file("five"), "--arms", ",".join(f"more:{x} than {best}" for x in new.values()), "--table", f"strong:{strong_file(table)}" if strong else table,
              "--players", W.PLAYERS, "--seed", os.environ.get("SEED", SEEDS[table]), "--hands", cfg["session"], "--first", first, "--count", count, "--pairs", cfg["pairs"]["elsewhere" if strong else "weak"],
-             "--ways", "own,all" if strong else "own", "--whole-from", cfg["whole_from"].get(table, cfg["whole_from"]["elsewhere"]), "--each", "no", "--rivers", "whole", "--threads", os.environ.get("T", 4)]
+             "--ways", "own,all" if strong else "own", "--whole-from", cfg["whole_from"].get(table, cfg["whole_from"]["elsewhere"]), "--each", "no", "--rivers", "whole", "--threads", os.environ.get("T", 4), *(["--own-parts", cfg["own parts"]["weak"]] if "own parts" in cfg and not strong else [])]
     os.execv(words[0], [str(x) for x in words])
 
 

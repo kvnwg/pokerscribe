@@ -85,11 +85,36 @@ Today's best bot in its lab form (`../three_in/programs/whole.py`, our lab file 
 - **`leaning=river`, the whole price of 4 big blinds, loses at `spec`** and wins nothing at `other`. At the outside bot's table, without a council, it had won 1.39 ± 0.10 over today's thinking ([`../anchored/`](../anchored/README.md), B). So its lead belongs to that table, not to strong players as such.
 - **What was asked too much:** the sign can't tell strangers for whom a form is good from those for whom it isn't. It tells only weak kinds from everybody else.
 
+**`soft`, READ ONCE, 08:34 UTC, 31 December: out by the same rule** ([`results/look-soft.txt`](results/look-soft.txt); seeds 1,321,966 to 970, 120 and 24 sessions a table, `odd` 0):
+
+| | `other` | `spec` | Strong ones together | Weak ones together |
+| --- | ---: | ---: | ---: | ---: |
+| `soft` | +2.04 ± 0.94 | **-4.82 ± 0.76** | **-1.39 ± 0.60**, 2.3 errors behind | -0.02 ± 0.04 |
+
+- **So no form but `doubt` may go to the real files, and `doubt` has won nothing worth a machine (+0.05 ± 0.05). Step 4 isn't started.**
+- **The picture is the same for all three forms that play closer to the book:** fine or good at `other`, who plays our tree and has learned what we have, and a clear loss at `spec`, another tree with ten card groups. Playing close to the book pays where the others play like the book. The map's strangers (60 and 40 groups) lay nearer to us than `spec` does. Whether the outside bot is more like the one or the other isn't known here.
+- **The sign was made to tell weak kinds from everybody else, and it does that.** It wasn't made to tell who plays like our book, and that is the question that counts for these forms.
+
+### A stricter line (written 08:34 UTC, before a hand of it; an idea after the fact, so on fresh cards)
+
+The notes know more than the sign asks. In the pots of step 1 (hands 101 to 300; both halves, 1,321,941 and 942):
+
+| High where the leaning to "unlike us" is at most | `other` | `spec` | `learned` | `amateur` |
+| ---: | ---: | ---: | ---: | ---: |
+| 3, today's line | 100%, 99% | 93%, 91% | 1%, 2% | 0% |
+| -6 | 98%, 97% | 61%, 62% | 0% | 0% |
+| **-15** | **83%, 80%** | **23%, 22%** | 0% | 0% |
+| -20 | 65%, 62% | 8%, 9% | 0% | 0% |
+
+So with -15 the gear is high for whoever really plays like our file, and hardly for `spec`. **Asked:** `soft` with `gear=unsure/-15/50`, inside the new best bot, 240 sessions each at `other` (1,321,975) and `spec` (1,321,976), [`programs/stricter.sh`](programs/stricter.sh).
+
+**The rule:** it is worth a word to the manager if the two tables together are ahead by 2 errors and neither is behind by 2. It starts nothing by itself. -15 was picked from the table above and nothing else is tried on these cards. The weak tables aren't played: whatever -15 lets through, 3 let through as well, and there `soft` cost 0.02 ± 0.04.
+
 ## Step 4: the plan for the real files (the rule stands, the sizes come from the lab's scatter)
 
 Today's best bot to the letter ([`../exam/told/FROZEN_NEXT.md`](../exam/told/FROZEN_NEXT.md)) against itself with `gear=unsure/3/50/...`, in one chair, by the exams' ruler, 300 hands a session. Programs: [`gears.py`](programs/gears.py) and [`real.sh`](programs/real.sh).
 
-**Changed at 07:35 UTC, 31 December, before any row of a real file: the bot under the gear is the best bot of today,** no longer that of 30 December. It is our best since 05:12 UTC wherever it sits alone, which is what it does at all six tables here. It differs in two ways that touch the gear: on the last card its thinking starts from the council's guess of the others' cards, and its brake lets it fold to the last 40 blinds after a fourth raise that was called (`unless=lost`). The look at the lab (step 3) was on the bot of 30 December; a second look at `soft` on the new one plays before the machines are free.
+**Changed at 07:35 UTC, 31 December, before any row of a real file: the bot under the gear is the best bot of today,** no longer that of 30 December. It is our best since 05:12 UTC wherever it sits alone, which is what it does at all six tables here. It differs in two ways that touch the gear: on the last card its thinking starts from the council's guess of the others' cards, and its brake lets it fold to the last 40 blinds after a fourth raise that was called (`unless=lost`). The look at the lab (step 3) was on the bot of 30 December; `soft` with a stricter line plays on the new one (above).
 
 | Table, five of | Cards | |
 | --- | --- | --- |
