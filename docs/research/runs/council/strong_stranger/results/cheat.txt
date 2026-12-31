@@ -1,0 +1,30 @@
+way      form                 open before the hand, % of the hands: 1-10    11-50    51-150   151-300    all          first open, middle (quarter, three quarters)   five open together   copies called weak
+small-1  today's flat line                                             60.5    99.9   100.0   100.0   98.7 ± 0.1     5 (2, 6)                        98.6               0.12
+small-1  rise=0.02 (B)                                                 60.1    99.9   100.0   100.0   98.7 ± 0.1     5 (2, 6)                        98.6               0.08
+small-1  third answer (B3)                                             61.2    99.9   100.0   100.0   98.7 ± 0.1     5 (2, 6)                        98.7               0.05
+small-1  B3 less B: +0.0 ± 0.0 points of the hands
+
+gives-6  today's flat line                                             58.7   100.0   100.0   100.0   98.6 ± 0.1     5 (5, 6)                        98.6               0.10
+gives-6  rise=0.02 (B)                                                 58.1   100.0   100.0   100.0   98.6 ± 0.1     5 (5, 6)                        98.6               0.09
+gives-6  third answer (B3)                                             58.2   100.0   100.0   100.0   98.6 ± 0.1     5 (5, 6)                        98.6               0.05
+gives-6  B3 less B: +0.0 ± 0.0 points of the hands
+
+limps-3  today's flat line                                              7.0    56.7    91.4    99.8   88.2 ± 1.7    17 (9, 34)                        87.7               0.01
+limps-3  rise=0.02 (B)                                                  6.3    52.3    88.3    98.4   85.8 ± 2.1    20 (9, 35)                        85.3               0.00
+limps-3  third answer (B3)                                              7.0    56.3    91.5    99.8   88.1 ± 1.7    17 (9, 32)                        87.6               0.01
+limps-3  B3 less B: +2.3 ± 0.6 points of the hands
+
+file     today's flat line                                              0.0     0.0     0.0     0.0    0.0 ± 0.0   999 (999, 999)                         0.0               0.01
+file     rise=0.02 (B)                                                  0.0     0.0     0.0     0.0    0.0 ± 0.0   999 (999, 999)                         0.0               0.01
+file     third answer (B3)                                              0.0     0.0     0.0     0.0    0.0 ± 0.0   999 (999, 999)                         0.0               0.01
+file     B3 less B: +0.0 ± 0.0 points of the hands
+
+What acting costs him, big blinds after so many hands (cheat.sh's own lines):
+  b   small:1 for 50 hands: +2.0 ± 14.3 big blinds over 40 sessions; small:1 for 150 hands: -16.2 ± 22.7 big blinds over 40 sessions; small:1 for 300 hands: -62.4 ± 29.7 big blinds over 40 sessions
+  b3  small:1 for 50 hands: +2.7 ± 14.3 big blinds over 40 sessions; small:1 for 150 hands: -15.5 ± 22.5 big blinds over 40 sessions; small:1 for 300 hands: -61.8 ± 29.6 big blinds over 40 sessions
+  b   gives:6 for 50 hands: -3.6 ± 14.4 big blinds over 40 sessions; gives:6 for 150 hands: -54.4 ± 22.7 big blinds over 40 sessions; gives:6 for 300 hands: -162.8 ± 30.2 big blinds over 40 sessions
+  b3  gives:6 for 50 hands: -3.6 ± 14.4 big blinds over 40 sessions; gives:6 for 150 hands: -55.4 ± 22.9 big blinds over 40 sessions; gives:6 for 300 hands: -166.7 ± 30.5 big blinds over 40 sessions
+  b   limps:3 for 50 hands: +14.6 ± 13.6 big blinds over 40 sessions; limps:3 for 150 hands: +24.3 ± 21.4 big blinds over 40 sessions; limps:3 for 300 hands: +16.6 ± 29.1 big blinds over 40 sessions
+  b3  limps:3 for 50 hands: +13.2 ± 13.9 big blinds over 40 sessions; limps:3 for 150 hands: +22.1 ± 21.2 big blinds over 40 sessions; limps:3 for 300 hands: +14.4 ± 28.9 big blinds over 40 sessions
+  b   file for 50 hands: -1.6 ± 10.7 big blinds over 40 sessions; file for 150 hands: +27.3 ± 18.7 big blinds over 40 sessions; file for 300 hands: +25.1 ± 25.9 big blinds over 40 sessions
+  b3  file for 50 hands: -1.6 ± 10.7 big blinds over 40 sessions; file for 150 hands: +27.3 ± 18.7 big blinds over 40 sessions; file for 300 hands: +25.1 ± 25.9 big blinds over 40 sessions
