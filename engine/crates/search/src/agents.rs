@@ -309,6 +309,7 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
             }
         };
         let adviser = named.adviser.map(|words| adviser_on(words, &named.base, &base)).transpose()?;
+        let lean = named.lean.map(|words| lean_on(words, &named.base, &base)).transpose()?;
         let over = Over::new(base.strategy, Arc::new(menus), named.settings, Limit::default(), named.turn)?.guessing(named.guess)?.staying(named.near).staying_on_the_river(named.near_river).offering(named.more);
         let crowd = named.many.map(|rounds| {
             let file = base.table.as_ref().or(base.patched.as_ref().map(|x| &x.1)).ok_or("many= thinks on one of our own files, blueprint:FILE")?;
@@ -333,6 +334,10 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
             Some(adviser) => over.advised_by(Arc::new(adviser)),
             None => over,
         };
+        let over = match lean {
+            Some(lean) => over.leaning(Arc::new(lean)),
+            None => over,
+        };
         let over = match &named.told {
             Some(them) => over.told(strategy_as_it_is(them)?.strategy),
             None => over,
@@ -350,13 +355,27 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
 /// The adviser of a searcher on `opened`, which `base` names: our own file and those that `words` name, all read as `base` is, and our own
 /// file's bets.
 fn adviser_on(words: crate::adviser::Words, base: &str, opened: &Opened) -> Result<crate::adviser::Adviser, String> {
+    let others: Vec<_> = std::iter::once((words.file.clone(), words.cards.clone())).chain(words.and.iter().cloned()).collect();
+    let (ours, others, menus) = files_beside(&others, base, opened).map_err(|e| format!("adviser= {e}"))?;
+    Ok(crate::adviser::Adviser::new(words, ours, others, Arc::new(menus)))
+}
+
+/// The same for the files that its solves lean on ([`crate::lean`]).
+fn lean_on(words: crate::lean::Words, base: &str, opened: &Opened) -> Result<crate::lean::Lean, String> {
+    let (ours, others, _) = files_beside(&words.on, base, opened).map_err(|e| format!("lean= {e}"))?;
+    Ok(crate::lean::Lean::new(words, ours, others))
+}
+
+/// Our own file, `others` read as it is, and our own file's bets, for a searcher on `opened`, which `base` names.
+#[allow(clippy::type_complexity)]
+fn files_beside(others: &[(String, String)], base: &str, opened: &Opened) -> Result<(crate::adviser::Them, Vec<crate::adviser::Them>, abstract_game::TableMenus), String> {
     let under = base.strip_prefix(crate::patch::PREFIX).map_or(base, |x| x.rsplit_once('|').map_or(x, |y| y.0));
-    let how = under.strip_prefix("blueprint:").ok_or("adviser= is for a searcher on one of our own files, blueprint:FILE?tables=DIR, with a patch or without")?;
+    let how = under.strip_prefix("blueprint:").ok_or("is for a searcher on one of our own files, blueprint:FILE?tables=DIR, with a patch or without")?;
     let how = how.split_once("?tables=").and_then(|(_, x)| x.find('&').map(|at| &x[at..])).unwrap_or("");
     let (ours, file): (Arc<dyn crate::table::ActionModel + Send + Sync>, _) = match (&opened.table, &opened.patched) {
         (Some(file), _) => (file.clone(), file),
         (None, Some((patched, file))) => (Arc::new(crate::patch::Reader { patched: Arc::clone(patched), file: Arc::clone(file) as _ }), file),
-        (None, None) => return Err("adviser= is for a searcher on a table strategy file of ours".into()),
+        (None, None) => return Err("is for a searcher on a table strategy file of ours".into()),
     };
     let them = |plays: &Shared, reads| crate::adviser::Them { plays: Arc::clone(plays), reads: Some(reads) };
     let open = |file: &str, cards: &str| {
@@ -366,20 +385,21 @@ fn adviser_on(words: crate::adviser::Words, base: &str, opened: &Opened) -> Resu
         let reads = other.table.clone().ok_or(format!("{name}: a table strategy file is needed"))?;
         Ok::<_, String>(them(&other.strategy, reads))
     };
-    let others = std::iter::once((&words.file, &words.cards)).chain(words.and.iter().map(|(f, c)| (f, c))).map(|(f, c)| open(f, c)).collect::<Result<Vec<_>, _>>()?;
-    Ok(crate::adviser::Adviser::new(words, them(&opened.strategy, ours), others, Arc::new(file.game().menus().clone())))
+    let others = others.iter().map(|(f, c)| open(f, c)).collect::<Result<Vec<_>, _>>()?;
+    Ok((them(&opened.strategy, ours), others, file.game().menus().clone()))
 }
 
-/// Whether the searcher `name` asks its second file only while a council is shut.
+/// Whether the searcher `name` asks its second file, or leans on files, only while a council is shut.
 fn waits_for_a_council(name: &str) -> Result<bool, String> {
     let Some(rest) = name.strip_prefix(crate::over::PREFIX).filter(|_| crate::shelf::under(name).is_none()) else { return Ok(false) };
-    Ok(crate::over::Named::parse(rest)?.adviser.is_some_and(|words| words.shut_only))
+    let named = crate::over::Named::parse(rest)?;
+    Ok(named.adviser.is_some_and(|words| words.shut_only) || named.lean.is_some_and(|words| words.shut_only))
 }
 
 /// An error for a searcher that waits for a council, where it is to play without one.
 pub fn needs_no_council(name: &str) -> Result<(), String> {
     match waits_for_a_council(name)? {
-        true => Err(format!("{name}: adviser-when=shut is for both:COUNCIL|SEARCHER, there is no council here that could be open")),
+        true => Err(format!("{name}: adviser-when=shut and lean-when=shut are for both:COUNCIL|SEARCHER, there is no council here that could be open")),
         false => Ok(()),
     }
 }

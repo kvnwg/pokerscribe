@@ -1,6 +1,6 @@
-"""Reads the panel's rows by the rule of README.md here: python3 -B read.py rows/pick/*.tar.xz (or rows/check/*.tar.xz; folders with the .jsonl files do too)
+"""Reads the panel's rows by the rule of README.md here: python3 -B read.py rows/pick-2/*.tar.xz (or rows/check-2/*.tar.xz; folders with the .jsonl files do too)
 
-What our best bot wins more with other files of ours asked than without, in bb/100, plus or minus one standard error over the evenings, for every arm of one set. Figures are shown only
+What our best bot wins more with other files of ours asked, or leant on, than without, in bb/100, plus or minus one standard error over the evenings, for every arm of one set. Figures are shown only
 when the set is whole (and for the check only when its error is small enough); until then only how many evenings there are, the errors, and how long it still takes. `--lab` in front, for
 rows of lab files alone: shows them anyway.
 """
@@ -18,6 +18,7 @@ AHEAD = 2.0             # by so many errors, evening by evening
 FIRST = 1000            # the number of the first evening at every table
 SURE, STRANGE = 2.5, 1.5        # the check: so many errors over nothing at all four tables together, and at the three strangers' together
 BEHIND = 2.0            # and nowhere so many under it at a single table
+AT_SMALL = 1.0          # in the pick at `small` no more than so many
 SHARP, AIM = 0.35, 0.33         # the check's error at most; what it is sized for
 SHORTEST = 200          # evenings a table, however small the pick's error was
 RARE = {"folds": (0,), "raises": (3,), "checks, calls": (1, 2)}     # steps that our bot itself makes less than once in 100, by what they are
@@ -33,9 +34,9 @@ def pack(place):
 
 
 def gather(places):
-    """The set's name and its evenings a table; by arm and table {evening: bb/100 in all, on the flop, the turn, the river}; the seconds of the evenings by table; the clock's lines; who is asked,
+    """What each arm does; the set's name and its evenings a table; by arm and table {evening: bb/100 in all, on the flop, the turn, the river}; the seconds of the evenings by table; the clock's lines; who is asked,
     by arm {files: how many packs}; how many packs played with copies of the files that were made on their own machine; and by arm and table {evening: SEEN}, of the evenings that say it."""
-    sets, plans, out, took, clock, who, made, steps = set(), set(), {}, {}, {}, {}, 0, {}
+    sets, plans, out, took, clock, who, made, steps, how = set(), set(), {}, {}, {}, {}, 0, {}, {}
     for place in places:
         files = pack(place)
         plan, names = json.loads(files.pop("set.jsonl")), [json.loads(line) for line in files.pop("arms.jsonl").splitlines()]
@@ -43,6 +44,7 @@ def gather(places):
         plans.add(plan["evenings"])
         made += plan["made"] == "yes"
         for w in names:
+            assert how.setdefault(w["arm"], w["how"]) == w["how"], ("two kinds of one arm, with TURN=yes and without", place, w["arm"], w["how"])
             its = who.setdefault(w["arm"], {})
             its[w["asks"]] = its.get(w["asks"], 0) + 1
         for name, text in files.items():
@@ -64,7 +66,7 @@ def gather(places):
                         steps.setdefault(w["arm"], {}).setdefault(what, {})[r["number"]] = (*rare, got[0] - sum(rare))
                 took.setdefault(what, {})[r["number"]] = r["seconds"]
     assert len(sets) == 1 and set(who) == set(out), ("rows of more than one set, or a machine without any", sets)
-    return sets.pop(), max(plans), out, took, clock, who, made, steps
+    return how, sets.pop(), max(plans), out, took, clock, who, made, steps
 
 
 def mean(values):
@@ -87,8 +89,8 @@ def enough(evenings, error):
     return 4 * math.ceil(evenings * (error / AIM) ** 2 / 4)
 
 
-def behind(by):
-    return [k for k, x in by.items() if x[0] < -BEHIND * x[1]]
+def behind(by, small=BEHIND):
+    return [k for k, x in by.items() if x[0] < -(small if k == "small" else BEHIND) * x[1]]
 
 
 def less(one, other):
@@ -99,9 +101,9 @@ def less(one, other):
 def pick(rows):
     """The rule for the first set. `rows`: arm -> table -> {evening: figures}. The arm that goes on, or None, and why."""
     by = {a: {k: mean([x[0] for x in t.values()]) for k, t in tables.items()} for a, tables in rows.items()}
-    out = {a: behind(t) for a, t in by.items()}
+    out = {a: behind(t, AT_SMALL) for a, t in by.items()}
     may = [a for a in rows if not out[a]]
-    said = [f"{a} is out: 2 errors behind at {', '.join(TABLES[k] for k in ks)}" for a, ks in out.items() if ks]
+    said = ["{} is out: behind at {}".format(a, ", ".join("{} by {:.1f} errors".format(TABLES[k], -by[a][k][0] / by[a][k][1]) for k in ks)) for a, ks in out.items() if ks]
     figure = {a: together(list(by[a].values()))[0] for a in may}
     if LAB in may:
         # The lab's own, unless somebody beats it; of several who do the one that wins the most.
@@ -127,12 +129,12 @@ def check(tables):
 
 def main(places):
     lab = places[0] == "--lab"
-    name, evenings, rows, took, clock, who, made, steps = gather(places[lab:])
+    how, name, evenings, rows, took, clock, who, made, steps = gather(places[lab:])
     due = set(range(FIRST, FIRST + evenings))
     print(f"{len(places) - lab} packs: {len(places) - lab - made} with the very files of advisers.txt, {made} with copies of near, elder, other and coarse that their own machine made")
     short_ = lambda asks: " ".join(f"{x.split('=')[0]} {x.split('=')[1][:8]}" for x in asks.split("+"))
     for arm, its in who.items():
-        print(f"{arm}: asks our own file and " + "; or ".join(f"{short_(asks)} ({n} packs)" for asks, n in its.items()))
+        print(f"{arm} ({how[arm]}): our own file and " + "; or ".join(f"{short_(asks)} ({n} packs)" for asks, n in its.items()))
     short = {k: len(due - set(took.get(k, {}))) for k in TABLES}
     whole = not any(short.values())
     all_ = {a: together([mean([x[0] for x in t.values()]) for t in tables.values()]) for a, tables in rows.items()}
