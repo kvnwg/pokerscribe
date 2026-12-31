@@ -1381,11 +1381,10 @@
    "name": "siblings",
    "worth": "big",
    "what": "Is a strong player's family worth knowing: a file of the same recipe with other dice, as an adviser among strong strangers",
-   "figure": "somebody who knows the strangers by heart would win 68.5 ± 2.3 bb/100 more in pots of two after the flop (lab), the wrong stranger's idea loses 13.5; nobody has asked what a sibling wins. A project if its best form wins 8 and the families part within 150 hands",
+   "figure": "read 31 December, 20:16 UTC, lab: the sibling with our file wins +18.8 ± 1.1 bb/100 (line 8: passed), +13.4 ± 1.0 more than the wrong family; but the moves tell nine of ten players apart only from hand 176 at one table and not in 300 at the other (line 150: missed). No project by the written line. For the manager to decide: the form `least` or `mean` for any second file on fresh hands (+8.3 ± 0.9 against +4.1 ± 0.7 for today's `agree`, seen after the fact), or a sibling with a wrongly guessed recipe",
    "where": "docs/research/runs/siblings/README.md",
-   "state": "running",
+   "state": "waiting",
    "waits_for": [],
-   "who": "claude/yardstick-2 since 31 December, 12:24 UTC",
    "look_again": "2027-01-01"
   },
   {
