@@ -339,7 +339,10 @@ def test_leaning_on_files_and_a_tighter_door(raw):
     assert new.count("&lean-on=") == 2 and "&lean=0.5&lean-on=" in new and "&lean-streets=river@patched:" in new and X.advisers(cfg) == ["near", "elder"]
     assert X.bots(cfg)["bare"] == old.replace("fits=10:0.2", "fits=10:0.15").replace("&shared=off|", "&shared=off&deals=2&margin=0.7|")
     assert X.case_of({**raw, "pieces": "fits=10:0.1"}) == "a"
-    for line, says in (("lean=0.5", "go together"), ("lean-on=near", "go together"), ("lean=0.5 lean-on=near lean-on=near", "stands twice"), ("fits=0.1", "a sign"), ("fits=10:0.1&x=1", "a sign")):
+    # Leaning on our own file alone: nobody's file is needed, and there is no enemy who holds two.
+    alone = {**raw, "pieces": "deals=2 margin=0.7 lean=0.75 lean-streets=river lean-when=shut"}
+    assert X.advisers(alone) == [] and "&lean=0.75&lean-streets=river&lean-when=shut@patched:" in X.bots(alone)["both"] and X.names_of(alone, X.parts(X.chosen(alone))["fcpa6"]) == ["both", "rival"]
+    for line, says in (("lean-on=near", "no lean="), ("lean-streets=river", "no lean="), ("lean=0.5 lean-on=near lean-on=near", "stands twice"), ("fits=0.1", "a sign"), ("fits=10:0.1&x=1", "a sign")):
         with pytest.raises(SystemExit, match=says):
             X.right_pieces({**raw, "pieces": line})
 
