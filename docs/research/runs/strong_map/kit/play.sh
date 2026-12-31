@@ -5,13 +5,13 @@
 #   bash docs/research/runs/strong_map/kit/play.sh look                                                          what it is doing
 #   bash docs/research/runs/strong_map/kit/play.sh stop                                                          stops it: at most the block in play is lost
 # It runs from a tree of its own that holds COMMIT to the letter (README.md, "For the free machines"), and touches no other work of the machine: a push lays the rows on top of what BRANCH holds, and nothing else.
-# It builds `forks` and `think_clock`, checks the files and the card groups against their sha256, plays its share of ROUNDS (60) and ends, or when MINUTES (600) are over, counted anew after each start, or at UNTIL (2027-01-01T06:00Z), and pushes the rows UNREAD to BRANCH every 15 minutes.
+# It builds `forks` and `think_clock`, checks the files and the card groups against their sha256, plays its share of ROUNDS (400) and ends, or when MINUTES (600) are over, counted anew after each start, or at UNTIL (2027-01-01T06:00Z), and pushes the rows UNREAD to BRANCH every 15 minutes.
 # A machine without one of the strangers leaves out his tables and says so. The outside bot's tables alone, if too few machines hold it: ONLY=outside MACHINE=K/N.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS, ADVISER, ADVISER_CARDS, SECOND_ADVISER and SECOND_ADVISER_CARDS or neither, and any of SMALL, SECOND with their _CARDS (any files; PATCH too, if there is one), BOT=blueprint:FILE?tables=DIR&read=... in the outside bot's place, BIN, REMOTE, SIZE, HANDS, ROUNDS, CLOCK.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
-J=docs/research/runs/strong_map/kit; ROWS=$J/rows
-export W="${W:-$HOME/two-files}"; export OUT="$W/out"; mkdir -p "$OUT"
+J=docs/research/runs/strong_map/kit; ROWS=$J/rows-2      # rows/ and ~/two-files are those of the first kit (ce63a8097), which plays other hands: never read here
+export W="${W:-$HOME/two-files-2}"; export OUT="$W/out"; mkdir -p "$OUT"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 fail() { echo "NOT STARTED: $*"; exit 1; }
 runs() { [ -s "$W/pid" ] && [ -r "/proc/$(cat "$W/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "strong_map/kit/play.sh run"; }
@@ -30,7 +30,7 @@ fi
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
 PACK=${ONLY:-machine}; export COMMIT MACHINE BRANCH
 
-KEEP=refs/kit/two-files; PACK=$ROWS/$PACK-$M-of-$N.tar.xz
+KEEP=refs/kit/two-files-2; PACK=$ROWS/$PACK-$M-of-$N.tar.xz
 branch() { # what the branch holds now, under KEEP; without a branch yet, our commit. Fails if nobody answers
   local heads; heads=$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH") || return 1
   if [ -n "$heads" ]; then git fetch -q "${REMOTE:-origin}" "+refs/heads/$BRANCH:$KEEP"; else git update-ref $KEEP "$COMMIT"; fi; }
@@ -52,14 +52,16 @@ place() { # WHAT SHA256 PLACE...: the first place that holds the exam's own file
   echo "$what isn't here, or it is another form of it (sha256 $sha)" >&2; return 1; }
 cards() { # NAME SHA256 BUILD...: the folder with the card groups, built if it isn't there (k200: about 20 minutes). SHA256: the river table's, or `flop:` and the flop table's
   local name=$1 sha=${2#flop:} what=river d; [ "$sha" = "$2" ] || what=flop; shift 2
-  for d in "$HOME/abstraction/$name" "$HOME/braver-exam/cards/$name" "$HOME/thinker-exam/cards/$name" "$HOME/told-alone/cards/$name" "$HOME/real-cheat/cards/$name" "$W/cards/$name"; do [ -f "$d/$what.abs" ] && [ "$(sha256sum "$d/$what.abs" | cut -d ' ' -f 1)" = "$sha" ] && { echo "$d"; return 0; }; done
+  for d in "$HOME/abstraction/$name" "$HOME/braver-exam/cards/$name" "$HOME/thinker-exam/cards/$name" "$HOME/told-alone/cards/$name" "$HOME/real-cheat/cards/$name" "$HOME/two-files/cards/$name" "$W/cards/$name"; do [ -f "$d/$what.abs" ] && [ "$(sha256sum "$d/$what.abs" | cut -d ' ' -f 1)" = "$sha" ] && { echo "$d"; return 0; }; done
   d=$W/cards/$name; mkdir -p "$W/cards"; (cd engine && cargo build -q --release -p abstraction && target/release/abstraction-build build "$@" --threads 4 --out "$d") > "$W/cards-$name.txt" 2>&1
   [ "$(sha256sum "$d/$what.abs" 2>/dev/null | cut -d ' ' -f 1)" = "$sha" ] && echo "$d" || { echo "cards $name came out wrong" >&2; return 1; }; }
 
 if [ "${1:-}" != run ]; then
   ! runs || { echo "It runs already."; exit 0; }
+  old=$HOME/two-files/pid; [ "$W" = "$HOME/two-files" ] || ! [ -s "$old" ] || ! { tr '\0' ' ' < "/proc/$(cat "$old")/cmdline"; } 2>/dev/null | grep -q "strong_map/kit/play.sh run" ||
+    fail "the first kit still runs here. From its own tree: bash docs/research/runs/strong_map/kit/play.sh stop; and then this line again"
   rm -f "$W/over"; [ -z "$(git status --porcelain -uno)" ] || fail "there are changes here that aren't committed"
-  [ "$(git rev-parse HEAD)" = "$COMMIT" ] || fail "this tree isn't $COMMIT. Its own: git fetch origin $COMMIT; git worktree add --detach ~/two-files-tree $COMMIT; and the start line from there"
+  [ "$(git rev-parse HEAD)" = "$COMMIT" ] || fail "this tree isn't $COMMIT. Its own: git fetch origin $COMMIT; git worktree add --detach ~/two-files-tree-2 $COMMIT; and the start line from there"
   branch || fail "the branch $BRANCH can't be asked for"
   ! git cat-file -e "$KEEP:$PACK" 2>/dev/null || git show "$KEEP:$PACK" | tar -xJ -C "$OUT" --skip-old-files || fail "the rows of before can't be unpacked"
   setsid nohup bash $J/play.sh run >> "$W/said.txt" 2>&1 < /dev/null & echo $! > "$W/pid"
@@ -108,20 +110,20 @@ echo "$who" > "$OUT/advisers.jsonl"
 declare -A HIS=([bot]="${BOT:+plcp:$BOT?tables=${BOT_CARDS:-}}" [small]="${SMALL:+blueprint:$SMALL?tables=${SMALL_CARDS:-}&$O}" [second]="${SECOND:+blueprint:$SECOND?tables=${SECOND_CARDS:-}&$O}")
 [[ "${BOT:-}" != blueprint:* ]] || HIS[bot]=$BOT      # of the try alone: any file of ours in its place
 
-# The clock first: this machine's own hands, one move after the other, with nothing else running.
+# The clock first, on machine 1 alone: 30 hands, one move after the other, with nothing else running.
 clock() {
   local s=1321981 n=${CLOCK:-30} f=$OUT/clock w i more; [ -z "${PRACTICE:-}" ] || s=1322001
-  [ -z "${ONLY:-}" ] && [ ! -s "$f-${NAMES[-1]}.jsonl" ] || return 0
-  "$BIN/examples/think_clock" spots "over:$THINK" "$s" $((n * N)) "$W/spots.jsonl" 2>> "$W/clock.txt" || return 1
+  [ -z "${ONLY:-}" ] && [ "$M" = 1 ] && [ ! -s "$f-${NAMES[-1]}.jsonl" ] || return 0
+  "$BIN/examples/think_clock" spots "over:$THINK" "$s" "$n" "$W/spots.jsonl" 2>> "$W/clock.txt" || return 1
   for w in today "${NAMES[@]}"; do
     [ -s "$f-$w.jsonl" ] && continue
     more=; for i in "${!NAMES[@]}"; do [ "${NAMES[i]}" != $w ] || more=${MORE[i]}; done
-    "$BIN/examples/think_clock" play "over:$more$THINK" "$W/spots.jsonl" - $((n * (M - 1))) "$n" 1 > "$f-$w.part" 2>> "$W/clock.txt" && mv "$f-$w.part" "$f-$w.jsonl" || return 1
+    "$BIN/examples/think_clock" play "over:$more$THINK" "$W/spots.jsonl" - 0 "$n" 1 > "$f-$w.part" 2>> "$W/clock.txt" && mv "$f-$w.part" "$f-$w.jsonl" || return 1
   done; }
 # The blocks, in one list for all machines: WHAT:SEED:FIRST:COUNT. The two noisy tables every round, the quiet ones (the outside bot, and the thinkers, who take the longest) every other round.
 blocks() {
   local r x=${SIZE:-4} s=1321982; [ -z "${PRACTICE:-}" ] || s=1322002
-  for ((r = 0; r < ${ROUNDS:-60}; r++)); do
+  for ((r = 0; r < ${ROUNDS:-400}; r++)); do
     if [ "${ONLY:-}" = outside ]; then echo "bot:$s:$((61000 + x * r)):$x"; continue; fi
     echo "second:$((s + 1)):$((1000 + x * r)):$x"; echo "small:$((s + 2)):$((1000 + x * r)):$x"
     if ((r % 2)); then echo "think:$((s + 3)):$((1000 + x * r)):$x"; else echo "bot:$s:$((1000 + x * r)):$x"; fi
@@ -131,7 +133,7 @@ blocks() {
 wrong=; clock || { wrong="the clock"; say "THE CLOCK DIDN'T RUN: $(tail -c 150 "$W/clock.txt" | tr '\n' ' ')"; }
 i=0 have=0 due=0 longest=0; say "it plays until $(date -u -d "@$end" +%FT%H:%MZ) at the latest"
 while IFS=: read -r what seed first count; do
-  mine=$(((i + i / 3) % N + 1)); i=$((i + 1)); [ $mine = "$M" ] || continue        # shifted by one each round, so that no table hangs on one machine
+  mine=$(((i + i / N) % N + 1)); i=$((i + 1)); [ $mine = "$M" ] || continue        # of every N blocks each machine gets one, and each time the next, so that no table hangs on one machine
   f=$OUT/$what-$first
   case $what in
     think) table="minds:over:$THINK";;       # our own bot with its council shut, which among five of its kind it is

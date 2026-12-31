@@ -68,7 +68,7 @@ SIZES
 **The manager's machine alone** (four cores, 15 GB of memory, 5 GB of disk, $0). It needs `five` in its small form with its mend, `four-flopturn` in its small form, `small`, `second`, the outside bot, and `near` with its cards. All but `near` are found by their sha256 in the exams' usual places (`~/bots/five`, `~/bots/four-flopturn`, `~/bots/stranger`, `~/bots/second`, `~/braver-exam/B`, `~/thinker-exam/B`, `~/bots/outside`); card groups that aren't there are built (20 minutes each). Without `five`, its mend or `four-flopturn` it says so and stops; without `near` that arm is left out, without a stranger his tables, and it says so.
 
 ```
-git fetch origin <COMMIT>; git worktree add --detach ~/two-files-tree <COMMIT>; cd ~/two-files-tree
+git fetch origin <COMMIT>; git worktree add --detach ~/two-files-tree-2 <COMMIT>; cd ~/two-files-tree-2
 COMMIT=<COMMIT, whole> MACHINE=1/1 BRANCH=<a branch of its own> SECOND_ADVISER=<near.bps> SECOND_ADVISER_CARDS=<folder k60n> UNTIL=2026-12-31T12:30Z bash docs/research/runs/strong_map/kit/play.sh
 bash docs/research/runs/strong_map/kit/play.sh look
 bash docs/research/runs/strong_map/kit/play.sh stop
@@ -77,7 +77,8 @@ bash docs/research/runs/strong_map/kit/play.sh stop
 - Without `SECOND_ADVISER=` it looks for `~/bots/near/near.bps` and `~/abstraction/k60n`. It has to be the same file after every stop; another one is refused.
 - The first line, once, gives it a tree of its own, so nothing that the machine works on is touched. `look` says what it is doing, `stop` stops it when something else goes first; at most the block in play is lost (4 evenings, about 10 to 20 minutes). After that, or after any other stop, the start line goes on where it was. With a later `UNTIL=` it plays longer.
 - The four tables come in turn, a block each. The rows are pushed unread every 15 minutes, on top of what the branch holds, one file and nothing else (so before anybody pushes other work there, pull). The last headline says how many blocks are there.
-- **More machines:** the same line with `MACHINE=K/N`, all with the very same `near.bps`. If only some hold the outside bot, its table alone: `ONLY=outside MACHINE=K/N`, on evenings of its own.
+- **More machines:** the same line with `MACHINE=K/N`. Those that have `near` need the very same `near.bps`; those without it leave that arm out, and `near` counts on the others alone. If only some hold the outside bot, its table alone: `ONLY=outside MACHINE=K/N`, on evenings of its own.
+- **The first kit (commit ce63a8097) plays other hands with other noise, and its rows are never read here.** This one has a folder of its own (`~/two-files-2`), its own packs (`kit/rows-2/`), and doesn't start as long as the first still runs on the machine: `stop` from that one's tree first. Card groups that the first one built are used.
 
 **How long is enough?** `python3 -B docs/research/runs/strong_map/kit/read.py rows/*.tar.xz` says it after the first two rounds, by the errors alone. **To read it, once,** the same line when it no longer says NOT YET.
 
