@@ -252,6 +252,68 @@ fn several_files_agree_on_less_and_their_mean_is_ahead_by_the_most() {
     assert!(both > 0 && fewer > 0 && said > 5 && alone > 0 && held > 0);
 }
 
+/// `adviser-many=`: on a street that began with three or more in our bot plays its file, and there the files may be asked too, or there alone.
+#[test]
+fn with_the_word_they_are_asked_with_three_or_more_in() {
+    let (ours, second, third) = (file(5), file(6), file(7));
+    let today = searcher(&ours);
+    let with = |many| today.advised_by(advisers(&ours, &[&second, &third], &[("form", "mean"), ("many", many)]));
+    let (off, on, only) = (with("off"), with("on"), Arc::new(with("only")));
+    let left_out = today.advised_by(advisers(&ours, &[&second, &third], &[("form", "mean")]));
+    let (turn, knows) = (today.advised_by(advisers(&ours, &[&second, &third], &[("form", "mean"), ("many", "only"), ("streets", "turn")])), only.helped_by(Arc::new(Knows)));
+    let (mut asked, mut said, mut of_two, mut ranges, mut streets) = (0, 0, 0, 0, [0; 3]);
+    play(&on, 7_900, if cfg!(debug_assertions) { 60 } else { 240 }, |public, hand, two| {
+        // Hands of two are looked at now and then, for they cost a solve each.
+        if two && of_two > 12 {
+            return;
+        }
+        let (was, p) = (ask(&today, public, hand), ask(&on, public, hand));
+        assert_eq!(ask(&off, public, hand), ask(&left_out, public, hand), "off is the word left out");
+        if public.street() == Street::Preflop || two {
+            assert_eq!(p, ask(&off, public, hand));
+            assert_eq!(ask(&*only, public, hand), was);
+            of_two += usize::from(two && p != was);
+            return;
+        }
+        let mut own = ActionProbs::new();
+        ours.action_probs(public, hand, &mut own);
+        assert_eq!(was, own, "the file plays there");
+        assert_eq!(ask(&off, public, hand), own);
+        let before = only.counts();
+        assert_eq!(ask(&*only, public, hand), p);
+        let after = only.counts();
+        assert_eq!((after.searched - before.searched, after.left - before.left), (u64::from(p != own), 0), "a round that isn't searched is never left to the file");
+        assert_eq!(ask(&turn, public, hand), if public.street() == Street::Turn { p.clone() } else { own.clone() });
+        assert_eq!(ask(&knows, public, hand), if public.street() == Street::River { own.clone() } else { p.clone() }, "it rests where a helper knows the hands");
+        asked += 1;
+        if asked % 10 == 0 {
+            for &(a, x) in p.as_slice() {
+                let mut row = [0.0];
+                on.action_prob_for_range(public, a, &[hand], &mut row);
+                assert_eq!(row[0], x);
+            }
+            ranges += 1;
+        }
+        if p == own {
+            return;
+        }
+        let [(action, chance)] = p.as_slice()[..] else { panic!("{p:?} for {own:?}") };
+        assert!(chance == 1.0 && !all_in(public, action), "{action}");
+        said += 1;
+        streets[public.street().index() - 1] += 1;
+        // By many other draws it is ahead of the file's mix or close to it, and no other move but an all-in is far ahead of it.
+        let moves: Vec<Action> = own.as_slice().iter().map(|x| x.0).chain([action]).fold(Vec::new(), |mut all, a| { if !all.contains(&a) { all.push(a) } all });
+        let leads = on_average(public, hand, &ours, &[&ours, &second, &third], &moves, &own, 199 + said as u64);
+        let (lead, error) = leads[moves.iter().position(|&a| a == action).unwrap()];
+        assert!(lead > -5.0 * error - 0.7, "{action}: {lead} ± {error}");
+        for (&a, &(other, its)) in moves.iter().zip(&leads).filter(|x| !all_in(public, *x.0)) {
+            assert!(other - lead < 5.0 * (error + its) + 0.7, "{a} {other} ± {its} but {action} {lead} ± {error}");
+        }
+    });
+    println!("{asked} asked with three or more in, {said} other moves, by street {streets:?}; {ranges} ranges; {of_two} other moves of two");
+    assert!(asked > 20 && said > 5 && ranges > 1 && of_two > 3 && streets.iter().filter(|&&n| n > 0).count() > 1);
+}
+
 /// Advisers who share their play-outs say what each says by itself, to the last digit, whoever is asked first and whichever files they have in common.
 #[test]
 fn whoever_shares_the_play_outs_says_the_same() {
@@ -418,6 +480,12 @@ fn the_name_is_read_and_wrong_ones_refused() {
     assert_eq!((its.and, its.form), (vec![("d".into(), "e".into()), ("f".into(), "g".into())], Form::Mean));
     for wrong in ["&adviser-and=a?tables=b", "&adviser=a?tables=b&adviser-and=c", "&adviser=a?tables=b&adviser-form=most", "&adviser=second.bps", "&adviser-plays=1000", "&adviser=a?tables=b&adviser-plays=1", "&adviser=a?tables=b&adviser-what=1", "&adviser=a?tables=b&menu=six-lean", "&adviser=a?tables=b&adviser=a?tables=b"] {
         assert!(named(&format!("{THINKS}{wrong}")).is_err(), "{wrong}");
+    }
+    // The thinking with three or more in and the advisers there: one or the other.
+    for (many, fine) in [("", true), ("&adviser-many=off", true), ("&adviser-many=on", false), ("&adviser-many=only", false)] {
+        for (thinks, refused) in [("", false), ("&many=6/6", !fine)] {
+            assert_eq!(named(&format!("{THINKS}{thinks}&adviser=a?tables=b{many}")).is_err(), refused, "{thinks} {many}");
+        }
     }
     // Only a council can be open or shut, so a searcher by itself is refused with the word.
     for (when, fine) in [("", true), ("&adviser-when=always", true), ("&adviser-when=shut", false)] {

@@ -91,6 +91,13 @@ fn our_best_bot_bears_every_new_word() {
     for form in ["agree", "mean", "least"] {
         open(&shut.replace("&adviser-plays=200", &format!("&adviser-plays=200&adviser-and={third}?tables={}&adviser-form={form}", tables.display())));
     }
+    // The files asked with three or more in, there alone or everywhere, in the real name. Beside `many=`, which thinks there, the word is refused.
+    for many in ["only", "on"] {
+        let asks = format!("|over:adviser={second}?tables={0}&adviser-and={third}?tables={0}&adviser-form=mean&adviser-many={many}&adviser-when=shut&", tables.display());
+        open(&real.replace("|over:", &asks));
+        let both = search::agents::agent(&real.replace("|over:", &format!("{asks}many=1000/2000&")), 0, &Rake::NONE);
+        assert!(both.err().is_some_and(|e| e.contains("adviser-many=")), "one or the other");
+    }
     // Those that lean on files, alone and with others asked beside it, as the panel's kit writes them.
     let on = |word: &str| [&second, &third].map(|file| format!("&{word}={file}?tables={}", tables.display())).concat();
     for streets in ["river", "turn+river"] {

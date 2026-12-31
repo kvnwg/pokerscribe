@@ -57,7 +57,8 @@
 //! - `adviser=FILE?tables=CARDS`: a second file of ours that sits at no table. Where it and our own agree on a move, by their play-outs, that move is played in place of
 //!   the thinking's, in either gear ([`crate::adviser`], with `adviser-plays=`, `adviser-lead=`, `adviser-least=`, `adviser-salt=`, `adviser-streets=`; `docs/research/runs/strong_map/README.md`). More files
 //!   with `adviser-and=FILE?tables=CARDS`, once for each, and `adviser-form=mean` or `least` for how all of them are heard ([`crate::adviser::Form`]). `adviser-when=shut`, for
-//!   `both:` alone: only while the council there isn't open;
+//!   `both:` alone: only while the council there isn't open. `adviser-many=on`, `only`: also, or only, on a street that began with three or more in, where this searcher plays the
+//!   strategy ([`crate::adviser::Many`]); not beside `many=`;
 //! - `lean=SHARE`: a river (or a turn) solve in which the other player, with this chance, holds and plays what our file would, and else plays as he likes ([`crate::lean`]).
 //!   `lean-on=FILE?tables=CARDS`, once for each: the mean of these files and ours in its place. `lean-streets=`, `lean-known=` and `lean-when=` go with it. Not with `step=`, `anchor=`
 //!   or `safe=` on the same street, nor with `told=` or `menu=`;
@@ -76,7 +77,7 @@ use abstract_game::Offers;
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Chips, State, Street};
 
-use crate::adviser::{self, Adviser};
+use crate::adviser::{self, Adviser, Many};
 use crate::anchor::{known_as, Anchor, Near, Only, Rule, Spots, Way};
 use crate::agent::{extras_for, plan_probs, Bounded, Plan, CACHE_ENTRIES};
 use crate::cards::{blocked, card_mask, combo_cards, combo_index, NUM_COMBOS};
@@ -325,6 +326,9 @@ impl Named {
         }
         if second.is_some() && (told.is_some() || menu.is_some()) {
             return Err("adviser= goes with the file's own menu, and not with told=".into());
+        }
+        if many.is_some() && second.as_ref().is_some_and(|words| words.many != Many::Off) {
+            return Err("adviser-many= is for rounds that the strategy plays, and many= thinks there".into());
         }
         for (key, value) in about_lean {
             let words = lean.as_mut().ok_or(format!("{key}= goes with lean="))?;
@@ -1099,14 +1103,24 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
 
 /// What is played, with the second file asked ([`crate::adviser`]).
 impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
-    /// The adviser, if it is asked at the decision at `public`: one that is searched, that our file can follow, and where nobody knows the others' hands better.
+    /// The adviser, if it is asked at the decision at `public`: one that is searched, or with `adviser-many=` one of a round that began with three or more in, that our file can
+    /// follow, and where nobody knows the others' hands better.
     fn asks(&self, public: &PublicState<'_>) -> Option<&Adviser> {
         self.would_ask(public).filter(|a| !(a.words().shut_only && self.council_is_open(public)))
     }
 
     /// The same without the word `adviser-when=shut`.
     fn would_ask(&self, public: &PublicState<'_>) -> Option<&Adviser> {
-        let adviser = self.adviser.as_deref().filter(|a| a.on(public.street()) && self.searches(public, public.street()))?;
+        let adviser = self.adviser.as_deref().filter(|a| a.on(public.street()))?;
+        let three_in = || RoundRoot::at(public, public.street()).is_some_and(|round| round.seats.len() > 2);
+        let here = match adviser.words().many {
+            Many::Off => self.searches(public, public.street()),
+            Many::On => self.searches(public, public.street()) || three_in(),
+            Many::Only => three_in(),
+        };
+        if !here {
+            return None;
+        }
         (!self.is_lost(public) && !self.helper.as_ref().is_some_and(|h| h.knows(public))).then_some(adviser)
     }
 
@@ -1136,7 +1150,8 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// The same with the adviser in it: [`Over::thinks`] into `out`, but from an agreed move on that the solve knows nothing about the strategy for the rest of the round, and
     /// then the move that both files agree on, if there is one.
     fn plays(&self, adviser: &Adviser, public: &PublicState<'_>, plan: Option<&Plan>, hole: [Card; 2], out: &mut ActionProbs) -> bool {
-        let strayed = self.strayed(adviser, public, hole);
+        // Without a solve the strategy plays anyway, whatever the hand did before.
+        let strayed = plan.is_some() && self.strayed(adviser, public, hole);
         let mut solved = self.thinks(plan.filter(|_| !strayed), public, hole, out);
         if let Some(action) = adviser.says(public, hole, out, &self.new_sizes(public)) {
             out.clear();
@@ -1430,7 +1445,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Strategy for Over<S> {
         if let Some(adviser) = self.asks(public) {
             out.clear();
             let solved = self.plays(adviser, public, self.plan(public).as_ref(), hole, out);
-            self.asked[if solved { 1 } else { 3 }].fetch_add(1, Relaxed);
+            if solved || self.searches(public, public.street()) {
+                self.asked[if solved { 1 } else { 3 }].fetch_add(1, Relaxed);
+            }
             return;
         }
         if self.plan(public).is_some_and(|plan| plan_probs(&plan, public, hole, out)) {

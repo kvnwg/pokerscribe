@@ -23,6 +23,7 @@ both:hands=posterior@river:council:FILE&patch=MEND&...|over:streets=flop+turn+ri
 | A second file is asked, and where it and ours agree on a move, that is played | `&adviser=FILE2?tables=DIR2` and `adviser-...` | `../strong_map/` on claude/mixed-pots-1 |
 | The second file rests while the council is open | `&adviser-when=shut` beside it (`always` if it is left out) | here |
 | More files than one are asked, and how all of them are heard | `&adviser-and=FILE3?tables=DIR3` beside it, once for each; `&adviser-form=agree` (if it is left out), `mean` or `least` | `../strong_map/` on claude/mixed-pots-1; `least` here |
+| The files are asked with three or more in too, where our bot plays its file | `&adviser-many=on` beside it, or `only` (there and nowhere else); `off` if it is left out. Not beside `many=`, which thinks there: such a name is refused | `../strong_map/` on claude/mixed-pots-1, "BIG POTS" |
 | The thinking leans on files: on the river the other one is taken for one of them with a chance | `&lean=0.75&lean-on=FILE2?tables=DIR2`, `lean-on=` once for each; `&lean-streets=turn+river` for the turn too; `&lean-when=shut`: not while the council is open | `../lean_on_several/` on claude/search-road-1 |
 
 With all of the first seven at once:

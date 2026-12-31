@@ -17,6 +17,10 @@
 //!   without a word) all of them have to pick the same move. In the form `mean` the move counts that is ahead by the most *on average* over all files, our own among them, if that mean
 //!   is more than [`Words::lead`] errors of its own over nothing: nobody has to pick it, and one of them may be against it. In the form `least` the move counts whose
 //!   *smallest* lead among all of them is the largest, if every one of them has it ahead by more than those errors: it needn't be anybody's favourite, but nobody may be against it. An all-in, a size that no file knows and what the brake holds back never count.
+//! - **Three or more in** ([`Many`], off by default): `adviser-many=on` asks also on a street that began with three or more of us still in, and `adviser-many=only` there and
+//!   nowhere else. Our bot plays its file there, so what a move has to beat is the file's own mix. Everything else is as in pots of two. In the lab the mean of four files won
+//!   +1.12 ± 0.21 bb/100 over the file at two strangers' tables and +1.00 ± 0.30 at the outside bot's, one move at a time ("BIG POTS" in the same page). Not beside `many=`
+//!   ([`crate::over`]), whose solves think there.
 //! - Where a helper knows the others' hands ([`crate::over::Over::helped_by`]) nobody is asked: both files believe that the others play as files do.
 //! - Nor where our file can't follow the hand and `unless=lost` (or a stack that isn't the file's) says that its silence means nothing: the play-outs would be of players who
 //!   call everything.
@@ -28,7 +32,7 @@
 //!
 //! By name, in `over:` ([`crate::over`]): `adviser=FILE?tables=CARDS`, the second file and its card groups, read as our own file is (`read=` of the base). Beside it
 //! `adviser-plays=1000` (play-outs a move for each file; 4,000 won no more, -0.1 ± 0.3), `adviser-lead=1`, `adviser-least=0` (`0.01`: never a move that our file makes less than once in 100), `adviser-salt=1`, `adviser-streets=flop+turn+river`,
-//! `adviser-when=always` (or `shut`: only while the council isn't open) and `adviser-cores=1` (as many share the play-outs of one move; the answer is the same with any number).
+//! `adviser-when=always` (or `shut`: only while the council isn't open), `adviser-many=off` (or `on`, or `only`: where three or more are in) and `adviser-cores=1` (as many share the play-outs of one move; the answer is the same with any number).
 //!
 //! [`Draws`] are the play-outs, shared with the map of strong tables (`engine/crates/exam/examples/strong_map.rs`), whose figures they were measured with.
 
@@ -70,6 +74,19 @@ pub struct Words {
     /// Files beside the second, each with its card groups.
     pub and: Vec<(String, String)>,
     pub form: Form,
+    pub many: Many,
+}
+
+/// Whether the files are asked on a street that began with three or more of us in.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum Many {
+    /// Only where two were in and the searcher thinks.
+    #[default]
+    Off,
+    /// There and where three or more were in.
+    On,
+    /// Only where three or more were in.
+    Only,
 }
 
 /// What the files' own answers are made into.
@@ -94,7 +111,7 @@ impl Words {
     /// `FILE?tables=CARDS`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
         let (file, cards) = a_file(value)?;
-        Ok(Words { file, cards, plays: 1000, lead: 1.0, least: 0.0, salt: 1, streets: [true; 3], shut_only: false, cores: 1, and: vec![], form: Form::Agree })
+        Ok(Words { file, cards, plays: 1000, lead: 1.0, least: 0.0, salt: 1, streets: [true; 3], shut_only: false, cores: 1, and: vec![], form: Form::Agree, many: Many::Off })
     }
 
     /// One of the words beside it, `key` without its `adviser-`.
@@ -108,6 +125,7 @@ impl Words {
             "when" => self.shut_only = match value { "always" => false, "shut" => true, _ => return Err(format!("{value}: always or shut")) },
             "and" => self.and.push(a_file(value)?),
             "form" => self.form = match value { "agree" => Form::Agree, "mean" => Form::Mean, "least" => Form::Least, _ => return Err(format!("{value}: agree, mean or least")) },
+            "many" => self.many = match value { "off" => Many::Off, "on" => Many::On, "only" => Many::Only, _ => return Err(format!("{value}: off, on or only")) },
             "salt" => self.salt = value.parse().map_err(|_| format!("{value}: a number"))?,
             "streets" => {
                 self.streets = [false; 3];
@@ -116,7 +134,7 @@ impl Words {
                     self.streets[at] = true;
                 }
             }
-            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-least=, adviser-salt=, adviser-streets=, adviser-when=, adviser-cores=, adviser-and= and adviser-form=".into()),
+            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-least=, adviser-salt=, adviser-streets=, adviser-when=, adviser-cores=, adviser-and=, adviser-form= and adviser-many=".into()),
         }
         Ok(())
     }
@@ -526,7 +544,11 @@ mod tests {
             words.read(key, value).unwrap();
         }
         assert_eq!((words.plays, words.lead, words.least, words.salt, words.streets, words.cores), (4000, 2.5, 0.01, 7, [true, true, false], 4));
-        assert_eq!((words.and.len(), words.form), (0, Form::Agree));
+        assert_eq!((words.and.len(), words.form, words.many), (0, Form::Agree, Many::Off));
+        for (value, many) in [("on", Many::On), ("only", Many::Only), ("off", Many::Off)] {
+            words.read("many", value).unwrap();
+            assert_eq!(words.many, many);
+        }
         for (value, shut) in [("shut", true), ("always", false)] {
             words.read("when", value).unwrap();
             assert_eq!(words.shut_only, shut);
@@ -536,7 +558,7 @@ mod tests {
         }
         assert_eq!((words.and, words.form), (vec![("a/third.bps".into(), "cards/k40".into()), ("b".into(), "c".into())], Form::Mean));
         let mut words = Words::parse("a?tables=b").unwrap();
-        for (key, value) in [("when", "open"), ("and", "third.bps"), ("form", "median"), ("plays", "10"), ("lead", "-1"), ("least", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
+        for (key, value) in [("when", "open"), ("many", "3"), ("and", "third.bps"), ("form", "median"), ("plays", "10"), ("lead", "-1"), ("least", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
             assert!(words.read(key, value).is_err(), "{key}={value}");
         }
         for wrong in ["", "file", "file,", ",cards", "a,b,c"] {
