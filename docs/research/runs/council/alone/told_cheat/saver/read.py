@@ -2,7 +2,8 @@
 
     python3 -I read.py keep FROM LINE TO   one form's rows as play.sh leaves them, only the columns that are read
     python3 -I read.py errors PLACE...     while it plays: how many there are and how large the errors are. No figure; it only says so if a form breaks a bar by 3 errors
-    python3 -I read.py first PLACE...      the one early figure of README.md: the exam's form at 10 + 0.1 beside `second`, and nothing else
+    python3 -I read.py first PLACE...      the early figure of README.md: the exam's form at 10 + 0.1 beside `second`, and nothing else
+    python3 -I read.py today PLACE...      the other early figure (README.md, the change of 21:52 UTC): the exam's form at 10 + 0.2 beside `second`, as soon as its 96 evenings are there, and nothing else
     python3 -I read.py read PLACE...       the reading, once
 PLACE: folders with machine-*.tar.xz, or with the blocks unpacked (STRANGER-FIRST/{next,exam-0.2,exam-0.15,exam-0.1}.csv, each whole as soon as it is there)"""
 import csv
@@ -105,11 +106,15 @@ def errors(got):
                 print(f"    {FORMS[f]} BREAKS ITS BAR BY MORE THAN 3 ERRORS")
 
 
-def first(got):
-    v = [y[0] for y in got["second"]["exam-0.1"].values()]
+def first(got, form="exam-0.1", least=64):
+    v = [y[0] for y in got["second"][form].values()]
     m, e = est(v)
-    assert e <= 2 and len(v) >= 64, f"too early: {len(v)} evenings, error {e:.1f}"
-    print(f"{FORMS['exam-0.1']}, {JOBS['second']}, the first {len(v)} evenings: he keeps {m:+.1f} ± {e:.1f}, upper {m + e:+.1f}: {verdict(m, e)}")
+    assert e <= 2 and len(v) >= least, f"too early: {len(v)} evenings, error {e:.1f}"
+    print(f"{FORMS[form]}, {JOBS['second']}, the first {len(v)} evenings: he keeps {m:+.1f} ± {e:.1f}, upper {m + e:+.1f}: {verdict(m, e)}")
+
+
+def today(got):
+    first(got, "exam-0.2", 96)
 
 
 def read(got):
@@ -133,4 +138,4 @@ def read(got):
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    keep(*rest) if what == "keep" else {"errors": errors, "first": first, "read": read}[what](gather(rest))
+    keep(*rest) if what == "keep" else {"errors": errors, "first": first, "today": today, "read": read}[what](gather(rest))

@@ -1,6 +1,6 @@
 # The saver: what does the cleverest cheat we know keep at tonight's exam form, on the real file?
 
-**Status, 31 December 2026, 21:45 UTC: the early figure is read (below). Everything else is still playing and unread.** $0, one container. It adopts nothing. The plan and the rule were on this page before the first counted hand (20:35 UTC).
+**Status, 31 December 2026, 21:52 UTC: the early figure at 10 + 0.1 is read (below). Today's line, 10 + 0.2, plays now and is read as soon as its 96 evenings are there. Everything else is unread.** $0, one container. It adopts nothing. The plan and the rule were on this page before the first counted hand (20:35 UTC).
 
 **Like you're five:** our robot is brave against clumsy players, and a door checks who is clumsy. The door gives everybody some credit: "you may look a little odd, but not too odd." The saver is a cheat who understands credit. He plays clumsily and cheaply for a long time and saves it up. When he sees that it lasts until bedtime, he takes his costume off and grabs all he can. Does that work at the robot that we may take tomorrow?
 
@@ -43,6 +43,13 @@ bb/100 of an evening, one standard error.
 
 - An evening strays by about 7 bb/100 in practice (four evenings) and by 12 in the lab's 352, so 96 bring an error of about 1 to 1.5.
 - If the error of the exam's form beside `second` is still over 1.5 at any line, more is played there if the time is left. Errors decide that, never a figure. Until a reading only `read.py errors` is run; it says one thing more: that a form is over its bar by 3 errors, if that is so.
+
+**The change of 31 December, 21:52 UTC** (the manager's word of a few minutes before): tonight's exam plays with today's line, `fits=10:0.2`, in both chairs. So that is the line that counts beside `second`, before `next`, 10 + 0.15 and 10 + 0.1.
+
+- The kit is left alone. The 96 evenings at 10 + 0.1 were whole before the word came, and it was already at 10 + 0.2; what follows is `next` and then 10 + 0.15, just as asked. Nothing is thrown away, and the rule and the cards are the same.
+- **What is new is a second early figure:** the exam's form at 10 + 0.2 beside `second`, once, as soon as all its 96 evenings are there (`read.py today`, which shows nothing else). It is said in a headline and stands.
+- **When this was written** 16 evenings at 10 + 0.2 were whole and nobody had read them. The figure at 10 + 0.1 had been read at 21:42 UTC, by the rule as it then was.
+- Tonight's exam has a third piece, `lean=0.5`. It belongs to the thinking, and only works while the council is shut (`lean-when=shut`). Here the council plays without the thinking, so this page says nothing about it.
 
 **Cards:** 1,322,601 all counted evenings (from 0 beside `small`, from 1,000 beside the outside bot, from 2,000 beside `second`), 1,322,640 practice.
 
