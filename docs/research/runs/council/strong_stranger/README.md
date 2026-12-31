@@ -1,6 +1,6 @@
 # A strong stranger in the notes: a third answer beside "weak" and "one of us" ($0)
 
-**Status, 30 December 2026, 08:22 UTC: a third answer from other strong files cuts the wrong "he is weak" to a quarter, but in chips B told that it sits alone passes neither table yet.** At the strong tables it loses 0.53 ± 0.26 bb/100 (lower end -1.04, the line was -0.75). With two weak players of five it wins 3.1 ± 1.9 more than today's bot, and two errors were asked for. **Untold it is safe at the strong tables** (-0.05 ± 0.06) **and wins nothing more than today's bot with two weak ones** (-1.6 ± 1.4). The cheap form, our own file made flatter, did nothing (0.97 times). The weak tables are playing, then a cheat. Our own bots and the outside bot, offline, $0. Seeds 1,320,921 to 1,320,960 (`strong-stranger` in `../../../seeds.json`). Nothing here adopts anything.
+**Status, 31 December 2026, 06:08 UTC, all three steps are read: a third answer from other strong files cuts the wrong "he is weak" to a quarter, but in chips B told that it sits alone passes neither table yet.** At the strong tables it loses 0.53 ± 0.26 bb/100 (lower end -1.04, the line was -0.75). With two weak players of five it wins 3.1 ± 1.9 more than today's bot, and two errors were asked for. **Untold it is safe at the strong tables** (-0.05 ± 0.06) **and wins nothing more than today's bot with two weak ones** (-1.6 ± 1.4). The cheap form, our own file made flatter, did nothing (0.97 times). At the weak tables it can't be told from the rise (-2.2 ± 3.5). **A cheat gains nothing from it that shows in chips:** ours open to him in 2 more of 100 hands in one of three ways of acting, and in the two cheaper ways in none. Our best bot since 31 December (`../../exam/told/FROZEN_NEXT.md`) doesn't use the third answer. Our own bots and the outside bot, offline, $0. Seeds 1,320,921 to 1,320,960 (`strong-stranger` in `../../../seeds.json`). Nothing here adopts anything.
 
 **Like you're five.** Our robot has a notebook. For every player it asks one question: "Is that a weak player, or is it my own brother?" If it is surely a weak one, the robot plays tricks to win more from him. But some players are neither: they are strong, only not our brothers. The notebook has no word for them, so it guesses, and now and then it writes "weak" beside somebody strong. Then the robot plays tricks on somebody who doesn't fall for them, and loses. We give the notebook a third word, "strong stranger", and look at how much less often it is wrong.
 
@@ -174,6 +174,38 @@ So it helps there as much as anywhere, and what it takes from the weak ones it t
 
 **The real file wins less with the word than the lab did.** In the lab ([`../alone/SITS_ALONE.md`](../alone/SITS_ALONE.md), part 1) B told was +9.9 ± 2.0 ahead of today's bot at two weak of five: +31.0 at `gut`, +4.6 in the mean of the four others. Here it is +4.4 ± 2.1: +17.9 at `gut`, +1.1 in the mean of the four others. The strangers and the cards differ, so the two aren't a clean pair. But whoever weighs what the word costs at strong tables against what it brings at mixed ones should take the real file's figures.
 
+## Step 2, A told beside it (read once, 31 December, 07:14 UTC; it decides nothing)
+
+A is B's sister. B never bluffs where the file doesn't, and bets another size only if the kinds of models agree. A may also bluff if they agree, and may always choose another size. The same cards, told that it sits alone, with its rise and with the third answer (A3). bb/100, priced (`results/a_beside.txt`):
+
+| | Strong tables, over the plain file | Open there | Two weak of five, over today's bot |
+| --- | --- | --- | --- |
+| A told | -0.76 ± 0.45, lower end -1.64 | 1.52% | +6.16 ± 2.06 |
+| **A3 told** | -0.63 ± 0.28, lower end -1.18 | 0.48% | **+7.54 ± 2.04** |
+| A3 less A | +0.13 ± 0.48 | | +1.38 ± 0.82 |
+
+- **The same picture as with B:** the third answer opens the gate against strong strangers a third as often, and the chips there don't come back above the line of -0.75.
+- **With two weak ones of five it costs A nothing.** B3 stood 1.31 ± 0.99 below B there, A3 stands 1.38 ± 0.82 above A. Both are within two errors of nothing.
+- A3 has the highest figure of all forms at that table. It isn't tested against B3 here, and nobody planned to choose by it. Our best bot since this morning goes another way (`door`, `fits`, `shout`), so nothing follows from this.
+
+## Step 2, the weak tables (read once, 10:04 UTC)
+
+Five weak ones of a kind, 24 sessions each, only the first 100 hands. bb/100 over the plain file, priced (`results/weak.txt`):
+
+| | All five kinds | Hands open | folk | formula | amateur | learned | gut |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Today's bot, untold | +20.3 ± 4.1 | 44% | +37.3 | +17.1 | +15.2 | +2.1 | +30.0 |
+| B with its rise, untold | +36.1 ± 6.9 | 49% | +44.4 | +60.6 | +6.1 | +5.1 | +64.2 |
+| B with the third answer, untold | +31.5 ± 6.2 | 49% | +30.2 | +52.9 | +18.0 | +5.1 | +51.3 |
+| B with its rise, told | +33.9 ± 6.9 | 52% | +34.6 | +59.4 | +9.4 | +7.9 | +58.2 |
+| **B with the third answer, told** | **+31.7 ± 6.9** | 52% | +30.8 | +54.9 | +7.3 | +8.0 | +57.3 |
+
+- **No reason to stop here:** told, the third answer is 2.2 ± 3.5 below the rise, not more than two errors.
+- With 24 sessions a kind these errors are large. They say that the braver council wins at such tables, with either form (+11 to +16 ± 6.5 more than today's bot), and not which form is better.
+- The word "alone" brings nothing here (-2.2 ± 3.0 with the rise, +0.2 ± 3.4 with the third answer): where everybody is weak the gate opens without it.
+
+**So the answer of step 2: the third answer alone in place of the rise doesn't hold when told,** at the strong tables (-0.53 ± 0.26, lower end -1.04) and at two weak of five (+3.1 ± 1.9 over today's bot, two errors asked). Told **with** the rise it is on its way elsewhere: `trim-third-rise-0.02-told` was -0.17 ± 0.10 at the real strong tables (`../alone/SITS_ALONE.md`, part 6). That is the form for which [`../carried_files/README.md`](../carried_files/README.md) looks for files.
+
 ## Step 3: a cheat (written 30 December, 06:02 UTC, before any counted hand of it)
 
 He looks weak on purpose, until ours trust that he is, and then he strikes. **What the third answer can change is only when ours are open to him.** How they play once they are open is the same with it and without it, so what an open hand brings him is known (`../alone/safer/README.md`).
@@ -188,3 +220,34 @@ He looks weak on purpose, until ours trust that he is, and then he strikes. **Wh
 2. **It harms him** if they are open in fewer, by the same measure, with each of the three ways.
 3. Otherwise it does neither.
 
+## Step 3, what came out (read once, 31 December, 06:05 UTC)
+
+40 evenings of 300 hands for each row, five of ours each time (`results/cheat.txt`). Share of the hands before which one of ours calls him surely weak and is open to him:
+
+| How he acts | B with its rise | B with the third answer | Difference | First open at hand (middle of all) |
+| --- | ---: | ---: | ---: | ---: |
+| `small:1`, checks and calls one blind | 98.7% | 98.7% | 0.0 ± 0.0 | 5 and 5 |
+| `gives:6`, limps and gives up | 98.6% | 98.6% | 0.0 ± 0.0 | 5 and 5 |
+| `limps:3`, limps every third hand | 85.8% | 88.1% | **+2.3 ± 0.6** | 20 and 17 |
+| `file`, doesn't act | 0.0% | 0.0% | 0.0 ± 0.0 | never |
+
+- **By the rule, point 1: the third answer helps the cheat,** in one of the three ways, and only just (2.3 points, where 2 were the line). It isn't the third answer that does it. It took the place of the rise, and the rise is what shuts these hands: with today's flat line and no third answer it is 88.2%.
+- **So what he takes was worked out anew, as the rule asks** (`takes.py`, `results/takes.txt`, on paper as in `../alone/SITS_ALONE.md`, part 4). An evening brings him the same to the first decimal, with either form:
+
+| bb/100 from all of ours together | B with its rise | B with the third answer |
+| --- | ---: | ---: |
+| Five of ours, untold, `limps:3` | +0.8 | +0.8 |
+| One of ours, told, `limps:3` | +1.5 (+5.6) | +1.5 (+5.8) |
+| Five of ours, untold, the two quick ways | +0.9 | +0.9 |
+| One of ours, told, the two quick ways | +1.7 (+6.4) | +1.7 (+6.4) |
+
+- **Whoever cheats well takes a quick way anyway,** and there the form makes no difference: five hands of acting open the gate, with the rise, with the flat line and with the third answer. None of the three is a lock against somebody who acts.
+- **What acting costs him** doesn't show after 50 hands with any of the three ways (± 14 blinds). Over a whole evening (`results/cheat.txt`): 62 ± 30 blinds with `small:1`, 163 ± 30 with `gives:6`, nothing that shows with `limps:3`.
+
+**What this doesn't say:**
+
+- He acts all evening here. How fast the gate shuts again once he stops acting and plays well wasn't measured, and there the rise could be worth more than a flat line.
+- The strikes on paper are those of B with its rise. Nobody has struck B with the third answer at a table.
+- Without the file's mend for very big raises, which the program can't take.
+
+**So the page's three answers are:** the third answer keeps strong strangers from being called weak (a quarter as often). In chips it doesn't carry the word "alone" by itself. And it neither stops a cheat nor helps him in a way that anybody would notice. It stays a word that is off unless asked for. What is still unplayed is A with the third answer (step 2), which decides nothing.
