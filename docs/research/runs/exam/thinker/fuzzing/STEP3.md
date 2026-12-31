@@ -4,7 +4,7 @@
 
 We have a small mend for a small leak. Before we put it into our best bot we want to know if it makes the bot worse against ordinary people. First we tried whether it fits in at all: it does, at all eight tables that we tried. Then we looked how many hands we would need to be sure. Far too many: the leak costs us half a blind in a hundred hands, and to see a cost that small takes as long as a whole exam of the bot. So we can only look for a *big* cost. That takes eight machines about two hours.
 
-**Status (14:00 UTC): a plan, not started.** By the manager's word of 11:49 UTC it is played only if B1 says shut (it does, by a little: [MEND.md](MEND.md), 4d), and behind the big exam. **It asks less than the old step 3 did, because that one can't be paid for: see "What it can see".**
+**Status (13:52 UTC): a plan, not started.** By the manager's word of 11:49 UTC it is played only if B1 says shut (it does, by a little: [MEND.md](MEND.md), 4d), and behind the big exam. **It asks less than the old step 3 did, because that one can't be paid for: see "What it can see".**
 
 ## 1. Does `bc` go together with `next`? Yes
 
