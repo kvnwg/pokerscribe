@@ -19,6 +19,14 @@
 //! patched:blueprint:{here}/five.bps?tables={here}/k200&read=never-all-in+near-all-in+tiny-first&map=1|{here}/big-raises.patch?from=1.6
 //! ```
 //!
+//! **A book may have thinking words of its own:** `over:WORDS@` before it. Whoever thinks over the shelf then thinks over this book with those, and over the others
+//! with the ones in its own name. The plain shelf and the council don't look at them. The book for two players needs it: its tree is so wide that thinking on the
+//! flop takes minutes there (`docs/research/runs/two_players/README.md`, section 8).
+//!
+//! ```text
+//! over:streets=river&blind=0.2&known=0.01&menu=six-lean@blueprint:{here}/two.bps?tables={here}/k200&read=never-all-in+near-all-in+tiny-first&map=1
+//! ```
+//!
 //! `{here}` is the folder of the list. How many players and big blinds a book is for stands in its own header, so the list can't say it wrongly. Two books for
 //! the same table are refused, and so are books that were trained with different antes.
 
@@ -35,8 +43,25 @@ pub const PREFIX: &str = "shelf:";
 pub struct Book {
     /// Its whole name: `blueprint:...` or `patched:blueprint:...|PATCH`.
     pub name: String,
+    /// The words of whoever thinks over it, if it has its own.
+    pub thinks: Option<String>,
     pub table: Table,
     pub ante: Chips,
+}
+
+impl Book {
+    /// The name of the searcher on it, for one who thinks over the shelf with `words`.
+    pub fn searcher(&self, words: &str) -> String {
+        format!("{}{}@{}", crate::over::PREFIX, self.thinks.as_deref().unwrap_or(words), self.name)
+    }
+}
+
+/// A line of the list: the book's thinking words, if it has its own, and its name.
+fn own_words(line: &str) -> Result<(Option<&str>, &str), String> {
+    match line.strip_prefix(crate::over::PREFIX) {
+        Some(rest) => rest.split_once('@').map(|(words, book)| (Some(words), book)).ok_or(format!("{line}: over:WORDS@ and a book")),
+        None => Ok((None, line)),
+    }
 }
 
 /// The lines of a list that lies in the folder `here`.
@@ -59,13 +84,14 @@ pub fn read(path: &str) -> Result<Vec<Book>, String> {
     let text = std::fs::read_to_string(path).map_err(|e| format!("{path}: {e}"))?;
     let here = Path::new(path).parent().filter(|x| !x.as_os_str().is_empty()).unwrap_or(Path::new("."));
     let mut books: Vec<Book> = vec![];
-    for name in names(&text, &here.display().to_string()) {
-        let file = parts(&name).map_err(|e| format!("{path}: {e}"))?.0;
+    for line in names(&text, &here.display().to_string()) {
+        let (thinks, name) = own_words(&line).map_err(|e| format!("{path}: {e}"))?;
+        let file = parts(name).map_err(|e| format!("{path}: {e}"))?.0;
         let file = Path::new(file.split('?').next().unwrap_or(file));
         let spec = blueprint::TableBlueprint::spec_of(file).map_err(|e| format!("{path}: {}: {e}", file.display()))?;
         let spec = spec.ok_or(format!("{path}: {}: a book is a table strategy file", file.display()))?;
-        let ante = crate::agents::trained_ante(&name, file, None)?;
-        books.push(Book { table: Table { players: spec.players, blinds: spec.stack_bb }, name, ante });
+        let ante = crate::agents::trained_ante(name, file, None)?;
+        books.push(Book { table: Table { players: spec.players, blinds: spec.stack_bb }, name: name.into(), thinks: thinks.map(str::to_string), ante });
     }
     checked(path, books)
 }
@@ -89,11 +115,6 @@ pub fn under(name: &str) -> Option<(&str, &str)> {
     Some((words, base.strip_prefix(PREFIX)?))
 }
 
-/// The name of the searcher with these words on the book `book`.
-pub fn searcher(words: &str, book: &str) -> String {
-    format!("{}{words}@{book}", crate::over::PREFIX)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -112,7 +133,7 @@ mod tests {
 
     #[test]
     fn one_book_for_each_table() {
-        let book = |players, blinds, ante| Book { name: "x".into(), table: Table { players, blinds }, ante };
+        let book = |players, blinds, ante| Book { name: "x".into(), thinks: None, table: Table { players, blinds }, ante };
         let why = |books: Vec<Book>| checked("list", books).err().unwrap_or_default();
         assert_eq!(why(vec![book(6, 50, 0), book(6, 100, 0), book(2, 100, 0)]), "");
         assert!(why(vec![]).contains("no book"));
@@ -122,9 +143,20 @@ mod tests {
     }
 
     #[test]
+    fn a_book_may_have_thinking_words_of_its_own() {
+        let book = |line: &str| {
+            let (thinks, name) = own_words(line)?;
+            parts(name)?;
+            Ok::<_, String>(Book { name: name.into(), thinks: thinks.map(str::to_string), table: Table { players: 2, blinds: 100 }, ante: 0 }.searcher("streets=turn+river"))
+        };
+        assert_eq!(book("patched:blueprint:a.bps|p").unwrap(), "over:streets=turn+river@patched:blueprint:a.bps|p");
+        assert_eq!(book("over:streets=river&known=0.01@blueprint:a.bps?map=1").unwrap(), "over:streets=river&known=0.01@blueprint:a.bps?map=1");
+        assert!(["over:streets=river", "over:streets=river@over:streets=river@blueprint:a.bps", "over:streets=river@shelf:a"].iter().all(|x| book(x).is_err()));
+    }
+
+    #[test]
     fn a_searcher_may_stand_on_a_shelf() {
         assert_eq!(under("over:streets=river&known=0.01@shelf:/a/b"), Some(("streets=river&known=0.01", "/a/b")));
-        assert_eq!(searcher("streets=river&known=0.01", "patched:blueprint:a.bps|p"), "over:streets=river&known=0.01@patched:blueprint:a.bps|p");
         assert!(["over:streets=river@blueprint:a.bps", "shelf:/a/b", "council:shelf:/a/b?salt=1"].iter().all(|x| under(x).is_none()));
     }
 }

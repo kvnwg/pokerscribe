@@ -1,0 +1,45 @@
+# Three bots asked single hands at a table for two, 100 blinds, before the exam: search's chair_look (engine/crates/play/examples). A line: 2 | the bets so far | his cards | the board
+# The button, first to act
+2 | | AsAd |    (pot 1.5, to call 0.5)
+    today     call 100%
+    whole     to 2 25%, to 2.25 24%, to 2.5 21%, to 3 12%, call 10%, to 4 7%, to 6 1%
+    careful   to 2 25%, to 2.25 24%, to 2.5 21%, to 3 12%, call 10%, to 4 7%, to 6 1%
+2 | | 7c2d |    (pot 1.5, to call 0.5)
+    today     call 100%
+    whole     fold 100%
+    careful   fold 100%
+# The big blind against a raise to 2.5, and against all in
+2 | r2.5 | AsAd |    (pot 3.5, to call 1.5)
+    today     call 100%
+    whole     to 11.25 34%, to 15 33%, to 8.75 15%, to 7.5 11%, to 6.25 7%
+    careful   to 11.25 34%, to 15 33%, to 8.75 15%, to 7.5 11%, to 6.25 7%
+2 | r2.5 | 7c2d |    (pot 3.5, to call 1.5)
+    today     call 100%
+    whole     fold 100%
+    careful   fold 100%
+2 | a | 7c2d |    (pot 101, to call 99)
+    today     call 100%
+    whole     fold 100%
+    careful   fold 100%
+# The big blind on K94 after a raise to 2.5 and a call: checked to him, or he faces a bet of 3.3
+2 | r2.5 c x r3.3 | 9s9d | Kh9c4d    (pot 8.3, to call 3.3)
+    today     to 97.5 63%, to 12 37%
+    whole     call 43%, to 9.1 37%, to 12 16%, to 17.8 4%
+    careful   call 43%, to 9.1 37%, to 12 16%, to 17.8 4%
+2 | r2.5 c x r3.3 | 7c2s | Kh9c4d    (pot 8.3, to call 3.3)
+    today     fold 100%
+    whole     fold 100%
+    careful   fold 100%
+2 | r2.5 c x r3.3 | KsJs | Kh9c4d    (pot 8.3, to call 3.3)
+    today     to 12 98%, to 97.5 2%
+    whole     call 100%
+    careful   call 100%
+# The button on the river after a quiet hand, facing a pot bet of 5
+2 | r2.5 c x x x x r5 | 7c2s | Kh9c4dTs3d    (pot 10, to call 5)
+    today     fold 100%
+    whole     fold 100%
+    careful   fold 100%
+2 | r2.5 c x x x x r5 | KsQs | Kh9c4dTs3d    (pot 10, to call 5)
+    today     call 100%
+    whole     to 16.25 100%
+    careful   to 16.25 100%

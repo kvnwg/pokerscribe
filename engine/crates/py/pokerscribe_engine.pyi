@@ -437,9 +437,11 @@ def exam_play(
     first: int = 0,
     hands: int = 300,
     keep: int = 0,
+    chairs: int = 6,
 ) -> str:
-    """A weak table of the exam ("formula", "amateur", "learned", "old:NAME"), each agent in the same seat on the
-    same cards: the line `exam play` prints, as JSON (engine/crates/exam)."""
+    """A weak table of the exam ("formula", "amateur", "learned", "old:NAME"), or copies of a Rust agent ("strong:NAME"),
+    each agent in the same seat on the same cards: the line `exam play` prints, as JSON (engine/crates/exam). chairs: how
+    many sit there, the agent among them; the other chairs are empty."""
     ...
 
 def folk_play(

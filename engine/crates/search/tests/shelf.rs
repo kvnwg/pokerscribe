@@ -323,6 +323,9 @@ fn a_shelf_by_its_name() {
     list("one", &[&hundred]);
     list("two", &[&hundred, &fifty]);
     list("twice", &[&hundred, &hundred]);
+    // The first book has thinking words of its own.
+    let own = "over:streets=turn+river&iters=30/30";
+    list("own", &[&format!("{own}@{hundred}"), &fifty]);
     list("nobody", &["blueprint:{here}/none.bps"]);
 
     let (council, over) = ("salt=1&home=seat&pays=0.06&credit=7.5", "over:streets=river&iters=40/40");
@@ -342,6 +345,10 @@ fn a_shelf_by_its_name() {
     assert_eq!(evenings(&shelf("two"), HUNDRED), at_100);
     assert_eq!(evenings(&shelf("two"), FIFTY), at_50);
     assert_ne!(evenings(&shelf("one"), FIFTY), at_50, "the book for 100 says something else there");
+    let with_own = evenings(&plain(100, "a.patch").replace(over, own), HUNDRED);
+    assert_ne!(with_own, at_100, "the other words think otherwise");
+    assert_eq!(evenings(&shelf("own"), HUNDRED), with_own);
+    assert_eq!(evenings(&shelf("own"), FIFTY), at_50, "and the book beside it thinks with the shelf's words");
     assert!(at_100.iter().flatten().any(|h| !h.moves.is_empty()));
 
     // Five at the table: the shelf is shown the empty chair as the plain file is.
@@ -363,7 +370,7 @@ fn a_shelf_by_its_name() {
         s.apply(Action::RaiseTo(200)).expect("a move");
         s
     };
-    for name in [format!("shelf:{here}/two"), format!("{over}@shelf:{here}/two"), format!("council:shelf:{here}/two?{council}"), shelf("two")] {
+    for name in [format!("shelf:{here}/two"), format!("shelf:{here}/own"), format!("{over}@shelf:{here}/two"), format!("council:shelf:{here}/own?{council}"), shelf("two")] {
         assert!(search::agents::agent(&name, 0, &Rake::NONE).is_ok(), "{name}");
         let read = search::agents::strategy(&name).unwrap_or_else(|e| panic!("{e}")).strategy;
         for (stacks, mended) in [(HUNDRED, true), (FIFTY, false)] {

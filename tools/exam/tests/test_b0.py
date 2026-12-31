@@ -67,6 +67,22 @@ def test_it_sits_the_exams_own_tables():
 KEPT = [[10.867, -39.833], [-583.4, -689.067]]
 
 
+def test_it_sits_at_a_table_for_two():
+    def play(table, agents, **words):
+        return json.loads(pe.exam_play(table, SEED, agents, 3, stream=3, hands=30, keep=3, **words))
+    full, two = play("strong:call", ["tag", "tag"]), play("strong:call", ["tag", "tag"], chairs=2)
+    assert "chairs" not in full and two["chairs"] == 2 and two["kept"] != full["kept"]
+    assert all(line["kept"][0] == line["kept"][1] and line["illegal"] == [0, 0] for line in (full, two))
+    # The old rule engine takes the chair too, against a weak one and against a strong one.
+    import b0_arena
+    for table in ("formula", "strong:tag"):
+        b0 = b0_arena.B0Player()
+        assert play(table, [b0], chairs=2)["illegal"] == [0] and b0.instructions > 20 and not sum(b0.illegal.values())
+    for table, chairs, why in (("strong:nobody", 2, "nobody"), ("formula", 1, "2 to 6"), ("formula", 7, "2 to 6")):
+        with pytest.raises(ValueError, match=why):
+            play(table, ["tag"], chairs=chairs)
+
+
 def test_a_whole_run_goes_on_after_a_stop(tmp_path, monkeypatch, capsys):
     cfg = M.config()
     cfg["b0"] = {"sessions": 3}

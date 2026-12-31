@@ -1829,6 +1829,14 @@
       "use": "The moves that two of our files agree on (docs/research/runs/strong_map/README.md, \"Where two files agree\"), $0: the engine's try, the real files' tables and practice; split by that page.",
       "registered_in": "docs/research/runs/strong_map/README.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "two-player-exam",
+      "milestone": "later",
+      "seeds": [1322361, 1322400],
+      "use": "THE TWO-PLAYER EXAM (docs/research/runs/two_players/exam/PLAN.md), $0: our best bot with the two-player book on its shelf against the same bot as it is, at a table for two. 1,322,361 the stranger's training; 1,322,362 to 373 the cards, two tests for each of six tables; 1,322,374 and 375 the attacker's deals; 1,322,391 to 400 practice, never counted; the rest held. Its weak people and evenings are the judging people 1,316,742 (test 1) and 1,316,743 (test 2) of the range exam-judging, the next free ones; the practice met those of 1,316,700.",
+      "registered_in": "docs/research/runs/two_players/exam/PLAN.md",
+      "date": "2026-12-31"
     }
   ]
 }

@@ -467,22 +467,22 @@ pub fn depth_agent(name: &str, ante: Chips) -> Option<Result<Agent, String>> {
     })
 }
 
-/// The books of the list `path`, each opened by its name, and the ante they were trained with.
-fn shelved<F: ?Sized>(path: &str, open: impl Fn(&str) -> Result<Arc<F>, String>) -> Result<(crate::depth::Depths<F>, Chips), String> {
+/// The books of the list `path`, each opened by `open`, and the ante they were trained with.
+fn shelved<F: ?Sized>(path: &str, open: impl Fn(&crate::shelf::Book) -> Result<Arc<F>, String>) -> Result<(crate::depth::Depths<F>, Chips), String> {
     let books = crate::shelf::read(path)?;
     let ante = books[0].ante;
-    let books = books.iter().map(|b| Ok((b.table, open(&b.name)?))).collect::<Result<Vec<_>, String>>()?;
+    let books = books.iter().map(|b| Ok((b.table, open(b)?))).collect::<Result<Vec<_>, String>>()?;
     Ok((crate::depth::Depths::at_tables(books), ante))
 }
 
-/// The strategy a name `shelf:FILE` or `over:WORDS@shelf:FILE` asks for ([`crate::shelf`]), a searcher for each book there, and the ante the books were
-/// trained with. `None` for any other name.
+/// The strategy a name `shelf:FILE` or `over:WORDS@shelf:FILE` asks for ([`crate::shelf`]), a searcher for each book there (with the book's own words, if it
+/// has any), and the ante the books were trained with. `None` for any other name.
 pub fn shelf_reader(name: &str) -> Option<Result<(Arc<crate::depth::Depths>, Chips), String>> {
     let (words, path) = match name.strip_prefix(crate::shelf::PREFIX) {
         Some(path) => (None, path),
         None => crate::shelf::under(name).map(|(words, path)| (Some(words), path))?,
     };
-    let named = |book: &str| words.map_or(book.to_string(), |words| crate::shelf::searcher(words, book));
+    let named = |book: &crate::shelf::Book| words.map_or(book.name.clone(), |words| book.searcher(words));
     let shelf = shelved(path, |book| strategy_as_it_is(&named(book)).map(|x| x.strategy));
     Some(shelf.map(|(shelf, ante)| (Arc::new(shelf), ante)).map_err(|e| format!("{name}: {e}")))
 }
@@ -769,7 +769,7 @@ pub fn both_over(
         let council = council_named(council, ante).ok_or("both:COUNCIL|SEARCHER, the first a council: name")??;
         if let Some(how) = words.hands {
             if let Some((words, shelf)) = crate::shelf::under(searcher) {
-                let (searchers, trained) = shelved(shelf, |book| over(&crate::shelf::searcher(words, book)).map(|x| x.0))?;
+                let (searchers, trained) = shelved(shelf, |book| over(&book.searcher(words)).map(|x| x.0))?;
                 check_ante(name, trained, ante)?;
                 return Ok(Arc::new(crate::both::Both::telling_each(council, searchers, how)?));
             }
@@ -845,8 +845,8 @@ fn council_on(named: &council::agent::Named<'_>, patch: Option<&str>) -> Result<
     if named.second.is_some() {
         return Err("second= is a file for one table, and doesn't go with a shelf".into());
     }
-    let book = |name: &str| {
-        let (file, patch) = crate::shelf::parts(name)?;
+    let book = |book: &crate::shelf::Book| {
+        let (file, patch) = crate::shelf::parts(&book.name)?;
         let book = council::agent::Named::parse(file)?;
         patched_by(patch, book.file, book.open_book()?)
     };

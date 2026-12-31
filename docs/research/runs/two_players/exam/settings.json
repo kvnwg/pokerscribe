@@ -1,0 +1,26 @@
+{
+ "thinks": "streets=river&blind=0.2&known=0.01&menu=six-lean",
+ "weak": ["formula", "amateur", "learned"],
+ "people": [1316742, 1316743],
+ "tables": {
+  "formula": {"new": 40, "today": 32, "stream": [1322362, 1322363]},
+  "amateur": {"new": 40, "today": 32, "stream": [1322364, 1322365]},
+  "learned": {"new": 40, "today": 32, "stream": [1322366, 1322367]},
+  "stranger": {"new": 40, "today": 10, "stream": [1322368, 1322369]},
+  "small": {"new": 40, "today": 10, "stream": [1322370, 1322371]},
+  "b0": {"new": 32, "today": 10, "stream": [1322372, 1322373]}
+ },
+ "piece": {"new": 8, "today": 2, "b0": 2},
+ "side": 4,
+ "attack": {
+  "today": {"hands": 1500, "seeds": [1322374, 1322375]},
+  "careful": {"hands": 60000, "seeds": [1322374, 1322375]}
+ },
+ "files": {
+  "five.bps": [749941327, "8853ca444a6bdbfa706f3cd0fdb15a483031cd77f7fab29582faca110f606c1d"],
+  "five.patch": [18115954, "53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b"],
+  "two.bps": [620186019, "6c6c15c6be0efc47c0ba6a203ef8f7fb28576f7f7ab19697e426f163d8ec3160"],
+  "stranger.bps": [22814641, "aa7a67c49aba4722860ed1a79dcbb1e0e4f95de52d764b9770c20f5ed05870d8"],
+  "small.bps": [19062684, "ea38c25c526c03de035359e984b0d36f184bd67fca01b587098f2278232b145d"]
+ }
+}
