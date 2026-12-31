@@ -2,7 +2,7 @@
 
 The step after the real file's yes ([`README.md`](README.md): +0.31 ± 0.04 over `five` among two real strangers). $0. ± is one standard error, wins are bb/100. **Nothing is adopted. Today's best bot is unchanged to the letter; the new word is off unless it is named.**
 
-**Where it stands:** the word is built and tested. The whole bot with it hasn't been measured on the real file. In four small practice sessions each on the lab file it was +0.5 ± 0.6 ahead of today's best at the strong table and -2.8 ± 1.4 behind at a weak one (`formula`). That is far too little to judge by, but it says where to look: most hands of the test go to the weak tables.
+**Where it stands (10:35 UTC, 31 December):** the word is built, and the whole bot was tested with it on the real file, 315,000 hands. **The answer is BETWEEN: neither yes nor no.** It is +0.30 ± 0.22 bb/100 ahead at the strong tables, 1.4 errors where 2.5 were asked, and -0.14 ± 0.22 at the weak ones. It stays off and doesn't go on to the full exam. All of it is under "The answer" at the end.
 
 ## Like you're five
 
@@ -83,3 +83,47 @@ C=7d7b05c745a4704fb2a73e9eda9fc3bb7726f1db; git fetch -q origin $C && git checko
 `bash docs/research/runs/three_in/programs/whole.sh look` says what it is doing. Every 20 minutes it pushes its rows unread, at the end the headline "ALL ITS ROWS ARE THERE".
 
 **Checked before the start:** all 455 tests of the search crate passed (21:02 UTC), and so did one more, written after they had begun: a mend reads the moves before the flop. The council's 288 passed too. The same start line ran through once in small on the lab files (`PRACTICE=1`), and a second start played nothing again. Today's best bot plays the same digits with the old and the new program (120 hands each at `second` and `formula`, a mend in it). With the mend and the new word together, 240 hands on the lab files had no odd move.
+
+## 4. The answer (read once at full length, 10:34 UTC, 31 December 2026): BETWEEN
+
+All 1,050 sessions are there, none twice. `results/whole.txt` has the reader's words. bb/100 over the best bot of 30 December, that bot with `many=1000/2000` against the same bot without it:
+
+| Table | Ahead | Two errors off | Forks in 100 hands |
+| --- | --- | --- | --- |
+| Five of `second` | +0.64 ± 0.49 | -0.34 | 2.4 |
+| Five of `small` | -0.15 ± 0.37 | -0.89 | 2.2 |
+| Five of `big-tree` | +0.40 ± 0.20 | 0.00 | 3.1 |
+| **The strong tables alike** | **+0.30 ± 0.22** (1.4 errors) | -0.14 | |
+| `formula` | -0.83 ± 0.40 | -1.63 | 9.1 |
+| `amateur` | +0.45 ± 0.45 | -0.45 | 15.2 |
+| `learned` | -0.05 ± 0.30 | -0.65 | 6.6 |
+| **The weak tables alike** | **-0.14 ± 0.22** (0.6 errors behind) | -0.59 | |
+
+**By the rule of section 3:**
+
+| Condition | |
+| --- | --- |
+| Yes: the strong tables ahead by 2.5 errors | **not met**, 1.4 |
+| Yes: the weak tables not behind by two errors | met |
+| Yes: no table behind by more than 0.75 with two errors counted | **not met**: `formula` 1.63, `small` 0.89 |
+| No: the strong tables, two errors added, under 0.1 | doesn't hold, +0.73 |
+| No: the weak tables behind by 2.5 errors | doesn't hold, 0.6 |
+| `odd` 0, the chips within 3 errors of the forks | met; the largest gap is 2.3 errors (`big-tree`) |
+
+**What it means.** The +0.30 is what the file alone won with this thinking on the real file (+0.31 ± 0.04), but this test by itself doesn't show it: the truth may be nothing. `formula` is 2.1 errors behind. One table of six that far off can be luck, and the small practice sessions had pointed the same way (-2.8 ± 1.4), so it isn't waved away either.
+
+**My reckoning of the error was wrong.** I had expected 0.06 at the strong tables and got 0.22, nearly four times as much. A few sessions carry it: at `second` two of the hundred are +28.5 and +36.0, at `small` one is -32.7. Such pots are rare and large, and the lab's few sessions didn't show them.
+
+**It was measured on the bot of 30 December, not on `next`,** our best bot since this morning. At strong tables the two should be close, at weak ones they play very differently; neither is measured with this word.
+
+**One thing about the rows.** Sessions 130 to 249 of `amateur` were played by a fourth machine (claude/trainer-average-1), to save time. The three others carry the engine and the programs of the start line's commit. That branch carries another tree, and nothing on it says which program played, so I can't show that it was the same one. Its sessions look alike (+0.28 ± 0.61 against +0.61 ± 0.66 before them, 47 forks a session against 44). Without them the weak tables are -0.09 ± 0.28, and the answer is the same.
+
+**What more hands would cost** (no money; machines with four cores, fresh cards, a new rule; these hands may not be counted again unless that rule says how):
+
+| Question | Sessions a table | Core hours |
+| --- | --- | --- |
+| Strong tables, a true +0.30 seen 1 time in 2 | 320 | about 55 |
+| Strong tables, a true +0.30 seen 4 times in 5 | 575 | about 98 |
+| Weak tables, each to be cleared of -0.75 if the truth is nothing, 4 times in 5 | `formula` 570, `amateur` 720, `learned` 320 | about 325 |
+
+Strong and weak together at 4 in 5 are about 420 core hours: ten machines for 11 hours, for a gain of about 0.3 at strong tables only. **A cheaper form would rest where a weak kind is in**, so that the weak tables stay as they are and only the strong ones are asked, about 25 machine hours. The sign for it is built (`gear=`, `../two_gears/README.md`), but whether `many=` can stand among a gear's words isn't tried. In the lab that sign let the thinking work in about 80% of the pots at one strong table and 23% at the other, so part of the gain would go too. Nothing of this is started.
