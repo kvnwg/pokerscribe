@@ -37,3 +37,5 @@ Two small ones beside them: **the same floor** (`claude/search-road-lines-2`, 1,
 Paying early to see somebody's cards (the roof is 1.5 to 2.6), choosing a seat by who sits left of us (-3.5 ± 7.1 in the count that was meant to show it), squeezing the strong player out of the pot (+1.3 ± 1.4), a river bluff of two pots with hopeless hands, angry losers, insurance, one theory a hand (guessed -5 to +10), a private book trained during the evening (a fifth sure).
 
 **A warning that all of them share:** the first idea and its cousins beat bots that play from a book. They win nothing from a bot that thinks, and nothing from people. So whatever they win is reported by itself and never called strength.
+
+**A lesson for all ideas with models in them** (31 December 2026, [`../council/rest/WHERE_DARING_PAYS.md`](../council/rest/WHERE_DARING_PAYS.md)): more dice make a wrong picture sharper, not truer. Trying a move out on twice as many deals takes away luck. It doesn't take away what the models have wrong about the player, and raising against people is where they are wrong most.

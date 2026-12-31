@@ -35,7 +35,7 @@ The ruler of MORE_DICE_REAL.md priced every council's move at the hands that tod
 
 - The real file `five`, its mend, 200 deals a price, evenings of 300 hands. At each table sit, as columns: the council without its plan (it plays on in the prices), **both** (it moves at the table), today's bot, and the three forms.
 - **A round is six evenings:** two at `amateur`, two at the folk, one at `formula`, one at `learned`. New tables from number 7,200 on, people 1,316,651 and 1,317,853 (both open for tuning), cards 1,322,562 to 1,322,565 (practice 1,322,561).
-- **48 rounds** (288 evenings, 24 for each of twelve machines). If then a form's error in the mean of `amateur` and the folk is over 0.4, the first 64 or 80 rounds are read instead: the fewest whole ones at which all three are 0.4 or less, at the latest 80. The reader shows errors and counts before that, and no figure. The clock decides nothing.
+- **32 rounds** (192 evenings, 16 for each of twelve machines). If then a form's error in the mean of `amateur` and the folk is over 0.4, the first 48, 64 or 80 rounds are read instead: the fewest whole ones at which all three are 0.4 or less, at the latest 80. By the old rows the error is about 0.4 after 32 rounds. The machines play on until somebody stops them, `UNTIL` comes or all 80 are over. The reader shows errors and counts before that, and no figure. The clock decides nothing.
 
 ## The rule, read once
 
@@ -60,7 +60,7 @@ COMMIT=COMMIT MACHINE=K/12 BRANCH=claude/its-own UNTIL=2026-12-31T21:30Z bash do
 - It comes back at once. `... play.sh look` says how far it is, `... play.sh stop` ends it; the same start line (with a new `UNTIL`) goes on where it stopped.
 - It looks for `five` (8853ca44...), its mend (53f720e7...) and `k200` (its `river.abs` 2f5dad0a...) by sha256 in the usual places and says so if one is missing. It builds the cards if they aren't there (about 20 minutes). A machine that played MORE_DICE_REAL has all of it.
 - The number of machines may be 6, 12 or 18. Four evenings at a time. No evening begins that wouldn't end before `UNTIL`.
-- **The clock:** CLOCK
+- **The clock:** an evening takes about 25 minutes of a core (reckoned from the practice here and the seconds of MORE_DICE_REAL). So twelve machines have 32 rounds after about 1 hour 45 minutes and 48 after 2 hours 30. A process takes 1.1 GB on the lab's file, four stand beside each other.
 - Every 15 minutes, and at the end, its rows go unread to `care/rows/machine-K-of-12.tar.xz` on its own branch. No figure stands on any screen, and nobody opens the rows.
 - Reading them: all packs in one folder, `python3 -I read.py FOLDER` ([read.py](care/read.py)).
 

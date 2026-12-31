@@ -1,6 +1,6 @@
 """The one reading of CARE.md: python3 -I read.py FOLDER, where FOLDER holds the machines' packs (*.tar.xz) or their unpacked rows, however deep.
 
-It takes the first 48 rounds (six evenings each: two at `amateur`, two at the folk, one at `formula`, one at `learned`), and only if those are too few for an error of 0.4, the first 64 or 80.
+It takes the first 32 rounds (six evenings each: two at `amateur`, two at the folk, one at `formula`, one at `learned`), and only if those are too few for an error of 0.4, the first 48, 64 or 80.
 Before that it says how many evenings and errors there are, and no figure. The unit is the evening. A row counts for a council only where it is on that council's own way."""
 import csv, glob, io, math, os, re, sys, tarfile
 
@@ -8,7 +8,7 @@ FORMS = ["no plan", "both", "today's bot", "push=1", "push=1:people", "push=1:st
 N, BASE, TODAY, ASKED = len(FORMS), 1, 2, (3, 4, 5)
 TABLES, EACH = ("formula", "amateur", "learned", "folk"), {"formula": 1, "amateur": 2, "learned": 1, "folk": 2}
 PEOPLE, MADE = ("amateur", "folk"), ("formula", "learned")
-FIRST, STEPS, ERROR, HANDS = 7200, (48, 64, 80), 0.4, 300
+FIRST, STEPS, ERROR, HANDS = 7200, (32, 48, 64, 80), 0.4, 300
 STREETS = {0: "before the flop", 3: "flop", 4: "turn", 5: "river"}
 
 def gather(folder):

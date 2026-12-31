@@ -60,14 +60,14 @@ def test_a_council_counts_on_its_own_way_alone():
     assert R["leads"](rows, 3) == 2 and R["leads"](rows, 3, own=False) == 302
 
 
-def test_no_reading_before_48_whole_rounds_and_a_small_error():
+def test_no_reading_before_32_whole_rounds_and_a_small_error():
     three = [0, 0, 0, 3, 3, 3]
-    assert R["enough"](evenings(47, three, three))[0] is None
-    got = evenings(48, three, three)
-    assert R["enough"](got)[0] == 48
-    del got["folk", R["FIRST"] + 95]
+    assert R["enough"](evenings(31, three, three))[0] is None
+    got = evenings(32, three, three)
+    assert R["enough"](got)[0] == 32
+    del got["folk", R["FIRST"] + 63]
     assert R["enough"](got)[0] is None
-    assert R["enough"](evenings(64, three, three, noise=9))[0] is None      # too wide, and the next step isn't whole
+    assert R["enough"](evenings(48, three, three, noise=9))[0] is None      # too wide, and the next step isn't whole
     assert R["enough"](evenings(80, three, three, noise=9))[0] == 80
 
 
