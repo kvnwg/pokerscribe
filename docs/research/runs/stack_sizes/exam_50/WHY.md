@@ -108,3 +108,5 @@ The gap isn't in the first 50 hands of a session. So it isn't that the bot learn
 - **It is dead** if the gap is as large without the check. Then what is left is the council's own first move: it only leaves the book's move for a clear gain, and the two books' own moves differ.
 
 This is about the cause. A council without its check isn't proposed: the check is a part of what keeps the bot safe.
+
+**Size, fixed at 16:59 UTC:** 250 sessions of 300 hands, new cards and new people again (sessions 400,000 to 400,249), read once when all are there, about 20:30 UTC. **The figure that decides is the flop where nobody has bet yet,** because the gap sits there and the check bears on bets: the gap between the books with the check, less the gap without it. The whole flop stands beside it.
