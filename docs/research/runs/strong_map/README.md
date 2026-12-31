@@ -349,6 +349,22 @@ They aren't behind at all, so by the rule the word takes 1,000.
 
 **Is it the form of this map?** 300 decisions of the outside bot's table, in 146 of which the map's program had an agreed move, asked again of the engine's word without the brake, with dice of its own: 110 times the same move, 34 times none, 2 times another; and of the 154 others 12 now have one. Weighed as they come up that is as many lost as found (5.8 and 5.9 in 100 decisions): dice, not another rule. **So about one agreed move in four hangs on the dice,** and is worth little: on these decisions the map's picks are worth 21.2 blinds and the word's 23.4.
 
+**What it costs in play** (05:55 to 06:12 UTC, a quiet machine, 60 hands of practice, the same moves for all; the lab's files; seconds for a move that is thought about):
+
+| | Moves | Today: middle | 95 of 100 | Slowest | With the word: middle | 95 of 100 | Slowest |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| flop | 51 | 1.94 | 4.44 | 5.81 | 2.06 | 5.15 | 5.31 |
+| turn | 38 | 1.11 | 2.45 | 3.24 | 1.18 | 3.07 | 3.63 |
+| river | 26 | 0.06 | 0.16 | 0.16 | 0.09 | 0.17 | 0.17 |
+
+| What the two files add to a move, in the middle | Flop | Turn | River |
+| --- | ---: | ---: | ---: |
+| 1,000 play-outs, one core (the default) | 0.09 | 0.07 | 0.02 |
+| 4,000, one core | 0.42 | 0.31 | 0.05 |
+| 4,000, four cores | 0.15 | 0.10 | 0.02 |
+
+**Next to nothing:** a tenth of a second on the flop and the turn. (Four cores for 1,000 play-outs gain nothing that this clock can see: the same solve alone swings by two tenths from one run to the next.) The solve itself always runs on one core here. The real files are bigger, so the kit's machines ask the clock again.
+
 ### The second file of the real bot: what I think
 
 `four-flopturn` has our file's tree, four times the practice, and finer groups on the flop and the turn. **Its river table is the very same one as `five`'s** (the same sha256). `near`, our lab's stand-in, has other groups on every street. So the lab flatters the real pair on the river, where most of `near`'s gain is (2.6 ± 1.1 of the 4.0).
