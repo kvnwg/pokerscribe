@@ -48,22 +48,28 @@ def cfg(raw):
     return {**raw, "open": [], "judging": {"deals": 1, "players": [2, 3]}, "sessions": {k: v if k == "about" else 10 for k, v in raw["sessions"].items()}}
 
 
+def on(cfg, line):
+    """The same day with another line of words, ten sessions a part."""
+    cfg = X.chosen({**cfg, "pieces": line})
+    return {**cfg, "by case": {}, "sessions": {k: v if k == "about" else 10 for k, v in cfg["sessions"].items()}}
+
+
 def rows(cfg, better, spread=0.3):
     """Rows of every part, counted as the engine counts them. ``better``: what the pieces win more, in bb/100, by the part's name, its table, its line of the rule, or its kind. The noise has the mean 0."""
-    usual, got, rng = {"check-bad": -60.0, "check-mixed": 5.0, "check-strong": 1.0, "fcpa6": -1.0, "wide-t": -1.0}, {}, random.Random(1)
+    usual, got, rng = {"check-bad": -60.0, "check-mixed": 5.0, "check-strong": 1.0, "fcpa6": -1.0, "wide-t": -1.0, "check-ruler": -30.0, "check-ruler-chips": -30.0, "dice": 0.0}, {}, random.Random(1)
     head = [{**K.made_by(cfg), "commit": "c" * 40, "files": {}}]
     for name, p in X.parts(cfg).items():
         if "again" in p:
             got[name] = (head, {n: {**copy.deepcopy(got[p["again"]][1][n]), "seconds": 9.0} for n in range(p["sessions"])})
             continue
-        lead = next(({**usual, **better}[k] for k in (name, p["table"] if p["kind"] != "check" else name, p["by"], p["kind"]) if k in {**usual, **better}), 0.0)
+        lead = next(({**usual, **better}[k] for k in (name, *([p["by"]] if p["by"] == "dice" else []), p["table"] if p["kind"] not in ("check", "dice", "ruler", "ruler chips") else name, p["by"], p["kind"]) if k in {**usual, **better}), 0.0)
         noise = [rng.gauss(0, spread if p["kind"] != "attack" else 0) for _ in range(p["sessions"])]
         noise = [x - sum(noise) / len(noise) for x in noise]
 
         def arm(x):
             won = p["hands"] * x
             return {"chips": won, "ways": [0.0, won, won], "forks": 3 if x else 0, "odd": 0, "thinking": 1.0, "pricing": 1.0}
-        by = lambda n: {"more": lead + noise[n], "both": lead + 7, "rival": 7.0, "bare": lead + 6, "thinker": lead + noise[n], "same": 0.0}
+        by = lambda n: {"more": lead + noise[n], "both": lead + 7, "rival": 7.0, "bare": lead + 6, "thinker": lead + noise[n], "same": 0.0, "file or council": lead + noise[n], "other dice": lead + noise[n]}
         got[name] = (head, {n: {"number": n, "hands": p["hands"], "seconds": 1.0, "arms": [arm(by(n)[x]) for x in X.names_of(cfg, p)], "each": []} for n in range(p["sessions"])})
     return got
 
@@ -168,9 +174,15 @@ def test_it_closes_only_when_everything_is_known_and_tried(raw, monkeypatch):
 # --- the tables ---------------------------------------------------------------------------------------
 
 def test_no_two_parts_are_dealt_the_same_cards():
-    cfg, seen = K.settings(), {}
+    given = K.settings()
+    for case in ("a", "b", "both"):
+        its_own_cards(X.chosen({**given, "pieces": " ".join(given["lines"][case])}))
+
+
+def its_own_cards(cfg):
+    seen = {}
     for p in X.parts(cfg).values():
-        if "again" not in p:
+        if "again" not in p and not p.get("plain"):         # the plain chips are of another part's own evenings, on purpose
             seen.setdefault(p["place"], []).append((p["from"], p["from"] + p["sessions"], p["name"]))
     assert max(seen) < 29           # 29 is the clock's
     for many in seen.values():
@@ -195,7 +207,8 @@ def test_who_of_ours_sits_where_and_what_the_engine_gets(cfg):
     assert (after("formula-1", "--players"), after("formula-2", "--players")) == ("7", "8") and after("amateur-2-small-1", "--table").startswith("mixed:2:amateur:blueprint:")
     assert after("second-1", "--seed") == "1001" and after("second-2", "--seed") == "1011" and after("fcpa6", "--hands") == "20"
     assert {(p["of"], p["weak"]) for p in X.parts(cfg).values() if p["by"] == "mixed"} == {(k, n) for k in cfg["weak"] for n in (2, 3)}
-    assert after("next-formula", "--own-parts") == "1326"
+    # Shown: by the prices on new deals, a bot that is next in both chairs and its council without the plan playing on.
+    assert after("next-formula", "--deals") == str(cfg["deals of a price"]) and after("next-formula", "--price-on").startswith("council:")
 
 
 def test_the_machines_play_everything_once(cfg):
@@ -287,6 +300,96 @@ def test_nothing_is_read_or_played_before_it_is_closed(raw, cfg):
     assert "not closed yet: the pieces, the seeds, close" in X.read({**cfg, "open": raw["open"]}, rows(cfg, WIN))
     with pytest.raises(SystemExit, match="isn't closed"):
         X.checked(raw)
+
+
+# --- the three cases --------------------------------------------------------------------------------------
+
+A, BOTH = "deals=2 margin=0.7", "deals=2 adviser=four-flopturn adviser-and=near adviser-form=least adviser-when=shut"
+LEAN = "deals=2 margin=0.7 fits=10:0.15 lean=0.5 lean-on=near lean-on=elder lean-streets=river"
+WEAK = {"formula": 4.0, "amateur": 4.0, "learned": 4.0}
+
+
+def test_the_line_says_which_case_it_is(raw):
+    case = lambda line: X.case_of({**raw, "pieces": line})
+    assert [case(x) for x in (A, "deals=2", BOTH, LINE, "adviser=near", "doubles=small", "")] == ["a", "a", "both", "b", "b", "b", "b"]
+    cfg = {**raw, "by case": {"a": {"sessions": {"mixed": 7}, "noise": {"mixed": 1.5}}, "b": {}}}
+    a, b = X.chosen({**cfg, "pieces": A}), X.chosen({**cfg, "pieces": LINE})
+    assert (a["sessions"]["mixed"], a["noise"]["mixed"], a["seconds"]) == (7, 1.5, raw["seconds"]) and b["sessions"] == raw["sessions"] and X.chosen(a) == a
+
+
+def test_several_files_are_asked_and_each_word_comes_out_again(raw):
+    cfg = {**raw, "pieces": BOTH}
+    new, old = X.bots(cfg)["both"], X.bots(cfg)["rival"]
+    said = {n: "{}?tables={}".format(*K.place_of(raw, n)) for n in ("four-flopturn", "near")}
+    assert "&shared=off&deals=2|over:" in new and f"&adviser={said['four-flopturn']}&adviser-and={said['near']}&adviser-form=least&adviser-when=shut@patched:" in new
+    assert X.advisers(cfg) == ["four-flopturn", "near"] and set(X.advisers(cfg)) <= set(X.needs(cfg, X.parts(X.chosen(cfg))["small-1"]))
+    for line in (BOTH + " adviser-and=elder", LEAN):
+        name, words = raw["bots"]["next"]["name"], X.words_in(line)
+        assert X.without(X.with_pieces(name, words), words) == name != X.with_pieces(name, words)
+    assert X.bots(cfg)["bare"] == old.replace("&shared=off|", "&shared=off&deals=2|")
+    for line in ("adviser=near adviser-and=near", "adviser=near adviser-and=elder adviser-and=elder", "adviser-and=near"):
+        with pytest.raises(SystemExit, match="asked twice|stands twice|no adviser="):
+            X.right_pieces({**raw, "pieces": line})
+
+
+def test_leaning_on_files_and_a_tighter_door(raw):
+    cfg = {**raw, "pieces": LEAN}
+    new, old = X.bots(cfg)["both"], X.bots(cfg)["rival"]
+    assert "&fits=10:0.15&shout=1&" in new and "fits=10:0.2" not in new and "&fits=10:0.2&" in old and "&fits=10:0.2&" in X.bots(cfg)["on"] and X.case_of(cfg) == "both"
+    assert new.count("&lean-on=") == 2 and "&lean=0.5&lean-on=" in new and "&lean-streets=river@patched:" in new and X.advisers(cfg) == ["near", "elder"]
+    assert X.bots(cfg)["bare"] == old.replace("fits=10:0.2", "fits=10:0.15").replace("&shared=off|", "&shared=off&deals=2&margin=0.7|")
+    assert X.case_of({**raw, "pieces": "fits=10:0.1"}) == "a"
+    for line, says in (("lean=0.5", "go together"), ("lean-on=near", "go together"), ("lean=0.5 lean-on=near lean-on=near", "stands twice"), ("fits=0.1", "a sign"), ("fits=10:0.1&x=1", "a sign")):
+        with pytest.raises(SystemExit, match=says):
+            X.right_pieces({**raw, "pieces": line})
+
+
+def test_where_the_council_changes_next_sits_at_the_weak_tables_too_and_new_deals_price_it(cfg):
+    for line in (A, BOTH):
+        day = on(cfg, line)
+        all_ = X.parts(day)
+        said = {n: X.command(day, p, 0, 6, {"deals": 1000, "players": [7, 8]}, "forks", 4) for n, p in all_.items()}
+        after = lambda n, k: said[n][said[n].index(k) + 1]
+        for n in ("formula-1", "amateur-2", "learned-2-second-1", "chips-formula"):
+            new, old = after(n, "--arms").removeprefix("more:").split(" than ")
+            assert old == X.bots(day)["rival"] and new == X.bots(day)["both"] and "ahead=12:2" in old and "deals=2" in new and "deals=2" not in old
+            assert after(n, "--price-on") == X.bots(day)["on"] and "--rivers" not in said[n]
+        assert not any(w in X.bots(day)["on"] for w in ("ahead=", "trust=", "deals=", "adviser", "over:")) and "&shout=1&shared=off" in X.bots(day)["on"]
+        assert (after("formula-1", "--deals"), after("chips-formula", "--deals")) == (str(day["deals of a price"]), "0")
+        # The plain chips are of the first test's own evenings: the same cards and the same people.
+        assert all(after("chips-formula", k) == after("formula-1", k) for k in ("--seed", "--players", "--first", "--hands")) and all(after("check-ruler-chips", k) == after("check-ruler", k) for k in ("--seed", "--players", "--first", "--arms"))
+        assert after("check-ruler", "--arms") == f"more:file:{X.bots(day)['file']} than {X.bots(day)['on']}"
+        assert after("check-dice-learned", "--arms").count("salt=2") == 1 and "next-formula" not in all_
+        assert "--price-on" not in said["small-1"] and "--price-on" not in said["fcpa6"]
+
+
+def test_a_council_that_wins_at_the_weak_tables_passes(cfg):
+    for line in (A, BOTH):
+        text = page(on(cfg, line), WEAK)
+        assert word(text) == PASSES and "- a clear win at the weak tables, in both tests" in text, text
+        assert "**In plain chips,** each bot by itself through the first evenings of test 1, 9,000 hands: the pieces win **+4.00 ± 0.0" in text and "the best bot of 30 December in both chairs" not in text
+        assert word(page(on(cfg, line), {**WEAK, "amateur": -2.5, "formula": 9.0})) == "don't adopt"
+        assert word(page(on(cfg, line), {})) == "don't adopt"
+
+
+@pytest.mark.parametrize("wrong, says", [
+    ({"check-ruler": -1.0, "check-ruler-chips": -1.0}, "the plain file wasn't refused in the council's place"), ({"check-ruler-chips": 0.0}, "check-ruler-chips: the prices and the plain chips of the same evenings are"),
+    ({"chips-learned": 0.0}, "chips-learned: the prices and the plain chips of the same evenings are"), ({"dice": 1.5}, "the same bot with other dice isn't level with itself"),
+])
+def test_a_ruler_that_is_wrong_says_nothing(cfg, wrong, says):
+    text = page(on(cfg, A), {**WEAK, **wrong})
+    assert word(text) == "the exam says nothing" and says in text
+
+
+def test_the_sizes_come_out_for_every_case(capsys):
+    given = K.settings()
+    for case in ("a", "b", "both"):
+        cfg = X.chosen({**given, "pieces": " ".join(given["lines"][case])})
+        assert X.case_of(cfg) == case
+        monkey = {X.key_of(cfg, p) for p in X.parts(cfg).values()}
+        X.sizes({**cfg, "by case": {}, "noise": {k: 1.0 for k in monkey}, "seconds": {k: 0.01 for k in monkey}})
+        said = capsys.readouterr().out
+        assert ("the same evenings in plain chips" in said) == (case != "b") and ("shown: `next`" in said) == (case == "b") and "| nothing anywhere | 0% |" in said
 
 
 # --- the kit ------------------------------------------------------------------------------------------

@@ -15,6 +15,7 @@ SMALL=2 sessions a part."""
 import ast
 import importlib.util
 import json
+import math
 import os
 import random
 import re
@@ -38,8 +39,12 @@ CLOCKS = 6          # so many machines ask the clock before they play
 # --- the words of the pieces ---------------------------------------------------------------------------
 
 # Where a word stands in the bot's name. A word that isn't here is refused: then somebody has to say here where it belongs.
-IN_THE_THINKING = ("adviser", "adviser-plays", "adviser-lead", "adviser-least", "adviser-streets", "adviser-salt", "adviser-when", "many", "more-turn", "more-river")
-IN_THE_COUNCIL = ("doubles",)
+IN_THE_THINKING = ("adviser", "adviser-plays", "adviser-lead", "adviser-least", "adviser-streets", "adviser-salt", "adviser-when", "adviser-form", "adviser-and", "lean", "lean-on", "lean-streets", "lean-known", "lean-when", "many", "more-turn", "more-river")
+IN_THE_COUNCIL = ("doubles", "deals", "margin", "fits")
+INSTEAD = {"fits": "fits=10:0.2"}      # a word that takes the place of the one in next's council. The council of 30 December doesn't have it
+OTHER_BOOKS = ("doubles",)          # with these the two bots don't keep the same books
+FILES = ("adviser", "adviser-and", "lean-on")  # their value is a file's name in the settings
+AGAIN = ("adviser-and", "lean-on")  # these may come again, once for each file
 IN_FRONT = ("gear",)
 
 
@@ -55,26 +60,50 @@ def words_in(line):
         word, sign, value = x.partition("=")
         if not sign or not value or word not in (*IN_THE_THINKING, *IN_THE_COUNCIL, *IN_FRONT):
             sys.exit(f"{x}: no piece that this exam knows. There are {', '.join((*IN_THE_THINKING, *IN_THE_COUNCIL, *IN_FRONT))}, each as WORD=VALUE")
-        if word in dict(out):
+        if word in dict(out) and word not in AGAIN or (word, value) in out:
             sys.exit(f"{word}= stands twice in the line")
-        if re.search(r"[|,@{}~]", value) or word != "gear" and re.search(r"[&:=?]", value) or ":" in value or value.startswith("/"):
+        if re.search(r"[|,@{}~]", value) or word not in ("gear", "fits") and re.search(r"[&:=?]", value) or word == "fits" and not re.fullmatch(r"\d+(\.\d+)?:\d+(\.\d+)?", value) or ":" in value and word != "fits" or value.startswith("/"):
             sys.exit(f"{x}: a sign that would end the word in the bot's name. A file is named by its name in the settings, not by its path")
         out.append((word, value))
     if any(w.startswith("adviser-") for w, _ in out) and "adviser" not in dict(out):
         sys.exit("a word about the adviser, and no adviser=")
+    if any(w.startswith("lean-") for w, _ in out) and "lean" not in dict(out) or "lean" in dict(out) and "lean-on" not in dict(out):
+        sys.exit("lean= and lean-on= go together, and the other words about leaning go with them")
     return out
 
 
-def adviser_of(cfg):
-    """The file that is asked beside ours, by its name in the settings, or None."""
-    name = dict(words_in(line_of(cfg))).get("adviser")
-    if name and name not in cfg["files"]:
-        sys.exit(f"adviser={name}: no file of this name stands in the settings (\"files\")")
-    return name
+def advisers(cfg):
+    """The files that are asked beside ours, by their names in the settings."""
+    words = words_in(line_of(cfg))
+    names = list(dict.fromkeys(v for w, v in words if w in FILES))
+    for name in names:
+        if name not in cfg["files"]:
+            sys.exit(f"adviser={name}: no file of this name stands in the settings (\"files\")")
+    if len({v for w, v in words if w.startswith("adviser") and w in FILES}) < sum(w.startswith("adviser") and w in FILES for w, _ in words):
+        sys.exit("a file is asked twice")
+    return names
+
+
+def case_of(cfg):
+    """Which of the three exams it is (PLAN.md, "Three cases"): ``a``: the council changes, ``b``: the thinking alone, ``both``."""
+    words = {w for w, _ in words_in(line_of(cfg))}
+    council = words & set(IN_THE_COUNCIL) - set(OTHER_BOOKS)
+    return "b" if not council else "both" if words - set(IN_THE_COUNCIL) else "a"
+
+
+def chosen(cfg, word=None):
+    """The settings with the sizes, the noise and the seconds of the case that the line makes."""
+    mine = cfg.get("by case", {}).get(case_of(cfg), {})
+    return {**cfg, **{k: {**cfg[k], **mine.get(k, {})} for k in ("sessions", "noise", "seconds")}}
+
+
+def place_in(word, value):
+    """What stands in the bot's name for a word's value: a file has a place of its own, {FILE_ITS_NAME}."""
+    return "{FILE_%s}" % value.replace("-", "_") if word in FILES else value
 
 
 def with_pieces(name, words):
-    """The bot's name with its places open, and these words in it. ``adviser=NAME`` becomes a place of its own, {ADVISER}."""
+    """The bot's name with its places open, and these words in it."""
     def once(was, now, name):
         if name.count(was) != 1:
             sys.exit(f"the bot's name has {was!r} {name.count(was)} times and not once, so nobody knows where a piece belongs")
@@ -82,39 +111,54 @@ def with_pieces(name, words):
     for word, value in words:
         if word in IN_FRONT:
             name = once("both:", f"both:{word}={value}:", name)
+        elif word in INSTEAD:
+            name = once(f"&{INSTEAD[word]}&", f"&{word}={value}&", name)
         elif word in IN_THE_COUNCIL:
             if re.search(rf"[&?]{word}=", name):
                 sys.exit(f"{word}= stands in the bot's name already")
             name = once("|over:", f"&{word}={value}|over:", name)
         else:
-            name = once("@patched:", f"&{word}={'{ADVISER}' if word == 'adviser' else value}@patched:", name)
+            name = once("@patched:", f"&{word}={place_in(word, value)}@patched:", name)
     return name
 
 
 def without(name, words):
     """The same name, the words taken out again: it has to be the bot that it was made from, letter for letter."""
     for word, value in words:
-        name = name.replace(f"{word}={value}:" if word in IN_FRONT else f"&{word}={'{ADVISER}' if word == 'adviser' else value}", "")
+        if word in INSTEAD:
+            name = name.replace(f"&{word}={value}&", f"&{INSTEAD[word]}&", 1)
+            continue
+        name = name.replace(f"{word}={value}:" if word in IN_FRONT else f"&{word}={place_in(word, value)}", "", 1)
     return name
 
 
 # --- who sits ----------------------------------------------------------------------------------------
 
 def base_of(cfg, part):
-    """Whose name is in both chairs of a part: next, or, where weak players sit and it decides something, the best bot of 30 December (PLAN.md, Who sits)."""
-    return "B" if part["kind"] in ("weak", "mixed") else "next"
+    """Whose name is in both chairs of a part: next, or, where weak players sit and the old ruler prices them, the best bot of 30 December (PLAN.md, Who sits)."""
+    return "B" if part["kind"] in ("weak", "mixed") and not part.get("priced") else "next"
 
 
 def bots(cfg, base="next"):
     """Everybody word for word. ``rival``: the bot of ours without the pieces. ``both``: with them. ``bare``: with them but without the second file, for the enemy who holds both. ``more``: what the
     second wins more than the first. Where the pieces leave the council alone the two keep the same books, so both judge the same hands (``more:``); else each plays an evening of its own (``apart:``)."""
     said, was, words = T.pieces_of_name(cfg), cfg["bots"][base]["name"], words_in(line_of(cfg))
-    said["ADVISER"] = "{}?tables={}".format(*K.place_of(cfg, adviser_of(cfg))) if adviser_of(cfg) else ""
+    said.update({"FILE_" + x.replace("-", "_"): "{}?tables={}".format(*K.place_of(cfg, x)) for x in advisers(cfg)})
     fill = lambda name: re.sub(r"\{(\w+)\}", lambda m: said[m[1]], name)
     old, new = fill(was), fill(with_pieces(was, words))
-    bare = fill(with_pieces(was, [x for x in words if not x[0].startswith("adviser")]))
-    how = "apart" if any(w in IN_THE_COUNCIL for w, _ in words) else "more"
-    return {"file": "blueprint:" + said["FILE"], "rival": old, "both": new, "bare": bare, "more": f"{how}:{new} than {old}", "same": "same", "thinker": "player:think:" + said["FILE"],
+    bare = fill(with_pieces(was, [x for x in words if not x[0].startswith(("adviser", "lean"))]))
+    how = "apart" if any(w in OTHER_BOOKS for w, _ in words) else "more"
+    council = fill(cfg["bots"]["next"]["name"]).split("|over:")[0]
+    on = council[council.index("council:"):]
+    for x in ("&ahead=12:2", "&trust=10:0.2"):
+        if on.count(x) != 1:
+            sys.exit(f"next's name doesn't have {x} once, so nobody knows its council without the plan")
+        on = on.replace(x, "")
+    dice = old.replace("&salt=1&", "&salt=2&")
+    if dice == old:
+        sys.exit("next's name doesn't have salt=1, so nobody can throw other dice for it")
+    return {"on": on, "file or council": f"more:file:{'blueprint:' + said['FILE']} than {on}", "other dice": f"more:{dice} than {old}",
+            "file": "blueprint:" + said["FILE"], "rival": old, "both": new, "bare": bare, "more": f"{how}:{new} than {old}", "same": "same", "thinker": "player:think:" + said["FILE"],
             "minds": "over:" + fill(cfg["bots"]["next"]["name"]).split("|over:")[1]}
 
 
@@ -124,8 +168,9 @@ STRONG = ("small", "second", "bot", "think")
 
 
 def parts(cfg, small=None):
-    """Every part. ``by``: which line of the rule reads it. ``shown``: it stands on the page and decides nothing."""
-    out, s = {}, cfg["sessions"]
+    """Every part. ``by``: which line of the rule reads it. ``shown``: it stands on the page and decides nothing. ``priced``: the ruler with new deals (PLAN.md, "The ruler for the weak tables");
+    ``plain``: the same two bots by themselves in plain chips."""
+    out, s, priced = {}, cfg["sessions"], {"priced": True} if case_of(cfg) != "b" else {}
 
     def add(name, place, from_=0, **x):
         out[name] = {"name": name, "place": place, "from": from_ * FAR, "hands": cfg["session"], "test": 1, "first": True, **x}
@@ -135,29 +180,43 @@ def parts(cfg, small=None):
         for k, t in enumerate(STRONG):
             add(f"{t}-{test}", at + k, kind="strong", by="strong", table=t, test=test, sessions=s[f"strong {t}"])
         for k, kind in enumerate(cfg["weak"]):
-            add(f"{kind}-{test}", at + 4 + k, kind="weak", by=kind, table=kind, of=kind, test=test, sessions=s[f"weak {kind}"])
+            add(f"{kind}-{test}", at + 4 + k, kind="weak", by=kind, table=kind, of=kind, test=test, sessions=s[f"weak {kind}"], **priced)
             for n in (2, 3):
                 t = cfg["strangers"][(k + n) % 3]
-                add(f"{kind}-{n}-{t}-{test}", at + 7, 10 * n + k, kind="mixed", by="mixed", weak=n, of=kind, table=t, test=test, sessions=s["mixed"])
+                add(f"{kind}-{n}-{t}-{test}", at + 7, 10 * n + k, kind="mixed", by="mixed", weak=n, of=kind, table=t, test=test, sessions=s["mixed"], **priced)
     for k, a in enumerate(("fcpa6", "wide-t")):
         add(a, 20, k, kind="attack", by=a, table=a, sessions=s[a], hands=cfg["attack session"])
     for i, (name, n, of, t) in enumerate((("check-bad", 3, "amateur", "small"), ("check-mixed", 2, "formula", "second"), ("check-strong", 0, None, "bot"))):
         add(name, 21 + i, kind="check", by="itself", weak=n, of=of, table=t, sessions=s["chips"])
     for k, kind in enumerate(cfg["weak"]):
-        add(f"next-{kind}", 24 + k, kind="shown", by="shown", table=kind, of=kind, sessions=s["shown"], shown=True)
+        if priced:          # the same evenings as the first test's, in plain chips
+            add(f"chips-{kind}", 4 + k, kind="plain", by="chips", table=kind, of=kind, sessions=s["plain"], priced=True, plain=True)
+        else:
+            add(f"next-{kind}", 24 + k, kind="shown", by="shown", table=kind, of=kind, sessions=s["shown"], shown=True, priced=True)
+    if priced:
+        add("check-ruler", 24, kind="ruler", by="itself", table="learned", of="learned", sessions=s["ruler"], priced=True, bots="file or council")
+        add("check-ruler-chips", 24, kind="ruler chips", by="itself", table="learned", of="learned", sessions=s["ruler chips"], priced=True, plain=True, bots="file or council")
+        for k, kind in enumerate(cfg["weak"]):
+            add(f"check-dice-{kind}", 25 + k, kind="dice", by="dice", table=kind, of=kind, sessions=s["dice"], priced=True, bots="other dice")
     for name in cfg["again"]:
         out["again-" + name] = {**out[name], "name": "again-" + name, "again": name, "sessions": s["again"]}
     return {k: {**p, "sessions": min(small, p["sessions"]) if small else p["sessions"]} for k, p in out.items()}
 
 
 def names_of(cfg, part):
+    if part.get("priced"):      # two bots and nobody beside them. Two that are one read exactly 0 in the engine's own tests
+        return [part.get("bots", "more")]
+    return _names_of(cfg, part)
+
+
+def _names_of(cfg, part):
     """The bots of a part, in the order of the rows. ``same``: the file under a second name, which must read exactly 0; not at the strong tables, where the engine plays other last cards for two in one chair alone. For an attacker the bots by themselves."""
-    return {"attack": ["both", "rival"] + ["bare"] * bool(adviser_of(cfg)), "check": ["thinker"], "strong": ["more"]}.get(part["kind"], ["more", "same"])
+    return {"attack": ["both", "rival"] + ["bare"] * bool(advisers(cfg)), "check": ["thinker"], "strong": ["more"]}.get(part["kind"], ["more", "same"])
 
 
 def key_of(cfg, p):
     """The kind of table, as the settings call it for its noise and its seconds."""
-    return {"check": "chips", "attack": p["table"], "strong": f"strong {p['table']}", "weak": f"weak {p.get('of')}", "mixed": "mixed", "shown": f"shown {p.get('of')}"}[p["kind"]]
+    return {"check": "chips", "attack": p["table"], "strong": f"strong {p['table']}", "weak": f"weak {p.get('of')}", "mixed": "mixed", "shown": f"shown {p.get('of')}", "plain": f"plain {p.get('of')}", "dice": f"dice {p.get('of')}"}.get(p["kind"], p["kind"])
 
 
 def hours_of(cfg, p):
@@ -168,7 +227,7 @@ def hours_of(cfg, p):
 def needs(cfg, p):
     """The files of a part."""
     table = [p["table"]] if p["table"] in cfg["files"] else []
-    return list(dict.fromkeys([cfg["file"], *table, *([] if p["kind"] == "check" else ["patch", *filter(None, [adviser_of(cfg)])])]))
+    return list(dict.fromkeys([cfg["file"], *table, *([] if p["kind"] == "check" else ["patch"]), *([] if p["kind"] in ("check", "ruler", "ruler chips", "dice") else advisers(cfg))]))
 
 
 def line(cfg):
@@ -184,7 +243,7 @@ def machines(cfg, n, left_out=()):
 
 
 def ways(cfg, part):
-    return cfg["ways"][{"check": "strong", "shown": "weak"}.get(part["kind"], part["kind"])]
+    return cfg["ways"][{"check": "strong"}.get(part["kind"], "weak" if part.get("priced") else part["kind"])]
 
 
 def best_way(cfg, part):
@@ -201,6 +260,8 @@ def command(cfg, part, first, count, seeds, prog, threads):
         who = f"plcp:{at}?tables={cards}" if at.endswith(".plcp") else f"blueprint:{at}?tables={cards}&read={cfg['strangers read']}&map=1"
         table = f"mixed:{part['weak']}:{part['of']}:{who}" if part.get("weak") else "strong:" + who
     more = {"--whole-from": None if kind == "check" else cfg["whole_from"].get(part.get("of") or t, cfg["whole_from"]["elsewhere"]), "--each": "no", "--rivers": cfg["rivers"].get(kind), "--own-parts": cfg["own parts"].get(kind), "--last-cards": cfg["last cards"].get(kind)}
+    if part.get("priced"):
+        more = {"--each": "no", "--price-on": all_["on"], "--deals": 0 if part.get("plain") else cfg["deals of a price"]}
     return [str(x) for x in [prog, "--plain", all_["file"], "--arms", ",".join(all_[n] for n in names_of(cfg, part)), "--table", table, "--players", seeds["players"][part["test"] - 1], "--seed", seeds["deals"] + (0 if K.practice() else part["place"]),
                              "--hands", part["hands"], "--first", part["from"] + first + (part["place"] * 40 * FAR if K.practice() else 0), "--count", count, "--pairs", 100 if kind in ("check", "attack") else cfg["pairs"].get(kind, cfg["pairs"]["elsewhere"]),
                              "--ways", ways(cfg, part), "--threads", threads, *(y for k, v in more.items() if v is not None for y in (k, v))]]
@@ -337,20 +398,21 @@ def right_pieces(cfg):
     words = words_in(cfg["pieces"])
     if not words:
         sys.exit('"pieces" is empty: nobody has said yet what passed')
-    for b in ("next", "B"):
+    for b in ("next", "B") if case_of(cfg) == "b" else ("next",):
         name = with_pieces(cfg["bots"][b]["name"], words)
         if without(name, words) != cfg["bots"][b]["name"]:
             sys.exit(f"without its pieces the new bot isn't {b} any more: {name}")
-    if name := adviser_of(cfg):
+    for name in advisers(cfg):
         sha = cfg["files"][name]["sha256"]
         if at := [t for t in cfg["strangers"] if sha in (cfg["files"][t]["sha256"], *cfg["other forms"].get(t, []))]:
             sys.exit(f"NOT PLAYED: our bot would carry the file of somebody who sits at a counted table: {', '.join(at)}")
         if name == cfg["file"]:
             sys.exit("the second file is our own: two files that are one always agree")
     src = lambda path: "".join(open(os.path.join(K.ROOT, "engine/crates", path), encoding="utf-8").read() if os.path.exists(os.path.join(K.ROOT, "engine/crates", path)) else "" for path in path)
-    code = {**dict.fromkeys(IN_THE_THINKING, ("search/src/over.rs", "search/src/adviser.rs")), "doubles": ("council/src/agent.rs", "council/src/models.rs"), "gear": ("search/src/gears.rs", "search/src/both.rs")}
+    code = {**dict.fromkeys(IN_THE_THINKING, ("search/src/over.rs", "search/src/adviser.rs")), **dict.fromkeys(IN_THE_COUNCIL, ("council/src/agent.rs", "council/src/models.rs")), "gear": ("search/src/gears.rs", "search/src/both.rs")}
+    code.update({w: ("search/src/lean.rs", "search/src/over.rs") for w in IN_THE_THINKING if w.startswith("lean")})
     for word, _ in words:
-        if f'"{word.removeprefix("adviser-") if word.startswith("adviser-") else word}"' not in src(code[word]) and f"{word}=" not in src(code[word]):
+        if f'"{word.removeprefix("adviser-").removeprefix("lean-")}"' not in src(code[word]) and f"{word}=" not in src(code[word]):
             sys.exit(f"the engine of this commit doesn't know {word}=: the pieces' engine has to come first")
 
 
@@ -375,7 +437,7 @@ def tried(cfg):
 def close(cfg, app=None):
     """The settings are closed: both bots are ours, the words are right and have been tried on this very engine, and nothing is open."""
     right_base(cfg, app)
-    if left := still_open(cfg):
+    if left := still_open(chosen(cfg)):
         sys.exit("still open: " + "; ".join(left))
     right_pieces(cfg)
     if {k: v for k, v in (cfg.get("tried") or {}).items() if k in tried(cfg)} != tried(cfg):
@@ -448,7 +510,12 @@ def measured(cfg, got, all_):
                 figs[name + " both files"] = fig(lambda r: arm(r, "both")["ways"][w] - arm(r, "bare")["ways"][w])
             continue
         a = who[0]
+        if part.get("plain"):      # held against the prices of the same evenings, one by one
+            other = got.get("check-ruler" if part["kind"] == "ruler chips" else f"{part['of']}-1", ([], {}))[1]
+            apart = [{"hands": r["hands"], "x": other[n]["arms"][0]["ways"][w] - r["arms"][0]["ways"][w]} for n, r in got[name][1].items() if n in other]
         figs[name], figs[name + " chips"], figs[name + " apart"] = fig(lambda r: arm(r, a)["ways"][w]), fig(lambda r: arm(r, a)["chips"]), fig(lambda r: arm(r, a)["ways"][w] - arm(r, a)["chips"])
+        if part.get("plain"):
+            figs[name + " apart"] = K.of_sessions(apart, lambda r: r["x"]) if len(apart) > 1 else K.Fig(0.0, math.inf)
         figs[name + " forks"] = 100 * sum(arm(r, a)["forks"] for r in rows) / sum(r["hands"] for r in rows)
     return figs, wrong
 
@@ -480,6 +547,15 @@ def looks(cfg, figs):
     sick, bad = [], figs["check-bad"]
     if not (bad.z <= -K.CLEAR and bad.low <= cfg["limits"]["weak"]):
         sick.append(f"the bot that is bad for certain wasn't refused ({bad})")
+    if case_of(cfg) != "b":
+        bad = figs["check-ruler"]
+        if not (bad.z <= -K.CLEAR and bad.low <= cfg["limits"]["weak"]):
+            sick.append(f"at the weak tables the plain file wasn't refused in the council's place ({bad})")
+        sick += [f"{c}: the prices and the plain chips of the same evenings are {figs[c + ' apart']} apart" for c in ("check-ruler-chips", *(f"chips-{k}" for k in cfg["weak"])) if abs(figs[c + " apart"].z) >= 3]
+        if abs((f := over(cfg, figs, "chips", " apart", tests=(1,))).z) >= 3:
+            sick.append(f"the three weak kinds: the prices and the plain chips of the same evenings are {f} apart")
+        if abs((f := over(cfg, figs, "dice", tests=(1,))).z) >= 3:
+            sick.append(f"the same bot with other dice isn't level with itself: {f}")
     sick += [f"{c}: the changed moves and the chips are {figs[c + ' apart']} apart" for c in ("check-bad", "check-mixed", "check-strong") if abs(figs[c + " apart"].z) >= 3]
     groups = [("the strong tables", over(cfg, figs, "strong", " apart")), ("the mixed tables", over(cfg, figs, "mixed", " apart")), ("the weak tables", weak(cfg, figs, " apart"))]
     return sick + [f"{words}: the ruler and the plain chips are {f} apart" for words, f in groups if abs(f.z) >= 3]
@@ -530,7 +606,7 @@ def read(cfg, got):
 
     def row(words, get, names):
         return f"| {words} | {hands([n for n in names if all_[n]['test'] == 1])} | {get('', (1,))} | {get('', (2,))} | **{get('', (1, 2))}** | {get(' chips', (1, 2))} | {forks(names)} |"
-    lines = top + [f"# The pieces' exam: {head}", "", "Our best bot `next` against itself with these pieces (where weak players sit, the best bot of 30 December in both chairs): `" + line_of(cfg) + "`. bb/100, one standard error after the ±.", "", *K.played_from(cfg, got),
+    lines = top + [f"# The pieces' exam: {head}", "", "Our best bot `next` against itself with these pieces" + (" (where weak players sit, the best bot of 30 December in both chairs)" if case_of(cfg) == "b" else "") + ": `" + line_of(cfg) + "`. bb/100, one standard error after the ±.", "", *K.played_from(cfg, got),
                    T.reader_changed(got), "", "Before it: " + "; ".join(cfg["tries before"]) + ".", "", "Why this verdict:", "", *[f"- {w}" for w in why], "",
                    "| Table | Hands a test | Test 1 | Test 2 | Both: the pieces win more | In plain chips | Moves that differ in 100 hands |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     lines.append(row("**Strong players, four tables**", lambda w, t: over(cfg, figs, "strong", w, t), of(cfg, "strong")))
@@ -539,8 +615,11 @@ def read(cfg, got):
     lines.append(row("**Five weak ones, all three kinds**", lambda w, t: weak(cfg, figs, w, t), [n for k in cfg["weak"] for n in of(cfg, k)]))
     lines += [row(f"- `{k}`", lambda w, t, k=k: over(cfg, figs, k, w, t), of(cfg, k)) for k in cfg["weak"]]
     lines.append(row("Two or three weak ones among strangers", lambda w, t: over(cfg, figs, "mixed", w, t), of(cfg, "mixed")))
-    if all(n in figs for n in of(cfg, "shown", (1,))):
-        lines += ["", f"Shown, and it decides nothing: `next` in both chairs at five weak ones, {hands(of(cfg, 'shown', (1,))[:1])} hands of each kind: **{over(cfg, figs, 'shown', tests=(1,))}**; " + ", ".join(f"`{k}` {figs['next-' + k]}" for k in cfg["weak"]) + "."]
+    if case_of(cfg) != "b":
+        lines += ["", f"**In plain chips,** each bot by itself through the first evenings of test 1, {hands([f'chips-{k}' for k in cfg['weak']])} hands: the pieces win **{over(cfg, figs, 'chips', tests=(1,))}** more; " + ", ".join(f"`{k}` {figs['chips-' + k]}" for k in cfg["weak"])
+                  + f". The prices of the same evenings are {over(cfg, figs, 'chips', ' apart', tests=(1,))} away. The same bot with other dice reads {over(cfg, figs, 'dice', tests=(1,))}; the plain file in the council's place {figs['check-ruler']}, in plain chips {figs['check-ruler-chips']}."]
+    elif all(n in figs for n in of(cfg, "shown", (1,))):
+        lines += ["", f"Shown, and it decides nothing: `next` in both chairs at five weak ones, by the prices on new deals, {hands(of(cfg, 'shown', (1,))[:1])} hands of each kind: **{over(cfg, figs, 'shown', tests=(1,))}**; " + ", ".join(f"`{k}` {figs['next-' + k]}" for k in cfg["weak"]) + "."]
     lines += ["", "**The attackers** win this much more from the new bot: " + "; ".join(f"{a} {f} than from {whom} (at most {cfg['limits'][a]:g})" for a, whom, f in attackers(cfg, figs)) + "."]
     if "fcpa6 both files" in figs:
         lines += ["", f"**A clever enemy who holds both files** (it decides nothing): from our bot that asks the second file he wins {figs['fcpa6 both files']} more than from the same bot without that one word with the file's bets, and {figs['wide-t both files']} with wide ones."]
@@ -562,7 +641,11 @@ def errors(cfg, got):
 # --- measuring -------------------------------------------------------------------------------------------
 
 HEAD = "| Part | Hands | One hand is off by, bb | In plain chips | Moves that differ in 100 hands | Core seconds a hand |\n| --- | ---: | ---: | ---: | ---: | ---: |"
-LOOKS = ["small-1", "second-1", "bot-1", "think-1", "formula-1", "amateur-1", "learned-1", "formula-2-bot-1", "learned-2-second-1", "next-formula", "next-amateur", "next-learned", "fcpa6", "wide-t"]
+
+
+def looked_at(cfg):
+    """The parts that `measure` plays: each kind of table once."""
+    return ["small-1", "second-1", "bot-1", "think-1", *(f"{k}-1" for k in cfg["weak"]), "formula-2-bot-1", "learned-2-second-1", *(n for n, p in parts(cfg).items() if p["kind"] in ("shown", "plain", "dice", "ruler", "ruler chips")), "fcpa6", "wide-t"]
 
 
 def spread_of(cfg, p, rows):
@@ -578,7 +661,7 @@ def measure(cfg, sessions, only=()):
     """On practice cards. A part whose file isn't here is left out and said."""
     bins, threads, noise, seconds = os.environ.get("BIN") or os.path.join(K.ROOT, "engine/target/release"), int(os.environ.get("T", 4)), {}, {}
     print(HEAD, flush=True)
-    for name in only or LOOKS:
+    for name in only or looked_at(cfg):
         p = {**parts(cfg)[name], "sessions": sessions}
         try:
             K.begin(cfg, [name], bins)
@@ -594,15 +677,21 @@ def measure(cfg, sessions, only=()):
     return noise, seconds
 
 
+def not_here(cfg):
+    """The files beside ours that aren't on this machine."""
+    return [name for name in advisers(cfg) if not os.path.exists(K.place_of(cfg, name)[0])]
+
+
 def try_all(cfg):
     """A few practice hands at every kind of table, all bots word for word, by the engine that lies here. A file that isn't here is said: that kind of table hasn't been tried."""
     bins, left = os.environ.get("BIN") or os.path.join(K.ROOT, "engine/target/release"), []
     cfg = {**cfg, "session": 12, "attack session": 1}
-    if (name := adviser_of(cfg)) and not os.path.exists(K.place_of(cfg, name)[0]):
-        if not os.path.exists(os.path.expanduser(cfg["stand-in"]["at"])):
-            sys.exit(f"{name} isn't here, nor the stand-in")
-        cfg["files"] = {**cfg["files"], name: cfg["stand-in"]}
-    for name in ["think-1", "small-1", "second-1", "bot-1", *(f"{k}-1" for k in cfg["weak"]), "formula-2-bot-1", "learned-2-second-1", "next-learned", "fcpa6"]:
+    if away := not_here(cfg):
+        there = [x for x in cfg["stand-ins"]["files"] if os.path.exists(os.path.expanduser(x["at"]))]
+        if not there:
+            sys.exit(f"{', '.join(away)} isn't here, nor a stand-in")
+        cfg["files"] = {**cfg["files"], **{name: there[i % len(there)] for i, name in enumerate(away)}}
+    for name in ["think-1", "small-1", "second-1", "bot-1", *(f"{k}-1" for k in cfg["weak"]), "formula-2-bot-1", "learned-2-second-1", *(["chips-learned", "check-ruler", "check-ruler-chips", "check-dice-learned"] if case_of(cfg) != "b" else ["next-learned"]), "fcpa6"]:
         p = {**parts(cfg)[name], "sessions": 4}
         try:
             K.begin(cfg, [name], bins)
@@ -628,7 +717,7 @@ def made_up(cfg, se, true, rng):
     all_ = cfg["parts"]
     f = {n: K.Fig(rng.gauss(true.get(all_[n]["table"] if all_[n]["by"] == "strong" and all_[n]["table"] in true else all_[n]["by"], 0.0), e), e) for n, e in se.items()}
     f.update({n + " apart": K.Fig(0.0, 1.0) for n in all_})
-    return {**f, "check-bad": K.Fig(-50.0, 2.0), "check-mixed": K.Fig(0.0, 1.0), "check-strong": K.Fig(0.0, 1.0)}
+    return {**f, "check-bad": K.Fig(-50.0, 2.0), "check-mixed": K.Fig(0.0, 1.0), "check-strong": K.Fig(0.0, 1.0), "check-ruler": K.Fig(-30.0, 2.0)}
 
 
 def chance(cfg, true, tries=2000):
@@ -656,25 +745,37 @@ def sizes(cfg, free=(17, 16, 12)):
     for k in cfg["weak"]:
         line_(f"- five of `{k}`", of(cfg, k, (1,)), f"{cfg['noise']['weak ' + k]:.1f} bb", over(cfg, se, k, tests=(1,)).se, over(cfg, se, k).se)
     line_("- two or three weak ones among strangers", of(cfg, "mixed", (1,)), f"{cfg['noise']['mixed']:.1f} bb", over(cfg, se, "mixed", tests=(1,)).se, over(cfg, se, "mixed").se)
-    print(f"| shown: `next` at the three weak kinds | {hands(of(cfg, 'shown', (1,))):,} (once) | {' and '.join(format(cfg['noise']['shown ' + k], '.1f') for k in cfg['weak'])} bb | {over(cfg, se, 'shown', tests=(1,)).se:.2f} | |")
+    if case_of(cfg) != "b":
+        for words, by, noise in (("the same evenings in plain chips", "chips", "plain "), ("the same bot with other dice", "dice", "dice ")):
+            print(f"| {words} | {hands(of(cfg, by, (1,))):,} (once) | {' and '.join(format(cfg['noise'][noise + k], '.1f') for k in cfg['weak'])} bb | {over(cfg, se, by, tests=(1,)).se:.2f} | |")
+        print(f"| the plain file in the council's place, by the prices and in chips | {hands(['check-ruler']):,} and {hands(['check-ruler-chips']):,} | {cfg['noise']['ruler']:.1f} and {cfg['noise']['ruler chips']:.1f} bb | {se['check-ruler'].se:.2f} and {se['check-ruler-chips'].se:.2f} | |")
+    else:
+        print(f"| shown: `next` at the three weak kinds | {hands(of(cfg, 'shown', (1,))):,} (once) | {' and '.join(format(cfg['noise']['shown ' + k], '.1f') for k in cfg['weak'])} bb | {over(cfg, se, 'shown', tests=(1,)).se:.2f} | |")
     for a in ("fcpa6", "wide-t"):
         print(f"| {a} | {hands([a]):,} (once) | {cfg['noise'][a]:.1f} bb | {se[a].se:.2f} | |")
     h = {}
     for p in all_.values():
-        words = f"strong: {NAMES[p['table']]}" if p["by"] == "strong" else {**{k: "five weak ones" for k in cfg["weak"]}, "mixed": "weak ones among strangers", "shown": "shown: `next` at five weak ones", "itself": "looks at itself"}.get(p["by"], p["by"])
+        words = f"strong: {NAMES[p['table']]}" if p["by"] == "strong" else {**{k: "five weak ones" for k in cfg["weak"]}, "mixed": "weak ones among strangers", "shown": "shown: `next` at five weak ones", "chips": "the same evenings in plain chips", "dice": "the same bot with other dice", "itself": "looks at itself"}.get(p["by"], p["by"])
         h[words] = h.get(words, 0) + 4 * hours_of(cfg, p)
     print("\n| Table | Core hours | Hours of 17 machines |\n| --- | ---: | ---: |\n" + "\n".join(f"| {k} | {v:.1f} | {v / 68:.2f} |" for k, v in h.items()) + f"\n| **all** | **{sum(h.values()):.0f}** | **{sum(h.values()) / 68:.1f}** |")
     print("\n| Free machines | Hours from the start to the last row |\n| ---: | ---: |\n" + "\n".join(f"| {n} | {max(x for x, _ in machines(cfg, n)):.1f} |" for n in free))
     print("\n| The pieces truly win this much more, bb/100 | Chance of a pass | What refuses them most often |\n| --- | ---: | --- |")
-    for words, x in (*((f"{v:+g} at each strong table, level elsewhere", {"strong": v}) for v in (3.0, 2.0, 1.5, 1.0, 0.5)), ("the same +2 in the mean, all of it at two tables: `small` and `second` +4", {"small": 4.0, "second": 4.0}),
-                     *((f"+2 at each strong table, {v:+g} at every weak and mixed one", {"strong": 2.0, "mixed": v, **dict.fromkeys(cfg["weak"], v)}) for v in (-0.5, -1.0, -2.0)), ("nothing anywhere", {})):
+    case, weak_ = case_of(cfg), lambda v: dict.fromkeys(cfg["weak"], v)
+    true = []
+    if case != "b":
+        true += [(f"{v:+g} at every weak and mixed table, level among strong players", {"mixed": v, **weak_(v)}) for v in (5.0, 4.0, 3.0, 2.5, 2.0, 1.0)]
+        true += [("+4 in the mean of the weak ones, all of it at two kinds: `formula` and `learned` +6", {**weak_(6.0), "amateur": 0.0}), ("+4 at every weak one, -1 at each strong table", {**weak_(4.0), "strong": -1.0})]
+    if case != "a":
+        true += [(f"{v:+g} at each strong table, level elsewhere", {"strong": v}) for v in (3.0, 2.0, 1.5, 1.0, 0.5)] + [("the same +2 in the mean, all of it at two tables: `small` and `second` +4", {"small": 4.0, "second": 4.0})]
+        true += [(f"+2 at each strong table, {v:+g} at every weak and mixed one", {"strong": 2.0, "mixed": v, **weak_(v)}) for v in (-0.5, -1.0, -2.0)]
+    for words, x in (*true, ("nothing anywhere", {})):
         p, why = chance(cfg, {"fcpa6": 0.0, "wide-t": 0.0, **x})
         print(f"| {words} | {p:.0%} | {why} |")
 
 
 for name_, own_ in {"HERE": HERE, "KIT": KIT, "READERS": READERS, "bots": bots, "words_of": lambda cfg, which="A": line_of(cfg) if which == "A" else None, "called": lambda cfg, which="A": "the bot with the pieces", "parts": parts, "names_of": names_of,
                     "key_of": key_of, "hours_of": hours_of, "needs": needs, "line": line, "machines": machines, "ways": ways, "best_way": best_way, "command": command, "load": load, "missing": missing, "checked": checked, "my_list": my_list, "a_piece": a_piece,
-                    "chosen": lambda cfg, word=None: cfg, "differs": lambda cfg, rows: False, "sitting": lambda cfg: [], "typed": lambda cfg, words: None, "base": lambda cfg: "next"}.items():
+                    "chosen": chosen, "differs": lambda cfg, rows: False, "sitting": lambda cfg: [], "typed": lambda cfg, words: None, "base": lambda cfg: "next"}.items():
     for module in (T, B, K):
         if hasattr(module, name_) and not (name_ == "load" and module is K):
             setattr(module, name_, own_)
@@ -699,7 +800,7 @@ if __name__ == "__main__":
         clean, cfg_ = lambda s: s.replace(os.path.expanduser("~"), "~").replace(K.work(), "{W}"), K.settings()
         if not line_of(cfg_):
             sys.exit('"pieces" is empty. PRACTICE=1 shows the practice\'s')
-        for b_ in ("next", "B"):
+        for b_ in ("next", "B") if case_of(cfg_) == "b" else ("next",):
             print(f"{b_}:\n{clean(bots(cfg_, b_)['rival'])}\n\nwith the pieces:\n{clean(bots(cfg_, b_)['both'])}\n")
         print(f"held against each other by {bots(cfg_)['more'].split(':')[0]}:")
     elif what == "try":
@@ -708,11 +809,11 @@ if __name__ == "__main__":
         right_pieces(now)
         practice_folder("try-" + K.git("rev-parse", "--short", "HEAD"))
         given = K.settings()
-        here = not adviser_of(given) or os.path.exists(K.place_of(given, adviser_of(given))[0])
+        away = not_here(given)
         left_ = try_all(given)
         with open(mine, encoding="utf-8") as f_:        # the line may have been filled in meanwhile
-            B.write({**json.load(f_), "tried": {**tried(now), "not tried": left_, "stand-in": None if here else f"{given['stand-in']['how']}, in the place of {adviser_of(given)}, which isn't on this machine"}}, mine)
-        print("everything that could be tried ran, and it is written down" + (f". NOT TRIED, for want of a file: {', '.join(left_)}" if left_ else "") + ("" if here else ". With the stand-in for the second file"))
+            B.write({**json.load(f_), "tried": {**tried(now), "not tried": left_, "stand-in": f"other files of ours in the place of {', '.join(away)}, which this machine doesn't have" if away else None}}, mine)
+        print("everything that could be tried ran, and it is written down" + (f". NOT TRIED, for want of a file: {', '.join(left_)}" if left_ else "") + (f". With stand-ins for {', '.join(away)}" if away else ""))
     elif what == "close":
         with open(mine, encoding="utf-8") as f_:
             B.write(close(json.load(f_)), mine)
@@ -720,7 +821,8 @@ if __name__ == "__main__":
             f_.write(start_script())
         print("closed. Now one commit, and its start text: pieces.py start COMMIT BRANCH ..")
     elif what == "sizes":
-        sizes(K.settings())
+        given = K.settings()
+        sizes(chosen({**given, "pieces": " ".join(given["lines"][rest[0]] if rest[0] in given["lines"] else rest)}) if rest else given)
     elif what == "read":
         cfg_ = K.settings()
         print(read(cfg_, load(cfg_)))
@@ -737,7 +839,9 @@ if __name__ == "__main__":
         if not os.environ.get("LOOK"):
             with open(mine, encoding="utf-8") as f_:
                 now = json.load(f_)
-            B.write({**now, "noise": {**now["noise"], **found[0]}, "seconds": {**now["seconds"], **found[1]}}, mine)
+            case, by = case_of(K.settings()), now["by case"]
+            it = by.get(case, {})
+            B.write({**now, "by case": {**by, case: {**it, "noise": {**it.get("noise", {}), **found[0]}, "seconds": {**it.get("seconds", {}), **found[1]}}}}, mine)
             print("written into the settings")
     elif what == "free" and rest:
         K.play(K.settings(), rest)

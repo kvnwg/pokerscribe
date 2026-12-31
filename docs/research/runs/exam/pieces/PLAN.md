@@ -1,52 +1,62 @@
 # The pieces' exam: our best bot with every piece that has passed
 
-**Status, 31 December 2026, 12:27 UTC: ON HOLD.** The second file `four-flopturn` got a NO on its own test at 12:15 UTC (ahead over four tables, but clearly behind at `small`), so there is no piece to examine. The kit stays for the next form of the second file. No counted hand is played, nothing is adopted.
-
-**What is left before it can start:** the words, `pieces.py measure`, `sizes` and the hands a part (the tables below are still those of the older, longer line of words and of the older rule), `try`, `close`. Measured with `adviser=near adviser-when=shut` on the joined engine, practice cards: a hand is off by 0.24 blinds at five `formula` (0.80 core seconds a hand), 0.32 at `learned` (0.70), and by 1.03 at `second` (0.99) and 0.66 at `small` (0.84), those two without `adviser-when=`. So all three weak kinds by themselves should be affordable.
+**Status, 31 December 2026, 17:07 UTC: IN WORK.** The ruler for the weak tables works (below). The words of the council's piece are known (`deals=2 margin=0.7`); open are the tighter door (`fits=`), the thinking's piece (advisers or `lean=`), the sizes and the try. No counted hand is played.
 
 **Like you're five.** Several of us each built a new part for our bot, and each part was tried by itself. The parts that won go onto one bot. Then the bot with the new parts and our best bot of today sit down in the same chair with the same cards, many thousand times, and we count who has more. The new one has to be clearly better among strong players and must not be worse anywhere else.
 
+## Three cases
+
+Two pieces may pass today, and which ones did decides what is played. The program sees it from the words.
+
+| Case | Which words | Weak tables | Strong tables |
+| --- | --- | --- | --- |
+| **a** | the council alone: `margin=0.7` or `deals=2` (docs/research/runs/council/rest/MORE_DICE_REAL.md on claude/council-judge-1) | `next` in both chairs, **the ruler with new deals** | a small look: among strong players the council is shut, so the two bots are nearly always one |
+| **b** | the thinking alone: `adviser=` and `adviser-and=` ([the panel](../../strong_map/panel/README.md)) | the best bot of 30 December in both chairs, the old ruler, as before | at full size |
+| **both** | words of both | as in a, with all the words | at full size |
+
 ## The engine
 
-It is in this very commit: claude/fresh-eyes-1's join, and on top of it commits of the ruler alone that change no bot: a river of two is played with 24 last cards (bc16532cb of claude/mixed-pots-1), the two bots share their solves (afde84937 of claude/search-road-1, rows the same to the byte), and a mend of `whole_clock`. **Since the join that program asked every move on one core instead of four: seconds that somebody read from it before the mend are far too long.**
+It is in this very commit: main (dec71b75e), the panel's engine (2727eb7ac: `adviser-and=`, `adviser-form=mean|least`, `adviser-when=shut`), and what this exam adds:
+
+- **The ruler with new deals** (`engine/crates/exam/src/seated_prices.rs`; `forks --price-on`). It changes no bot.
+- **`deals=` and `margin=` may stand in the council's name.** Both are off unless named. Until today they were words of trials, and two tests held them out of every name. Those two tests now hold out the words that are still refused, and wrong values of these two. The older exams' own list still keeps both out.
+- From before: a river of two is played with 24 last cards, the two bots share their solves, and a mend of `whole_clock`.
 
 ## The one line that is still open
 
 In [`settings.json`](settings.json), `"pieces"`: the words with a space between them, in any order. For example:
 
 ```
-adviser=four-flopturn adviser-when=shut
+margin=0.7 adviser=near adviser-and=elder adviser-and=other adviser-form=mean adviser-when=shut
 ```
-
-`adviser-when=shut`: the second file is asked only while the council isn't open for this hand. Out since this morning, on their own tests: `gear=`, the new bet sizes, `many=`. The smooth D (`doubles=small`) stays out of this exam by the manager's word: with it the two bots keep different books, and each would have to play evenings of its own.
 
 | Word | Where the program puts it |
 | --- | --- |
-| `adviser=NAME` and `adviser-plays=`, `-lead=`, `-least=`, `-streets=`, `-salt=`, `-when=` | into the thinking. NAME is a file of the settings; its path and card groups are filled in |
-| `many=`, `more-turn=`, `more-river=` | into the thinking. (The new sizes got a NO at 09:47 UTC on 31 December, so the last two are most likely not needed) |
-| `gear=` | in front |
-| `doubles=` (the smooth D) | into the council |
+| `deals=`, `margin=` | into the council |
+| `fits=` | into the council, in the place of its `fits=10:0.2` |
+| `lean=`, `lean-on=NAME` (once for each file), `lean-streets=`, `lean-known=`, `lean-when=` | into the thinking, as soon as the engine has them |
+| `adviser=NAME`, `adviser-and=NAME` (once for each further file), `adviser-form=`, `-plays=`, `-lead=`, `-least=`, `-streets=`, `-salt=`, `-when=` | into the thinking. NAME is a file of the settings: `near`, `elder`, `other`, `coarse`, `four-flopturn`. Its path and its card groups are filled in, and each machine builds the card groups itself |
+| `many=`, `more-turn=`, `more-river=`, `gear=`, `doubles=` | as before. None of them has passed |
 
-`adviser-and=` and `adviser-form=` (several second files, claude/mixed-pots-1, not decided yet) aren't known here: this kit takes one second file. Any other word is refused, and so is a path, a word that stands twice, or a sign that would end the word in the bot's name. `pieces.py names` prints both bots.
+Any other word is refused, and so is a path, a file that is asked twice, a word that stands twice, or a sign that would end the word in the bot's name. `pieces.py names` prints both bots.
 
-**`pieces.py close` checks all the rest,** and refuses if one thing is wrong: both bots of today are, letter for letter, those of `app/play/bots.py` and of their frozen pages; without the pieces the new name is the old one again; the second file is neither our own nor the file of anybody at a counted table, in any form; the engine of the commit knows every word; the seeds, every sha256 and the seconds are there; and these very words have been **tried** on this very engine (`pieces.py try`: a few practice hands at every kind of table, all bots as the exam plays them).
+**`pieces.py close` checks all the rest,** and refuses if one thing is wrong: both bots of today are, letter for letter, those of `app/play/bots.py` and of their frozen pages; without the pieces the new name is the old one again; no adviser is our own file or the file of anybody at a counted table, in any form; the engine of the commit knows every word; the seeds, every sha256 and the seconds are there; and these very words have been **tried** on this very engine (`pieces.py try`: a few practice hands at every kind of table, all bots as the exam plays them).
 
 ## Who sits
 
 | Table | In both chairs, once with the pieces and once without | Why |
 | --- | --- | --- |
 | Strong players, the attackers | `next`, today's best bot ([`FROZEN_NEXT.md`](../told/FROZEN_NEXT.md)), told that it sits alone | it is the one that would play |
-| Five weak ones; two or three weak ones among strangers | the best bot of 30 December ([`FROZEN_BRAVER.md`](../braver/FROZEN_BRAVER.md)) | two bots that both plan ahead against the same weak people drift apart in big pots: 10 to 20 blinds of noise a hand, measured on claude/next-tree-1 and here (below). Nothing could be read |
-| Five weak ones once more | `next` | **shown, and it decides nothing** |
-
-**What that leaves open:** whether the pieces go as well with planning ahead as with the older council at weak tables. The shown figure sees only a big loss.
+| Five weak ones; two or three weak ones among strangers, **if the council changes** (a, both) | `next` too | the piece is one of the council that plans ahead, and the old one has no plan. The old ruler can't see it: two such bots are 15 blinds a hand apart there. The new one can |
+| The same tables, **if only the thinking changes** (b) | the best bot of 30 December ([`FROZEN_BRAVER.md`](../braver/FROZEN_BRAVER.md)), with the old ruler | as this plan had it |
+| Five weak ones once more, in case b | `next`, with the new ruler | **shown, and it decides nothing** |
 
 ## The questions
 
 1. **Strong players, four tables:** five `small`, five `second`, five of the outside bot, and five of ours that think (the file with its mend, solving on every street, their council shut, as it is among five of its kind). The four count alike. *A clear win here is what the pieces are for.*
-2. **Weak players:** five `formula`, five `amateur`, five `learned`, new people every 300 hands; and two or three of each kind among three or two strangers (six kinds of table).
+2. **Weak players:** *A clear win here is what the council's piece is for.* Five `formula`, five `amateur`, five `learned`, new people every 300 hands; and two or three of each kind among three or two strangers (six kinds of table).
 3. **Attackers:** fcpa6 and wide-T on the same deals. fcpa6 is held against today's best and against the bot without its thinking, wide-T against R+, by way of what is known from the exams before (as in the told exam).
-4. **A clever enemy who holds both files,** one line on the page: LBR6 knows our play with every hand. What does he win more from the bot that asks the second file than from the same bot without that one word? It decides nothing.
+4. **A clever enemy who holds our file and the advisers,** one line on the page: LBR6 knows our play with every hand. What does he win more from the bot that asks them than from the same bot without that? It decides nothing.
 5. **How long a move takes:** the first six machines ask both bots the same moves, one after the other with nothing beside them, before anything else.
 
 ## The rule, written before any hand
@@ -64,12 +74,35 @@ adviser=four-flopturn adviser-when=shut
 
    A loss of 2 errors or more at the mixed tables stands in the headline and refuses nothing, as in the told exam. Against R+ and against the bot without its thinking the first two lines aren't reckoned again: `next` is far ahead of both, so whoever holds the line against `next` holds it there.
 3. **One look,** when every row is there. Before that the page names what is missing and shows no figure.
-4. **The exam looks at itself first:** a bot that is bad for certain must be refused; the ruler and the plain chips must agree within 3 errors at three check tables and over all strong, all mixed and all weak tables; the file under a second name must read exactly 0 (at the weak and mixed tables; among strong ones the engine takes no third bot beside the two in one chair); two parts are played on two machines and must be the same digit for digit. If one fails, the exam says nothing.
+4. **The exam looks at itself first:** a bot that is bad for certain must be refused; the ruler and the plain chips must agree within 3 errors at three check tables and over all strong, all mixed and all weak tables; the file under a second name must read exactly 0 (where the old ruler prices weak and mixed tables; elsewhere there is no third bot beside the two in one chair); the new ruler has four checks of its own (below); two parts are played on two machines and must be the same digit for digit. If one fails, the exam says nothing.
 5. **A pass reads "may become our best bot, on the owner's word".** Only where no second one of ours sits at the table: it is told so.
 
-## The ruler
+## The ruler for the weak tables, new here
 
-As in the exams before, every move in which the two bots differ is priced by playing on. **`more:NEW than OLD` where the pieces leave the council alone:** both keep the same books, so both sit in one chair, judge the same hands and share each solve. **`apart:NEW than OLD` if the council changes** (`doubles=`): then the books differ, and each plays an evening of its own. The program chooses by the line.
+**Like you're five.** Two robots would make different moves with the same cards. Who is right? Before, we looked only at the cards that were really dealt, and one unlucky card in a big pot drowned everything. Now we shuffle again a hundred times: everybody who still plays gets other cards that he would have played just the same way so far, and we play each robot's move on to the end on all hundred. Then luck has little to say.
+
+It is the idea of `more_price` (claude/council-judge-1), with three differences:
+
+- **Nobody's book is opened.** Which cards somebody may hold is found out by asking him: a hand stays if he would have done the same with it at each of his moves. So the exam's sealed people can sit there as before.
+- **A coin says before each hand which of the two bots plays it.** Where today's bot always plays, what the new one gains by the spots it comes to later isn't seen; where the new one always plays, it is counted twice. Half and half, it nearly cancels.
+- **A third bot plays on for both** after the tried move: our council without its plan, because a plan inside a plan would take hours. What that leaves out is the reason for the plain chips below.
+
+**How it is held against plain chips:**
+
+| Check | Where | What it says |
+| --- | --- | --- |
+| Made-up bots, exact | `engine/crates/exam/tests/seated_prices.rs`, 60,000 hands at each of four tables (five of each kind; two weak ones among three strong) | prices and chips 0.0, 0.8, 0.0 and 0.6 errors apart, on a figure of 40 to 100 errors |
+| The same by the coin, with a third bot playing on | same place, 80,000 hands | 0.5 errors apart |
+| Two bots that are one | same place | exactly 0 |
+| **In the exam:** both real bots, each by itself, whole evenings of test 1 in plain chips | `chips-formula`, `chips-amateur`, `chips-learned` | if they are 3 errors from the prices **of the same evenings**, for one kind or for all three together, the exam says nothing |
+| **In the exam:** a bot that is bad for certain, the plain file in the council's place | `check-ruler`, and the same evenings in chips | the prices must refuse it, and agree with the chips |
+| **In the exam:** today's bot with other dice (`salt=2`) against itself | `check-dice-` and each kind | must be level within 3 errors: a ruler that pays for being different would show here |
+
+**The plain chips stand on the page beside the verdict,** with their error. They are much coarser than the prices, so the prices decide; but a win that the chips deny isn't believed.
+
+## The ruler everywhere else
+
+As in the exams before, every move in which the two bots differ is priced by playing on. **`more:NEW than OLD`:** both keep the same books, so both sit in one chair, judge the same hands and share each solve. **`apart:NEW than OLD`** with `doubles=` alone: then the books differ, and each plays an evening of its own. The program chooses by the line.
 
 Three things make a figure calmer without moving its mean:
 
@@ -77,75 +110,21 @@ Three things make a figure calmer without moving its mean:
 - **Whole rivers at weak and mixed tables** (`--rivers whole`): 3.49 blinds instead of 4.81 at five `formula`, and no slower.
 - **A part of our hands is asked about:** a fortieth among strong players, a twentieth elsewhere.
 
-**The joined engine needs `--last-cards`,** or `pieces.py try` stops at the first strong table.
-
 ## How many hands, how long, how likely
 
-<!-- sizes: pieces.py sizes -->
-
-| | Hands a test | One hand is off by | Error in one test | Both tests |
-| --- | ---: | ---: | ---: | ---: |
-| **strong players, four tables** | 207,000 |  | 0.48 | 0.34 |
-| - `small` | 60,000 | 2.2 bb | 0.90 | 0.64 |
-| - `second` | 51,000 | 2.0 bb | 0.89 | 0.63 |
-| - the outside bot | 21,000 | 1.0 bb | 0.69 | 0.49 |
-| - five of ours, thinking | 75,000 | 3.5 bb | 1.28 | 0.90 |
-| **tables with weak players, four kinds** | 144,000 |  | 0.79 | 0.56 |
-| - five of `formula` | 60,000 | 4.2 bb | 1.71 | 1.21 |
-| - five of `amateur` | 21,000 | 2.2 bb | 1.52 | 1.07 |
-| - five of `learned` | 27,000 | 2.2 bb | 1.34 | 0.95 |
-| - two or three weak ones among strangers | 36,000 | 3.2 bb | 1.69 | 1.19 |
-| shown: `next` at the three weak kinds | 9,000 (once) | 15.0 and 15.0 and 15.0 bb | 15.81 | |
-| fcpa6 | 20,000 (once) | 1.5 bb | 1.06 | |
-| wide-t | 1,200 (once) | 6.0 bb | 17.32 | |
-
-| Table | Core hours | Hours of 17 machines |
-| --- | ---: | ---: |
-| strong: `small` | 46.7 | 0.69 |
-| strong: `second` | 46.4 | 0.68 |
-| strong: the outside bot | 18.1 | 0.27 |
-| strong: five of ours, thinking | 129.2 | 1.90 |
-| five weak ones | 167.9 | 2.47 |
-| weak ones among strangers | 59.9 | 0.88 |
-| fcpa6 | 6.1 | 0.09 |
-| wide-t | 20.0 | 0.29 |
-| looks at itself | 1.7 | 0.02 |
-| shown: `next` at five weak ones | 10.8 | 0.16 |
-| **all** | **507** | **7.5** |
-
-| Free machines | Hours from the start to the last row |
-| ---: | ---: |
-| 17 | 8.0 |
-| 16 | 8.4 |
-| 12 | 11.0 |
-
-| The pieces truly win this much more, bb/100 | Chance of a pass | What refuses them most often |
-| --- | ---: | --- |
-| +3 at each strong table, level elsewhere | 93% | the four kinds of table with weak players (6%) |
-| +2 at each strong table, level elsewhere | 83% | no clear win (10%) |
-| +1.5 at each strong table, level elsewhere | 49% | no clear win (47%) |
-| +1 at each strong table, level elsewhere | 10% | no clear win (89%) |
-| +0.5 at each strong table, level elsewhere | 1% | no clear win (99%) |
-| the same +2 in the mean, all of it at two tables: `small` and `second` +4 | 81% | no clear win (10%) |
-| +2 at each strong table, -0.5 at every weak and mixed one | 67% | the four kinds of table with weak players (23%) |
-| +2 at each strong table, -1 at every weak and mixed one | 38% | the four kinds of table with weak players (55%) |
-| +2 at each strong table, -2 at every weak and mixed one | 2% | the four kinds of table with weak players (98%) |
-| nothing anywhere | 0% | no clear win (100%) |
-
-<!-- end of sizes -->
-
-**Read it so:** a true +2 bb/100 at the strong tables passes both of their tests about nine times in ten. The whole exam is passed a little less often, because an equal bot is refused at the weak tables now and then by bad luck. A loss of 1 there is refused more often than not, a loss of 2 nearly always.
-
-- **The noise is guessed with room above it.** Measured on 1,200 practice hands a table, with `near` as the second file: `small` 1.7, `second` 0.4, the outside bot 0.3, five who think 2.9, `formula` 3.5, `amateur` 1.3, `learned` 1.7, a mixed table 2.3. The noise is a few huge pots, and 1,200 hands may have met none. The errors on the page come from the exam's own rows.
-- **On the day:** `pieces.py measure` on a machine with all files writes the true words' noise and seconds into the settings, before the close. Then `pieces.py sizes`, and if the hours don't fit, fewer hands before the first row, never after.
+*Being measured.*
 
 ## Trade-offs
 
-- **B and not `next` decides at weak tables** (above). Cost: a loss that only planning bots have would be seen in the shown figure alone, and only if it is big.
+- **In case b the bot of 30 December and not `next` decides at weak tables** (above). A loss that only planning bots have would be seen in the shown figure alone.
+- **Cases a and both: a third bot plays on after a tried move,** and both bots keep their notes from the same hands. Neither the prices nor their error know what that costs. The plain chips are there to find it; they can see a mistake of about 6 bb/100, not one of 2.
+- **Prices from 100 deals and not 200.** The mean stays. Measured on practice cards: 25 deals 3.7 blinds a hand off, 100 deals 1.2 (the council without its plan against the file, `formula`).
+- **Case a: the strong tables are a small look.** The council was open at 0 of 1,226 decisions among strangers (claude/fresh-eyes-1), so nearly everything there is exactly 0. If it isn't, the error on the page shows it, and the limits count the error.
+- **A council that dares more may pay a cheat who plays the fool,** and nobody in this exam does that. The attackers here know our play but don't pretend. `next` sits only where it is told that it is alone, and there a cheat had already been counted ([`../told/RESULTS.md`](../told/RESULTS.md)); with `margin=` or `deals=` he hasn't been. **That needs its own run before a pass is taken, and it isn't in this kit.**
 - **Mixed tables: six kinds of table instead of the told exam's 24.** They are only named in the headline here and not the question.
 - **A fortieth or a twentieth of our possible hands is asked about** instead of all. The mean stays, the noise grows; checked in [`../told/fewer_questions`](../told/fewer_questions/README.md).
 - **wide-T plays 1,200 hands** instead of 8,000, because he is asked about three bots and costs about a minute a hand. His limit is far off (R+ loses 150 more to him), and the known part of that sum is wider than his own error.
-- **Not in it:** BR6 (it can't run on a bot that thinks), somebody who fakes weakness (the council's doors are the old ones; with `doubles=` they aren't, and the cheat of claude/search-road-1 is the only word on it), 50 blinds and uneven stacks, the hole finder.
+- **Not in it:** BR6 (it can't run on a bot that thinks), somebody who fakes weakness (above), 50 blinds and uneven stacks, the hole finder.
 
 ## How to play it
 
@@ -160,10 +139,12 @@ python3 docs/research/runs/exam/pieces/pieces.py try
 python3 docs/research/runs/exam/pieces/pieces.py close
 ```
 
-4. One commit (settings, `free.sh`). Then `pieces.py start COMMIT BRANCH BRANCH ..` prints the one text for all machines ([`START.md`](START.md)). Files: `five` with its mend, `small`, `second`, the outside bot, and `four-flopturn` (1.3 GB) on **every** machine if `adviser=` is in it.
+4. One commit (settings, `free.sh`). Then `pieces.py start COMMIT BRANCH BRANCH ..` prints the one text for all machines ([`START.md`](START.md)). Files: `five` with its mend, `small`, `second`, the outside bot, and every adviser of the line on **every** machine (`near`, `elder`, `other`, `coarse` in their small form; `four-flopturn` 1.3 GB).
 5. When all rows are there: `pieces.py collect BRANCH ..`, then `pieces.py read`, once.
 
-## The practice evening (31 December, 10:13 to 11:27 UTC)
+
+
+## The first practice evening (31 December, 10:13 to 11:27 UTC, the older form of this kit)
 
 One machine as 1/1, through `free.sh`, on the joined engine with the 24 last cards, with `near` in the place of `four-flopturn` (which isn't on this machine), practice seeds, sessions of 20 hands, two a part, pushing to a copy of the repository.
 
