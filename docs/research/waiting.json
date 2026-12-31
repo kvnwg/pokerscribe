@@ -1318,7 +1318,7 @@
    "name": "how-much-to-bring",
    "worth": "middle",
    "what": "More chips where the others are weak, and the book for fewer chips at weak tables",
-   "figure": "200 blinds instead of 100: +16.0 ± 2.3 bb/100 for us alone at five weak ones, +31.2 ± 3.5 where all of them have 200 as well, only +2.3 ± 1.1 where two of five are weak; 50 instead of 100 loses 16.6 ± 2.0. 1.9 million recorded hands say that loose people do go on paying when they are deep. A cheat's strike is worth twice as much there (0.17 ± 0.04 a hand; the price 0.19 has no room to spare)",
+   "figure": "ANSWERED on the lab file, council on, thinking off: 200 blinds to a table full of weak players (+16.1 ± 2.3 bb/100 for us alone, +31.2 ± 3.5 where all have 200), 100 or 200 where strangers sit (+2.3 ± 1.1), never 50 (-11.3 ± 1.2). 1.9 million recorded hands back the direction, not the size. A cheat's strike is worth twice as much there (0.17 ± 0.04 a hand; the price 0.19 has no room to spare)",
    "where": "docs/research/runs/brainstorm/README.md",
    "state": "done",
    "waits_for": [],
