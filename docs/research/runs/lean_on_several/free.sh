@@ -1,7 +1,7 @@
 #!/bin/bash
 # The blocks of README.md here that free machines play (4 cores, 15 GB of memory, $0). Rows are never read here: they go packed to the machine's own branch, and claude/search-road-1 reads them once.
 #   COMMIT=<40 letters> MACHINE=1/6 BRANCH=claude/its-own bash docs/research/runs/lean_on_several/free.sh       starts it detached and comes back at once. The same line goes on after any stop
-#   RUN=again ... or RUN=turn ...      the river again on fresh hands, or the turn: the same machines, only when the manager says so
+#   RUN=again ..., RUN=turn ... or RUN=flop ...      the river again on fresh hands, the turn, the flop: the same machines, only when the manager says so
 #   RUN=enemy ...                      what an enemy who knows everything wins on the river (`truth`, enemy.sh). It hangs on no other run
 #   BLOCKS="0 1 2 3" ...               other blocks of its table than its own, for when fewer than six machines share a run
 #   [RUN=...] bash .../free.sh look    what it is doing
@@ -21,8 +21,9 @@ case $RUN in
   river) SEEDS=(1322291 1322292 1322293) STREET=3 BLOCKS_OF=(- "2 3" "4 5" "2 3" "4 5" "2 3" "4 5") SIZE=${SIZE:-40000};;
   again) SEEDS=(1322301 1322302 1322303) STREET=3 BLOCKS_OF=(- "2 3" "4 5" "2 3" "4 5" "2 3" "4 5") SIZE=${SIZE:-40000};;
   turn)  SEEDS=(1322311 1322312 1322313) STREET=2 BLOCKS_OF=(- "0 1 2" "3 4 5" "0 1 2" "3 4 5" "0 1 2" "3 4 5") SIZE=${SIZE:-6000};;
+  flop)  SEEDS=(1322318 1322319 1322320) STREET=1 BLOCKS_OF=(- "0 1 2" "3 4 5" "0 1 2" "3 4 5" "0 1 2" "3 4 5") SIZE=${SIZE:-4000};;
   enemy) SEEDS=(1322315 1322316 1322317) STREET=3 BLOCKS_OF=(- "0 1 2" "3 4 5" "0 1 2" "3 4 5" "0 1 2" "3 4 5") SIZE=${SIZE:-20000};;
-  *) echo "RUN=river, again, turn or enemy"; exit 1;;
+  *) echo "RUN=river, again, turn, flop or enemy"; exit 1;;
 esac
 
 J=docs/research/runs/lean_on_several

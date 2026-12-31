@@ -104,6 +104,7 @@ Seeds 1,322,281 to 1,322,320 (`docs/research/seeds.json`, `lean-on-several`):
 | 301 to 303 | the river again, only after a yes |
 | 311 to 313 | the turn, only after a yes that stands |
 | 315 to 317 | the enemy on the river |
+| 318 to 320 | the flop, in the night after the turn |
 | the rest | held |
 
 ## What this can't see
@@ -119,7 +120,15 @@ Seeds 1,322,281 to 1,322,320 (`docs/research/seeds.json`, `lean-on-several`):
 - **What leans:** the other player's hands at the start of the flop, and all his moves on the flop, in every bet and raise that the solve looks at.
 - **What doesn't:** what the hand is worth when the flop is over. That stays priced as today: our own file plays the turn and the river, and the other player picks freely among his ways to go on. So the further a mistake of his lies in the hand's future, the less the flop answer reaches for it. The turn has the same edge, one street later; the river has none.
 - To let the prices lean too, the leaf tables would have to be made anew from several files. That is a bigger matter (a table for each file, hours of building), and I would only ask for it if the turn says yes and the flop as it is wins little.
-- **Trying it for strength** is the same test with `lean-streets=flop` and only flop decisions judged. It should wait for the turn: a turn that says no makes a flop yes unlikely.
+
+**Its test (planned at 17:20 UTC, before any figure of the repeat, the turn or the flop):** the same as the turn's, in the night after it (`RUN=flop`).
+
+- The three tables, the files, the forms (0.5, 0.75, and 0.5 on `five` alone as the control) and the way to pay are those of the turn. The bot thinks as today's best does, on every street; only flop decisions are judged (`--from 1 --to 1`) and only they lean (`lean-streets=flop`).
+- **One share decides, the same as on the turn**, by the same line: better than the step by the mean at the three tables together by 2 errors; or as good (within one error, or ahead) and at no table under today's thinking.
+- **It is played whatever the turn says**, as the machines are free in the night, but it is judged alone: a yes on the turn doesn't help it.
+- **24,000 hands at each table**, about 5,600 flop decisions. By the spread in 33 practice decisions that is about ± 0.15 bb/100 a table for lean 0.5, ± 0.3 for 0.75 and for the step. Seeds 318 to 320.
+- **What it sees less well than the turn's:** after the flop decision our plain file plays the turn and the river, not the thinking bot. The later the street, the less this matters; here it matters most.
+- **A warning from the practice rows** (33 decisions, by what the files say and not by who sat there): leaning on the flop didn't win more even from the files themselves (-0.01 to -0.05 bb a decision, about the size of the error). On the river it plainly did. The prices at the flop's end, which don't lean, may be the reason. So I expect less here than on the river.
 
 ## What an enemy makes of it (written at 17:00 UTC, before a figure was seen)
 

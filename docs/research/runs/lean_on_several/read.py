@@ -10,7 +10,7 @@ from math import sqrt
 
 FORMS = ["lean 0.25", "lean 0.5", "lean 0.5 on five alone", "lean 0.75 (a look)"]
 STEP, SHARES = "the step by the mean", FORMS[:2]
-TURN = FORMS[1:]  # the turn: no 0.25, and one share alone decides, the one that the river's repeat preferred
+TURN = FORMS[1:]  # the turn and the flop: no 0.25, and one share alone decides, the one that the river's repeat preferred
 
 
 def rows(paths, street):
@@ -75,7 +75,7 @@ def main(args):
     street = 3
     if args[0] == "--street":
         street, args = int(args[1]), args[2:]
-    if street == 2:
+    if street < 3:
         FORMS, SHARES = TURN, TURN[:1]
     if args[0] == "--share":
         SHARES, args = [f for f in FORMS if f.split()[1] == args[1] and "five" not in f], args[2:]
@@ -98,7 +98,11 @@ def main(args):
         behind = [i + 1 for i, f in enumerate(each) if f[0] < 0]
         print(f"{name}: {'YES, better than the step by 2 errors' if better else 'YES, as good as the step and at no table behind today' if as_good and not behind else 'NO'}"
               f" (less the step {cell((d, e))}; behind today at table {behind or 'none'})")
-
+    # The second question of the repeat: is 0.75 over 2 errors better than 0.5 at the three tables together, and at no table behind it?
+    far, half = (next(f for f in FORMS if f.split()[1] == share and "five" not in f) for share in ("0.75", "0.5"))
+    each = [figure(less(won[far], won[half]), hands) for won, _, hands, _ in tables]
+    d, e = mean(each)
+    print(f"0.75 less 0.5: {', '.join(cell(f) for f in each)}; together {cell((d, e))}: {'0.75 IS BETTER' if d > 2 * e and min(f[0] for f in each) >= 0 else 'NOT SHOWN'}")
 
 if __name__ == "__main__":
     main(sys.argv[1:])
