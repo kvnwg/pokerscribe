@@ -538,6 +538,66 @@ fn where_the_file_is_lost_the_searchers_own_moves_stay() {
     assert!(Named::parse("streets=river&known=0.01&unless=lost@x").is_err() && Named::parse("streets=flop+river&live=98/2/c40&unless=lost@x").is_err());
 }
 
+/// Nor is anything else asked of a file that is lost, once `unless=lost` says that its silence means nothing: a river's `step=` isn't taken from it, for a small step from calling with
+/// anything calls with nearly anything, and the second file (`adviser=`) isn't asked, for the play-outs would be of players who call everything. At other stacks than the file's own this holds
+/// without the word, as for `known=`.
+#[test]
+fn where_the_file_is_lost_no_step_is_taken_from_it_and_nobody_is_asked() {
+    use search::adviser::{Adviser, Them, Words};
+    let bp = Arc::new(blueprint());
+    let play = |words: &str| {
+        let named = Named::parse(&format!("streets=flop+turn+river&blind=0.2&live=98/2/c40&live-turn=48/8/c40&iters=30/100&known=0.01{words}@x")).unwrap();
+        let menus = Arc::new(bp.game().menus().clone());
+        let over = Over::new(Arc::clone(&bp), menus, named.settings, Limit::default(), named.turn).unwrap().read_by(bp.clone()).looking_on(bp.clone()).staying(named.near);
+        over.staying_on_the_river(named.near_river)
+    };
+    let them = || Them { plays: bp.clone(), reads: Some(bp.clone()) };
+    let mut words = Words::parse("second?tables=cards").unwrap();
+    words.read("plays", "100").unwrap();
+    let adviser = || Arc::new(Adviser::new(words.clone(), them(), them(), Arc::new(bp.game().menus().clone())));
+    let (rests, stepped, known, still) = (play("&unless=lost"), play("&unless=lost&step=4"), play(""), play("&step=4"));
+    let (asking, always) = (rests.advised_by(adviser()), known.advised_by(adviser()));
+    let (fold, call, check, to) = (Action::Fold, Action::Call, Action::Check, Action::RaiseTo);
+    let says = |who: &Over<TableBlueprint<Category>>, state: &State, hole| {
+        let mut out = lbr::ActionProbs::new();
+        lbr::Strategy::action_probs(who, &PublicState::new(state), hole, &mut out);
+        out.as_slice().to_vec()
+    };
+    let asked = |who: &Over<TableBlueprint<Category>>| who.adviser().unwrap().counts().asked;
+    // As above; then nobody bets up to the river, where the first one checks or bets a part of what is left. And an ordinary pot, which the file knows.
+    for (stacks, before, bet, lost) in [(6_000, vec![to(300), fold, fold, to(2_000), call], 2_000, true), (2_000, vec![to(300), fold, fold, to(1_400), call], 300, true), (2_000, vec![to(300), fold, fold, call], 300, false)] {
+        let own = stacks == 2_000;
+        let mut start = State::from_seed(&nlhe::Config::new(&[stacks; PLAYERS], 50, 100, 0, 0).unwrap(), 11);
+        before.into_iter().for_each(|a| start.apply(a).unwrap());
+        let mut others = 0;
+        let was = [asked(&asking), asked(&always)];
+        for more in [vec![check], vec![check, check, check, check, check], vec![check, check, check, check, to(bet)]] {
+            let mut state = start.clone();
+            more.into_iter().for_each(|a| state.apply(a).unwrap());
+            assert_eq!(bp.decision_point(&PublicState::new(&state)).is_none(), lost, "{stacks}");
+            for c in (0..1326).step_by(29) {
+                let hole = combo_cards(c);
+                if state.board().iter().any(|b| hole.contains(b)) {
+                    continue;
+                }
+                let plain = says(&rests, &state, hole);
+                let (step, second) = (says(&stepped, &state, hole), says(&asking, &state, hole));
+                others += usize::from(says(&still, &state, hole) != plain);
+                says(&always, &state, hole);
+                match lost {
+                    true => assert_eq!((&step, &second), (&plain, &plain), "{stacks}"),
+                    false => assert_eq!(step, says(&still, &state, hole)),
+                }
+            }
+        }
+        let now = [asked(&asking) - was[0], asked(&always) - was[1]];
+        println!("{stacks}, lost {lost}: {others} hands otherwise with a step that doesn't rest, asked {now:?}");
+        // Without the word, at the file's own stacks, the step and the second file stay as they were, and that is another bot.
+        assert_eq!(others > 5, own, "{others}");
+        assert_eq!(now.map(|n| n > 20), [!lost, own], "{now:?}");
+    }
+}
+
 #[test]
 fn search_over_a_strategy_works_its_leaf_values_out_as_the_files_own_searcher_does() {
     let bp = Arc::new(blueprint());

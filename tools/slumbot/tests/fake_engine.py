@@ -172,7 +172,7 @@ def match(args) -> int:
     deals, seed = int(o["--deals"]), int(o["--seed"])
     against = o.get("--against", "blueprint")
     r = rng_for("match", play_key(args))
-    jitter = (time.time_ns() % 1000) * 1e-13
+    jitter = (1 + os.getpid() % 9973) * 1e-13     # AIVAT's last bits: another in every process. The clock's last digits, which stood here, were the same twice once in a thousand runs
     knobs = side_b_knobs(o)
     h_edge = float(os.environ.get(f"{knobs}EDGE", "-0.5")) if knobs else 0.0
 

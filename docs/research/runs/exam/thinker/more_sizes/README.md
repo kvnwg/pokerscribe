@@ -4,7 +4,26 @@
 
 It would be strength against anybody, and not a trick. So the first question is what it brings against a perfect opponent.
 
-**The paper, 20:39 UTC: yes.** Three more bets for our bot alone (a quarter, a third and three quarters of the pot) are worth **0.36 ± 0.05 bb/100 against a perfect opponent**, on fresh spots. 0.15 was asked. So they are built, off by default, and a kit asks what our real bot makes of them in its limited time.
+**The answer, 31 December, 09:47 UTC: NO. Against opponents who think, our whole bot wins nothing more with them: -0.01 ± 0.06 bb/100.** On paper three more bets for our bot alone (a quarter, a third and three quarters of the pot) are worth 0.36 ± 0.05 bb/100 against a perfect opponent. Our real bot, in its limited time, gets none of it. The words stay in the engine, off; they don't go into the next exam.
+
+## What came out
+
+Read once, at 09:47 UTC on 31 December, by the rule below, from six machines' rows (`rows/`, 59 blocks and 20 at the outside bot's table; 76 evenings of 150 hands at each table: `small` has no more, and what the other three have above that is left out, as the rule says). bb/100 that the bot with the new sizes wins more than the same one without, plus or minus one standard error:
+
+| Five of | They think (this decides) | As files |
+| --- | ---: | ---: |
+| the outside bot | +0.15 ± 0.09 | +0.15 ± 0.10 |
+| `second` | -0.07 ± 0.10 | -0.00 ± 0.10 |
+| `small` | -0.11 ± 0.16 | -0.01 ± 0.12 |
+| five of our own, who think anyway | -0.01 ± 0.09 | -0.01 ± 0.09 |
+| **All four, each alike** | **-0.01 ± 0.06** | **+0.03 ± 0.05** |
+
+- **The rule says NO:** 2.5 errors over nothing were asked, it is -0.2. As files it is 0.6 of an error, so ONLY FROM FILES isn't it either.
+- **It isn't a question of more hands.** The error is 0.06 and 0.09 was the most allowed. Whatever is there is most likely under 0.12, a third of what the paper promised.
+- **Nor do strangers misread the small bets,** as one might have feared or hoped: what they give as files and as thinkers is the same (+0.04 ± 0.05).
+- **It costs time:** a turn takes 3.1 seconds in the middle instead of 1.9, 95 of 100 stay under 5.3 instead of 3.4; the slowest move of all is the same (7.6).
+
+**Why the paper's 0.36 doesn't arrive, nobody has measured.** The paper solved every spot to the end and to a tenth of a percent of the pot, let our bot make every bet that the solve likes, and told the other one our whole plan. The real bot has a second or two, ends the turn at the river card by the file's own play, and may make a new bet only as often as the file makes its nearest neighbour. Which of these eats the gain is a question for the lab, and only worth asking if somebody has a better idea for one of them. Until then: more sizes on paper are no forecast of more sizes in the bot.
 
 ## What the paper says
 
@@ -93,6 +112,8 @@ More river cards don't pay, and 15 or 40 blinds make no difference; the kit take
 The outside bot's table then needs **as many rounds as the first machine got through at each of its three** (`play.sh look` says how many), at 13 minutes a round here: 16 rounds are 3.5 hours of one machine, or 1.2 of three.
 
 ### For the free machines
+
+**Status: played and read.** The first machine began at 02:41 UTC on 31 December (commit fa4196f27), the last rows came at 08:57: in the end three machines for the three tables and three for the outside bot's. Nobody looked at a figure before 09:47 UTC.
 
 Four cores and 15 GB of memory, $0. The first one needs `five` in its small form with its mend, `small` and `second`; whoever is missing is left out and said so. The other ones need `five`, its mend and the outside bot. The program finds them by their sha256 in the exams' usual places (`~/bots/five`, `~/bots/stranger`, `~/bots/second`, `~/braver-exam/B`, `~/thinker-exam/B`, `~/bots/outside`), and builds card groups that aren't there (20 minutes each).
 
