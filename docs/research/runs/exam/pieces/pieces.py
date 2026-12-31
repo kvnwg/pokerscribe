@@ -38,7 +38,7 @@ CLOCKS = 6          # so many machines ask the clock before they play
 # --- the words of the pieces ---------------------------------------------------------------------------
 
 # Where a word stands in the bot's name. A word that isn't here is refused: then somebody has to say here where it belongs.
-IN_THE_THINKING = ("adviser", "adviser-plays", "adviser-lead", "adviser-least", "adviser-streets", "adviser-salt", "many", "more-turn", "more-river")
+IN_THE_THINKING = ("adviser", "adviser-plays", "adviser-lead", "adviser-least", "adviser-streets", "adviser-salt", "adviser-when", "many", "more-turn", "more-river")
 IN_THE_COUNCIL = ("doubles",)
 IN_FRONT = ("gear",)
 
@@ -465,9 +465,9 @@ def weak(cfg, figs, what="", tests=(1, 2)):
     return K.average([over(cfg, figs, k, what, tests) for k in cfg["weak"]])
 
 
-def with_weak(cfg, figs, what="", tests=(1, 2)):
-    """Every table where weak players sit: the three kinds and the mixed tables, the four counting alike."""
-    return K.average([over(cfg, figs, k, what, tests) for k in (*cfg["weak"], "mixed")])
+def strangers(cfg, figs, what="", tests=(1, 2)):
+    """The strong tables without our own five, each counting the same."""
+    return K.average([over(cfg, figs, "strong", what, tests, table=t) for t in STRONG if t != "think"])
 
 
 NAMES = {"small": "`small`", "second": "`second`", "bot": "the outside bot", "think": "five of ours, thinking"}
@@ -488,17 +488,19 @@ def judged(cfg, figs):
     lim, sick, fails = cfg["limits"], looks(cfg, figs), []
     if (f := over(cfg, figs, "strong")).low <= lim["strong"]:
         fails.append(f"the four strong tables: {f}, the limit is {lim['strong']:g}, error included")
+    if (f := strangers(cfg, figs)).low <= lim["strong"]:
+        fails.append(f"the three strangers alone: {f}, the limit is {lim['strong']:g}, error included")
     fails += [f"{NAMES[t]}: {f}, two errors or more behind" for t in STRONG if (f := over(cfg, figs, "strong", table=t)).z <= -2]
-    if (f := with_weak(cfg, figs)).low <= lim["weak"]:
-        fails.append(f"the four kinds of table with weak players: {f}, the limit is {lim['weak']:g}, error included")
-    fails += [f"{'the mixed tables' if k == 'mixed' else f'five of {k}'}: {f}, 2.5 errors or more behind" for k in (*cfg["weak"], "mixed") if (f := over(cfg, figs, k)).z <= -K.CLEAR]
+    fails += [f"five of {k}: {f}, the limit is {lim['weak']:g}, error included" for k in cfg["weak"] if (f := over(cfg, figs, k)).low <= lim["weak"]]
     for a, whom, f in attackers(cfg, figs):
         if K.too_much(cfg, a, f):
             fails.append(f"{a}: he wins {f} more than from {whom}, the limit is {lim[a]:g}, error included")
-    wins = {"among strong players": [over(cfg, figs, "strong", tests=(t,)) for t in (1, 2)], "at the weak tables": [weak(cfg, figs, tests=(t,)) for t in (1, 2)]}
-    clear = [f"a clear win {k}, in both tests" for k, two in wins.items() if all(f.z >= K.CLEAR for f in two)]
+    strong, alone, five = ([get(cfg, figs, tests=(t,)) for t in (1, 2)] for get in (lambda *a, **k: over(*a, "strong", **k), strangers, weak))
+    clear = ["a clear win among strong players, in both tests"] if all(f.z >= K.CLEAR for f in strong) and all(f.z >= 2 for f in alone) else []
+    clear += ["a clear win at the weak tables, in both tests"] if all(f.z >= K.CLEAR for f in five) else []
     said = "the exam says nothing" if sick else "don't adopt" if fails or not clear else "passes"
-    return said, sick + fails + (clear or ["no clear win: " + "; ".join(f"{k} {a} and {b}" for k, (a, b) in wins.items())])
+    both = lambda two: "{} and {}".format(*two)
+    return said, sick + fails + (clear or [f"no clear win: among strong players {both(strong)}, the three strangers alone {both(alone)}; at the weak tables {both(five)}"])
 
 
 def attackers(cfg, figs):
@@ -519,6 +521,8 @@ def read(cfg, got):
         return "\n".join(top + ["**No verdict. Nothing is read until this is right:**", "", *[f"- {w}" for w in wrong]])
     said, why = judged(cfg, figs)
     head = {"passes": "passes: the bot with the pieces may become our best bot, on the owner's word"}.get(said, said)
+    if said != "the exam says nothing" and (f := over(cfg, figs, "mixed")).z <= -2:
+        head += f". CLEARLY BEHIND AT MIXED TABLES: {f}"
     hands = lambda names: f"{sum(all_[n]['sessions'] * all_[n]['hands'] for n in names):,}"
     forks = lambda names: f"{sum(figs[n + ' forks'] for n in names) / len(names):.1f}"
 
@@ -529,8 +533,8 @@ def read(cfg, got):
                    "| Table | Hands a test | Test 1 | Test 2 | Both: the pieces win more | In plain chips | Moves that differ in 100 hands |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     lines.append(row("**Strong players, four tables**", lambda w, t: over(cfg, figs, "strong", w, t), of(cfg, "strong")))
     lines += [row(f"- five of {NAMES[t]}" if t != "think" else f"- {NAMES[t]}", lambda w, x, t=t: over(cfg, figs, "strong", w, x, table=t), of(cfg, "strong", table=t)) for t in STRONG]
-    lines.append(row("**Tables with weak players, four kinds**", lambda w, t: with_weak(cfg, figs, w, t), [n for k in (*cfg["weak"], "mixed") for n in of(cfg, k)]))
-    lines.append(row("Five weak ones, all three kinds", lambda w, t: weak(cfg, figs, w, t), [n for k in cfg["weak"] for n in of(cfg, k)]))
+    lines.append(row("The three strangers alone", lambda w, t: strangers(cfg, figs, w, t), [n for t in STRONG if t != "think" for n in of(cfg, "strong", table=t)]))
+    lines.append(row("**Five weak ones, all three kinds**", lambda w, t: weak(cfg, figs, w, t), [n for k in cfg["weak"] for n in of(cfg, k)]))
     lines += [row(f"- `{k}`", lambda w, t, k=k: over(cfg, figs, k, w, t), of(cfg, k)) for k in cfg["weak"]]
     lines.append(row("Two or three weak ones among strangers", lambda w, t: over(cfg, figs, "mixed", w, t), of(cfg, "mixed")))
     if all(n in figs for n in of(cfg, "shown", (1,))):
@@ -642,7 +646,7 @@ def sizes(cfg, free=(17, 16, 12)):
     line_("**strong players, four tables**", of(cfg, "strong", (1,)), "", over(cfg, se, "strong", tests=(1,)).se, over(cfg, se, "strong").se)
     for t in STRONG:
         line_(f"- {NAMES[t]}", of(cfg, "strong", (1,), table=t), f"{cfg['noise']['strong ' + t]:.1f} bb", over(cfg, se, "strong", tests=(1,), table=t).se, over(cfg, se, "strong", table=t).se)
-    line_("**tables with weak players, four kinds**", [n for k in (*cfg["weak"], "mixed") for n in of(cfg, k, (1,))], "", with_weak(cfg, se, tests=(1,)).se, with_weak(cfg, se).se)
+    line_("the three strangers alone", [n for t in STRONG if t != "think" for n in of(cfg, "strong", (1,), table=t)], "", strangers(cfg, se, tests=(1,)).se, strangers(cfg, se).se)
     for k in cfg["weak"]:
         line_(f"- five of `{k}`", of(cfg, k, (1,)), f"{cfg['noise']['weak ' + k]:.1f} bb", over(cfg, se, k, tests=(1,)).se, over(cfg, se, k).se)
     line_("- two or three weak ones among strangers", of(cfg, "mixed", (1,)), f"{cfg['noise']['mixed']:.1f} bb", over(cfg, se, "mixed", tests=(1,)).se, over(cfg, se, "mixed").se)

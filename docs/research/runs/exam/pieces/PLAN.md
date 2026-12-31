@@ -4,23 +4,23 @@
 
 **Like you're five.** Several of us each built a new part for our bot, and each part was tried by itself. The parts that won go onto one bot. Then the bot with the new parts and our best bot of today sit down in the same chair with the same cards, many thousand times, and we count who has more. The new one has to be clearly better among strong players and must not be worse anywhere else.
 
-## Questions to the manager
+## The engine
 
-1. **Seeds, please:** a block of 40 for the deals (30 are used, 10 held), and two seeds of weak people, one a test.
-2. **The engine is in this very commit.** It is claude/fresh-eyes-1's join (418d45a2b, on main fd0f6d12f) and, on top of it, two commits that change no bot: (a) a river of two is played with 24 last cards (bc16532cb of claude/mixed-pots-1); without it the strong tables cost four times the hours; (b) a mend of `whole_clock`: since the join it asked every move on one core instead of four, so its seconds were far too long. **Seconds that somebody has read from the join's own `whole_clock` are wrong in the same way.** If another join comes, both have to go along.
-3. **The smooth D isn't in that join** (`doubles=small`, 716a246f0). If it shall sit too, the word has to come into the engine first, then `pieces.py measure` once more: the two bots then keep different books and play evenings of their own (`apart:`), and neither the noise nor the hours of that are measured here.
+It is in this very commit: claude/fresh-eyes-1's join, and on top of it commits of the ruler alone that change no bot: a river of two is played with 24 last cards (bc16532cb of claude/mixed-pots-1), the two bots share their solves (afde84937 of claude/search-road-1, rows the same to the byte), and a mend of `whole_clock`. **Since the join that program asked every move on one core instead of four: seconds that somebody read from it before the mend are far too long.**
 
 ## The one line that is still open
 
 In [`settings.json`](settings.json), `"pieces"`: the words with a space between them, in any order. For example:
 
 ```
-adviser=four-flopturn many=1000/2000 gear=unsure/3/50/blind-river=0.05&step=4 doubles=small
+adviser=four-flopturn adviser-when=shut
 ```
+
+`adviser-when=shut`: the second file is asked only while the council isn't open for this hand. Out since this morning, on their own tests: `gear=`, the new bet sizes, `many=`. The smooth D (`doubles=small`) stays out of this exam by the manager's word: with it the two bots keep different books, and each would have to play evenings of its own.
 
 | Word | Where the program puts it |
 | --- | --- |
-| `adviser=NAME` and `adviser-plays=`, `-lead=`, `-least=`, `-streets=`, `-salt=` | into the thinking. NAME is a file of the settings; its path and card groups are filled in |
+| `adviser=NAME` and `adviser-plays=`, `-lead=`, `-least=`, `-streets=`, `-salt=`, `-when=` | into the thinking. NAME is a file of the settings; its path and card groups are filled in |
 | `many=`, `more-turn=`, `more-river=` | into the thinking. (The new sizes got a NO at 09:47 UTC on 31 December, so the last two are most likely not needed) |
 | `gear=` | in front |
 | `doubles=` (the smooth D) | into the council |
@@ -49,27 +49,21 @@ adviser=four-flopturn many=1000/2000 gear=unsure/3/50/blind-river=0.05&step=4 do
 
 ## The rule, written before any hand
 
-1. **A clear win:** 2.5 errors in test 1 and 2.5 again in test 2 on fresh cards and fresh people, *either* over the four strong tables together *or* over the three weak kinds together.
-2. **No loss,** both tests together:
+1. **A clear win:** *either* over the four strong tables together 2.5 errors in test 1 and 2.5 again in test 2 on fresh cards, and in each test at least 2 errors over the three strangers alone; *or* 2.5 and 2.5 over the three weak kinds together, on fresh cards and fresh people.
+2. **No loss,** both tests together. These are the owner's lines ([`../thinker/PLAN.md`](../thinker/PLAN.md), "The rule"):
 
 | Line | It refuses if |
 | --- | --- |
-| The four strong tables together | not better than -0.75, error included (1.96 errors) |
-| Any one strong table | two errors or more behind |
-| The four kinds of table with weak players (five `formula`, five `amateur`, five `learned`, the mixed tables), each counting alike | not better than -2, error included |
-| Any one of those four | 2.5 errors or more behind |
+| The four strong tables together; the three strangers alone | not better than -0.75, error included (1.96 errors) |
+| Each weak kind by itself | not better than -2, error included |
 | fcpa6 | he may win 5 more, error included |
 | wide-T | he may win 20 more than from R+, error included |
+| *Added here:* any one strong table | two errors or more behind |
 
+   A loss of 2 errors or more at the mixed tables stands in the headline and refuses nothing, as in the told exam. Against R+ and against the bot without its thinking the first two lines aren't reckoned again: `next` is far ahead of both, so whoever holds the line against `next` holds it there.
 3. **One look,** when every row is there. Before that the page names what is missing and shows no figure.
 4. **The exam looks at itself first:** a bot that is bad for certain must be refused; the ruler and the plain chips must agree within 3 errors at three check tables and over all strong, all mixed and all weak tables; the file under a second name must read exactly 0 (at the weak and mixed tables; among strong ones the engine takes no third bot beside the two in one chair); two parts are played on two machines and must be the same digit for digit. If one fails, the exam says nothing.
 5. **A pass reads "may become our best bot, on the owner's word".** Only where no second one of ours sits at the table: it is told so.
-
-**What is mine here and new,** if the manager wants it otherwise:
-
-- **Weak players: -2 for the four kinds of table together, not for each.** The told exam asked it of each weak kind. Here a hand costs two to five times as much thinking, and one kind by itself is known to about 1.2 only: an equal bot would fail such a limit by bad luck more often than it passes. So each kind alone is only refused when it is clearly behind.
-- **No single strong table two errors behind** (told's exam had no limit for a single stranger; the pieces' own tests have this one).
-- **A clear win at the weak tables would do too** (the rule of 23 December has both ways, and the smooth D aims there).
 
 ## The ruler
 
@@ -146,7 +140,7 @@ Three things make a figure calmer without moving its mean:
 ## Trade-offs
 
 - **B and not `next` decides at weak tables** (above). Cost: a loss that only planning bots have would be seen in the shown figure alone, and only if it is big.
-- **Mixed tables: six kinds of table instead of the told exam's 24.** They are a limit here and not the question.
+- **Mixed tables: six kinds of table instead of the told exam's 24.** They are only named in the headline here and not the question.
 - **A fortieth or a twentieth of our possible hands is asked about** instead of all. The mean stays, the noise grows; checked in [`../told/fewer_questions`](../told/fewer_questions/README.md).
 - **wide-T plays 1,200 hands** instead of 8,000, because he is asked about three bots and costs about a minute a hand. His limit is far off (R+ loses 150 more to him), and the known part of that sum is wider than his own error.
 - **Not in it:** BR6 (it can't run on a bot that thinks), somebody who fakes weakness (the council's doors are the old ones; with `doubles=` they aren't, and the cheat of claude/search-road-1 is the only word on it), 50 blinds and uneven stacks, the hole finder.

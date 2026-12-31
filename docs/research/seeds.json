@@ -1829,6 +1829,14 @@
       "use": "The moves that two of our files agree on (docs/research/runs/strong_map/README.md, \"Where two files agree\"), $0: the engine's try, the real files' tables and practice; split by that page.",
       "registered_in": "docs/research/runs/strong_map/README.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "pieces-exam",
+      "milestone": "later",
+      "seeds": [1322061, 1322100],
+      "use": "The pieces' exam (docs/research/runs/exam/pieces/PLAN.md): deals 1,322,061 to 1,322,087, one seed for each kind of table and test, 1,322,090 the machines' clock, the rest held. Weak players 1,316,744 in test 1 and 1,316,745 in test 2. Practice, never counted: 1,321,009 to 1,321,012 with the people 1,316,601 and 1,316,602.",
+      "registered_in": "docs/research/runs/exam/pieces/PLAN.md",
+      "date": "2026-12-31"
     }
   ]
 }
