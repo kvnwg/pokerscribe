@@ -347,6 +347,18 @@ def test_leaning_on_files_and_a_tighter_door(raw):
             X.right_pieces({**raw, "pieces": line})
 
 
+def test_a_line_that_opens_other_files_is_cut_into_longer_pieces(raw):
+    words = "deals=2 margin=0.7 lean=0.5 {}lean-streets=turn+river lean-when=shut"
+    own, four = (X.chosen({**raw, "pieces": words.format(x)}) for x in ("", "lean-on=near lean-on=elder "))
+    for cfg, longer in ((own, False), (four, True)):
+        p = X.parts(cfg)["amateur-1"]
+        cut = X.T.in_pieces(cfg, p, 4)
+        assert X.K.in_pieces(cfg, p, 4) == cut and sum(n for _, n in cut) == p["sessions"] and [i for i, _ in cut] == [sum(n for _, n in cut[:k]) for k in range(len(cut))]
+        size = cut[0][1]
+        assert size % 4 == 0 and (size >= 8 if longer else size == 4), cut
+        assert X.T.in_pieces(cfg, X.parts(cfg)["check-dice-amateur"], 4)[0][1] == 4
+
+
 def test_the_start_text_names_the_files_that_somebody_needs(raw, monkeypatch):
     monkeypatch.setattr(X.B, "checked", lambda cfg: cfg)        # whether these words were tried is another test's question
     alone = X.start_text(X.chosen({**raw, "open": [], "pieces": "deals=2 margin=0.7 fits=10:0.1 lean=0.5 lean-streets=turn+river lean-when=shut"}), "c" * 40, [f"claude/m{i}" for i in range(17)])
