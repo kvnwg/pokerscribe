@@ -1,6 +1,6 @@
 # Leaning on whom he plays like
 
-**Status, 31 December 2026, 21:00 UTC: the word is in the engine and tested, the plan stands, no figure is there yet.** $0, one container, lab files. A look: it adopts nothing.
+**Status, 31 December 2026, 23:50 UTC: the word is in the engine and tested, the plan and its numbers stand, the counted runs start now; no counted figure is there yet.** $0, one container, lab files. A look: it adopts nothing.
 
 **Like you're five.** When our bot thinks a hand through, it reckons that half the time the other one plays like one of our books, and is as nasty as can be the rest of the time. Today all books count the same, whoever sits there. But if somebody has played like the red book all evening, shouldn't the red book count more?
 
@@ -55,7 +55,7 @@ Our whole best bot (`next`, on the lab file with its mend) with `lean=0.5` on th
 
 **The rule (the manager's):** a form goes on to the real files if it is **at least 2.5 errors better than equal weights over the three strangers' tables together (alike) and nowhere 2 errors behind**, ours' table among them. If both pass, it is `notes` only if that is ahead of `hand` by 2 errors too, else `hand`, the simpler one. The roof decides nothing; it says how much of the gain a better library could still bring.
 
-**How many sessions** is fixed here after the practice (seeds 1,322,711 to 720, never counted) and before the first counted hand. Read once, when all are there.
+**How many (fixed at 23:50 UTC, 31 December 2026, before the first counted hand): 60 sessions at each of the four tables.** The practice (8 sessions a table, seeds 1,322,711 to 714, never counted) ran without an error, at 150 to 450 core seconds a session. From its spread, 60 sessions give the three strangers' tables together an error of about 0.12 bb/100 for `notes` and 0.06 for `hand`, so a gain of about 0.3 for `notes` would be seen; a smaller one can be missed, and the page will say so. That is about 7 hours on this container. Read once, when all are there.
 
 ## 3. The enemy who steers
 
@@ -64,6 +64,8 @@ Real rivers of two at A's, B's and C's table worked out over every hand, no luck
 - **The bound:** for every river the K that is worst for us there. Nobody can steer better than that, because nobody can put more on a file than all but the floors.
 - **More real:** one K for all rivers, the worst of the six. Who steers us with an evening's moves can't choose anew for each river.
 - **Beside it, what each K wins from who really sits there.** If no K wins more than equal weights, there is nothing for `notes` to find at that table, however well it tells people apart.
+
+**How many (fixed at the same time): 8 thousand hands at each table**, about 650 rivers each: errors of about 0.15 for what we win and 0.4 for what the enemy wins, a table. These run first, about two and a half hours; they are read when whole, and nothing about the sessions changes by what they say.
 
 No line here, as the manager asked for the figure. My own yardstick, said beforehand: equal weights gave an enemy +2.2 on the real files; if the bound is over 2.2 more than that, I will say that the floor is too low.
 
