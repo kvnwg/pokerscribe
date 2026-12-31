@@ -2,7 +2,40 @@
 
 A look, 31 December 2026, $0, offline, asked for by the manager. **It decides nothing.** The river's hands of the test of `five` with `four-flopturn` gave -2.05 ± 0.29 bb/100 at five of `small`, and a gain at the outside bot's table (the manager's figures; I haven't seen their page). Which kinds of steps lose there, and would something simple have stopped them?
 
-## First figures (13:35 UTC, the looking half: 120,000 hands a table; the checking half is being played)
+## The answer (14:50 UTC: the checking half is read, 240,000 fresh hands a table)
+
+**It loses at `small` by folding and raising. A third file with river groups of its own takes away the loss there, but it wins no more over the two tables together than a third file with the same groups.** bb/100 over the bot's own river moves, `five` with `four-flopturn`:
+
+| | `small`, check | `small`, all 360,000 | Outside bot, check | Outside bot, all 360,000 | Both tables alike, all |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **All agreed steps** | -1.49 ± 0.27 | **-1.51 ± 0.24** | +2.11 ± 0.33 | **+2.19 ± 0.27** | +0.34 |
+| Folds | -0.75 ± 0.18 | -0.86 ± 0.16 | +0.57 ± 0.18 | +0.73 ± 0.15 | |
+| Raises | -0.66 ± 0.09 | -0.61 ± 0.07 | +0.06 ± 0.09 | +0.11 ± 0.07 | |
+| **Kept: `second` isn't against it** (own river groups) | -0.19 ± 0.19 | -0.06 ± 0.16 | +2.11 ± 0.24 | +2.03 ± 0.19 | +0.98 |
+| Kept: `big-tree` isn't against it (the same river groups) | -0.58 ± 0.23 | -0.67 ± 0.21 | +2.54 ± 0.29 | +2.51 ± 0.24 | +0.92 |
+| Kept: the bot itself makes it 1 in 100 or more | +0.21 ± 0.17 | +0.22 ± 0.14 | +1.50 ± 0.20 | +1.46 ± 0.17 | +0.84 |
+| Kept: both `second` and 1 in 100 (named after the first half) | +0.44 ± 0.12 | +0.37 ± 0.11 | +1.06 ± 0.14 | +1.09 ± 0.13 | +0.73 |
+
+What the check had to show, point by point:
+
+| Written before | Found | |
+| --- | --- | --- |
+| The pair loses at `small` | 5.5 errors | yes |
+| `second`'s veto beats the bare pair there by 2.5 errors | +1.30 ± 0.19, 6.8 errors | yes |
+| `second`'s veto beats `big-tree`'s there by 2 errors | +0.40 ± 0.19, 2.1 errors (+1.02 in the first half) | yes, barely |
+| At the outside bot's, `second`'s veto keeps half of the gain | all of it | yes |
+| The 1-in-100 rule beats the bare pair at `small` by 2.5 errors | +1.70 ± 0.21, 8 errors | yes |
+| At the outside bot's, the 1-in-100 rule keeps half of the gain | 7 tenths | yes |
+
+- **Which kinds lose at `small` and win nowhere else: raises, and only they come near it.** At `small` they cost 0.61 ± 0.07, at the outside bot's they win 0.11 ± 0.07, which is hardly anything. Leaving them out is worth 0.25 with both tables alike and costs little: the simplest rule of all, but by itself it leaves 0.9 of the loss. Folds lose at `small` and win at the outside bot's, so no rule about folds is right at both.
+- **The guess about river groups is half right.** At `small` a file with groups of its own is the better veto; at the outside bot's it is the worse one by about as much (0.48 ± 0.17). Asking *any* third file is what helps at both.
+- **The 1-in-100 rule needs no third file** and is the only simple one here that isn't behind at `small`. In the lab the like rule cost 1.9 of 5.5 at other tables (`adviser-least`, which asks our file, not the thinking).
+- **What the files say can't be trusted as a size:** they promise about 4 bb a step at both tables, and get -0.6 and +0.8. A bar of two errors instead of one changes next to nothing, since the error only knows the luck of the play-outs and not the fault in the file.
+- **What this look can't say:** what the rules do on the flop and the turn, at the exam's other tables, or as whole hands, since every decision is paid by itself. Two tables, both seen now: a rule picked from this page needs fresh hands. And `second` sits at a table of the exam, so a third adviser would have to be another file.
+
+All tables of kinds: `why_small_check.txt`.
+
+## First figures (13:35 UTC, the looking half: 120,000 hands a table)
 
 **`four-flopturn` arrived at 12:42 UTC, so the figures are of the real pair, `five` with `four-flopturn`.** bb/100 over the bot's own river moves, all of the river's pots of two:
 

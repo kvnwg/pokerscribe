@@ -155,7 +155,7 @@ def main(args):
     table("pot", [(n, lambda s, a=a, b=b: a <= pot(s) < b) for n, a, b in [("under 10", 0, 10), ("10 to 20", 10, 20), ("20 to 40", 20, 40), ("40 and more", 40, 1e9)]])
     bluff = lambda s: "bluff" in s["kind"]
     table("kept by the rule", [("no bluffs", lambda s: not bluff(s)), ("no calls", lambda s: s["kind"] != "call"), ("no folds", lambda s: s["kind"] != "fold"), ("no raises", lambda s: not s["kind"].startswith("raise")),
-                               ("only pots up to 20", lambda s: pot(s) <= 20), ("the bot makes it 1 in 100", lambda s: not s["rare"]), ("ahead by 2 errors", lambda s: s["twice"]),
+                               ("only pots up to 20", lambda s: pot(s) <= 20), ("the bot makes it 1 in 100", lambda s: not s["rare"]), ("*stopped: the bot makes it more rarely*", lambda s: s["rare"]), ("second isn't against it and the bot makes it 1 in 100", lambda s: s["ok"][1] and not s["rare"]), ("ahead by 2 errors", lambda s: s["twice"]),
                                *[r for i in veto for r in ((f"{FILES[i]} has the same favourite", lambda s, i=i: s["same"][i]), (f"{FILES[i]} isn't against it", lambda s, i=i: s["ok"][i]),
                                                            (f"*stopped: {FILES[i]} is against it*", lambda s, i=i: not s["ok"][i]))]])
     if len(veto) == 2:

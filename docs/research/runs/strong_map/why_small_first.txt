@@ -59,6 +59,8 @@ out-1-4: 120000 hands, 12029 river decisions, 3037 steps
 | no raises | 2672 | -1.05 ± 0.46 | -0.47 | 2839 | +2.14 ± 0.45 | +0.90 |
 | only pots up to 20 | 1506 | -0.10 ± 0.08 | -0.08 | 1909 | +0.23 ± 0.09 | +0.15 |
 | the bot makes it 1 in 100 | 1896 | +0.23 ± 0.23 | +0.15 | 2030 | +1.38 ± 0.32 | +0.82 |
+| *stopped: the bot makes it more rarely* | 901 | -1.78 ± 0.42 | -2.37 | 1007 | +0.96 ± 0.32 | +1.14 |
+| second isn't against it and the bot makes it 1 in 100 | 1179 | +0.24 ± 0.20 | +0.24 | 1208 | +1.14 ± 0.25 | +1.14 |
 | ahead by 2 errors | 2469 | -1.31 ± 0.47 | -0.64 | 2665 | +2.36 ± 0.45 | +1.06 |
 | second has the same favourite | 966 | +0.20 ± 0.29 | +0.24 | 999 | +1.54 ± 0.31 | +1.85 |
 | second isn't against it | 1634 | +0.19 ± 0.32 | +0.14 | 1725 | +1.87 ± 0.34 | +1.30 |
