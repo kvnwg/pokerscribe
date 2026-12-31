@@ -506,22 +506,26 @@ fn the_doubt_and_the_brake() {
     assert!(thought > 30 && held > 0 && doubted > 5);
 }
 
+const THINKS: &str = "streets=flop+turn+river&live=4/2/s8&live-turn=4/2/s8&iters=12/12/12&stop=0.001&blind=0.2&known=0.05";
+
+/// Our searcher on `file`, with these words more.
+fn searcher(file: &Arc<TableBlueprint<Category>>, words: &str) -> Over<TableBlueprint<Category>> {
+    let named = Named::parse(&format!("{THINKS}{words}@x")).unwrap();
+    let over = Over::new(Arc::clone(file), Arc::new(file.game().menus().clone()), named.settings, Limit::default(), true).unwrap();
+    let over = over.guessing(named.guess).unwrap().staying(named.near).offering(named.more).read_by(file.clone()).looking_on(file.clone());
+    match named.many {
+        Some(n) => over.with_a_crowd(Arc::new(Yardstick::new(Arc::clone(file), Settings::crowd(n, 0.05, false)))),
+        None => over,
+    }
+}
+
 /// `many=` in an `over:` name: our searcher for pots of two with the yardstick's solves for three and more. Where three or more came to the flop or the
 /// turn it plays as the yardstick by itself; in pots of two that were so from the first card on it is the searcher without the word, to the last digit;
 /// and where the third left on the flop, its own hands on the turn are those that made its moves there, everybody else's as ever.
 #[test]
 fn our_searcher_with_a_crowd() {
     let file = file();
-    let how = "streets=flop+turn+river&live=4/2/s8&live-turn=4/2/s8&iters=12/12/12&stop=0.001&blind=0.2&known=0.05";
-    let bot = |more: &str| {
-        let named = Named::parse(&format!("{how}{more}@x")).unwrap();
-        let over = Over::new(Arc::clone(&file), Arc::new(file.game().menus().clone()), named.settings, Limit::default(), true).unwrap();
-        let over = over.guessing(named.guess).unwrap().staying(named.near).read_by(file.clone()).looking_on(file.clone());
-        match named.many {
-            Some(n) => over.with_a_crowd(Arc::new(Yardstick::new(Arc::clone(&file), Settings::crowd(n, 0.05, false)))),
-            None => over,
-        }
-    };
+    let bot = |words: &str| searcher(&file, words);
     let (today, new, alone) = (bot(""), bot("&many=6/6"), Yardstick::new(Arc::clone(&file), Settings::parse("two=off&before=0&many=6/6/0&known=0.05").unwrap()));
     let config = Config::new(&[2_000; PLAYERS], 50, 100, 0, 0).unwrap();
     let mut rng = Rng::new(79);
@@ -595,9 +599,59 @@ fn our_searcher_with_a_crowd() {
     for (words, refused) in [
         ("&many=6/6", false), ("&many=6/0&unless=odd", false), ("&many=0/0", true), ("&many=6", true), ("&many=6/6/6", true), ("&many=6/6&upto=0.05", true), ("&many=6/6&menu=six-lean", true),
     ] {
-        assert_eq!(Named::parse(&format!("{how}{words}@x")).is_err(), refused, "{words}");
+        assert_eq!(Named::parse(&format!("{THINKS}{words}@x")).is_err(), refused, "{words}");
     }
     assert!(Named::parse("streets=river&many=6/6@x").is_err(), "it goes with known=");
+}
+
+/// The two words together: three and more are the crowd's as without the sizes, a pot that was one of two from the first card on has the sizes as without the crowd, and where the
+/// third left on the flop the sizes come on top of the crowd's play. And the two that differ in the sizes alone still share what they solved, to the last digit what each finds by itself.
+#[test]
+fn more_sizes_go_with_a_crowd() {
+    let file = file();
+    let words = "&more-turn=b0.2+b0.8&more-river=b0.2+b0.8";
+    let (sizes, crowd, both) = (searcher(&file, words), searcher(&file, "&many=6/6"), searcher(&file, &format!("&many=6/6{words}")));
+    let beside = crowd.weighing(Named::parse(&format!("{THINKS}{words}@x")).unwrap().more);
+    let config = Config::new(&[2_000; PLAYERS], 50, 100, 0, 0).unwrap();
+    let mut rng = Rng::new(80);
+    // Decisions with three and more in, in pots of two all along, and in those where the third left; among the last two: new bets that were made.
+    let (mut many, mut two, mut later, mut made) = (0, 0, 0, [0; 2]);
+    for deal in 0..240u64 {
+        let mut state = State::from_seed(&config, 2_100 + deal);
+        let (mut began, mut most) = (0, 0);
+        while let Some(seat) = state.current_player() {
+            let public = PublicState::new(&state);
+            if public.history().last().is_none_or(|m| m.street != state.street()) {
+                began = state.active_mask().count_ones();
+                most = if state.street() == Street::Preflop { 0 } else { most.max(began) };
+            }
+            let ask = |bot: &dyn lbr::Strategy| {
+                let mut p = ActionProbs::new();
+                bot.action_probs(&public, state.hole_cards(seat), &mut p);
+                p
+            };
+            let (p, without) = (ask(&both), ask(&crowd));
+            assert_eq!(p, ask(&beside), "side by side as alone");
+            let own = |p: &ActionProbs| p.as_slice().iter().filter(|x| x.1 > 0.0 && matches!(x.0, Action::RaiseTo(_)) && !without.as_slice().iter().any(|y| y.0 == x.0)).count();
+            if state.street() == Street::Preflop || state.street() == Street::Flop || began > 2 {
+                assert_eq!(p, without);
+                many += usize::from(began > 2 && state.street() >= Street::Flop);
+            } else if most <= 2 {
+                assert_eq!(p, ask(&sizes));
+                (two, made[0]) = (two + 1, made[0] + own(&p));
+            } else {
+                (later, made[1]) = (later + 1, made[1] + own(&p));
+            }
+            let legal = state.legal_actions();
+            let action = match legal.raise {
+                _ if state.street() == Street::Preflop && rng.next_f64() < 0.6 => if legal.check { Action::Check } else { Action::Call },
+                _ => p.sample(rng.next_f64()).unwrap(),
+            };
+            state.apply(action).unwrap();
+        }
+    }
+    println!("with three and more {many}, two all along {two}, two after three {later}, new bets {made:?}");
+    assert!(many > 30 && two > 15 && later > 15 && made.iter().all(|&x| x > 0));
 }
 
 /// A mend answers before the flop, so the moves there are read by it ([`Yardstick::reading`]): by one that only ever calls with pairs, everybody who called holds a pair, and
