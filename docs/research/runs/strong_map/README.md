@@ -603,7 +603,7 @@ The pair won +1.1 ± 0.2 there over the file alone, found after the fact. The fr
 
 The manager wants this on the real files. The two forms are level above, and both lack the table where fine files lost in pots of two. So before anything is played on real files: 100,000 fresh hands with five of the coarse stranger (`many-c`, seed 1,321,892), and the coarse file asked at all four tables (`kinds-many-...`, [`kinds.py`](kinds.py) `ROWS many`). bb/100 over the file alone; the three tables together are half the outside bot's and a quarter each stranger's.
 
-- **The mean of all, the coarse one among them, goes to the real files,** unless it is behind the file by more than one error at the coarse stranger's, or the pair (`near` and ours) is ahead of it by 2 errors at the three tables together.
+- **The mean of all, the coarse one among them, goes to the real files,** unless it is behind the file by more than one error at the coarse stranger's, or the pair (`near` and ours) is ahead of it by 2 errors at the three tables together. In `kinds.py`'s table these are the rows `mean: near, strangers, coarse` and `pair: near`, column "all".
 - Then **the pair** goes, if it isn't behind the file by more than one error at the coarse stranger's. Else nothing goes, and the manager hears that.
 
 ### And before the flop? (the rule written 18:57 UTC, before any of these spots is judged)
