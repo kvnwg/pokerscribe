@@ -6,7 +6,7 @@ Somebody can beat a very good player with one silly rule, if the good player has
 
 **What came out:** twelve of the seventeen rules that went on beat our file, eleven of them by a little and one by a bit more, and somebody who knows the ten best at once wins **10 blinds in a hundred hands** from our file. Almost all of it is one mistake: when somebody bets a little (a quarter or a third of what lies on the table), our file thinks it was a half, and gives up too often. The two strangers have a much bigger hole for really tiny bets, and we don't have that one.
 
-**And our whole best bot?** It doesn't have the hole. The same man wins nothing from it. When only two are left it thinks for itself, and there he loses what he wins elsewhere. A small rest stays where three or more are left, because there it doesn't think. (On 31 December we let it think there too: the rest goes from 2.3 to 0.9, [MEND.md](MEND.md), 4c. That thinking isn't in our best bot.)
+**And our whole best bot?** It doesn't have the hole. The same man wins nothing from it. When only two are left it thinks for itself, and there he loses what he wins elsewhere. A small rest stays where three or more are left, because there it doesn't think. (On 31 December we let it think there too: the rest goes from 2.3 to 0.9. Reading small bets better does about the same. Neither is in our best bot: [MEND.md](MEND.md), 4c and 4d, [STEP3.md](STEP3.md).)
 
 **Status (30 December 2026, 19:20 UTC): everything is played and read. Our own file has A HOLE (+10.38 ± 0.42). OUR WHOLE BEST BOT DOESN'T: the ten habits win -0.10 ± 1.15 from it. A rest of about 2.5 stays in pots of three and more; the mend for that is [MEND.md](MEND.md).**
 
