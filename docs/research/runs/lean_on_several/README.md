@@ -112,6 +112,15 @@ Seeds 1,322,281 to 1,322,320 (`docs/research/seeds.json`, `lean-on-several`):
 - **The first moves of the hand are the plain file's**, not our whole bot's. The river pots are therefore a little different from those of the whole bot.
 - **Cousins.** `second` and `small` are files of ours with their own card groups. Only the outside bot is a real stranger, so table 1 says the most.
 
+## The flop: yes, it can lean too (built, off unless named, not tried for strength)
+
+`lean-streets=` takes `flop` as well (`flop+turn+river`, or any of the three). The solve that thinks a flop through while the hand is played already had what is needed: at any decision of the other player he can be told to follow given moves with chance p and be free with the rest. So nothing in the solver changed, only the word was closed to the flop before.
+
+- **What leans:** the other player's hands at the start of the flop, and all his moves on the flop, in every bet and raise that the solve looks at.
+- **What doesn't:** what the hand is worth when the flop is over. That stays priced as today: our own file plays the turn and the river, and the other player picks freely among his ways to go on. So the further a mistake of his lies in the hand's future, the less the flop answer reaches for it. The turn has the same edge, one street later; the river has none.
+- To let the prices lean too, the leaf tables would have to be made anew from several files. That is a bigger matter (a table for each file, hours of building), and I would only ask for it if the turn says yes and the flop as it is wins little.
+- **Trying it for strength** is the same test with `lean-streets=flop` and only flop decisions judged. It should wait for the turn: a turn that says no makes a flop yes unlikely.
+
 ## What an enemy makes of it (written at 17:00 UTC, before a figure was seen)
 
 Leaning means to expect something of the others. Somebody who knows that can do something else. How much is that worth to him?
@@ -129,6 +138,8 @@ What it can't see: an enemy who also plays the streets before the river to get t
 ## Checks before the first figure
 
 - **Without the word nothing changes.** 31 decisions in 60 hands, on all streets, by today's searcher and by four others of the old names (another doubt, `step=`, `anchor=`, `adviser=`): the program from before the change and the new one write the same rows to the byte.
+- **Since then two things were added,** the flop as a street that can be named and `--to` in `strong_map`: the same 31 decisions once more, the same to the byte. The rows of what the files say were worked out by hand on flops too, and a searcher told to lean on the flop does it there and before the flop, and with three in, nowhere.
+- **The enemy test reads whole names:** a searcher asked for by its words and by its whole name gives the same figures in 13 rivers of 13.
 - **The word does what it says** (`engine/crates/search/tests/lean.rs`): the files' hands and moves in the solve are those of one player who is one of the files, worked out by hand for each hand; leaning all the way (p = 1) wins at least as much from the files as anything else that was tried, over every hand; the further it leans, the more it wins from the files **and** the more an attacker who knows it wins from it; on streets that it doesn't name, and where a helper knows the others' hands, it is today's to the last digit; the same question has the same answer.
 - **On the real files** (practice rows, by what the *files* expect, not by who sat there): the further it leans the more the files think it wins; it never makes a move that the brake forbids; no file was silent at any decision. It moves far less than the step: lean 0.5 changes about a tenth of the play, the step two thirds of all decisions.
 - The suites of the searcher (`adviser`, `both`, `council_name`, `council_river`, `gears`, `live`, `rest`, `yardstick`, the library's own) and of the exam (`forks`, `whole`) pass.

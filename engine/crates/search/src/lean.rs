@@ -16,9 +16,11 @@
 //! - A file by which nobody would have come here isn't asked. If that is so for all of them, the solve is today's.
 //! - Where a helper knows the others' hands ([`crate::over::Over::helped_by`]), and where our file can't follow the hand, nobody leans. With `lean-when=shut` nor where the council is
 //!   open, as with `adviser-when=shut`.
+//! - On the flop and the turn the other player follows the files only in the moves of the round that is solved. What the hand is worth at the round's end is priced as in today's solve:
+//!   our file plays on there, and he chooses freely among his ways to go on.
 //!
 //! By name, in `over:` ([`crate::over`]): `lean=SHARE`, over 0 and up to 1, and beside it `lean-on=FILE?tables=CARDS`, once for each file more, read as our own is;
-//! `lean-streets=river` (or `turn`, `turn+river`); `lean-known=SHARE`, the brake of the leaning solves in place of `known=`, 0 for none; `lean-when=always` (or `shut`).
+//! `lean-streets=river` (or any of `flop`, `turn` and `river` in their order with a `+` between them, such as `turn+river`); `lean-known=SHARE`, the brake of the leaning solves in place of `known=`, 0 for none; `lean-when=always` (or `shut`).
 
 use lbr::PublicState;
 use nlhe::Street;
@@ -35,8 +37,8 @@ pub struct Words {
     pub share: f64,
     /// The files beside our own, each with its card groups.
     pub on: Vec<(String, String)>,
-    /// The turn, the river.
-    pub streets: [bool; 2],
+    /// The flop, the turn, the river.
+    pub streets: [bool; 3],
     /// The brake of these solves, if it isn't the searcher's own ([`crate::anchor::Way::Known`]); 0 for none.
     pub known: Option<f64>,
     /// Only while the council beside it isn't open against those still in.
@@ -47,7 +49,7 @@ impl Words {
     /// `SHARE`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
         let share = value.parse::<f64>().ok().filter(|x| *x > 0.0 && *x <= 1.0).ok_or(format!("{value}: a share over 0 and up to 1, such as 0.5"))?;
-        Ok(Words { share, on: vec![], streets: [false, true], known: None, shut_only: false })
+        Ok(Words { share, on: vec![], streets: [false, false, true], known: None, shut_only: false })
     }
 
     /// One of the words beside it, `key` without its `lean-`.
@@ -55,12 +57,12 @@ impl Words {
         match key {
             "on" => self.on.push(a_file(value)?),
             "streets" => {
-                self.streets = match value {
-                    "river" => [false, true],
-                    "turn" => [true, false],
-                    "turn+river" => [true, true],
-                    _ => return Err(format!("{value}: river, turn or turn+river")),
+                let named = ["flop", "turn", "river"].map(|x| value.split('+').any(|y| y == x));
+                let whole: Vec<&str> = ["flop", "turn", "river"].into_iter().zip(named).filter(|x| x.1).map(|x| x.0).collect();
+                if whole.join("+") != value {
+                    return Err(format!("{value}: river, or any of flop, turn and river in their order with a + between them"));
                 }
+                self.streets = named;
             }
             "known" => self.known = Some(value.parse().ok().filter(|x| (0.0..0.2).contains(x)).ok_or(format!("{value}: a share under 0.2, such as 0.01, or 0"))?),
             "when" => self.shut_only = match value { "always" => false, "shut" => true, _ => return Err(format!("{value}: always or shut")) },
@@ -72,9 +74,10 @@ impl Words {
     /// Whether the solves of `street` lean.
     pub fn on_street(&self, street: Street) -> bool {
         match street {
-            Street::Turn => self.streets[0],
-            Street::River => self.streets[1],
-            _ => false,
+            Street::Preflop => false,
+            Street::Flop => self.streets[0],
+            Street::Turn => self.streets[1],
+            Street::River => self.streets[2],
         }
     }
 }
@@ -186,17 +189,21 @@ mod tests {
     #[test]
     fn the_words_are_read_and_wrong_ones_refused() {
         let mut words = Words::parse("0.5").unwrap();
-        assert_eq!(words, Words { share: 0.5, on: vec![], streets: [false, true], known: None, shut_only: false });
+        assert_eq!(words, Words { share: 0.5, on: vec![], streets: [false, false, true], known: None, shut_only: false });
         for (key, value) in [("on", "a/second.bps?tables=cards/k60"), ("on", "b?tables=c"), ("streets", "turn+river"), ("known", "0"), ("when", "shut")] {
             words.read(key, value).unwrap();
         }
         let on = vec![("a/second.bps".to_string(), "cards/k60".to_string()), ("b".into(), "c".into())];
-        assert_eq!(words, Words { share: 0.5, on, streets: [true, true], known: Some(0.0), shut_only: true });
+        assert_eq!(words, Words { share: 0.5, on, streets: [false, true, true], known: Some(0.0), shut_only: true });
         assert_eq!([Street::Preflop, Street::Flop, Street::Turn, Street::River].map(|s| words.on_street(s)), [false, false, true, true]);
+        for (value, streets) in [("flop", [true, false, false]), ("flop+river", [true, false, true]), ("flop+turn+river", [true; 3])] {
+            words.read("streets", value).unwrap();
+            assert_eq!(words.streets, streets, "{value}");
+        }
         for wrong in ["", "0", "-0.5", "1.1", "half"] {
             assert!(Words::parse(wrong).is_err(), "{wrong:?}");
         }
-        for (key, value) in [("on", "second.bps"), ("streets", "flop"), ("streets", "river+turn"), ("known", "0.5"), ("known", "-1"), ("when", "open"), ("off", "1")] {
+        for (key, value) in [("on", "second.bps"), ("streets", "preflop"), ("streets", "river+turn"), ("streets", "turn+turn"), ("streets", ""), ("known", "0.5"), ("known", "-1"), ("when", "open"), ("off", "1")] {
             assert!(words.read(key, value).is_err(), "{key}={value}");
         }
     }
