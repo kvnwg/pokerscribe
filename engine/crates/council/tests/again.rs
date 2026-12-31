@@ -3,9 +3,10 @@
 
 use std::sync::Arc;
 
-use council::agent::{Council, Known, Named, Trial};
+use council::agent::{Council, Known, Named, Trial, Upper, LATE};
 use council::cards::mask;
 use council::fixed::{turned, Ahead, Asked, Clock, Followed};
+use council::notes::Notes;
 use nlhe::{Action, Card, Config, Deal, State};
 
 #[path = "common/toy.rs"]
@@ -30,13 +31,16 @@ fn home(s: &State) -> Action {
 }
 
 fn answers(council: &Council, s: &State, hands: &[[Card; 2]]) -> Vec<Action> {
+    answers_with(council, s, hands, &std::array::from_fn(|_| None))
+}
+
+fn answers_with(council: &Council, s: &State, hands: &[[Card; 2]], known: &Known) -> Vec<Action> {
     let home = home(s);
     let s = turned(s);
     let mut followed = Followed::default();
     followed.follow(&s, s.current_player().expect("our turn"));
-    let known: Known = std::array::from_fn(|_| None);
     let asked: Vec<Asked> = hands.iter().map(|&hand| Asked { hand, homes: vec![home] }).collect();
-    council.answer(&s, &asked, &mut followed, &known, &Clock::default()).into_iter().map(|x| x[0]).collect()
+    council.answer(&s, &asked, &mut followed, known, &Clock::default()).into_iter().map(|x| x[0]).collect()
 }
 
 fn ours(s: &State) -> [Card; 2] {
@@ -55,7 +59,7 @@ fn went_on(number: u64) -> Option<State> {
 }
 
 #[test]
-fn it_is_off_and_no_name_may_hold_it() {
+fn it_is_off_unless_a_name_asks_for_it() {
     let ahead = |words: &str| Trial::split(words).map(|x| x.0.ahead);
     assert_eq!(Trial::default().ahead, None);
     assert_eq!(ahead("salt=1"), Ok(None));
@@ -63,7 +67,12 @@ fn it_is_off_and_no_name_may_hold_it() {
     for wrong in ["ahead=16", "ahead=4:4", "ahead=16:0", "ahead=200:4", "ahead=on"] {
         assert!(ahead(wrong).is_err(), "{wrong}");
     }
-    assert!(Named::parse("toy?salt=1").is_ok() && Named::parse("toy?salt=1&ahead=16:4").is_err());
+    let named = |words: &str| Named::parse(&format!("toy?salt=1{words}")).map(|x| (x.trial.ahead, x.trial.trust));
+    assert_eq!(named(""), Ok((None, None)));
+    assert_eq!(named("&ahead=16:4"), Ok((Some(Ahead { deals: 16.0, few: 4 }), None)));
+    assert_eq!(named("&ahead=16:4&trust=10:0.3"), Ok((Some(Ahead { deals: 16.0, few: 4 }), Some(Upper { free: 10.0, rate: 0.3 }))));
+    assert_eq!(named("&plans=file&trust=10:0.3"), Ok((None, Some(Upper { free: 10.0, rate: 0.3 }))));
+    assert!(["&trust=10:0.3", "&ahead=16:4&trust=10", "&ahead=16:4&trust=10:0.3&notes=off"].iter().all(|x| named(x).is_err()));
 }
 
 /// The others' true cards and the board to come are nothing to it, and a hand gets the same answer alone and among others. It isn't the council without the word.
@@ -109,4 +118,47 @@ fn where_nothing_is_left_to_decide_it_changes_nothing() {
         calls += (answer[0] == Action::Call) as usize;
     }
     assert!(calls > 5 && calls < 55, "{calls} calls of 60: too little to say anything");
+}
+
+/// `trust=`: the plan counts only while a weak kind explains everybody still in, and nobody of them came late; if not, the council says to the letter what it says without the plan.
+#[test]
+fn it_plans_only_against_those_whom_a_weak_kind_explains() {
+    let words = |more: &str| {
+        let (trial, rest) = Trial::split(&format!("salt=1&home=seat&kinds=GT&gate=off&agree=off&margin=0&hedge=0{more}")).expect("words");
+        Council::new(Arc::new(toy::Toy), Named::parse(&format!("toy?{rest}")).expect("options").options).on_trial(trial)
+    };
+    let (plain, ahead, trusts) = (words("&log=off"), words("&ahead=8:2"), words("&ahead=8:2&trust=10:0.3"));
+    let kinds = trusts.library().len();
+    // What the notes hold on a player after so many hands: nothing but how far the kind that fits best is from him.
+    let of = |council: &Council, far: f64, hands: u32| -> Notes {
+        let by_kind: Vec<String> = (0..kinds).map(|k| format!("9.0,1.0,1.0,2.0,3.0,1.0,{:?}", far + 7.0 * (k != 1) as u8 as f64)).collect();
+        council.recall(&format!("{} surprised={}", Notes::new(council.library()).line().split(" surprised=").next().expect("a line"), by_kind.join(";")), hands).expect("notes")
+    };
+    let mut count = [0; 3];
+    // By chairs as the council counts them, from the button on: so the notes lie by chair, too.
+    for s in (0..24).filter_map(went_on).map(|s| turned(&s)) {
+        let us = s.current_player().expect("our turn");
+        let live: Vec<usize> = (0..6).filter(|&p| p != us && !s.is_folded(p)).collect();
+        let odd = live[0];
+        // His bits, his hands, those of the others, whether the plan counts. The line after 100 hands is 40, after LATE hands 19.
+        for (far, his, theirs, trusted) in [(0.0, 100, 100, true), (39.9, 100, 100, true), (40.1, 100, 100, false), (0.0, LATE, 300, true), (0.0, LATE - 1, 300, false), (0.0, LATE - 1, 40, true)] {
+            let answer = |council: &Council| {
+                let (one, rest) = (of(council, far, his), of(council, 1.0, theirs));
+                let known: Known = std::array::from_fn(|p| if p == us { None } else if p == odd { Some(&one) } else { Some(&rest) });
+                answers_with(council, &s, &[ours(&s)], &known)
+            };
+            let (without, with) = (answer(&plain), answer(&ahead));
+            assert_eq!(answer(&trusts), if trusted { with.clone() } else { without.clone() }, "{far} bits after {his} hands, the others {theirs}");
+            count[trusted as usize] += (with != without) as u32;
+        }
+        // Whoever is out of the hand doesn't matter.
+        if let Some(gone) = (0..6).find(|&p| p != us && s.is_folded(p)) {
+            let (one, rest) = (of(&trusts, 400.0, 100), of(&trusts, 1.0, 100));
+            let known: Known = std::array::from_fn(|p| if p == us { None } else if p == gone { Some(&one) } else { Some(&rest) });
+            let all: Known = std::array::from_fn(|p| (p != us).then_some(&rest));
+            assert_eq!(answers_with(&trusts, &s, &[ours(&s)], &known), answers_with(&trusts, &s, &[ours(&s)], &all));
+            count[2] += 1;
+        }
+    }
+    assert!(count.iter().all(|&x| x > 2), "{count:?}: too little to say anything");
 }

@@ -368,13 +368,13 @@ def right_files(cfg, i, n):
         sys.exit("; ".join(wrong) + ". Move it away and ask for the right one")
 
 
-def start_text(cfg, n, commit_):
+def start_text(cfg, n, commit_, page="START.md"):
     """START.md for n machines, the same text for all of them: the commit, who needs which file, and the files with their sums."""
     if os.environ.get("FETCH"):
         sys.exit("no FETCH= here: the machines would cut the shares without it, and other files would be needed than this text says")
     if not K.practice():
         checked(cfg)
-    with open(os.path.join(HERE, "START.md"), encoding="utf-8") as f:
+    with open(os.path.join(HERE, page), encoding="utf-8") as f:
         text = f.read()
     all_ = machines(cfg, n)
     who = "\n".join(f"   - {i} of {n} ({h:.1f} hours): {', '.join(f'`{x}`' for x in files_for(cfg, work))}" for i, (h, work) in enumerate(all_, 1))
@@ -390,7 +390,7 @@ def start_text(cfg, n, commit_):
 
 def collect(cfg, branches):
     """The rows of all branches into one folder, unread, and what is still missing."""
-    folder = "rows-practice" if K.practice() else "rows"
+    folder = K.of_exam("rows-practice" if K.practice() else "rows")
     at, to, tmp = os.path.relpath(os.path.join(HERE, folder), K.ROOT), os.path.join(HERE, folder), tempfile.mkdtemp()
     for i, b in enumerate(branches):
         subprocess.run(["git", "-C", K.ROOT, "fetch", "-q", "origin", f"refs/heads/{b}"], check=True)

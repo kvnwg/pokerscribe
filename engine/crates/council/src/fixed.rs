@@ -94,6 +94,10 @@ pub struct Followed {
     as_strange: Vec<[(usize, AsFile); SEATS]>,
     /// By seat: whether the council was open against it at one of our decisions.
     pub open: [bool; SEATS],
+    /// The same by door ([`crate::agent::Trial::clean`]): where only that of a council which is told that it sits alone was open, and where the other one was.
+    pub found: [[bool; SEATS]; 2],
+    /// Which of the two was open at the decision asked about last.
+    pub doors: [bool; 2],
     /// Whether the council was open at the decision asked about last: it judged the moves, whatever it said then.
     pub judged: bool,
     /// Whether it was open at one of our decisions beside somebody who hasn't paid or isn't surely unlike us ([`crate::agent::Trial::guests`]).
@@ -573,10 +577,10 @@ pub struct Weighing {
     /// After the flop, a raise with a good hand (not a weak one by [`Allowed::weak`]) where the file calls: the average over the kinds decides, as without
     /// [`Weighing::agree`], still [`Weighing::margin`] off. Every other move as [`Weighing::agree`] has it.
     pub raises: bool,
-    /// We may also play on by asking the council again at each later decision, one plan more ([`crate::again`]).
-    pub ahead: Option<Ahead>,
     /// The four plans count a draw as people mean it ([`crate::agent::Trial::real_draws`]).
     pub real_draws: bool,
+    /// We may also play on by asking the council again at each later decision, one plan more ([`crate::again`]).
+    pub ahead: Option<Ahead>,
 }
 
 /// How the council is asked again when a move is played out ([`crate::again`]).
@@ -595,7 +599,7 @@ impl Weighing {
     }
 
     pub fn usual(hedge: f64) -> Weighing {
-        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false, ahead: None, real_draws: false }
+        Weighing { agree: true, margin: 1.0, hedge, keep: 0.0, deals: 1.0, allowed: Allowed::default(), by_file: false, raises: false, real_draws: false, ahead: None }
     }
 }
 
@@ -803,7 +807,7 @@ pub fn judge_by<'a>(
     seed: u64,
     clock: &'a Clock,
 ) -> Vec<Vec<Action>> {
-    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file, raises, ahead, real_draws } = weighing;
+    let &Weighing { agree, margin, hedge, keep, deals, allowed, by_file, raises, real_draws, ahead } = weighing;
     let raises = raises && agree && !s.board().is_empty();
     let times = |n: usize| (n as f64 * deals).round() as usize;
     let looks = [times(FIRST), times(SECOND)];

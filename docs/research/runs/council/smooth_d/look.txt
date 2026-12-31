@@ -1,0 +1,24 @@
+283 people. Bent: numbers [1, 5, 6], shifts [1.69, 1.68, 0.72]
+spread of each number [0.39 0.41 0.57 0.49 0.78 0.12] lean [ 1.1 -0.  -0.  -0.1  0.8  5.4]
+what one spread moves in the network, the first number = 1: [1.   0.9  0.8  0.64 1.11 0.18]
+share of the sixth number's variance that comes from ten people: 0.71
+one spread more hands moves the numbers by (spreads) [-0.22 -0.04  0.01  0.26  0.07 -0.  ]
+
+-- people left out, ten parts, how well foretold (bits a person, errors over people)
+one bell, one thread           18 figures: over six numbers on their own +0.33 ± 0.13, over one thread bent -0.74 ± 0.55, people behind each bell [283]
+one bell, full                 27 figures: over six numbers on their own +0.27 ± 0.21, over one thread bent -0.80 ± 0.62, people behind each bell [283]
+one bell, one thread, bent     21 figures: over six numbers on their own +1.07 ± 0.50, over one thread bent +0.00 ± 0.00, people behind each bell [283]
+one bell, full, bent           30 figures: over six numbers on their own +1.14 ± 0.45, over one thread bent +0.06 ± 0.06, people behind each bell [283]
+two bells, own spreads, bent   28 figures: over six numbers on their own +1.22 ± 0.45, over one thread bent +0.14 ± 0.11, people behind each bell [115 168]
+two bells, full                55 figures: over six numbers on their own +0.90 ± 0.25, over one thread bent -0.17 ± 0.68, people behind each bell [ 23 260]
+two bells, full, bent          58 figures: over six numbers on their own +2.15 ± 0.57, over one thread bent +1.08 ± 0.13, people behind each bell [105 178]
+three bells, full, bent        86 figures: over six numbers on their own +2.57 ± 0.29, over one thread bent +1.50 ± 0.28, people behind each bell [  8 137 138]
+
+-- the sixteen most unlike people of a crowd of 283 and the whole crowd: the rows' figures against 300 crowds drawn
+one bell, one thread, bent, no cut: outside the middle 95%: 4 of 26. the 16: spread 6 0.34 (0.06 to 0.14); the 16: middle 4 -0.15 (-0.05 to 0.36); the 16: middle 6 0.15 (-0.01 to 0.08); all: spread 6 0.12 (0.09 to 0.11)
+one bell, one thread, bent, cut at 3 spreads: outside the middle 95%: 6 of 26. the 16: spread 1 0.69 (0.43 to 0.68); the 16: spread 6 0.34 (0.06 to 0.13); the 16: middle 1 0.10 (-0.22 to 0.09); the 16: middle 4 -0.15 (-0.04 to 0.35); the 16: middle 6 0.15 (-0.01 to 0.08); all: spread 6 0.12 (0.09 to 0.11)
+one bell, one thread, bent, cut at 2.5 spreads: outside the middle 95%: 8 of 26. nearest other 1.54 (1.35 to 1.53); the 16: spread 1 0.69 (0.40 to 0.59); the 16: spread 2 0.64 (0.42 to 0.63); the 16: spread 6 0.34 (0.06 to 0.12); the 16: middle 1 0.10 (-0.24 to 0.02); the 16: middle 4 -0.15 (-0.01 to 0.33); the 16: middle 6 0.15 (-0.00 to 0.08); all: spread 6 0.12 (0.09 to 0.10)
+two bells rounded to two decimals lose 0.035 bits a person
+two bells, full, bent, no cut: outside the middle 95%: 2 of 26. the 16: spread 6 0.34 (0.07 to 0.20); the 16: middle 6 0.15 (-0.02 to 0.11)
+two bells, full, bent, cut at 3 spreads: outside the middle 95%: 2 of 26. the 16: spread 6 0.34 (0.07 to 0.19); the 16: middle 6 0.15 (-0.02 to 0.09)
+two bells, full, bent, cut at 2.5 spreads: outside the middle 95%: 4 of 26. the 16: spread 6 0.34 (0.07 to 0.17); the 16: middle 4 -0.15 (-0.10 to 0.26); the 16: middle 6 0.15 (-0.02 to 0.09); all: spread 6 0.12 (0.09 to 0.11)

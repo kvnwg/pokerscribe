@@ -1,0 +1,5 @@
+
+fcpa6
+  fcpa6 wins from free50                                          +21.63 ± 0.79   (+27.4 errors)
+  fcpa6 wins from five                                            +44.88 ± 0.89   (+50.4 errors)
+  fcpa6 wins MORE from free50                                     -23.25 ± 1.07   (-21.8 errors)

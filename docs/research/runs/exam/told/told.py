@@ -14,6 +14,8 @@
     told.py files 3/18                  # are machine 3's files the exam's own, to the byte?
     told.py collect BRANCH ..           # the rows of all machines' branches into rows/, unread, and what is still missing
     told.py pack | missing FROM | closed
+    EXAM=safe told.py second            # a second exam with the same kit right behind the first (PLAN.md, "A second exam behind it"): writes settings-safe.json from settings.json, on the same cards,
+                                        # nobody chosen. From then on every command above takes EXAM=safe: settings-safe.json, rows-safe/, ~/told-exam-safe, its own headlines and its own start text
 
 It is ../braver/braver.py with other tables, other bots and another rule: what isn't written here is that program's, word for word (the ruler, the machines, the pushes, the files). PRACTICE=1 plays practice
 seeds with both candidates, SMALL=2 sessions a part; WORDS_B= nothing: one alone."""
@@ -43,7 +45,7 @@ K = B.K
 B.HERE = K.HERE = HERE      # its settings, its START.md and its rows are this folder's
 TOLD = "&shared=off"
 WHO = "the braver exam"
-KIT = [os.path.join(HERE, "told.py"), os.path.join(HERE, "settings.json"), os.path.join(BRAVER, "braver.py"), K.__file__, os.path.join(B.THINKER, "rented", "play.py")]
+KIT = [os.path.join(HERE, "told.py"), os.path.join(BRAVER, "braver.py"), K.__file__, os.path.join(B.THINKER, "rented", "play.py")]
 READERS = [os.path.join(HERE, "told.py"), os.path.join(BRAVER, "braver.py"), K.__file__]
 TYPED = "typed:"            # before a typed bot's name, where the braver exam's bots have their council's words
 FAR = 100_000       # sessions between two parts that share a seed: other cards, other people, other chairs
@@ -159,6 +161,41 @@ def off_the_list(cfg, one):
     return B.kept_out() & set(re.findall(r"(?:^|[:&?|@])(\w+)=", template(cfg, one)))
 
 
+def is_told(cfg, words):
+    """Whether this bot is told that it sits alone. The braver exam's two are; a typed one is too, unless its entry says ``"told": false``."""
+    return (typed(cfg, words) or {}).get("told", True)
+
+
+ONLY_TOLD = ("shared", "door", "upper", "fits", "shout", "clean")      # words of the council that mean something only if it is told that it sits alone
+
+
+# The council's words that say what somebody who fakes weakness may take: what a hand costs, how much trust there is, who may share it, and from when on it opens.
+SHIELD = ("pays", "credit", "copies", "counts", "lent", "debts", "bold", "sure", "rise", "opens")
+# And those that make an open hand win more from the weak, so that it may be worth more to whoever only pretends to be weak: our own file as a plan, planning ahead, and for whom the two are.
+BOLDER = ("plans", "ahead", "trust")
+
+
+def other_shield(cfg, words):
+    """The words by which a cheat may take something else from this bot than from today's best. An untold bot goes without the owner's line about a cheat only if there are none."""
+    has = lambda text: {w: re.findall(rf"[&?]{w}=([^&|@]*)", "&" + text) for w in (*SHIELD, *BOLDER)}
+    mine, best = has(template(cfg, typed(cfg, words))), has(base_words(cfg))
+    return [w for w in (*SHIELD, *BOLDER) if mine[w] != best[w]]
+
+
+def owners_line(cfg):
+    """What the owner says about a cheat against this very bot. The settings hold one line, or one for each bot by its name: {"told": {"holds": ..., "said": ...}, ...}.
+    One line for two bots is the told ones': an untold bot beside another one needs its own, because somebody who fakes weakness takes something else from it."""
+    what = "somebody who fakes weakness"
+    line = cfg[what]
+    if isinstance(line, dict) and "holds" not in line:
+        if strange := set(line) - {called(cfg, x) for x in ("AB" if B.two(cfg) else "A")} - set(cfg.get("who sits") or []):
+            sys.exit(f'"{what}" in the settings speaks of {", ".join(sorted(strange))}, who doesn\'t sit here')
+        line = line.get(called(cfg))
+    elif cfg.get("which") and not is_told(cfg, words_of(cfg)):
+        line = None
+    return K.found({what: line}, what)
+
+
 def right_typed(cfg, name):
     """Everything that can be wrong with a typed bot's entry, before a hand is played."""
     one = typed(cfg, TYPED + name)
@@ -170,17 +207,23 @@ def right_typed(cfg, name):
         wrong('either "words" (the council\'s, on today\'s best) or "name" (the whole bot)')
     if not one.get("parts") or not isinstance(one["parts"], list):
         wrong('"parts" is missing: a list that says in plain words what is in it. It stands on the page')
-    if re.search(r"[\s,]", re.sub(r"\{[\w-]+ cards\}", "", said)) or not said.startswith("both:"):
-        wrong("a whole bot's name begins with both: and holds no comma and no space")
+    if re.search(r"[\s,]", re.sub(r"\{[\w-]+ cards\}", "", said)) or not re.match(r"(ask:on:)?both:", said):
+        wrong("a whole bot's name begins with both:, or with ask:on:both: if it asks the one-blind question, and holds no comma and no space")
+    if said.startswith("ask:") != ("|over:tiny=check&{SEARCH}" in said):
+        wrong("ask:on: and over:tiny=check&{SEARCH} go together: a searcher has to know its own bet of one blind (council/alone/one_blind/README.md)")
     if re.search(r"~|//|(^|[:=@|&])[/.]|\.(bps|plcp|patch|abs)\b", said):
         wrong("no path stands in the name: {NAME} is a carried file, {NAME cards} its card tables, {FILE} {MEND} {COUNCIL} {SEARCH} are today's best's own")
     open_ = {m[0] for m in re.findall(r"\{([^{} ]*)( cards)?\}", said)}
     if no := open_ - {"FILE", "MEND", "COUNCIL", "SEARCH"} ^ set(carries):
         wrong(f"{', '.join(sorted(no))}: every file that it names has to stand in \"carries\", and nothing else")
     filled = said.replace("{COUNCIL}", cfg["council"])
-    twice = [w for w in ("shared", "pays", "credit") if len(re.findall(rf"[&?]{w}=", filled)) != 1]
-    if twice or "&shared=off" not in filled:
-        wrong("shared=off, pays= and credit= have to stand in it once each: this is the exam of a bot that is told that it sits alone")
+    told, many = one.get("told", True), {w: len(re.findall(rf"[&?]{w}=", filled)) for w in ("pays", "credit", *ONLY_TOLD)}
+    if told not in (True, False):
+        wrong('"told" is true or false, without quotes')
+    if many["pays"] != 1 or many["credit"] != 1 or told and (many["shared"] != 1 or "&shared=off" not in filled):
+        wrong("shared=off, pays= and credit= have to stand in it once each: this is the exam of a bot that is told that it sits alone. A bot that isn't told says so in its entry: \"told\": false")
+    if not told and (has := [w for w in ONLY_TOLD if many[w]]):
+        wrong(f'its entry says "told": false, and yet {", ".join(has)}= stands in its name: only a told council has that')
     for file, f in carries.items():
         if not re.fullmatch("[0-9a-f]{64}", f.get("sha256") or "") or not f.get("at"):
             wrong(f"{file}: at, sha256 (all 64 digits) and cards")
@@ -335,10 +378,26 @@ def command(cfg, part, first, count, seeds, prog, threads):
         who = f"plcp:{at}?tables={cards}" if at.endswith(".plcp") else f"blueprint:{at}?tables={cards}&read={cfg['strangers read']}&map=1"
         table = f"mixed:{part['weak']}:{part['of']}:{who}" if part.get("weak") else "strong:" + who
     whole_from = cfg["whole_from"].get(part.get("of") or t, cfg["whole_from"]["elsewhere"])
-    more = {"--whole-from": None if kind == "check" else whole_from, "--awake": "yes" if cfg["awake"] and kind != "attack" else None, "--each": "no", "--rivers": "whole" if "more" in names_of(cfg, part) else None}
+    more = {"--whole-from": None if kind == "check" else whole_from, "--awake": "yes" if cfg["awake"] and kind != "attack" else None, "--each": "no", "--rivers": "whole" if "more" in names_of(cfg, part) else None,
+            "--own-parts": cfg["own parts"]["mixed" if part.get("weak") else "weak"] if part.get("weak") or kind == "weak" else None}
     return [str(x) for x in [prog, "--plain", all_["file"], "--arms", ",".join(arms), "--table", table, "--players", seeds["players"][part["test"] - 1], "--seed", seeds["deals"] + (part["place"] % 4 if K.practice() else part["place"]),
                              "--hands", part["hands"], "--first", part["from"] + first, "--count", count, "--pairs", 100 if kind in ("check", "attack") else cfg["pairs"].get(kind, cfg["pairs"]["elsewhere"]),
                              "--ways", ways(cfg, part), "--threads", threads, *(y for k, v in more.items() if v is not None for y in (k, v))]]
+
+
+def settings_at():
+    """settings.json, or a second exam's own: settings-safe.json with EXAM=safe."""
+    return os.path.join(HERE, K.of_exam("settings") + ".json")
+
+
+def second(cfg, name):
+    """The settings of a second exam behind the first: the same cards, sizes, limits and typed bots, nobody chosen, no line of the owner's, and who sits in the first one among the tries before it."""
+    if not cfg.get("who sits") or cfg["open"]:
+        sys.exit("first choose who sits in the first exam: a second one is another try, and its page has to name the one before it")
+    out = {k: v for k, v in cfg.items() if k not in ("who sits", "off the list", "off the list B")}
+    tried = [f"`{x}` in the told exam right before this one, on the same cards and against the same people" for x in cfg["who sits"]]
+    return {**out, "open": ["who sits"], "words": None, "words B": None, "somebody who fakes weakness": None, WHO: {**cfg[WHO], "A": None, "B": None}, "tries before": [*cfg["tries before"], *tried],
+            "behind": f"This is the exam `{name}`. It is played after the one in settings.json, by the same machines (PLAN.md, \"A second exam behind it\")"}
 
 
 def commit():
@@ -348,7 +407,7 @@ def commit():
     at, now = os.path.join(K.work(), "commit"), K.git("rev-parse", "HEAD")
     if os.path.exists(at):
         began = open(at).read().strip()
-        if K.git("cat-file", "-t", began) == "commit" and not K.git("diff", "--stat", began, now, "--", "engine", *(os.path.relpath(x, K.ROOT) for x in KIT)):
+        if K.git("cat-file", "-t", began) == "commit" and not K.git("diff", "--stat", began, now, "--", "engine", *(os.path.relpath(x, K.ROOT) for x in [*KIT, settings_at()])):
             return began
     with open(at, "w") as f:
         f.write(now + "\n")
@@ -383,7 +442,7 @@ def missing(kit, cfg, from_):
         if not m or "if" in all_[m[1]] and not asked:
             out += [] if m else [x]
             continue
-        (late if "shown" in all_[m[1]] else out).append(f"{m[2]} python3 docs/research/runs/exam/told/told.py free {m[1]}")
+        (late if "shown" in all_[m[1]] else out).append((f"EXAM={os.environ['EXAM']} " if os.environ.get("EXAM") else "") + f"{m[2]} python3 docs/research/runs/exam/told/told.py free {m[1]}")
     if not any("SHARE=" in x for x in out):
         out = ["nothing is missing"]
     return "\n".join(out + (["and of what is only shown and decides nothing:", *late] if late else []))
@@ -428,7 +487,17 @@ B.second = lambda cfg, i, n: []         # nobody has a fixed second share here: 
 # --- who sits: from the braver exam ----------------------------------------------------------------
 
 def braver_exam():
-    """What the braver exam says of each of its candidates, read by its own program out of its own rows: the words, the names that came off the list, the verdict, and the lead at five weak ones."""
+    """What the braver exam says of each of its candidates. Its rows are in ../braver/rows, whichever exam of ours asks."""
+    now = os.environ.pop("EXAM", None)
+    try:
+        return _braver_exam()
+    finally:
+        if now is not None:
+            os.environ["EXAM"] = now
+
+
+def _braver_exam():
+    """Read by its own program out of its own rows: the words, the names that came off the list, the verdict, and the lead at five weak ones."""
     U = program("braver_itself")
     cfg = U.K.settings(os.path.join(BRAVER, "settings.json"))
     got, out = U.K.load(), {}
@@ -587,8 +656,14 @@ def judged(cfg, figs, elsewhere=()):
             if K.too_much(cfg, a, f):
                 fails.append(f"{a}: he wins {f} more than from {whom}, the limit is {lim[a]:g}, error included")
     clear = all(f.z >= K.CLEAR for f in wins)
+    why = ["a clear win at the mixed tables, in both tests" if clear else f"no clear win at the mixed tables ({wins[0]} and {wins[1]})"]
+    if not is_told(cfg, words_of(cfg)):         # an ordinary bot: five weak ones are the second question of every exam before this one, so a clear win there counts too
+        five = [K.average([figs[f"{k}-{t}"] for k in cfg["weak"]]) for t in (1, 2)]
+        there = all(f.z >= K.CLEAR for f in five)
+        why.append(f"{'a clear win' if there else 'no clear win'} at five weak ones, the three kinds together ({five[0]} and {five[1]})")
+        clear = clear or there
     said = "the exam says nothing" if sick else "don't adopt" if fails or not clear else "passes"
-    return said, sick + fails + ["a clear win at the mixed tables, in both tests" if clear else f"no clear win at the mixed tables ({wins[0]} and {wins[1]})"]
+    return said, sick + fails + why
 
 
 def only(cfg, got, which):
@@ -619,9 +694,11 @@ def read(cfg, got):
         rows = [[got[n][1][i] for i in sorted(got[n][1])] for n in names]
         return K.average([K.of_sessions(x, lambda r: r["arms"][0]["ways"][best_way(cfg, all_[n])] - r["arms"][1]["ways"][best_way(cfg, all_[n])]) for n, x in zip(names, rows)])
     of = lambda kind: [n for n, p in all_.items() if p["kind"] == kind and "again" not in p and "shown" not in p]
-    top = ["# Two told councils on the same cards", "", "| Bot | Verdict |", "| --- | --- |", *[f"| **{called(cfg, x)}** | **{re.search(r'^# The told exam of .*?: (.+)$', each[x], re.M)[1]}** |" for x in "AB"], "",
+    top = [f"# Two {'told councils' if all(is_told(cfg, w) for w in sitting(cfg)) else 'bots'} on the same cards", "", "| Bot | Verdict |", "| --- | --- |", *[f"| **{called(cfg, x)}** | **{re.search(r'^# The told exam of .*?: (.+)$', each[x], re.M)[1]}** |" for x in "AB"], "",
            "Each is read by itself, with the same limits, against today's best. If both pass, the owner chooses.", "",
-           f"What {called(cfg)} wins more than {called(cfg, 'B')}, from the same sessions; it decides nothing: at the mixed tables {between(of('mixed'))}, among five strong strangers {between(of('strong'))} bb/100.", ""]
+           f"What {called(cfg)} wins more than {called(cfg, 'B')}, from the same sessions; it decides nothing: at the mixed tables {between(of('mixed'))}, among five strong strangers {between(of('strong'))}"
+           # At five weak ones a typed bot is held against today's best, one of the braver exam against itself untold: only two of a kind can be told apart there.
+           + (f", among five weak ones {between(of('weak'))}" if all(typed(cfg, w) for w in sitting(cfg)) else "") + " bb/100.", ""]
     return "\n".join(top + [f"---\n\n{each[x]}\n" for x in "AB"])
 
 
@@ -661,8 +738,11 @@ def read_one(cfg, got, elsewhere=()):
     if wrong:
         return "\n".join(top + ["**No verdict. Nothing is read until this is right:**", "", *[f"- {w}" for w in wrong]])
     said, why = judged(cfg, figs, elsewhere)
-    safe, said_of_him = K.found(cfg, "somebody who fakes weakness")
-    if said == "passes":
+    (safe, said_of_him), told = owners_line(cfg), is_told(cfg, words_of(cfg))
+    other = [] if told else other_shield(cfg, words_of(cfg))
+    if said == "passes" and not told and (not other or safe):
+        said = "passes: it may be adopted on the owner's word"
+    elif said == "passes":
         said = "passes: adopted on the owner's word, for tables where nobody else is ours" if safe else "passes the tables, BUT NOT TO BE ADOPTED YET: " + (
             "the owner's line says that a cheat takes too much" if said_of_him else "the owner's line on what a cheat may take isn't in the settings")
     if said.startswith("passes") and (worse := behind(cfg, figs)):
@@ -671,8 +751,12 @@ def read_one(cfg, got, elsewhere=()):
     hands, of_mixed = lambda p: p["sessions"] * p["hands"], [n for n, p in all_.items() if p["kind"] == "mixed" and "again" not in p and "shown" not in p]
     lines = top + [f"# The told exam of {called(cfg)}: {said}", "", *who_it_is(cfg), "",
                    *K.played_from(cfg, got), reader_changed(got), "", f"Try number {len(cfg['tries before']) + (2 if cfg.get('which') == 'B' else 1)} of a bot that thinks. Before it: {'; '.join(cfg['tries before'])}.", "", "Why this verdict:", "",
-                   *[f"- {w}" for w in why], "", "**The word is right only where nobody else at the table is ours.** Whoever seats the bot says it, and with a second bot of ours at the table it must stay out.", "",
-                   "**What a cheat may take** is the owner's to say. " + (said_of_him or "His line isn't there yet."), "",
+                   *[f"- {w}" for w in why], "", *(["**The word is right only where nobody else at the table is ours.** Whoever seats the bot says it, and with a second bot of ours at the table it must stay out.", "",
+                   "**What a cheat may take** is the owner's to say. " + (said_of_him or "His line isn't there yet."), ""] if told else
+                   ["**This bot isn't told that it sits alone.** " + ("It guards itself against a second bot of ours at the table as today's best does, so it may sit anywhere today's best may." if not other else
+                    (f"**It doesn't guard itself as today's best does** ({', '.join(w + '=' for w in guard)})" if (guard := [w for w in other if w in SHIELD]) else
+                     f"It guards itself against a second bot of ours at the table as today's best does, **but it plays its open hands in another way** ({', '.join(w + '=' for w in other)})")
+                    + ", so what a cheat may take is the owner's to say. " + (said_of_him or "His line isn't there yet.")), ""]),
                    f"## Mixed tables: what {called(cfg)} wins more than today's best", "", f"bb/100, one standard error after the ±. {sum(hands(p) for p in all_.values() if p['kind'] == 'mixed' and 'again' not in p and 'shown' not in p and p['test'] == 1):,} hands a test.", "", "| | Test 1 | Test 2 | Both | In plain chips |", "| --- | ---: | ---: | ---: | ---: |"]
     row = lambda words, bold="", **x: f"| {bold}{words}{bold} | {over(cfg, figs, tests=(1,), **x)} | {over(cfg, figs, tests=(2,), **x)} | {bold}{over(cfg, figs, **x)}{bold} | {over(cfg, figs, ' chips', **x)} |"
     lines += [row("All of them", "**"), *[row(f"{n} weak ones of five", ones=[n]) for n in cfg["weak ones"]], *[row(f"Beside `{k}`", kinds=[k]) for k in cfg["weak"]],
@@ -694,7 +778,7 @@ def read_one(cfg, got, elsewhere=()):
     lines += ["", "## One weak one and four strong ones: shown, and it decides nothing", ""]
     lines += ["| Table | Hands | More than today's best | In plain chips |", "| --- | ---: | ---: | ---: |"] if any(n in figs for n in alone_) else []
     lines += [f"| one {all_[n]['of']}, four {all_[n]['table']} | {hands(all_[n]):,} | {figs[n]} | {figs[n + ' chips']} |" if n in figs else f"One {all_[n]['of']}, four {all_[n]['table']}: not played whole, so not read." for n in alone_]
-    lines += ["", f"fcpa6, who knows our file and nobody's notes ({hands(all_['fcpa6']):,} hands, five of ours): " + ("the told bot and today's best are one bot to him, to the last digit. So what he and wide-T win from today's best stands, and neither was asked again." if figs["fcpa6"] else
+    lines += ["", f"fcpa6, who knows our file and nobody's notes ({hands(all_['fcpa6']):,} hands, five of ours): " + (f"{'the told bot' if told else called(cfg)} and today's best are one bot to him, to the last digit. So what he and wide-T win from today's best stands, and neither was asked again." if figs["fcpa6"] else
               f"**he meets another bot,** so both attackers were played in full. More than from today's best, fcpa6 wins {figs['fcpa6-full']} ({hands(all_['fcpa6-full']):,} hands, the limit is {cfg['limits']['fcpa6']:g}) and wide-T {figs['wide-t']} "
               f"({hands(all_['wide-t']):,} hands; the limit, {cfg['limits']['wide-t']:g}, is over the fixed file)."), "",
               "The exam's look at itself: " + ", ".join(f"{c} {figs[c]} (chips {figs[c + ' chips']})" for c in ("check-bad", "check-mixed", "check-strong")) + ".",
@@ -724,6 +808,8 @@ def errors(cfg, got):
 def start_text(cfg, commit_, branches):
     if len(set(branches)) < len(branches) or not branches or any(not re.fullmatch(r"[\w./-]+", b) or b == "main" for b in branches):
         sys.exit("start COMMIT BRANCH BRANCH ..: every machine's own branch, in the order of their numbers, none twice and none of them main")
+    if exam := os.environ.get("EXAM"):
+        return B.start_text(cfg, len(branches), commit_, "START_SECOND.md").replace("~/braver-exam", f"~/told-exam-{exam}").replace("{BRANCHES}", " ".join(branches)).replace("{EXAM}", exam)
     return B.start_text(cfg, len(branches), commit_).replace("~/braver-exam", "~/told-exam").replace("{BRANCHES}", " ".join(branches))
 
 
@@ -887,6 +973,21 @@ def push(text):
         subprocess.run(["bash", os.path.join(HERE, "free.sh"), "push", text])
 
 
+def first_is_at_it():
+    """Asked by a second exam before every piece: does the first one play on this machine (again)? Two at once don't fit into the memory."""
+    if not os.environ.get("EXAM"):
+        return False
+    try:
+        with open(os.path.join(os.environ.get("FIRST") or os.path.expanduser("~/told-exam"), "pid")) as f:
+            pid = f.read().strip()
+        with open(f"/proc/{int(pid)}/cmdline", "rb") as f:
+            said = f.read().replace(b"\0", b" ")
+        with open(os.path.join(K.work(), "pid")) as f:
+            return b"free.sh run" in said and f.read().strip() != pid
+    except (OSError, ValueError):
+        return False
+
+
 def turns(cfg, i, n, own_only):
     """Piece after piece until nothing is left for this machine. Gives the parts of its own share that wait for a file, and the pieces that died here twice."""
     bins, threads, waits = os.environ.get("BIN") or os.path.join(K.ROOT, "engine/target/release"), int(os.environ.get("T", 4)), {}
@@ -896,6 +997,8 @@ def turns(cfg, i, n, own_only):
     looked = 0
     able = lambda name: name not in waits and (own_only or all(os.path.exists(K.place_of(cfg, f)[0]) for f in needs(cfg, all_[name])))
     while True:
+        while first_is_at_it():
+            time.sleep(int(os.environ.get("AGAIN", 60)))
         if branches and (not own_only or time.time() - looked > 600):
             looked = others.look() and time.time()
         piece = next_piece(cfg, n, i, my_list(cfg, i), others.lists, time.time(), able, own_only)
@@ -946,7 +1049,7 @@ def measure(cfg, sessions):
     """On practice seeds, with everybody who sits: how far a hand is off, how many moves differ, the seconds a hand. No mean. Gives the settings with the new noise and seconds."""
     if not cfg["words"]:
         sys.exit("first told.py choose")
-    before_ = [K.work(), *map(os.path.expanduser, ("~/braver-exam", "~/thinker-exam"))]
+    before_ = [K.work(), *map(os.path.expanduser, ("~/told-exam",) * bool(os.environ.get("EXAM")) + ("~/braver-exam", "~/thinker-exam"))]
     os.environ.update(PRACTICE="1", SMALL=str(sessions), W=os.path.join(K.work(), "measure-" + K.made_by(cfg)["settings"]))
     os.makedirs(K.work(), exist_ok=True)
     for x in ("cards", "B"):        # what the exams before have made, as in free.sh. Every file is checked before it plays
@@ -995,11 +1098,19 @@ def closed(cfg):
 
 
 if __name__ == "__main__":
-    os.environ["W"] = os.environ.get("W") or os.path.expanduser("~/told-exam")
+    if (exam_ := os.environ.get("EXAM", "")) and (not re.fullmatch("[a-z0-9]+", exam_) or exam_ == "practice"):
+        sys.exit("EXAM=safe: a second exam's name, small letters and numbers, and not `practice`, where the practice rows are")
+    os.environ["W"] = os.environ.get("W") or os.path.expanduser(K.of_exam("~/told-exam"))
     what, rest = (sys.argv[1] if len(sys.argv) > 1 else ""), sys.argv[2:]
     os.makedirs(K.work(), exist_ok=True)
-    mine = os.environ.get("SETTINGS") or os.path.join(HERE, "settings.json")
-    if what == "choose" and rest:
+    mine = os.environ.get("SETTINGS") or settings_at()
+    if what == "second" and not rest and exam_:
+        if os.path.exists(mine) and not json.load(open(mine, encoding="utf-8")).get("open"):
+            sys.exit(f"{os.path.basename(mine)} is there, and who sits is chosen in it")
+        with open(os.path.join(HERE, "settings.json"), encoding="utf-8") as f_:
+            B.write(second(json.load(f_), exam_), mine)
+        print(f"written: {os.path.basename(mine)}. Next: EXAM={exam_} told.py choose NAME, and one commit")
+    elif what == "choose" and rest:
         with open(mine, encoding="utf-8") as f_:
             B.write(choose(json.load(f_), rest, braver_exam), mine)
         print("written. Then told.py measure, and one commit: PLAN.md, \"On the day\"")
@@ -1049,7 +1160,7 @@ if __name__ == "__main__":
         clean = lambda s: s.replace(os.path.expanduser("~"), "~").replace(K.work(), "{W}")
         cfg_ = K.settings()
         all_bots = bots(cfg_)
-        print("\n\n".join(f"{words}:\n{clean(all_bots[x])}" for x, words in (("both", f"{called(cfg_)}, told"), ("both B", f"{called(cfg_, 'B') if B.two(cfg_) else ''}, told"), ("rival", "today's best")) if x in all_bots))
+        print("\n\n".join(f"{words}:\n{clean(all_bots[x])}" for x, words in (*((x, f"{called(cfg_, w)}, {'told' if is_told(cfg_, words_of(cfg_, w)) else 'not told'}") for x, w in (("both", "A"), ("both B", "B")) if w == "A" or B.two(cfg_)), ("rival", "today's best")) if x in all_bots))
     elif what == "errors":
         errors(K.settings(), load(K.settings()))
     elif what == "read":
