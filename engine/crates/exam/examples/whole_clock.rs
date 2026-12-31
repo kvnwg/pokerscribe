@@ -32,6 +32,8 @@ type Took = (Street, u32, bool, f64);
 struct Kept {
     took: Vec<Took>,
     gears: [u64; 2],
+    /// Decisions at which the second file was asked, and those at which it wasn't as the council was open: with `adviser-when=shut` alone, by street.
+    second: [[u64; 2]; 4],
 }
 
 /// All the bots in one chair. The first one plays.
@@ -61,13 +63,14 @@ impl Player for Clock {
                 said[i] = self.bots[i].without_thinking(view);
                 continue;
             }
-            let (before, start) = (search::gears::asked(), Instant::now());
+            let (before, second, start) = (search::gears::asked(), search::adviser::asked_and_not(), Instant::now());
             let (chances, from) = self.bots[i].chances(view);
             let took = start.elapsed().as_secs_f64();
-            let after = search::gears::asked();
+            let (after, now) = (search::gears::asked(), search::adviser::asked_and_not());
             said[i] = chances;
             let kept = &mut self.kept.lock().unwrap()[i];
             (0..2).for_each(|g| kept.gears[g] += after[g] - before[g]);
+            (0..2).for_each(|k| kept.second[view.street().index()][k] += now[k] - second[k]);
             if view.street() != Street::Preflop {
                 // Whoever was still in when the street began: they haven't folded, or they folded on it.
                 let folded = view.history().iter().filter(|m| m.action == Action::Fold && m.street != view.street()).count();
@@ -122,8 +125,9 @@ fn main() -> Result<(), String> {
     // One session after the other, so that nothing runs beside a move that is timed.
     let config = SessionConfig { hands: HANDS, threads: 1, ..SessionConfig::new(seed, sessions) };
     play(&config, 0, &five, &[chair])?;
-    for (i, Kept { took, gears }) in kept.lock().unwrap().iter().enumerate() {
+    for (i, Kept { took, gears, second }) in kept.lock().unwrap().iter().enumerate() {
         println!("BOT {}: seconds a decision, how many: middle, 95 and 99 of 100, slowest; high gear in {} of {}", i + 1, gears[1], gears[0]);
+        println!("  adviser-when=shut, on the flop, the turn and the river: the second file asked, and not asked as the council was open: {:?}", &second[1..]);
         let of = |keep: &dyn Fn(&Took) -> bool| took.iter().filter(|x| keep(x)).map(|x| x.3).collect::<Vec<_>>();
         line("all after the flop", of(&|_| true));
         line("all that took 0.01 or more", of(&|x| x.3 >= 0.01));

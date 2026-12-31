@@ -55,7 +55,8 @@
 //!   file's and may answer everything. SIZES are bets and raises by shares of the pot, `b0.25+b0.75+r0.5` ([`crate::sizes`]). For `known=` such a size is as
 //!   rare as the file's nearest to it ([`nearest`]). They are for a street that begins with two: with `many=` a flop or a turn of three and more is played as without them;
 //! - `adviser=FILE?tables=CARDS`: a second file of ours that sits at no table. Where it and our own agree on a move, by their play-outs, that move is played in place of
-//!   the thinking's, in either gear ([`crate::adviser`], with `adviser-plays=`, `adviser-lead=`, `adviser-least=`, `adviser-salt=`, `adviser-streets=`; `docs/research/runs/strong_map/README.md`);
+//!   the thinking's, in either gear ([`crate::adviser`], with `adviser-plays=`, `adviser-lead=`, `adviser-least=`, `adviser-salt=`, `adviser-streets=`; `docs/research/runs/strong_map/README.md`).
+//!   `adviser-when=shut`, for `both:` alone: only while the council there isn't open;
 //! - `menu=NAME`: the table menu of a solve's bets (default the file's own for one of our files, else `six-lean`).
 //!
 //! `blind=X/Y`, `odd=` and `safe=` guess the others' hands in another way (`docs/research/runs/search_next/river/better/PLAN.md`). They are off
@@ -331,6 +332,11 @@ pub trait Helper: Send + Sync {
 
     /// What it says that `seat` holds at `start`, where a round begins, as seen from the seat `me`: a weight for each of the 1,326 combos.
     fn hands(&self, start: &State, me: usize, seat: usize) -> Vec<f64>;
+
+    /// Whether whoever stands behind the word is sure at this decision that the others aren't as the strategy says, also where the word itself doesn't count.
+    fn sure(&self, at: &PublicState<'_>) -> bool {
+        self.knows(at)
+    }
 }
 
 /// Who plays the rounds in which three or more are in ([`Over::with_a_crowd`]).
@@ -1051,8 +1057,17 @@ impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
 impl<S: Strategy + Send + Sync + ?Sized> Over<S> {
     /// The adviser, if it is asked at the decision at `public`: one that is searched, that our file can follow, and where nobody knows the others' hands better.
     fn asks(&self, public: &PublicState<'_>) -> Option<&Adviser> {
+        self.would_ask(public).filter(|a| !(a.words().shut_only && self.council_is_open(public)))
+    }
+
+    /// The same without the word `adviser-when=shut`.
+    fn would_ask(&self, public: &PublicState<'_>) -> Option<&Adviser> {
         let adviser = self.adviser.as_deref().filter(|a| a.on(public.street()) && self.searches(public, public.street()))?;
         (!self.is_lost(public) && !self.helper.as_ref().is_some_and(|h| h.knows(public))).then_some(adviser)
+    }
+
+    fn council_is_open(&self, public: &PublicState<'_>) -> bool {
+        self.helper.as_ref().is_some_and(|h| h.sure(public))
     }
 
     /// The bets that this searcher alone has at `public`, and that neither file knows.
@@ -1324,6 +1339,9 @@ impl<S: Strategy + Send + Sync + ?Sized> Strategy for Over<S> {
         self.asked[0].fetch_add(1, Relaxed);
         if let Some(crowd) = self.crowd_in(public, public.street()) {
             return crowd.action_probs(public, hole, out);
+        }
+        if self.would_ask(public).is_some_and(|a| a.words().shut_only) {
+            adviser::count(self.council_is_open(public));
         }
         if let Some(adviser) = self.asks(public) {
             out.clear();

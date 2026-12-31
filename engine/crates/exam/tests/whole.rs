@@ -81,6 +81,12 @@ fn our_best_bot_bears_every_new_word() {
     for some in 0..1usize << new.len() {
         open(&with(&|i| some >> i & 1 == 1));
     }
+    // The second file only while the council is shut: with the council's word on the river and without, and never without a council.
+    let shut = with(&|_| true).replace("&adviser-plays=200", "&adviser-plays=200&adviser-when=shut");
+    open(&shut);
+    open(&shut.replace("gear=unsure/3/50/blind-river=0.05&step=4:hands=posterior@river:", ""));
+    let alone = search::agents::agent(shut.split_once('|').unwrap().1, 0, &Rake::NONE);
+    assert!(alone.err().is_some_and(|e| e.contains("adviser-when=shut")), "a searcher by itself has no council");
     // Two learned players of five are weak, the others are a strong file. Each bot plays the same 200 hands, and the one with every word plays them twice.
     let all = with(&|_| true);
     let others = || Others::Mixed(Kind::Learned, 2, open(&format!("blueprint:{second}?tables={}&read=never-all-in&map=1", tables.display())));

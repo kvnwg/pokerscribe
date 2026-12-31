@@ -16,12 +16,15 @@
 //! - Where a helper knows the others' hands ([`crate::over::Over::helped_by`]) nobody is asked: both files believe that the others play as files do.
 //! - Nor where our file can't follow the hand and `unless=lost` (or a stack that isn't the file's) says that its silence means nothing: the play-outs would be of players who
 //!   call everything.
+//! - With `adviser-when=shut` nor where the council is open against everybody still in ([`crate::both`]), on any street, whether it changes the file's move there or leaves it: there it
+//!   is sure that they don't play as files do, and the second file's word has no ground. The council says by its own gates whether it is, with the notes that it had when the hand
+//!   began and by what they did in it, at each of our decisions anew.
 //!
 //! How it goes together with the other words of a name: `docs/research/runs/pieces/README.md`.
 //!
 //! By name, in `over:` ([`crate::over`]): `adviser=FILE?tables=CARDS`, the second file and its card groups, read as our own file is (`read=` of the base). Beside it
-//! `adviser-plays=1000` (play-outs a move for each file; 4,000 won no more, -0.1 ± 0.3), `adviser-lead=1`, `adviser-least=0` (`0.01`: never a move that our file makes less than once in 100), `adviser-salt=1`, `adviser-streets=flop+turn+river` and
-//! `adviser-cores=1` (as many share the play-outs of one move; the answer is the same with any number).
+//! `adviser-plays=1000` (play-outs a move for each file; 4,000 won no more, -0.1 ± 0.3), `adviser-lead=1`, `adviser-least=0` (`0.01`: never a move that our file makes less than once in 100), `adviser-salt=1`, `adviser-streets=flop+turn+river`,
+//! `adviser-when=always` (or `shut`: only while the council isn't open) and `adviser-cores=1` (as many share the play-outs of one move; the answer is the same with any number).
 //!
 //! [`Draws`] are the play-outs, shared with the map of strong tables (`engine/crates/exam/examples/strong_map.rs`), whose figures they were measured with.
 
@@ -57,6 +60,8 @@ pub struct Words {
     pub salt: u64,
     /// The flop, the turn, the river.
     pub streets: [bool; 3],
+    /// Only while the council beside it isn't open against those still in.
+    pub shut_only: bool,
     pub cores: usize,
 }
 
@@ -64,7 +69,7 @@ impl Words {
     /// `FILE?tables=CARDS`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
         let (file, cards) = value.split_once("?tables=").filter(|(f, c)| !f.is_empty() && !c.is_empty() && !c.contains('?')).ok_or(format!("{value}: FILE?tables=CARDS"))?;
-        Ok(Words { file: file.into(), cards: cards.into(), plays: 1000, lead: 1.0, least: 0.0, salt: 1, streets: [true; 3], cores: 1 })
+        Ok(Words { file: file.into(), cards: cards.into(), plays: 1000, lead: 1.0, least: 0.0, salt: 1, streets: [true; 3], shut_only: false, cores: 1 })
     }
 
     /// One of the words beside it, `key` without its `adviser-`.
@@ -75,6 +80,7 @@ impl Words {
             "lead" => self.lead = share(10.0).ok_or(format!("{value}: a number of errors, such as 1"))?,
             "least" => self.least = share(0.5).ok_or(format!("{value}: a share, such as 0.01"))?,
             "cores" => self.cores = value.parse().ok().filter(|n| (1..=256).contains(n)).ok_or(format!("{value}: a number of cores"))?,
+            "when" => self.shut_only = match value { "always" => false, "shut" => true, _ => return Err(format!("{value}: always or shut")) },
             "salt" => self.salt = value.parse().map_err(|_| format!("{value}: a number"))?,
             "streets" => {
                 self.streets = [false; 3];
@@ -83,7 +89,7 @@ impl Words {
                     self.streets[at] = true;
                 }
             }
-            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-least=, adviser-salt=, adviser-streets= and adviser-cores=".into()),
+            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-least=, adviser-salt=, adviser-streets=, adviser-when= and adviser-cores=".into()),
         }
         Ok(())
     }
@@ -293,6 +299,18 @@ pub struct Counts {
     pub agreed: u64,
 }
 
+static WHILE: [AtomicU64; 2] = [AtomicU64::new(0), AtomicU64::new(0)];
+
+/// With `adviser-when=shut`: at how many decisions at the table the second file was asked, and at how many it wasn't for the open council alone. Only to say how often that is.
+pub fn asked_and_not() -> [u64; 2] {
+    [WHILE[0].load(Relaxed), WHILE[1].load(Relaxed)]
+}
+
+/// One more decision at the table for [`asked_and_not`].
+pub(crate) fn count(open: bool) {
+    WHILE[usize::from(open)].fetch_add(1, Relaxed);
+}
+
 /// Our own file and a second one, asked together ([module](self)).
 pub struct Adviser {
     words: Words,
@@ -388,7 +406,11 @@ mod tests {
             words.read(key, value).unwrap();
         }
         assert_eq!((words.plays, words.lead, words.least, words.salt, words.streets, words.cores), (4000, 2.5, 0.01, 7, [true, true, false], 4));
-        for (key, value) in [("plays", "10"), ("lead", "-1"), ("least", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
+        for (value, shut) in [("shut", true), ("always", false)] {
+            words.read("when", value).unwrap();
+            assert_eq!(words.shut_only, shut);
+        }
+        for (key, value) in [("when", "open"), ("plays", "10"), ("lead", "-1"), ("least", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
             assert!(words.read(key, value).is_err(), "{key}={value}");
         }
         for wrong in ["", "file", "file,", ",cards", "a,b,c"] {
