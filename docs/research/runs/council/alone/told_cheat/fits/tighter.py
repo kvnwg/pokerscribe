@@ -1,7 +1,7 @@
-"""tighter.py costume OLD OUT | pick OLD PRACTICE PLANS | sum SETTLE | live SETTLE LIVE | ours WEAK [errors]: README.md, "A tighter line for the told door". bb/100; one standard error by drawing the evenings again.
+"""tighter.py costume OLD OUT | pick OLD PRACTICE PLANS | sum SETTLE | live SETTLE LIVE [LINE,...] | ours WEAK [errors]: README.md, "A tighter line for the told door". bb/100; one standard error by drawing the evenings again.
 
 costume: which costume he wears under each line, by the backwards sum of flat.py on OLD, the rows of the 13 costumes (rows.tar.xz). OUT: his plans, for fill.rs.
-sum: the evenings of settle.sh read off at each line, hand by hand. live: the same with the evenings that were really played at it, LIVE/LINE/PASS/told.
+sum: the evenings of settle.sh read off at each line, hand by hand. live: the same with the evenings that were really played at it, LIVE/COSTUME/LINE/second/PASS/told, COSTUME plain or saver.
 ours: what a line costs us at the weak tables, the rows of tighter.rs, WEAK/KIND-EVENING.csv and -starts.csv.
 """
 
@@ -110,22 +110,27 @@ def says(name, told, free):
     return a, draws
 
 
-def cheat(settle, live=None):
-    files = lambda folder, way: [f for d in sorted(Path(folder).glob(f"*/{way}/done")) for f in d.parent.glob("fits*.csv")]
-    told = evenings(files(Path(settle) / "second", "told"))
-    free = {s: x[:, :3].mean(0) for s, x in evenings(files(Path(settle) / "second", "free")).items()}
+def cheat(settle, live=None, only=None):
+    files = lambda folder: [f for d in sorted(Path(folder).glob("*/done")) for f in d.parent.glob("fits*.csv")]
+    at = lambda folder, way: [f for d in sorted(Path(folder).glob("second/*")) for f in files(d) if f.parent.name == way]
+    told = evenings(at(settle, "told"))
+    free = {s: x[:, :3].mean(0) for s, x in evenings(at(settle, "free")).items()}
+    gave = lambda x: np.array([100 * v[1] for v in x.values()])
     for rate in (TODAY, *LINES):
+        if only and f"{rate:g}" not in only.split(","):
+            continue
         off, still = read_off(told, rate)
-        a, x = says(f"10 + {rate:g}, read off" + (f" (our untold door counted open in {still:.0%} of the hands that it shuts)" if rate != TODAY else ", as played"), off, free)
-        now = {10000 + s: x[:, :3].mean(0) for s, x in evenings(files(Path(live) / f"{rate:g}", "told")).items()} if live and rate != TODAY else {}
-        if now:
-            b, y = says(f"10 + {rate:g}, really played", now, free)
-            # The evenings of the two are others, only the one who takes all is the same: his part is taken out by drawing them apart.
-            gave = lambda x: np.array([100 * v[1] for v in x.values()])
-            apart = gave(now).mean() - gave(off).mean()
-            error = (gave(now).var(ddof=1) / len(now) + gave(off).var(ddof=1) / len(off)) ** 0.5
-            print(f"    played less read off, his gifts in the lab: {apart:+.2f} ± {error:.2f}; door open {100 * np.mean([v[0] for v in now.values()]):.1f}% and {100 * np.mean([v[0] for v in off.values()]):.1f}%")
-            says(f"10 + {rate:g}, BOTH TOGETHER", {**off, **now}, free)
+        says(f"10 + {rate:g}, D at 0.05, read off" + (f" (our untold door counted open in {still:.0%} of the hands that it shuts)" if rate != TODAY else ", as played"), off, free)
+        for costume in ("plain", "saver") if live else ():
+            now = {10000 + s: x[:, :3].mean(0) for s, x in evenings(at(Path(live) / costume / f"{rate:g}", "told")).items()}
+            if not now:
+                continue
+            says(f"10 + {rate:g}, {costume}, really played" + (": DECIDES FOR THE SAVER" if costume == "saver" else ""), now, free)
+            if costume == "plain":
+                apart, error = gave(now).mean() - gave(off).mean(), (gave(now).var(ddof=1) / len(now) + gave(off).var(ddof=1) / len(off)) ** 0.5
+                print(f"    played less read off, his gifts in the lab: {apart:+.2f} ± {error:.2f}")
+                if abs(apart) < 2 * error:
+                    says(f"10 + {rate:g}, plain, both together: DECIDES FOR THE PLAIN COSTUME", {**off, **now}, free)
 
 
 def ours(weak, only=None):
