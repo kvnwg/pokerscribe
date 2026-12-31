@@ -51,7 +51,8 @@ fn file(seed: u64) -> Arc<File> {
 }
 
 const THINKS: &str = "streets=flop+turn+river&live=4/2/s8&live-turn=4/2/s8&iters=12/12/12&stop=0.001&blind=0.2&known=0.01";
-const PLAYS: usize = 120;
+/// Pieces of 500 and what is left.
+const PLAYS: usize = 600;
 
 fn searcher(file: &Arc<File>) -> Over<File> {
     let named = Named::parse(&format!("{THINKS}@x")).unwrap();
@@ -76,21 +77,37 @@ fn ask(bot: &dyn Strategy, public: &PublicState<'_>, hand: [Card; 2]) -> ActionP
     p
 }
 
-/// Hands of four played by `bot`, with calls before the flop more often than it would, so that streets of two come up. `each` sees every decision.
+/// Hands of four played by `bot` from the flop on; two see it, in every fourth hand three. `each` sees every decision.
 fn play(bot: &dyn Strategy, from: u64, deals: u64, mut each: impl FnMut(&PublicState<'_>, [Card; 2], bool)) {
+    pressed(bot, from, deals, |public, hand, two| {
+        each(public, hand, two);
+        false
+    })
+}
+
+/// The same, but whoever is next after a decision for which `each` says `true` raises if he can, and by as little as he can, so that the round comes back.
+fn pressed(bot: &dyn Strategy, from: u64, deals: u64, mut each: impl FnMut(&PublicState<'_>, [Card; 2], bool) -> bool) {
     let config = Config::new(&[2_000; PLAYERS], 50, 100, 0, 0).unwrap();
     let mut rng = Rng::new(from);
     for deal in 0..deals {
-        let (mut state, mut began) = (State::from_seed(&config, from + deal), 0);
+        let (mut state, mut began, mut press) = (State::from_seed(&config, from + deal), 0, false);
         while let Some(seat) = state.current_player() {
             let public = PublicState::new(&state);
             if public.history().last().is_none_or(|m| m.street != state.street()) {
                 began = state.active_mask().count_ones();
             }
-            each(&public, state.hole_cards(seat), began == 2 && state.street() != Street::Preflop);
+            let was = std::mem::replace(&mut press, false);
+            let raise = state.legal_actions().raise.filter(|_| was).map(|x| Action::RaiseTo(x.min_to));
+            press = each(&public, state.hole_cards(seat), began == 2 && state.street() != Street::Preflop);
             let p = ask(bot, &public, state.hole_cards(seat));
             assert!((p.total() - 1.0).abs() < 1e-6);
-            state.apply(p.sample(rng.next_f64()).unwrap()).unwrap();
+            let first = match state.street() {
+                Street::Preflop if state.legal_actions().check => Some(Action::Check),
+                Street::Preflop if state.history().len() < 2 - usize::from(deal % 4 == 0) => Some(Action::Fold),
+                Street::Preflop => Some(Action::Call),
+                _ => raise,
+            };
+            state.apply(first.unwrap_or_else(|| p.sample(rng.next_f64()).unwrap())).unwrap();
         }
     }
 }
@@ -100,10 +117,10 @@ fn an_agreed_move_is_one_that_both_files_put_ahead() {
     let (ours, second) = (file(5), file(6));
     let today = searcher(&ours);
     let bot = today.advised_by(adviser(&ours, &second, &[]));
-    // The same bot built by itself, and one with other dice.
-    let (alone, dice) = (searcher(&ours).advised_by(adviser(&ours, &second, &[])), today.advised_by(adviser(&ours, &second, &[("salt", "2")])));
+    // The same bot built by itself, with more cores for a move, and one with other dice.
+    let (alone, dice) = (searcher(&ours).advised_by(adviser(&ours, &second, &[("cores", "3")])), today.advised_by(adviser(&ours, &second, &[("salt", "2")])));
     let (mut asked, mut agreed, mut other, mut ranges) = (0, 0, 0, 0);
-    play(&bot, 900, if cfg!(debug_assertions) { 60 } else { 200 }, |public, hand, two| {
+    play(&bot, 900, if cfg!(debug_assertions) { 12 } else { 40 }, |public, hand, two| {
         let (p, was) = (ask(&bot, public, hand), ask(&today, public, hand));
         assert_eq!(p, ask(&alone, public, hand), "side by side as alone, and asked again as before");
         if !two {
@@ -139,7 +156,7 @@ fn an_agreed_move_is_one_that_both_files_put_ahead() {
         let mix: Vec<(usize, f64)> = was.as_slice().iter().map(|x| (moves.iter().position(|&a| a == x.0).unwrap(), x.1)).collect();
         for its in [them(&ours), them(&second)] {
             let mut draws = Draws::new(public, hand, &*ours, &its, &moves, 77 + agreed).unwrap();
-            draws.pick(1_000, &mix).unwrap();
+            draws.more(1_000, &(0..moves.len()).collect::<Vec<_>>()).unwrap();
             let (lead, error) = draws.ahead(moves.iter().position(|&a| a == action).unwrap(), &mix);
             assert!(lead > -5.0 * error - 1.0, "{action}: {lead} ± {error}");
         }
@@ -157,7 +174,7 @@ fn the_word_changes_nothing_where_it_has_nothing_to_say() {
     // Nobody is ever ahead by so many errors but where a move is ahead on every draw; and one that is asked on the river alone.
     let (deaf, river) = (today.advised_by(adviser(&ours, &second, &[("least", "0.5"), ("lead", "10")])), today.advised_by(adviser(&ours, &second, &[("streets", "river")])));
     let (mut same, mut early) = (0, 0);
-    play(&today, 1_900, if cfg!(debug_assertions) { 60 } else { 300 }, |public, hand, two| {
+    play(&today, 1_900, if cfg!(debug_assertions) { 12 } else { 40 }, |public, hand, two| {
         let was = ask(&today, public, hand);
         same += usize::from(two && ask(&deaf, public, hand) == was);
         if public.street() != Street::River {
@@ -176,9 +193,9 @@ fn after_a_move_that_the_thinking_does_not_know_the_file_plays_the_round_out() {
     let bot = today.advised_by(adviser(&ours, &second, &[("least", "0"), ("lead", "0")]));
     let mut made: HashMap<String, bool> = HashMap::new();
     let (mut strayed, mut files) = (0, 0);
-    play(&bot, 2_900, if cfg!(debug_assertions) { 150 } else { 400 }, |public, hand, two| {
+    pressed(&bot, 2_900, if cfg!(debug_assertions) { 40 } else { 80 }, |public, hand, two| {
         if !two {
-            return;
+            return false;
         }
         let me = public.current_player().unwrap();
         let key = format!("{me}{hand:?}{:?}{}", public.board(), public.street() as u8);
@@ -189,12 +206,13 @@ fn after_a_move_that_the_thinking_does_not_know_the_file_plays_the_round_out() {
             files += usize::from(p == own);
             assert!(p == own || p.as_slice().len() == 1, "{p:?} {own:?}");
         }
-        if let [(action, _)] = p.as_slice()[..] {
-            *made.entry(key).or_default() |= was.prob(action) < KNOWN;
-        }
+        let [(action, _)] = p.as_slice()[..] else { return false };
+        let unknown = was.prob(action) < KNOWN;
+        *made.entry(key).or_default() |= unknown;
+        unknown
     });
     println!("{strayed} decisions after one, {files} of them the file's");
-    assert!(strayed > 0);
+    assert!(strayed > 3 && files > 0);
 }
 
 /// Somebody who knows what the others hold on the river.
@@ -216,7 +234,7 @@ fn it_rests_where_a_helper_knows_the_hands() {
     let bot = Arc::new(today.advised_by(adviser(&ours, &second, &[("lead", "0")])));
     let (helped, plain) = (bot.helped_by(Arc::new(Knows)), today.helped_by(Arc::new(Knows)));
     let (mut river, mut before) = (0, 0);
-    play(&*today, 3_900, if cfg!(debug_assertions) { 60 } else { 300 }, |public, hand, two| {
+    play(&*today, 3_900, if cfg!(debug_assertions) { 12 } else { 40 }, |public, hand, two| {
         if !two {
             return;
         }

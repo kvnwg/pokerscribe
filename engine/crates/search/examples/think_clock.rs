@@ -6,7 +6,7 @@
 //!     The file makes every move, so the hands don't depend on the searcher
 //! think_clock play NAME HANDS.jsonl OUT.bin FIRST COUNT THREADS
 //!     the searcher asked at every decision of its seat, in their order, one JSON line of clocks a decision, and its answers for
-//!     every hand it could hold in OUT.bin
+//!     every hand it could hold in OUT.bin. OUT.bin `-`: the clocks alone, for one with `adviser=`, which plays every hand out by itself
 //! think_clock compare ONE.bin OTHER.bin
 //!     how far apart two such files are
 //!
@@ -154,14 +154,19 @@ fn play(name: &str, hands: &str, out: &str, first: usize, count: usize, threads:
                 let mut bytes = Vec::new();
                 for (k, m) in line["moves"].as_array().unwrap().iter().enumerate() {
                     if state.current_player() == Some(hero) && thinks(&state) {
-                        let before = me.counts();
+                        let (before, agreed) = (me.counts(), || me.adviser().map_or(0, |a| a.counts().agreed));
+                        let had = agreed();
                         let mut probs = ActionProbs::new();
                         let t = Instant::now();
                         me.action_probs(&PublicState::new(&state), state.hole_cards(hero), &mut probs);
                         let ms = t.elapsed().as_secs_f64() * 1000.0;
                         let after = me.counts();
                         println!("{}", json!({"hand": hand, "at": k, "street": state.street().index(), "ms": ms, "solves": after.solves - before.solves,
-                            "searched": after.searched - before.searched}));
+                            "searched": after.searched - before.searched, "agreed": agreed() - had}));
+                        if out == "-" {
+                            state.apply(read(m.as_str().unwrap())).unwrap();
+                            continue;
+                        }
                         let (moves, rows) = answers(&me, &state);
                         let head = json!({"hand": hand, "at": k, "street": state.street().index(), "moves": moves.iter().map(|&a| code(a)).collect::<Vec<_>>()}).to_string();
                         bytes.extend((head.len() as u32).to_le_bytes());
@@ -174,7 +179,9 @@ fn play(name: &str, hands: &str, out: &str, first: usize, count: usize, threads:
             })
             .collect()
     });
-    std::fs::write(out, done.concat()).unwrap();
+    if out != "-" {
+        std::fs::write(out, done.concat()).unwrap();
+    }
 }
 
 fn load(path: &str) -> Vec<(Value, Vec<f32>)> {

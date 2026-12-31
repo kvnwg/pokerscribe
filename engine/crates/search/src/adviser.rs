@@ -13,7 +13,8 @@
 //! - Where a helper knows the others' hands ([`crate::over::Over::helped_by`]) nobody is asked: both files believe that the others play as files do.
 //!
 //! By name, in `over:` ([`crate::over`]): `adviser=FILE,CARDS`, the second file and its card groups, read as our own file is (`read=` of the base). Beside it
-//! `adviser-plays=4000` (play-outs a move for each file), `adviser-lead=1`, `adviser-least=0.01` (0 for no brake), `adviser-salt=1` and `adviser-streets=flop+turn+river`.
+//! `adviser-plays=4000` (play-outs a move for each file), `adviser-lead=1`, `adviser-least=0.01` (0 for no brake), `adviser-salt=1`, `adviser-streets=flop+turn+river` and
+//! `adviser-cores=1` (as many share the play-outs of one move; the answer is the same with any number).
 //!
 //! [`Draws`] are the play-outs, shared with the map of strong tables (`engine/crates/exam/examples/strong_map.rs`), whose figures they were measured with.
 
@@ -35,6 +36,9 @@ type Shared = Arc<dyn Strategy + Send + Sync>;
 /// The least chance that the thinking gives a move of its own for its solve to know the hand afterwards.
 pub const KNOWN: f64 = 0.01;
 
+/// Play-outs a move that have dice of their own.
+const PIECE: usize = 500;
+
 /// The words of a name.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Words {
@@ -46,13 +50,14 @@ pub struct Words {
     pub salt: u64,
     /// The flop, the turn, the river.
     pub streets: [bool; 3],
+    pub cores: usize,
 }
 
 impl Words {
     /// `FILE,CARDS`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
         let (file, cards) = value.split_once(',').filter(|(f, c)| !f.is_empty() && !c.is_empty() && !c.contains(',')).ok_or(format!("{value}: FILE,CARDS"))?;
-        Ok(Words { file: file.into(), cards: cards.into(), plays: 4000, lead: 1.0, least: 0.01, salt: 1, streets: [true; 3] })
+        Ok(Words { file: file.into(), cards: cards.into(), plays: 4000, lead: 1.0, least: 0.01, salt: 1, streets: [true; 3], cores: 1 })
     }
 
     /// One of the words beside it, `key` without its `adviser-`.
@@ -62,6 +67,7 @@ impl Words {
             "plays" => self.plays = value.parse().ok().filter(|n| (100..=1_000_000).contains(n)).ok_or(format!("{value}: a number of play-outs from 100 on"))?,
             "lead" => self.lead = share(10.0).ok_or(format!("{value}: a number of errors, such as 1"))?,
             "least" => self.least = share(0.5).ok_or(format!("{value}: a share, such as 0.01"))?,
+            "cores" => self.cores = value.parse().ok().filter(|n| (1..=256).contains(n)).ok_or(format!("{value}: a number of cores"))?,
             "salt" => self.salt = value.parse().map_err(|_| format!("{value}: a number"))?,
             "streets" => {
                 self.streets = [false; 3];
@@ -70,7 +76,7 @@ impl Words {
                     self.streets[at] = true;
                 }
             }
-            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-least=, adviser-salt= and adviser-streets=".into()),
+            _ => return Err("the words are adviser=, adviser-plays=, adviser-lead=, adviser-least=, adviser-salt=, adviser-streets= and adviser-cores=".into()),
         }
         Ok(())
     }
@@ -159,7 +165,7 @@ pub struct Draws<'a> {
     own: [Card; 2],
     file: &'a (dyn Strategy + Send + Sync),
     others: &'a Them,
-    sums: Vec<Vec<f64>>,
+    sums: Arc<Vec<Vec<f64>>>,
     moves: &'a [Action],
     rng: Rng,
     pub won: Vec<Vec<f32>>,
@@ -169,7 +175,31 @@ impl<'a> Draws<'a> {
     /// `file` plays on in the chair of whoever is to act at `public` and holds `own`. `None` if `others` would never have come here.
     pub fn new(public: &'a PublicState<'a>, own: [Card; 2], file: &'a (dyn Strategy + Send + Sync), others: &'a Them, moves: &'a [Action], seed: u64) -> Option<Draws<'a>> {
         let me = public.current_player()?;
-        Some(Draws { public, me, own, file, others, sums: hands(public, me, others)?, moves, rng: Rng::new(seed), won: vec![Vec::new(); moves.len()] })
+        Some(Draws { public, me, own, file, others, sums: Arc::new(hands(public, me, others)?), moves, rng: Rng::new(seed), won: vec![Vec::new(); moves.len()] })
+    }
+
+    /// The same with no draws yet, and other dice.
+    fn beside(&self, seed: u64) -> Draws<'a> {
+        Draws { sums: Arc::clone(&self.sums), rng: Rng::new(seed), won: vec![Vec::new(); self.moves.len()], ..*self }
+    }
+
+    /// `n` draws for every move, in pieces with dice of their own, so that the answer doesn't hang on how many `cores` share them.
+    fn in_pieces(mut self, n: usize, seed: u64, cores: usize) -> Option<Draws<'a>> {
+        let every: Vec<usize> = (0..self.moves.len()).collect();
+        let mut pieces: Vec<(Draws<'a>, usize, bool)> = (0..n.div_ceil(PIECE)).map(|k| (self.beside(mix(seed ^ (k as u64 + 1) << 8)), PIECE.min(n - k * PIECE), false)).collect();
+        let share = pieces.len().div_ceil(cores);
+        let play = |some: &mut [(Draws<'a>, usize, bool)]| some.iter_mut().for_each(|(its, n, done)| *done = its.more(*n, &every).is_some());
+        std::thread::scope(|scope| {
+            let mut shares = pieces.chunks_mut(share);
+            let mine = shares.next();
+            shares.for_each(|some| { scope.spawn(|| play(some)); });
+            mine.map(play);
+        });
+        for (its, _, done) in pieces {
+            self.won.iter_mut().zip(its.won).for_each(|(all, some)| all.extend(some));
+            done.then_some(())?;
+        }
+        Some(self)
     }
 
     /// `n` draws more for the moves `of`.
@@ -234,11 +264,9 @@ impl<'a> Draws<'a> {
         }
     }
 
-    /// The move that wins most on `n` draws for every move, and its lead over the mix `today` with the error of that.
-    pub fn pick(&mut self, n: usize, today: &[(usize, f64)]) -> Option<(usize, (f64, f64))> {
-        let every: Vec<usize> = (0..self.moves.len()).collect();
-        self.more(n, &every)?;
-        let best = every.into_iter().max_by(|&a, &b| self.mean(a).total_cmp(&self.mean(b)))?;
+    /// The move that wins most, and its lead over the mix `today` with the error of that.
+    pub fn pick(&self, today: &[(usize, f64)]) -> Option<(usize, (f64, f64))> {
+        let best = (0..self.moves.len()).max_by(|&a, &b| self.mean(a).total_cmp(&self.mean(b)))?;
         Some((best, self.ahead(best, today)))
     }
 }
@@ -329,7 +357,8 @@ impl Adviser {
         }
         let mix_now: Vec<(usize, f64)> = today.as_slice().iter().filter(|x| x.1 > 0.0).filter_map(|x| Some((moves.iter().position(|&a| a == x.0)?, x.1))).collect();
         let picks = |them: &Them, seed: u64| -> Option<usize> {
-            let (best, (lead, error)) = Draws::new(public, own, &*self.ours.plays, them, &moves, seed)?.pick(self.words.plays, &mix_now)?;
+            let draws = Draws::new(public, own, &*self.ours.plays, them, &moves, seed)?.in_pieces(self.words.plays, seed, self.words.cores)?;
+            let (best, (lead, error)) = draws.pick(&mix_now)?;
             let fits = !all_in(public, moves[best]) && file.prob(moves[best]) >= self.words.least;
             (fits && lead > self.words.lead * error).then_some(best)
         };
@@ -347,11 +376,11 @@ mod tests {
     fn the_words_are_read_and_wrong_ones_refused() {
         let mut words = Words::parse("a/second.bps,cards/k60").unwrap();
         assert_eq!((words.file.as_str(), words.cards.as_str(), words.plays, words.lead, words.least, words.salt, words.streets), ("a/second.bps", "cards/k60", 4000, 1.0, 0.01, 1, [true; 3]));
-        for (key, value) in [("plays", "1000"), ("lead", "2.5"), ("least", "0"), ("salt", "7"), ("streets", "flop+turn")] {
+        for (key, value) in [("plays", "1000"), ("lead", "2.5"), ("least", "0"), ("salt", "7"), ("cores", "4"), ("streets", "flop+turn")] {
             words.read(key, value).unwrap();
         }
-        assert_eq!((words.plays, words.lead, words.least, words.salt, words.streets), (1000, 2.5, 0.0, 7, [true, true, false]));
-        for (key, value) in [("plays", "10"), ("lead", "-1"), ("least", "0.9"), ("salt", "x"), ("streets", "preflop"), ("what", "1")] {
+        assert_eq!((words.plays, words.lead, words.least, words.salt, words.streets, words.cores), (1000, 2.5, 0.0, 7, [true, true, false], 4));
+        for (key, value) in [("plays", "10"), ("lead", "-1"), ("least", "0.9"), ("salt", "x"), ("cores", "0"), ("streets", "preflop"), ("what", "1")] {
             assert!(words.read(key, value).is_err(), "{key}={value}");
         }
         for wrong in ["", "file", "file,", ",cards", "a,b,c"] {
