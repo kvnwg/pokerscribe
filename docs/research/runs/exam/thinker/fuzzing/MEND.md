@@ -64,7 +64,7 @@ The file could only have the true pot in its head if its tree had such a bet. An
 
 **One more that I saw and don't propose yet, (d):** the searcher has a word that lets `known=` rest only where it faces a bet of up to a third of the pot (`at=lead+checked+usual+over+raised`, in `engine/crates/search/src/anchor.rs`). It touches the thinking alone. It would come into question if (a) shuts the hole and costs too much.
 
-**Tests** (`engine/crates/blueprint/tests/read_rules.rs`, four new or longer ones): the words have names; (b) answers like `small-bets` on streets that three began and like `tiny-first` everywhere else, over 6,000 random hands; (c) is the mix of the file's own two answers, for one hand and for a range, also for the second one behind the bet, and changes no reading; and **neither word changes anything, to the last bit, against somebody who makes the menu's own bets in chips.** The last one fails if the 2% that forgive rounding are taken out. All tests of `blueprint`, `council`, `play` and `abr6` pass with the new words. Of `search` the library and the tests from `adapt` to `patched` pass (279, none failed); then they were stopped at 21:07 UTC, because the machine was wanted for the test of the bot with three in. **Not run yet: `search` from `phase9` to `yardstick`, and `exam`.**
+**Tests** (`engine/crates/blueprint/tests/read_rules.rs`, four new or longer ones): the words have names; (b) answers like `small-bets` on streets that three began and like `tiny-first` everywhere else, over 6,000 random hands; (c) is the mix of the file's own two answers, for one hand and for a range, also for the second one behind the bet, and changes no reading; and **neither word changes anything, to the last bit, against somebody who makes the menu's own bets in chips.** The last one fails if the 2% that forgive rounding are taken out. All tests of `blueprint`, `council`, `play` and `abr6` pass with the new words. So do all of `search` and of `exam` (31 December, 09:20 UTC: `search` 279 up to `patched` and 156 from `phase9` on, `exam` 121, none failed; the ones marked for the nightly run weren't run here).
 
 ## 3. What it costs against others
 
@@ -180,7 +180,14 @@ With the whole best bot of today in our chair, council, mend and thinking (`trim
 
 The seconds of today's bot are from 28 table numbers on four ordinary machines, the 0.3 from the ten machines of the real file. A trial of 160 hands with both words together (practice cards, nobody looked at who won) took 7.1 on this machine, which is about half as fast as the others and had tests running beside it. So 6.5 is rather too much than too little.
 
-**The start lines.** They need a commit that has both words, `many=` and `bc`; it is named here when it stands. Files as in section 5, once on each machine, then one line:
+**The start lines.** They need this commit: **`b424451bff31528b60928516ea7af17b4b2a7c0b`** (31 December, on `claude/big-pots-1`; nothing is played with it before the test of thinking with three in is read and the manager says so).
+
+- **Not `main`:** `main` has `many=` and the words of the mend since #474, but not the player of the machine-written habits (`on=`), so these lines stop there with an error. The commit is `main` of 31 December, 05:57 UTC (`fd0f6d12f`), with that player and its tests, and nothing else in the engine. All tests of `exam` pass there (136, none failed).
+- **It plays the first match again, move by move:** the first 100 hands of table number 16 against today's bot, all 93 decisions that differ from the file, with the same values. So the tables can be compared one by one with those of 30 December.
+- **The bot is still the right one:** our best bot is a new one since 31 December, but only where it sits alone. Where two or more of ours sit, as the five here, it is still the bot of 30 December (`exam/told/FROZEN_NEXT.md`).
+- **Tried on practice cards** (1,321,760, 60 hands each, nobody looked at who won): `today` and `bc` with `MANY=1000/2000` both run, `odd` 0. On this slow machine 60 hands took 7.9 core seconds a hand with three in and 7.7 without. That is too few hands to change the table above.
+
+Files as in section 5, once on each machine, then one line:
 
 ```
 (cd engine && cargo build --release -p exam --example forks)
