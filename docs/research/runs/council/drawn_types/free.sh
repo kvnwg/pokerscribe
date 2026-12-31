@@ -1,19 +1,20 @@
 #!/bin/bash
-# Step 3 of README.md, the drawn types in chips, on the real file `five`: one of N shares of about two hours on a free machine (4 cores, 15 GB of memory), $0.
-#   C=<the commit>; git fetch -q origin $C && git checkout -q --detach $C && COMMIT=$C MACHINE=1/16 BRANCH=claude/my-own bash docs/research/runs/council/drawn_types/free.sh
-# starts it detached and comes back at once. The same line goes on after any stop or pause, also when the branch had other jobs in between or the container is a new one: it finds its old rows in the branch's history.
-#   bash docs/research/runs/council/drawn_types/free.sh pause                                            lets the block that plays end, pushes the rows and stops (at most 6 minutes)
-#   bash docs/research/runs/council/drawn_types/free.sh look                                              what it is doing (with PRACTICE=1 or TRY=1 in front if it was started so)
-# Every machine needs `five` with its mend, `small` and `second`. A stranger who is missing only leaves out his own tables.
-# It builds one program, checks the files and their card groups against their sha256, plays blocks of 16 sessions (play.sh) and pushes the rows UNREAD to BRANCH every 15 minutes. After MINUTES (150) it begins no new block. Its last headline says "ALL ITS ROWS ARE THERE" only when the share is whole.
-# PRACTICE=1: the practice evening of the page, on its own cards, which may be read. The try: TRY=1 with FIVE, FIVE_CARDS, MEND, SMALL_FILE, SMALL_CARDS, SECOND_FILE, SECOND_CARDS (any files), ROOM (the program) and, if you like, REMOTE, MINUTES, EVERY.
+# Step 3 of README.md, the drawn types in chips, on the real file `five`: one of N shares on a free machine (4 cores, 15 GB of memory), $0. The start line stands in README.md, "For the free machines".
+#   COMMIT=... MACHINE=3/12 BRANCH=claude/my-own UNTIL=2026-12-31T14:30Z bash docs/research/runs/council/drawn_types/free.sh      starts it detached and comes back at once. The same line goes on after any stop
+#   bash docs/research/runs/council/drawn_types/free.sh look       what it is doing: only how many blocks there are, never who wins
+#   bash docs/research/runs/council/drawn_types/free.sh pause      lets the block that plays end, pushes the rows and stops (at most 6 minutes)
+# It runs from a tree of its own that holds COMMIT to the letter, and touches no other work of the machine: a push lays the rows on top of what BRANCH holds, and nothing else.
+# It builds one program, checks the files and their card groups against their sha256, plays blocks of 16 sessions (play.sh) and pushes the rows UNREAD to BRANCH every 15 minutes. At UNTIL, or after MINUTES (150) if there is none, it
+# begins no new block. Every block is whole by itself, and whatever a machine leaves out, another one can play. A stranger who is missing (`small`, `second`) only leaves out his own tables.
+# BACK=1 (one machine at most): from the last round backwards, so that it never meets the others before everything is played.
+# PRACTICE=1: the practice round of the page, on its own cards, which may be read. TRY=1: tiny blocks with FIVE, FIVE_CARDS, MEND, SMALL_FILE, SMALL_CARDS, SECOND_FILE, SECOND_CARDS (any files), ROOM (the program). REMOTE and EVERY for tries, too.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
-J=docs/research/runs/council/drawn_types; PROGRAMS="engine $J/play.sh $J/free.sh"; ROWS=$J/rows${PRACTICE:+-practice}${TRY:+-try}      # practice and tries never lie among the counted rows
-export W="${W:-$HOME/drawn-types-real${PRACTICE:+-practice}${TRY:+-try}}"; OUT=$W/out; mkdir -p "$OUT"
+J=docs/research/runs/council/drawn_types; KIND=${PRACTICE:+-practice}${TRY:+-try}; ROWS=$J/rows$KIND      # practice and tries never lie among the counted rows
+export W="${W:-$HOME/drawn-types-real$KIND}"; export OUT=$W/out; mkdir -p "$OUT"
 say() { echo "$(date -u +%FT%TZ) $*" | tee -a "$W/steps.txt"; }
 fail() { echo "NOT STARTED: $*"; exit 1; }
-runs() { [ -s "$W/pid" ] && [ -r "/proc/$(cat "$W/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "free.sh run"; }
+runs() { [ -s "$W/pid" ] && [ -r "/proc/$(cat "$W/pid")/cmdline" ] && tr '\0' ' ' < "/proc/$(cat "$W/pid")/cmdline" 2>/dev/null | grep -q "drawn_types/free.sh run"; }
 if [ "${1:-}" = look ]; then
   tail -n 4 "$W/steps.txt"; ls "$OUT"/*.csv 2>/dev/null | wc -l | sed 's/$/ blocks whole/'; runs && echo "It runs." || echo "IT DOESN'T RUN. If the last line above isn't its end: the start line again."; exit 0
 fi
@@ -22,28 +23,24 @@ if [ "${1:-}" = pause ]; then
   touch "$W/pause"; echo "It ends after the block that plays, and pushes. Then steps.txt in $W says DONE AND PUSHED."; exit 0
 fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit from the start text"
-[[ "${MACHINE:-}" =~ ^([0-9]+)/([0-9]+)$ ]] && M=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$M" -ge 1 ] && [ "$M" -le "$N" ] && [ "$N" -le 63 ] || fail "MACHINE=1/16"
+[[ "${MACHINE:-}" =~ ^([0-9]+)/([0-9]+)$ ]] && M=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$M" -ge 1 ] && [ "$M" -le "$N" ] && [ "$N" -le 63 ] || fail "MACHINE=3/12"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
+[ -z "${UNTIL:-}" ] || date -d "$UNTIL" > /dev/null 2>&1 || fail "UNTIL=2026-12-31T14:30Z"
 export COMMIT MACHINE BRANCH
 
-# Our commit and the machine's own branch in one history, without force. What plays is the commit to the letter: older work of the branch stays in the history and out of the tree.
-# A branch that had another job since then holds this commit, too, but that job's programs: then ours come back, and its work stays in the history.
-ours() { git merge-base --is-ancestor "$COMMIT" "$1" && git diff --quiet "$COMMIT" "$1" -- $PROGRAMS; }
-join() {
-  ours HEAD || git checkout -q --detach "$COMMIT" || fail "commit $COMMIT can't be checked out"
-  git fetch -q "${REMOTE:-origin}" "refs/heads/$BRANCH" 2>/dev/null || return 0
-  ! git merge-base --is-ancestor FETCH_HEAD HEAD || return 0
-  if ours FETCH_HEAD; then git merge -q --no-edit FETCH_HEAD > /dev/null 2>&1 || { git merge --abort; fail "the rows on $BRANCH and the ones here don't go together"; }
-  else git merge -q -s ours --allow-unrelated-histories --no-edit FETCH_HEAD || fail "branch $BRANCH can't be joined"; fi
-}
+KEEP=refs/kit/drawn-types$KIND; PACK=$ROWS/machine-$M-of-$N${BACK:+-back}.tar.xz
+branch() { # what the branch holds now, under KEEP; without a branch yet, our commit. Fails if nobody answers
+  local heads; heads=$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH") || return 1
+  if [ -n "$heads" ]; then git fetch -q "${REMOTE:-origin}" "+refs/heads/$BRANCH:$KEEP"; else git update-ref $KEEP "$COMMIT"; fi; }
 push() ( # HEADLINE [loop]. Good only if the branch holds the rows. One at a time
   flock 9; [ "${2:-}" != loop ] || [ ! -e "$W/over" ] || exit 0       # nothing after the last headline
-  mkdir -p $ROWS; f=$ROWS/machine-$M-of-$N.tar.xz
-  tar -C "$OUT" --exclude='*.part' -cJf "$W/rows.part" . && mv "$W/rows.part" $f || { say "the rows couldn't be packed"; exit 1; }
+  tar -C "$OUT" --exclude='*.part' -cJf "$W/rows.part" . && mv "$W/rows.part" "$W/rows.tar.xz" || { say "the rows couldn't be packed"; exit 1; }
+  export GIT_INDEX_FILE=$W/index                                       # not the tree's own
   for wait in 2 4 8 16 0; do
-    git add -f $f; git commit -qm "$1" --allow-empty -- $f 2>> "$W/push.txt"
-    git push -q "${REMOTE:-origin}" "HEAD:refs/heads/$BRANCH" 2>> "$W/push.txt" && [ "$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH" | cut -f 1)" = "$(git rev-parse HEAD)" ] && [ "$(git hash-object $f)" = "$(git rev-parse -q --verify "HEAD:$f")" ] && exit 0
-    (join) >> "$W/push.txt" 2>&1; sleep $wait
+    branch 2>> "$W/push.txt" && git read-tree $KEEP && blob=$(git hash-object -w "$W/rows.tar.xz") && git update-index --add --cacheinfo "100644,$blob,$PACK" &&
+      new=$(git commit-tree "$(git write-tree)" -p $KEEP -m "$1") && git push -q "${REMOTE:-origin}" "$new:refs/heads/$BRANCH" 2>> "$W/push.txt" &&
+      [ "$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH" | cut -f 1)" = "$new" ] && exit 0
+    sleep $wait
   done
   say "the push didn't go through; the rows are here, and the next one takes them along"; exit 1
 ) 9> "$W/lock"
@@ -53,25 +50,24 @@ place() { # WHAT SHA256 PLACE...: the first place that holds the exam's own file
   echo "$what isn't here, or it is another form of it (sha256 $sha)" >&2; return 1; }
 cards() { # NAME RIVER_SHA256 BUILD...: the folder with the card groups, built if it isn't there (k200: about 20 minutes)
   local name=$1 sha=$2 d; shift 2
-  for d in "$HOME/abstraction/$name" "$HOME/braver-exam/cards/$name" "$HOME/real-cheat/cards/$name" "$HOME/thinker-exam/cards/$name" "$HOME/told-alone/cards/$name" "$W/cards/$name"; do [ -f "$d/river.abs" ] && [ "$(sha256sum "$d/river.abs" | cut -d ' ' -f 1)" = "$sha" ] && { echo "$d"; return 0; }; done
-  d=$W/cards/$name; mkdir -p "$W/cards"; (cd engine && cargo build -q --release -p abstraction && target/release/abstraction-build build "$@" --threads 4 --out "$d") > "$W/cards-$name.txt" 2>&1
+  for d in "$HOME/abstraction/$name" "$HOME"/{braver-exam,real-cheat,thinker-exam,told-alone,told-exam,two-files,two-files-2,two-files-several-2,smooth-real,drawn-types-real}"/cards/$name" "$W/cards/$name"; do
+    [ -f "$d/river.abs" ] && [ "$(sha256sum "$d/river.abs" | cut -d ' ' -f 1)" = "$sha" ] && { echo "$d"; return 0; }; done
+  say "building the card groups $name" >&2; d=$W/cards/$name; mkdir -p "$W/cards"; (cd engine && cargo build -q --release -p abstraction && target/release/abstraction-build build "$@" --threads 4 --out "$d") > "$W/cards-$name.txt" 2>&1
   [ "$(sha256sum "$d/river.abs" 2>/dev/null | cut -d ' ' -f 1)" = "$sha" ] && echo "$d" || { echo "cards $name came out wrong" >&2; return 1; }; }
 
 if [ "${1:-}" != run ]; then
   ! runs || { echo "It runs already."; exit 0; }
-  [ -z "$(git ls-files $ROWS)" ] || git checkout -q HEAD -- $ROWS      # a pack that a stop left uncommitted: it is made anew from $W
   rm -f "$W/over" "$W/pause"; [ -z "$(git status --porcelain -uno)" ] || fail "there are changes here that aren't committed"
-  git cat-file -e "$COMMIT^{commit}" 2>/dev/null || git fetch -q origin "$COMMIT" || fail "commit $COMMIT can't be fetched"
-  join; git diff --quiet "$COMMIT" HEAD -- $PROGRAMS || fail "the programs here aren't those of $COMMIT"
-  pack=$ROWS/machine-$M-of-$N.tar.xz; [ -e $pack ] || for y in $(git log --full-history --format=%H HEAD -- $pack); do      # the newest pack, if a job in between took it off the tip
-    git cat-file -e "$y:$pack" 2>/dev/null && { git show "$y:$pack" > "$W/before.tar.xz"; pack=$W/before.tar.xz; break; }; done
-  [ ! -e $pack ] || tar -xJf $pack -C "$OUT" --skip-old-files || fail "the rows of before can't be unpacked"
+  [ "$(git rev-parse HEAD)" = "$COMMIT" ] || fail "this tree isn't $COMMIT. Its own: git fetch origin $COMMIT; git worktree add --detach ~/drawn-types-tree $COMMIT; and the start line from there"
+  branch || fail "the branch $BRANCH can't be asked for"
+  for y in $(git log --full-history --format=%H $KEEP -- "$PACK"); do      # the newest pack, also if a job in between took it off the tip
+    git cat-file -e "$y:$PACK" 2>/dev/null && { git show "$y:$PACK" | tar -xJ -C "$OUT" --skip-old-files || fail "the rows of before can't be unpacked"; break; }; done
   setsid nohup bash $J/free.sh run >> "$W/said.txt" 2>&1 < /dev/null & echo $! > "$W/pid"
   say "machine $MACHINE: started from $COMMIT"; exit 0
 fi
 
 # --- the detached part ---
-echo $$ > "$W/pid"; NAME="THE DRAWN TYPES, ${TRY:+TRY, }${PRACTICE:+PRACTICE, }SHARE $M OF $N"
+echo $$ > "$W/pid"; end=${UNTIL:+$(date -d "$UNTIL" +%s)}; end=${end:-$(($(date +%s) + ${MINUTES:-150} * 60))}; NAME="SIXTEEN TYPES, ${TRY:+TRY, }${PRACTICE:+PRACTICE, }MACHINE $M OF $N"
 stop() { say "STOPPED: $*"; push "$NAME: STOPPED, $*"; exit 1; }
 RULES="&read=never-all-in+near-all-in"
 if [ -z "${TRY:-}" ]; then
@@ -79,16 +75,16 @@ if [ -z "${TRY:-}" ]; then
   MEND=$(place "the mend of five" 53f720e79086febe5cc301adf3bb246775b6bacf6d2f26ca8abd143d1991b25b ~/bots/five/big.patch ~/bots/five/*.patch) || stop "the mend of five is missing"
   FIVE_CARDS=$(cards k200 2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325 --buckets 200) || stop "the cards of five are missing"
   SMALL_FILE=$(place small ae30338d2e5a2024665da76999a0db507550ec75b3290d8b05065c96c1bf67fd ~/bots/stranger/strategy.bps ~/bots/small/strategy.bps ~/bots/stranger/*.bps ~/bots/small/*.bps) &&
-    SMALL_CARDS=$(cards k10 db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36 --buckets 10 --seed 1) || { SMALL_FILE=; say "WITHOUT small"; }
+    SMALL_CARDS=$(cards k10 db7e624305f6e3dd7af233d4268e27119a67c625f185b2af6e9e8c7cfad8ce36 --buckets 10 --seed 1) || { SMALL_FILE=; say "WITHOUT small: its tables are left out"; }
   SECOND_FILE=$(place "second in its small form" 1bfd3fde9bfd7a19dee45108dd55ed88c937592451fd31b64b78959054edcb64 ~/bots/second/strategy.bps ~/bots/second/*.bps) &&
-    SECOND_CARDS=$(cards k200-second c1935a365f254a5bb190029fccbc8aad6472d7d6d56ec793fdab0b7548c89eb8 --buckets 200 --seed 1317261 --river-feature equity --turn-histogram equity) || { SECOND_FILE=; say "WITHOUT second"; }
-  (cd engine && cargo build -q --release -p council --example room) || stop "the engine didn't build"
+    SECOND_CARDS=$(cards k200-second c1935a365f254a5bb190029fccbc8aad6472d7d6d56ec793fdab0b7548c89eb8 --buckets 200 --seed 1317261 --river-feature equity --turn-histogram equity) || { SECOND_FILE=; say "WITHOUT second: its tables are left out"; }
+  say "it builds"; (cd engine && CARGO_TARGET_DIR=$PWD/target cargo build -q --release -p council --example room) || stop "the engine didn't build"
   ROOM=$PWD/engine/target/release/examples/room
-fi; export TRY="${TRY:-}" PRACTICE="${PRACTICE:-}"
+fi; export TRY="${TRY:-}" PRACTICE="${PRACTICE:-}" BACK="${BACK:-}"
 (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
 export ROOM OUT MEND FILE="$FIVE?tables=$FIVE_CARDS" SMALL="${SMALL_FILE:+$SMALL_FILE?tables=$SMALL_CARDS$RULES}" SECOND="${SECOND_FILE:+$SECOND_FILE?tables=$SECOND_CARDS$RULES}"
-say "it plays"; wrong=; bash $J/play.sh "$MACHINE" $(($(date +%s) + ${MINUTES:-150} * 60)) >> "$W/said-play.txt" 2>&1 < /dev/null || wrong=$(grep CRASHED "$OUT/steps.txt" | tail -1 | cut -c 1-160)
-have=$(ls "$OUT"/*.csv 2>/dev/null | wc -l); cp "$W/steps.txt" "$OUT/kit-steps.txt"; end="ALL ITS ROWS ARE THERE"; [ "$(tail -n 1 "$OUT/steps.txt" | cut -d ' ' -f 2-)" = ended ] || end="NOT WHOLE YET, the same line goes on; rows, unread"; [ ! -e "$W/pause" ] || end="PAUSED, $end"
-say "it ends: $have blocks, $end"; touch "$W/over"
-for _ in $(seq 60); do push "$NAME: $end, $have blocks$([ -z "$wrong" ] || echo ", BUT: $wrong")" && { say "DONE AND PUSHED"; exit 0; }; sleep 60; done
+say "it plays until $(date -u -d "@$end" +%H:%M) UTC"; wrong=; bash $J/play.sh "$MACHINE" "$end" >> "$W/said-play.txt" 2>&1 < /dev/null || wrong=$(grep CRASHED "$OUT/steps.txt" | tail -1 | cut -c 1-160)
+have=$(ls "$OUT"/*.csv 2>/dev/null | wc -l); cp "$W/steps.txt" "$OUT/kit-steps.txt"; last="ALL ITS ROWS ARE THERE"; [ "$(tail -n 1 "$OUT/steps.txt" | cut -d ' ' -f 2-)" = ended ] || last="ITS TIME IS OVER, rows, unread"; [ ! -e "$W/pause" ] || last="PAUSED, rows, unread"
+say "it ends: $have blocks, $last"; touch "$W/over"
+for _ in $(seq 60); do push "$NAME: $last, $have blocks$([ -z "$wrong" ] || echo ", BUT: $wrong")" && { say "DONE AND PUSHED"; exit 0; }; sleep 60; done
 say "NOT PUSHED for an hour. The rows are here in $W: the start line again, before this container is gone"; exit 1

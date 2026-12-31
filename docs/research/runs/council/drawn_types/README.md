@@ -1,6 +1,6 @@
 # Sixteen different players in kind T, in place of six
 
-**The plan was written on 31 December 2026, 12:30 UTC, before any card was dealt that counts.** $0, offline, our own programs only. It adopts nothing: what passes may go along in a next whole bot, and that bot's own exam decides.
+**The plan was written on 31 December 2026, 12:13 UTC, before any card was dealt that counts.** $0, offline, our own programs only. It adopts nothing: what passes may go along in a next whole bot, and that bot's own exam decides.
 
 **Like you're five.** Our bot has a small club of make-believe players in its head. When it meets somebody, it asks: who in my club plays like you? One corner of the club, called T, has sixteen chairs. We looked closely, and most of the sixteen are the same player in the same coat. So for that corner it is as if only six chairs were taken. We now put sixteen really different make-believe players there, and look whether the bot wins more.
 

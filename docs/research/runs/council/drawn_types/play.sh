@@ -2,7 +2,7 @@
 # play.sh SHARE/SHARES UNTIL: step 3 of README.md, our best bot's council with the drawn types and with the learned ones, on the same cards, blocks of 16 sessions until the hour UNTIL (seconds since 1970).
 # The same line goes on after a stop. From outside: FILE (FILE?tables=DIR), MEND (the file's own mend), SMALL and SECOND (the strangers in the same form), ROOM (the program), OUT. TRY=1: tiny blocks on cards that nobody counts.
 # PRACTICE=1: the practice evening instead, on its own cards.
-# There are 63 rounds, and share M plays the rounds M, M+SHARES, M+2*SHARES, ... A round is one block of each weak kind and one of each stranger: 7 blocks.
+# There are 63 rounds, and share M plays the rounds M, M+SHARES, M+2*SHARES, ... (BACK=1: the last one first). A round is one block of each weak kind and one of each stranger: 7 blocks.
 set -uo pipefail
 D=$(cd "$(dirname "$0")" && pwd); M=${1%/*} N=${1#*/} UNTIL=${2:?}; F="${FILE:?}&read=never-all-in+near-all-in+tiny-first&map=1&patch=${MEND:?}?from=1.6"; mkdir -p "$OUT"
 # The council of our best bot of 31 December 2026 (../../exam/told/FROZEN_NEXT.md) without its planning, ahead= and trust=, which takes five times as long.
@@ -25,7 +25,8 @@ block() { # NAME CARDS KIND PEOPLE FIRST [STRANGER]
 }
 wrong=0
 one() { block "$@"; case $? in 9) say "its time is over"; exit $wrong;; 1) wrong=1;; esac; }
-for ((r = M - 1; r < rounds; r += N)); do
+mine=(); for ((r = M - 1; r < rounds; r += N)); do mine+=($r); done; [ -z "${BACK:-}" ] || mine=($(printf '%s\n' "${mine[@]}" | tac))
+for r in "${mine[@]}"; do
   for k in 0 1 2 3 4; do
     people=1316671 first=$((310000 + more + x * r)); [ ${KINDS[$k]} != folk ] || people=1317859
     one weak-${KINDS[$k]} $((1322106 + k)) ${KINDS[$k]} $people $first
