@@ -151,8 +151,8 @@ def parts(cfg, small=None):
 
 
 def names_of(cfg, part):
-    """The bots of a part, in the order of the rows. ``same``: the file under a second name, which must read exactly 0. For an attacker the bots by themselves."""
-    return {"attack": ["both", "rival"] + ["bare"] * bool(adviser_of(cfg)), "check": ["thinker"]}.get(part["kind"], ["more", "same"])
+    """The bots of a part, in the order of the rows. ``same``: the file under a second name, which must read exactly 0; not at the strong tables, where the engine plays other last cards for two in one chair alone. For an attacker the bots by themselves."""
+    return {"attack": ["both", "rival"] + ["bare"] * bool(adviser_of(cfg)), "check": ["thinker"], "strong": ["more"]}.get(part["kind"], ["more", "same"])
 
 
 def key_of(cfg, p):
@@ -200,7 +200,7 @@ def command(cfg, part, first, count, seeds, prog, threads):
         at, cards = K.place_of(cfg, t)
         who = f"plcp:{at}?tables={cards}" if at.endswith(".plcp") else f"blueprint:{at}?tables={cards}&read={cfg['strangers read']}&map=1"
         table = f"mixed:{part['weak']}:{part['of']}:{who}" if part.get("weak") else "strong:" + who
-    more = {"--whole-from": None if kind == "check" else cfg["whole_from"].get(part.get("of") or t, cfg["whole_from"]["elsewhere"]), "--each": "no", "--rivers": cfg["rivers"].get(kind), "--own-parts": cfg["own parts"].get(kind)}
+    more = {"--whole-from": None if kind == "check" else cfg["whole_from"].get(part.get("of") or t, cfg["whole_from"]["elsewhere"]), "--each": "no", "--rivers": cfg["rivers"].get(kind), "--own-parts": cfg["own parts"].get(kind), "--last-cards": cfg["last cards"].get(kind)}
     return [str(x) for x in [prog, "--plain", all_["file"], "--arms", ",".join(all_[n] for n in names_of(cfg, part)), "--table", table, "--players", seeds["players"][part["test"] - 1], "--seed", seeds["deals"] + (0 if K.practice() else part["place"]),
                              "--hands", part["hands"], "--first", part["from"] + first + (part["place"] * 40 * FAR if K.practice() else 0), "--count", count, "--pairs", 100 if kind in ("check", "attack") else cfg["pairs"].get(kind, cfg["pairs"]["elsewhere"]),
                              "--ways", ways(cfg, part), "--threads", threads, *(y for k, v in more.items() if v is not None for y in (k, v))]]
@@ -224,6 +224,21 @@ def missing(kit, cfg, from_):
     if not any("SHARE=" in x for x in out):
         out = ["nothing is missing"]
     return "\n".join(out + (["and of what is only shown and decides nothing:", *late] if late else []))
+
+
+_a_piece = B.a_piece
+
+
+def a_piece(cfg, part, first, count, bins, threads):
+    """The kit's. A bot with two gears makes the engine write one line more at the end, how often each gear thought, and that is no session: it is taken out, so that the rows are sessions alone."""
+    _a_piece(cfg, part, first, count, bins, threads)
+    at = os.path.join(K.rows_at(), f"{part['name']}.{first}-{count}.jsonl")
+    with open(at, encoding="utf-8") as f:
+        lines = f.read().splitlines(True)
+    if len(kept := [x for x in lines if x.strip() and "number" in json.loads(x)]) < len(lines):
+        with open(at + ".new", "w", encoding="utf-8") as f:
+            f.writelines(kept)
+        os.replace(at + ".new", at)
 
 
 # --- the clock -------------------------------------------------------------------------------------------
@@ -450,6 +465,11 @@ def weak(cfg, figs, what="", tests=(1, 2)):
     return K.average([over(cfg, figs, k, what, tests) for k in cfg["weak"]])
 
 
+def with_weak(cfg, figs, what="", tests=(1, 2)):
+    """Every table where weak players sit: the three kinds and the mixed tables, the four counting alike."""
+    return K.average([over(cfg, figs, k, what, tests) for k in (*cfg["weak"], "mixed")])
+
+
 NAMES = {"small": "`small`", "second": "`second`", "bot": "the outside bot", "think": "five of ours, thinking"}
 
 
@@ -469,9 +489,9 @@ def judged(cfg, figs):
     if (f := over(cfg, figs, "strong")).low <= lim["strong"]:
         fails.append(f"the four strong tables: {f}, the limit is {lim['strong']:g}, error included")
     fails += [f"{NAMES[t]}: {f}, two errors or more behind" for t in STRONG if (f := over(cfg, figs, "strong", table=t)).z <= -2]
-    fails += [f"five of {k}: {f}, the limit is {lim['weak']:g}, error included" for k in cfg["weak"] if (f := over(cfg, figs, k)).low <= lim["weak"]]
-    if (f := over(cfg, figs, "mixed")).low <= lim["mixed"]:
-        fails.append(f"the mixed tables: {f}, the limit is {lim['mixed']:g}, error included")
+    if (f := with_weak(cfg, figs)).low <= lim["weak"]:
+        fails.append(f"the four kinds of table with weak players: {f}, the limit is {lim['weak']:g}, error included")
+    fails += [f"{'the mixed tables' if k == 'mixed' else f'five of {k}'}: {f}, 2.5 errors or more behind" for k in (*cfg["weak"], "mixed") if (f := over(cfg, figs, k)).z <= -K.CLEAR]
     for a, whom, f in attackers(cfg, figs):
         if K.too_much(cfg, a, f):
             fails.append(f"{a}: he wins {f} more than from {whom}, the limit is {lim[a]:g}, error included")
@@ -509,9 +529,10 @@ def read(cfg, got):
                    "| Table | Hands a test | Test 1 | Test 2 | Both: the pieces win more | In plain chips | Moves that differ in 100 hands |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     lines.append(row("**Strong players, four tables**", lambda w, t: over(cfg, figs, "strong", w, t), of(cfg, "strong")))
     lines += [row(f"- five of {NAMES[t]}" if t != "think" else f"- {NAMES[t]}", lambda w, x, t=t: over(cfg, figs, "strong", w, x, table=t), of(cfg, "strong", table=t)) for t in STRONG]
-    lines.append(row("**Five weak ones, all three kinds**", lambda w, t: weak(cfg, figs, w, t), [n for k in cfg["weak"] for n in of(cfg, k)]))
+    lines.append(row("**Tables with weak players, four kinds**", lambda w, t: with_weak(cfg, figs, w, t), [n for k in (*cfg["weak"], "mixed") for n in of(cfg, k)]))
+    lines.append(row("Five weak ones, all three kinds", lambda w, t: weak(cfg, figs, w, t), [n for k in cfg["weak"] for n in of(cfg, k)]))
     lines += [row(f"- `{k}`", lambda w, t, k=k: over(cfg, figs, k, w, t), of(cfg, k)) for k in cfg["weak"]]
-    lines.append(row("**Two or three weak ones among strangers**", lambda w, t: over(cfg, figs, "mixed", w, t), of(cfg, "mixed")))
+    lines.append(row("Two or three weak ones among strangers", lambda w, t: over(cfg, figs, "mixed", w, t), of(cfg, "mixed")))
     if all(n in figs for n in of(cfg, "shown", (1,))):
         lines += ["", f"Shown, and it decides nothing: `next` in both chairs at five weak ones, {hands(of(cfg, 'shown', (1,))[:1])} hands of each kind: **{over(cfg, figs, 'shown', tests=(1,))}**; " + ", ".join(f"`{k}` {figs['next-' + k]}" for k in cfg["weak"]) + "."]
     lines += ["", "**The attackers** win this much more from the new bot: " + "; ".join(f"{a} {f} than from {whom} (at most {cfg['limits'][a]:g})" for a, whom, f in attackers(cfg, figs)) + "."]
@@ -535,7 +556,7 @@ def errors(cfg, got):
 # --- measuring -------------------------------------------------------------------------------------------
 
 HEAD = "| Part | Hands | One hand is off by, bb | In plain chips | Moves that differ in 100 hands | Core seconds a hand |\n| --- | ---: | ---: | ---: | ---: | ---: |"
-LOOKS = ["small-1", "second-1", "bot-1", "think-1", "formula-1", "amateur-1", "learned-1", "formula-2-bot-1", "learned-3-second-1", "next-formula", "next-amateur", "next-learned", "fcpa6", "wide-t"]
+LOOKS = ["small-1", "second-1", "bot-1", "think-1", "formula-1", "amateur-1", "learned-1", "formula-2-bot-1", "learned-2-second-1", "next-formula", "next-amateur", "next-learned", "fcpa6", "wide-t"]
 
 
 def spread_of(cfg, p, rows):
@@ -558,7 +579,7 @@ def measure(cfg, sessions, only=()):
         except K.Waits as why:
             print(f"| {name} | left out: {why} | | | | |", flush=True)
             continue
-        B.a_piece(cfg, p, 0, sessions, bins, threads)
+        a_piece(cfg, p, 0, sessions, bins, threads)
         with open(os.path.join(K.rows_at(), f"{name}.0-{sessions}.jsonl"), encoding="utf-8") as f:
             said, off, took = spread_of(cfg, p, [json.loads(x) for x in f if x.strip()])
         key = key_of(cfg, p)
@@ -571,11 +592,11 @@ def try_all(cfg):
     """A few practice hands at every kind of table, all bots word for word, by the engine that lies here. A file that isn't here is said: that kind of table hasn't been tried."""
     bins, left = os.environ.get("BIN") or os.path.join(K.ROOT, "engine/target/release"), []
     cfg = {**cfg, "session": 12, "attack session": 1}
-    for name in ["think-1", "small-1", "second-1", "bot-1", *(f"{k}-1" for k in cfg["weak"]), "formula-2-bot-1", "learned-2-second-1" if "learned-2-second-1" in parts(cfg) else "learned-3-second-1", "next-learned", "fcpa6"]:
+    for name in ["think-1", "small-1", "second-1", "bot-1", *(f"{k}-1" for k in cfg["weak"]), "formula-2-bot-1", "learned-2-second-1", "next-learned", "fcpa6"]:
         p = {**parts(cfg)[name], "sessions": 4}
         try:
             K.begin(cfg, [name], bins)
-            B.a_piece(cfg, p, 0, 4, bins, int(os.environ.get("T", 4)))
+            a_piece(cfg, p, 0, 4, bins, int(os.environ.get("T", 4)))
             print(f"{name}: ran", flush=True)
         except K.Waits as why:
             left.append(name)
@@ -621,9 +642,10 @@ def sizes(cfg, free=(17, 16, 12)):
     line_("**strong players, four tables**", of(cfg, "strong", (1,)), "", over(cfg, se, "strong", tests=(1,)).se, over(cfg, se, "strong").se)
     for t in STRONG:
         line_(f"- {NAMES[t]}", of(cfg, "strong", (1,), table=t), f"{cfg['noise']['strong ' + t]:.1f} bb", over(cfg, se, "strong", tests=(1,), table=t).se, over(cfg, se, "strong", table=t).se)
+    line_("**tables with weak players, four kinds**", [n for k in (*cfg["weak"], "mixed") for n in of(cfg, k, (1,))], "", with_weak(cfg, se, tests=(1,)).se, with_weak(cfg, se).se)
     for k in cfg["weak"]:
-        line_(f"five of `{k}`", of(cfg, k, (1,)), f"{cfg['noise']['weak ' + k]:.1f} bb", over(cfg, se, k, tests=(1,)).se, over(cfg, se, k).se)
-    line_("two or three weak ones among strangers", of(cfg, "mixed", (1,)), f"{cfg['noise']['mixed']:.1f} bb", over(cfg, se, "mixed", tests=(1,)).se, over(cfg, se, "mixed").se)
+        line_(f"- five of `{k}`", of(cfg, k, (1,)), f"{cfg['noise']['weak ' + k]:.1f} bb", over(cfg, se, k, tests=(1,)).se, over(cfg, se, k).se)
+    line_("- two or three weak ones among strangers", of(cfg, "mixed", (1,)), f"{cfg['noise']['mixed']:.1f} bb", over(cfg, se, "mixed", tests=(1,)).se, over(cfg, se, "mixed").se)
     print(f"| shown: `next` at the three weak kinds | {hands(of(cfg, 'shown', (1,))):,} (once) | {' and '.join(format(cfg['noise']['shown ' + k], '.1f') for k in cfg['weak'])} bb | {over(cfg, se, 'shown', tests=(1,)).se:.2f} | |")
     for a in ("fcpa6", "wide-t"):
         print(f"| {a} | {hands([a]):,} (once) | {cfg['noise'][a]:.1f} bb | {se[a].se:.2f} | |")
@@ -641,7 +663,7 @@ def sizes(cfg, free=(17, 16, 12)):
 
 
 for name_, own_ in {"HERE": HERE, "KIT": KIT, "READERS": READERS, "bots": bots, "words_of": lambda cfg, which="A": line_of(cfg) if which == "A" else None, "called": lambda cfg, which="A": "the bot with the pieces", "parts": parts, "names_of": names_of,
-                    "key_of": key_of, "hours_of": hours_of, "needs": needs, "line": line, "machines": machines, "ways": ways, "best_way": best_way, "command": command, "load": load, "missing": missing, "checked": checked, "my_list": my_list,
+                    "key_of": key_of, "hours_of": hours_of, "needs": needs, "line": line, "machines": machines, "ways": ways, "best_way": best_way, "command": command, "load": load, "missing": missing, "checked": checked, "my_list": my_list, "a_piece": a_piece,
                     "chosen": lambda cfg, word=None: cfg, "differs": lambda cfg, rows: False, "sitting": lambda cfg: [], "typed": lambda cfg, words: None, "base": lambda cfg: "next"}.items():
     for module in (T, B, K):
         if hasattr(module, name_) and not (name_ == "load" and module is K):

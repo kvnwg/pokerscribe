@@ -6,7 +6,7 @@
   "close"
  ],
  "pieces": "",
- "pieces about": "ONE line, the words with a space between them, in any order, such as: adviser=four-flopturn many=1000/2000 more-turn=b0.25+b0.33+b0.75 more-river=b0.25+b0.33+b0.75 gear=unsure/3/50/blind-river=0.05&step=4 doubles=large. pieces.py names shows where each word goes",
+ "pieces about": "ONE line, the words with a space between them, in any order, such as: adviser=four-flopturn many=1000/2000 more-turn=b0.25+b0.33+b0.75 more-river=b0.25+b0.33+b0.75 gear=unsure/3/50/blind-river=0.05&step=4 doubles=small. pieces.py names shows where each word goes",
  "practice pieces": "adviser=four-flopturn many=1000/2000 more-turn=b0.25+b0.33+b0.75 more-river=b0.25+b0.33+b0.75 gear=unsure/3/50/blind-river=0.05&step=4",
  "base": "next",
  "bots": {
@@ -33,7 +33,10 @@
  ],
  "later": [
   "tries before",
-  "pieces about"
+  "pieces about",
+  "noise",
+  "seconds",
+  "tried"
  ],
  "patch": "everybody",
  "patch from": 1.6,
@@ -54,7 +57,7 @@
  },
  "own parts": {
   "about": "Only one part in so many of our possible hands is asked about, the dealt one's (../told/fewer_questions). The mean stays",
-  "strong": 20,
+  "strong": 40,
   "mixed": 20,
   "weak": 20,
   "shown": 1326
@@ -186,25 +189,56 @@
   "learned"
  ],
  "sessions": {
-  "strong small": 100,
-  "strong second": 100,
-  "strong bot": 100,
-  "strong think": 100,
-  "weak formula": 20,
-  "weak amateur": 20,
-  "weak learned": 20,
+  "strong small": 200,
+  "strong second": 170,
+  "strong bot": 70,
+  "strong think": 250,
+  "weak formula": 200,
+  "weak amateur": 70,
+  "weak learned": 90,
   "mixed": 20,
-  "shown": 20,
-  "fcpa6": 50,
-  "wide-t": 20,
+  "shown": 10,
+  "fcpa6": 1000,
+  "wide-t": 100,
   "chips": 3334,
   "again": 8
  },
- "noise": {},
- "seconds": {},
+ "noise": {
+  "about": "Big blinds that one hand is off by: measured on practice cards (PLAN.md, The ruler), with room above for the rare huge pot. Only sizes uses it",
+  "strong small": 2.2,
+  "strong second": 2.0,
+  "strong bot": 1.0,
+  "strong think": 3.5,
+  "weak formula": 4.2,
+  "weak amateur": 2.2,
+  "weak learned": 2.2,
+  "mixed": 3.2,
+  "shown formula": 15,
+  "shown amateur": 15,
+  "shown learned": 15,
+  "fcpa6": 1.5,
+  "wide-t": 6,
+  "chips": 0
+ },
+ "seconds": {
+  "about": "Core seconds a hand on 4 cores, measured with the practice's words, a tenth on top",
+  "strong small": 1.4,
+  "strong second": 1.6,
+  "strong bot": 1.55,
+  "strong think": 3.1,
+  "weak formula": 2.5,
+  "weak amateur": 5.0,
+  "weak learned": 1.75,
+  "mixed": 2.9,
+  "shown formula": 4,
+  "shown amateur": 6,
+  "shown learned": 3,
+  "fcpa6": 1.1,
+  "wide-t": 60,
+  "chips": 0.002
+ },
  "limits": {
   "weak": -2.0,
-  "mixed": -2.0,
   "strong": -0.75,
   "fcpa6": 5.0,
   "wide-t": 20.0
@@ -310,5 +344,9 @@
    -22.52,
    3.13
   ]
+ },
+ "last cards": {
+  "about": "A river of two is played with so many last cards, each a part (claude/mixed-pots-1, bc16532cb). The mean stays",
+  "strong": 24
  }
 }
