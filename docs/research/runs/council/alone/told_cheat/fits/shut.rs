@@ -24,6 +24,9 @@ fn table(kind: &str, players: u64, session: u64) -> (Vec<Agent>, Vec<bool>) {
     if let Some(maker) = own::maker(kind) {
         return (own::agents(maker, players, session), vec![false; 5]);
     }
+    if kind == "gut" {
+        return (gut::table(players, session), vec![false; 5]);
+    }
     if kind == "folk" {
         let people = folk::persons(players, session, 5).expect("an open seed");
         let solid = people.iter().map(|x| x.solid()).collect();
@@ -145,7 +148,7 @@ impl Player for Beside {
 }
 
 /// shut FILE TABLE PLAYERS SEED FIRST SESSIONS HANDS OUT THREADS ROWS READER: ROWS an evening of `tighter.rs`, or - for none; READER the words of the council that reads, without the file; TABLE
-/// formula, amateur, learned, folk, or G, T, D, R for our kinds' own people.
+/// formula, amateur, learned, folk, gut, or G, T, D, R for our kinds' own people.
 /// OUT.csv: a row for each decision at which the door was open (evening, hand, cards on the board, who is still in as bits by number, our move, our file's).
 /// OUT-bits.csv: a row for each player after each hand (evening, hand, number, solid, seven counts of what he did, the bits of his moves before the flop for each of our four kinds if he moved after it, too, and for each kind of the reader seven numbers).
 fn main() {

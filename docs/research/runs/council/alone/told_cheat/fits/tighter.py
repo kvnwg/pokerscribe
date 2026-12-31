@@ -1,9 +1,10 @@
-"""tighter.py costume OLD OUT | pick OLD PRACTICE PLANS | sum SETTLE | live SETTLE LIVE [LINE,...] | ours WEAK [errors] | braver WEAK DARING [errors]: README.md, "A tighter line for the told door". bb/100; one standard error by drawing the evenings again.
+"""tighter.py costume OLD OUT | pick OLD PRACTICE PLANS | sum SETTLE | live SETTLE LIVE [LINE,...] | ours WEAK [errors] | braver WEAK DARING [errors] | gut GUT [EVENINGS]: README.md, "A tighter line for the told door". bb/100; one standard error by drawing the evenings again.
 
 costume: which costume he wears under each line, by the backwards sum of flat.py on OLD, the rows of the 13 costumes (rows.tar.xz). OUT: his plans, for fill.rs.
 sum: the evenings of settle.sh read off at each line, hand by hand. live: the same with the evenings that were really played at it, LIVE/COSTUME/LINE/second/PASS/told, COSTUME plain or saver.
 ours: what a line costs us at the weak tables, the rows of tighter.rs, WEAK/KIND-EVENING.csv and -starts.csv.
 braver: the same for the exam's new form (deals=2, margin=0.7), beside `next` on the same evenings; no figure before 192 evenings are there.
+gut: WHOM_IT_SHUTS.md, section 3: the rows of `gut.sh play`, whose chair has a line that shuts nobody out; no figure before both gut tables have EVENINGS (64).
 """
 
 import csv
@@ -200,5 +201,30 @@ def braver(weak, daring, only=None):
             print(f"10 + {rate:g}, {name}: braver {say(lambda k: own[k][:, i], kinds)} ({len(own[kinds[0]])} evenings); next {say(lambda k: all_[k][:, i], kinds)}, difference {say(lambda k: diff_[k][:, i], kinds)}, next and the difference {total:+.2f} ± {error:.2f}")
 
 
+def gut(folder, evenings=64):
+    """What each line takes of what the told door brings at `gut`, five of them and one among strangers, and at one of the folk among strangers."""
+    rates, by = (TODAY, *LINES), {}
+    for path in sorted(Path(folder).glob("*-starts.csv")):
+        kind, evening = path.name[:-11].rsplit("-", 1)
+        rows = [x.split(",") for x in (path.parent / f"{kind}-{evening}.csv").read_text().split()]
+        d = np.array([[float(x[i]) for i in (1, 7, 9, 10)] for x in rows]).reshape(-1, 4)
+        shut = [(d[:, 2] == 0) & (d[:, 3] > rate) for rate in rates]
+        by.setdefault(kind, []).append([100 * d[:, 1].sum() / 300, *[100 * d[x, 1].sum() / 300 for x in shut], len(np.unique(d[:, 0])), *[len(np.unique(d[x, 0])) for x in shut]])
+    by = {k: np.array(x) for k, x in by.items()}
+    if min(len(by.get(k, [])) for k in ("gut", "gut+")) < int(evenings):
+        sys.exit(f"{ {k: len(x) for k, x in by.items()} } evenings: nothing is read before {evenings}")
+    of = lambda x: (x.mean(), x.std(ddof=1) / len(x) ** 0.5)
+    say, words = lambda x: "{:+.2f} ± {:.2f}".format(*of(x)), {}
+    for kind, x in by.items():
+        print(f"{kind}, {len(x)} evenings: without a line {say(x[:, 0])} over our file; we are open in {x[:, 4].mean() / 3:.0f}% of the hands")
+        for i, rate in enumerate(rates):
+            print(f"    10 + {rate:g}: costs {say(x[:, 1 + i])} against no line; shuts us out in {x[:, 5 + i].sum() / max(x[:, 4].sum(), 1):.0%} of the hands in which we would be open" + (f"; {say(x[:, 1 + i] - x[:, 1])} more than 10 + {TODAY:g}" if i else ""))
+            if i and kind.startswith("gut"):
+                mean, error = of(x[:, 1 + i] - x[:, 1])
+                words.setdefault(rate, []).append(0 if mean < 3 and mean + 2 * error < 6 else 2 if mean - 2.5 * error > 5 else 1)
+    for rate, word in words.items():
+        print(f"10 + {rate:g} at the worse of the two gut tables: " + ("costs little", "gut doesn't say", "GUT SPEAKS AGAINST IT")[max(word)])
+
+
 if __name__ == "__main__":
-    {"costume": costume, "pick": pick, "sum": cheat, "live": cheat, "ours": ours, "braver": braver}[sys.argv[1]](*sys.argv[2:])
+    {"costume": costume, "pick": pick, "sum": cheat, "live": cheat, "ours": ours, "braver": braver, "gut": gut}[sys.argv[1]](*sys.argv[2:])

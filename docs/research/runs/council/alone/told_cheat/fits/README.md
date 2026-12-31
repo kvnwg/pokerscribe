@@ -190,6 +190,8 @@ The manager's order of 15:49 UTC: the next exam may bring a more daring council,
 
 **Next question, a page of its own:** where does the cost at the folk come from, and could those people come in without the costume? [WHOM_IT_SHUTS.md](WHOM_IT_SHUTS.md).
 
+**A correction to come, 23:08 UTC, 31 December:** the ruler priced the folk as if every hand were the first of their evening, but they have moods. Every figure at the folk in this section is a little off for that, the three kinds' figures aren't. The folk's evenings are priced again from their rows before the new form is read ([WHOM_IT_SHUTS.md](WHOM_IT_SHUTS.md), section 3).
+
 ### The rule (the manager's)
 
 **A line is worth taking** if at least 90% of the draws lie inside both of his bars **and** it costs us 1 bb/100 or less, both in the mean of the three kinds and at the folk. Between 1 and 2 it is shown to the owner. Over 2 it is a no. The figure itself decides, its error stands beside it. If both lines are worth taking, the tighter one, because room is what is asked for. A line that is a no on our side isn't played on his; its sum is shown.

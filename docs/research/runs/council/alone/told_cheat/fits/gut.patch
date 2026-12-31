@@ -1,0 +1,88 @@
+diff --git a/engine/crates/gut/src/player.rs b/engine/crates/gut/src/player.rs
+index baecbb2cc..7b8c548e9 100644
+--- a/engine/crates/gut/src/player.rs
++++ b/engine/crates/gut/src/player.rs
+@@ -40,7 +40,7 @@ pub struct Evening {
+ 
+ /// What is in the player's head during a hand.
+ #[derive(Clone, Copy, Debug, Default)]
+-struct Head {
++pub struct Head {
+     pictured: [[Card; 2]; MOST],
+     count: usize,
+     /// How much of the history has been taken in.
+@@ -189,6 +189,41 @@ impl Gut {
+ 
+     /// The choice that feels best.
+     fn choose(&self, view: &View<'_>, hope: f64, rng: &mut Rng) -> Action {
++        let ([out, stay], sizes, wobble) = self.felt(view, hope);
++        let raise = sizes.map(|options| options[pick(&options.map(|o| o.0), wobble, rng)]);
++        let felt = [out, stay, raise.map_or(f64::NEG_INFINITY, |r| r.0)];
++        match pick(&felt, wobble, rng) {
++            0 => Action::Fold,
++            1 => view.check_or_call(),
++            _ => Action::RaiseTo(raise.expect("only a raise that was thought of is picked").1),
++        }
++    }
++
++    /// For a ruler only (`docs/research/runs/council/alone/told_cheat/fits/WHOM_IT_SHUTS.md`): looks at `view` as [`Player::act`] does and says how often it would fold, stay in and raise.
++    pub fn chances(&mut self, view: &View<'_>) -> [f64; 3] {
++        let hope = self.hope(view, &mut view.rng());
++        let ([out, stay], sizes, wobble) = self.felt(view, hope);
++        let mut all = [0.0; 3];
++        let kept = sizes.map_or([1.0, 0.0, 0.0], |options| shares(&options.map(|o| o.0), wobble));
++        for (k, share) in kept.into_iter().enumerate() {
++            let raise = sizes.map_or(f64::NEG_INFINITY, |options| options[k].0);
++            all.iter_mut().zip(shares(&[out, stay, raise], wobble)).for_each(|(sum, x)| *sum += share * x);
++        }
++        all
++    }
++
++    /// For a ruler only: what is in his head, and another head for the same person.
++    pub fn head(&self) -> Head {
++        self.head
++    }
++
++    pub fn think(&mut self, head: Head) {
++        self.head = head;
++    }
++
++    /// How folding and staying in feel, and three sizes of a raise with how they feel; and how much he wobbles.
++    #[allow(clippy::type_complexity)]
++    fn felt(&self, view: &View<'_>, hope: f64) -> ([f64; 2], Option<[(f64, Chips); 3]>, f64) {
+         let t = &self.traits;
+         let bb = view.big_blind() as f64;
+         let me = view.seat();
+@@ -255,15 +290,9 @@ impl Gut {
+                 let felt = folds * taken + (1.0 - folds) * (called * won + (1.0 - called) * lost);
+                 *option = ((felt - lose) / range - shy + if preflop { fun } else { 0.0 }, to);
+             }
+-            let kept = pick(&options.map(|o| o.0), wobble, rng);
+-            raise = Some(options[kept]);
+-        }
+-        let felt = [out, stay, raise.map_or(f64::NEG_INFINITY, |r| r.0)];
+-        match pick(&felt, wobble, rng) {
+-            0 => Action::Fold,
+-            1 => view.check_or_call(),
+-            _ => Action::RaiseTo(raise.expect("only a raise that was thought of is picked").1),
++            raise = Some(options);
+         }
++        ([out, stay], raise, wobble)
+     }
+ 
+     /// The size that comes to mind first, as this street's total bet in big blinds.
+@@ -296,6 +325,14 @@ fn is_raise(action: Action) -> bool {
+     matches!(action, Action::RaiseTo(_))
+ }
+ 
++/// How likely [`pick`] takes each of the options.
++fn shares<const N: usize>(felt: &[f64; N], wobble: f64) -> [f64; N] {
++    let best = felt.iter().copied().fold(f64::NEG_INFINITY, f64::max);
++    let weight = felt.map(|x| ((x - best) / wobble).exp());
++    let sum = weight.iter().sum::<f64>();
++    weight.map(|w| w / sum)
++}
++
+ /// One of the options, the better it feels the likelier.
+ fn pick<const N: usize>(felt: &[f64; N], wobble: f64, rng: &mut Rng) -> usize {
+     let best = felt.iter().copied().fold(f64::NEG_INFINITY, f64::max);
