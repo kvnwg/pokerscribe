@@ -127,7 +127,7 @@ impl Halves {
 /// The files the models come from, in the program itself (`data/README.md`).
 struct Files {
     types: [Types; 2],
-    /// The sixteen of the rows, and after them sixteen of each smooth crowd ([`Smooth::from`]).
+    /// The sixteen of the rows, after them sixteen of each smooth crowd ([`Smooth::from`]), and last the sixteen of [`drawn_types`].
     doubles: Doubles,
 }
 
@@ -177,6 +177,21 @@ impl Smooth {
         self.styles().crowd(CROWD, CROWDS[self.crowd])
     }
 }
+
+/// The seed of the crowd that sits in kind T with `types=drawn` ([`drawn_types`]). None of [`CROWDS`], so that T and D never hold the same people.
+pub const TYPES_CROWD: u64 = 1_322_101;
+
+/// Everybody of that crowd: as many as in a smooth crowd of the doubles, from the small shape.
+pub fn types_crowd() -> Vec<Style> {
+    Smooth { large: false, crowd: 0 }.styles().crowd(CROWD, TYPES_CROWD)
+}
+
+/// Sixteen people whom nobody ever was, in place of the sixteen learned types, of which six in each file are nearly one and the same
+/// ([`crate::agent::Trial::drawn_types`], `docs/research/runs/council/drawn_types/README.md`). In the order they are asked in, as the doubles.
+pub fn drawn_types() -> Vec<Model> {
+    let from = DOUBLES * (1 + Smooth::ALL);
+    (from..from + DOUBLES).map(Model::Double).collect()
+}
 const INVENTED: usize = 300;
 const AMATEURS: usize = 200;
 
@@ -186,12 +201,13 @@ fn files() -> &'static Files {
         let types = |b: &[u8]| Types::from_bytes(b).expect("the file in the repo is whole");
         let doubles = Doubles::from_bytes(include_bytes!("../data/doubles.bin")).expect("the file in the repo is whole").unlike(DOUBLES);
         let smooth = (0..Smooth::ALL).flat_map(|k| furthest(&Smooth::number(k).people(), DOUBLES));
+        let drawn = furthest(&types_crowd(), DOUBLES);
         Files {
             types: [
                 types(include_bytes!("../data/types-small.bin")),
                 types(include_bytes!("../data/types-big.bin")),
             ],
-            doubles: doubles.and(smooth),
+            doubles: doubles.and(smooth.chain(drawn)),
         }
     })
 }
