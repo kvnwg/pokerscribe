@@ -187,7 +187,7 @@ If the answer is no, nothing here changes.
 | `tools/exam/tests/test_exam50.py`: a made-up win, a tie and every broken limit are read rightly; one changed move at 100 or 75 blinds refuses; no two parts have the same cards; the machines play everything once | **new, 38 tests pass,** on main and on the state that the told exam plays with |
 | Tried on the real files | done on 30 December: every kind of table opens and plays, 80 to 2,400 practice hands each; the file under a second name read exactly 0; with 100 and with 75 blinds no move differed in 93 decisions |
 | The council's guess told to the thinking on a shelf (`hands=`), needed if `next` or `safe` of the told exam becomes our best bot | **new, built:** commit `61d3af7b2`, waits to be taken into main |
-| Locked copies of `free50`, `mwi50`, `odd50` for the machines | **missing,** waits for the owner's own yes |
+| Locked copies of `free50`, `mwi50`, `odd50` for the machines | **missing.** His yes stands in the record since 31 December, 00:46 UTC; the session that has the files waits for one word of his in its own chat |
 | Seeds and people for the counted hands | **missing,** from the manager |
 | A tried start of `free.sh` on two machines | **missing:** it can only be done when the files can be fetched |
 
