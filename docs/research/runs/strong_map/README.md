@@ -469,3 +469,18 @@ The manager wants no day lost if the fresh hands say yes. So the engine knows it
 | River (26) | 0.07, 0.15, 0.16 | 0.09, 0.17, 0.17 | 0.12, 0.21, 0.21 |
 
 A fifth to a third of a second more on the flop and the turn. What it does cost is memory: every file more has to be held.
+
+### Which files? (the rule written 13:18 UTC, before either file is trained)
+
+The manager asked whether more cheap files, an hour of practice each, make it better still. The fresh hands say that files with other bet sizes and other cards helped, and that a near relative alone didn't. Our real files are of neither pure kind. So two more lab files are made ([`cousins.sh`](cousins.sh)), which sit at no table:
+
+| File | Bet sizes | Cards | Practice | Seeds | What it stands for |
+| --- | --- | --- | --- | --- | --- |
+| `older` | those of `big-tree` | our file's own | 35 minutes | 1,321,884 | `big-tree` |
+| `twin` | our file's own | 60 other groups | an hour | 1,321,882 (cards), 883 | `four-flopturn`, or any cheap copy |
+
+They are asked about the same 60,000 decisions' hands (`two-o2`, `two-a2`, `two-b2`), which they have never seen, 1,000 play-outs a move. One form only, the mean, so nothing is picked among forms. The outside bot's table counts half, each stranger's a quarter ([`kinds.py`](kinds.py)).
+
+- **Like the real four** (ours, `near`, `older`, `twin`): it should win on the real files too if it is ahead of the pair by 2.5 errors. That is the lab's forecast for `SEVERAL=1`.
+- **A cheap copy helps** if ours, `near` and `twin` are ahead of ours and `near` by 2.5 errors; **other bet sizes help** if ours, `near` and `older` are. If one kind helps and the other doesn't, that is the kind to make more of.
+- Anything between is "can't say", with its error. Read once, when all three rows are there. At stranger A's table `older` has his bet sizes, so that table may flatter it; it stands by itself in the last columns.
