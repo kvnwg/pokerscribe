@@ -88,7 +88,7 @@ Measured with the lab's files on practice seeds, 600 or 1,200 hands a line (blin
 
 More river cards don't pay, and 15 or 40 blinds make no difference; the kit takes 25 and 4.
 
-**One machine first, a whole night, and then one to three for the outside bot** (changed on 31 December, 01:55 UTC, before a counted hand; it was to be eight machines with all four tables). A block is 4 evenings of 150 hands at one table, and a round is one block at each table. Here a block at a stranger took 13 minutes and one at five of ours 10. So a round of three tables is about 36 minutes, and ten hours are about 16 rounds, 9,600 hands a table. That is an error of about 0.10 at each table and **0.05 for all four together**. The real files are bigger than the lab's: at half the speed it is 8 rounds and 0.07, and **from 6 rounds on (0.085) it can be read.** If the words are worth 0.2 that is three or four errors; if they are worth 0.1, two or so, and the kit will most likely say no.
+**One machine first, a whole night, and then one to three for the outside bot** (changed on 31 December, 01:47 UTC, before a counted hand; it was to be eight machines with all four tables). A block is 4 evenings of 150 hands at one table, and a round is one block at each table. Here a block at a stranger took 13 minutes and one at five of ours 10. So a round of three tables is about 36 minutes, and ten hours are about 16 rounds, 9,600 hands a table. That is an error of about 0.10 at each table and **0.05 for all four together**. The real files are bigger than the lab's: at half the speed it is 8 rounds and 0.07, and **from 6 rounds on (0.085) it can be read.** If the words are worth 0.2 that is three or four errors; if they are worth 0.1, two or so, and the kit will most likely say no.
 
 The outside bot's table then needs **as many rounds as the first machine got through at each of its three** (`play.sh look` says how many), at 13 minutes a round here: 16 rounds are 3.5 hours of one machine, or 1.2 of three.
 
@@ -104,7 +104,7 @@ bash docs/research/runs/exam/thinker/more_sizes/play.sh look
 bash docs/research/runs/exam/thinker/more_sizes/play.sh stop
 ```
 
-The second line says what it is doing and how many rounds are there. The third one stops it when something else goes first; at most the block in play is lost. After that, or after any other stop, the first line goes on where it was. `MINUTES=` counts anew after each start; `UNTIL=2026-12-31T13:00Z` in its place always means the same end. The rows are pushed unread to the machine's own branch every 15 minutes, and the last headline says ALL ITS ROWS ARE THERE.
+The second line says what it is doing and how many rounds are there. The third one stops it when something else goes first; at most the block in play is lost. After that, or after any other stop, the first line goes on where it was. `MINUTES=` counts anew after each start; `UNTIL=2026-12-31T13:00Z` in its place always means the same end. **At least 8 rounds are wanted;** if other work took so much of the night that there are fewer, the same line goes on with a later end. The number of rounds decides that, never a figure. The rows are pushed unread to the machine's own branch every 15 minutes, and the last headline says ALL ITS ROWS ARE THERE.
 
 **Then the outside bot's table,** on K = 1 to N machines, with the first one's number of rounds:
 
@@ -116,7 +116,9 @@ It ends by itself when they are played. If its time is over before that, the hea
 
 **To read it, once, when all are done:** `python3 docs/research/runs/exam/thinker/more_sizes/read.py <all the packs, rows/*.tar.xz of each branch>`.
 
-TRIED_HERE
+**Tried here on 31 December, 01:48 to 02:23 UTC,** with the lab's files, 20 or 40 hands an evening, seeds 1,321,655 to 659, on the very programs of the start line: two rounds of the three tables on one machine, with a stop on purpose in the middle of a block, an end by the clock, and the same line after each; then the outside bot's two rounds as 1/2 and 2/2 with a lab file in its place. Every row, push and headline was there, and `read.py` showed errors and no figures until his table was whole. The clock, on 48 moves of an earlier try: a turn takes 3.2 seconds in the middle with the new sizes and 2.1 without, 8.2 and 5.5 at the slowest; a river 0.17 and 0.12. The exam's whole test suite passes on this engine (148 tests); the searcher's did on the engine's first commit, and since then nothing but a test was added there.
+
+**What couldn't be tried here:** the real files, their checks by sha256, and the outside bot thinking by his own file. By the code he can; if he can't, his machine's headline says ONE CRASHED, and nobody else's rows are touched.
 
 ## The plan of the paper (written before the first counted spot)
 
