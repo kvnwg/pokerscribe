@@ -59,7 +59,7 @@ impl Words {
             "streets" => {
                 let named = ["flop", "turn", "river"].map(|x| value.split('+').any(|y| y == x));
                 let whole: Vec<&str> = ["flop", "turn", "river"].into_iter().zip(named).filter(|x| x.1).map(|x| x.0).collect();
-                if whole.join("+") != value {
+                if value.is_empty() || whole.join("+") != value {
                     return Err(format!("{value}: river, or any of flop, turn and river in their order with a + between them"));
                 }
                 self.streets = named;
