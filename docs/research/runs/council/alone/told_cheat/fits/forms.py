@@ -47,6 +47,12 @@ def main():
             print(f"beside {at}, {name}, {len(both)} evenings: keeps {say(0)} (upper worth {say(1)}); with the old worth {say(2)} ({say(3)})")
             print(f"    door open {a[7]:.0f} ± {se[7]:.0f}% (who takes all, no lock {a[12]:.0f}%), gives up {say(8)}, r {a[4]:.2f} ± {se[4]:.2f} (old {a[5]:.2f} ± {se[5]:.2f}); gifts in the lab {say(9)}, to who takes all {say(10)}, "
                   f"without planning {say(11)}; at our best bot untold he has {say(6)}")
+            # After the read (31 December, 03:42 UTC): r divides by a gift that is only 2.3 errors from nothing, so its error says little; the middle 68% of the draws, and what he keeps if an open hand brings him all it brings the one who takes all.
+            more = np.random.default_rng(2)
+            draws = np.array([read(t[more.integers(len(t), size=len(t))]) for _ in range(20000)])
+            mid = lambda k: "{:+.1f} to {:+.1f}".format(*np.percentile(draws[:, k], [16, 84]))
+            most, bar = [(a[7] * g - a[8], (b + a[8]) / (a[7] * g)) for g, b in zip(NEW, (5, 7.5))], ((draws[:, 0] <= 5) & (draws[:, 1] <= 7.5)).mean()
+            print(f"    after the read: keeps {mid(0)} (upper {mid(1)}), r {mid(4)}; inside both bars in {100 * bar:.0f}% of the draws; r = 1: {most[0][0]:+.1f} ({most[1][0]:+.1f}); the bars are at r {most[0][1]:.2f} and {most[1][1]:.2f}")
 
 
 if __name__ == "__main__":
