@@ -1,0 +1,89 @@
+# LEANING ON SEVERAL FILES: a river answer that expects the others to play as our files do, but not blindly
+
+31 December 2026, $0, offline, on one free machine, asked for by the manager. It adopts nothing and changes no gate. **Written before the first figure.**
+
+## Like you're five
+
+When our bot thinks on the river, it looks for the answer that nobody can hurt. That is safe, but it leaves money with players who make mistakes. We know a second way: ask several of our own files "what would *you* hold, and what would *you* do?", and take the one move that wins most against all of them on average. In the lab that wins (+6.8 ± 1.3 bb/100 with four files). At one table (`small`) it loses, because the files that were asked all make the same mistake about bluffs.
+
+This is the thing in the middle. Our bot thinks as always, but it is told: **"with chance p the other player is one of these files, and else he does whatever hurts you most."** So
+
+- it leans towards the money where the files agree that there is some,
+- it keeps mixing its moves, and it sees what a clever answer would cost it,
+- and p is one dial: 0 is today's thinking, 1 is "I'm sure he is one of these files".
+
+Leaning on **our own file alone** was tried on 30 December and lost 1.2 ± 0.2 bb/100. New here: it leans on **several files that sort cards in different ways**, so that a mistake of one of them is only a part of what the bot expects.
+
+## The word
+
+`lean=SHARE` in a name `over:...`, and `lean-on=FILE?tables=CARDS` once for each file beside our own (`engine/crates/search/src/lean.rs`). Off unless it is named. In a solve that leans
+
+- **the other player's hands** are today's guess with the weight 1 - p, and the mean of what the files say with the weight p;
+- **his moves** follow the files with chance p at every decision, and are free with the rest. "The files" are one player who is one of them and doesn't say which: a file that would hardly have come here with a hand has little to say about that hand;
+- everything else is today's: the same bet sizes, the same number of rounds, the same brake (`known=0.01`: no move that our file makes less than once in 100). `lean-known=0` takes the brake off; it isn't tried here.
+
+This is a known idea with a known name, a restricted Nash answer (Johanson, Zinkevich and Bowling, 2007; the form with the chance at every decision: Johanson and Bowling, 2009). The solver had it already.
+
+## What is compared
+
+The same river decisions for everybody, in pots of two, in hands that our file `five` plays up to the river. At each decision every move is played out 4,000 times against **whoever really sits there**, and each form is paid for its mix of moves (`strong_map`, `play.sh` here).
+
+| Form | What it is |
+| --- | --- |
+| today | today's river thinking, the zero of all figures |
+| the step | the move with the best mean lead over today's by all the files, if that lead is over one error of its own; never all in; else today's (`adviser-form=mean`, 1,000 play-outs a move for each file) |
+| lean 0.25, lean 0.5 | the new thing, on the same files as the step |
+| the control | lean 0.5 on `five` alone. If this is as good as the others, the other files aren't what helps |
+| a look further along the dial | lean 0.75 on the same files as the step. **It decides nothing**: it only shows which way the dial runs |
+
+| Table (five of them in the other chairs) | Files that are asked |
+| --- | --- |
+| 1. the outside bot | `five`, `second`, `small` |
+| 2. `second` | `five`, `small` |
+| 3. `small` | `five`, `second` |
+
+**Nobody asks the file that sits at the table.** It is a test of the *method*: `second` and `small` sit in our exam, so the bot itself would get files of its own (`near`, `elder`, `other`, `coarse`), and those would have to be tested again.
+
+## What counts as a yes (the manager's line)
+
+Read once, with the three tables counting the same, errors by whole hands, hand against hand. For lean 0.25 and for lean 0.5 each:
+
+- **Better:** it wins more than the step by over 2 errors. Or
+- **As good, and safer:** it is within one error of the step (or ahead of it), and at none of the three tables is its figure under today's thinking.
+
+Anything else is a no. Two shares are two tries, so **a yes has to show again**: the share that said yes (the better one, if both did) plays as many fresh hands (seeds 301 to 303). It stands if both runs together still say yes by the same line and the fresh run alone points the same way. If the second run doesn't, it was luck and is written down as that.
+
+Only after a yes that stands comes the turn, with the same tables, forms and line (`lean-streets=turn+river`).
+
+Beside it, deciding nothing: how often each form plays otherwise than today, and seconds a move on one core.
+
+## How many hands, and seeds
+
+**240,000 hands at each table**, in six blocks of 40,000 that take turns, so that all three tables grow together. That is about 23,000 river decisions a table and four hours on this machine. From the practice rows I took the errors and nothing else: ± 0.3 to 0.45 bb/100 a table and **about ± 0.22 for the three together** between a leaning form and the step. A difference of half a big blind in 100 hands would be seen. The rows are read once, when all blocks are in.
+
+Seeds 1,322,281 to 1,322,320 (`docs/research/seeds.json`, `lean-on-several`):
+
+| Seeds | For |
+| --- | --- |
+| 281 to 283 | trying the programs out and the clock, at tables 1, 2 and 3. Never counted |
+| 291 to 293 | the river, counted, tables 1, 2 and 3 |
+| 301 to 303 | the river again, only after a yes |
+| 311 to 313 | the turn, only after a yes that stands |
+| the rest | held |
+
+## What this can't see
+
+- **One decision at a time.** After the move that is paid our plain file plays on. If a leaning answer means to do something clever two moves later, that isn't paid here. The river has few such lines.
+- **The first moves of the hand are the plain file's**, not our whole bot's. The river pots are therefore a little different from those of the whole bot.
+- **Cousins.** `second` and `small` are files of ours with their own card groups. Only the outside bot is a real stranger, so table 1 says the most.
+
+## Somebody who knows p and the files
+
+Not measured here. It would be measured like this: the program `truth` with the word `attack` works out, on real rivers and without any luck in it, what a player wins who knows our whole way of playing and answers best with every hand; asked once for today's thinking and once for the leaning one, the difference is the price of the dial.
+
+## Checks before the first figure
+
+- **Without the word nothing changes.** 31 decisions in 60 hands, on all streets, by today's searcher and by four others of the old names (another doubt, `step=`, `anchor=`, `adviser=`): the program from before the change and the new one write the same rows to the byte.
+- **The word does what it says** (`engine/crates/search/tests/lean.rs`): the files' hands and moves in the solve are those of one player who is one of the files, worked out by hand for each hand; leaning all the way (p = 1) wins at least as much from the files as anything else that was tried, over every hand; the further it leans, the more it wins from the files **and** the more an attacker who knows it wins from it; on streets that it doesn't name, and where a helper knows the others' hands, it is today's to the last digit; the same question has the same answer.
+- **On the real files** (practice rows, by what the *files* expect, not by who sat there): the further it leans the more the files think it wins; it never makes a move that the brake forbids; no file was silent at any decision. It moves far less than the step: lean 0.5 changes about a tenth of the play, the step two thirds of all decisions.
+- The suites of the searcher and of the exam pass (as this is written the last long one, all pieces together, still runs).

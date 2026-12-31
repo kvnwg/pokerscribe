@@ -526,7 +526,7 @@ fn searcher_on<S: lbr::Strategy + Send + Sync + ?Sized>(base: Arc<S>, file: &Arc
     let over = Over::new(base, Arc::new(file.game().menus().clone()), named.settings, Limit::default(), true).unwrap();
     let over = over.guessing(named.guess).unwrap().staying(named.near).staying_on_the_river(named.near_river).offering(named.more).read_by(file.clone()).looking_on(file.clone());
     let over = match named.adviser {
-        Some(words) => over.advised_by(Arc::new(Adviser::new(words, them(file), them(&trained(6)), Arc::new(file.game().menus().clone())))),
+        Some(words) => over.advised_by(Arc::new(Adviser::new(words, them(file), vec![them(&trained(6))], Arc::new(file.game().menus().clone())))),
         None => over,
     };
     match named.many {

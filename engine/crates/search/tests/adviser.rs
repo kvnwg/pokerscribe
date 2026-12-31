@@ -221,21 +221,21 @@ fn several_files_agree_on_less_and_their_mean_is_ahead_by_the_most() {
             return;
         }
         // The third file only ever takes away from what two agree on.
-        match (pair.says(public, hand, &was), all.says(public, hand, &was)) {
+        match (pair.says(public, hand, &was, &[]), all.says(public, hand, &was, &[])) {
             (two, Some(a)) => { assert_eq!(two, Some(a)); both += 1; }
             (Some(_), None) => fewer += 1,
             _ => {}
         }
         let mut own = ActionProbs::new();
         ours.action_probs(public, hand, &mut own);
-        if let Some(a) = braked.says(public, hand, &was) {
+        if let Some(a) = braked.says(public, hand, &was, &[]) {
             assert!(own.prob(a) >= 0.2 && !all_in(public, a), "{a} {own:?}");
             held += 1;
         }
-        let Some(action) = mean.says(public, hand, &was) else { return };
+        let Some(action) = mean.says(public, hand, &was, &[]) else { return };
         assert!(!all_in(public, action), "{action}");
         said += 1;
-        alone += usize::from(pair.says(public, hand, &was) != Some(action));
+        alone += usize::from(pair.says(public, hand, &was, &[]) != Some(action));
         // By many other draws it is ahead of today's mix or close to it, and no other move but an all-in is far ahead of it.
         let moves: Vec<Action> = own.as_slice().iter().chain(was.as_slice()).map(|x| x.0).chain([action]).fold(Vec::new(), |mut all, a| { if !all.contains(&a) { all.push(a) } all });
         let leads = on_average(public, hand, &ours, &[&ours, &second, &third], &moves, &was, 99 + said as u64);

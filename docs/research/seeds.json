@@ -1853,6 +1853,14 @@
       "use": "Sixteen drawn people in place of the council's learned types, of which only about six differ (docs/research/runs/council/drawn_types/README.md, on claude/search-road-1), $0: 1,322,101 the crowd itself, 102 how different the types are, 103 and 104 bits (practice, counted), 105 chips practice, 106 to 110 chips counted at the five weak kinds, 111 among strong strangers, 112 bits of a mixture of today's types and drawn ones, 113 to 117 held, 118 to 120 trying programs out, never counted. Weak players: tuning people 1,316,671 and the folk's open 1,317,859, both from session 300,000 on.",
       "registered_in": "docs/research/runs/council/drawn_types/README.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "lean-on-several",
+      "milestone": "later",
+      "seeds": [1322281, 1322320],
+      "use": "Leaning on several files: river solves in which the others, with chance p, hold and play what the mean of several of our files says (docs/research/runs/lean_on_several/README.md, on claude/search-road-1), $0: 1,322,281 to 283 trying the programs out and the clock, never counted, 291 to 293 the river at the outside bot's, second's and small's table, 301 to 303 the same again after a yes, 311 to 313 the turn, the rest held",
+      "registered_in": "docs/research/runs/lean_on_several/README.md",
+      "date": "2026-12-31"
     }
   ]
 }
