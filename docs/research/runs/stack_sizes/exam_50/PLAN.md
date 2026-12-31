@@ -147,7 +147,7 @@ These are the limits of the exams before, moved to 50 blinds. **New are three, a
 | Each bot over its own file, the two together | 2.46 bb | 1.02 |
 | Plain chips | 5.65 bb | |
 
-**Whose cards and people.** Still open, the manager gives them: 27 seeds for the deals in one row, and the next two weak people on whom no exam has judged (test 1, test 2). Practice plays cards 1,320,788 with the practice people 1,316,601 and 602.
+**Whose cards and people.** Still open, the manager gives them: 27 seeds for the deals in one row, and the next two weak people on whom no exam has judged (test 1, test 2). My proposal, asked for on 31 December: the cards 1,322,021 to 1,322,060 (the first free ones after "two files agree"; the exam plays 021 to 047) and the people 1,316,742 and 1,316,743 (the first after the told exam's). Practice plays cards 1,320,788 with the practice people 1,316,601 and 602.
 
 ## Before 16 machines: a free look at five `formula`
 
