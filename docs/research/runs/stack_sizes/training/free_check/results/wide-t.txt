@@ -1,0 +1,5 @@
+
+wide-t
+  wide-t wins from free50                                        +108.15 ± 6.56   (+16.5 errors)
+  wide-t wins from five                                          +169.34 ± 8.75   (+19.3 errors)
+  wide-t wins MORE from free50                                    -61.19 ± 7.16   (-8.6 errors)

@@ -291,6 +291,8 @@ def test_the_parts_and_what_the_engine_gets(raw, both):
         if "again" not in p:        # no two parts play the same table number of one seed and one set of people
             for n in range(first, first + p["sessions"]):
                 assert seen.setdefault((seed, n), name) == name
+        # Fewer questions about our own hands only where a weak one sits, and nowhere else.
+        assert said.get("--own-parts") == ("4" if p.get("weak") else "1326" if kind == "weak" else None) and (not p.get("weak") or said["--ways"] == "own")
     weak = lambda n: K.command(both, all_[n], 0, 4, both["judging"], "forks", 2)
     assert weak("formula-1")[weak("formula-1").index("--whole-from") + 1] == "10" and weak("amateur-2-bot-1")[weak("amateur-2-bot-1").index("--whole-from") + 1] == "5"
 
@@ -420,11 +422,91 @@ def test_a_typed_bot_is_held_against_todays_best_at_five_weak_ones(new):
     assert word(text) == "don't adopt" and "five of learned: -3.00 ± 0." in text
 
 
+ASKS = {**WHOLE, "name": "ask:on:" + WHOLE["name"].replace("|over:{SEARCH}", "|over:tiny=check&{SEARCH}"), "parts": WHOLE["parts"] + ["the one-blind question"]}
+
+
+def test_a_typed_bot_that_asks_the_one_blind_question(raw):
+    cfg = small(X.chosen(X.choose(with_typed(raw, C=WHOLE, D=ASKS), ["C", "D"], HAD)))
+    who = X.bots(cfg)
+    assert cfg["who sits"] == ["C", "D"] and who["both B"] == "ask:on:" + who["both"].replace("|over:", "|over:tiny=check&") and who["more B"] == f"apart:{who['both B']} than {who['rival']}"
+    text = page(cfg, {**WIN, "weak": 0.0}, beside={**WIN, "weak": 0.0})
+    assert "| **C** | **passes" in text and "| **D** | **passes" in text and "- the one-blind question" in text
+    text = page(cfg, {**WIN, "weak": 0.0}, beside={**WIN, "weak": 3.0})     # what the question alone brings, on a line of its own
+    assert re.search(r"What C wins more than D, from the same sessions; it decides nothing: at the mixed tables [+-]0\.\d+ ± [\d.]+, among five strong strangers [+-]0\.\d+ ± [\d.]+, among five weak ones -[23]\.\d+ ± [\d.]+ bb/100", text)
+    for name in (ASKS["name"].replace("tiny=check&", ""), WHOLE["name"].replace("|over:{SEARCH}", "|over:tiny=check&{SEARCH}"), "asks:" + WHOLE["name"]):
+        with pytest.raises(SystemExit, match="go together|begins with both:"):
+            X.choose(with_typed(raw, D={**ASKS, "name": name}), ["D"])
+
+
+UNTOLD = {**WHOLE, "told": False, "name": WHOLE["name"].replace("&shared=off", ""), "parts": ["the braver council, not told", "the last 40 blinds"]}
+
+
+def test_a_typed_bot_that_isnt_told_passes_by_the_weak_tables_too(raw):
+    """An ordinary bot beside a told one. Five weak ones are the second question of every exam before this one, so a clear win there is enough for it."""
+    cfg = small(X.chosen(X.choose(with_typed(raw, C=WHOLE, D=UNTOLD), ["C", "D"], HAD)))
+    cfg = {**cfg, "somebody who fakes weakness": {"C": OWNER, "D": OWNER}}        # its price and credit aren't today's best's, so it needs a line of its own
+    assert "shared=" not in X.bots(cfg)["both B"] and [X.is_told(cfg, w) for w in X.sitting(cfg)] == [True, False]
+    text = page(cfg, {"mixed": 0.0, "weak": 6.0}, beside={"mixed": 0.0, "weak": 6.0})
+    of = {x: text.split(f"# The told exam of {x}: ")[1] for x in "CD"}
+    told, untold = of["C"].split("# The told exam of D")[0], of["D"]
+    assert text.startswith("# Two bots on the same cards") and "| **C** | **don't adopt** |" in text and "| **D** | **passes: it may be adopted on the owner's word** |" in text
+    assert "- a clear win at five weak ones, the three kinds together (+" in untold and "at five weak ones, the three kinds" not in told and "What a cheat may take" in told and "What a cheat may take" not in untold
+    assert "This bot isn't told that it sits alone" in untold and "The word is right only where" not in untold
+    nothing = page(cfg, WIN, beside={"mixed": 0.0, "weak": 0.0})
+    assert "| **D** | **don't adopt** |" in nothing and "- no clear win at five weak ones" in nothing
+    lost = page(cfg, WIN, beside={"mixed": 0.0, "weak": 12.0, "learned": -3.0})      # a clear win in the mean pays for no kind that is over its limit
+    assert "| **D** | **don't adopt** |" in lost and "five of learned: -3.00 ± 0." in lost
+
+
+def test_an_untold_bot_with_another_shield_waits_for_the_owners_line(raw):
+    """Untold isn't enough to sit anywhere: with another price, credit or count of who may share it, a cheat may take more than from today's best."""
+    today = raw["bases"]["today"]["words"]
+    same = {"told": False, "words": today + "&agree=on", "parts": ["another way to decide"]}
+    other = {**same, "words": same["words"].replace("credit=7.5", "credit=600")}
+    for one, waits in ((same, False), (other, True)):
+        cfg = small(X.chosen(X.choose(with_typed(raw, D=one), ["D"], HAD)))
+        cfg = {**cfg, "somebody who fakes weakness": None}
+        assert X.other_shield(cfg, "typed:D") == (["credit"] if waits else [])
+        text = page(cfg, WIN)
+        assert ("NOT TO BE ADOPTED YET" in text) == waits and ("It doesn't guard itself as today's best does** (credit=)" in text) == waits
+        assert ("so it may sit anywhere" in text) != waits
+        if waits:
+            assert "passes: it may be adopted on the owner's word" in page({**cfg, "somebody who fakes weakness": OWNER}, WIN).split("\n")[0]
+    # The same for one that is guarded as today's best is, and plays its open hands in another way.
+    for more, words in (("&ahead=12:2&trust=10:0.3", ["ahead", "trust"]), ("&plans=file", ["plans"])):
+        bold = {**same, "words": same["words"] + more, "off the list": words}
+        cfg = {**small(X.chosen(X.choose(with_typed(raw, D=bold), ["D"], HAD))), "somebody who fakes weakness": None}
+        assert X.other_shield(cfg, "typed:D") == words and "NOT TO BE ADOPTED YET" in page(cfg, WIN)
+        assert "It guards itself against a second bot of ours at the table as today's best does, **but it plays its open hands in another way**" in page(cfg, WIN)
+
+
+def test_the_owners_line_about_one_bot_releases_no_other(raw):
+    """A told and an untold bot that both plan ahead: what a cheat takes from the one says nothing about the other."""
+    words = raw["bases"]["today"]["words"] + "&ahead=12:2&trust=10:0.3"
+    of = lambda extra, **more: {"words": words + extra, "parts": ["plans ahead"], "off the list": ["ahead", "trust"], **more}
+    cfg = small(X.chosen(X.choose(with_typed(raw, C=of("&shared=off"), D=of("", told=False)), ["C", "D"], HAD)))
+    waits = lambda line: ["NOT TO BE ADOPTED YET" in row for row in page({**cfg, "somebody who fakes weakness": line}, WIN, beside=WIN).split("\n") if row.startswith(("| **C** |", "| **D** |"))]
+    yes, no = {"holds": True, "said": "Enough."}, {"holds": False, "said": "Too much."}
+    assert waits(None) == [True, True] and waits(yes) == [False, True] and waits(no) == [True, True]
+    assert waits({"C": yes}) == [False, True] and waits({"D": yes}) == [True, False] and waits({"C": yes, "D": yes}) == [False, False] and waits({"C": no, "D": yes}) == [True, False]
+    with pytest.raises(SystemExit, match="speaks of E, who doesn't sit here"):
+        waits({"E": yes})
+
+
+@pytest.mark.parametrize("change, says", [
+    ({"told": True}, "shared=off, pays= and credit= have to stand"), ({"told": "no"}, "without quotes"), ({"name": WHOLE["name"]}, "shared= stands in its name"),
+    ({"name": UNTOLD["name"].replace("|over:", "&door=0.02&upper=6:0.4|over:")}, "door, upper= stands in its name"),
+    ({"name": UNTOLD["name"].replace("|over:", "&fits=10:0.3|over:")}, "fits= stands in its name")])
+def test_whoever_isnt_told_says_so(raw, change, says):
+    with pytest.raises(SystemExit, match=re.escape(says)):
+        X.choose(with_typed(raw, D={**UNTOLD, **change}), ["D"])
+
+
 def test_a_typed_bot_beside_the_braver_exams(raw):
     cfg = small(X.chosen(X.choose(with_typed(raw, C=NEW), ["C", "A"], HAD)))
     assert cfg["who sits"] == ["A", "C"] and cfg["words B"] == "typed:C"
     text = page(cfg, {**WIN, "weak": 0.0}, beside={**WIN, "weak": -9.0})
-    assert "| **A** | **passes" in text and "| **C** | **don't adopt** |" in text and "What A wins more than C" in text
+    assert "| **A** | **passes" in text and "| **C** | **don't adopt** |" in text and "What A wins more than C" in text and ", among five weak ones " not in text.split("What A wins more than C")[1].split("\n")[0]
     a = X.only(cfg, rows(cfg, WIN), "B")[0]
     assert X.called(a) == "C" and X.before(a)["amateur"].mean == 0.0
 
@@ -654,7 +736,9 @@ def test_the_noise_against_b_is_written_down_by_the_choice(raw, on_b):
     out = X.choose(with_typed(settings, C=NEW), ["C"], HAD_B, app)
     assert out["noise"]["weak direct formula"] == 3.0
     measured = {**out, "noise": {**out["noise"], "weak direct formula": 4.4}}        # and what measure writes stays
-    assert X.chosen(measured)["noise"]["weak direct formula"] == 4.4 and X.parts(X.chosen(measured))["formula-1"]["sessions"] == 334
+    # It moves no hands: those are the settings' own, and never fewer than the plan's 100,200.
+    planned = -(-settings["bases"]["B"]["hands"]["weak direct formula"] // settings["session"])
+    assert X.chosen(measured)["noise"]["weak direct formula"] == 4.4 and X.parts(X.chosen(measured))["formula-1"]["sessions"] == planned >= 334
 
 
 def test_the_bases_lead_is_the_braver_exams_own(raw):

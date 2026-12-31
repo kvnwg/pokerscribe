@@ -1522,7 +1522,7 @@
       "name": "mixed-pots",
       "milestone": "later",
       "seeds": [1320561, 1320640],
-      "use": "Win the council's part back at tables where only some players are weak (docs/research/runs/council/mixed/README.md), $0: 1,320,561 and 562 the lab trainings, 565 to 569 the cards of step 1 by kind (folk, formula, amateur, learned, gut) and of the roof (mixed/ROOF.md) and of a council told that it sits alone (council/alone/SITS_ALONE.md, 578 its fresh strong tables; 579 to 585 the same on the real file, told_real.sh there: the five kinds in the order of 565 to 569, then five of small, five of second and, where he is seated, five of the outside bot (586); 587 and 588 a cheat's weak acting and his strikes among strong strangers, 589 and 590 the same beside weak players, 591 a cheat's striking hands at the plain file for the count of the steeper line (council/alone/told_cheat/README.md), 592 a told council with a smaller purse at the lab's mixed tables (told_cheat/purse/README.md), and on the same cards again with a clean purse, with the lines of `upper=` and `fits=` (told_cheat/clean/, told_cheat/upper/) and with planning ahead (told_cheat/planning_mixed/), 593 a cheat's evenings for the clean purse, 596 five weak ones for the upper line), 563 and 564 the second stranger's training and card groups, 571 to 590 the strong tables (docs/research/runs/council/alone/STRONG_TABLES.md; the lock they were meant for wasn't built), 594, 595 and 597 to 620 the test, 621 to 630 repeats, 631 to 640 practice that never counts. Its people are the folk's open ones of 1,317,849 and 1,317,859 from session 100,000 on, and the tuning players of 1,316,671 from session 120,000 on.",
+      "use": "Win the council's part back at tables where only some players are weak (docs/research/runs/council/mixed/README.md), $0: 1,320,561 and 562 the lab trainings, 565 to 569 the cards of step 1 by kind (folk, formula, amateur, learned, gut) and of the roof (mixed/ROOF.md) and of a council told that it sits alone (council/alone/SITS_ALONE.md, 578 its fresh strong tables; 579 to 585 the same on the real file, told_real.sh there: the five kinds in the order of 565 to 569, then five of small, five of second and, where he is seated, five of the outside bot (586); 587 and 588 a cheat's weak acting and his strikes among strong strangers, 589 and 590 the same beside weak players, 591 a cheat's striking hands at the plain file for the count of the steeper line (council/alone/told_cheat/README.md), 592 a told council with a smaller purse at the lab's mixed tables (told_cheat/purse/README.md), and on the same cards again with a clean purse and with an upper line (told_cheat/clean/, told_cheat/upper/), 593 a cheat's evenings for the clean purse, 596 five weak ones for the upper line), 563 and 564 the second stranger's training and card groups, 571 to 590 the strong tables (docs/research/runs/council/alone/STRONG_TABLES.md; the lock they were meant for wasn't built), 594, 595 and 597 to 620 the test, 621 to 630 repeats, 631 to 640 practice that never counts. Its people are the folk's open ones of 1,317,849 and 1,317,859 from session 100,000 on, and the tuning players of 1,316,671 from session 120,000 on.",
       "registered_in": "docs/research/runs/council/mixed/README.md",
       "date": "2026-12-29"
     },
@@ -1732,6 +1732,94 @@
       "seeds": [1321581, 1321620],
       "use": "A distribution instead of a row for each recorded person in the council's kind D (docs/research/runs/council/smooth_d/README.md, on claude/search-road-1), $0. Its page says which is what.",
       "registered_in": "docs/research/runs/brainstorm/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "more-sizes",
+      "milestone": "later",
+      "seeds": [1321621, 1321660],
+      "use": "May the thinking offer more bet sizes than our file knows (docs/research/runs/exam/thinker/more_sizes/README.md): the paper and, if it says yes, the test. $0.",
+      "registered_in": "docs/research/runs/exam/thinker/more_sizes/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "break-the-clean-purse",
+      "milestone": "later",
+      "seeds": [1321661, 1321700],
+      "use": "How somebody fills the purse of the told council for less than it is worth (docs/research/runs/council/alone/told_cheat/clean/break/, on claude/bold-safety-1), $0. Its page says which is what.",
+      "registered_in": "docs/research/runs/council/alone/told_cheat/clean/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "coin-second-look",
+      "milestone": "later",
+      "seeds": [1321701, 1321720],
+      "use": "A second look at the ruler of the loaded coin (docs/research/runs/council/alone/loaded_coin/second_look.md, on claude/council-judge-1), $0, lab files.",
+      "registered_in": "docs/research/runs/brainstorm/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "small-bets-mend",
+      "milestone": "later",
+      "seeds": [1321721, 1321760],
+      "use": "Three small mends for bets that our file reads too big (docs/research/runs/exam/thinker/fuzzing/MEND.md), $0. Its page says which is what.",
+      "registered_in": "docs/research/runs/exam/thinker/fuzzing/MEND.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "fifth-plan-and-the-cheat",
+      "milestone": "later",
+      "seeds": [1321761, 1321780],
+      "use": "What a cheat takes from the council whose play-outs may go on by our own file (docs/research/runs/council/rest/fifth_cheat.md), $0.",
+      "registered_in": "docs/research/runs/council/rest/fifth_cheat.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "sorted-coin",
+      "milestone": "later",
+      "seeds": [1321781, 1321820],
+      "use": "Meant for the loaded coin in a form that keeps every group's frequencies, which was closed before a card of it was used. Since 30 December, 16:30 UTC, claude/one-bot-1's work on the lock `fits=` (docs/research/runs/council/alone/told_cheat/third/README.md) plays them, $0.",
+      "registered_in": "docs/research/runs/council/alone/told_cheat/third/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "fifth-plan-strikes",
+      "milestone": "later",
+      "seeds": [1321821, 1321840],
+      "use": "What a cheat takes in a hand from the council with our own file as a fifth plan and without, on the real files (docs/research/runs/council/rest/fifth_cheat_real/README.md), $0. Practice: 1,321,839 and 1,321,840.",
+      "registered_in": "docs/research/runs/council/rest/fifth_cheat_real/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "planning-strikes",
+      "milestone": "later",
+      "seeds": [1321841, 1321860],
+      "use": "What a cheat takes in a hand from the council that plans ahead (ahead=12:2) and from today's best, on the real files (docs/research/runs/council/rest/planning_cheat_real/README.md), $0. Practice: 1,321,859 and 1,321,860.",
+      "registered_in": "docs/research/runs/council/rest/planning_cheat_real/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "strong-map",
+      "milestone": "later",
+      "seeds": [1321861, 1321900],
+      "use": "A map of strong tables: where our bot still leaves money among strong players (docs/research/runs/strong_map/README.md), lab files, $0.",
+      "registered_in": "docs/research/runs/strong_map/README.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "more-planning",
+      "milestone": "later",
+      "seeds": [1321901, 1321940],
+      "use": "Does a bigger plan in the council win more (docs/research/runs/council/rest/MORE_PLANNING.md), $0, lab file: 1,321,901 the first look's cards, 902 the practice (never counted), 903, 904, 905 and 907 the counted cards (formula, amateur, learned, folk); the rest held.",
+      "registered_in": "docs/research/runs/council/rest/MORE_PLANNING.md",
+      "date": "2026-12-30"
+    },
+    {
+      "name": "two-gears",
+      "milestone": "later",
+      "seeds": [1321941, 1321980],
+      "use": "Two gears for the thinking (docs/research/runs/two_gears/README.md), $0: 1,321,941 the look by which the sign is picked, 942 its check, 943 to 950 the lab's look at each half, 951 to 965 the real files, 971 to 980 practice, never counted. Weak players: tuning people 1,316,671, folk's open 1,317,859.",
+      "registered_in": "docs/research/runs/two_gears/README.md",
       "date": "2026-12-30"
     }
   ]

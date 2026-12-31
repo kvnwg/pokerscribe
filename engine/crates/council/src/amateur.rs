@@ -4,7 +4,7 @@
 use nlhe::{Action, State};
 
 use crate::dice::Dice;
-use crate::spot::{check_or_call, check_or_fold, raise_to, Facts};
+use crate::spot::{check_or_call, check_or_fold, raise_to, Did, Facts};
 
 #[derive(Clone, Copy, Debug)]
 pub struct Amateur {
@@ -105,6 +105,11 @@ impl Amateur {
             (0.0, yes(self.calls(f, h)))
         };
         f.chances(raise, stay)
+    }
+
+    /// The chance of doing `did` after the flop: twice what the player sees ([`Holds::made`]), and one more with a draw.
+    pub(crate) fn after(&self, f: &Facts, did: Did, river: bool) -> [f64; 8] {
+        std::array::from_fn(|row| self.chances(f, &Holds { place: 0.0, made: (row / 2) as u8, draw: row % 2 == 1 }, river)[did as usize])
     }
 
     pub fn act(&self, s: &State, f: &Facts, h: &Holds, dice: &mut Dice) -> Action {

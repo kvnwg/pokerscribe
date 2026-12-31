@@ -93,3 +93,16 @@ python3 planning.py FOLDER                                                  # th
 bash docs/research/runs/council/rest/fifth.sh FILE CARDS ROOM 64
 python3 fifth.py FOLDER
 ```
+
+**The answer (read once, 14:16 UTC): it goes on.** Priced, bb/100, 64 sessions a table, lab file. [reading-fifth.txt](reading-fifth.txt) has all of it.
+
+| | Mean of the four | The folk | `formula` | `amateur` | `learned` | `gut` |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| B | +32.0 ± 2.3 | +29.7 | +47.7 | +18.8 | +31.9 | +76.0 |
+| **The fifth plan on every street, less B** | **+10.4 ± 2.4** | +5.8 ± 4.9 | +19.3 ± 5.7 | +11.6 ± 5.1 | +5.1 ± 3.7 | +24.6 ± 7.9 |
+| Only before the flop, less B | +9.2 ± 2.2 | +7.0 ± 4.9 | +15.0 ± 4.8 | +8.2 ± 4.6 | +6.5 ± 3.1 | +1.3 ± 7.5 |
+
+- 4.3 errors in the mean of the four, and behind nowhere. The plain chips say the same with less certainty: +7.6 ± 3.4.
+- **At the folk by themselves it isn't told** (+5.8 ± 4.9). The fairy's +30.4 there needs her knowledge; B gets about a fifth of it, if anything.
+- **Before the flop is where nearly all of it is**, except at `gut`. It costs no time that can be seen (44 ms a move, B 45).
+- **What it isn't:** no test on the real file, and no cheat was here. On 26 December the cheat was what stopped it. Next is the same comparison on the real file, best together with what the planning shares say: planning ahead contains this plan's idea, and if B with the plan passes there, the fifth plan has to beat it or go.

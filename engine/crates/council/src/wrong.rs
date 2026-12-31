@@ -9,6 +9,7 @@ use std::collections::HashMap;
 use std::ops::Range;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::atomic::{AtomicUsize, Ordering};
 
 use abstract_game::{Bucketer, Goal};
 use blueprint::{Beside, Load, TableBlueprint};
@@ -52,6 +53,8 @@ struct Shelf {
     /// By [`Starts::stands`], and back.
     group_of: Vec<usize>,
     start_of: Vec<usize>,
+    /// No other shelf of this program has it: boards are kept with the groups of one ([`OnBoard::shared`]), longer than a shelf may live.
+    number: usize,
 }
 
 impl Shelf {
@@ -59,7 +62,8 @@ impl Shelf {
         let group_of: Vec<usize> = Starts::get().stands.iter().map(|h| book.group(*h, &[]) as usize).collect();
         let mut start_of = vec![0; book.groups(Street::Preflop) as usize];
         group_of.iter().enumerate().for_each(|(start, &group)| start_of[group] = start);
-        Shelf { book: Box::new(book), group_of, start_of }
+        static SHELVES: AtomicUsize = AtomicUsize::new(0);
+        Shelf { book: Box::new(book), group_of, start_of, number: SHELVES.fetch_add(1, Ordering::Relaxed) }
     }
 }
 
@@ -166,7 +170,7 @@ impl Wrong {
     /// Multiplies each hand's weight by the chance of `did` after the flop.
     pub(crate) fn weigh(&self, s: &State, on: &OnBoard, did: Did, weights: &mut [f64]) {
         let by = self.by_group(s);
-        let groups = on.groups(Arc::as_ptr(&self.shelf) as usize, || {
+        let groups = on.groups(self.shelf.number, || {
             let dead = mask(s.board());
             let group = |h: &[Card; 2]| if dead & mask(h) == 0 { self.shelf.book.group(*h, s.board()) as u8 } else { 0 };
             Starts::get().hands.iter().map(group).collect()
