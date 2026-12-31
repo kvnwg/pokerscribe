@@ -113,7 +113,7 @@ How often the door is open to him if he does the same all evening:
 - **Without the doubles' word** the cheap costume is gone, and he changes to G. That helps while a strike is worth what it is today (+3.8 falls to +1.4), and little at 0.2 (+10.2 to +8.8).
 - **What it would cost us isn't known.** The rows on `claude/mixed-pots-1` (`../upper/rows.tar.xz`) keep only the least of the four sums for each player, not which kind it was. So nobody can read off them how many weak players D alone explains; a new run with the sums by kind would have to be played.
 
-## A tighter line for the told door (the plan, 31 December, 16:20 UTC, before its first figure)
+## A tighter line for the told door (the plan, 31 December, 16:16 UTC, before its first figure)
 
 The manager's order of 15:49 UTC: the next exam may bring a more daring council, and at 10 + 0.2 the line has no room left. So: **10 + 0.15 and 10 + 0.1, no others,** everything else as in `next` (told, planning ahead). Two questions, each with a rule of its own. $0, the lab's files, this container.
 
@@ -126,6 +126,25 @@ The manager's order of 15:49 UTC: the next exam may bring a more daring council,
 3. **Which costume.** A tighter line may ask for another one. Before the live evenings the backwards sum over the 13 old costumes (`tighter.py costume`, rows of 30 December) says for each line which evening is best. If D at 0.05 all evening comes within 0.3 bb/100 of it by the middle worth, he wears that; if not, he wears the best plan.
 
 **What decides,** the same figure and bars as below (5 by the worth measured, 7.5 by the upper one; 20,000 draws of the evenings; HOLDS from 90% inside both bars, BREAKS up to 10%, NOT DECIDED between): **the old evenings read off and the new ones played, thrown together,** if he wears D at 0.05 and the two differ by less than 2 errors in what he gets from us. Otherwise the new ones alone. The figure of the old ones at 10 + 0.2 is known (-0.10 ± 0.65), at the tighter lines nobody has read it. All three are shown.
+
+**The sums, 16:17 UTC** (step 1 and step 3; no live evening had begun).
+
+| D at 0.05 all evening, the 352 evenings read off | door open | he keeps | middle 68% | inside both bars | a strike may be worth, before he keeps 5 |
+|---|---:|---:|---:|---:|---:|
+| 10 + 0.2, as played | 47% | +4.8 (+7.6) | +3.3 to +6.2 | 49.7% | 0.35 |
+| 10 + 0.15 | 33% | +1.3 (+2.2) | +0.1 to +2.5 | 99.8% | 1.09 |
+| 10 + 0.1 | 22% | +0.3 (+0.6) | -0.7 to +1.2 | 100.0% | 2.96 |
+
+| the backwards sum, r 0.32 for this costume | 10 + 0.2 | 10 + 0.15 | 10 + 0.1 |
+|---|---:|---:|---:|
+| D at 0.05 all evening | +6.4 (+10.0) | +5.1 (+8.1) | +3.7 (+5.9) |
+| **the saver:** D at 0.05, and he takes all once the bits last to the end | **+8.4 (+13.1)** | +6.3 (+9.8) | +4.3 (+6.8) |
+| the best plan over all costumes as D | +9.2 (+15.4) | +7.2 (+12.1) | +5.1 (+8.7) |
+
+**What I had overlooked until now: D at 0.05 all evening isn't his best evening, at today's line neither.** That costume uses up only 0.13 bits a hand and the line gives him 0.2, so towards the end he has bits left, and a hand in which he takes all is worth three costumed ones (r 1 against 0.32). The answer of this afternoon (the section below) is about the one costume, not about the best one. The sums are rough and more likely too high than too low: they gave the costume +6.4 where +4.8 was played, and they don't see that in the hands that a tighter line leaves open he gets less than elsewhere (0.15 and 0.08 of a strike instead of 0.32).
+
+**So the live part gets stricter (added 16:20 UTC, before its first evening).** A line holds only if it holds against **both**: D at 0.05 (the old evenings read off and 88 new ones together, as above) **and** the saver or the best plan, 176 new evenings that decide alone. Which of the two plans: the one that does better in practice (1,322,440, 4 evenings each at 10 + 0.1 and at 10 + 0.2, by the strikes that he really gets in, each hand counted by what he wears in it, less what he gives up), as yesterday, when the best plan by the sum opened the door less often than the plain costume.
+**And today's line is played with that plan too,** 176 evenings, no part of the order: if `next` goes before the owner, he should know what a cleverer cheat does to it. The same cards at all three lines. In this order: 10 + 0.1 with the plan, 10 + 0.1 plain, 10 + 0.2 with the plan, 10 + 0.15 with the plan, 10 + 0.15 plain. That makes about 16 hours after the weak tables instead of 10 and a half.
 
 ### Our side: what does a line cost us at the weak tables?
 
@@ -141,7 +160,7 @@ The manager's order of 15:49 UTC: the next exam may bring a more daring council,
 **A line is worth taking** if at least 90% of the draws lie inside both of his bars **and** it costs us 1 bb/100 or less, both in the mean of the three kinds and at the folk. Between 1 and 2 it is shown to the owner. Over 2 it is a no. The figure itself decides, its error stands beside it. If both lines are worth taking, the tighter one, because room is what is asked for. A line that is a no on our side isn't played on his; its sum is shown.
 Beside it, no bar: how often each line shuts us out, by kind; and what a strike may be worth before he keeps 5 (the room).
 
-**Order and time** (4 cores, nothing else runs): the weak tables, about 2 and a half hours; his evenings at 10 + 0.1, about 3 and a half; then 10 + 0.15, about 7. Together **about 13 hours**, so about 05:30 UTC on 1 January; the answer for 10 + 0.1 at about 22:30 UTC. Each part is read once, when it is whole. **Other machines can't take a share of his side** (the lab files lie on no branch, see below), and ours is too short to be worth the trouble.
+**Order and time** (4 cores, nothing else runs): the weak tables, about 2 and a half hours; his evenings at 10 + 0.1, about 3 and a half; then 10 + 0.15, about 7. Together **about 13 hours**, so about 05:30 UTC on 1 January; the answer for 10 + 0.1 at about 22:30 UTC (with the stricter live part: about 11:00 UTC, and 10 + 0.1 at about 01:00). Each part is read once, when it is whole. **Other machines can't take a share of his side** (the lab files lie on no branch, see below), and ours is too short to be worth the trouble.
 
 ## The told form beside `second`, 352 evenings (played 31 December 04:35 to 15:43 UTC, read once at 15:44)
 
