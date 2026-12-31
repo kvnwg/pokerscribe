@@ -13,6 +13,7 @@
 It is told.py with other tables, other bots and another rule: who plays which piece, the pushes, the helping, the files and the ruler are that program's, word for word. PRACTICE=1 plays practice cards,
 SMALL=2 sessions a part."""
 import ast
+import hashlib
 import importlib.util
 import json
 import math
@@ -67,8 +68,8 @@ def words_in(line):
         out.append((word, value))
     if any(w.startswith("adviser-") for w, _ in out) and "adviser" not in dict(out):
         sys.exit("a word about the adviser, and no adviser=")
-    if any(w.startswith("lean-") for w, _ in out) and "lean" not in dict(out) or "lean" in dict(out) and "lean-on" not in dict(out):
-        sys.exit("lean= and lean-on= go together, and the other words about leaning go with them")
+    if any(w.startswith("lean-") for w, _ in out) and "lean" not in dict(out):
+        sys.exit("a word about leaning, and no lean=")
     return out
 
 
@@ -622,7 +623,7 @@ def read(cfg, got):
         lines += ["", f"Shown, and it decides nothing: `next` in both chairs at five weak ones, by the prices on new deals, {hands(of(cfg, 'shown', (1,))[:1])} hands of each kind: **{over(cfg, figs, 'shown', tests=(1,))}**; " + ", ".join(f"`{k}` {figs['next-' + k]}" for k in cfg["weak"]) + "."]
     lines += ["", "**The attackers** win this much more from the new bot: " + "; ".join(f"{a} {f} than from {whom} (at most {cfg['limits'][a]:g})" for a, whom, f in attackers(cfg, figs)) + "."]
     if "fcpa6 both files" in figs:
-        lines += ["", f"**A clever enemy who holds both files** (it decides nothing): from our bot that asks the second file he wins {figs['fcpa6 both files']} more than from the same bot without that one word with the file's bets, and {figs['wide-t both files']} with wide ones."]
+        lines += ["", f"**A clever enemy who holds our file and the others that we ask or lean on** (it decides nothing): from our bot with the new thinking he wins {figs['fcpa6 both files']} more than from the same bot without it, with the file's bets, and {figs['wide-t both files']} with wide ones."]
     lines += ["", "**How long a move takes** (both bots at the same moves; the middle, 95 and 99 of 100, the slowest, in seconds; BOT 1 is `next`, BOT 2 has the pieces):", ""]
     lines += [f"Machine {i}:\n\n```\n{x.rstrip()}\n```" for i, x in clocks(cfg)] or ["No machine's clock is here."]
     return "\n".join(lines + ["", "The exam's look at itself: " + ", ".join(f"{c} {figs[c]} (chips {figs[c + ' chips']})" for c in ("check-bad", "check-mixed", "check-strong")) + "."])
@@ -742,6 +743,7 @@ def sizes(cfg, free=(17, 16, 12)):
     for t in STRONG:
         line_(f"- {NAMES[t]}", of(cfg, "strong", (1,), table=t), f"{cfg['noise']['strong ' + t]:.1f} bb", over(cfg, se, "strong", tests=(1,), table=t).se, over(cfg, se, "strong", table=t).se)
     line_("the three strangers alone", [n for t in STRONG if t != "think" for n in of(cfg, "strong", (1,), table=t)], "", strangers(cfg, se, tests=(1,)).se, strangers(cfg, se).se)
+    line_("**five weak ones, all three kinds**", [n for k in cfg["weak"] for n in of(cfg, k, (1,))], "", weak(cfg, se, tests=(1,)).se, weak(cfg, se).se)
     for k in cfg["weak"]:
         line_(f"- five of `{k}`", of(cfg, k, (1,)), f"{cfg['noise']['weak ' + k]:.1f} bb", over(cfg, se, k, tests=(1,)).se, over(cfg, se, k).se)
     line_("- two or three weak ones among strangers", of(cfg, "mixed", (1,)), f"{cfg['noise']['mixed']:.1f} bb", over(cfg, se, "mixed", tests=(1,)).se, over(cfg, se, "mixed").se)
@@ -763,9 +765,14 @@ def sizes(cfg, free=(17, 16, 12)):
     case, weak_ = case_of(cfg), lambda v: dict.fromkeys(cfg["weak"], v)
     true = []
     if case != "b":
-        true += [(f"{v:+g} at every weak and mixed table, level among strong players", {"mixed": v, **weak_(v)}) for v in (5.0, 4.0, 3.0, 2.5, 2.0, 1.0)]
-        true += [("+4 in the mean of the weak ones, all of it at two kinds: `formula` and `learned` +6", {**weak_(6.0), "amateur": 0.0}), ("+4 at every weak one, -1 at each strong table", {**weak_(4.0), "strong": -1.0})]
-    if case != "a":
+        # In case a the two bots are one at nearly every strong table; with both they win there what the thinking's piece wins.
+        there = {"a": (0.0,), "both": (1.0, 0.5, 0.0)}[case]
+        among = lambda x: f"{x:+g} at each strong table" if x else "level among strong players"
+        true += [(f"as the council's piece did: `formula` +21, `learned` +11, `amateur` +4, mixed +5; {among(x)}", {"formula": 21.0, "learned": 11.0, "amateur": 4.0, "mixed": 5.0, "strong": x}) for x in there]
+        true += [(f"half of that; {among(x)}", {"formula": 10.5, "learned": 5.5, "amateur": 2.0, "mixed": 2.5, "strong": x}) for x in there]
+        true += [(f"{v:+g} at every weak and mixed table, {among(there[0])}", {"mixed": v, "strong": there[0], **weak_(v)}) for v in (4.0, 3.0, 2.0, 1.0)]
+        true += [("+4 at every weak one, -1 at each strong table", {**weak_(4.0), "strong": -1.0})]
+    if case == "b":
         true += [(f"{v:+g} at each strong table, level elsewhere", {"strong": v}) for v in (3.0, 2.0, 1.5, 1.0, 0.5)] + [("the same +2 in the mean, all of it at two tables: `small` and `second` +4", {"small": 4.0, "second": 4.0})]
         true += [(f"+2 at each strong table, {v:+g} at every weak and mixed one", {"strong": 2.0, "mixed": v, **weak_(v)}) for v in (-0.5, -1.0, -2.0)]
     for words, x in (*true, ("nothing anywhere", {})):
@@ -807,7 +814,7 @@ if __name__ == "__main__":
         with open(mine, encoding="utf-8") as f_:
             now = json.load(f_)
         right_pieces(now)
-        practice_folder("try-" + K.git("rev-parse", "--short", "HEAD"))
+        practice_folder(f"try-{K.git('rev-parse', '--short', 'HEAD')}-{hashlib.sha256(now['pieces'].encode()).hexdigest()[:6]}")  # another line of words is another try
         given = K.settings()
         away = not_here(given)
         left_ = try_all(given)

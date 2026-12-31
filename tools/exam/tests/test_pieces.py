@@ -175,7 +175,7 @@ def test_it_closes_only_when_everything_is_known_and_tried(raw, monkeypatch):
 
 def test_no_two_parts_are_dealt_the_same_cards():
     given = K.settings()
-    for case in ("a", "b", "both"):
+    for case in ("A", "C", "b"):
         its_own_cards(X.chosen({**given, "pieces": " ".join(given["lines"][case])}))
 
 
@@ -235,7 +235,7 @@ def test_a_made_up_win_passes(cfg):
     text = page(cfg, WIN)
     assert word(text) == PASSES and "- a clear win among strong players, in both tests" in text
     assert re.search(r"\| \*\*Strong players, four tables\*\* \| 12,000 \| \+2\.00 ± 0\.0\d \| \+2\.00 ± 0\.0\d \| \*\*\+2\.00 ± 0\.0\d\*\* \|", text)
-    assert "from our bot that asks the second file he wins +1.00 ± 0.00 more than from the same bot without that one word" in text and "No machine's clock is here." in text
+    assert "from our bot with the new thinking he wins +1.00 ± 0.00 more than from the same bot without it" in text and "No machine's clock is here." in text
     text = page(cfg, {"formula": 3.0, "amateur": 3.0, "learned": 3.0})
     assert word(text) == PASSES and "- a clear win at the weak tables, in both tests" in text
 
@@ -339,7 +339,10 @@ def test_leaning_on_files_and_a_tighter_door(raw):
     assert new.count("&lean-on=") == 2 and "&lean=0.5&lean-on=" in new and "&lean-streets=river@patched:" in new and X.advisers(cfg) == ["near", "elder"]
     assert X.bots(cfg)["bare"] == old.replace("fits=10:0.2", "fits=10:0.15").replace("&shared=off|", "&shared=off&deals=2&margin=0.7|")
     assert X.case_of({**raw, "pieces": "fits=10:0.1"}) == "a"
-    for line, says in (("lean=0.5", "go together"), ("lean-on=near", "go together"), ("lean=0.5 lean-on=near lean-on=near", "stands twice"), ("fits=0.1", "a sign"), ("fits=10:0.1&x=1", "a sign")):
+    # Leaning on our own file alone: nobody's file is needed, and there is no enemy who holds two.
+    alone = {**raw, "pieces": "deals=2 margin=0.7 lean=0.75 lean-streets=river lean-when=shut"}
+    assert X.advisers(alone) == [] and "&lean=0.75&lean-streets=river&lean-when=shut@patched:" in X.bots(alone)["both"] and X.names_of(alone, X.parts(X.chosen(alone))["fcpa6"]) == ["both", "rival"]
+    for line, says in (("lean-on=near", "no lean="), ("lean-streets=river", "no lean="), ("lean=0.5 lean-on=near lean-on=near", "stands twice"), ("fits=0.1", "a sign"), ("fits=10:0.1&x=1", "a sign")):
         with pytest.raises(SystemExit, match=says):
             X.right_pieces({**raw, "pieces": line})
 
@@ -383,8 +386,8 @@ def test_a_ruler_that_is_wrong_says_nothing(cfg, wrong, says):
 
 def test_the_sizes_come_out_for_every_case(capsys):
     given = K.settings()
-    for case in ("a", "b", "both"):
-        cfg = X.chosen({**given, "pieces": " ".join(given["lines"][case])})
+    for line, case in (("A", "both"), ("B", "both"), ("C", "a"), ("b", "b")):
+        cfg = X.chosen({**given, "pieces": " ".join(given["lines"][line])})
         assert X.case_of(cfg) == case
         monkey = {X.key_of(cfg, p) for p in X.parts(cfg).values()}
         X.sizes({**cfg, "by case": {}, "noise": {k: 1.0 for k in monkey}, "seconds": {k: 0.01 for k in monkey}})
