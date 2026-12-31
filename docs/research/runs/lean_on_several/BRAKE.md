@@ -1,0 +1,38 @@
+# THE BRAKE BESIDE LEANING: does our thinking still need it once it leans?
+
+**Plan, 31 December 2026, 22:28 UTC, committed before the first counted hand.** $0, free machines. It adopts nothing.
+
+**Like you're five.** When our bot thinks on the last card, it may not play a move that its book almost never makes. That old rule (`known=0.01`, "the brake") saves us when we guess the other one's cards wrongly. But somebody who knows our whole way of playing wins a lot from it, because he knows which moves can't come. Now the bot also leans: it believes, half of the time, that the other one plays like one of five books. Maybe leaning does the brake's job already, and better.
+
+**Where the idea comes from.** An independent reader of the whole project (the review of 31 December, `../review_2026_12_31/`) saw that every newer part was only ever measured under the brake, and that the word `lean-known=` (a brake of its own for the solves that lean, 0 is none) was built and never played. Their look on 1,250 practice hands among five copies of our own file: with leaning 0.5 an enemy who knows everything wins **17.0 ± 4.0 bb/100 less** without the brake than with it. Copies say nothing about strangers, and among strangers the brake was worth 0.9 to 2.1 without leaning (`../anchored/README.md`).
+
+## What is played
+
+The river alone, pots of two, whole rivers worked out over all hands (`truth attack`, as in `enemy.sh`): [brake.sh](brake.sh). Our best bot's file with its mend. Around it five of the outside bot, of `second`, of `small`. All ways on the same rivers:
+
+| Way | |
+| --- | --- |
+| today | today's thinking, with the brake |
+| a | lean 0.5 on our own file and the four advisers, with the brake: the river of the pieces' exam |
+| **b** | **the same without the brake (`lean-known=0`)** |
+| c | the same with the brake for bets and raises alone (`only=raises`) |
+| d | lean 0.75 without the brake |
+
+20,000 hands a table, seeds 1,322,921 (outside bot), 922 (`second`), 923 (`small`). Practice: 1,322,957 to 959.
+
+## The rule
+
+E is what the enemy who knows everything wins from us (with his real hands), W what we win from who really sits there; both at the three tables together, each counted alike, less way a on the same rivers. e is one standard error.
+
+- **YES for b:** E is at least 5 less, by 3 errors, **and** W - 2e is over -0.3, **and** at no single table W + 2e is under -0.5. Then b takes a's place in what is built next: the turn the same way, the three weak kinds (it matters there while the council is shut; at most 0.5 behind), whole evenings, and only then an exam.
+- **NO:** W + 2e is under -0.3, or E isn't at least 2 less.
+- **Between:** 40,000 fresh hands a table more, and the same lines over all 60,000. No third time.
+- c and d are read by the same lines, beside b. If more than one passes, the one with the higher W goes on, and among those within one error of each other the one with the lower E.
+
+**What I expect (the manager):** E about 10 to 15 less, W between -0.5 and +0.5. **What it can't say:** nothing about the flop and the turn, three or more in, or somebody who only watches us and doesn't know the file.
+
+## Who plays what, and how it is read
+
+The rows come in blocks of 5,000 hands, `TABLE-FIRSTHAND.jsonl`. The manager's machine plays hands 0 to 4,999 at each table, claude/next-tree-lines-4 hands 5,000 to 19,999. About 0.4 seconds a hand on four cores, so about 24 core hours in all.
+
+[brake_read.py](brake_read.py) `DIR` reads all rows once, when every block is there. `brake_read.py DIR noise` prints only the errors and the seconds, never a mean; it may be run at any time. Tried on 100 practice hands (seven rivers, seed 1,322,958): the program runs, and its figures say nothing.
