@@ -1,0 +1,23 @@
+other 1402 pots, spec 1404 pots, formula 1339 pots, amateur 1167 pots, learned 1144 pots, gut 997 pots, folk 1154 pots
+
+explained: on after hand 100 at strong tables, wrong at weak ones, line
+ 95.0%  78.6%  explained:0:0:30
+ 95.0%  72.7%  explained:0:0:50
+ 95.0%  58.7%  explained:0:0:100
+ 89.2%  69.0%  explained:2:0:30
+ 89.2%  64.2%  explained:2:0:50
+ 89.2%  52.2%  explained:2:0:100
+ 89.2%  52.2%  explained:2:0:100
+ 84.2%  47.4%  explained:0:0.02:100
+ 95.0%  58.7%  explained:0:0:100
+
+unsure: on after hand 100 at strong tables, wrong at weak ones, line
+ 96.6%   1.2%  unsure:3:50
+ 96.6%   0.2%  unsure:3:100
+ 95.6%   2.0%  unsure:2:30
+ 95.6%   0.7%  unsure:2:50
+ 95.6%   0.1%  unsure:2:100
+ 94.6%   1.4%  unsure:1:30
+ 96.6%   0.2%  unsure:3:100
+ 95.6%   0.1%  unsure:2:100
+ 96.6%   1.2%  unsure:3:50

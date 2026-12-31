@@ -6,7 +6,9 @@ Our bot learned poker at a table with six chairs. With only two people at the ta
 saw that. Today it just pays whatever the other one asks, with any cards. So we write it a second book, only for two. The book is small, because two people can do far fewer things than six, and so our
 free computer can write a very fat one in one night. Then we let it play against others and against somebody who looks for holes in it.
 
-**Status (30 December 2026, 18:10 UTC): the book is trained, and six of the eight questions are read (section 7); all six are good.** B0 plays now, then the river thinking, by themselves until about 23:00 UTC (estimated).
+**What came out:** the book is good. It beat everybody we sat down with it, and when it also stops to think on the last card, it plays better still. So it is ready to stand next to the big book. It isn't in the bot yet: that needs a yes.
+
+**Status (30 December 2026, 22:55 UTC): done. All eight questions are read (section 7), and by the plan the book may stand on the shelf, with the river thinking over it. The answer is section 10.** Nothing is adopted.
 The plan was fixed before the first counted hand; one thing in it changed at 11:16 UTC, before any was played: 74 million rounds, not 148 (section 2, "What was wrong").
 Everything is offline: our own bots against each other.
 
@@ -137,6 +139,9 @@ All measured, 30 December 2026. bb/100 at 100 blinds, both chairs on the same ca
 
 | | Question | Deals | Result | AIVAT | |
 | --- | --- | ---: | ---: | ---: | --- |
+| a | Against B0, our old rule bot | 60,000 | +15.19 ± 2.42 | +14.82 ± 1.89 | clearly |
+| g | The book with the river thinking over it, against the book alone | 180,000 | +7.26 ± 0.85 | +8.03 ± 0.72 | clearly |
+| g | Again, other cards | 180,000 | +7.36 ± 0.85 | +7.57 ± 0.72 | clearly |
 | h | Against the bot that calls everything (so plays our best six-player file at two chairs) | 400,000 | +217.10 ± 1.67 | +216.52 ± 1.39 | clearly |
 | h | Against `tag` | 400,000 | +35.01 ± 0.73 | +35.04 ± 0.59 | clearly |
 | h | Against `tag-loose` | 400,000 | +30.53 ± 0.80 | +30.45 ± 0.65 | clearly |
@@ -156,6 +161,9 @@ What an attacker wins who knows the book and looks for holes. Less is better:
 | f | `fcpa6`, 400,000 deals | 85.4 ± 1.7 | 86.0 ± 1.7 | not measured |
 | f | `wide-t`, 40,000 deals | 92.4 ± 5.4 | 111.8 ± 5.5 | not measured |
 
+- **a: the book beats B0 clearly** (6.3 errors), with no illegal move in 120,000 hands. The book of Phase 6 beat B0 by +16.3 ± 4.1, but with 200 blinds, so the two figures don't compare the two books.
+- **g: the river thinking wins clearly both times,** +7.31 ± 0.60 over both sets of cards. By the plan it goes over the book. This is its best case, though: the thinker works out the other one's cards from the book, and here the other one
+  really plays by the book. Against strangers it wasn't measured at two chairs. (AIVAT stands beside it and doesn't decide: it was never checked for a bot that thinks.)
 - **c: the wide menu pays**, +2.10 ± 0.24 over both sets of cards. Both books have our own kind of menu, so this isn't strength against strangers.
 - **b: believing in the wrong stacks costs about 6 bb/100** (+5.95 ± 0.47 over both sets of cards). The partner stands in for the old book of Phase 6, so this doesn't say that we beat our old book.
 - **e: the attacker wins clearly less** than from November's best book: 54.8 less with two bets (5.4 errors), 417.9 less with 56 sizes (41 errors). So a wide menu closes most of the hole that odd bet sizes tore.
@@ -192,3 +200,44 @@ Three things to know before it goes into the bot:
    table of two thinks on the river alone (0.066 seconds a hand).
 2. **What the council is worth at two chairs is not measured.** It moved away from the book in 346 of the 655 moves there, against the simulator's simple bots. All its exams were at six chairs.
 3. **The council takes this file only from a shelf.** Named alone, it refuses it ("the council plays six"). A shelf with one line is enough.
+
+## 9. How long it thinks
+
+Measured on 30 December, 22:33 to 22:48 UTC, on this free machine while nothing else ran (`clock.sh`, rows in `results/clock.txt`; practice cards, seed 1,321,060; against the small book). Milliseconds for one move, from the complete hand
+to the move back. No guard time was set, so there are no fallbacks to count. Speed is reported and decides nothing.
+
+| | Moves | Median | p95 | p99 | Longest |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| The book alone | 270,414 | 0.002 | 0.004 | 0.005 | 0.13 |
+| With the river thinking, all moves | 13,686 | 0.004 | 166 | 355 | 710 |
+| With the river thinking, only its moves on the river | 1,846 | 132 | 418 | 568 | 710 |
+| The whole bot (council, this book on its shelf, river thinking), all moves | 13,686 | 0.9 | 162 | 360 | 847 |
+
+The first three rows are on one core. The whole bot had four and doesn't use them for a single move: the river thinking on four cores took the same time as on one.
+
+## 10. The answer
+
+**By the plan the book may stand on the shelf, with the river thinking over it.** a, b, e and h are good, c is good too, and g says that the thinking goes over the book. Today our bot has nothing for two players and calls every bet with any cards; the book wins
+217 bb/100 from that.
+
+| The job | |
+| --- | --- |
+| Does the trainer know this game? | Yes, with a test (section 1) |
+| The tree | `wide`, 735 million places, 101 rounds for every thousand. The aim was 148; the speed test was twice too hopeful (section 2) |
+| Trained at 100 blinds | Done, 74 million rounds in 6 hours, $0 |
+| Against the old 200-blind file | **Not done as asked.** The file isn't on this machine. A partner of our own who believes in 200 blinds took its place: +5.95 ± 0.47 |
+| Against B0 | +15.19 ± 2.42 |
+| Against itself after half of the practice | +2.67 ± 0.25 |
+| The heads-up attacker | He wins about half (two bets) and less than a third (56 sizes) of what he won from November's best book |
+| `D`'s thinking over it | **Not done as asked.** `D` takes 67 seconds a hand over this book. The river part of it was tested instead: +7.31 ± 0.60 |
+| Its place in the bot | The shelf holds it and nothing else changes (section 8) |
+
+**What is still open, and for whom:**
+
+1. **To put it into the bot** needs a yes from the owner, because some costs aren't known (section 4, "What it costs in play"). It also needs a small change in the engine: thinking words for each book of the shelf, or the river alone for a table of two. With `D`'s words
+   one move took two minutes there.
+2. **The council at two chairs.** It leaves the book in more than half of the moves there (346 of 655, against simple bots), and nobody has measured what that is worth. Until then the careful way is the book with the river thinking and without the council. That needs a table of weak
+   people for two chairs, which doesn't exist yet.
+3. **Going on from 74 to 148 million rounds:** 6 more hours on a free machine, $0. Doubling from 37 million brought 2.67, so by the plan it is worth a night. The next doubling will probably bring less; that isn't measured. The save is kept. It would be judged on fresh
+   cards, against this file.
+4. **Not tested at all:** other stacks than 100 blinds, real strangers, weak people. Every opponent here is ours.

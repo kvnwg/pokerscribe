@@ -6,7 +6,7 @@ use std::sync::{Arc, OnceLock};
 use nlhe::{Action, Card, State, Street};
 
 use crate::amateur::{Amateur, Holds};
-use crate::cards::{self, draw_of, made, mask, seen_by_amateur, OnBoard, Starts, HANDS, NO_DRAW, STARTS};
+use crate::cards::{self, draw_of, mask, seen_by_amateur, Laid, OnBoard, Starts, HANDS, NO_DRAW, STARTS};
 use crate::dice::{mix, Dice};
 use crate::doubles::{self, Doubles, Holding};
 use crate::fitted::{self, places, ByHand, Fit, Range};
@@ -282,6 +282,15 @@ impl Model {
 
     /// The chances of folding and of raising at the spot of `o`, by starting hand before the flop and by hand after it, wherever `range` isn't 0.
     pub(crate) fn fold_and_raise(&self, boards: &Boards, o: &Seen, range: &[f64]) -> [Vec<f64>; 2] {
+        if o.street > 0 {
+            let b = boards.on(o.street);
+            if let Some(both) = self.alike_both(b, o) {
+                return both.map(|all| b.alike.iter().zip(range).map(|(&k, &w)| if w > 0.0 { all[k as usize] } else { 0.0 }).collect());
+            }
+        }
+        if let Model::Double(person) = self {
+            return files().doubles.both_before(*person, o);
+        }
         let asked = |did: Did, may: bool| {
             let o = Seen { did, ..o.clone() };
             match (may, o.street) {
@@ -294,11 +303,70 @@ impl Model {
                 }
             }
         };
-        if let Model::Double(person) = self {
-            let on = (o.street > 0).then(|| boards.on(o.street));
-            return files().doubles.by_hand(*person, o, on, |i| range[i] > 0.0);
-        }
         [asked(Did::Fold, !o.facts.free()), asked(Did::Raise, o.facts.can_raise)]
+    }
+
+    /// The chances of folding and of raising at the spot of `o`, after the flop, by [`OnBoard::alike`]; `None` if this model looks at more than that has.
+    fn alike_both(&self, b: &OnBoard, o: &Seen) -> Option<[Vec<f64>; 2]> {
+        let asked = |did: Did, may: bool| {
+            let stands = || b.stands.iter().map(|&i| i as usize);
+            if !may {
+                return Some(vec![0.0; b.alikes]);
+            }
+            Some(match self {
+                Model::Invented(m) if !m.real_draws => {
+                    let rows = m.after(&o.facts, did, &b.rows);
+                    stands().map(|i| rows[b.row[i] as usize]).collect()
+                }
+                Model::Amateur(m) if !m.real_draws => {
+                    let rows = m.after(&o.facts, did, o.street == 3);
+                    stands().map(|i| rows[b.amateur[i] as usize * 2 + (b.draw[i] != NO_DRAW) as usize]).collect()
+                }
+                Model::Learned(file, t) => {
+                    let t = &types(*file).types[*t];
+                    let by_kind: [f64; cards::KINDS] = std::array::from_fn(|k| t.does(o, did, k as u8));
+                    stands().map(|i| by_kind[b.kind[i] as usize]).collect()
+                }
+                _ => return None,
+            })
+        };
+        if let Model::Double(person) = self {
+            return Some(files().doubles.alike_both(*person, o, b));
+        }
+        Some([asked(Did::Fold, !o.facts.free())?, asked(Did::Raise, o.facts.can_raise)?])
+    }
+
+    /// The chance of `o`, a move after the flop, by [`OnBoard::alike`], for the models that take the most time; `None`: [`Model::weigh`] has another way.
+    fn alike(&self, b: &OnBoard, o: &Seen) -> Option<Vec<f64>> {
+        match self {
+            Model::Double(person) => Some(files().doubles.alike(*person, o, b)),
+            Model::Fitted(model, fit) => Some(fitted::alike(&model.alike_both(b, o)?, fit, o, b.stands.iter().map(|&i| fitted::place(b.place[i as usize])))),
+            _ => None,
+        }
+    }
+
+    /// The chance of `o` by starting hand before the flop and by [`OnBoard::alike`] after it, for the models that take the most time.
+    pub(crate) fn told(&self, boards: &Boards, o: &Seen) -> Option<Vec<f64>> {
+        match (self, o.street) {
+            (Model::Double(_) | Model::Fitted(..), 0) => Some(self.before(o).to_vec()),
+            (_, 0) => None,
+            _ => self.alike(boards.on(o.street), o),
+        }
+    }
+
+    /// Multiplies each hand's weight by the chance that [`Model::told`] has for it.
+    pub(crate) fn weigh_told(boards: &Boards, o: &Seen, told: &[f64], weights: &mut Arc<Vec<f64>>) {
+        fn times<K: Copy + Into<usize>>(weights: &mut Arc<Vec<f64>>, numbers: &[K], told: &[f64]) {
+            let each = |(w, k): (&f64, &K)| w * told[(*k).into()];
+            match Arc::get_mut(weights) {
+                Some(weights) => weights.iter_mut().zip(numbers).for_each(|(w, k)| *w = each((w, k))),
+                None => *weights = Arc::new(weights.iter().zip(numbers).map(each).collect()),
+            }
+        }
+        match o.street {
+            0 => times(weights, &Starts::get().start, told),
+            _ => times(weights, &boards.on(o.street).alike, told),
+        }
     }
 
     /// Multiplies each hand's weight by the chance that this player does `o` with it. Hands of
@@ -313,6 +381,9 @@ impl Model {
             return weights.iter_mut().zip(start).for_each(|(w, &s)| *w *= before[s as usize]);
         }
         let b = boards.on(o.street);
+        if let Some(chances) = self.alike(b, o) {
+            return b.spread(&chances, weights);
+        }
         match self {
             Model::Invented(m) => {
                 let (_, row, rows) = b.draws(m.real_draws);
@@ -321,10 +392,7 @@ impl Model {
             }
             Model::Amateur(m) => {
                 // By what it sees and whether there is a draw.
-                let rows: [f64; 8] = std::array::from_fn(|row| {
-                    let holds = Holds { place: 0.0, made: (row / 2) as u8, draw: row % 2 == 1 };
-                    m.chances(&o.facts, &holds, o.street == 3)[o.did as usize]
-                });
+                let rows = m.after(&o.facts, o.did, o.street == 3);
                 for ((w, &made), &draw) in weights.iter_mut().zip(&b.amateur).zip(b.draws(m.real_draws).0) {
                     *w *= rows[made as usize * 2 + (draw != NO_DRAW) as usize];
                 }
@@ -334,7 +402,7 @@ impl Model {
                 let chances: [f64; cards::KINDS] = std::array::from_fn(|k| t.chance(o, k as u8));
                 weights.iter_mut().zip(&b.kind).for_each(|(w, &c)| *w *= chances[c as usize]);
             }
-            Model::Double(person) => files().doubles.weigh(*person, o, b, weights),
+            Model::Double(_) => unreachable!("it was asked above"),
             Model::Wrong(w) => w.weigh(&o.at, b, o.did, weights),
             Model::Person(m) => m.weigh(o, boards.sorted(o.street), weights),
             Model::Open(_) | Model::Halves(_) => unreachable!("{NEEDS_STATE}"),
@@ -596,19 +664,7 @@ fn worth(m: &Invented, hand: [Card; 2], board: &[Card], dice: &mut Dice) -> f64 
 
 /// The share of a few random hands that `hand` beats.
 fn beaten(hand: [Card; 2], board: &[Card], dice: &mut Dice) -> f64 {
-    let used = mask(&hand) | mask(board);
-    let mine = made(hand, board);
-    let beats = |_| {
-        let other = made(dice.hand(used), board);
-        if other < mine {
-            1.0
-        } else if other == mine {
-            0.5
-        } else {
-            0.0
-        }
-    };
-    (0..COMPARED).map(beats).sum::<f64>() / COMPARED as f64
+    Laid::out(board).beaten::<COMPARED>(hand, mask(&hand) | mask(board), dice) / COMPARED as f64
 }
 
 /// The running sums of weights, for drawing a hand by them.
@@ -696,6 +752,65 @@ mod tests {
         }
         assert!(told.chunks(3).any(|x| apart(&x[1].0, &x[2].0) > 0.1), "a correction does something");
         assert!(told.chunks(3).any(|x| apart(&x[1].0, &x[1].1) > 0.02), "moods do something to a fitted one");
+    }
+
+    /// A model says about all hands at once what it says about each by itself, corrected or not, and also if what it said is kept for later ([`Model::told`]).
+    #[test]
+    fn all_hands_at_once_are_told_what_each_is_told_by_itself() {
+        let all = library(&[Kind::Invented, Kind::Learned, Kind::Doubles, Kind::Amateurs], 5, None);
+        let table = Config::new(&[10_000; 6], 50, 100, 0, 5).expect("a table");
+        let mut dice = Dice::new(1_320_326);
+        let mut seen = [0; 4];
+        for deal in 0..60 {
+            let mut s = State::new(&table, Deal::from_seed(deal, 6, 5)).expect("cards");
+            while !s.is_terminal() {
+                let legal = s.legal_actions();
+                let raise = legal.raise.filter(|_| dice.below(4) == 0).map(|r| Action::RaiseTo(r.min_to));
+                let next = raise.unwrap_or(if legal.check { Action::Check } else if dice.below(5) == 0 { Action::Fold } else { Action::Call });
+                let street = s.street().index();
+                if dice.below([12, 3, 2, 1][street]) == 0 {
+                    let (o, mut boards) = (Seen::new(&s, next), Boards::default());
+                    boards.see(s.board());
+                    let kind = &all[dice.below(4)];
+                    let plain = kind[dice.below(kind.len())].clone();
+                    let mut fit = Fit { floor: 0.02, ..Fit::default() };
+                    fit.by.iter_mut().for_each(|x| *x = dice.between(-1.5, 1.5));
+                    let fitted = Model::Fitted(Arc::new(plain.clone()), fit);
+                    let dead = mask(s.board());
+                    let start: Vec<f64> = Starts::get().hands.iter().map(|h| if dead & mask(h) == 0 { dice.unit() } else { 0.0 }).collect();
+                    // Of the plain model hand by hand, then the corrections the same way. A single person is asked even about what isn't allowed, and gives it the least chance.
+                    let always = matches!(plain, Model::Double(_));
+                    let by_itself = |did: Did, may: bool| -> Vec<f64> { (0..HANDS).map(|i| if may || always { plain.chance(&boards, &Seen { did, ..o.clone() }, i) } else { 0.0 }).collect() };
+                    let by_hand = ByHand { fold: by_itself(Did::Fold, !o.facts.free()), raise: by_itself(Did::Raise, o.facts.can_raise) };
+                    let place = |i: usize| if street == 0 { 1.0 - 2.0 * Starts::get().place[i] } else { 2.0 * boards.on(street).place[i] as f64 - 1.0 };
+                    let places: Vec<f64> = (0..HANDS).map(place).collect();
+                    let mut corrected = Range(start.clone());
+                    fitted::weigh(&by_hand, &fit, &o, &places, &mut corrected);
+                    let alone = |i: usize| if start[i] > 0.0 { start[i] * plain.chance(&boards, &o, i) } else { 0.0 };
+                    for (model, truth) in [(&fitted, corrected.0), (&plain, (0..HANDS).map(alone).collect())] {
+                        let near = |a: &[f64]| a.iter().zip(&truth).all(|(a, b)| (a - b).abs() <= 1e-12);
+                        let mut weights = start.clone();
+                        model.weigh(&boards, &o, &mut weights);
+                        // An invented player's own way after the flop is by hundredths of a place.
+                        let rough = street > 0 && matches!(plain, Model::Invented(_));
+                        assert!(rough || near(&weights), "{model:?} {:?} {:?}", o.facts, o.did);
+                        if let Some(told) = model.told(&boards, &o) {
+                            let mut kept = Arc::new(start.clone());
+                            let before = Arc::clone(&kept);
+                            Model::weigh_told(&boards, &o, &told, &mut kept);
+                            assert!(*kept == weights && *before == start);
+                            drop(before);
+                            Model::weigh_told(&boards, &o, &told, &mut kept);
+                            model.weigh(&boards, &o, &mut weights);
+                            assert_eq!(*kept, weights);
+                            seen[street] += 1;
+                        }
+                    }
+                }
+                s.apply(next).expect("a legal move");
+            }
+        }
+        assert!(seen.iter().all(|n| *n > 40), "{seen:?}");
     }
 
     /// Told nothing, a model is ours; told everything, it is the truth: in what it holds and in what it does, with the same dice.

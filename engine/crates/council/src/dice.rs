@@ -43,6 +43,18 @@ impl Dice {
         }
     }
 
+    /// [`Dice::hand`] so many times. Every fourth try or so is thrown away, and nobody can tell which: so nothing waits for the answer.
+    pub fn hands<const COUNT: usize>(&mut self, used: u64) -> [[u8; 2]; COUNT] {
+        let mut hands = [[0; 2]; COUNT];
+        let mut n = 0;
+        while n < COUNT {
+            let (a, b) = (self.below(52) as u8, self.below(52) as u8);
+            hands[n] = [a, b];
+            n += (a != b && used & (1 << a | 1 << b) == 0) as usize;
+        }
+        hands
+    }
+
     /// Two cards that aren't in `used`.
     pub fn hand(&mut self, used: u64) -> [u8; 2] {
         loop {

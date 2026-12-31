@@ -1,6 +1,6 @@
 # An exam at 50 blinds: may the second book go on the shelf?
 
-*On this branch only this page, [`LOOK.md`](LOOK.md) and the look's rows are new. The programs that it speaks of (`exam50.py`, `free.sh`, `look.py`, the settings, the tests) are those of commit `9ce72b521fbe5ea2038b70e633d386c0af42232a`: another test plays on this machine and wants the older engine at the tip of its branch.*
+*The programs that it speaks of are in this folder, as they were closed in commit `9ce72b521fbe5ea2038b70e633d386c0af42232a`.*
 
 **Status: NOT PLAYED, 31 December 2026, 07:46 UTC.** The free look came first, and it says no: at five `formula` the bot with two books is **-3.12 ± 1.26 bb/100** behind the same bot with one, 2.5 errors ([`LOOK.md`](LOOK.md)). Two errors or more behind was the line, written before its first hand. So this exam isn't played, `free50` doesn't go on the shelf, and our best bot stays as it is. Not one counted hand was dealt: the seeds 1,322,021 to 1,322,060 and the people 1,316,742 and 743 are unused. The rest of this page is the plan as it was closed at 06:37 UTC.
 

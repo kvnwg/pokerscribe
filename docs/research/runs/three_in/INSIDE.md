@@ -43,6 +43,8 @@ The test `our_searcher_with_a_crowd` (`engine/crates/search/tests/yardstick.rs`)
 
 On the lab file, among the lab's strangers, the brake with 1,000/2,000 rounds and the brake with 500/1,000 (flop/turn) on the same cards at the forks: seed 1,321,156, 12,000 hands (tables 0 to 599), 1,000 pairs a fork, read once at full length. Half the rounds are good enough if they lose less than 0.3 bb/100 with two errors added. That error will be about 0.2 to 0.3, so a no may only mean "not shown". It decides no part of the real file's row, which has begun with 1,000/2,000.
 
+**Read once at full length (00:21 UTC, 31 December): half the rounds are not good enough.** 12,000 hands, `odd` 0. Over the book, 1,000/2,000 wins +1.40 ± 0.30 bb/100 and 500/1,000 wins +1.03 ± 0.28, on the same cards **0.37 ± 0.18 less**; with two errors added the loss may be 0.73, and 0.3 was allowed. By the parts, half the rounds win +0.28 ± 0.10 on the flop instead of +0.56 ± 0.12, and +0.75 ± 0.25 on the turn instead of +0.84 ± 0.27 (these parts weren't asked beforehand). They take 1.30 s a hand instead of 2.67. So the thinking with three or more in stays at 1,000/2,000 rounds.
+
 **With `five` in this very form (the whole bot, both in one chair) nobody has measured it: the file isn't on this machine.** What is known: such a decision takes about 7 s, and today's thinking 0.35 s a hand in the exams on a rented core. The rows of the test bring the rest, and the reader prints the seconds a hand.
 
 ## 3. The test of the whole bot (the rule, written 20:29 UTC, before the first counted hand)
@@ -70,4 +72,14 @@ On the lab file, among the lab's strangers, the brake with 1,000/2,000 rounds an
 
 **Who plays it (changed 20:45 UTC, before the first counted hand):** three machines, each all pieces of its own tables (`TABLES=`), because they hold the files between them: `big-tree` and `formula`; `second` and `amateur`; `small` and `learned`. Hands, seeds and rule are the same. That is about 35 core hours each, so about nine hours.
 
-**The start line,** one a machine, with its own number and its own branch (`programs/whole.sh`): it stands here with its commit once the engine's tests have passed.
+**The start line,** one a machine, from the repository's root. It comes back at once, and the same line goes on after any stop:
+
+```
+C=7d7b05c745a4704fb2a73e9eda9fc3bb7726f1db; git fetch -q origin $C && git checkout -q --detach $C && TABLES=big-tree,formula COMMIT=$C MACHINE=1/3 BRANCH=claude/next-tree-1 bash docs/research/runs/three_in/programs/whole.sh
+C=7d7b05c745a4704fb2a73e9eda9fc3bb7726f1db; git fetch -q origin $C && git checkout -q --detach $C && TABLES=second,amateur COMMIT=$C MACHINE=2/3 BRANCH=claude/bold-rented-1 bash docs/research/runs/three_in/programs/whole.sh
+C=7d7b05c745a4704fb2a73e9eda9fc3bb7726f1db; git fetch -q origin $C && git checkout -q --detach $C && TABLES=small,learned COMMIT=$C MACHINE=3/3 BRANCH=claude/one-bot-1 bash docs/research/runs/three_in/programs/whole.sh
+```
+
+`bash docs/research/runs/three_in/programs/whole.sh look` says what it is doing. Every 20 minutes it pushes its rows unread, at the end the headline "ALL ITS ROWS ARE THERE".
+
+**Checked before the start:** all 455 tests of the search crate passed (21:02 UTC), and so did one more, written after they had begun: a mend reads the moves before the flop. The council's 288 passed too. The same start line ran through once in small on the lab files (`PRACTICE=1`), and a second start played nothing again. Today's best bot plays the same digits with the old and the new program (120 hands each at `second` and `formula`, a mend in it). With the mend and the new word together, 240 hands on the lab files had no odd move.

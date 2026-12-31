@@ -51,6 +51,8 @@ The ladder again, each rung with and without the plan on the same cards. What is
 
 A move looks at about 1,150 later spots. Half of the time goes into reading each model's 1,326 hands anew at each of them, a third into the play-outs. Boards that come again are kept since 12:56 (14 parts of 100 faster, the same moves). What can be made faster, in this order: fewer models (`few=2`), the plan only for moves that survive the first look, later spots shared between deals (they are remembered already), four cores for the four kinds. And if the plan pays: a small network that has learned the later move from many planned hands, so that it costs one lookup. Speed is reported, it is no bar.
 
+**Since the evening of 30 December 2026 a planned move takes about half of that, and no move changed:** [PLANNING_FASTER.md](PLANNING_FASTER.md).
+
 ## 3. What a cheat takes
 
 The gate, the price and the purse stay, so the *number* of hands in which he can meet an open council stays. What may change is **what one open hand is worth to him:** pots get bigger when we plan. So before the exam: the storms and the lone cheat of [alone/BREAK_IT.md](../alone/BREAK_IT.md) and [exam/braver/PICK.md](../../exam/braver/PICK.md) on B with the plan, by the same three lines and the same 5 bb/100. The price of 0.19 is measured again, and if it has to rise, B is judged at the dearer price (that is what killed the fifth plan on 26 December). The dear part: a cheat who knows our move with every hand asks about hundreds of hands at once. So this is only played for a form that has passed part 1.

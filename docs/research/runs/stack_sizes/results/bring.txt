@@ -1,0 +1,139 @@
+# How much to bring (programs/bring.sh, read_bring.py; bb/100; each row read once, when it was complete)
+
+# complete at 18:19 UTC on 30 December
+five-own: 200 sessions a kind and depth (formula, amateur, learned)
+  plain file with 100                           +26.67 ± 3.18  +11.50 ± 4.20  +30.43 ± 4.34   all  +22.87 ± 2.28
+  plain file with 200                           +27.76 ± 3.60  +15.23 ± 4.88  +34.60 ± 5.30   all  +25.86 ± 2.69
+  plain file with 50                            +24.86 ± 2.57   +5.68 ± 3.03  +19.18 ± 3.20   all  +16.57 ± 1.70
+  plain file, 200 minus 100                      +1.09 ± 1.05   +3.73 ± 1.60   +4.17 ± 1.85   all   +3.00 ± 0.89  z +3.4
+  plain file, 50 minus 100                       -1.81 ± 1.56   -5.82 ± 1.88  -11.26 ± 2.01   all   -6.29 ± 1.05  z -6.0
+  council with 100                              +73.88 ± 3.92  +41.86 ± 4.39  +62.78 ± 4.31   all  +59.51 ± 2.43
+  council with 200                              +81.90 ± 4.61  +61.68 ± 5.54  +83.09 ± 5.29   all  +75.55 ± 2.98
+  council with 50                               +57.42 ± 2.94  +27.97 ± 2.74  +43.22 ± 2.99   all  +42.87 ± 1.67
+  council, 200 minus 100                         +8.01 ± 3.81  +19.82 ± 4.19  +20.31 ± 3.92   all  +16.05 ± 2.29  z +7.0
+  council, 50 minus 100                         -16.46 ± 3.16  -13.89 ± 3.42  -19.56 ± 3.54   all  -16.64 ± 1.95  z -8.5
+  council minus plain file with 100             +47.21 ± 3.99  +30.36 ± 3.71  +32.34 ± 3.60   all  +36.64 ± 2.18  z +16.8
+  council minus plain file with 200             +54.14 ± 4.47  +46.45 ± 4.62  +48.49 ± 4.23   all  +49.69 ± 2.56  z +19.4
+  council minus plain file with 50              +32.56 ± 2.83  +22.28 ± 2.43  +24.04 ± 2.67   all  +26.30 ± 1.53  z +17.2
+  plain file: 300 hands spread (blinds) 166 with 100, 195 with 200, 124 with 50
+  council: 300 hands spread (blinds) 179 with 100, 218 with 200, 123 with 50
+
+# complete at 21:28 UTC on 30 December
+two-own: 200 sessions a kind and depth (formula, amateur, learned)
+  plain file with 100                           +14.75 ± 3.87   +6.95 ± 4.15  +11.11 ± 3.35   all  +10.94 ± 2.20
+  plain file with 200                           +17.21 ± 4.31   +8.62 ± 4.56  +12.60 ± 3.86   all  +12.81 ± 2.46
+  plain file with 50                             +9.58 ± 2.92   +3.20 ± 2.83   +3.39 ± 2.84   all   +5.39 ± 1.65
+  plain file, 200 minus 100                      +2.46 ± 1.73   +1.67 ± 1.87   +1.49 ± 1.81   all   +1.87 ± 1.04  z +1.8
+  plain file, 50 minus 100                       -5.16 ± 2.29   -3.76 ± 2.52   -7.72 ± 2.20   all   -5.54 ± 1.35  z -4.1
+  council with 100                              +14.90 ± 3.84   +7.62 ± 4.12  +13.13 ± 3.36   all  +11.88 ± 2.18
+  council with 200                              +17.41 ± 4.31   +9.98 ± 4.57  +15.13 ± 3.98   all  +14.17 ± 2.48
+  council with 50                                +9.57 ± 2.89   +3.93 ± 2.80   +4.26 ± 2.85   all   +5.92 ± 1.65
+  council, 200 minus 100                         +2.51 ± 1.77   +2.36 ± 1.98   +2.00 ± 1.97   all   +2.29 ± 1.10  z +2.1
+  council, 50 minus 100                          -5.33 ± 2.34   -3.68 ± 2.55   -8.87 ± 2.25   all   -5.96 ± 1.38  z -4.3
+  told council with 100                         +24.83 ± 4.05  +14.94 ± 4.11  +25.69 ± 3.59   all  +21.82 ± 2.26
+  told council with 200                         +32.26 ± 4.39  +24.68 ± 4.88  +36.14 ± 4.38   all  +31.02 ± 2.63
+  told council with 50                          +17.97 ± 2.91  +10.28 ± 2.74  +13.44 ± 2.75   all  +13.90 ± 1.62
+  told council, 200 minus 100                    +7.43 ± 2.38   +9.74 ± 2.82  +10.45 ± 2.73   all   +9.20 ± 1.53  z +6.0
+  told council, 50 minus 100                     -6.86 ± 2.67   -4.66 ± 2.83  -12.24 ± 2.72   all   -7.92 ± 1.58  z -5.0
+  council minus plain file with 100              +0.16 ± 0.40   +0.67 ± 0.54   +2.02 ± 0.65   all   +0.95 ± 0.31  z +3.0
+  council minus plain file with 200              +0.20 ± 0.46   +1.36 ± 0.64   +2.53 ± 0.94   all   +1.36 ± 0.41  z +3.3
+  council minus plain file with 50               -0.01 ± 0.28   +0.74 ± 0.38   +0.87 ± 0.32   all   +0.53 ± 0.19  z +2.8
+  told council minus council with 100            +9.93 ± 1.95   +7.32 ± 2.05  +12.56 ± 2.07   all   +9.94 ± 1.17  z +8.5
+  told council minus council with 200           +14.85 ± 2.47  +14.70 ± 2.83  +21.01 ± 2.75   all  +16.85 ± 1.55  z +10.9
+  told council minus council with 50             +8.39 ± 1.34   +6.35 ± 1.41   +9.18 ± 1.44   all   +7.97 ± 0.81  z +9.9
+  plain file: 300 hands spread (blinds) 161 with 100, 180 with 200, 121 with 50
+  council: 300 hands spread (blinds) 160 with 100, 182 with 200, 121 with 50
+  told council: 300 hands spread (blinds) 166 with 100, 193 with 200, 119 with 50
+
+# the bar's upper row: the two tables together
+five-own and two-own: 200 sessions a kind and depth (formula, amateur, learned)
+  plain file with 100                            all  +16.90 ± 1.58
+  plain file with 200                            all  +19.34 ± 1.82
+  plain file with 50                             all  +10.98 ± 1.19
+  plain file, 200 minus 100                      all   +2.44 ± 0.68  z +3.6
+  plain file, 50 minus 100                       all   -5.92 ± 0.86  z -6.9
+  council with 100                               all  +35.70 ± 1.64
+  council with 200                               all  +44.86 ± 1.94
+  council with 50                                all  +24.40 ± 1.17
+  council, 200 minus 100                         all   +9.17 ± 1.27  z +7.2
+  council, 50 minus 100                          all  -11.30 ± 1.19  z -9.5
+  council minus plain file with 100              all  +18.79 ± 1.10  z +17.1
+  council minus plain file with 200              all  +25.53 ± 1.30  z +19.7
+  council minus plain file with 50               all  +13.41 ± 0.77  z +17.4
+  plain file: 300 hands spread (blinds) 163 with 100, 188 with 200, 123 with 50
+  council: 300 hands spread (blinds) 169 with 100, 200 with 200, 122 with 50
+
+# complete at 22:32 UTC on 30 December
+strike: blinds a hand that an attacker wins more from the open council than from the plain file, among four strangers, everybody with the same
+  50 blinds, 20 sessions; best at the plain file: trap-all
+    trap6     more +0.002 ± 0.023   from the plain file +0.319 ± 0.044   more than the best one there -0.183 ± 0.097   booked more -0.002 ± 0.005
+    trap-all  more -0.108 ± 0.038   from the plain file +0.503 ± 0.093   more than the best one there -0.108 ± 0.038   booked more +0.012 ± 0.009
+    fcpa6     more -0.062 ± 0.018   from the plain file +0.360 ± 0.031   more than the best one there -0.205 ± 0.092   booked more +0.007 ± 0.004
+  100 blinds, 20 sessions; best at the plain file: trap-all
+    trap6     more +0.086 ± 0.026   from the plain file +0.354 ± 0.045   more than the best one there -0.525 ± 0.140   booked more -0.001 ± 0.006
+    trap-all  more -0.072 ± 0.045   from the plain file +0.965 ± 0.117   more than the best one there -0.072 ± 0.045   booked more +0.013 ± 0.006
+    fcpa6     more -0.026 ± 0.029   from the plain file +0.464 ± 0.061   more than the best one there -0.526 ± 0.122   booked more +0.015 ± 0.004
+  200 blinds, 20 sessions; best at the plain file: trap-all
+    trap6     more +0.171 ± 0.044   from the plain file +0.758 ± 0.064   more than the best one there -0.786 ± 0.168   booked more -0.009 ± 0.009
+    trap-all  more +0.091 ± 0.075   from the plain file +1.715 ± 0.168   more than the best one there +0.091 ± 0.075   booked more +0.048 ± 0.021
+    fcpa6     more +0.041 ± 0.042   from the plain file +0.699 ± 0.073   more than the best one there -0.975 ± 0.176   booked more +0.031 ± 0.007
+  trap6: 200 minus 100 +0.085 ± 0.049
+  trap6: 50 minus 100 -0.084 ± 0.028
+  trap-all: 200 minus 100 +0.163 ± 0.066
+  trap-all: 50 minus 100 -0.036 ± 0.049
+  fcpa6: 200 minus 100 +0.067 ± 0.047
+  fcpa6: 50 minus 100 -0.036 ± 0.031
+
+# complete at 23:41 UTC on 30 December
+five-all: 200 sessions a kind and depth (formula, amateur, learned)
+  plain file with 100                           +28.17 ± 3.77   +3.39 ± 4.19  +31.83 ± 4.09   all  +21.13 ± 2.32
+  plain file with 200                           +29.18 ± 5.45   +1.41 ± 6.27  +48.04 ± 6.03   all  +26.21 ± 3.42
+  plain file with 50                            +27.97 ± 2.65   +3.11 ± 2.69  +20.04 ± 2.90   all  +17.04 ± 1.59
+  plain file, 200 minus 100                      +1.01 ± 2.54   -1.97 ± 3.07  +16.21 ± 3.07   all   +5.08 ± 1.68  z +3.0
+  plain file, 50 minus 100                       -0.20 ± 2.10   -0.28 ± 2.24  -11.79 ± 2.47   all   -4.09 ± 1.31  z -3.1
+  council with 100                              +79.03 ± 4.66  +28.90 ± 4.82  +60.58 ± 4.22   all  +56.17 ± 2.64
+  council with 200                             +118.07 ± 7.93  +38.81 ± 7.88 +105.32 ± 7.90   all  +87.40 ± 4.56
+  council with 50                               +61.89 ± 3.26  +23.38 ± 3.01  +39.90 ± 2.83   all  +41.73 ± 1.75
+  council, 200 minus 100                        +39.04 ± 6.10   +9.91 ± 5.77  +44.74 ± 6.24   all  +31.23 ± 3.49  z +9.0
+  council, 50 minus 100                         -17.14 ± 3.77   -5.52 ± 3.42  -20.68 ± 3.50   all  -14.44 ± 2.06  z -7.0
+  council minus plain file with 100             +50.86 ± 4.62  +25.51 ± 4.09  +28.75 ± 3.60   all  +35.04 ± 2.38  z +14.7
+  council minus plain file with 200             +88.89 ± 7.90  +37.39 ± 6.77  +57.28 ± 6.77   all  +61.19 ± 4.14  z +14.8
+  council minus plain file with 50              +33.92 ± 2.89  +20.27 ± 2.62  +19.86 ± 2.29   all  +24.69 ± 1.51  z +16.4
+  plain file: 300 hands spread (blinds) 170 with 100, 251 with 200, 117 with 50
+  council: 300 hands spread (blinds) 194 with 100, 335 with 200, 129 with 50
+
+# complete at 01:20 UTC on 31 December
+two-all: 200 sessions a kind and depth (formula, amateur, learned)
+  plain file with 100                           +13.40 ± 3.70   +5.02 ± 3.78  +13.12 ± 4.02   all  +10.51 ± 2.21
+  plain file with 200                           +14.04 ± 5.42   +7.21 ± 5.67  +13.61 ± 6.17   all  +11.62 ± 3.33
+  plain file with 50                            +11.89 ± 2.54   +3.09 ± 2.69   +4.66 ± 2.62   all   +6.55 ± 1.51
+  plain file, 200 minus 100                      +0.64 ± 4.04   +2.19 ± 4.35   +0.50 ± 4.62   all   +1.11 ± 2.51  z +0.4
+  plain file, 50 minus 100                       -1.51 ± 2.97   -1.93 ± 2.94   -8.45 ± 3.13   all   -3.96 ± 1.74  z -2.3
+  council with 100                              +15.23 ± 3.67   +5.72 ± 3.84  +13.67 ± 4.07   all  +11.54 ± 2.23
+  council with 200                              +17.69 ± 5.50   +9.26 ± 5.87  +14.41 ± 6.32   all  +13.79 ± 3.41
+  council with 50                               +11.90 ± 2.52   +3.61 ± 2.69   +4.40 ± 2.62   all   +6.64 ± 1.51
+  council, 200 minus 100                         +2.47 ± 4.31   +3.54 ± 4.55   +0.74 ± 4.79   all   +2.25 ± 2.63  z +0.9
+  council, 50 minus 100                          -3.33 ± 2.98   -2.11 ± 3.05   -9.27 ± 3.13   all   -4.90 ± 1.76  z -2.8
+  council minus plain file with 100              +1.82 ± 0.65   +0.70 ± 0.65   +0.55 ± 0.61   all   +1.02 ± 0.37  z +2.8
+  council minus plain file with 200              +3.65 ± 1.12   +2.05 ± 1.27   +0.79 ± 1.41   all   +2.17 ± 0.74  z +2.9
+  council minus plain file with 50               +0.01 ± 0.30   +0.52 ± 0.24   -0.26 ± 0.26   all   +0.09 ± 0.15  z +0.6
+  plain file: 300 hands spread (blinds) 163 with 100, 244 with 200, 111 with 50
+  council: 300 hands spread (blinds) 164 with 100, 250 with 200, 111 with 50
+
+# the bar's lower row: the two tables together
+five-all and two-all: 200 sessions a kind and depth (formula, amateur, learned)
+  plain file with 100                            all  +15.82 ± 1.60
+  plain file with 200                            all  +18.92 ± 2.39
+  plain file with 50                             all  +11.80 ± 1.09
+  plain file, 200 minus 100                      all   +3.09 ± 1.51  z +2.1
+  plain file, 50 minus 100                       all   -4.03 ± 1.09  z -3.7
+  council with 100                               all  +33.85 ± 1.73
+  council with 200                               all  +50.59 ± 2.85
+  council with 50                                all  +24.18 ± 1.16
+  council, 200 minus 100                         all  +16.74 ± 2.18  z +7.7
+  council, 50 minus 100                          all   -9.67 ± 1.35  z -7.1
+  council minus plain file with 100              all  +18.03 ± 1.20  z +15.0
+  council minus plain file with 200              all  +31.68 ± 2.10  z +15.1
+  council minus plain file with 50               all  +12.39 ± 0.76  z +16.3
+  plain file: 300 hands spread (blinds) 166 with 100, 248 with 200, 114 with 50
+  council: 300 hands spread (blinds) 179 with 100, 293 with 200, 120 with 50

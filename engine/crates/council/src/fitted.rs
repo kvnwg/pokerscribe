@@ -180,8 +180,13 @@ impl ByHand {
 pub fn places(boards: &Boards, street: usize) -> Vec<f64> {
     match street {
         0 => Starts::get().places.iter().map(|x| 1.0 - 2.0 * x).collect(),
-        _ => boards.on(street).place.iter().map(|&x| 2.0 * x as f64 - 1.0).collect(),
+        _ => boards.on(street).place.iter().map(|&x| place(x)).collect(),
     }
+}
+
+/// How good a hand is, from -1 to 1, if it beats this share of the others.
+pub(crate) fn place(beats: f32) -> f64 {
+    2.0 * beats as f64 - 1.0
 }
 
 /// Places told apart by [`Quick`].
@@ -227,6 +232,13 @@ pub fn weigh(by_hand: &ByHand, fit: &Fit, o: &Seen, places: &[f64], range: &mut 
     for (i, w) in range.0.iter_mut().enumerate().filter(|(_, w)| **w > 0.0) {
         *w *= quick.chance(o.did, by_hand.fold[i], by_hand.raise[i], places[i]);
     }
+}
+
+/// The chance of what was seen with the corrections, for hands that the model tells apart by nothing but a number: the chances of folding and of raising, and the
+/// places ([`places`]), by that number.
+pub(crate) fn alike([folds, raises]: &[Vec<f64>; 2], fit: &Fit, o: &Seen, places: impl Iterator<Item = f64>) -> Vec<f64> {
+    let quick = Quick::new(fit, o);
+    folds.iter().zip(raises).zip(places).map(|((&fold, &raise), place)| quick.chance(o.did, fold, raise, place)).collect()
 }
 
 /// Hands sorted by what the model does with them and by how good they are, for [`Curves`].

@@ -25,7 +25,7 @@
 
 The groups' checksums, to hold a rebuild against (flop, turn, river): 90 groups `b430b532f485afb2`, `96e8a30b6be36e1d`, `14adcc0243666b3c`; 60 groups `b0bd6856fd6d3dae`, `4607df3430264891`, `04fb668148ce95dc`.
 
-**Locked copies lie in the owner's private storage since 31 December, 05:13 UTC,** on the owner's word in this session's chat. Three files in their small form, `free50` and, as `stranger-mwi50` and `stranger-odd50`, its two test opponents, each under a pass of its own that stands in no file, page, commit or log. Checked from outside: all three were fetched into a fresh clone, unlocked, and are the files of the table above byte for byte. The card groups aren't stored: every machine builds them with the commands in the table.
+**Locked copies: asked for, not made.** They would go into the owner's private storage. This session may read there, not write, and what the project's record shows is a yes of the owner for other files, one by one, not for these three. So it waits for the owner's own word, here in this session's chat or in the record. Everything else is ready; it takes a few minutes then.
 
 ## What came out
 
