@@ -2,6 +2,7 @@
 # Moves that two files agree on, on the real files (README.md here): what our whole bot wins more with the word `adviser=` than without it, once with four-flopturn as the second file and once
 # with SECOND_ADVISER (a file by ../near.sh; ~/bots/near/near.bps with ~/abstraction/k60n if it isn't named, and left out if there is none). One of N free machines (4 cores, 15 GB of memory), $0.
 #   COMMIT=... MACHINE=1/1 BRANCH=claude/my-own MINUTES=600 bash docs/research/runs/strong_map/kit/play.sh      starts it detached and comes back at once. The same line goes on after any stop
+#   ... MACHINE=1/1 FROM=200 ...                                                                              the one machine that holds `near`: rounds 200 and on, which no other machine reaches, every table in turn
 #   bash docs/research/runs/strong_map/kit/play.sh look                                                          what it is doing
 #   bash docs/research/runs/strong_map/kit/play.sh stop                                                          stops it: at most the block in play is lost
 # It runs from a tree of its own that holds COMMIT to the letter (README.md, "For the free machines"), and touches no other work of the machine: a push lays the rows on top of what BRANCH holds, and nothing else.
@@ -27,6 +28,7 @@ fi
 [[ "${MACHINE:-}" =~ ^([0-9]+)/([0-9]+)$ ]] && M=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$M" -ge 1 ] && [ "$M" -le "$N" ] || fail "MACHINE=3/8"
 [ -z "${ONLY:-}" ] || [ "$ONLY" = outside ] || fail "ONLY=outside, or nothing"
 [ -z "${UNTIL:-}" ] || date -d "$UNTIL" > /dev/null 2>&1 || fail "UNTIL=2027-01-01T06:00Z"
+[[ "${FROM:-0}" =~ ^[0-9]{1,4}$ ]] || fail "FROM=200, or nothing"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
 PACK=${ONLY:-machine}; export COMMIT MACHINE BRANCH
 
@@ -123,7 +125,7 @@ clock() {
 # The blocks, in one list for all machines: WHAT:SEED:FIRST:COUNT. The two noisy tables every round, the quiet ones (the outside bot, and the thinkers, who take the longest) every other round.
 blocks() {
   local r x=${SIZE:-4} s=1321982; [ -z "${PRACTICE:-}" ] || s=1322002
-  for ((r = 0; r < ${ROUNDS:-400}; r++)); do
+  for ((r = ${FROM:-0}; r < ${FROM:-0} + ${ROUNDS:-400}; r++)); do
     if [ "${ONLY:-}" = outside ]; then echo "bot:$s:$((61000 + x * r)):$x"; continue; fi
     echo "second:$((s + 1)):$((1000 + x * r)):$x"; echo "small:$((s + 2)):$((1000 + x * r)):$x"
     if ((r % 2)); then echo "think:$((s + 3)):$((1000 + x * r)):$x"; else echo "bot:$s:$((1000 + x * r)):$x"; fi
