@@ -347,7 +347,7 @@ pub fn over_reader(name: &str) -> Option<Result<(Arc<Over<dyn Strategy + Send + 
     Some(open().map_err(|e: String| format!("{name}: {e}")))
 }
 
-/// The adviser of a searcher on `opened`, which `base` names: our own file and the second one that `words` name, both read as `base` is, and our own
+/// The adviser of a searcher on `opened`, which `base` names: our own file and those that `words` name, all read as `base` is, and our own
 /// file's bets.
 fn adviser_on(words: crate::adviser::Words, base: &str, opened: &Opened) -> Result<crate::adviser::Adviser, String> {
     let under = base.strip_prefix(crate::patch::PREFIX).map_or(base, |x| x.rsplit_once('|').map_or(x, |y| y.0));
@@ -358,12 +358,16 @@ fn adviser_on(words: crate::adviser::Words, base: &str, opened: &Opened) -> Resu
         (None, Some((patched, file))) => (Arc::new(crate::patch::Reader { patched: Arc::clone(patched), file: Arc::clone(file) as _ }), file),
         (None, None) => return Err("adviser= is for a searcher on a table strategy file of ours".into()),
     };
-    let name = format!("blueprint:{}?tables={}{how}", words.file, words.cards);
-    let second = strategy_as_it_is(&name)?;
-    check_ante(&name, second.ante, opened.ante)?;
-    let reads = second.table.clone().ok_or(format!("{name}: a table strategy file is needed"))?;
     let them = |plays: &Shared, reads| crate::adviser::Them { plays: Arc::clone(plays), reads: Some(reads) };
-    Ok(crate::adviser::Adviser::new(words, them(&opened.strategy, ours), them(&second.strategy, reads), Arc::new(file.game().menus().clone())))
+    let open = |file: &str, cards: &str| {
+        let name = format!("blueprint:{file}?tables={cards}{how}");
+        let other = strategy_as_it_is(&name)?;
+        check_ante(&name, other.ante, opened.ante)?;
+        let reads = other.table.clone().ok_or(format!("{name}: a table strategy file is needed"))?;
+        Ok::<_, String>(them(&other.strategy, reads))
+    };
+    let others = std::iter::once((&words.file, &words.cards)).chain(words.and.iter().map(|(f, c)| (f, c))).map(|(f, c)| open(f, c)).collect::<Result<Vec<_>, _>>()?;
+    Ok(crate::adviser::Adviser::new(words, them(&opened.strategy, ours), others, Arc::new(file.game().menus().clone())))
 }
 
 /// Whether the searcher `name` asks its second file only while a council is shut.
