@@ -428,7 +428,6 @@
   "B": [
    "deals=2",
    "margin=0.7",
-   "fits=10:0.15",
    "lean=0.5",
    "lean-streets=turn+river",
    "lean-when=shut"
@@ -436,7 +435,6 @@
   "A": [
    "deals=2",
    "margin=0.7",
-   "fits=10:0.15",
    "lean=0.5",
    "lean-on=near",
    "lean-on=elder",
@@ -447,8 +445,7 @@
   ],
   "C": [
    "deals=2",
-   "margin=0.7",
-   "fits=10:0.15"
+   "margin=0.7"
   ]
  },
  "stand-ins": {
@@ -478,11 +475,11 @@
     "strong second": 20,
     "strong bot": 20,
     "strong think": 20,
-    "weak formula": 79,
-    "weak amateur": 79,
-    "weak learned": 79,
+    "weak formula": 54,
+    "weak amateur": 130,
+    "weak learned": 54,
     "mixed": 6,
-    "plain": 70,
+    "plain": 54,
     "dice": 12,
     "ruler": 20,
     "ruler chips": 2000
@@ -564,11 +561,11 @@
     "strong second": 86,
     "strong bot": 86,
     "strong think": 86,
-    "weak formula": 79,
-    "weak amateur": 79,
-    "weak learned": 79,
+    "weak formula": 54,
+    "weak amateur": 130,
+    "weak learned": 54,
     "mixed": 6,
-    "plain": 70,
+    "plain": 54,
     "dice": 12,
     "ruler": 20,
     "ruler chips": 2000
