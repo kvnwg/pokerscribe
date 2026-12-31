@@ -3,6 +3,7 @@
 #   COMMIT=... MACHINE=1/1 BRANCH=claude/my-own MINUTES=600 bash docs/research/runs/exam/thinker/more_sizes/play.sh      starts it detached and comes back at once. The same line goes on after any stop
 #   bash docs/research/runs/exam/thinker/more_sizes/play.sh look                                                          what it is doing
 #   bash docs/research/runs/exam/thinker/more_sizes/play.sh stop                                                          stops it: at most the block in play is lost
+# It runs from a tree of its own that holds COMMIT to the letter (README.md, "For the free machines"), and touches no other work of the machine: a push lays the rows on top of what BRANCH holds, and nothing else.
 # It builds `forks` and `think_clock`, checks the files and the card groups against their sha256, plays its share until MINUTES (80) are over, counted anew after each start, or until UNTIL (2026-12-31T13:00Z), and pushes the rows UNREAD to BRANCH every 15 minutes.
 # A machine without one of the strangers leaves out his tables and says so. The outside bot's tables alone: ONLY=outside MACHINE=K/N ROUNDS=<as many rounds as the others have>; it ends when they are played.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS, and any of SMALL, SECOND with their _CARDS (any files; PATCH too, if there is one), BOT=blueprint:FILE?tables=DIR&read=... in the outside bot's place, BIN, REMOTE, SIZE, HANDS, ROUNDS, CLOCK.
@@ -29,22 +30,19 @@ fi
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
 PACK=${ONLY:-machine}; export COMMIT MACHINE BRANCH
 
-# Our commit and the machine's own branch in one history, without force. What plays is the commit to the letter: older work of the branch stays in the history and out of the tree.
-join() {
-  git merge-base --is-ancestor "$COMMIT" HEAD || git checkout -q --detach "$COMMIT" || fail "commit $COMMIT can't be checked out"
-  git fetch -q "${REMOTE:-origin}" "refs/heads/$BRANCH" 2>/dev/null || return 0
-  ! git merge-base --is-ancestor FETCH_HEAD HEAD || return 0
-  if git merge-base --is-ancestor "$COMMIT" FETCH_HEAD; then git merge -q --no-edit FETCH_HEAD > /dev/null 2>&1 || { git merge --abort; fail "the rows on $BRANCH and the ones here don't go together"; }
-  else git merge -q -s ours --allow-unrelated-histories --no-edit FETCH_HEAD || fail "branch $BRANCH can't be joined"; fi
-}
+KEEP=refs/kit/more-sizes; PACK=$ROWS/$PACK-$M-of-$N.tar.xz
+branch() { # what the branch holds now, under KEEP; without a branch yet, our commit. Fails if nobody answers
+  local heads; heads=$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH") || return 1
+  if [ -n "$heads" ]; then git fetch -q "${REMOTE:-origin}" "+refs/heads/$BRANCH:$KEEP"; else git update-ref $KEEP "$COMMIT"; fi; }
 push() ( # HEADLINE [loop]. Good only if the branch holds the rows. One at a time
   flock 9; [ "${2:-}" != loop ] || [ ! -e "$W/over" ] || exit 0       # nothing after the last headline
-  mkdir -p $ROWS; f=$ROWS/$PACK-$M-of-$N.tar.xz
-  tar -C "$OUT" --exclude='*.part' --exclude='*.part.*' -cJf "$W/rows.part" . && mv "$W/rows.part" $f || { say "the rows couldn't be packed"; exit 1; }
+  tar -C "$OUT" --exclude='*.part' --exclude='*.part.*' -cJf "$W/rows.part" . && mv "$W/rows.part" "$W/rows.tar.xz" || { say "the rows couldn't be packed"; exit 1; }
+  export GIT_INDEX_FILE=$W/index                                       # not the tree's own
   for wait in 2 4 8 16 0; do
-    git add -f $f; git commit -qm "$1" --allow-empty -- $f 2>> "$W/push.txt"
-    git push -q "${REMOTE:-origin}" "HEAD:refs/heads/$BRANCH" 2>> "$W/push.txt" && [ "$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH" | cut -f 1)" = "$(git rev-parse HEAD)" ] && [ "$(git hash-object $f)" = "$(git rev-parse -q --verify "HEAD:$f")" ] && exit 0
-    (join) >> "$W/push.txt" 2>&1; sleep $wait
+    branch 2>> "$W/push.txt" && git read-tree $KEEP && blob=$(git hash-object -w "$W/rows.tar.xz") && git update-index --add --cacheinfo "100644,$blob,$PACK" &&
+      new=$(git commit-tree "$(git write-tree)" -p $KEEP -m "$1") && git push -q "${REMOTE:-origin}" "$new:refs/heads/$BRANCH" 2>> "$W/push.txt" &&
+      [ "$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH" | cut -f 1)" = "$new" ] && exit 0
+    sleep $wait
   done
   say "the push didn't go through; the rows are here, and the next one takes them along"; exit 1
 ) 9> "$W/lock"
@@ -60,11 +58,10 @@ cards() { # NAME RIVER_SHA256 BUILD...: the folder with the card groups, built i
 
 if [ "${1:-}" != run ]; then
   ! runs || { echo "It runs already."; exit 0; }
-  [ -z "$(git ls-files $ROWS)" ] || git checkout -q HEAD -- $ROWS      # a pack that a stop left uncommitted: it is made anew from $W
   rm -f "$W/over"; [ -z "$(git status --porcelain -uno)" ] || fail "there are changes here that aren't committed"
-  git cat-file -e "$COMMIT^{commit}" 2>/dev/null || git fetch -q origin "$COMMIT" || fail "commit $COMMIT can't be fetched"
-  join; git diff --quiet "$COMMIT" HEAD -- engine $J/play.sh || fail "the programs here aren't those of $COMMIT"
-  [ ! -e $ROWS/$PACK-$M-of-$N.tar.xz ] || tar -xJf $ROWS/$PACK-$M-of-$N.tar.xz -C "$OUT" --skip-old-files || fail "the rows of before can't be unpacked"
+  [ "$(git rev-parse HEAD)" = "$COMMIT" ] || fail "this tree isn't $COMMIT. Its own: git fetch origin $COMMIT; git worktree add --detach ~/more-sizes-tree $COMMIT; and the start line from there"
+  branch || fail "the branch $BRANCH can't be asked for"
+  ! git cat-file -e "$KEEP:$PACK" 2>/dev/null || git show "$KEEP:$PACK" | tar -xJ -C "$OUT" --skip-old-files || fail "the rows of before can't be unpacked"
   setsid nohup bash $J/play.sh run >> "$W/said.txt" 2>&1 < /dev/null & echo $! > "$W/pid"
   say "machine $MACHINE: started from $COMMIT"; exit 0
 fi

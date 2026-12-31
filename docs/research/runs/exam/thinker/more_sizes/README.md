@@ -99,17 +99,19 @@ Four cores and 15 GB of memory, $0. The first one needs `five` in its small form
 **The first machine, all night:**
 
 ```
-COMMIT=<the whole commit> MACHINE=1/1 BRANCH=<the machine's own branch> MINUTES=600 bash docs/research/runs/exam/thinker/more_sizes/play.sh
+git fetch origin <COMMIT>; git worktree add --detach ~/more-sizes-tree <COMMIT>; cd ~/more-sizes-tree
+COMMIT=<COMMIT, whole> MACHINE=1/1 BRANCH=<the machine's own branch> UNTIL=2026-12-31T12:30Z bash docs/research/runs/exam/thinker/more_sizes/play.sh
 bash docs/research/runs/exam/thinker/more_sizes/play.sh look
 bash docs/research/runs/exam/thinker/more_sizes/play.sh stop
 ```
 
-The second line says what it is doing and how many rounds are there. The third one stops it when something else goes first; at most the block in play is lost. After that, or after any other stop, the first line goes on where it was. `MINUTES=` counts anew after each start; `UNTIL=2026-12-31T13:00Z` in its place always means the same end. **At least 8 rounds are wanted;** if other work took so much of the night that there are fewer, the same line goes on with a later end. The number of rounds decides that, never a figure. The rows are pushed unread to the machine's own branch every 15 minutes, and the last headline says ALL ITS ROWS ARE THERE.
+The first line, once, gives it a tree of its own, so nothing that the machine works on is touched. The second one starts it, `look` says what it is doing and how many rounds are there, and `stop` stops it when something else goes first; at most the block in play is lost. After that, or after any other stop, the start line goes on where it was, to the same end. (`MINUTES=600` in place of `UNTIL=` counts anew after each start.) **At least 8 rounds are wanted;** if other work took so much of the night that there are fewer, the same line goes on with a later end. The number of rounds decides that, never a figure. The rows are pushed unread every 15 minutes, on top of what the machine's own branch holds, one file and nothing else (so before it pushes work of its own it pulls), and the last headline says ALL ITS ROWS ARE THERE.
 
 **Then the outside bot's table,** on K = 1 to N machines, with the first one's number of rounds:
 
 ```
-COMMIT=<the same commit> ONLY=outside MACHINE=K/N ROUNDS=<rounds> BRANCH=<the machine's own branch> MINUTES=600 bash docs/research/runs/exam/thinker/more_sizes/play.sh
+git fetch origin <COMMIT>; git worktree add --detach ~/more-sizes-tree <COMMIT>; cd ~/more-sizes-tree
+COMMIT=<the same COMMIT> ONLY=outside MACHINE=K/N ROUNDS=<rounds> BRANCH=<the machine's own branch> MINUTES=600 bash docs/research/runs/exam/thinker/more_sizes/play.sh
 ```
 
 It ends by itself when they are played. If its time is over before that, the headline says so, and the same line goes on.
