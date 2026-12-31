@@ -2,6 +2,30 @@
 
 31 December 2026, $0, offline, on one free machine, asked for by the manager. It adopts nothing and changes no gate. The plan below was written before the first figure; what came out stands first.
 
+## THE ENEMY (read once, 31 December 2026, 18:57 UTC): 0.5 stays nearly as safe as today, 0.75 doesn't
+
+180,000 hands, 15,089 real rivers worked out over all hands, no luck of the cards. bb/100 over all hands, more than with today's river thinking (the plan is below, "What an enemy makes of it"):
+
+| | The outside bot | `second` | `small` | Together |
+| --- | ---: | ---: | ---: | ---: |
+| **What we win more from who really sits there** | | | | |
+| Lean 0.5 | +1.04 ± 0.09 | +1.33 ± 0.12 | +1.06 ± 0.12 | **+1.14 ± 0.06** |
+| Lean 0.75 | +1.87 ± 0.17 | +2.34 ± 0.22 | +1.42 ± 0.22 | **+1.88 ± 0.12** |
+| The plain file, no thinking on the river | -1.76 ± 0.14 | -1.29 ± 0.15 | -2.14 ± 0.15 | -1.73 ± 0.09 |
+| **What an enemy who knows everything wins more from us** | | | | |
+| Lean 0.5 | +1.32 ± 0.17 | +2.38 ± 0.19 | +2.93 ± 0.23 | **+2.21 ± 0.11** |
+| Lean 0.75 | +8.73 ± 0.35 | +11.15 ± 0.40 | +13.72 ± 0.46 | **+11.20 ± 0.23** |
+| The plain file, no thinking on the river | +12.46 ± 0.39 | +13.10 ± 0.42 | +11.52 ± 0.37 | +12.36 ± 0.23 |
+
+- **The gain is real, seen a second way.** This looks at the whole river and has no luck in it, on other hands than before: +1.14 and +1.88, where the played-out decisions said +1.14 and +2.02.
+- **At 0.5 the price is small, at 0.75 it is large.** The thinking had made us 12.4 bb/100 harder to beat on the river than the plain file is. Lean 0.5 gives 2.2 of that back, lean 0.75 gives 11.2 back, nearly all of it.
+- **The last step of the dial is the dear one:** from 0.5 to 0.75 we win 0.7 more from our three tables, and the enemy wins 9.0 more from us.
+- **When does it still pay?** Lean 0.5 as long as fewer than 34 of 100 river opponents are such enemies, lean 0.75 as long as fewer than 14 are.
+- **This enemy is the worst case.** He has our file, knows the others and p, and answers every hand perfectly. Somebody who only watches us play wins less. How much less isn't measured.
+- **My view, for whoever decides:** 0.5 is the share to take on, not 0.75. The plans that run stay as they were written: on the turn 0.75 decides, and 0.5 is shown beside it.
+
+If the enemy could come to the river with any hand alike, the same picture: +2.61 ± 0.13 and +11.33 ± 0.24. Output of the reader: `enemy.txt`. Rows: the branches of machines 1, 3 and 5.
+
 ## THE RIVER STANDS (31 December 2026, 17:32 UTC): yes again on fresh hands, and 0.75 is better than 0.5
 
 The better share, 0.5, had to show itself again on 240,000 fresh hands at each table (seeds 301 to 303, read once when all 18 blocks were in). bb/100 over all hands, today's river thinking is 0. **The fresh hands alone:**
@@ -176,7 +200,7 @@ The control of the two runs above leaned on `five` and nobody else. At 0.5 it wo
 
 - **The line (the manager's):** yes if it is over today's thinking by 3 errors at the three tables together, and behind at none.
 - **240,000 hands at each table**, `RUN=alone`, seeds 1,322,481 to 483, read once. Without the step nobody has to ask the files what each move is worth, so a block takes less time than before.
-- **On the same rivers as the enemy's test** (`RUN=enemy-alone`): what an enemy who knows everything wins from this form, beside lean 0.5 and 0.75 on all files.
+- **On the same rivers as the enemy's test** (`RUN=enemy-alone`): what an enemy who knows everything wins from this form, beside lean 0.5 and 0.75 on all files. *Added at 19:00 UTC, when the enemy's figures for all files were known and nothing of this run:* also lean 0.5 on `five` alone, and lean 0.6 on all files, since the price rises somewhere between 0.5 and 0.75.
 - **On the same turn decisions as the turn's test** (`RUN=turn-alone`): this form beside the others. **It decides nothing there;** the turn's own plan stays as it is.
 - The reader is `alone.py`. For the last two it lays the rows of both runs beside each other, and stops if they aren't the same decisions at the same prices, to the last digit. (On practice rows they are. One thing differs in the enemy's test: what today's thinking wins from who sits there moves by up to 1.4 chips a river, since lines that no form of a run plays often are left to the plain file. So each form is measured against today's thinking of its own run. What the enemy wins is the same to the digit.)
 

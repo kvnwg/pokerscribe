@@ -54,8 +54,8 @@ def table(paths, more=()):
 def main(args, more=None):
     """`more`: the same tables of a run with `five` alone (alone.py)."""
     if more:
-        FORMS.append("lean 0.75 on five alone")
-        WAYS[FORMS[-1]] = 2 + len(FORMS)
+        FORMS.extend(["lean 0.5 on five alone", "lean 0.75 on five alone", "lean 0.6"])
+        WAYS.update({name: 3 + i for i, name in enumerate(FORMS)})
     tables = [table(a.split(","), more[i].split(",") if more else ()) for i, a in enumerate(args)]
     cell = lambda f: f"{f[0]:+.2f} ± {f[1]:.2f}"
     print(f"hands {', '.join(str(t[1]) for t in tables)}; rivers {', '.join(str(t[2]) for t in tables)}; not worked out {', '.join(str(t[3]) for t in tables)}")
