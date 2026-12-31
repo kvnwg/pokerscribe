@@ -1372,12 +1372,21 @@
    "name": "two-gears",
    "worth": "middle",
    "what": "Think with less doubt about the others' cards, and lean on the river, while everybody at the table looks strong",
-   "figure": "+0.26 ± 0.06 and +0.31 ± 0.09 bb/100 apart, at the outside bot; both fell only at weak players. The sign of who sits there holds on fresh cards: on in 95.2% of the pots at strong lab tables, wrongly in 1.5% at weak ones. A third form for the high gear comes in, the small step from the book on the river (+2.35 ± 0.38 and +2.09 ± 0.39 on two fresh sets of lab hands). Lab look, then the real files on free machines",
-   "where": "docs/research/runs/brainstorm/README.md",
+   "figure": "+0.26 ± 0.06 and +0.31 ± 0.09 bb/100 apart, at the outside bot; both fell only at weak players. The sign of who sits there holds on fresh cards: on in 95.2% of the pots at strong lab tables, wrongly in 1.5% at weak ones. A third form for the high gear comes in, the small step from the book on the river (+2.35 ± 0.38 and +2.09 ± 0.39 on two fresh sets of lab hands). READ on lab files, 31 December: no. `soft` +2.04 ± 0.94 at a stranger with our tree, -4.82 ± 0.76 at one with another; with a stricter line +1.19 ± 0.39 and -0.82 ± 0.16. The other forms add nothing or lose. Nothing went to the real files",
+   "where": "docs/research/runs/two_gears/README.md",
+   "state": "dropped",
+   "waits_for": []
+  },
+  {
+   "name": "siblings",
+   "worth": "big",
+   "what": "Is a strong player's family worth knowing: a file of the same recipe with other dice, as an adviser among strong strangers",
+   "figure": "somebody who knows the strangers by heart would win 68.5 ± 2.3 bb/100 more in pots of two after the flop (lab), the wrong stranger's idea loses 13.5; nobody has asked what a sibling wins. A project if its best form wins 8 and the families part within 150 hands",
+   "where": "docs/research/runs/siblings/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/yardstick-2 since 30 December, 21:08 UTC",
-   "look_again": "2026-12-31"
+   "who": "claude/yardstick-2 since 31 December, 12:24 UTC",
+   "look_again": "2027-01-01"
   },
   {
    "name": "strong-map",
