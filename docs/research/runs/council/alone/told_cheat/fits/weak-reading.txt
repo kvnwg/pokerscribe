@@ -1,0 +1,14 @@
+formula, 64 evenings: over our file +83.10 ± 5.17, of it through the told door alone +4.71 ± 1.09
+    10 + 0.15: costs +0.01 ± 0.01; shuts us out in 0.0% of the hands in which we are open; of the players let in today 0.5% are over the line (some of them our untold door lets in all the same)
+    10 + 0.1: costs +0.30 ± 0.17; shuts us out in 0.2% of the hands in which we are open; of the players let in today 2.2% are over the line (some of them our untold door lets in all the same)
+amateur, 64 evenings: over our file +56.92 ± 5.16, of it through the told door alone +4.42 ± 1.49
+    10 + 0.15: costs +0.35 ± 0.32; shuts us out in 2.3% of the hands in which we are open; of the players let in today 5.4% are over the line (some of them our untold door lets in all the same)
+    10 + 0.1: costs +0.54 ± 0.57; shuts us out in 5.1% of the hands in which we are open; of the players let in today 11.3% are over the line (some of them our untold door lets in all the same)
+learned, 64 evenings: over our file +57.12 ± 2.57, of it through the told door alone +5.66 ± 0.99
+    10 + 0.15: costs +0.15 ± 0.11; shuts us out in 1.0% of the hands in which we are open; of the players let in today 5.8% are over the line (some of them our untold door lets in all the same)
+    10 + 0.1: costs +0.84 ± 0.30; shuts us out in 3.7% of the hands in which we are open; of the players let in today 12.6% are over the line (some of them our untold door lets in all the same)
+folk, 64 evenings: over our file +43.15 ± 3.91, of it through the told door alone +2.42 ± 0.79
+    10 + 0.15: costs -0.33 ± 0.15; shuts us out in 2.6% of the hands in which we are open; of the players let in today 19.7% are over the line (some of them our untold door lets in all the same)
+    10 + 0.1: costs -0.08 ± 0.37; shuts us out in 4.2% of the hands in which we are open; of the players let in today 27.3% are over the line (some of them our untold door lets in all the same)
+10 + 0.15: the three kinds +0.17 ± 0.11, the folk -0.33 ± 0.15: at most 1, worth it
+10 + 0.1: the three kinds +0.56 ± 0.22, the folk -0.08 ± 0.37: at most 1, worth it

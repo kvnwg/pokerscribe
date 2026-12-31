@@ -6,7 +6,7 @@
 
 **31 December, 15:44 UTC: the told form beside `second` again, 352 evenings: NOT DECIDED by its rule, because he stands on the bar itself.** He keeps **+4.8** bb/100 (5 allowed; middle 68% +3.3 to +6.2), by the upper worth of a strike +7.6 (7.5 allowed; +5.4 to +9.8). More evenings would hardly change that. The next section.
 
-**31 December, 19:51 UTC: a tighter line for the told door, our side: 10 + 0.15 costs us +0.17 ± 0.11 bb/100 at the three weak kinds and nothing at the folk (-0.33 ± 0.15), 10 + 0.1 costs +0.56 ± 0.22 and nothing (-0.08 ± 0.37).** Both pass our half of the rule (1 or less), for `next` as it was. His half, the cleverer cheat really played, is still running. The section "A tighter line for the told door".
+**31 December, 21:12 UTC: a tighter line for the told door, our side: for `next` as it was both lines pass** (10 + 0.15 costs +0.17 ± 0.11 bb/100 at the three weak kinds, 10 + 0.1 +0.56 ± 0.22, neither anything at the folk). **For the exam's new, braver form neither passes so far:** 10 + 0.15 costs +0.94 ± 0.39 at the kinds and +1.84 ± 1.35 at the folk (for the owner), 10 + 0.1 +1.60 ± 0.84 and +2.27 ± 1.29 (over 2, a no by the figure). Those errors are as big as the bars, so 32 more rounds are playing. The section "A tighter line for the told door".
 
 **Like you're five:** our bot may be brave against weak players. A cheat isn't weak, but he wants us to be brave, because he knows how to win from it. The new lock asks: "Do you play like any weak player I know?" A cheat who takes all he can doesn't, so the door stays shut.
 So he has to put on a costume: play like a weak player most of the time. A costume costs him chips. How many, and what is left?
@@ -171,6 +171,20 @@ The manager's order of 15:49 UTC: the next exam may bring a more daring council,
 "Shuts us out in": of the hands in which `next` is open at one of its decisions. **Both lines pass our half of the rule.** The most that a line could cost is what the told door brings by itself (4.4 to 5.7 at the three kinds, 2.4 at the folk); 10 + 0.1 gives away about a ninth of that. At the folk the hands that a line shuts didn't win anything here, so shutting them is free.
 
 **The exam's form has changed** (the manager, 19:40 UTC): now `next` with `deals=2&margin=0.7`, a braver council, so a shut door may cost it more. So 16 rounds more with those two words (64 evenings, the first 16 of each table above, so the two forms play on the same cards; `MORE='&deals=2&margin=0.7' tighter.sh weak`), begun after the figures above and before any of its own. Read once when whole. The number to go by is what a line costs above plus the difference between the two forms on these same evenings; the braver form's own figure stands beside it. The rule's bar is the same, 1 bb/100. His evenings wait for that hour. `claude/council-judge-1` prices 10 + 0.1 in that form as well, on other cards and with more evenings (`council/rest/DARING.md`); 10 + 0.15 stands only here. His ruler of this morning leaned against a braver form because each form was priced on the way of `next`; here the form that is priced leads its own way, so that doesn't apply.
+
+**The braver form, the first 16 rounds (64 evenings, whole at about 21:11 UTC, read once at 21:12).** What a line costs, bb/100 ± one standard error:
+
+| 16 evenings of each kind | braver form, 10 + 0.15 | `next`, the same evenings | **to go by** | braver form, 10 + 0.1 | `next`, the same evenings | **to go by** |
+|---|---:|---:|---:|---:|---:|---:|
+| `formula` | +0.58 ± 0.53 | +0.05 ± 0.05 | +0.54 ± 0.54 | +0.64 ± 0.56 | +0.23 ± 0.30 | +0.72 ± 0.62 |
+| `amateur` | +1.43 ± 1.58 | +0.67 ± 0.96 | +1.11 ± 0.81 | +0.71 ± 2.39 | +0.48 ± 0.93 | +0.76 ± 1.76 |
+| `learned` | +0.83 ± 0.66 | -0.20 ± 0.16 | +1.18 ± 0.66 | +2.56 ± 1.74 | +0.09 ± 0.24 | +3.31 ± 1.69 |
+| **the three kinds** | +0.95 ± 0.60 | +0.17 ± 0.32 | **+0.94 ± 0.39** | +1.30 ± 1.00 | +0.27 ± 0.34 | **+1.60 ± 0.84** |
+| **the open folk** | +1.76 ± 1.15 | -0.41 ± 0.23 | **+1.84 ± 1.35** | +1.61 ± 1.08 | -0.74 ± 0.56 | **+2.27 ± 1.29** |
+
+"To go by" is what was said above: the 64 evenings of `next` plus the difference on these 16. **By the figure 10 + 0.15 goes before the owner (the folk between 1 and 2) and 10 + 0.1 is a no (the folk over 2).** But the errors are as big as the bars: at the folk 10 + 0.1 could just as well cost 1. **What I wrote at 19:52, that I would take 10 + 0.1 for tonight, held for `next` as it was and doesn't hold for the new form.**
+
+**So more rounds (21:12 UTC, by the rule on errors above: over 0.5 means more, the figure plays no part):** 48 rounds of the braver form instead of 16, 192 evenings with the 64 that are read, no more after that. Read once when whole, by the braver form's own 48 evenings of each kind (they then weigh more than the way over `next`; the other number stands beside it). The error at the folk should come to about 0.65. His evenings wait again: a line that is a no on our side needn't be played.
 
 ### The rule (the manager's)
 

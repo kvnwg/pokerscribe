@@ -1,0 +1,10 @@
+10 + 0.15, formula: braver +0.58 ± 0.53, next on the same evenings +0.05 ± 0.05, difference +0.54 ± 0.54; next's 64 evenings and the difference +0.54 ± 0.54
+10 + 0.15, amateur: braver +1.43 ± 1.58, next on the same evenings +0.67 ± 0.96, difference +0.76 ± 0.74; next's 64 evenings and the difference +1.11 ± 0.81
+10 + 0.15, learned: braver +0.83 ± 0.66, next on the same evenings -0.20 ± 0.16, difference +1.03 ± 0.65; next's 64 evenings and the difference +1.18 ± 0.66
+10 + 0.15, the three kinds: braver +0.95 ± 0.60, next on the same evenings +0.17 ± 0.32, difference +0.77 ± 0.37; next's 64 evenings and the difference +0.94 ± 0.39
+10 + 0.15, the folk: braver +1.76 ± 1.15, next on the same evenings -0.41 ± 0.23, difference +2.17 ± 1.34; next's 64 evenings and the difference +1.84 ± 1.35
+10 + 0.1, formula: braver +0.64 ± 0.56, next on the same evenings +0.23 ± 0.30, difference +0.41 ± 0.59; next's 64 evenings and the difference +0.72 ± 0.62
+10 + 0.1, amateur: braver +0.71 ± 2.39, next on the same evenings +0.48 ± 0.93, difference +0.22 ± 1.66; next's 64 evenings and the difference +0.76 ± 1.76
+10 + 0.1, learned: braver +2.56 ± 1.74, next on the same evenings +0.09 ± 0.24, difference +2.47 ± 1.66; next's 64 evenings and the difference +3.31 ± 1.69
+10 + 0.1, the three kinds: braver +1.30 ± 1.00, next on the same evenings +0.27 ± 0.34, difference +1.03 ± 0.81; next's 64 evenings and the difference +1.60 ± 0.84
+10 + 0.1, the folk: braver +1.61 ± 1.08, next on the same evenings -0.74 ± 0.56, difference +2.35 ± 1.24; next's 64 evenings and the difference +2.27 ± 1.29
