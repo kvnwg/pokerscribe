@@ -2,6 +2,31 @@
 
 **Status, 18:45 UTC, 31 December 2026: the map stands for both strangers' tables and the outside bot's. (1) The moves that two files agree on carry over, by the rule written beforehand: on fresh hands +5.5 ± 1.1 bb/100 over the thinking bot at both strangers' tables, +4.3 ± 1.3 at the outside bot's. On the real files `four-flopturn` as the second one wins in all but loses at a coarse stranger's table, so it stays off. (2) Several files are better than two: the move with the largest mean lead over four files is +6.8 ± 1.3 at the outside bot's table on 36,000 fresh hands, 4.1 ± 1.1 more than two files that agree, again by a rule written beforehand. It is built, off unless named. (3) One of the files should be a coarse one: at a coarse stranger's table it adds 5.6 ± 0.7 and nowhere does it cost anything; fine files alone lose 5 to 9 there.** Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. **On the river the form to build first, for a gear that is shut at weak tables, is `blind=0.05&step=4`: +2.35 ± 0.38 over today's river moves, confirmed on fresh hands with +2.09 ± 0.39 (all of it at A's table, nothing lost at B's), where `blind=0.05` alone catches 0.1, `leaning=river` 0.3, both 0.5, and `known=0` loses 1.7. Level with it, and winning at both tables: the moves that two files agree on, all-ins left out, +2.34 ± 0.20.** $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
 
+## The three best guesses: what would win most for the least work
+
+**Like you're five.** Somebody who knew the others by heart would win a lot more from them. We can't know them. But we can ask a few files of ours that learned the game in different ways: "what would *you* do here?" Where most of them see the same better move, it is usually really better. That is the only new thing on this whole map that wins at every kind of table. So all three guesses are the same idea in three places, with the same files in memory.
+
+bb/100 over today's bot, lab files, one move at a time, on fresh hands and by rules written beforehand where it doesn't say otherwise:
+
+| | Where | What it won | What a knower would win there | Work that is left |
+| --- | --- | ---: | ---: | --- |
+| **1** | **Pots of two after the flop: several files, one of them a coarse one** | **+8.9 ± 1.0** at the three tables, +13.8 ± 1.6 at the coarse stranger's | 65 to 83 | The files are made and three sessions are on it. The coarse one has to be in, and the safe form has to reach the flop and the turn |
+| **2** | **Three or more in: the same files** | **+1.1 ± 0.2** at both strangers', +1.0 ± 0.3 at the outside bot's | 6 to 7 | The words for it rest in these pots today, so a small change of the engine, and nobody that I know of is on it |
+| **3** | **Before the flop: the same files** | +0.8 ± 0.3 for two that agree, *found after the fact* | 9 | Our bot doesn't think there at all, so time costs nothing. Counted tonight on 8,000,000 fresh hands (at the end of this page) |
+
+**What to know about the first one.**
+
+- **More than half of it lies before the river:** +2.5 ± 0.3 on the flop, +2.4 ± 0.4 on the turn, +4.0 ± 0.9 on the river. The flop's part is the surest of all (9 errors), and it is the street where nobody has a figure on the real files yet.
+- **Without a coarse file it is dangerous.** Fine files alone lose 5 to 9 at the coarse stranger's, whatever card groups they have. On the real files it was the same: the step by the files' mean loses 4.8 ± 0.3 on the river at `small`, and wins 3.0 ± 0.3 and 2.1 ± 0.3 at the other two (`../lean_on_several/`; at `small`'s own table nobody coarse was asked). `coarse` is in the panel and in the manager's test of our own four on the river (`OWN_LEAN.md`), which also plays once without it. **My forecast for both: at `small` the coarse file makes the difference, elsewhere it costs nothing.**
+- **The form to take on is probably the leaning, not the step.** An enemy who knows our whole way of playing wins 2.2 ± 0.1 more on the river from lean 0.5 than from today's thinking, 11.2 ± 0.2 more from lean 0.75, and 12.4 from the plain file (claude/search-road-1, 18:57 UTC). Nobody has asked what he wins from the step. I'd expect it to be near the plain file's, since it is one move for sure where the thinking mixes. So the step wins more from players who don't study us, the leaning is safer, and lean 0.5 with the coarse file in it, on all three streets, is my first pick.
+- **How much of it is left in a whole evening?** One figure says that the lab's aren't air: at the outside bot's table two files that agree won +2.65 ± 0.91 here, one move at a time, and +2.24 ± 0.41 on the real files in whole evenings.
+
+**What I'd leave alone, though it looked good on this map:**
+
+- **The river form `blind=0.05&step=4`,** my first pick of last night. One move at a time it wins (+1.9 ± 0.5 at the outside bot's), but as the high gear of a whole bot it won only at a table of our own tree and lost 0.8 ± 0.2 at another's (`../two_gears/`, 12:38 UTC). That is the warning for everything in the table above: only whole evenings count in the end.
+- **Playing like somebody who knows *another* stranger** (-13.5 ± 2.2), **our own file's idea alone** (-7.2 ± 2.1), **more all-ins:** all three lose.
+- **More of the same:** a near relative as the only second voice wins nothing (`near` alone by the mean is no better than the pair, and at the coarse stranger's it loses 8.8 ± 1.9). Four times the practice and more bet sizes were tried by others and won nothing in the whole bot.
+
 ## The question
 
 At a table with five strong strangers our bot makes its moves. Somebody who knows the strangers' files by heart (their chances, not their cards) looks at each of our decisions: which move would have been best, and by how much, if our bot plays on as before? Summed over 100 hands and split by where it is, that is the map.
@@ -48,7 +73,7 @@ Practice that never counts: 1,321,900. Run by [`play.sh`](play.sh), read by [`re
 
 **The other session's figure for three or more in** (at most +7.0 ± 0.5 bb/100 on the flop and the turn) is on another lab file, so that part is counted again here with these files; it has the river too.
 
-**A check of the program:** what our file wins at each table by the first decisions' figures has to be what it wins when the hands are simply played. Read so far with [check.py](check.py) (big blinds a hand of the kind counted, what the played hands won less the figure; this line had it the wrong way round until 20:10 UTC on 31 December):
+**A check of the program:** what our file wins at each table by the first decisions' figures has to be what it wins when the hands are simply played. Read so far with [check.py](check.py) (big blinds a hand of the kind counted, what the played hands won less the figure; this line had it the wrong way round until 20:03 UTC on 31 December):
 
 | Row | Difference |
 | --- | ---: |
