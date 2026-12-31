@@ -1,6 +1,6 @@
 # Big pots: ask our other files when three or more are in
 
-31 December 2026, $0. **Status, 22:50 UTC: the plan stands and the engine is ready. Nothing is played yet that counts.**
+31 December 2026, $0. **Status, 22:47 UTC: the plan stands and the engine is ready. Nothing is played yet that counts.**
 
 **Like you're five.** When only one other player is left in a hand, our bot stops and thinks. When two or more others are left, it doesn't: that is too much to think about, so it plays what it once learned by heart. In our small lab we tried something cheap there: our bot asks four friends, other files of ours, "What would you do, and how good is it?" In the lab that won. Now we want to know if it also wins with the real, big files.
 
@@ -23,7 +23,7 @@
 
 ## The rule, written before any hand of the test is played
 
-(Written 20:47 UTC; the number of evenings 22:50 UTC.) One set, **120 evenings of 150 hands a table**. Nobody looks at a figure before it is whole: every evening at every table. Until then [`read.py`](read.py) shows only how many are there, the errors, and the hours that are left. **YES** if all of these hold, else **NO**:
+(Written 20:47 UTC; the number of evenings 22:47 UTC.) One set, **120 evenings of 150 hands a table**. Nobody looks at a figure before it is whole: every evening at every table. Until then [`read.py`](read.py) shows only how many are there, the errors, and the hours that are left. **YES** if all of these hold, else **NO**:
 
 1. at all four tables together, each counted alike, at least **2.5 errors** over nothing;
 2. at the three strangers' tables together at least **1.5 errors** over nothing;
@@ -37,7 +37,7 @@
 
 **Yes, easily.** Two bots are held against each other on the same cards, and they differ only in 5 or 6 of 100 hands. So nearly all of the luck falls away.
 
-**Practice in the lab** (8 evenings of 150 hands a table with the kit itself, lab files, practice cards, never counted):
+**Practice in the lab** (8 evenings of 150 hands a table with the kit itself, lab files, practice cards, never counted; twelve were planned, and I stopped after eight to free the machine for the next count):
 
 | Five of | Noise of one evening, bb/100 | Seconds of one core for it | The figure (practice, it says nothing) |
 | --- | ---: | ---: | ---: |
