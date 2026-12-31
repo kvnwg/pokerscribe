@@ -57,7 +57,16 @@ Measured on 31 December with the lab's files on practice seeds. Noise and time a
 - **And at each decision not only the dealt hand is judged** but a fortieth of all the hands that we could hold, about 30, each against every hand that the others could hold by their own chances (`--own-parts 40`, `--ways all`).
 - Together that is a twentieth of the first line's variance, for three times its time and with two arms in place of one.
 
-SIZES
+**The order.** `second` and `small`, which are noisy, come every round; the outside bot and the thinkers every other round, since the thinkers take twice as long and swing half as much. Each table still counts alike in the end.
+
+**So long it takes. This is an estimate, good to a factor of two** (the lab's noise; its times, two and a half times over, which is what the manager's first block on the real files says: 8 minutes against 3.3 here). Two rounds are 4 evenings each of the outside bot and the thinkers and 8 each of `second` and `small`: about 2 hours of one machine, and an error of about 1.1 bb/100 for all four tables.
+
+| Error of all four together | Rounds | Hours of machines |
+| --- | ---: | ---: |
+| 0.5 (what the rule asks) | 10 | 9 |
+| 0.25 | 37 | 37 |
+
+So ten machines from 09:00 UTC are near 0.25 for `four-flopturn` at about 13:00. **`near` on one machine isn't enough by then:** four hours give an error of about 0.75, and 0.5 takes about nine. It needn't cost anybody else an hour of practice: that machine plays on alone until about 18:00 UTC. `read.py` says after the first rounds how it really is.
 
 **The clock:** before its blocks every machine asks both bots the same moves of 30 hands, one after the other, with nothing beside them. In the lab the word adds a tenth of a second to a move on the flop and the turn.
 
@@ -77,6 +86,7 @@ bash docs/research/runs/strong_map/kit/play.sh stop
 - Without `SECOND_ADVISER=` it looks for `~/bots/near/near.bps` and `~/abstraction/k60n`. It has to be the same file after every stop; another one is refused.
 - The first line, once, gives it a tree of its own, so nothing that the machine works on is touched. `look` says what it is doing, `stop` stops it when something else goes first; at most the block in play is lost (4 evenings, about 10 to 20 minutes). After that, or after any other stop, the start line goes on where it was. With a later `UNTIL=` it plays longer.
 - The four tables come in turn, a block each. The rows are pushed unread every 15 minutes, on top of what the branch holds, one file and nothing else (so before anybody pushes other work there, pull). The last headline says how many blocks are there.
+- **The machine with `near` plays rounds of its own: `MACHINE=1/1 FROM=200`** (from commit 74b6c7d9357c2882c9cc7d98d978225437bdfaa7 on). As 1/10 it would get `small` nine times in its first ten blocks (the ten together get every table evenly, one alone doesn't), and `near` has nobody but that machine.
 - **More machines:** the same line with `MACHINE=K/N`. Those that have `near` need the very same `near.bps`; those without it leave that arm out, and `near` counts on the others alone. If only some hold the outside bot, its table alone: `ONLY=outside MACHINE=K/N`, on evenings of its own.
 - **The first kit (commit ce63a8097) plays other hands with other noise, and its rows are never read here.** This one has a folder of its own (`~/two-files-2`), its own packs (`kit/rows-2/`), and doesn't start as long as the first still runs on the machine: `stop` from that one's tree first. Card groups that the first one built are used.
 
