@@ -2,7 +2,7 @@
 
 31 December 2026, $0, offline, on one free machine, asked for by the manager. It adopts nothing and changes no gate. The plan below was written before the first figure; what came out stands first.
 
-## THE RIVER, READ ONCE (31 December 2026, 16:35 UTC): YES, and the repeat has begun
+## THE RIVER, READ ONCE (31 December 2026, 16:31 UTC): YES, and the repeat has begun
 
 240,000 hands and about 24,000 river decisions at each table. bb/100 over all hands, today's river thinking is 0:
 
@@ -18,6 +18,7 @@
 - **Both shares say yes by the line written before:** each is more than 2 errors better than the step at the three tables together (0.25 only just: 2.1 errors; 0.5 by 4.6), and neither is behind today's thinking anywhere.
 - **It wins at every table, also at `small`,** where the step by the same files loses 5 bb/100. The step wins more at the other two tables, but it plays another move in 45 of 100 decisions, and where the files are wrong it pays for all of them. The leaning solve changes 11 of 100 and keeps its balance.
 - **The other files do help:** lean 0.5 on all of them wins +1.06, on `five` alone +0.58.
+- **The gain isn't one lucky corner** (a look at the same rows, deciding nothing). Lean 0.5 at the three tables: with nothing to call +0.47, +0.71 and +0.60, facing a bet +0.64, +0.43 and +0.33; in pots up to 20 bb +0.12 to +0.26, from 20 to 60 bb +0.35 to +0.51, over 60 bb +0.34 to +0.61, every one of them by at least 2 errors. It isn't a rule like "call more" either: it moves about 0.4 of 100 decisions from folds to calls, and the rest is the same moves with other hands.
 - **This is one river decision at a time, paid by three tables of which two are cousins.** It isn't yet a figure of the whole bot.
 
 Output of the reader: `river.txt`. Rows: this branch, `rows/` (blocks 1 and 2), and the six machines' branches (quick-bot-1, shared-tree-lines-2, week-bot-1, anchored-1, search-road-lines-1, search-road-lines-2), in the same folder there.
@@ -80,6 +81,15 @@ Anything else is a no. Two shares are two tries, so **a yes has to show again**:
 Only after a yes that stands comes the turn, with the same tables, forms and line (`lean-streets=turn+river`).
 
 Beside it, deciding nothing: how often each form plays otherwise than today, and seconds a move on one core.
+
+## The turn (written at 16:42 UTC, before a row of the repeat was read)
+
+It starts only if the river's yes stands. The same three tables, the same files, the same way to pay; `lean-streets=turn`, and only turn decisions are judged (`strong_map --to 2`).
+
+- **One share decides: lean 0.5.** One share is one try, so the turn needs no repeat of its own. The control (0.5 on `five` alone) and 0.75 are played beside it and decide nothing. 0.25 is left out: it won least on the river, and each form costs time.
+- **The line is the same:** better than the step by the mean at the three tables together by 2 errors; or as good (within one error, or ahead) and at no table under today's thinking.
+- **36,000 hands at each table**, about 6,300 turn decisions: a turn decision takes about ten times as long as one on the river, since every form works out what the river is worth by itself. Six machines, about two hours each. The error will be larger than on the river, by about 2.5 times.
+- Seeds 311 to 313.
 
 ## How many hands, and seeds
 

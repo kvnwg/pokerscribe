@@ -1,26 +1,25 @@
 #!/bin/bash
 # The blocks of README.md here that free machines play (4 cores, 15 GB of memory, $0). Rows are never read here: they go packed to the machine's own branch, and claude/search-road-1 reads them once.
 #   COMMIT=<40 letters> MACHINE=1/6 BRANCH=claude/its-own bash docs/research/runs/lean_on_several/free.sh       starts it detached and comes back at once. The same line goes on after any stop
-#   RUN=again ... or RUN=turn SIZE=... ...      the river again on fresh hands, or the turn: the same machines, only when the manager says so
+#   RUN=again ... or RUN=turn ...      the river again on fresh hands, or the turn: the same machines, only when the manager says so
 #   [RUN=...] bash .../free.sh look    what it is doing
 #   [RUN=...] bash .../free.sh stop    stops it: at most the block in play is lost
 # It runs from a tree that holds COMMIT to the letter: git fetch origin COMMIT; git worktree add --detach ~/lean-tree COMMIT; and the start line from there.
-# It checks the files by their sha256, builds card groups that are missing (k200 and k200-second: about 20 minutes), builds strong_map, plays its two blocks of 40,000 hands (about 15 minutes each) and pushes after each.
+# It checks the files by their sha256, builds card groups that are missing (k200 and k200-second: about 20 minutes), builds strong_map, plays its blocks (the river: two of 40,000 hands, about 15 minutes each; the turn: three of 6,000, about 40 minutes each) and pushes after each.
 # The try: PRACTICE=1 with SIZE (hands a block) and REMOTE (another repository); its hands are those of the seeds 281 to 283 and never counted.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 
-# What there is to play. RUN: the seeds of the tables `outside`, `second` and `small`, and the street that it begins on.
-RUN=${RUN:-river}; SIZE=${SIZE:-40000}
+# What there is to play. RUN: the seeds of the tables `outside`, `second` and `small`, and the street.
+# Who plays what, by MACHINE: its table and its blocks. Block k is the hands from k x SIZE on. On the river blocks 0 and 1 of every table are played by claude/search-road-1 itself, on the turn none.
+RUN=${RUN:-river}
+TABLE_OF=(- outside outside second second small small)
 case $RUN in
-  river) SEEDS=(1322291 1322292 1322293) STREET=3;;
-  again) SEEDS=(1322301 1322302 1322303) STREET=3;;
-  turn)  SEEDS=(1322311 1322312 1322313) STREET=2;;
+  river) SEEDS=(1322291 1322292 1322293) STREET=3 BLOCKS_OF=(- "2 3" "4 5" "2 3" "4 5" "2 3" "4 5") SIZE=${SIZE:-40000};;
+  again) SEEDS=(1322301 1322302 1322303) STREET=3 BLOCKS_OF=(- "2 3" "4 5" "2 3" "4 5" "2 3" "4 5") SIZE=${SIZE:-40000};;
+  turn)  SEEDS=(1322311 1322312 1322313) STREET=2 BLOCKS_OF=(- "0 1 2" "3 4 5" "0 1 2" "3 4 5" "0 1 2" "3 4 5") SIZE=${SIZE:-6000};;
   *) echo "RUN=river, again or turn"; exit 1;;
 esac
-# Who plays what, by MACHINE: its table and its blocks. Block k is the hands from k x 40,000 on; blocks 0 and 1 of every table are played by claude/search-road-1 itself.
-TABLE_OF=(- outside outside second second small small)
-BLOCKS_OF=(- "2 3" "4 5" "2 3" "4 5" "2 3" "4 5")
 
 J=docs/research/runs/lean_on_several
 export W=$HOME/lean-free/$RUN${PRACTICE:+-try} STREET; export O=$W/out; mkdir -p "$O"
@@ -38,7 +37,6 @@ fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit from the headline"
 [[ "${MACHINE:-}" =~ ^([1-6])/6$ ]] && N=${BASH_REMATCH[1]} || fail "MACHINE=1/6 to 6/6"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] && [ "$BRANCH" != claude/search-road-1 ] || fail "BRANCH=... this machine's own branch"
-[ "$RUN" != turn ] || [ "$SIZE" != 40000 ] || fail "RUN=turn needs SIZE=... (hands a block) from the headline: the turn's thinking takes far longer, and its size is set after the river is read"
 export COMMIT MACHINE BRANCH RUN SIZE
 TABLE=${TABLE_OF[N]} BLOCKS=${BLOCKS_OF[N]} NAME="LEANING ON SEVERAL FILES${PRACTICE:+, PRACTICE}, $RUN, MACHINE $N OF 6"
 

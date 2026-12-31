@@ -10,6 +10,7 @@ from math import sqrt
 
 FORMS = ["lean 0.25", "lean 0.5", "lean 0.5 on five alone", "lean 0.75 (a look)"]
 STEP, SHARES = "the step by the mean", FORMS[:2]
+TURN = FORMS[1:], FORMS[1:2]  # the turn: no 0.25, and 0.5 alone decides
 
 
 def rows(paths, street):
@@ -70,9 +71,12 @@ def mean(figures):
 
 
 def main(args):
+    global FORMS, SHARES
     street = 3
     if args[0] == "--street":
         street, args = int(args[1]), args[2:]
+    if street == 2:
+        FORMS, SHARES = TURN
     tables = [table(a.split(","), street) for a in args]
     cell = lambda f: f"{f[0]:+.2f} ± {f[1]:.2f}"
     print(f"hands {', '.join(str(t[2]) for t in tables)}; decisions in 100 hands {', '.join(f'{100 * t[3] / t[2]:.1f}' for t in tables)}\n")
