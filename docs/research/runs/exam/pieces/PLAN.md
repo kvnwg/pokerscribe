@@ -1,6 +1,6 @@
 # The pieces' exam: our best bot with every piece that has passed
 
-**Status, 31 December 2026, 10:27 UTC: ready except for its words and its seeds; the practice evening is still running.** No counted hand is played, nothing is adopted. $0: 17 free machines.
+**Status, 31 December 2026, 11:40 UTC: ready except for its words and its seeds.** The practice evening went through (below). No counted hand is played, nothing is adopted. $0: 17 free machines.
 
 **Like you're five.** Several of us each built a new part for our bot, and each part was tried by itself. The parts that won go onto one bot. Then the bot with the new parts and our best bot of today sit down in the same chair with the same cards, many thousand times, and we count who has more. The new one has to be clearly better among strong players and must not be worse anywhere else.
 
@@ -25,7 +25,7 @@ adviser=four-flopturn many=1000/2000 gear=unsure/3/50/blind-river=0.05&step=4 do
 | `gear=` | in front |
 | `doubles=` (the smooth D) | into the council |
 
-Any other word is refused, and so is a path, a word that stands twice, or a sign that would end the word in the bot's name. `pieces.py names` prints both bots.
+`adviser-and=` and `adviser-form=` (several second files, claude/mixed-pots-1, not decided yet) aren't known here: this kit takes one second file. Any other word is refused, and so is a path, a word that stands twice, or a sign that would end the word in the bot's name. `pieces.py names` prints both bots.
 
 **`pieces.py close` checks all the rest,** and refuses if one thing is wrong: both bots of today are, letter for letter, those of `app/play/bots.py` and of their frozen pages; without the pieces the new name is the old one again; the second file is neither our own nor the file of anybody at a counted table, in any form; the engine of the commit knows every word; the seeds, every sha256 and the seconds are there; and these very words have been **tried** on this very engine (`pieces.py try`: a few practice hands at every kind of table, all bots as the exam plays them).
 
@@ -166,3 +166,12 @@ python3 docs/research/runs/exam/pieces/pieces.py close
 
 4. One commit (settings, `free.sh`). Then `pieces.py start COMMIT BRANCH BRANCH ..` prints the one text for all machines ([`START.md`](START.md)). Files: `five` with its mend, `small`, `second`, the outside bot, and `four-flopturn` (1.3 GB) on **every** machine if `adviser=` is in it.
 5. When all rows are there: `pieces.py collect BRANCH ..`, then `pieces.py read`, once.
+
+## The practice evening (31 December, 10:13 to 11:27 UTC)
+
+One machine as 1/1, through `free.sh`, on the joined engine with the 24 last cards, with `near` in the place of `four-flopturn` (which isn't on this machine), practice seeds, sessions of 20 hands, two a part, pushing to a copy of the repository.
+
+- **All 36 parts were played, packed, pushed, collected and read;** nothing crashed, nothing was missing, and the two parts that are played twice came out the same.
+- **The page says "the exam says nothing", as it must on 40 hands a part:** the bot that is bad for certain can't be refused yet.
+- **It found three faults, all mended:** `whole_clock` had moved to another crate, so the start would have stopped at the build; it wanted its table named in another way; and it thought on one core. After the mend the clock was run by itself. On 136 moves `next` takes 1.8 seconds on the flop in the middle and 3.8 at most, and the bot with the pieces the same with two in. With three and more in (`many=`) it takes 11.6 seconds on the flop in the middle and 13.6 at most, from seven moves.
+- **Not tried:** more than one machine; `four-flopturn` itself; `doubles=`; the exam's words, which are only tried on the day (`pieces.py try`).
