@@ -119,7 +119,9 @@ fn an_agreed_move_is_one_that_both_files_put_ahead() {
     let bot = today.advised_by(adviser(&ours, &second, &[]));
     // The same bot built by itself, with more cores for a move, and one with other dice.
     let (alone, dice) = (searcher(&ours).advised_by(adviser(&ours, &second, &[("cores", "3")])), today.advised_by(adviser(&ours, &second, &[("salt", "2")])));
-    let (mut asked, mut agreed, mut other, mut ranges) = (0, 0, 0, 0);
+    // And one that never makes a move that our file makes less than once in 100.
+    let braked = today.advised_by(adviser(&ours, &second, &[("least", "0.01")]));
+    let (mut asked, mut agreed, mut other, mut ranges, mut kept) = (0, 0, 0, 0, 0);
     play(&bot, 900, if cfg!(debug_assertions) { 12 } else { 40 }, |public, hand, two| {
         let (p, was) = (ask(&bot, public, hand), ask(&today, public, hand));
         assert_eq!(p, ask(&alone, public, hand), "side by side as alone, and asked again as before");
@@ -140,17 +142,22 @@ fn an_agreed_move_is_one_that_both_files_put_ahead() {
             }
             ranges += 1;
         }
+        let mut own = ActionProbs::new();
+        ours.action_probs(public, hand, &mut own);
+        let careful = ask(&braked, public, hand);
+        if careful != was && careful.as_slice().len() == 1 && careful != own {
+            assert!(own.prob(careful.as_slice()[0].0) >= 0.01, "{careful:?} {own:?}");
+            kept += 1;
+        }
+        // Another play than the thinking's: one agreed move, or the file's own mix after a move that the thinking didn't know.
         if p == was {
             return;
         }
-        // Another play than the thinking's: one agreed move, or the file's own mix after a move that the thinking didn't know.
-        let mut own = ActionProbs::new();
-        ours.action_probs(public, hand, &mut own);
         if p.as_slice().len() > 1 || p == own {
             return;
         }
         let (action, chance) = p.as_slice()[0];
-        assert!(chance == 1.0 && !all_in(public, action) && own.prob(action) >= 0.01, "{action} {own:?}");
+        assert!(chance == 1.0 && !all_in(public, action), "{action} {own:?}");
         // By thousands of other draws the pick is the best or close to it for our own file as for the second one: its lead can't be far below nothing.
         let moves: Vec<Action> = own.as_slice().iter().chain(was.as_slice()).map(|x| x.0).chain([action]).fold(Vec::new(), |mut all, a| { if !all.contains(&a) { all.push(a) } all });
         let mix: Vec<(usize, f64)> = was.as_slice().iter().map(|x| (moves.iter().position(|&a| a == x.0).unwrap(), x.1)).collect();
@@ -163,8 +170,8 @@ fn an_agreed_move_is_one_that_both_files_put_ahead() {
         agreed += 1;
     });
     let counts = bot.adviser().unwrap().counts();
-    println!("{asked} asked, {agreed} agreed, {other} otherwise with other dice, {ranges} ranges, {counts:?}");
-    assert!(asked > 15 && agreed > 3 && other > 0 && ranges > 0 && counts.agreed >= agreed);
+    println!("{asked} asked, {agreed} agreed, {other} otherwise with other dice, {ranges} ranges, {kept} with the brake, {counts:?}");
+    assert!(asked > 15 && kept > 3 && agreed > 3 && other > 0 && ranges > 0 && counts.agreed >= agreed);
 }
 
 #[test]
