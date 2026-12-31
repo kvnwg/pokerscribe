@@ -1,6 +1,6 @@
 # A strong stranger in the notes: a third answer beside "weak" and "one of us" ($0)
 
-**Status, 31 December 2026, 06:20 UTC, all three steps are read: a third answer from other strong files cuts the wrong "he is weak" to a quarter, but in chips B told that it sits alone passes neither table yet.** At the strong tables it loses 0.53 ± 0.26 bb/100 (lower end -1.04, the line was -0.75). With two weak players of five it wins 3.1 ± 1.9 more than today's bot, and two errors were asked for. **Untold it is safe at the strong tables** (-0.05 ± 0.06) **and wins nothing more than today's bot with two weak ones** (-1.6 ± 1.4). The cheap form, our own file made flatter, did nothing (0.97 times). At the weak tables it can't be told from the rise (-2.2 ± 3.5). **A cheat gains nothing from it that shows in chips:** ours open to him in 2 more of 100 hands in one of three ways of acting, and in the two cheaper ways in none. Our best bot since 31 December (`../../exam/told/FROZEN_NEXT.md`) doesn't use the third answer. Our own bots and the outside bot, offline, $0. Seeds 1,320,921 to 1,320,960 (`strong-stranger` in `../../../seeds.json`). Nothing here adopts anything.
+**Status, 31 December 2026, 06:08 UTC, all three steps are read: a third answer from other strong files cuts the wrong "he is weak" to a quarter, but in chips B told that it sits alone passes neither table yet.** At the strong tables it loses 0.53 ± 0.26 bb/100 (lower end -1.04, the line was -0.75). With two weak players of five it wins 3.1 ± 1.9 more than today's bot, and two errors were asked for. **Untold it is safe at the strong tables** (-0.05 ± 0.06) **and wins nothing more than today's bot with two weak ones** (-1.6 ± 1.4). The cheap form, our own file made flatter, did nothing (0.97 times). At the weak tables it can't be told from the rise (-2.2 ± 3.5). **A cheat gains nothing from it that shows in chips:** ours open to him in 2 more of 100 hands in one of three ways of acting, and in the two cheaper ways in none. Our best bot since 31 December (`../../exam/told/FROZEN_NEXT.md`) doesn't use the third answer. Our own bots and the outside bot, offline, $0. Seeds 1,320,921 to 1,320,960 (`strong-stranger` in `../../../seeds.json`). Nothing here adopts anything.
 
 **Like you're five.** Our robot has a notebook. For every player it asks one question: "Is that a weak player, or is it my own brother?" If it is surely a weak one, the robot plays tricks to win more from him. But some players are neither: they are strong, only not our brothers. The notebook has no word for them, so it guesses, and now and then it writes "weak" beside somebody strong. Then the robot plays tricks on somebody who doesn't fall for them, and loses. We give the notebook a third word, "strong stranger", and look at how much less often it is wrong.
 
@@ -173,6 +173,20 @@ So it helps there as much as anywhere, and what it takes from the weak ones it t
 **Looked at afterwards, deciding nothing: the gain over today's bot is one kind of player.** Against `gut` B told with the third answer wins 16.1 ± 6.2 more than today's bot. The mean of the four other kinds is -0.1: +2.4, +0.5, -1.9 and -1.5, each with an error of 3 to 4. So nobody should read the +3 as "at a table with two weak ones". 
 
 **The real file wins less with the word than the lab did.** In the lab ([`../alone/SITS_ALONE.md`](../alone/SITS_ALONE.md), part 1) B told was +9.9 ± 2.0 ahead of today's bot at two weak of five: +31.0 at `gut`, +4.6 in the mean of the four others. Here it is +4.4 ± 2.1: +17.9 at `gut`, +1.1 in the mean of the four others. The strangers and the cards differ, so the two aren't a clean pair. But whoever weighs what the word costs at strong tables against what it brings at mixed ones should take the real file's figures.
+
+## Step 2, A told beside it (read once, 31 December, 07:14 UTC; it decides nothing)
+
+A is B with `bluffs=agree`, the form that bluffs more when the kinds agree. The same cards, told that it sits alone, with its rise and with the third answer (A3). bb/100, priced (`results/a_beside.txt`):
+
+| | Strong tables, over the plain file | Open there | Two weak of five, over today's bot |
+| --- | --- | --- | --- |
+| A told | -0.76 ± 0.45, lower end -1.64 | 1.52% | +6.16 ± 2.06 |
+| **A3 told** | -0.63 ± 0.28, lower end -1.18 | 0.48% | **+7.54 ± 2.04** |
+| A3 less A | +0.13 ± 0.48 | | +1.38 ± 0.82 |
+
+- **The same picture as with B:** the third answer opens the gate against strong strangers a third as often, and the chips there don't come back above the line of -0.75.
+- **With two weak ones of five it costs A nothing.** B3 stood 1.31 ± 0.99 below B there, A3 stands 1.38 ± 0.82 above A. Both are within two errors of nothing.
+- A3 has the highest figure of all forms at that table. It isn't tested against B3 here, and nobody planned to choose by it. Our best bot since this morning goes another way (`door`, `fits`, `shout`), so nothing follows from this.
 
 ## Step 2, the weak tables (read once, 10:04 UTC)
 

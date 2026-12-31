@@ -2,7 +2,7 @@
 
 **The plan was written on 30 December 2026, before any card was dealt for it.** $0, offline, our own programs only.
 
-**Step 1 is passed by both shapes (12:50 UTC):** the made-up crowd lies like the recorded one, and it plays like it. The largest difference in ten habits is 0.8 points, and 2 were allowed. **Step 2 is passed too (15:03 UTC), with the small shape:** the made-up people foretell what players do as well as the 283 rows, and 21 figures are enough. What is left is step 3, the chips. Nothing is adopted.
+**Step 1 is passed by both shapes (12:50 UTC):** the made-up crowd lies like the recorded one, and it plays like it. The largest difference in ten habits is 0.8 points, and 2 were allowed. **Step 2 is passed too (15:03 UTC), with the small shape:** the made-up people foretell what players do as well as the 283 rows, and 21 figures are enough. **Step 3 is passed too (read once, 31 December 2026, 07:12 UTC):** over 5,040 sessions at weak tables the bot with the made-up people is 0.60 ± 0.49 bb/100 ahead of the one with the rows, and among strong strangers it plays the same (+0.05 ± 0.07). So the smooth D may go along in the next whole bot, and that bot's own exam decides. Nothing is adopted, and the rows are still there.
 
 **Changed at 12:40 UTC, before anything was read, after the manager's answer:** step 3 is a screen and adopts nothing. What passes goes along in the next whole bot, and that bot's own exam, with its usual bars, takes it or not. So step 3 is read once instead of twice, and nobody's bar is stretched. The rows leave only when our best bot no longer reads them.
 
@@ -124,26 +124,56 @@ B with the new D against B with the old one, the same cards, the same players. B
 
 **Read once,** when all shares have said that they are done, and only if every weak kind has at least 900 sessions. `read.py` prints no figure before that.
 
+**What came out: passed, all four rules** (read once, 31 December 2026, 07:12 UTC, all 441 blocks, `results/step3.txt`). 1,008 sessions of 300 hands at each table, bb/100, priced:
+
+| | New D less the rows | Hands in which the council is open, new and old | Asked |
+| --- | --- | --- | --- |
+| `formula` | +0.19 ± 1.00 | 81.2% and 81.4% | not behind by more than 2.5 errors |
+| `amateur` | +0.01 ± 0.94 | 77.8% and 78.1% | the same |
+| `learned` | +1.03 ± 0.72 | 63.3% and 63.4% | the same |
+| Folk | +0.95 ± 1.02 | 74.7% and 74.5% | the same |
+| `gut` | +0.84 ± 1.63 | 79.0% and 79.6% | the same |
+| **The five weak kinds** | **+0.60 ± 0.49**, less 2.5 errors -0.63 | 75.2% and 75.4% | above -2.0 |
+| Five copies of `small`, of `second` | +0.11 ± 0.11, -0.01 ± 0.09 | 0.45% and 0.46%, 0.16% and 0.17% | |
+| **Strangers, both** | **+0.05 ± 0.07**, less 2.5 errors -0.13 | 0.96 times as often | above -0.5, and 1.1 times at most |
+
+- **No kind of weak player is behind,** and the bot opens to them as often as before. The +0.60 is no gain that we may claim: it is 1.2 errors, and in plain chips it is +0.03 ± 0.71.
+- **What this doesn't say:** it was played with B (`trim-rise-0.02`) without the thinking and without the new words of our best bot since 31 December (`door`, `fits`, `shout`, `ahead`, `trust`). Those let the council speak more often, so D speaks more often too. The crowd was tried in no trick of somebody who knows it either. The next whole bot's exam plays both.
+
 ### If it fails
 
 - Step 1 or 2 fails for both shapes: the rows can't be replaced this way. No third shape is tried on the same evenings.
 - Step 3 or the exam fails: the word stays off. Then there is a choice for Kevin that no figure can make: take D's rows out anyway and pay what was measured, or keep them.
 - Another way would then be single people from `people.bin` (kind P) in D's place. That file already keeps only a distribution. It is another question with another plan.
 
-## When our best bot no longer reads them, the rows go everywhere
+## What has to change, so that the rows go and the 21 numbers come
 
-That is after the exam and the owner's word, not before.
+**Nothing of this is done. It waits for the manager's word, and the rows themselves for the owner's yes to a bot that no longer reads them.** `main` doesn't know the word `doubles=` yet: its code stands on `claude/search-road-1` (commit 716a246f0).
+
+**First, the word (it changes no move of any bot that doesn't say it):**
+
+1. The commit 716a246f0 goes on today's `main`. The doubles were made faster there since, so four files clash (`src/doubles.rs`, `src/agent.rs`, `examples/players/seeds.rs`, `tools/exam/make_config.py`), all in lists or beside each other.
+2. `doubles` goes from the exam's list of forbidden words into `NEW_COUNCIL_MORE`, with `small` as the only value.
+3. The next whole bot's name says `doubles=small`. Its exam is the repeat on fresh cards.
+
+**Then, after that exam and the owner's yes, the rows go everywhere, in one commit:**
 
 | Where | What happens |
 | --- | --- |
-| `engine/crates/council/data/doubles.bin` | Network and bet sizes stay byte for byte. The rows make way for the distribution's figures |
-| The audit's `programs/pops/doubles-{big,small}-{even,odd}2.bin`, four files (`big-even2` is the same file as the council's) | The same, each with a fit of its own and the same rule of 100 people |
-| `examples/players/own.rs` (our own practice players, from the two odd files) and `tools/council`, which read those files | They draw from the distributions. Old figures made with the rows stay as they were read |
-| `tests/data/full-doubles.txt` and the tests that hold D's exact figures | Made again. A test checks that no file of the crate has a row a person |
+| `engine/crates/council/data/doubles.bin` | The network and the bet sizes stay byte for byte. The 283 rows are cut off: the number of people becomes 0 |
+| `engine/crates/council/data/styles.txt` | Only the small shape stays, 21 figures. `large` goes, and so do the seeds of the three other crowds |
+| `src/models.rs`, `files()` | The 16 doubles are the most unlike of the 283 people drawn with seed 1,321,581, for every council. `with_smooth` and the places behind the 16 go |
+| `src/doubles.rs` | `from_bytes` refuses a file with a row a person. `unlike` goes, `furthest` does its work |
+| `src/agent.rs`, the word `doubles=` | `small` stays as a word that changes nothing, so that the bot's name still reads. **`rows` and a name without the word are refused**, or an old name would quietly play another bot |
+| The audit's `programs/pops/doubles-{big,small}-{even,odd}2.bin`, four files (`big-even2` is the same file as the council's) | The same cut. The two odd ones (148 and 245 people) get a small shape of their own, by the same rule of 100 people a bell, before their rows go |
+| `examples/players/own.rs` (our own practice players, from the two odd files) | Its table of doubles, letter D, draws its people from those two shapes. Its figures from before and after can't be put side by side. **The exam's weak tables aren't touched:** none of their kinds reads these files |
+| `tools/council/job.py`, `make_config.py`, `prototype/spots.py`, `council_full_size/council.json`, the audit's `x24` scripts | They read the four files with their rows. They are finished runs: each gets a line that says from which commit it can be played again. No new form of them |
+| `tests/port.rs` and `tests/data/full-*.txt`, `tests/draws.rs`, `tests/shy.rs`, `tests/smooth.rs` | Whatever holds D's exact moves is made again. The comparison with the prototype move for move ends for councils with a D, since the prototype has the rows |
+| A new test | No file of the crate and none of the audit's four has a row a person: the number of people in them is 0, and each file is exactly as long as its network and its bet sizes |
 | `data/README.md` | Says what is in there now |
-| `look.py` here | Can't run any more. `look.txt` stays |
+| `look.py`, `examples/crowd.rs` here | Can't run any more without the rows. `look.txt` and `results/` stay |
 
-**The name of our best bot changes with its data.** Until the owner has said yes to a bot with the smooth D, the frozen one keeps the old file.
+**The name of our best bot changes with its data.** Until the owner has said yes to a bot with the smooth D, the frozen one keeps the old file. Afterwards the older bots can only be played from a commit before the change.
 
 **The history of the repository still holds the old rows** after that. Taking them out would mean rewriting it for everybody. That is Kevin's decision, and I don't propose it here.
 
@@ -179,10 +209,11 @@ Weak players come from the open ranges only: the exam's tuning seed 1,316,671 fr
 
 - **The program is written and its tests pass**, on `main` of 30 December with the word `draws=real` in it. It is off unless a name asks for it.
 - **Step 1 is passed by both shapes, step 2 by the small one.**
-- **Step 3 is being played, 65 of its 441 blocks are there** (18:53 UTC, 9 of the 16 shares have begun; shares 1, 4 and 12 to 16 have no rows yet). It stands still while bigger questions go first. Nobody has opened a row.
+- **Step 3 is passed as well** (31 December 2026, 07:12 UTC): all 441 blocks came from 16 shares on as many machines, no block came in two forms, and every form had the names and the 300 hands that the plan asks for. It was read once.
+- **What is next:** the word on today's `main`, then the next whole bot. See "What has to change" above.
 - **The kit was mended at 18:53 UTC, for shares that go on after another job.** Such a branch holds this kit's commit in its history, but the other job's programs on its tip. The old `free.sh` stopped there with "the programs here aren't those of ...", and in a new container it wouldn't have found its rows. Now it takes its programs back and finds the rows in the history. Tried against a local copy of the repository with a stand-in for the poker program: the old kit stops, the mended one finds the 3 blocks of before and plays only the 4 that are missing. **What plays is the same:** the engine, the forms, the shape and the cards are untouched, so the blocks of before count.
 - Also new: `free.sh pause` lets the block that plays end, pushes and stops. The last headline says "ALL ITS ROWS ARE THERE" only when the share is whole.
 - **For the reading:** `gather.sh FOLDER` takes each share's newest pack from the branches' history and shows only how many blocks there are; then `python3 read.py FOLDER/blocks`.
 - **A share is about 100 minutes.** A block took 3 minutes 42 seconds with the machine to itself (one block), and about 5 with tests beside it.
-- The practice evening of step 3 was never played: it was stopped after 90 seconds for the evening's checks, and the counted shares began meanwhile on the manager's word. So nothing told us beforehand whether the sizes are enough. If there are too few sessions, the screen fails by its own rule even for a D that is just as good.
+- The practice evening of step 3 was never played: it was stopped after 90 seconds for the evening's checks, and the counted shares began meanwhile on the manager's word. So nothing told us beforehand whether the sizes are enough. They were: the errors came out as planned, 0.49 at the weak tables and 0.07 among strangers.
 - The council's full tests with the smooth D in it all pass (18:36 UTC, 36 groups, 152 tests; 2 older ones are left out as always, they want a strategy file).
