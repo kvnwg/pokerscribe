@@ -305,6 +305,7 @@ def test_nothing_is_read_or_played_before_it_is_closed(raw, cfg):
 # --- the three cases --------------------------------------------------------------------------------------
 
 A, BOTH = "deals=2 margin=0.7", "deals=2 adviser=four-flopturn adviser-and=near adviser-form=least adviser-when=shut"
+LEAN = "deals=2 margin=0.7 fits=10:0.15 lean=0.5 lean-on=near lean-on=elder lean-streets=river"
 WEAK = {"formula": 4.0, "amateur": 4.0, "learned": 4.0}
 
 
@@ -322,12 +323,24 @@ def test_several_files_are_asked_and_each_word_comes_out_again(raw):
     said = {n: "{}?tables={}".format(*K.place_of(raw, n)) for n in ("four-flopturn", "near")}
     assert "&shared=off&deals=2|over:" in new and f"&adviser={said['four-flopturn']}&adviser-and={said['near']}&adviser-form=least&adviser-when=shut@patched:" in new
     assert X.advisers(cfg) == ["four-flopturn", "near"] and set(X.advisers(cfg)) <= set(X.needs(cfg, X.parts(X.chosen(cfg))["small-1"]))
-    for b in ("next", "B"):
-        name, words = raw["bots"][b]["name"], X.words_in(BOTH + " adviser-and=elder")
-        assert X.without(X.with_pieces(name, words), words) == name
+    for line in (BOTH + " adviser-and=elder", LEAN):
+        name, words = raw["bots"]["next"]["name"], X.words_in(line)
+        assert X.without(X.with_pieces(name, words), words) == name != X.with_pieces(name, words)
     assert X.bots(cfg)["bare"] == old.replace("&shared=off|", "&shared=off&deals=2|")
     for line in ("adviser=near adviser-and=near", "adviser=near adviser-and=elder adviser-and=elder", "adviser-and=near"):
         with pytest.raises(SystemExit, match="asked twice|stands twice|no adviser="):
+            X.right_pieces({**raw, "pieces": line})
+
+
+def test_leaning_on_files_and_a_tighter_door(raw):
+    cfg = {**raw, "pieces": LEAN}
+    new, old = X.bots(cfg)["both"], X.bots(cfg)["rival"]
+    assert "&fits=10:0.15&shout=1&" in new and "fits=10:0.2" not in new and "&fits=10:0.2&" in old and "&fits=10:0.2&" in X.bots(cfg)["on"] and X.case_of(cfg) == "both"
+    assert new.count("&lean-on=") == 2 and "&lean=0.5&lean-on=" in new and "&lean-streets=river@patched:" in new and X.advisers(cfg) == ["near", "elder"]
+    assert X.bots(cfg)["bare"] == old.replace("fits=10:0.2", "fits=10:0.15").replace("&shared=off|", "&shared=off&deals=2&margin=0.7|")
+    assert X.case_of({**raw, "pieces": "fits=10:0.1"}) == "a"
+    for line, says in (("lean=0.5", "go together"), ("lean-on=near", "go together"), ("lean=0.5 lean-on=near lean-on=near", "stands twice"), ("fits=0.1", "a sign"), ("fits=10:0.1&x=1", "a sign")):
+        with pytest.raises(SystemExit, match=says):
             X.right_pieces({**raw, "pieces": line})
 
 

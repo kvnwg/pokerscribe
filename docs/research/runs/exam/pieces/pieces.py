@@ -39,10 +39,12 @@ CLOCKS = 6          # so many machines ask the clock before they play
 # --- the words of the pieces ---------------------------------------------------------------------------
 
 # Where a word stands in the bot's name. A word that isn't here is refused: then somebody has to say here where it belongs.
-IN_THE_THINKING = ("adviser", "adviser-plays", "adviser-lead", "adviser-least", "adviser-streets", "adviser-salt", "adviser-when", "adviser-form", "adviser-and", "many", "more-turn", "more-river")
-IN_THE_COUNCIL = ("doubles", "deals", "margin")
+IN_THE_THINKING = ("adviser", "adviser-plays", "adviser-lead", "adviser-least", "adviser-streets", "adviser-salt", "adviser-when", "adviser-form", "adviser-and", "lean", "lean-on", "lean-streets", "lean-known", "lean-when", "many", "more-turn", "more-river")
+IN_THE_COUNCIL = ("doubles", "deals", "margin", "fits")
+INSTEAD = {"fits": "fits=10:0.2"}      # a word that takes the place of the one in next's council. The council of 30 December doesn't have it
 OTHER_BOOKS = ("doubles",)          # with these the two bots don't keep the same books
-FILES = ("adviser", "adviser-and")  # their value is a file's name in the settings. adviser-and may come again, once for each file
+FILES = ("adviser", "adviser-and", "lean-on")  # their value is a file's name in the settings
+AGAIN = ("adviser-and", "lean-on")  # these may come again, once for each file
 IN_FRONT = ("gear",)
 
 
@@ -58,23 +60,26 @@ def words_in(line):
         word, sign, value = x.partition("=")
         if not sign or not value or word not in (*IN_THE_THINKING, *IN_THE_COUNCIL, *IN_FRONT):
             sys.exit(f"{x}: no piece that this exam knows. There are {', '.join((*IN_THE_THINKING, *IN_THE_COUNCIL, *IN_FRONT))}, each as WORD=VALUE")
-        if word in dict(out) and word != "adviser-and" or (word, value) in out:
+        if word in dict(out) and word not in AGAIN or (word, value) in out:
             sys.exit(f"{word}= stands twice in the line")
-        if re.search(r"[|,@{}~]", value) or word != "gear" and re.search(r"[&:=?]", value) or ":" in value or value.startswith("/"):
+        if re.search(r"[|,@{}~]", value) or word not in ("gear", "fits") and re.search(r"[&:=?]", value) or word == "fits" and not re.fullmatch(r"\d+(\.\d+)?:\d+(\.\d+)?", value) or ":" in value and word != "fits" or value.startswith("/"):
             sys.exit(f"{x}: a sign that would end the word in the bot's name. A file is named by its name in the settings, not by its path")
         out.append((word, value))
     if any(w.startswith("adviser-") for w, _ in out) and "adviser" not in dict(out):
         sys.exit("a word about the adviser, and no adviser=")
+    if any(w.startswith("lean-") for w, _ in out) and "lean" not in dict(out) or "lean" in dict(out) and "lean-on" not in dict(out):
+        sys.exit("lean= and lean-on= go together, and the other words about leaning go with them")
     return out
 
 
 def advisers(cfg):
     """The files that are asked beside ours, by their names in the settings."""
-    names = [v for w, v in words_in(line_of(cfg)) if w in FILES]
+    words = words_in(line_of(cfg))
+    names = list(dict.fromkeys(v for w, v in words if w in FILES))
     for name in names:
         if name not in cfg["files"]:
             sys.exit(f"adviser={name}: no file of this name stands in the settings (\"files\")")
-    if len(set(names)) < len(names):
+    if len({v for w, v in words if w.startswith("adviser") and w in FILES}) < sum(w.startswith("adviser") and w in FILES for w, _ in words):
         sys.exit("a file is asked twice")
     return names
 
@@ -106,6 +111,8 @@ def with_pieces(name, words):
     for word, value in words:
         if word in IN_FRONT:
             name = once("both:", f"both:{word}={value}:", name)
+        elif word in INSTEAD:
+            name = once(f"&{INSTEAD[word]}&", f"&{word}={value}&", name)
         elif word in IN_THE_COUNCIL:
             if re.search(rf"[&?]{word}=", name):
                 sys.exit(f"{word}= stands in the bot's name already")
@@ -118,6 +125,9 @@ def with_pieces(name, words):
 def without(name, words):
     """The same name, the words taken out again: it has to be the bot that it was made from, letter for letter."""
     for word, value in words:
+        if word in INSTEAD:
+            name = name.replace(f"&{word}={value}&", f"&{INSTEAD[word]}&", 1)
+            continue
         name = name.replace(f"{word}={value}:" if word in IN_FRONT else f"&{word}={place_in(word, value)}", "", 1)
     return name
 
@@ -136,7 +146,7 @@ def bots(cfg, base="next"):
     said.update({"FILE_" + x.replace("-", "_"): "{}?tables={}".format(*K.place_of(cfg, x)) for x in advisers(cfg)})
     fill = lambda name: re.sub(r"\{(\w+)\}", lambda m: said[m[1]], name)
     old, new = fill(was), fill(with_pieces(was, words))
-    bare = fill(with_pieces(was, [x for x in words if not x[0].startswith("adviser")]))
+    bare = fill(with_pieces(was, [x for x in words if not x[0].startswith(("adviser", "lean"))]))
     how = "apart" if any(w in OTHER_BOOKS for w, _ in words) else "more"
     council = fill(cfg["bots"]["next"]["name"]).split("|over:")[0]
     on = council[council.index("council:"):]
@@ -388,7 +398,7 @@ def right_pieces(cfg):
     words = words_in(cfg["pieces"])
     if not words:
         sys.exit('"pieces" is empty: nobody has said yet what passed')
-    for b in ("next", "B"):
+    for b in ("next", "B") if case_of(cfg) == "b" else ("next",):
         name = with_pieces(cfg["bots"][b]["name"], words)
         if without(name, words) != cfg["bots"][b]["name"]:
             sys.exit(f"without its pieces the new bot isn't {b} any more: {name}")
@@ -400,8 +410,9 @@ def right_pieces(cfg):
             sys.exit("the second file is our own: two files that are one always agree")
     src = lambda path: "".join(open(os.path.join(K.ROOT, "engine/crates", path), encoding="utf-8").read() if os.path.exists(os.path.join(K.ROOT, "engine/crates", path)) else "" for path in path)
     code = {**dict.fromkeys(IN_THE_THINKING, ("search/src/over.rs", "search/src/adviser.rs")), **dict.fromkeys(IN_THE_COUNCIL, ("council/src/agent.rs", "council/src/models.rs")), "gear": ("search/src/gears.rs", "search/src/both.rs")}
+    code.update({w: ("search/src/lean.rs", "search/src/over.rs") for w in IN_THE_THINKING if w.startswith("lean")})
     for word, _ in words:
-        if f'"{word.removeprefix("adviser-") if word.startswith("adviser-") else word}"' not in src(code[word]) and f"{word}=" not in src(code[word]):
+        if f'"{word.removeprefix("adviser-").removeprefix("lean-")}"' not in src(code[word]) and f"{word}=" not in src(code[word]):
             sys.exit(f"the engine of this commit doesn't know {word}=: the pieces' engine has to come first")
 
 
@@ -789,7 +800,7 @@ if __name__ == "__main__":
         clean, cfg_ = lambda s: s.replace(os.path.expanduser("~"), "~").replace(K.work(), "{W}"), K.settings()
         if not line_of(cfg_):
             sys.exit('"pieces" is empty. PRACTICE=1 shows the practice\'s')
-        for b_ in ("next", "B"):
+        for b_ in ("next", "B") if case_of(cfg_) == "b" else ("next",):
             print(f"{b_}:\n{clean(bots(cfg_, b_)['rival'])}\n\nwith the pieces:\n{clean(bots(cfg_, b_)['both'])}\n")
         print(f"held against each other by {bots(cfg_)['more'].split(':')[0]}:")
     elif what == "try":

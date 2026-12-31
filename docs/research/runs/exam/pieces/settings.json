@@ -6,7 +6,7 @@
  ],
  "pieces": "",
  "pieces about": "ONE line, the words with a space between them, in any order: deals=2 adviser=near adviser-and=elder adviser-form=mean adviser-when=shut. pieces.py names shows where each word goes",
- "practice pieces": "adviser=four-flopturn adviser-when=shut",
+ "practice pieces": "deals=2 margin=0.7 adviser=near adviser-and=elder adviser-and=other adviser-form=mean adviser-when=shut",
  "base": "next",
  "bots": {
   "about": "Our best bots with their places open: {FILE} {MEND} {COUNCIL} {SEARCH}. next sits at the strong tables and before the attackers, B where weak ones sit (PLAN.md, Who sits)",
@@ -117,25 +117,25 @@
   "near": {
    "at": "~/bots/near/strategy.bps",
    "sha256": "6553e8b360dfb674a0fe019c60f9fe3634ec10a98ce3d149fbf0e708b14c7cb3",
-   "cards": "k60-near",
+   "cards": "k60n",
    "how": "one of the panel's advisers in its small form, comes through the manager"
   },
   "elder": {
    "at": "~/bots/elder/strategy.bps",
    "sha256": "83112ee50b1b970311e49048d2976e182406d04ba4098a1490696bb9e4d39c3a",
-   "cards": "k60-elder",
+   "cards": "k60e",
    "how": "one of the panel's advisers in its small form, comes through the manager"
   },
   "other": {
    "at": "~/bots/other/strategy.bps",
    "sha256": "c6b5b8c682fc57dd1550cd9119ddf3fc95cde37bfeaac6141751d6f6f732432b",
-   "cards": "k40-other",
+   "cards": "k40o",
    "how": "one of the panel's advisers in its small form, comes through the manager"
   },
   "coarse": {
    "at": "~/bots/coarse/strategy.bps",
    "sha256": "2b9a8acfe312dd856d0a15c2550d8666623b7ccfb82a164a6f2558e04411344c",
-   "cards": "k12-coarse",
+   "cards": "k12c",
    "how": "one of the panel's advisers in its small form, comes through the manager"
   }
  },
@@ -202,7 +202,7 @@
     "river.abs": "2f5dad0a9ddcbf23f1a2410858d3f23b87f07cc1a695832b80da9db7d85ef325"
    }
   },
-  "k60-near": {
+  "k60n": {
    "build": [
     "--buckets",
     "60",
@@ -211,7 +211,7 @@
    ],
    "sha256": {}
   },
-  "k60-elder": {
+  "k60e": {
    "build": [
     "--buckets",
     "60",
@@ -220,7 +220,7 @@
    ],
    "sha256": {}
   },
-  "k40-other": {
+  "k40o": {
    "build": [
     "--buckets",
     "40",
@@ -229,7 +229,7 @@
    ],
    "sha256": {}
   },
-  "k12-coarse": {
+  "k12c": {
    "build": [
     "--buckets",
     "12",
@@ -419,17 +419,23 @@
  "lines": {
   "about": "Made-up lines of the three cases, for `pieces.py sizes a|b|both` and the tries",
   "a": [
-   "deals=2"
+   "deals=2",
+   "margin=0.7"
   ],
   "b": [
-   "adviser=four-flopturn",
-   "adviser-and=near",
+   "adviser=near",
+   "adviser-and=elder",
+   "adviser-and=other",
+   "adviser-form=mean",
    "adviser-when=shut"
   ],
   "both": [
    "deals=2",
-   "adviser=four-flopturn",
-   "adviser-and=near",
+   "margin=0.7",
+   "adviser=near",
+   "adviser-and=elder",
+   "adviser-and=other",
+   "adviser-form=mean",
    "adviser-when=shut"
   ]
  },
