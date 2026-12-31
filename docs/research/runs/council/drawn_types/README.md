@@ -2,7 +2,10 @@
 
 **The plan was written on 31 December 2026, 12:13 UTC, before any card was dealt that counts.** $0, offline, our own programs only. It adopts nothing: what passes may go along in a next whole bot, and that bot's own exam decides.
 
-**Step 2 isn't passed (read once, 31 December 2026, 13:07 UTC): the 16 drawn players are out.** With them the four kinds foretell weak players 0.0089 ± 0.0016 bits worse. With 2.5 errors that is 0.0130, and 0.010 were allowed. By the plan no chips are played for them, and `types=drawn` stays off. The middle way, six of today's types and ten drawn ones, is asked the same once on fresh cards (below).
+**Both ways are out, and T stays as it is (31 December 2026, 13:35 UTC). No chips are played for either.**
+
+- **The 16 drawn players** (read once, 13:07 UTC): with them the four kinds foretell weak players 0.0089 ± 0.0016 bits worse. With 2.5 errors that is 0.0130, and 0.010 were allowed. `types=drawn` stays off.
+- **The middle way,** six of today's types and ten drawn players (read once, 13:35 UTC): over all five kinds it is +0.0021 ± 0.0009 bits worse, which its first rule allows. At `learned` it is 0.0085 ± 0.0020 worse, and its second rule doesn't allow that. No word is built for it.
 
 **Like you're five.** Our bot has a small club of make-believe players in its head. When it meets somebody, it asks: who in my club plays like you? One corner of the club, called T, has sixteen chairs. We looked closely, and most of the sixteen are the same player in the same coat. So for that corner it is as if only six chairs were taken. We now put sixteen really different make-believe players there, and look whether the bot wins more.
 
@@ -62,7 +65,7 @@ How well do the four kinds together foretell what a player does, with the old T 
 - They do help a little at `formula` and at the folk. The harm at `learned` is four times as large, and there is some at `gut` and `amateur` too.
 - **What it doesn't say:** no chips were played, and bits are only a rough rate for them.
 
-**The middle way, for later** (the manager's question: keep today's different types and add drawn ones?). On the same practice evening I asked a T of the six types of today that differ (0, 3 and 6 of each file) and the ten first drawn ones (`results/step2_practice_mixed.txt`, letter b):
+**The middle way** (the manager's question: keep today's different types and add drawn ones?). On the same practice evening I asked a T of the six types of today that differ (0, 3 and 6 of each file) and the ten first drawn ones (`results/step2_practice_mixed.txt`, letter b):
 
 | More bits lost than today | Formula | Amateur | Learned | Folk | `gut` | All alike |
 | --- | --- | --- | --- | --- | --- | --- |
@@ -72,7 +75,7 @@ How well do the four kinds together foretell what a player does, with the old T 
 
 - **So yes, it is the better one of the two** (0.0062 ± 0.0012 bits better than the drawn T). By itself it foretells better than today's T.
 - **But the four kinds together get nothing out of it:** level with today at best. The more T knows of what D knows, the less it adds to D.
-- It is a look at practice cards and no result. The word for it isn't built.
+- It is a look at practice cards and no result. The counted evenings are below.
 
 **Step 2 for the middle way, written down on 31 December 2026, 12:46 UTC, before a card was dealt for it** (the manager's word of 12:41 UTC). The same question on fresh cards: `bits.sh ... mixed`, 120 sessions a kind, seed 1,322,112, weak players from session 302,000 on, read once with `bits.py --mixed`. **It passes only if both hold:**
 
@@ -81,7 +84,23 @@ How well do the four kinds together foretell what a player does, with the old T 
 
 If it passes, the word gets built and step 3's kit waits for idle machines. If not, T stays as it is. The six and the ten are those of the practice evening, and no other mixture is tried on these cards.
 
-## Step 3: chips (the long one)
+**The middle way's counted evenings: not passed** (120 sessions a kind, read once, 13:35 UTC, `results/step2_mixed.txt`). The first rule holds (+0.0021, with 2.5 errors +0.0043, 0.010 allowed). The second doesn't (+0.0085 at `learned`, less 2.5 errors still +0.0035):
+
+| More bits lost than today | Formula | Amateur | Learned | Folk | `gut` | All alike |
+| --- | --- | --- | --- | --- | --- | --- |
+| **The four kinds, T mixed** | -0.005 ± 0.002 | +0.003 ± 0.001 | **+0.009 ± 0.002** | -0.006 ± 0.002 | +0.010 ± 0.003 | **+0.0021 ± 0.0009** |
+| The four kinds, with `doubles=small` too | -0.005 ± 0.002 | +0.004 ± 0.001 | +0.009 ± 0.002 | -0.005 ± 0.002 | +0.011 ± 0.003 | +0.0026 ± 0.0009 |
+| G, D and R, no T at all | -0.012 ± 0.002 | -0.001 ± 0.003 | +0.066 ± 0.006 | +0.025 ± 0.002 | +0.033 ± 0.004 | +0.0221 ± 0.0017 |
+| T alone, mixed | -0.064 ± 0.008 | -0.018 ± 0.006 | -0.012 ± 0.005 | -0.078 ± 0.006 | -0.036 ± 0.009 | -0.0415 ± 0.0032 |
+
+- **By itself the mixed T foretells every one of the five kinds better than today's T. Beside G, D and R it still wins nothing.** It is better at `formula` and at the folk, and worse at `learned`, `gut` and `amateur`.
+- **What both tries say together:** T has only about six different players, and that is true. But filling its chairs with people like D's, all sixteen or ten of them, doesn't help the four kinds together.
+- **Why, isn't measured.** My reading: a kind is worth what it knows that the others don't. T's few players from the middle of the crowd are what D lacks, and more people like D's take weight from them.
+- **What it doesn't say:** no chips were played, and bits are only a rough rate for them. The loss is small (0.0021 bits, about 0.4 bb/100 by the rough rate above). It is out because it promised no win and broke a rule written down before, not because it is known to cost much.
+
+## Step 3: chips (the long one), never played
+
+**Nothing passed step 2, so nobody starts this.** The plan and the kit stay here as they were written. The kit works, and another swap of a kind could use it with its own plan and seeds.
 
 Our best bot's council with the new T against the same with the old one: the same cards, the same players, 300 hands a session (`free.sh`, `play.sh`, `read.py`). It is `next`'s council word for word, with its file and mend, but **without its planning** (`ahead=`, `trust=`), which takes five times as long. The thinking isn't in it either.
 
@@ -98,7 +117,7 @@ Our best bot's council with the new T against the same with the old one: the sam
 
 ### For the free machines
 
-One line, from any clone of this repository. K is the machine's number, and BRANCH its own branch:
+**Don't start it: there is nothing left to ask.** This was the line, from any clone of this repository. K is the machine's number, and BRANCH its own branch:
 
 ```
 C=38ea4ae8b66379a955772634f895c6f586dc28ac; git fetch -q origin $C && { [ -d ~/drawn-types-tree ] || git worktree add -q --detach ~/drawn-types-tree $C; } && cd ~/drawn-types-tree && COMMIT=$C MACHINE=K/12 BRANCH=claude/my-own UNTIL=2026-12-31T14:30Z bash docs/research/runs/council/drawn_types/free.sh
@@ -131,8 +150,8 @@ C=38ea4ae8b66379a955772634f895c6f586dc28ac; git fetch -q origin $C && { [ -d ~/d
 | 102 | Step 1's hands |
 | 103, 104 | Bits, practice and counted |
 | 105 | Chips, practice |
-| 106 to 110 | Chips, counted, the five weak kinds in the order formula, amateur, learned, folk, `gut` |
-| 111 | Chips, counted, strong strangers |
+| 106 to 110 | Chips, counted, the five weak kinds in the order formula, amateur, learned, folk, `gut` (never played) |
+| 111 | Chips, counted, strong strangers (never played) |
 | 112 | Bits, counted, the middle way |
 | 113 to 117 | Held |
 | 118 to 120 | Trying programs out, never counted |

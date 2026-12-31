@@ -1,0 +1,13 @@
+sessions: formula 120, amateur 120, learned 120, folk 120, gut 120. Bits a decision, by the pot
+
+                                                                         formula           amateur           learned              folk               gut         all alike
+the four kinds today lose                                                 0.5196            0.4197            0.1574            0.2034            1.0887            0.4778
+the learned types alone lose                                              0.7409            0.5902            0.1476            0.2759            1.2013            0.5912
+the average of all four kinds: mixed types less learned ones    -0.0052 ± 0.0015  +0.0034 ± 0.0012  +0.0085 ± 0.0020  -0.0061 ± 0.0020  +0.0097 ± 0.0028  +0.0021 ± 0.0009
+the same with doubles=small                                     -0.0051 ± 0.0015  +0.0035 ± 0.0012  +0.0088 ± 0.0020  -0.0050 ± 0.0021  +0.0108 ± 0.0029  +0.0026 ± 0.0009
+no T at all less the learned ones (G, D and R)                  -0.0119 ± 0.0020  -0.0009 ± 0.0025  +0.0656 ± 0.0064  +0.0249 ± 0.0022  +0.0327 ± 0.0036  +0.0221 ± 0.0017
+T alone: mixed types less learned ones                          -0.0637 ± 0.0080  -0.0182 ± 0.0061  -0.0117 ± 0.0049  -0.0776 ± 0.0064  -0.0360 ± 0.0092  -0.0415 ± 0.0032
+
+yes  +0.0021 + 2.5 errors = +0.0043, below 0.01
+NO   learned: +0.0085 - 2.5 errors = +0.0035, not above 0
+STEP 2 IS NOT PASSED
