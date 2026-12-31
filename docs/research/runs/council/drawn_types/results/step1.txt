@@ -1,0 +1,49 @@
+6000 hands, 36155 decisions before the flop and 12153 after it. Moves of 100 that two models would make otherwise.
+
+== all decisions
+                               mean   median    least     most   nearest other, mean     different players
+T today, small stakes          3.10     0.90     0.05    11.27                  1.54                     3
+T today, bigger stakes         3.01     1.17     0.13    10.40                  1.61                     4
+T today, all 16                6.41     8.05     0.05    16.04                  1.57                     7
+T drawn                       13.54    12.28     2.66    28.72                  4.38                    16
+D today, the rows             15.04    13.80     2.64    32.87                  5.50                    16
+D smooth                      13.17    13.31     3.04    30.22                  4.85                    16
+to the nearest of D's rows: T today 11.64, T drawn 4.66, D smooth 4.31. From D's rows to the nearest of T today 12.84, of T drawn 4.95.
+T today, small stakes, type by type:
+   0:   0.00  0.20  0.05  3.91  0.12  0.68  7.60  0.39
+   1:   0.20  0.00  0.21  3.75  0.28  0.54  7.76  0.53
+   2:   0.05  0.21  0.00  3.92  0.09  0.67  7.59  0.38
+   3:   3.91  3.75  3.92  0.00  3.98  3.61 11.27  4.16
+   4:   0.12  0.28  0.09  3.98  0.00  0.73  7.52  0.34
+   5:   0.68  0.54  0.67  3.61  0.73  0.00  8.09  0.90
+   6:   7.60  7.76  7.59 11.27  7.52  8.09  0.00  7.43
+   7:   0.39  0.53  0.38  4.16  0.34  0.90  7.43  0.00
+T today, bigger stakes, type by type:
+   0:   0.00  0.29  0.30  4.07  0.34  0.56  6.68  1.17
+   1:   0.29  0.00  0.13  4.04  0.19  0.42  6.65  1.02
+   2:   0.30  0.13  0.00  4.03  0.25  0.45  6.65  1.06
+   3:   4.07  4.04  4.03  0.00  4.08  4.09 10.40  4.62
+   4:   0.34  0.19  0.25  4.08  0.00  0.51  6.64  1.11
+   5:   0.56  0.42  0.45  4.09  0.51  0.00  6.75  1.06
+   6:   6.68  6.65  6.65 10.40  6.64  6.75  0.00  6.82
+   7:   1.17  1.02  1.06  4.62  1.11  1.06  6.82  0.00
+
+== before the flop
+                               mean   median    least     most   nearest other, mean     different players
+T today, small stakes          3.03     0.54     0.02    11.50                  1.49                     3
+T today, bigger stakes         2.90     0.58     0.06    10.86                  1.49                     3
+T today, all 16                6.37     8.02     0.02    16.68                  1.49                     6
+T drawn                       14.85    14.14     2.17    33.76                  3.63                    16
+D today, the rows             16.48    14.97     1.96    36.54                  5.23                    16
+D smooth                      13.99    14.24     2.26    33.99                  4.04                    16
+to the nearest of D's rows: T today 11.17, T drawn 4.19, D smooth 3.72. From D's rows to the nearest of T today 12.65, of T drawn 4.70.
+
+== after the flop
+                               mean   median    least     most   nearest other, mean     different players
+T today, small stakes          3.28     1.97     0.14    10.58                  1.69                     5
+T today, bigger stakes         3.34     2.98     0.33     9.04                  1.91                     5
+T today, all 16                6.53     8.24     0.14    14.13                  1.80                    10
+T drawn                        9.66     9.48     3.59    17.57                  5.07                    16
+D today, the rows             10.76    10.19     4.02    25.29                  5.31                    16
+D smooth                      10.75    10.29     4.05    21.92                  5.74                    16
+to the nearest of D's rows: T today 11.98, T drawn 4.49, D smooth 4.55. From D's rows to the nearest of T today 12.94, of T drawn 4.59.

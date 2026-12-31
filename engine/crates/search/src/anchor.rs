@@ -58,7 +58,7 @@ pub struct Rule {
     pub unless_odd: bool,
     /// The rule rests at every decision that the file's own game can't follow (somebody has called what it takes for an all-in, and the hand goes on). There
     /// the file only checks or calls, which says nothing about what is rare (`docs/research/runs/stack_sizes/README.md`). With other stacks than the file was
-    /// trained at the rule rests there without this word; it is for the file's own stacks.
+    /// trained at the rule rests there without this word; it is for the file's own stacks. A step on the river ([`Way::Step`]) and the second file ([`crate::adviser`]) rest where it does.
     pub unless_lost: bool,
 }
 

@@ -4,7 +4,8 @@
 
 use std::sync::OnceLock;
 
-use nlhe::{Action, Card, State, Street};
+use folknet::num::{bell, exp, unit};
+use nlhe::{Action, Card, Rng, State, Street};
 
 use crate::cards::{kind, mask, Laid, OnBoard, Starts, KINDS, STARTS};
 use crate::dice::Dice;
@@ -20,7 +21,8 @@ const SECOND: usize = 48;
 
 /// What everybody can see, for the network.
 pub type Situation = [f32; SPOT];
-type Style = [f32; STYLE];
+/// The six numbers that say how somebody plays.
+pub type Style = [f32; STYLE];
 
 /// Before the flop this many of the network's numbers about a hand say something, after it fewer.
 const SAID: usize = 10;
@@ -308,6 +310,127 @@ impl Net {
     }
 }
 
+/// One bell curve over the six numbers.
+#[derive(Clone, Debug)]
+struct Bell {
+    /// Its part of all people.
+    share: f64,
+    middle: [f64; STYLE],
+    /// By number: how strongly each of the bell's dice pulls it.
+    pulls: Vec<Vec<f64>>,
+}
+
+/// A smooth distribution of styles, from which people are drawn whom nobody ever was (`data/styles.txt`, `docs/research/runs/council/smooth_d/README.md`).
+#[derive(Clone, Debug)]
+pub struct Styles {
+    /// By number: a lopsided one is drawn as a logarithm, `log(x + shift)`.
+    shifts: [Option<f64>; STYLE],
+    bells: Vec<Bell>,
+}
+
+impl Styles {
+    /// Nobody lies further from the middle of their bell than this, in spreads of each number. The limit comes from the curve, never from a person.
+    const FAR: f64 = 3.0;
+
+    /// The shape called `name` in a file like `data/styles.txt`.
+    pub fn read(file: &str, name: &str) -> Result<Styles, String> {
+        let mut lines = file.lines().map(str::trim).filter(|x| !x.is_empty() && !x.starts_with('#')).skip_while(|x| *x != format!("shape {name}"));
+        lines.next().ok_or(format!("no shape {name}"))?;
+        let number = |x: &str| x.parse::<f64>().ok().filter(|x| x.is_finite()).ok_or(format!("{x}: not a number"));
+        let six = |x: Vec<f64>| <[f64; STYLE]>::try_from(x).map_err(|x| format!("six numbers, not {}", x.len()));
+        let (mut shifts, mut bells) = ([None; STYLE], Vec::<Bell>::new());
+        let mut thread = [0.0; STYLE];
+        for line in lines.take_while(|x| !x.starts_with("shape ")) {
+            let (word, rest) = line.split_once(' ').ok_or(format!("{line}: no numbers"))?;
+            let rest = rest.split_whitespace();
+            if word == "shift" {
+                let all: Vec<Option<f64>> = rest.map(|x| if x == "-" { Ok(None) } else { number(x).map(Some) }).collect::<Result<_, _>>()?;
+                shifts = all.try_into().map_err(|_| "six shifts".to_string())?;
+                continue;
+            }
+            let numbers = rest.map(number).collect::<Result<Vec<f64>, _>>()?;
+            if word == "bell" {
+                bells.push(Bell { share: numbers[0], middle: [0.0; STYLE], pulls: vec![] });
+                continue;
+            }
+            let bell = bells.last_mut().ok_or("a bell comes first")?;
+            match word {
+                "middle" => bell.middle = six(numbers)?,
+                "pull" => bell.pulls.push(numbers),
+                // One hidden number pulls all six, and each has a die of its own.
+                "thread" => thread = six(numbers)?,
+                "own" => {
+                    let own = six(numbers)?;
+                    bell.pulls = (0..STYLE).map(|k| (0..=STYLE).map(|j| if j == 0 { thread[k] } else if j == k + 1 { own[k] } else { 0.0 }).collect()).collect();
+                }
+                _ => return Err(format!("{word}?")),
+            }
+        }
+        if bells.is_empty() || bells.iter().any(|x| x.pulls.len() != STYLE) || (bells.iter().map(|x| x.share).sum::<f64>() - 1.0).abs() > 1e-9 {
+            return Err(format!("shape {name} isn't whole"));
+        }
+        Ok(Styles { shifts, bells })
+    }
+
+    /// How many figures the shape is kept in.
+    pub fn figures(&self) -> usize {
+        let pulls = |x: &Bell| x.pulls.iter().flatten().filter(|p| **p != 0.0).count();
+        self.shifts.iter().flatten().count() + self.bells.len() - 1 + self.bells.iter().map(|x| STYLE + pulls(x)).sum::<usize>()
+    }
+
+    /// Somebody new.
+    fn somebody(&self, rng: &mut Rng) -> Style {
+        loop {
+            let mut left = unit(rng);
+            let one = self.bells.iter().find(|x| {
+                left -= x.share;
+                left < 0.0
+            });
+            let one = one.unwrap_or(&self.bells[self.bells.len() - 1]);
+            let dice: Vec<f64> = (0..one.pulls.iter().map(Vec::len).max().expect("six pulls")).map(|_| bell(rng)).collect();
+            let off: Vec<f64> = one.pulls.iter().map(|x| x.iter().zip(&dice).map(|(p, d)| p * d).sum()).collect();
+            let near = |(x, pulls): (&f64, &Vec<f64>)| x.abs() <= Styles::FAR * pulls.iter().map(|p| p * p).sum::<f64>().sqrt();
+            if off.iter().zip(&one.pulls).all(near) {
+                return std::array::from_fn(|k| {
+                    let x = one.middle[k] + off[k];
+                    self.shifts[k].map_or(x, |shift| exp(x) - shift) as f32
+                });
+            }
+        }
+    }
+
+    /// `count` new people. The first is the one nearest the middle of them all, by the numbers that say how far two people are apart.
+    pub fn crowd(&self, count: usize, seed: u64) -> Vec<Style> {
+        let mut rng = Rng::new(seed);
+        let mut all: Vec<Style> = (0..count).map(|_| self.somebody(&mut rng)).collect();
+        let of = |k: usize| {
+            let mean = all.iter().map(|x| x[k] as f64).sum::<f64>() / count as f64;
+            (mean, all.iter().map(|x| (x[k] as f64 - mean).powi(2)).sum::<f64>() / count as f64)
+        };
+        let middle: [(f64, f64); APART] = std::array::from_fn(of);
+        let off = |x: &Style| middle.iter().zip(x).map(|((mean, var), &x)| (x as f64 - mean).powi(2) / var).sum::<f64>();
+        let first = (0..count).min_by(|&a, &b| off(&all[a]).total_cmp(&off(&all[b]))).expect("somebody");
+        all.swap(0, first);
+        all
+    }
+}
+
+/// So many of the six numbers say how far two people are apart: the first ones.
+const APART: usize = 5;
+
+/// `count` of these people who differ as much as they can: the first one, then always the one furthest from those already in.
+pub fn furthest(people: &[Style], count: usize) -> Vec<Style> {
+    let apart = |a: &Style, b: &Style| (0..APART).map(|k| (a[k] - b[k]).powi(2)).sum::<f32>();
+    let mut kept = vec![people[0]];
+    let mut nearest: Vec<f32> = people.iter().map(|x| apart(x, &people[0])).collect();
+    while kept.len() < count.min(people.len()) {
+        let next = (0..people.len()).max_by(|&a, &b| nearest[a].total_cmp(&nearest[b])).expect("somebody");
+        kept.push(people[next]);
+        nearest.iter_mut().zip(people).for_each(|(near, x)| *near = near.min(apart(x, &people[next])));
+    }
+    kept
+}
+
 impl Doubles {
     pub fn from_bytes(bytes: &[u8]) -> Result<Doubles, String> {
         let filled = |&[a, b, c]: &[f32; 3]| [a, b, c, 0.0];
@@ -338,15 +461,24 @@ impl Doubles {
     /// played most, then always the one furthest from those already in.
     pub fn unlike(mut self, count: usize) -> Doubles {
         self.people.sort_by(|a, b| b.1.total_cmp(&a.1));
-        let mut kept: Vec<(Style, f32)> = self.people[..1].to_vec();
-        while kept.len() < count.min(self.people.len()) {
-            let apart = |a: &Style, b: &Style| (0..5).map(|k| (a[k] - b[k]).powi(2)).sum::<f32>();
-            let nearest = |x: &Style| kept.iter().map(|k| apart(x, &k.0)).fold(f32::MAX, f32::min);
-            let next = self.people.iter().max_by(|a, b| nearest(&a.0).total_cmp(&nearest(&b.0)));
-            kept.push(*next.expect("somebody"));
-        }
-        self.people = kept;
+        let people: Vec<Style> = self.styles().copied().collect();
+        self.peopled(furthest(&people, count))
+    }
+
+    /// The same network with these people after its own.
+    pub(crate) fn and(mut self, more: impl IntoIterator<Item = Style>) -> Doubles {
+        self.people.extend(more.into_iter().map(|style| (style, 0.0)));
         self
+    }
+
+    /// The same network with these people in place of its own.
+    pub fn peopled(&self, people: impl IntoIterator<Item = Style>) -> Doubles {
+        Doubles { people: vec![], ..self.clone() }.and(people)
+    }
+
+    /// Everybody's six numbers.
+    pub fn styles(&self) -> impl Iterator<Item = &Style> {
+        self.people.iter().map(|x| &x.0)
     }
 
     pub fn len(&self) -> usize {

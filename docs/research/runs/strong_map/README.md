@@ -1,6 +1,6 @@
 # A map of strong tables: where does our bot still leave money among strong players?
 
-**Status, 04:32 UTC, 31 December 2026: the map stands for both strangers' tables and the outside bot's. The moves that two files agree on carry over, by the rule written beforehand: on fresh hands +5.5 ± 1.1 bb/100 over the thinking bot at both strangers' tables, +4.3 ± 1.3 at the outside bot's, and there +4.0 ± 1.2 with a near relative of our own file as the second adviser. The word for it is in the engine, off unless named; a kit for the real files is being made.** Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. **On the river the form to build first, for a gear that is shut at weak tables, is `blind=0.05&step=4`: +2.35 ± 0.38 over today's river moves, confirmed on fresh hands with +2.09 ± 0.39 (all of it at A's table, nothing lost at B's), where `blind=0.05` alone catches 0.1, `leaning=river` 0.3, both 0.5, and `known=0` loses 1.7. Level with it, and winning at both tables: the moves that two files agree on, all-ins left out, +2.34 ± 0.20.** $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
+**Status, 13:20 UTC, 31 December 2026: the map stands for both strangers' tables and the outside bot's. (1) The moves that two files agree on carry over, by the rule written beforehand: on fresh hands +5.5 ± 1.1 bb/100 over the thinking bot at both strangers' tables, +4.3 ± 1.3 at the outside bot's. On the real files `four-flopturn` as the second one wins in all but loses at a coarse stranger's table, so it stays off. (2) Several files are better than two: the move with the largest mean lead over four files is +6.8 ± 1.3 at the outside bot's table on 36,000 fresh hands, 4.1 ± 1.1 more than two files that agree, again by a rule written beforehand. It is built, off unless named.** Somebody who knows the strangers would win 9.0 ± 0.4 bb/100 more before the flop, **68.5 ± 2.3 in pots of two after it (33 of it on the river)** and 6.6 ± 0.5 with three or more in. **Hardly anything of that can be found without knowing them:** the other stranger's idea loses everywhere (-6.2, -13.5, -2.0), our own file's idea is worth -0.1 ± 0.3, -7.2 ± 2.1 and 0.0 ± 0.6. It loses by its all-ins: without them it is +3.1 ± 1.5 in pots of two and +1.3 ± 0.3 with three or more in. **On the river the form to build first, for a gear that is shut at weak tables, is `blind=0.05&step=4`: +2.35 ± 0.38 over today's river moves, confirmed on fresh hands with +2.09 ± 0.39 (all of it at A's table, nothing lost at B's), where `blind=0.05` alone catches 0.1, `leaning=river` 0.3, both 0.5, and `known=0` loses 1.7. Level with it, and winning at both tables: the moves that two files agree on, all-ins left out, +2.34 ± 0.20.** $0, one container, lab files. No gate, a map: nothing is adopted or dropped by it.
 
 ## The question
 
@@ -293,7 +293,18 @@ The other stranger's file and ours agree, no all-ins, bb/100 over the thinking b
 - **By the rule written before any of them was played: it carries over.** 4.9 errors at both strangers' together, 3.4 at the outside bot's (2.5 asked of each). The first hands, on which the form was found, gave +5.0 ± 0.9: nothing was lost on new ones.
 - At B's table alone it is 2.1 errors, as before the thinner of the two.
 - One adviser alone loses on these hands too: the other stranger's -9.8 ± 2.3, ours -6.1 ± 2.2.
-- Whether `near` holds here (the form that our real bot could have) is being played: `near-two-a2`, `near-two-b2`.
+
+**`near` and ours, the form that our real bot could have (READ, 04:47 UTC, the same decisions):**
+
+| | Both tables | At A's table | At B's table | *The outside bot's, read before* |
+| --- | ---: | ---: | ---: | ---: |
+| **All** | **+6.24 ± 1.22** | +10.90 ± 1.55 | +1.58 ± 1.89 | *+3.96 ± 1.24* |
+| flop | +1.43 ± 0.24 | +1.73 ± 0.29 | +1.13 ± 0.38 | *+0.64 ± 0.32* |
+| turn | +1.99 ± 0.44 | +3.25 ± 0.62 | +0.72 ± 0.61 | *+0.72 ± 0.51* |
+| river | +2.82 ± 1.08 | +5.92 ± 1.35 | -0.27 ± 1.70 | *+2.60 ± 1.09* |
+
+- **By the rule it is worth building:** 5.1 errors ahead at both strangers' together, and not behind at the outside bot's (ahead by 3.2 errors).
+- **It is uneven:** most of it comes from A's table, and at B's alone nothing is shown (+1.6 ± 1.9). Nowhere is it behind. All three tables alike: +5.48 ± 0.91.
 
 ### Three things to settle before it is built (written 03:43 UTC, before any of it was looked at)
 
@@ -303,18 +314,67 @@ The manager wants the engine's word built while `two-b2` plays; the verdict stil
 2. **1,000 play-outs a move instead of 4,000.** The first 1,000 of the same draws pick, the same draws as before pay. **1,000 only if it is behind by less than one error;** else 4,000. Speed alone decides nothing.
 3. **On the river, over `blind=0.05&step=4` instead of today's.** The agreed move has to be ahead of that form's own mix by more than one error. Both strangers' `river-*2` and `river-o`, 120,000 hands each. **The agreement stays on the river of a gear with that form if it is ahead of the form alone by 2.5 errors;** else it rests there.
 
+**What came out.**
+
+**1. The brake goes (READ, 04:47 UTC).** Three tables alike, `near` and ours, bb/100 over today's moves:
+
+| | All three | The outside bot's | A's | B's |
+| --- | ---: | ---: | ---: | ---: |
+| without the brake | +5.48 ± 0.91 | +3.96 ± 1.24 | +10.90 ± 1.55 | +1.58 ± 1.89 |
+| with it (never what our file makes less than once in 100) | +3.56 ± 0.66 | +3.43 ± 0.98 | +6.26 ± 1.13 | +0.99 ± 1.32 |
+| **without less with** | **+1.92 ± 0.61** | +0.53 ± 0.76 | +4.64 ± 1.00 | +0.58 ± 1.34 |
+
+3.1 errors, 2.5 asked: the word goes without it (`adviser-least=0`; `0.01` brings it back). Nearly all of the difference is at A's table. So a third of the gain comes from moves that our file as good as never makes, and those are the ones a watcher would notice first. The clever enemy's measurement below should therefore ask both forms.
+
+**2. 1,000 play-outs a move are enough (READ, 05:07 UTC).** The same decisions, the first 1,000 of the same draws:
+
+| | All three | The outside bot's | A's | B's |
+| --- | ---: | ---: | ---: | ---: |
+| 4,000 | +5.48 ± 0.91 | +3.96 ± 1.24 | +10.90 ± 1.55 | +1.58 ± 1.89 |
+| 1,000 | +5.57 ± 0.86 | +4.24 ± 1.21 | +10.59 ± 1.52 | +1.87 ± 1.71 |
+| **4,000 less 1,000** | **-0.09 ± 0.32** | -0.28 ± 0.45 | +0.31 ± 0.30 | -0.29 ± 0.78 |
+
+They aren't behind at all, so by the rule the word takes 1,000.
+
+**3. On the river the agreement stays, also over the better river form (READ, 09:24 UTC).** 120,000 hands at each table, `near` and ours, no brake, the river alone, bb/100 over today's moves:
+
+| | All three | The outside bot's | A's | B's |
+| --- | ---: | ---: | ---: | ---: |
+| `blind=0.05&step=4` alone | +2.04 ± 0.31 | +1.92 ± 0.51 | +3.43 ± 0.53 | +0.76 ± 0.58 |
+| agreed moves over today's river | +2.84 ± 0.25 | +2.36 ± 0.43 | +4.09 ± 0.43 | +2.06 ± 0.45 |
+| **agreed moves over that form** | **+3.34 ± 0.34** | +3.04 ± 0.57 | +5.28 ± 0.58 | +1.68 ± 0.62 |
+| **the last less the first** | **+1.30 ± 0.13** | +1.12 ± 0.24 | +1.86 ± 0.21 | +0.92 ± 0.23 |
+
+10 errors where 2.5 were asked, and at every table. They catch partly the same mistakes (2.04 and 2.84 would add up to 4.9; together it is 3.3), so a gear with both gets about 0.5 more on the river than the agreement alone. At 120,000 hands this is also the sharpest figure there is for the agreement itself: on the river alone it is ahead at each of the three tables by 4.6 errors or more, B's too.
+
 ### The word in the engine (built 03:45 to 04:12 UTC, off unless it is named; the verdict on it still waits)
 
-`over:adviser=FILE,CARDS&...` (behind `both:COUNCIL|` as well). `agree=`, which the manager proposed, is already a word of the council's. The code: `engine/crates/search/src/adviser.rs`, and a few lines of `over.rs`.
+`over:adviser=FILE?tables=CARDS&...` (behind `both:COUNCIL|` as well). `agree=`, which the manager proposed, is already a word of the council's. The code: `engine/crates/search/src/adviser.rs`, and a few lines of `over.rs`.
 
-- **What it does.** Wherever the thinking works out a move by itself (pots of two, flop to river), our own file and the named one each play every move of the menu out 4,000 times on the same draws: the other's hand by that file's chances after the hand so far, he on by that file, we on by ours. If both pick the same move, each ahead of the thinker's own mix by more than one error, and it isn't an all-in, it is played. Everything else stays the thinker's.
-- **Its numbers:** `adviser-plays=4000` (play-outs a move), `adviser-lead=1` (the lead, in errors), `adviser-least=0.01` (the brake: never a move that our file makes less than once in 100 with that hand; point 1 below decides if it stays), `adviser-streets=` (all three), `adviser-cores=1`, `adviser-salt=1`.
+- **What it does.** Wherever the thinking works out a move by itself (pots of two, flop to river), our own file and the named one each play every move of the menu out 1,000 times on the same draws: the other's hand by that file's chances after the hand so far, he on by that file, we on by ours. If both pick the same move, each ahead of the thinker's own mix by more than one error, and it isn't an all-in, it is played. Everything else stays the thinker's.
+- **Its numbers:** `adviser-plays=1000` (play-outs a move; 4,000 until point 2 above was read), `adviser-lead=1` (the lead, in errors), `adviser-least=0` (`0.01` is the brake: never a move that our file makes less than once in 100 with that hand; point 1 above took it away), `adviser-streets=` (all three), `adviser-cores=1`, `adviser-salt=1`.
 - **The same question, the same answer.** The draws come from the hand so far, our two cards and the salt, and are cut into pieces of 500 with dice of their own, so the number of cores changes nothing.
 - **What we show stays the thinker's.** On later streets the hands that we could have made our bets with are those of its solve, not of the agreed moves. After an agreed move that the solve makes less than 1 time in 100, our file plays the rest of that street, with both files asked again.
 - **An open council.** The thinker sits behind it and plays where it leaves the file's move alone. There the word works too. At weak tables it has not been measured.
 - **Without the word the bot is the very same one** (a test: chance for chance on the same hands), and `forks` lets both bots share one solve, so that the difference between them is the agreed moves alone. It isn't in `NOT_IN_AN_EXAM`: that list holds the council's words only, and the exam's own check (`test_fourth.py`) compares it with those.
 
 **Is it the form of this map?** 300 decisions of the outside bot's table, in 146 of which the map's program had an agreed move, asked again of the engine's word without the brake, with dice of its own: 110 times the same move, 34 times none, 2 times another; and of the 154 others 12 now have one. Weighed as they come up that is as many lost as found (5.8 and 5.9 in 100 decisions): dice, not another rule. **So about one agreed move in four hangs on the dice,** and is worth little: on these decisions the map's picks are worth 21.2 blinds and the word's 23.4.
+
+**What it costs in play** (05:55 to 06:12 UTC, a quiet machine, 60 hands of practice, the same moves for all; the lab's files; seconds for a move that is thought about):
+
+| | Moves | Today: middle | 95 of 100 | Slowest | With the word: middle | 95 of 100 | Slowest |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| flop | 51 | 1.94 | 4.44 | 5.81 | 2.06 | 5.15 | 5.31 |
+| turn | 38 | 1.11 | 2.45 | 3.24 | 1.18 | 3.07 | 3.63 |
+| river | 26 | 0.06 | 0.16 | 0.16 | 0.09 | 0.17 | 0.17 |
+
+| What the two files add to a move, in the middle | Flop | Turn | River |
+| --- | ---: | ---: | ---: |
+| 1,000 play-outs, one core (the default) | 0.09 | 0.07 | 0.02 |
+| 4,000, one core | 0.42 | 0.31 | 0.05 |
+| 4,000, four cores | 0.15 | 0.10 | 0.02 |
+
+**Next to nothing:** a tenth of a second on the flop and the turn. (Four cores for 1,000 play-outs gain nothing that this clock can see: the same solve alone swings by two tenths from one run to the next.) The solve itself always runs on one core here. The real files are bigger, so the kit's machines ask the clock again.
 
 ### The second file of the real bot: what I think
 
@@ -328,3 +388,114 @@ The manager wants the engine's word built while `two-b2` plays; the verdict stil
 ### What a clever enemy makes of it (how to measure it, not the measurement)
 
 The agreed move is played every time, not now and then. Somebody who holds both files and our salt can work out for each hand what we would do, and so read our bets better than those of the solve, which mixes. How much that gives him is what LBR6 asks: he knows our play for every hand, keeps his guess of our cards by it, and plays the best simple answer. So: **LBR6 with the file's bets and with wide bets (`fcpa6`, `wide-t`), each against our bot with the word and without it, on the same deals, and the difference is read.** The bar would be the promotion test's: he may not win more, by 2.5 errors. The price is that at each of our decisions he must ask what we would do with each of the hands we could hold: about 600 hands of 0.2 seconds each at 4,000 play-outs. 5,000 hands of each kind are 40 to 80 core hours, a night of two free machines, and a quarter of that with 1,000 play-outs. His hardest form knows the salt; one who doesn't can only guess by the average over salts, and the gap between the two says what a secret salt is worth. If he does win more, the cure is cheap: play the agreed move with a share of 0.5 or 0.7 and the solve's mix with the rest, and ask again.
+
+## More advisers (the manager's question; the plan written 07:58 UTC, before any of it was counted)
+
+Does it get better with three or four files than with two? At the outside bot's table none of our lab files sits, so four can be asked there: strangers A's and B's, `near` and our own. The decisions of `two-o` once more (12,000 hands, the thinking on), 1,000 play-outs a move for each adviser, and now every adviser says of **every** move how far it is ahead of our bot's own mix, not only of its favourite (`strong_map --leads yes`). Never an all-in.
+
+| Form | The move that is played in place of the thinker's |
+| --- | --- |
+| **pair** (today's) | `near` and ours have the same favourite, each ahead by more than one error |
+| all 3, all 4 | the same with A's file, and with A's and B's |
+| 3 of 4 | at least three have the same favourite, each of these ahead by more than one error |
+| least 2, 3, 4 | the move whose *smallest* lead among the two, three or four is the largest, if each of them has it ahead by more than one error. It needn't be anybody's favourite |
+| mean 2, 3, 4 | the move whose *mean* lead is the largest, if that mean is ahead by more than one error of its own: one adviser may be against it |
+
+**The rule.** `two-o` picks one form: the one that wins the most; of two that lie within one error of their difference (paired), the one with fewer advisers, then the one higher up in the table. **More advisers help** if that form is ahead of today's pair by 2.5 errors, hand by hand, on fresh hands: 12,000 more at the outside bot's table (`two-o2`, the same seed from hand 12,000 on), and not behind the pair by more than one error at both strangers' tables together (`two-a2`, `two-b2`, whose hands no form of three has seen; the stranger who sits there is left out as an adviser, so four become three and three become two). If the pick is the pair itself, the answer is no, and nothing fresh is played.
+
+### The pick (READ, 09:09 UTC, on hands that have been looked at before: `two-o`, 12,000 hands)
+
+| Form | Played in 100 hands | Over today's thinking, bb/100 | Less the pair |
+| --- | ---: | ---: | ---: |
+| **pair** (today's) | 7.6 | +3.35 ± 1.20 | |
+| all 3 | 3.6 | +2.93 ± 0.82 | -0.42 ± 0.88 |
+| all 4 | 2.1 | +2.12 ± 0.58 | -1.23 ± 1.04 |
+| 3 of 4 | 7.2 | +4.96 ± 1.20 | +1.61 ± 0.77 |
+| least 2 | 13.8 | +5.34 ± 1.44 | +1.99 ± 0.80 |
+| least 3 | 8.4 | +4.38 ± 1.02 | +1.03 ± 1.01 |
+| least 4 | 5.5 | +3.53 ± 0.74 | +0.18 ± 1.08 |
+| mean 2 | 26.5 | +2.39 ± 1.98 | -0.96 ± 1.57 |
+| mean 3 | 26.8 | +4.58 ± 2.02 | +1.23 ± 1.62 |
+| **mean 4** | 27.2 | **+6.89 ± 1.76** | **+3.54 ± 1.47** |
+
+(The pair is lower here than the +3.96 above since these are 1,000 play-outs and no brake; the difference is well within the errors.)
+
+**By the rule the pick is `mean 4`:** the most, and nothing else within one error of it (the next, `least 2`, is 1.55 ± 1.38 behind). It is the best of ten, so its figure is flattered.
+
+**One thing changed at 09:10 UTC, before any fresh hand:** 12,000 more hands would leave an error of 1.5 on "less the pair", and 2.5 of those is more than anybody can hope for. So **36,000 fresh hands** at the outside bot's table (`two-o2`, from hand 12,000 on), error about 0.85. The rest of the rule stays: ahead of the pair by 2.5 errors there; and at both strangers' tables together (`two-a2`, `two-b2`, `mean 3` there) not behind it by more than one. Read once, when all of them are there.
+
+### The fresh hands, and the verdict: YES (READ once, 13:14 UTC)
+
+36,000 fresh hands at the outside bot's table, 12,000 at each stranger's, all of them with the thinking on. bb/100, all-ins left out:
+
+| Form | Played in 100 hands | **Outside bot: over today's thinking** | **Less the pair** | Both strangers together | Less the pair |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| **pair** (today's) | 8.3 | +2.65 ± 0.91 | | +5.47 ± 1.14 | |
+| all 3 | 3.9 | +2.55 ± 0.73 | -0.10 ± 0.51 | +4.14 ± 0.87 | -1.33 ± 0.72 |
+| all 4 | 2.2 | +1.76 ± 0.51 | -0.90 ± 0.73 | | |
+| 3 of 4 | 7.8 | +3.30 ± 0.81 | +0.65 ± 0.53 | | |
+| least 2 | 15.2 | +3.53 ± 1.10 | +0.88 ± 0.61 | +8.68 ± 1.35 | +3.21 ± 0.67 |
+| least 3 | 9.3 | +4.05 ± 0.90 | +1.40 ± 0.66 | +8.22 ± 1.05 | +2.75 ± 0.84 |
+| least 4 | 6.0 | +4.06 ± 0.65 | +1.41 ± 0.77 | | |
+| mean 2 | 28.3 | +2.30 ± 1.43 | -0.36 ± 1.08 | +7.41 ± 1.82 | +1.94 ± 1.35 |
+| mean 3 | 28.9 | +5.20 ± 1.37 | +2.55 ± 1.04 | **+10.45 ± 1.76** | **+4.98 ± 1.30** |
+| **mean 4** | 29.5 | **+6.78 ± 1.32** | **+4.12 ± 1.10** | | |
+
+**Both parts of the rule hold.** At the outside bot's table the mean of four is ahead of the pair by 3.7 errors (2.5 asked). At both strangers' tables the mean of three isn't behind it but ahead, by 3.8 errors. So several advisers, and the mean instead of the agreement, are the form to try on the real files (`adviser-form=mean`), with files that have cards of their own: see "Which files" below.
+
+**What to keep in mind:**
+
+- **These are gains at one move.** At each decision one move is replaced and the file plays on. A bot that plays this way all evening is another thing; only played evenings say it (the kit).
+- **It plays another move in 29.5 of 100 hands, the pair in 8.3.** Whatever a clever enemy can make of the pair ("What a clever enemy makes of it"), he can make more of this. That question has to be asked of the mean itself, before it goes into any exam.
+- **More files alone aren't it.** `mean 2`, our file and its near relative, is no better than the pair (-0.36 ± 1.08 and +1.94 ± 1.35). The gain came with files that have *other bet sizes and other cards* (A's, B's). The real ones: `big-tree` has other bet sizes and our file's own cards, `four-flopturn` our bet sizes and our own cards on the river, `near` our bet sizes and other cards. None has both. Which of the two matters is asked next.
+- **The advisers promise four times as much as they keep:** by their own reckoning the moves would win 27.8 ± 0.9 at the outside bot's table, and 6.8 is what they win. So their leads are good for choosing a move, never for saying what it is worth.
+
+Found after the fact, so only a remark: at the outside bot's table +2.6 ± 0.3 of it lies on the flop, +1.4 ± 0.6 on the turn, +2.9 ± 1.1 on the river. No street loses, at neither table.
+
+### The word for it (built 09:25 to 09:50 UTC, off unless it is named; the lab said yes at 13:14 UTC)
+
+The manager wants no day lost if the fresh hands say yes. So the engine knows it already, beside `adviser=FILE?tables=CARDS` (`engine/crates/search/src/adviser.rs`):
+
+- **`adviser-and=FILE?tables=CARDS`,** once for each file more. Our own file is always asked too.
+- **`adviser-form=mean`:** the move with the largest mean lead over our bot's own mix, if that mean is ahead by more than one error of its own (`adviser-lead=`). Never an all-in. Without the word (`agree`) all files have to pick the same move, which with one file is the pair of today.
+- **Left out, nothing changes:** the pair's dice and answers are the ones from before, and where nobody is asked it is today's bot to the byte (tests as for the pair; one checks by thousands of other draws that no other move is far ahead of the one that it picks).
+
+**Seconds a move,** a quiet machine, one core, the 60 hands of before, `near`, A's and B's file beside ours:
+
+| | Today: middle, 95 of 100, slowest | The pair | The mean of four |
+| --- | ---: | ---: | ---: |
+| Flop (51 moves) | 2.13, 4.96, 5.04 | 2.06, 5.15, 5.31 | 2.33, 5.18, 5.19 |
+| Turn (38) | 1.18, 3.05, 3.67 | 1.18, 3.07, 3.63 | 1.53, 3.27, 3.68 |
+| River (26) | 0.07, 0.15, 0.16 | 0.09, 0.17, 0.17 | 0.12, 0.21, 0.21 |
+
+A fifth to a third of a second more on the flop and the turn. What it does cost is memory: every file more has to be held.
+
+### Which files, and what does a coarse stranger do to them? (the rule written 13:17 UTC, widened 13:29 UTC, while the first of the new files was training and before any was asked)
+
+The manager asked whether more cheap files, an hour of practice each, make it better still. The fresh hands say that files with other bet sizes and other cards helped, and that a near relative alone didn't. And since 12:15 UTC there is news from the real files (`kit/RESULTS.md` on the manager's branch): `four-flopturn` as the only second file wins at the outside bot's table and at ours, but **loses 2.06 ± 0.51 at `small`, a stranger with very few card groups, all of it on the river**. Its river groups are the very same as `five`'s, and so are `big-tree`'s. The guess there: two files that put the same hands into one group make the same mistake, and then agree on it. So `SEVERAL=1` with those two isn't started; a panel of files with cards of their own is made instead (`near`, a tree of 60 other groups, one of 40, a coarse one of 12), which is what the lab's four are, plus a coarse one.
+
+Three more lab files are made ([`cousins.sh`](cousins.sh)), which sit at no table, and one more table is played:
+
+| File | Bet sizes | Cards | Practice | Seeds |
+| --- | --- | --- | --- | --- |
+| `older` | those of `big-tree` | **our file's own** | 35 minutes | 1,321,884 |
+| `twin` | our file's own | 60 other groups | an hour | 1,321,882 (cards), 883 |
+| `coarse` | our file's own | 12 groups | half an hour | 1,321,886 (cards), 887 |
+| *the coarse stranger, row `two-c`* | *stranger B's* | *10 groups, 15 minutes: the lab's `stranger3.bps`* | | *24,000 hands, 1,321,885* |
+
+They are asked about the hands of `two-o2`, `two-a2`, `two-b2` (60,000), which they have never seen, and about the new ones of `two-c`, 1,000 play-outs a move, no all-in. The outside bot's table counts half, each stranger's a quarter; the coarse stranger's stands by itself ([`kinds.py`](kinds.py)). No form is picked: every question has its own two rows.
+
+1. **Which kind of file helps?** A cheap copy with other cards, if the mean of ours, `near` and `twin` is ahead of ours and `near` by 2.5 errors; other bet sizes on our own cards, if that of ours, `near` and `older` is.
+2. **Does the coarse one help?** Yes, if the mean of all with it is ahead of the mean without it by 2.5 errors, at the three tables or at the coarse stranger's, and not behind by more than one at the other.
+3. **Does the mean lose at a coarse stranger's when nobody coarse is asked?** `two-c` with ours, `near`, A's and B's file: it is safe if it isn't behind today's thinking by more than one error, it loses if it is behind by two. (B's file has this stranger's bet sizes, which may flatter it.)
+4. **Is it the shared cards?** The pair of ours and `older` (the same groups on every street) beside the pairs of ours and `near`, ours and `twin`, on the river of `two-c`: the guess holds if the first is behind both others there by 2.5 errors, and falls if it isn't behind either.
+
+Anything between is "can't say", with its error. Read once, when all four rows are there.
+
+### The same with three or more in (the rule written 13:17 UTC, before any of these hands is played)
+
+The pair won +1.1 ± 0.2 there over the file alone, found after the fact. The fresh rows of the map ask again: `many-a2` and `many-b2` (100,000 hands each) and `many-o` (20,000, the outside bot), then `leads-` of each, and [`more.py`](more.py) reads the forms. Two forms only: **the pair**, and **the mean** of every lab file that doesn't sit there.
+
+- **Several advisers belong into these pots too** if the mean is ahead of the file alone by 2.5 errors at both strangers' tables together, and at the outside bot's not behind it by more than one error. The same bar for the pair by itself.
+- These pots are rare, so this is worth a tenth of what the pots of two are. And today's bot plays the file there; the next one thinks there too (`many=`, +0.31 ± 0.04 and +0.36 ± 0.09 on the real file). What wins over the file alone needn't win over that.
+- The same rows settle the program check of `many-b` (-2.25 ± 1.06 above).

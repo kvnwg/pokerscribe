@@ -26,7 +26,7 @@ WEAK = ("formula", "amateur", "learned")
 if W.LAB:
     STRONG, FIRST, ARMS = ("other", "spec"), 1321943, "doubt,leaning,both"
 else:       # the outside bot, our own strangers
-    STRONG, FIRST, ARMS = ("bot", "second", "small"), 1321951, "soft,both,doubt,leaning"
+    STRONG, FIRST, ARMS = ("bot", "second", "small"), 1321951, "soft,doubt"
 ARMS = os.environ.get("ARMS", ARMS).split(",")
 if W.LAB and ARMS == ["soft"]:      # its own look, on fresh cards
     FIRST = 1321966
@@ -51,18 +51,37 @@ def pieces():
     return [x[1:] for x in sorted(out)]
 
 
+def today(page):
+    """The best bot that this page writes out in full, on our files (or the lab's)."""
+    with open(os.path.join(W.EXAM, *page), encoding="utf-8") as f:
+        name = re.search(r"^both:.*$", f.read(), re.M)[0]
+    name, n = re.subn(r"FILE\?tables=DIR&read=[a-z+-]+&map=1", lambda _: W.file("five"), name)
+    mend = os.path.join(W.LAB, "mend.patch") if W.LAB else W.K.place_of(W.CFG, "patch")[0]
+    assert n == 2 and name.count("MEND?from=1.6") == 2, page
+    return name.replace("MEND", mend)
+
+
 def bots():
-    today = W.bots()[0]
-    return today, {x: today.replace("both:", f"both:gear={SIGN}/{WORDS[x]}:", 1) for x in ARMS}
+    """Today's best (FROZEN_NEXT.md since 31 December, 05:12 UTC; BASE=braver: the one before) and the same with each form's high gear."""
+    pages = {"braver": ("braver", "FROZEN_BRAVER.md"), "next": ("told", "FROZEN_NEXT.md")}
+    best = today(pages[os.environ.get("BASE", "braver" if W.LAB else "next")])
+    if os.environ.get("BASE") == "braver":
+        assert best == W.bots()[0]
+    head = "both:hands=posterior@river:" if best.startswith("both:hands=") else "both:"
+    assert best.startswith(head + "council:")
+    return best, {x: best.replace("both:", f"both:gear={SIGN}/{WORDS[x]}:", 1) for x in ARMS}
 
 
 def play(table, first, count):
-    today, new = bots()
+    best, new = bots()
     strong = table in STRONG
     cfg = W.CFG
-    words = [os.path.join(os.environ["BIN"], "forks"), "--plain", "blueprint:" + W.file("five"), "--arms", ",".join(f"more:{x} than {today}" for x in new.values()), "--table", f"strong:{strong_file(table)}" if strong else table,
+    if best.startswith("both:hands="):      # the new best bot plans ahead at the weak tables, so the ruler is its own exam's: fewer pairs, and the dealt hand alone
+        with open(os.path.join(W.EXAM, "told", "settings.json"), encoding="utf-8") as f:
+            cfg = json.load(f)
+    words = [os.path.join(os.environ["BIN"], "forks"), "--plain", "blueprint:" + W.file("five"), "--arms", ",".join(f"more:{x} than {best}" for x in new.values()), "--table", f"strong:{strong_file(table)}" if strong else table,
              "--players", W.PLAYERS, "--seed", os.environ.get("SEED", SEEDS[table]), "--hands", cfg["session"], "--first", first, "--count", count, "--pairs", cfg["pairs"]["elsewhere" if strong else "weak"],
-             "--ways", "own,all" if strong else "own", "--whole-from", cfg["whole_from"].get(table, cfg["whole_from"]["elsewhere"]), "--each", "no", "--rivers", "whole", "--threads", os.environ.get("T", 4)]
+             "--ways", "own,all" if strong else "own", "--whole-from", cfg["whole_from"].get(table, cfg["whole_from"]["elsewhere"]), "--each", "no", "--rivers", "whole", "--threads", os.environ.get("T", 4), *(["--own-parts", cfg["own parts"]["weak"]] if "own parts" in cfg and not strong else [])]
     os.execv(words[0], [str(x) for x in words])
 
 
@@ -103,8 +122,8 @@ def read(files):
 if __name__ == "__main__":
     what, rest = sys.argv[1], sys.argv[2:]
     if what == "names":
-        today, new = bots()
-        print("today:", today, *(f"{k}: {v}" for k, v in new.items()), sep="\n")
+        best, new = bots()
+        print("today:", best, *(f"{k}: {v}" for k, v in new.items()), sep="\n")
     elif what == "play":
         play(*rest)
     elif what == "files":

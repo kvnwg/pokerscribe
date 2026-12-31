@@ -1,6 +1,6 @@
 # What the fifth plan gives a clever cheat
 
-**Status, 30 December 2026, 16:30 UTC: IT FAILS AT B's PRICE, narrowly and by one cheat of three.** With the price `pays=0.28` in place of 0.19 it holds, by count; whether that price eats the plan's win is being played. The manager's order of 14:31 UTC, $0, lab files, this machine. Seeds 1,321,761 to 1,321,780 (practice 1,321,779 and 1,321,780).
+**Status, 30 December 2026, 19:10 UTC: IT FAILS AT B's PRICE, narrowly and by one cheat of three.** With the price `pays=0.28` in place of 0.19 it holds, by count, and **the dearer price leaves the plan +6.2 ± 2.4 over B at the weak tables, enough by a hair (2.54 errors, 2.5 asked; read once, 19:10 UTC)**. Since the evening of 30 December the council that plans ahead ([PLANNING_BUILD.md](PLANNING_BUILD.md)) takes this plan's place: on top of it the fifth plan brings too little. The manager's order of 14:31 UTC, $0, lab files, this machine. Seeds 1,321,761 to 1,321,780 (practice 1,321,779 and 1,321,780).
 
 | An evening of 300 hands brings him, bb/100 (upper end) | From B | With the fifth plan | More | By the rule |
 | --- | ---: | ---: | ---: | --- |
@@ -37,7 +37,14 @@ What he takes in a hand (g) doesn't depend on the price. The price decides **how
 | 0.25 | 8 of 100 | about -3 bb/100 | +1.9 ± 3.7 |
 | 0.30 | 14 of 100 | about -6 | +1.1 ± 3.9 |
 
-- **What settles it, playing since 17:12 UTC:** the plan at 0.28 on all 64 sessions a table on which B has played ([dear.sh](fifth_cheat/dear.sh)). Read once, at the end: **at 0.28 it goes on if it is ahead of B (at 0.19) by 2.5 errors in the mean of the four and not behind by more than one error at the folk**, the bar that it passed at 0.19.
+- **What settled it:** the plan at 0.28 on all 64 sessions a table on which B has played ([dear.sh](fifth_cheat/dear.sh), 17:12 to 18:29 UTC, [dear.py](fifth_cheat/dear.py), [dear.txt](fifth_cheat/dear.txt)). Read once, at the end: at 0.28 it goes on if it is ahead of B (at 0.19) by 2.5 errors in the mean of the four and not behind by more than one error at the folk, the bar that it passed at 0.19.
+
+| bb/100 more than B at 0.19 | Mean of the four | Folk | Formula | Amateur | Learned |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| the plan at 0.19 | +10.4 ± 2.4 | +5.8 ± 4.9 | +19.3 ± 5.7 | +11.6 ± 5.1 | +5.1 ± 3.7 |
+| **the plan at 0.28** | **+6.2 ± 2.4** | +3.5 ± 5.4 | +8.6 ± 5.7 | +11.7 ± 4.7 | +0.8 ± 3.1 |
+
+- **By the rule it goes on, by a hair:** 2.54 errors. The dearer price costs -4.3 ± 1.8 of the plan's win, so it was between nothing and half, as the count said, and nearer to half. In real chips +4.3 ± 3.4 over B.
 - **The weak spot:** the price is picked on the same rows that failed. Whoever wants to take it for the real file should strike once more on fresh cards there.
 
 **How often he meets an open council among four strong players:** with both forms in 10.5% of the hands (B 10.4 to 10.7%, the plan 10.4 to 10.7%), for the gate, the price and the purse are the same. What keeps him out is that B takes strong strangers for copies of itself and pays for all of them. If it is told that it sits alone, the gate is open to him in 96% of the hands and he can strike in 70 to 91% (32 evenings of this lab, [told.txt](fifth_cheat/told.txt)): then every figure of the table is seven to nine times as big. So the plan must not go together with telling it that.
