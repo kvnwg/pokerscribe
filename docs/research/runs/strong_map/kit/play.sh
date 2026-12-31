@@ -95,7 +95,6 @@ if [ -z "${PRACTICE:-}" ]; then
   if [ -n "${SEVERAL:-}" ]; then
     BIG=$(place "big-tree in its small form" 05a2ae6814f43a49e8a1cc17c04909ca39b1ba1e10170a34ea6a7f74404d154c ~/bots/big-tree/strategy.bps ~/bots/big-tree/*.bps) || stop "big-tree is missing"
     BIG_CARDS=$FIVE_CARDS      # the two have the same card groups (exam/thinker/FROZEN_FIVE.md)
-    [[ $SEVERAL != *near ]] || [ -n "$SECOND_ADVISER" ] || stop "near is missing. Without it: SEVERAL=four-flopturn+big-tree"
   fi
   SMALL= SECOND=
   if [ -z "${ONLY:-}" ]; then
@@ -119,6 +118,7 @@ NAMES=(four-flopturn) SHAS=("$(sha "$ADVISER")") MORE=("adviser=$ADVISER?tables=
 [ -z "${SECOND_ADVISER:-}" ] || { NAMES+=(near); SHAS+=("$(sha "$SECOND_ADVISER")"); MORE+=("adviser=$SECOND_ADVISER?tables=$SECOND_ADVISER_CARDS&"); }
 if [ -n "${SEVERAL:-}" ]; then
   more="${MORE[0]}adviser-and=$BIG?tables=$BIG_CARDS&adviser-form=mean&" its=${SHAS[0]}+$(sha "$BIG")
+  [[ $SEVERAL != *near ]] || [ -n "${SECOND_ADVISER:-}" ] || stop "near is missing. Without it: SEVERAL=four-flopturn+big-tree"
   [[ $SEVERAL != *near ]] || { more+="adviser-and=$SECOND_ADVISER?tables=$SECOND_ADVISER_CARDS&"; its+=+${SHAS[1]}; }
   NAMES+=(several); MORE+=("$more"); SHAS+=("$its")
 fi
