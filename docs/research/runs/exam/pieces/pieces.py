@@ -784,9 +784,17 @@ def sizes(cfg, free=(17, 16, 12)):
         print(f"| {words} | {p:.0%} | {why} |")
 
 
+_in_pieces = T.in_pieces
+
+
+def in_pieces(cfg, part, threads, share="1/1", seconds=400):
+    """As the told exam's. A program that opens the other files too needs about two and a half minutes before its first hand, so its pieces are longer."""
+    return _in_pieces(cfg, part, threads, share, 1500 if set(advisers(cfg)) & set(needs(cfg, part)) else seconds)
+
+
 for name_, own_ in {"HERE": HERE, "KIT": KIT, "READERS": READERS, "bots": bots, "words_of": lambda cfg, which="A": line_of(cfg) if which == "A" else None, "called": lambda cfg, which="A": "the bot with the pieces", "parts": parts, "names_of": names_of,
                     "key_of": key_of, "hours_of": hours_of, "needs": needs, "line": line, "machines": machines, "ways": ways, "best_way": best_way, "command": command, "load": load, "missing": missing, "checked": checked, "my_list": my_list, "a_piece": a_piece,
-                    "chosen": chosen, "differs": lambda cfg, rows: False, "sitting": lambda cfg: [], "typed": lambda cfg, words: None, "base": lambda cfg: "next"}.items():
+                    "chosen": chosen, "in_pieces": in_pieces, "differs": lambda cfg, rows: False, "sitting": lambda cfg: [], "typed": lambda cfg, words: None, "base": lambda cfg: "next"}.items():
     for module in (T, B, K):
         if hasattr(module, name_) and not (name_ == "load" and module is K):
             setattr(module, name_, own_)
