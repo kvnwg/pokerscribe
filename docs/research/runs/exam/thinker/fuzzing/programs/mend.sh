@@ -6,11 +6,13 @@
 # WORD: today, a, b, c, ac, bc. TABLE: formula, amateur, learned, folk, gut, mixed, second, small, bot.
 # FILE, MEND, CARDS, BIN as in play.sh (forks with the new words); SECOND, SMALL, BOT and their cards SECOND_CARDS, SMALL_CARDS, BOT_CARDS where the table wants them.
 # MANY=1000/2000: the whole bot thinks with three or more in as well (../../../../three_in/INSIDE.md); its rows go to a folder of their own.
+# AS=next: the cost is asked of our best bot where it is the only one of ours (../../../told/FROZEN_NEXT.md), since 31 December. Never for hole or whole: there five of ours sit.
 # HANDS: 500 for habits, 300 for the cost. FIRST: the first table number. A piece that is there isn't played again.
 set -uo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 : "${SEED:?the cards}" "${COUNT:?table numbers}" "${OUT:?a folder}" "${BIN:?where forks is}" "${FILE:?our file}" "${MEND:?its mend}" "${CARDS:?its card groups}"
 FIRST=${FIRST:-0} T=${T:-4} what=${1:?hole, whole or cost} word=${2:?today, a, b, c, ac or bc}; shift 2
+case ${AS:-} in '') ;; next) [ $what = cost ] || { echo "AS=next sits alone: only for cost" >&2; exit 1; };; *) echo "AS: next or nothing" >&2; exit 1;; esac
 reads() {
   case $1 in
     today) echo tiny-first;;
@@ -24,8 +26,9 @@ reads() {
 }
 file() { echo "patched:blueprint:$FILE?tables=$CARDS&read=never-all-in+near-all-in+$1&map=1|$MEND?from=1.6"; }
 whole() {
-  local council="council:$FILE?tables=$CARDS&read=never-all-in+near-all-in+$1&map=1&patch=$MEND?from=1.6&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02"
-  echo "both:$council|over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01${MANY:+&many=$MANY}@$(file "$1")"
+  local council="council:$FILE?tables=$CARDS&read=never-all-in+near-all-in+$1&map=1&patch=$MEND?from=1.6&kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02" hands="" lost=""
+  [ -z "${AS:-}" ] || { council="${council%&rise=0.02}&rise=0&door=0.02&fits=10:0.2&shout=1&ahead=12:2&trust=10:0.2&shared=off"; hands="hands=posterior@river:" lost="&unless=lost"; }
+  echo "both:$hands$council|over:streets=flop+turn+river&live=98/16/s60&live-turn=48/400/s200&stop=0.004&iters=1000/1000/1000&blind=0.2&known=0.01${MANY:+&many=$MANY}$lost@$(file "$1")"
 }
 stranger() { echo "blueprint:$1?tables=$2&read=never-all-in+near-all-in&map=1"; }
 new=$(reads "$word") || exit 1
@@ -63,6 +66,6 @@ case $what in
       bot) table="strong:plcp:${BOT:?}?tables=${BOT_CARDS:?}" ways=own,all pairs=100 from=(--whole-from 20);;
       *) echo "TABLE: formula, amateur, learned, folk, gut, mixed, second, small or bot" >&2; exit 1;;
     esac
-    play "cost-$word-$t" "$(printf '{"cost": "%s", "table": "%s", "many": "%s", "seed": %s, "hands": %s}' $word $t "${MANY:-}" $SEED $HANDS)" --arms "more:$(whole $new) than $(whole $old)" --table "$table" "${from[@]}" --ways $ways --pairs "${PAIRS:-$pairs}";;
+    play "cost-$word-$t" "$(printf '{"cost": "%s", "table": "%s", "as": "%s", "many": "%s", "seed": %s, "hands": %s}' $word $t "${AS:-}" "${MANY:-}" $SEED $HANDS)" --arms "more:$(whole $new) than $(whole $old)" --table "$table" "${from[@]}" --ways $ways --pairs "${PAIRS:-$pairs}";;
   *) echo "hole, whole or cost" >&2; exit 1;;
 esac

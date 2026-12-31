@@ -4,7 +4,7 @@
 
 When somebody bets a little, our file thinks it was more, and gives up too often. Somebody who knows this takes 10 blinds in a hundred hands from the file. Our real bot also thinks for itself when two are left, so perhaps it doesn't fall for it. We played it. It doesn't: he wins nothing from our real bot. But where three or more are left our bot doesn't think, and there he still wins 2 or 3. So here are three small mends. Each is one word in the bot's name. None of them needs training. Before we take one, we ask two things: is the hole shut, and does it cost us anything against ordinary people, who bet small for honest reasons?
 
-**Status (31 December, 11:50 UTC): part A is read. NOT SHUT by the line, though the thinking with three or more in takes 1.4 of the 2.3** (section 4c). In all the ten habits lose 2.07 ± 1.03 to such a bot, so it is no hole. But that thinking stays off since 10:34 UTC today, so the next match should be asked of the bot as it is, and that is a question to the manager (4c). Before that: **step 1 was read at 20:40 UTC on 30 December, `bc` is a mend by the rule.** In our plain file the ten habits win +2.08 ± 0.16 in pots of three and more with today's reading, and -1.64 ± 0.17 with `bc`. None of the five opposite habits gets more than 0.5 out of it. What it costs against others (step 3) isn't played.
+**Status (31 December, 11:50 UTC): part A is read. NOT SHUT by the line, though the thinking with three or more in takes 1.4 of the 2.3** (section 4c). In all the ten habits lose 2.07 ± 1.03 to such a bot, so it is no hole. But that thinking stays off since 10:34 UTC today, so the next question is about the bot as it is. My answer there: `bc` would mend it, but it is worth little, so the drawer, or the cost at the folk first (end of 4c). Before that: **step 1 was read at 20:40 UTC on 30 December, `bc` is a mend by the rule.** In our plain file the ten habits win +2.08 ± 0.16 in pots of three and more with today's reading, and -1.64 ± 0.17 with `bc`. None of the five opposite habits gets more than 0.5 out of it. What it costs against others (step 3) isn't played.
 
 **What waits for what** (the manager, 20:08 UTC): thinking on the flop and the turn with three or more left is being built into the bot elsewhere (`claude/yardstick-2`), and it may shut this leak by itself. When that build is there, the ten habits play against the whole bot with it. `bc` is needed only for what stays open then, and step 3 is played only then. No line of section 5 is to be started now.
 
@@ -227,15 +227,15 @@ The plan says: not shut, so part B. But part B asks for `bc` *beside* the thinki
 
 | | What is asked | Core hours |
 | --- | --- | --- |
-| **B1, what I propose** | `t-ours` against **the bot as it is, with `bc`**, no `many=`. Cards 1,321,348, the same 40 numbers, the same line: what is left on the flop and the turn with three or more left, less half of today's 2.32, and two errors, under 0 | 27 |
+| **B1, what I proposed at 11:47 UTC** (no longer first, see the next heading) | `t-ours` against **the bot as it is, with `bc`**, no `many=`. Cards 1,321,348, the same 40 numbers, the same line: what is left on the flop and the turn with three or more left, less half of today's 2.32, and two errors, under 0 | 27 |
 | B2, as in 4b | the same with `many=` in both. Only worth it if somebody still wants to bring that thinking in | 39 |
 
 - **What I expect of B1:** shut. Where three or more are left nobody thinks in that bot, so the plain file answers, and there `bc` turned +2.08 into -1.64 (step 1).
 - **One more condition for B2, if it is played:** the line alone would be too easy there. 0.89 is left, and 0.2 less would already pass, which could be luck. So `bc` must also take something itself: with `bc` less without it, two errors added, under 0.
 - **`g-good` only after `t-ours`, and only if that is shut.** If it isn't, `bc` is out anyway, and his 27 (B1) or 39 (B2) core hours are saved. His line stays as in 4b.
-- **Then the cost** (step 3, about 53 core hours). There our bot sits alone at the table, so it has to be asked of `next`, our best bot for that since this morning, and no longer of the bot of 30 December. Whether `bc` goes together with `next` I haven't tried.
+- **Then the cost** (step 3, about 53 core hours). There our bot sits alone at the table, so it has to be asked of `next`, our best bot for that since this morning, and no longer of the bot of 30 December. `bc` goes into its name (see below); how it plays there isn't measured.
 
-**What it is worth:** at most the 2.3 that somebody wins who knows this leak and plays only for it, and only from us. Nobody at the exam's tables was built to do that. It is a mend for safety, not strength, so it may well wait behind the big exam.
+**What it is worth** (more under the next heading)**:** at most the 2.3 that somebody wins who knows this leak and plays only for it, and only from us. Nobody at the exam's tables was built to do that. It is a mend for safety, not strength, so it may well wait behind the big exam.
 
 **The start line for B1** (commit and files as in 4b, five machines, about an hour and a half each, `FIRST=0`, 8, 16, 24, 32; **without** `MANY`):
 
@@ -244,6 +244,33 @@ unset MANY; SEED=1321348 COUNT=8 FIRST=0 OUT=docs/research/runs/exam/thinker/fuz
 ```
 
 This line was tried here at 11:46 UTC on practice cards (1,321,760, 60 hands): it runs, `odd` 0, and nobody looked at who won. The seconds behind the 27 core hours are those of 30 December (4.9 a hand on ordinary machines); part A took 7.0. **Nothing of B is started before the manager says so.**
+
+### Is `bc` worth its test in a bot without `many=`? (the manager's question of 11:43 UTC, answered at 12:10)
+
+**In short: not the whole of it, and not now.** The leak is there, but it costs us little, and the mend may cost as much. If it is asked at all, then the cost first, and there the folk first.
+
+**What part A says about it:** only what is left when the thinking helps. In the bot without `many=` nothing has changed, the 2.3 are there in full, and `bc` would very likely shut them (section "What follows", B1). So the question isn't whether it mends, but what the mending is worth:
+
+| | bb/100 |
+| --- | --- |
+| What the man with the ten habits wins there from **five** of ours together | 2.3 |
+| What **one** of ours loses to him, a fifth of it (reckoned, not measured) | about 0.5 |
+| What `bc` may lose at the folk and still pass (section 4, step 3) | 0.5 |
+| What the wider mend (`small-bets`, on every street, whoever is in) lost at the folk | 1.9 ± 0.3 |
+
+- **The gain is only against somebody who knows the leak.** `next` sits alone, so it loses its fifth to each such man at the table, and to others only what they stumble on.
+- **The line allows a loss as big as that gain,** and at everybody's table. I wrote that line when the leak looked like something for five of ours. For `next` it is too wide: 0.2 would be right, as among the strong strangers. A narrower line needs more hands, not fewer.
+- **Among `second` and `small` it does almost nothing,** so no strength is to be had there. At weak tables it may win or lose, nobody knows; the 1.9 speaks for losing, but `bc` speaks far less often than that word did.
+
+**So I take back the order that I proposed at 11:47 UTC (B1, then the cost).** What B1 would say we can nearly guess, and what the cost would say we can't. If it is played:
+
+1. **The folk first,** `next` with `bc` against `next` without. That is where the mend is most likely to fail, by the 1.9 above. If it is behind there for certain, `bc` is out, and the other 65 of the 80 core hours aren't needed. All lines have to be passed anyway, so asking the hardest one first makes nothing easier.
+2. Then the exam's three weak kinds and the strong strangers.
+3. B1 and `g-good` last, only for a word that costs nothing.
+
+**What I'd do:** put `bc` in the drawer, with "somebody at our tables plays for this leak" or "machines have nothing better to do" as the events that take it out. The one thing that can be had for nothing is the folk's part on this container alone, because it is free now. The hours for it are being measured (`next` plans ahead, so it is slower than the bot in the table of section 3).
+
+`programs/mend.sh` can now ask the cost of `next` (`AS=next`, off unless named). Both names, with and without it, are the frozen pages' to the letter.
 
 ## 5. How to play it
 
