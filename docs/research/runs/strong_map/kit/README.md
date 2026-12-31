@@ -94,9 +94,9 @@ bash docs/research/runs/strong_map/kit/play.sh stop
 
 ## Several files (built 31 December, off; not to be played before the lab has said yes)
 
-**Status, 11:05 UTC: ready at commit fc043364f6de9b5078a0bbc2d3340e18ac06ee4c. Every test of the searcher, the exam and the arena passes; tried with lab files as 1/1 with `near` and as 2/2 without it. The lab's verdict is still being played.**
+**Status, 13:20 UTC: the lab says YES, it may start. Ready at commit fc043364f6de9b5078a0bbc2d3340e18ac06ee4c. Every test of the searcher, the exam and the arena passes; tried with lab files as 1/1 with `near` and as 2/2 without it. Not tried here: the real files.**
 
-[`../README.md`](../README.md), "More advisers": in the lab the move that is ahead by the most *on average* over four files beats the pair on hands that had been looked at. If 36,000 fresh hands there say so too, this asks it of the real files.
+[`../README.md`](../README.md), "More advisers": in the lab the move that is ahead by the most *on average* over four files beats the pair on hands that had been looked at. On 36,000 fresh hands there it did so again (+4.1 ± 1.1 over the pair, 13:14 UTC), so this asks it of the real files.
 
 **One arm more, `several`:** today's best bot with `five`, `four-flopturn`, `big-tree` and `near` asked together (`adviser=` for the first, `adviser-and=` for the others, `adviser-form=mean`), less today's bot, beside the pairs on the same cards. `SEVERAL=four-flopturn+big-tree` leaves `near` out, for machines without it; all machines of one reading have to ask the same files.
 
