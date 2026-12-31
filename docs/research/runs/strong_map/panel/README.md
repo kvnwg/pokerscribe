@@ -1,6 +1,6 @@
 # The panel: which of our files do we ask, and how do we listen?
 
-31 December 2026, $0. **Status, 17:38 UTC: ready to start, with new arms. Of the first kit (commit 2727eb7ac, five arms) one machine played a part of its share; nobody looked at a row, and none of it counts here.**
+31 December 2026, $0. **Status, 18:00 UTC: ready to start, with new arms. Of the first kit (commit 2727eb7ac, five arms) one machine played a part of its share; nobody looked at a row, and none of it counts here.**
 
 **Like you're five.** Our bot thinks, and then it may ask friends: "Is there a better move?" The friends are other files of ours. A friend who sees the cards just as our bot does makes the same mistakes, so his yes is worth nothing. So we ask friends who sorted the cards in their own way. Do we do what they like best on average, or only what nobody minds? Or do we go on thinking for ourselves, and just keep in mind that the other player may well play as our friends would?
 
@@ -9,7 +9,8 @@
 - The last reading (12:15 UTC): `four-flopturn` as the second file wins +1.14 ± 0.30 bb/100 over the same bot without it, but it loses 2.06 ± 0.51 at `small`, all of it on the river. The answer was NO. It has the very same river card groups as our own file, so on the river the two aren't two opinions.
 - The lab (claude/mixed-pots-1, b9f258995): on 36,000 fresh hands the mean of four files, each with card groups of its own, is 4.1 ± 1.1 bb/100 ahead of the pair and 6.8 ± 1.3 over the thinking alone.
 
-- **Leaning on the files** (claude/search-road-1, `../../lean_on_several/README.md` on that branch, 16:35 UTC, 240,000 hands a table, one river decision at a time): a river solve that takes the other player for one of our files with chance 0.5 wins +1.11 ± 0.14 at the outside bot, +1.14 ± 0.17 at `second` and +0.92 ± 0.17 at `small`, with chance 0.75 +1.90, +1.88 and +1.67. The step by the mean of the same files loses 5.08 ± 0.43 at `small`. So two arms lean, and the rule is stricter at `small` (the manager, 16:35 UTC).
+- **Leaning on the files** (claude/search-road-1, `../../lean_on_several/README.md` on that branch, 16:35 UTC, 240,000 hands a table, one river decision at a time): a river solve that takes the other player for one of our files with chance 0.5 wins +1.11 ± 0.14 at the outside bot, +1.14 ± 0.17 at `second` and +0.92 ± 0.17 at `small`, with chance 0.75 +1.90, +1.88 and +1.67. The step by the mean of the same files loses 5.08 ± 0.43 at `small`. So there are arms that lean, and the rule is stricter at `small` (the manager, 16:35 UTC).
+- **On fresh hands again** (the same branch, 5f9d6d3a7, 17:33 UTC): 0.75 wins +2.23 ± 0.14 and is 1.01 ± 0.10 ahead of 0.5. And leaning on our own file alone, with no other file at all, wins too: +0.77 ± 0.07 with 0.5.
 
 ## What is compared
 
@@ -22,7 +23,8 @@
 | d) `least-of-five` | the three and `coarse` | the move whose *smallest* lead is the largest, if every one of them has it ahead by more than one error. It needn't be anybody's favourite |
 | f) `lean-half` | the three and `coarse` | leant on, on the river: our bot thinks as always, but the other player is one of these files with chance 0.5 and else does what hurts us most (`lean=0.5`). It keeps mixing its moves |
 | g) `lean-most` | the three and `coarse` | the same with chance 0.75; with `TURN=yes` on the turn as well |
-| h) `mean-on-lean` | as in b) and g) | both in one name: it leans as g) does, and the files of b) may put a move in the place of what comes out |
+| h) `lean-own` | nobody | leant on our own file alone, with chance 0.75. It needs no other file, so any machine can play it |
+| i) `mean-on-lean` | as in b) and g) | both in one name: it leans as g) does, and the files of b) may put a move in the place of what comes out |
 
 - a) `near` alone and e) the mean with `four-flopturn` were in the first kit and are out: they would have taught the least.
 - **`TURN=yes`** is for the case that leaning on the turn says yes on claude/search-road-1 before the start. It must be the same on all machines; each row pack says which it was, and `read.py` refuses a set with both.
@@ -32,15 +34,18 @@
 
 **The four tables, five players each:** the outside bot, `second` and `small` (the three strangers), and our own bot, which thinks (`minds:`, its council shut).
 
-## The rule, written before any hand of these arms is played (17:38 UTC)
+## The rule, written before any hand of these arms is played (18:00 UTC)
 
 **Two sets, on evenings of their own.** Nobody looks at a figure before its set is whole: every evening of it at every table. Until then `read.py` shows only how many are there, the errors, and the hours that are left.
 
-**1. The pick** (all six arms, 120 evenings of 150 hands a table).
+**1. The pick** (all seven arms, 120 evenings of 150 hands a table).
 
 - **`mean-of-four` goes on,** for the lab has shown it, unless another arm is ahead of it by **2 errors** over the four tables together, evening by evening on the same cards. Of several such arms the one that wins the most goes on.
 - An arm that is 2 errors behind at any single table is out, **and at `small` one that is more than 1 error behind** (the manager's change, 16:35 UTC). If that is `mean-of-four` itself, the one of the others that wins the most goes on.
+- **An arm that leans on other files (f, g, i) goes on only if it is also 2 errors ahead of `lean-own` (h);** else `lean-own` goes on in its place, because it is simpler and asks for nothing (the manager, 17:36 UTC, for g; I hold f and i to the same). This holds even if `lean-own` itself isn't 2 errors ahead of `mean-of-four`. If `lean-own` is out, it is in nobody's way.
 - If whoever goes on wins nothing at all, the answer is NO, and no check is played.
+
+The pick is whole when each of the seven arms has all its evenings. If one was never to be played, whoever decides so says it here before a figure is read, and reads with `--only`.
 
 **2. The check** (the picked arm alone, on fresh evenings, read once). **YES** if all of these hold, else **NO**:
 
@@ -59,7 +64,7 @@
 
 **The pick: about 35 hours of machines, 3 hours on twelve and 3.5 on ten; with `TURN=yes` about 40, 3.5 and 4. The check: about 30 for an arm that leans, 2.5 hours on twelve, and up to 70 for one that is asked, 6 hours on twelve.** Good to a factor of one and a half; after the first round `read.py` says it from the real rows, without a figure.
 
-| Five of | Noise of one evening of 150 hands, bb/100 (`four-flopturn` asked, 176 to 364 real evenings) | Seconds of one core for it, one arm and two files | Estimate for all six arms and five files |
+| Five of | Noise of one evening of 150 hands, bb/100 (`four-flopturn` asked, 176 to 364 real evenings) | Seconds of one core for it, one arm and two files | Estimate for all seven arms and five files |
 | --- | ---: | ---: | ---: |
 | the outside bot | 8.0 | 248 | 700 |
 | `second` | 11.8 | 268 | 700 |
@@ -67,7 +72,7 @@
 | our own bot, thinking | 11.4 | 561 | 1,050 |
 
 - **Noise and time of one arm are measured on the real files:** the rows of the last reading, which was read at 12:15 UTC. With them 240 evenings a table give an error of 0.33 for all four together, and 120 one of 0.47.
-- **What six arms cost more is measured in the lab** (4 evenings at the lab's `second`, 660 seconds with leaning on the turn too; the first kit's five arms were 520). Half of it is the first arm that asks; each arm that leans is about a tenth, since one solve answers for all hands at once. The step from there to the real files is an estimate.
+- **What six arms cost more is measured in the lab** (4 evenings at the lab's `second`, 660 seconds with leaning on the turn too; the first kit's five arms were 520). Half of it is the first arm that asks; each arm that leans is about a tenth, since one solve answers for all hands at once. The step from there to the real files is an estimate. **`lean-own` alone** (`ARMS=h`): about 14 hours of machines for its 120 evenings, but then the bot itself is thought through once more; beside the others it costs a tenth.
 - **The arms that lean are much calmer** than those that are asked: in the same 4 evenings a noise of 2 (0.5) and 5 (0.75) for one evening, against 13 and 17 for the means. Their check will most likely be the shortest one, 200 evenings.
 - **The forms with a mean are noisier,** because they play other moves more often and may go against one of the files: in the lab's 7 evenings 1.2 times in one form and 4 times in another, nearly all of that from a single evening. That is why the check's length is left to the pick's error.
 - Waiting and loading add about a third.
@@ -86,24 +91,25 @@ SET=pick bash docs/research/runs/strong_map/panel/play.sh stop
 ```
 
 - **The check:** the same line with `SET=check PICK=<the arm> EVENINGS=<the number>`, both as `read.py` said them. Machine 1 of it first measures the seconds a move with and without the picked files (about 5 minutes).
+- **Only some arms: `ARMS=h`,** or `ARMS=b,c,d`, by letter or name. A machine needs only the files that its arms use, so **`ARMS=h` starts without `near`, `elder`, `other` and `coarse`**. The rows join the others': the same evenings, the same cards, and to the last digit the same figures, whoever sat beside them. Each group of arms has shares of its own (say `ARMS=h` 1/4 to 4/4 and `ARMS=b,c,d,f,g,i` 1/8 to 8/8). Say `ARMS=` with `look` and `stop` too.
 - **One machine may play several shares:** when `MACHINE=1/12` is over, the same line with `2/12`, and so on.
 - The rows are pushed every 15 minutes, unread, one file on top of what the branch holds (`rows/pick-2/machine-K-of-12.tar.xz`). The last headline says that they are all there.
 - A file is never played with other card groups than its own (the engine compares the checksums), and two hands with every arm are played first, so that such a thing shows in the first minutes.
 - **After any stop** the same line goes on. **If a machine is gone for good,** another takes its share over: the same `MACHINE=K/12`, its own `BRANCH=`, and `ROWS_OF=<the branch of the one that is gone>`.
-- **A try on the real files, never counted:** `SET=try` (8 evenings a table of practice, all six arms), then `read.py` on its rows says noise and hours.
+- **A try on the real files, never counted:** `SET=try` (8 evenings a table of practice, all seven arms), then `read.py` on its rows says noise and hours.
 
 **To read a set, once, when every share's last headline is there:** `python3 -B docs/research/runs/strong_map/panel/read.py rows/pick-2/*.tar.xz`. It says the pick and the next start line, or for the check YES or NO.
 
 ## What is new in the engine
 
-- **`lean=SHARE`, `lean-on=FILE?tables=CARDS`** (as often as there are files), `lean-streets=`, `lean-known=`, `lean-when=shut`, from claude/search-road-1 (a4d089eb3 to 8964e0e06) unchanged, together with the panel's words. Off unless named. `lean=` doesn't go with a second gear that holds on to the file on the river (`gear=...step=`): such a name is refused.
+- **`lean=SHARE`, `lean-on=FILE?tables=CARDS`** (as often as there are files), `lean-streets=`, `lean-known=`, `lean-when=shut`, from claude/search-road-1 (a4d089eb3 to 570f366b2) unchanged, together with the panel's words. Off unless named. `lean=` doesn't go with a second gear that holds on to the file on the river (`gear=...step=`): such a name is refused.
 - **`adviser-form=least`** (arm d), and `adviser-and=`, `adviser-form=mean` from claude/mixed-pots-1 (fc043364f), together with `adviser-when=shut`. All off unless named.
 - **The rows say which steps the figure comes from** (`--steps yes`, `Sums::first` in `engine/crates/exam/src/forks.rs`): each hand's part stands under the first step in which the panel leaves our bot's own mix: the street, what it is (fold, check, call, raise), and how often our bot makes it itself (under 1 in 100, under 1 in 10, more often). What follows from a step stands there too. So the pick's rows can say what a bot would win that never takes the rare steps: `read.py` prints it under its answer. **It decides nothing here;** a rule named after it needs evenings that nobody has seen. It costs no time and changes no figure.
 - **The ruler plays each file out once for all arms that ask it** (`PlayOuts` in `engine/crates/search/src/adviser.rs`), instead of once for every arm.
 
 ## What shows that it works
 
-- **Nothing moved in the arms that stayed:** `mean-of-four`, `mean-of-five` and `least-of-five` gave the same rows to the last digit with the first kit's program and with this one (4 lab evenings at each table, 680 decisions).
+- **Nothing moved in the arms that stayed:** `mean-of-four`, `mean-of-five` and `least-of-five` gave the same rows to the last digit with the first kit's program and with this one (4 lab evenings at each table, 680 decisions). And `lean-own` by itself on a machine without the other files gave the same rows as beside the six others (335 decisions).
 - **The two engines together:** in `the_pieces_together` (`engine/crates/search/tests/yardstick.rs`) a bot that leans plays as the one without the word everywhere but on a river of two while the council is shut, and one that is also given moves by the files is the leaning one with their moves in it. The kit's own names, in every form, with `TURN=yes` and without, open on the whole bot (`engine/crates/exam/tests/whole.rs`). The tests that came with leaning pass on this tree (`engine/crates/search/tests/lean.rs`).
 - **`least`:** what all files pick is its answer too; it speaks more often than plain agreement and never with a move that one of them has behind (`the_smallest_lead_counts_and_nobody_may_be_against_it` in `engine/crates/search/tests/adviser.rs`).
 - **Shared play-outs change nothing:** six advisers in all forms say the same with and without them (`whoever_shares_the_play_outs_says_the_same`), and three evenings of the ruler with five arms give the same rows to the byte (9,777 decisions, 5,103 forks), 2.6 times faster.

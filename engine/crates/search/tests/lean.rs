@@ -9,7 +9,7 @@ use cfr::{Mccfr, MccfrConfig, Rng, Sampling, Solver as _};
 use lbr::{ActionProbs, PublicState, Strategy, NUM_COMBOS};
 use nlhe::{Action, Config, State};
 use search::adviser::Them;
-use search::cards::eval_card;
+use search::cards::{blocked, card_mask, combo_cards, eval_card};
 use search::lean::{Lean, Words};
 use search::over::{Helper, Named, Over};
 use search::quality::rest::{Asked, Attack, Hands, Moves, Rest};
@@ -114,7 +114,8 @@ fn it_leans_on_the_streets_it_names_and_nowhere_else() {
     let bot = |share, words: &[(&str, &str)]| searcher(&ours, THINKS).leaning(leaning(&ours, &[&second, &third], share, words));
     let river = Arc::new(bot(0.5, &[]));
     let (both, alone, free) = (bot(0.5, &[("streets", "turn+river")]), river.beside(None), bot(0.5, &[("known", "0")]));
-    let (mut turns, mut rivers, mut brakes) = ((0, 0), (0, 0), 0);
+    let flop = bot(0.5, &[("streets", "flop")]);
+    let (mut flops, mut turns, mut rivers, mut brakes) = ((0, 0), (0, 0), (0, 0), 0);
     play(&*river, 900, DEALS, |state, hand, two| {
         let public = PublicState::new(state);
         let (was, p) = (ask(&*today, &public, hand), ask(&*river, &public, hand));
@@ -130,14 +131,22 @@ fn it_leans_on_the_streets_it_names_and_nowhere_else() {
                     turns = (turns.0 + 1, turns.1 + usize::from(ask(&both, &public, hand) != was));
                 }
             }
-            _ => {
+            at => {
                 assert_eq!(p, was);
                 assert_eq!(ask(&both, &public, hand), was);
+                if !two || at == Street::Flop && flops.0 < 12 {
+                    let leans = ask(&flop, &public, hand);
+                    if two {
+                        flops = (flops.0 + 1, flops.1 + usize::from(leans != was));
+                    } else {
+                        assert_eq!(leans, was, "before the flop and with three in nobody leans");
+                    }
+                }
             }
         }
     });
-    println!("turn {turns:?}, river {rivers:?}, the brake in {brakes}");
-    assert!(turns.1 * 2 > turns.0 && turns.0 > 3 && rivers.1 * 2 > rivers.0 && rivers.0 > 3 && brakes > 0);
+    println!("flop {flops:?}, turn {turns:?}, river {rivers:?}, the brake in {brakes}");
+    assert!(flops.1 * 2 > flops.0 && flops.0 > 3 && turns.1 * 2 > turns.0 && turns.0 > 3 && rivers.1 * 2 > rivers.0 && rivers.0 > 3 && brakes > 0);
 }
 
 /// Somebody who knows what the others hold on the river, or is only sure of something there.
@@ -187,13 +196,26 @@ fn it_rests_where_a_helper_knows_the_hands() {
 
 /// The first decision of every river of two that `bot` gets to.
 fn rivers(bot: &dyn Strategy, from: u64) -> Vec<State> {
+    starts(bot, from, Street::River)
+}
+
+/// The same of any street after the first.
+fn starts(bot: &dyn Strategy, from: u64, street: Street) -> Vec<State> {
     let mut out = Vec::new();
     play(bot, from, 3 * DEALS, |state, _, two| {
-        if two && state.street() == Street::River && state.history().last().is_some_and(|m| m.street != Street::River) {
+        if two && state.street() == street && state.history().last().is_some_and(|m| m.street != street) {
             out.push(state.clone());
         }
     });
     out
+}
+
+/// The hands that go with this board, by number and by cards.
+fn holdings(board: &[Card]) -> (Vec<usize>, Vec<[Card; 2]>) {
+    let mask = card_mask(board);
+    let combos: Vec<usize> = (0..NUM_COMBOS).filter(|&c| !blocked(c, mask)).collect();
+    let list = combos.iter().map(|&c| combo_cards(c)).collect();
+    (combos, list)
 }
 
 /// Somebody who drew one of the files before the hand and plays it to the end, by a whole hand's moves: every file that brings any hand to the river at `start` counts the same there.
@@ -207,7 +229,7 @@ struct OneOf<'a> {
 impl<'a> OneOf<'a> {
     fn new(files: Vec<&'a Arc<File>>, start: &State, seat: usize) -> OneOf<'a> {
         let mut out = OneOf { each: vec![1.0; files.len()], files, seat };
-        let came: Vec<Vec<f64>> = Hands::on(start.board()).list.iter().map(|&h| out.came(&PublicState::new(start), h)).collect();
+        let came: Vec<Vec<f64>> = holdings(start.board()).1.iter().map(|&h| out.came(&PublicState::new(start), h)).collect();
         out.each = (0..out.files.len()).map(|i| came.iter().map(|x| x[i]).sum::<f64>()).map(|all| if all > 1e-9 { 1.0 / all } else { 0.0 }).collect();
         out
     }
@@ -256,11 +278,13 @@ impl Strategy for OneOf<'_> {
 fn the_rows_are_those_of_somebody_who_is_one_of_the_files() {
     let (ours, second, third) = (file(5), file(6), file(7));
     let lean = leaning(&ours, &[&second, &third], 0.5, &[]);
-    let (mut nodes, mut told) = (0, 0);
-    for start in rivers(&*ours, 1_900).iter().take(8) {
+    let (mut nodes, mut told, mut on_flops) = (0, 0, 0);
+    let flops = starts(&*ours, 1_950, Street::Flop);
+    for start in rivers(&*ours, 1_900).iter().take(8).chain(flops.iter().take(3)) {
         let public = PublicState::new(start);
         let tree = StreetTree::build(start, ours.game().menus(), &[]);
-        let list = Hands::on(start.board());
+        let (all, list) = holdings(start.board());
+        let before = nodes;
         for player in 0..2 {
             let seat = tree.seats[player];
             let one = OneOf::new(vec![&ours, &second, &third], start, seat);
@@ -273,12 +297,12 @@ fn the_rows_are_those_of_somebody_who_is_one_of_the_files() {
             let some_files = one.each.iter().filter(|e| **e > 0.0).count() as f64;
             let mixed = lean.mixed(TableRanges::uniform(PLAYERS).seat(seat), &hands);
             assert!((mixed.iter().sum::<f64>() - 1.0).abs() < 1e-9);
-            for (&c, w) in list.combos.iter().zip(one.hands(start, &list.list)) {
+            for (&c, w) in all.iter().zip(one.hands(start, &list)) {
                 let (his, by_hand) = (2.0 * mixed[c] - 1.0 / NUM_COMBOS as f64, w / some_files);
                 assert!((his - by_hand).abs() < 1e-7, "{c}: {his} and {by_hand}");
             }
-            let some: Vec<usize> = (0..list.list.len()).step_by(29).collect();
-            let combos: Vec<usize> = some.iter().map(|&h| list.combos[h]).collect();
+            let some: Vec<usize> = (0..list.len()).step_by(29).collect();
+            let combos: Vec<usize> = some.iter().map(|&h| all[h]).collect();
             let rows = lean.rows(&tree, &[], player, &combos, &hands);
             for (node, rows) in tree.nodes.iter().zip(&rows) {
                 let Kind::Decision { player: p, actions, .. } = &node.kind else {
@@ -291,7 +315,7 @@ fn the_rows_are_those_of_somebody_who_is_one_of_the_files() {
                 }
                 nodes += 1;
                 for (&h, row) in some.iter().zip(rows.chunks_exact(actions.len())) {
-                    let by_hand = ask(&one, &PublicState::new(&node.state), list.list[h]);
+                    let by_hand = ask(&one, &PublicState::new(&node.state), list[h]);
                     for (&a, &x) in actions.iter().zip(row) {
                         assert!((x - by_hand.prob(a)).abs() < 1e-6, "{a:?}: {x} and {}", by_hand.prob(a));
                         told += usize::from(x > 0.01 && x < 0.99);
@@ -299,8 +323,11 @@ fn the_rows_are_those_of_somebody_who_is_one_of_the_files() {
                 }
             }
         }
+        if start.street() == Street::Flop {
+            on_flops += nodes - before;
+        }
     }
-    assert!(nodes > 12 && told > 100, "{nodes} {told}");
+    assert!(nodes > 12 && told > 100 && on_flops > 3, "{nodes} {told} {on_flops}");
 }
 
 #[test]
@@ -346,11 +373,16 @@ fn the_name_is_read_and_wrong_ones_refused() {
     let named = |words: &str| Named::parse(&format!("{THINKS}{words}@blueprint:x?tables=y"));
     assert_eq!(named("").unwrap().lean, None);
     let its = named("&lean-known=0&lean=0.25&lean-on=second.bps?tables=cards&lean-streets=turn+river&lean-on=third.bps?tables=k10").unwrap().lean.unwrap();
-    assert_eq!((its.share, its.streets, its.known, its.shut_only), (0.25, [true, true], Some(0.0), false));
+    assert_eq!((its.share, its.streets, its.known, its.shut_only), (0.25, [false, true, true], Some(0.0), false));
     assert_eq!(its.on, vec![("second.bps".to_string(), "cards".to_string()), ("third.bps".into(), "k10".into())]);
+    assert_eq!(named("&lean=0.5&lean-streets=flop+turn+river").unwrap().lean.unwrap().streets, [true; 3]);
+    for (street, words) in [("flop", "streets=turn+river"), ("turn", "streets=river")] {
+        assert!(Named::parse(&format!("{words}&iters=12/12/12&stop=0.001&lean=0.5@x")).is_ok());
+        assert!(Named::parse(&format!("{words}&iters=12/12/12&stop=0.001&lean=0.5&lean-streets={street}@x")).is_err(), "{street} isn't searched");
+    }
     // It goes with a brake and with an adviser, not with another way to stay near the file on the same street.
     assert!(named("&lean=0.5&adviser=a?tables=b").is_ok());
-    for wrong in ["&lean=0", "&lean=2", "&lean-on=a?tables=b", "&lean=0.5&lean=0.5", "&lean=0.5&lean-on=a", "&lean=0.5&lean-streets=flop", "&lean=0.5&lean-what=1", "&lean=0.5&menu=six-lean"] {
+    for wrong in ["&lean=0", "&lean=2", "&lean-on=a?tables=b", "&lean=0.5&lean=0.5", "&lean=0.5&lean-on=a", "&lean=0.5&lean-streets=river+flop", "&lean=0.5&lean-what=1", "&lean=0.5&menu=six-lean"] {
         assert!(named(wrong).is_err(), "{wrong}");
     }
     // Only a council can be open or shut, so a searcher by itself is refused with the word.

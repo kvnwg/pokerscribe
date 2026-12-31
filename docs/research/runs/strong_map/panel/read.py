@@ -2,7 +2,8 @@
 
 What our best bot wins more with other files of ours asked, or leant on, than without, in bb/100, plus or minus one standard error over the evenings, for every arm of one set. Figures are shown only
 when the set is whole (and for the check only when its error is small enough); until then only how many evenings there are, the errors, and how long it still takes. `--lab` in front, for
-rows of lab files alone: shows them anyway.
+rows of lab files alone: shows them anyway. Machines may have played different arms (ARMS=): a pick is whole when every arm of arms.txt has every evening. `--only b,c,d,g,h` in front: the
+arms of this pick, by letter or name, if some were never to be played. Whoever leaves one out says so before a figure is read.
 """
 import json
 import math
@@ -14,6 +15,8 @@ import tarfile
 TABLES = {"bot": "the outside bot", "second": "`second`", "small": "`small`", "think": "five of ours, who think"}
 STRANGERS = ("bot", "second", "small")
 LAB = "mean-of-four"    # the arm that the lab has shown: it goes on unless another one beats it
+OWN = "lean-own"        # the simplest one that leans, on our own file alone: it goes on in the place of any other that leans, unless that one beats it
+LEANS = ("lean-half", "lean-most", "mean-on-lean")
 AHEAD = 2.0             # by so many errors, evening by evening
 FIRST = 1000            # the number of the first evening at every table
 SURE, STRANGE = 2.5, 1.5        # the check: so many errors over nothing at all four tables together, and at the three strangers' together
@@ -25,6 +28,12 @@ RARE = {"folds": (0,), "raises": (3,), "checks, calls": (1, 2)}     # steps that
 WAITING = 1.5           # machines' hours for each hour of playing: loading, the last evening of a block, the share that ends last
 
 
+def letters():
+    """The arms of arms.txt: letter -> name, in its order."""
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "arms.txt")) as text:
+        return dict(line.split()[:2] for line in text if line.strip() and not line.startswith("#"))
+
+
 def pack(place):
     """The .jsonl files of one machine, by name."""
     if os.path.isdir(place):
@@ -34,7 +43,7 @@ def pack(place):
 
 
 def gather(places):
-    """What each arm does; the set's name and its evenings a table; by arm and table {evening: bb/100 in all, on the flop, the turn, the river}; the seconds of the evenings by table; the clock's lines; who is asked,
+    """What each arm does; the set's name and its evenings a table; by arm and table {evening: bb/100 in all, on the flop, the turn, the river}; the seconds of the evenings, by the arms that sat in them and by table; the clock's lines; who is asked,
     by arm {files: how many packs}; how many packs played with copies of the files that were made on their own machine; and by arm and table {evening: SEEN}, of the evenings that say it."""
     sets, plans, out, took, clock, who, made, steps, how = set(), set(), {}, {}, {}, {}, 0, {}, {}
     for place in places:
@@ -64,8 +73,9 @@ def gather(places):
                     if "steps" in a:
                         rare = [sum(x for _, kind, often, x in a["steps"] if often == 0 and kind in kinds) / r["hands"] for kinds in RARE.values()]
                         steps.setdefault(w["arm"], {}).setdefault(what, {})[r["number"]] = (*rare, got[0] - sum(rare))
-                took.setdefault(what, {})[r["number"]] = r["seconds"]
-    assert len(sets) == 1 and set(who) == set(out), ("rows of more than one set, or a machine without any", sets)
+                took.setdefault(tuple(w["arm"] for w in names), {}).setdefault(what, {})[r["number"]] = r["seconds"]
+    assert len(sets) == 1, ("rows of more than one set", sets)
+    out = {a: out.get(a, {}) for a in sorted(who, key=lambda a: (list(letters().values()) + [a]).index(a))}
     return how, sets.pop(), max(plans), out, took, clock, who, made, steps
 
 
@@ -115,6 +125,10 @@ def pick(rows):
         said.append(f"of the others {goes} wins the most")
     else:
         return None, said
+    if goes != OWN and goes.endswith(LEANS) and OWN in may:
+        ahead = less(rows[goes], rows[OWN])
+        said.append("{} is {:.2f} ± {:.2f} ahead of {}{}".format(goes, *ahead, OWN, "" if ahead[0] >= AHEAD * ahead[1] else f", which is not {AHEAD:.0f} errors: {OWN} goes on, it is simpler and asks for no other file"))
+        goes = goes if ahead[0] >= AHEAD * ahead[1] else OWN
     if figure[goes] <= 0:
         return None, said + [f"but {goes} wins nothing"]
     return goes, said
@@ -128,17 +142,26 @@ def check(tables):
 
 
 def main(places):
-    lab = places[0] == "--lab"
-    how, name, evenings, rows, took, clock, who, made, steps = gather(places[lab:])
+    lab, only = places[0] == "--lab", None
+    places = places[lab:]
+    if places[0] == "--only":
+        only, places = [letters().get(x, x) for x in places[1].split(",")], places[2:]
+    how, name, evenings, rows, took, clock, who, made, steps = gather(places)
+    if only:
+        rows, steps = {a: t for a, t in rows.items() if a in only}, {a: t for a, t in steps.items() if a in only}
+        print("ONLY " + ", ".join(only) + ": the other arms are left out on purpose")
     due = set(range(FIRST, FIRST + evenings))
-    print(f"{len(places) - lab} packs: {len(places) - lab - made} with the very files of advisers.txt, {made} with copies of near, elder, other and coarse that their own machine made")
-    short_ = lambda asks: " ".join(f"{x.split('=')[0]} {x.split('=')[1][:8]}" for x in asks.split("+"))
+    print(f"{len(places)} packs: {len(places) - made} with the very files of advisers.txt, {made} with copies of near, elder, other and coarse that their own machine made")
+    short_ = lambda asks: " ".join(f"{x.split('=')[0]} {x.split('=')[1][:8]}" for x in asks.split("+")) if asks else "no other"
     for arm, its in who.items():
         print(f"{arm} ({how[arm]}): our own file and " + "; or ".join(f"{short_(asks)} ({n} packs)" for asks, n in its.items()))
-    short = {k: len(due - set(took.get(k, {}))) for k in TABLES}
-    whole = not any(short.values())
-    all_ = {a: together([mean([x[0] for x in t.values()]) for t in tables.values()]) for a, tables in rows.items()}
-    sharp = name != "check" or max(e for _, e in all_.values()) <= SHARP
+    wanted = (only or list(letters().values())) if name != "check" else list(rows)
+    # By arm, table: how many evenings aren't there.
+    short = {a: {k: len(due - set(rows.get(a, {}).get(k, {}))) for k in TABLES} for a in dict.fromkeys([*wanted, *rows])}
+    whole = not any(n for t in short.values() for n in t.values())
+    full = [a for a, tables in rows.items() if any(len(t) > 1 for t in tables.values())]
+    all_ = {a: together([mean([x[0] for x in t.values()]) for t in rows[a].values()]) for a in full}
+    sharp = name != "check" or max((e for _, e in all_.values()), default=math.inf) <= SHARP
     shown = lab or whole and sharp and name != "try"
     cell = lambda x: (f"{x[0]:+10.2f}" if shown else f"{'':>10}") + f" ± {x[1]:5.2f}"
     for arm, tables in rows.items():
@@ -150,20 +173,27 @@ def main(places):
         if there:
             print(f"{'all, each table alike':<34}{'':>9}" + "".join(cell(together([x[i] for x in by.values()])) for i in range(4)))
     print()
-    each = {k: sum(t.values()) / len(t) for k, t in took.items()}
+    # An evening costs what the most arms that sat in one together took.
+    each = {k: sum(t.values()) / len(t) for arms in sorted(took, key=len) for k, t in took[arms].items()}
     hours = lambda n: sum(n.get(k, 0) * s for k, s in each.items()) / 4 / 3600 * WAITING
-    print(f"{name}: {evenings} evenings a table are asked for. Seconds of one core for an evening: " + ", ".join(f"{TABLES[k]} {s:.0f}" for k, s in each.items()))
-    if name == "try" and all(len(took.get(k, {})) > 1 for k in TABLES):
+    print(f"{name}: {evenings} evenings a table are asked for. " + "; ".join(f"Seconds of one core for an evening of {len(arms)} arms: " + ", ".join(f"{TABLES[k]} {sum(t.values()) / len(t):.0f}" for k, t in took[arms].items()) for arms in took))
+    if name == "try" and all(set(t) == set(TABLES) for t in rows.values()):
         for arm, (_, error) in all_.items():
             n = lambda aim: evenings * (error / aim) ** 2
             print(f"{arm}, for an error of {AIM}: about {n(AIM):.0f} evenings a table, {hours(dict.fromkeys(TABLES, n(AIM))):.0f} hours of machines (all arms of this set together)")
     elif not whole:
-        print("NOT YET: " + ", ".join(f"{n} evenings are missing at {TABLES[k]}" for k, n in short.items() if n) + f": about {hours(short):.1f} hours of machines")
+        # Arms that lack the same evenings can be played together.
+        alike = {}
+        for a, n in short.items():
+            alike.setdefault(tuple(n.items()), []).append(a)
+        for n, arms in alike.items():
+            if any(x for _, x in n):
+                print(f"NOT YET: {', '.join(arms)}: " + ", ".join(f"{x} evenings are missing at {TABLES[k]}" for k, x in n if x) + f": about {hours(dict(n)):.1f} hours of machines at most")
     elif not sharp:
         arm, error = next((a, e) for a, (_, e) in all_.items())
         more = enough(evenings, error)
         print(f"NOT YET: the set is whole, but the error is {error:.2f} and at most {SHARP} is asked. The same start line with EVENINGS={more}: about {hours(dict.fromkeys(TABLES, more - evenings)):.0f} more hours of machines")
-    if shown and name in ("pick", "try") and all(set(t) == set(TABLES) for t in rows.values()):
+    if shown and name in ("pick", "try") and set(rows) == set(wanted) and all(set(t) == set(TABLES) for t in rows.values()):
         for i, one in enumerate(rows):
             for other in list(rows)[:i]:
                 print("{} less {}: {:+.2f} ± {:.2f}".format(one, other, *less(rows[one], rows[other])))
