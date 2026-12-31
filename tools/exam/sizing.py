@@ -24,7 +24,7 @@ HOLDS = 0.99            # a limit's chance to hold there
 PASSES = 0.90           # a win question's chance to pass there, all its tests and conditions together
 GROWTH = 1.02           # the largest size with four looks, over the size of one (tools/sequential.py)
 LEAST = 0.5             # the noise measured in the first round never counts for less than this share of the plan's: where rare huge pots hold it, a round may have seen none
-FIRST = 24              # sessions that a condition needs in the first round, over all of its tables
+FIRST = 24              # sessions that a win's condition gets at least in the first round, over all of its tables; a limit half of that
 
 sessions_hours = lambda d, t, n: n * d["session"] * d["kinds"][d["tables"][t]["kind"]]["seconds"] / 3600      # noqa: E731
 
@@ -73,32 +73,27 @@ def split(d, c, error):
 
 
 def wishes(d, first):
-    """What the conditions ask of the tables: (table, "win" or "once", sessions for the wanted error, the fewest). ``first``: these are the sizes before the first hand."""
-    out = []
+    """What the conditions ask of the tables, by group: (table, "win" or "once", sessions for the wanted error, the fewest). Group None: the limits, and whatever has no lead, so that the
+    plan gave its hands itself. Then every win question by its name. ``first``: these are the sizes before the first hand."""
+    out, of = {None: []}, {id(c): q for q, tests in d["wins"].items() for all_ in tests.values() for c in all_}
     for c, error, looks in conditions(d):
-        key = "win" if looks else "once"
-        if error is None:               # the plan gave these hands itself: nothing here takes them away
-            out += [(t, key, 0.0, d["tables"][t][key]) for t in c["tables"] if not d["tables"][t].get("fixed")]
+        key, free = "win" if looks else "once", [t for t in c["tables"] if not d["tables"][t].get("fixed")]
+        if error is None:
+            out[None] += [(t, key, 0.0, d["tables"][t][key]) for t in free]
             continue
-        few = L.ROUNDS * FIRST / len(c["tables"]) if first else 1
-        out += [(t, key, n * (GROWTH if looks else 1), few) for t, n in split(d, c, error).items() if not d["tables"][t].get("fixed")]
+        few = L.ROUNDS * (FIRST if id(c) in of else FIRST / 2) / len(c["tables"]) if first else 1
+        n = split(d, c, error)
+        out.setdefault(of.get(id(c)), []).extend((t, key, n[t] * (GROWTH if looks else 1), few) for t in free)
     return out
 
 
-def sizes(asked, wider=1.0, played=None):
-    """Sessions of (table, "win" or "once") if every wanted error is ``wider`` times as large. ``played``: what the tables have already."""
+def sizes(parts):
+    """Sessions of (table, "win" or "once") for groups of wishes, each with how many times as large its wanted errors may be."""
     need = {}
-    for t, key, n, few in asked:
-        need[t, key] = max(need.get((t, key), 0), math.ceil(max(few, n / wider ** 2) - 1e-9))
-    return {(t, key): max(n, (played or {}).get(t, {}).get(key, 0)) for (t, key), n in need.items()}
-
-
-def sized(d, wider=1.0, played=None):
-    """The design with new sizes."""
-    d = copy.deepcopy(d)
-    for (t, key), n in sizes(wishes(d, played is None), wider, played).items():
-        d["tables"][t][key] = n
-    return d
+    for asked, wider in parts:
+        for t, key, n, few in asked:
+            need[t, key] = max(need.get((t, key), 0), math.ceil(max(few, n / wider ** 2) - 1e-9))
+    return need
 
 
 def hours(d, only=None):
@@ -106,26 +101,60 @@ def hours(d, only=None):
     return {t: sessions_hours(d, t, max(x.get("win", 0), x.get("once", 0))) for t, x in d["tables"].items() if only is None or only(x)}
 
 
-def within(d, total, played=None):
-    """The sizes by the rule, or, if they need more than ``total`` core hours, with every error larger by one factor until they fit. The factor comes back too."""
-    asked, one = wishes(d, played is None), {t: sessions_hours(d, t, 1) for t in d["tables"]}
+def within(d, total=math.inf, played=None):
+    """The design with the sizes of the rule, for at most ``total`` core hours. One win is enough to pass, so the limits and the win question that costs least beside them come first. If that
+    is too much already, all of their wanted errors are made larger by one factor until it fits. The other questions get what is left, the cheapest first, each with a factor of its own.
+    Gives the design and the factors ("limits" and each question; None: only the hands that are there anyway). ``played``: what the tables have already."""
+    groups, one = wishes(d, played is None), {t: sessions_hours(d, t, 1) for t, x in d["tables"].items() if not x.get("fixed")}
 
-    def of(wider):
-        most = {}
-        for (t, _), n in sizes(asked, wider, played).items():
-            most[t] = max(most.get(t, 0), n)
-        return sum(n * one[t] for t, n in most.items())
-    if of(1.0) <= total:
-        return sized(d, 1.0, played), 1.0
-    lo, hi = 1.0, 100.0
-    if of(hi) > total + 1e-6:
-        if played is None:
-            raise SystemExit(f"{total:g} core hours aren't enough for this design in any size")
-        return sized(d, hi, played), hi
-    for _ in range(40):
-        mid = (lo + hi) / 2
-        lo, hi = (mid, hi) if of(mid) > total else (lo, mid)
-    return sized(d, hi, played), hi
+    def whole(parts):
+        need, out = sizes(parts), {}
+        for t in one:
+            had = (played or {}).get(t, {})
+            out[t] = {k: max(need.get((t, k), 0), had.get(k, 0)) for k in ("win", "once") if k in d["tables"][t]}
+            if len(out[t]) == 2:        # hands that a limit needs anyway cost the looks nothing
+                out[t]["win"] = max(out[t].values())
+        return out
+    cost = lambda parts: sum(max(x.values()) * one[t] for t, x in whole(parts).items())
+
+    def fit(parts):
+        if cost(parts(1.0)) <= total:
+            return 1.0
+        lo, hi = 1.0, 100.0
+        if cost(parts(hi)) > total + 1e-6:
+            return None
+        for _ in range(40):
+            mid = (lo + hi) / 2
+            lo, hi = (mid, hi) if cost(parts(mid)) > total else (lo, mid)
+        return hi
+    always = groups.pop(None)
+    order = sorted(groups, key=lambda q: cost([(always, 1.0), (groups[q], 1.0)]))
+    top = [always] + [groups[q] for q in order[:1]]
+    wider = fit(lambda w: [(x, w) for x in top])
+    if wider is None and played is None:
+        raise SystemExit(f"{total:g} core hours aren't enough for this design in any size")
+    taken, said = [(x, wider or 100.0) for x in top], {"limits": wider, **{q: wider for q in order[:1]}}
+    for q in order[1:]:
+        said[q] = fit(lambda w, q=q: [*taken, (groups[q], w)]) if wider == 1.0 else None
+        if said[q]:
+            taken.append((groups[q], said[q]))
+    new = copy.deepcopy(d)
+    for t, x in whole(taken).items():
+        if 0 in x.values():
+            raise SystemExit(f"{total:g} core hours leave no hands for {t}")
+        new["tables"][t].update(x)
+    return new, said
+
+
+def sized(d):
+    """The design with the sizes of the rule, whatever they cost."""
+    return within(d)[0]
+
+
+def factors(said):
+    """In words, what the hours didn't pay for."""
+    out = [f"{q}: every wanted error is {w:.2f} times as large" if w else f"{q}: only the hands that are there anyway" for q, w in said.items() if w is None or w > 1]
+    return "The hours aren't enough for the whole rule. " + "; ".join(out) + "." if out else ""
 
 
 # --- the look at the noise -----------------------------------------------------------------------------------
@@ -165,10 +194,10 @@ def noise_look(d, rows):
     for kind, x in seen.items():
         new["kinds"][kind].update(noise=x["noise"], seconds=x["seconds"])
     played = {t: n for t, n in first.items() if not d["tables"][t].get("fixed")}
-    new, wider = within(new, d["hours"], played)
+    new, said = within(new, d["hours"], played)
     for t, n in played.items():
         new["tables"][t].update({"first": n["win"], "first once": n["once"]})
-    new["split"] = {"of": L.stamp(d), "errors wider by": round(wider, 4), "seen": {k: x["seen"] for k, x in seen.items()}}
+    new["split"] = {"of": L.stamp(d), "errors wider by": {q: w and round(w, 4) for q, w in said.items()}, "seen": {k: x["seen"] for k, x in seen.items()}}
     size = lambda x: max(x.get("win", 0), x.get("once", 0))
     page = ["The look at the noise after round 1. It knows nothing of who is ahead.", "",
             "| Kind of table | Sessions seen | One hand is off by, plan | Measured | Counted | Core seconds a hand, plan | Measured |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: |",
@@ -176,7 +205,7 @@ def noise_look(d, rows):
             "| Table | Sessions at most, plan | Now | Core hours at most, now |", "| --- | ---: | ---: | ---: |",
             *[f"| {t} | {size(d['tables'][t])} | {size(x)} | {sessions_hours(new, t, size(x)):.1f} |" for t, x in new["tables"].items()], "",
             f"All tables that may change: {sum(hours(new, lambda x: not x.get('fixed')).values()):.0f} core hours at most; the plan allows {d['hours']:g}."
-            + (f" The rule asked for more, so every wanted error is {wider:.2f} times as large." if wider > 1 else "")]
+            + (f" {factors(said)}" if factors(said) else "")]
     return new, "\n".join(page)
 
 
@@ -219,22 +248,22 @@ def chance(d, lead, tries=1000, seed=1):
 
 
 def leads(d, share):
-    """What each table truly wins if every condition's lead is ``share`` of the expected one. Where two conditions ask one table, the smaller lead."""
+    """What each table truly wins if every lead is ``share`` of the expected one. A table goes by the condition that names the fewest tables beside it: five of one kind by their own lead,
+    not by the mean of three kinds."""
     out = {}
-    for c, _, _ in conditions({**d, "limits": [x for x in d["limits"]]}):
+    for c, _, _ in sorted(conditions(d), key=lambda x: -len(x[0]["tables"])):
         if c.get("lead") is not None:
-            for t in c["tables"]:
-                out[t] = min(out.get(t, math.inf), share * c["lead"])
+            out.update(dict.fromkeys(c["tables"], share * c["lead"]))
     return lambda t: out.get(t, 0.0)
 
 
-def page(d, wider=1.0, tries=1000):
+def page(d, said=(), tries=1000):
     out = ["| Table | One hand is off by | Core seconds a hand | Sessions at most for the looks | For the one reading | Core hours at most |", "| --- | ---: | ---: | ---: | ---: | ---: |"]
     h = hours(d)
     for t, x in d["tables"].items():
         k = d["kinds"][x["kind"]]
         out.append(f"| {t} | {k['noise']:.2f} | {k['seconds']:.2f} | {x.get('win') or ''} | {x.get('once') or ''} | {h[t]:.1f} |")
-    out += [f"| **all** | | | | | **{sum(h.values()):.0f}** |", ""] + ([f"The hours that the plan fixes aren't enough for the rule: every wanted error is {wider:.2f} times as large.", ""] if wider > 1 else [])
+    out += [f"| **all** | | | | | **{sum(h.values()):.0f}** |", ""] + ([factors(said), ""] if said and factors(said) else [])
     out += ["| If the true lead is | Chance of a pass | A limit refuses | Core hours on average |", "| --- | ---: | ---: | ---: |"]
     for share, said in ((1.0, "the expected one"), (0.5, "half of it"), (0.25, "a quarter of it"), (0.0, "nothing anywhere")):
         p, no, spent = chance(d, leads(d, share), tries)
@@ -247,8 +276,8 @@ def main():
     read = lambda path: json.load(open(path, encoding="utf-8"))
     if what == "sizes" and a:
         d = read(a[0])
-        d, wider = within(d, d["hours"])
-        print(page(d, wider))
+        d, said = within(d, d["hours"])
+        print(page(d, said))
         new = a[1] if len(a) > 1 else None
     elif what == "noise" and len(a) == 3:
         d, said = noise_look(read(a[0]), read(a[1]))

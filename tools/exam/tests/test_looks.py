@@ -318,13 +318,46 @@ def test_the_sizes_keep_to_the_hours_and_to_what_the_plan_gave_itself():
     d = design()
     d["wins"]["strong tables"]["both"] = [{"name": "alone", "tables": even("s-1"), "errors": 2.0}]
     count = lambda x: sum(S.hours(x, lambda t: not t.get("fixed")).values())
-    free, one = S.within(d, 500)
+    free, one = S.within(d)
     tight, wider = S.within(d, 0.9 * count(free))
-    assert one == 1.0 and wider > 1.0 and 0.8 * count(free) < count(tight) <= 0.9 * count(free)
+    assert set(one.values()) == {1.0} and S.factors(one) == "" and 0.8 * count(free) < count(tight) <= 0.9 * count(free)
+    assert set(wider) == {"limits", "weak tables", "strong tables"} and "The hours aren't enough for the whole rule." in S.factors(wider)
     for new in (free, tight):
         assert new["tables"]["x"] == d["tables"]["x"] and new["tables"]["s-1"]["once"] >= 100      # nobody knows its lead, so its hands are the plan's
     with pytest.raises(SystemExit, match="aren't enough"):
         S.within(d, 1)
+
+
+def test_the_limits_and_the_cheapest_win_come_first():
+    """One win is enough. So short hours are taken from the dear question, and the cheap one keeps its chance."""
+    d = design()
+    d["wins"]["strong tables"]["1"][0]["lead"] = 1.0        # its hands cost far more than the weak tables'
+    d["limits"][2]["lead"] = 3.0
+    count = lambda x: sum(S.hours(x, lambda t: not t.get("fixed")).values())
+    free = S.sized(d)
+    little, said = S.within(d, count(free) - 5)
+    assert said["limits"] == said["weak tables"] == 1.0 < said["strong tables"]
+    for t in ("a-1", "a-2", "b-1", "b-2"):
+        assert little["tables"][t] == free["tables"][t]
+    assert little["tables"]["s-1"]["once"] == free["tables"]["s-1"]["once"] and little["tables"]["s-1"]["win"] < free["tables"]["s-1"]["win"]
+    nothing = count({**d, "tables": {t: {**x, "win": x["once"]} if t == "s-1" else x for t, x in free["tables"].items()}})
+    least, said = S.within(d, nothing + 1e-6)
+    assert said["limits"] == said["weak tables"] == 1.0 < said["strong tables"]
+    assert least["tables"]["s-1"]["win"] == least["tables"]["s-1"]["once"]       # a limit pays for them
+    short, said = S.within(d, 0.9 * nothing)
+    assert said["limits"] == said["weak tables"] > 1.0 and said["strong tables"] is None and count(short) <= 0.9 * nothing
+    assert "strong tables: only the hands that are there anyway" in S.factors(said)
+
+
+def test_a_tables_true_lead_is_its_own_conditions():
+    d = design()
+    d["limits"][0]["lead"], d["limits"][1]["lead"] = 30, 10     # the win's lead, 20, is their mean
+    lead = S.leads(d, 0.5)
+    assert [lead(t) for t in ("a-1", "a-2", "b-1", "b-2", "s-1", "x")] == [15, 15, 5, 5, 1, 0]
+    example = json.loads((RUN / "example.json").read_text(encoding="utf-8"))
+    L.checked(example)
+    lead = S.leads(example, 1.0)
+    assert [lead(f"{k}-1") for k in ("formula", "amateur", "learned", "small", "think")] == [21, 4, 11, 1, 1]
 
 
 def test_hands_without_a_lead_stay_the_plans():
@@ -334,7 +367,7 @@ def test_hands_without_a_lead_stay_the_plans():
     for t in ("a-1", "a-2"):
         d["tables"][t]["once"] = 200
     calm, _ = S.noise_look(d, timed(rows(d, seed=9, noise=0.01)))
-    for new in (S.sized(d), S.within(d, 200)[0], calm):
+    for new in (S.sized(d), S.within(d, 180)[0], calm):
         assert new["tables"]["a-1"]["once"] == new["tables"]["a-2"]["once"] == 200 and new["tables"]["b-1"]["once"] < 200
 
 
@@ -372,7 +405,7 @@ def test_the_look_at_the_noise_changes_the_hours_and_never_what_was_played():
         assert loud["kinds"][k]["seconds"] == pytest.approx(2.0)
     count = lambda x: sum(S.hours(x, lambda t: not t.get("fixed")).values())
     less, page = S.noise_look({**d, "hours": 0.8 * count(loud)}, timed(rows(d, seed=9, noise=2.0)))
-    assert count(less) <= 0.8 * count(loud) and "every wanted error is" in page and less["split"]["errors wider by"] > 1
+    assert count(less) <= 0.8 * count(loud) and "every wanted error is" in page and less["split"]["errors wider by"]["limits"] > 1
 
 
 def test_the_look_at_the_noise_comes_once_and_only_after_a_whole_round():
@@ -398,11 +431,17 @@ def test_the_program_from_its_plan_to_its_last_page(tmp_path, capsys, monkeypatc
     sized = json.loads((tmp_path / "sized.json").read_text(encoding="utf-8"))
     x = rows(sized, lead={"a-1": 60, "a-2": 60, "b-1": 60, "b-2": 60, "s-1": 0.5, "x": -100}, seed=11, sessions=1500)
     write("timed.json", timed(x))
-    write("rows.json", x)
+    write("nothing.json", {})
+    L.main(["look", at("sized.json"), at("nothing.json")])
+    out = capsys.readouterr().out
+    first = dict(re.findall(r"([\w-]+) (\d+)[,.]", out.splitlines()[0].split(": ")[1]))
+    assert first == {t: str(max(L.ends(y)[0], L.once_by(y, 1))) for t, y in sized["tables"].items()} and "Sessions missing: a-1" in out
+    L.main(["look", at("sized.json"), at("timed.json")])
+    assert "They are all there" in capsys.readouterr().out
     assert "It knows nothing of who is ahead" in run("noise", at("sized.json"), at("timed.json"), at("split.json"))
-    L.main(["look", at("split.json"), at("rows.json")])
+    L.main(["look", at("split.json"), at("timed.json")])
     assert "THE EXAM IS OVER" in capsys.readouterr().out
-    L.main(["last", at("split.json"), at("rows.json")])
+    L.main(["last", at("split.json"), at("timed.json")])
     page = capsys.readouterr().out
     assert page.startswith("**The rule says: passes.**") and "| the attacker | holds |" in page and "Without the flattery" in page
     line = next(x for x in page.splitlines() if x.startswith("| weak tables | 1 |"))

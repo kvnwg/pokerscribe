@@ -18,7 +18,8 @@ The design (JSON)::
     CONDITION = {"name": .., "tables": {"formula-1": 0.333}, "errors": 2.5, "looks": true, "lead": 12}      # the weighted mean must be so many errors above 0
     LIMIT = {"name": .., "tables": {..}, "above": -2, "known": [[mean, error]], "errors": 1.96, "lead": 21}   # or "below": what an attacker may win more
 
-Rows: ``{table: [figure of session 0, of session 1, ..]}``, bb/100, without a gap. The session is the unit. Standard library, Python 3.11."""
+Rows: ``{table: [figure of session 0, of session 1, ..]}``, bb/100, without a gap. The session is the unit. Rows for the look at the noise (figure, core seconds, hands) do as well.
+Standard library, Python 3.11."""
 import argparse
 import hashlib
 import json
@@ -258,6 +259,15 @@ def checked(design):
 
 # --- what people see -------------------------------------------------------------------------------------------
 
+def first_round(design, rows):
+    """What round 1 plays, for a design whose hours aren't split yet."""
+    checked(design)
+    n = {t: max(ends(x)[0], once_by(x, 1)) for t, x in design["tables"].items()}
+    short = [f"{t} {k - rows.have(t)}" for t, k in n.items() if rows.have(t) < k]
+    return ("Round 1 goes to these sessions: " + ", ".join(f"{t} {k}" for t, k in n.items()) + ".\n\n"
+            + ("Sessions missing: " + ", ".join(short) + "." if short else "They are all there: now the look at the noise (sizing.py noise), then the first look."))
+
+
 def words(state, yes=None):
     """The look's page: words and tables, never a figure of the exam."""
     d, out = state.design, []
@@ -330,7 +340,9 @@ def main(argv=None):
     p.add_argument("--limits-in-looks", metavar="FILE", help="a file with the owner's yes; without it the limits are read once")
     a = p.parse_args(argv)
     with open(a.design, encoding="utf-8") as f, open(a.rows, encoding="utf-8") as g:
-        design, rows = json.load(f), Rows(json.load(g))
+        design, rows = json.load(f), Rows({t: [x[0] if isinstance(x, list) else x for x in r] for t, r in json.load(g).items()})
+    if a.what == "look" and design.get("noise look") and "split" not in design:
+        return print(first_round(design, rows))
     state = follow(design, rows, a.limits_in_looks)
     print(words(state, a.limits_in_looks) if a.what == "look" else last_page(state, rows))
 
