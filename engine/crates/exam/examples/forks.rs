@@ -3,7 +3,7 @@
 //! ```text
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|minds:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|bait:N:FOLDS[<SHARE]:pot|least|himself:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
-//!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
+//!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--own 200] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
 //!       [--ways dealt,own,all] [--own-parts N] [--whole-from BB] [--awake yes] [--until flop|turn|river] [--threads 4] [--each no]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]] [--turns whole:POT:RIVERS:RARE [--thinks NAME]]
 //! ```
@@ -12,7 +12,7 @@
 //! after so long; those that have begun are played to their end.
 //!
 //! `--stacks`: what everybody sits down with, in big blinds, or a list from which every seat's is drawn anew for each hand (without it, 100;
-//! `docs/research/runs/stack_sizes/README.md`).
+//! `docs/research/runs/stack_sizes/README.md`). `--own`: what the one whose chips count sits down with, whatever the others have.
 //!
 //! `--chairs`: how many sit there, the arm and the first of the others (without it, all six; `docs/research/runs/empty_chair/README.md`). A file or a searcher
 //! made for a bigger table then plays as if the empty chairs had folded.
@@ -123,6 +123,10 @@ fn main() -> Result<(), String> {
             overs.insert(name.into(), new.clone());
             Ok(new)
         };
+        // With `adviser=` it thinks as the one without the word everywhere, and only its moves are others.
+        let whole = name;
+        let (name, adviser) = search::agents::over_without_adviser(name).transpose()?.map_or((name.to_string(), None), |(name, adviser)| (name, Some(adviser)));
+        let name = name.as_str();
         // With `unless=odd` it thinks as the one without the word up to somebody's odd raise, and with `more-turn=` up to the turn, so the two share that.
         let (under, more) = search::agents::over_without_sizes(name).transpose()?.map_or((name.to_string(), None), |(under, more)| (under, Some(more)));
         let (usual, ante) = match search::agents::over_without_rest(&under) {
@@ -134,8 +138,12 @@ fn main() -> Result<(), String> {
             }
         };
         overs.insert(under, (Arc::clone(&usual), ante));
-        let Some(more) = more else { return Ok((usual, ante)) };
-        Ok(overs.entry(name.into()).or_insert_with(|| (Arc::new(usual.weighing(more)), ante)).clone())
+        let own = match more {
+            Some(more) => overs.entry(name.into()).or_insert_with(|| (Arc::new(usual.weighing(more)), ante)).0.clone(),
+            None => usual,
+        };
+        let Some(adviser) = adviser else { return Ok((own, ante)) };
+        Ok(overs.entry(whole.into()).or_insert_with(|| (Arc::new(own.advised_by(adviser)), ante)).clone())
     };
     let chairs = number("--chairs", 6.0)? as usize;
     let filled = |name: &str, strategy: Shared| -> Result<Shared, String> {
@@ -329,6 +337,7 @@ fn main() -> Result<(), String> {
         seed: seed as u64,
         hands: number("--hands", 300.0)? as u64,
         stacks: exam::tables::stacks(args.get("--stacks").copied())?,
+        own: number("--own", 0.0).map(|x| (x > 0.0).then_some((100.0 * x) as Chips))?,
         chairs,
         pairs: number("--pairs", 200.0)? as usize,
         ways: (0..3).filter(|&w| args.get("--ways").is_none_or(|x| x.split(',').any(|y| y == ["dealt", "own", "all"][w]))).map(|w| Hands::WAYS[w]).collect(),

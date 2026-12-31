@@ -169,6 +169,7 @@ fn table(arms: Vec<Plays>, baits: Baits) -> Job {
         players: 1_316_601,
         seed: 1_321_298,
         hands: 60,
+        own: None,
         stacks: arena::Stacks::Equal,
         chairs: 6,
         pairs: 20,

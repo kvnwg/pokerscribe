@@ -4,6 +4,8 @@
 
 **Why one exam:** each exam of a bot that thinks costs 18 free machines about 5 hours. A part gets on the list only with a test of its own that it passed. The exam then asks whether all of them together are really better and whether nothing breaks. **Nothing here is in our best bot today**, and nobody switches it without the owner's yes.
 
+**Status (31 December 2026, 05:12 UTC): `next` passed the told exam and is our best bot, wherever it is the only one of ours at the table** (the owner's "Switch to the new bot"; [`told/FROZEN_NEXT.md`](told/FROZEN_NEXT.md)). `next`, which is told that it sits alone and plans its later moves, wins 13.7 ± 0.8 bb/100 more than the bot before at mixed tables, 33.3 ± 1.7 more among five weak ones (three kinds alike), and is level among strong files; the attackers take less from it. So the next exam is held against `next`. What waits for it: moves that two files agree on, thinking with three and more in the hand, two gears, more bet sizes, the mend for small bets.
+
 **Status (30 December 2026, 10:55 UTC):** the careful council, B, passed its exam and all three last checks, and **it is in our best bot since 10:54 UTC** (the owner's "Switch to careful"; [`braver/FROZEN_BRAVER.md`](braver/FROZEN_BRAVER.md)). So the next exam is held against B, and no longer against `pays=0.06&credit=7.5`.
 
 **New at 20:26 UTC: the exam plays.** `next` (told, behind a lock and a cap) and `safe` (untold) sit in it, and both plan ahead against people whom a weak kind explains ([`told/PLANNING.md`](told/PLANNING.md)). The one-blind question and the fifth plan are out. What waits for the version after it: thinking with three and more in the hand (+0.31 ± 0.04 on the file alone), the mend for small bets, more bet sizes, a smooth kind D.

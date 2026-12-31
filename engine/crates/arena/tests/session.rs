@@ -132,3 +132,26 @@ fn everybody_can_sit_down_with_another_stack() {
     let all: Vec<u32> = sat.values().flat_map(|arms| arms[0].clone()).collect();
     assert!(list.iter().all(|s| (all.iter().filter(|x| *x == s).count() as f64 / all.len() as f64 - 1.0 / 3.0).abs() < 0.07));
 }
+
+/// The arm brings its own stack wherever it sits, the others keep theirs, and an own stack of 100 blinds among others with 100 is the usual table.
+#[test]
+fn an_arm_can_bring_its_own_stack() {
+    let arms = [bots::builtin("call").unwrap()];
+    let of = |stacks, own| SessionConfig { stacks, own, ..config(4) };
+    let sat = |config: &SessionConfig| {
+        let sat = Mutex::new(HashMap::new());
+        let rows = play_sessions(config, &arms, &table, &|x| {
+            let seat = x.ids.iter().position(|&id| id == 0).unwrap();
+            sat.lock().unwrap().insert((x.session, x.number), (seat, x.hand.state.starting_stacks().to_vec(), *x.hand.state.deal()));
+        });
+        (rows.unwrap(), sat.into_inner().unwrap())
+    };
+    assert_eq!(sat(&of(Stacks::Equal, Some(10_000))).0, sat(&config(4)).0);
+    let drawn = Stacks::Drawn(vec![2_000, 5_000, 10_000]);
+    let (theirs, ours) = (sat(&of(drawn.clone(), None)).1, sat(&of(drawn, Some(20_000))).1);
+    for (hand, (seat, mut stacks, deal)) in theirs {
+        stacks[seat] = 20_000;
+        assert_eq!(ours[&hand], (seat, stacks, deal));
+    }
+    assert!(sat(&of(Stacks::Equal, Some(5_000))).1.values().all(|(seat, stacks, _)| (0..6).all(|s| stacks[s] == if s == *seat { 5_000 } else { 10_000 })));
+}

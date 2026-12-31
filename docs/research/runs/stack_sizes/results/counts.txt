@@ -178,3 +178,40 @@ weak-mix: 7200 sessions, 1543 s, moves that aren't allowed: [0, 0]
   near                           +21.76 ± 0.60
   o100                           +20.98 ± 0.60
   near minus o100                 +0.78 ± 0.31   z +2.5   a session spreads 26.2
+
+# the longer 200-file, complete at 03:06 UTC on 31 December
+strong-long: 6000 sessions, 960 s, moves that aren't allowed: [0, 0, 0]
+  o200long                        +2.48 ± 1.00
+  o200                            +0.72 ± 1.01
+  o100                            -5.01 ± 1.06
+  o200long minus o200             +1.76 ± 0.72   z +2.4   a session spreads 55.9
+  o200long minus o100             +7.48 ± 0.91   z +8.2   a session spreads 70.4
+  o200 minus o100                 +5.72 ± 0.91   z +6.3   a session spreads 70.7
+formula-long: 2400 sessions, 679 s, moves that aren't allowed: [0, 0, 0]
+  o200long                       +33.08 ± 1.49
+  o200                           +29.97 ± 1.50
+  o100                           +34.34 ± 1.50
+  o200long minus o200             +3.11 ± 1.26   z +2.5   a session spreads 61.8
+  o200long minus o100             -1.26 ± 1.44   z -0.9   a session spreads 70.5
+  o200 minus o100                 -4.37 ± 1.40   z -3.1   a session spreads 68.7
+amateur-long: 2400 sessions, 631 s, moves that aren't allowed: [0, 0, 0]
+  o200long                       +16.45 ± 1.91
+  o200                           +14.29 ± 1.96
+  o100                           +14.07 ± 1.97
+  o200long minus o200             +2.15 ± 1.61   z +1.3   a session spreads 78.7
+  o200long minus o100             +2.38 ± 1.83   z +1.3   a session spreads 89.5
+  o200 minus o100                 +0.23 ± 1.79   z +0.1   a session spreads 87.5
+learned-long: 2400 sessions, 632 s, moves that aren't allowed: [0, 0, 0]
+  o200long                       +39.87 ± 1.76
+  o200                           +39.31 ± 1.80
+  o100                           +49.71 ± 1.88
+  o200long minus o200             +0.56 ± 1.40   z +0.4   a session spreads 68.5
+  o200long minus o100             -9.84 ± 1.68   z -5.9   a session spreads 82.2
+  o200 minus o100                -10.40 ± 1.71   z -6.1   a session spreads 83.6
+weak-long: 7200 sessions, 1942 s, moves that aren't allowed: [0, 0, 0]
+  o200long                       +29.80 ± 1.00
+  o200                           +27.86 ± 1.02
+  o100                           +32.70 ± 1.04
+  o200long minus o200             +1.94 ± 0.83   z +2.3   a session spreads 70.0
+  o200long minus o100             -2.91 ± 0.96   z -3.0   a session spreads 81.1
+  o200 minus o100                 -4.85 ± 0.95   z -5.1   a session spreads 80.3
