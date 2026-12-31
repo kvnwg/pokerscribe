@@ -1,12 +1,12 @@
 """The one reading of README.md: python3 -I read.py FOLDER, where FOLDER holds the machines' packs (*.tar.xz) or their unpacked rows, however deep.
 
-It wants all 192 evenings at the mixed tables and the first 32, 48 or 64 rounds at five weak ones (a round: an evening of each of the four kinds), the most that are whole. Before that it says how many there are, and no figure.
+It wants all 192 evenings at the mixed tables and the first 32 or 48 rounds at five weak ones (a round: an evening of each of the four kinds), the most that are whole. Before that it says how many there are, and no figure.
 Its unit is the evening: today's bot over the one before where people come and go (come), where nobody does (stay), and the bot with the new word over today's (cure), all three on the same cards."""
 import glob, io, json, math, os, re, sys, tarfile
 
 KINDS, STRANGERS, HELD = ("formula", "amateur", "learned"), ("big-tree", "small", "second", "bot"), 8
 CELLS = [f"mixed-{k}-{w}-{s}" for k in KINDS for w in (2, 3) for s in STRANGERS]
-FIVE, ROUNDS = [f"five-{k}" for k in KINDS + ("folk",)], (64, 48, 32)
+FIVE, ROUNDS = [f"five-{k}" for k in KINDS + ("folk",)], (48, 32)
 ASKED = ("come", "stay", "cure")
 CLAIM, OFF, HALF = 13.71, 0.81, 6.9                     # the told exam's lead at the mixed tables, its error, and what is left of it if it stands
 BARS = 2.5

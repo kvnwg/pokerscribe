@@ -8,11 +8,11 @@ import sys
 KINDS, STRANGERS = ("formula", "amateur", "learned"), ("big-tree", "small", "second", "bot")
 CELLS = [(k, w, s) for k in KINDS for w in (2, 3) for s in STRANGERS]
 FIVE = KINDS + ("folk",)
-MIXED, WEAK = 8, 64                                     # evenings a cell, evenings a kind
+MIXED, WEAK = 8, 48                                     # evenings a cell, evenings a kind
 PEOPLE = {"formula": 1316651, "amateur": 1316651, "learned": 1316651, "folk": 1317853}
 CARDS = {"formula": 1322882, "amateur": 1322883, "learned": 1322884, "five": 1322885}      # five: 1,322,885 to 888, a kind each
 PRACTICE = 1322881
-MINUTES = {"mixed": 14, "five": 22}                     # of one core, an evening at all three questions
+MINUTES = {"mixed": 16, "five": 26}                     # of one core, an evening at all three questions
 
 def evenings(practice=False, mixed=MIXED, weak=WEAK):
     """Every evening, in the order of the rounds."""

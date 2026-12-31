@@ -1,6 +1,6 @@
 # Latecomers: what is our best bot worth where people come and go?
 
-**Status, 31 December 2026, 22:55 UTC: the plan and the rules, before the first counted hand.** $0, free machines and one container. It adopts nothing.
+**Status, 31 December 2026, 23:55 UTC: the plan and the rules, before the first counted hand; the kit for the machines is tried ([`play.sh`](play.sh), [`share.py`](share.py), [`read.py`](read.py), the start text [`START.md`](START.md)).** $0, free machines and one container. It adopts nothing.
 
 **Like you're five:** our robot is brave only against people whom it met at the very start of the evening. Whoever sits down later gets the old, careful robot. In all our exams the same six people sat there the whole evening, so nobody noticed. At a real table somebody gets up every few minutes. So: how much of our lead is left there? And can the robot learn to trust a newcomer after it has watched them for 30 hands, without a cheat walking out and in again with a new hat?
 
@@ -24,7 +24,7 @@ At the told door of today's best bot (`next`, [FROZEN_NEXT.md](../../exam/told/F
 | Tables | Who sits there | Evenings of 300 hands |
 |---|---|---:|
 | mixed, the exam's 24 | 2 or 3 of `formula`, `amateur` or `learned` beside `big-tree`, `small`, `second` or the outside bot | 192, 8 a table |
-| five weak ones | `formula`, `amateur`, `learned`, the open folk (standing still) | 256, 64 a kind |
+| five weak ones | `formula`, `amateur`, `learned`, the open folk (standing still) | 192, 48 a kind |
 
 **The ruler.** The told exam's own ruler (`apart:`) can't answer this at these sizes: by its rows, read long ago, one evening is off by 14 to 30 bb/100 at the mixed tables and by 60 to 90 at five weak ones, so 64 evenings of a kind would leave ± 7 to 11. So all three questions go through the calmer one (`more:` with `--price-on`, 100 new deals wherever the two differ, our own council without its plan playing on): in practice one evening is off by 5 at a mixed table and by 13 at five weak ones. Its known fault: it is too strict with `next`, by about 2 bb/100 ([THE_EXAMS_RULER.md](../rest/THE_EXAMS_RULER.md)). It is the same fault with people who leave and without, so what it is asked for is **the cost**, and the claim is read as the exam's own figure less that cost.
 
@@ -69,7 +69,9 @@ Somebody strong who knows all of our bot, gets up after a strike and comes back 
 
 ## How long it takes
 
-Core seconds a hand: `next` less the bot before 0.6 to 0.7 in the lab, 1.0 to 1.8 reckoned on the real file (its thinking takes 0.4 to 1.0 there, and it differs three times as often), the word a little more. Together about **140 core hours**: 45 at the mixed tables, 95 at five weak ones, so about 2 hours for seventeen machines. If it is slower, the weak tables end first: all mixed evenings are needed, and of the 64 rounds at five weak ones (a round: an evening of each kind) the first 64, 48 or 32 are read, the most that are whole when the time is over. The clock decides that, never a figure.
+**About 134 core hours,** so 2 hours for seventeen machines: 51 at the mixed tables, 83 at five weak ones. Measured in the kit's practice on the lab file (23:16 UTC, four evenings at a time on four cores): 0.9 core seconds a hand and question, all three alike. On the real file the bots think longer and differ more often, by the rows of the told exam; with that added, an evening at all three questions takes 16 minutes of a core at a mixed table and 26 at five weak ones. With the 64 evenings a kind that were asked for it would be 162, over the 150 that are allowed, so **the weak tables are cut to 48 evenings a kind.**
+
+If it is slower still, the weak tables end first: all mixed evenings are needed, and of the 48 rounds at five weak ones (a round: an evening of each kind) the first 48 or 32 are read, the most that are whole when the time is over. The clock decides that, never a figure.
 
 ## Trade-offs
 

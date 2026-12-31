@@ -47,20 +47,20 @@ def test_every_evening_goes_to_one_machine_that_holds_its_file():
     all_, where = P["evenings"](), P["held"](WHERE)
     lists = P["shares"](17, where, all_)
     took = [x for m in lists for x in m]
-    assert sorted(took) == sorted(all_) and len(set((x[5], x[6]) for x in all_)) == len(all_) == 192 + 256
+    assert sorted(took) == sorted(all_) and len(set((x[5], x[6]) for x in all_)) == len(all_) == 192 + 192
     for m, mine in enumerate(lists, 1):
         assert all(m in where.get(x[3], [m]) for x in mine)
         assert mine == sorted(mine, key=lambda x: x[0].startswith("five"))      # the mixed ones first
     hours = [sum(P["MINUTES"][x[0].split("-")[0]] for x in m) / 60 / 4 for m in lists]
-    assert max(hours) < 2.6 and max(hours) - min(hours) < 0.3
+    assert max(hours) < 2.6 and max(hours) - min(hours) < 0.4
     assert {x[5] for x in all_} == {1322882, 1322883, 1322884, 1322885, 1322886, 1322887, 1322888}
-    assert {(x[0], x[6] % 1000) for x in all_} == {(t, r) for t in R["CELLS"] for r in range(8)} | {(t, r) for t in R["FIVE"] for r in range(64)}
+    assert {(x[0], x[6] % 1000) for x in all_} == {(t, r) for t in R["CELLS"] for r in range(8)} | {(t, r) for t in R["FIVE"] for r in range(48)}
     assert {x[5] for x in P["evenings"](True)} == {1322881}
     said = subprocess.run([sys.executable, "-I", HOME / "share.py", "3/17", WHERE], capture_output=True, text=True, check=True).stdout.split()
     assert said == [":".join(map(str, x)) for x in lists[2]]
 
 
-def write(folder, tables, seed=1, five=64):
+def write(folder, tables, seed=1, five=48):
     """Rows as the kit writes them. `tables`: come, stay and cure at the mixed tables and at five weak ones, and how far an evening is off."""
     dice = random.Random(seed)
     for t in R["CELLS"] + R["FIVE"]:
