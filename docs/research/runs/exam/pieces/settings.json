@@ -5,7 +5,7 @@
   "close"
  ],
  "pieces": "",
- "pieces about": "ONE line, the words with a space between them, in any order: deals=2 margin=0.7 fits=10:0.15 lean=0.75 lean-streets=turn+river lean-when=shut. pieces.py names shows where each word goes",
+ "pieces about": "ONE line, the words with a space between them, in any order: deals=2 margin=0.7 fits=10:0.15 lean=0.5 lean-streets=turn+river lean-when=shut. pieces.py names shows where each word goes",
  "practice pieces": "deals=2 margin=0.7 adviser=near adviser-and=elder adviser-and=other adviser-form=mean adviser-when=shut",
  "base": "next",
  "bots": {
@@ -429,7 +429,7 @@
    "deals=2",
    "margin=0.7",
    "fits=10:0.15",
-   "lean=0.75",
+   "lean=0.5",
    "lean-streets=turn+river",
    "lean-when=shut"
   ],
@@ -437,7 +437,7 @@
    "deals=2",
    "margin=0.7",
    "fits=10:0.15",
-   "lean=0.75",
+   "lean=0.5",
    "lean-on=near",
    "lean-on=elder",
    "lean-on=other",
