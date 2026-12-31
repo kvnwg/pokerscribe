@@ -1,6 +1,6 @@
 # The library: six more small files that differ on purpose
 
-**Status: the list stands, written on 31 December 2026, 20:52 UTC, before any of the six was trained.** $0, one container of four cores. Nothing is adopted by it. They never play a hand by themselves for us: our bot asks them while it thinks.
+**Status, 31 December 2026, 22:27 UTC: one of six is there** ([below](#the-files)); all should be about 02:45 UTC. The list was written at 20:52 UTC, before any of the six was trained. $0, one container of four cores. Nothing is adopted by it. They never play a hand by themselves for us: our bot asks them while it thinks.
 
 **Like you're five:** our robot guesses better what a strong stranger holds when it can ask friends who play like that stranger. Four friends are there already, but three of them bet much as our robot does. So we raise six more, each with a habit of its own: one bets only the whole pot, one only a little, one only a lot, one practised for eight minutes, one is afraid of big losses, one always wants to see the cards.
 
@@ -39,6 +39,14 @@ Seeds: card groups 1,322,721 to 726, practice 731 to 736, in the order of the ta
 2. **If one is further behind:** for `careful` and `caller` the leaning is halved once and the file practised again; any other gets twice the practice once. If that fails too, it is left out and said.
 3. **At most 250 MB** in the small form, and the small form says the same as the big one in every number.
 4. **The leaning is looked at, no bar:** how often each file folds to a raise, and how often it bets the river with a hand that loses, beside `five`.
+
+## The files
+
+Behind `five`: what the file wins alone among five of `five`, less what `five` wins in the same chair; 1,000 sessions of 300 hands, every decision where the two would play otherwise priced for the file's own hands (`forks`, the way `own`), one error over the sessions.
+
+| Name | Rounds | Small form | sha256 | Same as the big one | Behind `five`, bb/100 | Line 1 |
+| --- | --- | --- | --- | --- | --- | --- |
+| `careful` | 45.8M | 149.8 MB | `5fae4bb7073bc814cbfd2142b56b1197b51047ff07bfd18780000448f6376f9d` | all 1,232 million numbers | 5.12 ± 0.37 | passed: a strong player |
 
 ## How it is made
 
