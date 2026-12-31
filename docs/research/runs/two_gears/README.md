@@ -62,8 +62,10 @@ Today's best bot in its lab form (`../three_in/programs/whole.py`, our lab file 
 
 | Table, five of | Cards | Sessions of 300 hands |
 | --- | --- | ---: |
-| `other`, `spec` | 1,321,943 and 944 | 240 each |
-| `formula`, `amateur`, `learned` | 1,321,945 to 947 | 48 each |
+| `other`, `spec` | 1,321,943 and 944 | 120 each |
+| `formula`, `amateur`, `learned` | 1,321,945 to 947 | 24 each |
+
+**Halved at 03:49 UTC, 31 December, with not one figure read:** 240 and 48 sessions a table (48 weak ones for `soft`) would have taken until 15:00 UTC, and the machines for the real files are free from about 12:45. Only seconds and counts of sessions had been looked at. The rule stays the same, and with fewer hands it is harder to pass at the weak tables.
 
 **The rule, written at 22:10 UTC, before the first counted hand. Read once, at full length:**
 
@@ -93,6 +95,6 @@ Today's best bot to the letter (`../exam/braver/FROZEN_BRAVER.md`) against itsel
 
 **The third form, `soft`: `blind-river=0.05&step=4`, a small step from the book on the last card with the smaller doubt** (in since 23:48 UTC, 30 December, by the manager's word of 23:43, before any row of a real file). The map of strong tables says why (`../strong_map/README.md` on branch `claude/mixed-pots-1`, "The fresh hands, both tables", 240,000 hands at two lab strangers): on the river, over today's moves there, `step=4` with the doubt of 5% wins +2.35 ± 0.38, all of it at the stranger who is most like our file (+4.67 ± 0.53, the other +0.03 ± 0.56). `both` stands at +0.45 ± 0.21 there. Alone and without a council `step=4` lost 4.9 at the amateurs' table ([`../anchored/`](../anchored/README.md)), which is what a gear is for.
 
-- **Its own look on the lab files first,** as in step 3 and by its rule (weak tables together, two errors added, not behind by more than 0.3; strong ones together not behind by two errors; `odd` 0), on fresh cards: 1,321,966 to 970, 120 sessions at each strong table and 48 at each weak one, after the look at the other three.
+- **Its own look on the lab files first,** as in step 3 and by its rule (weak tables together, two errors added, not behind by more than 0.3; strong ones together not behind by two errors; `odd` 0), on fresh cards: 1,321,966 to 970, 120 sessions at each strong table and 24 at each weak one, after the look at the other three.
 - **Its floor stays the usual 1%** (a move that the file makes more rarely counts as made that often). The map tried `floor=0.0001` on 240,000 fresh hands (00:16 UTC, 31 December): only 0.23 ± 0.12 better, 1.9 errors, not enough by the map's rule. The same hands confirm the form itself: +2.09 ± 0.39 over today's river moves, after +2.35 ± 0.38, and no loss at either table.
 
