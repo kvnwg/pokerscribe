@@ -11,6 +11,7 @@ use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Config, EvalRanker, State, Street};
 use search::both::{split, Both, Searcher, Seated};
 use search::council_river::Telling;
+use search::depth::Depths;
 use search::gears::{Gear, Gears, Sign};
 use search::over::{Named as OverNamed, Over};
 
@@ -23,11 +24,17 @@ const IDS: [u32; 6] = [0, 1, 2, 3, 4, 5];
 /// Who stays in with most of what the small strategy folds.
 const LOOSE: usize = 1;
 const USUAL: &str = "over:streets=turn+river&iters=3/5&blind=0.2&known=0.01@toy";
-/// The words of a high gear, and the whole name that has them: on every street, and on the river alone, where the two gears share what they solve before it.
-const GEARS: [(&str, &str); 3] = [
-    ("blind=0.05&anchor=4&floor=0.0001", "over:streets=turn+river&iters=3/5&blind=0.05&known=0.01&anchor=4&floor=0.0001@toy"),
-    ("blind-river=0.05&anchor=4&floor=0.0001", "over:streets=turn+river&iters=3/5&blind=0.2&blind-river=0.05&known=0.01&anchor=4&floor=0.0001@toy"),
-    ("blind-river=0.05&step=4", "over:streets=turn+river&iters=3/5&blind=0.2&blind-river=0.05&known=0.01&step=4@toy"),
+/// The same with more bets than the file knows, for our own chair.
+const SIZED: &str = "over:streets=turn+river&iters=3/5&blind=0.2&known=0.01&more-turn=b0.25&more-river=b0.25@toy";
+/// The usual gear, the words of the high one, and the whole name that has them: on every street, and on the river alone, where the two gears share what they solve before it. With more bets
+/// (`docs/research/runs/pieces/README.md`, the rule) the high gear has them too, but for a river that holds on to the file.
+const GEARS: [(&str, &str, &str); 6] = [
+    (USUAL, "blind=0.05&anchor=4&floor=0.0001", "over:streets=turn+river&iters=3/5&blind=0.05&known=0.01&anchor=4&floor=0.0001@toy"),
+    (USUAL, "blind-river=0.05&anchor=4&floor=0.0001", "over:streets=turn+river&iters=3/5&blind=0.2&blind-river=0.05&known=0.01&anchor=4&floor=0.0001@toy"),
+    (USUAL, "blind-river=0.05&step=4", "over:streets=turn+river&iters=3/5&blind=0.2&blind-river=0.05&known=0.01&step=4@toy"),
+    (SIZED, "blind-river=0.05", "over:streets=turn+river&iters=3/5&blind=0.2&blind-river=0.05&known=0.01&more-turn=b0.25&more-river=b0.25@toy"),
+    (SIZED, "blind-river=0.05&step=4", "over:streets=turn+river&iters=3/5&blind=0.2&blind-river=0.05&known=0.01&step=4&more-turn=b0.25@toy"),
+    (SIZED, "blind=0.05&anchor=4&floor=0.0001", "over:streets=turn+river&iters=3/5&blind=0.05&known=0.01&anchor=4&floor=0.0001&more-turn=b0.25@toy"),
 ];
 
 fn council(words: &str) -> Arc<Council> {
@@ -40,17 +47,22 @@ fn over(name: &str) -> Over<dyn Strategy + Send + Sync> {
     let named = OverNamed::parse(name.strip_prefix("over:").expect("over:")).expect("a name");
     let menus = Arc::new(TableMenus::by_name("six-lean").expect("a menu"));
     let over = Over::new(Arc::new(toy::Toy) as Arc<dyn Strategy + Send + Sync>, menus, named.settings, Default::default(), named.turn).expect("settings");
-    over.guessing(named.guess).expect("a guess").staying(named.near).staying_on_the_river(named.near_river)
+    over.guessing(named.guess).expect("a guess").staying(named.near).staying_on_the_river(named.near_river).offering(named.more)
 }
 
-/// Who thinks how in the test: `sign` for two gears, and the usual searcher or the high one without any.
-fn bot(council: &Arc<Council>, usual: &Arc<Searcher>, sign: Option<Sign>, words: &str, told: bool) -> Seated {
+/// A list of one book.
+fn alone(over: Searcher) -> Arc<Depths<Searcher>> {
+    Arc::new(Depths::new(vec![(1, Arc::new(over))]))
+}
+
+/// Who thinks how in the test: `gear` for two gears, of the usual searcher's name and the words of the high one, and the usual searcher alone without it.
+fn bot(council: &Arc<Council>, usual: &Arc<Searcher>, gear: Option<(Sign, &str, &str)>, told: bool) -> Seated {
     let both = match told {
         true => Both::telling(Arc::clone(council), Arc::clone(usual), Telling::parse("posterior@river").expect("how")),
         false => Both::new(Arc::clone(council), Arc::clone(usual) as _),
     };
-    let high = Arc::new(usual.in_another_gear(USUAL, words).expect("words"));
-    let mut bot = Seated::new(Arc::new(both.expect("a fixed council").with_gears(sign.map(|sign| Gears { high, sign })).expect("it counts hands")));
+    let gears = gear.map(|(sign, name, words)| Gears { high: alone(usual.in_another_gear(name, words).expect("words")), sign });
+    let mut bot = Seated::new(Arc::new(both.expect("a fixed council").with_gears(gears).expect("it counts hands")));
     bot.begin_session(0);
     bot
 }
@@ -58,15 +70,17 @@ fn bot(council: &Arc<Council>, usual: &Arc<Searcher>, sign: Option<Sign>, words:
 #[test]
 fn each_gear_is_the_whole_bot_of_that_gear() {
     let council = council("pays=0.06&credit=60&copies=2&counts=now&asked=2&kinds=GT");
-    for (told, (words, high_name)) in [(false, GEARS[0]), (false, GEARS[1]), (true, GEARS[1]), (false, GEARS[2]), (true, GEARS[2])] {
-        let usual = Arc::new(over(USUAL));
+    for (told, (name, words, high_name)) in [(false, 0), (false, 1), (true, 1), (false, 2), (true, 2), (false, 3), (true, 4), (false, 5)].map(|(told, i)| (told, GEARS[i])) {
+        let usual = Arc::new(over(name));
         let sign = Sign { most: 0.5, hands: 40 };
-        let mut low = bot(&council, &usual, None, words, told);
-        let mut high = bot(&council, &Arc::new(over(high_name)), None, words, told);
+        let mut low = bot(&council, &usual, None, told);
+        let mut high = bot(&council, &Arc::new(over(high_name)), None, told);
         // By the notes; never, for want of hands; never, because nobody is so much like us; and always, once there is a hand on the notes.
         let signs = [sign, Sign { most: 1e9, hands: 100_000 }, Sign { most: -1e9, hands: 1 }, Sign { most: 1e9, hands: 1 }];
-        let mut geared = signs.map(|sign| bot(&council, &usual, Some(sign), words, told));
+        let mut geared = signs.map(|sign| bot(&council, &usual, Some((sign, name, words)), told));
         let (mut ups, mut downs, mut apart) = (0, 0, 0);
+        // Bets of the size that the file doesn't know, on the turn and on the river, in the usual gear and in the high one.
+        let mut new = [[0; 2]; 2];
         for n in 0..240u64 {
             let table = Config::new(&[10_000; 6], 50, 100, 0, n as usize % 6).expect("a table");
             let mut s = State::from_seed(&table, 91_000 + n);
@@ -94,6 +108,11 @@ fn each_gear_is_the_whole_bot_of_that_gear() {
                         if two && matches!(s.street(), Street::Turn | Street::River) {
                             (ups, downs) = (ups + usize::from(up), downs + usize::from(!up));
                             apart += usize::from(!search::both::same(&l, &h));
+                            let quarter = |a: Action| matches!(a, Action::RaiseTo(x) if s.max_bet() == 0 && (x as f64 / s.pot() as f64 - 0.25).abs() < 0.02);
+                            let strange = |p: &[(Action, f64)]| p.iter().any(|x| x.1 > 0.0 && quarter(x.0));
+                            let river = usize::from(s.street() == Street::River);
+                            new[0][river] += usize::from(strange(&l));
+                            new[1][river] += usize::from(strange(&h));
                         }
                     } else {
                         geared.iter_mut().chain([&mut low, &mut high]).for_each(|x| { x.without_thinking(&view); });
@@ -109,7 +128,9 @@ fn each_gear_is_the_whole_bot_of_that_gear() {
             let end = View::finished(&s, 0, n, net).with_ids(&IDS);
             geared.iter_mut().chain([&mut low, &mut high]).for_each(|x| x.end_hand(&end));
         }
-        println!("{words}, told {told}: high {ups}, usual {downs}, the two apart {apart}");
+        println!("{words}, told {told}: high {ups}, usual {downs}, the two apart {apart}, new bets {new:?}");
+        let sized = name == SIZED;
+        assert_eq!(new.map(|x| x.map(|n| n > 0)), [[sized; 2], [sized, sized && high_name.contains("more-river=")]], "who bets what the file doesn't know");
         assert!(ups > 3 && downs > 3 && apart > 3, "{ups} {downs} {apart}");
     }
 }
@@ -132,6 +153,6 @@ fn the_word_and_what_it_refuses() {
         assert!(usual.in_another_gear(USUAL, bad).is_err(), "{bad}");
     }
     let plain = Both::new(council("pays=0.06"), Arc::new(over(USUAL)) as _).unwrap();
-    let gears = || Some(Gears { high: Arc::new(over(USUAL)), sign: Sign { most: 1.0, hands: 1 } });
+    let gears = || Some(Gears { high: alone(over(USUAL)), sign: Sign { most: 1.0, hands: 1 } });
     assert!(plain.with_gears(gears()).is_err(), "its notes count no hands");
 }

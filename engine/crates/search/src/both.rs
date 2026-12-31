@@ -34,6 +34,7 @@
 //! **Two gears** ([`crate::gears`]), off unless named, before `hands=` if that is there, and not beside `rest=`: `both:gear=unsure/MOST/HANDS/WORDS:COUNCIL|SEARCHER`.
 //! SEARCHER must be an `over:` name here too.
 
+use std::collections::HashMap;
 use std::sync::Arc;
 
 use arena::{Agent, Player, View};
@@ -47,6 +48,7 @@ use crate::agents::{visible_state, Shared};
 use crate::council_river::{Telling, Word};
 use crate::depth::Depths;
 use crate::gears::{Gear, Geared, Gears};
+use crate::lean::{Lean, Weigh};
 use crate::over::{Helper, Over};
 
 pub const PREFIX: &str = "both:";
@@ -164,10 +166,14 @@ pub struct Both {
     searcher: Shared,
     rests: Rests,
     /// The searcher again, on a shelf the one of each book, for whoever tells it the others' hands, and how the council does that ([`Both::telling`]).
-    told: Option<(Arc<Depths<Searcher>>, Telling)>,
+    /// `None`: it only says whether it is open ([`Both::watched`]).
+    told: Option<(Arc<Depths<Searcher>>, Option<Telling>)>,
     /// The high gear, if there is one.
     gears: Option<Gears>,
 }
+
+/// For each seat what its player's earlier hands of the session say about the files ([`Lean::likely`]), `None` for a stranger.
+type Met = Vec<Option<Vec<f64>>>;
 
 /// A searcher over any strategy.
 pub type Searcher = Over<dyn Strategy + Send + Sync>;
@@ -185,26 +191,46 @@ impl Both {
     pub fn telling(council: Arc<Council>, searcher: Arc<Searcher>, how: impl Into<Telling>) -> Result<Both, String> {
         // A list of one: it answers everywhere.
         let one = Arc::new(Depths::new(vec![(1, Arc::clone(&searcher))]));
-        Ok(Both { told: Some((one, how.into())), ..Both::new(council, searcher)? })
+        Ok(Both { told: Some((one, Some(how.into()))), ..Both::new(council, searcher)? })
     }
 
     /// The same on a shelf of books, which has a searcher for each ([`crate::shelf`]). Which one answers is the shelf's rule, and each hears the same word.
     pub fn telling_each(council: Arc<Council>, searchers: Depths<Searcher>, how: impl Into<Telling>) -> Result<Both, String> {
         let searchers = Arc::new(searchers);
-        Ok(Both { told: Some((Arc::clone(&searchers), how.into())), ..Both::new(council, searchers)? })
+        Ok(Both { told: Some((Arc::clone(&searchers), Some(how.into()))), ..Both::new(council, searchers)? })
     }
 
-    /// The searcher for a hand that begins with these notes: the one for all hands, or one that asks this council.
-    fn for_a_hand(&self, notes: Option<Frozen>) -> Shared {
+    /// The same where the council tells nothing about the hands, only whether it is open, for a second file that is asked while it isn't (`adviser-when=shut`, [`crate::adviser`]).
+    pub fn watched(council: Arc<Council>, searchers: Depths<Searcher>) -> Result<Both, String> {
+        let searchers = Arc::new(searchers);
+        Ok(Both { told: Some((Arc::clone(&searchers), None)), ..Both::new(council, searchers)? })
+    }
+
+    /// The files that the searcher leans on by whom a player plays like (`lean-weigh=notes`, [`crate::lean`]), if it does: a chair keeps count of them ([`Seated`]).
+    fn weighs(&self) -> Option<Arc<Lean>> {
+        let lean = self.told.as_ref()?.0.first().lean()?;
+        (lean.words().weigh == Weigh::Notes).then(|| Arc::clone(lean))
+    }
+
+    /// The searcher for a hand that begins with these notes: the one for all hands, or one that asks this council. `met`: for each seat what its player's earlier hands say
+    /// ([`Over::having_met`]).
+    fn for_a_hand(&self, notes: Option<Frozen>, met: Option<Arc<Met>>) -> Shared {
+        let knowing = |over: Over<dyn Strategy + Send + Sync>| match &met {
+            Some(met) => Arc::new(over).having_met(Arc::clone(met)),
+            None => over,
+        };
         let Some(notes) = notes else { return Arc::clone(&self.searcher) };
-        let word = self.told.as_ref().map(|(searchers, how)| (searchers, Arc::new(Word::told(Arc::clone(&self.council), notes.clone(), *how)) as Arc<dyn Helper>));
+        let word = self.told.as_ref().map(|(searchers, how)| {
+            let (council, notes) = (Arc::clone(&self.council), notes.clone());
+            (searchers, Arc::new(match how { Some(how) => Word::told(council, notes, *how), None => Word::silent(council, notes) }) as Arc<dyn Helper>)
+        });
         let usual: Shared = match &word {
-            Some((searchers, word)) => Arc::new(searchers.each(|over| over.helped_by(Arc::clone(word)))),
+            Some((searchers, word)) => Arc::new(searchers.each(|over| knowing(over.helped_by(Arc::clone(word))))),
             None => Arc::clone(&self.searcher),
         };
         let Some(Gears { high, sign }) = &self.gears else { return usual };
-        let high: Shared = match word {
-            Some((_, word)) => Arc::new(high.helped_by(word)),
+        let high: Shared = match &word {
+            Some((_, word)) => Arc::new(high.each(|over| knowing(over.helped_by(Arc::clone(word))))),
             None => Arc::clone(high) as _,
         };
         Arc::new(Geared { usual, high, sign: *sign, notes })
@@ -272,6 +298,9 @@ pub struct Seated {
     adviser: Adviser,
     /// The searcher in this hand.
     searcher: Shared,
+    /// Where the searcher leans by whom a player plays like: the files, and for each player whom it has met the sums of what they say.
+    weighs: Option<Arc<Lean>>,
+    met: HashMap<u32, Vec<f64>>,
     /// The last decision, and whose it was.
     said: Chances,
     from: From,
@@ -280,22 +309,34 @@ pub struct Seated {
 impl Seated {
     pub fn new(both: Arc<Both>) -> Seated {
         let adviser = Adviser::new(Arc::clone(&both.council));
-        Seated { searcher: Arc::clone(&both.searcher), both, adviser, said: vec![], from: From::Searcher }
+        Seated { searcher: Arc::clone(&both.searcher), weighs: both.weighs(), met: HashMap::new(), both, adviser, said: vec![], from: From::Searcher }
     }
 
     pub fn begin_session(&mut self, session: u64) {
         self.adviser.begin_session(session);
+        self.met.clear();
     }
 
     pub fn begin_hand(&mut self, view: &View<'_>) {
         self.adviser.begin_hand(view);
         if self.both.told.is_some() || self.both.gears.is_some() {
-            self.searcher = self.both.for_a_hand(Some(self.adviser.frozen(view)));
+            let met = |seat: usize| view.player_id(seat).filter(|_| seat != view.seat()).and_then(|id| self.met.get(&id).cloned());
+            let met: Option<Met> = self.weighs.as_ref().map(|_| (0..view.num_players()).map(met).collect());
+            let met = met.filter(|m| m.iter().any(Option::is_some)).map(Arc::new);
+            self.searcher = self.both.for_a_hand(Some(self.adviser.frozen(view)), met);
         }
     }
 
     pub fn end_hand(&mut self, view: &View<'_>) {
         self.adviser.end_hand(view);
+        let Some(lean) = &self.weighs else { return };
+        let state = visible_state(view);
+        let public = PublicState::new(&state);
+        for seat in (0..view.num_players()).filter(|&s| s != view.seat() && public.history().iter().any(|m| m.seat as usize == s)) {
+            let Some(id) = view.player_id(seat) else { continue };
+            let says = lean.likely(&public, seat);
+            self.met.entry(id).or_insert_with(|| vec![0.0; says.len()]).iter_mut().zip(says).for_each(|(sum, x)| *sum += x);
+        }
     }
 
     /// Its chances at `view`, and whose they are. To be asked at each of its decisions, as [`Adviser::chances`].
@@ -321,6 +362,11 @@ impl Seated {
     pub fn laid_open(&self, view: &View<'_>) -> Read {
         let council = Asked::Seated(Arc::new(AsSeated::new(Arc::clone(&self.both.council), Some(self.adviser.frozen(view)))));
         Read { both: Arc::clone(&self.both), searcher: Arc::clone(&self.searcher), council: Some(council) }
+    }
+
+    /// What it has met of this player, for each file that it leans on by whom he plays like: the sums of [`Lean::likely`].
+    pub fn met(&self, id: u32) -> Option<&[f64]> {
+        self.met.get(&id).map(Vec::as_slice)
     }
 
     /// The council behind the chair, with its notes.
@@ -414,7 +460,7 @@ impl Read {
     /// were the searcher's. And it asks the file about a table with other chairs, where a bet the file doesn't know is rounded in another way, so
     /// a silent council would look as if it spoke.
     pub fn knowing(both: Arc<Both>, notes: Option<Frozen>) -> Read {
-        let searcher = both.for_a_hand(notes.clone());
+        let searcher = both.for_a_hand(notes.clone(), None);
         let council = Asked::Seated(Arc::new(AsSeated::new(Arc::clone(&both.council), notes)));
         Read { both, searcher, council: Some(council) }
     }

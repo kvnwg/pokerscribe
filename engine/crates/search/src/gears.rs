@@ -5,6 +5,8 @@
 //!
 //! - WORDS are words of the searcher's name that the high gear has in place of the usual ones, or on top: `blind=0.05`, `anchor=4&floor=0.0001`
 //!   ([`Over::in_another_gear`]). Everything else the two share, the strategy and what plays where three or more are in among it.
+//! - **On which bets it solves** where the usual gear weighs more than its file knows (`more-turn=`, `more-river=`; `docs/research/runs/pieces/README.md`): on the same ones,
+//!   unless the high gear's river holds on to the file (`step=` or `anchor=`). Then that river is solved on the file's own bets.
 //! - **When it is high**: a round of two, HANDS hands or more on the notes about the other player, and the logarithm of the odds that he isn't like us at most MOST, both
 //!   as they were when the hand began. So the gear never changes while the same two play a hand on, and each gear knows its own earlier moves by its own solves.
 //! - **Everywhere else** it is the very searcher of the name without the word, to the last digit: without notes, with too few hands, against anybody whom the notes
@@ -100,6 +102,7 @@ impl Strategy for Geared {
 /// The two gears of a bot, before it knows anybody.
 #[derive(Clone)]
 pub struct Gears {
-    pub high: Arc<crate::both::Searcher>,
+    /// On a shelf the searcher of each book ([`crate::shelf`]), else a list of one.
+    pub high: Arc<crate::depth::Depths<crate::both::Searcher>>,
     pub sign: Sign,
 }

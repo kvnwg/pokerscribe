@@ -59,6 +59,7 @@
 //!   (`docs/research/runs/pluribus_yardstick/`).
 
 pub mod adapt;
+pub mod adviser;
 pub mod adapt_host;
 pub mod agent;
 pub mod agents;
@@ -79,6 +80,7 @@ pub mod gears;
 pub mod grow;
 pub mod flop;
 pub mod leaf;
+pub mod lean;
 pub mod harvest;
 pub mod leaf_job;
 pub mod live;

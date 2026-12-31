@@ -1,0 +1,70 @@
+# Leaning on whom he plays like
+
+**Status, 31 December 2026, 21:10 UTC: the word is in the engine and tested, the plan stands, no figure is there yet.** $0, one container, lab files. A look: it adopts nothing.
+
+**Like you're five.** When our bot thinks a hand through, it reckons that half the time the other one plays like one of our books, and is as nasty as can be the rest of the time. Today all books count the same, whoever sits there. But if somebody has played like the red book all evening, shouldn't the red book count more?
+
+**Why:** `lean=0.5` on several files wins +1.14 ± 0.07 bb/100 on the river and +0.53 ± 0.11 on the turn at the three real strangers' tables, and an enemy who knows everything gets only 2.2 back (`../lean_on_several/README.md` on `claude/search-road-1`). And [`../siblings/README.md`](../siblings/README.md) says that knowing the family is worth a lot, that it isn't known fast, but that going with the likeliest at once costs next to nothing when it is wrong.
+
+## The word
+
+`lean-weigh=` ([`lean.rs`](../../../../engine/crates/search/src/lean.rs)), off unless named:
+
+| | How much a file counts at the start of a round |
+| --- | --- |
+| `same` (today, to the last bit) | all alike |
+| `hand` | by how likely his moves so far in this hand are by that file, over all hands that he could hold |
+| `notes` | by that and by his earlier hands of the session. Beside a council only: it takes a chair that knows who is who |
+| `only:K` | file K has all but the floors. Nobody plays this: it is what the weights look like when somebody has steered them as far as they go |
+
+- **A move counts by its kind** (fold, check, call, raise), never as less likely than 0.002, as in `families.rs` and in the council's notes. So nobody is told apart by his list of bets, which a real stranger wouldn't share with a lab file anyway.
+- **Our own two cards aren't used** there: the solve has to be the same for every hand that we could hold.
+- **The floor, `lean-floor=0.25`: no file goes under a quarter of its equal share.** With six files the likeliest one gets at most 79%, each other one at least 4.2%. Why a quarter: the likelihoods are too sure of themselves, because nobody at the table *is* one of our files, and who plays like one file for an evening to steer us must still find the others there. And with it one file can't be more than 19 times another, which a single big surprise could still turn round. It is chosen now, before any figure, and isn't tuned here.
+- **Inside the round** nothing new: there `lean=` already weighs the files by his moves of the round, hand by hand.
+- **Tests:** `same` is the solve without the word; a floor of 1 is too; the likelihoods are those worked out slowly by hand; the counts keep the floor and are 1 on average; however sure the notes are, the play is that of `only:K`; before the first street that leans nothing changes; the chair's sums are those added up beside it, by player and not by seat, and a new session forgets them.
+
+## 1. The library doesn't know the strangers
+
+Ours, A and B are the siblings' files. **New:** a third stranger, C, and five files with wrongly guessed recipes, chosen by spread before anything was looked at ([`trees.txt`](trees.txt), [`files.sh`](programs/files.sh)):
+
+| | Bets | Card groups | Practice |
+| --- | --- | ---: | ---: |
+| *Strangers:* A | `six-mwi`: `six-lean` with limps from every seat and a raise more | 60 | 35 min |
+| B | `third`, odd sizes, 3 blinds to open | 40 | 4 min |
+| C | `wide`, five bets and two raises | 35 | 15 min |
+| *Library:* 0 | ours: `five` | 60 | 60 min |
+| 1 | `six-lean`, few bets | 25 | 8 min |
+| 2 | `six`, opens to 6 blinds too | 15 | 10 min |
+| 3 | `rich2`, opens to 2 blinds too | 30 | 10 min |
+| 4 | `low`: 2.2 blinds to open, bets of a quarter to 0.8 | 40 | 3 min |
+| 5 | `high`: 3.6 blinds to open, bets of 0.8 to 2.2 pots | 10 | 8 min |
+
+None has a stranger's bets or his number of groups. (B's 40 groups are file 4's number too, with other groups and other bets.)
+
+## 2. Whole sessions
+
+Our whole best bot (`next`, on the lab file with its mend) with `lean=0.5` on these six files on the turn and the river, in one chair, 300 hands a session, by the exams' ruler (`forks`, rivers worked out as a whole): **what one form wins more than equal weights**, bb/100. Five of A, five of B, five of C, five of ours ([`weigh.py`](programs/weigh.py)).
+
+| Arm | |
+| --- | --- |
+| `hand` | |
+| `notes` | |
+| `roof` | `notes`, and the stranger's true sibling is a seventh file. At ours' table there is none |
+
+**The rule (the manager's):** a form goes on to the real files if it is **at least 2.5 errors better than equal weights over the three strangers' tables together (alike) and nowhere 2 errors behind**, ours' table among them. If both pass, it is `notes` only if that is ahead of `hand` by 2 errors too, else `hand`, the simpler one. The roof decides nothing; it says how much of the gain a better library could still bring.
+
+**How many sessions** is fixed here after the practice (seeds 1,322,711 to 720, never counted) and before the first counted hand. Read once, when all are there.
+
+## 3. The enemy who steers
+
+Real rivers of two at A's, B's and C's table worked out over every hand, no luck in them (`truth attack`, as for `lean=`): what somebody who knows our whole way of playing wins from us, with today's thinking, with equal weights, and with **each** `only:K`, K from 0 to 5.
+
+- **The bound:** for every river the K that is worst for us there. Nobody can steer better than that, because nobody can put more on a file than all but the floors.
+- **More real:** one K for all rivers, the worst of the six. Who steers us with an evening's moves can't choose anew for each river.
+- **Beside it, what each K wins from who really sits there.** If no K wins more than equal weights, there is nothing for `notes` to find at that table, however well it tells people apart.
+
+No line here, as the manager asked for the figure. My own yardstick, said beforehand: equal weights gave an enemy +2.2 on the real files; if the bound is over 2.2 more than that, I will say that the floor is too low.
+
+## Seeds
+
+1,322,681 to 1,322,720 are this page's: 681 to 694 the files, 701 to 704 the counted sessions at A's, B's, C's and ours' table, 706 to 708 the enemy's rivers, 711 to 720 practice, never counted. The rest is held.
