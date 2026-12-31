@@ -375,7 +375,7 @@
    "name": "the-next-whole-bot",
    "worth": "big",
    "what": "One exam for our next whole bot, with every part in it that has passed a test of its own by then",
-   "figure": "`next` sat in the told exam and is our best bot since 31 December. For the one after it one piece is left, the second file (`adviser=`, `strong-map` below), and its exam is being built: runs/exam/pieces/ on claude/shared-tree-lines-4. Out since the last entry: thinking with three and more in the hand, more bet sizes, two gears, the book for 50 blinds. The smooth kind D passed and gets an exam of its own later, because it asks about the weak tables, where the noise is many times as large",
+   "figure": "`next` sat in the told exam and is our best bot since 31 December. For the one after it one piece is left, more opinions for strong tables (`adviser=`, `strong-map` below). With `four-flopturn` alone it failed on 31 December; the exam's kit (runs/exam/pieces/ on claude/shared-tree-lines-4) stands and waits for the next form. Out since the last entry: thinking with three and more in the hand, more bet sizes, two gears, the book for 50 blinds. The smooth kind D passed and gets an exam of its own later, because it asks about the weak tables, where the noise is many times as large",
    "where": "docs/research/runs/exam/NEXT_VERSION.md",
    "state": "running",
    "waits_for": [],
@@ -1396,11 +1396,11 @@
    "name": "strong-map",
    "worth": "big",
    "what": "A map of strong tables: where our bot still leaves money among strong players, street by street, so that the next work goes where most of it lies",
-   "figure": "our file's own idea is no help (it wins at one lab table and loses 19.4 ± 3.5 at the other, by its all-ins). A small step from the book on the river wins +2.35 ± 0.38 and +2.09 ± 0.39 on two sets of 240,000 fresh lab hands (all of it at one of the two tables). The moves that TWO files of ours agree on, all-ins left out, win at both tables: +5.0 ± 0.9 over the thinking bot, found after the fact. IT CARRIES OVER by the rule written beforehand (04:32 UTC, 31 December): +5.54 ± 1.12 on fresh hands at both strangers' tables, +4.33 ± 1.27 at the outside bot's, which is no relative of ours, and there +3.96 ± 1.24 with a near relative of our file as the second one. The word is in the engine (`adviser=FILE,CARDS`, claude/mixed-pots-1, off). ON THE REAL FILES since 09:00 UTC on 31 December, twelve machines, whole evenings of the whole bot at four strong tables, read once at 12:15 UTC. Several advisers at once (`adviser-and=`): a mean of four files +3.54 ± 1.47 over the pair on hands already seen, being played on fresh ones",
+   "figure": "our file's own idea is no help (it wins at one lab table and loses 19.4 ± 3.5 at the other, by its all-ins). A small step from the book on the river wins +2.35 ± 0.38 and +2.09 ± 0.39 on two sets of 240,000 fresh lab hands (all of it at one of the two tables). The moves that TWO files of ours agree on, all-ins left out, win at both tables: +5.0 ± 0.9 over the thinking bot, found after the fact. IT CARRIES OVER by the rule written beforehand (04:32 UTC, 31 December): +5.54 ± 1.12 on fresh hands at both strangers' tables, +4.33 ± 1.27 at the outside bot's, which is no relative of ours, and there +3.96 ± 1.24 with a near relative of our file as the second one. The word is in the engine (`adviser=FILE,CARDS`, claude/mixed-pots-1, off). ON THE REAL FILES, read once on 31 December, 12:15 UTC, with `four-flopturn` as the second file: +1.14 ± 0.30 over the four strong tables alike, but -2.06 ± 0.51 at `small`, so NO by the rule (kit/RESULTS.md). Its river card groups are the same as `five`'s. Next: advisers with card groups of their own, one of them coarse, together (panel/, claude/fresh-eyes-1), about 14:30 UTC",
    "where": "docs/research/runs/strong_map/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/mixed-pots-1",
+   "who": "claude/fresh-eyes-1 (the panel), claude/shared-tree-lines-4 (why it loses at `small`), claude/mixed-pots-1 (the lab)",
    "look_again": "2026-12-31"
   }
  ]
