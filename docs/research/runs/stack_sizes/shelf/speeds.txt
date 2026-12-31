@@ -1,0 +1,9 @@
+Speed on one free machine (4 cores, 15 GB), 30 December 2026, practice seeds, `trainer --config`. visits: decision points visited a round (nodes a second / rounds a second); it grows during a training.
+book | places, million | minutes | rounds a second, first and last report | visits a round, first and last | million visits a second | memory, GB
+six-25, 200 card groups | 600 | 4 | 11200, 12100 | 558, 653 | 6.3 to 7.9 | 7.9, 8.9 while a file is written
+two-50, 200 card groups | 207 | 4 | 6400, 4800 | 1196, 1564 | 7.3 to 7.7 | 3.1
+`five`'s tree, 5 card groups: 25 blinds | 47 | 1.4 | 16500, 14200 | 565, 637 | 8.8 to 9.8 | 1.3
+  50 blinds | 172 | 1.4 | 11500, 12100 | 736, 945 | 8.5 to 11.6 | 3.1
+  100 blinds | 425 | 1.4 | 11100, 8900 | 911, 1127 | 10.0 | 7.4
+thinner tree (trees.txt), 150 blinds, 60 card groups | 914 | 2.3 | 10900, 8500 | 628, 853 | 6.9 to 7.8 | 12.5
+From another free machine: the wide two-player book at 100 blinds, after 17 million rounds: 3400 rounds a second, 3470 visits a round, 12.0 million visits a second (results/life.txt, claude/trainer-average-1)

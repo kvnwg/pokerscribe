@@ -177,9 +177,14 @@ impl Type {
 
     /// The chance of what was seen, with a hand of this column.
     pub fn chance(&self, o: &Seen, column: u8) -> f64 {
+        self.does(o, o.did, column)
+    }
+
+    /// The chance of `did` at the spot of `o`.
+    pub(crate) fn does(&self, o: &Seen, did: Did, column: u8) -> f64 {
         let row = self.row(o.cell, column);
-        let mut p = row[o.did as usize];
-        if !o.facts.can_raise && matches!(o.did, Did::Check | Did::Call) {
+        let mut p = row[did as usize];
+        if !o.facts.can_raise && matches!(did, Did::Check | Did::Call) {
             p += row[Did::Raise as usize];
         }
         (p as f64).max(LEAST)

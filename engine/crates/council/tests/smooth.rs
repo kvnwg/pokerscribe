@@ -130,3 +130,14 @@ fn the_word_changes_moves_and_its_absence_none() {
     println!("{spots} spots, other moves {other:?}");
     assert!(spots > 100 && other[1] == 0 && other[2] > 0 && other[3] > 0, "{spots} {other:?}");
 }
+
+/// Beside all the words of our best bot of 31 December 2026 (`docs/research/runs/exam/told/FROZEN_NEXT.md`): only the word itself is new in what is read.
+#[test]
+fn the_best_bots_name_takes_the_word() {
+    const NEXT: &str = "file?notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree\
+        &pull=1:1:0.03&rise=0&door=0.02&fits=10:0.2&shout=1&ahead=12:2&trust=10:0.2&shared=off";
+    let [old, new] = ["", "&doubles=small"].map(|x| Named::parse(&format!("{NEXT}{x}")).map(|x| (format!("{:?}", x.options), x.trial)).expect("a name"));
+    assert_eq!(new.0, old.0);
+    assert_eq!(new.1, Trial { smooth: Some(Smooth { large: false, crowd: 0 }), ..old.1 });
+    assert!(old.1.door.is_some() && old.1.ahead.is_some() && old.1.trust.is_some());
+}

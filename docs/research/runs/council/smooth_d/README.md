@@ -2,7 +2,7 @@
 
 **The plan was written on 30 December 2026, before any card was dealt for it.** $0, offline, our own programs only.
 
-**Step 1 is passed by both shapes (12:50 UTC):** the made-up crowd lies like the recorded one, and it plays like it. The largest difference in ten habits is 0.8 points, and 2 were allowed. **Step 2 is passed too (15:03 UTC), with the small shape:** the made-up people foretell what players do as well as the 283 rows, and 21 figures are enough. **Step 3 is passed too (read once, 31 December 2026, 07:12 UTC):** over 5,040 sessions at weak tables the bot with the made-up people is 0.60 ± 0.49 bb/100 ahead of the one with the rows, and among strong strangers it plays the same (+0.05 ± 0.07). So the smooth D may go along in the next whole bot, and that bot's own exam decides. Nothing is adopted, and the rows are still there.
+**Step 1 is passed by both shapes (12:50 UTC):** the made-up crowd lies like the recorded one, and it plays like it. The largest difference in ten habits is 0.8 points, and 2 were allowed. **Step 2 is passed too (15:03 UTC), with the small shape:** the made-up people foretell what players do as well as the 283 rows, and 21 figures are enough. **Step 3 is passed too (read once, 31 December 2026, 07:12 UTC):** over 5,040 sessions at weak tables the bot with the made-up people is 0.60 ± 0.49 bb/100 ahead of the one with the rows, and among strong strangers it plays the same (+0.05 ± 0.07). So the smooth D goes along in the next whole bot, and that bot's own exam decides. **The word for it, `doubles=small`, stands on `main`'s code since 31 December 2026, 08:50 UTC, off unless a name asks for it.** Nothing is adopted, and the rows are still there.
 
 **Changed at 12:40 UTC, before anything was read, after the manager's answer:** step 3 is a screen and adopts nothing. What passes goes along in the next whole bot, and that bot's own exam, with its usual bars, takes it or not. So step 3 is read once instead of twice, and nobody's bar is stretched. The rows leave only when our best bot no longer reads them.
 
@@ -44,7 +44,7 @@ I tried the shapes by leaving out a tenth of the people at a time and asking how
 4. The seed is 1,321,581, fixed here before any crowd of it was looked at. **It is not drawn again if it turns out badly.**
 5. The logarithm and the exponential are `folknet`'s own, so every machine draws the same people. A test holds one number for the 16.
 
-In the program it is a word, `doubles=large` or `doubles=small`, off unless a name asks for it (`engine/crates/council`, `Trial::smooth`; the figures of both shapes in `data/styles.txt`, `tests/smooth.rs`). It isn't in the exam's list of words yet: what step 3 lets through is put there.
+In the program it is a word, `doubles=large` or `doubles=small`, off unless a name asks for it (`engine/crates/council`, `Trial::smooth`; the figures of both shapes in `data/styles.txt`, `tests/smooth.rs`). The exam's list of words has it since step 3 was passed, with `small` as the only value.
 
 **What the drawn 16 look like already**, 300 crowds of the large shape against today's: of 26 figures (how far apart they stand, middle and spread of every number, for the 16 and for all), 24 lie inside the middle 95% of the drawn crowds. The two outside are the sixth number's. With the small shape 20 of 26 do.
 
@@ -148,13 +148,36 @@ B with the new D against B with the old one, the same cards, the same players. B
 
 ## What has to change, so that the rows go and the 21 numbers come
 
-**Nothing of this is done. It waits for the manager's word, and the rows themselves for the owner's yes to a bot that no longer reads them.** `main` doesn't know the word `doubles=` yet: its code stands on `claude/search-road-1` (commit 716a246f0).
+**The first part is done (31 December 2026). The second waits for the next whole bot's exam and the owner's yes to a bot that no longer reads the rows.**
 
 **First, the word (it changes no move of any bot that doesn't say it):**
 
-1. The commit 716a246f0 goes on today's `main`. The doubles were made faster there since, so four files clash (`src/doubles.rs`, `src/agent.rs`, `examples/players/seeds.rs`, `tools/exam/make_config.py`), all in lists or beside each other.
-2. `doubles` goes from the exam's list of forbidden words into `NEW_COUNCIL_MORE`, with `small` as the only value.
+1. **Done:** the commit 716a246f0 stands on `main` of 31 December (fd0f6d12f), as one commit. The doubles were made faster there since, so four files clashed (`src/doubles.rs`, `src/agent.rs`, `examples/players/seeds.rs`, `tools/exam/make_config.py`), all in lists or beside each other. They were joined by hand.
+2. **Done:** `doubles` is in the exam's `NEW_COUNCIL_MORE`, with `small` as the only value. `large`, `rows` and anything else are refused.
 3. The next whole bot's name says `doubles=small`. Its exam is the repeat on fresh cards.
+
+**What was checked on `main`'s code:**
+
+| Question | Answer |
+| --- | --- |
+| Does a bot without the word play as before? | Yes. `main`'s own program and the joined one played B and the council of `next` on the same cards, 4 sessions of 200 hands each: five `formula` players, five of the folk's open people, and a mixed table. The results and the lists of moves in which they leave the plain file (498, 288 and 57 rows) are the same to the byte |
+| With the word, is it the D that passed step 3? | Yes. One counted block of step 3, 16 sessions with `gut`, played again with the program on `main`'s code: the results with the rows and with the word are the same to the byte as the counted ones |
+| Does the whole best bot open with the word, as the play table opens it? | Yes, with the thinking and its mend. It answers a spot that is put to it, and it played 200 hands with two weak players and three strong strangers: 331 moves, none against the rules |
+| Do the exam's words and the engine's agree? | Yes, by the test that compares the two lists |
+| The tests | The council's all pass (182 tests), and so do those of the play table and the exam (146). Two older ones on each side are left out as always. One new test plays the best bot with the word at the play table as in the exam, another reads its name and finds that only the doubles differ |
+
+**How often `next` with the word plays another move than `next`: in 10.7% of its moves,** about one in nine, or in 18% of the hands. That is at tables of five weak players, told that it sits alone, the council without the thinking. `next` played, and the one with the word sat in the same chair, heard the same hands and said what it would do. 8 sessions of 300 hands a kind, seed 1,321,596:
+
+| | Moves of `next` | The word moves otherwise | The plain file moves otherwise |
+| --- | --- | --- | --- |
+| `formula` | 4,502 | 10.6% | 22.2% |
+| `amateur` | 4,628 | 11.1% | 23.9% |
+| `learned` | 4,190 | 10.4% | 18.3% |
+| **All** | **13,320** | **10.7%** | **21.6%** |
+
+- That is more than I expected: half as often as the whole council changes the plain file. Two thirds of it is before the flop (979 of 1,424).
+- **It says nothing about better or worse.** Step 3 did that for B, and there the two came out level. For `next` itself, with its new words, only the next whole bot's exam will say it.
+- The program is `examples/chair_look.rs` of the play table, mode `beside`.
 
 **Then, after that exam and the owner's yes, the rows go everywhere, in one commit:**
 
@@ -198,7 +221,8 @@ B with the new D against B with the old one, the same cards, the same players. B
 | 589 | Chips, practice: time, size, the strangers' error |
 | 590 to 594 | Chips, counted, the five weak kinds in the order formula, amateur, learned, folk, `gut` |
 | 595 | Chips, counted, strong strangers |
-| 596 to 617 | Held |
+| 596 | How often `next` with the word moves otherwise, and the whole bot's 200 hands |
+| 597 to 617 | Held |
 | 618 to 620 | Trying programs out, never counted |
 
 Weak players come from the open ranges only: the exam's tuning seed 1,316,671 from session 200,000 on (`gut` too), the folk's open people of 1,317,859 from 180,000 on. The folk's sealed people and the held-out tables play nowhere.
@@ -207,10 +231,10 @@ Weak players come from the open ranges only: the exam's tuning seed 1,316,671 fr
 
 ## Where it stands
 
-- **The program is written and its tests pass**, on `main` of 30 December with the word `draws=real` in it. It is off unless a name asks for it.
+- **The word stands on `main`'s code of 31 December, and its tests pass.** It is off unless a name asks for it.
 - **Step 1 is passed by both shapes, step 2 by the small one.**
 - **Step 3 is passed as well** (31 December 2026, 07:12 UTC): all 441 blocks came from 16 shares on as many machines, no block came in two forms, and every form had the names and the 300 hands that the plan asks for. It was read once.
-- **What is next:** the word on today's `main`, then the next whole bot. See "What has to change" above.
+- **What is next:** the next whole bot's exam with the word in its name. The rows go only after that and the owner's yes. See "What has to change" above.
 - **The kit was mended at 18:53 UTC, for shares that go on after another job.** Such a branch holds this kit's commit in its history, but the other job's programs on its tip. The old `free.sh` stopped there with "the programs here aren't those of ...", and in a new container it wouldn't have found its rows. Now it takes its programs back and finds the rows in the history. Tried against a local copy of the repository with a stand-in for the poker program: the old kit stops, the mended one finds the 3 blocks of before and plays only the 4 that are missing. **What plays is the same:** the engine, the forms, the shape and the cards are untouched, so the blocks of before count.
 - Also new: `free.sh pause` lets the block that plays end, pushes and stops. The last headline says "ALL ITS ROWS ARE THERE" only when the share is whole.
 - **For the reading:** `gather.sh FOLDER` takes each share's newest pack from the branches' history and shows only how many blocks there are; then `python3 read.py FOLDER/blocks`.

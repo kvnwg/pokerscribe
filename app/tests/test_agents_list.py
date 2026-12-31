@@ -14,7 +14,8 @@ import simulate as sim  # noqa: E402
 
 pe = pytest.importorskip("pokerscribe_engine")
 PLAIN = {"sim:": "sim:wildcard#3", "overfold:": "overfold:0.5", "no-own-limp:": "no-own-limp:lbr-call",
-         "force:": "force:limp-utg:lbr-call", "cut:": "cut:0.1:lbr-call", "over:": "over:streets=river@lbr-call"}
+         "force:": "force:limp-utg:lbr-call", "cut:": "cut:0.1:lbr-call", "over:": "over:streets=river@lbr-call",
+         "ask:": "ask:on:lbr-call"}
 OTHER_FILES = {"route:": "route:/no/such.bps;/no/patch.bps", "plcp:": "plcp:/no/such.plcp?tables=/no/such",
                "borrow:": "borrow:blueprint:/no/such.bps|lbr-call&when=river",
                "depth:": "depth:50+100@blueprint:/no/such.bps|blueprint:/no/other.bps",

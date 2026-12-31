@@ -1,5 +1,7 @@
 # The fifth plan and the cheat, on the real files ($0, the rule was written at 16:34 UTC on 30 December 2026, before its first hand)
 
+**Status, 17:32 UTC: STOPPED before its end and never read.** Planning ahead (`ahead=12:2`) won three times as much as the fifth plan the same hour, so the fifth plan doesn't sit in this evening's exam, and the machines went on with the same question for planning ahead ([`../planning_cheat_real/`](../planning_cheat_real/README.md)). Nobody has seen a figure of these rows. They lie on the machines' branches, in case the fifth plan is wanted again.
+
 **Like you're five.** Our robot has learned to picture how a hand goes on when it plays by its own good book. Against real weak players that wins more. But somebody may only pretend to be weak. Does the better picture give the pretender more, too? With small practice books he got a little more. Now the same is asked with the real book.
 
 **Known.**

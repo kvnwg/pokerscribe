@@ -176,7 +176,7 @@ So it helps there as much as anywhere, and what it takes from the weak ones it t
 
 ## Step 2, A told beside it (read once, 31 December, 07:14 UTC; it decides nothing)
 
-A is B with `bluffs=agree`, the form that bluffs more when the kinds agree. The same cards, told that it sits alone, with its rise and with the third answer (A3). bb/100, priced (`results/a_beside.txt`):
+A is B's sister. B never bluffs where the file doesn't, and bets another size only if the kinds of models agree. A may also bluff if they agree, and may always choose another size. The same cards, told that it sits alone, with its rise and with the third answer (A3). bb/100, priced (`results/a_beside.txt`):
 
 | | Strong tables, over the plain file | Open there | Two weak of five, over today's bot |
 | --- | --- | --- | --- |

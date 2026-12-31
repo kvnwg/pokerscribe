@@ -27,6 +27,9 @@ pub enum Others {
     Strong(Agent),
     /// The same five players every session: an old table ([`crate::tables::old_table`]).
     Five(Vec<Agent>),
+    /// So many weak players of a kind, and copies of one strong agent in the other chairs, as [`crate::forks::Five::Mixed`] seats them
+    /// (`docs/research/runs/stack_sizes/README.md`, "How much to bring"). No exam plays it.
+    Mixed(Kind, usize, Agent),
     /// The first so many of those, and the other chairs are empty (`docs/research/runs/empty_chair/README.md`). No exam plays it.
     Few(Box<Others>, usize),
 }
@@ -38,6 +41,18 @@ impl Others {
             Some(old) => old_table(old).map(Others::Five),
             None => Kind::named(name).map(Others::Weak).ok_or(format!("no kind is called {name}")),
         }
+    }
+
+    /// `mixed:2:formula:AGENT`: how many weak ones, of which kind, and the name of who sits in the other chairs.
+    pub fn mixed(name: &str) -> Option<Result<(usize, Kind, &str), String>> {
+        let wrong = || format!("{name}: mixed:N:KIND:AGENT, N from 1 to {}", OTHERS - 1);
+        let read = |words: &'_ str| -> Option<(usize, Kind)> {
+            let (weak, kind) = words.split_once(':')?;
+            Some((weak.parse().ok().filter(|n| (1..OTHERS).contains(n))?, Kind::named(kind)?))
+        };
+        let rest = name.strip_prefix("mixed:")?;
+        let cut = rest.match_indices(':').nth(1).map(|x| x.0);
+        Some(cut.and_then(|at| read(&rest[..at]).map(|(weak, kind)| (weak, kind, &rest[at + 1..]))).ok_or_else(wrong))
     }
 
     /// These at a table with so many chairs taken, the arm's own among them.
@@ -55,6 +70,10 @@ impl Others {
             Others::Weak(kind) => table(*kind, seed, s).expect("the seed was checked"),
             Others::Strong(agent) => vec![agent.clone(); OTHERS],
             Others::Five(five) => five.clone(),
+            Others::Mixed(kind, weak, strong) => {
+                let theirs = table(*kind, seed, s).expect("the seed was checked").into_iter().zip(crate::forks::weak_chairs(*weak, s));
+                theirs.map(|(player, is_weak)| if is_weak { player } else { strong.clone() }).collect()
+            }
             Others::Few(these, few) => {
                 let mut these = these.seated(seed, s);
                 these.truncate(*few);

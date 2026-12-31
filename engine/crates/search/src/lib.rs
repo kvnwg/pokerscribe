@@ -42,6 +42,7 @@
 //! - [`six`]: Mark 4's agent `search6` (Phase 8b): Mark 3 before the flop, then every
 //!   round searched from its start by the players in the pot then.
 //! - [`both`]: the one bot with both: the council, and a searcher where the council would play as the file.
+//! - [`ask`]: any bot with the one-blind question: where it would check late in the hand it bets one blind, against somebody who folds to that too often.
 //! - [`table`]: the six-max real state for search (Phase 8b): a round's root, its players in
 //!   acting order and dead chips, which subgame a round gets, every seat's range and its
 //!   updates, and the census of streets reached.
@@ -62,6 +63,7 @@ pub mod adapt_host;
 pub mod agent;
 pub mod agents;
 pub mod anchor;
+pub mod ask;
 pub mod borrow;
 pub mod both;
 pub mod council_river;
@@ -95,6 +97,7 @@ pub mod runs;
 pub mod seat6;
 pub mod serve;
 pub mod six;
+pub mod sizes;
 pub mod shares;
 pub mod shelf;
 pub mod solve;
