@@ -1,4 +1,4 @@
-"""tighter.py costume OLD OUT | sum SETTLE | live SETTLE LIVE | ours WEAK [errors]: README.md, "A tighter line for the told door". bb/100; one standard error by drawing the evenings again.
+"""tighter.py costume OLD OUT | pick OLD PRACTICE PLANS | sum SETTLE | live SETTLE LIVE | ours WEAK [errors]: README.md, "A tighter line for the told door". bb/100; one standard error by drawing the evenings again.
 
 costume: which costume he wears under each line, by the backwards sum of flat.py on OLD, the rows of the 13 costumes (rows.tar.xz). OUT: his plans, for fill.rs.
 sum: the evenings of settle.sh read off at each line, hand by hand. live: the same with the evenings that were really played at it, LIVE/LINE/PASS/told.
@@ -25,7 +25,8 @@ def costume(old, out):
     r = {w: 1.0 if name(w)[1] == 0 else x * 0.32 / r[plain] for w, x in r.items()}
     for rate in (TODAY, *LINES):
         n = int(round((10 + rate * 300 + 10) / 0.5)) + 1
-        for word, mine in [("D at 0.05 all evening", {plain: by[plain]})] + [(f"the best evening as {k}", {w: x for w, x in by.items() if name(w)[2] == k or name(w)[1] == 0}) for k in "GTDR"]:
+        saver = {w: x for w, x in by.items() if w == plain or name(w)[1] == 0}
+        for word, mine in [("D at 0.05 all evening", {plain: by[plain]}), ("Dressed as D at 0.05, or he takes all", saver)] + [(f"the best evening as {k}", {w: x for w, x in by.items() if name(w)[2] == k or name(w)[1] == 0}) for k in "GTDR"]:
             kind = "D" if word.startswith("D") else word[-1]
             order, share = sorted(mine), np.array([r[w] for w in sorted(mine)])
             halves = [ways(mine, kind, h, n, True, False) for h in (0, 1)]
@@ -33,7 +34,33 @@ def costume(old, out):
             print(f"10 + {rate:g}, {word}: keeps {keeps[0][1]:+.2f} (upper worth {keeps[1][1]:+.2f}), the door open in {keeps[0][2]:.0%} of the hands")
             both, plan = ways({w: {2 * i: v for i, v in enumerate(x.values())} for w, x in mine.items()}, kind, 0, n, True, False), []
             evening(both, both, share, (10, rate), lambda held: BARS[0][0], plan)
-            Path(f"{out}-{rate:g}-{word[-1] if word.startswith('the') else 'plain'}.txt").write_text("\n".join(" ".join(f"{name(order[i])[1]:g}" for i in way) for way in plan[::-1]) + "\n")
+            Path(f"{out}-{rate:g}-{word[-1] if word.startswith('the') else 'spender' if mine is saver else 'plain'}.txt").write_text("\n".join(" ".join(f"{name(order[i])[1]:g}" for i in way) for way in plan[::-1]) + "\n")
+
+
+def pick(old, practice, plans):
+    """What a plan gets in practice: a hand with the door open counts as much of a strike as the costume worn in it gets (as in costume()), less what he gives up. PRACTICE/LINE-PLAN/second/PASS/told, PLANS-LINE-PLAN.txt."""
+    from flat import left, load, name
+
+    alls = {at: load(Path(old) / at) for at in ("small", "second")}
+    r = {name(w)[1]: x for w, x in left(list(alls.values()))[0].items() if name(w)[2] == "D"}
+    r = {0.0: 1.0, **{k: x * 0.32 / r[0.05] for k, x in r.items()}}
+    for folder in sorted(Path(practice).iterdir()):
+        plan = Path(f"{plans}-{folder.name}.txt")
+        wears = [[float(x) for x in line.split()] for line in plan.read_text().splitlines()] if plan.exists() else None
+        rows = []
+        for path in sorted(folder.glob("second/*/told/fits*.csv")):
+            by = {}
+            for x in csv.DictReader(path.open()):
+                by.setdefault(x["session"], []).append([float(x[k]) for k in ("open", "gave", "cost", "bitsD")])
+            for x in by.values():
+                x, total, mine = np.array(x), 0.0, []
+                for h, step in enumerate(np.diff(x[:, 3], prepend=0)):
+                    total = max(total + step, 0.0)
+                    mine.append(wears[h][min(round(2 * total), len(wears[h]) - 1)] if wears else 0.05)
+                strikes = x[:, 0] * [r[k] for k in mine]
+                rows.append([100 * x[:, 0].mean(), 300 * strikes.mean(), 100 * x[:, 2].mean(), 100 * x[:, 1].mean(), *[100 * (strikes.mean() * w - x[:, 2].mean()) for w, _ in BARS], np.mean([k == 0 for k in mine])])
+        a, n = np.mean(rows, 0), len(rows)
+        print(f"{folder.name:12} {n} evenings: door open {a[0]:.0f}%, strikes {a[1]:.0f}, gives up {a[2]:.2f}, gifts in the lab {a[3]:+.1f}, takes all in {a[6]:.0%}: keeps {a[4]:+.1f} ± {np.std([x[4] for x in rows], ddof=1) / n ** 0.5:.1f} ({a[5]:+.1f})")
 
 
 def evenings(paths):
@@ -139,4 +166,4 @@ def ours(weak, only=None):
 
 
 if __name__ == "__main__":
-    {"costume": costume, "sum": cheat, "live": cheat, "ours": ours}[sys.argv[1]](*sys.argv[2:])
+    {"costume": costume, "pick": pick, "sum": cheat, "live": cheat, "ours": ours}[sys.argv[1]](*sys.argv[2:])
