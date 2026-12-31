@@ -1,0 +1,9 @@
+== read
+other: 240 sessions, 0.33 core seconds a hand
+  soft      +1.19 ± 0.39; 1.56 forks in 100 hands; odd 0; chips less forks -1.38 ± 8.80
+spec: 240 sessions, 0.40 core seconds a hand
+  soft      -0.82 ± 0.16; 0.39 forks in 100 hands; odd 0; chips less forks -5.32 ± 8.48
+strong, the tables alike, soft: +0.18 ± 0.21, 0.9 errors
+== on
+other    4820271 questions to the thinking with one other in, the high gear answered 55.8%; 240 sessions
+spec     3986041 questions to the thinking with one other in, the high gear answered 15.5%; 240 sessions

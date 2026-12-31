@@ -1845,6 +1845,30 @@
       "use": "Files of ours that our bot may ask beside its own (docs/research/runs/strong_map/kit/RESULTS.md): 1,322,181 the 12 card groups of the coarse one, 1,322,182 its practice, the rest for the next ones",
       "registered_in": "docs/research/runs/strong_map/kit/RESULTS.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "own-lean",
+      "milestone": "later",
+      "seeds": [1322441, 1322480],
+      "use": "Leaning on our own four advisers on the river (docs/research/runs/strong_map/OWN_LEAN.md): 1,322,441 the outside bot's table, 442 second's, 443 small's; the rest for the turn and a repeat. A practice of 330 hands used 1,321,283 of an older block, never counted",
+      "registered_in": "docs/research/runs/strong_map/OWN_LEAN.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "drawn-types",
+      "milestone": "later",
+      "seeds": [1322101, 1322120],
+      "use": "Sixteen drawn people in place of the council's learned types, of which only about six differ (docs/research/runs/council/drawn_types/README.md, on claude/search-road-1), $0: 1,322,101 the crowd itself, 102 how different the types are, 103 and 104 bits (practice, counted), 105 chips practice, 106 to 110 chips counted at the five weak kinds, 111 among strong strangers, 112 bits of a mixture of today's types and drawn ones, 113 to 117 held, 118 to 120 trying programs out, never counted. Weak players: tuning people 1,316,671 and the folk's open 1,317,859, both from session 300,000 on.",
+      "registered_in": "docs/research/runs/council/drawn_types/README.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "why-small",
+      "milestone": "later",
+      "seeds": [1322121, 1322140],
+      "use": "Where on the river the agreed move loses at `small` (docs/research/runs/strong_map/WHY_SMALL.md), $0, a look: 1,322,121 and 123 five of `small`, 122 and 124 five of the outside bot, 140 the try; the rest held.",
+      "registered_in": "docs/research/runs/strong_map/WHY_SMALL.md",
+      "date": "2026-12-31"
     }
   ]
 }

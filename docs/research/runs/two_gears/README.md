@@ -1,5 +1,7 @@
 # Two gears for the thinking: a high one while nobody still in looks weak
 
+**The end, 31 December 2026, 12:38 UTC: no.** The sign works (strong or weak), but at a stranger with another tree every form of the high gear loses what it wins at one with ours. Nothing went to the real files; the switch is off unless named.
+
 **Status, 30 December 2026, 21:49 UTC: the sign asked for fails, another one from the same notes works.** "Explained by no weak kind" tells nothing: strong strangers are explained as well as weak players are. "The notes don't lean to *unlike us*" does it: after 50 hands the gear is high in 97% of the pots at two strong lab tables and in 1.2% at five weak ones; on fresh cards 95% and 1.5%. The switch is built, off unless named. $0, one container, lab files. It adopts nothing.
 
 **Like you're five.** Our bot thinks a hand through with some doubt: "maybe he plays quite unlike me". Against strong players less doubt wins a little more. Against weak ones it loses. So it needs two gears, and somebody who says which gear is right. The council keeps a notebook on everybody at the table. We ask it: "Does anybody still in look weak?" If nobody does, and it has seen each of them long enough, the bot takes the high gear.
@@ -111,6 +113,18 @@ The notes know more than the sign asks. In the pots of step 1 (hands 101 to 300;
 So with -15 the gear is high for whoever really plays like our file, and hardly for `spec`. **Asked:** `soft` with `gear=unsure/-15/50`, inside the new best bot, 240 sessions each at `other` (1,321,975) and `spec` (1,321,976), [`programs/stricter.sh`](programs/stricter.sh).
 
 **The rule:** it is worth a word to the manager if the two tables together are ahead by 2 errors and neither is behind by 2. It starts nothing by itself. -15 was picked from the table above and nothing else is tried on these cards. The weak tables aren't played: whatever -15 lets through, 3 let through as well, and there `soft` cost 0.02 ± 0.04.
+
+**Looked at too early (12:16 UTC, 31 December), my mistake:** the wait ran into its time limit and I took that for the end, so the figures were read with 220 of the 240 sessions at each table. The run wasn't touched and goes on to its fixed length. It is judged there, by the rule above.
+
+**READ at full length (12:38 UTC, 240 sessions a table; [`results/stricter.txt`](results/stricter.txt)): no.** The early look changed nothing: it had said the same with 220.
+
+| `soft` with `unsure/-15/50`, over the best bot of today | bb/100 | High gear on |
+| --- | ---: | ---: |
+| `other`, our own tree | +1.19 ± 0.39 | 56% |
+| `spec`, another tree | **-0.82 ± 0.16** | 16% |
+| both alike | +0.18 ± 0.21 (0.9 errors, 2 asked) | |
+
+`odd` 0. The rule asked for 2 errors together and for neither table behind by 2; `spec` is 5 errors behind. **The stricter line keeps the gain at whoever plays like our file, and lets the gear come on often enough at a real stranger to lose there.** The sign knows "not weak", it doesn't know "like us". So the two gears end here: nothing goes to the real files, and the switch stays in the engine, off.
 
 ## Step 4: the plan for the real files (the rule stands, the sizes come from the lab's scatter)
 
