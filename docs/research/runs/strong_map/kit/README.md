@@ -1,6 +1,6 @@
 # The kit: do moves that two files agree on win on the real files too?
 
-31 December 2026, $0, free machines. **Status: tried with lab files; the engine's tests are running. Not started.**
+31 December 2026, $0, free machines. **Status, 08:51 UTC: ready at commit ea08949828dde20d33a6cb2ed1005b72ea019636. Every test of the exam and the searcher passes, and it was tried with lab files. Not read.**
 
 In the lab they win: +6.2 ± 1.2 bb/100 on fresh hands over our thinking bot at two strangers' tables, +4.0 ± 1.2 at the outside bot's ([`../README.md`](../README.md), "Where two files agree"). The lab's files are coarse, and coarse files leave more behind. So: what is it worth on the real ones?
 
