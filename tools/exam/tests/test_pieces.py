@@ -235,7 +235,7 @@ def test_a_made_up_win_passes(cfg):
     text = page(cfg, WIN)
     assert word(text) == PASSES and "- a clear win among strong players, in both tests" in text
     assert re.search(r"\| \*\*Strong players, four tables\*\* \| 12,000 \| \+2\.00 ± 0\.0\d \| \+2\.00 ± 0\.0\d \| \*\*\+2\.00 ± 0\.0\d\*\* \|", text)
-    assert "from our bot that asks the second file he wins +1.00 ± 0.00 more than from the same bot without that one word" in text and "No machine's clock is here." in text
+    assert "from our bot with the new thinking he wins +1.00 ± 0.00 more than from the same bot without it" in text and "No machine's clock is here." in text
     text = page(cfg, {"formula": 3.0, "amateur": 3.0, "learned": 3.0})
     assert word(text) == PASSES and "- a clear win at the weak tables, in both tests" in text
 

@@ -622,7 +622,7 @@ def read(cfg, got):
         lines += ["", f"Shown, and it decides nothing: `next` in both chairs at five weak ones, by the prices on new deals, {hands(of(cfg, 'shown', (1,))[:1])} hands of each kind: **{over(cfg, figs, 'shown', tests=(1,))}**; " + ", ".join(f"`{k}` {figs['next-' + k]}" for k in cfg["weak"]) + "."]
     lines += ["", "**The attackers** win this much more from the new bot: " + "; ".join(f"{a} {f} than from {whom} (at most {cfg['limits'][a]:g})" for a, whom, f in attackers(cfg, figs)) + "."]
     if "fcpa6 both files" in figs:
-        lines += ["", f"**A clever enemy who holds both files** (it decides nothing): from our bot that asks the second file he wins {figs['fcpa6 both files']} more than from the same bot without that one word with the file's bets, and {figs['wide-t both files']} with wide ones."]
+        lines += ["", f"**A clever enemy who holds our file and the others that we ask or lean on** (it decides nothing): from our bot with the new thinking he wins {figs['fcpa6 both files']} more than from the same bot without it, with the file's bets, and {figs['wide-t both files']} with wide ones."]
     lines += ["", "**How long a move takes** (both bots at the same moves; the middle, 95 and 99 of 100, the slowest, in seconds; BOT 1 is `next`, BOT 2 has the pieces):", ""]
     lines += [f"Machine {i}:\n\n```\n{x.rstrip()}\n```" for i, x in clocks(cfg)] or ["No machine's clock is here."]
     return "\n".join(lines + ["", "The exam's look at itself: " + ", ".join(f"{c} {figs[c]} (chips {figs[c + ' chips']})" for c in ("check-bad", "check-mixed", "check-strong")) + "."])

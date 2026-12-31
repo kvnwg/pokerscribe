@@ -1,22 +1,24 @@
 # The pieces' exam: our best bot with every piece that has passed
 
-**Status, 31 December 2026, 17:07 UTC: IN WORK.** The ruler for the weak tables works (below). The words of the council's piece are known (`deals=2 margin=0.7`); open are the tighter door (`fits=`), the thinking's piece (advisers or `lean=`), the sizes and the try. No counted hand is played.
+@STATUS@
 
 **Like you're five.** Several of us each built a new part for our bot, and each part was tried by itself. The parts that won go onto one bot. Then the bot with the new parts and our best bot of today sit down in the same chair with the same cards, many thousand times, and we count who has more. The new one has to be clearly better among strong players and must not be worse anywhere else.
 
 ## Three cases
 
-Two pieces may pass today, and which ones did decides what is played. The program sees it from the words.
+The council's piece is known: `deals=2 margin=0.7`, and beside it probably a tighter door, `fits=10:0.15` or `10:0.1`. The thinking's piece is leaning (`lean=0.75`), on our four advisers or on our own file alone. The manager names the line.
 
-| Case | Which words | Weak tables | Strong tables |
-| --- | --- | --- | --- |
-| **a** | the council alone: `margin=0.7` or `deals=2` (docs/research/runs/council/rest/MORE_DICE_REAL.md on claude/council-judge-1) | `next` in both chairs, **the ruler with new deals** | a small look: among strong players the council is shut, so the two bots are nearly always one |
-| **b** | the thinking alone: `adviser=` and `adviser-and=` ([the panel](../../strong_map/panel/README.md)) | the best bot of 30 December in both chairs, the old ruler, as before | at full size |
-| **both** | words of both | as in a, with all the words | at full size |
+| Line | The words, as `pieces.py sizes` knows them | Weak tables | Strong tables | Files a machine needs beside the usual ones |
+| --- | --- | --- | --- | --- |
+| **A** | the council's words; `lean=0.75` with `lean-on=` once each for `near`, `elder`, `other`, `coarse`; `lean-streets=turn+river`; `lean-when=shut` | `next` in both chairs, **the ruler with new deals** | at full size | the four, in their small form |
+| **B** | the same, leaning on our own file `five` alone: no `lean-on=` | as A | at full size | none |
+| **C** | the council's words alone | as A | **asked only for "not behind"**: a small look, since among strong players the council is shut and the two bots are nearly always one | none |
+
+The program sees from the words which case it has. It also still knows a line that changes the thinking alone (`pieces.py sizes b`): then the weak tables are played by the best bot of 30 December with the old ruler, as this plan had it before. The council's piece has passed, so that line isn't expected.
 
 ## The engine
 
-It is in this very commit: main (dec71b75e), the panel's engine (2727eb7ac: `adviser-and=`, `adviser-form=mean|least`, `adviser-when=shut`), and what this exam adds:
+It is in this very commit: main (dec71b75e), the panel's engine with leaning (fa935e3da on claude/fresh-eyes-1: `lean=`, `lean-on=`, `lean-streets=`, `lean-known=`, `lean-when=`, and `adviser-and=`, `adviser-form=mean|least`, `adviser-when=shut`), and what this exam adds:
 
 - **The ruler with new deals** (`engine/crates/exam/src/seated_prices.rs`; `forks --price-on`). It changes no bot.
 - **`deals=` and `margin=` may stand in the council's name.** Both are off unless named. Until today they were words of trials, and two tests held them out of every name. Those two tests now hold out the words that are still refused, and wrong values of these two. The older exams' own list still keeps both out.
@@ -27,14 +29,14 @@ It is in this very commit: main (dec71b75e), the panel's engine (2727eb7ac: `adv
 In [`settings.json`](settings.json), `"pieces"`: the words with a space between them, in any order. For example:
 
 ```
-margin=0.7 adviser=near adviser-and=elder adviser-and=other adviser-form=mean adviser-when=shut
+deals=2 margin=0.7 fits=10:0.15 lean=0.75 lean-on=near lean-on=elder lean-on=other lean-on=coarse lean-streets=turn+river lean-when=shut
 ```
 
 | Word | Where the program puts it |
 | --- | --- |
 | `deals=`, `margin=` | into the council |
 | `fits=` | into the council, in the place of its `fits=10:0.2` |
-| `lean=`, `lean-on=NAME` (once for each file), `lean-streets=`, `lean-known=`, `lean-when=` | into the thinking, as soon as the engine has them |
+| `lean=`, `lean-on=NAME` (once for each file), `lean-streets=`, `lean-known=`, `lean-when=` | into the thinking. `lean=` without `lean-on=` leans on our own file |
 | `adviser=NAME`, `adviser-and=NAME` (once for each further file), `adviser-form=`, `-plays=`, `-lead=`, `-least=`, `-streets=`, `-salt=`, `-when=` | into the thinking. NAME is a file of the settings: `near`, `elder`, `other`, `coarse`, `four-flopturn`. Its path and its card groups are filled in, and each machine builds the card groups itself |
 | `many=`, `more-turn=`, `more-river=`, `gear=`, `doubles=` | as before. None of them has passed |
 
@@ -47,16 +49,16 @@ Any other word is refused, and so is a path, a file that is asked twice, a word 
 | Table | In both chairs, once with the pieces and once without | Why |
 | --- | --- | --- |
 | Strong players, the attackers | `next`, today's best bot ([`FROZEN_NEXT.md`](../told/FROZEN_NEXT.md)), told that it sits alone | it is the one that would play |
-| Five weak ones; two or three weak ones among strangers, **if the council changes** (a, both) | `next` too | the piece is one of the council that plans ahead, and the old one has no plan. The old ruler can't see it: two such bots are 15 blinds a hand apart there. The new one can |
-| The same tables, **if only the thinking changes** (b) | the best bot of 30 December ([`FROZEN_BRAVER.md`](../braver/FROZEN_BRAVER.md)), with the old ruler | as this plan had it |
-| Five weak ones once more, in case b | `next`, with the new ruler | **shown, and it decides nothing** |
+| Five weak ones; two or three weak ones among strangers, **if the council changes** (A, B, C) | `next` too | the piece is one of the council that plans ahead, and the old one has no plan. The old ruler can't see it: two such bots are 15 blinds a hand apart there. The new one can |
+| The same tables, **if only the thinking changes** (not expected) | the best bot of 30 December ([`FROZEN_BRAVER.md`](../braver/FROZEN_BRAVER.md)), with the old ruler | as this plan had it |
+| Five weak ones once more, in that last case | `next`, with the new ruler | **shown, and it decides nothing** |
 
 ## The questions
 
 1. **Strong players, four tables:** five `small`, five `second`, five of the outside bot, and five of ours that think (the file with its mend, solving on every street, their council shut, as it is among five of its kind). The four count alike. *A clear win here is what the pieces are for.*
 2. **Weak players:** *A clear win here is what the council's piece is for.* Five `formula`, five `amateur`, five `learned`, new people every 300 hands; and two or three of each kind among three or two strangers (six kinds of table).
 3. **Attackers:** fcpa6 and wide-T on the same deals. fcpa6 is held against today's best and against the bot without its thinking, wide-T against R+, by way of what is known from the exams before (as in the told exam).
-4. **A clever enemy who holds our file and the advisers,** one line on the page: LBR6 knows our play with every hand. What does he win more from the bot that asks them than from the same bot without that? It decides nothing.
+4. **A clever enemy who holds our file and the advisers,** one line on the page: LBR6 knows our play with every hand. What does he win more from the bot with the new thinking than from the same bot without it? It decides nothing.
 5. **How long a move takes:** the first six machines ask both bots the same moves, one after the other with nothing beside them, before anything else.
 
 ## The rule, written before any hand
@@ -116,10 +118,10 @@ Three things make a figure calmer without moving its mean:
 
 ## Trade-offs
 
-- **In case b the bot of 30 December and not `next` decides at weak tables** (above). A loss that only planning bots have would be seen in the shown figure alone.
-- **Cases a and both: a third bot plays on after a tried move,** and both bots keep their notes from the same hands. Neither the prices nor their error know what that costs. The plain chips are there to find it; they can see a mistake of about 6 bb/100, not one of 2.
+- **If only the thinking changes, the bot of 30 December and not `next` decides at weak tables** (above). A loss that only planning bots have would be seen in the shown figure alone.
+- **A third bot plays on after a tried move,** and both bots keep their notes from the same hands. Neither the prices nor their error know what that costs. The plain chips are there to find it; they can see a mistake of about 6 bb/100, not one of 2.
 - **Prices from 100 deals and not 200.** The mean stays. Measured on practice cards: 25 deals 3.7 blinds a hand off, 100 deals 1.2 (the council without its plan against the file, `formula`).
-- **Case a: the strong tables are a small look.** The council was open at 0 of 1,226 decisions among strangers (claude/fresh-eyes-1), so nearly everything there is exactly 0. If it isn't, the error on the page shows it, and the limits count the error.
+- **Line C: the strong tables are a small look.** The council was open at 0 of 1,226 decisions among strangers (claude/fresh-eyes-1), so nearly everything there is exactly 0. If it isn't, the error on the page shows it, and the limits count the error.
 - **A council that dares more may pay a cheat who plays the fool,** and nobody in this exam does that. The attackers here know our play but don't pretend. `next` sits only where it is told that it is alone, and there a cheat had already been counted ([`../told/RESULTS.md`](../told/RESULTS.md)); with `margin=` or `deals=` he hasn't been. **That needs its own run before a pass is taken, and it isn't in this kit.**
 - **Mixed tables: six kinds of table instead of the told exam's 24.** They are only named in the headline here and not the question.
 - **A fortieth or a twentieth of our possible hands is asked about** instead of all. The mean stays, the noise grows; checked in [`../told/fewer_questions`](../told/fewer_questions/README.md).
