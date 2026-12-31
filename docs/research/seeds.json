@@ -1637,6 +1637,14 @@
       "use": "Free books for the shelf (docs/research/runs/stack_sizes/SHELF_PLAN.md), $0: 1,321,221 the training of six-25, 222 of two-50, 223 to 230 held for further books, 231 the cards of the small look at two players, 232 to 250 held for the counts of these books. Practice: 251 the tries, 252 and 253 speeds, 254 and 255 the small look's trainings, 256 to 260 held",
       "registered_in": "docs/research/runs/stack_sizes/SHELF_PLAN.md",
       "date": "2026-12-30"
+    },
+    {
+      "name": "answer-book",
+      "milestone": "later",
+      "seeds": [1322801, 1322840],
+      "use": "The answer book, a second book only for weak tables (docs/research/runs/council/answer_book/README.md), $0, lab files: 1,322,801 to 808 trainings, 811 to 815 and 821 to 825 the tables' cards, 831 the attackers, 840 practice, never counted; the rest unused",
+      "registered_in": "docs/research/runs/council/answer_book/README.md",
+      "date": "2026-12-31"
     }
   ]
 }
