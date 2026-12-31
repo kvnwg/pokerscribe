@@ -1,6 +1,8 @@
 # An exam at 50 blinds: may the second book go on the shelf?
 
-**Status: THE PLAN IS READY, 30 December 2026, 21:01 UTC.** It takes about **8 hours on 16 free machines**. It waits for the free look at five `formula` below, the seeds, the files on the machines, and the owner's word. Nothing is played for this exam yet, nothing is adopted, and no rule of another exam changes. $0, on free machines.
+*On this branch only this page is new. The programs that it speaks of (`look.sh`, `look.py`, `exam50.py`, the settings, their tests) are those of commit `2935f50e11468e3b66ada3c95c246a66cb555c0c`: another test plays on this machine and wants the older engine at the tip of its branch.*
+
+**Status: THE FREE LOOK COMES FIRST, 31 December 2026, 05:50 UTC.** The look at five `formula` (below) is ready for the machines; the exam itself is being closed with our new best bot. Nothing is played for this exam yet, nothing is adopted, and no rule of another exam changes. $0, on free machines.
 
 **The warning first: at five `formula` the bot may be behind.** In the free check, with everybody at 50 blinds and the thinking on, the new book lost there what it won with the plain file: **-1.36 ± 1.10** (plain +2.28 ± 0.36). The other two weak kinds were clearly ahead. If that is true of the whole bot too, this exam refuses the book, whatever it wins elsewhere. So the first step is a free look at that one table ("Before 16 machines").
 
@@ -13,11 +15,10 @@
 | Files | `five` (100 blinds) with its mend for very big raises | the same, and `free50` (50 blinds, [`../training/free_check/README.md`](../training/free_check/README.md)) |
 | Council, thinking | today's words | the same words, letter for letter |
 
-- **Whoever is our best bot on the day sits in both chairs.** Today that is B of the braver exam ([`../../exam/braver/FROZEN_BRAVER.md`](../../exam/braver/FROZEN_BRAVER.md)). `exam50.py close` refuses to begin if `app/play/bots.py` plays another one than the settings name.
+- **Our best bot sits in both chairs: `next`,** since 31 December 2026, 05:12 UTC ([`FROZEN_NEXT.md`](../../exam/told/FROZEN_NEXT.md)). It is told that nobody else at the table is one of ours, which is true at every table here, and it plans its later moves against weak players. `exam50.py close` refuses to begin unless its whole name is, letter for letter, the one that `app/play/bots.py` builds (`ALONE`) and the frozen page has.
 - The second name is made from the first by a program: the file and its mend are taken out, the list of books is put in, and nothing else is touched. `exam50.py names` prints both.
-- **A bot of the told exam can sit here too, since tonight.** Both that play there since 20:25 UTC on 30 December (`next` and `safe`) have `hands=posterior@river`: the council tells the thinking what the others hold on the river. Until tonight the engine refused that word on a shelf, because there the thinking has a searcher for each book. The manager said yes at 21:09 UTC, and commit `61d3af7b2` brings it: every book's searcher hears the council's word, and the shelf's rule says who answers.
+- **On a shelf the council tells every book's thinking what the others hold on the river** (`hands=posterior@river`), and the shelf's rule says who answers. That is built since 30 December (commit `61d3af7b2`, in main).
 - **What was checked of it.** With small test files, both bots of that exam whole, 24 to 40 hands each with 50, 100 and 200 blinds, and `next` also with `many=` and the reading words `small-folds-many` and `big-between`: not one move and not one note differs from the bot on the plain file. With the real files, in 40 practice hands at a `formula` table: `next`, `safe`, and `next` with `many=1000/2000` and the two reading words each move as with `five` alone in all 68 decisions at 100 blinds, and as with `free50` alone in all 59 at 50 (22:13 UTC). So few hands show that the right book answers, not how often the council's word matters; the quick test in the engine has hands in which it does.
-- **The engine on this branch is still the one without it,** because the test of thinking with three in plays on this machine and wants its own engine untouched. The commit after `61d3af7b2` takes the change back here only. Whoever wants it takes `61d3af7b2` alone.
 
 ## Which book a hand gets, and what happens in between
 
@@ -147,23 +148,36 @@ These are the limits of the exams before, moved to 50 blinds. **New are three, a
 | Each bot over its own file, the two together | 2.46 bb | 1.02 |
 | Plain chips | 5.65 bb | |
 
-**Whose cards and people.** Still open, the manager gives them: 27 seeds for the deals in one row, and the next two weak people on whom no exam has judged (test 1, test 2). My proposal, asked for on 31 December: the cards 1,322,021 to 1,322,060 (the first free ones after "two files agree"; the exam plays 021 to 047) and the people 1,316,742 and 1,316,743 (the first after the told exam's). Practice plays cards 1,320,788 with the practice people 1,316,601 and 602.
+**Whose cards and people** (given by the manager on 31 December 2026, 05:31 UTC, in the register as `exam-50`): the deals 1,322,021 to 1,322,047, one seed for each kind of table, 048 to 060 held; the weak people 1,316,742 (test 1) and 1,316,743 (test 2). Practice plays cards 1,320,788 with the practice people 1,316,601 and 602.
 
 ## Before 16 machines: a free look at five `formula`
 
-The exam costs no money, but a night of 16 machines. Whether the book falls at `formula` can be seen with one machine first: the two whole bots, council and thinking on, everybody with 50 blinds, on practice cards that the exam never uses (1,320,798). It adopts nothing and it counts for nothing in the exam.
+The exam costs no money, but a day of 16 machines. Whether the book falls at `formula` can be seen with a small part of that first: the two whole bots, council, planning and thinking on, everybody with 50 blinds, on practice cards that the exam never uses (1,320,798) with the practice people 1,316,605. It adopts nothing and it counts for nothing in the exam. **Our best bot in both chairs is `next` since 31 December 2026, 05:12 UTC** ([`FROZEN_NEXT.md`](../../exam/told/FROZEN_NEXT.md)).
 
-**Size, fixed before its first hand:** 200 sessions of 300 hands, 60,000 in all, with the practice people 1,316,605. About 4.5 hours on one machine. Expected error: 1.0 to 1.25 bb/100. [`look.py`](look.py) plays it and says nothing before every session is there. It is read once and not made longer.
+**Size, fixed before its first hand:** 200 sessions of 300 hands, 60,000 in all, in 25 shares of at most an hour each on a free machine (two pieces of four sessions), building not counted. One session here, beside another test, took more than 17 minutes: our new best bot plans its later moves, and both bots do. A machine that is through may take another share. [`look.sh`](look.sh) plays a share, [`look.py`](look.py) reads all of them, once, and says nothing before every session is there. It is not made longer.
 
-**Paused (21:09 UTC on 30 December):** it began at 21:02 and was stopped a few minutes later, before its first twenty sessions were whole, because the machine was needed for another test ([`../../three_in/`](../../three_in/), about nine hours). Nobody has looked at those hands. It begins again from its first session when that test is through.
+**The line,** from the repository's root, with the share's number and the machine's own branch. It needs `five` with its mend, as every exam before, and `free50`:
 
-**How it is read, written before its first hand:**
+```
+C=<the commit>; git fetch -q origin $C && git checkout -q --detach $C && COMMIT=$C MACHINE=3/25 BRANCH=claude/my-own bash docs/research/runs/stack_sizes/exam_50/look.sh
+bash docs/research/runs/stack_sizes/exam_50/look.sh look        # what it is doing
+bash docs/research/runs/stack_sizes/exam_50/look.sh stop        # ends it and pushes what is whole; the same line goes on where it was
+```
 
-| The shelf wins this much more at five `formula` | What I'd do |
+**Two machines can measure meanwhile:** the same line with `MACHINE=measure-1/2` and `measure-2/2`. They play four practice sessions at each other kind of table and push `look-rows/measured-1-of-2.txt`: how far a hand is off and the seconds a hand, never a mean. With that the exam's sizes are set before it is closed. They need the exam's other files too (`mwi50`, `odd50`, `small`, `second`, the outside bot) and leave out what isn't there.
+
+It comes back at once, builds the engine and the card tables, checks every file against its sha256, plays, and pushes its rows unread every 15 minutes. Its last headline is `50 BLINDS, THE LOOK, SHARE 3 OF 25: ALL ITS ROWS ARE THERE`. Nobody reads a row. I collect them and read once, when all 200 sessions are there.
+
+**How it is read** (the manager's rule of 31 December 2026, 05:31 UTC, written here before the first hand; it takes the place of a table of mine with -0.5 and -1.5):
+
+| The shelf at five `formula` | What follows |
 | --- | --- |
-| -0.5 or better | Play the exam as it stands here |
-| between -1.5 and -0.5 | The manager decides; the chances of a pass stand in the last table above |
-| -1.5 or worse | Don't spend the machines. The book would probably fall there, so something has to be mended first |
+| two errors or more behind | The exam isn't played, and the page says so |
+| anything else | The exam starts at once |
+
+**What the look can't see:** its error is about 1 bb/100, so a book that is truly 1.4 behind there, as the free check saw it with the thinking alone, is stopped only about 1 time in 4. The exam itself would then refuse it. A stop is a clear sign, a start is no promise.
+
+**Nobody has looked at any of these hands before.** The look was begun on 30 December at 21:02 UTC with the best bot of that day and stopped a few minutes later, before its first sessions were whole.
 
 ## If a book has to learn the house's cut
 
@@ -188,7 +202,7 @@ If the answer is no, nothing here changes.
 | Tried on the real files | done on 30 December: every kind of table opens and plays, 80 to 2,400 practice hands each; the file under a second name read exactly 0; with 100 and with 75 blinds no move differed in 93 decisions |
 | The council's guess told to the thinking on a shelf (`hands=`), needed if `next` or `safe` of the told exam becomes our best bot | **new, built:** commit `61d3af7b2`, waits to be taken into main |
 | Locked copies of `free50`, `mwi50`, `odd50` for the machines | **done,** 31 December, 05:13 UTC: stored, fetched again, unlocked and compared, all three right |
-| Seeds and people for the counted hands | **missing,** from the manager |
+| Seeds and people for the counted hands | given and registered, 31 December |
 | A tried start of `free.sh` on two machines | **missing.** The files can be fetched now, so it can be done when two machines are free |
 
 ## What this exam doesn't see
