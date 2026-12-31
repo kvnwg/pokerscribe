@@ -37,7 +37,7 @@ It is read once, by `read.py`, when all four tables are whole. The clock, never 
 
 **NOT YET** as long as the error of all four together is over 0.5 bb/100 for either of them, or a table has fewer than 8 evenings. Then more evenings are played, and still no figure is shown.
 
-**The errors may be looked at any time** (the manager's word, 04:45 UTC: once after the first rounds, to know how long it takes): `read.py` shows them, how many evenings there are, and how many more hours of one machine it needs, and no figure.
+**The errors alone may be looked at once after the first rounds** (the manager's word, 04:45 UTC), and again when the time that this names is over: `read.py` shows them, how many evenings there are, and how many more hours of one machine it needs, and no figure.
 
 **What a YES doesn't say:** nothing about weak tables, where the word works too when the council leaves the file's move alone, and nothing about an enemy who holds both files ([`../README.md`](../README.md), "What a clever enemy makes of it"). Both belong into the exam.
 

@@ -5,7 +5,7 @@
 #   bash docs/research/runs/strong_map/kit/play.sh look                                                          what it is doing
 #   bash docs/research/runs/strong_map/kit/play.sh stop                                                          stops it: at most the block in play is lost
 # It runs from a tree of its own that holds COMMIT to the letter (README.md, "For the free machines"), and touches no other work of the machine: a push lays the rows on top of what BRANCH holds, and nothing else.
-# It builds `forks` and `think_clock`, checks the files and the card groups against their sha256, plays its share of ROUNDS (48) and ends, or when MINUTES (600) are over, counted anew after each start, or at UNTIL (2027-01-01T06:00Z), and pushes the rows UNREAD to BRANCH every 15 minutes.
+# It builds `forks` and `think_clock`, checks the files and the card groups against their sha256, plays its share of ROUNDS (60) and ends, or when MINUTES (600) are over, counted anew after each start, or at UNTIL (2027-01-01T06:00Z), and pushes the rows UNREAD to BRANCH every 15 minutes.
 # A machine without one of the strangers leaves out his tables and says so. The outside bot's tables alone, if too few machines hold it: ONLY=outside MACHINE=K/N.
 # The try: PRACTICE=1 with FIVE, FIVE_CARDS, ADVISER, ADVISER_CARDS, SECOND_ADVISER and SECOND_ADVISER_CARDS or neither, and any of SMALL, SECOND with their _CARDS (any files; PATCH too, if there is one), BOT=blueprint:FILE?tables=DIR&read=... in the outside bot's place, BIN, REMOTE, SIZE, HANDS, ROUNDS, CLOCK.
 set -uo pipefail
@@ -120,8 +120,8 @@ clock() {
   done; }
 # The blocks, in one list for all machines: WHAT:SEED:FIRST:COUNT, every table once a round.
 blocks() {
-  local r x=${SIZE:-8} s=1321982; [ -z "${PRACTICE:-}" ] || s=1322002
-  for ((r = 0; r < ${ROUNDS:-48}; r++)); do
+  local r x=${SIZE:-4} s=1321982; [ -z "${PRACTICE:-}" ] || s=1322002
+  for ((r = 0; r < ${ROUNDS:-60}; r++)); do
     if [ "${ONLY:-}" = outside ]; then echo "bot:$s:$((61000 + x * r)):$x"; continue; fi
     echo "bot:$s:$((1000 + x * r)):$x"; echo "second:$((s + 1)):$((1000 + x * r)):$x"; echo "think:$((s + 3)):$((1000 + x * r)):$x"; echo "small:$((s + 2)):$((1000 + x * r)):$x"
   done
@@ -140,13 +140,13 @@ while IFS=: read -r what seed first count; do
   [ ! -s "$f.jsonl" ] || { have=$((have + 1)); continue; }
   at=$(date +%s); [ $((at + longest)) -lt "$end" ] || continue
   for again in 1 2; do
-    "$BIN/examples/forks" --plain "$FILE" --arms "$ARMS" --seed "$seed" --table "$table" --first "$first" --count "$count" --hands "${HANDS:-150}" --pairs 250 --ways all --own-parts "${PARTS:-20}" --last-cards "${LAST:-8}" --each no --threads 4 > "$f.part" 2> "$f.txt" < /dev/null
+    "$BIN/examples/forks" --plain "$FILE" --arms "$ARMS" --seed "$seed" --table "$table" --first "$first" --count "$count" --hands "${HANDS:-150}" --pairs 150 --ways all --own-parts "${PARTS:-40}" --last-cards "${LAST:-24}" --each no --threads 4 > "$f.part" 2> "$f.txt" < /dev/null
     [ $? = 0 ] && [ -s "$f.part" ] && mv "$f.part" "$f.jsonl" && break
   done
   if [ -s "$f.jsonl" ]; then have=$((have + 1)); echo "$(date -u +%FT%TZ) $(basename "$f") $(($(date +%s) - at)) s" >> "$W/steps.txt"; else wrong="$(basename "$f"): $(tail -c 150 "$f.txt" | tr '\n' ' ')"; say "CRASHED TWICE: $wrong"; mv "$f.txt" "$f.part.txt"; rm -f "$f.part"; fi
   took=$(($(date +%s) - at)); [ $took -le $longest ] || longest=$took
 done < <(blocks)
-all="ALL ITS ROWS ARE THERE, $have blocks"; [ $have = $due ] || all="ITS TIME IS OVER, BUT ONLY $have OF ITS $due BLOCKS ARE THERE: the start line again"
+all="ALL ITS ROWS ARE THERE, $have blocks"; [ $have = $due ] || all="ITS TIME IS OVER, $have OF ITS $due BLOCKS ARE THERE. The start line goes on"
 say "over: $all"; touch "$W/over"
 for _ in $(seq 60); do push "$NAME: $all$([ -z "$wrong" ] || echo ", ONE CRASHED: ${wrong:0:120}")" && { say "DONE AND PUSHED"; exit 0; }; sleep 60; done
 say "NOT PUSHED for an hour. The rows are here in $W: the start line again, before this container is gone"; exit 1
