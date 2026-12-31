@@ -111,6 +111,32 @@ How often the door is open to him if he does the same all evening:
 - **Without the doubles' word** the cheap costume is gone, and he changes to G. That helps while a strike is worth what it is today (+3.8 falls to +1.4), and little at 0.2 (+10.2 to +8.8).
 - **What it would cost us isn't known.** The rows on `claude/mixed-pots-1` (`../upper/rows.tar.xz`) keep only the least of the four sums for each player, not which kind it was. So nobody can read off them how many weak players D alone explains; a new run with the sums by kind would have to be played.
 
+## The told form beside `second`, settled (the plan, 31 December, 04:38 UTC, before its first counted evening)
+
+The manager's order of 03:57 UTC: only this one question is left of the four below. Everything is as there (the costume D at 0.05, the same programs, the same two councils), on fresh cards, **1,321,675**. Yesterday's 40 evenings are known already, so they don't count here; they are shown beside the answer.
+
+**What decides, without dividing by something near nothing** (`settle.py`). He keeps more than the bar exactly if his gifts in the lab are over
+
+> (bar + what the costume costs him) / worth of a strike x what an open hand brings the one who takes all.
+
+So the bar is moved into the lab's money, and the figure is a plain difference: his gifts less that line, once for the bar of 5 with the worth 0.338 and once for 7.5 with 0.522. The evenings are drawn again 20,000 times:
+
+- **HOLDS:** inside both bars in at least 90% of the draws.
+- **BREAKS:** over at least one bar in at least 90% of the draws.
+- **NOT DECIDED:** anything between; then the share is the answer.
+
+What he keeps and r are printed beside it, over all evenings at once. The manager's proposal, his winnings with the costume less those without it, isn't taken: 350 evenings of winnings leave about ± 3 bb/100, and it would be in the lab's money, where a strike at a planning council is worth a quarter of what it is on the real files, so nearly everything would look safe. A gift is already such a difference, on his very hand: what our council does less what our file does, and our file is what somebody meets who is shut out.
+
+**How many: 352 evenings of the costume and 120 of the one who takes all,** not as many as ordered of the second. Two thirds and more of the error come from the costume's side, and an evening of the one who takes all takes twice as long. As many of both would bring the error of the difference from about 0.53 only to 0.47, for 8 hours more. It takes about 10 and a half hours (the 11 hours for 350 of both that I named this night were wrong: it would be 18). Read once, after the last evening. Nobody looks before.
+
+**What it can tell,** with that error: if r is really 0.6, as at the council that doesn't plan, it says BREAKS with a chance of about 0.6, and at r = 1 surely; if r is 0 it says HOLDS with 0.8; if r is 0.27, as yesterday, it stays undecided in 7 of 10 cases.
+
+**Pricing with more of our hands doesn't pay.** In practice (1,321,699, the same 4 evenings of the one who takes all): 48 drawn hands a move instead of 6 take 2.5 times as long and cut the square of the error by a quarter. The rest is which big pots come. So 6, as before.
+
+**A second machine: no.** The lab files (5 GB each) lie on no branch, and they were trained with four threads and a time limit, so the same seeds don't give the same sha256.
+
+`FULL=... SMALL=... SECOND=... ./settle.sh FILL OUT` plays it and goes on where it stopped.
+
 ## The costume against the exam's two forms (played 30 December 21:33 to 31 December 03:42 UTC, read once at 03:42)
 
 **The untold form holds beside both strangers. The told form holds beside `small`. Beside `second` this run can't say whether the told form holds: the figure is under both bars, but its error reaches far over them, and the evidence from outside this run leans to a break.** Nothing here adopts or stops anything.
@@ -129,7 +155,7 @@ bb/100, 40 evenings of 300 hands a way, a strike worth 0.338 blinds (in brackets
 - **What doesn't hang on r.** Beside `small`, and at the untold form, the door is open so seldom that he stays under both bars even if an open hand brought him all it brings the one who takes all (r = 1; at the untold form what he has at our best bot anyway isn't even taken off there). Those three hold whatever r is up to there.
 - **Told, beside `second`.** He gets in in 43% of the hands for 0.3 bb/100. The bars are at r 0.37 and 0.35 (as G 0.61 and 0.50). This run says r = 0.27, middle 68% -0.1 to +0.7, and 58% of the draws lie inside both bars: hardly more than a coin. At the council that doesn't plan (10 + 0.3, above) r was 0.60 ± 0.12 as D and 0.72 ± 0.09 as G; with those he would keep +8.4 (+13.1) and +6.8 (+13.2), over both bars. That is another council and another line, so it is a warning, not a reading.
 - **With the old worth of a strike** (0.024, after 60 hands 0.087) he keeps nothing anywhere. So the question beside `second` is only how much more a strike at a planning council is worth, and how much of it he gets.
-- **What would settle it.** About 350 evenings of the costume and of the one who takes all beside `second` (error of what he keeps about 2 to 3): some 11 hours of this container, $0. Or a line that shuts the door more: at r = 1 the bars hold if it is open to him in at most 15% of the hands.
+- **What would settle it.** About 350 evenings of the costume and of the one who takes all beside `second` (error of what he keeps about 2 to 3): some 18 hours of this container (corrected at 04:38 UTC; it said 11), $0. Or a line that shuts the door more: at r = 1 the bars hold if it is open to him in at most 15% of the hands.
 - **The lab and the real files don't agree on planning.** Here our council gives the one who takes all four times less when it plans; on the real files a strike was worth more (0.338 ± 0.092 against 0.196 ± 0.092, 1.1 errors apart). He knows a planning council only through 60 drawn hands of ours, so he may strike worse here than somebody who holds it. That touches both sides of r, but it isn't measured.
 
 The rows: `forms-rows.tar.xz` (`python3 forms.py FOLDER`).
