@@ -1,0 +1,3 @@
+t-ours, before: in all -0.10 ± 1.15 (40 numbers); of the 32 with details: two left -2.67 ± 1.38, flop and turn with more +2.32 ± 0.30, river with more +0.14 ± 0.06
+t-ours, now: in all -2.07 ± 1.03 (40 numbers); of the 40 with details: two left -2.94 ± 1.04, flop and turn with more +0.79 ± 0.30, river with more +0.09 ± 0.05
+  on the same 32: now less before -1.43 ± 0.24; what is left less half of before -0.27 ± 0.22, and two errors +0.18: NOT SHUT

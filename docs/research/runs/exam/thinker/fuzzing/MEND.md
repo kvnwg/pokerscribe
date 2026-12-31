@@ -4,7 +4,7 @@
 
 When somebody bets a little, our file thinks it was more, and gives up too often. Somebody who knows this takes 10 blinds in a hundred hands from the file. Our real bot also thinks for itself when two are left, so perhaps it doesn't fall for it. We played it. It doesn't: he wins nothing from our real bot. But where three or more are left our bot doesn't think, and there he still wins 2 or 3. So here are three small mends. Each is one word in the bot's name. None of them needs training. Before we take one, we ask two things: is the hole shut, and does it cost us anything against ordinary people, who bet small for honest reasons?
 
-**Status (20:40 UTC): step 1 is read, `bc` is a mend by the rule.** In our plain file the ten habits win +2.08 ± 0.16 in pots of three and more with today's reading, and -1.64 ± 0.17 with `bc`. None of the five opposite habits gets more than 0.5 out of it. What it costs against others (step 3) isn't played.
+**Status (31 December, 11:50 UTC): part A is read. NOT SHUT by the line, though the thinking with three or more in takes 1.4 of the 2.3** (section 4c). In all the ten habits lose 2.07 ± 1.03 to such a bot, so it is no hole. But that thinking stays off since 10:34 UTC today, so the next match should be asked of the bot as it is, and that is a question to the manager (4c). Before that: **step 1 was read at 20:40 UTC on 30 December, `bc` is a mend by the rule.** In our plain file the ten habits win +2.08 ± 0.16 in pots of three and more with today's reading, and -1.64 ± 0.17 with `bc`. None of the five opposite habits gets more than 0.5 out of it. What it costs against others (step 3) isn't played.
 
 **What waits for what** (the manager, 20:08 UTC): thinking on the flop and the turn with three or more left is being built into the bot elsewhere (`claude/yardstick-2`), and it may shut this leak by itself. When that build is there, the ten habits play against the whole bot with it. `bc` is needed only for what stays open then, and step 3 is played only then. No line of section 5 is to be started now.
 
@@ -199,6 +199,51 @@ SEED=1321723 COUNT=4 FIRST=0 bash $M whole today g-good; SEED=1321723 COUNT=4 FI
 ```
 
 Each part is read once, when it is whole, with `programs/three.py`.
+
+## 4c. Part A, the answer (read once at 11:42 UTC on 31 December): not shut, but most of it is gone
+
+**In short:** we let the bot think also where three or more are left, and the man with the ten habits sat down again, with the same cards. Where he won 2.3 before he now wins 0.9. We had said beforehand that at least half must be gone *for certain*, two errors counted. It misses that by a little: so by our own line the leak isn't shut. In all he loses 2 blinds in a hundred hands. Nobody has to fear him.
+
+`t-ours` alone among five of the best bot of 30 December with `many=1000/2000`, cards 1,321,348, 40 table numbers of 500 hands, all with details (`results/three-part-a.txt`). bb/100 in his chips:
+
+| | Today's bot | It thinks with three in | Change on the same cards |
+| --- | --- | --- | --- |
+| **Flop and turn, three or more left** (the same 32 numbers) | +2.32 ± 0.30 | +0.89 | **-1.43 ± 0.24** |
+| The same, all 40 numbers | not written down | +0.79 ± 0.30 | |
+| River, three or more left | +0.14 ± 0.06 | +0.09 ± 0.05 | |
+| Two left (the same 32) | -2.67 ± 1.38 | -2.79 ± 1.23 | -0.12 ± 0.54 |
+| **In all** (40 numbers) | **-0.10 ± 1.15** | **-2.07 ± 1.03** | **-1.97 ± 0.53** |
+
+- **By the rule: NOT SHUT.** What is left less half of what it was is -0.27 ± 0.22, and with two errors +0.18; it had to be under 0. It is near the line, and near isn't shut.
+- **The line of 5 for a hole:** far from it. -2.07 and two errors are 0.0.
+- **Where the rest lies** (looked at after the verdict, it decides nothing): almost all that went, went on the flop (+2.03 to +0.64). The turn is as it was (+0.29 ± 0.14 and +0.25 ± 0.14), but that is little and its error is big.
+- **Why something stays** isn't shown by this match. The brake (`known=0.01`, 4b) is what I expected before, and nothing here speaks against it or proves it.
+
+**The rows are whole:** ten pieces from five machines (`rows/three/part-a-*.tar.xz`), every table number once, `odd` 0, and at all 40 the plain file wins the same as on 30 December, so the cards are the same. The engine was `ed1bc2060`, the same as this branch's. 39 core hours.
+
+### What follows: part B needs another form (written before any hand of it)
+
+The plan says: not shut, so part B. But part B asks for `bc` *beside* the thinking with three in, and **that thinking stays off** since its own test (10:34 UTC today, `three_in/INSIDE.md` on `claude/yardstick-2`: +0.30 ± 0.22 at strong tables, "neither yes nor no"). So part B as written would mend a bot that we don't have, and the one we have keeps its 2.3.
+
+| | What is asked | Core hours |
+| --- | --- | --- |
+| **B1, what I propose** | `t-ours` against **the bot as it is, with `bc`**, no `many=`. Cards 1,321,348, the same 40 numbers, the same line: what is left on the flop and the turn with three or more left, less half of today's 2.32, and two errors, under 0 | 27 |
+| B2, as in 4b | the same with `many=` in both. Only worth it if somebody still wants to bring that thinking in | 39 |
+
+- **What I expect of B1:** shut. Where three or more are left nobody thinks in that bot, so the plain file answers, and there `bc` turned +2.08 into -1.64 (step 1).
+- **One more condition for B2, if it is played:** the line alone would be too easy there. 0.89 is left, and 0.2 less would already pass, which could be luck. So `bc` must also take something itself: with `bc` less without it, two errors added, under 0.
+- **`g-good` only after `t-ours`, and only if that is shut.** If it isn't, `bc` is out anyway, and his 27 (B1) or 39 (B2) core hours are saved. His line stays as in 4b.
+- **Then the cost** (step 3, about 53 core hours). There our bot sits alone at the table, so it has to be asked of `next`, our best bot for that since this morning, and no longer of the bot of 30 December. Whether `bc` goes together with `next` I haven't tried.
+
+**What it is worth:** at most the 2.3 that somebody wins who knows this leak and plays only for it, and only from us. Nobody at the exam's tables was built to do that. It is a mend for safety, not strength, so it may well wait behind the big exam.
+
+**The start line for B1** (commit and files as in 4b, five machines, about an hour and a half each, `FIRST=0`, 8, 16, 24, 32; **without** `MANY`):
+
+```
+unset MANY; SEED=1321348 COUNT=8 FIRST=0 OUT=docs/research/runs/exam/thinker/fuzzing/rows/bc bash $M whole bc
+```
+
+This line was tried here at 11:46 UTC on practice cards (1,321,760, 60 hands): it runs, `odd` 0, and nobody looked at who won. The seconds behind the 27 core hours are those of 30 December (4.9 a hand on ordinary machines); part A took 7.0. **Nothing of B is started before the manager says so.**
 
 ## 5. How to play it
 
