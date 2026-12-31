@@ -20,34 +20,40 @@ def test_it_is_our_best_bots_council():
     assert {x for x in ours if not x.startswith("tables=")} == {x for x in theirs if not x.startswith("tables=")}
 
 
-def evenings(worth, shut=0, folk=None, rounds=48, noise=0.6):
-    """One open decision an evening, at which each form (and at last the file) is worth so many bb/100, give or take. `shut`: at every how many evenings the tighter door is."""
+def evenings(worth, folk=None, rounds=48, noise=0.6):
+    """One decision an evening at the table, at which each council is worth so many bb/100 more than the first, give or take, and one more where the third and the later ones have left."""
     got = {}
     for t in R["TABLES"]:
         for r in range(rounds):
             swing = noise * (1 if r % 2 else -1)
-            cells = [3.0 * x + (swing * (i + 1) if i else 0) for i, x in enumerate(folk if folk and t == "folk" else worth)]
-            got[t, R["FIRST"] + r] = [["7", "1", "0", "3", "0", *["f"] * 6, *cells, *[0.1] * 6, *[10.0] * 6, 9.0, 1.0, float(not shut or r % shut > 0)]]
+            cells = [3.0 * x + (swing * i if i > 1 else 0) for i, x in enumerate(folk if folk and t == "folk" else worth)]
+            row = lambda cells, here: ["7", "1", "0", "3", "0", *["f"] * 7, *cells, *[0.1] * 7, *[10.0] * 7, 9.0, *here, 1.0]
+            got[t, R["FIRST"] + r] = [row(cells, [1.0] * 7), row([0.0, 0.0] + [900.0] * 5, [1.0] * 2 + [0.0] * 5)]
     return got
 
 
 def test_the_rule():
-    v = R["verdict"]
-    assert v(evenings([0, 0, 0, 0, 0, 0])) == ([], None, 3)                      # nobody is ahead, and the usual dice do as well for half the time
-    ok, goes, half = v(evenings([0, 3, 3.01, -4, -4, -9]))
-    assert set(ok) == {(1, False), (1, True), (2, False), (2, True)} and goes == (1, True) and half is None      # the least daring, by the tighter line
-    assert v(evenings([0, 3, 9, -4, -4, -9]))[1] == (2, True)                      # a braver one that is clearly better
-    assert v(evenings([0, 9, -4, -4, -4, -30], shut=4))[:2] == ([(1, False)], (1, False))      # the tighter line costs it too much
-    assert v(evenings([0, 5, 0, 0, 0, 0], folk=[0, -5, 0, 0, 0, 0]))[:2] == ([], None)      # behind at the folk
-    assert v(evenings([0, 0, 0, -3, 0, 0]))[2] == 4 and v(evenings([0, 0, 0, 0, 5, 0]))[2] == 4
+    v = lambda *x, **y: R["verdict"](evenings([0, 0, *x, 0], **y))
+    assert v(0, 0, 0, 0) == ([], None, 4)                      # nobody is ahead, and the usual dice do as well for half the time
+    assert v(3, 3.01, -4, -4) == ([2, 3], 2, None)             # the least daring
+    assert v(3, 9, -4, -4)[1] == 3                             # a braver one that is clearly better
+    assert v(5, 0, 0, 0, folk=[0, 0, -5, 0, 0, 0, 0])[:2] == ([], None)      # behind at the folk
+    assert v(0, 0, -3, 0)[2] == 5 and v(0, 0, 0, 5)[2] == 5
 
 
-def test_behind_the_shut_door_the_file_plays():
-    got = evenings([0, 1, 2, 3, 4, -1], shut=1, noise=0)
-    assert abs(R["over"](got, (4, True))["weak"][0] + 1) < 1e-9 and abs(R["over"](got, (0, True))["weak"][0] + 1) < 1e-9 and abs(R["over"](got, (4, False))["weak"][0] - 4) < 1e-9
+def test_a_form_counts_on_its_own_way_alone():
+    rows = evenings([0, 1, 3, 0, 0, 0, 0], noise=0)["folk", 200]
+    assert abs(R["leads"](rows, 2, 1) - 2) < 1e-9 and abs(R["leads"](rows, 2, 1, own=False) - 302) < 1e-9
+
+
+def test_the_columns_are_the_forms_of_the_reader():
+    line = next(x for x in (HOME / "day.sh").read_text().splitlines() if x.strip().startswith("./more_price"))
+    said = re.findall(r'"([=$]\S+?)"', line)[1:]
+    assert said == ["=$W&$TODAY", "$c&deals=2&margin=0.7", "$c&deals=2&margin=0.5", "$c&deals=2&margin=0.35", "$c&margin=0.5", "$c&margin=0.35", "=$W&$TIGHT&$P&deals=2&margin=0.7"]
+    assert " 1+ 0 $o.part " in line and len(R["FORMS"]) == 7
 
 
 def test_no_figure_before_the_end(tmp_path):
-    (tmp_path / "formula-200.csv").write_text(",".join(["7", "1", "0", "3", "0", *["f"] * 6, *["1"] * 18, "9", "1", "1"]) + "\n")
+    (tmp_path / "formula-200.csv").write_text(",".join(["7", "1", "0", "3", "0", *["f"] * 7, *["1"] * 21, "9", *["1"] * 8]) + "\n")
     got = subprocess.run([sys.executable, "-I", str(HOME / "read.py"), str(tmp_path)], capture_output=True, text=True)
     assert got.returncode == 1 and "NOT YET" in got.stderr and "±" not in got.stdout
