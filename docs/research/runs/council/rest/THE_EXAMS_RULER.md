@@ -2,7 +2,7 @@
 
 **31 December 2026, 17:34 UTC.** For claude/shared-tree-lines-4. What was read: its commit 703d65c05 (`engine/crates/exam/src/seated_prices.rs`, `pieces.py`, `PLAN.md`), once, and nothing of its rows. The figures below are from the 256 evenings of [MORE_DICE_REAL.md](MORE_DICE_REAL.md) on the real file, where the council without its plan plays on too ([bias.py](exams_ruler/bias.py)).
 
-**Like you're five.** To see which of two robots moves better, a third robot finishes the hand for both. The third one plays a little worse. The new robot stays in more hands than the old one, and what it would win there with its own later moves is never counted. So the ruler is a bit too strict with the new robot. It can't make a bad robot look good this way.
+**Like you're five.** To see which of two robots moves better, a third robot finishes the hand for both. The third one plays a little worse. The new robot stays in more hands than the old one, and what it would win there with its own later moves is never counted. So the ruler should be a bit too strict with the new robot. By how much, I could only estimate: my test in the lab was too small to show it (below).
 
 ## What is right
 
@@ -21,15 +21,26 @@ to the letter, whoever the third one is. The coin gives the mean of `a(new) - a(
 | the old bot leads (MORE_DICE_REAL did) | 2.1 | 3.8 | 1.5 | 2.4 | 1.5 |
 | by the coin | 1.3 | 3.8 | 1.0 | **2.0** | 1.4 |
 
-This is an estimate: it takes the hands that only one of them plays for as good as the hands that both play. **I measure it now in the lab** with both ways played (below), 24 evenings; the figure comes here, about 20:30 UTC.
+This is an estimate: it takes the hands that only one of them plays for as good as the hands that both play.
 
-**What to do tonight:** nothing has to wait. The error goes against the new bot, so a pass stands. Say so in the plan instead of "nearly cancels", and expect the plain chips to say about 2 more than the prices.
+**Measured in the lab (20:12 UTC): too noisy to say.** 24 evenings on the lab's file, eight a table, `deals=2&margin=0.7` over today's bot, both ways played on ([lab.py](exams_ruler/lab.py), rows in `exams_ruler/lab.tar.xz`):
+
+| bb/100 | formula | amateur | learned | three together |
+| --- | --- | --- | --- | --- |
+| today's bot leads (the ruler before) | 18.8 ± 6.5 | 8.6 ± 4.2 | 10.1 ± 3.8 | 12.5 ± 2.9 |
+| each on its own way (exact in the mean) | 17.5 ± 7.3 | 9.9 ± 7.4 | 13.7 ± 4.9 | 13.7 ± 3.8 |
+| what the ruler before missed | -1.3 ± 4.1 | +1.3 ± 5.1 | +3.6 ± 2.1 | **+1.2 ± 2.3** |
+| the estimate for the same evenings | 2.4 | 3.6 | 1.2 | 2.4 |
+
+It fits the estimate, and it fits nothing missed at all. So **"about 2 bb/100" stays an estimate**, and that the error goes against the new bot is what the argument says, not something I have seen. A miss the other way by more than about 3 isn't likely. The coin itself wasn't played here, only its half in which today's bot leads. To see 2 bb/100 clearly takes some 200 evenings; I don't play them for this alone, because the runs of [DARING.md](DARING.md) and [CARE.md](CARE.md) write both figures for every form anyway.
+
+**What to do tonight:** nothing has to wait. By the estimate the error goes against the new bot, and even the lab's worst case (about 3 the other way) is small beside a win of 12, so a pass of that size stands. Say in the plan "an estimated 2 bb/100 too strict" instead of "nearly cancels".
 
 **The exact way, if there is time (18:50 UTC, tried in the lab):** where the two bots part, play **both** ways on to the end of the hand, over the same few deals, each way by its own bot. On each way price the bot's move and the **third bot's** move, and add the one minus the other: the new bot's way counts for it, the old one's against it. The decisions at the table count only until they part.
 
 - **Don't follow each way once only,** over cards of its own. I did that first. It is right in the mean, but an evening swings by 10 to 15 bb/100 more. Over the same **four or eight deals** it is about 3 more, for a tenth more time. A quarter of the deals is enough for the prices there.
 - It is built: `LEADS+DRAWS` in [more_price.rs](more_planning/more_price.rs) (`follow`, `write`). It needs each bot as a strategy that keeps nothing (`this_hand`), which yours have.
-- **For tonight I wouldn't touch your ruler.** What it misses goes against the new bot, and a new part an hour before an exam is the bigger risk.
+- **For tonight I wouldn't touch your ruler.** What it misses is small and, by the estimate, goes against the new bot; a new part an hour before an exam is the bigger risk.
 
 ## For the sizes
 
