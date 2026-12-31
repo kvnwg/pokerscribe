@@ -3,7 +3,7 @@
     python3 -I tighter.py PLACE...      folders with JOB-FIRST/{next,both}.csv whose rows keep the bits (play.sh from commit 789186114 on)
 
 A hand counts as open at a tighter line if it was open and his bits before it (the least of the four kinds) were at most 10 + RATE times the hands before it. A hand that the tighter line shuts brings him nothing;
-what his costume costs him stays, and he plays on as if the line were still 10 + 0.2."""
+what his costume costs him stays, and he plays on as if the line were still 10 + 0.2. A hand that was open over 10 + 0.2 was let in by our other door, the one of our best bot untold: no line shuts that, so it stays open."""
 import csv
 import os
 import sys
@@ -16,20 +16,22 @@ RATES = (0.2, 0.15, 0.1)
 
 
 def evenings(path, striker):
-    """{evening: {rate: (under the line in % of the hands, open in %, what he keeps)}}, and the open hands over the line that they were played at (none, or the bits are read wrongly)"""
-    by, over = defaultdict(list), 0
+    """{evening: {rate: (under the line in % of the hands, open in %, what he keeps)}}, and the share of the hands that our other door let in over 10 + 0.2, in %"""
+    by, other, all_ = defaultdict(list), 0, 0
     for r in csv.DictReader(open(path)):
         by[int(r["session"])].append((int(r["hand"]), r["open"] == "1", float(r["bits"] or 0), float(r["gives"]), float(r["cost"])))
     out = {}
     for s, x in by.items():
         n = len(x)
         out[s] = {}
+        door = [y[1] and y[2] > 10 + 0.2 * y[0] + 0.005 for y in x]
+        other, all_ = other + sum(door), all_ + n
         for rate in RATES:
             under = [b <= 10 + rate * h + 0.005 for h, _, b, _, _ in x]
-            out[s][rate] = (100 * sum(under) / n, 100 * sum(u and y[1] for u, y in zip(under, x)) / n,
-                            100 * (sum(y[3] for u, y in zip(under, x) if u or not y[1]) - (sum(y[4] for y in x) if striker else 0)) / n)
-        over += sum(y[1] and y[2] > 10 + 0.2 * y[0] + 0.005 for y in x)
-    return out, over
+            lets = [y[1] and (u or d) for u, d, y in zip(under, door, x)]
+            out[s][rate] = (100 * sum(under) / n, 100 * sum(lets) / n,
+                            100 * (sum(y[3] for a, y in zip(lets, x) if a or not y[1]) - (sum(y[4] for y in x) if striker else 0)) / n)
+    return out, 100 * other / all_
 
 
 def main(places):
@@ -38,10 +40,9 @@ def main(places):
         for form in ("next", "both"):
             path = os.path.join(here, form + ".csv")
             if job in JOBS and not job.startswith("strike-") and os.path.exists(path) and "bits" in open(path).readline().strip().split(","):
-                rows, over = evenings(path, job.startswith("striker"))
+                rows, other = evenings(path, job.startswith("striker"))
                 got[job][form].update(rows)
-                if over:
-                    print(f"{job}-{first} {form}: {over} open hands over 10 + 0.2")
+                print(f"{job}-{first} {form}: {len(rows)} evenings, our other door let him in over the line in {other:.1f}% of the hands")
     for job, forms in got.items():
         print(f"\n{JOBS[job]}")
         for form, x in forms.items():
