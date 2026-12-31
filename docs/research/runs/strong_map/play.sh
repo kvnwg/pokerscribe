@@ -13,11 +13,11 @@ NOW=$(r 'blind=0.2&known=0.01'); ALSO="$(r 'blind=0.05&known=0.01');$(r 'blind=0
 ALSO2="$(r 'blind=0.2&anchor=4&floor=0.0001');$(r 'blind=0.05&anchor=4&floor=0.0001');$(r 'blind=0.2&step=4');$(r 'blind=0.05&step=4');$(r 'blind=0.05&step=4&floor=0.0001')"
 for row in "$@"; do f=$O/$row; [ ! -s "$f.jsonl" ] || continue
   case $row in *-a|*-a2) t=(--others "$A" --helpers "$B;$OURS");; *-b|*-b2) t=(--others "$B" --helpers "$A;$OURS");; *-ours) t=(--others "$OURS" --helpers "");; *-o) t=(--others "$C" --helpers "$B;$A;$OURS");; esac
-  # near-ROW: the decisions of ROW once more, on their draws, with `near` and our own file as the advisers.
-  [[ $row != near-* ]] || t[3]="$N;$OURS"
-  case ${row#near-} in
+  # near-ROW: the decisions of ROW once more, on their draws, with `near` and our own file as the advisers. short-ROW: the same with 1,000 play-outs a move.
+  of=${row#near-}; of=${of#short-}; [ "$of" = "$row" ] || t[3]="$N;$OURS"
+  case $of in
     before-a) s=1321861;; before-b) s=1321862;; before-ours) s=1321863;; two-a|two-a2|again-a) s=1321864;; two-b|two-b2|again-b) s=1321865;; two-ours) s=1321866;; many-a|many-a2) s=1321867;; many-b|many-b2) s=1321868;; many-ours) s=1321869;; river-a|river-a2) s=1321870;; river-b|river-b2) s=1321871;; two-o) s=1321872;; river-o) s=1321873;; many-o) s=1321874;; *) echo "which row?"; exit 1;; esac
-  case $row in near-*) part=${row#near-}; part=${part%%-*}; p=(--part "${part/river/two}" --draws ${NEAR:-4000} --again "$O/${row#near-}.jsonl");; before-*) p=(--part before --hands 1000000 --often 200 --draws 16000);; two-*2) p=(--part two --hands 12000 --first 12000 --draws 4000 --bot "$BOT");; two-*) p=(--part two --hands ${TWO:-12000} --draws 4000 --bot "$BOT");; many-*2) p=(--part many --hands 100000 --first 20000 --draws 4000);; many-*) p=(--part many --hands ${MANY:-20000} --draws 4000);;
+  case $row in near-*|short-*) part=${of%%-*}; plays=4000; [[ $row != short-* ]] || plays=1000; p=(--part "${part/river/two}" --draws $plays --again "$O/$of.jsonl");; before-*) p=(--part before --hands 1000000 --often 200 --draws 16000);; two-*2) p=(--part two --hands 12000 --first 12000 --draws 4000 --bot "$BOT");; two-*) p=(--part two --hands ${TWO:-12000} --draws 4000 --bot "$BOT");; many-*2) p=(--part many --hands 100000 --first 20000 --draws 4000);; many-*) p=(--part many --hands ${MANY:-20000} --draws 4000);;
     again-*) p=(--part two --from 3 --draws 4000 --bot "$NOW" --also "$ALSO" --again "$O/two-${row#again-}.jsonl");;
     river-*2) p=(--part two --from 3 --hands 120000 --first 120000 --draws 4000 --bot "$NOW" --also "$ALSO2");;
     river-o) p=(--part two --from 3 --hands 120000 --draws 4000 --bot "$NOW" --also "$ALSO2");;
