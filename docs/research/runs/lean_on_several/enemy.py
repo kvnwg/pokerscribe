@@ -1,0 +1,57 @@
+"""Reads the rows of enemy.sh (README.md here, "What an enemy makes of it").
+
+    python3 -B enemy.py OUTSIDE.jsonl[,MORE.jsonl] SECOND.jsonl[,...] SMALL.jsonl[,...]
+
+One argument for each table, the tables count the same each. A line of `truth attack` for each thousand hands; the ways in it: the plain file, today's thinking, today's thinking told the real hands, and
+the leaning ones in the order of FORMS. bb/100 over all hands, errors by whole hands, way against way in the same river."""
+import json
+import sys
+
+from read import figure, less, mean
+
+FORMS = ["lean 0.5", "lean 0.75"]
+WAYS = {"the plain file": 0, "today": 1, **{name: 3 + i for i, name in enumerate(FORMS)}}
+WHAT = {
+    "from who sits there": lambda r, w: r["values"][w],
+    "the enemy, hands as they come": lambda r, w: r["attack"][w][0],
+    "the enemy, any hand alike": lambda r, w: r["attack"][w][1],
+}
+
+
+def table(paths):
+    """For each thing in WHAT and each way: what it is in bb by river; and the hands, the rivers, and those left out."""
+    won, hands, failed, seen = {(k, w): {} for k in WHAT for w in WAYS}, 0, 0, set()
+    for path in paths:
+        for line in map(json.loads, open(path)):
+            assert line["number"] not in seen, f"table number {line['number']} twice"
+            seen.add(line["number"])
+            hands += line["hands"]
+            failed += line["failed"]
+            for n, r in enumerate(line["rivers"]):
+                assert len(r["values"]) == len(r["attack"]) == 3 + len(FORMS), "rows of another kind"
+                for (k, w), by in won.items():
+                    by[line["number"], n] = WHAT[k](r, WAYS[w]) / 100
+    return won, hands, len(won["from who sits there", "today"]), failed
+
+
+def main(args):
+    tables = [table(a.split(",")) for a in args]
+    cell = lambda f: f"{f[0]:+.2f} ± {f[1]:.2f}"
+    print(f"hands {', '.join(str(t[1]) for t in tables)}; rivers {', '.join(str(t[2]) for t in tables)}; not worked out {', '.join(str(t[3]) for t in tables)}")
+    head = "".join(f" table {i + 1} |" for i in range(len(tables))) + " together |"
+    more = {}
+    for k in WHAT:
+        print(f"\n{k}: more than with today's thinking (today's row: all of it)\n| way |{head}\n| --- |" + " ---: |" * (len(tables) + 1))
+        for w in WAYS:
+            each = [figure(won[k, w] if w == "today" else less(won[k, w], won[k, "today"]), hands) for won, hands, _, _ in tables]
+            more[k, w] = mean(each)
+            print(f"| {w} |" + "".join(f" {cell(f)} |" for f in each) + f" {cell(mean(each))} |")
+    print()
+    for w in FORMS:
+        gain, price = more["from who sits there", w][0], more["the enemy, hands as they come", w][0]
+        even = f"; it pays as long as fewer than {100 * gain / (gain + price):.0f} of 100 river opponents are such enemies" if gain > 0 and price > 0 else ""
+        print(f"{w}: wins {cell(more['from who sits there', w])} more from who sits there, and gives an enemy {cell(more['the enemy, hands as they come', w])} more{even}")
+
+
+if __name__ == "__main__":
+    main(sys.argv[1:])

@@ -1,0 +1,9 @@
+sessions: formula 24, amateur 24, learned 24, folk 24, gut 24. Bits a decision, by the pot
+
+                                                                         formula           amateur           learned              folk               gut         all alike
+the four kinds today lose                                                 0.5094            0.4121            0.1598            0.2178            1.1411            0.4880
+the learned types alone lose                                              0.7293            0.5888            0.1269            0.2864            1.2410            0.5945
+the average of all four kinds: drawn types less learned ones    -0.0012 ± 0.0037  +0.0034 ± 0.0042  +0.0339 ± 0.0070  -0.0077 ± 0.0037  +0.0135 ± 0.0078  +0.0084 ± 0.0025
+the same with doubles=small                                     -0.0015 ± 0.0037  +0.0039 ± 0.0042  +0.0351 ± 0.0066  -0.0077 ± 0.0041  +0.0152 ± 0.0077  +0.0090 ± 0.0025
+no T at all less the learned ones (G, D and R)                  -0.0142 ± 0.0039  -0.0037 ± 0.0029  +0.0604 ± 0.0061  +0.0249 ± 0.0040  +0.0318 ± 0.0082  +0.0198 ± 0.0024
+T alone: drawn types less learned ones                          -0.0494 ± 0.0205  -0.0120 ± 0.0264  +0.0607 ± 0.0232  -0.0772 ± 0.0171  -0.0029 ± 0.0249  -0.0162 ± 0.0101
