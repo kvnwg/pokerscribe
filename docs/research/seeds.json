@@ -1831,30 +1831,6 @@
       "date": "2026-12-31"
     },
     {
-      "name": "two-cares",
-      "milestone": "later",
-      "seeds": [1322561, 1322600],
-      "use": "Two kinds of care for the council, one of its own for raising more (docs/research/runs/council/rest/CARE.md), $0, free machines, the real file: 1,322,561 the practice and the ruler's check in the lab (never counted), 562 to 565 the counted cards (formula, amateur, learned, the folk); the rest unused",
-      "registered_in": "docs/research/runs/council/rest/CARE.md",
-      "date": "2026-12-31"
-    },
-    {
-      "name": "daring",
-      "milestone": "later",
-      "seeds": [1322521, 1322560],
-      "use": "How far less care pays for the council (docs/research/runs/council/rest/DARING.md), $0, the lab file: 1,322,521 the practice (never counted), 522 to 525 the counted cards (formula, amateur, learned, the folk); the rest unused",
-      "registered_in": "docs/research/runs/council/rest/DARING.md",
-      "date": "2026-12-31"
-    },
-    {
-      "name": "more-dice-real",
-      "milestone": "later",
-      "seeds": [1322241, 1322280],
-      "use": "The judge's own dice for our best bot on its real file (docs/research/runs/council/rest/MORE_DICE_REAL.md), $0, free machines: 1,322,241 the practice (never counted), 242 to 245 the counted cards (formula, amateur, learned, folk); the rest held. Weak players: tuning people 1,316,651, folk's open 1,317,853, tables 7,000 to 7,095.",
-      "registered_in": "docs/research/runs/council/rest/MORE_DICE_REAL.md",
-      "date": "2026-12-31"
-    },
-    {
       "name": "exam-50",
       "milestone": "later",
       "seeds": [1322021, 1322060],
@@ -1924,6 +1900,14 @@
       "seeds": [1322401, 1322440],
       "use": "A TIGHTER LINE FOR THE TOLD DOOR ($0, lab files, one container): 1,322,401 the evenings of the cheat in costume beside `second` at 10 + 0.15 and 10 + 0.1; 1,322,403 to 1,322,406 the cards of the weak tables (formula, amateur, learned, folk; people 1,316,671 and 1,317,841, 849, 859, tables 9,100 and up); 1,322,440 practice; the rest held",
       "registered_in": "docs/research/runs/council/alone/told_cheat/fits/README.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "latecomers",
+      "milestone": "later",
+      "seeds": [1322881, 1322920],
+      "use": "People who leave the table and others who sit down (docs/research/runs/council/latecomers/README.md), $0, free machines, the real files, and the lab: 1,322,881 the practice (never counted), 882 to 884 the counted cards of the mixed tables (formula, amateur, learned), 885 to 888 those of five weak ones (formula, amateur, learned, the folk), 890 the cheat who comes back under a new name; the rest held. Weak players: tuning people 1,316,651, folk's open 1,317,853; whoever comes later is drawn from the same people under numbers that no table had (engine/crates/exam/src/arrivals.rs).",
+      "registered_in": "docs/research/runs/council/latecomers/README.md",
       "date": "2026-12-31"
     },
     {

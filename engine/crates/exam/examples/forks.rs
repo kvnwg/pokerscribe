@@ -52,7 +52,7 @@
 //!
 //! `--last-cards 8`: for `more:`, among others who say their chances: a river of two is played with eight last cards, each an eighth (`exam::forks::Job::last_cards`).
 //!
-//! `--price-on NAME`: for one arm `more:NAME than NAME` at a table with weak players (`formula|amateur|learned|mixed:...`): every decision at which the two differ is priced on `--deals 200` deals drawn anew,
+//! `--price-on NAME`: for one arm `more:NAME than NAME` at a table with weak players (`formula|amateur|learned|folk:still|mixed:...`): every decision at which the two differ is priced on `--deals 200` deals drawn anew,
 //! NAME playing on for both, a `council:` as our own without its plan (`exam::seated_prices`). Its figure stands in the way `own`; `file:NAME` seats a file without a memory in one of the two places.
 //! `--deals 0`: no prices, each of the two plays the session by itself in plain chips.
 //! `--steps yes`: for `more:`, each arm's sum by the first step in which its two bots differ with a hand, as [street, kind, how often, chips]: kind 0 fold, 1 check, 2 call, 3 raise;
@@ -63,6 +63,9 @@
 //! `apart:NAME than NAME`: the same for two that don't keep the same books, such as councils with other prices. Each plays the whole session by itself on the same
 //! cards, and each hand is judged in one chair with the notes that each has come to it with (`exam::forks::Plays::Apart`). Its `chips` are what the first wins in its
 //! own session more than the second in its own. `--awake yes`: a bot that remembers thinks in the hands that `--whole-from` passes over too.
+//!
+//! `--arrivals 0.01`: after each hand each of the five gets up with that chance, and somebody of the same kind whom nobody has seen before sits down in the same chair, under a new number
+//! (`exam::arrivals`). Who leaves when and who comes hangs on the seed and the table number alone, so it is the same for every bot. With `--price-on` too. Not beside `all` with players who remember.
 //!
 //! `--detail 1`: a further line `{"number", "detail"}` with every fork by itself: deal, street, players, pot, call, value, how far apart, and what each of
 //! the bot's kinds of move wins in the place of each of the file's (`exam::forks::KINDS`). Read with `docs/research/runs/anchored/programs/where.py`.
