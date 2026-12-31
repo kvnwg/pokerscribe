@@ -89,7 +89,7 @@ Today's best bot in its lab form (`../three_in/programs/whole.py`, our lab file 
 
 Today's best bot to the letter ([`../exam/told/FROZEN_NEXT.md`](../exam/told/FROZEN_NEXT.md)) against itself with `gear=unsure/3/50/...`, in one chair, by the exams' ruler, 300 hands a session. Programs: [`gears.py`](programs/gears.py) and [`real.sh`](programs/real.sh).
 
-**Changed at 07:35 UTC, 31 December, before any row of a real file: the bot under the gear is the best bot of today,** no longer that of 30 December. It is our best since 05:12 UTC wherever it sits alone, which is what it does at all six tables here. It differs in two ways that touch the gear: on the last card its thinking starts from the council's guess of the others' cards, and after a lost flop raise its brake never rests. The look at the lab (step 3) was on the bot of 30 December; a second look at `soft` on the new one plays before the machines are free.
+**Changed at 07:35 UTC, 31 December, before any row of a real file: the bot under the gear is the best bot of today,** no longer that of 30 December. It is our best since 05:12 UTC wherever it sits alone, which is what it does at all six tables here. It differs in two ways that touch the gear: on the last card its thinking starts from the council's guess of the others' cards, and its brake lets it fold to the last 40 blinds after a fourth raise that was called (`unless=lost`). The look at the lab (step 3) was on the bot of 30 December; a second look at `soft` on the new one plays before the machines are free.
 
 | Table, five of | Cards | |
 | --- | --- | --- |
