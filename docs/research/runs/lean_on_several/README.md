@@ -1,6 +1,30 @@
 # LEANING ON SEVERAL FILES: a river answer that expects the others to play as our files do, but not blindly
 
-31 December 2026, $0, offline, on one free machine, asked for by the manager. It adopts nothing and changes no gate. **Written before the first figure.**
+31 December 2026, $0, offline, on one free machine, asked for by the manager. It adopts nothing and changes no gate. The plan below was written before the first figure; what came out stands first.
+
+## THE RIVER, READ ONCE (31 December 2026, 16:35 UTC): YES, and the repeat has begun
+
+240,000 hands and about 24,000 river decisions at each table. bb/100 over all hands, today's river thinking is 0:
+
+| | The outside bot | `second` | `small` | Together | Less the step |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| The step by the mean | +2.95 ± 0.41 | +2.02 ± 0.47 | **-5.08 ± 0.43** | -0.04 ± 0.25 | 0 |
+| The step by `five` alone | +0.19 ± 0.47 | -0.27 ± 0.54 | -7.95 ± 0.48 | -2.67 ± 0.29 | -2.64 ± 0.24 |
+| Lean 0.25 | +0.52 ± 0.09 | +0.52 ± 0.10 | +0.42 ± 0.11 | +0.49 ± 0.06 | +0.52 ± 0.25 |
+| **Lean 0.5** | **+1.11 ± 0.14** | **+1.14 ± 0.17** | **+0.92 ± 0.17** | **+1.06 ± 0.09** | **+1.10 ± 0.24** |
+| Lean 0.5 on `five` alone (the control) | +0.92 ± 0.16 | +0.62 ± 0.18 | +0.19 ± 0.17 | +0.58 ± 0.10 | +0.62 ± 0.25 |
+| Lean 0.75 (a look, decides nothing) | +1.90 ± 0.21 | +1.88 ± 0.24 | +1.67 ± 0.25 | +1.82 ± 0.13 | +1.85 ± 0.24 |
+
+- **Both shares say yes by the line written before:** each is more than 2 errors better than the step at the three tables together (0.25 only just: 2.1 errors; 0.5 by 4.6), and neither is behind today's thinking anywhere.
+- **It wins at every table, also at `small`,** where the step by the same files loses 5 bb/100. The step wins more at the other two tables, but it plays another move in 45 of 100 decisions, and where the files are wrong it pays for all of them. The leaning solve changes 11 of 100 and keeps its balance.
+- **The other files do help:** lean 0.5 on all of them wins +1.06, on `five` alone +0.58.
+- **This is one river decision at a time, paid by three tables of which two are cousins.** It isn't yet a figure of the whole bot.
+
+Output of the reader: `river.txt`. Rows: this branch, `rows/` (blocks 1 and 2), and the six machines' branches (quick-bot-1, shared-tree-lines-2, week-bot-1, anchored-1, search-road-lines-1, search-road-lines-2), in the same folder there.
+
+By the plan the better share, **0.5, now plays 240,000 fresh hands at each table** (seeds 301 to 303, `RUN=again`). It stands if both runs together still say yes by the same line and the fresh run alone points the same way.
+
+**A second question for the fresh hands, written before any of them was read:** the look at 0.75 did better than 0.5. It decided nothing here, so it is asked anew: is 0.75 more than 2 errors better than 0.5 at the three tables together, **on the fresh hands alone**, and at no table behind it? The answer says where the dial wins most among these players. It doesn't say what an enemy makes of it, and the further the dial is turned the more he can.
 
 ## Like you're five
 
