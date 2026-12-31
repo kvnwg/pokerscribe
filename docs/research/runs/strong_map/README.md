@@ -391,3 +391,24 @@ Does it get better with three or four files than with two? At the outside bot's 
 | mean 2, 3, 4 | the move whose *mean* lead is the largest, if that mean is ahead by more than one error of its own: one adviser may be against it |
 
 **The rule.** `two-o` picks one form: the one that wins the most; of two that lie within one error of their difference (paired), the one with fewer advisers, then the one higher up in the table. **More advisers help** if that form is ahead of today's pair by 2.5 errors, hand by hand, on fresh hands: 12,000 more at the outside bot's table (`two-o2`, the same seed from hand 12,000 on), and not behind the pair by more than one error at both strangers' tables together (`two-a2`, `two-b2`, whose hands no form of three has seen; the stranger who sits there is left out as an adviser, so four become three and three become two). If the pick is the pair itself, the answer is no, and nothing fresh is played.
+
+### The pick (READ, 09:09 UTC, on hands that have been looked at before: `two-o`, 12,000 hands)
+
+| Form | Played in 100 hands | Over today's thinking, bb/100 | Less the pair |
+| --- | ---: | ---: | ---: |
+| **pair** (today's) | 7.6 | +3.35 ± 1.20 | |
+| all 3 | 3.6 | +2.93 ± 0.82 | -0.42 ± 0.88 |
+| all 4 | 2.1 | +2.12 ± 0.58 | -1.23 ± 1.04 |
+| 3 of 4 | 7.2 | +4.96 ± 1.20 | +1.61 ± 0.77 |
+| least 2 | 13.8 | +5.34 ± 1.44 | +1.99 ± 0.80 |
+| least 3 | 8.4 | +4.38 ± 1.02 | +1.03 ± 1.01 |
+| least 4 | 5.5 | +3.53 ± 0.74 | +0.18 ± 1.08 |
+| mean 2 | 26.5 | +2.39 ± 1.98 | -0.96 ± 1.57 |
+| mean 3 | 26.8 | +4.58 ± 2.02 | +1.23 ± 1.62 |
+| **mean 4** | 27.2 | **+6.89 ± 1.76** | **+3.54 ± 1.47** |
+
+(The pair is lower here than the +3.96 above since these are 1,000 play-outs and no brake; the difference is well within the errors.)
+
+**By the rule the pick is `mean 4`:** the most, and nothing else within one error of it (the next, `least 2`, is 1.55 ± 1.38 behind). It is the best of ten, so its figure is flattered.
+
+**One thing changed at 09:12 UTC, before any fresh hand:** 12,000 more hands would leave an error of 1.5 on "less the pair", and 2.5 of those is more than anybody can hope for. So **36,000 fresh hands** at the outside bot's table (`two-o2`, from hand 12,000 on), error about 0.85. The rest of the rule stays: ahead of the pair by 2.5 errors there; and at both strangers' tables together (`two-a2`, `two-b2`, `mean 3` there) not behind it by more than one. Read once, when all of them are there.
