@@ -4,6 +4,8 @@
 //! think_clock spots NAME SEED HANDS OUT.jsonl [ANTE]
 //!     hands of six copies of NAME's file, 100 big blinds deep, in which the seat we look at comes to a decision of a searched round.
 //!     The file makes every move, so the hands don't depend on the searcher
+//! think_clock crowds NAME SEED HANDS OUT.jsonl [ANTE]
+//!     the same with a decision after the flop in a round that began with three or more in, for `adviser-many=`; `play` then asks at these alone
 //! think_clock play NAME HANDS.jsonl OUT.bin FIRST COUNT THREADS
 //!     the searcher asked at every decision of its seat, in their order, one JSON line of clocks a decision, and its answers for
 //!     every hand it could hold in OUT.bin. OUT.bin `-`: the clocks alone, for one with `adviser=`, which plays every hand out by itself
@@ -27,10 +29,10 @@ fn main() {
     let a: Vec<String> = std::env::args().skip(1).collect();
     let word = |i: usize| a.get(i).unwrap_or_else(|| panic!("argument {i} is missing")).as_str();
     match word(0) {
-        "spots" => spots(word(1), word(2).parse().unwrap(), word(3).parse().unwrap(), word(4)),
+        "spots" | "crowds" => spots(word(1), word(2).parse().unwrap(), word(3).parse().unwrap(), word(4), word(0) == "crowds"),
         "play" => play(word(1), word(2), word(3), word(4).parse().unwrap(), word(5).parse().unwrap(), word(6).parse().unwrap()),
         "compare" => compare(word(1), word(2)),
-        other => panic!("{other}: spots, play or compare"),
+        other => panic!("{other}: spots, crowds, play or compare"),
     }
 }
 
@@ -71,7 +73,13 @@ fn thinks(state: &State) -> bool {
     state.street() != Street::Preflop && RoundRoot::at(&public, state.street()).is_some_and(|r| r.heads_up().is_some())
 }
 
-fn spots(name: &str, seed: u64, hands: usize, out: &str) {
+/// A decision after the flop in a round that three or more started.
+fn crowd(state: &State) -> bool {
+    let public = PublicState::new(state);
+    state.street() != Street::Preflop && RoundRoot::at(&public, state.street()).is_some_and(|r| r.seats.len() > 2)
+}
+
+fn spots(name: &str, seed: u64, hands: usize, out: &str, crowds: bool) {
     let (over, ante) = open(name);
     let mut file = std::io::BufWriter::new(std::fs::File::create(out).unwrap());
     let (mut kept, mut hand) = (0, 0u64);
@@ -81,7 +89,7 @@ fn spots(name: &str, seed: u64, hands: usize, out: &str) {
         let mut dice = nlhe::Rng::new(mix(seed ^ 77, hand));
         let (mut moves, mut asked) = (Vec::new(), 0);
         while let Some(seat) = state.current_player() {
-            asked += (seat == hero && thinks(&state)) as usize;
+            asked += (seat == hero && if crowds { crowd(&state) } else { thinks(&state) }) as usize;
             let mut probs = ActionProbs::new();
             over.base().action_probs(&PublicState::new(&state), state.hole_cards(seat), &mut probs);
             let mut u = (dice.next_u64() >> 11) as f64 / (1u64 << 53) as f64 * probs.total();
@@ -97,7 +105,11 @@ fn spots(name: &str, seed: u64, hands: usize, out: &str) {
             state.apply(action).unwrap();
         }
         if asked > 0 {
-            writeln!(file, "{}", json!({"hand": hand, "cards": cards, "hero": hero, "asked": asked, "moves": moves})).unwrap();
+            let mut line = json!({"hand": hand, "cards": cards, "hero": hero, "asked": asked, "moves": moves});
+            if crowds {
+                line["crowds"] = json!(true);
+            }
+            writeln!(file, "{line}").unwrap();
             kept += 1;
         }
         hand += 1;
@@ -152,8 +164,9 @@ fn play(name: &str, hands: &str, out: &str, first: usize, count: usize, threads:
                 let (hand, hero) = (line["hand"].as_u64().unwrap(), line["hero"].as_u64().unwrap() as usize);
                 let mut state = State::from_seed(&table(ante, hand), line["cards"].as_u64().unwrap());
                 let mut bytes = Vec::new();
+                let here = if line["crowds"] == true { crowd } else { thinks };
                 for (k, m) in line["moves"].as_array().unwrap().iter().enumerate() {
-                    if state.current_player() == Some(hero) && thinks(&state) {
+                    if state.current_player() == Some(hero) && here(&state) {
                         let (before, agreed) = (me.counts(), || me.adviser().map_or(0, |a| a.counts().agreed));
                         let had = agreed();
                         let mut probs = ActionProbs::new();
