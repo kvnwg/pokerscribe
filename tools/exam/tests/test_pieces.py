@@ -155,6 +155,9 @@ def test_it_closes_only_when_everything_is_known_and_tried(raw, monkeypatch):
             X.close({**full, **wrong})
     done = {**full, "tried": X.tried(full)}
     assert X.close(done)["open"] == []
+    assert X.close({**done, "tried": {**done["tried"], "not tried": [], "stand-in": "big-tree"}})["open"] == []
+    with pytest.raises(SystemExit, match="want of a file not at bot-1"):
+        X.close({**done, "tried": {**done["tried"], "not tried": ["bot-1"]}})
     with pytest.raises(SystemExit, match="haven't been tried"):
         X.close({**done, "pieces": "many=1000/2000"})
     with pytest.raises(SystemExit, match="isn't closed"):
@@ -231,15 +234,23 @@ def test_a_made_up_tie_isnt_adopted(cfg):
 
 
 @pytest.mark.parametrize("wrong, says", [
-    ({"small": -1.0}, "`small`: -1.00 ± 0.0"), ({"think": -0.2}, "five of ours, thinking: -0.20 ± 0.0"), ({"formula": -2.1}, "five of formula: -2.10 ± 0.0"), ({"formula": -2.1, "amateur": -2.1, "learned": -2.1, "mixed": -2.1}, "the four kinds of table with weak players: -2.10 ± 0.0"),
-    ({"mixed": -2.1, "small": 2.0}, "the mixed tables: -2.10 ± 0.0"),
+    ({"small": -1.0}, "`small`: -1.00 ± 0.0"), ({"think": -0.2}, "five of ours, thinking: -0.20 ± 0.0"), ({"formula": -2.1}, "five of formula: -2.10 ± 0.0"), ({"learned": -1.95}, "five of learned: -1.95 ± 0.0"),
     ({"fcpa6": 5.1}, "fcpa6: he wins +5.10 ± 0.00 more than from today's best, the limit is 5"), ({"wide-t": 900.0}, "wide-t: he wins"),
 ])
 def test_every_broken_limit_refuses_a_win(cfg, wrong, says):
-    if "mixed" in wrong:
-        wrong = {**wrong, **{n: -2.1 for n, p in X.parts(cfg).items() if p["by"] == "mixed"}}
     text = page(cfg, {**WIN, "small": 9.0, "second": 9.0, **wrong})
     assert word(text) == "don't adopt" and "- a clear win among strong players, in both tests" in text and "- " + says in text, text
+
+
+def test_a_loss_at_the_mixed_tables_stands_in_the_headline_and_refuses_nothing(cfg):
+    behind = {n: -3.0 for n, p in X.parts(cfg).items() if p["by"] == "mixed"}
+    assert word(page(cfg, {**WIN, **behind})).startswith(PASSES + ". CLEARLY BEHIND AT MIXED TABLES: -3.00 ± ")
+    assert word(page(cfg, behind)).startswith("don't adopt. CLEARLY BEHIND AT MIXED TABLES")
+
+
+def test_a_win_that_comes_from_our_own_five_alone_is_no_clear_win(cfg):
+    assert "- no clear win: among strong players +2.00" in page(cfg, {"think": 8.0}) and word(page(cfg, {"think": 8.0})) == "don't adopt"
+    assert "- the three strangers alone: -1.00 ± 0.0" in page(cfg, {"small": -2.0, "second": -1.0, "bot": 0.0, "think": 20.0})
 
 
 def test_what_is_only_shown_refuses_nothing(cfg):
