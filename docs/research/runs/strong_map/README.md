@@ -470,7 +470,7 @@ The manager wants no day lost if the fresh hands say yes. So the engine knows it
 
 A fifth to a third of a second more on the flop and the turn. What it does cost is memory: every file more has to be held.
 
-### Which files, and what does a coarse stranger do to them? (the rule written 13:17 UTC, widened 13:29 UTC, before any of the new files is trained or asked)
+### Which files, and what does a coarse stranger do to them? (the rule written 13:17 UTC, widened 13:29 UTC, while the first of the new files was training and before any was asked)
 
 The manager asked whether more cheap files, an hour of practice each, make it better still. The fresh hands say that files with other bet sizes and other cards helped, and that a near relative alone didn't. And since 12:15 UTC there is news from the real files (`kit/RESULTS.md` on the manager's branch): `four-flopturn` as the only second file wins at the outside bot's table and at ours, but **loses 2.06 ± 0.51 at `small`, a stranger with very few card groups, all of it on the river**. Its river groups are the very same as `five`'s, and so are `big-tree`'s. The guess there: two files that put the same hands into one group make the same mistake, and then agree on it. So `SEVERAL=1` with those two isn't started; a panel of files with cards of their own is made instead (`near`, a tree of 60 other groups, one of 40, a coarse one of 12), which is what the lab's four are, plus a coarse one.
 
