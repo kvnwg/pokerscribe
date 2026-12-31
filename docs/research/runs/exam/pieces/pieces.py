@@ -259,7 +259,7 @@ def clock(cfg, i, n):
     at, cards = K.place_of(cfg, t)
     seed = (cfg["practice"] if K.practice() else cfg["judging"])["deals"] + (0 if K.practice() else 29)
     K.say("the clock: both bots, the same moves, nothing beside them")
-    out = subprocess.run([prog, f"blueprint:{at}?tables={cards}&read={cfg['strangers read']}&map=1", str(cfg["clock sessions"]), str(seed * 100 + i), "60", bots(cfg)["rival"], bots(cfg)["both"]],
+    out = subprocess.run([prog, f"strong:blueprint:{at}?tables={cards}&read={cfg['strangers read']}&map=1", str(cfg["clock sessions"]), str(seed * 100 + i), "60", bots(cfg)["rival"], bots(cfg)["both"]],
                          capture_output=True, text=True, env={**os.environ, "RAYON_NUM_THREADS": os.environ.get("T", "4")})
     with open(to, "w", encoding="utf-8") as f:
         f.write(out.stdout if out.returncode == 0 else f"the clock didn't run: {out.stderr[-200:]}\n")
@@ -398,7 +398,7 @@ def start_script():
     with open(os.path.join(TOLD, "free.sh"), encoding="utf-8") as f:
         said = f.read()
     for was, now in (("docs/research/runs/exam/told", ME), ("told.py", "pieces.py"), ("told-exam", "pieces-exam"), ("TOLD EXAM", "PIECES' EXAM"), ("# The told exam on one", "# The pieces' exam on one"),
-                     ("# It builds the engine,", "# ../told/free.sh with this folder's names, made by pieces.py. It builds the engine,"), ("--example forks", "--example forks && cargo build --release -p search --example whole_clock"),
+                     ("# It builds the engine,", "# ../told/free.sh with this folder's names, made by pieces.py. It builds the engine,"), ("--example forks", "--example forks && cargo build --release -p exam --example whole_clock"),
                      ('KIT="engine ', 'KIT="engine docs/research/runs/exam/told/told.py '), ("for old in ", 'for old in "$HOME/told-exam" ')):
         if was not in said:
             sys.exit(f"the told exam's free.sh has changed: {was!r} isn't in it any more. Look at start_script in pieces.py")

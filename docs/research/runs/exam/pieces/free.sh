@@ -138,7 +138,7 @@ fi
 echo $$ > "$W/pid"
 if [ -z "${BIN:-}" ] || [ -z "${PRACTICE:-}" ]; then
     unset BIN
-    (cd engine && cargo build --release -p abstraction -p outside && cargo build --release -p exam --example forks && cargo build --release -p search --example whole_clock) || { say "THE ENGINE DIDN'T BUILD"; exit 1; }
+    (cd engine && cargo build --release -p abstraction -p outside && cargo build --release -p exam --example forks && cargo build --release -p exam --example whole_clock) || { say "THE ENGINE DIDN'T BUILD"; exit 1; }
 fi
 (while sleep "${EVERY:-1200}"; do push "$N: rows, unread"; done) &
 LOOP=$!

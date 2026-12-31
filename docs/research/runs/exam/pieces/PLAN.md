@@ -14,13 +14,13 @@
 In [`settings.json`](settings.json), `"pieces"`: the words with a space between them, in any order. For example:
 
 ```
-adviser=four-flopturn many=1000/2000 more-turn=b0.25+b0.33+b0.75 more-river=b0.25+b0.33+b0.75 gear=unsure/3/50/blind-river=0.05&step=4 doubles=small
+adviser=four-flopturn many=1000/2000 gear=unsure/3/50/blind-river=0.05&step=4 doubles=small
 ```
 
 | Word | Where the program puts it |
 | --- | --- |
 | `adviser=NAME` and `adviser-plays=`, `-lead=`, `-least=`, `-streets=`, `-salt=` | into the thinking. NAME is a file of the settings; its path and card groups are filled in |
-| `many=`, `more-turn=`, `more-river=` | into the thinking |
+| `many=`, `more-turn=`, `more-river=` | into the thinking. (The new sizes got a NO at 09:47 UTC on 31 December, so the last two are most likely not needed) |
 | `gear=` | in front |
 | `doubles=` (the smooth D) | into the council |
 
@@ -104,7 +104,7 @@ SIZETEXT
 3. On a free machine that has all files, from the repository's root:
 
 ```
-(cd engine && cargo build --release -p abstraction -p outside && cargo build --release -p exam --example forks && cargo build --release -p search --example whole_clock)
+(cd engine && cargo build --release -p abstraction -p outside && cargo build --release -p exam --example forks && cargo build --release -p exam --example whole_clock)
 python3 docs/research/runs/exam/pieces/pieces.py names
 python3 docs/research/runs/exam/pieces/pieces.py try
 python3 docs/research/runs/exam/pieces/pieces.py close

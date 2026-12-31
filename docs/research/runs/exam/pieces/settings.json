@@ -6,8 +6,8 @@
   "close"
  ],
  "pieces": "",
- "pieces about": "ONE line, the words with a space between them, in any order, such as: adviser=four-flopturn many=1000/2000 more-turn=b0.25+b0.33+b0.75 more-river=b0.25+b0.33+b0.75 gear=unsure/3/50/blind-river=0.05&step=4 doubles=small. pieces.py names shows where each word goes",
- "practice pieces": "adviser=four-flopturn many=1000/2000 more-turn=b0.25+b0.33+b0.75 more-river=b0.25+b0.33+b0.75 gear=unsure/3/50/blind-river=0.05&step=4",
+ "pieces about": "ONE line, the words with a space between them, in any order, such as: adviser=four-flopturn many=1000/2000 gear=unsure/3/50/blind-river=0.05&step=4 doubles=small. pieces.py names shows where each word goes",
+ "practice pieces": "adviser=four-flopturn many=1000/2000 gear=unsure/3/50/blind-river=0.05&step=4",
  "base": "next",
  "bots": {
   "about": "Our best bots with their places open: {FILE} {MEND} {COUNCIL} {SEARCH}. next sits at the strong tables and before the attackers, B where weak ones sit (PLAN.md, Who sits)",
