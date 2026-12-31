@@ -80,6 +80,7 @@ pub mod gears;
 pub mod grow;
 pub mod flop;
 pub mod leaf;
+pub mod lean;
 pub mod harvest;
 pub mod leaf_job;
 pub mod live;
