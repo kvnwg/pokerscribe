@@ -1,0 +1,41 @@
+tell.py on families-a and families-b, 12,000 hands each, whole at 15:20 UTC, read once at 16:31 UTC, 31 December 2026
+
+bits a hand for one player, the sibling ahead of
+| table | counted | ours, all | ours, before the flop | ours, flop | ours, turn | ours, river | the wrong sibling, all | the wrong sibling, before the flop | the wrong sibling, flop | the wrong sibling, turn | the wrong sibling, river | the stranger itself, all | the stranger itself, before the flop | the stranger itself, flop | the stranger itself, turn | the stranger itself, river |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | by kind | +0.0172 | +0.0133 | +0.0029 | +0.0007 | +0.0003 | +0.2003 | +0.1477 | +0.0200 | +0.0174 | +0.0152 | -0.0211 | -0.0007 | -0.0061 | -0.0067 | -0.0077 |
+| A | with the sizes | +0.1033 | +0.0557 | +0.0466 | +0.0014 | -0.0003 | +2.1971 | +1.1815 | +0.5591 | +0.2768 | +0.1798 | -0.0342 | -0.0011 | -0.0101 | -0.0104 | -0.0126 |
+| B | by kind | +0.0980 | +0.0891 | +0.0034 | +0.0029 | +0.0027 | +0.0784 | +0.0653 | +0.0071 | +0.0031 | +0.0030 | -0.0146 | -0.0004 | -0.0046 | -0.0044 | -0.0052 |
+| B | with the sizes | +1.7970 | +1.1531 | +0.3152 | +0.2031 | +0.1256 | +1.8033 | +1.1543 | +0.3199 | +0.2037 | +0.1254 | -0.0247 | -0.0005 | -0.0062 | -0.0075 | -0.0105 |
+
+players whose sibling is ahead of BOTH others by 4.6, after so many hands; the first hand from which on it is 9 of 10
+| table | counted | 30 | 50 | 100 | 150 | 200 | 300 | 9 of 10 from |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | by kind | 0% | 2% | 7% | 20% | 27% | 36% | not in 300 |
+| A | with the sizes | 15% | 33% | 74% | 90% | 98% | 100% | 155 |
+| A | by kind, shown cards too | 8% | 10% | 29% | 50% | 52% | 59% | not in 300 |
+| B | by kind | 1% | 10% | 58% | 81% | 94% | 100% | 176 |
+| B | with the sizes | 100% | 100% | 100% | 100% | 100% | 100% | 14 |
+| B | by kind, shown cards too | 10% | 24% | 63% | 82% | 90% | 98% | 195 |
+
+his family not in the library: the wrong sibling likelier than our file, by more than 0 and by 4.6
+| table | counted | 50 hands, 0 | 50 hands, 4.6 | 100 hands, 0 | 100 hands, 4.6 | 150 hands, 0 | 150 hands, 4.6 | 300 hands, 0 | 300 hands, 4.6 |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| A | by kind | 16% | 1% | 6% | 2% | 2% | 0% | 0% | 0% |
+| A | with the sizes | 0% | 0% | 0% | 0% | 0% | 0% | 0% | 0% |
+| A | by kind, shown cards too | 16% | 4% | 8% | 4% | 5% | 2% | 0% | 0% |
+| B | by kind | 66% | 0% | 74% | 4% | 78% | 15% | 88% | 44% |
+| B | with the sizes | 39% | 0% | 40% | 0% | 40% | 0% | 38% | 3% |
+| B | by kind, shown cards too | 56% | 7% | 58% | 21% | 63% | 28% | 68% | 36% |
+
+more surprised than it ought to be, in spreads (by kind): the middle player, and the share above 2
+| table | hands | the stranger itself | the sibling | the wrong sibling | ours |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| A | 50 | -0.03, 4% | +0.19, 6% | +2.34, 57% | +0.08, 4% |
+| A | 100 | +0.04, 3% | +0.24, 5% | +3.54, 74% | +0.20, 4% |
+| A | 150 | -0.04, 2% | +0.15, 6% | +4.19, 90% | +0.06, 4% |
+| A | 300 | -0.02, 2% | +0.32, 4% | +6.15, 98% | +0.15, 6% |
+| B | 50 | -0.09, 0% | +0.04, 0% | -0.59, 0% | -0.69, 0% |
+| B | 100 | +0.00, 2% | +0.15, 2% | -0.73, 1% | -0.83, 0% |
+| B | 150 | -0.07, 1% | +0.11, 2% | -0.85, 0% | -0.90, 0% |
+| B | 300 | +0.07, 1% | +0.18, 2% | -1.13, 0% | -1.28, 0% |

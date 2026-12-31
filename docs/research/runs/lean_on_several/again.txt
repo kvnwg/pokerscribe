@@ -1,0 +1,31 @@
+THE FRESH HANDS ALONE (seeds 1322301 to 303)
+hands 240000, 240000, 240000; decisions in 100 hands 10.0, 10.3, 9.7
+
+| form | plays otherwise, of 100 decisions | table 1 | table 2 | table 3 | together | less the step |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| the step by the mean | 44.8 | +3.04 ± 0.41 | +2.09 ± 0.47 | -4.47 ± 0.45 | +0.22 ± 0.26 | +0.00 ± 0.00 |
+| the step by five alone | 47.9 | +0.75 ± 0.49 | -1.18 ± 0.57 | -7.06 ± 0.49 | -2.50 ± 0.30 | -2.72 ± 0.26 |
+| lean 0.25 | 6.2 | +0.42 ± 0.08 | +0.64 ± 0.10 | +0.56 ± 0.09 | +0.54 ± 0.05 | +0.32 ± 0.25 |
+| lean 0.5 | 11.1 | +0.98 ± 0.14 | +1.28 ± 0.18 | +1.41 ± 0.16 | +1.22 ± 0.09 | +1.00 ± 0.25 |
+| lean 0.5 on five alone | 11.9 | +1.01 ± 0.16 | +0.90 ± 0.19 | +0.96 ± 0.17 | +0.96 ± 0.10 | +0.73 ± 0.25 |
+| lean 0.75 (a look) | 18.1 | +2.06 ± 0.21 | +2.42 ± 0.27 | +2.21 ± 0.24 | +2.23 ± 0.14 | +2.01 ± 0.24 |
+
+lean 0.25: YES, as good as the step and at no table behind today (less the step +0.32 ± 0.25; behind today at table none)
+lean 0.5: YES, better than the step by 2 errors (less the step +1.00 ± 0.25; behind today at table none)
+0.75 less 0.5: +1.08 ± 0.15, +1.14 ± 0.18, +0.80 ± 0.17; together +1.01 ± 0.10: 0.75 IS BETTER
+
+BOTH RUNS TOGETHER (seeds 1322291 to 293 and 301 to 303)
+hands 480000, 480000, 480000; decisions in 100 hands 10.0, 10.3, 9.6
+
+| form | plays otherwise, of 100 decisions | table 1 | table 2 | table 3 | together | less the step |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| the step by the mean | 44.8 | +3.00 ± 0.29 | +2.06 ± 0.33 | -4.77 ± 0.31 | +0.09 ± 0.18 | +0.00 ± 0.00 |
+| the step by five alone | 47.9 | +0.47 ± 0.34 | -0.72 ± 0.39 | -7.51 ± 0.34 | -2.58 ± 0.21 | -2.68 ± 0.18 |
+| lean 0.25 | 6.2 | +0.47 ± 0.06 | +0.58 ± 0.07 | +0.49 ± 0.07 | +0.51 ± 0.04 | +0.42 ± 0.18 |
+| lean 0.5 | 11.1 | +1.04 ± 0.10 | +1.21 ± 0.12 | +1.17 ± 0.12 | +1.14 ± 0.07 | +1.05 ± 0.17 |
+| lean 0.5 on five alone | 11.8 | +0.97 ± 0.11 | +0.76 ± 0.13 | +0.57 ± 0.12 | +0.77 ± 0.07 | +0.67 ± 0.18 |
+| lean 0.75 (a look) | 18.0 | +1.98 ± 0.15 | +2.15 ± 0.18 | +1.94 ± 0.17 | +2.02 ± 0.10 | +1.93 ± 0.17 |
+
+lean 0.25: YES, better than the step by 2 errors (less the step +0.42 ± 0.18; behind today at table none)
+lean 0.5: YES, better than the step by 2 errors (less the step +1.05 ± 0.17; behind today at table none)
+0.75 less 0.5: +0.94 ± 0.11, +0.94 ± 0.12, +0.78 ± 0.12; together +0.88 ± 0.07: 0.75 IS BETTER

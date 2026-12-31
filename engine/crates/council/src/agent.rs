@@ -1911,7 +1911,7 @@ pub struct Named<'a> {
 }
 
 /// The words of a [`Trial`] that an agent's name may hold, and `stranger`, which names files and is read before them. The exam's kit reads this list.
-const WEIGHED: [&str; 31] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "door", "clean", "upper", "fits", "shout", "opens", "own", "shy", "moves", "plans", "ahead", "trust", "raises", "draws", "doubles", "bold", "pull", "guests", "stranger"];
+const WEIGHED: [&str; 33] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "door", "clean", "upper", "fits", "shout", "opens", "own", "shy", "moves", "plans", "ahead", "trust", "raises", "draws", "doubles", "bold", "pull", "guests", "stranger", "deals", "margin"];
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
@@ -1935,6 +1935,8 @@ impl<'a> Named<'a> {
     /// `pull=BEFORE:AFTER:FLOOR`, models that are corrected towards what a player did ([`Trial::pull`]);
     /// `shy=...`, models that fold to big bets more often than they say ([`Trial::shy`]); `plans=file`, our own file as a fifth way to play on when a move is
     /// tried out, and `plans=file-before`, the same at our decisions before the flop only ([`Trial::by_file`]);
+    /// `deals=X` from 1 to 100, so many times the usual deals for each move that is tried, and `margin=X` from 0 to 10, so many standard errors taken off what it seems to win
+    /// ([`Trial::deals`], [`Trial::margin`]);
     /// `raises=average`, the average of the kinds decides about a raise with a good hand after the flop where the file calls ([`Trial::raises`]).
     /// `draws=real`, invented players, amateurs and play-outs of ours that see draws as people do ([`Trial::real_draws`]);
     /// `doubles=large|small`, doubles of people drawn from a smooth distribution ([`Trial::smooth`]);
