@@ -2,8 +2,9 @@
 
     python3 -I read.py keep FROM LINE TO   one form's rows as play.sh leaves them, only the columns that are read
     python3 -I read.py errors PLACE...     while it plays: how many there are and how large the errors are. No figure; it only says so if a form breaks a bar by 3 errors
+    python3 -I read.py first PLACE...      the one early figure of README.md: the exam's form at 10 + 0.1 beside `second`, and nothing else
     python3 -I read.py read PLACE...       the reading, once
-PLACE: folders with machine-*.tar.xz, or with the blocks unpacked (STRANGER-FIRST/{next,exam-0.2,exam-0.15,exam-0.1}.csv and `done`)"""
+PLACE: folders with machine-*.tar.xz, or with the blocks unpacked (STRANGER-FIRST/{next,exam-0.2,exam-0.15,exam-0.1}.csv, each whole as soon as it is there)"""
 import csv
 import glob
 import math
@@ -40,7 +41,7 @@ def keep(from_, line, to):
 
 
 def whole(places):
-    """{(stranger, first): folder} of the blocks that are whole, each once"""
+    """{(stranger, first, form): file} of the blocks that are there, each once"""
     out = {}
     for at in places:
         packs = [at] if at.endswith(".tar.xz") else sorted(glob.glob(os.path.join(at, "**", "machine-*.tar.xz"), recursive=True))
@@ -48,11 +49,13 @@ def whole(places):
         for k, pack in enumerate(packs):
             with tarfile.open(pack) as t:
                 t.extractall(os.path.join(where, str(k)), filter="data")
-        for done in glob.glob(os.path.join(where, "**", "done"), recursive=True):
-            here = os.path.dirname(done)
+        for path in glob.glob(os.path.join(where, "**", "*.csv"), recursive=True):
+            here, form = os.path.dirname(path), os.path.basename(path)[:-4]
+            if form not in FORMS:
+                continue
             job, first = os.path.basename(here).rsplit("-", 1)
-            assert (job, first) not in out, f"twice: {job} {first}"
-            out[job, first] = here
+            assert (job, first, form) not in out, f"twice: {job} {first} {form}"
+            out[job, first, form] = path
     return out
 
 
@@ -73,12 +76,9 @@ def evenings(path):
 
 def gather(places):
     got = {job: {f: {} for f in FORMS} for job in JOBS}
-    for (job, _), here in whole(places).items():
-        for f in FORMS:
-            got[job][f].update(evenings(os.path.join(here, f + ".csv")))
-    for job, x in got.items():
-        assert len({frozenset(v) for v in x.values()}) == 1, f"{job}: not the same evenings at the forms"
-    return {job: x for job, x in got.items() if len(x["next"]) > 1}
+    for (job, _, form), path in whole(places).items():
+        got[job][form].update(evenings(path))
+    return {job: {f: v for f, v in x.items() if len(v) > 1} for job, x in got.items() if any(len(v) > 1 for v in x.values())}
 
 
 def est(x):
@@ -90,34 +90,47 @@ def verdict(m, e):
     return "BREAKS CLEARLY" if m - 2.5 * e > MIDDLE else "breaks" if m > MIDDLE else "holds" if m + e <= UPPER else "not decided"
 
 
+def more(x, f):
+    """What he keeps more than at `next`, on the evenings that both have"""
+    d = [v[0] - x["next"][s][0] for s, v in x[f].items() if s in x.get("next", {})] if f != "next" else []
+    return est(d) if len(d) > 1 else None
+
+
 def errors(got):
     for job, x in got.items():
-        n = len(x["next"])
-        keeps = {f: est(v[0] for v in x[f].values()) for f in FORMS}
-        more = {f: est(x[f][s][0] - x["next"][s][0] for s in x[f]) for f in FORMS if f != "next"}
-        print(f"{JOBS[job]}: {n} evenings; errors: " + ", ".join(f"{f} {keeps[f][1]:.1f}" for f in FORMS) + "; of the difference to `next`: " + ", ".join(f"{f} {more[f][1]:.1f}" for f in more))
-        for f, (m, e) in keeps.items():
-            if m - 3 * e > MIDDLE and n >= 16:
+        print(f"{JOBS[job]}: errors: " + ", ".join(f"{f} {est(y[0] for y in v.values())[1]:.1f} ({len(v)} evenings)" for f, v in x.items()) + "; of the difference to `next`: " + (", ".join(f"{f} {more(x, f)[1]:.1f}" for f in x if more(x, f)) or "none yet"))
+        for f, v in x.items():
+            m, e = est(y[0] for y in v.values())
+            if m - 3 * e > MIDDLE and len(v) >= 16:
                 print(f"    {FORMS[f]} BREAKS ITS BAR BY MORE THAN 3 ERRORS")
+
+
+def first(got):
+    v = [y[0] for y in got["second"]["exam-0.1"].values()]
+    m, e = est(v)
+    assert e <= 2 and len(v) >= 64, f"too early: {len(v)} evenings, error {e:.1f}"
+    print(f"{FORMS['exam-0.1']}, {JOBS['second']}, the first {len(v)} evenings: he keeps {m:+.1f} ± {e:.1f}, upper {m + e:+.1f}: {verdict(m, e)}")
 
 
 def read(got):
     says = defaultdict(list)
     for job, x in got.items():
-        print(f"\n{JOBS[job]}, {len(x['next'])} evenings")
-        for f in FORMS:
-            v = list(x[f].values())
+        print(f"\n{JOBS[job]}")
+        for f, by in x.items():
+            v = list(by.values())
             m, e = est(y[0] for y in v)
-            says[f].append(verdict(m, e))
+            says[f].append(f"{job} {verdict(m, e)}")
             col = lambda i: mean(y[i] for y in v)
-            print(f"  {FORMS[f]}: he keeps {m:+.1f} ± {e:.1f}, upper {m + e:+.1f}: {verdict(m, e)}" + (f"; more than at `next` {'{:+.1f} ± {:.1f}'.format(*est(x[f][s][0] - x['next'][s][0] for s in x[f]))}" if f != "next" else ""))
+            show = lambda i: "{:+.1f} ± {:.1f}".format(*est(y[i] for y in v))
+            print(f"  {FORMS[f]}, {len(v)} evenings: he keeps {m:+.1f} ± {e:.1f}, upper {m + e:+.1f}: {verdict(m, e)}" + ("; more than at `next` {:+.1f} ± {:.1f}".format(*more(x, f)) if more(x, f) else ""))
             print(f"      the costume costs {col(1):.2f}; the door is open in {col(2):.0f}% of his hands; without the costume in {col(4):.0f}%, and then the door is open in {col(3):.0f}% of all hands; "
-                  f"gifts without it {'{:+.1f} ± {:.1f}'.format(*est(y[5] for y in v))}, with it {'{:+.1f} ± {:.1f}'.format(*est(y[6] for y in v))}; by the lab's way {'{:+.1f} ± {:.1f}'.format(*est(y[7] for y in v))} (upper worth {'{:+.1f} ± {:.1f}'.format(*est(y[8] for y in v))})")
+                  f"gifts without it {show(5)}, with it {show(6)}; by the lab's way {show(7)} (upper worth {show(8)})")
     print()
     for f in FORMS:
-        print(f"{FORMS[f]}: " + ("BREAKS" if any("reak" in s.lower() for s in says[f]) else "HOLDS" if all(s == "holds" for s in says[f]) else "NOT DECIDED") + f" ({', '.join(says[f])})")
+        if says[f]:
+            print(f"{FORMS[f]}: " + ("BREAKS" if any("reak" in s.lower() for s in says[f]) else "HOLDS" if all(s.endswith(" holds") for s in says[f]) else "NOT DECIDED") + f" ({', '.join(says[f])})")
 
 
 if __name__ == "__main__":
     what, *rest = sys.argv[1:]
-    keep(*rest) if what == "keep" else {"errors": errors, "read": read}[what](gather(rest))
+    keep(*rest) if what == "keep" else {"errors": errors, "first": first, "read": read}[what](gather(rest))

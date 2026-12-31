@@ -1,6 +1,6 @@
 # The saver: what does the cleverest cheat we know keep at tonight's exam form, on the real file?
 
-**Status, 31 December 2026, 20:20 UTC: the plan and the rule, before the first counted hand.** $0, one container. It adopts nothing.
+**Status, 31 December 2026, 20:45 UTC: the plan and the rule, before the first counted hand. `second` has come, so its table is played first.** $0, one container. It adopts nothing.
 
 **Like you're five:** our robot is brave against clumsy players, and a door checks who is clumsy. The door gives everybody some credit: "you may look a little odd, but not too odd." The saver is a cheat who understands credit. He plays clumsily and cheaply for a long time and saves it up. When he sees that it lasts until bedtime, he takes his costume off and grabs all he can. Does that work at the robot that we may take tomorrow?
 
@@ -9,13 +9,15 @@
 - **The saver, as `claude/bold-safety-1` practised him** (`../fits/README.md` there, 16:17 and 17:00 UTC): dressed as a double (D, price 0.05) until his bits last to the end, then he takes all. His plans are theirs to the letter, one for each line: `saver-0.2.txt`, `saver-0.15.txt`, `saver-0.1.txt`. They were worked out beside `second`, in the lab. I made nothing new.
 - **Our bot, four times on the same cards:** `next` as it is today (the zero), and tonight's exam form (`next` with `deals=2` and `margin=0.7`) at `fits=10:0.2`, `10:0.15` and `10:0.1`. `trust=10:0.2` stays as it is in all four. The council alone, without the thinking, on the real file `five`.
 - **He knows which one he meets,** its plans too: he asks that very council.
-- **Beside him** four times `small`, or four times the outside bot. An evening is 300 hands.
+- **Beside him** four times `second`, four times `small`, or four times the outside bot. An evening is 300 hands.
 
-## What practice showed, and what is asked for
+## What practice showed
 
-**Beside these two strangers the plan hardly gets to save anything** (4 evenings each, cards that don't count). The double's costume costs him about 1 bit a hand here; beside `second` in the lab it was 0.13. So he is over the line after 10 to 20 hands, at every line. From about the 80th hand on his plan sees no hope left and takes all, in front of a door that is mostly shut. It is open to him in about 7 to 14% of his hands.
+4 evenings each, on cards that never count.
 
-So whatever comes out here says little about the saver at his best. **The table where he works is beside `second`** (door open in 47% of his hands in the lab), **and `second` isn't on this machine. If it can be brought here tonight, it is played at once and first.** The kit has it already (`JOBS=second`), and any machine that has the file can play it with the same line.
+- **Beside `small` and the outside bot the plan hardly gets to save anything.** The double's costume costs him about 1 bit a hand here; beside `second` in the lab it was 0.13. So he is over the line after 10 to 20 hands, at every line. From about the 80th hand on his plan sees no hope left and takes all, in front of a door that is mostly shut: it is open to him in 7 to 14% of his hands.
+- **Beside `second` he is a real saver on the real file too** (the exam's form at 10 + 0.1). In two of the four evenings his bits stayed within a few of the line until the end; in the other two he fell far over it after about 100 hands. The door was open to him in 11 to 74% of the hands.
+- So **`second` is the table that answers the question.** It is also three times as slow (he asks our council at every open hand).
 
 ## The rule, read once
 
@@ -24,13 +26,15 @@ bb/100 of an evening, one standard error.
 1. **What he keeps:** what our council's own moves give him on his very hand, over what our file's moves would give, less what the costume costs him. He can't win more by a strike than these gifts, so the figure is on the strict side. (He takes some more from everybody who plays our file; that isn't the door's doing.)
 2. **The bars,** beside each stranger by itself: **the mean at most 5, the mean and one error at most 7.5.** A form **holds** if it keeps both beside every stranger, and **breaks** if a mean is over 5; over by 2.5 errors is **breaks clearly**. A mean under 5 with the upper figure over 7.5 is **not decided**.
 3. **Beside it:** what he keeps more than at `next` on the same cards, and what the lab's way would say: an open hand in which he takes all counts as a whole strike, one in the costume as 0.32 of it, a strike is worth 0.338 blinds (0.522 at most). No bar, but if it is over 5 it is said as loudly.
-4. **HOLDS beside `small` and the outside bot alone is not called an answer about the saver.** It says that this plan doesn't work at those two tables.
+4. **HOLDS beside `small` and the outside bot alone is not called an answer about the saver.** It says that this plan doesn't work at those two tables. `second` decides.
+5. **One early figure** (the manager's word of 20:13 UTC): the exam's form at 10 + 0.1 beside `second`, once, as soon as all its 96 evenings are there or, at 04:00 UTC, with 64 or more and an error of 2 or less (`read.py first`, which shows nothing else). It is said in a headline and stands. Everything else is read once at the end.
 
 ## How many
 
-**64 evenings beside each stranger** at all four, 38,400 hands a form in all. The errors of the four practice evenings (0.3 to 2.0, one of 8.1 from a single big pot) say that this brings the error to about 1 or less. If the error of a form of the exam is still over 1.5, there are 64 more. Errors decide that, never a figure; until the reading only `read.py errors` is run, and it says one thing more: that a form is over its bar by 3 errors, if that is so. A round of 16 and 16 takes about 45 minutes, so 64 are there at about 23:30 UTC.
+**One form after the other, in this order: beside `second` 96 evenings of the exam's form at 10 + 0.1, then 96 of it at 10 + 0.2 (today's line), 96 of `next`, 96 of it at 10 + 0.15; then 32 of each beside `small` and beside the outside bot.** The same cards for all four beside each stranger. Until 07:30 UTC on 1 January; what isn't there by then is said.
 
-**Beside `second`,** if it comes: until 07:30 UTC, at least 128 evenings.
+- An evening strays by about 7 bb/100 in practice (four evenings) and by 12 in the lab's 352, so 96 bring an error of about 1 to 1.5.
+- If the error of the exam's form beside `second` is still over 1.5 at any line, more is played there if the time is left. Errors decide that, never a figure. Until a reading only `read.py errors` is run; it says one thing more: that a form is over its bar by 3 errors, if that is so.
 
 **Cards:** 1,322,601 all counted evenings (from 0 beside `small`, from 1,000 beside the outside bot, from 2,000 beside `second`), 1,322,640 practice.
 
@@ -43,6 +47,6 @@ He has 60 of our hands in mind, not all. One name all evening. No thinking. A sa
 [`play.sh`](play.sh), [`read.py`](read.py), the program of [`../dice/`](../dice/README.md) with the new block of cards:
 
 ```
-git fetch -q origin 91d9f3be99378487ba68fd8147fd42e4318e5385 && git worktree add --detach ~/saver-play 91d9f3be99378487ba68fd8147fd42e4318e5385 && cd ~/saver-play
-COMMIT=91d9f3be99378487ba68fd8147fd42e4318e5385 MACHINE=1/1 JOBS="small bot" BRANCH=claude/one-bot-1 bash docs/research/runs/council/alone/told_cheat/saver/play.sh
+git fetch -q origin COMMIT && git worktree add --detach ~/saver-play COMMIT && cd ~/saver-play
+COMMIT=COMMIT MACHINE=1/1 LIST="second:exam-0.1:6 second:exam-0.2:6 second:next:6 second:exam-0.15:6 small:exam-0.1:2 small:exam-0.2:2 small:next:2 small:exam-0.15:2 bot:exam-0.1:2 bot:exam-0.2:2 bot:next:2 bot:exam-0.15:2" BRANCH=claude/one-bot-1 bash docs/research/runs/council/alone/told_cheat/saver/play.sh
 ```

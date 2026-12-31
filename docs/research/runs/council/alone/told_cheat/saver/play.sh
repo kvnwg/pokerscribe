@@ -1,11 +1,12 @@
 #!/bin/bash
 # README.md here: what the saver (in a cheap costume until his credit under fits= lasts to the end, then he takes all he can) keeps at tonight's exam form of our best bot (next with deals=2 and margin=0.7) at three lines, and at `next` itself. Real files, one free machine (4 cores), $0.
-#   COMMIT=... MACHINE=1/1 JOBS="small bot" BRANCH=claude/my-own bash docs/research/runs/council/alone/told_cheat/saver/play.sh      starts it detached and comes back at once. The same line goes on after any stop
+#   COMMIT=... MACHINE=1/1 LIST="second:exam-0.1:6 small:next:2" BRANCH=claude/my-own bash docs/research/runs/council/alone/told_cheat/saver/play.sh      starts it detached and comes back at once. The same line goes on after any stop
 #   bash docs/research/runs/council/alone/told_cheat/saver/play.sh look      what it is doing
 #   bash docs/research/runs/council/alone/told_cheat/saver/play.sh stop      ends it now and pushes the whole blocks that are there
 # It builds the cheat's program from commit BASE (striker.patch), checks the files and the card groups against their sha256, plays blocks until UNTIL ("2027-01-01 07:30", UTC), and pushes the rows UNREAD every 15 minutes.
-# JOBS: who else sits at the table, four of the same, a block each in turn: small, bot (the outside bot), second. A block is 16 evenings at each of the four FORMS on the same cards. Machines with the same list are a group: MACHINE counts within it. Made from ../dice/play.sh.
-# The try: PRACTICE=1 with REMOTE, EACH, BLOCKS.
+# LIST: what is played, in this order: WHO:FORM:BLOCKS. WHO else sits at the table, four of the same: small, bot (the outside bot), second. FORM: next, exam-0.2, exam-0.15, exam-0.1. A block is 16 evenings; every form of one WHO has the same cards from its first block on.
+# Machines with the same list are a group: MACHINE counts within it. Made from ../dice/play.sh; one form after the other since 31 December, 20:40 UTC.
+# The try: PRACTICE=1 with REMOTE and EACH.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 J=docs/research/runs/council/alone/told_cheat/saver; ROWS=$J/rows; BASE=fd0f6d12f
@@ -23,7 +24,7 @@ fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit from the start text"
 [[ "${MACHINE:-}" =~ ^([0-9]+)/([0-9]+)$ ]] && M=${BASH_REMATCH[1]} N=${BASH_REMATCH[2]} && [ "$M" -ge 1 ] && [ "$M" -le "$N" ] || fail "MACHINE=1/4"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] || fail "BRANCH=... your own branch, the one that you may push to"
-JOBS=${JOBS:-small bot}; FORMS=${FORMS:-next exam-0.2 exam-0.15 exam-0.1}; export COMMIT MACHINE BRANCH JOBS FORMS; PACK=$ROWS/machine-$M-of-$N-${JOBS// /-}.tar.xz
+[ -n "${LIST:-}" ] || fail "LIST=... what is played"; JOBS=$(tr " " "\n" <<< "$LIST" | cut -d: -f1 | awk "!x[\$0]++" | xargs); export COMMIT MACHINE BRANCH LIST; PACK=$ROWS/machine-$M-of-$N${GROUP:+-$GROUP}.tar.xz; export GROUP="${GROUP:-}"
 
 # Our commit and the machine's own branch in one history, without force. Older work of the branch, and what another job put on its tip, stays in the history and out of the tree.
 same() { git diff --quiet "$COMMIT" "$1" -- $J/play.sh $J/striker.patch $J/saver-0.2.txt $J/saver-0.15.txt $J/saver-0.1.txt 2>/dev/null; }
@@ -37,7 +38,7 @@ join() {
 push() ( # HEADLINE [loop]. Good only if the branch holds the rows. One at a time
   flock 9; [ "${2:-}" != loop ] || [ ! -e "$W/over" ] || exit 0       # nothing after the last headline
   f=$PACK
-  tar -C "$OUT" --exclude='*.part' --exclude='*.moves.csv' -cJf "$W/rows.part" . && mv "$W/rows.part" "$W/pack" || { say "the rows couldn't be packed"; exit 1; }
+  tar -C "$OUT" --exclude='*.part' --exclude='*.new' --exclude='*.moves.csv' -cJf "$W/rows.part" . && mv "$W/rows.part" "$W/pack" || { say "the rows couldn't be packed"; exit 1; }
   for wait in 2 4 8 16 0; do
     mkdir -p $ROWS; cp "$W/pack" $f; git add -f $f; git commit -qm "$1" --allow-empty -- $f 2>> "$W/push.txt"
     git push -q "${REMOTE:-origin}" "HEAD:refs/heads/$BRANCH" 2>> "$W/push.txt" && [ "$(git ls-remote "${REMOTE:-origin}" "refs/heads/$BRANCH" | cut -f 1)" = "$(git rev-parse HEAD)" ] && [ "$(git hash-object "$W/pack")" = "$(git rev-parse -q --verify "HEAD:$f")" ] && exit 0
@@ -57,7 +58,7 @@ cards() { # NAME RIVER_SHA256 BUILD...: the folder with the card groups, built i
 
 if [ "${1:-}" != run ]; then
   ! runs || { echo "It runs already."; exit 0; }
-  for n in $JOBS; do case $n in small|bot|second);; *) fail "nobody is called $n: small, bot or second";; esac; done
+  for n in $LIST; do [[ $n =~ ^(small|bot|second):(next|exam-0\.2|exam-0\.15|exam-0\.1):[0-9]+$ ]] || fail "$n in LIST isn't WHO:FORM:BLOCKS"; done
   [ -z "$(git ls-files $ROWS)" ] || git checkout -q HEAD -- $ROWS      # a pack that a stop left uncommitted: it is made anew from $W
   rm -f "$W/over" "$W/end"; [ -z "$(git status --porcelain -uno)" ] || fail "there are changes here that aren't committed"
   for c in "$COMMIT" $BASE; do git cat-file -e "$c^{commit}" 2>/dev/null || git fetch -q origin "$c" || fail "commit $c can't be fetched"; done
@@ -65,10 +66,10 @@ if [ "${1:-}" != run ]; then
   # The rows of an earlier start, wherever the branch's history holds them: another job's start takes them off its tip.
   if [ ! -e "$PACK" ]; then for c in $(git log --full-history --format=%H HEAD -- "$PACK" 2>/dev/null); do git cat-file -e "$c:$PACK" 2>/dev/null && { mkdir -p $ROWS; git show "$c:$PACK" > "$PACK"; break; }; done; fi
   [ ! -e "$PACK" ] || tar -xJf "$PACK" -C "$OUT" --skip-old-files || fail "the rows of before can't be unpacked"
-  ! ls "$OUT"/*/done > /dev/null 2>&1 || [ "$(cat "$OUT/settings" 2>/dev/null)" = "$MACHINE $JOBS" ] || fail "this machine has rows of another share: $(cat "$OUT/settings" 2>/dev/null). Another W= for these"
-  echo "$MACHINE $JOBS" > "$OUT/settings"
+  ! ls "$OUT"/*/*.csv > /dev/null 2>&1 || [ "$(cat "$OUT/settings" 2>/dev/null)" = "$MACHINE" ] || fail "this machine has rows of another share: $(cat "$OUT/settings" 2>/dev/null). Another W= for these"
+  echo "$MACHINE" > "$OUT/settings"
   setsid nohup bash $J/play.sh run >> "$W/said.txt" 2>&1 < /dev/null & echo $! > "$W/pid"
-  say "machine $MACHINE ($JOBS): started from $COMMIT"; exit 0
+  say "machine $MACHINE ($LIST): started from $COMMIT"; exit 0
 fi
 
 # --- the detached part ---
@@ -100,32 +101,30 @@ EACH=${EACH:-16} SEED=1322601
 [ -n "${PRACTICE:-}" ] || [ "$EACH" = 16 ] || stop "EACH is for the try"
 run() { "$@" < /dev/null & echo $! > "$W/playing"; wait $!; }
 
-evenings() { # STRANGER FIRST FOLDER
-  local x=${!1} form to line thinks
-  for form in $FORMS; do
-    to=$3/$form; [ ! -s "$to.csv" ] || continue
-    rm -rf "$to.part"; mkdir -p "$to.part"
-    line=0.2; [ $form = next ] || line=${form#exam-}
-    thinks=$(plain $line); [ $form = next ] || thinks="$thinks&deals=2&margin=0.7"
-    run "$W/bin/striker" --file "$OURS" --strangers "$x;$x;$x;$x" --who fits:trap-quiet:plan:D --plan "$J/saver-$line.txt" --seed $SEED --first $2 --sessions $EACH --threads 4 --council "$thinks$PLANS" --thinks "$thinks" --mind 60 --sample 6 --to "$to.part" || return 1
-    python3 -I $J/read.py keep "$to.part" $line "$to.csv" && rm -rf "$to.part" || return 1
-  done; }
+evenings() { # STRANGER FIRST FOLDER FORM
+  local x=${!1} form=$4 to=$3/$4 line thinks
+  rm -rf "$to.part"; mkdir -p "$to.part"
+  line=0.2; [ $form = next ] || line=${form#exam-}
+  thinks=$(plain $line); [ $form = next ] || thinks="$thinks&deals=2&margin=0.7"
+  run "$W/bin/striker" --file "$OURS" --strangers "$x;$x;$x;$x" --who fits:trap-quiet:plan:D --plan "$J/saver-$line.txt" --seed $SEED --first $2 --sessions $EACH --threads 4 --council "$thinks$PLANS" --thinks "$thinks" --mind 60 --sample 6 --to "$to.part" || return 1
+  python3 -I $J/read.py keep "$to.part" $line "$to.csv" && rm -rf "$to.part"; }
 
 (while sleep "${EVERY:-900}"; do push "$NAME: rows, unread" loop; done) & LOOP=$!; trap 'kill $LOOP 2>/dev/null' EXIT
-read -ra who <<< "$JOBS"; have=0 wrong=; declare -A LONG; end=$(date -u -d "${UNTIL:-2027-01-01 07:30}" +%s); say "it plays until $(date -u -d @$end +%F\ %H:%M) UTC"
-# Every machine of a group plays every Nth block. The clock or a stop, never a figure, says where the list ends.
-for ((r = 0; r < ${BLOCKS:-10000}; r++)); do
-  job=${who[r % ${#who[@]}]} size=$EACH; case $job in small) at=0;; bot) at=1000;; second) at=2000;; esac
-  first=$((at + size * (r / ${#who[@]} * N + M - 1))); f=$OUT/$job-$(printf %04d $first)
-  [ ! -s "$f/done" ] || { have=$((have + 1)); continue; }
-  now=$(date +%s); [ ! -e "$W/end" ] || break
-  [ $((now + ${LONG[$job]:-600})) -lt $end ] || continue 1
-  mkdir -p "$f"
-  for again in 1 2; do
-    evenings $job $first "$f" > "$W/$(basename "$f").txt" 2>&1 && date -u +%FT%TZ > "$f/done" && break; [ ! -e "$W/end" ] || break; done
-  took=$(($(date +%s) - now)); LONG[$job]=$took
-  if [ -s "$f/done" ]; then have=$((have + 1)); say "$(basename "$f"): $size in $took s"
-  elif [ ! -e "$W/end" ]; then wrong="$(basename "$f"): $(tail -c 150 "$W/$(basename "$f").txt" | tr '\n' ' ')"; say "CRASHED TWICE: $wrong"; fi
+have=0 wrong=; declare -A LONG; end=$(date -u -d "${UNTIL:-2027-01-01 07:30}" +%s); say "it plays until $(date -u -d @$end +%F\ %H:%M) UTC"
+# Every machine of a group plays every Nth block. The list, the clock or a stop says where it ends, never a figure.
+for n in $LIST; do
+  IFS=: read -r job form blocks <<< "$n"; case $job in small) at=0;; bot) at=1000;; second) at=2000;; esac
+  for ((r = 0; r < blocks; r++)); do
+    first=$((at + EACH * (r * N + M - 1))); f=$OUT/$job-$(printf %04d $first); name=$job-$first-$form
+    [ ! -s "$f/$form.csv" ] || { have=$((have + 1)); continue; }
+    now=$(date +%s); [ ! -e "$W/end" ] || break 2
+    [ $((now + ${LONG[$job]:-600})) -lt $end ] || break
+    mkdir -p "$f"
+    for again in 1 2; do evenings $job $first "$f" $form > "$W/$name.txt" 2>&1 && break; [ ! -e "$W/end" ] || break; done
+    took=$(($(date +%s) - now)); LONG[$job]=$took
+    if [ -s "$f/$form.csv" ]; then have=$((have + 1)); say "$name: $EACH in $took s"
+    elif [ ! -e "$W/end" ]; then wrong="$name: $(tail -c 150 "$W/$name.txt" | tr '\n' ' ')"; say "CRASHED TWICE: $wrong"; fi
+  done
 done
 say "it ends: $have blocks"; touch "$W/over"
 for _ in $(seq 60); do push "$NAME: ALL ITS ROWS ARE THERE, $have blocks$([ -z "$wrong" ] || echo ", ONE BLOCK CRASHED: ${wrong:0:120}")" && { say "DONE AND PUSHED"; exit 0; }; sleep 60; done
