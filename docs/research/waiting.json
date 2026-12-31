@@ -288,11 +288,11 @@
    "name": "more-sizes",
    "worth": "big",
    "what": "The thinking may offer more bet sizes than our file knows",
-   "figure": "on paper yes: a quarter, a third and three quarters of the pot more, for our bot alone, are worth +0.36 ± 0.05 bb/100 against a perfect opponent (0.15 was asked). In main, off, and the kit stands: eight free machines with the outside bot's file for an hour and a half, to about 0.06 bb/100. It starts when tonight's exam frees them",
+   "figure": "on paper yes: a quarter, a third and three quarters of the pot more, for our bot alone, are worth +0.36 ± 0.05 bb/100 against a perfect opponent (0.15 was asked). In main, off. The test of our whole bot plays on the manager's machine since 02:41 UTC on 31 December, all four tables in turn, the outside bot's among them, until 12:30 UTC; then it is read once",
    "where": "docs/research/runs/exam/thinker/more_sizes/README.md",
    "state": "running",
    "waits_for": [],
-   "who": "claude/fresh-eyes-1 since 13:36 UTC on 30 December",
+   "who": "claude/fresh-eyes-1 (the kit, the reading); the manager's machine since 31 December, 02:41 UTC",
    "look_again": "2026-12-31"
   },
   {
@@ -1106,7 +1106,7 @@
    "name": "other-stack-depths",
    "worth": "big",
    "what": "Our bot when the stacks are not 100 blinds: 25 to 300, and a different one at every seat",
-   "figure": "the free book for 50 blinds: GO on all four rows (15:08 UTC on 30 December). With the thinking on +1.53 ± 0.56 ahead of our real file among strangers there and +1.79 ± 0.68 at the weak tables (`formula` -1.36 ± 1.10), both attackers take far less. A paid file would add 0.60 ± 0.61 at most with the thinking on and isn't asked for (20:12 UTC). The exam of the whole bot at 50 blinds is written and tried (`stack_sizes/exam_50/PLAN.md`, about 8 hours on 16 free machines); it is played after tonight's two exams, with the bot that is our best then. The owner's yes to locked copies of the book and its two strangers came on 31 December, 00:46 UTC",
+   "figure": "the free book for 50 blinds: GO on all four rows (15:08 UTC on 30 December). With the thinking on +1.53 ± 0.56 ahead of our real file among strangers there and +1.79 ± 0.68 at the weak tables (`formula` -1.36 ± 1.10), both attackers take far less. A paid file would add 0.60 ± 0.61 at most with the thinking on and isn't asked for (20:12 UTC). The exam of the whole bot at 50 blinds is written and tried (`stack_sizes/exam_50/PLAN.md`, about 8 hours on 16 free machines); it is played after tonight's two exams, with the bot that is our best then. The rest of the question is answered (31 December, 03:08 UTC): among strangers the hole is 3.6 ± 0.8 at 50 blinds and 5.8 ± 2.3 at 200 with the thinking on, no cheap mend closes it, a shelf of three books wins 1.3 ± 0.3 more where every seat has another stack. The owner's yes to locked copies of the book and its two strangers came on 31 December, 00:46 UTC",
    "where": "docs/research/runs/stack_sizes/training/free_check/README.md",
    "state": "running",
    "waits_for": [],
