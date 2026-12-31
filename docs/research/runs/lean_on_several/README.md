@@ -2,6 +2,27 @@
 
 31 December 2026, $0, offline, on one free machine, asked for by the manager. It adopts nothing and changes no gate. The plan below was written before the first figure; what came out stands first.
 
+## THE TURN (read once, 31 December 2026, 19:58 UTC): 0.5 is ahead of today at every table, but not as good as the step
+
+36,000 hands and about 5,000 turn decisions at each table, seeds 311 to 313. bb/100 over all hands, today's turn thinking is 0 (the plan is below, "The turn"):
+
+| | The outside bot | `second` | `small` | Together | Less the step |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| The step by the mean | +3.01 ± 0.53 | +1.58 ± 0.65 | -0.93 ± 0.71 | +1.22 ± 0.37 | 0 |
+| **Lean 0.5** | **+0.51 ± 0.16** | **+0.48 ± 0.19** | **+0.60 ± 0.20** | **+0.53 ± 0.11** | -0.69 ± 0.36 |
+| Lean 0.5 on `five` alone (the control) | +0.39 ± 0.17 | +0.38 ± 0.19 | +0.19 ± 0.16 | +0.32 ± 0.10 | -0.90 ± 0.36 |
+| Lean 0.75 | +1.03 ± 0.25 | +0.71 ± 0.28 | +0.87 ± 0.31 | +0.87 ± 0.16 | -0.35 ± 0.35 |
+
+- **The manager's line for 0.5, the one that will be acted on: yes.** Over today by 5.0 errors at the three tables together (3 were asked), and behind at none.
+- **The stricter second question for 0.5, measured against the step: no.** The step by the mean wins 0.69 ± 0.36 more, 1.9 errors.
+- **The plan's own question, 0.75 against the step: a yes that is worth nothing.** It is behind the step by 0.350 with an error of 0.354, so it is "within one error" by a hair, and at no table behind today. A coin could have said the other thing.
+- **So on the turn leaning is safe but small, and the step is larger but uneven.** The step wins most at the outside bot's table and falls behind at `small` again, by 1.3 errors. On the river leaning beat the step because the step lost 5 there at `small`; here it lost only 0.9.
+- **`five` alone at 0.5 is over today by 3.2 errors and behind at none.** It was only the control here, so that is a look, not an answer.
+- **The turn brings about half of what the river does** (+0.53 beside +1.14 at 0.5). Whether the two simply add up in the whole bot isn't known.
+- **What an enemy makes of it on the turn isn't measured.** The program that works it out knows only rivers.
+
+Output of the reader: `turn.txt`. Rows: this branch, `rows/turn-search-road-1.tar.xz` (the hands of blocks 2 to 5 at the outside bot's table), and the machines' branches.
+
 ## OUR OWN FILE ALONE (read once, 31 December 2026, 19:25 UTC): yes at 0.75, but there the other files are worth as much again
 
 240,000 fresh hands at each table, seeds 1,322,481 to 483. bb/100 over all hands, today's river thinking is 0 (the plan is below, "Our own file alone"):
