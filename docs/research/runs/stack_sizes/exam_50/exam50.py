@@ -498,7 +498,7 @@ def sizes(cfg):
         words = {**{by: w for by, _, w in LINES}, **{k: "five weak ones" for k in cfg["weak"]}, "told": "the told bot at five weak ones", "fcpa6": "the attackers", "wide-t": "the attackers"}.get(p["by"], "looks at itself, 100 and 75 blinds")
         h[words] = h.get(words, 0) + 4 * hours_of(cfg, p)
     print("\n| Part | Core hours |\n| --- | ---: |\n" + "\n".join(f"| {k} | {v:.1f} |" for k, v in h.items()) + f"\n| **all** | **{sum(h.values()):.0f}** |")
-    print("\n| Free machines | Hours from the start to the last row |\n| ---: | ---: |\n" + "\n".join(f"| {n} | {max(x for x, _ in machines(cfg, n)):.1f} |" for n in (16, 12, 8, 4)))
+    print("\n| Free machines | Hours from the start to the last row |\n| ---: | ---: |\n" + "\n".join(f"| {n} | {max(x for x, _ in machines(cfg, n)):.1f} |" for n in (17, 16, 12, 8)))
     usual = {"knows 50": 1.5, "knows 100": 1.0, "sixty": 1.0, "uneven strong": 0.7, "uneven mixed": 0.4, "formula": 0.0, "amateur": 1.5, "learned": 2.0, "told": 1.0, "fcpa6": -20.0, "wide-t": -50.0}
     print("\n| It truly wins this much more, bb/100 | Chance of a pass | What refuses it most often |\n| --- | ---: | --- |")
     for words, x in (("**as I guess it**: " + ", ".join(f"{k} {v:+g}" for k, v in list(usual.items())[:9]), {}), *((f"the same, `formula` {v:+g}", {"formula": v}) for v in (0.5, -0.5, -1.0, -1.5, -2.0)),

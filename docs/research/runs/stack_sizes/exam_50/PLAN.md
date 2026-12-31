@@ -1,6 +1,6 @@
 # An exam at 50 blinds: may the second book go on the shelf?
 
-**Status: THE FREE LOOK COMES FIRST, 31 December 2026, 06:20 UTC.** The look at five `formula` (below) is ready for the machines, in five shares of about an hour. The exam itself is being closed: its table of sizes and hours below is still the one of 30 December. Nothing is played for this exam yet, nothing is adopted, and no rule of another exam changes. $0, on free machines.
+**Status: CLOSED, 31 December 2026, 06:36 UTC.** From this commit on nothing in this folder changes any more: not a hand, not a limit, not a program. **Its first counted hand waits for the free look** at five `formula` ("Before 16 machines", below): two errors or more behind there, and the exam isn't played. Nothing is played for it yet, nothing is adopted, and no rule of another exam changes. $0: 17 free machines, 7 to 9 hours.
 
 **The warning first: at five `formula` the bot may be behind.** In the free check, with everybody at 50 blinds and the thinking on, the new book lost there what it won with the plain file: **-1.36 ± 1.10** (plain +2.28 ± 0.36). The other two weak kinds were clearly ahead. If that is true of the whole bot too, this exam refuses the book, whatever it wins elsewhere. So the first step is a free look at that one table ("Before 16 machines").
 
@@ -21,10 +21,10 @@
 | --- | --- | --- |
 | Strong strangers (50, 60 and uneven stacks), the attackers, the check that nothing changes at 100 and 75 blinds | `next`, our best bot where no second one of ours sits, since 31 December 2026, 05:12 UTC ([`FROZEN_NEXT.md`](../../exam/told/FROZEN_NEXT.md)). It is told that nobody else at the table is one of ours, and it plans its later moves against weak players | it is the one that would play there |
 | Five weak ones; two weak ones among three strangers | the best bot of 30 December ([`FROZEN_BRAVER.md`](../../exam/braver/FROZEN_BRAVER.md)), which still plays wherever a second one of ours sits | with `next` nothing can be read there, see below |
-| Five weak ones once more, on the page | `next`, 60,000 hands of each kind | it decides only if it is two errors or more behind over all three kinds together |
+| Five weak ones once more, on the page | `next`, 30,000 hands of each kind | it decides only if it is two errors or more behind over all three kinds together |
 
 - **Why not `next` at every table** (measured on 31 December, practice cards, spread and seconds only). With `next` in both chairs at five weak ones one hand is off by 10 to 20 blinds, against 2.4 with the bot of 30 December; the told exam's counted hands say the same (15.6, 13.7 and 10.2 blinds). Two bots that both plan against the very people soon play different hands, in big pots with many players. The look's 60,000 hands would have an error of 4 to 6 bb/100, and the limit of -2 for each weak kind would refuse a book that is truly level 99 times in 100. The plan's errors would take 17 machines about a week.
-- **What that leaves open:** whether planning goes as well with the new book as with the old one at weak tables. I expect the book to matter less to `next` than to the bot before it, because it leaves the book sooner. That is a guess, and the 180,000 hands on the page see only a loss of 6 bb/100 or more.
+- **What that leaves open:** whether planning goes as well with the new book as with the old one at weak tables. I expect the book to matter less to `next` than to the bot before it, because it leaves the book sooner. That is a guess, and the 90,000 hands on the page see only a loss of 9 bb/100 or more.
 - `exam50.py close` refuses to begin unless both names are, letter for letter, those of `app/play/bots.py` (`ALONE` and `COUNCIL`) and of their frozen pages.
 - The second name is made from the first by a program: the file and its mend are taken out, the list of books is put in, and nothing else is touched. `exam50.py names` prints both.
 - **On a shelf the council tells every book's thinking what the others hold on the river** (`hands=posterior@river`), and the shelf's rule says who answers. That is built since 30 December (commit `61d3af7b2`, in main).
@@ -94,6 +94,7 @@ These are the limits of the exams before, moved to 50 blinds. **New are three, a
 | five of `formula` | 200,400 | 3.04 bb | 0.68 | 0.48 |
 | five of `amateur` | 100,200 | 3.06 bb | 0.97 | 0.68 |
 | five of `learned` | 60,000 | 2.11 bb | 0.86 | 0.61 |
+| the told bot at all three weak kinds | 90,000 | 15.6 and 13.7 and 10.2 bb | 4.45 | |
 | all three weak kinds | 360,600 | | 0.49 | 0.34 |
 | fcpa6 | 10,000 (once) | 4.6 bb | 4.60 | |
 | wide-t | 1,000 (once) | 5.0 bb | 15.81 | |
@@ -106,36 +107,38 @@ These are the limits of the exams before, moved to 50 blinds. **New are three, a
 | five weak ones | 263.7 |
 | strangers with a shelf of their own, every seat its own stack | 20.7 |
 | two weak ones and three such strangers, every seat its own stack | 80.5 |
+| the told bot at five weak ones | 56.7 |
 | the attackers | 27.8 |
 | looks at itself, 100 and 75 blinds | 3.7 |
-| **all** | **509** |
+| **all** | **566** |
 
 | Free machines | Hours from the start to the last row |
 | ---: | ---: |
-| 16 | 8.3 |
-| 12 | 11.0 |
-| 8 | 16.3 |
-| 4 | 32.2 |
+| 17 | 8.7 |
+| 16 | 9.2 |
+| 12 | 12.2 |
+| 8 | 18.0 |
 
 | It truly wins this much more, bb/100 | Chance of a pass | What refuses it most often |
 | --- | ---: | --- |
-| **as I guess it**: knows 50 +1.5, knows 100 +1, sixty +1, uneven strong +0.7, uneven mixed +0.4, formula +0, amateur +1.5, learned +2 | 95% | five of formula (2%) |
-| the same, `formula` +0.5 | 96% | strangers who practised with 100, everybody has 50 (1%) |
-| the same, `formula` -0.5 | 84% | five of formula (12%) |
-| the same, `formula` -1 | 53% | five of formula (46%) |
+| **as I guess it**: knows 50 +1.5, knows 100 +1, sixty +1, uneven strong +0.7, uneven mixed +0.4, formula +0, amateur +1.5, learned +2, told +1 | 93% | two weak ones and three such strangers, every seat its own stack (2%) |
+| the same, `formula` +0.5 | 94% | two weak ones and three such strangers, every seat its own stack (2%) |
+| the same, `formula` -0.5 | 83% | five of formula (12%) |
+| the same, `formula` -1 | 51% | five of formula (45%) |
 | the same, `formula` -1.5 | 18% | five of formula (81%) |
-| the same, `formula` -2 | 3% | five of formula (97%) |
-| the same, strangers who practised with 50 +1 | 78% | no clear win (18%) |
-| the same, strangers who practised with 50 +0.75 | 48% | no clear win (49%) |
-| the same, strangers who practised with 50 +0.5 | 26% | no clear win (73%) |
+| the same, `formula` -2 | 2% | five of formula (97%) |
+| the same, strangers who practised with 50 +1 | 76% | no clear win (19%) |
+| the same, strangers who practised with 50 +0.75 | 46% | no clear win (51%) |
+| the same, strangers who practised with 50 +0.5 | 25% | no clear win (74%) |
 | the same, uneven stacks level | 87% | two weak ones and three such strangers, every seat its own stack (8%) |
 | nothing anywhere | 0% | no clear win (100%) |
 <!-- end of sizes -->
 
-- **A pass hangs on two things: `formula`, and how far ahead the book really is among strangers who practised with 50.** If both are as I guess, it passes 95 times in 100. If `formula` is where the free check saw it (-1.4), about 1 time in 4. If nothing is won anywhere, never.
+- **A pass hangs on two things: `formula`, and how far ahead the book really is among strangers who practised with 50.** If both are as I guess, it passes 93 times in 100. If `formula` is where the free check saw it (-1.4), about 1 time in 4. If nothing is won anywhere, never.
 - **My guess of the truth** is the free check's figure where there is one (+1.5 among strangers, +1.5 to +2 at `amateur` and `learned`), and 0 at `formula`, because the council plays there once it knows a player, and it wasn't in the free check. The others are guesses and nothing more.
 - **Where the hands go:** `formula` gets twice as many as `amateur` and three times as many as `learned`, because the verdict is likeliest to turn there. The outside bot's table is three times as loud as the other strangers' and gets three times their hands.
-- **The hours** are from the start line to the last row, half an hour of building included.
+- **The hours** are from the start line to the last row, half an hour of building included. They hold a fifth more than was measured, for opening the files: without it 17 machines need 7.3 hours and not 8.7.
+- **One size was cut on the day it was closed,** because the exam should fit into about 8 hours: the hands with `next` at five weak ones, from 60,000 to 30,000 of each kind. That saves nearly an hour, and their error over all three kinds is 4.5 bb/100 instead of 3.2. They are there for the eye. Nothing that decides otherwise was made smaller: with everything as before, 17 machines would need 9.5 hours.
 
 **What was measured** (30 December, the real files, practice cards, eight sessions of 300 hands a table; no mean was printed). The plan reckons with a quarter more noise than this, because eight sessions know it no better, and a fifth more time for opening the files:
 
@@ -148,7 +151,7 @@ These are the limits of the exams before, moved to 50 blinds. **New are three, a
 | the same, two `formula` / two `amateur` | 1.98 / 0.47 bb | 43 / 55 | 1.01 / 1.34 |
 | fcpa6 (240 hands) / wide-T (80 hands) | 3.7 / 3.7 bb | | 4.0 / 43 |
 
-**Two holes in it:** `small` and `second` aren't on this machine. Where they sit beside `mwi50` and `odd50`, two lab files stood in for them, and their own tables weren't measured at all; the plan reckons with 1.3 there. `exam50.py measure` on the first machine that has them says it before the exam is closed.
+**Two holes in it:** `small` and `second` aren't on this machine. Where they sit beside `mwi50` and `odd50`, two lab files stood in for them, and their own tables weren't measured at all; the plan reckons with 1.3 there. `exam50.py measure` on a machine that has them could say it. If they are twice as loud as that, the chance of a pass falls a little and no limit changes.
 
 **The ruler** is the one of the exams before (`apart:NEW than OLD`): each bot plays its own sessions on the same cards, and every move that differs from the plain file is priced by playing on. Here the new bot stands on another file, so nearly every move of its own is priced, more than one a hand. I tried a second way on the same practice hands at five `formula`: each bot over the file that it stands on. It is no better, and it would still need the two files' own difference on top:
 
@@ -176,7 +179,7 @@ bash docs/research/runs/stack_sizes/exam_50/look.sh look        # what it is doi
 bash docs/research/runs/stack_sizes/exam_50/look.sh stop        # ends it and pushes what is whole; the same line goes on where it was
 ```
 
-**Two machines can measure meanwhile:** the same line with `MACHINE=measure-1/2` and `measure-2/2`. They play four practice sessions at each other kind of table and push `look-B-rows/measured-1-of-2.txt`: how far a hand is off and the seconds a hand, never a mean. With that the exam's sizes are set before it is closed. They need the exam's other files too (`mwi50`, `odd50`, `small`, `second`, the outside bot) and leave out what isn't there.
+**Two machines can measure meanwhile:** the same line with `MACHINE=measure-1/2` and `measure-2/2`. They play four practice sessions at each other kind of table and push `look-B-rows/measured-1-of-2.txt`: how far a hand is off and the seconds a hand, never a mean. It would say the hours better; the sizes stay as they are. They need the exam's other files too (`mwi50`, `odd50`, `small`, `second`, the outside bot) and leave out what isn't there.
 
 It comes back at once, builds the engine and the card tables, checks every file against its sha256, plays, and pushes its rows unread every 15 minutes. Its last headline is `50 BLINDS, THE LOOK, SHARE 3 OF 5: ALL ITS ROWS ARE THERE`. Nobody reads a row. I collect them and read once, when all 200 sessions are there.
 
@@ -210,12 +213,12 @@ If the answer is no, nothing here changes.
 | Dealing the parts to the machines, pushing, helping, checking the files, the reader's look at itself | was there: `../../exam/told/told.py`, used as it is |
 | [`exam50.py`](exam50.py): the tables, the two names, the lists of books on every machine, this rule, the page, the sizes | **new, built** |
 | [`look.py`](look.py): the free look at five `formula`. [`settings.json`](settings.json), [`free.sh`](free.sh), [`START.md`](START.md) | **new, built** (`free.sh` is the told exam's with other names; `exam50.py close` makes it anew, so what is mended there is mended here) |
-| `tools/exam/tests/test_exam50.py`: a made-up win, a tie and every broken limit are read rightly; one changed move at 100 or 75 blinds refuses; no two parts have the same cards; the machines play everything once | **new, 47 tests pass,** on main and on the state that the told exam plays with |
+| `tools/exam/tests/test_exam50.py`: a made-up win, a tie and every broken limit are read rightly; one changed move at 100 or 75 blinds refuses; no two parts have the same cards; the machines play everything once | **new, 47 tests pass** |
 | Tried on the real files | done on 30 December: every kind of table opens and plays, 80 to 2,400 practice hands each; the file under a second name read exactly 0; with 100 and with 75 blinds no move differed in 93 decisions |
-| The council's guess told to the thinking on a shelf (`hands=`), needed if `next` or `safe` of the told exam becomes our best bot | **new, built:** commit `61d3af7b2`, waits to be taken into main |
+| The council's guess told to the thinking on a shelf (`hands=`), needed since `next` is our best bot | **new, built:** commit `61d3af7b2`, in main |
 | Locked copies of `free50`, `mwi50`, `odd50` for the machines | **done,** 31 December, 05:13 UTC: stored, fetched again, unlocked and compared, all three right |
 | Seeds and people for the counted hands | given and registered, 31 December |
-| A tried start of `free.sh` on two machines | **missing.** The files can be fetched now, so it can be done when two machines are free |
+| A tried start of `free.sh` | **done,** 31 December, on one machine with a throwaway branch: the third of three machines played its 15 parts, 10 practice hands each, all kinds of table but the outside bot's, `second`'s and `small`'s. It pushed, wrote its headline and began to help. Stopped, its folder taken away and started again, it took its rows back from the branch. At 75 and at 100 blinds no move differed. The fetching of the locked files is not in it |
 
 ## What this exam doesn't see
 
@@ -228,7 +231,7 @@ If the answer is no, nothing here changes.
 
 ## How to play it
 
-1. The manager gives the seeds, the people and the passes of the locked files (never in this repository), and the owner says yes to the exam.
-2. `exam50.py measure` once on a free machine if the best bot changed since. Then `exam50.py close`, one commit, and nothing in this folder changes any more.
+1. Done on 31 December: the seeds and the people are given, the locked files are stored, `exam50.py close` has held both names against `app/play/bots.py`. The passes of the locked files come from the manager, never in this repository.
+2. The look's rows are read. If the shelf is two errors or more behind there, it ends here.
 3. `exam50.py start COMMIT BRANCH BRANCH ..` prints the text for the machines ([`START.md`](START.md)).
 4. Every machine pushes its rows unread. When all are there: `exam50.py collect BRANCH ..`, then `exam50.py read`, once.
