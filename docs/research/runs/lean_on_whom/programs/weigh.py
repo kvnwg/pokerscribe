@@ -15,7 +15,7 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 W = os.environ["W"]
-CARDS = {"ours": "k60", "A": "k60s", "A2": "k60u", "B": "k40t", "B2": "k40u", "C": "c35", "C2": "c35u", "L1": "l25", "L2": "l15", "L3": "l30", "L4": "l40", "L5": "l10"}
+CARDS = {"ours": "k60", "A": "k60s", "A2": "k60u", "B": "k40t", "B2": "k40u", "C": "c20", "C2": "c20u", "L1": "l25", "L2": "l15", "L3": "l30", "L4": "l40", "L5": "l10"}
 LIBRARY = ("L1", "L2", "L3", "L4", "L5")
 TABLES = {"A": 1322701, "B": 1322702, "C": 1322703, "ours": 1322704}
 STRANGERS = ("A", "B", "C")

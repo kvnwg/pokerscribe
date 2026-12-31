@@ -31,7 +31,7 @@ Ours, A and B are the siblings' files. **New:** a third stranger, C, and five fi
 | --- | --- | ---: | ---: |
 | *Strangers:* A | `six-mwi`: `six-lean` with limps from every seat and a raise more | 60 | 35 min |
 | B | `third`, odd sizes, 3 blinds to open | 40 | 4 min |
-| C | `wide`, five bets and two raises | 35 | 15 min |
+| C | `wide`, five bets and two raises | 20 | 15 min |
 | *Library:* 0 | ours: `five` | 60 | 60 min |
 | 1 | `six-lean`, few bets | 25 | 8 min |
 | 2 | `six`, opens to 6 blinds too | 15 | 10 min |
@@ -40,6 +40,8 @@ Ours, A and B are the siblings' files. **New:** a third stranger, C, and five fi
 | 5 | `high`: 3.6 blinds to open, bets of 0.8 to 2.2 pots | 10 | 8 min |
 
 None has a stranger's bets or his number of groups. (B's 40 groups are file 4's number too, with other groups and other bets.)
+
+**Changed at 21:45 UTC, before any figure:** C was to have 35 groups and a tree of its own for every stack depth; that needs over 17 GB. Now 20 groups, and depths near each other share their play, as in our file and in A.
 
 ## 2. Whole sessions
 
