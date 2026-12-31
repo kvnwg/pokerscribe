@@ -1,4 +1,4 @@
-# The told exam of next: passes the tables, BUT NOT TO BE ADOPTED YET: the owner's line on what a cheat may take isn't in the settings
+# The told exam of next: passes: adopted on the owner's word, for tables where nobody else is ours
 
 Today's best is `B` of the braver exam, untold ([its frozen page](../braver/FROZEN_BRAVER.md)): `five` with its mend, `D`'s thinking and the council with the words `pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0.02`. What it won there over the best bot before it is added wherever somebody is held against that bot without its thinking or against the fixed file, with its error. next is a bot that never sat in the braver exam. **What is in it,** as it was typed into the settings:
 
@@ -30,7 +30,7 @@ Why this verdict:
 
 **The word is right only where nobody else at the table is ours.** Whoever seats the bot says it, and with a second bot of ours at the table it must stay out.
 
-**What a cheat may take** is the owner's to say. His line isn't there yet.
+**What a cheat may take** is the owner's to say. The owner's "Switch to the new bot", 31 December 2026, 05:12 UTC, after he was told what somebody strong who has our files and pretends to be weak could take: about 4 bb/100 more than from the bot before, possibly 10, with a longer check still running (FROZEN_NEXT.md).
 
 ## Mixed tables: what next wins more than today's best
 

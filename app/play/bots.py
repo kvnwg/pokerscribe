@@ -21,7 +21,7 @@ COUNCIL = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat
 # Never where a second bot of ours sits. A test holds the page, the exam it passed and this line together.
 ALONE = "kinds=GTDR&notes=on&gate=on&hedge=0.3&salt=1&asked=12&set=0&home=seat&" \
         "pays=0.19&credit=60&copies=2&counts=now&lent=1&agree=off&bluffs=off&sizes=agree&pull=1:1:0.03&rise=0&door=0.02&" \
-        "fits=10:0.3&shout=1&ahead=12:2&trust=10:0.3&shared=off"
+        "fits=10:0.2&shout=1&ahead=12:2&trust=10:0.2&shared=off"
 # What that bot does beside it: on the river its council's guess of the others' cards goes into the thinking, and after a fourth raise that is called
 # it doesn't call the last chips with anything.
 GUESS, REST = "hands=posterior@river:", "unless=lost"
