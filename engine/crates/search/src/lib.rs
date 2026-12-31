@@ -59,6 +59,7 @@
 //!   (`docs/research/runs/pluribus_yardstick/`).
 
 pub mod adapt;
+pub mod adviser;
 pub mod adapt_host;
 pub mod agent;
 pub mod agents;
@@ -75,6 +76,7 @@ pub mod chairs;
 pub mod census;
 pub mod equity;
 pub mod floor;
+pub mod gears;
 pub mod grow;
 pub mod flop;
 pub mod leaf;

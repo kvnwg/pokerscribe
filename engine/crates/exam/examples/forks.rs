@@ -109,16 +109,25 @@ fn main() -> Result<(), String> {
     // has solved, so of two bots that think alike only the first one has to.
     let opened: Mutex<HashMap<String, (Shared, Chips)>> = Mutex::new(HashMap::new());
     let overs: Mutex<HashMap<String, (Arc<search::both::Searcher>, Chips)>> = Mutex::new(HashMap::new());
+    let solved: Mutex<HashMap<(String, Option<String>), Arc<search::over::Solved>>> = Mutex::new(HashMap::new());
     let over = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
         let mut overs = overs.lock().expect("no other thread died");
         let mut had = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
             if let Some(had) = overs.get(name) {
                 return Ok(had.clone());
             }
-            let new = search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))??;
+            let (new, ante) = search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))??;
+            // Any two on the same file and menu ask the same question again and again (`unless=lost` beside the one without it, say): the first answer serves both.
+            let named = search::over::Named::parse(name.strip_prefix(search::over::PREFIX).expect("it was opened"))?;
+            let solved = Arc::clone(solved.lock().expect("no other thread died").entry((named.base, named.menu)).or_default());
+            let new = (Arc::new(Arc::into_inner(new).expect("nobody else has it yet").remembering(solved)), ante);
             overs.insert(name.into(), new.clone());
             Ok(new)
         };
+        // With `adviser=` it thinks as the one without the word everywhere, and only its moves are others.
+        let whole = name;
+        let (name, adviser) = search::agents::over_without_adviser(name).transpose()?.map_or((name.to_string(), None), |(name, adviser)| (name, Some(adviser)));
+        let name = name.as_str();
         // With `unless=odd` it thinks as the one without the word up to somebody's odd raise, and with `more-turn=` up to the turn, so the two share that.
         let (under, more) = search::agents::over_without_sizes(name).transpose()?.map_or((name.to_string(), None), |(under, more)| (under, Some(more)));
         let (usual, ante) = match search::agents::over_without_rest(&under) {
@@ -130,8 +139,12 @@ fn main() -> Result<(), String> {
             }
         };
         overs.insert(under, (Arc::clone(&usual), ante));
-        let Some(more) = more else { return Ok((usual, ante)) };
-        Ok(overs.entry(name.into()).or_insert_with(|| (Arc::new(usual.weighing(more)), ante)).clone())
+        let own = match more {
+            Some(more) => overs.entry(name.into()).or_insert_with(|| (Arc::new(usual.weighing(more)), ante)).0.clone(),
+            None => usual,
+        };
+        let Some(adviser) = adviser else { return Ok((own, ante)) };
+        Ok(overs.entry(whole.into()).or_insert_with(|| (Arc::new(own.advised_by(adviser)), ante)).clone())
     };
     let chairs = number("--chairs", 6.0)? as usize;
     let filled = |name: &str, strategy: Shared| -> Result<Shared, String> {
@@ -142,6 +155,7 @@ fn main() -> Result<(), String> {
     };
     let with_ante = |name: &str| -> Result<(Shared, Chips), String> {
         if name.starts_with(search::over::PREFIX) && search::shelf::under(name).is_none() {
+            search::agents::needs_no_council(name)?;
             let (searcher, ante) = over(name)?;
             // The other names get their empty chairs filled where they are opened.
             return Ok((filled(name, searcher)?, ante));
@@ -402,6 +416,11 @@ fn main() -> Result<(), String> {
     });
     if let Some(e) = wrong.into_inner().expect("no panic") {
         return Err(e);
+    }
+    // A row of its own, only beside a bot with two gears: questions to the thinking after the flop with two in, and those that the high gear answered, all such bots together.
+    let [asked, high] = search::gears::asked();
+    if asked > 0 {
+        println!("{{\"gears\":[{asked},{high}]}}");
     }
     // Leaf values on the spot: the ends whose betting the file can't follow are checked down.
     let [ends, lost] = search::live::worked();
