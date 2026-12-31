@@ -1,5 +1,6 @@
-"""shut.py same PART PRICES | who SHUT PRICES | remedy SHUT PRICES SETTLE: WHOM_IT_SHUTS.md. SHUT: what shut.sh wrote, PART/KIND-EVENING.csv and -bits.csv; PRICES: the rows of the braver form (tighter.sh weak);
+"""shut.py same PART PRICES | who SHUT PRICES | remedy SHUT PRICES SETTLE | last SHUT RULE...: WHOM_IT_SHUTS.md. SHUT: what shut.sh wrote, PART/KIND-EVENING.csv and -bits.csv; PRICES: the rows of the braver form (tighter.sh weak);
 SETTLE: the costume's evenings of settle.sh. A share is of hands x players, by the notes when the hand began; one standard error by evenings.
+last: read once, at the very end: what a remedy gives back at the check people and at `gut`. RULE: floor:RATE, five:RATE or spread:Z, as `remedy` set them.
 """
 
 import csv
@@ -172,11 +173,28 @@ def steps_of(before):
     return x
 
 
+def floors_of(at):
+    own = {k: load(at / "own", k) for k in "GTDR"}
+    return [np.mean([(e.kind[-1, :, i, 1] + e.kind[-1, :, i, 4]).mean() / e.n for e in own[k]]) for i, k in enumerate("GTDR")]
+
+
+def last(shut_, *words):
+    at = Path(shut_)
+    floors = floors_of(at)
+    rules = [(w, (w.split(":")[0], float(w.split(":")[1]), floors)) for w in words]
+    for name, all_ in (("the check people", load(at / "check", "folk")), ("gut", load(at / "gut", "gut"))):
+        s1, s2 = (np.array([100 * shut(e, ("rate", r)).mean() for e in all_]) for r in (0.1, 0.2))
+        print(f"{name}, {len(all_)} evenings: shut by 10 + 0.2 {mean(s2)}%, by 10 + 0.1 {mean(s1)}%")
+        for word, rule in rules:
+            s = np.array([100 * shut(e, rule).mean() for e in all_])
+            half = (s1 - s) - 0.5 * (s1 - s2)
+            print(f"    {word}: shut {mean(s)}%, gives back {(s1 - s).mean() / (s1 - s2).mean():.0%}, {half.mean() / (half.std(ddof=1) / len(s) ** 0.5 or 1):+.1f} errors over a half")
+
+
 def remedy(shut_, prices, settle):
     at = Path(shut_)
     folk, weak = load(at / "braver", "folk"), {k: load(at / "braver", k) for k in WEAK}
-    own = {k: load(at / "own", k) for k in "GTDR"}
-    floors = [np.mean([(e.kind[-1, :, i, 1] + e.kind[-1, :, i, 4]).mean() / e.n for e in own[k]]) for i, k in enumerate("GTDR")]
+    floors = floors_of(at)
     print("floors, bits a hand of each kind's own people:", " ".join(f"{k} {f:+.3f}" for k, f in zip("GTDR", floors)))
     him = costume(settle)
     h = np.arange(len(him[0]))
@@ -202,4 +220,4 @@ def remedy(shut_, prices, settle):
 
 
 if __name__ == "__main__":
-    {"same": same, "who": who, "remedy": remedy}[sys.argv[1]](*sys.argv[2:])
+    {"same": same, "who": who, "remedy": remedy, "last": last}[sys.argv[1]](*sys.argv[2:])
