@@ -4,6 +4,7 @@ What our best bot wins more with other files of ours asked, or leant on, than wi
 when the set is whole (and for the check only when its error is small enough); until then only how many evenings there are, the errors, and how long it still takes. `--lab` in front, for
 rows of lab files alone: shows them anyway. Machines may have played different arms (ARMS=): a pick is whole when every arm of arms.txt has every evening. `--only b,c,d,g,h` in front: the
 arms of this pick, by letter or name, if some were never to be played. Whoever leaves one out says so before a figure is read.
+`--tonight` in front: the evening of 31 December, g and h alone with TURN=yes, by the rule of its own in README.md.
 """
 import json
 import math
@@ -22,6 +23,7 @@ FIRST = 1000            # the number of the first evening at every table
 SURE, STRANGE = 2.5, 1.5        # the check: so many errors over nothing at all four tables together, and at the three strangers' together
 BEHIND = 2.0            # and nowhere so many under it at a single table
 AT_SMALL = 1.0          # in the pick at `small` no more than so many
+TONIGHT, STRAIGHT, CHECKED = "g,h", 3.0, 2.0        # the evening of 31 December: these arms alone; at so many errors over nothing straight into the exam of the pieces, from so many on the check
 SHARP, AIM = 0.35, 0.33         # the check's error at most; what it is sized for
 SHORTEST = 200          # evenings a table, however small the pick's error was
 RARE = {"folds": (0,), "raises": (3,), "checks, calls": (1, 2)}     # steps that our bot itself makes less than once in 100, by what they are
@@ -141,9 +143,23 @@ def check(tables):
     return all_[0] >= SURE * all_[1] and strange[0] >= STRANGE * strange[1] and not behind(by), all_, strange, behind(by)
 
 
+def tonight(four):
+    """The rule for the evening of 31 December, for the arm that goes on. `four`: what it wins at all four tables together, and the error."""
+    errors = four[0] / four[1]
+    said = f"{four[0]:+.2f} ± {four[1]:.2f} at all four tables together, {errors:+.1f} errors over nothing"
+    if errors >= STRAIGHT:
+        return "exam", f"{said} ({STRAIGHT:.0f} are asked): STRAIGHT INTO THE EXAM OF THE PIECES, no check"
+    if errors >= CHECKED:
+        return "check", f"{said}, between {CHECKED:.0f} and {STRAIGHT:.0f}: THE CHECK DECIDES"
+    return "no", f"{said}, less than {CHECKED:.0f}: NO"
+
+
 def main(places):
     lab, only = places[0] == "--lab", None
     places = places[lab:]
+    now = places[0] == "--tonight"
+    if now:
+        places = ["--only", TONIGHT, *places[1:]]
     if places[0] == "--only":
         only, places = [letters().get(x, x) for x in places[1].split(",")], places[2:]
     how, name, evenings, rows, took, clock, who, made, steps = gather(places)
@@ -155,6 +171,7 @@ def main(places):
     short_ = lambda asks: " ".join(f"{x.split('=')[0]} {x.split('=')[1][:8]}" for x in asks.split("+")) if asks else "no other"
     for arm, its in who.items():
         print(f"{arm} ({how[arm]}): our own file and " + "; or ".join(f"{short_(asks)} ({n} packs)" for asks, n in its.items()))
+    assert not now or name != "check" and all("turn" in how[a] for a in rows), "--tonight is for the pick's rows, with TURN=yes"
     wanted = (only or list(letters().values())) if name != "check" else list(rows)
     # By arm, table: how many evenings aren't there.
     short = {a: {k: len(due - set(rows.get(a, {}).get(k, {}))) for k in TABLES} for a in dict.fromkeys([*wanted, *rows])}
@@ -199,7 +216,10 @@ def main(places):
                 print("{} less {}: {:+.2f} ± {:.2f}".format(one, other, *less(rows[one], rows[other])))
         goes, said = pick(rows)
         long = max(SHORTEST, enough(evenings, all_[goes][1])) if goes else 0
-        print("; ".join(said) + "\n" + (f"THE PICK: {goes}. Now SET=check PICK={goes} EVENINGS={long}: fresh ones, so many that its error comes to {AIM}, going by the error it had here" if goes else "NO PICK, SO THE ANSWER IS NO: nothing goes on to the check"))
+        way, words = tonight(all_[goes]) if now and goes else ("check", "")
+        if words:
+            said.append(f"{goes} goes on: {words}")
+        print("; ".join(said) + ("" if way != "check" else "\n" + (f"THE PICK: {goes}. Now SET=check PICK={goes}{' TURN=yes' if 'turn' in how[goes] else ''} EVENINGS={long}: fresh ones, so many that its error comes to {AIM}, going by the error it had here" if goes else "NO PICK, SO THE ANSWER IS NO: nothing goes on to the check")))
     if shown and name == "check" and set(next(iter(rows.values()))) == set(TABLES):
         for arm, tables in rows.items():
             holds, four, strange, ks = check(tables)

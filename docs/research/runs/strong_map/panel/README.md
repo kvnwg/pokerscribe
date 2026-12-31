@@ -1,6 +1,6 @@
 # The panel: which of our files do we ask, and how do we listen?
 
-31 December 2026, $0. **Status, 18:00 UTC: ready to start, with new arms. Of the first kit (commit 2727eb7ac, five arms) one machine played a part of its share; nobody looked at a row, and none of it counts here.**
+31 December 2026, $0. **Status, 18:17 UTC: ready to start. Tonight g) and h) alone are played, by a rule of their own (below). Of the first kit (commit 2727eb7ac, five arms) one machine played a part of its share; nobody looked at a row, and none of it counts here.**
 
 **Like you're five.** Our bot thinks, and then it may ask friends: "Is there a better move?" The friends are other files of ours. A friend who sees the cards just as our bot does makes the same mistakes, so his yes is worth nothing. So we ask friends who sorted the cards in their own way. Do we do what they like best on average, or only what nobody minds? Or do we go on thinking for ourselves, and just keep in mind that the other player may well play as our friends would?
 
@@ -60,6 +60,38 @@ The pick is whole when each of the seven arms has all its evenings. If one was n
 
 **What it can't say:** nothing about weak tables, where the council is open and nobody is asked, and nothing about an enemy who holds all of these files. Both belong into the exam.
 
+## Tonight: g) and h) alone (the manager's three changes, 31 December 2026, 18:06 UTC, before any hand of these arms was played)
+
+**What is played tonight:** the pick's 120 evenings at each of the four tables with `lean-most` (g) and `lean-own` (h) and nobody else, both leaning on the turn and the river (`ARMS=g,h TURN=yes`). Why: in 480,000 hands a table leaning wins at every table, where the step by the mean loses 4.8 at `small`; the arms that lean are far calmer; and one set of them fits before tonight's exam (about 20 hours of machines). **b, c, d, f and i aren't dropped:** they come on the same evenings in a later run, by the rule above.
+
+**The rule for tonight, in the place of the one above:**
+
+1. An arm that is more than 1 error behind at `small`, or 2 errors behind at any table, is out.
+2. g goes on over h only if it is **2 errors ahead of it,** evening by evening on the same cards; else h.
+3. What the one that goes on wins at all four tables together, each counted alike, over nothing: **at least 3 errors: straight into the exam of the pieces,** whose strong part has two tests on fresh cards of its own, and no check is played. **Between 2 and 3: the check decides,** as written above. **Less than 2: NO.**
+4. If the turn says NO on claude/search-road-1 (read there at about 20:30 UTC), these rows aren't used for the exam's form, whatever they say, and the river's own figures decide.
+
+- *How I read the first point (mine):* if one of the two is out, the other goes on alone and has to pass the third point by itself. If both are out, the answer is NO.
+- *What no check means (mine):* the figure that sends an arm into the exam is the pick's own, the better of two that much resemble each other, so it is flattered a little. Nothing is adopted by it; the exam decides on fresh cards.
+
+**To read it, once:** `python3 -B docs/research/runs/strong_map/panel/read.py --tonight rows/pick-2/*.tar.xz`. It refuses rows without `TURN=yes`, and shows no figure before all evenings of both arms at all four tables are there.
+
+**The machines don't all hold every file,** so each says which tables it plays (`TABLES=`). The shares are counted within them:
+
+| Machines | Tables | Shares |
+| --- | --- | --- |
+| shared-tree-1, exam-four-1 (with the outside bot, without `small`) | `TABLES=bot` | 1/2, 2/2 |
+| cheaper-safety-1, next-tree-lines-2, big-pots-1, exam-thinker-lines-6, one-bot-lines-amateur, better-reading-1, exam-thinker-review-1 | `TABLES=second,small,think` | 1/7 to 7/7, in this order |
+
+The start line of each, with its own K/N and its own branch:
+
+```
+SET=pick ARMS=g,h TURN=yes MADE=yes TABLES=bot COMMIT=<COMMIT, whole> MACHINE=K/2 BRANCH=<its own> bash docs/research/runs/strong_map/panel/play.sh
+SET=pick ARMS=g,h TURN=yes MADE=yes TABLES=second,small,think COMMIT=<COMMIT, whole> MACHINE=K/7 BRANCH=<its own> bash docs/research/runs/strong_map/panel/play.sh
+```
+
+About 2 to 2.5 hours for each of the nine, if 20 hours of machines are right. For the check it is the same line with `SET=check PICK=... EVENINGS=...` in the place of `SET=pick ARMS=g,h`.
+
 ## The sizes
 
 **The pick: about 35 hours of machines, 3 hours on twelve and 3.5 on ten; with `TURN=yes` about 40, 3.5 and 4. The check: about 30 for an arm that leans, 2.5 hours on twelve, and up to 70 for one that is asked, 6 hours on twelve.** Good to a factor of one and a half; after the first round `read.py` says it from the real rows, without a figure.
@@ -84,7 +116,7 @@ The pick is whole when each of the seven arms has all its evenings. If one was n
 Each machine (4 cores, 15 GB of memory, 5 GB of disk, $0) needs `five` in its small form with its mend, the four files in their small form, `small`, `second` and the outside bot with its cards, in `~/bots/NAME` or where the exams put them. All are looked for by their sha256. If one is missing the kit says which and stops, because every machine of a set has to play the same. Card groups that aren't in `~/abstraction` are built.
 
 ```
-git fetch origin <COMMIT>; git worktree add --detach ~/panel-tree-2 <COMMIT>; cd ~/panel-tree-2
+git fetch origin <COMMIT>; git worktree add --detach ~/panel-tree-3 <COMMIT>; cd ~/panel-tree-3
 SET=pick COMMIT=<COMMIT, whole> MACHINE=K/12 BRANCH=<a branch of its own> bash docs/research/runs/strong_map/panel/play.sh
 SET=pick bash docs/research/runs/strong_map/panel/play.sh look
 SET=pick bash docs/research/runs/strong_map/panel/play.sh stop
@@ -92,6 +124,7 @@ SET=pick bash docs/research/runs/strong_map/panel/play.sh stop
 
 - **The check:** the same line with `SET=check PICK=<the arm> EVENINGS=<the number>`, both as `read.py` said them. Machine 1 of it first measures the seconds a move with and without the picked files (about 5 minutes).
 - **Only some arms: `ARMS=h`,** or `ARMS=b,c,d`, by letter or name. A machine needs only the files that its arms use, so **`ARMS=h` starts without `near`, `elder`, `other` and `coarse`**. The rows join the others': the same evenings, the same cards, and to the last digit the same figures, whoever sat beside them. Each group of arms has shares of its own (say `ARMS=h` 1/4 to 4/4 and `ARMS=b,c,d,f,g,i` 1/8 to 8/8). Say `ARMS=` with `look` and `stop` too.
+- **Only some tables: `TABLES=bot`,** or `TABLES=second,small,think`. Only these tables' files are asked for, the shares are counted within them, and folder and pack have their names in them (`rows/pick-2/machine-1-of-2-gh-bot.tar.xz`). Say `TABLES=` with `look` and `stop` too. Each evening's cards hang on its table and its number alone, so it doesn't matter who plays it.
 - **One machine may play several shares:** when `MACHINE=1/12` is over, the same line with `2/12`, and so on.
 - The rows are pushed every 15 minutes, unread, one file on top of what the branch holds (`rows/pick-2/machine-K-of-12.tar.xz`). The last headline says that they are all there.
 - A file is never played with other card groups than its own (the engine compares the checksums), and two hands with every arm are played first, so that such a thing shows in the first minutes.
@@ -116,5 +149,8 @@ SET=pick bash docs/research/runs/strong_map/panel/play.sh stop
 - **Old names play as before:** the program before the panel and the first kit's gave the same rows to the byte for `next` with a second file and `adviser-when=shut` (480 decisions).
 - **All pieces in one name:** `the_pieces_together` has the panel's form in it, and the whole name of our best bot opens with it in every form (`engine/crates/exam/tests/whole.rs`).
 - **The sum by first steps** loses nothing, and each class is what a bot with that step alone wins (`a_sum_by_first_steps_says_what_each_step_wins` in `engine/crates/exam/tests/forks.rs`). With it and without it, the kit's four tables gave the same rows to the last digit (16 evenings of practice, 1,175 decisions).
+- **`TABLES=`:** with a stand-in for the ruler that only writes down how it is called, the nine shares above (1/2 and 2/2, 1/7 to 7/7) play the same 120 blocks as one machine alone, each block once and with the same words. Files of tables that aren't named are never asked for. With the real program a share of `TABLES=bot` played on a lab machine without `second` and `small`.
+- **Tonight's rule** was tried on made-up rows for every way it can go: g far ahead, g a little ahead, one of the two out, both out, 3 errors, between 2 and 3, under 2, an evening missing, rows without `TURN=yes`.
 - **The kit with lab files** (short evenings, practice, never counted): shares 1/2 and 2/2, a stop and going on, other files than before refused, the rows of a machine that is gone taken over, the check with its clock, pushes to a copy of the repository. The reader was tried on made-up rows for every branch of the rule.
-- **Not tried here:** the real files. If one of them isn't the right one, the first headline says so.
+- **Memory:** with g and h, `TURN=yes`, a whole block of the kit's size took 4.5 GB after 180 seconds at the lab's five who think and was still growing slowly; a shorter one at a lab stranger's table 5.8 GB at its peak. What it keeps is bounded by number, not by time. The machines have 15 GB. If the ruler is killed for memory all the same, `ARMS=g` and `ARMS=h` one after the other need less, and their rows join.
+- **Not tried here:** the real files, for this container has none of them. Before a machine counts anything it plays two hands of practice with all its arms at its own first table; `look` then says "the first two hands of practice played". If one of the files isn't the right one, the first headline says so.
