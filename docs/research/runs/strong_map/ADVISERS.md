@@ -1,6 +1,6 @@
 # The panel's advisers: four files that only give a second opinion
 
-**Status, 31 December 2026, 15:14 UTC: made, checked, not yet played.** $0, one container of four cores. They never play a hand by themselves; the bot asks them after its own thinking, and only their agreement can change a move ([README.md](README.md), [kit/RESULTS.md](kit/RESULTS.md); the panel's own page is on claude/fresh-eyes-1 until its answer is read).
+**Status, 31 December 2026, 22:27 UTC: made, checked, played by the panel ([panel/RESULTS.md](panel/RESULTS.md)), and in tonight's exam.** Since 21:17 UTC locked copies of all four small forms lie in the owner's private storage (his yes, 21:16 UTC), each under a pass of its own that stands in no file. $0, one container of four cores. They never play a hand by themselves; the bot asks them after its own thinking, and only their agreement can change a move ([README.md](README.md), [kit/RESULTS.md](kit/RESULTS.md)).
 
 **Like you're five:** before our bot makes a doubtful move it asks four friends. They only help if they don't all make the same mistake. So each friend learned to sort the cards in its own way, and two of them learned with other bet sizes.
 

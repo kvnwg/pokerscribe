@@ -183,6 +183,8 @@ both seatings and one fixed reference file are part of the new exam; fcpa6 keeps
 
 ## Approved and waiting
 
+**"Store helper playbooks" (31 December, about 21:16 UTC; 4:16 pm his time),** the owner's answer to "Can I store the four helper playbooks as locked copies in your private GitHub storage?". It covers `near`, `elder`, `other` and `coarse` (`runs/strong_map/ADVISERS.md`), small forms only, each under a pass of its own that stands in no file, page, commit or log. Done at 21:17 UTC.
+
 **"Store locked copies" (31 December, 00:46 UTC; 30 December, 19:46 his time),** the owner's answer to "Can I store locked copies of our four new playbooks and their test opponents in your private GitHub storage?". It covers: `free50` with its test opponents `mwi50` and `odd50` (they lie on claude/next-tree-1's machine), `six-25` and `two-50` with theirs, `mwi25`, `odd25`, `odd2` and `third2` (claude/bold-rented-1), and the two-player book for 100 blinds, called `two-100` there (claude/trainer-average-1). Small forms only, each under a pass of its own that stands in no file, page, commit or log. These three helpers may write them to the main branch of his private storage, by the locking program that lies in it, and nothing else there. The storage's name isn't written on this public page.
 
 **The owner's yes of 26 December, about 10:50 UTC ("also i approve all the runs, including the big one").** As the manager told him, and he read it: the free tests, and the next full-size training with its exam and its check for holes after it, about $9 to $13 in all. It starts only when one of the two new trees, `five` or `wide`, has clearly won by the rules as written (about 14:40 UTC), the kit is closed and his Mac is there. Anything beyond that is asked for by itself.

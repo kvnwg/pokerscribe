@@ -1,6 +1,19 @@
 # Leaning on our own four advisers, on the river
 
-**Status, 31 December 2026, 16:42 UTC: THE PLAN, written before the first counted hand.** $0, one free machine, about four hours. It adopts nothing.
+**Status, 31 December 2026, 21:23 UTC: READ ONCE, all 18 blocks: yes, our own four advisers are worth leaning on, at 0.5 and at 0.75.** $0, one free machine. It adopts nothing. The plan below was written at 16:42 UTC, before the first counted hand.
+
+| bb/100 over today's river thinking, 240,000 hands a table | The outside bot | `second` | `small` | Together |
+| --- | ---: | ---: | ---: | ---: |
+| **Lean 0.5** | +1.20 ± 0.14 | +1.12 ± 0.15 | +2.18 ± 0.15 | **+1.50 ± 0.09** |
+| **Lean 0.75** | +2.09 ± 0.21 | +2.35 ± 0.25 | +3.86 ± 0.23 | **+2.77 ± 0.13** |
+| Lean 0.75 without `coarse` (a look) | +2.22 ± 0.22 | +2.31 ± 0.25 | +3.01 ± 0.23 | +2.51 ± 0.13 |
+| Lean 1 (a look) | +2.61 ± 0.32 | +3.51 ± 0.39 | +3.88 ± 0.32 | +3.33 ± 0.20 |
+| The step by the mean lead of all five | +3.84 ± 0.42 | +3.43 ± 0.46 | +4.43 ± 0.37 | +3.90 ± 0.24 |
+
+- **By the rule 0.75 goes on. Our bot takes 0.5 all the same:** at 0.75 an enemy who knows everything wins 11.2 bb/100 more on the river, at 0.5 only 2.2 (`../lean_on_several/README.md`, "The enemy"; worked out there for other files than these four).
+- **Our own file alone** had +0.77 ± 0.07 at 0.5 at the same three tables, on other hands. So the four bring about as much again, most of it at `small`.
+- **Read this with care: the errors know the luck of the cards and nothing else.** Three strangers sat here, the same three on which leaning was found and its share chosen. How it does against a strong player whom nobody has met isn't in the ±. `small` sorts its cards into 10 groups and `coarse` into 12, so there the bot may have met its opponent's cousin.
+- **The step by the mean wins more than any leaning here,** at `small` too, where it had lost 5 when it asked the exam's own files. An enemy hasn't been asked about it.
 
 **Like you're five:** our bot thinks on the last card as if the other player were perfect. Now it may think: "he is probably like one of my friends, but maybe not." The first test did that with friends who sit in our exam, and it won at every table. Our real bot can't take those friends along. So here it asks the four that we made for it.
 

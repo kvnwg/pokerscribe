@@ -1957,6 +1957,78 @@
       "use": "The saver (a cheat in a cheap costume until his credit under fits= lasts to the end, then he takes all he can) at tonight's exam form of our best bot, three lines, and at next (docs/research/runs/council/alone/told_cheat/saver/README.md), $0, real files: 1,322,601 all counted evenings, 1,322,640 practice, never counted.",
       "registered_in": "docs/research/runs/council/alone/told_cheat/saver/README.md",
       "date": "2026-12-31"
+    },
+    {
+      "name": "pieces-exam",
+      "milestone": "later",
+      "seeds": [1322061, 1322100],
+      "use": "The pieces' exam (docs/research/runs/exam/pieces/PLAN.md): deals 1,322,061 to 1,322,087, one seed for each kind of table and test, 1,322,090 the machines' clock, the rest held. Weak players 1,316,744 in test 1 and 1,316,745 in test 2. Practice, never counted: 1,321,009 to 1,321,012 with the people 1,316,601 and 1,316,602.",
+      "registered_in": "docs/research/runs/exam/pieces/PLAN.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "lean-on-whom",
+      "milestone": "later",
+      "seeds": [1322681, 1322720],
+      "use": "Leaning on whom he plays like (docs/research/runs/lean_on_whom/README.md), lab files, $0: 1,322,681 to 694 cards and practice of the files, 1,322,701 to 704 whole sessions at four tables, 1,322,706 to 708 what an enemy makes of it, 1,322,711 to 720 practice, never counted, the rest held",
+      "registered_in": "docs/research/runs/lean_on_whom/README.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "library",
+      "milestone": "later",
+      "seeds": [1322721, 1322760],
+      "use": "Six more small files that differ on purpose, for the bot to lean on (docs/research/runs/strong_map/library/README.md), $0: 1,322,721 to 726 their card groups, 731 to 736 their practice, 741 to 746 each face to face with `five`, 750 trying the programs; the rest held.",
+      "registered_in": "docs/research/runs/strong_map/library/README.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "answer-book",
+      "milestone": "later",
+      "seeds": [1322801, 1322840],
+      "use": "The answer book, a second book only for weak tables (docs/research/runs/council/answer_book/README.md), $0, lab files: 1,322,801 to 808 trainings, 811 to 815 and 821 to 825 the tables' cards, 831 the attackers, 840 practice, never counted; the rest unused",
+      "registered_in": "docs/research/runs/council/answer_book/README.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "review-night",
+      "milestone": "later",
+      "seeds": [1322841, 1322880],
+      "use": "How much of our best bots' lead is there among people made of real ones, without the council's cousins, and before an unknown strong bot (docs/research/runs/review_2026_12_31/night/PLAN.md), $0: 1,322,841 the folk by the ruler, 842 gut's people and plain chips, 843 gut by the ruler, 844 the week bot, 845 to 847 the exam's three kinds, 880 practice, never counted; the rest is free.",
+      "registered_in": "docs/research/runs/review_2026_12_31/night/PLAN.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "latecomers",
+      "milestone": "later",
+      "seeds": [1322881, 1322920],
+      "use": "People who leave the table and others who sit down (docs/research/runs/council/latecomers/README.md), $0, free machines, the real files, and the lab: 1,322,881 the practice (never counted), 882 to 884 the counted cards of the mixed tables (formula, amateur, learned), 885 to 888 those of five weak ones (formula, amateur, learned, the folk), 890 the cheat who comes back under a new name; the rest held. Weak players: tuning people 1,316,651, folk's open 1,317,853; whoever comes later is drawn from the same people under numbers that no table had (engine/crates/exam/src/arrivals.rs).",
+      "registered_in": "docs/research/runs/council/latecomers/README.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "big-pots-several-files",
+      "milestone": "later",
+      "seeds": [1322641, 1322680],
+      "use": "Two of the strong map's guesses on the real files (docs/research/runs/strong_map/big_pots/README.md), $0. Other files asked with three or more in: 1,322,641 to 644 the test's tables, 645 the clock, 651 to 654 and 660 practice, never counted. 1,322,661 to 1,322,680 are for the same before the flop, if the lab says yes; the rest is free.",
+      "registered_in": "docs/research/runs/strong_map/big_pots/README.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "lean-by-resemblance",
+      "milestone": "later",
+      "seeds": [1322761, 1322800],
+      "use": "Leaning on the files that a player resembles, one river decision at a time (docs/research/runs/strong_map/WHOM.md), $0, real files: which hands belong to which seed stands in whom.sh.",
+      "registered_in": "docs/research/runs/strong_map/WHOM.md",
+      "date": "2026-12-31"
+    },
+    {
+      "name": "the-brake",
+      "milestone": "later",
+      "seeds": [1322921, 1322960],
+      "use": "The brake known=0.01 beside leaning, on whole rivers (docs/research/runs/lean_on_several/BRAKE.md) and inside the thinking (INSIDE.md), $0, real files, the same hands for both: 1,322,921 the outside bot's table, 922 second's, 923 small's; 956 to 959 practice, never counted.",
+      "registered_in": "docs/research/runs/lean_on_several/BRAKE.md",
+      "date": "2026-12-31"
     }
   ]
 }
