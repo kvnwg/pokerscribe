@@ -4,6 +4,7 @@
 //! chair_look ask LABEL=NAME [LABEL=NAME...] < hands.txt
 //! chair_look sit LABEL=NAME PLAYERS KIND TABLES HANDS SEED
 //! chair_look folded LABEL=NAME [LABEL=NAME...]
+//! chair_look beside KIND WEAK FIRST TABLES HANDS SEED LABEL=NAME LABEL=NAME [LABEL=NAME...] [with=NAME]
 //! ```
 //!
 //! A line of `hands.txt`: `PLAYERS | MOVES | HAND | BOARD`, for example `4 | r2.5 f a | 7c2d |`. PLAYERS sit at the table, everybody with 100 big blinds; seats count
@@ -15,12 +16,16 @@
 //!
 //! `folded`: how often the first one, two and three of six copies of a bot fold before anybody has done anything else, taken over all hands they can hold. That is
 //! how much of its practice at six a file had in the hands that an empty chair leaves to it.
+//!
+//! `beside`: how often does one bot move otherwise than another? The first one plays. The others sit in the same chair, hear every hand from the first one of the session on, and
+//! say what they would do. So each is asked in the very spot, with the very past. WEAK players of KIND sit there (tuning players, tables FIRST and after), and `with` in the other chairs.
 
 use std::io::BufRead;
 use std::panic::{catch_unwind, AssertUnwindSafe};
-use std::sync::Mutex;
+use std::sync::{Arc, Mutex};
 
-use arena::{play_sessions, SessionConfig, SessionSeen, View};
+use arena::{play_sessions, Agent, Player, SessionConfig, SessionSeen, View};
+use exam::forks::weak_chairs;
 use exam::tables::{players, Kind};
 use nlhe::{parse_card, Action, Card, Config, Deal, State};
 use play::{open, Adviser};
@@ -145,6 +150,82 @@ fn sit(label: &str, name: &str, rest: &[String]) {
     );
 }
 
+/// How often the others in the chair would have moved otherwise: by one of them and street, and in how many hands.
+#[derive(Default)]
+struct Otherwise {
+    moves: [u64; 4],
+    other: Vec<[u64; 4]>,
+    hands: Vec<u64>,
+    played: u64,
+}
+
+/// The first one plays, the others hear it.
+struct Beside {
+    all: Vec<Box<dyn Player>>,
+    differed: Vec<bool>,
+    seen: Arc<Mutex<Otherwise>>,
+}
+
+impl Player for Beside {
+    fn begin_session(&mut self, session: u64) {
+        self.all.iter_mut().for_each(|x| x.begin_session(session));
+    }
+
+    fn begin_hand(&mut self, view: &View<'_>) {
+        self.all.iter_mut().for_each(|x| x.begin_hand(view));
+        self.differed = vec![false; self.all.len() - 1];
+    }
+
+    fn act(&mut self, view: &View<'_>) -> Action {
+        let says: Vec<Action> = self.all.iter_mut().map(|x| x.act(view)).collect();
+        let (street, mut seen) = (view.street() as usize, self.seen.lock().expect("no panics"));
+        seen.moves[street] += 1;
+        for (k, other) in says[1..].iter().enumerate() {
+            seen.other[k][street] += (*other != says[0]) as u64;
+            self.differed[k] |= *other != says[0];
+        }
+        says[0]
+    }
+
+    fn end_hand(&mut self, view: &View<'_>) {
+        self.all.iter_mut().for_each(|x| x.end_hand(view));
+        let mut seen = self.seen.lock().expect("no panics");
+        seen.played += 1;
+        self.differed.iter().enumerate().for_each(|(k, &x)| seen.hands[k] += x as u64);
+    }
+}
+
+fn beside(args: &[String]) {
+    let [kind, weak, first, tables, hands, seed, named @ ..] = args else { panic!("beside KIND WEAK FIRST TABLES HANDS SEED LABEL=NAME LABEL=NAME...") };
+    let number = |x: &String| x.parse::<u64>().expect("a number");
+    let (kind, weak) = (Kind::named(kind).expect("a kind"), number(weak) as usize);
+    let (with, bots): (Vec<_>, Vec<_>) = named.iter().map(|x| x.split_once('=').expect("LABEL=NAME")).partition(|x| x.0 == "with");
+    assert!(bots.len() > 1 && (weak == 5 || (weak < 5 && with.len() == 1)), "two bots at least, and with=NAME if fewer than five are weak");
+    let names: Vec<&str> = bots.iter().chain(&with).map(|x| x.1).collect();
+    let mut all = exam::play::open(&names).expect("bots");
+    let strong = (!with.is_empty()).then(|| all.pop().expect("the last one"));
+    let seen = Arc::new(Mutex::new(Otherwise { other: vec![[0; 4]; all.len() - 1], hands: vec![0; all.len() - 1], ..Otherwise::default() }));
+    let chair = {
+        let seen = Arc::clone(&seen);
+        Agent::new("beside", move || Box::new(Beside { all: all.iter().map(Agent::player).collect(), differed: vec![], seen: Arc::clone(&seen) }) as Box<dyn Player>)
+    };
+    let config = SessionConfig { first: number(first), hands: number(hands) as u32, ..SessionConfig::new(number(seed), number(tables)) };
+    let others = |t: u64| {
+        let five = players(kind, 1_316_671, t, 5).expect("tuning players").into_iter();
+        five.zip(if weak == 5 { [true; 5] } else { weak_chairs(weak, t) }).map(|(x, is)| if is { x } else { strong.clone().expect("with=NAME") }).collect()
+    };
+    let rows = play_sessions(&config, &[chair], &others, &|_| {}).expect("a table");
+    let illegal: u64 = rows.iter().map(|x| x.illegal[0] as u64).sum();
+    let seen = seen.lock().expect("no panics");
+    let all: u64 = seen.moves.iter().sum();
+    println!("{} plays, {} {weak} of five: {} hands, {all} moves (by street {:?}), {illegal} against the rules", bots[0].0, kind.name(), seen.played, seen.moves);
+    for (k, (label, _)) in bots[1..].iter().enumerate() {
+        let other: u64 = seen.other[k].iter().sum();
+        let (moves, hands) = (100.0 * other as f64 / all.max(1) as f64, 100.0 * seen.hands[k] as f64 / seen.played.max(1) as f64);
+        println!("    {label} moves otherwise {other} times (by street {:?}): {moves:.2}% of the moves, in {} hands, {hands:.2}%", seen.other[k], seen.hands[k]);
+    }
+}
+
 fn folded(label: &str, name: &str) {
     let bot = search::agents::strategy(name).expect("a bot that says its chances").strategy;
     let mut state = State::from_seed(&Config::new(&[10_000; 6], 50, 100, 0, 0).expect("a table"), 1);
@@ -170,6 +251,7 @@ fn main() {
             sit(&label, &name, &args[2..])
         }
         Some("folded") => args[1..].iter().map(named).for_each(|(label, name)| folded(&label, &name)),
-        _ => panic!("chair_look ask LABEL=NAME... < hands.txt, chair_look sit LABEL=NAME PLAYERS KIND TABLES HANDS SEED, or chair_look folded LABEL=NAME..."),
+        Some("beside") => beside(&args[1..]),
+        _ => panic!("chair_look ask LABEL=NAME... < hands.txt, chair_look sit LABEL=NAME PLAYERS KIND TABLES HANDS SEED, chair_look folded LABEL=NAME..., or chair_look beside KIND WEAK FIRST TABLES HANDS SEED LABEL=NAME LABEL=NAME..."),
     }
 }

@@ -259,6 +259,21 @@ impl Notes {
         best + (all.iter().map(|x| (x - best).exp()).sum::<f64>() / all.len() as f64).ln()
     }
 
+    /// How far the notes lean to "not like us", by all hands before this one: the logarithm of the odds, all kinds of model counted alike. 0 if nothing is known.
+    pub fn leaning(&self) -> f64 {
+        self.before()
+    }
+
+    /// The hands they hold, if the council counts them.
+    pub fn hands(&self) -> u32 {
+        self.hands
+    }
+
+    /// Whether they are on an empty chair.
+    pub fn is_on_nobody(&self) -> bool {
+        self.nobody
+    }
+
     fn before(&self) -> f64 {
         self.unlike_us(self.models.iter().map(|_| 0.0))
     }
