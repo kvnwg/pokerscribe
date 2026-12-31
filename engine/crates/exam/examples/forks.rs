@@ -119,6 +119,10 @@ fn main() -> Result<(), String> {
             overs.insert(name.into(), new.clone());
             Ok(new)
         };
+        // With `adviser=` it thinks as the one without the word everywhere, and only its moves are others.
+        let whole = name;
+        let (name, adviser) = search::agents::over_without_adviser(name).transpose()?.map_or((name.to_string(), None), |(name, adviser)| (name, Some(adviser)));
+        let name = name.as_str();
         // With `unless=odd` it thinks as the one without the word up to somebody's odd raise, and with `more-turn=` up to the turn, so the two share that.
         let (under, more) = search::agents::over_without_sizes(name).transpose()?.map_or((name.to_string(), None), |(under, more)| (under, Some(more)));
         let (usual, ante) = match search::agents::over_without_rest(&under) {
@@ -130,8 +134,12 @@ fn main() -> Result<(), String> {
             }
         };
         overs.insert(under, (Arc::clone(&usual), ante));
-        let Some(more) = more else { return Ok((usual, ante)) };
-        Ok(overs.entry(name.into()).or_insert_with(|| (Arc::new(usual.weighing(more)), ante)).clone())
+        let own = match more {
+            Some(more) => overs.entry(name.into()).or_insert_with(|| (Arc::new(usual.weighing(more)), ante)).0.clone(),
+            None => usual,
+        };
+        let Some(adviser) = adviser else { return Ok((own, ante)) };
+        Ok(overs.entry(whole.into()).or_insert_with(|| (Arc::new(own.advised_by(adviser)), ante)).clone())
     };
     let chairs = number("--chairs", 6.0)? as usize;
     let filled = |name: &str, strategy: Shared| -> Result<Shared, String> {
@@ -402,6 +410,11 @@ fn main() -> Result<(), String> {
     });
     if let Some(e) = wrong.into_inner().expect("no panic") {
         return Err(e);
+    }
+    // A row of its own, only beside a bot with two gears: questions to the thinking after the flop with two in, and those that the high gear answered, all such bots together.
+    let [asked, high] = search::gears::asked();
+    if asked > 0 {
+        println!("{{\"gears\":[{asked},{high}]}}");
     }
     // Leaf values on the spot: the ends whose betting the file can't follow are checked down.
     let [ends, lost] = search::live::worked();
