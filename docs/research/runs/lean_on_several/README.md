@@ -86,7 +86,7 @@ Beside it, deciding nothing: how often each form plays otherwise than today, and
 
 It starts only if the river's yes stands. The same three tables, the same files, the same way to pay; `lean-streets=turn`, and only turn decisions are judged (`strong_map --to 2`).
 
-- **One share decides: lean 0.5.** One share is one try, so the turn needs no repeat of its own. The control (0.5 on `five` alone) and 0.75 are played beside it and decide nothing. 0.25 is left out: it won least on the river, and each form costs time.
+- **One share decides: the one that the repeat prefers** (settled at 17:00 UTC, still before a row of the repeat was read). If the second question above says yes, that is 0.75, else 0.5. One share is one try, so the turn needs no repeat of its own. The other share and the control (0.5 on `five` alone) are played beside it and decide nothing. 0.25 is left out: it won least on the river, and each form costs time.
 - **The line is the same:** better than the step by the mean at the three tables together by 2 errors; or as good (within one error, or ahead) and at no table under today's thinking.
 - **36,000 hands at each table**, about 6,300 turn decisions: a turn decision takes about ten times as long as one on the river, since every form works out what the river is worth by itself. Six machines, about two hours each. The error will be larger than on the river, by about 2.5 times.
 - Seeds 311 to 313.
@@ -103,6 +103,7 @@ Seeds 1,322,281 to 1,322,320 (`docs/research/seeds.json`, `lean-on-several`):
 | 291 to 293 | the river, counted, tables 1, 2 and 3 |
 | 301 to 303 | the river again, only after a yes |
 | 311 to 313 | the turn, only after a yes that stands |
+| 315 to 317 | the enemy on the river |
 | the rest | held |
 
 ## What this can't see
@@ -111,9 +112,19 @@ Seeds 1,322,281 to 1,322,320 (`docs/research/seeds.json`, `lean-on-several`):
 - **The first moves of the hand are the plain file's**, not our whole bot's. The river pots are therefore a little different from those of the whole bot.
 - **Cousins.** `second` and `small` are files of ours with their own card groups. Only the outside bot is a real stranger, so table 1 says the most.
 
-## Somebody who knows p and the files
+## What an enemy makes of it (written at 17:00 UTC, before a figure was seen)
 
-Not measured here. It would be measured like this: the program `truth` with the word `attack` works out, on real rivers and without any luck in it, what a player wins who knows our whole way of playing and answers best with every hand; asked once for today's thinking and once for the leaning one, the difference is the price of the dial.
+Leaning means to expect something of the others. Somebody who knows that can do something else. How much is that worth to him?
+
+- **The enemy knows everything:** our whole way of playing on the river, the files, their cards and p. He sits in the same chair with the hands that a player of that table really brings to the river, and from there on he plays the best answer to us with every one of them. He also tries bets of the sizes that our file has, the pot and all in, whatever the table's own player does.
+- **It is worked out, not played:** the program `truth` with the word `attack` takes real rivers of two at the three tables and goes through all hands of both players, so there is no luck of the cards in it. Today's thinking, lean 0.5 and lean 0.75 answer **the same rivers**, and the files leaned on are those of the test above (`enemy.sh`).
+- **The figure:** how much more he wins from lean 0.5 and from lean 0.75 than from today's thinking, in bb/100 over all hands, the three tables counting the same, errors by whole hands.
+- **Beside it, from the same rivers:** how much more the leaning ones win from who really sits there. It is the gain of the first test once more, by a way that has no luck in it and looks at the whole river, not at one decision. With both figures: how many of 100 river opponents would have to be such enemies before the leaning costs more than it brings.
+- Also shown: the same enemy if he could come to the river with any hand alike, which nobody does.
+- **It decides nothing by itself.** It is for the owner, before an exam takes this up.
+- **120,000 hands at each table** if six machines play it, 60,000 if three do; whichever is started is all of it, and it is read once. Seeds 315 to 317.
+
+What it can't see: an enemy who also plays the streets before the river to get there with better hands. The turn would need its own figure.
 
 ## Checks before the first figure
 

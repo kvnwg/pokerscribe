@@ -1,6 +1,6 @@
 """Reads the rows of LEANING ON SEVERAL FILES (README.md here).
 
-    python3 -B read.py [--street 3] OUTSIDE.jsonl[,MORE.jsonl] SECOND.jsonl[,...] SMALL.jsonl[,...]
+    python3 -B read.py [--street 3] [--share 0.5] OUTSIDE.jsonl[,MORE.jsonl] SECOND.jsonl[,...] SMALL.jsonl[,...]
 
 One argument for each table, its files of rows with a comma between them; the tables count the same each. Rows of `strong_map --leads yes`: the helpers are the files that are leaned on, ours last;
 `c` holds the leaning solves in the order of FORMS. bb/100 over all hands, one decision at a time, paid by whoever really sits there."""
@@ -10,7 +10,7 @@ from math import sqrt
 
 FORMS = ["lean 0.25", "lean 0.5", "lean 0.5 on five alone", "lean 0.75 (a look)"]
 STEP, SHARES = "the step by the mean", FORMS[:2]
-TURN = FORMS[1:], FORMS[1:2]  # the turn: no 0.25, and 0.5 alone decides
+TURN = FORMS[1:]  # the turn: no 0.25, and one share alone decides, the one that the river's repeat preferred
 
 
 def rows(paths, street):
@@ -76,7 +76,10 @@ def main(args):
     if args[0] == "--street":
         street, args = int(args[1]), args[2:]
     if street == 2:
-        FORMS, SHARES = TURN
+        FORMS = TURN
+    if args[0] == "--share":
+        SHARES, args = [f for f in FORMS if f.split()[1] == args[1] and "five" not in f], args[2:]
+        assert SHARES, "no such share"
     tables = [table(a.split(","), street) for a in args]
     cell = lambda f: f"{f[0]:+.2f} ± {f[1]:.2f}"
     print(f"hands {', '.join(str(t[2]) for t in tables)}; decisions in 100 hands {', '.join(f'{100 * t[3] / t[2]:.1f}' for t in tables)}\n")

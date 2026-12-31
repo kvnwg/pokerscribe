@@ -2,10 +2,12 @@
 # The blocks of README.md here that free machines play (4 cores, 15 GB of memory, $0). Rows are never read here: they go packed to the machine's own branch, and claude/search-road-1 reads them once.
 #   COMMIT=<40 letters> MACHINE=1/6 BRANCH=claude/its-own bash docs/research/runs/lean_on_several/free.sh       starts it detached and comes back at once. The same line goes on after any stop
 #   RUN=again ... or RUN=turn ...      the river again on fresh hands, or the turn: the same machines, only when the manager says so
+#   RUN=enemy ...                      what an enemy who knows everything wins on the river (`truth`, enemy.sh). It hangs on no other run
+#   BLOCKS="0 1 2 3" ...               other blocks of its table than its own, for when fewer than six machines share a run
 #   [RUN=...] bash .../free.sh look    what it is doing
 #   [RUN=...] bash .../free.sh stop    stops it: at most the block in play is lost
 # It runs from a tree that holds COMMIT to the letter: git fetch origin COMMIT; git worktree add --detach ~/lean-tree COMMIT; and the start line from there.
-# It checks the files by their sha256, builds card groups that are missing (k200 and k200-second: about 20 minutes), builds strong_map, plays its blocks (the river: two of 40,000 hands, about 15 minutes each; the turn: three of 6,000, about 40 minutes each) and pushes after each.
+# It checks the files by their sha256, builds card groups that are missing (k200 and k200-second: about 20 minutes), builds the program, plays its blocks (the river: two of 40,000 hands, about 15 minutes each; the turn: three of 6,000, about 40 minutes each; the enemy: three of 20,000, about 25 minutes each) and pushes after each.
 # The try: PRACTICE=1 with SIZE (hands a block) and REMOTE (another repository); its hands are those of the seeds 281 to 283 and never counted.
 set -uo pipefail
 cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
@@ -14,11 +16,13 @@ cd "$(dirname "$0")" && cd "$(git rev-parse --show-toplevel)" || exit 1
 # Who plays what, by MACHINE: its table and its blocks. Block k is the hands from k x SIZE on. On the river blocks 0 and 1 of every table are played by claude/search-road-1 itself, on the turn none.
 RUN=${RUN:-river}
 TABLE_OF=(- outside outside second second small small)
+PLAY=play.sh PROGRAM=strong_map; [ "$RUN" != enemy ] || PLAY=enemy.sh PROGRAM=truth
 case $RUN in
   river) SEEDS=(1322291 1322292 1322293) STREET=3 BLOCKS_OF=(- "2 3" "4 5" "2 3" "4 5" "2 3" "4 5") SIZE=${SIZE:-40000};;
   again) SEEDS=(1322301 1322302 1322303) STREET=3 BLOCKS_OF=(- "2 3" "4 5" "2 3" "4 5" "2 3" "4 5") SIZE=${SIZE:-40000};;
   turn)  SEEDS=(1322311 1322312 1322313) STREET=2 BLOCKS_OF=(- "0 1 2" "3 4 5" "0 1 2" "3 4 5" "0 1 2" "3 4 5") SIZE=${SIZE:-6000};;
-  *) echo "RUN=river, again or turn"; exit 1;;
+  enemy) SEEDS=(1322315 1322316 1322317) STREET=3 BLOCKS_OF=(- "0 1 2" "3 4 5" "0 1 2" "3 4 5" "0 1 2" "3 4 5") SIZE=${SIZE:-20000};;
+  *) echo "RUN=river, again, turn or enemy"; exit 1;;
 esac
 
 J=docs/research/runs/lean_on_several
@@ -37,8 +41,9 @@ fi
 [[ "${COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || fail "COMMIT=... the whole commit from the headline"
 [[ "${MACHINE:-}" =~ ^([1-6])/6$ ]] && N=${BASH_REMATCH[1]} || fail "MACHINE=1/6 to 6/6"
 [ -n "${BRANCH:-}" ] && [ "$BRANCH" != main ] && [ "$BRANCH" != claude/search-road-1 ] || fail "BRANCH=... this machine's own branch"
-export COMMIT MACHINE BRANCH RUN SIZE
-TABLE=${TABLE_OF[N]} BLOCKS=${BLOCKS_OF[N]} NAME="LEANING ON SEVERAL FILES${PRACTICE:+, PRACTICE}, $RUN, MACHINE $N OF 6"
+TABLE=${TABLE_OF[N]} BLOCKS=${BLOCKS:-${BLOCKS_OF[N]}}
+[[ "$BLOCKS" =~ ^[0-9]+(\ [0-9]+)*$ ]] || fail 'BLOCKS="0 1 2": numbers with a space between them'
+export COMMIT MACHINE BRANCH RUN SIZE BLOCKS; NAME="LEANING ON SEVERAL FILES${PRACTICE:+, PRACTICE}, $RUN, MACHINE $N OF 6"
 
 KEEP=refs/kit/lean-$RUN; PACK=$J/rows/$RUN-machine-$N.tar.xz
 branch() { # what the branch holds now, under KEEP; without a branch yet, our commit. Fails if nobody answers
@@ -95,14 +100,14 @@ if [ "$TABLE" = outside ]; then
   x=$(place "the outside bot" 5f436fba238fcd84893b41e909980fb197d62d8677d02884c137bac1eea61b03 ~/thinker-exam/B/B-small.plcp ~/braver-exam/B/B-small.plcp ~/bots/outside/*.plcp) && [ -d "${x%/*}/buckets-200" ] || stop "the outside bot is missing"
   export OUT="plcp:$x?tables=${x%/*}/buckets-200"
 fi
-(cd engine && cargo build -q --release -p exam --example strong_map) || stop "the engine didn't build"
-export M=$PWD/engine/target/release/examples/strong_map
+(cd engine && cargo build -q --release -p exam --example $PROGRAM) || stop "the engine didn't build"
+export M=$PWD/engine/target/release/examples/$PROGRAM; export TRUTH=$M
 case $TABLE in outside) seed=${SEEDS[0]} try=1322281;; second) seed=${SEEDS[1]} try=1322282;; small) seed=${SEEDS[2]} try=1322283;; esac
 [ -z "${PRACTICE:-}" ] || seed=$try
 wrong=
 for k in $BLOCKS; do
   f=$RUN-$TABLE-$k; [ ! -s "$O/$f.jsonl" ] || continue
-  for again in 1 2; do at=$(date +%s); bash $J/play.sh "$f" "$TABLE" "$seed" "$SIZE" $((k * SIZE)) 2> "$W/$f.txt" < /dev/null && break; done
+  for again in 1 2; do at=$(date +%s); bash $J/$PLAY "$f" "$TABLE" "$seed" "$SIZE" $((k * SIZE)) 2> "$W/$f.txt" < /dev/null && break; done
   if [ -s "$O/$f.jsonl" ]; then say "block $k at $TABLE: $(($(date +%s) - at)) s"; push "$NAME: block $k at \`$TABLE\`, rows unread"; else wrong="block $k: $(tail -c 150 "$W/$f.txt" | tr '\n' ' ')"; say "CRASHED TWICE: $wrong"; fi
 done
 all="ALL ITS ROWS ARE THERE, unread ($TABLE, blocks $BLOCKS)"; [ -z "$wrong" ] || all="A BLOCK IS MISSING, $wrong"
