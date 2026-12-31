@@ -245,7 +245,9 @@ def machines(cfg, n, left_out=()):
 
 
 def ways(cfg, part):
-    return cfg["ways"][{"check": "strong"}.get(part["kind"], "weak" if part.get("priced") else part["kind"])]
+    """A check is asked as the tables that it looks like: ``all`` opens the players' books, and nobody looks into the weak ones of a counted table."""
+    kind = ("mixed" if part.get("weak") else "strong") if part["kind"] == "check" else part["kind"]
+    return cfg["ways"]["weak" if part.get("priced") else kind]
 
 
 def best_way(cfg, part):
@@ -480,11 +482,28 @@ def start_text(cfg, commit_, branches):
 
 # --- reading ---------------------------------------------------------------------------------------------
 
+MENDED = ("check-bad", "check-mixed")      # the closed kit couldn't play them (PLAN.md, "Mended while the exam was played"); they alone may come from the mended commit
+
+
+def mended_commit():
+    """The one commit that may have played these two, or None. It can't name itself, so it stands in a file that came one commit later."""
+    at = os.path.join(HERE, "mended.json")
+    if not os.path.exists(at):
+        return None
+    with open(at, encoding="utf-8") as f:
+        return json.load(f)["commit"]
+
+
+def not_mended(got):
+    return {name: x for name, x in got.items() if name not in MENDED}
+
+
 def measured(cfg, got, all_):
     """The figures, and what is wrong with the rows."""
     figs, wrong = {}, []
-    heads = [{k: v for k, v in h.items() if k != "files"} for hs, _ in got.values() for h in hs]
-    if any(h != heads[0] for h in heads):
+    without = lambda parts_: [{k: v for k, v in h.items() if k != "files"} for hs, _ in parts_.values() for h in hs]
+    heads, two = without(not_mended(got)), without({n: x for n, x in got.items() if n in MENDED})
+    if any(h != heads[0] for h in heads) or heads and any(h not in (heads[0], {**heads[0], "commit": mended_commit()}) for h in two):
         wrong.append("the rows were made with different settings or engines")
     if heads and heads[0]["settings"] != K.made_by(cfg)["settings"]:
         wrong.append("the rows were made with other settings than these")
@@ -611,7 +630,7 @@ def read(cfg, got):
     def row(words, get, names):
         return f"| {words} | {hands([n for n in names if all_[n]['test'] == 1])} | {get('', (1,))} | {get('', (2,))} | **{get('', (1, 2))}** | {get(' chips', (1, 2))} | {forks(names)} |"
     lines = top + [f"# The pieces' exam: {head}", "", "Our best bot `next` against itself with these pieces" + (" (where weak players sit, the best bot of 30 December in both chairs)" if case_of(cfg) == "b" else "") + ": `" + line_of(cfg) + "`. bb/100, one standard error after the ±.", "", *K.played_from(cfg, got),
-                   T.reader_changed(got), "", "Before it: " + "; ".join(cfg["tries before"]) + ".", "", "Why this verdict:", "", *[f"- {w}" for w in why], "",
+                   T.reader_changed(not_mended(got)), "", "Before it: " + "; ".join(cfg["tries before"]) + ".", "", "Why this verdict:", "", *[f"- {w}" for w in why], "",
                    "| Table | Hands a test | Test 1 | Test 2 | Both: the pieces win more | In plain chips | Moves that differ in 100 hands |", "| --- | ---: | ---: | ---: | ---: | ---: | ---: |"]
     lines.append(row("**Strong players, four tables**", lambda w, t: over(cfg, figs, "strong", w, t), of(cfg, "strong")))
     lines += [row(f"- five of {NAMES[t]}" if t != "think" else f"- {NAMES[t]}", lambda w, x, t=t: over(cfg, figs, "strong", w, x, table=t), of(cfg, "strong", table=t)) for t in STRONG]

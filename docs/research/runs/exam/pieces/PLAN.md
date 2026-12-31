@@ -195,6 +195,10 @@ The last table is reckoned by the program that reads the real exam, 2,000 made-u
 | +4 at every weak one, -1 at each strong table | 0% | the three strangers alone (100%) |
 | nothing anywhere | 0% | no clear win (100%) |
 
+## Mended while the exam was played
+
+**31 December 2026, 23:24 UTC.** The closed kit (5f581d948) couldn't play two of the exam's looks at itself, `check-bad` and `check-mixed`: it asked them by the strong tables' way, which opens the players' books, and nobody may open the books of counted weak players, so the engine refused before their first hand (found by claude/big-pots-1, f45f3d15f, 23:19 UTC). They are now asked by the mixed tables' way, `own`, as in the told exam. The refusal in `open_book.rs` stays as it is. No row of any part had been read when this was written. Both checks are played after this commit, with it, by machine 16, on the very seeds, evenings and sizes that the plan gave them. Every other part goes on with the closed kit: held against each other part by part, the command lines of the two kits differ in these two parts alone, in this one word. The reader takes rows of this commit for these two parts, by name, and for no other.
+
 ## Trade-offs
 
 - **If only the thinking changes, the bot of 30 December and not `next` decides at weak tables** (above). A loss that only planning bots have would be seen in the shown figure alone.
