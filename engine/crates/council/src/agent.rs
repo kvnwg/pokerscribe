@@ -1210,7 +1210,7 @@ impl Council {
     }
 
     /// Whether the notes say how many hands were seen: in a trial.
-    fn counts_hands(&self) -> bool {
+    pub fn counts_hands(&self) -> bool {
         self.trial != Trial::default()
     }
 
