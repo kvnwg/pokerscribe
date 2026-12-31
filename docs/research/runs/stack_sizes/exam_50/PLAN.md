@@ -147,7 +147,7 @@ These are the limits of the exams before, moved to 50 blinds. **New are three, a
 | Each bot over its own file, the two together | 2.46 bb | 1.02 |
 | Plain chips | 5.65 bb | |
 
-**Whose cards and people.** Still open, the manager gives them: 27 seeds for the deals in one row, and the next two weak people on whom no exam has judged (test 1, test 2). Practice plays cards 1,320,788 with the practice people 1,316,601 and 602.
+**Whose cards and people.** Still open, the manager gives them: 27 seeds for the deals in one row, and the next two weak people on whom no exam has judged (test 1, test 2). My proposal, asked for on 31 December: the cards 1,322,021 to 1,322,060 (the first free ones after "two files agree"; the exam plays 021 to 047) and the people 1,316,742 and 1,316,743 (the first after the told exam's). Practice plays cards 1,320,788 with the practice people 1,316,601 and 602.
 
 ## Before 16 machines: a free look at five `formula`
 
@@ -187,9 +187,9 @@ If the answer is no, nothing here changes.
 | `tools/exam/tests/test_exam50.py`: a made-up win, a tie and every broken limit are read rightly; one changed move at 100 or 75 blinds refuses; no two parts have the same cards; the machines play everything once | **new, 38 tests pass,** on main and on the state that the told exam plays with |
 | Tried on the real files | done on 30 December: every kind of table opens and plays, 80 to 2,400 practice hands each; the file under a second name read exactly 0; with 100 and with 75 blinds no move differed in 93 decisions |
 | The council's guess told to the thinking on a shelf (`hands=`), needed if `next` or `safe` of the told exam becomes our best bot | **new, built:** commit `61d3af7b2`, waits to be taken into main |
-| Locked copies of `free50`, `mwi50`, `odd50` for the machines | **missing.** His yes stands in the record since 31 December, 00:46 UTC; the session that has the files waits for one word of his in its own chat |
+| Locked copies of `free50`, `mwi50`, `odd50` for the machines | **done,** 31 December, 05:13 UTC: stored, fetched again, unlocked and compared, all three right |
 | Seeds and people for the counted hands | **missing,** from the manager |
-| A tried start of `free.sh` on two machines | **missing:** it can only be done when the files can be fetched |
+| A tried start of `free.sh` on two machines | **missing.** The files can be fetched now, so it can be done when two machines are free |
 
 ## What this exam doesn't see
 
@@ -202,7 +202,7 @@ If the answer is no, nothing here changes.
 
 ## How to play it
 
-1. The manager gives the seeds, the people and the files (locked, never in this repository), and the owner says yes.
+1. The manager gives the seeds, the people and the passes of the locked files (never in this repository), and the owner says yes to the exam.
 2. `exam50.py measure` once on a free machine if the best bot changed since. Then `exam50.py close`, one commit, and nothing in this folder changes any more.
 3. `exam50.py start COMMIT BRANCH BRANCH ..` prints the text for the machines ([`START.md`](START.md)).
 4. Every machine pushes its rows unread. When all are there: `exam50.py collect BRANCH ..`, then `exam50.py read`, once.
