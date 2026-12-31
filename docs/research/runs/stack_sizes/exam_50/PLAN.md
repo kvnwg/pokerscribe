@@ -1,8 +1,8 @@
 # An exam at 50 blinds: may the second book go on the shelf?
 
-*On this branch only this page and [`START_NOW.md`](START_NOW.md) are new. The programs that it speaks of (`exam50.py`, `free.sh`, the settings, the tests) are those of commit `9ce72b521fbe5ea2038b70e633d386c0af42232a`: another test plays on this machine and wants the older engine at the tip of its branch.*
+*On this branch only this page, [`LOOK.md`](LOOK.md) and the look's rows are new. The programs that it speaks of (`exam50.py`, `free.sh`, `look.py`, the settings, the tests) are those of commit `9ce72b521fbe5ea2038b70e633d386c0af42232a`: another test plays on this machine and wants the older engine at the tip of its branch.*
 
-**Status: CLOSED, 31 December 2026, 06:36 UTC.** From this commit on nothing in this folder changes any more: not a hand, not a limit, not a program. **Its first counted hand waits for the free look** at five `formula` ("Before 16 machines", below): two errors or more behind there, and the exam isn't played. Nothing is played for it yet, nothing is adopted, and no rule of another exam changes. $0: 17 free machines, 7 to 9 hours.
+**Status: NOT PLAYED, 31 December 2026, 07:46 UTC.** The free look came first, and it says no: at five `formula` the bot with two books is **-3.12 ± 1.26 bb/100** behind the same bot with one, 2.5 errors ([`LOOK.md`](LOOK.md)). Two errors or more behind was the line, written before its first hand. So this exam isn't played, `free50` doesn't go on the shelf, and our best bot stays as it is. Not one counted hand was dealt: the seeds 1,322,021 to 1,322,060 and the people 1,316,742 and 743 are unused. The rest of this page is the plan as it was closed at 06:37 UTC.
 
 **The warning first: at five `formula` the bot may be behind.** In the free check, with everybody at 50 blinds and the thinking on, the new book lost there what it won with the plain file: **-1.36 ± 1.10** (plain +2.28 ± 0.36). The other two weak kinds were clearly ahead. If that is true of the whole bot too, this exam refuses the book, whatever it wins elsewhere. So the first step is a free look at that one table ("Before 16 machines").
 
