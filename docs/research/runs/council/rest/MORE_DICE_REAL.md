@@ -27,7 +27,7 @@ Our best bot takes 206 ms a move there. All times are at the decisions where the
 **Beside it, no bar:**
 
 - **By street,** both together: +7.7 ± 0.6 before the flop, +1.6 ± 0.5 on the flop, +1.5 ± 0.4 on the turn, +1.4 ± 0.5 on the river. They move otherwise in 16 to 17 of 100 open decisions at the weak kinds.
-- **It leans on one kind.** `formula` makes 58% of the mean. At `amateur` the lead is only 2.6 errors.
+- **It leans on one kind.** `formula` makes 58% of the mean. At `amateur` the lead is only 2.6 errors. Why: [WHERE_DARING_PAYS.md](WHERE_DARING_PAYS.md).
 - **At the folk only the dice help:** `deals=2` is 3.5 ± 1.1 ahead of `margin=0.7` there, which wins nothing.
 - The even and the odd evenings say the same: +12.4 ± 1.6 and +11.8 ± 1.4.
 
