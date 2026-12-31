@@ -6,6 +6,8 @@
 
 **31 December, 15:44 UTC: the told form beside `second` again, 352 evenings: NOT DECIDED by its rule, because he stands on the bar itself.** He keeps **+4.8** bb/100 (5 allowed; middle 68% +3.3 to +6.2), by the upper worth of a strike +7.6 (7.5 allowed; +5.4 to +9.8). More evenings would hardly change that. The next section.
 
+**31 December, 19:51 UTC: a tighter line for the told door, our side: 10 + 0.15 costs us +0.17 ± 0.11 bb/100 at the three weak kinds and nothing at the folk (-0.33 ± 0.15), 10 + 0.1 costs +0.56 ± 0.22 and nothing (-0.08 ± 0.37).** Both pass our half of the rule (1 or less), for `next` as it was. His half, the cleverer cheat really played, is still running. The section "A tighter line for the told door".
+
 **Like you're five:** our bot may be brave against weak players. A cheat isn't weak, but he wants us to be brave, because he knows how to win from it. The new lock asks: "Do you play like any weak player I know?" A cheat who takes all he can doesn't, so the door stays shut.
 So he has to put on a costume: play like a weak player most of the time. A costume costs him chips. How many, and what is left?
 
@@ -155,6 +157,20 @@ The manager's order of 15:49 UTC: the next exam may bring a more daring council,
 - **Tables:** five of a kind, 300 hands: `formula`, `amateur`, `learned` (people of 1,316,671) and the folk's open people (1,317,841, 849, 859), tables 9,100 and up, cards 1,322,403 to 1,322,406. The lab file `mwi-1`.
 - **How many:** 64 rounds of the four. If the error of a line's cost is over 0.5 bb/100 in the mean of the three kinds or at the folk, 96, then 128 (`tighter.py ours WEAK errors` shows errors and no figure).
 - Not in it: that the notes and the evening would run another way after a shut hand (at the mixed tables read off and played were 0.2 ± 0.3 apart), and mixed tables, where the lines were read on 30 December (over our untold bot +12.7 at 0.2, +12.4 at 0.15, +11.8 at 0.1; at the folk +8.5, +7.5, +4.8, each ± 3 to 4).
+
+**The result (256 evenings, 16:20 to 19:51 UTC; the errors were looked at first, then the figure, once, at 19:51).** bb/100 ± one standard error.
+
+| 64 evenings each | `next` over our file | of it through the told door alone | 10 + 0.15 costs | it shuts us out in | 10 + 0.1 costs | it shuts us out in |
+|---|---:|---:|---:|---:|---:|---:|
+| `formula` | +83.1 ± 5.2 | +4.7 ± 1.1 | +0.01 ± 0.01 | 0.0% | +0.30 ± 0.17 | 0.2% |
+| `amateur` | +56.9 ± 5.2 | +4.4 ± 1.5 | +0.35 ± 0.32 | 2.3% | +0.54 ± 0.57 | 5.1% |
+| `learned` | +57.1 ± 2.6 | +5.7 ± 1.0 | +0.15 ± 0.11 | 1.0% | +0.84 ± 0.30 | 3.7% |
+| **the three kinds** | | | **+0.17 ± 0.11** | | **+0.56 ± 0.22** | |
+| **the open folk** | +43.2 ± 3.9 | +2.4 ± 0.8 | **-0.33 ± 0.15** | 2.6% | **-0.08 ± 0.37** | 4.2% |
+
+"Shuts us out in": of the hands in which `next` is open at one of its decisions. **Both lines pass our half of the rule.** The most that a line could cost is what the told door brings by itself (4.4 to 5.7 at the three kinds, 2.4 at the folk); 10 + 0.1 gives away about a ninth of that. At the folk the hands that a line shuts didn't win anything here, so shutting them is free.
+
+**The exam's form has changed** (the manager, 19:40 UTC): now `next` with `deals=2&margin=0.7`, a braver council, so a shut door may cost it more. So 16 rounds more with those two words (64 evenings, the first 16 of each table above, so the two forms play on the same cards; `MORE='&deals=2&margin=0.7' tighter.sh weak`), begun after the figures above and before any of its own. Read once when whole. The number to go by is what a line costs above plus the difference between the two forms on these same evenings; the braver form's own figure stands beside it. The rule's bar is the same, 1 bb/100. His evenings wait for that hour. `claude/council-judge-1` prices 10 + 0.1 in that form as well, on other cards and with more evenings (`council/rest/DARING.md`); 10 + 0.15 stands only here. His ruler of this morning leaned against a braver form because each form was priced on the way of `next`; here the form that is priced leads its own way, so that doesn't apply.
 
 ### The rule (the manager's)
 

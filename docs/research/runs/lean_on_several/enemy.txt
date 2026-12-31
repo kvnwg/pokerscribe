@@ -1,0 +1,28 @@
+hands 60000, 60000, 60000; rivers 5078, 5159, 4852; not worked out 0, 0, 0
+
+from who sits there: more than with today's thinking (today's row: all of it)
+| way | table 1 | table 2 | table 3 | together |
+| --- | ---: | ---: | ---: | ---: |
+| the plain file | -1.76 ± 0.14 | -1.29 ± 0.15 | -2.14 ± 0.15 | -1.73 ± 0.09 |
+| today | +4.55 ± 0.87 | +6.78 ± 0.88 | +15.91 ± 0.84 | +9.08 ± 0.50 |
+| lean 0.5 | +1.04 ± 0.09 | +1.33 ± 0.12 | +1.06 ± 0.12 | +1.14 ± 0.06 |
+| lean 0.75 | +1.87 ± 0.17 | +2.34 ± 0.22 | +1.42 ± 0.22 | +1.88 ± 0.12 |
+
+the enemy, hands as they come: more than with today's thinking (today's row: all of it)
+| way | table 1 | table 2 | table 3 | together |
+| --- | ---: | ---: | ---: | ---: |
+| the plain file | +12.46 ± 0.39 | +13.10 ± 0.42 | +11.52 ± 0.37 | +12.36 ± 0.23 |
+| today | +26.70 ± 0.94 | +26.74 ± 0.97 | +19.15 ± 0.84 | +24.19 ± 0.53 |
+| lean 0.5 | +1.32 ± 0.17 | +2.38 ± 0.19 | +2.93 ± 0.23 | +2.21 ± 0.11 |
+| lean 0.75 | +8.73 ± 0.35 | +11.15 ± 0.40 | +13.72 ± 0.46 | +11.20 ± 0.23 |
+
+the enemy, any hand alike: more than with today's thinking (today's row: all of it)
+| way | table 1 | table 2 | table 3 | together |
+| --- | ---: | ---: | ---: | ---: |
+| the plain file | +10.62 ± 0.38 | +10.96 ± 0.42 | +10.42 ± 0.40 | +10.67 ± 0.23 |
+| today | -3.33 ± 0.92 | -2.09 ± 0.91 | -7.70 ± 0.94 | -4.37 ± 0.53 |
+| lean 0.5 | +2.00 ± 0.19 | +2.60 ± 0.20 | +3.24 ± 0.27 | +2.61 ± 0.13 |
+| lean 0.75 | +9.45 ± 0.37 | +10.61 ± 0.40 | +13.95 ± 0.49 | +11.33 ± 0.24 |
+
+lean 0.5: wins +1.14 ± 0.06 more from who sits there, and gives an enemy +2.21 ± 0.11 more; it pays as long as fewer than 34 of 100 river opponents are such enemies
+lean 0.75: wins +1.88 ± 0.12 more from who sits there, and gives an enemy +11.20 ± 0.23 more; it pays as long as fewer than 14 of 100 river opponents are such enemies

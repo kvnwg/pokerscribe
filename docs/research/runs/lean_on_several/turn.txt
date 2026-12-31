@@ -1,0 +1,28 @@
+## judged: 0.5
+hands 36000, 36000, 36000; decisions in 100 hands 13.6, 14.3, 13.9
+
+| form | plays otherwise, of 100 decisions | table 1 | table 2 | table 3 | together | less the step |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| the step by the mean | 36.6 | +3.01 ± 0.53 | +1.58 ± 0.65 | -0.93 ± 0.71 | +1.22 ± 0.37 | +0.00 ± 0.00 |
+| the step by five alone | 39.4 | -1.59 ± 0.71 | -3.22 ± 0.92 | -4.23 ± 0.74 | -3.01 ± 0.46 | -4.23 ± 0.42 |
+| lean 0.5 | 8.7 | +0.51 ± 0.16 | +0.48 ± 0.19 | +0.60 ± 0.20 | +0.53 ± 0.11 | -0.69 ± 0.36 |
+| lean 0.5 on five alone | 8.7 | +0.39 ± 0.17 | +0.38 ± 0.19 | +0.19 ± 0.16 | +0.32 ± 0.10 | -0.90 ± 0.36 |
+| lean 0.75 (a look) | 13.7 | +1.03 ± 0.25 | +0.71 ± 0.28 | +0.87 ± 0.31 | +0.87 ± 0.16 | -0.35 ± 0.35 |
+
+lean 0.5: NO (less the step -0.69 ± 0.36; behind today at table none)
+0.75 less 0.5: +0.52 ± 0.17, +0.23 ± 0.18, +0.27 ± 0.21; together +0.34 ± 0.11: 0.75 IS BETTER
+
+## judged: 0.75
+hands 36000, 36000, 36000; decisions in 100 hands 13.6, 14.3, 13.9
+
+| form | plays otherwise, of 100 decisions | table 1 | table 2 | table 3 | together | less the step |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| the step by the mean | 36.6 | +3.01 ± 0.53 | +1.58 ± 0.65 | -0.93 ± 0.71 | +1.22 ± 0.37 | +0.00 ± 0.00 |
+| the step by five alone | 39.4 | -1.59 ± 0.71 | -3.22 ± 0.92 | -4.23 ± 0.74 | -3.01 ± 0.46 | -4.23 ± 0.42 |
+| lean 0.5 | 8.7 | +0.51 ± 0.16 | +0.48 ± 0.19 | +0.60 ± 0.20 | +0.53 ± 0.11 | -0.69 ± 0.36 |
+| lean 0.5 on five alone | 8.7 | +0.39 ± 0.17 | +0.38 ± 0.19 | +0.19 ± 0.16 | +0.32 ± 0.10 | -0.90 ± 0.36 |
+| lean 0.75 (a look) | 13.7 | +1.03 ± 0.25 | +0.71 ± 0.28 | +0.87 ± 0.31 | +0.87 ± 0.16 | -0.35 ± 0.35 |
+
+lean 0.75 (a look): YES, as good as the step and at no table behind today (less the step -0.35 ± 0.35; behind today at table none)
+0.75 less 0.5: +0.52 ± 0.17, +0.23 ± 0.18, +0.27 ± 0.21; together +0.34 ± 0.11: 0.75 IS BETTER
+

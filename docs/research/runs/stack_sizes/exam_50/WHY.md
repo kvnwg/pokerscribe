@@ -1,6 +1,8 @@
 # Why does the 50-blind book lose at five `formula` once the bot thinks?
 
-**Status: begun on 31 December 2026, 11:27 UTC, on practice cards, $0. Nothing here is an exam and nothing is adopted.** The look said no ([`LOOK.md`](LOOK.md)); this page asks why.
+**Status: steps 1 to 3 are read (31 December 2026, 20:21 UTC), on practice cards, $0. Nothing here is an exam and nothing is adopted.** The look said no ([`LOOK.md`](LOOK.md)); this page asks why.
+
+**The answer so far:** the loss is real (-3.06 ± 0.96 in two counts) and it is on the flop (-2.43 ± 0.39 in three). **With the book for 50 blinds our bot bets less there, and at a table of `formula` players betting pays.** About half of the gap stays when the council's check against copies of our own file is off; split afterwards, that half looks like the new book's own calmer play. The other half is probably the check, but that isn't proven: 1.2 errors where I had asked for two. It isn't the thinking and it isn't slower learning, and fewer flops can be about a third of it at most. I found no fault in the book: it is ahead among strong players and too polite against this one kind.
 
 ## What is known before the first new hand
 
@@ -110,3 +112,40 @@ The gap isn't in the first 50 hands of a session. So it isn't that the bot learn
 This is about the cause. A council without its check isn't proposed: the check is a part of what keeps the bot safe.
 
 **Size, fixed at 16:59 UTC:** 250 sessions of 300 hands, new cards and new people again (sessions 400,000 to 400,249), read once when all are there, about 20:30 UTC. **The figure that decides is the flop where nobody has bet yet,** because the gap sits there and the check bears on bets: the gap between the books with the check, less the gap without it. The whole flop stands beside it.
+
+## Step 3, read at 20:18 UTC, written at 20:21 UTC: not decided by its own rule, about half of the gap
+
+75,000 new hands, all 250 sessions, read once. The council alone, each form against the plain file (`five`), bb/100:
+
+| Five `formula`, 50 blinds | with the check: new book, old book, gap | without it: new book, old book, gap | The gap's change |
+| --- | ---: | ---: | ---: |
+| **flop, nobody has bet yet (decides)** | +9.98, +11.65, **-1.67 ± 0.53** | +12.14, +12.97, **-0.83 ± 0.58** | **-0.84 ± 0.70** |
+| the whole flop | +13.83, +16.07, -2.24 ± 0.65 | +16.83, +17.67, -0.84 ± 0.69 | -1.40 ± 0.83 |
+| flop, somebody has bet | +3.85, +4.42, -0.57 ± 0.41 | +4.69, +4.70, -0.01 ± 0.36 | -0.56 ± 0.47 |
+| before the flop | +9.94, +10.12, -0.18 ± 0.53 | +11.81, +12.65, -0.84 ± 0.61 | +0.66 ± 0.76 |
+
+- **The first half of the guess holds:** with the check the new book is behind on the flop, and that for the third time.
+- **The second half isn't shown.** Without the check half of the gap goes, but that is 1.2 errors where two were asked. So neither "it holds" nor "it is dead". To see a change of this size at two errors takes about three times the hands.
+- **Against the guess:** before the flop the gap goes the other way (within its error). Both streets together, the gap is -2.43 ± 0.82 with the check and -1.68 ± 0.88 without.
+
+**Split afterwards, so hints.** The flop where nobody has bet yet:
+
+| The gap between the books | with the check | without it |
+| --- | ---: | ---: |
+| a bet that the plain file wouldn't make | -2.07 ± 0.43 | -1.01 ± 0.45 |
+| a check where the plain file would bet | **-1.28 ± 0.12** | **-1.56 ± 0.15** |
+| a bet that the plain file sometimes makes | +1.10 ± 0.19 | +1.25 ± 0.23 |
+| another size | +0.80 ± 0.17 | +0.65 ± 0.20 |
+| two in the pot, all of it | -1.33 ± 0.33 | +0.23 ± 0.38 |
+| three or more, all of it | -0.35 ± 0.40 | -1.06 ± 0.43 |
+
+- **The second line looks like the new book itself.** It checks where the old one bets, with or without the council's check. The council only leaves the book's move for a clear gain, so a small one stays lying.
+- **The first line and the pots of two are where the check seems to work:** there the copies of the new book defend well, and the bet looks dear.
+
+**What the check costs, seen beside it.** Without it both bots win more at this table, before the flop and on it: +4.87 ± 0.83 with the new book, +4.13 ± 0.74 with the old one. That is no reason to take it out. It is there for the tables where somebody only looks weak, and no such player sat here.
+
+## What follows
+
+1. **I see nothing to mend in the book, and wouldn't buy another one for this.** Another good book for 50 blinds would probably be calm in the same places.
+2. **The old book is ahead here by an accident:** it plays a game for 100 blinds, so it bets more than is right with 50, and at this table more is better. Among strong strangers the old book as a whole is 3.3 to 4.4 behind the new one (plain files).
+3. **Boldness against weak players is the council's work, not the book's.** The look's bot was that of 30 December. Since then our best bot, where it sits alone, has a council that dares far more, and one that dares more again waits for the next exam. **A bolder council should need the accident less,** so the gap should shrink with it. That can be asked for $0, and it is the bot that would really sit there.

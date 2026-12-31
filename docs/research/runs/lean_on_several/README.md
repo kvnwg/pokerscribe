@@ -2,6 +2,69 @@
 
 31 December 2026, $0, offline, on one free machine, asked for by the manager. It adopts nothing and changes no gate. The plan below was written before the first figure; what came out stands first.
 
+## THE TURN (read once, 31 December 2026, 19:58 UTC): 0.5 is ahead of today at every table, but not as good as the step
+
+36,000 hands and about 5,000 turn decisions at each table, seeds 311 to 313. bb/100 over all hands, today's turn thinking is 0 (the plan is below, "The turn"):
+
+| | The outside bot | `second` | `small` | Together | Less the step |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| The step by the mean | +3.01 ± 0.53 | +1.58 ± 0.65 | -0.93 ± 0.71 | +1.22 ± 0.37 | 0 |
+| **Lean 0.5** | **+0.51 ± 0.16** | **+0.48 ± 0.19** | **+0.60 ± 0.20** | **+0.53 ± 0.11** | -0.69 ± 0.36 |
+| Lean 0.5 on `five` alone (the control) | +0.39 ± 0.17 | +0.38 ± 0.19 | +0.19 ± 0.16 | +0.32 ± 0.10 | -0.90 ± 0.36 |
+| Lean 0.75 | +1.03 ± 0.25 | +0.71 ± 0.28 | +0.87 ± 0.31 | +0.87 ± 0.16 | -0.35 ± 0.35 |
+
+- **The manager's line for 0.5, the one that will be acted on: yes.** Over today by 5.0 errors at the three tables together (3 were asked), and behind at none.
+- **The stricter second question for 0.5, measured against the step: no.** The step by the mean wins 0.69 ± 0.36 more, 1.9 errors.
+- **The plan's own question, 0.75 against the step: a yes that is worth nothing.** It is behind the step by 0.350 with an error of 0.354, so it is "within one error" by a hair, and at no table behind today. A coin could have said the other thing.
+- **So on the turn leaning is safe but small, and the step is larger but uneven.** The step wins most at the outside bot's table and falls behind at `small` again, by 1.3 errors. On the river leaning beat the step because the step lost 5 there at `small`; here it lost only 0.9.
+- **`five` alone at 0.5 is over today by 3.2 errors and behind at none.** It was only the control here, so that is a look, not an answer.
+- **The turn brings about half of what the river does** (+0.53 beside +1.14 at 0.5). Whether the two simply add up in the whole bot isn't known.
+- **What an enemy makes of it on the turn isn't measured.** The program that works it out knows only rivers.
+
+Output of the reader: `turn.txt`. Rows: this branch, `rows/turn-search-road-1.tar.xz` (the hands of blocks 2 to 5 at the outside bot's table), and the machines' branches.
+
+## OUR OWN FILE ALONE (read once, 31 December 2026, 19:25 UTC): yes at 0.75, but there the other files are worth as much again
+
+240,000 fresh hands at each table, seeds 1,322,481 to 483. bb/100 over all hands, today's river thinking is 0 (the plan is below, "Our own file alone"):
+
+| | The outside bot | `second` | `small` | Together |
+| --- | ---: | ---: | ---: | ---: |
+| **Lean 0.75 on `five` alone** | **+1.68 ± 0.24** | **+1.38 ± 0.31** | **+0.40 ± 0.27** | **+1.15 ± 0.16** |
+| Lean 0.75 on all files | +2.02 ± 0.22 | +2.68 ± 0.29 | +1.78 ± 0.26 | +2.16 ± 0.15 |
+| Lean 1 on `five` alone (a look) | +0.74 ± 0.35 | +1.12 ± 0.42 | **-4.16 ± 0.41** | -0.77 ± 0.23 |
+
+- **By the line written before: yes.** It is 7.2 errors over today's thinking at the three tables together, and behind at none.
+- **But turning the dial from 0.5 to 0.75 brings `five` alone little:** +1.15 ± 0.16 here, +0.77 ± 0.07 at 0.5 in the runs before (other hands). At `small` it brings nothing: +0.40 ± 0.27 and +0.57 ± 0.12. With all files the same turn of the dial brought +1.0.
+- **The further we lean, the more the other files matter.** At 0.75 they add +1.01 ± 0.13. They hold back what `five` gets wrong about others, and that is what hurts at the end of the dial: leaning on `five` alone all the way loses 4 bb/100 at `small`.
+- **At the outside bot's table, the only real stranger, `five` alone does nearly as well as all files** (+0.34 ± 0.20 less).
+- **So for `five` alone too, 0.5 looks like the share:** most of the gain, and by the enemy's figures for all files a small part of the price. What the enemy wins from `five` alone is being worked out (`RUN=enemy-alone`).
+
+Output of the reader: `alone.txt`. Rows: the branches of machines 1, 3 and 5.
+
+## THE ENEMY (read once, 31 December 2026, 18:57 UTC): 0.5 stays nearly as safe as today, 0.75 doesn't
+
+180,000 hands, 15,089 real rivers worked out over all hands, no luck of the cards. bb/100 over all hands, more than with today's river thinking (the plan is below, "What an enemy makes of it"):
+
+| | The outside bot | `second` | `small` | Together |
+| --- | ---: | ---: | ---: | ---: |
+| **What we win more from who really sits there** | | | | |
+| Lean 0.5 | +1.04 ± 0.09 | +1.33 ± 0.12 | +1.06 ± 0.12 | **+1.14 ± 0.06** |
+| Lean 0.75 | +1.87 ± 0.17 | +2.34 ± 0.22 | +1.42 ± 0.22 | **+1.88 ± 0.12** |
+| The plain file, no thinking on the river | -1.76 ± 0.14 | -1.29 ± 0.15 | -2.14 ± 0.15 | -1.73 ± 0.09 |
+| **What an enemy who knows everything wins more from us** | | | | |
+| Lean 0.5 | +1.32 ± 0.17 | +2.38 ± 0.19 | +2.93 ± 0.23 | **+2.21 ± 0.11** |
+| Lean 0.75 | +8.73 ± 0.35 | +11.15 ± 0.40 | +13.72 ± 0.46 | **+11.20 ± 0.23** |
+| The plain file, no thinking on the river | +12.46 ± 0.39 | +13.10 ± 0.42 | +11.52 ± 0.37 | +12.36 ± 0.23 |
+
+- **The gain is real, seen a second way.** This looks at the whole river and has no luck in it, on other hands than before: +1.14 and +1.88, where the played-out decisions said +1.14 and +2.02.
+- **At 0.5 the price is small, at 0.75 it is large.** The thinking had made us 12.4 bb/100 harder to beat on the river than the plain file is. Lean 0.5 gives 2.2 of that back, lean 0.75 gives 11.2 back, nearly all of it.
+- **The last step of the dial is the dear one:** from 0.5 to 0.75 we win 0.7 more from our three tables, and the enemy wins 9.0 more from us.
+- **When does it still pay?** Lean 0.5 as long as fewer than 34 of 100 river opponents are such enemies, lean 0.75 as long as fewer than 14 are.
+- **This enemy is the worst case.** He has our file, knows the others and p, and answers every hand perfectly. Somebody who only watches us play wins less. How much less isn't measured.
+- **My view, for whoever decides:** 0.5 is the share to take on, not 0.75. The plans that run stay as they were written: on the turn 0.75 decides, and 0.5 is shown beside it.
+
+If the enemy could come to the river with any hand alike, the same picture: +2.61 ± 0.13 and +11.33 ± 0.24. Output of the reader: `enemy.txt`. Rows: the branches of machines 1, 3 and 5.
+
 ## THE RIVER STANDS (31 December 2026, 17:32 UTC): yes again on fresh hands, and 0.75 is better than 0.5
 
 The better share, 0.5, had to show itself again on 240,000 fresh hands at each table (seeds 301 to 303, read once when all 18 blocks were in). bb/100 over all hands, today's river thinking is 0. **The fresh hands alone:**
@@ -66,7 +129,9 @@ This is the thing in the middle. Our bot thinks as always, but it is told: **"wi
 - it keeps mixing its moves, and it sees what a clever answer would cost it,
 - and p is one dial: 0 is today's thinking, 1 is "I'm sure he is one of these files".
 
-Leaning on **our own file alone** was tried on 30 December and lost 1.2 ± 0.2 bb/100. New here: it leans on **several files that sort cards in different ways**, so that a mistake of one of them is only a part of what the bot expects.
+New here: it leans on **several files that sort cards in different ways**, so that a mistake of one of them is only a part of what the bot expects.
+
+*Corrected at 17:45 UTC:* this page said before that leaning on our own file alone had been tried on 30 December and lost 1.2 ± 0.2 bb/100. That was something else with the same name ([`../two_gears/README.md`](../two_gears/README.md), `anchor=4`): there **both** players, we too, paid for every step away from our file. Here only the other player is expected to follow the files, now and then, and we answer as we like. What that test does say about this one: it lost at a table of strangers with another tree and other bet sizes, so whoever expects too much of our own book pays among people who don't play like it.
 
 ## The word
 
@@ -116,6 +181,8 @@ Beside it, deciding nothing: how often each form plays otherwise than today, and
 It starts only if the river's yes stands. The same three tables, the same files, the same way to pay; `lean-streets=turn`, and only turn decisions are judged (`strong_map --to 2`).
 
 - **One share decides: the one that the repeat prefers** (settled at 17:00 UTC, still before a row of the repeat was read). If the second question above says yes, that is 0.75, else 0.5. One share is one try, so the turn needs no repeat of its own. The other share and the control (0.5 on `five` alone) are played beside it and decide nothing. 0.25 is left out: it won least on the river, and each form costs time.
+- **A second question, written at 19:05 UTC before any row of the turn was read:** the enemy's figures make 0.5 the share that could really be taken on. So 0.5 is asked by the same line too, but as a second try it has to be better than the step by 2.3 errors, not 2 (or as good, and nowhere behind today).
+- **And the manager's line for 0.5, which is the one that will be acted on** (asked for at 19:10 UTC, no row of the turn read by anybody): over today's thinking by 3 errors at the three tables together, and behind at none.
 - **The line is the same:** better than the step by the mean at the three tables together by 2 errors; or as good (within one error, or ahead) and at no table under today's thinking.
 - **36,000 hands at each table**, about 6,300 turn decisions: a turn decision takes about ten times as long as one on the river, since every form works out what the river is worth by itself. Six machines, about two hours each. The error will be larger than on the river, by about 2.5 times.
 - Seeds 311 to 313.
@@ -135,6 +202,8 @@ Seeds 1,322,281 to 1,322,320 (`docs/research/seeds.json`, `lean-on-several`):
 | 315 to 317 | the enemy on the river |
 | 318 to 320 | the flop, in the night after the turn |
 | the rest | held |
+| 1,322,481 to 483 | our own file alone, the river |
+| 1,322,484 to 520 | held |
 
 ## What this can't see
 
@@ -152,12 +221,31 @@ Seeds 1,322,281 to 1,322,320 (`docs/research/seeds.json`, `lean-on-several`):
 
 **Its test (planned at 17:20 UTC, before any figure of the repeat, the turn or the flop):** the same as the turn's, in the night after it (`RUN=flop`).
 
-- The three tables, the files, the forms (0.5, 0.75, and 0.5 on `five` alone as the control) and the way to pay are those of the turn. The bot thinks as today's best does, on every street; only flop decisions are judged (`--from 1 --to 1`) and only they lean (`lean-streets=flop`).
-- **One share decides, the same as on the turn**, by the same line: better than the step by the mean at the three tables together by 2 errors; or as good (within one error, or ahead) and at no table under today's thinking.
+- The three tables, the files and the way to pay are those of the turn. The forms are 0.75 and 0.5 on all files and, as the control, 0.75 on `five` alone (changed at 17:50 UTC from 0.5 on `five` alone, before any figure of the flop, when 0.75 was still to decide). The bot thinks as today's best does, on every street; only flop decisions are judged (`--from 1 --to 1`) and only they lean (`lean-streets=flop`).
+- **0.5 on all files decides** (changed at 19:05 UTC from 0.75, after the enemy's figures for the river and before any row of the flop was read: 0.75 gives an enemy too much to be taken on). 0.75 and the control are looks. By the same line as the turn: better than the step by the mean at the three tables together by 2 errors; or as good (within one error, or ahead) and at no table under today's thinking.
 - **It is played whatever the turn says**, as the machines are free in the night, but it is judged alone: a yes on the turn doesn't help it.
-- **24,000 hands at each table**, about 5,600 flop decisions. By the spread in 33 practice decisions that is about ± 0.15 bb/100 a table for lean 0.5, ± 0.3 for 0.75 and for the step. Seeds 318 to 320.
+- **24,000 hands at each table**, about 5,600 flop decisions. By the spread in 33 practice decisions that is about ± 0.15 bb/100 a table for lean 0.5, ± 0.3 for 0.75 and for the step. In the practice run 200 hands took 4.7 minutes beside other work, so a block of 4,000 hands takes about an hour or a little more, and six machines three to four hours. Seeds 318 to 320.
 - **What it sees less well than the turn's:** after the flop decision our plain file plays the turn and the river, not the thinking bot. The later the street, the less this matters; here it matters most.
 - **A warning from the practice rows** (33 decisions, by what the files say and not by who sat there): leaning on the flop didn't win more even from the files themselves (-0.01 to -0.05 bb a decision, about the size of the error). On the river it plainly did. The prices at the flop's end, which don't lean, may be the reason. So I expect less here than on the river.
+
+## Our own file alone (planned at 17:45 UTC, before a figure of it was seen)
+
+The control of the two runs above leaned on `five` and nobody else. At 0.5 it won +0.77 ± 0.07 over today's river thinking, two thirds of what all the files win, and at the outside bot's table the same as they do. It needs **no other file**, so every machine and the owner's Mac could play it at once. At 0.75, where the gain was largest, it was never played. So it gets a test of its own, on fresh hands:
+
+| Form | What for |
+| --- | --- |
+| today | the zero |
+| **lean 0.75 on `five` alone** | **the only one that is judged** |
+| lean 0.75 on all files of the table | how much the other files add at 0.75 |
+| lean 1 on `five` alone | a look at the end of the dial. It decides nothing: at 1 nothing holds an enemy back any more |
+
+- **The line (the manager's):** yes if it is over today's thinking by 3 errors at the three tables together, and behind at none.
+- **240,000 hands at each table**, `RUN=alone`, seeds 1,322,481 to 483, read once. Without the step nobody has to ask the files what each move is worth, so a block takes less time than before.
+- **On the same rivers as the enemy's test** (`RUN=enemy-alone`): what an enemy who knows everything wins from this form, beside lean 0.5 and 0.75 on all files. *Added at 19:00 UTC, when the enemy's figures for all files were known and nothing of this run:* also lean 0.5 on `five` alone, and lean 0.6 and 0.4 on all files, to see where the price begins to rise. **Lean 0.5 on `five` alone is now what would be taken on** (it was the control of the river's two runs, so its +0.77 there was never asked as a question). So it is asked here, by the manager's line and on what it wins from who really sits there, without luck: over today by 3 errors at the three tables together, and behind at none.
+- **On the same turn decisions as the turn's test** (`RUN=turn-alone`): this form beside the others. **It decides nothing there;** the turn's own plan stays as it is.
+- The reader is `alone.py`. For the last two it lays the rows of both runs beside each other, and stops if they aren't the same decisions at the same prices, to the last digit. (On practice rows they are. One thing differs in the enemy's test: what today's thinking wins from who sits there moves by up to 1.4 chips a river, since lines that no form of a run plays often are left to the plain file. So each form is measured against today's thinking of its own run. What the enemy wins is the same to the digit.)
+
+**What it can't say:** `five` alone expects everybody to play our own book. At these three tables that was right often enough, also at `small`, where it is most wrong. Somebody further away from us than `small` isn't among them.
 
 ## What an enemy makes of it (written at 17:00 UTC, before a figure was seen)
 
@@ -172,6 +260,19 @@ Leaning means to expect something of the others. Somebody who knows that can do 
 - **120,000 hands at each table** if six machines play it, 60,000 if three do; whichever is started is all of it, and it is read once. From practice rows I took the errors and nothing else: ± 0.1 to 0.2 bb/100 a table for lean 0.5 and ± 0.25 to 0.5 for 0.75, with 120,000 hands; the gain beside it to ± 0.1. A block of 20,000 hands takes a free machine about half an hour. Seeds 315 to 317.
 
 What it can't see: an enemy who also plays the streets before the river to get there with better hands. The turn would need its own figure.
+
+## Seconds a move (17:41 UTC, one core of a free machine, `think_clock`)
+
+30 hands, 62 solves by each: 28 flops, 20 turns, 14 rivers. Two programs ran side by side each time, so only the two of a pair compare:
+
+| Mean seconds a solve | Flop | Turn | River |
+| --- | ---: | ---: | ---: |
+| Lean 0.75 on all files, on all three streets | 2.8 | 1.8 | 0.12 |
+| today, beside it | 4.0 | 2.8 | 0.09 |
+| Lean 0.5 the same way | 4.3 | 3.0 | 0.19 |
+| today, beside it | 5.0 | 3.5 | 0.12 |
+
+Leaning costs no time where time counts: asking the files takes less than the solve saves, since the other player has less left to choose and the solve is good enough sooner. The slowest solve: 6.6 s against 8.8 s, and 10.3 s against 10.2 s.
 
 ## Checks before the first figure
 
