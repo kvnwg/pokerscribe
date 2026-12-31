@@ -1730,7 +1730,7 @@
       "name": "more-planning",
       "milestone": "later",
       "seeds": [1321901, 1321940],
-      "use": "Does a bigger plan in the council win more (docs/research/runs/council/rest/MORE_PLANNING.md), $0, lab file: 1,321,901 the first look's cards, 902 the practice (never counted), 903, 904, 905 and 907 the counted cards (formula, amateur, learned, folk); the rest held.",
+      "use": "Does a bigger plan in the council win more (docs/research/runs/council/rest/MORE_PLANNING.md), $0, lab file: 1,321,901 the first look's cards, 902 the practice (never counted), 903, 904, 905 and 907 the counted cards (formula, amateur, learned, folk); 908 the practice and 909 to 912 the counted cards of the judge's own dice (rest/MORE_DICE.md); the rest held.",
       "registered_in": "docs/research/runs/council/rest/MORE_PLANNING.md",
       "date": "2026-12-30"
     }
