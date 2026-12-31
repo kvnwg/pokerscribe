@@ -13,7 +13,7 @@
 //!   file plays the rest of the round, and both files are asked again. What the searcher believes about its own hands on later streets stays what its thinking says.
 //! - Where a helper knows the others' hands ([`crate::over::Over::helped_by`]) nobody is asked: both files believe that the others play as files do.
 //!
-//! By name, in `over:` ([`crate::over`]): `adviser=FILE,CARDS`, the second file and its card groups, read as our own file is (`read=` of the base). Beside it
+//! By name, in `over:` ([`crate::over`]): `adviser=FILE?tables=CARDS`, the second file and its card groups, read as our own file is (`read=` of the base). Beside it
 //! `adviser-plays=1000` (play-outs a move for each file; 4,000 won no more, -0.1 ± 0.3), `adviser-lead=1`, `adviser-least=0` (`0.01`: never a move that our file makes less than once in 100), `adviser-salt=1`, `adviser-streets=flop+turn+river` and
 //! `adviser-cores=1` (as many share the play-outs of one move; the answer is the same with any number).
 //!
@@ -55,9 +55,9 @@ pub struct Words {
 }
 
 impl Words {
-    /// `FILE,CARDS`, the other words at their defaults.
+    /// `FILE?tables=CARDS`, the other words at their defaults.
     pub fn parse(value: &str) -> Result<Words, String> {
-        let (file, cards) = value.split_once(',').filter(|(f, c)| !f.is_empty() && !c.is_empty() && !c.contains(',')).ok_or(format!("{value}: FILE,CARDS"))?;
+        let (file, cards) = value.split_once("?tables=").filter(|(f, c)| !f.is_empty() && !c.is_empty() && !c.contains('?')).ok_or(format!("{value}: FILE?tables=CARDS"))?;
         Ok(Words { file: file.into(), cards: cards.into(), plays: 1000, lead: 1.0, least: 0.0, salt: 1, streets: [true; 3], cores: 1 })
     }
 
@@ -375,7 +375,7 @@ mod tests {
 
     #[test]
     fn the_words_are_read_and_wrong_ones_refused() {
-        let mut words = Words::parse("a/second.bps,cards/k60").unwrap();
+        let mut words = Words::parse("a/second.bps?tables=cards/k60").unwrap();
         assert_eq!((words.file.as_str(), words.cards.as_str(), words.plays, words.lead, words.least, words.salt, words.streets), ("a/second.bps", "cards/k60", 1000, 1.0, 0.0, 1, [true; 3]));
         for (key, value) in [("plays", "4000"), ("lead", "2.5"), ("least", "0.01"), ("salt", "7"), ("cores", "4"), ("streets", "flop+turn")] {
             words.read(key, value).unwrap();

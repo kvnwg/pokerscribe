@@ -338,7 +338,7 @@ They aren't behind at all, so by the rule the word takes 1,000.
 
 ### The word in the engine (built 03:45 to 04:12 UTC, off unless it is named; the verdict on it still waits)
 
-`over:adviser=FILE,CARDS&...` (behind `both:COUNCIL|` as well). `agree=`, which the manager proposed, is already a word of the council's. The code: `engine/crates/search/src/adviser.rs`, and a few lines of `over.rs`.
+`over:adviser=FILE?tables=CARDS&...` (behind `both:COUNCIL|` as well). `agree=`, which the manager proposed, is already a word of the council's. The code: `engine/crates/search/src/adviser.rs`, and a few lines of `over.rs`.
 
 - **What it does.** Wherever the thinking works out a move by itself (pots of two, flop to river), our own file and the named one each play every move of the menu out 1,000 times on the same draws: the other's hand by that file's chances after the hand so far, he on by that file, we on by ours. If both pick the same move, each ahead of the thinker's own mix by more than one error, and it isn't an all-in, it is played. Everything else stays the thinker's.
 - **Its numbers:** `adviser-plays=1000` (play-outs a move; 4,000 until point 2 above was read), `adviser-lead=1` (the lead, in errors), `adviser-least=0` (`0.01` is the brake: never a move that our file makes less than once in 100 with that hand; point 1 above took it away), `adviser-streets=` (all three), `adviser-cores=1`, `adviser-salt=1`.
