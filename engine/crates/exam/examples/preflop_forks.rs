@@ -101,6 +101,7 @@ fn main() -> Result<(), String> {
         until: nlhe::Street::River,
         asked: None,
         side: 0,
+        arrivals: None,
         pile: Some(pile(blueprint::table_menus(menu).map_err(|e| format!("{menu}: {e}"))?)),
         rivers: None,
         turns: None,

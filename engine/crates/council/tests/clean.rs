@@ -156,6 +156,8 @@ struct Beside {
     best: Adviser,
     told: Adviser,
     later: Option<u32>,
+    /// `later=N`: after so many hands of theirs whoever is new gets the credit.
+    after: Option<u32>,
     hands: u32,
     out: Arc<Mutex<Seen>>,
 }
@@ -172,6 +174,8 @@ struct Seen {
     charged: u32,
     /// The first clean purse of whoever is new.
     new: Vec<f64>,
+    /// The hand of the session after which he got the credit of the others.
+    got: Vec<u32>,
 }
 
 impl Beside {
@@ -229,7 +233,13 @@ impl Player for Beside {
             let start = before.get(id).copied().unwrap_or(if self.hands == 0 { clean.credit } else { 0.0 });
             assert!(!told || start >= clean.price, "open, and the purse doesn't cover it");
             let then = start - if told { clean.price } else { 0.0 } + counts;
-            assert!((notes.clean() - if clean.debts { then } else { then.max(0.0) }).abs() < 1e-12, "{} and {then}", notes.clean());
+            // Whoever is new has the number of the one before him and 30 more.
+            let gets = *id >= 30 && self.after.is_some_and(|n| self.hands + 1 == 30 + n);
+            if gets {
+                out.got.push(self.hands + 1);
+            }
+            let then = if clean.debts { then } else { then.max(0.0) } + if gets { clean.credit } else { 0.0 };
+            assert!((notes.clean() - then).abs() < 1e-12, "{} and {then}", notes.clean());
             let folded = view_folded(view);
             assert!(folded || its.gave[1] == 0.0, "we never folded");
             out.strikes += (struck && its.gave[0] != its.gave[1]) as u32;
@@ -252,8 +262,9 @@ fn view_folded(view: &View<'_>) -> bool {
 fn beside(purse: &str, others: fn() -> Vec<Agent>, later: Option<u32>, hands: u32, sessions: u64) -> Seen {
     let out: Arc<Mutex<Seen>> = Arc::default();
     let (best, told, to) = (council(BEST), council(&format!("{TOLD}&clean={purse}")), Arc::clone(&out));
+    let after = purse.split_once("&later=").map(|x| x.1.parse().expect("a number"));
     let us = Agent::new("beside", move || {
-        Box::new(Beside { best: Adviser::new(Arc::clone(&best)), told: Adviser::new(Arc::clone(&told)), later, hands: 0, out: Arc::clone(&to) }) as Box<dyn Player>
+        Box::new(Beside { best: Adviser::new(Arc::clone(&best)), told: Adviser::new(Arc::clone(&told)), later, after, hands: 0, out: Arc::clone(&to) }) as Box<dyn Player>
     });
     let config = SessionConfig { hands, threads: 4, ..SessionConfig::new(1_317_111, sessions) };
     play_sessions(&config, &[us], &|_| others(), &|_| {}).expect("a table");
@@ -284,6 +295,32 @@ fn it_is_open_wherever_the_best_one_is_for_a_whole_evening() {
 fn a_late_name_has_no_credit() {
     let seen = beside("20:0.19", || vec![caller(), file(), caller(), file(), caller()], Some(3), 60, 4);
     assert_eq!(seen.new, vec![0.0; 4]);
+}
+
+/// With `later=N` he gets, once the notes have seen N of his hands, what the others had from the start, once and on top of what he has. Until then, and for everybody else, nothing changes.
+#[test]
+fn a_late_name_gets_the_credit_of_the_others_after_a_while() {
+    let others: fn() -> Vec<Agent> = || vec![caller(), file(), file(), caller(), file()];
+    let never = beside("900:0.19", others, Some(4), 200, 4);
+    let seen = beside("900:0.19&later=12", others, Some(4), 200, 4);
+    assert_eq!((&seen.new, &seen.got), (&vec![0.0; 4], &vec![42; 4]));
+    println!("open {:?} and {:?}, charged {} and {}", never.open, seen.open, never.charged, seen.charged);
+    assert!(never.got.is_empty() && seen.charged > never.charged && seen.open[1] > never.open[1], "the told door is open to more");
+    // Who comes too late for it gets nothing, and where nobody comes nobody gets anything.
+    assert!(beside("20:0.19&later=61", others, Some(3), 90, 2).got.is_empty());
+    let (with, without) = (beside("20:0.19&later=12", others, None, 90, 2), beside("20:0.19", others, None, 90, 2));
+    assert_eq!((with.open, with.charged, with.given), (without.open, without.charged, without.given));
+}
+
+#[test]
+fn the_word_for_late_names_has_its_rules() {
+    let later = |more: &str| Named::parse(&format!("{RULE}&rise=0.04{more}")).map(|x| x.trial.later);
+    assert_eq!(later("&shared=off&door=0.02&fits=10:0.2&later=30"), Ok(Some(30)));
+    assert_eq!(later("&shared=off&door=0.02&clean=20:0.19&later=1"), Ok(Some(1)));
+    assert_eq!(later("&shared=off&door=0.02&fits=10:0.2"), Ok(None));
+    for wrong in ["&shared=off&door=0.02&later=30", "&later=30", "&shared=off&door=0.02&fits=10:0.2&later=0", "&shared=off&door=0.02&fits=10:0.2&later=on", "&shared=off&door=0.02&fits=10:0.2&later=1001"] {
+        assert!(later(wrong).is_err(), "{wrong}");
+    }
 }
 
 /// Without the word there is no purse, and a council that isn't told, or that has no second door, has none even if a trial asks for it.

@@ -22,6 +22,7 @@
 //! See README.md.
 
 pub mod amateur;
+pub mod arrivals;
 pub mod b0;
 pub mod bait;
 pub mod cli;

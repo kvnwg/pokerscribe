@@ -214,6 +214,7 @@ fn job(ours: [Cards; 2], theirs: Cards, turns: Option<Turns>) -> Job {
         until: Street::River,
         asked: None,
         side: 0,
+        arrivals: None,
         pile: None,
         rivers: None,
         turns,

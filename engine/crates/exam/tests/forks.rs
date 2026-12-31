@@ -287,6 +287,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         until: Street::River,
         asked: None,
         side: 0,
+        arrivals: None,
         pile: None,
         rivers: None,
         turns: None,

@@ -1,6 +1,6 @@
 //! The council at the table.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Arc;
@@ -279,6 +279,10 @@ pub struct Trial {
     /// isn't bounded. Somebody strong who limps now and then, only to look unlike us, then has to do it in more than every second hand, and that costs him more than he wins. The
     /// other door counts every hand in full, as without this word (`docs/research/runs/council/alone/told_cheat/third/README.md`).
     pub shout: Option<f64>,
+    /// `later=N`: whoever sat down after the first hand of our session gets, once the notes have seen N of his hands, what the others have in the clean purse from the start
+    /// ([`Clean::credit`]). Without the word he gets it never, so in every hand that he stays in the told door is shut, and at a table where people come and go that is soon most of them
+    /// (`docs/research/runs/council/latecomers/README.md`). Every other rule of that door asks him as it asks everybody.
+    pub later: Option<u32>,
     /// With `now`: of the credit, a council uses only one part of the number of councils that may be there to this power, as far as we know now, and all of it once we
     /// surely sit alone. 0: always all of it, as in every named council. Somebody who comes back again and again under new names lives on the credit alone
     /// (`docs/research/runs/council/alone/BREAK_IT.md`).
@@ -356,7 +360,7 @@ fn power(p: f64, hands: u32) -> f64 {
 
 impl Trial {
     /// Takes the words of a trial out of a council's options: `agree=on|off`, `margin=X`, `deals=X`, `push=X[:people|:stays]` ([`Push`]), `pool=on|off`, `within=X`, `between=X`,
-    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `door=X`, `clean=CREDIT:PRICE[:debts]` ([`Clean`]), `upper=FREE:RATE` and `fits=FREE:RATE` ([`Upper`]), `shout=X`, `ahead=N:K`, `trust=FREE:RATE`, `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
+    /// `keep=X`, `pull=BEFORE:AFTER:FLOOR` ([`Pull`]), `fitted=N`, `voice=X`, `debts=on|off`, `counts=now|then`, `copies=X`, `lent=X`, `sure=X`, `rise=X`, `door=X`, `clean=CREDIT:PRICE[:debts]` ([`Clean`]), `upper=FREE:RATE` and `fits=FREE:RATE` ([`Upper`]), `shout=X`, `ahead=N:K`, `trust=FREE:RATE`, `later=N`, `opens=start|any`, `own=X`, `bluffs=on|off|agree`, `folds=on|off`, `calls=on|off|agree`,
     /// `sizes=on|off|agree`, `weak=X` ([`Allowed`]), `shy=...` ([`ByKind::of_words`]), `diary=X`, `log=on|off`, `plans=simple|file|file-before`, `raises=agree|average`, `draws=real|old`, `doubles=rows|large|small` ([`Smooth`]), `bold=PAYS:FROM:WAY+...` ([`Bold`]),
     /// `guests=PAYS:FROM[:WAY]` ([`Guests`]) and with it, for measuring, `company=file|models|unpaid|unsure` ([`Company`]), and `moves=on|off`. What is left is for [`Named::parse`].
     pub fn split(words: &str) -> Result<(Trial, String), String> {
@@ -384,6 +388,7 @@ impl Trial {
                 Some(("upper", x)) => trial.upper = Some(Upper::of_word(x).ok_or_else(wrong)?),
                 Some(("fits", x)) => trial.fits = Some(Upper::of_word(x).ok_or_else(wrong)?),
                 Some(("shout", x)) => trial.shout = Some(x.parse().ok().filter(|m| (0.1..=20.0).contains(m)).ok_or_else(wrong)?),
+                Some(("later", x)) => trial.later = Some(x.parse().ok().filter(|n| (1..=1000).contains(n)).ok_or_else(wrong)?),
                 Some(("trust", x)) => trial.trust = Some(Upper::of_word(x).ok_or_else(wrong)?),
                 Some(("opens", "start")) => trial.start = true,
                 Some(("opens", "any")) => trial.start = false,
@@ -473,7 +478,7 @@ impl Default for Trial {
     /// None: as every named council weighs them.
     fn default() -> Trial {
         let Weighing { agree, margin, deals, allowed, .. } = Weighing::usual(0.0);
-        Trial { agree, margin, deals, push: None, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, door: None, clean: None, upper: None, fits: None, shout: None, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, smooth: None, ahead: None, trust: None, bold: [None; BOLD], guests: None }
+        Trial { agree, margin, deals, push: None, pool: false, within: 1.0, between: None, keep: 0.0, pull: None, fitted: 64, voice: None, allowed, debts: false, now: false, copies: 1.0, lent: 0.0, sure: GATE, rise: 0.0, door: None, clean: None, upper: None, fits: None, shout: None, start: false, own: None, shy: None, diary: 0.0, log: false, moves: true, by_file: ByFile::Never, raises: false, real_draws: false, smooth: None, ahead: None, trust: None, later: None, bold: [None; BOLD], guests: None }
     }
 }
 
@@ -483,7 +488,7 @@ impl Default for Trial {
 /// open, what looks like a gift may be the strike itself; and what he does once we are gone may be good play against the others, whom he may know better than our file does.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Clean {
-    /// What everybody starts with who sits there in the first hand of our session, in big blinds. Whoever comes later starts with nothing.
+    /// What everybody starts with who sits there in the first hand of our session, in big blinds. Whoever comes later starts with nothing ([`Trial::later`]).
     pub credit: f64,
     pub price: f64,
     /// Whether it may go below 0, so that bad luck in what is booked isn't forgotten.
@@ -491,7 +496,7 @@ pub struct Clean {
 }
 
 impl Clean {
-    /// More than 4,000 hands: for a told door that another rule guards. Whoever comes later still has no credit.
+    /// More than 4,000 hands: for a told door that another rule guards. Whoever comes later still has no credit ([`Trial::later`]).
     pub const ENDLESS: Clean = Clean { credit: 900.0, price: 0.19, debts: false };
 
     /// `CREDIT:PRICE[:debts]`.
@@ -1613,6 +1618,8 @@ struct Seated {
     session: (u64, u32),
     /// By [`View::player_id`]; empty in a match, where nobody is known.
     notes: HashMap<u32, Notes>,
+    /// Those who came after the first hand and haven't got their credit yet ([`Trial::later`]).
+    waits: HashSet<u32>,
     reading: Reading,
     /// The same hand if everybody played our second file. Empty without one.
     by_second: Reading,
@@ -1643,6 +1650,7 @@ impl Seated {
             listener,
             session: (0, 0),
             notes: HashMap::new(),
+            waits: HashSet::new(),
             reading: Reading::default(),
             by_second: Reading::default(),
             by_strangers: vec![],
@@ -1698,6 +1706,7 @@ impl Seated {
 impl Player for Seated {
     fn begin_session(&mut self, session: u64) {
         self.notes.clear();
+        self.waits.clear();
         self.session = (session, 0);
     }
 
@@ -1735,6 +1744,9 @@ impl Player for Seated {
         for seat in (0..view.num_players()).filter(|&p| p != view.seat()) {
             if let Some(id) = view.player_id(seat) {
                 let library = self.council.library();
+                if !first && !self.notes.contains_key(&id) {
+                    self.waits.insert(id);
+                }
                 let notes = self.notes.entry(id).or_insert_with(|| self.council.newcomer(first));
                 let moods = notes.past.moods();
                 let up = view.shown(seat).is_some();
@@ -1783,6 +1795,9 @@ impl Player for Seated {
                         } else if debts { notes.settle_with_debts(costs[seat], gave) } else { notes.settle(costs[seat], gave) }
                         gave
                     };
+                }
+                if self.council.trial.later.is_some_and(|n| notes.hands >= n) && self.waits.remove(&id) {
+                    notes.clean += self.council.newcomer(true).clean;
                 }
             }
         }
@@ -1911,7 +1926,7 @@ pub struct Named<'a> {
 }
 
 /// The words of a [`Trial`] that an agent's name may hold, and `stranger`, which names files and is read before them. The exam's kit reads this list.
-const WEIGHED: [&str; 33] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "door", "clean", "upper", "fits", "shout", "opens", "own", "shy", "moves", "plans", "ahead", "trust", "raises", "draws", "doubles", "bold", "pull", "guests", "stranger", "deals", "margin"];
+const WEIGHED: [&str; 34] = ["agree", "bluffs", "folds", "calls", "sizes", "weak", "debts", "counts", "copies", "lent", "sure", "rise", "door", "clean", "upper", "fits", "shout", "opens", "own", "shy", "moves", "plans", "ahead", "trust", "later", "raises", "draws", "doubles", "bold", "pull", "guests", "stranger", "deals", "margin"];
 
 impl<'a> Named<'a> {
     /// Reads the part of the name after [`PREFIX`]. Options: `tables=DIR`, `read=RULES` and `map=1`
@@ -2098,6 +2113,9 @@ impl<'a> Named<'a> {
         }
         if named.trial.shout.is_some() && (named.trial.door.is_none() || named.options.loudest.is_some() || !named.strangers.is_empty()) {
             return Err("shout= is for a told council's own door beside another one: give it shared=off and door=X, and neither loudest= nor stranger=".into());
+        }
+        if named.trial.later.is_some() && !((named.trial.clean.is_some() || named.trial.upper.is_some() || named.trial.fits.is_some()) && named.trial.door.is_some() && named.trial.now) {
+            return Err("later= is about the clean purse of a told council's own door beside another one: give it shared=off, door=X, counts=now and one of clean=, upper= and fits=".into());
         }
         if named.trial.trust.is_some() && (named.trial.ahead.is_none() && named.trial.by_file == ByFile::Never || !named.options.notes) {
             return Err("trust= says to whom ahead= and plans=file are for: give it one of them, and notes".into());

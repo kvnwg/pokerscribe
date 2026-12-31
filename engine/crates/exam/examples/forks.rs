@@ -73,6 +73,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Instant;
 
 use arena::{Agent, View};
+use exam::arrivals::Arrivals;
 use exam::forks::{Acts, Anew, Arm, Five, Fork, Frozen, Hands, Job, New, Plays, Remembers, Rivers, Shared, Sums, Turns};
 use exam::holes::Cut2;
 use exam::minds::{Asking, Both, Noted};
@@ -343,6 +344,7 @@ fn main() -> Result<(), String> {
     if seed < 0.0 {
         return Err("--seed is missing".into());
     }
+    let arrivals = args.get("--arrivals").map(|x| Arrivals::new(x.parse().map_err(|_| "--arrivals: a share of the hands, as 0.01")?)).transpose()?;
     let priced = match args.get("--price-on") {
         None => None,
         Some(on) => {
@@ -351,7 +353,7 @@ fn main() -> Result<(), String> {
                 return Err("--price-on: six players with 100 big blinds, and every hand of the session".into());
             }
             Some(Pricing { plain: Arc::clone(&plain), bots: bots.clone(), on: remembering(on)?, five: five.clone(), players: number("--players", 1_316_601.0)? as u64, seed: seed as u64, hands: number("--hands", 300.0)? as u64,
-                deals: (number("--deals", 200.0)? as usize), leads: None })
+                deals: (number("--deals", 200.0)? as usize), leads: None, arrivals })
         }
     };
     let job = Job {
@@ -384,6 +386,7 @@ fn main() -> Result<(), String> {
             Some(x) => return Err(format!("--until {x}: flop, turn or river")),
         },
         side: number("--side", 0.0)? as u64,
+        arrivals,
         pile: None,
         rivers: match args.get("--rivers").copied() {
             None | Some("forks") => None,

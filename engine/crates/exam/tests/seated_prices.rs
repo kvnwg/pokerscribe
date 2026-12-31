@@ -41,7 +41,7 @@ fn council() -> New {
 }
 
 fn pricing(bots: [New; 2], on: New, five: Five) -> Pricing {
-    Pricing { plain: Arc::new(toy::Toy), bots, on, five, players: 1_316_601, seed: 1_321_009, hands: 50, deals: 20, leads: None }
+    Pricing { plain: Arc::new(toy::Toy), bots, on, five, players: 1_316_601, seed: 1_321_009, hands: 50, deals: 20, leads: None, arrivals: None }
 }
 
 fn rows(job: &Pricing, numbers: u64) -> Vec<Sums> {

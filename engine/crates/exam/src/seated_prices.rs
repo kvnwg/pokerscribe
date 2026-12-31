@@ -17,21 +17,20 @@
 use std::sync::Arc;
 use std::time::Instant;
 
-use arena::{all_in_equity, mix, Player, View};
+use arena::{all_in_equity, mix, Agent, Player, View};
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Config, Deal, EvalRanker, Rng, State};
 
+use crate::arrivals::{self, Arrivals};
 use crate::forks::{weak_chairs, Five, New, Remembers, Row, Shared, Sums, HERO};
 use crate::people::unit;
 use crate::tables::{table, OTHERS};
 
 const PLAYERS: usize = OTHERS + 1;
 
-/// Who sits where: nobody changes the seat. Without it a bot takes everybody for a new player in every hand, and remembers nothing.
-const IDS: [u32; PLAYERS] = [0, 1, 2, 3, 4, 5];
-
-fn sees(state: &State, own: u64) -> View<'_> {
-    View::new(state, HERO, mix(own, 40)).with_ids(&IDS)
+/// What a bot sees at a table of these people, by seat ([`Sitting::ids`]). Without them it takes everybody for a new player in every hand, and remembers nothing.
+fn sees<'a>(state: &'a State, own: u64, ids: &'a [u32]) -> View<'a> {
+    View::new(state, HERO, mix(own, 40)).with_ids(ids)
 }
 
 /// Of every player so many hands are drawn at most to find those that fit, for each hand that is wanted.
@@ -47,7 +46,7 @@ pub struct Pricing {
     pub bots: [New; 2],
     /// Who plays on for both after the move that is tried. It must say how it plays a hand by its notes ([`Remembers::this_hand`]).
     pub on: New,
-    /// [`Five::Weak`] or [`Five::Mixed`].
+    /// [`Five::Weak`], [`Five::Mixed`] or [`Five::People`], whose mood then goes up and down with the hands that are played here (in a row of prices the coin says by whom).
     pub five: Five,
     pub players: u64,
     pub seed: u64,
@@ -56,6 +55,51 @@ pub struct Pricing {
     pub deals: usize,
     /// Which of the two plays every hand, for the tests: with the first one playing and the second one playing on, the figure is exact. None: the coin says it.
     pub leads: Option<usize>,
+    /// The others leave now and then, and new people sit down in their chairs ([`crate::arrivals`]). `None`: the same six for the whole session.
+    pub arrivals: Option<Arrivals>,
+}
+
+/// The five others as they sit there now.
+struct Sitting<'a> {
+    job: &'a Pricing,
+    number: u64,
+    others: Vec<Other>,
+    /// Who sits where, by seat, and the number of the next one to come. Nobody changes the seat.
+    ids: [u32; PLAYERS],
+    next: u32,
+    /// They remember what happens to them ([`Five::People`]).
+    live: bool,
+}
+
+impl Sitting<'_> {
+    /// Hand `k` of the session is dealt: whoever has left since the last one is replaced.
+    fn deal(&mut self, k: u64, state: &State, own: u64) -> Result<(), String> {
+        for who in self.job.arrivals.map_or(vec![], |x| x.before(self.job.seed, self.number, k, &mut self.next)) {
+            self.ids[who.chair + 1] = who.id;
+            if let Other::Asked(player) = &mut self.others[who.chair] {
+                *player = arrivals::drawn(self.number, who, |n| self.job.people(n))?.player();
+                if self.live {
+                    player.begin_session(self.number);
+                }
+            }
+        }
+        self.each(|player, seat| player.begin_hand(&View::new(state, seat, dice(own, state, seat))));
+        Ok(())
+    }
+
+    fn each(&mut self, tell: impl Fn(&mut dyn Player, usize)) {
+        for (k, other) in self.others.iter_mut().enumerate().filter(|_| self.live) {
+            if let Other::Asked(player) = other {
+                tell(player.as_mut(), k + 1);
+            }
+        }
+    }
+
+    /// The hand that counts for their mood is over.
+    fn ended(&mut self, state: &State, own: u64) {
+        let nets = state.payouts(&EvalRanker).expect("the hand is over");
+        self.each(|player, seat| player.end_hand(&View::finished(state, seat, dice(own, state, seat), nets[seat])));
+    }
 }
 
 /// Somebody at the table: a player who is asked, or a strategy.
@@ -240,15 +284,25 @@ impl Pricing {
         sums.iter().map(|x| x / self.deals as f64).collect()
     }
 
-    /// The five others of a table number.
-    fn sits(&self, number: u64) -> Result<Vec<Other>, String> {
-        let (kind, strong) = match &self.five {
-            Five::Weak(kind) => (*kind, [false; OTHERS].map(|_| None)),
-            Five::Mixed(kind, weak, strong) => (*kind, weak_chairs(*weak, number).map(|w| (!w).then(|| Arc::clone(strong)))),
-            _ => return Err("prices on deals drawn anew are for weak players and for mixed tables".into()),
+    /// The people of a table number.
+    fn people(&self, number: u64) -> Result<Vec<Agent>, String> {
+        match &self.five {
+            Five::Weak(kind) | Five::Mixed(kind, ..) => table(*kind, self.players, number),
+            Five::People(seats) => seats(number),
+            _ => Err("prices on deals drawn anew are for weak players and for mixed tables".into()),
+        }
+    }
+
+    /// The five others of a table number, as they sit down.
+    fn sits(&self, number: u64) -> Result<Sitting<'_>, String> {
+        let strong = match &self.five {
+            Five::Mixed(_, weak, strong) => weak_chairs(*weak, number).map(|w| (!w).then(|| Arc::clone(strong))),
+            _ => [false; OTHERS].map(|_| None),
         };
-        let people = table(kind, self.players, number)?;
-        Ok(people.iter().zip(strong).map(|(x, strong)| strong.map_or_else(|| Other::Asked(x.player()), Other::Says)).collect())
+        let others = self.people(number)?.iter().zip(strong).map(|(x, strong)| strong.map_or_else(|| Other::Asked(x.player()), Other::Says)).collect();
+        let mut out = Sitting { job: self, number, others, ids: arrivals::FIRST, next: PLAYERS as u32, live: matches!(self.five, Five::People(_)) };
+        out.each(|player, _| player.begin_session(number));
+        Ok(out)
     }
 
     fn deal(&self, deal: u64) -> Result<(State, u64), String> {
@@ -263,26 +317,28 @@ impl Pricing {
         let from = number * self.hands;
         let (mut won, mut went, mut sums) = ([vec![], vec![]], [vec![], vec![]], Sums::default());
         for k in 0..2 {
-            let (mut others, mut bot, mut probs) = (self.sits(number)?, (self.bots[k])(), ActionProbs::new());
+            let (mut sitting, mut bot, mut probs) = (self.sits(number)?, (self.bots[k])(), ActionProbs::new());
             bot.begin_session(number);
             for deal in from..from + self.hands {
                 let (mut state, own) = self.deal(deal)?;
-                bot.begin_hand(&sees(&state, own));
+                sitting.deal(deal - from, &state, own)?;
+                bot.begin_hand(&sees(&state, own, &sitting.ids));
                 while let Some(seat) = state.current_player() {
                     let action = if seat == HERO {
                         let from = Instant::now();
-                        let said = bot.chances(&sees(&state, own));
+                        let said = bot.chances(&sees(&state, own, &sitting.ids));
                         sums.thinking += from.elapsed().as_secs_f64();
                         sums.decisions += 1;
                         let all: f64 = said.iter().map(|x| x.1).sum();
                         drawn(&said, unit(&mut Rng::new(dice(own, &state, HERO))) * all)
                     } else {
-                        others[seat - 1].act(&state, seat, dice(own, &state, seat), &mut probs)
+                        sitting.others[seat - 1].act(&state, seat, dice(own, &state, seat), &mut probs)
                     };
                     state.apply(action).expect("a legal move");
                 }
                 let net = state.payouts(&EvalRanker).expect("the hand is over")[HERO];
-                bot.end_hand(&View::finished(&state, HERO, mix(own, 40), net).with_ids(&IDS));
+                bot.end_hand(&View::finished(&state, HERO, mix(own, 40), net).with_ids(&sitting.ids));
+                sitting.ended(&state, own);
                 won[k].push(chips(&state, own));
                 went[k].push(state.history().iter().map(|m| (m.seat, m.action)).collect::<Vec<_>>());
             }
@@ -299,7 +355,7 @@ impl Pricing {
         if self.deals == 0 {
             return self.plain_chips(number);
         }
-        let mut others = self.sits(number)?;
+        let mut sitting = self.sits(number)?;
         let (mut bots, mut on) = (self.bots.each_ref().map(|new| new()), (self.on)());
         bots.iter_mut().chain([&mut on]).for_each(|x| x.begin_session(number));
         let (mut sums, mut out_file, mut each) = (Sums::default(), 0.0, vec![]);
@@ -307,6 +363,8 @@ impl Pricing {
         for deal in number * self.hands..(number + 1) * self.hands {
             let (start, own) = self.deal(deal)?;
             let dice = |state: &State, seat: usize| dice(own, state, seat);
+            sitting.deal(deal - number * self.hands, &start, own)?;
+            let (others, ids) = (&mut sitting.others, sitting.ids);
             // The plain file by itself, on the same cards and dice.
             let mut state = start.clone();
             while let Some(seat) = state.current_player().filter(|_| !state.is_folded(HERO)) {
@@ -323,14 +381,14 @@ impl Pricing {
             out_file += file;
 
             let mut state = start;
-            let begins = sees(&state, own);
+            let begins = sees(&state, own, &ids);
             bots.iter_mut().chain([&mut on]).for_each(|x| x.begin_hand(&begins));
             let plays_on = on.this_hand().ok_or("whoever plays on must say how it plays a hand by its notes")?;
             let leads = self.leads.unwrap_or((unit(&mut Rng::new(mix(own, 0x6c65_6164))) * 2.0) as usize);
             let mut worth = 0.0;
             while let Some(seat) = state.current_player() {
                 let action = if seat == HERO {
-                    let (view, from) = (sees(&state, own), Instant::now());
+                    let (view, from) = (sees(&state, own, &ids), Instant::now());
                     let said = [bots[0].chances(&view), bots[1].chances(&view)];
                     on.chances(&view);
                     sums.thinking += from.elapsed().as_secs_f64();
@@ -350,7 +408,7 @@ impl Pricing {
                     if !moves.is_empty() {
                         let from = Instant::now();
                         let actions: Vec<Action> = moves.iter().map(|x| x.0).collect();
-                        let prices = self.price(&state, &actions, mix(own, 0x7072_6963 + state.history().len() as u64), &mut others, &*plays_on, &mut probs);
+                        let prices = self.price(&state, &actions, mix(own, 0x7072_6963 + state.history().len() as u64), others, &*plays_on, &mut probs);
                         let value: f64 = prices.iter().zip(&moves).map(|(v, x)| v * x.1).sum();
                         worth += value;
                         sums.streets[state.street() as usize] += value;
@@ -365,8 +423,9 @@ impl Pricing {
                 state.apply(action).expect("a legal move");
             }
             let net = state.payouts(&EvalRanker).expect("the hand is over")[HERO];
-            let ended = View::finished(&state, HERO, mix(own, 40), net).with_ids(&IDS);
+            let ended = View::finished(&state, HERO, mix(own, 40), net).with_ids(&ids);
             bots.iter_mut().chain([&mut on]).for_each(|x| x.end_hand(&ended));
+            sitting.ended(&state, own);
             // By the coin each plays half of the hands, so each counts twice there. If one always plays, the other one has to be the plain file.
             let won = [1.0, -1.0][leads] * if self.leads.is_none() { 2.0 } else { 1.0 } * (chips(&state, own) - file);
             sums.ways[WAY] += worth;

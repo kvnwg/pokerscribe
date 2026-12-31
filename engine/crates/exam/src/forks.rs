@@ -38,6 +38,7 @@ use nlhe::{Action, Card, Chips, Config, EvalRanker, Move, Rng, State, Street, MA
 use search::quality::rest::{self, Rest};
 use search::table::RoundRoot;
 
+use crate::arrivals::{self, Arrivals};
 use crate::late::{Late, Who};
 use crate::moods::Moody;
 use crate::open_book::{Open, CALL, CHECK, FOLD, RAISE};
@@ -249,9 +250,6 @@ impl Arm {
 /// The bots with a memory, by seat.
 type Minds = Vec<Option<Box<dyn Remembers>>>;
 
-/// Who sits where: nobody changes the seat, the button moves.
-const IDS: [u32; MAX_PLAYERS] = [0, 1, 2, 3, 4, 5];
-
 /// How one decision is averaged. Every way has the same mean.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Hands {
@@ -325,6 +323,8 @@ pub struct Job {
     /// looks at every hand of its session itself, so its notes are its own, and small pots are looked at less often ([`Job::whole_from`]) in
     /// the hands beside it alone. That is exact: a note is only ever read here, never made.
     pub side: u64,
+    /// The others leave now and then, and new people sit down in their chairs ([`crate::arrivals`]). `None`: the same six for the whole session, as in every exam until now.
+    pub arrivals: Option<Arrivals>,
     /// The kind of a decision, 0 to [`PILES`] - 1: the forks are added up by it too.
     pub pile: Option<Pile>,
     /// For two bots in one chair ([`Plays::Versus`]) alone: a river that starts with two players isn't priced fork by fork but worked out over every hand of
@@ -501,6 +501,8 @@ struct Table {
     open: Vec<Open>,
     /// Those of [`Job::asked`] as they were when this hand began.
     asked: RefCell<Vec<Weak>>,
+    /// Who sits where, by seat: nobody changes the seat, the button moves. Whoever comes later has a number of his own ([`Job::arrivals`]).
+    ids: [u32; MAX_PLAYERS],
     /// The forks of this deal that are priced already, whichever bot stood there.
     kept: RefCell<Vec<Kept>>,
 }
@@ -743,6 +745,11 @@ impl rest::Moves for Together<'_> {
     }
 }
 
+/// What a bot with a memory sees from its seat.
+fn at_table<'a>(state: &'a State, seat: usize, own: u64, ids: &'a [u32]) -> View<'a> {
+    View::new(state, seat, mix(own, 40 + seat as u64)).with_ids(ids)
+}
+
 /// A number in [0, 1) for a seat's decision, the same whoever sits there.
 fn die(own: u64, seat: usize, moves: usize) -> f64 {
     unit(&mut Rng::new(mix(mix(own, 100 + seat as u64), moves as u64)))
@@ -781,6 +788,15 @@ impl Job {
         }
     }
 
+    /// The people of a table number, where there are any.
+    fn sits(&self, number: u64) -> Result<Vec<Agent>, String> {
+        match &self.five {
+            Five::Weak(kind) | Five::Mixed(kind, ..) => table(*kind, self.players, number),
+            Five::People(seats) => seats(number),
+            _ => Ok(vec![]),
+        }
+    }
+
     /// Plays the hands of one table number with every bot.
     pub fn row(&self, number: u64) -> Result<Row, String> {
         let nobody: [Option<Shared>; OTHERS] = Default::default();
@@ -788,27 +804,34 @@ impl Job {
         if !(2..=OTHERS + 1).contains(&chairs) {
             return Err(format!("{chairs} players: a table seats 2 to {}", OTHERS + 1));
         }
-        let table = match &self.five {
+        if let Some(x) = self.arrivals {
+            let known = matches!(self.five, Five::Weak(_) | Five::Mixed(..) | Five::People(_)) && self.ways.contains(&Hands::All);
+            if self.lone || known || matches!(self.five, Five::Bot(_) | Five::Attacker(_)) || !(0.0..=1.0).contains(&x.leaves) {
+                return Err("arrivals are for one bot among five others, and without the way `all` where people sit whose books it would open".into());
+            }
+        }
+        let mut table = match &self.five {
             Five::Mixed(..) if chairs != OTHERS + 1 => return Err("a mixed table has six players: with empty chairs nobody could say how many weak ones sit there".into()),
             Five::Mixed(_, weak, _) if self.lone || !(1..OTHERS).contains(weak) => return Err("a mixed table has one to four weak players, and the bot sits there alone".into()),
             // Their books are opened only to average their hands. The other ways don't look, so they may be used on the exam's judging seeds too.
             Five::Weak(kind) | Five::Mixed(kind, ..) => Table {
-                agents: table(*kind, self.players, number)?,
+                agents: self.sits(number)?,
                 strong: match &self.five {
                     Five::Mixed(_, weak, strong) => weak_chairs(*weak, number).map(|w| (!w).then(|| Arc::clone(strong))),
                     _ => nobody,
                 },
                 open: if self.ways.contains(&Hands::All) { Open::table(*kind, self.players, number)? } else { vec![] },
                 asked: Default::default(),
+                ids: arrivals::FIRST,
                 kept: Default::default(),
             },
             Five::People(_) if self.ways.contains(&Hands::All) && self.asked.is_none() => return Err("nobody knows the chances of these people's hands: leave the way `all` out".into()),
-            Five::People(seats) => Table { agents: seats(number)?, strong: nobody, open: vec![], asked: Default::default(), kept: Default::default() },
+            Five::People(_) => Table { agents: self.sits(number)?, strong: nobody, open: vec![], asked: Default::default(), ids: arrivals::FIRST, kept: Default::default() },
             Five::Bot(other) if self.lone || self.side > 0 || matches!(other.plays, Plays::Versus(_) | Plays::Apart(_) | Plays::One(_)) => {
                 return Err("the five others are one bot that says its chances for every hand, without hands beside the session's".into())
             }
             Five::Attacker(_) if !self.lone => return Err("an attacker sits alone among five of the bot".into()),
-            _ => Table { agents: vec![], strong: nobody, open: vec![], asked: Default::default(), kept: Default::default() },
+            _ => Table { agents: vec![], strong: nobody, open: vec![], asked: Default::default(), ids: arrivals::FIRST, kept: Default::default() },
         };
         let mut players: Vec<Box<dyn Player>> = table.agents.iter().map(Agent::player).collect();
         if matches!(self.five, Five::People(_)) {
@@ -847,7 +870,19 @@ impl Job {
             })
             .collect();
         let mut out = Row { number, hands: self.hands, file: 0.0, arms: vec![Sums::default(); self.arms.len()], each: vec![vec![]; self.arms.len()], forks: vec![vec![]; self.arms.len()] };
+        let mut next = OTHERS as u32 + 1;
         for deal in number * self.hands..(number + 1) * self.hands {
+            // Whoever has left is gone for every bot alike, and nobody knows the one who has sat down in the meantime.
+            for who in self.arrivals.map_or(vec![], |x| x.before(self.seed, number, deal - number * self.hands, &mut next)).into_iter().filter(|x| x.chair + 1 < chairs) {
+                table.ids[who.chair + 1] = who.id;
+                if !table.agents.is_empty() {
+                    table.agents[who.chair] = arrivals::drawn(number, who, |n| self.sits(n))?;
+                    players[who.chair] = table.agents[who.chair].player();
+                    if matches!(self.five, Five::People(_)) {
+                        players[who.chair].begin_session(number);
+                    }
+                }
+            }
             let own = mix(mix(self.seed, 0x666f_726b), deal);
             let mut stacks = self.stacks.of(10_000, chairs, own);
             if let Some(ours) = self.own {
@@ -931,14 +966,11 @@ impl Job {
     #[allow(clippy::too_many_arguments)]
     fn play(&self, arm: Option<&Arm>, start: &State, own: u64, table: &Table, players: &mut [Box<dyn Player>], minds: &mut Minds, frozen: Option<&Frozen>, whole_from: f64, sums: &mut Sums) -> (f64, f64, State, Vec<Fork>) {
         let mut state = start.clone();
-        fn sees(state: &State, seat: usize, own: u64) -> View<'_> {
-            View::new(state, seat, mix(own, 40 + seat as u64)).with_ids(&IDS)
-        }
         let remembers = minds.iter().any(Option::is_some);
         // The others live through the file's hands ([`Job::row`]): it has to be played to its end.
         let watched = arm.is_none() && matches!(self.five, Five::People(_));
         for (seat, mind) in minds.iter_mut().enumerate() {
-            mind.iter_mut().for_each(|m| m.begin_hand(&sees(&state, seat, own)));
+            mind.iter_mut().for_each(|m| m.begin_hand(&at_table(&state, seat, own, &table.ids)));
             if let Some(two) = mind.as_mut().and_then(|m| m.two()) {
                 two.leads = (die(own, 51, 0) < 0.5) as usize;
             }
@@ -1059,7 +1091,7 @@ impl Job {
                             Plays::Every(s) | Plays::One(s) => s.action_probs(&public, hole, &mut probs),
                             Plays::Remembers(_) => {
                                 let mind = minds[seat].as_mut().expect("a mind for every bot that remembers");
-                                mind.chances(&sees(&state, seat, own)).into_iter().for_each(|x| probs.push(x.0, x.1));
+                                mind.chances(&at_table(&state, seat, own, &table.ids)).into_iter().for_each(|x| probs.push(x.0, x.1));
                             }
                             Plays::Versus(_) | Plays::Apart(_) => {
                                 let pair = minds[seat].as_mut().and_then(|m| m.two()).expect("two in this chair");
@@ -1072,7 +1104,7 @@ impl Job {
                                     [true; 2]
                                 };
                                 for k in (0..2).filter(|&k| possible[k] && (!pair.apart || k == pair.leads)) {
-                                    let said = pair.minds[k].chances(&sees(&state, seat, own));
+                                    let said = pair.minds[k].chances(&at_table(&state, seat, own, &table.ids));
                                     if k == pair.leads {
                                         said.into_iter().for_each(|x| probs.push(x.0, x.1));
                                     }
@@ -1134,7 +1166,7 @@ impl Job {
         for (seat, mind) in minds.iter_mut().enumerate() {
             if let Some(mind) = mind {
                 let net = state.payouts(&EvalRanker).expect("the hand is over")[seat];
-                mind.end_hand(&View::finished(&state, seat, mix(own, 40 + seat as u64), net).with_ids(&IDS));
+                mind.end_hand(&View::finished(&state, seat, mix(own, 40 + seat as u64), net).with_ids(&table.ids));
             }
         }
         (chips(&state, mix(own, 99)), weight, state, seen.forks)
@@ -1169,11 +1201,8 @@ impl Job {
     /// it alone ([`Job::play`]). For its notes ([`Plays::Apart`]); no fork is priced. Gives its chips and how many times they count.
     #[allow(clippy::too_many_arguments)]
     fn by_itself(&self, start: &State, own: u64, table: &Table, players: &mut [Box<dyn Player>], mind: &mut dyn Remembers, sums: &mut Sums) -> (f64, f64) {
-        fn sees(state: &State, own: u64) -> View<'_> {
-            View::new(state, HERO, mix(own, 40 + HERO as u64)).with_ids(&IDS)
-        }
         let (mut state, mut probs, mut weight, mut flop) = (start.clone(), ActionProbs::new(), 1.0, false);
-        mind.begin_hand(&sees(&state, own));
+        mind.begin_hand(&at_table(&state, HERO, own, &table.ids));
         while let Some(seat) = state.current_player() {
             if !flop && state.street() != Street::Preflop && self.whole_from > 0.0 && !state.is_folded(HERO) {
                 flop = true;
@@ -1190,7 +1219,7 @@ impl Job {
             let action = if seat == HERO {
                 let from = Instant::now();
                 probs.clear();
-                mind.chances(&sees(&state, own)).into_iter().for_each(|x| probs.push(x.0, x.1));
+                mind.chances(&at_table(&state, HERO, own, &table.ids)).into_iter().for_each(|x| probs.push(x.0, x.1));
                 sums.thinking += from.elapsed().as_secs_f64();
                 probs.sample(u).expect("a play")
             } else {
@@ -1199,7 +1228,7 @@ impl Job {
             state.apply(action).expect("a legal move");
         }
         let net = state.payouts(&EvalRanker).expect("the hand is over")[HERO];
-        mind.end_hand(&View::finished(&state, HERO, mix(own, 40 + HERO as u64), net).with_ids(&IDS));
+        mind.end_hand(&View::finished(&state, HERO, mix(own, 40 + HERO as u64), net).with_ids(&table.ids));
         (chips(&state, mix(own, 99)), weight)
     }
 
