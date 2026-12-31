@@ -377,3 +377,17 @@ They aren't behind at all, so by the rule the word takes 1,000.
 ### What a clever enemy makes of it (how to measure it, not the measurement)
 
 The agreed move is played every time, not now and then. Somebody who holds both files and our salt can work out for each hand what we would do, and so read our bets better than those of the solve, which mixes. How much that gives him is what LBR6 asks: he knows our play for every hand, keeps his guess of our cards by it, and plays the best simple answer. So: **LBR6 with the file's bets and with wide bets (`fcpa6`, `wide-t`), each against our bot with the word and without it, on the same deals, and the difference is read.** The bar would be the promotion test's: he may not win more, by 2.5 errors. The price is that at each of our decisions he must ask what we would do with each of the hands we could hold: about 600 hands of 0.2 seconds each at 4,000 play-outs. 5,000 hands of each kind are 40 to 80 core hours, a night of two free machines, and a quarter of that with 1,000 play-outs. His hardest form knows the salt; one who doesn't can only guess by the average over salts, and the gap between the two says what a secret salt is worth. If he does win more, the cure is cheap: play the agreed move with a share of 0.5 or 0.7 and the solve's mix with the rest, and ask again.
+
+## More advisers (the manager's question; the plan written 07:58 UTC, before any of it was counted)
+
+Does it get better with three or four files than with two? At the outside bot's table none of our lab files sits, so four can be asked there: strangers A's and B's, `near` and our own. The decisions of `two-o` once more (12,000 hands, the thinking on), 1,000 play-outs a move for each adviser, and now every adviser says of **every** move how far it is ahead of our bot's own mix, not only of its favourite (`strong_map --leads yes`). Never an all-in.
+
+| Form | The move that is played in place of the thinker's |
+| --- | --- |
+| **pair** (today's) | `near` and ours have the same favourite, each ahead by more than one error |
+| all 3, all 4 | the same with A's file, and with A's and B's |
+| 3 of 4 | at least three have the same favourite, each of these ahead by more than one error |
+| least 2, 3, 4 | the move whose *smallest* lead among the two, three or four is the largest, if each of them has it ahead by more than one error. It needn't be anybody's favourite |
+| mean 2, 3, 4 | the move whose *mean* lead is the largest, if that mean is ahead by more than one error of its own: one adviser may be against it |
+
+**The rule.** `two-o` picks one form: the one that wins the most; of two that lie within one error of their difference (paired), the one with fewer advisers, then the one higher up in the table. **More advisers help** if that form is ahead of today's pair by 2.5 errors, hand by hand, on fresh hands: 12,000 more at the outside bot's table (`two-o2`, the same seed from hand 12,000 on), and not behind the pair by more than one error at both strangers' tables together (`two-a2`, `two-b2`, whose hands no form of three has seen; the stranger who sits there is left out as an adviser, so four become three and three become two). If the pick is the pair itself, the answer is no, and nothing fresh is played.

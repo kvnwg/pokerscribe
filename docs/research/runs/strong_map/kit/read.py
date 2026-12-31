@@ -95,7 +95,7 @@ def main(places):
         apart = together([mean([r[1][0] - r[0][0] for r in tables[k].values()]) for k in there])
         print(f"{names[1] + ' less ' + names[0]:<43}{cell(apart)}")
     print()
-    if there and worst < float("inf") and worst > SHARP:
+    if len(there) == len(TABLES) and SHARP < worst < float("inf"):
         times = (worst / SHARP) ** 2
         hours = (times - 1) * sum(sum(x) for x in took.values()) / 4 / 3600
         print(f"for an error of {SHARP} it takes about {times:.1f} times the evenings that are there: {hours:.1f} more hours of one such machine")
