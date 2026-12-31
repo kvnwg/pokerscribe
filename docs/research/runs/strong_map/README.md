@@ -540,3 +540,16 @@ The pair won +1.1 ± 0.2 there over the file alone, found after the fact. The fr
 - **Several advisers belong into these pots too** if the mean is ahead of the file alone by 2.5 errors at both strangers' tables together, and at the outside bot's not behind it by more than one error. The same bar for the pair by itself.
 - These pots are rare, so this is worth a tenth of what the pots of two are. And today's bot plays the file there; the next one thinks there too (`many=`, +0.31 ± 0.04 and +0.36 ± 0.09 on the real file). What wins over the file alone needn't win over that.
 - The same rows settle the program check of `many-b` (-2.25 ± 1.06 above).
+
+### And before the flop? (the rule written 18:57 UTC, before any of these spots is judged)
+
+Before the flop our bot plays the file and never thinks, and nobody has asked several files there. Two files that agree won +0.8 ± 0.3 there, found after the fact (the table under "Where two files agree"). It is the cheapest place of all: before the flop the bot has all the time in the world, and the files are the same ones that are asked after it.
+
+Rows `voices-o`, `voices-a`, `voices-b`, `voices-c`: 2,000,000 fresh hands before the flop at the outside bot's table, A's, B's and the coarse stranger's (seeds 1,321,890, 888, 889 and 891), counted spot by spot as in `before-a`, with up to 4,000 play-outs a move (more for frequent spots). Asked: the lab's strangers who don't sit there, `near`, `coarse` and our own file. No all-in. The three tables together are half the outside bot's and a quarter each stranger's; [`voices.py`](voices.py) reads them once, when all four are there.
+
+- **Two forms only:** the pair (`near` and ours have the same favourite) and the mean of all that are asked. The other lines of the reader are a look.
+- **A form belongs before the flop** if it is ahead of the file by 2.5 errors at the three tables together and not behind it by more than one error at the coarse stranger's.
+- **The mean instead of the pair** only if it is also ahead of the pair by 2 errors at the three tables.
+- The same rows fill a hole in the map: what somebody who knows the outside bot by heart would win before the flop.
+
+A practice run of 20,000 hands on seed 1,321,900 (32 spots) only showed that the programs run; it counts for nothing.
