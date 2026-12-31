@@ -1,6 +1,6 @@
 # Whom does the tighter line shut out, and could they come in without the cheat?
 
-**Status, 31 December 2026, 21:18 UTC: the plan, before its first figure.** $0, the lab's files, this container, after the weak rounds of [README.md](README.md) (about midnight, or about 01:15 UTC if their errors ask for 16 rounds more). For the owner's choice between 10 + 0.2, 0.15 and 0.1.
+**Status, 31 December 2026, 22:58 UTC: the plan, before its first figure.** Section 3, `gut` and the lock, is new since 22:50 (the manager's word of 22:49). $0, the lab's files, this container, after the weak rounds of [README.md](README.md) (about midnight, or about 01:15 UTC if their errors ask for 16 rounds more). For the owner's choice between 10 + 0.2, 0.15 and 0.1.
 
 **Like you're five:** the door asks "do you play like any weak player I know?" The robot knows four sorts. Some real people play like none of the four, so a stricter door sends them away, and we lose their money. Who are they? And if the robot gets to know a fifth sort, or allows each sort the slips that are natural to it, do they come in, and does the man in the costume stay out?
 
@@ -26,16 +26,47 @@ Three remedies, no others. Each only changes what the line counts; the council's
 
 **What is counted (21:35 UTC, before the first figure).** A "hand" in the rule is a hand and a player in it: is he over the line when the hand begins, by the sums alone (whether the account would open the door as well is left out, the same for every line). A line's share "given back" is what it shuts less than 10 + 0.1, over what 10 + 0.1 shuts more than 10 + 0.2; whom a remedy shuts newly counts against it. The costume is under today's line in 56% of his hands so counted and under 10 + 0.1 in 28% (with the account the door was open in 47% and 22%): that is known from the sums of this afternoon, and each remedy is set to the 28%. The programs were tried on practice evenings only ([`shut.sh`](shut.sh), [`shut.py`](shut.py)); `shut.py same` checks that every evening played again is the priced one, by its sums, its decisions and what the two lines cost on it.
 
+## 3. `gut` and the lock (the manager's word, 22:49 UTC)
+
+`gut` is a kind of weak player written blind, by feeling, unlike our models on purpose. [`../upper/README.md`](https://github.com/kvnwg/pokerscribe/blob/main/docs/research/runs/council/alone/told_cheat/upper/README.md) on main counted that today's 10 + 0.2 shuts the told door in 41% of his hands and 10 + 0.1 in 50% (the folk 15% and 27%, the exam's three kinds 0 to 3%). What that costs in bb/100 was never played, and no exam would see it.
+
+**The tables,** 64 evenings of 300 hands each, `next` in our chair (deals=1, margin=1):
+
+| Table | People | Cards |
+|---|---|---|
+| five `gut` | 1,317,354, tables 9100 to 9163, never seated before | 1,322,412 |
+| one `gut` among four strong strangers, `second` and `small` by turns | the first of 1,317,354, tables 9200 to 9263 | 1,322,413 |
+| one of the open folk among the same strangers | the first of 1,317,841, 849, 859, tables 9200 to 9263 | 1,322,414 |
+
+Five of the folk are there already (the 64 evenings of `next`). **One chair gives all lines:** it leads with a line that shuts nobody out (`fits=100:100`, so everybody's sums are counted), and every move that isn't our file's is priced as before, 1,000 deals, our file playing on. A line takes the prices of the decisions that it shuts. So "no line", 10 + 0.2, 0.15 and 0.1 come from the same hands.
+
+**New in the ruler** ([`tighter.rs`](tighter.rs)): what `gut` and a stranger can hold by their own ways, and how they play on. The stranger's file gives its chances for each hand. `gut` has no such table: for each hand that he could hold, eight heads of his picture the hand as he would (his mood of this evening is his real one), and each head counts by the chance that it had made the moves he made. The head that is drawn plays on with its pictures. The sizes of his raises say nothing in it (for the folk neither). Before any counted evening it has to pass a test at practice tables (1,317,355, cards 1,322,440): his true cards are where the ruler thinks they are, and a `gut` who is only copied plays the same hand to the chip.
+
+**`gut` is a judge:** nothing is chosen or set on him, and he is read once, when all 128 of his evenings are there.
+
+**The rule** (the manager's, made exact here before the first figure), for each of the two tighter lines, on what it costs **more than today's 10 + 0.2**, at the worse of the two `gut` tables:
+
+- under 3 bb/100 **and** its upper end (two errors) under 6: it may be offered to the owner as "costs little";
+- over 5 by 2.5 errors: `gut` speaks against it;
+- else: "`gut` doesn't say", with the figure.
+
+What today's line costs at `gut` against no line stands beside it: that is a price we already pay, and nobody has seen it.
+
+**The exam's new form** (deals=2, margin=0.7) can't be had from the same prices, because it goes another way through the hands. It would be a leader of its own at five `gut`, 64 evenings more, about an hour and a half. It is played last, if the night has room.
+
+**The remedies of section 2 are held against `gut` too:** one that saves the folk and still shuts `gut` out isn't one. The same measure as at the folk: at least half of the hands of `gut` that 10 + 0.1 shuts and 10 + 0.2 doesn't come back, by the silent reader on the 64 evenings of five, read once with the check people.
+
 ## The rule
 
 **A remedy is worth building** if, on these equal terms,
 
 1. it gives us back at least **half** of the hands at the folk that 10 + 0.1 shuts and 10 + 0.2 doesn't, with 2.5 errors over the evenings above a quarter, **and** at least half at people who were looked at for nothing here (1,317,853, 32 evenings on the cards 1,322,410, read once at the very end);
 2. it doesn't shut us out at the three weak kinds in more hands than 10 + 0.1 does, by more than half a point of the hundred;
-3. the cheat, who knows of it, keeps at most 0.5 bb/100 more than at 10 + 0.1 with **the best costume for the new rule**: by the backwards sum over the old 13 costumes for B and C; for A he has to be given a costume of the fifth kind first, and it has to be played (D's settings, 40 evenings).
+3. the cheat, who knows of it, keeps at most 0.5 bb/100 more than at 10 + 0.1 with **the best costume for the new rule**: by the backwards sum over the old 13 costumes for B and C; for A he has to be given a costume of the fifth kind first, and it has to be played (D's settings, 40 evenings);
+4. it gives back at least half at `gut` as well (section 3).
 
 If none passes, the answer is no and the choice stays between the three lines with their prices. If one passes it is a proposal, not a version: it would be a new word of the engine, off unless asked for, and would need its own cheats on the real file. What it is worth in bb/100 stands beside the rule, because the errors of the prices are too big to decide on.
 
 **What speaks against A from the start:** the folk's people come from the same sort of network as the letter P's, only from other hands, so the folk is kind to it. A yes for A here is weaker than a yes for B or C, and the honest test would be people from another maker. The folk's sealed people are never played.
 
-**Order and time:** building and a practice evening (1,322,440) tonight beside the weak rounds; sections 1 and 2 at the folk and the weak kinds right after them, about an hour and a half; his side about an hour a remedy, for A about three. The answer to "whom" at about 02:30 UTC, the rest by about 07:00 UTC. If the braver form's price at the folk turns out to be 1 or less for both lines, section 1 is still read, and section 2 only by the hands, with that said on top.
+**Order and time:** building tonight beside the weak rounds. Then, after them, four evenings at a time: the silent reader for "whom" (about an hour), the three tables of section 3 (about three hours), the readings of A and B, `gut` and the check people last, then C and the cheat's side of whatever is left. "Whom" at about 02:30 UTC, `gut` and the lock at about 05:30, the rest as far as the morning goes. If the braver form's price at the folk turns out to be 1 or less for both lines, section 1 is still read, and section 2 only by the hands, with that said on top.
