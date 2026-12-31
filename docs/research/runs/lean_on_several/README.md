@@ -59,7 +59,7 @@ Beside it, deciding nothing: how often each form plays otherwise than today, and
 
 ## How many hands, and seeds
 
-**240,000 hands at each table**, in six blocks of 40,000 that take turns, so that all three tables grow together. That is about 23,000 river decisions a table and four hours on this machine. From the practice rows I took the errors and nothing else: ± 0.3 to 0.45 bb/100 a table and **about ± 0.22 for the three together** between a leaning form and the step. A difference of half a big blind in 100 hands would be seen. The rows are read once, when all blocks are in.
+**240,000 hands at each table**, in six blocks of 40,000 that take turns, so that all three tables grow together. That is about 23,000 river decisions a table and four hours on this machine. From the practice rows I took the errors and nothing else: ± 0.3 to 0.45 bb/100 a table and **about ± 0.22 for the three together** between a leaning form and the step. A difference of half a big blind in 100 hands would be seen. The rows are read once, when all blocks are in. Since 15:40 UTC six free machines play blocks 3 to 6 of each table (`free.sh`; the hands from 80,000 on), and this one blocks 1 and 2: the same hands as planned, only sooner.
 
 Seeds 1,322,281 to 1,322,320 (`docs/research/seeds.json`, `lean-on-several`):
 
