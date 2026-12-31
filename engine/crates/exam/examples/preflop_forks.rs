@@ -99,6 +99,7 @@ fn main() -> Result<(), String> {
         whole_from: 0.0,
         awake: false,
         from_three: false,
+        from_new: false,
         until: nlhe::Street::River,
         asked: None,
         side: 0,

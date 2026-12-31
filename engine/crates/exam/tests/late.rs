@@ -212,6 +212,7 @@ fn job(ours: [Cards; 2], theirs: Cards, turns: Option<Turns>) -> Job {
         whole_from: 0.0,
         awake: false,
         from_three: false,
+        from_new: false,
         until: Street::River,
         asked: None,
         side: 0,

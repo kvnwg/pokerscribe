@@ -121,11 +121,11 @@ fn a_habit_speaks_where_it_should_and_nowhere_else() {
         ("flop.bet~call", &shoved, Fold, Call),
     ];
     for (rule, state, file, his) in cases {
-        let trick = Trick { file: Arc::new(Says(file)), rules: rules(&format!("on={rule}")).unwrap(), strength: None };
+        let trick = Trick { file: Arc::new(Says(file)), rules: rules(&format!("on={rule}")).unwrap(), strength: None, chart: None };
         assert_eq!(says(&trick, state, [0, 5]), [(his, 1.0)], "{rule} at {:?}", state.history());
     }
     // Of two habits the first that has something to say.
-    let two = Trick { file: Arc::new(Says(Check)), rules: rules("on=turn.free~2+on=after.free~0.5").unwrap(), strength: None };
+    let two = Trick { file: Arc::new(Says(Check)), rules: rules("on=turn.free~2+on=after.free~0.5").unwrap(), strength: None, chart: None };
     assert_eq!([&opener, &turn].map(|s| says(&two, s, [0, 5])[0].0), [RaiseTo(275), RaiseTo(2_300)]);
 }
 
@@ -142,7 +142,7 @@ fn the_hand_decides() {
 
     use Action::{Call, Check, Fold, RaiseTo};
     let open = [Fold, Fold, RaiseTo(250), Fold, Fold, Call];
-    let trick = Trick { file: Arc::new(Mixes) as Shared, rules: rules("on=after.free.weak~0.75+on=after.free.middle~check").unwrap(), strength: Some(strength.clone()) };
+    let trick = Trick { file: Arc::new(Mixes) as Shared, rules: rules("on=after.free.weak~0.75+on=after.free.middle~check").unwrap(), strength: Some(strength.clone()), chart: None };
     // The groups here are coarse, so on some boards a class is empty. Over all of them none is.
     let mut seen = [[0; 3]; 2];
     for then in [vec![], vec![Check], vec![RaiseTo(300)], vec![Check, Check], vec![Check, Check, Check, Check, Check]] {

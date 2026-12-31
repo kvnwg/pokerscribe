@@ -4,7 +4,7 @@
 //! forks --plain NAME --arms NAME[,NAME...] --seed N
 //!       --table formula|amateur|learned|strong:NAME|strong:same|think:NAME|minds:NAME|lone:NAME|lone:same|bot:NAME|mixed:N:KIND:NAME|fcpa6|trap6|wide-t|folk:still|folk:tiny|gut
 //!       [--his NAME] [--players SEED] [--stacks 50|drawn:20,50,100,250] [--own 200] [--chairs 6] [--first 0] [--count 1] [--hands 300] [--pairs 200]
-//!       [--ways dealt,own,all] [--own-parts N] [--last-cards N] [--whole-from BB] [--awake yes] [--from-three yes] [--until flop|turn|river] [--threads 4] [--each no] [--steps yes]
+//!       [--ways dealt,own,all] [--own-parts N] [--last-cards N] [--whole-from BB] [--awake yes] [--from-three yes] [--from-new yes] [--until flop|turn|river] [--threads 4] [--each no] [--steps yes]
 //!       [--done FILE] [--minutes M] [--detail 1] [--rivers whole [--draws 64] [--rare 0.002]] [--turns whole:POT:RIVERS:RARE [--thinks NAME]]
 //! ```
 //!
@@ -56,6 +56,9 @@
 //!
 //! `--from-three yes`: for `more:`, two that can differ only on a street that begins with three or more in (`adviser-many=only`, and nothing else between them): a hand is
 //! left as soon as a street begins with two and both have played alike so far, for nothing can count any more (`exam::forks::Job::from_three`). Several times as fast.
+//!
+//! `--from-new yes`: for `trick:chart` and the like at `bot:NAME`: a row says what he wins more than the file in his chair, and only hands in which he comes to a raise before the flop that the
+//! file never makes are thought through (`exam::forks::Job::from_new`). Many times as fast. The arm is `free:trick:RULES:FILE`.
 //!
 //! `ask:WORDS:NAME`: a council, one with a searcher or a file that also puts the one-blind question (`search::ask`). It keeps its notes for a table number.
 //!
@@ -364,6 +367,11 @@ fn main() -> Result<(), String> {
             None | Some("no") => false,
             Some("yes") => true,
             Some(x) => return Err(format!("--from-three {x}: yes or no")),
+        },
+        from_new: match args.get("--from-new").copied() {
+            None | Some("no") => false,
+            Some("yes") => true,
+            Some(x) => return Err(format!("--from-new {x}: yes or no")),
         },
         until: match args.get("--until").copied() {
             None | Some("river") => Street::River,

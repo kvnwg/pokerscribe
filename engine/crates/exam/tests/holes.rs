@@ -417,13 +417,13 @@ fn a_habit_changes_what_it_names() {
         }
     }
     for (rule, state, file, his) in cases {
-        let trick = Trick { file: Arc::new(Says(file)), rules: rules(rule).unwrap(), strength: None };
+        let trick = Trick { file: Arc::new(Says(file)), rules: rules(rule).unwrap(), strength: None, chart: None };
         let mut out = ActionProbs::new();
         trick.action_probs(&PublicState::new(state), [0, 5], &mut out);
         assert_eq!(out.as_slice(), &[(his, 1.0)], "{rule} at {:?}", state.history());
     }
     // One hand and all hands say the same, and nothing is lost.
-    let trick = Trick { file: toy(0.8), rules: rules("bet=1bb+big=2").unwrap(), strength: None };
+    let trick = Trick { file: toy(0.8), rules: rules("bet=1bb+big=2").unwrap(), strength: None, chart: None };
     let state = start(Street::River, 9, 700);
     let (public, list) = (PublicState::new(&state), left(state.board()));
     let all = trick.moves(&public, &list, &vec![1.0; list.len()]);

@@ -320,6 +320,11 @@ pub struct Job {
     /// that begins with two, if both have played the hand alike so far with every hand they could hold, nothing can count any more, and the rest is played as one that isn't looked at
     /// ([`Job::whole_from`], [`Job::awake`]). It saves most of the thinking and changes no figure but by the notes. **Whoever asks for it has to know that they can't differ there.**
     pub from_three: bool,
+    /// For one alone among five of a bot ([`Five::Bot`]), who says his chances for every hand and who plays as the file but for moves before the flop that the file never makes
+    /// ([`crate::tricks`], `chart`): only what follows such a move is looked at, so a row says what he wins **more than the file in his chair**, on the same cards. Until he comes to a
+    /// decision with such a move in it, and after any other move of his, he and the file in his chair are the same player and nothing counts; what is left of the hand is played as one that isn't
+    /// looked at ([`Job::whole_from`], [`Job::awake`]). Checked at every one of these decisions: a move that the file knows, but a fold, he has to make with every hand as often as the file.
+    pub from_new: bool,
     /// The last street whose decisions are looked at. Later ones count nothing, and a bot that remembers plays them by its cheaper play
     /// ([`Remembers::rest`]), so its chips aren't its own any more. The sums of the streets that are looked at stay what they are: nothing that is
     /// played later in the hand is in them. (The notes of one that remembers come partly from hands played so, as with [`Job::whole_from`].)
@@ -747,6 +752,11 @@ impl rest::Moves for Together<'_> {
     }
 }
 
+/// Every hand that could be held here.
+fn free_hands(state: &State) -> impl Iterator<Item = [Card; 2]> + '_ {
+    (0..NUM_COMBOS).map(combo_cards).filter(|h| h.iter().all(|c| !state.board().contains(c)))
+}
+
 /// A number in [0, 1) for a seat's decision, the same whoever sits there.
 fn die(own: u64, seat: usize, moves: usize) -> f64 {
     unit(&mut Rng::new(mix(mix(own, 100 + seat as u64), moves as u64)))
@@ -832,6 +842,9 @@ impl Job {
         }
         if self.from_three && !self.arms.iter().all(|a| matches!(a.plays, Plays::Versus(_))) {
             return Err("only two bots in one chair can be alike with two in".into());
+        }
+        if self.from_new && !(matches!(self.five, Five::Bot(_)) && self.whole_from == 0.0 && self.arms.iter().all(|a| matches!(a.plays, Plays::Every(_)))) {
+            return Err("only one without a memory among five of a bot can be looked at from his new moves on".into());
         }
         let mut minds: Vec<Minds> = self
             .arms
@@ -974,6 +987,11 @@ impl Job {
         let (mut turn, mut resting) = (false, false);
         // The street that is played, and whether nothing can count any more ([`Job::from_three`]).
         let (mut street, mut alike) = (Street::Preflop, false);
+        // Whether he has made a move that the file never makes, and whether he can't any more ([`Job::from_new`]).
+        let (mut new, mut over) = (false, false);
+        if self.from_new && arm.is_some() {
+            weight = 0.0;
+        }
         let mut attack = match &self.five {
             Five::Attacker(config) => {
                 let knows = |who: Option<&Arm>| {
@@ -990,8 +1008,18 @@ impl Job {
                 if !remembers && !watched {
                     break;
                 }
-                if whole_from > 0.0 {
+                if whole_from > 0.0 || self.from_new {
                     minds.iter_mut().flatten().for_each(|m| m.rest());
+                }
+            }
+            if let Some(arm) = arm.filter(|_| self.from_new && !new) {
+                if state.street() != Street::Preflop || over {
+                    weight = 0.0;
+                    if !self.awake {
+                        minds.iter_mut().flatten().for_each(|m| m.rest());
+                    }
+                } else if seat == HERO {
+                    weight = self.has_new_moves(arm.every(HERO).expect("he says his chances"), &state) as u8 as f64;
                 }
             }
             // Without the seat that counts the hand is over for every sum, its chips are what they are and stay counted once.
@@ -1122,7 +1150,19 @@ impl Job {
                         }
                     }
                 }
-                probs.sample(u).expect("a play")
+                let action = probs.sample(u).expect("a play");
+                if self.from_new && arm.is_some() && seat == HERO && !new && !over {
+                    let public = PublicState::new(&state);
+                    let mut file = ActionProbs::new();
+                    // With some hand the file makes this move too: he is that player now, and the file in his chair wins the same from here on.
+                    let known = free_hands(&state).any(|h| {
+                        file.clear();
+                        self.plain.action_probs(&public, h, &mut file);
+                        file.prob(action) > 0.0
+                    });
+                    (new, over) = (!known, known && weight > 0.0);
+                }
+                action
             } else if let (Some(attack), Some(_)) = (&mut attack, arm) {
                 let from = Instant::now();
                 let mut move_of = |who: &mut Lbr6| self.attackers_move(who, &state, u, &mut probs);
@@ -1165,6 +1205,27 @@ impl Job {
             }
         }
         (chips(&state, mix(own, 99)), weight, state, seen.forks)
+    }
+
+    /// Whether `one` has a move here that the file never makes ([`Job::from_new`]). Whatever the file makes too, but a fold, he has to make as often with every hand.
+    fn has_new_moves(&self, one: &Shared, state: &State) -> bool {
+        let public = PublicState::new(state);
+        let (mut his, mut file) = (ActionProbs::new(), ActionProbs::new());
+        let (mut known, mut own): (Vec<Action>, Vec<([Card; 2], Action, f64)>) = (vec![], vec![]);
+        for hand in free_hands(state) {
+            (his.clear(), file.clear());
+            one.action_probs(&public, hand, &mut his);
+            self.plain.action_probs(&public, hand, &mut file);
+            for &(a, p) in file.as_slice().iter().filter(|x| x.1 > 0.0) {
+                assert!(a == Action::Fold || (his.prob(a) - p).abs() < 1e-9, "{a:?} with {hand:?}: the file makes this move, and he makes it otherwise");
+                if !known.contains(&a) {
+                    known.push(a);
+                }
+            }
+            own.extend(his.as_slice().iter().filter(|x| x.1 > 0.0 && file.prob(x.0) == 0.0).map(|x| (hand, x.0, x.1)));
+        }
+        assert!(own.iter().all(|x| x.1 == Action::Fold || !known.contains(&x.1)), "a move that the file makes with other hands");
+        own.iter().any(|x| x.1 != Action::Fold)
     }
 
     /// The river of a hand of two in one chair once more, with another last card ([`Job::last_cards`]), as `leads` plays it: its forks are added up as those of the hand.

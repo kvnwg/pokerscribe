@@ -12,12 +12,18 @@
 //!
 //! - `on=WHEN~WHAT`: a habit written by machine, which takes the place of whatever the file would do there ([`crate::habits`]).
 //!
+//! - `chart`: against one raise that the file knows, with nobody else in, he raises again wherever the file would fold, to an amount that our file misreads: the least one that it
+//!   takes for its largest re-raise that isn't all in, or from six pairs of chairs the least there is ([`Chart`]). Whoever raises him then gets his hand.
+//! - `fifth`: where he re-raised before the flop and is raised again, by less than all in, he makes the least raise there is, whatever he holds; the file knows only all-in as a fifth raise.
+//!   After it he puts in no other chip. With `chart` beside it only after a raise of the chart's. (Both: `docs/research/runs/review_2026_12_31/readers/attack.md`, 1 and 3.)
+//!
 //! The first rule that says something decides.
 //!
 //! SIZE: `1bb` (one big blind, only where nobody has bet), `min` (the least there is), or a share of the pot after a call.
 
+use std::collections::HashMap;
 use std::path::Path;
-use std::sync::Arc;
+use std::sync::{Arc, Mutex};
 
 use lbr::{ActionProbs, PublicState, Strategy};
 use nlhe::{Action, Card, Chips, State, Street};
@@ -38,6 +44,8 @@ pub enum Rule {
     Three(f64),
     Limp(Option<f64>),
     On(Habit),
+    Chart,
+    Fifth,
 }
 
 pub struct Trick {
@@ -45,6 +53,112 @@ pub struct Trick {
     pub rules: Vec<Rule>,
     /// For the habits that look at the hand.
     pub strength: Option<Arc<Strength>>,
+    /// For the rule `chart`.
+    pub chart: Option<Chart>,
+}
+
+/// Seats counted from the button, the opener and the one who raises him, where the chart takes the least re-raise there is, and where it has nothing. **These are the choice of the reader
+/// who found it,** by play-outs on training cards of his own (`attack/confirm.py`); every other pair takes the misread amount. The amounts themselves are always worked out.
+const LEAST: [(usize, usize); 6] = [(3, 4), (3, 2), (5, 0), (0, 1), (0, 2), (1, 2)];
+const NOTHING: [(usize, usize); 1] = [(5, 1)];
+/// He never re-raises to so many big blinds, and takes no reading of so many or more for the chart's.
+const UNDER: (Chips, Chips) = (17, 20);
+/// A fifth raise is one only while the least there is stays under so many hundredths of what he sat down with.
+const SMALL: Chips = 45;
+
+/// What the last raise is taken for, a raise to so much. `None` where the file can't follow the hand.
+type Reads = Box<dyn Fn(&PublicState<'_>) -> Option<Chips> + Send + Sync>;
+
+/// To what amount he re-raises an opener. Our file reads a raise between two of its own as one of them, by a draw from public things alone, so anybody can look up how each amount is
+/// read. The chart is worked out here from the file's own reading, never written down: for each opener's raise the least amount that is read as the largest re-raise under [`UNDER`].
+pub struct Chart {
+    reads: Reads,
+    /// By the opener's seat and his, counted from the button, and the opener's raise.
+    amounts: Mutex<HashMap<(usize, usize, Chips), Option<Chips>>>,
+}
+
+impl Chart {
+    pub fn new(reads: Reads) -> Chart {
+        Chart { reads, amounts: Mutex::default() }
+    }
+
+    /// The chart of a strategy file by its name, `blueprint:FILE...` or one with a patch.
+    pub fn of(name: &str) -> Result<Chart, String> {
+        let opened = search::agents::strategy(name)?;
+        let table = opened.table.or(opened.patched.map(|p| p.1)).ok_or(format!("{name}: no strategy file for a full table, and the chart reads one"))?;
+        Ok(Chart::new(Box::new(move |public| {
+            let (_, line) = table.reading(public);
+            line.iter().rev().find_map(|m| if let Action::RaiseTo(to) = m.1 { Some(to) } else { None }).filter(|_| line.len() == public.history().len())
+        })))
+    }
+
+    /// The amount for whoever acts at `state`, where one player has raised, by a raise that the file knows, and everybody else has folded.
+    pub fn amount(&self, state: &State) -> Option<Chips> {
+        let [open] = preflop_raises(state)[..] else { return None };
+        let me = state.current_player()?;
+        if state.street() != Street::Preflop || state.history().iter().any(|m| m.action == Action::Call) {
+            return None;
+        }
+        let from_button = |seat: usize| (seat + state.num_players() - state.button()) % state.num_players();
+        let key = (from_button(open.0), from_button(me), open.1);
+        if let Some(&had) = self.amounts.lock().expect("no other thread died").get(&key) {
+            return had;
+        }
+        let new = self.work_out(state, key);
+        self.amounts.lock().expect("no other thread died").insert(key, new);
+        new
+    }
+
+    fn work_out(&self, state: &State, (opener, me, open): (usize, usize, Chips)) -> Option<Chips> {
+        let legal = state.legal_actions().raise?;
+        if NOTHING.contains(&(opener, me)) || (self.reads)(&PublicState::new(state)) != Some(open) {
+            return None;
+        }
+        if LEAST.contains(&(opener, me)) {
+            return Some(legal.min_to);
+        }
+        let blind = state.big_blind();
+        let mut best: Option<(Chips, Chips)> = None;
+        for to in legal.min_to..(UNDER.0 * blind).min(legal.max_to) {
+            let mut after = state.clone();
+            after.apply(Action::RaiseTo(to)).expect("a legal raise");
+            let read = (self.reads)(&PublicState::new(&after)).filter(|&x| x < UNDER.1 * blind);
+            // The first amount that is read as more than any before it.
+            if let Some(read) = read.filter(|&x| best.is_none_or(|b| x > b.0)) {
+                best = Some((read, to));
+            }
+        }
+        best.map(|b| b.1)
+    }
+
+    /// Whether the second raise of the hand, `to` so much before the flop, is the chart's.
+    fn made(&self, state: &State, to: Chips) -> bool {
+        let second = state.history().iter().enumerate().filter(|m| matches!(m.1.action, Action::RaiseTo(_))).nth(1).expect("two raises").0;
+        self.amount(&rebuild(&config(&PublicState::new(state)), &state.history()[..second], &[])) == Some(to)
+    }
+}
+
+/// `chart` and `fifth` once his re-raise is raised again.
+fn raised_again(rules: &[Rule], chart: Option<&Chart>, state: &State) -> Option<Action> {
+    let (me, all) = (state.current_player()?, preflop_raises(state));
+    if all.len() < 3 || all[1].0 != me || rules.contains(&Rule::Chart) && !chart.is_some_and(|c| c.made(state, all[1].1)) {
+        return None;
+    }
+    let (legal, stack, fifth) = (state.legal_actions(), state.starting_stacks()[me], rules.contains(&Rule::Fifth));
+    if fifth && all.get(3).is_some_and(|m| m.0 == me && m.1 < stack) {
+        return Some(if legal.check { Action::Check } else { Action::Fold });
+    }
+    if state.street() != Street::Preflop || all.len() > 3 {
+        return None;
+    }
+    let least = legal.raise.map(|r| r.min_to).filter(|&to| fifth && to < stack / 100 * SMALL);
+    least.map(Action::RaiseTo).or(rules.contains(&Rule::Chart).then_some(Action::Fold))
+}
+
+/// The raises before the flop: who, and to what.
+fn preflop_raises(state: &State) -> Vec<(usize, Chips)> {
+    let raise = |m: &nlhe::Move| if let Action::RaiseTo(to) = m.action { Some((m.seat as usize, to)) } else { None };
+    state.history().iter().filter(|m| m.street == Street::Preflop).filter_map(raise).collect()
 }
 
 /// A size by its name: `1bb`, `min`, `2.5`, `1/3`.
@@ -70,7 +184,9 @@ pub fn rules(text: &str) -> Result<Vec<Rule>, String> {
             Some(("limp", x)) => number(x).map(|x| Rule::Limp(Some(x))),
             Some(("on", x)) => Habit::parse(x).map(Rule::On),
             None if rule == "limp" => Ok(Rule::Limp(None)),
-            _ => Err(format!("{rule}: bet=, donk=, big=, raise=, open=, three=, on=, limp or limp=")),
+            None if rule == "chart" => Ok(Rule::Chart),
+            None if rule == "fifth" => Ok(Rule::Fifth),
+            _ => Err(format!("{rule}: bet=, donk=, big=, raise=, open=, three=, on=, limp, limp=, chart or fifth")),
         })
         .collect()
 }
@@ -82,7 +198,7 @@ fn to(state: &State, chips: f64) -> Option<Action> {
 }
 
 /// What he does here instead of the file's move, with a hand of this class ([`Strength::class`]).
-fn instead(rules: &[Rule], state: &State, action: Action, class: usize) -> Action {
+fn instead(rules: &[Rule], chart: Option<&Chart>, state: &State, action: Action, class: usize) -> Action {
     let (street, seat) = (state.street(), state.current_player().expect("he acts"));
     let raises = |s: Street| state.history().iter().filter(move |m| m.street == s && matches!(m.action, Action::RaiseTo(_)));
     let (bet, his) = (raises(street).last(), raises(street).any(|m| m.seat as usize == seat));
@@ -105,6 +221,8 @@ fn instead(rules: &[Rule], state: &State, action: Action, class: usize) -> Actio
                 let limped = state.history().iter().take_while(|m| !matches!(m.action, Action::RaiseTo(_))).any(|m| m.seat as usize == seat && m.action == Action::Call);
                 limped.then(|| to(state, x * state.max_bet() as f64)).flatten()
             }
+            Rule::Chart if street == Street::Preflop && action == Action::Fold && raises(street).count() == 1 => chart.and_then(|c| c.amount(state)).map(Action::RaiseTo),
+            Rule::Chart | Rule::Fifth => raised_again(rules, chart, state),
             Rule::On(habit) => habit.move_here(&PublicState::new(state)).filter(|x| x.1.is_none_or(|c| c == class)).map(|x| x.0),
             _ => None,
         };
@@ -126,7 +244,8 @@ impl Trick {
         } else {
             None
         };
-        Ok(Trick { file: open(name)?, rules, strength })
+        let chart = if rules.contains(&Rule::Chart) { Some(Chart::of(name)?) } else { None };
+        Ok(Trick { file: open(name)?, rules, strength, chart })
     }
 
     fn state(public: &PublicState<'_>) -> State {
@@ -159,7 +278,7 @@ impl Moves for Trick {
         let mut out: Vec<(Action, Vec<f64>)> = Vec::new();
         for (action, p) in file {
             for class in 0..if classes.is_some() { CLASSES } else { 1 } {
-                let action = instead(&self.rules, &state, action, class);
+                let action = instead(&self.rules, self.chart.as_ref(), &state, action, class);
                 let of = |h: usize| classes.as_ref().is_none_or(|c| c[h] == class);
                 let at = out.iter().position(|m| m.0 == action).unwrap_or_else(|| {
                     out.push((action, vec![0.0; hands.len()]));
@@ -183,7 +302,7 @@ impl Strategy for Trick {
         let state = Trick::state(public);
         let class = if looks(&self.rules) { self.class(public, hole) } else { 0 };
         for &(action, p) in file.as_slice() {
-            out.push(instead(&self.rules, &state, action, class), p);
+            out.push(instead(&self.rules, self.chart.as_ref(), &state, action, class), p);
         }
     }
 

@@ -285,6 +285,7 @@ fn job(arms: Vec<Arm>, five: Five, lone: bool) -> Job {
         whole_from: 0.0,
         awake: false,
         from_three: false,
+        from_new: false,
         until: Street::River,
         asked: None,
         side: 0,
@@ -878,6 +879,50 @@ fn hands_in_which_two_cannot_differ_are_left() {
     let mut alone = job(vec![arm(OTHER)], Five::Weak(Kind::Amateur), false);
     alone.from_three = true;
     assert!(alone.row(0).is_err());
+}
+
+/// He plays as the file, but instead of folding to an opener with nobody else in he raises by an amount that the file never raises to.
+struct Newcomer;
+
+impl Strategy for Newcomer {
+    fn action_probs(&self, public: &PublicState<'_>, hole: [Card; 2], out: &mut ActionProbs) {
+        PLAIN.action_probs(public, hole, out);
+        let raises = public.history().iter().filter(|m| matches!(m.action, Action::RaiseTo(_))).count();
+        let called = public.history().iter().any(|m| m.action == Action::Call);
+        if let (Street::Preflop, 1, false, Some(raise)) = (public.street(), raises, called, public.legal_actions().raise) {
+            let mut new = ActionProbs::new();
+            out.as_slice().iter().for_each(|&(a, p)| new.push(if a == Action::Fold { Action::RaiseTo(raise.min_to + 7) } else { a }, p));
+            *out = new;
+        }
+    }
+}
+
+/// One among five of a bot, looked at only from his new moves on: what he wins more than the file in his chair, to the last digits that adding up leaves, and far fewer decisions are looked at.
+#[test]
+fn only_what_follows_a_new_move_counts() {
+    let free = |s: Shared| Arm { plays: Plays::Every(s), same_before_flop: false };
+    let five = || Five::Bot(Arc::new(arm(Cards { soft: true, ..OTHER })));
+    let row = |arms: Vec<Arm>, from_new: bool| {
+        let mut job = job(arms, five(), false);
+        (job.hands, job.ways, job.from_new) = (300, vec![Hands::Own, Hands::All], from_new);
+        job.row(0).unwrap()
+    };
+    let both = row(vec![free(Arc::new(Newcomer)), free(Arc::new(PLAIN))], false);
+    let new = row(vec![free(Arc::new(Newcomer)), free(Arc::new(PLAIN))], true);
+    let [he, file, his, none] = [both.arms[0], both.arms[1], new.arms[0], new.arms[1]];
+    for way in 1..3 {
+        let more = he.ways[way] - file.ways[way];
+        assert!((his.ways[way] - more).abs() < 1e-6 * (he.ways[way].abs() + file.ways[way].abs()), "{more} and {}", his.ways[way]);
+        assert!(his.ways[way] != 0.0);
+    }
+    assert!((his.chips - (he.chips - file.chips)).abs() < 1e-6, "{} and {}", his.chips, he.chips - file.chips);
+    assert!(none.decisions == 0 && none.ways == [0.0; 3] && none.chips == 0.0, "the file has no new moves");
+    assert!(his.odd == 0 && his.decisions * 3 < 2 * he.decisions && his.forks > 100, "{} decisions of {}, {} forks", his.decisions, he.decisions, his.forks);
+
+    // Not for a table where the others are no bot, nor for one who makes a move of the file's more often than it does.
+    let mut wrong = job(vec![free(Arc::new(Newcomer))], Five::Strong(Arc::new(OTHER)), false);
+    wrong.from_new = true;
+    assert!(wrong.row(0).is_err());
 }
 
 /// Two bots in one chair: what the first wins more than the second is what their chips say and what two counts say, only calmer. Two that play alike
