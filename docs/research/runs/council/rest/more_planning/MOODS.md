@@ -1,6 +1,6 @@
 # The folk have moods, and the ruler forgot them
 
-**Status, 31 December 2026, 23:50 UTC:** the mend and its test are done; the real file's evenings wait for a machine that has `five`, the lab's for the machine that played them. $0.
+**Status, 31 December 2026, 23:48 UTC:** the mend and its test are done; the real file's evenings wait for a machine that has `five`, the lab's for the machine that played them. $0.
 
 **Like you're five:** our ruler asks each player "what would you do here?". Some real people play otherwise when their evening goes badly. The ruler asked them as if they had just sat down. So what it says about them is a little off.
 
