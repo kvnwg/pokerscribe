@@ -36,11 +36,20 @@ def conditions(d):
         parts = [c for all_ in tests.values() for c in all_]
         chance = d.get("passes", PASSES) ** (1 / len(parts))
         for c in parts:
-            lead = c.get("lead")
-            out.append((c, None if not lead else d.get("share", SHARE) * lead / (c["errors"] - B.turned(chance)) if chance < 1 else None, bool(c.get("looks"))))
+            out.append((c, error_of_win(d, c, chance) if c.get("lead") else None, bool(c.get("looks"))))
     for c in d["limits"]:
         out.append((c, None if c.get("lead") is None else error_of_limit(d, c), False))
     return out
+
+
+def error_of_win(d, c, chance):
+    """The error with which the condition holds with this chance at half of the lead: gap = (errors + the turned chance) x (all errors together). What is known already has an error too."""
+    known = c.get("known", [])
+    all_ = (d.get("share", SHARE) * c["lead"] + sum(m for m, _ in known)) / (c["errors"] + B.turned(1 - chance))
+    own = all_ ** 2 - sum(e * e for _, e in known) if all_ > 0 else 0.0
+    if own <= 0:
+        raise SystemExit(f"{c['name']}: with half of the expected lead it can't be shown, however many hands are played")
+    return math.sqrt(own)
 
 
 def error_of_limit(d, c):

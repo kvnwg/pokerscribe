@@ -2,6 +2,7 @@
 
     python3.11 replay.py            # told and both bots of braver, three ways; says SAME or TURNED for every word
     python3 replay.py luck told|braver-A|braver-B TRIES    # the leads taken out and the sessions drawn again (needs numpy)
+    python3.11 replay.py four ROWS-FIVE     # the exam of the whole new bot; ROWS-FIVE: kit/rows-FIVE out of commit 0d6220fc7 (README.md says how)
 
 What a plan knew before its first hand stands in KNEW, with the page and line it comes from. Nothing there was taken from the rows."""
 import copy
@@ -24,6 +25,7 @@ KNEW = {
     # Hours: told/PLAN.md, "What it costs", one bot typed in: mixed 133.9, strong 50.1, weak 161.4.
     "told": {"leads": {"mixed": 17.0, "formula": 47.5, "amateur": 43.4, "learned": 15.4, "strangers": 0.0}, "hours": 345.4},
     # Leads: the line of braver/PLAN.md that its chances are reckoned with, +25, +10, +25; level among strong files. Hours: its sizes, `sizes.py`: worked out below from its settings.
+    # FOUR's lead is a sum with two pieces of older rows, whose errors no new hand makes smaller. The rule for the sizes says so and refuses, so only the looks are tried on it.
     "braver": {"leads": {"weak": 20.0, "formula": 25.0, "amateur": 10.0, "learned": 25.0, "strangers": 0.0}, "hours": None},
 }
 
@@ -121,6 +123,115 @@ def braver(which):
         old_words[c["name"]] = pooled_old(figs, K, c).low > c["above"]
     spent = sum(r["seconds"] for _, rs in got.values() for r in rs.values()) / 3600
     return d, rows, old_words, old, said.startswith("passes"), spent
+
+
+def packed(folder, names):
+    """The rows of a kit's archives without the hands one by one, which are nearly all of their memory."""
+    import glob
+    import tarfile
+    out = {}
+    for path in sorted(glob.glob(os.path.join(folder, "*.from-*.tar.xz"))):
+        name = os.path.basename(path).split(".from-")[0]
+        if name not in names:
+            continue
+        with tarfile.open(path) as tar:
+            for m in tar:
+                if m.name.endswith(".jsonl") and not os.path.basename(m.name).startswith("._"):
+                    for line in tar.extractfile(m):
+                        r = json.loads(line)
+                        r.pop("each", None)
+                        out.setdefault(name, {})[r["number"]] = r
+    return out
+
+
+def four(rows_five):
+    """The whole new bot of ../thinker/RESULTS_FOUR.md, two questions on the same hands: it against today's best, and its thinking by itself."""
+    kit = "docs/research/runs/exam/thinker/kit"
+    sys.path.insert(0, os.path.join(ROOT, kit))
+    os.environ["EXAM"] = "FOUR"
+    import kit as K
+    import new_file as N
+    cfg, was = (K.settings(os.path.join(ROOT, kit, f"settings-{x}.json")) for x in ("FOUR", "FIVE"))
+    all_ = {n: p for n, p in K.parts(cfg).items() if p["kind"] in ("strong", "weak", "alone") and "again" not in p}
+    old_parts = K.parts(was)
+    got, before = packed(os.path.join(ROOT, kit, "rows-FOUR"), all_), packed(rows_five, all_)
+    file_alone, both = N.rented(cfg)
+    cfg = {**cfg, "known": {**cfg["known"], **N.over_fixed(cfg, file_alone, both)}}
+    lead_of, known, lim = N.leads(cfg, both), K.known({**cfg}), cfg["limits"]
+    tables = {n: p for n, p in all_.items() if not p.get("best")}
+    share = lambda p: cfg["council's own part"]["rented"][p["kind"]]
+    design = lambda: {"session": cfg["session"], "noise look": False, "futility": False, "hours": 0.0, "kinds": {}, "tables": {}, "wins": {}, "limits": []}
+    whole, thinks, rows = design(), design(), {"whole": {}, "thinking": {}}
+    piece = {"best": {}, "bare": {}}        # what stands beside this exam's own hands at each table: the file's lead, less what thinking adds to today's best
+    for n, p in tables.items():
+        w, bots, seconds = K.best_way(cfg, p), K.names_of(cfg, p), {k: r["seconds"] for k, r in got[n].items()}
+        adds, first = N.sessions(got[n], bots, "both", "council", w, share(p)), lead_of[p["kind"], p["table"], p["test"]]
+        council = N.sessions(got[n], bots, "council", "council", w, share(p))
+        if "best-" + n in got:              # today's best sat on the same cards
+            beside = got["best-" + n]
+            assert sorted(beside) == sorted(adds), n
+            best = N.sessions(beside, K.names_of(cfg, all_["best-" + n]), "both", "council", w, share(p))
+            adds, at = {k: x - best[k] for k, x in adds.items()}, first
+            seconds = {k: s + beside[k]["seconds"] for k, s in seconds.items()}
+        else:
+            x = L.of_sessions(list(N.sessions(before[n], K.names_of(was, old_parts[n]), "both", "council", w, share(p)).values()))
+            at = K.Fig(first.mean - x.mean, math.hypot(first.se, x.se))
+        piece["best"][n] = at
+        rows["whole"][n] = [[adds[k], seconds[k], got[n][k]["hands"]] for k in sorted(adds)]
+        plain = N.sessions(got[n], bots, "both", "council", w)
+        rows["thinking"][n] = [[plain[k], seconds[k], got[n][k]["hands"]] for k in sorted(plain)]
+        for d in (whole, thinks):
+            kind = f"{p['kind']} {p['table']}"
+            d["kinds"][kind] = {"noise": 1.0, "seconds": 1.0}       # the same in every table's looks, so neither says anything here
+            d["tables"][n] = {"kind": kind, "win": p["sessions"], "once": p["sessions"]}
+    del council
+    beside = lambda names: [[sum(piece["best"][x].mean for x in names) / len(names), math.sqrt(sum(piece["best"][x].se ** 2 for x in names)) / len(names)]]
+    of = lambda names, what="": [f"{what}{x}-{t}" for x in names for t in (1, 2)]
+    for d, add in ((whole, beside), (thinks, lambda names: [])):
+        for q in ("strong", "weak"):
+            d["wins"][f"{q} tables"] = {str(t): [{"name": f"all {q} tables", "tables": even([f"{x}-{t}" for x in cfg[q]]), "known": add([f"{x}-{t}" for x in cfg[q]]), "errors": 2.5, "looks": True}] for t in (1, 2)}
+        names = of(cfg["strangers"])
+        d["wins"]["strong tables"]["both"] = [{"name": "the strangers alone", "tables": even(names), "known": add(names), "errors": K.STRANGER, "looks": False}]
+        places = [(k, k, of([k]), "above", lim["weak"]) for k in cfg["weak"]] + [("strong", "all strong files", of(cfg["strong"]), "above", lim["strong"]), ("strangers", "the strangers", of(cfg["strangers"]), "above", lim["strong"])]
+        places += [("alone", "one alone", of(cfg["strong"], "alone-"), "below", lim["alone"]), ("alone strangers", "one stranger alone", of(cfg["strangers"], "alone-"), "below", lim["alone"])]
+        for k, words, names, side, line in places:
+            d["limits"].append({"name": f"{words}, against today's best", "tables": even(names), "known": add(names), side: line, "errors": 1.96})
+            if d is thinks:
+                f = known[k]
+                d["limits"].append({"name": f"{words}, against the fixed file", "tables": even(names), "known": [[f.mean, f.se]], side: line, "errors": 1.96})
+    return whole, thinks, rows
+
+
+def main_four(rows_five):
+    """The page's own figures again, and its words by four looks: with the old sizes, without and with the futility stop."""
+    whole, thinks, rows = four(rows_five)
+    with open(os.path.join(ROOT, "docs/research/runs/exam/thinker/results/FOUR/reading.txt"), encoding="utf-8") as f:
+        page = f.read()
+    out = {}
+    for name, d, r, passed in (("the whole bot against today's best", whole, rows["whole"], False), ("its thinking by itself", thinks, rows["thinking"], True)):
+        figures = L.Rows({t: [x[0] for x in y] for t, y in r.items()})
+        print(f"\n### FOUR, {name}\n\n| All hands | |\n| --- | ---: |")
+        full = {}
+        for q, tests in d["wins"].items():
+            for t, (c,) in tests.items():
+                full[q, t] = L.pooled(figures, c, figures.have)
+                print(f"| {q}, {t}: {c['name']} | {full[q, t]} |")
+                assert d is thinks and t != "both" or f"{full[q, t]}" in page, (q, t)       # the old page prints the thinking for both tests together only
+        for futility in (False, True):
+            new = {**d, "futility": futility}
+            state = L.follow(new, figures)
+            assert state.over(), (state.missing, state.round)
+            turned = [k for k, f in full.items() if state.test(*k) != L.ON and (state.test(*k) == L.YES) != (f.z >= new["wins"][k[0]][k[1]][0]["errors"])]
+            turned += [c["name"] for i, c in enumerate(d["limits"]) if state.held.get(i, (L.YES,))[0] != L.YES]     # the old page: no limit is broken
+            n = out[name, futility] = played(state, figures)
+            print(f"\n{'With' if futility else 'Without'} the futility stop: words that turned: {', '.join(map(str, turned)) or 'none'}; {'THE SAME' if (L.verdict(state)[0] == 'passes') == passed else 'TURNED'}; "
+                  + "; ".join(f"{q} {t}: {state.test(q, t)}, round {state.said[q, t, 0][1]}" for q, t in full if (q, t, 0) in state.said))
+    r = rows["whole"]
+    of = lambda n: sum(sum(x[1] for x in r[t][:k]) for t, k in n.items()) / 3600
+    print("\nThe new bot had to pass both questions, so once the first is settled no, everything can stop: " + ", ".join(f"{of(out[k]):.0f} core hours {'with' if k[1] else 'without'} the futility stop" for k in out if k[0].startswith("the whole")))
+    for futility in (False, True):
+        a, b = (out[k] for k in out if k[1] == futility)
+        print(f"\n{'With' if futility else 'Without'} the futility stop, both questions on the same hands: {of({t: max(a.get(t, 0), b.get(t, 0)) for t in r}):.0f} of {of({t: len(x) for t, x in r.items()}):.0f} core hours")
 
 
 # --- the three ways ------------------------------------------------------------------------------------------
@@ -283,6 +394,8 @@ def main():
     if sys.argv[1:2] == ["luck"]:
         which, tries = sys.argv[2], int(sys.argv[3])
         return luck(told() if which == "told" else braver(which[-1]), tries)
+    if sys.argv[1:2] == ["four"]:
+        return main_four(sys.argv[2])
     made = told()
     out, _ = one("told", made)
     print("\n" + out["with the look at the noise"]["design"]["page"])

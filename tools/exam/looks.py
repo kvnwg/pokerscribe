@@ -239,6 +239,8 @@ def follow(design, rows, yes=None, until=ROUNDS):
 def checked(design):
     """A plan that can't be read as it stands is refused before anybody plays."""
     asked = {}
+    if any("looks" in c for c in design["limits"]):
+        raise SystemExit("a limit is read once. The locked option for looks is limits-in-looks, and it needs the owner's yes")
     for c in [c for tests in design["wins"].values() for all_ in tests.values() for c in all_] + design["limits"]:
         if abs(sum(c["tables"].values()) - 1) > 1e-6:
             raise SystemExit(f"{c['name']}: the weights of its tables aren't 1 together")
@@ -252,8 +254,6 @@ def checked(design):
             raise SystemExit(f"{c['name']}: only what asks for 2.5 errors may be read in looks (rule 1 of docs/research/README.md), this one asks for {c['errors']}")
     if (no := sorted(set(design["tables"]) - set(asked))):
         raise SystemExit(f"no question asks these tables: {', '.join(no)}")
-    if any("looks" in c for c in design["limits"]):
-        raise SystemExit("a limit is read once. The locked option for looks is limits-in-looks, and it needs the owner's yes")
 
 
 # --- what people see -------------------------------------------------------------------------------------------
