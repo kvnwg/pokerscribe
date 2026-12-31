@@ -1797,6 +1797,14 @@
       "use": "What a cheat takes in a hand from the council that plans ahead (ahead=12:2) and from today's best, on the real files (docs/research/runs/council/rest/planning_cheat_real/README.md), $0. Practice: 1,321,859 and 1,321,860.",
       "registered_in": "docs/research/runs/council/rest/planning_cheat_real/README.md",
       "date": "2026-12-30"
+    },
+    {
+      "name": "cheats-more-dice",
+      "milestone": "later",
+      "seeds": [1322321, 1322360],
+      "use": "The cheats that we know at our best bot with deals=2, margin=0.7 and both (docs/research/runs/council/alone/told_cheat/dice/README.md), $0, real files: 1,322,321 the calm cheat's evenings, 322 the striker in costume, 323 and 324 the wild one's strikes (hiding, striking), 351 to 360 practice, never counted.",
+      "registered_in": "docs/research/runs/council/alone/told_cheat/dice/README.md",
+      "date": "2026-12-31"
     }
   ]
 }
