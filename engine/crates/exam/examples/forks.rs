@@ -109,13 +109,18 @@ fn main() -> Result<(), String> {
     // has solved, so of two bots that think alike only the first one has to.
     let opened: Mutex<HashMap<String, (Shared, Chips)>> = Mutex::new(HashMap::new());
     let overs: Mutex<HashMap<String, (Arc<search::both::Searcher>, Chips)>> = Mutex::new(HashMap::new());
+    let solved: Mutex<HashMap<(String, Option<String>), Arc<search::over::Solved>>> = Mutex::new(HashMap::new());
     let over = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
         let mut overs = overs.lock().expect("no other thread died");
         let mut had = |name: &str| -> Result<(Arc<search::both::Searcher>, Chips), String> {
             if let Some(had) = overs.get(name) {
                 return Ok(had.clone());
             }
-            let new = search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))??;
+            let (new, ante) = search::agents::over_reader(name).ok_or(format!("{name}: not a searcher's name"))??;
+            // Any two on the same file and menu ask the same question again and again (`unless=lost` beside the one without it, say): the first answer serves both.
+            let named = search::over::Named::parse(name.strip_prefix(search::over::PREFIX).expect("it was opened"))?;
+            let solved = Arc::clone(solved.lock().expect("no other thread died").entry((named.base, named.menu)).or_default());
+            let new = (Arc::new(Arc::into_inner(new).expect("nobody else has it yet").remembering(solved)), ante);
             overs.insert(name.into(), new.clone());
             Ok(new)
         };
