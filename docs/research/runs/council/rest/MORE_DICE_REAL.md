@@ -1,6 +1,6 @@
 # More dice for our best bot, on its real file ($0, free machines; the rule stands here before the first counted hand)
 
-**Status, 31 December 2026, 12:55 UTC: the plan and the kit. No counted hand has been played.**
+**Status, 31 December 2026, 13:08 UTC: ready to start at commit 3553ebe4dbabffdca506133fd1dc766401f5f945. No counted hand has been played.** The kit was tried from a clean copy on a lab file: it plays, packs, pushes, stops and goes on. The real files themselves it meets for the first time on the machines.
 
 **Like you're five:** before our robot dares a move of its own, it tries the move out in its head on a pile of made-up deals. With a small pile, luck decides too much, so it is careful. What if the pile is twice as big? Would it win the same by just being a little less careful, which costs no time? And what if it does both?
 
@@ -40,10 +40,11 @@ With three forms there are three chances: by luck alone one of them passes line 
 A tree of its own, then one line. Each machine takes its own K of 12 and its own branch, and keeps both.
 
 ```
-git fetch origin COMMIT && git worktree add --detach ~/more-dice-tree COMMIT && cd ~/more-dice-tree
-COMMIT=COMMIT MACHINE=K/12 BRANCH=claude/its-own UNTIL=2026-12-31T14:30Z bash docs/research/runs/council/rest/more_dice_real/play.sh
+git fetch origin 3553ebe4dbabffdca506133fd1dc766401f5f945 && git worktree add --detach ~/more-dice-tree 3553ebe4dbabffdca506133fd1dc766401f5f945 && cd ~/more-dice-tree
+COMMIT=3553ebe4dbabffdca506133fd1dc766401f5f945 MACHINE=K/12 BRANCH=claude/its-own UNTIL=2026-12-31T14:30Z bash docs/research/runs/council/rest/more_dice_real/play.sh
 ```
 
+- **The first five minutes tell:** `look` says STOPPED and why if a file is missing. Otherwise it says "it plays until".
 - It comes back at once. `... play.sh look` says how far it is, `... play.sh stop` ends it; the same start line (with a new `UNTIL`) goes on where it stopped.
 - It looks for `five` (8853ca44...), its mend (53f720e7...) and `k200` (its `river.abs` 2f5dad0a...) by sha256 in the usual places and says so if one is missing. It builds the cards if they aren't there (about 20 minutes).
 - Four evenings at a time. No evening begins that wouldn't end before `UNTIL`.
