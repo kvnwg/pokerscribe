@@ -1,6 +1,6 @@
 # The pieces' exam: our best bot with every piece that has passed
 
-**Status, 31 December 2026: ready except for its words and its seeds.** No counted hand is played, nothing is adopted. $0: 17 free machines.
+**Status, 31 December 2026, 10:27 UTC: ready except for its words and its seeds; the practice evening is still running.** No counted hand is played, nothing is adopted. $0: 17 free machines.
 
 **Like you're five.** Several of us each built a new part for our bot, and each part was tried by itself. The parts that won go onto one bot. Then the bot with the new parts and our best bot of today sit down in the same chair with the same cards, many thousand times, and we count who has more. The new one has to be clearly better among strong players and must not be worse anywhere else.
 
@@ -138,7 +138,7 @@ Three things make a figure calmer without moving its mean:
 
 <!-- end of sizes -->
 
-**Read it so:** a true +2 bb/100 at the strong tables passes both of their tests about nine times in ten. The whole exam is passed a little less often, because an equal bot is refused at the weak tables now and then by bad luck. A loss of 1 there is mostly caught, a loss of 2 nearly always.
+**Read it so:** a true +2 bb/100 at the strong tables passes both of their tests about nine times in ten. The whole exam is passed a little less often, because an equal bot is refused at the weak tables now and then by bad luck. A loss of 1 there is refused more often than not, a loss of 2 nearly always.
 
 - **The noise is guessed with room above it.** Measured on 1,200 practice hands a table, with `near` as the second file: `small` 1.7, `second` 0.4, the outside bot 0.3, five who think 2.9, `formula` 3.5, `amateur` 1.3, `learned` 1.7, a mixed table 2.3. The noise is a few huge pots, and 1,200 hands may have met none. The errors on the page come from the exam's own rows.
 - **On the day:** `pieces.py measure` on a machine with all files writes the true words' noise and seconds into the settings, before the close. Then `pieces.py sizes`, and if the hours don't fit, fewer hands before the first row, never after.
